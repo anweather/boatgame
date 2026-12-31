@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { dirname, extname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { browsed, until } from './browsers.mjs';
+import { browsed, moreOf, until } from './browsers.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), alone = join(here, 'out-speed'), [folder] = process.argv.slice(2), Kinds = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.webp': 'image/webp' };
 mkdirSync(folder, { recursive: true });
@@ -40,16 +40,17 @@ await Promise.all([
   plays('site', async (p) => {
     await p.goto(b.at);
     await p.screenshot({ path: join(folder, 'site-first.png') });
+    await moreOf(p);
     await p.click('#first-fast');
   }).then(async (p) => {
     await p.click('#speed button:last-child');
-    if (!(await until(p, () => document.getElementById('go')?.textContent === 'Begin' && !location.hash, null, 15000))) wrong.push('site: no way back');
+    if (!(await until(p, () => document.getElementById('go')?.textContent === 'Play' && !location.hash, null, 15000))) wrong.push('site: no way back');
   }),
   plays('alone', async (p) => {
     await p.goto(own);
     await until(p, () => !document.getElementById('go').hidden);
     await p.screenshot({ path: join(folder, 'alone-first.png') });
-    if ((await p.locator('button:visible').allTextContents()).join() !== 'Begin') wrong.push('alone: more than one button');
+    if ((await p.locator('button:visible').allTextContents()).join() !== 'Start') wrong.push('alone: more than one button');
     await p.click('#go');
   }),
 ]);

@@ -1,4 +1,5 @@
 // People with minds in the page: sees what the player does and what happens (a mast taken up, a lantern hung, somebody in the water, a coconut held out), tells it to the one it concerns as a moment (minds/moment.js), has it thought about by the server if a mind stands behind it and by the rules if not or if it takes too long, and lets the deed that comes back be done by Rar's hands (hand.js) or a villager (soul.js). It keeps what they remember of this player on this device, tells the party what was done, and draws the mark, the three things by the thumb and nothing else (beside.js). With several players one page keeps each of the pairs of hands and the others show them (keeping.js); what is for two is left to the two. When several talk with one of them, each sees over them whom a line was for, one's own answer first, and they turn to whom they answered last.
+import { Says } from './says.js';
 import { Said } from './cast.js';
 import { Deeds, defaultLabel, fits, passes } from './deeds.js';
 import { Memory } from './memory.js';
@@ -41,7 +42,7 @@ export class Minds {
   constructor(voyage) {
     const kept = stored() ?? {}, me = voyage.page.state.who, sound_ = (rows) => (Array.isArray(rows) ? rows : []).filter((r) => Array.isArray(r) && r.length === 5 && world.people.has(r[1])).map((r) => [me, ...r.slice(1)]), theirs = globalThis.partyLine?.world, known = sound_(theirs?.rows), rows = together(known, sound_(kept.rows)), worn = { ...kept.worn, ...theirs?.worn };
     Object.assign(this, { keeping: null, voyage, world, lately: new Map(), own: new Memory(rows, worn), all: new Memory(rows, worn), souls: new Map(), hand: null, meets: null, asking: null, next: null, owes: new Map(), counts: new Map(), turned: new Map(), ownTill: 0, farOff: new Set(), lines: [], saidAt: -99, idleAt: 0, clock: 0, sat: 0, satFor: new Set(), seen: {}, tellsAt: 0, queue: theirs?.crew ? rows.filter((r) => !known.some((k) => keyed(k) === keyed(r))).map((r) => r.slice(0, 4)) : [], sent: rows.map(keyed), log: [] });
-    this.beside = new Beside({ touch: voyage.page.touch, chosen: (o) => this.chooses(o), typed: (text) => this.typed(text), note: () => (this.line?.minds ? 'A computer answers, over a company\u2019s line. No names, no addresses, please.' : 'A computer answers, here in this page.') });
+    this.beside = new Beside({ touch: voyage.page.touch, chosen: (o) => this.chooses(o), typed: (text) => this.typed(text), note: () => (this.line?.minds ? Says.aiNote : Says.computerNote) });
     this.listens();
   }
 
@@ -1092,7 +1093,7 @@ export class Minds {
     this.saidAt = now;
     this.lately.set(id, [...(this.lately.get(id) ?? []), text].slice(-40));
     if (this.meets?.id === id && !to) this.meets.talk.push([1, text]);
-    const shown = to ? `To ${to}: ${text}` : spoken && this.keeping.talkersTo(id).length ? `To you: ${text}` : text, v = own.friend, talk = window.townTalk?.now, lasts = 1.8 + shown.length * 0.07, stays = this.meets?.id === id ? 14 : 7;
+    const shown = to ? Says.toOther(to, text) : spoken && this.keeping.talkersTo(id).length ? Says.toYou(text) : text, v = own.friend, talk = window.townTalk?.now, lasts = 1.8 + shown.length * 0.07, stays = this.meets?.id === id ? 14 : 7;
     own.speaksFor = lasts;
     if (spoken) this.ownTill = now + lasts;
     if (hand && own.mine) own.acts(own.sits || own.on ? 'nodding, standing' : 'talking, standing');

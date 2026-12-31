@@ -197,7 +197,7 @@ function listens() {
   };
   button.style.cssText = 'width:42px;height:42px;border-radius:50%;background:#1c1a2699;font-size:17px;line-height:42px;padding:0;margin-right:8px;display:none';
   said();
-  document.getElementById('bar').prepend(button);
+  if (!window.walkSite) document.getElementById('bar').prepend(button);
   button.addEventListener('click', () => {
     quiet = !quiet;
     ears?.quiet(quiet);

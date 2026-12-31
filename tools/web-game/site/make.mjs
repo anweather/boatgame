@@ -10,6 +10,7 @@ import { brotliCompress, constants, gzip } from 'node:zlib';
 import { plainOf } from './plainfolk.mjs';
 import { hangsOf } from '../../walk-page/page/hangs.js';
 import { opened, unzipped } from '../../walk-page/page/town.js';
+import { Says } from '../../walk-page/page/says.js';
 import { code, foreign, Ours, Packed, Parts, rules, talk } from './cut.mjs';
 
 export const here = dirname(fileURLToPath(import.meta.url)), out = join(here, 'out'), alone = join(here, 'out-speed'), Tried = ['the-cay', 'home-village'];
@@ -19,7 +20,7 @@ const text = (folder, f) => readFileSync(join(folder, f), 'utf8'), named = (f, b
 
 export function placesOf(all, only = Object.keys(Ours.places)) {
   const places = all.places.filter((p) => only.includes(p.key)).map(({ leg, tale, picture, ...p }) => ({ ...p, ...Ours.places[p.key], joins: p.joins?.filter((j) => only.includes(j.to)) }));
-  return { title: 'A boat game, still being made', said: '', people: all.people, places };
+  return { title: Says.title, said: '', people: all.people, places };
 }
 
 export function versionOf(args = []) {
@@ -32,7 +33,7 @@ export function versionOf(args = []) {
   }
 }
 
-const dayOf = (date) => (date ? ` of ${new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}` : ''), wordOf = (version) => (version ? `Version ${version.commit.slice(0, 8)}${dayOf(version.date)}` : '');
+const dayOf = (date) => (date ? `, ${new Date(date).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}` : ''), wordOf = (version) => (version ? `Version ${version.commit.slice(0, 8)}${dayOf(version.date)}` : '');
 
 async function wholeTown({ key, parts, later }) {
   const read = (n, stem = '') => Array.from({ length: n ?? 0 }, (_, i) => JSON.parse(text(join(from, key), `${stem}${i}.json`))), town = await opened(read(parts));
@@ -63,7 +64,7 @@ const Named = /(from |import |import\()'\.\/([\w-]+)\.js'|new URL\('(?:\.\/)?([\
 function scripts(first, entry) {
   const texts = new Map(first), seen = (name) => {
     if (texts.has(name)) return;
-    const mine = [page, minds].find((d) => existsSync(join(d, `${name}.js`))), own = !!mine, all = text(mine ?? from, `${name}.js`);
+    const mine = [page, minds].find((d) => name !== 'says' && existsSync(join(d, `${name}.js`))), own = !!mine, all = text(mine ?? from, `${name}.js`);
     texts.set(name, own ? all.replace(/^(\/\/[^\n]*\n)+/, '') : ['sails', 'crew', 'begins', 'rules'].includes(name) ? rules(all) : code(all));
   };
   seen(entry);
@@ -98,9 +99,14 @@ export function soonest(texts, name, met = new Set()) {
   return met;
 }
 
+export const said = (html) => html.replace(/\{says\.(\w+)\}/g, (_, k) => {
+  if (typeof Says[k] !== 'string') throw new Error(`index.html asks for says.${k}, which says.js does not have`);
+  return Says[k].replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
+});
+
 function aloneOf(html) {
-  const without = html.replace(/<base [^>]*>\n/, '').replace(/ data-(room|base|version)="[^"]*"/g, '').replace(/<(section|form|ul) id="(party|ask|naming|lent|called|picked|worlds)"[\s\S]*?<\/\1>\n/g, '').replace(/<(label|a|p|button) id="(first-(name|fast|minds)|fresh|worlds-note)"[\s\S]*?<\/\1>\n/g, '').replace(/<button id="people"[^>]*><\/button>/, '').replace(/<meta (name="(description|robots|referrer)"|property)[^>]*>\n/g, '');
-  return without.replace(/<title>[^<]*<\/title>/, '<title>How fast is this phone?</title>').replace(/<h1>[\s\S]*?<\/h1>/, '<h1>How fast is <br>this phone?</h1>');
+  const without = html.replace(/<base [^>]*>\n/, '').replace(/ data-(room|base|version)="[^"]*"/g, '').replace(/<(section|form|ul) id="(ask|naming|lent|called|picked|worlds)"[\s\S]*?<\/\1>\n/g, '').replace(/<(label|a|p|button) id="(first-(name|fast|been|minds)|fresh|beside|more|worlds-note)"[\s\S]*?<\/\1>\n/g, '').replace(/<div id="bar">[\s\S]*?<\/section>\n/, '<div id="bar"></div>\n<div hidden id="panel"><i id="hour-said"></i><input id="hour" type="range"><input id="same" type="checkbox"><i id="same-row"></i><button id="back"></button><input id="words-size" type="range"><input id="words-glow" type="range"><input id="words-under" type="checkbox"></div>\n').replace(/<meta (name="(description|robots|referrer)"|property)[^>]*>\n/g, '');
+  return without.replace(/<title>[^<]*<\/title>/, `<title>${Says.speedTitle}</title>`).replace(/<h1>[\s\S]*?<\/h1>/, `<h1>${Says.speedTitle}</h1>`);
 }
 
 async function packed(files, quick, out) {
@@ -132,7 +138,7 @@ export async function make({ quick = false, whole = false, base = '/', speed = f
   const css = (text(from, 'page.css') + text(page, 'site.css')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[^\n]*who\.jpg[^\n]*\n/gm, '').replace(/url\(([\w-]+\.jpg)\)/g, (_, f) => `url(${at[f]})`), sheet = put('page.css', css);
   const its = room && !speed ? put('room.js', readFileSync(room)) : '', early = soonest(texts, entry), later = [...soonest(texts, 'main'), ...soonest(texts, 'voyage')].filter((n) => !early.has(n));
   const links = [...early].map((n) => `<link rel="modulepreload" href="${names.get(n)}">`).concat([...new Set(later)].map((n) => `<link rel="modulepreload" href="${names.get(n)}" fetchpriority="low">`)).join('\n');
-  const html = text(page, 'index.html');
+  const html = said(text(page, 'index.html'));
   files.set('index.html', (speed ? aloneOf(html) : html).replaceAll('{base}', base).replace('{version}', version?.commit.slice(0, 8) ?? '').replace('{said}', wordOf(version)).replace('{room}', its).replace('{preloads}', links).replace('href="page.css"', `href="${sheet}"`).replace('src="start.js"', `src="${names.get(entry)}"`));
   if (version && !speed) files.set('version', JSON.stringify(version));
   for (const [f, bytes] of files) {

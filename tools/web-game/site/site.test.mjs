@@ -151,8 +151,8 @@ test('the plain figure is one of the people and moves as they do', async () => {
   for (const l of b.levels) assert.deepEqual([l.at, l.tri], [a.levels[1].at, a.levels[1].tri]);
 });
 
-test('a foul name is nobody\'s: the others read Somebody', () => {
+test('a foul name is nobody\'s: the others read Someone', () => {
   const named = (name) => membersOf([{ sameTab: false, peer: 'a', presence: { at: 'sea', name } }], isFoul)[0].name;
-  for (const bad of ['Fuck', 'F u c k', 'sh1thead', 'N\u0456gger']) assert.equal(named(bad), 'Somebody', bad);
+  for (const bad of ['Fuck', 'F u c k', 'sh1thead', 'N\u0456gger']) assert.equal(named(bad), 'Someone', bad);
   for (const good of ['Mia', 'J\u00fcrgen', '\u674e', 'Cassandra', 'Tern', 'Hancock']) assert.equal(named(good), good);
 });

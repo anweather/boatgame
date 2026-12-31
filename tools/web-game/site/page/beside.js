@@ -1,5 +1,8 @@
 // What stands over the picture when one is beside somebody with a mind: the game's round mark on them, three short things to do or say by one's thumb and one's own words under them, and, where the town has no lettering of its own (at sea), their line by their head; and three small dots over whoever is thinking of an answer. Plain buttons, no window, nothing that stays when nobody is near. It is told what to show and says what was pressed.
-const Icons = {
+import { Says } from './says.js';
+import { shown, worded } from './signs.js';
+
+export const Icons = {
   meets: '<path d="M-11 -8.5H11V5H1L-5 11V5H-11Z"/><circle cx="-5" cy="-1.7" r="1.3" class="full"/><circle cx="0" cy="-1.7" r="1.3" class="full"/><circle cx="5" cy="-1.7" r="1.3" class="full"/>',
   gives: '<circle cx="0" cy="-5" r="4" class="full"/><path d="M-10 2Q-7 9 0 9T10 2"/>',
   do: '<path d="M-6 9V-1M-6 -1L-8 -5M-3 -1V-9M0 -1V-10M3 -1V-9M6 1V-6M-6 9H6V1"/>',
@@ -17,7 +20,7 @@ export class Beside {
     this.thought = make('i', { id: 'thinks', innerHTML: '<b></b><b></b><b></b>' });
     this.list = make('div', { id: 'offers' });
     this.form = make('form', { id: 'own' });
-    this.form.innerHTML = '<input id="own-words" maxlength="200" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" aria-label="Your own words" placeholder="Your own words"><button type="submit">Say it</button><p></p>';
+    this.form.innerHTML = `<input id="own-words" maxlength="200" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" aria-label="${Says.ownWords}" placeholder="${Says.ownWords}"><button type="submit">${Says.send}</button><p></p>`;
     this.form.addEventListener('submit', (e) => {
       e.preventDefault();
       const text = this.words.value.trim();
@@ -36,6 +39,7 @@ export class Beside {
       this.picks(i);
     };
     addEventListener('keydown', this.keys);
+    shown.add((this.stands = () => (this.at ? [{ mark: this.kind, at: this.at }] : [])));
     document.body.append(this.mark, this.said, this.thought, this.list, this.form);
   }
 
@@ -46,7 +50,9 @@ export class Beside {
   marks(at, kind = 'meets', away = false) {
     this.mark.classList.toggle('away', !!away);
     this.at = at;
-    if (this.kind !== kind) this.mark.innerHTML = svg((this.kind = kind));
+    const text = svg(kind) + (away ? '' : worded(kind));
+    if (this.laid !== text) this.mark.innerHTML = this.laid = text;
+    this.kind = kind;
     this.mark.classList.toggle('on', !!at);
     if (at) this.mark.style.transform = `translate(${at[0].toFixed(1)}px, ${at[1].toFixed(1)}px)`;
   }
@@ -89,8 +95,8 @@ export class Beside {
       b.classList.toggle('deed', o.do !== 'say' && o.do !== 'leave');
       b.addEventListener('click', () => this.picks(i));
       return b;
-    }), own = make('button', { type: 'button', className: 'own', innerHTML: `${svg('own')}${key(offers.length)}` });
-    own.setAttribute('aria-label', 'Your own words');
+    }), own = make('button', { type: 'button', className: 'own', innerHTML: `${svg('own')}<span>${Says.ownWords}</span>${key(offers.length)}` });
+    own.setAttribute('aria-label', Says.ownWords);
     own.addEventListener('click', () => this.picks(offers.length));
     this.list.replaceChildren(...(this.name ? [make('p', { textContent: this.name })] : []), ...rows, own);
     this.box = null;
@@ -120,6 +126,7 @@ export class Beside {
 
   ends() {
     removeEventListener('keydown', this.keys);
+    shown.delete(this.stands);
     document.body.classList.remove('beside');
     for (const e of [this.mark, this.said, this.thought, this.list, this.form]) e.remove();
   }

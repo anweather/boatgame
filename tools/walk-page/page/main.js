@@ -1,4 +1,5 @@
 // The page itself: who one is and the list of places to choose from, the wait while one comes, and the walk: keys and mouse, or two thumbs, moved through the body (body.js) and drawn (draw.js), with whoever else is there (friends.js); one small button for the hour, sitting down, waving, the way back to where one began, and the places. A site laid round the walk (window.walkSite, tools/web-game/site) takes the place of the list: it says where one goes in, beside whom, and when the picture may begin.
+import { Says } from './says.js';
 import { fetched } from './town.js';
 import { Drawn } from './draw.js';
 import { within } from './gl.js';
@@ -60,7 +61,7 @@ async function choose() {
 function company() {
   site?.company();
   const n = [...together.friends.values()].filter((f) => !f.said?.own).length, here = together.here && together.reached;
-  $('company').textContent = !together.room ? 'You walk alone.' : !here ? 'The others cannot be reached just now.' : n ? `${n + 1} of you are here.` : 'Nobody else is here yet.';
+  $('company').textContent = !together.room || !here ? Says.alone : n ? Says.people(n + 1) : Says.noOne;
   $('same-row').style.display = together.room ? '' : 'none';
   for (const p of list) if (p.said) {
     const k = together.in(p.key);
@@ -169,7 +170,7 @@ async function enter(place, from = null, skips = false, holds = null) {
     }
     state.falls = null;
     const dawns = !!town.facts.hours.before;
-    $('hour-said').replaceChildren(...[...(dawns ? ['Dawn'] : []), 'Noon', 'Low sun', 'Dusk', ...(state.nights ? ['Night'] : [])].map((n, i) => town.facts.hoursNamed?.[i] ?? n).concat(town.facts.hoursNamed?.slice(sets ? 4 : 3) ?? []).map((n) => Object.assign(document.createElement('span'), { textContent: n })));
+    $('hour-said').replaceChildren(...[...(dawns ? [Says.hours.dawn] : []), Says.hours.noon, Says.hours.low, Says.hours.dusk, ...(state.nights ? [Says.hours.night] : [])].map((n, i) => town.facts.hoursNamed?.[i] ?? n).concat(town.facts.hoursNamed?.slice(sets ? 4 : 3) ?? []).map((n) => Object.assign(document.createElement('span'), { textContent: n })));
     $('hour').min = dawns ? -0.5 : 0;
     $('hour').max = state.nights || town.facts.hours.after ? 1.5 : 1;
     $('hour').value = slid(state.t);
@@ -185,7 +186,7 @@ async function enter(place, from = null, skips = false, holds = null) {
     if (skips === true) been();
     shown('been', !site && place.key === 'the-cay' && !!voyage?.morning?.quiet && kept('been') === '1');
     if (voyage?.morning?.quiet) $('hint').textContent = '';
-    else $('hint').textContent = state.wakes ? (touch ? 'Left thumb gets you up, right thumb looks' : 'W A S D gets you up, drag or click to look') : touch ? 'Left thumb walks, right thumb looks, two fingers wave' : 'W A S D to walk, drag or click to look, Shift to run, Space to jump, F to wave, C to sit';
+    else $('hint').textContent = state.wakes ? Says.hints.getsUp(touch) : Says.hints.walks(touch);
     shown('hint', true);
     clearTimeout(state.hinting);
     state.hinting = setTimeout(() => shown('hint', false), 6000);
@@ -445,7 +446,7 @@ function noted(found, now) {
   if (!found) return;
   for (const i of found.fresh) drawn.birds[i].found = now;
   kept(`birds ${key}`, String(finds.had | finds.now));
-  $('hint').textContent = found.all ? 'That was the fifth. Look around you.' : 'A carved bird!';
+  $('hint').textContent = found.all ? Says.hints.birdsAll : Says.hints.bird;
   shown('hint', true);
   clearTimeout(state.hinting);
   state.hinting = setTimeout(() => shown('hint', false), found.all ? 5000 : 1800);
@@ -539,7 +540,7 @@ function fell(begins) {
   shown('fall', begins);
   if (begins) return;
   Object.assign(state, { climb: null, ladder: null, sat: null, high: body.at[1], air: 0 });
-  hints('Somebody shakes their head at you, kindly.', 5);
+  hints(Says.hints.fell, 5);
 }
 
 function lifted_(dt, vx, vz) {
@@ -554,7 +555,7 @@ function lifted_(dt, vx, vz) {
   if (!drawn.lift.there) return;
   drawn.lift = null;
   drawn.peak.down = 0;
-  hints(touch ? 'Left thumb walks, right thumb looks' : 'W A S D to walk, drag or click to look', 6);
+  hints(Says.hints.walksOnly(touch), 6);
 }
 
 function falls(dt) {
@@ -642,7 +643,7 @@ function stands() {
 
 function waves() {
   state.waves = (state.waves + 1) % 1000000;
-  $('hint').textContent = voyage?.on === 'raft' ? 'You point' : together.friends.size ? 'You wave' : 'You wave, though nobody is here to see it';
+  $('hint').textContent = voyage?.on === 'raft' ? Says.hints.point : together.friends.size ? Says.hints.wave : Says.hints.waveAlone;
   shown('hint', true);
   clearTimeout(state.hinting);
   state.hinting = setTimeout(() => shown('hint', false), 1400);
@@ -811,7 +812,7 @@ async function start() {
     const b = document.createElement('button');
     b.style.backgroundPositionX = `${(i * 100) / (Who.length - 1)}%`;
     b.style.setProperty('--mark', w.mark);
-    b.setAttribute('aria-label', `Somebody to be, ${i + 1} of ${Who.length}`);
+    b.setAttribute('aria-label', Says.figure(i + 1, Who.length));
     b.addEventListener('click', () => chosen(i));
     $('who').append(b);
   });
@@ -847,7 +848,7 @@ async function start() {
   together.start();
 }
 
-window.walk = { state, together, marks, sits, ducks, sounds: new Set(), get voyage() { return voyage; }, get key() { return key; }, get folk() { return folk; }, get life() { return life; }, get tied() { return state.tied; }, get body() { return body; }, get diver() { return diver; }, get drawn() { return drawn; }, get solid() { return solid; } };
+window.walk = { state, get seated() { return !!state.sat || (!!body && Rest$.Seated(body.own.pose)); }, together, marks, sits, ducks, sounds: new Set(), get voyage() { return voyage; }, get key() { return key; }, get folk() { return folk; }, get life() { return life; }, get tied() { return state.tied; }, get body() { return body; }, get diver() { return diver; }, get drawn() { return drawn; }, get solid() { return solid; } };
 start().catch((e) => {
   $('trouble-said').textContent = e.message;
   shown('trouble', true);

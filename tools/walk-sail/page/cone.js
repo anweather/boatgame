@@ -1,4 +1,5 @@
 // What hands find at the landing of the Smoking Mountain (ports.js asks for this once somebody is on the way). The small furnace, the thing between two there: one works its bellows and another holds a pipe at its mouth, and the glass on it grows to a float in the colours of both, which is hung on the line by the steps and stays for whoever comes by the same link; one alone does both by turns. A heap of pumice on the mole: a stone, and thrown into the sea it floats. And red lamps at the mole's head: one carried back to the raft hangs from her mast and burns there on every sea after. What may be done is the rules' (SmallFurnace.cs).
+import { Says } from './says.js';
 import { Arms } from './arms.js';
 import { SmallFurnace$ } from './crew.js';
 import { dyeOf } from './dyes.js';
@@ -328,7 +329,7 @@ export class Furnace extends LongMast {
     if (this.has !== Glass || !v.ways.loads(v.raft, [v.page.state.who, this.made ?? -1])) return false;
     this.sets({ has: 0 });
     v.morning?.noise('goes in');
-    v.says('It goes home with you.', 5, 'glass aboard');
+    v.says(Says.sails.glassAboard, 5, 'glass aboard');
     this.sees = Sees;
     return true;
   }
@@ -337,7 +338,7 @@ export class Furnace extends LongMast {
     this.red.add(this.voyage.raft);
     this.sets({ has: 0 });
     this.voyage.morning?.noise('goes in');
-    this.voyage.says('It burns at your mast.', 5, 'lamp aboard');
+    this.voyage.says(Says.sails.lampAboard, 5, 'lamp aboard');
     this.sees = Sees;
     return true;
   }
@@ -353,7 +354,7 @@ export class Furnace extends LongMast {
     this.follows = { stone: this.stones.at(-1), for: Follows };
     this.sets({ has: 0, thrown: [this.thrown[0] + 1, ...to.map((v) => Math.round(v * 100))] });
     this.voyage.morning?.noise('falls');
-    if (this.wet(to)) this.voyage.says('It is stone, and it floats.', 5, 'pumice');
+    if (this.wet(to)) this.voyage.says(Says.sails.pumice, 5, 'pumice');
     return true;
   }
 

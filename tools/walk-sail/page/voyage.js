@@ -1,4 +1,5 @@
 // The crossing inside the walk: the raft that lies off the cay, the sea she is sailed on by the game's own sums (worker.js), the two places it lies between, of which the second comes in piece by piece while one sails, and whoever is aboard with one. The walk (walk-page's main.js) asks it each frame where one stands when that is not on land, and what is to be drawn besides the town. What is allowed, who has the oar and which raft is one's own is worked out by the rules (crew.js, made from Rules/).
+import { Says } from './says.js';
 import { fetched } from './town.js';
 import { Drawn } from './draw.js';
 import { Body, Eye, Solid } from './body.js';
@@ -113,7 +114,7 @@ export class Voyage {
     this.key = this.base = first.key;
     this.worker = new Worker(new URL('worker.js', import.meta.url), { type: 'module' });
     const ready = new Promise((yes, no) => {
-      this.worker.onerror = (e) => no(new Error(e.message || 'The raft could not be made.'));
+      this.worker.onerror = (e) => no(new Error(e.message || Says.failed));
       this.worker.onmessage = ({ data }) => (data.awake ? this.worker.postMessage({ begin: { told: crossing.told, places: [...cay, ...home], further: this.ways?.towns.map((key) => this.headOf(key)) ?? null, clock: Tour + ((Date.now() / 1000) % Day), leg: 0 } }) : yes(data));
     });
     const { gl } = first.drawn, data = await ready;
@@ -455,7 +456,7 @@ export class Voyage {
   crowded() {
     if (this.clock < (this.fullSaid ?? -1)) return;
     this.fullSaid = this.clock + 20;
-    this.page.hint('She carries four. You can swim with them, hold her rope, and walk ashore.', 6);
+    this.page.hint(Says.sails.raftHoldsFour, 6);
   }
 
   get bare() {
@@ -609,7 +610,7 @@ export class Voyage {
       this.waitsAt = null;
       this.letsGoOfHer();
       this.lies(this.key);
-      this.page.hint('Another raft lies at the dock.', 5);
+      this.page.hint(Says.sails.anotherRaft, 5);
     }
     if (to === Which$.Joins) {
       this.goesWith(near);
@@ -686,7 +687,7 @@ export class Voyage {
 
   changes(was) {
     const { crew } = this;
-    if (crew.captain === this.me && was && crew.oar === this.me) this.says(`You have the oar.`, 3);
+    if (crew.captain === this.me && was && crew.oar === this.me) this.says(Says.sails.hasOar, 3);
     this.told_ = -9;
   }
 
@@ -733,7 +734,7 @@ export class Voyage {
     if (Math.abs(local[0]) > 4 || Math.abs(local[2]) > 5 || !this.reaches(flat(local), { x: way[0] - local[0], y: way[2] - local[2] }, Level - local[1], body)) return false;
     if (this.mates().length >= Most) return this.crowded(), false;
     this.boards([body.at[0], high, body.at[2]], local);
-    this.says(this.page.touch ? 'Walk back past the seat and <b>touch the oar</b> to take hold' : 'Walk back past the seat and <b>click the oar</b> to take hold', 9, 'aboard');
+    this.says(Says.sails.toOar(this.page.touch), 9, 'aboard');
     return true;
   }
 
@@ -801,7 +802,7 @@ export class Voyage {
     if ((over.x || over.y) && moving && this.lands(vx, vz, sails)) return;
     this.leant = moving ? Deck$.Leaning(this.leant, over, sails ? dt * 0.4 : dt) : 0;
     if (Deck$.FallsIn(this.leant)) return this.falls(vx, vz);
-    if (Deck$.NearTheOar(flat(this.local)) && this.oarSeen) this.says(page.touch ? 'The oar is here. <b>Touch it</b> to take hold.' : 'The oar is here. <b>Click</b> to take hold.', 8, 'near');
+    if (Deck$.NearTheOar(flat(this.local)) && this.oarSeen) this.says(Says.sails.nearOar(page.touch), 8, 'near');
   }
 
   footing(vx, vz) {
@@ -932,7 +933,7 @@ export class Voyage {
     if (!mates.length || (key !== 'the-cay' && Math.hypot(this.row[7], this.row[9]) < Slow && !mates.some(({ said: s }) => s.works))) this.moors();
     if (key === 'home-village' && !this.arrived) {
       this.arrived = true;
-      this.says('You are at the smoke.', 9);
+      this.says(Says.sails.smoke, 9);
     }
     return true;
   }
@@ -957,7 +958,7 @@ export class Voyage {
     const at = this.pose.out(this.local), l = Math.hypot(vx, vz) || 1, to = [at[0] + (vx / l) * 0.9, at[2] + (vz / l) * 0.9];
     this.stops();
     Object.assign(this, { on: 'sea', goesTo: null, sea: this.frame.world(...to), goes: [this.row[7], this.row[9]], climb: { from: at, u: 0 }, leant: 0, held: 0, told_: -9 });
-    this.says(this.mates().length ? 'In the water! Swim to her side: <b>a friend can pull you out</b>' : 'In the water! Swim to her side and hold on to climb out', 6);
+    this.says(this.mates().length ? Says.sails.overboardFriend : Says.sails.overboard, 6);
   }
 
   swims(dt, vx, vz) {
@@ -980,7 +981,7 @@ export class Voyage {
       const to = Deck$.Hauled(flat(local), dt), out = pose.out([to.x, 0, to.y]);
       this.sea = this.frame.world(out[0], out[2]);
       this.goes = [this.row[7], this.row[9]];
-      this.says('You have hold of the rope behind her', 3, 'roped');
+      this.says(Says.sails.roped, 3, 'roped');
       if (Deck$.AtTheStern(to)) this.held += dt * 2;
     }
     this.held = Deck$.Hauls(this.held, !!toward || (roped && Deck$.AtTheStern(flat(local))), flat(local), dt);
@@ -1011,7 +1012,7 @@ export class Voyage {
     if (!Deck$.LiftsOut(flat(by.at), grip.at, this.clock - grip.since)) return true;
     this.boards(this.feet(), [grip.at.x, 0, grip.at.y]);
     this.grip = null;
-    this.says('Out you come.', 2.5);
+    this.says(Says.sails.outOfWater, 2.5);
     return true;
   }
 
@@ -1036,7 +1037,7 @@ export class Voyage {
     const [x, z] = this.landing, { body } = this.here;
     body.set(x, undefined, z);
     this.leaves([x, body.at[1], z]);
-    this.says('The sea has brought you ashore.', 6);
+    this.says(Says.sails.ashore, 6);
   }
 
   feet() {
@@ -1087,7 +1088,7 @@ export class Voyage {
     if (this.works) return this.stops(), true;
     if (this.morning?.takes()) return true;
     if (!pressed && !Deck$.NearTheOar(flat(this.local))) return false;
-    if (this.crew.Hands() >= 2) return this.says('Somebody has the oar, and somebody the rope.', 4), true;
+    if (this.crew.Hands() >= 2) return this.says(Says.sails.handsFull, 4), true;
     const other = this.crew.Hands() === 1;
     Object.assign(this, { works: true, how: AtTheOar, told_: -9 });
     if (this.tied && this.ashore().length) Object.assign(this, { castsAt: this.clock + WaitsFor, beckonsAt: 0, sheeted: false });
@@ -1096,8 +1097,8 @@ export class Voyage {
     this.coached = this.clock + 14;
     Object.assign(this.page.state, { yaw: this.pose.yaw, pitch: 0.02, stick: null });
     const { touch } = this.page;
-    if (other) this.says(touch ? 'You have the rope: <b>right thumb</b> up lets the sail out, down hauls it in.<br>Two quick taps let go.' : 'You have the rope: <b>W</b> lets the sail out, <b>S</b> hauls it in. Click to let go.', 9);
-    else this.says(touch ? '<b>Left thumb</b> pushes the oar, side to side.<br><b>Right thumb</b> has the rope: up lets the sail out, down hauls it in.<br>Two quick taps let go.' : '<b>A</b> and <b>D</b> push the oar. <b>W</b> lets the sail out, <b>S</b> hauls it in. Click to let go.', 11, 'hands');
+    if (other) this.says(Says.sails.rope(touch), 9);
+    else this.says(Says.sails.both(touch), 11, 'hands');
     return true;
   }
 
@@ -1344,7 +1345,7 @@ export class Voyage {
   pullsOut() {
     Object.assign(this, { reachesTill: 0, returns: this.works, pulls: this.calling().me, pullsTill: this.clock + PullsFor, told_: -9 });
     this.letsGo();
-    this.says('You reach out a hand.', 2);
+    this.says(Says.sails.reaches, 2);
   }
 
   pointsAt(x, y) {
@@ -1374,17 +1375,17 @@ export class Voyage {
 
   coaches(speed) {
     const { row, page: { touch } } = this;
-    if (!this.pulls && this.calling()) return this.says(touch ? 'Your friend is in the water: <b>tap</b> to reach out a hand' : 'Your friend is in the water: <b>click</b> to reach out a hand', 3, `hand ${Math.floor(this.clock / 6)}`);
+    if (!this.pulls && this.calling()) return this.says(Says.sails.friendInWater(touch), 3, `hand ${Math.floor(this.clock / 6)}`);
     if (this.how !== AtTheOar || !this.works) return;
     const grounded = this.aground();
     if ((this.coached ?? 0) > this.clock && !(grounded && !this.beached)) return;
     this.beached = grounded;
     const { dockHead } = this.crossing.home, off = row[17] - row[29], dock = Math.hypot(row[0] - dockHead[0], row[2] - dockHead[1]);
-    if (row[31] < 0.4) this.says('The wind is turning. It will come from the other side.', 8, `turn ${Math.floor(this.clock / 40)}`);
-    else if (grounded) this.says(touch ? 'She is ashore. <b>One tap</b> lets go; then walk off.' : 'She is ashore. <b>Click</b> to let go; then walk off.', 10);
-    else if (dock < 60 && this.key === 'home-village' && !this.arrived) this.says(touch ? 'Come alongside the dock, or run her up the beach beside it. Hauling the sail in slows her. <b>Two quick taps</b> let go.' : 'Come alongside the dock, or run her up the beach beside it. Hauling the sail in slows her. <b>Click</b> to let go.', 10, 'dock');
-    else if (this.mine.sheet && row[21] > 0.55) this.says(touch ? 'The sail shakes: haul it in, <b>right thumb down</b>, or turn away from the wind' : 'The sail shakes: haul it in, <b>S</b>, or turn away from the wind', 5);
-    else if (this.mine.sheet && off < -14 && speed < 2.2) this.says(touch ? 'It is hauled in hard for this wind: let it out, <b>right thumb up</b>' : 'It is hauled in hard for this wind: let it out, <b>W</b>', 5, 'out');
+    if (row[31] < 0.4) this.says(Says.sails.windTurns, 8, `turn ${Math.floor(this.clock / 40)}`);
+    else if (grounded) this.says(Says.sails.aground(touch), 10);
+    else if (dock < 60 && this.key === 'home-village' && !this.arrived) this.says(Says.sails.docks(touch), 10, 'dock');
+    else if (this.mine.sheet && row[21] > 0.55) this.says(Says.sails.shakes(touch), 5);
+    else if (this.mine.sheet && off < -14 && speed < 2.2) this.says(Says.sails.tooTight(touch), 5, 'out');
     else return;
     this.coached = this.clock + 14;
   }

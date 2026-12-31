@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { aboard, lets, pair, quiet, stands, steers, there, wait } from './asea.mjs';
-import { blind, browsed, facts, goes, ready, shot, until } from './browsers.mjs';
+import { atMenu, blind, browsed, facts, goes, moreOf, ready, shot, until } from './browsers.mjs';
 
 const args = process.argv.slice(2), folder = args[0], part = args.includes('--part') ? args[args.indexOf('--part') + 1] : null, Parts = ['ashore', 'sea', 'lashed', 'friends', 'list'];
 mkdirSync(folder, { recursive: true });
@@ -43,7 +43,7 @@ const cards = (p) => p.evaluate(() => ({ picked: document.getElementById('picked
 
 async function ashore() {
   const ann = await b.opens('', { name: 'ann', size: [640, 400] });
-  holds('whoever comes for the first time sees no list', !(await cards(ann)).picked && (await cards(ann)).go === 'Begin');
+  holds('whoever comes for the first time sees no list', !(await cards(ann)).picked && (await cards(ann)).go === 'Play');
   await goes(ann);
   await quiet(ann);
   await aboard(ann, 0.3);
@@ -86,8 +86,8 @@ async function ashore() {
   holds('one is the same figure', now.who === was.who);
   holds('and has all the signs of a morning that is past', now.done && now.whole);
   await shot(back, join(folder, 'ashore-back.png'));
-  await back.click('#people');
-  await back.click('#places-row button:has-text("Sail on")');
+  await atMenu(back);
+  await back.click('#places-row button:has-text("next village")');
   await until(back, () => window.walk.key === 'near-village' && window.walk.state.walking, null, 40000);
   await wait(6500);
   const at = await back.evaluate(() => window.walk.body.at);
@@ -182,10 +182,10 @@ async function friends() {
   await wait(4500);
   const annBack = await b.opens('', { name: 'ann', as: ann, size: [640, 400] });
   await ready(annBack);
-  await until(annBack, () => /there now/.test(document.getElementById('picked').innerText), null, 12000);
+  await until(annBack, () => /playing now/.test(document.getElementById('picked').innerText), null, 12000);
   const annSees = await cards(annBack);
   await shot(annBack, join(folder, 'friends-there.png'));
-  holds('the other sees on the first screen who is there now', /Ben is there now/.test(annSees.picked ?? ''), JSON.stringify(annSees.picked));
+  holds('the other sees on the first screen who is there now', /Ben is playing now/.test(annSees.picked ?? ''), JSON.stringify(annSees.picked));
   holds('and comes too', await goes(annBack));
   await wait(3500);
   const annNow = await stood(annBack), benThen = await stood(benBack);
@@ -206,6 +206,7 @@ async function list() {
   await wait(9000);
   await leaves(ann);
   const two = await nextDay(ann, { phone: true, scale: 2 });
+  await moreOf(two);
   await two.click('#fresh');
   holds('a new world is one touch, and begins at the beginning', await until(two, () => window.walk?.state.walking && document.getElementById('first').classList.contains('gone') && !!window.walk.state.wakes, null, 60000));
   holds('and nobody there knows one', await until(two, () => window.partyLine.world && !window.partyLine.world.mine && !window.partyLine.world.rows.length, null, 8000));
@@ -216,11 +217,11 @@ async function list() {
   await shot(three, join(folder, 'list.png'));
   holds('both worlds are in the list', seen.picked && seen.rest.length === 1, JSON.stringify(seen));
   await three.click('#picked .more');
-  await three.click('#picked .does button:has-text("something else")');
+  await three.click('#picked .does button:has-text("Rename world")');
   await three.keyboard.type('Two Gulls');
   await three.click('#called .main');
   holds('a name is typed at once and stands', await until(three, () => /^Two Gulls/.test(document.getElementById('picked').innerText), null, 12000));
-  await three.click('#picked .does button:has-text("another phone")');
+  await three.click('#picked .does button:has-text("another device")');
   await until(three, () => document.getElementById('lent-word').textContent.length > 7, null, 8000);
   await shot(three, join(folder, 'another-phone.png'));
   const word = await three.evaluate(() => document.getElementById('lent-word').textContent.replace(' ', ''));
@@ -229,19 +230,20 @@ async function list() {
   holds('and goes on in it', await goes(other));
   await other.close();
   const late = await b.opens(`#${word}`, { name: 'late', phone: true });
-  holds('the word is good once', await until(late, () => /not good any more/.test(document.getElementById('first-line').textContent), null, 12000));
+  holds('the word is good once', await until(late, () => /expired/.test(document.getElementById('first-line').textContent), null, 12000));
   await three.click('#lent-shut');
   const first = seen.rest[0].split('\n')[0];
+  await moreOf(three);
   await three.click('#worlds > li .opens');
-  holds('one touch on another world goes there', await until(three, () => window.walk?.state.walking && document.getElementById('first').classList.contains('gone'), null, 60000) && await three.evaluate((n) => document.getElementById('world-name').textContent === n || document.getElementById('people').click() || document.getElementById('world-name').textContent === n, first), first);
+  holds('one touch on another world goes there', await until(three, () => window.walk?.state.walking && document.getElementById('first').classList.contains('gone'), null, 60000) && await three.evaluate((n) => document.getElementById('world-name').textContent === n || document.getElementById('menu').click() || document.getElementById('world-name').textContent === n, first), first);
   await wait(500);
   await shot(three, join(folder, 'who-is-here.png'));
   await leaves(three);
   const four = await nextDay(three, { phone: true, scale: 2 });
   await four.click('#picked .more');
-  await four.click('#picked .does button:has-text("Throw this")');
+  await four.click('#picked .does button:has-text("Delete world")');
   await shot(four, join(folder, 'take-off.png'));
-  await four.click('#picked .does button:has-text("Yes")');
+  await four.click('#picked .does button:has-text("Delete")');
   await until(four, () => document.querySelectorAll('#worlds > li').length === 0 && !document.getElementById('picked').hidden, null, 15000);
   holds('off the list, and the other world is left', !(await cards(four)).rest.length && !!(await cards(four)).picked, JSON.stringify(await cards(four)));
   await wait(500);

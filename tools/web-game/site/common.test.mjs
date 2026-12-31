@@ -11,15 +11,15 @@ const there = (...names) => names.map((name) => ({ name })), aboard = (raft, me,
 
 test('one is told who is there, in words', () => {
   const say = (...names) => lineOf({ there: there(...names), n: 1 }, (n) => n === 'Foul');
-  assert.equal(say('Mia'), 'Mia is there now.');
-  assert.equal(say('Mia', 'Joe'), 'Mia and Joe are there now.');
-  assert.equal(say('Mia', 'Joe', 'Ann', 'Bo', 'Cy'), 'Mia, Joe, Ann and 2 more are there now.');
-  assert.equal(say('Mia', 'Foul'), 'Mia and somebody else are there now.');
-  assert.equal(say(''), 'Somebody is there now.');
-  assert.equal(say('', ''), '2 people are there now.');
-  assert.match(say(), /^Nobody is there just now/);
+  assert.equal(say('Mia'), 'Mia is playing now.');
+  assert.equal(say('Mia', 'Joe'), 'Mia and Joe are playing now.');
+  assert.equal(say('Mia', 'Joe', 'Ann', 'Bo', 'Cy'), 'Mia, Joe, Ann and 2 more are playing now.');
+  assert.equal(say('Mia', 'Foul'), 'Mia and someone else are playing now.');
+  assert.equal(say(''), 'Someone is playing now.');
+  assert.equal(say('', ''), '2 players are playing now.');
+  assert.match(say(), /^No one else is playing right now/);
   assert.match(lineOf({ there: [], n: 2, full: 1 }), /^The first world is full just now, so this is the second\./);
-  assert.match(lineOf({ there: there('Mia'), n: 3, full: 2 }), /^The first 2 worlds are full just now, so this is the third\. Mia is there now\.$/);
+  assert.match(lineOf({ there: there('Mia'), n: 3, full: 2 }), /^2 shared worlds are full\. You'll join world 3\. Mia is playing now\.$/);
 });
 
 test('the hour goes from morning to dusk and back by the clock, slowly, and is the same for all', () => {

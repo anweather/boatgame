@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { aboard, quiet, stands, wait } from './asea.mjs';
-import { blind, browsed, goes, ready, shot, until } from './browsers.mjs';
+import { atMenu, blind, browsed, goes, moreOf, ready, shot, until } from './browsers.mjs';
 
 const args = process.argv.slice(2), folder = args[0], part = args.includes('--part') ? args[args.indexOf('--part') + 1] : null, Parts = ['lands', 'rafts', 'full', 'back', 'talks', 'water', 'beside'];
 mkdirSync(folder, { recursive: true });
@@ -30,16 +30,18 @@ const first = (p) => p.evaluate(() => {
 
 async function lands() {
   const mia = await b.opens('', { name: 'mia', ...small });
-  await until(mia, () => document.getElementById('go').textContent === 'Come in');
+  await until(mia, () => document.getElementById('go').textContent === 'Play');
+  const plain = await first(mia);
+  await moreOf(mia);
   const alone = await first(mia);
-  holds('the plain address: nobody is there, one button, one name to give, and a world of my own below', alone.go === 'Come in' && alone.name && !alone.beside && /world of my own/.test(alone.fresh) && /Nobody/.test(alone.line), JSON.stringify(alone));
+  holds('the plain address: nobody is there, one button, one name to give, and a world of my own below', !plain.fresh && alone.go === 'Play' && alone.name && !alone.beside && /Private world/.test(alone.fresh) && /No one/.test(alone.line), JSON.stringify(alone));
   holds('one touch and one is in', await goes(mia, 'Mia'));
   await wait(3000);
   const joe = await b.opens('', { name: 'joe', phone: true, scale: 2 });
   joe.phone = true;
   await until(joe, () => /Mia/.test(document.getElementById('first-line').textContent), null, 20000);
   const seen = await first(joe);
-  holds('the next is told who is there', seen.line === 'Mia is there now.' && seen.go === 'Come in', JSON.stringify(seen));
+  holds('the next is told who is there', seen.line === 'Mia is playing now.' && seen.go === 'Play', JSON.stringify(seen));
   await shot(joe, join(folder, 'lands-first.png'));
   await goes(joe, 'Joe');
   await until(joe, () => window.walk.together.friends.size > 0, null, 15000);
@@ -63,13 +65,13 @@ async function lands() {
   await wait(1200);
   holds('nobody turns it, for others or themselves', Math.abs((await state(joe)).want - e.want) < 0.02 && Math.abs((await state(mia)).want - e.want) < 0.02);
   await blind(joe, false);
-  await joe.click('#people');
+  await atMenu(joe, 'party');
   await wait(500);
-  holds('the list says where one is and who is here', /Mia/.test(await names(joe)) && await joe.evaluate(() => /everybody/.test(document.getElementById('world-name').textContent) && document.getElementById('door').hidden));
+  holds('the list says where one is and who is here', /Mia/.test(await names(joe)) && await joe.evaluate(() => /Shared world/.test(document.getElementById('world-name').textContent) && document.getElementById('door').hidden));
   await joe.click('#party-list li:nth-child(2) .more');
   await wait(300);
   await shot(joe, join(folder, 'lands-list.png'));
-  await joe.click('#party-list li:nth-child(2) button:has-text("Do not show")');
+  await joe.click('#party-list li:nth-child(2) button:has-text("Hide player")');
   await wait(800);
   holds('one can leave somebody unseen, for oneself alone', (await state(joe)).friends === 0 && (await state(mia)).friends === 1);
 }
@@ -103,6 +105,7 @@ async function rafts() {
   const ann = await b.opens('', { name: 'ann', ...small });
   await until(ann, () => !document.getElementById('beside').hidden, null, 20000);
   await ann.fill('#name', 'Ann');
+  await moreOf(ann);
   await ann.click('#beside');
   await blind(ann);
   await until(ann, () => window.walk?.state.walking && document.getElementById('first').classList.contains('gone'), null, 60000);
@@ -147,7 +150,7 @@ async function full() {
   const ann = await b.opens('', { name: 'ann', phone: true, scale: 2 });
   await until(ann, () => /full/.test(document.getElementById('first-line').textContent), null, 20000);
   const seen = await first(ann);
-  holds('a full world says so, and the next is open', /first world is full/.test(seen.line) && seen.go === 'Come in', JSON.stringify(seen));
+  holds('a full world says so, and the next is open', /first world is full/.test(seen.line) && seen.go === 'Play', JSON.stringify(seen));
   await shot(ann, join(folder, 'full-first.png'));
   await goes(ann, 'Ann');
   await wait(1500);
@@ -189,6 +192,7 @@ async function back() {
   const own = await b.opens('', { name: 'own', as: again, ...small });
   await ready(own);
   await until(own, () => !document.getElementById('fresh').hidden);
+  await moreOf(own);
   await own.click('#fresh');
   await blind(own);
   await until(own, () => window.walk?.state.walking && document.getElementById('first').classList.contains('gone'), null, 60000);
@@ -243,9 +247,9 @@ async function talks() {
   await stands(mia, 1323.4, 872.6, 1320.9, 871.6);
   await wait(2500);
   holds('all come to the village', isThere && (await Promise.all([joe, ann].map(async (p) => {
-    await p.click('#people');
+    await atMenu(p, 'party');
     await wait(500);
-    await p.click('#party-list li:has-text("Mia") button:has-text("Go to them")', { timeout: 5000 });
+    await p.click('#party-list li:has-text("Mia") button:has-text("Join")', { timeout: 5000 });
     return until(p, () => window.walk.key === 'home-village' && window.walk.state.walking && window.walk.voyage?.minds?.hand?.heard, null, 40000);
   }))).every(Boolean));
   for (const [i, [x, z]] of [[1323.4, 872.6], [1322.9, 873.9], [1323.2, 870.6]].entries()) await stands(all[i], x, z, 1320.9, 871.6);
@@ -365,8 +369,8 @@ async function beside() {
   await goes(joe, 'Joe');
   await quiet(joe);
   await wait(500);
-  await joe.click('#people');
-  await joe.click('#party-list li:has-text("Mia") button:has-text("Go to them")', { timeout: 10000 });
+  await atMenu(joe, 'party');
+  await joe.click('#party-list li:has-text("Mia") button:has-text("Join")', { timeout: 10000 });
   await until(joe, () => window.walk.key === 'home-village' && window.walk.state.walking && window.walk.voyage?.pose, null, 40000);
   await wait(2500);
   await mia.evaluate(() => {
