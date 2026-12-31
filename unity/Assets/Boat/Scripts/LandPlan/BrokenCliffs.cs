@@ -1761,6 +1761,12 @@ public sealed partial class BrokenCliffs
         }
         else
         {
+            if (columns.AsAtTheFall)
+            {
+                place.here = columns.FallenAt(fx, up, fz, out place.joint);
+                float front = Unworn(place, fx, up, fz, ground, spares, seen, out var here), most = front + rimmed;
+                return most >= -Surely && (most - here.moves * columns.StandsBackMost > Surely || Worn(place, front, here, fx, up, fz, ground, seen) + rimmed >= 0f);
+            }
             if (columns.Unlike) return Unlike(ref place, fx, up, fz, ground, spares, seen) + rimmed >= 0f;
             place.here = columns.At(up, column.slants);
             if (place.here.Part == LayerPart.Stone && !(seen.broad && columns.page.breaks == LayerBreak.Columns))
@@ -1837,7 +1843,7 @@ public sealed partial class BrokenCliffs
 
     float Worn(in Place place, float front, in Asking on, float fx, float up, float fz, float ground, Seen seen)
     {
-        front -= on.moves * (columns.StandsBack(place.here, place.joint, on.qx, up, on.qz, 0f) + columns.Brow(fx, fz, ground - up));
+        front -= on.moves * ((columns.AsAtTheFall ? columns.FallenBack(place.here, place.joint, on.qx, on.qz, seen.broad) : columns.StandsBack(place.here, place.joint, on.qx, up, on.qz, 0f)) + columns.Brow(fx, fz, ground - up));
         if (!columns.page.hollows || front < 0f || on.holds > 0.05f || on.moves < 0.3f || ground - up < 1.5f) return front;
         float open = columns.Hollow(fx, up, fz, seen.broad, out float round);
         return Mathf.Min(front, Mathf.Max(-open, front - StoneLayers.HollowDeep * round));
@@ -1855,8 +1861,9 @@ public sealed partial class BrokenCliffs
 
     public Vector3 LayerSlope(in Place inside, in Place outside, Vector3 hit, Vector3 way, float ground, in KeptHere spares, Seen seen)
     {
-        if (inside.here.layer != outside.here.layer) return new Vector3(-columns.dipEast, 1f, -columns.dipNorth).normalized * (way.y < 0f ? -1f : 1f);
-        if (inside.joint.Any && outside.joint.Any && !inside.joint.Same(outside.joint) && (inside.joint.i != outside.joint.i || inside.joint.j != outside.joint.j)) return columns.JointWay(inside.joint, outside.joint, way);
+        bool flush = columns.AsAtTheFall && Flush(inside, outside, hit, ground, spares, seen);
+        if (!flush && inside.here.layer != outside.here.layer) return new Vector3(-columns.dipEast, 1f, -columns.dipNorth).normalized * (way.y < 0f ? -1f : 1f);
+        if (!flush && inside.joint.Any && outside.joint.Any && !inside.joint.Same(outside.joint) && (inside.joint.i != outside.joint.i || inside.joint.j != outside.joint.j)) return columns.JointWay(inside.joint, outside.joint, way);
         if (inside.joint.Any && columns.Whole && !(columns.Keeps(inside.here, inside.joint) < 1f && inside.joint.Same(outside.joint))) return new Vector3(0f, way.y < 0f ? -1f : 1f, 0f);
         const float E = 0.12f;
         var at = inside;
@@ -1870,6 +1877,10 @@ public sealed partial class BrokenCliffs
         var n = new Vector3(F(-E, 0f, 0f) - F(E, 0f, 0f), F(0f, -E, 0f) - F(0f, E, 0f), F(0f, 0f, -E) - F(0f, 0f, E));
         return n.sqrMagnitude > 1e-10f ? n.normalized : way.normalized;
     }
+
+    const float FlushWithin = 0.36f;
+
+    bool Flush(in Place inside, in Place outside, Vector3 hit, float ground, in KeptHere spares, Seen seen) => Mathf.Abs(Front(inside, hit.x, hit.y, hit.z, ground, spares, seen) - Front(outside, hit.x, hit.y, hit.z, ground, spares, seen)) < FlushWithin;
 
     static readonly float[] shells = { 0f, 1f, 2.4f, 4.4f, 7.2f, 13f };
 

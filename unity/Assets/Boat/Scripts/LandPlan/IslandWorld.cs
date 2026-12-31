@@ -67,6 +67,8 @@ public sealed class IslandWorld
 
     public bool GreatFalls { get; set; } = GreatFallSwitch.OnIn(CommandLine.Given);
 
+    public bool FallRock { get; set; } = FallRockSwitch.OnIn(CommandLine.Given);
+
     public bool TornFalls { get; set; } = TornFallsSwitch.OnIn(CommandLine.Given);
 
     public bool RiversToFollow { get; set; } = RiverSwitch.OnIn(CommandLine.Given);

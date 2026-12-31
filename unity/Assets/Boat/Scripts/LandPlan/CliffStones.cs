@@ -241,9 +241,10 @@ public static class CliffStones
         if (of.Wall(x, z) && !(of.feet && over > Thick)) return false;
         float outward = fan ? 1f - Mathf.Clamp01(over / 5f) : 1f;
         if (of.feet && !small) return Block(U(3), U(4), x, z, Mathf.Max(ground, heap), over, fan, rolled, outward, out at, out size);
-        if (U(3) > (small ? 0.95f : fan ? 0.38f + 0.45f * outward : from != null ? 0.34f : 0.22f)) return false;
+        float bay = !small && of.layers is { AsAtTheFall: true } ? FallBeds.Bay(x, z, of.layers.seed) : 0f;
+        if (U(3) > (bay > 0f ? 0.3f + 0.65f * bay : small ? 0.95f : fan ? 0.38f + 0.45f * outward : from != null ? 0.34f : 0.22f)) return false;
         float big = U(4);
-        size = small ? (of.feet ? 0.1f + 0.36f * big * big * (1f - 0.55f * Mathf.Clamp01(over / 4.5f)) : 0.12f + 0.34f * big * big) : 0.45f + (0.5f + 1.75f * outward) * big * big;
+        size = small ? (of.feet ? 0.1f + 0.36f * big * big * (1f - 0.55f * Mathf.Clamp01(over / 4.5f)) : 0.12f + 0.34f * big * big) : 0.45f + (0.5f + 1.75f * outward) * big * big + 0.7f * bay * big;
         at = new Vector3(x, Mathf.Max(ground, heap) + 0.1f * size, z);
         return true;
     }

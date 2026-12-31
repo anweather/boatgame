@@ -420,6 +420,9 @@
     <GameModuleFile Include="$(Game)LandPlan/LandLevels.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LandLook.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LavaFlows.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/FallBeds.cs"                                 Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/StoneLayersFallen.cs"                        Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/FallRockSwitch.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LayerFlows.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LayerPage.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Laying.cs"                                   Module="landplan" />

@@ -13,7 +13,7 @@ public sealed class LayerPage
     public bool turfToTheRim, smoothScars, hollows;
     public float lineEvery, lineWide, lineDark, stripes, runs, threads, birds, plants;
     public Vector3 colour, softColour, growth;
-    public float own;
+    public float own, grown = 1f;
     public LayerFlows flows;
 
     public static readonly LayerPage BasaltFlows = new()
@@ -97,7 +97,23 @@ public sealed class LayerPage
         colour = new Vector3(0.115f, 0.107f, 0.104f), softColour = new Vector3(0.15f, 0.09f, 0.06f), growth = new Vector3(0.148f, 0.138f, 0.106f), own = 0.9f,
     };
 
+    static LayerPage Fallen(string name, string rock, string like, Vector3 colour, Vector3 softColour, float dip, float brow, float grown = 1f, float stripes = 0.3f, float upright = 0.5f) => new()
+    {
+        name = name, rock = rock, like = like,
+        thick = FallBeds.Pack * grown, grown = grown, uneven = 0f, dip = dip, dipEast = -0.6f, dipNorth = 0.8f, swell = 1.4f, turfToTheRim = true,
+        breaks = LayerBreak.Fallen, wide = 3f, standing = 1f, upright = upright, nose = 3.2f, noseWide = 24f, notch = 0.9f, brow = brow,
+        runs = 0.55f, plants = 0.7f, birds = 0.4f, stripes = stripes, colour = colour, softColour = softColour, own = 0.85f,
+    };
+
+    public static readonly LayerPage FallenSandstone = Fallen("the fall's sandstone", "sandstone", "the walls round Sgwd yr Eira", new Vector3(0.37f, 0.225f, 0.135f), new Vector3(0.19f, 0.108f, 0.068f), 0.06f, 4f);
+
+    public static readonly LayerPage FallenGrit = Fallen("the fall's grit", "sandstone", "the walls round Sgwd yr Eira", new Vector3(0.262f, 0.234f, 0.186f), new Vector3(0.115f, 0.104f, 0.092f), 0.09f, 2f);
+
+    public static readonly LayerPage FallenMountain = Fallen("the fall's grit in a mountain", "sandstone", "the walls round Sgwd yr Eira", new Vector3(0.235f, 0.212f, 0.172f), new Vector3(0.165f, 0.142f, 0.114f), 0.2f, 2f, 1.7f, 0.12f, 0.2f);
+
     public static readonly LayerPage[] All = { BasaltFlows, ChalkWithFlints, SandstoneLedges, JointedGranite, OrganPipes, GeodeCrust, UnlikeFlows };
+
+    public static readonly LayerPage[] AsTheFalls = { FallenSandstone, FallenGrit, FallenMountain };
 
     public bool GrowsItsOwn => growth != Vector3.zero;
 

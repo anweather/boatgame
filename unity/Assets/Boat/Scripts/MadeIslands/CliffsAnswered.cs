@@ -31,7 +31,7 @@ public static class CliffsAnswered
         if (planted != null) CliffsKept.Footpath(kept, planted, plan.made);
         if (plan.spared != null) kept.AddRange(plan.spared());
         var asked = Asked(CliffsKept.RockOf(biome.id), ground.shape.recipe.seed, biome, kept);
-        (asked.page, asked.wet) = (CliffsKept.PageOf(biome.id), biome.wetness > CliffsKept.WetFrom);
+        (asked.page, asked.wet) = (CliffsKept.PageHere(biome.id), biome.wetness > CliffsKept.WetFrom);
         return asked;
     }
 

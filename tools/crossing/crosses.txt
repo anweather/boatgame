@@ -1733,6 +1733,8 @@ LandPlan/LakeGrowth.cs
 LandPlan/LakeSheet.cs
 LandPlan/LandLook.cs
 LandPlan/LavaFlows.cs
+LandPlan/FallBeds.cs
+LandPlan/FallRockSwitch.cs
 LandPlan/LayerFlows.cs
 LandPlan/LayerPage.cs
 LandPlan/Laying.cs
@@ -1846,6 +1848,7 @@ LandPlan/SpireStood.cs
 LandPlan/SquaresBoxed.cs
 LandPlan/StandingIsle.cs
 LandPlan/StoneLayers.cs
+LandPlan/StoneLayersFallen.cs
 LandPlan/StoneRest.cs
 LandPlan/ThinGround.cs
 LandPlan/ThreeCities/ThreeNumbers.cs

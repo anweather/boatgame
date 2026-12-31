@@ -86,6 +86,7 @@ public static class WornValleyCliffs
         var told = rock == ValleyRock.Flows ? ValleyChokesOfFlows.All : ValleyChokes.All;
         var choked = new Vector4[told.Length / 4];
         for (int k = 0; k < choked.Length; k++) choked[k] = new Vector4(told[4 * k], told[4 * k + 1], told[4 * k + 2], told[4 * k + 3]);
+        if (IslandWorld.Current.FallRock) return new CliffsAsked { rock = RockKind.Sandstone.name, page = LayerPage.FallenMountain, lee = StillShore, closes = at => !Left(at), seed = WornValley.Seed, kept = kept, cliff = plan.made.Look(MadeLook.Cliff), turf = Ledges, leaves = at => Left(at) || Turfed(at) };
         return new CliffsAsked { choked = choked, workedFile = under.rockFile, rock = RockKind.Basalt.name, page = rock == ValleyRock.Flows ? LayerPage.UnlikeFlows : null, knot = rock == ValleyRock.Mixed ? new RockKnot(WornValley.Seed, OverTheSpring) : null, wet = false, lee = StillShore, closes = at => !Left(at), seed = WornValley.Seed, kept = kept, cliff = plan.made.Look(MadeLook.Cliff), turf = Ledges, leaves = at => Left(at) || Turfed(at) };
     }
 }

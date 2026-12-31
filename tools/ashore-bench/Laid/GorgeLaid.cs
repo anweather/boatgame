@@ -48,7 +48,8 @@ public sealed class GorgeLaid
         string Layers() => JoinedRock.LayersIn(island.Of<BrokenCliffsStep.Made>().rock) is { } l ? $"\"_RockLaid\":{V(l.Laid)},\"_RockBedded\":{V(l.Bedded)},\"_RockParted\":{V(l.Parted)},\"_RockLined\":{V(l.Lined)},\"_RockWatered\":{V(l.Watered)},{Flows(l.page.flows)}" : "";
         string Flows(LayerFlows f) => f == null ? "" : $"\"_RockFlowsLow\":{V(f.Lower)},\"_RockFlowsHigh\":{V(f.Upper)},\"_RockFlowsWay\":{V(f.Way)},\"_RockFlowsWorn\":{V(f.Worn)},";
         string knot = island.Of<BrokenCliffsStep.Made>().rock is IslandCliffs { cliffs: { knot: not null } } ? "\"_BenchKnot\":[1,0,0,0]," : "";
-        return $"{{{knot}{Layers()}\"_RockOld\":{V(look.old)},\"_RockDark\":{V(look.dark)},\"_RockFresh\":{V(look.fresh)},\"_RockSoft\":{V(look.soft)},\"_RockTurf\":{V(look.turf)},\"_RockLawn\":{V(look.lawn)},{(rock == null ? "" : Hung() + ",")}\"_RockBand\":[0,1,0,0],\"_RockPlace\":[0,0,0,0],\"_FallsFoot\":[{(rock == null ? "0,0,0,0" : $"{water.foot.x},{water.foot.z},2.2,{water.foot.y}")}]}}";
+        string fallen = JoinedRock.LayersIn(island.Of<BrokenCliffsStep.Made>().rock) is { AsAtTheFall: true } ? "\"_BenchFallen\":[1,0,0,0]," : "";
+        return $"{{{knot}{fallen}{Layers()}\"_RockOld\":{V(look.old)},\"_RockDark\":{V(look.dark)},\"_RockFresh\":{V(look.fresh)},\"_RockSoft\":{V(look.soft)},\"_RockTurf\":{V(look.turf)},\"_RockLawn\":{V(look.lawn)},{(rock == null ? "" : Hung() + ",")}\"_RockBand\":[0,1,0,0],\"_RockPlace\":[0,0,0,0],\"_FallsFoot\":[{(rock == null ? "0,0,0,0" : $"{water.foot.x},{water.foot.z},2.2,{water.foot.y}")}]}}";
     }
 
     string Hung()

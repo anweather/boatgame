@@ -17,6 +17,8 @@ public static class CliffsKept
         _ => "basalt",
     };
 
+    public static LayerPage PageHere(string biome) => !IslandWorld.Current.FallRock ? PageOf(biome) : PageOf(biome) == LayerPage.SandstoneLedges ? LayerPage.FallenSandstone : biome == "moor" ? LayerPage.FallenGrit : PageOf(biome);
+
     public static LayerPage PageOf(string biome) => biome switch
     {
         "downs" => LayerPage.ChalkWithFlints,
