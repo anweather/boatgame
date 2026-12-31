@@ -37,12 +37,18 @@ float2 HighWaves(float2 rest, float2 dx, float2 dy, float3 look, float lowered, 
         float taken = lerp(min(carried, resolved), carried, share);
         float a = A.w * (B.z < 0.5 ? lowered : B.z < 1.5 ? look.z : 1.0) * (B.z > 1.5 ? share : 1.0);
         float f = A.z * dot(A.xy, rest) - B.x;
-        float bend = GustNoise(at / (HighBentWide * B.y) + j * 7.77 + 3.3) - 0.5;
-        float2 turned = float2(dot(at, A.xy) / HighGroupAlong, (at.y * A.x - at.x * A.y) / HighGroupAcross) / B.y;
+        float2 lengths = at / B.y;
+        float bend = GustNoise(lengths * (1.0 / HighBentWide) + j * 7.77 + 3.3) - 0.5;
+        float2 turned = float2(dot(lengths, A.xy), lengths.y * A.x - lengths.x * A.y) * float2(1.0 / HighGroupAlong, 1.0 / HighGroupAcross);
         float group = lerp(HighLeast, HighMost, smoothstep(0.2, 0.8, GustNoise(turned + j * 17.31)));
         float bent = f + share * 6.2831853 * HighBent * bend;
-        float c = cos(f), s = sin(f), cBent = cos(bent), sBent = sin(bent);
-        if (look.y > 0.0 && B.z < 1.5)
+        float c = 0.0, s = 0.0, cBent = cos(bent), sBent = sin(bent);
+        [branch] if (taken > 0.0)
+        {
+            c = cos(f);
+            s = sin(f);
+        }
+        [branch] if (look.y > 0.0 && B.z < 1.5)
         {
             SeaSeamTurn((int)B.w, look.y, c, s);
             SeaSeamTurn((int)B.w, look.y, cBent, sBent);
@@ -52,11 +58,11 @@ float2 HighWaves(float2 rest, float2 dx, float2 dy, float3 look, float lowered, 
         slope += A.xy * (ak * (resolved * group * cBent - taken * c));
         crest += a * (resolved * group * sBent - taken * s);
         float left = saturate(resolved * group * group - carried);
-        drawnSlopes += 0.5 * ak * ak * left * lerp(left, 1.0, share);
+        drawnSlopes += ak * ak * left * lerp(left, 1.0, share);
         if (B.y >= HighLong) swelling += A.xy * (ak * group * cBent * resolved);
     }
     crest *= look.x;
-    drawnSlopes *= look.x * look.x;
+    drawnSlopes *= 0.5 * look.x * look.x;
     swelling *= look.x;
     return slope * look.x;
 }
