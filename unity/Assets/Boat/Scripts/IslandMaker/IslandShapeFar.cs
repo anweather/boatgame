@@ -46,8 +46,8 @@ public sealed partial class IslandShape
         public int seed, x, y;
     }
 
-    GrainsKept grains;
-    int askedGrains;
+    [System.NonSerialized] GrainsKept grains;
+    [System.NonSerialized] int askedGrains;
 
     void Grains(int seed, int x, int y, out float a, out float b, out float c, out float d)
     {
