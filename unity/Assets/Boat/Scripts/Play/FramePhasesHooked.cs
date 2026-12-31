@@ -10,6 +10,8 @@ public sealed partial class FramePhases
     bool installed;
     readonly PictureRoom room = new();
 
+    public double BroughtIn { get; private set; }
+
     void Stall()
     {
         Mark(4);
@@ -119,6 +121,7 @@ public sealed partial class FramePhases
     void StartOfFrame()
     {
         FrameStarts(GameClock.Ticks, GameClock.TicksASecond);
-        room.Starts(GameClock.WorkerSeconds, Worked, FrameShare.Now.SpentMs);
+        BroughtIn = FrameShare.Now.SpentMs;
+        room.Starts(GameClock.WorkerSeconds, Worked, BroughtIn);
     }
 }

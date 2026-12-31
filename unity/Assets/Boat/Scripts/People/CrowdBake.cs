@@ -83,17 +83,22 @@ public sealed class CrowdBake
                 {
                     var q = pose.whole[b];
                     var p = pose.at[b] - q * frame.joints[b];
-                    foreach (float v in new[] { q.x, q.y, q.z, q.w, p.x, p.y, p.z, seated }) halves[at++] = Halved(v);
+                    halves[at++] = Halved(q.x);
+                    halves[at++] = Halved(q.y);
+                    halves[at++] = Halved(q.z);
+                    halves[at++] = Halved(q.w);
+                    halves[at++] = Halved(p.x);
+                    halves[at++] = Halved(p.y);
+                    halves[at++] = Halved(p.z);
+                    halves[at++] = Halved(seated);
                 }
             }
         }
     }
 
-    public static ushort Halved(float v) => (ushort)System.BitConverter.ToInt16(System.BitConverter.GetBytes(ToHalf(v)), 0);
-
-    static ushort ToHalf(float v)
+    public static ushort Halved(float v)
     {
-        int bits = System.BitConverter.ToInt32(System.BitConverter.GetBytes(v), 0), sign = bits >> 16 & 0x8000, power = (bits >> 23 & 0xFF) - 112, rest = bits & 0x7FFFFF;
+        int bits = System.BitConverter.SingleToInt32Bits(v), sign = bits >> 16 & 0x8000, power = (bits >> 23 & 0xFF) - 112, rest = bits & 0x7FFFFF;
         if (power <= 0)
         {
             if (power < -10) return (ushort)sign;

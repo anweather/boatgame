@@ -39,15 +39,23 @@ sealed class HewnStone
         foreach (var f in new[] { new[] { 0, 4, 6, 2 }, new[] { 1, 3, 7, 5 }, new[] { 2, 6, 7, 3 }, new[] { 0, 1, 5, 4 }, new[] { 0, 2, 3, 1 }, new[] { 4, 5, 7, 6 } }) faces.Add(new HewnFace(new List<Vector3> { P(f[0]), P(f[1]), P(f[2]), P(f[3]) }));
     }
 
+    static bool Holds(List<Vector3> some, Vector3 p)
+    {
+        foreach (var q in some)
+            if ((q - p).sqrMagnitude < 1e-6f) return true;
+        return false;
+    }
+
     public void By(Vector3 way, float off)
     {
         way = way.normalized;
         const float near = 1e-4f;
         var lid = new List<Vector3>();
+        var kept = new List<Vector3>();
         for (int f = faces.Count - 1; f >= 0; f--)
         {
             var rim = faces[f].rim;
-            var kept = new List<Vector3>();
+            kept.Clear();
             for (int k = 0; k < rim.Count; k++)
             {
                 Vector3 a = rim[k], b = rim[(k + 1) % rim.Count];
@@ -64,7 +72,7 @@ sealed class HewnStone
             rim.Clear();
             rim.AddRange(kept);
             foreach (var p in kept)
-                if (Mathf.Abs(Vector3.Dot(way, p) - off) < near * 4f && !lid.Exists(q => (q - p).sqrMagnitude < 1e-6f)) lid.Add(p);
+                if (Mathf.Abs(Vector3.Dot(way, p) - off) < near * 4f && !Holds(lid, p)) lid.Add(p);
         }
         if (lid.Count < 3) return;
         var middle = HewnFace.Mean(lid);

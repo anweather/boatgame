@@ -844,6 +844,7 @@
     <Compile Include="$(Game)Play/ViewClear.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/FramePhases.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/LongestFrame.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Play/MinutesTold.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/ShaderForm.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/WarmPace.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/WarmOrder.cs" Link="Game/%(Filename)%(Extension)" />

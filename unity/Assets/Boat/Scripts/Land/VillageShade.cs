@@ -82,8 +82,10 @@ public sealed class VillageShade : MonoBehaviour
         var skins = new List<ShadeCells.Skin>();
         foreach (var r in casting)
         {
+            while (!FrameShare.Now.Begin(Turning, GameClock.Frame, GameClock.WorkerSeconds)) yield return null;
             var mesh = r.GetComponent<MeshFilter>().sharedMesh;
             skins.Add(new ShadeCells.Skin(mesh.vertices, mesh.triangles, r.sharedMaterial.name.EndsWith(Indoors), r.sharedMaterial.HasProperty("_Cull") && r.sharedMaterial.GetFloat("_Cull") == (float)CullMode.Off));
+            FrameShare.Now.End(GameClock.WorkerSeconds);
             yield return null;
         }
         HasRead = true;
