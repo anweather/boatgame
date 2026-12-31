@@ -302,7 +302,7 @@ public static class RiverPage
         Part("wet", () => { foreach (short v in wet) into.Write(v); });
         Part("turf", () => into.Write(turf));
 
-        var walk = great != null ? Walked(great) : valley ? RiverWalk.Of(land, g.things, ValleyRiver.Mouth, ValleyRiver.End) : Within(land, g.things);
+        var walk = great != null ? Walked(great, land) : valley ? RiverWalk.Of(land, g.things, ValleyRiver.Mouth, ValleyRiver.End) : Within(land, g.things);
         json.Append(",\"way\":[").Append(string.Join(",", walk.way.Select(V))).Append(']');
         json.Append(FormattableString.Invariant($",\"walked\":{{\"metres\":{walk.length:0},\"minutes\":{walk.seconds / 60f:0.0}}}"));
         var stood = new List<string>();
@@ -319,13 +319,13 @@ public static class RiverPage
         Console.WriteLine($"{at.Count} corners of ground, {tris.Count / 3} triangles; {lies.Count / 3} of stones and wood; {grown.Count} plants; {into.BaseStream.Length / 1048576f:0.0} MB");
     }
 
-    static RiverWalk Walked(GreatFall great)
+    static RiverWalk Walked(GreatFall great, RiverLand land)
     {
         var walk = new RiverWalk();
         foreach (var p in great.way)
         {
             bool under = great.Stands(p, great.fall.foot + 3f, out float h);
-            walk.way.Add(new Vector3(p.x, under ? h : great.Carved(p), p.y));
+            walk.way.Add(new Vector3(p.x, under ? h : land.At(p).ground, p.y));
         }
         return walk;
     }

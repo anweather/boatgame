@@ -19,7 +19,8 @@ float3 GreatPlume(float3 centre, float4 run, float4 way, out float age)
     age = frac(_RiverClock * GreatPlumeTurns + run.z);
     float shows = GreatPlumeSeen(centre), size = way.w * (0.55 + 1.5 * age) * (shows > 0.01 ? 1.0 : 0.0);
     float sways = sin(_RiverClock * 0.21 + run.z * 40.0);
-    centre += float3(way.x, 0.0, way.y) * (1.5 * age + sways * age) + float3(_SeaWind.x, 0.0, _SeaWind.y) * (min(_SeaWind.w, 14.0) * 1.5 * age * age) + float3(0.0, GreatPlumeRises * age * (1.0 - 0.3 * age), 0.0);
+    centre += float3(way.x, 0.0, way.y) * (1.5 * age + sways * age);
+    centre += float3(_SeaWind.x, 0.0, _SeaWind.y) * (min(_SeaWind.w, 14.0) * 1.5 * age * age) + float3(0.0, GreatPlumeRises * age * (1.0 - 0.3 * age), 0.0);
     return centre + UNITY_MATRIX_V[0].xyz * (run.x * size * 1.25) + UNITY_MATRIX_V[1].xyz * (run.y * size);
 }
 
@@ -44,6 +45,10 @@ half4 GreatBehind(half4 fallen, float4 spot, float3 view, float2 way, float2 lea
     return half4(lerp(fallen.rgb, seen * fallen.a, behind), fallen.a);
 }
 
-half3 GreatLamp(float3 world, float3 view) { return FireLightOn(world, -view, 0.6, _RiverClock); }
+half4 GreatShone(float3 world)
+{
+    half3 lamp = FireLightOn(world, normalize(_WorldSpaceCameraPos - world), 0.6, _RiverClock);
+    return half4(lamp, GetMainLight(TransformWorldToShadowCoord(world)).shadowAttenuation);
+}
 
 #endif

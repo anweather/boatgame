@@ -474,6 +474,10 @@
     <GameModuleFile Include="$(Game)LandPlan/PooledRock.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RareGrid.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RimTurf.cs"                                  Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Rivers/GreatFall.cs"                         Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Rivers/GreatFallRim.cs"                      Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Rivers/GreatFallRock.cs"                     Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Rivers/GreatFallSwitch.cs"                   Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverBanks.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverColumnsLaid.cs"                  Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverCourse.cs"                       Module="landplan" />
@@ -499,8 +503,8 @@
     <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverWater.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/StreamsFromAfar.cs"                   Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/TornFall.cs"                          Module="landplan" />
-    <GameModuleFile Include="$(Game)LandPlan/Rivers/TornPicture.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/TornFallsSwitch.cs"                   Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Rivers/TornPicture.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/ValleyRiver.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockBody.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockBreaking.cs"                             Module="landplan" />
@@ -1920,6 +1924,7 @@
     <GameModuleFile Include="$(Game)MadeIslands/DoorFallWater.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/EveningDoorHanded.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/GorgesAnswered.cs"                        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)MadeIslands/GreatFallSite.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/GroundTilesKept.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/Growth.cs"                                Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/Gullies.cs"                               Module="islandmaker" />
@@ -2661,6 +2666,7 @@
     <GameModuleFile Include="$(Game)Land/ForestStandShapes.cs"                            Module="land" />
     <GameModuleFile Include="$(Game)Land/FoundThings.cs"                                  Module="land" />
     <GameModuleFile Include="$(Game)Land/GamePostPlan.cs"                                 Module="land" />
+    <GameModuleFile Include="$(Game)Land/GreatFallShape.cs"                               Module="land" />
     <GameModuleFile Include="$(Game)Land/Haul.cs"                                         Module="land" />
     <GameModuleFile Include="$(Game)Land/HeapShared.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/HomeFar.cs"                                      Module="land" />

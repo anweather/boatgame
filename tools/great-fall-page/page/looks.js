@@ -240,7 +240,7 @@ void main() {
     frag: `${Light_}${Handed}${paint.falls.replace(functionOf(paint.falls, 'TornPuff'), '').replace(functionOf(paint.falls, 'TornBulges'), '').replace(functionOf(paint.falls, 'GreatPlume'), '')}
 in vec3 p; in vec4 run_; in vec4 more_; in vec4 way_; in float near_; out vec4 colour;
 void main() {
-  Varyings i; i.positionCS = gl_FragCoord; i.run = run_; i.more = more_; i.world = p; i.place = vec4(p.xz, way_.xy); i.froth = way_.zw;
+  Varyings i; i.positionCS = gl_FragCoord; i.run = run_; i.more = more_; i.world = p; i.place = vec4(p.xz, way_.xy); i.froth = way_.zw; i.shone = GreatShone(p);
   i.cloud = vec3(0.0); i.clear = vec3(1.0); i.sky = vec4(skyLight(vec3(0.0, 1.0, 0.0)), near_);
   vec4 c = Frag(i);
   colour = c;

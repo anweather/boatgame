@@ -201,8 +201,6 @@ Shader "Boat/River Things"
             {
                 float3 n = normalize(i.normal), p = i.place, off = i.world - _WorldSpaceCameraPos, view = off / max(length(off), 1e-3);
                 float footprint = length(fwidth(p)), fine = saturate(1.4 - footprint * 60.0), middling = saturate(1.4 - footprint * 9.0);
-                float over = i.more.x, broad = Noise(p * 2.7), grit = Seen(p * 23.0, middling);
-                float wet = 1.0 - smoothstep(0.03, 0.12, over + 0.09 * (broad - 0.5) + 0.03 * (grit - 0.5));
                 [branch] if (i.tint.w > 0.1 && i.tint.w < 0.5)
                 {
                     float3 flat_ = cross(ddy(p), ddx(p));
@@ -217,6 +215,8 @@ Shader "Boat/River Things"
                     return half4(Aired(stood, i.world), 1.0);
                 }
                 #endif
+                float over = i.more.x, broad = Noise(p * 2.7), grit = Seen(p * 23.0, middling);
+                float wet = 1.0 - smoothstep(0.03, 0.12, over + 0.09 * (broad - 0.5) + 0.03 * (grit - 0.5));
                 half3 c;
                 float gloss = 0.0;
                 if (i.tint.w > 3.5)

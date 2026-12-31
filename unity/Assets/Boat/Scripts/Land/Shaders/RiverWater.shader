@@ -40,6 +40,9 @@ Shader "Boat/River Water"
                 #ifdef _RIVER_TORN
                 half3 cloud : TEXCOORD5; half3 clear : TEXCOORD6; half4 sky : TEXCOORD7;
                 #endif
+                #ifdef _RIVER_GREAT
+                half4 shone : TEXCOORD8;
+                #endif
                 #ifdef _RIVER_POOL
                 float4 pool : TEXCOORD5;
                 #endif
@@ -142,6 +145,9 @@ Shader "Boat/River Water"
                 #endif
                 #ifdef _RIVER_TORN
                 o.sky = half4(SampleSH(half3(0, 1, 0)), TornNear(o.world));
+                #ifdef _RIVER_GREAT
+                o.shone = GreatShone(o.world);
+                #endif
                 o.cloud = (half3)PeakClouded(0.0, o.world);
                 o.clear = (half3)PeakClouded(1.0, o.world) - o.cloud;
                 #endif

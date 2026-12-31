@@ -4,7 +4,7 @@ using UnityEngine;
 
 public sealed class GreatFallRim
 {
-    public const float Every = 0.5f, Reach = 14f, DeepUnder = 5.4f, LeastUnder = 0.5f;
+    public const float Every = 0.5f, Reach = 14f, DeepUnder = 5.4f, LeastUnder = 0.5f, Ends = 3f;
 
     static readonly Vector2[] Right = { new(-18.2f, 24f), new(-18.9f, 17f), new(-17.8f, 11f), new(-15.6f, 5f), new(-11.6f, 1.2f) };
     static readonly Vector2[] Left = { new(11.4f, -3.4f), new(15.8f, -0.4f), new(18.4f, 6f), new(18.6f, 14f), new(17f, 23f), new(18.4f, 31f) };
@@ -13,9 +13,9 @@ public sealed class GreatFallRim
     public readonly float[] under;
     readonly float half;
 
-    public readonly float rightEnds, leftEnds, wide, tall;
+    public readonly float wide, tall;
 
-    public float EndsAt(float x) => x < 0f ? rightEnds : leftEnds;
+    public bool Inside(float along) => along > Ends && along < Long - Ends;
 
     public float Long => (at.Count - 1) * Every;
 
@@ -36,7 +36,6 @@ public sealed class GreatFallRim
         line.AddRange(onLeft);
         for (int round = 0; round < 2; round++) line = Rounded(line);
         Evened(line);
-        (rightEnds, leftEnds) = (at[0].y - 4f, at[at.Count - 1].y - 4f);
         foreach (var p in at) (wide, tall) = (Mathf.Max(wide, Mathf.Abs(p.x) + 14f), Mathf.Max(tall, p.y + 2f));
         for (int k = 0; k < at.Count; k++)
         {

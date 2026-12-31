@@ -23,7 +23,7 @@ public static class IslandRivers
         }
         float Natural(Vector2 p) => ground.Shape(p, out _, out _, out _);
         var site = great ? GreatFallSite.Of(shape, sites, ground) : null;
-        var fall = site?.Laid(shape.recipe.seed * 31 + 634, Natural);
+        var fall = site?.Laid(shape, Natural);
         System.Func<Vector2, float> Height = fall != null ? fall.Carved : Natural;
         var lines = new List<Line>();
         foreach (var r in shape.rivers)

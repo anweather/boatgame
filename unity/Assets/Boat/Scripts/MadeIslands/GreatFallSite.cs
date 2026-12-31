@@ -4,7 +4,8 @@ using UnityEngine;
 
 public sealed class GreatFallSite
 {
-    public const float Nearest = 14000f, Farthest = 50000f, Smallest = 200f, Lowest = 25f, Peaty = 0.7f, GathersFor = 70f, GorgeLeast = 34f, GorgeMost = 170f, GorgeBest = 60f, Runs = 0.02f, StepEvery = 4f, HalfAbove = 3.2f, FlatWithin = 5f, Steepest = 0.17f;
+    public const float Nearest = 14000f, Farthest = 50000f, Smallest = 200f, Lowest = 25f, Peaty = 0.7f, GathersFor = 70f, GorgeLeast = 34f, GorgeMost = 170f, GorgeBest = 60f, Runs = 0.02f, StepEvery = 4f, HalfAbove = 3.2f, FlatWithin = 5f, Steepest = 0.17f, StraightTo = 95f, AheadFor = 44f, Within = 1.4f, RunsOffLeast = 6f;
+    public const int Tries = 12;
 
     public readonly GorgePlan plan;
     public readonly List<RiverAsked> asked;
@@ -53,8 +54,7 @@ public sealed class GreatFallSite
 
     public static GreatFallSite Of(IslandShape shape, IslandSites sites, IMadeGround ground)
     {
-        GreatFallSite best = null;
-        float least = float.MaxValue;
+        var could = new List<(float cost, GorgePlan plan, List<Vector2> line, int lip, float gorge)>();
         float Height(Vector2 p) => ground.Shape(p, out _, out _, out _);
         foreach (var river in shape.rivers)
         {
@@ -63,11 +63,23 @@ public sealed class GreatFallSite
             for (int lip = (int)(GathersFor / StepEvery); lip < line.Count; lip++)
             {
                 if (!Fits(line, lip, Height, out float gorge)) continue;
-                float cost = Mathf.Abs(gorge - GorgeBest) + 0.15f * Mathf.Abs(lip * StepEvery - 100f);
-                if (cost < least) (least, best) = (cost, new GreatFallSite(river.plan, Asked(line, lip, gorge, Height)));
+                could.Add((Mathf.Abs(gorge - GorgeBest) + 0.15f * Mathf.Abs(lip * StepEvery - 100f), river.plan, line, lip, gorge));
             }
         }
-        return best;
+        could.Sort((a, b) => a.cost.CompareTo(b.cost) is var by && by != 0 ? by : a.lip.CompareTo(b.lip));
+        for (int k = 0; k < Mathf.Min(could.Count, Tries); k++)
+        {
+            var site = new GreatFallSite(could[k].plan, Asked(could[k].line, could[k].lip, could[k].gorge, Height));
+            if (Falls(site.Course(SeedOf(shape)))) return site;
+        }
+        return null;
+    }
+
+    static bool Falls(RiverCourse course)
+    {
+        var fall = course.falls[0];
+        float Under(float gone) => fall.foot - course.At(fall.lip * RiverCourse.Every + gone).level;
+        return fall.High > GreatFall.High - Within && fall.High < GreatFall.High + Within && Under(12f) < Within * 1.5f && Under(30f) < RunsOffLeast;
     }
 
     static List<Vector2> Line(GorgePlan plan)
@@ -106,6 +118,8 @@ public sealed class GreatFallSite
         if (gorge < GorgeLeast) return false;
         var way = (line[Mathf.Min(lip + 8, line.Count - 1)] - line[lip - 4]).normalized;
         var side = new Vector2(-way.y, way.x);
+        for (int k = lip + 5; k <= lip + (int)(AheadFor / StepEvery) && k + 2 < line.Count; k++)
+            if (Vector2.Dot((line[k + 2] - line[k - 2]).normalized, way) < GreatFall.StillAhead) return false;
         for (int k = -1; k <= 1; k += 2)
             foreach (float off in new[] { 12f, 22f })
                 if (Mathf.Abs(height(line[lip] + side * (k * off)) - top) > FlatWithin) return false;
@@ -146,7 +160,7 @@ public sealed class GreatFallSite
             if (gone < 32f) continue;
             down = Mathf.Min(foot - slope * gone, Mathf.Min(down - 0.03f, a.level));
             bool sandy = a.sandy;
-            asked.Add(new RiverAsked(a.at.x, a.at.y, down, sandy ? 3.6f : 3.4f, 0.6f, sandy));
+            asked.Add(new RiverAsked(a.at.x, a.at.y, down, sandy ? 3.6f : 3.4f, gone < StraightTo ? 0f : 0.6f, sandy));
         }
         for (int k = asked.Count - 2; asked[k].falls <= 0f; k--)
         {
@@ -157,12 +171,16 @@ public sealed class GreatFallSite
         return asked;
     }
 
-    public GreatFall Laid(int seed, System.Func<Vector2, float> height)
+    static int SeedOf(IslandShape shape) => shape.recipe.seed * 31 + 634;
+
+    public GreatFall Laid(IslandShape shape, System.Func<Vector2, float> height) => new(SeedOf(shape), Course(SeedOf(shape)), height);
+
+    RiverCourse Course(int seed)
     {
         var course = new RiverCourse("great fall", seed, asked) { plain = true, finely = true };
         var fall = course.falls[0];
         fall.bent = true;
         course.falls[0] = fall;
-        return new GreatFall(seed, course, height);
+        return course;
     }
 }
