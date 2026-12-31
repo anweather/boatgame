@@ -254,7 +254,7 @@ async function mountain() {
   await p.evaluate(() => window.walk.voyage.minds.begins('rar'));
   await until(p, () => window.walk.voyage.minds.beside.offers, null, 5000);
   await p.evaluate(() => window.walk.voyage.minds.chooses({ do: 'row', with: 'oar', say: 'You steer.' }));
-  holds('while he steers, the other way can be chosen', await until(p, () => window.walk.voyage.minds.beside.offers?.some((o) => o.do === 'point' && o.with === 'mountain'), null, 6000), (await offers(p)).map((o) => o[2]).join(' | '));
+  holds('while he steers, the other way can be chosen', await until(p, () => window.walk.voyage.minds.beside.offers?.some((o) => o.do === 'point' && o.with === 'mountain'), null, 6000), `${(await offers(p)).map((o) => o[2]).join(' | ')}; ${JSON.stringify(await p.evaluate(() => { const { minds: m, on } = window.walk.voyage; return [on, m.meets?.id, m.asking?.id, m.hand.job?.does, m.log.slice(-3)]; }))}`);
   await p.click(`#offers button:nth-child(${(await offers(p)).findIndex((o) => o[1] === 'mountain') + 1})`);
   holds('shown the mountain, he says so and makes for it', await until(p, () => window.walk.voyage.minds.hand.job?.to === 'mountain' && window.walk.voyage.minds.log.at(-1)[6], null, 5000), (await last(p))[6]);
   await wait(1200);
@@ -276,6 +276,22 @@ async function mountain() {
   holds('and lands her at the mole', await until(p, () => window.walk.key === 'cone-landing' && window.walk.voyage.minds.hand.job === null, null, 90000) && (await off()) < 12, `${await off()} m`);
   await stands(p, 450, 268, 450, 300);
   holds('he steps ashore after one', await until(p, () => window.walk.voyage.minds.hand.on === null && window.walk.voyage.minds.hand.far() < 12, null, 20000));
+  await p.evaluate(() => {
+    const { voyage: v } = window.walk;
+    v.worker.postMessage({ puts: [...v.frame.world(445.2, 262), 160] });
+    v.moors();
+  });
+  await wait(1200);
+  await stands(p, 449.4, 261, 447.6, 266);
+  await until(p, () => window.walk.voyage.thing?.wants?.does === 'takesLamp' && window.walk.voyage.tied, null, 9000);
+  await p.evaluate(() => {
+    window.wasAboard = false;
+    const t = window.walk.voyage.thing;
+    Object.assign(t, { walking: 28, walksFor: 'takesLamp' });
+    window.looksOn = setInterval(() => (window.wasAboard ||= window.walk.voyage.on === 'raft'), 50);
+  });
+  holds('one goes to the red lamp beside the raft and is not taken aboard for it', await until(p, () => window.walk.voyage.thing.has === 3, null, 9000) && !(await p.evaluate(() => (clearInterval(window.looksOn), window.wasAboard))));
+  await p.evaluate(() => window.walk.voyage.thing.lets());
   await stands(p, 456.4, 302.4, 456.4, 303.6);
   await until(p, () => window.walk.voyage.thing?.stones, null, 9000);
   await wait(600);

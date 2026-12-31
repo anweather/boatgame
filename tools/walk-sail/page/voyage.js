@@ -636,8 +636,12 @@ export class Voyage {
     return true;
   }
 
+  get walksAshore() {
+    return !this.goesFor && !this.ownWay && (this.thing?.walking > 0 || (!!this.minds?.goesTo && !this.minds.goesTo.path));
+  }
+
   steps(vx, vz, body, high) {
-    if (this.morning && !this.morning.whole) return false;
+    if ((this.morning && !this.morning.whole) || this.walksAshore) return false;
     const local = this.pose.in(body.at), way = this.pose.in([body.at[0] + vx, body.at[1], body.at[2] + vz]);
     if (Math.abs(local[0]) > 4 || Math.abs(local[2]) > 5 || !this.reaches(flat(local), { x: way[0] - local[0], y: way[2] - local[2] }, Level - local[1], body)) return false;
     if (this.mates().length >= Most) return this.crowded(), false;
