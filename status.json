@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T14:54:28-07:00",
+ "at": "2026-12-31T14:55:50-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -76,9 +76,27 @@
   "open": 59,
   "all": 294
  },
- "workers": 14,
+ "workers": 13,
  "ask": null,
  "log": [
+  {
+   "title": "Rocks with worn edges",
+   "line": "For build seven",
+   "at": "2026-12-31T14:49:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/look/worn-edges/docs/research/looks/worn-edges-of-rock"
+  },
+  {
+   "title": "Smoother first minutes",
+   "line": "For build seven",
+   "at": "2026-12-31T14:34:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/perf/first-three-minutes/docs/research/speed/the-first-three-minutes"
+  },
+  {
+   "title": "Web: a job for the second",
+   "line": "Later web version",
+   "at": "2026-12-31T14:28:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-sailing-along/docs/work/reviews/web-game/sailing-along"
+  },
   {
    "title": "Build six: on the PC",
    "line": "About 18:30",
@@ -132,24 +150,6 @@
    "line": "Next web version",
    "at": "2026-12-31T12:47:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/feature/web-game-one-world"
-  },
-  {
-   "title": "Nowhere to get stuck in rock",
-   "line": "For build six",
-   "at": "2026-12-31T11:56:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/bugfix/new-rock-holds-nobody/docs/work/reviews/new-rock-holds-nobody"
-  },
-  {
-   "title": "Better rocks in the forest",
-   "line": "For build six",
-   "at": "2026-12-31T11:32:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/look/great-outcrops/docs/research/looks/great-outcrops"
-  },
-  {
-   "title": "Softer clouds at dusk",
-   "line": "For build six",
-   "at": "2026-12-31T11:31:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/look/clouds-at-low-sun/docs/research/looks/clouds-at-low-sun"
   }
  ]
 }
