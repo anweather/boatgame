@@ -139,5 +139,5 @@ export function passes(answer, m, world) {
   if (say && untrue(say, m)) return { why: 'not so' };
   if (deed === 'say' && !say) deed = 'nothing';
   const offers = m.spoken ? threeOf(answer.offers, mayDo(after(m, { deed, with: thing }), world)) : [];
-  return { deed, with: thing, say, offers, ...(answer.learns && world.words.has(answer.learns) ? { learns: answer.learns } : {}) };
+  return { deed, with: thing, say, offers, ...(answer.learns && world.words.has(answer.learns) ? { learns: answer.learns } : {}), ...(answer.faces && world.sails(answer.faces) ? { faces: answer.faces } : {}) };
 }

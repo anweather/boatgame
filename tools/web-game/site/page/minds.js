@@ -670,9 +670,9 @@ export class Minds {
 
   pointedOut() {
     const { sends: sent } = this, one = sent && this.clock < sent.till && this.who(sent.id), spot = one && (one.at ?? one.spot);
-    const fresh = !spot || one.far(this.player) > 12 ? this.people.filter((o) => o !== one && !this.knows(o.person.id) && o.far(this.player) < 8 && o.friend?.figure && !(o instanceof Hand && !o.friend.at)).sort((a, b) => a.far(this.player) - b.far(this.player))[0] : null;
+    const away = one ? (one.away?.(this.player) ?? one.far(this.player)) : Infinity, fresh = !(away < 12) ? this.people.filter((o) => o !== one && !this.knows(o.person.id) && o.far(this.player) < 8 && o.friend?.figure && !(o instanceof Hand && !o.friend.at)).sort((a, b) => a.far(this.player) - b.far(this.player))[0] : null;
     if (fresh) return { one: fresh, id: fresh.person.id, away: true, out: true, far: fresh.far(this.player) };
-    if (!spot || !one.friend?.figure || !(one.far(this.player) < 200)) return null;
+    if (!spot || !one.friend?.figure || !(away < 200)) return null;
     return { one, id: sent.id, away: true, out: true, far: flatFar(spot, this.player) };
   }
 
@@ -1023,6 +1023,7 @@ export class Minds {
     else if (yaw !== null) a.deed === 'point' ? own.pointsAt(yaw) : own.looksAlong(yaw);
     if (m.why !== 'sign' && (a.say || (turns && a.with !== 'you'))) this.keeping.says(id, a.deed, a.with, yaw ?? 0, a.say);
     if (learns) this.learns(id, learns);
+    if (a.faces) this.turns_ = { yaw: this.bearing(a.faces, this.player) ?? this.voyage.page.state.yaw, for: 3 };
     if (id === 'widow' && a.with === 'amber' && this.meets?.id === id && !['spoken'].includes(m.why)) this.glances = this.clock + 1.6;
     if (mine && a.deed === 'point' && m.why === 'words' && (m.comes || m.afloat) && world.sails(a.with) && a.with !== this.place) this.goesFor(a.with);
     const want = m.want && world.wantOf(id, m.want.id);

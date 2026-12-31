@@ -396,7 +396,7 @@ export class Voyage {
     if (s.on) return s;
     if (s.place && s.place !== this.key) return { hidden: true, ...s };
     const b = believed(p, this.page.together.within);
-    return b ? Object.assign(b, { me: s.me, raft: s.raft, term: s.term, her: s.her, dawn: s.dawn, mast: s.mast, lamp: s.lamp, fire: s.fire, red: s.red, folk: s.folk, glass: s.glass, bears: s.bears, pulls: 0, on: null, frame: 'land' }) : null;
+    return b ? Object.assign(b, { place: s.place, me: s.me, raft: s.raft, term: s.term, her: s.her, dawn: s.dawn, mast: s.mast, lamp: s.lamp, fire: s.fire, red: s.red, folk: s.folk, glass: s.glass, bears: s.bears, pulls: 0, on: null, frame: 'land' }) : null;
   }
 
   joins() {

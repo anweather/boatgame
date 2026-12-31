@@ -6,10 +6,11 @@ const Rude = /\b(fuck\w*|shit\w*|bitch\w*|asshole|cunt|bastard|idiot|stupid|shut
 export const isRude = (text) => Rude.test(text) || isFoul(text), asksMachine = (text) => Machine.test(text);
 const Hello = /^(hi|hey|hello|yo|hallo|good (morning|day|evening))\b/i, Takes = /\b(take|bring|sail|go|get|steer|head|row|travel|visit)\b/i, Stay = /\b(wait|stay) (here|there|for me)\b|^(wait|stay)\b/i, Come = /\b(come (with|along|on)|join me|with me|let'?s go|follow me|get in|hop on|sail with|(go|sail|leave) (out |over |there |home )?together)\b/i;
 const Carries = /\b(anything|something|what|a (word|message)|news)\b.*\b(tell|carry|bring|say|take|give|pass)\b.*\b(her|him|them|back|home|over|there|zer|loth|pilot|widow)\b/i, Points = /\b(it|that|this|them|her|him|she|he|they|one)\b/i;
+const Way = /\b(right|wrong) (way|direction|course)\b|\bwhich way\b|\bwhere are we\b|\bare we (there|lost|close|near|going)\b|\bhow (far|long|much (further|longer))\b|\bbehind us\b/i;
 const Self = /\bwho (are|r) (you|u|ya)\b|\bwhat are you( called)?\s*\?|\byour name\b|\bdo you do\b|\bare you called\b|\byour (job|work)\b/i;
-const Offer = /\b(together|shall we|let'?s|we (could|can|should)|can i|may i|could i|i('?ll| will| can| could)|want me to|(?<!what )(would you like|do you want)|both of us|you and (i|me)|with you|help)\b/i, Shared = /\b(together|we|us|both|let'?s|with you|you and (i|me)|join)\b/i, Asks = /\?|^(who|what|where|why|how|when|is|are|do|does|did|can|could)\b/i;
+const Offer = /\b(together|shall we|let'?s|we (could|can|should)|can i|may i|could i|i('?ll| will| can| could)|want me to|(?<!what )(would you like|do you want)|both of us|you and (i|me)|with you|help|needs? doing|useful|of use|good with my hands|lend a hand|give (you|them) a hand)\b/i, Shared = /\b(together|we|us|both|let'?s|with you|you and (i|me)|join)\b/i, Asks = /\?|^(who|what|where|why|how|when|is|are|do|does|did|can|could)\b/i;
 
-const Matters = { come: 8, stay: 8, offered: 7.2, word: 7.5, hello: 1, 'small thanks': 2, 'small praise': 2, 'small name': 3, 'small sorry': 3, 'small how': 5.2, 'small sad': 4.5 };
+const Matters = { come: 8, stay: 8, offered: 7.2, word: 7.5, way: 8, hello: 1, 'small thanks': 2, 'small praise': 2, 'small name': 3, 'small sorry': 3, 'small how': 5.2, 'small sad': 4.5 };
 const Small = [['sorry', /\b(sorry|excuse me|my fault|pardon)\b/i], ['thanks', /\b(thanks|thank you|cheers)\b/i], ['how', /\bhow (are|do) you\b|\bhow'?s it going\b|\bare you (ok|okay|well|happy)\b/i], ['name', /\b([Mm]y name is|[Ii] am called|[Cc]all me|I'?m [A-Z][a-z]+)\b/], ['sad', /\b(sad|lonely|tired|lost|afraid|scared|cry|miss (him|her|them|my))\b/i], ['praise', /\b(beautiful|lovely|nice|pretty|great|wonderful|like (it|this|that|your|you)|love)\b/i]];
 
 export function factsOf(m) {
@@ -94,6 +95,7 @@ export class Scripted {
     const place = this.placeIn(text), tells = Object.entries(p.topics).filter(([k, t]) => k !== 'who' && k !== 'why' && holds(t, facts)).map(([k, t]) => [k, new RegExp(`\\b(?:${t.hears})\\b`, 'i').exec(text)?.[0].length ?? 0]).sort((a, b) => b[1] - a[1]).find(([, n]) => n)?.[0], asks = Asks.test(text);
     if (Come.test(text) && (can('come') || m.comes)) return 'come';
     if (Stay.test(text) && can('stay')) return 'stay';
+    if (m.afloat && Way.test(text)) return 'way';
     if (place?.reach === 'told') return place.key;
     if (Carries.test(text) && asks) return 'word';
     if (Offer.test(text) && !/^(who|what|where|why|how)\b/i.test(text)) return 'offered';
@@ -126,6 +128,7 @@ export class Scripted {
     if (topic.startsWith('small ')) return says(l.small[topic.slice(6)]);
     if (topic === 'why' && m.words && want && !s.lately.includes(want.why) && ([want.shown, want.asks].includes(s.lately.at(-1)) || !own || !holds(own, facts) || /\bwhy\b.*\b(want|need|wish|like to)\b/i.test(m.words))) return this.shows(s, want, 'why');
     if (topic === 'word') return this.wordFor(s);
+    if (topic === 'way') return this.wayOf(s);
     if (topic.startsWith('clever ')) return this.clever(s, topic.slice(7));
     if (topic === 'invited') return says(l.invited);
     if (own && holds(own, facts)) {
@@ -146,6 +149,11 @@ export class Scripted {
     return this.clever(s, kindOf(m.words ?? m.chose?.say ?? ''));
   }
 
+  wayOf(s) {
+    const { m, l, says, can } = s, to = m.to ?? m.want?.at ?? null, place = to && this.world.sails(to) ? to : null;
+    return { ...says(l.way, ...(place && can('point', place) ? ['point', place] : ['look', 'you'])), ...(place ? { faces: place } : {}) };
+  }
+
   wordFor(s) {
     const { p, facts, says } = s, [, t] = Object.entries(p.topics).find(([, o]) => o.learns && holds(o, facts)) ?? [];
     if (!t) return this.clever(s, 'next');
@@ -161,7 +169,9 @@ export class Scripted {
   }
 
   offered(s) {
-    const { m, want, says, l } = s, deed = want && mayDo(m, this.world).some((o) => grantsIt(want, o.do));
+    const { m, want, says, l } = s, sent = m.words && !Shared.test(m.words) && [l.helped].flat().find((e) => e.deed && holds(e, s.facts) && !s.lately.includes(e.say) && s.can(...e.deed.split(' ')));
+    if (sent && want?.kind !== 'held' && want?.kind !== 'blown') return s.does(...sent.deed.split(' '), sent.say);
+    const deed = want && mayDo(m, this.world).some((o) => grantsIt(want, o.do));
     if (deed && want.kind === 'company' && m.is !== 'crew' && !s.lately.includes(want.asks)) return this.shows(s, want, 'asks');
     return m.words && !Shared.test(m.words) ? (want && !s.lately.includes(want.asks) ? this.shows(s, want, 'asks') : says(l.helped)) : says(l.offered);
   }

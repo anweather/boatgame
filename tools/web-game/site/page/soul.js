@@ -27,6 +27,10 @@ export class Soul {
     return this.here ? flatFar(this.at, player) : Infinity;
   }
 
+  away(player) {
+    return this.voyage.key === this.place.key ? flatFar(this.at, player) : Infinity;
+  }
+
   busy() {
     return !!this.job;
   }

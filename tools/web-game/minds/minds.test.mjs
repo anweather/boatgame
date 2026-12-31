@@ -294,6 +294,8 @@ test('what strangers really typed is heard for the thought that matters', () => 
     ['widow', 'I will tell Zer it never went out. She waited a long time for someone to ask. Is there anything I should carry back to her?', 'word'],
     ['niloth', 'What happens after the fifth verse? Can I help you with anything?', 'offered'],
     ['blower', 'If nobody ever told you a pilot steers by it, why did you keep it burning?', 'night'],
+    ['niloth', 'I am good with my hands. Is there anything that needs doing?', 'offered'],
+    ['rar', 'Rar, are we going the right way? I thought the red mushroom houses were ahead of us, not behind.', 'way', { afloat: true, place: 'caps', seen: ['home'], to: 'caps' }],
     ['kas', 'Who taught you to climb, and are you ever afraid?', 'fell'],
   ]) assert.equal(hears(who, words, more), topic, `${who}: ${words}`);
 });
@@ -309,7 +311,10 @@ test('asked why while the raft lies at sea, he says why, and never that one stan
   const sea = { afloat: true, comes: true, place: 'caps', near: ['sea'], seen: ['home'], sail: 'up', why: 'words' };
   assert.equal(answers(at({ ...sea, words: 'Why do you want to hang a light there?' })).say, world.wantOf('rar', 'light').why);
   const way = answers(at({ ...sea, words: 'Rar, are we going the right way to the red houses? They seem to be behind us.' }));
-  assert.ok(way.say && !/standing on it/.test(way.say), way.say);
+  assert.ok(world.people.get('rar').lines.way.includes(way.say), way.say);
+  assert.equal(way.faces, 'caps');
+  const sent = answers(at({ who: 'niloth', near: ['loth', 'sea'], why: 'words', words: 'I am good with my hands. Is there anything that needs doing?' }));
+  assert.deepEqual([sent.deed, sent.with], ['point', 'loth']);
 });
 
 test('the three each have something for two hands, and a word for another over the sea', () => {

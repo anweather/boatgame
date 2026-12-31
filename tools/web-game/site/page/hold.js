@@ -100,7 +100,9 @@ export class Hold {
     const w = Works[thing], one = this.soul(w.who), { minds } = this, held = this.holder(thing), job = one?.job?.does === thing ? one.job : null;
     if (!one) return;
     if (job && !job.sign) {
-      if (!held || flatFar(held, w.one) > LetsGo + (job.there ? 0 : 1)) this.lets(thing, one);
+      const own = this.has === thing;
+      this.since = own || held ? 0 : (this.since ?? 0) + dt;
+      if (own ? flatFar(held, w.one) > LetsGo + (job.there ? 0 : 1) : this.since > 3 || (held && job.there && flatFar(held, w.one) > LetsGo + 2)) this.lets(thing, one);
       else if (job.there && job.gone > Holds - 0.4 && !job.done) this.done(thing, job);
       return;
     }

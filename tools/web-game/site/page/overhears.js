@@ -41,11 +41,18 @@ export class Overhears {
     if (this.now) return this.goes(dt);
     if (this.clock < this.nextAt) return;
     this.nextAt = this.clock + 1;
-    if (m.voyage.on || m.meets || m.asking || m.lines.length || m.voyage.thing?.held || m.hold.has || this.isTheirs()) return;
+    if (m.voyage.on || m.meets || m.asking || m.lines.length || m.voyage.thing?.held || m.hold.has) return;
     const t = overheardNow(this.all, { place: m.place, facts: this.facts(), had: this.had, here: (id) => this.free(id) }), stays = t && this.at(t.two.find((id) => id !== t.goes));
-    if (!t || !(Math.hypot(stays[0] - m.player[0], stays.at(-1) - m.player[2]) < Within)) return;
+    if (!t || (!t.two.some((id) => this.one(id)?.does) && this.isTheirs()) || !this.isSeen(t) || !(Math.hypot(stays[0] - m.player[0], stays.at(-1) - m.player[2]) < Within)) return;
     this.had.push(t.id);
     this.now = { t, i: 0, waits: 0, gone: 0, walks: false };
+  }
+
+  isSeen(t) {
+    return t.two.some((id) => {
+      const one = this.one(id);
+      return (one?.v ?? one?.friend)?.figure?.inView;
+    });
   }
 
   isTheirs() {
