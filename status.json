@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T13:54:20-07:00",
+ "at": "2026-12-31T13:56:12-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -80,6 +80,24 @@
  "ask": null,
  "log": [
   {
+   "title": "The dam and its lake",
+   "line": "Walk it",
+   "at": "2026-12-31T13:49:00-07:00",
+   "url": "https://claude.ai/artifact/9Scxg83zUzrX2jrvZXeXT1"
+  },
+  {
+   "title": "The plank walk",
+   "line": "Walk it",
+   "at": "2026-12-31T13:23:00-07:00",
+   "url": "https://claude.ai/artifact/WbdUAQEXwUhszH8a6tN2xH"
+  },
+  {
+   "title": "A pass through the ledges",
+   "line": "Walk it",
+   "at": "2026-12-31T13:49:00-07:00",
+   "url": "https://claude.ai/artifact/WWwWkwE4PpE79soyKoTvYW"
+  },
+  {
    "title": "Web game: saves are live",
    "line": "Play it",
    "at": "2026-12-31T13:16:00-07:00",
@@ -132,18 +150,6 @@
    "line": "For build six",
    "at": "2026-12-31T11:16:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/look/the-seas-line/docs/research/looks/the-seas-line"
-  },
-  {
-   "title": "Holes by rivers closed",
-   "line": "For build six",
-   "at": "2026-12-31T11:11:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/bugfix/fifth-build-tests/docs/work/reviews/fifth-build-tests"
-  },
-  {
-   "title": "Cliff city wall: streaks",
-   "line": "For build six",
-   "at": "2026-12-31T10:57:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/look/cliff-city-rock-third/docs/research/looks/cliff-city-rock-third"
   }
  ]
 }
