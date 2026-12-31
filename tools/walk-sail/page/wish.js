@@ -1,5 +1,5 @@
 // Where one would like to go, told by nobody and asked of nobody: the place out at sea one last looked at for a while, or pointed to. Whoever then takes the oar at home is pushed off that way and has the wind for it, and the oar keeps her on it until a hand moves the oar itself. Pure sums but for what `Ways` (ports.js) hands in.
-export const Near = 0.2, Points = 0.3, Fades = 30, Least = 0.9, Kept = 120, Beyond = 1.5, There = 14;
+export const Near = 0.2, Points = 0.3, Fades = 30, Least = 0.5, Kept = 120, Beyond = 1.5, There = 14;
 
 const around = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 

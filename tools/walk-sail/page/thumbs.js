@@ -6,6 +6,10 @@ export class Thumbs {
     Object.assign(this, { oar: null, sheet: null, way: null, stays: stays || !push, push, trail });
   }
 
+  turns(to) {
+    if (this.way !== null) this.way = to(this.way);
+  }
+
   heads(yaw) {
     if (yaw !== null && !this.oar) Object.assign(this, { way: yaw, trails: true });
   }

@@ -3,7 +3,7 @@ import { fetched } from './town.js';
 import { Drawn } from './draw.js';
 import { Body, Eye, Solid } from './body.js';
 import { believed } from './friends.js';
-import { Frame, Pose } from './frames.js';
+import { Frame, Pose, turnedTo } from './frames.js';
 import { FarIsle, isleOf } from './farisle.js';
 import { Water } from './water.js';
 import { Raft } from './raft.js';
@@ -374,8 +374,9 @@ export class Voyage {
   chosen() {
     const { dockHead } = this.crossing.home, [x, z] = this.on === 'sea' ? this.sea : [this.row[0], this.row[2]], far = Math.hypot(x - dockHead[0], z - dockHead[1]), to = far < Between - (this.key === 'home-village' ? 0 : 15) ? 'home-village' : (this.ways?.toward([x, z]) ?? 'the-cay');
     if (to === this.key || !this.places[to]?.drawn) return;
-    const { state } = this.page, was = this.frame, now = this.frames[to], [a, b] = now.way(...was.wayOut(Math.sin(state.yaw), Math.cos(state.yaw)));
-    state.yaw = Math.atan2(a, b);
+    const { state } = this.page, was = this.frame, now = this.frames[to];
+    state.yaw = turnedTo(state.yaw, was, now);
+    this.thumbs.turns((yaw) => turnedTo(yaw, was, now));
     this.yawWas = null;
     if (this.stood) this.stood = null;
     this.key = to;

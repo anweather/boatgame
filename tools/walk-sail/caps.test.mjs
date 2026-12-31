@@ -5,6 +5,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { Caps, frameOf, isFire, isLamp, Mountain, piles, Ports } from './page/ports.js';
+import { Frame, turnedTo } from './page/frames.js';
+import { Thumbs } from './page/thumbs.js';
 import { Wish } from './page/wish.js';
 
 const here = dirname(fileURLToPath(import.meta.url)), made = join(here, 'out/sails.js'), skip = existsSync(made) ? false : 'make the page first: node tools/walk-sail/make.mjs', told = JSON.parse(readFileSync(join(here, 'kept/crossing.json'), 'utf8')), dock = told.home.dockHead, cay = told.told.slice(10, 12);
@@ -91,6 +93,14 @@ test('whoever has looked at the mountain and takes the oar is pushed off towards
   const s = sails(a, Hill, 330, 330, 30);
   t.diagnostic(`there after ${s.toFixed(0)} s`);
   assert.ok(s < 300, `${s} s`);
+});
+
+test('the way the oar holds is the same way in the world when the page goes over to the next island', () => {
+  const was = Frame.ofHome(), now = frameOf(Caps), t = new Thumbs(false, () => 0, () => 0), out = (f, yaw) => f.wayOut(Math.sin(yaw), Math.cos(yaw));
+  t.heads(1.8);
+  t.turns((yaw) => turnedTo(yaw, was, now));
+  out(now, t.way).forEach((v, i) => assert.ok(Math.abs(v - out(was, 1.8)[i]) < 1e-6));
+  assert.ok(Math.abs(around(t.way - 1.8)) > 0.5, 'the two are not laid alike');
 });
 
 test('a place is wished for by a long look or by pointing, not by a glance, and one hand on the oar ends it', () => {

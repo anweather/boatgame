@@ -1,9 +1,10 @@
-// Feet at the landing of the Smoking Mountain, on the town as it is laid for the page: the mole and the quay hold whoever walks to their edge, a jump still goes over it, and the lamps hang in the rooms they light.
+// Feet at the landing of the Smoking Mountain, on the town as it is laid for the page: the mole and the quay hold whoever walks to their edge, a jump still goes over it, and the lamps hang in the rooms they light, the glass that goes aboard is counted alike on both pages, and the sound is small.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
+import { brotliCompressSync, constants } from 'node:zlib';
 
 const out = join(dirname(fileURLToPath(import.meta.url)), 'out'), skip = existsSync(join(out, 'cone-landing/0.json')) ? false : 'make the page first: node tools/walk-sail/make.mjs';
 
@@ -37,4 +38,32 @@ test('each glass shop has its five lamps, told once', { skip }, async () => {
     assert.equal(r.small.length, 5);
     for (const { at } of r.small) assert.ok(Math.hypot(at[0] - r.at[0], at[2] - r.at[2]) < 5 && at[1] < r.at[1] + r.size[1], `${at}`);
   }
+});
+
+test('nothing but two colours, or a count with at most three pairs of them, is believed of the glass', async () => {
+  const { isCargo, isPair } = await import('./page/ports.js').catch(() => import('./out/ports.js'));
+  for (const [v, fine] of [[[1], true], [[3, 2, -1, 4, 5], true], [[0], false], [[1, 2], false], [[1, -1, 2], false], [[1, 8, 2], false], [[2, 1, 1, 1, 1, 1, 1, 1, 1], false], [null, false]]) assert.equal(isCargo(v), fine, `${v}`);
+  for (const [v, fine] of [[[2, -1], true], [[-1, 2], false], [[2, 3, 4], false], [undefined, false]]) assert.equal(isPair(v), fine, `${v}`);
+});
+
+test('what goes aboard is told with a count, the newer count is believed, and it comes off in the order it came', { skip }, async () => {
+  const { Ways } = await import('./out/ports.js'), one = new Ways({}, []), two = new Ways({}, []);
+  for (const glass of [[1, 2], [3, -1], [4, 5]]) assert.ok(one.loads(7, glass));
+  assert.equal(one.loads(7, [6, 6]), false);
+  two.hearsCargo(7, one.tellsCargo(7));
+  assert.deepEqual(two.tellsCargo(7), one.tellsCargo(7));
+  const old = one.tellsCargo(7);
+  assert.deepEqual(one.unloads(7), [1, 2]);
+  one.hearsCargo(7, old);
+  assert.deepEqual(one.cargo.get(7).all, [[3, -1], [4, 5]]);
+  two.hearsCargo(7, one.tellsCargo(7));
+  assert.deepEqual(two.cargo.get(7).all, [[3, -1], [4, 5]]);
+  assert.equal(two.unloads(9), null);
+});
+
+test('its own sound weighs under 0.4 MB as sent, and every sound has its clip', { skip }, async () => {
+  const files = ['sound-cone-landing.json', 'sound-cone-landing-0.json'].map((f) => readFileSync(join(out, f))), town = JSON.parse(files[0]), parts = JSON.parse(files[1]);
+  assert.equal(town.parts, 1);
+  for (const s of town.sounds) assert.ok(town.clips[s.clip] && parts[s.clip], s.name);
+  assert.ok(files.reduce((n, f) => n + brotliCompressSync(f, { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } }).length, 0) < 4e5);
 });
