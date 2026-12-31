@@ -42,6 +42,7 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
   It counts work, not time, and only that pass alone, what stands before it left out. `ASHORE_BENCH_SCRIPTS=<another checkout's Scripts> ASHORE_BENCH_BUILD=<its own folder>` does it for another version's shaders.
 - `--light` draws no picture: how much light each thing (cut and solid leaves, fronds, grass, ground, rock, far shape) gives back for its colour, over what level open ground takes from that sky (`lit.mjs`). `--lamp <ahead>,<aside>,<up>` stands a lamp before the eye.
   `node tools/ashore-bench/dusk.mjs <folder> [--places jungle,home] [--hours 18.2,0] [--light]` does eight places at seven hours, today and with `-woods-at-dusk` (565).
+- `--holes` (#1804) draws the land alone, its backs left out as in the game, with nothing behind it, and counts the dots one sees through it and the dots that are no number (`holes.mjs`; `<eye>-holes.png` has them in black). Give it `--far` too: a joint that is whole at home gapes a hundred kilometres out. In the ship city an eye's third number is its height over the sea.
 - `--far <east>,<north>` draws the same scene with it and the eye carried so many metres off (`docs/research/far-from-the-middle/`); beasts and gorges stay at home.
 - `--shown`: the ground, rocks and stones in the shapes the game shows the first eye, without what a hill hides (one eye at a time).
 - The grass is drawn as the game draws it, by its map (brief 605); `--no-grass-map` as before, `--few` as at low detail. `--tally` draws the picture and counts the grass over all its layers, each dot as often as it is truly worked out:
@@ -79,7 +80,7 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
 - `--river` (#1756): with `-river-to-follow`, on the island `valley`. An eye `r<course>:<along>:<aside>:<up>` stands by a river, `>` and the same words say what it looks at
   (course 0 the river, 1 its way out of the lake, 4 the south river): `draw 1 valley out --river --plants --underfoot --eyes "r0:104:4:1.7>0:83:0:2.4"`.
   `ashorelaid.dll river-wait` times what it adds to the wait; `river-page` writes the land for `tools/river-page/make.mjs`. An ordinary island too: `draw 1 538116144 out --river --plants --underfoot --eyes "r0:58:0.6:1.7>0:36:0:1.8"`; `river-wait <seed> <key> ...` its wait; `river-worlds <folder> <seed> ...` every stream of a world given the rules, a line each (two minutes a world); `river-held <seed> <key> ...` how much of a river is held near an eye; `river-across <seed> <key> <course> <share>` the ground across a river there, and what lives by it.
-- Where water sheets end (628): `ashorelaid.dll sheet-edges valley|<world> ... [--where]` counts the metres of a river's or brook's sheet cut off in sight (`core/Tests.Landplan/SheetEdges.cs` says the shader's fades again: change both), `sheet-map <file.ppm> <x> <z> <half>` draws the valley's from above;
+- Where water sheets end (628): `ashorelaid.dll sheet-edges valley|<world> ... [--where]` counts the metres of a river's or brook's sheet cut off in sight, and the triangles where dry sand comes through it (650; `core/Tests.Landplan/SheetEdges.cs` says the shader's fades again: change both), `sheet-map <file.ppm> <x> <z> <half>` draws the valley's from above;
   `BENCH_SEA_HIGH=<metres>` raises or lowers the stand-in sea; `mouth-sea <folder> x:y:z>x:y:z ...` writes the valley's mouth for `sea-bench/bench.mjs draw --land <folder>/0`.
 - `--worn` (#1770): with `-worn-valley`, on the island `valley`; with `--cliffs` its rock too, as a player has it: `draw 1 valley out --river --worn --cliffs --eyes "60:-40:1.7>105:250:45"`. `ashorelaid.dll worn-wait` times what it adds (`-valley-rock-flows` or `-valley-rock-plain` after it for either older rock), `ashorelaid.dll valley-map <file.ppm> [half the width, 440]` draws what grows where from above in five seconds. With `--river --worn` the bench wants `--plants --underfoot` too, as a player has them.
 - `--layers` with `--cliffs` (#1770): the cliffs in the layers of their own rock, **as a player has them** (`-cliffs-in-layers` is on in a build); without it, blocks of no order. `--valley-rock plain` or `flows` draws the valley's rock in either of its two older ways. `--played`: beside each picture the triangles and draws of the plants with far trees as the game's pictures, and the cliffs' (`Laid/Played.cs`; nothing left out behind a hill).
@@ -118,6 +119,12 @@ from above, with `--set _BeachLook=1,0,0,0`, for the sea here is laid too coarse
 
 ## The far shape against the island
 
+`--as-played` draws both with the cliffs in broken layers and the old land, as a build has them; `--away`, `--fov` and `--lights noon,low` choose the view (643). `ashorelaid.dll far-woods - <seed>
+<key>,<key> - --cliffs --layers --old-land` counts the trees, triangles and milliseconds of each far shape beside the raised island; `ashorelaid.dll far-heaps
+unity/Assets/Boat/Scripts/LandPlan/PlantedHeaps.cs` finds the far crowns' heaps anew after a tree's shape changed. Since 643 `~far` draws none of the island's own broken rock; before, it did.
+
+`ashorelaid.dll far-rocks <folder> <seed> <key>,<key> - --cliffs --layers -old-land [--each]` holds an island's lone rocks alone to its far shape: their outline in dots at 2.2 km from eight sides, how wide three quarters up,
+the worker's milliseconds; `list` for the keys lists the world's islands (657). The switch is `-old-land`, one dash; what the island itself has is kept in the folder.
 `node tools/ashore-bench/far-near.mjs <folder> [--island <key>] [--sides 0,180] [--judge]` draws both from 2.2 km in three lights and fails when 21 patches' colours or the outline part (`far_near.py`; its limits are home's;
 `--judge` measures what is drawn already). The largest made islands cannot be drawn: the game lets their grid go.
 

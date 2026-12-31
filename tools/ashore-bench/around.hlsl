@@ -39,6 +39,12 @@ Seen SkyVert(uint corner : SV_VertexID)
     return o;
 }
 
+TEXTURE2D(_BlitTexture);
+
+float4 TakenVert(uint corner : SV_VertexID) : SV_POSITION { return float4(float2((corner << 1) & 2, corner & 2) * 2.0 - 1.0, 0.0, 1.0); }
+
+float4 TakenFrag(float4 at : SV_POSITION) : SV_Target { return _BlitTexture.Load(int3(at.xy, 0)); }
+
 float4 SkyFrag(Seen i) : SV_Target { return float4(SkyToward(normalize(i.at)), 1.0); }
 
 Seen SeaVert(float3 p : POSITION, float deep : TEXCOORD0, float3 bed : TEXCOORD1)

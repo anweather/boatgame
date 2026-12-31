@@ -45,7 +45,7 @@ public sealed class LivingSound : MonoBehaviour
         string marks = said.text;
         BankReader.Ask(LivingClips.Folder + SpokenBits.File, speech =>
         {
-            if (speech != null) SpokenBits.Here = new SpokenBits(marks, speech);
+            if (speech != null) BankReader.Made(() => new SpokenBits(marks, speech), bits => SpokenBits.Here = bits);
         });
     }
 

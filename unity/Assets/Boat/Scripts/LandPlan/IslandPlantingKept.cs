@@ -46,7 +46,7 @@ public sealed partial class IslandPlanting
         if (land.Read("trees", r =>
             {
                 squares.TakeStanding(r);
-                r.Take<float>().CopyTo(shades, 0);
+                shades = new RareGrid(r.Take<float>(), 0f);
                 var (all, crowned) = (r.Take<PlantedPiece>(), r.Take<PalmPlan.Standing>());
                 pieces.Clear();
                 shade.Clear();
@@ -54,13 +54,12 @@ public sealed partial class IslandPlanting
                 shade.AddRange(crowned);
             })) return this;
         squares.Standing(pieces, shade);
-        var under = (float[])shades.Clone();
         seat?.Invoke(this);
         var (stand, over) = (pieces.ToArray(), shade.ToArray());
         land.Keep("trees", w =>
         {
             squares.PutStanding(w);
-            w.Put(under);
+            w.Put(shades.Whole(sm * sm));
             w.Put(stand);
             w.Put(over);
         });

@@ -9,6 +9,8 @@ public class RiverMouthTests
 
     static RiverLand Land() => land ??= ValleyIsleDress.Rivered(ValleyIsleDress.Of(IsleFileGroundTests.Isle().Eased(true)).Ground).land;
 
+    static string Here([System.Runtime.CompilerServices.CallerFilePath] string file = "") => file;
+
     static RiverCourse Outlet => Land().courses.Find(c => c.name == "outlet");
 
     [Test]
@@ -32,6 +34,41 @@ public class RiverMouthTests
         }
         Assert.That(Wet(made), Is.Zero);
         Assert.That(Wet(made.before), Is.Positive, "nothing to keep off");
+    }
+
+    [Test]
+    public void NoStepLiesAcrossTheSandAtTheMouth()
+    {
+        const float Far = 24f, Apart = 0.5f, Steepest = 0.3f;
+        var steps = Outlet.steps;
+        var middle = steps.First(s => s.level < 0.35f).at;
+        float worst = 0f;
+        for (float x = -Far; x <= Far; x += Apart)
+            for (float z = -Far; z <= Far; z += Apart)
+            {
+                var p = middle + new Vector2(x, z);
+                float here = Land().Base(p), was = Land().before(p);
+                foreach (var next in new[] { new Vector2(Apart, 0f), new Vector2(0f, Apart) })
+                    if (Land().seaward(p) >= 1f && Land().seaward(p + next) >= 1f) worst = Mathf.Max(worst, Mathf.Abs(Land().Base(p + next) - here) - Mathf.Abs(Land().before(p + next) - was));
+            }
+        Assert.That(worst / Apart, Is.LessThan(Steepest));
+    }
+
+    [Test]
+    public void NoDrySandComesThroughTheSheet()
+    {
+        var (through, asked) = SheetEdges.Through(Land(), RiverWater.Whole(Land(), new RiverThings(Land(), Color.black).stones));
+        Assert.That(asked, Is.GreaterThan(1000));
+        Assert.That(through, Is.Zero);
+    }
+
+    [Test]
+    public void TheRiverIsLaidBeforeTheSeaSoThatTheSurfRunsOverIt()
+    {
+        const int LastOfTheSolid = 2500, TheGround = 2470;
+        string words = System.IO.File.ReadAllText(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Here()), "../../unity/Assets/Resources/River water.mat"));
+        int queue = int.Parse(System.Text.RegularExpressions.Regex.Match(words, @"m_CustomRenderQueue: (-?\d+)").Groups[1].Value);
+        Assert.That(queue, Is.GreaterThan(TheGround).And.LessThan(LastOfTheSolid));
     }
 
     [Test]

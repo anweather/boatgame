@@ -11,10 +11,13 @@ public sealed class TradeStand
     public readonly TradeMat giving;
     public Transform root;
     Transform things, mats;
+    readonly KitComes thingsCome, matsCome;
     string shown;
 
-    public TradeStand(int place, TradeFrame stall, TradeMat trading, TradeFrame? board = null, TradeMat giving = default)
+    public TradeStand(int place, TradeFrame stall, TradeMat trading, TradeFrame? board = null, TradeMat giving = default, KitComing.Pictures pictures = null)
     {
+        pictures ??= new KitComing.Pictures();
+        (thingsCome, matsCome) = (new KitComes("Things", pictures), new KitComes("Mats", pictures));
         this.place = place;
         this.stall = stall;
         this.trading = trading;
@@ -26,18 +29,9 @@ public sealed class TradeStand
     {
         root = new GameObject($"Trade at place {place}").transform;
         root.SetParent(parent, false);
-        var mat = TradeThings.New("the trading mat");
-        TradeThings.Mat(mat, trading, CityLooks.OldPlait, CityLooks.Saffron, 5);
-        var laid = KitMesh.Made();
-        laid.Add(mat, stall.at, stall.Way);
-        if (board is { } b)
-        {
-            mat = TradeThings.New("the giving mat");
-            TradeThings.Mat(mat, giving, CityLooks.Pandanus, CityLooks.Indigo, 3);
-            laid.Add(mat, b.at, b.Way);
-            Solid(b, new Vector3(0f, 1.16f, 0.05f), new Vector3(1.75f, 1.1f, 0.1f));
-        }
-        mats = KitDrawn.Draw(root, "Mats", laid, false);
+        var (on, off, up, down) = (stall, trading, board, giving);
+        matsCome.Ask(() => TradeShapes.Mats(on, off, up, down));
+        if (board is { } b) Solid(b, new Vector3(0f, 1.16f, 0.05f), new Vector3(1.75f, 1.1f, 0.1f));
         float deep = TradePlaces.StallFront - TradePlaces.StallBack;
         Solid(stall, new Vector3(0f, TradePlaces.CounterUp * 0.5f, TradePlaces.StallBack + deep * 0.5f), new Vector3(TradePlaces.StallHalf * 2f, TradePlaces.CounterUp, deep));
     }
@@ -52,14 +46,20 @@ public sealed class TradeStand
 
     public bool Changes(string key) => key != shown;
 
-    public void Show(string key, List<(KitRecipe recipe, TradeFrame frame)> recipes)
+    public void Show(string key, System.Func<KitMesh> make)
     {
         if (key == shown) return;
         shown = key;
+        thingsCome.Ask(make);
+    }
+
+    public void Step()
+    {
+        if (root == null) return;
+        if (matsCome.Step(root) is { } laid) mats = laid;
+        if (thingsCome.Step(root) is not { } come) return;
         if (things != null) Dropped(things);
-        var mesh = KitMesh.Made();
-        foreach (var (recipe, frame) in recipes) mesh.Add(recipe, frame.at, frame.Way);
-        things = KitDrawn.Draw(root, "Things", mesh, false);
+        things = come;
     }
 
     public static void Dropped(Transform drawn)
@@ -70,6 +70,8 @@ public sealed class TradeStand
 
     public void Fall()
     {
+        thingsCome.Gone();
+        matsCome.Gone();
         if (things != null) Dropped(things);
         if (mats != null) Dropped(mats);
         if (root != null) Object.Destroy(root.gameObject);

@@ -58,3 +58,4 @@
 - `hands.all` is made again only a few times a second; a deed carries what the hand saw, so a late hand closes on nothing.
 - The mats keep a round thing from rolling (`Keep`): the board's mat lies on up to 18 degrees of slope.
 - A player's purse goes by the save's own key for them (`OwnRafts.MyKey`, `IShared.Key`), never by their number in the session.
+- **Ready before it stands (638):** nine tenths of the 0.1 s the board and the stall took a minute after every start was code met for the first time: `TradeReady.GoneThrough` goes through a day of trade on a worker first (`TradeInPlay.MadeReady`), the shapes are `TradeShapes` by `KitComes`, a purse, a palm or a chest is made at once, one a picture. A new thing drawn here: put it in `GoneThrough` too. Marks: `TradeInPlay.Stands`, `.Begun`, `.Errands`, `.Show`, `KitComes.Raise`, `HandsAndPurses.Make`.

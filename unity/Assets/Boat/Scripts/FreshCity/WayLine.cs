@@ -37,6 +37,8 @@ public sealed class WayLine
         ready = false;
     }
 
+    public void Clear() => (Count, ready) = (0, false);
+
     public Vector2 Flat(int k) => k >= 0 && k < Count ? new Vector2(at[k].x, at[k].z) : throw new ArgumentOutOfRangeException(nameof(k));
 
     public IEnumerable<Vector3> Points

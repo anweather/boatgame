@@ -15,7 +15,7 @@ public sealed class RiverSound
     AudioClip whistle, plop;
     bool any;
 
-    public void Hear(Vector3 ear, Transform under)
+    public void Hear(Vector3 ear, Transform under, Vector2 wind = default)
     {
         if (!any && !RiverHeard.Any) return;
         using var cost = Cost.Of("RiverSound.Hear");
@@ -25,7 +25,7 @@ public sealed class RiverSound
         {
             nextAsk = GameClock.Next(AsksEvery / RiverHeard.Kinds);
             asks = (asks + 1) % RiverHeard.Kinds;
-            heard[asks] = RiverHeard.Hear(ear, asks);
+            heard[asks] = RiverHeard.Hear(ear, asks, wind);
         }
         float k = 1f - Mathf.Exp(-GameClock.Step / Follows);
         for (int kind = 0; kind < voices.Length; kind++)
@@ -33,7 +33,7 @@ public sealed class RiverSound
             var here = heard[kind];
             if (voices[kind] == null && !Begun(kind, here, under)) continue;
             var source = voices[kind].source;
-            source.volume = Mathf.Lerp(source.volume, here.loud * Truly.Share(kind == RiverHeard.Fall ? "Falls" : "Stream"), k);
+            source.volume = Mathf.Lerp(source.volume, here.loud * Truly.Share(kind is RiverHeard.Fall or RiverHeard.Roar ? "Falls" : "Stream"), k);
             dulls[kind].cutoffFrequency = Mathf.Lerp(dulls[kind].cutoffFrequency, Mathf.Lerp(Dulled, Clear, here.open * here.open), k);
             if (here.loud > 0f) source.transform.position = Vector3.Lerp(source.transform.position, here.at, k);
         }
@@ -49,7 +49,7 @@ public sealed class RiverSound
             made[kind] = new TaskCompletionSource<float[]>().Task;
         }
         if (!made[kind].IsCompletedSuccessfully) return false;
-        var voice = Voices.Loop(kind == RiverHeard.Fall ? "Falls" : "Stream", Noise.Clip(RiverRecipes.Of(kind).name, made[kind].Result), under, true, 4f, 300f);
+        var voice = Voices.Loop(kind is RiverHeard.Fall or RiverHeard.Roar ? "Falls" : "Stream", Noise.Clip(RiverRecipes.Of(kind).name, made[kind].Result), under, true, 4f, kind == RiverHeard.Roar ? 2200f : 300f);
         voice.fall = _ => 1f;
         voice.source.rolloffMode = AudioRolloffMode.Custom;
         voice.source.SetCustomCurve(AudioSourceCurveType.CustomRolloff, AnimationCurve.Constant(0f, 1f, 1f));

@@ -47,6 +47,7 @@ public sealed class NearIsleMade
         rests = VillageSeats.Of(settlement, (x, z) => plan.Ground(new Vector2(x, z)));
         town = new TownLight(settlement, (x, z) => plan.Ground(new Vector2(x, z)), NearVillageMade.SightMost);
         far = NearIsleFar.Of(town.block, lamps);
+        town.LetMakingGo();
     }
 
     public static List<HomeShore> Canoes(HomeVillagePlan plan) => plan.shore.FindAll(s => s.kind == HomeShoreKind.Canoe);

@@ -125,7 +125,7 @@ public sealed partial class RiverLand
     public float Base(Vector2 p)
     {
         float was = before(p), filled = FillAt(p);
-        if (seaward != null && filled > was) filled -= 40f * seaward(p);
+        if (seaward != null && filled > was - 1.5f) filled -= 40f * seaward(p);
         if (filled > was - 1.5f && sea != null && sea(p)) filled = -1000f;
         if (filled > was - 1.5f)
         {
@@ -292,7 +292,7 @@ public sealed partial class RiverLand
             for (int c = 0; c < courses.Count; c++)
                 if (Beside(p, c, beside, out var place)) Run(p, place, top, ref here);
         foreach (var still in stills) Stand(p, still, top, ref here);
-        return here;
+        return great == null ? here : great.Round(p, here);
     }
 
     void Run(Vector2 p, in RiverSpot place, float top, ref RiverHere here)

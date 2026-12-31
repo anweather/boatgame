@@ -1,0 +1,19 @@
+fair
+isle home -726 192 861.9 60 129.5
+see home 861.9 2.9 129.5 813 5 118 60 10.5
+wait 20
+memory home
+isle near-village -3127 7007 0 60 -260
+wait 20
+memory near-village
+isle castle-town -12000 12000 192 80 6
+see castle 192 35.2 6 93.6 40.4 23.3 60 12
+wait 20
+memory castle
+isle worn-island -108133 -133 0 160 0
+wait 30
+memory worn-island
+isle home-again -726 192 861.9 60 129.5
+see home-again 861.9 2.9 129.5 813 5 118 60 10.5
+wait 20
+memory home-again

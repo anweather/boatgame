@@ -160,4 +160,22 @@ public class PersonMoveTests
         Assert.Less(after[after.Count / 2], 0.01f);
         Assert.Less(after[after.Count * 19 / 20], 0.03f);
     }
+
+    [Test]
+    public void AMoveShownAgainAtEveryFrameMakesNothingNew()
+    {
+        MovePlayer kept = new(), fresh;
+        var moves = new[] { PeopleFiles.Moves["Stand"], PeopleFiles.Moves["Greet"], PeopleFiles.Moves["Haul"] };
+        for (int k = 0; k < 90; k++)
+        {
+            kept.Only(moves[k % 3], k * 0.05f);
+            fresh = new MovePlayer();
+            fresh.Only(moves[k % 3], k * 0.05f);
+            Assert.AreEqual(fresh.Now.hips, kept.Now.hips);
+            CollectionAssert.AreEqual(fresh.Now.whole, kept.Now.whole);
+        }
+        long was = System.GC.GetAllocatedBytesForCurrentThread();
+        for (int k = 0; k < 600; k++) kept.Only(moves[k % 3], k * 0.05f);
+        Assert.Less(System.GC.GetAllocatedBytesForCurrentThread() - was, 400);
+    }
 }

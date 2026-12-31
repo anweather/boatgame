@@ -48,7 +48,7 @@ public static class LeapPlanned
         };
     }
 
-    public static Planning Plan(int seed, double world, IReadOnlyList<Vector2> places, IReadOnlyList<Vector2> eyes, float hourShift)
+    public static Planning Plan(int seed, double world, IReadOnlyList<Vector2> places, IReadOnlyList<Vector2> eyes, float hourShift, HoursHad had = default)
     {
         var pace = Pace.Settings;
         var weathers = Weathers(world, pace);
@@ -57,22 +57,29 @@ public static class LeapPlanned
         var task = Task.Run(() =>
         {
             int planned = Fog.PlanAll(seed, at, weathers, pace, 0f, hourShift) + Fog.PlanAll(seed, seen, weathers, pace, Fog.BankSeenFrom, hourShift);
-            foreach (float shift in hourShift == 0f ? new[] { 0f } : new[] { hourShift, 0f })
+            foreach (var place in at)
+            {
                 foreach (double weather in weathers)
-                    foreach (var place in at)
-                    {
-                        Fog.At(seed, place, weather, pace, shift);
-                        Calm.Regional(seed, place, weather, pace, shift);
-                    }
+                {
+                    Fog.At(seed, place, weather, pace, hourShift);
+                    Calm.Regional(seed, place, weather, pace, hourShift);
+                }
+                foreach (float lag in SeaWaves.Lags)
+                {
+                    double then = System.Math.Max(0.0, world - lag);
+                    Fog.At(seed, place, pace.Weather(then), pace, had.At(then, hourShift));
+                    Calm.Regional(seed, place, pace.Weather(then), pace, had.At(then, hourShift));
+                }
+            }
             return planned;
         });
         return new Planning(world, at.Count, task);
     }
 
-    public static Planning Plan(double world, IReadOnlyList<Vector2> places, IReadOnlyList<Vector2> eyes, float? hourShift = null)
+    public static Planning Plan(double world, IReadOnlyList<Vector2> places, IReadOnlyList<Vector2> eyes, float? hourShift = null, HoursHad? had = null)
     {
         var sky = SkyInScene.Handed;
-        return sky.Here ? Plan(sky.Seed, world, places, eyes, hourShift ?? sky.HourShift) : new Planning(world, places.Count, Task.FromResult(0));
+        return sky.Here ? Plan(sky.Seed, world, places, eyes, hourShift ?? sky.HourShift, had ?? sky.InScene.HoursHad) : new Planning(world, places.Count, Task.FromResult(0));
     }
 
     public static IEnumerator Until(Planning planning, string what)

@@ -722,4 +722,19 @@ public class CrowdTests
             for (int k = 0; k < a.Count; k++) Assert.AreEqual(a[k].at, b[k].at, $"{a[k].who.name} at {h}");
         }
     }
+
+    [Test]
+    public void ThePeoplesGroundKnowsTheQuaysStoneAndNobodyStandsAtItsLip()
+    {
+        var (shape, sites) = CityPlanTests.Settle(6, "chalk");
+        var plan = sites.city;
+        var town = TalkTowns.From(6, 1, plan, Vector2.zero);
+        TalkTowns.Land(town, shape);
+        var (from, to) = CityPaving.QuayLine(plan);
+        Vector2 way = (to - from).normalized, side = new(way.y, -way.x), middle = Vector2.Lerp(from, to, 0.8f);
+        Assert.That(town.ground.laid(middle), Is.EqualTo(CityPaving.QuayDeck(0f)).Within(0.01f));
+        Assert.That(town.ground.laid(middle + side * (CityPaving.QuayWide * 0.5f + 0.3f)), Is.Null);
+        Assert.That(town.ground.stands(middle), Is.True, "in the middle of the pier");
+        Assert.That(town.ground.stands(middle + side * (CityPaving.QuayWide * 0.5f - 0.1f)), Is.False, "at its lip");
+    }
 }

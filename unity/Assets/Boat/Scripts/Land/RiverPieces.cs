@@ -67,9 +67,20 @@ public static class RiverPieces
             float wide = Mathf.Max(s.size.x, s.size.z);
             if (level == 1 && wide < RiverThings.MiddleLeast || level == 2 && wide < RiverThings.FarLeast) continue;
             int cut = level == 0 ? wide > 0.75f ? 2 : 1 : level == 1 && wide > 1f ? 1 : 0;
+            if (s.great)
+            {
+                GreatBlockShape.Into(piece, of.land.great, s, 3 - level);
+                continue;
+            }
             RiverStoneShape.Into(piece, s, cut, of.rock);
         }
-        foreach (var wall in lot.walls) RiverWallShape.Into(piece, wall, of.rock, level);
+        foreach (var wall in lot.walls)
+            if (wall.great != null)
+            {
+                GreatFallShape.Into(piece, wall.great, of.land, level);
+                OldFireShape.Into(piece, wall.great.old, of.rock, level);
+            }
+            else RiverWallShape.Into(piece, wall, of.rock, level);
         foreach (var (face, first, last) in lot.faces) RiverBankShape.Into(piece, face, first, last, level, of.land.seed + RiverBanks.FaceSeed);
         foreach (var s in lot.turves)
             if (level < 2) RiverBankShape.Turf(piece, s, level == 0 ? 2 : 1);

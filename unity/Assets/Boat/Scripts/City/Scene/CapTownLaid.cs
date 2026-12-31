@@ -255,7 +255,7 @@ public sealed class CapTownLaid : MonoBehaviour
     void Palette(List<string> looks)
     {
         palette = new Texture2D(CapTownLot.MostLooks, 1, TextureFormat.RGBA32, false) { name = "The town in the caps' colours", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
-        for (int i = 0; i < palette.width; i++) palette.SetPixel(i, 0, i < looks.Count ? KitMesh.ColourOf(looks[i]) : Color.black);
+        for (int i = 0; i < palette.width; i++) palette.SetPixel(i, 0, i < looks.Count ? KitEmbers.In(looks[i], KitMesh.ColourOf(looks[i])) : Color.black);
         palette.Apply(false);
         made.Add(palette);
         KitDrawn.Material(CapGrowth.Lantern);
@@ -265,7 +265,7 @@ public sealed class CapTownLaid : MonoBehaviour
     {
         string paint = CapTownLot.PaintOf(look);
         if (painted.TryGetValue(paint, out var known)) return known;
-        var m = painted[paint] = StandInLooks.Paletted(KitDrawn.Paint(paint), palette, "The town in the caps, " + paint);
+        var m = painted[paint] = KitGlows.Embers(StandInLooks.Paletted(KitDrawn.Paint(paint), palette, "The town in the caps, " + paint));
         made.Add(m);
         return m;
     }

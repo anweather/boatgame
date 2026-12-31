@@ -23,6 +23,7 @@ public sealed partial class FloraStand
     {
         public Bounds bounds;
         public List<Matrix4x4>[] slots;
+        public List<byte>[] lots;
     }
 
     static Mesh[] meshes;
@@ -94,14 +95,16 @@ public sealed partial class FloraStand
             long key = ((long)Mathf.FloorToInt(at.x / Square) << 32) ^ (uint)Mathf.FloorToInt(at.z / Square);
             if (!bySquare.TryGetValue(key, out var patch))
             {
-                patch = new Patch { bounds = new Bounds(at, Vector3.zero), slots = new List<Matrix4x4>[slots.Length] };
-                for (int k = 0; k < slots.Length; k++) patch.slots[k] = new List<Matrix4x4>();
+                patch = new Patch { bounds = new Bounds(at, Vector3.zero), slots = new List<Matrix4x4>[slots.Length], lots = new List<byte>[slots.Length] };
+                for (int k = 0; k < slots.Length; k++) (patch.slots[k], patch.lots[k]) = (new List<Matrix4x4>(), new List<byte>());
                 bySquare[key] = patch;
                 patches.Add(patch);
             }
             float reach = Mathf.Max(p.size.x, p.size.z) * 1.5f + 1f + 2f * p.lean.magnitude * p.size.y;
             patch.bounds.Encapsulate(new Bounds(at + Vector3.up * p.size.y * 0.5f, new Vector3(reach, p.size.y + 1f, reach)));
-            patch.slots[slot].Add(p.Stood(at));
+            var stands = p.Stood(at);
+            patch.slots[slot].Add(stands);
+            patch.lots[slot].Add((byte)TreeLevels.LotOf(stands));
             extent.Encapsulate(patch.bounds);
             Counts[slot]++;
             placed.Add((p.kind, at, p.size));
@@ -152,33 +155,47 @@ public sealed partial class FloraStand
             seen[i] = inView;
         }
         bool upload = stale;
-        if (stale)
-        {
-            stale = false;
-            foreach (var s in slots)
-            {
-                s.whole.stood.places.Clear();
-                s.plain.stood.places.Clear();
-            }
-            for (int i = 0; i < patches.Count; i++)
-            {
-                if (!seen[i]) continue;
-                for (int k = 0; k < slots.Length; k++)
-                {
-                    var list = patches[i].slots[k];
-                    if (list.Count == 0) continue;
-                    int t = IsTree(slots[k].kind) ? 1 : 0;
-                    TreeLevels.Add(slots[k].whole.stood.places, list, TreeLevels.Form.Whole, shownBy[i][t], wholeBy[i][t]);
-                    TreeLevels.Add(slots[k].plain.stood.places, list, TreeLevels.Form.Plain, shownBy[i][t], wholeBy[i][t]);
-                }
-            }
-        }
+        if (stale) Gather();
+        Send(upload);
+    }
+
+    void Gather()
+    {
+        using var gathers = Cost.Of("FloraStand.Gather");
+        stale = false;
         foreach (var s in slots)
         {
-            Drawn(s, s.whole, upload);
-            Drawn(s, s.plain, upload);
+            s.whole.stood.places.Clear();
+            s.plain.stood.places.Clear();
+        }
+        for (int i = 0; i < patches.Count; i++)
+        {
+            if (!seen[i]) continue;
+            for (int k = 0; k < slots.Length; k++)
+            {
+                var list = patches[i].slots[k];
+                if (list.Count == 0) continue;
+                int t = IsTree(slots[k].kind) ? 1 : 0;
+                TreeLevels.Add(slots[k].whole.stood.places, list, TreeLevels.Form.Whole, shownBy[i][t], wholeBy[i][t], 0f, patches[i].lots[k]);
+                TreeLevels.Add(slots[k].plain.stood.places, list, TreeLevels.Form.Plain, shownBy[i][t], wholeBy[i][t], 0f, patches[i].lots[k]);
+            }
         }
     }
+
+    void Send(bool upload)
+    {
+        using var sends = Cost.Of("FloraStand.Send");
+        coming.Begins(GameClock.Scripted || GameClock.FramesFixed);
+        for (int k = 0; k < slots.Length; k++)
+        {
+            var (whole, plain) = (slots[k].whole, slots[k].plain);
+            if (whole.stood.places.Count + plain.stood.places.Count == 0 || !coming.May(k, whole.stood.Known || plain.stood.Known)) continue;
+            Drawn(slots[k], whole, upload);
+            Drawn(slots[k], plain, upload);
+        }
+    }
+
+    readonly KindsComing coming = new();
 
     void Drawn(Slot slot, Level level, bool upload)
     {

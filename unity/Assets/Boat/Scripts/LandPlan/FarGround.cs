@@ -1,4 +1,4 @@
-// The far ground of an island with broken cliffs (#1660): every fourth point of its grid as before, but round the hole the broken rock stands in the grid's own small squares, so the rock's hole is the same near and far. A small point on the side of a big square lies on that side's line, so no crack shows between them.
+// The far ground of an island with broken cliffs (#1660): every fourth point of its grid as before, but round the hole the broken rock stands in the grid's own small squares, so the rock's hole is the same near and far. A small point on the side of a big square lies on that side's line, and the big square is a fan that has those points too: a point the one has and the other has not gapes far from the world's middle, where places are rounded (#1804).
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -46,10 +46,31 @@ public static class FarGround
             tris.Add(c);
             tris.Add(d);
         }
+        bool Cut(int i, int j) => i >= 0 && j >= 0 && i < m && j < m && gone[j * m + i] is > 0 and < Every * Every;
+        bool BesideSmall(int a, int b) => Cut(a - 1, b) || Cut(a + 1, b) || Cut(a, b - 1) || Cut(a, b + 1);
+        void Fanned(int a, int b)
+        {
+            int i = a * Every, j = b * Every, middle = Point(i + Every / 2, j + Every / 2, heights[(j + Every / 2) * n + i + Every / 2]);
+            void Side(bool shared, int i0, int j0, int di, int dj)
+            {
+                int each = shared ? 1 : Every;
+                for (int t = 0; t < Every; t += each)
+                {
+                    tris.Add(middle);
+                    tris.Add(Small(i0 + di * t, j0 + dj * t));
+                    tris.Add(Small(i0 + di * (t + each), j0 + dj * (t + each)));
+                }
+            }
+            Side(Cut(a - 1, b), i, j, 0, 1);
+            Side(Cut(a, b + 1), i, j + Every, 1, 0);
+            Side(Cut(a + 1, b), i + Every, j + Every, 0, -1);
+            Side(Cut(a, b - 1), i + Every, j, -1, 0);
+        }
         for (int b = 0; b < m; b++)
             for (int a = 0; a < m; a++)
             {
-                if (Big(a, b)) Square(b * w + a, b * w + a + 1, (b + 1) * w + a, (b + 1) * w + a + 1);
+                if (Big(a, b) && BesideSmall(a, b)) Fanned(a, b);
+                else if (Big(a, b)) Square(b * w + a, b * w + a + 1, (b + 1) * w + a, (b + 1) * w + a + 1);
                 else if (gone[b * m + a] < Every * Every)
                     for (int j = b * Every; j < (b + 1) * Every; j++)
                         for (int i = a * Every; i < (a + 1) * Every; i++)

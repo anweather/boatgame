@@ -15,6 +15,7 @@ public sealed class StoodPlaces
 
     public MaterialPropertyBlock Block { get; private set; }
     public bool Fades { get; private set; }
+    public bool Known => buffer != null;
     public Bounds Box { get; private set; }
 
     public StoodPlaces(List<Matrix4x4> places = null) => this.places = places ?? new List<Matrix4x4>();

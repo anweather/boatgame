@@ -14,7 +14,7 @@ public sealed partial class IslandPlanting
     readonly float[] heights;
     readonly int n, m, sm;
     readonly float step, half;
-    readonly float[] sheltered, hollow, wet, shades, weather;
+    RareGrid sheltered, hollow, wet, shades, weather;
     readonly List<Vector3> kept = new();
     readonly WindGrown blown;
     WindRoof roof;
@@ -33,11 +33,7 @@ public sealed partial class IslandPlanting
         blown = WindGrown.Over(Height, planted.wind);
         m = Mathf.CeilToInt(half * 2f / Coarse) + 1;
         sm = Mathf.CeilToInt(half * 2f / ShadeCell) + 1;
-        sheltered = new float[m * m];
-        hollow = new float[m * m];
-        wet = new float[m * m];
-        weather = new float[m * m];
-        shades = new float[sm * sm];
+        shades = new RareGrid(sm * sm, 0f);
     }
 
     static PlantRule[] RulesOf(PlantedIsland planted)
@@ -125,7 +121,7 @@ public sealed partial class IslandPlanting
     void Look()
     {
         var from = planted.weatherFrom;
-        var inland = new float[m * m];
+        float[] inland = new float[m * m], sheltered = new float[m * m], hollow = new float[m * m], wet = new float[m * m], weather = new float[m * m];
         GridRows.Each(m, j =>
         {
             for (int i = 0; i < m; i++)
@@ -160,11 +156,12 @@ public sealed partial class IslandPlanting
                     wet[k] = Mathf.Max(was[k], most * 0.6f);
                 }
         }
+        (this.sheltered, this.hollow, this.wet, this.weather) = (new RareGrid(sheltered, 0f), new RareGrid(hollow, 0f), new RareGrid(wet, 0f), new RareGrid(weather, 0f));
     }
 
     bool WaterAt(Vector2 p) => planted.home != null ? planted.home.FromAStream(p) < Coarse * 0.6f : MadeLooks.Water(made.GroundAt(p)) || MadeLooks.Water(made.UnderAt(p, out _));
 
-    static float Read(float[] grid, int wide, float cell, float half, Vector2 p)
+    static float Read(RareGrid grid, int wide, float cell, float half, Vector2 p)
     {
         float x = Mathf.Clamp((p.x + half) / cell, 0f, wide - 1.001f), y = Mathf.Clamp((p.y + half) / cell, 0f, wide - 1.001f);
         int i = (int)x, j = (int)y, k = j * wide + i;
@@ -345,6 +342,7 @@ public sealed partial class IslandPlanting
 
     internal void Shaded()
     {
+        var shades = this.shades.Whole(sm * sm);
         foreach (var s in shade)
         {
             float reach = s.crownReach * 1.15f;
@@ -357,5 +355,6 @@ public sealed partial class IslandPlanting
                     shades[j * sm + i] = Mathf.Max(shades[j * sm + i], 1f - PlantFields.Step(0.45f, 1f, d / reach));
                 }
         }
+        this.shades = new RareGrid(shades, 0f);
     }
 }

@@ -49,9 +49,12 @@ public sealed class BoatAfloat
         stillSince = -1f;
     }
 
+    public System.Func<bool> LandWaits { private get; set; }
+
     internal bool WaitsForItsWater()
     {
-        bool waits = CavesHere.Awaited(boat.Root.transform.position);
+        if (LandWaits != null && !LandWaits()) LandWaits = null;
+        bool waits = LandWaits != null || CavesHere.Awaited(boat.Root.transform.position);
         if (!waits && !Waits) return false;
         bool changed = waits != Waits, still = waits || Settled || boat.OnSand.Still;
         Waits = waits;

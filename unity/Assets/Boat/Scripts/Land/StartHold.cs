@@ -15,14 +15,17 @@ public sealed class StartHold
     public bool FormsInHand { get; set; }
     public bool HiddenElsewhere { get; set; }
     public float WaitedForForms { get; private set; }
+    public float SightFor { get; set; } = float.PositiveInfinity;
     bool failed, forForms;
+    float grounded;
 
     public bool Step(float seconds, bool ground, bool seen, bool standsIn, bool cannotBeMade)
     {
         if (!Holds) return false;
         Seconds += Mathf.Max(seconds, 0f);
         failed = cannotBeMade && !ground;
-        bool rest = ground && Seconds >= Least && (seen || standsIn || Seconds >= RestFor);
+        if (ground) grounded += Mathf.Max(seconds, 0f);
+        bool rest = ground && Seconds >= Least && (seen || standsIn || Seconds >= RestFor || grounded >= SightFor);
         if (forForms) WaitedForForms += Mathf.Max(seconds, 0f);
         forForms = rest && FormsInHand && WaitedForForms < FormsFor;
         Holds = !rest || forForms;

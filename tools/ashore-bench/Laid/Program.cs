@@ -107,6 +107,11 @@ public static class Program
             FloraFound(int.Parse(args[1]), int.Parse(args[2]));
             return 0;
         }
+        if (args[0] == "far-heaps")
+        {
+            FarHeapsFound.Write(args[1]);
+            return 0;
+        }
         if (args[0] == "city")
         {
             CityAsked.Said(int.Parse(args[1]), int.Parse(args[2]), args.Skip(3).Where(a => a.Contains('>')));
@@ -144,6 +149,28 @@ public static class Program
         if (args[0] == "river-streams")
         {
             RiverWorlds.Streams(args.Skip(1).Select(int.Parse));
+            return 0;
+        }
+        if (args[0] == "great-page")
+        {
+            RiverPage.Great = true;
+            RiverPage.Write(args[1], new[] { args[2], args[3], "0", "0" });
+            File.WriteAllBytes(Path.Combine(args[1], "torn.rgba"), TornPicture.Made());
+            return 0;
+        }
+        if (args[0] == "great-said")
+        {
+            GreatFallSeen.Said(args.Skip(1).Select(int.Parse));
+            return 0;
+        }
+        if (args[0] == "great-map")
+        {
+            GreatFallSeen.Map(int.Parse(args[1]), int.Parse(args[2]), args[3], new Vector2(float.Parse(args[4], Inv), float.Parse(args[5], Inv)), float.Parse(args[6], Inv));
+            return 0;
+        }
+        if (args[0] == "great-where")
+        {
+            GreatFallSeen.Where(args.Skip(1).Select(int.Parse));
             return 0;
         }
         if (args[0] == "river-across")
@@ -245,17 +272,30 @@ public static class Program
         GorgeLaid.Dark = args.Contains("--dark");
         GorgesAnswered.Fill();
         CliffsAnswered.Fill();
+        CliffsHanded.SeenBy(BrokenCliffsStep.FromAfar);
         BrokenCliffsStep.On = args.Contains("--cliffs");
         CliffLayersSwitch.On = args.Contains("--layers");
         PlaceScene.Rock = ValleyRockSwitch.In(args);
         IslandWorld.Current.CliffFeet = args.Contains(CliffFeetSwitch.Asked);
         IslandWorld.Current.TornFalls = args.Contains(TornFallsSwitch.Asked);
+        IslandWorld.Current.GreatFalls = args.Contains(GreatFallSwitch.Asked);
         BrokenCliffsStep.Folder = Path.Combine("unity/Assets/StreamingAssets", WallSets.FolderName);
         var folder = args[1];
         Directory.CreateDirectory(folder);
         int seed = int.Parse(args[2]);
         var asked = args[4].Split(',');
         var view = new View { seed = seed, key = int.TryParse(args[3], out int numbered) ? numbered : 0, fov = Number(args, "fov", 60f), aspect = Number(args, "aspect", 16f / 9f), wind = Number(args, "wind", 5f), clock = Number(args, "clock", 30f), hour = Number(args, "hour", 10f), day = (long)Number(args, "day", 4f), rate = Number(args, "rate", 10f), film = (int)Number(args, "film", 1f), animals = Word(args, "animals"), beasts = Word(args, "beasts"), look = Word(args, "look"), paving = Word(args, "paving"), dials = Word(args, "dials"), city = Word(args, "city"), recipe = Word(args, "recipe"), crew = Word(args, "crew"), leaf = Number(args, "leaf", 0f), sunUp = Number(args, "sun-up", 1f), sunWay = new Vector3(Number(args, "sun-x", -1f), Number(args, "sun-up", 1f), Number(args, "sun-z", 0f)) };
+        if (args[0] == "far-woods")
+        {
+            FarWoodsSaid.Said(int.Parse(args[2]), args[3].Split(',').Select(int.Parse), args.Contains("--where"));
+            return 0;
+        }
+        if (args[0] == "far-rocks")
+        {
+            if (args[3] == "list") FarRocksSaid.List(seed);
+            else FarRocksSaid.Said(folder, seed, args[3].Split(',').Select(int.Parse), args.Contains("--each"));
+            return 0;
+        }
         if (args[0] == "far")
         {
             FarScene.Again(folder, seed, args[3], args.Contains("--plants"));

@@ -53,7 +53,8 @@ public static class Program
 #endif
         bool walked = args.Contains("walk") || args.Contains("deep");
         if (args.Contains("deep")) deep = 4;
-        var switches = args.Skip(1).Where((a, k) => a != "walk" && a != "deep" && a != "castle" && a != "island" && args[k] != "island").ToArray();
+        stands = args.Contains("stands");
+        var switches = args.Skip(1).Where((a, k) => a != "walk" && a != "deep" && a != "castle" && a != "voyage" && a != "near" && a != "stands" && a != "island" && args[k] != "island").ToArray();
         typeof(CommandLine).GetField("given", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, AllNew.Started(new[] { "Boat", AllNew.Flag }.Concat(switches).ToArray()));
         PlanFacesFilled.Fill();
         BrokenCliffsStep.Folder = Path.Combine(Root(), "unity/Assets/StreamingAssets", WallSets.FolderName);
@@ -73,6 +74,14 @@ public static class Program
             foreach (var step in RaisingStep.ByMake) step.Make(island);
             stood.Add((name, island));
             Said(name + $" made, {island.n} across");
+            if (!stands) return;
+            VoyageHeld.HandedOver(island);
+            Said(name + " once it stands");
+        }
+        if (args.Contains("voyage"))
+        {
+            Voyage(world, seed);
+            return 0;
         }
         int only = Array.IndexOf(args, "island");
         if (only >= 0)
@@ -85,10 +94,21 @@ public static class Program
                 Said("the seas laid out");
                 var into = new List<IslandPlan>();
                 alone.In(seed, placed.i, placed.j, into);
-                Said($"{key} {placed.recipe.biome.id} planned");
+                Said($"{key} {placed.recipe.biome.id} planned, at {placed.centre.x:0} {placed.centre.y:0}");
                 Stand(key, into[0]);
             }
             if (walked) Walked(stood, null);
+            return 0;
+        }
+        if (args.Contains("near"))
+        {
+            var isle = world.NearIsle(seed);
+            Said($"the near village's island planned, at {isle.centre.x:0} {isle.centre.y:0}");
+            Stand("the near village's island", isle);
+            var laid = NearIsleHanded.HandInLaid(world);
+            var made = new NearIsleMade(laid);
+            Said("the near village laid, as its island's scene asks for it");
+            if (walked) Walked(stood, new Dictionary<string, object> { ["the near village as laid"] = laid, ["the near village as made"] = made });
             return 0;
         }
         if (args.Contains("castle"))
@@ -157,7 +177,32 @@ public static class Program
         return 0;
     }
 
+    static void Voyage(IslandWorld world, int seed)
+    {
+        const double Hours = 3.0, Each = 0.5;
+        const float OutOfReach = 9000f;
+        var voyage = new VoyageHeld(world, seed);
+        var way = voyage.Way(12);
+        Console.WriteLine($"{way.Count - 2} islands, {VoyageHeld.Long(way) / 1000f:0} km there and back in {Hours} hours");
+        void Weighed(string when)
+        {
+            Console.WriteLine($"{when}: kept {VoyageHeld.KeptMB():0} MB, {voyage.Standing} islands standing of {voyage.Made} raised so far, {clock.Elapsed.TotalSeconds:0} s; {voyage.Source}");
+            Console.WriteLine("  " + string.Join(", ", voyage.WhoHolds(12).Select(w => $"{w.who} {w.mb:0.0}")));
+        }
+        double next = 0.0;
+        voyage.Sail(way, Hours, 9.0 * 3600.0, hour =>
+        {
+            if (hour < next - 1e-6) return;
+            next += Each;
+            Weighed($"hour {hour:0.0}");
+        });
+        var andBack = new List<Vector2> { way[0], way[0] + new Vector2(0f, -OutOfReach), way[0] };
+        voyage.Sail(andBack, 0.3, (9.0 + Hours) * 3600.0, _ => { });
+        Weighed("home's shore again, with all that stood beyond it let go");
+    }
+
     static int deep = 1;
+    static bool stands;
 
     static void Meshes(string name, RaisedIsland island)
     {
@@ -205,6 +250,7 @@ public static class Program
             foreach (var t in a.GetTypes().Where(t => !t.ContainsGenericParameters))
                 foreach (var f in t.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly).Where(f => !f.IsLiteral && !f.FieldType.IsPrimitive && !f.IsDefined(typeof(ThreadStaticAttribute), false)))
                     Weighed(t.FullName + "." + f.Name, f.GetValue(null));
+        if (stands) return;
         foreach (var (name, island) in stood) Meshes(name, island);
     }
 }

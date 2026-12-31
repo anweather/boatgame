@@ -76,8 +76,9 @@ public sealed class StreetGraph
     readonly TalkSettings s;
     readonly float meet, endMeet;
     readonly List<float> heights = new();
+    readonly HashSet<int> climbing = new();
     readonly List<(Vector2 at, float y)> floors;
-    public const float StepsAcross = 0.9f, ALedgeApart = 6f, FloorWithin = 7f;
+    public const float StepsAcross = 0.3f, AtAnEnd = 1.3f, Gentle = 0.1f, ALedgeApart = 6f, FloorWithin = 7f, OneLedge = 0.6f, Climbs = 0.2f, ClimbsEvery = 0.6f, StairMeets = 2.2f;
 
     public StreetGraph(TalkTown town, TalkSettings settings)
     {
@@ -96,9 +97,15 @@ public sealed class StreetGraph
                 {
                     var a = st.points[k - 1];
                     var b = st.points[k];
-                    int steps = Mathf.Max(1, Mathf.CeilToInt((b - a).magnitude / s.nodeEvery));
-                    for (int j = 1; j < steps; j++) Add(Vector2.Lerp(a, b, j / (float)steps), st, High(k - 1, j / (float)steps));
+                    bool climbs = floors.Count > 0 && Mathf.Abs(High(k, 0f) - High(k - 1, 0f)) > (b - a).magnitude * Climbs;
+                    int steps = Mathf.Max(1, Mathf.CeilToInt((b - a).magnitude / (climbs ? ClimbsEvery : s.nodeEvery)));
+                    for (int j = 1; j < steps; j++)
+                    {
+                        if (climbs) climbing.Add(nodes.Count);
+                        Add(Vector2.Lerp(a, b, j / (float)steps), st, High(k - 1, j / (float)steps));
+                    }
                 }
+                if (floors.Count > 0 && k > 0 && k + 1 < st.points.Count && Mathf.Abs(High(k, 0f) - High(k - 1, 0f)) > (st.points[k] - st.points[k - 1]).magnitude * Climbs && Mathf.Abs(High(k + 1, 0f) - High(k, 0f)) > (st.points[k + 1] - st.points[k]).magnitude * Climbs) climbing.Add(nodes.Count);
                 Add(st.points[k], st, High(k, 0f));
             }
             for (int k = first + 1; k < nodes.Count; k++) Link(k - 1, k, CostOf(st));
@@ -124,7 +131,7 @@ public sealed class StreetGraph
                 {
                     if (!cells.TryGetValue((ci + di, cj + dj), out var l)) continue;
                     foreach (int m in l)
-                        if (m > k && streetOf[m] != streetOf[k] && (nodes[m] - nodes[k]).magnitude <= meet && Up(k, m) <= StepsAcross) Link(k, m, Mathf.Max(CostOf(streetOf[k]), CostOf(streetOf[m])));
+                        if (m > k && streetOf[m] != streetOf[k] && (nodes[m] - nodes[k]).magnitude <= (climbing.Contains(k) || climbing.Contains(m) ? Mathf.Min(meet, StairMeets) : meet) && Up(k, m) <= StepsAcross) Link(k, m, Mathf.Max(CostOf(streetOf[k]), CostOf(streetOf[m])));
                 }
         }
         foreach (int e in ends)
@@ -137,7 +144,7 @@ public sealed class StreetGraph
             float d = endMeet;
             for (int m = 0; m < nodes.Count; m++)
             {
-                if (streetOf[m] == streetOf[e] || Up(e, m) > StepsAcross) continue;
+                if (streetOf[m] == streetOf[e] || Up(e, m) > AtAnEnd) continue;
                 float f = (nodes[m] - nodes[e]).magnitude;
                 if (f < d)
                 {
@@ -201,7 +208,7 @@ public sealed class StreetGraph
                 {
                     if (part[b] != main) continue;
                     float e = (nodes[a] - nodes[b]).magnitude;
-                    if (e < s.apartJoinMetres && Up(a, b) is var up && up > StepsAcross) e += up * ALedgeApart;
+                    if (e < s.apartJoinMetres && Up(a, b) is var up && up > Mathf.Max(StepsAcross, e * Gentle)) e += up * ALedgeApart;
                     if (e < d)
                     {
                         d = e;
@@ -228,11 +235,32 @@ public sealed class StreetGraph
 
     float Up(int a, int b) => float.IsNaN(heights[a]) || float.IsNaN(heights[b]) ? 0f : Mathf.Abs(heights[a] - heights[b]);
 
+    public bool Ledges => floors.Count > 0;
+
+    public List<Vector2> AlongTheLedge(Vector2 p, float within)
+    {
+        float y = HeightOf(p);
+        var found = new List<Vector2>();
+        for (int k = 0; k < nodes.Count; k++)
+            if (Mathf.Abs(heights[k] - y) <= OneLedge && !climbing.Contains(k) && (nodes[k] - p).magnitude <= within) found.Add(nodes[k]);
+        found.Sort((a, b) => (a - p).sqrMagnitude != (b - p).sqrMagnitude ? (a - p).sqrMagnitude.CompareTo((b - p).sqrMagnitude) : a.x.CompareTo(b.x));
+        return found;
+    }
+
+    public float HeightOf(Vector2 p) => FloorAt(p) is var y && !float.IsNaN(y) || nodes.Count == 0 ? y : heights[Nearest(p)];
+
+    public bool OnOneLedge(Vector2 a, Vector2 b) => OnOneLedge(Ledges ? HeightOf(a) : 0f, b);
+
+    public bool OnOneLedge(float y, Vector2 b) => !Ledges || !(Mathf.Abs(y - HeightOf(b)) > OneLedge);
+
     float FloorAt(Vector2 p)
     {
         float y = float.NaN, least = FloorWithin * FloorWithin;
         foreach (var f in floors)
             if ((f.at - p).sqrMagnitude is var off && off < least) (least, y) = (off, f.y);
+        if (floors.Count > 0)
+            for (int k = 0; k < nodes.Count; k++)
+                if (!float.IsNaN(heights[k]) && !climbing.Contains(k) && (nodes[k] - p).sqrMagnitude is var off && off < least) (least, y) = (off, heights[k]);
         return y;
     }
 

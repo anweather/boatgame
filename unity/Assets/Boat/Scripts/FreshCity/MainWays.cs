@@ -10,7 +10,7 @@ public sealed class FreshWay
     public CityStreetKind kind = CityStreetKind.Street;
     public float half;
     public float climbs;
-    public bool beaten, main, bridge, terrace, outward, stair, ring;
+    public bool beaten, main, bridge, terrace, outward, stair, ring, landed;
     public readonly WayLine line = new();
 
     public float Length

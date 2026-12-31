@@ -26,7 +26,8 @@ public static class Program
         if (args[0] == "stream") Stream(args[1].Split(':'));
         if (args[0] == "squares") Squares(args[1].Split(':'));
         if (args[0] == "ground") Ground(args[1].Split(':'));
-        if (args[0] == "walk") Walk(args.Skip(1).Select(int.Parse));
+        if (args[0] == "walk") Walk(int.TryParse(args[1], out _) ? null : args[1], args.Skip(int.TryParse(args[1], out _) ? 1 : 2).Select(int.Parse));
+        if (args[0] == "map") Map(args[1], args[2], args.Skip(3).Select(int.Parse));
         if (args[0] == "day") Day(args.Skip(1).Select(int.Parse));
         if (args[0] == "where") Where(int.Parse(args[1]), int.Parse(args[2]));
     }
@@ -114,11 +115,19 @@ public static class Program
         LandFirstStands.HandIn();
     }
 
-    static void Walk(IEnumerable<int> worlds)
+    static void Walk(string kind, IEnumerable<int> worlds)
     {
         AsPlayed();
         foreach (int world in worlds)
-            foreach (var read in WayRead.Of(world)) Console.WriteLine(read.Rows());
+            foreach (var read in WayRead.Of(world, kind)) Console.WriteLine(read.Rows());
+    }
+
+    static void Map(string kind, string folder, IEnumerable<int> worlds)
+    {
+        AsPlayed();
+        Directory.CreateDirectory(folder);
+        foreach (int world in worlds)
+            foreach (var (plan, shape) in WayRead.Cities(world, kind)) WayMap.Write(plan, shape, world, Path.Combine(folder, $"{plan.theme.id}-{world}"));
     }
 
     static void Day(IEnumerable<int> worlds)

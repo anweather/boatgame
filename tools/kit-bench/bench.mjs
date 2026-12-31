@@ -330,6 +330,7 @@ function drawn(o, folder) {
     const lets = kit.scene && through[skin.look], still = kit.scene && glowOf(kit.stills, skin.look);
     const material = laid[skin.paint] ?? laid.Stone, painted = paintingOf(skin), missing = skin.painting === 'checker';
     const burning = flame && painted;
+    const coal = skin.look.startsWith('kit.ember') && process.env.BENCH_EMBERS !== 'painted', cold = skin.look.startsWith('kit.ember') && !coal;
     const own = ['straw', 'people', 'sheet', 'tones', 'afarsheet'].includes(skin.painting) || skin.painting.startsWith('ground') || missing ? skin.colour.map(linear) : under(skin.colour, painted ? painted.mean : [1, 1, 1]);
     return {
       draw: { mesh: 'kit', first: skin.first, count: skin.count, cull: !lets && !skin.twoSided && !cutOf(skin.look) && material.cull && skin.painting !== 'straw' },
@@ -339,7 +340,7 @@ function drawn(o, folder) {
       wet: skin.look === 'water' || Boolean(still), ground: /^ground \d/.test(skin.look),
       drips: skin.look === 'rim drip',
       lamp: skin.look.endsWith(' glow') && !skin.look.endsWith('fire glow'),
-      globals: { _BaseColor: [...(flame && !burning ? own.map((c) => c * Math.max(0.06, 1 - gleam.share)) : gleam ? own.map((c) => c * gleam.body) : own), 1], _Smoothness: missing ? kit.missingGloss : skin.smoothness >= 0 ? skin.smoothness : material.smoothness, _BenchLayer: skin.layers, _BenchThrough: lets || [0, 0, 0, 0], _ClearCoatMask: skin.porous ?? 0, _ClearCoatSmoothness: skin.shine ?? 0, _DetailNormalMapScale: 1 + (skin.lets ?? 0), ...(still ? { _BenchStill: [...still.colour.map(linear), still.deep] } : {}), ...(burning ? { _KitGlow: [0, gleam.share / 10, 0, 0] } : {}), _BenchEmission: burning ? [0, 0, 0] : missing ? own.map((c) => c * linear(kit.missingGlow)) : skin.look.endsWith('fire glow') ? own.map((c) => c * 0.8) : skin.look.endsWith(' glow') ? own.map((c) => c * o.lamps * (skin.look === 'lamp glow' ? 1 : 0.07)) : own.map((c) => c * glow) },
+      globals: { _BaseColor: [...(coal || cold ? own : flame && !burning ? own.map((c) => c * Math.max(0.06, 1 - gleam.share)) : gleam ? own.map((c) => c * gleam.body) : own), coal ? 0 : 1], _DetailAlbedoMapScale: coal ? 2 : 1, _KitEmbers: [0.25 * Math.max(0, 1 - o.lit), 0, 0, 0], _Smoothness: missing ? kit.missingGloss : skin.smoothness >= 0 ? skin.smoothness : material.smoothness, _BenchLayer: skin.layers, _BenchThrough: lets || [0, 0, 0, 0], _ClearCoatMask: skin.porous ?? 0, _ClearCoatSmoothness: skin.shine ?? 0, _DetailNormalMapScale: 1 + (skin.lets ?? 0), ...(still ? { _BenchStill: [...still.colour.map(linear), still.deep] } : {}), ...(burning ? { _KitGlow: [0, gleam.share / 10, 0, 0] } : {}), _BenchEmission: burning || coal || cold ? [0, 0, 0] : missing ? own.map((c) => c * linear(kit.missingGlow)) : skin.look.endsWith('fire glow') ? own.map((c) => c * 0.8) : skin.look.endsWith(' glow') ? own.map((c) => c * o.lamps * (skin.look === 'lamp glow' ? 1 : 0.07)) : own.map((c) => c * glow) },
     };
   }));
   const flames = kit.scene?.flames?.layers.filter((l) => l.count) ?? [];

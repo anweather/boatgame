@@ -53,7 +53,7 @@ public static class TreeLevels
 
     static Vector2 Band(Form form, float shown, float whole, float distant) => form == Form.Whole ? Whole(shown, whole) : form == Form.Plain ? Plain(shown, whole, distant) : Distant(shown, whole, distant);
 
-    public static void Add(System.Collections.Generic.List<Matrix4x4> into, System.Collections.Generic.List<Matrix4x4> places, Form form, float shown, float whole, float distant = 0f)
+    public static void Add(System.Collections.Generic.List<Matrix4x4> into, System.Collections.Generic.List<Matrix4x4> places, Form form, float shown, float whole, float distant = 0f, System.Collections.Generic.List<byte> lots = null)
     {
         if (places.Count == 0 || shown <= 0f) return;
         if (Settled(shown) && Settled(whole) && Settled(distant))
@@ -62,9 +62,10 @@ public static class TreeLevels
             return;
         }
         for (int lot = 0; lot < Lots; lot++) bands[lot] = Band(form, Of(shown, lot), Of(whole, lot), 1f - Of(1f - distant, lot));
-        foreach (var place in places)
+        for (int i = 0; i < places.Count; i++)
         {
-            var band = bands[LotOf(place)];
+            var place = places[i];
+            var band = bands[lots != null ? lots[i] : LotOf(place)];
             if (Drawn(band)) into.Add(Full(band) ? place : Banded(place, band));
         }
     }

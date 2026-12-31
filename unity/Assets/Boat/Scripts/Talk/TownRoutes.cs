@@ -46,17 +46,21 @@ public sealed class TownRoutes
         }
     }
 
+    public const float JoinsWithin = 40f;
+
+    static Vector2 Joined(Vector2 at, Vector2 joins) => (at - joins).sqrMagnitude < JoinsWithin * JoinsWithin ? joins : at;
+
     public List<Vector2> Walk(Vector2 from, Vector2 to, bool rootAtFrom) => Walk(from, to, rootAtFrom, from, to);
 
     public List<Vector2> Walk(Vector2 from, Vector2 to, bool rootAtFrom, Vector2 fromJoins, Vector2 toJoins)
     {
         var path = new List<Vector2> { from };
-        if (graph.nodes.Count == 0 || (to - from).magnitude <= straightMetres)
+        if (graph.nodes.Count == 0 || (to - from).magnitude <= straightMetres && graph.OnOneLedge(from, to))
         {
             path.Add(to);
             return path;
         }
-        int a = NodeOf(fromJoins), b = NodeOf(toJoins);
+        int a = NodeOf(Joined(from, fromJoins)), b = NodeOf(Joined(to, toJoins));
         int root = rootAtFrom ? a : b, start = rootAtFrom ? b : a;
         var prev = Tree(root);
         var nodes = new List<int>();

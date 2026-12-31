@@ -405,4 +405,18 @@ public class CastleInWorldTests
             RockHanded.Beside(null);
         }
     }
+
+    [Test]
+    public void ALanternsGlassIsOnlyGlassByDayAndComesUpAtDusk()
+    {
+        Assert.That(CastleLooks.Burns(-1f, true, 0.02f), Is.Zero);
+        Assert.That(CastleLooks.Burns(-1f, false, 0.02f), Is.EqualTo(1f));
+        float burns = 0f;
+        for (int k = 0; k < 100; k++) burns = CastleLooks.Burns(burns, false, 0.02f);
+        Assert.That(burns, Is.InRange(0.2f, 0.5f), "not in one picture");
+        for (int k = 0; k < 400; k++) burns = CastleLooks.Burns(burns, false, 0.02f);
+        Assert.That(burns, Is.EqualTo(1f));
+        for (int k = 0; k < 400; k++) burns = CastleLooks.Burns(burns, true, 0.02f);
+        Assert.That(burns, Is.Zero);
+    }
 }

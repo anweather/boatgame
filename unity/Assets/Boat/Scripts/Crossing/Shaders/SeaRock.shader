@@ -37,6 +37,8 @@ Shader "Boat/Sea Rock"
         CBUFFER_END
 
         float _SeaLevel, _SeaUnder;
+        TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
+        #include "../../Sea/Shaders/UnderClear.hlsl"
 
         float3 WayOf(float4 way)
         {
@@ -221,7 +223,13 @@ Shader "Boat/Sea Rock"
                 float rim = pow(1.0 - saturate(abs(dot(n, view))), hide || wood ? 2.2 : 3.5) * (stone ? 0.1 * s.wet : hide ? 0.85 : wood ? 0.7 : 0.0) * saturate(0.55 + 0.6 * n.y);
                 half3 behind = HazeToward(-view * 4000.0);
                 half3 colour = s.colour * lit + (light.color * gleam + SampleSH(reflect(-view, bent)) * gets.y * (0.03 + (stone ? 0.13 : 0.3) * graze)) * s.wet * open + behind * rim;
-                [branch] if (_SeaUnder > 0.5) return half4(lerp(UnderWater(-view, _EffectTime), colour, AirSeenAt(p)), 1.0);
+                bool drowned = _SeaUnder > 0.5;
+                [branch] if (drowned && _UnderClear.x > 0.0)
+                {
+                    drowned = UnderHere(p);
+                    [branch] if (drowned) return half4(UnderSeen(UnderLitThing(s.colour, p, bent, sunHere, footprint), p), 1.0);
+                }
+                [branch] if (drowned) return half4(lerp(UnderWater(-view, _EffectTime), colour, AirSeenAt(p)), 1.0);
                 return half4(Aired(DulledFar(colour, p, 0.0), p), 1.0);
             }
             ENDHLSL

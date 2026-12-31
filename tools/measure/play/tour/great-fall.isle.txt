@@ -1,0 +1,22 @@
+fair
+hour 8.5
+isle great-fall 29420.4 36450.2 385.9 5.0 43.9
+place great-fall-shore
+see great-fall-shore 385.9 5.0 43.9 302.4 23.4 -56.5 60 8.5
+place great-fall-gorge
+see great-fall-gorge 355.1 2.3 -40.7 302.4 10.7 -56.5 60 8.5
+place great-fall-close
+see great-fall-close 321.3 7.4 -32.1 302.4 10.7 -56.5 70 8.5
+place great-fall-behind
+see great-fall-behind 297.2 7.7 -54.4 325.7 6.9 -50.3 70 8.5
+place great-fall-old-fire
+see great-fall-old-fire 301.1 7.6 -58.7 299.3 5.8 -59.3 60 8.5
+place great-fall-rim
+see great-fall-rim 323.7 22.3 -77.0 302.4 14.4 -56.5 70 8.5
+place great-fall-above
+see great-fall-above 352.2 42.4 -17.5 302.4 10.7 -56.5 60 12
+place great-fall-low-sun
+see great-fall-low-sun 297.2 7.7 -54.4 325.7 6.9 -50.3 70 18.1
+place great-fall-night
+see great-fall-night 355.1 2.3 -40.7 302.4 10.7 -56.5 60 21.5
+say done

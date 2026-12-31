@@ -38,6 +38,7 @@ public sealed partial class BrokenCliffs
         var (looks, surely) = doubted();
         WedgeHollows(Joined(looks), surely);
         doubted = null;
+        ForgetLowest();
         LetNearGo();
     }
 

@@ -82,6 +82,7 @@
     <Compile Include="$(Game)City/Look/CityUnderfoot.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/StreetSides.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/StreetSteps.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Look/HewnStairs.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/SquareEdges.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/StreetBridges.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Look/GreatBones.cs" Link="Game/City/Look/%(Filename)%(Extension)" />
@@ -110,6 +111,7 @@
     <Compile Include="$(Game)Frame/LeavesWhenDone.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Frame/TurnsAhead.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Frame/TriedAgain.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Light/EmberBook.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Light/LampHeld.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Light/GroundLamps.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/EffectClock.cs" Link="Game/%(Filename)%(Extension)" />
@@ -231,6 +233,8 @@
     <Compile Include="$(Game)Sky/StormLine.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/AfternoonStorms.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WeatherAhead.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/ComesLate.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/HoursHad.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WeatherThen.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/LandAndSeaBreeze.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WindBelts.cs" Link="Game/%(Filename)%(Extension)" />
@@ -368,6 +372,13 @@
     <Compile Include="$(Game)LandPlan/Worn/ValleyFloor.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Worn/WornValleySwitch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Rivers/TornFall.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Rivers/GreatFallSwitch.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Rivers/GreatFallRim.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Rivers/GreatFall.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Rivers/GreatFallRock.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Rivers/GreatFallUnder.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Rivers/GreatFallGrowth.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Rivers/OldFire.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Worn/ValleyRockSwitch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Rivers/RiverReached.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Rivers/TornPicture.cs" Link="Game/%(Filename)%(Extension)" />
@@ -398,6 +409,10 @@
     <Compile Include="$(Game)LandPlan/Rivers/RiverThings.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/RiverStoneShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/RiverRockShape.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/GreatFallShape.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/GreatBlockShape.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/OldFireBurns.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/OldFireShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/RiverWallShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/RiverStrangeShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/RiverLifeShape.cs" Link="Game/%(Filename)%(Extension)" />
@@ -434,6 +449,7 @@
     <Compile Include="$(Game)LandPlan/HomeLane.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/HillPath.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/HillPathFound.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/HillPathKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/HillPathSearch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Paths/WornPath.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Paths/Trodden/*.cs" Link="Game/Trodden/%(Filename)%(Extension)" />
@@ -453,6 +469,8 @@
     <Compile Include="$(Game)Look/LeafGrowth.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/CalmBand.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/PlantBox.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/KindsComing.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/ShapeReady.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/TreeLevels.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/BlocksPacked.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/FrondPlan.cs" Link="Game/%(Filename)%(Extension)" />
@@ -480,12 +498,14 @@
     <Compile Include="$(Game)LandPlan/SidesInPicture.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/TreeOutline.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/SunStretches.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/SunStretchesKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/SquaresBoxed.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/SolidSquares.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/ShadeSquares.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/PictureEnds.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/FineGround.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)LandPlan/FineGroundStitched.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/FineGroundEdges.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/FineGroundOutline.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/GrassPlan.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/GroundPalette.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/GroundFar.cs" Link="Game/%(Filename)%(Extension)" />
@@ -648,6 +668,7 @@
     <Compile Include="$(Game)LandPlan/RockParts.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/NumbersPacked.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/WorkKept.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/LightKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/BrokenCliffsSwitch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/CliffBlocks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/CliffFeetSwitch.cs" Link="Game/%(Filename)%(Extension)" />
@@ -911,6 +932,8 @@
     <Compile Include="$(Game)Dark/LaidCorner.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Dark/LaidKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Dark/DarkBox.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Dark/DarkBoxKept.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Dark/DarkAsk.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Dark/DarkRoom.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Dark/DarkPlaces.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Gorge/GorgeDark.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1022,6 +1045,9 @@
     <Compile Include="$(Game)Sea/BeachLook.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/BeachSands.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/LandingSand.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/MadeKept.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/LoopKept.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/LandingSandKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/SandWaves.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaBlue.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaFromHigh.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1166,6 +1192,7 @@
     <Compile Include="$(Game)Land/Raising/BrokenCliffsKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/StreetsOverRock.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/CliffsLater.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/Raising/CliffsLaterKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/GorgeStepMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/BrookStepMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/RiverStepMade.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1187,6 +1214,10 @@
     <Compile Include="$(Game)Land/PlantStandShapes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/FloraStandShapes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/PlantedCrowns.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/PlantedHeaps.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/IRockAfar.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/RockAfar.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/BouldersAfar.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/IslandPlantLevels.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/IslandPlantStandShapes.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/PlantsTogether.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1255,6 +1286,8 @@
     <Compile Include="$(Game)Land/CayShore.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/CayTerns.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/CastawayPlaces.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Menu/ArrivingSaid.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/OpensAtTheSave.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/StartHold.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/RaftBuilding.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/PartInHands.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1383,6 +1416,7 @@
     <Compile Include="$(Game)Sound/WhichPlays.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/NeverTwice.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/EndlessRun.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/MadeInTurn.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/HeldSamples.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/TownBank.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/OneShotSizes.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1479,6 +1513,7 @@
     <Compile Include="$(Game)Save/SaveJson.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/Grisu.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/UpdateLine.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Save/WhereOneWas.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/StartNotice.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/SaveCompare.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Save/KeepingTime.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1536,6 +1571,7 @@
     <Compile Include="$(Game)MadeIslands/NearIslePalms.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/NearIsleLaid.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/HomesLand.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)MadeIslands/GreatFallSite.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/IslandRivers.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/IslandBrooks.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
     <Compile Include="$(Game)MadeIslands/TroddenGiven.cs" Link="Game/MadeIslands/%(Filename)%(Extension)" />
@@ -1749,6 +1785,7 @@
     <Compile Include="$(Game)City/Game/StormSays.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeVillageParts.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeVillageShapes.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/HomeVillageRooms.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeVillageSolids.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/VillageLaying.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/VillageRain.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
@@ -1763,6 +1800,8 @@
     <Compile Include="$(Game)City/Game/SpecialMoments.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/TalkNods.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/TalkShown.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/PeopleReady.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/CrowdBakesKept.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/FireSung.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeGuests.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/GuestThings.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
@@ -1792,6 +1831,9 @@
     <Compile Include="$(Game)City/Game/FetchedThings.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HaulOver.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/PassengerSteps.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/PassengerInCanoe.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/PassengerDecks.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/CanoeFinds.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/PassengerMeets.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeCast.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Scene/CapFolkAside.cs" Link="Game/City/Scene/%(Filename)%(Extension)" />

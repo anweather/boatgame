@@ -116,7 +116,12 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
             double now = GameClock.Now;
             if (memory.settled && now == advancedTo && originX == advancedX && originZ == advancedZ && memory.mixedSeed == seed
                 && memory.mixedFlat == flat && SeaMemory.Same(memory.mixedWeather, weather)) return waves;
-            if (rememberedWithout && !PlansAway.Working) rememberedWithout = memory.remembered = false;
+            HoursFollowed();
+            if (rememberedWithout && !PlansAway.Working)
+            {
+                rememberedWithout = false;
+                memory.KnowsMore();
+            }
             using (Cost.Of("Sea.Mix")) memory.Mix(waves, seed, weather, past != null, now, advancedTo, Application.isPlaying, this);
             waves.Set(memory.energy, weather);
             if (flat) waves.LayFlat();
@@ -375,7 +380,19 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
 
     double SeaMemory.IPasts.Ahead => GameClock.Ahead;
 
+    float SeaMemory.IPasts.Runs => PlansAway.Runs;
+
     bool rememberedWithout;
+    int hoursMoved;
+
+    void HoursFollowed()
+    {
+        if (pastFrom == null) return;
+        _ = pastFrom.HoursHad;
+        if (hoursMoved == pastFrom.HoursMoved) return;
+        hoursMoved = pastFrom.HoursMoved;
+        memory.remembered = false;
+    }
 
     void SeaMemory.IPasts.Remember(long tick, float[] into)
     {

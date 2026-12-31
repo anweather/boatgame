@@ -316,6 +316,7 @@ City/Game/AshoreWay.cs
 City/Game/AskedOfTheBoard.cs
 City/Game/BoardStands.cs
 City/Game/CameHome.cs
+City/Game/CanoeFinds.cs
 City/Game/CapCast.cs
 City/Game/CapFolkWay.cs
 City/Game/CarryPlan.cs
@@ -361,6 +362,7 @@ City/Game/HomeStormGrips.cs
 City/Game/HomeTerraces.cs
 City/Game/HomeVillageHeard.cs
 City/Game/HomeVillageRoofs.cs
+City/Game/HomeVillageRooms.cs
 City/Game/HomeVillageSolids.cs
 City/Game/HomesTalk.cs
 City/Game/InTurns.cs
@@ -383,6 +385,7 @@ City/Game/NewHomeApart.cs
 City/Game/NewHomePosts.cs
 City/Game/Nights.cs
 City/Game/PassengerAlive.cs
+City/Game/PassengerInCanoe.cs
 City/Game/PassengerMeets.cs
 City/Game/PassengerOnLand.cs
 City/Game/PassengerPlaces.cs
@@ -426,6 +429,7 @@ City/Look/CityBlockSkin.cs
 City/Look/CityDoorSteps.cs
 City/Look/CityMarketPlace.cs
 City/Look/CityUnderfoot.cs
+City/Look/HewnStairs.cs
 City/Look/KitDoorstep.cs
 City/Look/KitOnGround.cs
 City/Look/RainCover.cs
@@ -493,6 +497,7 @@ Crossing/Way/PassageSigns.cs
 Crossing/Way/WayPassage.cs
 Crossing/Way/WayRaft.cs
 Crossing/Way/WayTools.cs
+Dark/DarkAsk.cs
 Dark/DarkBox.cs
 Dark/DarkRoom.cs
 Dark/EyeOpens.cs
@@ -567,6 +572,7 @@ FreshCity/AboveWalked.cs
 FreshCity/Aslant.cs
 FreshCity/BoardedGround.cs
 FreshCity/BoatHard.cs
+FreshCity/BrokenLedges.cs
 FreshCity/CityRecipe.cs
 FreshCity/CityWalked.cs
 FreshCity/CourtForms.cs
@@ -590,6 +596,7 @@ FreshCity/LandRead.cs
 FreshCity/LashedGround.cs
 FreshCity/LastWalls.cs
 FreshCity/LedgeStairs.cs
+FreshCity/StreetsLeftOut.cs
 FreshCity/Levelled.cs
 FreshCity/LifeAmongBones.cs
 FreshCity/LifeFirst.cs
@@ -612,7 +619,9 @@ FreshCity/PanWork.cs
 FreshCity/PierLamps.cs
 FreshCity/RibRows.cs
 FreshCity/SideStreets.cs
+FreshCity/StairBends.cs
 FreshCity/StairLandings.cs
+FreshCity/StairRooms.cs
 FreshCity/Stairways.cs
 FreshCity/StemRows.cs
 FreshCity/StemsAbove.cs
@@ -1300,6 +1309,7 @@ IslandMaker/LandFirst/StreamRound.cs
 IslandMaker/LandFirst/StreamRuns.cs
 IslandMaker/LandFirst/WaterLeft.cs
 IslandMaker/LandSigns.cs
+IslandMaker/LedgeLine.cs
 IslandMaker/LegendSwitch.cs
 IslandMaker/LevelPlaces.cs
 IslandMaker/LineBox.cs
@@ -1428,6 +1438,7 @@ Kit/IslandSprayPictures.cs
 Kit/KitAfar.cs
 Kit/KitCollapse.cs
 Kit/KitDoorDark.cs
+Kit/KitEmbers.cs
 Kit/KitEven.cs
 Kit/KitGrain.cs
 Kit/KitGrown.cs
@@ -1492,6 +1503,8 @@ Land/ForcedStorm.cs
 Land/ForestStandShapes.cs
 Land/FoundThings.cs
 Land/GamePostPlan.cs
+Land/GreatBlockShape.cs
+Land/GreatFallShape.cs
 Land/Haul.cs
 Land/HeapShared.cs
 Land/HomeFinds.cs
@@ -1509,6 +1522,9 @@ Land/LidLampShape.cs
 Land/LooseGrips.cs
 Land/LooseSizes.cs
 Land/Moulds.cs
+Land/OldFireBurns.cs
+Land/OldFireShape.cs
+Land/OpensAtTheSave.cs
 Land/OurShelf.cs
 Land/Pails.cs
 Land/PalmStandLevels.cs
@@ -1663,7 +1679,8 @@ LandPlan/FarFinds.cs
 LandPlan/FarGround.cs
 LandPlan/Finds.cs
 LandPlan/FineGround.cs
-LandPlan/FineGroundStitched.cs
+LandPlan/FineGroundEdges.cs
+LandPlan/FineGroundOutline.cs
 LandPlan/FireMeets.cs
 LandPlan/FlatFaces.cs
 LandPlan/FlowPast.cs
@@ -1748,6 +1765,7 @@ LandPlan/HomeLane.cs
 LandPlan/HomePlantedSwitch.cs
 LandPlan/HomeWalk.cs
 LandPlan/ILandKept.cs
+LandPlan/IRockAfar.cs
 LandPlan/IThinnedSquares.cs
 LandPlan/IWildWood.cs
 LandPlan/InlandPlants.cs
@@ -1805,9 +1823,17 @@ LandPlan/PlantRulesTops.cs
 LandPlan/PlantRulesValley.cs
 LandPlan/PlantRulesWarm.cs
 LandPlan/PlantRulesWhite.cs
+LandPlan/PlantedHeaps.cs
 LandPlan/PooledRock.cs
 LandPlan/RareGrid.cs
 LandPlan/Rivers/BrokenCrag.cs
+LandPlan/Rivers/GreatFall.cs
+LandPlan/Rivers/GreatFallGrowth.cs
+LandPlan/Rivers/GreatFallRim.cs
+LandPlan/Rivers/GreatFallRock.cs
+LandPlan/Rivers/GreatFallSwitch.cs
+LandPlan/Rivers/GreatFallUnder.cs
+LandPlan/Rivers/OldFire.cs
 LandPlan/Rivers/RiverBanks.cs
 LandPlan/Rivers/RiverCourse.cs
 LandPlan/Rivers/RiverCrags.cs
@@ -1978,6 +2004,7 @@ Life/Whales/WhaleWave.cs
 Life/Whales/WhalesStruck.cs
 Life/Whales/WhalesSwitch.cs
 Light/CanopyLamps.cs
+Light/EmberBook.cs
 Light/EveningLight.cs
 Light/GroundLamps.cs
 Light/LampHeld.cs
@@ -2038,6 +2065,7 @@ Look/IslandPlantShapesStone.cs
 Look/IslandPlantShapesStrand.cs
 Look/IslandPlantShapesThorn.cs
 Look/IslandPlantShapesWarm.cs
+Look/KindsComing.cs
 Look/LandingSand.cs
 Look/LeafBrush.cs
 Look/LeafGrowth.cs
@@ -2056,6 +2084,7 @@ Look/PlantRecipe.cs
 Look/PlantShapes.cs
 Look/ReefShape.cs
 Look/SandWaves.cs
+Look/ShapeReady.cs
 Look/ShoreShapes.cs
 Look/SwayPlan.cs
 Look/TreeLevels.cs
@@ -2128,6 +2157,7 @@ Measure/PadWay.cs
 Measure/PassageHelm.cs
 Measure/WalkerReach.cs
 Measure/WorkersQuiet.cs
+Menu/ArrivingSaid.cs
 Menu/ArrivingWords.cs
 Menu/HandsLearnt.cs
 Menu/HelmShown.cs
@@ -2323,6 +2353,7 @@ Save/KeepingTime.cs
 Save/LooseSaved.cs
 Save/MemorySaveStore.cs
 Save/UpdateLine.cs
+Save/WhereOneWas.cs
 Save/WorldToSave.cs
 Sea/AirLooks.cs
 Sea/BeachLook.cs
@@ -2384,6 +2415,7 @@ Sky/CloudWilds.cs
 Sky/CloudsAtOnce.cs
 Sky/CloudsBeforeLand.cs
 Sky/CloudsSpread.cs
+Sky/ComesLate.cs
 Sky/DarkNights.cs
 Sky/EveningStar.cs
 Sky/FirstDayWaits.cs
@@ -2535,6 +2567,8 @@ Talk/Murmur.cs
 Talk/Needs.cs
 Talk/PassengerAshore.cs
 Talk/PassengerAsks.cs
+Talk/PassengerByCanoe.cs
+Talk/PassengerCanoe.cs
 Talk/PassengerInWater.cs
 Talk/PassengerPasses.cs
 Talk/PassengerSeats.cs

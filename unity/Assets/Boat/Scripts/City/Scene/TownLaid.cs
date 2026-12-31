@@ -109,6 +109,7 @@ public sealed class TownLaid : MonoBehaviour
     {
         if (lamps == null) return;
         var near = new TownNear(lamps.rooms, transform.position, eye, IndoorLight.Rooms, fire, lamp);
+        EmberBook.Here.Rooms(this, GameClock.Now, near.fires, near.Count, TownHours.HearthHigh);
         IndoorLight.Lit(near.at, near.size, near.door, near.doorTwo, near.fires, near.lamps, near.Count);
         CanopyLight.Near(near.boxes, near.halves);
     }

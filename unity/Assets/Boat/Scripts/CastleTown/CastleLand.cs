@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using UnityEngine;
 
 // The castle town's island before anybody came (#1824): one large pine island, a sheer cliff to the west over the open ocean, a gentle climb from a sheltered bay in the east, a stream between. Heights on a grid of 4 m, asked anywhere.
@@ -22,7 +23,8 @@ public sealed class CastleLand
         var closed = new Vector2[ring.Length + 1];
         for (int k = 0; k < closed.Length; k++) closed[k] = ring[k % ring.Length];
         var coast = CastleLine.Bent(closed, 14f);
-        for (int j = 0; j < Wide; j++)
+        Parallel.For(0, Wide, j =>
+        {
             for (int i = 0; i < Wide; i++)
             {
                 var p = new Vector2(Low + i * Cell, Low + j * Cell);
@@ -32,6 +34,7 @@ public sealed class CastleLand
                 shore[j * Wide + i] = inland;
                 high[j * Wide + i] = Mathf.Max(Made(p, inland), Stack(p));
             }
+        });
     }
 
     Vector2 Wander(Vector2 p) => new((CastleNoise.Rolling(p, 90f, recipe.seed) - 0.5f) * 46f + (CastleNoise.Rolling(p, 24f, recipe.seed + 3) - 0.5f) * 13f, (CastleNoise.Rolling(p, 90f, recipe.seed + 1) - 0.5f) * 46f + (CastleNoise.Rolling(p, 24f, recipe.seed + 4) - 0.5f) * 13f);

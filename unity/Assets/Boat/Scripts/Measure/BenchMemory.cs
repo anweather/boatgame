@@ -51,7 +51,7 @@ public static class BenchMemory
     {
         var textures = Resources.FindObjectsOfTypeAll<Texture>();
         Table(sb, "render targets", textures.OfType<RenderTexture>().Select(t => (t.name, Bytes(t), $"{t.width}x{t.height}x{Mathf.Max(1, t.volumeDepth)} {t.graphicsFormat} aa{t.antiAliasing}")));
-        Table(sb, "textures", textures.Where(t => t is not RenderTexture).Select(t => (t.name, Bytes(t), $"{t.GetType().Name} {t.width}x{t.height} {t.graphicsFormat} mips {t.mipmapCount}")));
+        Table(sb, "textures", textures.Where(t => t is not RenderTexture).Select(t => (t.name, Bytes(t), $"{t.GetType().Name} {t.width}x{t.height} {t.graphicsFormat} mips {t.mipmapCount}{(t.isReadable ? ", readable" : "")}")));
         Table(sb, "meshes", Resources.FindObjectsOfTypeAll<Mesh>().Select(m => (m.name, MeshBytes(m) * (m.isReadable ? 2 : 1), $"{m.vertexCount} vertices{(m.isReadable ? ", readable (counted twice)" : "")}")));
         Table(sb, "shaders", Resources.FindObjectsOfTypeAll<Shader>().Select(s => (s.name, Profiler.GetRuntimeMemorySizeLong(s), "")));
         Table(sb, "sounds", Resources.FindObjectsOfTypeAll<AudioClip>().Select(a => (a.name, Profiler.GetRuntimeMemorySizeLong(a) > 0 ? Profiler.GetRuntimeMemorySizeLong(a) : (long)a.samples * a.channels * 4, $"{a.length:0.0} s {a.loadType}")));

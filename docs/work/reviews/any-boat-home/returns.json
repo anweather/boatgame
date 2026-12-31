@@ -1,0 +1,24 @@
+{
+ "brief": 641,
+ "branch": "feature/any-boat-home",
+ "ready": true,
+ "page": null,
+ "look": [
+  "5-the-canoe-comes-out.jpg",
+  "6-up-her-side.jpg",
+  "4-holds-the-rail.jpg"
+ ],
+ "wrong": [
+  "never seen in Unity, and not by two machines",
+  "waiting for the village's canoe to bring them to the ship takes two to three and a half minutes",
+  "whoever goes home by canoe is not seen to arrive: they walk up from the water",
+  "whoever paddles, and that canoe, are away from the village for two days",
+  "when the player whose machine decides is far away, nobody is fetched, as in 615",
+  "the child's hands do not quite grip the ship's rail",
+  "the canoe's way out to the ship was tried on the real ground of world 1 only"
+ ],
+ "next": [
+  "the PC plays row 641 in docs/work/in-play-list.md, two players: the near village by ship first, then the canoe at home"
+ ],
+ "ask": null
+}

@@ -200,11 +200,24 @@ public sealed class PersonMove
 public sealed class PersonMoves
 {
     readonly Dictionary<string, PersonMove> all = new();
+    readonly SortedDictionary<string, byte[]> files = new(System.StringComparer.Ordinal);
 
     public int Count => all.Count;
     public IEnumerable<PersonMove> All => all.Values;
 
-    public PersonMove Add(string name, byte[] data) => all[name] = new PersonMove(name, data);
+    public PersonMove Add(string name, byte[] data)
+    {
+        files[name] = data;
+        return all[name] = new PersonMove(name, data);
+    }
+
+    public IEnumerable<(string name, byte[] data)> Files
+    {
+        get
+        {
+            foreach (var file in files) yield return (file.Key, file.Value);
+        }
+    }
 
     public PersonMove this[string name] => all.TryGetValue(name, out var m) ? m : null;
 }

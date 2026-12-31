@@ -68,6 +68,7 @@ public partial class PauseMenu
     {
         if (!loading) return;
         loading = false;
+        SavedStart.Over();
         keepingTime.Saved();
         Peers.Net.LetBoatsGo();
     }
@@ -116,9 +117,8 @@ public partial class PauseMenu
     public static (Vector3 at, Quaternion turned) OnTheSeaNow(Boat raft, Vector3 at, Quaternion turned)
     {
         var sea = SeaInScene.Handed;
-        var islands = GroundHere.Now;
         if (!sea.Here || CavesHere.Awaited(at)) return (at, turned);
-        float ground = islands != null ? islands.HeightAt(new Vector2(at.x, at.z)) : float.NegativeInfinity;
+        float ground = HeldAshore.LandUnder(at);
         if (ground > sea.HeightAt(at) - OpenWaterUnder) return (at, turned);
         var afloat = raft.Afloat.Floating(sea, at);
         return (afloat, raft.Afloat.Level(sea, afloat, turned));
@@ -142,17 +142,25 @@ public partial class PauseMenu
         if (cast != null && save.castaway != null && save.castaway.begun && !cast.Begun) cast.Begin();
         while (cast != null && cast.Begun && cast.Waiting) yield return null;
         yield return AtTheCity(save);
-        if (ArrivingDark > 0f) StartCoroutine(Lifting());
+        var opened = SavedStart.Now;
+        if (opened == null && ArrivingDark > 0f) StartCoroutine(Lifting());
         LiftOntoTheHome(save);
         var pace = PaceSettings.Of(save.pace, save.weather);
         if (pace.Given) Pace.UseOfAnotherWorld(pace);
-        var landing = new List<Vector2> { LeapPlanned.Flat(save.feet) };
+        var landing = new List<Vector2> { opened?.Flat ?? LeapPlanned.Flat(save.feet) };
         if (save.raftThere) landing.Add(LeapPlanned.Flat(save.raftAt));
         foreach (var c in save.crew) landing.Add(LeapPlanned.Flat(c.aboard ? c.feet : c.standing));
         var (shift, behind) = NightWaits.Loaded(NightWaits.Wanted, FirstDayWaits.Loaded(Sky.FirstDayWaiting, save.hourShift, save.firstDayWaits), save.nightWaits);
-        yield return LeapPlanned.Until(LeapPlanned.Plan(save.world, landing, new[] { landing[0] }, shift), "loading a save");
+        var planning = LeapPlanned.Plan(save.world, landing, new[] { landing[0] }, shift, HoursHad.Read(save.hoursHad));
+        while (opened != null && !planning.Ready)
+        {
+            if (Sailor.Mine is { } held) held.Strand(opened.at, opened.yaw);
+            yield return null;
+        }
+        yield return LeapPlanned.Until(planning, "loading a save");
         GameClock.MoveWorldTo(save.world);
         if (theSky.Here) (theSky.InScene.HourShift, theSky.InScene.DayWaits, theSky.InScene.NightWaits) = (shift, 0f, behind);
+        if (theSky.Here) theSky.InScene.HadHours(HoursHad.Read(save.hoursHad));
         NightWaits.Kept.Read(NightWaits.Written(behind));
         if (save.ChartKept) CrewChart.Load(save.chart);
         ChancesInPlay.Load(save.chance, GameClock.World);
@@ -214,6 +222,8 @@ public partial class PauseMenu
         LoadBoats(save);
         BoatRailPeg.Load(save.railPegs);
         if (LooseThings.Instance != null) LooseThings.Instance.Load(save.loose, save.pulls, raft != null && !raft.Stowed ? raft : null, save.TorchesSaved, save.MouldsSaved, save.TimberSaved, BoatOf, save.PolesSaved, save.LampSaved, save.version < SaveGame.Version);
+        foreach (var b in Every<Boat>.All)
+            if (opened != null && b != null && !b.Stowed && !b.remote) b.Afloat.LandWaits = () => HeldAshore.BoatWaits(b.transform);
         yield return null;
 
         var s = Sailor.Mine;
@@ -231,6 +241,7 @@ public partial class PauseMenu
                 StartCoroutine(OnceTheLandStands(save.standing, save.yaw, save.version < SaveGame.Version));
             }
         }
+        if (opened != null) OneIsThere(s == null || s.boat == null, save.standing);
         crewToCome.Expect(save.crew);
         if (Peers.Net.Hosting && save.crew.Count > 0)
         {

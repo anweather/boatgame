@@ -12,6 +12,7 @@ public sealed class CastleDrawn
     readonly Dictionary<(string, int), Material> materials = new();
     readonly List<Object> made = new();
     readonly MaterialPropertyBlock glow = new();
+    readonly List<MeshRenderer> lamps = new();
     Material plain;
 
     public CastleDrawn(CastleLooks looks)
@@ -68,8 +69,20 @@ public sealed class CastleDrawn
         var drawn = go.GetComponent<MeshRenderer>();
         drawn.sharedMaterial = look;
         drawn.shadowCastingMode = shades && skin.look != CityLooks.LeadedPane ? ShadowCastingMode.On : ShadowCastingMode.Off;
-        if (skin.look == CastleLooks.Lamp) drawn.SetPropertyBlock(glow);
+        if (skin.look != CastleLooks.Lamp) return drawn;
+        lamps.Add(drawn);
+        drawn.SetPropertyBlock(glow);
         return drawn;
+    }
+
+    public void LampsBurn(float share)
+    {
+        var now = KitGlows.Of(LampGlow * share);
+        if (glow.GetVector(GlowId) == now) return;
+        glow.SetVector(GlowId, now);
+        lamps.RemoveAll(static l => l == null);
+        foreach (var lamp in lamps)
+            lamp.SetPropertyBlock(glow);
     }
 
     public bool Hides(CastlePieces.Skin skin) => DepthFirst.Here && skin.look != CityLooks.LeadedPane && Of(skin) is { } look && DepthFirst.Hides(look) && !DepthFirst.BothSides(look);

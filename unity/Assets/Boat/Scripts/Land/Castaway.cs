@@ -352,21 +352,22 @@ public class Castaway : MonoBehaviour
             raft.transform.SetPositionAndRotation(Site + Vector3.up * 0.15f, siteTurn);
         }
         float facing = siteTurn.eulerAngles.y;
-        bool opensElsewhere = StartPlace.Eye != null;
+        var saved = SavedStart.Now;
+        bool opensElsewhere = StartPlace.Eye != null && saved == null;
         FrameShare.Now.InTheDark = !opensElsewhere;
         while (LandCrew.Mine == null) yield return null;
         do
         {
-            Wakes(facing);
+            Wakes(facing, saved);
             yield return null;
         }
-        while (Held(opensElsewhere));
-        Wakes(facing);
+        while (saved != null ? HeldAt(saved) : Held(opensElsewhere));
+        Wakes(facing, saved);
         BuildParts();
         Waiting = false;
         FrameShare.Now.InTheDark = false;
-        var under = new Vector2(Camp.x, Camp.z);
-        for (float waited = 0f; waited < OutOfSightWaits && Islands.Instance != null && !Islands.Instance.SeenFrom(under, out _); waited += GameClock.FrameTookSeconds) yield return null;
+        var under = saved?.Flat ?? new Vector2(Camp.x, Camp.z);
+        for (float waited = 0f; waited < OutOfSightWaits && Islands.Instance != null && !Islands.Instance.SeenFrom(under, out _, onLand); waited += GameClock.FrameTookSeconds) yield return null;
         LowWork.InTheDark = false;
     }
 
@@ -398,9 +399,34 @@ public class Castaway : MonoBehaviour
         return holds;
     }
 
-    void Wakes(float facing)
+    bool onLand = true;
+
+    bool HeldAt(OpensAtTheSave saved)
     {
-        if (plan.cay != null) LandCrew.Mine.WakeLying(Camp, facing);
+        var islands = Islands.Instance;
+        if (islands == null) return true;
+        var xz = saved.Flat;
+        float took = GameClock.FramesFixed ? GameClock.Step : GameClock.FrameTookSeconds;
+        var (done, all) = islands.Work;
+        Hold.Worked(done, all);
+        Hold.SightFor = OpensAtTheSave.SightFor;
+        var (known, under) = islands.Planned(xz);
+        bool solid = islands.SolidAt(xz), laid = islands.LaidAt(xz);
+        if (!known || solid && !laid) LowWork.InTheDark = false;
+        float? land = under?.Height(xz);
+        onLand = saved.NeedsLand(land);
+        bool there = saved.There(new OpensAtTheSave.Under { known = known, land = land, solid = solid, laid = laid, cannot = islands.CannotBeMadeAt(xz) }, took, Hold.Seconds);
+        bool standsIn = false, seen = there && islands.SeenFrom(xz, out standsIn, onLand);
+        if (there && float.IsNaN(solidFrom)) solidFrom = GameClock.RealSeconds;
+        if (Hold.Step(took, there, seen, standsIn, false)) return true;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "START at the save: {0} there {1:0.0} s after the scene, let in {2:0.0} s after that{3}", onLand ? "the ground" : "the sea", solidFrom - begunFrom, GameClock.RealSeconds - solidFrom, seen || standsIn ? "" : ", the rest still coming up"));
+        return false;
+    }
+
+    void Wakes(float facing, OpensAtTheSave saved)
+    {
+        if (saved != null) LandCrew.Mine.Strand(saved.at, saved.yaw);
+        else if (plan.cay != null) LandCrew.Mine.WakeLying(Camp, facing);
         else LandCrew.Mine.Strand(Camp, facing);
     }
 

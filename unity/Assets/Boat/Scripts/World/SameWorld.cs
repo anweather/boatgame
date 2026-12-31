@@ -46,7 +46,7 @@ public static class SameWorld
         new("raft-made", "the raft as a home"),
         new("ship-made", "the ship as a home"),
         new("ship-on-the-slip", "the ship growing on the slip"),
-        new("river-to-follow", "the valley isle's river and its beaches"), new("worn-valley", "the valley isle's mountains and what grows there"), new("valley-rock-flows", "the valley isle's rock in flows"), new("valley-rock-plain", "the valley isle's rock without columns"),
+        new("river-to-follow", "the valley isle's river and its beaches"), new("great-fall", "a great fall on one far island"), new("worn-valley", "the valley isle's mountains and what grows there"), new("valley-rock-flows", "the valley isle's rock in flows"), new("valley-rock-plain", "the valley isle's rock without columns"),
         new("worn-gorges", "the gorges and their rope bridges"),
         new("village-animals", "the villages' animals"),
         new("new-home", "the new home on the Evening Door"),
@@ -128,7 +128,7 @@ public static class SameWorld
     public static readonly string[] MyOwn =
     {
         "hand-shown", "helm-shown", "oars-where-to", "sail-tucked", "one-body", "cap-town-start", "door-start", "sail-in", "sail-in-ship", "new-game", "in-the-air", "started-new", "save-folder", "detail", "screen-fullscreen", "screen-width", "settings-window",
-        "gc-slice", "pso-started-again", "no-depth-first", "no-island-cache", "keep-first-islands", "paint-files", "notice-picture", "picture-grows", "update-line", "keeps-itself", "city-heap", "city-weigh", "warm-ahead", "take-texts", "nobody-set-back", "the-deep-start", "city-above-the-clouds", "city-in-the-cave", "city-under-the-sea", "town-stand", "spire-start", "stem-start", "castle-start", "castle-town-start", "valley-start", "pool-start",
+        "gc-slice", "pso-started-again", "no-depth-first", "no-island-cache", "keep-first-islands", "paint-files", "notice-picture", "picture-grows", "update-line", "keeps-itself", "city-heap", "city-weigh", "warm-ahead", "take-texts", "nobody-set-back", "the-deep-start", "city-above-the-clouds", "city-in-the-cave", "city-under-the-sea", "town-stand", "spire-start", "stem-start", "castle-start", "castle-town-start", "valley-start", "great-fall-start", "pool-start",
     };
 
     public static readonly string[] Shorthand = { "all-new", "not", "nothing-new" }, ToolOwners = { "measure", "net" };

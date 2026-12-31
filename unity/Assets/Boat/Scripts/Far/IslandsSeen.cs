@@ -20,13 +20,23 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
         public float blown, kept, broad;
     }
 
+    public readonly struct Heap
+    {
+        public readonly Vector3 top;
+        public readonly float half, deep;
+        public readonly Vector3[] corners;
+
+        public Heap(Vector3 top, float half, float deep, Vector3[] corners = null) => (this.top, this.half, this.deep, this.corners) = (top, half, deep, corners);
+    }
+
     public struct Palm
     {
         public Vector2 Crown;
         public Vector3 at;
         public float height, crown, dip;
-        public bool round;
-        public Color leaf;
+        public bool round, stone;
+        public Heap[] heaps;
+        public Color leaf, bark;
     }
 
     public struct Roof
@@ -86,6 +96,12 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
     public IslandSeen Moved(Vector2 by) => Plan.Moved(this, by);
 
     public Color MadeFar(Vector2 local, float mottle) => Plan.MadeFar(this, local, mottle);
+
+    public float RockShare(Vector2 local) => Plan.RockShare(this, local);
+
+    public Vector2 RockAside(Vector2 local) => Plan.RockAside(this, local);
+
+    public Color RockFar(Vector2 local, Color ground) => Plan.RockFar(this, local, ground);
 
     public bool OwnGround => Plan.OwnGround(this);
 
@@ -189,6 +205,9 @@ public interface IIslandsSeen
     float Shape(IslandSeen island, Vector2 xz, out float coral, out float rock, out float ashore);
     IslandSeen Moved(IslandSeen island, Vector2 by);
     Color MadeFar(IslandSeen island, Vector2 local, float mottle);
+    float RockShare(IslandSeen island, Vector2 local) => 0f;
+    Vector2 RockAside(IslandSeen island, Vector2 local) => Vector2.zero;
+    Color RockFar(IslandSeen island, Vector2 local, Color ground) => ground;
     bool OwnGround(IslandSeen island);
     Color[] GroundColours(IslandSeen island, int worldSeed, float[] heights, float[] rock, float[] cover, int n, float step);
     List<IslandSeen.Roof> Roofs(IslandSeen island);

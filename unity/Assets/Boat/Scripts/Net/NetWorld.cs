@@ -39,6 +39,8 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     readonly NetworkVariable<double> worldAhead = new();
     readonly NetworkVariable<float> hourShift = new(), dayWaits = new(), nightWaits = new();
     readonly NetworkVariable<HourNext> hourNext = new(new HourNext { at = double.PositiveInfinity });
+    readonly NetworkVariable<ForceNetworkSerializeByMemcpy<HoursHad>> hoursHad = new();
+    HoursHad? hoursHeard;
     readonly NetworkVariable<ForceNetworkSerializeByMemcpy<PaceSettings>> pace = new(new ForceNetworkSerializeByMemcpy<PaceSettings>(PaceSettings.Default));
     readonly NetworkVariable<bool> byHand = new();
     readonly NetworkVariable<bool> playersHurt = new();
@@ -601,6 +603,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         if (IsServer) Shared.LeapTogether = LeapPlannedEverywhere;
         islandsTold.Joined();
         raftOwnersTold.Joined();
+        hoursHeard = null;
         if (!IsServer) CityDoorsTold.Kept.AnotherWorld();
         if (!IsServer) AnimalsAtHand.AsTold("");
         if (!IsServer) StartCoroutine(JoiningPlanned());
@@ -618,7 +621,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     {
         int join = following.Join();
         double hostWorld = HostClockNow() + worldAhead.Value;
-        yield return LeapPlanned.Until(LeapPlanned.Plan(hostWorld, LeapPlanned.PlacesNow(), new[] { LeapPlanned.EyeNow() }, hourShift.Value), "joining the host");
+        yield return LeapPlanned.Until(LeapPlanned.Plan(hostWorld, LeapPlanned.PlacesNow(), new[] { LeapPlanned.EyeNow() }, hourShift.Value, hoursHad.Value.Value), "joining the host");
         if (!following.StillJoined(join)) yield break;
         GameClock.UseHost(HostClockNow);
         joinPlanned = true;
@@ -841,6 +844,8 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
                 if (nightWaits.Value != sky.NightWaits) nightWaits.Value = sky.NightWaits;
                 var next = new HourNext { to = sky.NextShift.to, at = sky.NextShift.at };
                 if (!hourNext.Value.Equals(next)) hourNext.Value = next;
+                var had = sky.HoursHad;
+                if (!hoursHad.Value.Value.Equals(had)) hoursHad.Value = new ForceNetworkSerializeByMemcpy<HoursHad>(had);
                 if (byHand.Value == sky.driveSea) byHand.Value = !sky.driveSea;
             }
             if (sea != null && byHand.Value)
@@ -878,6 +883,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
             sky.DayWaits = dayWaits.Value;
             sky.NightWaits = nightWaits.Value;
             sky.ShiftTo(hourNext.Value.to, hourNext.Value.at);
+            if (hoursHeard is not { } heard || !heard.Equals(hoursHad.Value.Value)) sky.HadHours((hoursHeard = hoursHad.Value.Value).Value);
             sky.driveSea = !byHand.Value;
         }
         if (cast != null && cast.Begun) cast.Storm(byHand.Value && seaByHand.Value.w > 0.5f);

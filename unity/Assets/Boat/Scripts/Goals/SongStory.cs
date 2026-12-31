@@ -10,6 +10,7 @@ public sealed class SongStory
 
     public readonly List<SongKeeper> keepers;
     readonly SortedDictionary<int, int> homeOn = new();
+    readonly HashSet<int> livesHere = new();
     readonly SortedSet<int> newAtTheFire = new();
 
     public SongHeard Heard { get; private set; }
@@ -34,7 +35,7 @@ public sealed class SongStory
 
     public int CameOn(int place) => homeOn[place];
 
-    public bool LivesAtHome(int place) => homeOn.ContainsKey(place);
+    public bool LivesAtHome(int place) => livesHere.Contains(place);
 
     public bool SingsAt(int place) => Heard.Wanted(place) != null;
 
@@ -63,13 +64,19 @@ public sealed class SongStory
 
     public void CrewLeft() => Waits = Nobody;
 
+    void Lives(int place, int day)
+    {
+        homeOn[place] = day;
+        livesHere.Add(place);
+    }
+
     public List<int> LandsAtHome(int day)
     {
         var came = new List<int>(Heard.Aboard.Values);
         Heard.CameHome();
         foreach (int place in came)
         {
-            homeOn[place] = day;
+            Lives(place, day);
             HomeTurns++;
             newAtTheFire.Add(place);
         }
@@ -100,7 +107,7 @@ public sealed class SongStory
             if (k.line != line) continue;
             Heard.Heard(k.place);
             Heard.CameHome();
-            if (k.comesHome) homeOn[k.place] = 0;
+            if (k.comesHome) Lives(k.place, 0);
             HomeTurns++;
             return;
         }
@@ -154,7 +161,7 @@ public sealed class SongStory
         {
             var at = part.Split('@');
             if (at.Length is not (2 or 3) || !Number(at[0], out int place) || !Number(at[1], out int day)) return false;
-            read.homeOn[place] = day;
+            read.Lives(place, day);
             if (at.Length == 3) read.newAtTheFire.Add(place);
         }
         story = read;

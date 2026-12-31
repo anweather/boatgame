@@ -48,13 +48,13 @@ public sealed class TownDrawn
         Color now = shared.GetColor(BaseColorId).linear, had = (KitGrain.Of(look)?.Mean ?? KitGrain.ColourOf(look)).linear, want = own.linear;
         var m = recoloured[shared] = Owned(new Material(shared) { name = shared.name + ", the town's own" });
         m.SetColor(BaseColorId, new Color(now.r * want.r / Mathf.Max(0.01f, had.r), now.g * want.g / Mathf.Max(0.01f, had.g), now.b * want.b / Mathf.Max(0.01f, had.b), 1f).gamma);
-        return m;
+        return KitGlows.Own(look, m);
     }
 
     public void Palette(IReadOnlyList<string> looks, System.Func<string, Color> colourOf)
     {
         palette = Owned(new Texture2D(TownLot.MostLooks, 1, TextureFormat.RGBA32, false) { name = "The town's colours", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp });
-        for (int i = 0; i < palette.width; i++) palette.SetPixel(i, 0, i < looks.Count ? colourOf(looks[i]) : Color.black);
+        for (int i = 0; i < palette.width; i++) palette.SetPixel(i, 0, i < looks.Count ? KitEmbers.In(looks[i], colourOf(looks[i])) : Color.black);
         palette.Apply(false);
         KitDrawn.Material(CityLooks.Stone);
     }
@@ -63,7 +63,7 @@ public sealed class TownDrawn
     {
         string paint = TownLot.PaintOf(look);
         if (painted.TryGetValue(paint, out var known)) return known;
-        return painted[paint] = Owned(StandInLooks.Paletted(KitDrawn.Paint(paint), palette, "The town, " + paint));
+        return painted[paint] = KitGlows.Embers(Owned(StandInLooks.Paletted(KitDrawn.Paint(paint), palette, "The town, " + paint)));
     }
 
     public Renderer Kept(MeshRenderer r, bool shades)

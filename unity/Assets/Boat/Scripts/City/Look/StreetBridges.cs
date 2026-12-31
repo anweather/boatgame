@@ -46,7 +46,7 @@ public static class StreetBridges
             var looks = kit?.earthwork ?? EarthworkLooks.Plain;
             (slab, pier) = (looks.step ?? looks.coping, looks.face ?? looks.stone);
             broad = (way.halfWidth + Ledge) * 2f;
-            pts = flagged ? way.points : Straight(way.points);
+            pts = Level(plan, street, flagged ? way.points : Straight(way.points));
             Vector3 first = pts[0], last = pts[^1];
             float lowest = first.y;
             foreach (var p in pts) lowest = Mathf.Min(lowest, Mathf.Min(p.y, ground(Flat(p))));
@@ -72,6 +72,18 @@ public static class StreetBridges
             made.Shut("a bridge of slabs: walked over");
             blocks.kits.Add(new CityBlocks.Laid(made, from, Turned, false));
             if (solid.Count > 0) blocks.held[blocks.kits.Count - 1] = solid;
+        }
+
+        static List<Vector3> Level(CityPlan plan, CityStreet street, List<Vector3> way)
+        {
+            var others = plan.streets.FindAll(o => o != street && Is(plan, o));
+            return way.ConvertAll(p =>
+            {
+                float y = p.y;
+                foreach (var o in others)
+                    if (o.way.Nearest(Flat(p), out float deck) < o.way.halfWidth + street.way.halfWidth + Ledge * 2f) y = Mathf.Max(y, deck);
+                return new Vector3(p.x, y, p.z);
+            });
         }
 
         static List<Vector3> Straight(List<Vector3> way)

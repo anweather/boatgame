@@ -17,10 +17,11 @@ public static class CliffsAnswered
 
     public static CliffsAsked For(IslandPlan plan, int worldSeed, float[] heights, int n, float step, List<Vector2> trees, List<Vector2> palms)
     {
-        if (plan.tall != null) return null;
+        if (plan.tall != null || heights == null && (plan.Grown != null || WornValleyCliffs.Is(plan.made))) return null;
         if (plan.Grown != null) return Asked(HomeRock, HomeRockSeed, System.Array.Find(Biomes.All, b => b.id == HomeBiome), CliffsKept.OfHome(plan, trees, palms, heights, n, step));
         if (WornValleyCliffs.Is(plan.made)) return WornValleyCliffs.For(plan, trees, palms, heights, n, step);
         if (HomesLand.Under(plan.made) is not { } ground || SeaFace.Is(ground.shape.recipe)) return null;
+        if (heights == null) return FromAfar(plan, ground.shape);
         var bare = plan.bare;
         var sites = (IslandWorld.Current.Source as MadeIslands)?.SitesOn(worldSeed, plan.made);
         if (sites?.city is { lashed: true }) return null;
@@ -30,8 +31,24 @@ public static class CliffsAnswered
         var kept = CliffsKept.Of(ground, plan.made, sites, trees, palms, bare == null ? null : p => bare(p), n, step, trail);
         if (planted != null) CliffsKept.Footpath(kept, planted, plan.made);
         if (plan.spared != null) kept.AddRange(plan.spared());
-        var asked = Asked(CliffsKept.RockOf(biome.id), ground.shape.recipe.seed, biome, kept);
-        (asked.page, asked.wet) = (CliffsKept.PageOf(biome.id), biome.wetness > CliffsKept.WetFrom);
+        return OfItsOwnRock(ground.shape.recipe, kept);
+    }
+
+    static CliffsAsked FromAfar(IslandPlan plan, IslandShape shape)
+    {
+        if (SleepingBody.Is(shape.recipe)) return null;
+        var asked = OfItsOwnRock(shape.recipe, null);
+        plan.GridPoints(out float step);
+        var fine = new MadeGround(shape, plan.half, step);
+        fine.Warm();
+        asked.fine = fine;
+        return asked;
+    }
+
+    static CliffsAsked OfItsOwnRock(IslandRecipe r, List<KeptRound> kept)
+    {
+        var asked = Asked(CliffsKept.RockOf(r.biome.id), r.seed, r.biome, kept);
+        (asked.page, asked.wet) = (CliffsKept.PageOf(r.biome.id), r.biome.wetness > CliffsKept.WetFrom);
         return asked;
     }
 

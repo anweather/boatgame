@@ -90,10 +90,7 @@ public static class FarScene
     static IslandPlan AsFirstSeen(IslandPlan plan, int seed)
     {
         var placed = MadeIslands.Use().PlacedIn(seed).Find(p => (p.centre - plan.centre).magnitude < 1f);
-        var first = MadeIslands.CoarseOf(placed, IslandMaker.Fitted(placed.recipe, out _));
-        var ground = (MadeGround)first.made;
-        IslandPlantsHanded.FillFromAfar(first, ground.shape, seed, ground);
-        return first;
+        return FarWoodsSaid.FirstSeen(MadeIslands.Use(), placed, seed);
     }
 
     public static void Write(string folder, IslandPlan plan, int seed)

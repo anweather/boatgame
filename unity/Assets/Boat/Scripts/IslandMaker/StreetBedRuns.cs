@@ -59,6 +59,20 @@ public sealed partial class StreetBeds
         return false;
     }
 
+    public Vector2 OntoAnEdge(Vector2 p, float cell)
+    {
+        if (!cells.TryGetValue(Key(p), out var list)) return Vector2.zero;
+        float least = float.MaxValue;
+        var way = Vector2.zero;
+        foreach (var (bed, k) in list)
+        {
+            Vector3 a = bed.path[Mathf.Min(k, bed.path.Count - 1)], b = bed.path[Mathf.Min(k + 1, bed.path.Count - 1)];
+            float off = LedgeLine.Off(new Vector2(a.x, a.z), new Vector2(b.x - a.x, b.z - a.z), bed.half, p, out var away, out _);
+            if (off < least) (least, way) = (off, away);
+        }
+        return Mathf.Abs(least) <= LedgeLine.Reaches(way, cell) ? way * -least : Vector2.zero;
+    }
+
     static bool AnyBy(List<(Vector2 at, float round)> list, Vector2 low, float across)
     {
         foreach (var (at, round) in list)

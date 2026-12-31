@@ -261,6 +261,7 @@ public sealed partial class GroundStep : RaisingStep
             UnderfootStep.Ground(island, fine, g.fine, g.skinCells);
             g.solids[^1] = g.fine;
         }
+        g.SkinHandedOver();
         g.packed = null;
         g.packedLooks = null;
         if (g.points != null || g.drawn != null)
@@ -281,6 +282,7 @@ public sealed partial class GroundStep : RaisingStep
                 }
                 while (ahead is { Ready: false }) yield return null;
                 var (of, tile) = ahead != null ? ahead.Take() : (g.squares[k], g.drawn[k]);
+                if (g.drawn != null) g.drawn[k] = null;
                 if (tile == null) continue;
                 var meshes = new Mesh[Mathf.Min(tile.Length, OwnShapes)];
                 for (int l = 0; l < meshes.Length; l++) meshes[l] = PackedMesh($"Island, square {k + 1} of {count}, {l}", tile[l].packed, tile[l].packedLooks, tile[l].tris, tile[l].bounds);

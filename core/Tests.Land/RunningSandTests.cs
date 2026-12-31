@@ -154,4 +154,16 @@ public class RunningSandTests
         Assert.That(stands, Has.All.Matches<SandShelter.Stands>(s => (s.at - plan.centre).magnitude < plan.half * 1.5f));
         TestContext.Out?.WriteLine($"{stands.Count} things stand in the way of the sand");
     }
+
+    [Test]
+    public void TheFormWithSandThatRunsIsMadeReadyInTheFirstFramesAGroundStands()
+    {
+        int left = 3;
+        Assert.That(RunningSand.Readies(ref left, false, false), Is.False, "no ground is drawn yet, so nothing would be made ready");
+        Assert.That(RunningSand.Readies(ref left, true, true), Is.False, "at low detail no sand ever runs");
+        Assert.That(left, Is.EqualTo(3));
+        for (int k = 0; k < 3; k++) Assert.That(RunningSand.Readies(ref left, false, true), Is.True);
+        Assert.That(RunningSand.Readies(ref left, false, true), Is.False);
+        Assert.That(left, Is.Zero);
+    }
 }

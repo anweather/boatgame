@@ -18,7 +18,7 @@ public static class EvenDrawn
         var mat = MaterialFaces.Materials.Averaging(paint, null, KitEven.ColourOf(look), KitDrawn.MeanSide, from.name + " (" + look + ", even)");
         if (mat != null && KitLeaves.Lets(look) is > 0f and var lets) mat.SetFloat(LeafLetsId, 1f + lets);
         if (RainyTowns.On && mat != null) TownRain.Stuff(mat, KitWetLooks.Of(look));
-        return made[look] = mat;
+        return made[look] = KitGlows.Own(look, mat);
     }
 
     public static MeshRenderer Skins(Transform root, string name, List<KitMesh.Skin> skins)
@@ -29,6 +29,7 @@ public static class EvenDrawn
         {
             if (Of(shared) is not { } from) return null;
             tables[shared] = table = new ColourTable(from, from.name + ", many colours");
+            KitGlows.Embers(table.look);
         }
         return KitDrawn.Together(root, name, skins, table, look => Of(KitTogether.DrawnIn(look)), false);
     }

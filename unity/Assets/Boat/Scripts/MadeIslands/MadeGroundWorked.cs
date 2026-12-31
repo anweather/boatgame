@@ -114,6 +114,8 @@ public sealed partial class MadeGround : IWorkedLand
         return IslandPlan.Between(known[k], known[k + 1], known[k + many + 1], known[k + many + 2], fx - gx, fy - gy);
     }
 
+    public System.Func<Vector2, float, Vector2> Edges => SeaFace.Is(shape.recipe) && shape.beds.byTheMetre && shape.beds.planned ? shape.beds.OntoAnEdge : null;
+
     public List<FineArea> Fine(Vector2 centre)
     {
         var areas = new List<FineArea>();

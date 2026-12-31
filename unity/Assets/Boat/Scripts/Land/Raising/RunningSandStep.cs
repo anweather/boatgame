@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Dry sand that runs in the wind (#1731), the half Unity holds: each frame how far the wind has carried the pattern's layers, whether the land's shader has it compiled in at all (LooksCompiled.Sand: only while a gust could move the sand and the detail is not low), and the shelter's map round the eye on the island it stands on, laid again as the eye goes or the wind turns. The rule is RunningSand, the map SandShelter, what stands there RunningSandStepMade.cs.
+// Dry sand that runs in the wind (#1731), the half Unity holds: each frame how far the wind has carried the pattern's layers, whether the land's shader has it compiled in at all (LooksCompiled.Sand: only while a gust could move the sand and the detail is not low, and for the first few frames a ground stands, behind the dark, so that no first wind stops the game while the card's driver makes that form), and the shelter's map round the eye on the island it stands on, laid again as the eye goes or the wind turns. The rule is RunningSand, the map SandShelter, what stands there RunningSandStepMade.cs.
 public sealed partial class RunningSandStep : RaisingStep
 {
     static readonly int CarriedId = Shader.PropertyToID("_SandCarried"), ShelterId = Shader.PropertyToID("_SandShelter"), ShelterRectId = Shader.PropertyToID("_SandShelterRect");
@@ -9,13 +9,18 @@ public sealed partial class RunningSandStep : RaisingStep
     readonly SandShelter shelter = new();
     Texture2D map;
     bool runs;
+    int readying = LooksCompiled.ReadyFrames;
     RaisedIsland laidFor;
 
     public override void EveryFrame(Islands islands)
     {
         var sea = theSea.InScene;
-        runs = sea != null && RunningSand.Compiled(runs, GrassShells.Few, sea.weather.WindSpeed, sea.weather.gusts);
-        LooksCompiled.Sand(runs);
+        bool few = GrassShells.Few;
+        runs = sea != null && RunningSand.Compiled(runs, few, sea.weather.WindSpeed, sea.weather.gusts);
+        bool stands = false;
+        if (readying > 0)
+            foreach (var island in islands.Raised) stands |= island.Stands;
+        LooksCompiled.Sand(RunningSand.Readies(ref readying, few, stands) || runs);
         if (runs) Shader.SetGlobalVector(CarriedId, RunningSand.Carried(GameClock.Now));
     }
 

@@ -11,6 +11,12 @@ public sealed class Hearer
     public string givesToken;
     public Hoard purse;
     public int called = -1, holds;
+
+    public Hearer As(Hearer h, bool meant)
+    {
+        (id, at, high, facing, waving, handOut) = (h.id, h.at, h.high, h.facing, h.waving && meant, h.handOut && meant);
+        return this;
+    }
 }
 
 public sealed class TalkSaid
@@ -126,8 +132,9 @@ public sealed class Talker
     {
         var said = new TalkSaid { line = line, to = to };
         bool spoken = !string.IsNullOrEmpty(line.words);
-        foreach (var h in hearers)
+        for (int nth = 0; nth < hearers.Count; nth++)
         {
+            var h = hearers[nth];
             if (Far(h) > s.hearMetres) continue;
             said.heard.Add(h.id);
             if (!spoken) continue;
@@ -149,11 +156,18 @@ public sealed class Talker
 
     public List<TalkSaid> Step(double now, IList<Hearer> hearers, TalkSettings s)
     {
-        var out_ = new List<TalkSaid>();
+        var said = new List<TalkSaid>();
+        Step(now, hearers, s, said);
+        return said;
+    }
+
+    public void Step(double now, IList<Hearer> hearers, TalkSettings s, List<TalkSaid> out_)
+    {
         Hearer waver = null, looker = null;
         bool talkerWaved = false;
-        foreach (var h in hearers)
+        for (int nth = 0; nth < hearers.Count; nth++)
         {
+            var h = hearers[nth];
             float far = Far(h);
             bool looking = far <= s.addressMetres && Looks(h, s);
             if (looking)
@@ -195,7 +209,7 @@ public sealed class Talker
                 }
                 else if (h != null && (talkerWaved || Fresh(talkingTo, TalkKind.LeaveTaking, now, s))) out_.Add(Say(OwnWords.Hushed(who, book) ? Speech.Nod(who, now, s) : Speech.LeaveTaking(who, now, s), talkingTo, now, hearers, s));
                 talkingTo = -1;
-                if (talkerWaved) return out_;
+                if (talkerWaved) return;
             }
         }
 
@@ -207,7 +221,7 @@ public sealed class Talker
             bool greeted = greetedDay.TryGetValue(waver.id, out var d) && d == day;
             greetedDay[waver.id] = day;
             out_.Add(Say(greeted || OwnWords.Hushed(who, book) ? Speech.Nod(who, now, s) : Speech.Greeting(who, now, s), waver.id, now, hearers, s));
-            return out_;
+            return;
         }
 
         if (talkingTo < 0 && hails >= 0 && Find(hearers, hails) is { } came)
@@ -217,7 +231,7 @@ public sealed class Talker
             noddedAt[came.id] = now;
             greetedDay[came.id] = s.Day(now);
             out_.Add(Say(FirstLine(now, s) ?? Speech.Greeting(who, now, s), came.id, now, hearers, s));
-            return out_;
+            return;
         }
 
         if (talkingTo >= 0)
@@ -228,13 +242,13 @@ public sealed class Talker
                 tokenOut = false;
                 if (journal != null && ask != null) journal.Take(ask, now);
                 out_.Add(Say(Speech.Taken(who, now, s), h.id, now, hearers, s));
-                return out_;
+                return;
             }
             var given = Given(h);
             if (given != null)
             {
                 out_.Add(Say(TokenBack(given, h, now, s), h.id, now, hearers, s));
-                return out_;
+                return;
             }
             bool asks = h.handOut && !handsOut.Contains(h.id);
             if (h.handOut) handsOut.Add(h.id);
@@ -243,14 +257,14 @@ public sealed class Talker
             {
                 out_.Add(Say(Speech.WayFar(who, far, now, s), h.id, now, hearers, s));
                 out_[^1].line.about = who.town.neighbours.IndexOf(far);
-                return out_;
+                return;
             }
             if (asks && graph != null)
             {
                 var to = Pointed(h, s);
                 out_.Add(Say(Speech.Way(who, graph, at, to, now, s), h.id, now, hearers, s));
                 out_[^1].line.about = who.town.spots.IndexOf(to);
-                return out_;
+                return;
             }
             if (!hailed && now - talkSince >= s.followSeconds && now >= busyUntil)
             {
@@ -269,20 +283,20 @@ public sealed class Talker
                     talkSince = now;
                 }
             }
-            return out_;
+            return;
         }
 
         if (tokenOut && now > offerUntil) tokenOut = false;
         Hearer near = null;
-        foreach (var h in hearers)
-            if (Far(h) <= s.callMetres && Nearer(h, near, Far(h), near != null ? Far(near) : 0f)) near = h;
+        for (int nth = 0; nth < hearers.Count; nth++)
+            if (hearers[nth] is var h && Far(h) <= s.callMetres && Nearer(h, near, Far(h), near != null ? Far(near) : 0f)) near = h;
         if (near != null && mayCall && now - lastCall >= s.callGapSeconds)
         {
             if (Speech.Danger(sign) && now - lastWarning >= s.warnAgainSeconds)
             {
                 lastWarning = lastCall = now;
                 out_.Add(Say(Speech.Weather(who, sign, now, s), near.id, now, hearers, s));
-                return out_;
+                return;
             }
             if (Offering && !tokenOut && now - lastAsk >= s.callAgainSeconds && Fresh(near.id, TalkKind.Ask, now, s))
             {
@@ -290,27 +304,26 @@ public sealed class Talker
                 tokenOut = true;
                 offerUntil = now + s.offerSeconds;
                 out_.Add(Say(Speech.Ask(who, ask, now, s), near.id, now, hearers, s));
-                return out_;
+                return;
             }
         }
         if (looker != null && (!noddedAt.TryGetValue(looker.id, out var nodded) || now - nodded >= s.repeatSeconds))
         {
             noddedAt[looker.id] = now;
             out_.Add(Say(Speech.Nod(who, now, s), looker.id, now, hearers, s));
-            return out_;
+            return;
         }
         if (mayCall && !OwnWords.Hushed(who, book) && !string.IsNullOrEmpty(reason) && now - lastReason >= s.reasonEverySeconds)
         {
             Hearer passing = null;
-            foreach (var h in hearers)
-                if (Far(h) <= s.passMetres && Nearer(h, passing, Far(h), passing != null ? Far(passing) : 0f)) passing = h;
+            for (int nth = 0; nth < hearers.Count; nth++)
+                if (hearers[nth] is var h && Far(h) <= s.passMetres && Nearer(h, passing, Far(h), passing != null ? Far(passing) : 0f)) passing = h;
             if (passing != null && memory.Fresh(passing.id, reason, now, s))
             {
                 lastReason = now;
                 out_.Add(Say(Speech.Reason(who, reason, now, s), passing.id, now, hearers, s, Far(passing) <= s.passWordsMetres));
             }
         }
-        return out_;
     }
 
     void Opens(int to, double now, TalkSettings s)
@@ -445,8 +458,8 @@ public sealed class Talker
 
     static Hearer Find(IList<Hearer> hearers, int id)
     {
-        foreach (var h in hearers)
-            if (h.id == id) return h;
+        for (int nth = 0; nth < hearers.Count; nth++)
+            if (hearers[nth].id == id) return hearers[nth];
         return null;
     }
 }

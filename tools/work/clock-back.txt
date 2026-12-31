@@ -81,6 +81,7 @@ Life/BirdStartle.cs since looks
 Life/FishingLine.cs lookedTo looks: at most one look is lost
 Life/Whales/WhalePose.cs world sum
 Life/Whales/WhaleVisit.cs world,begins,meets sum: let go of by Whales, which is told
+Light/EmberBook.cs told looks: what was told after the clock is let go, and is told anew a frame later
 MadeIslands/MadeIslands.cs all,from own time: how long each stage of making an island took
 Meteor/IceCalvings.cs lookedAt looks
 Meteor/MastLightningInPlay.cs steppedAt looks
@@ -119,6 +120,9 @@ Talk/SpokenAsk.cs byTime sum
 Talk/Talker.cs said,talkSince,offerUntil,lookSince,greetedDay,noddedAt,last,lastCall,lastWarning,lastAsk,lastReason,heldAt,busyUntil looks: made anew by TalkRound, which is told
 Talk/UnderCover.cs from,until sum: a shower that begins after now is forgotten (RainSpell.Look) and the rain begins anew
 ValleyChem/ValleyChemShown.cs lastPack own time: how long a piece of work took
-Talk/PassengerTold.cs since,doesSince saved
+Talk/PassengerCanoe.cs began,leaves saved
+Talk/PassengerTold.cs since,doesSince,walkedAt saved
 City/Game/PassengerInPlay.cs lastWorld looks
 City/Game/RainWatch.cs last looks: a clock before it asks for the rain anew
+Sky/HoursHad.cs when0,when1,when2,when3 saved: a load reads them from its save (Sky.HadHours), and Before lets go of any past the clock
+Sky/Sky.cs wentTo looks: only the difference to the picture before, and one that goes back or leaps is passed over (PlansAway.WorldWent)
