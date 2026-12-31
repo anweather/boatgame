@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T20:18:32-07:00",
+ "at": "2026-12-30T20:55:41-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -84,6 +84,18 @@
  },
  "log": [
   {
+   "title": "Beach sand, no more stripes",
+   "line": "Real shingle too",
+   "at": "2026-12-30T20:47:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/look/landing-sand/docs/research/looks/landing-sand"
+  },
+  {
+   "title": "No more bare islands",
+   "line": "Trees from afar",
+   "at": "2026-12-30T20:37:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/bugfix/lane-and-bare-hill/docs/work/reviews/lane-and-bare-hill"
+  },
+  {
    "title": "Villagers no longer jump",
    "line": "300 worlds clean",
    "at": "2026-12-30T20:15:00-07:00",
@@ -142,18 +154,6 @@
    "line": "In a later build",
    "at": "2026-12-30T17:41:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/feature/somebody-comes-along-third/docs/work/reviews/somebody-comes-along-third"
-  },
-  {
-   "title": "Web game, start to end",
-   "line": "I try it next",
-   "at": "2026-12-30T17:34:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/stack/web-game/docs/work/reviews/web-game/whole"
-  },
-  {
-   "title": "The sea costs less",
-   "line": "Looks the same",
-   "at": "2026-12-30T17:27:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/perf/the-sea/docs/research/speed/the-sea"
   }
  ]
 }
