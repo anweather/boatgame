@@ -460,6 +460,7 @@ public static class Scene
     static int Sea(string folder, string id, RaisedIsland island, Vector3 eye)
     {
         var plan = island.plan;
+        float high = float.TryParse(Environment.GetEnvironmentVariable("BENCH_SEA_HIGH"), NumberStyles.Float, CultureInfo.InvariantCulture, out float asked) ? asked : 0f;
         var told = SeaLand.Told(island, plan.made);
         bool ended = GravelFine.OverTheSea(plan.made, island.heights, island.n, island.step, plan.half).Count > 0;
         var v = new List<float>();
@@ -476,7 +477,7 @@ public static class Scene
                 if (ended && Mathf.Abs(at.x) < plan.half - island.step && Mathf.Abs(at.y) < plan.half - island.step) h = Mathf.Max(h, IslandRocks.GroundAt(told, island.n, island.step, plan.half, at));
                 var under = plan.made is ILeftByWater { Left: true } left && Mathf.Abs(at.x) < plan.half && Mathf.Abs(at.y) < plan.half ? left.LeftOver(at, MadeLook.Sea, SeaSand, ref none, out _) : SeaSand;
                 under = Color.Lerp(SeaSand, under, under.a);
-                v.Add(at.x); v.Add(0f); v.Add(at.y); v.Add(-h); v.Add(under.r); v.Add(under.g); v.Add(under.b);
+                v.Add(at.x); v.Add(high); v.Add(at.y); v.Add(high - h); v.Add(under.r); v.Add(under.g); v.Add(under.b);
             }
         for (int j = 0; j + 1 < rings; j++)
             for (int k = 0; k < around; k++)

@@ -4,7 +4,7 @@ using UnityEngine;
 
 public sealed class RiverWater
 {
-    public const float Fine = 0.5f, Square = 48f, Drop = 1.1f, SeaMost = 0.02f, WetTo = 0.36f, Over = 0.035f, LeeTo = 5.5f, FrothTo = 14f, Wets = 20f, Steepest = 3.4f, FallsReach = 3.5f;
+    public const float Fine = 0.5f, Square = 48f, Drop = 1.1f, SeaLeast = -0.45f, WetTo = 0.36f, Over = 0.035f, LeeTo = 5.5f, FrothTo = 14f, Wets = 20f, Steepest = 3.4f, FallsReach = 3.5f, Gone = -0.02f, LowEnd = 0.7f;
     public const int LakeEvery = 4;
 
     public sealed class Piece
@@ -116,7 +116,7 @@ public sealed class RiverWater
 
     sealed class SquareLaid
     {
-        public const int Side = (int)(Square / Fine), Row = Side + 1;
+        public const int Side = (int)(Square / Fine), Row = Side + 3;
         public readonly Piece piece = new();
         readonly RiverWater water;
         readonly RiverLand land;
@@ -129,7 +129,7 @@ public sealed class RiverWater
 
         RiverHere At(int i, int j)
         {
-            int k = j * Row + i;
+            int k = (j + 1) * Row + i + 1;
             if (!asked[k]) (here[k], asked[k]) = (land.At(from + new Vector2(i, j) * Fine), true);
             return here[k];
         }
@@ -140,12 +140,13 @@ public sealed class RiverWater
             if (index.TryGetValue(k, out int known)) return known;
             var h = At(i, j);
             var p = from + new Vector2(i, j) * Fine;
+            bool ends = (h.level <= h.ground || h.sand > 0.05f || h.level < LowEnd && !water.ByAFall(p)) && !(Wet(i - 1, j - 1) && Wet(i, j - 1) && Wet(i - 1, j) && Wet(i, j));
             float level = h.level > -100f ? h.level : land.LevelBeside(p);
             float over = h.ground - level;
             piece.at.Add(new Vector3(p.x, over > -Over && over < WetTo + 0.14f ? h.ground + Over : level, p.y));
             piece.run.Add(new Vector4(h.aside, h.along, Mathf.Clamp01(h.quick), h.still));
-            piece.way.Add(new Vector4(h.way.x, h.way.y, h.level > h.ground ? water.Lee(p, h) : RiverNoise.Ease(WetReach(h) * 0.5f, WetReach(h) - 1.4f, h.beyond), water.Froth(h)));
-            piece.more.Add(new Vector4(level - h.ground, h.coarse, h.sand, IslandWorld.Current.TornFalls ? TornFall.Boils(land.Churned(p)) : land.Churned(p)));
+            piece.way.Add(new Vector4(h.way.x, h.way.y, ends ? 1f : h.level > h.ground ? water.Lee(p, h) : RiverNoise.Ease(WetReach(h) * 0.5f, WetReach(h) - 1.4f, h.beyond), water.Froth(h)));
+            piece.more.Add(new Vector4(ends ? Mathf.Min(level - h.ground, Gone) : level - h.ground, h.coarse, h.sand, IslandWorld.Current.TornFalls ? TornFall.Boils(land.Churned(p)) : land.Churned(p)));
             return index[k] = piece.at.Count - 1;
         }
 
@@ -160,8 +161,8 @@ public sealed class RiverWater
                 (least, most) = (Mathf.Min(least, h.level), Mathf.Max(most, h.level));
             }
             if (IslandWorld.Current.TornFalls && TornFall.PastTheLip(land, from + new Vector2(i + 0.5f, j + 0.5f) * Fine, least, most, deepest)) return false;
-            if (deepest <= -0.02f) return deepest > -WetTo && most - least < 0.3f && most > SeaMost && Gentle(i, j);
-            return most - least < (land.walled && !water.ByAFall(from + new Vector2(i + 0.5f, j + 0.5f) * Fine) ? Steepest : Drop) && most > SeaMost;
+            if (deepest <= -0.02f) return deepest > -WetTo && most - least < 0.3f && most > SeaLeast && Gentle(i, j);
+            return most - least < (land.walled && !water.ByAFall(from + new Vector2(i + 0.5f, j + 0.5f) * Fine) ? Steepest : Drop) && most > SeaLeast;
         }
 
         bool Gentle(int i, int j)
@@ -194,7 +195,7 @@ public sealed class RiverWater
                 Lay(i, j, E);
                 return;
             }
-            if (!land.WaterNear(from + new Vector2(i + E * 0.5f, j + E * 0.5f) * Fine, RiverGround.SandBeyond + 1f)) return;
+            if (!land.WaterNear(from + new Vector2(i + E * 0.5f, j + E * 0.5f) * Fine, RiverGround.SandBeyond + 1f, 5f)) return;
             for (int o = 0; o < E * E; o++)
                 if (Wet(i + o % E, j + o / E)) Lay(i + o % E, j + o / E, 1);
         }

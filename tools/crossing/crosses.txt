@@ -1810,6 +1810,7 @@ LandPlan/Rivers/RiverJudge.cs
 LandPlan/Rivers/RiverLand.cs
 LandPlan/Rivers/RiverLife.cs
 LandPlan/Rivers/RiverLifeLaid.cs
+LandPlan/Rivers/RiverMouth.cs
 LandPlan/Rivers/RiverNoise.cs
 LandPlan/Rivers/RiverReached.cs
 LandPlan/Rivers/RiverRules.cs
@@ -1887,9 +1888,9 @@ LandPlan/WoodVoices.cs
 LandPlan/WorkedLand.cs
 LandPlan/Worn/OneGround.cs
 LandPlan/Worn/ValleyFloor.cs
+LandPlan/Worn/ValleyRockSwitch.cs
 LandPlan/Worn/WornValley.cs
 LandPlan/Worn/WornValleySwitch.cs
-LandPlan/Worn/ValleyRockSwitch.cs
 LandPlan/WornRock.cs
 Leaves/CutLeaves.cs
 Leaves/CutPieces.cs
@@ -2534,9 +2535,9 @@ Talk/PeopleLines.cs
 Talk/PeopleSettings.cs
 Talk/PersonDay.cs
 Talk/SeaSight.cs
-Talk/SomebodyComesSwitch.cs
 Talk/ShoreOwed.cs
 Talk/ShelfTalk.cs
+Talk/SomebodyComesSwitch.cs
 Talk/SpokenAsk.cs
 Talk/TaleWords.cs
 Talk/TalkSettings.cs
