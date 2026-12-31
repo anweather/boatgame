@@ -57,10 +57,10 @@ public static class RookeryKit
         earthwork = new("rookery.basalt", CityLooks.CliffBare, CityLooks.Mossed, "rookery.guano", "rookery.basalt", "rookery.basalt", CityLooks.CliffDeep, "rookery.basalt", CityLooks.CliffBare, CityLooks.CliffDeep, CityLooks.CliffDeep, "rookery.guano", "rookery.tussock") { face = CityLooks.BlackCourse, step = CityLooks.BasaltBlocks, post = Scrub, roped = CityLooks.Rope, hewn = CityLooks.LedgeRock, hewnSides = new[] { CityLooks.CliffBare, CityLooks.CliffDeep, CityLooks.CliffWorn } },
         braced = true,
         dyes = new Color[] { new(0.66f, 0.54f, 0.3f), new(0.43f, 0.46f, 0.48f), new(0.48f, 0.34f, 0.28f) },
-        dress = (r, street, house) => HillLooks.On ? HillLooks.Cliff.Fewer(SevenCitiesDress.Cliff.Of(r, street, house)) : SevenCitiesDress.Cliff.Of(r, street, house),
+        dress = (r, street, house) => RookeryHill.Dressed(r, street, house),
         streetWall = CityLooks.BlackCourse,
         livingRock = CityLooks.LedgeRock,
-        hill = HillLooks.Cliff,
+        hill = RookeryHill.Looks,
         underFloor = Basalt,
         waiting = new[] { "gallery house", "nest-ledge hut", "gannet hall", "egg market", "guano store", "rope lift house", "egg cellar", "net loft", "cave slip", "egg seller", "feather seller", "guano trader", "rock store", "sky burial ledge" },
     });

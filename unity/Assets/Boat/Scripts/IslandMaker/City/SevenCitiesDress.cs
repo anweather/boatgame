@@ -76,7 +76,6 @@ public static class SevenCitiesDress
         },
         also = (r, a) =>
         {
-            HillHouses.Dress(r, a);
             if (a.recipe.role is BuildingRole.PoorHouse or BuildingRole.Great or BuildingRole.Sacred or BuildingRole.Market or BuildingRole.Shipyard || !CityDressParts.Body(r, out var lo, out var hi) || hi.y - lo.y < 3f || CityDressParts.TopIn(r, lo, hi) > hi.y + 0.1f) return;
             r.Begin(KitPart.Pitch, Turf(a.age));
             r.Box(Turf(a.age), new Vector3(lo.x - 0.18f, hi.y - 0.05f, lo.z - 0.12f), new Vector3(hi.x + 0.18f, hi.y + 0.22f, hi.z + 0.18f));

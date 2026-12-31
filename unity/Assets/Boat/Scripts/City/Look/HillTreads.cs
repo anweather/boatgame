@@ -1,9 +1,9 @@
 using UnityEngine;
 
-// The treads of a great stair in a face of rock (707): basalt either side, its middle worn pale and a little lower where everybody walks; the worn part wanders from side to side as it climbs, and every few metres up a tread is long enough to rest on.
+// The treads of a great stair in a face of rock (707): a dark edge of the city's hard stone either side, all between worn pale and a little lower where everybody walks; the worn part wanders from side to side as it climbs, and every few metres up a tread is long enough to rest on.
 public static class HillTreads
 {
-    public const float LandingEvery = 3.4f, Dished = 0.025f, Uneven = 0.018f, Thick = 0.34f, Under = 0.02f, WornLeast = 0.5f, WornMost = 0.68f, WandersBy = 0.13f;
+    public const float LandingEvery = 3.4f, Dished = 0.025f, Uneven = 0.018f, Thick = 0.34f, Under = 0.02f, WornLeast = 0.74f, WornMost = 0.86f, WandersBy = 0.04f, EdgeLeast = 0.2f;
 
     public static void Lay(KitRecipe r, HillLooks looks, float wide, float rise, float[] treads, int seed, Vector2 foot)
     {
@@ -12,7 +12,7 @@ public static class HillTreads
         {
             float U(int n) => Seeded.Unit(seed, k, 7100 + n);
             float top = up * (k + 1) + StreetSteps.Over, back = front + treads[k] + Under, tall = Thick + up * Mathf.Max(0f, treads[k] / StreetSteps.LeastTread - 3f) * 0.5f, half = wide * Mathf.Lerp(WornLeast, WornMost, U(1)) * 0.5f, mid = wide * 0.5f + wanders + 0.12f * (U(2) - 0.5f);
-            float left = Mathf.Max(0.25f, mid - half), right = Mathf.Min(wide - 0.25f, mid + half);
+            float left = Mathf.Max(EdgeLeast, mid - half), right = Mathf.Min(wide - EdgeLeast, mid + half);
             void Stone(string look, float from, float to, float lower) => r.Add(SolidShape.Box, look, new Vector3((from + to) * 0.5f, top - lower - tall * 0.5f, (front + back) * 0.5f), new Vector3(to - from, tall, back - front), Quaternion.identity);
             r.Fine();
             Stone(looks.tread, 0f, left, Uneven * U(3));

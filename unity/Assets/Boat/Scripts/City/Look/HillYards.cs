@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The yards of a cliff city's rows (707): where two houses of a gallery stand a little apart a white wall joins their fronts, with an open way through it where there is room, and behind it a cleit, a frame of birds or feathers, sacks or a cistern; where a row ends, a low wall steps down from its last house. So a row is one built terrace and not boxes on a shelf.
+// The yards of a cliff city's rows (707): where two houses of a gallery stand a little apart the space is built up to the back of the row, or a white wall joins their fronts, with an open way through it where there is room, and behind it a cleit, a frame of birds or feathers, sacks or a cistern; where a row ends, a low wall steps down from its last house. So a row is one built terrace and not boxes on a shelf.
 public static class HillYards
 {
-    public const float LeastGap = 0.3f, MostGap = 7.5f, WayFrom = 2.3f, WayWide = 1.25f, Thick = 0.36f, BackBy = 0.55f, YardDeep = 1.9f, YardFrom = 2.9f, EndLong = 2.4f, LevelWithin = 1.1f;
+    public const float LeastGap = 0.3f, MostGap = 7.5f, WayFrom = 2.3f, WayWide = 1.25f, Thick = 0.36f, BackBy = 0.55f, YardDeep = 1.9f, YardFrom = 2.9f, EndLong = 2.4f, LevelWithin = 1.1f, FilledBehind = 0.9f, FilledUnder = 2.2f, Laps = 0.3f;
     public const string Wall = "yard wall", WallEnd = "yard wall's end";
     const int Salt = 7300;
 
@@ -77,9 +77,9 @@ public static class HillYards
         r.block.Add(new KitSolid(SolidShape.Box, r.partLooks[0], -1, new Vector3((from.x + to.x) * 0.5f - at.x, ((top0 + top1) * 0.5f + foot) * 0.5f - at.y, (from.y + to.y) * 0.5f - at.z), new Vector3(Thick, (top0 + top1) * 0.5f - foot, run), turn, 0, 0f, BoneForm.Plain));
     }
 
-    static KitRecipe Begun(string what, string stone, int seed)
+    static KitRecipe Begun(string kit, string what, string stone, int seed)
     {
-        var r = new KitRecipe("rookery", what, BuildingRole.Street, false, 1f, 1f, seed) { Bones = BoneForm.Plain, dressed = true };
+        var r = new KitRecipe(kit, what, BuildingRole.Street, false, 1f, 1f, seed) { Bones = BoneForm.Plain, dressed = true };
         r.Begin(KitPart.Wall, stone);
         return r;
     }
@@ -91,9 +91,9 @@ public static class HillYards
         int seed = Mathf.FloorToInt(HillTies.U(mid, 32) * 1e5f) + Salt;
         if (!ties.OffWays(mid, street, y) || !ties.OffWays(from + way * 0.4f, street, y) || !ties.OffWays(to - way * 0.4f, street, y)) return;
         var at = new Vector3(mid.x, y, mid.y);
-        var r = Begun(Wall, ties.WallLook(mid, y), seed);
+        var r = Begun(ties.kit, Wall, ties.WallLook(mid, y), seed);
         var solid = new List<(Vector3, Vector3, Quaternion)>();
-        if (gap < WayFrom) Built(r, solid, looks, at, from, to, foot, y + high, y + high + 0.2f, seed);
+        if (gap < WayFrom) Filled(r, solid, looks, at, a, b, way, front, gap, high);
         else
         {
             float shift = (HillTies.U(mid, 33) - 0.5f) * (gap - WayFrom) * 0.6f;
@@ -110,11 +110,23 @@ public static class HillYards
         if (gap > YardFrom) Thing(looks, ties, ground, mid - front * YardDeep, front, seed);
     }
 
+    static void Filled(KitRecipe r, List<(Vector3, Vector3, Quaternion)> solid, HillLooks looks, Vector3 at, CityPlot a, CityPlot b, Vector2 way, Vector2 front, float gap, float high)
+    {
+        float deep = Mathf.Max(a.BuildingDepth, b.BuildingDepth) - BackBy + FilledBehind, tall = high + FilledUnder, wide = gap + Laps * 2f;
+        var turn = Quaternion.LookRotation(new Vector3(-front.x, 0f, -front.y));
+        var back = new Vector3(-front.x, 0f, -front.y) * (deep * 0.5f - Thick * 0.5f);
+        Vector3 mid = back + Vector3.up * (high - tall * 0.5f), size = new(wide, tall, deep);
+        HillTies.Put(r, SolidShape.Box, r.partLooks[0], mid, size, turn);
+        HillTies.Put(r, SolidShape.Box, looks.cap, back + Vector3.up * (high + 0.05f), new Vector3(wide, 0.12f, deep + 0.16f), turn);
+        r.block.Add(new KitSolid(SolidShape.Box, r.partLooks[0], -1, mid, size, turn, 0, 0f, BoneForm.Plain));
+        solid.Add((mid + Vector3.up * 0.05f, size + Vector3.up * 0.1f, turn));
+    }
+
     static void Thing(HillLooks looks, HillTies ties, System.Func<Vector2, float> ground, Vector2 at, Vector2 front, int seed)
     {
         float y = ground(at);
         if (Mathf.Abs(ground(at - front * 0.7f) - y) > 0.5f || !ties.Free(at, y, y - 0.3f, null, 0.5f)) return;
-        HillShore.Piece(ties, looks, seed % 5, new Vector3(at.x, y - 0.04f, at.y), Mathf.Atan2(-front.x, -front.y) * Mathf.Rad2Deg, seed);
+        HillShore.Piece(ties, looks, (HillThing)(seed % 5), new Vector3(at.x, y - 0.04f, at.y), Mathf.Atan2(-front.x, -front.y) * Mathf.Rad2Deg, seed);
     }
 
     static void End(HillLooks looks, HillTies ties, System.Func<Vector2, float> ground, CityPlot p, Vector2 toward, CityStreet street)
@@ -128,7 +140,7 @@ public static class HillYards
         if (Mathf.Abs(ground(to) - y) > 1.6f || !ties.Free(from + way * 1.1f, y, y - 0.4f, street) || !ties.Free(to, y, y - 0.4f, street, 0.2f)) return;
         int seed = Mathf.FloorToInt(HillTies.U(from, 35) * 1e5f) + Salt;
         var at = new Vector3(from.x, y, from.y);
-        var r = Begun(WallEnd, ties.WallLook(from, y), seed);
+        var r = Begun(ties.kit, WallEnd, ties.WallLook(from, y), seed);
         var solid = new List<(Vector3, Vector3, Quaternion)>();
         Built(r, solid, looks, at, from, to, Mathf.Min(y, ground(to)) - HillTies.Under, y + 1.9f, y + 0.7f, seed);
         ties.Stand(r, at, solid);

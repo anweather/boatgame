@@ -4,21 +4,21 @@ using UnityEngine;
 // A city in a face of rock tied to it (707, -city-on-its-hill; HillLooks): its great stair climbs between white cheeks, the one on the hill's side holding the bank, the other standing down to the slope; its galleries' outer edges are walled where the lip falls away, deep here and shallow there, so the living rock shows between. Every wall leaves open what is walked: other ways, squares, doors and their paths, and houses. Laid last of the fronts, in runs, each bay with a box of its own to stand on or stop at.
 public sealed class HillTies
 {
-    public const float StairBay = 0.95f, LedgeBay = 1.7f, RunMost = 12f, Thick = 0.46f, KerbLow = 0.16f, KerbHigh = 0.46f, Under = 0.35f, DeepestStair = 6f, HoldsFrom = 0.3f, HoldsMost = 2.4f, LipTo = 1.5f, LipFrom = 0.15f, LipDrop = 0.45f, WayClear = 0.4f, DoorClear = 0.95f, DoorReach = 2.4f, HouseClear = 0.12f, SquareClear = 0.6f, WayOver = 2.4f, RailClear = 1.9f, RailedTop = 0.06f, CheekHigh = 0.7f;
+    public const float StairBay = 0.95f, LedgeBay = 1.7f, RunMost = 12f, Thick = 0.46f, KerbLow = 0.16f, KerbHigh = 0.46f, Under = 0.35f, DeepestStair = 6f, HoldsFrom = 0.3f, HoldsMost = 2.4f, LipTo = 1.5f, LipFrom = 0.15f, LipDrop = 0.45f, WayClear = 0.4f, DoorClear = 0.95f, DoorReach = 2.4f, HouseClear = 0.12f, PastHouses = 1.9f, SquareClear = 0.6f, WayOver = 2.4f, RailClear = 1.9f, RailedTop = 0.06f, CheekHigh = 0.7f;
     public const int Seed = 7070;
 
     public int bays, runs;
     public float metres, highest;
 
-    static readonly string[] Kinds = { "stair cheek", "terrace wall", HillYards.Wall, HillYards.WallEnd, HillShore.Boat, RookeryLandingWorks.YardThing };
+    const string Tied = "hill";
 
-    public static bool Is(KitRecipe r) => r.role == BuildingRole.Street && System.Array.IndexOf(Kinds, r.type) >= 0;
+    public static bool Is(KitRecipe r) => r.role == BuildingRole.Street && r.sign == Tied;
 
     readonly CityPlan plan;
     readonly CityBlocks blocks;
     readonly System.Func<Vector2, float> ground;
     readonly HillLooks looks;
-    readonly string kit;
+    public readonly string kit;
     readonly List<(Vector2 mid, Vector2 front, float wide, float deep)> doors = new();
 
     HillTies(CityPlan plan, CityBlocks blocks, System.Func<Vector2, float> ground, HillLooks looks, List<(Vector2 from, Vector2 to)> paths)
@@ -60,7 +60,7 @@ public sealed class HillTies
 
     static float Sway(float along, int seed) => 0.5f + 0.5f * Mathf.Sin(along * 0.31f + seed % 13) * Mathf.Sin(along * 0.17f + seed % 7);
 
-    public bool Free(Vector2 at, float y, float foot, CityStreet own, float past = 0f)
+    public bool Free(Vector2 at, float y, float foot, CityStreet own, float past = 0f, float house = HouseClear)
     {
         foreach (var a in plan.areas)
             if (a.radius > 0f && a.Off(at) < SquareClear + past) return false;
@@ -72,7 +72,7 @@ public sealed class HillTies
         foreach (var d in doors)
             if (CityBlocks.Distance(d, at) < DoorClear * 0.5f + past) return false;
         foreach (var k in blocks.made)
-            if (CityBlocks.Distance(k, at) < HouseClear + past) return false;
+            if (CityBlocks.Distance(k, at) < house + past) return false;
         foreach (var f in plan.furniture)
             if (!f.kind.Contains("rail") && (f.at - at).magnitude < 0.9f + past) return false;
         return true;
@@ -154,7 +154,7 @@ public sealed class HillTies
         }
         else if (!Ledge(mid, out_, half, level, along, seed, ref off, out top, out foot)) return false;
         var at = mid + out_ * off;
-        if (!Free(at, level, foot, s) || Anchor(new Vector3(at.x, level, at.y)) == null) return false;
+        if (!Free(at, level, foot, s, 0f, PastHouses) || Anchor(new Vector3(at.x, level, at.y)) == null) return false;
         if (run == null)
         {
             stone = WallLook(at, level);
@@ -265,6 +265,7 @@ public sealed class HillTies
         var shift = Quaternion.Inverse(by) * (at - corner);
         r = r.Shifted(shift, r.type, r.frontage, r.depth);
         r.dressed = true;
+        r.sign = Tied;
         r.Shut("a wall or a thing in a yard: walked by, not entered");
         blocks.kits.Add(new CityBlocks.Laid(r, corner, by, false));
         if (boxes is { Count: > 0 }) blocks.held[blocks.kits.Count - 1] = boxes.ConvertAll(b => (b.centre + shift, b.size, b.turn));

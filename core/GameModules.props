@@ -1509,6 +1509,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryFacePaint.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryFurniture.cs"                 Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryHallKit.cs"                   Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/RookeryHill.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryHutKit.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryKit.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryLandingKit.cs"                Module="islandmaker" />

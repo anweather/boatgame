@@ -3,22 +3,28 @@ using UnityEngine;
 // What makes a cliff city's houses and long walls somebody's (707): on a gallery house's flat roof an upper room, a stepped front, a drying frame or a cleit, and a flue, so a row has an outline from the bay; on the blind walls of the store, the yard and the works buttresses every few metres and between them shutters, nest ledges, washing on a line or an outside stair. Nothing of it is where a door or a way is.
 public static class HillHouses
 {
-    public const float BayLong = 3.9f, ButtressOut = 0.5f, ButtressWide = 0.85f, LongFrom = 5.2f, ShopFrom = 3f, HighFrom = 3.2f, RoomHigh = 2.1f;
+    public const float BayLong = 3.9f, ButtressOut = 0.5f, ButtressWide = 0.85f, LongFrom = 5.2f, ShopFrom = 3f, HighFrom = 3.2f, RoomHigh = 2.1f, TurfOver = 0.3f;
 
     static float U(int house, int n) => Seeded.Unit(house, 7200 + n);
 
     static string White(HillLooks h, int tone) => h.walls[tone <= 0 ? 0 : tone == 1 ? 2 : 1];
 
-    public static void Dress(KitRecipe r, CityDress.Asked a)
+    readonly struct Asked
     {
-        var h = HillLooks.Of(r.city);
-        if (h == null || !CityDressParts.Body(r, out var lo, out var hi)) return;
-        if (a.recipe.role == BuildingRole.PoorHouse && U(a.house, 1) < 0.45f) Flue(r, h, new Vector3(Mathf.Lerp(lo.x, hi.x, U(a.house, 2) < 0.5f ? 0.22f : 0.78f), hi.y, Mathf.Lerp(lo.z, hi.z, 0.7f)), 1.1f);
-        if (a.recipe.role == BuildingRole.House && CityDressParts.TopIn(r, lo, hi) < hi.y + 0.1f) Roof(r, h, a, lo, hi);
-        if (a.recipe.role is BuildingRole.Store or BuildingRole.Shipyard or BuildingRole.Works && hi.y - lo.y > HighFrom || Walled(r)) LongWalls(r, h, a, lo, hi);
+        public readonly BuildingRole role;
+        public readonly int tone, age, house;
+
+        public Asked(KitRecipe r, int house) => (role, tone, age, this.house) = (r.role, r.tone, r.variant.age, house);
     }
 
-    static bool Walled(KitRecipe r) => r.type is "fishmonger" or "feather seller";
+    public static void Dress(KitRecipe r, HillLooks h, int house)
+    {
+        var a = new Asked(r, house);
+        if (!CityDressParts.Body(r, out var lo, out var hi)) return;
+        if (a.role == BuildingRole.PoorHouse && U(a.house, 1) < 0.45f) Flue(r, h, new Vector3(Mathf.Lerp(lo.x, hi.x, U(a.house, 2) < 0.5f ? 0.22f : 0.78f), hi.y, Mathf.Lerp(lo.z, hi.z, 0.7f)), 1.1f);
+        if (a.role == BuildingRole.House && CityDressParts.TopIn(r, lo, hi) < hi.y + TurfOver) Roof(r, h, a, lo, hi);
+        if (a.role is BuildingRole.Store or BuildingRole.Shipyard or BuildingRole.Works && hi.y - lo.y > HighFrom || h.longWalled(r.type)) LongWalls(r, h, a, lo, hi);
+    }
 
     static void Both(KitRecipe r, string look, Vector3 lo, Vector3 hi)
     {
@@ -33,7 +39,7 @@ public static class HillHouses
         r.Box(h.cap, foot + new Vector3(-0.4f, high, -0.4f), foot + new Vector3(0.4f, high + 0.12f, 0.4f));
     }
 
-    static void Roof(KitRecipe r, HillLooks h, CityDress.Asked a, Vector3 lo, Vector3 hi)
+    static void Roof(KitRecipe r, HillLooks h, Asked a, Vector3 lo, Vector3 hi)
     {
         float wide = hi.x - lo.x, deep = hi.z - lo.z, top = hi.y + 0.18f, roll = U(a.house, 3);
         bool left = U(a.house, 4) < 0.5f;
@@ -67,7 +73,7 @@ public static class HillHouses
         if (U(a.house, 9) < 0.6f) Flue(r, h, new Vector3(left ? hi.x - 0.7f : lo.x + 0.7f, top, hi.z - 0.7f), Mathf.Lerp(0.8f, 1.5f, U(a.house, 10)));
     }
 
-    static void DryingFrame(KitRecipe r, HillLooks h, string turf, CityDress.Asked a, Vector3 lo, Vector3 hi, float top)
+    static void DryingFrame(KitRecipe r, HillLooks h, string turf, Asked a, Vector3 lo, Vector3 hi, float top)
     {
         float x0 = lo.x + 0.35f, x1 = hi.x - 0.35f, z0 = lo.z + 0.45f, z1 = hi.z - 0.5f, high = 1.9f;
         r.Begin(KitPart.Post, h.pole);
@@ -95,13 +101,13 @@ public static class HillHouses
         }
     }
 
-    static void LongWalls(KitRecipe r, HillLooks h, CityDress.Asked a, Vector3 lo, Vector3 hi)
+    static void LongWalls(KitRecipe r, HillLooks h, Asked a, Vector3 lo, Vector3 hi)
     {
         for (int side = 0; side < 3; side++)
         {
             bool alongZ = side < 2;
             float from = alongZ ? lo.z : lo.x, run = (alongZ ? hi.z : hi.x) - from, high = hi.y - lo.y;
-            if (run < (a.recipe.role == BuildingRole.Shop ? ShopFrom : LongFrom)) continue;
+            if (run < (a.role == BuildingRole.Shop ? ShopFrom : LongFrom)) continue;
             int bays = Mathf.Max(1, Mathf.RoundToInt(run / BayLong));
             Vector3 P(float along, float y, float out_) => side == 0 ? new Vector3(lo.x - out_, y, from + along) : side == 1 ? new Vector3(hi.x + out_, y, from + along) : new Vector3(from + along, y, hi.z + out_);
             void Box(string look, float a0, float a1, float y0, float y1, float o0, float o1, bool afar = false)

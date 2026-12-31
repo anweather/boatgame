@@ -1,12 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What lies on the trodden ground by a cliff city's quay (707; the ground itself is QuayTrodden): boats drawn up in pairs with their bows to the sea, nets on frames, coils and sacks, boulders the storms left, a cleit or two. Each on ground that is nearly level, dry, and clear of every way, door, square and house, with room to walk round it. The pieces are the cliff town's own (RookeryLandingWorks).
+// What lies on the trodden ground by a cliff city's quay (707; the ground itself is QuayTrodden): boats drawn up in pairs with their bows to the sea, nets on frames, coils and sacks, boulders the storms left, a cleit or two. Each on ground that is nearly level, dry, and clear of every way, door, square and house, with room to walk round it. The pieces are the kit's own (HillLooks.thing).
 public static class HillShore
 {
     public const int Tries = 260, Boats = 7, Frames = 3, Others = 18;
-    public const float Over = 60f, Deep = 34f, BoatFrom = 0.75f, BoatTo = 3.4f, Steepest = 0.24f, Dry = 0.7f, Coarse = 0.6f, Apart = 1.4f;
-    public const string Boat = "an egg boat";
+    public const float Over = 60f, Deep = 34f, BoatFrom = 0.75f, BoatTo = 3.4f, Steepest = 0.24f, Dry = 0.7f, Apart = 1.4f;
     const int Salt = 7400;
 
     static float U(int k, int n) => Seeded.Unit(Salt, k, n);
@@ -28,17 +27,17 @@ public static class HillShore
             if (boat)
             {
                 bool over = U(k, 4) < 0.35f;
-                Stand(ties, looks, RookeryLandingWorks.Boat(k, over, Thing(Boat, k)), new Vector3(at.x, y - (over ? 0f : 0.06f), at.y), turn, new Vector3(1.6f, 0.85f, 5f));
+                Piece(ties, looks, over ? HillThing.BoatOver : HillThing.Boat, new Vector3(at.x, y - (over ? 0f : 0.06f), at.y), turn, k);
                 boats++;
             }
             else if (frame)
             {
-                Piece(ties, looks, 5, new Vector3(at.x, y, at.y), turn, k);
+                Piece(ties, looks, HillThing.Nets, new Vector3(at.x, y, at.y), turn, k);
                 frames++;
             }
             else
             {
-                Piece(ties, looks, U(k, 5) < 0.45f ? 6 : U(k, 5) < 0.6f ? 0 : U(k, 5) < 0.8f ? 7 : 3, new Vector3(at.x, y - 0.03f, at.y), turn, k);
+                Piece(ties, looks, U(k, 5) < 0.45f ? HillThing.Boulders : U(k, 5) < 0.6f ? HillThing.Hut : U(k, 5) < 0.8f ? HillThing.Coils : HillThing.Sacks, new Vector3(at.x, y - 0.03f, at.y), turn, k);
                 others++;
             }
         }
@@ -51,32 +50,9 @@ public static class HillShore
         return true;
     }
 
-    static KitRecipe Thing(string what, int seed) => new(RookeryLandingKit.Id, what, BuildingRole.Street, false, 1f, 1f, seed) { coarse = Coarse };
-
-    static void Stand(HillTies ties, HillLooks looks, KitRecipe r, Vector3 at, float turn, Vector3 stops)
+    public static void Piece(HillTies ties, HillLooks looks, HillThing kind, Vector3 at, float turn, int seed)
     {
-        r = r.Restyled(looks.OfItsOwn);
-        r.dressed = true;
-        foreach (var g in r.grown) g.uvs.Clear();
+        var (r, stops) = looks.thing(kind, seed);
         ties.Stand(r, at, new List<(Vector3, Vector3, Quaternion)> { (Vector3.up * (stops.y * 0.5f), stops, Quaternion.identity) }, Quaternion.Euler(0f, turn, 0f));
-    }
-
-    public static void Piece(HillTies ties, HillLooks looks, int kind, Vector3 at, float turn, int seed)
-    {
-        var r = Thing(RookeryLandingWorks.YardThing, seed);
-        var g = new Grown(r) { thrifty = true };
-        Vector3 stops;
-        switch (kind)
-        {
-            case 0: RookeryLandingWorks.Cleit(r, g, seed); stops = new Vector3(1.3f, 1.4f, 1.1f); break;
-            case 1: RookeryLandingWorks.Birds(r, g, seed); stops = new Vector3(2f, 1.8f, 0.4f); break;
-            case 2: RookeryLandingWorks.Feathers(r, g, seed); stops = new Vector3(1.8f, 1.7f, 0.4f); break;
-            case 3: RookeryLandingWorks.Sacks(r, g, seed); stops = new Vector3(1.4f, 0.6f, 1f); break;
-            case 4: RookeryLandingWorks.Cistern(r, g, seed); stops = new Vector3(1.2f, 0.75f, 1.1f); break;
-            case 5: RookeryLandingWorks.NetFrame(r, g, seed); stops = new Vector3(3.3f, 1.7f, 0.4f); break;
-            case 6: RookeryLandingWorks.Boulders(r, g, seed); stops = new Vector3(0.8f, 0.45f, 0.8f); break;
-            default: RookeryLandingWorks.Coils(r, g, seed); stops = new Vector3(0.6f, 0.2f, 0.6f); break;
-        }
-        Stand(ties, looks, r, at, turn, stops);
     }
 }

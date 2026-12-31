@@ -4,8 +4,8 @@ using UnityEngine;
 // The ground by a cliff city's quay as its people have trodden it (707): bare along the shore either side of the landing where boats are drawn up, bare ways from there to the market, patches where work is done, and plants left in tufts between. Plain sums of the plan, so the ground's map, the grass and the plants agree.
 public static class QuayTrodden
 {
-    public const float AlongShore = 52f, Every = 7f, ShoreHalf = 4.6f, WayHalf = 2f, Wear = 0.8f, GrassGone = 1.05f, Least = 0.55f, PatchFrom = 3.5f, PatchTo = 7.5f, TuftsOver = 64f;
-    public const int Patches = 9, TuftsMany = 420, Seed = 7072;
+    public const float AlongShore = 52f, Every = 7f, ShoreHalf = 4.6f, WayHalf = 2f, Wear = 0.8f, GrassGone = 1.05f, Least = 0.55f, SpotFrom = 3.5f, SpotTo = 7.5f, TuftsOver = 64f;
+    public const int WorkedSpots = 9, TuftsMany = 420, Seed = 7072;
 
     static float U(int k, int n) => Seeded.Unit(Seed, k, n);
 
@@ -26,10 +26,10 @@ public static class QuayTrodden
             all.Add((new[] { end, bend, plan.market }, WayHalf, 0.95f));
             all.Add((new[] { line[many / 2], Vector2.Lerp(line[many / 2], plan.market, 0.45f) - along * (hand * 4f), plan.market }, WayHalf * 0.8f, 0.9f));
         }
-        for (int k = 0; k < Patches; k++)
+        for (int k = 0; k < WorkedSpots; k++)
         {
             var at = from + along * ((U(k, 2) * 2f - 1f) * AlongShore) - sea * (2f + 24f * U(k, 3));
-            all.Add((new[] { at - along * 1.5f, at + along * 1.5f + sea * (2f * U(k, 4)) }, Mathf.Lerp(PatchFrom, PatchTo, U(k, 5)), Mathf.Lerp(0.6f, 0.9f, U(k, 6))));
+            all.Add((new[] { at - along * 1.5f, at + along * 1.5f + sea * (2f * U(k, 4)) }, Mathf.Lerp(SpotFrom, SpotTo, U(k, 5)), Mathf.Lerp(0.6f, 0.9f, U(k, 6))));
         }
         return all;
     }
