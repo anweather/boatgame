@@ -7,7 +7,7 @@ import { Pose } from './frames.js';
 import { Ring } from './ring.js';
 
 export const Lies = [[1322.4, 854.4], [1326, 851.9]], Built = [1313.4, 882.6], Crutch = [1317, 879.4], Lie = [-0.6, 0.8], Most = 10;
-const Caught = 4, Budges = 0.7;
+const Insists = 20, Caught = 4, Budges = 0.7;
 const Past = [1318.4, 869], Shows = 95, Wide = 0.05, High = 0.86, Hand = 1.18, Wood = [0.24, 0.15, 0.077], Pole = [0.3, 0.2, 0.11], Rests = 0.7, Walks = 45, Cheers = 7, xy = ([x, z]) => ({ x, y: z }), flat = ({ x, y }) => [x, y], far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const Still = { axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 
@@ -15,7 +15,7 @@ export const isMast = (v) => Array.isArray(v) && v.length === 7 && v.every((n) =
 
 export class LongMast {
   constructor(voyage, place) {
-    Object.assign(this, { voyage, place, laid: [], round: 0, ends: Lies.map((e) => [...e]), stamp: 0, end: 0, waits: 0, cheer: 0, mates: [], arms: null, spot: Crutch });
+    Object.assign(this, { shownFor: 0, voyage, place, laid: [], round: 0, ends: Lies.map((e) => [...e]), stamp: 0, end: 0, waits: 0, cheer: 0, mates: [], arms: null, spot: Crutch });
   }
 
   get ring() {
@@ -212,6 +212,12 @@ export class LongMast {
     }
     const end = this.ends[free.e - 1], near = LongMast$.Reaches(xy(this.at), xy(end)), p = screen([end[0], this.high(...end, 0.15), end[1]]);
     const at = near ? rim(p, true) : p[0] < 1e8 && p[0] > 0 && p[0] < innerWidth ? rim(p) : rim([this.turnsRight(end) ? 1e4 : -1e4, innerHeight / 2]);
+    const inView = p[0] > 0 && p[0] < innerWidth;
+    this.shownFor = near ? 0 : this.shownFor + this.voyage.real;
+    if (this.shownFor > Insists && !inView) {
+      if (this.showing) this.ring.on(null);
+      return void (this.showing = false);
+    }
     Object.assign(this, { signAt: at, showing: true });
     this.ring.on(at, near ? (touch ? 'finger' : 'mouse') : 'pole');
   }

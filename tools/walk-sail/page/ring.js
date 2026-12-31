@@ -11,6 +11,7 @@ export const Marks = {
   helm: '<g class="swings"><path class="wide" d="M0 24V-8"/><path d="M-4 -8C-7 -15 -3 -19 0 -19C4 -19 7 -15 4 -8Z" class="full"/></g><path class="rail" d="M-24 -4A34 34 0 0 1 24 -4"/>',
   sail: '<path d="M0 9V-9M-7 -8H7M-6 -8V4H6V-8"/>',
   lowers: '<path d="M-3 -11V9M-9 -9H4"/><path class="full" d="M-8 -8V1L3 3V-8Z"/><path class="pushes" d="M9 -7V7M6 4L9 7L12 4"/>',
+  storms: '<path d="M-3 -11V9M-9 -9H4"/><path class="full" d="M-8 -8V1L3 3V-8Z"/><path class="pushes" d="M9 -7V7M6 4L9 7L12 4"/>',
   hoists: '<path d="M-3 -11V9M-9 -9H4"/><path class="full" d="M-8 -8V1L3 3V-8Z"/><path class="pushes" d="M9 7V-7M6 -4L9 -7L12 -4"/>',
   rests: '<path class="wide" d="M-12 -1L12 -1"/><path d="M-10 10L-4 -6M-4 10L-10 -6M4 10L10 -6M10 10L4 -6"/><path class="pushes" d="M0 -13V-5M-3 -8L0 -5L3 -8"/>',
   pole: '<path class="wide full" d="M-12 -3H12"/><circle cx="-8" cy="-8.5" r="2.4"/><path d="M-8 -1V5M-8 5L-10.5 11M-8 5L-5.5 11"/><g opacity="0.6"><circle cx="8" cy="-8.5" r="2.4"/><path d="M8 -1V5M8 5L10.5 11M8 5L5.5 11"/></g>',
@@ -31,12 +32,13 @@ export const Marks = {
   oars: '<g class="strokes"><path d="M-2 -9L-6 2M2 -9L6 2"/><path class="wide" d="M-6 3L-8 9M6 3L8 9"/></g>',
   rises: '<circle cx="0" cy="-7" r="2.6" class="full"/><path d="M0 -4V4M0 4L-3 11M0 4L3 11M-4 0L0 -2L4 0"/><path class="pushes" d="M9 6V-8M6 -5L9 -8L12 -5"/>',
   steps: '<circle cx="0" cy="-8" r="2.6" class="full"/><path d="M0 -5V2M0 2L-3 8M0 2L3 8M-4 -1L0 -3L4 -1"/><path d="M-10 11H10"/>',
+  fetches: '<circle cx="-2" cy="-7" r="2.8" class="full"/><path d="M-2 -4V3M-2 3L-5 11M-2 3L1 11M-2 -2L-6 2M-2 -2L3 -6L4.5 -11"/><path class="pushes sways" d="M8 -12Q10.5 -9.5 9.5 -6M12 -13.5Q15 -9 13 -4"/>',
   saves: '<circle cx="-5" cy="-1.5" r="2.8" class="full"/><path d="M-3 2L1 -2V-6"/><path d="M-13 5Q-10 2 -7 5T-1 5T5 5T11 5M-10 10Q-7 7 -4 10T2 10T8 10"/><path class="pushes" d="M12 -12L4.5 -8.5M7 -12L4 -8L8.5 -6"/>',
   drops: `<path d="${Grabs}"/><path class="pushes" d="M11 -4V8M8 5L11 8L14 5"/>`,
   eye: '<path d="M-10 0Q0 -9 10 0Q0 9 -10 0Z"/><circle r="3" class="full"/>',
   hand: '<circle cx="-2" cy="-7" r="2.8" class="full"/><path d="M-2 -4V3M-2 3L-5 11M-2 3L1 11M-2 -2L-6 2M-2 -2L3 -6L4.5 -11"/><path class="pushes sways" d="M8 -12Q10.5 -9.5 9.5 -6M12 -13.5Q15 -9 13 -4"/>',
 };
-export const Says = { drops: 'let go', pipe: 'blow glass', blows: 'blow', aboard: 'fix it on the raft' };
+export const Says = { drops: 'let go', storms: 'a squall! sail down', fetches: 'row back for them', pipe: 'blow glass', blows: 'blow', aboard: 'fix it on the raft' };
 export const Ways = { side: '<path d="M-30 0L-23 -6M-30 0L-23 6M30 0L23 -6M30 0L23 6"/>', up: '<path d="M0 -30L-6 -23M0 -30L6 -23M0 30L-6 23M0 30L6 23"/>' };
 export const Rope = '<path class="rail" d="M16 -24V24"/><circle class="full out" cx="16" r="4"/><text x="-5" y="-14">let out</text><text x="-5" y="22">pull in</text>';
 const svg = (inner, half) => `<svg viewBox="${-half} ${-half} ${2 * half} ${2 * half}">${inner}</svg>`;

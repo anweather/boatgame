@@ -1198,6 +1198,7 @@ export class Voyage {
 
   touched_(t, mouse) {
     if (this.shoreAt && Math.hypot(t.x - this.shoreAt[0], t.y - this.shoreAt[1]) < 44) return this.stepsAshore(), 'hand';
+    if (this.looks.tapped(t.x, t.y)) return 'hand';
     if (this.minds?.pressed(t)) return 'hand';
     if (this.thing?.pressed(t, mouse)) return 'hand';
     const hand = this.morning?.pressed(t, mouse);

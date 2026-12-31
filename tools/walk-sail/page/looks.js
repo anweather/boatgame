@@ -72,6 +72,22 @@ export class Looks {
     this.shows();
   }
 
+  tapped(x, y) {
+    const m = [...this.all.values()].find((o) => !o.own && o.on && Math.hypot(o.on[0] - x, o.on[1] - y) < 40);
+    if (!m) return false;
+    m.turns = 1;
+    if (!m.seen) this.isSeen(m);
+    m.till = this.clock + After;
+    return true;
+  }
+
+  turnsTo(m, at) {
+    const { voyage: v } = this, { state } = v.page;
+    m.turns -= v.real;
+    if (state.look) return void (m.turns = 0);
+    v.facesBy(at[0], at[2], 6);
+  }
+
   spot(eye, way) {
     const { voyage: v } = this, { town, solid } = v.here, [x, z] = v.frame.world(eye[0], eye[2]);
     return spotOn(eye, way, { water: town.facts.water, ground: (a, b) => town.heightAt(a, b), walled: (a, b) => solid.between(a, b), places: (v.ways?.places ?? []).map((p) => ({ far: Math.hypot(p.to[0] - x, p.to[1] - z), way: Math.atan2(...v.frame.way(p.to[0] - x, p.to[1] - z)) })) });
@@ -105,6 +121,7 @@ export class Looks {
         continue;
       }
       const [x, z] = v.frame.here(m.world[0], m.world[1]), at = [x, m.world[2], z], { eye, f } = basis, to = at.map((a, k) => a - eye[k]), l = Math.hypot(...to) || 1, ahead = to.reduce((s, a, k) => s + (a / l) * f[k], 0);
+      if (m.turns > 0) this.turnsTo(m, at);
       m.looked = ahead > 0.96 ? m.looked + v.real : 0;
       if (!m.own && !m.seen && m.looked > Looked) this.isSeen(m);
       if (m.own && !m.seen) this.wasSeen(m);
@@ -132,6 +149,7 @@ export class Looks {
     const { e } = m, safe = edges(), within = ahead > 0 && p[0] > safe.left + 24 && p[0] < innerWidth - safe.right - 24 && p[1] > Math.max(safe.top + 124, safe.words + 104) && p[1] < innerHeight - 20;
     const { yaw } = this.voyage.page.state, off = around(Math.atan2(to[0], to[2]) - yaw), right = off > 0, aside = !within && (ahead <= 0 || p[0] < 24 || p[0] > innerWidth - 24), up = aside ? null : p[1] < innerHeight / 2 ? -1 : 1;
     const at = within ? p : aside ? kept([right ? innerWidth : 0, innerHeight * 0.4]) : kept([p[0], up < 0 ? 0 : innerHeight]), says = m.own ? '' : `${m.mate?.name ? `${m.mate.name}: ` : ''}look!`;
+    m.on = within ? [at[0], at[1] - 46] : at;
     e.classList.toggle('aside', !within);
     e.classList.add('on');
     e.style.setProperty('--way', aside ? (right ? '0rad' : `${Math.PI}rad`) : `${(up * Math.PI) / 2}rad`);

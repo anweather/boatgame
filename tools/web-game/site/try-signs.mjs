@@ -63,6 +63,14 @@ async function points() {
   await turned(ben, yaw + 0.7, 0.02);
   holds('he turns, and she sees that he has', await until(ann, () => [...window.walk.voyage.looks.all.values()].some((m) => m.own && m.seen), null, 5000));
   await shots('2-looked', ann, ben);
+  await gone(ben);
+  await until(ben, () => !window.walk.voyage.looks.all.size, null, 3000);
+  await turned(ben, yaw + 1.9, 0.02);
+  await ann.evaluate(() => window.walk.voyage.pointsTo(200, 380));
+  await until(ben, () => [...window.walk.voyage.looks.all.values()].some((m) => !m.own && m.on), null, 4000);
+  await wait(400);
+  await ben.touchscreen.tap(...(await ben.evaluate(() => [...window.walk.voyage.looks.all.values()].find((m) => !m.own).on)));
+  holds('a tap on her mark turns him to it, and is an answer', await until(ann, () => [...window.walk.voyage.looks.all.values()].some((m) => m.own && m.seen), null, 4000) && await until(ben, (to) => Math.abs(window.walk.state.yaw - to) < 0.35, yaw + 0.7, 4000));
   holds('then it goes by itself', await until(ben, () => !window.walk.voyage.looks.all.size, null, 8000));
   await gone(ann);
   await rests(ann, 80, 760, 1100);

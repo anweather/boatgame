@@ -70,3 +70,5 @@ body.rowing #rings .strokes { animation: strokes 2.4s infinite ease-in-out; }
 #ring.to-left::before, #ring.to-right::before, #offer.to-left::before, #offer.to-right::before { content: ''; position: absolute; top: 50%; margin-top: -7px; border: 7px solid transparent; filter: drop-shadow(0 0 1.5px #000a); }
 #ring.to-left::before, #offer.to-left::before { left: -17px; border-right: 9px solid #ffd27d; border-left: 0; }
 #ring.to-right::before, #offer.to-right::before { right: -17px; border-left: 9px solid #ffd27d; border-right: 0; }
+#rings u svg { border-radius: 18px; background: #14121c8c; }
+#rings.warns #ring span { background: #7a2a1ce6; font-size: 17px; }

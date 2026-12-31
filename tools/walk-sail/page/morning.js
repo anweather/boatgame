@@ -449,7 +449,8 @@ export class Morning {
     }) });
     const v = beach.on, shown = beach.looked >= 0 || (this.carries && beach.lays), gaps = [];
     this.placeAt = shown && this.carries ? this.kept(this.screen([v.x, v.y, v.z], true)) : null;
-    this.ring.on(this.placeAt ?? (shown ? this.screen([v.x, v.y, v.z]) : null), this.carries ? (Mended && this.touch ? 'puts' : 'plus') : Mended && !beach.hand.Knows ? (this.touch ? 'finger' : 'mouse') : null);
+    const lies = shown && !this.placeAt ? this.screen([v.x, v.y, v.z]) : null;
+    this.ring.on(this.placeAt ?? (lies && this.kept(lies)), this.carries ? (Mended && this.touch ? 'puts' : 'plus') : Mended && !beach.hand.Knows ? (this.touch ? 'finger' : 'mouse') : null);
     const missing = beach.ShowsGaps(this.body.at[0], this.body.at[2]);
     Object.assign(this.seen, { ghosts: Mended && missing, now: this.gone });
     if (missing && !Mended)
@@ -476,7 +477,7 @@ export class Morning {
       this.markAt = { at: this.kept(this.screen([sx, 0.6, sz], true)), x: sx, z: sz, near: 2.6, carries: true };
       this.ring.on(this.markAt.at, this.touch ? 'puts' : 'plus');
     }
-    this.ring.gaps(gaps);
+    this.ring.gaps(gaps.filter((at) => at && this.kept(at).every((v, k) => v === at[k])));
     if (Mended && !down) this.keepsOut();
   }
 
@@ -516,12 +517,12 @@ export class Morning {
     if (danger && !voyage.climb) {
       const mast = !voyage.goesTo && this.screen(pose.out(AtMast), Mended);
       Object.assign(this, { signIs: 'mast', signAt: mast ? this.kept(mast) : null });
-      return void this.ring.on(this.signAt, 'lowers');
+      return void this.ring.on(this.signAt, 'storms');
     }
     const left = voyage.castsAt || this.rows ? null : voyage.leftBehind(), behind = left && this.screen([left.at[0], left.at[1] + 1.95, left.at[2]], Mended);
     if (behind) {
       Object.assign(this, { signIs: 'back', backFor: left, signAt: this.kept(behind) });
-      return void this.ring.on(this.signAt, 'hand');
+      return void this.ring.on(this.signAt, 'fetches');
     }
     const loose = this.rows ? null : voyage.looseNear();
     if (loose?.shown && !calls) {
