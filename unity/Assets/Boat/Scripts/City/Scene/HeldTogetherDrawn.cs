@@ -39,6 +39,7 @@ public sealed class HeldTogetherDrawn
             mesh.SetIndexBufferParams(twice.Length, IndexFormat.UInt32);
             mesh.SetIndexBufferData(twice, 0, 0, twice.Length, Quick);
             mesh.subMeshCount = 2;
+            for (int part = 0; part < 2; part++) mesh.SetSubMesh(part, new SubMeshDescriptor(0, 0), Quick);
         }
         int first = wider ? 0 : held.DirtyFrom, to = wider ? held.Count : held.DirtyTo;
         if (to > first) mesh.SetVertexBufferData(held.corners, first, first, to - first, 0, Quick);
