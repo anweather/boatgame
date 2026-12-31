@@ -2,7 +2,8 @@ FROM node:22-slim
 WORKDIR /room
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund && npm cache clean --force
-COPY limits.mjs parties.mjs hears.mjs heard.mjs room-server.mjs server.mjs ./
+COPY limits.mjs parties.mjs hears.mjs heard.mjs room-server.mjs server.mjs minds.mjs doors.mjs purse.mjs prices.json ./
+COPY minds ./minds
 RUN mkdir /heard && chown node:node /heard
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=8090 BEHIND_PROXY=1 HEARD=/heard
 USER node
