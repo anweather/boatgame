@@ -6,6 +6,7 @@
 # The far field, the sky and the sea are one assembly here (Boat.SeaSky); plan-apart.txt keeps them three, for the comparison.
 assembly Boat.World       Scripts/World/        world
 assembly Boat.Faces      Scripts/Faces/        faces
+assembly Boat.Doors      Scripts/Doors/        doors
 assembly Boat.Climate    Scripts/Climate/      climate
 assembly Boat.Fire       Scripts/Fire/         fire
 assembly Boat.Wing       Scripts/Wing/         wing

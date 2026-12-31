@@ -146,6 +146,12 @@ public sealed class YardGround
 
     public System.Collections.Generic.List<Vector2> Way(Vector2 from, Vector2 to, float hops = Hops) => new() { from, to };
 
+    public System.Collections.Generic.List<Vector2> Way(Vector2 from, Vector2 to, float hops, out bool hopsTooHigh)
+    {
+        hopsTooHigh = false;
+        return Way(from, to, hops);
+    }
+
     public bool ThroughAStep(System.Collections.Generic.List<Vector2> line, float most) => false;
 
     public Vector3 On(Vector2 p) => new(p.x, 0f, p.y);
