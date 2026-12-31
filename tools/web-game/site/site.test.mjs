@@ -133,6 +133,15 @@ test('nobody comes looking like somebody who is there', () => {
   assert.equal(freeWho([], 5), 5);
 });
 
+test('sixteen people are told apart by their colours', () => {
+  const lab = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)), f = (t) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116), [x, y, z] = [(0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.9505, 0.2126 * r + 0.7152 * g + 0.0722 * b, (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.089].map(f);
+    return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+  }, marks = [...readFileSync(join(here, '../../walk-page/page/friends.js'), 'utf8').matchAll(/mark: '(#\w{6})'/g)].map(([, m]) => m), all = marks.map(lab);
+  assert.equal(marks.length, 16);
+  for (const [i, a] of all.entries()) for (const [k, b] of all.entries()) if (k > i) assert.ok(Math.hypot(...a.map((v, j) => v - b[j])) > 14, `${marks[i]} ${marks[k]}`);
+});
+
 test('the plain figure is one of the people and moves as they do', async () => {
   const texts = [0, 1].map((i) => readFileSync(join(here, `../../walk-page/people/${i}.json`), 'utf8')), sent = plainOf(texts), all = await Folk.opened(texts.map((t) => JSON.parse(t))), plain = await Folk.opened([JSON.parse(sent)]), a = all.builds[0], b = plain.builds[0];
   assert.ok(sent.length < 60000, `${sent.length} bytes`);

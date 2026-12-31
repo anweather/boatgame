@@ -44,7 +44,7 @@
     const more = keeps && peers.filter((p) => !keeps.been.includes(p) && !keeps.out.includes(p));
     if (more?.length) remembers({ been: [...keeps.been, ...more].slice(-Been) });
   };
-  const pairs = (all) => all.filter((v) => Array.isArray(v) && v.length === 2 && v.every((n) => Number.isInteger(n) && n >= -1 && n < 8));
+  const pairs = (all) => all.filter((v) => Array.isArray(v) && v.length === 2 && v.every((n) => Number.isInteger(n) && n >= -1 && n < 16));
   const finds = ({ all, kept: held, many, lit: lamps, lits: lamped, glass: floats, glasses: blown, hung: brought, hungs: hangs, salt: slabs, salts: sawn }) => {
     all ??= held;
     if (!Array.isArray(all) || !Number.isInteger(many)) return;

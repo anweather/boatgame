@@ -55,7 +55,7 @@ export const Towns = Object.keys(Ports), portOf = (key) => (Object.hasOwn(Ports,
 export const furtherOf = (list) => (globalThis.walkSite || globalThis.sailsFurther ? Towns.filter((key) => list.some((p) => p.key === key)) : []);
 export const frameOf = (key) => new Frame(Ports[key].head, Ports[key].ahead, Ports[key].middle);
 export const isLamp = (v) => Array.isArray(v) && v.length === 2 && v.every((n) => n === 0 || n === 1);
-export const isPair = (v) => Array.isArray(v) && v.length === 2 && v.every((n) => Number.isInteger(n) && n >= -1 && n < 8) && v[0] >= 0;
+export const isPair = (v) => Array.isArray(v) && v.length === 2 && v.every((n) => Number.isInteger(n) && n >= -1 && n < 16) && v[0] >= 0;
 export const isCargo = (v) => Array.isArray(v) && Number.isInteger(v[0]) && v[0] > 0 && v[0] < 1e6 && v.length % 2 === 1 && v.length <= 1 + 2 * Carries && Array.from({ length: (v.length - 1) / 2 }, (_, i) => v.slice(1 + 2 * i, 3 + 2 * i)).every(isPair);
 export const isFire = (v) => Array.isArray(v) && v.length === 6 && v.every((n) => Number.isInteger(n) && Math.abs(n) < 1e6) && v[0] >= 0 && v[0] <= 4 && v[1] >= 0 && v[2] >= 0 && v[2] <= 100 && v[3] >= 0;
 

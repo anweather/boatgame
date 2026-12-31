@@ -22,6 +22,8 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
 | `heard.mjs` | reads it |
 | `world.mjs`, `worlds.mjs` | what a kept world is and what is believed of a page; its file on the disk |
 | `commons.mjs` | the common worlds: which they are, and into which one comes |
+| `nears.mjs` | how often one of a crowd hears another |
+| `crowd.mjs` | how many can be in one world: bytes, lateness, processor, memory |
 | `asks.mjs` | what a browser asks of the worlds it has the keys of |
 | `room-server.mjs` | HTTP and WebSockets, the counting, the letting go |
 | `server.mjs` | starts it from PORT, HOST, ORIGINS, BEHIND_PROXY, HEARD, HEARS, WORLDS (`HEARD/worlds` if not said, 0: none are kept), and for the minds ANTHROPIC_API_KEY, MINDS, MINDS_FOLDER, MINDS_MONTH, MINDS_DAY, MINDS_HOUR, MINDS_PARTY, MINDS_ADDRESS, MINDS_COMMON, MINDS_PERSON, MINDS_OWNER; COMMON=0: no common world |
@@ -98,12 +100,14 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
 - **The hour** goes by the server's clock, an hour round (`site/page/common.js`); neither the slider nor sitting down moves it there.
 - **What comes back by itself:** a mast dropped somewhere after five minutes, Rar or Kas left behind after four with nobody by them, both after ten when nobody is there at all; a raft at a dock (and at the beach) twelve seconds after the last has sailed off.
 - **Putting out:** nobody is the maker. Half of the others must want it, two at the least, each two minutes there; then it is for a day. It holds a browser, not a person who empties its memory.
+- **The far ones are heard less often** (698, in every world): the raft one is with and the five nearest at every word, the rest within 90 m five times a second, in the same town or within 400 m at sea 2.5 times, elsewhere once a second; whoever steps aboard, ashore or into the water is heard at once by all. 16 on one dock: 33 KB a second to each and not 59.
 - **Its crew** may be 200, the longest away makes room; the first 32 stand in `crew`, the rest in `more`, which an older server carries along untouched.
 
 ## The limits, and what a player sees at each
 
 | What | How much | At it, the player sees |
 | --- | --- | --- |
+| people in the common world | 16, of them 8 from one address | the next is open, and says so |
 | people in a party | 8 | the ninth walks alone; the page may say the party is full |
 | a seat kept for who dropped | 60 s | back in one's place; later too, unless the party filled up |
 | a party that is not kept, after the last has left | 1 hour | an old link: alone; the page may say the party is over |

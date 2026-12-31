@@ -50,7 +50,7 @@ test('each glass shop has its five lamps, told once', { skip }, async () => {
 
 test('nothing but two colours, or a count with at most three pairs of them, is believed of the glass', async () => {
   const { isCargo, isPair } = await import('./page/ports.js').catch(() => import('./out/ports.js'));
-  for (const [v, fine] of [[[1], true], [[3, 2, -1, 4, 5], true], [[0], false], [[1, 2], false], [[1, -1, 2], false], [[1, 8, 2], false], [[2, 1, 1, 1, 1, 1, 1, 1, 1], false], [null, false]]) assert.equal(isCargo(v), fine, `${v}`);
+  for (const [v, fine] of [[[1], true], [[3, 2, -1, 4, 5], true], [[0], false], [[1, 2], false], [[1, -1, 2], false], [[1, 15, 2], true], [[1, 16, 2], false], [[2, 1, 1, 1, 1, 1, 1, 1, 1], false], [null, false]]) assert.equal(isCargo(v), fine, `${v}`);
   for (const [v, fine] of [[[2, -1], true], [[-1, 2], false], [[2, 3, 4], false], [undefined, false]]) assert.equal(isPair(v), fine, `${v}`);
 });
 

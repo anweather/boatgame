@@ -18,6 +18,7 @@ node tools/web-game/site/try-mountain.mjs <folder> # to the Smoking Mountain: th
 node tools/web-game/site/try-salt.mjs <folder>   # to the White Salt City: the barges, the saw by two and by one, the bough, the fire, Rar (--part sails|saw|small|later|rar)
 node tools/web-game/site/try-worlds.mjs <folder> # play, close, the server begun again, back "the next day": ashore, at sea, half lashed, two friends, the list and another phone (--part ashore|sea|lashed|friends|list)
 node tools/web-game/site/try-common.mjs <folder> # the common world: who is told of whom, a morning and a raft each, a full one and the next, back the next day (--part lands|rafts|full|back)
+node tools/web-game/site/crowded.mjs <folder>    # a phone's page among 1 to 50 on one dock: triangles, draws, milliseconds of script
 node tools/web-game/site/pulls.mjs <folder>       # ten friends in the water, each got out by one press, line 150 ms late (a minute)
 node tools/web-game/site/taps.mjs stands          # ten taps as thumbs really tap, for a friend in the water (rows: the helper rows her)
 node tools/web-game/site/strangers.mjs <folder>   # two phones played by a file of deeds, the clock standing still while either thinks: for a trial by somebody who knows nothing (--oar stays: with the oar that stays where it is left)

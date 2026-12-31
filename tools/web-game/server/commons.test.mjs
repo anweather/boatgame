@@ -77,6 +77,13 @@ test('a full one has the next beside it, which says so; who was in the first goe
   await one.ends();
 });
 
+test('one address alone cannot fill it', o, async () => {
+  const one = await begun(folder(), { limits: { ofAll: 6, fromOne: 3 } }), { code } = await one.asks();
+  for (let n = 1; n <= 3; n++) assert.equal((await one.comes(code, n)).ended, null);
+  assert.equal((await one.comes(code, 4)).ended, 4003);
+  await one.ends();
+});
+
 test('it is never cleared away, a list that is damaged is found again, and nobody can name, shut or own it', o, async () => {
   const at = folder();
   let now = Date.now();

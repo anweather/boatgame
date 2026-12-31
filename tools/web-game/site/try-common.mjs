@@ -174,6 +174,7 @@ async function back() {
   await mia.close({ runBeforeUnload: false });
   await b.again();
   const again = await b.opens('', { name: 'mia', as: mia, size: [390, 844], scale: 1 });
+  await again.setViewportSize({ width: 390, height: 844 });
   await until(again, () => document.getElementById('go').textContent === 'Go on', null, 20000);
   await until(again, () => /Joe/.test(document.getElementById('first-line').textContent), null, 20000);
   const seen = await first(again);
@@ -195,6 +196,7 @@ async function back() {
   await wait(6000);
   await own.close({ runBeforeUnload: false });
   const last = await b.opens('', { name: 'last', as: again, size: [390, 844] });
+  await last.setViewportSize({ width: 390, height: 844 });
   await until(last, () => document.querySelectorAll('#worlds > li').length === 1, null, 20000);
   holds('it stands below afterwards, the common one first', (await first(last)).worlds === 1 && (await first(last)).go === 'Go on', JSON.stringify(await first(last)));
   await shot(last, join(folder, 'back-own.png'));

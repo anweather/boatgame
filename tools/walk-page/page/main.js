@@ -387,7 +387,7 @@ function frame(now) {
   last_ = now;
   const tall = innerHeight > innerWidth, others = together.step(dt);
   if (state.tied?.body) state.figures = state.tied.figures(dt, stood);
-  const sea = voyage?.after(dt, now, eye, way), told = { at: stood.map((v, i) => Math.round((v + (i === 1 && body.swims && !afloat ? SwimFigure : 0)) * 1000) / 1000), yaw: Math.round(state.yaw * 1000) / 1000, pitch: Math.round(state.pitch * 1000) / 1000, doing: doing(), who: state.who, sits: sits.says(), s: Math.round(now) / 1000, waves: state.waves, ...(Crossing[key] ? { place: key } : {}), high: state.sat?.high ?? 0.42, found: finds.now, ...(state.tied?.body ? { rope: state.tied.tells() } : {}), ...(evening ? { evening: evening.told(second) } : { hour: [state.want, state.hourTurn] }) }, says = voyage ? voyage.tells(told, now / 1000) : key ? told : null;
+  const sea = voyage?.after(dt, now, eye, way), told = { at: stood.map((v, i) => Math.round((v + (i === 1 && body.swims && !afloat ? SwimFigure : 0)) * 1000) / 1000), yaw: Math.round(state.yaw * 1000) / 1000, pitch: Math.round(state.pitch * 1000) / 1000, doing: doing(), who: state.who, sits: sits.says(), s: Math.round(now) / 1000, waves: state.waves, ...(Crossing[key] ? { place: key } : {}), high: state.sat?.high ?? 0.42, found: finds.now, ...(state.tied?.body ? { rope: state.tied.tells() } : {}), ...(evening ? { evening: evening.told(second) } : site?.isCommon ? {} : { hour: [state.want, state.hourTurn] }) }, says = voyage ? voyage.tells(told, now / 1000) : key ? told : null;
   if (key && says) together.tell(says);
   if (!state.held && !voyage?.on) {
     noted(finds.step(stood), now / 1000);

@@ -5,7 +5,8 @@ import { WebSocketServer } from 'ws';
 import { Addresses, areaOf, Bucket, Limits, neighbourhood, widened } from './limits.mjs';
 import { keeperOf, toldOf, wentOf } from './hears.mjs';
 import { asksOf } from './asks.mjs';
-import { isCode, isDid, isKey, isLeft, isPeer, isRoom, keptOf, Parties } from './parties.mjs';
+import { isCode, isDid, isKey, isLeft, isPeer, isRoom, keptOf, Parties, peerOf } from './parties.mjs';
+import { movedOn, whereIn } from './nears.mjs';
 import { cleaned, commonOf, crewOf, lies, isPlain as plain, ownOf } from './world.mjs';
 
 const Ends = { wrong: 4000, taken: 4001, full: 4003, gone: 4004, shut: 4005, out: 4006, flood: 4008, later: 1013 };
@@ -27,7 +28,7 @@ export function listed(origins) {
 
 class Line {
   constructor(socket, address, limits, now) {
-    Object.assign(this, { socket, address, limits, seat: null, heard: now, asked: 0, beaten: now, came: now, owed: new Map(), waits: new Map(), timer: null, done: false });
+    Object.assign(this, { socket, address, limits, seat: null, heard: now, asked: 0, beaten: now, came: now, owed: new Map(), sent: new Map(), waits: new Map(), timer: null, done: false });
     for (const k of ['states', 'bytes', 'asks', 'excess', 'thoughts']) this[k] = new Bucket(limits[k], now);
   }
 }
@@ -311,6 +312,7 @@ export class RoomServer {
     const presence = word.t === 'in' && isRoom(word.r) ? this.presenceOf(word.s) : null;
     if (presence === null) return this.ends(line, 'wrong');
     line.waits.delete(word.r);
+    this.stood(line, word);
     if (!this.parties.enters(line.seat, word.r, presence)) this.excess(line, now);
   }
 
@@ -372,11 +374,17 @@ export class RoomServer {
     }
     if (!this.parties.all.has(party) && !this.commons?.has(party) && this.parties.mayStillStand(party, now) && !this.mayTake('makes', line.address.name, now)) return this.ends(line, 'later');
     if (!this.parties.all.has(party) && this.commons?.has(party)) this.parties.opens(party, now);
+    if (this.fillsAlone(party, key, line)) return this.ends(line, 'full');
     const { seat, why } = this.parties.sits(party, key, line, rooms, now, door, crew);
     if (why === 'gone') line.address.comes.has -= this.limits.missCosts;
     if (why) return this.ends(line, why);
     line.seat = seat;
     this.tell(line, JSON.stringify({ t: 'hi', peer: seat.peer, makes: seat.makes, shut: seat.party.shut, kept: seat.party.kept, minds: !!this.minds?.on, did: seat.party.done, ...(({ all, ...rest }) => rest)(keptOf(seat.party)), ...(this.worlds?.on ? { keeps: true, world: this.worldFor(seat) } : {}) }));
+  }
+
+  fillsAlone(code, key, { address }) {
+    const party = this.parties.all.get(code);
+    return !!party?.common && !party.seats.has(peerOf(code, key)) && [...party.seats.values()].filter((s) => s.line?.address === address).length >= this.limits.fromOne;
   }
 
   shared({ world: { common } }) {
@@ -391,11 +399,25 @@ export class RoomServer {
   states(line, word, bytes, now) {
     const presence = isRoom(word.r) && line.seat.rooms.has(word.r) ? this.presenceOf(word.s) : null;
     if (presence === null) return this.excess(line, now);
+    this.stood(line, word);
     if (!line.waits.size && this.affords(line, bytes, now)) return this.parties.says(line.seat, word.r, presence);
     if (line.waits.has(word.r)) this.excess(line, now);
     if (line.done) return;
     line.waits.set(word.r, { presence, bytes });
     this.waits(line, now);
+  }
+
+  stood(line, { r, s }) {
+    if (r === 'lobby') return;
+    const { seat } = line, was = seat.where;
+    seat.where = whereIn(s);
+    if (!movedOn(was, seat.where)) return;
+    for (const o of seat.party.seats.values()) {
+      o.gaps = null;
+      o.line?.sent.delete(`${r} ${seat.peer}`);
+      const owed = o.line?.owed.get(`${r} ${seat.peer}`);
+      if (owed) owed.due = 0;
+    }
   }
 
   affords(line, bytes, now) {
@@ -430,21 +452,39 @@ export class RoomServer {
   }
 
   owes(line, seat, room) {
-    line.owed.set(`${room} ${seat.peer}`, { seat, room });
+    const name = `${room} ${seat.peer}`;
+    if (line.owed.has(name)) return;
+    const now = this.clock(), gap = line.seat ? this.parties.gapOf(line.seat, seat, room, now) : 0, was = line.sent.get(name);
+    line.owed.set(name, { seat, room, due: gap && was !== undefined ? was + gap : 0 });
     this.owing.add(line);
-    this.paying ??= setTimeout(() => this.pays(), this.limits.gathers);
+    this.paysIn(line.seat?.party);
+  }
+
+  paysIn(party = null, wait = 0) {
+    const { gathers, gathersMany, crowded } = this.limits;
+    this.paying ??= setTimeout(() => this.pays(), Math.max(wait, party && party.seats.size > crowded ? gathersMany : gathers));
   }
 
   pays() {
     this.paying = null;
+    const now = this.clock();
     for (const line of this.owing) {
       if (line.socket.bufferedAmount > this.limits.waiting) continue;
-      this.owing.delete(line);
-      const words = [...line.owed.values()].filter(({ seat, room }) => seat.rooms.has(room) && !seat.silent).map(({ seat, room }) => this.parties.wordOf(seat, room));
-      line.owed.clear();
+      const words = [];
+      for (const [name, { seat, room, due }] of line.owed) {
+        if (due > now) continue;
+        line.owed.delete(name);
+        if (!seat.rooms.has(room) || seat.silent) continue;
+        line.sent.delete(name);
+        line.sent.set(name, now);
+        words.push(this.parties.wordOf(seat, room));
+      }
+      if (line.sent.size > this.limits.known * 2) line.sent.delete(line.sent.keys().next().value);
+      if (!line.owed.size) this.owing.delete(line);
       if (words.length) this.tell(line, words.length > 1 ? `[${words.join(',')}]` : words[0]);
     }
-    if (this.owing.size) this.paying = setTimeout(() => this.pays(), this.limits.gathers);
+    const [one] = this.owing;
+    if (one) this.paysIn(one.seat?.party);
   }
 
   looks() {

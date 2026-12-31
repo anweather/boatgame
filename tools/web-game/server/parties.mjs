@@ -1,5 +1,6 @@
 // The parties of the web game with no socket in it: who sits in which party, in which of its rooms, and what each last said of themselves. It is told what happens and the time, and says through `tell(line, message)` (or `tell(line, null, seat, room)`: that seat's newest there, `wordOf`, when it suits) and `ends(line, why)` what the others must hear. A `line` is whatever carries words to one page; a seat outlives its line for a minute. Whoever made the party (`makes`) may put somebody out and shut the door: then only who has been there may come, and never who was put out. What two of them left in the village (`keeps`: the colours of who carried a mast to its crutches) and at the landing of the caps (the same with a 1 behind it: who hung a lantern, who hauled) and at the Smoking Mountain (with a 2: who blew a float of glass, who worked the bellows) stays as long as the party does; so does what each did with the people of the game (`did`: rows of small words both sides know, the newest, stamped here, and only in one's own figure: one that somebody else there goes by is refused). A party nobody ever came into makes room for a new one when there are too many. Each party plays a world (world.mjs): who comes with a secret of their own is one of its crew, whatever window they come in, and what the pages say of the raft, the hour and themselves is put into it; a party whose world is kept on the disk (worlds.mjs) leaves the memory a minute after the last one. In a common world (`commons.mjs`: everybody lands there) nobody has made it and it is never shut: several of those who have been there a while must want somebody out (`wants`), and then it is for a day. Nothing is written down here.
 import { createHash, randomInt } from 'node:crypto';
+import { gapsFor } from './nears.mjs';
 import { crewOf, Figures, fresh, hears as worldHears, Lefts, mate } from './world.mjs';
 
 export const Signs = '34679CDFHJKMNPQRTVWXY', CodeLong = 6;
@@ -35,7 +36,7 @@ export class Parties {
   opens(code, now, kept = null) {
     const number = this.common(code), world = kept ?? fresh(code, this.time(), number), left = Object.fromEntries(Lefts.flatMap((k) => [[k, world.left[k]?.all ?? []], [`${k}Many`, world.left[k]?.many ?? 0]]));
     if (number) Object.assign(world, { common: number, shut: false, outTill: world.outTill ?? {}, mastAt: world.mastAt ?? 0, folkAt: world.folkAt ?? [] });
-    const party = { code, common: !!world.common, wanted: new Map(), seats: new Map(), rooms: new Map(), emptySince: now, most: 0, shut: world.shut, known: new Set(), out: new Set(), outCrew: new Set(world.out), ...left, done: world.done, world, stored: !!kept, didAt: -1e9, keptAt: -1e9 };
+    const party = { code, common: !!world.common, wanted: new Map(), rafts: new Map(), seats: new Map(), rooms: new Map(), emptySince: now, most: 0, shut: world.shut, known: new Set(), out: new Set(), outCrew: new Set(world.out), ...left, done: world.done, world, stored: !!kept, didAt: -1e9, keptAt: -1e9 };
     this.all.set(code, party);
     return party;
   }
@@ -247,6 +248,17 @@ export class Parties {
     if (seat.silent) return true;
     this.others(seat, room, (o) => this.tell(o.line, null, seat, room));
     return true;
+  }
+
+  gapOf(to, seat, room, now) {
+    if (room === 'lobby' || this.limits.everybody) return 0;
+    if (!to.gaps || now - to.gapsAt >= this.limits.anew) {
+      const { rafts } = to.party;
+      for (const s of to.party.seats.values()) if (s.where?.her && s.where.raft) rafts.set(s.where.raft, s.where.her);
+      if (rafts.size > this.limits.known) rafts.clear();
+      Object.assign(to, { gaps: gapsFor(to, [...(to.party.rooms.get(room) ?? [])].filter((o) => o !== to), rafts), gapsAt: now });
+    }
+    return to.gaps.get(seat.peer) ?? 0;
   }
 
   wordOf(seat, room) {
