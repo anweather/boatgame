@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 // The ground as the castle town's people made it (#1824): streets levelled across, squares and the castle's ward levelled, moats and the boats' basin dug, the stream led. Heights on a grid of 2 m over the town; the untouched land beyond it.
@@ -17,12 +18,18 @@ public sealed class CastleGround
     {
         this.plan = plan;
         recipe = plan.recipe;
-        for (int j = 0; j < Deep; j++)
+        Parallel.For(0, Deep, j =>
+        {
             for (int i = 0; i < Wide; i++) soft[j * Wide + i] = Softened(Place(i, j));
+        });
         foreach (var s in plan.squares) s.level = Smooth(s.Middle);
         foreach (var g in plan.gates) g.level = g.ofCastle ? recipe.castle.ground : Smooth(g.at + g.outward * (g.spans * 0.5f)) + (g.wet ? 0.4f : 0.2f);
-        for (int j = 0; j < Deep; j++)
+        foreach (var w in plan.ways) grades[w] = Grade(w);
+        StreamTop(0f);
+        Parallel.For(0, Deep, j =>
+        {
             for (int i = 0; i < Wide; i++) high[j * Wide + i] = Worked(Place(i, j));
+        });
     }
 
     static Vector2 Place(int i, int j) => new(West + i * Cell, South + j * Cell);
