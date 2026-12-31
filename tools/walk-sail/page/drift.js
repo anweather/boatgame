@@ -3,7 +3,7 @@ export const Afloat = 0, Roped = 1, Held = 2, Lies = 3, Flies = 4, Many = 6, Lon
 export const Gone = -9e7;
 export const nameOf = (k) => (k % 3 === 1 ? 'driftwood' : 'coconut');
 export const Laid = [610, 545, 480, 420, 365, 315], Ahead = 34, Reach = 13, RopeFor = 1.5, FlyFor = 0.9, Speed = 11, Falls = 9.8, Behind = 260;
-const Shell = [0.2, 0.13, 0.07], Husk = [0.13, 0.2, 0.05], Wood = [0.33, 0.27, 0.2], Rows = 2e9;
+const Shell = [0.2, 0.13, 0.07], Husk = [0.13, 0.2, 0.05], Wood = [0.33, 0.27, 0.2], Rows = 2 ** 31;
 const flatFar = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), whole = (v) => Number.isInteger(v) && Math.abs(v) <= Rows, soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v));
 
 export const sound = (row) => Array.isArray(row) && row.length % Long === 0 && row.length <= Many * Long && row.every(whole) && Array.from({ length: row.length / Long }, (_, i) => row.slice(i * Long, i * Long + Long)).every(([k, n, is]) => k >= 0 && k < Many && n > 0 && n < 1e6 && is >= Afloat && is <= Flies);

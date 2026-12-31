@@ -188,6 +188,12 @@ test('what drifts by is the same for everybody: the later change is believed, an
   mine.step(1, 9, () => true);
   assert.equal(mine.of(9).is, Held, 'who is thrown to does not catch');
   assert.ok(sound(mine.tells(true)));
+  for (const highest of [1, 2_000_000_001, 2 ** 31 - 2, 2 ** 31 - 1]) {
+    const one = new Drift();
+    one.sets(0, Afloat, 1000, 1000);
+    one.ropes(one.all.get(0), highest);
+    assert.ok(sound(one.tells()), `what ${highest} hauls in is seen by the others, whatever number one was given`);
+  }
   for (const wrong of [[1, 2, 3], [9, 1, 0, 0, 0, 0, 0], [0, 1, 7, 0, 0, 0, 0], [0, 1, 0, 0.5, 0, 0, 0], 'x']) assert.equal(sound(wrong), false);
 });
 
