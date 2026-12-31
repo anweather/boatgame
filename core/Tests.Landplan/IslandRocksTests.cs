@@ -12,7 +12,7 @@ public class IslandRocksTests
     {
         "home: 4978 rocks outcrop 0 boulder 4574 scree 244 stone 160 column 0 block 0; 886992 points, 329097 far; rocks c791fe328b76fcaf points 5875db5dd8708f22 normals 2668d05f02dfefdd colours a53e30b25c70cabc tris ed29901f20d672a5 far 6bbb101778ada7e3 6586494a668f503a 3186bcc3a013b21a 2da4613d54112123",
         "wreck: 0 rocks outcrop 0 boulder 0 scree 0 stone 0 column 0 block 0; 0 points, 0 far; rocks cbf29ce484222325 points cbf29ce484222325 normals cbf29ce484222325 colours cbf29ce484222325 tris cbf29ce484222325 far cbf29ce484222325 cbf29ce484222325 cbf29ce484222325 cbf29ce484222325",
-        "forest: 2631 rocks outcrop 153 boulder 545 scree 559 stone 47 column 608 block 719; 305412 points, 82473 far; rocks e3d5d346cda86c26 points 203f5faefdaaa1d4 normals 719521210facbcf0 colours aa0b179abae49fb1 tris 73e61155479d9b91 far 158b274e9bd5dbef a7ec175d4f9cce0d c860665cac182da1 e39193ec2e053476",
+        "forest: 2631 rocks outcrop 153 boulder 545 scree 559 stone 47 column 608 block 719; 309411 points, 92604 far; rocks f9d5b02cda153c87 points cf854516679792af normals f7092ad7af21a51a colours e602de06dfff4499 tris 34ae50b27c7ff9ca far 84d27533e4d9039a e7a2fec723f4e204 8ed788264bdc782b 6a82e65c15eed8e1",
     };
 
     public static string[] Table()

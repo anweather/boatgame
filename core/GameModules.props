@@ -235,6 +235,8 @@
     <GameModuleFile Include="$(Game)LandPlan/CliffTrees.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffsHanded.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ConvexRock.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/CragBlocks.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/CragFeet.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepAirward.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepBell.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Deep/DeepBreath.cs"                          Module="landplan" />
@@ -342,6 +344,7 @@
     <GameModuleFile Include="$(Game)LandPlan/Gorge/RopeBridge.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GravelFine.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GravelStreams.cs"                            Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/GreatRocks.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GridRows.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GroundFar.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GroundHere.cs"                               Module="landplan" />

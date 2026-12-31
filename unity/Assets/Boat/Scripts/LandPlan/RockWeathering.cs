@@ -17,14 +17,16 @@ public static class RockWeathering
         return normals;
     }
 
-    internal static Vector4[] Looks(IMadeGround ground, List<IslandRocks.Rock> rocks, int count)
+    internal static Vector4[] Looks(IslandPlan plan, List<IslandRocks.Rock> rocks, int count)
     {
+        if (plan.made == null && !rocks.Exists(r => r.told != null)) return null;
         var looks = new Vector4[count];
         foreach (var r in rocks)
         {
-            var c = ground.Stone(r.kind).linear;
+            if (plan.made == null && r.told == null) continue;
+            var c = (plan.made != null ? plan.made.Stone(r.kind) : GroundPalette.For(plan.kind).rock).linear;
             var look = new Vector4(c.r, c.g, c.b, 1f);
-            for (int k = 0; k < r.count; k++) looks[r.first + k] = look;
+            for (int k = 0; k < r.count; k++) looks[r.first + k] = r.told == null ? look : RockCrag.Toned(look, r.told.tone[k]);
         }
         return looks;
     }
@@ -104,6 +106,8 @@ public static class RockWeathering
             float d = Mathf.Max(0.5f, r.size.x * 0.5f);
             var rise = new Vector2(ground(at + new Vector2(d, 0f)) - ground(at - new Vector2(d, 0f)), ground(at + new Vector2(0f, d)) - ground(at - new Vector2(0f, d))) / (2f * d);
             float high = Mathf.Min(BankMost, BankFrom + BankShare * r.size.y) * Mathf.Clamp01(rise.magnitude / BankSteep);
+            if (r.told != null) for (int k = r.first; k < r.first + r.count; k++) made.lichens[k].w -= RockCrag.SoilRound;
+            if (r.told != null) high *= RockCrag.SoilAbove;
             if (high < 0.01f) continue;
             var uphill = rise.normalized;
             for (int k = r.first; k < r.first + r.count; k++) made.lichens[k].w -= high * Mathf.Max(0f, Vector2.Dot((new Vector2(made.verts[k].x, made.verts[k].z) - at).normalized, uphill));
@@ -123,7 +127,7 @@ public static class RockWeathering
             for (int k = r.first; k < r.first + r.count; k++)
             {
                 float moss = RockKnown.MossAt(made.moss[i], made.normals[k], made.lichens[k].w, r.size.y);
-                colors[k] = new Color(great ? Mathf.Max(moss, RockCrag.MossOnALedge(made.moss[i], made.normals[k])) : moss, bare, edges[k], dry);
+                colors[k] = new Color(r.told != null ? Mathf.Max(0.55f * moss, RockCrag.MossTold(made.moss[i], r.told.moss[k - r.first])) : great ? Mathf.Max(moss, RockCrag.MossOnALedge(made.moss[i], made.normals[k])) : moss, bare, edges[k], dry);
             }
         }
         return colors;

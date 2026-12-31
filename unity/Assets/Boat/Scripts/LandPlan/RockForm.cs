@@ -24,7 +24,7 @@ public static class RockForm
         _ => 36,
     };
 
-    public static int Budget(IslandRocks.Kind kind, Vector3 size) => !RockCrag.Is(kind, size) ? Budget(kind) : kind == IslandRocks.Kind.Column ? RockCrag.StandingBudget : RockCrag.GreatBudget;
+    public static int Budget(IslandRocks.Kind kind, Vector3 size) => !RockCrag.Is(kind, size) ? Budget(kind) : RockCrag.StandingBudget;
 
     static readonly float[][] Shares =
     {
@@ -39,6 +39,8 @@ public static class RockForm
     public const float SlabsMostHigh = 0.68f;
 
     public static RockShape Fitting(RockShape shape, Vector3 size, float own) => shape != RockShape.Slabs || size.y < size.x * SlabsMostHigh ? shape : own < 0.5f ? RockShape.Split : RockShape.Crumbled;
+
+    public static RockShape Great(float own) => own < 0.6f ? RockShape.Round : RockShape.Split;
 
     public static RockShape Chosen(StoneWear wear, IslandRocks.Kind kind, bool rolled, float u)
     {
@@ -69,7 +71,7 @@ public static class RockForm
             var q = at + turn * p;
             return p.y <= 1e-3f ? new Vector3(q.x, Down(q), q.z) : q;
         }
-        var faces = great ? RockCrag.Faces(R, kind, shape, x, z, high) : shape switch
+        var faces = great ? RockCrag.Faces(R, shape, x, z, high) : shape switch
         {
             RockShape.Split => Split(R, x, z, high, small, kind == IslandRocks.Kind.Block),
             RockShape.Slabs => Slabs(R, x, z, high, small ? 2 : 3, small ? 5 : 6),
@@ -80,7 +82,7 @@ public static class RockForm
             for (int k = 0; k < f.rim.Count; k++) f.rim[k] = Placed(f.rim[k]);
         if (shape == RockShape.Crumbled && kind != IslandRocks.Kind.Block && !great) Fallen(R, faces, at, size, ground, small ? 1 : 2);
         Welded(faces);
-        Laid(faces, !great ? budget : small ? RockCrag.StandingBulges : RockCrag.GreatBulges, size.x * NotFlat, R, verts, tris);
+        Laid(faces, great ? RockCrag.StandingBulges : budget, size.x * NotFlat, R, verts, tris);
     }
 
     static void Welded(List<HewnFace> faces)

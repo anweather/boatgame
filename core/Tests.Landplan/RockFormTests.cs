@@ -1,4 +1,4 @@
-// The four shapes of a loose rock (667), great ones as broken masses (676): none dearer than its budget, no column a pipe, the forest island's rocks no dearer all told than they were before 667, every face turned outward, every foot under the ground on level land and on a slope and no deeper than a rock may lie, the same for the same seed; what each corner tells the shader fits the packed corner's bytes; and moss lies low and on the side away from the sun.
+// The four shapes of a loose rock (667), what stood as columns as broken masses (676), great outcrops in beds (684, CragBlocksTests): none dearer than its budget, no column a pipe, the forest island's rocks no dearer all told than they were before 667, every face turned outward, every foot under the ground on level land and on a slope and no deeper than a rock may lie, the same for the same seed; what each corner tells the shader fits the packed corner's bytes; and moss lies low and on the side away from the sun.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -22,6 +22,7 @@ public class RockFormTests
                 for (int seed = 0; seed < 40; seed++)
                 {
                     var size = RockLump.SizeOf(kind, Seeded.Unit(seed, 1), Seeded.Unit(seed, 2), Seeded.Unit(seed, 3));
+                    if (CragBlocks.Is(kind, size)) continue;
                     var up = new Vector3(ground(Vector2.zero) - ground(Vector2.right), 1f, ground(Vector2.zero) - ground(Vector2.up)).normalized;
                     var turn = Quaternion.FromToRotation(Vector3.up, Vector3.Lerp(Vector3.up, up, RockLump.TiltOf(kind)).normalized) * Quaternion.Euler(0f, 360f * Seeded.Unit(seed, 4), 0f);
                     var verts = new List<Vector3>();

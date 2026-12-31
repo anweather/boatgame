@@ -137,8 +137,9 @@ LooseRock RockClose(half3 rock, float3 p, float3 n, float3 faceN, float4 crust, 
     float mossy = knows.x + 0.3 * beside * knows.x + (g.middle.x - 0.5) * 0.5 * saturate(knows.x * 4.0) + ((g.small.x - 0.5) * 0.4 + (g.fine.x - 0.5) * 0.25) * saturate(knows.x * 4.0);
     float moss = smoothstep(0.3, 0.5 + 3.0 * pixel, mossy);
     half3 green = lerp(_FloorGreen.rgb * half3(0.34, 0.27, 0.24), _FloorGreen.rgb * half3(1.1, 0.8, 0.7), saturate(0.15 + 0.5 * g.fine.x + 0.45 * g.small.x + 0.25 * (m.y - 0.3)));
-    c = lerp(c, green, moss * 0.94);
-    lean = lerp(lean, g.small.yzw * 0.4 + g.fine.yzw * 0.4, moss);
+    float edge = 4.0 * moss * (1.0 - moss);
+    c = lerp(c * (1.0 - 0.5 * edge), green, moss * 0.94);
+    lean = lerp(lean, g.small.yzw * 0.4 + g.fine.yzw * 0.4, moss) - (g.middle.yzw * 0.45 + g.small.yzw * 0.3) * edge;
 
     float above = crust.w;
     r.wet = max((1.0 - dry) * smoothstep(0.4, 0.12, above + (g.middle.x - 0.5) * 0.3), smoothstep(0.85, 0.35, seaAbove + (g.middle.x - 0.5) * 0.4 + (g.broad.x - 0.5) * 0.3));

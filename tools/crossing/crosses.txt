@@ -1631,6 +1631,8 @@ LandPlan/CliffPlatform.cs
 LandPlan/CliffTide.cs
 LandPlan/CliffsHanded.cs
 LandPlan/ConvexRock.cs
+LandPlan/CragBlocks.cs
+LandPlan/CragFeet.cs
 LandPlan/Deep/DeepAirward.cs
 LandPlan/Deep/DeepBreath.cs
 LandPlan/Deep/DeepCurrents.cs
@@ -1721,6 +1723,7 @@ LandPlan/Gorge/RockPart.cs
 LandPlan/Gorge/RopeBridge.cs
 LandPlan/GravelFine.cs
 LandPlan/GravelStreams.cs
+LandPlan/GreatRocks.cs
 LandPlan/GridRows.cs
 LandPlan/GroundFar.cs
 LandPlan/GroundHere.cs

@@ -23,6 +23,8 @@ public static class IslandRocks
         public RockShape shape;
         public float own;
         public int first, count;
+        internal int seed;
+        internal CragTold told;
     }
 
     public sealed class Made
@@ -78,6 +80,7 @@ public static class IslandRocks
             if (plan.kind == IslandKind.Tall && plan.tall != null) InTheStream(plan, made, Ground, verts, tris);
             if (plan.villageRound > 0f) OnTheHeadlands(plan, made, stems, Ground, verts, tris);
             if (plan.made is ILeftByWater { Left: true } left) LeftByWater(plan, made, left.StonesLeft, stems, Ground, verts, tris);
+            GreatRocks.Lay(made, r => broken == null && plan.Places == null || GreatRocks.Stays(plan, laid.moved ? laid.ToPlan(r.at) : r.at, r.size, broken), Ground, verts, tris);
             RockWeathering.Weathered(plan, made, Ground, peak, weatherFrom.normalized);
             if (laid.moved)
             {
@@ -95,7 +98,7 @@ public static class IslandRocks
         made.tris = tris.ToArray();
         var faces = RockWeathering.FlatNormals(made.verts);
         made.normals = faces;
-        made.looks = plan.made != null ? RockWeathering.Looks(plan.made, made.rocks, made.verts.Length) : null;
+        made.looks = RockWeathering.Looks(plan, made.rocks, made.verts.Length);
         MeetsTheGround(made, weatherFrom.normalized, l => GroundAt(heights, n, step, plan.half, l));
         made.normals = RockWeathering.WornNormals(made, faces);
         made.colors = RockWeathering.Colours(plan, made, faces);
@@ -223,7 +226,7 @@ public static class IslandRocks
         for (int k = 0; k < made.rocks.Count; k++)
         {
             var r = made.rocks[k];
-            if (broken != null && broken(new Vector2(r.at.x, r.at.z)) || plan.Places != null && plan.Places.Clears(new Vector2(r.at.x, r.at.z), Mathf.Max(r.size.x, r.size.z) * 0.5f)) continue;
+            if (!GreatRocks.Stays(plan, r.at, r.size, broken)) continue;
             int first = kept.Count;
             for (int v = 0; v < r.count; v++)
             {
