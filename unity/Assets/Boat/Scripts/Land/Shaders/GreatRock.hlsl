@@ -57,14 +57,14 @@ GreatStone GreatRock(float4 tint, float4 more, float3 p, inout float3 n, float m
     float puddle = 0.0;
     [branch] if (tread > 0.02) puddle = tread * smoothstep(0.93, 0.985, n.y) * smoothstep(0.56, 0.68, Flat(p.xz * 1.3, 2.0)) * smoothstep(0.1, 0.5, more.w + 0.35);
     float wet = max(max(soak * (1.0 - 0.7 * moss), 0.55 * seeps), puddle);
-    c *= lerp(1.0, 0.45, wet);
+    c *= lerp(1.0, 0.45, wet) * (1.0 - 0.45 * tread * saturate(1.6 - 1.8 * more.x));
     c = lerp(c, green * (0.6 + 0.5 * speck), 0.92 * moss);
     leans *= lerp(0.45, 1.0, soft) * bare * (1.0 - moss) * (1.0 - abs(n.y));
     float2 pits = float2(grit - 0.5, speck - 0.5) * (0.16 * middling * (1.0 - 0.8 * tread));
     n = normalize(n - float3(abs(n.x) > abs(n.z) ? 0.0 : leans.x, leans.y, abs(n.x) > abs(n.z) ? leans.x : 0.0) + float3(pits.x, pits.y, -pits.x));
     n = normalize(lerp(n, float3(0.0, 1.0, 0.0), 0.93 * puddle));
     s.colour = c;
-    s.gloss = lerp(0.75, 1.0, puddle) * wet;
+    s.gloss = lerp(0.75 * (1.0 - 0.85 * tread), 0.45, puddle) * wet;
     s.sky = more.x * (1.0 - 0.55 * shade);
     return s;
 }

@@ -89,10 +89,10 @@ public sealed class OldFire
     {
         Vector3 Strays(int what) => new Vector3(U(k, what) - 0.5f, 0.5f * (U(k, what + 1) - 0.5f), U(k, what + 2) - 0.5f) * (0.16f * (to - from).magnitude);
         Vector3 one = Vector3.Lerp(from, to, 0.34f) + Strays(24), two = Vector3.Lerp(from, to, 0.68f) + Strays(27);
-        leant.Add(Stick(from, one, thick, k));
-        leant.Add(Stick(one, two, thick * 0.85f, k + 1));
-        leant.Add(Stick(two, to, thick * 0.66f, k + 2));
-        leant.Add(Stick(two, two + (to - two) * 0.45f + Strays(30) * 1.6f, thick * 0.4f, k + 3));
+        leant.Add(Stick(from, one, thick * 1.3f, k));
+        leant.Add(Stick(one, two, thick * 0.6f, k + 1));
+        leant.Add(Stick(two, to, thick * 0.28f, k + 2));
+        leant.Add(Stick(two, two + (to - two) * 0.45f + Strays(30) * 1.6f, thick * 0.24f, k + 3));
     }
 
     void Peats()

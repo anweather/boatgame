@@ -4,7 +4,7 @@ using UnityEngine;
 public static class OldFireShape
 {
     static readonly Color Ash = new(0.075f, 0.07f, 0.066f), Coal = new(0.018f, 0.016f, 0.015f), Page = new(0.3f, 0.235f, 0.15f), Heather = new(0.1f, 0.062f, 0.036f);
-    const float Plain = 3f;
+    const float Plain = 3f, Barked = 0.1f;
 
     public static void Into(RiverPieces.Piece piece, OldFire fire, Color rock, int level)
     {
@@ -17,9 +17,11 @@ public static class OldFireShape
             float sooty = RiverNoise.Ease(OldFire.Round + 0.05f, OldFire.Round - 0.09f, off.magnitude), keeps = 0.42f * (1f - 0.7f * sooty);
             piece.tint[k] = new Vector4(piece.tint[k].x * keeps, piece.tint[k].y * keeps, piece.tint[k].z * keeps, piece.tint[k].w);
         }
+        int from = piece.at.Count;
         foreach (var t in fire.laid) RiverStoneShape.Into(piece, t, 0);
         foreach (var t in fire.leant) RiverStoneShape.Into(piece, t, 0);
-        int from = piece.at.Count;
+        for (int k = from; k < piece.at.Count; k++) (piece.tint[k], piece.more[k]) = (new Vector4(piece.tint[k].x, piece.tint[k].y, 0f, piece.tint[k].w), new Vector4(piece.more[k].x, piece.more[k].y, 0f, Barked));
+        from = piece.at.Count;
         foreach (var t in fire.charred) RiverStoneShape.Into(piece, t, 0);
         for (int k = from; k < piece.at.Count; k++) (piece.tint[k], piece.more[k]) = (new Vector4(Coal.r, Coal.g, Coal.b, Plain), Vector4.zero);
         Ashes(piece, fire, 0.43f, 0.045f, Ash);
