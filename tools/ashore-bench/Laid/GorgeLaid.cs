@@ -126,7 +126,7 @@ public sealed class GorgeLaid
         for (int k = 0; k < fresh.Length; k++) made[fresh[k]] = done[k];
         if (System.Environment.GetEnvironmentVariable("BENCH_FEET_COUNT") == "1") System.Console.WriteLine(FeetEyes.Counted(whole, shown));
         var json = new StringBuilder("[");
-        foreach (var key in shown) json.Append(json.Length > 1 ? "," : "").Append($"{{\"id\":\"{Name(key)}\",\"rock\":{made[key].rock},\"turf\":{made[key].turf}}}");
+        foreach (var key in shown) json.Append(json.Length > 1 ? "," : "").Append($"{{\"id\":\"{Name(key)}\",\"rock\":{made[key].rock},\"turf\":{made[key].turf},\"worn\":{(BrokenCliffsStep.Wears(whole, key) ? "true" : "false")}}}");
         foreach (var key in whole.Chunks.At(0))
             if (!shown.Contains(key) && Core(key) is > 0 and var core) json.Append(json.Length > 1 ? "," : "").Append($"{{\"id\":\"{Name(key)}c\",\"rock\":{core},\"turf\":0,\"core\":true}}");
         return json.Append(']').ToString();
@@ -193,6 +193,11 @@ public sealed class GorgeLaid
     {
         var piece = BrokenCliffsStep.Work(island.plan, whole, key, out var c);
         Rock(Name(key), c.rock);
+        if (piece.rock.worn != null)
+        {
+            WornBin.Written(Path.Combine(folder, Name(key) + "w"), piece.rock);
+            File.WriteAllText(Path.Combine(folder, Name(key) + "w-upto.txt"), c.rock.curtain.ToString());
+        }
         if (!piece.Turfed) return (c.rock.tris.Length, 0);
         var t = new List<float>();
         foreach (var k in piece.turf ?? Array.Empty<GroundStep.Packed>()) t.AddRange(new[] { k.position.x, k.position.y, k.position.z, k.normal.x, k.normal.y, k.normal.z, k.color.r, k.color.g, k.color.b, k.color.a }.Concat(new float[12]));

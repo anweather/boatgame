@@ -30,7 +30,8 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         internal readonly List<CliffKey> on = new(), off = new();
         internal readonly List<(CliffKey key, Vector2 band)> bands = new();
         internal readonly List<CliffKey> faded = new();
-        internal Material rockLook, stoneLook;
+        internal Material rockLook, stoneLook, wornLook;
+        internal bool wears;
         internal MaterialPropertyBlock turfBlock, bandBlock;
         internal bool drawnNear = true;
         internal IEnumerator arriving;
@@ -102,10 +103,16 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     static Mesh MeshOf(string name, CliffPacked from, Vector3 lo, Vector3 hi)
     {
         var mesh = new Mesh { name = name, hideFlags = HideFlags.DontSave };
-        mesh.SetVertexBufferParams(from.corners.Length, Layout);
-        mesh.SetVertexBufferData(from.corners, 0, 0, from.corners.Length, 0, Quick);
-        Triangles(mesh, from.tris, from.corners.Length, lo, hi);
+        if (from.worn != null) Filled(mesh, from.worn, WornLayout, from.tris, lo, hi);
+        else Filled(mesh, from.corners, Layout, from.tris, lo, hi);
         return mesh;
+    }
+
+    static void Filled<T>(Mesh mesh, T[] corners, VertexAttributeDescriptor[] layout, ushort[] tris, Vector3 lo, Vector3 hi) where T : struct
+    {
+        mesh.SetVertexBufferParams(corners.Length, layout);
+        mesh.SetVertexBufferData(corners, 0, 0, corners.Length, 0, Quick);
+        Triangles(mesh, tris, corners.Length, lo, hi);
     }
 
     internal static Mesh StoneDrawn(CliffPiece.Part part) => MeshOf("Falling stone", new CliffPacked(part), -Vector3.one * 2f, Vector3.one * 2f);
@@ -144,7 +151,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         if (!from.rock.Empty)
         {
             shown.rockMesh = MeshOf("Broken cliff", from.rock, from.lo, from.hi);
-            shown.rock = RaisedIsland.Part(g.root.transform, "Cliff " + from.key, shown.rockMesh, g.rockLook);
+            shown.rock = RaisedIsland.Part(g.root.transform, "Cliff " + from.key, shown.rockMesh, RockLookOf(g, from.key));
             shown.rock.enabled = false;
             shown.rock.forceRenderingOff = !island.shown;
         }
@@ -247,6 +254,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         g.root = new GameObject("Broken cliffs") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
         g.root.transform.SetParent(island.root.transform, false);
         g.rockLook = LookOf(island.owner.brokenCliff, g);
+        MakeWorn(g);
         g.bandBlock = new MaterialPropertyBlock();
         double from = GameClock.WorkerSeconds;
         for (int k = 0; k < g.kept.Length; k++)
@@ -444,6 +452,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
                 continue;
             }
             Taken(g);
+            WearsNow(g);
             Fades(g);
             var from = eye.transform.position - island.root.transform.position;
             float away = Mathf.Max(Mathf.Abs(from.x), Mathf.Abs(from.z)) - island.plan.half;
@@ -566,6 +575,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             foreach (var key in g.on) Draw(g, key, true);
             foreach (var key in g.off)
                 if (g.dark.TryGetValue(key, out var dark)) dark.enabled = true;
+            WearsNow(g);
             Fades(g);
         }
         if (job.work != CliffWork.Stand) return;
@@ -591,7 +601,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             if (!g.shown.TryGetValue(key, out var shown) || shown.rock == null) continue;
             g.bandBlock.SetVector(BandId, new Vector4(band.x, band.y, 0f, 0f));
             shown.rock.SetPropertyBlock(band == RockFade.Whole ? null : g.bandBlock);
-            shown.rock.sharedMaterial = StandInFades.Of(g.rockLook, band != RockFade.Whole);
+            shown.rock.sharedMaterial = StandInFades.Of(RockLookOf(g, key), band != RockFade.Whole);
             if (shown.fading != (band != RockFade.Whole))
             {
                 shown.fading = !shown.fading;
@@ -605,7 +615,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             Draw(g, key, false);
             if (!g.shown.TryGetValue(key, out var shown) || shown.rock == null) continue;
             shown.rock.SetPropertyBlock(null);
-            shown.rock.sharedMaterial = g.rockLook;
+            shown.rock.sharedMaterial = RockLookOf(g, key);
         }
     }
 
@@ -748,6 +758,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         if (g.stones != null)
             foreach (var mesh in g.stones) RaisedIsland.Destroy(mesh);
         StandInFades.LetGo(g.rockLook);
+        DropWorn(g);
         ScarStones.LetGo(g.rockLook);
         RaisedIsland.Destroy(g.rockLook);
         RaisedIsland.Destroy(g.stoneLook);

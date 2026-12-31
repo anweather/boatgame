@@ -33,6 +33,7 @@ const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((
 }, 0);
 
 const CornerShade = { strength: 0.4, reach: 0.8 }, cornersShown = (o) => process.env.BENCH_NO_CORNERS !== '1' && !o.count && !o.light && !o.tally;
+const wornRock = (g, o) => g.worn && g.rock && !o.dark && process.env.BENCH_PLAIN_EDGES !== '1';
 const farOf = '\nfloat4 FarFrag(Varyings input) : SV_Target { return float4(distance(input.positionWS, _WorldSpaceCameraPos), 0.0, 0.0, 1.0); }\n';
 const passes = [
   ['land', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
@@ -73,6 +74,8 @@ const passes = [
   ['clifflayers', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_LAYERS']],
   ['cliffcalm', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_CALM']],
   ['cliffmasses', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_MASSES']],
+  ['cliffmassesworn', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_MASSES_WORN']],
+  ['gorgemassesworn', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_GMASSES_WORN']],
   ['gorgemasses', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_GMASSES']],
   ['cliffflows', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_FLOWS']],
   ['clifffeet', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_FEET']],
@@ -362,6 +365,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
       writeFileSync(join(folder, `${g.id}-dark.bin`), Buffer.from(wide.buffer));
     }
     if (g.rock) seq.lines.push(o.dark ? `mesh ${g.id} ${g.id}-dark.bin ${g.id}-tris.bin 3,4,4,4,4,4,4` : `mesh ${g.id} ${g.id}.bin ${g.id}-tris.bin 3,4,4`);
+    if (wornRock(g, o)) seq.lines.push(`mesh ${g.id}w ${g.id}w.bin ${g.id}w-tris.bin 3,4,4,4,4,4,4`);
     if (g.turf) seq.lines.push(`mesh ${g.id}t ${g.id}t.bin ${g.id}t-tris.bin 3,3,4,4,4,4`);
   }
   if (scene.gorge) for (const name of ['sheet', 'stream', 'mist', 'things']) seq.lines.push(`mesh gorge-${name} gorge-${name}.bin gorge-${name}-tris.bin ${name === 'mist' ? '3,4,2,4' : '3,3,4,2,4'}`);
@@ -505,7 +509,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     if (scene.gorge && !e.far) seq.step(pass('things'), reflects, { globals: { ...eye, ...scene.gorgeLook }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'gorge-things', count: scene.gorge.things } });
     if (scene.river && !e.far) seq.step(o.great ? 'riverhollowed' : o.torn ? 'riversprayed' : 'riverthings', reflects, { globals: { ...eye, _RiverClock: o.clock }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'river-things', count: scene.river.things } });
     for (const g of rocks) {
-      if (g.rock) seq.step(pass(scene.gorge ? (scene.gorgeLook._BenchMasses ? 'gorgemasses' : 'gorge') : scene.gorgeLook._BenchMasses ? 'cliffmasses' : scene.gorgeLook._RockFlowsLow ? 'cliffflows' : scene.gorgeLook._BenchCalm ? 'cliffcalm' : `cliff${scene.gorgeLook._RockLaid ? 'layers' : ''}${o.feet ? 'feet' : ''}`), reflects, { globals: { ...eye, ...scene.gorgeLook, ...e.told }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: g.id, count: g.rock } });
+      if (g.rock) seq.step(pass(scene.gorge ? (scene.gorgeLook._BenchMasses ? (wornRock(g, o) ? 'gorgemassesworn' : 'gorgemasses') : 'gorge') : scene.gorgeLook._BenchMasses ? (wornRock(g, o) ? 'cliffmassesworn' : 'cliffmasses') : scene.gorgeLook._RockFlowsLow ? 'cliffflows' : scene.gorgeLook._BenchCalm ? 'cliffcalm' : `cliff${scene.gorgeLook._RockLaid ? 'layers' : ''}${o.feet ? 'feet' : ''}`), reflects, { globals: { ...eye, _RockEdged: [34, 20, 0, 0], ...scene.gorgeLook, ...e.told }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: wornRock(g, o) ? `${g.id}w` : g.id, count: g.rock } });
       if (g.turf) seq.step(faced ? 'landfaced' : 'land', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${g.id}t`, count: g.turf } });
     }
     if (scene.stonesCount && !e.far) seq.step('land', reflects, { globals: { ...eye, _MadeLook: 0, _PathStonesHere: 1 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', cull: true, first: scene.groundCount, count: scene.stonesCount } });

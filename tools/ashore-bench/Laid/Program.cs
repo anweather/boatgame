@@ -82,6 +82,11 @@ public static class Program
             HomeMap.Said(int.Parse(args[1]), args[2]);
             return 0;
         }
+        if (args[0] == "rewear")
+        {
+            WornBin.Again(args[1]);
+            return 0;
+        }
         if (args[0] == "levels")
         {
             Levels.Said(args);

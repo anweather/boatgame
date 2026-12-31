@@ -337,11 +337,13 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     public static Handed Work(IslandPlan plan, IBrokenRock rock, CliffKey key, out CliffPiece piece)
     {
         piece = rock.Piece(key, out var solid);
-        var handed = new Handed { key = key, rock = new CliffPacked(piece.rock), solid = solid, lo = piece.lo, hi = piece.hi };
+        var handed = new Handed { key = key, rock = Wears(rock, key) ? CliffPacked.Worn(piece.rock, rock is JoinedRock ? c => c.way.a == 0 : null) : new CliffPacked(piece.rock), solid = solid, lo = piece.lo, hi = piece.hi };
         if (piece.core != null) handed.core = new CliffPacked(piece.core);
         if (!piece.ground.Empty) Turf(plan, piece.ground, handed);
         return handed;
     }
+
+    public static bool Wears(IBrokenRock rock, CliffKey key) => key.level == CliffKey.Finest && JoinedRock.LayersIn(rock)?.page.masses != null;
 
     static void Turf(IslandPlan plan, CliffPiece.Part ground, Handed into)
     {

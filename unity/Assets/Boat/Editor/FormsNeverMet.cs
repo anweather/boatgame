@@ -9,9 +9,9 @@ public static class FormsNeverMet
 
     public const string Paved = "_ROCK_PAVED", Coast = "SKY_COAST", Mountain = "SKY_MOUNTAIN";
 
-    public const string Cliff = "Boat/Broken Cliff", Land = "Boat/Land", Fades = "STAND_IN_FADES", DoorsRock = "_ROCK_COLUMNS", Streams = "GRAVEL_STREAMS";
+    public const string Cliff = "Boat/Broken Cliff", Land = "Boat/Land", Fades = "STAND_IN_FADES", DoorsRock = "_ROCK_COLUMNS", Streams = "GRAVEL_STREAMS", WornRock = "ROCK_WORN", CitysFace = "LAND_FACED";
 
-    static readonly string[] OtherThanPaved = { "_ROCK_COLUMNS", "_ROCK_LAYERS", "_ROCK_GORGE", "_ROCK_GORGE_LAYERS", "_ROCK_PEAK", "_ROCK_STEM", "_ROCK_POOLS", "_ROCK_FLOWS", "_ROCK_CALM", "_ROCK_FEET", "_ROCK_FEET_LAYERS", "_ROCK_MASSES", "_ROCK_GMASSES", Fades };
+    static readonly string[] OtherThanPaved = { "_ROCK_COLUMNS", "_ROCK_LAYERS", "_ROCK_GORGE", "_ROCK_GORGE_LAYERS", "_ROCK_PEAK", "_ROCK_STEM", "_ROCK_POOLS", "_ROCK_FLOWS", "_ROCK_CALM", "_ROCK_FEET", "_ROCK_FEET_LAYERS", "_ROCK_MASSES", "_ROCK_GMASSES", "_ROCK_MASSES_WORN", "_ROCK_GMASSES_WORN", Fades };
 
     static readonly string[] OfTheWholeSky = { "SKY_HIGH_CLOUDS", "SKY_CLEAR_EVENING", "SKY_NO_STRIPES" }, WholeSkies = { "SKY_ALL", "SKY_MIXED" };
 
@@ -41,6 +41,7 @@ public static class FormsNeverMet
         new() { name = "a broken cliff many in one draw while it fades", why = "only its loose stones are drawn many at once, and they never fade: a chunk that does is a mesh of its own (BrokenCliffsStep.Fades, StandInFades)", shader = Cliff, never = f => f.Contains(ManyInOneDraw) && f.Contains(Fades), off = new[] { ManyInOneDraw } },
         new() { name = "a broken cliff many in one draw in rock with no loose stones", why = "the Evening Door's cliffs alone have loose stones, and theirs is the rock in columns (DoorCliffs.Stones, BrokenCliffsStep.Painted)", shader = Cliff, where = DoorsRock, never = f => f.Contains(ManyInOneDraw) && !f.Contains(DoorsRock), off = new[] { ManyInOneDraw } },
         new() { name = "gravel by a stream where nothing lies near the eye", why = "a stream is put on the ground's near material alone (UnderfootStep.ByCells, StreamsShown.On)", shader = Land, never = f => f.Contains(Streams) && !f.Any(NearTheEye.Contains), off = new[] { Streams } },
+        new() { name = "loose rock with worn edges painted as the cliff city's face", why = "loose rock wears the land's own material or its worn copy (RocksStepWorn), and only the ground wears the copy with the city's face (FaceShown.Land)", shader = Land, never = f => f.Contains(WornRock) && f.Contains(CitysFace), off = new[] { CitysFace } },
     };
 
     static Rule Always(string word, string why) => new() { name = "a play build without " + word, why = why, never = f => !f.Contains(word), on = new[] { word } };

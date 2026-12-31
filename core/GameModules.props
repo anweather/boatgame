@@ -211,6 +211,8 @@
     <GameModuleFile Include="$(Game)LandPlan/CliffBlocks.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffCollapse.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffDistance.cs"                            Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/CliffEdges.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/CliffEdgesAgreed.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffFace.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffFeet.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffFeetSwitch.cs"                          Module="landplan" />
@@ -228,6 +230,7 @@
     <GameModuleFile Include="$(Game)LandPlan/CliffPiece.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffPieceCore.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffPieceWorn.cs"                           Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/CliffPlane.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffPlatform.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffSolid.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffStones.cs"                              Module="landplan" />

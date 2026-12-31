@@ -1633,7 +1633,10 @@ LandPlan/CliffJoints.cs
 LandPlan/CliffKey.cs
 LandPlan/CliffLayersSwitch.cs
 LandPlan/CliffLook.cs
+LandPlan/CliffEdges.cs
+LandPlan/CliffEdgesAgreed.cs
 LandPlan/CliffPacked.cs
+LandPlan/CliffPlane.cs
 LandPlan/CliffPlatform.cs
 LandPlan/CliffTide.cs
 LandPlan/CliffsHanded.cs

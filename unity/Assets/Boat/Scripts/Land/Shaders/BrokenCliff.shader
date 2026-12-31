@@ -27,6 +27,7 @@ Shader "Boat/Broken Cliff"
         [HideInInspector] _GorgeOld ("", Vector) = (0, 0, 0, 0)
         [HideInInspector] _GorgeDark ("", Vector) = (0, 0, 0, 0)
         [HideInInspector] _RockBand ("", Vector) = (0, 1, 0, 0)
+        [HideInInspector] _RockEdged ("", Vector) = (34, 20, 0, 0)
         [HideInInspector] _RockPlace ("", Vector) = (0, 0, 0, 0)
     }
     SubShader
@@ -38,6 +39,14 @@ Shader "Boat/Broken Cliff"
         #define _MAIN_LIGHT_SHADOWS_CASCADE 1
         #define _SHADOWS_SOFT 1
         #define AIR_LOOKS
+        #ifdef _ROCK_MASSES_WORN
+        #define _ROCK_MASSES 1
+        #define ROCK_WORN
+        #endif
+        #ifdef _ROCK_GMASSES_WORN
+        #define _ROCK_GMASSES 1
+        #define ROCK_WORN
+        #endif
         #ifdef _ROCK_STEM
         #define _ROCK_PEAK 1
         #endif
@@ -73,6 +82,9 @@ Shader "Boat/Broken Cliff"
         #include "PeakRock.hlsl"
         #endif
         #include "BrokenRock.hlsl"
+        #ifdef ROCK_WORN
+        #include "WornRock.hlsl"
+        #endif
         #ifdef _CLIFF_FEET
         #include "CliffFeet.hlsl"
         #endif
@@ -82,7 +94,7 @@ Shader "Boat/Broken Cliff"
 
         CBUFFER_START(UnityPerMaterial)
         float4 _RockOld, _RockDark, _RockFresh, _RockSoft, _RockTurf, _RockLawn, _RockLaid, _RockBedded, _RockParted, _RockLined, _RockWatered;
-        float4 _RockFlowsLow, _RockFlowsHigh, _RockFlowsWay, _RockFlowsWorn, _GorgeOld, _GorgeDark, _RockBand, _RockPlace;
+        float4 _RockFlowsLow, _RockFlowsHigh, _RockFlowsWay, _RockFlowsWorn, _GorgeOld, _GorgeDark, _RockBand, _RockPlace, _RockEdged;
         CBUFFER_END
 
         float _SeaLevel, _SeaUnder;
@@ -176,7 +188,7 @@ Shader "Boat/Broken Cliff"
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
-#pragma multi_compile_local _ _ROCK_COLUMNS _ROCK_LAYERS _ROCK_GORGE _ROCK_GORGE_LAYERS _ROCK_PEAK _ROCK_STEM _ROCK_FLOWS _ROCK_CALM _ROCK_FEET _ROCK_FEET_LAYERS _ROCK_POOLS _ROCK_MASSES _ROCK_GMASSES
+#pragma multi_compile_local _ _ROCK_COLUMNS _ROCK_LAYERS _ROCK_GORGE _ROCK_GORGE_LAYERS _ROCK_PEAK _ROCK_STEM _ROCK_FLOWS _ROCK_CALM _ROCK_FEET _ROCK_FEET_LAYERS _ROCK_POOLS _ROCK_MASSES _ROCK_GMASSES _ROCK_MASSES_WORN _ROCK_GMASSES_WORN
             #pragma multi_compile_fragment _ _ROCK_PLAIN
             #pragma shader_feature_local _ROCK_PAVED
             #pragma shader_feature_local_fragment _ROCK_PAVED_DEEP
@@ -197,6 +209,9 @@ Shader "Boat/Broken Cliff"
                 float4 way : TEXCOORD0;
                 #ifdef DARK_PLACES
                 DARK_CORNER
+                #endif
+                #ifdef ROCK_WORN
+                WORN_CORNER
                 #endif
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
@@ -224,6 +239,9 @@ Shader "Boat/Broken Cliff"
                 #ifdef _ROCK_PAVED
                 float edge : TEXCOORD10;
                 #endif
+                #ifdef ROCK_WORN
+                WORN_CARRIED(TEXCOORD11, TEXCOORD12, TEXCOORD13, TEXCOORD14, TEXCOORD15, TEXCOORD16, TEXCOORD17)
+                #endif
             };
 
             Varyings Vert(Attributes input)
@@ -236,6 +254,9 @@ Shader "Boat/Broken Cliff"
                 o.positionCS = TransformWorldToHClip(WorldBent(o.positionWS));
                 o.kind = input.look.rgb;
                 o.open = input.look.a;
+                #ifdef ROCK_WORN
+                WORN_CARRY(o, input)
+                #endif
                 #ifdef _CLIFF_FEET
                 o.share = input.way.w;
                 #endif
@@ -259,6 +280,14 @@ Shader "Boat/Broken Cliff"
                 StandInClip(input.positionCS.xy, _RockBand.xy);
                 float3 p = input.positionWS;
                 float3 n = normalize(input.normalWS);
+                #ifdef ROCK_WORN
+                float3 fromEye = p - _WorldSpaceCameraPos;
+                WornAt worn = WORN_CUT(input, fromEye, front);
+                float3 deeper = fromEye * (worn.into / length(fromEye));
+                bool turned = !front && worn.near > 0.5;
+                n = turned ? worn.n : normalize(n + worn.n);
+                front = front || turned;
+                #endif
                 #ifdef _ROCK_PEAK
                 float beds = PeakBeds(input.local, distance(p, _WorldSpaceCameraPos), input.kind.b, n);
                 #endif
@@ -268,6 +297,10 @@ Shader "Boat/Broken Cliff"
                 float inside = front ? 1.0 : InsideDark;
                 #endif
                 float footprint = max(length(ddx(input.local)), length(ddy(input.local)));
+                #ifdef ROCK_WORN
+                p += deeper;
+                input.local += deeper;
+                #endif
                 float lies = input.open * input.open;
                 float bed = input.kind.b;
                 float4 look = float4(input.kind.r, input.kind.g, bed > 0.375 && bed < 0.75 ? 1.0 : 0.0, bed > 0.75 ? 1.0 : bed > 0.125 && bed < 0.375 ? 0.5 : 0.0);
@@ -333,6 +366,9 @@ Shader "Boat/Broken Cliff"
                 #endif
                 #ifdef _ROCK_PEAK
                 PeakFloor(input.local, normalize(input.normalWS), input.kind.b, footprint, _RockOld.rgb, rock);
+                #endif
+                #ifdef ROCK_WORN
+                rock.colour *= 1.0 + (0.3 * worn.turned + 0.12 * worn.bitten) * (1.0 - rock.wet);
                 #endif
                 float3 bent = normalize(n - (rock.bump - n * dot(rock.bump, n)));
                 Light light = GetMainLight(TransformWorldToShadowCoord(p));
@@ -476,22 +512,47 @@ Shader "Boat/Broken Cliff"
             #pragma fragment Frag
             #pragma multi_compile_local_fragment _ STAND_IN_FADES
             #pragma multi_compile_instancing
+            #pragma multi_compile_local _ _ROCK_MASSES_WORN _ROCK_GMASSES_WORN
 
             struct Attributes
             {
                 float4 positionOS : POSITION;
+                #ifdef ROCK_WORN
+                WORN_CORNER
+                #endif
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
-            float4 Vert(Attributes input) : SV_POSITION
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                #ifdef ROCK_WORN
+                float3 local : TEXCOORD0;
+                float3 fromEye : TEXCOORD1;
+                WORN_CARRIED(TEXCOORD2, TEXCOORD3, TEXCOORD4, TEXCOORD5, TEXCOORD6, TEXCOORD7, TEXCOORD8)
+                #endif
+            };
+
+            Varyings Vert(Attributes input)
             {
                 UNITY_SETUP_INSTANCE_ID(input);
-                return TransformWorldToHClip(WorldBent(TransformObjectToWorld(input.positionOS.xyz)));
+                Varyings o;
+                float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                o.positionCS = TransformWorldToHClip(WorldBent(positionWS));
+                #ifdef ROCK_WORN
+                o.local = input.positionOS.xyz;
+                o.fromEye = positionWS - _WorldSpaceCameraPos;
+                WORN_CARRY(o, input)
+                #endif
+                return o;
             }
 
-            half4 Frag(float4 positionCS : SV_POSITION) : SV_Target
+            half4 Frag(Varyings input, bool front : SV_IsFrontFace) : SV_Target
             {
-                StandInClip(positionCS.xy, _RockBand.xy);
+                StandInClip(input.positionCS.xy, _RockBand.xy);
+                #ifdef ROCK_WORN
+                WORN_CUT(input, input.fromEye, front);
+                #endif
                 return 0;
             }
             ENDHLSL
@@ -508,11 +569,15 @@ Shader "Boat/Broken Cliff"
             #pragma fragment Frag
             #pragma multi_compile_local_fragment _ STAND_IN_FADES
             #pragma multi_compile_instancing
+            #pragma multi_compile_local _ _ROCK_MASSES_WORN _ROCK_GMASSES_WORN
 
             struct Attributes
             {
                 float4 positionOS : POSITION;
                 float4 way : TEXCOORD0;
+                #ifdef ROCK_WORN
+                WORN_CORNER
+                #endif
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -520,21 +585,37 @@ Shader "Boat/Broken Cliff"
             {
                 float4 positionCS : SV_POSITION;
                 float3 normalWS : TEXCOORD0;
+                #ifdef ROCK_WORN
+                float3 local : TEXCOORD1;
+                float3 fromEye : TEXCOORD2;
+                WORN_CARRIED(TEXCOORD3, TEXCOORD4, TEXCOORD5, TEXCOORD6, TEXCOORD7, TEXCOORD8, TEXCOORD9)
+                #endif
             };
 
             Varyings Vert(Attributes input)
             {
                 UNITY_SETUP_INSTANCE_ID(input);
                 Varyings o;
-                o.positionCS = TransformWorldToHClip(WorldBent(TransformObjectToWorld(input.positionOS.xyz)));
+                float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                o.positionCS = TransformWorldToHClip(WorldBent(positionWS));
                 o.normalWS = TransformObjectToWorldNormal(WayOf(input.way));
+                #ifdef ROCK_WORN
+                o.local = input.positionOS.xyz;
+                o.fromEye = positionWS - _WorldSpaceCameraPos;
+                WORN_CARRY(o, input)
+                #endif
                 return o;
             }
 
-            half4 Frag(Varyings input) : SV_Target
+            half4 Frag(Varyings input, bool front : SV_IsFrontFace) : SV_Target
             {
                 StandInClip(input.positionCS.xy, _RockBand.xy);
-                return half4(normalize(input.normalWS), 0.0);
+                float3 n = normalize(input.normalWS);
+                #ifdef ROCK_WORN
+                WornAt worn = WORN_CUT(input, input.fromEye, front);
+                n = !front && worn.near > 0.5 ? worn.n : normalize(n + worn.n);
+                #endif
+                return half4(n, 0.0);
             }
             ENDHLSL
         }
