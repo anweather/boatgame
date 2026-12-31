@@ -19,7 +19,8 @@ static const float GlowKeptUnderDeck = 1.0, GlowStripShare = 1.0;
 static const float GlowStripRise = 1.6, GlowStormDark = 0.5, GlowSheetShare = 0.45, GlowMeltsLater = 0.75, GlowMeltsFrom = 25000.0;
 static const float GlowMeltsTo = 58000.0;
 static const float3 DuskGrey = float3(0.024, 0.024, 0.045), DuskPink = float3(0.13, 0.055, 0.085), DuskCoral = float3(0.62, 0.17, 0.18), DuskGold = float3(0.42, 0.21, 0.07);
-static const float DuskThrough = 0.25, DuskBelow = -0.1, DuskAbove = 0.9, DuskAround = 0.45, DuskFoot = 0.12, DuskFarSide = 0.72, DuskGreyAbove = 2.1, DuskFades = 0.32, DuskWhole = 0.28, DuskGoldTill = 1.8;
+static const float DuskThrough = 0.25, DuskBelow = -0.1, DuskAbove = 0.9, DuskAround = 0.45, DuskFoot = 0.12, DuskFarSide = 0.72, DuskGreyAbove = 2.1,
+    DuskFades = 0.32, DuskWhole = 0.28, DuskGoldTill = 1.8;
 static const float GlowShadowSoft = 1.8, GlowShadowLow = 1.0, GlowShadowKm = 0.55, GlowTowardLater = 2.2, GlowHighTill = 3.2, GlowHighToward = 1.6, GlowHighSoft = 1.3;
 
 static const float GlowWestRise = 0.12, GlowEastRise = 0.2, GlowLineRise = 0.05, GlowHollowOpen = 0.55, GlowCrestFrom = 0.35, GlowCrestTo = 0.85;

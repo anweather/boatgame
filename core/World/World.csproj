@@ -662,6 +662,7 @@
     <Compile Include="$(Game)LandPlan/LightSkinLines.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/CliffPieceWorn.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/CliffPiece.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/CliffPieceCore.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/KnownTiles.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/HomesPalms.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/CliffOpen.cs" Link="Game/%(Filename)%(Extension)" />

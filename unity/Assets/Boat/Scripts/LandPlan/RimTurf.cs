@@ -103,23 +103,4 @@ public static class RimTurf
             else rock += 0.5f * ways[f].magnitude;
         return rock > turf ? turf : float.MaxValue;
     }
-
-    const float LeastOnAWall = 3f;
-
-    public static void DropTheSmall(int points, int[] tris, Vector3[] ways, bool[] turfs)
-    {
-        var up = new int[points];
-        for (int k = 0; k < points; k++) up[k] = k;
-        int Root(int k)
-        {
-            while (up[k] != k) k = up[k] = up[up[k]];
-            return k;
-        }
-        for (int k = 0; k < tris.Length; k++)
-            if (turfs[k / 3]) up[Root(tris[k])] = Root(tris[k - k % 3]);
-        var wide = new float[points];
-        for (int f = 0; f < turfs.Length; f++)
-            if (turfs[f]) wide[Root(tris[3 * f])] += 0.5f * ways[f].magnitude;
-        for (int f = 0; f < turfs.Length; f++) turfs[f] &= wide[Root(tris[3 * f])] >= LeastOnAWall;
-    }
 }

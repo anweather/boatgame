@@ -414,6 +414,7 @@ LandPlan/CliffHold.cs
 LandPlan/CliffMesh.cs
 LandPlan/CliffOpen.cs
 LandPlan/CliffPiece.cs
+LandPlan/CliffPieceCore.cs
 LandPlan/CliffSolid.cs
 LandPlan/CliffStones.cs
 LandPlan/CliffStream.cs
