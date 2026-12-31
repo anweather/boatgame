@@ -11,8 +11,8 @@ public sealed partial class GroundStep : RaisingStep
         public Bounds bounds;
         public DrawnTile[][] drawn;
         public Mesh[] solids;
-        public Mesh mesh, far, fine;
-        public Renderer farPart, finePart;
+        public Mesh mesh, far;
+        public Renderer farPart;
         public IJoinedDrawn joined;
         public System.Action letJoinedGo;
         public readonly List<Renderer> squareParts = new();
@@ -133,16 +133,11 @@ public sealed partial class GroundStep : RaisingStep
         foreach (var _ in InParts.Indexed(mesh, whole.tris, whole.bounds, turn)) yield return null;
     }
 
-    static DrawnTile SkinPacked(FineGround skin, Vector4[] looks, Vector4[] overs)
+    static DrawnTile SkinPacked(FineGround skin, FineSquare square, Vector4[] looks, Vector4[] overs)
     {
-        var tile = new DrawnTile { tris = skin.tris, bounds = Round(skin.verts) };
-        if (looks == null) tile.packed = new Packed[skin.verts.Length];
-        else tile.packedLooks = new PackedLooks[skin.verts.Length];
-        for (int k = 0; k < skin.verts.Length; k++)
-        {
-            if (looks == null) tile.packed[k] = new Packed { position = skin.verts[k], normal = skin.normals[k], color = skin.colors[k] };
-            else tile.packedLooks[k] = new PackedLooks { position = skin.verts[k], normal = skin.normals[k], color = skin.colors[k], look = looks[k], over = overs[k] };
-        }
+        var tile = new DrawnTile { tris = square.tris, bounds = new Bounds((square.lo + square.hi) * 0.5f, square.hi - square.lo), cells = square.cells };
+        if (looks == null) tile.packed = System.Array.ConvertAll(square.corners, c => new Packed { position = skin.verts[c], normal = skin.normals[c], color = skin.colors[c] });
+        else tile.packedLooks = System.Array.ConvertAll(square.corners, c => new PackedLooks { position = skin.verts[c], normal = skin.normals[c], color = skin.colors[c], look = looks[c], over = overs[c] });
         return tile;
     }
 
@@ -231,10 +226,11 @@ public sealed partial class GroundStep : RaisingStep
             g.mesh = Wide("Island");
             foreach (var _ in PackedInParts(g.mesh, new DrawnTile { packed = g.packed, packedLooks = g.packedLooks, tris = g.tris, bounds = g.bounds }, turn)) yield return null;
         }
-        var skin = g.skin != null ? new MadeAhead<DrawnTile>(1, 1, _ => SkinPacked(g.skin, g.skinLooks, g.skinOvers)) : null;
+        int fine = g.skinSquares?.Length ?? 0;
+        var skin = fine > 0 ? new MadeAhead<DrawnTile>(fine, TilesAhead, k => SkinPacked(g.skin, g.skinSquares[k], g.skinLooks, g.skinOvers)) : null;
         int cut = g.points?.Tiles ?? g.tiles?.Length ?? 0;
         var tiles = g.points != null ? new MadeAhead<GroundTiles.Tile>(cut, TilesAhead, g.points.TileOf) : null;
-        g.solids = new Mesh[(cut > 0 ? cut : 1) + (g.skin != null ? 1 : 0)];
+        g.solids = new Mesh[(cut > 0 ? cut : 1) + fine];
         if (cut == 0) g.solids[0] = g.mesh;
         for (int k = 0; k < cut; k++)
         {
@@ -250,16 +246,17 @@ public sealed partial class GroundStep : RaisingStep
             foreach (var _ in InParts.Indexed(solid, cutHere.tris, g.bounds, turn)) yield return null;
         }
         g.tiles = null;
-        if (g.skin != null)
+        for (int k = 0; k < fine; k++)
         {
             while (!skin.Ready) yield return null;
-            g.fine = Wide("Island, fine");
-            foreach (var _ in PackedInParts(g.fine, skin.Take(), turn)) yield return null;
-            var fine = RaisedIsland.Part(island.root.transform, "Ground, fine", g.fine, material);
-            island.near.Add(fine);
-            g.finePart = fine;
-            UnderfootStep.Ground(island, fine, g.fine, g.skinCells);
-            g.solids[^1] = g.fine;
+            var square = skin.Take();
+            var mesh = g.solids[g.solids.Length - fine + k] = Wide($"Island, fine {k + 1} of {fine}");
+            foreach (var _ in PackedInParts(mesh, square, turn)) yield return null;
+            var part = RaisedIsland.Part(island.root.transform, $"Ground, fine {k + 1}", mesh, material);
+            island.near.Add(part);
+            g.squareParts.Add(part);
+            UnderfootStep.Ground(island, part, mesh, square.cells);
+            island.Of<LandShownStep.Made>().Add(new LandLevels(System.Array.Empty<float>()) { lo = square.bounds.min, hi = square.bounds.max }, part, new[] { mesh }, null, null, true);
         }
         g.SkinHandedOver();
         g.packed = null;
@@ -385,9 +382,8 @@ public sealed partial class GroundStep : RaisingStep
         var g = island.Of<Made>();
         if (g.solids != null)
             foreach (var solid in g.solids)
-                if (solid != g.mesh && solid != g.fine) RaisedIsland.Destroy(solid);
+                if (solid != g.mesh) RaisedIsland.Destroy(solid);
         RaisedIsland.Destroy(g.mesh);
-        RaisedIsland.Destroy(g.fine);
         RaisedIsland.Destroy(g.far);
         g.letJoinedGo?.Invoke();
     }

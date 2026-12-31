@@ -2624,6 +2624,7 @@
     <GameModuleFile Include="$(Game)Look/FallenPalms.cs"                                  Module="look" />
     <GameModuleFile Include="$(Game)Look/FineBlocks.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/FineBlocksRead.cs"                               Module="look" />
+    <GameModuleFile Include="$(Game)Look/FineSquare.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/FireFlow.cs"                                     Module="look" />
     <GameModuleFile Include="$(Game)Look/FireFrames.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/FireRecipe.cs"                                   Module="look" />

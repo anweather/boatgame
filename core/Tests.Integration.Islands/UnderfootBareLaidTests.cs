@@ -37,9 +37,9 @@ public class UnderfootBareLaidTests
             var at = eye - new Vector3(plan.centre.x, 0f, plan.centre.y);
             var cells = UnderfootCells.Sort(island.verts, tris, UnderfootBare.Of(plan, GroundLookStep.Worked(plan, island.Of<GroundLookStep.Made>()).Any).Among(island.verts, island.normals, island.colors));
             var (all, near) = Within(at, island.verts, tris, cells);
-            if (g.skin != null)
+            foreach (var square in g.skinSquares ?? System.Array.Empty<FineSquare>())
             {
-                var (more, moreNear) = Within(at, g.skin.verts, g.skin.tris, g.skinCells);
+                var (more, moreNear) = Within(at, CornerPiece.Taken(g.skin.verts, square.corners), square.tris, square.cells);
                 (all, near) = (all + more, near + moreNear);
             }
             TestContext.Out.WriteLine($"{plan.kind} from {eye}: {near / all:P1} of the ground within {UnderfootNear.FloorTo} m by the near material");
