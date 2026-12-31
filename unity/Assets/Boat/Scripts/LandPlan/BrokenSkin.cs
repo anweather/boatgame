@@ -7,7 +7,7 @@ public struct StoneFace
 {
     public RockSide side;
     public byte young, tone;
-    public bool soft, scar, column, fresh, grit;
+    public bool soft, scar, column, fresh, grit, stone;
 }
 
 public sealed partial class BrokenSkin
@@ -390,6 +390,7 @@ public sealed partial class BrokenSkin
             bool tumbled = of.Tumbled(hit.x, hit.z);
             face.young = (byte)(old || of.stoned && !tumbled ? 0 : 1 + (stone.stone & 3));
             face.grit = of.stoned && !tumbled && n.y > (of.Faced ? GritBanks : GritLies);
+            face.stone = of.stoned && !face.grit;
             face.fresh = of.scars.Heaped(hit.x, hit.z);
             return;
         }

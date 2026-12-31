@@ -361,6 +361,7 @@
     <GameModuleFile Include="$(Game)LandPlan/GrownGroundLook.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GrownHome.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HeapBlocks.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/HeapShapes.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HeapsSwitch.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SkinShards.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsRested.cs"                       Module="landplan" />

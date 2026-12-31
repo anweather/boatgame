@@ -553,11 +553,11 @@ Faces/WhaleHeard.cs
 Far/FarCoarse.cs
 Far/FarGrown.cs
 Far/FarKeys.cs
+Far/FarRockEvened.cs
 Far/FarRockFiner.cs
 Far/FarSightRules.cs
 Far/FarSights.cs
 Far/FarSkyline.cs
-Far/FarRockEvened.cs
 Far/FarWoods.cs
 Far/FlatWorld.cs
 Far/ForestFar.cs
@@ -1740,6 +1740,7 @@ LandPlan/GroundPatch.cs
 LandPlan/GroundTiles.cs
 LandPlan/GrownForest.cs
 LandPlan/GrownGroundLook.cs
+LandPlan/HeapShapes.cs
 LandPlan/HeapsSwitch.cs
 LandPlan/HedgeGates.cs
 LandPlan/HedgeRuns.cs

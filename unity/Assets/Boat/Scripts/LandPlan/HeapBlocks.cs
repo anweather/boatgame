@@ -5,8 +5,9 @@ using UnityEngine;
 public static class HeapBlocks
 {
     public const float Square = 0.98f, GreatFrom = 0.95f, MostGreat = 0.46f, LeastSize = 0.27f, MostSize = 0.92f, RoundUnder = 2.1f;
-    const float WallSteep = 1.15f, Flush = 0.6f, WallNear = 1.2f, Apart = 0.36f, SunkLeast = 0.18f, SunkMore = 0.22f, TipsLeast = 0.1f, TipsMore = 0.6f, ShoreWide = 12f, BesideWays = 0.4f, BodyWide = 0.7f, TooHigh = 1.2f, SlopeOver = 0.5f;
-    const int Salt = 16920;
+    const float WallSteep = 1.15f, Flush = 0.6f, WallNear = 1.2f, Apart = 0.29f, SunkLeast = 0.18f, SunkMore = 0.22f, TipsLeast = 0.1f, TipsMore = 0.6f, ShoreWide = 12f, BesideWays = 0.4f, BodyWide = 0.7f, TooHigh = 1.2f, SlopeOver = 0.5f;
+    const float NestsFrom = 0.5f, NestsBy = 2.6f, Nest = 2.7f, Gathers = 0.36f, LeastFall = 0.12f, StopsWithin = 1.7f, LeeOf = 1.2f;
+    const int Salt = 16920, Strays = 2;
 
     static readonly Vector2[] ways = { new(1f, 0f), new(0.7f, 0.7f), new(0f, 1f), new(-0.7f, 0.7f), new(-1f, 0f), new(-0.7f, -0.7f), new(0f, -1f), new(0.7f, -0.7f) };
     static readonly float[] looks = { 2f, 4.5f, 8f, 13f };
@@ -33,8 +34,26 @@ public static class HeapBlocks
     static float Crowd(BrokenCliffs of, float x, float z)
     {
         if (of.scars.Heaped(x, z)) return 1f;
-        float patch = BrokenCliffs.Noise(x / 11f, z / 11f, 61) + 0.6f * BrokenCliffs.Noise(x / 4.3f, z / 4.3f, 62);
-        return Mathf.Clamp01(0.85f + 1.1f * patch) * (of.Grown(x, z) ? 0.8f : 1f);
+        float nest = 0.7f * BrokenCliffs.Noise(x / 11f, z / 11f, 61) + 0.8f * BrokenCliffs.Noise(x / 3.1f, z / 3.1f, 62);
+        return Mathf.Clamp01(NestsFrom + NestsBy * nest + Stopped(of, x, z)) * (of.Grown(x, z) ? 0.8f : 1f);
+    }
+
+    static float Stopped(BrokenCliffs of, float x, float z)
+    {
+        float held = 0f;
+        int i = Mathf.FloorToInt(x / CliffStones.Square), j = Mathf.FloorToInt(z / CliffStones.Square);
+        for (int b = j - 1; b <= j + 1; b++)
+            for (int a = i - 1; a <= i + 1; a++)
+            {
+                var g = CliffStones.Big(of, a, b);
+                var down = new Vector2(g.up.x, g.up.z);
+                if (g.size < GreatFrom || down.magnitude < LeastFall) continue;
+                var off = new Vector2(x - g.at.x, z - g.at.z);
+                float past = off.magnitude - 0.8f * g.size, above = -Vector2.Dot(off.normalized, down.normalized);
+                if (above > 0.35f) held = Mathf.Max(held, 1f - past / StopsWithin);
+                else if (above < -0.35f) held = Mathf.Min(held, past / (LeeOf * g.size) - 1f);
+            }
+        return held;
     }
 
     public static bool Great(float outward, bool fan, float pick, float big, out float size)
@@ -49,18 +68,28 @@ public static class HeapBlocks
         return pick < Mathf.Lerp(0.95f, 0.5f, outward) * Mathf.Lerp(0.4f, 1f, Crowd(of, x, z));
     }
 
+    static (float x, float z) Nested(BrokenCliffs of, float x, float z)
+    {
+        if (of.Tumbled(x, z)) return (x, z);
+        int a = Mathf.FloorToInt(x / Nest), b = Mathf.FloorToInt(z / Nest);
+        float To(int k, int cell) => (cell + 0.2f + 0.6f * Seeded.Unit(of.seed, a, b, Salt + k)) * Nest;
+        return (Mathf.Lerp(x, To(40, a), Gathers), Mathf.Lerp(z, To(41, b), Gathers));
+    }
+
     static bool Middling(BrokenCliffs of, int i, int j, out float x, out float z, out float y, out float size)
     {
         float U(int k) => Seeded.Unit(of.seed, i, j, Salt + k);
         y = 0f;
-        (x, z) = ((i + U(1)) * Square, (j + U(2)) * Square);
+        (x, z) = Nested(of, (i + U(1)) * Square, (j + U(2)) * Square);
         size = 0f;
         if (!of.InHole(x, z) && (of.Drawn(x, z) > 0.6f || !of.HoleWithin(x - ShoreWide, z - ShoreWide, x + ShoreWide, z + ShoreWide))) return false;
         float pick = U(3), crowd = of.Drawn(x, z) < RoundUnder ? 1f : Crowd(of, x, z), big = U(4);
         if (pick > 0.95f * crowd || !Lies(of, x, z, out y, out bool fan) || !fan && pick > 0.4f * crowd) return false;
-        size = Mathf.Min(MostSize, LeastSize + (0.3f + 0.42f * (fan ? Outward(of, x, z, y) : 1f)) * Mathf.Lerp(big * big * big, big, of.Tumbled(x, z) ? 0.7f : 0.45f));
+        size = Mathf.Min(MostSize, LeastSize + (of.Tumbled(x, z) ? 0.3f + 0.42f * Far(of, x, z, y, fan) : 0.4f + 0.4f * Far(of, x, z, y, fan)) * Mathf.Lerp(big * big * big * big, big, of.Tumbled(x, z) ? 0.7f : 0.2f));
         return true;
     }
+
+    static float Far(BrokenCliffs of, float x, float z, float y, bool fan) => fan ? Outward(of, x, z, y) : 1f;
 
     static CliffStone Laid(BrokenCliffs of, int i, int j)
     {
@@ -85,8 +114,8 @@ public static class HeapBlocks
 
     static bool Crowded(BrokenCliffs of, int i, int j, in CliffStone s)
     {
-        for (int b = j - 1; b <= j + 1; b++)
-            for (int a = i - 1; a <= i + 1; a++)
+        for (int b = j - Strays; b <= j + Strays; b++)
+            for (int a = i - Strays; a <= i + Strays; a++)
                 if ((a != i || b != j) && At(of, a, b) is { size: > 0f } o && (o.size > s.size || o.size == s.size && (b < j || b == j && a < i)) && new Vector2(o.at.x - s.at.x, o.at.z - s.at.z).sqrMagnitude < Apart * Apart * (s.size + o.size) * (s.size + o.size)) return true;
         return false;
     }
@@ -110,8 +139,8 @@ public static class HeapBlocks
     public static List<CliffStone> Near(BrokenCliffs of, float x0, float z0, float x1, float z1, List<CliffStone> great)
     {
         var laid = new List<CliffStone>();
-        for (int j = Mathf.FloorToInt(z0 / Square); j <= Mathf.FloorToInt(z1 / Square); j++)
-            for (int i = Mathf.FloorToInt(x0 / Square); i <= Mathf.FloorToInt(x1 / Square); i++)
+        for (int j = Mathf.FloorToInt(z0 / Square) - 1; j <= Mathf.FloorToInt(z1 / Square) + 1; j++)
+            for (int i = Mathf.FloorToInt(x0 / Square) - 1; i <= Mathf.FloorToInt(x1 / Square) + 1; i++)
             {
                 var s = At(of, i, j);
                 if (s.size > 0f && s.at.x >= x0 && s.at.x < x1 && s.at.z >= z0 && s.at.z < z1 && !Under(s, great) && !Crowded(of, i, j, s)) laid.Add(s);
