@@ -513,9 +513,12 @@ public static class SeaInputs
                 any |= f != 1f;
             }
         }
-        Global("_SeaCalmBy", by);
+        float highUp = any ? CalmShown.FromHigh(Number("eye", 1.7f)) : 0f;
+        var softened = new Vector4[samples];
+        if (highUp > 0f) CalmShown.Soften(by, softened, highUp * CalmShown.SoftestSeconds / step);
+        Global("_SeaCalmBy", highUp > 0f ? softened : by);
         Global("_SeaCalm", since, 1f / step, 1f / frontSpeed, any ? 1f : 0f);
-        Global("_SeaCalmWay", way.x, way.y, 0f, 0f);
+        Global("_SeaCalmWay", way.x, way.y, by[Mathf.Clamp((int)(since / step), 0, samples - 1)].x, highUp);
         int at = Mathf.Clamp((int)(since / step), 0, samples - 2);
         return (any ? Mathf.Lerp(by[at].y, by[at + 1].y, since / step - at) : 0f, any);
     }

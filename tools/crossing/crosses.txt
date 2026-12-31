@@ -1695,7 +1695,9 @@ LandPlan/FireMeets.cs
 LandPlan/FlatFaces.cs
 LandPlan/FlowPast.cs
 LandPlan/ForestCliffs.cs
+LandPlan/ForestHeaps.cs
 LandPlan/ForestLaying.cs
+LandPlan/ForestStood.cs
 LandPlan/ForestTrees.cs
 LandPlan/FreshScar.cs
 LandPlan/Gorge/BridgeCrew.cs

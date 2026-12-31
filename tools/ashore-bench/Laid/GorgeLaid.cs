@@ -1,4 +1,5 @@
 // The broken cliffs of a made island written for bench.mjs (--cliffs): their rock at the finenesses the eye would be shown, or no finer than BENCH_CLIFFS_AT, and their turf; and with --gorge the worn gorge's (#203), with its water, its spray and its bridge.
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -192,9 +193,10 @@ public sealed class GorgeLaid
     {
         var piece = BrokenCliffsStep.Work(island.plan, whole, key, out var c);
         Rock(Name(key), c.rock);
-        if (!piece.Turfed || piece.madeTurf == null) return (c.rock.tris.Length, 0);
+        if (!piece.Turfed) return (c.rock.tris.Length, 0);
         var t = new List<float>();
-        foreach (var k in piece.madeTurf) t.AddRange(new[] { k.position.x, k.position.y, k.position.z, k.normal.x, k.normal.y, k.normal.z, k.color.r, k.color.g, k.color.b, k.color.a, k.look.x, k.look.y, k.look.z, k.look.w, k.over.x, k.over.y, k.over.z, k.over.w, 0f, 0f, 0f, 0f });
+        foreach (var k in piece.turf ?? Array.Empty<GroundStep.Packed>()) t.AddRange(new[] { k.position.x, k.position.y, k.position.z, k.normal.x, k.normal.y, k.normal.z, k.color.r, k.color.g, k.color.b, k.color.a }.Concat(new float[12]));
+        foreach (var k in piece.madeTurf ?? Array.Empty<GroundStep.PackedLooks>()) t.AddRange(new[] { k.position.x, k.position.y, k.position.z, k.normal.x, k.normal.y, k.normal.z, k.color.r, k.color.g, k.color.b, k.color.a, k.look.x, k.look.y, k.look.z, k.look.w, k.over.x, k.over.y, k.over.z, k.over.w, 0f, 0f, 0f, 0f });
         Bytes.Write(Path.Combine(folder, Name(key) + "t.bin"), t);
         Bytes.Write(Path.Combine(folder, Name(key) + "t-tris.bin"), System.Array.ConvertAll(piece.turfTris, x => (int)x));
         return (c.rock.tris.Length, piece.turfTris.Length);

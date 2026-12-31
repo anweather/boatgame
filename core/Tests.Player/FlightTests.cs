@@ -114,6 +114,40 @@ public class FlightTests
         Assert.LessOrEqual(Flight.BankMost, 8f);
     }
 
+    static float Cliff(Vector2 p) => p.x > 100f ? Flight.ClearsUnraised(90f + 0.2f * (p.x - 100f)) : float.NegativeInfinity;
+
+    [TestCase(60f)]
+    [TestCase(Flight.Top)]
+    [TestCase(Flight.Top * Flight.BoostBy)]
+    public void AnIslandNotRaisedYetIsFlownOverAndNeverInto(float pace)
+    {
+        const float dt = 1f / 60f;
+        var at = new Vector3(0f, 10f, 0f);
+        float highest = 0f;
+        for (float t = 0f; t < 8f; t += dt)
+        {
+            var was = at;
+            at = Flight.OverUnraised(at, at + Vector3.right * (pace * dt), Cliff, dt);
+            Assert.GreaterOrEqual(at.y, Cliff(new Vector2(at.x, at.z)) - 1e-3f, $"at {at}, {t:0.00} s");
+            Assert.LessOrEqual((at - was).magnitude, 2.3f * Mathf.Max(pace, Flight.ClimbsAtLeast) * dt, "carried up, never thrown");
+            highest = Mathf.Max(highest, at.y);
+        }
+        Assert.Greater(at.x, 200f, "and it goes on over the top");
+        Assert.Greater(highest, 90f);
+    }
+
+    [Test]
+    public void WhoIsInsideAsTheLandIsKnownIsCarriedOutAndTheOpenSeaIsLeftAlone()
+    {
+        const float dt = 1f / 60f;
+        var at = new Vector3(150f, 5f, 0f);
+        for (float t = 0f; t < 1f; t += dt) at = Flight.OverUnraised(at, at, Cliff, dt);
+        Assert.AreEqual(Cliff(new Vector2(150f, 0f)), at.y, 1e-2f);
+        var sea = new Vector3(0f, 3f, 0f);
+        Near(new Vector3(5f, -2f, 1f), Flight.OverUnraised(sea, new Vector3(5f, -2f, 1f), Cliff, dt));
+        Assert.AreEqual(float.NegativeInfinity, Flight.ClearsUnraised(-8f), "the sea's bed carries nobody");
+    }
+
     static float Along(float over, System.Func<Vector2, float> ground, float seconds, out float slowest)
     {
         const float dt = 1f / 60f;
