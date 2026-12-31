@@ -122,6 +122,8 @@ from above, with `--set _BeachLook=1,0,0,0`, for the sea here is laid too coarse
 <key>,<key> - --cliffs --layers --old-land` counts the trees, triangles and milliseconds of each far shape beside the raised island; `ashorelaid.dll far-heaps
 unity/Assets/Boat/Scripts/LandPlan/PlantedHeaps.cs` finds the far crowns' heaps anew after a tree's shape changed. Since 643 `~far` draws none of the island's own broken rock; before, it did.
 
+`ashorelaid.dll far-rocks <folder> <seed> <key>,<key> - --cliffs --layers -old-land [--each]` holds an island's lone rocks alone to its far shape: their outline in dots at 2.2 km from eight sides, how wide three quarters up,
+the worker's milliseconds; `list` for the keys lists the world's islands (657). The switch is `-old-land`, one dash; what the island itself has is kept in the folder.
 `node tools/ashore-bench/far-near.mjs <folder> [--island <key>] [--sides 0,180] [--judge]` draws both from 2.2 km in three lights and fails when 21 patches' colours or the outline part (`far_near.py`; its limits are home's;
 `--judge` measures what is drawn already). The largest made islands cannot be drawn: the game lets their grid go.
 

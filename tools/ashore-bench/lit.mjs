@@ -10,7 +10,7 @@ const grass = { kind: 13, swaps: [['return half4(Aired(c * lit + through, input.
 export const Lit = {
   cut, palm: { ...cut, kind: 11 }, land, landfoot: land, grass, grassfoot: grass,
   tree: { kind: 12, swaps: [['return half4(Aired(albedo * lit + glint + through, p), 1.0);', gives('albedo * lit + glint + through', 'albedo', 'p', '_BenchKind + (input.leaf.x > 0.0 ? 0.0 : 3.0)')]] },
-  farisland: { kind: 23, swaps: [['return half4(AiredToward(DulledFar(input.color.rgb * lit + input.through * sunHere, input.trueWS, 1.0 - input.color.a), input.trueWS), _FarLeft);', gives('input.color.rgb * lit + input.through * sunHere', 'input.color.rgb', 'input.trueWS')]] },
+  farisland: { kind: 23, swaps: [['return half4(AiredToward(DulledFar(input.color.rgb * lit + input.through.rgb * sunHere, input.trueWS, 1.0 - input.color.a), input.trueWS), input.through.a);', gives('input.color.rgb * lit + input.through.rgb * sunHere', 'input.color.rgb', 'input.trueWS')]] },
 };
 const Names = { 10: 'cut leaves', 11: 'palm fronds', 12: 'solid leaves', 13: 'grass blades', 15: 'wood', 20: 'bare ground', 21: 'meadow ground', 22: 'rock', 23: 'far shape' };
 

@@ -18,6 +18,7 @@ public static class ForestFar
         public int[] tris, things;
         public int standing;
         public int[] crownOf;
+        public float[] goesAt;
         public float highest;
         public Vector4[] was;
         public Vector3[] wasNormals;
@@ -69,7 +70,7 @@ public static class ForestFar
     {
         public Vector3 tip;
         public float crown, dip, stem;
-        public bool round, stone;
+        public bool round, stone, palm;
         public IslandSeen.Heap[] heaps;
         public Color leaf, bark;
     }
@@ -155,12 +156,18 @@ public static class ForestFar
             for (int i = 0; i < n - 1; i++)
             {
                 int a = j * n + i, b = a + 1, c = a + n, e = c + 1;
-                if (heights[a] <= dryFrom && heights[b] <= dryFrom && heights[c] <= dryFrom && heights[e] <= dryFrom) continue;
-                tris.Add(a); tris.Add(c); tris.Add(b);
-                tris.Add(b); tris.Add(c); tris.Add(e);
+                if (heights[b] > dryFrom || heights[c] > dryFrom || heights[a] > dryFrom) Add(a, c, b);
+                if (heights[b] > dryFrom || heights[c] > dryFrom || heights[e] > dryFrom) Add(b, c, e);
             }
         s.tris = tris.ToArray();
         return s;
+
+        void Add(int one, int two, int three)
+        {
+            tris.Add(one);
+            tris.Add(two);
+            tris.Add(three);
+        }
     }
 
     static Color ColourAt(IslandSeen plan, Vector3 local, float ground, float top, float rock, float ashore, float up)

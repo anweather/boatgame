@@ -24,8 +24,9 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
     {
         public readonly Vector3 top;
         public readonly float half, deep;
+        public readonly Vector3[] corners;
 
-        public Heap(Vector3 top, float half, float deep) => (this.top, this.half, this.deep) = (top, half, deep);
+        public Heap(Vector3 top, float half, float deep, Vector3[] corners = null) => (this.top, this.half, this.deep, this.corners) = (top, half, deep, corners);
     }
 
     public struct Palm
@@ -97,6 +98,8 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
     public Color MadeFar(Vector2 local, float mottle) => Plan.MadeFar(this, local, mottle);
 
     public float RockShare(Vector2 local) => Plan.RockShare(this, local);
+
+    public Vector2 RockAside(Vector2 local) => Plan.RockAside(this, local);
 
     public Color RockFar(Vector2 local, Color ground) => Plan.RockFar(this, local, ground);
 
@@ -203,6 +206,7 @@ public interface IIslandsSeen
     IslandSeen Moved(IslandSeen island, Vector2 by);
     Color MadeFar(IslandSeen island, Vector2 local, float mottle);
     float RockShare(IslandSeen island, Vector2 local) => 0f;
+    Vector2 RockAside(IslandSeen island, Vector2 local) => Vector2.zero;
     Color RockFar(IslandSeen island, Vector2 local, Color ground) => ground;
     bool OwnGround(IslandSeen island);
     Color[] GroundColours(IslandSeen island, int worldSeed, float[] heights, float[] rock, float[] cover, int n, float step);

@@ -36,7 +36,12 @@ public static class CliffsHanded
 
     public static void SeenBy(FromAfar by) => System.Threading.Volatile.Write(ref answers, new Answers { asked = answers.asked, seen = by });
 
-    public static void LookedAtFromAfar(IslandPlan plan, int worldSeed) => plan.rockAfar?.Look(() => System.Threading.Volatile.Read(ref answers).seen?.Invoke(plan, worldSeed));
+    public static void LookedAtFromAfar(IslandPlan plan, int worldSeed)
+    {
+        if (plan.rockAfar is not { } rock) return;
+        rock.Look(() => System.Threading.Volatile.Read(ref answers).seen?.Invoke(plan, worldSeed));
+        if (!plan.coarse && !plan.outline) rock.Tell(plan, worldSeed);
+    }
 
     public static CliffsAsked Of(IslandPlan plan, int worldSeed, float[] heights, int n, float step, List<Vector2> trees, List<Vector2> palms) => System.Threading.Volatile.Read(ref answers).asked?.Invoke(plan, worldSeed, heights, n, step, trees, palms);
 }
