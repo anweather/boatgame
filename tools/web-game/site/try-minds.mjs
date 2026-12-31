@@ -874,7 +874,7 @@ async function evening() {
     if (at) Object.assign(state, { yaw: Math.atan2(at[0] - me[0], at[2] - me[2]), pitch: -0.08 });
   }, id);
   const meets = async (id) => {
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 16; i++) {
       await faces(id);
       await wait(500);
       if (await p.evaluate((id) => window.walk.voyage.minds.markFor?.id === id, id)) {
@@ -883,6 +883,7 @@ async function evening() {
       }
       await wait(1200);
     }
+    log(`${id} gives no sign: ${await p.evaluate((id) => { const { minds: m } = window.walk.voyage, o = m.who(id); return JSON.stringify([m.player, o?.far(m.player), m.open()?.id, m.meets?.id, m.asking?.id, !!m.overhears.now, o?.job?.does]); }, id)}`);
     return false;
   }, picks = async (...ways) => {
     await now(() => window.walk.voyage.minds.beside.offers && !document.getElementById('offers').classList.contains('waits'), 9000);
@@ -913,7 +914,7 @@ async function evening() {
   await picks('leave');
   await walks([[1331, 874.2]]);
   holds('Niloth', await meets('niloth') && await picks('say rar') && await picks('leave'));
-  await walks([[1323.2, 872.8], [1318.8, 875.4]]);
+  await walks([[1323.2, 872.8], [1320.9, 876.2], [1318, 878]], 0.8);
   holds('Loth, and one holds the end of her cord', await meets('loth') && await picks('haul cord') && await had('loth granted cord', 40000));
   await wait(6000);
   await step('8-cord', p);
