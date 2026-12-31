@@ -1,0 +1,97 @@
+// The list of deeds: what somebody could do at this moment (dealt) and what the player could do next (mayDo), made by the game from what is there; and the gate every answer passes (passes): a deed that was not dealt, a line that is too long or says what nobody here says, is refused, and the three things by the player's thumb are put right. No mind does anything that is not made here. No browser, no server.
+export const Deeds = ['walk', 'look', 'point', 'take', 'give', 'haul', 'row', 'sit', 'wait', 'come', 'stay', 'say', 'nothing'];
+export const Does = ['say', 'come', 'stay', 'haul', 'give', 'sit', 'row', 'point', 'leave'];
+export const Words = 12, Letters = 90, Label = 34, Typed = 200;
+const Never = /\b(assistant|language model|chatbot|as an? ai|claude|anthropic|openai|gpt|prompt|quests?|side quest|level up|xp|hit ?points|game master|npc|happy to help|glad to help|how can i (help|assist)|feel free|certainly|absolutely|great question|sorry to hear|password|https?|www)\b|[<>{}[\]@#*_=\\|]|\d{3,}/i;
+const Beside = { come: 'Come with me.', stay: 'Wait here.', leave: 'Not now.', sit: 'Sit down here', row: 'You steer.', haul: { mast: 'Take an end', line: 'Haul the line' }, give: 'Give it away', point: 'Look there!' };
+
+export const wordsIn = (text) => text.split(/\s+/).filter(Boolean).length;
+export const cleaned = (text, most) => String(text ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, ' ').replace(/[\u2013\u2014]/g, ', ').replace(/\s+/g, ' ').trim().slice(0, most);
+const same = (all, deed, thing) => all.some((d) => d.deed === deed && d.with === thing);
+
+export function dealt(m, world) {
+  const out = [], put = (deed, thing, told) => out.push({ deed, with: thing, told }), crew = m.is === 'crew';
+  put('nothing', '', 'nothing: go on with what you do');
+  put('say', '', 'only say something');
+  put('look', 'you', 'look at the player');
+  if (m.want?.at && m.want.at !== m.place && world.sails(m.want.at)) put('look', m.want.at, `look over at ${world.called(m.want.at)}`);
+  for (const p of m.seen ?? []) put('point', p, `point at ${world.called(p)}`);
+  for (const t of m.near ?? []) {
+    put('point', t, `point at ${world.called(t)}`);
+    put('look', t, `look at ${world.called(t)}`);
+    if (m.legs && !m.afloat && t !== 'sea') put('walk', t, `walk over to ${world.called(t)}`);
+  }
+  if (m.held) put('take', m.held, `take ${world.called(m.held)}, which the player holds out to you`);
+  if (m.holds) put('give', m.holds, `give the player ${world.called(m.holds)}`);
+  if (!m.sits) put('sit', '', 'sit down');
+  put('wait', '', 'stay as you are and wait');
+  if (m.spoken) put('walk', 'away', 'turn away and leave them standing');
+  if (!crew) return out;
+  if (m.near?.includes('mast') && !m.afloat) put('haul', 'mast', 'take the free end of the long mast');
+  if (m.near?.includes('line') && !m.afloat) put('haul', 'line', 'haul the lantern line down at its post');
+  if (m.afloat && m.sail === 'up') put('row', 'oar', 'take the steering oar and steer');
+  if (m.afloat && m.sail !== 'up') put('row', 'oars', 'take the oars and row');
+  if (!m.afloat && !m.comes) put('come', '', 'come along with the player from now on');
+  if (!m.afloat && m.comes) put('stay', '', 'stay here and let the player go on alone');
+  return out;
+}
+
+export function mayDo(m, world) {
+  const out = [], put = (does, thing, told) => out.push({ do: does, with: thing, told }), crew = m.is === 'crew';
+  if (m.held) put('give', m.held, `give you ${world.called(m.held)}`);
+  if (crew && !m.afloat && !m.comes) put('come', '', 'ask you to come along');
+  if (crew && !m.afloat && m.near?.includes('mast')) put('haul', 'mast', 'take one end of the long mast with you');
+  if (crew && !m.afloat && m.near?.includes('line')) put('haul', 'line', 'have you haul the line down, to hang a lantern themselves');
+  if (crew && m.afloat && m.sail === 'up') put('row', m.steers ? 'back' : 'oar', m.steers ? 'take the steering oar back from you' : 'have you take the steering oar');
+  if (!m.afloat && !m.together) put('sit', '', 'sit down with you for a while');
+  for (const p of (m.seen ?? []).slice(0, 2)) put('point', p, `point at ${world.called(p)}`);
+  if (crew && !m.afloat && m.comes) put('stay', '', 'ask you to wait here');
+  if (!out.length) put('point', m.near?.[0] ?? 'sea', 'point at something near by');
+  put('leave', '', 'leave you be');
+  return out;
+}
+
+export function defaultLabel({ do: does, with: thing }) {
+  if (does === 'row' && thing === 'back') return 'I steer again.';
+  const l = Beside[does];
+  return typeof l === 'string' ? l : (l?.[thing] ?? 'Hm.');
+}
+
+export const fits = (text, most = Letters, words = Words) => typeof text === 'string' && text.length <= most && wordsIn(text) <= words && !Never.test(text);
+
+export function threeOf(offers, may) {
+  const out = [], can = (o) => o.do === 'say' ? fits(o.say, Label + 8, 8) && o.say.length > 1 : may.some((x) => x.do === o.do && x.with === (o.with ?? '')), has = (o) => out.some((x) => x.do === o.do && x.with === o.with && (o.do !== 'say' || x.say === o.say));
+  const put = (o) => out.length < 3 && !has(o) && out.push(o);
+  for (const o of Array.isArray(offers) ? offers : []) {
+    if (!o || typeof o !== 'object' || !Does.includes(o.do) || o.do === 'leave' || !can(o) || out.length >= 2) continue;
+    const say = cleaned(o.say, Label + 8);
+    put({ do: o.do, with: String(o.with ?? '').slice(0, 24), say: fits(say, Label + 8, 8) && say.length > 1 ? say : defaultLabel(o) });
+  }
+  const deed = may.find((x) => x.do !== 'leave' && !has(x));
+  if (deed && !out.some((o) => o.do !== 'say')) {
+    if (out.length > 1) out.pop();
+    put({ do: deed.do, with: deed.with, say: defaultLabel(deed) });
+  }
+  for (const x of may) if (out.length < 2 && x.do !== 'leave' && !has(x)) put({ do: x.do, with: x.with, say: defaultLabel(x) });
+  if (out.length < 2) put({ do: 'say', with: '', say: 'Quiet here.' });
+  const last = (Array.isArray(offers) ? offers : []).find((o) => o?.do === 'leave'), bye = cleaned(last?.say, Label);
+  put({ do: 'leave', with: '', say: bye.length > 1 && fits(bye, Label, 6) ? bye : Beside.leave });
+  return out;
+}
+
+export function passes(answer, m, world) {
+  if (!answer || typeof answer !== 'object') return { why: 'no answer' };
+  const deals = m.deals ?? dealt(m, world), thing = String(answer.with ?? '');
+  let { deed } = answer;
+  if (!Deeds.includes(deed)) return { why: `no such deed: ${String(deed).slice(0, 24)}` };
+  if (!same(deals, deed, thing)) {
+    const alike = deals.filter((d) => d.deed === deed);
+    if (alike.length !== 1) return { why: `not possible now: ${deed} ${thing.slice(0, 24)}` };
+    return passes({ ...answer, with: alike[0].with }, m, world);
+  }
+  const say = cleaned(answer.say, 400);
+  if (say && !fits(say)) return { why: Never.test(say) ? 'a word nobody here says' : 'too long' };
+  if (deed === 'say' && !say) deed = 'nothing';
+  const offers = m.spoken ? threeOf(answer.offers, mayDo(m, world)) : [];
+  return { deed, with: thing, say, offers };
+}

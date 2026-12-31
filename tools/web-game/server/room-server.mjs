@@ -1,13 +1,14 @@
-// The room server's wires: HTTP for a new party's code (`POST /party`) and its health (`GET /healthz`), what players tell whoever makes the game (`/heard`: GET says whether anybody hears, POST takes it; hears.mjs keeps it), a WebSocket at `/room` for what friends say of themselves. It checks where a page comes from, counts what each line and each address asks, lets go in order of whoever asks too much, and hands the rest to the parties (parties.mjs). It logs counts alone, through `says`.
-import { randomBytes, timingSafeEqual } from 'node:crypto';
+// The room server's wires: HTTP for a new party's code (`POST /party`) and its health (`GET /healthz`), what players tell whoever makes the game (`/heard`: GET says whether anybody hears, POST takes it; hears.mjs keeps it), what the minds have cost (`/minds`, for whoever shows the owner's secret: purse.mjs), a WebSocket at `/room` for what friends say of themselves, and for a page that asks what somebody of the game's own does now (minds.mjs). It checks where a page comes from, counts what each line and each address asks, lets go in order of whoever asks too much, and hands the rest to the parties (parties.mjs). It logs counts alone, through `says`.
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { createServer } from 'node:http';
 import { WebSocketServer } from 'ws';
 import { Addresses, Bucket, Limits, neighbourhood } from './limits.mjs';
 import { keeperOf, toldOf, wentOf } from './hears.mjs';
-import { isCode, isKey, isLeft, isPeer, isRoom, keptOf, Parties } from './parties.mjs';
+import { isCode, isDid, isKey, isLeft, isPeer, isRoom, keptOf, Parties } from './parties.mjs';
 
 const Ends = { wrong: 4000, taken: 4001, full: 4003, gone: 4004, shut: 4005, out: 4006, flood: 4008, later: 1013 };
 const Words = { 200: 'OK', 201: 'Created', 204: 'No Content', 403: 'Forbidden', 404: 'Not Found', 405: 'Method Not Allowed', 429: 'Too Many Requests', 503: 'Service Unavailable' };
+const digest = (v) => createHash('sha256').update(v).digest();
 const plain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 export function sameHost(origin, request) {
@@ -25,14 +26,14 @@ export function listed(origins) {
 class Line {
   constructor(socket, address, limits, now) {
     Object.assign(this, { socket, address, limits, seat: null, heard: now, asked: 0, beaten: now, came: now, owed: new Map(), waits: new Map(), timer: null, done: false });
-    for (const k of ['states', 'bytes', 'asks', 'excess']) this[k] = new Bucket(limits[k], now);
+    for (const k of ['states', 'bytes', 'asks', 'excess', 'thoughts']) this[k] = new Bucket(limits[k], now);
   }
 }
 
 export class RoomServer {
-  constructor({ limits = {}, mayCome = sameHost, behindProxy = false, says = () => {}, clock = () => performance.now(), heard = null, secret = randomBytes(32) } = {}) {
+  constructor({ limits = {}, mayCome = sameHost, behindProxy = false, says = () => {}, clock = () => performance.now(), heard = null, secret = randomBytes(32), minds = null, owner = '' } = {}) {
     const all = { ...Limits, ...limits, perAddress: { ...Limits.perAddress, ...limits.perAddress } };
-    Object.assign(this, { limits: all, mayCome, behindProxy, says, clock, heard, secret, tells: new Bucket(all.told, clock()), went: new Bucket(all.went, clock()), lines: new Set(), owing: new Set(), paying: null, addresses: new Addresses(all.perAddress), counted: {} });
+    Object.assign(this, { limits: all, mayCome, behindProxy, says, clock, heard, secret, minds, owner, tells: new Bucket(all.told, clock()), went: new Bucket(all.went, clock()), lines: new Set(), owing: new Set(), paying: null, addresses: new Addresses(all.perAddress), counted: {} });
     this.parties = new Parties({ limits: all, now: clock(), tell: (l, w, seat, room) => this.tell(l, w, seat, room), ends: (l, why) => this.ends(l, why), met: (n) => n <= 2 && heard?.counts([[n === 1 ? 'parties' : 'parties of friends', 1]]) });
     this.sockets = new WebSocketServer({ noServer: true, maxPayload: all.message, perMessageDeflate: false, clientTracking: false });
     this.http = createServer({ maxHeaderSize: 8192, headersTimeout: 5000, requestTimeout: 5000, keepAliveTimeout: 5000, connectionsCheckingInterval: 2000 }, (q, r) => this.asked(q, r));
@@ -76,6 +77,7 @@ export class RoomServer {
     const path = request.url.split('?')[0], answers = (code, body = '') => response.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store', ...(request.method === 'GET' ? {} : { connection: 'close' }) }).end(body);
     if (path === '/healthz') return answers(200, '{"ok":true}');
     if (path === '/heard') return this.listens(request, answers);
+    if (path === '/minds') return this.showsMinds(request, answers);
     if (path !== '/party') return answers(404);
     if (request.method !== 'POST') return answers(405);
     if (!this.mayCome(request.headers.origin, request)) return this.counts('strangers'), answers(403);
@@ -85,6 +87,14 @@ export class RoomServer {
     if (!party) return this.counts('refusedParties'), answers(503);
     this.counts('made');
     return answers(201, JSON.stringify({ party: party.code, keeper: keeperOf(this.secret, party.code) }));
+  }
+
+  showsMinds(request, answers) {
+    const shown = /^Bearer (.{1,200})$/.exec(request.headers.authorization ?? '')?.[1] ?? '', { misses } = this.addresses.of(this.addressOf(request), this.clock());
+    if (request.method !== 'GET') return answers(405);
+    if (this.owner.length < 16 || !this.minds || !misses.takes(1, this.clock()) || !timingSafeEqual(digest(shown), digest(this.owner))) return answers(404);
+    misses.has++;
+    return answers(200, JSON.stringify({ on: this.minds.on, ...this.minds.purse.says() }, null, 1));
   }
 
   async listens(request, answers) {
@@ -194,6 +204,8 @@ export class RoomServer {
     if (word.t === 'away' && isPeer(word.p)) return void (this.parties.putsOut(line.seat, word.p) ? this.counts('sentOut') : this.excess(line, now));
     if (word.t === 'door' && typeof word.shut === 'boolean') return line.seat.makes ? this.parties.shuts(line.seat.party, word.shut) : this.excess(line, now);
     if (word.t === 'leave' && isLeft(word.v)) return void (this.parties.keeps(line.seat, word.v, now) || this.excess(line, now));
+    if (word.t === 'think' && Number.isSafeInteger(word.n)) return void this.thinks(line, word, now);
+    if (word.t === 'did' && isDid(word.v)) return void (this.parties.did(line.seat, word.v, this.day()) || this.excess(line, now));
     if (word.t === 'out' && isRoom(word.r)) {
       line.waits.delete(word.r);
       return this.parties.leaves(line.seat, word.r);
@@ -202,6 +214,17 @@ export class RoomServer {
     if (presence === null) return this.ends(line, 'wrong');
     line.waits.delete(word.r);
     if (!this.parties.enters(line.seat, word.r, presence)) this.excess(line, now);
+  }
+
+  day() {
+    return this.minds ? this.minds.clock() : Date.now();
+  }
+
+  async thinks(line, word, now) {
+    const answers = (a) => this.tell(line, JSON.stringify({ t: 'thought', n: word.n, a }));
+    if (!this.minds?.on || !plain(word.p) || !line.thoughts.takes(1, now)) return answers(null);
+    const { party } = line.seat;
+    answers(await this.minds.thinks(word.p, { party: party.code, address: line.address.name, seat: line.seat }));
   }
 
   leaves(line, now) {
@@ -233,7 +256,7 @@ export class RoomServer {
     if (why === 'gone') line.address.comes.has -= this.limits.missCosts;
     if (why) return this.ends(line, why);
     line.seat = seat;
-    this.tell(line, JSON.stringify({ t: 'hi', peer: seat.peer, makes: seat.makes, shut: seat.party.shut, kept: seat.party.kept, ...(({ all, ...rest }) => rest)(keptOf(seat.party)) }));
+    this.tell(line, JSON.stringify({ t: 'hi', peer: seat.peer, makes: seat.makes, shut: seat.party.shut, kept: seat.party.kept, minds: !!this.minds?.on, did: seat.party.done, ...(({ all, ...rest }) => rest)(keptOf(seat.party)) }));
   }
 
   states(line, word, bytes, now) {
