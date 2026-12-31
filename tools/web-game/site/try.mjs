@@ -348,7 +348,7 @@ async function phone() {
   await wait(3000);
   const was = (await facts(ann)).her;
   await ann.reload();
-  holds('after the page was thrown away at sea, she can carry on', await until(ann, () => /^(Carry|Go) on$/.test(document.getElementById('go').textContent), null, 9000));
+  holds('after the page was thrown away at sea, she can carry on', await until(ann, () => ['Go on', 'Carry on'].includes(document.getElementById('go').textContent), null, 9000));
   await shots('5-again', ann);
   await goes(ann);
   await wait(1200);
