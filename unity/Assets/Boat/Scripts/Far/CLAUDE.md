@@ -20,6 +20,9 @@ The far field (R19): the world's shape and bend (`IWorldShape`), the far islands
 - **Its woods from the start (637):** an ordinary island's own shape from afar and its coarse one, made before anybody has settled it, stand in the crowns and
   the ground's colours the whole island's shape has (`IslandPlan.woodsAfar`, filled by `IslandPlantsHanded.FillFromAfar`; `WoodsFromAfarTests`); the trees that
   fields, houses and paths take out later are still in it. A wooded shape taking another wooded one's place keeps its crowns standing (`FarGrown.From`).
+  **Its true shape first, its woods after:** `FarShapes.Begin` takes every island's own shape before any woods, nearest first (`Reach.TurnOf`). Past `Reach.TreesTo` (12 km off its
+  edge, where a jungle tree of 18.8 m is two dots high at 60 degrees on 1440 lines and one and a half on 1080, `Reach.Dots`) an island has no trees, and its ground wears their colour
+  (`PlantedCrowns.FromFarOff`, measured from the wooded shape as the sea sees it); they go again at `TreesSlack` of it. Home's woods and a town's houses are as they were.
   A far crown is as wide and as deep as its tree's leaves (`PlantedCrowns.Spread`, held to the plants by `IslandPlantShapesLeafedTests`), round but for pine, birch and alder.
   **A far tree is its near one (643):** its leaves in two or three heaps where the plant's own are (`LandPlan/PlantedHeaps.cs`, written by the ashore bench: `ashorelaid.dll far-heaps
   <file>`, held by `IslandPlantShapesLeafedTests`), light coming through them, its own bark; none where the broken rock has no ground for it, on a site or a way. An island about to be

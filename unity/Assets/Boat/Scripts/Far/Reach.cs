@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// How far things are drawn (B168, unity/docs/islands-and-land.md "How far things are drawn"): the one place for the world's distances; the horizon is the world's shape's (WorldShapes.Now, B175, the radius dial). Each island is drawn as itself within its hand-over (NearWithin, never nearer than PastTheShore off its own edge, or one on a vast island's shore would stand on its far shape, measured in three dimensions from the eye to the sea at its middle, Away: straight above too, #20) and as its far shape past it, the two crossing over a band past the hand-over (ShownFrom, F40: the island itself shown from the band's far edge under its far shape, which fades out across the band, FarLeft, so the shore, surf and roads come in by degrees and not in a frame); a far shape is drawn while its top stands over the curve of the world from the eye and the air (Air.Seen) has left more than one step of colour of it; past DrawnAt every far shape is drawn nearer and smaller (Air.hlsl's EarthBent); the islands are built and dropped, their ground and palms drawn in full and coarse, at fixed distances, each turned into a share of the screen for the camera's own field of view.
+// How far things are drawn (B168, unity/docs/islands-and-land.md "How far things are drawn"): the one place for the world's distances; the horizon is the world's shape's (WorldShapes.Now, B175, the radius dial). Each island is drawn as itself within its hand-over (NearWithin, never nearer than PastTheShore off its own edge, or one on a vast island's shore would stand on its far shape, measured in three dimensions from the eye to the sea at its middle, Away: straight above too, #20) and as its far shape past it, the two crossing over a band past the hand-over (ShownFrom, F40: the island itself shown from the band's far edge under its far shape, which fades out across the band, FarLeft, so the shore, surf and roads come in by degrees and not in a frame); a far shape is drawn while its top stands over the curve of the world from the eye and the air (Air.Seen) has left more than one step of colour of it; past DrawnAt every far shape is drawn nearer and smaller (Air.hlsl's EarthBent); the islands are built and dropped, their ground and palms drawn in full and coarse, at fixed distances, each turned into a share of the screen for the camera's own field of view. An island's trees stand within TreesTo of its edge, where one is about two dots high (Dots), and go TreesSlack of that out; which far shape is made next is TurnOf's: every island's true shape before any woods.
 public static class Reach
 {
     public const float SeaReach = 6000f, DrawnAt = Air.DrawnAt, BoundsShrunkFrom = 6500f, CameraFar = 525000f;
@@ -14,6 +14,18 @@ public static class Reach
     public static float Away(Vector2 centre, Vector2 eye, float eyeHeight) => new Vector3(centre.x - eye.x, eyeHeight, centre.y - eye.y).magnitude;
 
     public static bool WoodsAsked(IslandSeen plan, Vector3 eye) => plan.WoodsKnown || Away(World.Near(plan.centre, new Vector2(eye.x, eye.z)), new Vector2(eye.x, eye.z), eye.y) > BuildWithin;
+
+    public const float TreesTo = 12000f, TreesSlack = 1.25f;
+
+    public static float Dots(float high, float away, float fieldOfView, int lines) => high / away * lines * 0.5f / Mathf.Tan(fieldOfView * 0.5f * Mathf.Deg2Rad);
+
+    public static bool WoodsStand(float away, bool stood) => away < TreesTo * (stood ? TreesSlack : 1f);
+
+    public static bool WoodsStand(IslandSeen plan, Vector3 eye, bool stood) => !plan.WoodsGo ? stood || !LowWork.InTheDark && WoodsAsked(plan, eye) : WoodsStand(Away(World.Near(plan.centre, new Vector2(eye.x, eye.z)), new Vector2(eye.x, eye.z), eye.y) - plan.half, stood);
+
+    public enum Turn { None, TrueShape, Woods }
+
+    public static Turn TurnOf(int stands, int detail, bool stood, bool woods) => detail > stands ? stands <= 0 ? Turn.TrueShape : Turn.Woods : stood != woods ? Turn.Woods : Turn.None;
 
     public static float ShownFrom(IslandSeen plan) => NearWithin(plan) * (1f + HandOverBand);
 

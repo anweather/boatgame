@@ -84,7 +84,7 @@ public class FreeOfThePlanTests
         public Color[] GroundColours(IslandSeen island, int worldSeed, float[] heights, float[] rock, float[] cover, int n, float step) => null;
         public List<IslandSeen.Roof> Roofs(IslandSeen island) => new();
         public List<IslandSeen.Tree> Trees(IslandSeen island) => new();
-        public List<IslandSeen.Palm> Palms(IslandSeen island, int worldSeed) => new();
+        public List<IslandSeen.Palm> Palms(IslandSeen island, int worldSeed, bool woods = true) => new();
     }
 
     sealed class NoLane : ISkyPlan

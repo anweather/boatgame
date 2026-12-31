@@ -17,7 +17,7 @@ public class FarShapes : MonoBehaviour
 
     sealed class Far
     {
-        public IslandSeen plan;
+        public IslandSeen plan, stands;
         public Task<ForestFar.Shape> making, next;
         public IslandSeen nextPlan;
         public Mesh mesh;
@@ -25,7 +25,7 @@ public class FarShapes : MonoBehaviour
         public FarSight smoke, birds;
         public int drawnAt = -1;
         public float grown = 1f, changesFor, lingers;
-        public bool mayBeSeen, bare;
+        public bool mayBeSeen, woods, nextWoods;
         public MaterialPropertyBlock left;
     }
 
@@ -88,7 +88,7 @@ public class FarShapes : MonoBehaviour
         get
         {
             foreach (var p in wanted)
-                if (!far.TryGetValue(Key(p), out var f) || f.mesh == null) return false;
+                if (!far.TryGetValue(Key(p), out var f) || f.mesh == null || f.next != null || Camera.main is { } cam && Reach.WoodsStand(p, cam.transform.position, f.woods) != f.woods) return false;
             return !float.IsNaN(lookedHeight) && looking == null;
         }
     }
@@ -421,31 +421,15 @@ public class FarShapes : MonoBehaviour
             {
                 Free(f);
                 Raise(f, f.next.Result);
-                f.plan = f.nextPlan;
+                f.plan = f.stands = f.nextPlan;
+                f.woods = f.nextWoods;
             }
             FrameShare.Now.End(GameClock.WorkerSeconds);
             f.next = null;
             f.nextPlan = default;
         }
-        foreach (var p in wanted)
-        {
-            if (Application.isPlaying && busy >= Workers) break;
-            long key = Key(p);
-            if (far.TryGetValue(key, out var had))
-            {
-                if (p.FarDetail < had.plan.FarDetail && had.making == null && had.next == null) had.plan = p;
-                else if ((p.FarDetail > had.plan.FarDetail || had.bare && !LowWork.InTheDark && Reach.WoodsAsked(p, cam.transform.position)) && had.making == null && had.next == null)
-                {
-                    had.nextPlan = p;
-                    had.bare = false;
-                    had.next = had.mayBeSeen ? Changing(had.plan, p, seed, cam) : Packed(p, seed);
-                    busy++;
-                }
-                continue;
-            }
-            far[key] = new Far { plan = p, bare = LowWork.InTheDark && !p.WoodsKnown, making = Packed(p, seed) };
-            busy++;
-        }
+        Begin(Reach.Turn.TrueShape, seed, cam, ref busy);
+        Begin(Reach.Turn.Woods, seed, cam, ref busy);
         if (Application.isPlaying) return;
         foreach (var f in far.Values)
         {
@@ -456,16 +440,41 @@ public class FarShapes : MonoBehaviour
         }
     }
 
-    static Task<ForestFar.Shape> Packed(IslandSeen plan, int seed) => LowWork.First(() => IslandFar.For(plan, seed).Packed());
+    void Begin(Reach.Turn turn, int seed, Camera cam, ref int busy)
+    {
+        var eye = cam.transform.position;
+        foreach (var p in wanted)
+        {
+            if (Application.isPlaying && busy >= Workers) return;
+            bool any = far.TryGetValue(Key(p), out var had);
+            if (any && (had.making != null || had.next != null)) continue;
+            if (any && p.FarDetail < had.plan.FarDetail) had.plan = p;
+            bool woods = Reach.WoodsStand(p, eye, any ? had.woods : !LowWork.InTheDark || p.WoodsKnown);
+            if ((any ? Reach.TurnOf(had.plan.FarDetail, p.FarDetail, had.woods, woods) : Reach.Turn.TrueShape) != turn) continue;
+            if (turn == Reach.Turn.TrueShape && Application.isPlaying && p.WoodsGo) woods = false;
+            busy++;
+            if (!any)
+            {
+                far[Key(p)] = new Far { plan = p, stands = p, woods = woods, making = Packed(p, seed, woods) };
+                continue;
+            }
+            (had.nextPlan, had.nextWoods) = (p, woods);
+            had.next = had.mayBeSeen ? Changing(had.stands, had.woods, p, woods, seed, cam) : Packed(p, seed, woods);
+        }
+    }
 
-    static Task<ForestFar.Shape> Changing(IslandSeen old, IslandSeen to, int seed, Camera cam)
+    static Task<ForestFar.Shape> Packed(IslandSeen plan, int seed, bool woods) => LowWork.First(() => IslandFar.For(plan, seed, woods).Packed());
+
+    static Task<ForestFar.Shape> Changing(IslandSeen old, bool stood, IslandSeen to, bool woods, int seed, Camera cam)
     {
         var eye = cam.transform.position;
         var toEye = new Vector2(eye.x, eye.z) - World.Near(to.centre, new Vector2(eye.x, eye.z));
         float away = Mathf.Max(toEye.magnitude, 1f), up = Mathf.Max(eye.y, WorldShapes.LowestEye), pixel = FarSkyline.PixelOf(cam.fieldOfView, cam.pixelHeight);
         return LowWork.Run(() =>
         {
-            var changing = FarGrown.From(IslandFar.For(old, seed), IslandFar.For(to, seed), to.half, IslandFar.DryFrom);
+            var was = IslandFar.For(old, seed, stood);
+            if (woods && !stood) was.things = null;
+            var changing = FarGrown.From(was, IslandFar.For(to, seed, woods), to.half, IslandFar.DryFrom);
             changing.changesFor = FarGrown.Seconds(FarGrown.Moved(changing, to.half, away, toEye / away, WorldShapes.Now, up, pixel));
             return changing.Packed();
         });

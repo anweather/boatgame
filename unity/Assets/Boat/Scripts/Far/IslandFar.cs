@@ -11,15 +11,17 @@ public static class IslandFar
 
     public static Remade Own;
 
-    public static ForestFar.Shape For(IslandSeen plan, int worldSeed)
+    public static ForestFar.Shape For(IslandSeen plan, int worldSeed, bool woods = true)
     {
         plan = plan.AsSeenFromAfar;
-        return plan.OwnGround ? plan.Kept(worldSeed, () => Worked(plan, worldSeed)) : Worked(plan, worldSeed);
+        return plan.OwnGround ? plan.Kept(worldSeed, () => Worked(plan, worldSeed)) : Worked(plan, worldSeed, woods);
     }
 
-    static ForestFar.Shape Worked(IslandSeen plan, int worldSeed)
+    static ForestFar.Shape Worked(IslandSeen plan, int worldSeed, bool woods = true)
     {
-        var shape = plan.Tall ? ForestFar.Make(plan, plan.Trees()) : Make(plan, plan.Palms(worldSeed), worldSeed);
+        var shape = plan.Tall ? ForestFar.Make(plan, plan.Trees()) : Make(plan, plan.Palms(worldSeed, woods), worldSeed);
+        if (!woods)
+            for (int k = 0; k < shape.n * shape.n; k++) shape.colors[k] = plan.WoodsFar(new Vector2(shape.verts[k].x, shape.verts[k].z), shape.colors[k]);
         if (Dulls(plan))
             for (int i = 0; i < shape.colors.Length; i++) shape.colors[i].a = DullsFar;
         shape.smoke = FarSights.Smoke(plan.Smoke, shape, plan.half, plan.seed);
