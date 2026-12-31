@@ -3,11 +3,12 @@ import { spawn } from 'node:child_process';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { named } from './images.mjs';
-import { commitOf, said, stands, web } from './lib.mjs';
+import { commitOf, hasWires, said, stands, web } from './lib.mjs';
 
 const Scenes = ['mast', 'land', 'ends', 'sea', 'beach', 'squall', 'back', 'hands', 'been', 'phone'], Own = ['ends'], Longest = 240000;
 const folder = resolve(process.argv[2]), only = said('--only')?.split(',') ?? Scenes, { commit } = commitOf(said('--commit') ?? 'HEAD'), images = named(commit), rows = [], up = new Map();
 mkdirSync(folder, { recursive: true });
+hasWires();
 
 function plays(scene, port) {
   let text = '';

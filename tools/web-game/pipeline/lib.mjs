@@ -1,6 +1,6 @@
 // What the steps of the web game's pipeline share: where things lie, how a command is run, and the web game's images standing in containers of their own on this machine behind the very front that PUT-IT-UP.md gives (its certificate left out), on ports nobody chose.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,6 +11,10 @@ export const asks = (what, args, more = {}) => runs(what, args, { stdio: ['ignor
 export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 export const said = (name, other = null) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : other);
 export const isMain = (url) => process.argv[1] && resolve(process.argv[1]) === fileURLToPath(url);
+
+export function hasWires() {
+  if (!existsSync(join(web, 'server/node_modules/ws'))) runs('npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: join(web, 'server') });
+}
 
 export function commitOf(name = 'HEAD') {
   const commit = asks('git', ['rev-parse', '--verify', `${name}^{commit}`]);

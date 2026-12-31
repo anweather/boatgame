@@ -1,10 +1,8 @@
 // What is asked of the web game before it is put into images: its own tests (the walk's, the crossing's, the site's, the phone's, the room's and the pipeline's), the crossing's friends over the real room, and the lint. The site is made first (tools/web-game/site/make.mjs). Usage: node tools/web-game/pipeline/checks.mjs [--base <commit> (what the lint reads the change since; where this branch left develop if it is not said or not known, the commit before if it has not left)] [--no-lint]
 import { spawn } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
-import { asks, root, runs, said, web } from './lib.mjs';
+import { asks, hasWires, root, said } from './lib.mjs';
 
-if (!existsSync(join(web, 'server/node_modules/ws'))) runs('npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: join(web, 'server') });
+hasWires();
 
 function baseOf(told) {
   const is = (...a) => {

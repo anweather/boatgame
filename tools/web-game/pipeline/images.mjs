@@ -50,10 +50,10 @@ export function same(tag, commit) {
   return all.every(([its, there]) => !!its?.['web-game.print'] && its['web-game.print'] === there?.['web-game.print']);
 }
 
-export async function wholeOf(commit, { GITHUB_REPOSITORY, GITHUB_TOKEN, GITHUB_API_URL } = process.env) {
+export async function wholeOf(commit, { GITHUB_ACTIONS, GITHUB_REPOSITORY, GITHUB_TOKEN, GITHUB_API_URL } = process.env) {
   if (!/^[0-9a-f]{7,40}$/.test(commit)) throw new Error('a commit is 7 to 40 of the signs 0 to 9 and a to f');
   if (commit.length === 40) return commit;
-  if (!GITHUB_TOKEN) return commitOf(commit).commit;
+  if (!GITHUB_ACTIONS) return commitOf(commit).commit;
   const answer = await fetch(`${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/commits/${commit}`, { headers: { authorization: `Bearer ${GITHUB_TOKEN}` } });
   if (!answer.ok) throw new Error(`no commit begins with ${commit} (${answer.status})`);
   return (await answer.json()).sha;

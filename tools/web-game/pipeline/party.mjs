@@ -2,8 +2,9 @@
 import { createRequire } from 'node:module';
 import { randomBytes } from 'node:crypto';
 import { join } from 'node:path';
-import { wait, web } from './lib.mjs';
+import { hasWires, wait, web } from './lib.mjs';
 
+hasWires();
 const { WebSocket } = createRequire(join(web, 'server/package.json'))('ws'), Room = 'boat';
 
 export class Player {
