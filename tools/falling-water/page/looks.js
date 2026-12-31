@@ -83,8 +83,8 @@ const poolLooks = (own) => ({
   vert: `layout(location=0) in vec3 at; layout(location=1) in vec4 run; layout(location=2) in vec4 more; layout(location=3) in vec4 way; layout(location=4) in vec4 pool; uniform mat4 seen; uniform float clock; out vec3 p; out vec4 run_; out vec4 more_; out vec4 way_; out vec4 pool_;
 void main() { p = at; p.y += more.w * more.w * 0.05 * sin(clock * 5.0 + at.x * 3.0) * sin(clock * 3.7 + at.z * 2.6); run_ = run; more_ = more; way_ = way; pool_ = pool; gl_Position = seen * vec4(p, 1.0); }`,
   frag: `${Light_}${Handed}uniform sampler2D _TornPicture;\n${own.replaceAll('i.world.y', '(i.world.y + 5.0)')}
-in vec3 p; in vec4 run_; in vec4 more_; in vec4 way_; in vec4 pool_; out vec4 colour;
-void main() { Varyings i; i.positionCS = gl_FragCoord; i.run = run_; i.more = more_; i.world = p; i.place = vec4(p.xz, way_.xy); i.froth = way_.zw; i.pool = pool_; colour = Frag(i); }`,
+in vec3 p; in vec4 run_; in vec4 more_; in vec4 way_; in vec4 pool_; uniform float peat; out vec4 colour;
+void main() { Varyings i; i.positionCS = gl_FragCoord; i.run = run_; i.more = more_; i.world = p; i.place = vec4(p.xz, way_.xy); i.froth = way_.zw; i.pool = pool_;${own.includes('TornPeatStep') ? ' i.pool.w += TornPeatStep * floor(peat * 10.0 + 0.5);' : ''} colour = Frag(i); }`,
 });
 
 const looks = {

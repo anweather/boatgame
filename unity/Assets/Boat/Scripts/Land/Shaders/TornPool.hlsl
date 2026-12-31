@@ -2,9 +2,9 @@
 #ifndef BOAT_TORN_POOL
 #define BOAT_TORN_POOL
 
-struct TornStruck { float white, shade, milk; float2 lean; };
+struct TornStruck { float white, shade, milk, peat; float2 lean; };
 
-static const float TornCarried = 1.5;
+static const float TornCarried = 1.5, TornPeatStep = 128.0;
 
 TornStruck TornPool(float4 pool, float churn, float footprint)
 {
@@ -13,13 +13,15 @@ TornStruck TornPool(float4 pool, float churn, float footprint)
     s.shade = 1.0;
     s.milk = 0.0;
     s.lean = float2(0.0, 0.0);
+    s.peat = floor(pool.w / TornPeatStep);
     [branch] if (churn < 0.004) return s;
-    float ahead = pool.x, x = pool.y, edge = pool.z, high = pool.w, since = sqrt(high * 0.2039), here = saturate(churn * 12.0), t = _RiverClock;
+    float ahead = pool.x, x = pool.y, edge = pool.z, high = pool.w - s.peat * TornPeatStep, since = sqrt(high * 0.2039), here = saturate(churn * 12.0), t = _RiverClock;
+    s.peat *= 0.1;
     float2 p = float2(x, ahead);
     float beyond = ddx(x) * ddx(edge) + ddy(x) * ddy(edge) < 0.0 ? 1.0 : -1.0;
     float outside = max(-edge, 0.0), off = sqrt(outside * outside + ahead * ahead + 0.01), gently = sqrt(off * off + 0.9);
     float3 eddies = NoiseLeans(p + float2(0.05, -0.03) * t, float2(0.62, 0.62));
-    float2 outward = float2(outside * beyond, ahead) / gently, goes = outward * (0.9 * exp(-off * 0.45) + 0.12) + float2(-eddies.z, eddies.y) * 0.55;
+    float2 outward = float2(outside * beyond, ahead) / gently, goes = outward * (0.55 * saturate(off * 1.2) * exp(-off * 0.4) + 0.12) + float2(-eddies.z, eddies.y) * 0.55;
     float first = frac(t / TornCarried), second = frac(t / TornCarried + 0.5), share = abs(first * 2.0 - 1.0);
     float2 atA = (p - goes * first * TornCarried) * 0.47, atB = (p - goes * second * TornCarried) * 0.47 + 0.37;
     float dots = max(log2(max(footprint, 0.0001) * 120.0) - 0.6, 0.0) + 2.2 * saturate(eddies.x * 2.6 - 1.2);
@@ -32,7 +34,7 @@ TornStruck TornPool(float4 pool, float churn, float footprint)
     float boil = max(saturate(1.0 - dot(fromOne, fromOne)), saturate(1.0 - dot(fromTwo, fromTwo))) * smoothstep(-0.15, 0.2, edge);
     float spent = exp(-off * lerp(1.5, 0.75, saturate(high * 0.12))), streams = smoothstep(0.13, 0.0, abs(eddies.x - 0.5)) * exp(-off * 0.28);
     float thick = saturate(spent * 1.55 + 0.42 * streams * here) * saturate(2.3 * eddies.x - 0.25) + boil;
-    float film = smoothstep(0.35, 1.5, thick + 0.35 * lumps) * (0.4 + 0.5 * lumps), threads = smoothstep(1.0 - thick, 1.5 - thick, lumps) * (0.4 + 0.6 * lumps + 0.4 * boil);
+    float film = smoothstep(0.35, 1.5, thick + 0.35 * lumps) * (0.4 + 0.5 * lumps), unlike = saturate(0.5 + 1.5 * eddies.y + 0.9 * eddies.z), breadth = lerp(0.08, 0.5, unlike) * (0.35 + 0.65 * spent), broken = saturate(lerp(0.15, 1.7, unlike) + 1.6 * spent - 0.3), threads = smoothstep(1.0 - thick * (0.6 + 0.5 * unlike), 1.0 - thick * (0.6 + 0.5 * unlike) + breadth + 0.06, lumps) * broken * (0.4 + 0.6 * lumps + 0.4 * boil);
     s.white = saturate(film + threads * (1.0 - film)) * here;
     s.shade = 0.5 + 0.62 * lumps + 0.22 * boil;
     s.milk = saturate((spent * 1.1 + 0.5 * boil) * (0.35 + 0.9 * eddies.x)) * 0.8 * here;

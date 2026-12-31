@@ -279,7 +279,7 @@ Shader "Boat/River Water"
                 }
 
                 #ifdef _RIVER_POOL
-                foam *= lerp(1.0, struck.shade, saturate(struck.white * 4.0));
+                foam *= lerp(1.0, struck.shade * lerp(half3(1.0, 1.0, 1.0), half3(0.93, 0.8, 0.55), struck.peat), saturate(struck.white * 4.0));
                 white = max(white, struck.white * smoothstep(0.0, 0.035, deep));
                 #endif
                 float web = 0.45 * abs(h - 0.5) + abs(Noise(q * 3.1 + leaned * 2.0 + t * 0.31) - 0.5) + abs(Noise(q * 5.3 - t * 0.37 + 11.0) - 0.5);
@@ -290,7 +290,7 @@ Shader "Boat/River Water"
                 half3 c = body * hides * (1.0 - f) + mirrored * f + light.color * (gleam * smoothstep(0.0, 0.05, deep) + danced * half3(0.5, 0.47, 0.36) * (1.0 - f));
                 #ifdef _RIVER_POOL
                 float milky = struck.milk * smoothstep(0.02, 0.3, deep) * (1.0 - white);
-                c = lerp(c, foam * half3(0.4, 0.56, 0.52), milky);
+                c = lerp(c, foam * lerp(half3(0.4, 0.56, 0.52), half3(0.42, 0.36, 0.22), struck.peat), milky);
                 a = lerp(a, 1.0, milky);
                 #endif
                 c = lerp(c, foam, white * 0.92);
