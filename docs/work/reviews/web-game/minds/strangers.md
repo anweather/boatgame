@@ -40,3 +40,18 @@ nobody may ask for what is not on the list of the moment; Rar gets up and comes 
 
 **Changed after it:** the mark is seen on them from sixteen metres and a tap walks one there, as at every other mark; nobody says anything while out of one's sight; the view turns once to Rar when he takes the other end, and he comes before one when the mast lies;
 he comes over from the front; they point at the person they send one to; what one may point at must have been spoken of; by their second answer they show what they want.
+
+## Round three
+
+**First (a doer).** Typed to Niloth, agreed with Sukir to carry the mast and stood waiting for him, then carried it with Rar behind.
+- "Niloth ... answered what I actually asked and had some humour." To "Where did the mallet fall? I can fetch it for you." came "Off the dock and away. The sea has it now."
+- Of Sukir: "He talked as if we were carrying it together while standing with his arms folded." "The shed man's job sounded like it should have had a 'take the end' action."
+- "'You! I have a verse about you.' ... never heard the verse. I wanted to."
+- "'You pull that alone?' noticed exactly what I was doing." "Best: looking down and seeing my own two arms hauling the long pole across the sand while someone called 'You pull that alone?'."
+
+**Second (likes to be useful).** Talked with Niloth and Sukir, wished to hear the other side, and never found Ratasen.
+- "Sukir wants the mast down ... I refused politely so I could hear the other side first. I'd go back and offer to carry it. It's a clear, concrete job, and 'It is evening. The mast is still up.' made me feel slightly guilty."
+- Did they understand? "Mostly yes, and better than I expected." "'There. Ask him yourself.' That was in character and a bit sulky, which I liked." "The failure is 'There.' I didn't see where Sukir pointed ... I spent the rest of the trial looking for Ratasen."
+- "Best moment: walking up to Sukir at sunset and hearing 'It is evening. The mast is still up.' with their arms folded. That was a person with a grievance, not a quest dispenser."
+
+**Changed after it:** whom somebody points out has their mark at the picture's edge until one has been there, and a tap goes there; with Sukir "Take an end" is one of the three things; Rar has a verse for whoever asks; a mind knows in a line who the others are; the way with the mast leads round the drying racks.

@@ -85,6 +85,15 @@ async function talks() {
   holds('asked, he says that a computer plays him', /computer plays me/.test(machine[6]), machine[6]);
   const castle = await says('can we sail to the castle?');
   holds('a far place is hearsay', /They say/.test(castle[6]), castle[6]);
+  await says('where is ratasen?');
+  await p.evaluate(() => window.walk.voyage.minds.ends());
+  await stands(p, 1312, 866, 1330, 860);
+  holds('whom he points out is marked from anywhere', await until(p, () => window.walk.voyage.minds.markFor?.id === 'ratasen', null, 3000));
+  await step('3-out', p);
+  await wait(300);
+  await stands(p, 1323.4, 872.6, 1320.9, 871.6);
+  await wait(700);
+  await taps(p);
   const rude = await says('you are stupid');
   holds('whoever is rude is left standing', rude[4] === 'walk' && rude[5] === 'away' && !(await offers(p)).length, rude[6]);
   await wait(2500);

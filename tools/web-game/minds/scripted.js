@@ -3,7 +3,7 @@ import { after, dealt, mayDo } from './deeds.js';
 
 const Rude = /\b(fuck\w*|shit\w*|bitch\w*|asshole|cunt|bastard|idiot|stupid|shut up|dumb|kill (you|yourself)|hate you|ugly)\b/i, Machine = /\b(are|r) (you|u|ya)\b.*\b(bot|robot|ai|a\.i\.|computer|machine|program|real|human|npc|chat ?gpt)\b|\bis this (an? )?(ai|bot|computer)\b/i;
 export const isRude = (text) => Rude.test(text), asksMachine = (text) => Machine.test(text);
-const Topics = [['who', /\b(who|name|you do|what are you|making|cooking|net)\b/i], ['missing', /\b(lost|missing|mallet|find|found)\b/i], ['why', /\b(why|want|need|help|do for)\b/i], ['hello', /^(hi|hey|hello|yo|hallo|good (morning|day|evening))\b/i], ['come', /\b(come|join|with me|let'?s go|follow)\b/i], ['stay', /\b(wait|stay)\b/i]];
+const Topics = [['verse', /\b(verse|song|sing|rhyme)\b/i], ['who', /\b(who|name|you do|what are you|making|cooking|net)\b/i], ['missing', /\b(lost|missing|mallet|find|found)\b/i], ['why', /\b(why|want|need|help|do for)\b/i], ['hello', /^(hi|hey|hello|yo|hallo|good (morning|day|evening))\b/i], ['come', /\b(come|join|with me|let'?s go|follow)\b/i], ['stay', /\b(wait|stay)\b/i]];
 
 const picks = (list, n) => (Array.isArray(list) ? (list.length ? list[Math.abs(n) % list.length] : '') : (list ?? ''));
 
@@ -39,7 +39,7 @@ export class Scripted {
   }
 
   about(text) {
-    return this.placeIn(text)?.key ?? Topics.find(([, t]) => t.test(text))?.[0] ?? '';
+    return [...this.world.people.keys()].find((id) => new RegExp(`\\b${id}\\b`, 'i').test(text)) ?? this.placeIn(text)?.key ?? Topics.find(([, t]) => t.test(text))?.[0] ?? '';
   }
 
   placeIn(text) {
@@ -55,6 +55,9 @@ export class Scripted {
 
   topic(m, topic, p, l, n, can, does, want) {
     if (topic === 'who') return does('look', 'you', l.who);
+    if (topic === 'verse') return does('look', 'you', l.verse ?? picks(l.shrug, n));
+    const other = [...this.world.people.values()].find((o) => o.id !== p.id && o.id === topic);
+    if (other) return does('point', other.id, picks(l.sends, n));
     if (topic === 'missing') return does('look', 'dock', l.missing);
     if (topic === 'hello') return want ? this.shows(want, does, want.shown) : does('look', 'you', picks(l.hello, n));
     if (topic === 'why') return want ? (m.askedWhy ? this.shows(want, does, want.asks) : does('look', want.kind === 'taken' ? want.place : 'you', want.why)) : does('look', 'you', picks(l.shrug, n));
@@ -74,6 +77,7 @@ export class Scripted {
     if (what === 'asked stay') return does('stay', '', picks(l.stays, n));
     if (what === 'asked steer') return does('row', 'oar', l.oar);
     if (what === 'asked back') return does('sit', '', l.back);
+    if (what === 'asked mast' && m.is !== 'crew') return does('point', 'mast', want?.asks ?? '');
     if (what === 'asked mast' || what === 'has mast') return does('haul', 'mast', can('haul', 'mast') ? (n % 2 ? l.lifts : l.mast) : '');
     if (what === 'asked line' || what === 'has lantern') return does('haul', 'line', n % 2 ? '' : (l.lifts ?? ''));
     if (what === 'mast lies') return can('walk', 'raft') && m.is === 'crew' && !m.comes ? does('walk', 'raft', l.laid) : does('look', 'you', l.laid);

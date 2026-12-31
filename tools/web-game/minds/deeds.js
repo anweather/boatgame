@@ -41,6 +41,7 @@ export function mayDo(m, world) {
   if (m.held) put('give', m.held, `give you ${world.called(m.held)}`);
   if (crew && !m.afloat && !m.comes) put('come', '', 'ask you to come along');
   if (crew && !m.afloat && m.near?.includes('mast')) put('haul', 'mast', 'take one end of the long mast with you');
+  if (!crew && m.near?.includes('mast') && m.want && world.wantOf(m.who, m.want.id)?.kind === 'raised') put('haul', 'mast', 'go and take an end of the long mast (somebody else will take the other)');
   if (crew && !m.afloat && m.near?.includes('line')) put('haul', 'line', 'have you haul the line down, to hang a lantern themselves');
   if (crew && m.afloat && m.sail === 'up') put('row', m.steers ? 'back' : 'oar', m.steers ? 'take the steering oar back from you' : 'have you take the steering oar');
   if (!m.afloat && !m.together) put('sit', '', 'sit down with you for a while');
@@ -99,7 +100,7 @@ export function passes(answer, m, world) {
     if (alike.length !== 1) return { why: `not possible now: ${deed} ${thing.slice(0, 24)}` };
     return passes({ ...answer, with: alike[0].with }, m, world);
   }
-  const say = cleaned(answer.say, 400);
+  const told = cleaned(answer.say, 400), say = m.spoken && m.why !== 'spoken' && (m.talk ?? []).some(([who, text]) => who && text === told) && answer.by !== 'rules' ? '' : told;
   if (say && !fits(say)) return { why: Never.test(say) ? 'a word nobody here says' : 'too long' };
   if (deed === 'say' && !say) deed = 'nothing';
   const offers = m.spoken ? threeOf(answer.offers, mayDo(after(m, { deed, with: thing }), world)) : [];
