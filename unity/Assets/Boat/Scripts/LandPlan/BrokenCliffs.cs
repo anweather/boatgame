@@ -1831,7 +1831,7 @@ public sealed partial class BrokenCliffs
         if (place.joint.Any && columns.Whole && holds < 0.3f) (qx, qz) = Toward(place.joint, columns.Keeps(here, place.joint), fx, fz);
         seen.Reads(this, qx, qz, out float tops, out float share);
         float crested = Mathf.Min(1f, tops), spire = Mathf.Max(0f, tops - 1f), moves = share * (1f - holds) * (1f - 0.85f * Mathf.Min(1f, spire)) * (1f - 0.5f * crested);
-        if (columns.Unlike) moves = share * (1f - holds) * (1f - 0.45f * Mathf.Min(1f, spire)) * (1f - 0.3f * crested);
+        if (columns.Unlike || columns.AsAtTheFall) moves = share * (1f - holds) * (1f - 0.45f * Mathf.Min(1f, spire)) * (1f - 0.3f * crested);
         on = new Asking { qx = qx, qz = qz, holds = holds, moves = moves };
         float upon = Mathf.Max(up, Mathf.Min(ground + RimCut * moves, up + moves * Mathf.Max(0f, columns.Upright(here, place.joint, columns.Unlike && place.joint.Any ? Rises(place.joint.x, place.joint.z) : 0f))));
         int deep = seen.Upon.DeepAt(this, Mathf.FloorToInt(qx * Unit), Mathf.FloorToInt(upon * Unit), Mathf.FloorToInt(qz * Unit), out _);

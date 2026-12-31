@@ -25,11 +25,12 @@ public sealed partial class StoneLayers
     {
         var kind = KindHere(here);
         float nose = StoneLayers.Noise(x / page.noseWide, z / page.noseWide, NoseSalt) + 0.45f * StoneLayers.Noise(x / (0.41f * page.noseWide), z / (0.41f * page.noseWide), NoseSalt + 16), bay = FallBeds.Bay(block.x, block.z, seed);
-        float back = page.nose * Mathf.Clamp01(0.5f + 0.45f * nose) + 0.9f * bay;
+        float back = page.nose * Mathf.Clamp01(0.5f + 0.45f * nose) + 0.9f * bay + page.grown * block.mass + Gullied(x, z);
         if (broad && here.thick < BlocksFromAfar) return Mathf.Min(back + 0.6f + 0.5f * bay, Farthest);
         float some = 1f - (1f - FallBeds.CalmKeeps) * (1f - bay) * FallBeds.Calm(block.x / page.grown, block.middle, block.z / page.grown, seed);
         float set = some * FallBeds.BedBack(here.layer, kind, seed) * Mathf.Clamp(0.75f + 0.8f * StoneLayers.Noise(block.x / 11f + 3f * here.layer, block.z / 11f, LedgeSalt), 0.2f, 1.4f);
-        back += FallBeds.Stepped(set + some * page.grown * FallBeds.BlockBack(block, kind, here.thick / page.grown, block.wide / page.grown, bay, out uint own));
+        back += FallBeds.Stepped(set + some * page.grown * FallBeds.BlockBack(block, kind, here.thick / page.grown, block.wide / page.grown, bay, out uint own, out float gone));
+        back += some * page.grown * gone * FallBeds.Wedge(block, own, x, z);
         return Mathf.Clamp(back + some * FallBeds.Leaning(block, own, here.up, here.thick, x, z), 0f, Farthest);
     }
 

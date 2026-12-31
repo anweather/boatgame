@@ -109,10 +109,13 @@ public sealed class NoStoneInTheAirTests
     [Category("Long"), TestCaseSource(nameof(TheOthers))]
     public void EverySeedsIslandInItsLayersStandsAndItsStonesLie(string which) => Asked(which, true);
 
-    static void Asked(string which, bool inLayers)
+    [TestCase("5:535756800")]
+    public void TheFallsRockOnAnotherCliffStandsAndItsStonesLie(string which) => Asked(which, true, LayerPage.FallenSandstone);
+
+    static void Asked(string which, bool inLayers, LayerPage fallen = null)
     {
-        var isle = Isle(which);
-        var page = !inLayers ? null : isle.shape == null ? null : CliffsKept.PageOf(isle.biome.id);
+        var isle = fallen != null ? new BrokenCliffsIsle(which) : Isle(which);
+        var page = fallen != null ? fallen : !inLayers ? null : isle.shape == null ? null : CliffsKept.PageOf(isle.biome.id);
         if (inLayers && page == null) Assert.Ignore($"{isle.name} has no layers of its own");
         var of = new BrokenCliffs(isle.heights, isle.n, isle.step, isle.half, isle.RockSeed, WallSets.Of(Assets(WallSets.FolderName), isle.Rock), isle.kept, default, page, inLayers && isle.biome.wetness > CliffsKept.WetFrom);
         if (!of.Any) Assert.Ignore($"{isle.name} has no cliff");

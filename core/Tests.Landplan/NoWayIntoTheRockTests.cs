@@ -11,9 +11,9 @@ public sealed class NoWayIntoTheRockTests
 {
     const float Off = 26f, DeepestHollow = 20f;
 
-    static IEnumerable<string> Isles() => new[] { "1:home", "1:536674352", "1:537067520", "1:536674352" + Layered, "5:537067520" + Layered, "8:536674308" + Layered, "4:537722960" + Layered };
+    static IEnumerable<string> Isles() => new[] { "1:home", "1:536674352", "1:537067520", "1:536674352" + Layered, "5:537067520" + Layered, "8:536674308" + Layered, "4:537722960" + Layered, "5:535756800" + Fallen };
 
-    const string Layered = " in layers";
+    const string Layered = " in layers", Fallen = " of the fall's rock";
 
     static readonly Dictionary<string, BrokenCliffs> made = new();
 
@@ -22,8 +22,8 @@ public sealed class NoWayIntoTheRockTests
         lock (made)
         {
             if (made.TryGetValue(which, out var known)) return known;
-            var isle = new BrokenCliffsIsle(which.Replace(Layered, ""));
-            return made[which] = new BrokenCliffs(isle.heights, isle.n, isle.step, isle.half, isle.RockSeed, WallSets.Of(CliffHeadland.Folder, isle.Rock), isle.kept, default, which.EndsWith(Layered) ? CliffsKept.PageOf(isle.biome.id) : null);
+            var isle = new BrokenCliffsIsle(which.Replace(Layered, "").Replace(Fallen, ""));
+            return made[which] = new BrokenCliffs(isle.heights, isle.n, isle.step, isle.half, isle.RockSeed, WallSets.Of(CliffHeadland.Folder, isle.Rock), isle.kept, default, which.EndsWith(Fallen) ? LayerPage.FallenSandstone : which.EndsWith(Layered) ? CliffsKept.PageOf(isle.biome.id) : null);
         }
     }
 
@@ -56,6 +56,8 @@ public sealed class NoWayIntoTheRockTests
         Assert.That(pits, Is.Empty);
     }
 
+    [TestCase(CliffKey.Near, "5:535756800" + Fallen)]
+    [TestCase(CliffKey.Finest, "5:535756800" + Fallen)]
     [TestCase(CliffKey.Near, "1:home")]
     [TestCase(CliffKey.Finest, "1:home")]
     [TestCase(CliffKey.Near, "1:536674352" + Layered)]
@@ -72,7 +74,7 @@ public sealed class NoWayIntoTheRockTests
             var faces = Faces(of, open, scar.middle - scar.outward * (0.5f * DeepestHollow), level);
             var side = new Vector3(-scar.outward.z, 0f, scar.outward.x);
             var ways = new[] { -scar.outward, (-scar.outward + side * 0.5f).normalized, (-scar.outward - side * 0.5f).normalized, (-scar.outward + Vector3.up * 0.6f).normalized };
-            if (which.EndsWith(Layered)) ways = ways[..^1];
+            if (which.EndsWith(Layered) || which.EndsWith(Fallen)) ways = ways[..^1];
             var said = new string[ways.Length * 40 * 40];
             var hits = new bool[said.Length];
             Parallel.For(0, said.Length, k =>
@@ -91,7 +93,7 @@ public sealed class NoWayIntoTheRockTests
         }
         TestContext.Out.WriteLine($"{CliffKey.CellOf(level)} m: {asked} rays, {met} met rock, {turned} met a sliver lying turned over on the rock, {wrong.Count} went inside: {string.Join("; ", wrong.Take(6))}");
         Assert.That(met, Is.GreaterThan(asked * 3 / 4));
-        bool layered = which.EndsWith(Layered);
+        bool layered = which.EndsWith(Layered) || which.EndsWith(Fallen);
         Assert.That(wrong, Has.Count.LessThanOrEqualTo(layered ? met / GrazesOneIn : 0));
         Assert.That(turned, Is.LessThan(met / (layered ? 1000 : 2000)));
     }

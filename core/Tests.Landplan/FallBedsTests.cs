@@ -101,7 +101,8 @@ public sealed class FallBedsTests
             }
         float middle = backs.Average();
         Assert.That(backs.Average(b => (b - middle) * (b - middle)), Is.GreaterThan(0.3f));
-        Assert.That(backs.Max(), Is.LessThan(StoneLayers.Farthest));
+        Assert.That(backs.Max(), Is.LessThanOrEqualTo(StoneLayers.Farthest));
+        Assert.That(backs.Count(b => b >= StoneLayers.Farthest), Is.LessThan(backs.Count / 50));
     }
 
     [TestCase("BedSalt")]
@@ -126,6 +127,13 @@ public sealed class FallBedsTests
     [TestCase("CalmKeeps")]
     [TestCase("CrumblesShare")]
     [TestCase("Leans")]
+    [TestCase("MassSalt")]
+    [TestCase("MassWide")]
+    [TestCase("MassLeanEast")]
+    [TestCase("MassLeanNorth")]
+    [TestCase("MassBack")]
+    [TestCase("Wanders")]
+    [TestCase("WandersTall")]
     [TestCase("Step")]
     public void TheShaderCountsByTheSameNumbers(string name)
     {

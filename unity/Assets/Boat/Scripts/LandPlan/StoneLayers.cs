@@ -30,7 +30,7 @@ public readonly struct LayerHere
 public struct LayerJoint
 {
     public int i, j, layer, made;
-    public float x, z, wide, leanEast, leanNorth, middle;
+    public float x, z, wide, leanEast, leanNorth, middle, mass;
 
     public const int Stone = 1, CleftEast = 2, CleftNorth = 3;
 

@@ -1,0 +1,10 @@
+{
+ "brief": 654,
+ "branch": "look/fall-rock-elsewhere",
+ "ready": true,
+ "page": null,
+ "look": ["full-sandstone-15-m-noon.jpg", "1-sandstone-noon.jpg", "4-valley-low-sun.jpg"],
+ "wrong": ["No frame rate, never seen in Unity", "In the valley the newest rock (604) is better at every distance: 12 of 12", "Up to 41% slower to make than today's rock", "At 3 m the sandstone's big face looks like stucco; the newest is better there", "Whether a player can be held in it was not asked"],
+ "next": ["If the user says yes: join it to 636 for the sandstone islands, with 636's thin beds close by", "Ask whether anybody is held, and make it as quick as today's", "Try 636's sandstone with the skin's thin-stone guard off: its saw teeth may be gone", "The valley keeps 604's rock"],
+ "ask": "Should the sandstone islands have this rock, with great leaning masses, or 636's thin red beds?"
+}

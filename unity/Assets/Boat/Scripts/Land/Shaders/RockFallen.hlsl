@@ -6,8 +6,8 @@
 #ifndef BOAT_ROCK_FALLEN
 #define BOAT_ROCK_FALLEN
 
-static const int FallBedSalt = 551, FallLineSalt = 552, FallWideSalt = 553, FallStandSalt = 554, FallBaySalt = 555, FallLeanSalt = 556, FallCalmSalt = 557, FallMany = 8;
-static const float FallPack = 15.0, FallWave = 0.3, FallWaveWide = 9.0, FallOwnLines = 0.55, FallBayWide = 13.0, FallBayFrom = 0.3, FallBayBy = 0.25, FallCalmWide = 29.0, FallCalmTall = 19.0, FallCalmFrom = 0.16, FallCalmBy = 0.35, FallCalmKeeps = 0.15, FallCrumblesShare = 0.6, FallLeans = 0.8, FallStep = 0.55;
+static const int FallBedSalt = 551, FallLineSalt = 552, FallWideSalt = 553, FallStandSalt = 554, FallBaySalt = 555, FallLeanSalt = 556, FallCalmSalt = 557, FallMassSalt = 558, FallMany = 8;
+static const float FallPack = 15.0, FallWave = 0.7, FallWaveWide = 13.0, FallOwnLines = 0.55, FallBayWide = 13.0, FallBayFrom = 0.3, FallBayBy = 0.25, FallCalmWide = 29.0, FallCalmTall = 19.0, FallCalmFrom = 0.16, FallCalmBy = 0.35, FallCalmKeeps = 0.15, FallCrumblesShare = 0.6, FallLeans = 1.3, FallMassWide = 11.0, FallMassLeanEast = 0.42, FallMassLeanNorth = -0.3, FallMassBack = 3.2, FallWanders = 0.35, FallWandersTall = 2.3, FallStep = 0.55;
 static const float FallTalls[8] = { 4.6, 1.5, 0.7, 2.3, 1.3, 0.6, 2.7, 1.1 };
 
 struct FallBed
@@ -20,7 +20,7 @@ struct FallBed
 struct FallBlock
 {
     int i, j;
-    float wide, near;
+    float wide, near, mass, massNear;
     float2 at;
     int besideI, besideJ;
 };
@@ -46,7 +46,7 @@ void FallLines(inout FallBed b, int pack, int at, int seed)
     uint wide = LayerHash(b.lines, seed, FallWideSalt), lean = LayerHash(b.lines, seed, FallLeanSalt);
     float some = LayerLow(wide);
     b.wide = !alone ? 4.8 + 3.6 * some : b.kind == 2 ? 0.9 + 0.5 * some : 0.7 + b.tall * (0.8 + 1.9 * some * some);
-    b.lean = FallLeans * float2(LayerLow(lean) - 0.35, LayerHigh(lean) - 0.6);
+    b.lean = FallLeans * float2(LayerLow(lean) - 0.4, LayerHigh(lean) - 0.6);
     b.shift = 7.0 * LayerHigh(wide);
 }
 
@@ -119,8 +119,8 @@ int FallBetween(float v, int lines, int which, out float from, out float to)
 
 FallBlock FallBlockAt(FallBed b, float3 p, float3 n)
 {
-    float deep = b.wide * LayerBlockLong, u0, u1, v0, v1;
-    float u = (LayerEast * p.x + LayerNorth * p.z + b.lean.x * b.level) / b.wide + b.shift, v = (LayerEast * p.z - LayerNorth * p.x + b.lean.y * b.level) / deep - b.shift;
+    float deep = b.wide * LayerBlockLong, u0, u1, v0, v1, strays = FallWanders * LayerNoise(float2(b.level / FallWandersTall, (p.x + p.z) / 7.0), FallLeanSalt + 32);
+    float u = (LayerEast * p.x + LayerNorth * p.z + b.lean.x * b.level + strays) / b.wide + b.shift, v = (LayerEast * p.z - LayerNorth * p.x + b.lean.y * b.level - strays) / deep - b.shift;
     FallBlock f;
     f.i = FallBetween(u, b.lines, 0, u0, u1);
     f.j = FallBetween(v, b.lines, 1, v0, v1);
@@ -134,6 +134,17 @@ FallBlock FallBlockAt(FallBed b, float3 p, float3 n)
     f.near = min(off.x, off.y);
     f.besideI = f.i + (first ? (u - u0 < u1 - u ? -1 : 1) : 0);
     f.besideJ = f.j + (first ? 0 : (v - v0 < v1 - v ? -1 : 1));
+    float whole = b.middle - middle + b.level, a0, a1, c0, c1, broad = FallMassWide * LayerBlockLong;
+    float a = (LayerEast * p.x + LayerNorth * p.z + FallMassLeanEast * whole + 2.0 * strays) / FallMassWide, c = (LayerEast * p.z - LayerNorth * p.x + FallMassLeanNorth * whole - 2.0 * strays) / broad;
+    int k = FallBetween(a, 0, 2, a0, a1), l = FallBetween(c, 0, 3, c0, c1);
+    float set = LayerHigh(LayerHash(k, l, FallMassSalt));
+    f.mass = FallMassBack * set * set;
+    float2 edge = float2(min(a - a0, a1 - a) * FallMassWide, min(c - c0, c1 - c) * broad) / sqrt(max(1.0 - facing * facing, 0.04)) + 9.0 * step(0.9, abs(facing));
+    f.massNear = min(edge.x, edge.y);
+    f.i = 64 * f.i + (k & 63);
+    f.j = 64 * f.j + (l & 63);
+    f.besideI = 64 * f.besideI + (k & 63);
+    f.besideJ = 64 * f.besideJ + (l & 63);
     return f;
 }
 
@@ -214,7 +225,7 @@ BrokenRock FallenRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, fl
     uint own;
     float stands = FallStepped(some * (FallBedBack(bed.bed, bed.kind, seed) + grown * FallBlockBack(bed, block.i, block.j, block.wide, bay, own)));
     float tone = LayerLow(own * 0x9E3779B1u), other = LayerHigh(own * 0x9E3779B1u), soft = bed.kind == 2 ? 1.0 : bed.tall < 0.85 ? 0.45 : 0.0;
-    float bends = 0.05 * grain;
+    float bends = 0.05 * grain, dies = smoothstep(-0.35, 0.3, RockNoise(p / 3.1 + 17.0) + 0.5 * patch);
     [branch] if (footprint < 0.35)
     {
         uint unused;
@@ -224,7 +235,8 @@ BrokenRock FallenRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, fl
         float bedCut = FallEdge(stands, overStands), sideCut = FallEdge(stands, besideStands) * (bed.kind == 2 ? 0.6 : 1.0), blur = max(0.02, 0.7 * footprint);
         float2 off = max(grown * float2(bedEdge, block.near) + bends, 0.0), wide = 0.02 + 0.05 * float2(tone, other), lined = saturate(1.0 - (off - wide) / blur) * saturate((wide + 0.5 * blur) / max(footprint, 0.04));
         float2 cuts = float2(bedCut, sideCut), deep = exp(-off / 0.22) * saturate(cuts) * RockSeen(0.5, footprint), lips = saturate(1.0 - off / (0.09 + 0.12 * tone)) * saturate(-cuts) * RockSeen(0.16, footprint);
-        crack = max(lined.x * (0.75 + 0.25 * sign(cuts.x)), lined.y * (0.7 + 0.3 * sign(cuts.y))) * upright * lerp(0.45, 1.0, some);
+        crack = max(lined.x * (0.75 + 0.25 * sign(cuts.x)), lined.y * (0.7 + 0.3 * sign(cuts.y))) * upright * lerp(0.45, 1.0, some) * lerp(0.15, 1.0, dies);
+        crack = max(crack, 0.9 * upright * saturate(1.0 - (grown * block.massNear + bends - 0.05) / blur) * saturate((0.05 + 0.5 * blur) / max(footprint, 0.04)));
         inner = max(deep.x, deep.y) * upright * some;
         outer = max(lips.x, lips.y) * some;
     }
