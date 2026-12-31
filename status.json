@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T18:19:33-07:00",
+ "at": "2026-12-30T18:55:42-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -84,6 +84,18 @@
  },
  "log": [
   {
+   "title": "Castle town runs faster",
+   "line": "Market 80 frames",
+   "at": "2026-12-30T18:33:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-3/docs/work/reviews/play-build-three"
+  },
+  {
+   "title": "Island cliffs, no columns",
+   "line": "Rock looks real",
+   "at": "2026-12-30T18:34:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/look/no-columns/docs/research/looks/no-columns"
+  },
+  {
    "title": "Fewer places to get stuck",
    "line": "Home has none",
    "at": "2026-12-30T18:16:00-07:00",
@@ -142,18 +154,6 @@
    "line": "See it move",
    "at": "2026-12-30T15:23:00-07:00",
    "url": "https://claude.ai/artifact/9d7VEJCvuiE5p2g1zFanSj"
-  },
-  {
-   "title": "Web game: pieces joined",
-   "line": "Trial comes next",
-   "at": "2026-12-30T14:44:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/stack/web-game/docs/work/reviews/web-game/joined"
-  },
-  {
-   "title": "Storm wrecks your shelf",
-   "line": "In a later build",
-   "at": "2026-12-30T14:34:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/the-shelf-at-home-second/docs/work/reviews/the-shelf-at-home-second"
   }
  ]
 }
