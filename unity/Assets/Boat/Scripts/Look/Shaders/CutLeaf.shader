@@ -262,8 +262,7 @@ Shader "Boat/Cut Leaf"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_local_vertex _ CUT_STOOD CUT_PALM CUT_GARDEN
-            #pragma multi_compile_local_fragment _ CUT_PALM
+            #pragma multi_compile_local _ CUT_STOOD CUT_PALM CUT_GARDEN
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
@@ -325,8 +324,7 @@ Shader "Boat/Cut Leaf"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_local_vertex _ CUT_STOOD CUT_PALM CUT_GARDEN PLANTS_TOGETHER
-            #pragma multi_compile_local_fragment _ CUT_PALM
+            #pragma multi_compile_local _ CUT_STOOD CUT_PALM CUT_GARDEN PLANTS_TOGETHER
 
             struct Varyings
             {
@@ -366,8 +364,7 @@ Shader "Boat/Cut Leaf"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_local_vertex _ CUT_STOOD CUT_PALM CUT_GARDEN PLANTS_TOGETHER
-            #pragma multi_compile_local_fragment _ CUT_PALM
+            #pragma multi_compile_local _ CUT_STOOD CUT_PALM CUT_GARDEN PLANTS_TOGETHER
 
             struct Varyings
             {

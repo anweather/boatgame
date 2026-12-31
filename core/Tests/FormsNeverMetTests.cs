@@ -128,14 +128,14 @@ public class FormsNeverMetTests
         Assert.That(sky, Does.Contain("if (round) Shader.EnableKeyword(CloudsBeforeLand.Keyword);"));
     }
 
-    [TestCase("CutLeaf", "ShadowCaster", "CUT_PALM")]
-    [TestCase("CutLeaf", "DepthOnly", "CUT_PALM")]
-    [TestCase("CutLeaf", "DepthNormals", "CUT_PALM")]
-    [TestCase("Spray", "Spray", "_MIST _CLOUD _TORN")]
-    public void AWordIsAskedForOnlyWhereTheDrawnDotDependsOnIt(string shader, string pass, string dots)
+    [TestCase("CutLeaf", "ShadowCaster", "_ CUT_STOOD CUT_PALM CUT_GARDEN")]
+    [TestCase("CutLeaf", "DepthOnly", "_ CUT_STOOD CUT_PALM CUT_GARDEN PLANTS_TOGETHER")]
+    [TestCase("CutLeaf", "DepthNormals", "_ CUT_STOOD CUT_PALM CUT_GARDEN PLANTS_TOGETHER")]
+    [TestCase("Spray", "Spray", "_ _FALLING _MIST _CLOUD _TORN")]
+    public void AWordIsDeclaredOnceInAPass(string shader, string pass, string words)
     {
         string text = Files(shader + ".shader").Single().text, own = Regex.Split(text, @"Name """ + pass + @"""")[1].Split("ENDHLSL")[0];
-        Assert.That(Regex.Match(own, @"#pragma multi_compile_local_fragment _ (.*)").Groups[1].Value.Trim(), Is.EqualTo(dots), "compiled with the others and without, the program was the same to the byte (docs/research/speed/first-seen)");
-        Assert.That(own, Does.Not.Match(@"#pragma multi_compile_local _ "));
+        Assert.That(Regex.Match(own, @"#pragma multi_compile_local (.*)").Groups[1].Value.Trim(), Is.EqualTo(words), "Unity calls a word in two declarations of a pass an error, and the build is refused");
+        Assert.That(own, Does.Not.Match(@"#pragma multi_compile_local_(vertex|fragment) _ (CUT_|_FALLING|_MIST)"));
     }
 }
