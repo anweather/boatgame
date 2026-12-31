@@ -107,9 +107,11 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
 - **The second look for hollows** (brief 619): `BrokenCliffs.LookAgain` (`BrokenCliffsWedged`) walks the near skin with the player's own measures (`WalkedColumns`, the check's too) wherever
   `HollowsChoked.Doubts` leaves one, and lays `WedgedStones`. It takes seconds, so `CliffsLater` asks it once the island stands, never the making (`StartsQuicklyTests` holds time and memory); whoever
   works a rock out by hand (`WornValleyTried.KeepRock`) calls it before `Worked()`. An `IBrokenRock` that wraps another hands it on (`ILooksAgain`), or its hollows stay.
-- **The cliff city's own rock** (662, `-city-rock`, off; needs `-broken-cliffs -cliffs-in-layers`): the face of the birds' mountain (`IslandMaker/SeaFace`) is `LayerPage.PaleBeds`, 636's sandstone beds in pale stone (its hue
+- **The cliff city's own rock** (662, `-city-rock`, off; needs `-broken-cliffs -cliffs-in-layers`): the face of the birds' mountain (`IslandMaker/SeaFace`) is `LayerPage.PaleBeds`, in pale stone (its hue
   `RockMasses.red` and `blue`, its ledges `LayerPage.floor`). `heldEdges`: the rock is held up to the ground along the whole edge of its hole (`Rims`), and leaves out every square of a street's finer ground (`StreetsOverRock.Covered`), which
   is always drawn. The steep ground that stays wears the same paint by the same function (`../Land/Shaders/RockFaced.hlsl`, `LAND_FACED`, only on that island's copy of the material, `../Land/Raising/FaceShown`). Test: `CityRockTests`.
+  **Its great faces** (670, `RockMasses.Faced`, `hollow` over 0): layers go in pairs, an even one a hollow, the odd one over it a plain face (`StoneLayers.Edge`, `LayerEdge` in `RockLayers.hlsl`: change both; the hollow's least share must stay over half of `uneven`, or a layer turns inside out). `planed` and `evened`: the rock is laid
+  behind a planed copy of the heights, so ribs thinner than twice `planed` are gone; `heights` itself never moves. Heaps slump (`CliffFoot.Slumped`, `Slump`) or they stand as slabs where the rock before them was planed. Streaks, ivy and the heap's paint are the `faced` branches of `RockMasses.hlsl`; what grows is `FaceGrowth`. `docs/research/looks/cliff-city-rock-second/README.md`.
 - **The hole's edge shut** (#1770, on worn land): `BrokenCliffs` given `shut` opens squares as far as the rock is truly cut, fallen or let go (`BrokenCliffsOpened`), but at a cliff's foot holds the rock up to the ground instead (`Rims`; opened there it is a trench in the lawn), paints what lies flush with the old ground as ground (`RimTurf.LieOnTheOldGround`), takes only real cliffs, and is drawn coarser from nearer (`CliffChunks.WornWithin`). **Gotcha:** a look straight down cannot see a bank left undrawn under the turf's edge:
   ask `core/Islands/EdgesWhole` (`WornGorgeWholeTests`). Today's land has such banks still.
 - **Old scars and fresh ones** (#1661): `FreshScars` (which stretches of an island's cliffs are fresh, one in `OneIn` at most, found from the plan before the heap is
@@ -228,6 +230,10 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   numbers the land's and the plants' drawing read.
 - `WeatherSteering`: the way the world's weather drifts (`WeatherCells.Steering` calls it), so an island's weather side
   is the sky's.
+- **Where a stone meets the ground** (676): `StoneFeet` is the line round every loose rock's foot, cut once from the rock as drawn (`IslandRocks.Made.feet`); `FootMap` lays what the ground near the eye knows of stones and trunks, a square of
+  96 m of 19 cm dots (soil banked above, bare hollow below, leaves caught, how close), again every 6 m walked. Handed over by `Land/Raising/UnderfootStepFeet` and `Look/FeetShown`, read by `Look/Shaders/StoneFeet.hlsl` in the land's near ground and in the grass's own map.
+  `RockCrag` breaks great outcrops (4.7 m and wider) and what stood as basalt columns into leaning blocks; its budgets hold the forest island under its triangles before 667 (`RockFormTests`). **Gotcha:** a column is drawn no higher than 1.75 times its width, though `Rock.size` keeps the old height.
+  Rocks are made after the ground, so `GroundStep.StonesStand` sorts home's cells again: bare sand has a near look only beside a stone. `docs/research/looks/stone-meets-ground/README.md`.
 - `HomeLane`: the calmer lane from home to the nearest great city (K17). The city is found by an `INearestCity` (the
   world's face, `Faces/LaneFaces.cs`, R35) handed to `HomeLane.FoundBy` as the game and the Editor load
   (`MadeIslands/HomeLaneFilled.cs`, which hands `NearestCity`); with none handed there is no lane. Nothing here names the

@@ -70,8 +70,17 @@ float LayerNoise(float2 at, int salt)
     return lerp(row.x, row.y, f.y) * 2.0 - 1.0;
 }
 
+static const float LayerRoofLeast = 0.4, LayerRoofMore = 0.2;
+
 float LayerEdge(RockPage page, int k)
 {
+    #ifdef _ROCK_MASSES
+    [branch] if (page.lined.y > 1.5)
+    {
+        uint own = LayerHash(k & ~1, (int)page.bedded.y, LayerEdgeSalt);
+        return ((k & ~1) + page.laid.y * (LayerLow(own) - 0.5) + ((k & 1) == 0 ? 0.0 : LayerRoofLeast + LayerRoofMore * LayerHigh(own))) * page.laid.x;
+    }
+    #endif
     return (k + page.laid.y * (LayerLow(LayerHash(k, (int)page.bedded.y, LayerEdgeSalt)) - 0.5)) * page.laid.x;
 }
 

@@ -73,6 +73,8 @@ public sealed class GrassShells
         map.Changed();
     }
 
+    public void GrowsAnew() => map.Changed();
+
     public void KeptOff(KeptGround kept) => Kept(kept, plan.built == null || plan.cityGround != null ? 1f : 0f);
 
     void Kept(KeptGround kept, float ragged)

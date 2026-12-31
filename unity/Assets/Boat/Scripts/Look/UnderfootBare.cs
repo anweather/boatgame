@@ -25,6 +25,10 @@ public sealed class UnderfootBare
         (this.shift, this.worn) = (shift, worn);
     }
 
+    UnderfootBare(UnderfootBare of, Func<Vector2, Vector2, bool> beside) => (highest, shift, worn) = (of.highest, of.shift, (lo, hi) => of.worn(lo, hi) || beside(lo, hi));
+
+    public UnderfootBare ButBeside(Func<Vector2, Vector2, bool> beside) => new(this, beside);
+
     public static UnderfootBare Of(IslandPlan plan, Func<Vector2, Vector2, bool> worn)
     {
         var look = GrownGroundLook.Of(plan);

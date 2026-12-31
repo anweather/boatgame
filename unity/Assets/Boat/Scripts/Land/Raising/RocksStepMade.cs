@@ -36,6 +36,7 @@ public sealed partial class RocksStep : RaisingStep
     {
         var g = island.Of<Made>();
         g.rocks = IslandRocks.Build(IslandWorld.Current.Options, island.plan, island.heights, island.n, island.step, island.standing, GroundLayers.WeatherFrom(island.worldSeed), BrokenCliffsStep.Changed(island));
+        GroundStep.StonesStand(island, g.rocks.feet);
         if (g.rocks.rocks.Count > 0) g.sheltered = GrassPlan.Sheltered(g.rocks.rocks, island.n, island.step, island.plan.half);
         if (g.rocks.verts != null && g.rocks.tris != null) g.cut = SquaresOf(g.rocks);
     }

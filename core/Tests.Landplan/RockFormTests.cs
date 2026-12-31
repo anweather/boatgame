@@ -1,4 +1,4 @@
-// The four shapes of a loose rock (667): none dearer than the lump it was, every face turned outward, every foot under the ground on level land and on a slope and no deeper than a rock may lie, the same for the same seed; what each corner tells the shader fits the packed corner's bytes; and moss lies low and on the side away from the sun.
+// The four shapes of a loose rock (667), great ones as broken masses (676): none dearer than its budget, no column a pipe, the forest island's rocks no dearer all told than they were before 667, every face turned outward, every foot under the ground on level land and on a slope and no deeper than a rock may lie, the same for the same seed; what each corner tells the shader fits the packed corner's bytes; and moss lies low and on the side away from the sun.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -6,7 +6,7 @@ using UnityEngine;
 
 public class RockFormTests
 {
-    static readonly IslandRocks.Kind[] Kinds = { IslandRocks.Kind.Outcrop, IslandRocks.Kind.Boulder, IslandRocks.Kind.Scree, IslandRocks.Kind.Stone, IslandRocks.Kind.Block };
+    static readonly IslandRocks.Kind[] Kinds = { IslandRocks.Kind.Outcrop, IslandRocks.Kind.Boulder, IslandRocks.Kind.Scree, IslandRocks.Kind.Stone, IslandRocks.Kind.Block, IslandRocks.Kind.Column };
     static readonly RockShape[] Shapes = { RockShape.Round, RockShape.Split, RockShape.Slabs, RockShape.Crumbled };
     const float FootDeepest = 0.3f;
 
@@ -36,7 +36,7 @@ public class RockFormTests
     [Test]
     public void NoneIsDearerThanTheLumpItWas()
     {
-        foreach (var (verts, kind, shape, _) in All(Level)) Assert.That(verts.Count / 3, Is.InRange(6, RockForm.Budget(kind)), $"{kind} {shape}");
+        foreach (var (verts, kind, shape, size) in All(Level)) Assert.That(verts.Count / 3, Is.InRange(6, RockForm.Budget(kind, size)), $"{kind} {shape}");
     }
 
     [Test]
@@ -48,7 +48,7 @@ public class RockFormTests
                 var over = verts.Select(v => v.y - ground(new Vector2(v.x, v.z))).ToList();
                 var lowest = verts.OrderBy(v => v.y).First();
                 Assert.That(lowest.y - ground(new Vector2(lowest.x, lowest.z)), Is.InRange(-FootDeepest, -0.05f), $"{kind} {shape}");
-                Assert.That(over.Max(), Is.GreaterThan(size.y * 0.45f), $"{kind} {shape} stands out of the ground");
+                Assert.That(over.Max(), Is.GreaterThan(RockCrag.Drawn(kind, size).y * 0.45f), $"{kind} {shape} stands out of the ground");
                 foreach (var end in OpenEnds(verts)) Assert.Less(end.y - ground(new Vector2(end.x, end.z)), 0.001f, $"{kind} {shape} is open over the ground");
             }
     }
@@ -67,7 +67,7 @@ public class RockFormTests
     [Test]
     public void ARoundOneFacesOutwardAllRound()
     {
-        foreach (var (verts, kind, _, _) in All(Level).Where(r => r.shape == RockShape.Round))
+        foreach (var (verts, kind, _, _) in All(Level).Where(r => r.shape == RockShape.Round && !RockCrag.Is(r.kind, r.size)))
         {
             var middle = new Vector3(0f, 5.05f, 0f);
             int inward = 0;
@@ -75,6 +75,36 @@ public class RockFormTests
                 if (Vector3.Dot(Vector3.Cross(verts[k + 1] - verts[k], verts[k + 2] - verts[k]), (verts[k] + verts[k + 1] + verts[k + 2]) / 3f - middle) < -1e-4f) inward++;
             Assert.AreEqual(0, inward, kind.ToString());
         }
+    }
+
+    const int CornersOfTheForestIslandBefore667 = 311022;
+
+    [Test]
+    public void TheForestIslandsRocksAreNoDearerThanTheyWere()
+    {
+        var plan = IslandPlan.Forest(1);
+        var heights = BeachPlants.Heights(plan, out int n, out float step);
+        var made = IslandRocks.Build(plan, heights, n, step, null);
+        TestContext.Out?.WriteLine($"{made.verts.Length} corners, {made.rocks.Count} rocks");
+        Assert.LessOrEqual(made.verts.Length, CornersOfTheForestIslandBefore667);
+    }
+
+    [Test]
+    public void AGreatRockIsNoRowOfPipesAndNoTwoOfItsSidesMirrorEachOther()
+    {
+        int plumb = 0, sides = 0;
+        foreach (var (verts, kind, _, size) in All(Level).Where(r => RockCrag.Is(r.kind, r.size)))
+        {
+            Assert.Less(verts.Max(v => v.y) - 5f, size.x * 2.2f, $"{kind} is no pole");
+            for (int k = 0; k < verts.Count; k += 3)
+            {
+                var face = Vector3.Cross(verts[k + 1] - verts[k], verts[k + 2] - verts[k]);
+                if (face.magnitude < 0.2f || Mathf.Abs(face.normalized.y) > 0.6f) continue;
+                sides++;
+                if (Mathf.Abs(face.normalized.y) < 0.035f) plumb++;
+            }
+        }
+        Assert.Less(plumb, sides / 5, $"{plumb} of {sides} sides stand plumb");
     }
 
     [Test]
