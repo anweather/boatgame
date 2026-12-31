@@ -109,9 +109,10 @@ public sealed class CityRockTests
         for (int k = 0; k < 25; k++) yield return p.Building + wide * (p.BuildingWidth * (k % 5 - 2) * 0.24f) + deep * (p.BuildingDepth * (k / 5 - 2) * 0.24f);
     }
 
-    [TestCase(1), TestCase(4), TestCase(8)]
-    public void TheRockEndsAtTheCityAndNothingOfItComesIn(int world)
+    [TestCase(1), TestCase(4), TestCase(8), TestCase(1, true), TestCase(4, true)]
+    public void TheRockEndsAtTheCityAndNothingOfItComesIn(int world, bool heaps = false)
     {
+        if (heaps) Given.SetValue(null, new[] { CityFloors.Flag, LifeFirst.Flag, CityRockSwitch.Asked, HeapsSwitch.Asked });
         var (plan, city) = City(world);
         var island = Raised(plan, world);
         var rock = (IslandCliffs)island.Of<BrokenCliffsStep.Made>().rock;

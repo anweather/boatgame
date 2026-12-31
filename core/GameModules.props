@@ -339,6 +339,8 @@
     <GameModuleFile Include="$(Game)LandPlan/GrownForest.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GrownGroundLook.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GrownHome.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/HeapBlocks.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/HeapsSwitch.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HeapStone.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HedgeGates.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HedgeRuns.cs"                                Module="landplan" />

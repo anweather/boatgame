@@ -81,6 +81,7 @@ City/Game/HomeEvenings.cs lays into those people's day (HomeVillageAlive) by the
 City/Game/HomeFirstLanding.cs lays into those people's day by the same ways, as HomeEvenings does
 City/Game/HomeIndoors.cs asks the village's plan for a home's things (HomeVillagePlan), which it finds with predicates over its lists
 City/Game/HomeHeadRoom.cs reads the meshes a village is drawn by (KitMesh), kept by thread, on which the turner falls over
+LandPlan/HeapBlocks.cs asks BrokenCliffs: it hands back a ref (BrokenCliffs.cs, CellAt)
 LandPlan/BrokenSkinBlunt.cs half of BrokenSkin, which asks BrokenCliffs: it hands back a ref (BrokenCliffs.cs, CellAt)
 LandPlan/BrokenSkinRim.cs half of BrokenSkin, which asks BrokenCliffs: it hands back a ref (BrokenCliffs.cs, CellAt)
 LandPlan/WallGrowth.cs asks BrokenCliffs where its ledges lie: it hands back a ref (BrokenCliffs.cs, CellAt)

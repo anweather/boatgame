@@ -30,6 +30,15 @@ public sealed class CliffSolid
             solid.tris = all.ToArray();
             solid.stones.Clear();
         }
+        else if (of.stoned)
+        {
+            var points = new List<Vector3>(at);
+            var all = new List<int>(tris);
+            foreach (var s in solid.stones)
+                if (s.size < HeapBlocks.GreatFrom) Lay(s, points, all);
+            (solid.at, solid.tris) = (points.ToArray(), all.ToArray());
+            solid.stones.RemoveAll(s => s.size < HeapBlocks.GreatFrom);
+        }
         solid.lo = Vector3.one * float.MaxValue;
         solid.hi = Vector3.one * float.MinValue;
         foreach (var p in solid.at)

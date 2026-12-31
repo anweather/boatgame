@@ -70,6 +70,10 @@ Shader "Boat/Broken Cliff"
         #include "PoolRock.hlsl"
         #endif
 
+        #ifdef _HEAP_GRIT
+        #include "HeapGrit.hlsl"
+        #endif
+
         CBUFFER_START(UnityPerMaterial)
         float4 _RockOld, _RockDark, _RockFresh, _RockSoft, _RockTurf, _RockLaid, _RockBedded, _RockParted, _RockLined, _RockWatered;
         float4 _RockFlowsLow, _RockFlowsHigh, _RockFlowsWay, _RockFlowsWorn, _GorgeOld, _GorgeDark, _RockBand, _RockPlace;
@@ -131,6 +135,22 @@ Shader "Boat/Broken Cliff"
             return page;
         }
         #endif
+
+        #ifdef _HEAP_GRIT
+        BrokenRock GritHere(float3 at, float3 n, float fresh, float lies, float footprint)
+        {
+            BrokenStone s = StoneHere();
+            half3 cool = s.old, warm = s.old * half3(1.15, 1.0, 0.84);
+            #ifdef _ROCK_MASSES
+            [branch] if (_RockLined.y > 1.5)
+            {
+                cool = dot(s.old, 0.333) * FacedWeathered;
+                warm = dot(s.old, 0.333) * FacedWarm;
+            }
+            #endif
+            return HeapGritOf(s, cool, warm, at, n, fresh, lies, footprint);
+        }
+        #endif
         ENDHLSL
 
         Pass
@@ -151,6 +171,7 @@ Shader "Boat/Broken Cliff"
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
             #pragma multi_compile_local _ _ROCK_COLUMNS _ROCK_LAYERS _ROCK_GORGE _ROCK_GORGE_LAYERS _ROCK_PEAK _ROCK_STEM _ROCK_POOLS _ROCK_FLOWS _ROCK_CALM _ROCK_MASSES _ROCK_GORGE_MASSES
             #pragma multi_compile_fragment _ _ROCK_PLAIN
+            #pragma multi_compile_local_fragment _ _HEAP_GRIT
             #pragma shader_feature_local _ROCK_PAVED
             #pragma shader_feature_local_fragment _ROCK_PAVED_DEEP
             #ifdef _ROCK_PAVED
@@ -259,6 +280,16 @@ Shader "Boat/Broken Cliff"
                     #endif
                 }
                 else rock = GorgeRockOf(GorgeStone(), input.local, at, n, input.damp.r, input.damp.g, input.shares, lies, footprint);
+                #elif defined(_HEAP_GRIT)
+                BrokenRock rock;
+                [branch] if (bed > 0.8 && bed < 0.95) rock = GritHere(at, n, look.x, lies, footprint);
+                #if defined(_ROCK_MASSES)
+                else rock = MassedRockOf(StoneHere(), PageHere(), at, n, look, lies, footprint);
+                #elif defined(_ROCK_LAYERS)
+                else rock = LayeredRockOf(StoneHere(), PageHere(), at, n, look, lies, footprint);
+                #else
+                else rock = BrokenRockOf(StoneHere(), at, n, look, lies, footprint);
+                #endif
                 #elif defined(_ROCK_MASSES)
                 BrokenRock rock = MassedRockOf(StoneHere(), PageHere(), at, n, look, lies, footprint);
                 #elif defined(_ROCK_LAYERS)

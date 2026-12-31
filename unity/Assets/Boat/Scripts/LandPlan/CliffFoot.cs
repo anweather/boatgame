@@ -55,7 +55,7 @@ public sealed class CliffFoot
                     asked[j * across + i] = true;
                     some.Add(j * across + i);
                 }
-        LowWork.For(0, some.Count, k => tiles[some[k]] = of.Faced ? Slumped(some[k] % across, some[k] / across) : Laid(some[k] % across, some[k] / across));
+        LowWork.For(0, some.Count, k => tiles[some[k]] = of.Faced || of.stoned ? Slumped(some[k] % across, some[k] / across) : Laid(some[k] % across, some[k] / across));
     }
 
     int Tile(float v) => Mathf.FloorToInt((v + of.half) / Wide);

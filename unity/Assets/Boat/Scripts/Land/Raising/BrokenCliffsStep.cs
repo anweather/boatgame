@@ -51,7 +51,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     public const int StonesAFrame = 10;
     public const float LooksFrom = 900f, FreedWithin = 3f;
 
-    const string ColumnsKeyword = "_ROCK_COLUMNS", CalmKeyword = "_ROCK_CALM", LayersKeyword = "_ROCK_LAYERS", GorgeKeyword = "_ROCK_GORGE", GorgeAndLayersKeyword = "_ROCK_GORGE_LAYERS", PeakKeyword = "_ROCK_PEAK", StemKeyword = "_ROCK_STEM", PoolsKeyword = "_ROCK_POOLS", FlowsKeyword = "_ROCK_FLOWS", MassesKeyword = "_ROCK_MASSES", GorgeAndMassesKeyword = "_ROCK_GORGE_MASSES";
+    const string ColumnsKeyword = "_ROCK_COLUMNS", GritKeyword = "_HEAP_GRIT", CalmKeyword = "_ROCK_CALM", LayersKeyword = "_ROCK_LAYERS", GorgeKeyword = "_ROCK_GORGE", GorgeAndLayersKeyword = "_ROCK_GORGE_LAYERS", PeakKeyword = "_ROCK_PEAK", StemKeyword = "_ROCK_STEM", PoolsKeyword = "_ROCK_POOLS", FlowsKeyword = "_ROCK_FLOWS", MassesKeyword = "_ROCK_MASSES", GorgeAndMassesKeyword = "_ROCK_GORGE_MASSES";
     const MeshUpdateFlags Quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontRecalculateBounds;
 
     static readonly int OldId = Shader.PropertyToID("_RockOld"), DarkId = Shader.PropertyToID("_RockDark"), FreshId = Shader.PropertyToID("_RockFresh"), SoftId = Shader.PropertyToID("_RockSoft"), TurfId = Shader.PropertyToID("_RockTurf"), PlaceId = Shader.PropertyToID("_RockPlace"), BandId = Shader.PropertyToID("_RockBand");
@@ -214,6 +214,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         made.SetVector(GorgeOldId, g.gorgeLook.old);
         made.SetVector(GorgeDarkId, g.gorgeLook.dark);
         if (Painted(g.rock, layers) is { } painted) made.EnableKeyword(painted);
+        if (((g.rock as JoinedRock)?.cliffs ?? g.rock) is IslandCliffs { cliffs: { stoned: true } }) made.EnableKeyword(GritKeyword);
         if (layers == null) return made;
         made.SetVector(LaidId, layers.Laid);
         made.SetVector(BeddedId, layers.Bedded);
