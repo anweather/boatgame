@@ -9,6 +9,7 @@ public class FrameWatch : MonoBehaviour
 
     static double slowFrom = SlowFrom;
     int collections;
+    bool woke;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Listen()
@@ -26,6 +27,11 @@ public class FrameWatch : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("FrameWatch.Update");
+        if (!woke && FramePhases.Now.BeforeTheFirst.Length > 0)
+        {
+            woke = true;
+            Debug.Log("FRAME BEFORE THE FIRST ours while the scene woke, ms " + FramePhases.Now.BeforeTheFirst);
+        }
         int now = System.GC.CollectionCount(0);
         int gc = now - collections;
         collections = now;

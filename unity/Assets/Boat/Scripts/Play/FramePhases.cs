@@ -1,6 +1,6 @@
 using System.Text;
 
-// Each whole frame's time by the player loop's phases (T83, T81): the engine's start of a frame, its early update, the physics steps (how many, and all they cost), the updates before ours, ours, the late ones, then the end of the frame split where the drawing is: the engine's late work up to rendering (draw), the rendering itself on the main thread (render), handing the frame to the render thread and the screen (present), the rest of the frame (after) and the wait for the last frame's presentation at the next frame's start (wait); with what of ours cost most in that frame and each part's dearest single frame (Cost.InAFrame, in the bench's costs file). The frame meter names the frame before a long one by it, so a long frame's cause is told from the steps caught up after it, and matches it to the engine's own timing of that frame (Began) once that comes in.
+// Each whole frame's time by the player loop's phases (T83, T81): the engine's start of a frame, its early update, the physics steps (how many, and all they cost), the updates before ours, ours, the late ones, then the end of the frame split where the drawing is: the engine's late work up to rendering (draw), the rendering itself on the main thread (render), handing the frame to the render thread and the screen (present), the rest of the frame (after) and the wait for the last frame's presentation at the next frame's start (wait); with what of ours cost most in that frame and each part's dearest single frame (Cost.InAFrame, in the bench's costs file). The frame meter names the frame before a long one by it, so a long frame's cause is told from the steps caught up after it, and matches it to the engine's own timing of that frame (Began) once that comes in. What was spent before the first picture, while the scene woke, is kept apart (BeforeTheFirst), and a long stop names many of its parts (710).
 public sealed partial class FramePhases
 {
     public static readonly FramePhases Now = new();
@@ -17,12 +17,15 @@ public sealed partial class FramePhases
     public long Began { get; private set; }
     public double Ms { get; private set; }
     public string Dearest { get; private set; } = "";
+    public string BeforeTheFirst { get; private set; } = "";
     public double LongerThan = 10.0, LongestSoFar;
     bool measured;
 
     public double Phase(int i) => last[i];
 
     const int Present = 8, Wait = 10;
+    public const double LongStopMs = 300.0;
+    public const int NamedInAStop = 4, NamedInALongStop = 24;
 
     public double Worked => Ms - last[Present] - last[Wait];
 
@@ -78,13 +81,14 @@ public sealed partial class FramePhases
             Ms = (now - frameStart) * tick;
             Steps = steps;
             Began = frameStart;
-            Dearest = Cost.InAFrame(ref costsAt, 4, 0.5, Ms > (measured ? LongerThan : System.Math.Max(LongerThan, LongestSoFar)));
+            Dearest = Cost.InAFrame(ref costsAt, Ms >= LongStopMs ? NamedInALongStop : NamedInAStop, 0.5, Ms > (measured ? LongerThan : System.Math.Max(LongerThan, LongestSoFar)));
             if (stallCounting > 0 && --stallCounting == 0)
             {
                 StepsAfterStall = Steps;
                 MsAfterStall = Ms;
             }
         }
+        else BeforeTheFirst = Cost.InAFrame(ref costsAt, NamedInALongStop, 1.0, true);
         System.Array.Clear(at, 0, Count);
         steps = 0;
         frameStart = now;

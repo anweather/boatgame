@@ -4,4 +4,6 @@ using UnityEngine;
 public interface INearestCity
 {
     bool Find(int worldSeed, Vector2 home, out Vector2 city);
+
+    void LayTheRest(int worldSeed);
 }

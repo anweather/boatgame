@@ -56,19 +56,16 @@ public class Beasts
 
     readonly List<BeastCrew> heardCrew = new();
     readonly List<Vector3> heardOthers = new();
-    double heardAt;
-    float heardT;
 
-    public void Hears(double clock, float t, IReadOnlyList<BeastCrew> with, IReadOnlyList<Vector3> others)
+    public void Hears(IReadOnlyList<BeastCrew> with, IReadOnlyList<Vector3> others)
     {
-        (heardAt, heardT) = (clock, t);
         heardCrew.Clear();
         heardCrew.AddRange(with);
         heardOthers.Clear();
         heardOthers.AddRange(others);
     }
 
-    public void StepAsHeard() => Step(heardAt, heardT, heardCrew, heardOthers);
+    public void StepAsHeard(double clock, float t) => Step(clock, t, heardCrew, heardOthers);
 
     protected virtual void Once(float t, IReadOnlyList<Vector3> others, bool first)
     {

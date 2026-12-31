@@ -261,4 +261,16 @@ public class WorldSitesTests
         Assert.AreEqual(2, Apart(World.SquaresAround / 2 - 1, 0, 1 - World.SquaresAround / 2, 0), "across the seam");
         Assert.AreEqual(World.SquaresAround / 2, Apart(0, 0, World.SquaresAround / 2, 0), "the far side of the world");
     }
+
+    [Test]
+    public void WhereTheCitiesLieIsKnownBeforeTheirIslandsAreMade()
+    {
+        for (int seed = 1; seed <= 12; seed++)
+        {
+            var hand = new IslandWorld().HandMade(seed);
+            var early = WorldSites.CityCentres(seed, IslandLayout.All(seed, hand));
+            var whole = WorldSites.Make(seed, IslandLayout.All(seed, hand));
+            CollectionAssert.AreEqual(whole.cityKeys.ConvertAll(whole.CentreOf), early, $"world {seed}");
+        }
+    }
 }

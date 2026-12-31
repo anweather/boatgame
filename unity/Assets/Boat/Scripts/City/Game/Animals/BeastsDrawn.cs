@@ -146,7 +146,7 @@ public sealed partial class BeastsDrawn
         using var cost = Cost.Of(Asking);
         Crew(cam, eye);
         Lives(world, t, eye);
-        Draws(t, cam, eye);
+        Draws(world, t, cam, eye);
     }
 
     void Lives(double world, float t, Vector3 eye)
@@ -162,7 +162,7 @@ public sealed partial class BeastsDrawn
             Sails(world);
             Visits();
         }
-        if (home == null) herd.Hears(world, t, crew, others);
+        if (home == null) herd.Hears(crew, others);
         else
         {
             herd.Step(world, t, crew, others);
@@ -174,7 +174,7 @@ public sealed partial class BeastsDrawn
         was = t;
     }
 
-    void Draws(float t, Camera cam, Vector3 eye)
+    void Draws(double world, float t, Camera cam, Vector3 eye)
     {
         var to = written;
         var looks = cam.transform.forward;
@@ -182,7 +182,7 @@ public sealed partial class BeastsDrawn
         drawing = LowWork.Run(() =>
         {
             to.Clear();
-            if (home == null) herd.StepAsHeard();
+            if (home == null) herd.StepAsHeard(world, t);
             seen = herd.Draw(to, origin, eye, looks, cos, t);
             touches = home != null && home.Within(eye, looks, reach, t, out touched);
         });
