@@ -205,7 +205,7 @@ export class Minds {
       const build = place.folk.builds.find((b) => b.name === p.look.b), wears = build.wears.map((c) => c);
       wears[2] = wears[3] = p.look.cloth;
       wears[5] = wears[6] = p.look.cloth.map((c) => Math.round(c * 0.8));
-      const [x, z] = stood.at, floor = place.body?.floor(x, z, 3.4), y = Number.isFinite(floor) ? floor : place.town.heightAt(x, z), one = new Villager(place.folk, { n: stood.n, k: 0, at: [x, y, z], t: stood.turn, a: stood.does }, stood.n, { b: p.look.b, w: wears, z: stood.size, old: stood.old });
+      const [x, z] = stood.at, y = stood.high ?? place.town.heightAt(x, z), one = new Villager(place.folk, { n: stood.n, k: 0, at: [x, y, z], t: stood.turn, a: stood.does }, stood.n, { b: p.look.b, w: wears, z: stood.size, old: stood.old });
       Object.assign(one, { round: [one], place: 0, beatOff: 0 });
       one.figure.wears.even = true;
       for (const list of new Set([place.life.by.noon, place.life.by.dusk, place.life.all])) list.push(one);
@@ -352,10 +352,13 @@ export class Minds {
         const [is] = world.left('widow', did).filter((x) => x.kind === 'held');
         this.heldOnce = true;
         if (is) this.grants((x) => x === is, 'widow');
+        line.forHer = 0;
         if (line.hauls) line.lets();
       }
       if (!holding && !line.hauler) w.job.for = 0;
     }
+    if (this.glances && this.clock > this.glances) (this.glances = 0), Object.assign(line, { glance: 3, up: true });
+    if (line.glance <= 0) line.up = false;
     this.alone_ = line.has && !line.hauler && !this.helps(this.hand) && this.hand.job?.does !== 'line' ? (this.alone_ ?? 0) + dt : 0;
     if (this.alone_ > 4 && !w.job && !this.meets) {
       this.alone_ = 0;
@@ -667,6 +670,8 @@ export class Minds {
 
   pointedOut() {
     const { sends: sent } = this, one = sent && this.clock < sent.till && this.who(sent.id), spot = one && (one.at ?? one.spot);
+    const fresh = !spot || one.far(this.player) > 12 ? this.people.filter((o) => o !== one && !this.knows(o.person.id) && o.far(this.player) < 8 && o.friend?.figure && !(o instanceof Hand && !o.friend.at)).sort((a, b) => a.far(this.player) - b.far(this.player))[0] : null;
+    if (fresh) return { one: fresh, id: fresh.person.id, away: true, out: true, far: fresh.far(this.player) };
     if (!spot || !one.friend?.figure || !(one.far(this.player) < 200)) return null;
     return { one, id: sent.id, away: true, out: true, far: flatFar(spot, this.player) };
   }
@@ -680,8 +685,9 @@ export class Minds {
     const { goesTo: g, voyage: v } = this;
     if (!g) return;
     const one = this.who(g.id), at = this.player;
+    if (!g.path && one && !v.on) g.via = this.route(one.at ?? one.spot)[0] ?? null;
     if (g.path?.length > 1 && (flatFar(g.path[0], at) < 1.2 || flatFar(at, g.path[1]) < flatFar(...g.path))) g.path.shift();
-    const spot = g.path ? (g.path[0] ?? at) : one && (one.at ?? one.spot), far = spot ? flatFar(spot, at) : 99, near = g.path ? 1 : Reaches;
+    const spot = g.path ? (g.path[0] ?? at) : (g.via ?? (one && (one.at ?? one.spot))), far = spot ? flatFar(spot, at) : 99, near = g.path ? 1 : g.via ? -1 : Reaches;
     g.for -= dt;
     if ((far < near && !(g.path?.length > 1)) || g.for < 0 || v.ownWay || v.on || (!g.path && far > Seen * 1.5 && this.sends?.id !== g.id)) {
       v.walksOn(false);
@@ -757,11 +763,18 @@ export class Minds {
     return true;
   }
 
+  route(to) {
+    const at = this.player, foot = Ways[this.place]?.[0], out = { home: (x) => x > 1323.6, caps: (_, z) => z < 131, mountain: (_, z) => z < 301 }[this.place];
+    if (!foot || !out || out(at[0], at[2]) === out(to[0], to.at(-1))) return [];
+    const on = this.place === 'mountain' && !out(at[0], at[2]) ? [450, 304.5] : foot;
+    return flatFar(on, at) < 1.6 ? [] : [[...on]];
+  }
+
   goesHold(thing) {
     const { one } = Works[thing];
     this.stands();
     if (flatFar(one, this.player) < 1.1) return this.hold.takes(thing);
-    this.goesTo = { path: [[...one]], for: Walks, then: () => this.hold.takes(thing) };
+    this.goesTo = { path: [...this.route(one), [...one]], for: Walks, then: () => this.hold.takes(thing) };
   }
 
   tappedOn(x, y) {
@@ -1010,6 +1023,7 @@ export class Minds {
     else if (yaw !== null) a.deed === 'point' ? own.pointsAt(yaw) : own.looksAlong(yaw);
     if (m.why !== 'sign' && (a.say || (turns && a.with !== 'you'))) this.keeping.says(id, a.deed, a.with, yaw ?? 0, a.say);
     if (learns) this.learns(id, learns);
+    if (id === 'widow' && a.with === 'amber' && this.meets?.id === id && !['spoken'].includes(m.why)) this.glances = this.clock + 1.6;
     if (mine && a.deed === 'point' && m.why === 'words' && (m.comes || m.afloat) && world.sails(a.with) && a.with !== this.place) this.goesFor(a.with);
     const want = m.want && world.wantOf(id, m.want.id);
     if (want && ['point', 'look', 'walk'].includes(a.deed) && a.with === want.shows.split(' ')[1]) (this.hinted ??= new Set()).add(`${id} ${want.id}`);

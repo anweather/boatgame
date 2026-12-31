@@ -271,7 +271,7 @@ test('a wish waits for the one before it, and where one stands comes first', () 
 
 test('what strangers really typed is heard for the thought that matters', () => {
   const hears = (who, words, more = {}) => mind.about(words, { m: at({ who, why: 'words', words, place: world.people.get(who).place, seen: ['home', 'caps', 'mountain'].filter((k) => k !== world.people.get(who).place), near: ['sea', 'seat'], ...more }), p: world.people.get(who), facts: factsOf(at({ who, why: 'words', words, place: world.people.get(who).place, talk: [[1, 'I want to hang one.']], near: ['sea'], ...more })), can: (deed) => deed === 'come' && who === 'rar' });
-  for (const [who, words, topic] of [
+  for (const [who, words, topic, more] of [
     ['rar', 'You want to hang a light over there? Who is it for, Rar?', 'whom'],
     ['rar', 'Is it a child? Or someone you are waiting for?', 'whom'],
     ['rar', 'Then sing it to me, Rar. I like your voice.', 'verse'],
@@ -283,14 +283,19 @@ test('what strangers really typed is heard for the thought that matters', () => 
     ['niloth', 'My name is Sam and how is the wind?', 'wind'],
     ['zer', 'Hello! Do you remember me?', 'clever me'],
     ['zer', 'Who are you?', 'who'],
-    ['loth', 'Good morning. What are you building, and can I help?', 'boat'],
+    ['loth', 'Good morning. What are you building?', 'boat'],
+    ['loth', 'What are you building, and can I help?', 'offered'],
     ['loth', 'Can I help you with that?', 'offered'],
     ['pilot', 'It is beautiful here. How deep is the water?', 'deep'],
     ['pilot', 'Is it dangerous?', 'clever fear'],
     ['blower', 'Do you like the sea or the mountain best?', 'smoke'],
     ['blower', 'When does the smoke stop?', 'smoke'],
+    ['rar', 'Old Zer says an amber lantern hangs over there, and it is hers. Do you know it, Rar?', 'amber', { place: 'caps', seen: ['home'] }],
+    ['widow', 'I will tell Zer it never went out. She waited a long time for someone to ask. Is there anything I should carry back to her?', 'word'],
+    ['niloth', 'What happens after the fifth verse? Can I help you with anything?', 'offered'],
+    ['blower', 'If nobody ever told you a pilot steers by it, why did you keep it burning?', 'night'],
     ['kas', 'Who taught you to climb, and are you ever afraid?', 'fell'],
-  ]) assert.equal(hears(who, words), topic, `${who}: ${words}`);
+  ]) assert.equal(hears(who, words, more), topic, `${who}: ${words}`);
 });
 
 test('a clever question gets better than a shrug, from everybody', () => {

@@ -5,10 +5,11 @@ import { kindOf, thoughtsIn } from './hears.js';
 const Rude = /\b(fuck\w*|shit\w*|bitch\w*|asshole|cunt|bastard|idiot|stupid|shut up|dumb|kill (you|yourself)|hate you|ugly)\b/i, Machine = /\b(are|r) (you|u|ya)\b.*\b(bot|robot|ai|a\.i\.|computer|machine|program|real|human|npc|chat ?gpt)\b|\bis this (an? )?(ai|bot|computer)\b/i;
 export const isRude = (text) => Rude.test(text) || isFoul(text), asksMachine = (text) => Machine.test(text);
 const Hello = /^(hi|hey|hello|yo|hallo|good (morning|day|evening))\b/i, Takes = /\b(take|bring|sail|go|get|steer|head|row|travel|visit)\b/i, Stay = /\b(wait|stay) (here|there|for me)\b|^(wait|stay)\b/i, Come = /\b(come (with|along|on)|join me|with me|let'?s go|follow me|get in|hop on|sail with|(go|sail|leave) (out |over |there |home )?together)\b/i;
+const Carries = /\b(anything|something|what|a (word|message)|news)\b.*\b(tell|carry|bring|say|take|give|pass)\b.*\b(her|him|them|back|home|over|there|zer|loth|pilot|widow)\b/i, Points = /\b(it|that|this|them|her|him|she|he|they|one)\b/i;
 const Self = /\bwho (are|r) (you|u|ya)\b|\bwhat are you( called)?\s*\?|\byour name\b|\bdo you do\b|\bare you called\b|\byour (job|work)\b/i;
 const Offer = /\b(together|shall we|let'?s|we (could|can|should)|can i|may i|could i|i('?ll| will| can| could)|want me to|(?<!what )(would you like|do you want)|both of us|you and (i|me)|with you|help)\b/i, Shared = /\b(together|we|us|both|let'?s|with you|you and (i|me)|join)\b/i, Asks = /\?|^(who|what|where|why|how|when|is|are|do|does|did|can|could)\b/i;
 
-const Matters = { come: 8, stay: 8, offered: 6, hello: 1, 'small thanks': 2, 'small praise': 2, 'small name': 3, 'small sorry': 3, 'small how': 5.2, 'small sad': 4.5 };
+const Matters = { come: 8, stay: 8, offered: 7.2, word: 7.5, hello: 1, 'small thanks': 2, 'small praise': 2, 'small name': 3, 'small sorry': 3, 'small how': 5.2, 'small sad': 4.5 };
 const Small = [['sorry', /\b(sorry|excuse me|my fault|pardon)\b/i], ['thanks', /\b(thanks|thank you|cheers)\b/i], ['how', /\bhow (are|do) you\b|\bhow'?s it going\b|\bare you (ok|okay|well|happy)\b/i], ['name', /\b([Mm]y name is|[Ii] am called|[Cc]all me|I'?m [A-Z][a-z]+)\b/], ['sad', /\b(sad|lonely|tired|lost|afraid|scared|cry|miss (him|her|them|my))\b/i], ['praise', /\b(beautiful|lovely|nice|pretty|great|wonderful|like (it|this|that|your|you)|love)\b/i]];
 
 export function factsOf(m) {
@@ -77,12 +78,13 @@ export class Scripted {
 
   about(text, s) {
     if (s.m.is !== 'crew' && /\b(come|sail|go|join|take you|bring you)\b.*\b(sea|raft|boat|aboard|with me|over there|caps|mountain|across)\b/i.test(text) && /\b(you|we|us|let'?s|come)\b/i.test(text) && text.split(/(?<=[.?!])\s+/).some((t) => /\?|^(come|let'?s|join)\b/i.test(t))) return 'invited';
-    return thoughtsIn(text).map((part, i) => ({ i, topic: this.aboutOne(part, s), asks: Asks.test(part) })).map((t) => ({ ...t, much: this.weighs(t, s) })).sort((a, b) => b.much - a.much || b.i - a.i)[0]?.topic ?? '';
+    return thoughtsIn(text).map((part, i) => ({ i, part, topic: this.aboutOne(part, s), asks: Asks.test(part) })).map((t) => ({ ...t, much: this.weighs(t, s) })).sort((a, b) => b.much - a.much || b.i - a.i)[0]?.topic ?? '';
   }
 
-  weighs({ topic, asks }, { p }) {
+  weighs({ topic, asks, part: text }, { p }) {
     if (!topic) return 0;
     if (Matters[topic]) return Matters[topic];
+    if (/^clever (yes|what|who|how|think)$/.test(topic) && Points.test(text)) return 4;
     if (topic.startsWith('clever')) return topic === 'clever next' ? 5.4 : 5;
     if (['why', 'who'].includes(topic)) return 5.5;
     return asks ? (p.topics[topic] ? 7 : 6.5) : 5;
@@ -93,6 +95,7 @@ export class Scripted {
     if (Come.test(text) && (can('come') || m.comes)) return 'come';
     if (Stay.test(text) && can('stay')) return 'stay';
     if (place?.reach === 'told') return place.key;
+    if (Carries.test(text) && asks) return 'word';
     if (Offer.test(text) && !/^(who|what|where|why|how)\b/i.test(text)) return 'offered';
     if (tells) return tells;
     const other = [...this.world.people.values()].find((o) => o.id !== p.id && new RegExp(`\\b(?:${o.id}|${o.called ?? o.id})\\b`, 'i').test(text))?.id;
@@ -121,7 +124,8 @@ export class Scripted {
     if (place && m.is === 'crew' && m.words && Takes.test(m.words) && this.world.sails(place.key) && place.key !== m.place) return m.comes || m.afloat ? does('point', place.key, l.heads[place.key]) : can('come') ? does('come', '', l.heads[place.key]) : says(l.no);
     if (topic === 'offered') return this.offered(s);
     if (topic.startsWith('small ')) return says(l.small[topic.slice(6)]);
-    if (topic === 'why' && m.words && want && !s.lately.includes(want.why) && ([want.shown, want.asks].includes(s.lately.at(-1)) || !own || !holds(own, facts) || /\bwhy\b/i.test(m.words))) return this.shows(s, want, 'why');
+    if (topic === 'why' && m.words && want && !s.lately.includes(want.why) && ([want.shown, want.asks].includes(s.lately.at(-1)) || !own || !holds(own, facts) || /\bwhy\b.*\b(want|need|wish|like to)\b/i.test(m.words))) return this.shows(s, want, 'why');
+    if (topic === 'word') return this.wordFor(s);
     if (topic.startsWith('clever ')) return this.clever(s, topic.slice(7));
     if (topic === 'invited') return says(l.invited);
     if (own && holds(own, facts)) {
@@ -140,6 +144,13 @@ export class Scripted {
     if (this.world.places.has(topic)) return does('point', place.key, place.reach === 'told' ? place.told : place.key === m.place ? (m.afloat ? (l.nears?.[place.key] ?? l.heads?.[place.key] ?? '') : 'You are standing on it.') : (l.places?.[place.key] ?? place.way.split('. ')[0].replace(/\.?$/, '.')));
     if (!Asks.test(m.words ?? m.chose?.say ?? '')) return says(l.heard);
     return this.clever(s, kindOf(m.words ?? m.chose?.say ?? ''));
+  }
+
+  wordFor(s) {
+    const { p, facts, says } = s, [, t] = Object.entries(p.topics).find(([, o]) => o.learns && holds(o, facts)) ?? [];
+    if (!t) return this.clever(s, 'next');
+    const { say } = s.pick(t.say);
+    return { ...says([say], ...(t.shows ?? 'look you').split(' ')), learns: t.learns };
   }
 
   clever(s, kind) {

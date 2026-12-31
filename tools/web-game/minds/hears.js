@@ -17,7 +17,8 @@ const Kinds = [
   ['where', /^(\w+ )?where\b|\bhow far\b|\bwhich way\b/i],
   ['how', /^(\w+ )?how\b/i],
   ['love', /^(\w+ )?whom?\b/i],
-  ['what', /^(\w+ )?(what|why)\b/i],
+  ['why', /\bwhy\b|\bhow come\b/i],
+  ['what', /^(\w+ )?what\b/i],
   ['yes', /^(\w+,? )?(is|are|was|were|do|does|did|can|could|will|would|should|have|has|isn'?t|aren'?t|don'?t|doesn'?t|won'?t|can'?t)\b/i],
 ];
 export const kindOf = (text) => Kinds.find(([k, t]) => t.test(text) && (k === 'next' || /\?/.test(text) || new RegExp(`^(${Begins})\\b`, 'i').test(text)))?.[0] ?? (/\?/.test(text) ? 'yes' : null);

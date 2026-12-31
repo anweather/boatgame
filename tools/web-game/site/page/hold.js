@@ -1,4 +1,4 @@
-// The three things two do with their hands that need no pair of hands of Rar's kind: Loth's measuring cord along the crutches at home, the pilot's sounding pole at the end of the pier in the caps, and the glass-blower's fire on the mountain, which she keeps hot while somebody blows. Whose hands they are tries it alone first, and one sees what is missing; a player takes the other end and stands; it is done, and a mark of it stays in the colour of whoever stood there. What is drawn is a handful of sticks, laid once while nothing moves. It decides nothing of what is said (minds.js).
+// The three things two do with their hands that need no pair of hands of Rar's kind: Loth's measuring cord along the crutches at home, the pilot's sounding pole at the end of the pier in the caps, and the glass-blower's fire on the mountain, which he keeps hot while somebody blows. Whose hands they are tries it alone first, and one sees what is missing; a player takes the other end and stands; it is done, and a mark of it stays in the colour of whoever stood there. What is drawn is a handful of sticks, laid once while nothing moves. It decides nothing of what is said (minds.js).
 import { Arms } from './arms.js';
 import { dyeOf } from './dyes.js';
 import { Bellows, Fire } from './furnacespots.js';
@@ -8,13 +8,13 @@ import { glassFloat } from './redlamp.js';
 import { SmallFurnace$ } from './crew.js';
 import { flatFar } from './walker.js';
 
-const Holds = 3.4, LetsGo = 1.5, Tries = 26, Near = 24, Seen = 60, Mouth = [457.7, 305.1], AtBellows = [460.55, 302.75], Warm = 0.92;
+const Holds = 3.4, LetsGo = 1.5, Tries = 26, Near = 24, Seen = 40, Mouth = [457.7, 305.1], AtBellows = [460.55, 302.75], Warm = 0.92;
 const Rope = [0.5, 0.4, 0.24], Wood = [0.27, 0.17, 0.1], Pale = [0.62, 0.5, 0.33], Dark = [0.1, 0.07, 0.05], Clear = [0.42, 0.55, 0.53], Still = { axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 export const Works = {
   cord: { who: 'loth', want: 'cord', place: 'home', one: [1317.9, 876.6], two: [1314.4, 881.2], rests: [1315.6, 879], tries: 5, sign: 'hauling', works: 'hauling' },
   pole: { who: 'pilot', want: 'pole', place: 'caps', one: [301.7, 107.4], two: [300.2, 107.6], rests: [299.9, 119], turns: [300, 112.5], tries: 3.4, sign: 'shading the eyes, standing', works: 'listening, standing' },
 };
-export const Stood = { loth: { at: [1315.1, 878.6], turn: 1.35 }, pilot: { at: [299.9, 119.5], turn: Math.PI }, blower: { at: [455.3, 306.9], turn: 3.7 } };
+export const Stood = { loth: { at: [1315.1, 878.6], turn: 1.35 }, pilot: { at: [299.9, 119.5], high: 1.5, turn: Math.PI }, blower: { at: [455.3, 306.9], high: 2.2, turn: 3.7 } };
 const PierEnd = [299.8, 109];
 
 export class Hold {
@@ -92,7 +92,7 @@ export class Hold {
     const p = this.soul('pilot');
     if (!p || p.atTheEnd || !this.marks.has('pole') || p.job || this.minds.meets) return;
     p.atTheEnd = true;
-    p.was = { ...p.was, stands: [PierEnd[0], p.at[1], PierEnd[1]] };
+    p.was = { ...p.was, stands: [PierEnd[0], Stood.pilot.high, PierEnd[1]] };
     p.goes(p.was.stands, 'standing easy', 0, () => {});
   }
 
