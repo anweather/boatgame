@@ -15,17 +15,19 @@ public static class PlayedStart
         return d.FullName;
     }
 
-    public const string With = "HELD_WITH";
+    public const string With = "HELD_WITH", Without = "HELD_WITHOUT";
     const string StartFolder = "docs/work/reviews/fifth-build/folder", StartFile = "1 The whole game.cmd";
 
-    static string[] Words() => File.ReadAllLines(Path.Combine(Root(), StartFolder, StartFile)).Single(l => l.StartsWith("start ")).Split('"')[4].Split(' ', StringSplitOptions.RemoveEmptyEntries).TakeWhile(w => w != "-save-folder").ToArray();
+    static string[] Words() => File.ReadAllLines(Path.Combine(Root(), StartFolder, StartFile)).Single(l => l.StartsWith("start ")).Split('"')[4].Split(' ', StringSplitOptions.RemoveEmptyEntries).TakeWhile(w => w != "-save-folder").Except(More(Without)).ToArray();
+
+    static string[] More(string named) => (Environment.GetEnvironmentVariable(named) ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
     static List<(string, string)> Texts(string folder) => Directory.GetFiles(folder, "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(f => (Path.GetFileName(f), File.ReadAllText(f))).ToList();
 
     [ModuleInitializer]
     internal static void Given()
     {
-        typeof(CommandLine).GetField("given", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, AllNew.Started(Words().Prepend("Boat").Append("-sea-on-the-way").Concat((Environment.GetEnvironmentVariable(With) ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries)).ToArray(), true));
+        typeof(CommandLine).GetField("given", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, AllNew.Started(Words().Prepend("Boat").Append("-sea-on-the-way").Concat(More(With)).ToArray(), true));
         string kept = Path.Combine(Root(), "unity/Assets/Resources"), recipes = Path.Combine(kept, CityRecipes.Folder);
         LandFirst.By = new HulkCitiesFirst(new LandFirstCities(Texts(recipes), File.ReadAllText(Path.Combine(recipes, LandFirstCities.Chosen + ".txt")), CityRecipes.TownsKept()), Texts(Path.Combine(kept, HulkRecipe.Folder)));
         PlanFacesFilled.Fill();

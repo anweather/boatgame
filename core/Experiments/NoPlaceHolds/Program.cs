@@ -1,4 +1,4 @@
-// Every place of the play build asked whether it holds a player (brief 601). `ask <world>/<place> ... [--cell 0.25]` asks each and says what holds, `islands <world>` lists a world's islands with their kinds, `look <world>/<place> <x:z> ...` shows a place's rim and its columns close up, `way <world>/<place> <x:y:z> ...` a way out from a spot, step by step, `raft <world>/<place> ...` where a raft goes in and not out, `ways <world>/<place> ...` sends a body from every landing along every way and back (WaysWalked). The three cities kept in files are asked by name: peak-hanging, peak-crown, hollow.
+// Every place of the play build asked whether it holds a player (brief 601). `ask <world>/<place> ... [--cell 0.25]` asks each and says what holds, `islands <world>` lists a world's islands with their kinds, `look <world>/<place> <x:z> ...` shows a place's rim and its columns close up, `way <world>/<place> <x:y:z> ...` a way out from a spot, step by step, `raft <world>/<place> ...` where a raft goes in and not out, `heights <world>/<place> <x:z> ...` how high one stands round a spot, `ways <world>/<place> ...` sends a body from every landing along every way and back (WaysWalked). The three cities kept in files are asked by name: peak-hanging, peak-crown, hollow.
 using System;
 using System.Globalization;
 using System.Linq;
@@ -17,7 +17,24 @@ public static class Program
         if (args[0] == "way") Way(asked[1], cell, asked.Skip(2).ToArray());
         if (args[0] == "raft") foreach (string place in asked.Skip(1)) Raft(place);
         if (args[0] == "ways") foreach (string place in asked.Skip(1)) Ways(place);
+        if (args[0] == "heights") Heights(asked[1], asked.Skip(2).ToArray());
         if (args[0] == "ask") foreach (string place in asked.Skip(1)) Ask(place, cell);
+    }
+
+    static void Heights(string place, string[] at)
+    {
+        var w = place.Split('/');
+        int world = int.Parse(w[0]);
+        var island = HeldIsland.Raised(HeldAsked.Plan(world, w[1]), world);
+        var rock = island.Of<BrokenCliffsStep.Made>().rock;
+        const int Round = 10;
+        foreach (string one in at)
+        {
+            var v = one.Split(':').Select(float.Parse).ToArray();
+            Console.WriteLine($"{one}: how high one stands, then the ground as it was, half a metre apart, east to the right, north up");
+            for (int j = Round; j >= -Round; j--)
+                Console.WriteLine(string.Join(" ", Enumerable.Range(-Round, 2 * Round + 1).Select(i => $"{rock.TopAt(v[0] + i * 0.5f, v[1] + j * 0.5f),5:0.0}")) + "  |  " + string.Join(" ", Enumerable.Range(-Round / 2, Round + 1).Select(i => $"{rock.Drawn(v[0] + i, v[1] + j * 0.5f),5:0.0}")));
+        }
     }
 
     static void Ways(string place)

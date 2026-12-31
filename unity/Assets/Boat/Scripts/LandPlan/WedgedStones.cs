@@ -48,10 +48,15 @@ public sealed class WedgedStones
         all[key] = all.TryGetValue(key, out var had) ? (Mathf.Min(had.lo, lo), Mathf.Max(had.hi, hi)) : (lo, hi);
     }
 
-    public bool Holds(float x, float y, float z)
+    public bool Holds(float x, float y, float z) => Lies(x, z, out float least, out float high) && y > least && y < high;
+
+    public float HighAt(float x, float z) => Lies(x, z, out float least, out float high) && high > least ? high : BrokenCliffs.NoHeap;
+
+    bool Lies(float x, float z, out float least, out float high)
     {
         int i = Mathf.FloorToInt(x), j = Mathf.FloorToInt(z);
-        float a = x - i, b = z - j, most = float.MinValue, least = float.MinValue, sum = 0f, there = 0f;
+        float a = x - i, b = z - j, most = float.MinValue, sum = 0f, there = 0f;
+        least = float.MinValue;
         for (int k = 0; k < 4; k++)
         {
             float share = ((k & 1) == 0 ? 1f - a : a) * (k < 2 ? 1f - b : b);
@@ -60,6 +65,7 @@ public sealed class WedgedStones
             sum += share * s.hi;
             there += share;
         }
-        return there >= Ends && y > least && y < sum + (1f - there) * (most - Falls);
+        high = sum + (1f - there) * (most - Falls);
+        return there >= Ends;
     }
 }

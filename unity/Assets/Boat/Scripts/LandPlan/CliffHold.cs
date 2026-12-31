@@ -320,7 +320,7 @@ public sealed partial class CliffHold
         if (!spares.Any) return lets;
         float ground = of.Drawn(px, pz);
         for (int k = 0; k < Side; k++)
-            if ((lets >> k & 1u) != 0u && spares.Propped(ground, (gy + k) * cell)) lets &= ~(1u << k);
+            if ((lets >> k & 1u) != 0u && of.Propped(spares, ground, (gy + k) * cell)) lets &= ~(1u << k);
         return lets;
     }
 

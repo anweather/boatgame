@@ -82,6 +82,17 @@ public struct KeptHere
 
     public bool Any => count > 0;
 
+    public const float WayStaysDown = 4f, WayStaysBy = 0.35f;
+
+    public bool UnderAWay(float ground, float y)
+    {
+        for (int k = 0; k < count; k++)
+            if (!this[k].tree && this[k].smooth < WayStaysBy * (1f - Mathf.Max(0f, ground - y - Plate) / WayStaysDown) && ground - y < WayStaysDown && Mathf.Abs(this[k].y - ground) < WayStaysNear) return true;
+        return false;
+    }
+
+    public const float WayStaysNear = 6f;
+
     public bool Propped(float ground, float y)
     {
         if (y > ground) return false;
@@ -95,7 +106,7 @@ public struct KeptHere
     public bool Firm(float ground, float y, float massMiddle)
     {
         for (int k = 0; k < count; k++)
-            if ((this[k].propped ? ground - Mathf.Max(y, massMiddle) <= PropsDown : ground - y <= Plate) && this[k].smooth < 0.2f - Tapers * Mathf.Max(0f, ground - y - Plate) && Mathf.Abs(this[k].y - ground) < 1.6f) return true;
+            if ((this[k].propped ? ground - Mathf.Max(y, massMiddle) <= PropsDown : ground - y <= Plate) && this[k].smooth < 0.2f - Tapers * Mathf.Max(0f, ground - y - Plate) && (Mathf.Abs(this[k].y - ground) < 1.6f || !this[k].tree && this[k].smooth < OnTheWay)) return true;
         return false;
     }
 
@@ -108,19 +119,20 @@ public struct KeptHere
         return false;
     }
 
-    public const float TreeHoldsDown = 2.6f, WayHoldsDown = 7f, LetsGoOver = 2.5f, EvenlyLess = 0.17f;
+    public const float TreeHoldsDown = 2.6f, WayHoldsDown = 16f, LetsGoOver = 2.5f, EvenlyLess = 0.17f, OwnGroundTo = 0.3f, OnTheWay = -0.2f;
 
-    public float HoldsShallow(float y, out float steadies) => Holds(y, out steadies, true);
+    public float HoldsShallow(float y, float ground, out float steadies) => Holds(y, out steadies, true, ground);
 
-    public float Holds(float y, out float steadies) => Holds(y, out steadies, false);
+    public float Holds(float y, out float steadies) => Holds(y, out steadies, false, 0f);
 
-    float Holds(float y, out float steadies, bool shallow)
+    float Holds(float y, out float steadies, bool shallow, float ground)
     {
         float most = 0f;
         steadies = 0f;
         for (int k = 0; k < count; k++)
         {
             var one = this[k];
+            if (shallow && !one.tree) one.y = Mathf.Lerp(ground, one.y, one.smooth / OwnGroundTo);
             float under = one.y - y, bed = (one.depth * 7f - Mathf.Floor(one.depth * 7f)) * 2.4f;
             float whole = under, lets = shallow ? Mathf.Clamp01((one.tree ? TreeHoldsDown : WayHoldsDown) / LetsGoOver + 1f - under / LetsGoOver) : 1f;
             if (lets <= 0f) continue;
@@ -1987,7 +1999,7 @@ public sealed partial class BrokenCliffs
     float Fronted(in RockSplit split, float fx, float up, float fz, float ground, in KeptHere spares, Seen seen, out Fronts on)
     {
         seen.CutAt(this, fx, fz, out float tops, out float cuts, out float cave);
-        float steadies = 0f, holds = spares.Any ? spares.HoldsShallow(up, out steadies) : 0f, crested = Mathf.Min(1f, tops), spire = Mathf.Max(0f, tops - 1f);
+        float steadies = 0f, holds = spares.Any ? spares.HoldsShallow(up, ground, out steadies) : 0f, crested = Mathf.Min(1f, tops), spire = Mathf.Max(0f, tops - 1f);
         float moves = cuts * (1f - holds) * (1f - 0.6f * Mathf.Min(1f, spire)) * (1f - 0.35f * crested);
         float upon = Mathf.Max(up, Mathf.Min(ground + RimCut * moves, up + moves * layers.masses.Over(split)));
         on = new Fronts { holds = holds, moves = moves, upon = upon };
@@ -2130,17 +2142,21 @@ public sealed partial class BrokenCliffs
                     else air = half;
                 }
             }
-            if (!held) return y;
+            float stone = held && layers?.masses != null && wedged != null ? wedged.HighAt(x, z) : NoHeap;
+            if (!held || stone > y - 0.05f) return y;
             float under = y - 0.5f;
             while (under > y - Undercut && Rock(under)) under -= 0.75f;
             if (under <= y - Undercut || y <= least || Holding(x, y, z, seen)) return y;
+            if (stone > under) return stone;
             y = under;
         }
     }
 
     const float Undercut = 12f;
 
-    bool Holding(float x, float y, float z, Seen seen) => Spare(x, z, seen).Propped(Drawn(x, z), y - 0.1f) || Holding(Hold(CliffKey.CellOf(CliffKey.Feet)), x, y, z, seen.Broadly);
+    bool Holding(float x, float y, float z, Seen seen) => Propped(Spare(x, z, seen), Drawn(x, z), y - 0.1f) || Holding(Hold(CliffKey.CellOf(CliffKey.Feet)), x, y, z, seen.Broadly);
+
+    internal bool Propped(in KeptHere spares, float ground, float y) => spares.Propped(ground, y) || layers?.masses != null && spares.UnderAWay(ground, y);
 
     static bool Holding(CliffHold hold, float x, float y, float z, Seen seen)
     {

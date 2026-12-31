@@ -201,6 +201,32 @@ public sealed class RockMassesTests
 
     [TestCase(Birds)]
     [TestCase(Pines)]
+    [TestCase(Geode)]
+    public void TheGroundBesideAWayStaysWhereOneWalks(string which)
+    {
+        const float Beside = 0.8f, Sinks = 0.35f;
+        var (isle, of) = Isle(which);
+        var ways = isle.kept.Where(r => r.fades >= 1f && of.InHole(r.x, r.z)).ToList();
+        int asked = 0, sunk = 0;
+        var where = new List<string>();
+        System.Threading.Tasks.Parallel.ForEach(ways, r =>
+        {
+            for (int d = 0; d < 4; d++)
+            {
+                float x = r.x + (d - 1) % 2 * Beside, z = r.z + (d - 2) % 2 * Beside;
+                System.Threading.Interlocked.Increment(ref asked);
+                if (of.TopAt(x, z) > of.Drawn(x, z) - Sinks) continue;
+                System.Threading.Interlocked.Increment(ref sunk);
+                lock (where) if (where.Count < 5) where.Add($"({x}, {z}) {of.TopAt(x, z) - of.Drawn(x, z):0.0}");
+            }
+        });
+        TestContext.Out?.WriteLine($"{which}: {asked} places beside ways, {sunk} sunk: {string.Join(" ", where)}");
+        Assert.That(asked, Is.GreaterThan(500));
+        Assert.That(sunk, Is.LessThan(0.002f * asked));
+    }
+
+    [TestCase(Birds)]
+    [TestCase(Pines)]
     public void StoneLaidWhereRockHadFallenStays(string which)
     {
         var of = Laid(Isle(which).isle, true);
