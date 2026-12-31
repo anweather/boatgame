@@ -17,7 +17,29 @@ public static class Program
         Console.WriteLine($"full at {w.level:0.00} m; from full to {DamWater.KeepsUp} m {w.Stored(w.level) - w.Stored(DamWater.KeepsUp):0} cubic metres");
         if (args[0] == "above") Drawn(isle, folder);
         if (args[0] == "page") Page(isle, folder);
+        if (args[0] == "held") Held(isle, args.Skip(2).Select(v => float.Parse(v, System.Globalization.CultureInfo.InvariantCulture)).ToArray());
         return 0;
+    }
+
+    static void Held(DamIsle isle, float[] at)
+    {
+        var walker = new CastleWalker(isle.land.high, isle.SolidNumbers());
+        var names = isle.Built().SelectMany(b => b.shape.solids.Select(_ => b.name)).ToArray();
+        var all = isle.Solids();
+        for (int o = 0; o + 2 < at.Length; o += 3)
+        {
+            var (s, off) = DamSite.On(new Vector2(at[o], at[o + 2]));
+            Console.WriteLine($"{at[o]}, {at[o + 1]}, {at[o + 2]}: s {s:0.0} off {off:0.00}, the face there {DamSite.Face(at[o + 1]):0.00}, ground {walker.Ground(at[o], at[o + 2]):0.0}");
+            for (int k = 0; k < 12; k++)
+            {
+                float east = Mathf.Sin(k * Mathf.PI / 6f), north = Mathf.Cos(k * Mathf.PI / 6f);
+                walker.Put(at[o], at[o + 1], at[o + 2]);
+                for (int i = 0; i < 24; i++) walker.Step(east, north, 0.05f);
+                float x = walker.x, z = walker.z;
+                int by = walker.Stops(x + east * 0.09f, z + north * 0.09f, walker.y);
+                Console.WriteLine($"   {k * 30,3}: to {x:0.0}, {walker.y:0.0}, {z:0.0} {(by >= 0 ? $"stopped by {names[by]} {all[by].low:0.0} to {all[by].high:0.0}" : "")} ground ahead {walker.Ground(x + east * 0.5f, z + north * 0.5f):0.0}");
+            }
+        }
     }
 
     static void Drawn(DamIsle isle, string folder)
@@ -48,7 +70,7 @@ public static class Program
         DamOverflow.Water((a, b, c, d) => treads.Add($"[0,{V3(a)},{V3(b)},{V3(c)},{V3(d)}]"), (a, b, c, d) => treads.Add($"[1,{V3(a)},{V3(b)},{V3(c)},{V3(d)}]"));
         string kinds = Kinds(p, isle.woods);
         var mouths = new[] { -1, 1 }.Select(k => DamSite.At(DamSite.GateAt + k * DamSite.MouthApart, DamSite.Face(DamSite.MouthSill) - 1.45f)).Select(m => V3(new Vector3(m.x, DamSite.MouthSill, m.y)));
-        p.Save(folder, $"\"built\":[{string.Join(",", isle.Built().Select(b => $"\"{b.name}\""))}],\"kinds\":[{kinds}],\"treads\":[{string.Join(",", treads)}],\"mouths\":[{string.Join(",", mouths)}],\"wheel\":{V3(isle.gate.wheelAt)},\"beam\":{V3(isle.gate.beamAt)},\"stand\":{V3(isle.gate.stand)},\"turned\":{Packed.N(isle.gate.degrees)},\"landing\":[{Packed.N(DamSite.Landing.x)},{Packed.N(DamSite.Landing.y)}],\"bargeLies\":{Packed.N(DamIsle.BargeLies)},\"ways\":[{string.Join(",", isle.land.ways.Select(w => $"{{\"name\":\"{w.name}\",\"line\":[{string.Join(",", w.at.Select(V3))}]}}"))}]");
+        p.Save(folder, $"\"built\":[{string.Join(",", isle.Built().Select(b => $"\"{b.name}\""))}],\"kinds\":[{kinds}],\"treads\":[{string.Join(",", treads)}],\"mouths\":[{string.Join(",", mouths)}],\"wheel\":{V3(isle.gate.wheelAt)},\"beam\":{V3(isle.gate.beamAt)},\"stand\":{V3(isle.gate.stand)},\"turned\":{Packed.N(isle.gate.degrees)},\"landing\":[{Packed.N(DamSite.Shingle.x)},{Packed.N(DamSite.Shingle.y)}],\"bargeLies\":{Packed.N(DamIsle.BargeLies)},\"ways\":[{string.Join(",", isle.land.ways.Select(w => $"{{\"name\":\"{w.name}\",\"line\":[{string.Join(",", w.at.Select(V3))}]}}"))}]");
     }
 
     static (byte[] cover, byte[] more) Cover(DamIsle isle)

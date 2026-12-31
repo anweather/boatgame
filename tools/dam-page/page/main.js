@@ -413,7 +413,7 @@ function wet(common, view, frame, look, screen, byLake) {
   progs.Jet.use({ ...common, view, lands: f.pool - 0.2, much: f.much, out1: [f.out[0], 0, f.out[2], f.head] });
   for (const m of isle.mouths) for (let layer = 2; layer >= 0; layer--) { if (f.shown < 0.01 && layer) continue; progs.Jet.set('from', [m[0], m[1] + 0.05, m[2], 1.6]); progs.Jet.set('layer', layer); flat1(lay.jet, 'falls'); }
   const mids = f.lands, size = f.shown > 0.02 ? 2 + 5 * f.shown : 0;
-  progs.Spray.use({ ...common, view, right: look.right, upward: look.up, from: new Float32Array([mids[0][0], f.pool, mids[0][1], size, mids[1][0], f.pool, mids[1][1], size, 13, isle.poolHigh + 1.2, -151, 2.6 * Math.min(1, f.spilt), 20, 17, -138, 1.7 * Math.min(1, f.spilt)]) });
+  progs.Spray.use({ ...common, view, right: look.right, upward: look.up, from: new Float32Array([mids[0][0], f.pool, mids[0][1], size, mids[1][0], f.pool, mids[1][1], size, 16, isle.poolHigh + 1.2, -151, 2.6 * Math.min(1, f.spilt), 22, 17, -138, 1.7 * Math.min(1, f.spilt)]) });
   gl.bindVertexArray(lay.spray.vao);
   gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, lay.spray.many);
   gl.depthMask(true);

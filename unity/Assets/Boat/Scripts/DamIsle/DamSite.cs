@@ -6,7 +6,7 @@ public static class DamSite
     public const int Seed = 701;
     public const float Bow = 75f, Line = -118f, CrestHigh = 32f, Foot = 5f, CrestHalf = 2.1f, Batter = 0.36f, LakeBatter = 0.05f, HalfLong = 41f;
     public const float SpillAt = 25.5f, SpillHalf = 4.5f, SpillSill = 28.9f, GateAt = 4.5f, MouthApart = 2.6f, MouthHalf = 1.6f, MouthSill = 17f, MouthHigh = 2.6f;
-    public static readonly Vector2 Centre = new(0f, Line - Bow), Basin = new(5f, 5f), Village = new(-38f, 4f), Pool = new(5f, -141f), Landing = new(62f, -10f), Lookout = new(-70f, -10f);
+    public static readonly Vector2 Centre = new(0f, Line - Bow), Basin = new(5f, 5f), Village = new(-38f, 4f), Pool = new(5f, -141f), Shingle = new(62f, -10f), Lookout = new(-70f, -10f);
 
     public static Vector2 At(float s, float off)
     {

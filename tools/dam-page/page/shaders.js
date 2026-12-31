@@ -246,7 +246,7 @@ void main() {
   vec3 seen1 = through(at, way, r * 0.6, mix(vec3(0.55, 0.24, 0.27), vec3(1.0, 0.62, 0.62), rush), mix(vec3(0.010, 0.032, 0.026), vec3(0.075, 0.100, 0.082), rush) * light1, deep);
   float hit = 0.0;
   for (int k = 0; k < 2; k++) { float d = length(at.xz - lands[k].xy); hit = max(hit, much * smoothstep(lands[k].z, lands[k].z * 0.2, d)); }
-  float foot = spilt * smoothstep(9.0, 1.5, length(at.xz - vec2(13.0, -151.0)));
+  float foot = spilt * smoothstep(9.0, 1.5, length(at.xz - vec2(16.0, -151.0)));
   hit = max(hit, foot);
   float lace1 = mix(noise(a * vec2(2.1, 0.8)), noise(b * vec2(2.1, 0.8)), blend) * 0.55 + mix(noise(a * vec2(6.0, 2.6)), noise(b * vec2(6.0, 2.6)), blend) * 0.45;
   float boil = noise(at.xz * 1.9 + vec2(time * 0.9, -time * 0.7)) * 0.55 + noise(at.xz * 5.3 - vec2(time * 1.3, time * 0.4)) * 0.45, white = smoothstep(0.92 - 0.75 * hit, 1.12 - 0.5 * hit, boil + 0.35 * hit);

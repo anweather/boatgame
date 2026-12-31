@@ -52,6 +52,7 @@ public sealed class DamBody
         swimming = high - floor > Floats && y < high + 0.2f;
         if (!swimming)
         {
+            Freed(seconds, y);
             walker.Put(x, y, z);
             walker.falls = falls;
             walker.Step(east, north, seconds);
@@ -61,12 +62,27 @@ public sealed class DamBody
             return;
         }
         falls = 0f;
+        Freed(seconds, y + Arm);
         float want = high - Floats, slow = borne > 0f ? 1f : 0.6f, dx = east * slow * seconds, dz = north * slow * seconds;
         y += (want - y) * Math.Min(1f, seconds * 5f);
         if (!Goes(x + dx, z + dz) && !Goes(x + dx, z)) Goes(x, z + dz);
     }
 
     float falls;
+
+    void Freed(float seconds, float feet)
+    {
+        if (walker.Stops(x, z, feet) < 0) return;
+        for (int ring = 1; ring <= 14; ring++)
+            for (int k = 0; k < 12; k++)
+            {
+                float a = k * (float)Math.PI / 6f, px = x + (float)Math.Sin(a) * ring * 0.06f, pz = z + (float)Math.Cos(a) * ring * 0.06f;
+                if (walker.Stops(px, pz, feet) >= 0 || walker.Under(px, pz, feet) > feet + CastleWalker.Knee) continue;
+                float share = Math.Min(1f, seconds * 1.5f / (ring * 0.06f));
+                (x, z) = (x + (px - x) * share, z + (pz - z) * share);
+                return;
+            }
+    }
 
     bool Goes(float px, float pz)
     {

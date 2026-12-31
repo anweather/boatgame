@@ -16,7 +16,7 @@ public sealed class DamWay
         {
             Vector3 a = corners[Mathf.Max(0, k - 1)], b = corners[k], c = corners[k + 1], d = corners[Mathf.Min(corners.Length - 1, k + 2)];
             int n = Mathf.Max(1, Mathf.RoundToInt((c - b).magnitude));
-            for (int i = 0; i < n; i++) all.Add(Bent(a, b, c, d, i / (float)n));
+            for (int i = 0; i < n; i++) all.Add((c - b).magnitude < 6f ? Vector3.Lerp(b, c, i / (float)n) : Bent(b + (a - b).normalized * Mathf.Min((a - b).magnitude, (c - b).magnitude), b, c, c + (d - c).normalized * Mathf.Min((d - c).magnitude, (c - b).magnitude), i / (float)n));
         }
         all.Add(corners[^1]);
         at = all.ToArray();
