@@ -123,6 +123,7 @@ public sealed partial class CityFolkDrawn
     {
         var bake = making.Result.outfits[outfit].bake;
         Page(acts, outfit, bake.halves, bake.Width, bake.rows);
+        bake.Handed();
         laid.Ready(outfit);
     }
 

@@ -577,7 +577,7 @@ public class VillagePeople : MonoBehaviour
             if (NewSounds.Ears) apart.Try("the sounds of the people living", Hear);
             foreach (string line in apart.ToSay(GetType().Name, seed)) Debug.LogError(line);
             centre = made.alive.middle;
-            drawn ??= new VillageCrowd(crowdLook, WholeLook, made.packed, made.bakes, made.alive.life.people, GetsWet);
+            drawn ??= new VillageCrowd(crowdLook, WholeLook, made.packed, made.bakes, made.alive.life.people, GetsWet, !Shares);
             made.packed = null;
             foreach (var p in made.alive.life.people) VillagerMeshes.Ready(p.row.model);
             foreach (var b in bodiesNear.Values) b.Dispose();
