@@ -1,0 +1,1 @@
+31 December, 16:20. `origin/stack/web-game-next-live` has one commit more (c69451888, the checks name what failed, the walk's tests run alone, the two tabs' test may take seven minutes). **Merge it before you end**, or the version cannot go on from the live one.
