@@ -1,0 +1,605 @@
+import './files.cf6f9004d7.js';
+import { besideWhom, cleaned, codeIn, freeWho, KeyOf, lineOf, linkTo, madeCode, membersOf, Places, whereOf, wordFor } from './party.033bcc82ab.js';
+import { hearing, leaves as tellsOf, told } from './told.d480837230.js';
+import { stagesIn, Went } from './went.4dcc3e8848.js';
+import { fast, lacks, Lacks, measures } from './fast.f65b82ad27.js';
+
+const $ = (id) => document.getElementById(id), root = document.documentElement, base = root.dataset.base, touch = matchMedia('(pointer: coarse)').matches, shown = (id, on) => $(id).classList.toggle('on', on), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+globalThis.oarStays = /[?&]oar=stays/.test(location.search);
+const Looks = 2600, Tries = 25000, Back = 2 * 3600e3, Leg = 20, AsksAfter = 45, MastFor = 150, AtLast = 200, Faces = [['Good', 'M10 24Q19 33 28 24'], ['So so', 'M11 26H27'], ['Not good', 'M10 28Q19 19 28 28']];
+const one = { code: codeIn(location.pathname), members: [], room: null, me: '', api: null, going: null, inside: false, opened: null, began: 0, village: 0, asked: false, aim: null, left: new Map(), sent: new Set(), asksOut: '', hears: false, went: null, again: null };
+const Ended = { full: 'This party is full: eight can be in it.', gone: 'That party is over. Begin one of your own.', refused: 'This link leads to nobody. Ask for it again, or begin one of your own.', shut: 'This link is shut. You can begin a party of your own.', out: 'You were put out of this party. You can begin one of your own.' };
+
+function stored(store, name, value) {
+  try {
+    if (value === undefined) return store.getItem(name);
+    if (value === null) store.removeItem(name);
+    else store.setItem(name, value);
+  } catch {}
+  return null;
+}
+
+function outOf(code) {
+  const all = (stored(localStorage, 'out') ?? '').split(' ').filter(Boolean);
+  if (code && !all.includes(code)) stored(localStorage, 'out', [...all, code].slice(-20).join(' '));
+  return all;
+}
+
+function isOver(why) {
+  Object.assign(one, { why, over: true, looked: true, code: null });
+  history.replaceState(null, '', base);
+}
+
+const ownWord = wordFor([]), named = () => cleaned(stored(localStorage, 'name')) || ownWord, askedName = () => stored(localStorage, 'name') !== null;
+
+function takesName(text) {
+  const name = cleaned(text) || (one.members.some((m) => m.name === ownWord) ? wordFor(one.members.map((m) => m.name)) : ownWord);
+  stored(localStorage, 'name', name);
+  one.room?.presence({ name }).catch(() => {});
+}
+
+function plain(line) {
+  $('first-line').textContent = line;
+  $('go').hidden = true;
+  shown('first-name', false);
+  shown('first-share', false);
+}
+
+function comes(src) {
+  return new Promise((yes, no) => document.head.append(Object.assign(document.createElement('script'), { src, onload: yes, onerror: () => no(new Error('the room did not come')) })));
+}
+
+async function connects() {
+  if (one.room) return true;
+  if (!one.code || !root.dataset.room) return false;
+  try {
+    if (!window.claude?.use) {
+      window.partyLine = { party: one.code, socket: `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${base}room`, make: `${base}party` };
+      await comes(root.dataset.room);
+      window.partyLine?.onState?.(lines);
+      window.partyLine?.onDoor?.(() => one.inside && listed());
+    }
+    if (window.partyLine && window.partyLine.party === null) throw new Error('refused');
+    one.room = await window.claude.use('room');
+    if (!one.room) return false;
+    one.room.onPeers(({ peers }) => hears(peers), (e) => refused(e));
+    if (askedName()) await one.room.presence({ name: named() });
+    if (one.api) window.walk.together.start();
+    return true;
+  } catch (e) {
+    refused(e);
+    return false;
+  }
+}
+
+function refused(e) {
+  one.room = null;
+  const why = Object.hasOwn(Ended, e?.message) ? e.message : null;
+  one.full = why === 'full';
+  one.looked = true;
+  one.members = [];
+  if (why === 'out' && one.code) {
+    outOf(one.code);
+    if (one.inside || one.going) return putAway();
+  }
+  if (one.inside) {
+    if (why && !one.full) one.code = null;
+    news(why === 'gone' ? 'This party is over. You can bring your friends again.' : 'The others cannot be reached any more. You can bring them again.');
+    return draws();
+  }
+  if (why && !one.full) isOver(why);
+  aims();
+  draws();
+}
+
+function putAway() {
+  if (one.isAway) return;
+  one.isAway = true;
+  tells();
+  one.inside = false;
+  stored(sessionStorage, 'was', null);
+  location.reload();
+}
+
+function lines(state) {
+  if (one.inside && state === 'away') one.awaySaid = setTimeout(() => news('The line to your friends is lost. It is being tried again.'), 2500);
+  if (state !== 'in') return;
+  clearTimeout(one.awaySaid);
+  one.said = null;
+}
+
+function hears(peers) {
+  const was = one.members;
+  one.me = String(peers.find((p) => p.sameTab)?.peer ?? one.me);
+  one.members = membersOf(peers);
+  one.heard ||= one.members.length > 0;
+  if (one.inside) {
+    for (const m of one.members) if (!was.some((o) => o.peer === m.peer)) {
+      if (one.left.has(m.peer)) clearTimeout(one.left.get(m.peer));
+      else news(`${m.name} is here.`);
+      one.left.delete(m.peer);
+    }
+    for (const m of was) if (!one.members.some((o) => o.peer === m.peer)) one.left.set(m.peer, setTimeout(() => (one.left.delete(m.peer), one.sent.has(m.peer) || news(`${m.name} has gone.`)), 8000));
+  }
+  if (!one.inside) aims();
+  draws();
+}
+
+function draws() {
+  counts();
+  if (one.inside) return void listed();
+  const { members, code } = one, saved = kept();
+  if (one.going) return;
+  const joins = members.length > 0, line = one.full ? Ended.full : one.over ? Ended[one.why] : joins ? `${lineOf(members)}.` : !code || saved ? '' : one.heard || one.looked ? 'Nobody is here just now.' : 'Looking for them\u2026';
+  if ($('first-line').textContent !== line) $('first-line').textContent = line;
+  $('go').hidden = !one.full && (!!code && !joins && !saved && !one.heard && !one.looked);
+  $('go').textContent = one.full ? 'Try again' : joins ? 'Join' : saved ? 'Carry on' : 'Begin';
+  shown('first-name', joins && !askedName());
+  $('first-been').hidden = !stored(localStorage, 'been') || $('go').hidden || one.full || !!saved || (joins && besideWhom(members).at !== 'beach');
+}
+
+function kept() {
+  try {
+    const s = JSON.parse(stored(sessionStorage, 'was') ?? 'null');
+    return s && Date.now() - s.at < Back && s.code === one.code && Object.values(KeyOf).includes(s.key) ? s : null;
+  } catch {
+    return null;
+  }
+}
+
+function aims(again = false) {
+  if (!one.api || one.going || one.inside) return;
+  const friend = besideWhom(one.members), saved = friend ? null : kept(), sea = friend?.at === 'sea' || saved?.on === true, key = friend ? KeyOf[friend.at] : (saved?.key ?? 'the-cay'), how = `${key} ${sea ? 'joins' : ''}`;
+  if (!friend && one.code && !one.heard && !one.looked) return;
+  if (one.aim?.how === how && !again) return;
+  const aim = (one.aim = { how, key, sea }), spot = friend?.spot ?? saved?.spot, near = !sea && spot && key !== 'the-cay' ? { eye: [spot[0], spot[2]], up: spot[1], look: [spot[0] + Math.sin(spot[3]), spot[2] + Math.cos(spot[3])] } : null;
+  aim.held = new Promise((r) => (aim.lets = r));
+  if (friend) one.api.chosen(freeWho(one.members, window.walk.state.who));
+  shown('first-share', true);
+  aim.done = one.api.enter(key, near, sea ? 'joins' : saved?.whole && key === 'the-cay' ? 'joins' : false, (share) => {
+    share(1);
+    aim.ready = true;
+    shown('first-share', false);
+    return aim.held;
+  });
+}
+
+const beside = ([x, y, z, yaw]) => {
+  const { body, state } = window.walk;
+  for (const [back, side] of [[1.3, 0.5], [1.3, -0.5], [1, 1], [1, -1], [2, 0], [-1.6, 0.4], [0, 1.3], [0, -1.3]]) {
+    const px = x - Math.sin(yaw) * back + Math.cos(yaw) * side, pz = z - Math.cos(yaw) * back - Math.sin(yaw) * side;
+    body.set(px, y + 0.2, pz);
+    const [, fy] = body.at;
+    if (Math.abs(fy - y) > 0.5 || body.held(px, fy, pz).deep > 0.01) continue;
+    Object.assign(state, { high: fy, yaw: Math.atan2(x - px, z - pz), pitch: -0.05, climb: null });
+    return true;
+  }
+  return false;
+};
+
+async function goes() {
+  if (one.going) return;
+  if (one.full) return location.reload();
+  if ($('first-name').classList.contains('on')) takesName($('name').value);
+  document.activeElement?.blur?.();
+  one.going = true;
+  document.body.classList.add('going');
+  one.again = kept()?.went ?? null;
+  if (root.dataset.room) hearing(base).then((v) => (one.hears = v));
+  wakeful();
+  if (!one.code && root.dataset.room) await Promise.race([begins(), wait(1500)]);
+  $('go').disabled = true;
+  $('go').textContent = 'Coming\u2026';
+  shown('first-share', true);
+  try {
+    await one.main;
+    if (!one.aim) {
+      one.looked = true;
+      one.going = null;
+      aims();
+      one.going = true;
+    }
+    const { aim } = one, friend = besideWhom(one.members), saved = friend ? null : kept();
+    aim.lets();
+    if (!(await aim.done)) throw new Error($('trouble-said').textContent || 'The place did not come.');
+    one.inside = true;
+    one.began = performance.now();
+    window.walk.together.start();
+    const now = besideWhom(one.members), sails = now?.at === 'sea' && aim.key === 'the-cay';
+    if ((aim.sea && friend) || sails) {
+      const found = await Promise.race([window.walk.voyage.joins(), wait(Tries).then(() => null)]);
+      if (!found) news('They are out of reach. Your own raft is here.');
+      else await wait(250);
+    } else if (now && KeyOf[now.at] !== aim.key) return void (await travels(KeyOf[now.at], now), enters());
+    else if (now?.spot && now.at !== 'beach') beside(now.spot);
+    else if (saved) await carriesOn(saved);
+    else if (one.short) await shortens(now?.spot);
+    enters();
+  } catch (e) {
+    one.going = null;
+    document.body.classList.remove('going');
+    $('go').disabled = false;
+    $('go').textContent = 'Try again';
+    $('first-line').textContent = navigator.onLine === false ? 'There is no line to the net just now.' : 'That did not work.';
+    one.aim = null;
+    console.error(e);
+    one.main = loads();
+  }
+}
+
+async function shortens(spot) {
+  for (let i = 0; i < 40 && !(window.walk.voyage?.morning && window.walk.voyage.pose); i++) await wait(50);
+  const { voyage, state, body } = window.walk, { morning } = voyage;
+  Object.assign(state, { wakes: null, rises: null, low: 1.6, waves: 0 });
+  morning.up = true;
+  if (spot && beside(spot)) return;
+  morning.stood_();
+  voyage.worker.postMessage({ noSquall: true });
+  body.set(161.6, undefined, 186.6);
+  Object.assign(state, { high: body.at[1], yaw: Math.atan2(voyage.pose.at[0] - 161.6, voyage.pose.at[2] - 186.6), pitch: -0.12 });
+}
+
+async function carriesOn(saved) {
+  for (let i = 0; i < 40 && !window.walk.voyage?.pose; i++) await wait(50);
+  const { voyage, state } = window.walk;
+  state.waves = 0;
+  if (saved.key !== 'the-cay' || !saved.on) {
+    if (saved.key === 'the-cay' && saved.dawn) voyage?.morning?.hears({ me: 0, dawn: [saved.dawn[0], saved.dawn[1], -1] });
+    Object.assign(state, { wakes: null, rises: null });
+    return void beside(saved.spot);
+  }
+  if (saved.dawn) voyage.morning.gone = saved.dawn[0];
+  voyage.worker.postMessage({ ...([1, 2].includes(saved.leg) ? { leg: saved.leg } : {}), puts: saved.her, castOff: true });
+  voyage.boards(voyage.pose.out([0, 0.02, -0.6]), [0, 0.02, -0.6]);
+  voyage.climb = null;
+}
+
+function enters() {
+  shown('bar', true);
+  $('first').classList.add('gone');
+  setTimeout(() => ($('first').hidden = true), 800);
+  says();
+  setInterval(says, 300);
+  setTimeout(() => setInterval(watches, 500), 1000);
+  draws();
+}
+
+function watches() {
+  if (!one.hears || !one.inside) return;
+  if (!one.went) {
+    one.went = new Went({ phone: touch, kept: one.again });
+    const frame = (now) => {
+      requestAnimationFrame(frame);
+      if (window.walk.state.walking && !document.hidden) one.went.frame(now);
+      else one.went.rests();
+    };
+    requestAnimationFrame(frame);
+  }
+  if (window.walk.state.walking) one.went.sees(stagesIn(window.walk), one.members.length > 0);
+}
+
+function tells() {
+  const message = one.went?.tells();
+  if (message) tellsOf(message, base);
+}
+
+function away() {
+  tells();
+  keeps();
+}
+
+async function begins() {
+  try {
+    one.code = await madeCode(base);
+    history.replaceState(null, '', `${base}p/${one.code}`);
+    await connects();
+  } catch (e) {
+    one.code = null;
+    console.warn(e.message);
+  }
+}
+
+function says() {
+  if (!one.inside || !window.walk.state.walking || (performance.now() - one.saidAt < 1500 && one.saidOf === whereOf(window.walk.key, window.walk.voyage?.on))) return;
+  const { walk } = window, { key, voyage, body, state } = walk, at = whereOf(key, voyage?.on), spot = voyage?.on ? voyage.feet() : body.at, place = [...spot.map((v) => Math.round(v * 100) / 100), Math.round(state.yaw * 100) / 100], told_ = JSON.stringify([at, place, state.who]);
+  if (at !== 'beach') stored(localStorage, 'been', '1');
+  if (key === 'home-village' && !voyage?.on) one.village ||= performance.now();
+  if (told_ !== one.said) one.room?.presence({ name: named(), who: state.who, at, spot: place }).catch(() => {});
+  Object.assign(one, { said: told_, saidAt: performance.now(), saidOf: at });
+  asks();
+  keeps();
+}
+
+function keeps() {
+  const { key, voyage, body, state } = window.walk;
+  if (!one.inside || !state.walking || !body) return;
+  const row = voyage?.row, on = voyage?.on === 'raft', { morning } = voyage ?? {};
+  stored(sessionStorage, 'was', JSON.stringify({ at: Date.now(), code: one.code, key: on ? 'the-cay' : key, on, spot: [...body.at, state.yaw], went: one.went?.kept() ?? one.again, whole: morning ? morning.whole : true, dawn: morning?.quiet ? morning.tells() : null, her: row ? [row[0], row[2], (Math.atan2(2 * (row[3] * row[5] + row[4] * row[6]), 1 - 2 * (row[3] ** 2 + row[4] ** 2)) * 180) / Math.PI] : null, leg: voyage?.word?.[Leg] ?? 0 }));
+}
+
+function counts() {
+  const n = one.members.length + 1;
+  $('people').innerHTML = `<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21C4 15 8 14 12 14S20 15 20 21"/></svg><b></b>`;
+  $('people').lastChild.textContent = n;
+}
+
+function listed() {
+  const { walk } = window, own = { peer: one.me, name: `${named()} (you)`, who: walk.state.who, at: whereOf(walk.key, walk.voyage?.on) }, list = $('party-list'), marks = one.marks, line = window.partyLine, makes = !!one.room && !!line?.makes, shut = !!one.room && !!line?.shut;
+  const drawn = JSON.stringify([own, one.members.map(({ peer, name, who, at }) => [peer, name, who, at]), walk.key, walk.voyage?.on, !!one.room, makes, shut, one.asksOut]);
+  if (drawn === one.drawn) return;
+  one.drawn = drawn;
+  $('door').hidden = !makes;
+  $('door').textContent = shut ? 'Open the link' : 'Shut the link';
+  $('bring').disabled = shut;
+  list.replaceChildren(...[own, ...one.members].map((m) => {
+    const li = document.createElement('li'), dot = document.createElement('i'), said = document.createElement('span'), where = document.createElement('em');
+    dot.style.setProperty('--mark', marks[m.who]);
+    said.textContent = m.name;
+    where.textContent = Places[m.at];
+    said.append(where);
+    li.append(dot, said);
+    if (m !== own && KeyOf[m.at] !== walk.key && !(m.at === 'sea' && walk.voyage?.on)) li.append(Object.assign(document.createElement('button'), { textContent: 'Go to them', onclick: () => follows(m) }));
+    if (m !== own && makes) li.append(Object.assign(document.createElement('button'), { textContent: one.asksOut === m.peer ? 'Yes, put out' : 'Put out', onclick: () => putsOut(m) }));
+    return li;
+  }));
+  $('party-line').textContent = !root.dataset.room || !one.room ? 'You are alone: friends cannot be reached just now.' : one.members.some((m) => m.peer === one.asksOut) ? `Put ${one.members.find((m) => m.peer === one.asksOut).name} out? They cannot come back by this link, and it is shut for others too.` : shut ? 'The link is shut: nobody new can come by it.' : one.members.length ? '' : 'Nobody else is here yet.';
+  const row = $('places-row'), at = walk.key, to = at === 'the-cay' || walk.voyage?.on ? [] : ['home-village', 'near-village'].filter((k) => k !== at);
+  row.replaceChildren(...to.map((k) => Object.assign(document.createElement('button'), { textContent: k === 'near-village' ? 'Sail on, a day and a night' : 'Back to the Home Village', onclick: () => travels(k) })));
+}
+
+function putsOut(m) {
+  if (one.asksOut !== m.peer) one.asksOut = m.peer;
+  else {
+    one.asksOut = '';
+    if (!window.partyLine.putsOut(m.peer)) news('The line is lost just now. Try again in a moment.');
+    else {
+      one.sent.add(m.peer);
+      news(`${m.name} is put out, and the link is shut.`);
+    }
+  }
+  listed();
+}
+
+async function travels(key, friend = null) {
+  const { api } = one, { walk } = window, sea = friend?.at === 'sea', { spot } = friend ?? {};
+  shown('party', false);
+  $('first').hidden = false;
+  $('go').hidden = true;
+  $('first-line').textContent = friend ? `To ${friend.name}\u2026` : 'A day and a night at sea\u2026';
+  $('first').classList.remove('gone');
+  walk.state.walking = false;
+  api.leaves();
+  api.ends();
+  const fine = await api.enter(key, spot && !sea && key !== 'the-cay' ? { eye: [spot[0], spot[2]], up: spot[1], look: [spot[0] + Math.sin(spot[3]), spot[2] + Math.cos(spot[3])] } : null, sea ? 'joins' : false);
+  if (fine && sea) await Promise.race([walk.voyage.joins(), wait(Tries)]);
+  else if (fine && spot) beside(one.members.find((m) => m.peer === friend.peer)?.spot ?? spot);
+  if (!fine) return;
+  shown('bar', true);
+  $('first').classList.add('gone');
+  setTimeout(() => ($('first').hidden = true), 800);
+  says();
+  draws();
+}
+
+const follows = (m) => travels(KeyOf[m.at], m);
+
+function news(text) {
+  $('news').textContent = text;
+  shown('news', true);
+  clearTimeout(one.newsing);
+  one.newsing = setTimeout(() => shown('news', false), 4000);
+}
+
+async function sends() {
+  shown('party', false);
+  if (!one.code || !one.room) {
+    await begins();
+    if (!one.code || !one.room) return news('A friend cannot be brought just now. Try again in a minute.');
+  }
+  $('naming-name').value = '';
+  $('naming-link').textContent = '';
+  if (askedName()) return void shares();
+  shown('naming', true);
+  if (!touch) $('naming-name').focus();
+}
+
+async function shares() {
+  const url = linkTo(location.origin, base, one.code);
+  try {
+    if (touch && navigator.share) {
+      await navigator.share({ title: 'A boat game', text: `${named()} is on a raft. Come aboard:`, url });
+      return void shown('naming', false);
+    }
+  } catch (e) {
+    if (e.name === 'AbortError') return void shown('naming', false);
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    shown('naming', false);
+    news('The link is copied. Send it to a friend.');
+  } catch {
+    $('naming-link').textContent = url;
+    shown('naming', true);
+  }
+}
+
+function leaves() {
+  stored(sessionStorage, 'was', null);
+  one.inside = false;
+  one.api.leaves();
+  one.room?.leave?.()?.catch?.(() => {});
+  location.assign(base);
+}
+
+function asks(now = false) {
+  if (!now && (one.asked || !one.village || window.walk.key !== 'home-village' || window.walk.voyage?.on)) return;
+  const mast = window.walk.voyage?.mast, since = (performance.now() - one.village) / 1000;
+  if (!now && mast && ((since < AtLast ? mast.busy : mast.held) || (!mast.done && since < MastFor))) return;
+  if (!now && performance.now() - one.village < AsksAfter * 1000 && !window.walk.voyage?.morning?.done) return;
+  if (!now && (stored(sessionStorage, 'asked') || $('party').classList.contains('on') || $('naming').classList.contains('on'))) return;
+  one.asked = true;
+  if (!now) one.went?.reaches('asked');
+  stored(sessionStorage, 'asked', '1');
+  $('ask-note').textContent = one.hears ? 'This goes to the person who makes the game. The game also counts how far people come, without a name.' : 'It is kept on this device and goes nowhere.';
+  $('ask-send').textContent = one.hears ? 'Send it' : 'Keep it';
+  shown('party', false);
+  shown('ask', true);
+}
+
+function lists() {
+  for (const [name, way] of Faces) {
+    const b = Object.assign(document.createElement('button'), { type: 'button', innerHTML: `<svg viewBox="0 0 38 38"><circle cx="19" cy="19" r="16"/><path d="M13 14V16M25 14V16"/><path d="${way}"/></svg>` });
+    b.setAttribute('aria-label', name);
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => [...$('faces').children].forEach((o) => o.setAttribute('aria-pressed', String(o === b))));
+    $('faces').append(b);
+  }
+  $('ask').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const face = [...$('faces').children].find((b) => b.getAttribute('aria-pressed') === 'true')?.getAttribute('aria-label') ?? null, words = $('ask-words').value.trim(), { hears, went } = one;
+    if (face || words) {
+      $('ask-send').disabled = true;
+      const kept = await told({ face, words, where: whereOf(window.walk.key, window.walk.voyage?.on), after: went?.at, minutes: went?.minutes ?? Math.floor((performance.now() - one.began) / 60000), people: one.members.length + 1, phone: touch, version: root.dataset.version }, hears ? base : null);
+      $('ask-send').disabled = false;
+      if (!kept && hears) return void ($('ask-note').textContent = 'That did not arrive. Try again in a minute.');
+      news(hears ? 'It is sent. Thank you.' : kept ? 'Kept, on this device. Thank you.' : 'This device keeps nothing, so it could not be kept.');
+    }
+    $('ask-words').value = '';
+    for (const b of $('faces').children) b.setAttribute('aria-pressed', 'false');
+    document.activeElement?.blur?.();
+    shown('ask', false);
+  });
+  $('ask-later').addEventListener('click', () => shown('ask', false));
+  $('say').addEventListener('click', () => asks(true));
+}
+
+const sounds = [];
+function hearsAgain() {
+  for (const s of sounds) if (s.state !== 'running' && s.state !== 'closed' && !document.hidden) s.resume().catch(() => {});
+}
+
+async function wakeful() {
+  if (document.hidden || !navigator.wakeLock || (one.lock && !one.lock.released)) return;
+  one.lock = await navigator.wakeLock.request('screen').catch(() => null);
+}
+
+function phoned() {
+  for (const name of ['AudioContext', 'webkitAudioContext']) {
+    const Real = window[name];
+    if (Real) window[name] = class extends Real {
+      constructor(...a) {
+        super(...a);
+        sounds.push(this);
+      }
+    };
+  }
+  for (const e of ['gesturestart', 'gesturechange', 'dblclick']) document.addEventListener(e, (v) => v.preventDefault(), { passive: false });
+  document.addEventListener('touchmove', (e) => (e.touches.length > 1 || !e.target.closest('#party, #panel, #ask, textarea, input')) && e.cancelable && e.preventDefault(), { passive: false });
+  for (const e of ['pointerup', 'touchend', 'keydown']) addEventListener(e, () => {
+    hearsAgain();
+    if (one.going) wakeful();
+  }, true);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      away();
+      for (const s of sounds) if (s.state === 'running') s.suspend().catch(() => {});
+      window.walk?.state.keys.clear();
+      return;
+    }
+    hearsAgain();
+    if (one.going) wakeful();
+  });
+  addEventListener('pagehide', away);
+}
+
+async function loads() {
+  const { Who } = await import('./friends.4264d2e067.js');
+  one.marks = Who.map((w) => w.mark);
+  if (one.api) return void aims(true);
+  const ready = new Promise((r) => (one.opened = r));
+  await import('./main.25e9619405.js');
+  await ready;
+}
+
+window.walkSite = {
+  begins(api) {
+    one.api = api;
+    if (fast) return void one.opened();
+    if (one.room) window.walk.together.start();
+    aims();
+    one.opened();
+  },
+  company() {
+    if (!one.inside) return;
+    const { together, marks } = window.walk;
+    for (const [peer, f] of together.friends) {
+      const m = one.members.find((o) => o.peer === peer), e = marks?.all.get(f);
+      if (e && m) e.dataset.name = m.name;
+    }
+  },
+};
+
+phoned();
+lists();
+counts();
+$('name').placeholder = $('naming-name').placeholder = ownWord;
+$('go').addEventListener('click', goes);
+$('name').addEventListener('keydown', (e) => e.key === 'Enter' && goes());
+$('people').addEventListener('click', () => {
+  if (document.pointerLockElement) document.exitPointerLock();
+  one.asksOut = '';
+  listed();
+  shown('panel', false);
+  shown('ask', false);
+  shown('party', !$('party').classList.contains('on'));
+});
+$('button').addEventListener('click', () => shown('party', false));
+$('view').addEventListener('pointerdown', () => ['party', 'naming'].forEach((id) => shown(id, false)));
+$('bring').addEventListener('click', sends);
+$('naming').addEventListener('submit', (e) => {
+  e.preventDefault();
+  takesName($('naming-name').value);
+  document.activeElement?.blur?.();
+  shares();
+});
+$('naming-shut').addEventListener('click', () => shown('naming', false));
+$('leave').addEventListener('click', leaves);
+$('door').addEventListener('click', () => window.partyLine.shuts(!window.partyLine.shut) || news('The line is lost just now. Try again in a moment.'));
+setInterval(() => window.walkSite.company(), 500);
+if (one.code && outOf().includes(one.code)) isOver('out');
+$('first-been').addEventListener('click', (e) => {
+  e.preventDefault();
+  one.short = true;
+  goes();
+});
+$('first-fast').addEventListener('click', (e) => {
+  e.preventDefault();
+  history.replaceState(null, '', `${base}#speed`);
+  location.reload();
+});
+if (lacks()) plain(Lacks);
+else if (fast) {
+  document.body.classList.add('fast');
+  plain('This phone is being tried. It takes a minute and a half.');
+  loads().then(() => measures(one.api, () => location.assign(base))).catch((e) => {
+    console.error(e);
+    plain('That did not work. Load the page again.');
+  });
+  addEventListener('hashchange', () => location.reload());
+} else {
+  addEventListener('hashchange', () => location.hash === '#speed' && location.reload());
+  one.main = loads();
+  one.main.catch((e) => {
+    console.error(e);
+    plain('The game did not come. Look at your line, and open the link again.');
+  });
+  draws();
+  if (one.code) {
+    connects().finally(() => aims());
+    setTimeout(() => {
+      one.looked = true;
+      aims();
+      draws();
+    }, Looks);
+  }
+}
