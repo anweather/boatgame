@@ -17,8 +17,8 @@ const told = (more = {}) => ({ who: 'rar', why: 'spoken', place: 'home', seen: [
 function* moments(n, seed = 7) {
   const u = chance(seed), one = (list) => list[Math.floor(u() * list.length)], some = (list) => list.filter(() => u() < 0.4), people = [...world.people.values()];
   for (let i = 0; i < n; i++) {
-    const p = one(people), why = one(['spoken', 'said', 'words', 'given', 'happened', 'idle']), place = one(['home', 'caps', 'cay']), rows = some(p.wants).map((w) => [1, p.id, 'granted', w.id, Now - u() * 4e8]).map((r) => (r[4] = Math.floor(r[4]), r));
-    yield { who: p.id, why, place, afloat: u() < 0.3, seen: some(['caps', 'cay', 'home']), near: some(['mast', 'line', 'raft', 'dock', 'sea', 'seat']), held: why === 'given' ? one(['coconut', 'driftwood']) : u() < 0.2 ? 'coconut' : null, sits: u() < 0.5, comes: u() < 0.5, steers: u() < 0.3, together: u() < 0.2, sail: one(Sails), hour: one(Hours), fresh: u() < 0.3, day: 1 + Math.floor(u() * 9), rows, count: Math.floor(u() * 20), what: one(Whatever), thing: one(['caps', 'coconut', 'home']), done: p.wants[0].id, chose: { say: one(['Why there?', 'Hm.', 'Who are you?', 'What is that castle?']), with: one(['who', 'why', 'missing', 'asks', '']) }, words: one(['hello', 'are you a bot?', 'shut up', 'take me to the castle', 'where is the mallet', 'x', 'come with me', '\u{1F600}']), topics: some(['who', 'why', 'missing']), talk: [[0, 'Hello'], [1, 'Mm.']] };
+    const p = one(people), why = one(['spoken', 'said', 'words', 'given', 'happened', 'idle']), place = one(['home', 'caps', 'cay', 'mountain']), rows = some(p.wants).map((w) => [1, p.id, 'granted', w.id, Now - u() * 4e8]).map((r) => (r[4] = Math.floor(r[4]), r));
+    yield { who: p.id, why, place, afloat: u() < 0.3, seen: some(['caps', 'cay', 'home', 'mountain']), to: one(['caps', 'mountain', null]), near: some(['mast', 'line', 'fire', 'raft', 'dock', 'sea', 'seat']), held: why === 'given' ? one(['coconut', 'driftwood']) : u() < 0.2 ? 'coconut' : null, sits: u() < 0.5, comes: u() < 0.5, steers: u() < 0.3, together: u() < 0.2, sail: one(Sails), hour: one(Hours), fresh: u() < 0.3, day: 1 + Math.floor(u() * 9), rows, count: Math.floor(u() * 20), what: one(Whatever), thing: one(['caps', 'mountain', 'coconut', 'home']), done: p.wants[0].id, chose: { say: one(['Why there?', 'Hm.', 'Who are you?', 'What is that castle?']), with: one(['who', 'why', 'missing', 'asks', '']) }, words: one(['hello', 'are you a bot?', 'shut up', 'take me to the castle', 'where is the mallet', 'x', 'come with me', '\u{1F600}']), topics: some(['who', 'why', 'missing', 'mountain']), talk: [[0, 'Hello'], [1, 'Mm.']] };
   }
 }
 
@@ -156,4 +156,18 @@ test('asked whether they are a machine they say so; whoever is rude is left stan
     assert.deepEqual([a.deed, a.with, a.say], ['walk', 'away', p.lines.rude]);
   }
   assert.ok(Words === 12);
+});
+
+test('the mountain is a place one can sail to: asked of it Rar points, told to he goes there, and there he takes the bellows', () => {
+  const mind = new Scripted(world), rar = (more) => sound(told({ seen: ['caps', 'cay', 'mountain'], ...more }), world, Now), deed = (m) => [mind.thinks(m).deed, mind.thinks(m).with];
+  const ashore = passes(mind.thinks(rar({ comes: true, near: ['raft'] })), rar({ comes: true, near: ['raft'] }), world);
+  assert.deepEqual(ashore.offers[0], { do: 'say', with: 'mountain', say: 'What smokes out there?' });
+  const asked = rar({ comes: true, near: ['raft'], why: 'said', chose: { with: 'mountain', say: 'What smokes out there?' } });
+  assert.deepEqual(deed(asked), ['point', 'mountain']);
+  const steers = rar({ comes: true, afloat: true, steers: true, sail: 'up', to: 'caps', near: ['sea'], why: 'happened', what: 'asked steer', spoken: true });
+  assert.deepEqual(passes(mind.thinks(steers), steers, world).offers.map((o) => [o.do, o.with]), [['point', 'mountain'], ['row', 'back'], ['leave', '']]);
+  const there = rar({ comes: true, place: 'mountain', near: ['fire', 'raft'], seen: ['home', 'caps'], why: 'happened', what: 'has pipe' });
+  assert.deepEqual(deed(there), ['haul', 'fire']);
+  const rows = ['caps', 'lantern'].map((w) => [0, 'rar', 'granted', w, 5]);
+  assert.deepEqual(rar({ rows, day: 3 }).want, { id: 'mountain', at: 'mountain' });
 });

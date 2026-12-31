@@ -134,4 +134,7 @@ test('a lantern hung at the caps is kept beside the masts and apart from them, a
   assert.deepEqual(told.at(-1), { t: 'kept', all: [[3, 6]], many: 1 });
   parties.keeps(one, [2, -1, 1], 40 * Second);
   assert.deepEqual(told.at(-1), { t: 'kept', all: [[3, 6]], many: 1, lit: [[2, -1]], lits: 1 });
+  parties.keeps(one, [4, 5, 2], 60 * Second);
+  assert.deepEqual(told.at(-1), { t: 'kept', all: [[3, 6]], many: 1, lit: [[2, -1]], lits: 1, glass: [[4, 5]], glasses: 1 });
+  assert.equal(isLeft([4, 5, 3]), false);
 });

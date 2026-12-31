@@ -4,11 +4,13 @@
     "home-village": { "name": "The Home Village", "line": "Fishers, weavers and their children live here, under the palms." },
     "home-hill": { "name": "The Hill behind Home", "line": "Nobody lives up here. Everybody has sat on the stone." },
     "near-village": { "name": "The Near Village", "line": "Salters, flax growers and a rope maker live here, twelve people on a low green isle." },
-    "cap-landing": { "name": "The Town in the Caps", "line": "Mushroom gatherers live here, under caps as broad as a village green." }
+    "cap-landing": { "name": "The Town in the Caps", "line": "Mushroom gatherers live here, under caps as broad as a village green." },
+    "cone-landing": { "name": "The Smoking Mountain", "line": "Glass-blowers and fire-keepers live here, on the terraces under a burning crater." }
   },
   "said": {
     "They say there is a song with a place in it. My mother sang it. It goes...": "I built that.",
     "No, there's an island that moves. Niloth says it's weather, and she winked.": "No, a sail! ...No.",
+    "No, look, a sail! ...No, it's got wings.": "No, look, a sail! It goes out past the mountain. It never comes in here.",
     "Kal saw his island again, and I told him it was weather. It was very good weather.": "Nothing moves. Well, nearly nothing.",
     "The little caps on the green had a visitor. It hasn't sung a note, and it hasn't left.": "The little caps on the green had a visitor. It was a snail, and it is still arriving."
   }

@@ -1,6 +1,6 @@
 // What a mind may know: the places (places.json, one entry each: how it looks from the sea, the way there, what can be done there, who lives there), the people (standins.json until 652's are joined) and the storyteller's days (story.json), checked against one another once and asked for by name. A new place is an entry in the list and nothing more. No browser, no server.
-export const Works = { mast: 'raised', line: 'hung' }, Kinds = ['taken', 'raised', 'hung', 'company', 'sea'], SeaThings = ['coconut', 'driftwood'], Most = 12;
-export const Called = { you: 'the player', mast: 'the long mast', line: 'the lantern line', lantern: 'a lantern', coconut: 'a coconut', driftwood: 'a piece of driftwood', raft: 'the raft', oar: 'the steering oar', oars: 'the oars', dock: 'the dock', sea: 'the sea', seat: 'the place beside them', away: 'away from the player', here: 'here' };
+export const Works = { mast: 'raised', line: 'hung', fire: 'blown' }, Kinds = ['taken', 'raised', 'hung', 'company', 'sea'], SeaThings = ['coconut', 'driftwood'], Most = 12;
+export const Called = { you: 'the player', mast: 'the long mast', line: 'the lantern line', lantern: 'a lantern', fire: 'the small furnace', glass: 'a float of glass', coconut: 'a coconut', driftwood: 'a piece of driftwood', raft: 'the raft', oar: 'the steering oar', oars: 'the oars', dock: 'the dock', sea: 'the sea', seat: 'the place beside them', away: 'away from the player', here: 'here' };
 
 export class World {
   constructor({ places, people, story = [] }) {

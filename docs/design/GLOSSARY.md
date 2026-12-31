@@ -3209,6 +3209,8 @@ and the sailing word follows once in brackets.
   cone of poles that burns once it is there) and the **long mast** (through a grove to its two **crutches**; a palm knocked drops a nut).
   In the web game the **lamp line** (`tools/walk-sail/Rules/LampLine.cs`): a line over the shore of the town in the caps that one hauls down at its post and
   another hangs a dark lantern on; it lights as the line runs up, in the colours of both, and stays for whoever comes by the same link.
+  And the **small furnace** (`tools/walk-sail/Rules/SmallFurnace.cs`) at the landing of the Smoking Mountain: one works its **bellows** and another blows a
+  **float** of glass at its mouth, which hangs there in the colours of both. A **red lamp** from the same mole hangs from the mast of the raft it is brought to.
 
 **Mind**, its **moment**, its **door**, **tier** and **purse**; the **storyteller**
 : In the web game (#651, `tools/web-game/minds/`): what decides the next deed of one of the game's own people, and perhaps their line. The moment is all it is told, made by the game

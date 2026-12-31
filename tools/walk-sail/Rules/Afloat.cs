@@ -38,8 +38,8 @@ public sealed class Afloat
     public float beats;
     int stands;
     public float steerHeard, haulHeard;
-    public Vector2 cay, home, further;
-    public bool goesFurther;
+    public Vector2 cay, home;
+    public readonly List<Vector2> further = new List<Vector2>();
     Vector2 way;
     readonly int seed;
     readonly SeaWeather first;
@@ -136,47 +136,72 @@ public sealed class Afloat
 
     public void Further(float x, float z)
     {
-        further = new Vector2(x, z);
-        goesFurther = true;
+        further.Add(new Vector2(x, z));
     }
 
-    public const int ToHome = 0, Out = 1, HomeFromFurther = 2;
+    public const int ToHome = 0, Out = 1, HomeFromFurther = 2, MostFurther = 2, OutAnew = HomeFromFurther + MostFurther, Legs = OutAnew + MostFurther - 1;
+    const int TheCay = -1;
+
+    const float Touched = 6f, Leaves = 15f;
+    bool steered;
+
+    bool GoesFurther => further.Count > 0;
+
+    public static bool IsOut(int way) => way == Out || way >= OutAnew;
+
+    static int Aims(int way) => way == Out ? 0 : way - OutAnew + 1;
+
+    static int OutTo(int side) => side == 0 ? Out : OutAnew + side - 1;
+
+    Vector2 FurtherOf(int way) => way - HomeFromFurther < further.Count ? further[way - HomeFromFurther] : home;
 
     Vector2 WindOf(int way)
     {
         if (way == ToHome) return first.windToward;
-        if (!goesFurther) return -first.windToward;
-        var there = (further - home).normalized;
-        return way == HomeFromFurther ? -there : there;
+        if (!GoesFurther) return -first.windToward;
+        if (!IsOut(way)) return (home - FurtherOf(way)).normalized;
+        int side = (At - home).magnitude < Points ? TheCay : Side;
+        return (further[side == TheCay ? Aims(way) % further.Count : side] - home).normalized;
     }
 
-    public const float Clear = 40f, Points = 240f, Draws = 1.5f;
+    public const float Clear = 40f, Points = 240f, Draws = 1.5f, DrawsNear = 5f;
 
     void DrawsRound(float dt)
     {
-        if (!goesFurther || leg == ToHome || boat.step.tied || (At - Begun).magnitude < Clear || (At - Ends).magnitude < Clear) return;
+        if (!GoesFurther || leg == ToHome || boat.step.tied || (At - Begun).magnitude < (steered ? Leaves : Clear) || (At - Ends).magnitude < Clear) return;
         var to = Ends - At;
+        float turns = steered && (At - home).magnitude < Points ? DrawsNear : Draws;
         float now = Mathf.Atan2(weather.windToward.x, weather.windToward.y) * Mathf.Rad2Deg, by = Mathf.DeltaAngle(now, Mathf.Atan2(to.x, to.y) * Mathf.Rad2Deg);
-        float turned = (now + Mathf.Clamp(by, -Draws * dt, Draws * dt)) * Mathf.Deg2Rad;
+        float turned = (now + Mathf.Clamp(by, -turns * dt, turns * dt)) * Mathf.Deg2Rad;
         weather.windToward = new Vector2(Mathf.Sin(turned), Mathf.Cos(turned)) * weather.windToward.magnitude;
     }
 
     Vector2 At => new Vector2(boat.body.position.x, boat.body.position.z);
-    bool OnTheFurtherSide
+
+    int Side
     {
         get
         {
-            if (!goesFurther) return false;
             var off = At - home;
+            if (GoesFurther && !steered && IsOut(leg) && off.magnitude < Points) return Aims(leg) % further.Count;
             var bow = boat.body.Forward;
-            return Vector2.Dot(off.magnitude < Points ? new Vector2(bow.x, bow.z) : off, (further - home).normalized - (cay - home).normalized) > 0f;
+            var to = off.magnitude < Points ? new Vector2(bow.x, bow.z) : off;
+            int side = TheCay;
+            float most = Vector2.Dot(to, (cay - home).normalized);
+            for (int i = 0; i < further.Count; i++)
+            {
+                float by = Vector2.Dot(to, (further[i] - home).normalized);
+                if (by <= most) continue;
+                most = by;
+                side = i;
+            }
+            return side;
         }
     }
 
+    Vector2 Ends => !IsOut(leg) ? home : Side == TheCay ? cay : further[Side];
 
-    Vector2 Ends => leg != Out ? home : OnTheFurtherSide ? further : cay;
-
-    int Next(int way) => way != Out ? Out : OnTheFurtherSide ? HomeFromFurther : ToHome;
+    int Next(int way) => way == ToHome ? Out : !IsOut(way) ? OutTo((way - HomeFromFurther + 1) % Mathf.Max(1, further.Count)) : Side == TheCay ? ToHome : HomeFromFurther + Side;
 
     public void Told(int[] word, bool whole)
     {
@@ -219,6 +244,7 @@ public sealed class Afloat
     void Blows(int way)
     {
         legLaid = way;
+        steered = false;
         weather = first;
         if (way != ToHome) weather.windToward = WindOf(way);
         waves.Build(seed, weather);
@@ -274,6 +300,7 @@ public sealed class Afloat
     {
         aground = touching = false;
         Weathers();
+        steered |= !boat.step.tied && Mathf.Abs(boat.step.Rudder.angle) > Touched;
         DrawsRound(dt);
         Hands(dt);
         if (bedAt != null) Ground(dt);
@@ -285,9 +312,9 @@ public sealed class Afloat
 
     Vector3 Corner(int i) => new Vector3((i % 3 - 1) * boat.design.beam * 0.48f, LogsLow, (i / 3 - 1) * boat.design.length * 0.5f);
 
-    Vector2 Begun => leg == ToHome ? cay : leg == Out ? home : further;
+    Vector2 Begun => leg == ToHome ? cay : IsOut(leg) ? home : FurtherOf(leg);
 
-    bool Shoves => (leg == ToHome || goesFurther) && !boat.step.tied && !Low && boat.crew.Count > 0 && (At - Begun).magnitude < Lull.Near;
+    bool Shoves => (leg == ToHome || GoesFurther) && !boat.step.tied && !Low && boat.crew.Count > 0 && (At - Begun).magnitude < Lull.Near;
 
     void ShovesOff()
     {
@@ -296,7 +323,7 @@ public sealed class Afloat
         var ahead = body.Forward;
         float off = Vector3.Dot(ahead, way), side = ahead.x * way.z - ahead.z * way.x;
         body.AddForce(way * (body.Mass * Mathf.Max(0f, ShoveFast - Vector3.Dot(body.velocity, way)) * 2f));
-        if (off < 0.8f) body.AddTorque(new Vector3(0f, (side > 0f ? -1f : 1f) * body.Mass * Mathf.Max(0f, 0.5f - Mathf.Abs(body.angularVelocity.y)) * 4f, 0f));
+        if (off < 0.8f && !(steered && GoesFurther)) body.AddTorque(new Vector3(0f, (side > 0f ? -1f : 1f) * body.Mass * Mathf.Max(0f, 0.5f - Mathf.Abs(body.angularVelocity.y)) * 4f, 0f));
     }
 
     void Ground(float dt)

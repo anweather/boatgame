@@ -65,7 +65,7 @@ export class Scripted {
     if (topic === 'come') return can('come') ? does('come', '', picks(l.comes, n)) : m.comes ? does('look', 'you') : does('look', 'you', picks(l.no, n));
     if (topic === 'stay' && can('stay')) return does('stay', '', picks(l.stays, n));
     const place = this.world.places.get(topic);
-    if (place) return does('point', place.key, place.reach === 'told' ? place.told : place.key === m.place ? 'You are standing on it.' : place.way.split('. ')[0].replace(/\.?$/, '.'));
+    if (place) return does('point', place.key, place.reach === 'told' ? place.told : l.places?.[place.key] && place.key !== m.place ? l.places[place.key] : place.key === m.place ? 'You are standing on it.' : place.way.split('. ')[0].replace(/\.?$/, '.'));
     return does('look', 'you', picks(l.shrug, n));
   }
 
@@ -77,18 +77,19 @@ export class Scripted {
     if (what === 'asked stay') return does('stay', '', picks(l.stays, n));
     if (what === 'asked steer') return does('row', 'oar', l.oar);
     if (what === 'asked back') return does('sit', '', l.back);
-    if (what === 'nears') return does('point', m.thing, l.nears ?? '');
+    if (what === 'nears') return does('point', m.thing, l.nears?.[m.thing] ?? '');
     if (what === 'asked board') return does('look', 'raft', picks(l.boards, n));
     if (what === 'asked mast' && m.is !== 'crew') return does('point', 'mast', want?.asks ?? '');
     if (what === 'asked mast' || what === 'has mast') return does('haul', 'mast', can('haul', 'mast') ? (n % 2 ? l.lifts : l.mast) : '');
     if (what === 'asked line' || what === 'has lantern') return does('haul', 'line', n % 2 ? '' : (l.lifts ?? ''));
+    if (what === 'asked fire' || what === 'has pipe') return does('haul', 'fire', picks(l.bellows, n));
     if (what === 'mast lies') return m.is === 'crew' && !m.comes ? does('come', '', l.laid) : does('look', 'you', l.laid);
     if (what === 'swims') return does('wait', '');
     if (what === 'pulled') return does('look', 'you', l.pulls);
     if (what === 'aboard') return does('sit', '', picks(l.aboard, n));
     if (what === 'no sail') return does('row', 'oars');
     if (what === 'has sea thing') return p.wants.some((w) => w.thing === m.thing) && want?.thing === m.thing ? this.shows(want, does, want.shown) : does('look', 'you');
-    if (what === 'points') return does('look', this.world.sails(m.thing) ? m.thing : 'you');
+    if (what === 'points') return can('point', m.thing) && this.world.sails(m.thing) ? does('point', m.thing, l.heads?.[m.thing] ?? '') : does('look', 'you');
     if (what === 'sits') return does('sit', '');
     if (what === 'comes') return does('look', 'you', picks(l.hello, 0));
     return does('nothing');
@@ -102,8 +103,10 @@ export class Scripted {
   }
 
   offers(m, p) {
-    const said = new Set(m.topics ?? []), may = mayDo(m, this.world), says = Object.entries(p.offers).filter(([t]) => !said.has(t) && (t !== 'why' || m.want)).map(([t, say]) => ({ do: 'say', with: t, say }));
+    const said = new Set(m.topics ?? []), far = (o) => (m.comes && this.world.sails(o.with) && o.with !== m.place ? 0 : 1), may = mayDo(m, this.world), says = Object.entries(p.offers).filter(([t]) => !said.has(t) && (t !== 'why' || m.want)).map(([t, say]) => ({ do: 'say', with: t, say })).sort((a, b) => far(a) - far(b));
     const fitting = m.want && this.world.wantOf(p.id, m.want.id), order = (x) => (x.do === 'give' ? 0 : x.do === 'board' && fitting && fitting.place !== m.place ? 0.5 : x.do === 'haul' ? 1 : fitting?.kind === 'taken' && x.do === 'come' ? 1 : fitting?.kind === 'company' && x.do === 'sit' ? 1 : x.do === 'row' ? 2 : x.do === 'come' ? 3 : x.do === 'sit' ? 4 : x.do === 'stay' ? 5 : 6), deed = may.filter((x) => x.do !== 'leave').sort((a, b) => order(a) - order(b))[0];
+    const turns = m.afloat && m.place === 'home' && m.steers && may.find((x) => x.do === 'point' && x.with !== m.to && !['home', 'cay'].includes(x.with));
+    if (turns) return [{ do: 'point', with: turns.with }, ...(deed ? [{ do: deed.do, with: deed.with }] : []), { do: 'leave', with: '' }];
     return [...(says.length ? [says[0]] : []), ...(deed ? [{ do: deed.do, with: deed.with }] : []), { do: 'leave', with: '' }];
   }
 }

@@ -4,14 +4,15 @@ import { Figure } from './people.js';
 import { Heap, Hook, Posts } from './caps.js';
 import { Deck$, LampLine$, LongMast$ } from './crew.js';
 import { Who } from './friends.js';
+import { Bellows } from './ports.js';
 import { around, flatFar, Walker } from './walker.js';
 
-export const Key = 'of the game', Seats = { home: { at: [1320.9, 871.6], yaw: 1.9 }, caps: { at: [300.6, 131.4], yaw: 0.3 } };
-const Pace = 1.35, Runs = 3.4, Follows = 2.6, Beside = 1.7, Tells = 0.06, HoldsFor = 9, HaulsFor = 40, Boards = 2.5, LandsFrom = 21, PassedAt = 60, Low = -0.3, Docks = { home: { foot: [1322.4, 872.6], within: (x) => x > 1323.4, high: 0.7 }, caps: { foot: [299.8, 134.4], within: (_, z) => z < 131, high: 1.2 } }, Whole = LongMast$.Long + LongMast$.InHand * 2, Level = 0.02, Spots = [[-0.55, 0.35], [0.5, 0.2], [-0.5, -0.35]], xy = ([x, z]) => ({ x, y: z }), flat = ({ x, y }) => [x, y], ends = (e) => e.flat().map((v) => Math.round((v - 1000) * 100));
+export const Key = 'of the game', Seats = { home: { at: [1320.9, 871.6], yaw: 1.9 }, caps: { at: [300.6, 131.4], yaw: 0.3 }, mountain: { at: [448.4, 296], yaw: 2.4 } };
+const Pace = 1.35, Runs = 3.4, Follows = 2.6, Beside = 1.7, Tells = 0.06, HoldsFor = 9, HaulsFor = 40, Boards = 2.5, Shoves = 0.95, Glowing = 0.92, AtBellows = [Bellows[0] - 0.1, Bellows[1] - 1.2], LandsFrom = 21, PassedAt = 60, Low = -0.3, Docks = { home: { foot: [1322.4, 872.6], within: (x) => x > 1323.4, high: 0.7 }, caps: { foot: [299.8, 134.4], within: (_, z) => z < 131, high: 1.2 }, mountain: { foot: [450, 303.4], within: (_, z) => z < 300, high: 1.2 } }, Whole = LongMast$.Long + LongMast$.InHand * 2, Level = 0.02, Spots = [[-0.55, 0.35], [0.5, 0.2], [-0.5, -0.35]], xy = ([x, z]) => ({ x, y: z }), flat = ({ x, y }) => [x, y], ends = (e) => e.flat().map((v) => Math.round((v - 1000) * 100));
 
 export class Hand {
   constructor(voyage, person, said, happens) {
-    Object.assign(this, { voyage, person, said, happens, me: 2 ** 31 - 1 - Math.floor(Math.random() * 1e6), n: person.n, i: -1, job: null, comes: false, on: null, local: [0, Level, 0], sits: true, waves: 0, told: -9, steers: false, rows: false, pulls: 0, points: null, looks: null, shy: false, lampHas: 0, home: 'home', key: 'home-village', walker: null });
+    Object.assign(this, { voyage, person, said, happens, me: 2 ** 31 - 1 - Math.floor(Math.random() * 1e6), n: person.n, i: -1, job: null, comes: false, on: null, local: [0, Level, 0], sits: true, waves: 0, told: -9, steers: false, rows: false, pulls: 0, points: null, looks: null, shy: false, lampHas: 0, strokes: 0, home: 'home', key: 'home-village', walker: null });
   }
 
   get who() {
@@ -249,7 +250,7 @@ export class Hand {
       return [a + sx * k, b + sz * k];
     }
     if (to === 'cay') return v.crossing.told.slice(10, 12);
-    const [c, d] = v.headOf('cap-landing'), [p, q] = v.frames['cap-landing'].wayOut(0, -1), k = Math.hypot(x - c, z - d) > 60 ? 10 : 3.4;
+    const town = v.minds.townOf(to), [c, d] = v.headOf(town), [p, q] = v.frames[town].wayOut(0, -1), k = Math.hypot(x - c, z - d) > 60 ? 10 : 3.4;
     return [c + p * k, d + q * k];
   }
 
@@ -272,13 +273,13 @@ export class Hand {
   }
 
   rowsOut(job) {
-    const { voyage: v } = this, [a, , b] = [v.row[0], 0, v.row[2]], from = [v.crossing.home.dockHead, v.headOf('cap-landing')].findIndex((h) => Math.hypot(a - h[0], b - h[1]) < (job.out ? 26 : 20)), goal = this.course(), q = v.row.subarray(3, 7), bow = Math.atan2(2 * (q[0] * q[2] + q[1] * q[3]), 1 - 2 * (q[0] * q[0] + q[1] * q[1])), leaving = Math.hypot(goal[0] - a, goal[1] - b) > 60;
+    const { voyage: v } = this, [a, , b] = [v.row[0], 0, v.row[2]], towns = ['home-village', ...v.ways.towns], from = towns.findIndex((t) => Math.hypot(a - v.headOf(t)[0], b - v.headOf(t)[1]) < (job.out ? 26 : 20)), goal = this.course(), q = v.row.subarray(3, 7), bow = Math.atan2(2 * (q[0] * q[2] + q[1] * q[3]), 1 - 2 * (q[0] * q[0] + q[1] * q[1])), leaving = Math.hypot(goal[0] - a, goal[1] - b) > 60;
     if (from >= 0 && leaving && (job.out || Math.abs(around(Math.atan2(goal[0] - a, goal[1] - b) - bow)) > 0.8)) {
       job.out = true;
       this.steers = false;
       if (v.tied) v.casts();
       if (!v.sailDown) v.hauls(true);
-      const way = from ? v.frames['cap-landing'].wayOut(0, -1) : v.crossing.home.seaWay;
+      const way = from ? v.frames[towns[from]].wayOut(0, -1) : v.crossing.home.seaWay;
       this.rows = [1, Math.round(((Math.atan2(way[0], way[1]) * 180) / Math.PI) * 10), 100];
       this.local = [this.local[0] * 0.9, Level, this.local[2] + (-0.45 - this.local[2]) * 0.1];
       return true;
@@ -401,6 +402,19 @@ export class Hand {
     if (job.hauls && line.has) job.for = Math.min(job.for, 15);
   }
 
+  fires_(dt, job) {
+    const { voyage: v, walker: w } = this, fire = v.key === this.key ? v.ways?.thing : null;
+    if (!fire?.stones || job.for > HaulsFor || (job.round ??= fire.round) !== fire.round) return void (this.job = null);
+    if (!w.walks(AtBellows, Pace * 1.4, dt, 0.5)) return;
+    w.turns(this.toward(Bellows), dt, 6);
+    job.rests = (job.rests ?? 0) + dt;
+    if (!fire.has) return;
+    job.for = Math.min(job.for, 15);
+    if (job.rests < Shoves || fire.has !== 1 || fire.heat > Glowing) return;
+    job.rests = 0;
+    this.strokes++;
+  }
+
   tells() {
     const { voyage: v } = this, { together, state } = v.page, now = performance.now() / 1000;
     if (!together.folk) return;
@@ -414,7 +428,7 @@ export class Hand {
     if (now - this.told < Tells) return;
     this.told = now;
     const base = { s: now, who: this.who, waves: this.waves, high: 0.42, found: 0, hour: null, evening: null, sits: [0, 1, 0], me: this.me, own: true, stays: !this.comes, term: 0, her: null, dawn: null, mast: null, lamp: null, pulls: this.pulls, drift: null, furls: null, rows: this.rows || null, points: [this.points?.n ?? 0, 0, 0], pitch: 0 };
-    const said = this.on ? { ...base, on: 'raft', raft: v.raft, frame: `raft ${v.raft}`, at: [...this.local], yaw: this.yaw, how: this.steers || this.rows ? 1 : this.sits ? 2 : 0, works: this.steers, helps: true, sheet: -1, lean: 0, doing: this.sits || this.steers || this.rows ? 'seat' : 'walk', points: [this.points?.n ?? 0, Math.round(around((this.points?.yaw ?? 0) - v.pose.yaw) * 1000), 60] } : { ...base, on: null, raft: 0, frame: 'land', at: [...this.walker.at], yaw: this.walker.yaw, doing: this.sits ? 'sit' : 'walk', mast: this.job?.holds && v.mast ? [v.mast.round, this.job.end, v.mast.stamp, ...ends(v.mast.ends)] : null, lamp: this.job?.does === 'line' ? [this.lampHas, this.job.hauls ? 1 : 0] : null };
+    const said = this.on ? { ...base, on: 'raft', raft: v.raft, frame: `raft ${v.raft}`, at: [...this.local], yaw: this.yaw, how: this.steers || this.rows ? 1 : this.sits ? 2 : 0, works: this.steers, helps: true, sheet: -1, lean: 0, doing: this.sits || this.steers || this.rows ? 'seat' : 'walk', points: [this.points?.n ?? 0, Math.round(around((this.points?.yaw ?? 0) - v.pose.yaw) * 1000), 60] } : { ...base, on: null, raft: 0, frame: 'land', at: [...this.walker.at], yaw: this.walker.yaw, doing: this.sits ? 'sit' : 'walk', mast: this.job?.holds && v.mast ? [v.mast.round, this.job.end, v.mast.stamp, ...ends(v.mast.ends)] : null, fire: this.home === 'mountain' ? [0, this.strokes, 0, 0, 0, 0] : null, lamp: this.job?.does === 'line' ? [this.lampHas, this.job.hauls ? 1 : 0] : null };
     f.heard(said, now);
     v.others.set(Key, { said, at: now });
     this.gestures(f, said);
