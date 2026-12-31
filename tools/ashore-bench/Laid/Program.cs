@@ -107,6 +107,11 @@ public static class Program
             FloraFound(int.Parse(args[1]), int.Parse(args[2]));
             return 0;
         }
+        if (args[0] == "far-heaps")
+        {
+            FarHeapsFound.Write(args[1]);
+            return 0;
+        }
         if (args[0] == "city")
         {
             CityAsked.Said(int.Parse(args[1]), int.Parse(args[2]), args.Skip(3).Where(a => a.Contains('>')));
@@ -267,6 +272,7 @@ public static class Program
         GorgeLaid.Dark = args.Contains("--dark");
         GorgesAnswered.Fill();
         CliffsAnswered.Fill();
+        CliffsHanded.SeenBy(BrokenCliffsStep.FromAfar);
         BrokenCliffsStep.On = args.Contains("--cliffs");
         CliffLayersSwitch.On = args.Contains("--layers");
         PlaceScene.Rock = ValleyRockSwitch.In(args);
@@ -279,6 +285,11 @@ public static class Program
         int seed = int.Parse(args[2]);
         var asked = args[4].Split(',');
         var view = new View { seed = seed, key = int.TryParse(args[3], out int numbered) ? numbered : 0, fov = Number(args, "fov", 60f), aspect = Number(args, "aspect", 16f / 9f), wind = Number(args, "wind", 5f), clock = Number(args, "clock", 30f), hour = Number(args, "hour", 10f), day = (long)Number(args, "day", 4f), rate = Number(args, "rate", 10f), film = (int)Number(args, "film", 1f), animals = Word(args, "animals"), beasts = Word(args, "beasts"), look = Word(args, "look"), paving = Word(args, "paving"), dials = Word(args, "dials"), city = Word(args, "city"), recipe = Word(args, "recipe"), crew = Word(args, "crew"), leaf = Number(args, "leaf", 0f), sunUp = Number(args, "sun-up", 1f), sunWay = new Vector3(Number(args, "sun-x", -1f), Number(args, "sun-up", 1f), Number(args, "sun-z", 0f)) };
+        if (args[0] == "far-woods")
+        {
+            FarWoodsSaid.Said(int.Parse(args[2]), args[3].Split(',').Select(int.Parse), args.Contains("--where"));
+            return 0;
+        }
         if (args[0] == "far")
         {
             FarScene.Again(folder, seed, args[3], args.Contains("--plants"));

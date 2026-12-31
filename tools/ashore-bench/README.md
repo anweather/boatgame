@@ -118,6 +118,10 @@ from above, with `--set _BeachLook=1,0,0,0`, for the sea here is laid too coarse
 
 ## The far shape against the island
 
+`--as-played` draws both with the cliffs in broken layers and the old land, as a build has them; `--away`, `--fov` and `--lights noon,low` choose the view (643). `ashorelaid.dll far-woods - <seed>
+<key>,<key> - --cliffs --layers --old-land` counts the trees, triangles and milliseconds of each far shape beside the raised island; `ashorelaid.dll far-heaps
+unity/Assets/Boat/Scripts/LandPlan/PlantedHeaps.cs` finds the far crowns' heaps anew after a tree's shape changed. Since 643 `~far` draws none of the island's own broken rock; before, it did.
+
 `node tools/ashore-bench/far-near.mjs <folder> [--island <key>] [--sides 0,180] [--judge]` draws both from 2.2 km in three lights and fails when 21 patches' colours or the outline part (`far_near.py`; its limits are home's;
 `--judge` measures what is drawn already). The largest made islands cannot be drawn: the game lets their grid go.
 

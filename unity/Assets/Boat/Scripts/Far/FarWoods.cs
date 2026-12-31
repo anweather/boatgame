@@ -6,7 +6,8 @@ public static class FarWoods
 {
     public const int Sides = 5, FewSides = 4;
     public const float FewUnder = 3f, PalmDip = 1.9f, Lean = 1.3f;
-    public const float StemsFrom = 8.5f, StemHalf = 0.65f, StemWide = 3f, Fuller = 1.16f, ShoulderWide = 0.8f, ShoulderDown = 0.3f;
+    public const float StemsFrom = 5f, StemHalf = 0.65f, StemWide = 3f, Fuller = 1.16f, ShoulderWide = 0.8f, ShoulderDown = 0.3f, StemInto = 0.4f, IntoCrown = 0.4f, HeapFuller = 1.2f, HeapOver = 0.62f, PeakFuller = 1.45f, PeakAside = 0.2f, HeapTopLit = 1.22f, HeapRimLit = 0.8f, ShownUnder = 1.5f, StoneLean = 2.4f;
+    const int HeapSides = 3;
     public static readonly Color Bark = new(0.11f, 0.075f, 0.05f);
     public const float TopLit = 1.16f, RimLit = 0.86f, OwnTone = 0.16f, WallTone = 0.55f;
 
@@ -105,14 +106,44 @@ public static class FarWoods
         }
     }
 
-    static void Stem(Made into, Vector3 tip, float dip, float tall, float half)
+    static void Heap(Made into, ForestFar.Top t, IslandSeen.Heap h, bool round)
     {
-        float turn = Hash(tip.x, tip.z, 9) * Mathf.PI;
-        var side = new Vector3(Mathf.Cos(turn), 0f, Mathf.Sin(turn)) * half;
-        int from = into.Put(tip + Vector3.down * tall, Vector3.up, Bark);
-        into.Put(tip + Vector3.down * dip * 0.4f - side, Vector3.up, Bark);
-        into.Put(tip + Vector3.down * dip * 0.4f + side, Vector3.up, Bark);
-        into.tris.AddRange(new[] { from, from + 1, from + 2, from, from + 2, from + 1 });
+        float own = 1f + OwnTone * (2f * Hash(h.top.x, h.top.z, 1) - 1f), turn = Hash(h.top.x, h.top.z, 2) * 2f * Mathf.PI;
+        float Of(int salt) => Hash(h.top.x, h.top.z, salt);
+        int first = into.verts.Count, over = round ? HeapSides : 1;
+        void Corner(int k, float turned, float wide, float dip, float lean, float lit)
+        {
+            float a = turn - Mathf.PI * (turned + 0.5f * (Of(30 + k) - 0.5f)) / HeapSides;
+            var out_ = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+            into.Put(h.top + out_ * (h.half * wide * (0.75f + 0.5f * Of(3 + k))) + Vector3.down * (h.deep * dip), (out_ * (t.stone ? lean * StoneLean : lean) + Vector3.up).normalized, t.leaf * (lit * own));
+        }
+        for (int k = 0; k < over; k++) Corner(k, 2f * k, round ? HeapOver : PeakAside, round ? 0.3f * Of(12 + k) : 0f, round ? 0.5f * Lean : 0f, HeapTopLit);
+        for (int k = over; k < over + HeapSides; k++) Corner(k, 2f * (k - over) + 1f, round ? HeapFuller : PeakFuller, 0.6f + 0.5f * Of(12 + k), Lean, HeapRimLit);
+        if (round) into.tris.AddRange(new[] { first, first + 1, first + 2 });
+        for (int k = 0; k < HeapSides; k++)
+        {
+            int next = (k + 1) % HeapSides, rim = first + over + k, on = first + over + next;
+            if (round) into.tris.AddRange(new[] { first + k, rim, first + next, first + next, rim, on });
+            else into.tris.AddRange(new[] { first, rim, on });
+        }
+    }
+
+    static float Under(ForestFar.Top t)
+    {
+        float under = float.MaxValue;
+        foreach (var h in t.heaps) under = Mathf.Min(under, h.top.y - h.deep * (1f - IntoCrown));
+        return t.tip.y - under;
+    }
+
+    static void Stem(Made into, Vector3 tip, float dip, float tall, float half, bool bothSides, Color bark)
+    {
+        var out_ = new Vector2(tip.x, tip.z).normalized;
+        var side = new Vector3(-out_.y, 0f, out_.x) * half;
+        int from = into.Put(tip + Vector3.down * dip, Vector3.up, bark);
+        into.Put(tip + Vector3.down * tall + side, Vector3.up, bark);
+        into.Put(tip + Vector3.down * tall - side, Vector3.up, bark);
+        into.tris.AddRange(new[] { from, from + 1, from + 2 });
+        if (bothSides) into.tris.AddRange(new[] { from, from + 2, from + 1 });
     }
 
     static void Roof(Made into, IslandSeen.Roof r)
@@ -134,15 +165,18 @@ public static class FarWoods
         for (int k = 0; k < tops.Count; k++)
         {
             var t = tops[k];
-            made.tree = k;
-            Crown(made, t);
+            made.tree = t.stone ? -1 : k;
+            if (t.heaps == null) Crown(made, t);
+            else
+                for (int h = 0; h < t.heaps.Length; h++) Heap(made, t, t.heaps[h], t.round && (h == 0 || h < t.heaps.Length - 1));
             made.tree = -1;
-            if (t.stem > StemsFrom) Stem(made, t.tip, t.dip, t.stem, StemHalf);
+            if (t.stone) continue;
+            if (t.heaps == null ? t.stem > StemsFrom : t.stem - Under(t) > ShownUnder) Stem(made, t.tip, t.heaps == null ? t.dip * StemInto : Under(t), t.stem, StemHalf, t.heaps == null, t.bark.a > 0f ? t.bark : Bark);
         }
         foreach (var r in roofs)
             if (r.deep > 0f) Roof(made, r);
             else if (r.wide > StemWide) Crown(made, new ForestFar.Top { tip = new Vector3(r.at.x, r.top, r.at.y), crown = r.wide * 0.5f, dip = r.top - r.eaves, leaf = r.colour });
-            else Stem(made, new Vector3(r.at.x, r.top, r.at.y), 0f, r.top - r.foot, r.wide);
+            else Stem(made, new Vector3(r.at.x, r.top, r.at.y), 0f, r.top - r.foot, r.wide, true, Bark);
         int grid = on.verts.Length, tris = on.tris.Length;
         on.standing = made.verts.Count;
         on.crownOf = made.crownOf.ToArray();

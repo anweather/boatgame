@@ -59,6 +59,14 @@ public readonly struct CliffLook
 
     CliffLook(Vector3 old, Vector3 dark, Vector3 fresh, Vector3 soft, Vector3 turf) => (this.old, this.dark, this.fresh, this.soft, this.turf, lawn) = (Whole(old), Whole(dark), Whole(fresh), Whole(soft), Whole(turf), Whole(turf));
 
+    const float WornShare = 0.45f, DarkShare = 0.45f, FreshShare = 0.05f;
+
+    public Color StoneAfar => At(old * WornShare + dark * DarkShare + fresh * FreshShare);
+
+    public Color TurfAfar => At((turf + lawn) * 0.5f);
+
+    static Color At(Vector4 c) => new(c.x, c.y, c.z, 1f);
+
     public static readonly CliffLook Door = new(new Vector3(0.215f, 0.18f, 0.14f), new Vector3(0.07f, 0.061f, 0.052f), new Vector3(0.4f, 0.352f, 0.285f), new Vector3(0.235f, 0.125f, 0.075f), new Vector3(0.097f, 0.122f, 0.037f));
 
     public static readonly CliffLook Peak = new(new Vector3(0.3f, 0.235f, 0.15f), new Vector3(0.045f, 0.042f, 0.036f), new Vector3(0.44f, 0.38f, 0.28f), new Vector3(0.24f, 0.15f, 0.075f), new Vector3(0.075f, 0.085f, 0.03f));
