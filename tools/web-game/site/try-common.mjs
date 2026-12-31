@@ -1,4 +1,4 @@
-// The common world, played by unseen browsers on the real room server: the plain address leads everybody into the same world with one touch and says who is there; who comes later has a morning and a raft of their own, or goes straight to the others if they like; a raft that is full or gone leaves another; the hour is nobody's; a full world opens the next; a world of one's own stands below; the next day one is where one was; three talk with Rar at once and each gets an answer; whoever leaves from the water comes back to where they last stood. `talks` and `water` can be played against the images just built too (WEB_GAME_AT). Usage: node tools/web-game/site/try-common.mjs <folder for pictures> [--part lands|rafts|full|back|talks|water] (with no part, all, two at a time)
+// The common world, played by unseen browsers on the real room server: the plain address leads everybody into the same world with one touch and says who is there; who comes later has a morning and a raft of their own, or goes straight to the others if they like; a raft that is full or gone leaves another; the hour is nobody's; a full world opens the next; a world of one's own stands below; the next day one is where one was; three talk with Rar at once and each gets an answer; whoever leaves from the water comes back to where they last stood. who stands beside a raft is told when somebody has her oar, and the light of the first morning goes over into the clock's without a jump. `talks`, `water` and `beside` can be played against the images just built too (WEB_GAME_AT). Usage: node tools/web-game/site/try-common.mjs <folder for pictures> [--part lands|rafts|full|back|talks|water|beside] (with no part, all, two at a time)
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { aboard, quiet, stands, wait } from './asea.mjs';
 import { blind, browsed, goes, ready, shot, until } from './browsers.mjs';
 
-const args = process.argv.slice(2), folder = args[0], part = args.includes('--part') ? args[args.indexOf('--part') + 1] : null, Parts = ['lands', 'rafts', 'full', 'back', 'talks', 'water'];
+const args = process.argv.slice(2), folder = args[0], part = args.includes('--part') ? args[args.indexOf('--part') + 1] : null, Parts = ['lands', 'rafts', 'full', 'back', 'talks', 'water', 'beside'];
 mkdirSync(folder, { recursive: true });
 if (!part) {
   const all = [];
@@ -333,8 +333,62 @@ async function water() {
   await shot(mia, join(folder, 'water-aboard.png'));
 }
 
+async function beside() {
+  const mia = await b.opens('', { name: 'mia', ...small });
+  await goes(mia, 'Mia');
+  await mia.evaluate(() => {
+    const { voyage: v, state } = window.walk;
+    Object.assign(state, { wakes: null, rises: null, low: 1.6 });
+    v.morning.up = true;
+    v.morning.stood_();
+  });
+  await wait(21500);
+  await mia.evaluate(async () => {
+    const { voyage: v, state } = window.walk, { hourAt } = await import(document.querySelector('script[src*="light."]')?.src ?? performance.getEntriesByType('resource').map((r) => r.name).find((n) => /\/light\.\w+\.js/.test(n))).catch(() => ({}));
+    window.sun = [];
+    const sees = () => {
+      const h = v.places['the-cay'].town.facts.hours, at = hourAt ? hourAt(h, state.t).sun : null;
+      window.sun.push(at);
+    };
+    sees();
+    v.morning.done = true;
+    window.looking = setInterval(sees, 100);
+  });
+  await wait(9000);
+  const sun = await mia.evaluate(() => (clearInterval(window.looking), window.sun)), steps = sun.slice(1).map((s, i) => Math.hypot(...s.map((x, k) => x - sun[i][k])));
+  holds('the light goes over into the clock\u2019s without a jump', sun.length > 40 && Math.max(...steps) < 0.04 && steps.some((s) => s > 1e-5) && await mia.evaluate(() => !!window.walk.voyage.morning.turning), `${sun.length} looks, ${Math.max(...steps).toFixed(4)} at the most`);
+  await quiet(mia);
+  await toTheVillage(mia);
+  await stands(mia, 1326, 866, 1322, 854);
+  await wait(2500);
+  const joe = await b.opens('', { name: 'joe', ...small });
+  await goes(joe, 'Joe');
+  await quiet(joe);
+  await wait(500);
+  await joe.click('#people');
+  await joe.click('#party-list li:has-text("Mia") button:has-text("Go to them")', { timeout: 10000 });
+  await until(joe, () => window.walk.key === 'home-village' && window.walk.state.walking && window.walk.voyage?.pose, null, 40000);
+  await wait(2500);
+  await mia.evaluate(() => {
+    const { voyage: v } = window.walk, { at } = v.pose, { town, body } = { town: v.here.town, body: window.walk.body };
+    let best = null;
+    for (let a = 0; a < 6.28; a += 0.2) for (let far = 3; far < 22; far += 1) {
+      const p = [at[0] + Math.sin(a) * far, at[2] + Math.cos(a) * far];
+      if (town.heightAt(...p) > town.facts.water + 0.3 && (!best || far < best[2])) best = [...p, far];
+    }
+    if (best) body.set(best[0], undefined, best[1]);
+  });
+  await aboard(joe, 0.3);
+  await wait(800);
+  await joe.evaluate(() => window.walk.voyage.uses(true));
+  holds('who stands beside the raft is told that somebody has her oar and waits', await until(mia, () => /has the oar and waits/.test(document.getElementById('news').textContent) && document.getElementById('news').classList.contains('on'), null, 9000), await mia.evaluate(() => document.getElementById('news').textContent));
+  const waits = await joe.evaluate(() => [!!window.walk.voyage.castsAt, window.walk.voyage.tied]);
+  holds('and the raft does wait', waits[0] && waits[1], JSON.stringify(waits));
+  await shot(mia, join(folder, 'beside-told.png'));
+}
+
 try {
-  await { lands, rafts, full, back, talks, water }[part]();
+  await { lands, rafts, full, back, talks, water, beside }[part]();
 } catch (e) {
   holds(`the story to its end: ${e.message.split('\n')[0]}`, false);
 }

@@ -39,6 +39,7 @@ node tools/web-game/site/beach.mjs                # the picture behind the first
 | `plainfolk.mjs` | the plain figure that stands for a friend until the people are here |
 | `page/common.js` | the common world: who is there in words, its hour, which raft has room, whose morning one shares |
 | `page/worldlist.js` | the worlds this browser has the keys of: the list, their names and signs, what is asked of the server |
+| `page/stood.js` | where one last stood, which is where one comes back to: the raft where she lies, or the last dry place |
 | `page/comeback.js` | what a page tells of its world while one plays, and how all of it is laid again |
 | `page/party.js` | codes, names, who is where, beside whom one wakes |
 | `page/minds.js`, `keeping.js`, `hand.js`, `soul.js`, `walker.js`, `beside.js` | the people with minds: what happens and whom it concerns; which page moves them when several play; Rar and Kas as pairs of hands more; the villagers; their legs; the mark and the three things by the thumb (`?minds=0` leaves them all out) |
