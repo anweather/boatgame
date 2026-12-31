@@ -1788,6 +1788,11 @@ LandPlan/LayerPage.cs
 LandPlan/Laying.cs
 LandPlan/LeadingLine.cs
 LandPlan/LeadingPlace.cs
+LandPlan/Ledges/LedgesLeft.cs
+LandPlan/Ledges/LedgesPass.cs
+LandPlan/Ledges/LedgesRock.cs
+LandPlan/Ledges/LedgesSkin.cs
+LandPlan/Ledges/LedgesWalk.cs
 LandPlan/LeftFine.cs
 LandPlan/LightSkin.cs
 LandPlan/LightSkinLines.cs
@@ -2203,6 +2208,11 @@ Paths/PathGround.cs
 Paths/PathNear.cs
 Paths/PathStones.cs
 Paths/PathVerge.cs
+Paths/Steps/StepStuff.cs
+Paths/Steps/StepsLaid.cs
+Paths/Steps/StepsShapes.cs
+Paths/Steps/StepsSkin.cs
+Paths/Steps/StepsWay.cs
 Paths/Trodden/TroddenBits.cs
 Paths/Trodden/TroddenLook.cs
 Paths/Trodden/TroddenMap.cs
