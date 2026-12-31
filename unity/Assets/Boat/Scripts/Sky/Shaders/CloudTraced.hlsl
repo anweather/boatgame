@@ -7,7 +7,7 @@ float _CloudFrame;
 float4 _CloudTexel;
 float4 _CloudSparse;
 
-static const float JitterStep = 0.618034, CloudsUnderTheHorizon = 0.02, CloudsLeftLeast = 0.004, MistNear = 250.0, MistFar = 500.0, MistThick = 0.2, MistThin = 0.8;
+static const float JitterStep = 0.618034, CloudsUnderTheHorizon = 0.02, LineCloudsUnder = 1.0, CloudsLeftLeast = 0.004, MistNear = 250.0, MistFar = 500.0, MistThick = 0.2, MistThin = 0.8;
 
 float2 TracedSize() { return ceil(_CloudTexel.zw / _CloudSparse.z); }
 
@@ -52,6 +52,12 @@ float4 CloudsTraced(float2 block, out float seen)
     if (below && !CloudsSeenBeneath()) return float4(0.0, 0.0, 0.0, 1.0);
 #else
     if (below && !SeaOfCloudSeen()) return float4(0.0, 0.0, 0.0, 1.0);
+    float underTheLine = -SeaDip() - d.y;
+    [branch] if (underTheLine > 0.0 && !SeaOfCloudSeen())
+    {
+        if (underTheLine > SkyPixelSpread * (LineCloudsUnder * _CloudSparse.z + 1.0)) return float4(0.0, 0.0, 0.0, 1.0);
+        d.y = SkyPixelSpread * 0.5 - SeaDip();
+    }
 #endif
     float3 sun = normalize(_SunDirection);
     DeckOnRay over;

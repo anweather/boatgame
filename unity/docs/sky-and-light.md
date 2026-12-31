@@ -569,7 +569,7 @@ not a bright band (`SkyCommon.hlsl`, `DeckAlong`, `DeckGrey`, `HazeUnderDeck`; `
 - **Under the horizon the sky is the far haze (F04, D20).** Every direction under the horizon line (`UnderTheHorizon`,
   `SkyCommon.hlsl`: lower than `HorizonDip` from the eye over the sea) is drawn as `FarHaze` on its bearing ("The far
   haze", below), for every camera, and the cloud pass traces nothing more than 0.02 rad under the line
-  (`CloudPass.shader`, `CloudsUnderTheHorizon`). The sky's murk, fog and the storm's shield grey toward the far haze on
+  (`CloudPass.shader`, `CloudsUnderTheHorizon`), and since brief 687 only the rows within a traced block of the line, which are given the clouds that stand on it (`LineCloudsUnder`): left blank they bled into the last row over the line, a pale thread between rain and sea. The sky's murk, fog and the storm's shield grey toward the far haze on
   the pixel's bearing, not toward one fog colour. The air's own sum (`Atmosphere`, its brightest at level) reaches down to the world's
   horizon, not to level (`OverTheHorizon`: from the line to twice the dip over it, the directions are spread over the
   air's level to twice the dip), so from high up there is no even band of the level sky's colour between level and the
