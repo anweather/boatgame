@@ -23,7 +23,7 @@ import { Morning } from './morning.js';
 import { dayAt } from './day.js';
 import { Crew$, Deck$, HerWord$, OarInHand$, Which$ } from './crew.js';
 
-const Told = 32, Points = 475 * 3, Between = 330, Level = 0.02, Leans = 0.38, SeaDeep = 1.25, SeatHigh = 1.02, BeamHigh = 0.98, Tells = 0.08, PullsFor = 8, WaitsFor = 45, WaitsNear = 60, LeftBehind = 240, Mast = [0.5, 0.95], LowSail = 0.5, PointsFor = 1.8, Deep = 1.7, GoesFor = 25, DropsFor = 0.6, OwnThumb = -5, Beckons = 5, Berth = [160, 191.2], Beach = [161.2, 183.4], Most = 4, NoMast = 8, Spots = [[0.5, 0.2], [-0.5, 0.2], [0, -0.7], [-0.55, 1], [0.55, -0.6]];
+const Told = 32, Points = 475 * 3, Between = 330, Level = 0.02, Leans = 0.38, SeaDeep = 1.25, SeatHigh = 1.02, BeamHigh = 0.98, Tells = 0.08, PullsFor = 8, TapLong = 700, TapSlips = 24, TapWaits = 1.5, CalledFor = 3, WaitsFor = 45, WaitsNear = 60, LeftBehind = 240, Mast = [0.5, 0.95], LowSail = 0.5, PointsFor = 1.8, Deep = 1.7, GoesFor = 25, DropsFor = 0.6, OwnThumb = -5, Beckons = 5, Berth = [160, 191.2], Beach = [161.2, 183.4], Most = 4, NoMast = 8, Spots = [[0.5, 0.2], [-0.5, 0.2], [0, -0.7], [-0.55, 1], [0.55, -0.6]];
 const Under = 0.34, Plume = [8.5, 150, 0.42], Veers = 0.6, Tour = 31, Day = 86400, soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), flat = ([x, , z]) => ({ x, y: z }), wait = () => new Promise((r) => setTimeout(r, 0));
 const around = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -79,7 +79,7 @@ export class Voyage {
   constructor(page) {
     Object.assign(this, {
       page, places: {}, on: null, local: [0, Level, 0], sea: null, keys: page.state.keys, thumbs: new Thumbs(!!globalThis.oarStays, (thumb, oar) => OarInHand$.Push(thumb, oar), (oar, spin, off) => OarInHand$.Trails(oar, spin, off)), heard: new Heard(), drift: new Drift(), guest: new Guest(), crew: Crew$.fresh(), fleet: new Map(), others: new Map(), words: [], heights: new Map(), taught: new Set(), hints: [],
-      me: 1 + Math.floor(Math.random() * (2 ** 31 - 2)), raft: 0, touched: false, works: false, how: Stands, sits: 0, lean: 0, leant: 0, held: 0, climb: null, stood: null, pulls: 0, pullsTill: 0, castsAt: 0, clock: 0, owes: 0, waits: true, sheeted: false, spent: 0, late: 0, sound: null, told_: -9, term: 0, arrived: false, course: 0,
+      me: 1 + Math.floor(Math.random() * (2 ** 31 - 2)), raft: 0, touched: false, works: false, how: Stands, sits: 0, lean: 0, leant: 0, held: 0, climb: null, stood: null, pulls: 0, pullsTill: 0, taps: new Map(), castsAt: 0, clock: 0, owes: 0, waits: true, sheeted: false, spent: 0, late: 0, sound: null, told_: -9, term: 0, arrived: false, course: 0,
     });
     this.crew.me = this.me;
   }
@@ -324,6 +324,7 @@ export class Voyage {
     if (!this.row || !this.here) return;
     const { row, page: { state } } = this;
     if (this.on) this.chosen();
+    if (this.pose && this.hasCalled()) this.givesHand();
     this.pose = new Pose(row.subarray(0, 3), row.subarray(3, 7), this.frame);
     if (this.on === 'raft') {
       if (this.yawWas != null && !this.morning?.rowsFree) state.yaw += around(this.pose.yaw - this.yawWas);
@@ -997,6 +998,23 @@ export class Voyage {
   down(t, mouse) {
     this.heard.begins();
     if (!this.here) return false;
+    const inWater = this.hasCalled(), taken = this.touched_(t, mouse);
+    if (inWater && mouse) this.reachesTill = this.clock + TapWaits;
+    else if (inWater && (taken !== 'hand' || Object.values(this.morning?.pulls ?? {}).some((o) => o?.id === t.id) || this.morning?.rows)) this.taps.set(t.id, { ...t, far: 0 });
+    return taken;
+  }
+
+  hasCalled() {
+    if (this.on === 'raft' && this.swimmers().length) this.calledAt = this.clock;
+    return this.on === 'raft' && !this.pulls && this.clock - (this.calledAt ?? -99) < CalledFor;
+  }
+
+  givesHand() {
+    if (this.pulls || !(this.clock < (this.reachesTill ?? 0)) || !this.calling()) return;
+    this.pullsOut();
+  }
+
+  touched_(t, mouse) {
     if (this.minds?.pressed(t)) return 'hand';
     if (this.thing?.pressed(t, mouse)) return 'hand';
     const hand = this.morning?.pressed(t, mouse);
@@ -1010,6 +1028,8 @@ export class Voyage {
   }
 
   drags(id, x, y) {
+    const tap = this.taps.get(id);
+    if (tap) Object.assign(tap, { far: Math.max(tap.far, Math.hypot(x - tap.x, y - tap.y)) });
     if (this.morning?.moved(id, x, y)) return true;
     for (const t of [this.thumbs.oar, this.thumbs.sheet]) {
       if (t?.id !== id) continue;
@@ -1027,6 +1047,12 @@ export class Voyage {
   }
 
   up(id, ended, at) {
+    const tap = this.taps.get(id);
+    this.taps.delete(id);
+    if (tap && ended && tap.far < TapSlips && at - tap.at < TapLong) {
+      this.reachesTill = this.clock + TapWaits;
+      this.givesHand();
+    }
     const oar = Object.values(this.morning?.pulls ?? {}).find((t) => t?.id === id);
     if (this.morning?.lifted(id)) {
       if (oar && ended && oar.far < 12 && at - oar.at < 350 && this.calling()) this.uses();
@@ -1043,6 +1069,7 @@ export class Voyage {
   }
 
   tapped(x, y, at) {
+    if (this.on === 'raft' && (this.pulls || this.calling())) return this.uses();
     if (!this.on && this.thing?.held) return this.thing.tapped(x, y);
     if (!this.works && this.minds?.tappedOn(x, y)) return true;
     if (!this.on && !this.morning?.carries && this.wavesTo(x, y)) return true;
@@ -1050,7 +1077,6 @@ export class Voyage {
     if (this.on !== 'raft') return false;
     const was = this.tapAt ?? -1e9;
     this.tapAt = at;
-    if (this.pulls || this.calling()) return this.uses();
     if (this.works) {
       if (at - was < 450 || this.aground()) this.uses();
       else this.pointsTo(x, y);
@@ -1084,7 +1110,7 @@ export class Voyage {
   }
 
   pullsOut() {
-    Object.assign(this, { returns: this.works, pulls: this.calling().me, pullsTill: this.clock + PullsFor, told_: -9 });
+    Object.assign(this, { reachesTill: 0, returns: this.works, pulls: this.calling().me, pullsTill: this.clock + PullsFor, told_: -9 });
     this.letsGo();
     this.says('You reach out a hand.', 2);
   }

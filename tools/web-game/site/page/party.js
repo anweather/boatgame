@@ -13,8 +13,8 @@ export function wordFor(taken, luck = Math.random()) {
 
 const number = (v) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 1e5;
 
-export function membersOf(peers) {
-  return peers.filter((p) => !p.sameTab && typeof p.presence?.at === 'string' && Object.hasOwn(Places, p.presence.at)).map(({ peer, presence: s }) => ({ peer, name: cleaned(s.name) || 'Somebody', who: Number.isInteger(s.who) && s.who >= 0 && s.who < 8 ? s.who : 0, at: s.at, spot: Array.isArray(s.spot) && s.spot.length === 4 && s.spot.every(number) ? s.spot : null }));
+export function membersOf(peers, isFoul = () => false) {
+  return peers.filter((p) => !p.sameTab && typeof p.presence?.at === 'string' && Object.hasOwn(Places, p.presence.at)).map(({ peer, presence: s }) => ({ peer, name: isFoul(cleaned(s.name)) ? 'Somebody' : cleaned(s.name) || 'Somebody', who: Number.isInteger(s.who) && s.who >= 0 && s.who < 8 ? s.who : 0, at: s.at, spot: Array.isArray(s.spot) && s.spot.length === 4 && s.spot.every(number) ? s.spot : null }));
 }
 
 const joined = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`);
