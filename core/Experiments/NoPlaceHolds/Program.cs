@@ -1,4 +1,4 @@
-// Every place of the play build asked whether it holds a player (brief 601). `ask <world>/<place> ... [--cell 0.25]` asks each and says what holds, `words` says what the game is started with, `islands <world>` lists a world's islands with their kinds, `look <world>/<place> <x:z> ...` shows a place's rim and its columns close up, `way <world>/<place> <x:y:z> ...` a way out from a spot, step by step, `raft <world>/<place> ...` where a raft goes in and not out, `heights <world>/<place> <x:z> ...` how high one stands round a spot, `why <world>/<key> <x:z> ...` why a spot holds (WhyHeld), `ways <world>/<place> ...` sends a body from every landing along every way and back (WaysWalked). The three cities kept in files are asked by name: peak-hanging, peak-crown, hollow.
+// Every place of the play build asked whether it holds a player (brief 601). `ask <world>/<place> ... [--cell 0.25]` asks each and says what holds, `words` says what the game is started with, `islands <world>` lists a world's islands with their kinds, `look <world>/<place> <x:z> ...` shows a place's rim and its columns close up, `way <world>/<place> <x:y:z> ...` a way out from a spot, step by step, `second <world>/<key> ...` how long the rock's second look takes, `raft <world>/<place> ...` where a raft goes in and not out, `heights <world>/<place> <x:z> ...` how high one stands round a spot, `why <world>/<key> <x:z> ...` why a spot holds (WhyHeld), `ways <world>/<place> ...` sends a body from every landing along every way and back (WaysWalked). The three cities kept in files are asked by name: peak-hanging, peak-crown, hollow.
 using System;
 using System.Globalization;
 using System.Linq;
@@ -16,11 +16,27 @@ public static class Program
         if (args[0] == "islands") Islands(int.Parse(args[1]));
         if (args[0] == "look") Look(asked[1], cell, asked.Skip(2).ToArray());
         if (args[0] == "way") Way(asked[1], cell, asked.Skip(2).ToArray());
+        if (args[0] == "second") foreach (string place in asked.Skip(1)) Second(place);
         if (args[0] == "raft") foreach (string place in asked.Skip(1)) Raft(place);
         if (args[0] == "why") Console.WriteLine(WhyHeld.Said(asked[1], asked.Skip(2).Select(a => a.Split(':').Select(float.Parse).ToArray()).Select(v => new Vector2(v[0], v[1])).ToArray()));
         if (args[0] == "ways") foreach (string place in asked.Skip(1)) Ways(place);
         if (args[0] == "heights") Heights(asked[1], asked.Skip(2).ToArray());
         if (args[0] == "ask") foreach (string place in asked.Skip(1)) Ask(place, cell);
+    }
+
+    static double Spent() => System.Diagnostics.Process.GetCurrentProcess().TotalProcessorTime.TotalSeconds;
+
+    static void Second(string place)
+    {
+        var w = place.Split('/');
+        int world = int.Parse(w[0]);
+        var island = new RaisedIsland(HeldAsked.Plan(world, w[1]), world);
+        IslandPlan.MakingBegins();
+        try { RaisingStep.MakeAll(island, () => 0.0); }
+        finally { IslandPlan.MakingEnds(); }
+        double began = Spent();
+        (island.Of<BrokenCliffsStep.Made>().rock as ILooksAgain)?.LookAgain();
+        Console.WriteLine($"{place}: the second look took {Spent() - began:0.0} s of work");
     }
 
     static void Heights(string place, string[] at)

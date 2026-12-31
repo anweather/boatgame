@@ -7,7 +7,7 @@ using UnityEngine;
 public sealed partial class BrokenCliffs
 {
     const float LookRound = 5f, WalksBy = 0.25f, UnderTheLip = 0.55f, StonesFall = 0.9f, LieLevel = 1f, UnderFloor = 0.7f, Beside = 0.75f, WholeRound = 2.2f, GullyFrom = 150f, StairMost = 6f;
-    const int LooksAgain = 10, LooksInMasses = 30, WholeFrom = 3, Widest = 3;
+    const int LooksAgain = 10, LooksInMasses = 30, WholeFrom = 3, Widest = 3, WidestForSmall = 1;
     volatile WedgedStones wedged;
     WedgedStones found;
     Func<(List<Look> looks, Func<Vector3, bool> surely)> doubted;
@@ -85,7 +85,8 @@ public sealed partial class BrokenCliffs
         {
             if (layers?.masses != null) foreach (var l in looks) l.OnWholeMetres();
             var skins = layers?.masses != null ? WholeSkinsOver(looks, kept) : SkinsOver(looks);
-            LowWork.For(0, looks.Count, k => looks[k].held = Walked(looks[k], skins, surely, begins).Places());
+            LowWork.For(0, looks.Count, k => looks[k].held = Walked(looks[k], skins, surely, begins, WalksBy).Places());
+            if (begins != default) LetFalseAlarmsGo(looks, surely, kept);
             var touched = new HashSet<(int x, int z)>();
             var more = new WedgedStones(wedged);
             var held = looks.SelectMany(l => l.held.Select(h => (l, h))).ToList();
@@ -103,9 +104,28 @@ public sealed partial class BrokenCliffs
         return all;
     }
 
+    const float CloserRound = 6f, CloserLeast = 0.25f, HoldsTwice = 0.3f;
+
+    void LetFalseAlarmsGo(List<Look> looks, Func<Vector3, bool> surely, Dictionary<(int x, int z), List<WalkedColumns.Solid>> kept)
+    {
+        foreach (var l in looks) l.held.RemoveAll(h => h.area > GullyFrom || l.grown >= WidestForSmall && CutOff(l, h));
+        var asked = looks.SelectMany(l => l.held.Where(h => !CutOff(l, h)).Select(h => (l, h, close: Close(h)))).ToList();
+        var skins = WholeSkinsOver(asked.ConvertAll(a => a.close), kept);
+        const float Cell = 0.5f * WalksBy;
+        LowWork.For(0, asked.Count, k => asked[k].close.held = Walked(asked[k].close, skins, surely, default, Cell).Places(Mathf.RoundToInt(CloserLeast / (Cell * Cell))));
+        foreach (var (l, h, close) in asked)
+            if (!close.held.Exists(o => Meet(o, h, HoldsTwice))) l.held.Remove(h);
+    }
+
+    static Look Close(WalkedColumns.Held h)
+    {
+        var round = Vector2.one * (CloserRound - LookRound);
+        return new Look(new Vector2(h.lo.x, h.lo.z) - round, new Vector2(h.hi.x, h.hi.z) + round, 0, 0);
+    }
+
     static bool CutOff(Look l, WalkedColumns.Held h) => h.lo.x < l.lo.x + 1f || h.lo.z < l.lo.y + 1f || h.hi.x > l.hi.x - 1f || h.hi.z > l.hi.y - 1f;
 
-    static bool Meet(WalkedColumns.Held a, WalkedColumns.Held b) => a.lo.x <= b.hi.x && b.lo.x <= a.hi.x && a.lo.z <= b.hi.z && b.lo.z <= a.hi.z && a.lo.y <= b.hi.y && b.lo.y <= a.hi.y;
+    static bool Meet(WalkedColumns.Held a, WalkedColumns.Held b, float by = 0f) => a.lo.x <= b.hi.x + by && b.lo.x <= a.hi.x + by && a.lo.z <= b.hi.z + by && b.lo.z <= a.hi.z + by && a.lo.y <= b.hi.y + by && b.lo.y <= a.hi.y + by;
 
     static List<(Look l, WalkedColumns.Held h)> EachOnce(List<(Look l, WalkedColumns.Held h)> found)
     {
@@ -163,6 +183,7 @@ public sealed partial class BrokenCliffs
     Dictionary<(int x, int z), List<WalkedColumns.Solid>> WholeSkinsOver(List<Look> looks, Dictionary<(int x, int z), List<WalkedColumns.Solid>> kept)
     {
         var wanted = new HashSet<(int x, int z)>(looks.SelectMany(l => ChunksUnder(l, 1f)).Where(at => !kept.ContainsKey(at)));
+        if (wanted.Count == 0) return kept;
         foreach (var at in wanted) kept[at] = new List<WalkedColumns.Solid>();
         var asked = BrokenSkin.Chunks(this, 1f).Where(c => wanted.Contains((c.x, c.z))).ToList();
         var made = new WalkedColumns.Solid[asked.Count];
@@ -214,9 +235,9 @@ public sealed partial class BrokenCliffs
         return all;
     }
 
-    WalkedColumns Walked(Look l, Dictionary<(int x, int z), List<WalkedColumns.Solid>> skins, Func<Vector3, bool> surely, Vector2 begins)
+    WalkedColumns Walked(Look l, Dictionary<(int x, int z), List<WalkedColumns.Solid>> skins, Func<Vector3, bool> surely, Vector2 begins, float cell)
     {
-        var a = new WalkedColumns.Asked { cell = WalksBy, leaves = surely, lo = l.lo - begins, hi = l.hi, ground = (x, z) => InHole(x, z) ? float.NaN : Drawn(x, z) };
+        var a = new WalkedColumns.Asked { cell = cell, leaves = surely, lo = l.lo - begins, hi = l.hi, ground = (x, z) => InHole(x, z) ? float.NaN : Drawn(x, z) };
         foreach (var at in ChunksUnder(l, 0f))
             if (skins.TryGetValue(at, out var column)) a.solids.AddRange(column);
         return new WalkedColumns(a);
