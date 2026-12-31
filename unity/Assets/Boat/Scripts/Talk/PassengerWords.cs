@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 
-// What somebody who sails along on the crew's raft says (-somebody-comes, Passenger), and what those who wait for them say when they meet: each line by who says it and when, with a name of its own that is told and saved instead of the words, so that a line can be added without changing what an old save means. Keo of the near village says No before everything, and Yes once: at the sight of the shore. The old net-mender of home has told of a whale for forty years, and leaves out that there were two in the canoe. Two short sentences or so, about what is there; nothing of how the game is played. Home's weaver, who wants to see a shore the crew was told of (PassengerWants), names every colour and believes none that others name; their mother gets the tale of it. A line that needs something says only what the crew has done on this very voyage.
-public enum PassengerSays { Asks, AsksOnce, Boards, Rock, Seals, Gulls, Mast, Isle, Sail, Whale, Shore, ShoreAgain, Rain, Night, Swell, Beside, Rudder, Alone, GivesBack, Other, OtherRowed, OtherSteered, OtherSwam, OtherSat, Fell, Hauled, Climbed, Over, Righted, WrongShore, Lands, LandsAgain, NotToday, Stays, StaysSteered, AsksHome, Own, Met, MetAgain, There, After, ThisWillDo, Waits, CallsAfter, WasLeft, InTheMorning, Agreed, Morning, MetGlad, MetNot }
+// What somebody who sails along on the crew's raft says (-somebody-comes, Passenger), and what those who wait for them say when they meet: each line by who says it and when, with a name of its own that is told and saved instead of the words, so that a line can be added without changing what an old save means. Keo of the near village says No before everything, and Yes once: at the sight of the shore. The old net-mender of home has told of a whale for forty years, and leaves out that there were two in the canoe. Two short sentences or so, about what is there; nothing of how the game is played. Home's weaver, who wants to see a shore the crew was told of (PassengerWants), names every colour and believes none that others name; their mother gets the tale of it. The boatwright, who asked the board for resin and would rather choose it, speaks of wood and of boats as of people with something the matter, and measures all else by hand. A line that needs something says only what the crew has done on this very voyage.
+public enum PassengerSays { Asks, AsksOnce, Boards, Rock, Seals, Gulls, Mast, Isle, Sail, Whale, Shore, ShoreAgain, Rain, Night, Swell, Beside, Rudder, Alone, GivesBack, Other, OtherRowed, OtherSteered, OtherSwam, OtherSat, Fell, Hauled, Climbed, Over, Righted, WrongShore, Lands, LandsAgain, NotToday, Stays, StaysSteered, AsksHome, Own, Met, MetAgain, There, After, ThisWillDo, Waits, CallsAfter, WasLeft, InTheMorning, Agreed, Morning, MetGlad, MetNot, TooSteep, TooFar, GrownShut, NoWayToHer }
 
 public sealed class PassengerLine
 {
-    public static readonly string[] Names = { "keo", "mender", "weaver" };
+    public static readonly string[] Names = { "keo", "mender", "weaver", "wright" };
 
     public readonly int who;
     public readonly PassengerSays when;
@@ -24,7 +24,7 @@ public sealed class PassengerLine
 
 public static class PassengerWords
 {
-    public const int Keo = 0, NetMender = 1, Weaver = 2, Many = 3;
+    public const int Keo = 0, NetMender = 1, Weaver = 2, Wright = 3, Many = 4;
 
     public static string[] Names => PassengerLine.Names;
 
@@ -57,6 +57,7 @@ public static class PassengerWords
         TheMendersAtSea();
         TheWeaversAshore();
         TheWeaversAtSea();
+        PassengerWordsOfTheWright.Say(Add);
         foreach (var want in PassengerWants.All)
             foreach (var line in new[] { want.asks, want.there, want.after }) byName.Add(line.name, line);
     }
@@ -67,6 +68,10 @@ public static class PassengerWords
         Add(Keo, PassengerSays.AsksOnce, "No, it's all right. You think, and I'll stand here.");
         Add(Keo, PassengerSays.WrongShore, "No, this isn't it. It's nice. I can wait, I'm crew.");
         Add(Keo, PassengerSays.Lands, "No, don't tie it, I can jump. I'm jumping!");
+        Add(Keo, PassengerSays.TooSteep, "No, I can climb that! ...No. I can't climb that.");
+        Add(Keo, PassengerSays.TooFar, "No, I can swim. Only not that far.");
+        Add(Keo, PassengerSays.GrownShut, "No, I'm small. I'm not that small.");
+        Add(Keo, PassengerSays.NoWayToHer, "No, I can't get to her from here! Come round!");
         Add(Keo, PassengerSays.LandsAgain, "No, I'll say I was away for years.");
         Add(Keo, PassengerSays.NotToday, "No, that's all right. We were crew for a bit.", "No, that counted. We went out, and we came back.");
         Add(Keo, PassengerSays.Stays, "No, I'm not going yet. He's teaching me the song, and it hasn't got an end.", "No, not yet. I've got a whole verse, and it's about me.");
@@ -117,6 +122,10 @@ public static class PassengerWords
         Add(NetMender, PassengerSays.AsksOnce, "Take your time. I have taken forty years.");
         Add(NetMender, PassengerSays.WrongShore, "This is somebody else's island. I shall sit here and be no trouble.");
         Add(NetMender, PassengerSays.Lands, "No, leave me, I can walk it. I have walked it every night.");
+        Add(NetMender, PassengerSays.TooSteep, "I used to go up such things. I did not, but I used to say so.");
+        Add(NetMender, PassengerSays.TooFar, "I always told that part as swimming. It was wading. A little nearer, please.");
+        Add(NetMender, PassengerSays.GrownShut, "Shut, like my brother when he loses. I wait here.");
+        Add(NetMender, PassengerSays.NoWayToHer, "I see her, and I see no way to her. Bring her round.");
         Add(NetMender, PassengerSays.LandsAgain, "So. Now they will want to hear it, and for once it is true.");
         Add(NetMender, PassengerSays.NotToday, "Another day, then. The sea keeps.", "We have been nowhere, and I shall tell it anyway.");
         Add(NetMender, PassengerSays.Stays, "He says log. I say whale. We have got as far as that.", "He ties it backward because I showed him. Do not tell anybody.");
@@ -163,6 +172,10 @@ public static class PassengerWords
         Add(Weaver, PassengerSays.WasLeft, "The fishers fetched me home, that other time. I am not angry. I have brought more to eat, only.");
         Add(Weaver, PassengerSays.WrongShore, "It is not the one I meant. I stay with her, go on, look round.");
         Add(Weaver, PassengerSays.Lands, "Wait. Let me look at it first, with nobody on it.", "Give me a moment here. It will not take long.");
+        Add(Weaver, PassengerSays.TooSteep, "That is a wall. A lovely one, and I look at it from here.", "Straight up. You go, and bring me the colour.");
+        Add(Weaver, PassengerSays.TooFar, "It is too far to swim in all this cloth. Nearer, if she will.");
+        Add(Weaver, PassengerSays.GrownShut, "It is woven shut. I know that kind, one does not get in by pulling.");
+        Add(Weaver, PassengerSays.NoWayToHer, "She lies where I cannot get to her. Bring her round?");
         Add(Weaver, PassengerSays.ThisWillDo, "Not the one I asked for. But since we are here, I want something of this one too.");
         Add(Weaver, PassengerSays.Waits, "I am done. I sit here with her, take your time.", "That was mine. Now you, I am not in a hurry.");
         Add(Weaver, PassengerSays.CallsAfter, "Wait! There is one of us still standing here!");

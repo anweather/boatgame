@@ -128,6 +128,7 @@ public static class RaftScene
         Drops(others, eye, at, W, turn);
         Isle(others, F("isle", -1f));
         if (B("beach")) RaftAlong.Sand(others, W);
+        if (all.TryGetProperty("fetched", out var fetched)) RaftAlong.Fetched(things, W, turn, V(fetched));
         var plains = new List<(string look, PartsMesh.Piece piece)>();
         var sea = B("noSea") ? new PartsMesh.Piece() : Sea(eye, F("foam", 0.12f));
 

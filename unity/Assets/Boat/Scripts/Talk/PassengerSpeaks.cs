@@ -15,20 +15,25 @@ public sealed partial class PassengerVoyage
             return After(Say(who, PassengerSays.Beside, Beside(s), s.world));
         }
         if (rough < HoldsTo) wasHeld = false;
-        if ((s.otherLand || who == PassengerWords.Weaver && s.atShore == PassengerShores.Near) && s.speed < SlowUnder && Fresh(who, PassengerSays.WrongShore)) return After(Say(who, PassengerSays.WrongShore, PassengerTold.Everybody, s.world));
+        if ((s.otherLand || PassengerTold.GoesToAShore(who) && s.atShore == PassengerShores.Near) && s.speed < SlowUnder && Fresh(who, PassengerSays.WrongShore)) return After(Say(who, PassengerSays.WrongShore, PassengerTold.Everybody, s.world));
         bool begun = SaidThisVoyage(who, PassengerSays.Boards);
         if (quiet <= 0f && !begun) return After(Say(who, PassengerSays.Boards, PassengerTold.Everybody, s.world));
-        if (begun && !s.Dark && told.does is not (PassengerDoes.Sick or PassengerDoes.Sleeps) && PointsAtSomething(who, s)) return true;
+        if (begun && !s.Dark && told.does is not (PassengerDoes.Sick or PassengerDoes.Sleeps or PassengerDoes.Naps or PassengerDoes.Sings) && PointsAtSomething(who, s)) return true;
         if (quiet > 0f) return false;
-        return After(told.does switch
+        bool idle = told.does is PassengerDoes.Sits or PassengerDoes.Stands;
+        if (idle && chatted >= ChatsFor && PassesTheTime(who, one, s)) return true;
+        if (!After(told.does switch
         {
             PassengerDoes.Sick => Say(who, PassengerSays.Swell, PassengerTold.Everybody, s.world),
             PassengerDoes.Cold => Say(who, PassengerSays.Rain, PassengerTold.Everybody, s.world),
             PassengerDoes.Sleeps => false,
+            _ when Passes(told.does) => false,
             _ when s.Dark => Say(who, PassengerSays.Night, PassengerTold.Everybody, s.world),
             PassengerDoes.HoldsOn => false,
             _ => WantsTheRudder(who, s) || OfTheOther(who, s) || Say(who, PassengerSays.Own, PassengerTold.Everybody, s.world),
-        });
+        })) return idle && PassesTheTime(who, one, s);
+        chatted++;
+        return true;
     }
 
     bool SaidThisVoyage(int who, PassengerSays when)
@@ -62,7 +67,7 @@ public sealed partial class PassengerVoyage
     {
         shown.Add(x.key);
         (told.sight, told.sightAt, told.sightHigh) = (x.kind, x.at, Mathf.Max(0.5f, x.high));
-        if (told.does is PassengerDoes.Sits or PassengerDoes.Stands or PassengerDoes.Points) (told.does, told.doesSince) = (PassengerDoes.Points, world);
+        if (told.does is PassengerDoes.Sits or PassengerDoes.Stands or PassengerDoes.Points || Passes(told.does)) (told.does, told.doesSince) = (PassengerDoes.Points, world);
     }
 
     static int Rare(SeaSightKind kind) => kind switch { SeaSightKind.Whale => 0, SeaSightKind.Sail => 1, SeaSightKind.Seals => 2, SeaSightKind.Mast => 3, SeaSightKind.Gulls => 4, SeaSightKind.Isle => 5, _ => 6 };

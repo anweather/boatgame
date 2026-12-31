@@ -18,6 +18,12 @@ public static class Program
             SheTilts.Print(args[1]);
             return;
         }
+        if (args[0] == "ashore")
+        {
+            if (args.Length > 3 && args[3] == "villages") ShoresTried.Villages(int.Parse(args[2]));
+            else ShoresTried.Prints(int.Parse(args[2]), args.Length > 3 ? int.Parse(args[3]) : 6);
+            return;
+        }
         KeptSkies.folder = args[1];
         int seed = int.Parse(args[2]);
         if (args[0] == "sky")

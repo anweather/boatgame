@@ -37,6 +37,7 @@ public sealed partial class PassengerVoyage
         foreach (var c in s.crew)
         {
             if (!c.handOut && !c.raised || World.Distance(c.at, s.at) > PassengerSeats.LongOf(s.railed) + HauledWithin) continue;
+            if (c.aboard && !s.railed && Mathf.Abs(c.on.x - (Place.x < 0f ? -1f : 1f) * PassengerSeats.HalfWide) > HandsWithin) continue;
             (told.hauledBy, told.hauledSince, told.hauledTo) = (c.id, s.world, c.aboard ? c.on : new Vector2(0f, Place.y));
             return true;
         }

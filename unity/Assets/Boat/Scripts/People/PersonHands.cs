@@ -36,6 +36,7 @@ public static class PersonHands
         HandJob.Swung => (0f, -0.2f),
         HandJob.Pulls => (0.1f, 0.2f),
         HandJob.Asleep => (0.3f, 0.75f),
+        HandJob.LeansAsleep => (-0.42f, 0.7f),
         HandJob.Nods => (0.16f, 0.62f),
         HandJob.Bears => (0.36f, -0.24f),
         _ => (0f, 0f),

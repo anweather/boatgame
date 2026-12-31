@@ -21,6 +21,13 @@ public sealed partial class Walk
     readonly PassengerSeen seen = new();
     int heardOfThem;
 
+    public (HomeVillageAlive home, NearVillageAlive near) BothVillages()
+    {
+        Village();
+        var isle = IslandPlan.NearIsle(seed);
+        return (alive, new NearVillageAlive(new NearIsleLaid().Plan, isle.centre, rows, frames, 50f, 1));
+    }
+
     void LivesAlong()
     {
         var laid = SeaLaid.Of(isles, isles.Lanes(), WindBelts.For(seed, pace), _ => float.PositiveInfinity);
@@ -37,11 +44,14 @@ public sealed partial class Walk
 
     static readonly Vector2 OffTheShore = new(0f, 40f);
 
+    readonly HashSet<(int, PassengerDoes)> passes = new();
+
     void HearsOfShores()
     {
         seen.told.Clear();
         foreach (var t in new[] { shores.From(HomeIsle.key), three ? shores.Other(HomeIsle.key) : null })
             if (thirdToo && t != null && isles.Of(t.to) is { byHand: false } isle && heardOf.Contains(t.number)) seen.told.Add(new ShoreHeardOf { key = t.to, land = isle.biome, at = isle.centre, half = isle.half, walked = walked.Contains(t.to) });
+        AskedOfTheBoard.Into(asks.journal.asks, places, home.DockHead, seen.told);
         seen.carriesFor = ShoreOf(seen.at) == PassengerShores.Near ? PassengerShores.Home : asks.board.Exists(a => a.state == AskState.Taken && Parcels.Is(a)) || asks.journal.asks.Exists(a => a.state == AskState.Taken && Parcels.Is(a)) || ToGive().Any(known.Contains) ? PassengerShores.Near : PassengerShores.Nowhere;
         seen.toldHere = 0L;
     }
@@ -202,7 +212,13 @@ public sealed partial class Walk
         if (players > 1) seen.crew.Add(new PassengerCrew { id = 1, aboard = true, at = m.at, on = new Vector2(0.75f, 0.9f), sits = hurried, looks = seen.heading - sway * 2f });
         double pointed = passenger.told.does == PassengerDoes.Points ? passenger.told.doesSince : -1.0;
         int said = passenger.told.next;
+        double doing = passenger.told.doesSince;
         passenger.Step(seen);
+        if (PassengerVoyage.Passes(passenger.told.does) && passenger.told.doesSince != doing)
+        {
+            var act = (passenger.told.Along, passenger.told.does);
+            Notes(passes.Add(act) ? Kind.Sees : Kind.Again, $"{PassengerWords.Names[act.Along]} has no more to say: {act.does}");
+        }
         if (passenger.told.does == PassengerDoes.Points && passenger.told.doesSince != pointed)
         {
             pointedAt++;

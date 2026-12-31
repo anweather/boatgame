@@ -20,14 +20,15 @@ public static class RaftAlong
             if (a.TryGetProperty("meets", out var meets))
             {
                 int who = meets.GetInt32();
-                var kin = who == PassengerWords.Keo ? HomeCast.Rows(FolkLaid.Rows)[HomeCast.Rar] : NearCast.Rows(FolkLaid.Rows)[NearVillageFolk.Isako];
+                bool brings = a.TryGetProperty("brings", out _), sat = a.TryGetProperty("sat", out _);
+                var kin = who == PassengerWords.Weaver ? HomeCast.Rows(FolkLaid.Rows)[HomeCast.Riramu] : who == PassengerWords.Keo ? HomeCast.Rows(FolkLaid.Rows)[HomeCast.Rar] : NearCast.Rows(FolkLaid.Rows)[NearVillageFolk.Isako];
                 var both = new VillageLife(1, new List<LivePerson> { new() { index = 0, name = "waits", row = kin, frame = FolkLaid.Frames[kin.model] }, new() { index = 1, name = "came", row = alive.life.people[who].row, frame = alive.life.people[who].frame } });
-                var stood = new LiveNow { seen = true, share = 1f, act = PersonActs.Of("listening, standing"), at = new Vector3(G("x", 0f), SandAt(G("x", 0f), G("z", 0f)), G("z", 0f)), turn = G("turn", 0f) };
+                var stood = new LiveNow { seen = true, share = 1f, act = PersonActs.Of(sat ? "plaiting a basket, on the ground" : "listening, standing"), at = new Vector3(G("x", 0f), SandAt(G("x", 0f), G("z", 0f)), G("z", 0f)), turn = G("turn", 0f) };
                 var from = stood.at + Quaternion.Euler(0f, stood.turn, 0f) * Vector3.forward * PassengerAlive.Beside;
                 from.y = SandAt(from.x, from.z);
                 laid.Lay(both, 0f, new[] { t }, stood.at, _ => false, (p, at) =>
                 {
-                    var (kinNow, came) = PassengerMeets.At(who, stood, from, both.people[0].frame.height, both.people[1].frame.height, at);
+                    var (kinNow, came) = PassengerMeets.At(who, stood, from, both.people[0].frame.height, both.people[1].frame.height, at, brings);
                     return p.index == 0 ? kinNow : came;
                 });
             }
@@ -49,6 +50,7 @@ public static class RaftAlong
                 (told.does, told.doesSince, told.holdsHer) = (Enum.Parse<PassengerDoes>(a.GetProperty("does").GetString()), 100.0, swims && !free);
                 (told.from, told.all[who].since) = (new Vector2(G("fromX", -5f), G("fromZ", -2f)), free ? 100.0 : 0.0);
                 if (hauled) (told.hauledBy, told.hauledSince, told.hauledTo) = (1, 100.0 + t - G("hauled", 1f), new Vector2(0f, G("haulerZ", -0.7f)));
+                told.atTheMast = a.TryGetProperty("mast", out _);
                 told.seat = new Vector2(G("x", PassengerSeats.Rather.x), G("z", PassengerSeats.Rather.y));
                 (told.sightAt, told.sightHigh) = (new Vector2(G("sightX", 0f), G("sightZ", 700f)), 4f);
                 var g = new PassengerScene { raft = new ShipNow { there = true, at = Vector3.zero, turn = Quaternion.identity }, sea = water };
@@ -80,6 +82,25 @@ public static class RaftAlong
                 int a = first + i * (wide + 1) + j, b = a + wide + 1;
                 p.triangles.AddRange(new[] { a, b, b + 1, a, b + 1, a + 1 });
             }
+    }
+
+    public static void Fetched(RaftSkins into, Func<Vector3, Vector3> put, Quaternion turn, Vector3 from)
+    {
+        int k = 0;
+        foreach (var want in PassengerWants.All.Where(w => FetchedThings.Has(w.name)))
+        {
+            var at = from + new Vector3(-(k / 6) * 0.85f, 0f, -(k % 6) * 0.42f);
+            at.y = SandAt(at.x, at.z);
+            var lies = Quaternion.Euler(0f, 78f + 9f * (k % 3), 0f);
+            k++;
+            foreach (var skin in FetchedThings.Of(want.name).grown)
+            {
+                var p = into.Of(RaftSkins.Drawn(skin.look));
+                int first = p.vertices.Count;
+                for (int i = 0; i < skin.vertices.Count; i++) RaftSkins.Vertex(p, put(at + lies * skin.vertices[i]), turn * lies * skin.normals[i], skin.UvOf(i));
+                foreach (int t in skin.triangles) p.triangles.Add(first + t);
+            }
+        }
     }
 
     static void Skins(FolkLaid laid, PersonSkins crew, Func<Vector3, Vector3> put, Quaternion turn, int k)

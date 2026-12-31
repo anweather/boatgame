@@ -151,7 +151,7 @@ public class PassengerAliveTests
     [Test]
     public void AboardTheyStayOnTheirPlaceHoweverSheLies()
     {
-        foreach (int who in new[] { PassengerWords.Keo, PassengerWords.NetMender, PassengerWords.Weaver })
+        foreach (int who in new[] { PassengerWords.Keo, PassengerWords.NetMender, PassengerWords.Weaver, PassengerWords.Wright })
             foreach (PassengerDoes does in Enum.GetValues(typeof(PassengerDoes)))
             {
                 var told = Doing(who, does);
@@ -259,6 +259,74 @@ public class PassengerAliveTests
 
     static Vector3 HandOf(PersonFrame frame, LiveNow n, int side) => n.at + n.Turned * PoseOf(frame, n).at[PersonBones.Hand(side)];
 
+    const float PersonTurnsIn = 0.5f;
+
+    [Test]
+    public void AVillagerWhoHaulsHasTheirHandsWhereTheChildsWristsAre()
+    {
+        var told = Doing(PassengerWords.Keo, PassengerDoes.HoldsOn);
+        (told.all[PassengerWords.Keo].at, told.holdsHer, told.hauledBy, told.hauledTo) = (PassengerIs.InTheWater, true, 1, new Vector2(-0.7f, -0.7f));
+        var g = AtSea(Quaternion.identity);
+        for (float since = 0.5f; since < HaulOver.HeldTo; since += 0.15f)
+        {
+            told.hauledSince = 50.0 - since;
+            var (left, right, _, _) = alive.HaulingHands(told, g, 50.0).Value;
+            var middle = Quaternion.Euler(0f, 90f, 0f) * (g.raft.Local((left + right) * 0.5f) - new Vector3(-PassengerSeats.HalfWide + HandsAboard.HaulsFromTheEdge(since), PassengerAlive.RaftHigh, -0.7f));
+            var has = HandsAboard.HaulsAt(since, 1f);
+            TestContext.Out?.WriteLine($"{since:0.00}: the wrists {middle.y:0.00} up and {middle.z:0.00} ahead, {(left - right).magnitude * 0.5f:0.00} either side; the hands {has.y:0.00}, {has.z:0.00}, {has.x:0.00}");
+            Assert.Less(new Vector2(middle.y - has.y, middle.z - has.z).magnitude, 0.12f, $"at {since:0.00}");
+        }
+    }
+
+    static Vector3[] Hanging(PersonFrame of, LiveNow n) => PoseOf(of, n) is var pose ? new[] { BodyMark.Chest, BodyMark.Belly }.Select(m => n.at + n.Turned * pose.MarkAt(m, 1)).Append(n.at + n.Turned * ((pose.at[PersonBones.Shin(0)] + pose.at[PersonBones.Shin(1)]) * 0.5f)).ToArray() : null;
+
+    [Test]
+    public void HauledInTheySlideOverTheLogAndHangFreeOfItNowhere([Values(PassengerWords.Keo, PassengerWords.NetMender, PassengerWords.Weaver)] int who)
+    {
+        var told = Doing(who, PassengerDoes.HoldsOn);
+        (told.all[who].at, told.holdsHer, told.hauledBy, told.hauledTo) = (PassengerIs.InTheWater, true, 1, new Vector2(-0.7f, -0.7f));
+        var g = AtSea(Quaternion.identity);
+        var frame = alive.life.people[who].frame;
+        for (float since = HandsAboard.RisesFrom + HandsAboard.RisesFor; since <= HaulOver.SitsFrom; since += 0.05f)
+        {
+            told.hauledSince = 50.0 - since;
+            var line = Hanging(frame, alive.Now(who, told, g, 50.0)).Select(g.raft.Local).ToList();
+            float least = float.PositiveInfinity;
+            for (int k = 1; k < line.Count; k++)
+                for (int j = 0; j <= 10; j++)
+                {
+                    var p = Vector3.Lerp(line[k - 1], line[k], j / 10f);
+                    if (Mathf.Abs(p.x + PassengerSeats.HalfWide) < 0.08f) least = Mathf.Min(least, p.y - PassengerAlive.RaftHigh);
+                }
+            if (line.TrueForAll(p => p.x > -PassengerSeats.HalfWide)) continue;
+            Assert.That(least, Is.InRange(-0.09f, 0.16f), $"on the log at {since:0.00}: {string.Join(" ", line)}");
+        }
+    }
+
+    [Test]
+    public void WhoeverHaulsIsBentDownToThemWithTheEyesOverTheWaterAndUpAgain([Values(-0.9f, -0.2f, 0.3f)] float stands)
+    {
+        var told = Doing(PassengerWords.Keo, PassengerDoes.HoldsOn);
+        (told.all[PassengerWords.Keo].at, told.holdsHer, told.hauledBy, told.hauledTo) = (PassengerIs.InTheWater, true, 1, new Vector2(stands, -0.4f));
+        var g = AtSea(Quaternion.Euler(4f, 30f, -3f));
+        var eyes = g.raft.World(new Vector3(stands, 1f, -0.4f));
+        var last = Vector3.zero;
+        for (float since = 0.02f; since < PassengerVoyage.HaulsFor; since += 0.02f)
+        {
+            told.hauledSince = 50.0 - since;
+            var held = alive.HaulingHands(told, g, 50.0);
+            var moves = held is { } h ? BentDown.Moves(eyes, new BentDown.Bend(h.left, h.right, h.inboard, h.share)) : Vector3.zero;
+            Assert.Less((moves - last).magnitude, 0.13f, $"no lurch at {since:0.00}");
+            last = moves;
+            if (since < 0.5f || since > 1.0f) continue;
+            var (left, right, _, _) = held.Value;
+            Assert.Less(moves.y, -0.1f, "down to the water");
+            Assert.Less((eyes + moves - Vector3.up * 0.22f - (left + right) * 0.5f).magnitude, 0.75f, $"an arm reaches at {since:0.00}");
+        }
+        Assert.Less(last.magnitude, 0.05f, "and up again");
+        Assert.AreEqual(Vector3.zero, BentDown.Moves(eyes, null));
+    }
+
     [Test]
     public void HauledInTheirArmsAreInTheHandsThatHaulAndTheyEndOnHerLogs()
     {
@@ -274,17 +342,18 @@ public class PassengerAliveTests
             Assert.IsTrue(n.seen);
             if (was != Vector3.zero) Assert.Less((n.at - was).magnitude, 0.35f, $"at {since:0.0}");
             was = n.at;
-            float u = HandsAboard.Hauls(since);
-            if (since < 0.6f || u > 0.7f) continue;
-            var at = HandsAboard.HaulsAt(since, 1f);
-            var hands = g.raft.World(PassengerAlive.HaulerAt(told, -0.7f) + Quaternion.Euler(0f, 90f, 0f) * new Vector3(0f, at.y, -at.z));
-            var arms = (HandOf(child, n, 0) + HandOf(child, n, 1)) * 0.5f;
-            Assert.Less((arms - hands).magnitude, 0.22f, $"at {since:0.0}: {arms - hands}");
+            var held = alive.HaulingHands(told, g, 50.0).Value;
+            if (since > PersonTurnsIn && since < HaulOver.HeldTo) Assert.Greater(held.share, 0.95f, $"held at {since:0.0}");
+            if (since < 0.7f || since > HaulOver.HeldTo) continue;
+            foreach (int hand in new[] { 0, 1 })
+            {
+                var arm = HandOf(child, n, hand);
+                Assert.Less(Mathf.Min((arm - held.left).magnitude, (arm - held.right).magnitude), 0.16f, $"hand {hand} at {since:0.0}: {arm} between {held.left} and {held.right}");
+            }
         }
         var up = g.raft.Local(was);
         Assert.AreEqual(PassengerAlive.RaftHigh, up.y, 0.05f);
         Assert.Less(Mathf.Abs(up.x), PassengerSeats.HalfWide);
-        Assert.AreEqual(PassengerVoyage.HaulsFor, HandsAboard.HaulsFor);
     }
 
     static (LiveNow kin, LiveNow came) Met(int who, float since)
@@ -313,6 +382,118 @@ public class PassengerAliveTests
         Assert.That(turned, Is.InRange(480f, 620f));
         Assert.Greater(highest, 0.3f);
         Assert.AreEqual(1f, Met(PassengerWords.Keo, PassengerMeets.SwungFor).came.at.y, 0.03f);
+    }
+
+    static (PassengerTold told, PassengerScene g) HomeAgain(string want, float hour)
+    {
+        var told = PassengerTold.Fresh();
+        var one = told.all[PassengerWords.Weaver];
+        (one.at, one.since, one.cameOn, told.want, told.brings) = (PassengerIs.IsMet, 100.0, 1, want, PassengerWants.Named(want) is { glad: true, kind: WantKind.Fetch });
+        var g = new PassengerScene { sea = 0f };
+        g.villages[PassengerShores.Home] = home;
+        g.asks[PassengerShores.Home] = AsksAt(PassengerShores.Home);
+        g.t[PassengerShores.Home] = home.SecondsAt(hour);
+        return (told, g);
+    }
+
+    [TestCase(9.5f)]
+    [TestCase(13f)]
+    [TestCase(16.5f)]
+    public void TheWeaversMotherStandsUpAndWhatWasBroughtGoesFromHandToHand(float hour)
+    {
+        var (told, g) = HomeAgain("mangrove-2", hour);
+        float from = g.t[PassengerShores.Home];
+        var mother = home.life.people[HomeCast.Riramu].frame;
+        var weaver = alive.life.people[PassengerWords.Weaver].frame;
+        int had = 0;
+        LiveNow? before = null;
+        for (float since = 0.05f; since < PassengerVoyage.MetFor; since += 0.05f)
+        {
+            g.t[PassengerShores.Home] = from + since;
+            var both = alive.Meeting(PassengerWords.Weaver, told, g, since);
+            Assert.IsNotNull(both, $"she is there at {hour}");
+            var (kin, came) = both.Value;
+            bool hers = kin.act.thing == PersonThing.Bundle, theirs = came.act.thing == PersonThing.Bundle;
+            Assert.IsTrue(hers ^ theirs, $"one of them has it at {since:0.00}: {kin.act.name}, {came.act.name}");
+            Assert.IsFalse(since > PassengerMeets.StandsUp && kin.act.Seated, "she is on her feet");
+            if (before is { } was) Assert.Less((came.at - was.at).magnitude, 0.12f, $"no jump at {since:0.00}");
+            before = came;
+            if (hers) had++;
+            if (since < PassengerMeets.HoldsOut + PassengerMeets.Changes || since > PassengerMeets.LetsGo) continue;
+            foreach (int hand in new[] { 0, 1 }) Assert.Less((HandOf(mother, kin, hand) - HandOf(weaver, came, 1 - hand)).magnitude, 0.3f, $"four hands on it at {since:0.00}");
+        }
+        Assert.Greater(had, 60, "and she keeps it");
+    }
+
+    [Test]
+    public void ComingHomeWithNothingTheyAreHeldByTheArms()
+    {
+        var (told, g) = HomeAgain("palms-1", 9.5f);
+        var (kin, came) = alive.Meeting(PassengerWords.Weaver, told, g, 3f).Value;
+        Assert.AreEqual(("holding each other by the arms, standing", "holding each other by the arms, standing"), (kin.act.name, came.act.name));
+    }
+
+    [Test]
+    public void FromTheMeetingTheyWalkOnIntoTheirDayWithNoJump()
+    {
+        var (told, g) = HomeAgain("downs-2", 9.5f);
+        var one = told.all[PassengerWords.Weaver];
+        float from = g.t[PassengerShores.Home];
+        var rule = new PassengerVoyage(told, World1);
+        var s = new PassengerSeen { raft = true, day = 1, hour = 9.5f, atShore = PassengerShores.Home, world = 100.0 };
+        Vector3? was = null;
+        for (int k = 0; k < 1200 && one.at != PassengerIs.Home; k++)
+        {
+            (s.world, s.real) = (s.world + Tick, Tick);
+            g.t[PassengerShores.Home] = from + k * Tick;
+            PassengerPlaces.Metres(s, told, g);
+            rule.Step(s);
+            if (one.at == PassengerIs.Home) break;
+            var n = alive.Now(PassengerWords.Weaver, told, g, s.world);
+            Assert.IsTrue(n.seen, $"{one.at}");
+            if (was is { } w) Assert.Less(new Vector2(n.at.x - w.x, n.at.z - w.z).magnitude, 0.45f, $"{one.at} at {s.world - one.since:0.0}");
+            was = n.at;
+        }
+        Assert.AreEqual(PassengerIs.Home, one.at);
+        Assert.AreEqual((false, "downs-2", 1), (told.brings, told.brought.Single().want, told.brought.Single().day));
+        Assert.Less((was.Value - PassengerAlive.OwnPlace(g, PassengerWords.Weaver)).magnitude, 1.5f);
+        Assert.IsTrue(PassengerTold.TryRead(told.Text(), out var again));
+        Assert.AreEqual(told.Text(), again.Text());
+    }
+
+    [Test]
+    public void WhatWasBroughtLiesAtTheLoomFromTheDayAfterUnlessTheCrewsWallHasIt()
+    {
+        var brought = PassengerWants.All.Where(w => w.glad && w.kind == WantKind.Fetch).Select((w, i) => (want: w.name, day: 1 + i)).ToList();
+        foreach (var (want, _) in brought)
+        {
+            Assert.IsTrue(FetchedThings.Has(want), want);
+            Assert.Greater(FetchedThings.Of(want).grown.Sum(g => g.triangles.Count), 60, want);
+        }
+        Assert.IsEmpty(FetchedThings.InTheVillage(home.plan, brought.Take(1).ToList(), 1, null), "not the same day");
+        var lie = FetchedThings.InTheVillage(home.plan, brought, 99, null);
+        Assert.AreEqual(FetchedThings.Most, lie.Count);
+        Assert.AreEqual(brought[^1].want, lie[0].want, "the newest in front");
+        foreach (var (want, at, _) in lie)
+        {
+            Assert.IsFalse(home.Walled(new Vector2(at.x, at.z)), want);
+            foreach (var o in lie.Where(o => o.want != want)) Assert.Greater((o.at - at).magnitude, 0.3f);
+        }
+        Assert.AreEqual(FetchedThings.Most, FetchedThings.InTheVillage(home.plan, brought, 99, (want, _) => want == brought[^1].want).Count(l => l.want != brought[^1].want));
+    }
+
+    [Test]
+    public void WhoeverPromisedComesDownWithTheirBundle()
+    {
+        var v = new Voyage(PassengerWords.NetMender);
+        (v.One.promised, v.One.agreed) = (1, true);
+        bool carried = false;
+        for (int k = 0; k < 3000 && !carried; k++)
+        {
+            v.Step();
+            carried |= v.One.at == PassengerIs.Asks && v.now.act?.name == "carrying a bundle, going";
+        }
+        Assert.IsTrue(carried);
     }
 
     [Test]
@@ -348,10 +529,24 @@ public class PassengerAliveTests
             (g.railed, told.railed) = (railed, railed);
             (told.goal, told.goalAt, told.want) = (7, new Vector2(500f, 200f), PassengerWants.All.First(w => w.kind == kind).name);
             if (railed) told.seat = PassengerSeats.OnTheShip[1];
-            Assert.IsTrue(PassengerWays.Landing(Ground, new Vector2(g.raft.at.x, g.raft.at.z), told.goalAt, kind, out var lands, out var does));
             g.villages[PassengerShores.Told] = new BareShore(Ground);
-            g.asks[PassengerShores.Told] = new Vector3(lands.x, Ground(lands), lands.y);
-            g.looksAt = new Vector3(does.x, Ground(does), does.y);
+        }
+
+        public void Finds(PassengerSeen s)
+        {
+            if (told.on != null)
+            {
+                g.asks[PassengerShores.Told] = new Vector3(told.on.From.x, Ground(told.on.From), told.on.From.y);
+                g.looksAt = new Vector3(told.on.To.x, Ground(told.on.To), told.on.To.y);
+            }
+            bool toHer = told.all[PassengerWords.Weaver].at == PassengerIs.WaitsByHer;
+            if (toHer ? s.toHer != null : s.way != null) return;
+            var heading = g.raft.turn * Vector3.forward;
+            var foot = g.railed ? PassengerWays.FootOfHerSide(g, told.seat) : g.raft.at;
+            var steps = new StepsAshore(Ground, _ => 4f, g.sea, 1.6f, new Vector2(foot.x, foot.z), g.railed);
+            float wide = g.railed ? 0.1f : PassengerSeats.HalfWide, long_ = g.railed ? 0.1f : PassengerSeats.HalfLong;
+            Assert.IsTrue(steps.Find(new Vector2(heading.x, heading.z).normalized, wide, long_, PassengerAlive.RaftHigh, Vector2.right, toHer ? told.on.From : null));
+            PassengerPlaces.Known(s, steps, toHer, p => p);
         }
     }
 
@@ -378,15 +573,16 @@ public class PassengerAliveTests
             s.crew.Clear();
             bool aboard = told.all[2].at == PassengerIs.WaitsByHer && s.world - told.all[2].since > told.all[2].takes + 10f || told.all[2].at == PassengerIs.Boards;
             s.crew.Add(new PassengerCrew { id = 0, aboard = aboard, at = s.at });
+            shore.Finds(s);
             PassengerPlaces.Metres(s, told, g);
-            var before = told.all[2].at;
             rule.Step(s);
+            shore.Finds(s);
             been.Add(told.all[2].at);
             var n = alone.Now(PassengerWords.Weaver, told, g, s.world);
             Assert.IsTrue(n.seen, $"{told.all[2].at}");
             var middle = n.at + n.Turned * Vector3.up * 0.8f;
             swam |= n.act.name.StartsWith("swimming");
-            if (was is { } w && s.world - told.all[2].since > 0.2f) Assert.Less((middle - w).magnitude, 0.9f, $"{told.all[2].at} {n.act.name} at {s.world - told.all[2].since:0.0}");
+            if (was is { } w && s.world - told.all[2].since > 0.2f) Assert.Less((middle - w).magnitude, 0.3f, $"{told.all[2].at} {n.act.name} at {s.world - told.all[2].since:0.0}");
             was = middle;
         }
         CollectionAssert.IsSubsetOf(new[] { PassengerIs.ComesAshore, PassengerIs.Looks, PassengerIs.WaitsByHer, PassengerIs.Boards, PassengerIs.Aboard }, been);
@@ -429,5 +625,26 @@ public class PassengerAliveTests
         Assert.IsFalse(hands.For(1, false, Vector2.zero, 0f));
         hands.asks = null;
         Assert.IsFalse(hands.For(1, true, Vector2.zero, 0f));
+    }
+
+    [Test]
+    public void OnlyWhatTheBoardWasPromisedMakesAShoreSomebodyChoosesOn()
+    {
+        var near = new AskPlace(AskPlaces.Near, new Vector2(900f, 0f), new[] { AskPlaces.FlaxGood }, null, 5, true, 200f);
+        var forest = new AskPlace(AskPlaces.Forest, new Vector2(2500f, 0f), new[] { AskPlaces.ResinGood }, null, 6, false, 300f);
+        var valley = new AskPlace(AskPlaces.Valley, new Vector2(0f, 3000f), new[] { AskPlaces.FlaxGood }, null, 7, false, 250f);
+        Ask Of(string good, AskState state) => new() { giver = AskPlaces.Home, state = state, steps = new List<AskStep> { new() { kind = DeedKind.Gave, what = good } } };
+        List<ShoreHeardOf> Told(params Ask[] asks)
+        {
+            var told = new List<ShoreHeardOf> { new() { key = 7, land = "downs", at = valley.at, half = 250f } };
+            AskedOfTheBoard.Into(asks, new[] { near, forest, valley }, Vector2.zero, told);
+            return told;
+        }
+        Assert.AreEqual(1, Told(Of(AskPlaces.FlaxGood, AskState.Offered), Of(AskPlaces.CoconutGood, AskState.Taken)).Count);
+        var flax = Told(Of(AskPlaces.FlaxGood, AskState.Taken));
+        Assert.AreEqual((1, 7L, PassengerWants.Flax), (flax.Count, flax[0].key, flax[0].good), "the valley, not the near village, once");
+        var both = Told(Of(AskPlaces.ResinGood, AskState.Taken), Of(AskPlaces.ResinGood, AskState.Taken), Of(AskPlaces.FlaxGood, AskState.Taken));
+        Assert.AreEqual(2, both.Count);
+        Assert.AreEqual(6L, both.Find(x => x.good == PassengerWants.Resin).key);
     }
 }

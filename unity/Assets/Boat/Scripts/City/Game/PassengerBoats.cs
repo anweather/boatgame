@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Which boat somebody comes along on, and where she lies (PassengerInPlay): the crew's raft, a friend's own or the ship, whichever lies at a village's shore with somebody of the crew nearest her, a raised hand before all others, and once they are aboard the one they are on; the ship's gangway while it is down; the shore told of that she lies at and where one steps ashore there; the palms of whoever hauls somebody in; and what of the crew's is meant for somebody over the water.
+// Which boat somebody comes along on, and where she lies (PassengerInPlay): the crew's raft, a friend's own or the ship, whichever lies at a village's shore with somebody of the crew nearest her, a raised hand before all others, and once they are aboard the one they are on; the ship's gangway while it is down; the shore told of that she lies at ; whoever hauls somebody in, bent down to them (BentDown); and what of the crew's is meant for somebody over the water.
 public sealed partial class PassengerInPlay
 {
     Vector3[] UpThePier(HomeVillageAlive home)
@@ -13,42 +13,27 @@ public sealed partial class PassengerInPlay
         return way.ToArray();
     }
 
-    static float Ground(Vector2 at) => Islands.Instance != null ? Islands.Instance.HeightAt(at) : -100f;
+    static float Ground(Vector2 at) => Isles != null ? Isles.HeightAt(at) : -100f;
 
     void ToldLand()
     {
-        var weaver = Told.all[PassengerWords.Weaver];
-        bool ashore = weaver.shore == PassengerShores.Told && weaver.at is not PassengerIs.Aboard;
-        if (Told.goal == 0L || raft == null && !ashore)
+        var goer = Told.all[Told.OnAShore];
+        if (goer.shore != PassengerShores.Told || goer.at == PassengerIs.Aboard || Told.on == null)
         {
-            (landed, lands) = (default, false);
             scene.villages[PassengerShores.Told] = null;
             return;
         }
-        var lay = ashore ? World.InScene(Told.from) : Flat(raft.transform.position);
-        if (World.Distance(World.Of(lay), Told.goalAt) > Told.goalHalf + ToldWithin)
-        {
-            (landed, lands) = (default, false);
-            scene.villages[PassengerShores.Told] = null;
-            return;
-        }
-        if (landed.goal == Told.goal && landed.want == Told.want && (landed.lay - lay).magnitude < Same) return;
-        landed = (Told.goal, Told.want, lay);
-        lands = PassengerWays.Landing(Ground, lay, World.InScene(Told.goalAt), Told.Want?.kind ?? WantKind.See, out var steps, out var does);
-        scene.villages[PassengerShores.Told] = new BareShore(Ground);
-        scene.asks[PassengerShores.Told] = new Vector3(steps.x, Ground(steps), steps.y);
-        scene.looksAt = new Vector3(does.x, Ground(does), does.y);
+        scene.villages[PassengerShores.Told] ??= new BareShore(Ground);
+        scene.asks[PassengerShores.Told] = OnTheGround(World.InScene(Told.on.From));
+        scene.looksAt = OnTheGround(World.InScene(Told.on.To));
     }
 
-    Vector3? Palms(int who)
+    static Vector3 OnTheGround(Vector2 at) => new(at.x, Ground(at), at.y);
+
+    BentDown.Bend? Bends(int who)
     {
-        Vector3? held = null;
-        foreach (var c in Crews.Shared)
-            if (Crews.Alive(c) && c.IsSpawned && c.Who == who && !c.IsOwner) held = c.BothHeldOut ? (c.Palm(0, out _) + c.Palm(1, out _)) * 0.5f : c.HandHeldOut ? c.Palm(1, out _) : null;
-        if (who == Shared.Me && Crews.Here is { HandHeldOut: true } me && Camera.main is { } eye) held = eye.transform.position + eye.transform.forward * me.ArmsReach - Vector3.up * 0.25f;
-        if (held is not { } palms || raft == null) return null;
-        var on = raft.transform.InverseTransformPoint(palms);
-        return Mathf.Abs(on.x) < PassengerSeats.HalfWide + PalmsWithin && Mathf.Abs(on.z) < PassengerSeats.HalfLong + PalmsWithin && on.y > -0.2f ? palms : null;
+        if (shown == null || Told.hauledBy != who || shown.HaulingHands(GameClock.World) is not { } at) return null;
+        return new BentDown.Bend(at.left, at.right, at.inboard, at.share);
     }
 
     static bool Takes(Boat b) => b != null && !b.Stowed && b.LashedTo == null && (b.IsTheRaft || b.ownRaft || b == OwnRafts.TheShip);
@@ -57,7 +42,7 @@ public sealed partial class PassengerInPlay
 
     Boat Lying()
     {
-        if (Told.Along >= 0 || Told.all[PassengerWords.Weaver].shore == PassengerShores.Told)
+        if (Told.Along >= 0 || Told.all[Told.OnAShore].shore == PassengerShores.Told)
         {
             if (Told.boat.Length == 0) return CityBoats.Raft;
             foreach (var b in Every<Boat>.All)
@@ -101,10 +86,10 @@ public sealed partial class PassengerInPlay
         if (here == 0L) return;
         bool ashore = Ground(Flat(raft.transform.position)) > (theSea.Here ? theSea.Level : 0f) - Grounded;
         foreach (var c in seen.crew) ashore |= !c.aboard && !c.swims && World.Distance(c.at, seen.at) < AshoreWithin;
-        var weaver = Told.all[PassengerWords.Weaver];
-        bool waits = weaver.shore == PassengerShores.Told && weaver.at != PassengerIs.Aboard, stillThere = waits && lands && World.Distance(seen.at, World.Of(Flat(scene.asks[PassengerShores.Told]))) < AshoreWithin;
-        if (waits ? stillThere : ashore && (here != Told.goal || lands)) seen.toldHere = here;
-        if (seen.toldHere != 0L && (waits || weaver.at == PassengerIs.Aboard)) seen.otherLand = false;
+        var goer = Told.all[Told.OnAShore];
+        bool waits = goer.shore == PassengerShores.Told && goer.at != PassengerIs.Aboard, stillThere = waits && Told.on != null && World.Distance(seen.at, World.Of(Flat(scene.asks[PassengerShores.Told]))) < AshoreWithin;
+        if (waits ? stillThere : ashore) seen.toldHere = here;
+        if (seen.toldHere != 0L && (waits || goer.at == PassengerIs.Aboard)) seen.otherLand = false;
     }
 
     int CarriesFor()
@@ -113,8 +98,8 @@ public sealed partial class PassengerInPlay
         if (CrewBook.Here.Asks is { } asks)
             foreach (var a in asks.journal.asks)
                 if (a.state == AskState.Taken && Parcels.Is(a)) return PassengerShores.Near;
-        if (LooseThings.Instance == null) return PassengerShores.Nowhere;
-        foreach (var x in LooseThings.Instance.All)
+        if (LooseThings.Instance is not { } things || things == null) return PassengerShores.Nowhere;
+        foreach (var x in things.All)
             if (x != null && x.IsFound && x.State == LooseState.Held && Finds.Of(FoundThings.FindOf(x.Kind)).to != null) return PassengerShores.Near;
         return PassengerShores.Nowhere;
     }

@@ -1,0 +1,66 @@
+World 2: what the curious crew hears and sees of whoever sails along when it takes them only where it is bound anyway. Minute, hour of the day there; then its passages, the longest stretch with nothing new in each.
+  8.3 17:29 ashore: 2 awake within 20 m, 9 in the village
+ 15.4 01:12 everybody lies down till it is light
+ 17.6 06:08 out on the open sea
+ 18.1 06:22 weaver: "The flax on the board is for me. I would rather choose it myself. Is there room?"
+ 18.8 06:44 weaver: "You need not say it now. I am good at waiting, I weave."
+ 29.3 15:07 keo: "No, wait! Are you going over there? My uncle is over there."
+ 34.1 18:59 everybody lies down till it is light
+ 36.1 05:55 out on the open sea
+ 36.9 06:33 keo: "No, I know where to sit. I've thought about it."
+ 38.8 12:47 keo points, and says nothing: Rock, 970 m off
+ 39.5 15:16 keo: "No, see the birds? They're all shouting at one bit of water."
+ 40.3 17:29 keo points, and says nothing: Seals, 762 m off
+ 42.4 21:21 keo: "Is it the same sea when it's dark?"
+ 45.3 05:45 keo: "No, I'm not cold. My teeth are doing it by themselves."
+ 46.0 06:22 keo: "Yes. That's it. That's his island, yes!"
+ 49.0 15:43 keo: "No, I like it. ...Can you stand on that side? There."
+ 54.4 05:36 keo has no more to say: Trails
+ 58.9 17:27 keo: "No, don't tie it, I can jump. I'm jumping!"
+ 62.2 19:21 out on the open sea
+ 62.2 19:21 keo: "You? Over all that? Come here, you have got longer! There is a verse in this."
+ 62.8 20:14 weaver: "In the morning, when one can tell the colours. I shall be here."
+ 62.8 20:20 weaver: "Then I shall pack. It is one bag, and I shall pack it three times."
+ 81.0 00:55 ashore: trees standing in the sea
+ 82.5 03:14 everybody lies down till it is light
+ 83.9 05:54 out on the open sea
+105.2 19:31 keo: "No, I'm not going yet. He's teaching me the song, and it hasn't got an end."
+106.2 20:58 mender: "In the morning. At my age one is up anyhow."
+106.5 21:27 everybody lies down till it is light
+108.9 06:08 out on the open sea
+108.9 06:09 mender: "I have brought the good net. He will say it is a bad one."
+109.8 06:30 weaver: "You go for my flax. The last lot was very kindly picked, and I could use none of it. Take me?"
+110.8 10:23 weaver: "Who tied this one? It holds, but it is not happy."
+112.7 17:58 weaver points, and says nothing: Rock, 983 m off
+114.2 23:40 weaver: "At night there is only one thread left, and that is the wake."
+115.5 05:36 weaver points, and says nothing: Seals, 826 m off
+115.5 05:39 weaver: "There it is. Nobody told me it would have that colour."
+117.8 09:21 weaver points, and says nothing: Gulls, 1079 m off
+119.7 17:49 weaver: "That stone is wearing something. ...It looked at me."
+126.4 08:01 out on the open sea
+126.5 08:02 weaver: "Wait. Let me look at it first, with nobody on it."
+126.8 08:36 weaver: "By the foot, and slowly. There. It never noticed."
+128.3 13:17 weaver: "Seals. I would give a good deal for that coat, and so would they."
+132.0 03:56 weaver: "I know it is dark. I am looking at which dark."
+132.8 05:57 weaver points, and says nothing: Rock, 845 m off
+133.4 06:52 weaver: "I can see our smoke. It is violet. I never knew."
+134.6 12:48 weaver points, and says nothing: Seals, 893 m off
+136.7 19:20 weaver: "My mother is telling them where I am, and getting it wrong."
+140.1 08:28 weaver: "There is my mother. She will want it from the end."
+141.0 09:56 weaver: "You smell of somewhere. Sit down, and tell it from the end."
+141.1 10:00 keo: "No, not yet. I've got a whole verse, and it's about me."
+145.3 16:30 out on the open sea
+145.3 16:30 weaver: "Every stalk of it is one I would have picked. I did pick them."
+146.1 17:29 mender: "You go across, I hear. I have a brother there. Is there room for an old man?"
+159.8 06:30 ashore: palm heads, before there is any ground under them
+166.9 17:17 out on the open sea
+178.9 01:47 everybody lies down till it is light
+ALONG 2 ctp keo 1, weaver 1
+PASSAGE 2 ctp without 2.5
+PASSAGE 2 ctp with 5.4
+PASSAGE 2 ctp without 7.0
+PASSAGE 2 ctp without 21.4
+PASSAGE 2 ctp with 2.7
+PASSAGE 2 ctp with 3.7
+PASSAGE 2 ctp without 3.9
+PASSAGE 2 ctp without 6.5
