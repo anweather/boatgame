@@ -51,11 +51,24 @@ export class FarIsle {
     again(gl, this);
   }
 
+  moves(at) {
+    const { bytes, v } = this, { gl } = v, f = new Float32Array(bytes);
+    Object.assign(v, { lo: [1e9, 1e9, 1e9], hi: [-1e9, -1e9, -1e9] });
+    at.forEach((x, i) => {
+      const k = i % 3;
+      f[Math.floor(i / 3) * 4 + k] = x;
+      v.lo[k] = Math.min(v.lo[k], x);
+      v.hi[k] = Math.max(v.hi[k], x);
+    });
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.corners);
+    gl.bufferData(gl.ARRAY_BUFFER, bytes, gl.DYNAMIC_DRAW);
+  }
+
   again() {
     const { bytes, v: { gl, count: n } } = this;
     Object.assign(this.v, { s: linked(gl, program(gl, shaders.vista)), vao: gl.createVertexArray() });
     gl.bindVertexArray(this.v.vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bindBuffer(gl.ARRAY_BUFFER, (this.corners = gl.createBuffer()));
     gl.bufferData(gl.ARRAY_BUFFER, bytes, gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 16, 0);

@@ -74,7 +74,7 @@ test('the raft goes the same way with the list of the game\'s parts cut out', { 
 });
 
 test('the page\'s tables lose the other places and keep ours', () => {
-  const cut = code("// what it is\nconst A = { 'home-village': 1, 'giant-landing': { a: [1, 2], b: 'x, y' }, 'hulks-elder': { ...rope, stand: ['a', 'b'] }, last: 2 };\nif (p === 'cone-landing') a();");
+  const cut = code("// what it is\nconst A = { 'home-village': 1, 'giant-landing': { a: [1, 2], b: 'x, y' }, 'hulks-elder': { ...rope, stand: ['a', 'b'] }, last: 2 };\nif (p === 'salt-quarter') a();");
   assert.equal(cut, "const A = { 'home-village': 1, last: 2 };\nif (p === 'elsewhere') a();");
 });
 

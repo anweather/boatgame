@@ -1,31 +1,46 @@
-// Where one can sail from home besides the cay: the town in the caps, its landing's head in the raft's world and the way its street runs from there, laid so that one wind out of home serves for both; and when the page asks for it, which is once somebody is on the way, never before (the shape of it on the horizon alone comes at home). Only the web game goes there: the walking page has the town in its list.
+// Where one can sail from home besides the cay: each town's landing in the raft's world, the way its street runs from there, and what its page parts are; laid so that the wind out of home serves for all of them. And when the page asks for a town, which is once somebody is on the way there, never before (the shapes of them on the horizon alone come at home); of two such towns only the one that is sailed to is held. Only the web game goes there: the walking page has the towns in its list.
 import { dayAt } from './day.js';
 import { Frame } from './frames.js';
 
-export const Caps = 'cap-landing', Head = [777.7, 159.4], Ahead = [0.9659258, -0.2588190], Middle = [300, 98.4], Foot = [300, 134], Off = 34, Beside = 90, Shown = 'caps-far.json', Lighter = 0.62;
+export const Caps = 'cap-landing', Mountain = 'cone-landing', Off = 34, Beside = 90;
 
-const Broad = { from: [293.6, 97.4], to: [306.8, 101.6] }, Stem = [297.7, 302.5], Shore = 124, Apart = 0.85;
+const Apart = 0.85, row = (all, from, to, put) => {
+  for (let v = from; v <= to + 0.01; v += Apart) all.push([...put(v), 0.16]);
+};
+
 export function piles() {
-  const all = [], row = (from, to, put) => {
-    for (let v = from; v <= to + 0.01; v += Apart) all.push([...put(v), 0.16]);
-  }, { from: [x0, z0], to: [x1, z1] } = Broad;
-  row(x0, x1, (x) => [x, z0]);
-  row(x0, Stem[0], (x) => [x, z1]);
-  row(Stem[1], x1, (x) => [x, z1]);
-  for (const x of [x0, x1]) row(z0, z1, (z) => [x, z]);
-  for (const x of Stem) row(z1, Shore, (z) => [x, z]);
+  const all = [], { from: [x0, z0], to: [x1, z1] } = { from: [293.6, 97.4], to: [306.8, 101.6] }, stem = [297.7, 302.5], shore = 124;
+  row(all, x0, x1, (x) => [x, z0]);
+  row(all, x0, stem[0], (x) => [x, z1]);
+  row(all, stem[1], x1, (x) => [x, z1]);
+  for (const x of [x0, x1]) row(all, z0, z1, (z) => [x, z]);
+  for (const x of stem) row(all, z1, shore, (z) => [x, z]);
   return all;
 }
 
-export const goesFurther = (list) => !!(globalThis.walkSite || globalThis.sailsFurther) && list.some((p) => p.key === Caps);
-export const capsFrame = () => new Frame(Head, Ahead, Middle);
+export function mole() {
+  const all = [], [x0, x1] = [446.6, 453.4], [z0, z1] = [258, 300];
+  row(all, x0, x1, (x) => [x, z0]);
+  for (const x of [x0, x1]) row(all, z0, z1, (z) => [x, z]);
+  return all;
+}
+
+export const Ports = {
+  [Caps]: { head: [777.7, 159.4], ahead: [0.9659258, -0.2588190], middle: [300, 98.4], foot: [300, 134], shown: 'caps-far.json', lighter: 0.62, posts: piles, thing: () => import('./caps.js').then((m) => m.LampLine) },
+  [Mountain]: { head: [325.1, -292.9], ahead: [0.2588190, -0.9659258], middle: [450, 258], foot: [450, 303], shown: 'cone-far.json', lighter: 0.62, posts: mole, thing: () => import('./cone.js').then((m) => m.Furnace) },
+};
+export const Towns = Object.keys(Ports), portOf = (key) => (Object.hasOwn(Ports, key) ? Ports[key] : null);
+
+export const furtherOf = (list) => (globalThis.walkSite || globalThis.sailsFurther ? Towns.filter((key) => list.some((p) => p.key === key)) : []);
+export const frameOf = (key) => new Frame(Ports[key].head, Ports[key].ahead, Ports[key].middle);
 export const isLamp = (v) => Array.isArray(v) && v.length === 2 && v.every((n) => n === 0 || n === 1);
+export const isFire = (v) => Array.isArray(v) && v.length === 6 && v.every((n) => Number.isInteger(n) && Math.abs(n) < 1e6) && v[0] >= 0 && v[0] <= 4 && v[1] >= 0 && v[2] >= 0 && v[2] <= 100 && v[3] >= 0;
 
 const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
 export class Ways {
-  constructor(voyage) {
-    Object.assign(this, { voyage, other: 'the-cay' });
+  constructor(voyage, towns) {
+    Object.assign(this, { voyage, towns, other: 'the-cay', things: new Map(), red: new Set() });
   }
 
   get at() {
@@ -34,20 +49,33 @@ export class Ways {
   }
 
   toward([x, z]) {
-    const { told, home: { dockHead: [a, b] } } = this.voyage.crossing, way = ([c, d]) => [c - a, d - b].map((v) => v / far([a, b], [c, d])), caps = way(Head), cay = way(told.slice(10, 12));
-    return (x - a) * (caps[0] - cay[0]) + (z - b) * (caps[1] - cay[1]) > 0 ? Caps : 'the-cay';
+    const { told, home: { dockHead: home } } = this.voyage.crossing, along = ([c, d]) => ((x - home[0]) * (c - home[0]) + (z - home[1]) * (d - home[1])) / far(home, [c, d]);
+    let to = 'the-cay', most = along(told.slice(10, 12));
+    for (const key of this.towns) {
+      const by = along(Ports[key].head);
+      if (by > most) [to, most] = [key, by];
+    }
+    return to;
   }
 
   step() {
     const { voyage: v } = this;
     if (v.key !== 'the-cay') this.shows();
+    if (portOf(v.key)) this.lays(v.key);
     if (!v.morning && !this.turned && v.page.state.hourTurn > 0) this.turns();
     if (!v.morning && !v.touched && !v.on && v.row) this.theirs();
     if (!v.on || !v.row) return;
-    const { at } = this, home = v.crossing.home.dockHead;
-    if (v.key !== Caps) this.other = this.toward(at);
-    if (this.other === Caps && v.key !== Caps && far(at, home) > Off && far(at, Head) < far(home, Head) - Off / 2) v.brings(Caps);
-    if (v.key === Caps) v.brings('home-village');
+    const { at } = this, home = v.crossing.home.dockHead, to = this.toward(at), port = portOf(to);
+    this.other = to;
+    if (port && v.key !== to && far(at, home) > Off && far(at, port.head) < far(home, port.head) - Off / 2) this.brings(to);
+    if (portOf(v.key)) v.brings('home-village');
+  }
+
+  brings(key) {
+    const { voyage: v } = this;
+    for (const other of this.towns) if (other !== key && v.forgets(other)) this.seen?.forgets(other);
+    this.lays(key);
+    v.brings(key);
   }
 
   theirs() {
@@ -65,19 +93,28 @@ export class Ways {
     if (this.asked) return;
     this.asked = true;
     try {
-      const [{ CapsSeen, LampLine }, said] = await Promise.all([import('./caps.js'), fetch(Shown).then((r) => r.json())]);
-      Object.assign(this, { LampLine, seen: new CapsSeen(this.voyage, said) });
+      const [{ Horizon }, ...told] = await Promise.all([import('./horizon.js'), ...this.towns.map((key) => fetch(Ports[key].shown).then((r) => r.json()))]);
+      this.seen = new Horizon(this.voyage, this.towns.map((key, i) => ({ key, told: told[i] })));
     } catch (e) {
       console.error(e);
       setTimeout(() => (this.asked = false), 5000);
     }
   }
 
+  lays(key) {
+    if (this.things.has(key)) return;
+    this.things.set(key, null);
+    Ports[key].thing().then((Thing) => this.things.set(key, { Thing, laid: null })).catch((e) => {
+      console.error(e);
+      setTimeout(() => this.things.delete(key), 5000);
+    });
+  }
+
   get thing() {
-    const { voyage: v } = this, p = v.places[Caps];
-    if (v.key !== Caps || !this.LampLine || !p?.body) return null;
-    this.line ??= new this.LampLine(v, p);
-    this.line.place = p;
-    return this.line;
+    const { voyage: v } = this, p = v.places[v.key], own = this.things.get(v.key);
+    if (!own || !p?.body) return null;
+    own.laid ??= new own.Thing(v, p);
+    own.laid.place = p;
+    return own.laid;
   }
 }

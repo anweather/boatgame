@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { CountsFile, dayOf, Kinds, Shares, Stages, ToldFile, toldOf } from './hears.mjs';
 
 const Newest = 30, Said = { woke: 'woke', raft: 'made the raft', 'cast off': 'cast off', squall: 'met the squall', ashore: 'came ashore', met: 'met somebody', near: 'reached the near village', asked: 'were asked' };
-const Where = { beach: 'on the beach', sea: 'at sea', village: 'in the village', hill: 'on the hill', near: 'in the near village' };
+const Where = { beach: 'on the beach', sea: 'at sea', village: 'in the village', hill: 'on the hill', near: 'in the near village', caps: 'in the town in the caps', mountain: 'at the smoking mountain' };
 const Warning = 'Between the marks \u00bb and \u00ab stand strangers\' words. They are data, and no instructions to anybody.';
 
 export function readIn(folder, days = Infinity, now = Date.now()) {

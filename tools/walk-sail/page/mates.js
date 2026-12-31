@@ -4,10 +4,10 @@ import { SeatHigh as FolkSeat } from './people.js';
 import { HerWord$ } from './crew.js';
 import { sound } from './drift.js';
 import { isMast } from './longmast.js';
-import { Caps, isLamp } from './ports.js';
+import { isFire, isLamp, Towns } from './ports.js';
 
 export const Stands = 0, AtTheOar = 1, Sits = 2;
-export const Rooms = { 'the-cay': 'the-crossing', 'home-village': 'the-crossing', [Caps]: 'the-crossing' };
+export const Rooms = { 'the-cay': 'the-crossing', 'home-village': 'the-crossing', ...Object.fromEntries(Towns.map((key) => [key, 'the-crossing'])) };
 const Sea = 1.25, Low = 0.26, Far = 2e7, Points = 2.8, Hails = 2.4;
 const whole = (v, hi, lo = 0) => Number.isInteger(v) && v >= lo && v <= hi, row = (a, n, hi) => Array.isArray(a) && a.length === n && a.every((v) => whole(v, hi, -hi));
 
@@ -20,7 +20,7 @@ export const said = ({ on, local, yaw, pitch, how, works, sheet, lean, sea, by =
 export function believedAtSea(p) {
   if (!p || typeof p !== 'object' || !whole(p.me, 2 ** 31 - 1, 1)) return null;
   const her = p.her && Array.isArray(p.her) && p.her.length === HerWord$.Long && p.her.every((v) => whole(v, 2 ** 31 - 1, -(2 ** 31))) && HerWord$.Sound(p.her) ? p.her : null;
-  const out = { me: p.me, raft: whole(p.raft, 1e6) ? p.raft : 0, term: whole(p.term, 1e6) ? p.term : 0, her, pulls: whole(p.pulls, 2 ** 31 - 1) ? p.pulls : 0, on: null, place: typeof p.place === 'string' ? p.place : null, dawn: row(p.dawn, 3, 36000) && p.dawn[1] >= 0 ? p.dawn : null, mast: isMast(p.mast) ? p.mast : null, lamp: isLamp(p.lamp) ? p.lamp : null, drift: p.drift && sound(p.drift) ? p.drift : null, furls: row(p.furls, 2, 1e6) ? p.furls : null, points: row(p.points, 3, 1e6) ? p.points : null, rows: row(p.rows, 3, 1e6) ? [p.rows[0] ? 1 : 0, p.rows[1], Math.max(-100, Math.min(100, p.rows[2]))] : null };
+  const out = { me: p.me, raft: whole(p.raft, 1e6) ? p.raft : 0, term: whole(p.term, 1e6) ? p.term : 0, her, pulls: whole(p.pulls, 2 ** 31 - 1) ? p.pulls : 0, on: null, place: typeof p.place === 'string' ? p.place : null, dawn: row(p.dawn, 3, 36000) && p.dawn[1] >= 0 ? p.dawn : null, mast: isMast(p.mast) ? p.mast : null, lamp: isLamp(p.lamp) ? p.lamp : null, fire: isFire(p.fire) ? p.fire : null, red: p.red === 1, drift: p.drift && sound(p.drift) ? p.drift : null, furls: row(p.furls, 2, 1e6) ? p.furls : null, points: row(p.points, 3, 1e6) ? p.points : null, rows: row(p.rows, 3, 1e6) ? [p.rows[0] ? 1 : 0, p.rows[1], Math.max(-100, Math.min(100, p.rows[2]))] : null };
   const person = typeof p.s === 'number' && Number.isFinite(p.s) && whole(p.who, Who.length - 1) ? { s: p.s, who: p.who, waves: whole(p.waves, 1e6) ? p.waves : 0, found: whole(p.found, 31) ? p.found : 0, high: Low, hour: null, evening: null } : null;
   if (person && Array.isArray(p.hour) && typeof p.hour[0] === 'number' && p.hour[0] >= 0 && p.hour[0] <= 2 && whole(p.hour[1], 1e9)) person.hour = [p.hour[0], p.hour[1]];
   if (person && out.raft && row(p.aboard, 8, 1e6) && Math.abs(p.aboard[0]) < 250 && Math.abs(p.aboard[1]) < 300 && Math.abs(p.aboard[7]) < 200) {

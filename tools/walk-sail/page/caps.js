@@ -1,95 +1,14 @@
-// The town in the caps for whoever sails there from home (ports.js asks for this once home is reached): how it lies on the horizon, its broad caps and at dusk the glow of its lanterns; and the lamp line at its landing, the thing between two there. A heap of dark lanterns stands up the street; one hauls the line down at its post and another hangs a lantern on it, and as the line runs up the lantern lights, in the colours of who hung it and who hauled. It stays for whoever comes by the same link. What may be done is the rules' (LampLine.cs).
+// The lamp line at the landing of the town in the caps, the thing between two there (ports.js asks for this once somebody is on the way). A heap of dark lanterns stands up the street; one hauls the line down at its post and another hangs a lantern on it, and as the line runs up the lantern lights, in the colours of who hung it and who hauled. It stays for whoever comes by the same link. What may be done is the rules' (LampLine.cs).
 import { Arms } from './arms.js';
 import { LampLine$ } from './crew.js';
-import { FarIsle } from './farisle.js';
-import { linked, program, told } from './gl.js';
+import { dyeOf } from './dyes.js';
+import { Glows, shapeOf } from './horizon.js';
 import { LongMast } from './longmast.js';
-import { halo } from './shaders.js';
 import { Who } from './friends.js';
 
 export const Posts = [[295.6, 137], [305, 137]], Hook = [300.3, 137], Heap = [303.6, 166], Most = 10;
-const Shows = 46, Walks = 28, Cheers = 7, Dark = [0.34, 0.36, 0.28], Own = -2, Amber = [0.95, 0.62, 0.2], Cap = [0.4, 0.07, 0.035], Wood = [0.3, 0.2, 0.12], Rope = [0.42, 0.33, 0.2], Seen = 90, Fine = 6, Lit = 0.45, Still = { axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+const Shows = 46, Walks = 28, Cheers = 7, Dark = [0.34, 0.36, 0.28], Own = -2, Amber = [0.95, 0.62, 0.2], Cap = [0.4, 0.07, 0.035], Wood = [0.3, 0.2, 0.12], Rope = [0.42, 0.33, 0.2], Seen = 90, Fine = 6, Still = { axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const xy = ([x, z]) => ({ x, y: z }), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), colour = (c) => c.map((x) => (x / 255) ** 2.2);
-
-export const dyeOf = (who) => {
-  const hex = Who[who]?.mark ?? '#f4d58a';
-  return colour([1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)));
-};
-
-const unpacked = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
-
-export class Glows {
-  constructor(gl) {
-    Object.assign(this, { gl, s: linked(gl, program(gl, halo)), vao: gl.createVertexArray(), buffer: gl.createBuffer(), n: 0 });
-    gl.bindVertexArray(this.vao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
-    for (const [i, size, at] of [[0, 4, 0], [1, 3, 16]]) {
-      gl.enableVertexAttribArray(i);
-      gl.vertexAttribPointer(i, size, gl.FLOAT, false, 28, at);
-      gl.vertexAttribDivisor(i, 1);
-    }
-    gl.bindVertexArray(null);
-  }
-
-  lays(all) {
-    const { gl } = this;
-    this.n = all.length;
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(all.flat()), gl.DYNAMIC_DRAW);
-  }
-
-  draw(all, shape, lit, counted) {
-    const { gl, s } = this;
-    if (!this.n || lit <= 0) return;
-    gl.useProgram(s.p);
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.ONE, gl.ONE);
-    gl.depthMask(false);
-    told(gl, s, { ...all, shape, lit });
-    gl.bindVertexArray(this.vao);
-    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.n);
-    gl.bindVertexArray(null);
-    gl.depthMask(true);
-    gl.disable(gl.BLEND);
-    counted.draws++;
-    counted.triangles += this.n * 2;
-  }
-}
-
-const shapeOf = ({ page: { canvas } }, fov) => {
-  const t = 1 / Math.tan((fov * Math.PI) / 360);
-  return [(t * canvas.height) / canvas.width, t];
-};
-
-export class CapsSeen {
-  constructor(voyage, { corners, grain, from, at, tint, faces, lamps }) {
-    const p = new Uint16Array(unpacked(at).buffer), c = unpacked(tint), f = new Uint16Array(unpacked(faces).buffer), own = voyage.frames['cap-landing'];
-    Object.assign(this, { voyage, own, corners, p, c, f, grain, from, lamps, all: new Map() });
-  }
-
-  laidIn(key) {
-    const { p, c, f, own, grain, from, lamps, voyage } = this, to = voyage.frames[key], at = new Float32Array(f.length * 3), tint = new Uint8Array(f.length * 3), { gl } = voyage.places[key].drawn;
-    f.forEach((v, i) => {
-      const [x, y, z] = [0, 1, 2].map((k) => from[k] + p[v * 3 + k] * grain), [a, b] = to.here(...own.world(x, z));
-      at.set([a, y, b], i * 3);
-      tint.set(c.subarray(v * 3, v * 3 + 3), i * 3);
-    });
-    const isle = new FarIsle(gl, { at, tint }), glows = new Glows(gl);
-    glows.lays(lamps.map(([x, y, z, much]) => {
-      const [a, b] = to.here(...own.world(x, z));
-      return [a, y, b, 0.6 + much * 0.25, 0.95, 0.72, 0.3];
-    }));
-    return { draw: (all, counted) => {
-      isle.draw(all, counted);
-      glows.draw(all, shapeOf(voyage, voyage.fov), all.lit - Lit, counted);
-    } };
-  }
-
-  in(key) {
-    if (!this.all.has(key)) this.all.set(key, this.laidIn(key));
-    return this.all.get(key);
-  }
-}
 
 export class LampLine extends LongMast {
   constructor(voyage, place) {

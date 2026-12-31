@@ -3,9 +3,10 @@ import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { aboard, helm, lets, pair, quiet, stands, steers, taps, there, wait } from './asea.mjs';
 import { browsed, facts, goes, ready, shot, until } from './browsers.mjs';
 
-const args = process.argv.slice(2), folder = args[0], part = args.includes('--part') ? args[args.indexOf('--part') + 1] : null, Caps = 'cap-landing', wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const args = process.argv.slice(2), folder = args[0], part = args.includes('--part') ? args[args.indexOf('--part') + 1] : null, Caps = 'cap-landing';
 mkdirSync(folder, { recursive: true });
 if (!part) {
   const all = await Promise.all(['sails', 'lands', 'back', 'village'].map((p) => new Promise((r) => spawn(process.execPath, [fileURLToPath(import.meta.url), ...args, '--part', p], { stdio: 'inherit' }).on('exit', r))));
@@ -19,74 +20,13 @@ const b = await browsed({ server: { late: 75, more: 25 } }), opens = b.opens, wr
 
 if (args.includes('--fine')) b.opens = (path, how) => opens(path, { ...how, share: 1, ...(how.phone ? {} : { size: [960, 600] }) });
 
-function helm(to) {
-  const { voyage: v } = window.walk, { row: d, keys } = v ?? {};
-  if (!d || (!v.mine.oar && !v.mine.sheet)) return;
-  const around = (a) => Math.atan2(Math.sin(a), Math.cos(a)), q = d.subarray(3, 7), going = Math.hypot(d[7], d[9]) > 0.6 ? Math.atan2(d[7], d[9]) : Math.atan2(2 * (q[0] * q[2] + q[1] * q[3]), 1 - 2 * (q[0] * q[0] + q[1] * q[1])), off = (around(Math.atan2(to[0] - d[0], to[1] - d[2]) - going) * 180) / Math.PI, wants = Math.max(-30, Math.min(30, off * 0.9 - d[28] * 45)), { oar, sheet } = v.mine;
-  for (const [k, on] of [['KeyD', oar && wants - d[16] > 3], ['KeyA', oar && wants - d[16] < -3], ['KeyW', sheet && d[29] - d[17] > 4], ['KeyS', sheet && d[29] - d[17] < -4]]) on ? keys.add(k) : keys.delete(k);
-}
-
-const quiet = (p) => p.evaluate(() => {
-  const { voyage: v, state } = window.walk;
-  Object.assign(state, { wakes: null, rises: null, low: 1.6 });
-  if (v.morning) {
-    v.morning.up = true;
-    v.morning.stood_();
-    v.morning.done = true;
-  }
-  v.worker.postMessage({ noSquall: true });
-}), aboard = (p, x) => p.evaluate((x) => {
-  const { voyage: v } = window.walk;
-  v.boards(v.pose.out([x, 0.02, -0.9]), [x, 0.02, -0.9]);
-  v.climb = null;
-}, x), steers = (p, share) => p.evaluate(([h, share]) => {
-  const { voyage: v } = window.walk, from = v.crossing.home.dockHead, to = v.headOf('cap-landing'), at = from.map((f, i) => f + (to[i] - f) * share);
-  if (!v.works) v.uses(true);
-  v.casts();
-  v.worker.postMessage({ leg: 1, castOff: true, puts: [...at, (Math.atan2(to[0] - from[0], to[1] - from[1]) * 180) / Math.PI] });
-  const by = new Function(`return (${h})`)();
-  clearInterval(window.steering);
-  window.steering = setInterval(() => by(to), 50);
-}, [helm.toString(), share]), lets = (p) => p.evaluate(() => (clearInterval(window.steering), window.walk.voyage.keys.clear(), window.walk.voyage.stops())), stands = (p, x, z, tx, tz) => p.evaluate(([x, z, tx, tz]) => {
-  const { voyage: v, state, body } = window.walk;
-  v.stops();
-  body.set(x, undefined, z);
-  if (v.on) {
-    v.leaves([...body.at]);
-    v.moors();
-  }
-  Object.assign(state, { high: body.at[1], yaw: Math.atan2(tx - x, tz - z), pitch: 0.02, climb: null, wakes: null, rises: null });
-}, [x, z, tx, tz]), taps = async (p) => {
-  await until(p, () => window.walk.voyage.thing?.signAt, null, 6000);
-  await wait(300);
-  const at = await p.evaluate(() => window.walk.voyage.thing?.signAt ?? [10, 10]);
-  await (p.phone ? p.touchscreen.tap(...at) : p.mouse.click(...at));
-}, line = (p) => p.evaluate(() => {
+const line = (p) => p.evaluate(() => {
   const t = window.walk.voyage.thing;
   return t && { has: t.has, hauls: t.hauls, down: t.down, hung: t.hung, mates: t.mates.map((m) => [m.has, m.hauls]), at: t.at, sign: t.signAt };
 });
 
-async function pair() {
-  const ann = await b.opens('', { name: 'ann', size: [640, 400] });
-  await goes(ann);
-  const ben = await b.opens(ann.url().slice(b.at.length), { name: 'ben', phone: true });
-  ben.phone = true;
-  await goes(ben, 'Ben');
-  await Promise.all([ann, ben].map(quiet));
-  await aboard(ann, 0.3);
-  await until(ben, () => window.walk.voyage.touched || window.walk.voyage.fleet.size, null, 8000);
-  await aboard(ben, -0.4);
-  await until(ann, () => window.walk.voyage.mates().length === 1, null, 8000);
-  return [ann, ben];
-}
-
-async function there(ann, ben) {
-  await until(ann, () => window.walk.key === 'home-village', null, 30000);
-  await until(ben, () => window.walk.key === 'home-village', null, 30000);
-}
-
 async function sails() {
-  const [ann, ben] = await pair(), asked = [];
+  const [ann, ben] = await pair(b), asked = [];
   ann.on('request', (r) => r.url().includes('cap-landing/') && asked.push(r.url()));
   await ann.evaluate(() => window.walk.voyage.uses(true));
   await steers(ann, 0.03);
@@ -118,7 +58,7 @@ async function sails() {
 }
 
 async function lands() {
-  const [ann, ben] = await pair();
+  const [ann, ben] = await pair(b);
   await ann.evaluate(() => window.walk.voyage.uses(true));
   await steers(ann, 0.06);
   await there(ann, ben);

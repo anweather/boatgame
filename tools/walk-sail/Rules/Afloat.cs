@@ -38,8 +38,8 @@ public sealed class Afloat
     public float beats;
     int stands;
     public float steerHeard, haulHeard;
-    public Vector2 cay, home, further;
-    public bool goesFurther;
+    public Vector2 cay, home;
+    public readonly List<Vector2> further = new List<Vector2>();
     Vector2 way;
     readonly int seed;
     readonly SeaWeather first;
@@ -136,25 +136,30 @@ public sealed class Afloat
 
     public void Further(float x, float z)
     {
-        further = new Vector2(x, z);
-        goesFurther = true;
+        further.Add(new Vector2(x, z));
     }
 
-    public const int ToHome = 0, Out = 1, HomeFromFurther = 2;
+    public const int ToHome = 0, Out = 1, HomeFromFurther = 2, MostFurther = 2;
+    const int TheCay = -1;
+
+    bool GoesFurther => further.Count > 0;
+
+    Vector2 FurtherOf(int way) => way - HomeFromFurther < further.Count ? further[way - HomeFromFurther] : home;
 
     Vector2 WindOf(int way)
     {
         if (way == ToHome) return first.windToward;
-        if (!goesFurther) return -first.windToward;
-        var there = (further - home).normalized;
-        return way == HomeFromFurther ? -there : there;
+        if (!GoesFurther) return -first.windToward;
+        if (way != Out) return (home - FurtherOf(way)).normalized;
+        int side = (At - home).magnitude < Points ? TheCay : Side;
+        return ((side == TheCay ? further[0] : further[side]) - home).normalized;
     }
 
     public const float Clear = 40f, Points = 240f, Draws = 1.5f;
 
     void DrawsRound(float dt)
     {
-        if (!goesFurther || leg == ToHome || boat.step.tied || (At - Begun).magnitude < Clear || (At - Ends).magnitude < Clear) return;
+        if (!GoesFurther || leg == ToHome || boat.step.tied || (At - Begun).magnitude < Clear || (At - Ends).magnitude < Clear) return;
         var to = Ends - At;
         float now = Mathf.Atan2(weather.windToward.x, weather.windToward.y) * Mathf.Rad2Deg, by = Mathf.DeltaAngle(now, Mathf.Atan2(to.x, to.y) * Mathf.Rad2Deg);
         float turned = (now + Mathf.Clamp(by, -Draws * dt, Draws * dt)) * Mathf.Deg2Rad;
@@ -162,21 +167,30 @@ public sealed class Afloat
     }
 
     Vector2 At => new Vector2(boat.body.position.x, boat.body.position.z);
-    bool OnTheFurtherSide
+
+    int Side
     {
         get
         {
-            if (!goesFurther) return false;
             var off = At - home;
             var bow = boat.body.Forward;
-            return Vector2.Dot(off.magnitude < Points ? new Vector2(bow.x, bow.z) : off, (further - home).normalized - (cay - home).normalized) > 0f;
+            var to = off.magnitude < Points ? new Vector2(bow.x, bow.z) : off;
+            int side = TheCay;
+            float most = Vector2.Dot(to, (cay - home).normalized);
+            for (int i = 0; i < further.Count; i++)
+            {
+                float by = Vector2.Dot(to, (further[i] - home).normalized);
+                if (by <= most) continue;
+                most = by;
+                side = i;
+            }
+            return side;
         }
     }
 
+    Vector2 Ends => leg != Out ? home : Side == TheCay ? cay : further[Side];
 
-    Vector2 Ends => leg != Out ? home : OnTheFurtherSide ? further : cay;
-
-    int Next(int way) => way != Out ? Out : OnTheFurtherSide ? HomeFromFurther : ToHome;
+    int Next(int way) => way != Out ? Out : Side == TheCay ? ToHome : HomeFromFurther + Side;
 
     public void Told(int[] word, bool whole)
     {
@@ -285,9 +299,9 @@ public sealed class Afloat
 
     Vector3 Corner(int i) => new Vector3((i % 3 - 1) * boat.design.beam * 0.48f, LogsLow, (i / 3 - 1) * boat.design.length * 0.5f);
 
-    Vector2 Begun => leg == ToHome ? cay : leg == Out ? home : further;
+    Vector2 Begun => leg == ToHome ? cay : leg == Out ? home : FurtherOf(leg);
 
-    bool Shoves => (leg == ToHome || goesFurther) && !boat.step.tied && !Low && boat.crew.Count > 0 && (At - Begun).magnitude < Lull.Near;
+    bool Shoves => (leg == ToHome || GoesFurther) && !boat.step.tied && !Low && boat.crew.Count > 0 && (At - Begun).magnitude < Lull.Near;
 
     void ShovesOff()
     {
