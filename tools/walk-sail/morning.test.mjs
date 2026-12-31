@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { hasNet } from '../walk-code/make.mjs';
 import { begins, build, here, rules } from './make.mjs';
-import { atHour, hourOf } from './page/day.js';
+import { Day, atHour, hourOf, secondsAt } from './page/day.js';
 import { Watched } from './page/watched.js';
 
 const skip = hasNet() ? false : 'no .NET 8 on this machine: the first ten minutes\' rules are not turned', kept = (f) => JSON.parse(readFileSync(join(here, 'kept', f), 'utf8')), told = kept('begins.json'), crossing = kept('crossing.json');
@@ -178,6 +178,26 @@ test('the day goes on by the cay\'s own hours, and never past dusk', () => {
     assert.ok(atHour(h) > was);
     was = atHour(h);
   }
+});
+
+test('a party has one day: whoever is behind goes over to the furthest, whoever comes new is there at once, and nobody goes back', () => {
+  const ann = new Day(), eve = new Day();
+  ann.begins(520);
+  eve.step(1);
+  eve.hears(ann.gone);
+  assert.equal(eve.gone, 520);
+  ann.gone = 700;
+  eve.hears(ann.gone);
+  assert.equal(eve.gone, 520);
+  for (let i = 0; i < 400; i++) {
+    for (const d of [eve, ann]) d.step(0.05);
+    if (i % 5 === 0) eve.hears(Math.round(ann.gone)), ann.hears(Math.round(eve.gone));
+  }
+  assert.ok(Math.abs(eve.gone - ann.gone) < 4 && Math.abs(ann.gone - 720) < 1, `${eve.gone} and ${ann.gone}`);
+});
+
+test('the seconds of a light are found again from it', () => {
+  for (const gone of [0, 90, 300, 520, 600]) assert.ok(Math.abs(secondsAt(atHour(hourOf(gone))) - gone) < 6, `${gone}: ${secondsAt(atHour(hourOf(gone)))}`);
 });
 
 test('standing still is counted from twenty seconds on, and doing something new ends it', () => {

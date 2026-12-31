@@ -15,6 +15,7 @@ import { Falls, Lift, Outward, turnsTo } from './peak.js';
 import { startsAt } from './measure.js';
 import { cardOf } from './speed.js';
 import { Sits } from './sits.js';
+import { follows, hand, thumbs, walkingSide } from './screen.js';
 import './sound.js';
 import './talk.js';
 
@@ -185,7 +186,7 @@ async function enter(place, from = null, skips = false, holds = null) {
     if (skips === true) been();
     shown('been', !site && place.key === 'the-cay' && !!voyage?.morning?.quiet && kept('been') === '1');
     if (voyage?.morning?.quiet) $('hint').textContent = '';
-    else $('hint').textContent = state.wakes ? (touch ? 'Left thumb gets you up, right thumb looks' : 'W A S D gets you up, drag or click to look') : touch ? 'Left thumb walks, right thumb looks, two fingers wave' : 'W A S D to walk, drag or click to look, Shift to run, Space to jump, F to wave, C to sit';
+    else $('hint').textContent = state.wakes ? (touch ? thumbs( 'Left thumb gets you up, right thumb looks') : 'W A S D gets you up, drag or click to look') : touch ? thumbs('Left thumb walks, right thumb looks') : 'W A S D to walk, drag or click to look, Shift to run, Space to jump, F to wave, C to sit';
     shown('hint', true);
     clearTimeout(state.hinting);
     state.hinting = setTimeout(() => shown('hint', false), 6000);
@@ -423,9 +424,10 @@ function dives(dt, now, eye, way) {
 
 function timeRuns(dt) {
   if (state.held || site?.isCommon) return;
-  const { evening } = state, holds = !!voyage?.on || !!voyage?.morning?.quiet, dusk = evening ? evening.sets.marks.find((m) => m[1] >= 1)?.[0] - evening.gone(Date.now() / 1000) : (1 - state.want) * DayLasts * 0.25;
+  const { evening } = state, holds = !!voyage?.on || !!voyage?.morning?.quiet, own = voyage?.ownsTheHour, dusk = own ? voyage.untilDusk : evening ? evening.sets.marks.find((m) => m[1] >= 1)?.[0] - evening.gone(Date.now() / 1000) : (1 - state.want) * DayLasts * 0.25;
   const more = sits.step(dt, { seated: (Rest$.Seated(body.own.pose) || !!state.sat) && !holds && !voyage?.minds?.visits, lies: !holds && body.own.pose === 3, yaw: state.yaw, pitch: state.pitch, busy: holds || body.swims || !!state.climb || !!state.ladder || !!body.down, me: together.me, friends: new Map([...together.friends].filter(([, f]) => !f.said?.own)), mark: dusk > 0 ? dusk : undefined });
   if (more <= 0 || holds) return;
+  if (own) return void voyage.sitsOut(more);
   if (evening) return evening.passes(more);
   state.want = Math.max(state.want, Math.min(1, state.want + more / (DayLasts * 0.25)));
   if (document.activeElement !== $('hour')) $('hour').value = slid(state.want);
@@ -445,6 +447,9 @@ function noted(found, now) {
   if (!found) return;
   for (const i of found.fresh) drawn.birds[i].found = now;
   kept(`birds ${key}`, String(finds.had | finds.now));
+  $('birds').classList.add('now');
+  clearTimeout(state.birding);
+  state.birding = setTimeout(() => $('birds').classList.remove('now'), 6000);
   $('hint').textContent = found.all ? 'That was the fifth. Look around you.' : 'A carved bird!';
   shown('hint', true);
   clearTimeout(state.hinting);
@@ -459,6 +464,7 @@ function moved(dt) {
   const slows = voyage?.slows ?? 1;
   if (slows !== 1) [vx, vz, runs] = [vx * slows, vz * slows, false];
   if (sits.waits(!!(vx || vz), dt)) vx = vz = 0;
+  if (voyage?.gaze && !voyage.on) [vx, vz, runs] = voyage.gaze.halts(vx, vz, runs, dt);
   if (voyage?.on) return void voyage.moves(dt, vx * (runs ? DeckRun : DeckWalk), vz * (runs ? DeckRun : DeckWalk), jumped, body, state.high);
   if (state.wakes) {
     if (vx || vz || jumped) {
@@ -642,7 +648,7 @@ function stands() {
 
 function waves() {
   state.waves = (state.waves + 1) % 1000000;
-  $('hint').textContent = voyage?.on === 'raft' ? 'You point' : together.friends.size ? 'You wave' : 'You wave, though nobody is here to see it';
+  $('hint').textContent = together.friends.size ? 'You wave' : 'You wave, though nobody is here to see it';
   shown('hint', true);
   clearTimeout(state.hinting);
   state.hinting = setTimeout(() => shown('hint', false), 1400);
@@ -651,6 +657,7 @@ function waves() {
 together.hourSaid = (hour, before) => {
   if (!hour || !state.same || !state.walking || site?.isCommon || (site && voyage?.morning?.light && hour[1] === state.hourTurn)) return;
   if (hour[1] < state.hourTurn || (hour[1] === state.hourTurn && (!(before || (site && voyage && (!voyage.morning || voyage.morning.after))) || Math.abs(hour[0] - state.want) < 1e-4))) return;
+  if (voyage?.ownsTheHour && hour[1] === state.hourTurn) return void voyage.hearsTheHour(hour[0]);
   [state.want, state.hourTurn] = hour;
   $('hour').value = state.want;
 };
@@ -683,7 +690,7 @@ $('breath').addEventListener('change', (e) => {
   e.target.blur();
 });
 
-const walksFrom = (x, y) => x < innerWidth / 2 && (innerHeight <= innerWidth || y > innerHeight / 2);
+const walksFrom = (x, y) => walkingSide(x) && (innerHeight <= innerWidth || y > innerHeight / 2);
 const fingers = {
   all: new Map(),
   pair: null,
@@ -707,6 +714,7 @@ canvas.addEventListener('pointerdown', (e) => {
   shown('panel', false);
   const mouse = e.pointerType === 'mouse';
   const taken = voyage?.down({ id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp }, mouse);
+  if ((taken !== 'hand' || (voyage.morning?.rows && !mouse)) && !(mouse && voyage?.works)) voyage?.looks.presses(e.pointerId, document.pointerLockElement ? innerWidth / 2 : e.clientX, document.pointerLockElement ? innerHeight / 2 : e.clientY);
   if (taken) taken === 'hand' || fingers.down(e);
   else if (!mouse && state.tied?.thumb(e.clientX, true)) (state.thumbs ??= new Map()).set(e.pointerId, state.tied.thumb(e.clientX, false)), (e.clientX < innerWidth / 2 ? (state.stick ??= { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY }) : (state.look ??= { id: e.pointerId, x: e.clientX, y: e.clientY, from: performance.now(), far: 99 }));
   else if (mouse) {
@@ -724,15 +732,22 @@ canvas.addEventListener('pointerdown', (e) => {
   e.preventDefault();
 });
 addEventListener('pointermove', (e) => {
+  if (document.pointerLockElement) voyage?.looks.turned(Math.abs(e.movementX) + Math.abs(e.movementY));
+  else voyage?.looks.moves(e.pointerId, e.clientX, e.clientY);
   if (document.pointerLockElement) return turnBy(e.movementX, e.movementY, 0.0022);
   if (voyage?.drags(e.pointerId, e.clientX, e.clientY)) return;
   if (state.stick?.id === e.pointerId) Object.assign(state.stick, { x: e.clientX, y: e.clientY });
   if (state.look?.id !== e.pointerId) return;
-  turnBy(e.clientX - state.look.x, e.clientY - state.look.y, e.pointerType === 'mouse' ? 0.004 : 0.0062);
+  if (voyage?.gaze && e.pointerType !== 'mouse') {
+    state.rides = null;
+    voyage.gaze.turns(e.clientX - state.look.x, e.clientY - state.look.y, e.timeStamp - (state.look.moved ?? e.timeStamp - 16), e.clientX, (state.look.x0 ??= state.look.x));
+    state.look.moved = e.timeStamp;
+  } else turnBy(e.clientX - state.look.x, e.clientY - state.look.y, (e.pointerType === 'mouse' ? 0.004 : 0.0062) * follows());
   state.look.far += Math.abs(e.clientX - state.look.x) + Math.abs(e.clientY - state.look.y);
   Object.assign(state.look, { x: e.clientX, y: e.clientY });
 });
 const lifted = (e) => {
+  const pointed = voyage?.looks.lifts(e.pointerId);
   const thumb = state.thumbs?.get(e.pointerId);
   if (thumb) {
     state.thumbs.delete(e.pointerId);
@@ -748,7 +763,7 @@ const lifted = (e) => {
   }
   if (state.stick?.id === e.pointerId) state.stick = null;
   if (state.look?.id === e.pointerId) {
-    if (e.type === 'pointerup' && e.pointerType !== 'mouse' && state.look.far < 8 && performance.now() - state.look.from < 250 && !fingers.pair && !voyage?.tapped(e.clientX, e.clientY, e.timeStamp)) jumped = true;
+    if (!pointed && e.type === 'pointerup' && e.pointerType !== 'mouse' && state.look.far < 8 && performance.now() - state.look.from < 250 && !fingers.pair && !voyage?.tapped(e.clientX, e.clientY, e.timeStamp)) jumped = true;
     state.look = null;
   }
 };

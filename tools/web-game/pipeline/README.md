@@ -9,7 +9,7 @@ node tools/web-game/pipeline/browser.mjs           # a hidden browser, where the
 node tools/web-game/pipeline/checks.mjs            # the tests and the lint (1 min)
 node tools/web-game/pipeline/images.mjs build      # web-game-room and web-game-pages, tagged by commit
 node tools/web-game/pipeline/stands.mjs            # they stand behind the front of PUT-IT-UP.md, say their version, two players meet (3 s)
-node tools/web-game/pipeline/played.mjs <folder>   # sixteen scenes in hidden browsers against these images, five of them in the world everybody lands in, on a server set as the live one (6 min; --only beach,sea)
+node tools/web-game/pipeline/played.mjs <folder>   # nineteen scenes in hidden browsers against these images, five of them in the world everybody lands in, on a server set as the live one (8 min; --only beach,sea)
 node tools/web-game/pipeline/proof.mjs             # the server's updater put through fifteen trials (4 min; --quick; --browsers <folder>)
 node tools/web-game/site/try-older.mjs <folder> <an older checkout, its site made>   # a world kept by an older version is found again by this one (40 s)
 ```

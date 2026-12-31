@@ -1,4 +1,5 @@
 // The long mast at home, for whoever has come over the sea (the game's own thing between two): it lies above the beach, and whoever takes an end drags it to its two crutches by the dock, alone or with a friend at the other end. There it stays with a ribbon round it in the colour of each who carried it, the next raft's mast, beside a raft that has none yet, and whoever comes by the same link finds it there; another lies where the first did. What may be done is the rules' (LongMast.cs); who has which end is told by each page for itself, and where it lies by whoever had it last.
+import { kept } from './screen.js';
 import { Arms } from './arms.js';
 import { LongMast$ } from './crew.js';
 import { Who } from './friends.js';
@@ -6,14 +7,15 @@ import { Pose } from './frames.js';
 import { Ring } from './ring.js';
 
 export const Lies = [[1322.4, 854.4], [1326, 851.9]], Built = [1313.4, 882.6], Crutch = [1317, 879.4], Lie = [-0.6, 0.8], Most = 10;
-const Past = [1318.4, 869], ByTheRack = [1320.6, 876.8], Shows = 95, Wide = 0.05, High = 0.86, Hand = 1.18, Wood = [0.24, 0.15, 0.077], Pole = [0.3, 0.2, 0.11], Rests = 0.7, Walks = 45, Cheers = 7, Returns = 300, xy = ([x, z]) => ({ x, y: z }), flat = ({ x, y }) => [x, y], far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const Insists = 20, Caught = 4, Budges = 0.7;
+const Past = [1318.4, 869], Round = [1320.9, 876.2], Shows = 95, Wide = 0.05, High = 0.86, Hand = 1.18, Wood = [0.24, 0.15, 0.077], Pole = [0.3, 0.2, 0.11], Rests = 0.7, Walks = 45, Cheers = 7, Returns = 300, xy = ([x, z]) => ({ x, y: z }), flat = ({ x, y }) => [x, y], far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const Still = { axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 
 export const isMast = (v) => Array.isArray(v) && v.length === 7 && v.every((n) => Number.isInteger(n) && Math.abs(n) < 4e5) && v[0] >= 0 && v[1] >= 0 && v[1] <= 2 && v[2] >= 0;
 
 export class LongMast {
   constructor(voyage, place) {
-    Object.assign(this, { voyage, place, laid: [], round: 0, ends: Lies.map((e) => [...e]), stamp: 0, end: 0, waits: 0, cheer: 0, mates: [], arms: null, spot: Crutch });
+    Object.assign(this, { shownFor: 0, voyage, place, laid: [], round: 0, ends: Lies.map((e) => [...e]), stamp: 0, end: 0, waits: 0, cheer: 0, mates: [], arms: null, spot: Crutch });
   }
 
   get ring() {
@@ -87,6 +89,7 @@ export class LongMast {
     this.goes(dt);
     const { state } = this.voyage.page, afoot = !this.voyage.on && this.place.body.stands !== undefined, mate = this.mates.find((m) => m.end !== this.end), other = this.end ? 2 - this.end : 0;
     if (this.held && (!afoot || this.place.body.swims)) this.lets();
+    this.caught(dt);
     if (this.held) {
       this.pace = LongMast$.Pace(!mate);
       if (mate) {
@@ -115,6 +118,15 @@ export class LongMast {
     this.voyage.told_ = -9;
   }
 
+  caught(dt) {
+    const { state } = this.voyage.page, pushes = this.held && !!state.stick;
+    if (!pushes || !this.caughtAt || far(this.at, this.caughtAt) > Budges) return void Object.assign(this, { caughtAt: pushes ? this.at : null, caughtFor: 0 });
+    this.caughtFor += dt;
+    if (this.caughtFor < Caught) return;
+    Object.assign(this, { caughtAt: null, caughtFor: 0 });
+    this.voyage.says('The mast is caught on something. Go round, or <b>let go</b> and take it again.', 6);
+  }
+
   goes(dt) {
     const { voyage: v } = this;
     if (this.cheer > Cheers - 2.4 && !v.ownWay && !v.on) {
@@ -130,7 +142,7 @@ export class LongMast {
       this.walking = 0;
       return;
     }
-    this.walksRound(dt, free ? this.ends[free.e - 1] : this.at[1] < Past[1] - 1 ? Past : this.at[1] < ByTheRack[1] - 0.6 ? ByTheRack : Crutch);
+    this.walksRound(dt, free ? this.ends[free.e - 1] : this.at[1] < Past[1] - 1 ? Past : this.at[1] < Round[1] - 0.8 ? Round : Crutch);
   }
 
   walksRound(dt, [x, z]) {
@@ -185,9 +197,10 @@ export class LongMast {
   signs(afoot) {
     const { morning: m } = this.voyage, screen = (p) => this.voyage.shownAt(p), rim = (p, near) => {
       if (p[0] >= 1e8) return near ? [innerWidth / 2, innerHeight - 120] : null;
-      return [Math.max(46, Math.min(innerWidth - 46, p[0])), Math.max(84, Math.min(innerHeight - 46, p[1]))];
+      return kept(p);
     };
-    this.signAt = null;
+    this.signAt = this.dropAt = null;
+    if (!this.held) this.ring.offers(null);
     const touch = this.voyage.page.touch, free = this.held ? null : this.free(), beside = this.held || (free && LongMast$.Reaches(xy(this.at), xy(this.ends[free.e - 1])));
     if (!afoot && this.showing) {
       this.showing = false;
@@ -196,6 +209,8 @@ export class LongMast {
     if (!afoot || (m && !beside && (m.greets >= 0 || (m.met && !m.done && m.met.t < 7)))) return;
     if (this.held) {
       const p = screen([Crutch[0], this.high(...Crutch, 1.1), Crutch[1]]);
+      this.dropAt = touch ? kept([innerWidth / 2, innerHeight]) : null;
+      this.ring.offers(this.dropAt, 'drops');
       this.restAt = p[0] < 1e8 ? rim(p) : rim([this.turnsRight(Crutch) ? 1e4 : -1e4, innerHeight / 2]);
       return void this.ring.on(this.restAt, 'rests');
     }
@@ -206,6 +221,12 @@ export class LongMast {
     }
     const end = this.ends[free.e - 1], near = LongMast$.Reaches(xy(this.at), xy(end)), p = screen([end[0], this.high(...end, 0.15), end[1]]);
     const at = near ? rim(p, true) : p[0] < 1e8 && p[0] > 0 && p[0] < innerWidth ? rim(p) : rim([this.turnsRight(end) ? 1e4 : -1e4, innerHeight / 2]);
+    const inView = p[0] > 0 && p[0] < innerWidth;
+    this.shownFor = near ? 0 : this.shownFor + this.voyage.real;
+    if (this.shownFor > Insists && !inView) {
+      if (this.showing) this.ring.on(null);
+      return void (this.showing = false);
+    }
     Object.assign(this, { signAt: at, showing: true });
     this.ring.on(at, near ? (touch ? 'finger' : 'mouse') : 'pole');
   }
@@ -217,7 +238,7 @@ export class LongMast {
 
   pressed(t, mouse) {
     if (this.voyage.on) return false;
-    if (this.held) return mouse ? this.tapped(t.x, t.y) : false;
+    if (this.held) return this.dropAt && Math.hypot(t.x - this.dropAt[0], t.y - this.dropAt[1]) < 44 ? this.lets() : mouse ? this.tapped(t.x, t.y) : false;
     const at = globalThis.document?.pointerLockElement ? [innerWidth / 2, innerHeight / 2] : [t.x, t.y], free = this.signAt && this.free();
     if (!free) return false;
     const near = LongMast$.Reaches(xy(this.at), xy(this.ends[free.e - 1])), off = Math.hypot(at[0] - this.signAt[0], at[1] - this.signAt[1]);

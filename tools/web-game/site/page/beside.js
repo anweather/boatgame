@@ -1,7 +1,7 @@
 // What stands over the picture when one is beside somebody with a mind: the game's round mark on them, three short things to do or say by one's thumb and one's own words under them, and, where the town has no lettering of its own (at sea), their line by their head; and three small dots over whoever is thinking of an answer. Plain buttons, no window, nothing that stays when nobody is near. It is told what to show and says what was pressed.
-const Icons = {
+export const Icons = {
   meets: '<path d="M-11 -8.5H11V5H1L-5 11V5H-11Z"/><circle cx="-5" cy="-1.7" r="1.3" class="full"/><circle cx="0" cy="-1.7" r="1.3" class="full"/><circle cx="5" cy="-1.7" r="1.3" class="full"/>',
-  gives: '<circle cx="0" cy="-5" r="4" class="full"/><path d="M-10 2Q-7 9 0 9T10 2"/>',
+  gives: '<path class="full" d="M-13 0H-5V8H-13Z"/><path d="M-9 0V8M-9 0Q-13 -5 -12 -1M-9 0Q-5 -5 -6 -1"/><path class="pushes" d="M-3 4H3M0.5 1L3.5 4L0.5 7"/><circle cx="9" cy="-5" r="2.9"/><path d="M9 -2V5M9 5L6.5 11M9 5L11.5 11M9 0L5 2"/>',
   do: '<path d="M-6 9V-1M-6 -1L-8 -5M-3 -1V-9M0 -1V-10M3 -1V-9M6 1V-6M-6 9H6V1"/>',
   say: '<path d="M-9 -7H9V4H-1L-5 9V4H-9Z"/>',
   leave: '<path d="M-9 0H7M2 -5L7 0L2 5"/>',
@@ -86,6 +86,7 @@ export class Beside {
     const key = (i) => (this.touch ? '' : `<kbd>${i + 1}</kbd>`), rows = offers.map((o, i) => {
       const b = make('button', { type: 'button', innerHTML: `${svg(o.do === 'leave' ? 'leave' : o.do === 'say' ? 'say' : 'do')}<span></span>${key(i)}` });
       b.querySelector('span').textContent = o.say;
+      if (o.do === 'leave') b.classList.add('leave'), b.setAttribute('aria-label', o.say);
       b.classList.toggle('deed', o.do !== 'say' && o.do !== 'leave');
       b.addEventListener('click', () => this.picks(i));
       return b;

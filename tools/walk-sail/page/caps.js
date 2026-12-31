@@ -1,4 +1,5 @@
 // The lamp line at the landing of the town in the caps, the thing between two there (ports.js asks for this once somebody is on the way). A heap of dark lanterns stands up the street; one hauls the line down at its post and another hangs a lantern on it, and as the line runs up the lantern lights, in the colours of who hung it and who hauled. It stays for whoever comes by the same link. What may be done is the rules' (LampLine.cs).
+import { kept, rimmed } from './screen.js';
 import { Arms } from './arms.js';
 import { LampLine$ } from './crew.js';
 import { dyeOf } from './dyes.js';
@@ -67,7 +68,7 @@ export class LampLine extends LongMast {
     const { voyage: v } = this;
     this.glance -= dt;
     if (this.cheer > Cheers - 4) this.looksAt(dt, this.lineHigh(0.5) - 0.3);
-    else if (this.glance > 0 && !this.walking) this.looksAt(dt, this.hauls ? this.lineHigh(0.5) - 0.8 : this.ground(Hook) + 1.6);
+    else if (this.glance > 0 && !this.walking) this.looksAt(dt, this.hauls ? this.lineHigh(0.5) - 0.8 : this.up ? this.lineHigh(0.5) - 0.3 : this.ground(Hook) + 1.6);
     if (!this.walking) return;
     this.walking -= dt;
     const { wants } = this, to = wants.at, there = this.near(wants) && far(this.at, to) < 1.7;
@@ -88,7 +89,7 @@ export class LampLine extends LongMast {
   }
 
   get wants() {
-    if (!this.has) return (this.mates.some((m) => m.has) && !this.hauler) || this.forHer > 0 ? { at: Posts[0], does: 'hauls_', mark: 'hauls' } : { at: Heap, does: 'takes', mark: 'lamp' };
+    if (!this.has) return (this.mates.some((m) => m.has) && !this.hauler) || this.forHer > 0 || this.beckons ? { at: Posts[0], does: 'hauls_', mark: 'hauls' } : { at: Heap, does: 'takes', mark: 'lamp' };
     if (this.down >= LampLine$.Holds) return { at: Hook, does: 'hangs', mark: 'hangs' };
     return { at: Posts[0], does: 'hauls_', mark: 'hauls' };
   }
@@ -100,13 +101,13 @@ export class LampLine extends LongMast {
   signs(afoot) {
     const { voyage: v } = this, wants = this.wants, { at, does, mark } = wants, near = this.near(wants), away = far(this.at, at);
     this.signAt = null;
-    if (!afoot || this.hauls && !this.has || away > Shows || (this.done && !this.has && away > 7)) {
+    if (!afoot || this.hauls && !this.has || away > Shows || (this.done && !this.has && !this.beckons && away > 7)) {
       if (this.showing) this.ring.on(null);
       this.showing = false;
       return;
     }
-    const high = does === 'takes' ? 0.5 : does === 'hauls_' ? 1.35 : this.lineHigh(0.5) - this.ground(Hook) - 0.1, p = v.shownAt([at[0], this.ground(at) + high, at[1]]), side = this.turnsRight(at) ? innerWidth - 46 : 46;
-    this.signAt = p[0] < 1e8 && p[0] > 0 && p[0] < innerWidth ? [Math.max(46, Math.min(innerWidth - 46, p[0])), Math.max(84, Math.min(innerHeight - 60, p[1]))] : near ? [innerWidth / 2, innerHeight * 0.6] : [side, innerHeight / 2];
+    const high = does === 'takes' ? 0.5 : does === 'hauls_' ? 1.35 : this.lineHigh(0.5) - this.ground(Hook) - 0.1, p = v.shownAt([at[0], this.ground(at) + high, at[1]]), right = this.turnsRight(at);
+    this.signAt = p[0] < 1e8 && p[0] > 0 && p[0] < innerWidth ? kept(p) : near ? [innerWidth / 2, innerHeight * 0.6] : rimmed(right, innerHeight / 2);
     this.showing = true;
     this.ring.on(this.signAt, near && does === 'takes' ? (v.page.touch ? 'finger' : 'mouse') : mark);
   }

@@ -1,7 +1,7 @@
-// Who keeps the game's own people when several play: one page moves each of them for all, and the others show them where it says they are. Whoever takes one along keeps them; one who is left where nobody of their page is goes to a page that is there; and when a keeper is not heard of, the next takes them up as they stood, by the same rule on every page. Besides that it carries what one of them says to a player to the others near by, whom it was said to if somebody was talking with them, and what a player asks of one whom another keeps. It knows nothing of what they want.
+// Who keeps the game's own people when several play: one page moves each of them for all, and the others show them where it says they are. Whoever takes one along keeps them; one who is left where nobody of their page is goes to a page that is there; and when a keeper is not heard of, the next takes them up as they stood, by the same rule on every page. Besides that it carries what one of them says to a player to the others near by, whom it was said to if somebody was talking with them, what a player asks of one whom another keeps, and whom somebody is walking up to, so that he waits for them whoever keeps him, but no longer than a while (Patience). It knows nothing of what they want.
 import { packed, Told, unpacked } from './folk.js';
 
-export const Quiet = 3.6, Listens = 3, Apart = 1;
+export const Quiet = 3.6, Listens = 3, Apart = 1, Patience = 12;
 export const beats = (a, b) => a.term - b.term || a.age - b.age || b.me - a.me;
 
 export function heirOf(state, all) {
@@ -11,7 +11,7 @@ export function heirOf(state, all) {
 
 export class Keeping {
   constructor(voyage, hands, places) {
-    Object.assign(this, { voyage, hands, places, clock: 0, heardAs: new Map(), events: [], asks: null, n: 1 + Math.floor(Math.random() * 1e6), talkers: [], onSaid: () => {}, onAsked: () => {} });
+    Object.assign(this, { voyage, hands, places, clock: 0, heardAs: new Map(), events: [], asks: null, n: 1 + Math.floor(Math.random() * 1e6), talkers: [], comers: new Map(), onSaid: () => {}, onAsked: () => {} });
   }
 
   others() {
@@ -29,6 +29,7 @@ export class Keeping {
     this.clock += dt;
     const all = this.others(), here = [this.own, ...all];
     this.talkers = all.filter((o) => o.folk?.m);
+    this.comers = new Map(all.filter((o) => o.folk?.c).map((o) => [o.peer, { id: o.folk.c, since: this.comers.get(o.peer)?.id === o.folk.c ? this.comers.get(o.peer).since : this.clock }]));
     for (const h of this.hands) this.settles(h, dt, all, here);
     for (const o of all) if (o.folk) this.hears(o);
   }
@@ -61,9 +62,9 @@ export class Keeping {
     return h.on ? v.on === 'raft' && h.raft === v.raft : h.far() < 30;
   }
 
-  tells(meets) {
+  tells(meets, comes = null) {
     const h = this.hands.filter((o) => o.mine && o.ready).map((o) => packed(o.state()));
-    return { h, ...(meets ? { m: meets } : {}), ...(this.events.length ? { e: this.events } : {}), ...(this.asks ? { o: this.asks } : {}) };
+    return { h, ...(meets ? { m: meets } : {}), ...(comes ? { c: comes } : {}), ...(this.events.length ? { e: this.events } : {}), ...(this.asks ? { o: this.asks } : {}) };
   }
 
   says(id, deed, thing, yaw, text) {
@@ -78,6 +79,10 @@ export class Keeping {
 
   talkersTo(id) {
     return this.talkers.filter((o) => o.folk.m === id).map((o) => o.peer);
+  }
+
+  comersTo(id) {
+    return [...this.comers].filter(([, c]) => c.id === id && this.clock - c.since < Patience).map(([peer]) => peer);
   }
 
   hears({ me, peer, folk }) {

@@ -1,4 +1,4 @@
-// Two phones for two people who cannot hold one: each sees its screen as a picture and does what a file of deeds says, together over the real room server, from the first screen to the question in the village. Time stands still for both while either of them thinks, and passes for both alike; the seconds in between are passed step by step and only the last is drawn. The second phone opens when the first has sent its link, by whatever way it found. Usage: node tools/web-game/site/strangers.mjs <folder> [--site <a made site kept aside, in place of out/>] [--oar stays (the oar that stays where it is left)] [--whole (both begin on their feet beside the whole raft)] [--alone (each plays a game of their own, and the other's time is their own too)] [--minds <folder> (the people with minds are asked there: ../minds/answers.mjs; time stands still for whoever waits longer than a second)] [--home (both begin on home's dock beside the raft with her new mast, somebody there greeted, the long mast laid)] [--been (with it: come home from the town in the caps, so that the wind blows for the mountain)] [--twice (with --home: come home from the mountain, so that it blows out along the salt barges' lane)] [--off (with it: both aboard, half way to the Smoking Mountain)] [--ashore (with --off: both on its mole)] [--salt (with --off: the White Salt City in the mountain's place)] [--caps (with --off: to the town in the caps instead, with Rar aboard, and Zer has told whose the amber lantern is)] (it stays open two hours; an empty file <folder>/stop ends it). Each hand asks by: node tools/web-game/site/strangers.mjs <folder> <1 or 2> '<deed>' and is answered when the time it asked for has passed; see.png in its own folder is its screen. A deed: { "tap": [x, y], "times": 2, "type": "words", "down": { "1": [x, y] }, "move": { "1": [x, y] }, "up": [1], "ms": 1500 }, or { "tomorrow": true }: the phone is put away, the server is ended and begun again, and a day later (for two together: when both have put theirs away) the plain address is opened on the same phone. What was done when is kept in <folder>/story.jsonl.
+// Two phones for two people who cannot hold one: each sees its screen as a picture and does what a file of deeds says, together over the real room server, from the first screen to the question in the village. Time stands still for both while either of them thinks, and passes for both alike; the seconds in between are passed step by step and only the last is drawn. The second phone opens when the first has sent its link, by whatever way it found. Usage: node tools/web-game/site/strangers.mjs <folder> [--site <a made site kept aside, in place of out/>] [--oar stays (the oar that stays where it is left)] [--whole (both begin on their feet beside the whole raft)] [--alone (each plays a game of their own, and the other's time is their own too)] [--minds <folder> (the people with minds are asked there: ../minds/answers.mjs; time stands still for whoever waits longer than a second)] [--home (both begin on home's dock beside the raft with her new mast, somebody there greeted, the long mast laid)] [--been (with it: come home from the town in the caps, so that the wind blows for the mountain)] [--twice (with --home: come home from the mountain, so that it blows out along the salt barges' lane)] [--off (with it: both aboard, half way to the Smoking Mountain)] [--ashore (with --off: both on its mole)] [--salt (with --off: the White Salt City in the mountain's place)] [--caps (with --off: to the town in the caps instead, with Rar aboard, and Zer has told whose the amber lantern is)] [--knows <who>:<what>:<thing>,... (what one has done with whom before, as rows of minds/memory.js: loth:heard:foot)] [--walks (with --home --alone: a trial of the view and the walk alone: first from the beach to Loth, 27 m off and behind one's shoulder; then, after the deed { "next": true }, from the raft at the dock's head to the dock's land end; walks.json in its own folder counts the seconds, how far the view was turned and how often it went astray)] (it stays open two hours; an empty file <folder>/stop ends it). Each hand asks by: node tools/web-game/site/strangers.mjs <folder> <1 or 2> '<deed>' and is answered when the time it asked for has passed; see.png in its own folder is its screen. A deed: { "tap": [x, y], "times": 2, "type": "words", "down": { "1": [x, y] }, "move": { "1": [x, y] }, "up": [1], "ms": 1500 }, or { "tomorrow": true }: the phone is put away, the server is ended and begun again, and a day later (for two together: when both have put theirs away) the plain address is opened on the same phone. What was done when is kept in <folder>/story.jsonl.
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
@@ -40,6 +40,8 @@ const { chromium } = createRequire(import.meta.url)('playwright'), heard = new H
 }, port = await begins(0), road = await laid(port, { late: 40, more: 20 });
 await heard.begins();
 const site = await served(args.includes('--site') ? resolve(args[args.indexOf('--site') + 1]) : undefined, 0, undefined, port, road.port), browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+
+const Goals = [[1315.1, 878.6], [1324.4, 872.9]], around = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 class Phone {
   constructor(name) {
@@ -116,8 +118,8 @@ class Phone {
   takes(deed) {
     const { fingers } = this, moves = Object.entries(deed.move ?? {}), puts = (id, at, type) => async () => {
       if (at) fingers.set(id, at);
-      else fingers.delete(id);
-      await this.touches(type, [...fingers.keys()]);
+      await this.touches(type, at ? [...fingers.keys()] : [id]);
+      if (!at) fingers.delete(id);
     };
     this.up = (deed.up ?? []).map(String);
     this.todo = [];
@@ -155,12 +157,13 @@ class Phone {
     at('done');
     this.played += Step;
     this.owes -= Step;
+    if (this.walk && this.played % (5 * Step) === 0) await this.walks();
   }
 
   async sees() {
     for (const id of this.up.filter((i) => this.fingers.has(i))) {
+      await this.touches('touchEnd', [id]);
       this.fingers.delete(id);
-      await this.touches('touchEnd', [...this.fingers.keys()]);
     }
     this.up = [];
     await this.page.screenshot({ path: join(this.own, 'see.png'), timeout: 60000 });
@@ -207,7 +210,7 @@ class Phone {
         for (const row of [['zer', 'met', ''], ['zer', 'granted', 'company'], ['zer', 'heard', 'zers'], ['rar', 'met', ''], ['rar', 'granted', 'verse']]) v.minds.adds(...row);
         v.minds.hand.keeps(3, v.me);
         v.minds.hand.boards();
-      }, [Far, args.includes('--caps') && first]);
+      }, [Far, args.includes('--caps') && (first || alone)]);
       for (let i = 0; i < 80 && (await this.page.evaluate((key) => window.walk.key !== key || !window.walk.life, Far.key)); i++) await steps(6), await wait(250);
       if (args.includes('--ashore')) await this.page.evaluate(([first, { key, yaw, stands }]) => {
         const { voyage: v, state } = window.walk, h = v.crossing.home.dockHead, m = v.headOf(key), { body } = v.here;
@@ -218,6 +221,7 @@ class Phone {
         Object.assign(state, { high: body.at[1], yaw: 0, pitch: 0.03, climb: null });
       }, [first, Far]);
       if (args.includes('--ashore')) await steps(6), await this.page.evaluate(() => window.walk.voyage.moors());
+      await this.knows();
       this.stood = true;
       return void (await this.step(true));
     }
@@ -230,9 +234,51 @@ class Phone {
       v.mast.done = !alone;
       Object.assign(state, { high: body.at[1], yaw: alone ? -1.7 : Math.PI / 2, pitch: 0, climb: null });
     }, [first, alone]);
+    await this.knows();
     this.stood = true;
+    if (args.includes('--walks')) await this.sets(0);
     await steps(4);
     await this.step(true);
+  }
+
+  async sets(n) {
+    this.walk = { n, from: this.played, turned: 0, astray: 0, near: false, was: null, done: false, reached: null };
+    await this.page.evaluate(([n, to]) => {
+      const { voyage: v, state } = window.walk, { body } = v.here, [x, z] = v.frame.here(...v.crossing.home.dockHead), m = v.minds;
+      m.hold.triesAt = 1e9;
+      m.ends();
+      if (n === 0) {
+        body.set(1296, undefined, 898);
+        if (v.on) v.leaves([...body.at]);
+        return void Object.assign(state, { high: body.at[1], yaw: Math.atan2(to[0] - 1296, to[1] - 898) + 2.1, pitch: 0, climb: null });
+      }
+      const [a, b] = v.crossing.home.dockHead, s = v.crossing.home.seaWay;
+      v.worker.postMessage({ castOff: true, puts: [a + s[0] * 2.6, b + s[1] * 2.6, 80] });
+      v.boards(v.pose.out([0.3, 0.02, 0]), [0.3, 0.02, 0]);
+      Object.assign(v, { climb: null, arrived: true });
+      state.yaw = Math.atan2(to[0] - x, to[1] - z) + 2.4;
+      setTimeout(() => v.moors(), 300);
+    }, [n, Goals[n]]);
+  }
+
+  async walks() {
+    const { walk: w } = this;
+    if (!w || w.done) return;
+    const [at, yaw, on, goal] = await this.page.evaluate(([n, to]) => {
+      const { voyage: v, state, body } = window.walk, l = v.minds.who('loth');
+      return [v.on ? v.feet() : [...body.at], state.yaw, v.on, n === 0 ? [(l.at ?? l.spot)[0], (l.at ?? l.spot)[2]] : to];
+    }, [w.n, Goals[w.n]]), off = Math.abs(around(Math.atan2(goal[0] - at[0], goal[1] - at[2]) - yaw)), far = Math.hypot(goal[0] - at[0], goal[1] - at[2]);
+    if (w.was !== null) w.turned += Math.abs(around(yaw - w.was));
+    w.was = yaw;
+    if (off < 0.5) w.near = true;
+    else if (off > 1.1 && w.near) (w.near = false), w.astray++;
+    if (far < (w.n ? 2.5 : 3) && !on && (w.n || off < 0.7)) Object.assign(w, { done: true, reached: this.played });
+    writeFileSync(join(this.own, `walks-${w.n}.json`), JSON.stringify({ walk: w.n, reached: w.done, seconds: Math.round((this.played - w.from) / 100) / 10, turned: Math.round(w.turned * 57), astray: w.astray, far: Math.round(far * 10) / 10, deeds: this.n }));
+  }
+
+  async knows() {
+    const rows = args.includes('--knows') ? args[args.indexOf('--knows') + 1].split(',').map((r) => r.split(':')) : [];
+    await this.page.evaluate((rows) => rows.forEach(([who, what, thing = '']) => window.walk.voyage.minds?.adds(who, what, thing)), rows);
   }
 
   async stands() {
@@ -261,7 +307,7 @@ class Phone {
     }).catch(() => null);
     appendFileSync(join(folder, 'story.jsonl'), `${JSON.stringify({ who: this.name, n: this.n, played: this.played / 1000, deed: this.deed, is, errors: this.errors.splice(0) })}\n`);
     this.busy = false;
-    writeFileSync(join(this.own, 'done.json'), JSON.stringify({ deed: this.n, seconds: Math.round(this.played / 1000), ...(trouble ? { trouble } : {}) }));
+    writeFileSync(join(this.own, 'done.json'), JSON.stringify({ deed: this.n, seconds: Math.round(this.played / 1000), ...(this.walk ? { there: this.walk.done } : {}), ...(trouble ? { trouble } : {}) }));
   }
 }
 
@@ -298,6 +344,7 @@ while (Date.now() < end && !existsSync(join(folder, 'stop'))) {
         await tomorrow([p]);
         continue;
       }
+      if (p.deed.next && p.walk && p.walk.n < 1) await p.sets(p.walk.n + 1);
       p.takes(p.deed);
     } catch (e) {
       await p.answers(e.message.slice(0, 200));
