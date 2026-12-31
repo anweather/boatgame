@@ -1,9 +1,9 @@
 // The list of deeds: what somebody could do at this moment (dealt) and what the player could do next (mayDo), made by the game from what is there; and the gate every answer passes (passes): a deed that was not dealt, a line that is too long or says what nobody here says, is refused, and the three things by the player's thumb are put right. No mind does anything that is not made here. No browser, no server.
 export const Deeds = ['walk', 'look', 'point', 'take', 'give', 'haul', 'row', 'sit', 'wait', 'come', 'stay', 'say', 'nothing'];
-export const Does = ['say', 'come', 'stay', 'haul', 'give', 'sit', 'row', 'point', 'leave'];
+export const Does = ['say', 'come', 'stay', 'haul', 'give', 'sit', 'row', 'board', 'point', 'leave'];
 export const Words = 12, Letters = 90, Label = 34, Typed = 200;
 const Never = /\b(assistant|language model|chatbot|as an? ai|claude|anthropic|openai|gpt|prompt|quests?|side quest|level up|xp|hit ?points|game master|npc|happy to help|glad to help|how can i (help|assist)|feel free|certainly|absolutely|great question|sorry to hear|password|https?|www)\b|[<>{}[\]@#*_=\\|]|\d{3,}/i;
-const Beside = { come: 'Come with me.', stay: 'Wait here.', leave: 'Not now.', sit: 'Sit down here', row: 'You steer.', haul: { mast: 'Take an end', line: 'Haul the line' }, give: { coconut: 'Give the coconut', driftwood: 'Give the driftwood' }, point: { home: 'Point at the smoke', caps: 'Point at the red caps', cay: 'Point at the cay', mast: 'Point at the mast', line: 'Point at the line', raft: 'Point at the raft', dock: 'Point at the dock', sea: 'Point out to sea', seat: 'Point at the seat' } };
+const Beside = { board: 'To the raft', come: 'Come with me.', stay: 'Wait here.', leave: 'Not now.', sit: 'Sit down here', row: 'You steer.', haul: { mast: 'Take an end', line: 'Haul the line' }, give: { coconut: 'Give the coconut', driftwood: 'Give the driftwood' }, point: { home: 'Point at the smoke', caps: 'Point at the red caps', cay: 'Point at the cay', mast: 'Point at the mast', line: 'Point at the line', raft: 'Point at the raft', dock: 'Point at the dock', sea: 'Point out to sea', seat: 'Point at the seat' } };
 
 export const wordsIn = (text) => text.split(/\s+/).filter(Boolean).length;
 export const cleaned = (text, most) => String(text ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, ' ').replace(/[\u2013\u2014]/g, ', ').replace(/\s+/g, ' ').trim().slice(0, most);
@@ -43,6 +43,7 @@ export function mayDo(m, world) {
   if (crew && !m.afloat && m.near?.includes('mast')) put('haul', 'mast', 'take one end of the long mast with you');
   if (!crew && m.near?.includes('mast') && m.want && world.wantOf(m.who, m.want.id)?.kind === 'raised') put('haul', 'mast', 'go and take an end of the long mast (somebody else will take the other)');
   if (crew && !m.afloat && m.near?.includes('line')) put('haul', 'line', 'have you haul the line down, to hang a lantern themselves');
+  if (crew && !m.afloat && m.comes && m.near?.includes('raft')) put('board', 'raft', 'go aboard the raft with you');
   if (crew && m.afloat && m.sail === 'up') put('row', m.steers ? 'back' : 'oar', m.steers ? 'take the steering oar back from you' : 'have you take the steering oar');
   if (!m.afloat && !m.together) put('sit', '', 'sit down with you for a while');
   const said = (m.talk ?? []).map(([, text]) => text.toLowerCase()).join(' ');

@@ -55,3 +55,20 @@ he comes over from the front; they point at the person they send one to; what on
 - "Best moment: walking up to Sukir at sunset and hearing 'It is evening. The mast is still up.' with their arms folded. That was a person with a grievance, not a quest dispenser."
 
 **Changed after it:** whom somebody points out has their mark at the picture's edge until one has been there, and a tap goes there; with Sukir "Take an end" is one of the three things; Rar has a verse for whoever asks; a mind knows in a line who the others are; the way with the mast leads round the drying racks.
+
+## Round four: the same, but asked to get to know Rar first
+
+**First.** Sat down with Rar, heard of the brother, carried three masts, was told off by Sukir, wished to sail and never found the way on to the raft.
+- "Best moment: 'My brother went there. He stayed.' A plain line from a man who had only said 'Mm', and it gave me a reason to go."
+- "'Do you miss him? We can go and find him together.' got 'Ask me on the water.' It dodges, but it fits him."
+- Of use, or in the way? "Carrying it with him in front of me was the one time he felt like company. He didn't do too much. The problem was the opposite: he disappears." "He is something you fetch more than someone who is with you."
+- "The raft promise never paid off." "'Get in. Sit low.' was the worst moment for clarity." "I never learned what the caps are."
+- Of Sukir, who said "Not level. Again." of a mast that lay well: "Sukir's chore." (He had not been told that it lay there. He is now.)
+
+**Second.** Traded verses with Rar, asked Niloth about him, carried the mast, fell off the dock.
+- "They answered what I actually typed." To a verse of the stranger's own: "Fair line. I carve baskets. They never hold fish." "That answered both questions."
+- "Best: 'True. Finished means done with it.' It came as a straight answer to something I typed, built on gossip I'd picked up from someone else." Second best: Niloth's "Go on, then. He will hum at you."
+- "He never crowded me or did the job for me." "'Mm.' wears thin fast." "Tapping Rar himself did nothing."
+
+**Changed after it:** who has carried the mast with one stays with one from then on; "To the raft" is one of the three things and one tap goes aboard; a tap on the person is as good as on the mark; the mind is told what lies on the crutches and hangs on the line, and that somebody who is offered
+what they want takes it; "the red caps", never "the caps".

@@ -118,7 +118,7 @@ export class Hand {
     const { walker: w, job } = this;
     if (job && this[`${job.does}s_`]) return this[`${job.does}s_`](dt, job);
     if (this.comes && (v.on !== 'sea')) return this.follows(dt);
-    if (!this.comes && !this.sits && !job) {
+    if (!this.comes && !this.sits && !job && !(this.minds_().talks && this.far() < 6)) {
       if (w.walks(this.seat.at, Pace, dt, 0.4)) this.sits = true;
       return;
     }

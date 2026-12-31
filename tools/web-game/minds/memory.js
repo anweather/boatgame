@@ -51,8 +51,14 @@ export class Memory {
   }
 
   tells(who, me, world, now) {
-    const lines = this.of(who).map((r) => {
-      const one = r[0] === me ? 'The player' : 'Another visitor', when = whenOf(r[4], now);
+    const same = new Map();
+    for (const r of this.of(who)) {
+      const key = `${r[0] === me} ${r[2]} ${r[3]}`, n = (same.get(key)?.n ?? 0) + 1;
+      same.delete(key);
+      same.set(key, { r, n });
+    }
+    const lines = [...same.values()].map(({ r, n }) => {
+      const one = r[0] === me ? 'The player' : 'Another visitor', when = n > 1 ? `${n === 2 ? 'twice' : `${n} times`}, last ${whenOf(r[4], now)}` : whenOf(r[4], now);
       return r[2] === 'granted' ? `${one} did what you had wished for (${world.wantOf(who, r[3]).asks}), ${when}.` : `${one} ${Told[r[2]](r[3], world)}, ${when}.`;
     });
     const worn = this.worn[who] ?? 0;

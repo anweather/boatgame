@@ -1023,6 +1023,7 @@ export class Voyage {
 
   tapped(x, y, at) {
     if (!this.on && this.thing?.held) return this.thing.tapped(x, y);
+    if (!this.works && this.minds?.tappedOn(x, y)) return true;
     if (!this.on && !this.morning?.carries && this.wavesTo(x, y)) return true;
     if (!this.on) return this.morning?.asked(), false;
     if (this.on !== 'raft') return false;

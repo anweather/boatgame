@@ -77,10 +77,11 @@ export class Scripted {
     if (what === 'asked stay') return does('stay', '', picks(l.stays, n));
     if (what === 'asked steer') return does('row', 'oar', l.oar);
     if (what === 'asked back') return does('sit', '', l.back);
+    if (what === 'asked board') return does('look', 'raft', picks(l.boards, n));
     if (what === 'asked mast' && m.is !== 'crew') return does('point', 'mast', want?.asks ?? '');
     if (what === 'asked mast' || what === 'has mast') return does('haul', 'mast', can('haul', 'mast') ? (n % 2 ? l.lifts : l.mast) : '');
     if (what === 'asked line' || what === 'has lantern') return does('haul', 'line', n % 2 ? '' : (l.lifts ?? ''));
-    if (what === 'mast lies') return can('walk', 'raft') && m.is === 'crew' && !m.comes ? does('walk', 'raft', l.laid) : does('look', 'you', l.laid);
+    if (what === 'mast lies') return m.is === 'crew' && !m.comes ? does('come', '', l.laid) : does('look', 'you', l.laid);
     if (what === 'swims') return does('wait', '');
     if (what === 'pulled') return does('look', 'you', l.pulls);
     if (what === 'aboard') return does('sit', '', picks(l.aboard, n));
@@ -94,13 +95,14 @@ export class Scripted {
 
   idles(m, p, l, n, can, does, want) {
     if (m.afloat) return n % 5 === 2 ? does('say', '', picks(l.sea, Math.floor(n / 5))) : n % 5 === 4 && want ? this.shows(want, does, '') : m.sits ? does('nothing') : does('sit');
-    if (want && n % 4 === 1) return this.shows(want, does, '');
+    if (want && n % 4 === 1) return this.shows(want, does, m.comes && want.kind === 'taken' ? want.asks : '');
+    if (want?.kind === 'taken' && n % 4 === 3) return does('look', 'raft');
     return does('nothing');
   }
 
   offers(m, p) {
     const said = new Set(m.topics ?? []), may = mayDo(m, this.world), says = Object.entries(p.offers).filter(([t]) => !said.has(t) && (t !== 'why' || m.want)).map(([t, say]) => ({ do: 'say', with: t, say }));
-    const fitting = m.want && this.world.wantOf(p.id, m.want.id), order = (x) => (x.do === 'give' ? 0 : x.do === 'haul' ? 1 : fitting?.kind === 'taken' && x.do === 'come' ? 1 : fitting?.kind === 'company' && x.do === 'sit' ? 1 : x.do === 'row' ? 2 : x.do === 'come' ? 3 : x.do === 'sit' ? 4 : x.do === 'stay' ? 5 : 6), deed = may.filter((x) => x.do !== 'leave').sort((a, b) => order(a) - order(b))[0];
+    const fitting = m.want && this.world.wantOf(p.id, m.want.id), order = (x) => (x.do === 'give' ? 0 : x.do === 'board' && fitting && fitting.place !== m.place ? 0.5 : x.do === 'haul' ? 1 : fitting?.kind === 'taken' && x.do === 'come' ? 1 : fitting?.kind === 'company' && x.do === 'sit' ? 1 : x.do === 'row' ? 2 : x.do === 'come' ? 3 : x.do === 'sit' ? 4 : x.do === 'stay' ? 5 : 6), deed = may.filter((x) => x.do !== 'leave').sort((a, b) => order(a) - order(b))[0];
     return [...(says.length ? [says[0]] : []), ...(deed ? [{ do: deed.do, with: deed.with }] : []), { do: 'leave', with: '' }];
   }
 }

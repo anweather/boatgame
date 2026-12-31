@@ -133,25 +133,27 @@ async function mast() {
   holds('Sukir comes down to it and works', await until(p, () => window.walk.voyage.minds.souls.get('sukir').job?.there, null, 45000), (await last(p))[6]);
   await wait(900);
   await step('1-sukir', p);
-  holds('Rar has gone to the raft', await until(p, () => window.walk.voyage.minds.hand.spot[0] > 1334, null, 15000), (await rows(p)).join(', '));
-  await p.evaluate(() => (window.walk.state.yaw = 1.55));
+  holds('Rar stays with one from then on', await until(p, () => window.walk.voyage.minds.hand.comes && window.walk.voyage.minds.hand.far() < 5, null, 15000), (await rows(p)).join(', '));
+  await p.evaluate(() => {
+    const { voyage: v, state } = window.walk, at = v.minds.hand.spot, me = v.minds.player;
+    state.yaw = Math.atan2(at[0] - me[0], at[2] - me[2]);
+  });
   await wait(500);
-  await step('2-rar-waits', p);
+  await step('2-rar-stays', p);
 }
 
 async function crosses() {
   const p = await begins();
-  await stands(p, 1337, 875.1, 1345, 875);
-  await p.evaluate(() => {
-    const { minds: m } = window.walk.voyage;
-    m.adds('rar', 'met', '');
-    m.hand.comes = true;
-  });
-  await wait(2500);
-  await p.evaluate(() => {
-    const { voyage: v } = window.walk;
-    v.boards(v.pose.out([0.3, 0.02, 0.2]), [0.3, 0.02, 0.2]);
-  });
+  await stands(p, 1323.4, 872.6, 1320.9, 871.6);
+  await wait(900);
+  await taps(p);
+  const picks = async (does) => {
+    const i = (await offers(p)).findIndex(([d]) => d === does);
+    if (i >= 0) await p.click(`#offers button:nth-child(${i + 1})`);
+    return i >= 0;
+  };
+  holds('asked to come, he comes', await picks('come') && await until(p, () => window.walk.voyage.minds.hand.comes && window.walk.voyage.minds.beside.offers?.some((o) => o.do === 'board'), null, 5000), (await last(p))[6]);
+  holds('and one goes to the raft by one tap', await picks('board') && await until(p, () => window.walk.voyage.on === 'raft', null, 45000));
   holds('he walks along the dock and steps aboard', await until(p, () => window.walk.voyage.minds.hand.on === 'raft', null, 25000));
   await p.evaluate(() => window.walk.voyage.minds.begins('rar'));
   await until(p, () => window.walk.voyage.minds.beside.offers, null, 5000);
