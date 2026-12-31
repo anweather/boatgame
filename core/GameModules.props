@@ -178,6 +178,7 @@
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsChoked.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsOpened.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsSwitch.cs"                       Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsWedged.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenSkin.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenSkinRim.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Brooks/Brook.cs"                             Module="landplan" />
@@ -208,6 +209,7 @@
     <GameModuleFile Include="$(Game)LandPlan/CliffFoot.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffFrame.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffHold.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/CliffHoldChanged.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffJoints.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffKey.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffLayersSwitch.cs"                        Module="landplan" />
@@ -566,12 +568,15 @@
     <GameModuleFile Include="$(Game)LandPlan/TownSpots.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/TreeOutline.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/VillageGroundMap.cs"                         Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/WalkedColumns.cs"                            Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/WalkedColumnsGone.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WalkedRound.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WallGrowth.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WallMaking.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WallPiece.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WallSets.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WeatherSteering.cs"                          Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/WedgedStones.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WhoComesFirst.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WindCushion.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/WindGrown.cs"                                Module="landplan" />
@@ -1322,6 +1327,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkShapes.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkSkin.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkSquares.cs"                      Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/HulkSteps.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkStreetKit.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkThings.cs"                       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkWorkThings.cs"                   Module="islandmaker" />

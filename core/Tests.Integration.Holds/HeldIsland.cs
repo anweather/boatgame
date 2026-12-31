@@ -11,6 +11,7 @@ public static class HeldIsland
         IslandPlan.MakingBegins();
         try { RaisingStep.MakeAll(island, () => 0.0); }
         finally { IslandPlan.MakingEnds(); }
+        (island.Of<BrokenCliffsStep.Made>().rock as ILooksAgain)?.LookAgain();
         MadeWhole.Fill(island);
         return island;
     }
@@ -103,7 +104,11 @@ public static class HeldIsland
         System.Threading.Tasks.Parallel.For(0, keys.Count, k =>
         {
             rock.Piece(keys[k], out var solid);
-            if (solid is { Empty: false }) solids[k] = Of("rock", solid.at, solid.tris);
+            if (solid == null || solid.Empty && solid.stones.Count == 0) return;
+            var at = new List<Vector3>(solid.at);
+            var tris = new List<int>(solid.tris);
+            foreach (var stone in solid.stones) CliffSolid.Lay(stone, at, tris);
+            solids[k] = Of("rock", at, tris);
         });
         a.solids.AddRange(solids.Where(s => s != null));
         foreach (var (_, solid) in rock.Standing()) if (!solid.Empty) a.solids.Add(Of("standing rock", solid.at, solid.tris));

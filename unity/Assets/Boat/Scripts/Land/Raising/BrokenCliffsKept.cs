@@ -19,6 +19,7 @@ public sealed partial class BrokenCliffsStep
             (RockParts.Blocks, r => RockParts.BlocksOf(r, rock)),
             (RockParts.Foot, r => RockParts.FootOf(r, rock)),
             (RockParts.Fell, r => RockParts.FellOf(r, rock)),
+            (RockParts.Wedged, r => RockParts.WedgedOf(r, rock)),
         };
         int whole = 0;
         LowWork.For(0, parts.Length, k =>

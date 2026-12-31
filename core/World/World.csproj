@@ -422,6 +422,10 @@
     <Compile Include="$(Game)LandPlan/GrownGroundLook.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/GrownForest.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/HollowsChoked.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/WalkedColumns.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/WalkedColumnsGone.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/WedgedStones.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/BrokenCliffsWedged.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/HomeLift.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/OldWorld.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/HomeLane.cs" Link="Game/%(Filename)%(Extension)" />
@@ -560,6 +564,7 @@
     <Compile Include="$(Game)LandPlan/StoneRest.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/SkinBed.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/CliffHold.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/CliffHoldChanged.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/RockBody.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/DoorRock.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/RockColumns.cs" Link="Game/%(Filename)%(Extension)" />

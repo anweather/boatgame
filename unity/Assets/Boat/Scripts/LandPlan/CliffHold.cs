@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class CliffHold
+public sealed partial class CliffHold
 {
     public const int Side = 32, Wide = 3 * Side, Tall = 128;
     public const float Trusted = 0.7f, TrustedFine = 0.8f;

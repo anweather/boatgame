@@ -17,6 +17,7 @@ public static class WornValleyTried
     public static void KeepRock(string folder)
     {
         var (cliffs, asked, _) = Rock(folder, null);
+        cliffs.LookAgain();
         var packed = WornRockKept.Pack(cliffs.Worked(), cliffs.heights, asked.kept.Count);
         File.WriteAllBytes(Path.Combine(folder, WornRockKept.Name), packed);
         Console.WriteLine($"{WornRockKept.Name}: {packed.Length / 1024} KB");

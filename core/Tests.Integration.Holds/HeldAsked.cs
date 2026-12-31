@@ -12,11 +12,13 @@ public static class HeldAsked
         which == "home-village" ? HeldTowns.HomeVillage(world, cell) : which == "near" ? HeldTowns.NearVillage(world, cell) : which == "castle" ? HeldTowns.Castle(world, cell) : which == "sea-rocks" ? HeldSea.Rocks(world, cell) : which == "castle-isle" ? HeldTowns.CastleIsle(world, cell) : Cities.Contains(which) ? HeldTowns.City(world, which, cell)
         : HeldIsland.Asked(HeldIsland.Raised(Plan(world, which), world), $"world {world}, {which}", cell);
 
-    public static HeldWide Of(string place, float cell = Fine)
+    public static HeldPlaces.Asked Laid(string place, float cell = Fine)
     {
         var w = place.Split('/');
-        return new HeldWide(Laid(int.Parse(w[0]), w[1], cell), cell);
+        return Laid(int.Parse(w[0]), w[1], cell);
     }
+
+    public static HeldWide Of(string place, float cell = Fine) => new(Laid(place, cell), cell);
 
     public static IslandPlan Plan(int world, string which)
     {

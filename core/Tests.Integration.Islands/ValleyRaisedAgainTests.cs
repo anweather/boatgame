@@ -48,8 +48,9 @@ public class ValleyRaisedAgainTests
         BrokenCliffsStep.Begin(island);
         foreach (var step in RaisingStep.ByMake)
             if (step is GroundStep or BrokenCliffsStep) step.Make(island);
-        WorkKept.Written();
-        return island.Of<BrokenCliffsStep.Made>();
+        var made = island.Of<BrokenCliffsStep.Made>();
+        made.later.Whole();
+        return made;
     }
 
     static void Same(BrokenCliffs a, BrokenCliffs b)

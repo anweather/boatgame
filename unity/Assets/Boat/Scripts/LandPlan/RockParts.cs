@@ -5,7 +5,7 @@ using UnityEngine;
 // What was asked of an island's broken rock and what it was worked out to be, as parts of the island's land (#1708, brief 572, LandKept), read by as many cores as there are.
 public static class RockParts
 {
-    public const string Foot = "rock foot", Blocks = "rock blocks", Fell = "rock fell";
+    public const string Foot = "rock foot", Blocks = "rock blocks", Fell = "rock fell", Wedged = "rock wedged";
     const string AskedPart = "rock asked";
 
     public static bool Asked(LandKept land, out CliffsAsked asked, out RockWorked worked, out int[] chunks, out bool[] noGrass)
@@ -48,6 +48,14 @@ public static class RockParts
         (feet.hole, feet.rests, feet.footAt) = (r.Take<bool>(), r.Take<int>(), r.Take<int>());
         feet.foot = r.TakeNear();
     }
+
+    public static void WedgedOf(BinaryReader r, RockWorked into) => (into.wedged, into.wedges) = (r.Take<int>(), r.Take<float>());
+
+    public static void KeepWedged(LandKept land, RockWorked worked) => land.Keep(Wedged, w =>
+    {
+        w.Put(worked.wedged);
+        w.Put(worked.wedges);
+    });
 
     static void Put(BinaryWriter w, RockFeet feet)
     {

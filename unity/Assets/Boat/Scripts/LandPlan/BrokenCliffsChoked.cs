@@ -1,4 +1,5 @@
 // The clefts and pockets of an island's broken cliffs choked with fallen stone (brief 601, HollowsChoked), looked for over the whole of it once the rock is worked out, in the metre cubes the rock close by is drawn from; what is found is kept with the rock, the cubes are let go.
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -50,24 +51,43 @@ public sealed partial class BrokenCliffs
         }
     }
 
+    const float SurelyJumps = 0.7f, SurelyFits = 2.5f;
+    const int DoubtLeast = 3;
+
     void ChokePockets()
     {
-        var hold = new CliffHold(this, 1f, Hold(CliffKey.CellOf(CliffKey.Feet)));
+        var hold = Hold(CliffKey.CellOf(CliffKey.Near));
         var tiles = new CubeTiles(BrokenSkin.Chunks(this, 1f));
         if (tiles.all.Count == 0) return;
         LowWork.For(0, tiles.all.Count, t =>
         {
             var seen = new Seen();
             var at = tiles.all[t];
+            var stands = new uint[tiles.spans[at].hi - tiles.spans[at].lo + 1][];
+            for (int y = 0; y < stands.Length; y++) stands[y] = hold.Tidied(at.x, tiles.spans[at].lo + y, at.z, seen);
             var (many, floor, roof) = tiles.made[t] = (new int[CubeTiles.Side * CubeTiles.Side], new List<float>(), new List<float>());
             for (int o = 0; o < many.Length; o++)
             {
                 int had = floor.Count;
-                Floors(hold, at.x, at.z, o, tiles.spans[at].lo, tiles.spans[at].hi, seen, floor, roof);
+                Floors(stands, at.x, at.z, o, tiles.spans[at].lo, seen, floor, roof);
                 many[o] = floor.Count - had;
             }
         });
-        Kept(tiles.Choked(), hold, tiles.x * CubeTiles.Side, tiles.z * CubeTiles.Side, tiles.wide, tiles.deep);
+        var hollows = tiles.Choked();
+        int x0 = tiles.x * CubeTiles.Side, z0 = tiles.z * CubeTiles.Side;
+        Kept(hollows, hold, x0, z0, tiles.wide, tiles.deep);
+        doubted = () => Doubts(hollows, x0, z0, tiles.wide);
+    }
+
+    static (List<Look> looks, Func<Vector3, bool> surely) Doubts(HollowsChoked hollows, int x0, int z0, int across)
+    {
+        var looks = new List<Look>();
+        foreach (var (c, wide, deep) in hollows.Doubts(SurelyJumps, SurelyFits, DoubtLeast))
+        {
+            var lo = new Vector2(x0 + c % across, z0 + c / across);
+            looks.Add(new Look(lo, lo + new Vector2(wide, deep), 0, 0));
+        }
+        return (looks, p => hollows.Surely(Mathf.RoundToInt(p.x) - x0, Mathf.RoundToInt(p.z) - z0, p.y));
     }
 
     void Kept(HollowsChoked hollows, CliffHold hold, int x0, int z0, int wide, int deep)
@@ -88,20 +108,23 @@ public sealed partial class BrokenCliffs
         int k = 0;
         foreach (var (c, h) in said) (at[2 * k], at[2 * k + 1], high[k++]) = (x0 + c % wide, z0 + c / wide, h);
         pockets = new ChokedPockets(at, high);
+        var changed = new HashSet<(int x, int z)>();
+        for (int c = 0; c < high.Length; c++) changed.Add((at[2 * c] >> 5, at[2 * c + 1] >> 5));
+        Changed(changed);
     }
 
     static bool InCubes(CliffHold hold, int x, int y, int z, Seen seen) => (CliffHold.Column(hold.Rock(x >> 5, y >> 5, z >> 5, seen), (z & 31) * CliffHold.Side + (x & 31)) >> (y & 31) & 1u) != 0u;
 
-    void Floors(CliffHold hold, int x, int z, int o, int lo, int hi, Seen seen, List<float> floor, List<float> roof)
+    void Floors(uint[][] stands, int x, int z, int o, int lo, Seen seen, List<float> floor, List<float> roof)
     {
         const int side = CliffHold.Side;
         float px = x * side + o % side, pz = z * side + o / side;
-        int solid = lo * side - 1, most = (hi + 1) * side;
+        int solid = lo * side - 1, most = (lo + stands.Length) * side;
         bool rock = true;
         uint bits = 0u;
         for (int y = lo * side; y <= most; y++)
         {
-            if ((y & 31) == 0) bits = y == most ? 0u : CliffHold.Column(hold.Rock(x, y >> 5, z, seen), o);
+            if ((y & 31) == 0) bits = y == most ? 0u : CliffHold.Column(stands[(y >> 5) - lo], o);
             bool here = (bits >> (y & 31) & 1u) != 0u;
             if (here && !rock)
             {

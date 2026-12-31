@@ -217,7 +217,7 @@ public sealed partial class BrokenCliffs
         if (shut) OpenWhereFallen();
         cubes = new RockCubes(this);
         ChokePockets();
-        cubes = new RockCubes(this);
+        LetNearGo();
     }
 
     int openedFirst;
@@ -250,6 +250,7 @@ public sealed partial class BrokenCliffs
         unfilled = Array.ConvertAll(filled, k => heaping[k]);
         HeapsKept(from);
         if (from.pockets is { Length: > 0 }) pockets = new ChokedPockets(from.pockets, from.stone);
+        if (from.wedged is { Length: > 0 }) found = new WedgedStones(from.wedged, from.wedges);
         Hold(CliffKey.CellOf(CliffKey.Feet)).Settled(from);
         cubes = new RockCubes(this);
     }
@@ -270,6 +271,7 @@ public sealed partial class BrokenCliffs
     public RockWorked Worked()
     {
         var all = new RockWorked { shut = shut, bare = bareTrees, hollow = hollowWays, filled = filled, fills = fills, left = left, choked = chokes?.all, pockets = pockets?.at, stone = pockets?.high, feet = FeetTold(), opened = opened.GetRange(0, openedFirst).ToArray(), fallen = opened.GetRange(openedFirst, opened.Count - openedFirst).ToArray() };
+        (found ?? wedged)?.Told(out all.wedged, out all.wedges);
         Hold(CliffKey.CellOf(CliffKey.Feet)).Tell(all);
         TellBlocks(all);
         return all;
@@ -1702,6 +1704,7 @@ public sealed partial class BrokenCliffs
         float up = y / (float)Unit;
         if (up < heaped) return place.side = heaped < ground + 0.03f && up > heaped - 0.6f && up > ground - 0.6f ? RockSide.Ground : RockSide.Heap;
         if (up >= ground) return place.side = RockSide.Air;
+        if (wedged != null && wedged.Holds(x / (float)Unit, up, z / (float)Unit)) return place.side = RockSide.Ground;
         float rims = seen.RimAt(this, x, z);
         if (rims >= RimWhole) return place.side = RockSide.Ground;
         if (layers == null && cut == WallCut.Columns && !seen.broad)

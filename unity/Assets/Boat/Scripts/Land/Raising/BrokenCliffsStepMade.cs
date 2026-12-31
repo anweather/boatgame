@@ -298,8 +298,15 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         var asked = g.asked;
         g.asked = null;
         if (g.later == null || !WorkKept.On) return;
-        if (!g.read && asked != null && rock is IslandCliffs broken) RockKeep(island.Kept, asked, broken, g.noGrass, g.kept);
         g.later.Afterwards = WorkKept.Written;
+        if (g.read || asked == null || rock is not IslandCliffs broken) return;
+        var land = island.Kept;
+        RockKeep(land, asked, broken, g.noGrass, g.kept);
+        g.later.Afterwards = () =>
+        {
+            RockParts.KeepWedged(land, broken.cliffs.Worked());
+            WorkKept.Written();
+        };
     }
 
     public static Handed Work(IslandPlan plan, IBrokenRock rock, CliffKey key) => Work(plan, rock, key, out _);
