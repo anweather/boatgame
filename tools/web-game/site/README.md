@@ -17,6 +17,7 @@ node tools/web-game/site/try-minds.mjs <folder>   # the people with minds, by ru
 node tools/web-game/site/try-mountain.mjs <folder> # to the Smoking Mountain: the way, the furnace by two and by one, the stone, the red lamp, who comes later, the glass hung at home (--part sails|fire|small|later|home)
 node tools/web-game/site/try-salt.mjs <folder>   # to the White Salt City: the barges, the saw by two and by one, the bough, the fire, Rar (--part sails|saw|small|later|rar)
 node tools/web-game/site/try-tied.mjs             # the raft stays at the dock when whoever sailed her steps off and a friend is still aboard, six times
+node tools/web-game/site/try-asleep.mjs           # one of two at sea sleeps at the oar (a locked phone) while the friend sails on: awake, they are still on one raft
 node tools/web-game/site/try-evening.mjs <folder> # an evening stays one for both: in every town, sitting together, coming by the link, opening the page again (--part towns|ashore)
 node tools/web-game/site/try-signs.mjs <folder>  # pointing, how many things stand on the screen, seven screens with a notch and the left hand, words on white and pink (--part points|cries|counts|screens|words)
 node tools/web-game/site/signs.mjs <folder>      # every sign alone, as sheets to ask strangers by (--only points,rests), or all in one picture (--all)

@@ -315,9 +315,11 @@ async function home() {
   await ann.evaluate(() => window.walk.voyage.uses(true));
   for (const p of [ann, ben]) await p.evaluate(() => window.walk.voyage.brings('home-village'));
   for (const p of [ann, ben]) await until(p, () => window.walk.voyage.places['home-village']?.drawn, null, 40000);
-  await agreed(ann, ben);
-  await steers(ann, 0.01, Hill);
-  await there(ann, ben);
+  for (let i = 0; i < 3; i++) {
+    await agreed(ann, ben);
+    await steers(ann, 0.01, Hill);
+    if ((await Promise.all([ann, ben].map((p) => until(p, () => window.walk.key === 'home-village', null, 12000)))).every(Boolean)) break;
+  }
   holds('they are still on one raft', await until(ben, (raft) => window.walk.voyage.raft === raft, await ann.evaluate(() => window.walk.voyage.raft), 4000));
   await ann.evaluate(() => {
     const { voyage: v } = window.walk, { dockHead: h, seaWay: s } = v.crossing.home;

@@ -29,7 +29,7 @@ import { Morning } from './morning.js';
 import { Day, dayAt, Dusk, secondsAt } from './day.js';
 import { Crew$, Deck$, HerWord$, OarInHand$, Which$ } from './crew.js';
 
-const Told = 32, TurnsFor = 1.6, DockMinds = 0.9, Clambers = 0.7, LiesOff = 14, Roomy = 6, Crosses = 6.4, Points = 475 * 3, Between = 330, Level = 0.02, Leans = 0.38, SeaDeep = 1.25, SeatHigh = 1.02, BeamHigh = 0.98, Tells = 0.08, PullsFor = 8, TapLong = 700, TapSlips = 24, TapWaits = 1.5, CalledFor = 3, WaitsFor = 45, WaitsNear = 60, LeftBehind = 240, Mast = [0.5, 0.95], LowSail = 0.5, PointsFor = 1.8, Deep = 1.7, GoesFor = 25, DropsFor = 0.6, OwnThumb = -5, Beckons = 5, PushedOff = 14, TiesWithin = 6, Slow = 0.8, Nears = 32, RopeRests = 8, LineLong = 14, Berth = [160, 191.2], Beach = [161.2, 183.4], Most = 4, NoMast = 8, Spots = [[0.5, 0.2], [-0.5, 0.2], [0, -0.7], [-0.55, 1], [0.55, -0.6]];
+const Told = 32, TurnsFor = 1.6, DockMinds = 0.9, Clambers = 0.7, LiesOff = 14, Roomy = 6, Crosses = 6.4, Points = 475 * 3, Between = 330, Level = 0.02, Leans = 0.38, SeaDeep = 1.25, SeatHigh = 1.02, BeamHigh = 0.98, Tells = 0.08, PullsFor = 8, TapLong = 700, TapSlips = 24, TapWaits = 1.5, CalledFor = 3, WaitsFor = 45, WaitsNear = 60, LeftBehind = 240, Mast = [0.5, 0.95], LowSail = 0.5, PointsFor = 1.8, Deep = 1.7, GoesFor = 25, DropsFor = 0.6, OwnThumb = -5, Beckons = 5, PushedOff = 14, TiesWithin = 6, AfterSleep = 1, Catches = 25, Slow = 0.8, Nears = 32, RopeRests = 8, LineLong = 14, Berth = [160, 191.2], Beach = [161.2, 183.4], Most = 4, NoMast = 8, Spots = [[0.5, 0.2], [-0.5, 0.2], [0, -0.7], [-0.55, 1], [0.55, -0.6]];
 const LooksAbove = 0.46, Hull = 3.4, Under = 0.34, Plume = [8.5, 150, 0.42], Veers = 0.6, Tour = 31, DayLong = 86400, soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), flat = ([x, , z]) => ({ x, y: z }), wait = () => new Promise((r) => setTimeout(r, 0));
 const around = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -681,9 +681,13 @@ export class Voyage {
     }
     if (!this.touched) return;
     for (const { said: s, at: when } of this.others.values()) {
-      if (s.raft !== this.raft || !s.her || now - when > 3 || !this.on || this.crew.captain !== this.me || s.me > this.me) continue;
+      if (s.raft !== this.raft || !s.her || now - when > 3 || !this.on || this.crew.captain !== this.me || s.me > this.me || (this.wereAboard?.has(s.me) && s.term !== this.crew.term)) continue;
       if (Which$.Another(Math.hypot(s.her[HerWord$.At] / 1000 - row[0], s.her[HerWord$.At + 2] / 1000 - row[2]))) this.numbered(this.free());
     }
+  }
+
+  tookOver({ me, term }) {
+    return !!this.wereAboard?.has(me) && term > this.crew.term;
   }
 
   numbered(id) {
@@ -712,6 +716,7 @@ export class Voyage {
 
   touches(id = this.free()) {
     if (this.touched && this.raft === id) return;
+    this.wereAboard?.clear();
     this.raft = id;
     this.touched = true;
     this.crew = Crew$.fresh();
@@ -721,6 +726,7 @@ export class Voyage {
   counts() {
     if (!this.touched) return;
     const now = performance.now() / 1000, { crew } = this;
+    this.wakes(now);
     crew.Counts();
     crew.Person(this.me, (this.on === 'raft' && !this.climb?.off) || !!this.helper, this.works || !!this.helper, crew.captain === this.me, crew.term, 0);
     for (const { said: s, at } of this.others.values()) if (s.raft === this.raft) crew.Person(s.me, s.on === 'raft', s.works && !s.helps, !!s.her, s.term, now - at), this.sawAboard(s);
@@ -728,6 +734,26 @@ export class Voyage {
     if (crew.Decides()) this.changes(was);
     if (this.works && this.on === 'raft' && (had[0] !== crew.oar || had[1] !== crew.sheet)) this.told_ = -9;
     this.tiesAfterThem();
+  }
+
+  wakes(now) {
+    if (this.takesAgainAt && this.clock > this.takesAgainAt) {
+      if (this.on === 'raft' && !this.works && !this.climb && !this.crew.Hands() && this.isWithTheCaptain()) this.uses(true);
+      if (this.works || this.crew.Hands() || this.clock > this.takesAgainAt + Catches) this.takesAgainAt = 0;
+    }
+    if (!this.works || this.on !== 'raft' || this.crew.captain !== this.me) return;
+    const over = [...this.others.values()].find(({ said: s, at }) => s.raft === this.raft && s.her && now - at < Crew$.Quiet && this.tookOver(s));
+    if (!over) return;
+    this.stops();
+    this.worker.postMessage({ lays: over.said.her });
+    this.takesAgainAt = this.clock + AfterSleep;
+  }
+
+  isWithTheCaptain() {
+    const { row, crew } = this;
+    if (crew.captain === this.me) return true;
+    const said = [...this.others.values()].find(({ said: s }) => s.me === crew.captain && s.raft === this.raft && s.her)?.said;
+    return !!said && Math.hypot(said.her[HerWord$.At] / 1000 - row[0], said.her[HerWord$.At + 2] / 1000 - row[2]) < 5;
   }
 
   sawAboard({ me, on }) {
