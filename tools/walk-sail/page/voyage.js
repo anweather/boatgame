@@ -122,6 +122,7 @@ export class Voyage {
 
   async second() {
     const key = this.otherKey, first = this.here, { page } = this, place = page.list().find((p) => p.key === key), town = await fetched(key, place.parts, () => {}, page.small ? 36 : 0, place.later);
+    town.hangs = place.hangs;
     await wait();
     const cay = key === 'the-cay' ? town : first.town, turn = ((this.frames[key].turn - first.frame.turn) * 180) / Math.PI, { facts } = town;
     facts.hours = Object.fromEntries(Object.entries(first.town.facts.hours).map(([k, h]) => [k, Array.isArray(h) ? h.map((o) => ({ ...o, sunFrom: o.sunFrom - turn })) : { ...h, sunFrom: h.sunFrom - turn }]));

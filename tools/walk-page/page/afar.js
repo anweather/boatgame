@@ -2,7 +2,8 @@
 import { linked, program, told, within } from './gl.js';
 import * as shaders from './shaders.js';
 
-const unfolded = (v) => (v >>> 1) ^ -(v & 1), Reach = 1450;
+const unfolded = (v) => (v >>> 1) ^ -(v & 1);
+export const Reach = 1450;
 
 export function vistaOf(town, coarse = false) {
   const { from, step, corners: n, triangles } = coarse ? town.facts.coarse : town.facts.vista, own = coarse ? 'coarse-' : '', c = town.section(`${own}vista-corners`), f = town.section(`${own}vista-faces`), many = triangles * 3, bytes = new ArrayBuffer(n * 16), at = new Float32Array(bytes), tint = new Uint8Array(bytes), tri = new Uint32Array(many), far = [0, 0, 0];

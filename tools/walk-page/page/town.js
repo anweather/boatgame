@@ -276,8 +276,9 @@ export class Town {
     shape.cuts ??= [];
     const kept = shape.cuts[level]?.deref?.() ?? null;
     if (kept) return kept;
-    const made = cutOf(shape, level, this.lays);
+    const made = cutOf(shape, level, this.lays), hangs = this.hangs?.[level]?.[this.shapes.indexOf(shape)];
     this.shaded(shape, level, made);
+    if (hangs) Object.assign(made, without(made, new Set(hangs)));
     shape.cuts[level] = new WeakRef(made);
     return made;
   }
@@ -401,6 +402,11 @@ function cutOf(shape, level, lays) {
   for (let k = 0; k < many; k++) for (let c = 0; c < 3; c++) mid[k * 3 + c] /= times[k] || 1;
   const real = (list, each) => (ghost ? list.filter((_, i) => !ghost[(i / each) | 0]) : list);
   return { corners: many, at: where, mid, facing: Int8Array.from(facing), look: Uint16Array.from(looks), tri: real(out, 3), soft: real(soft, 1), kinds: real(kinds, 1), place: painted ? Int16Array.from(lies) : null, kind: kinds[0] ?? 0, mixed: kinds.some((k) => k !== kinds[0]) };
+}
+
+export function without({ tri, soft, kinds }, faces) {
+  const kept = (list, each) => list.filter((_, i) => !faces.has((i / each) | 0));
+  return { tri: kept(tri, 3), soft: kept(soft, 1), kinds: kept(kinds, 1) };
 }
 
 export function roundedOf(cut) {

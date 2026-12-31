@@ -105,6 +105,7 @@ async function enter(place, from = null, skips = false, holds = null) {
     drawn = first ??= new Drawn(canvas, small);
     if (place.key === 'the-cay') import('./voyage.js').catch(() => {});
     const town = await fetched(place.key, place.parts, (s) => told(s * 0.6), small ? 36 : 0, place.later);
+    town.hangs = place.hangs;
     told(0.7);
     await wait();
     if (own !== turn) return false;

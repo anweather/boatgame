@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { brotliCompress, constants, gzip } from 'node:zlib';
 import { plainOf } from './plainfolk.mjs';
+import { hangsOf } from '../../walk-page/page/hangs.js';
+import { opened, unzipped } from '../../walk-page/page/town.js';
 import { code, foreign, Ours, Packed, Parts, rules, talk } from './cut.mjs';
 
 export const here = dirname(fileURLToPath(import.meta.url)), out = join(here, 'out'), alone = join(here, 'out-speed'), Tried = ['the-cay', 'home-village'];
@@ -20,8 +22,16 @@ export function placesOf(all, only = Object.keys(Ours.places)) {
   return { title: 'A boat game, still being made', said: '', people: all.people, places };
 }
 
-function data(only) {
-  const all = placesOf(JSON.parse(text(from, 'places.json')), only), files = new Map([['places.json', JSON.stringify(all)]]), take = (f, change = (v) => v) => files.set(f, change(readFileSync(join(from, f))));
+async function wholeTown({ key, parts, later }) {
+  const read = (n, stem = '') => Array.from({ length: n ?? 0 }, (_, i) => JSON.parse(text(join(from, key), `${stem}${i}.json`))), town = await opened(read(parts));
+  if (later) town.more(await unzipped(read(later, 'later-')));
+  return town;
+}
+
+async function data(only) {
+  const all = placesOf(JSON.parse(text(from, 'places.json')), only);
+  for (const p of all.places) p.hangs = hangsOf(await wholeTown(p));
+  const files = new Map([['places.json', JSON.stringify(all)]]), take = (f, change = (v) => v) => files.set(f, change(readFileSync(join(from, f))));
   for (const f of ['crossing.json', 'raft.json', 'begins.json', 'letters-home.json']) take(f);
   for (let i = 0; i < all.people; i++) take(`people/${i}.json`);
   files.set('people/plain.json', plainOf(Array.from({ length: all.people }, (_, i) => text(from, `people/${i}.json`))));
@@ -101,7 +111,7 @@ export async function make({ quick = false, whole = false, base = '/', speed = f
     files.set(name, bytes);
     return name;
   };
-  for (const [f, bytes] of data(speed ? Tried : undefined)) at[f] = put(f, bytes);
+  for (const [f, bytes] of await data(speed ? Tried : undefined)) at[f] = put(f, bytes);
   const texts = scripts([['files', `const at = ${JSON.stringify(at)}, real = window.fetch.bind(window);\nwindow.fetch = (f, how) => real(typeof f === 'string' ? (at[f] ?? f) : f, typeof f === 'string' && at[f] ? { priority: ['people/', 'the-cay/', 'raft', 'crossing', 'begins', 'places'].some((p) => f.startsWith(p) && !f.includes('later')) ? 'high' : 'low', ...how } : how);\n`]], entry), { names, order } = laid(texts);
   for (const n of order) files.set(names.get(n), texts.get(n));
   for (const f of readdirSync(pictures)) at[f] = put(f, readFileSync(join(pictures, f)));

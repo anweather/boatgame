@@ -180,3 +180,11 @@ test('the wind turns once she has lain where it brought her, and the sea goes do
   assert.ok(seen[turn][1] < 0.05, 'while there was next to none');
   assert.ok(swell(turn - 10, turn + 10) < 0.2 * swell(0, 80), 'and the sea lay down');
 });
+
+test('the far island knows how far it is drawn', { skip: unmade }, async () => {
+  globalThis.WebGLProgram ??= class {};
+  const gl = new Proxy({}, { get: (_, k) => (k === 'kin' || k === 'made' ? undefined : k === 'getUniformLocation' ? () => null : k === 'getProgramParameter' ? (_p, what) => (what === 'ACTIVE_UNIFORMS' ? 0 : true) : /^[A-Z_0-9]+$/.test(String(k)) ? k : () => ({})), set: () => true });
+  const [{ FarIsle }, { Reach }] = await Promise.all(['farisle', 'afar'].map((f) => import(`./out/${f}.js`)));
+  const isle = new FarIsle(gl, { at: new Float32Array(9), tint: new Uint8Array(9) });
+  assert.equal(isle.v.reach, Reach);
+});
