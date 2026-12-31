@@ -10,6 +10,8 @@ public static class Program
 {
     static readonly (string name, float half, float high, int seed)[] Falls = { ("wide", 8f, 13f, 7), ("tall", 1.1f, 5.2f, 11), ("thin", 0.45f, 2f, 5) };
 
+    const float Across = 12f;
+
     static byte[] Bytes<T>(T[] of) where T : struct
     {
         var bytes = new byte[of.Length * 4];
@@ -30,7 +32,9 @@ public static class Program
             var v = Enumerable.Range(0, p.at.Count).SelectMany(k => new[] { p.at[k].x, p.at[k].y, p.at[k].z, p.run[k].x, p.run[k].y, p.run[k].z, p.run[k].w, p.more[k].x, p.more[k].y, p.more[k].z, p.more[k].w, p.way[k].x, p.way[k].y, p.way[k].z, p.way[k].w }).ToArray();
             File.WriteAllBytes(Path.Combine(args[0], name + ".bin"), Bytes(v));
             File.WriteAllBytes(Path.Combine(args[0], name + "-tris.bin"), Bytes(p.tris.ToArray()));
-            told.Add(string.Format(CultureInfo.InvariantCulture, "\"{0}\":{{\"half\":{1},\"high\":{2},\"corners\":{3},\"tris\":{4}}}", name, half, high, p.at.Count, p.tris.Count));
+            var middle = TornFall.PoolUnder(fall, seed, Vector2.zero);
+            var lands = Enumerable.Range(0, 65).Select(k => (-TornFall.PoolUnder(fall, seed, new Vector2(-Across * (k / 32f - 1f), 0f)).x).ToString("0.000", CultureInfo.InvariantCulture));
+            told.Add(string.Format(CultureInfo.InvariantCulture, "\"{0}\":{{\"half\":{1},\"high\":{2},\"corners\":{3},\"tris\":{4},\"across\":{5},\"from\":{6},\"lands\":[{7}]}}", name, half, high, p.at.Count, p.tris.Count, Across, middle.y, string.Join(",", lands)));
         }
         var from = System.Diagnostics.Stopwatch.StartNew();
         File.WriteAllBytes(Path.Combine(args[0], "torn.rgba"), TornPicture.Made());

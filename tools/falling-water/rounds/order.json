@@ -11,5 +11,14 @@
   { "name": "r8", "said": "Round 8" },
   { "name": "r9", "said": "Round 9" },
   { "name": "r10", "said": "Round 10" },
-  { "name": "r11", "said": "Round 11" }
+  { "name": "r11", "said": "Round 11" },
+  { "name": "r12", "said": "Round 12, ropes" },
+  { "name": "r13", "said": "Round 13, where it lands" },
+  { "name": "r14", "said": "Round 14, folds and soaked rock" },
+  { "name": "r15", "said": "Round 15, spray and a stronger landing" },
+  { "name": "r16", "said": "Round 16, some soft, some sharp" },
+  { "name": "r17", "said": "Round 17, a wide fall breaks up, a small one keeps its ropes" },
+  { "name": "r18", "said": "Round 18, a crest at the lip, streams with dark between, spray lower down" },
+  { "name": "r19", "said": "Round 19, the heavy water churns and frays, fewer sums" },
+  { "name": "r20", "said": "Round 20, bold streams beside dark gaps, a narrow heavy one, mist under both" }
 ]

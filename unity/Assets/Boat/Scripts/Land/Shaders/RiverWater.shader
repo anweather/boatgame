@@ -19,16 +19,23 @@ Shader "Boat/River Water"
             #pragma multi_compile_fragment _ LOW_HAZE
             #define AIR_LOOKS
             #define _MAIN_LIGHT_SHADOWS_CASCADE 1
-            #pragma multi_compile_local _ _RIVER_FALL _RIVER_TORN
+            #pragma multi_compile_local _ _RIVER_FALL _RIVER_TORN _RIVER_POOL
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #define PEAK_CLOUD
             #include "../../Air/Shaders/Air.hlsl"
 
-            struct Attributes { float4 positionOS : POSITION; float4 run : TEXCOORD0; float4 more : TEXCOORD1; float4 way : TEXCOORD2; };
+            struct Attributes { float4 positionOS : POSITION; float4 run : TEXCOORD0; float4 more : TEXCOORD1; float4 way : TEXCOORD2;
+                #ifdef _RIVER_POOL
+                float4 pool : TEXCOORD3;
+                #endif
+            };
             struct Varyings { float4 positionCS : SV_POSITION; float4 run : TEXCOORD0; float4 more : TEXCOORD1; float3 world : TEXCOORD2; float4 place : TEXCOORD3; float2 froth : TEXCOORD4;
                 #ifdef _RIVER_TORN
                 half3 cloud : TEXCOORD5; half3 clear : TEXCOORD6; half4 sky : TEXCOORD7;
+                #endif
+                #ifdef _RIVER_POOL
+                float4 pool : TEXCOORD5;
                 #endif
             };
 
@@ -91,8 +98,11 @@ Shader "Boat/River Water"
                 return smoothstep(0.0, 0.7, t) * smoothstep(1.0, 0.72, t);
             }
 
-            #ifdef _RIVER_TORN
+            #if defined(_RIVER_TORN) || defined(_RIVER_POOL)
             #include "TornFall.hlsl"
+            #endif
+            #ifdef _RIVER_POOL
+            #include "TornPool.hlsl"
             #endif
 
             Varyings Vert(Attributes v)
@@ -104,16 +114,20 @@ Shader "Boat/River Water"
                 #endif
                 #ifdef _RIVER_TORN
                 float age = 0.0;
-                [branch] if (v.run.w > 1.5) o.world = TornPuff(o.world, v.run, v.way, age);
+                [branch] if (v.run.w < 1.5) o.world += float3(v.way.x, 0.0, v.way.y) * TornBulges(v.run, v.more, v.way);
+                else if (v.run.w < 3.5) o.world = TornPuff(o.world, v.run, v.way, age);
                 #endif
                 o.positionCS = TransformWorldToHClip(WorldBent(o.world));
                 o.run = v.run;
                 o.more = v.more;
                 #ifdef _RIVER_TORN
-                if (v.run.w > 1.5) o.more.w = age;
+                if (v.run.w > 1.5 && v.run.w < 3.5) o.more.w = age;
                 #endif
                 o.place = float4(v.positionOS.xz, v.way.xy);
                 o.froth = v.way.zw;
+                #ifdef _RIVER_POOL
+                o.pool = v.pool;
+                #endif
                 #ifdef _RIVER_TORN
                 o.sky = half4(SampleSH(half3(0, 1, 0)), TornNear(o.world));
                 o.cloud = (half3)PeakClouded(0.0, o.world);
@@ -192,6 +206,11 @@ Shader "Boat/River Water"
                 float h = swell.x, hump = humped.x;
                 float2 lean = swell.yz * rough * middling + humped.yz * (0.17 * quick * (0.4 + 0.6 * coarse)) * middling;
                 float2 across = float2(-ahead.y, ahead.x), leaned = lerp(across * lean.x + ahead * lean.y, lean, slack);
+                #ifdef _RIVER_POOL
+                TornStruck struck = TornPool(i.pool, churn, footprint);
+                leaned += across * struck.lean.x + ahead * struck.lean.y;
+                churn = 0.0;
+                #endif
                 float3 n = normalize(float3(-leaned.x, 1.0, -leaned.y));
 
                 float down = max(-view.y, 0.18), through = max(deep, 0.0) * (1.0 + 0.55 * (1.0 / down - 1.0));
@@ -259,12 +278,21 @@ Shader "Boat/River Water"
                     foam *= lerp(1.0, 0.72 + 0.62 * lace + 0.5 * (h - 0.5), fine);
                 }
 
+                #ifdef _RIVER_POOL
+                foam *= lerp(1.0, struck.shade * lerp(half3(1.0, 1.0, 1.0), half3(0.93, 0.8, 0.55), struck.peat), saturate(struck.white * 4.0));
+                white = max(white, struck.white * smoothstep(0.0, 0.035, deep));
+                #endif
                 float web = 0.45 * abs(h - 0.5) + abs(Noise(q * 3.1 + leaned * 2.0 + t * 0.31) - 0.5) + abs(Noise(q * 5.3 - t * 0.37 + 11.0) - 0.5);
                 float danced = pow(saturate(1.0 - web * 1.8), 4.0) * exp(-deep * 1.1) * smoothstep(0.06, 0.34, deep) * lit * middling * (1.0 - 0.7 * quick) * 0.3;
 
                 float f = saturate(fresnel) * smoothstep(0.0, 0.06, deep);
                 float a = 1.0 - (1.0 - hides) * (1.0 - f);
                 half3 c = body * hides * (1.0 - f) + mirrored * f + light.color * (gleam * smoothstep(0.0, 0.05, deep) + danced * half3(0.5, 0.47, 0.36) * (1.0 - f));
+                #ifdef _RIVER_POOL
+                float milky = struck.milk * smoothstep(0.02, 0.3, deep) * (1.0 - white);
+                c = lerp(c, foam * lerp(half3(0.4, 0.56, 0.52), half3(0.42, 0.36, 0.22), struck.peat), milky);
+                a = lerp(a, 1.0, milky);
+                #endif
                 c = lerp(c, foam, white * 0.92);
                 a = lerp(a, 1.0, white * 0.92);
                 float ribbed = 0.0;

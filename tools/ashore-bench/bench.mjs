@@ -74,11 +74,13 @@ const passes = [
   ['fallswater', 'Land/Shaders/FallsWater.shader', 0, []],
   ['fallsmist', 'Land/Shaders/FallsMist.shader', 0, []],
   ['riverthings', 'Land/Shaders/RiverThings.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
+  ['riversprayed', 'Land/Shaders/RiverThings.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_RIVER_SPRAYED']],
   ['riverthingsshadow', 'Land/Shaders/RiverThings.shader', 1, []],
   ['riverwater', 'Land/Shaders/RiverWater.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
   ['riverfall', 'Land/Shaders/RiverWater.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_RIVER_FALL']],
   ['lakewater', 'Land/Shaders/LakeWater.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
   ['rivertorn', 'Land/Shaders/RiverWater.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_RIVER_TORN']],
+  ['riverpool', 'Land/Shaders/RiverWater.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_RIVER_POOL']],
   ['runoff', 'Land/Shaders/RunOff.shader', 0, []],
   ['fallrock', 'Land/Shaders/FallRock.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
   ['fallbed', 'Land/Shaders/FallRock.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_BED']],
@@ -100,12 +102,12 @@ export function compiled(t) {
   const since = Math.max(...shaderFolders.map(newest), newest(join(here, 'include')), statSync(join(here, 'around.hlsl')).mtimeMs, statSync(join(here, 'lamps.hlsl')).mtimeMs, statSync(join(here, 'lit.mjs')).mtimeMs, statSync(fileURLToPath(import.meta.url)).mtimeMs);
   if (existsSync(stamp) && statSync(stamp).mtimeMs > since) return JSON.parse(readFileSync(stamp, 'utf8'));
   mkdirSync(out, { recursive: true });
-  const reflects = {};
+  const only = process.env.BENCH_ONLY && existsSync(stamp) ? new RegExp(process.env.BENCH_ONLY) : null, reflects = only ? JSON.parse(readFileSync(stamp, 'utf8')) : {};
   const dxc = (src, stage, entry, name, include) => {
     run(t.dxc, ['-HV', '2018', '-spirv', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', '-fvk-auto-shift-bindings', '-T', `${stage}_6_0`, '-E', entry, ...include.flatMap((i) => ['-I', i]), src, '-Fo', join(out, name)], t.env);
     return JSON.parse(run(t.cross, [join(out, name), '--reflect'], t.env));
   };
-  for (const [name, file, index, words, more = ''] of passes) {
+  for (const [name, file, index, words, more = ''] of passes.filter((p) => !only || only.test(p[0]))) {
     const folder = dirname(join(scripts, file)), src = join(out, `${name}.hlsl`);
     const p = passProgram(readFileSync(join(scripts, file), 'utf8'), index);
     writeFileSync(src, words.map((w) => `#define ${w}\n`).join('') + (['cut', 'palm'].includes(name) ? sampledCut(p.text) : p.text) + more);
@@ -114,6 +116,10 @@ export function compiled(t) {
     if (!Lit[name]) continue;
     writeFileSync(join(out, `${name}-lit.hlsl`), litText(name, readFileSync(src, 'utf8')));
     reflects[name].lit = { vert: dxc(join(out, `${name}-lit.hlsl`), 'vs', p.vertex, `${name}-lit.vert.spv`, include), frag: dxc(join(out, `${name}-lit.hlsl`), 'ps', p.fragment, `${name}-lit.frag.spv`, include) };
+  }
+  if (only) {
+    writeFileSync(stamp, JSON.stringify(reflects));
+    return reflects;
   }
   const around = join(here, 'around.hlsl'), include = [join(here, 'include'), join(scripts, 'Air/Shaders')];
   for (const [name, vert, frag] of [['sky', 'SkyVert', 'SkyFrag'], ['sea', 'SeaVert', 'SeaFrag'], ['thing', 'ThingVert', 'ThingFrag']])
@@ -324,7 +330,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     if (g.turf) seq.lines.push(`mesh ${g.id}t ${g.id}t.bin ${g.id}t-tris.bin 3,3,4,4,4,4`);
   }
   if (scene.gorge) for (const name of ['sheet', 'stream', 'mist', 'things']) seq.lines.push(`mesh gorge-${name} gorge-${name}.bin gorge-${name}-tris.bin ${name === 'mist' ? '3,4,2,4' : '3,3,4,2,4'}`);
-  if (scene.river) for (const [name, layout] of [['water', '3,4,4,4'], ['falls', '3,4,4,4'], ['things', '3,3,4,4'], ...(scene.river.lake ? [['lake', '3,4']] : [])]) seq.lines.push(`mesh river-${name} river-${name}.bin river-${name}-tris.bin ${layout}`);
+  if (scene.river) for (const [name, layout] of [['water', o.torn ? '3,4,4,4,4' : '3,4,4,4'], ['falls', '3,4,4,4'], ['things', '3,3,4,4'], ...(scene.river.lake ? [['lake', '3,4']] : [])]) seq.lines.push(`mesh river-${name} river-${name}.bin river-${name}-tris.bin ${layout}`);
   if (scene.fall) for (const name of scene.fall.old ? ['sheet', 'pool', 'stream', 'mist'] : ['sheet', 'stream', 'mist', 'wall', 'wallfar', 'steps', 'bed']) seq.lines.push(`mesh fall-${name} fall-${name}.bin fall-${name}-tris.bin ${name === 'mist' ? '3,4,2,4' : '3,3,4,2,4'}`);
   const farCount = existsSync(join(folder, 'far.json')) ? JSON.parse(readFileSync(join(folder, 'far.json'), 'utf8')) : { count: 0 };
   if (farCount.count) seq.lines.push('mesh far far.bin far-tris.bin 3,3,4,4,3,2');
@@ -445,7 +451,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     if (nearGround < scene.groundCount && !e.far) seq.step('land', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', first: nearGround, count: scene.groundCount - nearGround } });
     if (road && !e.far) seq.step(o.shallow ? 'pavingflat' : road.cut ? 'pavingcut' : 'paving', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `paving${road.id}`, count: road.count } });
     if (scene.gorge && !e.far) seq.step(pass('things'), reflects, { globals: { ...eye, ...scene.gorgeLook }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'gorge-things', count: scene.gorge.things } });
-    if (scene.river && !e.far) seq.step('riverthings', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'river-things', count: scene.river.things } });
+    if (scene.river && !e.far) seq.step(o.torn ? 'riversprayed' : 'riverthings', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'river-things', count: scene.river.things } });
     for (const g of rocks) {
       if (g.rock) seq.step(pass(scene.gorge ? 'gorge' : scene.gorgeLook._RockFlowsLow ? 'cliffflows' : scene.gorgeLook._BenchCalm ? 'cliffcalm' : `cliff${scene.gorgeLook._RockLaid ? 'layers' : ''}${o.feet ? 'feet' : ''}`), reflects, { globals: { ...eye, ...scene.gorgeLook }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: g.id, count: g.rock } });
       if (g.turf) seq.step('land', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${g.id}t`, count: g.turf } });
@@ -482,7 +488,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     });
     if (scene.river && !e.far) {
       const wet = { ...eye, _RiverClock: o.clock, unity_MatrixV: [0, 1, 2].flatMap((c) => [right[c], up[c], -forward[c], 0]).concat([0, 0, 0, 1]), _GlintLess: scene.river.glintLess ?? 0, _SunDirection: [...sky.sun, 0] };
-      for (const [pass, name] of [['riverwater', 'water'], ...(scene.river.lake ? [['lakewater', 'lake']] : []), [o.torn ? 'rivertorn' : 'riverfall', 'falls']]) seq.step(pass, reflects, { globals: wet, images, outputs: ['lit'], depth: 'deep', mix: !o.count, over: !!o.count, wipe: o.count === pass ? [['lit', [0, 0, 0, 1]]] : [], draw: { mesh: `river-${name}`, count: scene.river[name] } });
+      for (const [pass, name] of [[o.torn ? 'riverpool' : 'riverwater', 'water'], ...(scene.river.lake ? [['lakewater', 'lake']] : []), [o.torn ? 'rivertorn' : 'riverfall', 'falls']]) seq.step(pass, reflects, { globals: wet, images, outputs: ['lit'], depth: 'deep', mix: !o.count, over: !!o.count, wipe: o.count === pass ? [['lit', [0, 0, 0, 1]]] : [], draw: { mesh: `river-${name}`, count: scene.river[name] } });
     }
     if (scene.gorge && !e.far) {
       const wet = { ...eye, ...scene.gorgeLook, _FallsClock: o.clock, _SunDirection: [...sky.sun, 0], unity_MatrixV: [0, 1, 2].flatMap((c) => [right[c], up[c], -forward[c], 0]).concat([0, 0, 0, 1]), _Night: [0, 1, 0, 0] };

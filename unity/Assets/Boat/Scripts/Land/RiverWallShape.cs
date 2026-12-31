@@ -198,6 +198,13 @@ public static class RiverWallShape
         t.piece.at.Add(p);
         t.piece.normal.Add(n);
         t.piece.tint.Add(wall.broken ? new Vector4(wall.stone.x * shade, wall.stone.y * shade, wall.stone.z * shade, kind) : new Vector4(c.r, c.g, c.b, kind));
-        t.piece.more.Add(new Vector4(over, 0.4f * tone, 1.4f + spray, 0.3f));
+        t.piece.more.Add(new Vector4(over, 0.4f * tone, 1.4f + spray, 0.3f - 1.3f * Soaked(wall, p)));
+    }
+
+    public static float Soaked(RiverWall wall, Vector3 at)
+    {
+        if (!IslandWorld.Current.TornFalls || wall.sprayWide <= 0f) return 0f;
+        float off = (new Vector2(at.x, at.z) - wall.sprayFrom).magnitude - wall.sprayWide, up = (at.y - wall.foot) / Mathf.Max(wall.sprayTo, 0.1f);
+        return RiverNoise.Ease(2.4f, 0.5f, off + 3f * up + 1.2f * RiverNoise.At(wall.seed + 19, at.x / 0.9f + at.y, at.z / 0.9f) - 0.6f);
     }
 }
