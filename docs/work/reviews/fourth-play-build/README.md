@@ -123,7 +123,7 @@ The full run is still going; its result comes here.
 5. From the mast and from a hill the sea reads its pictures twice as often as before, for 43 to 46% fewer sums. Only the PC can say which counts for more.
 6. Two machines have not tried any of it: raft, bell, doors, eggs, dog, the wall, somebody helped out of the water.
 7. The bell moves a raft in one moment; a friend beside it sees it vanish.
-8. Where somebody who comes along steps ashore was tried on one even beach. On cliffs or among mangroves they may stand oddly or stay aboard.
+8. Whoever comes along stays aboard under cliffs and says so (89 of 1,971 places tried). When the player whose machine decides is far away, whoever is with the friend stays aboard anywhere.
 9. The storm's part of the wall needs `-storm-over-home`, which no start file has: nobody meets it in this build.
 10. The path's stones are more draws in the shade than before.
 11. In the great cities 229 steps over 25 cm are left on the roads of forty of them (1,079 before). The bird cliff cities still have drops of up to 9 m in their galleries, and in two places 606 made it worse: [its write-up](../city-ground/README.md).
