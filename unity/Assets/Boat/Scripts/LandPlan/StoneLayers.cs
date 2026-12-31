@@ -63,6 +63,7 @@ public sealed class StoneLayers
     public Vector3 Slants(float x, float z) => new(dipEast * x, dipNorth * z, page.swell * Noise(x / SwellWide, z / SwellWide, SwellSalt + 16 * seed));
 
     public LayerHere At(float y, in Vector3 slants) => Lying(y - slants.x - slants.y - slants.z);
+    internal float Thick(int k) => Edge(k + 1) - Edge(k);
 
     float Edge(int k)
     {

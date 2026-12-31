@@ -26,8 +26,8 @@ public sealed partial class CliffPiece
     }
 
     public const byte Rock = 0, Column = 64, Soft = 128, Fallen = 255, Block = 16;
-    public const float Crease = 0.8f;
-    const float OnAnEdge = 0.2f, NookLies = 0.82f, LipLies = 0.65f;
+    public const float Crease = 0.8f, CreaseWorn = 0.6f;
+    const float Crumb = 3f, OnAnEdge = 0.2f, NookLies = 0.82f, LipLies = 0.65f;
     const int Aged = 9;
     static readonly float[] Slack = { 0.45f, 0.16f, 0.06f, 0.025f };
 
@@ -56,6 +56,7 @@ public sealed partial class CliffPiece
         if (of.layers != null && of.layers.page.turfToTheRim) RimTurf.EndAtTheRim(of, skin.at, skin.tris, skin.faces, 0.25f + 0.15f * key.Cell);
         stood = null;
         var light = of.shut ? Worn(of, key, skin, at, tris, edge, stands, out stood) : Today(of, key, skin, at, tris, edge);
+        if (of.Faced) light.Crumbs(Crumb * key.Cell);
         var (some, own) = light.Now(out var from);
         var faces = new StoneFace[from.Length];
         for (int k = 0; k < from.Length; k++) faces[k] = skin.faces[from[k]];
@@ -109,6 +110,25 @@ public sealed partial class CliffPiece
         return (byte)(f.fresh ? 255 : f.scar ? Mathf.Min(4, f.young) * Aged : 0);
     }
 
+    const float LeastTurf = 3f;
+
+    static void DropSmallTurfs(int points, int[] tris, Vector3[] ways, bool[] turfs)
+    {
+        var up = new int[points];
+        for (int k = 0; k < points; k++) up[k] = k;
+        int Root(int k)
+        {
+            while (up[k] != k) k = up[k] = up[up[k]];
+            return k;
+        }
+        for (int k = 0; k < tris.Length; k++)
+            if (turfs[k / 3]) up[Root(tris[k])] = Root(tris[k - k % 3]);
+        var wide = new float[points];
+        for (int f = 0; f < turfs.Length; f++)
+            if (turfs[f]) wide[Root(tris[3 * f])] += 0.5f * ways[f].magnitude;
+        for (int f = 0; f < turfs.Length; f++) turfs[f] &= wide[Root(tris[3 * f])] >= LeastTurf;
+    }
+
     public static CliffPiece Made(BrokenCliffs of, CliffOpen open, CliffKey key) => Made(of, open, key, Skin(of, key, out int raw), raw);
 
     public static CliffPiece Made(BrokenCliffs of, CliffOpen open, CliffKey key, (Vector3[] at, int[] tris, StoneFace[] faces) skin, int raw)
@@ -129,6 +149,8 @@ public sealed partial class CliffPiece
             if (of.feet && !turfs[f] && RimTurf.AtTheFoot(of, faces[f], at, tris, f, ways[f].normalized)) faces[f] = new StoneFace { side = RockSide.Heap };
         }
         if (of.layers?.page.masses != null && RimTurf.FewTurfs(ways, turfs) < RimTurf.SmallTurf * key.Cell * key.Cell) System.Array.Clear(turfs, 0, turfs.Length);
+        if (of.Faced) DropSmallTurfs(at.Length, tris, ways, turfs);
+        float crease = of.Faced && key.Cell <= 1f ? CreaseWorn : Crease;
         var round = new List<int>[at.Length];
         for (int k = 0; k < tris.Length; k++) (round[tris[k]] ??= new List<int>(6)).Add(k);
         var eye = new CliffOpen.Eye();
@@ -167,7 +189,7 @@ public sealed partial class CliffPiece
                     ref readonly var other = ref faces[o / 3];
                     if (turfs[o / 3] != turf) continue;
                     if (!turf && (LookOf(other, out byte t, out byte s) != fresh || t != tone || s != kind)) continue;
-                    if (Vector3.Dot(ways[o / 3].normalized, facing) < Crease) continue;
+                    if (Vector3.Dot(ways[o / 3].normalized, facing) < crease) continue;
                     way += ways[o / 3];
                     place[o] = into.corners.Count;
                     mine[j] = -1;
@@ -189,7 +211,7 @@ public sealed partial class CliffPiece
             if (midOpen < 0f) midOpen = open.At(p, middle, eye);
             return Mathf.Max(lies, Mathf.Lerp(lies, midOpen, LipLies));
         }
-        foreach (var stone in StonesDrawn(of, key, at, tris)) parts[0].Lay(stone, of.feet ? CliffBlocks.Of(stone.shape, stone.size, key.level == CliffKey.Finest) : null, open, eye);
+        foreach (var stone in StonesDrawn(of, key, at, tris)) parts[0].Lay(stone, of.feet ? CliffBlocks.Of(stone.shape, stone.size, key.level == CliffKey.Finest) : null, open, eye, of.Faced);
         foreach (var part in parts) part.curtain = part.tris.Count;
         var outward = new Vector3[at.Length];
         var edges = Open(tris);
@@ -256,6 +278,9 @@ public sealed partial class CliffPiece
 
     static readonly (float past, float deep)[] Hung = { (1.9f, 1.1f), (1.4f, 1.6f), (0.8f, 1.9f), (0.3f, 2f), (0f, 1f), (0f, 0.5f) };
 
+    const int Asked = 5;
+    const float Within = 0.9f;
+
     static readonly float[] Sunk = { 3.4f, 2.4f, 1.5f };
 
     public static Part Core(BrokenCliffs of, CliffKey key)
@@ -274,6 +299,17 @@ public sealed partial class CliffPiece
         }
         var seen = new BrokenCliffs.Seen();
         bool Whole(Vector3 p) => of.At(p, seen, out _) != RockSide.Air;
+        bool WellInside(Vector3 a, Vector3 b, Vector3 c)
+        {
+            var outward = Vector3.Cross(b - a, c - a).normalized;
+            for (int i = 0; i <= Asked; i++)
+                for (int j = 0; j <= Asked - i; j++)
+                {
+                    var p = (a * i + b * j + c * (Asked - i - j)) / Asked;
+                    if (!Whole(p + outward * Within) || !Whole(p - outward * Within)) return false;
+                }
+            return true;
+        }
         var corners = new Corner[at.Length];
         var sunk = new bool[at.Length];
         for (int v = 0; v < at.Length; v++)
@@ -295,6 +331,7 @@ public sealed partial class CliffPiece
             if (!sunk[i] || !sunk[j] || !sunk[k]) continue;
             Vector3 a = corners[i].at, b = corners[j].at, c = corners[k].at;
             if (!Whole((a + b + c) / 3f) || !Whole((a + b) * 0.5f) || !Whole((b + c) * 0.5f) || !Whole((c + a) * 0.5f)) continue;
+            if (of.Faced && !WellInside(a, b, c)) continue;
             kept.Add(i);
             kept.Add(j);
             kept.Add(k);
@@ -369,7 +406,7 @@ public sealed partial class CliffPiece
             tris.Add(turned ? b : c);
         }
 
-        public void Lay(CliffStone stone, CliffBlocks block, CliffOpen open, CliffOpen.Eye eye)
+        public void Lay(CliffStone stone, CliffBlocks block, CliffOpen open, CliffOpen.Eye eye, bool blunt)
         {
             var (points, faces) = block == null ? CliffSolid.Shape(stone.shape) : (block.at, block.tris);
             var turned = block?.ways ?? new Vector3[points.Length];
@@ -380,6 +417,7 @@ public sealed partial class CliffPiece
             for (int v = 0; v < points.Length; v++)
             {
                 var n = turned[v];
+                if (blunt) n = (n + points[v].normalized).normalized;
                 var way = stone.right * n.x + stone.up * n.y + stone.ahead * n.z;
                 corners.Add(new Corner { at = stone.Place(points[v]), way = Packed(way), look = new Color32((byte)(stone.fresh ? 255 : 0), tone, block == null ? Rock : Block, (byte)(lies * (0.75f + 0.25f * way.y))) });
             }

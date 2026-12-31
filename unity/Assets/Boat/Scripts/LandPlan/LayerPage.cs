@@ -127,7 +127,7 @@ public sealed class LayerPage
         breaks = LayerBreak.Masses, wide = 13f, standing = 1f, nose = 2f, noseWide = 29f, gully = 3f, gullyWide = 0.14f, notch = 1f,
         lineWide = 2f, stripes = 0.3f, runs = 0.95f, threads = 0f, birds = 0.7f, plants = 2.2f,
         colour = new Vector3(1f, 0.94f, 0.8f), softColour = new Vector3(0.7f, 0.63f, 0.48f), floor = new Vector3(0.56f, 0.51f, 0.37f), heldEdges = true, own = 0.9f,
-        masses = new RockMasses { bedded = true, wide = 42f, deep = 33f, tall = 27f, lean = 0.3f, leanAside = -0.34f, lesser = 0.8f, split = 1f, unlike = 0.4f, slack = 3f, stands = 1.6f, standsLess = 0.4f, turned = 0.06f, tipped = 0.04f, planed = 16f, evened = 4f, hollow = 6.2f, vault = 2.7f, bellies = 1.6f, caves = 11f, upright = 0.3f, red = 0.82f, blue = 0.82f, crack = 0.02f },
+        masses = new RockMasses { bedded = true, wide = 42f, deep = 33f, tall = 27f, lean = 0.3f, leanAside = -0.34f, lesser = 0.8f, split = 1f, unlike = 0.4f, slack = 3f, stands = 1.6f, standsLess = 0.4f, turned = 0.06f, tipped = 0.04f, planed = 16f, evened = 4f, hollow = 6.2f, vault = 2.7f, bellies = 1.6f, caves = 11f, upright = 0.2f, red = 0.82f, blue = 0.82f, crack = 0.02f },
     };
 
     public static readonly LayerPage GraniteLumps = new()

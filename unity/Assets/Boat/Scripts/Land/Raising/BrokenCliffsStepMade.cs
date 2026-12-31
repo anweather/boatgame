@@ -280,7 +280,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
 
     static void Seat(List<PlantedPiece> pieces, IBrokenRock rock)
     {
-        pieces.RemoveAll(p => PlantBanks.Is(p.kind) && BankGone(rock, p.at));
+        pieces.RemoveAll(p => PlantBanks.Is(p.kind) && (p.kind == IslandPlant.BankMoss && rock is IslandCliffs { cliffs: { Faced: true } } || BankGone(rock, p.at)));
         Seat(pieces, rock, p => p.at, (p, at) => { p.at = at; return p; });
     }
 

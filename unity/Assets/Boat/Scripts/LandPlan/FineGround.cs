@@ -328,7 +328,7 @@ public sealed partial class FineGround
         return true;
     }
 
-    public void Bank(PathStones stones)
+    public void Bank(PathStones stones, System.Func<Vector2, bool> gone = null)
     {
         int laid = 0;
         for (int m = 0; m < verts.Length; m++)
@@ -340,7 +340,7 @@ public sealed partial class FineGround
             {
                 if (Seeded.Unit(Salt + 1, seed, j) > StonesAVertex / 3f * (1f + earth[m])) continue;
                 var at = new Vector2(verts[m].x, verts[m].z) + new Vector2(Seeded.Unit(Salt + 2, seed, j) - 0.5f, Seeded.Unit(Salt + 3, seed, j) - 0.5f) * s;
-                if (!HeightAt(at, out float h)) continue;
+                if (!HeightAt(at, out float h) || gone != null && gone(at)) continue;
                 float size = Mathf.Lerp(PathStones.Smallest, PathStones.Largest * 1.4f, Mathf.Pow(Seeded.Unit(Salt + 4, seed, j), 1.8f));
                 stones.Bedded(new Vector3(at.x, h, at.y), size, Salt, laid++);
             }

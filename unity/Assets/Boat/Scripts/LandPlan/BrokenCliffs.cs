@@ -1234,14 +1234,13 @@ public sealed partial class BrokenCliffs
 
     public bool Faced => layers?.page.masses is { Faced: true };
 
-    const float RubbleLeast = 0.16f, RubbleMore = 0.5f;
+    const float RubbleLeast = 0.35f, RubbleMore = 0.85f;
 
     HeapStone StoneOf(float x, float z, float toe)
     {
-        var on = HeapStone.At(x, z, toe);
-        if (!Faced) return on;
-        float bare = RubbleLeast + RubbleMore * Mathf.Clamp01(0.45f + 1.3f * Noise(x / 9f, z / 9f, 17));
-        (on.up, on.tipX, on.tipZ) = (on.up * bare, on.tipX * bare, on.tipZ * bare);
+        if (!Faced) return HeapStone.At(x, z, toe);
+        var on = HeapStone.Blunt(x, z);
+        on.up *= RubbleLeast + RubbleMore * Mathf.Clamp01(0.45f + 1.3f * Noise(x / 9f, z / 9f, 17));
         return on;
     }
 
@@ -1267,6 +1266,12 @@ public sealed partial class BrokenCliffs
             return new Vector3((Heap(x - wide, z) - Heap(x + wide, z)) / (2f * wide), 1f, (Heap(x, z - wide) - Heap(x, z + wide)) / (2f * wide)).normalized;
         }
         float toe = Mathf.Clamp01(1f - (Heaped(x, z) - Drawn(x, z)) / 4.5f);
+        if (Faced)
+        {
+            float High(float dx, float dz) => Heaped(x + dx, z + dz) + StoneOf(x + dx, z + dz, toe).up;
+            a = StoneOf(x, z, toe);
+            return new Vector3(High(-0.4f, 0f) - High(0.4f, 0f), 0.8f, High(0f, -0.4f) - High(0f, 0.4f)).normalized;
+        }
         a = StoneOf(x + 0.5f * way.x, z + 0.5f * way.z, toe);
         var b = StoneOf(x - 0.5f * way.x, z - 0.5f * way.z, toe);
         if (way.y == 0f && a.stone != b.stone) return way;
@@ -2133,14 +2138,15 @@ public sealed partial class BrokenCliffs
 
     Vector3 SplitSlope(in Place inside, in Place outside, Vector3 hit, Vector3 way, float ground, KeptHere spares, Seen seen)
     {
-        if (!inside.split.Same(outside.split)) return layers.masses.Crack(inside.split, outside.split, way);
         const float E = 0.12f;
         var masses = layers.masses;
+        bool one = masses.OneFace(inside.split, outside.split);
+        if (!one && !inside.split.Same(outside.split)) return masses.Crack(inside.split, outside.split, way);
         var here = inside.split;
         float F(float dx, float dy, float dz)
         {
             float x = hit.x + dx, y = hit.y + dy, z = hit.z + dz;
-            return Fronting(masses.Rounded ? masses.At(x, y, z, seen.Masses) : masses.Moved(here, dx, dy, dz), x, y, z, ground, spares, seen);
+            return Fronting(one || masses.Rounded ? masses.At(x, y, z, seen.Masses) : masses.Moved(here, dx, dy, dz), x, y, z, ground, spares, seen);
         }
         var n = new Vector3(F(-E, 0f, 0f) - F(E, 0f, 0f), F(0f, -E, 0f) - F(0f, E, 0f), F(0f, 0f, -E) - F(0f, 0f, E));
         return n.sqrMagnitude > 1e-10f ? n.normalized : way.normalized;
