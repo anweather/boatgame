@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T00:19:10-07:00",
+ "at": "2026-12-31T00:56:29-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -84,6 +84,18 @@
  },
  "log": [
   {
+   "title": "Web game updates itself",
+   "line": "Needs your clicks",
+   "at": "2026-12-31T00:49:00-07:00",
+   "url": "https://github.com/anweather/boatgame/blob/release/web-game/docs/work/reviews/web-game/pipeline/README.md"
+  },
+  {
+   "title": "Rivers run into the surf",
+   "line": "In build five",
+   "at": "2026-12-31T00:39:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/look/river-meets-beach/docs/research/looks/river-meets-beach"
+  },
+  {
    "title": "Cliffs without columns",
    "line": "Looks real now",
    "at": "2026-12-31T00:05:00-07:00",
@@ -142,18 +154,6 @@
    "line": "In build five",
    "at": "2026-12-30T22:31:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/look/sand-close-up/docs/research/looks/sand-close-up"
-  },
-  {
-   "title": "Web game: mushroom town",
-   "line": "3 min by raft",
-   "at": "2026-12-30T22:11:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-caps/docs/work/reviews/web-game/caps"
-  },
-  {
-   "title": "More small hitches gone",
-   "line": "In build five",
-   "at": "2026-12-30T22:07:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/perf/no-stops-second/docs/research/speed/no-stops-second"
   }
  ]
 }
