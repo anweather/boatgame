@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T06:55:24-07:00",
+ "at": "2026-12-31T07:18:57-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -84,6 +84,12 @@
  },
  "log": [
   {
+   "title": "Forest island from far away",
+   "line": "For build six",
+   "at": "2026-12-31T07:02:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/bugfix/1762-flying-faults/docs/work/reviews/flying-faults"
+  },
+  {
    "title": "Cliffs without organ pipes",
    "line": "For build six",
    "at": "2026-12-31T06:21:00-07:00",
@@ -148,12 +154,6 @@
    "line": "39 MB, was 560",
    "at": "2026-12-31T03:36:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/perf/what-is-held-second/docs/research/speed/what-is-held-second"
-  },
-  {
-   "title": "Saved games open faster",
-   "line": "In build five",
-   "at": "2026-12-31T03:08:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/perf/saved-game-start/docs/research/speed/saved-game-start"
   }
  ]
 }
