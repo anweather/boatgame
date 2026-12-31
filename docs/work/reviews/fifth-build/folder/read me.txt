@@ -1,6 +1,6 @@
-THE FOURTH PLAY BUILD, 31 DECEMBER
+THE FIFTH PLAY BUILD, 31 DECEMBER
 
-Everything of the first three, and what was finished since.
+Everything of the first four, and what was finished since.
 
 THE ONE THING TO KNOW: a long way at sea need not take long. Sit down (Rest,
 the C key), all of you, and the sea goes by in minutes.
@@ -8,18 +8,16 @@ the C key), all of you, and the sea goes by in minutes.
 
 LOOK AT THESE THREE FIRST
 
-  1. HOME, BY DAY AND BY THE FIRE (start 1). Walk about in the middle of the
-     village and turn round. It should run much more smoothly than it did, and
-     nothing should be missing for it: no person, no plant, no shadow. 5
-     minutes.
-  2. THE CREW'S OWN WALL (start 1). By the way from the dock to the fire stands
-     a low roof with boards and pegs, bare. Bring something small from another
-     shore and let go of it while you look at a board or a peg. Then see what
-     home's people do about it, that day and by the fire in the evening. 30
-     minutes.
-  3. THE VALLEY ISLAND (start 4). Its rock breaks as rock breaks now, and the
-     water falls in drops and threads. Walk up the river from the beach. 20
-     minutes.
+  1. THE GREAT FALL (start 10). Aboard the ship off a moor, in the morning. Land
+     and follow the path up the left bank of the brown river. It goes behind the
+     water and out on the other side. Look about while you are in there, and
+     come back with a lit torch if you like. 20 minutes.
+  2. SOMEBODY ALONG, WITH ANY BOAT (start 9, which begins aboard the ship, or start
+     1 once you have her). Sail to the village over the water, anchor off it, go ashore, and wait on its beach to be asked.
+     Raise a hand, go back aboard, and watch the beach. 20 minutes.
+  3. A RIVER'S MOUTH, FROM THE SAND (start 4). Land beside it, stand at the
+     water's edge and let a few waves come in. Then look down at the sand before
+     your feet. 5 minutes.
 
 
 HOW TO START
@@ -46,8 +44,10 @@ it, so nothing here touches the saved game you already have.
                               Go ashore and stay. Sleep by the fire when the
                               first evening is over, and stay for the second.
                               35 minutes.
+  10 The great fall           Aboard the ship before the shore its path starts
+                              from, in the morning. 20 minutes.
 
-2 to 9 begin afresh each time. 5, 6 and 7 are there only if their city's files
+2 to 10 begin afresh each time. 5, 6 and 7 are there only if their city's files
 were laid beside the game.
 
 HOW LONG IT TAKES TO START: the first build took about a minute from the click
@@ -58,21 +58,39 @@ The first start of this build makes all the rock anew and is slower than the
 ones after, and so is the first start of 5, 6, 7 and 9.
 
 From inside any of them: Esc, Debug, and then "Sail to the castle town", "Sail
-to the castle island", "Sail to the Valley Island" or "Sail to the nearest worn
-island". You need this for the castle island, which lies 72 km from home.
+to the castle island", "Sail to the Valley Island", "Sail to the nearest worn
+island" or "Sail to the great fall". You need this for the castle island, which
+lies 72 km from home, and for the fall, which lies 47.
 
 WITH A FRIEND: you both need this very build, the same copy. An older one is
 turned away and told why. If your friend started another number than you, the
 game says so and has a button to start again like yours. "for two
 people.txt" has twenty minutes to play together, step by step.
 
-A SAVED GAME OF AN EARLIER BUILD opens here, also one of the three play builds
+A SAVED GAME OF AN EARLIER BUILD opens here, also one of the four play builds
 and one of the game as it was given out (0.0.14). The hills and the shores have
 changed since, so a new game is the better way to see what is new. An earlier
 build will not open a game saved here, and says so.
 
 
-WHAT IS NEW SINCE THE THIRD PLAY BUILD
+WHAT IS NEW SINCE THE FOURTH PLAY BUILD
+
+  - A waterfall 15 metres wide that you can walk behind, on one far island.
+  - Whoever comes along goes with the ship too. When she lies too far out, the
+    village's own canoe brings them to her. If you come with a canoe that has no
+    room, they say so, and go home by the village's next morning.
+  - In the cities on the bird cliffs every stair has room of its own, with posts
+    and a rope, and the galleries' edges are broken rock.
+  - The coals of every fire glow, and die down as the fire does.
+  - Sand close up has round grains, black sand shines when it is wet, and the
+    sea runs over a river's mouth instead of under it.
+  - The woods of an island far off have the colours and the shapes of the woods
+    you find there.
+  - Fewer stops: a village's new day, the stall and the board come bit by bit.
+    After you have slept, the sea has the weather the sky had.
+  - The game needs less memory, and does not need more the longer you sail.
+
+NEW IN THE FOURTH, IF YOU HAVE NOT PLAYED THAT ONE
 
   - The sea should be faster everywhere, and home's village most of all: its
     grass, its shadows by day, by the moon and by the fire, and its people are
@@ -140,14 +158,21 @@ STILL WORTH TRYING FROM THE FIRST TWO
 
 WHAT IS NOT RIGHT YET
 
+  - Behind the great fall the water covers most of the picture, and nobody has
+    measured how many pictures a second are left there. A fire you light there
+    burns for you alone: your friend does not see it, and it is not saved. The
+    page under the stone cannot be picked up.
+  - The black cone's city still has high steps where short streets meet its
+    great stair.
   - What is new in this build was looked at piece by piece, most of it only in
     pictures and by programs that walk and sail. Nobody has played it. Expect
     something odd in the first minutes, and tell us what you were doing.
-  - Pictures a second in the third build, on the PC here at 2560x1440, where 120
-    is what we want: home in the middle of the village 93, the Valley Island 87
-    to 154, the castle town 128 and more, other islands over 130. In the first
-    two minutes after a start all of it is slower. This build has much less to
-    do in the village and on the sea, and we have not measured what that gives.
+  - Pictures a second in the fourth build, on the PC here at 2560x1440, where
+    120 is what we want: home in the middle of the village 133, the Valley
+    Island 132 to 146, the castle town 122 to 165, the castle island 153 and
+    more, other islands over 130. In the first two or three minutes after a
+    start it is slower, down to about 90. This build is not measured yet.
+  - The castle town's lanterns shine white by day too.
   - In the first minutes the picture can still stop for up to three seconds,
     most of all in 4 and 6, until the PC here has recorded what it draws there.
   - Behind the Valley Island's falls the river's gravel stands upright like a
@@ -173,15 +198,15 @@ number you started.
 
 SIX QUESTIONS, FOR AFTERWARDS
 
-  1. Home, in the middle of the village: does it run smoothly now? Where does it
-     still stutter, and is anything missing or odd in the grass or the shadows?
+  1. The great fall: did you find the way behind it by yourself? What did you
+     find in there, and what did you do with it?
   2. The wall at home: did you find out by yourself what it is for? What did you
      put there, and did you want to bring more?
   3. What home's people did with your things: did you notice, and was it funny,
      nice, or in the way?
   4. Somebody asked to come along: did you understand that it was a question?
      Was it good company, or too much talk, or too little?
-  5. The Valley Island's rock and water: does it look like a real place? Which
-     spot did you like best, and which least?
+  5. The river's mouth and the sand: does it look like a real beach? Which spot
+     did you like least?
   6. When you stopped: what would you have done next, and would you have wanted
      a friend there?
