@@ -28,25 +28,26 @@ test('with no room one boards, sails and brings the village in; home from the li
 });
 
 test('two on one raft over a bad line', { skip }, async () => {
-  const b = await browsed(Bad);
+  const b = await browsed(Bad, { stepped: true });
   try {
     const [one, two] = [await b.opens({ ...o, name: 'one' }), await b.opens({ ...o, name: 'two' })];
     await Promise.all([blind(one), blind(two)]);
+    const goes = await b.stepped();
     await aboard(one);
     await steers(one);
-    assert.ok(await until(two, () => window.walk.voyage.touched && window.walk.voyage.others.size, null, 10000));
+    assert.ok(await goes(10, two, () => window.walk.voyage.touched && window.walk.voyage.others.size > 0));
     await aboard(two, [-0.4, 0.02, -1]);
     await steers(two);
-    await two.waitForTimeout(5000);
+    await goes(5);
     await Promise.all([notes(one), notes(two)]);
-    await two.waitForTimeout(3000);
+    await goes(3);
     const [a_, c_] = await Promise.all([one, two].map((p) => p.evaluate(() => window.noted))), lay = summed(apart(a_, c_));
     const [a, c] = await Promise.all([facts(one), facts(two)]);
     assert.deepEqual([a.captain, a.mine, c.captain, c.mine], ['me', { oar: true, sheet: false }, 'other', { oar: false, sheet: true }]);
     assert.ok(c.wrong < 60, `${c.wrong} mm wrong when last told`);
     assert.ok(lay.frames > 20 && lay.alongTheWater.worst < 0.5 && lay.upAndDown.worst < 0.15, `at the same moment of the sea's clock: ${JSON.stringify(lay)}`);
     await one.close();
-    assert.ok(await until(two, () => window.walk.voyage.crew.captain === window.walk.voyage.me && window.walk.voyage.mine.oar && window.walk.voyage.mine.sheet, null, 9000), JSON.stringify(await facts(two)));
+    assert.ok(await goes(9, two, () => window.walk.voyage.crew.captain === window.walk.voyage.me && window.walk.voyage.mine.oar && window.walk.voyage.mine.sheet), JSON.stringify(await facts(two)));
     assert.deepEqual([...new Set(b.said)], []);
   } finally {
     await b.close();

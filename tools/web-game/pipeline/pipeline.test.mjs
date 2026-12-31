@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { Again, runOf, saysHowBack } from './back.mjs';
 import { isGuarded, Named } from './guarded.mjs';
 import { printOf, wholeOf } from './images.mjs';
 import { frontOf, live, root, web } from './lib.mjs';
@@ -40,6 +41,15 @@ test('a commit written by hand is a commit and nothing else', async () => {
   for (const bad of ['', 'live', 'abc', '$(id)', `${'a'.repeat(40)}0`]) await assert.rejects(wholeOf(bad));
 });
 
+test('the page of a run that goes live says the way back, with the run to press', () => {
+  const [now, before] = ['a', 'b'].map((c) => c.repeat(40)), run = (id, more = {}) => ({ id, head_sha: before, event: 'push', conclusion: 'success', html_url: `https://x/runs/${id}`, ...more });
+  assert.equal(runOf([run(1), run(3), run(4, { event: 'pull_request' }), run(5, { conclusion: 'failure' }), run(6, { head_sha: now })], before).id, 3);
+  const says = saysHowBack({ now, before, run: run(3), all: 'https://x/all' });
+  assert.ok(says.includes('(https://x/runs/3)') && says.includes(Again) && says.includes(before));
+  assert.match(saysHowBack({ now, before, run: null, all: 'https://x/all' }), /Run workflow/);
+  assert.match(saysHowBack({ now, before: null }), /the first/);
+});
+
 test('the server\'s files say where the images are and nothing of the server', () => {
   const compose = readFileSync(join(live, 'compose.yaml'), 'utf8');
   for (const i of ['room', 'pages']) assert.ok(compose.includes(`ghcr.io/anweather}/web-game-${i}:live`));
@@ -52,6 +62,7 @@ test('every action of the workflow is pinned by its commit, and only two jobs ma
   for (const [, used] of text.matchAll(/uses: (\S+)/g)) assert.match(used, /^actions\/[\w-]+@[0-9a-f]{40}$/);
   assert.match(text, /\npermissions: \{\}\n/);
   assert.deepEqual(jobs.filter((j) => /: write/.test(j)).map((j) => [j.trim().split(':')[0], ...j.match(/\S+: write/g)]), [['next', 'packages: write'], ['live', 'packages: write']]);
+  assert.ok(jobs.find((j) => j.startsWith('  live:')).includes(`name: ${Again}\n`), 'the way back names the job as it is called');
   assert.match(jobs.find((j) => j.startsWith('  live:')), new RegExp(`environment: ${Named}\\n`));
   assert.ok(!/self-hosted|pull_request_target|secrets\./.test(text));
   for (const run of text.matchAll(/run: (?:\|\n((?: {10}.*\n)+)|(.*))/g)) assert.ok(!/\$\{\{/.test(run[1] ?? run[2]), 'nothing from outside is pasted into a shell');

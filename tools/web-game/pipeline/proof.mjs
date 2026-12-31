@@ -1,12 +1,12 @@
-// Proves the server's updater (tools/web-game/server/live/update.sh) on this machine, with a registry in a container and no server: from today's hand-made install to the first live version, a new version, one that is sick, a line cut in the middle of the fetching, a machine that stops in the middle of the change, two tags of two versions, and the way back; with two players who must come back into their party each time, and what players said and .env untouched. The versions are made from the images of a commit, which images.mjs has built. Not for a machine where the web game runs. Usage: node tools/web-game/pipeline/proof.mjs [--commit <commit>] [--to <registry/owner> (as it was built)] [--browsers <folder> (two hidden browsers as players over one update, with pictures)] [--quick (a sick version is given ten seconds, not a minute)]
+// Proves the server's updater (tools/web-game/server/live/update.sh) on this machine, with a registry in a container and no server: from today's hand-made install to the first live version, a new version tried beside the running one, one that is sick there and one that is sick only in the other's place, too little memory for two, files of the updater that are old, a line cut in the middle of the fetching, a machine that stops in the middle of the change, two tags of two versions, and the way back; with two players who must come back into their party each time, and what players said and .env untouched. The versions are made from the images of a commit, which images.mjs has built. Not for a machine where the web game runs. Usage: node tools/web-game/pipeline/proof.mjs [--commit <commit>] [--to <registry/owner> (as it was built)] [--browsers <folder> (two hidden browsers as players over one update, with pictures)] [--quick (a sick version is given ten seconds, not a minute)]
 import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
-import { spawn } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { execFile, spawn } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { connect, createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { named } from './images.mjs';
+import { named, updaterOf } from './images.mjs';
 import { asks, commitOf, healthy, live, said, wait, web } from './lib.mjs';
 import { met, party } from './party.mjs';
 
@@ -20,7 +20,7 @@ const free = () => new Promise((r) => {
 const from = Date.now(), folder = mkdtempSync(join(tmpdir(), 'web-game-proof-')), home = join(folder, 'live'), old = join(folder, 'by-hand'), built = named(commitOf(said('--commit') ?? 'HEAD').commit), [roomPort, pagesPort, store] = [await free(), await free(), await free()];
 const says = (what) => console.log(`${((Date.now() - from) / 1000).toFixed(0).padStart(4)} s  ${what}`), docker = (...a) => asks('docker', a), commitFor = (name) => createHash('sha1').update(name).digest('hex'), room = `http://127.0.0.1:${roomPort}`, pages = `http://127.0.0.1:${pagesPort}`;
 const env = [`WEB_GAME_PORT=${pagesPort}`, `WEB_GAME_ROOM_PORT=${roomPort}`];
-let road = null, players = [];
+let road = null, players = [], kept = null;
 
 function roadTo(port) {
   const open = new Set(), road = { carried: 0, most: Infinity }, its = createServer((near) => {
@@ -33,11 +33,11 @@ function roadTo(port) {
   return new Promise((r) => its.listen(0, '127.0.0.1', () => r(Object.assign(road, { port: its.address().port, close: () => (cut(), its.close()) }))));
 }
 
-function made(name, { roomLines = '', pagesLines = '' } = {}) {
+function made(name, { roomLines = '', pagesLines = '', updater = updaterOf() } = {}) {
   const commit = commitFor(name), at = join(folder, 'made');
   mkdirSync(at, { recursive: true });
   for (const [what, lines] of [['room', `ENV WEB_GAME_COMMIT=${commit}\n${roomLines}`], ['pages', `USER root\nRUN printf '{"commit":"${commit}","date":""}' > /site/version && echo ${name} > /site/${name}.${commit.slice(0, 10)}.js\nUSER 101\n${pagesLines}`]]) {
-    writeFileSync(join(at, 'Dockerfile'), `FROM ${built[what]}\nLABEL org.opencontainers.image.revision=${commit}\n${lines}`);
+    writeFileSync(join(at, 'Dockerfile'), `FROM ${built[what]}\nLABEL org.opencontainers.image.revision=${commit}\nLABEL web-game.updater="${updater}"\n${lines}`);
     const image = `127.0.0.1:${store}/anweather/web-game-${what}:${commit}`;
     docker('build', '-q', '--provenance=false', '-t', image, at);
     docker('push', '-q', image);
@@ -80,11 +80,16 @@ function updates({ meanwhile = null } = {}) {
 const versions = async () => Promise.all([room, pages].map((at) => fetch(`${at}/version`).then((r) => r.json()).then((v) => v.commit, () => null)));
 const runs = async (commit) => assert.deepEqual(await versions(), [commit, commit]);
 const told = () => docker('compose', '-p', 'boatgame-web', '--project-directory', home, '-f', join(home, 'compose.yaml'), 'exec', '-T', 'room', 'node', 'heard.mjs', '/heard');
+const inVolume = () => JSON.parse(docker('compose', '-p', 'boatgame-web', '--project-directory', home, '-f', join(home, 'compose.yaml'), 'exec', '-T', 'room', 'node', '-e', "const fs = require('fs'); console.log(JSON.stringify(Object.fromEntries(fs.readdirSync('/heard').filter((f) => !f.startsWith('counts-')).map((f) => [f, [fs.readFileSync('/heard/' + f, 'hex'), fs.statSync('/heard/' + f).ino, fs.statSync('/heard/' + f).mtimeMs]]))))")), volume = () => docker('volume', 'inspect', '-f', '{{.CreatedAt}} {{.Mountpoint}}', 'boatgame-web_heard'), envFile = () => [readFileSync(join(home, '.env'), 'utf8'), statSync(join(home, '.env')).ino, statSync(join(home, '.env')).mtimeMs];
+const untouched = () => ({ volume: volume(), words: inVolume(), env: envFile() });
+const noTrialLeft = () => assert.deepEqual([docker('ps', '-aq', '--filter', 'label=com.docker.compose.project=boatgame-web-trial'), docker('volume', 'ls', '-q', '--filter', 'name=boatgame-web-trial'), docker('network', 'ls', '-q', '--filter', 'name=boatgame-web-trial'), existsSync(join(home, 'state/trying'))], ['', '', '', false], 'nothing of the trial is left');
 const holdsBack = async (what) => {
   const before = Date.now();
   assert.ok(await met(players, 20000), `${what}: the players are back in their party`);
   assert.ok(players.every((p) => !p.ended));
   assert.match(told(), /fish from the raft/);
+  noTrialLeft();
+  if (kept) assert.deepEqual(untouched(), kept, `${what}: what players said, its volume and .env are as they were, to the byte`);
   assert.equal(readFileSync(join(home, '.env'), 'utf8'), readFileSync(join(folder, 'env'), 'utf8'));
   return ((Date.now() - before) / 1000).toFixed(1);
 };
@@ -100,6 +105,12 @@ async function apart(does) {
   await wait(60);
   clearInterval(looks);
   return { ...answer, away: (away / 1000).toFixed(1) };
+}
+
+const asked = (args) => new Promise((r) => execFile('docker', args, (e, out) => r(e ? '' : out.trim())));
+async function standing() {
+  const names = (await asked(['ps', '--format', '{{.Names}}', '--filter', 'name=boatgame-web'])).split('\n').filter(Boolean), used = names.length ? (await asked(['stats', '--no-stream', '--format', '{{.MemUsage}}', ...names])).split('\n') : [], trial = names.filter((n) => n.startsWith('boatgame-web-trial-')).length;
+  return { trial, old: names.length - trial, memory: used.reduce((sum, u) => sum + (parseFloat(u) || 0) * (/^[\d.]+GiB/.test(u) ? 1073.7 : /^[\d.]+KiB/.test(u) ? 0.001 : 1.0486), 0) };
 }
 
 async function seen() {
@@ -154,6 +165,7 @@ const Quick = process.argv.includes('--quick'), steps = {
     cpSync(live, home, { recursive: true });
     writeFileSync(join(home, '.env'), [readFileSync(join(old, '.env'), 'utf8'), `WEB_GAME_FROM=127.0.0.1:${road.port}/anweather`].join('\n'));
     cpSync(join(home, '.env'), join(folder, 'env'));
+    kept = untouched();
     const { code, lines, away } = await apart(updates);
     assert.equal(code, 0, lines.join());
     assert.equal(lines.length, 1);
@@ -170,21 +182,27 @@ const Quick = process.argv.includes('--quick'), steps = {
   async 'a new version'() {
     this.b = made('second');
     goesLive(this.b);
-    const back = said('--browsers') ? await seen() : null, { code, lines, away } = await apart(updates);
+    const back = said('--browsers') ? await seen() : null, stood = [], looks = setInterval(() => stood.push(standing()), 400), { code, lines, away } = await apart(updates);
+    clearInterval(looks);
     assert.equal(code, 0, lines.join());
+    assert.match(lines[0], /tried beside it for \d+ s$/);
+    const seenBeside = (await Promise.all(stood)).filter((s) => s.trial === 2 && s.old === 2), most = Math.max(...seenBeside.map((s) => s.memory));
+    assert.ok(seenBeside.length > 0, 'both versions stood at once');
     await runs(this.b);
     await holdsBack('a new version');
     for (const [name, commit] of [['first', this.a], ['second', this.b]]) assert.equal((await fetch(`${pages}/${name}.${commit.slice(0, 10)}.js`)).status, 200, name);
     await back?.(this.b);
-    return `${lines[0]}; the players lost sight of each other for ${away} s; a page of the version before still finds its files${back ? '; two browsers came back too' : ''}`;
+    return `${lines[0]}; the players lost sight of each other for ${away} s; both at once held ${Math.round(most)} MB at most; a page of the version before still finds its files${back ? '; two browsers came back too' : ''}`;
   },
-  async 'a sick version: its room ends at once'() {
+  async 'a sick version, tried beside the good one: its room ends at once'() {
     if (Quick) process.env.WEB_GAME_WITHIN = '10';
     goesLive(made('sick-room', { roomLines: 'CMD ["node", "-e", "process.exit(1)"]\n' }));
-    const { code, lines, long, away } = await apart(updates);
+    const was = docker('ps', '-q', '--no-trunc', '--filter', 'label=com.docker.compose.project=boatgame-web'), { code, lines, long, away } = await apart(updates);
     assert.equal(code, 1);
     delete process.env.WEB_GAME_WITHIN;
-    assert.match(lines.join(), Quick ? /not healthy within 10 s; back to / : /not healthy within 60 s; back to /);
+    assert.match(lines.join(), Quick ? /not healthy within 10 s beside .* no player met it/ : /not healthy within 60 s beside .* no player met it/);
+    assert.equal(away, '0.0', 'nobody lost sight of anybody');
+    assert.equal(docker('ps', '-q', '--no-trunc', '--filter', 'label=com.docker.compose.project=boatgame-web'), was, 'the good one was not begun again');
     await runs(this.b);
     await holdsBack('a sick version');
     const again = await updates();
@@ -194,12 +212,62 @@ const Quick = process.argv.includes('--quick'), steps = {
   async 'a sick version: its first screen is missing'() {
     goesLive(made('sick-pages', { pagesLines: 'USER root\nRUN rm /site/index.html*\nUSER 101\n' }));
     process.env.WEB_GAME_WITHIN = '15';
-    const { code, lines } = await updates();
+    const { code, lines, away } = await apart(updates);
     delete process.env.WEB_GAME_WITHIN;
     assert.equal(code, 1);
+    assert.equal(away, '0.0');
     await runs(this.b);
     await holdsBack('a page that is not there');
     return lines[0];
+  },
+  async 'a version that is well beside the other and sick in its place: it cannot bear what players said'() {
+    goesLive(made('sick-later', { roomLines: `CMD ["node", "-e", "require('fs').readdirSync('/heard').some((f) => f.startsWith('told-')) ? process.exit(1) : import('/room/server.mjs')"]\n` }));
+    process.env.WEB_GAME_WITHIN = '10';
+    const { code, lines, away } = await apart(updates);
+    delete process.env.WEB_GAME_WITHIN;
+    assert.equal(code, 1);
+    assert.match(lines.join(), /not healthy within 10 s; back to /);
+    await runs(this.b);
+    await holdsBack('sick in its place');
+    return `${lines[0]}; the players apart for ${away} s`;
+  },
+  async 'too little memory for two, and files of the updater that are old'() {
+    const older = made('older-files', { updater: updaterOf().replace(/update\.sh=\w+/, 'update.sh=0123456789ab') });
+    goesLive(older);
+    process.env.WEB_GAME_FREE = '100';
+    const { code, lines } = await updates();
+    delete process.env.WEB_GAME_FREE;
+    assert.equal(code, 0);
+    assert.match(lines[0], /not tried beside it first: 100 MB of memory were free, 250 are needed$/);
+    assert.match(lines[1], /not the files that .* was made with: update\.sh; README\.md says how/);
+    assert.deepEqual((await updates()).lines, [], 'said once');
+    await runs(older);
+    await holdsBack('too little memory');
+    goesLive(this.b);
+    assert.equal((await updates()).code, 0);
+    return `${lines.join(' | ')}; said once`;
+  },
+  async 'the machine stops in the middle of a trial'() {
+    const next = made('after-the-trial');
+    goesLive(next);
+    await updates({ meanwhile: (its) => {
+      const timer = setInterval(() => {
+        if (docker('ps', '-q', '--filter', 'label=com.docker.compose.project=boatgame-web-trial').split('\n').length < 2) return;
+        clearInterval(timer);
+        try {
+          process.kill(-its.pid, 'SIGKILL');
+        } catch {}
+      }, 100);
+    } });
+    await runs(this.b);
+    assert.ok(existsSync(join(home, 'state/trying')));
+    const { code, lines } = await updates();
+    assert.equal(code, 0);
+    await runs(next);
+    await holdsBack('a stop in the trial');
+    goesLive(this.b);
+    assert.equal((await updates()).code, 0);
+    return `killed while both stood; the next look cleared it away: ${lines[0]}`;
   },
   async 'the line is cut while it fetches'() {
     this.c = made('third');
@@ -276,6 +344,7 @@ try {
 } finally {
   players.forEach((p) => p.leaves());
   road?.close();
+  if (docker('ps', '-aq', '--filter', 'label=com.docker.compose.project=boatgame-web-trial')) asks('docker', ['compose', '-p', 'boatgame-web-trial', 'down', '-v'], { cwd: home, env: { ...process.env, WEB_GAME_FROM: 'none' } });
   if (existsSync(home)) asks('docker', ['compose', 'down', '-v'], { cwd: home, env: { ...process.env, WEB_GAME_FROM: 'none' } });
   for (const c of ['web-game-proof-store', 'web-game-proof-front']) docker('rm', '-fv', c);
   const kept = docker('image', 'ls', '--format', '{{.Repository}}:{{.Tag}}').split('\n').filter((i) => /^(web-game-kept-|boatgame-web-room|127\.0\.0\.1:)/.test(i) && !i.endsWith(':<none>'));

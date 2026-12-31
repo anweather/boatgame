@@ -10,7 +10,7 @@ node tools/web-game/pipeline/checks.mjs            # the tests and the lint (1 m
 node tools/web-game/pipeline/images.mjs build      # web-game-room and web-game-pages, tagged by commit
 node tools/web-game/pipeline/stands.mjs            # they stand behind the front of PUT-IT-UP.md, say their version, two players meet (3 s)
 node tools/web-game/pipeline/played.mjs <folder>   # ten scenes in hidden browsers against these images (4 min 30; --only beach,sea)
-node tools/web-game/pipeline/proof.mjs             # the server's updater put through eleven trials (3 min; --quick; --browsers <folder>)
+node tools/web-game/pipeline/proof.mjs             # the server's updater put through fifteen trials (4 min; --quick; --browsers <folder>)
 ```
 
 The site carries the commit that is checked out: after a new commit make it again (`node tools/web-game/site/make.mjs`, 12 s), or `images.mjs` refuses.
@@ -20,8 +20,21 @@ For a registry of one's own: `docker run -d -p 127.0.0.1:5000:5000 registry:2` a
 |---|---|
 | `images.mjs` | builds, pushes, moves the tags `next` and `live`; says whether a player would meet anything new (`same`: a print of the game without its commit), so that nobody is asked for a tap over nothing |
 | `guarded.mjs` | whether the environment `web-game-live` has a reviewer; without one nothing goes live |
+| `back.mjs` | writes on the page of a run that goes live how to go back from it, with the run to press |
+| `live.test.mjs` | the updater with a pretended Docker: a new version is tried beside the running one, and nothing it does can touch what players said, the volume or `.env` |
 | `lib.mjs`, `party.mjs` | the images standing on this machine; two players with no picture |
 | `pipeline.test.mjs` | the workflow's pins and rights, the front, the print |
 
 **Networks and browsers:** a Docker network that comes or goes cuts the lines of every browser on that machine (`ERR_NETWORK_CHANGED`), so `played.mjs` puts all its containers up first.
 **Two write rights:** both `next` and `live` may write packages, for each moves a tag; neither builds or tests anything, and no other job may write.
+
+## Going back, from a phone too
+
+1. In GitHub's app or a browser: the repository, *Actions*, *web game*, the run of the version you want back (the page of the newest live run links to it).
+2. Press its job *Live, after the owner's tap*.
+3. *Re-run job* (two arrows), and once more to be sure.
+4. *Review deployments*, tick, *Approve and deploy*.
+5. Within some three minutes the server has it. Nothing is built.
+
+GitHub lets a run be run again for 30 days. For an older one: *Run workflow* on the workflow's page, with the commit in the field, then the same tap; GitHub shows that button
+only once this workflow is on `develop`.

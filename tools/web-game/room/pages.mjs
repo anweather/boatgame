@@ -1,4 +1,4 @@
-// Pages without a browser, for the tests of the room: a small window of its own for each, with the room's client in it (`ours`) or the stand-in of the walking page (`standin`), so that the same questions are asked of both.
+// Pages without a browser, for the tests of the room: a small window of its own for each, with the room's client in it (`ours`) or the stand-in of the walking page (`standin`), so that the same questions are asked of both. A line that is refused is told as closed, as every browser does and Node 22.23 does not.
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
@@ -11,6 +11,11 @@ export function paged(which, given = {}, kept = new Map()) {
     constructor(...a) {
       super(...a);
       lines.add(this);
+      this.addEventListener('error', () => setTimeout(() => this.closesAsInABrowser()));
+    }
+
+    closesAsInABrowser() {
+      if (this.readyState === Line.CONNECTING) this.onclose?.({ code: 1006 });
     }
   }
   class Channel extends BroadcastChannel {

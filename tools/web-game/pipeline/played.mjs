@@ -1,9 +1,9 @@
-// The played scenes (tools/web-game/site/try.mjs) in hidden browsers against the images of a commit: each scene has containers of its own, so that one address may ask for as many parties as it likes, all put up before the first browser opens and taken away after the last (a network that comes or goes on the machine cuts a browser's lines), and two scenes go side by side. `ends` needs a server that lets an empty party go after seconds, so it plays the same made files with the room of this folder. A scene that fails is played once more, and that is said. After `land`, where a player says what they think, the server is asked whether it heard that and from which version. Usage: node tools/web-game/pipeline/played.mjs <folder for the pictures> [--only beach,sea] [--commit <commit>] [--to <registry/owner>]
+// The played scenes (tools/web-game/site/try.mjs) in hidden browsers against the images of a commit: each scene has containers of its own, so that one address may ask for as many parties as it likes, all put up before the first browser opens and taken away after the last (a network that comes or goes on the machine cuts a browser's lines, and its last address comes seconds after its containers: so the first browser waits until nothing has changed for three seconds), and two scenes go side by side. `ends` needs a server that lets an empty party go after seconds, so it plays the same made files with the room of this folder. A scene that fails is played once more, and that is said. After `land`, where a player says what they think, the server is asked whether it heard that and from which version. Usage: node tools/web-game/pipeline/played.mjs <folder for the pictures> [--only beach,sea] [--commit <commit>] [--to <registry/owner>]
 import { spawn } from 'node:child_process';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { named } from './images.mjs';
-import { commitOf, hasWires, said, stands, web } from './lib.mjs';
+import { commitOf, hasWires, networkIsStill, said, stands, web } from './lib.mjs';
 
 const Scenes = ['mast', 'land', 'ends', 'sea', 'beach', 'squall', 'back', 'hands', 'been', 'phone'], Own = ['ends'], Longest = 240000;
 const folder = resolve(process.argv[2]), only = said('--only')?.split(',') ?? Scenes, { commit } = commitOf(said('--commit') ?? 'HEAD'), images = named(commit), rows = [], up = new Map();
@@ -39,6 +39,7 @@ async function scene(name) {
 const todo = Scenes.filter((s) => only.includes(s));
 try {
   for (const s of todo) if (!Own.includes(s)) up.set(s, await stands(s, images));
+  await networkIsStill();
   await Promise.all([0, 1].map(async () => {
     for (let one; (one = todo.shift()); ) {
       await scene(one);

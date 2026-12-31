@@ -1,4 +1,4 @@
-// Opens the walking page with the crossing in it in one browser or two, with a line between them as good or bad as one likes (the stand-in room of tools/walk-page/standin), and gives what the scripts need to play it: hands that steer for the smoke or the cay, a stride to a place, a picture. Used by cross.mjs, pair.mjs, phone.mjs and cost.mjs; run alone it only serves.
+// Opens the walking page with the crossing in it in one browser or two, with a line between them as good or bad as one likes (the stand-in room of tools/walk-page/standin), and gives what the scripts need to play it: hands that steer for the smoke or the cay, a stride to a place, a picture; and, where a slow machine must give the same answer as a quick one, a clock both pages share that goes on by one frame once each has drawn the last (`stepped`). Used by cross.mjs, pair.mjs, phone.mjs and cost.mjs; run alone it only serves.
 import { createRequire } from 'node:module';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -18,12 +18,15 @@ export function served(folder = join(here, 'out'), port = 0, line = null) {
   return new Promise((r) => site.listen(port, '127.0.0.1', () => r({ at: `http://127.0.0.1:${site.address().port}/`, close: () => site.close() })));
 }
 
+const Frame = 16;
+
 export const Bad = { rate: 30, lost: 0.1, least: 0.15, late: 0.03 };
 
-export async function browsed(line = null) {
+export async function browsed(line = null, { stepped = false } = {}) {
   const { chromium } = createRequire(import.meta.url)('playwright'), site = await served(undefined, 0, line), browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), contexts = new Map(), said = [];
   const opens = async ({ place = 'the-cay', phone = false, size = phone ? [390, 844] : [960, 540], scale = 1, share = 0.5, name = '', morning = false } = {}) => {
     const kind = `${phone}${size}${scale}`, context = contexts.get('one') ?? (await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: phone, isMobile: phone, deviceScaleFactor: scale }));
+    if (stepped && !contexts.has('one')) await context.clock.install();
     contexts.set('one', context);
     const page = await context.newPage();
     await page.addInitScript(() => {
@@ -47,7 +50,26 @@ export async function browsed(line = null) {
     }, share);
     return page;
   };
-  return { opens, said, at: site.at, browser, close: async () => (await browser.close(), site.close()) };
+  return { opens, said, at: site.at, browser, stepped: () => steps(contexts.get('one')), close: async () => (await browser.close(), site.close()) };
+}
+
+const answered = () => new Promise((done) => {
+  const { port1, port2 } = new MessageChannel(), looks = () => (window.walk.voyage?.askedOnce && window.walk.voyage.waits ? port2.postMessage(0) : (port1.close(), done()));
+  port1.onmessage = looks;
+  port2.postMessage(0);
+});
+
+async function steps(context) {
+  const pages = () => context.pages().filter((p) => !p.isClosed());
+  await context.clock.pauseAt(await pages()[0].evaluate(() => Date.now() + 100));
+  return async (seconds, page = null, test = null) => {
+    for (let ms = 0; ms < seconds * 1000; ms += Frame) {
+      await context.clock.runFor(Frame);
+      await Promise.all(pages().map((p) => p.evaluate(answered)));
+      if (test && (await page.evaluate(test))) return true;
+    }
+    return !test;
+  };
 }
 
 export const helm = (to) => {
