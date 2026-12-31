@@ -101,6 +101,7 @@ Three, twice, new ones the second time; A and B were mixed.
 
 - `heaps-at-dusk.test.mjs` (new) fails on the old shaders (12.6 %) and passes now (2 %). `deck-holes.test.mjs` passes; it needed `SKY_BENCH_FAIR=30`, which 680 did not say, and sets it itself now.
 - The sky bench's other tests pass, but for one: `no-scissor.test.mjs`, a shower at noon, 4.4 dots where 5.7 are asked. **It fails the same, 4.4, on the shaders of before.**
+- In flight no dot of the clouds is a broken number or far too bright: `flight.test.mjs` (2 of 2), and two flights of 90 frames at dusk, 10 and 24 minutes after sunset.
 - The sky's 830 .NET tests passed after the first piece; no plain code has changed since. All 88 assemblies and the 13 shaders compile for Windows and the Mac. The lint ends "no errors".
 
 Again: `node tools/sky-bench/low-sun-views.mjs <folder> --sheet a.jpg --count` (some twelve minutes).
