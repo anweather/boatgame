@@ -3114,6 +3114,7 @@
     <GameModuleFile Include="$(Game)City/Game/NewHomePosts.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Nights.cs"                                  Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PassengerAlive.cs"                          Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/PassengerDecks.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PassengerInCanoe.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PassengerMeets.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PassengerOnLand.cs"                         Module="city" />

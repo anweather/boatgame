@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Those who sail along in the village's own canoe (PassengerAlive; PassengerCanoe has the seconds, CanoeFinds the way): the canoe herself on the sand and on the sea, whoever paddles her walking to her, pushing her down, stepping in and paddling, and whoever rides with them waiting at the water's edge, sitting before them, climbing up the ship's side or down it, and walking up the beach. She is a boat with two bows: going back nobody turns her, they turn round in her. All of it comes from the canoe as told, so every machine has all three in the same place.
+// Those who sail along in the village's own canoe (PassengerAlive; PassengerCanoe has the seconds, CanoeFinds the way): the canoe herself on the sand and on the sea, whoever paddles her walking to her, pushing her down, stepping in and paddling, and whoever rides with them waiting at the water's edge, sitting before them, climbing up the ship's side or down it, and walking up the beach. She is a boat with two bows: going back nobody turns her, they turn round in her; one with a float beside her lies with it away from the ship. All of it comes from the canoe as told, so every machine has all three in the same place.
 public sealed partial class PassengerAlive
 {
     public const float CanoeDraws = 0.14f, Behind = 0.45f, TurnsIn = 3f, AlongHerSide = 6f, WaitsAside = 1.15f, WaitsUp = 1.4f, FacesAbout = 1.6f, StepsOver = 1.2f;
@@ -20,8 +20,13 @@ public sealed partial class PassengerAlive
     {
         float metres = c.MetresGone(world), ways = Heads(Heading(c, metres)), all = c.Sand + c.Water;
         var at = g.inScene(c.Along(metres).at);
-        if (!c.far && g.raft.there) ways = Mathf.LerpAngle(ways, Nearer(g.raft.Heading, ways), PersonTurns.Soft(1f - (all - metres) / AlongHerSide));
         float first = Nearer(Heads(Heading(c, 0f)), c.homeTurn), flips = Mathf.DeltaAngle(first, Heads(Heading(c, 0f))) is > 90f or < -90f ? 180f : 0f, turn = Mathf.LerpAngle(c.homeTurn, ways + flips, PersonTurns.Soft(metres / TurnsIn));
+        if (!c.far && g.raft.there)
+        {
+            float beside = c.HasAFloat ? g.raft.Heading + (c.side < 0f ? 180f : 0f) : Nearer(g.raft.Heading, turn);
+            turn = Mathf.LerpAngle(turn, beside, PersonTurns.Soft(1f - (all - metres) / AlongHerSide));
+            ways = turn - flips;
+        }
         var ahead = Quaternion.Euler(0f, turn, 0f) * Vector3.forward * (c.length * 0.4f);
         float High(Vector3 off) => new Vector2(at.x + off.x, at.y + off.z) is var p ? Mathf.Max(village.High(p) + 0.02f, g.seaAt(p) - CanoeDraws) : 0f;
         float bow = High(ahead), stern = High(-ahead);
@@ -96,6 +101,7 @@ public sealed partial class PassengerAlive
         float metres = Mathf.Max(0f, c.Sand - c.length * 0.5f - WaitsUp);
         var way = Heading(c, metres);
         float side = Vector2.Dot(Flat(g.asks[c.shore]) - g.inScene(c.Along(metres).at), new Vector2(way.y, -way.x)) < 0f ? -1f : 1f;
+        if (c.HasAFloat) side = Mathf.Abs(Mathf.DeltaAngle(Nearer(Heads(way), c.homeTurn), Heads(way))) > 90f ? 1f : -1f;
         return OnTheSand(village, g, g.inScene(c.Along(metres).at) + new Vector2(way.y, -way.x) * (side * WaitsAside), tall);
     }
 

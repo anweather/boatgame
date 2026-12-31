@@ -79,6 +79,12 @@ public static class CanoeFinds
         }
     }
 
+    static IEnumerable<Vector2> Bends(Beach on, Vector2 wet)
+    {
+        for (float out_ = 15f; out_ <= 135f; out_ += 15f)
+            for (int a = -60; a <= 60; a += 15) yield return wet + Turned(on.toSea, a) * out_;
+    }
+
     static List<Vector2> Best(Beach on, HomeShore canoe, IReadOnlyList<Vector2> ends)
     {
         List<Vector2> best = null;
@@ -97,10 +103,8 @@ public static class CanoeFinds
             float sand = (wet - from).magnitude * 2.5f;
             foreach (var end in ends) Try(sand + (end - wet).magnitude, from, wet, end);
             if (best != null) continue;
-            foreach (var end in ends)
-                for (float out_ = 15f; out_ <= 135f; out_ += 15f)
-                    for (int a = -60; a <= 60; a += 15)
-                        if (wet + Turned(on.toSea, a) * out_ is var bend) Try(sand + (bend - wet).magnitude + (end - bend).magnitude + 20f, from, wet, bend, end);
+            foreach (var bend in Bends(on, wet))
+                foreach (var end in ends) Try(sand + (bend - wet).magnitude + (end - bend).magnitude + 20f, from, wet, bend, end);
         }
         return best;
     }

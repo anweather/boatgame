@@ -38,7 +38,7 @@ public sealed partial class PassengerVoyage
         return true;
     }
 
-    int WhoSeesItIsTooSmall(PassengerSeen s)
+    public static int WhoSeesItIsTooSmall(PassengerTold told, PassengerSeen s)
     {
         if (s.tooSmallAt == PassengerShores.Nowhere || s.storm || s.hour < AsksFrom || s.hour > EveningTo) return -1;
         for (int who = 0; who < told.all.Length; who++)
@@ -48,7 +48,7 @@ public sealed partial class PassengerVoyage
 
     bool ComesToSayItIsTooSmall(PassengerSeen s)
     {
-        int who = WhoSeesItIsTooSmall(s);
+        int who = WhoSeesItIsTooSmall(told, s);
         if (who < 0 || Nearest(s, s.asks[s.tooSmallAt], AsksWithin, c => !c.aboard && !c.swims) == null) return false;
         var one = told.all[who];
         (one.askedOn, one.met, one.takes) = (s.day, false, s.comesFrom / PassengerPaces.Runs(who));
@@ -77,7 +77,7 @@ public sealed partial class PassengerVoyage
 
     PassengerCanoe Brings(int who) => told.CanoeOf(who) is { far: false } c ? c : null;
 
-    bool MayBeFetched(PassengerSeen s) => s.railed && s.canoe != null && s.atShore == s.canoe.shore && told.canoes[s.canoe.shore] == null;
+    bool MayBeFetched(PassengerSeen s) => !s.storm && s.railed && s.canoe != null && s.atShore == s.canoe.shore && told.canoes[s.canoe.shore] == null;
 
     bool PaddledToHer(int who, PassengerOne one, PassengerSeen s)
     {

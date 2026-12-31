@@ -58,7 +58,7 @@ public static class PassengerPlaces
         if (shore == PassengerShores.Nowhere || g.villages[shore] == null) return;
         if (s.atShore != PassengerShores.Nowhere) s.toTheRaft = s.toHer != null ? PassengerWays.OnHer(g, s.seat) : PassengerWays.ToTheSeat(g, shore, s.seat);
         int who = told.OnTheirWay;
-        if (who < 0) who = PassengerVoyage.Next(told, s);
+        if (who < 0) who = s.atShore == PassengerShores.Nowhere ? PassengerVoyage.WhoSeesItIsTooSmall(told, s) : PassengerVoyage.Next(told, s);
         if (who < 0) return;
         var one = told.all[who];
         if (one.shore == shore && !one.Along || one.at == PassengerIs.Boards) s.comesFrom = PassengerAlive.Metres(g.villages[shore], PassengerAlive.DayPlace(g, told, who), g.asks[shore]);

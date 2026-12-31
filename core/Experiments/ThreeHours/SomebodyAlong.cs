@@ -74,7 +74,26 @@ public sealed partial class Walk
         seen.asks[PassengerShores.Told] = passenger.told.goalAt;
         HearsOfShores();
         (seen.seat, seen.comesFrom, seen.toTheRaft, seen.toTheirs) = (PassengerSeats.Rather, 45f, 12f, 70f);
+        (seen.railed, seen.canoe, seen.no, seen.noWayToHer) = (byShip, null, ShoreNo.None, false);
+        if (byShip) SeesTheShip(shore);
         seen.crew.Clear();
+    }
+
+    bool byShip => sailsBy == AskBoat.Ship;
+
+    static readonly Dictionary<int, PassengerCanoe> ferries = new();
+
+    void SeesTheShip(int shore)
+    {
+        (seen.seat, seen.toTheRaft, seen.onHer, seen.toTheCanoe, seen.fromTheCanoe, seen.boat) = (PassengerSeats.OnTheShip[0], 45f, 4f, 25f, 60f, "Ship");
+        if (shore != PassengerShores.Near) return;
+        if (!ferries.TryGetValue(shore, out var canoe))
+        {
+            canoe = new PassengerCanoe { shore = shore, name = "the salters' small canoe", walk = 29f, wet = 1 };
+            canoe.points.AddRange(new[] { AsksAt(shore), AsksAt(shore) + new Vector2(33f, 0f), AsksAt(shore) + new Vector2(111f, 0f) });
+            ferries[shore] = canoe;
+        }
+        (seen.no, seen.noWayToHer, seen.canoe) = (ShoreNo.Far, true, canoe);
     }
 
     void Stands(Vector2 at, int shore, bool hand, bool aboard = false)
@@ -104,7 +123,7 @@ public sealed partial class Walk
             return;
         }
         seen.heel = 0f;
-        for (int k = 0; k < 90; k++)
+        for (int k = 0; k < (byShip ? 260 : 90); k++)
         {
             int who = passenger.told.OnTheirWay;
             bool waits = who >= 0 && passenger.told.all[who].at == PassengerIs.Asks;
@@ -158,7 +177,7 @@ public sealed partial class Walk
             }
             return;
         }
-        for (int k = 0; k < 60 && passenger.told.OnTheirWay >= 0; k++)
+        for (int k = 0; k < (byShip ? 330 : 60) && passenger.told.OnTheirWay >= 0; k++)
         {
             Stands(at, shore, false);
             passenger.Step(seen);
@@ -205,7 +224,8 @@ public sealed partial class Walk
             foreach (var x in seen.sights)
                 if (x.kind is not (SeaSightKind.Isle or SeaSightKind.Shore or SeaSightKind.Whale) && x.key >= 1000L && World.Distance(m.at, x.at) < (x.kind == SeaSightKind.Gulls ? 1100f : x.kind == SeaSightKind.Sail ? 2500f : 750f) && seaMet.Add(x.key)) Notes(Kind.Sees, $"on the way: {x.kind}");
         if (!along || passenger.told.Along < 0) return;
-        seen.heel = SheTilts.At(m.level, world);
+        if (byShip) seen.leans = SheTilts.TheShipLeans(m.level, world);
+        seen.heel = byShip ? Mathf.Abs(seen.leans) : SheTilts.At(m.level, world);
         (seen.rain, seen.storm) = (m.signs == Hurry.Why.Storm ? 0.6f : 0f, m.signs == Hurry.Why.Storm);
         float sway = 25f * Mathf.Sin((float)(played * LooksAhead));
         seen.crew.Add(new PassengerCrew { id = 0, aboard = true, at = m.at, on = new Vector2(0.3f, -1.3f), steers = (int)(played / 50.0) % 6 != 5, sits = hurried, looks = seen.heading + sway });

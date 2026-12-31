@@ -63,7 +63,7 @@ public sealed class BoatsAshoreShown : MonoBehaviour
         using var cost = Cost.Of("BoatsAshoreShown.Update");
         for (int k = 0; k < SeaFloods.Running.Count; k++)
             if (SeaFloods.Running[k] is var f && !f.Over(GameClock.World) && Reaches(f)) rule.Comes(f);
-        if (rule.Quiet && rule.boats.Exists(b => PassengersKept.Now.rides.ContainsKey(b.name)))
+        if ((rule.Quiet || stormy()) && rule.boats.Exists(b => PassengersKept.Now.rides.ContainsKey(b.name)))
         {
             astray = true;
             Lay();

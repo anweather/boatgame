@@ -278,7 +278,7 @@ public sealed partial class PassengerVoyage
     public bool Found(int who, int by, double world)
     {
         var one = told.all[who];
-        if (one.at != PassengerIs.Stays) return false;
+        if (one.at != PassengerIs.Stays || one.canoeOn >= 0) return false;
         return one.steered && Fresh(who, PassengerSays.StaysSteered) && Say(who, PassengerSays.StaysSteered, by, world) || Fresh(who, PassengerSays.Stays) && Say(who, PassengerSays.Stays, by, world);
     }
 

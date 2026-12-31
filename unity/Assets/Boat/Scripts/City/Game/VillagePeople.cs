@@ -702,7 +702,7 @@ public class VillagePeople : MonoBehaviour
             float far = n.seen ? (n.at - eye).magnitude : float.PositiveInfinity;
             Strikes(p.index, n, eye);
             if (lastBoat != null) far = lastBoat.Metres(p.index, far);
-            if (PassengersKept.Now.Paddles(made.alive, p.index)) far = Mathf.Min(far, ThingsTo - 1f);
+            if (n.seen && PassengersKept.Now.Paddles(made.alive, p.index)) far = Mathf.Min(far, ThingsTo - 1f);
             far = wasWhole.Contains(p.index) ? far - Lets : far;
             metres.Add(n.Abed ? CrowdCost.Abed(far) : far);
             if (n.Abed) abed.Add(n.at);

@@ -116,6 +116,7 @@ public class PassengerByCanoeTests
         Assert.AreEqual(1, crew.heard.Count, "said once");
         Assert.AreEqual((PassengerSays.TooSmall, who), (crew.Said.First(), PassengerWords.Named(crew.heard[0].line).who));
         Assert.AreEqual((PassengerIs.Stays, 2), (one.at, one.canoeOn));
+        Assert.IsFalse(crew.rule.Found(who, 0, crew.s.world), "who goes home in the morning does not say they stay");
         crew.PassesTill(4f);
         Assert.AreEqual(PassengerIs.Stays, one.at, "not by night");
         crew.s.awaySoon[who] = true;

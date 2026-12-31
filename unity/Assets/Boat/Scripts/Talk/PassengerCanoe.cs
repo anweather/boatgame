@@ -8,7 +8,7 @@ public enum CanoeStage { WalksToHer, Pushes, StepsIn, Paddles, AtTheEnd, Ashore 
 
 public sealed class PassengerCanoe
 {
-    public const float PaddlesAt = 1.7f, PushesAt = 0.7f, StepsInFor = 3f, ClimbsFor = 6f;
+    public const float PaddlesAt = 1.7f, PushesAt = 0.7f, StepsInFor = 3f, ClimbsFor = 6f, FloatFrom = 5.5f, FloatOut = 1.75f;
     public const int MostPoints = 60;
     public const double NotYet = double.PositiveInfinity;
 
@@ -25,6 +25,8 @@ public sealed class PassengerCanoe
         for (int i = from + 1; i <= to; i++) all += (points[i] - points[i - 1]).magnitude;
         return all;
     }
+
+    public bool HasAFloat => length > FloatFrom;
 
     public Vector2 Home => points[0];
 
@@ -109,7 +111,7 @@ public sealed class PassengerCanoe
         if (many < 2 || many > MostPoints || w.Length < Before + 2 * many + 1) return null;
         var c = new PassengerCanoe { shore = whole(w[1]), paddler = whole(w[2]), rider = whole(w[3]), began = number(w[4]), leaves = w[5] == "-" ? NotYet : number(w[5]), walk = (float)number(w[6]), homeTurn = (float)number(w[7]), length = (float)number(w[8]), side = (float)number(w[9]), far = w[10] == "1", wet = whole(w[11]) };
         for (int i = 0; i < many; i++) c.points.Add(new Vector2((float)number(w[Before + 2 * i]), (float)number(w[Before + 2 * i + 1])));
-        c.name = string.Join(" ", w, Before + 2 * many, w.Length - Before - 2 * many);
+        for (int i = Before + 2 * many; i < w.Length; i++) c.name += c.name.Length > 0 ? " " + w[i] : w[i];
         return c.shore is PassengerShores.Home or PassengerShores.Near && c.wet > 0 && c.wet < many && c.paddler >= 0 ? c : null;
     }
 }

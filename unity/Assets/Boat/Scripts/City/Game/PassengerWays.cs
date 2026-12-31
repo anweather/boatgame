@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The ways of whoever sails along between the land and their place aboard (-somebody-comes; PassengerAlive walks them, PassengerPlaces tells the rule how long they are), in the scene's metres: onto a raft straight over her nearest edge; onto the ship by her gangway while it is down, else through the water to her port side, up it and along the deck to where they sit, round her masts, her hatch and all that lies there (DeckWays); and from there over the land as it was found for them (StepsAshore, PassengerSteps). A shore told of is its bare ground (BareShore).
+// The ways of whoever sails along between the land and their place aboard (-somebody-comes; PassengerAlive walks them, PassengerPlaces tells the rule how long they are), in the scene's metres: onto a raft straight over her nearest edge; onto the ship by her gangway while it is down, else through the water to her port side, up it and along the deck to where they sit, round her masts, her hatch and all that lies there (PassengerDecks); and from there over the land as it was found for them (StepsAshore, PassengerSteps). A shore told of is its bare ground (BareShore).
 public sealed class BareShore : LiveVillage
 {
     readonly Func<Vector2, float> ground;
@@ -29,22 +29,11 @@ public static class PassengerWays
         return all.ToArray();
     }
 
-    static readonly DeckWays decks = new();
-
-    public static void Prepare()
-    {
-        foreach (var seat in PassengerSeats.OnTheShip)
-        {
-            foreach (float side in new[] { -1f, 1f }) FromThePort(side, seat);
-            OverTheDeck(seat, PassengerSeats.RailOf(seat));
-        }
-        foreach (var rail in PassengerSeats.AtTheRail)
-            foreach (float side in new[] { -1f, 1f }) FromThePort(side, rail);
-    }
+    public static Func<Vector3, Vector3, Vector3[]> Round = (from, to) => new[] { from, to };
 
     static Vector3 OnDeck(Vector2 p) => new(p.x, ShipPlan.MainDeck, p.y);
 
-    public static Vector3[] OverTheDeck(Vector2 from, Vector2 to) => decks.Way(OnDeck(from), OnDeck(to)) ?? new[] { OnDeck(from), OnDeck(to) };
+    public static Vector3[] OverTheDeck(Vector2 from, Vector2 to) => Round(OnDeck(from), OnDeck(to)) ?? new[] { OnDeck(from), OnDeck(to) };
 
     public static Vector3[] FromThePort(float side, Vector2 seat) => OverTheDeck(new Vector2(side * PortInboard, ShipPlan.GangwayPort), seat);
 

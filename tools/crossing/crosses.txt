@@ -315,6 +315,7 @@ City/Game/AshoreWay.cs
 City/Game/AskedOfTheBoard.cs
 City/Game/BoardStands.cs
 City/Game/CameHome.cs
+City/Game/CanoeFinds.cs
 City/Game/CapCast.cs
 City/Game/CapFolkWay.cs
 City/Game/CarryPlan.cs
@@ -382,6 +383,7 @@ City/Game/NewHomeApart.cs
 City/Game/NewHomePosts.cs
 City/Game/Nights.cs
 City/Game/PassengerAlive.cs
+City/Game/PassengerInCanoe.cs
 City/Game/PassengerMeets.cs
 City/Game/PassengerOnLand.cs
 City/Game/PassengerPlaces.cs
@@ -1566,7 +1568,6 @@ LandPlan/CaveWalk.cs
 LandPlan/CayPlan.cs
 LandPlan/CaySwitch.cs
 LandPlan/ChokedClefts.cs
-LandPlan/RockKnot.cs
 LandPlan/CliffBeds.cs
 LandPlan/CliffBirds.cs
 LandPlan/CliffBlocks.cs
@@ -1787,6 +1788,7 @@ LandPlan/PlantRulesWhite.cs
 LandPlan/PooledRock.cs
 LandPlan/RareGrid.cs
 LandPlan/Rivers/RiverBanks.cs
+LandPlan/Rivers/RiverColumnsLaid.cs
 LandPlan/Rivers/RiverCourse.cs
 LandPlan/Rivers/RiverCrags.cs
 LandPlan/Rivers/RiverGround.cs
@@ -1800,13 +1802,12 @@ LandPlan/Rivers/RiverNoise.cs
 LandPlan/Rivers/RiverReached.cs
 LandPlan/Rivers/RiverRules.cs
 LandPlan/Rivers/RiverStill.cs
-LandPlan/Rivers/RiverColumnsLaid.cs
-LandPlan/Rivers/RiverWallLine.cs
 LandPlan/Rivers/RiverStrange.cs
 LandPlan/Rivers/RiverSwitch.cs
 LandPlan/Rivers/RiverThings.cs
 LandPlan/Rivers/RiverWading.cs
 LandPlan/Rivers/RiverWalk.cs
+LandPlan/Rivers/RiverWallLine.cs
 LandPlan/Rivers/RiverWater.cs
 LandPlan/Rivers/StreamsFromAfar.cs
 LandPlan/Rivers/TornFall.cs
@@ -1819,6 +1820,7 @@ LandPlan/RockFalls.cs
 LandPlan/RockGround.cs
 LandPlan/RockHold.cs
 LandPlan/RockKind.cs
+LandPlan/RockKnot.cs
 LandPlan/RockLump.cs
 LandPlan/RockNoise.cs
 LandPlan/RockSettling.cs
@@ -1865,9 +1867,9 @@ LandPlan/WoodVoices.cs
 LandPlan/WorkedLand.cs
 LandPlan/Worn/OneGround.cs
 LandPlan/Worn/ValleyFloor.cs
+LandPlan/Worn/ValleyRockSwitch.cs
 LandPlan/Worn/WornValley.cs
 LandPlan/Worn/WornValleySwitch.cs
-LandPlan/Worn/ValleyRockSwitch.cs
 LandPlan/WornRock.cs
 Leaves/CutLeaves.cs
 Leaves/CutPieces.cs
@@ -2494,6 +2496,8 @@ Talk/Murmur.cs
 Talk/Needs.cs
 Talk/PassengerAshore.cs
 Talk/PassengerAsks.cs
+Talk/PassengerByCanoe.cs
+Talk/PassengerCanoe.cs
 Talk/PassengerInWater.cs
 Talk/PassengerPasses.cs
 Talk/PassengerSeats.cs
@@ -2508,9 +2512,9 @@ Talk/PeopleLines.cs
 Talk/PeopleSettings.cs
 Talk/PersonDay.cs
 Talk/SeaSight.cs
+Talk/ShoreOwed.cs
 Talk/ShoreWay.cs
 Talk/SomebodyComesSwitch.cs
-Talk/ShoreOwed.cs
 Talk/SpokenAsk.cs
 Talk/StepsAshore.cs
 Talk/TaleWords.cs

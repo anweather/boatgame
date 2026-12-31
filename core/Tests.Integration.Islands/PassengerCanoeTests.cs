@@ -26,6 +26,7 @@ public class PassengerCanoeTests
     [OneTimeSetUp]
     public void Made()
     {
+        PassengerDecks.Fill();
         rows = new PeopleRows(File.ReadAllText(People("people.txt")), File.ReadAllText(People("parts.txt")));
         frames = PersonFrame.Read(File.ReadAllText(People("bodies.txt")));
         near = new NearVillageAlive(new NearIsleLaid().Plan, Isle, rows, frames, 50f, 1);
@@ -103,6 +104,18 @@ public class PassengerCanoeTests
     {
         IsAWay(Found(PassengerShores.Home, world, PassengerWords.Keo, false), PassengerShores.Home, world, $"world {world}, home");
         if (world == 1) IsAWay(Found(PassengerShores.Near, world, PassengerWords.Keo, false), PassengerShores.Near, world, "the near village");
+        Assert.AreEqual((HomeVillageLaid.HasAFloat, HomeVillageLaid.FloatOut), (PassengerCanoe.FloatFrom, PassengerCanoe.FloatOut));
+        var c = Found(PassengerShores.Home, world, PassengerWords.Keo, false).SetsOut(PassengerWords.Keo, 0.0, PassengerCanoe.NotYet);
+        Assert.IsTrue(c.HasAFloat);
+        var ship = Ship(PassengerShores.Home, world);
+        var g = new PassengerScene { railed = true, raft = ship };
+        foreach (double before in new[] { 0.0, 1.0, 2.0 })
+        {
+            var lies = new PassengerAlive(rows, frames, 1).CanoeAt(c, g, Home(world), c.Reaches - before);
+            foreach (float z in new[] { -0.36f, 0f, 0.36f })
+                foreach (float x in new[] { -0.45f, PassengerCanoe.FloatOut })
+                    Assert.Greater(Mathf.Abs(ship.Local(lies.at + lies.turn * new Vector3(x, 0f, z * c.length)).x), PassengerSeats.ShipHalfWide, $"world {world}: {before} s before she is there, {x} {z}");
+        }
     }
 
     sealed class Scene

@@ -20,7 +20,11 @@ public class PassengerOnTheShipTests
     }
 
     [OneTimeSetUp]
-    public void Made() => alive = new PassengerAlive(new PeopleRows(File.ReadAllText(People("people.txt")), File.ReadAllText(People("parts.txt"))), PersonFrame.Read(File.ReadAllText(People("bodies.txt"))), 1);
+    public void Made()
+    {
+        PassengerDecks.Prepare();
+        alive = new PassengerAlive(new PeopleRows(File.ReadAllText(People("people.txt")), File.ReadAllText(People("parts.txt"))), PersonFrame.Read(File.ReadAllText(People("bodies.txt"))), 1);
+    }
 
     static Vector3 On(Vector2 p) => new(p.x, ShipPlan.MainDeck, p.y);
 
@@ -94,7 +98,6 @@ public class PassengerOnTheShipTests
     [Test]
     public void TheyCrossTheDeckRoundAllThatStandsThere()
     {
-        PassengerWays.Prepare();
         foreach (var seat in Places)
             foreach (float side in new[] { -1f, 1f }) IsWalked(PassengerWays.FromThePort(side, seat), $"from the port {side} to {seat}");
         foreach (var seat in PassengerSeats.OnTheShip) IsWalked(PassengerWays.OverTheDeck(seat, PassengerSeats.RailOf(seat)), $"from {seat} to the rail");

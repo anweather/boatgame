@@ -1,4 +1,4 @@
-// `three-hours tilt <folder>` sails the raft at each sea first (SheTilts). Hours one to three of a new game as two friends live them, for docs/work/reviews/three-hours. `three-hours sky <folder> <world> <from day> <to day>` works the weather out ahead; `three-hours walk <folder> <world> <crew>` prints one crew of two, `c` curious or `b` easily bored, `t` with -three-hours, `s` with what lies on the way counted, `p` with that and somebody along (SomebodyAlong), `y` a crew that takes them wherever it goes, `2` as it was before the third and the evenings:  its strip, what could make it leave each time it stood ashore, all that was new, and its empty stretches.
+// `three-hours tilt <folder>` sails the raft at each sea first (SheTilts), `tilt-ship` the ship. Hours one to three of a new game as two friends live them, for docs/work/reviews/three-hours. `three-hours sky <folder> <world> <from day> <to day>` works the weather out ahead; `three-hours walk <folder> <world> <crew>` prints one crew of two, `c` curious or `b` easily bored, `t` with -three-hours, `s` with what lies on the way counted, `p` with that and somebody along (SomebodyAlong), `y` a crew that takes them wherever it goes, `g` a crew that has the great ship from the start, `2` as it was before the third and the evenings:  its strip, what could make it leave each time it stood ashore, all that was new, and its empty stretches.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -13,6 +13,7 @@ public static class Program
         HomeVillageLaid.Made = true;
         HomeVillageLaid.Fill();
         SeaInPlay.Begins();
+        PassengerDecks.Fill();
         if (args[0] == "tilt")
         {
             SheTilts.Print(args[1]);
@@ -51,6 +52,7 @@ public static class Program
     {
         var w = new Walk(seed, 2, false, false, true, EveningKind.Good) { three = crew.Contains('t') };
         w.alwaysYes = crew.Contains('y');
+        if (crew.Contains('g')) w.sailsBy = AskBoat.Ship;
         (w.seaCounts, w.along) = (crew.Contains('s') || crew.Contains('p'), crew.Contains('p'));
         (w.thirdToo, w.evenings) = (!crew.Contains('2'), !crew.Contains('2'));
         w.LivesThree(crew.Contains('b') ? Temper.Bored : Temper.Curious);
