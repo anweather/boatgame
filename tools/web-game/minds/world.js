@@ -38,8 +38,8 @@ export class World {
     return (this.people.get(who)?.wants ?? []).filter((w) => !granted.includes(w.id) && (!w.needs || granted.includes(w.needs)));
   }
 
-  wants(who, granted = [], day = 1, place = null) {
-    const left = this.left(who, granted), first = this.dayOf(day)?.wants[who], { place: home } = this.people.get(who) ?? {}, here = place && place !== home ? left.find((w) => w.place === place && w.kind !== 'sailed') : null, back = place && place !== home ? left.find((w) => w.kind === 'back') : null;
+  wants(who, granted = [], day = 1, place = null, afloat = false) {
+    const left = this.left(who, granted).filter((w) => !afloat || !['company', 'raised', 'looks'].includes(w.kind)), first = this.dayOf(day)?.wants[who], { place: home } = this.people.get(who) ?? {}, here = place && place !== home ? left.find((w) => w.place === place && w.kind !== 'sailed') : null, back = place && place !== home ? left.find((w) => w.kind === 'back') : null;
     return here ?? back ?? left.find((w) => w.id === first) ?? left[0] ?? null;
   }
 

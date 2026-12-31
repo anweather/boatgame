@@ -5,6 +5,7 @@ export const Words = 12, Letters = 90, Label = 34, Typed = 200;
 const Never = /\b(assistant|language model|chatbot|as an? ai|claude|anthropic|openai|gpt|prompt|quests?|side quest|level up|xp|hit ?points|game master|npc|happy to help|glad to help|how can i (help|assist)|feel free|certainly|absolutely|great question|sorry to hear|password|https?|www)\b|[<>{}[\]@#*_=\\|]|\d{3,}/i;
 const Beside = { board: 'To the raft', come: 'Come with me.', stay: 'Wait here.', leave: 'Not now.', sit: 'Sit down here', row: 'You steer.', haul: { mast: 'Take an end', line: 'Haul the line', fire: 'Take the bellows' }, give: { coconut: 'Give the coconut', driftwood: 'Give the driftwood' }, look: 'Look there', point: { home: 'Point at the smoke', caps: 'Point at the red caps', mountain: 'Point at the mountain', fire: 'Point at the furnace', cay: 'Point at the cay', mast: 'Point at the mast', line: 'Point at the line', raft: 'Point at the raft', dock: 'Point at the dock', sea: 'Point out to sea', seat: 'Point at the seat' } };
 
+const Instead = { home: 'Home instead', caps: 'To the red caps instead', mountain: 'To the mountain instead', cay: 'To the cay instead' };
 export const wordsIn = (text) => text.split(/\s+/).filter(Boolean).length;
 export const cleaned = (text, most) => String(text ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, ' ').replace(/[\u2013\u2014]/g, ', ').replace(/\s+/g, ' ').trim().slice(0, most);
 const same = (all, deed, thing) => all.some((d) => d.deed === deed && d.with === thing);
@@ -57,7 +58,7 @@ export function mayDo(m, world) {
   if (crew && m.afloat && m.sail === 'up') put('row', m.steers ? 'back' : 'oar', m.steers ? 'take the steering oar back from you' : 'have you take the steering oar');
   if (!m.afloat && !m.together) put('sit', '', 'sit down with you for a while');
   const said = (m.talk ?? []).map(([, text]) => text.toLowerCase()).join(' ');
-  for (const p of m.seen ?? []) if ((crew && m.afloat) || m.chose?.with === p || world.places.get(p)?.called.some((c) => said.includes(c))) put('point', p, `point at ${world.called(p)}`);
+  for (const p of m.seen ?? []) if ((crew && m.afloat) || m.chose?.with === p || world.places.get(p)?.called.some((c) => said.includes(c))) put('point', p, `point at ${world.called(p)}`, m.steers && m.to && p !== m.to ? Instead[p] : undefined);
   if (crew && !m.afloat && m.comes) put('stay', '', 'ask you to wait here');
   if (!out.length) put('point', m.near?.includes('sea') ? 'sea' : (m.near?.[0] ?? 'sea'), 'point at something near by');
   put('leave', '', 'leave you be');

@@ -113,10 +113,11 @@
         "aboard": ["Mind the wet end. That is me.", ""],
         "boards": ["Good. I know her. She floats.", "I have kept her dry. It was no trouble. It was some."],
         "oar": "Give it here. Rest your arms.",
+        "behind": "Your friend is still ashore. Ask me once more, and I go.",
         "back": ["Yours again.", "You steer. I will be the wind's friend."],
         "sea": [
           {"say": "It rocks because fish are used to it."},
-          {"if": "from home", "say": "The smoke is still up. Then they are cooking.", "deed": "look home"},
+          {"if": "from home", "say": "Smoke over the village. They are cooking without us.", "deed": "look home"},
           {"not": "steers", "say": "You steer well. I say it before I look."},
           {"say": "Quiet, was that thunder or did somebody like it?"},
           {"if": "did light", "say": "It hung straight. I looked twice.", "deed": "look caps"},
@@ -134,9 +135,12 @@
         "friend": ["Two of you, and dry feet. I sit by the mast."],
         "bye": ["Mm.", ""],
         "rude": "I heard that. Go shout at the sea.",
+        "helped": ["Help? Take the other end of whatever I hold.", "Stay in earshot. That is the help."],
+        "small": {"name": "Good name. I shall need a fish to rhyme it with.", "thanks": "Pull, and breathe. That is thanks enough.", "praise": "You say that before the third line. Wait.", "sad": "Then row. It goes out at the elbows.", "how": "Dry on one side. The other is catching up.", "sorry": "It is only water. Or it was only a verse."},
+        "heard": ["That nearly rhymes.", "I can use that, in the fifth line."],
         "shrug": ["That I do not know. I only know how it rhymes.", "No idea. Ask me something wet."],
         "machine": "Yes. A computer plays me. And pull.",
-        "sits": ["Good. ...Came in wet, stood about, had a hat, or without.", "Second verse is the same, only wetter."]
+        "sits": ["Good. From the front, then. Pull, and breathe."]
       }
     },
     {
@@ -218,6 +222,10 @@
         "no": ["No. I am facing this way.", "Not today. The wind is from there."],
         "bye": ["Go on. I hear when you are back.", ""],
         "rude": "How nice. The wind is from there.",
+        "invited": [{"deed": "point rar", "say": "I went once. It takes only once. Ask Rar."}],
+        "helped": ["I have what I need. You may sit, it costs nothing.", "Bring nothing. Come back in, that is enough."],
+        "small": {"name": "I had you by the left boot. Now by that too.", "thanks": "Sit straight, that will do.", "praise": "It is usually there. One forgets to look.", "sad": "Then sit until it is dark. It gets smaller.", "how": "Old, thank you. It does not hurt.", "sorry": "Lose slower next time. It is more polite."},
+        "heard": ["So it is.", "I heard that the first time. Go on."],
         "shrug": ["I did not hear that. I hear everything.", "Ask the weather. It answers slower."],
         "machine": "Yes. A computer plays me. My husband too.",
         "sits": [""]
@@ -280,12 +288,16 @@
         "offered": [{"if": "near mast", "deed": "haul mast", "say": "You there, I here. Nearly ready. Ready."}, {"say": "Together? Yes. But from the ground this time."}],
         "mast": [{"not": "did hour", "say": "Wait! He is not ready. ...Nearly ready."}, "You there, I here. Mind his thin end."],
         "lifts": ["Up he comes.", "He is lighter with four hands. He says so."],
-        "laid": ["Down, and he never bumped. Nearly never."],
+        "laid": ["He lies. Put your hand there, he is still warm."],
         "given": {"coconut": "That one fell by itself. I can tell.", "driftwood": "This was somebody once. A straight one."},
         "sends": ["Over there. No, a bit left. There."],
         "no": ["No. I am holding him down.", "Later. The day is still nice."],
         "bye": ["I shall see you go. I see everybody go.", ""],
         "rude": "I shall be up the tree.",
+        "invited": [{"deed": "point rar", "say": "I see it all from up there. Rar rows. Ask him."}],
+        "helped": ["Up here everything comes down by itself. But stay.", "Hold my hat? No. I nearly need it."],
+        "small": {"name": "I shall shout it down from up there.", "thanks": "Nearly nothing. It was nearly nothing.", "praise": "You should see it from up there. Not today.", "sad": "Go up something. It looks smaller from there.", "how": "Upright. Both feet. You can see for yourself.", "sorry": "Nothing fell. Nearly nothing."},
+        "heard": ["From up there one sees that, yes.", "That is so. Nearly so."],
         "shrug": ["From up there I might have known.", "I nearly know that."],
         "machine": "Yes. A computer plays me. I still never fell.",
         "sits": ["Here. Hand flat. That is last summer."]
@@ -347,6 +359,10 @@
         "no": ["No. I have just sat well.", "Not today. Perhaps not tomorrow either."],
         "bye": ["Go slowly. It is the same distance.", ""],
         "rude": "I think I have a net to see to.",
+        "invited": [{"deed": "point rar", "say": "Not me, I sit well here. Ask Rar. He looks over."}],
+        "helped": ["Fetch nothing. Stand where the wind comes from.", "No, thank you. I am nearly asleep, that takes care."],
+        "small": {"name": "I will keep it. I keep things slowly.", "thanks": "Yes. ...That was all.", "praise": "It is. One should not talk over it.", "sad": "Sit. The wind takes some of it.", "how": "Slow today. It suits me.", "sorry": "It has blown away already."},
+        "heard": ["Yes. Slowly, yes.", "That is how it is, upwind."],
         "shrug": ["I would have to think. Then I would be asleep.", "Zer hears more than I do. Zer is at the end."],
         "machine": "Yes. A computer plays me. Slowly.",
         "sits": [""]
@@ -449,6 +465,10 @@
         "no": ["No. They want wiping.", "Not before dusk. I am hardly up."],
         "bye": ["Go under the glow. It is shorter.", ""],
         "rude": "That one is dim tonight.",
+        "invited": [{"say": "I stay with the glow. Somebody has to."}],
+        "helped": ["Two arms more. That would be four. Yes.", "Stand there. They like somebody to hang for."],
+        "small": {"name": "I shall say it to the lanterns. They forget nothing.", "thanks": "Do not. I would not know where to put it.", "praise": "They do it themselves. I only wipe.", "sad": "Stand under one a while. They do not ask.", "how": "Awake. That is already a good deal, by day.", "sorry": "It came up again. They all come up again."},
+        "heard": ["I shall tell the lanterns.", "They heard you. They lean a little."],
         "shrug": ["The lanterns do not say. I do not ask.", "One hears things. I hear mostly wicks."],
         "machine": "Yes. A computer plays me, and that is said straight.",
         "sits": [""]

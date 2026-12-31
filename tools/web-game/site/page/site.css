@@ -74,6 +74,7 @@ button, input, textarea { font: inherit; }
 #said { quotes: none; font: italic 20px/1.3 Georgia, serif; color: #fff4d9; text-shadow: 0 1px 6px #000c, 0 0 2px #000; width: 260px; margin: -30px 0 0 -130px; text-align: center; }
 #offers { position: fixed; z-index: 5; right: max(12px, env(safe-area-inset-right)); bottom: max(18px, calc(env(safe-area-inset-bottom) + 10px)); display: none; flex-direction: column; align-items: flex-end; gap: 7px; max-width: min(300px, calc(100vw - 24px)); transition: opacity 0.2s; }
 #offers.on { display: flex; }
+#offers p { margin: 0 14px 0 0; color: #ffd27d; font-size: 16px; text-shadow: 0 1px 4px #000c, 0 0 10px #000a; }
 #offers.waits { opacity: 0.35; }
 #offers button { display: flex; align-items: center; gap: 9px; min-height: 46px; padding: 6px 16px 6px 11px; border-radius: 23px; background: #1c1a26c7; border: 1.5px solid #fff0c755; color: #fff4d9; font-size: 17px; line-height: 1.2; text-align: left; text-shadow: none; }
 #offers button.deed { border-color: #ffd27dcc; }

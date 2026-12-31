@@ -209,6 +209,33 @@ test('what is offered to them gets an answer, and not a shrug', () => {
   assert.deepEqual([caps.deed, caps.with], ['haul', 'line']);
 });
 
+test('who does not go to sea says so and points at who would, and of several sentences the last one that asks is answered', () => {
+  const a = answers(at({ who: 'niloth', near: ['rar', 'sea'], why: 'words', words: 'Will you come to sea with me? I want to go to the red caps.' }));
+  assert.deepEqual([a.deed, a.with], ['point', 'rar']);
+  assert.match(answers(at({ who: 'niloth', why: 'words', words: 'I am new here. Who are you, and what would you like?' })).say, /^Niloth/);
+});
+
+test('what is typed is heard for what it is', () => {
+  const hears = (who, words, more = {}) => answers(at({ who, why: 'words', words, near: ['rar', 'sea'], ...more })), { people } = world;
+  assert.equal(hears('kas', 'Will you come to sea with me?').with, 'rar');
+  assert.equal(hears('niloth', 'My name is Sam.').say, people.get('niloth').lines.small.name);
+  assert.equal(hears('zer', 'Thank you!').say, people.get('zer').lines.small.thanks);
+  assert.equal(hears('rar', 'It is beautiful here.').say, people.get('rar').lines.small.praise);
+  assert.equal(hears('zer', 'How are you?').say, people.get('zer').lines.small.how);
+  const want = world.wantOf('niloth', 'quiet');
+  assert.equal(hears('niloth', 'Why do I have to sit further away?', { day: 2, talk: [[1, want.shown]] }).say, want.why);
+  assert.ok(people.get('zer').lines.helped.concat(world.wantOf('zer', 'company').asks).includes(hears('zer', 'Can I fetch you some water?').say));
+});
+
+test('asked to sail somewhere he does, and not without the friend who stands ashore', () => {
+  const sea = { afloat: true, comes: true, seen: ['home', 'caps', 'mountain'], near: ['sea'], sail: 'up' }, a = answers(at({ ...sea, why: 'words', words: 'Can you take us to the red caps?' }));
+  assert.deepEqual([a.deed, a.with, a.say], ['point', 'caps', 'The red caps, then.']);
+  assert.equal(answers(at({ why: 'words', words: 'take me to the mountain', seen: ['mountain'] })).deed, 'come');
+  const steer = { ...sea, why: 'happened', what: 'asked steer', spoken: true, behind: true }, once = answers(at(steer));
+  assert.match(once.say, /still ashore/);
+  assert.equal(answers(at({ ...steer, said: [once.say] })).deed, 'row');
+});
+
 test('nobody speaks of a lantern of ours that does not hang, or of a mast that does not lie', () => {
   const caps = at({ place: 'caps', seen: ['home'], near: ['line'] }), no = (say, m) => passes({ deed: 'say', with: '', say, offers: [] }, m, world).why;
   assert.equal(no('Sit, then. The lantern is up.', caps), 'not so');

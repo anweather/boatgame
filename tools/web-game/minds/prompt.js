@@ -68,6 +68,7 @@ export function now(m, world, tier) {
   if (want && m.spoken && !m.hinted && (m.talk ?? []).some(([who]) => who)) out.push(`They do not know yet what you want. Show it now (${want.shows}), or say it plainly once.`);
   if (!want) out.push('You want nothing just now.');
   for (const w of m.told ?? []) out.push(`You have been told ${world.words.get(w).is}.`);
+  if (m.behind) out.push('A friend of the player still stands ashore: if you cast off now they are left behind.');
   if (m.friends) out.push(m.friends > 1 ? `${m.friends} other players are here.` : 'Another player is here too.');
   if (m.said?.length) out.push(`Said by you lately, and not again: ${m.said.slice(-4).join(' ')}`);
   out.push(`They are ${m.feels ?? 'a stranger to you'}.`);

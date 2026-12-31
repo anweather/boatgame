@@ -1,4 +1,4 @@
-// The people with minds, played by unseen phones over the real room server: `talks` (the mark, the three things by the thumb, one's own words, what is offered gets an answer, a machine that says so, rudeness), `mast` (Kas takes the other end and stays by it), `crosses` (Rar comes aboard, rows out, steers, takes the sail down and lands her), `lamp` (one hangs while Rar hauls, and he hangs while one hauls), `word` (whose the amber lantern is, carried from the dock to the widow and back), `widow` (she tries alone, one holds the line, she sees to the lantern), `sea` (what Rar does on the crossing, and how seldom he speaks), `comes` (whoever comes ashore and meets nobody is met), `beached` (the raft lies on the beach and not at the dock), `mountain` (he steers there when told, and works the bellows), `gift` (something from the sea, handed over), `two` (a friend sees Rar where he is and what he does, may ask him too, and he goes on when either leaves), `mind` (a mind behind a folder is asked, answered, and too late). A picture of each step. Usage: node tools/web-game/site/try-minds.mjs <folder> [--part <one>] (all with none, two at once; four minutes)
+// The people with minds, played by unseen phones over the real room server: `talks` (the mark, the three things by the thumb, one's own words, what is offered gets an answer, a machine that says so, rudeness), `mast` (Kas takes the other end and stays by it), `crosses` (Rar comes aboard, rows out, steers, takes the sail down and lands her), `lamp` (one hangs while Rar hauls, and he hangs while one hauls), `word` (whose the amber lantern is, carried from the dock to the widow and back), `widow` (she tries alone, one holds the line, she sees to the lantern), `sea` (what Rar does on the crossing, and how seldom he speaks), `comes` (whoever comes ashore and meets nobody is met), `beached` (the raft lies on the beach and not at the dock), `mountain` (he steers there when told, and works the bellows), `gift` (something from the sea, handed over), `two` (a friend sees Rar where he is and what he does, may ask him too, and he goes on when either leaves), `again` (loaded anew, he is where one left him), `mind` (a mind behind a folder is asked, answered, and too late). A picture of each step. Usage: node tools/web-game/site/try-minds.mjs <folder> [--part <one>] (all with none, two at once; four minutes)
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -12,7 +12,7 @@ import { browsed, goes, shot, until } from './browsers.mjs';
 const args = process.argv.slice(2), folder = args[0], part = args.includes('--part') ? args[args.indexOf('--part') + 1] : null, wait = (ms) => new Promise((r) => setTimeout(r, ms));
 mkdirSync(folder, { recursive: true });
 if (!part) {
-  const left = ['crosses', 'two', 'mountain', 'word', 'lamp', 'beached', 'widow', 'mast', 'sea', 'talks', 'gift', 'mind', 'comes'], codes = [], one = async () => {
+  const left = ['crosses', 'two', 'mountain', 'word', 'lamp', 'beached', 'widow', 'mast', 'sea', 'talks', 'gift', 'again', 'mind', 'comes'], codes = [], one = async () => {
     for (let p; (p = left.shift()); ) codes.push(await new Promise((r) => spawn(process.execPath, [fileURLToPath(import.meta.url), folder, '--part', p], { stdio: 'inherit' }).on('exit', r)));
   };
   await Promise.all([one(), one()]);
@@ -71,7 +71,7 @@ async function talks() {
   const three = await offers(p);
   holds('one is a deed and the last is the way out', three.length === 3 && three.at(-1)[0] === 'leave' && three.some(([d]) => !['say', 'leave'].includes(d)), three.map((o) => o[2]).join(' | '));
   holds('he begins with what he would like', /verse/.test((await last(p))[6]), (await last(p))[6]);
-  await p.click('#offers button:nth-child(1)');
+  await p.click('#offers button:nth-of-type(1)');
   await until(p, () => window.walk.voyage.minds.log.at(-1)[2] === 'said', null, 4000);
   holds('what one says is answered', (await last(p))[6].length > 0, (await last(p))[6]);
   const says = async (words) => {
@@ -278,7 +278,7 @@ async function crosses() {
   await taps(p);
   const picks = async (does) => {
     const i = (await offers(p)).findIndex(([d]) => d === does);
-    if (i >= 0) await p.click(`#offers button:nth-child(${i + 1})`);
+    if (i >= 0) await p.click(`#offers button:nth-of-type(${i + 1})`);
     return i >= 0;
   };
   holds('asked to come, he comes', await picks('come') && await until(p, () => window.walk.voyage.minds.hand.comes && window.walk.voyage.minds.beside.offers?.some((o) => o.do === 'board'), null, 5000), (await last(p))[6]);
@@ -384,7 +384,7 @@ async function mountain() {
   await until(p, () => window.walk.voyage.minds.beside.offers, null, 5000);
   await p.evaluate(() => window.walk.voyage.minds.chooses({ do: 'row', with: 'oar', say: 'You steer.' }));
   holds('while he steers, the other way can be chosen', await until(p, () => window.walk.voyage.minds.beside.offers?.some((o) => o.do === 'point' && o.with === 'mountain'), null, 6000), `${(await offers(p)).map((o) => o[2]).join(' | ')}; ${JSON.stringify(await p.evaluate(() => { const { minds: m, on } = window.walk.voyage; return [on, m.meets?.id, m.asking?.id, m.hand.job?.does, m.log.slice(-3)]; }))}`);
-  await p.click(`#offers button:nth-child(${(await offers(p)).findIndex((o) => o[1] === 'mountain') + 1})`);
+  await p.click(`#offers button:nth-of-type(${(await offers(p)).findIndex((o) => o[1] === 'mountain') + 1})`);
   holds('shown the mountain, he says so and makes for it', await until(p, () => window.walk.voyage.minds.hand.job?.to === 'mountain' && window.walk.voyage.minds.log.at(-1)[6], null, 5000), (await last(p))[6]);
   await wait(1200);
   await step('0-chosen', p);
@@ -541,6 +541,27 @@ async function two() {
   await step('3-sails-on', q);
 }
 
+async function again() {
+  const p = await begins('caps');
+  await p.evaluate(() => {
+    const { voyage: v } = window.walk;
+    v.minds.adds('rar', 'met', '');
+    v.minds.hand.boards();
+  });
+  await stands(p, 300, 128, 300, 137, 0.05);
+  await until(p, () => window.walk.voyage.minds.hand.on === null && window.walk.voyage.minds.hand.home === 'caps' && window.walk.voyage.minds.hand.walker, null, 20000);
+  await p.evaluate(() => {
+    const { hand } = window.walk.voyage.minds;
+    hand.comes = false;
+    hand.sit();
+  });
+  await wait(4500);
+  const was = await hisAt(p);
+  await p.reload();
+  await goes(p);
+  holds('the page is loaded anew, and Rar is where one left him', await until(p, () => window.walk.key === 'cap-landing' && window.walk.voyage.minds?.hand?.mine && window.walk.voyage.minds.hand.friend?.at, null, 40000) && apart(was, await hisAt(p)) < 2, JSON.stringify([was, await hisAt(p)]));
+}
+
 async function mind() {
   const p = await begins(), seen = new Set(), answered = async (answer) => {
     for (let i = 0; i < 100; i++) {
@@ -564,7 +585,7 @@ async function mind() {
   holds('and its answer is done and said', await until(p, () => window.walk.voyage.minds.log.at(-1)?.[6] === 'Quiet today. Nearly too quiet.', null, 3000));
   await wait(400);
   await step('0-answered', p);
-  await p.click('#offers button:nth-child(1)');
+  await p.click('#offers button:nth-of-type(1)');
   await answered({ deed: 'give', with: 'gold', say: 'Take my gold.', offers: [] });
   holds('what he cannot do is not done: the rules answer', await until(p, () => window.walk.voyage.minds.log.at(-1)?.[1] === 'scripted', null, 4000), (await last(p))[6]);
   const from = Date.now();
@@ -579,7 +600,7 @@ async function mind() {
 }
 
 try {
-  await { talks, mast, crosses, beached, mountain, lamp, word, widow, sea, gift, two, mind, comes }[part]();
+  await { talks, mast, crosses, beached, mountain, lamp, word, widow, sea, gift, two, again, mind, comes }[part]();
 } catch (e) {
   holds('played to its end', false, e.message.split('\n')[0]);
 }
