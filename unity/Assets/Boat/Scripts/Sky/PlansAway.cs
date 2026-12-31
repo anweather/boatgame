@@ -1,10 +1,22 @@
 using System.Collections.Concurrent;
 using System.Threading;
 
-// Plans of the weather made away from the picture (brief 627): a fog bank's or a calm's plan reads half a day of weather, tens of thousandths of a second each. A thread that draws the picture, or that such a thread waits for, says so (Here); on it a plan never made is handed to a worker, counted (Missed) and taken as not there, and every asking hands over what will be asked within AheadSeconds and AheadMetres too, so while one walks or sails a plan is whole well before it says anything, and two players read the same weather at the same moment. Missed rises only after a leap, and whoever asked then keeps what it had. Any other thread works its plans out at once.
+// Plans of the weather made away from the picture (brief 627): a fog bank's or a calm's plan reads half a day of weather, tens of thousandths of a second each. A thread that draws the picture, or that such a thread waits for, says so (Here); on it a plan never made is handed to a worker, counted (Missed) and taken as not there, and every asking hands over what will be asked within AheadSeconds and AheadMetres too (further ahead the faster the world runs, as while all sleep: WorldWent), so while one walks or sails a plan is whole well before it says anything, and two players read the same weather at the same moment. Missed rises only after a leap, and whoever asked then keeps what it had. Any other thread works its plans out at once.
 public static class PlansAway
 {
-    public const float AheadSeconds = 120f, AheadMetres = 600f;
+    public const float AheadAtRest = 180f, AheadMetres = 600f, WorkersTake = 12f, RunsMost = 60f, LeapFrom = 90f, SettlesIn = 1f;
+
+    static float runs = 1f;
+
+    public static float Runs => Volatile.Read(ref runs);
+
+    public static float AheadSeconds => AheadAtRest + WorkersTake * (Runs - 1f);
+
+    public static void WorldWent(double seconds, float realSeconds)
+    {
+        if (realSeconds <= 0f || seconds < 0.0 || seconds > LeapFrom) return;
+        Volatile.Write(ref runs, System.Math.Clamp(System.Math.Max((float)(seconds / realSeconds), runs - RunsMost * realSeconds / SettlesIn), 1f, RunsMost));
+    }
 
     [System.ThreadStatic] static bool here;
     [System.ThreadStatic] static int missed;

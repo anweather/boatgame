@@ -121,7 +121,12 @@ public static class Fog
             long g0 = (long)System.Math.Floor(clock / period - phase);
             for (long g = g0 - 2; g <= g0 + 1; g++)
             {
-                if (!Matters(clock, (g + phase) * period, period, lead, longest, 0f)) continue;
+                if (!Matters(clock, (g + phase) * period, period, lead, longest, PlansAway.Here ? PlansAway.AheadSeconds : 0f)) continue;
+                if (!Matters(clock, (g + phase) * period, period, lead, longest, 0f))
+                {
+                    AskAhead(seed, i, j, g, Where(seed, i, j, spacing), pace, hourShift, read);
+                    continue;
+                }
                 var plan = Plan(seed, i, j, g, Where(seed, i, j, spacing), pace, hourShift, read);
                 if (double.IsNaN(plan.start)) continue;
                 float u = (float)(clock - plan.start);

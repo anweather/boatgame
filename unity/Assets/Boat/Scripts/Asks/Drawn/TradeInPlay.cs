@@ -25,10 +25,13 @@ public sealed class TradeInPlay : MonoBehaviour
     readonly TradeGull gull = new();
     readonly SeaSentOver sentOver = new();
     Task<List<AskPlace>> places;
+    Task<(HomeVillagePlan village, HomeSea sea)> ready;
     HomeSea sea;
     IslandPlan home;
     HomeVillagePlan village;
     Transform piles;
+    readonly KitComing.Pictures pictures = new();
+    KitComes pilesCome;
     string text = "", sent = "", pilesShown = "", told;
     float nextLook, nextSecond, nextSend, nextResend;
     double nextSpeaks;
@@ -82,6 +85,7 @@ public sealed class TradeInPlay : MonoBehaviour
     void Awake()
     {
         Instance = this;
+        pilesCome = new KitComes("Fallen coins", pictures);
         SentOut.Here.Forget();
         purses = gameObject.AddComponent<HandsAndPurses>();
         LooseThings.Others = (eye, reach) => Mathf.Min(purses.OffOf(eye, reach), hands.OffOf(eye, reach));
@@ -136,7 +140,8 @@ public sealed class TradeInPlay : MonoBehaviour
         if (GroundHere.Now == null || !Ready() || !CrewBook.Here.Knows(Seed)) return;
         if (KeptText.Asks.Loaded != null) Load(KeptText.Asks.Loaded);
         if (told != null) Follow();
-        if (Asks == null && Shared.Keeper) Take(CrewBook.Here.Begun(Seed, sea));
+        if (Asks == null && Shared.Keeper)
+            using (Cost.Of("TradeInPlay.Begun")) Take(CrewBook.Here.Begun(Seed, sea));
         if (Asks == null) return;
         double now = GameClock.World;
         bool look = GameClock.Reached(nextLook), second = GameClock.Reached(nextSecond);
@@ -150,7 +155,8 @@ public sealed class TradeInPlay : MonoBehaviour
         if (Shared.Keeper)
         {
             if (second && Asks.Advance(now)) Log("the board is laid", 0);
-            if (second) LayTheHands(now);
+            if (second)
+                using (Cost.Of("TradeInPlay.Errands")) LayTheHands(now);
             if (look) AtTheBench(now);
             Palms();
             if (look) LookAtTheMats(now);
@@ -167,7 +173,29 @@ public sealed class TradeInPlay : MonoBehaviour
             else DoHere(deed, Shared.Me, OwnRafts.MyKey);
         }
         if (Shared.Keeper && look) Tell();
-        if (look) Show(now);
+        if (look)
+            using (Cost.Of("TradeInPlay.Show")) Show(now);
+        foreach (var stand in stands.Values) stand.Step();
+        if (pilesCome.Step(transform) is not { } come) return;
+        if (piles != null) TradeStand.Dropped(piles);
+        piles = come;
+    }
+
+    static (HomeVillagePlan, HomeSea) MadeReady(int seed, IslandPlan island, List<AskPlace> found)
+    {
+        var plan = HomeVillageLaid.PlanOf(island);
+        try
+        {
+            TradeFrame board = VillageTrade.Board(plan), stall = VillageTrade.Stall(plan);
+            var asks = TradeReady.GoneThrough(seed, HomeSea.Of(found), stall, VillageTrade.Laid(plan, stall, TradePlaces.Trading), board, VillageTrade.Laid(plan, board, TradePlaces.Giving));
+            asks.hands.Lay(asks.day, Errands.Of(new Folk(TalkTowns.Home(plan, null)), asks.day, 0.0, asks.pace.DaySeconds, asks.NotFromAHand()));
+            HoardPlaces.Chest(plan);
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogException(e);
+        }
+        return (plan, HomeSea.Of(found));
     }
 
     bool Ready()
@@ -180,18 +208,28 @@ public sealed class TradeInPlay : MonoBehaviour
             places = LowWork.OutOfSight(() => AskPlaces.Of(seed, p => Flax.Stands(p).Count > 0));
             CoconutsLying.Begin(seed);
         }
-        if (!places.IsCompleted || !HomeVillageLaid.Ready(home) || Village.Instance == null) return false;
-        sea = HomeSea.Of(places.Result);
-        village = HomeVillageLaid.PlanOf(home);
+        if (!places.IsCompleted || !HomeVillageLaid.Ready(home)) return false;
+        if (ready == null)
+        {
+            var (seed, island, found) = (Seed, home, places.Result);
+            ready = LowWork.OutOfSight(() => MadeReady(seed, island, found));
+        }
+        if (ready.IsFaulted)
+        {
+            Debug.LogException(ready.Exception);
+            enabled = false;
+        }
+        if (!ready.IsCompletedSuccessfully || Village.Instance == null) return false;
+        (village, sea) = ready.Result;
         purses.Stands(village);
-        StandsAtHome();
+        using (Cost.Of("TradeInPlay.Stands")) StandsAtHome();
         return true;
     }
 
     void StandsAtHome()
     {
         TradeFrame board = VillageTrade.Board(village), stall = VillageTrade.Stall(village);
-        Stand(new TradeStand(HomeSea.Home, stall, VillageTrade.Laid(village, stall, TradePlaces.Trading), board, VillageTrade.Laid(village, board, TradePlaces.Giving)));
+        Stand(new TradeStand(HomeSea.Home, stall, VillageTrade.Laid(village, stall, TradePlaces.Trading), board, VillageTrade.Laid(village, board, TradePlaces.Giving), pictures));
     }
 
     BoardAt standsAt = BoardAt.OldVillage;
@@ -215,7 +253,7 @@ public sealed class TradeInPlay : MonoBehaviour
         var isle = new Vector3(EveningDoorPlace.Centre.x, 0f, EveningDoorPlace.Centre.y);
         TradeFrame board = VillageTrade.NewHomes(plan, HomePieceKind.AskBoard, isle), stall = VillageTrade.NewHomes(plan, HomePieceKind.Stall, isle);
         sea.MovesTo(new Vector2(board.at.x, board.at.z));
-        Stand(new TradeStand(HomeSea.Home, stall, VillageTrade.Laid(plan, stall, TradePlaces.Trading, isle), board, VillageTrade.Laid(plan, board, TradePlaces.Giving, isle)));
+        Stand(new TradeStand(HomeSea.Home, stall, VillageTrade.Laid(plan, stall, TradePlaces.Trading, isle), board, VillageTrade.Laid(plan, board, TradePlaces.Giving, isle), pictures));
         Debug.Log("TRADE the board and the stall stand at the new home");
     }
 
@@ -231,7 +269,7 @@ public sealed class TradeInPlay : MonoBehaviour
             return;
         }
         TradeFrame board = VillageTrade.Board(plan, isle), stall = VillageTrade.Stall(plan, isle);
-        Stand(new TradeStand(NearStall.Place, stall, VillageTrade.Laid(plan, stall, TradePlaces.Trading, isle), board, VillageTrade.Laid(plan, board, TradePlaces.Giving, isle)));
+        Stand(new TradeStand(NearStall.Place, stall, VillageTrade.Laid(plan, stall, TradePlaces.Trading, isle), board, VillageTrade.Laid(plan, board, TradePlaces.Giving, isle), pictures));
     }
 
     void Wets()
@@ -755,7 +793,6 @@ public sealed class TradeInPlay : MonoBehaviour
     void Show(int place, TradeStand stand, IStall stall, double now)
     {
         var key = new System.Text.StringBuilder();
-        var drawn = new List<(KitRecipe, TradeFrame)>();
         var offers = stall.ForSale();
         int flax = stall.Mat.Lying(AskPlaces.FlaxGood, now).Count;
         foreach (var o in offers)
@@ -798,20 +835,16 @@ public sealed class TradeInPlay : MonoBehaviour
         }
         string now_ = key.ToString();
         if (!stand.Changes(now_)) return;
-        var r = TradeThings.New("for sale");
-        TradeThings.ForSale(r, offers, flax, stand.trading);
-        foreach (var (coins, at) in answers) TradeThings.Coins(r, coins, at);
-        drawn.Add((r, stand.stall));
-        if (stand.board is { } up)
+        var given = new List<(string, Vector3, float)>();
+        List<(AskToken, string)> hung = null;
+        if (stand.board != null)
         {
-            var b = TradeThings.New("the board's tokens");
-            TradeThings.Board(b, tokens.ConvertAll(t => (t, Asks.Find(t.ask) is { } a && Asks.TakerOf(a) is { } taker ? TradeGoods.RibbonOf(DyeOf(taker)) : null)));
-            TradeThings.Dish(b, done);
+            hung = tokens.ConvertAll(t => (t, Asks.Find(t.ask) is { } a && Asks.TakerOf(a) is { } taker ? TradeGoods.RibbonOf(DyeOf(taker)) : null));
             if (Asks.AsksOf(place) is { } here)
-                foreach (var g in here.given) TradeThings.Lay(b, TradeThings.Of(g.good), up.Local(g.at), TradeThings.Lies(g.good, g.yaw - up.turn));
-            drawn.Add((b, up));
+                foreach (var g in here.given) given.Add((g.good, g.at, g.yaw));
         }
-        stand.Show(now_, drawn);
+        var (stall_, mat, up, paid) = (stand.stall, stand.trading, stand.board, done);
+        stand.Show(now_, () => TradeShapes.Things(stall_, offers, flax, mat, answers, up, hung, paid, given));
     }
 
     static int DyeOf(string key)
@@ -833,15 +866,9 @@ public sealed class TradeInPlay : MonoBehaviour
         string now = key.ToString();
         if (now == pilesShown) return;
         pilesShown = now;
-        if (piles != null) TradeStand.Dropped(piles);
-        var mesh = KitMesh.Made();
+        var heaps = new List<(int, int, Vector3)>();
         foreach (var p in Asks.hoards.piles)
-        {
-            if (p.Sunk) continue;
-            var r = TradeThings.New("fallen coins");
-            TradeThings.Fallen(r, p.hoard.coins);
-            mesh.Add(r, p.at, Quaternion.Euler(0f, p.number * 67f, 0f));
-        }
-        piles = KitDrawn.Draw(transform, "Fallen coins", mesh, false);
+            if (!p.Sunk) heaps.Add((p.number, p.hoard.coins, p.at));
+        pilesCome.Ask(() => TradeShapes.Heaps(heaps));
     }
 }

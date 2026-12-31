@@ -18,7 +18,8 @@ public static class TouchSounds
             asked = true;
             BankReader.Ask(Bank, read =>
             {
-                if (read != null && read.Length >= TouchPieces.Length - QuietEnd) bank = read.Length >= TouchPieces.Length ? read : Longer(read);
+                if (read != null && read.Length >= TouchPieces.Length) bank = read;
+                else if (read != null && read.Length >= TouchPieces.Length - QuietEnd) BankReader.Made(() => Longer(read), longer => bank = longer);
                 else Debug.LogWarning($"TouchSounds: no bank {Bank} of {TouchPieces.Length} samples; the sounds made from numbers play");
             });
             return false;

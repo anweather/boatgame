@@ -64,6 +64,6 @@ public sealed class CrossingSea
         moment = WeatherAhead.At(seed, xz, world, pace, hourShift, latitude, systems);
         weather = WeatherHere.Felt(weather, moment.wind, moment.local, moment.still, seed, moment.weather, pace);
         var now = weather;
-        sea.waves.Remembered(t => WeatherHere.Past(now, t, seed, xz, drift, null, null, pastSystems, pace, default), world, into, scratch);
+        sea.waves.Remembered(t => WeatherHere.Past(now, t, seed, xz, drift, null, null, pastSystems, pace, default, hourShift), world, into, scratch);
     }
 }

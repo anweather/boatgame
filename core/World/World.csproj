@@ -231,6 +231,8 @@
     <Compile Include="$(Game)Sky/StormLine.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/AfternoonStorms.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WeatherAhead.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/ComesLate.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sky/HoursHad.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WeatherThen.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/LandAndSeaBreeze.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/WindBelts.cs" Link="Game/%(Filename)%(Extension)" />
@@ -452,6 +454,8 @@
     <Compile Include="$(Game)Look/LeafGrowth.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/CalmBand.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/PlantBox.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/KindsComing.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/ShapeReady.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/TreeLevels.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/BlocksPacked.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/FrondPlan.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1380,6 +1384,7 @@
     <Compile Include="$(Game)Sound/WhichPlays.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/NeverTwice.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/EndlessRun.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/MadeInTurn.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/HeldSamples.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/TownBank.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/OneShotSizes.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1759,6 +1764,7 @@
     <Compile Include="$(Game)City/Game/SpecialMoments.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/TalkNods.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/TalkShown.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/PeopleReady.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/FireSung.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeGuests.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/GuestThings.cs" Link="Game/City/Game/%(Filename)%(Extension)" />

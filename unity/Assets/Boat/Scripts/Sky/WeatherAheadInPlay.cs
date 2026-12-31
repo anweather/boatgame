@@ -14,7 +14,7 @@ public static partial class WeatherAhead
     {
         double world = GameClock.World;
         var pace = Pace.Settings;
-        double onset = WeatherKinds.Next(kind, seed, place, world, seconds, pace, 48 * 3600.0);
+        double onset = WeatherKinds.Next(kind, seed, place, world, seconds, pace, 48 * 3600.0, hourShift: SkyInScene.Handed.HourShift);
         if (double.IsNaN(onset))
         {
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "PACE no {2} over ({0:0}, {1:0}) in the next 48 hours of the weather: the weather's start stays", place.x, place.y, what));

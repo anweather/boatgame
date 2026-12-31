@@ -10,7 +10,7 @@ public sealed partial class UnderfootStep : RaisingStep
     {
         public Mesh mesh;
         public Vector2 middle;
-        public Task<ForestShapes.Shape> laying;
+        public Task<ShapeReady> laying;
         public Vector2 layingAt;
         public GraphicsBuffer place;
         public Texture2D dots, at, lines, turf;
@@ -19,7 +19,8 @@ public sealed partial class UnderfootStep : RaisingStep
         public MaterialPropertyBlock block;
         public Texture2D runs, runsAt, fine, fineAt;
         public Vector4 runsRect, runsSize, fineRect, fineSize;
-        public bool cut, solid, asked, wet;
+        public bool cut, solid, asked, wet, turned;
+        public int due, piece;
         public Vector3 looked = Vector3.one * float.MaxValue;
         public readonly List<Piece> pieces = new();
         public readonly HashSet<Renderer> known = new();
@@ -79,22 +80,33 @@ public sealed partial class UnderfootStep : RaisingStep
     {
         bool wet = TroddenLook.Shown && TroddenLook.Wet.x > 0f;
         bool turned = g.streams != g.streamsLooked;
-        if (!turned && g.asked == shows && g.wet == wet && (!shows || (eye - g.looked).sqrMagnitude < UnderfootNear.LooksPast * UnderfootNear.LooksPast)) return;
-        (g.asked, g.looked, g.wet, g.streamsLooked) = (shows, eye, wet, g.streams);
+        if (turned || g.asked != shows || g.wet != wet || shows && (eye - g.looked).sqrMagnitude >= UnderfootNear.LooksPast * UnderfootNear.LooksPast)
+        {
+            (g.asked, g.looked, g.wet, g.streamsLooked) = (shows, eye, wet, g.streams);
+            g.pieces.RemoveAll(p => p.drawn == null && g.known.Remove(p.drawn));
+            g.due = g.pieces.Count;
+            g.turned |= turned;
+        }
+        if (g.due == 0) return;
+        using var cost = Cost.Of("UnderfootStep.Look");
         var land = island.owner.material;
-        g.pieces.RemoveAll(p => p.drawn == null && g.known.Remove(p.drawn));
-        foreach (var p in g.pieces)
-            if (p.cells != null) ByCells(p, eye - island.root.transform.position, shows, wet, land, g.streams, turned);
-            else Whole(p, eye, shows, land);
+        for (bool changed = false; g.due > 0 && (!changed || GameClock.Scripted); g.due--)
+        {
+            var p = g.pieces[g.piece = (g.piece + 1) % g.pieces.Count];
+            if (p.drawn == null) continue;
+            changed = p.cells != null ? ByCells(p, eye - island.root.transform.position, shows, wet, land, g.streams, g.turned) : Whole(p, eye, shows, land);
+        }
+        if (g.due == 0) g.turned = false;
     }
 
-    static void Whole(Piece p, Vector3 eye, bool shows, Material land)
+    static bool Whole(Piece p, Vector3 eye, bool shows, Material land)
     {
         var bounds = p.drawn.bounds;
         bool near = shows && UnderfootNear.At(UnderfootNear.Away(eye, bounds.min, bounds.max), p.near, p.Further);
-        if (near == p.near) return;
+        if (near == p.near) return false;
         p.near = near;
         p.drawn.sharedMaterial = near ? NearOf(land, p.left) : land;
+        return true;
     }
 
     static readonly List<Material> looks = new();
@@ -112,13 +124,14 @@ public sealed partial class UnderfootStep : RaisingStep
         mesh.bounds = bounds;
     }
 
-    static void ByCells(Piece p, Vector3 eye, bool shows, bool wet, Material land, bool streams, bool turned)
+    static bool ByCells(Piece p, Vector3 eye, bool shows, bool wet, Material land, bool streams, bool turned)
     {
-        if (!p.cells.Look(eye, shows, wet, p.Further) && !turned) return;
+        if (!p.cells.Look(eye, shows, wet, p.Further) && !turned) return false;
         looks.Clear();
         foreach (var run in p.cells.Runs) looks.Add(!run.near ? land : run.streams && streams ? StreamsShown.On(NearOf(land, p.left)) : NearOf(land, p.left));
         InRuns(p.mesh, p.cells.Runs);
         p.drawn.SetSharedMaterials(looks);
+        return true;
     }
 
     static readonly int TreesId = Shader.PropertyToID("_Trees"), TintId = Shader.PropertyToID("_Tint"), UndersidesId = Shader.PropertyToID("_Undersides"), BarkedId = Shader.PropertyToID("_Barked"), LitAlikeId = Shader.PropertyToID("_LitAlike"), FootLightId = Shader.PropertyToID("_FootLight");
@@ -241,7 +254,7 @@ public sealed partial class UnderfootStep : RaisingStep
         {
             var bits = g.bits;
             g.layingAt = here;
-            g.laying = Task.Run(() => bits.Round(here));
+            g.laying = LowWork.Run(() => new ShapeReady(bits.Round(here), PlantStand.Glossiest));
         }
         if (g.mesh == null) return;
         var bounds = g.mesh.bounds;
@@ -254,11 +267,13 @@ public sealed partial class UnderfootStep : RaisingStep
 
     static void Taken(Made g, Vector3 origin)
     {
-        var shape = g.laying.Result;
+        using var cost = Cost.Of("UnderfootStep.Taken");
+        var ready = g.laying.Result;
+        var shape = ready.shape;
         g.laying = null;
         g.middle = g.layingAt;
         RaisedIsland.Destroy(g.mesh);
-        g.mesh = shape.tris.Count > 0 ? PlantStand.Make(shape, "Underfoot") : null;
+        g.mesh = shape.tris.Count > 0 ? PlantStand.Make(ready, "Underfoot") : null;
         g.solid = shape.CutFrom > 0;
         g.cut = shape.Cut;
         if (g.place != null) return;

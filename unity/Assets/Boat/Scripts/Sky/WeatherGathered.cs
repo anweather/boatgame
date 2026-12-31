@@ -12,6 +12,7 @@ public sealed class WeatherGathered
     Task working;
     int seed;
     float hourShift;
+    double off = SecondsOff;
     PaceSettings pace;
 
     public double Weather { get; private set; }
@@ -27,11 +28,13 @@ public sealed class WeatherGathered
         this.hourShift = hourShift;
         Weather = weather;
         At = at;
+        float ahead = PlansAway.AheadSeconds - PlansAway.AheadAtRest;
+        off = SecondsOff * PlansAway.Runs;
         working = Task.Run(() =>
         {
             WeatherCells.Now(seed, weather, pace, at, own, hourShift: hourShift);
             Plan(seed, weather, pace, at, hourShift);
-            Plan(seed, weather + PlansAheadSeconds * pace.weatherPace, pace, at, hourShift);
+            Plan(seed, weather + (PlansAheadSeconds + ahead) * pace.weatherPace, pace, at, hourShift);
             PlanCalms(seed, weather, pace, at, hourShift, windAskedAt);
         });
     }
@@ -49,7 +52,7 @@ public sealed class WeatherGathered
     }
 
     public bool Gathers(int seed, double weather, PaceSettings pace, Vector2 at, float hourShift) =>
-        Begun && seed == this.seed && hourShift == this.hourShift && System.Math.Abs(weather - Weather) <= SecondsOff && (at - At).sqrMagnitude <= MetresOff * MetresOff && pace.Equals(this.pace);
+        Begun && seed == this.seed && hourShift == this.hourShift && System.Math.Abs(weather - Weather) <= System.Math.Max(off, SecondsOff * PlansAway.Runs) && (at - At).sqrMagnitude <= MetresOff * MetresOff && pace.Equals(this.pace);
 
     public void Land(WeatherCells.Systems into)
     {

@@ -275,3 +275,9 @@ CastleTown/CastleKept.cs reads and writes a file of bytes (BinaryReader, BinaryW
 Life/Ashore/AshoreKept.cs writes and reads its numbers by the invariant culture (as Wing/WingText.cs), which a page has none of
 City/Game/ShelfStorm.cs asks the village after the great storm where there is room (HomeVillageAfter), which does not cross
 City/Game/ShelfAfterTheStorm.cs lays a day of the village after the great storm (HomeStormLife, HomeVillageAfter), which do not cross
+Sky/HoursHad.cs writes its numbers so that they read back to the bit (the format R), which a page has none of
+Asks/TradeReady.cs goes through a day of trade on a worker, the asks written and read back (AsksSaved) among it, which does not cross
+City/Game/PeopleReady.cs goes through a village's people on a worker, their talk (VillageTalking, Folk) among it, which does not cross
+Kit/KitComing.cs hands a thing to a worker and takes it back a mesh a picture (Task), and a page has no workers
+Asks/TradeShapes.cs lays its things by PartsMesh, whose sorted dictionary of pairs a page has none of
+Sound/MadeInTurn.cs takes back what workers made (Task), and a page has none

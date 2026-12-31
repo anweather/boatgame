@@ -103,12 +103,12 @@ public static class WeatherHere
     }
 
     public static SeaWeather Past(SeaWeather now, double time, int seed, Vector2 place, float drift, WeatherCells.Local? force,
-        System.Action<Vector2, WeatherCells.Systems> held, WeatherCells.Systems systems, PaceSettings pace, FirstBreeze breeze)
+        System.Action<Vector2, WeatherCells.Systems> held, WeatherCells.Systems systems, PaceSettings pace, FirstBreeze breeze, float hourShift)
     {
         var drifted = WeatherCells.Steering(seed) * 8f * drift;
         double weather = pace.Weather(time);
         if (held != null) held(place, systems);
-        else WeatherCells.NowAt(seed, weather, pace, place, systems);
+        else WeatherCells.NowAt(seed, weather, pace, place, systems, hourShift);
         if (force != null) systems.weatherTime = double.NaN;
         var h = force ?? WeatherCells.At(seed, place, new Vector2((float)(drifted.x * weather), (float)(drifted.y * weather)), systems);
         var wind = WeatherCells.Wind(seed, place, systems, out float calm);

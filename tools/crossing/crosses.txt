@@ -2036,6 +2036,7 @@ Look/IslandPlantShapesStrand.cs
 Look/IslandPlantShapesThorn.cs
 Look/IslandPlantShapesWarm.cs
 Look/LandingSand.cs
+Look/KindsComing.cs
 Look/LeafBrush.cs
 Look/LeafGrowth.cs
 Look/LeafedWood.cs
@@ -2053,6 +2054,7 @@ Look/PlantRecipe.cs
 Look/PlantShapes.cs
 Look/ReefShape.cs
 Look/SandWaves.cs
+Look/ShapeReady.cs
 Look/ShoreShapes.cs
 Look/SwayPlan.cs
 Look/TreeLevels.cs
@@ -2380,6 +2382,7 @@ Sky/CloudWilds.cs
 Sky/CloudsAtOnce.cs
 Sky/CloudsBeforeLand.cs
 Sky/CloudsSpread.cs
+Sky/ComesLate.cs
 Sky/DarkNights.cs
 Sky/EveningStar.cs
 Sky/FirstDayWaits.cs
@@ -2547,8 +2550,6 @@ Talk/PersonDay.cs
 Talk/SeaSight.cs
 Talk/ShelfTalk.cs
 Talk/ShoreOwed.cs
-Talk/ShoreOwed.cs
-Talk/ShelfTalk.cs
 Talk/ShoreWay.cs
 Talk/SomebodyComesSwitch.cs
 Talk/SpokenAsk.cs

@@ -62,7 +62,13 @@ public static class LoopsHeld
 
     static void Give(Voice voice, string name, HeldSamples loop, int seed)
     {
-        if (voice.source != null && users.ContainsKey(voice)) Voices.Given(voice, loop.Seconds < NeverTwice.Worth ? Noise.Clip(name, loop.Unpacked()) : Noise.Endless(name, loop, seed));
+        if (loop.Seconds < NeverTwice.Worth) BankReader.Made(() => loop.Unpacked(), all => Gives(voice, name, () => Noise.Clip(name, all)));
+        else BankReader.InTurn(() => Gives(voice, name, () => Noise.Endless(name, loop, seed)));
+    }
+
+    static void Gives(Voice voice, string name, Func<AudioClip> clip)
+    {
+        if (voice.source != null && users.TryGetValue(voice, out var was) && was.name == name) Voices.Given(voice, clip());
     }
 
     public static int GivenAgain()

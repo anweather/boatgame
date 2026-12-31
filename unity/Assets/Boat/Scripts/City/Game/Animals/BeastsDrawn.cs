@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 // A place's animals in play (#99, -village-animals), beside its people (VillagePeople): each frame told where the crew and the people are, posed and written as one mesh on a worker and drawn the frame it is done, one draw and its shadow. At home the hand's few deeds are done here with no new button and told to the crew, the fish that lie are handed over, the dog hears of the sails, is known by whom he knows, and has a body to be stepped over; and the hens' evening goes on for a friend who is at home while whoever keeps the world is not (Watches); and what they are heard to say is asked for by name.
-public sealed class BeastsDrawn
+public sealed partial class BeastsDrawn
 {
     public const string Putting = "BeastsDrawn.Put", Asking = "BeastsDrawn.Ask", VisitsKept = "dog.visits.";
     public const long Place = -99;
@@ -121,9 +121,7 @@ public sealed class BeastsDrawn
             }
         }
         Hands(t);
-        if (mesh == null || shown.indices == 0) return;
-        var rp = new RenderParams(look) { layer = layer, shadowCastingMode = ShadowCastingMode.On, receiveShadows = true, worldBounds = new Bounds(origin, Vector3.one * (herd.round * 2f + 60f)) };
-        Graphics.RenderMesh(rp, mesh, 0, Matrix4x4.Translate(origin));
+        Draw(layer);
     }
 
     void Released()

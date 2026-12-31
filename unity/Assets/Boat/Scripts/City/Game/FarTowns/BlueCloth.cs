@@ -58,8 +58,8 @@ public sealed class BlueCloth
         next = GameClock.Next(AsksEvery);
         var place = new Vector2(drawn.transform.position.x, drawn.transform.position.z);
         double world = GameClock.World;
-        var pace = Pace.Settings;
-        asking = LowWork.OutOfSight(() => TomorrowsKite.Now(seed, place, world, pace, cells));
+        var (pace, shift) = (Pace.Settings, SkyInScene.Handed.HourShift);
+        asking = LowWork.OutOfSight(() => TomorrowsKite.Now(seed, place, world, pace, cells, shift));
     }
 
     public void Fall()

@@ -153,12 +153,13 @@ public sealed class ShowersTests
             Assert.That(l.overcast, Is.EqualTo(was.overcast));
             Assert.That(l.rainSheet, Is.EqualTo(was.rainSheet));
         }
+        const int own = 1638;
         for (long i = -1; i <= 1; i++)
             for (long g = 0; g < 3; g++)
             {
-                var site = Fog.SiteOf(1, new Vector2(i * Fog.Spacing(pace), 0f), pace);
-                Assert.That(Fog.Plan(1, i, 0, g, site, pace).start, Is.EqualTo(Fog.Plan(1, i, 0, g, site, dry).start));
-                Assert.That(Calm.PlanAlone(1, i, 0, g, site, pace, 0f).start, Is.EqualTo(Calm.PlanAlone(1, i, 0, g, site, dry, 0f).start));
+                var site = Fog.SiteOf(own, new Vector2(i * Fog.Spacing(pace), 0f), pace);
+                Assert.That(Fog.Plan(own, i, 0, g, site, pace).start, Is.EqualTo(Fog.Plan(own, i, 0, g, site, dry).start));
+                Assert.That(Calm.PlanAlone(own, i, 0, g, site, pace, 0f).start, Is.EqualTo(Calm.PlanAlone(own, i, 0, g, site, dry, 0f).start));
             }
     }
 
