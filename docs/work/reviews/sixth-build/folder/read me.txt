@@ -17,9 +17,9 @@ LOOK AT THESE THREE FIRST
      nearest worn island"). Look from the boat first, then walk along the
      foot. 10 minutes.
   3. THE GREAT FALL, if you have not been there (start 10). Follow the path up
-     the left bank of the brown river. It goes behind the water. On the far side
-     it ends at a wall for now: come back the way you went. For up to a minute
-     after the start the island is a smooth green hill. 20 minutes.
+     the left bank of the brown river. It goes behind the water, and now it
+     comes out on the other side: up broken ledges onto the heath. Light the old
+     fire in there with a torch. 20 minutes.
 
 
 HOW TO START
@@ -75,8 +75,9 @@ people.txt" has twenty minutes to play together, step by step.
 
 A SAVED GAME OF AN EARLIER BUILD opens here, also one of the five play builds
 and one of the game as it was given out (0.0.14). The hills and the shores have
-changed since, so a new game is the better way to see what is new. An earlier
-build will not open a game saved here, and says so.
+changed since, so a new game is the better way to see what is new. A build
+older than the fifth will not open a game saved here, and says so. Do not open
+it with the fifth either.
 
 
 WHAT IS NEW SINCE THE FIFTH PLAY BUILD
@@ -103,6 +104,9 @@ WHAT IS NEW SINCE THE FIFTH PLAY BUILD
   - The clouds after sunset are soft and blue-grey, rose on top. A grey deck
     opens in soft holes. The line of the sea is even from the deck and from high
     up.
+  - The great fall's gorge has no posts in it any more, and the far side has a way
+    out. A fire you light there burns for your friend too, and is saved.
+  - The gravel wall and the grey patch behind the Valley Island's falls are gone.
   - The big rocks on the forest island are broken blocks with moss on their
     ledges.
   - No blue slits in the sand beside a river's mouth, and no dark lane behind a
@@ -198,10 +202,9 @@ STILL WORTH TRYING FROM THE FIRST TWO
 
 WHAT IS NOT RIGHT YET
 
-  - Behind the great fall you cannot climb out on the far side: the way ends at
-    a wall as high as a house. A fire you light there burns for you alone: your
-    friend does not see it, and it is not saved. The page under the stone cannot
-    be picked up.
+  - The walls of the great fall's gorge can still look like laid stone, and from
+    down there it is hard to see that there is a way up on the far side. The page
+    under the stone cannot be picked up.
   - The chalk city, which is the great city nearest home, still has plain blocks
     for most of its houses. Go to the cliff city or the giant's.
   - The black cone's city still has steps too high for a street, up to a metre,
@@ -216,9 +219,6 @@ WHAT IS NOT RIGHT YET
     This build is not measured yet.
   - In the first minutes the picture can still stop for up to three seconds,
     most of all in 4 and 6, until the PC here has recorded what it draws there.
-  - Behind the Valley Island's falls the river's gravel stands upright like a
-    wall where there should be rock, and a grey patch of mist hangs before one
-    of the stones.
   - Ring the bell and your raft is at the berth at once. It does not sail there.
   - You can still get stuck between rocks in a few small places. Tell us where,
     please.

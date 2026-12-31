@@ -53,4 +53,14 @@ public class HeldGroundTests
         Assert.That(ground(-39f, 0f), Is.NaN, "a hole of the rock's");
         Assert.That(ground(30f, 0f), Is.EqualTo(30f * Slope).Within(0.01f));
     }
+
+    [Test]
+    public void ARiversDepthIsAskedOverTheSkinAndNeverOverNothing()
+    {
+        var heights = Grid();
+        var fine = Skin(heights);
+        var bed = HeldIsland.Bed(HeldIsland.Ground(fine, heights, N, Step, Half, (_, _) => false), fine);
+        Assert.That(bed(0f, 0f), Is.EqualTo(0f).Within(0.01f), "the pad, not the river's own height as over a hole");
+        Assert.That(bed(30f, 0f), Is.EqualTo(30f * Slope).Within(0.01f));
+    }
 }

@@ -64,12 +64,13 @@ public static class HeldIsland
                 Box(a, "rope bridge", middle, new Vector3(0.9f, 0.06f, RopeBridge.PlankEvery * 1.2f), Quaternion.LookRotation(ahead, up));
             }
         }
+        var bed = Bed(a.ground, island.fine);
         a.water = (x, z) =>
         {
             float most = 0f, high = float.NaN;
             foreach (var w in waters)
             {
-                if (float.IsNaN(high)) high = rock != null && rock.InHole(x, z) ? rock.TopAt(x, z) : a.ground(x, z);
+                if (float.IsNaN(high)) high = rock != null && rock.InHole(x, z) ? rock.TopAt(x, z) : bed(x, z);
                 most = Mathf.Max(most, w(new Vector3(x, high, z)));
             }
             return most;
@@ -82,6 +83,9 @@ public static class HeldIsland
         int i = Mathf.Clamp(Mathf.FloorToInt((x + half) / step), 0, n - 2), j = Mathf.Clamp(Mathf.FloorToInt((z + half) / step), 0, n - 2);
         return fine != null && fine.Holds(i, j) || hole(i, j) ? float.NaN : BeachPlants.GroundAt(heights, n, step, half, new Vector2(x, z));
     };
+
+    public static System.Func<float, float, float> Bed(System.Func<float, float, float> ground, FineGround fine) => (x, z) =>
+        ground(x, z) is var high && float.IsNaN(high) && fine != null && fine.HeightAt(new Vector2(x, z), out float skin) ? skin : high;
 
     const float SkinSquare = 32f;
 
