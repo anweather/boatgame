@@ -73,8 +73,8 @@ NASA's pictures are generally free of copyright in the United States; its media 
 
 ## Checked
 
-- All 318 of the sea's quick tests pass, four of them new, and the 14 that hold which shader forms are asked for. The 11 long ones, on breaking crests and whirlpools, were not run.
-- All 88 assemblies and all 12 shaders compile as Unity would for Windows and the Mac, with the newer compiler. The older one, which Unity uses on Windows, was not run. The lint ends "no errors".
+- All 318 of the sea's quick tests pass, four of them new, and the 14 that hold which shader forms are asked for. The long ones, on breaking crests and whirlpools, pass too.
+- All 88 assemblies and all 12 shaders compile as Unity would for Windows and the Mac, by the newer compiler and by the older one Unity uses (its slowest form 41 s, of 60 allowed). The lint ends "no errors".
 - The horizon's rules on 62 pictures: those that fail failed before, but for a trace of pure black toward the sunset from the nest (0.00 as printed, just over the limit); one from 30 m passes now that did not.
 
 Again: `node tools/sea-bench/line.mjs <folder> --views climb-views.txt`. Two versions drawn at once need a `SEA_BENCH_BUILD` each: in one folder they spoil each other's shaders without a word.
