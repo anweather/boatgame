@@ -66,6 +66,8 @@ All 149, with seconds: [all-long-classes.md](all-long-classes.md) (one class mor
 
 **A tenth of the time was not to be had.** The ships' sailing is one long sum that has to be made anew when the boats or the sea change.
 
+**The times seen,** a test at a time, in the form `slow.mjs` reads: [slow-times.txt](slow-times.txt), for `tools/check/slow-times.txt` once 625 is in. Taken beside other tests, so on the high side; the ship's storm and no stone in the air are still 625's guesses.
+
 **When 625 comes in,** `EveryWorldStartsTests.cs` will clash: keep the single test.
 
 ## What comes next
