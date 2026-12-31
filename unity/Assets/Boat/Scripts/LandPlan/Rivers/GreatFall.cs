@@ -5,7 +5,7 @@ using UnityEngine;
 
 public sealed class GreatFall
 {
-    public const float High = 13.5f, Half = 7.5f, Hard = 4.6f, Ledge = 2.1f, LedgeWide = 2.5f, Sunk = 0.5f, StepBehind = 1.5f, FloorWide = 5.5f, PoolRound = 10.5f, PoolAhead = 10.2f, WayHalf = 0.8f, Talus = 0.68f, Climbs = 0.36f, ClimbsFrom = 25f, Bench = 1f;
+    public const float High = 13.5f, Half = 7.5f, Hard = 4.6f, Ledge = 2.1f, LedgeWide = 2.5f, Sunk = 0.5f, StepBehind = 1.5f, FloorWide = 5.5f, PoolRound = 10.5f, PoolAhead = 10.2f, WayHalf = 0.8f, Talus = 0.68f, Climbs = 0.36f, ClimbsFrom = 31f, Bench = 1f, CloseTo = 33f;
 
     public readonly int seed;
     public readonly RiverCourse course;
@@ -90,7 +90,9 @@ public sealed class GreatFall
         return by.step.level + 0.45f + 0.1f * off;
     }
 
-    static float WideAt(float gone, bool talus) => (talus ? 13f : 15f) + 3f * RiverNoise.Along(3310 + (talus ? 1 : 0), gone / 17f);
+    static float Opens(float gone, bool talus) => RiverNoise.Ease(GreatFallRim.EndsAt(talus ? -1f : 1f), GreatFallRim.EndsAt(talus ? -1f : 1f) + (talus ? 13f : 18f), gone);
+
+    static float WideAt(float gone, bool talus) => Mathf.Lerp(18f, (talus ? 13f : 15f) + 3f * RiverNoise.Along(3310 + (talus ? 1 : 0), gone / 17f), Opens(gone, talus));
 
     static float Climbed(float gone) => Mathf.Max(gone - ClimbsFrom, 0f) * Climbs;
 
@@ -98,7 +100,7 @@ public sealed class GreatFall
     {
         bool talus = by.aside < 0f;
         float off = Mathf.Abs(by.aside) - WideAt(gone, talus), rough = 0.9f * RiverNoise.At(seed + 6, p.x / 4.7f, p.y / 4.7f);
-        float wall = Mathf.Max(off, 0f) * (talus ? Talus : 1.7f) + rough * Mathf.Clamp01(off * 0.3f);
+        float wall = Mathf.Max(off, 0f) * Mathf.Lerp(4.5f, talus ? Talus : 1.7f, Opens(gone, talus)) + rough * Mathf.Clamp01(off * 0.3f);
         if (talus) wall = Mathf.Lerp(wall, Climbed(gone), RiverNoise.Ease(Bench + 0.9f, Bench, Mathf.Abs(off - Climbed(gone) / Talus)));
         return GorgeFloor(by) + wall;
     }
@@ -171,6 +173,8 @@ public sealed class GreatFall
         return true;
     }
 
+    public bool CloseBy(Vector2 p) => (In(p) - new Vector2(0f, 9f)).sqrMagnitude < CloseTo * CloseTo;
+
     public bool UnderTheBed(Vector2 p, out float along, out float beyond)
     {
         (along, beyond) = (0f, 0f);
@@ -202,7 +206,7 @@ public sealed class GreatFall
 
     public IEnumerable<(Vector2 at, float size, int salt)> Blocks()
     {
-        var asked = new (float x, float z, float size)[] { (-10.2f, 6.4f, 4.2f), (-12.6f, 10.6f, 2.6f), (-8.6f, 9.8f, 2.1f), (10.8f, 4.4f, 3.4f), (12.2f, 9.4f, 4.6f), (9.2f, 8.2f, 1.9f), (-3.6f, 17.2f, 3.0f), (3.2f, 20.4f, 2.3f), (-9.4f, 19.5f, 3.6f), (11.4f, 21f, 2.8f), (5.4f, 5.2f, 1.7f), (-5.6f, 4.8f, 1.5f), (-8.2f, 26f, 2.4f), (8.8f, 29f, 3.2f), (1.2f, 34f, 1.8f), (-10.2f, 36f, 2.9f) };
+        var asked = new (float x, float z, float size)[] { (-10.2f, 6.4f, 4.2f), (-12.6f, 10.6f, 2.6f), (-8.6f, 9.8f, 2.1f), (9.6f, 6.2f, 3.0f), (10.6f, 12.4f, 4.4f), (9.2f, 8.2f, 1.9f), (-3.6f, 17.2f, 3.0f), (3.2f, 20.4f, 2.3f), (-9.4f, 19.5f, 3.6f), (11.4f, 21f, 2.8f), (5.4f, 5.2f, 1.7f), (-5.6f, 4.8f, 1.5f), (-8.2f, 26f, 2.4f), (8.8f, 29f, 3.2f), (1.2f, 34f, 1.8f), (-10.2f, 36f, 2.9f) };
         for (int k = 0; k < asked.Length; k++) yield return (Out(new Vector2(asked[k].x, asked[k].z)), asked[k].size, 1500000 + k * 7);
     }
 

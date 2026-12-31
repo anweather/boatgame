@@ -11,6 +11,7 @@ public static class RiverPage
     const float Foot = 0.5f, Round = 125f;
     static float Low = -100f, High = 300f, South = -320f, North = 300f;
     const int Main = 4;
+    public static bool Great;
 
     static bool Inside(Vector3 p, float more = 0f) => p.x > Low - more && p.x < High + more && p.z > South - more && p.z < North + more;
 
@@ -24,6 +25,7 @@ public static class RiverPage
     {
         var source = MadeIslands.Use();
         source.rivered = true;
+        IslandWorld.Current.GreatFalls = IslandWorld.Current.TornFalls = Great;
         var placed = source.PlacedIn(seed).First(p => p.key == key);
         (Low, High, South, North) = (at.x - Round, at.x + Round, at.y - Round, at.y + Round);
         IslandPlantsSwitch.On = true;
@@ -35,6 +37,29 @@ public static class RiverPage
         return found[0];
     }
 
+    static void RoundTheFall(GreatFall great)
+    {
+        Vector2 low = Vector2.one * 1e9f, high = -low;
+        for (int k = Mathf.Max(great.fall.lip - 110, 0); k < great.course.steps.Length; k += 4) (low, high) = (Vector2.Min(low, great.course.steps[k].at), Vector2.Max(high, great.course.steps[k].at));
+        (Low, High, South, North) = (Mathf.Floor(low.x - 52f), Mathf.Ceil(high.x + 52f), Mathf.Floor(low.y - 40f), Mathf.Ceil(high.y + 30f));
+    }
+
+    static readonly (string name, Vector3 eye, Vector3 at)[] ByTheFall =
+    {
+        ("Before the fall", new(2f, 27f, 2.4f), new(0f, 0f, 6.2f)), ("The way in", new(16.6f, 13f, 3f), new(1f, -2f, 5f)), ("Behind the water", new(1.5f, -3.7f, 3.8f), new(-3f, 14f, 4.4f)), ("The dense stream", new(5.4f, -3.4f, 3.7f), new(-9f, -2f, 4.6f)), ("Out on the other side", new(-14.5f, 6f, 3.3f), new(3f, -1f, 5.5f)),
+        ("From the rim", new(-18.5f, 4f, 18.4f), new(4f, 4f, 3f)), ("Over the lip", new(9.5f, -9f, 15.4f), new(-1f, 22f, 6f)), ("Down the gorge", new(3f, 62f, 3.5f), new(0f, 0f, 7f)), ("The landing", new(6f, 205f, -24f), new(0f, 120f, -9f)),
+    };
+
+    static string PlacesByTheFall(GreatFall great)
+    {
+        Vector3 At(Vector3 v)
+        {
+            var p = great.Out(new Vector2(v.x, v.y));
+            return new Vector3(p.x, great.fall.foot + v.z, p.y);
+        }
+        return string.Join(",", ByTheFall.Select(p => $"{{\"name\":\"{p.name}\",\"eye\":{V(At(p.eye))},\"at\":{V(At(p.at))}}}"));
+    }
+
     public static void Write(string folder, string[] other)
     {
         Directory.CreateDirectory(folder);
@@ -44,6 +69,8 @@ public static class RiverPage
         ValleyIsleDress.HandIn(world, "unity/Assets/StreamingAssets/ValleyIsle", true);
         bool valley = other.Length == 0;
         var plan = valley ? world.Valley(1) : Ordinary(int.Parse(other[0]), int.Parse(other[1]), new Vector2(int.Parse(other[2]), int.Parse(other[3])));
+        var great = RiverGround.In(plan.made).land.great;
+        if (great != null) RoundTheFall(great);
         var island = new RaisedIsland(plan, 1);
         foreach (var step in RaisingStep.ByMake) step.Make(island);
         var g = RiverWhole.Of(island);
@@ -136,12 +163,12 @@ public static class RiverPage
             {
                 foreach (var p in pieces)
                     for (int k = 0; k < p.at.Count; k++)
-                        foreach (float v in new[] { p.at[k].x, p.at[k].y, p.at[k].z, p.run[k].x, p.run[k].y % 977f, p.run[k].z, p.run[k].w, p.more[k].x, p.more[k].y, p.more[k].z, p.more[k].w, p.way[k].x, p.way[k].y, p.way[k].z, p.way[k].w }) Even(v, 512f);
+                        foreach (float v in new[] { p.at[k].x, p.at[k].y, p.at[k].z, p.run[k].x, p.run[k].y % 977f, p.run[k].z, p.run[k].w, p.more[k].x, p.more[k].y, p.more[k].z, p.more[k].w, p.way[k].x, p.way[k].y, p.way[k].z, p.way[k].w }.Concat(great == null || falls ? Array.Empty<float>() : p.pool.Count > 0 ? new[] { p.pool[k].x, p.pool[k].y, p.pool[k].z, p.pool[k].w } : new float[4])) Even(v, 512f);
             }, $",\"count\":{from}");
             Part(falls ? "fallsTris" : "waterTris", () => Ints(order), $",\"count\":{order.Count}");
         }
 
-        var lying = g.all.laid[0].Where(p => Ours(new Vector3(p.corner.x + 24f, 0f, p.corner.y + 24f))).ToList();
+        var lying = Enumerable.Range(0, 2).SelectMany(level => g.all.laid[level].Where(p => Ours(new Vector3(p.corner.x + 24f, 0f, p.corner.y + 24f)) && level == (great == null || (p.corner + new Vector2(24f, 24f) - great.fall.at).magnitude < 58f ? 0 : 1))).ToList();
         var lies = new List<int>();
         int began = 0;
         foreach (var p in lying)
@@ -158,8 +185,9 @@ public static class RiverPage
                     Even(p.at[k].y, 512f);
                     Even(p.at[k].z, 512f);
                     foreach (float v in new[] { p.normal[k].x, p.normal[k].y, p.normal[k].z, 0f }) into.Write(Signed(v));
-                    foreach (float v in new[] { p.tint[k].x, p.tint[k].y, p.tint[k].z, p.tint[k].w }) Even(v, 512f);
-                    foreach (float v in new[] { p.more[k].x, p.more[k].y, p.more[k].z, p.more[k].w }) into.Write(BitConverter.HalfToUInt16Bits((Half)v));
+                    if (great == null) foreach (float v in new[] { p.tint[k].x, p.tint[k].y, p.tint[k].z, p.tint[k].w }) Even(v, 512f);
+                    else foreach (float v in new[] { p.tint[k].x, p.tint[k].y, p.tint[k].z, p.tint[k].w }) into.Write(BitConverter.HalfToUInt16Bits((Half)(Mathf.Round(v * 256f) / 256f)));
+                    foreach (float v in new[] { p.more[k].x, p.more[k].y, p.more[k].z, p.more[k].w }) into.Write(BitConverter.HalfToUInt16Bits((Half)(great == null ? v : Mathf.Round(v * 128f) / 128f)));
                 }
         }, $",\"count\":{began}");
         Part("thingsTris", () => Ints(lies), $",\"count\":{lies.Count}");
@@ -243,6 +271,18 @@ public static class RiverPage
                 for (int i = Mathf.CeilToInt((p.x - round - Low) / Foot); i <= (p.x + round - Low) / Foot; i++)
                     if (i >= 0 && j >= 0 && i < wide && j < tall) feet[j * wide + i] = (short)Math.Max(feet[j * wide + i], Short(top * 100f));
         }
+        if (great != null) Part("below", () =>
+        {
+            for (int k = 0; k < feet.Length; k++)
+            {
+                var p = new Vector2(Low + k % wide * Foot, South + k / wide * Foot);
+                if (great.UnderTheBed(p, out float along, out float beyond) && beyond >= 0f) feet[k] = Short(great.Floor(along, beyond) * 100f);
+                if (!great.rim.Near(great.In(p), out along, out beyond) || beyond < -great.rim.Under(along) - 4f || beyond >= 0f) into.Write(short.MinValue);
+                else into.Write(Short((great.Floor(along, Mathf.Max(beyond, great.Foot(along))) + 6f * Mathf.Max(great.Foot(along) - beyond, 0f)) * 100f));
+            }
+        });
+        foreach (var s in g.things.stones)
+            if (great != null && s.broken && s.size.x > 1.2f) Stood(s.at, s.size.x * 0.42f, s.at.y + s.size.y * 0.42f);
         foreach (var s in g.things.stones)
             if (s.stepping) Stood(s.at, 0.42f, s.level + 0.15f);
         foreach (var t in g.things.trunks)
@@ -251,20 +291,32 @@ public static class RiverPage
         Part("wet", () => { foreach (short v in wet) into.Write(v); });
         Part("turf", () => into.Write(turf));
 
-        var walk = valley ? RiverWalk.Of(land, g.things, ValleyRiver.Mouth, ValleyRiver.End) : Within(land, g.things);
+        var walk = great != null ? Walked(great) : valley ? RiverWalk.Of(land, g.things, ValleyRiver.Mouth, ValleyRiver.End) : Within(land, g.things);
         json.Append(",\"way\":[").Append(string.Join(",", walk.way.Select(V))).Append(']');
         json.Append(FormattableString.Invariant($",\"walked\":{{\"metres\":{walk.length:0},\"minutes\":{walk.seconds / 60f:0.0}}}"));
         var stood = new List<string>();
-        foreach (var (name, eye) in valley ? Places : Found(land))
+        foreach (var (name, eye) in valley ? Places : great != null ? Array.Empty<(string, string)>() : Found(land))
         {
             var (e, to) = RiverLaid.Eye(eye, land);
             stood.Add($"{{\"name\":\"{name}\",\"eye\":{V(e)},\"at\":{V(to)}}}");
         }
-        json.Append(",\"places\":[").Append(string.Join(",", stood)).Append(']');
+        json.Append(",\"places\":[").Append(string.Join(",", stood)).Append(great != null ? PlacesByTheFall(great) : "").Append(']');
+        if (great != null) json.Append(FormattableString.Invariant($",\"fall\":{{\"at\":{V(new Vector3(great.fall.at.x, great.fall.foot, great.fall.at.y))},\"way\":[{great.fall.way.x},{great.fall.way.y}],\"top\":{great.fall.top},\"half\":{great.fall.half},\"peat\":{TornFall.Peat(land.biome)}}}"));
         json.Append(Lives(g.things.life)).Append(Sounds(new RiverHeard(land, null)));
         json.Append(",\"plants\":[").Append(string.Join(",", grown)).Append("]}");
         File.WriteAllText(Path.Combine(folder, "river.json"), json.ToString());
         Console.WriteLine($"{at.Count} corners of ground, {tris.Count / 3} triangles; {lies.Count / 3} of stones and wood; {grown.Count} plants; {into.BaseStream.Length / 1048576f:0.0} MB");
+    }
+
+    static RiverWalk Walked(GreatFall great)
+    {
+        var walk = new RiverWalk();
+        foreach (var p in great.way)
+        {
+            bool under = great.Stands(p, great.fall.foot + 3f, out float h);
+            walk.way.Add(new Vector3(p.x, under ? h : great.Carved(p), p.y));
+        }
+        return walk;
     }
 
     static string V(Vector3 v) => FormattableString.Invariant($"[{v.x:0.00},{v.y:0.00},{v.z:0.00}]");

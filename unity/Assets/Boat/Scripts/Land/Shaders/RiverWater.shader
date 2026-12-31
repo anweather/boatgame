@@ -246,6 +246,9 @@ Shader "Boat/River Water"
                 float overBank = smoothstep(0.04, 0.42 - 0.24 * slack, bounced.y + 0.12 * (hump - 0.5));
                 overBank = max(overBank, slack * (0.5 + 0.25 * Noise(q * float2(0.05, 0.21) + _RiverClock * 0.02)));
                 half3 mirrored = lerp(half3(0.05, 0.062, 0.03) * day, SampleSH(bounced) * 1.1, overBank);
+                #ifdef _RIVER_BROWN
+                mirrored *= half3(0.74, 0.67, 0.59);
+                #endif
                 float gleam = pow(saturate(dot(bounced, sun)), lerp(300.0, 120.0, quick)) * lit * lerp(2.4, 1.6, quick) * (1.0 - _GlintLess);
 
                 float lee = i.froth.x, carried = i.froth.y * saturate(1.0 - 0.75 * slack);

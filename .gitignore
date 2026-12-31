@@ -63,3 +63,5 @@ tools/start-weight/[bo]*/
 
 # written for a build and taken away after it (Editor/BuiltFromKept)
 unity/Assets/StreamingAssets/built-from.txt*
+tools/great-fall-page/build/
+tools/great-fall-page/out/

@@ -141,7 +141,7 @@ public sealed class GreatFallRock
             bool over = q.y > top - 0.6f && q.x < 0.1f && q.y > roof, floor = q.x > foot - 0.05f && q.y < ledge + 0.2f && normal.y > 0.3f;
             float soft = RiverNoise.Ease(roof + 0.35f, roof - 0.5f, q.y), crack = 0f, tone = 0.5f, tread = floor ? RiverNoise.Ease(GreatFall.LedgeWide * 0.62f, GreatFall.LedgeWide * 0.3f, Mathf.Abs(q.x - foot - GreatFall.LedgeWide * 0.52f)) : 0f;
             float off = over ? 0f : Broken(along, q.y, soft, out crack, out tone);
-            if (floor) (off, crack) = (0.02f + (1f - tread) * RiverNoise.Ease(GreatFall.LedgeWide * 0.5f, GreatFall.LedgeWide + 1f, q.x - foot) * (0.32f * (RiverNoise.Hash(seed + 12, Mathf.FloorToInt(along / 1.3f + 0.3f * q.x), Mathf.FloorToInt(q.x / 0.9f + 0.4f * RiverNoise.Along(seed + 13, along / 1.7f))) - 0.35f) + 0.12f * RiverNoise.At(seed + 14, along / 0.7f, q.x / 0.6f)), 0f);
+            if (floor) (off, crack) = (0.02f + (1f - tread) * RiverNoise.Ease(GreatFall.LedgeWide * 0.5f, GreatFall.LedgeWide + 1f, q.x - foot) * (0.3f * RiverNoise.At(seed + 12, along / 1.9f, q.x / 1.4f) + 0.13f * RiverNoise.At(seed + 14, along / 0.8f, q.x / 0.7f)), 0f);
             else if (!over) off = Mathf.Lerp(off, Mathf.Min(off, 0.1f), RiverNoise.Ease(ledge + 2.6f, ledge + 1.2f, q.y));
             q += normal * (over ? 0f : normal.y < -0.4f ? 0.6f * off : off);
             var p = of.Out(rim + outs * q.x);

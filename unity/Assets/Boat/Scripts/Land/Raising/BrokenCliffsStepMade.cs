@@ -139,6 +139,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         foreach (var p in island.Of<PalmsStep.Made>().Placed(island)) palms.Add(p.Foot);
         g.asked = CliffsHanded.Of(plan, island.worldSeed, heights, island.n, island.step, standing, palms);
         if (g.asked != null && beside != null) g.asked.leaves = beside.CloseBy;
+        if (g.asked != null && RiverGround.In(plan.made)?.land.great is { } great) g.asked.leaves = great.CloseBy;
         return g.asked == null ? null : Broken(island, g, heights, g.asked, null, null, beside != null);
     }
 

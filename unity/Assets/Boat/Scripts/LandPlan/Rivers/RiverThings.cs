@@ -7,7 +7,7 @@ public struct RiverLies
     public Vector3 at, size;
     public float turn, tip, level;
     public int salt;
-    public bool stepping, broken;
+    public bool stepping, broken, great;
 }
 
 public struct RiverTrunk
@@ -68,7 +68,13 @@ public sealed class RiverThings
     void ByTheGreatFall(GreatFall great)
     {
         stones.RemoveAll(s => great.UnderTheBed(new Vector2(s.at.x, s.at.z), out _, out _) || great.OffTheWay(new Vector2(s.at.x, s.at.z)) < s.size.x * 0.6f + GreatFall.WayHalf);
-        foreach (var (at, size, salt) in great.Blocks()) Put(at, size, salt, broken: true);
+        foreach (var (at, size, salt) in great.Blocks())
+        {
+            Put(at, size, salt, broken: true);
+            var s = stones[stones.Count - 1];
+            (s.great, s.at.y) = (true, land.At(at).ground + s.size.y * 0.24f);
+            stones[stones.Count - 1] = s;
+        }
     }
 
     public bool OverAFall(Vector2 p, float size)

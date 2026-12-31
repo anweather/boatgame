@@ -143,6 +143,13 @@ public static class Program
             RiverWorlds.Streams(args.Skip(1).Select(int.Parse));
             return 0;
         }
+        if (args[0] == "great-page")
+        {
+            RiverPage.Great = true;
+            RiverPage.Write(args[1], new[] { args[2], args[3], "0", "0" });
+            File.WriteAllBytes(Path.Combine(args[1], "torn.rgba"), TornPicture.Made());
+            return 0;
+        }
         if (args[0] == "great-said")
         {
             GreatFallSeen.Said(args.Skip(1).Select(int.Parse));
