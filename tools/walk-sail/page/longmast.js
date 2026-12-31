@@ -114,14 +114,14 @@ export class LongMast {
     }
     if (!this.walking) return;
     this.walking -= dt;
-    const free = this.held ? null : this.free();
-    if (!free || this.walking <= 0 || v.on || v.ownWay || LongMast$.Reaches(xy(this.at), xy(this.ends[free.e - 1]))) {
+    const free = this.held ? null : this.free(), there = this.held ? this.ready : !free || LongMast$.Reaches(xy(this.at), xy(this.ends[free.e - 1]));
+    if (there || this.walking <= 0 || v.on || v.ownWay) {
       v.walksOn(false);
       if (free && this.walking > 0 && !v.on && !v.ownWay) this.takes(free.e);
       this.walking = 0;
       return;
     }
-    this.walksRound(dt, this.ends[free.e - 1]);
+    this.walksRound(dt, free ? this.ends[free.e - 1] : Crutch);
   }
 
   walksRound(dt, [x, z]) {
@@ -155,9 +155,16 @@ export class LongMast {
     return true;
   }
 
+  tapped(x, y) {
+    const at = globalThis.document?.pointerLockElement ? [innerWidth / 2, innerHeight / 2] : [x, y];
+    if (!this.restAt || Math.hypot(at[0] - this.restAt[0], at[1] - this.restAt[1]) > 56) return this.lets();
+    this.walking = Walks;
+    return true;
+  }
+
   lets() {
     if (!this.held) return false;
-    Object.assign(this, { end: 0, letAt: performance.now(), stamp: this.stamp + 1, waits: 0 });
+    Object.assign(this, { end: 0, walking: 0, letAt: performance.now(), stamp: this.stamp + 1, waits: 0 });
     this.voyage.told_ = -9;
     this.voyage.morning?.noise('falls');
     return true;
@@ -185,7 +192,8 @@ export class LongMast {
     if (!afoot || (m && !beside && (m.greets >= 0 || (m.met && !m.done && m.met.t < 7)))) return;
     if (this.held) {
       const p = screen([Crutch[0], this.high(...Crutch, 1.1), Crutch[1]]);
-      return void this.ring.on(p[0] < 1e8 ? rim(p) : rim([this.turnsRight(Crutch) ? 1e4 : -1e4, innerHeight / 2]), 'rests');
+      this.restAt = p[0] < 1e8 ? rim(p) : rim([this.turnsRight(Crutch) ? 1e4 : -1e4, innerHeight / 2]);
+      return void this.ring.on(this.restAt, 'rests');
     }
     if (!free || free.far > Shows || (this.done && free.far > 9)) {
       if (this.showing) this.ring.on(null);
@@ -205,7 +213,7 @@ export class LongMast {
 
   pressed(t, mouse) {
     if (this.voyage.on) return false;
-    if (this.held) return mouse ? this.lets() : false;
+    if (this.held) return mouse ? this.tapped(t.x, t.y) : false;
     const at = globalThis.document?.pointerLockElement ? [innerWidth / 2, innerHeight / 2] : [t.x, t.y], free = this.signAt && this.free();
     if (!free) return false;
     const near = LongMast$.Reaches(xy(this.at), xy(this.ends[free.e - 1])), off = Math.hypot(at[0] - this.signAt[0], at[1] - this.signAt[1]);

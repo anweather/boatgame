@@ -1007,7 +1007,7 @@ export class Voyage {
   }
 
   tapped(x, y, at) {
-    if (!this.on && this.thing?.held) return this.thing.lets();
+    if (!this.on && this.thing?.held) return this.thing.tapped(x, y);
     if (!this.on && !this.morning?.carries && this.wavesTo(x, y)) return true;
     if (!this.on) return this.morning?.asked(), false;
     if (this.on !== 'raft') return false;
@@ -1116,7 +1116,7 @@ export class Voyage {
     if (!row || !here) return null;
     this.asks(Math.min(0.3, (now - (this.last ?? now)) / 1000), oar ? pushed.steer : 0, sheet ? pushed.haul : 0, performance.now() / 1000);
     this.last = now;
-    this.dropping = this.morning?.warned && sheet && pushed.haul < -0.8 ? (this.dropping ?? 0) + this.real : 0;
+    this.dropping = this.morning?.warned && sheet && this.thumbs.sheet && pushed.haul < -0.8 ? (this.dropping ?? 0) + this.real : 0;
     if (this.dropping > DropsFor) this.toTheMast();
     if (this.pulls && (this.clock > this.pullsTill || !this.calling())) {
       Object.assign(this, { pulls: 0, told_: -9 });
