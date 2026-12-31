@@ -1,0 +1,24 @@
+{
+ "brief": 638,
+ "branch": "perf/no-stops-second",
+ "ready": true,
+ "page": null,
+ "look": [
+  "README.md: in short",
+  "README.md: what was left for whoever walks, the table with the marks",
+  "README.md: what is not right"
+ ],
+ "wrong": [
+  "nobody has walked it: no Unity was here and no picture was timed",
+  "for the plants, the stones underfoot and the sounds the cause of the long pictures is read from the code, not measured",
+  "the board's tokens change about a third of a second late, and a new island's plants come kind by kind over up to half a second",
+  "for some four seconds after a leap nobody planned two players may have another wind",
+  "TheWholeVoyageTests did not finish in ten minutes here, and most of the joined islands' classes that name nothing changed were not run"
+ ],
+ "next": [
+  "the PC: node tools/measure/play/stops.mjs out/stops --before <old Boat.exe> --after <new Boat.exe>, and three minutes at home with -frame-watch 0.025",
+  "whatever mark comes out on top there",
+  "all players need the new build: the network's number is 27, the save's version 55"
+ ],
+ "ask": null
+}
