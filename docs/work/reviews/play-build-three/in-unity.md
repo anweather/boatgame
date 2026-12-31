@@ -1,7 +1,7 @@
 # The third play build in Unity (30 December 2026, the PC)
 
 **The build was refused, for a fault the fourth build's branch has too. It is mended here and not yet built again.** The player Unity made all the same lies in
-`unity/Builds/try-full-speed-3`. It runs, and only the valley was walked with it.
+`unity/Builds/try-full-speed-3`. It runs, and it was walked by script in the evening, with nothing beside it.
 
 ## What refused it
 
@@ -27,14 +27,42 @@ A fresh Editor, the scene laid before, nothing else of ours beside it ([a line a
 | Its 16 shader compilers | 4.1 GB at the most |
 | All that was promised to programs | 29.2 of 48.1 GB |
 
-So the fourth build needs about 18 GB free at its start and nothing beside it: no bake, no game, no big test.
+So the fourth build needs about 18 GB free at its start and nothing beside it: no b## Its ten minutes, walked by script
 
-## The valley, walked by script
+Nothing ran beside it but Firefox and an idle Blender. In the first two walks two small light bakes ran; no number moved for it.
 
-![The fall](pictures/valley-fall.jpg) ![The meadow and the walls](pictures/valley-ledges.jpg)
+| | Seen |
+|---|---|
+| Palms, bushes and flowers at home (start 1) | right: each where it was, its own colour, none heaped |
+| The nearest worn island from 1 km, and again from 2 km off | whole, with its brooks; at once the second time. **The first time a bare dark hill stands there for about six seconds**, then its trees come in one go |
+| Home's walls, floors, far rocks | solid, no hole, no flicker in the stills |
+| The valley twice (start 4) | the same rock both times; ropes of water over dark columns; brown and calm |
+| Castle town and castle island (2, 3) | whole, no square missing or coarse |
+| Rocks and fisher at sea (8) | as in the second build, no pink |
 
-- The rock is drawn, brown and calm, with no pink and no hole. The fall comes in ropes over dark upright columns.
-- The river's water still ends in a sawtooth at the sea.
-- Frames, 2560x1440, **not to be trusted**: tests and the lint ran beside most of it. Mouth 104, meadow 118, lake 86, fall 101, ledges 82, cliff 83.
+![Five metres from the fall](pictures/fall-5m.jpg)
 
-Not looked at: everything else of the ten minutes, two copies joined, the four slow places, the litter.
+**Frames, 2560x1440, by day unless said:**
+
+| | Second build | This one |
+|---|---|---|
+| Home's village | 82 to 94 | 93 |
+| Valley: mouth, meadow, lake | 84-92, 119, 90-97 | 108, 134, 87 |
+| Valley: fall from 17 m, **from 5 m**, ledges, cliff | 95-104, -, 122, 114-126 | 141, **154**, 129, 127 |
+| Castle town: bay, quay, market, market after dark, hall | 79, 145, 65, 93, 79 | 114, 165, 80, 120, 102 |
+| Castle island: gate, village, red gates, shrine | 98, 214, 135, 136 | 111, 235, 148, 150 |
+| Worn, jungle and tall islands | 131 to 140 | 144, 172, 131 |
+| Rock at 30 m | 129 | 143 |
+
+**A correction to the second build's list:** the hangs of 0.1 to 0.35 s from the plans of fog and calm come when a script sets the clock back. With the clock left alone 80 s
+in the valley had none. They are no fault a player meets.
+
+## Faults, those for the fourth build first
+
+1. **The three shaders above.** Without the mend the build is refused. Nothing else seen here must hold it up.
+2. **The ropes of the fall end in straight cut edges** on top of the foam, and nothing splashes where they land. Seen from 5 m, not from 17.
+3. **A straight-sided lane** about 60 m wide runs from the near village's beach to the reef: other sand, no coral, a dark line along one side. Plain from above, faint from the beach.
+   ![The lane](pictures/near-isle-lane.jpg)
+4. The bare hill of the first six seconds, above.
+5. The river's water still ends in a sawtooth at the sea.
+6. The wishing board is laid in one go, once a game: 0.09 to 0.14 s of standing still (`TradeInPlay.Update`), about a minute after the start.
