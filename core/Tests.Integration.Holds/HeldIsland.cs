@@ -34,6 +34,10 @@ public static class HeldIsland
         if (patches != null) foreach (var p in patches) a.solids.Add(Of("opening " + p.name, p.verts, p.tris));
         if (rock != null) Rock(a, rock);
         if (island.Of<RocksStep.Made>().rocks is { tris: not null } loose) a.solids.Add(Of("loose rock", loose.verts, loose.tris));
+        foreach (var quarter in island.Of<LedgesStep.Made>().quarters ?? new List<LedgesStep.Quarter>()) a.solids.Add(Of("ledges", quarter.levels[0].verts, quarter.levels[0].tris));
+        foreach (var piece in island.Of<PathStepsStep.Made>().pieces ?? new List<PathStepsStep.Piece>())
+            foreach (var form in new[] { piece.earth[1], piece.things[1] })
+                if (form.tris.Length > 0) a.solids.Add(Of("steps in the path", form.verts, form.tris));
         if (island.Of<CliffRockStep.Made>().midPieces is { } pieces) foreach (var p in pieces) if (p != null) a.solids.Add(Of("forest cliff", p.verts, p.tris));
         foreach (var s in island.Of<CayStep.Made>().solids) Box(a, s.what, s.at, s.size, s.turn);
         if (Homes(plan.made) is { } homes)

@@ -20,7 +20,7 @@ public static class PathStepsLaid
             foreach (int t in form.tris) tris.Add(from + t);
         }
         var (v, own) = (new List<float>(), new List<int>());
-        foreach (var form in pieces.Select(p => p.things[Level(p)]))
+        foreach (var form in pieces.Select(p => p.things[Level(p)]).Append(island.Of<LedgesStep.Made>().boat).Where(f => f != null))
         {
             int from = v.Count / 16;
             for (int k = 0; k < form.verts.Length; k++)
@@ -62,6 +62,33 @@ public static class PathStepsLaid
         return island;
     }
 
+    public static void Ledges() => (IslandWorld.Current.LedgesPasses, IslandWorld.Current.Assets) = (Environment.GetCommandLineArgs().Contains(LedgesSwitch.Asked), "unity/Assets/StreamingAssets");
+
+    public static int LedgesSaid(IEnumerable<int> seeds)
+    {
+        (IslandWorld.Current.LedgesPasses, IslandWorld.Current.Assets) = (true, "unity/Assets/StreamingAssets");
+        foreach (int seed in seeds)
+        {
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            var source = MadeIslands.Use();
+            var found = LedgesSites.In(source, seed);
+            double took = clock.Elapsed.TotalSeconds;
+            foreach (var (key, spot) in found)
+            {
+                var p = source.PlacedIn(seed).Find(q => q.key == key);
+                var pass = new LedgesPass(IslandWorld.Current.Ledges);
+                string Eye(float x, float z, float up, float tx, float tz, float tup)
+                {
+                    Vector2 a = spot.World(new Vector2(x, z)), b = spot.World(new Vector2(tx, tz));
+                    return $"@{a.x:0.0}:{spot.level + pass.Bare(new Vector2(x, z)) + up:0.0}:{a.y:0.0}>{b.x:0.0}:{spot.level + pass.Bare(new Vector2(tx, tz)) + tup:0.0}:{b.y:0.0}";
+                }
+                Console.WriteLine($"world {seed}: {p.recipe.biome.id} {key}, {(p.centre - IslandPlan.Home(seed).centre).magnitude / 1000f:0.0} km from home, r {p.recipe.radius:0}, {spot.off:0.0} m of earth moved round the rim\n  mouth {Eye(0.6f, -7.5f, 1.65f, -0.5f, 8f, 1.6f)}\n  within {Eye(-0.5f, 5f, 1.65f, 0f, 15f, 1.8f)}\n  turn {Eye(4f, 21f, 1.65f, 13f, 26.5f, 1.8f)}\n  back {Eye(18f, 29.5f, 1.65f, 9f, 24.2f, 1.2f)}\n  top {Eye(23.4f, 33.2f, 1.65f, 30f, 38f, 0.8f)}\n  far {Eye(-6f, -45f, 2f, 2f, 10f, 4f)}");
+            }
+            Console.WriteLine($"world {seed}: {found.Count} islands have it, looked for in {took:0.0} s");
+        }
+        return 0;
+    }
+
     public static int Said(int seed, string[] places)
     {
         GorgesAnswered.Fill();
@@ -69,6 +96,7 @@ public static class PathStepsLaid
         CliffsHanded.SeenBy(BrokenCliffsStep.FromAfar);
         BrokenCliffsStep.Folder = Path.Combine("unity/Assets/StreamingAssets", WallSets.FolderName);
         BrokenCliffsStep.On = CliffLayersSwitch.On = !Environment.GetCommandLineArgs().Contains("--no-cliffs");
+        Ledges();
         if (places.Contains("great")) IslandWorld.Current.GreatFalls = IslandWorld.Current.TornFalls = IslandWorld.Current.RiversToFollow = true;
         bool plants = Environment.GetCommandLineArgs().Contains("--plants");
         foreach (string place in places)
@@ -85,6 +113,17 @@ public static class PathStepsLaid
             Console.WriteLine($"{seed} {place} {MadeIslands.Use().Only} {StepsPaint.BiomeOf(island.plan)}: {paths.Count} paths, {whole:0} m; {g.flights.Count} flights, {g.flights.Sum(f => f.laid.steps.Count)} steps, {g.flights.Sum(f => f.of.to - f.of.from):0} m, {string.Join(", ", g.flights.GroupBy(f => f.stuff).Select(k => $"{k.Count()} {k.Key}"))}");
             Console.WriteLine($"  triangles: near earth {Tris(p => p.earth[0])}, things {Tris(p => p.things[0])}; afar {Tris(p => p.earth[1])}, {Tris(p => p.things[1])}; fine skin {before} to {island.Of<GroundStep.Made>().skin?.tris.Length / 3 ?? 0}; ground made in {without:0.00} s, with steps {with:0.00} s");
             Seams(island, g);
+            if (Environment.GetEnvironmentVariable("STEPS_TOLD") is not null)
+            {
+                var f = g.flights[^1];
+                var things = StepsShapes.Things(f.laid, false, 0f);
+                foreach (var st in f.laid.steps.Take(12))
+                {
+                    var p = f.laid.Point(st.along);
+                    var near = things.verts.Where(v => (new Vector2(v.x, v.z) - p).magnitude < 0.5f).ToList();
+                    Console.WriteLine($"    {st.k} along {st.along:0.0} foot {st.foot:0.00} top {st.top:0.00} ground {f.laid.ground(p):0.00} island {island.plan.DrawnFine(island.plan.centre + p, out _, out _):0.00} grid {IslandRocks.GroundAt(island.heights, island.n, island.step, island.plan.half, p):0.00} things {(near.Count > 0 ? near.Max(v => v.y) : -1f):0.00} half {st.half:0.00} under {f.laid.Under(p):0.00}");
+                }
+            }
             foreach (var f in g.flights.OrderByDescending(f => f.of.climbs).Take(12))
             {
                 var laid = f.laid;

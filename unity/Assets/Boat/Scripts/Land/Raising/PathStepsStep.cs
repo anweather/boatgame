@@ -23,6 +23,8 @@ public sealed partial class PathStepsStep : RaisingStep
 
     static Material things;
 
+    internal static Material Things => things != null ? things : things = Resources.Load<Material>("Path steps");
+
     static Mesh EarthOf(Form f)
     {
         var mesh = RaisedIsland.MakeMesh("Path steps, earth", f.verts, f.normals, f.colors, f.tris, f.looks, f.overs);
@@ -30,7 +32,7 @@ public sealed partial class PathStepsStep : RaisingStep
         return mesh;
     }
 
-    static Mesh ThingsOf(Form f)
+    internal static Mesh ThingsOf(Form f)
     {
         if (f.tris.Length == 0) return null;
         var mesh = new Mesh { name = "Path steps", hideFlags = HideFlags.DontSave, indexFormat = f.verts.Length > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
@@ -60,7 +62,6 @@ public sealed partial class PathStepsStep : RaisingStep
     {
         var g = island.Of<Made>();
         if (g.pieces == null) yield break;
-        if (things == null) things = Resources.Load<Material>("Path steps");
         var land = FaceShown.Land(island);
         var turn = InParts.Turn();
         foreach (var piece in g.pieces)
@@ -78,7 +79,7 @@ public sealed partial class PathStepsStep : RaisingStep
             UnderfootStep.Ground(island, s.earthPart);
             if (s.things[0] != null)
             {
-                s.thingsPart = RaisedIsland.Part(island.root.transform, "Path steps", s.things[1], things);
+                s.thingsPart = RaisedIsland.Part(island.root.transform, "Path steps", s.things[1], Things);
                 s.thingsMesh = s.thingsPart.GetComponent<MeshFilter>();
                 s.thingsPart.shadowCastingMode = ShadowCastingMode.Off;
             }

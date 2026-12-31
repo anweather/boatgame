@@ -1544,6 +1544,7 @@ Land/PrintQuads.cs
 Land/RaftBuilding.cs
 Land/Raising/GroundPoints.cs
 Land/Raising/LandComing.cs
+Land/Raising/LedgesTold.cs
 Land/Raising/RockCorner.cs
 Land/Raising/StepsPaint.cs
 Land/Raising/StepsSharedOut.cs
@@ -1806,11 +1807,13 @@ LandPlan/LayerPage.cs
 LandPlan/Laying.cs
 LandPlan/LeadingLine.cs
 LandPlan/LeadingPlace.cs
+LandPlan/Ledges/LedgesGround.cs
 LandPlan/Ledges/LedgesLeft.cs
 LandPlan/Ledges/LedgesPass.cs
 LandPlan/Ledges/LedgesRock.cs
 LandPlan/Ledges/LedgesSkin.cs
 LandPlan/Ledges/LedgesSpot.cs
+LandPlan/Ledges/LedgesSwitch.cs
 LandPlan/Ledges/LedgesWalk.cs
 LandPlan/LeftFine.cs
 LandPlan/LightSkin.cs

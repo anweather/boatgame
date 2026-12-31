@@ -44,7 +44,7 @@ public sealed partial class HomesLand : IMadeGround, IStoneWears, ILaidLand, IWo
             for (int i = 0; i < n; i++) grid[j * n + i] = ground.Shape(new Vector2(i * step - half, j * step - half), out _, out _, out _);
     }
 
-    public static MadeGround Under(IMadeGround made) => made is BrookGround brook ? Under(brook.before) : made is RiverGround river ? Under(river.before) : made is HomesLand homes ? homes.ground : made as MadeGround;
+    public static MadeGround Under(IMadeGround made) => made is BrookGround brook ? Under(brook.before) : made is RiverGround river ? Under(river.before) : made is LedgesGround ledges ? Under(ledges.before) : made is HomesLand homes ? homes.ground : made as MadeGround;
 
     public static HomesLand Of(int worldSeed, PlacedIsland p, WorldSites w, IslandShape shape, IslandSites sites, MadeGround ground, IslandPlan plan)
     {

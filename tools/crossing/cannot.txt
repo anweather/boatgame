@@ -314,3 +314,7 @@ City/Scene/LayingPiece.cs is made on a worker, whose fault it catches for the dr
 City/Scene/LayingRound.cs hands LayingPiece to workers and lays what they have made, and a page has one thread; its order, LayingOrder.cs, crosses
 City/Scene/LayingAhead.cs works a city out on workers before its island is raised (Task, CitySums), and a page has one thread
 City/Scene/KitPacked.cs asks which skins are drawn as one (KitTogether.cs, not-yet.txt)
+Land/Raising/PathStepsStepMade.cs reads and fills a raised island (RaisedIsland), whose steps are found by their type, and a page raises none; where the flights are and what they are made of (PathFlights, StepsLaid, StepsShapes, StepsPaint) crosses
+Land/Raising/LedgesStepMade.cs reads and fills a raised island (RaisedIsland), as PathStepsStepMade; the pass's ground and how its rock is told (LedgesGround, LedgesTold) are its plain half
+LandPlan/Ledges/LedgesKept.cs reads and unpacks a file of the disk (File, GZipStream), which a page has not; LedgesPass works the same place out without it
+MadeIslands/LedgesSites.cs chooses among a world's settled islands (MadeIslands), which keep and read files, as GreatFallSite; the search on one island (LedgesSpot) crosses

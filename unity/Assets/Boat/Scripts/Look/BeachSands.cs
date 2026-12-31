@@ -18,6 +18,7 @@ public static class BeachSands
     {
         BrookGround brook => Stony(brook.before),
         RiverGround river => Stony(river.before),
+        LedgesGround ledges => Stony(ledges.before),
         GroundWhenAsked asked => Stony(asked.Ground),
         _ => made is IStonyBeach { StonyBeach: true },
     };

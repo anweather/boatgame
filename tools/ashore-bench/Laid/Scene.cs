@@ -110,6 +110,8 @@ public static class Scene
         int groundTris = tris.Count / 3;
         int nearCount = NearFirst(tris, corners, island, asked.Select(a => FarScene.Eye(view.animals == "lion" || view.animals != null && a.StartsWith("see", StringComparison.Ordinal) ? "landing" : a, plan, of.eyes).Item1).ToList());
         Shadeless(corners, tris, island.Of<RocksStep.Made>().cut?.Where(p => At(p.square) >= 0).Select(p => AsTheCardReads(p.levels[At(p.square)])).Select(c => (c.verts, c.normals, c.colors, c.looks, c.lichens, c.tris)), out int rocks);
+        Shadeless(corners, tris, island.Of<LedgesStep.Made>().quarters?.Select(q => q.levels[asked.Min(a => q.square.At(q.square.Away(FarScene.Eye(a, plan, of.eyes).Item1), 0))]).Select(c => (c.verts, c.normals, c.colors, c.looks, c.lichens, c.tris)), out int ledges);
+        rocks += ledges;
         int stonesFrom = tris.Count;
         Shadeless(corners, tris, island.Of<PathStonesStep.Made>().pieces?.Where(p => At(p.square) >= 0).Select(p => p.levels[At(p.square)]).Select(c => (c.verts, c.normals, c.colors, (Vector4[])null, (Vector4[])null, c.tris)), out int stones);
         Console.WriteLine($"ground {groundTris}, rocks {rocks}, stones {stones} triangles{(behind != null ? ", as the game shows them to the first eye" : "")}");

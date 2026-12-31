@@ -75,6 +75,7 @@ public sealed partial class PathStepsStep : RaisingStep
         var clear = new List<Vector2>(island.standing);
         foreach (var f in flights)
             for (int k = 0; k < f.of.path.line.Count; k += 4) clear.Add(f.of.path.line[k]);
+        if (LedgesGround.In(island.plan.made) is { } ledges) clear.AddRange(ledges.Within(4f, 13f));
         return clear;
     }
 
@@ -88,7 +89,8 @@ public sealed partial class PathStepsStep : RaisingStep
 
     public static List<FineArea> Plan(RaisedIsland island, List<FineArea> areas)
     {
-        if (!IslandWorld.Current.PathSteps) return areas;
+        var ledges = LedgesGround.In(island.plan.made);
+        if (!IslandWorld.Current.PathSteps && ledges == null) return areas;
         var (plan, g) = (island.plan, island.Of<Made>());
         var paths = plan.WornPaths();
         if (paths.Count == 0) return areas;
@@ -106,6 +108,7 @@ public sealed partial class PathStepsStep : RaisingStep
         }
         foreach (var path in paths)
         {
+            if (path.maker == LedgesGround.Maker || !IslandWorld.Current.PathSteps) continue;
             var own = new WornPath { wear = path.wear, ground = path.ground, seed = path.seed, maker = path.seed };
             for (int k = 0; k < path.line.Count; k++) own.line.Add(path.line[k] - plan.centre);
             own.halfWide.AddRange(path.halfWide);
@@ -114,6 +117,7 @@ public sealed partial class PathStepsStep : RaisingStep
         }
         if (RiverGround.In(plan.made)?.land.great is { } great)
             for (int k = 0; k < great.Laid.Count; k++) g.flights.Add(Bounded(new Flight { of = great.Flights[k], onRock = true, stuff = StepStuff.Slabs, laid = great.Laid[k], leaves = 0.1f, place = new StepsPlace { ground = PathGround.Rock, bareRock = 1f, ledges = 1f, fromBeach = 100f } }));
+        if (ledges != null) g.flights.Add(OfTheLedges(plan, ledges));
         if (g.flights.Count == 0) return areas;
         areas ??= new List<FineArea>();
         g.kept = Cells(island, g.flights, areas);
@@ -145,6 +149,15 @@ public sealed partial class PathStepsStep : RaisingStep
         var laid = new StepsLaid(flight.path, ground, stuff, age, used, PathFlights.Steep * 0.8f, PathFlights.LedIn);
         if (laid.steps.Count < 3) return null;
         return Bounded(new Flight { of = flight, place = place, stuff = stuff, laid = laid, leaves = Mathf.Clamp01(0.15f + place.wood) * (stuff == StepStuff.Drift ? 0.2f : 1f) });
+    }
+
+    static Flight OfTheLedges(IslandPlan plan, LedgesGround ledges)
+    {
+        float wood = StepsPaint.WoodOn(plan);
+        var stuff = wood > 0.5f ? StepStuff.Squared : StepStuff.Slabs;
+        var way = ledges.Way(plan.seed);
+        var laid = new StepsLaid(way, ledges.Stands, stuff, 0.6f, 0.7f);
+        return Bounded(new Flight { of = new PathFlight { path = way, to = laid.length, climbs = laid.Rises(laid.length) - laid.Rises(0f), up = 1, middle = laid.Point(laid.length * 0.5f) }, onRock = true, stuff = stuff, laid = laid, leaves = Mathf.Clamp01(0.35f + wood), place = new StepsPlace { ground = PathGround.ForestFloor, wood = wood, ledges = 1f, fromBeach = 160f } });
     }
 
     static Flight Bounded(Flight f)

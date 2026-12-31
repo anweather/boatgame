@@ -172,7 +172,7 @@ public sealed partial class GroundStep : RaisingStep
 
     static partial void TilesAgain(RaisedIsland island, Made g);
 
-    static IWorkedLand WorkedOf(IslandPlan plan) => plan.made as BrookGround ?? plan.made as RiverGround as IWorkedLand ?? plan.laid as IWorkedLand ?? plan.made as IWorkedLand;
+    static IWorkedLand WorkedOf(IslandPlan plan) => plan.made as BrookGround ?? plan.made as RiverGround as IWorkedLand ?? plan.made as LedgesGround ?? plan.laid as IWorkedLand ?? plan.made as IWorkedLand;
 
     public static bool Big(IslandPlan plan) => plan.planted is { bySquares: true };
 

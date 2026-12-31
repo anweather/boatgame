@@ -11,6 +11,28 @@ using UnityEngine;
 
 public static class LedgesMade
 {
+    static readonly (float cell, float small)[] Finenesses = { (0.35f, 0.07f), (0.62f, 0.16f), (1.15f, 0f) };
+
+    static int Kept(string file)
+    {
+        var clock = Stopwatch.StartNew();
+        var pass = new LedgesPass(6991);
+        var kept = new LedgesKept { seed = pass.seed, seat = pass.Seat, left = pass.Left, bare = new float[LedgesPass.GridWide * LedgesPass.GridLong] };
+        for (int n = 0; n < kept.bare.Length; n++) kept.bare[n] = pass.Bare(LedgesPass.GridLow + new Vector2(n % LedgesPass.GridWide, n / LedgesPass.GridWide) * LedgesPass.GridStep);
+        kept.levels = Finenesses.Select(l =>
+        {
+            var skin = LedgesSkin.Of(pass.rock, new Vector3(-29f, -1.6f, -6f), new Vector3(36f, 16f, 45f), l.cell, pass.Bare, _ => true).Lit();
+            if (l.small > 0f)
+                foreach (var at in new[] { pass.Seat, pass.Left }) skin.Takes(LedgesSkin.Of(pass.small, at - new Vector3(1.3f, 0.75f, 1.3f), at + new Vector3(1.3f, 0.85f, 1.3f), l.small, pass.Bare, _ => true).Lit());
+            Console.WriteLine($"{l.cell} m: {skin.tris.Count / 3} triangles");
+            return LedgesKept.Quartered(skin, new Vector2(4f, 17f));
+        }).ToArray();
+        Directory.CreateDirectory(Path.GetDirectoryName(file));
+        using (var to = File.Create(file)) kept.Write(to);
+        Console.WriteLine($"{file}: {new FileInfo(file).Length / 1024} KB, {clock.Elapsed.TotalSeconds:0} s");
+        return 0;
+    }
+
     static string N(float v) => v.ToString("0.###", CultureInfo.InvariantCulture);
     static string V(Vector3 v) => $"[{N(v.x)},{N(v.y)},{N(v.z)}]";
     static byte B(float v) => (byte)Mathf.Clamp(Mathf.RoundToInt(v * 255f), 0, 255);
@@ -18,6 +40,7 @@ public static class LedgesMade
 
     public static int Main(string[] args)
     {
+        if (args[0] == "--keep") return Kept(args[1]);
         Directory.CreateDirectory(args[0]);
         float cell = args.Length > 1 ? float.Parse(args[1], CultureInfo.InvariantCulture) : 0.17f;
         int seed = args.Length > 2 ? int.Parse(args[2]) : 6991;

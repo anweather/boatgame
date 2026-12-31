@@ -1410,7 +1410,8 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         }
         staged.Done("who lives there");
         var ground = new MadeGround(shape, plan.half, step);
-        var land = LandKept.Of(IslandsKept.KeyOf(w.seed, p.key, p.recipe, w.sites.GrantOf(p), w.sites.OrderOf(p), KeptLandOf(w.seed, p)) + (rivered ? " rivered" : "") + (rivered && GreatFallSite.Is(this, w.seed, p) ? " great fall" : "") + (brooked ? " brooked" : ""));
+        var ledges = sites.city == null ? LedgesSites.SpotOf(this, w.seed, p) : null;
+        var land = LandKept.Of(IslandsKept.KeyOf(w.seed, p.key, p.recipe, w.sites.GrantOf(p), w.sites.OrderOf(p), KeptLandOf(w.seed, p)) + (rivered ? " rivered" : "") + (rivered && GreatFallSite.Is(this, w.seed, p) ? " great fall" : "") + (brooked ? " brooked" : "") + (ledges != null ? " ledges" : ""));
         plan.kept = land;
         if (Warms) GroundTilesKept.Warm(ground, land);
         staged.Done("ground");
@@ -1423,6 +1424,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         staged.Done("growth");
         if (HomesLand.On) HomesLand.Of(w.seed, p, w.sites, shape, sites, ground, plan)?.GiveTo(plan);
         staged.Done("homes");
+        LedgesSites.Give(plan, ledges);
         if (rivered) IslandRivers.Give(plan, shape, sites, GreatFallSite.Is(this, w.seed, p));
         staged.Done("rivers");
         if (brooked) IslandBrooks.Give(plan, shape, flowing?.Result);
