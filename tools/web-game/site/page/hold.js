@@ -106,7 +106,7 @@ export class Hold {
       else if (job.there && job.gone > Holds - 0.4 && !job.done) this.done(thing, job);
       return;
     }
-    if (!this.isOpen(thing) || minds.meets || one.job || this.voyage.on || this.clock < (this.triesAt ?? 0) || flatFar(minds.player, one.at) > Near) return;
+    if (!this.isOpen(thing) || minds.meets || one.job || minds.isComingTo(one.person.id) || this.voyage.on || this.clock < (this.triesAt ?? 0) || flatFar(minds.player, one.at) > Near) return;
     this.triesAt = this.clock + Tries;
     one.goes(w.turns ?? w.two, w.sign, w.tries, () => {}, { does: thing, sign: true, quick: 0.95, faces: w.turns ? [w.two[0] + 6, w.two[1] - 9] : w.one });
   }
@@ -156,7 +156,7 @@ export class Hold {
       minds.grants((x) => x.id === 'float', 'blower');
     }
     this.had = fire.has;
-    if (!minds.wantNow('blower') || minds.wantNow('blower').id !== 'float' || blows || minds.meets || one.job || this.voyage.on || this.clock < (this.triesAt ?? 0) || flatFar(minds.player, one.at) > Near || fire.has) return;
+    if (!minds.wantNow('blower') || minds.wantNow('blower').id !== 'float' || blows || minds.meets || one.job || minds.isComingTo(one.person.id) || this.voyage.on || this.clock < (this.triesAt ?? 0) || flatFar(minds.player, one.at) > Near || fire.has) return;
     this.triesAt = this.clock + Tries;
     one.goes(AtBellows, 'hauling', 3.2, () => {}, { does: 'fire', sign: true, quick: 1.1, faces: Bellows, next: () => one.goes([Mouth[0] - 0.35, Mouth[1] - 0.2], 'hands on the hips, standing', 2.2, () => {}, { does: 'late', quick: 1.5, faces: Fire }) });
   }

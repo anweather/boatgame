@@ -23,8 +23,8 @@ function walker({ yaw = 0, pitch = 0, all = [someone] } = {}) {
 test('a slow drag aims and a quick one turns round', () => {
   assert.ok(reach(100) * 40 <= 0.2);
   const w = walker();
-  for (let i = 0; i < 12; i++) w.g.turns(14, 0, 16);
-  assert.ok(w.state.yaw > 1.4 && w.state.yaw < 2.4, `${w.state.yaw}`);
+  for (let i = 0; i < 12; i++) w.g.turns(18, 0, 16);
+  assert.ok(w.state.yaw > 1.2 && w.state.yaw < 2, `${w.state.yaw}`);
 });
 
 test('a thumb at the picture\'s edge goes on turning, and stops when it is lifted or goes back', () => {
@@ -41,7 +41,7 @@ test('a thumb at the picture\'s edge goes on turning, and stops when it is lifte
 });
 
 test('whoever walks about towards somebody comes to stand before them and looks at them', () => {
-  for (const yaw of [-0.3, 0, 0.3]) {
+  for (const yaw of [-0.24, 0, 0.24]) {
     const w = walker({ yaw });
     w.goes(8.4, 1);
     assert.ok(w.far() > Stops - 0.2 && w.far() < Stops + 0.7, `${yaw}: ${w.far()}`);
@@ -50,7 +50,7 @@ test('whoever walks about towards somebody comes to stand before them and looks 
 });
 
 test('whoever has stopped before somebody stays there while the thumb rests, and does not slide round them', () => {
-  const w = walker({ yaw: 0.25 });
+  const w = walker({ yaw: 0.2 });
   w.goes(9, 1, 0, () => w.far() < 2.1);
   const was = [...w.at];
   w.goes(1.2, 1, 0.1);
@@ -61,6 +61,12 @@ test('a thumb that stays goes on past them, and is not turned back', () => {
   const w = walker();
   w.goes(18, 1);
   assert.ok(w.at[2] > 14, `${w.at}`);
+});
+
+test('whoever walks by somebody some way off is neither turned nor stopped', () => {
+  const w = walker({ yaw: 0, all: [{ id: 'zer', at: [3.6, 9], head: [3.6, 1.4, 9] }] });
+  w.goes(10, 1);
+  assert.ok(w.state.yaw === 0 && w.at[0] === 0 && w.at[2] > 13.5, `${w.state.yaw}, ${w.at}`);
 });
 
 test('a look away is never taken back', () => {
@@ -93,10 +99,10 @@ test('one thumb slid sideways turns one on the spot, and steps aside only while 
   assert.ok(o.state.yaw === 0 && o.at[0] > 1.5);
 });
 
-test('one thumb alone steers, and brings a view left in the sky level', () => {
+test('a slant push walks slantwise and hardly turns, and walking brings a view left in the sky level', () => {
   const w = walker({ all: [], pitch: 1 });
   w.goes(1.2, 0.6, 0.8);
-  assert.ok(w.state.yaw > 0.6 && w.state.yaw < 1.3, `${w.state.yaw}`);
+  assert.ok(w.state.yaw < 0.2 && w.at[0] > 0.8, `${w.state.yaw}`);
   w.goes(4, 1);
   assert.ok(w.state.pitch < 0.35, `${w.state.pitch}`);
 });

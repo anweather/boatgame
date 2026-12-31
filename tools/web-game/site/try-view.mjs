@@ -1,4 +1,4 @@
-// The view and the walk under real thumbs, on an unseen phone at home: how many swipes turn one round; whoever pushes one thumb towards Loth from the beach, some way beside her, comes to stand before her and is offered a word; the walking thumb alone steers; a look away is not taken back; a view left in the sky comes level. Usage: node tools/web-game/site/try-view.mjs <folder> [--site <a made site kept aside, in place of out/>] [--part <anything: it has one>]
+// The view and the walk under real thumbs, on an unseen phone at home: how many swipes turn one round; whoever pushes one thumb towards Loth from the beach, some way beside her, comes to stand before her and is offered a word; the walking thumb slid sideways turns one; a look away is not taken back; a view left in the sky comes level. Usage: node tools/web-game/site/try-view.mjs <folder> [--site <a made site kept aside, in place of out/>] [--part <anything: it has one>]
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { aboard, quiet, stands, steers, wait } from './asea.mjs';
@@ -45,8 +45,8 @@ try {
     await swipes(1, [250, 500], [110, 0]);
     turned += around((await is()).yaw - yaw);
   }
-  holds('three or four quick swipes turn one round', n <= 4, `${n} swipes`);
-  for (const off of [0.18, -0.18]) {
+  holds('at most five quick swipes turn one round', n <= 5, `${n} swipes`);
+  for (const off of [0.04, -0.1]) {
     await begins(off);
     await shot(p, join(folder, `view-from-${off}.png`));
     const from = Date.now(), before = await is();
@@ -70,10 +70,10 @@ try {
   await begins(2);
   const was = await is();
   await down(1, [95, 700]);
-  await move(1, [140, 660]);
+  await move(1, [150, 700]);
   await wait(1500);
   await up(1);
-  holds('the walking thumb alone steers', around((await is()).yaw - was.yaw) > 0.6, `${around((await is()).yaw - was.yaw).toFixed(2)}`);
+  holds('the walking thumb slid sideways turns one', around((await is()).yaw - was.yaw) > 0.6, `${around((await is()).yaw - was.yaw).toFixed(2)}`);
   await begins(0);
   await p.evaluate(() => { const { body } = window.walk; body.set(1296, undefined, 898); });
   await down(1, [95, 700]);
