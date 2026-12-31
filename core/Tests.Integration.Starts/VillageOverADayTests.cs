@@ -18,7 +18,7 @@ public class VillageOverADayTests
         ["a way over a terrace wall with no steps"] = 1,
     };
 
-    static readonly int[] onceWrong = { 1, 9, 36, 37, 56, 89, 115, 123, 171, 200, 234, 295 };
+    static readonly int[] onceWrong = { 1, 6, 9, 10, 11, 36, 37, 56, 89, 115, 123, 171, 200, 234, 295 };
 
     [Test]
     public void TheWorldsThatWereWrongInEachWayStandWell() =>
