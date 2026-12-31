@@ -17,6 +17,7 @@ import { Fire } from './furnacespots.js';
 import { Block } from './saltspots.js';
 import { Crutch } from './longmast.js';
 import { portOf } from './ports.js';
+import { kept } from './screen.js';
 import { Rest$ } from './rules.js';
 import { Soul } from './soul.js';
 import { around, flatFar } from './walker.js';
@@ -690,7 +691,7 @@ export class Minds {
     let at = head && v.shownAt([head[0], head[1] + (this.lines[0]?.one === near.one ? -0.55 : HeadHigh), head[2]]);
     if (near?.out) at = this.edge(near.one) ?? at;
     if (at && at[0] < 1e8) {
-      at = [Math.max(46, Math.min(innerWidth - 46, at[0])), Math.max(92, Math.min(innerHeight - 220, at[1]))];
+      at = kept(at, 220);
       const ring = document.getElementById('ring'), other = ring?.classList.contains('on') && /translate\(([-\d.]+)px, ([-\d.]+)px/.exec(ring.style.transform);
       if (other && Math.hypot(other[1] - at[0], other[2] - at[1]) < 74) at = [at[0] + (at[0] > innerWidth / 2 ? -78 : 78), at[1]];
     } else at = null;

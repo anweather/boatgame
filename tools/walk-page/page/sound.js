@@ -190,14 +190,14 @@ export const shapeOf = (facts) => ({ rooms: facts.rooms, canopies: facts.canopie
 
 function listens() {
   let context = null, ears = null, of = null, quiet = false, last = null, next = 0;
-  const button = document.createElement('button'), said = () => {
-    button.textContent = quiet ? '\u{1F507}' : '\u{1F50A}';
+  const host = document.getElementById('sound-here'), button = document.createElement('button'), said = () => {
+    button.textContent = `${quiet ? '\u{1F507}' : '\u{1F50A}'}${host ? (quiet ? ' Hear the place' : ' Silence the place') : ''}`;
     button.setAttribute('aria-label', quiet ? 'Hear the town' : 'Be quiet');
     button.setAttribute('aria-pressed', String(quiet));
   };
   button.style.cssText = 'width:42px;height:42px;border-radius:50%;background:#1c1a2699;font-size:17px;line-height:42px;padding:0;margin-right:8px;display:none';
   said();
-  document.getElementById('bar').prepend(button);
+  (host ?? document.getElementById('bar')).prepend(button);
   button.addEventListener('click', () => {
     quiet = !quiet;
     ears?.quiet(quiet);
