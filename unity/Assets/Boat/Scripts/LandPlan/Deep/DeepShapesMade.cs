@@ -4,7 +4,7 @@ using UnityEngine;
 
 public static partial class DeepShapes
 {
-    static DeepShape Fish(int seed, bool fine, float tall, float beak)
+    static DeepShape Fish(bool fine, float tall, float beak)
     {
         var s = new DeepShape();
         int n = fine ? 11 : 6, sides = fine ? 8 : 5;
@@ -41,7 +41,7 @@ public static partial class DeepShapes
         return s;
     }
 
-    static DeepShape Shell(int seed, bool fine)
+    static DeepShape Shell(bool fine)
     {
         var s = new DeepShape();
         var line = new Vector3[fine ? 22 : 10];
@@ -126,7 +126,7 @@ public static partial class DeepShapes
         return s;
     }
 
-    static DeepShape Spoon(bool fine)
+    static DeepShape Spoon()
     {
         var s = new DeepShape();
         s.Tube(new[] { new Vector3(-0.5f, 0.05f, 0f), new Vector3(0.1f, 0.1f, 0f), new Vector3(0.4f, 0.05f, 0f) }, _ => 0.035f, 5, 1f, 0.3f, Still);

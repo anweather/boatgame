@@ -43,7 +43,7 @@ public sealed partial class GroundStep : RaisingStep
         new(VertexAttribute.TexCoord2, VertexAttributeFormat.Float32, 4),
     };
 
-    static partial void PackForTheMesh(RaisedIsland island, Made g, System.Func<int, int, bool> hole)
+    static partial void PackForTheMesh(RaisedIsland island, Made g)
     {
         Pack(island, g);
         g.drawn = Drawn(island, g);

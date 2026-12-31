@@ -203,7 +203,7 @@ public sealed partial class RiverCrew
         body.torch = left == RiverHeld.Lamp || right == RiverHeld.Lamp;
         if (pressedLeft) Presses(true);
         if (pressedRight) Presses(false);
-        if (Has(RiverHeld.Rope) && (left == RiverHeld.Rope && asks.left || right == RiverHeld.Rope && asks.right)) Hauls(dt);
+        if (Has(RiverHeld.Rope) && (left == RiverHeld.Rope && asks.left || right == RiverHeld.Rope && asks.right)) Hauls();
         body.Step(dt, asks);
         where = body.swims ? RiverWhere.Swims : RiverWhere.Ashore;
         high = body.high;
@@ -223,7 +223,7 @@ public sealed partial class RiverCrew
         high = Mathf.Min(body.high, 1f);
     }
 
-    void Hauls(float dt)
+    void Hauls()
     {
         var bow = raft.Out(0f, 0.3f, RiverRaft.PostAt);
         var to = body.at - bow;

@@ -119,7 +119,7 @@ public sealed partial class LongAges
         }
         CutDown(years);
         if (asked.widens > 0) Widened(years);
-        LaidDown(years);
+        LaidDown();
         Crept(years);
     }
 
@@ -264,7 +264,7 @@ public sealed partial class LongAges
         }
     }
 
-    void LaidDown(int years)
+    void LaidDown()
     {
         for (int r = reach - 1; r >= 0; r--)
         {

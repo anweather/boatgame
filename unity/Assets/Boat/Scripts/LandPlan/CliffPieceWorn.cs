@@ -48,7 +48,7 @@ public sealed partial class CliffPiece
         return turf;
     }
 
-    static void HungInLines(BrokenCliffs of, BrokenCliffs.Seen seen, Making[] parts, bool[] turfs, int[] tris, int[] place, Dictionary<(int, int), int> edges, Vector3[] outward, float cell, bool hidden)
+    static void HungInLines(BrokenCliffs of, BrokenCliffs.Seen seen, Making[] parts, bool[] turfs, int[] place, Dictionary<(int, int), int> edges, Vector3[] outward, float cell, bool hidden)
     {
         var next = new Dictionary<(int part, int corner), int>();
         var led = new HashSet<(int, int)>();

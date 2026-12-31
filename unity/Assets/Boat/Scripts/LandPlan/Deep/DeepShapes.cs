@@ -290,16 +290,16 @@ public static partial class DeepShapes
         }
         Add("anemone", f => Anemone(32200, f));
         Add("kelp", f => Kelp(32210, f));
-        Add("parrotfish", f => Fish(32220, f, 0.4f, 0.8f));
-        Add("smallfish", f => Fish(32230, f, 0.3f, 0f));
-        Add("shell", f => Shell(32240, f));
+        Add("parrotfish", f => Fish(f, 0.4f, 0.8f));
+        Add("smallfish", f => Fish(f, 0.3f, 0f));
+        Add("shell", f => Shell(f));
         Add("jar", f => Turned(f, new[] { 0.5f, 0.85f, 1f, 0.8f, 0.45f, 0.55f, 0.4f, 0.3f }, new[] { 0f, 0.35f, 0.8f, 1.3f, 1.6f, 1.75f, 1.72f, 1f }, 0.12f));
         Add("jar1", f => Turned(f, new[] { 0.32f, 0.5f, 0.72f, 0.78f, 0.5f, 0.24f, 0.22f, 0.34f, 0.2f }, new[] { 0f, 0.3f, 0.9f, 1.4f, 1.95f, 2.2f, 2.5f, 2.62f, 2.3f }, 0.4f));
         Add("basket", f => Turned(f, new[] { 0.7f, 0.86f, 0.92f, 1f, 1.02f, 0.92f, 0.8f, 0.2f }, new[] { 0f, 0.25f, 0.5f, 0.75f, 0.9f, 0.88f, 0.5f, 0.45f }, 0.35f));
         Add("float", f => Turned(f, new[] { 0.05f, 0.6f, 0.95f, 1f, 0.75f, 0.35f, 0.02f }, new[] { -1f, -0.75f, -0.3f, 0.2f, 0.7f, 0.95f, 1.02f }, 0.2f));
         Add("bladder", f => Turned(f, new[] { 0.04f, 0.2f, 0.7f, 1f, 0.9f, 0.5f, 0.02f }, new[] { -1.8f, -1.2f, -0.6f, 0.1f, 0.7f, 1.1f, 1.25f }, 0.1f));
         Add("star", f => Star(f));
-        Add("spoon", f => Spoon(f));
+        Add("spoon", f => Spoon());
         Add("hammock", f => Hammock(f));
         Add("bow", f => Bow(f));
         Add("broom", f => Broom(f));

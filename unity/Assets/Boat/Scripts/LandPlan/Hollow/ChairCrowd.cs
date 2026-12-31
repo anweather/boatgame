@@ -97,7 +97,7 @@ public sealed class ChairCrowd
         var hub = Hub(minutes);
         bool leaves = minutes > LeavesAt, first = !begun;
         begun = true;
-        Keeps(k, crew, minutes);
+        Keeps(k, crew);
         foreach (var o in all)
         {
             if (first || !o.here && !leaves && seconds >= o.comes && seconds < o.comes + 1f) o.here = false;
@@ -114,7 +114,7 @@ public sealed class ChairCrowd
         }
     }
 
-    void Keeps(ChairKeeping k, IReadOnlyList<ChairOne> crew, float minutes)
+    void Keeps(ChairKeeping k, IReadOnlyList<ChairOne> crew)
     {
         keeps.Clear();
         var c = k.chair;

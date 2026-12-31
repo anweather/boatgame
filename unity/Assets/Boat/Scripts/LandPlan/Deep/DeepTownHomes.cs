@@ -4,7 +4,7 @@ using UnityEngine;
 
 public sealed partial class DeepTown
 {
-    void Heap(string who, Vector3 at, float yaw, int seed, float size)
+    void Heap(string who, Vector3 at, float yaw, float size)
     {
         var h = New(DeepKind.Heap, who, at, yaw);
         float s = size;
@@ -38,13 +38,13 @@ public sealed partial class DeepTown
 
     void Heaps()
     {
-        Heap("three households and a grandmother", DeepRock.OnWall(-41f, -33.3f, 4f), 8f, 1, 0.95f);
-        Heap("the dyers", DeepRock.OnWall(-27f, -33.3f, 3.8f), -12f, 2, 0.9f);
-        Heap("the coral planters", DeepRock.OnWall(44f, -43.9f, 3.6f), 5f, 3, 1f);
-        Heap("the old herder's sons", DeepRock.OnWall(-6f, -43.9f, 3f), -8f, 4, 1.05f);
-        Heap("the bead stringers", new Vector3(-16f, -31.9f, -47f), 128f, 5, 1.05f);
-        Heap("the market's cook", new Vector3(37f, -31.9f, -45f), -115f, 6, 1f);
-        Heap("the watch over the arch", new Vector3(84.5f, -8.9f, 22f), 25f, 7, 0.85f);
+        Heap("three households and a grandmother", DeepRock.OnWall(-41f, -33.3f, 4f), 8f, 0.95f);
+        Heap("the dyers", DeepRock.OnWall(-27f, -33.3f, 3.8f), -12f, 0.9f);
+        Heap("the coral planters", DeepRock.OnWall(44f, -43.9f, 3.6f), 5f, 1f);
+        Heap("the old herder's sons", DeepRock.OnWall(-6f, -43.9f, 3f), -8f, 1.05f);
+        Heap("the bead stringers", new Vector3(-16f, -31.9f, -47f), 128f, 1.05f);
+        Heap("the market's cook", new Vector3(37f, -31.9f, -45f), -115f, 1f);
+        Heap("the watch over the arch", new Vector3(84.5f, -8.9f, 22f), 25f, 0.85f);
     }
 
     void Hall(string who, Vector3 at, float yaw, float half, float high, float deep, int work)

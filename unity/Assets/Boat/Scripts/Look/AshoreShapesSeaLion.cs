@@ -48,8 +48,8 @@ public static partial class AshoreShapes
             b.rings[i] = new AshoreBody.Ring(spine[i], LionWide[i] * slack * breathe * fold, LionHigh[i] * (2f - slack) * breathe * fold, top, i > 6 ? Color.Lerp(belly, snout, 0.3f) : belly);
         }
         b.Tube(LionRings, fine ? 12 : 7);
-        LionFore(b, spine[6], spine[5], up, go, bound, wave, asleep, sea, back, black, fine);
-        LionHind(b, up, go, bound, wave, asleep, sea, rump, scratch, spine[8], back, black, fine);
+        LionFore(b, spine[6], spine[5], up, go, bound, wave, sea, back, black, fine);
+        LionHind(b, up, go, bound, wave, sea, rump, scratch, spine[8], back, black, fine);
         var nape = spine[LionRings - 1];
         float nose = Mathf.Lerp(-0.05f, 0.12f, up) + 0.62f * Mathf.Clamp01(-p.bow) * Mathf.Max(up, sea) - 0.5f * Mathf.Clamp01(p.bow) - 0.12f * reach;
         b.frame = trunk.At(nape + V(0f, 0.02f * up, 0.015f), p.look, nose, p.roll * 0.25f * asleep);
@@ -96,7 +96,7 @@ public static partial class AshoreShapes
         }
     }
 
-    static void LionFore(AshoreBody b, Vector3 shoulder, Vector3 chest, float up, float go, float bound, float wave, float asleep, float sea, Color back, Color black, bool fine)
+    static void LionFore(AshoreBody b, Vector3 shoulder, Vector3 chest, float up, float go, float bound, float wave, float sea, Color back, Color black, bool fine)
     {
         for (int s = -1; s <= 1; s += 2)
         {
@@ -112,7 +112,7 @@ public static partial class AshoreShapes
         }
     }
 
-    static void LionHind(AshoreBody b, float up, float go, float bound, float wave, float asleep, float sea, float rump, float scratch, Vector3 neck, Color back, Color black, bool fine)
+    static void LionHind(AshoreBody b, float up, float go, float bound, float wave, float sea, float rump, float scratch, Vector3 neck, Color back, Color black, bool fine)
     {
         for (int s = -1; s <= 1; s += 2)
         {

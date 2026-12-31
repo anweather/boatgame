@@ -199,7 +199,7 @@ public sealed partial class CliffPiece
             outward[b] += past;
         }
         bool hidden = of.layers != null && of.layers.page.turfToTheRim;
-        if (of.shut) HungInLines(of, seen, parts, turfs, tris, place, edges, outward, key.Cell, hidden);
+        if (of.shut) HungInLines(of, seen, parts, turfs, place, edges, outward, key.Cell, hidden);
         else foreach (var ((a, b), c) in edges)
             parts[turfs[c / 3] ? 1 : 0].Hang(of, seen, place[c], place[c - c % 3 + (c + 1) % 3], outward[a].normalized, outward[b].normalized, key.Cell, hidden);
         foreach (var c in parts[0].corners)

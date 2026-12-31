@@ -83,7 +83,7 @@ public sealed partial class StemAirStep : RaisingStep
         float shift = sky.HourShift, latitude = sky.Latitude;
         double now = GameClock.World;
         var pace = Pace.Settings;
-        g.asked = LowWork.Run(() => WetAt(seed, place, now, pace, shift, latitude));
+        g.asked = LowWork.Run(() => WetAt(seed, place, now, pace, shift));
     }
 
     public override void Drop(RaisedIsland island)

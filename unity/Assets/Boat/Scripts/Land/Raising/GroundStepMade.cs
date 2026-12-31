@@ -43,7 +43,7 @@ public sealed partial class GroundStep : RaisingStep
     public override int MakeOrder => 0;
     public override int RaiseOrder => 0;
 
-    static partial void PackForTheMesh(RaisedIsland island, Made g, System.Func<int, int, bool> hole);
+    static partial void PackForTheMesh(RaisedIsland island, Made g);
 
     static void HomeRows(RaisedIsland island, System.Action<int> row)
     {
@@ -146,7 +146,7 @@ public sealed partial class GroundStep : RaisingStep
         g.tiles = GroundTiles.Across(n) > 1 ? GroundTiles.Cut(island.verts, n, hole) : null;
         g.squares = g.tiles != null ? Squares(island, hole) : null;
         if (UnderfootLook.On && g.squares == null) g.cells = UnderfootCells.Sort(island.verts, g.tris, g.bare?.Among(island.verts, island.normals, island.colors), streamed);
-        PackForTheMesh(island, g, hole);
+        PackForTheMesh(island, g);
         island.layers = layers.Result;
         Far(island, g, new GroundPoints(island, null), brokenHole);
     }

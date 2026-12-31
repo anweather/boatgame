@@ -30,7 +30,7 @@ public static class BrookLines
         var found = new List<List<BrookDot>>();
         for (int from = 0; from < hint.Count;)
         {
-            int at = Begins(hint, flow, by, taken, from, feeds ? FeedsFrom : LeastArea);
+            int at = Begins(flow, by, taken, from, feeds ? FeedsFrom : LeastArea);
             if (at < 0) return found;
             var line = new List<BrookDot>();
             int reached = from;
@@ -105,7 +105,7 @@ public static class BrookLines
         return beside;
     }
 
-    static int Begins(List<Vector2> hint, BrookFlow flow, Dictionary<int, int> by, HashSet<int> taken, int from, float least)
+    static int Begins(BrookFlow flow, Dictionary<int, int> by, HashSet<int> taken, int from, float least)
     {
         const int Together = 6;
         int first = int.MaxValue, best = -1;
