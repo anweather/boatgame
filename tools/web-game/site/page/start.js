@@ -1,7 +1,8 @@
 // The web game's site round the walk (walk-page's main.js finds it as window.walkSite): the first screen with its one button, the way in beside whoever sent the link, sending it on, who is here and how to leave, the phone's own ways (a locked screen, a call, sound, no zoom), the question at the end of the crossing, and what is told of a visit to whoever makes the game (told.js, went.js). The picture of the place comes in behind the first screen and waits for the tap.
 import './files.js';
 import { besideWhom, cleaned, codeIn, freeWho, KeyOf, lineOf, linkTo, madeCode, membersOf, Places, whereOf, wordFor } from './party.js';
-import { hearing, leaves as tellsOf, told } from './told.js';
+import { isFoul } from './deeds.js';
+import { asked, leaves as tellsOf, told } from './told.js';
 import { stagesIn, Went } from './went.js';
 import { fast, lacks, Lacks, measures } from './fast.js';
 
@@ -113,7 +114,7 @@ function lines(state) {
 function hears(peers) {
   const was = one.members;
   one.me = String(peers.find((p) => p.sameTab)?.peer ?? one.me);
-  one.members = membersOf(peers);
+  one.members = membersOf(peers, isFoul);
   one.heard ||= one.members.length > 0;
   if (one.inside) {
     for (const m of one.members) if (!was.some((o) => o.peer === m.peer)) {
@@ -179,6 +180,12 @@ const beside = ([x, y, z, yaw]) => {
   return false;
 };
 
+async function asksServer() {
+  const { hears, minds } = await asked(base);
+  one.hears = hears;
+  $('first-company').hidden = !minds;
+}
+
 async function goes() {
   if (one.going) return;
   if (one.full) return location.reload();
@@ -187,7 +194,7 @@ async function goes() {
   one.going = true;
   document.body.classList.add('going');
   one.again = kept()?.went ?? null;
-  if (root.dataset.room) hearing(base).then((v) => (one.hears = v));
+  if (root.dataset.room) asksServer();
   wakeful();
   if (!one.code && root.dataset.room) await Promise.race([begins(), wait(1500)]);
   $('go').disabled = true;
@@ -602,6 +609,7 @@ else if (fast) {
   addEventListener('hashchange', () => location.reload());
 } else {
   addEventListener('hashchange', () => location.hash === '#speed' && location.reload());
+  if (root.dataset.room) asksServer();
   one.main = loads();
   one.main.catch((e) => {
     console.error(e);

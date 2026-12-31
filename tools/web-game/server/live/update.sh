@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Brings the web game on this machine to the version that is tagged `live` in the registry. A new version is first tried beside the running one, in containers, a network and an empty volume of its own on ports nobody knows; only when it is healthy there does it take the other's place, and if it is not healthy in that place either, the last good one is put back. Meant to be run each two minutes (web-game-update.timer); it asks the registry, nobody asks this machine. It writes one line to update.log when something has changed or gone wrong, or when its own files are not those the version was made with, and nothing else. What it remembers is in state/ (`good` and `sick`: the version kept, the one that failed; sick.log: what the failed one said; old: which files were last said to be old; trying: a trial has not been cleared away yet), the files of the version before in before/, for pages still open in a player's browser. It never touches .env or what players said (the volume `heard`). Usage: ./update.sh, or ./update.sh again (starts the good version again, after a change in .env)
+# Brings the web game on this machine to the version that is tagged `live` in the registry. A new version is first tried beside the running one, in containers, a network and an empty volume of its own on ports nobody knows, and without the key for the people's minds; only when it is healthy there does it take the other's place, and if it is not healthy in that place either, the last good one is put back. Meant to be run each two minutes (web-game-update.timer); it asks the registry, nobody asks this machine. It writes one line to update.log when something has changed or gone wrong, or when its own files are not those the version was made with, and nothing else. What it remembers is in state/ (`good` and `sick`: the version kept, the one that failed; sick.log: what the failed one said; old: which files were last said to be old; trying: a trial has not been cleared away yet), the files of the version before in before/, for pages still open in a player's browser. It never touches .env or what players said (the volume `heard`). Usage: ./update.sh, or ./update.sh again (starts the good version again, after a change in .env)
 set -u
 cd "$(dirname "$(readlink -f "$0")")" || exit 1
 umask 022
@@ -70,7 +70,7 @@ healthy() {
 }
 
 in_the_trial() {
-  COMPOSE_PROJECT_NAME=$Trial WEB_GAME_PORT=0 WEB_GAME_ROOM_PORT=0 "$@"
+  ANTHROPIC_API_KEY='' WEB_GAME_MINDS=0 WEB_GAME_MINDS_OWNER='' COMPOSE_PROJECT_NAME=$Trial WEB_GAME_PORT=0 WEB_GAME_ROOM_PORT=0 "$@"
 }
 
 ends_trial() {
