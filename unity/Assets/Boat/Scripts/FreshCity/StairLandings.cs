@@ -4,7 +4,7 @@ using UnityEngine;
 // The landings of a fresh city's climbing ways (#1794, brief 606): where a street or a lane comes to one from the side, the climbing way lies level for as far as the other is broad, and climbs a little more between two such places; else one side of the street that comes would end against a step. Where that is more than who goes there can take the way climbs through as before.
 public static class StairLandings
 {
-    public const float Tilts = 0.12f, Spare = 0.3f, Comes = 1f, Aslant = 0.8f, StairEvens = 0.14f, CartEvens = 0.05f, NearAnEnd = 0.5f, SameHeight = 0.3f, Between = 0.7f, Narrowest = 0.3f, OtherHeight = 1.5f, ByAStreet = 3f, StepLeast = 0.5f;
+    public const float Tilts = 0.12f, Spare = 0.3f, Comes = 1f, Aslant = 0.8f, StairEvens = 0.14f, CartEvens = 0.05f, NearAnEnd = 0.5f, SameHeight = 0.3f, Between = 0.7f, Narrowest = 0.3f, OtherHeight = 1.5f, ByAStreet = 3f, StepLeast = 0.2f, Bend = 22f, AtABend = 0.6f;
 
     public static void All(Levelled level)
     {
@@ -33,6 +33,9 @@ public static class StairLandings
                 least = float.MaxValue;
             }
         }
+        if (level.Recipe.ground.rock && !w.landed)
+            for (int k = 1; k < w.line.Count - 1; k++)
+                if (Bends(w, k) && level.CourtAt(w.Flat(k), 1.5f) == null) joins.Add((gone[k] - w.half * AtABend, gone[k] + w.half * AtABend, w.line[k].y));
         joins.Sort((a, b) => a.from.CompareTo(b.from));
         for (int k = joins.Count - 1; k > 0; k--)
         {
@@ -52,6 +55,18 @@ public static class StairLandings
         }
         return joins;
     }
+
+    public static bool Bends(FreshWay w, int k) => k > 0 && k < w.line.Count - 1 && (Climbs(w, k) || Climbs(w, k + 1)) && Vector2.Angle(w.Flat(k) - w.Flat(k - 1), w.Flat(k + 1) - w.Flat(k)) > Bend;
+
+    public static bool ClimbsWithin(FreshWay w, Vector2 at, float y, float round)
+    {
+        for (int k = 1; k < w.line.Count; k++)
+            for (float t = 0f; t <= 1f; t += 0.5f / Mathf.Max(0.5f, (w.Flat(k) - w.Flat(k - 1)).magnitude))
+                if (Vector3.Lerp(w.line[k - 1], w.line[k], t) is var p && (new Vector2(p.x, p.z) - at).magnitude < round + w.half && Mathf.Abs(p.y - y) > StairRooms.SameHeight) return true;
+        return false;
+    }
+
+    public static bool ClimbsBy(FreshWay w, int k) => k > 0 && Climbs(w, k) || k < w.line.Count - 1 && Climbs(w, k + 1);
 
     static bool Climbs(FreshWay w, int k) => Mathf.Abs(w.line[k].y - w.line[k - 1].y) > Tilts * (w.Flat(k) - w.Flat(k - 1)).magnitude;
 

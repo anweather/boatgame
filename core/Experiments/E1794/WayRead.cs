@@ -156,15 +156,17 @@ public sealed class WayRead
 
     public string Rows() => string.Join("\n", new[] { $"city\t{name}\t{plan.name}\t{metres.ToString("0", CultureInfo.InvariantCulture)}\t{plan.streets.Count(s => s.kind == CityStreetKind.Bridge)}\t{doors}" }.Concat(faults.OrderBy(f => f.kind).ThenByDescending(f => f.by).Select(f => FormattableString.Invariant($"{f.kind}\t{name}\t{f.where}\t{f.by:0.00}\t{f.at.x:0.0}:{f.at.y:0.0}"))));
 
-    public static IEnumerable<WayRead> Of(int world)
+    public static IEnumerable<(CityPlan plan, IslandShape shape)> Cities(int world, string kind = null)
     {
         IslandWorld.Use(new IslandWorld());
         var all = IslandLayout.All(world, IslandWorld.Current.HandMade(world));
         var sites = WorldSites.Make(world, all);
-        foreach (var placed in all.Where(p => sites.cityKeys.Contains(p.key)))
+        foreach (var placed in all.Where(p => sites.cityKeys.Contains(p.key) && (kind == null || sites.ThemeOf(p)?.id == kind)))
         {
             var shape = IslandMaker.Fitted(placed.recipe, out _);
-            if (IslandMaker.Settle(shape, sites.GrantOf(placed), sites.OrderOf(placed)).city is { } plan) yield return new WayRead(plan, shape, world);
+            if (IslandMaker.Settle(shape, sites.GrantOf(placed), sites.OrderOf(placed)).city is { } plan) yield return (plan, shape);
         }
     }
+
+    public static IEnumerable<WayRead> Of(int world, string kind = null) => Cities(world, kind).Select(c => new WayRead(c.plan, c.shape, world));
 }

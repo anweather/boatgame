@@ -2016,6 +2016,7 @@
     <GameModuleFile Include="$(Game)FreshCity/Aslant.cs"                                  Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/BoardedGround.cs"                           Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/BoatHard.cs"                                Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/BrokenLedges.cs"                            Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/CityPromises.cs"                            Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/CityRecipe.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/CityRecipes.cs"                             Module="freshcity" />
@@ -2074,6 +2075,7 @@
     <GameModuleFile Include="$(Game)FreshCity/RibRows.cs"                                 Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/SideStreets.cs"                             Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/StairLandings.cs"                           Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/StairRooms.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/Stairways.cs"                               Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/StemRows.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/StemsAbove.cs"                              Module="freshcity" />

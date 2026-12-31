@@ -6,7 +6,7 @@ public sealed class SquareForm
 {
     public const string Round = "round", OblongShape = "oblong", WedgeShape = "wedge", FlightShape = "flight", BasinShape = "basin", YardShape = "yard";
     public static readonly string[] Shapes = { Round, OblongShape, WedgeShape, FlightShape, BasinShape, YardShape };
-    public const float EdgeOfATread = 0.4f;
+    public const float EdgeOfATread = 0.4f, EasesRound = 1.2f;
 
     public readonly string shape;
     public readonly Vector2 at, axis;
@@ -65,6 +65,8 @@ public sealed class SquareForm
     public int TreadOf(Vector2 p) => tread > 0f ? Mathf.RoundToInt(Along(p) / tread) : 0;
 
     public float YAt(Vector2 p) => y + (tread > 0f ? TreadOf(p) * rise : Along(p) * fall);
+
+    public float RoundIt(Vector2 p, float off) => tread > 0f && off > 0f ? Mathf.Lerp(YAt(p), y + Along(p) / tread * rise, Mathf.Clamp01(off / EasesRound)) : YAt(p);
 
     public bool OnAnEdge(Vector2 p) => tread > 0f && Mathf.Abs(Along(p) / tread - TreadOf(p)) * tread > tread * 0.5f - EdgeOfATread;
 

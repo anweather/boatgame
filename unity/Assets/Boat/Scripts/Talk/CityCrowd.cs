@@ -414,19 +414,48 @@ public sealed class CityCrowd
         if (c0 < 0) return want;
         int i0 = c0 % across, j0 = c0 / across;
         bool byTheWall = ByTheWall(want);
+        var graph = folk.routes.graph;
+        float ledge = graph.Ledges ? graph.HeightOf(want) : 0f;
         foreach (var (di, dj) in spiral)
         {
             int i = i0 + di, j = j0 + dj;
             if (i < 0 || j < 0 || i >= across || j >= up) continue;
             int c = j * across + i;
             if (!free[c] || kept[c] || byTheWall && AcrossTheWall(want, Centre(c))) continue;
-            if (claims.TryGetValue(c, out var l) && Overlaps(l, from, to) || town.ground?.stands != null && !town.ground.stands(Centre(c))) continue;
+            if (claims.TryGetValue(c, out var l) && Overlaps(l, from, to) || town.ground?.stands != null && !town.ground.stands(Centre(c)) || !graph.OnOneLedge(ledge, Centre(c)) || Thronged(i, j, from, to)) continue;
             if (l == null) claims[c] = l = new List<(float, float)>();
             l.Add((from, to));
             return Centre(c);
         }
+        if (graph.Ledges && OnTheStreet(graph.AlongTheLedge(want, StreetWithin), from, to) is { } street) return street;
         int f = NearestFree(want);
         return f >= 0 ? Centre(f) : want;
+    }
+
+    const float StreetWithin = 40f, ThrongMetres = 3f;
+    const int Throng = 4;
+
+    int Taken(int i, int j, int round, float from, float to)
+    {
+        int many = 0;
+        for (int y = Mathf.Max(0, j - round); y <= Mathf.Min(up - 1, j + round); y++)
+            for (int x = Mathf.Max(0, i - round); x <= Mathf.Min(across - 1, i + round); x++)
+                if (claims.TryGetValue(y * across + x, out var l) && Overlaps(l, from, to)) many++;
+        return many;
+    }
+
+    bool Thronged(int i, int j, float from, float to) => Taken(i, j, 1, from, to) > 0 && Taken(i, j, Mathf.RoundToInt(ThrongMetres / settings.cellMetres), from, to) >= Throng;
+
+    Vector2? OnTheStreet(List<Vector2> places, float from, float to)
+    {
+        foreach (var p in places)
+        {
+            int c = Cell(p);
+            if (c < 0 || !free[c] || kept[c] || claims.TryGetValue(c, out var l) && Overlaps(l, from, to) || town.ground?.stands != null && !town.ground.stands(p) || Thronged(c % across, c / across, from, to)) continue;
+            AddClaim(p, from, to);
+            return Centre(c);
+        }
+        return places.Count > 0 ? places[0] : null;
     }
 
     bool Seat(Vector2 near, float from, float to, out Vector2 at, out Vector2 facing)
@@ -437,7 +466,7 @@ public sealed class CityCrowd
         if (g == null || g.benches.Count == 0) return false;
         var order = new List<int>();
         for (int k = 0; k < g.benches.Count; k++)
-            if ((g.benches[k].at - near).magnitude <= settings.benchMetres) order.Add(k);
+            if ((g.benches[k].at - near).magnitude <= settings.benchMetres && folk.routes.graph.OnOneLedge(near, g.benches[k].at)) order.Add(k);
         order.Sort((a, b) =>
         {
             int c = (g.benches[a].at - near).sqrMagnitude.CompareTo((g.benches[b].at - near).sqrMagnitude);
@@ -637,7 +666,7 @@ public sealed class CityCrowd
         {
             float a = U(p, 60 + k) * Mathf.PI * 2f, r = settings.worksWideMetres * Mathf.Sqrt(0.04f + 0.96f * U(p, 80 + k));
             var at = from + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
-            if (Free(at) && (town.ground?.Dry(at) ?? true)) return at;
+            if (Free(at) && (town.ground?.Dry(at) ?? true) && folk.routes.graph.OnOneLedge(from, at)) return at;
         }
         return Snap(from);
     }

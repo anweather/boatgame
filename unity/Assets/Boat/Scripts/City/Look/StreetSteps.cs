@@ -14,7 +14,7 @@ public sealed class StreetSteps
     CityPlan plan;
     System.Func<Vector2, float> stands;
     public int footSteps;
-    public const float FootTread = 0.32f, FootRise = 0.2f, FootLooks = 0.3f, FootMost = 2f, LandingEvery = 1.5f, Landing = 1.1f, LandingRise = 0.95f, WideOnEarth = 0.66f, WideLeast = 2.2f, RailHigh = 0.85f, PostThick = 0.13f, PostEvery = 2.6f;
+    public const float FootTread = 0.32f, FootRise = 0.2f, FootLooks = 0.3f, FootMost = 2f, LandingEvery = 1.5f, Landing = 1.1f, LandingRise = 0.95f, WideOnEarth = 0.66f, WideLeast = 2.2f, RailHigh = 0.85f, PostThick = 0.13f, PostEvery = 2.6f, RopeHangs = 0.12f, RopeThick = 0.04f;
     public float metres, steepest;
     public readonly List<(Vector3 centre, Vector3 size, Quaternion turn)> ramps = new();
     readonly List<(Vector3 low, Vector3 high, float half)> walked = new();
@@ -213,6 +213,11 @@ public sealed class StreetSteps
 
     static void Railed(KitRecipe r, EarthworkLooks looks, float wide, float run, float rise, int seed)
     {
+        if (looks.roped != null)
+        {
+            Roped(r, looks, wide, run, rise, seed);
+            return;
+        }
         if (looks.boarded == null)
         {
             r.Begin(KitPart.Footing, looks.stone);
@@ -237,6 +242,30 @@ public sealed class StreetSteps
             float lng = Mathf.Sqrt(run * run + rise * rise);
             r.Add(SolidShape.Round, looks.boarded, new Vector3(x, rise * 0.5f + RailHigh, run * 0.5f), new Vector3(0.07f, lng, 0.07f), turn * Quaternion.Euler(90f, 0f, 0f));
             r.Add(SolidShape.Box, looks.boarded, new Vector3(x, rise * 0.5f + 0.02f, run * 0.5f), new Vector3(0.06f, 0.34f, lng), turn);
+        }
+    }
+
+    static void Roped(KitRecipe r, EarthworkLooks looks, float wide, float run, float rise, int seed)
+    {
+        r.Begin(KitPart.Post, looks.post);
+        int bays = Mathf.Max(1, Mathf.RoundToInt(run / PostEvery));
+        foreach (float x in new[] { 0.05f, wide - 0.05f })
+        {
+            var was = Vector3.zero;
+            for (int k = 0; k <= bays; k++)
+            {
+                float z = Mathf.Clamp(run * k / bays, 0.08f, run - 0.08f), y = rise * z / run, tall = RailHigh + 0.1f + 0.12f * Seeded.Unit(seed, k, x > 0.5f ? 5 : 6);
+                var lean = new Vector3(0.06f * (Seeded.Unit(seed, k, x > 0.5f ? 7 : 8) - 0.5f), 0f, 0f);
+                KitParts.Beam(r, looks.post, new Vector3(x, y - 0.2f, z), new Vector3(x, y + tall, z) + lean, 0.09f);
+                var tied = new Vector3(x, y + tall - 0.08f, z) + lean;
+                if (k > 0)
+                {
+                    var hangs = (was + tied) * 0.5f - Vector3.up * RopeHangs;
+                    KitParts.Beam(r, looks.roped, was, hangs, RopeThick);
+                    KitParts.Beam(r, looks.roped, hangs, tied, RopeThick);
+                }
+                was = tied;
+            }
         }
     }
 

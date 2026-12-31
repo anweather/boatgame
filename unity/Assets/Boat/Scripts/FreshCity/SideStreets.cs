@@ -14,7 +14,7 @@ public sealed class FreshCorner
 
 public sealed class SideStreets
 {
-    public const float EndSees = 58f, CornerRound = 4.2f, EvenWithin = 0.5f, PastTheEdge = 0.4f, OneStep = 0.7f, SteepestStair = 0.78f, OverTheRim = 1.2f, NotWorthACut = 110f;
+    public const float EndSees = 58f, CornerRound = 4.2f, EvenWithin = 0.5f, PastTheEdge = 0.4f, OneStep = 0.7f, SteepestStair = 0.78f, OverTheRim = 1.2f, LedOn = 22f;
     public const string ToTheFields = "out to the fields", HallSeen = "view of the hall";
     public static readonly string[] CornerReasons = { "tree", "bench", "shop", "shrine", "well" };
 
@@ -38,6 +38,7 @@ public sealed class SideStreets
         this.level = level;
         bool grid = DikeGrid.Of(level.Recipe) || StemRows.Of(level);
         if (!grid) LooseEnds();
+        if (Storeyed) JoinedUp();
         if (!grid) Crossed();
         JoinedUp();
         if (!grid) LooseEnds();
@@ -55,13 +56,23 @@ public sealed class SideStreets
         for (float t = 2f; t < far - 2f; t += 2f)
         {
             var p = Vector2.Lerp(a, b, t / far);
-            if (!level.read.Dry(p) || !level.OnBoards && level.read.toStream[p] < 4f || level.before[p] < level.read.WavesReach) return false;
-            if (level.ByTheHall(p, LaneHalf + 1.5f) || level.read.living.OnRoots(p)) return false;
+            if (!Lies(p)) return false;
             foreach (var w in level.ways)
                 if (System.Array.IndexOf(but, w) < 0 && w.Within(p, w.half + LaneHalf + 2f)) return false;
             if (level.courts.Exists(c => c.Off(p) < (level.read.living.Any && Mathf.Abs(level.before[p] - c.YAt(p)) > OverTheRim ? LaneHalf + 2f : 0f))) return false;
         }
         return true;
+    }
+
+    bool Lies(Vector2 p) => level.read.Dry(p) && (level.OnBoards || level.read.toStream[p] >= 4f) && level.before[p] >= level.read.WavesReach && !level.ByTheHall(p, LaneHalf + 1.5f) && !level.read.living.OnRoots(p);
+
+    public bool MayCut(Vector2 p, float y) => Lies(p) && !level.courts.Exists(c => c.Off(p) < LaneHalf + 1f && Mathf.Abs(c.YAt(p) - y) > EvenWithin);
+
+    public FreshWay Stair(List<Vector3> line, string why)
+    {
+        var w = new FreshWay { name = level.Recipe.RowName(lanes++ * 5 + 2, Mathf.Abs(line[0].y - line[line.Count - 1].y) > OneStep * 2f ? "Steps" : "Lane"), why = why, rank = RoadRank.Lane, kind = CityStreetKind.Lane, half = LaneHalf, landed = true };
+        foreach (var p in line) w.line.Add(p);
+        return w;
     }
 
     public FreshWay Lane(Vector2 a, float ya, Vector2 b, float yb, string why)
@@ -118,6 +129,11 @@ public sealed class SideStreets
                 int k = first ? 0 : w.line.Count - 1;
                 var end = w.Flat(k);
                 if (w.outward && !first || Meets(w, end)) continue;
+                if (level.Recipe.ground.rock)
+                {
+                    if (StairRooms.Between(this, new List<FreshWay> { w }, level.ways.FindAll(o => o != w), null, (_, at) => at == k, LedOn) is { } room) level.ways.Add(room);
+                    continue;
+                }
                 var on = (end - w.Flat(first ? 2 : w.line.Count - 3)).normalized;
                 float least = float.MaxValue;
                 Vector2 to = default;
@@ -127,14 +143,12 @@ public sealed class SideStreets
                     float a = turn * 10f * Mathf.Deg2Rad;
                     var way = new Vector2(on.x * Mathf.Cos(a) - on.y * Mathf.Sin(a), on.x * Mathf.Sin(a) + on.y * Mathf.Cos(a));
                     if (!Hit(w, end, way, EndSees, out var at, out float high, out var other)) continue;
-                    float far = (at - end).magnitude, climbs = Mathf.Abs(high - w.line[k].y) / Mathf.Max(1f, level.Recipe.ground.rock ? far - other.half - PastTheEdge : far), cost = far * (1f + Mathf.Abs(turn) * 0.09f) * (1f + climbs * 3f);
-                    if (level.Recipe.ground.rock) cost += Aslant.Apart(other, at, high, end, w.line[k].y, Mathf.Min(w.half, LaneHalf)) * Aslant.Costs;
-                    if (climbs > Steepest || cost >= least || !Clear(end, at, w, other) || level.Recipe.ground.rock && Aslant.Hugs(w, end, w.line[k].y, other, at, high, LaneHalf)) continue;
+                    float far = (at - end).magnitude, climbs = Mathf.Abs(high - w.line[k].y) / Mathf.Max(1f, far), cost = far * (1f + Mathf.Abs(turn) * 0.09f) * (1f + climbs * 3f);
+                    if (climbs > Steepest || cost >= least || !level.OnBoards && climbs > StairsFrom && climbs * far > (far - Aslant.Over(other, at, way, LaneHalf)) * SteepestStair || !Clear(end, at, w, other)) continue;
                     (least, to, y) = (cost, at, high);
                 }
                 if (least == float.MaxValue) continue;
                 var more = Lane(end, w.line[k].y, to, y, "goes on to the next street");
-                if (level.Recipe.ground.rock && Grade(more) > SteepestStair) continue;
                 more.half = Mathf.Min(w.half, (to - end).magnitude > 30f ? LaneHalf : w.half);
                 more.kind = more.half > 1.5f && Mathf.Abs(y - w.line[k].y) / (to - end).magnitude < 0.1f ? CityStreetKind.Street : CityStreetKind.Lane;
                 more.rank = more.kind == CityStreetKind.Lane ? RoadRank.Lane : w.rank;
@@ -201,7 +215,7 @@ public sealed class SideStreets
 
     void JoinedUp()
     {
-        for (int tries = 0; tries < 24; tries++)
+        for (int tries = 0; tries < (Storeyed ? 60 : 24); tries++)
         {
             var piece = Pieces();
             int main = piece[0];
@@ -210,8 +224,8 @@ public sealed class SideStreets
             int which = piece[apart[0]];
             var mine = apart.Where(k => piece[k] == which).Select(k => level.ways[k]).ToList();
             var rest = Enumerable.Range(0, piece.Length).Where(k => piece[k] == main).Select(k => level.ways[k]).ToList();
-            var link = (Storeyed ? LedgeStairs.Between(this, mine, rest, null, false) ?? Walked(mine, rest, true) ?? LedgeStairs.Between(this, mine, rest) : null) ?? Walked(mine, rest);
-            if (link == null || Storeyed && mine.Sum(w => w.Length) < NotWorthACut && Aslant.CrossesAnother(level, link)) foreach (var w in mine) level.ways.Remove(w);
+            var link = Storeyed ? StairRooms.Between(this, mine, rest) ?? StairRooms.Between(this, mine, rest, most: StairRooms.MostOfAll) ?? Walked(mine, rest, true) : Walked(mine, rest);
+            if (link == null) foreach (var w in mine) level.ways.Remove(w);
             else level.ways.Add(link);
         }
     }
@@ -283,6 +297,7 @@ public sealed class SideStreets
         foreach (var w in level.ways)
             for (int k = 0; k < w.line.Count; k++)
                 if ((w.Flat(k) - c.at).magnitude < CornerRound + 1.5f && Mathf.Abs(w.line[k].y - c.y) > EvenWithin) return false;
+        if (level.Recipe.ground.rock && level.ways.Exists(w => StairLandings.ClimbsWithin(w, c.at, c.y, CornerRound + 1.5f))) return false;
         for (int k = 0; k < 16; k++)
         {
             float a = k * Mathf.PI / 8f;
@@ -311,6 +326,7 @@ public sealed class SideStreets
 
     void Eased(FreshWay w)
     {
+        if (w.landed) return;
         int n = w.line.Count;
         var held = new bool[n];
         bool any = false;
