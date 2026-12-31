@@ -112,7 +112,7 @@ async function reef() {
   holds('sailed at the white water she scrapes over it', met);
   await wait(2500);
   const slow = await says(ann);
-  holds('and is slow, and both read why', slow.pace < before * 0.65 && /scrapes/.test((await says(ben)).hint), `${before.toFixed(1)} to ${slow.pace.toFixed(1)} m/s`);
+  holds('and is slow, and both read why', slow.pace < before * 0.65 && /scrapes/.test((await says(ben)).hint), `${before.toFixed(1)} to ${slow.pace.toFixed(1)} m/s, ${(await says(ben)).hint}`);
   await shots('3-over', ann, ben);
   const from = Date.now();
   holds('and comes off by herself', await until(ann, () => !window.walk.voyage.scrapes, null, 60000), `${((Date.now() - from) / 1000 + 2.5).toFixed(0)} s`);
@@ -133,6 +133,14 @@ async function gust() {
   const [ann, ben] = await two(370);
   await until(ben, () => window.walk.voyage.along.place === 'bow', null, 8000);
   await ben.evaluate(() => window.walk.voyage.taught.add('the bow'));
+  await ann.evaluate((h) => {
+    const { voyage: v } = window.walk, by = new Function(`return (${h})`)();
+    clearInterval(window.steering);
+    window.steering = setInterval(() => {
+      const [near] = [...(v.puffs ?? [])].filter((p) => p[3] > 0.3).sort((p, q) => Math.hypot(p[0] - v.row[0], p[1] - v.row[2]) - Math.hypot(q[0] - v.row[0], q[1] - v.row[2]));
+      by(near ?? v.crossing.home.dockHead);
+    }, 50);
+  }, helm.toString());
   const ahead = (p) => until(p, () => {
     const { voyage: v } = window.walk, l = Math.hypot(v.row[7], v.row[9]);
     return (window.puff = (v.puffs ?? []).find(([x, z, , much]) => much > 0.8 && Math.hypot(x - v.row[0], z - v.row[2]) < 110 && ((x - v.row[0]) * v.row[7] + (z - v.row[2]) * v.row[9]) / l / Math.hypot(x - v.row[0], z - v.row[2]) > 0.8));
@@ -145,15 +153,7 @@ async function gust() {
   });
   holds('and is a mark at the oar', await until(ann, () => [...window.walk.voyage.looks.all.values()].some((m) => !m.own), null, 6000));
   await shots('2-pointed', ann, ben);
-  await ann.evaluate((h) => {
-    const { voyage: v } = window.walk, by = new Function(`return (${h})`)();
-    clearInterval(window.steering);
-    window.steering = setInterval(() => {
-      const [near] = [...(v.puffs ?? [])].filter((p) => p[3] > 0.3).sort((p, q) => Math.hypot(p[0] - v.row[0], p[1] - v.row[2]) - Math.hypot(q[0] - v.row[0], q[1] - v.row[2]));
-      by(near ?? v.crossing.home.dockHead);
-    }, 50);
-  }, helm.toString());
-  holds('steered for it she runs, and both read why', await until(ann, () => window.walk.voyage.puffed > 0.5, null, 60000) && await until(ben, () => /gust has her/.test(document.getElementById('hint').textContent), null, 5000), `${(await says(ann)).pace.toFixed(1)} m/s`);
+  holds('steered for it she runs, and both read why', await until(ann, () => window.walk.voyage.puffed > 0.5, null, 60000) && await until(ben, () => /gust has her/.test(document.getElementById('hint').textContent), null, 5000), `${(await says(ann)).pace.toFixed(1)} m/s, ${(await says(ben)).hint}`);
   await shots('3-in-it', ann, ben);
 }
 
