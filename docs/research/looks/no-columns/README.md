@@ -122,6 +122,7 @@ Two agents who knew nothing chose between today's and the new, unmarked and in s
 - Passed earlier, nothing they test changed since: cliffs raised 20 (without the switch), the command line and the shared world 27, forms never met 10.
 - Nothing hangs in the air, nobody gets into the rock, the same to the bit in any order, near and far in one place.
 - All assemblies compile as Unity would, and the shader for Windows and the Mac. Unity's older compiler takes all 134 forms tried, the new one among them; the slowest took 274 s here on a busy machine, and none of the slowest ten is the new one. Lint: no errors.
+- The curator's rule that a pass declares each word once (486653d99) is in this branch: no fault in any of its shaders, which never had the change that made one. Only the rule and its small mend (`UnderfootStep.cs`) were taken; its shader lines and tests name words this branch has not, so keep the other side's when the two meet, with `_ROCK_MASSES` added to the cliffs' line.
 - Not run: the long tests over many seeds; a body walking an island with this rock.
 
 ## The photographs
