@@ -11,7 +11,7 @@ further round. The salt pans' trodden ground lay up to the very side of the map 
 with what lies on it. So the pans' trodden sand, and a hut's shade as the dark line, ran on over beach, lagoon and reef; where ground is trodden no coral is drawn.
 
 - **Mended:** the map is as wide as all it draws, and the pans' ground ends in a ragged edge and not a ruled one.
-- **The same at home:** in 16 of the first 40 worlds, bands of 0.5 to 22.5 m from the starting village. Mended the same way. The islands' own homes (11 looked at) had none.
+- **The same at home:** in 16 of the first 40 worlds, bands of 1 to 22.5 m from the starting village. Mended the same way. The islands' own homes (11 looked at) had none.
 - **Boats:** no height of any bottom, beach or reef was touched. The tests of landings, of the near isle in the sea and of its leading marks are green.
 - **It cannot come back unseen:** `GroundMapsEndTests` asks the near isle, 11 islands' homes and home in 40 worlds.
 
