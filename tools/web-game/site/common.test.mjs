@@ -18,7 +18,7 @@ test('one is told who is there, in words', () => {
   assert.equal(say(''), 'Someone is playing now.');
   assert.equal(say('', ''), '2 players are playing now.');
   assert.match(say(), /^No one else is playing right now/);
-  assert.match(lineOf({ there: [], n: 2, full: 1 }), /^The first world is full just now, so this is the second\./);
+  assert.match(lineOf({ there: [], n: 2, full: 1 }), /^One shared world is full\. You'll join world 2\.$/);
   assert.match(lineOf({ there: there('Mia'), n: 3, full: 2 }), /^2 shared worlds are full\. You'll join world 3\. Mia is playing now\.$/);
 });
 
