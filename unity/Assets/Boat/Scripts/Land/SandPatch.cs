@@ -25,7 +25,6 @@ public class SandPatch : MonoBehaviour
     public int Version { get; private set; }
     public int Stamped { get; private set; }
     public Vector2 Corner => corner;
-    public Vector2 DrawCorner => drawCorner;
 
     struct Tile
     {

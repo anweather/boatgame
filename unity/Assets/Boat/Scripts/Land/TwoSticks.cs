@@ -45,7 +45,5 @@ public static class TwoSticks
         return s.HasCoal ? Mathf.Max(rubbed, 0.2f + 0.8f * Mathf.Clamp01(s.breaths / (float)Breaths)) : rubbed;
     }
 
-    public static float Browned(in SticksNow s, bool mateOnIt) => Mathf.Clamp01(Mathf.Max(s.warm / Needs(mateOnIt), s.HasCoal ? 1f : 0f));
-
     public static float Glow(in SticksNow s) => s.HasCoal ? 0.15f + 0.85f * Mathf.Clamp01(s.breaths / (float)Breaths) : 0f;
 }

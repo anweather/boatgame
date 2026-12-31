@@ -28,8 +28,6 @@ public sealed class LifeOnAHide : LandLife
 
     public override string Spares => null;
 
-    public override bool Marshes => false;
-
     public override bool ReedFloods => false;
 
     public override float SteepestTrack => 0.5f;

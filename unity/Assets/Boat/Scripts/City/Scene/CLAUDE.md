@@ -17,7 +17,7 @@ Sealed: only `Scripts/City/` and the Editor may name it (the lint).
 
 ## The town in the caps in play (-cap-town)
 
-- **The way it goes:** `../Game/CapTownInWorld` hands the isle (`MadeIslands/CapTownIsle`, `IslandPlan.CapsIsle`: one more fixed island,
+- **The way it goes:** `../Game/CapTownInWorld` hands the isle (`MadeIslands/CapTownIsle`, `IslandWorld.CapsIsle`: one more fixed island,
   at -3500, -3500) to the islands' plan before the scene loads and reads the town from `CapTown/town.bin` beside the game
   (`CapTownKept`, about a second; with no file it is made there and then, most of a minute); when the isle is raised,
   `CapTownLaid` lays it, a few milliseconds a frame. Everything is in the test ground's own metres from `CapTownIsle.Corner`.

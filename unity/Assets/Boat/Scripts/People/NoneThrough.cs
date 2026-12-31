@@ -5,7 +5,7 @@ using UnityEngine;
 // Nobody walks through anybody (-village-weather): a place's whole day (VillageLife) looked through before it is lived, and wherever two bodies would be in one spot the one who walks sets out a little sooner or later, or bends round, over ground a body can stand on (WayGround); a seat is come to once whoever sat there has gone, one who only stands steps aside while another goes by, though not out from under the roof they shelter under (LivePost.keepsWithin), and where two would still touch one of them goes well sooner or later and the rest is looked through again. Worked out from the day alone, so every machine has the same day and nothing is sent; PeopleMakeWay is what is done for a player, on top of it. A child in a lap is let be (Held).
 public sealed class NoneThrough
 {
-    public const float Tick = 0.1f, Apart = 0.5f, Wants = 0.55f, Clear = 0.14f, Knit = 0.25f, HighApart = 1.5f, Ramp = 1.3f, WouldTouch = 0.44f, LapWithin = 0.5f, SoonestStay = 3f;
+    public const float Tick = 0.1f, Apart = 0.5f, Wants = 0.55f, Clear = 0.14f, Knit = 0.25f, HighApart = 1.5f, Ramp = 1.3f, WouldTouch = 0.44f, SoonestStay = 3f;
     public const float Farthest = 23f;
     public const int Rounds = 40, StuckFrom = 3, WideFrom = 7, Tries = 16;
     public const float HandsOver = 1.5f, StepSeconds = 0.6f, StepsEarly = 0.3f;

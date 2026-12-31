@@ -5,7 +5,7 @@ using UnityEngine;
 // The crew's book of shores in play (-somebody-knows; KnownShores), kept by the machine that keeps the world and sent whole to every other as it changes and every ResendsEvery seconds, so one who joins later has it too; in the save through KeptText.Shores. As anybody of the crew comes within Lands of an island's shore, that island's people, or the seat at its view, are given the nearest shore the crew's chart does not say it has walked (KnownIsles, on a low worker), and half way to it one of six things is laid (HalfWay). It answers the talk (KnownHere). It marks a thing met when somebody of the crew is within Meets of it, and does what a hand does to one (Does): the cask opened, the hatch reached, a fish taken, the canoe taken in tow and brought home, where they know whose it is.
 public sealed class SomebodyKnows : MonoBehaviour
 {
-    public const float LooksEvery = 1f, SendsEvery = 10f, Lands = 700f, Meets = 130f, WhaleMeets = 1500f, HomeWithin = 90f, RaftReach = 25f, ShipReach = 60f, SeesFrom = 12000f;
+    public const float LooksEvery = 1f, SendsEvery = 10f, Lands = 700f, Meets = 130f, WhaleMeets = 1500f, HomeWithin = 90f, RaftReach = 25f, ShipReach = 60f;
     public const int HalfWayRows = 167;
     public const float ShortOf = 600f;
     public const string RumasCanoe = "That is Ruma's. See the knot.";

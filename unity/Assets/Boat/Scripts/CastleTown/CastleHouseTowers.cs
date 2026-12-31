@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed partial class CastleHouse
 {
     const int Sides = 24;
-    const float Each = 360f / Sides, TowerIn = TowerOut - TowerThick, Belvedere = 5.6f, ConeHigh = 25.5f, TowerCapped = TowerOut + 0.06f;
+    const float Each = 360f / Sides, Belvedere = 5.6f, ConeHigh = 25.5f, TowerCapped = TowerOut + 0.06f;
 
     void Tower(int storey, int quarter)
     {

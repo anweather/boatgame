@@ -33,8 +33,6 @@ public sealed class LifeOnSalt : LandLife
 
     public override string Spares => "the tallest palm of the grove, left for its dates";
 
-    public override bool Marshes => false;
-
     public override bool ReedFloods => false;
 
     public override float SaltKills => 2f;

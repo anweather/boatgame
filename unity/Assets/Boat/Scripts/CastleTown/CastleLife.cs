@@ -6,7 +6,6 @@ using UnityEngine;
 public sealed partial class CastleLife
 {
     static readonly Color32[] Awnings = { new(158, 60, 46, 255), new(66, 90, 124, 255), new(106, 120, 74, 255), new(190, 142, 64, 255) };
-    static readonly Color32[] Wares = { new(178, 60, 44, 255), new(200, 150, 70, 255), new(112, 132, 62, 255), new(206, 188, 150, 255), new(142, 108, 80, 255) };
 
     readonly CastlePlan plan;
     readonly CastleMason m;

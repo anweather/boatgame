@@ -20,8 +20,6 @@ public readonly struct IslandOptions
 
     public IslandOptions WithRocksHidden(bool hidden) => new IslandOptions(hidden, beachPlantsHidden, inlandPlantsHidden, homePlaces, cayMade, homePlanted);
 
-    public IslandOptions WithBeachPlantsHidden(bool hidden) => new IslandOptions(rocksHidden, hidden, inlandPlantsHidden, homePlaces, cayMade, homePlanted);
-
     public IslandOptions WithInlandPlantsHidden(bool hidden) => new IslandOptions(rocksHidden, beachPlantsHidden, hidden, homePlaces, cayMade, homePlanted);
 
     public IslandOptions WithHomePlaces(bool places) => new IslandOptions(rocksHidden, beachPlantsHidden, inlandPlantsHidden, places, cayMade, homePlanted);

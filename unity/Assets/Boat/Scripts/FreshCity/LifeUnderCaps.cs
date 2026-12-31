@@ -30,8 +30,6 @@ public sealed class LifeUnderCaps : LandLife
 
     public override string Spares => null;
 
-    public override bool Marshes => false;
-
     public override bool ReedFloods => false;
 
     public override float SaltKills => 2f;

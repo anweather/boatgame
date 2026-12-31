@@ -32,8 +32,6 @@ public sealed class LifeOfBirds : LandLife
 
     public override string Spares => null;
 
-    public override bool Marshes => false;
-
     public override float SteepestTrack => 0.6f;
 
     public override float SquareRound => 7.5f;

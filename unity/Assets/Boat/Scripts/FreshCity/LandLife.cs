@@ -53,8 +53,6 @@ public class LandLife
 
     public virtual float SquareRound => LivingAsked.SquareRound;
 
-    public virtual bool Marshes => true;
-
     public virtual bool ReedFloods => true;
 
     public virtual float WalkToOld => LivingAsked.WalkToIt;

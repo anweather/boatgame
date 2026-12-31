@@ -511,8 +511,6 @@ public sealed class IslandPlan
 
     public static bool CrowdsCapsIsle(IslandPlan p) => (p.centre - CapsIsleCentre).magnitude - p.half - CapsIsleHalf < CapsIsleClear;
 
-    public static IslandPlan CapsIsle(int worldSeed) => IslandWorld.Current.CapsIsle(worldSeed);
-
     public static IslandPlan MakeTownIsle(TownSpot spot, int worldSeed, IMadeGround ground)
     {
         var p = new IslandPlan

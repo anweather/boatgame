@@ -28,8 +28,6 @@ public sealed class LifeInMud : LandLife
 
     public override string SoughtFor => "to the thickest of the mangroves, where the bees hang their combs";
 
-    public override bool Marshes => false;
-
     public override bool ReedFloods => false;
 
     public override float SaltKills => 2f;

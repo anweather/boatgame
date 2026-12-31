@@ -43,7 +43,7 @@ public sealed class CityFolk
     sealed class Seen
     {
         public PersonAct act, was;
-        public double from, wasFrom;
+        public double from;
         public float wasTime;
         public int frame;
         public Vector2 aside;
