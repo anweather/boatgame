@@ -44,6 +44,8 @@ public sealed partial class Walk
 
     static readonly Vector2 OffTheShore = new(0f, 40f);
 
+    readonly HashSet<(int, PassengerDoes)> passes = new();
+
     void HearsOfShores()
     {
         seen.told.Clear();
@@ -210,7 +212,13 @@ public sealed partial class Walk
         if (players > 1) seen.crew.Add(new PassengerCrew { id = 1, aboard = true, at = m.at, on = new Vector2(0.75f, 0.9f), sits = hurried, looks = seen.heading - sway * 2f });
         double pointed = passenger.told.does == PassengerDoes.Points ? passenger.told.doesSince : -1.0;
         int said = passenger.told.next;
+        double doing = passenger.told.doesSince;
         passenger.Step(seen);
+        if (PassengerVoyage.Passes(passenger.told.does) && passenger.told.doesSince != doing)
+        {
+            var act = (passenger.told.Along, passenger.told.does);
+            Notes(passes.Add(act) ? Kind.Sees : Kind.Again, $"{PassengerWords.Names[act.Along]} has no more to say: {act.does}");
+        }
         if (passenger.told.does == PassengerDoes.Points && passenger.told.doesSince != pointed)
         {
             pointedAt++;

@@ -42,8 +42,8 @@ public sealed partial class PassengerVoyage
         steered.Clear();
         swam.Clear();
         gazes.Clear();
-        passed.Clear();
         last = PassengerDoes.Sits;
+        chatted = 0;
         (quiet, still, calm, slow, left, rudder) = (FirstAfter, 0f, 0f, 0f, 0f, 0f);
         (first, sees, offered, spokeOf) = (true, false, false, -1);
     }
@@ -264,7 +264,8 @@ public sealed partial class PassengerVoyage
             return Does(PassengerDoes.HoldsOn, s.world);
         }
         if (rocked > (now == PassengerDoes.Sick ? SickTo : SickFrom)) return LeavesTheRudder(who, s) | Does(PassengerDoes.Sick, s.world);
-        if (Passes(now)) return (since > PassesFor(now) || s.Dark && now is PassengerDoes.LooksAlong or PassengerDoes.Trails) && Does(PassengerDoes.Sits, s.world);
+        passing += s.real;
+        if (Passes(now)) return (passing > PassesFor(now) || s.Dark && now is PassengerDoes.LooksAlong or PassengerDoes.Trails) && Does(PassengerDoes.Sits, s.world);
         if (s.Dark) return LeavesTheRudder(who, s) | Does(child && since > 30f || now == PassengerDoes.Sleeps ? PassengerDoes.Sleeps : PassengerDoes.Sits, s.world);
         if (s.rain > WetFrom) return LeavesTheRudder(who, s) | Does(PassengerDoes.Cold, s.world);
         if (now == PassengerDoes.AtTheRudder)

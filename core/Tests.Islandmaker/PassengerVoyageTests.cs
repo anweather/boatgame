@@ -705,4 +705,23 @@ public class PassengerVoyageTests
         sea.Passes(1.0);
         Assert.That(sea.Told.does, Is.EqualTo(PassengerDoes.Points).Or.EqualTo(PassengerDoes.Naps));
     }
+
+    [Test]
+    public void AfterThreeThingsSaidThereComesSomethingDoneAndThenOneMoreWord()
+    {
+        var sea = new Sea();
+        sea.SetsOut();
+        sea.s.crew.Add(new PassengerCrew { id = 2, aboard = true, on = new Vector2(0.4f, 1.6f) });
+        var order = new List<string>();
+        var was = PassengerDoes.Sits;
+        int heard = sea.heard.Count;
+        sea.Passes(45 * 60.0, () =>
+        {
+            sea.Sails();
+            for (; heard < sea.heard.Count; heard++) order.Add("says");
+            if (sea.Told.does != was && PassengerVoyage.Passes(sea.Told.does)) order.Add("does");
+            was = sea.Told.does;
+        });
+        CollectionAssert.AreEqual(new[] { "says", "says", "says", "says", "does", "says", "does", "says", "does" }, order.Take(9), string.Join(" ", order));
+    }
 }

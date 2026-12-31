@@ -13,6 +13,7 @@ public sealed class PassengerShown : VillagePeople
     readonly Vector3?[] mouths = new Vector3?[PassengerWords.Many], stood = new Vector3?[PassengerWords.Many];
     readonly Vector3?[] onHer = new Vector3?[PassengerWords.Many];
     double sung;
+    float sungFrom;
     PassengerInPlay now;
     PassengerAlive alive;
     WordsShown letters;
@@ -93,10 +94,11 @@ public sealed class PassengerShown : VillagePeople
 
     static HumMouth Mouth(int who) => HumMouth.Of(5880 + who, false, who == PassengerWords.Keo, who == PassengerWords.NetMender);
 
-    float SungFor => (float)(GameClock.World - now.Told.doesSince);
+    float SungFor => Clock - sungFrom;
 
     void Sings()
     {
+        if (now.Told.does != PassengerDoes.Sings) sungFrom = Clock;
         int who = now.Told.Along, part = who >= 0 && now.Told.all[who].at == PassengerIs.Aboard && now.Told.does == PassengerDoes.Sings ? Mathf.FloorToInt(SungFor / PassengerVoyage.SingsALine) : -1;
         double key = part is 0 or 1 ? now.Told.doesSince + part * 0.5 : 0.0;
         if (key == sung) return;

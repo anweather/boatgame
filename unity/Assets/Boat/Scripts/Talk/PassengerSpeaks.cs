@@ -20,7 +20,9 @@ public sealed partial class PassengerVoyage
         if (quiet <= 0f && !begun) return After(Say(who, PassengerSays.Boards, PassengerTold.Everybody, s.world));
         if (begun && !s.Dark && told.does is not (PassengerDoes.Sick or PassengerDoes.Sleeps or PassengerDoes.Naps or PassengerDoes.Sings) && PointsAtSomething(who, s)) return true;
         if (quiet > 0f) return false;
-        return After(told.does switch
+        bool idle = told.does is PassengerDoes.Sits or PassengerDoes.Stands;
+        if (idle && chatted >= ChatsFor && PassesTheTime(who, one, s)) return true;
+        if (!After(told.does switch
         {
             PassengerDoes.Sick => Say(who, PassengerSays.Swell, PassengerTold.Everybody, s.world),
             PassengerDoes.Cold => Say(who, PassengerSays.Rain, PassengerTold.Everybody, s.world),
@@ -29,7 +31,9 @@ public sealed partial class PassengerVoyage
             _ when s.Dark => Say(who, PassengerSays.Night, PassengerTold.Everybody, s.world),
             PassengerDoes.HoldsOn => false,
             _ => WantsTheRudder(who, s) || OfTheOther(who, s) || Say(who, PassengerSays.Own, PassengerTold.Everybody, s.world),
-        }) || (told.does is PassengerDoes.Sits or PassengerDoes.Stands) && PassesTheTime(who, one, s);
+        })) return idle && PassesTheTime(who, one, s);
+        chatted++;
+        return true;
     }
 
     bool SaidThisVoyage(int who, PassengerSays when)
