@@ -52,4 +52,23 @@ public class SeaByNightTests
         Assert.That(sea, Does.Contain("HighByLowSun(").And.Contain("1.0 - swellDaylight"));
         Assert.That(outside, Does.Not.Contain("HighByLowSun(").And.Not.Contain("HighGusts("));
     }
+
+    [Test]
+    public void FromHighUpTheSkyLiesOnlyOnWhatFacesIt()
+    {
+        string high = Shader("SeaFromHigh.hlsl");
+        double Number(string name) => double.Parse(Regex.Match(high, $@"\b{name} = ([\d.]+)").Groups[1].Value, CultureInfo.InvariantCulture);
+        double Level(double towardEye) => Math.Clamp(Number("HighLevelAt") - towardEye * Number("HighLevelSteep"), 0.0, 1.0);
+        Assert.That(Level(0.2), Is.EqualTo(0.0), "a side turned to the eye is the dark water");
+        Assert.That(Level(-0.2), Is.EqualTo(1.0), "a side turned away holds the sky");
+        Assert.That(Level(0.0), Is.InRange(0.4, 0.7));
+    }
+
+    [Test]
+    public void TowardTheSunAndUnderAShutSkyOnlyDuskChangesTheWater()
+    {
+        string sea = Shader("Sea.shader");
+        Assert.That(sea, Does.Contain("highOpen = (1.0 - BlueShut) * (1.0 - night)").And.Contain("BlueBehind * highOpen, saturate(_Afterglow.x) * highOpen"));
+        Assert.That(Shader("SeaFromHigh.hlsl"), Does.Contain("[branch] if (lit <= 0.0) return color;"));
+    }
 }
