@@ -202,11 +202,11 @@ public sealed partial class BrokenCliffsStep : RaisingStep
 
     static string Painted(IBrokenRock rock, StoneLayers layers) => rock is DoorCliffs ? ColumnsKeyword : rock is IPooledRock ? PoolsKeyword : rock is ISeaLitRock ? StemKeyword : rock is IBeddedRock ? PeakKeyword : rock is IslandCliffs { cliffs: { feet: true } } ? layers != null ? FeetAndLayersKeyword : FeetKeyword : JoinedRock.GorgeIn(rock) == null ? layers == null ? rock is IslandCliffs { cliffs: { aslant: not null } } ? CalmKeyword : null : layers.page.flows != null ? FlowsKeyword : LayersKeyword : layers == null ? GorgeKeyword : GorgeAndLayersKeyword;
 
-    static Material LookOf(Material from, Made g)
+    static Material LookOf(Material from, Made g, bool manyInOneDraw = false)
     {
         var look = g.look;
         var layers = JoinedRock.LayersIn(g.rock);
-        var made = new Material(from) { hideFlags = HideFlags.DontSave };
+        var made = new Material(from) { hideFlags = HideFlags.DontSave, enableInstancing = manyInOneDraw };
         made.SetVector(OldId, look.old);
         made.SetVector(DarkId, look.dark);
         made.SetVector(FreshId, look.fresh);
@@ -281,7 +281,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             g.stones[k] = MeshOf("Fallen stone", new CliffPacked(stones.Drawn(k)), -Vector3.one, Vector3.one);
             g.stonesSeen[k] = new List<Matrix4x4>();
         }
-        g.stoneLook = LookOf(island.owner.brokenCliff, g);
+        g.stoneLook = LookOf(island.owner.brokenCliff, g, true);
         var place = island.root.transform.position;
         g.stoneLook.SetVector(PlaceId, new Vector4(place.x, place.y, place.z, 1f));
     }

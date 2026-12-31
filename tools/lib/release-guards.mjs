@@ -85,6 +85,7 @@ export function releaseGuards({ repo, build, channel, version, stampVersion = ve
   else {
     if (stamp.dirty) refusals.push(`the build of ${short(stamp.commit)} was made with uncommitted changes: commit, push, then node tools/make/build.mjs`);
     if (stamp.direct3d12) refusals.push('the build is for Direct3D 12 alone, and a machine without it would see nothing: node tools/make/build.mjs (without --direct3d12) first');
+    if (stamp.played) refusals.push('the build is for the start files of a play build alone, and has looks nobody has judged always on: node tools/make/build.mjs (without --played) first');
     if (stamp.development) refusals.push('the build is a development build: node tools/make/build.mjs (without --development) first');
     if (stamp.commit !== head) {
       const same = tryGit(git, 'rev-parse', `${stamp.commit}^{tree}`) === git('rev-parse', 'HEAD^{tree}');

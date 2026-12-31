@@ -53,7 +53,7 @@ const OnlyDamp = (body) => {
 };
 
 export const Lighter = {
-  'SkyTufts.hlsl': (t) => swap(swap(t, '    [unroll] for (int r = -1; r <= 1; r++)\n    {\n', '    [loop] for (int near = 0; near < 9; near++)\n    {\n        int r = near / 3 - 1, c = near % 3 - 1;\n'), '        [unroll] for (int c = -1; c <= 1; c++)\n', ''),
+  'SkyTufts.hlsl': (t) => swap(swap(t, '    [loop] for (int r = -1; r <= 1; r++)\n    {\n', '    [loop] for (int near = 0; near < 9; near++)\n    {\n        int r = near / 3 - 1, c = near % 3 - 1;\n'), '        [loop] for (int c = -1; c <= 1; c++)\n', ''),
   'SkyCommon.hlsl': (t) => [
     [', decks[6];', ';'],
     [`    [unroll] for (int j = 0; j < 6; j++)\n    {\n        decks[j] = DeckAcross(_WorldSpaceCameraPos.xz + way * (1500.0 * exp2(j)), max(j - DeckFineSamples + 1, 1));\n        thickest = max(thickest, decks[j]);\n    }\n    [branch] if (thickest <= 0.0) return 0.0;\n    [unroll] for (int k`, '    [loop] for (int k'],

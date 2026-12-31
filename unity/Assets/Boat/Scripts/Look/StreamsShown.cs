@@ -21,6 +21,8 @@ public static class StreamsShown
         return copies[of] = copy;
     }
 
+    public static void Off(Material copy) => copy.DisableKeyword(Word);
+
     public static void Hand(Texture2D dots, Texture2D turf, Texture2D at, Texture2D lines, Vector4 rect, Vector4 size, Color gravel)
     {
         Shader.SetGlobalTexture(DotsId, dots);

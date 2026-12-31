@@ -64,7 +64,22 @@ of the sky or the sea, the land's impossible mixes, and the rules of `Editor/For
   draws none. The city's test ground keeps its `FOG_EXP`: it is pictured in the Editor alone, which leaves nothing out; in a build (`-scene CityTestGround`) its haze is thinner;
 - **the sun's rings with a hard edge:** the sun's shadow is soft or there is none. `_MAIN_LIGHT_SHADOWS` by itself stays, with and without the soft word: a night with no
   moon asks for it, and a fire that throws shadows then turns the soft word on;
-- **many in one draw with no sky in them:** only the water below the ship's deck has the sky taken out, and it is drawn once.
+- **many in one draw with no sky in them:** only the water below the ship's deck has the sky taken out, and it is drawn once;
+- **a broken cliff many in one draw** but the Evening Door's rock, unfaded: its loose stones alone are drawn so, and the other rock's materials no longer ask for it (`BrokenCliffsStep.LookOf`);
+- **gravel by a stream** where nothing lies near the eye: a stream is put on the near ground's material alone.
+
+**A play build** (`node tools/make/build.mjs --mountain --played [<folder of start files>]`) is asked for by its start files and nothing else. What they all type (`-no-stripes -clear-evening -high-clouds`), what everybody has (the low
+haze, the many stars, a dark night with no moon) and the looks of the sky and the sea are then always on (`AllNew.AlwaysInPlay`, `BOAT_PLAYED`), whatever is typed, and the forms without them are not compiled (`FormsNeverMet.InPlay`). The tool stops if a start file asks for something else.
+Such a build cannot be compared with `-not all-looks` or `-not low-haze`, and no release can ship it. `core/Tests/FormsAskedTests.cs` walks every switch, setting, weather and place and looks for each form asked for in both kinds of build.
+
+| forms, colour pass, `shader-forms.mjs` | before | plain | `--played` |
+|---|---|---|---|
+| broken cliffs | 448 | 224 | 112 |
+| the clouds' trace, the haze's line | 80, 12 | 80, 12 | 16, 4 |
+| the skybox | 60 | 60 | 6 |
+| the land | 120 | 100 | 50 |
+| the sea | 80 | 80 | 24 |
+| all shaders, every pass | 1,848 | 1,573 | 989 |
 
 | a quick build of develop, every form anew (24 December 2026) | before | with the rules |
 |---|---|---|
@@ -76,7 +91,7 @@ of the sky or the sea, the land's impossible mixes, and the rules of `Editor/For
 **A passing look needs no word of its own.** The milky sea before a fresh fall of chalk had one, and it doubled the sea's pixels, 40 forms to 80 by `shader-forms.mjs` (#1764). It now comes with `SEA_MET`, the word for whatever is met for a
 while (`LooksCompiled`), behind a `[branch]` on its own number: +7 sums a pixel of 4,242 in a storm with no milk, +154 of 6,434 in the milk, nothing elsewhere. Whoever wears that word leaves its numbers at nought when it goes. `SeaLooksTests` holds the count.
 
-`core/Tests/FormsNeverMetTests.cs` reads the scenes, materials and code for what the reasons rest on. **Change a rule, and raise the number in
+`core/Tests/FormsNeverMetTests.cs` reads the scenes, materials and code for what the reasons rest on. **Change a rule** (and its double in `tools/lib/forms-never-met.mjs`)**, and raise the number in
 `VariantsMet`'s `[BuildCallbackVersion]`:** without it Unity keeps what it left out until the shader itself changes.
 
 **Is a form ever met?** Set `PlayerSettings.strictShaderVariantMatching = true` in `WindowsBuild.Build` for a build one only tries (never commit it) and play it: the game's log then

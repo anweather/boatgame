@@ -68,7 +68,7 @@ Start file 9, "Two evenings at home", is new, for two players.
 
 1. Lay the scene (`node tools/make/compile.mjs build`) and commit what it makes.
 2. **Record the shaders' forms from this branch**: `node tools/measure/play/forms-tour.mjs`, about three hours, then commit the lists (`docs/research/speed/first-seen/README.md`). Not before: the tour was made longer here.
-3. `node tools/make/build.mjs --mountain`. Copy the build to `unity/Builds/play-full-speed-3`.
+3. `node tools/make/build.mjs --mountain --played` (its shaders for these start files alone: `docs/research/speed/fewer-forms/`). Copy the build to `unity/Builds/play-full-speed-3`.
 4. Put everything in [`folder/`](folder/) beside `Boat.exe`: nine start files, `read me.txt`, `for two people.txt`.
 5. `node tools/make/three-cities.mjs files unity/Builds/play-full-speed-3` lays the files of cities 5, 6 and 7. **Make them anew, do not copy the second build's:** a town's file now holds its suppers and its roofs, and an old one is refused. Without them, leave those three start files out.
 
