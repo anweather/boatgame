@@ -282,6 +282,7 @@ public sealed partial class BrokenCliffs
         for (int k = 0; from != null && k < from.filled.Length; k++) heaping[from.filled[k]] = from.fills[k];
         heaps = new RareGrid(heaping, NoHeap);
         heaping = null;
+        if (stoned) rested = new KnownTiles<float[]>();
     }
 
     volatile RockCubes columns;
@@ -1048,11 +1049,7 @@ public sealed partial class BrokenCliffs
             System.Array.Copy(next, under, next.Length);
         }
         if (Faced || stoned) Slump(under);
-        if (stoned) LowWork.For(0, n, j =>
-        {
-            for (int k = j * n; k < (j + 1) * n; k++)
-                if (under[k] > NoHeap) under[k] = Clear(k % n * step - half, j * step - half, under[k], SlumpSteep);
-        });
+        if (stoned) GiveWay(under);
         this.under = new RareGrid(under, NoHeap);
 
         bool hidden(int k) => steep[2 * Mathf.Min(k / n * (n - 1) + k % n, (n - 1) * (n - 1) - 1)];
@@ -1218,10 +1215,16 @@ public sealed partial class BrokenCliffs
 
     internal float PlanedTop(float x, float z) => Over(planed, x, z);
 
-    float Heaped(float x, float z)
+    float Poured(float x, float z)
     {
         float h = Mathf.Max(fallen.At(x, z), Laid(x, z));
         if (h > Under && h < CaveHeaped && layers?.masses is { } masses && masses.CaveOpen(x, z) is var open && open > 0f && !Spare(x, z).Any) h = Mathf.Lerp(h, Under, 3f * open);
+        return h;
+    }
+
+    float Heaped(float x, float z)
+    {
+        float h = stoned ? Rested(x, z) : Poured(x, z);
         if (told != null) h = Mathf.Max(h, told.At(x, z));
         return chokes == null ? h : Mathf.Max(h, chokes.At(x, z));
     }

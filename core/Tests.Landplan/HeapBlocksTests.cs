@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
@@ -80,6 +81,54 @@ public sealed class HeapBlocksTests
         Assert.That(some.Concat(great).Count(s => of.Spare(s.at.x, s.at.z).Holds(Mathf.Max(HeapBlocks.Floor(of, s.at.x, s.at.z), of.Drawn(s.at.x, s.at.z))) > 0.9f), Is.Zero);
         Assert.That(some.Where(s => HeapBlocks.Floor(of, s.at.x, s.at.z) < HeapBlocks.RoundUnder - 0.3f).All(s => s.shape >= CliffStones.RoundFrom));
         Assert.That(some.Where(s => HeapBlocks.Floor(of, s.at.x, s.at.z) > HeapBlocks.RoundUnder + 0.3f).All(s => s.shape < CliffStones.RoundFrom));
+    }
+
+    [Test]
+    public void NoneShutsALedgeOrACleft()
+    {
+        var of = Made(true);
+        var all = Middling(of, out var great).Concat(great).ToList();
+        int asked = 0;
+        foreach (var s in all)
+        {
+            float y = HeapBlocks.Floor(of, s.at.x, s.at.z), round = 0.8f * s.size + 0.7f;
+            bool Wall(float dx, float dz) => of.TopAt(s.at.x + dx, s.at.z + dz, y + 2.4f) > y + 1.5f;
+            if (Wall(round, 0f) && Wall(-round, 0f) || Wall(0f, round) && Wall(0f, -round)) asked++;
+        }
+        TestContext.Out.WriteLine($"{all.Count} blocks, {asked} between two walls");
+        Assert.That(asked, Is.LessThanOrEqualTo(all.Count / 200));
+    }
+
+    [Test]
+    public void TheValleysFileWithHeapsIsItsRockAsItIsMadeNow()
+    {
+        const string Again = "rock-heaps.bin is old: dotnet run --project core/Experiments/E1770 -c Release -- worn-rock unity/Assets/StreamingAssets/ValleyIsle -real-heaps";
+        string folder = IsleFileGroundTests.Folder();
+        var given = Given.GetValue(null);
+        Given.SetValue(null, new[] { HeapsSwitch.Asked });
+        try
+        {
+            var world = new IslandWorld();
+            ValleyIsleDress.HandIn(world, folder, true, true, ValleyRock.Broken);
+            var plan = world.Valley(1);
+            int n = plan.GridPoints(out float step);
+            var heights = new float[n * n];
+            for (int k = 0; k < heights.Length; k++) heights[k] = plan.made.Shape(new Vector2(k % n * step - plan.half, k / n * step - plan.half), out _, out _, out _);
+            var asked = WornValleyCliffs.For(plan, new(), new(), heights, n, step);
+            var kept = WornRockKept.Read(Path.Combine(folder, WornRockKept.Now), heights, asked.kept.Count);
+            Assert.That(kept, Is.Not.Null, Again);
+            Assert.That(Path.GetFileName(asked.workedFile), Is.EqualTo(WornRockKept.WithHeaps));
+            BrokenCliffs Rock(RockWorked from) => new(heights, n, step, plan.half, asked.seed, WallSets.Of(Path.Combine(folder, "../Cliffs"), asked.rock), asked.kept, default, asked.page, asked.wet, from, asked.leaves, closes: asked.closes, rounds: asked.choked, aslant: asked.aslant);
+            BrokenCliffs made = Rock(null), read = Rock(kept);
+            made.LookAgain();
+            var worked = made.Worked();
+            Assert.That(read.hole, Is.EqualTo(made.hole), Again);
+            Assert.That(kept.fell, Is.EqualTo(worked.fell), Again);
+            Assert.That(kept.blocks, Is.EqualTo(worked.blocks), Again);
+            Assert.That(kept.chokes, Is.EqualTo(worked.chokes), Again);
+            Assert.That(kept.wedges, Is.EqualTo(worked.wedges), Again);
+        }
+        finally { Given.SetValue(null, given); }
     }
 
     [Test]

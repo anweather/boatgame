@@ -26,7 +26,7 @@ public readonly struct CliffStone
 public static class CliffStones
 {
     public const float Square = 3.4f, Small = 0.68f, Room = 1.1f, Solid = 0.45f, Out = 20f, Inside = 0.07f, Buried = 0.95f, Bedded = 0.13f, Lattice = 0.5f, Step = 0.7f, Sinks = 0.09f, SinksSmall = 0.04f, SinksInLayers = 0.18f, HalfSunk = 0.6f, SinksInHeap = 0.16f, LiesFlat = 0.84f, Between = 0.3f, BetweenColumns = 0.36f, BetweenSmall = 0.18f, NoBed = 100f, MostSlope = 1.1f, MostSlopeOfHeap = 1.4f;
-    const int Tries = 8, MostGravel = 85, MostGravelOnHeaps = 170;
+    const int Tries = 8, MostGravel = 85, MostGravelOnHeaps = 90;
     public const int PlainFrom = Shapes + Drums, BlockFrom = PlainFrom + Plain, Blocks = 10, ChipFrom = BlockFrom + Blocks, Chips = 6, RoundFrom = ChipFrom + Chips, Rounds = 6;
     const int Salt = 16650, Shapes = 14, Drums = 4, Plain = 8, PlainCuts = 2;
 
@@ -59,7 +59,7 @@ public static class CliffStones
                 rock = rock.Under(new RockCut(n, n.z > 0.5f ? half * 0.86f : Round * (0.88f + 0.03f * k))) ?? rock;
             all[Shapes + k] = rock;
         }
-        for (int k = BlockFrom; k < all.Length; k++) all[k] = k < ChipFrom ? Broken(k, 4) : k < RoundFrom ? Broken(k, 1) : Rolled(k);
+        for (int k = BlockFrom; k < all.Length; k++) all[k] = k < ChipFrom ? Broken(k, 3) : k < RoundFrom ? Broken(k, 1) : Rolled(k);
         return all;
     }
 
@@ -155,7 +155,7 @@ public static class CliffStones
 
     static CliffStone Laid(BrokenCliffs of, int i, int j)
     {
-        if (!Lies(of, i, j, false, out var at, out float size) || Crowded(of, i, j, at, size)) return default;
+        if (!Lies(of, i, j, false, out var at, out float size) || Crowded(of, i, j, at, size) || of.stoned && HeapBlocks.Shuts(of, at.x, at.z, at.y - 0.1f * size, size)) return default;
         var tops = new Dictionary<(int, int), float>();
         float from = at.y + size;
         float Top(int x, int z)

@@ -5,10 +5,12 @@ using UnityEngine;
 
 public static class WornRockKept
 {
-    public const string Name = "rock.bin";
+    public const string Name = "rock.bin", WithHeaps = "rock-heaps.bin";
     public const int Every = 61;
     public const float Within = 0.03f;
     const int Mark = 0x1772;
+
+    public static string Now => HeapsSwitch.On ? WithHeaps : Name;
 
     public static RockWorked Read(string file, float[] heights, int spared) => file != null && File.Exists(file) ? Of(File.ReadAllBytes(file), heights, spared) : null;
 

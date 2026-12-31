@@ -29,6 +29,7 @@ public sealed partial class CliffPiece
     public const float Crease = 0.8f, CreaseWorn = 0.6f;
     const float Crumb = 3f, OnAnEdge = 0.2f, NookLies = 0.82f, LipLies = 0.65f;
     const int Aged = 9;
+    const float ShardWide = 1.4f;
     static readonly float[] Slack = { 0.45f, 0.16f, 0.06f, 0.025f };
     static readonly float[] WornSlack = { 0.6f, 0.22f, 0.09f, 0.04f };
 
@@ -62,6 +63,7 @@ public sealed partial class CliffPiece
         light.Down((of.shut ? WornSlack[key.level] : Slack[key.level]) * (of.layers?.page.masses?.slack ?? 1f));
         if (of.Faced) light.Crumbs(Crumb * key.Cell);
         var (some, own) = light.Now(out var from);
+        if (of.Faced && of.stoned && key.level >= CliffKey.Near) SkinShards.Flatten(some, own, Edge(own, some.Length), ShardWide * key.Cell);
         var faces = new StoneFace[from.Length];
         for (int k = 0; k < from.Length; k++) faces[k] = skin.faces[from[k]];
         if (of.layers != null && of.layers.page.turfToTheRim) RimTurf.EndAtTheRim(of, some, own, faces, 0.25f + 0.15f * key.Cell);
@@ -218,7 +220,7 @@ public sealed partial class CliffPiece
     }
 
     public static readonly float[] StonesFrom = { 1.6f, 0.9f, 0f, 0.22f };
-    public static readonly float[] HeapStonesFrom = { 1.7f, 1.1f, 0.46f, 0.15f };
+    public static readonly float[] HeapStonesFrom = { 2f, 1.5f, 0.76f, 0.24f };
 
     public static List<CliffStone> StonesDrawn(BrokenCliffs of, CliffKey key, Vector3[] at, int[] tris)
     {

@@ -1,11 +1,11 @@
-// The blocks of a heap under a broken cliff (692, -real-heaps): how many lie where and how large, by the seed: a few great ones far out, many middling ones between, small ones high up against the wall, all fewer where the heap is old and grown; at the sea's foot they are rounded. Middling ones lie on the heap itself, on their flat side and a third sunk; none stands on what a way keeps clear.
+// The blocks of a heap under a broken cliff (692, -real-heaps): how many lie where and how large, by the seed: a few great ones far out, many middling ones between, small ones high up against the wall, all fewer where the heap is old and grown, and none where it would shut a ledge or a cleft to whoever walks there (Shuts); at the sea's foot they are rounded. Middling ones lie on the heap itself, on their flat side and a third sunk; none stands on what a way keeps clear.
 using System.Collections.Generic;
 using UnityEngine;
 
 public static class HeapBlocks
 {
     public const float Square = 1.08f, GreatFrom = 0.95f, MostGreat = 0.46f, LeastSize = 0.28f, MostSize = 0.92f, RoundUnder = 2.1f;
-    const float WallSteep = 1.15f, Flush = 0.6f, WallNear = 1.2f, Apart = 0.5f, Sunk = 0.27f, TipsLeast = 0.16f, ShoreWide = 12f, BesideWays = 0.4f, SlopeOver = 0.5f;
+    const float WallSteep = 1.15f, Flush = 0.6f, WallNear = 1.2f, Apart = 0.5f, Sunk = 0.27f, TipsLeast = 0.16f, ShoreWide = 12f, BesideWays = 0.4f, BodyWide = 0.7f, TooHigh = 1.2f, SlopeOver = 0.5f;
     const int Salt = 16920;
 
     static readonly Vector2[] ways = { new(1f, 0f), new(0.7f, 0.7f), new(0f, 1f), new(-0.7f, 0.7f), new(-1f, 0f), new(-0.7f, -0.7f), new(0f, -1f), new(0.7f, -0.7f) };
@@ -67,7 +67,20 @@ public static class HeapBlocks
         if (!Middling(of, i, j, out float x, out float z, out float y, out float size)) return default;
         float Bed(float px, float pz) => Floor(of, px, pz);
         float r = SlopeOver * size, alongX = (Bed(x + r, z) - Bed(x - r, z)) / (2f * r), alongZ = (Bed(x, z + r) - Bed(x, z - r)) / (2f * r);
-        return alongX * alongX + alongZ * alongZ > CliffStones.MostSlopeOfHeap * CliffStones.MostSlopeOfHeap ? default : Lying(of.seed, i, j, new Vector3(x, y, z), alongX, alongZ, size, of.scars.Heaped(x, z));
+        return alongX * alongX + alongZ * alongZ > CliffStones.MostSlopeOfHeap * CliffStones.MostSlopeOfHeap || Shuts(of, x, z, y, size) ? default : Lying(of.seed, i, j, new Vector3(x, y, z), alongX, alongZ, size, of.scars.Heaped(x, z));
+    }
+
+    public static bool Shuts(BrokenCliffs of, float x, float z, float y, float size)
+    {
+        float round = 0.8f * size + BodyWide;
+        int walls = 0, drops = 0;
+        for (int k = 0; k < ways.Length; k++)
+        {
+            float top = of.TopAt(x + round * ways[k].x, z + round * ways[k].y, y + TooHigh);
+            if (top > y + 0.9f * TooHigh) walls |= 1 << k;
+            if (top < y - TooHigh) drops++;
+        }
+        return walls != 0 && drops > 0 || (walls & walls >> ways.Length / 2) != 0;
     }
 
     static bool Crowded(BrokenCliffs of, int i, int j, in CliffStone s)

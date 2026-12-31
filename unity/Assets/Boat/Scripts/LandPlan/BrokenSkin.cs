@@ -377,7 +377,7 @@ public sealed partial class BrokenSkin
             n = of.HeapSlope(hit.x, hit.z, way, out var stone, out bool old);
             face.tone = stone.tone;
             face.young = (byte)(old || of.stoned ? 0 : 1 + (stone.stone & 3));
-            face.grit = of.stoned && n.y > GritLies;
+            face.grit = of.stoned && n.y > (of.Faced ? GritBanks : GritLies);
             face.fresh = of.scars.Heaped(hit.x, hit.z);
             return;
         }
@@ -480,7 +480,7 @@ public sealed partial class BrokenSkin
         n = of.WornSlope(inside, inward);
     }
 
-    const float RimDeep = 1.8f, GritLies = 0.66f;
+    const float RimDeep = 1.8f, GritLies = 0.62f, GritBanks = 0.3f;
 
     static bool Parted(in BrokenCliffs.Place a, in BrokenCliffs.Place b)
     {

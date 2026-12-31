@@ -1,4 +1,4 @@
-// The heaps under the broken cliffs looked at without drawing them (692): `e692 <world>/<place> <what> + <what> ...`: `map <x> <z> <half> <file.ppm>` paints what each square of ground is from above (green the ground, brown the heap, grey the rock, white a great block, yellow a middling one, red what a way keeps clear), `count <x> <z> <half>` says triangles by fineness and how long they take, before and with -real-heaps, `at <x>:<z> ...` what stands at a place, `feet <how many> <metres>` the bench's eyes so far before the widest heaps.
+// The heaps under the broken cliffs looked at without drawing them (692): `e692 <world>/<place> <what> + <what> ...`: `map <x> <z> <half> <file.ppm>` paints what each square of ground is from above (green the ground, brown the heap, grey the rock, white a great block, yellow a middling one, red what a way keeps clear), `count <x> <z> <half>` says triangles by fineness, before and with -real-heaps, `at <x>:<z> ...` what stands at a place, `ray <eye> <looks at> <field of view> <across>:<down> ...` which triangle a dot of the bench's picture is, `feet <how many> <metres>` the bench's eyes so far before the widest heaps.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -23,8 +23,45 @@ public static class Program
             if (a[0] == "map") Map(Rock(world, w[1], true), N(1), N(2), N(3), a[4]);
             if (a[0] == "feet") Feet(Rock(world, w[1], true), int.Parse(a[1]), N(2));
             if (a[0] == "at") foreach (string one in a.Skip(1)) At(Rock(world, w[1], true), one);
+            if (a[0] == "ray") foreach (string dot in a.Skip(4)) Ray(Rock(world, w[1], true), a[1], a[2], N(3), dot);
             if (a[0] == "count")
                 foreach (bool heaps in new[] { false, true }) Count(Rock(world, w[1], heaps), heaps, N(1), N(2), N(3));
+        }
+    }
+
+    static Vector3 Three(string said) => said.Split(':').Select(float.Parse).ToArray() is var v ? new Vector3(v[0], v[1], v[2]) : default;
+
+    static void Ray(BrokenCliffs of, string from, string to, float fov, string dot)
+    {
+        Vector3 eye = Three(from), ahead = (Three(to) - eye).normalized, right = Vector3.Cross(Vector3.up, ahead).normalized, up = Vector3.Cross(ahead, right);
+        var d = dot.Split(':').Select(float.Parse).ToArray();
+        float tall = Mathf.Tan(0.5f * fov * Mathf.PI / 180f);
+        var way = (ahead + right * ((2f * d[0] - 1f) * tall * 16f / 9f) + up * ((1f - 2f * d[1]) * tall)).normalized;
+        var open = new CliffOpen(of);
+        foreach (int level in new[] { CliffKey.Near, CliffKey.Finest })
+        {
+            float size = BrokenSkin.Size(CliffKey.CellOf(level)), best = 60f;
+            string said = "nothing";
+            foreach (var (x, y, z) in BrokenSkin.Chunks(of, CliffKey.CellOf(level)))
+            {
+                var key = new CliffKey(level, x, y, z);
+                var off = key.Middle - eye;
+                float along = Vector3.Dot(off, way);
+                if (along < -size || along > 60f || (off - way * along).magnitude > size) continue;
+                var part = CliffPiece.Made(of, open, key).rock;
+                for (int t = 0; t < part.tris.Length; t += 3)
+                {
+                    Vector3 a = part.corners[part.tris[t]].at, b = part.corners[part.tris[t + 1]].at, c = part.corners[part.tris[t + 2]].at, n = Vector3.Cross(b - a, c - a);
+                    float facing = Vector3.Dot(n, way);
+                    if (Mathf.Abs(facing) < 1e-9f) continue;
+                    float far = Vector3.Dot(n, a - eye) / facing;
+                    var p = eye + way * far;
+                    if (far < 0.2f || far >= best || Vector3.Dot(Vector3.Cross(b - a, p - a), n) < 0f || Vector3.Dot(Vector3.Cross(c - b, p - b), n) < 0f || Vector3.Dot(Vector3.Cross(a - c, p - c), n) < 0f) continue;
+                    best = far;
+                    said = $"{of.At(p - n.normalized * (facing < 0f ? 0.15f : -0.15f), new BrokenCliffs.Seen(), out _)} (drawn {of.Drawn(p.x, p.z):0.0}, heap {of.Heap(p.x, p.z):0.0}, kept {of.Spare(p.x, p.z).Holds(p.y):0.00}, wall {of.Wall(p.x, p.z)}), {far:0.0} m off at {p.x:0.0}:{p.y:0.0}:{p.z:0.0}, {(t >= part.curtain ? "hung at an open edge" : "the skin")}, {(facing < 0f ? "front" : "back")}, looks {n.normalized.x:0.0}:{n.normalized.y:0.0}:{n.normalized.z:0.0}, {n.magnitude * 0.5f:0.00} m2, chunk {key}, {Mathf.Min(Mathf.Min((p - key.Lo).x, (p - key.Lo).z), Mathf.Min(size - (p - key.Lo).x, size - (p - key.Lo).z)):0.00} m from its side: {a} {b} {c}";
+                }
+            }
+            Console.WriteLine($"{dot} at {CliffKey.CellOf(level)} m: {said}");
         }
     }
 
@@ -68,10 +105,9 @@ public static class Program
         if (made.TryGetValue(heaps, out var known)) return known;
         var given = (string[])Given.GetValue(null) ?? Array.Empty<string>();
         Given.SetValue(null, given.Where(a => a != HeapsSwitch.Asked).Concat(heaps ? new[] { HeapsSwitch.Asked } : Array.Empty<string>()).ToArray());
-        double from = GameClock.WorkerSeconds;
         var rock = HeldIsland.Raised(HeldAsked.Plan(world, place), world).Of<BrokenCliffsStep.Made>().rock;
         if (rock is JoinedRock joined) rock = joined.cliffs;
-        Console.WriteLine($"{place}{(heaps ? " with real heaps" : "")}: made in {GameClock.WorkerSeconds - from:0.0} s");
+        Console.WriteLine($"{place}{(heaps ? " with real heaps" : "")}");
         return made[heaps] = ((IslandCliffs)rock).cliffs;
     }
 
@@ -81,6 +117,9 @@ public static class Program
         float x = v[0], z = v[1], top = of.TopAt(x, z);
         var side = of.At(new Vector3(x, top - 0.1f, z), new BrokenCliffs.Seen(), out _);
         Console.WriteLine($"{where}: drawn {of.Drawn(x, z):0.0}, heap {of.Heap(x, z):0.0}, top {top:0.0} {side}, hole {of.InHole(x, z)}, wall {of.Wall(x, z)}, kept {of.Spare(x, z).Holds(top):0.00}");
+        var great = CliffStones.Near(of, x - 5f, z - 5f, x + 5f, z + 5f);
+        foreach (var s in great.Concat(HeapBlocks.Near(of, x - 3f, z - 3f, x + 3f, z + 3f, great))) Console.WriteLine($"  a block of {s.size:0.00} at {s.at.x:0.0}:{s.at.y:0.0}:{s.at.z:0.0}, shape {s.shape}, {new Vector2(s.at.x - x, s.at.z - z).magnitude:0.0} m off");
+        for (int j = -4; j <= 4; j++) Console.WriteLine("  " + string.Join(" ", Enumerable.Range(-4, 9).Select(i => $"{of.TopAt(x + 0.5f * i, z - 0.5f * j),6:0.0}")));
     }
 
     static void Map(BrokenCliffs of, float cx, float cz, float half, string file)
@@ -118,8 +157,7 @@ public static class Program
         {
             float size = BrokenSkin.Size(CliffKey.CellOf(level));
             var some = BrokenSkin.Chunks(of, CliffKey.CellOf(level)).Where(c => Mathf.Abs((c.x + 0.5f) * size - cx) < half + 0.5f * size && Mathf.Abs((c.z + 0.5f) * size - cz) < half + 0.5f * size).ToList();
-            double from = GameClock.WorkerSeconds;
-            long all = 0, stones = 0, blocks = 0;
+                long all = 0, stones = 0, blocks = 0;
             foreach (var (x, y, z) in some)
             {
                 var key = new CliffKey(level, x, y, z);
@@ -129,7 +167,8 @@ public static class Program
                 stones += laid.Sum(s => CliffSolid.Shape(s.shape).tris.Length / 3);
                 blocks += laid.Count;
             }
-            Console.WriteLine($"{(heaps ? "now   " : "before")} {CliffKey.CellOf(level):0.0} m: {some.Count} pieces, {all} triangles, {stones} of them in {blocks} stones, {GameClock.WorkerSeconds - from:0.0} s");
+            long shards = some.Take(80).Sum(c => CliffPiece.Skin(of, new CliffKey(level, c.x, c.y, c.z), out _) is var s ? (long)SkinShards.Count(s.at, s.tris, 1.4f * CliffKey.CellOf(level)) : 0L);
+            Console.WriteLine($"{(heaps ? "now   " : "before")} {CliffKey.CellOf(level):0.0} m: {some.Count} pieces, {all} triangles, {stones} of them in {blocks} stones, {shards} shards in the first 80");
         }
     }
 }
