@@ -56,6 +56,19 @@ public class StairRoomsTests
     }
 
     [Test]
+    public void MostLongStairsHaveALandingToRestOnAndNoneRunsStraightFurtherThanItMust()
+    {
+        var long_ = Stairs.Where(s => Mathf.Abs(s.line[0].y - s.line[^1].y) > 8f).ToList();
+        int rested = long_.Count(s => Enumerable.Range(2, s.line.Count - 3).Count(k => Mathf.Abs(s.line[k].y - s.line[k - 1].y) < 0.01f && (s.Flat(k) - s.Flat(k - 1)).magnitude > StairBends.LandingLong * 0.9f && Climbed(s, 1, k) > 2f && Climbed(s, k, s.line.Count - 1) > 2f) > 0);
+        Assert.That(long_.Count, Is.GreaterThan(8));
+        Assert.That(rested, Is.GreaterThanOrEqualTo(long_.Count * 0.6f), $"{rested} of {long_.Count}");
+        foreach (var s in Stairs)
+            for (int k = 1; k < s.line.Count; k++) Assert.That(Mathf.Abs(s.line[k].y - s.line[k - 1].y), Is.LessThan((s.Flat(k) - s.Flat(k - 1)).magnitude * 0.8f), s.name);
+    }
+
+    static float Climbed(FreshWay s, int from, int to) => Mathf.Abs(s.line[from].y - s.line[to].y);
+
+    [Test]
     public void NoGalleryIsCutOff() => Assert.That(City.streets.Pieces().Distinct().Count(), Is.EqualTo(1));
 
     [Test]

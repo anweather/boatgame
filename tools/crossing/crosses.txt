@@ -393,6 +393,7 @@ City/Look/CityBlockSkin.cs
 City/Look/CityDoorSteps.cs
 City/Look/CityMarketPlace.cs
 City/Look/CityUnderfoot.cs
+City/Look/HewnStairs.cs
 City/Look/KitDoorstep.cs
 City/Look/KitOnGround.cs
 City/Look/RainCover.cs
@@ -573,6 +574,7 @@ FreshCity/PanWork.cs
 FreshCity/PierLamps.cs
 FreshCity/RibRows.cs
 FreshCity/SideStreets.cs
+FreshCity/StairBends.cs
 FreshCity/StairLandings.cs
 FreshCity/StairRooms.cs
 FreshCity/Stairways.cs

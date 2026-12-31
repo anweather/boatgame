@@ -1992,6 +1992,7 @@
     <GameModuleFile Include="$(Game)FreshCity/RecipeText.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/RibRows.cs"                                 Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/SideStreets.cs"                             Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/StairBends.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/StairLandings.cs"                           Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/StairRooms.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/Stairways.cs"                               Module="freshcity" />
@@ -3106,6 +3107,7 @@
     <GameModuleFile Include="$(Game)City/Look/EarthworksLaid.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Look/GirthRopes.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Look/GreatBones.cs"                              Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/HewnStairs.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Look/KitDoorstep.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Look/KitOnGround.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Look/PavedStreets.cs"                            Module="city" />
