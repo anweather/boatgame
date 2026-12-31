@@ -125,12 +125,7 @@ export class LongMast {
   }
 
   walksRound(dt, [x, z]) {
-    const { voyage: v } = this;
-    this.stuck = this.wasAt && far(this.wasAt, this.at) < 0.35 * dt ? (this.stuck ?? 0) + dt : Math.max(0, (this.stuck ?? 0) - dt * 0.4);
-    this.wasAt = this.at;
-    const [a, b] = this.at, aside = this.stuck > 0.4 ? 1.35 * (Math.floor(this.walking / 4) % 2 ? 1 : -1) : 0, on = Math.atan2(x - a, z - b) + aside;
-    v.facesBy(a + Math.sin(on) * 5, b + Math.cos(on) * 5);
-    v.walksOn();
+    this.voyage.walksTo([x, z], dt);
   }
 
   get ready() {

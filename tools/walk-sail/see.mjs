@@ -75,7 +75,8 @@ async function steps(context) {
 
 export const helm = (to) => {
   const { voyage: v } = window.walk;
-  if (!v?.row || !v.mine.oar && !v.mine.sheet) return;
+  if (!v?.row) return;
+  if (!v.mine.oar && !v.mine.sheet) return void ['KeyD', 'KeyA', 'KeyW', 'KeyS'].forEach((k) => v.keys.delete(k));
   const d = v.row, { crossing, keys } = v, home = crossing.home.dockHead, [sx, sz] = crossing.home.seaWay, cay = crossing.told.slice(10, 12), far = Math.hypot(home[0] - d[0], home[1] - d[2]), mark = to === 'cay' ? cay : far > 60 ? [home[0] + sx * 14, home[1] + sz * 14] : [home[0] + sx * 3.4, home[1] + sz * 3.4], q = d.subarray(3, 7), fx = 2 * (q[0] * q[2] + q[1] * q[3]), fz = 1 - 2 * (q[0] * q[0] + q[1] * q[1]);
   const going = Math.hypot(d[7], d[9]) > 0.6 ? Math.atan2(d[7], d[9]) : Math.atan2(fx, fz), want = Math.atan2(mark[0] - d[0], mark[1] - d[2]), off = (Math.atan2(Math.sin(want - going), Math.cos(want - going)) * 180) / Math.PI, wants = Math.max(-30, Math.min(30, off * 0.9 - d[28] * 45)), { oar, sheet } = v.mine;
   for (const [k, on] of [['KeyD', oar && wants - d[16] > 3], ['KeyA', oar && wants - d[16] < -3], ['KeyW', sheet && d[29] - d[17] > 4], ['KeyS', sheet && d[29] - d[17] < -4]]) on ? keys.add(k) : keys.delete(k);

@@ -448,8 +448,8 @@ export class Morning {
       return { q, at: [q[0], q[1], q[2]], way: line[4].map((v, k) => (v - line[2][k]) / 1.9), foot, state: beach.said[i * 9 + 7], mast: x.kind === 2 };
     }) });
     const v = beach.on, shown = beach.looked >= 0 || (this.carries && beach.lays), gaps = [];
-    this.placeAt = shown && this.carries ? this.screen([v.x, v.y, v.z]) : null;
-    this.ring.on(shown ? this.screen([v.x, v.y, v.z]) : null, this.carries ? (Mended && this.touch ? 'puts' : 'plus') : Mended && !beach.hand.Knows ? (this.touch ? 'finger' : 'mouse') : null);
+    this.placeAt = shown && this.carries ? this.kept(this.screen([v.x, v.y, v.z], true)) : null;
+    this.ring.on(this.placeAt ?? (shown ? this.screen([v.x, v.y, v.z]) : null), this.carries ? (Mended && this.touch ? 'puts' : 'plus') : Mended && !beach.hand.Knows ? (this.touch ? 'finger' : 'mouse') : null);
     const missing = beach.ShowsGaps(this.body.at[0], this.body.at[2]);
     Object.assign(this.seen, { ghosts: Mended && missing, now: this.gone });
     if (missing && !Mended)

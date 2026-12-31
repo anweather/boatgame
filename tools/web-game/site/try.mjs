@@ -32,19 +32,22 @@ const lays = (p, kind) => p.evaluate((k) => {
   const { beach } = window.walk.voyage.morning, i = beach.things.findIndex((x) => x.kind === k && !x.laid);
   return beach.raft.Lay(k) && (beach.things[i].laid = true);
 }, kind);
-const takesHer = (p, off = null) => p.evaluate(([h, off]) => {
-  const { voyage: v } = window.walk;
-  if (v.on !== 'raft') v.boards(v.pose.out([0.3, 0.02, -1.3]), [0.3, 0.02, -1.3]);
-  Object.assign(v, { climb: null, local: [0.3, 0.02, -1.3] });
-  if (!v.works) v.uses();
-  if (off) {
-    const { crossing: { home: { dockHead: [hx, hz] }, told } } = v, k = off / Math.hypot(told[10] - hx, told[11] - hz);
-    v.worker.postMessage({ puts: [hx + (told[10] - hx) * k, hz + (told[11] - hz) * k, told[12]] });
-  }
-  const by = new Function(`return (${h})`)();
-  clearInterval(window.steering);
-  window.steering = setInterval(() => by('home'), 50);
-}, [helm.toString(), off]);
+const takesHer = async (p, off = null) => {
+  await p.evaluate((h) => {
+    const { voyage: v } = window.walk;
+    if (v.on !== 'raft') v.boards(v.pose.out([0.3, 0.02, -1.3]), [0.3, 0.02, -1.3]);
+    Object.assign(v, { climb: null, local: [0.3, 0.02, -1.3] });
+    if (!v.works) v.uses();
+    const by = new Function(`return (${h})`)();
+    clearInterval(window.steering);
+    window.steering = setInterval(() => by('home'), 50);
+  }, helm.toString());
+  if (off) await putsOff(p, off);
+};
+const putsOff = (p, off) => p.evaluate((off) => {
+  const { voyage: v } = window.walk, { crossing: { home: { dockHead: [hx, hz] }, told } } = v, k = off / Math.hypot(told[10] - hx, told[11] - hz);
+  v.worker.postMessage({ puts: [hx + (told[10] - hx) * k, hz + (told[11] - hz) * k, told[12]] });
+}, off);
 const lets = (p) => p.evaluate(() => (clearInterval(window.steering), window.walk.voyage.keys.clear(), window.walk.voyage.works && window.walk.voyage.uses()));
 
 async function beach() {
@@ -219,6 +222,10 @@ async function land() {
   await wait(1500);
   await looks(ben, 0, -0.1);
   await shots('1-mast', ann, ben);
+  await lets(ann);
+  await putsOff(ann, 110);
+  await wait(1500);
+  holds('with the mast gone both are still aboard', (await facts(ann)).on === 'raft' && (await facts(ben)).on === 'raft');
   const was = (await facts(ann)).her;
   await ben.evaluate(() => {
     const { voyage: v, state } = window.walk, [hx, hz] = v.crossing.home.dockHead;
@@ -234,16 +241,28 @@ async function land() {
   await shots('2-rowed', ann, ben);
   const is = (await facts(ann)).her;
   holds('the friend rows her, whoever has the word', Math.hypot(is[0] - was[0], is[1] - was[1]) > 3, `${Math.hypot(is[0] - was[0], is[1] - was[1]).toFixed(1)} m in 7 s`);
+  await ben.evaluate(() => {
+    const { voyage: v } = window.walk;
+    window.fell = new Promise((r) => {
+      const looks = () => {
+        const [f] = v.swimmers(), p = f && v.pose.in(f.at);
+        if (p) r(Math.hypot(p[0], p[2]));
+        else requestAnimationFrame(looks);
+      };
+      looks();
+    });
+  });
   await ann.evaluate(() => {
     const { voyage: v } = window.walk;
     v.falls(-1, 0);
   });
-  await until(ben, () => window.walk.voyage.swimmers().length > 0, null, 5000);
+  const fell = await ben.evaluate(() => Promise.race([window.fell, new Promise((r) => setTimeout(r, 5000, 99))]));
   await ben.evaluate(() => (clearInterval(window.steering), (window.walk.voyage.morning.pulls = null)));
   await ben.touchscreen.tap(195, 380);
   await wait(300);
   await shots('2-reaches', ann, ben);
-  holds('she falls in while he rows, and one tap on the picture gets her out, where she has not found the bottom herself', await until(ann, () => window.walk.voyage.on !== 'sea', null, 6000), await ann.evaluate(() => window.walk.voyage.on ?? 'on her feet'));
+  holds('she falls in while he rows, and he sees her beside the raft from the first moment', fell < 4, `${fell.toFixed(1)} m`);
+  holds('one tap on the picture gets her out and aboard', await until(ann, () => window.walk.voyage.on === 'raft', null, 9000), await ann.evaluate(() => window.walk.voyage.on ?? 'on her feet'));
   await ben.evaluate(() => window.walk.voyage.morning.lets());
   await lets(ann);
   for (const p of [ann, ben]) await p.evaluate(() => {

@@ -18,6 +18,7 @@ import { Guest } from './guest.js';
 import { Thumbs } from './thumbs.js';
 import { Veil } from './veil.js';
 import { Who } from './friends.js';
+import { WayRound } from './wayround.js';
 import { AtTheOar, believedAtSea, Mate, Other, Rooms, said, Sits, Stands } from './mates.js';
 import { Morning } from './morning.js';
 import { dayAt } from './day.js';
@@ -78,7 +79,7 @@ export class Voyage {
 
   constructor(page) {
     Object.assign(this, {
-      page, places: {}, on: null, local: [0, Level, 0], sea: null, keys: page.state.keys, thumbs: new Thumbs(!!globalThis.oarStays, (thumb, oar) => OarInHand$.Push(thumb, oar), (oar, spin, off) => OarInHand$.Trails(oar, spin, off)), heard: new Heard(), drift: new Drift(), guest: new Guest(), crew: Crew$.fresh(), fleet: new Map(), others: new Map(), words: [], heights: new Map(), taught: new Set(), hints: [],
+      page, places: {}, on: null, local: [0, Level, 0], sea: null, keys: page.state.keys, thumbs: new Thumbs(!!globalThis.oarStays, (thumb, oar) => OarInHand$.Push(thumb, oar), (oar, spin, off) => OarInHand$.Trails(oar, spin, off)), heard: new Heard(), drift: new Drift(), round: new WayRound(), guest: new Guest(), crew: Crew$.fresh(), fleet: new Map(), others: new Map(), words: [], heights: new Map(), taught: new Set(), hints: [],
       me: 1 + Math.floor(Math.random() * (2 ** 31 - 2)), raft: 0, touched: false, works: false, how: Stands, sits: 0, lean: 0, leant: 0, held: 0, climb: null, stood: null, pulls: 0, pullsTill: 0, taps: new Map(), castsAt: 0, clock: 0, owes: 0, waits: true, sheeted: false, spent: 0, late: 0, sound: null, told_: -9, term: 0, arrived: false, course: 0,
     });
     this.crew.me = this.me;
@@ -915,6 +916,15 @@ export class Voyage {
     state.yaw += around(Math.atan2(x - a, z - b) - state.yaw) * (1 - Math.exp(-this.real * quick));
   }
 
+  walksTo(to, dt = this.real) {
+    const { solid, drawn } = this.here, firm = (x, z) => {
+      for (const c of solid.near(x, z, 2)) if (!c.solid) drawn.near(c, solid);
+    };
+    const by = this.round.next(this.page.body(), firm, to, dt);
+    if (by) this.facesBy(...by);
+    this.walksOn(!!by);
+  }
+
   walksOn(on = true) {
     const { state } = this.page;
     if (on) state.stick = { id: OwnThumb, x0: 0, y0: 0, x: 0, y: -60 };
@@ -934,6 +944,7 @@ export class Voyage {
       return;
     }
     const at = this.on ? this.feet() : this.page.body().at, local = this.pose.in(at), to = this.pose.out([Math.max(-0.7, Math.min(0.7, local[0])), 0, Math.max(-1.4, Math.min(1.4, local[2]))]);
+    if (!this.on) return this.walksTo([to[0], to[2]]);
     this.facesBy(to[0], to[2]);
     this.walksOn();
   }

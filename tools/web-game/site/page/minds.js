@@ -413,11 +413,7 @@ export class Minds {
       else if (far < Near) this.begins(g.id);
       return;
     }
-    g.stuck = g.was && flatFar(g.was, at) < 0.35 * dt ? (g.stuck ?? 0) + dt : Math.max(0, (g.stuck ?? 0) - dt * 0.4);
-    g.was = [...at];
-    const aside = g.stuck > 0.4 ? 1.35 * (Math.floor(g.for / 3) % 2 ? 1 : -1) : 0, on = Math.atan2(spot[0] - at[0], spot.at(-1) - at[2]) + aside;
-    v.facesBy(at[0] + Math.sin(on) * 5, at[2] + Math.cos(on) * 5);
-    v.walksOn();
+    v.walksTo([spot[0], spot.at(-1)], dt);
   }
 
   turnsTo(dt) {
