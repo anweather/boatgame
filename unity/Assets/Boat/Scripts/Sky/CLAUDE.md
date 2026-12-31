@@ -154,7 +154,8 @@ surface or the air's sums (it writes the air's inputs, `Boat.Air` sums them).
   (60 of them, 2.1 s in the core, on a leap to the far run's storm), so the sky's fog, its wall's watch and samples and
   the dock's bell (`FogAt`) ask `Fog.Ahead.Ready` first (`Sky.FogKnown`) and keep what they had (the bell: no fog) until
   the worker has planned them; the scripted clock and the Editor still ask at once. `core/Tests.Sky/FogLeapTests.cs`.
-  Left: `WeatherAhead.At` (the keeper's watch for rogues at a far crew mate) still plans on the main thread.
+  Since brief 627 nothing asked by the thread that draws plans a bank, a gate or a calm: `PlansAway` (`../../../../docs/weather-and-storms.md`,
+  "No picture waits"); for another hour's rain or storm ask `WeatherAhead.LocalAt`, never `At`.
 - **The weather map is baked on a worker (B488):** every half second `StartRegion` hands `WeatherMapBake` (plain, in the
   core) a copy of the sky's `WeatherCells.Systems` and runs the 128 by 128 bake, the sea's storm bytes and each ceiling
   cell's tops, storms and rain on `Task.Run`; the frame's thread only copies the result into the textures, begins the
