@@ -1,0 +1,24 @@
+{
+ "brief": 680,
+ "branch": "look/deck-holes",
+ "ready": true,
+ "page": null,
+ "look": [
+  "docs/research/looks/deck-holes/before-after.jpg",
+  "docs/research/looks/deck-holes/row-of-24.jpg",
+  "docs/research/looks/deck-holes/one-thing-away.jpg"
+ ],
+ "wrong": [
+  "the hole itself still looks cut out of paper, with streaks like brush strokes in it: the shape of the clouds, not their light",
+  "the film's step in the sea's shade at 61.98 s was not found; another step of the same kind was mended",
+  "at half cover and a low sun the sky between the clouds is a deeper blue than it was",
+  "a little dearer under a grey low sun: 0.5 % more sums",
+  "only two photographs, both sunsets"
+ ],
+ "next": [
+  "fly up and down past 2,135 m in Unity: the clouds' shadows fade and do not jump",
+  "soften how the torn sheet's thickness is cut, at noon too",
+  "film the way down again with the weather map's landing and the height on each frame"
+ ],
+ "ask": "At half cover and a low sun the sky between the clouds is a deeper blue now. Do you like it, or should it stay greyer as it was?"
+}
