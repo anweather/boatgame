@@ -1,4 +1,4 @@
-// Two phones for two people who cannot hold one: each sees its screen as a picture and does what a file of deeds says, together over the real room server, from the first screen to the question in the village. Time stands still for both while either of them thinks, and passes for both alike; the seconds in between are passed step by step and only the last is drawn. The second phone opens when the first has sent its link, by whatever way it found. Usage: node tools/web-game/site/strangers.mjs <folder> [--site <a made site kept aside, in place of out/>] [--oar stays (the oar that stays where it is left)] [--whole (both begin on their feet beside the whole raft)] [--alone (each plays a game of their own, and the other's time is their own too)] [--minds <folder> (the people with minds are asked there: ../minds/answers.mjs; time stands still for whoever waits longer than a second)] [--home (both begin on home's dock beside the raft with her new mast, somebody there greeted, the long mast laid)] [--been (with it: come home from the town in the caps, so that the wind blows for the mountain)] [--off (with it: both aboard, half way to the Smoking Mountain)] [--ashore (with --off: both on its mole)] (it stays open two hours; an empty file <folder>/stop ends it). Each hand asks by: node tools/web-game/site/strangers.mjs <folder> <1 or 2> '<deed>' and is answered when the time it asked for has passed; see.png in its own folder is its screen. A deed: { "tap": [x, y], "times": 2, "type": "words", "down": { "1": [x, y] }, "move": { "1": [x, y] }, "up": [1], "ms": 1500 }. What was done when is kept in <folder>/story.jsonl.
+// Two phones for two people who cannot hold one: each sees its screen as a picture and does what a file of deeds says, together over the real room server, from the first screen to the question in the village. Time stands still for both while either of them thinks, and passes for both alike; the seconds in between are passed step by step and only the last is drawn. The second phone opens when the first has sent its link, by whatever way it found. Usage: node tools/web-game/site/strangers.mjs <folder> [--site <a made site kept aside, in place of out/>] [--oar stays (the oar that stays where it is left)] [--whole (both begin on their feet beside the whole raft)] [--alone (each plays a game of their own, and the other's time is their own too)] [--minds <folder> (the people with minds are asked there: ../minds/answers.mjs; time stands still for whoever waits longer than a second)] [--home (both begin on home's dock beside the raft with her new mast, somebody there greeted, the long mast laid)] [--been (with it: come home from the town in the caps, so that the wind blows for the mountain)] [--off (with it: both aboard, half way to the Smoking Mountain)] [--ashore (with --off: both on its mole)] [--caps (with --off: to the town in the caps instead, with Rar aboard, and Zer has told whose the amber lantern is)] (it stays open two hours; an empty file <folder>/stop ends it). Each hand asks by: node tools/web-game/site/strangers.mjs <folder> <1 or 2> '<deed>' and is answered when the time it asked for has passed; see.png in its own folder is its screen. A deed: { "tap": [x, y], "times": 2, "type": "words", "down": { "1": [x, y] }, "move": { "1": [x, y] }, "up": [1], "ms": 1500 }. What was done when is kept in <folder>/story.jsonl.
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
@@ -175,13 +175,19 @@ class Phone {
     }, [first, args.includes('--been') ? 4 : 1]);
     for (let i = 0; i < 60 && (await this.page.evaluate(() => window.walk.key !== 'home-village' || !window.walk.life || !window.walk.voyage.posts)); i++) await steps(10), await wait(200);
     if (args.includes('--off')) {
-      await this.page.evaluate(() => {
-        const { voyage: v } = window.walk, h = v.crossing.home.dockHead, m = v.headOf('cone-landing');
+      const to = args.includes('--caps') ? 'cap-landing' : 'cone-landing';
+      await this.page.evaluate(([to, along]) => {
+        const { voyage: v } = window.walk, h = v.crossing.home.dockHead, m = v.headOf(to);
+        window.walk.state.pitch = 0;
         v.mast.done = true;
         v.words.length = 0;
-        v.worker.postMessage({ leg: 4, castOff: true, puts: [...h.map((x, i) => x + (m[i] - x) * 0.55), 160] });
-      });
-      for (let i = 0; i < 80 && (await this.page.evaluate(() => window.walk.key !== 'cone-landing' || !window.walk.life)); i++) await steps(6), await wait(250);
+        v.worker.postMessage({ leg: 4, castOff: true, puts: [...h.map((x, i) => x + (m[i] - x) * 0.55), (Math.atan2(m[0] - h[0], m[1] - h[1]) * 180) / Math.PI] });
+        if (!along || !v.minds?.hand) return;
+        for (const row of [['zer', 'met', ''], ['zer', 'granted', 'company'], ['zer', 'heard', 'zers'], ['rar', 'met', ''], ['rar', 'granted', 'verse']]) v.minds.adds(...row);
+        v.minds.hand.keeps(3, v.me);
+        v.minds.hand.boards();
+      }, [to, args.includes('--caps') && first]);
+      for (let i = 0; i < 80 && (await this.page.evaluate((to) => window.walk.key !== to || !window.walk.life, to)); i++) await steps(6), await wait(250);
       if (args.includes('--ashore')) await this.page.evaluate((first) => {
         const { voyage: v, state } = window.walk, h = v.crossing.home.dockHead, m = v.headOf('cone-landing'), { body } = v.here;
         v.worker.postMessage({ puts: [...h.map((x, i) => x + (m[i] - x) * 0.985), 160] });

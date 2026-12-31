@@ -30,7 +30,7 @@ export class Hand {
   }
 
   get taken() {
-    return !!this.with && !this.comes;
+    return !!this.with && !this.comes && !!this.voyage.minds.keeping?.others().some((o) => o.me === this.with);
   }
 
   get hasHer() {

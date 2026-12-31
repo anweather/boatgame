@@ -34,7 +34,7 @@ export function dealt(m, world) {
   if (!crew) return out;
   if (m.near?.includes('line') && !m.afloat) put('haul', 'line', 'haul the lantern line down at its post');
   if (m.near?.includes('fire') && !m.afloat) put('haul', 'fire', 'work the bellows of the small furnace, while the player blows glass at its mouth');
-  if (m.afloat && m.sail === 'up') put('row', 'oar', 'take the steering oar and steer');
+  if (m.afloat && m.sail !== 'none') put('row', 'oar', 'take the steering oar and steer');
   if (m.afloat && m.sail !== 'up') put('row', 'oars', 'take the oars and row');
   if (!m.afloat && !m.comes && !m.taken) put('come', '', 'come along with the player from now on');
   if (!m.afloat && m.comes) put('stay', '', 'stay here and let the player go on alone');
@@ -52,10 +52,10 @@ export function mayDo(m, world) {
   if (want?.kind === 'held' && m.near?.includes('line')) put('haul', 'line', 'go to the post and hold the lantern line down for you');
   if (crew && !m.afloat && m.comes && m.near?.includes('raft')) put('board', 'raft', 'go aboard the raft with you');
   if (crew && !m.afloat && !m.comes && !m.taken) put('come', '', 'ask you to come along');
-  if ((crew || person.hands) && !m.afloat && m.near?.includes('mast')) put('haul', 'mast', 'take one end of the long mast with you');
+  if ((person.hands || (crew && !m.near?.includes('kas'))) && !m.afloat && m.near?.includes('mast')) put('haul', 'mast', 'take one end of the long mast with you');
   if (crew && !m.afloat && m.near?.includes('line')) put('haul', 'line', 'have you haul the line down, to hang a lantern themselves');
   if (crew && !m.afloat && m.near?.includes('fire')) put('haul', 'fire', 'have you work the bellows, to blow a float of glass themselves');
-  if (crew && m.afloat && m.sail === 'up') put('row', m.steers ? 'back' : 'oar', m.steers ? 'take the steering oar back from you' : 'have you take the steering oar');
+  if (crew && m.afloat && m.sail !== 'none') put('row', m.steers ? 'back' : 'oar', m.steers ? 'take the steering oar back from you' : 'have you take the steering oar');
   if (!m.afloat && !m.together) put('sit', '', 'sit down with you for a while');
   const said = (m.talk ?? []).map(([, text]) => text.toLowerCase()).join(' ');
   for (const p of m.seen ?? []) if ((crew && m.afloat) || m.chose?.with === p || world.places.get(p)?.called.some((c) => said.includes(c))) put('point', p, `point at ${world.called(p)}`, m.steers && m.to && p !== m.to ? Instead[p] : undefined);

@@ -47,7 +47,7 @@ at the end on the player's own device. What was heard before stays until the vol
 
 ## People with minds
 
-Rar, Sukir, Niloth and Ratasen go by rules and the game is whole with that; nothing is asked of anybody. To put a mind of Claude's behind them, in this folder:
+Rar, Zer, Kas, Niloth and the widow go by rules and the game is whole with that; nothing is asked of anybody. To put a mind of Claude's behind them, in this folder:
 
 ```
 echo "ANTHROPIC_API_KEY=<the key, of a workspace of its own with a spending limit>" >> .env && chmod 600 .env

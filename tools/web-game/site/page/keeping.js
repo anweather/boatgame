@@ -42,6 +42,7 @@ export class Keeping {
     }
     if (told) {
       h.isTold(told);
+      if (told.with === this.voyage.me) return h.keeps(told.term + 1, this.voyage.me);
       const gone = told.raft === 0 && told.with !== told.me && (told.by.on === 'raft' || told.by.place !== this.places(told.place));
       this.left = gone && !this.voyage.on && this.voyage.key === this.places(told.place) ? (this.left ?? 0) + dt : 0;
       if (this.left > Apart && heirOf({ ...told, place: this.places(told.place) }, here)?.me === this.voyage.me) h.keeps(told.term + 1, 0);
@@ -49,7 +50,7 @@ export class Keeping {
     }
     if (h.heard) {
       const { heard } = h;
-      if (heirOf({ ...heard, place: this.places(heard.place) }, here)?.me === this.voyage.me) h.keeps(heard.term + 1, heard.with && this.beside(h) ? this.voyage.me : 0);
+      if (heirOf({ ...heard, place: this.places(heard.place) }, here)?.me === this.voyage.me) h.keeps(heard.term + 1, heard.with && heard.raft && this.beside(h) ? this.voyage.me : heard.with);
       return;
     }
     if (this.clock > (this.voyage.page.together.lobby.size || all.length ? Listens : 0)) h.keeps(1, 0);

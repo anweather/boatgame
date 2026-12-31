@@ -10,6 +10,7 @@ const Small = [['sorry', /\b(sorry|excuse me|my fault|pardon)\b/i], ['thanks', /
 
 export function factsOf(m) {
   const out = new Set([`at ${m.place}`, m.hour, `wants ${m.want?.id}`, ...(m.near ?? []).map((t) => `near ${t}`), ...(m.knows ?? []).map((w) => `knows ${w}`), ...(m.granted ?? []).flatMap((g) => [`did ${g}`, `shown ${g}`]), ...(m.done ?? []).map((d) => `did ${d}`)]);
+  for (const text of [...(m.said ?? []), ...(m.talk ?? []).map(([, t]) => t), ...(m.met ?? [])]) for (const word of text.toLowerCase().match(/[a-z]+/g) ?? []) out.add(`heard ${word}`);
   for (const [is, word] of [[m.afloat, 'afloat'], [m.comes, 'comes'], [m.steers, 'steers'], [m.lit > 0, 'lit'], [m.laid > 0, 'laid'], [m.friends > 0, 'friend'], [m.afloat && m.to !== 'home', 'from home'], [m.hinted, `shown ${m.want?.id}`]]) if (is) out.add(word);
   return out;
 }
@@ -26,7 +27,7 @@ export class Scripted {
     const p = this.world.people.get(m.who), deals = m.deals ?? dealt(m, this.world), facts = factsOf(m), can = (deed, thing = '') => deals.some((d) => d.deed === deed && d.with === thing), lately = [...(m.said ?? []), ...(m.talk ?? []).filter(([who]) => who).map(([, t]) => t)], n = m.count ?? 0;
     const does = (deed, thing = '', say = '') => (can(deed, thing) ? { deed, with: thing, say } : { deed: say ? 'say' : 'nothing', with: '', say });
     const pick = (list, most = false, topical = false) => {
-      const fits = [list ?? []].flat().filter((e) => holds(e, facts)).map((e) => (typeof e === 'string' ? { say: e } : e)), told = fits.filter((e) => e.if), rest = fits.filter((e) => !e.if), from = topical ? 0 : (m.day ?? 0) % (rest.length || 1), order = [...told, ...rest.slice(from), ...rest.slice(0, from)], fresh = order.find((e) => !e.say || !lately.includes(e.say));
+      const fits = [list ?? []].flat().filter((e) => holds(e, facts)).map((e) => (typeof e === 'string' ? { say: e } : e)), told = fits.filter((e) => e.if), rest = fits.filter((e) => !e.if), from = (m.day ?? 0) % (rest.length || 1), order = topical ? [...fits] : [...told, ...rest.slice(from), ...rest.slice(0, from)], fresh = order.find((e) => !e.say || !lately.includes(e.say));
       return fresh ?? (most ? { say: '' } : (order.sort((a, b) => lately.lastIndexOf(a.say) - lately.lastIndexOf(b.say))[0] ?? { say: '' }));
     };
     const says = (list, deed = 'look', thing = 'you', most = false, topical = false) => {
@@ -136,8 +137,8 @@ export class Scripted {
     const { m, l, can, does, says, want, pick } = s, { what } = m;
     if (what === 'granted') return says(this.world.wantOf(m.who, m.which)?.thanks ?? '');
     if (what === 'told') return this.told(s);
-    if (what === 'company') return says(l.company, 'sit', '');
-    if (what === 'friend') return says(l.friend, 'sit', '');
+    if (what === 'company') return says(l.company, 'look', 'you', true);
+    if (what === 'friend') return says(l.friend, 'look', 'you', true);
     if (what === 'asked come') return does('come', '', pick(l.comes).say);
     if (what === 'asked stay') return does('stay', '', pick(l.stays).say);
     if (what === 'asked steer' && m.behind && !s.lately.includes(l.behind)) return does('look', 'you', l.behind);
@@ -183,7 +184,7 @@ export class Scripted {
   offers(m, p) {
     const facts = factsOf(m), want = m.want && this.world.wantOf(p.id, m.want.id), asked = new Set([...(m.topics ?? []), m.chose?.with]), may = mayDo(m, this.world), deeds = may.filter((x) => x.do !== 'leave');
     const far = (t) => (m.comes && this.world.sails(t) && t !== m.place ? 0 : p.topics[t].learns ? 1 : t === 'who' ? 3 : 2), says = Object.entries(p.topics).filter(([t, o]) => !asked.has(t) && t !== m.to && holds(o, facts) && (t !== 'why' || want)).map(([t, o]) => ({ do: 'say', with: t, say: o.ask })).sort((a, b) => far(a.with) - far(b.with));
-    const order = (x) => (x.do === 'tell' ? 0 : x.do === 'give' ? 0.2 : x.do === 'board' ? 0.4 : want && grantsIt(want, x.do) && !(x.do === 'haul' && x.with === 'mast' && want.kind !== 'raised') && (want.place === m.place || x.do !== 'haul') ? 0.5 : { haul: 1, row: 2, come: 3, board: 3, sit: 4, look: 5, stay: 6 }[x.do] ?? 7), deed = [...deeds].sort((a, b) => order(a) - order(b))[0];
+    const order = (x) => (x.do === 'tell' ? 0 : x.do === 'haul' && x.with === 'mast' && m.granted?.includes('carry') ? 4.5 : x.do === 'give' ? 0.2 : x.do === 'board' ? 0.4 : want && grantsIt(want, x.do) && !(x.do === 'haul' && x.with === 'mast' && want.kind !== 'raised') && (want.place === m.place || x.do !== 'haul') ? 0.5 : { haul: 1, row: 2, come: 3, board: 3, sit: 4, look: 5, stay: 6 }[x.do] ?? 7), deed = [...deeds].sort((a, b) => order(a) - order(b))[0];
     const to = m.is === 'crew' && m.comes && m.why !== 'happened' && m.place === 'home' && may.find((x) => x.do === 'point' && x.with === (m.chose?.with || this.placeIn(m.words ?? '')?.key)), turns = to || (m.afloat && m.place === 'home' && m.steers && may.find((x) => x.do === 'point' && x.with !== m.to && !['home', 'cay'].includes(x.with)));
     if (turns) return [{ do: 'point', with: turns.with }, ...(deed ? [{ do: deed.do, with: deed.with }] : []), { do: 'leave', with: '' }];
     const along = m.is === 'crew' && want?.kind === 'company' && deed?.do === 'sit' && may.some((x) => x.do === 'come');

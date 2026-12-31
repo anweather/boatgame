@@ -102,6 +102,21 @@ test('the keeper goes, and he stays as he stood with the one who is with him', (
   assert.ok(Math.abs(c.hand.at[0] - 0.5) < 0.02 && Math.abs(b.hand.at[0] - 0.5) < 0.02);
 });
 
+test('whoever he went with is gone for a moment and comes back: he goes along again', () => {
+  const p = party(50, 20), [a, b] = p.pages;
+  p.goes(5);
+  a.hand.mine || a.hand.keeps(9, 0);
+  a.hand.with = a.me;
+  p.goes(1);
+  p.leaves(a);
+  p.goes(1);
+  assert.ok(b.hand.mine && b.hand.with === a.me, 'he is waited for');
+  a.there = true;
+  Object.assign(a.hand, { mine: true });
+  p.goes(1);
+  assert.ok(a.hand.mine && !b.hand.mine && a.hand.with === a.me);
+});
+
 test('left behind where nobody of the keeper is, he goes to whoever is there', () => {
   const p = party(20, 50), [a, b] = p.pages;
   b.there = false;
