@@ -234,6 +234,21 @@ test('the long saw: a slab is one beat for two, longer for one alone, and nobody
   assert.ok(!S.Pushes(true, 1) && S.Pushes(true, 3));
 });
 
+test('whoever is led about the quay goes in and out of the fish hall by its door, and never through a wall or over the edge', async () => {
+  const { wayTo } = await import('./out/salt.js');
+  for (const [from, to] of [[[205, 66], [239, 70]], [[215, 73], [234, 68]], [[218, 62.9], [240, 71]], [[234, 67], [212, 62.9]], [[226, 74], [215, 62.9]], [[248, 76], [234, 67]]]) {
+    let at = [...from], long = 0;
+    for (; Math.hypot(to[0] - at[0], to[1] - at[1]) > 0.5 && long < 120; long += 0.2) {
+      const [x, z] = wayTo(at, to), l = Math.hypot(x - at[0], z - at[1]) || 1, on = [at[0] + ((x - at[0]) / l) * 0.2, at[1] + ((z - at[1]) / l) * 0.2];
+      assert.ok(on[1] > 62.5 && on[1] < 84, `over the edge at ${on}`);
+      assert.ok(!(at[0] < 230.6 && Math.sign(at[1] - 63.6) !== Math.sign(on[1] - 63.6)), `through the wall at ${on}`);
+      assert.ok(!(at[0] < 230.6 && on[0] >= 230.6 && on[1] > 63.6 && Math.abs(on[1] - 69.8) > 1.2), `beside the door at ${on}`);
+      at = on;
+    }
+    assert.ok(long < 80, `${from} to ${to}: ${long} m`);
+  }
+});
+
 test('nothing but six small numbers in their bounds is believed of the saw', () => {
   for (const [v, fine] of [[[0, 0, 0, 0, 0, 0], true], [[4, 2, 90, 100, 7, 3], true], [[5, 0, 0, 0, 0, 0], false], [[0, 3, 0, 0, 0, 0], false], [[0, 0, 0, 101, 0, 0], false], [[0, 0, -1, 0, 0, 0], false], [[0, 0, 0.5, 0, 0, 0], false], [[0, 0], false], [null, false]]) assert.equal(isSalt(v), fine);
 });
@@ -246,4 +261,25 @@ test('its light is the crossing\'s far off and its own at the quay, whiter at no
   assert.equal(noon.sunHigh, day.noon.sunHigh);
   assert.ok(Math.min(...noon.mean) > 2 * Math.max(...day.noon.mean), 'the shade is white too');
   assert.ok(dusk.low[0] > dusk.low[2] && dusk.low[2] > dusk.low[1], 'pink');
+});
+
+test('she never gets in under the quay of the White Salt City, from wherever and however fast she comes at it', { skip }, async (t) => {
+  const f = frameOf(Salt), deepest = [];
+  for (const [x, z, turn] of [[238, 40, 0], [215, 38, 25], [262, 38, -30], [292, 48, -50], [190, 48, 50], [294, 74, -90], [250, 96, 200], [225, 110, 120]]) {
+    const a = await out(White, 1);
+    for (const [u, v, r] of Ports[Salt].posts()) a.she.Post(...f.world(u, v).map(Math.fround), r);
+    a.she.Put(...f.world(x, z), 70 + turn);
+    a.she.Begins(1);
+    a.Say(0);
+    let most = 0;
+    for (let i = 0; i < 30 * 45; i++) {
+      a.Pass(1 / 30, i / 30);
+      a.Say(1 / 30);
+      const [u, v] = f.here(a.said[0], a.said[2]);
+      most = Math.max(most, Math.min(u - 196, 285.6 - u, v - 62.4, 84 - v));
+    }
+    deepest.push(most);
+  }
+  t.diagnostic(`her middle at most ${Math.max(...deepest).toFixed(1)} m in over its edge`);
+  assert.ok(Math.max(...deepest) < 0.8, `${deepest}`);
 });

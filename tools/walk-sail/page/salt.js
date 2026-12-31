@@ -11,13 +11,22 @@ import { boxed, heaped, moved as laidAt, rod, Shapes } from './shapes.js';
 import { frond, stoodAt } from './whitebough.js';
 
 export const Slab = 1, Frond = 2, Bough = 3, Handful = 4;
-const Most = 10, Across = 5, Shows = 40, Near = 12, Aboard = 4.8, Seen = 85, Walks = 28, Cheers = 7, Flares = 2.4, Edge = [[195, 62, 286, 84.6], [236, 80, 245, 131]], High = 1.6, ClimbsFor = 0.9, Low = 0.6;
+const Most = 10, Across = 5, Shows = 26, Near = 12, Aboard = 4.8, Seen = 85, Walks = 28, Cheers = 7, Flares = 2.4, Edge = [[195, 62, 286, 84.6], [236, 80, 245, 131]], High = 1.6, ClimbsFor = 0.9, Low = 0.6, EdgeStand = 62.9;
+const Hall = { x: 231, z: [63.6, 75.6], door: 69.8 };
 const Rose = [0.93, 0.55, 0.5], Deep = [0.82, 0.36, 0.33], Pale = [1, 0.98, 0.96], Palm = [0.36, 0.26, 0.16], Steel = [0.5, 0.52, 0.55], Stone = [0.8, 0.77, 0.72], Brine = [0.86, 0.45, 0.5], Iron = [0.1, 0.1, 0.11], Straw = [0.6, 0.46, 0.22], Ember = [1.8, 0.7, 0.16], Yellow = [3.4, 2.5, 0.3];
 const Still = { axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]), BlockHalf = [0.62, 0.45, 0.72], SlabHalf = [0.27, 0.22, 0.05];
 const xy = ([x, z]) => ({ x, y: z }), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), colour = (c) => c.map((x) => (x / 255) ** 2.2), mixed = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), inside = (n, a, b) => Math.max(a, Math.min(b, n));
 const oneFlame = (tint) => [rod([0, 0, 0], [0.1, 0.35, 0], 0.7, tint, { to: 1 }), rod([0.1, 0.35, 0], [-0.1, 0.7, 0.1], 1, tint, { to: 0.55 }), rod([-0.1, 0.7, 0.1], [0.15, 1, 0], 0.55, tint, { to: 0.03 })];
 const flameOf = (tint) => [[0, 0, 1], [1.1, 0.4, 0.7], [-0.9, 0.8, 0.6]].flatMap(([x, z, k]) => laidAt(oneFlame(tint), [k, 0, 0, 0, 0, k, 0, 0, 0, 0, k, 0, x, 0, z, 1]));
 const Slot = (i) => [Frame[0] + ((i % Across) - 2) * 0.72, 0.66 + Math.floor(i / Across) * 0.62, Frame[1]];
+
+export function wayTo([x, z], to) {
+  const strip = z < Hall.z[0] && x < Hall.x, inHall = !strip && x < Hall.x && z < Hall.z[1], goal = to[0] < Hall.x && to[1] < Hall.z[0] ? 'strip' : 'quay';
+  if (inHall) return Math.abs(z - Hall.door) > 0.9 && x < Hall.x - 1 ? [x, Hall.door] : [Hall.x + 1.6, Hall.door];
+  if (strip && goal === 'quay') return [Hall.x + 1.4, EdgeStand];
+  if (!strip && goal === 'strip' && x > Hall.x) return z > EdgeStand + 0.8 ? [Math.max(x, Hall.x + 1.2), EdgeStand] : to;
+  return to;
+}
 
 export class Quay extends Furnace {
   constructor(voyage, place) {
@@ -191,6 +200,7 @@ export class Quay extends Furnace {
     if (this.cheer > Cheers - 4) this.looksAt(dt, Frame, 1);
     else if (this.end && !this.walking) this.looksAt(dt, Block, 0.75);
     else if (this.dip) this.looksAt(dt, Tub, 1);
+    else if (this.clock - (this.fastened ?? -9) < 3.5 && this.voyage.pose) this.looksAt(dt * 2, [this.voyage.pose.at[0], this.voyage.pose.at[2]], this.voyage.pose.at[1] + 1.2 - this.high(this.voyage.pose.at[0], this.voyage.pose.at[2]));
     else if (this.flying.length || this.flare > 1) this.looksAt(dt * 2, Fire, 1.2);
     if (!this.walking) return;
     this.walking -= dt;
@@ -201,7 +211,7 @@ export class Quay extends Furnace {
       if (there && wants.does === this.walksFor && !v.on && !v.ownWay) this[wants.does]?.();
       return;
     }
-    this.walksRound(dt, wants.stands ?? wants.at);
+    this.walksRound(dt, wayTo(this.at, wants.stands ?? wants.at));
   }
 
   get rafts() {
@@ -219,10 +229,10 @@ export class Quay extends Furnace {
     if (this.has === Slab) return { at: [Frame[0], Frame[1] - 0.5], does: 'hangs', mark: 'hangs', up: 1.5 };
     if (this.has === Handful) return { at: Fire, does: 'throws', mark: 'throws', up: 1.4 };
     if (this.has === Frond) return this.dip ? null : { at: Tub, does: 'puts', mark: 'dips', up: 1.1 };
-    if (this.has === Bough) return raft ? { at: raft, does: 'fastens', mark: 'hangs', up: 1.8 } : null;
+    if (this.has === Bough) return raft ? { at: raft, stands: [inside(raft[0], 198, 284), EdgeStand], does: 'fastens', mark: 'hangs', up: 1.8 } : null;
     const taken = this.mates.map((m) => m.end), free = [1, 2].filter((e) => !taken.includes(e)).map((e) => this.sawAt(e)).sort((a, b) => far(at, a.stands) - far(at, b.stands))[0], all = [{ at: Heap, does: 'takesSalt', mark: 'stone', up: 0.6, shows: Near }];
     if (free) all.push({ ...free, shows: Shows, less: taken.some(Boolean) ? 20 : 0 });
-    if (raft && !this.mates.some((m) => m.has === Frond || m.has === Bough)) all.push({ at: Basket, does: 'takesFrond', mark: 'frond', up: 1.1, shows: Near });
+    if (raft && !this.mates.some((m) => m.has === Frond || m.has === Bough)) all.push({ at: Basket, stands: [Basket[0] + 1.1, Basket[1] + 1], does: 'takesFrond', mark: 'frond', up: 1.1, shows: Near });
     return all.map((w) => ({ ...w, far: far(at, w.at) })).filter((w) => w.far < (this.tried.has(w.does) ? 5 : w.shows)).sort((a, b) => a.far - (a.less ?? 0) - b.far + (b.less ?? 0))[0] ?? null;
   }
 
@@ -277,6 +287,8 @@ export class Quay extends Furnace {
   fastens() {
     this.white.add(this.voyage.raft);
     this.sets({ has: 0 });
+    this.fastened = this.clock;
+    this.voyage.says('It stands at her bow now.', 6, 'bow');
     this.voyage.morning?.noise('goes in');
     return true;
   }
@@ -372,6 +384,10 @@ export class Quay extends Furnace {
       crack[5] = deep;
       if (this.cut > 0) moved.push([pieces.crack, crack]);
       moved.push([pieces.blade, at([Block[0] + this.blade * 0.42, this.sawHigh, z])]);
+      if (this.blade !== this.to && !this.pushed) for (let i = 0; i < 4; i++) {
+        const falls = (this.clock * 1.7 + i * 0.27) % 1, side = i % 2 ? 1 : -1;
+        round([Block[0] + side * (0.64 + falls * 0.16), top - this.cut * BlockHalf[1] * 2 - falls * falls * 0.7, z + (i - 1.5) * 0.03], 0.022, Pale);
+      }
       if (this.cut > 0) glows.push([Block[0], top - deep, z - 0.2, 0.3 + 0.2 * this.cut, ...Rose.map((v) => v * this.cut * (0.7 + lights))]);
       if (this.dip) moved.push([this.dip > SaltSaw$.Dips * 0.45 ? pieces.white : pieces.dry, at(tubs(), 0.5)]);
       const f = this.high(...Fire) + 0.9, leaps = this.flare > 0 ? Math.sin((Math.PI * Math.min(this.flare, Flares * 0.8)) / (Flares * 0.8)) : 0, licks = 0.1 * Math.sin(this.clock * 9), tint = mixed(Ember, Yellow, leaps), flame = leaps > 0.12 ? pieces.leap : pieces.flame;
