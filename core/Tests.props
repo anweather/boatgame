@@ -29,6 +29,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Between/HandsOverTests.cs" Project="between" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Between/BadLineTests.cs" Project="between" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Between/HandsBetweenTests.cs" Project="between" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/MadeOnceTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/PeakColoursTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/TurnsToStoneTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/CloudPourTests.cs" Project="sky" />

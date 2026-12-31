@@ -1,4 +1,4 @@
-// The island cache for the core's tests and tools (T124): kept under the repository's ignored .cache/islands, its fingerprint the hash of the source files of the island maker's assembly and of every assembly it references, read from their .asmdef files and followed through theirs (B468), with core/UnityMath, so a change to any of them makes every island again and a change anywhere else keeps them.
+// The island cache for the core's tests and tools (T124): kept under the repository's ignored .cache/islands, its fingerprint the hash of the source files of the island maker's assembly and of every assembly it references, read from their .asmdef files and followed through theirs (B468), with core/UnityMath, so a change to any of them makes every island again and a change anywhere else keeps them. Of several test processes that want the same island at once, one makes it and the others wait and read it (#625).
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -82,27 +82,46 @@ public static class IslandsKeptInTheCore
         }
     }
 
-    public static (IslandShape shape, IslandSites sites) Settled(int worldSeed, PlacedIsland p, WorldSites ws)
+    static (IslandShape shape, IslandSites sites) MadeOnce(int worldSeed, int key, IslandRecipe recipe, SiteGrant grant, CityOrder order)
     {
         Use();
-        return IslandsKept.Settled(worldSeed, p.key, p.recipe, ws.GrantOf(p), ws.OrderOf(p));
+        var file = IslandsKept.PathOf(IslandsKept.Folder, IslandsKept.Fingerprint, IslandsKept.KeyOf(worldSeed, key, recipe, grant, order));
+        using var alone = file == null || File.Exists(file) ? null : Alone(Path.Combine(Path.GetDirectoryName(IslandsKept.Folder), "making", Path.GetFileName(file)), FiveMinutes);
+        return IslandsKept.Settled(worldSeed, key, recipe, grant, order);
+    }
+
+    const int BetweenLooks = 100, FiveMinutes = 3000;
+
+    public static IDisposable Alone(string file, int looks)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(file));
+        for (int look = 0; look < looks; look++)
+        {
+            try { return new FileStream(file, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+            System.Threading.Thread.Sleep(BetweenLooks);
+        }
+        return null;
+    }
+
+    public static (IslandShape shape, IslandSites sites) Settled(int worldSeed, PlacedIsland p, WorldSites ws)
+    {
+        return MadeOnce(worldSeed, p.key, p.recipe, ws.GrantOf(p), ws.OrderOf(p));
     }
 
     public static (IslandShape shape, IslandSites sites) Settled(int worldSeed, PlacedIsland p, SiteGrant grant, CityOrder order)
     {
-        Use();
-        return IslandsKept.Settled(worldSeed, p.key, p.recipe, grant, order);
+        return MadeOnce(worldSeed, p.key, p.recipe, grant, order);
     }
 
     public static (IslandShape shape, IslandSites sites) For(int worldSeed, int i, int j, SiteGrant grant, CityOrder order = null)
     {
-        Use();
-        return IslandsKept.Settled(worldSeed, IslandRecipe.Key(i, j), IslandRecipe.Roll(worldSeed, i, j), grant, order);
+        return MadeOnce(worldSeed, IslandRecipe.Key(i, j), IslandRecipe.Roll(worldSeed, i, j), grant, order);
     }
 
     public static (IslandShape shape, IslandSites sites) Of(IslandRecipe recipe, SiteGrant grant, CityOrder order = null)
     {
-        Use();
-        return IslandsKept.Settled(0, recipe.seed, recipe, grant, order);
+        return MadeOnce(0, recipe.seed, recipe, grant, order);
     }
 }

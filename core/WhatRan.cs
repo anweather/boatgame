@@ -39,7 +39,7 @@ public class WhatRan
         const EventKeywords Jit = (EventKeywords)0x10, Inlining = (EventKeywords)0x1000;
 
         readonly HashSet<string> types = new();
-        long before, loads, heard;
+        long before, compiled, loads, heard;
 
         protected override void OnEventSourceCreated(EventSource source)
         {
@@ -65,6 +65,7 @@ public class WhatRan
 
         public void Settle()
         {
+            compiled = JitInfo.GetCompiledMethodCount() - before;
             long was = -1;
             for (int looks = 0; looks < 20 && was != Interlocked.Read(ref heard); looks++)
             {
@@ -76,7 +77,7 @@ public class WhatRan
         public string Told()
         {
             lock (types)
-                return $"compiled {JitInfo.GetCompiledMethodCount() - before}, heard {Interlocked.Read(ref loads)}\n" + string.Join("\n", types.OrderBy(t => t, StringComparer.Ordinal)) + "\n";
+                return $"compiled {compiled}, heard {Interlocked.Read(ref loads)}\n" + string.Join("\n", types.OrderBy(t => t, StringComparer.Ordinal)) + "\n";
         }
     }
 }

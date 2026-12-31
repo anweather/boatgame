@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The slow checks, all by one command (#625): the core's long test classes whose answer can be another since they last passed here (tools/lib/longran.mjs: by what each ran), cut into parts by their kept times (tools/check/slow-times.txt), a process each side by side on all cores, the likeliest to fail first; it ends with one page of what is red (.cache/slow/page.md) and keeps what passed in the pass record.
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -152,7 +152,7 @@ function keep(x) {
   if (!mine.every((y) => 'ok' in y)) return;
   record.red ??= {};
   if (mine.every((y) => y.ok)) {
-    const ran = mine.every((y) => y.ran) ? keptOf(x, [...new Set(mine.flatMap((y) => y.ran))], world, tree) : {};
+    const ran = mine.every((y) => y.ran) ? keptOf(classes.find((y) => y.c === x.c), [...new Set(mine.flatMap((y) => y.ran))], world, tree) : {};
     record.classes[x.c] = { hash: classes.find((y) => y.c === x.c).hash, at: new Date().toISOString(), project: x.p, tests: mine.reduce((a, y) => a + y.count, 0), ...ran };
     delete record.red[x.c];
   } else {
@@ -204,6 +204,8 @@ while (waiting.length || running.length) {
   console.log(`${x.ok ? 'green' : 'RED  '} ${x.c}${x.only ? ` (${x.only.length} of its tests)` : x.but.length ? ' (the rest)' : ''} ${Math.round(x.wall)} s, ${Math.round(x.work)} s of work, ${x.count} tests${x.ok ? '' : `: ${x.tests.map((t) => t.test).join(', ') || 'did not finish'}`}`);
   writeFileSync(pageFile, page());
 }
+const wanted = new Set(Object.values(record.classes).map((k) => `${k.tree}.json`));
+for (const f of readdirSync(path.join(folder, 'trees'))) if (!wanted.has(f)) rmSync(path.join(folder, 'trees', f));
 writeFileSync(pageFile, page());
 console.log(`\n${page()}\nThis page: ${path.relative(root, pageFile)}`);
 process.exit(red.length ? 1 : 0);
