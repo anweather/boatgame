@@ -202,7 +202,7 @@ Shader "Boat/River Things"
             #ifdef _RIVER_HOLLOWED
             float _RiverClock;
             #include "GreatRock.hlsl"
-            #define RIVER_FACETS(kind) ((kind) > GreatRockFrom ? 0.08 + 0.42 * smoothstep(5.0, 14.0, length(off)) : 0.72)
+            #define RIVER_FACETS(kind) ((kind) > GreatRockFrom ? 0.0 : 0.72)
             #else
             #define RIVER_FACETS(kind) 0.72
             #endif

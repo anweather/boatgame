@@ -46,7 +46,7 @@ public static class RiverPage
 
     static readonly (string name, Vector3 eye, Vector3 at)[] ByTheFall =
     {
-        ("Before the fall", new(2f, 27f, 2.4f), new(0f, 0f, 6.2f)), ("The way in", new(16.6f, 13f, 3f), new(1f, -2f, 5f)), ("Behind the water", new(1.5f, -3.7f, 3.8f), new(-3f, 14f, 4.4f)), ("The dense stream", new(5.4f, -3.4f, 3.7f), new(-9f, -2f, 4.6f)), ("Out on the other side", new(-14.5f, 6f, 3.3f), new(3f, -1f, 5.5f)),
+        ("Before the fall", new(2f, 27f, 2.4f), new(0f, 0f, 6.2f)), ("The way in", new(16.6f, 13f, 3f), new(1f, -2f, 5f)), ("Behind the water", new(0.4f, -3.7f, 3.8f), new(-4f, 14f, 4.4f)), ("The dense stream", new(5.4f, -3.4f, 3.7f), new(-9f, -2f, 4.6f)), ("Out on the other side", new(-14.5f, 6f, 3.3f), new(3f, -1f, 5.5f)),
         ("From the rim", new(20.5f, 13f, 19.2f), new(-4f, 5f, 4f)), ("Over the lip", new(9.5f, -9f, 15.4f), new(-1f, 22f, 6f)),
     };
 
@@ -67,7 +67,8 @@ public static class RiverPage
         float climbs = 0f, sea = great.course.Length - great.fall.lip * RiverCourse.Every;
         while (great.rim.Point(climbs).y > 40f) climbs += 0.5f;
         var ledge = great.Out(great.rim.Point(climbs) + great.rim.Out(climbs) * (great.Foot(climbs) + 1.6f));
-        string landing = Told("The climb", new Vector3(ledge.x, great.LedgeAt(climbs) + 1.7f, ledge.y), At(new Vector3(3f, 2f, 7f))) + Told("Down the gorge", Bank(60f, 1.5f, 1.8f), At(new Vector3(0f, 0f, 7f))) + Told("The landing", Bank(sea - 34f, 2.5f, 1.9f), Bank(sea - 120f, 0.1f, 8f));
+        var (old, seat) = (great.old.On(0.05f, 0f) + Vector3.up * 0.25f, great.old.On(-0.9f, 2.2f) + Vector3.up * 1.65f);
+        string landing = Told("Somebody's old fire", seat, old) + Told("The climb", new Vector3(ledge.x, great.LedgeAt(climbs) + 1.7f, ledge.y), At(new Vector3(3f, 2f, 7f))) + Told("Down the gorge", Bank(60f, 1.5f, 1.8f), At(new Vector3(0f, 0f, 7f))) + Told("The landing", Bank(sea - 34f, 2.5f, 1.9f), Bank(sea - 120f, 0.1f, 8f));
         return string.Join(",", ByTheFall.Select(p => $"{{\"name\":\"{p.name}\",\"eye\":{V(At(p.eye))},\"at\":{V(At(p.at))}}}")) + landing;
     }
 
@@ -313,6 +314,7 @@ public static class RiverPage
         }
         json.Append(",\"places\":[").Append(string.Join(",", stood)).Append(great != null ? PlacesByTheFall(great) : "").Append(']');
         if (great != null) json.Append(FormattableString.Invariant($",\"fall\":{{\"at\":{V(new Vector3(great.fall.at.x, great.fall.foot, great.fall.at.y))},\"way\":[{great.fall.way.x},{great.fall.way.y}],\"top\":{great.fall.top},\"half\":{great.fall.half},\"peat\":{TornFall.Peat(land.biome)}}}"));
+        if (great != null) json.Append($",\"fire\":{{\"at\":{V(great.old.at)},\"laid\":{All(great.old.laid, t => $"[{V(t.from)},{V(t.to)}]")}}}");
         json.Append(Lives(g.things.life)).Append(Sounds(new RiverHeard(land, null)));
         json.Append(",\"plants\":[").Append(string.Join(",", grown)).Append("]}");
         File.WriteAllText(Path.Combine(folder, "river.json"), json.ToString());

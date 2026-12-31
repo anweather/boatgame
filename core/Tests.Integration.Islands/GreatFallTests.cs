@@ -111,7 +111,8 @@ public class GreatFallTests
         var great = land.great;
         var piece = Skin(land, 1);
         float under = great.fall.foot + 5f;
-        int wall = 0, right = 0, floor = 0, up = 0;
+        int wall = 0, floor = 0, up = 0;
+        float right = 0f, all = 0f;
         for (int t = 0; t < piece.tris.Count; t += 3)
         {
             Vector3 a = piece.at[piece.tris[t]], b = piece.at[piece.tris[t + 1]], c = piece.at[piece.tris[t + 2]], faces = Vector3.Cross(b - a, c - a), middle = (a + b + c) / 3f;
@@ -119,16 +120,61 @@ public class GreatFallTests
             if (Mathf.Abs(local.x) > 6f || local.y > 0f || local.y < -7f) continue;
             if (middle.y > under && middle.y < under + 2f)
             {
+                if (Mathf.Abs(faces.normalized.y) > 0.5f) continue;
                 wall++;
-                if (Vector2.Dot(new Vector2(faces.x, faces.z), great.fall.way) > 0f) right++;
+                all += faces.magnitude;
+                if (Vector2.Dot(new Vector2(faces.x, faces.z), great.fall.way) > 0f) right += faces.magnitude;
             }
             if (middle.y > great.fall.foot + 3f || middle.y < great.fall.foot + 1.6f || local.y < -5f) continue;
             floor++;
             if (faces.y > 0f) up++;
         }
         Assert.That(wall, Is.GreaterThan(50));
-        Assert.That(right / (float)wall, Is.GreaterThan(0.95f));
+        Assert.That(right / all, Is.GreaterThan(0.85f));
         Assert.That(up / (float)floor, Is.GreaterThan(0.8f));
+    }
+
+    [Test]
+    public void TheRocksBedsAndBlocksHaveEdges()
+    {
+        var land = Land(1);
+        var piece = Skin(land, 0);
+        var normals = new Dictionary<Vector3, List<Vector3>>();
+        for (int k = 0; k < piece.at.Count; k++)
+        {
+            if (!normals.TryGetValue(piece.at[k], out var here)) normals[piece.at[k]] = here = new List<Vector3>();
+            here.Add(piece.normal[k]);
+        }
+        int sharp = normals.Values.Count(n => n.Any(a => n.Any(b => Vector3.Dot(a, b) < 0.6f)));
+        Assert.That(sharp / (float)normals.Count, Is.InRange(0.15f, 0.7f));
+        var column = new GreatFallRock(land.great, p => land.At(p).ground).Column(land.great.rim.Long * 0.5f, 134, 0.27f);
+        var beds = column.Where(p => p.bed >= 0).Select(p => p.bed).ToList();
+        Assert.That(beds.Distinct().Count(), Is.GreaterThan(6));
+        Assert.That(column.Zip(column.Skip(1), (a, b) => a.bed >= 0 && b.bed >= 0 && a.bed != b.bed ? Mathf.Abs(a.at.y - b.at.y) : 0f).Max(), Is.LessThan(0.35f), "a bed's edge is a slope");
+    }
+
+    [TestCase(1)]
+    [TestCase(8)]
+    public void OneStreamIsBroadAndOneMiddlingAndTheGapIsOffTheMiddle(int seed)
+    {
+        var land = Land(seed);
+        var water = TornFall.Of(land.great.fall, land.great.seed);
+        float half = land.great.fall.half * 0.93f, last = water.run.Where(r => r.w < TornFall.Mist).Max(r => r.y);
+        var across = Enumerable.Range(0, water.run.Count).Where(k => water.run[k].w < TornFall.Mist && Mathf.Abs(water.run[k].y - 0.5f * last) < 0.03f * last).OrderBy(k => water.more[k].x).ToList();
+        float from = across.Average(k => water.more[k].x), began = float.NaN;
+        var streams = new List<(float wide, float middle)>();
+        foreach (int k in across)
+        {
+            float x = water.more[k].x - from;
+            if (water.run[k].x > 0.4f && float.IsNaN(began)) began = x;
+            if (water.run[k].x > 0.4f || float.IsNaN(began)) continue;
+            streams.Add((x - began, (x + began) * 0.5f));
+            began = float.NaN;
+        }
+        var widest = streams.OrderByDescending(s => s.wide).ToList();
+        Assert.That(widest[0].wide, Is.GreaterThan(1.5f * widest[1].wide).And.GreaterThan(0.45f * half));
+        Assert.That(widest[1].wide, Is.GreaterThan(1.3f * (widest.Count > 2 ? widest[2].wide : 0f)));
+        Assert.That(Mathf.Abs(widest[0].middle + widest[1].middle) * 0.5f, Is.GreaterThan(0.02f * half));
     }
 
     [TestCase(1)]

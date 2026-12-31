@@ -48,8 +48,8 @@ function made() {
   for (const f of readdirSync(heard).filter((f) => f.endsWith('.wav'))) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', join(heard, f), '-c:a', 'libmp3lame', '-b:a', '56k', join(heard, f.replace('wav', 'mp3'))]);
 }
 
-const Lived = ['RiverLife:new0,Step,trout,frogs,perches,pools,stands,calls,splashes,croaker,heardAt', 'RiverTrout:new0,home,hides,up,own,size', 'RiverFrog:new0,sits,dives,own', 'RiverLifeShape:Seen', 'RiverPieces+Piece:new0,Empty,at,normal,tint,more,tris', 'RiverHeard:new1,From,points', 'RiverSounding:at,strength'];
-const Handled = ['RiverLife$', 'RiverTrout$', 'RiverFrog$', 'RiverLifeShape$', 'RiverPieces_Piece$', 'RiverHeard$', 'RiverSounding$', 'Vector3$'];
+const Lived = ['RiverLife:new0,Step,trout,frogs,perches,pools,stands,calls,splashes,croaker,heardAt', 'RiverTrout:new0,home,hides,up,own,size', 'RiverFrog:new0,sits,dives,own', 'RiverLifeShape:Seen', 'RiverPieces+Piece:new0,Empty,at,normal,tint,more,tris', 'RiverHeard:new1,From,points', 'RiverSounding:at,strength', 'OldFireBurns:new2,Step,Burning,Burns', 'PatchAir:new3', 'RiverTrunk:new0,from,to'];
+const Handled = ['RiverLife$', 'RiverTrout$', 'RiverFrog$', 'RiverLifeShape$', 'RiverPieces_Piece$', 'RiverHeard$', 'RiverSounding$', 'Vector3$', 'OldFireBurns$', 'PatchAir$', 'RiverTrunk$'];
 
 function lived() {
   const kept = join(build, 'lived.js');
@@ -79,7 +79,7 @@ export function make() {
     .replace('/*css*/', () => page('page.css'))
     .replace('/*looks*/', () => `const paint = ${JSON.stringify(paints)};\n${lived()}\n${sounds()}\n${page('looks.js')}\n${page('alive.js')}`)
     .replace('/*main*/', () => page('main.js'))
-    .replace('{round}', () => `Round ${Round.round} (brief 634), ${Round.on}`)
+    .replace('{round}', () => `Round ${Round.round} (brief 646), ${Round.on}`)
     .replace('{scenes}', () => scenes);
   writeFileSync(join(out, 'great-fall.html'), text);
   console.log(`great-fall.html: ${(text.length / 1048576).toFixed(1)} MB`);

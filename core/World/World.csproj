@@ -373,6 +373,9 @@
     <Compile Include="$(Game)LandPlan/Rivers/GreatFallRim.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Rivers/GreatFall.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Rivers/GreatFallRock.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Rivers/GreatFallUnder.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Rivers/GreatFallGrowth.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Rivers/OldFire.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Worn/ValleyRockSwitch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Rivers/RiverReached.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Rivers/TornPicture.cs" Link="Game/%(Filename)%(Extension)" />
@@ -404,6 +407,9 @@
     <Compile Include="$(Game)Land/RiverStoneShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/RiverRockShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/GreatFallShape.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/GreatBlockShape.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/OldFireBurns.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/OldFireShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/RiverWallShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/RiverStrangeShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/RiverLifeShape.cs" Link="Game/%(Filename)%(Extension)" />

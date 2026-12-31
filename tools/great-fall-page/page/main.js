@@ -351,6 +351,10 @@ async function begin(which) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
   }
 
+  const fire = oldFire(told.fire);
+  let held = false;
+  const nearFire = () => Math.hypot(state.at[0] - told.fire.at[0], state.at[2] - told.fire.at[2]) < 3.4;
+  $('torch').onclick = () => { held = !held; };
   const life = living(told.life, on.bind(null, feet)), ear = hearing(told.heard, (p) => (under(p.x, p.y) ? told.fall.at[1] + 2 : on(feet, p.x, p.y)) + (inside(p.x, p.y) && turf[Math.round((p.y - f.low[1]) / f.step) * f.wide + Math.round((p.x - f.low[0]) / f.step)] > 128 ? 1 : 0));
   let last = 0, shadeFrom = null, plantFrom = null;
   function draw(now) {
@@ -366,6 +370,12 @@ async function begin(which) {
     gl.disable(gl.BLEND);
     const light = lights[state.light];
     Object.assign(values, light, { sunWay: norm(light.sunWay), clock: state.clock, eye, lampAt: [eye[0] + 0.35 * Math.cos(state.yaw) + 0.5 * Math.sin(state.yaw), eye[1] - 0.35, eye[2] - 0.35 * Math.sin(state.yaw) + 0.5 * Math.cos(state.yaw)] });
+    if (fire.burning || !nearFire()) held = false;
+    fire.step(dt, held);
+    $('torch').hidden = fire.burning || !nearFire();
+    $('torch').textContent = held ? 'Holding a torch to it ...' : 'Hold a torch to the old wood';
+    const glows = fire.share * (0.9 + 0.1 * Math.sin(state.clock * 9.1) + 0.06 * Math.sin(state.clock * 21.7));
+    Object.assign(values, { fireAt: [told.fire.at[0], told.fire.at[1] + 0.4, told.fire.at[2]], fireLight: [5.4 * glows, 2.7 * glows, 1.0 * glows], burns: fire.share });
     sun = values.sunWay;
     if (state.shades) [shadeFrom, state.shades] = [null, false];
     if (!shadeFrom || Math.hypot(shadeFrom[0] - eye[0], shadeFrom[2] - eye[2]) > 4) { shaded(eye); shadeFrom = eye; }
@@ -421,6 +431,12 @@ async function begin(which) {
       gl.bindTexture(gl.TEXTURE_2D, null);
     }
     gl.disable(gl.POLYGON_OFFSET_FILL);
+    if (fire.burning) {
+      gl.blendFunc(gl.ONE, gl.ONE);
+      use(made.flame);
+      gl.bindVertexArray(empty);
+      gl.drawArrays(gl.TRIANGLES, 0, 24);
+    }
     gl.depthMask(true);
     gl.disable(gl.BLEND);
     gl.disable(gl.DEPTH_TEST);
@@ -435,7 +451,7 @@ async function begin(which) {
     if (!document.hidden) requestAnimationFrame(draw);
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && shown === self) requestAnimationFrame(draw); });
-  const self = { life, ear, state, stand, told, step, led, draw, on: (x, z) => on(feet, x, z), stands, roofed, under, begins() { shadeFrom = null; plantFrom = null; grass.from = [1e9, 0]; ear.turn(!!state.heard); requestAnimationFrame(draw); } };
+  const self = { fire, burn(seconds) { for (let t = 0; t < seconds; t += 0.25) fire.step(0.25, !fire.burning); }, life, ear, state, stand, told, step, led, draw, on: (x, z) => on(feet, x, z), stands, roofed, under, begins() { shadeFrom = null; plantFrom = null; grass.from = [1e9, 0]; ear.turn(!!state.heard); requestAnimationFrame(draw); } };
   return self;
 }
 if (!gl) $('wait').textContent = 'This browser cannot draw the fall (it has no WebGL 2)';

@@ -109,6 +109,8 @@ public static class TornFall
 
     static readonly float[] Unlike = { 0.4f, 0.13f, 1.45f, 0.3f, 1.1f, 0.2f, 0.6f };
 
+    static readonly (float to, float holds, float lasts)[] Streams = { (-0.93f, 0.1f, 0.6f), (-0.84f, 0.5f, 0.6f), (-0.64f, 0.05f, 0.5f), (-0.36f, 0.85f, 1f), (-0.31f, 0.2f, 0.7f), (-0.03f, 0.02f, 0.4f), (0.05f, 0.42f, 0.5f), (0.12f, 0.08f, 0.6f), (0.31f, 1.05f, 1f), (0.39f, 0.65f, 0.8f), (0.58f, 1.25f, 1f), (0.73f, 0.9f, 0.9f), (0.82f, 0.25f, 0.7f), (0.91f, 0.04f, 0.5f), (1f, 0.4f, 0.5f) };
+
     sealed class Curtains
     {
         readonly int seed;
@@ -119,6 +121,14 @@ public static class TornFall
         public Curtains(RiverFall fall, int seed, float body)
         {
             (this.seed, this.body, great) = (seed, body, Great(fall));
+            if (fall.bent)
+            {
+                (to, holds, drifts, lasts) = (new float[Streams.Length], new float[Streams.Length], new float[Streams.Length], new float[Streams.Length]);
+                for (int n = 0; n < Streams.Length; n++) (to[n], holds[n], lasts[n], drifts[n]) = (Streams[n].to * body, Streams[n].holds, Streams[n].lasts, 0.5f * (RiverNoise.Hash(seed, n, 99) - 0.5f));
+                soft = 0.5f;
+                Threads(seed);
+                return;
+            }
             int count = Mathf.Clamp(Mathf.RoundToInt(1.6f + 1.1f * fall.half), 2, CurtainsMost), from = count < 7 ? 7 - (int)(RiverNoise.Hash(seed, 1, 85) * (count - 1)) + 1 : (int)(RiverNoise.Hash(seed, 1, 85) * 7f);
             (to, holds, drifts, lasts) = (new float[count], new float[count], new float[count], new float[count]);
             float run = 0f;
@@ -126,6 +136,11 @@ public static class TornFall
             for (int n = 0; n < count; n++) (to[n], holds[n]) = ((to[n] / run * 2f - 1f) * body, Unlike[(from + n) % 7] + 0.12f * (RiverNoise.Hash(seed, n, 87) - 0.5f) + 0.3f * Mathf.Clamp01(Mathf.Max(1.3f - fall.half / WholeHalf, 0.4f * (9f - fall.High) / 4f)));
             for (int n = 0; n < count; n++) (drifts[n], lasts[n]) = ((RiverNoise.Hash(seed, n, 99) - 0.5f) * 1.5f * body / count, Mathf.Lerp(0.5f, 1.25f, RiverNoise.Hash(seed, n, 100)));
             soft = Mathf.Lerp(Mathf.Min(Blends, 0.42f * body / count), Mathf.Min(1.15f, 1.25f * body / count), great);
+            Threads(seed);
+        }
+
+        void Threads(int seed)
+        {
             float x = -body;
             for (int n = 0; x < body && n < 64; n++)
             {
@@ -235,7 +250,7 @@ public static class TornFall
 
     static void Puffs(RiverWater.Piece piece, RiverFall fall, int seed, Vector2 side, float seconds, float power, float great, float peat, Curtains curtains)
     {
-        int puffs = Mathf.Min(Mathf.RoundToInt(0.3f + 2f * power * Mathf.Clamp01(fall.High / 5f) + 1.6f * Mathf.Max(fall.half - 2f * WholeHalf, 0f)), PuffsMost);
+        int puffs = Mathf.Min(Mathf.RoundToInt(0.3f + 2f * power * Mathf.Clamp01(fall.High / 5f) + 1.6f * Mathf.Max(fall.half - 2f * WholeHalf, 0f)), fall.bent ? PuffsMost / 2 : PuffsMost);
         for (int n = 0; n < puffs; n++)
         {
             float across = ((n + RiverNoise.Hash(seed, n, 94)) / puffs * 1.4f - 0.7f) * fall.half, wide = Mathf.Lerp(0.7f, 1.15f, RiverNoise.Hash(seed, n, 95)) * (0.45f + 0.65f * power) * (1f + 0.25f * great);

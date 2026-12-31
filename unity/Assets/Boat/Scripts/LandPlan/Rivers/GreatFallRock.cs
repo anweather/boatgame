@@ -1,16 +1,17 @@
-// The rock round a great fall (634) as one skin: over the river's bed to the lip, down the hard bed's broken face, back under it, down the soft rock's hollow, over the trodden ledge and down into the pool. The hard bed parts in great leaning blocks, the soft one in thin beds a little tilted; the ledge is worn smooth where the way goes. Each place of it knows how much of the sky it sees. Told by how far along the rim and how far along its section; plain sums, the same on every machine.
+// The rock round a great fall (634) as one skin: over the river's bed to the lip, down the hard bed's broken face, back under it, down the soft rock's hollow, over the trodden ledge and down into the pool. The hard bed parts in great leaning blocks, the soft one in thin beds a little tilted, and a corner of the skin lies on each side of every parting and every crack, so that a bed's edge is an edge and a block that fell leaves a gap with corners; the ledge is worn smooth where the way goes. Each place of it knows how much of the sky it sees. Told by how far along the rim and how far along its section; plain sums, the same on every machine.
 using System.Collections.Generic;
 using UnityEngine;
 
 public sealed class GreatFallRock
 {
-    public const float TopFrom = 9f, HardWide = 3.4f, HardHigh = 1.9f, SoftHigh = 0.85f, Tilts = 0.11f, Leans = 0.8f;
+    public const float TopFrom = 9f, HardWide = 2.9f, HardHigh = 1.7f, SoftWide = 2.3f, SoftHigh = 0.85f, Tilts = 0.11f, Leans = 0.9f, Masters = 8.5f, Parts = 0.012f, FineTo = 0.6f, Brink = 0.3f, BrinkBack = 2.4f;
     const int Rays = 14, SeenEvery = 4;
 
     public struct Place
     {
         public Vector3 at;
-        public float sky, soft, tread, crack, tone, turf;
+        public float sky, soft, tread, crack, tone, turf, dry;
+        public int bed, block;
     }
 
     readonly GreatFall of;
@@ -21,12 +22,12 @@ public sealed class GreatFallRock
 
     List<Vector2> Section(float along)
     {
-        float under = of.rim.Under(along), top = of.Top(along), foot = of.Foot(along), ledge = of.LedgeAt(along), tall = top - ledge, hard = Mathf.Min(GreatFall.Hard, tall * 0.45f), roof = top - hard, share = under / GreatFallRim.DeepUnder;
-        var line = new List<Vector2> { new(-under - TopFrom, top), new(-under - 4f, top), new(-1.4f, top), new(-0.35f, top - 0.06f), new(0f, top - 0.55f), new(-0.12f, top - 0.6f * hard), new(-0.35f * share - 0.05f, roof + 0.25f) };
+        float nook = of.Nook(along), under = of.rim.Under(along), top = of.Top(along), foot = of.Foot(along), ledge = of.LedgeAt(along), tall = top - ledge, hard = Mathf.Min(GreatFall.Hard, tall * 0.45f), roof = top - hard, share = under / GreatFallRim.DeepUnder;
+        var line = new List<Vector2> { new(-under - TopFrom, top), new(-under - 4f, top), new(-1.4f, top), new(-0.35f, top - 0.03f), new(-0.02f, top - Mathf.Lerp(0.55f, 0.12f, RiverNoise.Ease(of.fall.half, of.fall.half + 1.5f, Mathf.Abs(of.rim.Point(along).x)))), new(-0.12f, top - 0.6f * hard), new(-0.35f * share - 0.05f, roof + 0.25f) };
         line.Add(new Vector2(-0.24f * under - 0.1f, roof - 0.1f * share));
         line.Add(new Vector2(-0.6f * under - 0.1f, roof - 0.9f * share - 0.4f));
-        line.Add(new Vector2(-0.9f * under - 0.1f, Mathf.Lerp(ledge, roof, 0.62f)));
-        line.Add(new Vector2(-under - 0.1f, Mathf.Lerp(ledge, roof, 0.3f)));
+        line.Add(new Vector2(-0.9f * under - 0.1f - 0.45f * nook, Mathf.Lerp(ledge, roof, 0.62f)));
+        line.Add(new Vector2(-under - 0.1f - 0.95f * nook, Mathf.Lerp(ledge, roof, 0.3f)));
         line.Add(new Vector2(foot - 0.12f, ledge + 0.35f));
         line.Add(new Vector2(foot + 0.12f, ledge));
         for (float off = foot + 0.6f; off < of.FloorTo(along); off += 0.6f) line.Add(new Vector2(off, of.Floor(along, off)));
@@ -90,48 +91,118 @@ public sealed class GreatFallRock
         return false;
     }
 
-    static float Steps(float v, float sharp, out int cell)
+    struct Rock
     {
-        cell = Mathf.FloorToInt(v);
-        return RiverNoise.Ease(1f - sharp, 1f, v - cell);
+        public float stands, tone;
+        public int bed, block;
     }
 
-    float Bed(int bed, float along, float high, float wide, float lean, float slack, int salt, out float crack, out float tone)
+    const int SoftBeds = 100000;
+
+    int BedAt(float along, float y, float roof, out float h, out float within)
     {
-        float own = wide * Mathf.Lerp(0.5f, 1.8f, RiverNoise.Hash(seed + salt, bed, 1)), slants = lean * (RiverNoise.Hash(seed + salt + 1, bed / 2, 2) - 0.3f);
-        float joints = (along + slants * high) / own + 7f * RiverNoise.Hash(seed + salt + 2, bed, 3) + 0.2f * RiverNoise.Along(seed + salt + 3, high / 1.3f), sharp = Mathf.Min(slack / own, 0.8f), t = Steps(joints, sharp, out int joint);
-        crack = slack > 1f ? 0f : RiverNoise.Ease(0.5f, 0.1f, Mathf.Abs(t - 0.5f)) * (t > 0f ? 1f : 0f);
-        tone = RiverNoise.Hash(seed + salt + 4, joint, bed);
-        return Mathf.Lerp(RiverNoise.Hash(seed + salt + 5, joint, bed), RiverNoise.Hash(seed + salt + 5, joint + 1, bed), t) - 0.45f;
+        h = y + Tilts * along + 0.3f * RiverNoise.Along(seed + 106, along / 7f) + 0.09f * RiverNoise.Along(seed + 107, along / 0.9f);
+        bool hard = y > roof + 0.3f * RiverNoise.Along(seed + 108, along / 3.3f);
+        float beds = hard ? h / HardHigh + 0.38f * RiverNoise.Along(seed + 109, h / 3.1f + 40f) : h / SoftHigh + 1.05f * RiverNoise.Along(seed + 110, h / 2.9f + 40f);
+        int bed = Mathf.FloorToInt(beds);
+        within = beds - bed;
+        return hard ? bed : bed + SoftBeds;
     }
 
-    float Beds(float along, float high, float bedHigh, float wide, float lean, float stands, float slack, int salt, out float crack, out float tone)
+    int BlockAt(float along, float h, int bed, out float within, out float own)
     {
-        float h = high + Tilts * along + 0.3f * RiverNoise.Along(seed + salt + 6, along / 7f), beds = h / bedHigh + (slack > 1f ? 1.5f : 0.38f) * RiverNoise.Along(seed + salt + 7, h / (slack > 1f ? 2.6f : 3.1f) + 40f);
-        float t = Steps(beds, Mathf.Min(0.34f / bedHigh, 0.6f), out int bed);
-        float here = Bed(bed, along, high, wide, lean, slack, salt, out crack, out tone);
-        if (t <= 0f) return stands * here;
-        float next = Bed(bed + 1, along, high, wide, lean, slack, salt, out float other, out _);
-        crack = Mathf.Max(Mathf.Lerp(crack, other, t), RiverNoise.Ease(0.5f, 0.1f, Mathf.Abs(t - 0.4f)));
-        return stands * Mathf.Lerp(here, next, t);
+        bool hard = bed < SoftBeds / 2;
+        own = (hard ? HardWide : SoftWide) * Mathf.Lerp(0.5f, 2.9f, RiverNoise.Hash(seed + 111, bed, 1) * RiverNoise.Hash(seed + 125, bed, 1));
+        float slants = (hard ? Leans : 1.3f * Leans) * (RiverNoise.Hash(seed + 112, bed, 2) - 0.35f);
+        float joints = (along + slants * h) / own + 7f * RiverNoise.Hash(seed + 113, bed, 3) + 0.1f * RiverNoise.Along(seed + 114, h / 1.1f);
+        int joint = Mathf.FloorToInt(joints), master = Mathf.FloorToInt((along + 0.45f * h) / Masters + 0.12f * RiverNoise.Along(seed + 115, h / 1.7f));
+        within = joints - joint;
+        return joint * 64 + (master & 63);
     }
 
-    float Broken(float along, float high, float soft, out float crack, out float tone)
+    Rock At(float along, float y, float roof)
     {
-        (crack, tone) = (0f, 0.5f);
-        float masses = Mathf.Lerp(0.95f, 0.9f, soft) * RiverNoise.At(seed + 9, along / 5.7f, high / 4.3f) + 0.3f * soft * RiverNoise.At(seed + 17, along / 2.1f + 0.4f * high, high / 1.9f) + 0.09f * RiverNoise.At(seed + 10, along / 0.9f, high / 0.7f), hard = 0f, weak = 0f;
-        if (soft < 1f) hard = Beds(along, high, HardHigh, HardWide, Leans, 1.35f, 0.42f, 100, out crack, out tone);
-        if (soft > 0f) weak = Beds(along, high, SoftHigh, 3.4f, Leans * 1.4f, 0.4f + 0.55f * Mathf.Clamp01(0.5f + RiverNoise.At(seed + 16, along / 6.3f, high / 3.7f)), 1.05f, 200, out crack, out tone);
-        return masses + Mathf.Lerp(hard, weak, soft) - 0.1f * crack;
+        var rock = new Rock { bed = BedAt(along, y, roof, out float h, out float up) };
+        rock.block = BlockAt(along, h, rock.bed, out float across, out float own);
+        bool hard = rock.bed < SoftBeds / 2;
+        float high = hard ? HardHigh : SoftHigh, middle = along + (0.5f - across) * own, level = y + (0.5f - up) * high;
+        float stands = (hard ? 0.6f : 0.5f) * (RiverNoise.Hash(seed + 126, rock.bed, 7) - 0.45f) + (hard ? 0.55f : 0.26f) * (RiverNoise.Hash(seed + 116, rock.block, rock.bed) - 0.45f), goes = RiverNoise.Hash(seed + 117, rock.block, rock.bed);
+        if (goes < (hard ? 0.13f : 0.07f)) stands -= hard ? 0.95f : 0.45f;
+        stands += 0.75f * RiverNoise.At(seed + 9, middle / 5.7f, level / 4.3f) + 0.35f * (RiverNoise.Hash(seed + 118, rock.block & 63, 4) - 0.5f);
+        stands += own * 0.24f * (RiverNoise.Hash(seed + 119, rock.block, rock.bed) - 0.5f) * (across - 0.5f) + high * 0.26f * (RiverNoise.Hash(seed + 120, rock.block, rock.bed) - 0.6f) * (up - 0.5f);
+        stands += 0.07f * RiverNoise.At(seed + 121, along / 0.8f, y / 0.5f);
+        (rock.stands, rock.tone) = (stands, RiverNoise.Hash(seed + 122, rock.block, rock.bed));
+        return rock;
     }
 
-    public Place[] Column(float along, int many)
+    static float Met(System.Func<float, bool> past)
+    {
+        float from = 0f, to = 1f;
+        for (int k = 0; k < 9; k++)
+        {
+            float t = (from + to) * 0.5f;
+            if (past(t)) to = t;
+            else from = t;
+        }
+        return (from + to) * 0.5f;
+    }
+
+    static float Edge(float own, float other) => own - other < -0.06f ? Mathf.Clamp01(0.5f + (other - own) * 2f) : own - other > 0.06f ? -Mathf.Clamp01((own - other) * 4f) : 0.55f;
+
+    static float Stronger(float a, float b) => a > 0f || b > 0f ? Mathf.Max(a, b) : Mathf.Min(a, b);
+
+    static bool Walls(Vector2 q, float top, float foot, float ledge, Vector2 way) => q.y < top - Brink && q.y > ledge + 0.02f && !(q.x > foot - 0.05f && q.y < ledge + 0.2f && way.x > 0.3f) && q.x < 0.2f;
+
+    void Parted(Vector2[] line, float along, float top, float foot, float ledge, float roof, float[] edge)
+    {
+        bool moved = false;
+        for (int n = 1; n + 1 < line.Length; n++)
+        {
+            var way = (line[n + 1] - line[n]).normalized;
+            bool wall = Walls(line[n], top, foot, ledge, way) && Walls(line[n + 1], top, foot, ledge, way);
+            if (!wall || moved)
+            {
+                moved = false;
+                continue;
+            }
+            Vector2 a = line[n], b = line[n + 1];
+            int bed = BedAt(along, a.y, roof, out _, out _);
+            if (bed == BedAt(along, b.y, roof, out _, out _)) continue;
+            float t = Met(v => BedAt(along, Mathf.Lerp(a.y, b.y, v), roof, out _, out _) != bed), apart = Parts / Mathf.Max((b - a).magnitude, 1e-3f);
+            (line[n], line[n + 1]) = (Vector2.LerpUnclamped(a, b, t - apart), Vector2.LerpUnclamped(a, b, t + apart));
+            float over = At(along, line[n].y, roof).stands, under = At(along, line[n + 1].y, roof).stands;
+            (edge[n], edge[n + 1]) = (Edge(over, under), Edge(under, over));
+            moved = true;
+        }
+    }
+
+    float Beside(float along, float every, float y, float roof, int bed, out float edge)
+    {
+        edge = 0f;
+        for (int side = 1; side >= -1; side -= 2)
+        {
+            BedAt(along, y, roof, out float h, out _);
+            BedAt(along + side * every, y, roof, out float hOther, out _);
+            int here = BlockAt(along, h, bed, out _, out _);
+            if (BlockAt(along + side * every, hOther, bed, out _, out _) == here) continue;
+            float t = Met(v => BlockAt(along + side * every * v, Mathf.Lerp(h, hOther, v), bed, out _, out _) != here), to = along + side * (every * t - Parts), past = along + side * (every * t + Parts);
+            edge = Edge(At(to, y, roof).stands, At(past, y, roof).stands);
+            return to;
+        }
+        return along;
+    }
+
+    float Under(float across, float down) => Mathf.Lerp(0.5f * Mathf.Sqrt(Mathf.Max(down, 0f)) - 0.3f, 2f, RiverNoise.Ease(of.fall.half + 0.2f, of.fall.half + 1.8f, Mathf.Abs(across)));
+
+    public Place[] Column(float along, int many, float every)
     {
         var section = Section(along);
         var line = Evened(section, many);
         var skies = Skies(line);
-        Vector2 rim = of.rim.Point(along), outs = of.rim.Out(along);
-        float under = of.rim.Under(along), top = of.Top(along), foot = of.Foot(along), ledge = of.LedgeAt(along), roof = top - Mathf.Min(GreatFall.Hard, (top - ledge) * 0.45f);
+        float top = of.Top(along), foot = of.Foot(along), ledge = of.LedgeAt(along), roof = top - Mathf.Min(GreatFall.Hard, (top - ledge) * 0.45f), under = of.rim.Under(along);
+        var edges = new float[many];
+        bool fine = every < FineTo, ends = along < every || along > of.rim.Long - every;
+        if (fine) Parted(line, along + of.shifts, top, foot, ledge, roof, edges);
         float steep = RiverNoise.Ease(0.8f, 1.5f, of.Falls(along));
         var to = new Place[many];
         for (int n = 0; n < many; n++)
@@ -139,19 +210,35 @@ public sealed class GreatFallRock
             var q = line[n];
             var way = (line[Mathf.Min(n + 1, many - 1)] - line[Mathf.Max(n - 1, 0)]).normalized;
             var normal = new Vector2(-way.y, way.x);
-            float over = q.x < 0.1f && q.y > roof ? RiverNoise.Ease(top - 1.7f, top - 0.35f, q.y) : 0f;
-            bool floor = q.x > foot - 0.05f && q.y < ledge + 0.2f && normal.y > 0.3f;
-            float soft = RiverNoise.Ease(roof + 0.35f, roof - 0.5f, q.y), crack = 0f, tone = 0.5f, tread = floor ? of.Trodden(along) * RiverNoise.Ease(GreatFall.LedgeWide * 0.62f, GreatFall.LedgeWide * 0.3f, Mathf.Abs(q.x - foot - GreatFall.LedgeWide * 0.52f)) : 0f;
-            float off = over >= 1f ? 0f : (1f - over) * (1f - over) * Broken(along + of.shifts, q.y, soft, out crack, out tone);
-            if (floor) (off, crack) = (0.02f + (1f - tread) * RiverNoise.Ease(GreatFall.LedgeWide * 0.5f, GreatFall.LedgeWide + 1f, q.x - foot) * (0.3f * RiverNoise.At(seed + 12, along / 1.9f, q.x / 1.4f) + 0.13f * RiverNoise.At(seed + 14, along / 0.8f, q.x / 0.7f)), 0f);
-            if (floor && steep > 0f && q.x > foot + GreatFall.LedgeWide) off += steep * RiverNoise.Ease(foot + GreatFall.LedgeWide, foot + GreatFall.LedgeWide + 1.6f, q.x) * 0.75f * Broken(along + of.shifts, q.y, 0.35f, out crack, out tone);
-            else if (over <= 0f) off = Mathf.Lerp(off, Mathf.Min(off, 0.1f), RiverNoise.Ease(ledge + 3.4f, ledge + 2.3f, q.y));
+            float over = q.x < 0.1f && q.y > roof ? RiverNoise.Ease(top - Brink - 0.02f, top - 0.12f, q.y) : 0f, goes = along, edge = edges[n];
+            bool floor = q.x > foot - 0.05f && q.y < ledge + 0.2f && normal.y > 0.3f, wall = Walls(q, top, foot, ledge, (line[Mathf.Min(n + 1, many - 1)] - q).normalized);
+            if (wall && fine && !ends)
+            {
+                goes = Beside(along + of.shifts, every, q.y, roof, BedAt(along + of.shifts, q.y, roof, out _, out _), out float beside) - of.shifts;
+                edge = Stronger(edge, beside);
+            }
+            Vector2 rim = of.rim.Point(goes), outs = of.rim.Out(goes);
+            var rock = At(goes + of.shifts, Mathf.Min(q.y, top - Brink), roof);
+            float nook = of.Nook(along), past = q.x - of.LedgeEnds(along), tread = floor ? of.Trodden(along) * RiverNoise.Ease(GreatFall.LedgeWide * 0.62f, GreatFall.LedgeWide * 0.24f, Mathf.Abs(q.x - foot - nook - GreatFall.LedgeWide * 0.5f)) : 0f;
+            float off = rock.stands, kept = 1f, y = q.y;
+            if (floor)
+            {
+                edge = 0f;
+                off = 0.02f + of.rim.Wet(along) * RiverNoise.Ease(-0.1f, 0.35f, past) * 0.75f * (RiverNoise.Hash(seed + 127, Mathf.FloorToInt(along / 1.05f + 0.35f * past), Mathf.FloorToInt(past / 0.85f + 0.3f * RiverNoise.Along(seed + 128, along))) - 0.35f) + (1f - tread) * RiverNoise.Ease(-0.9f, 0.6f, past) * (0.3f * RiverNoise.At(seed + 12, along / 1.9f, q.x / 1.4f) + 0.13f * RiverNoise.At(seed + 14, along / 0.8f, q.x / 0.7f));
+                if (steep > 0f && past > 0f) off += steep * RiverNoise.Ease(0f, 1.6f, past) * 0.75f * rock.stands;
+            }
+            else
+            {
+                kept = RiverNoise.Ease(-BrinkBack, -0.5f, q.x);
+                off = Mathf.Lerp(off, Mathf.Clamp(off, -0.22f, 0.1f - 0.08f * nook), RiverNoise.Ease(ledge + 3.4f, ledge + 2.3f, q.y)) * RiverNoise.Ease(ledge + 0.1f, ledge + 0.7f, q.y);
+                off = Mathf.Min(off, Under(rim.x, top - q.y)) * (q.y > roof ? kept : 1f);
+            }
             q += (over > 0f ? Vector2.right : normal) * (normal.y < -0.4f ? 0.6f * off : off);
             var p = of.Out(rim + outs * (q.x - 1.5f * RiverNoise.Ease(1.2f, 0f, Mathf.Min(along, of.rim.Long - along))));
-            float y = q.y;
-            if (over > 0f) y = Mathf.Lerp(q.y, upper(q.x < -0.3f ? p : of.Out(rim - outs * 0.3f)) + Mathf.Lerp(-0.3f, 0.03f, RiverNoise.Ease(-under - TopFrom + 1.5f, -under - TopFrom + 4f, q.x)) - 0.5f * RiverNoise.Ease(-0.5f, 0.05f, q.x), over);
-            to[n] = new Place { at = new Vector3(p.x, y, p.y), sky = Mathf.Lerp(skies[n] * (1f - 0.4f * crack), 1f, over), soft = soft * (1f - over), tread = tread, crack = crack * (1f - over), tone = tone, turf = over * RiverNoise.Ease(-0.9f, -2.6f, q.x + 0.7f * RiverNoise.Along(seed + 15, along / 1.7f)) * RiverNoise.Ease(0.8f, 2.6f, Mathf.Abs(rim.x) - of.fall.half) };
-            if (floor) to[n].turf = (1f - 0.75f * steep * RiverNoise.Ease(-0.1f, 0.35f, 0.5f * RiverNoise.At(seed + 19, along / 2.7f, q.y / 1.3f) + 0.2f)) * RiverNoise.Ease(0.3f, 2.5f, of.Climbed(along)) * RiverNoise.Ease(GreatFall.LedgeWide * 0.8f, GreatFall.LedgeWide + 1f, q.x - foot + 0.6f * RiverNoise.Along(seed + 18, along / 1.3f));
+            if (over > 0f) y = Mathf.Lerp(q.y, upper(line[n].x < -0.3f && q.x < -0.1f ? p : of.Out(rim - outs * 0.3f)) + Mathf.Lerp(-0.3f, 0.03f, RiverNoise.Ease(-under - TopFrom + 1.5f, -under - TopFrom + 4f, q.x)) - 0.25f * RiverNoise.Ease(-0.5f, 0.05f, line[n].x), over);
+            else y = q.y;
+            to[n] = new Place { dry = nook / GreatFall.NookDeep * RiverNoise.Ease(ledge + 3.2f, ledge + 1.8f, q.y) * RiverNoise.Ease(foot + nook + 1.1f, foot + nook + 0.1f, q.x), bed = wall ? rock.bed : -1, block = wall ? rock.block : -1, at = new Vector3(p.x, y, p.y), sky = Mathf.Lerp(skies[n], 1f, over), soft = wall && rock.bed > SoftBeds / 2 || floor ? 1f : 0f, tread = tread, crack = over > 0.5f ? 0f : edge, tone = floor || over > 0.5f ? 0.5f : rock.tone, turf = over * RiverNoise.Ease(-0.9f, -2.2f, line[n].x + 0.7f * RiverNoise.Along(seed + 15, along / 1.7f)) * RiverNoise.Ease(0.8f, 2.6f, Mathf.Abs(rim.x) - of.fall.half) };
+            if (floor) to[n].turf = (1f - 0.75f * steep * RiverNoise.Ease(-0.1f, 0.35f, 0.5f * RiverNoise.At(seed + 19, along / 2.7f, q.y / 1.3f) + 0.2f)) * RiverNoise.Ease(0.3f, 2.5f, of.Climbed(along)) * RiverNoise.Ease(GreatFall.LedgeWide * 0.8f, GreatFall.LedgeWide + 1f, q.x - foot - nook + 0.6f * RiverNoise.Along(seed + 18, along / 1.3f));
         }
         return to;
     }
@@ -160,7 +247,7 @@ public sealed class GreatFallRock
     {
         int columns = Mathf.CeilToInt(of.rim.Long / every), many = Mathf.CeilToInt(36f / every);
         var all = new Place[columns + 1][];
-        LowWork.For(0, columns + 1, k => all[k] = Column(of.rim.Long * k / columns, many));
+        LowWork.For(0, columns + 1, k => all[k] = Column(of.rim.Long * k / columns, many, of.rim.Long / columns));
         return all;
     }
 }
