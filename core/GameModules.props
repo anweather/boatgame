@@ -571,6 +571,7 @@
     <GameModuleFile Include="$(Game)LandPlan/StoneRest.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SunMeets.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SunStretches.cs"                             Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/SunStretchesKept.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ThinGround.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ThinnedKept.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ThreeCities/ThreeNumbers.cs"                 Module="landplan" />

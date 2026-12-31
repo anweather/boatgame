@@ -90,6 +90,17 @@ public sealed class SunStretches
         one.kept = kept.ToArray();
     }
 
+    public IEnumerable<Vector3[]> Ways => stretches.GetRange(0, Count).ConvertAll(s => s.ways);
+
+    public IReadOnlyList<IReadOnlyList<SunMeets.Part>> Throwing => levels;
+
+    public (uint[] only, int triangles)[] Told(int stretch) => stretches[stretch].kept;
+
+    public void Taken((uint[] only, int triangles)[][] known)
+    {
+        for (int s = 0; s < Count; s++) stretches[s].kept = known[s];
+    }
+
     public void Made()
     {
         packed ??= Array.ConvertAll(levels, parts => parts.ConvertAll(part => new Packed(part)).ToArray());
