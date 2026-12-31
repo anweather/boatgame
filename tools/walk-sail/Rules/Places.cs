@@ -7,7 +7,7 @@ public sealed class Places
     public const int Carries = 6;
     public const float Squeezes = 0.3f, Yields = 1.6f, SweepPort = -0.4f, SweepStarboard = 0.8f, SweepAhead = -0.2f, Pressed = 0.44f;
     const int Rounds = 4;
-    static readonly float[] StandsAt = { -0.75f, 0.65f, 0.75f, -0.05f, -0.75f, -0.05f, 0.75f, 0.65f, 0f, 0.3f, -0.75f, 1.35f, 0.75f, 1.35f, 0f, 0.95f, -0.75f, -0.7f };
+    static readonly float[] StandsAt = { -0.75f, 0.65f, 0.75f, 0.65f, -0.75f, -0.05f, 0.75f, 1.35f, -0.75f, 1.35f, 0f, 0.3f, 0f, 0.95f, 0.75f, -0.05f, -0.75f, -0.7f };
 
     sealed class One
     {
