@@ -34,8 +34,8 @@ public static class IslandRocks
         public Color[] colors, farColors;
         public Vector4[] looks, farLooks, lichens, farLichens, edges;
         public float[] lichen, bright, moss, inner;
-        public int[] tris, farTris;
-        public StoneFeet feet;
+        public Vector2[] turns;
+        public int[] tris, farTris; public StoneFeet feet;
         internal readonly Dictionary<long, List<int>> near = new();
         internal int indexed;
         internal float widest;
@@ -102,7 +102,7 @@ public static class IslandRocks
         MeetsTheGround(made, weatherFrom.normalized, l => GroundAt(heights, n, step, plan.half, l));
         made.normals = RockWeathering.WornNormals(made, faces);
         made.colors = RockWeathering.Colours(plan, made, faces);
-        (made.edges, made.inner) = RockEdges.Of(made, faces);
+        (made.edges, made.turns, made.inner) = RockEdges.Of(made, faces);
         Far(made);
         return made;
     }

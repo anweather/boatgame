@@ -8,6 +8,6 @@ public class NearRockCornerTests
     public void ItsFieldsLieAsUnityLaysThem()
     {
         static int At(string field) => (int)Marshal.OffsetOf<NearRockCorner>(field);
-        Assert.That(new[] { At("position"), At("normal"), At("color"), At("look"), At("edge0"), At("edge1"), At("edge2"), At("turns"), At("lichen"), Marshal.SizeOf<NearRockCorner>() }, Is.EqualTo(new[] { 0, 12, 24, 40, 56, 58, 60, 62, 64, NearRockCorner.Bytes }));
+        Assert.That(new[] { At("position"), At("normal"), At("color"), At("look"), At("edge0"), At("edge1"), At("edge2"), At("edge3"), At("lichen"), Marshal.SizeOf<NearRockCorner>() }, Is.EqualTo(new[] { 0, 12, 24, 40, 56, 58, 60, 62, 64, NearRockCorner.Bytes }));
     }
 }

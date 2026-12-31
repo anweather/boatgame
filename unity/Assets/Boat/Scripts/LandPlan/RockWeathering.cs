@@ -43,7 +43,7 @@ public static class RockWeathering
             float h = ground(at);
             bool seaUpwind = from != Vector2.zero && (ground(at + from * (ShoreLooks / 3f)) < 0f || ground(at + from * (ShoreLooks * 2f / 3f)) < 0f || ground(at + from * ShoreLooks) < 0f);
             float shelter = from == Vector2.zero ? 0f : Mathf.Max(ground(at + from * 6f), ground(at + from * 14f)) - h;
-            r.round = RockEdges.RoundTold(plan.made == null ? null : RockForm.WearOf(plan.made, r.kind), r.size.x, r.shape == RockShape.Round && !RockCrag.Is(r.kind, r.size));
+            r.round = RockEdges.RoundTold(plan.made == null ? null : RockForm.WearOf(plan.made, r.kind), r.size.x);
             made.rocks[k] = r;
             made.lichen[k] = LichenOfPlace(h, peak, seaUpwind, shelter);
             made.moss[k] = RockKnown.MossOfPlace(h, seaUpwind, shelter, RockKnown.DampOf(plan.made, at));

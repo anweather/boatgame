@@ -121,7 +121,7 @@ public sealed partial class RocksStep : RaisingStep
         rocks.verts = rocks.normals = rocks.farVerts = rocks.farNormals = null;
         rocks.colors = rocks.farColors = null;
         rocks.looks = rocks.farLooks = rocks.lichens = rocks.farLichens = rocks.edges = null;
-        rocks.inner = null;
+        (rocks.inner, rocks.turns) = (null, null);
         rocks.tris = rocks.farTris = null;
         g.cut = null;
     }

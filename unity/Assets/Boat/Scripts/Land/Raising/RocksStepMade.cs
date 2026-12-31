@@ -23,6 +23,7 @@ public sealed partial class RocksStep : RaisingStep
         public Color[] colors;
         public Vector4[] looks, lichens, edges;
         public float[] inner;
+        public Vector2[] turns;
         public int[] tris;
     }
 
@@ -60,6 +61,7 @@ public sealed partial class RocksStep : RaisingStep
             {
                 edges = one.levels.Count < OwnShapes ? CornerPiece.Taken(rocks.edges, level.corners) : null,
                 inner = one.levels.Count < OwnShapes ? CornerPiece.Taken(rocks.inner, level.corners) : null,
+                turns = one.levels.Count < OwnShapes ? CornerPiece.Taken(rocks.turns, level.corners) : null,
                 verts = CornerPiece.Taken(rocks.verts, level.corners),
                 normals = CornerPiece.Taken(rocks.normals, level.corners),
                 colors = CornerPiece.Taken(rocks.colors, level.corners),

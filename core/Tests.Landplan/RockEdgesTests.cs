@@ -14,31 +14,32 @@ public class RockEdgesTests
         return verts;
     }
 
-    static Vector4[] Told(List<Vector3> verts) => Told(verts, out _);
+    static (Vector4[] off, Vector2[] turns) Told(List<Vector3> verts) => Told(verts, out _);
 
-    static Vector4[] Told(List<Vector3> verts, out float[] inner)
+    static (Vector4[] off, Vector2[] turns) Told(List<Vector3> verts, out float[] inner)
     {
         var all = verts.ToArray();
         var told = new Vector4[all.Length];
+        var turns = new Vector2[all.Length];
         inner = new float[all.Length];
-        RockEdges.OfOne(all, RockWeathering.FlatNormals(all), 0, all.Length, told, inner);
-        return told;
+        RockEdges.OfOne(all, RockWeathering.FlatNormals(all), 0, all.Length, told, turns, inner);
+        return (told, turns);
     }
 
     [Test]
-    public void ABlockTellsEachCornerItsThreeNearestEdges()
+    public void ABlockTellsEachCornerItsFourEdges()
     {
         var verts = Box(Vector3.zero, Vector3.one);
-        var told = Told(verts);
+        var (told, turns) = Told(verts);
         for (int t = 0; t < verts.Count; t += 3)
         {
             var middle = (told[t] + told[t + 1] + told[t + 2]) / 3f;
-            Assert.AreEqual(told[t].w, told[t + 1].w);
-            Assert.AreEqual(told[t].w, told[t + 2].w);
+            Assert.AreEqual(turns[t], turns[t + 1]);
+            Assert.AreEqual(turns[t], turns[t + 2]);
             for (int e = 0; e < RockEdges.Edges; e++)
             {
                 Assert.That(middle[e], Is.EqualTo(1f / 3f).Within(1e-3f).Or.EqualTo(2f / 3f).Within(1e-3f));
-                Assert.AreEqual(Mathf.PI * 0.5f, RockEdges.TurnOf(RockEdges.TurnIn(told[t].w, e)), RockEdges.TurnStep * 0.5f);
+                Assert.AreEqual(Mathf.PI * 0.5f, RockEdges.TurnOf(RockEdges.TurnIn(turns[t], e)), RockEdges.TurnStep * 0.5f);
             }
         }
     }
@@ -55,13 +56,23 @@ public class RockEdgesTests
     }
 
     [Test]
+    public void ASliverFoldedOntoItsFaceIsNoEdge()
+    {
+        Vector3 a = new(0f, 0f, 0f), b = new(2f, 0f, 0f), c = new(2f, 0f, 2f), d = new(0f, 0f, 2f), bent = new(1.1f, 0f, 1.05f);
+        var (told, turns) = Told(new List<Vector3> { a, c, b, a, bent, c, a, d, bent, bent, d, c });
+        for (int k = 0; k < 3; k++)
+            for (int e = 0; e < RockEdges.Edges; e++) Assert.AreEqual(0, RockEdges.TurnIn(turns[k], e));
+    }
+
+    [Test]
     public void EveryTurnComesBackAsItWasTold()
     {
-        for (float turn = 0.14f; turn < 2.3f; turn += 0.05f)
+        for (float turn = 0.14f; turn < 2.47f; turn += 0.05f)
         {
-            Assert.AreEqual(turn, RockEdges.TurnOf(RockEdges.TurnTold(turn)), RockEdges.TurnStep * 0.5f + 1e-4f);
+            Assert.AreEqual(turn, RockEdges.TurnOf(RockEdges.TurnTold(turn)), RockEdges.TurnStep);
         }
         Assert.AreEqual(0f, RockEdges.TurnOf(0));
+        Assert.That(RockEdges.Told(9f, 9f), Is.EqualTo(RockEdges.Codes - 1));
     }
 
     [Test]
@@ -74,7 +85,7 @@ public class RockEdgesTests
     }
 
     [Test]
-    public void AWholeIslandsRocksAreToldInNumbersThatFitInHalves()
+    public void AWholeIslandsRocksAreToldInNumbersThatFit()
     {
         var plan = IslandPlan.Home(1);
         var heights = BeachPlants.Heights(plan, out int n, out float step);
@@ -82,8 +93,8 @@ public class RockEdgesTests
         int near = 0, beyond = 0;
         for (int t = 0; t < made.edges.Length; t += 3)
         {
-            var code = made.edges[t].w;
-            Assert.That(code, Is.InRange(-2048f, 2047f));
+            var code = made.turns[t];
+            Assert.That(Mathf.Max(code.x, code.y), Is.InRange(0f, 4194303f));
             for (int e = 0; e < RockEdges.Edges; e++)
             {
                 if (RockEdges.TurnIn(code, e) == 0) continue;
@@ -107,7 +118,7 @@ public class RockEdgesTests
             float wide = Mathf.Lerp(RockCrag.GreatFrom, 7f, Seeded.Unit(seed, 1));
             var v = new List<Vector3>();
             CragBlocks.Lay(new IslandRocks.Rock { kind = IslandRocks.Kind.Outcrop, at = new Vector3(0f, 19.9f, 0f), size = new Vector3(wide, wide * 0.9f, wide * 0.8f), turn = Quaternion.identity, own = Seeded.Unit(seed, 667), seed = seed }, new List<IslandRocks.Rock>(), new[] { new CragFeet(), new CragFeet() }, RockCrag.GreatBudget, Slope, v, new List<int>());
-            var told = Told(v);
+            var (told, turns) = Told(v);
             var n = RockWeathering.FlatNormals(v.ToArray());
             var edges = new Dictionary<(Vector3, Vector3), int>();
             for (int k = 0; k < v.Count; k++) edges[(v[k], v[k / 3 * 3 + (k + 1) % 3])] = k / 3;
@@ -128,7 +139,7 @@ public class RockEdgesTests
                             near++;
                             bool found = false;
                             for (int e = 0; e < RockEdges.Edges; e++)
-                                found |= RockEdges.TurnIn(told[u].w, e) > 0 && Mathf.Abs(told[u][e] * share.x + told[u + 1][e] * share.y + told[u + 2][e] * share.z - off) < 0.03f;
+                                found |= RockEdges.TurnIn(turns[u], e) > 0 && Mathf.Abs(told[u][e] * share.x + told[u + 1][e] * share.y + told[u + 2][e] * share.z - off) < 0.03f;
                             if (!found) missed++;
                         }
                 }

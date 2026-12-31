@@ -105,14 +105,14 @@ float RockCracked(float3 p, float3 n, float3 across, float apart, float own, flo
 
 RockSeen RockClose(half3 rock, float3 p, float3 n, float3 faceN, float4 crust, float2 knows, float dry, half3 ground, float seaAbove, float pixel
     #ifdef ROCK_WORN
-    , float4 edges, float inner, float3 fromEye
+    , float4 edges, float2 code, float inner, float3 fromEye
     #endif
     )
 {
     RockSeen r;
     float told = floor(crust.z - 1.0), round_ = floor(told * 0.25), shape = told - 4.0 * round_, own = frac(crust.z), far = knows.y * RockEdgeReach;
     #ifdef ROCK_WORN
-    WornSeen worn = WornEdges(edges, inner, round_, p, faceN, fromEye, ddx(fromEye), ddy(fromEye));
+    WornSeen worn = WornEdges(edges, code, inner, round_, p, faceN, fromEye, ddx(fromEye), ddy(fromEye));
     clip(0.5 - worn.over);
     p += fromEye * (worn.into / max(length(fromEye), 1e-3));
     #endif
