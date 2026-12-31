@@ -13,6 +13,16 @@ public static class KitLevels
     }
 
     static readonly List<Kept> kept = new();
+    static readonly Dictionary<int, Kept> byGroup = new();
+    const int LookedThroughFrom = 256;
+
+    static void LookThrough()
+    {
+        kept.RemoveAll(gone => gone.group == null);
+        byGroup.Clear();
+        foreach (var k in kept) byGroup[k.group.GetInstanceID()] = k;
+    }
+
     static (float fov, float bias, bool low) seenBy = (-1f, -1f, false);
     public const float FollowWithin = 0.5f, FallbackFov = 60f;
 
@@ -26,13 +36,12 @@ public static class KitLevels
     public static void Set(LODGroup group, Renderer[][] levels, float[] to, AtLow atLow = AtLow.PlainerSooner)
     {
         Faded(group);
-        Kept k = null;
-        foreach (var x in kept)
-            if (x.group == group) k = x;
-        if (k == null)
+        int id = group.GetInstanceID();
+        if (!byGroup.TryGetValue(id, out var k) || k.group != group)
         {
-            kept.RemoveAll(gone => gone.group == null);
+            if (kept.Count >= LookedThroughFrom && Mathf.IsPowerOfTwo(kept.Count)) LookThrough();
             kept.Add(k = new Kept { group = group });
+            byGroup[id] = k;
         }
         k.levels = levels;
         k.to = to;
@@ -68,7 +77,7 @@ public static class KitLevels
         var by = (fov: Fov(), bias: QualitySettings.lodBias, low: Settings.LowDetail);
         if (Mathf.Abs(by.fov - seenBy.fov) < FollowWithin && Mathf.Abs(by.bias - seenBy.bias) < 0.01f && by.low == seenBy.low) return;
         seenBy = by;
-        kept.RemoveAll(k => k.group == null);
+        LookThrough();
         foreach (var k in kept) Apply(k, by);
     }
 

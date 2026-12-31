@@ -75,4 +75,21 @@ public class HomeFallShapeTests
         Assert.AreEqual(1f, HomeFallShape.Flow(0.9f, 1f));
         for (float h = 0f; h < 1f; h += 0.1f) Assert.LessOrEqual(HomeFallShape.Flow(h, 0f), HomeFallShape.Flow(h + 0.1f, 0f));
     }
+
+    [Test]
+    public void WhereAStreamComesDownHeadlongItNarrowsAndWidensAndLiesOnItsGround()
+    {
+        const int Across = HomeFallShape.StreamAcross + 1;
+        var wide = new System.Collections.Generic.List<float>();
+        for (int k = HomeFallShape.PoolCells * HomeFallShape.PoolCells; k + Across <= fall.stream.at.Count; k++)
+        {
+            if (fall.stream.more[k].x < 1f || fall.stream.more[k].y >= 0f || fall.stream.more[k + Across - 1].y >= 0f || fall.stream.uv[k].x >= 0f) continue;
+            Vector3 left = fall.stream.at[k], right = fall.stream.at[k + Across - 1], middle = fall.stream.at[k + Across / 2];
+            wide.Add(new Vector2(right.x - left.x, right.z - left.z).magnitude);
+            Assert.Less(middle.y - plan.Height(plan.centre + new Vector2(middle.x, middle.z)), 0.75f, "it hangs over its ground");
+        }
+        TestContext.Out?.WriteLine($"{wide.Count} places, {wide.Min():0.0} to {wide.Max():0.0} m wide");
+        Assert.Greater(wide.Count, 20);
+        Assert.Less(wide.Min() * 2.5f, wide.Max());
+    }
 }

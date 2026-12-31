@@ -1,4 +1,4 @@
-// The squares an island's broken cliffs are drawn in, opened as far as the rock is truly cut (#1770, -old-land): they are chosen before the rock is, by how far a cut should reach, and where it reaches farther the bank under the last square's edge lay in a square nobody opened, so one looked in under the turf to the sea. At a cliff's foot it is the other way about: there no rock lies under the last square's far edge, so the rock is held up to the ground along that edge (FootRims) and nothing is opened. Elsewhere, from the open squares outward, each beside one that has air under its ground is opened too, until none has.
+// The squares an island's broken cliffs are drawn in, opened as far as the rock is truly cut (#1770, -old-land): they are chosen before the rock is, by how far a cut should reach, and where it reaches farther the bank under the last square's edge lay in a square nobody opened, so one looked in under the turf to the sea. At a cliff's foot it is the other way about: there no rock lies under the last square's far edge, so the rock is held up to the ground along that edge (Rims) and nothing is opened. Elsewhere, from the open squares outward, each beside one that has air under its ground is opened too, until none has.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -12,7 +12,7 @@ public sealed partial class BrokenCliffs
     readonly List<int> opened = new();
     RareGrid rim;
 
-    float[] FootRims()
+    float[] Rims(bool onlyAtAFoot)
     {
         int q = n - 1;
         var all = new float[n * n];
@@ -21,7 +21,7 @@ public sealed partial class BrokenCliffs
             for (int i = 1; i < q; i++)
             {
                 int k = j * q + i, some = (hole[k] ? 1 : 0) + (hole[k - 1] ? 1 : 0) + (hole[k - q] ? 1 : 0) + (hole[k - q - 1] ? 1 : 0);
-                if (some > 0 && some < 4 && AtAFoot(i, j)) all[j * n + i] = 1f;
+                if (some > 0 && some < 4 && (!onlyAtAFoot || AtAFoot(i, j))) all[j * n + i] = 1f;
             }
         });
         return all;

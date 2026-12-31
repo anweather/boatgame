@@ -89,7 +89,7 @@ public sealed partial class UnderfootStep : RaisingStep
         }
         if (g.due == 0) return;
         using var cost = Cost.Of("UnderfootStep.Look");
-        var land = island.owner.material;
+        var land = FaceShown.Land(island);
         for (bool changed = false; g.due > 0 && (!changed || GameClock.Scripted); g.due--)
         {
             var p = g.pieces[g.piece = (g.piece + 1) % g.pieces.Count];

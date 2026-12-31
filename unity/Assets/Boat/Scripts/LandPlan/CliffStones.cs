@@ -25,7 +25,7 @@ public readonly struct CliffStone
 
 public static class CliffStones
 {
-    public const float Square = 3.4f, Small = 0.68f, Room = 1.1f, Solid = 0.45f, Out = 20f, Inside = 0.07f, Buried = 0.95f, Bedded = 0.13f, Lattice = 0.5f, Step = 0.7f, Sinks = 0.09f, SinksSmall = 0.04f, SinksInLayers = 0.18f, SinksInFeet = 0.16f, SinksOnASlope = 0.9f, AngularFrom = 0.24f, Between = 0.3f, BetweenColumns = 0.36f, BetweenSmall = 0.18f, NoBed = 100f, MostSlope = 1.1f;
+    public const float Square = 3.4f, Small = 0.68f, Room = 1.1f, Solid = 0.45f, Out = 20f, Inside = 0.07f, Buried = 0.95f, Bedded = 0.13f, Lattice = 0.5f, Step = 0.7f, Sinks = 0.09f, SinksSmall = 0.04f, SinksInLayers = 0.18f, SinksInFeet = 0.16f, HalfSunk = 0.3f, LiesFlat = 0.8f, SinksOnASlope = 0.9f, AngularFrom = 0.24f, Between = 0.3f, BetweenColumns = 0.36f, BetweenSmall = 0.18f, NoBed = 100f, MostSlope = 1.1f;
     const int Tries = 8, MostGravel = 85, FeetGravel = 170;
     public const int PlainFrom = Shapes + Drums;
     const int Salt = 16650, Shapes = 14, Drums = 4, Plain = 8, PlainCuts = 2;
@@ -85,7 +85,7 @@ public static class CliffStones
             if (!Lies(of, i, j, true, out var at, out float size) || at.x < x0 || at.x >= x1 || at.z < z0 || at.z >= z1 || at.y < y0 || at.y >= y1) continue;
             if (Mathf.Min(Mathf.Min(at.x - x0, x1 - at.x), Mathf.Min(at.z - z0, z1 - at.z)) < 1.25f * size) continue;
             float Bed(float x, float z) => skin.Under(x, z, at.y + 2f * size);
-            if (!Tried(of, i, j, true, at, size, Bed, out var s)) continue;
+            if (!Tried(of, i, j, true, at, size, Bed, out var s) || of.Faced && s.up.y < LiesFlat) continue;
             if (s.at.x < x0 || s.at.x >= x1 || s.at.z < z0 || s.at.z >= z1 || s.at.y < y0 + 1.25f * size || s.at.y >= y1 - 1.25f * size) continue;
             bool clear = true;
             for (int b = 0; b < big.Count && clear; b++) clear = !Meet(s, big[b]);
@@ -151,7 +151,7 @@ public static class CliffStones
             var near = turn == 0 ? at : at + new Vector3(U(1) - 0.5f, 0f, U(2) - 0.5f) * (small ? 0.6f * Small : 1.2f * size);
             if (turn > 0) near.y = bed(near.x, near.z) + 0.1f * size;
             var turned = Turned(of, i, j, small, near, size, bed, turn);
-            if (Mathf.Abs(near.y - at.y) < size && Seated(turned, bed, of.feet ? (SinksInFeet + SinksOnASlope * (1f - turned.up.y)) * size : small ? SinksSmall : of.layers != null ? SinksInLayers : Sinks, of.Columned ? BetweenColumns : small ? BetweenSmall : Between, out s)) return true;
+            if (Mathf.Abs(near.y - at.y) < size && Seated(turned, bed, of.feet ? (SinksInFeet + SinksOnASlope * (1f - turned.up.y)) * size : small ? SinksSmall : of.Faced ? HalfSunk * size : of.layers != null ? SinksInLayers : Sinks, of.Columned ? BetweenColumns : small ? BetweenSmall : Between, out s)) return true;
         }
         s = default;
         return false;
@@ -243,7 +243,7 @@ public static class CliffStones
         if (of.feet && !small) return Block(U(3), U(4), x, z, Mathf.Max(ground, heap), over, fan, rolled, outward, out at, out size);
         if (U(3) > (small ? 0.95f : fan ? 0.38f + 0.45f * outward : from != null ? 0.34f : 0.22f)) return false;
         float big = U(4);
-        size = small ? (of.feet ? 0.1f + 0.36f * big * big * (1f - 0.55f * Mathf.Clamp01(over / 4.5f)) : 0.12f + 0.34f * big * big) : 0.45f + (0.5f + 1.75f * outward) * big * big;
+        size = small ? (of.feet ? 0.1f + 0.36f * big * big * (1f - 0.55f * Mathf.Clamp01(over / 4.5f)) : 0.12f + 0.34f * big * big) : of.Faced ? 0.42f + (0.7f + 2.3f * outward) * big * big * big * big : 0.45f + (0.5f + 1.75f * outward) * big * big;
         at = new Vector3(x, Mathf.Max(ground, heap) + 0.1f * size, z);
         return true;
     }

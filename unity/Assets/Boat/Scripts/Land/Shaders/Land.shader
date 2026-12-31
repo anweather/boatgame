@@ -29,6 +29,8 @@
 // own material (LAND_UNDERFOOT, UnderfootStep.cs).
 // A stream inland as pale gravel with clear shallow water over it (#1819, -gravel-streams, StreamBanks.hlsl, StreamWater.hlsl), compiled in only for the pieces a stream runs through
 // (GRAVEL_STREAMS): there the vertices' blue stain is taken back to turf and the stream drawn from its own finer map.
+// On an island whose cliffs are pale beds (-city-rock) steep bare ground is painted as those cliffs are (LAND_FACED, RockFaced.hlsl),
+// compiled in only for that island's own copy of the material (FaceShown.cs).
 // A steep green slope from some way off is scrub (HillScrub): bushes lit from the sun's side and dark between them, for no tree stands there and it was one smooth green face.
 // A hillside keeps the island's own green where it was brown earth, and is grey rock where it is steepest, streaked down its fall, with grass on its ledges (HillWorn).
 Shader "Boat/Land"
@@ -312,6 +314,7 @@ Shader "Boat/Land"
             #pragma multi_compile _ SAND_RUNS
             #pragma multi_compile_local_fragment _ LAND_UNDERFOOT LAND_LEFT
             #pragma multi_compile_local_fragment _ GRAVEL_STREAMS
+            #pragma multi_compile_local_fragment _ LAND_FACED
             #if defined(LAND_UNDERFOOT) || defined(LAND_LEFT)
             #define GROUND_UNDERFOOT
             #endif
@@ -324,6 +327,9 @@ Shader "Boat/Land"
             #include "../../Light/Shaders/GroundShade.hlsl"
             #include "../../Light/Shaders/SkyOpen.hlsl"
             #include "BeachSand.hlsl"
+            #if defined(LAND_FACED)
+            #include "RockFaced.hlsl"
+            #endif
             #ifdef SAND_RUNS
             #include "RunningSand.hlsl"
             #endif
@@ -635,10 +641,22 @@ Shader "Boat/Land"
                     float joint = smoothstep(0.09, 0.0, min(min(inCell.x, 1.0 - inCell.x), min(inCell.y, 1.0 - inCell.y)));
                     color = lerp(color, color * (0.55 + 1.0 * Hash(floor(jointed))) * (1.0 - 0.8 * joint), face);
                 }
+                #if defined(LAND_FACED)
+                float faced = FacedShare(upright) * (1.0 - stone) * (1.0 - water) * saturate(input.made.a) * (1.0 - saturate(input.made.a - 1.0));
+                #endif
                 [branch] if (_MadeLook > 0.0 && !streamAlone && !loose)
                 {
                     half3 madeGround = MadeOver(input.made.rgb, input.over, q) * (0.84 + 0.32 * rough) * lerp(0.92, 1.08, patchy) * lerp(1.0, 0.75, wet);
+                    #if defined(LAND_FACED)
+                    [branch] if (faced > 0.0)
+                    {
+                        BrokenRock face = FacedRock(float3(qm.x, overSea, qm.y), n, max(length(ddx(input.fromEye)), length(ddy(input.fromEye))));
+                        madeGround = lerp(madeGround, face.colour, faced);
+                        n = normalize(n - faced * (face.bump - n * dot(face.bump, n)));
+                    }
+                    #else
                     madeGround *= lerp(1.0, CliffGrain(q, p.y), (1.0 - stone) * (1.0 - smoothstep(0.6, 0.8, upright)) * (1.0 - saturate(input.made.a - 1.0)));
+                    #endif
                     color = lerp(color, madeGround, saturate(input.made.a) * (1.0 - water));
                     color = lerp(color, input.made.rgb * lerp(0.9, 1.05, Noise(q * 0.5)), water);
                 }
@@ -655,7 +673,8 @@ Shader "Boat/Land"
                 {
                     half3 beneath = StoneFootSoil(_Sand.rgb, _Earth.rgb, _Worn.rgb, _Grass.rgb, p.y);
                     float rockPixel = max(length(ddx(input.fromEye)), length(ddy(input.fromEye))) * 0.7;
-                    RockSeen rockHere = RockClose(lerp(_Rock.rgb, input.made.rgb, saturate(input.made.a)), float3(qm.x, p.y, qm.y), n, faceN, input.lichen, rockKnows, input.color.a, beneath, overSea, rockPixel);
+                    LooseRock rockHere = RockClose(lerp(_Rock.rgb, input.made.rgb, saturate(input.made.a)), float3(qm.x, p.y, qm.y), n, faceN,
+                        input.lichen, rockKnows, input.color.a, beneath, overSea, rockPixel);
                     color = rockHere.color;
                     n = rockHere.n;
                     rockWet = rockHere.wet;
@@ -771,6 +790,9 @@ Shader "Boat/Land"
                     given.crown = max(given.crown, FeetCrown * feet.b);
                     float made = saturate(input.made.a), sandHere = lerp(1.0 - green, madeSand, made);
                     float path = saturate(worn - walkedOver), grown = (1.0 - worn) * (1.0 - bare * (1.0 - made)) * (1.0 - sandHere);
+                    #if defined(LAND_FACED)
+                    grown *= 1.0 - faced;
+                    #endif
                     #if defined(LAND_LEFT)
                     grown *= 1.0 - water;
                     #endif
@@ -842,7 +864,8 @@ Shader "Boat/Land"
                         feetGrit = feetWide = feetClod = 0.5;
                     }
                     float feetSand = saturate(1.0 - green) * (1.0 - saturate(input.made.a - 1.0)) * step(p.y, 4.0);
-                    StoneFootOn(feet * (1.0 - worn), StoneFootSoil(_Sand.rgb, _Earth.rgb, _Worn.rgb, _Grass.rgb, p.y), feetHigh, feetGrit, feetClod, feetWide, feetSand, _TroddenWet.x, color, floorGloss);
+                    StoneFootOn(feet * (1.0 - worn), StoneFootSoil(_Sand.rgb, _Earth.rgb, _Worn.rgb, _Grass.rgb, p.y),
+                        feetHigh, feetGrit, feetClod, feetWide, feetSand, _TroddenWet.x, color, floorGloss);
                     feetOnSand = StoneFootOnSand(feet, feetHigh);
                 }
                 #endif

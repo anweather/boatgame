@@ -21,7 +21,7 @@ public static class Program
         if (args.Contains(LandFirst.Flag)) LandFirst.By = CitiesFirst();
         if (args.Length > 2 && args[0] == "brooks-wait") return BrooksSeen.Wait(int.Parse(args[1]), args.Skip(2).Where(a => a[0] != '-').ToArray());
         if (args.Length > 2 && args[0] == "brooks") return BrooksSeen.Say(int.Parse(args[1]), args.Skip(2).Where(a => a[0] != '-').ToArray());
-        if (args[0] == "landing-sand") return LandingSandLaid.Write(args[1]);
+        if (args[0] == "landing-sand") return LandingSandLaid.Write(args[1], args.Length > 2);
         if (args[0] == "stand-list") return StandWait.List(int.Parse(args[1]));
         if (args[0] == "stand-print") return StandWait.Print(int.Parse(args[1]), args[2].Split(','), args.Contains("--played"), args.Contains("--kept"));
         if (args[0] == "stand-held") return StandWait.Left(int.Parse(args[1]), args[2].Split(','), args.Contains("--wait"), args.Contains("--kept"));
@@ -30,6 +30,8 @@ public static class Program
         if (args[0] == "stand-disk") return StandWait.Weighed(int.Parse(args[1]), int.Parse(args[2]), args.Contains("--every") ? int.Parse(args[Array.IndexOf(args, "--every") + 1]) : 1);
         if (args[0] == "stand-kept") return StandWait.Kept(int.Parse(args[1]), args[2].Split(','));
         if (args[0] == "stand-play") return StandWait.Play(int.Parse(args[1]), int.Parse(args[2]), args[3] == "flown");
+        if (args[0] == "flown-eyes") return FlownEyes.Said(int.Parse(args[1]), args[2], int.Parse(args[3]));
+        if (args[0] == "flies-past") return StandWait.FliesPast(int.Parse(args[1]), int.Parse(args[2]), args.Length > 3 && args[3][0] != '-' ? float.Parse(args[3], Inv) : 360f, args.Length > 4 && args[4][0] != '-' ? float.Parse(args[4], Inv) : 15f);
         if (args[0] == "stand-steps") return StandWait.Steps(int.Parse(args[1]), args[2].Split(','));
         if (args[0] == "streams") return StreamsSeen.Find(int.Parse(args[1]), int.Parse(args[2]));
         if (args[0] == "leaves-lit")
@@ -112,6 +114,11 @@ public static class Program
             FarHeapsFound.Write(args[1]);
             return 0;
         }
+        if (args[0] == "far-heaps-forest")
+        {
+            FarHeapsFound.WriteForest(args[1]);
+            return 0;
+        }
         if (args[0] == "city")
         {
             CityAsked.Said(int.Parse(args[1]), int.Parse(args[2]), args.Skip(3).Where(a => a.Contains('>')));
@@ -161,6 +168,11 @@ public static class Program
         if (args[0] == "great-said")
         {
             GreatFallSeen.Said(args.Skip(1).Select(int.Parse));
+            return 0;
+        }
+        if (args[0] == "great-near")
+        {
+            GreatFallSeen.Near(int.Parse(args[1]), args[2], float.Parse(args[3], Inv));
             return 0;
         }
         if (args[0] == "great-map")
@@ -270,6 +282,7 @@ public static class Program
         PlaceScene.River = args.Contains("--river");
         PlaceScene.Worn = args.Contains("--worn");
         GorgeLaid.Dark = args.Contains("--dark");
+        GorgeLaid.Again = args.Contains("--again");
         GorgesAnswered.Fill();
         CliffsAnswered.Fill();
         CliffsHanded.SeenBy(BrokenCliffsStep.FromAfar);
@@ -384,7 +397,7 @@ public static class Program
         {
             var home = World.HomeCentre;
             foreach (var p in IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).OrderBy(p => (p.centre - home).magnitude).Take(400))
-                Console.WriteLine($"{seed}\t{p.key}\t{p.recipe.biome.id}\t{p.recipe.form}\t{p.recipe.radius:0}\t{p.recipe.peak:0}\t{(p.centre - home).magnitude / 1000f:0.0}");
+                Console.WriteLine($"{seed}\t{p.key}\t{p.recipe.biome.id}\t{p.recipe.form}\t{p.recipe.radius:0}\t{p.recipe.peak:0}\t{(p.centre - home).magnitude / 1000f:0.0}\t{p.recipe.seed}");
         }
         return 0;
     }

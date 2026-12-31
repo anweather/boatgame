@@ -184,6 +184,7 @@ public class BigIslandTests
     static long WithTheVastest(out int trunks)
     {
         var island = Made(Plan(Vastest), true, _ => true);
+        (island.Of<BrokenCliffsStep.Made>().rock as ILooksAgain)?.LookAgain();
         trunks = island.Of<IslandPlantsStep.Made>().tall.Count;
         long with = GC.GetTotalMemory(true);
         GC.KeepAlive(island);

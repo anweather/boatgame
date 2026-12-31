@@ -1,11 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The forest island as it is seen from far off (B148), as numbers from its plan and its trees (IslandSeen.Tree): a coarse grid of its ground with the canopy laid over it (each tree's crown as high as its top), coloured by what it is: the forest nearly black-green, mottled; the cliffs and the falls' face grey wet rock; the cove's sand black. Nothing under the sea. Plain arithmetic for a worker thread; FarShapes draws it, packed to the points its triangles use.
+// The forest island as it is seen from far off (B148), as numbers from its plan and its trees (IslandSeen.Tree): a coarse grid of its bare ground in the ground's own colours, and every standing tree on it by itself, its leaves in heaps on its own trunk (FarWoods), so that whoever flies up to it before it is raised meets a wood and no dark blanket (#1762). Nothing under the sea. Lay is the grid every far shape is laid on. Plain arithmetic for a worker thread; FarShapes draws it, packed to the points its triangles use.
 public static class ForestFar
 {
-    public const float Step = 8f, CrownTimber = 5.5f, CrownResin = 7.5f, CrownDip = 4f, Canopied = 3f, Under = -1.5f;
-    public static readonly Color Forest = new(0.011f, 0.022f, 0.009f), ForestLit = new(0.02f, 0.038f, 0.014f), Rock = new(0.045f, 0.045f, 0.043f), RockPale = new(0.085f, 0.085f, 0.08f), Sand = new(0.02f, 0.019f, 0.018f), Ground = new(0.025f, 0.03f, 0.018f);
+    public const float Step = 8f, Under = -1.5f;
 
     public sealed class Shape
     {
@@ -16,7 +15,9 @@ public static class ForestFar
         public Vector2[] lets;
         public float[] ground, rock;
         public int[] tris, things;
-        public int standing;
+        public int standing, finerCorners;
+        public int[] finer;
+        public bool[] finerCells;
         public int[] crownOf;
         public float[] goesAt;
         public float highest;
@@ -70,23 +71,27 @@ public static class ForestFar
     {
         public Vector3 tip;
         public float crown, dip, stem;
-        public bool round, stone, palm;
+        public bool round, stone, palm, shut;
         public IslandSeen.Heap[] heaps;
         public Color leaf, bark;
     }
 
     public delegate Color Colouring(IslandSeen plan, Vector3 local, float ground, float top, float rock, float ashore, float up);
 
-    public static Shape Make(IslandSeen plan, List<IslandSeen.Tree> trees)
+    public static Shape Make(IslandSeen plan, List<IslandSeen.Tree> trees, int worldSeed)
     {
         var tops = new List<Top>(trees.Count);
         foreach (var t in trees)
         {
             if (!t.standing || TrueSize.On && TrueSize.Dead(t.tip.x, t.tip.z)) continue;
-            float left = t.blown > 0f ? t.kept : 1f;
-            tops.Add(new Top { tip = t.tip, crown = (t.resin ? CrownResin : CrownTimber) * (t.broad > 0f ? Mathf.Sqrt(left) * t.broad : Mathf.Sqrt(left)), dip = CrownDip * left });
+            float half = 0f;
+            foreach (var h in t.heaps) half = Mathf.Max(half, h.half + new Vector2(h.top.x - t.tip.x, h.top.z - t.tip.z).magnitude);
+            tops.Add(new Top { tip = t.tip, crown = half, stem = t.height, round = t.round, shut = true, heaps = t.heaps, leaf = t.leaf, bark = t.bark });
         }
-        return Lay(plan, Step, tops, ColourAt);
+        var shape = Lay(plan, Step, new List<Top>(), (_, _, _, _, _, _, _) => default);
+        shape.colors = plan.GroundColours(worldSeed, System.Array.ConvertAll(shape.verts, v => v.y), shape.rock, FarWoods.Cover(tops, shape.n, shape.step, plan.half), shape.n, shape.step);
+        if (tops.Count > 0) FarWoods.Stand(shape, tops, new List<IslandSeen.Roof>());
+        return shape;
     }
 
     public static Shape Lay(IslandSeen plan, float want, List<Top> tops, Colouring colour, float dryFrom = Under)
@@ -168,15 +173,6 @@ public static class ForestFar
             tris.Add(two);
             tris.Add(three);
         }
-    }
-
-    static Color ColourAt(IslandSeen plan, Vector3 local, float ground, float top, float rock, float ashore, float up)
-    {
-        float mottle = Mottle(plan.seed, local.x, local.z);
-        if (top > ground + Canopied) return Color.Lerp(Forest, ForestLit, mottle);
-        if (rock > 0.3f) return Color.Lerp(Rock, RockPale, Mathf.Clamp01((1f - up) * 1.4f) * (0.6f + 0.4f * mottle));
-        if (ground < 3f || ashore < 4f) return Sand;
-        return Color.Lerp(Ground, Forest, 0.5f + 0.5f * mottle);
     }
 
     public static float Mottle(int seed, float x, float z)

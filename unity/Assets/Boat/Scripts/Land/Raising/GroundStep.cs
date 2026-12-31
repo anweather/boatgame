@@ -207,7 +207,7 @@ public sealed partial class GroundStep : RaisingStep
 
     static IEnumerable JoinedInParts<T>(RaisedIsland island, Made g, JoinedDrawn<T> joined) where T : struct
     {
-        foreach (var part in joined.Raise(island.root.transform, "Ground, joined", island.owner.material))
+        foreach (var part in joined.Raise(island.root.transform, "Ground, joined", FaceShown.Land(island)))
         {
             if (part != null)
             {
@@ -223,7 +223,7 @@ public sealed partial class GroundStep : RaisingStep
     public override IEnumerable RaiseInParts(RaisedIsland island)
     {
         var g = island.Of<Made>();
-        var material = island.owner.material;
+        var material = FaceShown.Land(island);
         var turn = InParts.Turn();
         if (g.points != null) g.bounds = new Bounds(new Vector3(0f, (g.points.low + g.points.high) * 0.5f, 0f), new Vector3(2f * island.plan.half, g.points.high - g.points.low, 2f * island.plan.half));
         else if (g.drawn == null)
@@ -331,7 +331,7 @@ public sealed partial class GroundStep : RaisingStep
             hand();
         }
         foreach (var _ in InParts.Indexed(g.far, g.farTris, Round(g.farVerts), turn)) yield return null;
-        var farGround = RaisedIsland.Part(island.root.transform, "Ground, far", g.far, island.owner.material);
+        var farGround = RaisedIsland.Part(island.root.transform, "Ground, far", g.far, FaceShown.Land(island));
         island.far.Add(farGround);
         g.farPart = farGround;
         g.farTris = null;

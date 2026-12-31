@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 // The ship put to sea before one of the rarer islands: a row of the Debug page, and a switch that opens the game so. Who sails where is each kind's own (SailToTheCastle, SailToTheValley); the older ones are SailTo's: it says where the ship is laid and how she lies, found on a worker.
 public abstract class SailToAnIsland : MonoBehaviour
 {
-    public const float WaitsFor = 180f, BoardsWithin = 10f;
+    public const float WaitsFor = 180f, BoardsWithin = 10f, SeesWithin = 10f;
 
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
     [System.NonSerialized] public ISea theSea = SeaInScene.Handed;
@@ -16,6 +16,8 @@ public abstract class SailToAnIsland : MonoBehaviour
     protected abstract bool Starts { get; }
     protected abstract string Told { get; }
     protected abstract (Vector3 at, float bearing)? Lies(int worldSeed);
+
+    protected virtual void SeenThere(int worldSeed) { }
 
     protected static void PlaceRow<T>(int row, string says) where T : SailToAnIsland => MenuRows.Place(row, true, add =>
     {
@@ -64,6 +66,9 @@ public abstract class SailToAnIsland : MonoBehaviour
             {
                 CitiesInWorld.Jump(cast, berth.ship, lies.at, Quaternion.Euler(0f, lies.bearing, 0f), false);
                 Debug.Log(string.Format(CultureInfo.InvariantCulture, "{0}: there {1:0.0} s from the game's start", Told, GameClock.RealSeconds));
+                float seen = GameClock.RealFrameTime + SeesWithin;
+                while (GameClock.RealFrameTime < seen) yield return null;
+                SeenThere(seed);
             }
         }
         arriving = false;

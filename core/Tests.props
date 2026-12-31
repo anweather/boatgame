@@ -27,7 +27,6 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/EmbersGlowTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Dark/DarkBoxKeptTests.cs" Project="dark" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/HomeLightKeptTests.cs" Project="land" />
-    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/LandingSandKeptTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sound/MadeKeptTests.cs" Project="sound" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/CrowdBakesKeptTests.cs" Project="integration.islands" Why="the people's moves (people) kept in the land's files (landplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/HillPathKeptTests.cs" Project="landplan" />
@@ -109,6 +108,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/LifeFirstInTheWorldTests.cs" Project="integration.islands" Why="the paving, signs, walls and people (city, talk) of the city laid by its recipe (freshcity) after its island's life, on the islands of a whole world (islandmaker)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/SleeperShownTests.cs" Project="integration.islands" Why="what the city's look (city) lays on the giant from its plan (freshcity), and its plants (look)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/OneFloorTests.cs" Project="integration.islands" Why="the paving (city) of cities laid by their recipes (freshcity) on the islands of a whole world (islandmaker)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/CityRockTests.cs" Project="integration.islands" Why="the cliff city's rock (landplan) on a city laid by its recipe (freshcity), raised (land)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/CityGroundTests.cs" Project="integration.islands" Why="the ground, walls and paving (city) of cities laid by their recipes (freshcity)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/PageOfStartsTests.cs" Project="integration.islands" Why="the great cities (city) laid by their recipes (freshcity, hulkcity) on the islands of a whole world (islandmaker)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/ShipCityFirstTests.cs" Project="integration.islands" Why="the city of old ships (hulkcity) on its island as the island maker lays it, with the great cities' own scene (city)" />
@@ -221,6 +221,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/ValleyRaisedAgainTests.cs" Project="integration.islands" Why="the valley isle handed in (madeislands) and its broken cliffs raised (land, landplan) from what an earlier start kept" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/BigIslandTests.cs" Project="integration.islands" Why="a big island raised (land) with its cliffs and woods, from the made islands (islandmaker, landplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/LetGoOnceItStandsTests.cs" Project="integration.islands" Why="what a big island raised (land) with its cliffs and woods lets go of once its meshes have it, from the made islands (islandmaker, landplan)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/ShipsLetGoTests.cs" Project="integration.islands" Why="what a city of ships (hulkcity) worked into shapes (cityscene) lets go of once it is drawn" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/RockCornerTests.cs" Project="integration.islands" Why="the corners an island's raising (land) hands the card of its rocks" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/StartsQuicklyTests.cs" Project="integration.islands" Why="the islands raised (land) with their broken cliffs and woods, from the made islands (islandmaker, landplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/DoorRaisedTests.cs" Project="integration.islands" Why="the broken cliffs raised with the island (land) on the made islands and home (islandmaker, landplan), and the birds that sit on them (life)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/ForestIslandTests.cs" Project="integration.islands" Why="the forest island's plan (landplan) against the early wind and the home swell (sky, sea), the curve of the world (far) and its ground's layers (look)" />
@@ -250,6 +252,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/CliffAirTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/LavaFlowsTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/StoneLayersTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/RockMassesTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/CityRockSwitchTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/HollowTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/HollowChairTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/ChairPlayedTests.cs" Project="landplan" />
@@ -307,6 +311,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/FireMeetsTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/TreeOutlineTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/FineGroundTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/GravelOfNoStreamTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/GroundWithoutGapsTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/GroundLayersTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/ForestLandingWayTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/HomeLanePlaceTests.cs" Project="landplan" />
@@ -589,6 +595,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/HomeVillageTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityAfarTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/LayingPaceTests.cs" Project="islandmaker" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/CityStandsSoonerTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/HeightsKeptTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/NearIsleTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/NearVillageTests.cs" Project="islandmaker" />
@@ -728,9 +735,11 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Free/FreeOfThePlanTests.cs" Project="integration.free" Why="the far view, the sky and the sea built and run on their faces without the islands' plan (world, air, far, sky, sea; R40)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Everything/EverythingTests.cs" Project="integration.everything" Why="the play build's whole game: castles, valley, worn land and cities made land first in one world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Everything/SeaClearTests.cs" Project="integration.everything" Why="what lies half way over the sea against the castles, the valley and the spires, all in one world" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Everything/GreatFallListTests.cs" Project="integration.everything" Why="the fall stands where the worn hills and the land-first cities (freshcity, castletown, castleisle) let it" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Everything/TourOfTheRocksTests.cs" Project="integration.everything" Why="the rocks along the ways over the sea with the castles, the valley and the spires in one world, and the PC's tour of them" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Everything/TwoMachinesTests.cs" Project="integration.everything" Why="two machines of the play build's whole game work their land out in other orders" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Holds/HeldPlacesTests.cs" Project="integration.holds" Why="the program that asks every place, asked of made-up ones by the player's body (player)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Holds/GreatFallWalkTests.cs" Project="integration.holds" Why="the great fall's path (landplan) on its made island (madeislands) as it is raised (land), walked by the player's body" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Holds/NoPlaceHoldsTests.cs" Project="integration.holds" Why="every kind of place of the whole game (landplan, islandmaker, city, castles) laid in one world and walked by the player's measures" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Starts/VillageOverADayTests.cs" Project="integration.starts" Why="home's village looked at over a day in three hundred worlds, with every new part on as a player has it (islands, village, people, animals)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Starts/EveryWorldStartsTests.cs" Project="integration.starts" Why="everything made at a start, world after world, with every new part on as a player has it (islands, village, people, animals, boats, asks)" />
@@ -887,6 +896,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sea/SeaHeightSourcesTests.cs" Project="sea" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/BeachSandsTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/LandingSandTests.cs" Project="look" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/LandingSandPackedTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/BlocksPackedTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/CalmBandTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/PlantBoxTests.cs" Project="look" />

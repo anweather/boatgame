@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 
-// Turns every plain file of the game (those core/World compiles) into JavaScript, all together (Still.cs), and says which cannot and where; for each that can, thinks up what to hand its public functions, asks .NET, and writes the same questions in one JavaScript file with .NET's answers beside them, for tools/crossing/crossing.mjs to hold together. Usage: tried <repository> <folder> [file ...], a file as Life/Schooling.cs; with none, every one.
+// Turns every plain file of the game (those core/World compiles) into JavaScript, all together (Still.cs), and says which cannot and where; for each that can, thinks up what to hand its public functions, asks .NET, and writes the same questions in one JavaScript file with .NET's answers beside them, for tools/crossing/crossing.mjs to hold together. .NET is asked as a page would be, with no ship whose deck people walk round (PassengerDecks). Usage: tried <repository> <folder> [file ...], a file as Life/Schooling.cs; with none, every one.
 string root = Path.GetFullPath(args[0]), to = Path.GetFullPath(args[1]);
 var wanted = (args.Length == 3 && args[2] == "-" ? Console.In.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(f => f.Trim()) : args.Skip(2)).ToHashSet();
 var clock = Stopwatch.StartNew();
@@ -37,6 +37,7 @@ Directory.CreateDirectory(to);
 foreach (string old in Directory.GetFiles(to)) File.Delete(old);
 var game = typeof(UnityEngine.Vector3).Assembly;
 var trials = new Dictionary<string, Trial>();
+PassengerWays.Round = (from, to) => new[] { from, to };
 foreach (var (name, it) in found.OrderBy(f => f.Key, StringComparer.Ordinal))
 {
     if (it.refused.Length > 0 || it.types.Length == 0) continue;

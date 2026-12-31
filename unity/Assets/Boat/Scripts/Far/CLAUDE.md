@@ -28,6 +28,8 @@ The far field (R19): the world's shape and bend (`IWorldShape`), the far islands
   is told what it spares of its rock (`RockAsked.Tell`). A far crown's corners stand where they give the outline of its tree's drawn leaves (`far-heaps`). Across the hand-over the far ground goes first (the first 0.3 of the band),
   then each tree at its own moment (`FarWoods` `goesAt`, `lets.y`, `FarIsland.shader` `Left`). Prove it by `ashorelaid.dll far-rocks` and the eyes `mid<metres>~play`.
   Where the island itself comes inside its hand-over, its far shape goes out over it in 1.5 s (`FarGrown.Lingers`), at once where nobody looks.
+- **The forest island is met as a wood (#1762):** its far shape is its bare ground in the ground's own colours (`GroundFar.Forest`) with every standing tree on it (`LandPlan/ForestHeaps`, the heaps written by `ashorelaid.dll far-heaps-forest <file>`), crowns shut from
+  below. A far shape is hollow, so nobody flies into one: `Play/Flight.OverUnraised` carries a flier up the slope of an island not raised yet. Prove it by `ForestFarTests`, `FlightTests`, `ashorelaid.dll flies-past` (what is drawn of each island at full pace) and `flown-eyes`.
 - **Sights (#1672, `-far-sights`, off):** the smoke of a village, a city or a smoking cone, where and as tall as the island
   maker's `LandSigns` says (handed over as `FarSmoke`), and the birds over a bird mountain: `FarSights`' specks (on
   `ForestFar.Shape.smoke` and `.birds`), drawn by `FarSightsDrawn` and `FarSpecks.shader`. `FarFaces.HourAt` (null:
@@ -42,3 +44,4 @@ The far field (R19): the world's shape and bend (`IWorldShape`), the far islands
   kept, so home's whole village was laid at each look only to say how high its smoke stands (3.9 s; `SmokeTop`, #1818); the horizon's dip and the world's drop are `Air.hlsl`'s alone, never copied into a shader (the lint); a far
   island's pixels over the horizon are `Reach.PixelsOver`'s; the far view may not name the sky or the sea, only its faces.
 - **Doc:** `../../../../docs/sky-and-light.md`.
+- **The rock without columns from afar** (656, `FarRockFiner`): cells of the far net with broken rock are parted `IRockAfar.Finer` times where the net is wide (`Land/RockAfar`, about 6 m), lit and coloured mass by mass (`SplitRock.MassOf`, `ColourAfar`: the numbers of `RockMasses.hlsl`). Its corners lie after the net's own and before the trees' (`Shape.finerCorners`): whoever counts from `n * n` adds them. Hold it with `far-near.mjs --as-played --no-columns`.

@@ -5,9 +5,9 @@ using System.Threading.Tasks;
 public static class LandingSand
 {
     public const int Side = 1024, Sizes = 11, Pictures = 6, Channels = 4;
-    public const int Ripples = 0, Dry = 1, Strand = 2, Runnels = 3, Life = 4, Shingle = 5;
+    public const int Ripples = 0, Dry = 1, Strand = 2, Runnels = 3, Shingle = 4, Life = 5;
     public const float LeanMost = 1.2f;
-    public static readonly float[] Across = { 3.2f, 3.7f, 2.1f, 3.4f, 4.6f, 2.6f };
+    public static readonly float[] Across = { 3.2f, 3.7f, 2.1f, 3.4f, 2.6f, 4.6f };
 
     const int Mask = Side - 1;
 
@@ -48,7 +48,7 @@ public static class LandingSand
 
     public static byte[] Pixels()
     {
-        var made = new Func<Sheet>[] { Rippled, Dented, Stranded, Gullied, Lived, Stony };
+        var made = new Func<Sheet>[] { Rippled, Dented, Stranded, Gullied, Stony, Lived };
         var whole = new byte[Pictures * Side * Side * Channels];
         Parallel.For(0, Pictures, p => made[p]().Bytes().CopyTo(whole, p * Side * Side * Channels));
         return whole;

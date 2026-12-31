@@ -66,4 +66,18 @@ public sealed partial class RocksStep : RaisingStep
             });
         return one;
     }
+
+    public static RockCorner[] Corners(Level of)
+    {
+        var made = new RockCorner[of.verts.Length];
+        for (int k = 0; k < made.Length; k++) made[k] = RockCorner.Of(of.verts[k], of.normals[k], of.colors[k], of.lichens[k]);
+        return made;
+    }
+
+    public static RockCornerLooked[] LookedCorners(Level of)
+    {
+        var made = new RockCornerLooked[of.verts.Length];
+        for (int k = 0; k < made.Length; k++) made[k] = RockCornerLooked.Of(RockCorner.Of(of.verts[k], of.normals[k], of.colors[k], of.lichens[k]), of.looks[k]);
+        return made;
+    }
 }

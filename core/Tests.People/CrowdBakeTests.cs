@@ -148,4 +148,18 @@ public class CrowdBakeTests
         foreach (var a in PersonActs.All)
             Assert.AreEqual(bake.At(a, 0.7f).from, bake.At(PersonActs.Gravely(a), 0.7f).from);
     }
+
+    [Test]
+    public void OnceTheCardHasTheMovesOnlyTheNeckIsKept()
+    {
+        var bake = new CrowdBake(PeopleFiles.Frames["man"], new PersonActing(PeopleFiles.Moves));
+        var neck = Enumerable.Range(0, bake.rows).Select(row => bake.Bone(row, PersonBones.Neck)).ToList();
+        int bytes = bake.Bytes;
+        bake.Handed();
+        bake.Handed();
+        Assert.IsNull(bake.halves);
+        Assert.AreEqual(bytes, bake.Bytes);
+        CollectionAssert.AreEqual(neck, Enumerable.Range(0, bake.rows).Select(row => bake.Bone(row, PersonBones.Neck)));
+        Assert.Throws<System.InvalidOperationException>(() => bake.Bone(0, PersonBones.Neck + 1));
+    }
 }

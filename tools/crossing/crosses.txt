@@ -130,6 +130,7 @@ Boats/SailShape.cs
 Boats/SailTrim.cs
 Boats/SeaAnchor.cs
 Boats/SeaOverHoles.cs
+Boats/SeaUnder.cs
 Boats/Seated/FisherBody.cs
 Boats/Seated/SeatedNow.cs
 Boats/ShipCalls.cs
@@ -425,10 +426,13 @@ City/Game/WhoseEvening.cs
 City/Game/WordsLaid.cs
 City/Game/WordsRoom.cs
 City/Game/YardTold.cs
+City/Look/BoneCobbles.cs
 City/Look/CityBlockSkin.cs
 City/Look/CityDoorSteps.cs
 City/Look/CityMarketPlace.cs
+City/Look/CityTaken.cs
 City/Look/CityUnderfoot.cs
+City/Look/CityWaysClear.cs
 City/Look/HewnStairs.cs
 City/Look/KitDoorstep.cs
 City/Look/KitOnGround.cs
@@ -442,7 +446,10 @@ City/Scene/CapFolkLaid.cs
 City/Scene/CapFolkMade.cs
 City/Scene/CapTownHours.cs
 City/Scene/CapTownNear.cs
+City/Scene/LayingOrder.cs
 City/Scene/LayingPace.cs
+City/Scene/QuayBacks.cs
+City/Scene/SkylineHeld.cs
 City/Scene/SupperFire.cs
 City/Scene/TownCorner.cs
 City/Scene/TownDress.cs
@@ -541,6 +548,7 @@ Faces/WaterFaces.cs
 Faces/WhaleHeard.cs
 Far/FarGrown.cs
 Far/FarKeys.cs
+Far/FarRockFiner.cs
 Far/FarSightRules.cs
 Far/FarSights.cs
 Far/FarSkyline.cs
@@ -1449,12 +1457,14 @@ Kit/KitMesh.cs
 Kit/KitNoise.cs
 Kit/KitPaintings.cs
 Kit/KitParts.cs
+Kit/KitPlaces.cs
 Kit/KitPrint.cs
 Kit/KitRecipe.cs
 Kit/KitRows.cs
 Kit/KitSheet.cs
 Kit/KitShell.cs
 Kit/KitSolid.cs
+Kit/KitTints.cs
 Kit/KitWetLooks.cs
 Kit/PaintedMeans.cs
 Kit/RainyTowns.cs
@@ -1534,6 +1544,7 @@ Land/PrintQuads.cs
 Land/RaftBuilding.cs
 Land/Raising/GroundPoints.cs
 Land/Raising/LandComing.cs
+Land/Raising/RockCorner.cs
 Land/Raising/StepsSharedOut.cs
 Land/Raising/StreetsOverRock.cs
 Land/RiverBankShape.cs
@@ -1598,6 +1609,7 @@ LandPlan/CayPlan.cs
 LandPlan/CaySwitch.cs
 LandPlan/ChokedClefts.cs
 LandPlan/ChokedPockets.cs
+LandPlan/CityRockSwitch.cs
 LandPlan/CliffBeds.cs
 LandPlan/CliffBirds.cs
 LandPlan/CliffBlocks.cs
@@ -1680,12 +1692,15 @@ LandPlan/FarGround.cs
 LandPlan/Finds.cs
 LandPlan/FineGround.cs
 LandPlan/FineGroundEdges.cs
+LandPlan/FineGroundOutline.cs
 LandPlan/FireMeets.cs
 LandPlan/FlatFaces.cs
 LandPlan/FlowPast.cs
 LandPlan/FootMap.cs
 LandPlan/ForestCliffs.cs
+LandPlan/ForestHeaps.cs
 LandPlan/ForestLaying.cs
+LandPlan/ForestStood.cs
 LandPlan/ForestTrees.cs
 LandPlan/FreshScar.cs
 LandPlan/Gorge/BridgeCrew.cs
@@ -1784,6 +1799,7 @@ LandPlan/LakeSheet.cs
 LandPlan/LandLook.cs
 LandPlan/LavaFlows.cs
 LandPlan/LayerFlows.cs
+LandPlan/LayerHere.cs
 LandPlan/LayerPage.cs
 LandPlan/Laying.cs
 LandPlan/LeadingLine.cs
@@ -1805,6 +1821,7 @@ LandPlan/LooseStones.cs
 LandPlan/MadeAhead.cs
 LandPlan/MilkyFall.cs
 LandPlan/MudRunnels.cs
+LandPlan/NoColumnsSwitch.cs
 LandPlan/OffAShore.cs
 LandPlan/OldShrine.cs
 LandPlan/PalmPlan.cs
@@ -1836,7 +1853,9 @@ LandPlan/PooledRock.cs
 LandPlan/RareGrid.cs
 LandPlan/Rivers/BrokenCrag.cs
 LandPlan/Rivers/GreatFall.cs
+LandPlan/Rivers/GreatFallClimb.cs
 LandPlan/Rivers/GreatFallGrowth.cs
+LandPlan/Rivers/GreatFallHills.cs
 LandPlan/Rivers/GreatFallRim.cs
 LandPlan/Rivers/GreatFallRock.cs
 LandPlan/Rivers/GreatFallSwitch.cs
@@ -1881,9 +1900,11 @@ LandPlan/RockFalls.cs
 LandPlan/RockForm.cs
 LandPlan/RockGround.cs
 LandPlan/RockHold.cs
+LandPlan/RockHoldFloods.cs
 LandPlan/RockKind.cs
 LandPlan/RockKnown.cs
 LandPlan/RockLump.cs
+LandPlan/RockMasses.cs
 LandPlan/RockNoise.cs
 LandPlan/RockSettling.cs
 LandPlan/RockShoals.cs
@@ -2036,6 +2057,8 @@ Look/BlocksPacked.cs
 Look/CalmBand.cs
 Look/DriftwoodShape.cs
 Look/FallenPalms.cs
+Look/FineBlocks.cs
+Look/FineBlocksRead.cs
 Look/FireFlow.cs
 Look/FireFrames.cs
 Look/FireRecipe.cs
@@ -2159,6 +2182,7 @@ Materials/Substance.cs
 Materials/SubstanceKind.cs
 Materials/Swatch.cs
 Materials/Swatches.cs
+Materials/TintPlaces.cs
 Materials/TintRatio.cs
 Materials/WetStuff.cs
 Materials/WetWeather.cs

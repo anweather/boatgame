@@ -51,6 +51,7 @@ public sealed class GroundPatch
                 float u = (a - (i - i0) * k) / (float)k, v = (b - (j - j0) * k) / (float)k;
                 var at = new Vector2(-half + i0 * step + a * s, -half + j0 * step + b * s);
                 float drawn = IslandPlan.Between(heights[c], heights[c + 1], heights[c + n], heights[c + n + 1], u, v), edge = Mathf.Min(Mathf.Min(a, wide - 1 - a), Mathf.Min(b, tall - 1 - b)) * s;
+                if (a % k == 0 && b % k == 0) (at, drawn) = (new Vector2(-half + (i0 + a / k) * step, -half + (j0 + b / k) * step), heights[(j0 + b / k) * n + i0 + a / k]);
                 float h = edge <= 0f ? drawn : Mathf.Lerp(drawn, opening.height(at), Mathf.SmoothStep(0f, 1f, edge / Blend));
                 p.verts[b * wide + a] = new Vector3(at.x, h, at.y);
                 p.colors[b * wide + a] = new Color(0f, 0f, 0f, 1f);
@@ -61,13 +62,25 @@ public sealed class GroundPatch
             for (int a = 0; a < wide; a++) p.normals[b * wide + a] = Normal(p.verts, wide, tall, a, b, s);
         });
         var cut = new Cutting(opening, p);
-        void Take(int a, int b, int c) => cut.Take(a, b, c, 0);
+        int Met(int c)
+        {
+            int a = c % wide, b = c / wide;
+            if (b == 0 || b == tall - 1) a = SharedSide.Kept(a, k);
+            if (a == 0 || a == wide - 1) b = SharedSide.Kept(b, k);
+            return b * wide + a;
+        }
+        void Take(int a, int b, int c)
+        {
+            (a, b, c) = (Met(a), Met(b), Met(c));
+            if (a != b && b != c && c != a) cut.Take(a, b, c, 0);
+        }
         for (int b = 0; b < tall - 1; b++)
             for (int a = 0; a < wide - 1; a++)
             {
                 int c = b * wide + a;
-                Take(c, c + wide, c + 1);
-                Take(c + 1, c + wide, c + wide + 1);
+                bool acrossTheCorner = Met(c) == c && Met(c + 1) != c + 1 && Met(c + wide) != c + wide;
+                Take(c, c + wide, acrossTheCorner ? c + wide + 1 : c + 1);
+                Take(acrossTheCorner ? c : c + 1, acrossTheCorner ? c + wide + 1 : c + wide, acrossTheCorner ? c + 1 : c + wide + 1);
             }
         cut.Done();
         return p;

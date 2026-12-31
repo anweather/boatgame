@@ -32,6 +32,7 @@ const studies = [
   ['deep', 'tools/deep-page/make.mjs', 'the city under the sea to walk and swim in, on a page', Made],
   ['erosion', 'tools/erosion-page/make.mjs', 'years of water wearing an island, on a page', Made],
   ['fresh-city', 'tools/fresh-city-page/make.mjs', 'a city planned land first, to walk in, on a page (its pictures: tools/cities/make-city.mjs)', Made],
+  ['great-fall', 'tools/great-fall-page/make.mjs', 'the great fall one can walk behind, on a page', Made],
   ['hill', 'tools/hill-bench/draw.mjs', 'a sleeping hill in the game\'s own sea and sky', 'its ground by the game\'s own shader: that is the bench\'s', true],
   ['hollow', 'tools/hollow-page/make.mjs', 'the city in the cave to walk in, on a page', Made],
   ['hollow-way', 'tools/hollow-way-page/make.mjs', 'the way in to the city in the cave, on a page', Made],

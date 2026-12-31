@@ -26,7 +26,7 @@ export function tooFar(said) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2), value = (n, otherwise) => (args.includes(`--${n}`) ? args[args.indexOf(`--${n}`) + 1] : otherwise);
   const folder = resolve(args[0]), island = value('island', 'home'), sides = value('sides', '0,180').split(',').map(Number), away = Number(value('away', Away)), fov = Number(value('fov', Fov));
-  const asPlayed = args.includes('--as-played') ? ['--cliffs', '--layers', '--old-land'] : [], asked = value('lights', Object.keys(lights).join(',')).split(',');
+  const asPlayed = args.includes('--as-played') ? ['--cliffs', '--layers', '--old-land', ...(args.includes('--no-columns') ? ['--no-columns'] : [])] : [], asked = value('lights', Object.keys(lights).join(',')).split(',');
   mkdirSync(folder, { recursive: true });
   if (!args.includes('--judge')) {
     dllOf(tools());

@@ -22,6 +22,7 @@ public sealed partial class RiverRaisingStep
 
     internal sealed class Shown
     {
+        public int burnsFrom, burnsTo;
         public Mesh mesh;
         public MeshCollider solid;
         public System.Threading.Tasks.Task baking;
@@ -186,6 +187,7 @@ public sealed partial class RiverRaisingStep
     static void Take(Made g, RiverNear.Laid laid)
     {
         var shown = new Shown { mesh = laid.things != null ? laid.things.tris.Count > 0 ? ThingsOf(laid.things) : null : laid.water.tris.Count > 0 ? WaterOf(laid.water) : null };
+        if (laid.things != null) (shown.burnsFrom, shown.burnsTo) = (laid.things.burnsFrom, laid.things.burnsTo);
         g.shown[laid.key] = shown;
         if (shown.mesh == null) return;
         if (laid.key.kind >= RiverKey.Water) g.waters.Add(laid.key);
@@ -226,6 +228,7 @@ public sealed partial class RiverRaisingStep
 
     public override void EveryFrame(Islands islands)
     {
+        OldFireKeeps();
         if (rivers == 0) return;
         using var cost = Cost.Of("RiverRaisingStep.EveryFrame");
         RiverClock.Tick();

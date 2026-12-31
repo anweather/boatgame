@@ -1,10 +1,13 @@
-// A loose rock as one walks past it (667), a part of Land.shader: its stone in the island's own colour with grit, edges knocked off unevenly, cracks that run in from an edge along the stone's own joints and end, crusts of lichen of three ages with torn rims where rain and light come, moss low on the shaded side, the ground's dirt and shade at its foot, dark where water stands, bleached and with small shells by the salt. What each corner knows is in RockKnown.cs. All of it fades before it could shimmer.
+// A loose rock as one walks past it (667), a part of Land.shader: its stone in the island's own colour with grit, edges knocked off unevenly, cracks that run in from
+// an edge along the stone's own joints and end, crusts of lichen of three ages with torn rims where rain and light come, moss low on the shaded side, the ground's dirt
+// and shade at its foot, dark where water stands, bleached and with small shells by the salt. What each corner knows is in RockKnown.cs. All of it fades before it
+// could shimmer.
 #ifndef BOAT_ROCK_CLOSE
 #define BOAT_ROCK_CLOSE
 
 static const float RockEdgeReach = 0.5, RockDull = 0.22;
 
-struct RockSeen
+struct LooseRock
 {
     half3 color;
     float3 n;
@@ -75,7 +78,8 @@ half3 RockCrusted(half3 rock, float3 p, float2 crust, RockGrit g, float pixel)
     float4 l = RockValue(p * 2.9 + 41.0);
     float torn = (g.small.x - 0.5) * 0.3 + (g.fine.x - 0.5) * 0.27, soft = 0.05 + 2.0 * pixel, crumbs = smoothstep(0.24, 0.46, g.fine.x);
     half light = dot(rock, half3(0.3, 0.59, 0.11));
-    half3 oldest = lerp(_Lichen.rgb, _LichenPale.rgb, 0.4) * half3(1.12, 1.0, 1.06) * (0.24 + 0.26 * g.small.x + 0.24 * g.fine.x) + 0.3 * light, younger = lerp(_Lichen.rgb * half3(0.8, 0.95, 0.7), _LichenPale.rgb, 0.12) * (0.3 + 0.36 * g.fine.x);
+    half3 oldest = lerp(_Lichen.rgb, _LichenPale.rgb, 0.4) * half3(1.12, 1.0, 1.06) * (0.24 + 0.26 * g.small.x + 0.24 * g.fine.x) + 0.3 * light;
+    half3 younger = lerp(_Lichen.rgb * half3(0.8, 0.95, 0.7), _LichenPale.rgb, 0.12) * (0.3 + 0.36 * g.fine.x);
     half shown = lerp(0.42, 1.0, saturate(light * 11.0));
     oldest *= shown;
     younger *= shown;
@@ -99,9 +103,9 @@ float RockCracked(float3 p, float3 n, float3 across, float apart, float own, flo
     return left > 0.0 ? (1.0 - smoothstep(wide * 0.5, wide + pixel, off)) * min(1.0, wide * 1.6 / (wide * 0.6 + pixel)) : 0.0;
 }
 
-RockSeen RockClose(half3 rock, float3 p, float3 n, float3 faceN, float4 crust, float2 knows, float dry, half3 ground, float seaAbove, float pixel)
+LooseRock RockClose(half3 rock, float3 p, float3 n, float3 faceN, float4 crust, float2 knows, float dry, half3 ground, float seaAbove, float pixel)
 {
-    RockSeen r;
+    LooseRock r;
     float shape = floor(crust.z - 1.0), own = frac(crust.z), far = knows.y * RockEdgeReach;
     RockGrit g = RockGritAt(p, pixel);
     float soft = shape < 0.5 ? 1.0 : shape < 1.5 ? 0.3 : 0.16;
@@ -144,7 +148,8 @@ RockSeen RockClose(half3 rock, float3 p, float3 n, float3 faceN, float4 crust, f
     [branch] if (salt > 0.0)
     {
         c = lerp(c, dot(c, half3(0.3, 0.59, 0.11)) * half3(1.42, 1.36, 1.24), 0.5 * salt * (1.0 - r.wet));
-        float shells = smoothstep(0.7, 0.92, g.fine.x + (g.specks - 0.5) * 0.3 + (g.small.x - 0.5) * 0.4 + (g.middle.x - 0.5) * 0.9 + (g.broad.x - 0.5) * 0.4) * smoothstep(1.35, 0.9, seaAbove + (g.middle.x - 0.5) * 0.5);
+        float strewn = g.fine.x + (g.specks - 0.5) * 0.3 + (g.small.x - 0.5) * 0.4 + (g.middle.x - 0.5) * 0.9 + (g.broad.x - 0.5) * 0.4;
+        float shells = smoothstep(0.7, 0.92, strewn) * smoothstep(1.35, 0.9, seaAbove + (g.middle.x - 0.5) * 0.5);
         c = lerp(c, half3(0.46, 0.43, 0.36) * (0.6 + 0.6 * g.specks), 0.5 * salt * shells);
     }
     float banked = 0.0;
@@ -152,8 +157,10 @@ RockSeen RockClose(half3 rock, float3 p, float3 n, float3 faceN, float4 crust, f
     {
         c *= lerp(0.45, 1.0, smoothstep(-0.02, 0.4, above + (g.middle.x - 0.5) * 0.12));
         float inland = smoothstep(1.7, 2.6, seaAbove);
-        banked = smoothstep(0.03, -0.03 - pixel, above - lerp(0.12, 0.24, inland) * (g.middle.x * g.broad.x + 0.5 * inland * (g.middle.x - 0.45)) - lerp(0.03, 0.12, inland) * (g.small.x - 0.4) - 0.07 * (g.fine.x - 0.5));
-        c = lerp(c, ground * lerp((0.72 + 0.16 * g.small.x) * lerp(0.74, 1.0, smoothstep(-0.02, 0.14, above)), (0.2 + 0.7 * g.small.x + 0.5 * g.fine.x) * lerp(0.6, 1.0, saturate(above * 6.0)), inland) * (0.85 + 0.3 * g.specks), banked);
+        banked = smoothstep(0.03, -0.03 - pixel, above - lerp(0.12, 0.24, inland) * (g.middle.x * g.broad.x + 0.5 * inland * (g.middle.x - 0.45))
+            - lerp(0.03, 0.12, inland) * (g.small.x - 0.4) - 0.07 * (g.fine.x - 0.5));
+        float sandy = (0.72 + 0.16 * g.small.x) * lerp(0.74, 1.0, smoothstep(-0.02, 0.14, above)), earthy = (0.2 + 0.7 * g.small.x + 0.5 * g.fine.x) * lerp(0.6, 1.0, saturate(above * 6.0));
+        c = lerp(c, ground * lerp(sandy, earthy, inland) * (0.85 + 0.3 * g.specks), banked);
     }
     m = normalize(lerp(m, float3(0.0, 1.0, 0.0), 0.8 * banked));
     lean *= 1.0 - 0.7 * banked;

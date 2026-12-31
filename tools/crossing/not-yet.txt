@@ -379,6 +379,7 @@ Kit/PartsMesh.cs
 Land/CastawayPlaces.cs
 Land/Coconuts.cs
 Land/Flax.cs
+Land/OldFireKept.cs
 Land/Raising/BrokenCliffsStepMade.cs
 Land/Raising/CayStepMade.cs
 Land/Raising/CliffAirStepMade.cs
@@ -421,6 +422,7 @@ LandPlan/CliffTrees.cs
 LandPlan/DoorChunks.cs
 LandPlan/DoorCliffs.cs
 LandPlan/DoorRock.cs
+LandPlan/FaceGrowth.cs
 LandPlan/FallingWater.cs
 LandPlan/ForestRock.cs
 LandPlan/Gorge/GorgeRock.cs

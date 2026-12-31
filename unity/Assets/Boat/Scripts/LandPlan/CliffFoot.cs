@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class CliffFoot
 {
     public const int Wide = 32;
-    const float Bucket = 16f, Widest = 21f;
+    const float Bucket = 16f, Widest = 21f, CutOff = 16f, CutOffInMasses = 22f, SinksFrom = 2.5f, Sinks = 5f, EasesOver = 6f, EasedDown = 7f;
 
     readonly struct Cone
     {
@@ -55,7 +55,7 @@ public sealed class CliffFoot
                     asked[j * across + i] = true;
                     some.Add(j * across + i);
                 }
-        LowWork.For(0, some.Count, k => tiles[some[k]] = Laid(some[k] % across, some[k] / across));
+        LowWork.For(0, some.Count, k => tiles[some[k]] = of.Faced ? Slumped(some[k] % across, some[k] / across) : Laid(some[k] % across, some[k] / across));
     }
 
     const int Many = (Wide + 1) * (Wide + 1);
@@ -92,9 +92,52 @@ public sealed class CliffFoot
         return all;
     }
 
+    const int Slumps = 7;
+    const float SlumpSteep = 0.9f;
+
+    float[] Slumped(int ti, int tj)
+    {
+        const int S = Wide + 1, W = S + 2 * Slumps;
+        float x0 = ti * Wide - of.half - Slumps, z0 = tj * Wide - of.half - Slumps;
+        var some = Near(x0, z0, W);
+        float[] heap = new float[W * W], face = new float[W * W];
+        for (int k = 0; k < heap.Length; k++) (heap[k], face[k]) = (High(x0 + k % W, z0 + k / W, some), of.PlanedTop(x0 + k % W, z0 + k / W));
+        for (int pass = 0; pass < Slumps; pass++)
+        {
+            var before = (float[])heap.Clone();
+            for (int k = W + 1; k < W * W - W - 1; k++)
+                if (before[k] > BrokenCliffs.NoHeap) heap[k] = Mathf.Min(before[k], LeastBeside(before, face, k, W) + SlumpSteep);
+        }
+        var all = new float[S * S];
+        for (int k = 0; k < all.Length; k++) all[k] = heap[(k / S + Slumps) * W + k % S + Slumps];
+        return all;
+    }
+
+    static float LeastBeside(float[] heap, float[] face, int k, int row)
+    {
+        float least = float.MaxValue;
+        for (int c = 0; c < 4; c++)
+        {
+            int o = k + (c == 0 ? 1 : c == 1 ? -1 : c == 2 ? row : -row);
+            least = Mathf.Min(least, Mathf.Max(heap[o], face[o]));
+        }
+        return least;
+    }
+
+    List<Cone> Near(float x0, float z0, float wide)
+    {
+        var some = new List<Cone>();
+        int From(float v) => Mathf.Clamp(Mathf.FloorToInt((v + of.half) / Bucket), 0, buckets - 1);
+        int i0 = From(x0 - Widest), j0 = From(z0 - Widest), many = From(x0 + wide + Widest) - i0 + 1, rows = From(z0 + wide + Widest) - j0 + 1;
+        for (int k = 0; k < many * rows; k++)
+            if (near[(j0 + k / many) * buckets + i0 + k % many] is { } here) some.AddRange(here.ConvertAll(one => cones[one]));
+        return some;
+    }
+
     float High(float x, float z, List<Cone> some)
     {
-        float ground = of.Drawn(x, z), top = BrokenCliffs.NoHeap, sum = 0f, weight = 0f, nearest = Widest, most = BrokenCliffs.NoHeap;
+        bool eases = of.layers?.masses != null;
+        float ground = of.Drawn(x, z), top = BrokenCliffs.NoHeap, sum = 0f, weight = 0f, nearest = Widest, risen = 0f, most = BrokenCliffs.NoHeap;
         foreach (var c in some)
         {
             float dx = x - c.x, dz = z - c.z, d = dx * dx + dz * dz;
@@ -103,16 +146,19 @@ public sealed class CliffFoot
             float over = d < c.reach ? c.from + c.tall * (1f - d / c.reach) * (1f - 0.3f * d / c.reach) - ground : c.from - 0.9f * (d - c.reach) - ground;
             if (over > 0f) over *= Mathf.Clamp01((ground - c.from + 4f) * 0.5f);
             over -= 5f * Mathf.Max(0f, c.from - 3.5f - ground);
-            if (over > -16f) top = of.feet ? Joined(top, ground + over, ref most) : Mathf.Max(top, ground + over);
+            if (eases && over < -SinksFrom) over += Sinks * (over + SinksFrom);
+            if (over > (eases ? -CutOffInMasses : -CutOff)) top = of.feet ? Joined(top, ground + over, ref most) : Mathf.Max(top, ground + over);
             if (ground < c.from + c.tall || ground > c.from + 45f) continue;
-            float w = 1f / (4f + d * d);
+            float joins = eases ? Mathf.Clamp01((ground - c.from - c.tall) / EasesOver) * Mathf.Clamp01((c.from + 45f - ground) / EasesOver) * Mathf.Clamp01((Widest - d) / EasesOver) : 1f, w = 1f / (4f + d * d) * joins;
             sum += w * w * (c.from + c.tall);
             weight += w * w;
-            nearest = Mathf.Min(nearest, d);
+            nearest = Mathf.Min(nearest, d + Widest * (1f - joins));
+            risen = Mathf.Max(risen, joins);
         }
         if (weight > 0f)
         {
             float behind = sum / weight + BrokenCliffs.RisesIn * nearest - 1.5f * Mathf.Max(0f, nearest - 9f);
+            if (eases) behind -= EasedDown * (1f - risen);
             if (behind < ground - 1f) top = Mathf.Max(top, behind);
         }
         if (top <= ground) return top;

@@ -35,6 +35,10 @@ public class VillagePatches : MonoBehaviour
         public string kept;
         public HostPatchShare share;
 
+        System.Func<int, Vector3> patchAt;
+
+        public System.Func<int, Vector3> PatchAt => patchAt ??= i => World(set.PlaceOf(i));
+
         public Vector3 Local(Vector3 world) => frame != null ? frame.InverseTransformPoint(world) : world;
 
         public Vector3 World(Vector3 local) => frame != null ? frame.TransformPoint(local) : local;

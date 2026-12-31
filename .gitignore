@@ -40,8 +40,7 @@ tools/paper-table/out/
 # the updater's .NET builds (T87)
 tools/update/*/bin/
 tools/update/*/obj/
-tools/click-to-beach/bin/
-tools/click-to-beach/obj/
+tools/click-to-beach/[bo]*/
 tools/sound/Bench/bin/
 tools/sound/Bench/obj/
 
@@ -67,3 +66,6 @@ tools/start-weight/[bo]*/
 unity/Assets/StreamingAssets/built-from.txt*
 tools/great-fall-page/build/
 tools/great-fall-page/out/
+
+# the weigher of a city that stands (tools/city-stands)
+tools/city-stands/[bo]*/

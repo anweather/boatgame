@@ -72,7 +72,7 @@ public sealed partial class CliffPiece
             for (int c = 0; c < 3; c++) edge[tris[3 * f + c]] = true;
         }
         var light = new LightSkin(at, tris, v => edge[v]);
-        light.Down(Slack[key.level]);
+        light.Down(Slack[key.level] * (of.layers?.page.masses?.slack ?? 1f));
         return light;
     }
 
@@ -128,6 +128,7 @@ public sealed partial class CliffPiece
             turfs[f] = Turfed(of, faces[f], ways[f].normalized);
             if (of.feet && !turfs[f] && RimTurf.AtTheFoot(of, faces[f], at, tris, f, ways[f].normalized)) faces[f] = new StoneFace { side = RockSide.Heap };
         }
+        if (of.layers?.page.masses != null && RimTurf.FewTurfs(ways, turfs) < RimTurf.SmallTurf * key.Cell * key.Cell) System.Array.Clear(turfs, 0, turfs.Length);
         var round = new List<int>[at.Length];
         for (int k = 0; k < tris.Length; k++) (round[tris[k]] ??= new List<int>(6)).Add(k);
         var eye = new CliffOpen.Eye();

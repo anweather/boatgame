@@ -474,6 +474,8 @@ public sealed class HomeFallShape
         stream.tint.Add(new Color(open, open, open, 1f));
     }
 
+    const float HeadlongFrom = 0.45f, HeadlongWhole = 0.9f, StrayMost = 2.4f, HeadlongOver = 0.3f, NarrowMost = 0.3f, WideMost = 1.35f;
+
     void Stream(GrownStream s, int lipOf)
     {
         float along = 0f;
@@ -513,9 +515,16 @@ public sealed class HomeFallShape
                     continue;
                 }
                 var side = new Vector2(-way.y, way.x);
+                float headlong = spills ? 0f : Mathf.InverseLerp(HeadlongFrom, HeadlongWhole, steep);
+                if (headlong > 0f)
+                {
+                    at += side * (headlong * StrayMost * 2f * (Noise(along * 0.12f, 3f, 90) - 0.5f));
+                    level = Mathf.Lerp(level, Mathf.Min(level, ground(at) + HeadlongOver), headlong);
+                }
                 bool upper = lipOf >= 0 && k <= lipOf;
                 int first = stream.at.Count, seedAt = Mathf.RoundToInt(at.x * 3f);
                 float drop = Mathf.Clamp01(steep * 1.7f - 0.1f), wide = (spills ? 1.25f : StreamHalf) * (0.82f + 0.36f * Noise(along * 0.13f, 1f, 17)), middle = 0.5f * (Noise(along * 0.21f, 7f, 18) - 0.5f);
+                wide *= Mathf.Lerp(1f, Mathf.Lerp(NarrowMost, WideMost, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.25f, 0.75f, Noise(along * 0.17f, 9f, 91)))), headlong);
                 float left = wide * (0.8f + 0.5f * Noise(along * 0.45f, 21f, 80)), right = wide * (0.8f + 0.5f * Noise(along * 0.45f, 47f, 81));
                 if (!spills && !upper) Bed(at, side, along, level, left, right, last >= 0);
                 for (int c = 0; c <= StreamAcross; c++)

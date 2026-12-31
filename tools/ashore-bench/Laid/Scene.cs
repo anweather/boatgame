@@ -106,7 +106,7 @@ public static class Scene
         }
         int groundTris = tris.Count / 3;
         int nearCount = NearFirst(tris, island, asked.Select(a => FarScene.Eye(view.animals == "lion" || view.animals != null && a.StartsWith("see", StringComparison.Ordinal) ? "landing" : a, plan, of.eyes).Item1).ToList());
-        Shadeless(corners, tris, island.Of<RocksStep.Made>().cut?.Where(p => At(p.square) >= 0).Select(p => p.levels[At(p.square)]).Select(c => (c.verts, c.normals, c.colors, c.looks, c.lichens, c.tris)), out int rocks);
+        Shadeless(corners, tris, island.Of<RocksStep.Made>().cut?.Where(p => At(p.square) >= 0).Select(p => AsTheCardReads(p.levels[At(p.square)])).Select(c => (c.verts, c.normals, c.colors, c.looks, c.lichens, c.tris)), out int rocks);
         int stonesFrom = tris.Count;
         Shadeless(corners, tris, island.Of<PathStonesStep.Made>().pieces?.Where(p => At(p.square) >= 0).Select(p => p.levels[At(p.square)]).Select(c => (c.verts, c.normals, c.colors, (Vector4[])null, (Vector4[])null, c.tris)), out int stones);
         Console.WriteLine($"ground {groundTris}, rocks {rocks}, stones {stones} triangles{(behind != null ? ", as the game shows them to the first eye" : "")}");
@@ -445,6 +445,13 @@ public static class Scene
         into.Add(look.x); into.Add(look.y); into.Add(look.z); into.Add(look.w);
         into.Add(over.x); into.Add(over.y); into.Add(over.z); into.Add(over.w);
         into.Add(lichen.x); into.Add(lichen.y); into.Add(lichen.z); into.Add(lichen.w);
+    }
+
+    static RocksStep.Level AsTheCardReads(RocksStep.Level l)
+    {
+        if (Environment.GetEnvironmentVariable("BENCH_ROCKS_WHOLE") == "1") return l;
+        var c = RocksStep.Corners(l);
+        return new RocksStep.Level { verts = Array.ConvertAll(c, k => k.position), normals = Array.ConvertAll(c, k => k.WaySeen), colors = Array.ConvertAll(c, k => k.ColourSeen), looks = l.looks == null ? null : Array.ConvertAll(RocksStep.LookedCorners(l), k => k.LookSeen), lichens = Array.ConvertAll(c, k => k.LichenSeen), tris = l.tris };
     }
 
     static void Shadeless(List<float> corners, List<int> tris, IEnumerable<(Vector3[] v, Vector3[] n, Color[] c, Vector4[] looks, Vector4[] lichens, int[] tris)> pieces, out int count)

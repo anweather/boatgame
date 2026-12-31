@@ -8,7 +8,7 @@ using System.Reflection;
 using System.Threading;
 using UnityEngine;
 
-public static class Program
+public static partial class Program
 {
     const double MB = 1048576.0;
     static readonly Stopwatch clock = Stopwatch.StartNew();
@@ -54,7 +54,7 @@ public static class Program
         bool walked = args.Contains("walk") || args.Contains("deep");
         if (args.Contains("deep")) deep = 4;
         stands = args.Contains("stands");
-        var switches = args.Skip(1).Where((a, k) => a != "walk" && a != "deep" && a != "castle" && a != "voyage" && a != "near" && a != "stands" && a != "island" && args[k] != "island").ToArray();
+        var switches = args.Skip(1).Where((a, k) => a != "walk" && a != "deep" && a != "castle" && a != "voyage" && a != "near" && a != "city" && a != "ship" && a != "storm" && a != "stands" && a != "island" && args[k] != "island" && args[k] != "city").ToArray();
         typeof(CommandLine).GetField("given", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, AllNew.Started(new[] { "Boat", AllNew.Flag }.Concat(switches).ToArray()));
         PlanFacesFilled.Fill();
         BrokenCliffsStep.Folder = Path.Combine(Root(), "unity/Assets/StreamingAssets", WallSets.FolderName);
@@ -100,6 +100,21 @@ public static class Program
             if (walked) Walked(stood, null);
             return 0;
         }
+        if (args.Contains("city"))
+        {
+            City(world, seed, args.SkipWhile(a => a != "city").Skip(1).FirstOrDefault(a => a[0] != '-'), walked);
+            return 0;
+        }
+        if (args.Contains("ship"))
+        {
+            Ship(walked);
+            return 0;
+        }
+        if (args.Contains("storm"))
+        {
+            Storm(world, seed, walked);
+            return 0;
+        }
         if (args.Contains("near"))
         {
             var isle = world.NearIsle(seed);
@@ -130,6 +145,8 @@ public static class Program
             var paved = isle.Paved;
             var far = isle.Far;
             Said("its paving and how it looks from far off");
+            var held = TownHeld(isle);
+            if (walked) Walked(stood, held);
             if (walked) Walked(stood, new Dictionary<string, object> { ["the town's plan"] = isle.Plan, ["from far off"] = far, ["the paving"] = paved, ["the isle"] = isle });
             return 0;
         }
@@ -215,7 +232,8 @@ public static class Program
         foreach (var tile in g.tiles ?? Array.Empty<GroundTiles.Tile>()) tiles += tile.verts.Length * 12.0 + tile.tris.Length * 4.0;
         rows.Add(("ground", ground, tiles));
         var r = island.Of<RocksStep.Made>();
-        if (r.cut != null) rows.Add(("rocks", r.cut.SelectMany(c => c.levels).Sum(l => l.verts.Length * 72.0 + l.tris.Length * 4.0) + r.rocks.farVerts.Length * 72.0 + r.rocks.farTris.Length * 4.0, r.rocks.verts.Length * 12.0 + r.rocks.tris.Length * 4.0));
+        double rock = r.rocks?.looks != null ? 36.0 : 28.0;
+        if (r.cut != null) rows.Add(("rocks", r.cut.SelectMany(c => c.levels).Sum(l => l.verts.Length * rock + l.tris.Length * 4.0) + r.rocks.farVerts.Length * rock + r.rocks.farTris.Length * 4.0, r.rocks.verts.Length * 12.0 + r.rocks.tris.Length * 4.0));
         foreach (var piece in (island.Of<PathStonesStep.Made>().pieces ?? new List<PathStonesStep.Piece>()).SelectMany(p => p.levels)) stones += piece.verts.Length * 40.0 + piece.tris.Length * 4.0;
         rows.Add(("the paths' stones", stones, 0.0));
         foreach (var (what, drawn, solid) in rows) Console.WriteLine($"  {name}, its {what}'s meshes: {drawn / MB:0.0} MB drawn on the card, as much again in memory while readable; {solid / MB:0.0} MB for what feet touch");

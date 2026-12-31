@@ -9,9 +9,10 @@
 
 float4 _BeachLook;
 TEXTURE2D_ARRAY(_LandingSand);
+TEXTURE2D_ARRAY(_LandingWhole);
 SAMPLER(sampler_LandingSand);
 
-static const float LaidRipples = 0.0, LaidDry = 1.0, LaidStrand = 2.0, LaidRunnels = 3.0, LaidLife = 4.0, LaidShingle = 5.0, LaidLeanMost = 1.2;
+static const float LaidRipples = 0.0, LaidDry = 1.0, LaidStrand = 2.0, LaidRunnels = 3.0, LaidShingle = 4.0, LaidLife = 5.0, LaidLeanMost = 1.2;
 static const float RipplesAcross = 3.2, RipplesWide = 1.12, DryAcross = 3.7, StrandAcross = 2.1, StrandAfar = 3.4, RunnelsAcross = 3.4, LifeAcross = 4.6, ShingleAcross = 2.6;
 static const float WaterWays = 36.0, WaysStray = 2.4;
 
@@ -60,6 +61,11 @@ float2 LaidLean(float2 kept)
 float4 BeachLaid(float2 q, BeachStep s, float picture, float across)
 {
     return SAMPLE_TEXTURE2D_ARRAY_GRAD(_LandingSand, sampler_LandingSand, q / across, picture, s.x / across, s.y / across);
+}
+
+float4 BeachWhole(float2 q, BeachStep s, float picture, float across)
+{
+    return SAMPLE_TEXTURE2D_ARRAY_GRAD(_LandingWhole, sampler_LandingSand, q / across, picture - LaidShingle, s.x / across, s.y / across);
 }
 
 #include "SandGrain.hlsl"
@@ -165,8 +171,8 @@ BeachGround BeachShingle(BeachGround g, half3 stone, float2 q, BeachStep s, floa
 {
     float finer = smoothstep(0.3, 0.7, close * 0.6 + patch_ * 0.4 + 0.25 * sin(above * 7.0));
     float4 kept = 0.0;
-    [branch] if (finer < 1.0) kept += (1.0 - finer) * BeachLaid(q, s, LaidShingle, ShingleAcross);
-    [branch] if (finer > 0.0) kept += finer * BeachLaid(q.yx + 0.7, s, LaidShingle, ShingleAcross * 0.62);
+    [branch] if (finer < 1.0) kept += (1.0 - finer) * BeachWhole(q, s, LaidShingle, ShingleAcross);
+    [branch] if (finer > 0.0) kept += finer * BeachWhole(q.yx + 0.7, s, LaidShingle, ShingleAcross * 0.62);
     float tint = frac(kept.z * 7.3);
     half3 own = stone * lerp(half3(0.82, 0.9, 1.0), half3(1.12, 0.98, 0.84), tint) * (0.55 + 0.85 * kept.z);
     own = lerp(own, dot(stone, half3(0.3, 0.59, 0.11)) * 1.5, smoothstep(0.93, 0.96, kept.z));
@@ -273,7 +279,7 @@ BeachGround BeachAt(half3 sand, float2 q, BeachStep s, float above, float3 n, fl
         float lived = seen * smoothstep(line_ - 0.62, line_ - 0.45, above) * smoothstep(line_ + 0.9, line_ + 0.4, above) * smoothstep(0.42, 0.58, close);
         [branch] if (lived > 0.0)
         {
-            float4 life = BeachLaid(q, s, LaidLife, LifeAcross);
+            float4 life = BeachWhole(q, s, LaidLife, LifeAcross);
             g.rise = lerp(g.rise, g.rise * 0.4 + LaidLean(life.xy) * 1.3, lived * life.w);
             g.color *= 1.0 - lived * saturate(1.15 * life.z) * 0.85;
         }
