@@ -4,7 +4,7 @@ using UnityEngine;
 
 public static class CliffsKept
 {
-    public const float WayBeside = 1.5f, WayFades = 2.2f, SiteBeside = 2f, SiteFades = 6f, SiteMiddle = 6f, GentlestKept = 0.9f, LandingRound = 25f, TreeRound = 1.3f, TreeFades = 0.6f;
+    public const float WayBeside = 1.5f, WayFades = 2.2f, SiteBeside = 2f, SiteFades = 6f, SiteMiddle = 6f, GentlestKept = 0.9f, LandingRound = 25f, BesideWater = 1f, TreeRound = 1.3f, TreeFades = 0.6f;
 
     static readonly List<Vector2> None = new();
 
@@ -85,9 +85,7 @@ public static class CliffsKept
         }
         foreach (var at in trees) Round(at, TreeRound, TreeFades);
         foreach (var at in palms ?? None) Lay(at, TreeRound, TreeFades, true);
-        var wet = new bool[n * n];
-        for (int k = 0; k < wet.Length; k++) wet[k] = MadeGround.GroundOf(ground.GroundAt(new Vector2(k % n * step - half, k / n * step - half))) is IslandGround.River or IslandGround.Lake;
-        LetPuddlesGo(wet, n, Mathf.CeilToInt(PuddleMost / (step * step)));
+        var wet = Wet(ground, drawn, n, step);
         for (int j = 0; j < n; j++)
             for (int i = 0; i < n; i++)
             {
@@ -96,6 +94,17 @@ public static class CliffsKept
                 if (g == IslandGround.Road || wet[j * n + i] || g == IslandGround.Field || (built != null && built(at) && Gentle(at))) Round(at, step * 0.75f, WayFades);
             }
         return kept;
+    }
+
+    static bool[] Wet(MadeGround ground, IMadeGround drawn, int n, float step)
+    {
+        Vector2 At(int k) => new(k % n * step - ground.reach, k / n * step - ground.reach);
+        var wet = new bool[n * n];
+        for (int k = 0; k < wet.Length; k++) wet[k] = MadeGround.GroundOf(ground.GroundAt(At(k))) is IslandGround.River or IslandGround.Lake;
+        LetPuddlesGo(wet, n, Mathf.CeilToInt(PuddleMost / (step * step)));
+        if (RiverGround.In(drawn)?.land is not { } river) return wet;
+        for (int k = 0; k < wet.Length; k++) wet[k] |= river.Reached(At(k)) && river.WaterNear(At(k), 0f, BesideWater);
+        return wet;
     }
 
     public const float ViewKept = 4.5f;

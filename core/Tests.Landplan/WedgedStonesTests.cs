@@ -31,6 +31,15 @@ public class WedgedStonesTests
     }
 
     [Test]
+    public void AStoneThatAddsNothingIsNotLaid()
+    {
+        var some = Some();
+        Assert.That(some.Wedge(1, 1, 3.5f, 6f), Is.False);
+        Assert.That(some.Wedge(1, 1, 3.5f, 6.2f), Is.True);
+        Assert.That(some.Wedge(9, 9, 0f, 1f), Is.True);
+    }
+
+    [Test]
     public void ToldAndReadBackItIsTheSame()
     {
         var some = Some();

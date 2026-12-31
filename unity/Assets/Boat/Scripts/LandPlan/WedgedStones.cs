@@ -42,10 +42,13 @@ public sealed class WedgedStones
         }
     }
 
-    public void Wedge(int x, int z, float lo, float hi)
+    public bool Wedge(int x, int z, float lo, float hi)
     {
         long key = Key(x, z);
-        all[key] = all.TryGetValue(key, out var had) ? (Mathf.Min(had.lo, lo), Mathf.Max(had.hi, hi)) : (lo, hi);
+        bool lies = all.TryGetValue(key, out var had);
+        if (lies && had.lo <= lo && had.hi >= hi) return false;
+        all[key] = lies ? (Mathf.Min(had.lo, lo), Mathf.Max(had.hi, hi)) : (lo, hi);
+        return true;
     }
 
     public bool Holds(float x, float y, float z) => Lies(x, z, out float least, out float high) && y > least && y < high;

@@ -5,12 +5,13 @@ using UnityEngine;
 
 public static class HeldIsland
 {
-    public static RaisedIsland Raised(IslandPlan plan, int world)
+    public static RaisedIsland Raised(IslandPlan plan, int world, bool looksAgain = true)
     {
         var island = new RaisedIsland(plan, world);
         IslandPlan.MakingBegins();
         try { RaisingStep.MakeAll(island, () => 0.0); }
         finally { IslandPlan.MakingEnds(); }
+        if (!looksAgain) return island;
         (island.Of<BrokenCliffsStep.Made>().rock as ILooksAgain)?.LookAgain();
         MadeWhole.Fill(island);
         return island;
@@ -28,6 +29,7 @@ public static class HeldIsland
         {
             int i = Mathf.Clamp(Mathf.FloorToInt((x + half) / step), 0, n - 2), j = Mathf.Clamp(Mathf.FloorToInt((z + half) / step), 0, n - 2);
             if (rock != null && rock.Hole(i, j) || patches != null && patches.Exists(p => p.Holds(i, j))) return float.NaN;
+            if (island.fine != null && island.fine.HeightAt(new Vector2(x, z), out float fine)) return fine;
             return BeachPlants.GroundAt(island.heights, n, step, half, new Vector2(x, z));
         };
         Land(a, island);
