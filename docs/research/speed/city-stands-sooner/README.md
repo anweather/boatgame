@@ -76,6 +76,12 @@ Upper row before, lower row now; 0, 5, 10, 20 and 45 s after the island is raise
 
 What only it can tell: the real seconds; whether any frame at sea goes over 50 ms; and by eye, whether the change from far-off shape to houses shows at 500 m and at night. `-city-all-at-once` shows a city as before.
 
+## Checked
+
+- Green: `Tests.Kit` (349), `Tests.Look` (257), `Tests.World` (123), `Tests.Materials` (74), `Tests.Far` (60), `Tests.Integration.Holds` (21), and of the island maker's project the 281 tests (two more are skipped) of cities, kits, squares, paving and skylines. All 88 assemblies compile as Unity would; the lint has no errors. No shader was touched.
+- **Not run to its end:** the island maker's whole project; stopped after 16 minutes, holding 7 GB.
+- **Red, and named as red before this work by brief 661:** *every page's project compiles* (`tools/sea-bench/Inputs`, `tools/kit-bench/Meshes/ShipScene.cs`).
+
 ## Not right, worst first
 
 1. Never run in Unity.

@@ -240,9 +240,7 @@ public class FarShapes : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("FarShapes.Update");
-        Drawn = 0;
-        DrawnBeside = 0;
-        DrawnThings = 0;
+        Drawn = DrawnBeside = DrawnThings = 0;
         round++;
         var islands = FarFaces.Islands;
         int seed = islands.Here ? islands.Seed : 1;
@@ -275,12 +273,9 @@ public class FarShapes : MonoBehaviour
             float left = handing ? Mathf.Max(f.lingers, Reach.FarLeft(f.plan, Reach.Away(centre, eye, FarGrown.Over(height, f.plan.Extent.peak)))) : 1f;
             if (FarSights.SmokeShown) sights.Draw(Key(f.plan), f.smoke, centre, cam.transform.position, air, left);
             if (FarSights.On) sights.Draw(Key(f.plan), f.birds, centre, cam.transform.position, air, left);
-            float held = besides.TryGetValue(FarKeys.Beside(f.plan.centre), out var b) ? Held(b, handing) : 0f;
-            if (left <= 0f || handing && handingOver == null)
-            {
-                DrawHeld(b, f, centre, away, held, cam.transform.position);
-                continue;
-            }
+            bool gone = left <= 0f || handing && handingOver == null;
+            var b = HeldBeside(f, handing, gone, centre, away, cam.transform.position, out float held);
+            if (gone) continue;
             if (away - f.plan.half > Reach.SeenTo(f.plan, air, height, f.highest)) continue;
             var at = new Vector3(centre.x, 0f, centre.y);
             var rp = new RenderParams(handing ? handingOver : island) { worldBounds = Bounds(cam.transform.position, at, f.plan.half, f.highest), shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
@@ -321,9 +316,11 @@ public class FarShapes : MonoBehaviour
         }
     }
 
-    void DrawHeld(Besides b, Far f, Vector2 centre, float away, float held, Vector3 eye)
+    Besides HeldBeside(Far f, bool handing, bool alone, Vector2 centre, float away, Vector3 eye, out float held)
     {
-        if (held > 0f) DrawBeside(b, new Vector3(centre.x, 0f, centre.y), away, false, held, eye, f.plan.half, Mathf.Max(f.highest, b.highest));
+        held = besides.TryGetValue(FarKeys.Beside(f.plan.centre), out var b) ? Held(b, handing) : 0f;
+        if (alone && held > 0f) DrawBeside(b, new Vector3(centre.x, 0f, centre.y), away, false, held, eye, f.plan.half, Mathf.Max(f.highest, b.highest));
+        return b;
     }
 
     void DrawBeside(Besides b, Vector3 at, float away, bool handing, float left, Vector3 eye, float half, float high)
