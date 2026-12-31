@@ -369,4 +369,49 @@ public class ShelfAtHomeTests
         wall.rules.Of(wall.there);
         for (int day = 2; day < 6; day++) Assert.AreNotEqual(brought.from.number, wall.rules.Asks(day), "nobody asks the crew where home's own thing is from");
     }
+
+    [Test]
+    public void WhoeverIsAwayOnTheRaftIsSentForNothingAndTouchesNothingOnTheWall()
+    {
+        static (List<(int day, int who)> hands, bool sent) Lived(bool away)
+        {
+            var kept = PassengersKept.Now;
+            var (was, on) = (kept.told, kept.on);
+            (kept.told, kept.on) = (PassengerTold.Fresh(), true);
+            if (away)
+                foreach (int who in new[] { PassengerWords.Weaver, PassengerWords.NetMender }) kept.told.all[who].at = PassengerIs.Aboard;
+            try
+            {
+                var wall = new Wall();
+                wall.Puts(1, LooseKind.ShoreStone, new Vector3(-1f, 0.97f, 0.18f));
+                wall.Puts(2, LooseKind.CarvedTern, new Vector3(0f, 1.37f, 0.18f));
+                wall.Puts(3, LooseKind.NameBoard, new Vector3(1f, 0.97f, 0.18f));
+                var hands = new List<(int, int)>();
+                for (int day = 0; day < 12; day++)
+                {
+                    int had = wall.hands.Count;
+                    wall.Live(1, day, 6f, 19f, null);
+                    hands.AddRange(wall.hands.Skip(had).Where(h => h.held.who is HomeCast.Nek or HomeCast.Famer).Select(h => (day, h.held.who)));
+                }
+                wall = new Wall();
+                wall.Puts(1, LooseKind.ShoreStone, new Vector3(-1f, 0.97f, 0.18f));
+                wall.Live(1, 1, 7.9f, 8f, null);
+                var alive = wall.alive;
+                float t = Enumerable.Range(0, 4000).Select(k => alive.SecondsAt(8f) + k).First(at => ShelfVisits.MayGo(alive.life.people[HomeCast.Nek], at) && ShelfVisits.MayGo(alive.life.people[HomeCast.Nek], at + ShelfRules.LeavesIn));
+                var foot = HomeVillageAlive.Foot(alive.life.people[HomeCast.Nek].StayAt(t).post) + new Vector2(0.6f, 0f);
+                var brought = new ShelfRules.Thing { id = 500, kind = LooseKind.LongFeather, rest = new ShelfRest(LooseKind.LongFeather, new Vector3(foot.x, alive.plan.Ground(foot), foot.y), Quaternion.identity), from = wall.rules.book.Took(new Vector2(30000f, 0f), "shore", 1, TakenUpAt.OneOfHome) };
+                return (hands, wall.rules.HangsAgain(alive, alive.wallAt.Value, t, new[] { brought }, wall.there, _ => HomeCast.Nek));
+            }
+            finally
+            {
+                (kept.told, kept.on) = (was, on);
+            }
+        }
+        var home = Lived(false);
+        Assert.IsNotEmpty(home.hands, "at home they take a thing down now and then");
+        Assert.IsTrue(home.sent);
+        var gone = Lived(true);
+        Assert.IsEmpty(gone.hands, "nothing on the wall moves in the hands of somebody who is at sea");
+        Assert.IsFalse(gone.sent);
+    }
 }
