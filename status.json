@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T05:19:09-07:00",
+ "at": "2026-12-31T05:20:07-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -78,9 +78,9 @@
  },
  "workers": 11,
  "ask": {
-  "title": "How is it on your iPhone?",
-  "line": "Web game",
-  "url": "https://claude.ai/artifact/Burr9A8dRMKmMBPWja12Rc"
+  "title": "Put the new web game live?",
+  "line": "Tap to approve",
+  "url": "https://github.com/anweather/boatgame/actions/runs/52961771906"
  },
  "log": [
   {
@@ -97,7 +97,7 @@
   },
   {
    "title": "Web game: Rar joins in",
-   "line": "Being tested",
+   "line": "Waits for you",
    "at": "2026-12-31T04:30:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/release/web-game/docs/work/reviews/web-game/third-version"
   },
