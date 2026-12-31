@@ -276,6 +276,7 @@ The user, after the evening of play: **"start focusing on some more performance 
 - **31 December, 15:25.** **692 the heaps under broken cliffs: a yes** (36 of 39 chose the new); its blocks are painted too softly and have knife edges: **712** joins it to the seventh build and gives the blocks real stone. 711 has 697 joined to the sixth build; the seventh (709) has 696 in.
 - **31 December, 15:35.** **The user: "simplify the menus in the game, maybe a hamburger menu? It's confusing what's what."** Taken as the web game, which they play: today *Leave* is behind a person's sign and the settings behind a sun. **713**: one button, one short menu in plain words, a word under each sign in the world. Goes live right after 705.
 - **31 December, 15:55.** **705 is a yes and in its checks** (5ad472863 on release/web-game, run 53051457460): one world for everybody, the logs, the heads, a Rar who answers; worlds from today's live version are found again. Then the user's approval on GitHub. 713's one menu follows it.
+- **31 December, 16:00.** The user: 'also let's work on the text in the menus, it's confusing too'. Given to 713 with rules (a phone app in everyday English) and a table of some thirty lines, before and wanted.
 - **The user's next build** = `bugfix/broken-clouds` + `bugfix/the-village-by-night` (+ the hole if READY by then). Next brief after that for a cloud worker: three ways of showing speech on one web page, for the user to choose.
 - `look/1745-true-to-size` is in `stack/after-the-evening`, behind `-true-size`, off.
 
