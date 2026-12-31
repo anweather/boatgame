@@ -22,6 +22,22 @@ public class LastBoatTests
 
     static BoatLamp Lamp(float x, float y, float up = 1f) => new() { at = new Vector2(x, y), high = Bay(new Vector2(x, y)) + up };
 
+    [Test]
+    public void AFriendWhoComesLeavesTheLateBoatOfTheirOwnWorldBehind()
+    {
+        static LastBoatSaid Out() => new() { evening = LastEvening.Out, day = 1, from = new Vector2(0f, 90f), to = new Vector2(0f, 90f) };
+        var kept = new LastBoatKept { said = Out(), loaded = "their own" };
+        Assert.IsFalse(kept.Becomes(0, true));
+        Assert.AreEqual("their own", kept.Saved);
+        Assert.IsTrue(kept.Becomes(1, false), "the day is laid again without him");
+        Assert.AreEqual("", kept.Saved);
+        kept.said = Out();
+        Assert.IsFalse(kept.Becomes(1, false));
+        Assert.IsFalse(kept.Becomes(0, true));
+        Assert.AreEqual(LastEvening.Out, kept.said.evening, "the host gone, the evening goes on");
+        Assert.IsFalse(new LastBoatKept().Becomes(1, false), "with no boat out there is nothing to lay again");
+    }
+
     sealed class Night
     {
         public readonly LastBoat rule;

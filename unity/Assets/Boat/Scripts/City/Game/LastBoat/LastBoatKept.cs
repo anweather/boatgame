@@ -6,8 +6,20 @@ public sealed class LastBoatKept
     public LastBoatSaid said = new();
     public string loaded;
 
+    int me;
+
+    public bool Becomes(int now, bool keeps)
+    {
+        if (now == me) return false;
+        me = now;
+        if (keeps) return false;
+        bool had = said.evening != LastEvening.Not;
+        (said, loaded) = (new LastBoatSaid(), null);
+        return had;
+    }
+
     public string Saved => loaded ?? said.Text;
 
     [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void Reset() => (Now.said, Now.loaded) = (new LastBoatSaid(), null);
+    static void Reset() => (Now.said, Now.loaded, Now.me) = (new LastBoatSaid(), null, 0);
 }

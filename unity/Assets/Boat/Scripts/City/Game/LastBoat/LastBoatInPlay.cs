@@ -80,6 +80,7 @@ public sealed class LastBoatInPlay
 
     void Hears()
     {
+        if (LastBoatKept.Now.Becomes(Shared.Me, Shared.Keeper)) Again = LastBoatSwitch.On;
         if (LastBoatKept.Now.loaded != null)
         {
             LastBoatKept.Now.said = Standing;

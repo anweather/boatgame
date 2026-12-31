@@ -111,6 +111,17 @@ public class EverythingTests
         Assert.That(CommandLine.Switches.Select(s => s.name), Is.Unique);
     }
 
+    [Test]
+    public void WhateverASaveHandsOnToBeReadIsDroppedInAFriendsWorld()
+    {
+        string load = File.ReadAllText(Path.Combine(Scripts, "Menu/PauseMenuLoad.cs")), menu = File.ReadAllText(Path.Combine(Scripts, "Menu/PauseMenu.cs"));
+        string dropped = Regex.Match(menu, @"void InAFriendsWorld\(\)\s*\{.*?\n    \}", RegexOptions.Singleline).Value;
+        Assert.That(dropped, Does.Contain("KeptText.NothingToLoad();"));
+        var handed = Regex.Matches(load, @"([\w.]+\.[lL]oaded) = save\.").Select(m => m.Groups[1].Value).Where(n => !n.StartsWith("KeptText.")).ToList();
+        Assert.That(handed, Has.Count.GreaterThanOrEqualTo(7));
+        Assert.That(handed.Where(n => !dropped.Contains(n + " = ")), Is.Empty, "one's own is laid over the host's world, or over one's own once the host has gone");
+    }
+
     static readonly string[] HomeAlone = { "-first-hour", "-three-hours", "-last-boat", "-somebody-comes", "-our-shelf" };
 
     [Test]

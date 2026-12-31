@@ -99,7 +99,7 @@ public partial class PauseMenu : MonoBehaviour
     {
         friendsWorld = true;
         KeptText.NothingToLoad();
-        SeaLionKept.Now.loaded = HensKept.Now.loaded = Shared.Bridges.loaded = null;
+        SeaLionKept.Now.loaded = HensKept.Now.loaded = LastBoatKept.Now.loaded = PassengersKept.Now.loaded = ShelfKept.Now.loaded = WingHeld.Loaded = Shared.Bridges.loaded = null;
     }
 
     bool heldAlone;
