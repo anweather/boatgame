@@ -1,9 +1,10 @@
-// Whoever sails along: where the places on her are, whose eye the sail lets through and when, the reefs that lie across the ways with one gap each, what a page believes of being asked to row, and that two at the sail or at the oars are plainly faster than one while one alone is as she was.
+// Whoever sails along: where the places on her are, whose eye the sail lets through and when, the reefs that lie across the ways with one gap each, what a page believes of being asked to row, and that the gusts lie alike for everybody and lead nobody into a harbour, that two at the sail or at the oars are plainly faster than one while one alone is as she was.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { here } from './make.mjs';
+import { blowsAt, puffsNear, Round, Shore } from './page/puffs.js';
 import { over, reefsOf } from './page/reefs.js';
 
 const made = existsSync(join(here, 'out/sails.js')), skip = made ? false : 'the page is not made: node tools/walk-sail/make.mjs', { Aboard$ } = made ? await import('./out/sails.js') : {}, { Bow, Mast, placeOf, seen } = made ? await import('./out/along.js') : {}, { Cries, saysOf } = made ? await import('./out/looks.js') : {}, { Deck$ } = made ? await import('./out/crew.js') : {};
@@ -47,7 +48,30 @@ test('an ask to row is read as one, an older page\u2019s mark as a look', { skip
   assert.equal(saysOf({ cry: null, there: [4, 0, 0, 0] }), 'look!');
 });
 
-function pace({ tended = false, rows = 0, trims = true, reef = null }) {
+test('the gusts are the same for two pages at the same moment, drift with the wind and keep off the harbours', () => {
+  const heads = [home, cay], wind = [-0.57, -0.82], at = cay.map((v, k) => (v + home[k]) / 2), one = puffsNear(at, 5000, wind, heads);
+  assert.deepEqual(puffsNear(at, 5000, wind, heads), one);
+  assert.ok(one.length >= 2 && one.length <= 4);
+  const [x, z, , much] = one.find((p) => p[3] === 1) ?? one[0], later = puffsNear(at, 5003, wind, heads).sort((p, q) => Math.hypot(p[0] - x, p[1] - z) - Math.hypot(q[0] - x, q[1] - z))[0];
+  assert.ok(Math.abs(Math.hypot(later[0] - x, later[1] - z) - 6) < 0.01 && (later[0] - x) * wind[0] + (later[1] - z) * wind[1] > 0);
+  assert.equal(blowsAt([[x, z, 20, much]], [x, z]), much);
+  assert.equal(blowsAt([[x, z, 20, much]], [x + 20, z]), 0);
+  for (let t = 0; t < 400; t += 7) for (const [a, b] of puffsNear(home, t * 31, wind, heads)) assert.ok(Math.hypot(a - home[0], b - home[1]) >= Shore && Shore > Round);
+});
+
+test('looked for they are never far, left to luck they are seldom met', () => {
+  const heads = [home, cay], wind = [-0.57, -0.82];
+  let near = 0, met = 0, all = 0;
+  for (let way = 0; way < 40; way++) for (let u = 0.2; u < 0.8; u += 0.01) {
+    const at = cay.map((v, k) => v + (home[k] - v) * u), puffs = puffsNear(at, way * 977 + u * 200, wind, heads);
+    all++;
+    if (blowsAt(puffs, at)) met++;
+    if (puffs.some(([x, z, , much]) => much > 0.5 && Math.hypot(x - at[0], z - at[1]) < 110)) near++;
+  }
+  assert.ok(near / all > 0.6 && met / all < 0.12, `${near / all} near, ${met / all} met`);
+});
+
+function pace({ tended = false, rows = 0, trims = true, reef = null, blown = 0 }) {
   const a = Aboard$.make(Float32Array.from(crossing.told)), { she } = a, step = 1 / 30;
   she.Lies(...cay, ...home);
   she.boat.time = 31;
@@ -55,6 +79,7 @@ function pace({ tended = false, rows = 0, trims = true, reef = null }) {
   if (reef) for (const r of reef) she.Reef(...r);
   if (rows) she.boat.step.BreakMast();
   Object.assign(a, { ashore: false, tended, rowsToo: rows > 1 ? 1 : -1 });
+  she.blown = blown;
   a.Stands(0, true, 0.6, -1.42, !rows);
   a.Stands(1, true, -0.62, -1.42, false);
   a.Holds(true);
@@ -77,6 +102,11 @@ test('two at the sail are plainly faster than one, but only with it well set', {
   assert.ok(alone > 2.6, `alone she makes ${alone}`);
   assert.ok(two > alone * 1.15 && two < alone * 1.4, `${alone} and ${two}`);
   assert.ok(Math.abs(pace({ tended: true, trims: false }).by - pace({ trims: false }).by) < 0.05, 'badly set, a second hand is no help');
+});
+
+test('in a gust she runs, with one aboard as with two', { skip }, () => {
+  const [still, blown] = [0, 1].map((much) => pace({ blown: much }).by);
+  assert.ok(blown > still * 1.15 && blown < still * 1.4, `${still} and ${blown}`);
 });
 
 test('two at the oars are plainly faster than one', { skip }, () => {

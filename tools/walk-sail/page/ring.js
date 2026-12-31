@@ -35,7 +35,7 @@ export const Marks = {
   letsgo: '<circle cx="0" cy="-7" r="2.6" class="full"/><path d="M0 -4V4M0 4L-3 11M0 4L3 11M-4 0L0 -2L4 0"/><path class="pushes" d="M9 6V-8M6 -5L9 -8L12 -5"/>',
   bow: '<path d="M-13 13Q-10 11 -7 13T-1 13T5 13T11 13"/><path class="full" d="M-12 6H7L13 3L8 10H-9Z"/><circle cx="3" cy="-8" r="2.6"/><path d="M3 -5V1H9V5M3 -3L8 -4"/><path class="pushes sways" d="M9 -12L14 -9.5L9 -7"/>',
   look: '<path class="wide" d="M-7 -14V13"/><circle cx="1" cy="-8" r="2.6" class="full"/><path d="M1 -5V3M1 3L-2 11M1 3L4 11M1 -3L-6 -4M1 -4L5 -9"/><path class="pushes sways" d="M9 -11L14 -8.5L9 -6"/>',
-  tends: '<path d="M-3 -12V9M-9 -10H5"/><path class="full" d="M-8 -9V0L4 3V-9Z"/><path d="M4 3L12 9"/><path class="pushes" d="M12 -5V5M9 2L12 5L15 2"/>',
+  tends: '<path d="M-3 -12V9M-9 -10H5"/><path class="full" d="M-8 -9V0L4 3V-9Z"/><path d="M4 3L11 9"/><path class="pushes" d="M12 -7V5M9 -4L12 -7L15 -4M9 2L12 5L15 2"/>',
   askrow: '<circle cx="-7" cy="-5" r="2.8" class="full"/><path d="M-7 -2V6M-7 6L-10 12M-7 6L-4 12M-7 0L-1 -3"/><path d="M2 -12H14V-3H8L5 0V-3H2Z"/><path class="wide" d="M4 10L13 3"/>',
   steps: '<circle cx="0" cy="-8" r="2.6" class="full"/><path d="M0 -5V2M0 2L-3 8M0 2L3 8M-4 -1L0 -3L4 -1"/><path d="M-10 11H10"/>',
   fetches: '<circle cx="-2" cy="-7" r="2.8" class="full"/><path d="M-2 -4V3M-2 3L-5 11M-2 3L1 11M-2 -2L-6 2M-2 -2L3 -6L4.5 -11"/><path class="pushes sways" d="M8 -12Q10.5 -9.5 9.5 -6M12 -13.5Q15 -9 13 -4"/>',
@@ -44,7 +44,7 @@ export const Marks = {
   eye: '<path d="M-10 0Q0 -9 10 0Q0 9 -10 0Z"/><circle r="3" class="full"/>',
   hand: '<circle cx="-2" cy="-7" r="2.8" class="full"/><path d="M-2 -4V3M-2 3L-5 11M-2 3L1 11M-2 -2L-6 2M-2 -2L3 -6L4.5 -11"/><path class="pushes sways" d="M8 -12Q10.5 -9.5 9.5 -6M12 -13.5Q15 -9 13 -4"/>',
 };
-export const Says = { drops: 'let go', storms: 'a squall! sail down', fetches: 'row back for them', pipe: 'blow glass', blows: 'blow', aboard: 'fix it on the raft', bow: 'to the bow', look: 'stand and see further', tends: 'tend the sail', askrow: '"you row!"', letsgo: 'let go of the oar', hooks: 'haul it in' };
+export const Says = { drops: 'let go', storms: 'a squall! sail down', fetches: 'row back for them', pipe: 'blow glass', blows: 'blow', aboard: 'fix it on the raft', lowers: 'sail down', hoists: 'sail up', bow: 'to the bow', look: 'stand and see further', tends: 'tend the sail', askrow: '"you row!"', letsgo: 'let go of the oar', hooks: 'haul it in' };
 export const Ways = { side: '<path d="M-30 0L-23 -6M-30 0L-23 6M30 0L23 -6M30 0L23 6"/>', up: '<path d="M0 -30L-6 -23M0 -30L6 -23M0 30L-6 23M0 30L6 23"/>' };
 export const Rope = '<path class="rail" d="M16 -24V24"/><path class="best" d="M16 -7V7"/><circle class="full out" cx="16" r="4"/><text x="-5" y="-14">let out</text><text x="-5" y="22">pull in</text>';
 const svg = (inner, half) => `<svg viewBox="${-half} ${-half} ${2 * half} ${2 * half}">${inner}</svg>`;

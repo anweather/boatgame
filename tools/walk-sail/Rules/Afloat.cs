@@ -46,7 +46,7 @@ public sealed class Afloat
     readonly int seed;
     readonly SeaWeather first;
     int legLaid;
-    public float drawn;
+    public float drawn, blown, puffed;
 
     public Afloat(int seed, SeaWeather weather, double clock, Vector3 at, float yaw)
     {
@@ -109,7 +109,8 @@ public sealed class Afloat
         var sail = boat.step.Sail;
         bool well = tended && !boat.step.tied && !boat.step.MastBroken && !Low && !sail.SheetParted && Mathf.Abs(sail.sheet - sail.BestSheet()) < TrimmedWell;
         drawn = Mathf.MoveTowards(drawn, well || rowedByTwo ? 1f : 0f, dt * 0.4f);
-        if (drawn > 0f) boat.body.AddForce(boat.body.Forward * (boat.body.Mass * Lends * drawn * share));
+        puffed = Mathf.MoveTowards(puffed, boat.step.tied || boat.step.MastBroken || Low || sail.SheetParted ? 0f : blown, dt * 0.5f);
+        if (drawn + puffed > 0f) boat.body.AddForce(boat.body.Forward * (boat.body.Mass * Lends * (drawn + puffed) * share));
     }
 
     void OverReefs()

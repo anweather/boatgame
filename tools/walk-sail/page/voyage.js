@@ -29,7 +29,7 @@ import { Morning } from './morning.js';
 import { dayAt } from './day.js';
 import { Crew$, Deck$, HerWord$, OarInHand$, Which$ } from './crew.js';
 
-const Told = 32, TurnsFor = 1.6, DockMinds = 0.9, Clambers = 0.7, LiesOff = 14, Roomy = 6, Crosses = 6.4, Points = 475 * 3, Between = 330, Level = 0.02, Leans = 0.38, SeaDeep = 1.25, SeatHigh = 1.02, BeamHigh = 0.98, Tells = 0.08, PullsFor = 8, TapLong = 700, TapSlips = 24, TapWaits = 1.5, CalledFor = 3, WaitsFor = 45, WaitsNear = 60, LeftBehind = 240, Mast = [0.5, 0.95], LowSail = 0.5, PointsFor = 1.8, Deep = 1.7, GoesFor = 25, DropsFor = 0.6, OwnThumb = -5, Beckons = 5, PushedOff = 14, Slow = 0.8, Nears = 32, RopeRests = 8, TendsAnew = 22, Two = 0.44, WarnedFrom = 150, LooksOut = 0.02, LineLong = 14, Berth = [160, 191.2], Beach = [161.2, 183.4], Most = 4, NoMast = 8, Spots = [[0.5, 0.2], [-0.5, 0.2], [0, -0.7], [-0.55, 1], [0.55, -0.6]];
+const Told = 32, TurnsFor = 1.6, DockMinds = 0.9, Clambers = 0.7, LiesOff = 14, Roomy = 6, Crosses = 6.4, Points = 475 * 3, Between = 330, Level = 0.02, Leans = 0.38, SeaDeep = 1.25, SeatHigh = 1.02, BeamHigh = 0.98, Tells = 0.08, PullsFor = 8, TapLong = 700, TapSlips = 24, TapWaits = 1.5, CalledFor = 3, WaitsFor = 45, WaitsNear = 60, LeftBehind = 240, Mast = [0.5, 0.95], LowSail = 0.5, PointsFor = 1.8, Deep = 1.7, GoesFor = 25, DropsFor = 0.6, OwnThumb = -5, Beckons = 5, PushedOff = 14, Slow = 0.8, Nears = 32, RopeRests = 8, TendsAnew = 22, Two = 0.44, WarnedFrom = 100, PuffsFrom = 260, LooksOut = 0.02, LineLong = 14, Berth = [160, 191.2], Beach = [161.2, 183.4], Most = 4, NoMast = 8, Spots = [[0.5, 0.2], [-0.5, 0.2], [0, -0.7], [-0.55, 1], [0.55, -0.6]];
 const LooksAbove = 0.46, Under = 0.34, Plume = [8.5, 150, 0.42], Veers = 0.6, Tour = 31, Day = 86400, soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), flat = ([x, , z]) => ({ x, y: z }), wait = () => new Promise((r) => setTimeout(r, 0));
 const dot = ([a, b], [c, d]) => a * c + b * d, around = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -325,7 +325,7 @@ export class Voyage {
 
   answered(d) {
     this.spare = this.row;
-    Object.assign(this, { row: d.said, spent: d.spent, tied: d.tied, late: d.late, time: d.time, wrong: d.wrong, scrapes: d.scrapes, drawn: d.drawn, trip: d.trip, heardWords: d.heard, leapt: d.leapt, waits: false });
+    Object.assign(this, { row: d.said, spent: d.spent, tied: d.tied, late: d.late, time: d.time, wrong: d.wrong, scrapes: d.scrapes, drawn: d.drawn, puffed: d.puffed, puffs: d.puffs, trip: d.trip, heardWords: d.heard, leapt: d.leapt, waits: false });
     if (d.word) [this.word, this.wordAt] = [d.word, performance.now() / 1000];
     if (d.waves) this.water.bank(d.waves);
     if (d.heights) d.heights.forEach((h, i) => this.heights.set(this.asked[i], h));
@@ -401,7 +401,9 @@ export class Voyage {
     this.offersLand();
     this.along.step(this.real);
     this.overReefs();
+    this.underGusts();
     this.oarIsFree();
+    this.sailGoes();
     this.looks.step();
   }
 
@@ -606,6 +608,17 @@ export class Voyage {
     return this.present().some((f) => f.said.raft === this.raft && f.said.cry?.[1] === Cries.Row && f.said.cry[0] === f.said.there?.[0] && [...this.looks.all.values()].some((m) => m.mate === f));
   }
 
+  underGusts() {
+    const { water, puffs = [], on } = this, near = puffs.filter(([x, z]) => Math.hypot(x - this.row[0], z - this.row[2]) < PuffsFrom);
+    if (on === 'raft' && !this.tied) water.readiesPuffs();
+    water.puffs = near.length ? near : null;
+    if (on !== 'raft') return;
+    const ahead = near.find(([x, z, round, much]) => much > 0.6 && Math.hypot(x - this.row[0], z - this.row[2]) < 90 && dot([x - this.row[0], z - this.row[2]], [this.row[7], this.row[9]]) > 0.8 * Math.hypot(x - this.row[0], z - this.row[2]) * Math.hypot(this.row[7], this.row[9]));
+    if (ahead && this.along.place && this.taught.has('the bow') && !this.morning?.warned) this.says(`The dark water ahead is a gust, and she runs in it. ${this.page.touch ? '<b>Rest a finger</b>' : '<b>Hold the mouse</b>'} on it.`, 8, 'a gust');
+    if (this.puffed > 0.5 && !this.inGust) this.says('A gust has her: she runs!', 3, `gust ${Math.floor(this.clock / 60)}`);
+    this.inGust = this.puffed > (this.inGust ? 0.2 : 0.5);
+  }
+
   overReefs() {
     if (!this.reefs || !this.row) return;
     const near = nearest(this.reefs, [this.row[0], this.row[2]]);
@@ -721,7 +734,7 @@ export class Voyage {
 
   changes(was) {
     const { crew } = this;
-    if (crew.captain === this.me && was && crew.oar === this.me) this.says(`You have the oar.`, 3);
+    if (crew.captain === this.me && was && crew.oar === this.me) this.says(this.page.touch ? 'You have the oar now: <b>left thumb</b> steers.' : 'You have the oar now: <b>A</b> and <b>D</b> steer.', 6);
     this.told_ = -9;
   }
 
@@ -1118,6 +1131,7 @@ export class Voyage {
     } else if (pressed && this.steersman && !this.helper && this.on === 'raft') return this.minds.asksOar();
     if (pressed && this.on !== 'raft') return (!this.on && this.stepsOn()) || this.goesToHer();
     if (this.on !== 'raft' || this.climb) return false;
+    if (this.goesTo?.then) this.goesTo = null;
     if (this.pulls || this.goesTo) return true;
     if (this.calling()) return this.pullsOut(), true;
     if (this.morning?.rows) return this.morning.takes();
@@ -1444,6 +1458,16 @@ export class Voyage {
   rowsWithOne(mates) {
     if (!this.rowing) return -1;
     return mates.slice(0, 3).findIndex(({ said: s }) => s.rows && (s.rows[0] ? s.rows[2] : Math.hypot(s.rows[1], s.rows[2])) > 5) + 1 || -1;
+  }
+
+  nameOf(f) {
+    return f?.name ? f.name.replace(/[<>&]/g, '') : 'Your friend';
+  }
+
+  sailGoes() {
+    const down = this.on === 'raft' && this.touched && !this.bare ? this.sailDown : null, other = this.present().find((f) => f.said.raft === this.raft && f.said.on === 'raft');
+    if (down !== null && this.wasDown === !down && other && this.clock - (this.hauledAt ?? -99) > 6) this.says(`${this.nameOf(other)} took the sail ${down ? 'down' : 'up'}.`, 5);
+    this.wasDown = down;
   }
 
   oarIsFree() {

@@ -63,6 +63,14 @@ float squalled(vec2 p) {
   return smoothstep(-4.0, 15.0, up_) * (1.0 - smoothstep(squallWay.w - 26.0, squallWay.w, up_)) * (1.0 - smoothstep(squallWay.z * 0.35, squallWay.z, abs(across))) * min(squallAt.w, 1.0);
 }
 #endif
+#ifdef PUFFS
+uniform vec4 puff[4];
+float puffed(vec2 p) {
+  float most = 0.0;
+  for (int i = 0; i < 4; i++) most = max(most, puff[i].w * (1.0 - smoothstep(0.55, 1.0, length(p - puff[i].xy) / max(puff[i].z, 0.1))));
+  return most;
+}
+#endif
 #ifdef REEF
 uniform vec4 reef[12];
 float reefed(vec2 p) {
@@ -99,6 +107,10 @@ void main() {
   float dark = squalled(wet);
   paw = max(paw, dark * (0.8 + 0.5 * streaks));
 #endif
+#ifdef PUFFS
+  float gusts_ = puffed(wet);
+  paw = max(paw, gusts_ * (0.85 + 0.5 * streaks));
+#endif
   vec2 fine = wayOf(ripples(wet, wind, far, 0.55 + 1.15 * paw));
   vec2 lean = slope + fine;
   vec3 n = normalize(vec3(-lean.x, 1.0, -lean.y)), ray = to / far;
@@ -118,6 +130,9 @@ void main() {
   vec3 c = mix(body, mirrored, fresnel);
 #ifdef SQUALL
   c *= 1.0 - 0.56 * dark * (0.75 + 0.5 * streaks);
+#endif
+#ifdef PUFFS
+  c *= 1.0 - 0.52 * gusts_ * (0.7 + 0.5 * streaks);
 #endif
   float glint = max(dot(normalize(vec3(flipped.x, max(flipped.y, 0.02), flipped.z)), sunWay), 0.0), tight = mix(900.0, 90.0, clamp(rough * 4.0, 0.0, 1.0));
   c += sunLight * (0.16 + 0.12 * tight / 300.0) * pow(glint, tight) * (0.6 + 0.8 * noise(wet * 2.7 + clock * 0.8));
@@ -149,7 +164,7 @@ void main() {
   colour.a = mix(0.62, 1.0, clamp(max(deep / 2.2, white), 0.0, 1.0));
 }`;
 
-export const fair = { vert, frag }, dark = { vert, frag: `#define SQUALL\n${frag}` }, reefs = { vert, frag: `#define REEF\n${frag}` };
+export const fair = { vert, frag }, dark = { vert, frag: `#define SQUALL\n${frag}` }, reefs = { vert, frag: `#define REEF\n#define PUFFS\n${frag}` }, gusty = { vert, frag: `#define PUFFS\n${frag}` };
 
 export class Water {
   constructor(gl, small) {
@@ -159,7 +174,7 @@ export class Water {
   }
 
   again() {
-    Object.assign(this, { sheets: [], s: linked(this.gl, program(this.gl, fair)), dark: null, reefy: null, breaks: null });
+    Object.assign(this, { sheets: [], s: linked(this.gl, program(this.gl, fair)), dark: null, reefy: null, puffy: null, breaks: null });
   }
 
   laid(fineness) {
@@ -211,6 +226,10 @@ export class Water {
     this.dark ??= program(this.gl, dark);
   }
 
+  readiesPuffs() {
+    this.puffy ??= program(this.gl, gusty);
+  }
+
   readiesReef() {
     this.reefy ??= program(this.gl, reefs);
     this.breaks ??= new Breakers(this.gl);
@@ -233,12 +252,16 @@ export class Water {
     if (this.squall && !this.dark.at) this.dark = linked(this.gl, this.dark);
     if (this.reef && !squalls) this.readiesReef();
     if (this.reef && !squalls && !this.reefy.at) this.reefy = linked(this.gl, this.reefy);
-    const { gl, frame: f, squall } = this, reef = squalls ? null : this.reef, s = squall ? this.dark : reef ? this.reefy : this.s, sea = [0.2, 0.74, 0.7, 0.016, 0.2, 0.33].map((c) => c ** 2.2);
+    const puffs = squalls ? null : this.puffs;
+    if (puffs) this.readiesPuffs();
+    if (puffs && !this.reef && !this.puffy.at) this.puffy = linked(this.gl, this.puffy);
+    const { gl, frame: f, squall } = this, reef = squalls ? null : this.reef, s = squall ? this.dark : reef ? this.reefy : puffs ? this.puffy : this.s, sea = [0.2, 0.74, 0.7, 0.016, 0.2, 0.33].map((c) => c ** 2.2);
     if (!this.many || !f) return;
     gl.useProgram(s.p);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.disable(gl.CULL_FACE);
+    if (reef || puffs) told(gl, s, { puff: Float32Array.from({ length: 16 }, (_, i) => puffs?.[i >> 2]?.[i % 4] ?? 0) });
     if (reef) told(gl, s, { reef: Float32Array.from({ length: 48 }, (_, i) => (i % 4 < 3 ? (reef[i >> 2]?.[i % 4] ?? 0) : 0)) });
     if (squall) told(gl, s, { squallAt: squall.at, squallWay: squall.way });
     told(gl, s, { ...all, heights: this.diked ?? all.heights, many: this.many, wave: this.wave, size: this.size, gust: this.gusts, wind: this.wind, hull: this.hull, hullWay: this.hullWay, wakes: this.wakes, wakeIn: this.wakeIn, fold: this.fold, gusty: this.share, share: this.share, lies: [f.side[0], f.side[1], f.ahead[0], f.ahead[1]], middle: [...f.at, ...f.middle], shallow: sea.slice(0, 3), deepest: sea.slice(3), clearTo: 9 });

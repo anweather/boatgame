@@ -2,7 +2,7 @@
 import { Cries } from './looks.js';
 import { kept, rimmed } from './screen.js';
 
-export const Bow = 'bow', Mast = 'look', Rope = 'tends', MastZ = 1.4, Full = 2.2, None = 3.1, Lets = 0.82, Half = 0.55, Tells = 4, Free = 3;
+export const Bow = 'bow', Mast = 'look', Rope = 'tends', MastZ = 1.4, Full = 2.2, None = 3.1, Lets = 0.82, Half = 0.55, Tells = 4, Free = 3, Room = 98;
 export const LetsGo = 'letsgo';
 const soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), around = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -81,13 +81,17 @@ export class Along {
       if (!v.ownWay && !v.works && v.mates().length) this.goes(Bow);
     }
     const by = this.steeredByAnother;
-    if (by && !this.wasSteered && this.idle && !v.ownWay && !this.place) this.goes(Bow);
+    if (by && !this.wasSteered && this.idle && !v.ownWay && !this.place && this.goes(Bow)) this.says(v);
     this.wasSteered = by;
     const to = seen(v.local[2], around(state.yaw - v.pose.yaw), { oar: v.mine.oar || v.morning?.rows, sheet: v.mine.sheet, up: v.bare ? 0 : v.row[22] });
     this.soft += (to - this.soft) * (1 - Math.exp(-dt * 4));
     if (this.soft < 0.01) this.soft = 0;
     this.teaches();
     this.offers();
+  }
+
+  says(v) {
+    if (v.letGo || v.oarHeld) v.says(`${v.nameOf(v.present().find((f) => f.said.me === v.crew.oar))} has the oar now.`, 4);
   }
 
   leaves() {
@@ -127,17 +131,26 @@ export class Along {
   offers() {
     const { voyage: v } = this, ring = v.morning?.ring, main = v.morning?.signIs, busy = !ring || v.shoreAt || v.landsSoon || v.climb || v.goesTo || v.morning.warned || v.morning.carries, asked = busy ? null : this.askable();
     if (busy) return void (this.at = this.offered = null);
-    if (asked) return this.puts(Cries.Row, 'askrow', [asked.at[0], asked.at[1] + 1.5, asked.at[2]], 0.5);
+    if (asked) return this.stands(Cries.Row, 'askrow', this.asksAt(asked));
     if (this.letsGoSoon()) return this.stands(LetsGo, LetsGo, [innerWidth / 2, innerHeight - 96]);
     const next = (this.spots() ?? []).filter(([what]) => what !== main && (this.idle || (what === Bow && v.mine.sheet)));
     if (!next.length) return this.shuts();
-    const [what, local] = next.find(([w]) => w === this.offered) ?? next[0];
-    this.puts(what, what, v.pose.out(local), 0.56);
+    const [what, local] = next[0];
+    this.stands(what, what, this.clearOf(v.morning.signAt, this.signAt(what, local)));
   }
 
-  puts(what, mark, at, high) {
-    const { voyage: v } = this, p = v.shownAt(at), shows = p[0] > 0 && p[0] < innerWidth && p[1] > 0 && p[1] < innerHeight;
-    this.stands(what, mark, shows ? kept(p) : rimmed(what !== Rope, innerHeight * high));
+  asksAt({ at: [x, y, z] }) {
+    const p = this.voyage.shownAt([x, y + 1.5, z]), shows = p[0] > 0 && p[0] < innerWidth && p[1] > 0 && p[1] < innerHeight;
+    return shows ? kept(p) : rimmed(true, innerHeight * 0.5);
+  }
+
+  signAt(what, local) {
+    const p = this.voyage.shownAt(this.voyage.pose.out(local)), shows = p[0] > 0 && p[0] < innerWidth && p[1] > 0 && p[1] < innerHeight;
+    return shows ? kept(p) : rimmed(what !== Rope, innerHeight * 0.58);
+  }
+
+  clearOf(other, [x, y]) {
+    return other && Math.abs(other[0] - x) < 130 && Math.abs(other[1] - y) < Room ? [x, other[1] < y ? other[1] + Room : other[1] - Room] : [x, y];
   }
 
   pressed({ x, y }) {
