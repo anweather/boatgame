@@ -22,7 +22,22 @@ loginctl enable-linger
 ```
 
 The third line says `... is up after 5 s`; the last lets it run while nobody is logged in (put `sudo` before it and your name after it if it is refused).
-`.env` may hold `WEB_GAME_PORT`, `WEB_GAME_ROOM_PORT` and `WEB_GAME_HEARS`, as in [`PUT-IT-UP.md`](../PUT-IT-UP.md).
+`.env` may hold what the next part says, `WEB_GAME_PORT`, `WEB_GAME_ROOM_PORT` and `WEB_GAME_HEARS`, as in [`PUT-IT-UP.md`](../PUT-IT-UP.md).
+
+## People with minds: the key
+
+With no key everybody goes by rules, and nothing leaves this machine. Only a version from `bugfix/web-game-before-the-key` or later may be given one (`curl -s http://127.0.0.1:8091/version`).
+
+1. At the company: a workspace for this game alone, **a spending limit of its own on it** (50 dollars a month), automatic top-up off, and a key of that workspace.
+2. Bring this folder's four files as under *The updater's own files* below; an older `compose.yaml` hands no key on, an older `update.sh` hands it to trials too.
+3. `cd ~/web-game && read -rsp 'Key: ' K && (umask 077; echo "ANTHROPIC_API_KEY=$K" >> .env); unset K; chmod 600 .env`
+4. `echo "WEB_GAME_MINDS_OWNER=$(openssl rand -hex 24)" >> .env`, and for less than 50 a month and 4 a day `echo "WEB_GAME_MINDS_MONTH=10" >> .env` (`..._DAY` too; a point, no comma: what is no number counts as nothing).
+5. `./update.sh again`, then `docker compose logs room | grep '"minds":true'` shows a line.
+6. `curl -s -H "Authorization: Bearer $(sed -n 's/^WEB_GAME_MINDS_OWNER=//p' .env)" http://127.0.0.1:8092/minds` says what was spent today and this month, and why a thought failed (`why door 401`: the key is refused).
+
+**Away again:** `cd ~/web-game && sed -i '/^ANTHROPIC_API_KEY=/d' .env && ./update.sh again`, and delete the key at the company. Whoever is playing sees simpler people and no error.
+
+What was spent stands in the volume beside what players said. `docker volume rm` takes that too, and the month then begins at nothing: the company's own limit is what holds against that.
 
 ## From the install by hand to this
 

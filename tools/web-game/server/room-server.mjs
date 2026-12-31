@@ -2,13 +2,14 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { createServer } from 'node:http';
 import { WebSocketServer } from 'ws';
-import { Addresses, Bucket, Limits, neighbourhood } from './limits.mjs';
+import { Addresses, areaOf, Bucket, Limits, neighbourhood, widened } from './limits.mjs';
 import { keeperOf, toldOf, wentOf } from './hears.mjs';
 import { isCode, isDid, isKey, isLeft, isPeer, isRoom, keptOf, Parties } from './parties.mjs';
 
 const Ends = { wrong: 4000, taken: 4001, full: 4003, gone: 4004, shut: 4005, out: 4006, flood: 4008, later: 1013 };
 const Words = { 200: 'OK', 201: 'Created', 204: 'No Content', 403: 'Forbidden', 404: 'Not Found', 405: 'Method Not Allowed', 429: 'Too Many Requests', 503: 'Service Unavailable' };
 const digest = (v) => createHash('sha256').update(v).digest();
+const at_ = (addresses) => addresses.limits.connections;
 const plain = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 export function sameHost(origin, request) {
@@ -33,8 +34,8 @@ class Line {
 export class RoomServer {
   constructor({ limits = {}, mayCome = sameHost, behindProxy = false, says = () => {}, clock = () => performance.now(), heard = null, secret = randomBytes(32), version = null, minds = null, owner = '' } = {}) {
     const all = { ...Limits, ...limits, perAddress: { ...Limits.perAddress, ...limits.perAddress } };
-    Object.assign(this, { limits: all, mayCome, behindProxy, says, clock, heard, secret, version, minds, owner, tells: new Bucket(all.told, clock()), went: new Bucket(all.went, clock()), lines: new Set(), owing: new Set(), paying: null, addresses: new Addresses(all.perAddress), counted: {} });
-    this.parties = new Parties({ limits: all, now: clock(), tell: (l, w, seat, room) => this.tell(l, w, seat, room), ends: (l, why) => this.ends(l, why), met: (n) => n <= 2 && heard?.counts([[n === 1 ? 'parties' : 'parties of friends', 1]]) });
+    Object.assign(this, { limits: all, mayCome, behindProxy, says, clock, heard, secret, version, minds, owner, tells: new Bucket(all.told, clock()), went: new Bucket(all.went, clock()), lines: new Set(), owing: new Set(), paying: null, addresses: new Addresses(all.perAddress), areas: new Addresses(widened(all.perAddress, all.wider)), counted: {} });
+    this.parties = new Parties({ limits: all, believes: (row) => minds?.knows(row) ?? true, now: clock(), tell: (l, w, seat, room) => this.tell(l, w, seat, room), ends: (l, why) => this.ends(l, why), met: (n) => n <= 2 && heard?.counts([[n === 1 ? 'parties' : 'parties of friends', 1]]) });
     this.sockets = new WebSocketServer({ noServer: true, maxPayload: all.message, perMessageDeflate: false, clientTracking: false });
     this.http = createServer({ maxHeaderSize: 8192, headersTimeout: 5000, requestTimeout: 5000, keepAliveTimeout: 5000, connectionsCheckingInterval: 2000 }, (q, r) => this.asked(q, r));
     this.http.maxConnections = all.connections + 100;
@@ -68,6 +69,10 @@ export class RoomServer {
     this.counted = {};
   }
 
+  mayTake(what, name, now) {
+    return [this.addresses.of(name, now), this.areas.of(areaOf(name), now)].every((a) => a[what].takes(1, now));
+  }
+
   addressOf(request) {
     const told = this.behindProxy ? request.headers['x-real-ip'] : null;
     return neighbourhood(told || request.socket.remoteAddress || '');
@@ -82,8 +87,8 @@ export class RoomServer {
     if (path !== '/party') return answers(404);
     if (request.method !== 'POST') return answers(405);
     if (!this.mayCome(request.headers.origin, request)) return this.counts('strangers'), answers(403);
-    const now = this.clock(), { makes } = this.addresses.of(this.addressOf(request), now);
-    if (!makes.takes(1, now)) return this.counts('refusedParties'), answers(429);
+    const now = this.clock();
+    if (!this.mayTake('makes', this.addressOf(request), now)) return this.counts('refusedParties'), answers(429);
     const party = this.parties.makes(now);
     if (!party) return this.counts('refusedParties'), answers(503);
     this.counts('made');
@@ -99,7 +104,7 @@ export class RoomServer {
   }
 
   async listens(request, answers) {
-    if (request.method === 'GET') return answers(200, JSON.stringify({ hears: !!this.heard }));
+    if (request.method === 'GET') return answers(200, JSON.stringify({ hears: !!this.heard, ...(this.minds?.on ? { minds: true } : {}) }));
     if (request.method !== 'POST') return answers(405);
     if (!this.mayCome(request.headers.origin, request)) return this.counts('strangers'), answers(403);
     if (!this.heard) return answers(404);
@@ -132,29 +137,32 @@ export class RoomServer {
   upgrades(request, socket, head) {
     const no = (code, what) => {
       this.counts(what);
-      socket.end(`HTTP/1.1 ${code} ${Words[code]}\r\nconnection: close\r\ncontent-length: 0\r\n\r\n`);
+      socket.end(`HTTP/1.1 ${code} ${Words[code]}\r\nconnection: close\r\ncontent-length: 0\r\n\r\n`, () => socket.destroy());
     };
     socket.on('error', () => socket.destroy());
     if (request.url.split('?')[0] !== '/room') return no(404, 'lost');
     if (!this.mayCome(request.headers.origin, request)) return no(403, 'strangers');
     if (this.lines.size >= this.limits.connections) return no(503, 'refusedLines');
-    const now = this.clock(), at = this.addresses.of(this.addressOf(request), now);
-    if (at.open >= this.limits.perAddress.connections || !at.comes.takes(1, now)) return no(429, 'refusedLines');
-    this.sockets.handleUpgrade(request, socket, head, (s) => this.comes(s, at, now));
+    const now = this.clock(), name = this.addressOf(request), at = this.addresses.of(name, now), area = this.areas.of(areaOf(name), now);
+    if (at.open >= at_(this.addresses) || area.open >= at_(this.areas) || !this.mayTake('comes', name, now)) return no(429, 'refusedLines');
+    this.sockets.handleUpgrade(request, socket, head, (s) => this.comes(s, at, now, area));
   }
 
-  comes(socket, address, now) {
+  comes(socket, address, now, area) {
     const line = new Line(socket, address, this.limits, now);
     this.lines.add(line);
     address.open++;
+    area.open++;
     this.counts('came');
-    socket.on('message', (data, binary) => this.hears(line, data, binary));
-    socket.on('pong', () => this.isThere(line));
+    socket.on('message', (data, binary) => this.takesIn(line, data, binary));
+    socket.on('ping', () => this.excess(line, this.clock(), 'pinged'));
+    socket.on('pong', () => (line.awaits ? (line.awaits = false) : this.excess(line, this.clock(), 'pinged'), this.isThere(line)));
     socket.on('error', () => this.counts('broken'));
     socket.on('close', (code) => {
       this.lines.delete(line);
       this.owing.delete(line);
       address.open--;
+      area.open--;
       clearTimeout(line.timer);
       line.waits.clear();
       line.owed.clear();
@@ -178,9 +186,19 @@ export class RoomServer {
     setTimeout(() => line.socket.terminate(), 2000).unref();
   }
 
-  excess(line, now) {
-    this.counts('dropped');
+  excess(line, now, what = 'dropped') {
+    if (line.done) return;
+    this.counts(what);
     if (!line.excess.takes(1, now)) this.ends(line, 'flood');
+  }
+
+  takesIn(line, data, binary) {
+    try {
+      this.hears(line, data, binary);
+    } catch {
+      this.counts('broke');
+      this.ends(line, 'wrong');
+    }
   }
 
   hears(line, data, binary) {
@@ -223,9 +241,9 @@ export class RoomServer {
 
   async thinks(line, word, now) {
     const answers = (a) => this.tell(line, JSON.stringify({ t: 'thought', n: word.n, a }));
-    if (!this.minds?.on || !plain(word.p) || !line.thoughts.takes(1, now)) return answers(null);
+    if (!this.minds?.on || !plain(word.p) || !line.thoughts.takes(1, now) || !line.address.thoughts.takes(1, now)) return answers(null);
     const { party } = line.seat;
-    answers(await this.minds.thinks(word.p, { party: party.code, address: line.address.name, seat: line.seat }));
+    answers(await this.minds.thinks(word.p, { party: party.code, address: areaOf(line.address.name), seat: line.seat }));
   }
 
   leaves(line, now) {
@@ -252,7 +270,7 @@ export class RoomServer {
     if (!isKey(key) || !isCode(party) || !Array.isArray(rooms) || rooms.length > this.limits.rooms || !rooms.every(isRoom)) return this.ends(line, 'wrong');
     const door = this.doorOf(party, word);
     if (door === undefined) return this.ends(line, 'wrong');
-    if (!this.parties.all.has(party) && this.parties.mayStillStand(party, now) && !line.address.makes.takes(1, now)) return this.ends(line, 'later');
+    if (!this.parties.all.has(party) && this.parties.mayStillStand(party, now) && !this.mayTake('makes', line.address.name, now)) return this.ends(line, 'later');
     const { seat, why } = this.parties.sits(party, key, line, rooms, now, door);
     if (why === 'gone') line.address.comes.has -= this.limits.missCosts;
     if (why) return this.ends(line, why);
@@ -329,7 +347,7 @@ export class RoomServer {
       }
       if (line.done) continue;
       if (still >= quiet && now - line.asked >= quiet) {
-        line.asked = now;
+        Object.assign(line, { asked: now, awaits: true });
         line.socket.ping();
       }
       if (now - line.beaten >= beat) {
@@ -339,5 +357,6 @@ export class RoomServer {
     }
     this.parties.looks(now);
     this.addresses.forgets(now);
+    this.areas.forgets(now);
   }
 }

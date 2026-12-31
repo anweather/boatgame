@@ -21,7 +21,7 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
 | `hears.mjs` | what is believed of what a page tells, and how it is kept |
 | `heard.mjs` | reads it |
 | `room-server.mjs` | HTTP and WebSockets, the counting, the letting go |
-| `server.mjs` | starts it from PORT, HOST, ORIGINS, BEHIND_PROXY, HEARD, HEARS, and for the minds ANTHROPIC_API_KEY, MINDS, MINDS_FOLDER, MINDS_MONTH, MINDS_DAY, MINDS_PARTY, MINDS_ADDRESS, MINDS_OWNER |
+| `server.mjs` | starts it from PORT, HOST, ORIGINS, BEHIND_PROXY, HEARD, HEARS, and for the minds ANTHROPIC_API_KEY, MINDS, MINDS_FOLDER, MINDS_MONTH, MINDS_DAY, MINDS_HOUR, MINDS_PARTY, MINDS_ADDRESS, MINDS_OWNER |
 | `minds.mjs`, `doors.mjs`, `purse.mjs`, `prices.json` | what a page of somebody seated asks about the game's own people (`think`), who answers it, what it may cost; the rules they go by are in [`../minds`](../minds/README.md) |
 | `pages.Dockerfile`, `live/` | the made site as an image; the install that keeps itself up to date |
 | `badline.mjs`, `trial.mjs`, `trial-server.mjs` | a bad line, a crowd |
@@ -37,7 +37,7 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
 - `window.partyLine.makes` (this window made the party), `.shut`, `.putsOut(peer)`, `.shuts(true or false)`, `.onDoor(h)`.
 - `window.partyLine.leaves([who, who])` says who carried the long mast to its crutches (a figure's number 0 to 7, the second -1 if one was alone); `kept`, `onKept(h)`: what the party has left there, the newest ten. It lies as long as the party stands (an hour after the last has gone), in memory alone, one in eight seconds at the most.
 - `GET /version` answers `{"commit":"...","date":"..."}` (from WEB_GAME_COMMIT and WEB_GAME_DATE, which the image carries), or 404; from outside the site's own `/version` answers the same.
-- `GET /heard` answers `{"hears":true}` or `false`; `POST /heard` takes `{"t":"told",...}` (a face, words) and `{"t":"went",...}` (how far a visit came).
+- `GET /heard` answers `{"hears":true}` or `false`, with `"minds":true` beside it when a company answers for the game's people (the first screen says so then and only then); `POST /heard` takes `{"t":"told",...}` (a face, words) and `{"t":"went",...}` (how far a visit came).
 
 ## How it goes
 
@@ -59,6 +59,8 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
 - **What is told** is taken apart at once into sums of a day (`counts-<day>.json`): nothing says that two of them were the same person. Words are a
   line each in `told-<day>.jsonl`: `at` to the minute, `face`, `words`, `where`, `after` (the last stage reached), `minutes`, `people`, `phone`, `version`.
   A page tells only what is new since it last told, when it is put away, for a phone may never come back to say goodbye.
+- **The money** is taken out before a thought is asked for, the most it can cost, and written to `purse-<day>.log` (a sum a line, in billionths of a dollar; pressed to the disk first). Afterwards the difference is given back.
+  What came late or got lost stays paid in full. Whoever reads the file counts the same: a server begun again, a second one on the same folder, a clock set back. A folder that cannot be written pays nothing. The hour's, a party's and an address's parts are in memory alone and begin anew with the server.
 - **A slow reader** gets the newest of each friend when it has read what waits, not everything in between.
 
 ## The limits, and what a player sees at each
@@ -76,6 +78,9 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
 | other asks (rooms, beats), each | 2 (12 at once) | nothing |
 | words dropped before the line is closed | 300, filled by 10 a second | friends vanish, and are back after 10 s |
 | rooms at once, each | 6 | nothing: the page uses 2 |
+| parties when 500 stand | one nobody ever came into, two minutes old, makes room | nothing |
+| IPv6 addresses of one net (the first 48 bits) | together four times what one may | as for one |
+| pings and pongs nobody asked for | as dropped words | nothing |
 | lines from one address | 40 | friends do not appear; it goes on trying |
 | new lines from one address | 60, then 1 a second | the same |
 | new parties from one address | 20, then 20 an hour | "try again later" |
@@ -87,7 +92,9 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
 | pages telling how far they came, one address; in all | 60, then 6 a minute; 600, then 10 a second | nothing: they are missing in the sums |
 | one message told | 4 KB, 300 letters | the box takes no more |
 | thoughts asked for, each | 8, then 0.4 a second; one at a time | the rules answer |
-| money for the minds | 50 dollars a month, 4 a day, 0.50 a party a day, 1 an address a day | nothing: people think a tier less deep, at the end all go by rules |
+| thoughts from one address; in all | 40, then 2 a second, 8 at once; 24 at once | the rules answer |
+| a company that fails four times running; that refuses the key | left alone a minute; five minutes | the rules answer |
+| money for the minds | 50 dollars a month, 4 a day, a quarter of the day an hour, 0.50 a party a day, 1 an address a day | nothing: people think a tier less deep, at the end all go by rules |
 | wrong secrets at `/minds` | 5, then 1 a minute | nothing |
 | what was done with the game's people | 48 rows a party, one each 0.4 s | nothing |
 | what is kept | 256 KB of words a day, 16 MB in all, 60 days | as for answers; a full disk too |

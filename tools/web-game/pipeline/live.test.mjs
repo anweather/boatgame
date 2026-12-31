@@ -11,7 +11,7 @@ import { live } from './lib.mjs';
 const Docker = `#!${process.execPath}
 const fs = require('fs'), args = process.argv.slice(2), all = args.join(' '), at = process.env.PRETENDS, project = process.env.COMPOSE_PROJECT_NAME || 'boatgame-web', last = args.at(-1);
 const s = JSON.parse(fs.readFileSync(at + '/s.json')), keeps = () => fs.writeFileSync(at + '/s.json', JSON.stringify(s)), says = (v) => (console.log(v), process.exit(0)), fails = () => process.exit(1);
-fs.appendFileSync(at + '/said.jsonl', JSON.stringify({ project, all, port: process.env.WEB_GAME_PORT ?? null }) + '\\n');
+fs.appendFileSync(at + '/said.jsonl', JSON.stringify({ project, all, port: process.env.WEB_GAME_PORT ?? null, key: process.env.ANTHROPIC_API_KEY ?? null, minds: process.env.WEB_GAME_MINDS ?? null }) + '\\n');
 const which = (image) => (image.endsWith(':live') ? s.live : s.kept[image]);
 if (all === 'compose config --images') says('x/web-game-room:live\\nx/web-game-pages:live');
 if (args[0] === 'pull') process.exit(0);
@@ -67,6 +67,8 @@ test('a new version is tried beside the running one, a sick one is never met, an
   assert.deepEqual([next.status, next.ups, next.up], [0, [Beside, Players], { [Players]: two }]);
   assert.match(next.log, /tried beside it for \d+ s$/);
   assert.equal(next.said.find((c) => c.all.startsWith('compose up')).port, '0', 'on a port nobody chose');
+  assert.ok(next.said.filter((c) => c.project === Beside).every((c) => c.key === '' && c.minds === '0'), 'a trial has no key, for its purse is empty and forgotten');
+  assert.ok(next.said.filter((c) => c.project === Players).every((c) => c.key === null && c.minds === null), 'the players\' one has what .env says');
   assert.ok(next.said.findIndex((c) => c.all.startsWith('compose down')) < next.said.findLastIndex((c) => c.all.startsWith('compose up')), 'the trial is gone before the change, so the two never need more than twice one');
 
   const sick = runs({ live: three, sick: [three] });
@@ -100,4 +102,13 @@ test('the updater writes nothing into .env and names no volume', () => {
   const text = readFileSync(join(live, 'update.sh'), 'utf8').split('\n').slice(2).join('\n');
   assert.doesNotMatch(text, /\.env\b|heard/);
   assert.deepEqual([...text.matchAll(/^.*(?:down|--volumes).*$/gm)].map((m) => /^\s*in_the_trial /.test(m[0])), [true]);
+});
+
+test('the key is handed to the players\' server alone, from .env, and with none the rules answer', () => {
+  const text = readFileSync(join(live, 'compose.yaml'), 'utf8'), [room, pages] = text.split(/^  pages:$/m);
+  assert.match(room, /ANTHROPIC_API_KEY: "\$\{ANTHROPIC_API_KEY:-\}"/);
+  assert.match(room, /MINDS_MONTH: "\$\{WEB_GAME_MINDS_MONTH:-50\}"/);
+  assert.match(room, /MINDS_DAY: "\$\{WEB_GAME_MINDS_DAY:-4\}"/);
+  assert.doesNotMatch(pages, /KEY|MINDS/);
+  assert.doesNotMatch(readFileSync(join(live, '../Dockerfile'), 'utf8') + readFileSync(join(live, '../pages.Dockerfile'), 'utf8'), /KEY|\.env/);
 });
