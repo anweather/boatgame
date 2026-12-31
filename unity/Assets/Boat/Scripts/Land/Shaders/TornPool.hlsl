@@ -28,10 +28,14 @@ TornStruck TornPool(float4 pool, float churn, float footprint)
     half4 foamA = SAMPLE_TEXTURE2D_LOD(_TornPicture, sampler_TornPicture, atA, dots), foamB = SAMPLE_TEXTURE2D_LOD(_TornPicture, sampler_TornPicture, atB, dots);
     half4 lace = lerp(foamA, foamB, share);
     float lumps = saturate(0.5 + (lace.r - 0.5) / sqrt(share * share + (1.0 - share) * (1.0 - share)));
-    float cell = TornCell(high);
-    float3 one = TornStrand(x, cell, since, 0.13), two = TornStrand(x + 0.37 * cell, cell * 0.71, since, 0.61);
-    float2 fromOne = float2(one.x * one.y, ahead - 0.12) / (one.y * 1.8 + 0.3), fromTwo = float2(two.x * two.y, ahead - 0.12) / (two.y * 1.8 + 0.3);
-    float boil = max(saturate(1.0 - dot(fromOne, fromOne)), saturate(1.0 - dot(fromTwo, fromTwo))) * smoothstep(-0.15, 0.2, edge);
+    float boil = 0.0;
+    [branch] if (abs(ahead) < 1.3)
+    {
+        float cell = TornCell(high);
+        float3 one = TornStrand(x, cell, since, 0.13), two = TornStrand(x + 0.37 * cell, cell * 0.71, since, 0.61);
+        float2 fromOne = float2(one.x * one.y, ahead - 0.12) / (one.y * 1.8 + 0.3), fromTwo = float2(two.x * two.y, ahead - 0.12) / (two.y * 1.8 + 0.3);
+        boil = max(saturate(1.0 - dot(fromOne, fromOne)), saturate(1.0 - dot(fromTwo, fromTwo))) * smoothstep(-0.15, 0.2, edge);
+    }
     float spent = exp(-off * lerp(1.5, 0.75, saturate(high * 0.12))), streams = smoothstep(0.13, 0.0, abs(eddies.x - 0.5)) * exp(-off * 0.28);
     float thick = saturate(spent * 1.55 + 0.42 * streams * here) * saturate(2.3 * eddies.x - 0.25) + boil;
     float film = smoothstep(0.35, 1.5, thick + 0.35 * lumps) * (0.4 + 0.5 * lumps), unlike = saturate(0.5 + 1.5 * eddies.y + 0.9 * eddies.z), breadth = lerp(0.08, 0.5, unlike) * (0.35 + 0.65 * spent), broken = saturate(lerp(0.15, 1.7, unlike) + 1.6 * spent - 0.3), threads = smoothstep(1.0 - thick * (0.6 + 0.5 * unlike), 1.0 - thick * (0.6 + 0.5 * unlike) + breadth + 0.06, lumps) * broken * (0.4 + 0.6 * lumps + 0.4 * boil);

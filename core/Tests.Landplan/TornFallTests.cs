@@ -98,6 +98,40 @@ public sealed class TornFallTests
     }
 
     [Test]
+    public void ASmallFallKeepsItsRopesAWideOrHighOneBreaksUpAndThereIsNoStepBetween()
+    {
+        Assert.That(new[] { TornFall.Great(Fall(0.45f, 2f)), TornFall.Great(Fall(1.1f, 5.2f)) }, Is.All.EqualTo(0f));
+        Assert.That(new[] { TornFall.Great(Fall(8f, 13f)), TornFall.Great(Fall(6f, 3f)), TornFall.Great(Fall(1f, 18f)) }, Is.All.EqualTo(1f));
+        for (float k = 0f; k < 1f; k += 0.01f)
+        {
+            float here = TornFall.Great(Fall(0.45f + 7f * k, 2f + 11f * k)), next = TornFall.Great(Fall(0.45f + 7f * (k + 0.01f), 2f + 11f * (k + 0.01f)));
+            Assert.That(next - here, Is.InRange(0f, 0.06f));
+        }
+        foreach (var fall in new[] { Fall(1.1f, 5.2f), Fall(2.5f, 8f), Fall(8f, 13f) })
+        {
+            var p = TornFall.Of(fall, 7);
+            Assert.That(Enumerable.Range(0, p.at.Count).Where(k => p.run[k].w < TornFall.Mist).Select(k => p.more[k].w), Is.All.EqualTo(TornFall.Great(fall)), "the sheet is told");
+        }
+    }
+
+    [Test]
+    public void ANarrowFallsRopesStandWholeAndSideBySide()
+    {
+        var fall = Fall(0.45f, 2f);
+        float apart = TornFall.RopesApart(fall.High), middle = TornFall.PoolUnder(fall, 7, fall.at).y / apart;
+        Assert.That(middle, Is.EqualTo(Mathf.Round(middle)).Within(0.001f), "a rope is cut by the side of the fall");
+    }
+
+    [TestCase(0f)]
+    [TestCase(0.7f)]
+    public void ThePoolIsToldHowBrownTheRiverIs(float peat)
+    {
+        float told = TornFall.PoolUnder(Fall(1.6f, 5.2f), 7, Vector2.zero, peat).w, brown = Mathf.Floor(told / TornFall.PeatStep);
+        Assert.That(brown * 0.1f, Is.EqualTo(peat).Within(0.001f));
+        Assert.That(told - brown * TornFall.PeatStep, Is.EqualTo(5.2f).Within(0.001f));
+    }
+
+    [Test]
     public void OnlyThePoolUnderAFallChurns()
     {
         var fall = Fall(1.6f, 5.2f);
@@ -160,6 +194,7 @@ public sealed class TornFallTests
     {
         var land = ValleyIsleDress.Rivered(ValleyIsleDress.Of(IsleFileGroundTests.Isle().Eased(true)).Ground).land;
         var pieces = RiverWater.Whole(land, new RiverThings(land, new Color(0.5f, 0.5f, 0.5f)).stones);
+        TestContext.Out.WriteLine("the valley's falls: " + string.Join("; ", land.EveryFall.Select(f => $"{f.half:0.0} by {f.High:0.0} m at {f.at.x:0}:{f.at.y:0} ({TornFall.Great(f):0.00})")));
         int beside = 0;
         foreach (var p in pieces.Where(p => !p.falls))
             for (int t = 0; t < p.tris.Count; t += 3)
