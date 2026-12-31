@@ -17,7 +17,7 @@ const fetches = () => fetch('begins.json').then((r) => (r.ok ? r.json() : null))
 
 export class Morning {
   static async of(voyage, first, joins = false) {
-    if (first.key !== 'the-cay' || said_.includes('crossing')) return null;
+    if ((first.key !== 'the-cay' && !globalThis.walkSite) || said_.includes('crossing')) return null;
     const told = (await parts) ?? (await fetches());
     return told ? new Morning(voyage, first, told, joins) : null;
   }
@@ -30,6 +30,7 @@ export class Morning {
     this.beach.mended = Mended;
     this.greeter = Greeter$.make();
     this.seen = new BeachSeen(cay.drawn.gl, hers, told);
+    if (cay.key !== 'the-cay') return void this.isPast();
     this.hoursWere = cay.town.facts.hours;
     dayOf(cay.town.facts);
     for (const h of Object.values(cay.town.facts.hours).flat()) h.clouds = [0.4, 0.5, 2, 1];
@@ -44,6 +45,17 @@ export class Morning {
       this.stood_();
     }
     if (watches) addEventListener('keydown', (e) => e.code === 'KeyL' && this.watched.strip());
+  }
+
+  isPast() {
+    Object.assign(this, { after: true, light: false, theirs: new Map(), asks: false, up: true, squalls: () => {} });
+    this.stood_();
+    this.isDone();
+  }
+
+  isDone() {
+    Object.assign(this, { done: true, met: { v: null, t: 99 }, greets: -1, landed: -9 });
+    document.body.classList.remove('morning');
   }
 
   tells() {

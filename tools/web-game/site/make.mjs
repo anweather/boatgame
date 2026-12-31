@@ -99,7 +99,7 @@ export function soonest(texts, name, met = new Set()) {
 }
 
 function aloneOf(html) {
-  const without = html.replace(/<base [^>]*>\n/, '').replace(/ data-(room|base|version)="[^"]*"/g, '').replace(/<(section|form) id="(party|ask|naming)"[\s\S]*?<\/\1>\n/g, '').replace(/<(label|a|p) id="first-(name|fast|minds)"[\s\S]*?<\/\1>\n/g, '').replace(/<button id="people"[^>]*><\/button>/, '').replace(/<meta (name="(description|robots|referrer)"|property)[^>]*>\n/g, '');
+  const without = html.replace(/<base [^>]*>\n/, '').replace(/ data-(room|base|version)="[^"]*"/g, '').replace(/<(section|form|ul) id="(party|ask|naming|lent|called|picked|worlds)"[\s\S]*?<\/\1>\n/g, '').replace(/<(label|a|p|button) id="(first-(name|fast|minds)|fresh|worlds-note)"[\s\S]*?<\/\1>\n/g, '').replace(/<button id="people"[^>]*><\/button>/, '').replace(/<meta (name="(description|robots|referrer)"|property)[^>]*>\n/g, '');
   return without.replace(/<title>[^<]*<\/title>/, '<title>How fast is this phone?</title>').replace(/<h1>[\s\S]*?<\/h1>/, '<h1>How fast is <br>this phone?</h1>');
 }
 

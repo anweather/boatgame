@@ -148,6 +148,16 @@ export class Voyage {
     this.asks(0.0125, 0, 0, performance.now() / 1000);
   }
 
+  lays(raft) {
+    const { ways } = this, her = raft.her.map((v, i) => ((i >= HerWord$.Goes && i < HerWord$.Goes + 6) || i === HerWord$.Boom + 1 || i === HerWord$.Boom + 2 ? 0 : v));
+    this.worker.postMessage({ lays: her });
+    this.touches(raft.id);
+    if (raft.red) ways?.red.add(raft.id);
+    if (raft.white) ways?.white.add(raft.id);
+    if (raft.glass) ways?.cargo.set(raft.id, { n: 1, all: raft.glass });
+    this.told_ = -9;
+  }
+
   lies(key) {
     const [x, z] = this.headOf(key), [a, b] = portOf(key) ? this.frames[key].wayOut(0, -1) : this.crossing.home.seaWay, at = [x + a * 3.4, z + b * 3.4];
     this.worker.postMessage({ leg: portOf(key) ? 1 : 0, puts: [...at, (Math.atan2(-a, -b) * 180) / Math.PI] });
@@ -407,11 +417,11 @@ export class Voyage {
     const { state } = this.page;
     if (!state.walking) return;
     this.day.step(this.real);
-    if (this.ownsTheHour && !this.morning) state.t = state.want = this.day.at;
+    if (this.ownsTheHour && !this.morning?.light) state.t = state.want = this.day.at;
   }
 
   get ownsTheHour() {
-    return this.morning ? this.morning.light : !!this.ways && !this.page.state.hourTurn;
+    return this.morning && !this.morning.after ? this.morning.light : !!this.ways && !this.page.state.hourTurn;
   }
 
   get untilDusk() {
@@ -648,7 +658,7 @@ export class Voyage {
       o.step(now, dt, this.heightFor(o, s.her[HerWord$.At] / 1000, s.her[HerWord$.At + 2] / 1000));
       o.pose = new Pose(o.at, o.turn, this.frame);
     }
-    if (!this.seeks) this.which(now);
+    if (!this.seeks && !this.comesBack) this.which(now);
   }
 
   which(now) {
@@ -694,7 +704,7 @@ export class Voyage {
   }
 
   free() {
-    const taken = new Set([...this.others.values()].map((o) => o.said.raft));
+    const taken = new Set([...[...this.others.values()].map((o) => o.said.raft), ...(this.keptRafts ?? [])]);
     let id = 1;
     while (taken.has(id)) id++;
     return id;
@@ -1068,9 +1078,25 @@ export class Voyage {
     return true;
   }
 
+  get landing() {
+    return this.key === 'the-cay' ? Beach : (portOf(this.key)?.foot ?? this.frames[this.key].here(...this.crossing.home.dockFrom));
+  }
+
+  goesBack() {
+    const { key, here } = this, afloat = !!this.on && !!here?.body, [x, z] = afloat ? this.landing : [0, 0], brings = afloat && this.touched && this.crew.captain === this.me && !this.mates().some(({ said: s }) => !s.own);
+    this.away();
+    this.told_ = -9;
+    if (!afloat) return;
+    here.body.home = null;
+    here.body.set(x, undefined, z);
+    if (!brings) return;
+    if (key !== 'the-cay' && this.ways) return this.lies(key);
+    this.worker.postMessage({ puts: this.crossing.told.slice(10, 13) });
+    this.ties(...this.frames['the-cay'].world(...Berth), 1.6, true);
+  }
+
   washes() {
-    const from = this.key;
-    const [x, z] = from === 'the-cay' ? Beach : portOf(from) ? portOf(from).foot : this.frames[from].here(...this.crossing.home.dockFrom), { body } = this.here;
+    const [x, z] = this.landing, { body } = this.here;
     body.set(x, undefined, z);
     this.leaves([x, body.at[1], z]);
     this.says('The sea has brought you ashore.', 6);

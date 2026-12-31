@@ -4,9 +4,15 @@ import { fileURLToPath } from 'node:url';
 import { mostOf, paidFor } from './purse.mjs';
 
 const home = ['./minds/', '../minds/'].map((d) => new URL(d, import.meta.url)).find((d) => existsSync(fileURLToPath(new URL('world.js', d)))), read = (f) => JSON.parse(readFileSync(new URL(f, home), 'utf8')), part = (f) => import(new URL(f, home).href);
-const [{ World }, { passes }, { sound }, { Shape, now: nowOf, stands }, { asksMachine, isRude }, { Depth, thinksNow, tierOf }, { isRow }] = await Promise.all(['world.js', 'deeds.js', 'moment.js', 'prompt.js', 'scripted.js', 'tiers.js', 'memory.js'].map(part));
+const [{ World }, { passes }, { sound }, { Shape, now: nowOf, stands }, { asksMachine, isRude }, { Depth, thinksNow, tierOf }, { isRow, Memory }] = await Promise.all(['world.js', 'deeds.js', 'moment.js', 'prompt.js', 'scripted.js', 'tiers.js', 'memory.js'].map(part));
 export const Within = 2400, Patient = 6000, Day = 86400e3, AtOnce = { all: 24, address: 8 }, Fails = 4, Rests = 60e3, RestsLong = 300e3;
 const Busy = [429, 529], NotPaid = (e) => (e?.status >= 400 && e.status < 500 && ![408, 499].includes(e.status)) || e?.status === 529, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+export function remembers({ rows, worn }, row) {
+  const all = new Memory(rows, worn);
+  all.adds(row);
+  return { rows: all.rows, worn: all.worn };
+}
 
 export function worldIn() {
   const { people, words, overheard } = read('people.json');

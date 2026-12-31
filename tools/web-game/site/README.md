@@ -20,6 +20,7 @@ node tools/web-game/site/try-tied.mjs             # the raft stays at the dock w
 node tools/web-game/site/try-evening.mjs <folder> # an evening stays one for both: in every town, sitting together, coming by the link, opening the page again (--part towns|ashore)
 node tools/web-game/site/try-signs.mjs <folder>  # pointing, how many things stand on the screen, seven screens with a notch and the left hand, words on white and pink (--part points|cries|counts|screens|words)
 node tools/web-game/site/signs.mjs <folder>      # every sign alone, as sheets to ask strangers by (--only points,rests), or all in one picture (--all)
+node tools/web-game/site/try-worlds.mjs <folder> # play, close, the server begun again, back "the next day": ashore, at sea, half lashed, two friends, the list and another phone (--part ashore|sea|lashed|friends|list)
 node tools/web-game/site/pulls.mjs <folder>       # ten friends in the water, each got out by one press, line 150 ms late (a minute)
 node tools/web-game/site/taps.mjs stands          # ten taps as thumbs really tap, for a friend in the water (rows: the helper rows her)
 node tools/web-game/site/strangers.mjs <folder>   # two phones played by a file of deeds, the clock standing still while either thinks: for a trial by somebody who knows nothing (--oar stays: with the oar that stays where it is left)
@@ -39,6 +40,8 @@ node tools/web-game/site/beach.mjs                # the picture behind the first
 | `page/start.js` | the first screen, joining, sending the link, who is here, the phone's ways, the question at the end |
 | `page/fast.js`, `page/alone.js` | the speed test: in the site at `#speed`, and as a page of its own |
 | `plainfolk.mjs` | the plain figure that stands for a friend until the people are here |
+| `page/worldlist.js` | the worlds this browser has the keys of: the list, their names and signs, what is asked of the server |
+| `page/comeback.js` | what a page tells of its world while one plays, and how all of it is laid again |
 | `page/party.js` | codes, names, who is where, beside whom one wakes |
 | `page/minds.js`, `hold.js`, `overhears.js`, `keeping.js`, `hand.js`, `soul.js`, `walker.js`, `beside.js` | the people with minds: what happens and whom it concerns; which page moves them when several play; Rar and Kas as pairs of hands more; the villagers; their legs; the mark and the three things by the thumb (`?minds=0` leaves them all out) |
 | `page/desk.js` | never more than three things on the screen besides the thumbs': which stay and which wait. Where they may stand, and which hand walks: `screen.js` in the walk; the mark of who points: `looks.js` in the crossing |

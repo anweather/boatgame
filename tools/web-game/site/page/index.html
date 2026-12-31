@@ -43,9 +43,10 @@
 <label id="left-row"><input id="left-hand" type="checkbox"> I play with my left hand</label>
 <label id="drag-row"><input id="drag-other" type="checkbox"> Dragging turns the view the other way</label>
 <div class="row"><button id="wave">Wave</button><button id="sit">Sit down</button></div>
-<div class="row"><button id="back">Back to the start</button></div>
+<div class="row"><button id="back">Back to the landing</button></div>
 </div>
 <section id="party" aria-label="Who is here">
+<p id="world-name" hidden></p>
 <ul id="party-list"></ul>
 <p id="party-line"></p>
 <p id="page-line"></p>
@@ -54,6 +55,7 @@
 <div class="row" id="places-row"></div>
 <div class="row" id="sound-here"></div>
 <div class="row"><button id="button">Settings: the hour, the words, your hand</button></div>
+<div class="row"><button id="phone" hidden>Bring this world to another phone</button></div>
 <div class="row"><button id="say">Say what you think</button><button id="leave">Leave</button></div>
 </section>
 <form id="ask">
@@ -71,15 +73,30 @@
 <div class="row"><button type="button" id="naming-shut">Close</button><button type="submit" class="main" id="naming-go">Send the link</button></div>
 </form>
 <p id="news" role="status"></p>
+<form id="lent">
+<p id="lent-said"></p>
+<p id="lent-word"></p>
+<p id="lent-link"></p>
+<div class="row"><button type="button" id="lent-shut">Close</button><button type="submit" class="main" id="lent-send">Send it to myself</button></div>
+</form>
+<form id="called">
+<label for="called-name">What do you call this world?</label>
+<input id="called-name" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">
+<div class="row"><button type="button" id="called-shut">Close</button><button type="submit" class="main">That is it</button></div>
+</form>
 <main id="first">
 <div id="first-in">
 <h1>A boat game, <br>still being made</h1>
+<section id="picked" aria-label="Your last world" hidden></section>
 <p id="first-line" role="status"></p>
 <label id="first-name" for="name"><span>What shall they call you?</span><input id="name" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"></label>
 <button id="go" class="main" hidden></button>
 <div id="first-share"><i></i></div>
+<ul id="worlds" aria-label="Your other worlds" hidden></ul>
+<button id="fresh" hidden>New world<small>your others stay here</small></button>
+<p id="worlds-note" hidden>This browser holds the way back to your worlds. If its memory is emptied they are lost to you, unless another phone of yours has them too.</p>
 <p id="first-minds">Some people here are played by a computer.<span id="first-company" hidden> What you type to them may be sent to a company that answers for them: no names or addresses, please.</span></p>
-<a id="first-been" href="#been" hidden>I have played before</a>
+<a id="first-been" href="#been" hidden>Begin with the raft already made</a>
 <a id="first-fast" href="#speed">How fast is this phone?</a>
 </div>
 </main>

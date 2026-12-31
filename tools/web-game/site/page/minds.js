@@ -8,6 +8,7 @@ import { Scripted } from './scripted.js';
 import { thinksNow, tierOf } from './tiers.js';
 import { World } from './world.js';
 import { Beside } from './beside.js';
+import { folkBack } from './comeback.js';
 import { nameOf } from './drift.js';
 import { Who } from './friends.js';
 import { AtTheMast, Hand, isOwn, KeyKas } from './hand.js';
@@ -26,19 +27,24 @@ import { Soul } from './soul.js';
 import { around, flatFar } from './walker.js';
 
 const Ways = { home: [[1322.4, 872.6], [1336.4, 874.8]], caps: [[299.8, 134.4], [300, 104]], mountain: [[450, 303.4], [450, 266]], salt: [[239.4, 69], [235, 63.6]], cay: [] }, Near = 3.1, Seen = 16, Walks = 45, Reaches = 2.3, Leaves = 5.5, Hears = 13, Within = 2500, Rests = 26, Every = 20, SitsFor = 9, SeaRests = 30, Holds = 3.2, Looks = 1.2, Signs = 40, Places_ = [...new World(Said).places.keys()], Day = 86400e3, HeadHigh = 0.42, Shelf = 'minds', Asks = /^asked/, Spots = { zer: { at: [1340.1, 1, 872.9], turn: 1.83, kind: 'floor', does: ['hands in the lap, on the ground'] }, niloth: { at: [1331.4, 1, 875.2], turn: 1.4 }, loth: { at: Stood.loth.at, turn: Stood.loth.turn, does: ['scraping a hull', 'hands on the hips, standing', 'scraping a hull'] } }, Made = { widow: { at: [297.7, 138.7], turn: 2.9, does: ['standing easy'], n: 901, size: 0.95, old: 1 }, pilot: { ...Stood.pilot, does: ['shading the eyes, standing', 'standing easy', 'hands on the hips, standing'], n: 902, size: 1.02 }, blower: { ...Stood.blower, does: ['hands on the hips, standing', 'standing easy', 'listening, standing'], n: 903, size: 0.98 } }, Widow = { dark: [297.1, 139.9] }, TheOne = [[295.1, 135.9], [300.3, 137.9]], ComesAfter = 10, Berth = 13, MendsFrom = 9, Rejoins = 2 * 3600e3, Echoes = 7, LandsWithin = 32, SitsWithin = 2, WordsUnder = 0.36, TalksWithin = 4, ComesWithin = 7, WordsHigh = 215, WordsLow = 175, Beside_ = 1.5;
-const world = new World(Said), scripted = new Scripted(world), stored = (v) => {
+const world = new World(Said), scripted = new Scripted(world), shelf = () => (globalThis.partyLine?.party ? `${Shelf} ${globalThis.partyLine.party}` : Shelf), stored = (v) => {
   try {
-    if (v) localStorage.setItem(Shelf, JSON.stringify(v));
-    return JSON.parse(localStorage.getItem(Shelf) ?? 'null');
+    if (v) localStorage.setItem(shelf(), JSON.stringify(v));
+    return JSON.parse(localStorage.getItem(shelf()) ?? 'null');
   } catch {
     return null;
   }
-};
+}, keyed = (r) => r.slice(1, 4).join();
+
+export function together(kept, own) {
+  const many = (rows, k) => rows.filter((r) => keyed(r) === k), keys = [...new Set([...kept, ...own].map(keyed))];
+  return keys.flatMap((k) => (many(kept, k).length >= many(own, k).length ? many(kept, k) : many(own, k))).sort((a, b) => a[4] - b[4]);
+}
 
 export class Minds {
   constructor(voyage) {
-    const kept = stored() ?? {}, me = voyage.page.state.who, rows = (Array.isArray(kept.rows) ? kept.rows : []).filter((r) => Array.isArray(r) && r.length === 5 && world.people.has(r[1])).map((r) => [me, ...r.slice(1)]);
-    Object.assign(this, { keeping: null, voyage, world, lately: new Map(), own: new Memory(rows, kept.worn), all: new Memory(rows, kept.worn), souls: new Map(), hand: null, meets: null, asking: null, next: null, owes: new Map(), counts: new Map(), farOff: new Set(), lines: [], saidAt: -99, idleAt: 0, clock: 0, sat: 0, satFor: new Set(), seen: {}, tellsAt: 0, queue: [], log: [], asked: new Map(), made: new Map() });
+    const kept = stored() ?? {}, me = voyage.page.state.who, sound_ = (rows) => (Array.isArray(rows) ? rows : []).filter((r) => Array.isArray(r) && r.length === 5 && world.people.has(r[1])).map((r) => [me, ...r.slice(1)]), theirs = globalThis.partyLine?.world, known = sound_(theirs?.rows), rows = together(known, sound_(kept.rows)), worn = { ...kept.worn, ...theirs?.worn };
+    Object.assign(this, { keeping: null, voyage, world, lately: new Map(), own: new Memory(rows, worn), all: new Memory(rows, worn), souls: new Map(), hand: null, meets: null, asking: null, next: null, owes: new Map(), counts: new Map(), farOff: new Set(), lines: [], saidAt: -99, idleAt: 0, clock: 0, sat: 0, satFor: new Set(), seen: {}, tellsAt: 0, queue: theirs?.crew ? rows.filter((r) => !known.some((k) => keyed(k) === keyed(r))).map((r) => r.slice(0, 4)) : [], sent: rows.map(keyed), log: [], asked: new Map(), made: new Map() });
     this.hold = new Hold(this);
     this.overhears = new Overhears(this, Said.overheard ?? []);
     this.beside = new Beside({ touch: voyage.page.touch, chosen: (o) => this.chooses(o), typed: (text) => this.typed(text), note: () => (this.line?.minds ? 'A computer answers, over a company\u2019s line. No names, no addresses, please.' : 'A computer answers, here in this page.') });
@@ -195,6 +201,7 @@ export class Minds {
     }, { hand } = this, party = this.line?.party ?? null;
     if (!this.placed) {
       this.placed = true;
+      if (this.voyage.keptFolk) return this.placesKept(this.voyage.keptFolk);
       const was = at();
       if (was && was.party === party && Date.now() - was.when < Rejoins && world.sails(was.home) && !hand.mine && !hand.heard) hand.heard = { ...was.state, home_: was.home, key_: this.townOf(was.home), to_: 'home', raft: 0, job: null, term: 0, with: 0 };
       return;
@@ -202,6 +209,17 @@ export class Minds {
     if (!hand.mine || hand.on || this.clock - (this.keptAt ?? -9) < 2) return;
     this.keptAt = this.clock;
     at({ party, when: Date.now(), home: hand.home, state: hand.state() });
+  }
+
+  placesKept(folk) {
+    const { voyage: v } = this;
+    for (const hand of this.hands) {
+      const was = folkBack(folk, (key) => this.indexAt(key), hand.is), state = was?.state;
+      if (!was || !world.sails(was.home) || hand.mine || hand.heard) continue;
+      const by = state.with === 1 ? v.me : 0, aboard = (state.raft || by) && v.on === 'raft' && v.touched;
+      if (state.raft && !aboard) Object.assign(hand, { home: was.home, key: this.townOf(was.home) });
+      else hand.heard = { ...state, ...(aboard && !state.raft ? { at: [-0.55, 0.02, 0.35] } : {}), home_: was.home, key_: this.townOf(this.placeAt(state.place)), to_: 'home', raft: aboard ? v.raft : 0, job: null, term: 0, with: by };
+    }
   }
 
   makes() {

@@ -654,7 +654,7 @@ function waves() {
 
 together.hourSaid = (hour, before) => {
   if (!hour || !state.same || !state.walking || (site && voyage?.morning?.light && hour[1] === state.hourTurn)) return;
-  if (hour[1] < state.hourTurn || (hour[1] === state.hourTurn && (!(before || (site && voyage && !voyage.morning)) || Math.abs(hour[0] - state.want) < 1e-4))) return;
+  if (hour[1] < state.hourTurn || (hour[1] === state.hourTurn && (!(before || (site && voyage && (!voyage.morning || voyage.morning.after))) || Math.abs(hour[0] - state.want) < 1e-4))) return;
   if (voyage?.ownsTheHour && hour[1] === state.hourTurn) return void voyage.hearsTheHour(hour[0]);
   [state.want, state.hourTurn] = hour;
   $('hour').value = state.want;
@@ -805,7 +805,7 @@ $('same').addEventListener('change', (e) => (state.same = e.target.checked));
 $('back').addEventListener('click', () => {
   Object.assign(state, { sat: null, climb: null, ladder: null, wakes: null, rises: null, falls: null });
   drawn.lift = null;
-  voyage?.away();
+  voyage?.goesBack();
   body.back();
   state.high = body.at[1];
   shown('panel', false);

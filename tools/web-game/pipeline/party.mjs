@@ -9,13 +9,13 @@ const { WebSocket } = createRequire(join(web, 'server/package.json'))('ws'), Roo
 
 export class Player {
   constructor(at, party, name) {
-    Object.assign(this, { at, party, name, key: randomBytes(16).toString('hex'), peer: null, sees: new Map(), came: 0, ended: null, shut: false });
+    Object.assign(this, { at, party, name, key: randomBytes(16).toString('hex'), crew: randomBytes(16).toString('hex'), peer: null, sees: new Map(), came: 0, ended: null, shut: false });
     this.comes();
   }
 
   comes() {
     const line = (this.line = new WebSocket(`${this.at.replace('http', 'ws')}/room`, { origin: this.at }));
-    line.on('open', () => line.send(JSON.stringify({ t: 'hello', party: this.party, key: this.key, rooms: [] })));
+    line.on('open', () => line.send(JSON.stringify({ t: 'hello', party: this.party, key: this.key, crew: this.crew, rooms: [] })));
     line.on('message', (data) => [JSON.parse(data)].flat().forEach((w) => this.hears(w)));
     line.on('error', () => {});
     line.on('close', (code) => {
@@ -34,6 +34,10 @@ export class Player {
     if (word.t === 'all') for (const [peer, s] of Object.entries(word.all)) this.sees.set(peer, s.name);
     if (word.t === 'is') this.sees.set(word.p, word.s.name);
     if (word.t === 'left') this.sees.delete(word.p);
+  }
+
+  keeps(gone) {
+    this.line.send(JSON.stringify({ t: 'keep', name: this.name, own: { place: 'home-village', on: 0, spot: [1320, 1, 871, 0], raft: 0 }, all: { gone } }));
   }
 
   leaves() {
