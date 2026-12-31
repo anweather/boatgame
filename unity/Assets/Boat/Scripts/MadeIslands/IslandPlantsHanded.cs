@@ -14,12 +14,17 @@ public static class IslandPlantsHanded
         return new PlantedIsland { biome = shape.recipe.biome.id, seed = SeedOf(shape, worldSeed), weatherFrom = from.sqrMagnitude > 1e-6f ? from.normalized : Vector2.up, wind = PrevailingWind.From(worldSeed, plan.centre), peak = ground.Peak, bySquares = shape.recipe.radius >= PlantSquares.From || shape.lived != null, Clings = shape.Clothed ? IslandShape.GreenSlope - IslandShape.CliffSlope : 0f };
     }
 
-    public static void FillFromAfar(IslandPlan plan, IslandShape shape, int worldSeed, MadeGround ground)
+    public static void FillFromAfar(IslandPlan plan, IslandShape shape, int worldSeed, MadeGround ground, IslandSites sites = null, PlantedIsland before = null)
     {
         string biome = shape.recipe.biome.id;
         if (!IslandPlantsSwitch.On || PlantRules.Of(biome) == null) return;
         int seed = SeedOf(shape, worldSeed);
         plan.woodsAfar = Begun(plan, shape, worldSeed, ground);
+        foreach (var w in shape.ways)
+            for (int k = 1; k < w.points.Count; k++) plan.woodsAfar.Add(new Vector2(w.points[k - 1].x, w.points[k - 1].z), new Vector2(w.points[k].x, w.points[k].z), w.halfWidth);
+        if (sites != null)
+            foreach (var s in sites.sites) plan.woodsAfar.rounds.Add(new PlantedIsland.Round { at = s.at, reach = s.type.radius * SiteShare });
+        else if (before != null) plan.woodsAfar.rounds.AddRange(before.rounds);
         ground.covers = (look, at, colour) => IslandGroundCovers.Cover(biome, seed, MadeGround.GroundOf(look), colour, at);
         ground.trodden = IslandGroundCovers.Trodden(biome);
     }

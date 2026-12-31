@@ -11,6 +11,7 @@ export const starts = [
   { name: 'castle-town', file: 2, begins: true, first: 'castle-town-bay', minutes: 15, tried: 'measure/play/tour/castle-town.isle.txt' },
   { name: 'castle-isle', file: 3, begins: true, first: 'castle-isle', minutes: 15, tried: 'measure/play/tour/castle-isle.isle.txt' },
   { name: 'valley', file: 4, begins: true, first: 'river-mouth', minutes: 15, tried: 'measure/play/tour/valley.isle.txt' },
+  { name: 'great-fall', file: 10, begins: true, first: 'great-fall-shore', minutes: 15, tried: 'measure/play/tour/great-fall.isle.txt', needs: '-great-fall' },
   { name: 'clouds', file: 5, begins: true, first: 'above-the-clouds', minutes: 15, flag: '-cap-town-try', lines: (read) => cloudLines(JSON.parse(read('docs/design/studies/city-from-ground/quarters/peak/views.json')).seen) },
   { name: 'cave', file: 6, begins: true, first: 'in-the-cave', minutes: 20, flag: '-cap-town-try', lines: (read) => caveLines(JSON.parse(read('tools/dark-bench/hollow-views.json')).views) },
   { name: 'under-the-sea', file: 7, begins: true, first: 'under-the-sea', minutes: 10, flag: '-the-deep-try' },

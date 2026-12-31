@@ -89,7 +89,7 @@ public class FormsAskedTests
         return Regex.Matches(line.Substring(line.IndexOf("Boat.exe", StringComparison.Ordinal) + 9), @"""[^""]*""|\S+").Select(m => m.Value).ToArray();
     }
 
-    static IEnumerable<string[]> StartFiles() => Directory.GetFiles(Path.Combine(Root, "docs/work/reviews/fourth-play-build/folder"), "*.cmd").Select(StartFile);
+    static IEnumerable<string[]> StartFiles() => Directory.GetFiles(Path.Combine(Root, "docs/work/reviews/fifth-build/folder"), "*.cmd").Select(StartFile);
 
     static IEnumerable<string[]> Typed()
     {
@@ -256,7 +256,7 @@ public class FormsAskedTests
     public void EveryStartFileTypesWhatAPlayBuildAlwaysHas()
     {
         var files = StartFiles().ToArray();
-        Assert.That(files, Has.Length.EqualTo(9));
+        Assert.That(files, Has.Length.EqualTo(10));
         foreach (var file in files)
             foreach (string flag in new[] { NoStripes.Flag, ClearEvening.Flag, HighClouds.Flag }) Assert.That(file, Does.Contain(flag));
     }

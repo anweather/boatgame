@@ -16,7 +16,7 @@ public static class PlayedStart
     }
 
     public const string With = "HELD_WITH";
-    const string StartFolder = "docs/work/reviews/fourth-play-build/folder", StartFile = "1 The whole game.cmd";
+    const string StartFolder = "docs/work/reviews/fifth-build/folder", StartFile = "1 The whole game.cmd";
 
     static string[] Words() => File.ReadAllLines(Path.Combine(Root(), StartFolder, StartFile)).Single(l => l.StartsWith("start ")).Split('"')[4].Split(' ', StringSplitOptions.RemoveEmptyEntries).TakeWhile(w => w != "-save-folder").ToArray();
 

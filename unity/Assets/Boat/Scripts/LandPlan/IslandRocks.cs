@@ -100,6 +100,24 @@ public static class IslandRocks
         return made;
     }
 
+    public static List<Rock> OnOpenGround(IslandPlan plan, float[] heights, int n, float step, List<Vector2> clearOf)
+    {
+        var made = new Made();
+        if (plan.kind == IslandKind.Cay || plan.living || IslandWorld.Current.Options.rocksHidden) return made.rocks;
+        var laid = new Laying(plan, heights, n, step);
+        float peak = 0f;
+        foreach (float h in heights) peak = Mathf.Max(peak, h);
+        OnTheGround(plan, made, laid.half, WithinReach.Of(laid.FromPlan(clearOf), RockGround.ClearOfStem), laid.Ground, peak, new List<Vector3>(), new List<int>());
+        if (laid.moved)
+            for (int k = 0; k < made.rocks.Count; k++)
+            {
+                var r = made.rocks[k];
+                r.at = laid.ToPlan(r.at);
+                made.rocks[k] = r;
+            }
+        return made.rocks;
+    }
+
     static void OnTheGround(IslandPlan plan, Made made, float half, WithinReach<Vector2> stems, System.Func<Vector2, float> ground, float peak, List<Vector3> verts, List<int> tris)
     {
         int cells = Mathf.FloorToInt(half * 2f / Cell), most = Laying.Most(plan, MostOf(plan));

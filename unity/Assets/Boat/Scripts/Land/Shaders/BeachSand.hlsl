@@ -67,7 +67,8 @@ float4 BeachLaid(float2 q, BeachStep s, float picture, float across)
 BeachWays BeachWaysAt(float2 fall, float stray)
 {
     BeachWays w;
-    float turn = atan2(-fall.y, -fall.x) * (WaterWays / 6.2831853) + (stray - 0.5) * WaysStray, first = floor(turn), next = smoothstep(0.38, 0.62, turn - first);
+    bool level = dot(fall, fall) < 1e-12;
+    float turn = atan2(level ? 0.0 : -fall.y, level ? 1.0 : -fall.x) * (WaterWays / 6.2831853) + (stray - 0.5) * WaysStray, first = floor(turn), next = smoothstep(0.38, 0.62, turn - first);
     float2 turns = float2(first, first + 1.0) * (6.2831853 / WaterWays), c = cos(turns), s = sin(turns);
     float odd = fmod(first + 64.0, WaterWays), then = fmod(odd + 1.0, WaterWays);
     w.way[0] = float2(c.x, s.x);

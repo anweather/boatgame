@@ -3,7 +3,7 @@ using UnityEngine;
 // The islands from far off as they are from near (457). Beside the colour of each point of a far shape: how much of the light behind it comes through, as FarIsland.shader lays it on, so that a slope before a low sun glows as its grass and leaves do near by and does not stand black: grass by its slope, on a made island (Made) and on the grown home (Home), and on home's shape, where every tree stands by itself (FarWoods), its crowns too, but no trunk and no roof. Where the fall itself is not drawn from the sea (HomeFall) it lies on home as white points. No point or triangle more.
 public static class HomeFar
 {
-    public const float BareBelow = 0.42f, GrassyFrom = 0.58f, SteepFrom = 0.68f, LevelFrom = 0.86f, EarthOnSteep = 0.85f, CrownLets = 0.77f, SandTo = 1.7f, GrassFrom = 3.6f;
+    public const float BareBelow = 0.42f, GrassyFrom = 0.58f, SteepFrom = 0.68f, LevelFrom = 0.86f, EarthOnSteep = 0.85f, CrownLets = 0.77f, WildCrownLets = 0.95f, SandTo = 1.7f, GrassFrom = 3.6f;
     public static readonly Color White = new(0.72f, 0.8f, 0.84f, 1f);
 
     public static ForestFar.Shape OrTheDoors(IslandSeen seen, ForestFar.Shape s) => Of(seen, DoorFar.Of(seen, s) ?? s);
@@ -28,6 +28,7 @@ public static class HomeFar
                 s.lets[k].x = Grassy(up);
             }
         });
+        Crowns(s, WildCrownLets);
         return s;
     }
 
@@ -39,10 +40,15 @@ public static class HomeFar
         var grown = GrownGroundLook.Of(plan);
         for (int k = 0; k < grid; k++)
             s.lets[k].x = Grassy(s.normals[k].y + GrownGroundLook.SteeperAt(grown, s.ground[k])) * Mathf.InverseLerp(SandTo, GrassFrom, s.ground[k]) * (1f - s.rock[k]);
-        for (int k = 0; k < s.crownOf.Length; k++)
-            if (s.crownOf[k] >= 0) s.lets[grid + k].x = CrownLets;
+        Crowns(s, CrownLets);
         if (!HomeFall.On) Fall(plan, s);
         return s;
+    }
+
+    static void Crowns(ForestFar.Shape s, float lets)
+    {
+        for (int k = 0; s.crownOf != null && k < s.crownOf.Length; k++)
+            if (s.crownOf[k] >= 0) s.lets[s.n * s.n + k].x = lets;
     }
 
     static void Fall(IslandPlan plan, ForestFar.Shape s)

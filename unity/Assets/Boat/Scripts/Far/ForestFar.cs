@@ -69,8 +69,9 @@ public static class ForestFar
     {
         public Vector3 tip;
         public float crown, dip, stem;
-        public bool round;
-        public Color leaf;
+        public bool round, stone;
+        public IslandSeen.Heap[] heaps;
+        public Color leaf, bark;
     }
 
     public delegate Color Colouring(IslandSeen plan, Vector3 local, float ground, float top, float rock, float ashore, float up);
