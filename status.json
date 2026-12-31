@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T04:18:47-07:00",
+ "at": "2026-12-31T04:57:24-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -84,6 +84,30 @@
  },
  "log": [
   {
+   "title": "Build five put together",
+   "line": "PC makes it now",
+   "at": "2026-12-31T04:30:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-5/docs/work/reviews/fifth-build"
+  },
+  {
+   "title": "Web game: Rar joins in",
+   "line": "Being tested",
+   "at": "2026-12-31T04:30:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/release/web-game/docs/work/reviews/web-game/third-version"
+  },
+  {
+   "title": "Cliff city: real rock",
+   "line": "For build six",
+   "at": "2026-12-31T04:41:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/look/cliff-city-rock/docs/research/looks/cliff-city-rock"
+  },
+  {
+   "title": "No black dashes far away",
+   "line": "In build five",
+   "at": "2026-12-31T04:41:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-5/docs/work/reviews/far-land-dashes"
+  },
+  {
    "title": "Web game: smoking mountain",
    "line": "Second island",
    "at": "2026-12-31T04:04:00-07:00",
@@ -130,30 +154,6 @@
    "line": "In build five",
    "at": "2026-12-31T01:18:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/feature/city-ground-third/docs/work/reviews/city-ground-third"
-  },
-  {
-   "title": "The game needs less memory",
-   "line": "In build five",
-   "at": "2026-12-31T01:08:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/perf/what-is-held/docs/research/speed/what-is-held"
-  },
-  {
-   "title": "Web game updates itself",
-   "line": "Needs your clicks",
-   "at": "2026-12-31T00:49:00-07:00",
-   "url": "https://github.com/anweather/boatgame/blob/release/web-game/docs/work/reviews/web-game/pipeline/README.md"
-  },
-  {
-   "title": "Rivers run into the surf",
-   "line": "In build five",
-   "at": "2026-12-31T00:39:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/look/river-meets-beach/docs/research/looks/river-meets-beach"
-  },
-  {
-   "title": "Cliffs without columns",
-   "line": "Looks real now",
-   "at": "2026-12-31T00:05:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/look/no-columns-second/docs/research/looks/no-columns-second"
   }
  ]
 }
