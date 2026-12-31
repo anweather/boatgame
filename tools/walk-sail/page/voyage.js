@@ -29,7 +29,7 @@ import { Morning } from './morning.js';
 import { Day, dayAt, Dusk, secondsAt } from './day.js';
 import { Crew$, Deck$, HerWord$, OarInHand$, Which$ } from './crew.js';
 
-const Told = 32, TurnsFor = 1.6, DockMinds = 0.9, Clambers = 0.7, LiesOff = 14, Roomy = 6, Crosses = 6.4, Points = 475 * 3, Between = 330, Level = 0.02, Leans = 0.38, SeaDeep = 1.25, SeatHigh = 1.02, BeamHigh = 0.98, Tells = 0.08, PullsFor = 8, TapLong = 700, TapSlips = 24, TapWaits = 1.5, CalledFor = 3, WaitsFor = 45, WaitsNear = 60, LeftBehind = 240, Mast = [0.5, 0.95], LowSail = 0.5, PointsFor = 1.8, Deep = 1.7, GoesFor = 25, DropsFor = 0.6, OwnThumb = -5, Beckons = 5, PushedOff = 14, TiesWithin = 6, AfterSleep = 1, Catches = 25, Slow = 0.8, Nears = 32, RopeRests = 8, LineLong = 14, Berth = [160, 191.2], Beach = [161.2, 183.4], Most = 4, NoMast = 8, Spots = [[0.5, 0.2], [-0.5, 0.2], [0, -0.7], [-0.55, 1], [0.55, -0.6]];
+const Told = 32, TurnsFor = 1.6, DockMinds = 0.9, Clambers = 0.7, LiesOff = 14, Roomy = 6, Crosses = 6.4, Points = 475 * 3, Between = 330, Level = 0.02, Leans = 0.38, SeaDeep = 1.25, SeatHigh = 1.02, BeamHigh = 0.98, Tells = 0.08, PullsFor = 8, TapLong = 700, TapSlips = 24, TapWaits = 1.5, CalledFor = 3, WaitsFor = 45, WaitsNear = 60, LeftBehind = 240, Mast = [0.5, 0.95], LowSail = 0.5, PointsFor = 1.8, Deep = 1.7, GoesFor = 25, DropsFor = 0.6, OwnThumb = -5, Beckons = 5, PushedOff = 14, TiesWithin = 6, AfterSleep = 1, Sleeps = 3000, Catches = 25, Slow = 0.8, Nears = 32, RopeRests = 8, LineLong = 14, Berth = [160, 191.2], Beach = [161.2, 183.4], Most = 4, NoMast = 8, Spots = [[0.5, 0.2], [-0.5, 0.2], [0, -0.7], [-0.55, 1], [0.55, -0.6]];
 const LooksAbove = 0.46, Hull = 3.4, Under = 0.34, Plume = [8.5, 150, 0.42], Veers = 0.6, Tour = 31, DayLong = 86400, soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), flat = ([x, , z]) => ({ x, y: z }), wait = () => new Promise((r) => setTimeout(r, 0));
 const around = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -381,6 +381,7 @@ export class Voyage {
 
   before(dt, now) {
     this.real = Math.max(dt, Math.min(0.2, (now - (this.began ?? now)) / 1000));
+    if (now - (this.began ?? now) > Sleeps) this.wokeAt = this.clock;
     this.began = now;
     this.clock += this.real;
     if (!this.row || !this.here) return;
@@ -738,10 +739,11 @@ export class Voyage {
 
   wakes(now) {
     if (this.takesAgainAt && this.clock > this.takesAgainAt) {
-      if (this.on === 'raft' && !this.works && !this.climb && !this.crew.Hands() && this.isWithTheCaptain()) this.uses(true);
-      if (this.works || this.crew.Hands() || this.clock > this.takesAgainAt + Catches) this.takesAgainAt = 0;
+      if (this.on === 'raft' && !this.works && !this.climb && this.crew.Hands() < 2 && this.isWithTheCaptain()) this.uses(true);
+      if (this.works || this.crew.Hands() > 1 || this.clock > this.takesAgainAt + Catches) this.takesAgainAt = 0;
     }
-    if (!this.works || this.on !== 'raft' || this.crew.captain !== this.me) return;
+    if (this.wokeAt === undefined || !this.works || this.on !== 'raft' || this.crew.captain !== this.me) return;
+    if (this.clock > this.wokeAt + AfterSleep * 4) return void (this.wokeAt = undefined);
     const over = [...this.others.values()].find(({ said: s, at }) => s.raft === this.raft && s.her && now - at < Crew$.Quiet && this.tookOver(s));
     if (!over) return;
     this.stops();
