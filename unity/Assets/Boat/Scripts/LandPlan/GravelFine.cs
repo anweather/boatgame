@@ -26,6 +26,7 @@ public sealed class GravelFine
         made.Spread();
         var where = new List<int>(made.runs.Keys);
         where.Sort();
+        if (where.Count == 0) return null;
         if (where.Count > MostSquares) where.RemoveRange(MostSquares, where.Count - MostSquares);
         var laid = new (byte[] dots, byte[] turf, float[] lines)[where.Count];
         LowWork.For(0, where.Count, k => laid[k] = made.Square(where[k], banks, height));
