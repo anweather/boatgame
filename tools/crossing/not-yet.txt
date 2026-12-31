@@ -395,6 +395,7 @@ Land/Raising/IslandPlantsStepMade.cs
 Land/Raising/LandShownStepMade.cs
 Land/Raising/OldShrineStepMade.cs
 Land/Raising/PalmsStepMade.cs
+Land/Raising/PathStepsStepMade.cs
 Land/Raising/PathStonesStepMade.cs
 Land/Raising/PlantsStepMade.cs
 Land/Raising/RaisedIslandMade.cs

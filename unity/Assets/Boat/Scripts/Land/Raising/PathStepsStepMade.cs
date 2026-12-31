@@ -158,21 +158,30 @@ public sealed partial class PathStepsStep : RaisingStep
     {
         var (n, step, half, centre) = (island.n, island.step, island.plan.half, island.plan.centre);
         var taken = new HashSet<int>();
-        int across = Mathf.Max(2, Mathf.CeilToInt(step / 0.6f));
         foreach (var f in flights)
         {
             if (f.onRock) continue;
             int i0 = Mathf.Max(0, Mathf.FloorToInt((f.low.x + half) / step)), i1 = Mathf.Min(n - 2, Mathf.FloorToInt((f.high.x + half) / step));
             int j0 = Mathf.Max(0, Mathf.FloorToInt((f.low.y + half) / step)), j1 = Mathf.Min(n - 2, Mathf.FloorToInt((f.high.y + half) / step));
-            for (int j = j0; j <= j1; j++)
-                for (int i = i0; i <= i1; i++)
-                {
-                    bool under = taken.Contains(j * n + i);
-                    for (int k = 0; !under && k < (across + 1) * (across + 1); k++) under = f.laid.Under(new Vector2(-half + (i + k % (across + 1) / (float)across) * step, -half + (j + k / (across + 1) / (float)across) * step)) > 0f;
-                    if (under && taken.Add(j * n + i)) into.Add(new FineArea(centre + new Vector2(-half + (i + 0.5f) * step, -half + (j + 0.5f) * step), 0.1f, 0.1f, 0f, true));
-                }
+            int wide = i1 - i0 + 1;
+            for (int k = 0; k < wide * (j1 - j0 + 1); k++)
+            {
+                int i = i0 + k % wide, j = j0 + k / wide;
+                var low = new Vector2(-half + i * step, -half + j * step);
+                if (taken.Contains(j * n + i) || !Digs(f, low, step)) continue;
+                taken.Add(j * n + i);
+                into.Add(new FineArea(centre + low + Vector2.one * (0.5f * step), 0.1f, 0.1f, 0f, true));
+            }
         }
         return (i, j) => taken.Contains(j * n + i);
+    }
+
+    static bool Digs(Flight f, Vector2 low, float wide)
+    {
+        int across = Mathf.Max(2, Mathf.CeilToInt(wide / FineGround.Step));
+        for (int k = 0; k < (across + 1) * (across + 1); k++)
+            if (f.laid.Under(low + new Vector2(k % (across + 1), k / (across + 1)) * (wide / across)) > 0f) return true;
+        return false;
     }
 
     public static FineGround.Truth Truth(RaisedIsland island)
