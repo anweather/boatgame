@@ -1,6 +1,6 @@
-THE SIXTH PLAY BUILD, 31 DECEMBER
+THE SEVENTH PLAY BUILD
 
-Everything of the first five, and what was finished since.
+Everything of the first six, and what was finished since.
 
 THE ONE THING TO KNOW: a long way at sea need not take long. Sit down (Rest,
 the C key), all of you, and the sea goes by in minutes.
@@ -73,14 +73,25 @@ turned away and told why. If your friend started another number than you, the
 game says so and has a button to start again like yours. "for two
 people.txt" has twenty minutes to play together, step by step.
 
-A SAVED GAME OF AN EARLIER BUILD opens here, also one of the five play builds
+A SAVED GAME OF AN EARLIER BUILD opens here, also one of the six play builds
 and one of the game as it was given out (0.0.14). The hills and the shores have
 changed since, so a new game is the better way to see what is new. A build
 older than the fifth will not open a game saved here, and says so. Do not open
-it with the fifth either.
+it with the fifth or the sixth either.
 
 
-WHAT IS NEW SINCE THE FIFTH PLAY BUILD
+WHAT IS NEW SINCE THE SIXTH PLAY BUILD
+
+  - The chalk city, the great city nearest home, has its real houses: walls of
+    flint, roofs of straw, and every door is a door. Esc, Debug, "Sail in to the
+    nearest great city".
+  - The first minutes after a start should run more evenly. What is still being
+    brought in takes less of each picture, so it comes a little later.
+  - Loose rocks close by have chipped, worn edges, in their outline too.
+  - The short stop every two seconds near many birds should be gone, at the
+    river's mouth and in the castle town most of all.
+
+NEW IN THE SIXTH, IF YOU HAVE NOT PLAYED THAT ONE
 
   - A great city stands within seconds of your coming near, where it could take
     most of a minute. What you see from the boat comes first. Its far-off shape
@@ -214,7 +225,8 @@ WHAT IS NOT RIGHT YET
     is what we want: home in the middle of the village 136, the Valley Island
     127 to 148, the castle town 121 to 159, the great fall 136 to 221. In the
     first two or three minutes after a start it is slower, down to about 80.
-    This build is not measured yet.
+    The sixth and
+    this one are not measured yet.
   - In the first minutes the picture can still stop for up to three seconds,
     most of all in 4 and 6, until the PC here has recorded what it draws there.
   - Ring the bell and your raft is at the berth at once. It does not sail there.
