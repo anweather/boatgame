@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// A village's canoes on its beach moved in play (BoatsLeftAshore), Unity's thin side: told of each great wave that runs up near them (SeaFloods), it lays each canoe's drawn shape and its solid where the rule says, on the water, on the sand or behind whoever pulls it home. With no wave about and every canoe in its place it does nothing.
+// A village's canoes on its beach moved in play (BoatsLeftAshore), Unity's thin side: told of each great wave that runs up near them (SeaFloods), it lays each canoe's drawn shape and its solid where the rule says, on the water, on the sand or behind whoever pulls it home. A canoe that somebody of the village paddles (PassengerCanoe) is laid where she is by then. With no wave about and every canoe in its place it does nothing.
 public sealed class BoatsAshoreShown : MonoBehaviour
 {
     public const float Reach = 25f, SolidWithin = 1.2f;
@@ -63,6 +63,12 @@ public sealed class BoatsAshoreShown : MonoBehaviour
         using var cost = Cost.Of("BoatsAshoreShown.Update");
         for (int k = 0; k < SeaFloods.Running.Count; k++)
             if (SeaFloods.Running[k] is var f && !f.Over(GameClock.World) && Reaches(f)) rule.Comes(f);
+        if (rule.Quiet && rule.boats.Exists(b => PassengersKept.Now.rides.ContainsKey(b.name)))
+        {
+            astray = true;
+            Lay();
+            return;
+        }
         if (rule.Quiet)
         {
             if (astray) Lay();
@@ -89,7 +95,7 @@ public sealed class BoatsAshoreShown : MonoBehaviour
         foreach (var b in rule.boats)
         {
             var (from, was) = b.AtHome(beach);
-            var (to, turn) = b.Now(beach);
+            var (to, turn) = PassengersKept.Now.rides.TryGetValue(b.name, out var ride) ? ride : b.Now(beach);
             var by = turn * Quaternion.Inverse(was);
             Vector3 Moved(Vector3 p) => to + by * (p - from);
             if (drawnOf(b.name) is { } drawn) drawn.SetPositionAndRotation(Moved(root.position), by * root.rotation);

@@ -18,9 +18,17 @@ public static class Program
             SheTilts.Print(args[1]);
             return;
         }
+        if (args[0] == "tilt-ship")
+        {
+            SheTilts.PrintShip(args[1]);
+            return;
+        }
         if (args[0] == "ashore")
         {
-            if (args.Length > 3 && args[3] == "villages") ShoresTried.Villages(int.Parse(args[2]));
+            if (args.Length > 3 && args[3] == "ship") ShoresTried.Ships(int.Parse(args[2]));
+            else if (args.Length > 3 && args[3] == "ship-isles") ShoresTried.ShipsAtIsles(int.Parse(args[2]), 4);
+            else if (args.Length > 3 && args[3] == "canoes") ShoresTried.Canoes(int.Parse(args[2]));
+            else if (args.Length > 3 && args[3] == "villages") ShoresTried.Villages(int.Parse(args[2]));
             else ShoresTried.Prints(int.Parse(args[2]), args.Length > 3 ? int.Parse(args[3]) : 6);
             return;
         }

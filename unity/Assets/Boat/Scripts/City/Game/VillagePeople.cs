@@ -230,7 +230,7 @@ public class VillagePeople : MonoBehaviour
     {
         get
         {
-            bool comes = SomebodyComesSwitch.On && MeetsWhoSails, paddles = IsHome && LastBoatSwitch.On;
+            bool comes = SomebodyComesSwitch.On && MeetsWhoSails, paddles = comes || IsHome && LastBoatSwitch.On;
             if (!comes && !paddles) return null;
             var all = new List<PersonAct>(PersonActs.All);
             foreach (string a in comes ? meets : System.Array.Empty<string>()) all.Add(PersonActs.Of(a));
@@ -642,7 +642,7 @@ public class VillagePeople : MonoBehaviour
         n = Stands(p.index, n);
         if (lastBoat != null) n = lastBoat.Seated(p.index, n);
         if (n.seen && !n.walks && Watches != null && Watches(made.alive, p.index) is { } watched) n.looks = watched;
-        if (n.seen && PassengersKept.Now.MetBy(made.alive, p.index) is { } met) n = met;
+        if ((n.seen || PassengersKept.Now.Paddles(made.alive, p.index)) && PassengersKept.Now.MetBy(made.alive, p.index) is { } met) n = met;
         if (n.seen && !n.walks && PassengersKept.Now.LooksAt(made.alive, p.index) is { } came) n.looks = came;
         return n;
     }
@@ -702,6 +702,7 @@ public class VillagePeople : MonoBehaviour
             float far = n.seen ? (n.at - eye).magnitude : float.PositiveInfinity;
             Strikes(p.index, n, eye);
             if (lastBoat != null) far = lastBoat.Metres(p.index, far);
+            if (PassengersKept.Now.Paddles(made.alive, p.index)) far = Mathf.Min(far, ThingsTo - 1f);
             far = wasWhole.Contains(p.index) ? far - Lets : far;
             metres.Add(n.Abed ? CrowdCost.Abed(far) : far);
             if (n.Abed) abed.Add(n.at);
