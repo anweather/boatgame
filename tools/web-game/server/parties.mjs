@@ -6,9 +6,9 @@ export const isCode = (v) => typeof v === 'string' && v.length === CodeLong && [
 export const isKey = (v) => typeof v === 'string' && /^[0-9a-f]{32}$/.test(v);
 export const isPeer = (v) => typeof v === 'string' && /^[0-9a-f]{20}$/.test(v);
 export const isRoom = (v) => typeof v === 'string' && /^[a-z0-9][a-z0-9_.-]{0,47}$/.test(v);
-export const isLeft = (v) => Array.isArray(v) && (v.length === 2 || (v.length === 3 && [1, 2, 3].includes(v[2]))) && v.every((n) => Number.isInteger(n) && n >= -1 && n < 8) && v[0] >= 0;
+export const isLeft = (v) => Array.isArray(v) && (v.length === 2 || (v.length === 3 && [1, 2, 3, 4].includes(v[2]))) && v.every((n) => Number.isInteger(n) && n >= -1 && n < 8) && v[0] >= 0;
 export const isDid = (v) => Array.isArray(v) && v.length === 4 && Number.isInteger(v[0]) && v[0] >= 0 && v[0] < 8 && v.slice(1).every((s) => typeof s === 'string' && /^[a-z][a-z ]{0,15}$|^$/.test(s));
-export const keptOf = ({ kept, keptMany, lit, litMany, glass, glassMany, hung, hungMany }) => ({ all: kept, many: keptMany, ...(litMany ? { lit, lits: litMany } : {}), ...(glassMany ? { glass, glasses: glassMany } : {}), ...(hungMany ? { hung, hungs: hungMany } : {}) });
+export const keptOf = ({ kept, keptMany, lit, litMany, glass, glassMany, hung, hungMany, salt, saltMany }) => ({ all: kept, many: keptMany, ...(litMany ? { lit, lits: litMany } : {}), ...(glassMany ? { glass, glasses: glassMany } : {}), ...(hungMany ? { hung, hungs: hungMany } : {}), ...(saltMany ? { salt, salts: saltMany } : {}) });
 export const newCode = () => Array.from({ length: CodeLong }, () => Signs[randomInt(Signs.length)]).join('');
 export const peerOf = (code, key) => createHash('sha256').update(`${code} ${key}`).digest('hex').slice(0, 20);
 
@@ -31,7 +31,7 @@ export class Parties {
   }
 
   opens(code, now) {
-    const party = { code, seats: new Map(), rooms: new Map(), emptySince: now, most: 0, shut: false, known: new Set(), out: new Set(), kept: [], keptMany: 0, lit: [], litMany: 0, glass: [], glassMany: 0, hung: [], hungMany: 0, done: [], didAt: -1e9, keptAt: -1e9 };
+    const party = { code, seats: new Map(), rooms: new Map(), emptySince: now, most: 0, shut: false, known: new Set(), out: new Set(), kept: [], keptMany: 0, lit: [], litMany: 0, glass: [], glassMany: 0, hung: [], hungMany: 0, salt: [], saltMany: 0, done: [], didAt: -1e9, keptAt: -1e9 };
     this.all.set(code, party);
     return party;
   }
@@ -102,7 +102,7 @@ export class Parties {
     const { party } = seat;
     if (now - party.keptAt < this.limits.keepsEach) return false;
     party.keptAt = now;
-    const [all, many] = { 1: ['lit', 'litMany'], 2: ['glass', 'glassMany'], 3: ['hung', 'hungMany'] }[who[2]] ?? ['kept', 'keptMany'];
+    const [all, many] = { 1: ['lit', 'litMany'], 2: ['glass', 'glassMany'], 3: ['hung', 'hungMany'], 4: ['salt', 'saltMany'] }[who[2]] ?? ['kept', 'keptMany'];
     party[many]++;
     party[all] = [...party[all], who.slice(0, 2)].slice(-this.limits.kept);
     for (const s of party.seats.values()) if (s.line) this.tell(s.line, JSON.stringify({ t: 'kept', ...keptOf(party) }));

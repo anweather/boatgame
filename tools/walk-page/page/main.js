@@ -25,7 +25,7 @@ const canvas = $('view');
 const together = new Together({ onChange: () => company() }), marks = new Marks($('marks')), finds = new Finds($('birds'), $('house')), sits = new Sits($('sits'), touch), DayLasts = 1200;
 sits.markOf = (who) => Who[who].mark;
 let diver = null, slides = new Slides(), firm = new Firm(), drawn = null, body = null, solid = null, list = [], began = 0, frames = [], people = null, folk = null, life = null, key = null, first = null, voyage = null, setsOut = null, turn = 0, plain = null;
-const Crossing = { 'the-cay': 'the-crossing', 'home-village': 'the-crossing', ...(site ? { 'cap-landing': 'the-crossing', 'cone-landing': 'the-crossing' } : {}) }, DeckWalk = 1.4, DeckRun = 4, ByTheRaft = { eye: [161.2, 183.4], look: [160, 191.2] };
+const Crossing = { 'the-cay': 'the-crossing', 'home-village': 'the-crossing', ...(site ? { 'cap-landing': 'the-crossing', 'cone-landing': 'the-crossing', 'salt-quarter': 'the-crossing' } : {}) }, DeckWalk = 1.4, DeckRun = 4, ByTheRaft = { eye: [161.2, 183.4], look: [160, 191.2] };
 
 const shown = (id, on) => $(id).classList.toggle('on', on);
 const wait = () => new Promise((r) => setTimeout(r, 0));

@@ -108,7 +108,7 @@ export class Scripted {
   topic(s, topic) {
     const { m, p, l, facts, can, does, says, want } = s, own = p.topics[topic];
     const place = this.world.places.get(topic) ?? this.placeIn(m.words ?? '');
-    if (place && m.is === 'crew' && m.words && Takes.test(m.words) && this.world.sails(place.key) && place.key !== m.place) return m.comes || m.afloat ? does('point', place.key, l.heads[place.key]) : can('come') ? does('come', '', l.heads[place.key]) : says(l.no);
+    if (place && m.is === 'crew' && m.words && Takes.test(m.words) && !/^(who|what|where|why)\b/i.test(m.words.trim()) && this.world.sails(place.key) && place.key !== m.place) return m.comes || m.afloat ? does('point', place.key, l.heads[place.key]) : can('come') ? does('come', '', l.heads[place.key]) : says(l.no);
     if (topic === 'offered') return this.offered(s);
     if (topic.startsWith('small ')) return says(l.small[topic.slice(6)]);
     if (topic === 'why' && m.words && want && [want.shown, want.asks].includes(s.lately.at(-1)) && !s.lately.includes(want.why)) return this.shows(s, want, 'why');
@@ -150,6 +150,7 @@ export class Scripted {
     if (what === 'asked line' && want?.kind === 'held') return says(l.offered, 'look', 'line');
     if (what === 'asked line' || what === 'has lantern') return does('haul', 'line', what === 'asked line' ? pick(l.lifts).say : '');
     if (what === 'asked fire' || what === 'has pipe') return does('haul', 'fire', pick(l.bellows).say);
+    if (what === 'asked saw' || what === 'has saw') return does('haul', 'saw', pick(l.saw).say);
     if (what === 'mast lies') return says(l.laid, 'look', 'you', true);
     if (what === 'swims') return does('wait', '');
     if (what === 'pulled') return does('look', 'you', l.pulls);

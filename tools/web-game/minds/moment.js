@@ -4,8 +4,8 @@ import { isRow, Memory } from './memory.js';
 import { SeaThings } from './world.js';
 
 export const Whys = ['spoken', 'said', 'words', 'given', 'happened', 'idle'], Hours = ['morning', 'day', 'evening', 'night'], Sails = ['up', 'down', 'none'];
-export const Whatever = ['granted', 'company', 'asked come', 'asked stay', 'asked steer', 'asked back', 'asked mast', 'has mast', 'asked line', 'has lantern', 'asked fire', 'has pipe', 'mast lies', 'swims', 'pulled', 'aboard', 'no sail', 'has sea thing', 'points', 'sits', 'comes', 'asked board', 'nears', 'told', 'lands', 'hung', 'goes', 'friend', 'looks'];
-const Things = ['mast', 'line', 'amber', 'lantern', 'fire', 'raft', 'dock', 'sea', 'seat'], some = (v, list, most) => (Array.isArray(v) ? [...new Set(v)].filter((x) => list.includes(x)).slice(0, most) : []), yes = (v) => v === true;
+export const Whatever = ['granted', 'company', 'asked come', 'asked stay', 'asked steer', 'asked back', 'asked mast', 'has mast', 'asked line', 'has lantern', 'asked fire', 'has pipe', 'asked saw', 'has saw', 'mast lies', 'swims', 'pulled', 'aboard', 'no sail', 'has sea thing', 'points', 'sits', 'comes', 'asked board', 'nears', 'told', 'lands', 'hung', 'goes', 'friend', 'looks'];
+const Things = ['mast', 'line', 'amber', 'lantern', 'fire', 'saw', 'raft', 'dock', 'sea', 'seat'], some = (v, list, most) => (Array.isArray(v) ? [...new Set(v)].filter((x) => list.includes(x)).slice(0, most) : []), yes = (v) => v === true;
 
 const known = new WeakMap();
 export function linesOf(person) {

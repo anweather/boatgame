@@ -1,9 +1,9 @@
-// Two phones for two people who cannot hold one: each sees its screen as a picture and does what a file of deeds says, together over the real room server, from the first screen to the question in the village. Time stands still for both while either of them thinks, and passes for both alike; the seconds in between are passed step by step and only the last is drawn. The second phone opens when the first has sent its link, by whatever way it found. Usage: node tools/web-game/site/strangers.mjs <folder> [--site <a made site kept aside, in place of out/>] [--oar stays (the oar that stays where it is left)] [--whole (both begin on their feet beside the whole raft)] [--alone (each plays a game of their own, and the other's time is their own too)] [--minds <folder> (the people with minds are asked there: ../minds/answers.mjs; time stands still for whoever waits longer than a second)] [--home (both begin on home's dock beside the raft with her new mast, somebody there greeted, the long mast laid)] [--been (with it: come home from the town in the caps, so that the wind blows for the mountain)] [--off (with it: both aboard, half way to the Smoking Mountain)] [--ashore (with --off: both on its mole)] [--caps (with --off: to the town in the caps instead, with Rar aboard, and Zer has told whose the amber lantern is)] (it stays open two hours; an empty file <folder>/stop ends it). Each hand asks by: node tools/web-game/site/strangers.mjs <folder> <1 or 2> '<deed>' and is answered when the time it asked for has passed; see.png in its own folder is its screen. A deed: { "tap": [x, y], "times": 2, "type": "words", "down": { "1": [x, y] }, "move": { "1": [x, y] }, "up": [1], "ms": 1500 }. What was done when is kept in <folder>/story.jsonl.
+// Two phones for two people who cannot hold one: each sees its screen as a picture and does what a file of deeds says, together over the real room server, from the first screen to the question in the village. Time stands still for both while either of them thinks, and passes for both alike; the seconds in between are passed step by step and only the last is drawn. The second phone opens when the first has sent its link, by whatever way it found. Usage: node tools/web-game/site/strangers.mjs <folder> [--site <a made site kept aside, in place of out/>] [--oar stays (the oar that stays where it is left)] [--whole (both begin on their feet beside the whole raft)] [--alone (each plays a game of their own, and the other's time is their own too)] [--minds <folder> (the people with minds are asked there: ../minds/answers.mjs; time stands still for whoever waits longer than a second)] [--home (both begin on home's dock beside the raft with her new mast, somebody there greeted, the long mast laid)] [--been (with it: come home from the town in the caps, so that the wind blows for the mountain)] [--twice (with --home: come home from the mountain, so that it blows out along the salt barges' lane)] [--off (with it: both aboard, half way to the Smoking Mountain)] [--ashore (with --off: both on its mole)] [--salt (with --off: the White Salt City in the mountain's place)] [--caps (with --off: to the town in the caps instead, with Rar aboard, and Zer has told whose the amber lantern is)] (it stays open two hours; an empty file <folder>/stop ends it). Each hand asks by: node tools/web-game/site/strangers.mjs <folder> <1 or 2> '<deed>' and is answered when the time it asked for has passed; see.png in its own folder is its screen. A deed: { "tap": [x, y], "times": 2, "type": "words", "down": { "1": [x, y] }, "move": { "1": [x, y] }, "up": [1], "ms": 1500 }. What was done when is kept in <folder>/story.jsonl.
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 
-const args = process.argv.slice(2), folder = resolve(args[0]), Step = 50, Most = 20000, Size = [390, 844], oar = args.includes('--oar') ? `?oar=${args[args.indexOf('--oar') + 1]}` : '', wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const args = process.argv.slice(2), Far = args.includes('--salt') ? { key: 'salt-quarter', leg: 6, yaw: 70, stands: [[236.8, 67], [239.4, 67.4]] } : args.includes('--caps') ? { key: 'cap-landing', leg: 1, yaw: 90, stands: [[300, 112], [302, 112]] } : { key: 'cone-landing', leg: 5, yaw: 160, stands: [[449, 272], [451, 273]] }, folder = resolve(args[0]), Step = 50, Most = 20000, Size = [390, 844], oar = args.includes('--oar') ? `?oar=${args[args.indexOf('--oar') + 1]}` : '', wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 if (/^[12]$/.test(args[1] ?? '')) {
   const own = join(folder, args[1]), done = join(own, 'done.json'), until = Date.now() + 580e3;
@@ -172,29 +172,29 @@ class Phone {
       v.worker.postMessage({ leg, puts: [h[0] + s[0] * 3.4, h[1] + s[1] * 3.4, 80] });
       v.boards(v.pose.out([first ? 0.4 : -0.4, 0.02, 0]), [first ? 0.4 : -0.4, 0.02, 0]);
       v.climb = null;
-    }, [first, args.includes('--been') ? 4 : 1]);
+    }, [first, args.includes('--twice') ? 6 : args.includes('--been') ? 5 : 1]);
     for (let i = 0; i < 60 && (await this.page.evaluate(() => window.walk.key !== 'home-village' || !window.walk.life || !window.walk.voyage.posts)); i++) await steps(10), await wait(200);
     if (args.includes('--off')) {
-      const to = args.includes('--caps') ? 'cap-landing' : 'cone-landing';
-      await this.page.evaluate(([to, along]) => {
-        const { voyage: v } = window.walk, h = v.crossing.home.dockHead, m = v.headOf(to);
+      await this.page.evaluate(([{ key, leg }, along]) => {
+        const { voyage: v } = window.walk, h = v.crossing.home.dockHead, m = v.headOf(key);
         window.walk.state.pitch = 0;
         v.mast.done = true;
         v.words.length = 0;
-        v.worker.postMessage({ leg: 4, castOff: true, puts: [...h.map((x, i) => x + (m[i] - x) * 0.55), (Math.atan2(m[0] - h[0], m[1] - h[1]) * 180) / Math.PI] });
+        v.worker.postMessage({ leg, castOff: true, puts: [...h.map((x, i) => x + (m[i] - x) * 0.55), (Math.atan2(m[0] - h[0], m[1] - h[1]) * 180) / Math.PI] });
         if (!along || !v.minds?.hand) return;
         for (const row of [['zer', 'met', ''], ['zer', 'granted', 'company'], ['zer', 'heard', 'zers'], ['rar', 'met', ''], ['rar', 'granted', 'verse']]) v.minds.adds(...row);
         v.minds.hand.keeps(3, v.me);
         v.minds.hand.boards();
-      }, [to, args.includes('--caps') && first]);
-      for (let i = 0; i < 80 && (await this.page.evaluate((to) => window.walk.key !== to || !window.walk.life, to)); i++) await steps(6), await wait(250);
-      if (args.includes('--ashore')) await this.page.evaluate((first) => {
-        const { voyage: v, state } = window.walk, h = v.crossing.home.dockHead, m = v.headOf('cone-landing'), { body } = v.here;
-        v.worker.postMessage({ puts: [...h.map((x, i) => x + (m[i] - x) * 0.985), 160] });
-        body.set(first ? 449 : 451, undefined, first ? 272 : 273);
+      }, [Far, args.includes('--caps') && first]);
+      for (let i = 0; i < 80 && (await this.page.evaluate((key) => window.walk.key !== key || !window.walk.life, Far.key)); i++) await steps(6), await wait(250);
+      if (args.includes('--ashore')) await this.page.evaluate(([first, { key, yaw, stands }]) => {
+        const { voyage: v, state } = window.walk, h = v.crossing.home.dockHead, m = v.headOf(key), { body } = v.here;
+        v.worker.postMessage({ puts: [...h.map((x, i) => x + (m[i] - x) * 0.985), yaw] });
+        body.set(stands[first ? 0 : 1][0], undefined, stands[first ? 0 : 1][1]);
         v.leaves([...body.at]);
+        v.moors();
         Object.assign(state, { high: body.at[1], yaw: 0, pitch: 0.03, climb: null });
-      }, first);
+      }, [first, Far]);
       if (args.includes('--ashore')) await steps(6), await this.page.evaluate(() => window.walk.voyage.moors());
       this.stood = true;
       return void (await this.step(true));
@@ -235,7 +235,7 @@ class Phone {
     await this.sees();
     const is = await this.page.evaluate(() => {
       const w = window.walk, v = w?.voyage, on = (id) => document.getElementById(id)?.classList.contains('on');
-      return { key: w?.key, on: v?.on ?? null, works: v?.works, rows: v?.morning?.rows, where: v?.morning?.where?.() ?? null, laid: v?.morning?.beach.raft.LogsPlaced, mastless: v?.morning?.mastless, down: v?.sailDown, oar: v?.row ? Math.round(v.row[16]) : null, off: v?.row && v.pose ? Math.round((((Math.atan2(v.crossing.home.dockHead[0] - v.row[0], v.crossing.home.dockHead[1] - v.row[2]) - Math.atan2(...v.frame.wayOut(Math.sin(v.pose.yaw), Math.cos(v.pose.yaw))) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) * 57.3) : null, far: v?.row ? Math.round(v.dockFar) : null, squall: v?.trip ? Math.round(v.trip[1]) : null, thing: v?.drift?.of(v.me)?.is ?? null, minds: v?.minds ? { with: v.minds.meets?.id ?? null, log: v.minds.log.splice(0), rows: v.minds.own.rows.map((r) => r.slice(1, 4).join(' ')), rar: v.minds.hand ? [v.minds.hand.on, v.minds.hand.comes, v.minds.hand.job?.does ?? null] : null } : null, points: v?.pointed?.n ?? 0, waves: w?.state?.waves, mast: v?.mast ? [v.mast.end, v.mast.laid.length] : null, lamp: v?.thing?.hung ? [v.thing.has, v.thing.hauls, v.thing.hung.length] : null, caps: v?.row && v.headOf ? Math.round(Math.hypot(...v.headOf('cap-landing').map((x, i) => x - v.row[i * 2]))) : null, mountain: v?.row && v.headOf ? Math.round(Math.hypot(...v.headOf('cone-landing').map((x, i) => x - v.row[i * 2]))) : null, fire: v?.thing?.stones ? [v.thing.has, v.thing.strokes, Math.round(v.thing.grown * 100), v.thing.hung.length, v.thing.thrown[0]] : null, red: v?.ways?.red.size ?? null, goes: v?.ways?.wish.goes ?? null, cargo: v?.ways?.cargo.get(v.raft)?.all.length ?? 0, home: v?.ways?.home?.hung.length ?? null, friends: w?.together?.friends.size, hint: on('hint') ? document.getElementById('hint').textContent : '', asked: on('ask'), at: (v?.on && v.pose ? v.feet() : w?.body?.at)?.map((x) => Math.round(x)), did: v?.morning?.watched.said().firsts ?? null };
+      return { key: w?.key, on: v?.on ?? null, works: v?.works, rows: v?.morning?.rows, where: v?.morning?.where?.() ?? null, laid: v?.morning?.beach.raft.LogsPlaced, mastless: v?.morning?.mastless, down: v?.sailDown, oar: v?.row ? Math.round(v.row[16]) : null, off: v?.row && v.pose ? Math.round((((Math.atan2(v.crossing.home.dockHead[0] - v.row[0], v.crossing.home.dockHead[1] - v.row[2]) - Math.atan2(...v.frame.wayOut(Math.sin(v.pose.yaw), Math.cos(v.pose.yaw))) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) * 57.3) : null, far: v?.row ? Math.round(v.dockFar) : null, squall: v?.trip ? Math.round(v.trip[1]) : null, thing: v?.drift?.of(v.me)?.is ?? null, minds: v?.minds ? { with: v.minds.meets?.id ?? null, log: v.minds.log.splice(0), rows: v.minds.own.rows.map((r) => r.slice(1, 4).join(' ')), rar: v.minds.hand ? [v.minds.hand.on, v.minds.hand.comes, v.minds.hand.job?.does ?? null] : null } : null, points: v?.pointed?.n ?? 0, waves: w?.state?.waves, mast: v?.mast ? [v.mast.end, v.mast.laid.length] : null, lamp: v?.thing?.hung ? [v.thing.has, v.thing.hauls, v.thing.hung.length] : null, caps: v?.row && v.headOf ? Math.round(Math.hypot(...v.headOf('cap-landing').map((x, i) => x - v.row[i * 2]))) : null, mountain: v?.row && v.headOf ? Math.round(Math.hypot(...v.headOf('cone-landing').map((x, i) => x - v.row[i * 2]))) : null, fire: v?.thing?.stones ? [v.thing.has, v.thing.strokes, Math.round(v.thing.grown * 100), v.thing.hung.length, v.thing.thrown[0]] : null, red: v?.ways?.red.size ?? null, city: v?.row && v.headOf ? Math.round(Math.hypot(...v.headOf('salt-quarter').map((x, i) => x - v.row[i * 2]))) : null, saw: v?.thing?.saws ? [v.thing.has, v.thing.end, Math.round(v.thing.cut * 100), v.thing.hung.length, v.thing.thrown] : null, goes: v?.ways?.wish.goes ?? null, cargo: v?.ways?.cargo.get(v.raft)?.all.length ?? 0, home: v?.ways?.home?.hung.length ?? null, white: v?.ways?.white.size ?? null, knees: v?.ways?.knees ?? null, friends: w?.together?.friends.size, hint: on('hint') ? document.getElementById('hint').textContent : '', asked: on('ask'), at: (v?.on && v.pose ? v.feet() : w?.body?.at)?.map((x) => Math.round(x)), did: v?.morning?.watched.said().firsts ?? null };
     }).catch(() => null);
     appendFileSync(join(folder, 'story.jsonl'), `${JSON.stringify({ who: this.name, n: this.n, played: this.played / 1000, deed: this.deed, is, errors: this.errors.splice(0) })}\n`);
     this.busy = false;

@@ -14,13 +14,14 @@ import { Keeping } from './keeping.js';
 import { Villager } from './life.js';
 import { Heap, Hook, Posts } from './caps.js';
 import { Fire } from './furnacespots.js';
+import { Block } from './saltspots.js';
 import { Crutch } from './longmast.js';
 import { portOf } from './ports.js';
 import { Rest$ } from './rules.js';
 import { Soul } from './soul.js';
 import { around, flatFar } from './walker.js';
 
-const Ways = { home: [[1322.4, 872.6], [1336.4, 874.8]], caps: [[299.8, 134.4], [300, 104]], mountain: [[450, 303.4], [450, 266]], cay: [] }, Near = 3.1, Seen = 16, Walks = 45, Reaches = 2.3, Leaves = 5.5, Hears = 13, Within = 2500, Rests = 26, Every = 20, SitsFor = 9, SeaRests = 30, Holds = 3.2, Looks = 1.2, Signs = 40, Places_ = [...new World(Said).places.keys()], Day = 86400e3, HeadHigh = 0.42, Shelf = 'minds', Asks = /^asked/, Spots = { zer: { at: [1340.1, 1, 872.9], turn: 1.83, kind: 'floor', does: ['hands in the lap, on the ground'] }, niloth: { at: [1331.4, 1, 875.2], turn: 1.4 } }, Widow = { at: [297.7, 0, 138.7], turn: 2.9, dark: [297.1, 139.9] }, TheOne = [[295.1, 135.9], [300.3, 137.9]], ComesAfter = 10, Berth = 13, MendsFrom = 9, Rejoins = 2 * 3600e3, Overhears = 7, LandsWithin = 32, Beside_ = 1.5;
+const Ways = { home: [[1322.4, 872.6], [1336.4, 874.8]], caps: [[299.8, 134.4], [300, 104]], mountain: [[450, 303.4], [450, 266]], salt: [[239.4, 69], [235, 63.6]], cay: [] }, Near = 3.1, Seen = 16, Walks = 45, Reaches = 2.3, Leaves = 5.5, Hears = 13, Within = 2500, Rests = 26, Every = 20, SitsFor = 9, SeaRests = 30, Holds = 3.2, Looks = 1.2, Signs = 40, Places_ = [...new World(Said).places.keys()], Day = 86400e3, HeadHigh = 0.42, Shelf = 'minds', Asks = /^asked/, Spots = { zer: { at: [1340.1, 1, 872.9], turn: 1.83, kind: 'floor', does: ['hands in the lap, on the ground'] }, niloth: { at: [1331.4, 1, 875.2], turn: 1.4 } }, Widow = { at: [297.7, 0, 138.7], turn: 2.9, dark: [297.1, 139.9] }, TheOne = [[295.1, 135.9], [300.3, 137.9]], ComesAfter = 10, Berth = 13, MendsFrom = 9, Rejoins = 2 * 3600e3, Overhears = 7, LandsWithin = 32, Beside_ = 1.5;
 const world = new World(Said), scripted = new Scripted(world), stored = (v) => {
   try {
     if (v) localStorage.setItem(Shelf, JSON.stringify(v));
@@ -269,7 +270,7 @@ export class Minds {
   }
 
   watches(dt) {
-    const { voyage: v, hand, kas, seen: s } = this, mast = v.key === 'home-village' ? v.mast : null, line = v.key === 'cap-landing' ? v.ways?.thing : null, fire = v.key === 'cone-landing' ? v.ways?.thing : null, theirs = (t) => t.mates.filter((m) => !m.f.said.own);
+    const { voyage: v, hand, kas, seen: s } = this, mast = v.key === 'home-village' ? v.mast : null, line = v.key === 'cap-landing' ? v.ways?.thing : null, fire = v.key === 'cone-landing' ? v.ways?.thing : null, saw = v.key === 'salt-quarter' ? v.ways?.thing : null, theirs = (t) => t.mates.filter((m) => !m.f.said.own);
     if (mast) {
       const drags = !!mast.end || theirs(mast).length === 1, helper = mast.end && theirs(mast).length ? null : (this.helps(kas, 60) ?? this.helps(hand));
       if (this.waited('mast', drags && !mast.mates.some((m) => m.f.said.own) && helper && !this.hands.some((h) => h.job?.does === 'mast'), dt)) this.asks(helper.person.id, { why: 'happened', what: 'has mast' }, true);
@@ -292,6 +293,11 @@ export class Minds {
       if (s.floats !== undefined && fire.round > s.floats && fire.cheer > 0 && s.fire && fire.hung.at(-1)?.[1] === hand.who) this.adds(hand.person.id, 'blew', 'glass');
       Object.assign(s, { floats: fire.round, fire: true });
     } else s.fire = false;
+    if (saw?.saws) {
+      if (this.waited('saw', saw.end && !theirs(saw).some((m) => m.end) && this.helps(hand), dt)) this.asks(hand.person.id, { why: 'happened', what: 'has saw' }, true);
+      if (s.slabs !== undefined && saw.round > s.slabs && saw.cheer > 0 && s.saw && saw.hung.at(-1)?.[1] === hand.who) this.adds(hand.person.id, 'sawed', 'slab');
+      Object.assign(s, { slabs: saw.round, saw: true });
+    } else s.saw = false;
     if (this.leads && this.clock > this.leads && !this.meets) {
       this.leads = 0;
       if (hand.mine && hand.here && line) this.walks(hand, 'line', true, hand.spot);
@@ -821,6 +827,11 @@ export class Minds {
       if (f?.stones && !f.has) Object.assign(f, { walking: 28, walksFor: 'takesPipe' });
       return asked('asked fire');
     }
+    if (does === 'haul' && thing === 'saw') {
+      const saw = v.ways?.thing;
+      if (saw?.saws && !saw.held) saw.walksToTheSaw();
+      return asked('asked saw');
+    }
     if (does === 'haul' && id === 'widow') {
       const l = v.ways?.thing;
       if (l) Object.assign(l, { forHer: 60, walking: 28, walksFor: 'hauls_' });
@@ -876,6 +887,7 @@ export class Minds {
     if (thing === 'line' || thing === 'amber') return Hook;
     if (thing === 'lantern') return Heap;
     if (thing === 'fire') return Fire;
+    if (thing === 'saw') return Block;
     if (thing === 'raft') return this.atTheLanding ? Ways[this.place].at(-1) : [v.pose.at[0], v.pose.at[2]];
     if (thing === 'dock') return at(c.home.dockHead);
     if (thing === 'sea') return at([v.headOf(v.key)[0] + 200, c.home.dockHead[1] - 60]);
@@ -893,6 +905,7 @@ export class Minds {
     if (!afloat && place === 'home') put('mast', v.mast?.ends[0], 60), put('dock', this.spotOf('dock'), 90);
     if (!afloat && place === 'caps' && v.ways?.thing) put('line', Hook, 150), put('amber', Hook, 150), put('lantern', Heap, 150);
     if (!afloat && place === 'mountain' && v.ways?.thing) put('fire', Fire, 90);
+    if (!afloat && place === 'salt' && v.ways?.thing) put('saw', Block, 90);
     if (v.pose) put('raft', [v.pose.at[0], v.pose.at[2]], 60);
     near.push('sea');
     if (!mine) near.push('seat');

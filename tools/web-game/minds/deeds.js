@@ -6,7 +6,7 @@ const Never = /\b(assistant|language model|chatbot|as an? ai|claude|anthropic|op
 const Written = /^[A-Za-z0-9 .,;:'"!?()\u2018\u2019\u201c\u201d\u2026-]*$/, Named = /[a-z]\.[a-z]{2,}/i, Signs = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', '@': 'a', $: 's', '!': 'i', '|': 'i', '\u0430': 'a', '\u0435': 'e', '\u043e': 'o', '\u0440': 'p', '\u0441': 'c', '\u0445': 'x', '\u0443': 'y', '\u0456': 'i' };
 const FoulWithin = /f+u+c+k|f+u+k+(e+r|i+n)|m+o+t+h+e+r+f|s+h+i+t(?!a+k)|(?<!s)c+u+n+t|b+i+t+c+h|n+i+g+g+(e+r|a)|f+a+g+g*o+t|w+h+o+r+e|a+s+s+h+o+l+e|p+u+s+s+y|p+e+n+i+s|v+a+g+i+n+a|b+l+o+w+j+o+b|j+e+r+k+o+f+f|m+a+s+t+u+r+b|p+o+r+n|h+i+t+l+e+r|w+a+n+k+e+r|t+r+a+n+n+y|r+e+t+a+r+d|k+i+l+l+y+o+u+r+s+e+l+f|h+a+n+g+y+o+u+r+s+e+l+f|h+e+i+l+h/;
 const FoulAlone = /^(f+u+k+|s+e+x+(y|u+a+l)?|d+i+c+k+s*|c+o+c+k+s*|c+u+m+|t+i+t+s+|b+o+o+b+s*|f+a+g+s*|n+i+g+s*|s+l+u+t+s*|n+a+z+i+s*|r+a+p+(e|e+d|i+s+t|i+n+g)|k+i+k+e+s*|s+p+i+c+s*|c+h+i+n+k+s*|g+o+o+k+s*|c+o+o+n+s*|p+e+d+o+s*|s+u+i+c+i+d+e|n+u+d+e+s*|a+n+a+l|a+s+s+|d+y+k+e+s*|j+i+h+a+d|h+o+l+o+c+a+u+s+t|k+y+s+)$/;
-const Beside = { board: 'To the raft', come: 'Come with me.', stay: 'Wait here.', leave: 'Not now.', sit: 'Sit down here', row: 'You steer.', haul: { mast: 'Take an end', line: 'Haul the line', fire: 'Take the bellows' }, give: { coconut: 'Give the coconut', driftwood: 'Give the driftwood' }, look: 'Look there', point: { home: 'Point at the smoke', caps: 'Point at the red caps', mountain: 'Point at the mountain', fire: 'Point at the furnace', cay: 'Point at the cay', mast: 'Point at the mast', line: 'Point at the line', raft: 'Point at the raft', dock: 'Point at the dock', sea: 'Point out to sea', seat: 'Point at the seat' } };
+const Beside = { board: 'To the raft', come: 'Come with me.', stay: 'Wait here.', leave: 'Not now.', sit: 'Sit down here', row: 'You steer.', haul: { mast: 'Take an end', line: 'Haul the line', fire: 'Take the bellows', saw: 'Take the other end' }, give: { coconut: 'Give the coconut', driftwood: 'Give the driftwood' }, look: 'Look there', point: { home: 'Point at the smoke', caps: 'Point at the red caps', mountain: 'Point at the mountain', salt: 'Point after the barges', saw: 'Point at the saw', fire: 'Point at the furnace', cay: 'Point at the cay', mast: 'Point at the mast', line: 'Point at the line', raft: 'Point at the raft', dock: 'Point at the dock', sea: 'Point out to sea', seat: 'Point at the seat' } };
 
 const Instead = { home: 'Home instead', caps: 'To the red caps instead', mountain: 'To the mountain instead', cay: 'To the cay instead' };
 const loose = (text) => Array.from(String(text).normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase(), (c) => Signs[c] ?? c).join('');
@@ -48,6 +48,7 @@ export function dealt(m, world) {
   if (!crew) return out;
   if (m.near?.includes('line') && !m.afloat) put('haul', 'line', 'haul the lantern line down at its post');
   if (m.near?.includes('fire') && !m.afloat) put('haul', 'fire', 'work the bellows of the small furnace, while the player blows glass at its mouth');
+  if (m.near?.includes('saw') && !m.afloat) put('haul', 'saw', 'take the free end of the long saw, to saw a slab of salt with the player');
   if (m.afloat && m.sail !== 'none') put('row', 'oar', 'take the steering oar and steer');
   if (m.afloat && m.sail !== 'up') put('row', 'oars', 'take the oars and row');
   if (!m.afloat && !m.comes && !m.taken) put('come', '', 'come along with the player from now on');
@@ -69,6 +70,7 @@ export function mayDo(m, world) {
   if ((person.hands || (crew && !m.near?.includes('kas'))) && !m.afloat && m.near?.includes('mast')) put('haul', 'mast', 'take one end of the long mast with you');
   if (crew && !m.afloat && m.near?.includes('line')) put('haul', 'line', 'have you haul the line down, to hang a lantern themselves');
   if (crew && !m.afloat && m.near?.includes('fire')) put('haul', 'fire', 'have you work the bellows, to blow a float of glass themselves');
+  if (crew && !m.afloat && m.near?.includes('saw')) put('haul', 'saw', 'have you take the other end of the long saw');
   if (crew && m.afloat && m.sail !== 'none') put('row', m.steers ? 'back' : 'oar', m.steers ? 'take the steering oar back from you' : 'have you take the steering oar');
   if (!m.afloat && !m.together) put('sit', '', 'sit down with you for a while');
   const said = (m.talk ?? []).map(([, text]) => text.toLowerCase()).join(' ');

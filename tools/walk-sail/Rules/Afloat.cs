@@ -139,7 +139,7 @@ public sealed class Afloat
         further.Add(new Vector2(x, z));
     }
 
-    public const int ToHome = 0, Out = 1, HomeFromFurther = 2, MostFurther = 2, OutAnew = HomeFromFurther + MostFurther, Legs = OutAnew + MostFurther - 1;
+    public const int ToHome = 0, Out = 1, HomeFromFurther = 2, MostFurther = 3, OutAnew = HomeFromFurther + MostFurther, Legs = OutAnew + MostFurther - 1;
     const int TheCay = -1;
 
     const float Touched = 6f, Leaves = 15f;

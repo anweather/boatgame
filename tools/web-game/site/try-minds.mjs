@@ -196,7 +196,7 @@ async function word() {
     v.minds.ends();
     v.boards(v.pose.out([0.3, 0.02, 0.2]), [0.3, 0.02, 0.2]);
     v.climb = null;
-    v.worker.postMessage({ leg: 4, castOff: true, puts: [d[0] + s[0] * 5, d[1] + s[1] * 5, (Math.atan2(-s[0], -s[1]) * 180) / Math.PI] });
+    v.worker.postMessage({ leg: 2, castOff: true, puts: [d[0] + s[0] * 5, d[1] + s[1] * 5, (Math.atan2(-s[0], -s[1]) * 180) / Math.PI] });
   });
   await until(p, () => window.walk.key === 'home-village', null, 30000);
   await stands(p, 1338.2, 873.9, 1340.1, 872.9, -0.2);

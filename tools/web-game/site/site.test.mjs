@@ -15,7 +15,7 @@ const here = dirname(fileURLToPath(import.meta.url)), out = join(here, 'out'), m
 const files = made ? readdirSync(out, { recursive: true, encoding: 'utf8' }).filter((f) => statSync(join(out, f)).isFile()) : [], plain = files.filter((f) => !/\.(br|gz)$/.test(f));
 
 test('the words that may not be said are found, and ours may be', () => {
-  for (const w of ['Inside the Evening Door', 'evening-door', 'the Giant\'s Back', 'giant-landing', 'greylag', 'Go in with the evening, and be home.', 'the sun come up inside a stone.', 'cap-wood', 'The White Salt City', 'They say there is a song with a place in it. My mother sang it. It goes...']) assert.ok(foreign(w), w);
+  for (const w of ['Inside the Evening Door', 'evening-door', 'the Giant\'s Back', 'giant-landing', 'greylag', 'Go in with the evening, and be home.', 'the sun come up inside a stone.', 'cap-wood', 'The City of Bone', 'They say there is a song with a place in it. My mother sang it. It goes...']) assert.ok(foreign(w), w);
   for (const w of ['The Home Village', 'near-village', 'home-hill', 'A boat game, still being made', 'Somebody is on the beach']) assert.equal(foreign(w), null, w);
 });
 
@@ -75,7 +75,7 @@ test('the raft goes the same way with the list of the game\'s parts cut out', { 
 });
 
 test('the page\'s tables lose the other places and keep ours', () => {
-  const cut = code("// what it is\nconst A = { 'home-village': 1, 'giant-landing': { a: [1, 2], b: 'x, y' }, 'hulks-elder': { ...rope, stand: ['a', 'b'] }, last: 2 };\nif (p === 'salt-quarter') a();");
+  const cut = code("// what it is\nconst A = { 'home-village': 1, 'giant-landing': { a: [1, 2], b: 'x, y' }, 'hulks-elder': { ...rope, stand: ['a', 'b'] }, last: 2 };\nif (p === 'bone-landing') a();");
   assert.equal(cut, "const A = { 'home-village': 1, last: 2 };\nif (p === 'elsewhere') a();");
 });
 

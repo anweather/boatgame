@@ -3211,6 +3211,9 @@ and the sailing word follows once in brackets.
   another hangs a dark lantern on; it lights as the line runs up, in the colours of both, and stays for whoever comes by the same link.
   And the **small furnace** (`tools/walk-sail/Rules/SmallFurnace.cs`) at the landing of the Smoking Mountain: one works its **bellows** and another blows a
   **float** of glass at its mouth, which hangs there in the colours of both. A **red lamp** from the same mole hangs from the mast of the raft it is brought to.
+  And the **long saw** (`tools/walk-sail/Rules/SaltSaw.cs`) on the quay of the White Salt City: a grip at each end, a pull each, and a **slab** of rose salt comes off the
+  block, which glows in the frame there in the colours of both. A dry frond stood in the **brine** comes out a **white bough**, and stands at the bow of the raft it is brought to.
+  The **salt barges** go there from home's dock and back all day; following one is how the city is found.
 
 **Mind**, its **moment**, its **door**, **tier** and **purse**; the **storyteller**
 : In the web game (#651, `tools/web-game/minds/`): what decides the next deed of one of the game's own people, and perhaps their line. The moment is all it is told, made by the game

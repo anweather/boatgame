@@ -866,6 +866,7 @@ export class Drawn {
     this.whale?.blows(all, cam, this.counted);
     this.smoked(all, cam);
     this.heaven?.veils({ eye, way, up, seen: cam.seen });
+    for (const o of also) o.late?.(all, this.counted);
     this.motes?.draw(all, cam, h.lit, this.counted);
     if (under && under.mode > 0) h.lit = Math.min(h.lit, 0.4);
     this.flying.draw(all, clock, shared, this.counted);

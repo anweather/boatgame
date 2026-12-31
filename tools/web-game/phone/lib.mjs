@@ -6,14 +6,14 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { served } from '../../walk-sail/see.mjs';
 
-export const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '../../..'), Phone = [390, 844], Places = ['cay', 'sea', 'dock', 'fire'], Further = ['pier', 'street', 'mole', 'furnace', 'far'];
+export const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '../../..'), Phone = [390, 844], Places = ['cay', 'sea', 'dock', 'fire'], Further = ['pier', 'street', 'mole', 'furnace', 'quay', 'way', 'far', 'lane'];
 const made = join(root, 'tools/walk-sail/out'), own = ['tools/walk-page/page', 'tools/walk-sail/page'];
 
 export function laid({ from = null, to = join(here, 'out') } = {}) {
   if (!existsSync(join(made, 'the-cay'))) throw new Error('make the page first: node tools/walk-sail/make.mjs');
-  if (!existsSync(join(to, 'the-cay')) || !existsSync(join(to, 'cap-landing')) || !existsSync(join(to, 'cone-landing'))) {
+  if (!existsSync(join(to, 'the-cay')) || !existsSync(join(to, 'cap-landing')) || !existsSync(join(to, 'cone-landing')) || !existsSync(join(to, 'salt-quarter'))) {
     mkdirSync(to, { recursive: true });
-    cpSync(made, to, { recursive: true, filter: (f) => !/((?<!cap-|cone-)landing|quarter|garden|cap-wood|greylag|gorge|bones|evening-door|fjord-town)(\/|$)/.test(f.slice(made.length)) });
+    cpSync(made, to, { recursive: true, filter: (f) => !/((?<!cap-|cone-)landing|(?<!salt-)quarter|garden|cap-wood|greylag|gorge|bones|evening-door|fjord-town)(\/|$)/.test(f.slice(made.length)) });
   }
   const work = join(here, 'build', from ? 'was' : 'now');
   rmSync(work, { recursive: true, force: true });
@@ -56,18 +56,21 @@ function goesFurther() {
   t.street = async () => (await t.pier(), t.stands(300, 150, [300, 200], 1));
   t.mole = async () => (await lands('cone-landing', 12, [449.6, 262]), await stands([449.6, 262], [450, 330], 0.5));
   t.furnace = async () => (await t.mole(), t.stands(452, 300, [458, 330], 1));
-  t.far = async () => {
+  t.lane = () => t.far('salt-quarter');
+  t.far = async (key = 'cone-landing') => {
     await t.dock();
-    const { voyage: v } = t, [x, z] = v.frame.here(...v.headOf('cone-landing')), at = v.here.body.at;
+    const { voyage: v } = t, [x, z] = v.frame.here(...v.headOf(key)), at = v.here.body.at;
     for (let i = 0; i < 100 && !v.ways?.seen; i++) await new Promise((r) => setTimeout(r, 100));
     t.farTo = [x, z];
     Object.assign(t.walk.state, { yaw: Math.atan2(x - at[0], z - at[2]), pitch: 0.05 });
   };
+  t.quay = async () => (await lands('salt-quarter', 12, [239, 66]), await stands([239, 66], [241, 120], 0.5));
+  t.way = async () => (await t.quay(), t.stands(240, 90, [240, 180], 1));
   const steps = t.step.bind(t);
   t.step = () => {
-    const to = { pier: [300, 165], street: [300, 260], mole: [450, 330], furnace: [458, 400], far: t.farTo }[t.now];
+    const to = { pier: [300, 165], street: [300, 260], mole: [450, 330], furnace: [458, 400], quay: [241, 120], way: [240, 180], far: t.farTo, lane: t.farTo }[t.now];
     if (!to) return steps();
-    if (t.now !== 'far') t.walk.state.keys.add('KeyW');
+    if (!['far', 'lane'].includes(t.now)) t.walk.state.keys.add('KeyW');
     t.turns(...to, 0.02);
   };
 }
