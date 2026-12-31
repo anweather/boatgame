@@ -126,6 +126,77 @@ public class WhoseEveningTests
         Are(home.Had(1, Sits.Between), EveningOf.Boat);
     }
 
+    const int ThirdDay = 2;
+
+    static LastBoatHome Neths(int seed, bool his) => LastBoatHome.Of(Evenings.Village(seed, ThirdDay), new LastBoatSaid(), null, his);
+
+    static LiveNow Neth(HomeVillageAlive of, float hour) => of.life.Now(of.life.people[HomeCast.Neth], of.SecondsAt(hour));
+
+    static void Goes(LastBoatHome home, EveningOf whose, float from, float comes, float to)
+    {
+        var alive = home.alive;
+        var hens = new HensOutSaid();
+        var along = PassengerTold.Fresh();
+        var one = along.all[PassengerWords.Keo];
+        double zero = World0 - alive.SecondsAt(0f), begins = zero + alive.SecondsAt(comes);
+        for (float t = alive.SecondsAt(from); t < alive.SecondsAt(to); t += LastBoat.Tick)
+        {
+            double world = zero + t;
+            if (whose == EveningOf.Hens && world >= begins && hens.evening == HensEvening.Not) (hens.evening, hens.day, hens.since) = (HensEvening.Out, alive.day, begins);
+            if (whose == EveningOf.Ashore && world >= begins && one.cameOn != alive.day) (one.at, one.since, one.shore, one.cameOn) = (PassengerIs.Stays, begins, PassengerShores.Home, alive.day);
+            home.NotTonight(world, t, WhoseEvening.OthersSince(alive.day, alive.HourAt(t), 1.0 / alive.secondsAnHour, world, hens, home.rule.said, along));
+            home.Step(world, t);
+        }
+    }
+
+    [Test]
+    public void OnTheHensEveningOldNethIsAtTheFireAsEver([Values(1, 2, 3, 4, 5, 9)] int seed)
+    {
+        var usual = Evenings.Village(seed, ThirdDay);
+        Assert.AreEqual("fire", Neth(usual, 18.8f).stay.post.place);
+        var home = Neths(seed, false);
+        Goes(home, EveningOf.Hens, 17.5f, HensOut.From + 0.07f, 21f);
+        for (float hour = 13f; hour < 23.9f; hour += 0.1f) Assert.Less((Neth(home.alive, hour).at - Neth(usual, hour).at).magnitude, 0.01f, $"at {hour:0.0} h");
+    }
+
+    [Test]
+    public void OnAnEveningSomebodyComesAshoreOldNethComesInAndDoesAsEver([Values(1, 2, 3, 4, 5, 9)] int seed)
+    {
+        const float Lands = 18.1f, In = 20.2f;
+        var usual = Evenings.Village(seed, ThirdDay);
+        LastBoatHome home = Neths(seed, true), late = Neths(seed, true);
+        Assert.IsFalse(Neth(home.alive, Lands).seen, "his turn, and he is out");
+        Goes(home, EveningOf.Ashore, 17.5f, Lands, 21f);
+        Goes(late, EveningOf.Ashore, 20f, Lands, 21f);
+        Assert.IsTrue(home.CameInEarly && Neth(home.alive, Lands + 0.2f).seen);
+        for (float hour = In; hour < 23.9f; hour += 0.1f)
+        {
+            Assert.Less((Neth(home.alive, hour).at - Neth(usual, hour).at).magnitude, 0.01f, $"at {hour:0.0} h");
+            Assert.Less((Neth(home.alive, hour).at - Neth(late.alive, hour).at).magnitude, 0.01f, "a friend who came late sees him there too");
+        }
+    }
+
+    [Test]
+    public void WhoseTurnItIsSaysWhenHeGoesOutAndByDayNobodyCallsHimIn()
+    {
+        Assert.IsFalse(WhoseEvening.Boats(ThirdDay, new HensOutSaid(), new LastBoatSaid()));
+        Assert.IsTrue(WhoseEvening.Boats(ThirdDay, new HensOutSaid { evening = HensEvening.Over, day = 1, brought = 3 }, new LastBoatSaid()));
+        Assert.IsFalse(WhoseEvening.Boats(ThirdDay, new HensOutSaid { evening = HensEvening.Out, day = ThirdDay }, new LastBoatSaid()), "opened again while the hens are out");
+        Assert.IsTrue(WhoseEvening.Boats(ThirdDay, null, new LastBoatSaid()));
+        var home = Neths(1, true);
+        var along = PassengerTold.Fresh();
+        var one = along.all[PassengerWords.Keo];
+        (one.at, one.since, one.shore, one.cameOn) = (PassengerIs.ComesAshore, World0, PassengerShores.Home, ThirdDay);
+        Assert.IsNull(WhoseEvening.OthersSince(ThirdDay, 15f, 1.0 / home.alive.secondsAnHour, World0, null, home.rule.said, along));
+        home.NotTonight(World0, home.alive.SecondsAt(20f), null);
+        Assert.IsFalse(home.CameInEarly || Neth(home.alive, 20f).seen);
+        home.NotTonight(World0, home.alive.SecondsAt(LastBoat.Latest + 0.1f), null);
+        Assert.IsTrue(home.CameInEarly, "nobody's evening in the end");
+        var slips = Neths(1, false);
+        Assert.IsFalse(slips.MayBeLate(slips.alive.SecondsAt(LastBoatHome.SlipsOff + 0.1f)), "still on his way down");
+        Assert.IsTrue(slips.MayBeLate(slips.alive.SecondsAt(LastBoat.Latest - 0.8f)), $"gone at {slips.alive.HourAt(slips.alive.life.people[HomeCast.Neth].stays[^1].to):0.0} h: where the hens have not come he is out while he may still be late");
+    }
+
     [Test]
     public void TheTwoAtTheDockAreAtTheFireBeforeTheHensAreOutAndNobodyAsksAlongThatLate()
     {

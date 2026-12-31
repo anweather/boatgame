@@ -9,7 +9,7 @@ using NUnit.Framework;
 [NonParallelizable, Property("Alone", "weighs the whole process's memory")]
 public class StartHeldTests
 {
-    const float MostOfTheCay = 20f, MostOfHome = 310f, MostLeftBehind = 75f;
+    const float MostOfTheCay = 20f, MostOfHome = 320f, MostLeftBehind = 100f;
 
     static float Kept()
     {

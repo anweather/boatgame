@@ -142,6 +142,7 @@ public sealed class VillageRain : VillageLaying
         var task = village.RainTasks.Find(x => x.who == p.index);
         var now = p.StayAt(sees);
         if (day.Exists(x => x.rides && x.to > s.drops - 5f && x.from < s.to + 20f)) return;
+        if (village.KeepsTheClock(p.index) && (OverTheWater(day, sees) || day.Exists(x => x.rides && x.from > sees && x.from < s.to + 2f + Lingers + LooksFor + NeedsToTheRaft(village.DoorOf(p.index), x)))) return;
         if (now == null && !day.Exists(x => x.from > sees && x.from < s.to + 2f) && (task == null || !village.Awake(p.index, sees))) return;
         bool dry = now is { Walks: false } && (now.post.roofed || Under(now.post.at));
         if (dry && task == null && now.to > s.to + 4f) return;

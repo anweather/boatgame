@@ -18,7 +18,7 @@ public class VillageOverADayTests
         ["a way over a terrace wall with no steps"] = 1,
     };
 
-    static readonly int[] onceWrong = { 1, 9, 36, 37, 56, 89, 115, 123, 171, 200, 234, 295 };
+    static readonly int[] onceWrong = { 1, 6, 9, 10, 11, 36, 37, 56, 89, 115, 123, 171, 200, 234, 295 };
 
     [Test]
     public void TheWorldsThatWereWrongInEachWayStandWell() =>
@@ -47,6 +47,10 @@ public class VillageOverADayTests
         Assert.IsEmpty(more);
     }
 
+    [Test]
+    public void WhereSomebodyWentOverABankOrThroughAHouseTheyGoRound() =>
+        Assert.IsEmpty(new[] { (2, 536936368L), (18, 537591888L), (20, 538509328L) }.AsParallel().SelectMany(p => PlacesOverADay.Islands(p.Item1, 1, p.Item2).faults.Select(f => $"world {p.Item1}: {f}")).ToList());
+
     [Test, Category("Long")]
     public void TheMadeIslandsPlacesOverADay()
     {
@@ -68,6 +72,12 @@ public class VillageOverADayTests
         }
         Assert.IsEmpty(more);
     }
+
+    static readonly int[] onceThroughTheSea = { 66, 73, 201, 213, 250, 252 };
+
+    [Test]
+    public void TheGleanersOfTheNearVillageComeAndGoByTheirRaftInAnyRain() =>
+        Assert.IsEmpty(onceThroughTheSea.AsParallel().SelectMany(n => OtherVillagesOverADay.Near(n).Select(f => $"day {n}: {f}")).ToList());
 
     [Test, Category("Long")]
     public void TheNearVillageOnThreeHundredDays() => OthersOverADay(OtherVillagesOverADay.Near, 0);
@@ -95,7 +105,7 @@ public class VillageOverADayTests
 
     const int IslandWorlds = 40;
 
-    static readonly Dictionary<string, int> knownOnIslands = new() { ["a way off the ground"] = 22, ["a way over a bank's face"] = 28, ["a way through a house"] = 7 };
+    static readonly Dictionary<string, int> knownOnIslands = new() { ["a way off the ground"] = 2, ["a way over a bank's face"] = 7, ["a way through a house"] = 3 };
 
     [Test, Category("Long")]
     public void TheNineCitiesPeopleOverADay()

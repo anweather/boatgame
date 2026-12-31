@@ -13,7 +13,7 @@ public static class PlacesOverADay
 
     static Vector2 Flat(Vector3 p) => new(p.x, p.z);
 
-    public static (List<DayFault> faults, int looked) Islands(int seed, int most)
+    public static (List<DayFault> faults, int looked) Islands(int seed, int most, long? one = null)
     {
         var found = new List<DayFault>();
         int looked = 0;
@@ -22,7 +22,7 @@ public static class PlacesOverADay
         var sites = WorldSites.Make(seed, placed);
         var home = world.Home(seed).centre;
         var source = MadeIslands.Use(world);
-        foreach (var kind in placed.Where(p => !sites.cityKeys.Contains(p.key)).Where(p => Only == null || Only.Contains(p.key.ToString())).GroupBy(p => p.recipe.biome.id).OrderBy(g => g.Key))
+        foreach (var kind in placed.Where(p => !sites.cityKeys.Contains(p.key)).Where(p => one == null ? Only == null || Only.Contains(p.key.ToString()) : p.key == one).GroupBy(p => p.recipe.biome.id).OrderBy(g => g.Key))
         {
             int here = 0;
             foreach (var p in kind.OrderBy(o => World.Distance(o.centre, home)).Take(most * 3))

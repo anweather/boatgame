@@ -288,6 +288,7 @@ public class VillagePeople : MonoBehaviour
         var sky = Weather?.Invoke(day);
         bool talks = Talks, home = IsHome, keeps = KeepsAnimals;
         var (acts, late) = (Acts, home && LastBoatSwitch.On ? LastBoatInPlay.Standing : null);
+        bool his = late != null && WhoseEvening.Boats(day, late);
         var pace = Pace.Settings;
         laidFor = new DayAsked(day, stamp, pace);
         var (behind, shift) = (BehindNow = SlowSun.Now.behind, ShiftNow = SkyInScene.Handed.HourShift);
@@ -310,7 +311,7 @@ public class VillagePeople : MonoBehaviour
         {
             var o = Folk();
             if (o.alive is HomeVillageAlive village) o.apart.left.AddRange(village.apart.left);
-            if (late != null && o.alive is HomeVillageAlive at) o.lastBoat = o.apart.Try("the last boat", () => LastBoatHome.Of(at, late));
+            if (late != null && o.alive is HomeVillageAlive at) o.lastBoat = o.apart.Try("the last boat", () => LastBoatHome.Of(at, late, null, his));
             if (!keeps) return o;
             o.herd = o.apart.Try("the animals", () => Keeps(o.alive, day));
             if (o.herd is VillageBeasts beasts) o.apart.left.AddRange(beasts.apart.left);

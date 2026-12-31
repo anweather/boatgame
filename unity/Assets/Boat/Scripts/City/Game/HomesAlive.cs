@@ -159,6 +159,21 @@ public sealed class HomesAlive : LiveVillage
 
     static string Going(HomesOne r, bool after) => after || r.age < 0 ? "walking" : r.what switch { "the well" => "a jar on the head, going", "a peat stack" => "carrying a basket", "a boat being made" => "carrying a log", _ => "walking" };
 
+    const float LeavesTheGround = 0.2f;
+    const int Finest = 3;
+
+    void OnTheGround(List<Vector3> path, Vector3 to, int finer)
+    {
+        var from = path[path.Count - 1];
+        var half = Flat(from + to) * 0.5f - at;
+        if (finer > 0 && Put(half, Local(half)) is var middle && Mathf.Abs(middle.y - (from.y + to.y) * 0.5f) > LeavesTheGround)
+        {
+            OnTheGround(path, middle, finer - 1);
+            OnTheGround(path, to, finer - 1);
+        }
+        else path.Add(to);
+    }
+
     LiveStay Along(IReadOnlyList<Vector2> line, float begins, float pace, string going)
     {
         var path = new List<Vector3> { Put(line[0], Local(line[0])) };
@@ -168,7 +183,7 @@ public sealed class HomesAlive : LiveVillage
             for (int k = 1; k <= parts; k++)
             {
                 var p = Vector2.Lerp(line[i - 1], line[i], (float)k / parts);
-                path.Add(Put(p, Local(p)));
+                OnTheGround(path, Put(p, Local(p)), Finest);
             }
         }
         var along = new float[path.Count];
