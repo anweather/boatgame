@@ -116,6 +116,8 @@ public sealed partial class MadeGround : IWorkedLand
 
     public System.Func<Vector2, float, Vector2> Edges => SeaFace.Is(shape.recipe) && shape.beds.byTheMetre && shape.beds.planned ? shape.beds.OntoAnEdge : null;
 
+    public bool StreetWithin(Vector2 local, float away) => shape.beds.StreetNear(local, away);
+
     public List<FineArea> Fine(Vector2 centre)
     {
         var areas = new List<FineArea>();

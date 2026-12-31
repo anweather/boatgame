@@ -134,6 +134,9 @@ public sealed partial class GroundStep : RaisingStep
         var g = island.Of<Made>();
         var areas = laying?.Result;
         if (!BrokenCliffsStep.On && IsleFileGround.WornUnder(made) is { } worn) (areas ??= new List<FineArea>()).AddRange(worn.Scarps(plan.centre, step));
+        var cliffHole = CliffsStep.Hole(island);
+        var brokenHole = cliffHole == null ? BrokenCliffsStep.Hole(island) : null;
+        SkinOffTheRock.GivesWay(areas, WorkedOf(plan), plan, step, island.Of<BrokenCliffsStep.Made>().rock);
         g.skin = areas != null && areas.Count > 0 ? FineGround.Of(areas, island.heights, k => island.colors[k], n, step, plan.half, plan.centre, plan.DrawnFine, WorkedOf(plan)?.Edges) : null;
         if (g.skin != null && !g.skin.Any) g.skin = null;
         if (UnderfootLook.On && made == null) g.bare = UnderfootBare.Of(plan, GroundLookStep.Worked(plan, island.Of<GroundLookStep.Made>()).Any);
@@ -142,8 +145,6 @@ public sealed partial class GroundStep : RaisingStep
         if (made != null) SkinLooked(g, made);
         island.fine = g.skin;
         System.Func<int, int, bool> fineHole = g.skin == null ? null : g.skin.Holds;
-        var cliffHole = CliffsStep.Hole(island);
-        var brokenHole = cliffHole == null ? BrokenCliffsStep.Hole(island) : null;
         cliffHole ??= brokenHole;
         System.Func<int, int, bool> hole = cliffHole == null ? fineHole : fineHole == null ? cliffHole : (i, j) => fineHole(i, j) || cliffHole(i, j);
         if (GroundOpeningsStep.Hole(island) is { } opened) hole = hole is { } others ? (i, j) => others(i, j) || opened(i, j) : opened;
@@ -198,6 +199,8 @@ public sealed partial class GroundStep : RaisingStep
         var layers = LowWork.Run(() => GroundKept.Layers(island.Kept, () => GroundLayers.Make(island.heights, n, step, plan.half, GroundLayers.WeatherFrom(island.worldSeed), plan.seed, plan.AnchorShift, GrownGroundLook.WetOf(plan))));
         var g = island.Of<Made>();
         var bare = new GroundPoints(island, null);
+        var brokenHole = BrokenCliffsStep.Hole(island);
+        SkinOffTheRock.GivesWay(laying, WorkedOf(plan), plan, step, island.Of<BrokenCliffsStep.Made>().rock);
         g.skin = laying != null && laying.Count > 0 ? FineGround.Of(laying, island.heights, FineGround.AskedOnce(bare.ColourAt), n, step, plan.half, plan.centre, plan.DrawnFine, WorkedOf(plan)?.Edges) : null;
         if (g.skin != null && !g.skin.Any) g.skin = null;
         var streamed = GravelFine.CellsOf(island.Of<UnderfootStep.Made>().gravel = UnderfootLook.On ? GravelFine.On(plan.made, island.heights, n, step, plan.half) : null);
@@ -205,7 +208,7 @@ public sealed partial class GroundStep : RaisingStep
         if (plan.made != null) SkinLooked(g, plan.made);
         g.skinSquares = cutting?.Result;
         island.fine = g.skin;
-        System.Func<int, int, bool> fineHole = g.skin == null ? null : g.skin.Holds, brokenHole = BrokenCliffsStep.Hole(island);
+        System.Func<int, int, bool> fineHole = g.skin == null ? null : g.skin.Holds;
         int squares = DrawnGround.Across(n);
         g.points = new GroundPoints(island, brokenHole == null ? fineHole : fineHole == null ? brokenHole : (i, j) => fineHole(i, j) || brokenHole(i, j), new ThinnedKept(island.Kept, squares * squares));
         island.layers = layers.Result;

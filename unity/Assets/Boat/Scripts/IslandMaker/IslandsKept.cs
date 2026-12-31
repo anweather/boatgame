@@ -15,6 +15,7 @@ public static class IslandsKept
 
     static (string own, string shipped) folders;
     static string fingerprint;
+    static long most = MostBytes;
     static readonly object gate = new();
     static int read, made, refused;
 
@@ -28,6 +29,12 @@ public static class IslandsKept
     {
         get { lock (gate) return folders.shipped; }
         set { lock (gate) folders.shipped = value; }
+    }
+
+    public static long Most
+    {
+        get { lock (gate) return most; }
+        set { lock (gate) most = value; }
     }
 
     public static string Fingerprint
@@ -216,7 +223,7 @@ public static class IslandsKept
             File.WriteAllBytes(temp, bytes);
             if (File.Exists(path)) File.Delete(temp);
             else File.Move(temp, path);
-            RockKept.LetTheOldestGo(dir, Extension, MostBytes);
+            RockKept.LetTheOldestGo(dir, Extension, Most);
         }
         catch (Exception e)
         {

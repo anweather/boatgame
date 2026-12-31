@@ -1,4 +1,4 @@
-// The island cache for the core's tests and tools (T124): kept under the repository's ignored .cache/islands, its fingerprint the hash of the source files of the island maker's assembly and of every assembly it references, read from their .asmdef files and followed through theirs (B468), with core/UnityMath, so a change to any of them makes every island again and a change anywhere else keeps them.
+// The island cache for the core's tests and tools (T124): kept under the repository's ignored .cache/islands, its fingerprint the hash of the source files of the island maker's assembly and of every assembly it references, read from their .asmdef files and followed through theirs (B468), with core/UnityMath, so a change to any of them makes every island again and a change anywhere else keeps them. It may grow to Most, not to the game's own share: the tests ask for the islands of hundreds of worlds, and a full cache threw each out before it was asked for again (671).
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -32,6 +32,8 @@ public static class IslandsKeptInTheCore
         sources.Add(UnityMath);
         return sources;
     }
+
+    public const long Most = 4L << 30;
 
     static bool used;
     static readonly object gate = new();
@@ -77,6 +79,7 @@ public static class IslandsKeptInTheCore
             used = true;
             var root = Root();
             if (root == null) return;
+            IslandsKept.Most = Most;
             IslandsKept.Fingerprint = FingerprintOf(root);
             IslandsKept.Folder = Path.Combine(root, ".cache", "islands");
         }

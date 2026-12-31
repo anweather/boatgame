@@ -2548,8 +2548,10 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)SeaLook/Measure.cs"               Module="sea" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)SeaLook/Program.cs"               Module="sea" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)SeaLook/StormSea.cs"              Module="sea" />
+    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/BreakersSideBySide.cs"      Module="sea" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/CrossingSea.cs"             Module="sea" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/SeaWavesSideBySide.cs"      Module="sea" />
+    <GameModuleFile Include="$(MSBuildThisFileDirectory)World/SeaWavesSixteen.cs"         Module="sea" />
     <GameModuleFile Include="$(Game)Sea/AirLooks.cs"                                      Module="sea" />
     <GameModuleFile Include="$(Game)Sea/BeachLook.cs"                                     Module="sea" />
     <GameModuleFile Include="$(Game)Sea/Breakers.cs"                                      Module="sea" />
@@ -2832,6 +2834,7 @@
     <GameModuleFile Include="$(Game)Land/Raising/RockCorner.cs"                           Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/RocksStepMade.cs"                        Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/RunningSandStepMade.cs"                  Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/SkinOffTheRock.cs"                       Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/SkyOpenStepMade.cs"                      Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/StemAirStepMade.cs"                      Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/StepsSharedOut.cs"                       Module="land" />

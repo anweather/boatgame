@@ -1546,6 +1546,7 @@ Land/RaftBuilding.cs
 Land/Raising/GroundPoints.cs
 Land/Raising/LandComing.cs
 Land/Raising/RockCorner.cs
+Land/Raising/SkinOffTheRock.cs
 Land/Raising/StepsSharedOut.cs
 Land/Raising/StreetsOverRock.cs
 Land/RiverBankShape.cs

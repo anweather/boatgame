@@ -20,7 +20,7 @@ public static class HeldTowns
         var a = HeldIsland.Asked(island, $"world {world}, the city {kind}", cell);
         var shape = ((MadeGround)found[0].made).shape;
         var plan = IslandMaker.Settle(shape, sites.GrantOf(placed), sites.OrderOf(placed)).city;
-        float Ground(Vector2 p) => Mathf.Max(BeachPlants.GroundAt(island.heights, island.n, island.step, found[0].half, p), shape.banks.Masonry(p));
+        float Ground(Vector2 p) => Mathf.Max(found[0].Height(found[0].centre + p), shape.banks.Masonry(p));
         Lay(a, plan, shape, Ground);
         Vector2 lo = plan.quayEnd, hi = plan.quayEnd;
         foreach (var p in plan.plots.Select(p => p.at).Concat(plan.streets.SelectMany(s => s.way.points.Select(q => new Vector2(q.x, q.z)))).Concat(plan.waterfront.SelectMany(e => e.line)).Concat(plan.ships == null ? Array.Empty<Vector2>() : a.solids.Where(s => s.name.StartsWith("ship") && s.triangles.Count > 0).SelectMany(s => new[] { s.triangles[0], s.triangles[^1] }).Select(q => new Vector2(q.x, q.z)))) (lo, hi) = (Vector2.Min(lo, p), Vector2.Max(hi, p));

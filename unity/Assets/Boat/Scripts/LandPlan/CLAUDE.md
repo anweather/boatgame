@@ -226,6 +226,8 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   lip (`PathStones.Root`), laid with the paths' stones (`PathStonesStep`), which stand on the skin where it holds
   (`HeightAt`), not the grid. The land draws it (`GroundStep`, "Ground, fine", its own collider) and the grass grows on it
   (`GrassPlan.Builder`). Tests `core/Tests.Landplan/FineGroundTests`, `core/Tests.Integration.Islands/HomeFineGroundTests`.
+  Where broken rock is cut over a metre under it, a square of it with no street in it or by it is left to the rock (`Land/Raising/SkinOffTheRock`):
+  it hung in the air, up to 10 m clear of the cliff. **Gotcha:** the grid is not there under the skin; whoever asks what feet stand on asks the skin (`HeldIsland.Skin`).
 - `GroundLayers`, `PalmPlan`, `LandLook`: the ground's layers, a palm, and where the ground is sand, grass or bare, as
   numbers the land's and the plants' drawing read.
 - `WeatherSteering`: the way the world's weather drifts (`WeatherCells.Steering` calls it), so an island's weather side
