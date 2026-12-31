@@ -24,7 +24,7 @@ export class Minds {
     if (!m) return this.purse.count('unsound'), null;
     if (m.why === 'words' && (isRude(m.words) || asksMachine(m.words))) return null;
     const person = this.world.people.get(m.who), tier = tierOf({ base: person.tier, spoken: m.spoken, aboard: m.comes || m.afloat, sinks: this.purse.sinks() }), depth = Depth[tier];
-    if (!thinksNow(tier, { why: m.why })) return null;
+    if (!thinksNow(tier, { why: m.why, spoken: m.spoken })) return null;
     const stays = stands(this.world, m.who, tier), text = nowOf(m, this.world, tier), kept = tokensOf(stays.join('').length), fresh = tokensOf(text.length), pays = this.purse.takes(priceOf(depth.model, { kept, fresh, out: depth.out }) * 2, { party, address });
     if (!pays) return null;
     const began = performance.now(), stop = new AbortController(), within = m.spoken || m.why === 'happened' ? this.within : this.patient, late = setTimeout(() => stop.abort(new Error('late')), within);

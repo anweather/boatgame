@@ -5,6 +5,7 @@ import { join } from 'node:path';
 
 export const Prices = JSON.parse(readFileSync(new URL('prices.json', import.meta.url), 'utf8'));
 export const Purses = { month: 50, day: 4, party: 0.5, address: 1 }, PerToken = 3.3, Low = 0.25, Scarce = 0.08;
+export const limitsIn = (from = process.env) => Object.fromEntries(['month', 'day', 'party', 'address'].filter((k) => from[`MINDS_${k.toUpperCase()}`] && Number(from[`MINDS_${k.toUpperCase()}`]) >= 0).map((k) => [k, Number(from[`MINDS_${k.toUpperCase()}`])]));
 const Slow = 5, dayOf = (now) => new Date(now).toISOString().slice(0, 10);
 export const tokensOf = (letters) => Math.ceil(letters / PerToken);
 

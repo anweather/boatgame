@@ -3,14 +3,14 @@ export const Deeds = ['walk', 'look', 'point', 'take', 'give', 'haul', 'row', 's
 export const Does = ['say', 'come', 'stay', 'haul', 'give', 'sit', 'row', 'point', 'leave'];
 export const Words = 12, Letters = 90, Label = 34, Typed = 200;
 const Never = /\b(assistant|language model|chatbot|as an? ai|claude|anthropic|openai|gpt|prompt|quests?|side quest|level up|xp|hit ?points|game master|npc|happy to help|glad to help|how can i (help|assist)|feel free|certainly|absolutely|great question|sorry to hear|password|https?|www)\b|[<>{}[\]@#*_=\\|]|\d{3,}/i;
-const Beside = { come: 'Come with me.', stay: 'Wait here.', leave: 'Not now.', sit: 'Sit down here', row: 'You steer.', haul: { mast: 'Take an end', line: 'Haul the line' }, give: 'Give it away', point: 'Look there!' };
+const Beside = { come: 'Come with me.', stay: 'Wait here.', leave: 'Not now.', sit: 'Sit down here', row: 'You steer.', haul: { mast: 'Take an end', line: 'Haul the line' }, give: { coconut: 'Give the coconut', driftwood: 'Give the driftwood' }, point: { home: 'Point at the smoke', caps: 'Point at the red caps', cay: 'Point at the cay', mast: 'Point at the mast', line: 'Point at the line', raft: 'Point at the raft', dock: 'Point at the dock', sea: 'Point out to sea', seat: 'Point at the seat' } };
 
 export const wordsIn = (text) => text.split(/\s+/).filter(Boolean).length;
 export const cleaned = (text, most) => String(text ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, ' ').replace(/[\u2013\u2014]/g, ', ').replace(/\s+/g, ' ').trim().slice(0, most);
 const same = (all, deed, thing) => all.some((d) => d.deed === deed && d.with === thing);
 
 export function dealt(m, world) {
-  const out = [], put = (deed, thing, told) => out.push({ deed, with: thing, told }), crew = m.is === 'crew';
+  const out = [], stays = m.busy && !m.spoken && ['idle', 'happened'].includes(m.why) && m.what !== 'company', put = (deed, thing, told) => (stays && ['walk', 'sit', 'come', 'stay', 'row', 'haul'].includes(deed) ? 0 : out.push({ deed, with: thing, told })), crew = m.is === 'crew';
   put('nothing', '', 'nothing: go on with what you do');
   put('say', '', 'only say something');
   put('look', 'you', 'look at the player');
@@ -64,7 +64,7 @@ export function after(m, { deed, with: thing }) {
 export function defaultLabel({ do: does, with: thing }) {
   if (does === 'row' && thing === 'back') return 'I steer again.';
   const l = Beside[does];
-  return typeof l === 'string' ? l : (l?.[thing] ?? 'Hm.');
+  return typeof l === 'string' ? l : (l?.[thing] ?? 'Look there!');
 }
 
 export const fits = (text, most = Letters, words = Words) => typeof text === 'string' && text.length <= most && wordsIn(text) <= words && !Never.test(text);
@@ -74,8 +74,7 @@ export function threeOf(offers, may) {
   const put = (o) => out.length < 3 && !has(o) && out.push(o);
   for (const o of Array.isArray(offers) ? offers : []) {
     if (!o || typeof o !== 'object' || !Does.includes(o.do) || o.do === 'leave' || !can(o) || out.length >= 2) continue;
-    const say = cleaned(o.say, Label + 8);
-    put({ do: o.do, with: String(o.with ?? '').slice(0, 24), say: fits(say, Label + 8, 8) && say.length > 1 ? say : defaultLabel(o) });
+    put({ do: o.do, with: String(o.with ?? '').slice(0, 24), say: o.do === 'say' ? cleaned(o.say, Label + 8) : defaultLabel(o) });
   }
   const deed = may.find((x) => x.do !== 'leave' && !has(x));
   if (deed && !out.some((o) => o.do !== 'say')) {

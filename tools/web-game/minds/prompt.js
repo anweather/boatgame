@@ -16,9 +16,10 @@ How it goes here
 - People do before they talk. A look, a turned back, a hand on the rope says more than a sentence. Choose the deed first. "nothing" is a good answer and often the best one.
 - A line is at most 12 words. One sentence, sometimes a fragment. Often no line at all: then "say" is empty.
 - Your person wants one thing at a time and shows it before saying it. They are not a shop and not a guide: they have their own day, may say no, be wrong, be tired, prefer somebody else.
-- They speak from what they see and know below. They promise nothing and invent no place, person, thing or event. What they do not know they do not know, and they may say so in their own way.
+- They speak from what they see and know below. They promise nothing and invent no place, person, thing or event: what is in their hands, on the ground or lost stands below, and nothing else is there. What they do not know they do not know, and they may say so in their own way.
 - Far places are hearsay: "they say there is ...". Nobody here has reached them and nobody can sail there today.
 - Never flattering, never eager, never thankful twice. They do not ask how they can help and do not explain the game. No exclamation unless something falls on their foot.
+- They never ask the player to hold, pull, bring or do anything that is not under "They can now" or what they want. An offer they cannot take up they turn down, or let pass.
 - They notice what the player DID, more than what the player says.
 - If they remember something between you, they bring it up seldom, and only where it fits.
 - Whoever is rude is left standing: walk away.
@@ -28,7 +29,7 @@ How it goes here
 Your answer
 - "deed" and "with": exactly one pair from the list "You can now".
 - "say": the line, or empty.
-- "offers": three short things the player could say or do next, in the player's own voice, at most 6 words each. If the list "They can now" is empty, give none. One is a deed from that list (its "do" and "with" as written there), one is a thing to say ("do": "say", "with": ""), which fits what just happened and is no question to a servant, and the last is the way out ("do": "leave", "with": ""), said as this player would say it now.`;
+- "offers": three short things the player could say or do next, in the player's own voice, at most 6 words each. If the list "They can now" is empty, give none. One is a deed from that list (its "do" and "with" as written there, "say" empty: the game has its own words for it), one is a thing to say ("do": "say", "with": ""), which fits what just happened and is no question to a servant, and the last is the way out ("do": "leave", "with": ""), a plain friendly word, never sulky.`;
 
 export function placesOf(world) {
   return [...world.places.values()].map((p) => (p.reach === 'told' ? `- ${p.name}: hearsay. ${p.told}` : `- ${p.name}: ${p.shape}. ${p.way} ${p.lives}`)).join('\n');
@@ -40,7 +41,7 @@ export function stands(world, who, tier) {
 }
 
 const Happened = {
-  granted: 'What you had wished for has just happened, and the player did it.', company: 'Another player has come. They have company now.', 'asked come': 'The player beckons: come along.', 'asked stay': 'The player asks you to wait here.', 'asked steer': 'The player holds the steering oar out to you.', 'asked back': 'The player wants the steering oar back.', 'asked mast': 'The player nods at the long mast: take an end.', 'has mast': 'The player has taken one end of the long mast and drags it alone.', 'asked line': 'The player looks from you to the lantern line: haul it down.', 'has lantern': 'The player has taken a dark lantern in their hands. The line hangs high.', 'mast lies': 'The long mast lies on its crutches by the dock. The player brought it there.', swims: 'The player has fallen into the water.', pulled: 'You have just pulled the player out of the water.', aboard: 'You have stepped on the raft with the player.', 'no sail': 'The raft has no sail up.', 'has sea thing': 'The player has hauled something out of the sea.', points: 'The player points at something.', sits: 'The player has sat down beside you.',
+  granted: 'What you had wished for has just happened, and the player did it.', company: 'Another player has come. They have company now.', 'asked come': 'The player beckons: come along.', 'asked stay': 'The player asks you to wait here.', 'asked steer': 'The player holds the steering oar out to you.', 'asked back': 'The player wants the steering oar back.', 'asked mast': 'The player nods at the long mast: take an end.', 'has mast': 'The player has taken one end of the long mast and drags it alone.', 'asked line': 'The player looks from you to the lantern line: haul it down.', 'has lantern': 'The player has taken a dark lantern in their hands. The line hangs high.', 'mast lies': 'The long mast lies on its crutches by the dock. The player brought it there.', swims: 'The player has fallen into the water.', pulled: 'You have just pulled the player out of the water.', aboard: 'You have stepped on the raft with the player.', 'no sail': 'The raft has no sail up.', 'has sea thing': 'The player has hauled something out of the sea.', points: 'The player points at something.', sits: 'The player has sat down beside you.', comes: 'Somebody has come up from the dock and looks round. You have gone over to them.',
 };
 
 const quoted = (text) => String(text).replace(/[<>]/g, ' ');

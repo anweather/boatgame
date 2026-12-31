@@ -85,4 +85,5 @@ button, input, textarea { font: inherit; }
 #first-minds { margin: 12px auto 0; max-width: 340px; font-size: 14px; line-height: 1.35; color: #f3ead9; opacity: 0.92; }
 @media (max-height: 480px) { #first-minds { margin-top: 6px; font-size: 13px; } #offers button { min-height: 40px; font-size: 16px; } }
 @media (max-height: 300px) { #first-minds { display: none; } }
+.beside #ring { opacity: 0.25; }
 .beside #has-right, .beside #legs, .beside #hint { visibility: hidden; }

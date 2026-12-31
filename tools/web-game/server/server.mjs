@@ -2,13 +2,13 @@
 import { doorIn } from './doors.mjs';
 import { Hears, secretIn } from './hears.mjs';
 import { Minds } from './minds.mjs';
-import { Purse } from './purse.mjs';
+import { limitsIn, Purse } from './purse.mjs';
 import { listed, RoomServer } from './room-server.mjs';
 
 const { PORT = '8090', HOST = '127.0.0.1', ORIGINS = '', BEHIND_PROXY = '', HEARD = '', HEARS = '1', MINDS = '1', MINDS_OWNER = '' } = process.env;
 const says = (what) => console.log(JSON.stringify({ at: new Date().toISOString(), ...what })), secret = await secretIn(HEARD);
 const heard = HEARD && HEARS !== '0' ? new Hears(HEARD, { fails: () => server?.counts('diskFailed') }) : null;
-const limits = Object.fromEntries(['month', 'day', 'party', 'address'].map((k) => [k, Number(process.env[`MINDS_${k.toUpperCase()}`] || NaN)]).filter(([, v]) => v >= 0)), purse = new Purse({ limits, folder: HEARD || null, fails: () => server?.counts('purseFailed') }), minds = new Minds({ door: MINDS === '0' ? null : await doorIn(), purse });
+const purse = new Purse({ limits: limitsIn(), folder: HEARD || null, fails: () => server?.counts('purseFailed') }), minds = new Minds({ door: MINDS === '0' ? null : await doorIn(), purse });
 const server = new RoomServer({ mayCome: listed(ORIGINS.split(',').map((o) => o.trim()).filter(Boolean)), behindProxy: BEHIND_PROXY === '1', says, heard, secret, minds, owner: MINDS_OWNER });
 await heard?.begins();
 await purse.begins();

@@ -7,7 +7,7 @@ import { Who } from './friends.js';
 import { around, flatFar, Walker } from './walker.js';
 
 export const Key = 'of the game', Seats = { home: { at: [1320.9, 871.6], yaw: 1.9 }, caps: { at: [300.6, 131.4], yaw: 0.3 } };
-const Pace = 1.35, Runs = 3.4, Follows = 2.6, Beside = 1.7, Tells = 0.06, HoldsFor = 9, HaulsFor = 40, Boards = 2.5, LandsFrom = 21, Docks = { home: { foot: [1324, 875], within: (x) => x > 1326 }, caps: { foot: [300, 123.5], within: (_, z) => z < 118 } }, Whole = LongMast$.Long + LongMast$.InHand * 2, Level = 0.02, Spots = [[-0.55, 0.35], [0.5, 0.2], [-0.5, -0.35]], xy = ([x, z]) => ({ x, y: z }), flat = ({ x, y }) => [x, y], ends = (e) => e.flat().map((v) => Math.round((v - 1000) * 100));
+const Pace = 1.35, Runs = 3.4, Follows = 2.6, Beside = 1.7, Tells = 0.06, HoldsFor = 9, HaulsFor = 40, Boards = 2.5, LandsFrom = 21, Docks = { home: { foot: [1322.4, 872.6], within: (x) => x > 1323.4, high: 0.7 }, caps: { foot: [299.8, 134.4], within: (_, z) => z < 131, high: 1.2 } }, Whole = LongMast$.Long + LongMast$.InHand * 2, Level = 0.02, Spots = [[-0.55, 0.35], [0.5, 0.2], [-0.5, -0.35]], xy = ([x, z]) => ({ x, y: z }), flat = ({ x, y }) => [x, y], ends = (e) => e.flat().map((v) => Math.round((v - 1000) * 100));
 
 export class Hand {
   constructor(voyage, person, said, happens) {
@@ -300,14 +300,18 @@ export class Hand {
 
   via(to) {
     const { at } = this.walker, d = Docks[this.voyage.minds.keyOf(this.key)], z = to.at(-1);
-    return d && d.within(to[0], z) && !d.within(at[0], at[2]) && flatFar(at, d.foot) > 1.6 ? d.foot : to;
+    return d && d.within(to[0], z) && !(d.within(at[0], at[2]) && at[1] > d.high) && flatFar(at, d.foot) > 1.4 ? d.foot : to;
   }
 
   walks_(dt, job) {
     const { walker: w } = this;
     if (!job.there) {
+      if (job.to) job.at = [job.to()[0], job.to()[2]];
       const to = this.via(job.at);
-      if ((w.walks(to, Pace, dt, to === job.at ? (job.near ?? 0.5) : 0.8) && to === job.at) || job.for > 40) Object.assign(job, { there: true, for: 0 });
+      if ((w.walks(to, Pace, dt, to === job.at ? (job.near ?? 0.5) : 0.8) && to === job.at) || job.for > 40) {
+        Object.assign(job, { there: true, for: 0 });
+        job.then?.();
+      }
       return;
     }
     w.stands(dt);

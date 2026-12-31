@@ -84,6 +84,7 @@ export class Scripted {
     if (what === 'has sea thing') return p.wants.some((w) => w.thing === m.thing) && want?.thing === m.thing ? this.shows(want, does, want.shown) : does('look', 'you');
     if (what === 'points') return does('look', this.world.sails(m.thing) ? m.thing : 'you');
     if (what === 'sits') return does('sit', '');
+    if (what === 'comes') return does('look', 'you', picks(l.hello, 0));
     return does('nothing');
   }
 

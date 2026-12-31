@@ -465,10 +465,10 @@ class Talking {
     }, m);
   }
 
-  freely(v, text, wait = 0.2, name = nameOf(v), seen = true) {
+  freely(v, text, wait = 0.2, name = nameOf(v), seen = true, stays = 0) {
     this.makes(v, text, wait, (made) => {
       if (!made.page) return;
-      const lasts = lastsFor(text, made.seconds);
+      const lasts = Math.max(stays, lastsFor(text, made.seconds));
       this.words.says(v, made.page, lasts);
       this.under = { text, name, until: performance.now() + lasts * 1000, free: true };
     }, seen ? { free: true } : null);

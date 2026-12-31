@@ -30,7 +30,7 @@
         "shrug": ["Could be.", "Ask Ratasen. She has an answer for that."],
         "machine": "Yes. A computer plays me. The basket is all mine, though."
       },
-      "offers": { "who": "Who are you?", "why": "Why there?", "missing": "Has anybody lost something?" }
+      "offers": { "who": "Who are you?", "why": "What is over there?", "missing": "Any news here?" }
     },
     {
       "id": "sukir", "n": 16, "name": "Sukir", "place": "home", "tier": "scripted", "walks": true, "dislikes": [],
@@ -52,29 +52,29 @@
         "shrug": ["No.", "That is not a boat question."],
         "machine": "Yes. A computer plays me. It cannot plane either."
       },
-      "offers": { "who": "What are you making?", "why": "Why down there?", "missing": "Have you lost something?" }
+      "offers": { "who": "What are you making?", "why": "Why down there?", "missing": "Any news here?" }
     },
     {
       "id": "niloth", "n": 15, "name": "Niloth", "place": "home", "tier": "scripted",
-      "sheet": "Niloth stands on home's dock holding a net that somebody else should be mending. She is expecting a child and wants sour things. Quick, laughs easily, tells what she sees; bad at keeping still and at secrets, and knows it. Her sister Tamu lives in the caps and sleeps by day, so they see each other's lights and never each other. She does not say she is lonely; one notices that she keeps count of the lights over there.",
+      "sheet": "Niloth stands about on home's dock, where the net she ought to mend is not. She is expecting a child and wants sour things. Quick, laughs easily, tells what she sees; bad at keeping still and at secrets, and knows it. Her sister Tamu lives in the caps and sleeps by day, so they see each other's lights and never each other. She does not say she is lonely; one notices that she keeps count of the lights over there.",
       "wants": [
         { "id": "light", "kind": "hung", "place": "caps", "why": "My sister sleeps when I wake. A light says hello for us.", "shows": "point caps", "shown": "My sister lives under those red caps.", "asks": "Hang a lantern there for her. I shall see it.", "thanks": "I counted one more last night. That was you!", "after": "Your light still burns. I count it first." },
         { "id": "sour", "kind": "sea", "thing": "coconut", "place": "home", "why": "I would like something sour. Then something else sour.", "shows": "look sea", "shown": "Something floats out there. I can nearly taste it.", "asks": "If a coconut drifts by, think of me.", "thanks": "Not sour at all. I shall eat every bit.", "after": "I dream of that coconut." }
       ],
       "lines": {
-        "hello": ["You smell of fish. It is not your fault.", "Do not make me laugh. I am holding a net."],
-        "who": "Niloth. This net is not mine either.",
+        "hello": ["You smell of fish. It is not your fault.", "Do not make me laugh. I am supposed to be mending."],
+        "who": "Niloth. I ought to be mending a net.",
         "again": ["You again! Did you bring anything sour?", "I saw you coming. I see everything from here."],
         "laid": "All that noise for a stick!",
         "given": { "coconut": "Not sour at all. I shall eat every bit.", "driftwood": "I cannot eat that. Ask Sukir, he lost one." },
         "no": ["No, thank you.", "Not today."],
         "missing": "Sukir threw a mallet at a gull. He says it fell.",
-        "bye": ["Go on, before I drop this.", ""],
+        "bye": ["Go on, before somebody finds me a net.", ""],
         "rude": "My, that was ugly. Off my dock.",
         "shrug": ["Kal would say it was a ship.", "I could not say. I could guess loudly."],
         "machine": "Yes, a computer plays me. I still want something sour."
       },
-      "offers": { "who": "Whose net is it?", "why": "Why a lantern?", "missing": "Has anybody lost something?" }
+      "offers": { "who": "What are you doing here?", "why": "Your sister?", "missing": "Any news here?" }
     },
     {
       "id": "ratasen", "n": 3, "name": "Ratasen", "place": "home", "tier": "scripted", "dislikes": ["carried"],
@@ -96,7 +96,7 @@
         "shrug": ["Soup does not ask that.", "Ask me when it boils."],
         "machine": "Yes, child. A computer plays me. Sit anyway."
       },
-      "offers": { "who": "What are you cooking?", "why": "Is it a long wait?", "missing": "Has anybody lost something?" }
+      "offers": { "who": "What are you cooking?", "why": "Is it a long wait?", "missing": "Any news here?" }
     }
   ]
 }

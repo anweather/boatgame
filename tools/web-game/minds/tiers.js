@@ -17,9 +17,9 @@ export function tierOf({ base = 'scripted', spoken = false, aboard = false, sinc
   return below(Tiers[at], sinks);
 }
 
-export function thinksNow(tier, { why, since = Infinity, alone = false }) {
+export function thinksNow(tier, { why, spoken = false, since = Infinity, alone = false }) {
   if (alone || tier === 'scripted') return false;
-  if (['spoken', 'said', 'words', 'given'].includes(why)) return true;
+  if (spoken || ['spoken', 'said', 'words', 'given'].includes(why)) return true;
   if (tier === 'simple') return false;
   return why === 'happened' || since >= Depth[tier].every;
 }

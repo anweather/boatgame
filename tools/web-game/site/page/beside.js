@@ -1,6 +1,6 @@
 // What stands over the picture when one is beside somebody with a mind: the game's round mark on them, three short things to do or say by one's thumb and one's own words under them, and, where the town has no lettering of its own (at sea), their line by their head. Plain buttons, no window, nothing that stays when nobody is near. It is told what to show and says what was pressed.
 const Icons = {
-  meets: '<circle cx="0" cy="-5.5" r="4"/><path d="M-8.5 9C-8.5 2.5 -5 0.8 0 0.8S8.5 2.5 8.5 9"/><path class="pushes" d="M11 -12V-5M8 -8L11 -5L14 -8"/>',
+  meets: '<path d="M-11 -8.5H11V5H1L-5 11V5H-11Z"/><circle cx="-5" cy="-1.7" r="1.3" class="full"/><circle cx="0" cy="-1.7" r="1.3" class="full"/><circle cx="5" cy="-1.7" r="1.3" class="full"/>',
   gives: '<circle cx="0" cy="-5" r="4" class="full"/><path d="M-10 2Q-7 9 0 9T10 2"/>',
   do: '<path d="M-6 9V-1M-6 -1L-8 -5M-3 -1V-9M0 -1V-10M3 -1V-9M6 1V-6M-6 9H6V1"/>',
   say: '<path d="M-9 -7H9V4H-1L-5 9V4H-9Z"/>',
