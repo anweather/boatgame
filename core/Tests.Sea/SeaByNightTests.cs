@@ -68,7 +68,32 @@ public class SeaByNightTests
     public void TowardTheSunAndUnderAShutSkyOnlyDuskChangesTheWater()
     {
         string sea = Shader("Sea.shader");
-        Assert.That(sea, Does.Contain("highOpen = (1.0 - BlueShut) * (1.0 - night)").And.Contain("BlueBehind * highOpen, saturate(_Afterglow.x) * highOpen"));
+        Assert.That(sea, Does.Contain("highOpen = (1.0 - BlueShut) * (1.0 - night)").And.Contain("BlueBehind * highOpen, highDusk").And.Contain("highDusk = saturate(_Afterglow.x) * highOpen"));
         Assert.That(Shader("SeaFromHigh.hlsl"), Does.Contain("[branch] if (lit <= 0.0) return color;"));
+    }
+
+    [Test]
+    public void ByDayAndByMoonlightTheRipplesFromHighUpAreAsTheyWere()
+    {
+        string sea = Shader("Sea.shader"), high = Shader("SeaFromHigh.hlsl");
+        Assert.That(high, Does.Contain("return (1.0 - saturate(sunUp * SwellSunUp)) * (1.0 - saturate(_Night.x));"));
+        Assert.That(sea, Does.Contain("ripplesFiner = lerp(1.0, HighFiner, highLowSun * _SeaFromHigh.y)"));
+        Assert.That(sea, Does.Contain("highBroken = min(high * lerp(1.0, HighBrokenBy, highLowSun), 1.0)").And.Contain("farShare = max(farShare, highBroken * highLowSun)"));
+        Assert.That(high, Does.Contain("lerp(HighChopNear, HighChopNearLow, lowSun)").And.Contain("lowSun * _SeaFromHigh.x)"));
+    }
+
+    [Test]
+    public void ThePathUnderTheGlowIsOfTheDuskAloneAndFallsEvenlyToItsSides()
+    {
+        Assert.That(Shader("Sea.shader"), Does.Contain("[branch] if (highDusk > 0.0) highPath = highDusk * HighPath("));
+        double narrow = double.Parse(Regex.Match(Shader("SeaFromHigh.hlsl"), @"\bHighPathNarrow = ([\d.]+)").Groups[1].Value, CultureInfo.InvariantCulture);
+        double last = 1.0;
+        for (int aside = 1; aside <= 60; aside++)
+        {
+            double path = Math.Pow(Math.Cos(aside * Math.PI / 180.0), narrow);
+            Assert.That(last - path, Is.InRange(0.0, 0.03), $"{aside} degrees aside");
+            last = path;
+        }
+        Assert.That(last, Is.LessThan(0.02));
     }
 }

@@ -41,6 +41,24 @@ public class SeaFromHighTests
         }
     }
 
+    [Test]
+    public void TheMarksShrinkEvenlyWithEveryDoublingOfTheHeight()
+    {
+        float nest = SeaFromHigh.Packed(1f, 15f).y, last = nest;
+        Assert.That(nest, Is.LessThan(0.1f), "from the nest the ripples are as large as they were");
+        float first = 0f;
+        for (float up = 30f; up <= 240f; up *= 2f)
+        {
+            float climbed = SeaFromHigh.Packed(1f, up).y, step = climbed - last;
+            if (first == 0f) first = step;
+            Assert.That(step, Is.EqualTo(first).Within(1e-4f), $"{up} m");
+            last = climbed;
+        }
+        Assert.That(SeaFromHigh.Packed(1f, 250f).y, Is.EqualTo(1f));
+        Assert.That(SeaFromHigh.Packed(1f, 5000f).y, Is.EqualTo(1f));
+        Assert.That(SeaFromHigh.Packed(1f, 60f).z, Is.EqualTo(0f), "no blue air under a low eye");
+    }
+
     static (Vector4[] a, Vector4[] b, int count) Crossing(double time, double x = 0.0, double z = 0.0, int from = 12)
     {
         Vector4[] a = new Vector4[FarWaves.PickMost], b = new Vector4[FarWaves.PickMost];
