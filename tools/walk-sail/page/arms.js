@@ -48,7 +48,7 @@ export class Arms {
       }
       limb(add(palm, held, -0.03), add(add(palm, held, 0.02), over, along ? 0.05 : -0.045), 0.016, skin);
     }
-    for (const [a, b, wide, tint] of loose) limb(a, b, wide, tint, 0.6);
+    for (const [a, b, wide, tint, even = 0.6] of loose) limb(a, b, wide, tint, even);
     this.raft = raft;
   }
 

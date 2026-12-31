@@ -7,7 +7,7 @@ export const Limits = {
   states: { most: 30, each: 30 }, bytes: { most: 80000, each: 40000 }, asks: { most: 12, each: 2 }, excess: { most: 300, each: 10 },
   perAddress: { connections: 40, comes: { most: 60, each: 1 }, makes: { most: 20, each: 20 / 3600 }, tells: { most: 10, each: 10 / 3600 }, went: { most: 60, each: 0.1 } }, missCosts: 20, floodCosts: 20,
   hello: 5 * second, beat: 15 * second, quiet: 2 * second, silent: 4.5 * second, dead: 15 * second,
-  heard: 4096, told: { most: 100, each: 100 / 3600 }, went: { most: 600, each: 10 }, known: 64, sentOut: 32,
+  heard: 4096, told: { most: 100, each: 100 / 3600 }, went: { most: 600, each: 10 }, known: 64, sentOut: 32, kept: 10, keepsEach: 8 * second,
   gathers: 30, waiting: 16 * 1024, drowned: 512 * 1024, look: 250,
 };
 

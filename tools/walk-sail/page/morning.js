@@ -746,9 +746,9 @@ export class Morning {
     const { met, voyage } = this, { v } = met, at = voyage.on ? voyage.feet() : this.body.at;
     met.t += dt;
     if (!v || this.done) return;
-    this.acts(v, met.t < 2.2 ? 'nodding, standing' : met.t < 9 ? 'talking, standing' : 'standing easy', at);
-    this.ring.says(this.screen([v.figure.head[0], v.figure.head[1] + 0.35, v.figure.head[2]]), met.t > 1.6 && met.t < 9 ? (this.lost ? Line : Kept) : null);
-    if (met.t < 11) return;
+    this.acts(v, met.t < 2.2 ? 'nodding, standing' : met.t < 7 ? 'talking, standing' : met.t < 13 && this.voyage.mast ? 'pointing the way, standing' : 'standing easy', met.t > 7 && met.t < 13 && this.voyage.mast ? [this.voyage.mast.ends[0][0], 1, this.voyage.mast.ends[0][1]] : at);
+    this.ring.says(this.screen([v.figure.head[0], v.figure.head[1] + 0.35, v.figure.head[2]]), met.t > 1.6 && met.t < 7 ? (this.lost ? Line : Kept) : null);
+    if (met.t < 13) return;
     this.done = true;
     document.body.classList.remove('morning');
     v.eyes = undefined;

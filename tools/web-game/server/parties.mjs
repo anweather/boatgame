@@ -1,4 +1,4 @@
-// The parties of the web game with no socket in it: who sits in which party, in which of its rooms, and what each last said of themselves. It is told what happens and the time, and says through `tell(line, message)` (or `tell(line, null, seat, room)`: that seat's newest there, `wordOf`, when it suits) and `ends(line, why)` what the others must hear. A `line` is whatever carries words to one page; a seat outlives its line for a minute. Whoever made the party (`makes`) may put somebody out and shut the door: then only who has been there may come, and never who was put out. Nothing here is written down anywhere.
+// The parties of the web game with no socket in it: who sits in which party, in which of its rooms, and what each last said of themselves. It is told what happens and the time, and says through `tell(line, message)` (or `tell(line, null, seat, room)`: that seat's newest there, `wordOf`, when it suits) and `ends(line, why)` what the others must hear. A `line` is whatever carries words to one page; a seat outlives its line for a minute. Whoever made the party (`makes`) may put somebody out and shut the door: then only who has been there may come, and never who was put out. What two of them left in the village (`keeps`: the colours of who carried a mast to its crutches) stays as long as the party does. Nothing here is written down anywhere.
 import { createHash, randomInt } from 'node:crypto';
 
 export const Signs = '34679CDFHJKMNPQRTVWXY', CodeLong = 6;
@@ -6,6 +6,7 @@ export const isCode = (v) => typeof v === 'string' && v.length === CodeLong && [
 export const isKey = (v) => typeof v === 'string' && /^[0-9a-f]{32}$/.test(v);
 export const isPeer = (v) => typeof v === 'string' && /^[0-9a-f]{20}$/.test(v);
 export const isRoom = (v) => typeof v === 'string' && /^[a-z0-9][a-z0-9_.-]{0,47}$/.test(v);
+export const isLeft = (v) => Array.isArray(v) && v.length === 2 && v.every((n) => Number.isInteger(n) && n >= -1 && n < 8) && v[0] >= 0;
 export const newCode = () => Array.from({ length: CodeLong }, () => Signs[randomInt(Signs.length)]).join('');
 export const peerOf = (code, key) => createHash('sha256').update(`${code} ${key}`).digest('hex').slice(0, 20);
 
@@ -22,7 +23,7 @@ export class Parties {
   }
 
   opens(code, now) {
-    const party = { code, seats: new Map(), rooms: new Map(), emptySince: now, most: 0, shut: false, known: new Set(), out: new Set() };
+    const party = { code, seats: new Map(), rooms: new Map(), emptySince: now, most: 0, shut: false, known: new Set(), out: new Set(), kept: [], keptMany: 0, keptAt: -1e9 };
     this.all.set(code, party);
     return party;
   }
@@ -87,6 +88,16 @@ export class Parties {
   shuts(party, shut) {
     party.shut = shut;
     for (const s of party.seats.values()) if (s.line) this.tell(s.line, JSON.stringify({ t: 'door', shut }));
+  }
+
+  keeps(seat, who, now) {
+    const { party } = seat;
+    if (now - party.keptAt < this.limits.keepsEach) return false;
+    party.keptAt = now;
+    party.keptMany++;
+    party.kept = [...party.kept, who].slice(-this.limits.kept);
+    for (const s of party.seats.values()) if (s.line) this.tell(s.line, JSON.stringify({ t: 'kept', all: party.kept, many: party.keptMany }));
+    return true;
   }
 
   others(seat, room, does) {

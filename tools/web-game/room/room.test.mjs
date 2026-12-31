@@ -223,6 +223,20 @@ describe('the room', { concurrency: 6 }, () => {
     await until(() => third.window.partyLine.state === 'gone');
   }, { seats: 1 });
 
+  held('what one leaves is there for the others, and for who comes later', 'ours', async (w) => {
+    const one = w.page(), two = w.page(), found = [];
+    await w.town(one);
+    await w.town(two);
+    two.window.partyLine.onKept((all, many) => found.push(plain({ all, many })));
+    assert.equal(one.window.partyLine.leaves([3, 6]), true);
+    await until(() => found.at(-1)?.many === 1);
+    assert.deepEqual(found.at(-1).all, [[3, 6]]);
+    const late = w.page();
+    await w.town(late);
+    await until(() => late.window.partyLine.kept.length === 1);
+    assert.deepEqual(plain(late.window.partyLine.kept), [[3, 6]]);
+  });
+
   held('the maker puts one out and shuts the link, and it holds when the server began again', 'ours', async (w) => {
     const made = new Map([[`keeps ${w.party}`, JSON.stringify({ keeper: keeperOf(Secret, w.party) })]]), one = w.page({}, made), two = w.page(), three = w.page(), a = await w.town(one), b = await w.town(two), line = one.window.partyLine, doors = [];
     three.window.partyLine.onDoor((d) => doors.push(plain(d)));

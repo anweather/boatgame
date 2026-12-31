@@ -1,0 +1,229 @@
+// The long mast at home, for whoever has come over the sea (the game's own thing between two): it lies at the edge of the grove, and whoever takes an end drags it to its two crutches by the dock, alone or with a friend at the other end. There it stays with a ribbon round it in the colour of each who carried it, the next raft's mast, and whoever comes by the same link finds it there; another lies in the grove. What may be done is the rules' (LongMast.cs); who has which end is told by each page for itself, and where it lies by whoever had it last.
+import { Arms } from './arms.js';
+import { LongMast$ } from './crew.js';
+import { Who } from './friends.js';
+import { Ring } from './ring.js';
+
+export const Lies = [[1305.4, 849.6], [1309.2, 847.4]], Crutch = [1317, 879.4], Lie = [-0.6, 0.8], Most = 10;
+const Shows = 34, Wide = 0.05, High = 0.86, Hand = 1.18, Wood = [0.24, 0.15, 0.077], Pole = [0.3, 0.2, 0.11], Rests = 1.1, Cheers = 7, xy = ([x, z]) => ({ x, y: z }), flat = ({ x, y }) => [x, y], far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const Still = { axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+
+export const isMast = (v) => Array.isArray(v) && v.length === 7 && v.every((n) => Number.isInteger(n) && Math.abs(n) < 4e5) && v[0] >= 0 && v[1] >= 0 && v[1] <= 2 && v[2] >= 0;
+
+export class LongMast {
+  constructor(voyage, place) {
+    Object.assign(this, { voyage, place, laid: [], round: 0, ends: Lies.map((e) => [...e]), stamp: 0, end: 0, waits: 0, cheer: 0, mates: [], arms: null });
+  }
+
+  get ring() {
+    return (this.own ??= this.voyage.morning?.ring ?? new Ring());
+  }
+
+  listens() {
+    const line = globalThis.partyLine;
+    if (this.line === line || !line?.onKept) return;
+    this.line = line;
+    line.onKept((all, many) => this.finds(all, many));
+  }
+
+  finds(all, many) {
+    if (many < this.round) return;
+    this.laid = all.slice(-Most);
+    if (many <= this.round) return;
+    if (this.held) Object.assign(this, { cheer: Cheers, done: true });
+    this.again(many);
+  }
+
+  again(round = this.round + 1) {
+    Object.assign(this, { round, ends: Lies.map((e) => [...e]), stamp: 0, end: 0 });
+  }
+
+  get at() {
+    const { at } = this.place.body;
+    return [at[0], at[2]];
+  }
+
+  get held() {
+    return this.end > 0;
+  }
+
+  get busy() {
+    return this.held || this.cheer > 0;
+  }
+
+  tells() {
+    return [this.round, this.end, this.stamp, ...this.ends.flat().map((v) => Math.round((v - 1000) * 100))];
+  }
+
+  hears() {
+    this.mates = [];
+    for (const f of this.voyage.page.together.friends.values()) {
+      const m = f.said?.mast;
+      if (!m || !f.at || f.said.on || m[0] !== this.round) continue;
+      const ends = [[m[3], m[4]], [m[5], m[6]]].map((e) => e.map((v) => v / 100 + 1000));
+      if (m[1]) this.mates.push({ f, end: m[1], me: f.said.me, ends });
+      if (m[2] > this.stamp && !this.held) Object.assign(this, { stamp: m[2], ends });
+    }
+    const same = this.mates.find((m) => m.end === this.end && m.me < this.voyage.me);
+    if (same) this.end = 0;
+  }
+
+  handOf(at, yaw) {
+    const { InHand: a, Beside: s } = LongMast$, [n, c] = [Math.sin(yaw), Math.cos(yaw)];
+    return [at[0] + n * a + c * s, at[1] + c * a - n * s];
+  }
+
+  step(dt) {
+    this.listens();
+    this.hears();
+    const { state } = this.voyage.page, afoot = !this.voyage.on && this.place.body.stands !== undefined, mate = this.mates.find((m) => m.end !== this.end), other = this.end ? 2 - this.end : 0;
+    if (this.held && (!afoot || this.place.body.swims)) this.lets();
+    if (this.held) {
+      const { body } = this.place, k = LongMast$.Pace(!mate);
+      if (this.was) {
+        const goes = this.at.map((v, i) => this.was[i] + (v - this.was[i]) * k), to = mate ? flat(LongMast$.Keeps(xy(goes), xy([mate.f.at[0], mate.f.at[2]]))) : goes;
+        body.at[0] = to[0];
+        body.at[2] = to[1];
+      }
+      const hand = mate ? flat(LongMast$.HeldBy(xy(this.at), xy([mate.f.at[0], mate.f.at[2]]))) : this.handOf(this.at, state.yaw);
+      this.ends[this.end - 1] = hand;
+      this.ends[other] = mate ? flat(LongMast$.HeldBy(xy([mate.f.at[0], mate.f.at[2]]), xy(this.at))) : flat(LongMast$.Drags(xy(hand), xy(this.ends[other])));
+      this.waits = this.ready ? this.waits + dt : 0;
+      if (this.waits > Rests) this.lays(mate?.f);
+    } else for (const m of this.mates) {
+      const theirs = [m.f.at[0], m.f.at[2]], two = this.mates.find((o) => o.end !== m.end);
+      this.ends[m.end - 1] = two ? flat(LongMast$.HeldBy(xy(theirs), xy([two.f.at[0], two.f.at[2]]))) : this.handOf(theirs, m.f.figure.yaw);
+      if (!two) this.ends[2 - m.end] = flat(LongMast$.Drags(xy(this.ends[m.end - 1]), xy(this.ends[2 - m.end])));
+    }
+    this.was = this.held ? this.at : null;
+    this.cheers(dt);
+    this.signs(afoot);
+  }
+
+  get ready() {
+    return this.held && LongMast$.OnItsCrutches(xy(this.ends[0]), xy(this.ends[1]), xy(Crutch));
+  }
+
+  lays(mate) {
+    const who = [this.voyage.page.state.who, mate?.said.who ?? -1];
+    this.laid = [...this.laid, who].slice(-Most);
+    globalThis.partyLine?.leaves?.(who);
+    this.again();
+    Object.assign(this, { waits: 0, cheer: Cheers, done: true });
+    this.voyage.morning?.noise('goes in');
+    this.voyage.told_ = -9;
+  }
+
+  takes(end) {
+    Object.assign(this, { end, was: null });
+    this.voyage.told_ = -9;
+    this.voyage.morning?.noise('takes');
+    return true;
+  }
+
+  lets() {
+    if (!this.held) return false;
+    Object.assign(this, { end: 0, was: null, stamp: this.stamp + 1, waits: 0 });
+    this.voyage.told_ = -9;
+    this.voyage.morning?.noise('falls');
+    return true;
+  }
+
+  free() {
+    return [1, 2].filter((e) => !this.mates.some((m) => m.end === e)).map((e) => ({ e, far: far(this.at, this.ends[e - 1]) })).sort((a, b) => a.far - b.far)[0] ?? null;
+  }
+
+  high(x, z, up = 0) {
+    return Math.max(this.place.town.heightAt(x, z), this.place.town.facts.water) + up;
+  }
+
+  signs(afoot) {
+    const { morning: m } = this.voyage, screen = (p) => this.voyage.shownAt(p), rim = (p, near) => {
+      if (p[0] >= 1e8) return near ? [innerWidth / 2, innerHeight - 120] : null;
+      return [Math.max(46, Math.min(innerWidth - 46, p[0])), Math.max(84, Math.min(innerHeight - 46, p[1]))];
+    };
+    this.signAt = null;
+    const touch = this.voyage.page.touch, free = this.held ? null : this.free(), beside = this.held || (free && LongMast$.Reaches(xy(this.at), xy(this.ends[free.e - 1])));
+    if (!afoot || (m && !beside && (m.greets >= 0 || (m.met && !m.done && m.met.t < 7)))) return;
+    if (this.held) {
+      const p = screen([Crutch[0], this.high(...Crutch, 1.1), Crutch[1]]);
+      return void this.ring.on(p[0] < 1e8 ? rim(p) : rim([this.turnsRight(Crutch) ? 1e4 : -1e4, innerHeight / 2]), touch ? 'puts' : 'plus');
+    }
+    if (!free || free.far > Shows || (this.done && free.far > 9)) {
+      if (this.showing) this.ring.on(null);
+      this.showing = false;
+      return;
+    }
+    const end = this.ends[free.e - 1], near = LongMast$.Reaches(xy(this.at), xy(end)), p = screen([end[0], this.high(...end, 0.15), end[1]]);
+    this.signAt = near ? rim(p, true) : null;
+    this.showing = true;
+    this.ring.on(near ? this.signAt : p[0] < 1e8 && p[0] > 0 && p[0] < innerWidth ? rim(p) : rim([this.turnsRight(end) ? 1e4 : -1e4, innerHeight / 2]), near ? (touch ? 'finger' : 'mouse') : 'pole');
+  }
+
+  turnsRight([x, z]) {
+    const [a, b] = this.at, { yaw } = this.voyage.page.state, off = Math.atan2(x - a, z - b) - yaw;
+    return Math.sin(off) > 0;
+  }
+
+  pressed(t, mouse) {
+    if (this.voyage.on) return false;
+    if (this.held) return mouse ? this.lets() : false;
+    const at = globalThis.document?.pointerLockElement ? [innerWidth / 2, innerHeight / 2] : [t.x, t.y], free = this.signAt && this.free();
+    if (!free || Math.hypot(at[0] - this.signAt[0], at[1] - this.signAt[1]) > (mouse ? 200 : 70)) return false;
+    return this.takes(free.e);
+  }
+
+  cheers(dt) {
+    if (this.cheer <= 0) return;
+    const folk = this.place.life?.all.filter((v) => !v.way && v.last && ['stand', 'keep'].includes(v.kind) && far([v.last[0], v.last[2]], Crutch) < 34) ?? [];
+    this.cheer -= dt;
+    for (const v of folk) {
+      if (this.cheer > 0) {
+        v.wasP ??= v.p;
+        if (v.p.a?.[0] !== 'cheering, standing') Object.assign(v, { p: { ...v.p, a: ['cheering, standing'] }, beat: -1, turn: Math.atan2(Crutch[0] - v.last[0], Crutch[1] - v.last[2]) });
+      } else if (v.wasP) Object.assign(v, { p: v.wasP, wasP: undefined, beat: -1 });
+    }
+  }
+
+  hands() {
+    for (const m of this.mates) {
+      const e = this.ends[m.end - 1], o = this.ends[2 - m.end], l = far(e, o) || 1, at = (k) => [e[0] + ((o[0] - e[0]) / l) * k, this.high(e[0], e[1], Hand), e[1] + ((o[1] - e[1]) / l) * k];
+      m.f.figure.reaches = [at(0.02), at(0.3)];
+    }
+  }
+
+  shaped(gl, eye) {
+    const { voyage: v } = this, limbs = [], put = (a, b, wide, tint, even = 0) => limbs.push([a, b, wide, tint, even]), pole = (a, b) => {
+      put(a, b, Wide, Pole);
+      return (k, wide, long, tint) => {
+        const p = a.map((x, i) => x + (b[i] - x) * k), w = b.map((x, i) => (x - a[i]) / LongMast$.Long);
+        put(p, p.map((x, i) => x + w[i] * long), wide, tint, 1);
+      };
+    }, [lx, lz] = Lie, tint = (c) => c.map((x) => (x / 255) ** 2.2), dye = (who) => {
+      const hex = Who[who]?.mark ?? '#ffffff';
+      return tint([1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)));
+    }, level = this.high(...Crutch, High);
+    for (const s of [-1.3, 1.3]) {
+      const x = Crutch[0] + lx * s, z = Crutch[1] + lz * s;
+      for (const q of [-1, 1]) put([x - lz * 0.42 * q, this.high(x, z, -0.25), z + lx * 0.42 * q], [x + lz * 0.5 * q, level + 0.28, z - lx * 0.5 * q], 0.045, Wood);
+      put([x - lz * 0.5, level - 0.06, z + lx * 0.5], [x + lz * 0.5, level - 0.06, z - lx * 0.5], 0.035, Wood);
+    }
+    this.laid.forEach(([a, b], i) => {
+      const row = Math.floor(i / 5), across = ((i % 5) - 2) * 0.115 + (row ? 0.05 : 0), y = level + 0.02 + row * 0.1, end = (s) => [Crutch[0] + lx * s + lz * across, y, Crutch[1] + lz * s - lx * across], band = pole(end(-LongMast$.Long / 2), end(LongMast$.Long / 2));
+      for (const [who, k] of [[a, 0.31], [b, 0.64]]) if (who >= 0) {
+        band(k, Wide + 0.022, 0.3, dye(who));
+        const [x, h, z] = end((k - 0.5) * LongMast$.Long + 0.15);
+        for (const q of [-0.05, 0.06]) put([x + lx * q, h, z + lz * q], [x + lx * q * 2 + lz * 0.05, h - 0.42 - q, z + lz * q * 2 - lx * 0.05], 0.016, dye(who), 1);
+      }
+    });
+    const holds = (e) => this.end === e || this.mates.some((m) => m.end === e), ends = this.ends.map(([x, z], i) => [x, this.high(x, z, holds(i + 1) ? Hand : 0.06), z]);
+    pole(...ends);
+    const arms = [];
+    if (this.held) {
+      const { yaw, who } = v.page.state, { skin, look } = Who[who], s = Math.sin(yaw), c = Math.cos(yaw), hand = ends[this.end - 1], other = ends[2 - this.end], way = other.map((x, i) => x - hand[i]), l = Math.hypot(...way) || 1;
+      for (const q of [-1, 1]) arms.push({ shoulder: [eye[0] + c * 0.2 * q, eye[1] - 0.3, eye[2] - s * 0.2 * q], hand: hand.map((x, i) => x + (way[i] / l) * (q > 0 ? 0.05 : 0.22)), skin: tint(skin), sleeve: tint(look), along: way.map((x) => x / l) });
+    }
+    (this.arms ??= new Arms(gl)).shaped({ pose: Still, body: Whole, shade: (all) => ({ sunHere: all.sunWay, cloth: [1, 0, -1e4, 0], clothSize: [0.1, 0.1, 0.2, 0] }) }, null, arms, limbs);
+    return this.arms;
+  }
+}

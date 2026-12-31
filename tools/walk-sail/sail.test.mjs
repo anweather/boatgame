@@ -12,7 +12,7 @@ import { Thumbs } from './page/thumbs.js';
 import { judged, two } from './two.mjs';
 import { same } from './same.mjs';
 
-const made = existsSync(join(here, 'out/crew.js')), unmade = made ? false : 'the page is not made: node tools/walk-sail/make.mjs', { Crew$, Deck$, HerWord$, OarInHand$, Which$ } = made ? await import('./out/crew.js') : {}, { believedAtSea } = made ? await import('./out/mates.js') : {};
+const made = existsSync(join(here, 'out/crew.js')), unmade = made ? false : 'the page is not made: node tools/walk-sail/make.mjs', { Crew$, Deck$, HerWord$, LongMast$, OarInHand$, Which$ } = made ? await import('./out/crew.js') : {}, { believedAtSea } = made ? await import('./out/mates.js') : {};
 const skip = hasNet() ? false : 'no .NET 8 on this machine: the page\'s raft is not held against the core\'s', crossing = JSON.parse(readFileSync(join(here, 'kept/crossing.json'), 'utf8')), close = (a, b, by, what) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < by, `${what}: ${a} is not ${b}`));
 
 test('the page\'s raft sails as the core\'s does, to the bit', { skip }, async () => {
@@ -186,6 +186,18 @@ test('what drifts by is the same for everybody: the later change is believed, an
   assert.equal(mine.of(9).is, Held, 'who is thrown to does not catch');
   assert.ok(sound(mine.tells(true)));
   for (const wrong of [[1, 2, 3], [9, 1, 0, 0, 0, 0, 0], [0, 1, 7, 0, 0, 0, 0], [0, 1, 0, 0.5, 0, 0, 0], 'x']) assert.equal(sound(wrong), false);
+});
+
+test('the long mast is dragged by one, carried by two as far apart as it is long, and laid when it is over its crutches', { skip: unmade }, () => {
+  const far = (a, b) => Math.hypot(a.x - b.x, a.y - b.y), P = (x, y) => ({ x, y });
+  let hand = P(0, 0), end = P(-4.4, 0);
+  for (let i = 0; i < 80; i++) end = LongMast$.Drags((hand = P(0, i * 0.1)), end);
+  assert.ok(Math.abs(far(hand, end) - LongMast$.Long) < 1e-3 && end.y > hand.y - 4.5 && Math.abs(end.x) < 1.5, 'its other end trails behind');
+  assert.ok(far(LongMast$.HeldBy(P(0, 0), P(5, 0)), LongMast$.HeldBy(P(5, 0), P(0, 0))) - LongMast$.Long < 1e-3);
+  assert.ok(far(LongMast$.Keeps(P(20, 0), P(0, 0)), P(0, 0)) < 7, 'nobody walks off with an end of it');
+  assert.ok(LongMast$.Pace(false) > LongMast$.Pace(true) * 1.5, 'two are quicker');
+  assert.equal(LongMast$.OnItsCrutches(P(-2, 1), P(2, 1), P(0, 0)), true);
+  assert.equal(LongMast$.OnItsCrutches(P(8, 1), P(12, 1), P(0, 0)), false);
 });
 
 test('two pages have her alike over a line that is late, loses words and stops, and nobody sees the oar change hands', { skip }, () => {

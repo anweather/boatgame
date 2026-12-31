@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Addresses, Bucket, Limits, neighbourhood } from './limits.mjs';
-import { isCode, isRoom, newCode, Parties, peerOf, Signs } from './parties.mjs';
+import { isCode, isLeft, isRoom, newCode, Parties, peerOf, Signs } from './parties.mjs';
 
 const Second = 1000, Hour = 3600 * Second, key = (n) => n.toString(16).padStart(32, '0');
 
@@ -82,6 +82,19 @@ test('after a server began again the old codes open once more and the same secre
   assert.equal(after.parties.sits(code, key(1), 'y', ['town'], 900).seat.peer, was);
   assert.equal(was, peerOf(code, key(1)));
   assert.ok(!was.includes(key(1)));
+});
+
+test('what two leave in the village is told to all and found by who comes when they have gone, the newest ten, and not faster than one can carry', () => {
+  const { parties, heard } = begun(), { code } = parties.makes(0), one = parties.sits(code, key(1), 'one', [], 0).seat, two = parties.sits(code, key(2), 'two', [], 0).seat;
+  assert.equal(parties.keeps(one, [3, 6], 20 * Second), true);
+  assert.deepEqual(heard('two'), [{ t: 'kept', all: [[3, 6]], many: 1 }]);
+  assert.equal(parties.keeps(two, [6, -1], 21 * Second), false);
+  for (let i = 2; i <= 14; i++) parties.keeps(one, [i % 8, -1], i * 20 * Second);
+  parties.goes(one, 'one', 300 * Second);
+  parties.goes(two, 'two', 300 * Second);
+  const { party } = parties.sits(code, key(3), 'three', [], 400 * Second).seat;
+  assert.deepEqual([party.kept.length, party.keptMany, party.kept.at(-1)], [Limits.kept, 14, [6, -1]]);
+  for (const no of [[1], [8, 0], [-1, 2], [0.5, 1], 'ab', null, [1, 2, 3]]) assert.equal(isLeft(no), false);
 });
 
 test('no more parties than may be, and no more rooms than one can be in', () => {
