@@ -113,4 +113,83 @@ public class WoodsFromAfarTests
         Assert.That(FarGrown.Lingers(1f, true, true, false, Step), Is.EqualTo(0f), "at once where nobody looks");
         Assert.That(FarGrown.Lingers(0f, false, false, true, Step), Is.EqualTo(0f), "a shape that was never drawn has nothing to go out from");
     }
+
+    [Test]
+    public void EveryTrueShapeIsBegunBeforeAnyWoodsNearestFirst()
+    {
+        const int Islands = 90, Wooded = 8;
+        var stands = new int[Islands];
+        var woods = new bool[Islands];
+        var order = new List<(int island, bool woods)>();
+        int Next(Reach.Turn turn) => Enumerable.Range(0, Islands).FirstOrDefault(k => Reach.TurnOf(stands[k], 1, woods[k], stands[k] > 0 && k < Wooded) == turn, -1);
+        while (true)
+        {
+            int k = Next(Reach.Turn.TrueShape) is >= 0 and var first ? first : Next(Reach.Turn.Woods);
+            if (k < 0) break;
+            order.Add((k, stands[k] > 0));
+            (stands[k], woods[k]) = (1, stands[k] > 0);
+        }
+        Assert.That(order, Is.EqualTo(Enumerable.Range(0, Islands).Select(k => (k, false)).Concat(Enumerable.Range(0, Wooded).Select(k => (k, true)))));
+    }
+
+    [Test]
+    public void ATreeIsAboutTwoDotsHighWhereTheWoodsComeInAndTheyGoFartherOut()
+    {
+        float tall = PlantedCrowns.Tall(IslandPlant.ButtressTree, 0);
+        Assert.That(Reach.Dots(tall, Reach.TreesTo, 60f, 1440), Is.EqualTo(2f).Within(0.1f));
+        Assert.That(Reach.Dots(tall, Reach.TreesTo, 60f, 1080), Is.EqualTo(1.5f).Within(0.1f));
+        bool stood = false;
+        int turns = 0;
+        for (int k = 0; k < 400; k++)
+        {
+            bool now = Reach.WoodsStand(Reach.TreesTo * (1f + 0.1f * Mathf.Sin(k)), stood);
+            if (now != stood) turns++;
+            stood = now;
+        }
+        Assert.That(turns, Is.EqualTo(1), "a boat that lies about the line sees them come in once");
+        Assert.That(Reach.WoodsStand(Reach.TreesTo * Reach.TreesSlack + 1f, true), Is.False);
+    }
+
+    [Test]
+    public void FarOffAnIslandHasNoTreesAndItsGroundTheirColour()
+    {
+        var wrong = new List<string>();
+        foreach (var p in islands)
+        {
+            var plan = Wooded(MadeIslands.OwnFarOf(p, IslandMaker.Fitted(p.recipe, out _)));
+            ForestFar.Shape trees = IslandFar.For(new IslandSeen(plan), Seed), far = IslandFar.For(new IslandSeen(plan), Seed, false), plain = IslandFar.For(new IslandSeen(MadeIslands.OwnFarOf(p, IslandMaker.Fitted(p.recipe, out _))), Seed);
+            int crowns = PlantedCrowns.Of(plan).Count;
+            Color seen = SeenFromTheSea(trees, plan.half);
+            float off = Apart(SeenFromTheSea(far, plan.half), seen), was = Apart(SeenFromTheSea(plain, plan.half), seen);
+            TestContext.Out?.WriteLine($"{p.recipe.biome.id} {p.key}: {trees.tris.Length / 3} triangles with {crowns} trees, {far.tris.Length / 3} without; colour off by {off:0.000}, plain {was:0.000}");
+            if (far.tris.Length > plain.tris.Length) wrong.Add($"{p.recipe.biome.id}: {far.tris.Length / 3} triangles");
+            if (off > ColourOff || was > PlainOff && off > 0.6f * was) wrong.Add($"{p.recipe.biome.id}: its colour off by {off:0.000}");
+        }
+        Assert.IsEmpty(wrong);
+    }
+
+    const float ColourOff = 0.035f, PlainOff = 0.03f, Tilt = 0.035f;
+
+    static Color SeenFromTheSea(ForestFar.Shape s, float half)
+    {
+        const int Wide = 900, High = 500;
+        float dot = half * 2f / Wide;
+        var near = new float[Wide * High];
+        var at = new Vector4[Wide * High];
+        System.Array.Fill(near, float.MaxValue);
+        Vector3 P(int k) => s.verts[k] is var v ? new Vector3((v.x + half) / dot, (v.y + (v.z + half) * Tilt) / dot, v.z) : default;
+        for (int t = 0; t < s.tris.Length; t += 3)
+        {
+            Vector3 a = P(s.tris[t]), b = P(s.tris[t + 1]), c = P(s.tris[t + 2]), low = Vector3.Min(a, Vector3.Min(b, c)), top = Vector3.Max(a, Vector3.Max(b, c));
+            float area = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+            for (int y = Mathf.Max(0, Mathf.CeilToInt(low.y)); y <= Mathf.Min(High - 1, Mathf.FloorToInt(top.y)); y++)
+                for (int x = Mathf.Max(0, Mathf.CeilToInt(low.x)); x <= Mathf.Min(Wide - 1, Mathf.FloorToInt(top.x)); x++)
+                {
+                    float u = ((b.x - x) * (c.y - y) - (b.y - y) * (c.x - x)) / area, v = ((c.x - x) * (a.y - y) - (c.y - y) * (a.x - x)) / area, z = u * a.z + v * b.z + (1f - u - v) * c.z;
+                    if (!(u >= 0f && v >= 0f && u + v <= 1f) || z >= near[y * Wide + x]) continue;
+                    (near[y * Wide + x], at[y * Wide + x]) = (z, (Vector4)s.colors[s.tris[t]]);
+                }
+        }
+        return at.Aggregate(Vector4.zero, (sum, one) => sum + one) / Mathf.Max(near.Count(z => z < float.MaxValue), 1);
+    }
 }

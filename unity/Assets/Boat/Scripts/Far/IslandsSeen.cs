@@ -79,6 +79,7 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
     public Vector2 GrownHighestAt => Plan.GrownHighestAt(this);
     public float GrownHighest => Plan.GrownHighest(this);
     public bool WoodsKnown => Plan.WoodsKnown(this);
+    public bool WoodsGo => Plan.WoodsGo(this);
     public float CapBase => Plan.CapBase(this);
     public Vector2 DockHead => Plan.DockHead(this);
     public Vector2 Anchor => Plan.Anchor(this);
@@ -113,7 +114,9 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
 
     public List<Tree> Trees() => Plan.Trees(this);
 
-    public List<Palm> Palms(int worldSeed) => Plan.Palms(this, worldSeed);
+    public List<Palm> Palms(int worldSeed, bool woods = true) => Plan.Palms(this, worldSeed, woods);
+
+    public Color WoodsFar(Vector2 local, Color ground) => Plan.WoodsFar(this, local, ground);
 
     public bool Equals(IslandSeen other) => ReferenceEquals(plan, other.plan);
 
@@ -194,6 +197,7 @@ public interface IIslandsSeen
     Vector2 GrownHighestAt(IslandSeen island);
     float GrownHighest(IslandSeen island);
     bool WoodsKnown(IslandSeen island);
+    bool WoodsGo(IslandSeen island) => false;
     float CapBase(IslandSeen island);
     Vector2 DockHead(IslandSeen island);
     Vector2 Anchor(IslandSeen island);
@@ -213,7 +217,8 @@ public interface IIslandsSeen
     List<IslandSeen.Roof> Roofs(IslandSeen island);
     ForestFar.Shape Kept(IslandSeen island, int worldSeed, System.Func<ForestFar.Shape> worked);
     List<IslandSeen.Tree> Trees(IslandSeen island);
-    List<IslandSeen.Palm> Palms(IslandSeen island, int worldSeed);
+    List<IslandSeen.Palm> Palms(IslandSeen island, int worldSeed, bool woods = true);
+    Color WoodsFar(IslandSeen island, Vector2 local, Color ground) => ground;
 }
 
 public static class IslandsSeen

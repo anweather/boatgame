@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The crowns of an ordinary planted island's trees taller than a hut, as its far shape holds them (#1709, -cut-leaves): the trees alone, laid by the same rules from the same seed as when the island is raised (IslandPlanting, its rocks and palms left out, so a tree here and there stands a step aside), each as high as its shape, its leaves in heaps where the real tree has them (PlantedHeaps), none where the broken rock has no ground for it (IRockAfar), and in the colour its leaves have from far off, so a wood does not go out when the near island gives way to its far shape. Home's are HomePlanted's own.
+// The crowns of an ordinary planted island's trees taller than a hut, as its far shape holds them (#1709, -cut-leaves): the trees alone, laid by the same rules from the same seed as when the island is raised (IslandPlanting, its rocks and palms left out, so a tree here and there stands a step aside), each as high as its shape, its leaves in heaps where the real tree has them (PlantedHeaps), none where the broken rock has no ground for it (IRockAfar), and in the colour its leaves have from far off (farther out the ground alone wears it, FromFarOff: how much of what the sea sees is crowns, on green ground and elsewhere), so a wood does not go out when the near island gives way to its far shape. Home's are HomePlanted's own.
 public static class PlantedCrowns
 {
     public const float High = 0.95f;
@@ -93,12 +93,30 @@ public static class PlantedCrowns
         return heaps;
     }
 
+    public static bool Stand(IslandPlan plan) => CutLeaves.On && plan.made != null && (plan.planted ?? plan.woodsAfar) is { home: null } planted && IslandLeaves.Of(planted.biome) != null && (planted.rules ?? PlantRules.Of(planted.biome)) != null;
+
+    public static (Color crowns, float onGreen, float elsewhere) FromFarOff(string biome) => biome switch
+    {
+        "jungle" => (Leaf(IslandPlant.ButtressTree), 0.6f, 0.18f),
+        "mangrove" => (Leaf(IslandPlant.StiltTree), 0.3f, 0.76f),
+        "downs" => (Leaf(IslandPlant.Oak), 0.37f, 0.16f),
+        "pines" => (new Color(0.084f, 0.107f, 0.054f, 1f), 0.48f, 0.15f),
+        "thorn" => (Leaf(IslandPlant.UmbrellaThorn), 0.12f, 0.02f),
+        _ => default,
+    };
+
+    public static Color Over(IslandPlan plan, Vector2 local, Color ground)
+    {
+        if (!Stand(plan)) return ground;
+        var (crowns, onGreen, elsewhere) = FromFarOff((plan.planted ?? plan.woodsAfar).biome);
+        return Color.Lerp(ground, crowns, plan.made.GroundAt(local) is MadeLook.Low or MadeLook.Mid or MadeLook.High ? onGreen : elsewhere);
+    }
+
     public static List<Crown> Of(IslandPlan plan)
     {
         var crowns = new List<Crown>();
+        if (!Stand(plan)) return crowns;
         var planted = plan.planted ?? plan.woodsAfar;
-        if (!CutLeaves.On || planted == null || planted.home != null || plan.made == null || IslandLeaves.Of(planted.biome) == null) return crowns;
-        if ((planted.rules ?? PlantRules.Of(planted.biome)) == null) return crowns;
         var laid = IslandPlanting.Lay(planted, plan.made, BeachPlants.Heights(plan, out int n, out float step), n, step, plan.half, new List<Vector3>(), true);
         foreach (var p in laid.pieces)
         {
