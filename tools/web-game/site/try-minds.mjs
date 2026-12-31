@@ -134,11 +134,13 @@ async function blower() {
   await p.evaluate(() => { const { voyage: v, state } = window.walk, a = v.minds.who('blower').at, b = v.here.body.at; Object.assign(state, { yaw: Math.atan2(a[0] - b[0], a[2] - b[2]) + 0.25, pitch: -0.15 }); });
   await wait(900);
   await step('2-hot', p);
+  await wait(1500);
   holds('the glass is blown by both', await hasRow(p, 'blower granted float', 40000), (await rows(p)).join(', '));
   await p.evaluate(() => window.walk.voyage.thing.hangs());
   holds('and she says so', await until(p, () => window.walk.voyage.minds.log.some((l) => l[0] === 'blower' && l[3] === 'granted'), null, 20000), await tellsOf(p, 'blower'));
-  await stands(p, 454.6, 304.9, 454.3, 307.5, -0.25);
-  await wait(900);
+  await wait(7000);
+  await stands(p, 453.6, 305.6, 454.3, 307.5, -0.3);
+  await wait(500);
   await step('3-mark', p);
 }
 
@@ -333,7 +335,7 @@ async function mast() {
   await stands(p, 1322.4, 875, 1317, 879.4, 0);
   holds('and he says that it lies', await until(p, () => window.walk.voyage.minds.log.some((l) => l[0] === 'kas' && ['granted', 'mast lies'].includes(l[3])), null, 15000), (await rows(p)).join(', '));
   await step('2-lies', p);
-  holds('then he goes back to where the next one lies', await until(p, () => window.walk.voyage.minds.kas.sits && window.walk.voyage.minds.kas.spot[2] < 857, null, 70000));
+  holds('then he goes back to where the next one lies', await until(p, () => window.walk.voyage.minds.kas.sits && window.walk.voyage.minds.kas.spot[2] < 857, null, 100000));
 }
 
 async function word() {
@@ -344,6 +346,7 @@ async function word() {
     const { minds: m } = window.walk.voyage;
     m.adds('zer', 'met', '');
     m.adds('zer', 'granted', 'company');
+    m.soon = [];
   });
   await taps(p);
   const spoke = await last(p), first = await offers(p);

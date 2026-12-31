@@ -237,7 +237,7 @@ export class Hold {
       return;
     }
     if (held) {
-      const down = Math.min(1, (this.dips = Math.min(1, (this.dips ?? 0) + 0.02))), x = held[0] + 0.62, z = held[2], foot = [x, 0.4 - 4 * down, z], top = [x, foot[1] + long, z];
+      const down = Math.min(1, (this.dips = Math.min(1, (this.dips ?? 0) + 0.02))), x = held[0] + 0.62, z = held[2] - 0.44, foot = [x, 0.4 - 4 * down, z], top = [x, foot[1] + long, z];
       notches(loose, foot, top);
       if (this.has === 'pole') this.own(arms, eye, [x, held[1] + 1.15, z]);
       return;

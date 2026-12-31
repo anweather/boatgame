@@ -57,7 +57,7 @@ export class Overhears {
     const { now: n, minds: m } = this, { t } = n, [a, b] = t.two.map((id) => this.at(id)), over = () => {
       this.now = null;
       this.nextAt = this.clock + Between;
-      for (const id of t.two) if (this.one(id)?.job?.talks) this.one(id).job.for = 0;
+      for (const one of t.two.map((id) => this.one(id))) if (one?.job?.talks) one.does ? (one.job = null) : (one.job.for = 0);
     };
     n.gone += dt;
     if (!a || !b || m.meets || m.voyage.on || n.gone > 60) return over();
