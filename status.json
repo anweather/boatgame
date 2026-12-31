@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T02:16:46-07:00",
+ "at": "2026-12-31T02:19:55-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -76,13 +76,25 @@
   "open": 59,
   "all": 294
  },
- "workers": 11,
+ "workers": 10,
  "ask": {
   "title": "How is it on your iPhone?",
   "line": "Web game",
   "url": "https://claude.ai/artifact/Burr9A8dRMKmMBPWja12Rc"
  },
  "log": [
+  {
+   "title": "Rar comes along in web game",
+   "line": "Works by rules",
+   "at": "2026-12-31T02:14:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-minds/docs/work/reviews/web-game/minds"
+  },
+  {
+   "title": "Web game tests all pass",
+   "line": "Waits for your tap",
+   "at": "2026-12-31T02:16:00-07:00",
+   "url": "https://github.com/anweather/boatgame/actions/workflows/web-game.yml"
+  },
   {
    "title": "Your fourth build is ready",
    "line": "Play it",
@@ -142,18 +154,6 @@
    "line": "In build five",
    "at": "2026-12-30T23:40:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/feature/any-boat-home/docs/work/reviews/any-boat-home"
-  },
-  {
-   "title": "Great waterfall: real rock",
-   "line": "Open the page",
-   "at": "2026-12-30T23:22:00-07:00",
-   "url": "https://claude.ai/artifact/JQSNeyfSqBJtdKaNeauvz4"
-  },
-  {
-   "title": "Web game is online",
-   "line": "Try it on a phone",
-   "at": "2026-12-30T23:26:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-caps/docs/work/reviews/web-game/caps"
   }
  ]
 }
