@@ -126,22 +126,22 @@ public struct KeptHere
         return false;
     }
 
-    public const float TreeHoldsDown = 2.6f, WayHoldsDown = 16f, LetsGoOver = 2.5f, EvenlyLess = 0.17f, OwnGroundTo = 0.3f, OnTheWay = -0.2f;
+    public const float TreeHoldsDown = 2.6f, WayHoldsDown = 16f, FaceHoldsDown = 7f, LetsGoOver = 2.5f, EvenlyLess = 0.17f, OwnGroundTo = 0.3f, OnTheWay = -0.2f;
 
-    public float HoldsShallow(float y, float ground, out float steadies) => Holds(y, out steadies, true, ground);
+    public float HoldsShallow(float y, float ground, bool faced, out float steadies) => Holds(y, out steadies, true, ground, faced);
 
     public float Holds(float y, out float steadies) => Holds(y, out steadies, false, 0f);
 
-    float Holds(float y, out float steadies, bool shallow, float ground)
+    float Holds(float y, out float steadies, bool shallow, float ground, bool faced = false)
     {
         float most = 0f;
         steadies = 0f;
         for (int k = 0; k < count; k++)
         {
             var one = this[k];
-            if (shallow && !one.tree) one.y = Mathf.Lerp(ground, one.y, one.smooth / OwnGroundTo);
+            if (shallow && !faced && !one.tree) one.y = Mathf.Lerp(ground, one.y, one.smooth / OwnGroundTo);
             float under = one.y - y, bed = (one.depth * 7f - Mathf.Floor(one.depth * 7f)) * 2.4f;
-            float whole = under, lets = shallow ? Mathf.Clamp01((one.tree ? TreeHoldsDown : WayHoldsDown) / LetsGoOver + 1f - under / LetsGoOver) : 1f;
+            float whole = under, lets = shallow ? Mathf.Clamp01((one.tree ? TreeHoldsDown : faced ? FaceHoldsDown : WayHoldsDown) / LetsGoOver + 1f - under / LetsGoOver) : 1f;
             if (lets <= 0f) continue;
             if (under > 1.2f && !shallow) under = Mathf.Max(1.2f, Mathf.Floor((under + bed) / 2.7f) * 2.7f);
             float above = Mathf.Clamp01((BrokenCliffs.HeldOver + 2f + under) / 2f);
@@ -2111,7 +2111,7 @@ public sealed partial class BrokenCliffs
     float Fronted(in RockSplit split, float fx, float up, float fz, float ground, in KeptHere spares, Seen seen, out Fronts on)
     {
         seen.CutAt(this, fx, fz, out float tops, out float cuts, out float cave, out float high);
-        float steadies = 0f, holds = spares.Any ? spares.HoldsShallow(up, ground, out steadies) : 0f, crested = Mathf.Min(1f, tops), spire = Mathf.Max(0f, tops - 1f);
+        float steadies = 0f, holds = spares.Any ? spares.HoldsShallow(up, ground, Faced, out steadies) : 0f, crested = Mathf.Min(1f, tops), spire = Mathf.Max(0f, tops - 1f);
         float moves = cuts * (1f - holds) * (1f - 0.6f * Mathf.Min(1f, spire)) * (1f - 0.35f * crested);
         float upon = Mathf.Max(up, Mathf.Min(ground + RimCut * moves, up + moves * layers.masses.Over(split)));
         on = new Fronts { holds = holds, moves = moves, upon = upon };

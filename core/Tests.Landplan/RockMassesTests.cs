@@ -426,4 +426,15 @@ public sealed class RockMassesTests
             }
         });
     }
+
+    [Test]
+    public void AWayInACliffCityHoldsItsRockSevenMetresDownAndAnyOtherSixteen()
+    {
+        var way = new KeptHere();
+        way.Take(new KeptHere.One { x = 0.5f, smooth = 0.3f, y = 50f, fades = 4f, depth = 20f });
+        Assert.That(way.HoldsShallow(48f, 50f, true, out _), Is.GreaterThan(0.3f));
+        Assert.That(way.HoldsShallow(40f, 50f, false, out _), Is.GreaterThan(0.3f));
+        Assert.That(way.HoldsShallow(40f, 50f, true, out float steadies), Is.Zero, "ribs of the old ground stay standing before the plain wall as a fence of splinters");
+        Assert.That(steadies, Is.Zero);
+    }
 }
