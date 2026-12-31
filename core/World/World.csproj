@@ -1730,6 +1730,7 @@
     <Compile Include="$(Game)City/Scene/SkylineHeld.cs" Link="Game/City/Scene/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Scene/LayingAhead.cs" Link="Game/City/Scene/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Scene/KitPacked.cs" Link="Game/City/Scene/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Scene/GatheredSets.cs" Link="Game/City/Scene/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Scene/LayingPace.cs" Link="Game/City/Scene/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Scene/ShipSigns.cs" Link="Game/City/Scene/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Scene/TownCorner.cs" Link="Game/City/Scene/%(Filename)%(Extension)" />

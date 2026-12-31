@@ -25,15 +25,65 @@ public sealed partial class Where
             var besides = where.At(v.eye, view);
             var handed = (args.Contains("--was") ? TownHanded(pieces, plan, v.eye) : TownGathered(pieces, plan, v.eye)).ToList();
             for (int k = 0; k < handed.Count; k++) handed[k].batch.part = "#" + k;
-            var tally = view.Of(besides.Concat(handed.Select(h => h.batch)).ToList());
+            var tally = view.Of(besides.Where(b => b.hides).Concat(handed.Select(h => h.batch)).ToList());
             Console.WriteLine($"\n## {v.name}");
             var seen = handed.Select((h, k) => (h, t: tally.GetValueOrDefault("#" + k))).Where(x => x.t != null).ToList();
+            Hidden(seen, h => (h.what.StartsWith("a room") ? "a room" : "", h.level, h.square), "pieces");
+            if (!args.Contains("--was")) Weighed(pieces, v.eye);
             Told("by fineness", seen, h => h.what + " " + h.level);
             Told("by material", seen, h => h.what + " " + h.material);
             Told("by square and fineness", seen, h => h.square + " " + h.level, 12);
         }
         if (args.Contains("--around")) Around(pieces);
         return 0;
+    }
+
+    public static int TownIsSame(string folder) => TownSame.Said(folder, InTheTown.Select(v => (v.name, v.eye, v.at)));
+
+    static void Hidden(List<(Handed h, Tally t)> seen, Func<Handed, (string, string, string)> by, string named)
+    {
+        var whole = seen.Where(x => x.t.draws > 0).GroupBy(x => by(x.h)).ToList();
+        var gone = whole.Where(g => g.All(x => x.h.what.StartsWith("shade") || x.h.what.StartsWith("depth") || x.t.shown == 0)).ToList();
+        Console.WriteLine($"{whole.Count} {named} in the picture, {gone.Count} of them wholly hidden, with {gone.Sum(g => g.Sum(x => x.t.handed - x.t.shadowDraws))} draws and {gone.Sum(g => g.Where(x => !x.h.what.StartsWith("shade") && !x.h.what.StartsWith("depth")).Sum(x => x.t.camera))} triangles");
+    }
+
+    static void Weighed(CastlePieces pieces, Vector3 eye)
+    {
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        long was = 0, now = 0;
+        int objects = 0, things = 0;
+        double before = 0.0, after = 0.0, longest = 0.0;
+        for (int round = 0; round < 2; round++)
+        {
+            (was, now, objects, things, longest) = (0, 0, 0, 0, 0.0);
+            clock.Restart();
+            foreach (var s in pieces.squares)
+                foreach (int level in CastlePieces.Shown(s.Away(eye)))
+                {
+                    var skins = pieces.Cut(s, level).Where(k => k.tris.Count > 0).ToList();
+                    was += skins.Sum(k => k.at.Count * 32L + k.tris.Count * (k.at.Count > 65000 ? 4L : 2L));
+                    objects += skins.Count;
+                    if (level != CastlePieces.Near) continue;
+                    var one = CastlePieces.Together(skins);
+                    was += one.at.Count * 24L + one.tris.Count * (one.at.Count > 65000 ? 4L : 2L);
+                    objects++;
+                }
+            before = clock.Elapsed.TotalMilliseconds;
+            clock.Restart();
+            var cover = new List<CastleGathered.Piece>();
+            foreach (var block in pieces.squares.GroupBy(s => (CastleGathered.Block(s.x), CastleGathered.Block(s.z)))) CastleGathered.Cover(block.Select(s => (s, s.Away(eye))).ToList(), cover);
+            double covered = clock.Elapsed.TotalMilliseconds;
+            foreach (var piece in cover)
+            {
+                var p = CastlePacked.Of(pieces.Cut(pieces.squares.Where(s => piece.Holds(s.x, s.z)).ToList(), piece.level));
+                long bytes = p.corners.Length * 32L + p.Indices * (p.many != null ? 4L : 2L);
+                now += bytes;
+                longest = Math.Max(longest, bytes / 1048576.0);
+                if (p.Any) things++;
+            }
+            after = clock.Elapsed.TotalMilliseconds;
+            if (round == 1) Console.WriteLine($"the town's meshes shown from here: {was / 1048576.0:0.0} MB in {objects} objects before, {now / 1048576.0:0.0} MB in {things} now, the largest {longest:0.0} MB; made on one worker in {before:0} ms before, {after:0} now, of it {covered:0.00} ms to say which squares go together");
+        }
     }
 
     static void Around(CastlePieces pieces)

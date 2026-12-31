@@ -3368,6 +3368,7 @@
     <GameModuleFile Include="$(Game)City/Scene/CityHousesTiled.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/CitySigns.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/CitySums.cs"                               Module="city" />
+    <GameModuleFile Include="$(Game)City/Scene/GatheredSets.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/KitPacked.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/LayingAhead.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/LayingOrder.cs"                            Module="city" />

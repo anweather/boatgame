@@ -47,7 +47,7 @@ public sealed partial class Where
         LowWork.For(0, sums.pieces.all.Count, k => sums.pieces.all[k].Make());
         LowWork.For(0, later.Count, k => later[k].piece.Make());
         var things = CityThings(sums);
-        Console.WriteLine($"\n# {theme}: {city.name}, {sums.pieces.tiles.Count} tiles; {things.Sum(t => t.bytes) / 1e6:0.0} MB of meshes, {things.Count} draws in all of it at every level");
+        Console.WriteLine($"\n# {theme}: {city.name}, its island's middle at {placed.centre.x:0.0} {placed.centre.y:0.0}, {sums.pieces.tiles.Count} tiles; {things.Sum(t => t.bytes) / 1e6:0.0} MB of meshes, {things.Count} draws in all of it at every level");
         var (qf, qt) = CityPaving.QuayLine(city);
         Vector2 quay = (qf + qt) * 0.5f, sea = city.seaward.normalized, off = quay + sea * 300f, on = quay + sea * 6f;
         float top = Mathf.Max(Ground(quay), 0.6f);
@@ -64,8 +64,9 @@ public sealed partial class Where
             for (int k = 0; k < handed.Count; k++) handed[k].batch.part = "#" + k;
             var land = Land(island, plan, seed);
             var tally = view.Of(handed.Select(h => h.batch).Append(land).ToList());
-            Console.WriteLine($"\n## {theme}, {name}: eye {eye}");
+            Console.WriteLine($"\n## {theme}, {name}: eye {eye} at {at}");
             var seen = handed.Select((h, k) => (h, t: tally.GetValueOrDefault("#" + k))).Where(x => x.t != null).ToList();
+            Hidden(seen, h => (h.what.Split(',')[0], h.level, h.square), "tiles");
             Told("by level", seen, h => h.what + " " + h.level);
             Told("by paint", seen, h => h.what + " " + h.level + " " + h.material, 24);
             Told("by tile", seen, h => h.what + " " + h.level + " " + h.square, 8);
@@ -92,8 +93,9 @@ public sealed partial class Where
         public Vector3 middle;
         public float from, to;
         public long bytes;
+        public GatheredSets.Set apart, together;
 
-        public bool Shown(Vector3 eye) => (middle - eye).magnitude is var away && away >= from && away < to;
+        public bool Shown(Vector3 eye) => (apart == null || !GatheredSets.Gathers(apart, eye)) && (together == null || GatheredSets.Gathers(together, eye)) && (middle - eye).magnitude is var away && away >= from && away < to;
     }
 
     static string PaintOf(KitPaintAsk p) => p.by switch
@@ -136,6 +138,14 @@ public sealed partial class Where
             return (lo + hi) * 0.5f;
         }
         int n = 0;
+        var sets = new GatheredSets();
+        void Gathered(GatheredSets.Set set, List<PackedMesh> packed, Vector3 middle, int first)
+        {
+            if (packed == null || packed.Count == 0 || CommandLine.Has("--was")) return;
+            set.middles.Add(middle);
+            set.packed.AddRange(packed);
+            for (int k = first; k < all.Count; k++) all[k].apart = set;
+        }
         foreach (var l in sums.pieces.tiles)
         {
             var middle = Middle(l.block?.packed, l.plain.packed, l.whole.packed);
@@ -143,11 +153,29 @@ public sealed partial class Where
             string what = l.tile.works ? "walls" : "houses", square = (n++).ToString();
             Put(what, "whole", square, l.whole.packed, middle, 0f, whole, true);
             Put(what, "plain", square, l.plain.packed, middle, whole, plain, true);
+            int first = all.Count;
             Put(what, "block", square, l.block?.packed, middle, plain, StandIns.CityBlockTo, true);
+            if (l.tile.works) Gathered(sets.OfWalls(l.tile.at), l.block?.packed, middle, first);
         }
         foreach (var p in sums.pieces.ground) Put("ground", "", "", p.packed, p.at, 0f, float.MaxValue, false);
         foreach (var (p, size) in sums.pieces.furniture)
+        {
+            int first = all.Count;
             if (p.packed != null) Put("furniture", SmallLevels.Fades(size) ? $"to {SmallLevels.ClassLine(size)} m" : "large", (n++).ToString(), p.packed, Middle(p.packed), 0f, SmallLevels.Fades(size) ? SmallLevels.ClassLine(size) : StandIns.CityPlain, true);
+            float to = SmallLevels.Fades(size) ? SmallLevels.ClassLine(size) : StandIns.CityPlain;
+            if (p.packed != null && to >= StandIns.CityPlain) Gathered(sets.OfFurniture(p.at, size, to), p.packed, Middle(p.packed), first);
+        }
+        foreach (var (key, set) in sets.all)
+        {
+            if (!GatheredSets.Pays(set))
+            {
+                set.middles.Clear();
+                continue;
+            }
+            int first = all.Count;
+            Put(key.walls ? "walls" : "furniture", "gathered", $"{key.x}:{key.z}", GatheredSets.Joined(set.packed), Vector3.zero, 0f, float.MaxValue, true);
+            for (int k = first; k < all.Count; k++) all[k].together = set;
+        }
         if (sums.squares == null) return all;
         List<PackedMesh> Packed(KitMesh m) => KitPacked.Meshes("", KitPacked.Paletted(m, true));
         foreach (var q in sums.squares.squares)

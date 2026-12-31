@@ -449,6 +449,7 @@ City/Scene/CapFolkLaid.cs
 City/Scene/CapFolkMade.cs
 City/Scene/CapTownHours.cs
 City/Scene/CapTownNear.cs
+City/Scene/GatheredSets.cs
 City/Scene/LayingOrder.cs
 City/Scene/LayingPace.cs
 City/Scene/QuayBacks.cs
