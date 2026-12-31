@@ -122,6 +122,17 @@ public class EverythingTests
         Assert.That(handed.Where(n => !dropped.Contains(n + " = ")), Is.Empty, "one's own is laid over the host's world, or over one's own once the host has gone");
     }
 
+    [Test]
+    public void TheMapTheGrassReadsIsLaidAgainWhenGroundIsWornBare()
+    {
+        string grass = File.ReadAllText(Path.Combine(Scripts, "Look/GrassShells.cs"));
+        foreach (string changes in new[] { "void Kept(KeptGround kept, float ragged)", "void Shaded(", "void Upload()" })
+        {
+            string body = Regex.Match(grass, Regex.Escape(changes) + @".*?\n    \}", RegexOptions.Singleline).Value;
+            Assert.That(body, Does.Contain("map.Changed();"), changes);
+        }
+    }
+
     static readonly string[] HomeAlone = { "-first-hour", "-three-hours", "-last-boat", "-somebody-comes", "-our-shelf" };
 
     [Test]
