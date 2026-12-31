@@ -96,16 +96,17 @@ export class Scripted {
   }
 
   idles(m, p, l, n, can, does, want) {
-    if (m.afloat) return m.quiet && l.sea ? does('say', '', picks(l.sea, n)) : n % 5 === 4 && want ? this.shows(want, does, '') : m.sits ? does('nothing') : does('sit');
+    if (m.afloat) return m.quiet && l.sea ? does('say', '', picks(l.sea, n + Math.floor(n / 3))) : n % 5 === 4 && want && (!m.to || m.to === want.place) ? this.shows(want, does, '') : m.sits ? does('nothing') : does('sit');
     if (want && n % 4 === 1) return this.shows(want, does, m.comes && want.kind === 'taken' ? want.asks : '');
     if (want?.kind === 'taken' && n % 4 === 3) return does('look', 'raft');
     return does('nothing');
   }
 
   offers(m, p) {
-    const said = new Set(m.topics ?? []), far = (o) => (m.comes && this.world.sails(o.with) && o.with !== m.place ? 0 : 1), may = mayDo(m, this.world), says = Object.entries(p.offers).filter(([t]) => !said.has(t) && (t !== 'why' || m.want)).map(([t, say]) => ({ do: 'say', with: t, say })).sort((a, b) => far(a) - far(b));
+    const said = new Set([...(m.topics ?? []), m.chose?.with]), far = (o) => (m.comes && this.world.sails(o.with) && o.with !== m.place ? 0 : 1), may = mayDo(m, this.world), says = Object.entries(p.offers).filter(([t]) => !said.has(t) && t !== m.to && (t !== 'why' || m.want)).map(([t, say]) => ({ do: 'say', with: t, say })).sort((a, b) => far(a) - far(b));
     const fitting = m.want && this.world.wantOf(p.id, m.want.id), order = (x) => (x.do === 'give' ? 0 : x.do === 'board' && fitting && fitting.place !== m.place ? 0.5 : x.do === 'haul' ? 1 : fitting?.kind === 'taken' && x.do === 'come' ? 1 : fitting?.kind === 'company' && x.do === 'sit' ? 1 : x.do === 'row' ? 2 : x.do === 'come' ? 3 : x.do === 'sit' ? 4 : x.do === 'stay' ? 5 : 6), deed = may.filter((x) => x.do !== 'leave').sort((a, b) => order(a) - order(b))[0];
-    const turns = m.afloat && m.place === 'home' && m.steers && may.find((x) => x.do === 'point' && x.with !== m.to && !['home', 'cay'].includes(x.with));
+    const asked = m.is === 'crew' && m.comes && m.why !== 'happened' && m.place === 'home' && may.find((x) => x.do === 'point' && x.with === (m.chose?.with || this.placeIn(m.words ?? '')?.key));
+    const turns = asked || m.afloat && m.place === 'home' && m.steers && may.find((x) => x.do === 'point' && x.with !== m.to && !['home', 'cay'].includes(x.with));
     if (turns) return [{ do: 'point', with: turns.with }, ...(deed ? [{ do: deed.do, with: deed.with }] : []), { do: 'leave', with: '' }];
     return [...(says.length ? [says[0]] : []), ...(deed ? [{ do: deed.do, with: deed.with }] : []), { do: 'leave', with: '' }];
   }

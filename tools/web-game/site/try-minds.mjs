@@ -1,4 +1,4 @@
-// The people with minds, played by an unseen phone over the real room server: `talks` (the mark, the three things by the thumb, one's own words, a machine that says so, rudeness), `mast` (Rar takes the other end, Sukir comes and works at it, both remember), `crosses` (he comes aboard, rows out, steers, takes the sail down and lands her), `lamp` (one hangs while he hauls, and he hangs while one hauls), `comes` (whoever comes ashore and meets nobody is met; nobody is spoken to through the planks), `mountain` (asked for the mountain he steers there instead of to the caps, lands her, and works the bellows while one blows a float of glass), `gift` (something hauled from the sea, handed over in the village), `two` (a second player comes and he steps back), `mind` (a mind behind a folder is asked, answered, and too late). A picture of each step. Usage: node tools/web-game/site/try-minds.mjs <folder> [--part <one>] (all with none, two at once; two minutes)
+// The people with minds, played by an unseen phone over the real room server: `talks` (the mark, the three things by the thumb, one's own words, a machine that says so, rudeness), `mast` (Rar takes the other end, Sukir comes and works at it, both remember), `crosses` (he comes aboard, rows out, steers, takes the sail down and lands her), `lamp` (one hangs while he hauls, and he hangs while one hauls), `comes` (whoever comes ashore and meets nobody is met; nobody is spoken to through the planks), `beached` (the raft lies on the beach and not at the dock: the way to her leads there, and he comes too), `mountain` (asked for the mountain he steers there instead of to the caps, lands her, and works the bellows while one blows a float of glass), `gift` (something hauled from the sea, handed over in the village), `two` (a second player comes and he steps back), `mind` (a mind behind a folder is asked, answered, and too late). A picture of each step. Usage: node tools/web-game/site/try-minds.mjs <folder> [--part <one>] (all with none, two at once; two minutes)
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -12,7 +12,7 @@ import { browsed, goes, shot, until } from './browsers.mjs';
 const args = process.argv.slice(2), folder = args[0], part = args.includes('--part') ? args[args.indexOf('--part') + 1] : null, wait = (ms) => new Promise((r) => setTimeout(r, ms));
 mkdirSync(folder, { recursive: true });
 if (!part) {
-  const left = ['crosses', 'mountain', 'lamp', 'mast', 'talks', 'gift', 'two', 'mind', 'comes'], codes = [], one = async () => {
+  const left = ['crosses', 'beached', 'mountain', 'lamp', 'mast', 'talks', 'gift', 'two', 'mind', 'comes'], codes = [], one = async () => {
     for (let p; (p = left.shift()); ) codes.push(await new Promise((r) => spawn(process.execPath, [fileURLToPath(import.meta.url), folder, '--part', p], { stdio: 'inherit' }).on('exit', r)));
   };
   await Promise.all([one(), one()]);
@@ -214,6 +214,32 @@ async function lamp() {
   await step('2-he-hung', p);
 }
 
+async function beached() {
+  const p = await begins();
+  await stands(p, 1317, 879, 1312, 876);
+  await p.evaluate(() => {
+    const { voyage: v } = window.walk;
+    v.worker.postMessage({ furls: true, puts: [...v.frame.world(1313, 893), 200] });
+  });
+  await wait(2500);
+  await until(p, () => window.walk.voyage.minds.hand.walker, null, 9000);
+  await p.evaluate(() => {
+    const { minds: m, pose } = window.walk.voyage, { body } = window.walk.voyage.here;
+    m.adds('rar', 'met', '');
+    m.hand.comes = true;
+    m.hand.walker.puts([body.at[0] - 1.6, body.at[1], body.at[2]]);
+    m.begins('rar');
+    window.off = Math.hypot(pose.at[0] - body.at[0], pose.at[2] - body.at[2]);
+  });
+  await until(p, () => window.walk.voyage.minds.beside.offers?.some((o) => o.do === 'board'), null, 6000);
+  await step('0-asks', p);
+  await p.evaluate(() => window.walk.voyage.minds.chooses({ do: 'board', with: 'raft', say: 'To the raft' }));
+  holds('the way to the raft leads to where she lies', await until(p, () => window.walk.voyage.on === 'raft', null, 45000), await p.evaluate(() => `she lay ${window.off.toFixed(0)} m off`));
+  holds('and he steps aboard there too', await until(p, () => window.walk.voyage.minds.hand.on === 'raft', null, 30000));
+  await wait(800);
+  await step('1-aboard', p);
+}
+
 async function mountain() {
   const p = await begins();
   await p.evaluate(() => {
@@ -365,7 +391,7 @@ async function mind() {
 }
 
 try {
-  await { talks, mast, crosses, mountain, lamp, gift, two, mind, comes }[part]();
+  await { talks, mast, crosses, beached, mountain, lamp, gift, two, mind, comes }[part]();
 } catch (e) {
   holds('played to its end', false, e.message.split('\n')[0]);
 }

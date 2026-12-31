@@ -164,6 +164,9 @@ test('the mountain is a place one can sail to: asked of it Rar points, told to h
   assert.deepEqual(ashore.offers[0], { do: 'say', with: 'mountain', say: 'What smokes out there?' });
   const asked = rar({ comes: true, near: ['raft'], why: 'said', chose: { with: 'mountain', say: 'What smokes out there?' } });
   assert.deepEqual(deed(asked), ['point', 'mountain']);
+  assert.deepEqual(passes(mind.thinks(asked), asked, world).offers.map((o) => [o.do, o.with]), [['point', 'mountain'], ['board', 'raft'], ['leave', '']]);
+  const verse = rar({ why: 'said', chose: { with: 'verse', say: 'What verse?' } });
+  assert.ok(!mind.thinks(verse).offers.some((o) => o.with === 'verse'), 'what was just asked is not offered again');
   const steers = rar({ comes: true, afloat: true, steers: true, sail: 'up', to: 'caps', near: ['sea'], why: 'happened', what: 'asked steer', spoken: true });
   assert.deepEqual(passes(mind.thinks(steers), steers, world).offers.map((o) => [o.do, o.with]), [['point', 'mountain'], ['row', 'back'], ['leave', '']]);
   const there = rar({ comes: true, place: 'mountain', near: ['fire', 'raft'], seen: ['home', 'caps'], why: 'happened', what: 'has pipe' });

@@ -49,7 +49,7 @@ export function mayDo(m, world) {
   if (crew && m.afloat && m.sail === 'up') put('row', m.steers ? 'back' : 'oar', m.steers ? 'take the steering oar back from you' : 'have you take the steering oar');
   if (!m.afloat && !m.together) put('sit', '', 'sit down with you for a while');
   const said = (m.talk ?? []).map(([, text]) => text.toLowerCase()).join(' ');
-  for (const p of m.seen ?? []) if ((crew && m.afloat) || world.places.get(p)?.called.some((c) => said.includes(c))) put('point', p, `point at ${world.called(p)}`);
+  for (const p of m.seen ?? []) if ((crew && m.afloat) || m.chose?.with === p || world.places.get(p)?.called.some((c) => said.includes(c))) put('point', p, `point at ${world.called(p)}`);
   if (crew && !m.afloat && m.comes) put('stay', '', 'ask you to wait here');
   if (!out.length) put('point', m.near?.[0] ?? 'sea', 'point at something near by');
   put('leave', '', 'leave you be');

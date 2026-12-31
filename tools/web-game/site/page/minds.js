@@ -18,7 +18,7 @@ import { Rest$ } from './rules.js';
 import { Soul } from './soul.js';
 import { around, flatFar } from './walker.js';
 
-const Ways = { home: [[1322.4, 872.6], [1336.4, 874.8]], caps: [[299.8, 134.4], [300, 104]], mountain: [[450, 303.4], [450, 266]], cay: [] }, Near = 3.1, Seen = 16, Walks = 45, Reaches = 2.3, Leaves = 5.5, Hears = 8, Within = 2500, Rests = 26, Every = 20, SitsFor = 9, Day = 86400e3, HeadHigh = 0.42, Shelf = 'minds', Asks = /^asked/, ComesAfter = 10;
+const Ways = { home: [[1322.4, 872.6], [1336.4, 874.8]], caps: [[299.8, 134.4], [300, 104]], mountain: [[450, 303.4], [450, 266]], cay: [] }, Near = 3.1, Seen = 16, Walks = 45, Reaches = 2.3, Leaves = 5.5, Hears = 8, Within = 2500, Rests = 26, Every = 20, SitsFor = 9, Day = 86400e3, HeadHigh = 0.42, Shelf = 'minds', Asks = /^asked/, ComesAfter = 10, Berth = 13, MendsFrom = 9;
 const world = new World(Said), scripted = new Scripted(world), stored = (v) => {
   try {
     if (v) localStorage.setItem(Shelf, JSON.stringify(v));
@@ -204,6 +204,7 @@ export class Minds {
       this.leads = 0;
       if (hand.here && line) this.walks(hand, 'line', true, hand.spot);
     }
+    this.mends();
     this.arrives();
     this.comesOver(dt, rar, near);
     this.sits(dt);
@@ -221,6 +222,15 @@ export class Minds {
       this.owes.delete(id);
       this.asks(id, { why: 'happened', what: 'granted', done: want }, true);
     }
+  }
+
+  mends() {
+    const { voyage: v } = this, m = v.morning;
+    if (this.mended || !m?.mastless || v.on || v.key !== 'home-village' || !v.pose || !v.page.body().stands || !(v.mast?.laid.length || this.own.rows.some((r) => r[2] === 'met'))) return;
+    const at = this.player, far = flatFar(v.pose.at, at), off = Math.abs(around(Math.atan2(v.pose.at[0] - at[0], v.pose.at[2] - at[2]) - v.page.state.yaw));
+    if (far < MendsFrom || (far < 30 && off < 1)) return;
+    this.mended = true;
+    v.worker.postMessage({ mends: true });
   }
 
   before() {
@@ -567,7 +577,7 @@ export class Minds {
       return asked('asked line');
     }
     if (does === 'board') {
-      this.goesTo = { path: Ways[this.place].map((p) => [...p]), for: Walks, then: () => v.goesToHer() };
+      this.goesTo = { path: this.wayAboard(), for: Walks, then: () => v.goesToHer() };
       asked('asked board');
       return this.ends();
     }
@@ -582,6 +592,18 @@ export class Minds {
       return asked('points', { thing });
     }
     this.beside.waits(false);
+  }
+
+  get atTheLanding() {
+    const { pose } = this.voyage, end = Ways[this.place]?.at(-1);
+    return !!end && !!pose && flatFar(end, pose.at) < Berth;
+  }
+
+  wayAboard() {
+    const { pose } = this.voyage, at = this.player;
+    if (this.atTheLanding) return Ways[this.place].map((p) => [...p]);
+    const by = [at[0] - pose.at[0], at[2] - pose.at[2]], l = Math.hypot(...by) || 1, off = Math.min(l, 4);
+    return [[pose.at[0] + (by[0] / l) * off, pose.at[2] + (by[1] / l) * off]];
   }
 
   goesFor(place) {
@@ -599,7 +621,7 @@ export class Minds {
     if (thing === 'line') return Hook;
     if (thing === 'lantern') return Heap;
     if (thing === 'fire') return Fire;
-    if (thing === 'raft') return v.key === 'home-village' ? [1336.4, 874.8] : [v.pose.at[0], v.pose.at[2]];
+    if (thing === 'raft') return this.atTheLanding ? Ways[this.place].at(-1) : [v.pose.at[0], v.pose.at[2]];
     if (thing === 'dock') return at(c.home.dockHead);
     if (thing === 'sea') return at([v.headOf(v.key)[0] + 200, c.home.dockHead[1] - 60]);
     if (thing === 'you' || thing === 'seat') return [this.player[0], this.player[2]];
