@@ -33,15 +33,19 @@ public sealed class AfarShape
             this.chart = chart;
         }
 
-        public Vector3 Way
+        Vector3 Twice
         {
             get
             {
                 var way = Vector3.zero;
                 for (int i = 1; i + 1 < at.Length; i++) way += Vector3.Cross(at[i] - at[0], at[i + 1] - at[0]);
-                return way.normalized;
+                return way;
             }
         }
+
+        public Vector3 Way => Twice.normalized;
+
+        public float Area => Twice.magnitude * 0.5f;
     }
 
     public const int Hard = -1;
@@ -50,6 +54,7 @@ public sealed class AfarShape
 
     public readonly List<Face> faces = new();
     public readonly List<Chart> charts = new();
+    public readonly List<string> looks = new();
     readonly float dots;
     int softs;
 
@@ -150,7 +155,11 @@ public sealed class AfarShape
     {
         var s = new AfarShape();
         foreach (var k in mesh.skins)
-            for (int i = 0; i < k.triangles.Count;) s.Add(Hard, Fan(k.triangles, ref i).ConvertAll(v => k.vertices[v]).ToArray());
+            for (int i = 0; i < k.triangles.Count;)
+            {
+                s.Add(Hard, Fan(k.triangles, ref i).ConvertAll(v => k.vertices[v]).ToArray());
+                while (s.looks.Count < s.faces.Count) s.looks.Add(k.look);
+            }
         return s;
     }
 

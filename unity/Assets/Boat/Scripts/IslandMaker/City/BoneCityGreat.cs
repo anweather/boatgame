@@ -106,30 +106,48 @@ public static class BoneCityGreat
             KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(x - 0.25f, 0f, zLo - 0.25f), new Vector3(x + 0.25f, foot, zLo + 0.25f));
             KitBuildings.Slab(r, KitPart.Footing, Vertebra, new Vector3(x - 0.25f, 0f, zHi - 0.25f), new Vector3(x + 0.25f, foot, zHi + 0.25f));
             r.Bones = BoneForm.Fitted;
-            KitParts.Arch(r, Rib, null, zLo, zHi, x, 0.16f, foot, 0f, rise - foot, 0.16f, false, MarketArchSegments);
+            KitParts.Arch(r, Rib, null, zLo, zHi, x, MarketRib, foot, 0f, rise - foot, MarketRib, false, MarketArchSegments);
         }
-        float eave = MarketEave, t = (eave - foot) / (rise - foot), half = (zHi - zLo) * 0.5f * Mathf.Cos(Mathf.Asin(Mathf.Clamp01(t))) + 0.12f;
-        float mid = (zLo + zHi) * 0.5f, hump = rise - eave + 0.1f;
-        KitParts.ShingleRoof(r, Kelp, null, new Vector3(from - 0.3f, eave, mid - half), to - from + 0.6f, half * 2f, hump, false, 1f, 3);
+        float eave = MarketEave, half = LegsReach((zHi - zLo) * 0.5f, foot, rise, eave - FringeLong), mid = (zLo + zHi) * 0.5f;
+        MarketThatch(r, from - MarketVerge, to + MarketVerge, mid, half, eave, rise - eave + 0.1f, 1 + age % 3);
+        r.Begin(KitPart.Panel, Kelp);
+        foreach (float side in new[] { -1f, 1f }) MarketFringe(r, from - MarketVerge, to + MarketVerge, mid, side, half, eave);
+    }
+
+    static float LegsReach(float half, float foot, float rise, float y)
+    {
+        float turn = Mathf.PI * 0.5f * (1f + KitParts.ArchCross) / MarketArchSegments, bend = foot + (rise - foot) * Mathf.Sin(turn);
+        return half * Mathf.Lerp(1f, Mathf.Cos(turn), (y - foot) / (bend - foot)) + MarketRib * 0.5f + LegsClear;
+    }
+
+    static void MarketThatch(KitRecipe r, float from, float to, float mid, float half, float eave, float hump, int courses)
+    {
+        KitParts.ShingleRoof(r, Kelp, null, new Vector3(from, eave, mid - half), to - from, half * 2f, hump, false, 1f, 3);
         r.Begin(KitPart.ShingleRoof, Kelp);
-        int courses = 1 + age % 3;
         for (int k = 0; k < courses; k++)
             foreach (float side in new[] { -1f, 1f })
             {
                 float u = (k + 0.6f) / (courses + 0.6f), y = eave + hump * Mathf.Sin(u * Mathf.PI * 0.5f) + KitParts.RoofThick + 0.04f;
-                r.Add(SolidShape.Box, Kelp, new Vector3((from + to) * 0.5f, y, mid + side * half * (1f - u)), new Vector3(to - from + 0.7f, 0.1f, 0.3f), Quaternion.Euler(side * -Mathf.Lerp(60f, 10f, u), 0f, 0f));
-            }
-        r.Begin(KitPart.Panel, Kelp);
-        foreach (float side in new[] { -1f, 1f })
-            for (float x = from - 0.25f; x < to + 0.3f; x += 0.42f)
-            {
-                float hang = (Mathf.RoundToInt((x - from) / 0.42f) % 3) switch { 0 => 0.55f, 1 => 0.35f, _ => 0.45f };
-                r.Add(SolidShape.Box, Kelp, new Vector3(x, eave + 0.02f - hang * 0.5f, mid + side * (half + 0.03f)), new Vector3(0.34f, hang, 0.03f), Quaternion.identity);
+                float slope = Mathf.Atan2(hump * Mathf.PI * 0.5f * Mathf.Cos(u * Mathf.PI * 0.5f), half) * Mathf.Rad2Deg;
+                r.Add(SolidShape.Box, Kelp, new Vector3((from + to) * 0.5f, y, mid + side * half * (1f - u)), new Vector3(to - from + 0.1f, 0.1f, 0.3f), Quaternion.Euler(side * slope, 0f, 0f));
             }
     }
 
+    static void MarketFringe(KitRecipe r, float from, float to, float mid, float side, float half, float eave)
+    {
+        float inner = mid + side * (half - 0.04f), outer = mid + side * (half + 0.03f);
+        r.Box(Kelp, new Vector3(from, eave - FringeWhole, Mathf.Min(inner, outer)), new Vector3(to, eave + 0.05f, Mathf.Max(inner, outer)));
+        int strips = Mathf.Max(1, Mathf.RoundToInt((to - from) / FringeEach));
+        float each = (to - from) / strips;
+        for (int k = 0; k < strips; k++)
+        {
+            float hang = (k % 3) switch { 0 => FringeLong, 1 => 0.35f, _ => 0.45f };
+            r.Add(SolidShape.Box, Kelp, new Vector3(from + (k + 0.5f) * each, eave + 0.02f - hang * 0.5f, outer), new Vector3(each * 0.81f, hang, 0.03f), Quaternion.identity);
+        }
+    }
+
     const int MarketGrowth = 130, MarketArchSegments = 3;
-    const float MarketRowDeep = 3.4f, MarketAisle = 2.4f, MarketEave = 2f, MarketHang = 0.32f;
+    const float MarketRowDeep = 3.4f, MarketAisle = 2.4f, MarketEave = 2f, MarketHang = 0.32f, MarketRib = 0.16f, MarketVerge = 0.3f, LegsClear = 0.02f, FringeLong = 0.55f, FringeWhole = 0.2f, FringeEach = 0.42f;
 
     public static void BoneGarden(KitRecipe r)
     {
