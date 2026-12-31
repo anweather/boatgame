@@ -182,6 +182,30 @@ public class BrokenCliffsRaisedTests
     }
 
     [Test]
+    public void FallenStoneInAGullyIsAStairAndNoHill()
+    {
+        var rock = Cliffs(Raised(Jungle).Of<BrokenCliffsStep.Made>()).Worked();
+        var stone = new Dictionary<(int x, int z), float>();
+        for (int k = 0; 2 * k < rock.wedged.Length; k++) stone[(rock.wedged[2 * k], rock.wedged[2 * k + 1])] = rock.wedges[2 * k + 1] - rock.wedges[2 * k];
+        Assert.Greater(stone.Count, 100);
+        while (stone.Count > 0)
+        {
+            var from = stone.Keys.First();
+            var heap = new Stack<(int x, int z)>(new[] { from });
+            float much = 0f;
+            while (heap.TryPop(out var at))
+            {
+                if (!stone.Remove(at, out float high)) continue;
+                much += high;
+                for (int d = 0; d < 9; d++) heap.Push((at.x + d % 3 - 1, at.z + d / 3 - 1));
+            }
+            Assert.Less(much, MostStone, $"cubic metres of stone in one heap from {from}");
+        }
+    }
+
+    const float MostStone = 2000f;
+
+    [Test]
     public void TheBirdsSitOnTheNewLedges()
     {
         var island = Raised(Jungle);
