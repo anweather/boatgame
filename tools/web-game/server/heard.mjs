@@ -73,7 +73,7 @@ export function pageOf({ sums, told, days, broken }, { all = false } = {}) {
   const faces = ['good', 'so so', 'not good'].map((f) => `${told.filter((t) => t.face === f).length} ${f}`).join(', ');
   lines.push(told.length ? `"What would you do next?" ${many(told.length, 'answer', 'answers')} (${faces}), newest first:` : 'Nobody has said anything yet.');
   for (const t of all ? told : told.slice(0, Newest)) {
-    const about = [t.face ?? 'no face', Where[t.where], t.minutes === null ? null : t.minutes < 1 ? 'in the first minute' : `after ${minutesSaid(t.minutes)}`, t.people > 1 ? `${t.people} together` : 'alone', t.phone ? 'phone' : 'computer'].filter(Boolean).join(', ');
+    const about = [t.face ?? 'no face', Where[t.where], t.minutes === null ? null : t.minutes < 1 ? 'in the first minute' : `after ${minutesSaid(t.minutes)}`, t.people > 1 ? `${t.people} together` : 'alone', t.phone ? 'phone' : 'computer', t.version && `version ${t.version}`].filter(Boolean).join(', ');
     lines.push(`${t.at.slice(0, 10)} ${t.at.slice(11, 16)}  ${about}`);
     if (t.words) lines.push(`    \u00bb${t.words.replace(/[\u00bb\u00ab]/g, '"')}\u00ab`);
   }

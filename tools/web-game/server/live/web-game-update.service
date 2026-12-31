@@ -1,0 +1,8 @@
+[Unit]
+Description=Brings the web game to the version tagged live
+
+[Service]
+Type=oneshot
+ExecStart=%h/web-game/update.sh
+TimeoutStartSec=30min
+Nice=10

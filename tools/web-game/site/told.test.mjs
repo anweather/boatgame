@@ -86,9 +86,9 @@ test('what is said goes to the server as it takes it, and a server that does not
   t.after(() => (globalThis.fetch = real));
   answers(true, { hears: true });
   assert.equal(await hearing('/boat/'), true);
-  assert.equal(await told({ face: 'So so', words: 'x'.repeat(400), where: 'village', after: 'met', minutes: 9, people: 2, phone: true, name: 'Mia' }, '/boat/'), true);
+  assert.equal(await told({ face: 'So so', words: 'x'.repeat(400), where: 'village', after: 'met', minutes: 9, people: 2, phone: true, version: '01234567', name: 'Mia' }, '/boat/'), true);
   assert.equal(sent[1][0], '/boat/heard');
-  assert.deepEqual(server.toldOf(sent[1][1]), { face: 'so so', words: 'x'.repeat(300), where: 'village', after: 'met', minutes: 9, people: 2, phone: true });
+  assert.deepEqual(server.toldOf(sent[1][1]), { face: 'so so', words: 'x'.repeat(300), where: 'village', after: 'met', minutes: 9, people: 2, phone: true, version: '01234567' });
   assert.ok(!JSON.stringify(sent[1][1]).includes('Mia'));
   leaves({ phone: true }, '/');
   assert.deepEqual(sent.at(-1), ['/heard', { t: 'went', phone: true }]);

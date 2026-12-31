@@ -1,4 +1,4 @@
-// The room server's wires: HTTP for a new party's code (`POST /party`) and its health (`GET /healthz`), what players tell whoever makes the game (`/heard`: GET says whether anybody hears, POST takes it; hears.mjs keeps it), a WebSocket at `/room` for what friends say of themselves. It checks where a page comes from, counts what each line and each address asks, lets go in order of whoever asks too much, and hands the rest to the parties (parties.mjs). It logs counts alone, through `says`.
+// The room server's wires: HTTP for a new party's code (`POST /party`) its health (`GET /healthz`) and which version it is (`GET /version`), what players tell whoever makes the game (`/heard`: GET says whether anybody hears, POST takes it; hears.mjs keeps it), a WebSocket at `/room` for what friends say of themselves. It checks where a page comes from, counts what each line and each address asks, lets go in order of whoever asks too much, and hands the rest to the parties (parties.mjs). It logs counts alone, through `says`.
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { createServer } from 'node:http';
 import { WebSocketServer } from 'ws';
@@ -30,9 +30,9 @@ class Line {
 }
 
 export class RoomServer {
-  constructor({ limits = {}, mayCome = sameHost, behindProxy = false, says = () => {}, clock = () => performance.now(), heard = null, secret = randomBytes(32) } = {}) {
+  constructor({ limits = {}, mayCome = sameHost, behindProxy = false, says = () => {}, clock = () => performance.now(), heard = null, secret = randomBytes(32), version = null } = {}) {
     const all = { ...Limits, ...limits, perAddress: { ...Limits.perAddress, ...limits.perAddress } };
-    Object.assign(this, { limits: all, mayCome, behindProxy, says, clock, heard, secret, tells: new Bucket(all.told, clock()), went: new Bucket(all.went, clock()), lines: new Set(), owing: new Set(), paying: null, addresses: new Addresses(all.perAddress), counted: {} });
+    Object.assign(this, { limits: all, mayCome, behindProxy, says, clock, heard, secret, version, tells: new Bucket(all.told, clock()), went: new Bucket(all.went, clock()), lines: new Set(), owing: new Set(), paying: null, addresses: new Addresses(all.perAddress), counted: {} });
     this.parties = new Parties({ limits: all, now: clock(), tell: (l, w, seat, room) => this.tell(l, w, seat, room), ends: (l, why) => this.ends(l, why), met: (n) => n <= 2 && heard?.counts([[n === 1 ? 'parties' : 'parties of friends', 1]]) });
     this.sockets = new WebSocketServer({ noServer: true, maxPayload: all.message, perMessageDeflate: false, clientTracking: false });
     this.http = createServer({ maxHeaderSize: 8192, headersTimeout: 5000, requestTimeout: 5000, keepAliveTimeout: 5000, connectionsCheckingInterval: 2000 }, (q, r) => this.asked(q, r));
@@ -75,6 +75,7 @@ export class RoomServer {
   asked(request, response) {
     const path = request.url.split('?')[0], answers = (code, body = '') => response.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store', ...(request.method === 'GET' ? {} : { connection: 'close' }) }).end(body);
     if (path === '/healthz') return answers(200, '{"ok":true}');
+    if (path === '/version') return this.version ? answers(200, JSON.stringify(this.version)) : answers(404);
     if (path === '/heard') return this.listens(request, answers);
     if (path !== '/party') return answers(404);
     if (request.method !== 'POST') return answers(405);

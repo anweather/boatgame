@@ -19,7 +19,7 @@ export function toldOf(said) {
   if (!plain(said) || typeof (said.words ?? '') !== 'string') return null;
   const face = Faces.includes(said.face) ? said.face : null, words = cleanedWords(said.words ?? ''), people = whole(said.people, 8);
   if (!face && !words) return null;
-  return { face, words, where: Places.includes(said.where) ? said.where : null, after: Stages.includes(said.after) ? said.after : null, minutes: whole(said.minutes, 24 * 60), people: people || 1, phone: said.phone === true };
+  return { face, words, where: Places.includes(said.where) ? said.where : null, after: Stages.includes(said.after) ? said.after : null, minutes: whole(said.minutes, 24 * 60), people: people || 1, phone: said.phone === true, version: /^[0-9a-f]{7,40}$/.test(said.version) ? said.version.slice(0, 8) : null };
 }
 
 const kindOf = (phone, friends) => `${phone ? 'phone' : 'computer'} ${friends ? 'friends' : 'alone'}`;

@@ -1,0 +1,52 @@
+// The played scenes (tools/web-game/site/try.mjs) in hidden browsers against the images of a commit: each scene has containers of its own, so that one address may ask for as many parties as it likes, all put up before the first browser opens and taken away after the last (a network that comes or goes on the machine cuts a browser's lines), and two scenes go side by side. `ends` needs a server that lets an empty party go after seconds, so it plays the same made files with the room of this folder. A scene that fails is played once more, and that is said. After `land`, where a player says what they think, the server is asked whether it heard that and from which version. Usage: node tools/web-game/pipeline/played.mjs <folder for the pictures> [--only beach,sea] [--commit <commit>] [--to <registry/owner>]
+import { spawn } from 'node:child_process';
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { named } from './images.mjs';
+import { commitOf, said, stands, web } from './lib.mjs';
+
+const Scenes = ['mast', 'land', 'ends', 'sea', 'beach', 'squall', 'back', 'hands', 'been', 'phone'], Own = ['ends'], Longest = 240000;
+const folder = resolve(process.argv[2]), only = said('--only')?.split(',') ?? Scenes, { commit } = commitOf(said('--commit') ?? 'HEAD'), images = named(commit), rows = [], up = new Map();
+mkdirSync(folder, { recursive: true });
+
+function plays(scene, port) {
+  let text = '';
+  return new Promise((r) => {
+    const its = spawn(process.execPath, [join(web, 'site/try.mjs'), folder, '--part', scene], { env: { ...process.env, ...(port ? { WEB_GAME_AT: String(port) } : {}) }, stdio: ['ignore', 'pipe', 'pipe'], timeout: Longest });
+    for (const s of [its.stdout, its.stderr]) s.on('data', (d) => (text += d));
+    its.on('exit', (code) => r({ fine: code === 0, text }));
+  });
+}
+
+function heardIn(s) {
+  const page = s.compose('exec', '-T', 'room', 'node', 'heard.mjs', '/heard'), is = page.includes(`version ${commit.slice(0, 8)}`) && page.includes('Sail to the next smoke');
+  if (!is) console.log(`NO  land: the server heard it, with the version\n${page}`);
+  return is;
+}
+
+async function scene(name) {
+  const from = Date.now();
+  for (let time = 1; time <= 2; time++) {
+    const s = up.get(name), { fine: played, text } = await plays(name, s?.port), fine = played && (name !== 'land' || heardIn(s));
+    if (!fine) console.log(text);
+    if (!fine && s) console.log(s.compose('logs', '--no-color', '--tail', '20', 'room'));
+    writeFileSync(join(folder, `${name}-${time}.log`), text);
+    if (fine || time === 2) return rows.push({ name, fine, time, long: Math.round((Date.now() - from) / 1000), asked: text.split('\n').filter((l) => /^(yes|NO )/.test(l)).length });
+  }
+}
+
+const todo = Scenes.filter((s) => only.includes(s));
+try {
+  for (const s of todo) if (!Own.includes(s)) up.set(s, await stands(s, images));
+  await Promise.all([0, 1].map(async () => {
+    for (let one; (one = todo.shift()); ) {
+      await scene(one);
+      const { name, fine, time, long, asked } = rows.find((r) => r.name === one);
+      console.log(`${fine ? 'yes' : 'NO '} ${name}: ${asked} things asked, ${long} s${time > 1 ? ', at the second try' : ''}`);
+    }
+  }));
+} finally {
+  for (const s of up.values()) s.away();
+}
+if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `| Scene | | Seconds |\n| --- | --- | --- |\n${rows.map((r) => `| ${r.name} | ${r.fine ? 'yes' : '**no**'}${r.time > 1 ? ', at the second try' : ''} | ${r.long} |`).join('\n')}\n`);
+process.exit(rows.length && rows.every((r) => r.fine) ? 0 : 1);

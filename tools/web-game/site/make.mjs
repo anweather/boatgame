@@ -1,4 +1,4 @@
-// Makes the web game's site into out/: the voyage as tools/walk-sail/make.mjs makes it, with the four places of places.json and nothing of any other (cut.mjs says what goes), the first screen round it (page/), every file named by a print of what it holds, so that a browser may keep it for ever, and lying packed beside itself (.br and .gz). index.html alone keeps its name. Usage: node tools/web-game/site/make.mjs [--whole (makes tools/walk-sail/out first; needs .NET 8 and origin/pages/walk; done by itself when it is not there)] [--quick (packed lightly, for trying)] [--base /somewhere/ (where the site lies on its host, / if not said)] [--speed (into out-speed/ instead: the speed test alone, one page with relative paths, no room and no server)]
+// Makes the web game's site into out/: the voyage as tools/walk-sail/make.mjs makes it, with the four places of places.json and nothing of any other (cut.mjs says what goes), the first screen round it (page/), every file named by a print of what it holds, so that a browser may keep it for ever, and lying packed beside itself (.br and .gz). index.html alone keeps its name. Usage: node tools/web-game/site/make.mjs [--whole (makes tools/walk-sail/out first; needs .NET 8 and origin/pages/walk; done by itself when it is not there)] [--quick (packed lightly, for trying)] [--base /somewhere/ (where the site lies on its host, / if not said)] [--speed (into out-speed/ instead: the speed test alone, one page with relative paths, no room and no server)] [--commit <commit> --date <its date> (which version this is, told at /version, small under the question at the end, and with what players say; the commit checked out if not said)]
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -21,6 +21,18 @@ export function placesOf(all, only = Object.keys(Ours.places)) {
   const places = all.places.filter((p) => only.includes(p.key)).map(({ leg, tale, picture, ...p }) => ({ ...p, ...Ours.places[p.key], joins: p.joins?.filter((j) => only.includes(j.to)) }));
   return { title: 'A boat game, still being made', said: '', people: all.people, places };
 }
+
+export function versionOf(args = []) {
+  const said = (name) => (args.includes(name) ? args[args.indexOf(name) + 1] : null), git = (...a) => execFileSync('git', a, { cwd: here, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  try {
+    const commit = git('rev-parse', `${said('--commit') ?? 'HEAD'}^{commit}`);
+    return { commit, date: said('--date') ?? new Date(git('show', '-s', '--format=%cI', commit)).toISOString() };
+  } catch {
+    return said('--commit') ? { commit: said('--commit'), date: said('--date') ?? '' } : null;
+  }
+}
+
+const dayOf = (date) => (date ? ` of ${new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}` : ''), wordOf = (version) => (version ? `Version ${version.commit.slice(0, 8)}${dayOf(version.date)}` : '');
 
 async function wholeTown({ key, parts, later }) {
   const read = (n, stem = '') => Array.from({ length: n ?? 0 }, (_, i) => JSON.parse(text(join(from, key), `${stem}${i}.json`))), town = await opened(read(parts));
@@ -85,7 +97,7 @@ export function soonest(texts, name, met = new Set()) {
 }
 
 function aloneOf(html) {
-  const without = html.replace(/<base [^>]*>\n/, '').replace(/ data-(room|base)="[^"]*"/g, '').replace(/<(section|form) id="(party|ask|naming)"[\s\S]*?<\/\1>\n/g, '').replace(/<(label|a) id="first-(name|fast)"[\s\S]*?<\/\1>\n/g, '').replace(/<button id="people"[^>]*><\/button>/, '').replace(/<meta (name="(description|robots|referrer)"|property)[^>]*>\n/g, '');
+  const without = html.replace(/<base [^>]*>\n/, '').replace(/ data-(room|base|version)="[^"]*"/g, '').replace(/<(section|form) id="(party|ask|naming)"[\s\S]*?<\/\1>\n/g, '').replace(/<(label|a) id="first-(name|fast)"[\s\S]*?<\/\1>\n/g, '').replace(/<button id="people"[^>]*><\/button>/, '').replace(/<meta (name="(description|robots|referrer)"|property)[^>]*>\n/g, '');
   return without.replace(/<title>[^<]*<\/title>/, '<title>How fast is this phone?</title>').replace(/<h1>[\s\S]*?<\/h1>/, '<h1>How fast is <br>this phone?</h1>');
 }
 
@@ -102,7 +114,7 @@ async function packed(files, quick, out) {
   return sizes;
 }
 
-export async function make({ quick = false, whole = false, base = '/', speed = false } = {}) {
+export async function make({ quick = false, whole = false, base = '/', speed = false, version = versionOf() } = {}) {
   if (!/^\/([\w.-]+\/)*$/.test(base)) throw new Error('--base begins and ends with a stroke: / or /boat/');
   if (whole || !existsSync(join(from, 'sails.js'))) execFileSync('node', [join(sail, 'make.mjs')], { stdio: 'inherit' });
   else execFileSync('node', [join(sail, 'make.mjs'), '--files'], { stdio: 'inherit' });
@@ -119,7 +131,8 @@ export async function make({ quick = false, whole = false, base = '/', speed = f
   const its = room && !speed ? put('room.js', readFileSync(room)) : '', early = soonest(texts, entry), later = [...soonest(texts, 'main'), ...soonest(texts, 'voyage')].filter((n) => !early.has(n));
   const links = [...early].map((n) => `<link rel="modulepreload" href="${names.get(n)}">`).concat([...new Set(later)].map((n) => `<link rel="modulepreload" href="${names.get(n)}" fetchpriority="low">`)).join('\n');
   const html = text(page, 'index.html');
-  files.set('index.html', (speed ? aloneOf(html) : html).replaceAll('{base}', base).replace('{room}', its).replace('{preloads}', links).replace('href="page.css"', `href="${sheet}"`).replace('src="start.js"', `src="${names.get(entry)}"`));
+  files.set('index.html', (speed ? aloneOf(html) : html).replaceAll('{base}', base).replace('{version}', version?.commit.slice(0, 8) ?? '').replace('{said}', wordOf(version)).replace('{room}', its).replace('{preloads}', links).replace('href="page.css"', `href="${sheet}"`).replace('src="start.js"', `src="${names.get(entry)}"`));
+  if (version && !speed) files.set('version', JSON.stringify(version));
   for (const [f, bytes] of files) {
     if (!/\.(js|css|html|json)$/.test(f) || Packed.test(String(bytes))) continue;
     const word = foreign(String(bytes));
@@ -135,7 +148,7 @@ export async function make({ quick = false, whole = false, base = '/', speed = f
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const args = process.argv.slice(2), { files, sizes } = await make({ quick: args.includes('--quick'), whole: args.includes('--whole'), speed: args.includes('--speed'), base: args.includes('--base') ? args[args.indexOf('--base') + 1] : '/' }), to = args.includes('--speed') ? alone : out;
+  const args = process.argv.slice(2), { files, sizes } = await make({ quick: args.includes('--quick'), whole: args.includes('--whole'), speed: args.includes('--speed'), version: versionOf(args), base: args.includes('--base') ? args[args.indexOf('--base') + 1] : '/' }), to = args.includes('--speed') ? alone : out;
   const sum = (want) => (files.filter(want).reduce((n, f) => n + (sizes[f] ?? statSync(join(to, f)).size), 0) / 1e6).toFixed(2);
   console.log(`${to.slice(here.length + 1)}/: ${files.length} files, ${sum(() => true)} MB as sent; the code ${sum((f) => extname(f) === '.js')}, the cay ${sum((f) => f.startsWith('the-cay/'))}, the home village ${sum((f) => f.startsWith('home-village/'))}, the hill ${sum((f) => f.startsWith('home-hill/'))}, the near village ${sum((f) => f.startsWith('near-village/'))}, the people ${sum((f) => f.startsWith('people/'))}`);
 }

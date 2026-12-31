@@ -1,4 +1,4 @@
-// Unseen browsers for trying the site: each somebody of their own (a context: nothing shared but the server), a computer or a phone of 390 by 844, with a line as slow or lossy as one likes, and what the tries ask of them. Used by try.mjs, times.mjs and pictures.mjs.
+// Unseen browsers for trying the site: each somebody of their own (a context: nothing shared but the server), a computer or a phone of 390 by 844, with a line as slow or lossy as one likes, and what the tries ask of them. Used by try.mjs, times.mjs and pictures.mjs. With WEB_GAME_AT=<port> they play what listens there on this machine (the images just built: web-game/pipeline/played.mjs), over the same bad line, and not the files and the server of this folder.
 import { createRequire } from 'node:module';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -14,8 +14,13 @@ async function roomed({ late = 5, more = 10, limits, heard = null } = {}) {
   return { room, port, road };
 }
 
+async function builtAt(port, { late = 5, more = 10 } = {}) {
+  const { laid } = await import('../server/badline.mjs'), road = await laid(port, { late, more });
+  return { port, road, site: { at: `http://127.0.0.1:${road.port}/`, close: () => {} } };
+}
+
 export async function browsed({ line, folder, server = null } = {}) {
-  const own = server ? await roomed(server) : null, site = await served(folder, 0, line, own?.port, own?.road.port), browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] }), said = [];
+  const built = server && Number(process.env.WEB_GAME_AT), own = built ? await builtAt(built, server) : server ? await roomed(server) : null, site = own?.site ?? await served(folder, 0, line, own?.port, own?.road.port), browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] }), said = [];
   const opens = async (path = '', { name = '', phone = false, size = phone ? [390, 844] : [800, 450], scale = 1, share = 0.4, mbit = 0, before = null } = {}) => {
     const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: phone, isMobile: phone, deviceScaleFactor: scale }), page = await context.newPage();
     await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
@@ -48,7 +53,7 @@ export async function browsed({ line, folder, server = null } = {}) {
     if (path !== 'about:blank') await page.goto(site.at + path);
     return page;
   };
-  return { opens, said, at: site.at, browser, ...own, close: async () => (await browser.close(), site.close(), own?.road.close(), await own?.room.closes()) };
+  return { opens, said, at: site.at, browser, ...own, close: async () => (await browser.close(), site.close(), own?.road.close(), await own?.room?.closes()) };
 }
 
 export const until = (page, test, arg = null, timeout = 40000) => page.waitForFunction(test, arg, { timeout, polling: 60 }).then(() => true, () => false);

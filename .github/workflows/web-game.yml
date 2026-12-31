@@ -1,0 +1,206 @@
+# The web game's way from a merge to its players (653): made from source, tested, put into two images, played in hidden browsers against those very images, then tagged `next`; after the owner's tap (the environment web-game-live) the same images are tagged `live`, and the server fetches them by itself. Nothing here knows the server. To go back: run it by hand with an older commit. What each step does: tools/web-game/pipeline/README.md.
+name: web game
+
+on:
+  push:
+    branches: [develop, release/web-game]
+    paths:
+      - '.github/workflows/web-game.yml'
+      - 'tools/web-game/**'
+      - 'tools/walk-sail/**'
+      - 'tools/walk-page/**'
+      - 'tools/walk-code/**'
+      - 'core/World/**'
+      - 'core/UnityMath/**'
+      - 'core/GameModules.props'
+      - 'unity/Assets/Boat/Scripts/**'
+  pull_request:
+    branches: [develop, release/web-game]
+    paths:
+      - '.github/workflows/web-game.yml'
+      - 'tools/web-game/**'
+      - 'tools/walk-sail/**'
+      - 'tools/walk-page/**'
+      - 'tools/walk-code/**'
+      - 'core/World/**'
+      - 'core/UnityMath/**'
+      - 'core/GameModules.props'
+      - 'unity/Assets/Boat/Scripts/**'
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: 'A commit that was built before: it goes live, nothing is built. Empty: build this branch.'
+        required: false
+        default: ''
+
+permissions: {}
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+  DOTNET_NOLOGO: '1'
+  COMMIT: ${{ inputs.commit || github.sha }}
+
+jobs:
+  made:
+    name: Made, tested and played
+    if: ${{ !inputs.commit }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    permissions:
+      contents: read
+    concurrency:
+      group: web-game-made-${{ github.event.pull_request.number || github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: What is kept between runs (the packages of .NET and the browser)
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.nuget/packages
+            ~/.cache/ms-playwright
+          key: web-game-${{ runner.os }}-${{ hashFiles('tools/walk-*/**/*.csproj', 'core/World/*.csproj', 'core/UnityMath/*.csproj', 'tools/web-game/pipeline/browser.mjs') }}
+          restore-keys: web-game-${{ runner.os }}-
+
+      - name: The site, from source
+        run: node tools/web-game/pipeline/made.mjs
+
+      - name: A hidden browser
+        run: node tools/web-game/pipeline/browser.mjs
+
+      - name: Tests and lint
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node tools/web-game/pipeline/checks.mjs --base "$BASE"
+
+      - name: The two images
+        run: node tools/web-game/pipeline/images.mjs build
+
+      - name: They stand, and two players meet
+        run: node tools/web-game/pipeline/stands.mjs
+
+      - name: The played scenes, against these images
+        run: node tools/web-game/pipeline/played.mjs "$RUNNER_TEMP/played"
+
+      - name: The pictures, when a scene went wrong
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: played
+          path: ${{ runner.temp }}/played
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: The images, packed for the next job
+        if: github.event_name != 'pull_request'
+        run: node tools/web-game/pipeline/images.mjs packs "$RUNNER_TEMP/images.tar"
+
+      - name: The images, handed on
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: images
+          path: ${{ runner.temp }}/images.tar
+          compression-level: 1
+          retention-days: 3
+
+  next:
+    name: Tagged next
+    needs: made
+    if: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/release/web-game') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: web-game-next
+    outputs:
+      same: ${{ steps.same.outputs.same }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/web-game/pipeline
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: images
+          path: ${{ runner.temp }}
+
+      - name: Into the registry by commit, then next
+        env:
+          TOKEN: ${{ github.token }}
+          OWNER: ${{ github.actor }}
+        run: |
+          printf '%s' "$TOKEN" | docker login ghcr.io --username "$OWNER" --password-stdin
+          docker load --quiet --input "$RUNNER_TEMP/images.tar"
+          node tools/web-game/pipeline/images.mjs push --commit "$COMMIT"
+          node tools/web-game/pipeline/images.mjs moves next --commit "$COMMIT"
+
+      - name: Would a player meet anything new?
+        id: same
+        run: node tools/web-game/pipeline/images.mjs same live --commit "$COMMIT"
+
+  asks:
+    name: Is the owner asked first?
+    if: ${{ github.event_name != 'pull_request' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      guarded: ${{ steps.guarded.outputs.guarded }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/web-game/pipeline
+
+      - id: guarded
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/web-game/pipeline/guarded.mjs
+
+  live:
+    name: Live, after the owner's tap
+    needs: [next, asks]
+    if: ${{ !cancelled() && needs.asks.outputs.guarded == 'true' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/release/web-game') && (inputs.commit != '' || (needs.next.result == 'success' && needs.next.outputs.same != 'true')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: web-game-live
+    permissions:
+      contents: read
+      packages: write
+    concurrency:
+      group: web-game-live-${{ inputs.commit && 'by-hand' || 'newest' }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/web-game/pipeline
+
+      - name: The tag live, on that commit's images
+        env:
+          TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.actor }}
+        run: |
+          printf '%s' "$TOKEN" | docker login ghcr.io --username "$OWNER" --password-stdin
+          node tools/web-game/pipeline/images.mjs moves live --commit "$COMMIT"
