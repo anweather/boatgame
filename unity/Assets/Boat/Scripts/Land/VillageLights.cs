@@ -10,6 +10,10 @@ public static class VillageLights
 
     public static bool Lit(float hour) => hour < 6.4f || hour > 17.6f;
 
+    public const float CoalsLast = 1.2f, CoalsBanked = 0.3f, WashedOut = 0.08f;
+
+    public static float Embers(float hour, bool burning) => burning || Lit(hour) ? 1f : Mathf.Max(CoalsBanked, Mathf.Exp((DaylightFrom - hour) / CoalsLast));
+
     public static float Day(float hour) => Mathf.Clamp01((hour - DaylightFrom) / DaylightRises) * Mathf.Clamp01((DaylightTo - hour) / DaylightRises);
 
     public static float Flicker(float t, int i) => 1f + 0.025f * Mathf.Sin(t * 10.7f + i * 2.3f) + 0.015f * Mathf.Sin(t * 23.1f + i * 1.1f) + 0.012f * Mathf.Sin(t * 4.3f + i * 0.7f);

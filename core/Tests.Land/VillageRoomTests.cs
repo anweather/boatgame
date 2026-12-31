@@ -58,4 +58,19 @@ public class VillageRoomTests
                 Assert.Less((corner - r.floor).magnitude, r.Reach);
             }
     }
+
+    [Test]
+    public void AHearthsCoalsDieDownThroughTheMorningAndStayBankedTillDusk()
+    {
+        Assert.AreEqual(1f, VillageLights.Embers(22f, true));
+        float before = 1f;
+        for (float hour = 6.5f; hour < 17.5f; hour += 0.5f)
+        {
+            float now = VillageLights.Embers(hour, false);
+            Assert.LessOrEqual(now, before);
+            before = now;
+        }
+        Assert.AreEqual(VillageLights.CoalsBanked, before, 1e-4f);
+        Assert.AreEqual(1f, VillageLights.Embers(12f, true), "lit in the fog");
+    }
 }

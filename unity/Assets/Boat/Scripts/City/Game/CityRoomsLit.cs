@@ -76,6 +76,7 @@ public sealed class CityRoomsLit
             Flame(fireFlames, i, fire >= FireFlameFrom, litFire[i], FireFlame);
             Flame(lampFlames, i, lamp > 0f, litLamp[i], 1f);
         }
+        EmberBook.Here.Rooms(this, GameClock.Now, litFire, n, FireEvening);
         IndoorLight.Lit(litAt, litSize, litDoor, litDoorTwo, litFire, litLamp, n);
     }
 

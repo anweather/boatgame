@@ -110,6 +110,7 @@
     <Compile Include="$(Game)Frame/LeavesWhenDone.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Frame/TurnsAhead.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Frame/TriedAgain.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Light/EmberBook.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Light/LampHeld.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Light/GroundLamps.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/EffectClock.cs" Link="Game/%(Filename)%(Extension)" />

@@ -22,6 +22,7 @@ public static class KitDrawn
         if (Paint(key.paint) is not { } from) return null;
         if (materials.Count == 0) Indoors();
         var table = new ColourTable(from, $"{from.name} (many colours{(key.indoors ? KitMesh.Indoors : "")})");
+        KitGlows.Embers(table.look);
         if (key.lets > 0f) table.look.SetFloat(LeafLetsId, 1f + key.lets);
         if (RainyTowns.On) TownRain.Stuff(table.look, key.porous, key.shine);
         return tables[key] = table;
@@ -241,7 +242,7 @@ public static class KitDrawn
         palette.SetPixels32(Tones.Pixels());
         palette.Apply(false);
         inPalette.Clear();
-        paletted = StandInLooks.Paletted(from, palette, from.name + " (the looks' colours)");
+        paletted = KitGlows.Embers(StandInLooks.Paletted(from, palette, from.name + " (the looks' colours)"));
         return paletted;
     }
 
@@ -252,7 +253,7 @@ public static class KitDrawn
         {
             i = Mathf.Min(inPalette.Count, PaletteSize - 1);
             inPalette[place] = i;
-            palette.SetPixel(i, 0, asSeen ? KitPaintings.Seen(look) : KitMesh.ColourOf(KitMesh.Outdoors(look)));
+            palette.SetPixel(i, 0, KitEmbers.In(look, asSeen ? KitPaintings.Seen(look) : KitMesh.ColourOf(KitMesh.Outdoors(look))));
             palette.Apply(false);
         }
         return (i + 0.5f) / Tones.Wide;
@@ -378,7 +379,7 @@ public static class KitDrawn
         var mat = MaterialFaces.Materials.Averaging(paint, Painting(towns ? KitGrain.TonesOf(KitGrain.StuffOf(look)) : grain), towns ? grain.Mean : KitPaintings.Seen(look), MeanSide, from.name + " (" + grain.name + ")");
         if (RainyTowns.On && mat != null) TownRain.Stuff(mat, KitWetLooks.Of(look));
         if (mat != null && KitLeaves.Lets(look) is > 0f and var lets) mat.SetFloat(LeafLetsId, 1f + lets);
-        return grained[key] = mat;
+        return grained[key] = KitGlows.Own(look, mat);
     }
 
     public static Material Paint(KitLook look) => MaterialFaces.Materials.For(look, KitTheme.Home, false);
@@ -401,7 +402,6 @@ public static class KitDrawn
             : MaterialFaces.Materials.Averaging(paint, KitMesh.ColourOf(KitMesh.Outdoors(look)), MeanSide, from.name + " (" + look + ")");
         if (mat != null && KitLeaves.Lets(look) is > 0f and var lets) mat.SetFloat(LeafLetsId, 1f + lets);
         if (RainyTowns.On && mat != null) TownRain.Stuff(mat, KitWetLooks.Of(look));
-        materials[look] = mat;
-        return mat;
+        return materials[look] = KitGlows.Own(look, mat);
     }
 }

@@ -209,6 +209,8 @@ public sealed class NewHomeShown : MonoBehaviour
         }
         var wakes = play.Rising.Fire;
         bool lit = home.Lit || play.Rising.SmokeOverTheCamp;
+        EmberBook.Here.Begin(this, GameClock.Now);
+        EmberBook.Here.Say(this, at, wakes.glow);
         burning.Burns(lit, lit && wakes.flame > 0f);
         if (wakes.step != FireStep.Whole || grew < 1f) burning.Grows(grew = wakes.step == FireStep.Whole ? 1f : Mathf.Max(0.05f, wakes.flame / FirstFire.High));
         burning.Shines(all.gameObject.activeSelf, wakes.Light, Mathf.Max(0.05f, wakes.burns));

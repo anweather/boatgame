@@ -1428,6 +1428,7 @@ Kit/IslandSprayPictures.cs
 Kit/KitAfar.cs
 Kit/KitCollapse.cs
 Kit/KitDoorDark.cs
+Kit/KitEmbers.cs
 Kit/KitEven.cs
 Kit/KitGrain.cs
 Kit/KitGrown.cs
@@ -1977,6 +1978,7 @@ Life/Whales/WhaleWave.cs
 Life/Whales/WhalesStruck.cs
 Life/Whales/WhalesSwitch.cs
 Light/CanopyLamps.cs
+Light/EmberBook.cs
 Light/EveningLight.cs
 Light/GroundLamps.cs
 Light/LampHeld.cs

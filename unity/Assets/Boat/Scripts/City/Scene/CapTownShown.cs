@@ -44,6 +44,7 @@ public static class CapTownShown
     {
         if (light == null) return;
         var near = new CapTownNear(light.rooms, place, eye, IndoorLight.Rooms, fire, lamp);
+        EmberBook.Here.Rooms(typeof(CapTownShown), GameClock.Now, near.fires, near.Count, TownHours.HearthHigh);
         IndoorLight.Lit(near.at, near.size, near.door, near.doorTwo, near.fires, near.lamps, near.Count);
         CanopyLight.Near(near.boxes, near.halves);
     }
