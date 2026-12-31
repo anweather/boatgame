@@ -22,3 +22,21 @@ Rar, Sukir, Niloth and Ratasen was a small model that saw the prompts alone. Lef
 
 **Changed after it:** one can only speak to whom one can see, and not from the water; the mark is a speech bubble; the view turns to whoever answers, each time, and the line stays until one has answered; deeds carry the game's own plain words, never the mind's;
 nobody may ask for what is not on the list of the moment; Rar gets up and comes over to whoever has come ashore and met nobody; the green mark of a friend is on him only while he goes with one.
+
+## Round two
+
+**First (a doer).** Carried the mast with Rar at the other end and never knew it; then ran inland, and by the menu to the next village.
+- "Who did you meet? Nobody, in any real sense." "I found no way to talk to anyone. Tapping a person did nothing visible."
+- "Whoever said 'Heavy. Good heavy': I never saw them. I don't even know it was a person and not my own character." And yet: "Best moment: carrying the long oar down to the trestles and getting 'Heavy. Good heavy'.
+  It felt like a real job done with my hands." "It was the one moment the world seemed to notice me."
+
+**Second (friendly).** Talked with Niloth, was called by Rar and could not reach him.
+- "They're dry and a bit sad, and I want to know what 'Nor am I' means. But I'd want something to do for them, because right now it's only chat."
+- "'Just not mending.' It made Niloth a person in three words." "'You! I have a verse about you.' ... the best hook in the game and I lost it."
+- "I offered to help mend. Answer: 'The net is not where it should be. Nor am I.' It fit, but ignored the offer of my hands: no yes, no no."
+- "Ready-made lines knew too much. 'Your sister, she is over there?' was offered in the very first exchange, and nobody had mentioned a sister. 'Point at the red caps' and 'Point at the cay' meant nothing to me."
+- "Speech with no speaker." "I spent far more deeds hunting for people than talking to them." "The one lead (ask Sukir) gave me no direction."
+- Clear at once: "the speech bubble, the reply buttons, the pencil for my own words, 'Later, then.', and 'Sit down here'."
+
+**Changed after it:** the mark is seen on them from sixteen metres and a tap walks one there, as at every other mark; nobody says anything while out of one's sight; the view turns once to Rar when he takes the other end, and he comes before one when the mast lies;
+he comes over from the front; they point at the person they send one to; what one may point at must have been spoken of; by their second answer they show what they want.

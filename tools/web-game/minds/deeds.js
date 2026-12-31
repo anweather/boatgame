@@ -19,7 +19,7 @@ export function dealt(m, world) {
   for (const t of m.near ?? []) {
     put('point', t, `point at ${world.called(t)}`);
     put('look', t, `look at ${world.called(t)}`);
-    if (m.legs && !m.afloat && t !== 'sea') put('walk', t, `walk over to ${world.called(t)}`);
+    if (m.legs && !m.afloat && t !== 'sea' && !world.people.has(t)) put('walk', t, `walk over to ${world.called(t)}`);
   }
   if (m.held) put('take', m.held, `take ${world.called(m.held)}, which the player holds out to you`);
   if (m.holds) put('give', m.holds, `give the player ${world.called(m.holds)}`);
@@ -44,7 +44,8 @@ export function mayDo(m, world) {
   if (crew && !m.afloat && m.near?.includes('line')) put('haul', 'line', 'have you haul the line down, to hang a lantern themselves');
   if (crew && m.afloat && m.sail === 'up') put('row', m.steers ? 'back' : 'oar', m.steers ? 'take the steering oar back from you' : 'have you take the steering oar');
   if (!m.afloat && !m.together) put('sit', '', 'sit down with you for a while');
-  for (const p of (m.seen ?? []).slice(0, 2)) put('point', p, `point at ${world.called(p)}`);
+  const said = (m.talk ?? []).map(([, text]) => text.toLowerCase()).join(' ');
+  for (const p of m.seen ?? []) if ((crew && m.afloat) || world.places.get(p)?.called.some((c) => said.includes(c))) put('point', p, `point at ${world.called(p)}`);
   if (crew && !m.afloat && m.comes) put('stay', '', 'ask you to wait here');
   if (!out.length) put('point', m.near?.[0] ?? 'sea', 'point at something near by');
   put('leave', '', 'leave you be');

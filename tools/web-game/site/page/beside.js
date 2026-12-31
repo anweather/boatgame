@@ -42,7 +42,8 @@ export class Beside {
     return this.form.querySelector('input');
   }
 
-  marks(at, kind = 'meets') {
+  marks(at, kind = 'meets', away = false) {
+    this.mark.classList.toggle('away', !!away);
     this.at = at;
     if (this.kind !== kind) this.mark.innerHTML = svg((this.kind = kind));
     this.mark.classList.toggle('on', !!at);

@@ -1,7 +1,7 @@
 # The web game's room server
 
-Carries who is where between the friends of one party, and keeps nothing of it: no accounts, no names. If it is given a folder it also
-hears what players say of the game and how far they come, without who they are. One package (`ws`).
+Carries who is where between the friends of one party, and keeps nothing of it: no accounts, no names. With a key it also has a mind asked for the game's own people. If it is given a folder it also
+hears what players say of the game and how far they come, without who they are. Two packages: `ws`, and `@anthropic-ai/sdk`, which is loaded only where there is a key.
 The page's side is [`../room/room.js`](../room/room.js). How to put it up and take it away: [`PUT-IT-UP.md`](PUT-IT-UP.md).
 
 ```
@@ -21,7 +21,8 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
 | `hears.mjs` | what is believed of what a page tells, and how it is kept |
 | `heard.mjs` | reads it |
 | `room-server.mjs` | HTTP and WebSockets, the counting, the letting go |
-| `server.mjs` | starts it from PORT, HOST, ORIGINS, BEHIND_PROXY, HEARD, HEARS |
+| `server.mjs` | starts it from PORT, HOST, ORIGINS, BEHIND_PROXY, HEARD, HEARS, and for the minds ANTHROPIC_API_KEY, MINDS, MINDS_FOLDER, MINDS_MONTH, MINDS_DAY, MINDS_PARTY, MINDS_ADDRESS, MINDS_OWNER |
+| `minds.mjs`, `doors.mjs`, `purse.mjs`, `prices.json` | what a page of somebody seated asks about the game's own people (`think`), who answers it, what it may cost; the rules they go by are in [`../minds`](../minds/README.md) |
 | `badline.mjs`, `trial.mjs`, `trial-server.mjs` | a bad line, a crowd |
 
 ## What the site does with it (610)
@@ -83,6 +84,10 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
 | answers in all | 100, then 100 an hour | the same |
 | pages telling how far they came, one address; in all | 60, then 6 a minute; 600, then 10 a second | nothing: they are missing in the sums |
 | one message told | 4 KB, 300 letters | the box takes no more |
+| thoughts asked for, each | 8, then 0.4 a second; one at a time | the rules answer |
+| money for the minds | 50 dollars a month, 4 a day, 0.50 a party a day, 1 an address a day | nothing: people think a tier less deep, at the end all go by rules |
+| wrong secrets at `/minds` | 5, then 1 a minute | nothing |
+| what was done with the game's people | 48 rows a party, one each 0.4 s | nothing |
 | what is kept | 256 KB of words a day, 16 MB in all, 60 days | as for answers; a full disk too |
 
 An address is an IPv4 address or the first half of an IPv6 one. Phones on one mobile network may share an address: 40 lines are five

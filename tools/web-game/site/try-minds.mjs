@@ -226,6 +226,14 @@ async function comes() {
   await p.evaluate(() => (window.walk.voyage.here.body.at[1] = -1.2));
   await wait(1200);
   holds('from under the dock nobody is to be spoken to', await p.evaluate(() => !window.walk.voyage.minds.markFor));
+  await stands(p, 1319, 862, 1323, 849.6);
+  holds('Sukir is marked from afar', await until(p, () => window.walk.voyage.minds.markFor?.away && window.walk.voyage.minds.markFor.id === 'sukir', null, 6000));
+  await step('2-afar', p);
+  await p.touchscreen.tap(...(await p.evaluate(() => window.walk.voyage.minds.markFor.at)));
+  holds('and one tap walks one there and turns him', await until(p, () => window.walk.voyage.minds.meets?.id === 'sukir', null, 20000));
+  await wait(1500);
+  await step('3-there', p);
+  await p.evaluate(() => window.walk.voyage.minds.ends());
   await stands(p, 1311, 869, 1300, 868);
   holds('whoever has met nobody for a while is come up to', await until(p, () => window.walk.voyage.minds.log.at(-1)?.[3] === 'comes', null, 40000), (await last(p))?.[6]);
   await p.evaluate(() => {
