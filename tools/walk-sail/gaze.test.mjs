@@ -83,6 +83,16 @@ test('nobody is turned who stands still, or walks another way', () => {
   assert.equal(o.state.yaw, 1.2);
 });
 
+test('one thumb slid sideways turns one on the spot, and steps aside only while the other thumb looks', () => {
+  const w = walker({ all: [] });
+  w.goes(1.5, 0, 1);
+  assert.ok(w.state.yaw > 1.5 && Math.hypot(w.at[0], w.at[2]) < 0.05, `${w.state.yaw}, ${w.at}`);
+  const o = walker({ all: [] });
+  o.state.look = {};
+  o.goes(1.5, 0, 1);
+  assert.ok(o.state.yaw === 0 && o.at[0] > 1.5);
+});
+
 test('one thumb alone steers, and brings a view left in the sky level', () => {
   const w = walker({ all: [], pitch: 1 });
   w.goes(1.2, 0.6, 0.8);

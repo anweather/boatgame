@@ -1,6 +1,6 @@
-// The view and the walk for two thumbs, or for one: a slow drag aims and a quick one turns far, a thumb that has come to the picture's edge goes on turning; the walking thumb pushed aside steers as well as steps; whoever walks towards somebody has them brought to the middle, stops by themselves where one can talk, and walks past if the thumb stays; a view left in the sky or at one's feet comes level while one walks. Whether the view goes with the thumb or the picture is pulled along by it is the player's to say (screen.js). A thumb on the view always wins, and what it turned away from is left alone for a while. It knows people only as spots with a head; voyage.js says who they are.
+// The view and the walk for two thumbs, or for one: a slow drag aims and a quick one turns far, a thumb that rests at the picture's edge goes on turning; the walking thumb pushed aside steers, and turns one on the spot if it goes nowhere else; whoever walks towards somebody has them brought to the middle, stops by themselves where one can talk, and walks past if the thumb stays; a view left in the sky or at one's feet comes level while one walks. Whether the view goes with the thumb or the picture is pulled along by it is the player's to say (screen.js). A thumb on the view always wins, and what it turned away from is left alone for a while. It knows people only as spots with a head; voyage.js says who they are.
 export const Aims = 0.005, Flings = 0.012, Lifts = 0.0045, Edge = 30, Goes = 1.7, Steers = 1.6, Stops = 1.9, Seen = 16, Lets = 6, Pushes = 1.6, Level = 0.3;
-const Slow = 150, Quick = 700, Rests = 0.7, Turns = 0.85, Faces = 1.6, Slides = 40;
+const Slow = 150, Quick = 700, Rests = 0.7, Turns = 0.85, Faces = 1.6, Slides = 40, Waits = 0.25;
 export const around = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -48,7 +48,8 @@ export class Gaze {
     this.clock += dt;
     const { state } = this, { stick, look } = state, walks = free && !!stick && stick.id >= 0, ahead = state.ahead ?? 0, aside = state.aside ?? 0;
     if (!look) this.over = 0;
-    if (look && this.over) state.yaw += this.over * this.follows() * Goes * dt, (this.looked = this.clock);
+    this.rests = this.over ? (this.rests ?? 0) + dt : 0;
+    if (look && this.rests > Waits) state.yaw += this.over * this.follows() * Goes * dt, (this.looked = this.clock);
     if (look || this.clock < this.looked + Rests) return void (this.with = free ? this.nearest(at) : null);
     if (walks && ahead > -0.1 && Math.abs(aside) > 0.25) {
       state.yaw += Math.sign(aside) * Steers * ((Math.abs(aside) - 0.25) / 0.75) * dt;
@@ -74,7 +75,15 @@ export class Gaze {
     state.pitch += (clamp(to, -0.45, 0.3) - state.pitch) * k;
   }
 
+  turnsOnTheSpot(vx, vz) {
+    const { stick, look, ahead = 0, aside = 0, yaw } = this.state;
+    if (!stick || !(stick.id >= 0) || look || this.clock < this.looked + Rests || Math.abs(aside) <= 0.25 || ahead < -0.1) return [vx, vz];
+    const [ux, uz] = [Math.cos(yaw), -Math.sin(yaw)], over = (vx * ux + vz * uz) * (1 - soft(ahead / 0.6));
+    return [vx - ux * over, vz - uz * over];
+  }
+
   halts(vx, vz, runs, dt) {
+    [vx, vz] = this.turnsOnTheSpot(vx, vz);
     const { with: one, state } = this, { stick } = state;
     if (!one || !stick || !(stick.id >= 0)) return void (this.held = 0), [vx, vz, runs];
     const [ux, uz] = [Math.sin(one.way), Math.cos(one.way)], to = vx * ux + vz * uz, much = slowed(one.far, runs);

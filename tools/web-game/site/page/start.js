@@ -1,6 +1,6 @@
 // The web game's site round the walk (walk-page's main.js finds it as window.walkSite): the first screen with its one button, the way in beside whoever sent the link, sending it on, who is here and how to leave, the phone's own ways (a locked screen, a call, sound, no zoom), the question at the end of the crossing, and what is told of a visit to whoever makes the game (told.js, went.js). The picture of the place comes in behind the first screen and waits for the tap.
 import './files.js';
-import { besideWhom, cleaned, codeIn, freeWho, KeyOf, lineOf, linkTo, madeCode, membersOf, Places, whereOf, wordFor } from './party.js';
+import { Edition, ofAnotherPage, besideWhom, cleaned, codeIn, freeWho, KeyOf, lineOf, linkTo, madeCode, membersOf, Places, whereOf, wordFor } from './party.js';
 import { isFoul } from './deeds.js';
 import { asked, leaves as tellsOf, told } from './told.js';
 import { stagesIn, Went } from './went.js';
@@ -68,7 +68,7 @@ async function connects() {
     one.room = await window.claude.use('room');
     if (!one.room) return false;
     one.room.onPeers(({ peers }) => hears(peers), (e) => refused(e));
-    if (askedName()) await one.room.presence({ name: named() });
+    if (askedName()) await one.room.presence({ name: named(), v: Edition });
     if (one.api) window.walk.together.start();
     return true;
   } catch (e) {
@@ -327,7 +327,7 @@ function says() {
   const { walk } = window, { key, voyage, body, state } = walk, at = whereOf(key, voyage?.on), spot = voyage?.on ? voyage.feet() : body.at, place = [...spot.map((v) => Math.round(v * 100) / 100), Math.round(state.yaw * 100) / 100], told_ = JSON.stringify([at, place, state.who]);
   if (at !== 'beach') stored(localStorage, 'been', '1');
   if (key === 'home-village' && !voyage?.on) one.village ||= performance.now();
-  if (told_ !== one.said) one.room?.presence({ name: named(), who: state.who, at, spot: place }).catch(() => {});
+  if (told_ !== one.said) one.room?.presence({ name: named(), who: state.who, at, spot: place, v: Edition }).catch(() => {});
   Object.assign(one, { said: told_, saidAt: performance.now(), saidOf: at });
   asks();
   keeps();
@@ -406,11 +406,20 @@ async function travels(key, friend = null) {
 
 const follows = (m) => travels(KeyOf[m.at], m);
 
-function news(text) {
+function comparesPages() {
+  const other = ofAnotherPage(one.members), key = other ? `${other.renews} ${other.line}` : '';
+  $('page-line').textContent = other?.line ?? '';
+  $('renew').hidden = !other?.renews;
+  if (!other || one.compared === key || document.getElementById('news').classList.contains('on') || window.walk.voyage?.minds?.meets) return;
+  one.compared = key;
+  news(`${other.line}${other.renews ? ' Touch the people at the top.' : ''}`, 12000);
+}
+
+function news(text, long = 4000) {
   $('news').textContent = text;
   shown('news', true);
   clearTimeout(one.newsing);
-  one.newsing = setTimeout(() => shown('news', false), 4000);
+  one.newsing = setTimeout(() => shown('news', false), long);
 }
 
 async function sends() {
@@ -617,7 +626,9 @@ setInterval(() => {
   if (!one.inside) return;
   clears();
   teaches();
+  if (one.said) comparesPages();
 }, 100);
+$('renew').addEventListener('click', () => (keeps(), location.reload()));
 lefts(stored(localStorage, 'left hand') === '1');
 drags(stored(localStorage, 'drag other') === '1');
 $('drag-other').addEventListener('change', (e) => {

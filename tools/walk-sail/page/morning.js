@@ -7,7 +7,7 @@ import { Ring } from './ring.js';
 import { Watched } from './watched.js';
 import { Who } from './friends.js';
 
-const said_ = location.hash, was = said_.includes('was'), watches = said_.includes('watched'), Wakes = 7, Rests = 1.4, SeenFrom = 14, Warns = 27, Struck = 3.4, Past = 7, Shows = 3.2, Answers = 5, Seeks = 14, Treks = 16, StrokeLong = 2.4;
+const said_ = location.hash, was = said_.includes('was'), watches = said_.includes('watched'), Wakes = 7, Rests = 1.4, SeenFrom = 14, Warns = 27, Struck = 3.4, Past = 7, Shows = 3.2, Answers = 5, Seeks = 14, Treks = 16, StrokeLong = 2.4, AsksRow = 9;
 const soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), Mended = !was, RowSeat = [0, -0.45], Oars = [[-1.05, 0.25, -0.5], [1.05, 0.25, -0.5]], Grip = [0.12, 0.45, -1.5], AtMast = [0, 1.15, 1.4];
 const RowSigns = [{ mark: 'oars', ways: 'side up' }, { mark: 'eye', ways: 'side' }];
 const around = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -648,9 +648,18 @@ export class Morning {
     if (!this.mastless) return;
     if (!broken) return void Object.assign(this, { broke: null, rows: false, stands: 0, mended: true });
     this.broke = Math.min(1, this.broke + dt / 0.9);
+    this.saysWhoRows(dt);
     raft.fallen = -this.leans * 1.22 * this.broke * this.broke;
     const at = this.body.at;
     if (this.met && this.afoot && this.done && Math.hypot(at[0] - pose.at[0], at[2] - pose.at[2]) > 30) voyage.worker.postMessage({ mends: true });
+  }
+
+  saysWhoRows(dt) {
+    const { voyage: v } = this, two = this.aboard && !this.rows && v.mates().some(({ said: s }) => !s.own && !s.rows);
+    this.idle = two ? (this.idle ?? 0) + dt : 0;
+    if (this.idle < AsksRow || this.saidRow) return;
+    this.saidRow = true;
+    v.page.hint(this.touch ? 'Take the oars, or rest a finger on the raft: your friend reads <b>you row!</b>' : 'Take the oars, or hold the mouse on the raft: your friend reads <b>you row!</b>', 7);
   }
 
   get trip() {
