@@ -2921,6 +2921,7 @@
     <GameModuleFile Include="$(Game)Boats/RaftAshore.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftCrossBeams.cs"                              Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftFire.cs"                                    Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/SeaUnder.cs"                                    Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftFireMarks.cs"                               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftHem.cs"                                     Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftKeeps.cs"                                   Module="boats" />

@@ -130,6 +130,7 @@ Boats/SailShape.cs
 Boats/SailTrim.cs
 Boats/SeaAnchor.cs
 Boats/SeaOverHoles.cs
+Boats/SeaUnder.cs
 Boats/Seated/FisherBody.cs
 Boats/Seated/SeatedNow.cs
 Boats/ShipCalls.cs
@@ -2547,8 +2548,6 @@ Talk/PersonDay.cs
 Talk/SeaSight.cs
 Talk/ShelfTalk.cs
 Talk/ShoreOwed.cs
-Talk/ShoreOwed.cs
-Talk/ShelfTalk.cs
 Talk/ShoreWay.cs
 Talk/SomebodyComesSwitch.cs
 Talk/SpokenAsk.cs
