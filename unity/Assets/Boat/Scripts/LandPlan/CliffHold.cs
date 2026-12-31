@@ -1,4 +1,4 @@
-// What of an island's broken cliffs has fallen for want of a hold (#1660), at one fineness of its skin: the rock as the broken walls leave it, kept as bits a tile of 32 cubes at a time, and what of each tile falls, asked by RockHold of the tile with the 26 round it, for a shelf may hang on a neck two dozen metres from its tip, and told which columns have rock under them all the way to the ground (Footed), for a wall may be undercut by the sea far below the tile, and twice more where something in any of the 26 has fallen since, for a stone lies across tiles and what one lets go another's stone may have hung on; the 2 m rock is asked for the whole island at once, over and over until nothing moves (Settle), so that a sheet of rock wider than a tile falls as one. A coarser rock is asked first, the 2 m for all and the 1 m for the finest: a great piece that falls there is gone in the finer too, and it trusts its broad cubes with less, for a neck of stone looks thicker in them than it is. The ground of a way or a site, and the prop under it, never fall. A tile is worked out when it is first asked for, on any thread, and always the same.
+// What of an island's broken cliffs has fallen for want of a hold (#1660), at one fineness of its skin: the rock as the broken walls leave it, kept as bits a tile of 32 cubes at a time, and what of each tile falls, asked by RockHold of the tile with the 26 round it, for a shelf may hang on a neck two dozen metres from its tip, and told which columns have rock under them all the way to the ground (Footed), for a wall may be undercut by the sea far below the tile, and twice more where something in any of the 26 has fallen since, for a stone lies across tiles and what one lets go another's stone may have hung on (once alone at the finest of the rock without columns, which is only drawn: the metre rock has let all that go before it, 679); the 2 m rock is asked for the whole island at once, over and over until nothing moves (Settle), so that a sheet of rock wider than a tile falls as one. A coarser rock is asked first, the 2 m for all and the 1 m for the finest: a great piece that falls there is gone in the finer too, and it trusts its broad cubes with less, for a neck of stone looks thicker in them than it is. The ground of a way or a site, and the prop under it, never fall. A tile is worked out when it is first asked for, on any thread, and always the same.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -71,8 +71,10 @@ public sealed partial class CliffHold
     {
         (this.of, this.cell, this.first) = (of, cell, first);
         one = Mathf.RoundToInt(cell * BrokenCliffs.Unit);
-        after = new[] { new KnownTiles<uint[]>(), new KnownTiles<uint[]>(), fell };
+        after = OnceIsEnough ? new[] { fell } : new[] { new KnownTiles<uint[]>(), new KnownTiles<uint[]>(), fell };
     }
+
+    bool OnceIsEnough => cell < 1f && of.layers?.masses != null;
 
     int asked;
 

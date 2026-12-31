@@ -1,4 +1,4 @@
-// Every place of the play build asked whether it holds a player (brief 601). `ask <world>/<place> ... [--cell 0.25]` asks each and says what holds, `islands <world>` lists a world's islands with their kinds, `look <world>/<place> <x:z> ...` shows a place's rim and its columns close up, `way <world>/<place> <x:y:z> ...` a way out from a spot, step by step, `by <world>/<place> <x:z> ...` what stands by a spot, `raft <world>/<place> ...` where a raft goes in and not out, `heights <world>/<place> <x:z> ...` how high one stands round a spot, `ways <world>/<place> ...` sends a body from every landing along every way and back (WaysWalked). The three cities kept in files are asked by name: peak-hanging, peak-crown, hollow.
+// Every place of the play build asked whether it holds a player (brief 601). `ask <world>/<place> ... [--cell 0.25]` asks each and says what holds, `words` says what the game is started with, `islands <world>` lists a world's islands with their kinds, `look <world>/<place> <x:z> ...` shows a place's rim and its columns close up, `way <world>/<place> <x:y:z> ...` a way out from a spot, step by step, `second <world>/<key> ...` how long the rock's second look takes, `walls <world>/<key> ...` how many walls of rock its rivers have, `by <world>/<place> <x:z> ...` what stands by a spot, `raft <world>/<place> ...` where a raft goes in and not out, `heights <world>/<place> <x:z> ...` how high one stands round a spot, `why <world>/<key> <x:z> ...` why a spot holds (WhyHeld), `ways <world>/<place> ...` sends a body from every landing along every way and back (WaysWalked). The three cities kept in files are asked by name: peak-hanging, peak-crown, hollow.
 using System;
 using System.Globalization;
 using System.Linq;
@@ -12,14 +12,40 @@ public static class Program
         int by = Array.IndexOf(args, "--cell");
         float cell = by < 0 ? HeldAsked.Fine : float.Parse(args[by + 1]);
         var asked = by < 0 ? args : args.Take(by).ToArray();
+        if (args[0] == "words") Console.WriteLine(string.Join(" ", CommandLine.Given));
         if (args[0] == "islands") Islands(int.Parse(args[1]));
         if (args[0] == "look") Look(asked[1], cell, asked.Skip(2).ToArray());
         if (args[0] == "way") Way(asked[1], cell, asked.Skip(2).ToArray());
         if (args[0] == "by") By(asked[1], cell, asked.Skip(2).ToArray());
+        if (args[0] == "walls") foreach (string place in asked.Skip(1)) Walls(place);
+        if (args[0] == "second") foreach (string place in asked.Skip(1)) Second(place);
         if (args[0] == "raft") foreach (string place in asked.Skip(1)) Raft(place);
+        if (args[0] == "why") Console.WriteLine(WhyHeld.Said(asked[1], asked.Skip(2).Select(a => a.Split(':').Select(float.Parse).ToArray()).Select(v => new Vector2(v[0], v[1])).ToArray()));
         if (args[0] == "ways") foreach (string place in asked.Skip(1)) Ways(place);
         if (args[0] == "heights") Heights(asked[1], asked.Skip(2).ToArray());
         if (args[0] == "ask") foreach (string place in asked.Skip(1)) Ask(place, cell);
+    }
+
+    static void Walls(string place)
+    {
+        var w = place.Split('/');
+        var river = RiverGround.In(HeldAsked.Plan(int.Parse(w[0]), w[1]).made);
+        Console.WriteLine($"{place}: {(river == null ? "no river" : $"{river.land.walls.Count} walls by its rivers")}");
+    }
+
+    static double Spent() => System.Diagnostics.Process.GetCurrentProcess().TotalProcessorTime.TotalSeconds;
+
+    static void Second(string place)
+    {
+        var w = place.Split('/');
+        int world = int.Parse(w[0]);
+        var island = new RaisedIsland(HeldAsked.Plan(world, w[1]), world);
+        IslandPlan.MakingBegins();
+        try { RaisingStep.MakeAll(island, () => 0.0); }
+        finally { IslandPlan.MakingEnds(); }
+        double began = Spent();
+        (island.Of<BrokenCliffsStep.Made>().rock as ILooksAgain)?.LookAgain();
+        Console.WriteLine($"{place}: the second look took {Spent() - began:0.0} s of work");
     }
 
     static void Heights(string place, string[] at)

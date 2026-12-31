@@ -105,6 +105,8 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
 
     public Color RockLedge => Plan.RockLedge(this);
 
+    public float RockEvened => Plan.RockEvened(this);
+
     public System.Func<Vector3, uint> RockMasses() => Plan.RockMasses(this);
 
     public Vector2 RockAside(Vector2 local) => Plan.RockAside(this, local);
@@ -216,6 +218,7 @@ public interface IIslandsSeen
     float RockShare(IslandSeen island, Vector2 local) => 0f;
     int RockFiner(IslandSeen island) => 1;
     Color RockLedge(IslandSeen island) => default;
+    float RockEvened(IslandSeen island) => 0f;
     System.Func<Vector3, uint> RockMasses(IslandSeen island) => _ => 0u;
     Vector2 RockAside(IslandSeen island, Vector2 local) => Vector2.zero;
     Color RockFar(IslandSeen island, Vector2 local, Color ground) => ground;

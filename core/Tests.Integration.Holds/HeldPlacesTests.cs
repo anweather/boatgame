@@ -27,6 +27,16 @@ public class HeldPlacesTests
     [TestCase(4f, 1)]
     public void APitHoldsWhenItIsDeeperThanOneJumps(float deep, int held) => Assert.That(Of((x, z) => Pit(x, z, deep)).Places().Count, Is.EqualTo(held));
 
+    [Test]
+    public void OnlyWhoeverStandsInThatVerySpotSaysWhetherItLetsOut()
+    {
+        var pit = Of((x, z) => Pit(x, z, 4f));
+        var held = pit.Places().Single();
+        Assert.That(pit.LetsOut(held), Is.False, "a pit lets nobody out of it, whoever walks by on its brink");
+        Assert.That(Of((_, _) => -4f).LetsOut(held), Is.True, "level ground at the pit's floor does");
+        Assert.That(Of((_, _) => 0f).LetsOut(held), Is.False, "ground four metres over it says nothing of it");
+    }
+
     [TestCase(true, 0)]
     [TestCase(false, 1)]
     public void AHollowHullHoldsOnlyWhereItsDeckIsOpen(bool decked, int held) => Assert.That(Of((_, _) => -10f, a =>

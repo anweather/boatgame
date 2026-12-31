@@ -93,6 +93,37 @@ public class IslandRiversTests
     }
 
     [Test]
+    public void NoRockIsBrokenUnderItsWaterOrItsHead()
+    {
+        int n = now.GridPoints(out float step);
+        var kept = CliffsKept.Of(HomesLand.Under(ground), ground, null, new List<Vector2>(), null, null, n, step);
+        bool Left(Vector2 p) => kept.Exists(r => (new Vector2(r.x, r.z) - p).magnitude < r.whole + r.fades);
+        foreach (var course in ground.land.courses)
+            foreach (var s in course.steps.Where((s, k) => k % 6 == 0)) Assert.That(Left(s.at), Is.True, $"its water at {s.at}");
+        foreach (var still in ground.land.stills)
+            for (int k = 0; k < 24; k++)
+            {
+                var way = new Vector2(Mathf.Cos(k * 0.2618f), Mathf.Sin(k * 0.2618f));
+                Assert.That(Left(still.at + new Vector2(way.x * still.half.x, way.y * still.half.y)), Is.True, $"the rim of the {still.name}");
+            }
+    }
+
+    [Test]
+    public void TheGroundBehindItsWallsIsDrawnFine()
+    {
+        var fine = ground.Fine(Vector2.zero);
+        int asked = 0;
+        foreach (var wall in ground.land.walls.Where(w => w.great == null))
+            for (int k = 1; k < wall.line.Count; k++)
+            {
+                var along = (wall.line[k] - wall.line[k - 1]).normalized;
+                for (int side = -1; side <= 1; side += 2) Assert.That(fine.Exists(a => a.Outside(wall.line[k] + new Vector2(along.y, -along.x) * (side * 2.5f)) <= 0f), Is.True, $"beside {wall.line[k]}");
+                asked++;
+            }
+        Assert.That(asked, Is.GreaterThan(20));
+    }
+
+    [Test]
     public void NothingOfTheIslandsOwnGrowsInItsBed()
     {
         int looked = 0;
