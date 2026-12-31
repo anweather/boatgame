@@ -167,6 +167,11 @@
     <GameModuleFile Include="$(Game)Paths/PathNear.cs"                                    Module="paths" />
     <GameModuleFile Include="$(Game)Paths/PathStones.cs"                                  Module="paths" />
     <GameModuleFile Include="$(Game)Paths/PathVerge.cs"                                   Module="paths" />
+    <GameModuleFile Include="$(Game)Paths/Steps/StepStuff.cs"                             Module="paths" />
+    <GameModuleFile Include="$(Game)Paths/Steps/StepsLaid.cs"                             Module="paths" />
+    <GameModuleFile Include="$(Game)Paths/Steps/StepsShapes.cs"                           Module="paths" />
+    <GameModuleFile Include="$(Game)Paths/Steps/StepsSkin.cs"                             Module="paths" />
+    <GameModuleFile Include="$(Game)Paths/Steps/StepsWay.cs"                              Module="paths" />
     <GameModuleFile Include="$(Game)Paths/Trodden/TroddenBits.cs"                         Module="paths" />
     <GameModuleFile Include="$(Game)Paths/Trodden/TroddenLook.cs"                         Module="paths" />
     <GameModuleFile Include="$(Game)Paths/Trodden/TroddenMap.cs"                          Module="paths" />
@@ -454,6 +459,12 @@
     <GameModuleFile Include="$(Game)LandPlan/LeadingLine.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LeadingPlace.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LedgePlants.cs"                              Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Ledges/LedgesLeft.cs"                        Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Ledges/LedgesPass.cs"                        Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Ledges/LedgesRock.cs"                        Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Ledges/LedgesSkin.cs"                        Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Ledges/LedgesSpot.cs"                        Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Ledges/LedgesWalk.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LeftFine.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LightKept.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LightSkin.cs"                                Module="landplan" />

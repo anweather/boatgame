@@ -22,6 +22,7 @@ backlog's "checks, in layers" (`docs/work/how-we-work.md`). Run them from the re
 | `plank-walk-page/` | the plank walk on a sea cliff, one file (700): `make.mjs`, `look.mjs` (pictures), `play.mjs` (walks it, steps off it), `windows.mjs` (its shaders by Direct3D) |
 | `castle-page/` | the island with the Japanese castle to walk in, one file (#1823): `make.mjs`, `look.mjs` (pictures), `windows.mjs`, its test |
 | `last-boat-page/` | the page to try the last boat's rule on (`docs/work/reviews/the-last-boat/play.html`), one file: `make.mjs`, its test |
+| `ledges-page/` | the pass through broken ledges to walk in, one file (brief 699): `make.mjs`, `look.mjs` (pictures, `--walked`), `windows.mjs`; `Spots/` lists the islands that could hold it |
 | `cave-page/` | the test ground of a body in a cave, a page of its own on the branch `pages/body`: its rock, what a hand can hold there, and the game's rules of it (`docs/design/studies/a-body-in-a-cave/README.md`) |
 | `cities/` | a great city from its recipe: laid, asked what it promises and pictured on one sheet in about a minute (`make-city.mjs`), beside today's way (`pairs.py`), and whether a changed planner still gives the same chalk city (`alike.mjs`): `docs/work/make-a-city.md` |
 | `kit-bench/` | a building's pictures without Unity: its recipe drawn by the kit's own shader on a software Vulkan driver, four sides, a corner and its variations |

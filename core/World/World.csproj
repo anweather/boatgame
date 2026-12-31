@@ -463,6 +463,8 @@
     <Compile Include="$(Game)LandPlan/HillPathSearch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Paths/WornPath.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Paths/Trodden/*.cs" Link="Game/Trodden/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Paths/Steps/*.cs" Link="Game/Steps/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/Ledges/*.cs" Link="Game/Ledges/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/City/Trodden/*.cs" Link="Game/IslandMaker/City/Trodden/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Paths/PathGround.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Paths/PathVerge.cs" Link="Game/%(Filename)%(Extension)" />
