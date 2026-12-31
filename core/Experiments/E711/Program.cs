@@ -1,4 +1,4 @@
-// What the worn edges of the cliffs cost to work out (711): the finest pieces round each island's greatest wall, the piece itself and then its edges on one thread, with how many corners and bytes they come to: dotnet run -c Release --project core/Experiments/E711 -- [world:key ...]; EYES=<metres>,... instead names eyes for the ashore bench that stand so far before the island's longest sharp edges, in clear air
+// What the worn edges of the cliffs cost to work out (711): the finest pieces round each island's greatest wall, the piece itself and then its edges on one thread, with how many corners and bytes they come to: dotnet run -c Release --project core/Experiments/E711 -- [world:key ...]; EYES=<metres>,... instead names eyes for the ashore bench that stand so far before the island's longest sharp edges, in clear air; loose: the edges of home's loose rocks in place of the cliffs'
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -11,6 +11,11 @@ public static class Program
 
     public static void Main(string[] args)
     {
+        if (args.Length > 0 && args[0] == "loose")
+        {
+            Loose();
+            return;
+        }
         string walls = Path.Combine(Environment.CurrentDirectory, "unity/Assets/StreamingAssets/Cliffs");
         foreach (string which in args.Length > 0 ? args : new[] { "1:537460720", "5:535756800", "1:537460768", "1:538378352", "4:534577232" })
         {
@@ -30,6 +35,35 @@ public static class Program
             int told = worn.Sum(w => w.Count(c => c.first.wide != 0)), full = worn.Sum(w => w.Count(c => c.fourth.wide != 0));
             Console.WriteLine($"{which} {isle.Page.WithoutColumns.name}: pieces {piece / Some:0.0} ms each, edges {edges / Some:0.0} ms; triangles {pieces.Sum(p => p.tris.Length / 3)}, corners {pieces.Sum(p => p.corners.Length)} to {worn.Sum(w => w.Length)}, {pieces.Sum(p => p.corners.Length) * CliffPiece.CornerBytes / 1024} to {worn.Sum(w => w.Length) * CliffWornCorner.Bytes / 1024} KB; {told} triangles by an edge, {full} by four");
         }
+    }
+
+    static void Loose()
+    {
+        var plan = IslandPlan.Home(1);
+        var heights = BeachPlants.Heights(plan, out int n, out float step);
+        var made = IslandRocks.Build(plan, heights, n, step, null);
+        var faces = Enumerable.Range(0, made.verts.Length).Select(k => Vector3.Cross(made.verts[k / 3 * 3 + 1] - made.verts[k / 3 * 3], made.verts[k / 3 * 3 + 2] - made.verts[k / 3 * 3]).normalized).ToArray();
+        var clock = new double[2];
+        for (int k = 0; k < 2; k++) clock[k] = double.MaxValue;
+        for (int k = 0; k < Turns; k++)
+        {
+            clock[0] = Math.Min(clock[0], Whole(() => RockEdges.Of(made, faces)));
+            clock[1] = Math.Min(clock[1], Whole(() => IslandRocks.Build(plan, heights, n, step, null)));
+        }
+        ulong print = 14695981039346656037;
+        void Add(float v) => print = (print ^ (uint)BitConverter.SingleToInt32Bits(v)) * 1099511628211;
+        for (int k = 0; k < made.edges.Length; k++)
+            foreach (float v in new[] { made.edges[k].x, made.edges[k].y, made.edges[k].z, made.edges[k].w, made.turns[k].x, made.turns[k].y, made.inner[k] }) Add(v);
+        Console.WriteLine($"print {print:x}");
+        var hard = made.rocks.Where(r => !RockEdges.Lump(r)).ToArray();
+        Console.WriteLine($"home: edges {clock[0]:0} ms of {clock[1]:0} ms for all the rocks; {made.rocks.Count} rocks, {hard.Length} with edges, {hard.Sum(r => r.count / 3)} of {made.verts.Length / 3} triangles, the biggest {hard.Max(r => r.count / 3)}, squares summed {hard.Sum(r => (long)(r.count / 3) * (r.count / 3)) / 1000000} million");
+    }
+
+    static double Whole(Action does)
+    {
+        long began = Environment.TickCount64;
+        does();
+        return Environment.TickCount64 - began;
     }
 
     const int Looked = 60, Apart = 9;

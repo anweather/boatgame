@@ -5,7 +5,7 @@ using UnityEngine;
 sealed class RockEdgesOfOne
 {
     const int Gradings = 2, Rounds = 12, Seams = 6;
-    const float Wears = 2.9f, Agrees = 0.006f, OnIt = 0.004f, Lessens = 0.8f, Grows = 1.8f, LeastWide = 0.036f, Folded = -0.9f, Beneath = -0.12f, Shortest = 0.03f, Beside = 0.04f, InnerLeast = 0.45f, Flattest = 0.35f, SpansLeast = 0.93f, EndSlack = 0.12f, InnerReach = 0.2f;
+    const float Wears = 2.9f, Agrees = 0.006f, OnIt = 0.004f, Lessens = 0.8f, Grows = 1.8f, LeastWide = 0.036f, Folded = -0.9f, Beneath = -0.12f, Shortest = 0.03f, Beside = 0.04f, InnerLeast = 0.45f, Flattest = 0.35f, SpansLeast = 0.93f, EndSlack = 0.12f, InnerReach = 0.2f, Slack = 0.01f;
     static readonly float Soft = Mathf.Cos(RockEdges.FaceTo * Mathf.Deg2Rad), Flat = Mathf.Cos(RockEdges.FlatTo * Mathf.Deg2Rad);
 
     readonly struct Edge
@@ -44,6 +44,11 @@ sealed class RockEdgesOfOne
     readonly List<(int a, int b)> ends = new();
     readonly List<(int one, int other)> pairs = new();
     readonly int[,] chosen;
+    readonly Vector3[] lo, hi, middle;
+    readonly float[] round;
+    int[] lessened;
+    float[] sines, softens;
+    int changes;
     readonly float widest;
     int twins;
 
@@ -56,6 +61,8 @@ sealed class RockEdgesOfOne
         for (int t = 0; t < many; t++) group[t] = t;
         at = new int[count];
         folded = new bool[many];
+        (lo, hi, middle, round) = (new Vector3[many], new Vector3[many], new Vector3[many], new float[many]);
+        for (int t = 0; t < many; t++) Bounded(t);
         var places = new Dictionary<Vector3, int>();
         for (int k = 0; k < count; k++)
         {
@@ -69,10 +76,20 @@ sealed class RockEdgesOfOne
         Graded(places.Count);
         for (int a = 0; a < many; a++)
             for (int b = a + 1; b < many; b++)
-                if (!folded[a] && !folded[b] && Root(a) != Root(b)) Through(a, b);
+                if (!folded[a] && !folded[b] && Meets(a, b) && Root(a) != Root(b)) Through(a, b);
         Chosen();
         Agreed();
     }
+
+    void Bounded(int t)
+    {
+        Vector3 a = verts[first + 3 * t], b = verts[first + 3 * t + 1], c = verts[first + 3 * t + 2];
+        (lo[t], hi[t]) = (Vector3.Min(a, Vector3.Min(b, c)), Vector3.Max(a, Vector3.Max(b, c)));
+        middle[t] = (a + b + c) / 3f;
+        round[t] = Mathf.Sqrt(Mathf.Max((a - middle[t]).sqrMagnitude, Mathf.Max((b - middle[t]).sqrMagnitude, (c - middle[t]).sqrMagnitude))) + RockEdges.Reach + Slack;
+    }
+
+    bool Meets(int a, int b) => lo[a].x <= hi[b].x + Slack && lo[b].x <= hi[a].x + Slack && lo[a].y <= hi[b].y + Slack && lo[b].y <= hi[a].y + Slack && lo[a].z <= hi[b].z + Slack && lo[b].z <= hi[a].z + Slack;
 
     int Root(int t)
     {
@@ -173,7 +190,8 @@ sealed class RockEdgesOfOne
             for (int e = 0; e < near.Length; e++) near[e] = (0f, -1);
             corner[0] = (0f, -1);
             if (of.TryGetValue(Root(t), out var all))
-                foreach (int k in all) Weighed(first + 3 * t, hard[k].edge, k, hard[k].edge.turn < 0f ? corner : near);
+                foreach (int k in all)
+                    if (hard[k].edge.Away(middle[t]) <= round[t]) Weighed(first + 3 * t, hard[k].edge, k, hard[k].edge.turn < 0f ? corner : near);
             for (int e = 0; e < near.Length; e++) chosen[t, e] = near[e].which;
             chosen[t, near.Length] = corner[0].which;
         }
@@ -187,7 +205,7 @@ sealed class RockEdgesOfOne
             int k = chosen[t, e];
             if (k < 0) continue;
             var edge = hard[k].edge;
-            float sine = Mathf.Sin(edge.turn), soft = Wears * Mathf.Sqrt(sine) * Mathf.Min(edge.wide, widest), under = -Mathf.Max(edge.Off(p), 0f) * sine, both = Mathf.Max(soft - Mathf.Abs(high - under), 0f);
+            float sine = sines[k], soft = softens[k] * Mathf.Min(edge.wide, widest), under = -Mathf.Max(edge.Off(p), 0f) * sine, both = Mathf.Max(soft - Mathf.Abs(high - under), 0f);
             if (both <= 0f && under < high) continue;
             high = Mathf.Max(high, under) + 0.25f * both * both / Mathf.Max(soft, 1e-5f);
             if (less && edge.Off(p) > OnIt) Lessened(k);
@@ -198,18 +216,43 @@ sealed class RockEdgesOfOne
     void Lessened(int k)
     {
         hard[k] = (hard[k].triangle, hard[k].edge.Within(Mathf.Min(hard[k].edge.wide, widest) * Lessens));
-        if (k < 2 * twins && hard[k ^ 1].edge.wide > hard[k].edge.wide) hard[k ^ 1] = (hard[k ^ 1].triangle, hard[k ^ 1].edge.Within(hard[k].edge.wide));
+        lessened[k] = ++changes;
+        if (k >= 2 * twins || hard[k ^ 1].edge.wide <= hard[k].edge.wide) return;
+        hard[k ^ 1] = (hard[k ^ 1].triangle, hard[k ^ 1].edge.Within(hard[k].edge.wide));
+        lessened[k ^ 1] = changes;
     }
 
     void Agreed()
     {
+        (lessened, sines, softens) = (new int[hard.Count], new float[hard.Count], new float[hard.Count]);
+        for (int k = 0; k < hard.Count; k++)
+        {
+            sines[k] = Mathf.Sin(hard[k].edge.turn);
+            softens[k] = Wears * Mathf.Sqrt(sines[k]);
+        }
+        var asked = new int[pairs.Count];
+        System.Array.Fill(asked, -1);
         for (int round = 0; round < Rounds; round++)
         {
             bool all = true;
-            foreach (var (k, other) in pairs)
-                if (!folded[k / 3] && !folded[other / 3]) all &= Agree(k, other);
+            for (int p = 0; p < asked.Length; p++)
+            {
+                var (k, other) = pairs[p];
+                if (folded[k / 3] || folded[other / 3] || asked[p] >= 0 && !Lately(k / 3, asked[p]) && !Lately(other / 3, asked[p])) continue;
+                asked[p] = changes;
+                if (Agree(k, other)) continue;
+                all = false;
+                asked[p] = -1;
+            }
             if (all) return;
         }
+    }
+
+    bool Lately(int t, int since)
+    {
+        for (int e = 0; e < RockEdges.Edges; e++)
+            if (chosen[t, e] >= 0 && lessened[chosen[t, e]] > since) return true;
+        return false;
     }
 
     bool Agree(int k, int other)
