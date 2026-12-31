@@ -316,6 +316,7 @@ City/Game/AshoreWay.cs
 City/Game/AskedOfTheBoard.cs
 City/Game/BoardStands.cs
 City/Game/CameHome.cs
+City/Game/CanoeFinds.cs
 City/Game/CapCast.cs
 City/Game/CapFolkWay.cs
 City/Game/CarryPlan.cs
@@ -384,6 +385,7 @@ City/Game/NewHomeApart.cs
 City/Game/NewHomePosts.cs
 City/Game/Nights.cs
 City/Game/PassengerAlive.cs
+City/Game/PassengerInCanoe.cs
 City/Game/PassengerMeets.cs
 City/Game/PassengerOnLand.cs
 City/Game/PassengerPlaces.cs
@@ -1859,6 +1861,7 @@ LandPlan/RockFalls.cs
 LandPlan/RockGround.cs
 LandPlan/RockHold.cs
 LandPlan/RockKind.cs
+LandPlan/RockKnot.cs
 LandPlan/RockLump.cs
 LandPlan/RockNoise.cs
 LandPlan/RockSettling.cs
@@ -2551,6 +2554,8 @@ Talk/Murmur.cs
 Talk/Needs.cs
 Talk/PassengerAshore.cs
 Talk/PassengerAsks.cs
+Talk/PassengerByCanoe.cs
+Talk/PassengerCanoe.cs
 Talk/PassengerInWater.cs
 Talk/PassengerPasses.cs
 Talk/PassengerSeats.cs

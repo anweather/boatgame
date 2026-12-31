@@ -414,4 +414,33 @@ public class ShelfAtHomeTests
         Assert.IsEmpty(gone.hands, "nothing on the wall moves in the hands of somebody who is at sea");
         Assert.IsFalse(gone.sent);
     }
+
+    [Test]
+    public void WhoeverPaddlesTheVillagesCanoeTouchesNothingOnTheWallTillTheyAreBack()
+    {
+        var kept = PassengersKept.Now;
+        var on = kept.on;
+        List<int> Lived(int paddler)
+        {
+            kept.paddles[PassengerShores.Home] = paddler >= 0 ? (paddler, new LiveNow { seen = true }) : null;
+            var wall = new Wall();
+            wall.Puts(1, LooseKind.ShoreStone, new Vector3(-1f, 0.97f, 0.18f));
+            wall.Puts(2, LooseKind.CarvedTern, new Vector3(0f, 1.37f, 0.18f));
+            wall.Puts(3, LooseKind.NameBoard, new Vector3(1f, 0.97f, 0.18f));
+            for (int day = 0; day < 6; day++) wall.Live(1, day, 6f, 19f, null);
+            return wall.hands.Select(h => h.held.who).ToList();
+        }
+        try
+        {
+            kept.on = true;
+            var home = Lived(-1);
+            Assert.IsNotEmpty(home);
+            Assert.IsFalse(Lived(home[0]).Contains(home[0]), "the hand of somebody out in the canoe takes nothing down");
+        }
+        finally
+        {
+            kept.on = on;
+            System.Array.Clear(kept.paddles, 0, kept.paddles.Length);
+        }
+    }
 }

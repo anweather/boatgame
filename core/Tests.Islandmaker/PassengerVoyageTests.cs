@@ -648,8 +648,8 @@ public class PassengerVoyageTests
             for (int who = 0; who < PassengerWords.Many; who++)
             {
                 bool childs = when is PassengerSays.Rudder or PassengerSays.Alone or PassengerSays.GivesBack or PassengerSays.StaysSteered;
-                bool visits = when is PassengerSays.Asks or PassengerSays.AsksHome or PassengerSays.Stays or PassengerSays.Met or PassengerSays.MetAgain;
-                bool wants = when is PassengerSays.ThisWillDo or PassengerSays.Waits or PassengerSays.CallsAfter or PassengerSays.WasLeft or PassengerSays.MetGlad or PassengerSays.MetNot;
+                bool visits = when is PassengerSays.Asks or PassengerSays.AsksHome or PassengerSays.Stays or PassengerSays.Met or PassengerSays.MetAgain or PassengerSays.TooSmall;
+                bool wants = when is PassengerSays.ThisWillDo or PassengerSays.Waits or PassengerSays.CallsAfter or PassengerSays.MetGlad or PassengerSays.MetNot;
                 if (when is PassengerSays.There or PassengerSays.After || when is PassengerSays.ThisWillDo && who == PassengerWords.Wright || childs && who != PassengerWords.Keo || visits && PassengerTold.GoesToAShore(who) || wants && !PassengerTold.GoesToAShore(who)) continue;
                 Assert.Greater(PassengerWords.Of(who, when).Count, 0, $"{PassengerWords.Names[who]} {when}");
             }

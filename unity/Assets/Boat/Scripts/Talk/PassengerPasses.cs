@@ -47,7 +47,7 @@ public sealed partial class PassengerVoyage
     bool Fits(PassengerDoes does, PassengerOne one, PassengerSeen s) => does switch
     {
         PassengerDoes.LooksAlong => !s.Dark && SomebodyGazes(s).HasValue,
-        PassengerDoes.Trails => !s.Dark && !s.railed && rough < CalmUnder && s.heel < LurchesAt * 0.5f,
+        PassengerDoes.Trails => !s.Dark && !s.railed && rough < CalmUnder && !Lurches(s, 0.5f),
         PassengerDoes.Naps => s.Dark || s.world - one.since > NapsAfter,
         _ => true,
     };

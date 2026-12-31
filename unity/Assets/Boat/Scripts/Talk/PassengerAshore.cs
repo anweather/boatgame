@@ -12,7 +12,7 @@ public sealed partial class PassengerVoyage
     readonly List<(double at, PassengerLine line)> later = new();
     float gone;
 
-    static bool Evening(PassengerSeen s) => s.hour > AsksTo && s.hour < EveningTo;
+    static bool Evening(PassengerSeen s) => s.hour > AsksTo && (s.hour < EveningTo || CastsOff(s));
 
     static bool SomebodyPromised(PassengerTold told, int day)
     {

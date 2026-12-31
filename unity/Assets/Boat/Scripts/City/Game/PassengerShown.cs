@@ -4,9 +4,9 @@ using UnityEngine;
 // Those who sail along, drawn wherever they are when they are not at home (-somebody-comes; PassengerAlive, PassengerInPlay), as the villages' people are, with the home village's files of bodies and moves (VillagePeople.Like). What they say goes out from their mouth and is written beside it for whoever is near enough to read it; something of the one friend said to the other only that one can read. Whoever waits for them says their line from where they are, and lifts them, takes them by the arms or looks at them while they meet; what is said at home of a shore comes from whoever is home again.
 public sealed class PassengerShown : VillagePeople
 {
-    public const float ReadsTo = 24f, Late = 20f, LooksFor = 14f, KeepsUp = 3.2f, ShufflesAt = 0.7f, SungSoftly = 0.5f;
+    public const float ReadsTo = 24f, CalledTo = 130f, Late = 20f, LooksFor = 14f, KeepsUp = 3.2f, ShufflesAt = 0.7f, SungSoftly = 0.5f;
 
-    static readonly string[] alsoDoes = { "along a line, going", "wading, going", "asleep on the knees, knees up", "holding on, knees up", "holding on, on the ground", "pointing out to sea, standing", "pointing out to sea, on the ground", "a hand on the rudder, on a seat", "a bundle held, standing", "carrying a bundle, going", "swimming, standing", "holding her side, standing", "hauled in, standing", "holding each other by the arms, standing", "swung round, standing", "handing over, standing", "hands given, standing", "pulling a stalk, on the heels", "down the side, going", "arms round the knees, knees up", "asleep leaning back, on the ground", "a hand in the water, on the ground" };
+    static readonly string[] alsoDoes = { "along a line, going", "wading, going", "asleep on the knees, knees up", "holding on, knees up", "holding on, on the ground", "pointing out to sea, standing", "pointing out to sea, on the ground", "a hand on the rudder, on a seat", "a bundle held, standing", "carrying a bundle, going", "swimming, standing", "holding her side, standing", "hauled in, standing", "holding each other by the arms, standing", "swung round, standing", "handing over, standing", "hands given, standing", "pulling a stalk, on the heels", "down the side, going", "arms round the knees, knees up", "asleep leaning back, on the ground", "a hand in the water, on the ground", "at the rail, standing", "holding on, standing", "hands on the knees, on a seat" };
 
     readonly List<TalkShown.Spoken> words = new();
     readonly List<(TalkShown.Spoken, float)> read = new();
@@ -61,6 +61,7 @@ public sealed class PassengerShown : VillagePeople
     protected override void Before(LiveVillage village, float t)
     {
         if (now == null) return;
+        if (alive == null) System.Threading.Tasks.Task.Run(PassengerDecks.Prepare);
         if (alive == null) heard = now.Told.next;
         alive = (PassengerAlive)village;
         if (now.scene.raft.there) alive.sway.Step(now.scene.raft.turn, GameClock.Step);
@@ -88,9 +89,19 @@ public sealed class PassengerShown : VillagePeople
 
     void Shuffles(int person, bool aboard, ref LiveNow n)
     {
-        if (aboard && onHer[person] is { } was && now.scene.raft.Local(n.at) is var to && (was - to).magnitude < 3f) n.at = now.scene.raft.World(Vector3.MoveTowards(was, to, ShufflesAt * GameClock.Step));
+        if (aboard && !now.Told.railed && onHer[person] is { } was && now.scene.raft.Local(n.at) is var to && (was - to).magnitude < 3f) n.at = now.scene.raft.World(Vector3.MoveTowards(was, to, ShufflesAt * GameClock.Step));
         onHer[person] = aboard ? now.scene.raft.Local(n.at) : null;
     }
+
+    public (Vector3 at, Quaternion turn, LiveNow paddler)? Rides(PassengerCanoe c, LiveVillage village)
+    {
+        if (alive == null) return null;
+        double world = GameClock.World;
+        var lies = alive.CanoeAt(c, now.scene, village, world);
+        return (c.OutOfSight(world) ? lies.at + Vector3.down * 40f : lies.at, lies.turn, alive.Paddler(c, now.scene, world));
+    }
+
+    static bool IsCalled(PassengerSays when) => when is PassengerSays.InTheMorning or PassengerSays.Agreed or PassengerSays.CallsAfter;
 
     static HumMouth Mouth(int who) => HumMouth.Of(5880 + who, false, who == PassengerWords.Keo, who == PassengerWords.NetMender);
 
@@ -126,7 +137,7 @@ public sealed class PassengerShown : VillagePeople
             var said = new TalkLine { kind = TalkKind.Own, who = who, moment = 5880 + s.number, words = line.words };
             var beats = Murmur.Said(said);
             words.RemoveAll(w => w.person == speaker);
-            words.Add(new TalkShown.Spoken { person = speaker, to = s.to, line = said, beats = beats, mouth = TalkHum.Mouthed(beats), from = Clock, seconds = Murmur.Seconds(beats), read = !OfTheOther(line.when) || s.to == Shared.Me });
+            words.Add(new TalkShown.Spoken { person = speaker, to = s.to, line = said, beats = beats, mouth = TalkHum.Mouthed(beats), from = Clock, seconds = Murmur.Seconds(beats), read = !OfTheOther(line.when) || s.to == Shared.Me, called = IsCalled(line.when) });
             Hums.Said(TalkHum.Of(said, theirs ? HumMouth.Of(5880 + person, false, false, shore == PassengerShores.Near) : Mouth(line.who)), () => MouthOf(speaker) ?? Vector3.down * 1000f);
         }
         heard = Mathf.Max(heard, told.next);
@@ -151,7 +162,7 @@ public sealed class PassengerShown : VillagePeople
         if (letters == null || eye == null) return;
         read.Clear();
         foreach (var w in words)
-            if (w.read && MouthOf(w.person) is { } mouth && (mouth - eye.transform.position).magnitude < ReadsTo && TalkShown.StillRead(w, at, false) is > 0f and var shown) read.Add((w, shown));
+            if (w.read && MouthOf(w.person) is { } mouth && (mouth - eye.transform.position).magnitude < (w.called ? CalledTo : ReadsTo) && TalkShown.StillRead(w, at, false) is > 0f and var shown) read.Add((w, shown));
         letters.Draw(read, at, MouthOf, eye.transform.position, eye.transform.forward);
     }
 

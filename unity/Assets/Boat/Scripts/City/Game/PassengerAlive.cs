@@ -14,6 +14,9 @@ public sealed class PassengerScene
     public Vector3[] gangway;
     public Vector3 looksAt;
     public System.Func<Vector2, Vector2> inScene = p => p;
+    public System.Func<Vector2, float> seaAt;
+
+    public PassengerScene() => seaAt = _ => sea;
 }
 
 public sealed partial class PassengerAlive : LiveVillage
@@ -130,7 +133,9 @@ public sealed partial class PassengerAlive : LiveVillage
         var one = told.all[who];
         float since = Mathf.Max(0f, (float)(world - one.since));
         if (one.at is PassengerIs.Aboard or PassengerIs.InTheWater) return !g.raft.there ? default : one.at == PassengerIs.Aboard ? Aboard(who, told, g, world) : InTheWater(who, told, g, world, since);
-        if (one.at == PassengerIs.Home || g.villages[one.shore] == null) return default;
+        if (one.at == PassengerIs.Home || g.villages[one.shore] == null && one.at != PassengerIs.ByCanoe) return default;
+        if (one.at == PassengerIs.ByCanoe) return ByCanoe(who, told, g, world, since);
+        if (told.CanoeOf(who) is { far: false } c && c.shore == one.shore && g.raft.there && one.at is PassengerIs.Boards or PassengerIs.ComesAshore && told.way == null) return one.at == PassengerIs.Boards ? PaddledOut(who, told, c, g, world, since) : PaddledIn(who, told, c, g, world);
         return one.at switch
         {
             PassengerIs.Asks => ComesDown(who, told, g, world, since),
@@ -193,13 +198,49 @@ public sealed partial class PassengerAlive : LiveVillage
 
     Vector3 PlaceFor(PassengerTold told, PassengerScene g) => AtTheRudder(told.does) ? new Vector3(g.rudder.x + PassengerSeats.ByTheRudder.x, RaftHigh, PassengerSeats.ByTheRudder.y) : OnHer(PassengerSeats.PlaceOf(told), told.railed);
 
+    static float WalkedBy(int who, PassengerTold told) => (told.atTheRail ? GetsUpFor : 0f) + DeckWays.Length(OverTheDeck(told)) / PassengerPaces.Walks(who);
+
+    static Vector3[] OverTheDeck(PassengerTold told)
+    {
+        var rail = PassengerSeats.RailOf(told.seat);
+        return told.atTheRail ? PassengerWays.OverTheDeck(told.seat, rail) : PassengerWays.OverTheDeck(rail, told.seat);
+    }
+
+    LiveNow? CrossesTheDeck(int who, PassengerTold told, double world)
+    {
+        if (!told.railed || told.walkedAt <= 0.0) return null;
+        float since = (float)(world - told.walkedAt), up = told.atTheRail ? GetsUpFor : 0f;
+        if (since < up)
+        {
+            var rises = One(who, OnHer(told.seat, true), told.seat.x < 0f ? -35f : 35f, "listening", Posture.Stand, world, since);
+            (rises.was, rises.wasTime, rises.wasSeat, rises.share) = (VillageLife.ActFor(InTheLap(who), Old(who) ? Posture.Floor : Posture.KneesUp), since, rises.seat, since / up);
+            return rises;
+        }
+        var way = OverTheDeck(told);
+        float gone = Mathf.Max(0f, since - up) * PassengerPaces.Walks(who);
+        return gone < DeckWays.Length(way) ? Goes(who, way, gone, "walking", PassengerPaces.Walks(who)) : null;
+    }
+
+    LiveNow ByTheRail(int who, PassengerTold told, PassengerScene g, Vector3 at, double world, float since)
+    {
+        const float outboard = 90f;
+        return told.does switch
+        {
+            PassengerDoes.HoldsOn => One(who, at, outboard, "holding on", Posture.Stand, world, since),
+            PassengerDoes.Points => Points(who, told, g, at, world, since),
+            PassengerDoes.LooksAlong => Points(who, told, g, at, world, since, "listening", Posture.Stand),
+            _ => One(who, at, outboard, "at the rail", Posture.Stand, world, since),
+        };
+    }
+
     LiveNow Aboard(int who, PassengerTold told, PassengerScene g, double world)
     {
+        if (CrossesTheDeck(who, told, world) is { } walks) return WithHer(walks, g.raft);
         float since = Mathf.Max(0f, (float)(world - told.doesSince)), outboard = told.seat.x < 0f ? -35f : 35f, first = (float)(world - told.all[who].since);
         var at = PlaceFor(told, g);
         if (Moves(who, told, at, world) is { } moves) return WithHer(moves, g.raft);
         var rest = Old(who) ? Posture.Floor : Posture.KneesUp;
-        LiveNow n = told.does switch
+        LiveNow n = told.atTheRail && told.railed ? ByTheRail(who, told, g, at, world, since) : told.does switch
         {
             PassengerDoes.Stands => Stays(who, at, outboard, Posture.Stand, stands, world),
             PassengerDoes.HoldsOn => One(who, at, outboard * 0.3f, "holding on", rest, world, since),
@@ -227,8 +268,9 @@ public sealed partial class PassengerAlive : LiveVillage
             PassengerDoes.LooksAlong => (FaceShape.Listening, 0.5f),
             _ => (n.mood, n.feels),
         };
-        if (since < Changes && first > SettlesFor) (n.was, n.wasTime, n.wasSeat, n.share) = (VillageLife.ActFor("hands in the lap", Posture.Floor), 0f, n.seat, since / Changes);
-        n = AboardAlive.Upright(n, first, SettlesFor);
+        float settled = told.railed && told.walkedAt > 0.0 ? Mathf.Min(first, (float)(world - told.walkedAt) - WalkedBy(who, told)) : first;
+        if (since < Changes && settled > SettlesFor) (n.was, n.wasTime, n.wasSeat, n.share) = (told.railed && told.atTheRail ? PersonActs.Of("at the rail, standing") : VillageLife.ActFor("hands in the lap", Posture.Floor), 0f, n.seat, since / Changes);
+        n = AboardAlive.Upright(n, settled, told.atTheRail ? Changes : SettlesFor);
         n.wet = told.does == PassengerDoes.Cold;
         return WithHer(n, g.raft);
     }

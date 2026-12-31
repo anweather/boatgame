@@ -13,7 +13,7 @@ public sealed class ShipScene : IScene
     public Vector3 Hi { get; private set; } = new(14f, 21f, 22f);
     public List<(Vector3 at, float reach)> Canopies { get; } = new();
     public List<(Vector3 at, float size, string look)> Lamps { get; } = new();
-    public IEnumerable<Scene.Plain> Plains => folk == null ? plain.Values : plain.Values.Concat(folk.laid.frames);
+    public IEnumerable<Scene.Plain> Plains => along != null ? plain.Values.Concat(along.laid.frames) : folk == null ? plain.Values : plain.Values.Concat(folk.laid.frames);
     public float? Mirror { get; }
     public string Said { get; private set; }
 
@@ -27,6 +27,7 @@ public sealed class ShipScene : IScene
     public static bool Has(string key) => key.StartsWith("ship");
 
     readonly AboardScene folk;
+    readonly ShipAlong along;
 
     public IEnumerable<(Vector3 at, float much, int frame)> Embers => folk == null ? Enumerable.Empty<(Vector3, float, int)>() : folk.embers;
 
@@ -93,6 +94,11 @@ public sealed class ShipScene : IScene
         }
         if (AboardScene.Moment(words) == null) foreach (string s in words) People(s);
         Peopled();
+        if (ShipAlong.Moment(words) is { } sails)
+        {
+            along = new ShipAlong(sails);
+            if (along.canoe is { } c) Lay(new KitMesh(), c.recipe, c.at, c.turn);
+        }
         if (AboardScene.Moment(words) is not { } moment) return;
         if (moment == "pot") Lamps.RemoveAll(l => l.look is CityLooks.Ember or CityLooks.FireGlass);
         folk = new AboardScene(moment, hour, seconds ?? new[] { 0f }, eye);

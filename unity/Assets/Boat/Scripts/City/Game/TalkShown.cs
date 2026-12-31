@@ -15,7 +15,7 @@ public sealed class TalkShown
         public List<MurmurBeat> beats;
         public List<VoiceBeat> mouth;
         public float from, seconds;
-        public bool read;
+        public bool read, called;
         public Vector2? toward;
         public SpecialMoment moment;
         public bool shows;
