@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// A packed mesh of the building kit (KitPacked) handed to Unity: one object, one mesh with a part a paint, its corners and indices copied as they are and nothing worked out here but the materials, each made the first time a look is met.
+// A packed mesh of the building kit (KitPacked) handed to Unity: one object, one mesh with a part a paint, its corners and indices copied as they are and nothing worked out here but the materials, each made the first time a look is met; the looks' shade and depth are one part more over the same corners (ShadeTogether, 691).
 public static class PackedDrawn
 {
     const MeshUpdateFlags Quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontResetBoneBounds;
@@ -16,16 +16,23 @@ public static class PackedDrawn
     {
         var go = new GameObject(p.name);
         go.transform.SetParent(root, false);
-        go.AddComponent<MeshFilter>().sharedMesh = Shape(p);
+        var looks = new List<Material>(System.Array.ConvertAll(p.parts, part => Painted(part.paint, given)));
+        var runs = ShadeTogether.Runs(looks, k => (p.parts[k].from, p.parts[k].count));
+        go.AddComponent<MeshFilter>().sharedMesh = Shape(p, runs);
         var drawn = go.AddComponent<MeshRenderer>();
         drawn.renderingLayerMask = p.layers;
-        if (p.parts.Length == 1) drawn.sharedMaterial = Painted(p.parts[0].paint, given);
-        else drawn.sharedMaterials = System.Array.ConvertAll(p.parts, part => Painted(part.paint, given));
+        foreach (var run in runs)
+        {
+            looks.Add(ShadeTogether.AllButColour(looks[run.first], run.sides));
+            for (int k = run.first; k < run.first + run.parts; k++) looks[k] = ShadeTogether.ColourAlone(looks[k]);
+        }
+        if (looks.Count == 1) drawn.sharedMaterial = looks[0];
+        else drawn.sharedMaterials = looks.ToArray();
         if (p.burns) KitDrawn.Burning(drawn);
         return drawn;
     }
 
-    static Mesh Shape(PackedMesh p)
+    static Mesh Shape(PackedMesh p, List<ShadeRuns.Run> runs)
     {
         var mesh = new Mesh { name = p.name };
         mesh.SetVertexBufferParams(p.Corners, p.placed != null ? Placed : Plain);
@@ -41,12 +48,14 @@ public static class PackedDrawn
             mesh.SetIndexBufferParams(p.many.Length, IndexFormat.UInt32);
             mesh.SetIndexBufferData(p.many, 0, 0, p.many.Length, Quick);
         }
-        mesh.subMeshCount = p.parts.Length;
+        mesh.subMeshCount = p.parts.Length + runs.Count;
         for (int i = 0; i < p.parts.Length; i++)
         {
             var part = p.parts[i];
             mesh.SetSubMesh(i, new SubMeshDescriptor(part.from, part.count) { firstVertex = 0, vertexCount = p.Corners, bounds = Between(part.least, part.most) }, Quick);
         }
+        for (int i = 0; i < runs.Count; i++)
+            mesh.SetSubMesh(p.parts.Length + i, new SubMeshDescriptor(runs[i].from, runs[i].count) { firstVertex = 0, vertexCount = p.Corners, bounds = Between(p.least, p.most) }, Quick);
         mesh.bounds = Between(p.least, p.most);
         return mesh;
     }

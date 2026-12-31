@@ -397,6 +397,7 @@ public class CityScene : MonoBehaviour
         if (!Quickly) yield return null;
         Said();
         if (sums.houses.shapedLater != null) yield return FromAfar(sums, laying);
+        laying.Stands();
         Pieces = null;
     }
 

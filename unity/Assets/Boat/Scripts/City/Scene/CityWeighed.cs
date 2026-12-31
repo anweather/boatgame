@@ -48,8 +48,7 @@ public static class CityWeighed
             w.meshes++;
             long bytes = 0;
             bytes += VertexBytes(m);
-            long indices = 0;
-            for (int sub = 0; sub < m.subMeshCount; sub++) indices += m.GetIndexCount(sub);
+            long indices = Indices(m);
             bytes += indices * (m.indexFormat == UnityEngine.Rendering.IndexFormat.UInt32 ? 4 : 2);
             w.vertices += m.vertexCount;
             w.triangles += indices / 3;
@@ -82,7 +81,7 @@ public static class CityWeighed
                 tile = true;
                 var m = f.sharedMesh;
                 draws[level] += m.subMeshCount;
-                for (int sub = 0; sub < m.subMeshCount; sub++) triangles[level] += m.GetIndexCount(sub) / 3;
+                triangles[level] += Indices(m) / 3;
                 bytes[level] += VertexBytes(m);
             }
             if (tile) tiles++;
@@ -90,6 +89,13 @@ public static class CityWeighed
         var said = new System.Text.StringBuilder().Append(tiles).Append(" tiles");
         for (int i = 0; i < names.Length; i++) said.AppendFormat(System.Globalization.CultureInfo.InvariantCulture, "; {0} {1:N0} draws, {2:N0} triangles, {3:0.00} MB", names[i].ToLowerInvariant(), draws[i], triangles[i], bytes[i] / 1048576.0);
         return said.ToString();
+    }
+
+    static long Indices(Mesh m)
+    {
+        long last = 0;
+        for (int sub = 0; sub < m.subMeshCount; sub++) last = System.Math.Max(last, m.GetIndexStart(sub) + (long)m.GetIndexCount(sub));
+        return last;
     }
 
     static readonly List<UnityEngine.Rendering.VertexAttributeDescriptor> attributes = new();

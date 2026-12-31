@@ -260,9 +260,12 @@ CastleTown/CastleWeight.cs
 CastleTown/CastleWindlass.cs
 CastleTown/CastleYardSteps.cs
 CastleTown/InWorld/CastleAtRest.cs
+CastleTown/InWorld/CastleBlock.cs
 CastleTown/InWorld/CastleFacesKept.cs
+CastleTown/InWorld/CastleGathered.cs
 CastleTown/InWorld/CastleIsleLand.cs
 CastleTown/InWorld/CastleLooks.cs
+CastleTown/InWorld/CastlePacked.cs
 CastleTown/InWorld/CastlePaving.cs
 CastleTown/InWorld/CastlePieces.cs
 CastleTown/InWorld/CastlePlace.cs
@@ -446,6 +449,7 @@ City/Scene/CapFolkLaid.cs
 City/Scene/CapFolkMade.cs
 City/Scene/CapTownHours.cs
 City/Scene/CapTownNear.cs
+City/Scene/GatheredSets.cs
 City/Scene/LayingOrder.cs
 City/Scene/LayingPace.cs
 City/Scene/QuayBacks.cs
@@ -1472,6 +1476,7 @@ Kit/PaintedMeans.cs
 Kit/RainyTowns.cs
 Kit/RigShapes.cs
 Kit/RockPaint.cs
+Kit/ShadeRuns.cs
 Kit/SmallThings.cs
 Kit/SprayPaint.cs
 Kit/SprayPaintGreens.cs

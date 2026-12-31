@@ -171,11 +171,13 @@ public static class KitPacked
 
     static Piece Together(KitTogether.Group group) => Tinted(group.skins, new KitPaintAsk { by = PaintedBy.Together, key = group.key }, KitTints.Of(group.key));
 
+    public static int Order(KitPaintAsk paint) => paint.look != null ? ShadeRuns.Order(paint.look) : ShadeRuns.OrderOfPaint(paint.key.paint);
+
     public static List<PackedMesh> Meshes(string name, List<Piece> pieces, int mostCorners = MostCorners)
     {
         var made = new List<PackedMesh>();
         var open = new Dictionary<(uint, bool, bool), (List<Piece> pieces, int corners)>();
-        foreach (var p in pieces)
+        foreach (var p in System.Linq.Enumerable.OrderBy(pieces, static p => Order(p.paint)))
         {
             int corners = p.Corners;
             if (corners == 0) continue;

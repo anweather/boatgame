@@ -15,6 +15,7 @@ public sealed class CityLaying
     Transform all, solid, signs, street;
     Material afar;
     Drawn[] drawn;
+    GatheredAfar gathered;
 
     sealed class Drawn
     {
@@ -48,8 +49,11 @@ public sealed class CityLaying
         if (sums.squares != null) new CitySquaresDrawn(jobs, sums.squares, root).Queue();
     }
 
+    public void Stands() => gathered.Begin();
+
     void Roots()
     {
+        gathered = GatheredAfar.On(root);
         var houses = CityHouses.Houses(root);
         all = CityHouses.Child(houses, "Buildings from their recipes");
         solid = CityHouses.Solids(houses);
@@ -130,6 +134,8 @@ public sealed class CityLaying
     {
         Transform under = null;
         var made = new List<Renderer>();
+        var packed = new List<PackedMesh>();
+        bool far = l.tile.works && name == CityHouses.BlockLevel;
         jobs.Add(p, CityScene.LayBuildings, () =>
         {
             bool last = Next(p, m =>
@@ -139,6 +145,7 @@ public sealed class CityLaying
                 var r = PackedDrawn.Raise(under, m, Given);
                 r.enabled = false;
                 made.Add(r);
+                if (far) packed.Add(m);
             });
             if (!last) return false;
             if (made.Count == 0) return true;
@@ -146,6 +153,7 @@ public sealed class CityLaying
             jobs.Fresh.AddRange(made);
             came(made.ToArray());
             CityHouses.Lods(d.root, d.whole, d.plain, d.block, l.tile.works);
+            if (far) gathered.Walls(l.tile.at, d.block, packed, d.root.GetComponent<LODGroup>());
             return true;
         });
     }
@@ -192,11 +200,14 @@ public sealed class CityLaying
         bool fades = SmallLevels.Fades(size);
         var tile = KitDrawn.Root(street, fades ? "Tile, to " + SmallLevels.SizeClasses[size] + " m" : "Tile");
         var renderers = System.Array.ConvertAll(p.packed.ToArray(), m => (Renderer)PackedDrawn.Raise(tile, m));
+        var packed = p.packed;
         p.packed = null;
         jobs.Fresh.AddRange(renderers);
         sums.furniture.tilesDrawn++;
         if (fades) SmallStandIns.Fade(tile.gameObject, renderers, SmallLevels.SizeClasses[size], SmallLevels.ClassLine(size));
         else KitLevels.Set(tile.gameObject.AddComponent<LODGroup>(), new[] { renderers }, new[] { StandIns.CityPlain });
+        float to = fades ? SmallLevels.ClassLine(size) : StandIns.CityPlain;
+        if (to >= StandIns.CityPlain) gathered.Furniture(size, p.at, to, renderers, packed, tile.GetComponent<LODGroup>());
         return true;
     }
 }
