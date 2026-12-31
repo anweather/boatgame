@@ -171,7 +171,13 @@ export class Furnace extends LongMast {
       return;
     }
     const { at, does, mark, up } = wants, near = this.near(wants), p = does === 'throws' ? [innerWidth / 2, innerHeight * 0.62] : v.shownAt([at[0], this.high(...at) + up, at[1]]), side = this.turnsRight(at) ? innerWidth - 46 : 46;
-    this.signAt = p[0] < 1e8 && p[0] > 0 && p[0] < innerWidth ? [Math.max(46, Math.min(innerWidth - 46, p[0])), Math.max(84, Math.min(innerHeight - 60, p[1]))] : near ? [innerWidth / 2, innerHeight * 0.6] : [side, innerHeight / 2];
+    const seen = p[0] < 1e8 && p[0] > 0 && p[0] < innerWidth && p[1] > -60;
+    if (!seen && !near && !this.has) {
+      if (this.showing) this.ring.on(null);
+      this.showing = false;
+      return;
+    }
+    this.signAt = seen ? [Math.max(46, Math.min(innerWidth - 46, p[0])), Math.max(84, Math.min(innerHeight - 60, p[1]))] : near ? [innerWidth / 2, innerHeight * 0.6] : [side, innerHeight / 2];
     this.showing = true;
     this.ring.on(this.signAt, near && does.startsWith('takes') ? (v.page.touch ? 'finger' : 'mouse') : mark);
   }

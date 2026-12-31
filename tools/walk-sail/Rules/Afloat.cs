@@ -296,9 +296,18 @@ public sealed class Afloat
         sail.sheet = Mathf.MoveTowards(sail.sheet, Mathf.Clamp(wanted, sail.minBoom, sail.maxBoom), SheetRate * 2f * dt);
     }
 
+    public const float LongestLine = 25f;
+
+    void Parts()
+    {
+        var post = boat.step.post;
+        if (boat.step.tied && (new Vector2(post.x, post.z) - At).magnitude > boat.step.tieLength + LongestLine) CastOff();
+    }
+
     public void Tick(float dt = Step)
     {
         aground = touching = false;
+        Parts();
         Weathers();
         steered |= !boat.step.tied && Mathf.Abs(boat.step.Rudder.angle) > Touched;
         DrawsRound(dt);

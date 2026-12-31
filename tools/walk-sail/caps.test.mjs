@@ -105,6 +105,15 @@ test('the wind turns for home wherever she has come, and at home for the town sh
   }
 });
 
+test('a line to a post on another island does not hold her, nor throw her out of the world', { skip }, async () => {
+  const a = await out(), { she } = a;
+  she.TiedAt(...cay.map(Math.fround), 1.6, true);
+  for (let i = 0; i < 60; i++) a.Pass(1 / 30, i / 30);
+  a.Say(0);
+  assert.ok(far(a, dock) < 60, `${far(a, dock)} m from the dock`);
+  assert.equal(she.boat.step.tied, false);
+});
+
 test('the landing looks at home, and its place in the world comes back the same', () => {
   const f = capsFrame(), [x, z] = f.here(...f.world(281, 150)), [, ahead] = f.here(...dock);
   assert.ok(Math.abs(x - 281) < 1e-3 && Math.abs(z - 150) < 1e-3);
