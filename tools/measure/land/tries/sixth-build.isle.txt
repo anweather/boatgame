@@ -1,0 +1,10 @@
+fair
+isle valley -8662.1 8962.1 236 1.9 -190
+see valley-cliff 236 1.9 -190 228 1.4 -184 60 10
+see valley-mouth 236 1.9 -190 31 1.7 -150 60 10
+see valley-lake 31 1.7 -150 -60 2.5 -60 60 10
+see valley-falls 106 25.4 168 60 20 100 60 10
+fair
+isle home -726 192 861.9 60 129.5
+see village 861.9 2.9 129.5 813 5 118 60 10.5
+see village-back 861.9 2.9 129.5 911 3 141 60 10.5

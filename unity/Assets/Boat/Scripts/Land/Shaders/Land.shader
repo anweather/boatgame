@@ -270,8 +270,10 @@ Shader "Boat/Land"
 
         half3 HillWorn(half3 ground, float2 q, float y, float3 n, float upright, float share)
         {
+            float grassy = saturate((_Grass.g - max(_Grass.r, _Grass.b)) / max(_Grass.g, 0.01) * 8.0);
+            [branch] if (grassy <= 0.0) return ground;
             float broad = Noise(q * 0.09 + 53.0), middle = Noise(q * 0.31 + 19.0), fine = Noise(q * 1.1 + 7.0), held = upright + (middle - 0.5) * 0.16 + (broad - 0.5) * 0.12;
-            float grassy = saturate((_Grass.g - max(_Grass.r, _Grass.b)) / max(_Grass.g, 0.01) * 8.0), brown = smoothstep(-0.02, 0.1, (ground.r - ground.g) / max(ground.r, 0.01));
+            float brown = smoothstep(-0.02, 0.1, (ground.r - ground.g) / max(ground.r, 0.01));
             half3 turf = lerp(_Grass.rgb, _Lush.rgb, middle) * (0.58 + 0.42 * fine + 0.3 * broad);
             half3 c = lerp(ground, turf, HillGreens * grassy * brown * smoothstep(HillFrom, HillSteep, upright));
             float rock = smoothstep(HillRockFrom, HillRockWhole, held);
@@ -291,10 +293,12 @@ Shader "Boat/Land"
 
         half3 MadeOver(half3 under, float4 over, float2 q)
         {
-            float sandEdge = over.w - 8.0 + (Noise(q * 0.31 + 23.0) - 0.5) * 0.24 + (Noise(q * 1.3 + 5.0) - 0.5) * 0.06;
+            float sandEdge = over.w - 8.0, sandStep = fwidth(sandEdge);
+            [branch] if (abs(sandEdge) < 0.45 + 0.8 * sandStep) sandEdge += (Noise(q * 0.31 + 23.0) - 0.5) * 0.24 + (Noise(q * 1.3 + 5.0) - 0.5) * 0.06;
             float sandSoft = max(fwidth(sandEdge) * 0.75, 0.015);
             half3 ground = lerp(under, _Sand.rgb, floorSand >= 0.0 ? floorSand : smoothstep(-sandSoft, sandSoft, sandEdge));
-            float wayEdge = over.z - 8.0 - length(over.xy) + (Noise(q * 0.9 + 37.0) - 0.5) * 0.25 - floorRavel * 0.45;
+            float wayEdge = over.z - 8.0 - length(over.xy), wayStep = fwidth(wayEdge);
+            [branch] if (abs(wayEdge) < 1.0 + 0.8 * wayStep) wayEdge += (Noise(q * 0.9 + 37.0) - 0.5) * 0.25 - floorRavel * 0.45;
             float waySoft = max(fwidth(wayEdge) * 0.75, 0.06);
             half3 way = _Worn.rgb;
             [branch] if (_WaysWorn > 0.0 && wayEdge > -waySoft) way = lerp(way, WayWorn(under, over, smoothstep(-0.25, 0.2, sandEdge), q), _WaysWorn);
@@ -960,7 +964,11 @@ Shader "Boat/Land"
                 float2 blowsTo = normalize(_SeaWind.xy + 1e-5);
                 float blownPixel = fwidth(dot(qm, float2(-blowsTo.y, blowsTo.x)));
                 #endif
-                [branch] if (beachHere && sandy + coral > 0.0)
+                float beachShare = saturate(sandy + coral) * (clearWater ? 1.0 : saturate(_BeachLook.x));
+                #if defined(GROUND_UNDERFOOT)
+                beachShare *= 1.0 - floorSandy;
+                #endif
+                [branch] if (beachHere && beachShare > 0.0)
                 {
                     half3 bareSand = _Sand.rgb;
                     [branch] if (_MadeLook > 0.0) bareSand = lerp(bareSand, MadeOver(input.made.rgb, input.over, q), saturate(input.made.a));
@@ -970,10 +978,6 @@ Shader "Boat/Land"
                     beachStep.x = beachAcross;
                     beachStep.y = beachDown;
                     BeachGround beach = BeachAt(bareSand, q, beachStep, above, n0, coral, wet, shine * saturate(since * 4.0), softSand, beachPixel, toSun, _EffectTime);
-                    float beachShare = saturate(sandy + coral) * (clearWater ? 1.0 : saturate(_BeachLook.x));
-                    #if defined(GROUND_UNDERFOOT)
-                    beachShare *= 1.0 - floorSandy;
-                    #endif
                     color = lerp(color, beach.color * (1.0 - palmShade.r), beachShare);
                     float3 beachN = normalize(float3(n0.xz / max(n0.y, 0.3) - beach.rise, 1.0).xzy);
                     n = normalize(lerp(n, beachN, beachShare));

@@ -25,6 +25,8 @@ public static class ForestFar
         public Vector3[] wasNormals;
         public float changesFor;
         public FarSight smoke, birds;
+        public int[] heaps;
+        public FarCoarse.Part[] parts;
 
         public Shape Packed()
         {
@@ -42,7 +44,7 @@ public static class ForestFar
                 }
                 t[k] = at[v];
             }
-            var s = new Shape { n = n, step = step, highest = highest, smoke = smoke, birds = birds, tris = t, things = things, verts = new Vector3[kept.Count], normals = new Vector3[kept.Count], colors = new Color[kept.Count] };
+            var s = new Shape { n = n, step = step, highest = highest, smoke = smoke, birds = birds, tris = t, things = things, parts = parts, verts = new Vector3[kept.Count], normals = new Vector3[kept.Count], colors = new Color[kept.Count] };
             for (int k = 0; k < kept.Count; k++)
             {
                 s.verts[k] = verts[kept[k]];

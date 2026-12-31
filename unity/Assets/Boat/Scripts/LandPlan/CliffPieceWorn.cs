@@ -11,6 +11,18 @@ public sealed partial class CliffPiece
 
     const float WornStonesAfar = 2.6f;
 
+    static LightSkin Today(BrokenCliffs of, CliffKey key, BrokenSkin skin, Vector3[] at, int[] tris, bool[] edge)
+    {
+        for (int f = 0; f < skin.faces.Count; f++)
+        {
+            if (!Turfed(of, skin.faces[f], FaceWay(at, tris, f).normalized)) continue;
+            for (int c = 0; c < 3; c++) edge[tris[3 * f + c]] = true;
+        }
+        var light = new LightSkin(at, tris, v => edge[v]);
+        light.Down(Slack[key.level] * (of.layers?.page.masses?.slack ?? 1f));
+        return light;
+    }
+
     static LightSkin Worn(BrokenCliffs of, CliffKey key, BrokenSkin skin, Vector3[] at, int[] tris, bool[] edge, bool stands, out (Vector3[] at, int[] tris)? stood)
     {
         var light = new LightSkin(at, tris, v => edge[v], eased: Eased, kinds: TurfOf(of, skin.faces, at, tris));

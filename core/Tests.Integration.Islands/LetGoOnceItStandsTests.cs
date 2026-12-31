@@ -82,7 +82,7 @@ public class LetGoOnceItStandsTests
         }
         var heights = Enumerable.Range(0, n * n).Select(k => Worked(new Vector2(k % n * step - half, k / n * step - half), out _, out _)).ToArray();
         var g = FineGround.Of(new List<FineArea> { pad }, heights, new Color[n * n], n, step, half, default, Worked);
-        var made = new GroundStep.Made { skin = g, skinLooks = new Vector4[g.verts.Length], skinOvers = new Vector4[g.verts.Length], skinCells = UnderfootCells.Sort(g.verts, g.tris, null, null) };
+        var made = new GroundStep.Made { skin = g, skinLooks = new Vector4[g.verts.Length], skinOvers = new Vector4[g.verts.Length], skinSquares = FineSquare.Of(g.verts, g.tris, true) };
         float High(Vector2 at) => g.HeightAt(at, out float h) ? h : float.NaN;
         var asked = new List<Vector2>();
         for (float a = -9f; a <= 9f; a += 0.7f)
@@ -91,7 +91,7 @@ public class LetGoOnceItStandsTests
         made.SkinHandedOver();
         Assert.That(made.skinLooks, Is.Null);
         Assert.That(made.skinOvers, Is.Null);
-        Assert.That(made.skinCells, Is.Null);
+        Assert.That(made.skinSquares, Is.Null);
         Assert.That(g.earth, Is.Null);
         Assert.That(g.worked, Is.Null);
         Assert.That(asked.ConvertAll(High), Is.EqualTo(high));

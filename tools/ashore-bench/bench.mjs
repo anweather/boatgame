@@ -10,6 +10,7 @@ import { basis, seenFrom, seenFromSun } from '../kit-bench/lib.mjs';
 import { torchIn } from '../sea-bench/bench.mjs';
 import { landingWhole, landingSand } from '../sea-bench/landing-sand.mjs';
 import { harmonicsOf, filmOptions, options, shadowBox } from './lib.mjs';
+import { blocksOf, byLine, hitsIn, marked, roundsOf } from './lines.mjs';
 import { countedShader, saidOf, wholeOf, talliedOf, tallySaid } from './counting.mjs';
 import { Empty, blackened, holesIn } from './holes.mjs';
 import { Lit, lightSaid, litText } from './lit.mjs';
@@ -170,6 +171,23 @@ export function dllOf(t) {
     writeFileSync(dll, readFileSync(dll));
   }
   return dll;
+}
+
+function linesSaid(seq, t, name, e, px) {
+  const spv = join(build, 'spv'), [, file, , words] = passes.find((p) => p[0] === name), include = [join(here, 'include'), dirname(join(scripts, file)), join(here, '../sky-bench/include')], lined = join(spv, `${name}-lined.frag.spv`);
+  const entry = passProgram(readFileSync(join(scripts, file), 'utf8'), passes.find((p) => p[0] === name)[2]).fragment;
+  run(t.dxc, ['-HV', '2018', '-spirv', '-fspv-debug=line', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', '-fvk-auto-shift-bindings', '-T', 'ps_6_0', '-E', entry, ...include.flatMap((i) => ['-I', i]), join(spv, `${name}.hlsl`), '-Fo', lined], t.env);
+  const { text, blocks } = blocksOf(run('spirv-dis', ['--raw-id', lined], t.env)), rounds = roundsOf(blocks), isDot = (i) => px[i * 4 + 3] === 1 && px[i * 4 + 2] === 0 && px[i * 4] >= 16, all = new Map();
+  let dots = 0;
+  for (const round of rounds) {
+    writeFileSync(join(spv, `${name}-round.txt`), marked(text, round).replace(/^\s*OpDemoteToHelperInvocation\w*$/gm, ''));
+    run('spirv-as', ['--target-env', 'vulkan1.0', join(spv, `${name}-round.txt`), '-o', join(spv, `${name}-counted.frag.spv`)], t.env);
+    seq.run(t);
+    const seen = hitsIn(seq.read(`${e.shown}.f32`), round, isDot);
+    dots = seen.dots;
+    for (const [id, n] of seen.hits) all.set(id, n);
+  }
+  return byLine(blocks, all, dots).slice(0, 400).map((l) => `LINE ${l.at} ${l.sums.toFixed(1)} ${l.reads.toFixed(2)} ${l.run.toFixed(2)} ${words.length}`).join('\n');
 }
 
 function laidIsland(t, o, folder) {
@@ -562,6 +580,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   if (o.light) return scene.eyes.map((e) => ({ eye: e.name, light: lightSaid(seq.read(`${e.shown}.f32`), harmonics) }));
   if (o.count) return scene.eyes.map((e) => {
     const px = seq.read(`${e.shown}.f32`);
+    if (process.env.BENCH_LINES === '1') console.log(linesSaid(seq, t, o.count, e, px));
     return { eye: e.name, count: saidOf(px, w), grouped: saidOf(px, w, 8), whole: wholeOf(px) };
   });
   return scene.eyes.map((e) => {

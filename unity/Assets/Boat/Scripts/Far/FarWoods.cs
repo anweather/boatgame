@@ -45,6 +45,7 @@ public static class FarWoods
         public readonly List<Color> colors = new();
         public readonly List<int> tris = new(), crownOf = new();
         public readonly List<float> goesAt = new();
+        public readonly List<int> heaps = new();
         public int tree = -1;
         public float goes;
 
@@ -114,7 +115,7 @@ public static class FarWoods
     {
         float own = 1f + OwnTone * (2f * Hash(h.top.x, h.top.z, 1) - 1f), turn = Hash(h.top.x, h.top.z, 2) * 2f * Mathf.PI;
         float Of(int salt) => Hash(h.top.x, h.top.z, salt);
-        int first = into.verts.Count, over = round ? HeapSides : 1;
+        int first = into.verts.Count, over = round ? HeapSides : 1, from = into.tris.Count;
         var middle = Vector3.zero;
         for (int k = 0; h.corners != null && k < h.corners.Length; k++) middle += h.corners[k] / h.corners.Length;
         void Own(int k, float lean, float lit)
@@ -144,6 +145,7 @@ public static class FarWoods
             else into.tris.AddRange(new[] { first, rim, on });
         }
         if (t.shut) into.tris.AddRange(new[] { first + over + 2, first + over + 1, first + over });
+        into.heaps.AddRange(new[] { from, into.tris.Count, first, over });
     }
 
     static float Under(ForestFar.Top t)
@@ -199,6 +201,8 @@ public static class FarWoods
             else Stem(made, new Vector3(r.at.x, r.top, r.at.y), 0f, r.top - r.foot, r.wide, true, Bark);
         int grid = on.verts.Length, tris = on.tris.Length;
         on.standing = made.verts.Count;
+        on.heaps = made.heaps.ToArray();
+        for (int k = 0; k < on.heaps.Length; k += 4) (on.heaps[k], on.heaps[k + 1], on.heaps[k + 2]) = (on.heaps[k] + tris, on.heaps[k + 1] + tris, on.heaps[k + 2] + grid);
         on.crownOf = made.crownOf.ToArray();
         on.goesAt = made.goesAt.ToArray();
         var (verts, normals, colors) = (new Vector3[grid + on.standing], new Vector3[grid + on.standing], new Color[grid + on.standing]);

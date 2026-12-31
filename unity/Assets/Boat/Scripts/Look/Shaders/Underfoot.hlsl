@@ -68,11 +68,16 @@ float FloorCovered(float crown, float4 strewn)
 float FloorTufts(float2 q, float size, float salt, float share, float pixel)
 {
     float2 p = TroddenTurned(q, float2(cos(salt), sin(salt))) / size + salt * 3.0, cell = floor(p);
-    float roll = TroddenHash(cell + 5.3), big = 0.24 + 0.24 * TroddenHash(cell + 8.8);
-    float2 off = frac(p) - 0.5 - (float2(TroddenHash(cell + 1.3), TroddenHash(cell + 5.9)) - 0.5) * (1.0 - 2.0 * big);
-    float around = atan2(off.y, off.x) * 4.7746 + roll * 20.0, blade = abs(frac(around) - 0.5) * 2.0;
-    float reach = big * (0.5 + 0.5 * TroddenHash(cell + floor(around) * 1.7)) * (1.0 - 0.42 * blade * blade);
-    return saturate((reach - length(off)) * size / max(pixel, 0.004) + 0.5) * step(roll, share);
+    float roll = TroddenHash(cell + 5.3), tuft = 0.0;
+    [branch] if (roll <= share)
+    {
+        float big = 0.24 + 0.24 * TroddenHash(cell + 8.8);
+        float2 off = frac(p) - 0.5 - (float2(TroddenHash(cell + 1.3), TroddenHash(cell + 5.9)) - 0.5) * (1.0 - 2.0 * big);
+        float around = atan2(off.y, off.x) * 4.7746 + roll * 20.0, blade = abs(frac(around) - 0.5) * 2.0;
+        float reach = big * (0.5 + 0.5 * TroddenHash(cell + floor(around) * 1.7)) * (1.0 - 0.42 * blade * blade);
+        tuft = saturate((reach - length(off)) * size / max(pixel, 0.004) + 0.5);
+    }
+    return tuft;
 }
 
 float FloorEdge(float2 q, float share, FloorSums s)
@@ -107,32 +112,45 @@ float FloorLetsGrass(float2 q, float lawn, float wood, float underWood)
 float FloorStrands(float2 q, float size, float many, float body, float salt, float share, float pixel, out float tone, out float2 lean)
 {
     float2 p = TroddenTurned(q, float2(cos(salt), sin(salt))) / size + salt * 7.0, cell = floor(p), off = frac(p) - 0.5;
-    float turn = 6.2832 * TroddenHash(cell + 8.2), bow = TroddenHash(cell + 1.7) - 0.5;
-    float2 way = float2(cos(turn), sin(turn));
-    float along = dot(off, way), across = (dot(off, float2(-way.y, way.x)) + 1.6 * bow * along * along) * (1.0 + 2.6 * (frac(bow * 7.7) - 0.5) * along);
-    float row = floor(across * many), on = frac(across * many) - 0.5;
-    tone = TroddenHash(cell * 3.0 + float2(row, salt));
-    float lng = 0.07 + 0.24 * frac(tone * 7.31), mid = (frac(tone * 13.7) - 0.5) * (0.6 - 1.7 * lng), soft = pixel * many / size;
-    float lined = saturate((body * 0.5 - abs(on)) / max(soft, 0.12) + 0.5), ends = saturate((lng - abs(along - mid)) * size / max(pixel, 0.004) + 0.5);
-    float held = step(abs(across), 0.34) * step(TroddenHash(cell + 4.4), share);
-    lean = TroddenTurned(float2(-way.y, way.x), float2(cos(salt), -sin(salt))) * (on * 1.6);
-    return held * ends * lerp(lined, body, saturate(soft * 1.4 - 0.4));
+    float strand = 0.0;
+    tone = 0.0;
+    lean = 0.0;
+    [branch] if (TroddenHash(cell + 4.4) <= share)
+    {
+        float turn = 6.2832 * TroddenHash(cell + 8.2), bow = TroddenHash(cell + 1.7) - 0.5;
+        float2 way = float2(cos(turn), sin(turn));
+        float along = dot(off, way), across = (dot(off, float2(-way.y, way.x)) + 1.6 * bow * along * along) * (1.0 + 2.6 * (frac(bow * 7.7) - 0.5) * along);
+        float row = floor(across * many), on = frac(across * many) - 0.5;
+        tone = TroddenHash(cell * 3.0 + float2(row, salt));
+        float lng = 0.07 + 0.24 * frac(tone * 7.31), mid = (frac(tone * 13.7) - 0.5) * (0.6 - 1.7 * lng), soft = pixel * many / size;
+        float lined = saturate((body * 0.5 - abs(on)) / max(soft, 0.12) + 0.5), ends = saturate((lng - abs(along - mid)) * size / max(pixel, 0.004) + 0.5);
+        lean = TroddenTurned(float2(-way.y, way.x), float2(cos(salt), -sin(salt))) * (on * 1.6);
+        strand = step(abs(across), 0.34) * ends * lerp(lined, body, saturate(soft * 1.4 - 0.4));
+    }
+    return strand;
 }
 
 float4 FloorLeaf(float2 q, float size, float salt, float share, float ragged, float pixel, out float tone, out float vein)
 {
     float2 p = TroddenTurned(q, float2(cos(salt), sin(salt))) / size + salt * 5.0, cell = floor(p);
-    tone = TroddenHash(cell + 2.9);
-    float turn = 6.2832 * TroddenHash(cell + 6.6), big = 0.33 + 0.12 * frac(tone * 5.7);
-    float2 way = float2(cos(turn), sin(turn)), off = frac(p) - 0.5 - (float2(TroddenHash(cell + 1.3), TroddenHash(cell + 5.9)) - 0.5) * (0.92 - 2.0 * big);
-    float2 on = TroddenTurned(off, way) / big;
-    on.y += 0.22 * (frac(tone * 11.3) - 0.5) * on.x * on.x + ragged * 0.12;
-    float girth = (0.36 + 0.2 * frac(tone * 17.1)) * (1.0 - on.x * on.x) * (1.0 + 0.35 * on.x), from = abs(on.y) - girth, soft = max(pixel / (size * big), 0.03);
-    float there = step(TroddenHash(cell + 9.4), share) * step(abs(on.x), 1.0), cover = there * saturate(0.5 - from / soft), shade = there * saturate(1.0 - from * 4.0) * (1.0 - cover);
-    vein = saturate(1.0 - (abs(on.y) - 0.012) / max(soft, 0.03)) * cover;
-    float curl = clamp(on.y / max(girth, 0.05), -1.0, 1.0) * (0.25 + 0.55 * frac(tone * 23.0)), dips = on.x * 0.35 * (frac(tone * 31.0) - 0.35);
-    float2 lean = TroddenTurned(TroddenTurned(float2(dips, curl), float2(way.x, -way.y)), float2(cos(salt), -sin(salt)));
-    return float4(cover, shade, lean * cover);
+    float4 leaf = 0.0;
+    tone = 0.0;
+    vein = 0.0;
+    [branch] if (TroddenHash(cell + 9.4) <= share)
+    {
+        tone = TroddenHash(cell + 2.9);
+        float turn = 6.2832 * TroddenHash(cell + 6.6), big = 0.33 + 0.12 * frac(tone * 5.7);
+        float2 way = float2(cos(turn), sin(turn)), off = frac(p) - 0.5 - (float2(TroddenHash(cell + 1.3), TroddenHash(cell + 5.9)) - 0.5) * (0.92 - 2.0 * big);
+        float2 on = TroddenTurned(off, way) / big;
+        on.y += 0.22 * (frac(tone * 11.3) - 0.5) * on.x * on.x + ragged * 0.12;
+        float girth = (0.36 + 0.2 * frac(tone * 17.1)) * (1.0 - on.x * on.x) * (1.0 + 0.35 * on.x), from = abs(on.y) - girth, soft = max(pixel / (size * big), 0.03);
+        float there = step(abs(on.x), 1.0), cover = there * saturate(0.5 - from / soft), shade = there * saturate(1.0 - from * 4.0) * (1.0 - cover);
+        vein = saturate(1.0 - (abs(on.y) - 0.012) / max(soft, 0.03)) * cover;
+        float curl = clamp(on.y / max(girth, 0.05), -1.0, 1.0) * (0.25 + 0.55 * frac(tone * 23.0)), dips = on.x * 0.35 * (frac(tone * 31.0) - 0.35);
+        float2 lean = TroddenTurned(TroddenTurned(float2(dips, curl), float2(way.x, -way.y)), float2(cos(salt), -sin(salt)));
+        leaf = float4(cover, shade, lean * cover);
+    }
+    return leaf;
 }
 
 float FloorRoot(float2 q, float amount, float pixel, out float2 lean)

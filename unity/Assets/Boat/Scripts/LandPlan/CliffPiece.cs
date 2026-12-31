@@ -65,18 +65,6 @@ public sealed partial class CliffPiece
         return (some, own, faces);
     }
 
-    static LightSkin Today(BrokenCliffs of, CliffKey key, BrokenSkin skin, Vector3[] at, int[] tris, bool[] edge)
-    {
-        for (int f = 0; f < skin.faces.Count; f++)
-        {
-            if (!Turfed(of, skin.faces[f], FaceWay(at, tris, f).normalized)) continue;
-            for (int c = 0; c < 3; c++) edge[tris[3 * f + c]] = true;
-        }
-        var light = new LightSkin(at, tris, v => edge[v]);
-        light.Down(Slack[key.level] * (of.layers?.page.masses?.slack ?? 1f));
-        return light;
-    }
-
     public const float TurfFrom = 0.7f;
 
     public const float WornTurfFrom = 0.58f;
@@ -110,25 +98,6 @@ public sealed partial class CliffPiece
         return (byte)(f.fresh ? 255 : f.scar ? Mathf.Min(4, f.young) * Aged : 0);
     }
 
-    const float LeastTurf = 3f;
-
-    static void DropSmallTurfs(int points, int[] tris, Vector3[] ways, bool[] turfs)
-    {
-        var up = new int[points];
-        for (int k = 0; k < points; k++) up[k] = k;
-        int Root(int k)
-        {
-            while (up[k] != k) k = up[k] = up[up[k]];
-            return k;
-        }
-        for (int k = 0; k < tris.Length; k++)
-            if (turfs[k / 3]) up[Root(tris[k])] = Root(tris[k - k % 3]);
-        var wide = new float[points];
-        for (int f = 0; f < turfs.Length; f++)
-            if (turfs[f]) wide[Root(tris[3 * f])] += 0.5f * ways[f].magnitude;
-        for (int f = 0; f < turfs.Length; f++) turfs[f] &= wide[Root(tris[3 * f])] >= LeastTurf;
-    }
-
     public static CliffPiece Made(BrokenCliffs of, CliffOpen open, CliffKey key) => Made(of, open, key, Skin(of, key, out int raw), raw);
 
     public static CliffPiece Made(BrokenCliffs of, CliffOpen open, CliffKey key, (Vector3[] at, int[] tris, StoneFace[] faces) skin, int raw)
@@ -149,7 +118,7 @@ public sealed partial class CliffPiece
             if (of.feet && !turfs[f] && RimTurf.AtTheFoot(of, faces[f], at, tris, f, ways[f].normalized)) faces[f] = new StoneFace { side = RockSide.Heap };
         }
         if (of.layers?.page.masses != null && RimTurf.FewTurfs(ways, turfs) < RimTurf.SmallTurf * key.Cell * key.Cell) System.Array.Clear(turfs, 0, turfs.Length);
-        if (of.Faced) DropSmallTurfs(at.Length, tris, ways, turfs);
+        if (of.Faced) RimTurf.DropTheSmall(at.Length, tris, ways, turfs);
         float crease = of.Faced && key.Cell <= 1f ? CreaseWorn : Crease;
         var round = new List<int>[at.Length];
         for (int k = 0; k < tris.Length; k++) (round[tris[k]] ??= new List<int>(6)).Add(k);

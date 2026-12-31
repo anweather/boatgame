@@ -1,4 +1,4 @@
-// The mends of the second round (brief 363), each as it was asked before beside as it is asked now: what the home island's hills hide of 1,578 boxes, its plants' 5,148 kinds in 1,104 squares, its cliffs' chunks, the crew's chart as text and as a picture, the great shadow's picture, and the valley isle's chemistry.
+// The mends of the second round (brief 363), each as it was asked before beside as it is asked now: what the home island's hills hide of 1,578 boxes, its cliffs' chunks, the crew's chart as text and as a picture, the great shadow's picture, and the valley isle's chemistry.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -52,62 +52,6 @@ public static class TheRest
             if (up > 1f) return new Vector3(at.x, up + 1.7f, at.y);
         }
         return Vector3.up * 2f;
-    }
-
-    sealed class Plain
-    {
-        public int square;
-        public IslandPlantShapes.Levels to;
-        public float shown, whole, distant;
-        public bool shades;
-    }
-
-    public static void Plants(Timed timed)
-    {
-        const int Squares = 1104, Kinds = 5148;
-        const float Reach = 80f;
-        var slots = new IslandPlantShapes.Levels[60];
-        for (int k = 0; k < slots.Length; k++) slots[k] = IslandPlantShapes.LevelsOf((IslandPlant)k);
-        var now = new PlantSquares(slots, Squares, Reach);
-        var before = new List<Plain>();
-        for (int k = 0; k < Kinds; k++)
-        {
-            int square = k % Squares, slot = (int)(Seeded.Unit(k, 5) * slots.Length);
-            now.Add(square, slot);
-            before.Add(new Plain { square = square, to = slots[slot] });
-        }
-        float[] away = new float[Squares];
-        var seen = new bool[Squares];
-        void From(float x)
-        {
-            for (int s = 0; s < Squares; s++)
-            {
-                float dx = s % 33 * 32f - 500f - x, dz = s / 33 * 32f - 500f;
-                away[s] = Mathf.Max(0f, Mathf.Sqrt(dx * dx + dz * dz) - 16f);
-                seen[s] = away[s] <= Reach || dz > 0f;
-            }
-        }
-        void Before()
-        {
-            foreach (var h in before)
-            {
-                if (!seen[h.square]) continue;
-                float at = away[h.square];
-                float shown = TreeLevels.Toward(h.shown, at < h.to.far, 0.016f), whole = TreeLevels.Toward(h.whole, at < h.to.whole, 0.016f), distant = TreeLevels.Toward(h.distant, at >= h.to.low, 0.016f);
-                h.shades = h.to.shadow && at < Reach;
-                (h.shown, h.whole, h.distant) = (shown, whole, distant);
-            }
-        }
-        void Now()
-        {
-            for (int s = 0; s < Squares; s++) now.Look(s, seen[s], away[s], 0.016f);
-        }
-        From(0f);
-        timed.Row("plants' squares, standing: before", 1, _ => Before());
-        timed.Row("plants' squares, standing: now", 1, _ => Now());
-        timed.Row("(where the walk below puts the squares, in both)", 0, i => From(i % 4000 * 0.06f));
-        timed.Row("plants' squares, walking: before", 1, i => { From(i % 4000 * 0.06f); Before(); });
-        timed.Row("plants' squares, walking: now", 1, i => { From(i % 4000 * 0.06f); Now(); });
     }
 
     public static void Cliffs(Timed timed)
