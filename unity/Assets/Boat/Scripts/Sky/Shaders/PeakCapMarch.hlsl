@@ -84,7 +84,7 @@ float CapMarched(float3 d, float3 sun, float turn, float cast, bool grounded, ou
     CapAlong(d, along, aside, o, l, start, end);
     begins = end;
     if (end <= start) return 1.0;
-    float3 lightFrom = _Afterglow.x > 0.0 ? GlowWay(sun, false) : sun, toSun = float3(dot(lightFrom, aside), lightFrom.y, dot(lightFrom, along));
+    float3 lightFrom = _Afterglow.x > 0.0 ? GlowWay(sun) : sun, toSun = float3(dot(lightFrom, aside), lightFrom.y, dot(lightFrom, along));
     float fine = max(CapFine + start * CapFineFar, (end - start) / (CapSteps * (_PeakCap.w > ClothCap ? ClothFiner : 1.8))), t = start + fine * turn, mu = dot(d, sun);
     float3 last = 0.0;
     float unlit = 0.0;
