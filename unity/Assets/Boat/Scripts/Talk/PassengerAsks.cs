@@ -77,6 +77,20 @@ public sealed partial class PassengerVoyage
         return (s.world - one.since >= one.takes || far > CallsBefore) && SaysTheirAsk(who, one, PassengerTold.Everybody, s);
     }
 
+    bool? SheDriftsOff(int who, PassengerOne one, PassengerSeen s)
+    {
+        if (!asks || s.storm || !s.raft || CastsOff(s) || World.Distance(s.at, s.asks[one.shore]) > SeenDriftingTo) return null;
+        if (drifts) return quiet > 0f ? false : ComesAgain(who, one, s);
+        (drifts, quiet) = (true, GoesAfter);
+        return Say(who, PassengerSays.SheDrifts, PassengerTold.Everybody, s.world);
+    }
+
+    bool ComesAgain(int who, PassengerOne one, PassengerSeen s)
+    {
+        (drifts, one.askedOn) = (false, -1);
+        return GoesBack(who, one, s);
+    }
+
     bool GoesBack(int who, PassengerOne one, PassengerSeen s)
     {
         one.takes = s.comesFrom / PassengerPaces.Walks(who);
@@ -104,6 +118,8 @@ public sealed partial class PassengerVoyage
         }
         if (hand || promised && asks && one.agreed && here && SetsOut(s)) return GoesAboard(who, one, s);
         bool aside = asks && !one.agreed && s.world - askedAt > StandsAsideAfter && Next(told, s) >= 0;
+        if (!here && SheDriftsOff(who, one, s) is { } said) return said;
+        drifts = false;
         if (!here || s.storm || aside || (promised ? s.hour > PromisedTo : !evening && s.hour >= AsksUntil || s.world - one.since > one.takes + AsksFor)) return GoesBack(who, one, s);
         if (asks ? asked || quiet > 0f || promised && !untold : quiet >= AsksAgain) return false;
         if (Nearest(s, at, AsksWithin, c => !c.swims) is not { } to) return false;

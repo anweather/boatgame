@@ -28,11 +28,14 @@ public sealed class HeldPlaces : WalkedColumns
             if (x < 2 || z < 2 || x > wide - 3 || z > deep - 3) continue;
             foreach (int o in new[] { c - 1, c + 1, c - wide, c + wide })
             {
-                if (first[o] != first[o + 1] || WalledIn(o, Dry, floor[k] + Head) || WalledIn(o + o - c, Dry, floor[k] + Head) || first[o + o - c] != first[o + o - c + 1]) continue;
+                int beyond = o + o - c, across = Mathf.Abs(o - c) == 1 ? wide : 1;
+                if (!Nothing(o, k) || !Nothing(beyond, k) || !(Nothing(o + across, k) && Nothing(beyond + across, k)) && !(Nothing(o - across, k) && Nothing(beyond - across, k))) continue;
                 through.Add(new Vector3(X(o), floor[k], Z(o)));
             }
         }
     }
+
+    bool Nothing(int cell, int from) => first[cell] == first[cell + 1] && !WalledIn(cell, Dry, floor[from] + Head);
 
     public bool ComeTo(Vector3 p)
     {

@@ -15,6 +15,8 @@ public static class RunningSand
 
     public static bool Compiled(bool was, bool few, float wind, float gusts) => !few && wind * WindGusts.Peak(gusts) > (was ? From - Settles : From);
 
+    public static bool Readies(ref int frames, bool few, bool groundStands) => !few && groundStands && frames > 0 && frames-- > 0;
+
     public static Vector4 Carried(double now) => new(Wrapped(now * SlowPace), Wrapped(now * Pace), Wrapped(now * GrainPace), 0f);
 
     static float Wrapped(double metres) => (float)(metres - System.Math.Floor(metres / Wraps) * Wraps);

@@ -141,9 +141,9 @@ BrokenRock MassedRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, fl
     float cracked = max(crack, 0.75 * minor), near = split * (1.0 - smoothstep(0.0, 0.5, lesser.edge));
     c *= (1.0 - 0.62 * cracked * lerp(0.6, 1.0, upright)) * (1.0 - 0.12 * near);
 
-    float sways = 2.4 * RockNoise(p / float3(11.0, 6.5, 11.0) + 23.0);
+    float sways = 5.0 * RockNoise(p / float3(9.0, 7.0, 9.0) + 23.0) + 1.6 * RockNoise(p / float3(3.1, 2.3, 3.1) + 41.0);
     float3 leant = p + float3(0.24, 0.0, -0.18) * p.y + float3(sways, 0.0, 0.8 * sways);
-    float runs = RockNoise(float3(leant.x / 3.1, p.y / 17.0, leant.z / 3.1)) + 0.6 * RockNoise(float3(leant.x / 0.9, p.y / 7.0, leant.z / 0.9) + 8.0) * RockSeen(0.9, footprint);
+    float runs = RockNoise(float3(leant.x / 3.1, p.y / 17.0, leant.z / 3.1)) + 0.4 * RockNoise(float3(leant.x / 0.9, p.y / 7.0, leant.z / 0.9) + 8.0) * RockSeen(0.9, footprint);
     float seeps = smoothstep(-0.25, 0.45, broad + 0.5 * patch), wetted = saturate(0.3 + 1.1 * runs) * upright * lerp(0.3, 0.9, seeps);
     c = lerp(c, stone.dark, page.watered.x * 0.75 * wetted * (1.0 - fresh));
     [branch] if (!massive && !bedded)

@@ -68,6 +68,7 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
 
     public bool Ready { get; private set; }
     System.Func<bool> byDay = () => true;
+    float burns = -1f;
     public System.Func<bool> ByDay { set => byDay = value; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -111,6 +112,8 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
         root.gameObject.SetActive(isles.ShowsNear(raised.plan));
         Hang(eye - root.position);
         Turn(eye - root.position);
+        burns = CastleLooks.Burns(burns, byDay(), GameClock.Step);
+        drawn.LampsBurn(burns);
         rooms.Show(eye - root.position, byDay());
     }
 
