@@ -1,6 +1,6 @@
 # A play build with fewer forms of the dear shaders (brief 621)
 
-A build compiles each shader once for every mix of its words: a *form*. Five shaders took nearly all of the PC's hour and a half. **No Unity was here and no build was made:** the forms are counted by the repository's own counter, the seconds measured with Windows' own compiler (`d3dcompiler_47`) on a cloud machine with four cores, and the PC's minutes are **reckoned** from the brief's table.
+A build compiles each shader once for every mix of its words: a *form*. Five shaders took nearly all of the PC's hour and a half. **No Unity was here and no build of this branch was made:** the forms are counted by the repository's own counter, the seconds measured with Windows' own compiler (`d3dcompiler_47`) on a cloud machine with four cores, and the PC's minutes are **reckoned** from the brief's table.
 
 ## In short
 
@@ -27,7 +27,7 @@ A build compiles each shader once for every mix of its words: a *form*. Five sha
 | the skybox | 60 | 60 | 6 |
 | the land | 120 | 100 | 50 |
 | the sea (not asked for; came along) | 80 | 80 | 24 |
-| every shader, every pass | 1,848 | 1,573 | 989 |
+| every shader, every pass | 1,860 | 1,585 | 1,001 |
 
 What went from **every** build, each by a rule in `Editor/FormsNeverMet.cs`:
 
@@ -92,6 +92,7 @@ The same form timed twice differs by up to a tenth, so only what is well over th
 - The table's 77 s a cliff form and 310 s a march are 1.7 and 1.85 times that. The land was given 1.75.
 - The march, the line and the skybox now have so few forms that they take as long as their slowest one.
 - **The check:** the table's own times for four of the five, with the land it did not finish reckoned so (31 minutes), come to 95 minutes. The build took an hour and a half.
+- **A second check, from the PC:** the third play build took 46 minutes, the greater part of them for the cliffs' 480 forms (`docs/work/reviews/play-build-three/in-unity.md`). Reckoned as here, those take 39.
 - "As it was" is this branch before the brief. It has more kinds of rock than the build in the table, 448 forms and not 272.
 - **Not in it:** the mountain's own copy of the march. `--played` leaves it 2 forms for 6, but one can take five minutes.
 
@@ -103,13 +104,15 @@ It still fits: a form on a list that is no longer there is skipped, and nothing 
 
 ## What is right, what is not, what comes next
 
+**Unity would have refused this branch until the last hour:** three shaders declared a word twice in one pass, from an earlier brief. The third play build's mend is merged here (486653d99), and its lint rule finds nothing more. The forms above are counted with it.
+
 **Right:** all 87 assemblies compile. The changed shaders pass the newer compiler, and the older one took every sky form of a play build, both shaders before a mountain, and the changed rock. The walking page's 20 cloud shaders, made again from these, draw by Windows' Direct3D 11. The core's whole set of tests is green but for four, and the tools' 478 in `tools/lib` are green; the lint ends "no errors".
 
-**Four tests are red, and were before this brief:** all in `CityGroundTests` (a city's steps left bare in the cone and the grid, a street and its bridge on Forge Road). They fail the same on the commit this branch was cut from, and nothing here touches them.
+**Four tests are red, and were before this brief:** all in `CityGroundTests` (a city's steps left bare in the cone and the grid, a street and its bridge on Forge Road). They fail the same on the commit this branch was cut from, and nothing here touches them. One test of the tools is red the same way: `tool-paths`, over a line in `docs/research/speed/kept-on-disk/README.md`.
 
 **Not right, worst first**
 
-1. **No build was made.** The 40 minutes are reckoned; a quarter either way would not surprise.
+1. **No build of this branch was made.** The 40 minutes are reckoned; a quarter either way would not surprise.
 2. **Not seen in Unity.** That Unity leaves out just what the rules name was only counted here.
 3. The low haze is folded into play builds on the curator's word, not the user's.
 4. The land takes a third of what is left.

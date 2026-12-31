@@ -79,7 +79,7 @@ Such a build cannot be compared with `-not all-looks` or `-not low-haze`, and no
 | the skybox | 60 | 60 | 6 |
 | the land | 120 | 100 | 50 |
 | the sea | 80 | 80 | 24 |
-| all shaders, every pass | 1,848 | 1,573 | 989 |
+| all shaders, every pass | 1,860 | 1,585 | 1,001 |
 
 | a quick build of develop, every form anew (24 December 2026) | before | with the rules |
 |---|---|---|
