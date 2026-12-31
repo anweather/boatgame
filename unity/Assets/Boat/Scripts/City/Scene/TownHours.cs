@@ -3,6 +3,8 @@ using UnityEngine;
 // How any kept town's lights burn by the hour, the kit bench's own numbers (tools/measure/city/cap-walk.mjs), as the town in the caps has them (CapTownHours): its lamps rise as the sun goes down, from about five in the afternoon to all alight half an hour after sunset, and sink again at dawn; and which of its people are out (a village that has a supper keeps its day's people till then).
 public readonly struct TownHours
 {
+    public const float HearthHigh = 0.9f;
+
     public readonly float lamps, fire, lamp, windows, small, bounce, dark;
 
     TownHours(float lamps, float fire, float lamp, float windows, float small, float bounce, float dark)

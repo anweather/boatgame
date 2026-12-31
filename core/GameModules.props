@@ -58,6 +58,7 @@
     <GameModuleFile Include="$(Game)Fire/HearthFlames.cs"                                 Module="fire" />
     <GameModuleFile Include="$(Game)Fire/SmokeOrder.cs"                                   Module="fire" />
     <GameModuleFile Include="$(Game)Light/CanopyLamps.cs"                                 Module="light" />
+    <GameModuleFile Include="$(Game)Light/EmberBook.cs"                                   Module="light" />
     <GameModuleFile Include="$(Game)Light/EveningLight.cs"                                Module="light" />
     <GameModuleFile Include="$(Game)Light/GroundLamps.cs"                                 Module="light" />
     <GameModuleFile Include="$(Game)Light/LampHeld.cs"                                    Module="light" />
@@ -139,7 +140,9 @@
     <GameModuleFile Include="$(Game)Between/HandsOnThings.cs"                             Module="between" />
     <GameModuleFile Include="$(Game)Between/LongCarry.cs"                                 Module="between" />
     <GameModuleFile Include="$(Game)Between/SharedThing.cs"                               Module="between" />
+    <GameModuleFile Include="$(Game)Dark/DarkAsk.cs"                                      Module="dark" />
     <GameModuleFile Include="$(Game)Dark/DarkBox.cs"                                      Module="dark" />
+    <GameModuleFile Include="$(Game)Dark/DarkBoxKept.cs"                                  Module="dark" />
     <GameModuleFile Include="$(Game)Dark/DarkPlaces.cs"                                   Module="dark" />
     <GameModuleFile Include="$(Game)Dark/DarkRoom.cs"                                     Module="dark" />
     <GameModuleFile Include="$(Game)Dark/EyeOpens.cs"                                     Module="dark" />
@@ -435,6 +438,7 @@
     <GameModuleFile Include="$(Game)LandPlan/LeadingPlace.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LedgePlants.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LeftFine.cs"                                 Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/LightKept.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LightSkin.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LightSkinLines.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LineRuns.cs"                                 Module="landplan" />
@@ -940,6 +944,7 @@
     <GameModuleFile Include="$(Game)Kit/KitCollapse.cs"                                   Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitComing.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitDoorDark.cs"                                   Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/KitEmbers.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitEven.cs"                                       Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitGrain.cs"                                      Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitGrown.cs"                                      Module="kit" />
@@ -3136,6 +3141,7 @@
     <GameModuleFile Include="$(Game)City/Game/HomeVillageLaid.cs"                         Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeVillageParts.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeVillageRoofs.cs"                        Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/HomeVillageRooms.cs"                        Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeVillageShapes.cs"                       Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomeVillageSolids.cs"                       Module="city" />
     <GameModuleFile Include="$(Game)City/Game/HomesAlive.cs"                              Module="city" />

@@ -30,7 +30,7 @@ public static class CapFoodTrades
         {
             c.g.Sheet(12, 1, (i, j) => j == 0 ? V(Mathf.Cos(Mathf.PI * i / 12f) * 0.2f, Mathf.Sin(Mathf.PI * i / 12f) * 0.27f, 0.035f) : V(Mathf.Cos(Mathf.PI * i / 12f) * 0.13f, Mathf.Sin(Mathf.PI * i / 12f) * 0.19f, 0.03f), (_, _) => WornTuff);
             c.g.Sheet(12, 1, (i, j) => V(Mathf.Cos(Mathf.PI * i / 12f) * 0.135f * (1 - j), Mathf.Sin(Mathf.PI * i / 12f) * 0.195f * (1 - j), 0.028f), (_, _) => CityLooks.Soot);
-            for (int k = 0; k < 5; k++) CapGrowth.Boulder(c.g, V(-0.08f + 0.04f * k, 0.03f, 0.035f), V(0.028f, 0.03f, 0.012f), 0f, k, k % 2 == 0 ? CityLooks.Ember : CityLooks.RedBoard);
+            for (int k = 0; k < 5; k++) CapGrowth.Boulder(c.g, V(-0.08f + 0.04f * k, 0.03f, 0.035f), V(0.028f, 0.03f, 0.012f), 0f, k, CityLooks.Ember);
         });
         c.Light(V(-0.21f, 0.68f, 1f), 0.3f, CityLooks.OchreBoard);
         for (int k = 0; k < 6; k++) c.Loaf(V(-0.55f + 0.13f * (k % 5), k == 5 ? 0.56f : 0.5f, 0.86f - 0.03f * (k % 2)), 0.05f);

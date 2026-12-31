@@ -3,7 +3,7 @@
 How lamps, fires, a low sun and a sky seen through leaves light what stands on the ground (#1788, out of the base), as sums and as the
 shader includes that hold the same sums. The sun, the sky and the air are not here; they write what these read.
 
-- **Faces:** `FireLights` (a fire holds a slot), `GroundLampsLit.Hang` (whoever hangs a lamp names it once), `IndoorLight`, `CanopyLight`, `LowSunLight` and `LeafLightShown` (the sky writes them).
+- **Faces:** `EmberBook` (how far the fires near the eye have burnt down, told by whoever knows, for the kit's coals), `FireLights` (a fire holds a slot), `GroundLampsLit.Hang` (whoever hangs a lamp names it once), `IndoorLight`, `CanopyLight`, `LowSunLight` and `LeafLightShown` (the sky writes them).
 - **May reference:** `Boat.World`, nothing else.
 - **Shaders:** `Shaders/KitIndoors.hlsl` (the rooms' light, which the material library's `Kit.shader` reaches by a relative include); `Shaders/LampHeld.hlsl` (459: a fire's or a lamp's
   light close by rises only slowly past a strength, so nothing beside one is burnt to white; every shader that adds a lamp asks it); `Shaders/FireLight.hlsl` (X32, `FireLights`: up to `Slots`, 8, fires' light on

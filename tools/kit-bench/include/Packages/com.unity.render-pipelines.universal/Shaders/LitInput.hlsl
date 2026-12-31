@@ -29,6 +29,7 @@ float _ClearCoatMask;
 float _ClearCoatSmoothness;
 float _BenchWetSky;
 float _DetailNormalMapScale;
+float _DetailAlbedoMapScale;
 float _Surface;
 float4x4 _MainLightWorldToShadow[5];
 float4 _ShadowBias;
@@ -162,7 +163,7 @@ void InitializeStandardLitSurfaceData(float2 uv, out SurfaceData s)
     s.normalTS = half3(0.0, 0.0, 1.0);
     s.emission = painted.rgb * _BenchEmission.rgb;
     s.occlusion = 1.0;
-    s.alpha = 1.0;
+    s.alpha = _BaseColor.a;
 }
 
 half OutputAlpha(half alpha, bool transparent)

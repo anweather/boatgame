@@ -6,7 +6,6 @@ using UnityEngine;
 public static class HomeVillageDrawn
 {
     const float EndsOut = HomeVillageGround.EavesEnds, SidesOut = HomeVillageGround.EavesSides, Course = 0.24f, WallThick = HomeVillageSolids.WallThick, DoorWide = HomeVillageSolids.DoorWide, DoorHigh = 1.7f, Overhang = HomeVillageGround.Overhang, StiltThick = 0.14f, FootingOut = 0.25f;
-    static readonly int[] RoundOrder = { HomeVillageData.Weaver, HomeVillageData.NetMender, HomeVillageData.Kept, HomeVillageData.Elders, HomeVillageData.ReefFamily };
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterAssembliesLoaded)]
     static void Fill()
@@ -48,29 +47,13 @@ public static class HomeVillageDrawn
         {
             var island = IslandPlan.Home(seed);
             if (island.villageRound <= 0f) return null;
-            var plan = HomeVillageLaid.PlanOf(island);
-            var huts = new List<HutPlan.Hut>();
-            foreach (int i in RoundOrder) huts.Add(Round(plan, plan.huts[i]));
-            return huts;
+            return HomeVillageRooms.Huts(HomeVillageLaid.PlanOf(island));
         }
 
         public IReadOnlyList<VillageRoom> Rooms(int seed)
         {
             var island = IslandPlan.Home(seed);
-            if (island.villageRound <= 0f) return null;
-            var plan = HomeVillageLaid.PlanOf(island);
-            var rooms = new List<VillageRoom>();
-            foreach (var h in plan.huts)
-            {
-                if (h.form != HomeForm.Long) continue;
-                var room = new VillageRoom { floor = new Vector3(h.at.x, h.floor, h.at.y), turn = h.doorTo, halfWide = h.wide * 0.5f - WallThick, halfDeep = h.deep * 0.5f - WallThick, high = h.peak, wall = h.wall, hearth = h.HasHearth, lamp = !h.HasHearth };
-                var fire = h.HasHearth ? h.at : h.World(new Vector2(h.wide * 0.5f - LampIn, -h.deep * 0.5f + LampIn));
-                room.fire = new Vector3(fire.x, h.floor, fire.y);
-                room.door = new Vector3(h.Door.x, h.floor, h.Door.y);
-                foreach (var (at, y, facing) in plan.Beds(h.index)) room.beds.Add((new Vector3(at.x, y, at.y), facing));
-                rooms.Add(room);
-            }
-            return rooms;
+            return island.villageRound <= 0f ? null : HomeVillageRooms.Rooms(HomeVillageLaid.PlanOf(island));
         }
 
         public IReadOnlyList<SeatStone> Stones(int seed)
@@ -87,7 +70,7 @@ public static class HomeVillageDrawn
         solid.Add(r, Vector3.zero, Quaternion.identity);
     }
 
-    public const float LampIn = 0.45f, JambWide = 0.1f, JambDeep = 0.22f, JambProud = 0.06f;
+    public const float LampIn = HomeVillageRooms.LampIn, JambWide = 0.1f, JambDeep = 0.22f, JambProud = 0.06f;
     public const int Embers = 6;
 
     static Transform Draw(Transform village, int seed, System.Func<Material, VillageLevels.Shape> farther)
@@ -162,14 +145,6 @@ public static class HomeVillageDrawn
         roof.Quad(c, e, r0, r1, (c + e) * 0.5f - middle + Vector3.up);
         roof.Triangle(e, a, r0, (e + a) * 0.5f - middle + Vector3.up);
         roof.Triangle(b, c, r1, (b + c) * 0.5f - middle + Vector3.up);
-    }
-
-    static HutPlan.Hut Round(HomeVillagePlan plan, HomeHut h)
-    {
-        var middle = new Vector3(h.at.x, h.floor - HutPlan.FloorUp, h.at.y);
-        var beds = new List<(Vector3, float)>();
-        foreach (var (at, y, facing) in plan.Beds(h.index)) beds.Add((new Vector3(at.x, y, at.y), facing));
-        return new HutPlan.Hut(middle, h.Radius, h.wall, h.peak - h.eaves, h.eaves, h.doorTo, beds);
     }
 
     static KitRecipe Recipe(string type, int seed) => new("plain", type, BuildingRole.PoorHouse, false, 1f, 1f, seed);

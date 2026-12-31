@@ -344,10 +344,12 @@ public partial class Village : MonoBehaviour
             if (flares) sparks.Play();
             else sparks.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
+        EmberBook.Here.Begin(this, GameClock.Now);
         for (int i = 0; i < hearths.Count; i++)
         {
             var (light, flames, size) = hearths[i];
-            bool burning = (VillageLights.Lit(hour) || InFog) && (HearthBurns == null || HearthBurns(flames.transform.position));
+            bool kept = HearthBurns == null || HearthBurns(flames.transform.position), burning = (VillageLights.Lit(hour) || InFog) && kept;
+            if (size >= HearthSize) EmberBook.Here.Say(this, flames.transform.position, kept ? VillageLights.Embers(hour, burning) : VillageLights.WashedOut);
             if (burning != flames.isEmitting)
             {
                 if (burning) flames.Play();
