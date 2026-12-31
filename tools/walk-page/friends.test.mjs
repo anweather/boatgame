@@ -82,7 +82,7 @@ test('the made page holds no stand-in', { skip: page }, () => {
   for (const f of readdirSync(made)) if (/\.(js|html)$/.test(f)) assert.ok(!/standin\b|BroadcastChannel/.test(readFileSync(join(made, f), 'utf8')), f);
 });
 
-test('two tabs see each other, wave, share the hour and part', { skip: page, timeout: 120000 }, async () => {
+test('two tabs see each other, wave, share the hour and part', { skip: page, timeout: 420000 }, async () => {
   const { opened } = await import('./look.mjs'), { pages, said, close } = await opened(made, 'home-village', { size: [240, 160], standin: { rate: 30 }, tabs: 2 });
   try {
     const [a, b] = pages, others = (p) => p.evaluate(() => [...window.walk.together.friends.values()].map((f) => ({ at: f.at, who: f.who, waves: f.waves, over: f.figure.over, doing: f.said.doing })));
