@@ -3,8 +3,12 @@ using UnityEngine;
 
 public sealed class RockMasses
 {
-    public float wide, deep, tall, lean, leanAside, lesser, split, stands, standsLess, turned, tipped, upright, round, roundFrom, unlike, slack = 1.6f, broadly = 1f, eaten, caves, red = 1.27f, blue = 0.72f, crack = 0.07f;
+    public float wide, deep, tall, lean, leanAside, lesser, split, stands, standsLess, turned, tipped, upright, round, roundFrom, unlike, slack = 1.6f, broadly = 1f, eaten, caves, planed, evened, hollow, vault, bellies, red = 1.27f, blue = 0.72f, crack = 0.07f;
     public bool bedded;
+
+    public const float HollowLeast = 0.4f, HollowMore = 0.2f;
+
+    public bool Faced => hollow > 0f;
 
     public Vector4 Sizes => new(wide, tall, deep, lesser);
     public Vector4 Leaning => new(lean, leanAside, bedded ? 1f + split : split, unlike);
@@ -239,6 +243,26 @@ public sealed class SplitRock
         return page.eaten * gives * (0.35f + 0.65f * scooped + HollowDeeper * hollow * scooped);
     }
 
+    const float OpenWide = 31f, OpenFrom = -0.12f, OpenSteep = 2.6f, VaultTall = 2.6f, BrowTall = 2.2f, BrowEaten = 0.9f, BellyWide = 23f;
+
+    float HollowOpen(int pair, float u, float v) => Mathf.Clamp01((StoneLayers.Noise(u / OpenWide + 5.3f * (pair & 63), v / OpenWide, StoneLayers.ProudSalt) - OpenFrom) * OpenSteep);
+
+    float Belly(int layer, float u, float v) => page.bellies * (0.5f + 0.5f * StoneLayers.Noise(u / BellyWide + 3.7f * (layer & 63), v / BellyWide, StoneLayers.LedgeSalt));
+
+    float Hollowed(in LayerHere bed, float u, float v)
+    {
+        float up = bed.up / bed.thick, below = Belly(bed.layer - 1, u, v);
+        return below + (Belly(bed.layer + 1, u, v) - below) * up + BrowEaten * (1f - up) + page.hollow * HollowOpen(bed.layer >> 1, u, v) * up * (2f - up);
+    }
+
+    float Faced(in LayerHere bed, float u, float v)
+    {
+        float back = Belly(bed.layer, u, v), roof = 1f - bed.up / VaultTall, brow = 1f - (bed.thick - bed.up) / BrowTall;
+        if (roof > 0f) back += page.vault * HollowOpen(bed.layer >> 1, u, v) * roof * roof;
+        if (brow > 0f) back += BrowEaten * brow * brow;
+        return back;
+    }
+
     const float CaveWide = 27f, CaveFrom = 0.16f;
 
     public float CaveOpen(float x, float z) => page.caves <= 0f ? 0f : Mathf.Clamp01((StoneLayers.Noise(x / CaveWide, z / CaveWide, StoneLayers.NotchSalt + 16 * seed) - CaveFrom) * 2.4f);
@@ -261,7 +285,8 @@ public sealed class SplitRock
             float under = Mathf.Clamp01(1.4f - of.bed.up / of.bed.soft);
             back += whole.softBack * under * under * (3f - 2f * under) * (0.55f + 0.45f * StoneLayers.Noise(u / 9f, v / 9f, StoneLayers.LedgeSalt + 16));
         }
-        if (page.eaten > 0f) back += Eaten(of.bed, u, v);
+        if (page.Faced) back += (of.bed.layer & 1) == 0 ? Hollowed(of.bed, u, v) : Faced(of.bed, u, v);
+        else if (page.eaten > 0f) back += Eaten(of.bed, u, v);
         if (page.round > 0f)
         {
             float near = Mathf.Clamp01(1f - of.great.edge / page.roundFrom), less = of.split ? Mathf.Clamp01(1f - of.lesser.edge / (0.6f * page.roundFrom)) : 0f;

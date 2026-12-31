@@ -81,8 +81,14 @@ WHAT IS NEW SINCE THE FIFTH PLAY BUILD
   - The cliffs of the ordinary islands are whole rock now, no bundles of upright
     columns: beds with ledges, big rounded blocks, broken steps, by the kind of
     stone. An island far off shows the same steps as the one you land on.
-  - The great walls of the cities on the bird cliffs are bedded, broken rock in
-    their own pale stone.
+  - The great walls of the cities on the bird cliffs are pale broken rock: plain
+    faces over dark hollows, water stains, small trees along the edge.
+  - Loose rocks are stones of four shapes, with lichen, moss low in the shade
+    and cracks. No more discs and worms on them. They sit in the ground, with
+    soil above them and long grass round them.
+  - From the crow's nest, a peak or the air, the evening sea holds the sky's
+    light on its waves.
+  - The forest island is a wood from far off too, and you cannot fly into it.
   - The game needs far less memory in the great cities and in the castle town.
 
 NEW IN THE FIFTH, IF YOU HAVE NOT PLAYED THAT ONE

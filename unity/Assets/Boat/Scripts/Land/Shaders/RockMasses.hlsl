@@ -73,10 +73,30 @@ float MassCrack(RockMass m, float3 n, float wide, float footprint, float broken)
     return (1.0 - smoothstep(wide, wide + soft, off)) * smoothstep(0.93, 0.7, abs(facing)) * saturate((wide + 0.5 * soft) / max(footprint, 0.04)) * broken;
 }
 
+BrokenRock FacedHeapOf(BrokenStone stone, float3 p, float3 n, float4 look, float lies, float footprint)
+{
+    BrokenRock r;
+    float broad = RockNoise(p / 9.0 + 21.0), patch = RockNoise(p / 2.7 + 4.0), grain = RockGrain(p, footprint), fine = 0.0;
+    [branch] if (footprint < 0.027) fine = RockFine(p, footprint);
+    half3 c = stone.old * half3(0.86, 0.82, 0.74) * (0.82 + 0.3 * look.y + 0.16 * patch);
+    c = lerp(c, stone.old * half3(0.62, 0.55, 0.43), 0.6 * smoothstep(0.55, 0.95, n.y + 0.25 * patch));
+    c *= 1.0 + 0.26 * grain + 0.25 * fine;
+    float grown = smoothstep(0.35, 0.95, n.y + 0.5 * broad + 0.4 * patch + 0.35 * grain) * smoothstep(2.6, 5.0, p.y) * (1.0 - 0.9 * look.x);
+    c = lerp(c, lerp(half3(0.055, 0.075, 0.022), half3(0.13, 0.14, 0.05), saturate(0.5 + 0.7 * patch + 0.4 * grain)) * (1.0 + 0.5 * grain), 0.88 * grown);
+    c *= lerp(0.55, 1.05, lies);
+    r.wet = (1.0 - smoothstep(1.4, 2.6, p.y + 0.7 * patch)) * (1.0 - stone.lee);
+    r.colour = max(lerp(c, stone.dark * 0.28, 0.9 * r.wet), 0.004);
+    float e = max(0.05, footprint * 0.7);
+    float3 rise = float3(RockGrain(p + float3(e, 0, 0), footprint), RockGrain(p + float3(0, e, 0), footprint), RockGrain(p + float3(0, 0, e), footprint)) - grain;
+    r.bump = rise / e * 0.11;
+    return r;
+}
+
 BrokenRock MassedRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, float4 look, float lies, float footprint)
 {
     BrokenRock r;
-    bool bedded = page.high.z >= 1.0, hollowed = page.lined.x <= 0.0 && page.lined.z > 0.5, massive = page.way.x > 0.0;
+    bool bedded = page.high.z >= 1.0, hollowed = page.lined.x <= 0.0 && page.lined.z > 0.5, massive = page.way.x > 0.0, faced = page.lined.y > 1.5;
+    [branch] if (faced && look.w > 0.75) return FacedHeapOf(stone, p, n, look, lies, footprint);
     [branch] if (look.w > 0.75)
     {
         if (bedded)
@@ -116,14 +136,22 @@ BrokenRock MassedRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, fl
     {
         uint mine = LayerHash(here.layer, seed, LayerReliefSalt);
         bed = LayerBeds(level + 0.1 * patch, 1.9, 520);
-        float2 thin = LayerBeds(level + 0.1 * patch, 0.42, 521);
+        float2 thin = float2(0.5, 1.0);
+        [branch] if (!faced) thin = LayerBeds(level + 0.1 * patch, 0.42, 521);
         float kind = frac(LayerHigh(mine) + 0.16 * bed.x), seenBed = RockSeen(1.9, footprint), seenThin = RockSeen(0.42, footprint);
         half3 tint = kind < 0.45 ? half3(1.3, 0.93, 0.76) : kind < 0.8 ? half3(1.2, 1.0, 0.74) : half3(1.09, 1.0, 0.87);
         tint = lerp(half3(1.17, 0.98, 0.8), tint, saturate(0.62 + 0.75 * broad));
         c = dot(stone.old, 0.333) * tint * half3(page.way.z, 0.88, page.way.w) * (1.0 + page.lined.w * (2.0 * LayerLow(mine) - 1.0) + 0.12 * broad + 0.1 * patch);
         c *= 1.0 + 0.5 * (bed.x - 0.5) * seenBed * saturate(0.7 + patch) + 0.34 * (thin.x - 0.5) * seenThin;
+        [branch] if (faced)
+        {
+            float roofed = (here.layer & 1) == 0 ? 1.0 : 0.0;
+            half3 weathered = half3(1.0, 0.985, 0.94), warm = half3(1.24, 1.03, 0.76);
+            c = dot(stone.old, 0.333) * lerp(weathered, warm, saturate(0.22 + 0.62 * roofed * smoothstep(0.4, 0.1, footprint) + 0.5 * broad + 0.25 * patch)) * (1.0 + 0.1 * (2.0 * LayerLow(mine) - 1.0) + 0.1 * broad + 0.08 * patch);
+            c *= 1.0 + 0.12 * (bed.x - 0.5) * seenBed * saturate(0.6 + patch);
+        }
         float2 line0 = saturate(1.0 - float2(bed.y, thin.y) / max(float2(0.07, 0.025), 0.7 * footprint)) * saturate(float2(0.14, 0.05) / max(footprint, 0.02));
-        c *= (1.0 - 0.45 * line0.x * upright) * (1.0 - 0.36 * line0.y * upright * saturate(0.6 + patch));
+        c *= (1.0 - (faced ? 0.3 * saturate(0.4 + 1.5 * patch) : 0.45) * line0.x * upright) * (1.0 - 0.36 * line0.y * upright * saturate(0.6 + patch));
         float notched = step(0.01, here.soft) * smoothstep(here.soft + 0.5 * footprint, here.soft - 0.5 * footprint, here.up) * min(1.0, 1.3 * here.soft / footprint);
         c *= 1.0 - 0.5 * upright * smoothstep(0.05, 0.14, footprint) * notched;
     }
@@ -135,18 +163,34 @@ BrokenRock MassedRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, fl
         c *= 1.0 - 0.3 * upright * saturate(0.2 + 1.3 * patch + broad) * (1.0 - smoothstep(0.05, 0.05 + max(0.08, footprint), seam)) * saturate(0.24 / max(footprint, 0.05));
     }
     c *= 1.0 + 0.16 * LayerFar(p + 0.5 * float3(p.y, 0.0, -p.y));
-    c *= 1.0 + (massive ? 0.2 : 0.42) * tone + 0.3 * split * finer;
+    c *= 1.0 + (massive ? 0.2 : faced ? 0.12 : 0.42) * tone + (faced ? 0.08 : 0.3) * split * finer;
 
     float torn = saturate(0.75 + 1.5 * patch + 0.5 * grain);
     float crack = MassCrack(great, n, massive ? 0.12 : page.way.y, footprint, saturate(0.55 + torn)), minor = split * MassCrack(lesser, n, 0.035, footprint, torn);
     float cracked = max(crack, 0.75 * minor), near = split * (1.0 - smoothstep(0.0, 0.5, lesser.edge));
     c *= (1.0 - 0.62 * cracked * lerp(0.6, 1.0, upright)) * (1.0 - 0.12 * near);
 
-    float sways = 5.0 * RockNoise(p / float3(9.0, 7.0, 9.0) + 23.0) + 1.6 * RockNoise(p / float3(3.1, 2.3, 3.1) + 41.0);
-    float3 leant = p + float3(0.24, 0.0, -0.18) * p.y + float3(sways, 0.0, 0.8 * sways);
-    float runs = RockNoise(float3(leant.x / 3.1, p.y / 17.0, leant.z / 3.1)) + 0.4 * RockNoise(float3(leant.x / 0.9, p.y / 7.0, leant.z / 0.9) + 8.0) * RockSeen(0.9, footprint);
-    float seeps = smoothstep(-0.25, 0.45, broad + 0.5 * patch), wetted = saturate(0.3 + 1.1 * runs) * upright * lerp(0.3, 0.9, seeps);
-    c = lerp(c, stone.dark, page.watered.x * 0.75 * wetted * (1.0 - fresh));
+    float runs, seeps = smoothstep(-0.25, 0.45, broad + 0.5 * patch), ivied = 0.0;
+    [branch] if (faced)
+    {
+        float2 run = p.xz + 0.3 * float2(patch, broad);
+        float share = here.up / here.thick, wide = RockNoise(float3(run.x / 5.3, p.y / 80.0, run.y / 5.3) + 3.0), narrow = RockNoise(float3(run.x / 0.95, p.y / 60.0, run.y / 0.95) + 8.0) * RockSeen(0.95, footprint);
+        runs = wide + 0.8 * narrow;
+        float falls = (here.layer & 1) == 0 ? 0.12 : 1.0, down = 1.0 - share, dries = -0.8 + 1.15 * down - 0.95 * broad;
+        float wetted = smoothstep(dries, dries + 0.42, 0.9 * wide + 0.55 * narrow + 0.12 * grain) * (0.72 + 0.28 * smoothstep(-0.4, 0.5, narrow)) * falls * smoothstep(0.1, 0.75, upright);
+        c = lerp(c, stone.dark * half3(0.3, 0.33, 0.37), lerp(0.93, 0.62, smoothstep(0.1, 0.35, footprint)) * page.watered.x * wetted * (1.0 - fresh));
+        c *= 1.0 - 0.18 * falls * upright;
+        float ledge = max(smoothstep(0.35, 1.0, share), 0.8 * smoothstep(0.35, 0.0, here.up / 3.0)), hangs = RockNoise(float3(p.x / 1.7, (p.y + 1.5 * patch) / 4.1, p.z / 1.7) + 55.0) + 0.8 * patch + 1.7 * broad + 0.75 * grain;
+        ivied = smoothstep(0.85, 1.65, hangs + 0.5 * ledge - 0.3 + 1.1 * grain) * smoothstep(4.0, 9.0, above) * (1.0 - fresh) * smoothstep(-0.35, 0.0, n.y);
+    }
+    else
+    {
+        float sways = 5.0 * RockNoise(p / float3(9.0, 7.0, 9.0) + 23.0) + 1.6 * RockNoise(p / float3(3.1, 2.3, 3.1) + 41.0);
+        float3 leant = p + float3(0.24, 0.0, -0.18) * p.y + float3(sways, 0.0, 0.8 * sways);
+        runs = RockNoise(float3(leant.x / 3.1, p.y / 17.0, leant.z / 3.1)) + 0.4 * RockNoise(float3(leant.x / 0.9, p.y / 7.0, leant.z / 0.9) + 8.0) * RockSeen(0.9, footprint);
+        float wetted = saturate(0.3 + 1.1 * runs) * upright * lerp(0.3, 0.9, seeps);
+        c = lerp(c, stone.dark, page.watered.x * 0.75 * wetted * (1.0 - fresh));
+    }
     [branch] if (!massive && !bedded)
     {
         float rusted = smoothstep(0.25, 0.75, RockNoise(p / float3(9.0, 3.0, 9.0) + 51.0) + 0.3 * grain) * (1.0 - fresh);
@@ -165,11 +209,14 @@ BrokenRock MassedRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, fl
     }
     float fine = 0.0;
     [branch] if (footprint < 0.027) fine = RockFine(p, footprint);
-    c *= (1.0 + 0.36 * grain + 0.5 * fine) * (1.0 - 0.4 * smoothstep(0.1, 0.55, -fine));
+    c *= (1.0 + (faced ? 0.2 : 0.36) * grain + (faced ? 0.24 : 0.5) * fine) * (1.0 - (faced ? 0.08 : 0.4) * smoothstep(0.1, 0.55, -fine));
 
     float dry = saturate(1.1 * lies * (0.6 + 0.45 * n.y)), damp = saturate(1.0 - lies + 0.3 * seeps);
-    float lichen = smoothstep(0.1, 0.6, 0.75 * RockNoise(p / 3.7 + 11.0) + 0.6 * grain) * dry * (1.0 - fresh) * smoothstep(7.0, 16.0, above) * page.watered.x;
-    c = lerp(c, dot(stone.old, 0.333) * (massive ? half3(1.9, 1.75, 1.0) : half3(2.1, 2.0, 1.45)), (massive ? 0.6 : 0.3) * lichen * RockSeen(1.5, footprint));
+    [branch] if (!faced)
+    {
+        float lichen = smoothstep(0.1, 0.6, 0.75 * RockNoise(p / 3.7 + 11.0) + 0.6 * grain) * dry * (1.0 - fresh) * smoothstep(7.0, 16.0, above) * page.watered.x;
+        c = lerp(c, dot(stone.old, 0.333) * (massive ? half3(1.9, 1.75, 1.0) : half3(2.1, 2.0, 1.45)), (massive ? 0.6 : 0.3) * lichen * RockSeen(1.5, footprint));
+    }
     float rim = look.y * (1.0 - fresh) * smoothstep(-0.5, 0.2, wander + 0.4 * runs);
     c = lerp(c, stone.rust * half3(0.62, 0.6, 0.55), 0.75 * rim * upright);
     float lodged = max(crack, 0.6 * minor) * smoothstep(-0.2, 0.5, n.y + 0.4 * wander) * (bedded ? 0.3 : 0.8);
@@ -177,15 +224,19 @@ BrokenRock MassedRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, fl
     [branch] if (hollowed) grass *= smoothstep(0.25, 0.6, RockNoise(p / 1.7 + 71.0) + 0.5 * patch + 0.3 * grain);
     half3 turf = lerp(stone.turfPale, stone.turfDeep, saturate(0.25 + 0.6 * seeps + 0.4 * patch)) * (1.0 + 0.5 * grain);
     half3 soil = lerp(half3(0.085, 0.066, 0.043), stone.rust, bedded ? 0.7 : 0.25) * (1.0 + 0.5 * grain);
-    float limed = saturate(RockNoise(p / float3(31.0, 19.0, 31.0) + 60.0) * 2.6 + page.watered.w - 1.0) * smoothstep(9.0, 16.0, above) * smoothstep(190.0, 120.0, above) * (1.0 - fresh);
-    limed *= max(smoothstep(-0.1, 0.45, -runs + 0.2 * patch) * upright * 0.5, 0.8 * smoothstep(0.55, 0.8, n.y) * saturate(0.5 + patch));
-    c = lerp(c, half3(0.62, 0.6, 0.53), 0.75 * limed);
+    float limed = 0.0;
+    [branch] if (!faced)
+    {
+        limed = saturate(RockNoise(p / float3(31.0, 19.0, 31.0) + 60.0) * 2.6 + page.watered.w - 1.0) * smoothstep(9.0, 16.0, above) * smoothstep(190.0, 120.0, above) * (1.0 - fresh);
+        limed *= max(smoothstep(-0.1, 0.45, -runs + 0.2 * patch) * upright * 0.5, 0.8 * smoothstep(0.55, 0.8, n.y) * saturate(0.5 + patch));
+        c = lerp(c, half3(0.62, 0.6, 0.53), 0.75 * limed);
+    }
     float lying = smoothstep(0.42, 0.7, n.y + 0.14 * patch) * smoothstep(4.0, 7.0, above) * (1.0 - fresh);
-    c = lerp(c, soil, (massive ? 0.35 : 0.65) * lying);
+    c = lerp(c, soil, (massive ? 0.35 : faced ? 0.3 : 0.65) * lying);
     c = lerp(c, turf, grass * (1.0 - 0.7 * limed));
     float bare = 1.0 - grass;
 
-    float strong_ = massive ? 0.4 : 0.8;
+    float strong_ = massive ? 0.4 : faced ? 0.42 : 0.8;
     RockMiddle middle = RockMiddleAt(p, n, float2(0.35 * broad, 0.5 * patch), footprint);
     c *= 1.0 + strong_ * bare * (0.16 * (middle.own - 0.5) + 0.14 * middle.lip + 0.12 * middle.chip);
     c *= (1.0 - 0.5 * strong_ * bare * middle.shade) * (1.0 - 0.6 * strong_ * bare * middle.joint);
@@ -200,7 +251,8 @@ BrokenRock MassedRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, fl
         thread = page.watered.y * upright * smoothstep(0.0, 0.12, many) * float2(smoothstep(0.35, 0.12, aside + 0.12 * falls) * saturate(0.7 + 0.6 * falls), smoothstep(1.6, 0.4, aside + 0.3 * falls));
     }
     c *= 1.0 - 0.6 * thread.y;
-    c *= lerp(0.6, 1.05, lies);
+    c = lerp(c, lerp(half3(0.022, 0.04, 0.01), half3(0.075, 0.105, 0.028), saturate(0.45 + 0.8 * grain + 0.5 * n.y)) * (1.0 + 0.8 * fine), 0.85 * ivied);
+    c *= lerp(faced ? lerp(0.45, 0.72, smoothstep(0.1, 0.35, footprint)) : 0.6, 1.05, lies);
 
     float band = 1.9 + 0.7 * patch + 0.5 * RockNoise(p / 1.1);
     band = lerp(band, 0.08 + 0.12 * patch + 0.2 * RockNoise(p / 0.4), stone.lee);
@@ -226,9 +278,9 @@ BrokenRock MassedRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, fl
 
     float e = max(0.05, footprint * 0.7), close = RockSeen(0.09, footprint);
     float3 rise = float3(RockGrain(p + float3(e, 0, 0), footprint), RockGrain(p + float3(0, e, 0), footprint), RockGrain(p + float3(0, 0, e), footprint)) - grain;
-    r.bump = rise / e * (0.13 * lerp(1.0, 0.6, close)) + middle.bump;
+    r.bump = rise / e * ((faced ? 0.07 : 0.13) * lerp(1.0, 0.6, close)) + middle.bump;
     [branch] if (footprint < 0.027)
-        r.bump += (float3(RockFine(p + float3(0.007, 0, 0), footprint), RockFine(p + float3(0, 0.007, 0), footprint), RockFine(p + float3(0, 0, 0.007), footprint)) - fine) * 1.1;
+        r.bump += (float3(RockFine(p + float3(0.007, 0, 0), footprint), RockFine(p + float3(0, 0.007, 0), footprint), RockFine(p + float3(0, 0, 0.007), footprint)) - fine) * (faced ? 0.6 : 1.1);
     return r;
 }
 

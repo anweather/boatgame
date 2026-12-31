@@ -1,4 +1,4 @@
-// The cliff city's face as broken rock (662, -city-rock), raised as the game raises it: the rock ends whole against the ground it leaves, no square of a street's own ground is taken, nothing of it stands on a way, in a doorway or in a house, and with the switch off the face is the plain ground it was.
+// The cliff city's face as broken rock (662, -city-rock), raised as the game raises it: the rock ends whole against the ground it leaves, no square of a street's own ground is taken, nothing of it stands on a way, in a doorway or in a house, nor does what grows on it, no thin pillar is left (670), and with the switch off the face is the plain ground it was.
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -66,6 +66,23 @@ public sealed class CityRockTests
         return island;
     }
 
+    const float PillarWide = 6f, PillarTall = 9f;
+    const int PillarsMost = 45;
+
+    static int Pillars(BrokenCliffs cliffs, BrokenCliffs.Seen seen)
+    {
+        int q = cliffs.n - 1, pillars = 0;
+        for (int k = 0; k < cliffs.hole.Length; k++)
+        {
+            float x = (k % q + 0.5f) * cliffs.step - cliffs.half, z = (k / q + 0.5f) * cliffs.step - cliffs.half;
+            if (!cliffs.hole[k] || cliffs.Drawn(x, z) < 20f) continue;
+            float least = cliffs.Top(x, z, seen) - PillarTall;
+            bool Under(float dx, float dz) => cliffs.Top(x + dx, z + dz, seen) < least;
+            if (Under(PillarWide, 0f) && Under(-PillarWide, 0f) && (Under(0f, PillarWide) || Under(0f, -PillarWide)) || Under(0f, PillarWide) && Under(0f, -PillarWide) && (Under(PillarWide, 0f) || Under(-PillarWide, 0f))) pillars++;
+        }
+        return pillars;
+    }
+
     static IEnumerable<Vector2> Inside(CityPlot p)
     {
         Vector2 deep = p.front.normalized, wide = new(deep.y, -deep.x);
@@ -106,6 +123,15 @@ public sealed class CityRockTests
         foreach (var chunk in island.Of<BrokenCliffsStep.Made>().kept)
             foreach (var stone in CliffPiece.StonesOf(cliffs, chunk.key))
                 if (city.streets.Any(s => s.way.Nearest(new Vector2(stone.at.x, stone.at.z), out float up) < s.way.halfWidth && Mathf.Abs(stone.at.y - up) < 2f) || city.plots.Where(CityClear.Drawn).Any(p => (p.Building - new Vector2(stone.at.x, stone.at.z)).magnitude < 0.4f * Mathf.Min(p.BuildingWidth, p.BuildingDepth))) stands++;
+        bool InTheWay(Vector3 at, float room) => city.streets.Any(s => s.way.Nearest(new Vector2(at.x, at.z), out float up) < s.way.halfWidth + room && Mathf.Abs(at.y - up) < 2f) || city.plots.Where(CityClear.Drawn).Any(p => (p.Building - new Vector2(at.x, at.z)).magnitude < 0.5f * Mathf.Min(p.BuildingWidth, p.BuildingDepth));
+        var trees = FaceGrowth.Trees(cliffs);
+        var bushes = FaceGrowth.Bushes(cliffs);
+        int grown = trees.Count(t => InTheWay(t.at, t.stem)) + bushes.Count(b => InTheWay(b.at, 0f)), pillars = Pillars(cliffs, seen);
+        TestContext.Out.WriteLine($"world {world}: {trees.Count} trees and {bushes.Count} bushes on the wall, {grown} in the way; {pillars} pillars");
+        Assert.That(trees.Count, Is.GreaterThan(200));
+        Assert.That(bushes.Count, Is.GreaterThan(1000));
+        Assert.That(grown, Is.Zero, "trees or bushes on a way or in a house");
+        Assert.That(pillars, Is.LessThan(PillarsMost), "thin upright pillars");
         TestContext.Out.WriteLine($"world {world}: {cliffs.holes} squares of rock, {streets} of the streets' own ground, {taken} taken; {edges} edges, {open} open; {ways} places on ways, {onAWay} changed; {city.plots.Count} houses, {through.Count} with rock in them; {stands} stones in the way");
         Assert.That(cliffs.holes, Is.GreaterThan(5000));
         Assert.That(streets, Is.GreaterThan(500));

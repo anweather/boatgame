@@ -300,6 +300,7 @@
     <GameModuleFile Include="$(Game)LandPlan/Erosion/StreamBed.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Erosion/StreamBeds.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Erosion/WaterCuts.cs"                        Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/FaceGrowth.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/FallingWater.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/FallsShape.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/FarFinds.cs"                                 Module="landplan" />

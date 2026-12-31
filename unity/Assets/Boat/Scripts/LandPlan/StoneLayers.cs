@@ -64,7 +64,12 @@ public sealed class StoneLayers
 
     public LayerHere At(float y, in Vector3 slants) => Lying(y - slants.x - slants.y - slants.z);
 
-    float Edge(int k) => (k + page.uneven * (Low(Hash(k, seed, EdgeSalt)) - 0.5f)) * thick;
+    float Edge(int k)
+    {
+        if (page.masses is not { Faced: true }) return (k + page.uneven * (Low(Hash(k, seed, EdgeSalt)) - 0.5f)) * thick;
+        uint own = Hash(k & ~1, seed, EdgeSalt);
+        return ((k & ~1) + page.uneven * (Low(own) - 0.5f) + ((k & 1) == 0 ? 0f : RockMasses.HollowLeast + RockMasses.HollowMore * High(own))) * thick;
+    }
 
     public LayerHere At(float x, float y, float z) => flows == null ? Lying(Level(x, y, z)) : Flowing(Level(x, y, z), x, z);
 
