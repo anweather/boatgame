@@ -169,11 +169,12 @@ test('she stops at the head of the mole', { skip }, async () => {
   assert.ok(took < 90 && most < 258, `${took} s, ${most}`);
 });
 
-test('a float is one go for two at the small furnace, and two or three for one alone', { skip }, async () => {
+test('a float is one go for two at the small furnace and two rounds for one alone, who may take six seconds to think between them', { skip }, async () => {
   const { SmallFurnace$: F } = await import('./out/crew.js'), dt = 1 / 30, alone = () => {
     let heat = F.Dark, grown = 0, rounds = 0, t = 0;
-    for (; grown < 1 && rounds < 9; rounds++) {
-      for (; heat < F.Ready; t += 0.4) heat = F.Goes(F.Struck(heat), 0.4);
+    for (; grown < 1 && rounds < 9; rounds++, t += 6, heat = F.Goes(heat, 6)) {
+      for (let k = 0; k < F.Strokes; k++, t += F.Beat) heat = F.Goes(F.Struck(heat), F.Beat);
+      assert.ok(heat >= F.Ready, `one press is enough: ${heat}`);
       for (let walks = 0; walks < 2.5; walks += dt, t += dt) heat = F.Goes(heat, dt);
       for (; heat >= F.Hot && grown < 1; t += dt) [heat, grown] = [F.Goes(heat, dt), F.Grows(grown, heat, dt)];
     }
@@ -181,12 +182,12 @@ test('a float is one go for two at the small furnace, and two or three for one a
   }, two = () => {
     let heat = F.Dark, grown = 0, t = 0;
     for (; grown < 1; t += dt) {
-      if (Math.floor(t / 0.8) !== Math.floor((t - dt) / 0.8)) heat = F.Struck(heat);
+      if (t % 8 < F.Beat * F.Strokes && Math.floor(t / F.Beat) !== Math.floor((t - dt) / F.Beat)) heat = F.Struck(heat);
       [heat, grown] = [F.Goes(heat, dt), F.Grows(grown, heat, dt)];
     }
     return t;
   }, [rounds, long] = alone(), short = two();
-  assert.ok(rounds >= 2 && rounds <= 3 && long < 40, `${rounds} rounds, ${long} s`);
+  assert.ok(rounds === 2 && long < 40, `${rounds} rounds, ${long} s`);
   assert.ok(short < long * 0.7, `${short} s against ${long}`);
 });
 

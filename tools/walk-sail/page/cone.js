@@ -7,8 +7,8 @@ import { LongMast } from './longmast.js';
 import { redLamp } from './redlamp.js';
 import { Who } from './friends.js';
 
-export const Walls = [[446.6, 258, 453.4, 302], [400, 300.4, 500, 306]], Pipes = [456.4, 303.6], Fire = [459.4, 306.6], Mouth = [457.7, 305.1], Bellows = [462.2, 305.2], Line = [[440.6, 305.4], [446, 305.4]], Heap = [452.5, 284], Stand = [447.6, 266], Most = 10;
-const Pipe = 1, Glass = 2, Lamp = 3, Stone = 4, Hook = [443.3, 304.6], Shows = 46, Near = 13, Walks = 28, Cheers = 7, Pumped = 9, Aboard = 4.6, Stones = 6, Lasts = 150, Seen = 80;
+export const Walls = [[446.6, 258, 453.4, 302], [400, 300.4, 500, 306]], Pipes = [456.4, 303.6], Fire = [459.4, 306.6], Mouth = [457.7, 305.1], Bellows = [460.7, 303.7], Line = [[440.6, 305.4], [446, 305.4]], Heap = [452.5, 284], Stand = [447.6, 266], Most = 10;
+const Pipe = 1, Glass = 2, Lamp = 3, Stone = 4, Hook = [443.3, 304.6], Shows = 46, Near = 13, Walks = 28, Cheers = 7, Pumped = 9, Aboard = 4.6, Stones = 6, Follows = 3.2, Turns = [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6, 2.2, -2.2, 3.1], Lasts = 150, Seen = 80;
 const Lava = [0.075, 0.062, 0.058], Pale = [0.4, 0.37, 0.33], Wood = [0.26, 0.16, 0.09], Rope = [0.42, 0.33, 0.2], Iron = [0.1, 0.1, 0.11], Skin = [0.3, 0.17, 0.09], Clear = [0.3, 0.42, 0.42], Hot = [1, 0.36, 0.07], Ruby = [0.75, 0.06, 0.03], Pumice = [0.52, 0.49, 0.45];
 const ClimbsFrom = 1.4, Low = 0.8, MoleHigh = 1.5, Round = 1.25, ClimbsFor = 0.9;
 const Still = { axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
@@ -17,7 +17,7 @@ const xy = ([x, z]) => ({ x, y: z }), far = (a, b) => Math.hypot(a[0] - b[0], a[
 export class Furnace extends LongMast {
   constructor(voyage, place) {
     super(voyage, place);
-    Object.assign(this, { spot: Fire, hung: [], has: 0, strokes: 0, grown: 0, heat: SmallFurnace$.Dark, blows: false, struck: 0, heardOf: new Map(), stones: [], thrown: [0, 0, 0], clock: 0, helped: null, tried: new Set() });
+    Object.assign(this, { spot: Fire, hung: [], has: 0, strokes: 0, beats: 0, grown: 0, heat: SmallFurnace$.Dark, blows: false, struck: 0, heardOf: new Map(), stones: [], thrown: [0, 0, 0], clock: 0, helped: null, tried: new Set() });
   }
 
   finds(_, __, ___, ____, glass = [], glasses = 0) {
@@ -73,10 +73,11 @@ export class Furnace extends LongMast {
     this.listens();
     this.hears();
     this.heat = SmallFurnace$.Goes(this.heat, dt);
+    this.beaten(dt);
     this.goes(dt);
     const { body } = this.place, afoot = !this.voyage.on && body.stands !== undefined;
     if (this.has && this.has !== Lamp && (!afoot || body.swims || (this.has === Pipe && far(this.at, Fire) > Shows))) this.lets();
-    if (this.heat >= SmallFurnace$.Ready || (this.mates.some((m) => m.pumps) && this.heat >= SmallFurnace$.Hot)) this.blows = true;
+    if ((this.heat >= SmallFurnace$.Ready && !this.beats) || (this.mates.some((m) => m.pumps) && this.heat >= SmallFurnace$.Hot)) this.blows = true;
     else if (this.heat < SmallFurnace$.Hot) this.blows = false;
     if (this.has === Pipe && afoot && SmallFurnace$.Blows(xy(this.at), xy(Mouth))) this.grows(dt);
     this.climbsOut(dt);
@@ -120,7 +121,11 @@ export class Furnace extends LongMast {
   goes(dt) {
     const { voyage: v } = this;
     if (this.cheer > Cheers - 4) this.looksAt(dt, Hook, 2.6);
-    else if (this.has === Pipe && far(this.at, Mouth) < 1.6 && !this.walking) this.looksAt(dt, Fire, 0.9);
+    else if (this.follows?.for > 0) {
+      this.follows.for -= dt;
+      const [x, y, z] = this.stoneAt(this.follows.stone);
+      this.looksAt(dt * 2, [x, z], y - this.high(x, z));
+    } else if (this.has === Pipe && far(this.at, Mouth) < 1.6 && !this.walking) this.looksAt(dt, Fire, 0.9);
     if (!this.walking) return;
     this.walking -= dt;
     const { wants } = this, there = wants && this.near(wants);
@@ -165,7 +170,7 @@ export class Furnace extends LongMast {
   signs(afoot) {
     const { voyage: v } = this, { wants } = this;
     this.signAt = null;
-    if (!afoot || !wants || (wants.does === 'blown' && this.near(wants))) {
+    if (!afoot || !wants || (!this.has && this.follows?.for > 0) || this.beats || (wants.does === 'blown' && this.near(wants))) {
       if (this.showing) this.ring.on(null);
       this.showing = false;
       return;
@@ -217,11 +222,22 @@ export class Furnace extends LongMast {
   }
 
   pumps() {
+    if (!this.beats) this.beatAt = 0;
+    this.beats = SmallFurnace$.Strokes;
+    return true;
+  }
+
+  beaten(dt) {
+    if (!this.beats) return;
+    if (this.voyage.on || far(this.at, Bellows) > SmallFurnace$.Reach + 0.5) return void (this.beats = 0);
+    this.beatAt -= dt;
+    if (this.beatAt > 0) return;
+    this.beatAt = SmallFurnace$.Beat;
+    this.beats--;
     this.strikes(1, this.voyage.page.state.who);
     this.helped = { at: this.clock };
     this.sets({ strokes: this.strokes + 1 });
     this.voyage.morning?.noise('hauls');
-    return true;
   }
 
   lets() {
@@ -254,8 +270,9 @@ export class Furnace extends LongMast {
   }
 
   throws() {
-    const { yaw, pitch } = this.voyage.page.state, [x, y, z] = this.place.body.at, rises = Math.sin(Math.max(0.1, Math.min(1, pitch + 0.42))), on = Math.cos(Math.asin(rises)) * SmallFurnace$.Speed * SmallFurnace$.FliesFor(rises, y + 1.5 - this.place.town.facts.water), to = [x + Math.sin(yaw) * on, z + Math.cos(yaw) * on];
+    const { pitch } = this.voyage.page.state, [x, y, z] = this.place.body.at, rises = Math.sin(Math.max(0.1, Math.min(1, pitch + 0.42))), on = Math.cos(Math.asin(rises)) * SmallFurnace$.Speed * SmallFurnace$.FliesFor(rises, y + 1.5 - this.place.town.facts.water), there = (yaw) => [x + Math.sin(yaw) * on, z + Math.cos(yaw) * on], looks = this.voyage.page.state.yaw, yaw = looks + (Turns.find((t) => this.wet(there(looks + t))) ?? 0), to = there(yaw);
     this.flies([x + Math.sin(yaw) * 0.4, y + 1.5, z + Math.cos(yaw) * 0.4], to);
+    this.follows = { stone: this.stones.at(-1), for: Follows };
     this.sets({ has: 0, thrown: [this.thrown[0] + 1, ...to.map((v) => Math.round(v * 100))] });
     this.voyage.morning?.noise('falls');
     if (this.wet(to)) this.voyage.says('It is stone, and it floats.', 5, 'pumice');
@@ -294,7 +311,7 @@ export class Furnace extends LongMast {
   }
 
   get squeezed() {
-    const u = (this.clock - this.struck) / 0.7;
+    const u = (this.clock - this.struck) / 0.55;
     return this.struck && u < 1 ? Math.sin(Math.PI * u) : 0;
   }
 
@@ -318,7 +335,7 @@ export class Furnace extends LongMast {
       put([bx, b + 0.5, bz], [bx, b + 0.5 + up, bz], 0.33, Skin);
       put([bx, b + 0.5 + up, bz], [bx, b + 0.55 + up, bz], 0.42, Wood);
       put([bx, b + 0.55 + up, bz], [Bellows[0], b + 0.62 + up, Bellows[1] + 0.05], 0.035, Wood);
-      stays([bx, b + 0.55, bz], [x + 0.6, y + 0.45, z - 0.2], 0.07, Iron, 1);
+      stays([bx, b + 0.55, bz], [x + 0.25, y + 0.4, z - 0.6], 0.07, Iron, 1);
       for (const [a, c] of [[-0.28, 0.2], [0.28, 0.2]]) stays([bx + a, b - 0.05, bz + c], [bx + a, b + 0.45, bz + c], 0.05, Wood);
       const p = this.high(...Pipes);
       stays([Pipes[0] - 0.6, p + 0.8, Pipes[1]], [Pipes[0] + 0.6, p + 0.8, Pipes[1]], 0.04, Wood);
