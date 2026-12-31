@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class CliffFoot
 {
     public const int Wide = 32;
-    const float Bucket = 16f, Widest = 21f, CutOff = 16f, CutOffInMasses = 60f, SinksFrom = 2.5f, Sinks = 5f, EasesOver = 6f, EasedDown = 7f;
+    const float Bucket = 16f, Widest = 21f, CutOff = 16f, CutOffInMasses = 22f, SinksFrom = 2.5f, Sinks = 5f, EasesOver = 6f, EasedDown = 7f;
 
     readonly struct Cone
     {

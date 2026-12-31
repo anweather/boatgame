@@ -46,6 +46,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `research/looks/dirt-in-the-game/` | Gravel beds and clear water along the streams inland, on today's land (#1819, brief 540): twelve pairs beside today's, what it costs, what is not right |
 | `research/looks/fresh-city/` | A great city planned land first on a worn chalk island (#1792, brief 505): the eight steps, today's way beside it in pictures and numbers, the verdict |
 | `research/looks/hands-one-can-see/` | What one sees of one's own hands: every gesture and carried thing before and after with its share of the picture, the hands at the sand, a swimmer in a current (453) |
+| `research/looks/no-columns/` | The islands' cliffs without columns, broken in leaning masses, a kind of rock at a time (618, `-no-columns`): beside photographs and today's, how upright every kind is in six worlds, what two strangers said, the cost |
 | `design/studies/1153-before-the-storm/` | The home village's hour before a storm: who does what, the sail that calls a crew home, what is left when all is shut, and the mending after; a film |
 | `design/studies/what-gives-it-away/` | Eight things on the first two islands that gave the game away (#1700): why each looked so, the mend at its root, before and after |
 | `design/studies/the-first-rafts-lamp/` | The lamp at the camp on the first island, carried to the raft: `-first-lamp`, on since the user said yes; four strangers, one would go on |
