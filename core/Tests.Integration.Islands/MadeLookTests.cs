@@ -19,7 +19,7 @@ public class MadeLookTests
         IslandPlan.Near(1, city, 100f, near);
         var plan = near.Find(p => (p.centre - city).magnitude < 1f);
         Assert.That(plan, Is.Not.Null);
-        var ground = (MadeGround)plan.made;
+        var ground = (MadeGround)(plan.made is BrookGround brooks ? brooks.before : plan.made);
         var biome = ground.shape.recipe.biome;
         Assert.That(ground.Look(MadeLook.Beach), Is.EqualTo(biome.beach.colour));
         Assert.That(ground.Look(MadeLook.Low), Is.EqualTo(biome.low.colour));
@@ -66,7 +66,7 @@ public class MadeLookTests
         var near = new List<IslandPlan>();
         IslandPlan.Near(1, city, 100f, near);
         var plan = near.Find(p => (p.centre - city).magnitude < 1f);
-        var ground = (MadeGround)plan.made;
+        var ground = (MadeGround)(plan.made is BrookGround brooks ? brooks.before : plan.made);
         int grained = 0, tried = 0;
         foreach (var at in new[] { new Vector2(plan.half * 0.3f, 0f), new Vector2(0f, -plan.half * 0.3f), new Vector2(-plan.half * 0.3f, plan.half * 0.2f) })
             foreach (var (local, look) in BladeLooks(plan, at))
@@ -157,7 +157,7 @@ public class MadeLookTests
             IslandPlan.Near(Seed, island.centre, 100f, near);
             var plan = near.Find(p => (p.centre - island.centre).magnitude < 1f);
             Assert.That(plan?.made, Is.Not.Null, $"island {island.key}");
-            var ground = (MadeGround)plan.made;
+            var ground = (MadeGround)(plan.made is BrookGround brooks ? brooks.before : plan.made);
             var stones = StonesAsDrawn(Natures.Of(ground.shape.recipe.biome.id));
             var heights = BeachPlants.Heights(plan, out int cells, out float cell);
             var rocks = IslandRocks.Build(plan, heights, cells, cell, null);
@@ -188,7 +188,7 @@ public class MadeLookTests
         IslandPlan.Near(1, gorge, 100f, near);
         var plan = near.Find(p => (p.centre - gorge).magnitude < 1f);
         Assert.That(plan, Is.Not.Null);
-        var ground = (MadeGround)plan.made;
+        var ground = (MadeGround)(plan.made is BrookGround brooks ? brooks.before : plan.made);
         int n = plan.GridPoints(out float step);
         int asked = 0, same = 0, wet = 0, sea = 0, land = 0;
         for (int j = 0; j < n; j += 3)

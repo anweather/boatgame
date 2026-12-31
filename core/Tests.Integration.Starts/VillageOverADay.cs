@@ -67,12 +67,26 @@ public sealed class VillageOverADay
             var n = alive.life.Now(p, t);
             if (n.seen && !n.walks && !n.stay.Walks && !n.stay.post.abed) Stands(p, n, t);
         }
+        Leaps(p);
         foreach (var s in p.stays)
             if (s.Walks)
             {
                 Walks(p, s);
                 Climbs(p, s);
             }
+    }
+
+    const float AtOnce = 1f, ALeap = 1.6f;
+
+    void Leaps(LivePerson p)
+    {
+        for (int i = 1; i < p.stays.Count; i++)
+        {
+            LiveStay was = p.stays[i - 1], now = p.stays[i];
+            if (now.from - was.to > AtOnce || !was.Walks && was.post.abed || !now.Walks && now.post.abed) continue;
+            Vector2 a = was.Walks ? Flat(was.path[^1]) : HomeVillageAlive.Foot(was.post), b = now.Walks ? Flat(now.path[0]) : HomeVillageAlive.Foot(now.post);
+            if ((b - a).magnitude > ALeap) Bad("a leap", p.name, $"{(b - a).magnitude:0.0} m, from {(was.Walks ? was.going : was.post.place)} to {(now.Walks ? now.going : now.post.place)} {At(now.from, b)}");
+        }
     }
 
     void Stands(LivePerson p, LiveNow n, float t)

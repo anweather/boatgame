@@ -18,6 +18,24 @@ public static class WhoseEvening
     public static bool May(EveningOf who, int day, float hour, double world) =>
         May(who, day, hour, 24.0 / Pace.Settings.DaySeconds, world, FirstEvening.On ? HensKept.Now.said : null, LastBoatSwitch.On ? LastBoatKept.Now.said : null, PassengersKept.Now.on ? PassengersKept.Now.told : null);
 
+    public static double? OthersSince(int day, float hour, double hoursAWorldSecond, double world, HensOutSaid hens, LastBoatSaid boat, PassengerTold along)
+    {
+        if (hour < Dusk) return null;
+        switch (Taken(day, hour, hoursAWorldSecond, world, hens, boat, along))
+        {
+            case EveningOf.Hens: return hens.since;
+            case EveningOf.Ashore: return Landed(day, hour, hoursAWorldSecond, world, along);
+            default: return null;
+        }
+    }
+
+    public static double? OthersSince(int day, float hour, double world) =>
+        OthersSince(day, hour, 24.0 / Pace.Settings.DaySeconds, world, FirstEvening.On ? HensKept.Now.said : null, LastBoatSwitch.On ? LastBoatKept.Now.said : null, PassengersKept.Now.on ? PassengersKept.Now.told : null);
+
+    public static bool Boats(int day, HensOutSaid hens, LastBoatSaid boat) => (hens == null || hens.evening == HensEvening.Not || hens.day != day) && Turn(day, hens, boat) == EveningOf.Boat;
+
+    public static bool Boats(int day, LastBoatSaid boat) => Boats(day, FirstEvening.On ? HensOutSaid.Read(HensKept.Now.Saved) : null, boat);
+
     public static bool UnderWay => HensKept.Now.said.Shown || LastBoatKept.Now.said.Out;
 
     static bool Waits(EveningOf who, int day, HensOutSaid hens, LastBoatSaid boat) => who switch
@@ -37,13 +55,21 @@ public static class WhoseEvening
     static bool SomebodyLands(int day, float hour, double hoursAWorldSecond, double world, PassengerTold along)
     {
         for (int who = 0; who < along.all.Length; who++)
+            if (along.all[who].Along && along.Toward(who) == PassengerShores.Home && hour < Others) return true;
+        return Landed(day, hour, hoursAWorldSecond, world, along) != null;
+    }
+
+    static double? Landed(int day, float hour, double hoursAWorldSecond, double world, PassengerTold along)
+    {
+        double? first = null;
+        for (int who = 0; who < along.all.Length; who++)
         {
             var one = along.all[who];
-            if (one.Along && along.Toward(who) == PassengerShores.Home && hour < Others) return true;
             if (one.shore != PassengerShores.Home || one.cameOn != day) continue;
-            if (one.at == PassengerIs.ComesAshore || one.at == along.Rests(who) && hour - (world - one.since) * hoursAWorldSecond >= Dusk) return true;
+            if (one.at != PassengerIs.ComesAshore && (one.at != along.Rests(who) || hour - (world - one.since) * hoursAWorldSecond < Dusk)) continue;
+            first = first is { } known ? System.Math.Min(known, one.since) : one.since;
         }
-        return false;
+        return first;
     }
 
     public static EveningOf Turn(int day, HensOutSaid hens, LastBoatSaid boat)

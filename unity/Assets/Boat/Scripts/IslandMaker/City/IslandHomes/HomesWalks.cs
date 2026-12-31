@@ -2,11 +2,11 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The way somebody walks from one thing to another in a farmstead, a hamlet or a small village (HomesWalks.Line): round the houses, the beds and what stands about, up no steep bank, through no water, by the worn ways where they serve, found on a half metre grid only as far as it must look and then pulled straight. A place up a path from its shore is walked down to by that path. A walk that would go over the face of a raised yard's bank (OverABank) is looked for again round it, from ten metres before to ten past it (then twenty-five), coming to a door from straight before it; every other walk is left as it was. The same place always gives the same way.
+// The way somebody walks from one thing to another in a farmstead, a hamlet or a small village (HomesWalks.Line): round the houses, the beds and what stands about, up no steep bank, through no water, by the worn ways where they serve, found on a half metre grid only as far as it must look and then pulled straight. A place up a path from its shore is walked down to by that path. A walk that would go over the face of a raised yard's bank (OverABank) is looked for again round it, from ten metres before to ten past it (then twenty-five), coming to a door from straight before it, and taken where it goes over fewer banks than the walk did; every other walk is left as it was. A place shut in by beds, things or steep ground is come to between them (squeezes), never through a house. The same place always gives the same way.
 public sealed class HomesWalks
 {
     public const float Cell = 0.5f, OnAWay = 0.62f, ClimbCost = 2.5f, SteepMost = 1.1f, Leaves = 1.3f, FromAWall = 0.3f, NearRoad = 24f;
-    public const float ABank = 0.45f, StepUp = 0.3f, Looks = 0.08f, BesideABank = 0.6f, Beside = 0.1f, ADoorway = 2.2f, BeforeADoor = 2f, OverABankCosts = 600f;
+    public const float ABank = 0.45f, StepUp = 0.3f, Looks = 0.08f, BesideABank = 0.6f, Beside = 0.1f, ADoorway = 2.2f, BeforeADoor = 2f, OverABankCosts = 600f, ThroughAHouseCosts = 40f, SqueezesBy = 4f, SqueezesUp = 2f;
     public const int LooksMost = 60000, LooksRound = 9000;
 
     readonly HomesLaid laid;
@@ -59,19 +59,48 @@ public sealed class HomesWalks
             float bank = FirstBank(line, from);
             if (bank < 0f) return line;
             from = bank + ABankPast;
+            List<Vector2> best = null;
+            float bestLo = 0f, bestHi = 0f;
+            int fewest = int.MaxValue;
             foreach (float round in roundIt)
             {
                 float lo = Mathf.Max(0f, bank - round), hi = Mathf.Min(Long(line), bank + round);
-                if (Round(PointAt(line, lo), PointAt(line, hi)) is not { } way || FirstBank(way, 0f) >= 0f) continue;
-                from = lo + Long(way);
-                line = Spliced(line, lo, hi, way);
-                break;
+                if (Round(PointAt(line, lo), PointAt(line, hi)) is not { } way) continue;
+                int left = FirstBank(way, 0f) < 0f ? 0 : 1 + 2 * StepsOver(way);
+                if (left >= fewest || left > 1 && left > 2 * StepsOver(PartOf(line, lo, hi))) continue;
+                (best, bestLo, bestHi, fewest) = (way, lo, hi, left);
+                if (left == 0) break;
             }
+            if (best == null) continue;
+            from = bestLo + Long(best);
+            line = Spliced(line, bestLo, bestHi, best);
         }
         return line;
     }
 
+    static List<Vector2> PartOf(List<Vector2> line, float lo, float hi)
+    {
+        var part = new List<Vector2> { PointAt(line, lo) };
+        float along = 0f;
+        for (int i = 1; i < line.Count; i++)
+        {
+            along += (line[i] - line[i - 1]).magnitude;
+            if (along > lo + Same && along < hi - Same) part.Add(line[i]);
+        }
+        part.Add(PointAt(line, hi));
+        return part;
+    }
+
+    int StepsOver(List<Vector2> line)
+    {
+        int over = 0;
+        for (int i = 1; i < line.Count; i++)
+            foreach (var _ in StepsAlong(line[i - 1], line[i], UnderABank)) over++;
+        return over;
+    }
+
     const int BanksMost = 8;
+    const float UnderABank = 0.36f;
     const float ABankPast = 1f;
     static readonly float[] roundIt = { 10f, 25f };
 
@@ -258,7 +287,7 @@ public sealed class HomesWalks
         return best;
     }
 
-    List<Vector2> Found(Vector2 a, Vector2 b, bool round)
+    List<Vector2> Found(Vector2 a, Vector2 b, bool round, bool squeezes = false)
     {
         (int x, int z) from = CellOf(a, round), to = CellOf(b, round);
         var ids = new Dictionary<long, int>();
@@ -300,18 +329,19 @@ public sealed class HomesWalks
                 float far = d < 4 ? Cell : Cell * 1.4142f, climb = Mathf.Abs(up - here) / far;
                 if (g < 0f || climb > SteepMost)
                 {
-                    if (!Ends(p) && (!round || g < 0f)) continue;
-                    g = round && climb > SteepMost && !Ends(p) ? OverABankCosts : 2f;
+                    bool ends = Ends(p), house = g < 0f && laid.houses.Exists(h => h.Outside(p) < 0f);
+                    if (!ends && (squeezes ? house || up < 0.15f || climb > SqueezesUp : !round || g < 0f)) continue;
+                    g = house ? ThroughAHouseCosts : squeezes && !ends ? SqueezesBy * (1f + climb) : round && climb > SteepMost && !ends ? OverABankCosts : 2f;
                 }
                 if (round && !Level(x, z, d, p)) g += OverABankCosts;
                 float c = cost[k] + far * g * (1f + ClimbCost * Mathf.Min(climb, SteepMost));
                 if (cost[next] <= c) continue;
                 cost[next] = c;
                 back[next] = k;
-                open.Push(next, c + OnAWay * (p - b).magnitude);
+                open.Push(next, c + (squeezes ? 1f : OnAWay) * (p - b).magnitude);
             }
         }
-        if (!shut[goal]) return round ? null : new List<Vector2> { a, b };
+        if (!shut[goal]) return round ? null : squeezes ? new List<Vector2> { a, b } : Found(a, b, false, true);
         var found = new List<Vector2> { b };
         for (int k = back[goal]; k >= 0 && k != first; k = back[k]) found.Add(new Vector2(cells[k].x, cells[k].z) * Cell);
         found.Add(a);

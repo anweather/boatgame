@@ -4,7 +4,7 @@ using UnityEngine;
 // The home village alive for a day (#149): the talk's own twenty-four with their days and reasons (TalkTowns.Home, Folk, CityCrowd), each one of the forty people by name (HomeCast), their stays put at their own places (HomePosts) and the ways between them walked, handed to VillageLife, which says what each is doing at any second. The noon at home is spent out of doors, before the house or by the fire; rain and a storm send everybody in, as their days already say.
 public sealed class HomeVillageAlive : LiveVillage
 {
-    public const float NoonFrom = 10.5f, NoonTo = 15.5f, StrollShare = 0.41f, Ambles = 1.15f, Steps = 0.35f, RainSeen = 9f, Hurries = 1.9f, Worth = 15f, Lifted = 0.03f, FloorReach = 0.35f;
+    public const float AtOnce = 1f, Unwalked = 1.5f, Settles = 2f, NoonFrom = 10.5f, NoonTo = 15.5f, StrollShare = 0.41f, Ambles = 1.15f, Steps = 0.35f, RainSeen = 9f, Hurries = 1.9f, Worth = 15f, Lifted = 0.03f, FloorReach = 0.35f;
 
     public readonly HomeVillagePlan plan;
     public readonly CityCrowd crowd;
@@ -128,6 +128,24 @@ public sealed class HomeVillageAlive : LiveVillage
         return HomePosts.Of(who, w) ?? (w == HomeWhen.Shade ? HomePosts.Of(who, HomeWhen.Noon) : null);
     }
 
+    static void Joined(HomeVillagePlan plan, TownRoutes routes, List<LiveStay> stays)
+    {
+        for (int i = 1; i < stays.Count; i++)
+        {
+            LiveStay was = stays[i - 1], next = stays[i];
+            if (next.from - was.to > AtOnce || next.Walks && was.Walks) continue;
+            Vector2 a = was.Walks ? new Vector2(was.path[^1].x, was.path[^1].z) : Foot(was.post), b = next.Walks ? new Vector2(next.path[0].x, next.path[0].z) : Foot(next.post);
+            if ((b - a).magnitude < Unwalked) continue;
+            var way = Way(plan, HomeNights.Outside(plan, routes, a, b), next.from, Ambles);
+            float takes = way.to - way.from, leaves = was.Walks ? was.to : Mathf.Max((was.from + was.to) * 0.5f, next.from - takes);
+            if (leaves + takes > (next.Walks ? next.from + 0.01f : next.to - Settles)) continue;
+            (way.from, way.to) = (leaves, leaves + takes);
+            if (!next.Walks) next.from = way.to;
+            if (!was.Walks) was.to = leaves;
+            stays.Insert(i++, way);
+        }
+    }
+
     public static HomeVillageAlive Of(HomeVillagePlan plan, CityCrowd crowd, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky = null, HomeStormDue due = null, bool? firstLanding = null, ShelfBook shelf = null)
     {
         var folk = due == null ? null : new HomeStormFolk(plan, crowd.folk.routes, due);
@@ -166,7 +184,11 @@ public sealed class HomeVillageAlive : LiveVillage
         {
             var one = new LivePerson { index = p.index, name = p.name, row = cast[p.index], frame = frames[cast[p.index].model] };
             people.Add(one);
-            Alone(one, () => Days(p, one));
+            Alone(one, () =>
+            {
+                Days(p, one);
+                Joined(plan, crowd.folk.routes, one.stays);
+            });
         }
         if (firstLanding ?? FirstHour.On) apart.Try("who stands at the dock as the first raft comes in", () => HomeFirstLanding.Lay(plan, crowd.folk, people, day, hour));
         apart.Try("who stays out late", () => HomeEvenings.Late(plan, crowd.folk, people, day, sky, hour));

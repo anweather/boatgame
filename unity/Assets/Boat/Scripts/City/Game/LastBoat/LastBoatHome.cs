@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Home on the evening of the last boat (-last-boat; LastBoat): where the good way in runs and where the low lamp stands, and what the old pair does among the village's other people. On a day he may be late old Neth goes down to the water in the afternoon and is not at the fire. When his call comes Zer walks down with a lamp, hangs it on a stake in the sand and listens; now and then she takes her lantern up the slope behind it, a little to one side, and his light grows steady while she stands there, so that a crew sees what a second lamp does, and comes down again, for she is old. She stays till he is in, and as he lands they walk home together. All of it is laid as stays from what was said (LastBoatSaid), so every machine, a late friend and a save have the same two people. What she does by the water goes by the world's own seconds and not by the village's hours, for the night may wait for the crew (NightWaits) and she would climb at a third of a walk. No good way in, no such evening.
+// Home on the evening of the last boat (-last-boat; LastBoat): where the good way in runs and where the low lamp stands, and what the old pair does among the village's other people. On a day he may be late old Neth goes down to the water in the afternoon and is not at the fire. When his call comes Zer walks down with a lamp, hangs it on a stake in the sand and listens; now and then she takes her lantern up the slope behind it, a little to one side, and his light grows steady while she stands there, so that a crew sees what a second lamp does, and comes down again, for she is old. She stays till he is in, and as he lands they walk home together. All of it is laid as stays from what was said (LastBoatSaid), so every machine, a late friend and a save have the same two people. What she does by the water goes by the world's own seconds and not by the village's hours, for the night may wait for the crew (NightWaits) and she would climb at a third of a walk. On an evening whose turn is not his he is at the fire as ever and slips off only just before he could be late in another's place, and where the evening turns out to be somebody else's, or nobody's, he does not go, or comes in by himself (NotTonight). No good way in, no such evening.
 public sealed class LastBoatHome
 {
-    public const float Leaves = 14f, GivesUp = 7f, Pace = 1.3f, Slowly = 0.95f, StandsDown = 6f, ListensFor = 24f, ShowsFor = 26f, BetweenShows = 50f, Rests = 120f, LampBeside = 0.7f, StandsOff = 1.5f, StakeHigh = 0.95f, LanternHigh = 1.05f, HouseRoom = 0.6f, TheirRoom = 0.6f, Draught = 0.13f, Long = 4.6f;
+    public const float Leaves = 14f, SlipsOff = 19.3f, GivesUp = 7f, Pace = 1.3f, Slowly = 0.95f, StandsDown = 6f, ListensFor = 24f, ShowsFor = 26f, BetweenShows = 50f, Rests = 120f, LampBeside = 0.7f, StandsOff = 1.5f, StakeHigh = 0.95f, LanternHigh = 1.05f, HouseRoom = 0.6f, TheirRoom = 0.6f, Draught = 0.13f, Long = 4.6f, SitsAwhile = 60f;
     public const string Listens = "listening for the last boat", Shows = "showing him a second lamp", GoesDown = "gone down to his canoe";
 
     public readonly HomeVillageAlive alive;
@@ -18,8 +18,11 @@ public sealed class LastBoatHome
     Vector2? upAs;
     LiveStay comes;
     float lampGone = float.PositiveInfinity;
+    float leaves = float.NaN;
 
-    LastBoatHome(HomeVillageAlive alive, LastBoatWater water, LastBoatSaid said)
+    public bool CameInEarly { get; private set; }
+
+    LastBoatHome(HomeVillageAlive alive, LastBoatWater water, LastBoatSaid said, bool his)
     {
         (this.alive, this.water) = (alive, water);
         rule = new LastBoat(water) { said = said };
@@ -32,7 +35,7 @@ public sealed class LastBoatHome
         up = new LivePerson { index = zer.index, name = zer.name, row = zer.row, frame = zer.frame };
         nethsDay = new List<LiveStay>(neth.stays);
         zersDay = new List<LiveStay>(zer.stays);
-        if (LastBoat.Due(said, alive.day) || said.Out && said.day == alive.day) GoesOut(alive.SecondsAt(Leaves));
+        if (LastBoat.Due(said, alive.day) || said.Out && said.day == alive.day) GoesOut(alive.SecondsAt(his || said.Out ? Leaves : SlipsOff));
         else if (said.Out)
         {
             alive.life.Instead(neth, new List<LiveStay>());
@@ -40,10 +43,10 @@ public sealed class LastBoatHome
         }
     }
 
-    public static LastBoatHome Of(HomeVillageAlive alive, LastBoatSaid said, LastBoatWater water = null)
+    public static LastBoatHome Of(HomeVillageAlive alive, LastBoatSaid said, LastBoatWater water = null, bool his = true)
     {
         water ??= WaterOf(alive.plan);
-        return water == null ? null : new LastBoatHome(alive, water, said);
+        return water == null ? null : new LastBoatHome(alive, water, said, his);
     }
 
     public static LastBoatWater WaterOf(HomeVillagePlan plan) => WaterOf(plan, IslandPlan.Home(plan.site.seed));
@@ -114,6 +117,21 @@ public sealed class LastBoatHome
         walks.going = "walking";
         stays.Add(walks);
         alive.life.Instead(neth, stays);
+        leaves = t;
+    }
+
+    public bool MayBeLate(float t) => !CameInEarly && neth.StayAt(t) == null;
+
+    public void NotTonight(double world, float t, double? taken)
+    {
+        if (float.IsNaN(leaves) || rule.said.evening != LastEvening.Not && rule.said.day == alive.day) return;
+        float late = alive.SecondsAt(LastBoat.Latest);
+        if (taken == null && t <= late) return;
+        CameInEarly = true;
+        float known = taken is { } since ? Mathf.Clamp(t - (float)(world - since), alive.SecondsAt(WhoseEvening.Dusk), t) : late;
+        if (known < leaves) alive.life.Instead(neth, new List<LiveStay>(nethsDay));
+        else Homeward(neth, nethsDay, water.landing, known + LastBoat.StepsOut, Vector2.zero, SitsAwhile);
+        leaves = float.NaN;
     }
 
     public void Step(double world, float t)
@@ -225,11 +243,11 @@ public sealed class LastBoatHome
         Homeward(zer, zersDay, at, leaves, water.home.Seaward * -TheirRoom);
     }
 
-    void Homeward(LivePerson one, List<LiveStay> day, Vector2 from, float leaves, Vector2 off)
+    void Homeward(LivePerson one, List<LiveStay> day, Vector2 from, float leaves, Vector2 off, float after = 90f)
     {
         var stays = Until(one.stays, one == neth ? 0f : leaves);
         if (one == neth) stays.Add(Stay(Post(water.landing, -water.home.Seaward, "stepping out of his canoe", "getting the breath back", "hands on the hips"), leaves - LastBoat.StepsOut, leaves));
-        var next = day.Find(s => !s.Walks && s.to > leaves + 90f);
+        var next = day.Find(s => !s.Walks && s.to > leaves + after);
         var walk = Walks(from + off, next != null ? HomeVillageAlive.Foot(next.post) : alive.DoorOf(one.index), leaves, Slowly);
         stays.Add(walk);
         if (next != null && next.to > walk.to)

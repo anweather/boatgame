@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Laying something new into a village's day before it is lived (-village-weather; VillageRain, VillageFog): a person's stays cut at a second and taken up again from wherever that left them, by the village's own ways, over its own ground, to their own door.
+// Laying something new into a village's day before it is lived (-village-weather; VillageRain, VillageFog): a person's stays cut at a second and taken up again from wherever that left them, by the village's own ways, over its own ground, to their own door. Whoever keeps a raft's hours (LiveVillage.KeepsTheClock) is aboard when it leaves, and nobody over the water walks home (OverTheWater).
 public abstract class VillageLaying
 {
     public const float Ambles = 1.15f, Worth = 15f, Steps = 0.35f, KnitsPath = 0.8f;
@@ -97,22 +97,56 @@ public abstract class VillageLaying
 
     protected Vector2 Away(Running r) => r.Last is { Walks: true } w && w.path.Length > 1 && (Flat(w.path[^1]) - Flat(w.path[^2])).sqrMagnitude > 1e-6f ? -(Flat(w.path[^1]) - Flat(w.path[^2])).normalized : Vector2.up;
 
+    public const float Landed = 3f;
+
+    protected static bool OverTheWater(List<LiveStay> day, float t)
+    {
+        var first = day.Find(s => s.rides);
+        var last = day.FindLast(s => s.rides && s.from < t);
+        return last != null && (last.to > t || (last.path[^1] - first.path[0]).magnitude > Landed);
+    }
+
+    protected float NeedsToTheRaft(Vector2 from, LiveStay ride) => Metres(village.Line(from, Flat(ride.path[0]))) / Ambles;
+
+    static LiveStay From(LiveStay s, float t) => new() { from = t, to = s.to, path = s.path, along = s.along, going = s.going, rides = true };
+
+    bool ByTheRaft(Running r, List<LiveStay> day, int k)
+    {
+        var s = day[k];
+        bool waits = s.along[^1] < 0.1f;
+        float needs = NeedsToTheRaft(r.indoors ? r.door : r.at, s), sets = Mathf.Max(r.t, s.from - needs);
+        if (sets + needs > (waits ? s.to : s.from + 0.05f)) return false;
+        Idle(r, sets);
+        Go(r, Flat(s.path[0]), Ambles, "walking");
+        if (r.t < s.from) Wait(r, Stands(r.at, Away(r), $"by the raft {r.who.index} {sets:0}", null, 0f, "hands on the hips", "shading the eyes"), s.from);
+        r.who.stays.Add(waits && r.t > s.from ? From(s, r.t) : s);
+        for (int i = k + 1; i < day.Count; i++) r.who.stays.Add(day[i]);
+        return true;
+    }
+
+    void Idle(Running r, float till)
+    {
+        if (till > r.t + 0.05f && !r.indoors)
+        {
+            if (r.Last is { Walks: false } wait) wait.to = till;
+            else Wait(r, Stands(r.at, Away(r), $"after {r.who.index} {till:0}", null, 0f, "hands on the hips", "shading the eyes"), till);
+        }
+        r.t = till;
+    }
+
     protected void Resume(Running r, List<LiveStay> day)
     {
+        bool clock = village.KeepsTheClock(r.who.index);
         for (int k = 0; k < day.Count; k++)
         {
             var s = day[k];
-            if (s.Walks || s.to < r.t + Worth) continue;
+            if (clock && s.rides && !OverTheWater(day, s.from) && ByTheRaft(r, day, k)) return;
+            if (s.Walks || s.to < r.t + Worth || clock && OverTheWater(day, s.from)) continue;
             var to = Flat(s.post.Approach);
             var from = r.indoors ? r.door : r.at;
             float needs = Metres(village.Line(from, to)) / Ambles, sets = Mathf.Max(r.t, s.from - needs);
             if (sets + needs > s.to - Worth) continue;
-            if (sets > r.t + 0.05f && !r.indoors)
-            {
-                if (r.Last is { Walks: false } wait) wait.to = sets;
-                else Wait(r, Stands(r.at, Away(r), $"after {r.who.index} {sets:0}", null, 0f, "hands on the hips", "shading the eyes"), sets);
-            }
-            r.t = sets;
+            Idle(r, sets);
             Go(r, to, Ambles, "walking");
             r.who.stays.Add(new LiveStay { from = r.t, to = s.to, post = s.post });
             for (int i = k + 1; i < day.Count; i++) r.who.stays.Add(day[i]);
