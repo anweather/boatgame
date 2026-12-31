@@ -2633,8 +2633,8 @@
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesStrand.cs"                      Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesThorn.cs"                       Module="look" />
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesWarm.cs"                        Module="look" />
-    <GameModuleFile Include="$(Game)Look/LandingSand.cs"                                  Module="look" />
     <GameModuleFile Include="$(Game)Look/KindsComing.cs"                                  Module="look" />
+    <GameModuleFile Include="$(Game)Look/LandingSand.cs"                                  Module="look" />
     <GameModuleFile Include="$(Game)Look/LeafBrush.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/LeafGrowth.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/LeafedWood.cs"                                   Module="look" />
@@ -2748,9 +2748,9 @@
     <GameModuleFile Include="$(Game)Land/LooseGrips.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/LooseSizes.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/Moulds.cs"                                       Module="land" />
-    <GameModuleFile Include="$(Game)Land/OurShelf.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/OldFireBurns.cs"                                 Module="land" />
     <GameModuleFile Include="$(Game)Land/OldFireShape.cs"                                 Module="land" />
+    <GameModuleFile Include="$(Game)Land/OurShelf.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/Pails.cs"                                        Module="land" />
     <GameModuleFile Include="$(Game)Land/PalmStandLevels.cs"                              Module="land" />
     <GameModuleFile Include="$(Game)Land/PartInHands.cs"                                  Module="land" />
