@@ -537,7 +537,7 @@ export class Morning {
       Object.assign(this, { signIs: 'back', backFor: left, signAt: this.kept(behind) });
       return void this.ring.on(this.signAt, 'fetches');
     }
-    const loose = this.rows ? null : voyage.looseNear();
+    const loose = this.rows || this.mastless ? null : voyage.looseNear();
     if (loose?.shown && !calls) {
       const at = this.screen(loose.shown, Mended);
       if (at) {
@@ -639,7 +639,7 @@ export class Morning {
       water.squall = s[5] > 0 ? { at: [s[2], s[3], s[4], Math.min(1, s[5]) * much], way: [s[6], s[7], s[8], s[9]] } : null;
       watched.did(small ? 'patch' : 'band');
       this.creaks(small && s[13] > 0 && s[13] < 3 ? Math.max(0.4, s[11]) : s[11], s[1], dt);
-      if (s[10] && this.aboard && !voyage.works && !this.rows && !this.thrown) {
+      if (s[10] && this.aboard && !voyage.works && !this.rows && !voyage.along.place && !this.thrown) {
         this.thrown = true;
         voyage.falls(...voyage.frame.way(s[6], s[7]));
         watched.did('sea');

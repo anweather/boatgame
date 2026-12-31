@@ -59,6 +59,7 @@ onmessage = ({ data }) => {
   if (data.chooses !== undefined) aboard.she.Chooses(data.chooses);
   if (data.squalls) aboard.Squalls(...data.squalls.map(Math.fround));
   if (data.noSquall) aboard.squall = null;
+  if (data.noGusts) heads = null;
   if (data.breaks) aboard.she.boat.step.BreakMast();
   if (data.mends) aboard.she.Whole();
   if (data.furls !== undefined) aboard.she.furled = data.furls;
@@ -74,7 +75,7 @@ onmessage = ({ data }) => {
   Object.assign(aboard, { steer, haul, sheetWanted: mateSheet ?? -1, ashore, ownSheet, tended: !!tended, rowsToo: rowsToo ?? -1 });
   aboard[oars?.how ?? 'Rows'](...(oars?.by ?? [0, 0]).map(Math.fround));
   const { x, z } = aboard.she.boat.body.position, toward = aboard.she.weather.windToward;
-  puffs = aboard.squall?.said[0] ? [] : puffsNear([x, z], aboard.she.boat.time, [toward.x, toward.y], heads);
+  puffs = !heads || aboard.squall?.said[0] ? [] : puffsNear([x, z], aboard.she.boat.time, [toward.x, toward.y], heads);
   aboard.she.blown = blowsAt(puffs, [x, z]);
   aboard.Pass(seconds, now);
   answer(data, began);

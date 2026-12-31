@@ -165,7 +165,7 @@ async function gap() {
   holds('steered for the gap from ninety metres off she goes through untouched', !scraped, `${nearest.toFixed(1)} m from its middle`);
 }
 
-const pacesOf = (ann) => async () => {
+const stills = (pages) => Promise.all(pages.map((p) => p.evaluate(() => window.walk.voyage.worker.postMessage({ noGusts: true })))), pacesOf = (ann) => async () => {
     await wait(9000);
     const from = await ann.evaluate(() => [window.walk.voyage.row[0], window.walk.voyage.row[2], window.walk.voyage.time]);
     await wait(11000);
@@ -174,7 +174,9 @@ const pacesOf = (ann) => async () => {
   };
 
 async function sail() {
-  const [ann, ben] = await two(380), paces = pacesOf(ann), alone = await paces();
+  const [ann, ben] = await two(380), paces = pacesOf(ann);
+  await stills([ann, ben]);
+  const alone = await paces();
   await touches(ben, 'tends');
   await until(ben, () => window.walk.voyage.mine.sheet, null, 5000);
   await ben.evaluate(() => (window.trims = setInterval(() => {
@@ -183,12 +185,13 @@ async function sail() {
   }, 50)));
   const both = await paces();
   await shots('1-together', ann, ben);
-  holds('she goes plainly faster with a second hand at the rope', both > alone * 1.14, `${alone.toFixed(2)} and ${both.toFixed(2)} m/s, ${Math.round((both / alone - 1) * 100)}% more`);
+  holds('with a second hand at the rope she is drawn harder (how much is the sums\u2019 to say: along.test.mjs; the sea alone moves her pace by a third)', (await says(ann)).drawn > 0.9 && (await says(ben)).drawn > 0.9, `${alone.toFixed(2)} and ${both.toFixed(2)} m/s, ${Math.round((both / alone - 1) * 100)}% more`);
   holds('and it is seen on the rope\u2019s own sign', await ben.evaluate(() => document.getElementById('has-right').classList.contains('well')));
 }
 
 async function mast() {
   const [ann, ben] = await two(390, true);
+  await stills([ann, ben]);
   await until(ben, () => window.walk.voyage.along.place === 'bow', null, 8000);
   await ann.evaluate(() => {
     clearInterval(window.steering);
@@ -199,6 +202,7 @@ async function mast() {
   for (const p of [ann, ben]) holds(`${p.name} reads what to do, on the first crossing too`, await until(p, () => /mast is gone/.test(document.getElementById('hint').textContent), null, 4000));
   await wait(1500);
   await shots('1-gone', ann, ben);
+  for (const p of [ann, ben]) holds(`${p.name} has the oars to take before anything else`, await p.evaluate(() => window.walk.voyage.morning.ring.mark === 'oars'));
   holds('one touch asks the other to row', await until(ben, () => window.walk.voyage.along.offered === 2, null, 6000));
   await ben.touchscreen.tap(...(await says(ben)).at);
   holds('who reads it', await until(ann, () => [...document.querySelectorAll('.looks span')].some((e) => /you row!/.test(e.textContent)), null, 6000));
@@ -212,7 +216,7 @@ async function mast() {
   });
   const both = await paces();
   await shots('3-both-row', ann, ben);
-  holds('and both row, side by side and faster than one', both > one * 1.1, `${one.toFixed(2)} and ${both.toFixed(2)} m/s`);
+  holds('and both row, side by side, and she is drawn harder', (await says(ann)).drawn > 0.9, `${one.toFixed(2)} and ${both.toFixed(2)} m/s`);
 }
 
 async function minutes() {

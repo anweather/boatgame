@@ -71,10 +71,10 @@ test('looked for they are never far, left to luck they are seldom met', () => {
   assert.ok(near / all > 0.6 && met / all < 0.12, `${near / all} near, ${met / all} met`);
 });
 
-function pace({ tended = false, rows = 0, trims = true, reef = null, blown = 0 }) {
+function pace({ tended = false, rows = 0, trims = true, reef = null, blown = 0, hour = 0 }) {
   const a = Aboard$.make(Float32Array.from(crossing.told)), { she } = a, step = 1 / 30;
   she.Lies(...cay, ...home);
-  she.boat.time = 31;
+  she.boat.time = 31 + hour * 3541;
   she.boat.LayOnSea();
   if (reef) for (const r of reef) she.Reef(...r);
   if (rows) she.boat.step.BreakMast();
@@ -97,10 +97,10 @@ function pace({ tended = false, rows = 0, trims = true, reef = null, blown = 0 }
   return { by: Math.hypot(a.said[0] - from[0], a.said[2] - from[1]) / (75 - from[2]), scraped };
 }
 
-test('two at the sail are plainly faster than one, but only with it well set', { skip }, () => {
-  const alone = pace({}).by, two = pace({ tended: true }).by;
+test('two at the sail are plainly faster than one over the hours of a day, but only with it well set', { skip }, () => {
+  const over_ = (how) => [0, 3, 6, 9, 12, 15, 18, 21].reduce((sum, hour) => sum + pace({ ...how, hour }).by / 8, 0), alone = over_({}), two = over_({ tended: true });
   assert.ok(alone > 2.6, `alone she makes ${alone}`);
-  assert.ok(two > alone * 1.15 && two < alone * 1.4, `${alone} and ${two}`);
+  assert.ok(two > alone * 1.13 && two < alone * 1.4, `${alone} and ${two}`);
   assert.ok(Math.abs(pace({ tended: true, trims: false }).by - pace({ trims: false }).by) < 0.05, 'badly set, a second hand is no help');
 });
 

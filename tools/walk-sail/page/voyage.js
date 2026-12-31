@@ -1151,7 +1151,7 @@ export class Voyage {
     this.coached = this.clock + 14;
     Object.assign(this.page.state, { yaw: this.pose.yaw, pitch: 0.02, stick: null });
     const { touch } = this.page;
-    if (other) this.tells_(touch ? 'You have the rope: <b>right thumb</b> up or down.<br>Keep the dot in the <b>green</b>, and she runs faster.' : 'You have the rope: <b>W</b> lets the sail out, <b>S</b> hauls it in. Keep the dot in the <b>green</b>, and she runs faster.', 9);
+    if (other) this.tells_(touch ? 'You have the rope: <b>right thumb</b> up or down.<br>Keep the dot in the <b>green</b>, and she runs faster.' : 'You have the rope: <b>W</b> lets the sail out, <b>S</b> hauls it in. Keep the dot in the <b>green</b>, and she runs faster.', 9, 'the rope');
     else this.says(touch ? '<b>Left thumb</b> pushes the oar, <b>right thumb</b> has the sail\'s rope.<br>Two quick taps let go.' : '<b>A</b> and <b>D</b> push the oar. <b>W</b> lets the sail out, <b>S</b> hauls it in. Click to let go.', 11, 'hands');
     return true;
   }
@@ -1470,13 +1470,13 @@ export class Voyage {
 
   sailGoes() {
     const down = this.on === 'raft' && this.touched && !this.bare ? this.sailDown : null, other = this.present().find((f) => f.said.raft === this.raft && f.said.on === 'raft');
-    if (down !== null && this.wasDown === !down && other && this.clock - (this.hauledAt ?? -99) > 6) this.tells_(`${this.nameOf(other)} took the sail ${down ? 'down' : 'up'}.`, 5);
+    if (down !== null && this.wasDown === !down && other && this.clock - (this.hauledAt ?? -99) > 6) this.tells_(`${this.nameOf(other)} took the sail ${down ? (this.morning?.trip && this.morning.trip[1] > -30 && this.morning.trip[1] < 8 ? 'down: a squall comes' : 'down') : 'up'}.`, 5);
     this.wasDown = down;
   }
 
   oarIsFree() {
     const held = this.crew.Hands() > 0 || !!this.steersman;
-    if (this.oarHeld && !held && !this.tied && !this.bare && this.on === 'raft' && !this.letGo) this.tells_(this.page.touch ? 'Nobody has the oar now. <b>Touch the wheel</b> to steer.' : 'Nobody has the oar now. <b>Click the wheel</b> to steer.', 6);
+    if (this.oarHeld && !held && !this.tied && !this.bare && !this.sailDown && this.on === 'raft' && !this.letGo && Math.hypot(this.row[7], this.row[9]) > Slow) this.tells_(this.page.touch ? 'Nobody has the oar now. <b>Touch its sign</b> to steer.' : 'Nobody has the oar now. <b>Click its sign</b> to steer.', 6);
     if (held) this.letGo = false;
     this.oarHeld = held;
   }
