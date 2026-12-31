@@ -67,7 +67,7 @@ public static class CommandLine
         new("-home-try", "measure", "unset: no scripted player at home"),
         new("-ways", "measure", "unset: a scripted player's flights are read beside the game"),
         new("-cay-made", "land", "on (D66); -not cay-made: the starting island a sandbank with a few palms, as before"),
-        new("-chalk-houses", "city", "off: most of the chalk city's buildings are plain dark blocks (on: every kind in its own shape, its people in cream beside the greys, KitBuildings.Waits)"),
+        new("-chalk-houses", "islandmaker", "off: most of the chalk city's buildings are plain dark blocks (on, as in the normal game: every kind in its own shape, its people in cream beside the greys, KitBuildings.Waits)", "#1785"),
         new("-chance-bag", "world", "off: each sign of a chance moment at its own odds, whatever came before", "#1341"),
         new("-cirrus-combed", "sky", "on (D66); -not cirrus-combed: the cirrus as a sheet"),
         new("-high-clouds", "sky", "off: the high thin cloud always as combed threads (on: in five kinds by the weather, threads, sheet, veil, ripples, plume; a kind's name after it holds that one)", "#1814"),
