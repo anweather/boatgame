@@ -1,7 +1,7 @@
 {
  "brief": 613,
  "branch": "stack/play-full-speed-4",
- "ready": false,
+ "ready": true,
  "page": null,
  "look": [
   "docs/work/reviews/fourth-play-build/the-valley.jpg",
@@ -9,7 +9,8 @@
   "docs/work/reviews/fourth-play-build/grass-by-a-stream.jpg"
  ],
  "wrong": [
-  "Nobody has seen the joined build: no Unity was here, no frame was timed, no two machines tried it",
+  "Nobody has walked the joined build and no frame was timed: the PC only compiled its shaders; no two machines tried it",
+  "The islands' and the island maker's tests were not run whole on the last code: the worker's memory ran out. Each piece's own tests were",
   "The stops of up to three seconds stay until the PC has recorded its shaders from this branch, about three hours",
   "Rock still holds a player in 20 of 36 places asked, the largest 13 m2 by a city of world 4 and 12 m2 under one castle tower; home one spot of 0.4 m2",
   "Behind the Valley Island's falls the river's gravel stands upright where rock should be, and a grey patch of mist hangs before one stone",
