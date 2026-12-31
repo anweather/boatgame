@@ -504,11 +504,13 @@
     <GameModuleFile Include="$(Game)LandPlan/RimTurf.cs"                                  Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/BrokenCrag.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/GreatFall.cs"                         Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Rivers/GreatFallClimb.cs"                   Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/GreatFallGrowth.cs"                   Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/GreatFallRim.cs"                      Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/GreatFallRock.cs"                     Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/GreatFallSwitch.cs"                   Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/GreatFallUnder.cs"                    Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Rivers/GreatFallHills.cs"                    Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/OldFire.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverBanks.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Rivers/RiverCourse.cs"                       Module="landplan" />
@@ -2786,6 +2788,7 @@
     <GameModuleFile Include="$(Game)Land/LooseSizes.cs"                                   Module="land" />
     <GameModuleFile Include="$(Game)Land/Moulds.cs"                                       Module="land" />
     <GameModuleFile Include="$(Game)Land/OldFireBurns.cs"                                 Module="land" />
+    <GameModuleFile Include="$(Game)Land/OldFireKept.cs"                                 Module="land" />
     <GameModuleFile Include="$(Game)Land/OldFireShape.cs"                                 Module="land" />
     <GameModuleFile Include="$(Game)Land/OpensAtTheSave.cs"                               Module="land" />
     <GameModuleFile Include="$(Game)Land/OurShelf.cs"                                     Module="land" />

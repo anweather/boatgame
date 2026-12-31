@@ -5,7 +5,7 @@ using UnityEngine;
 public static class TornFall
 {
     public const int Rows = 22, Before = 2, AcrossLeast = 14, AcrossMost = 140, CurtainsMost = 9, PuffsMost = 16;
-    public const float Water = 0f, Mist = 2f, Splash = 4f, Speed = 1.25f, Gravity = 9.81f, WholeHalf = 2.2f, Narrow = 0.8f, PeatStep = 128f, LedgesFrom = 2.2f, Column = 0.11f, Beyond = 0.45f, Blends = 0.42f, Upstream = 0.45f;
+    public const float Water = 0f, Mist = 2f, Splash = 4f, Speed = 1.25f, Gravity = 9.81f, WholeHalf = 2.2f, Narrow = 0.8f, PeatStep = 128f, LedgesFrom = 2.2f, Column = 0.11f, Beyond = 0.45f, Blends = 0.42f, Upstream = 0.45f, WetEnough = 0.5f;
 
     readonly struct Ledge
     {
@@ -254,7 +254,7 @@ public static class TornFall
         for (int n = 0; n < puffs; n++)
         {
             float across = ((n + RiverNoise.Hash(seed, n, 94)) / puffs * 1.4f - 0.7f) * fall.half, wide = Mathf.Lerp(0.7f, 1.15f, RiverNoise.Hash(seed, n, 95)) * (0.45f + 0.65f * power) * (1f + 0.25f * great);
-            for (int k = 1; k < 4 && great > 0.5f; k++)
+            for (int k = 1; k < 4 && (great > 0.5f || curtains.Hangs(across, 1f) < WetEnough); k++)
             {
                 float other = (RiverNoise.Hash(seed, 8 * n + k, 93) * 1.8f - 0.9f) * fall.half;
                 if (curtains.Hangs(other, 1f) > curtains.Hangs(across, 1f)) across = other;

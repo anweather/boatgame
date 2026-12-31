@@ -1060,7 +1060,15 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         lock (waiting)
         {
             waiting.Add((w, p, Step.FromAfar));
-            if (working >= Workers) return;
+        }
+        Sets();
+    }
+
+    void Sets()
+    {
+        lock (waiting)
+        {
+            if (waiting.Count == 0 || working >= Workers) return;
             working++;
         }
         LowWork.OutOfSight(Work);
@@ -1283,20 +1291,43 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         world.Changed();
     }
 
-    void Coarse(Laid w, PlacedIsland p)
+    public IslandPlan StandsAhead(int worldSeed, int key)
     {
+        var w = Of(worldSeed);
+        if (w.sites.cityKeys.Contains(key) || PlacedIn(worldSeed).Find(q => q.key == key) is not { } p) return null;
+        lock (held) held.Add((worldSeed, key));
+        lock (w)
+        {
+            if (w.made.TryGetValue(key, out var whole)) return whole;
+            if (!w.outlines.ContainsKey(key)) w.outlines[key] = OutlineOf(w, p);
+        }
+        world.MakingBegins();
+        try { Coarse(w, p, true); }
+        finally { world.MakingEnds(); }
+        Sets();
+        lock (w) return w.made.TryGetValue(key, out var made) ? made : w.coarse.TryGetValue(key, out var coarse) ? coarse : null;
+    }
+
+    public void ArrivedAt(int worldSeed, int key)
+    {
+        lock (held) held.Remove((worldSeed, key));
+    }
+
+    void Coarse(Laid w, PlacedIsland p, bool ahead = false)
+    {
+        bool near = ahead || OffOf(p) < WholeWithin;
         Making?.Invoke(p.key);
         var city = w.sites.cityKeys.Contains(p.key) ? Settle(w, p, out _) : default;
         IslandPlan seen;
         lock (w) w.outlines.TryGetValue(p.key, out seen);
-        var ends = seen?.own == null || OffOf(p) < WholeWithin ? AsItEnds(w, p) : default;
+        var ends = seen?.own == null || near ? AsItEnds(w, p) : default;
         var plan = CoarseOf(p, city.shape ?? ends.shape ?? (seen?.own?.made as MadeGround)?.shape ?? IslandMaker.Fitted(p.recipe, out _));
         plan.taken = ShipsTaken.Of(city.sites?.city);
         Wooded(w, p, plan, ends.sites, seen?.own?.woodsAfar);
-        if (city.shape == null && OffOf(p) < WholeWithin) plan.rockAfar = new RockAsked();
+        if (city.shape == null && near) plan.rockAfar = new RockAsked();
         if ((rivered || brooked) && city.sites?.city == null) IslandRivers.Seen(plan);
         plan.smoke = seen?.own != null ? seen.own.smoke : SmokeAsked(w, p, ends);
-        if (ends.shape != null && OffOf(p) < WholeWithin)
+        if (ends.shape != null && near)
             lock (w) w.justSettled[p.key] = ends;
         lock (w)
         {

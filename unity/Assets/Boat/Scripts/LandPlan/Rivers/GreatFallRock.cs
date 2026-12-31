@@ -22,24 +22,30 @@ public sealed class GreatFallRock
 
     List<Vector2> Section(float along)
     {
-        float nook = of.Nook(along), under = of.rim.Under(along), top = of.Top(along), foot = of.Foot(along), ledge = of.LedgeAt(along), tall = top - ledge, hard = Mathf.Min(GreatFall.Hard, tall * 0.45f), roof = top - hard, share = under / GreatFallRim.DeepUnder;
+        float nook = of.Nook(along), under = of.rim.Under(along), top = of.Top(along), foot = of.Foot(along), ledge = of.LedgeRuns(along), tall = top - ledge, hard = Mathf.Min(GreatFall.Hard, tall * 0.45f), roof = top - hard, share = under / GreatFallRim.DeepUnder;
         var line = new List<Vector2> { new(-under - TopFrom, top), new(-under - 4f, top), new(-1.4f, top), new(-0.35f, top - 0.03f), new(-0.02f, top - Mathf.Lerp(0.55f, 0.12f, RiverNoise.Ease(of.fall.half, of.fall.half + 1.5f, Mathf.Abs(of.rim.Point(along).x)))), new(-0.12f, top - 0.6f * hard), new(-0.35f * share - 0.05f, roof + 0.25f) };
         line.Add(new Vector2(-0.24f * under - 0.1f, roof - 0.1f * share));
         line.Add(new Vector2(-0.6f * under - 0.1f, roof - 0.9f * share - 0.4f));
         line.Add(new Vector2(-0.9f * under - 0.1f - 0.45f * nook, Mathf.Lerp(ledge, roof, 0.62f)));
         line.Add(new Vector2(-under - 0.1f - 0.95f * nook, Mathf.Lerp(ledge, roof, 0.3f)));
         line.Add(new Vector2(foot - 0.12f, ledge + 0.35f));
-        line.Add(new Vector2(foot + 0.12f, ledge));
+        line.Add(new Vector2(foot + 0.12f, of.Floor(along, foot + 0.12f)));
         for (float off = foot + 0.6f; off < of.FloorTo(along); off += 0.6f) line.Add(new Vector2(off, of.Floor(along, off)));
         line.Add(new Vector2(of.FloorTo(along) + 0.9f, of.Floor(along, of.FloorTo(along)) - 1.3f));
         return line;
     }
 
-    static Vector2[] Evened(List<Vector2> line, int many)
+    static float Length(List<Vector2> line)
+    {
+        float whole = 0f;
+        for (int k = 1; k < line.Count; k++) whole += (line[k] - line[k - 1]).magnitude;
+        return whole;
+    }
+
+    Vector2[] Evened(List<Vector2> line, int many, float along)
     {
         var to = new Vector2[many];
-        float whole = 0f, on = 0f;
-        for (int k = 1; k < line.Count; k++) whole += (line[k] - line[k - 1]).magnitude;
+        float whole = of.Steadily(along) is { } steady ? Length(Section(steady)) : Length(line), on = 0f;
         int at = 1;
         for (int n = 0; n < many; n++)
         {
@@ -197,9 +203,9 @@ public sealed class GreatFallRock
     public Place[] Column(float along, int many, float every)
     {
         var section = Section(along);
-        var line = Evened(section, many);
+        var line = Evened(section, many, along);
         var skies = Skies(line);
-        float top = of.Top(along), foot = of.Foot(along), ledge = of.LedgeAt(along), roof = top - Mathf.Min(GreatFall.Hard, (top - ledge) * 0.45f), under = of.rim.Under(along);
+        float top = of.Top(along), foot = of.Foot(along), ledge = of.LedgeRuns(along), roof = top - Mathf.Min(GreatFall.Hard, (top - ledge) * 0.45f), under = of.rim.Under(along);
         var edges = new float[many];
         bool fine = every < FineTo, ends = along < every || along > of.rim.Long - every;
         if (fine) Parted(line, along + of.shifts, top, foot, ledge, roof, edges);
@@ -238,7 +244,7 @@ public sealed class GreatFallRock
             if (over > 0f) y = Mathf.Lerp(q.y, upper(line[n].x < -0.3f && q.x < -0.1f ? p : of.Out(rim - outs * 0.3f)) + Mathf.Lerp(-0.3f, 0.03f, RiverNoise.Ease(-under - TopFrom + 1.5f, -under - TopFrom + 4f, q.x)) - 0.25f * RiverNoise.Ease(-0.5f, 0.05f, line[n].x), over);
             else y = q.y;
             to[n] = new Place { dry = nook / GreatFall.NookDeep * RiverNoise.Ease(ledge + 3.2f, ledge + 1.8f, q.y) * RiverNoise.Ease(foot + nook + 1.1f, foot + nook + 0.1f, q.x), bed = wall ? rock.bed : -1, block = wall ? rock.block : -1, at = new Vector3(p.x, y, p.y), sky = Mathf.Lerp(skies[n], 1f, over), soft = wall && rock.bed > SoftBeds / 2 || floor ? 1f : 0f, tread = tread, crack = over > 0.5f ? 0f : edge, tone = floor || over > 0.5f ? 0.5f : rock.tone, turf = over * RiverNoise.Ease(-0.9f, -2.2f, line[n].x + 0.7f * RiverNoise.Along(seed + 15, along / 1.7f)) * RiverNoise.Ease(0.8f, 2.6f, Mathf.Abs(rim.x) - of.fall.half) };
-            if (floor) to[n].turf = (1f - 0.75f * steep * RiverNoise.Ease(-0.1f, 0.35f, 0.5f * RiverNoise.At(seed + 19, along / 2.7f, q.y / 1.3f) + 0.2f)) * RiverNoise.Ease(0.3f, 2.5f, of.Climbed(along)) * RiverNoise.Ease(GreatFall.LedgeWide * 0.8f, GreatFall.LedgeWide + 1f, q.x - foot - nook + 0.6f * RiverNoise.Along(seed + 18, along / 1.3f));
+            if (floor) to[n].turf = (1f - 0.75f * steep * RiverNoise.Ease(-0.1f, 0.35f, 0.5f * RiverNoise.At(seed + 19, along / 2.7f, q.y / 1.3f) + 0.2f)) * RiverNoise.Ease(0.3f, 2.5f, of.Risen(along)) * RiverNoise.Ease(GreatFall.LedgeWide * 0.8f, GreatFall.LedgeWide + 1f, q.x - foot - nook + 0.6f * RiverNoise.Along(seed + 18, along / 1.3f));
         }
         return to;
     }

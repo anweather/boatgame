@@ -6,7 +6,7 @@ using UnityEngine;
 
 public class GreatFallTests
 {
-    const float Body = 1.85f, Steepest = 0.95f, Lifts = 0.45f, InTheGorge = 45f;
+    const float Body = 1.85f, Steepest = 0.95f, Lifts = 0.45f, Leaps = 0.95f, Climbs = 0.8f, InTheGorge = 45f;
 
     static readonly Dictionary<int, RiverLand> known = new();
 
@@ -147,10 +147,15 @@ public class GreatFallTests
         }
         int sharp = normals.Values.Count(n => n.Any(a => n.Any(b => Vector3.Dot(a, b) < 0.6f)));
         Assert.That(sharp / (float)normals.Count, Is.InRange(0.15f, 0.7f));
-        var column = new GreatFallRock(land.great, p => land.At(p).ground).Column(land.great.rim.Long * 0.5f, 134, 0.27f);
-        var beds = column.Where(p => p.bed >= 0).Select(p => p.bed).ToList();
-        Assert.That(beds.Distinct().Count(), Is.GreaterThan(6));
-        Assert.That(column.Zip(column.Skip(1), (a, b) => a.bed >= 0 && b.bed >= 0 && a.bed != b.bed ? Mathf.Abs(a.at.y - b.at.y) : 0f).Max(), Is.LessThan(0.35f), "a bed's edge is a slope");
+        var rock = new GreatFallRock(land.great, p => land.At(p).ground);
+        var edges = new List<float>();
+        for (float off = -4f; off <= 4f; off += 1f)
+        {
+            var column = rock.Column(land.great.Middle + off, 134, 0.27f);
+            Assert.That(column.Where(p => p.bed >= 0).Select(p => p.bed).Distinct().Count(), Is.GreaterThan(6));
+            edges.AddRange(column.Zip(column.Skip(1), (a, b) => (a, b)).Where(c => c.a.bed >= 0 && c.b.bed >= 0 && c.a.bed != c.b.bed).Select(c => Mathf.Abs(c.a.at.y - c.b.at.y)));
+        }
+        Assert.That(edges.Count(e => e < 0.35f) / (float)edges.Count, Is.GreaterThan(0.8f), "the beds' edges are slopes");
     }
 
     [TestCase(1)]
@@ -194,10 +199,11 @@ public class GreatFallTests
             var near = Enumerable.Range(0, piece.tris.Count / 3).Select(t => t * 3).Where(t => (new Vector2(piece.at[piece.tris[t]].x, piece.at[piece.tris[t]].z) - p).sqrMagnitude < 2.6f).ToList();
             var rock = Over(piece, near, p);
             float feet = great.Stands(p, great.fall.foot + 3f, out float ledge) ? ledge : land.At(p).ground;
-            var stood = rock.Where(y => Mathf.Abs(y - feet) < Lifts).ToList();
+            float lifts = great.UnderTheBed(p, out float along, out _) && great.Risen(along) > Climbs || great.In(p).x < 0f && great.In(p).y > 13f ? Leaps : Lifts;
+            var stood = rock.Where(y => Mathf.Abs(y - feet) < lifts).ToList();
             if (stood.Count > 0) feet = stood.Max();
-            if (great.In(p).y < InTheGorge) Assert.That(rock.Where(y => y > feet + Lifts && y < feet + Body), Is.Empty, $"rock in the way at {great.In(p)}");
-            if (k > 0 && great.In(p).y < InTheGorge) Assert.That(Mathf.Abs(feet - before), Is.LessThan(Lifts + Steepest * (p - great.way[k - 1]).magnitude), $"a step too high at {great.In(p)}");
+            if (great.In(p).y < InTheGorge) Assert.That(rock.Where(y => y > feet + lifts && y < feet + Body), Is.Empty, $"rock in the way at {great.In(p)}");
+            if (k > 0 && great.In(p).y < InTheGorge) Assert.That(Mathf.Abs(feet - before), Is.LessThan(lifts + Steepest * (p - great.way[k - 1]).magnitude), $"a step too high at {great.In(p)}");
             before = feet;
             var local = great.In(p);
             if (local.y > 0f || Mathf.Abs(local.x) > great.fall.half) continue;

@@ -379,6 +379,7 @@ Kit/PartsMesh.cs
 Land/CastawayPlaces.cs
 Land/Coconuts.cs
 Land/Flax.cs
+Land/OldFireKept.cs
 Land/Raising/BrokenCliffsStepMade.cs
 Land/Raising/CayStepMade.cs
 Land/Raising/CliffAirStepMade.cs

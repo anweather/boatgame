@@ -548,10 +548,10 @@ Faces/WaterFaces.cs
 Faces/WhaleHeard.cs
 Far/FarGrown.cs
 Far/FarKeys.cs
+Far/FarRockFiner.cs
 Far/FarSightRules.cs
 Far/FarSights.cs
 Far/FarSkyline.cs
-Far/FarRockFiner.cs
 Far/FarWoods.cs
 Far/FlatWorld.cs
 Far/ForestFar.cs
@@ -1844,7 +1844,9 @@ LandPlan/PooledRock.cs
 LandPlan/RareGrid.cs
 LandPlan/Rivers/BrokenCrag.cs
 LandPlan/Rivers/GreatFall.cs
+LandPlan/Rivers/GreatFallClimb.cs
 LandPlan/Rivers/GreatFallGrowth.cs
+LandPlan/Rivers/GreatFallHills.cs
 LandPlan/Rivers/GreatFallRim.cs
 LandPlan/Rivers/GreatFallRock.cs
 LandPlan/Rivers/GreatFallSwitch.cs
