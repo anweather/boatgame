@@ -1,4 +1,4 @@
-// The pages of numbers by which a kind of rock is laid in layers (#1660, StoneLayers), one a rock: basalt flows, chalk with flint lines, sandstone ledges, jointed granite, organ pipes, geode crust, and the valley isle's unlike flows (LayerFlows); and the same rocks broken in leaning masses, without columns (RockMasses, -no-columns).
+// The pages of numbers by which a kind of rock is laid in layers (#1660, StoneLayers), one a rock: basalt flows, chalk with flint lines, sandstone ledges, jointed granite, organ pipes, geode crust, and the valley isle's unlike flows (LayerFlows); and the same rocks broken in leaning masses, without columns (RockMasses, -no-columns), all but the chalk, which hardly has an upright edge and looks better as it is.
 using UnityEngine;
 
 public sealed class LayerPage
@@ -111,8 +111,8 @@ public sealed class LayerPage
     public static readonly LayerPage SandstoneBeds = new()
     {
         name = "sandstone beds", rock = "sandstone", like = "Grand View Point in Canyonlands, the cliffs of Kalbarri",
-        thick = 5.4f, uneven = 0.95f, dip = 0.055f, dipEast = -0.6f, dipNorth = 0.8f, swell = 1f, turfToTheRim = true,
-        softLeast = 0.6f, softMost = 1.4f, softBack = 1.9f, softOneIn = 2.6f, brow = 5f,
+        thick = 4.4f, uneven = 0.95f, dip = 0.055f, dipEast = -0.6f, dipNorth = 0.8f, swell = 1f, turfToTheRim = true,
+        softLeast = 0.6f, softMost = 1.4f, softBack = 2.6f, softOneIn = 2.1f, brow = 5f,
         breaks = LayerBreak.Masses, wide = 13f, standing = 1f, nose = 4f, noseWide = 29f, gully = 4f, gullyWide = 0.14f, notch = 1f,
         lineWide = 1f, stripes = 0.3f, runs = 0.5f, threads = 0f, birds = 0.7f, plants = 0.6f,
         colour = new Vector3(0.36f, 0.215f, 0.125f), softColour = new Vector3(0.2f, 0.115f, 0.07f), own = 0.85f,
@@ -127,16 +127,6 @@ public sealed class LayerPage
         stripes = 0.05f, runs = 0.6f, threads = 0f, birds = 0f, plants = 0.8f,
         colour = new Vector3(0.29f, 0.27f, 0.24f), softColour = new Vector3(0.23f, 0.15f, 0.09f), own = 0.8f,
         masses = new RockMasses { wide = 17f, deep = 15f, tall = 25f, lean = 0.34f, leanAside = -0.4f, lesser = 0.4f, split = 0.38f, unlike = 0.55f, stands = 3.6f, standsLess = 1f, turned = 0.12f, tipped = 0.14f, upright = 0.3f, round = 3.4f, roundFrom = 4.6f },
-    };
-
-    public static readonly LayerPage ChalkFalls = new()
-    {
-        name = "chalk falls", rock = "chalk", like = "Møns Klint, the Seven Sisters",
-        thick = 9f, uneven = 0.6f, dip = 0.05f, dipEast = -0.8f, dipNorth = 0.6f, swell = 1.4f, turfToTheRim = true, smoothScars = true,
-        breaks = LayerBreak.Masses, wide = 30f, standing = 1f, nose = 5f, noseWide = 24f, gully = 4.5f, gullyWide = 0.15f, notch = 1.1f,
-        lineEvery = 1.45f, lineWide = 0.09f, lineDark = 0.62f, stripes = 0f, runs = 0.36f, threads = 0f, birds = -0.6f, plants = 0.35f,
-        colour = new Vector3(0.58f, 0.56f, 0.495f), softColour = new Vector3(0.4f, 0.375f, 0.285f), own = 0.9f,
-        masses = new RockMasses { wide = 34f, deep = 27f, tall = 38f, lean = 0.45f, leanAside = -0.55f, lesser = 0.2f, split = 0.3f, unlike = 0.5f, stands = 2.6f, standsLess = 1.1f, turned = 0.12f, tipped = 0.1f, upright = 0.08f, round = 1.3f, roundFrom = 3.5f, slack = 2f },
     };
 
     public static readonly LayerPage DoleriteMasses = new()
@@ -156,7 +146,7 @@ public sealed class LayerPage
         breaks = LayerBreak.Masses, wide = 17f, standing = 1f, nose = 5f, noseWide = 33f, gully = 4f, gullyWide = 0.15f, notch = 0.8f, brow = 5f,
         lineDark = 1f, stripes = 0.08f, runs = 0.7f, threads = 0f, birds = 0f, plants = 0.4f,
         colour = new Vector3(0.115f, 0.107f, 0.104f), softColour = new Vector3(0.15f, 0.09f, 0.06f), growth = new Vector3(0.148f, 0.138f, 0.106f), own = 0.9f,
-        masses = new RockMasses { wide = 17f, deep = 15f, tall = 13f, lean = 0.4f, leanAside = -0.44f, lesser = 0.36f, split = 0.35f, unlike = 0.45f, slack = 1.8f, stands = 3.4f, standsLess = 0.9f, turned = 0.2f, tipped = 0.25f, upright = 0.6f },
+        masses = new RockMasses { wide = 17f, deep = 15f, tall = 13f, lean = 0.4f, leanAside = -0.44f, lesser = 0.36f, split = 0.35f, unlike = 0.45f, slack = 2.4f, stands = 3.4f, standsLess = 0.9f, turned = 0.2f, tipped = 0.25f, upright = 0.6f },
     };
 
     public static readonly LayerPage LeaningPipes = new()
@@ -171,9 +161,9 @@ public sealed class LayerPage
 
     public static readonly LayerPage[] All = { BasaltFlows, ChalkWithFlints, SandstoneLedges, JointedGranite, OrganPipes, GeodeCrust, UnlikeFlows };
 
-    public static readonly LayerPage[] InMasses = { BrokenLava, SandstoneBeds, GraniteLumps, ChalkFalls, DoleriteMasses, GeodeMasses, LeaningPipes };
+    public static readonly LayerPage[] InMasses = { BrokenLava, SandstoneBeds, GraniteLumps, DoleriteMasses, GeodeMasses, LeaningPipes };
 
-    public LayerPage WithoutColumns => this == BasaltFlows ? BrokenLava : this == SandstoneLedges ? SandstoneBeds : this == JointedGranite ? GraniteLumps : this == ChalkWithFlints ? ChalkFalls : this == OrganPipes ? DoleriteMasses : this == GeodeCrust ? GeodeMasses : this;
+    public LayerPage WithoutColumns => this == BasaltFlows ? BrokenLava : this == SandstoneLedges ? SandstoneBeds : this == JointedGranite ? GraniteLumps : this == OrganPipes ? DoleriteMasses : this == GeodeCrust ? GeodeMasses : this;
 
     public bool GrowsItsOwn => growth != Vector3.zero;
 

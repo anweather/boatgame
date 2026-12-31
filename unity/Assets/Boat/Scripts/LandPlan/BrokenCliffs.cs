@@ -1772,7 +1772,7 @@ public sealed class BrokenCliffs
 
     Vector3 SplitSlope(in Place inside, in Place outside, Vector3 hit, Vector3 way, float ground, KeptHere spares, Seen seen)
     {
-        if (!layers.masses.Rounded && !inside.split.Same(outside.split)) return layers.masses.Crack(inside.split, outside.split, way);
+        if (!inside.split.Same(outside.split)) return layers.masses.Crack(inside.split, outside.split, way);
         const float E = 0.12f;
         var masses = layers.masses;
         var here = inside.split;

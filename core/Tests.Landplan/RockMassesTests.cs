@@ -43,7 +43,7 @@ public sealed class RockMassesTests
     {
         foreach (var page in Biomes.All.Select(b => CliffsKept.PageOf(b.id)).Where(p => p != null).Distinct())
         {
-            Assert.That(page.WithoutColumns.masses, Is.Not.Null, page.name);
+            Assert.That(page.WithoutColumns.masses, page == LayerPage.ChalkWithFlints ? Is.Null : Is.Not.Null, page.name);
             Assert.That(page.WithoutColumns.rock, Is.EqualTo(page.rock));
         }
     }
@@ -132,7 +132,7 @@ public sealed class RockMassesTests
         Assert.That(Named(Read("Land/Shaders/RockMasses.hlsl"), "Mass" + name), Is.EqualTo(Named(Read("LandPlan/RockMasses.cs"), name)));
     }
 
-    const string Cone = "8:536674308", Downs = "1:536674352", Birds = "5:537067520", Pines = "9:536674320", Pipes = "4:537722960", Geode = "1:539426880";
+    const string Cone = "8:536674308", Birds = "5:537067520", Pines = "9:536674320", Pipes = "4:537722960", Geode = "1:539426880";
 
     static readonly Dictionary<string, Lazy<(BrokenCliffsIsle isle, BrokenCliffs of)>> made = new();
 
@@ -156,7 +156,6 @@ public sealed class RockMassesTests
     }
 
     [TestCase(Cone)]
-    [TestCase(Downs)]
     [TestCase(Birds)]
     [TestCase(Pines)]
     [TestCase(Pipes)]
@@ -205,7 +204,6 @@ public sealed class RockMassesTests
     }
 
     [TestCase(Cone)]
-    [TestCase(Downs)]
     [TestCase(Birds)]
     [TestCase(Pines)]
     [TestCase(Pipes)]
@@ -240,7 +238,6 @@ public sealed class RockMassesTests
     }
 
     [TestCase(Cone)]
-    [TestCase(Downs)]
     [TestCase(Birds)]
     [TestCase(Pines)]
     [TestCase(Pipes)]

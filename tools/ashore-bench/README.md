@@ -8,7 +8,7 @@ on a software Vulkan driver (Mesa's lavapipe), through the sky bench's host (`..
 Set up the machine as `tools/sky-bench/README.md` says (lavapipe, the Vulkan headers, dxc, spirv-cross, .NET 8), then:
 
 ```sh
-dotnet tools/ashore-bench/build/laid/ashorelaid.dll find 1 2 3        # seed, key, kind, form, radius, peak, km from home
+dotnet tools/ashore-bench/build/laid/ashorelaid.dll find 1 2 3        # world, key, kind, form, radius, peak, km from home, its own seed
 node tools/ashore-bench/bench.mjs draw 1 536936480 out/ --name downs   # five eyes, about 10 s
 node tools/ashore-bench/bench.mjs draw 1 536936480 out/ --eyes in40,in200 --size 1600x900 --plants
 node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.png="Green downs|the landing" ...
