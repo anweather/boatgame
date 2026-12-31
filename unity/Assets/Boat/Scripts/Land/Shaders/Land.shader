@@ -673,7 +673,8 @@ Shader "Boat/Land"
                 {
                     half3 beneath = StoneFootSoil(_Sand.rgb, _Earth.rgb, _Worn.rgb, _Grass.rgb, p.y);
                     float rockPixel = max(length(ddx(input.fromEye)), length(ddy(input.fromEye))) * 0.7;
-                    LooseRock rockHere = RockClose(lerp(_Rock.rgb, input.made.rgb, saturate(input.made.a)), float3(qm.x, p.y, qm.y), n, faceN, input.lichen, rockKnows, input.color.a, beneath, overSea, rockPixel);
+                    LooseRock rockHere = RockClose(lerp(_Rock.rgb, input.made.rgb, saturate(input.made.a)), float3(qm.x, p.y, qm.y), n, faceN,
+                        input.lichen, rockKnows, input.color.a, beneath, overSea, rockPixel);
                     color = rockHere.color;
                     n = rockHere.n;
                     rockWet = rockHere.wet;
@@ -863,7 +864,8 @@ Shader "Boat/Land"
                         feetGrit = feetWide = feetClod = 0.5;
                     }
                     float feetSand = saturate(1.0 - green) * (1.0 - saturate(input.made.a - 1.0)) * step(p.y, 4.0);
-                    StoneFootOn(feet * (1.0 - worn), StoneFootSoil(_Sand.rgb, _Earth.rgb, _Worn.rgb, _Grass.rgb, p.y), feetHigh, feetGrit, feetClod, feetWide, feetSand, _TroddenWet.x, color, floorGloss);
+                    StoneFootOn(feet * (1.0 - worn), StoneFootSoil(_Sand.rgb, _Earth.rgb, _Worn.rgb, _Grass.rgb, p.y),
+                        feetHigh, feetGrit, feetClod, feetWide, feetSand, _TroddenWet.x, color, floorGloss);
                     feetOnSand = StoneFootOnSand(feet, feetHigh);
                 }
                 #endif

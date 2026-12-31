@@ -147,7 +147,8 @@ BrokenRock MassedRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, fl
         {
             float roofed = (here.layer & 1) == 0 ? 1.0 : 0.0;
             half3 weathered = half3(1.0, 0.985, 0.94), warm = half3(1.24, 1.03, 0.76);
-            c = dot(stone.old, 0.333) * lerp(weathered, warm, saturate(0.22 + 0.62 * roofed * smoothstep(0.4, 0.1, footprint) + 0.5 * broad + 0.25 * patch)) * (1.0 + 0.1 * (2.0 * LayerLow(mine) - 1.0) + 0.1 * broad + 0.08 * patch);
+            c = dot(stone.old, 0.333) * lerp(weathered, warm, saturate(0.22 + 0.62 * roofed * smoothstep(0.4, 0.1, footprint) + 0.5 * broad + 0.25 * patch))
+                * (1.0 + 0.1 * (2.0 * LayerLow(mine) - 1.0) + 0.1 * broad + 0.08 * patch);
             c *= 1.0 + 0.12 * (bed.x - 0.5) * seenBed * saturate(0.6 + patch);
         }
         float2 line0 = saturate(1.0 - float2(bed.y, thin.y) / max(float2(0.07, 0.025), 0.7 * footprint)) * saturate(float2(0.14, 0.05) / max(footprint, 0.02));
@@ -174,13 +175,15 @@ BrokenRock MassedRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, fl
     [branch] if (faced)
     {
         float2 run = p.xz + 0.3 * float2(patch, broad);
-        float share = here.up / here.thick, wide = RockNoise(float3(run.x / 5.3, p.y / 80.0, run.y / 5.3) + 3.0), narrow = RockNoise(float3(run.x / 0.95, p.y / 60.0, run.y / 0.95) + 8.0) * RockSeen(0.95, footprint);
+        float share = here.up / here.thick, wide = RockNoise(float3(run.x / 5.3, p.y / 80.0, run.y / 5.3) + 3.0);
+        float narrow = RockNoise(float3(run.x / 0.95, p.y / 60.0, run.y / 0.95) + 8.0) * RockSeen(0.95, footprint);
         runs = wide + 0.8 * narrow;
         float falls = (here.layer & 1) == 0 ? 0.12 : 1.0, down = 1.0 - share, dries = -0.8 + 1.15 * down - 0.95 * broad;
         float wetted = smoothstep(dries, dries + 0.42, 0.9 * wide + 0.55 * narrow + 0.12 * grain) * (0.72 + 0.28 * smoothstep(-0.4, 0.5, narrow)) * falls * smoothstep(0.1, 0.75, upright);
         c = lerp(c, stone.dark * half3(0.3, 0.33, 0.37), lerp(0.93, 0.62, smoothstep(0.1, 0.35, footprint)) * page.watered.x * wetted * (1.0 - fresh));
         c *= 1.0 - 0.18 * falls * upright;
-        float ledge = max(smoothstep(0.35, 1.0, share), 0.8 * smoothstep(0.35, 0.0, here.up / 3.0)), hangs = RockNoise(float3(p.x / 1.7, (p.y + 1.5 * patch) / 4.1, p.z / 1.7) + 55.0) + 0.8 * patch + 1.7 * broad + 0.75 * grain;
+        float ledge = max(smoothstep(0.35, 1.0, share), 0.8 * smoothstep(0.35, 0.0, here.up / 3.0));
+        float hangs = RockNoise(float3(p.x / 1.7, (p.y + 1.5 * patch) / 4.1, p.z / 1.7) + 55.0) + 0.8 * patch + 1.7 * broad + 0.75 * grain;
         ivied = smoothstep(0.85, 1.65, hangs + 0.5 * ledge - 0.3 + 1.1 * grain) * smoothstep(4.0, 9.0, above) * (1.0 - fresh) * smoothstep(-0.35, 0.0, n.y);
     }
     else

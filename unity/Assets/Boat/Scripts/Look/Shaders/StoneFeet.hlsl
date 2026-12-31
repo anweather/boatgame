@@ -1,4 +1,6 @@
-// What stands in the ground near the eye, told to that ground (676, LandPlan/FootMap.cs: a square round the eye laid once as one walks): red the soil banked against a stone's upper side, green the bare hollow under its lower side and below whatever leans out, blue what the wind and the slope have brought and left against it, alpha how close the foot is. One look; its edges are torn by the noises the near ground has already worked out. Nought all over while no map is handed in.
+// What stands in the ground near the eye, told to that ground (676, LandPlan/FootMap.cs: a square round the eye laid once as one walks): red the soil banked against a
+// stone's upper side, green the bare hollow under its lower side and below whatever leans out, blue what the wind and the slope have brought and left against it, alpha
+// how close the foot is. One look; its edges are torn by the noises the near ground has already worked out. Nought all over while no map is handed in.
 #ifndef BOAT_STONE_FEET
 #define BOAT_STONE_FEET
 

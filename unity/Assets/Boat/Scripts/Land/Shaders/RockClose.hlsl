@@ -156,8 +156,10 @@ LooseRock RockClose(half3 rock, float3 p, float3 n, float3 faceN, float4 crust, 
     {
         c *= lerp(0.45, 1.0, smoothstep(-0.02, 0.4, above + (g.middle.x - 0.5) * 0.12));
         float inland = smoothstep(1.7, 2.6, seaAbove);
-        banked = smoothstep(0.03, -0.03 - pixel, above - lerp(0.12, 0.24, inland) * (g.middle.x * g.broad.x + 0.5 * inland * (g.middle.x - 0.45)) - lerp(0.03, 0.12, inland) * (g.small.x - 0.4) - 0.07 * (g.fine.x - 0.5));
-        c = lerp(c, ground * lerp((0.72 + 0.16 * g.small.x) * lerp(0.74, 1.0, smoothstep(-0.02, 0.14, above)), (0.2 + 0.7 * g.small.x + 0.5 * g.fine.x) * lerp(0.6, 1.0, saturate(above * 6.0)), inland) * (0.85 + 0.3 * g.specks), banked);
+        banked = smoothstep(0.03, -0.03 - pixel, above - lerp(0.12, 0.24, inland) * (g.middle.x * g.broad.x + 0.5 * inland * (g.middle.x - 0.45))
+            - lerp(0.03, 0.12, inland) * (g.small.x - 0.4) - 0.07 * (g.fine.x - 0.5));
+        float sandy = (0.72 + 0.16 * g.small.x) * lerp(0.74, 1.0, smoothstep(-0.02, 0.14, above)), earthy = (0.2 + 0.7 * g.small.x + 0.5 * g.fine.x) * lerp(0.6, 1.0, saturate(above * 6.0));
+        c = lerp(c, ground * lerp(sandy, earthy, inland) * (0.85 + 0.3 * g.specks), banked);
     }
     m = normalize(lerp(m, float3(0.0, 1.0, 0.0), 0.8 * banked));
     lean *= 1.0 - 0.7 * banked;
