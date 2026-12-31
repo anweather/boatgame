@@ -1,8 +1,49 @@
 # The fifth play build, on one branch
 
-Brief 648, 31 December 2026, branch `stack/play-full-speed-5`, on `stack/play-full-speed-4` as it was judged whole, with what the PC mended there since. **No Unity was here: nobody has walked this build, and no frame was timed.**
+Brief 648, 31 December 2026, branch `stack/play-full-speed-5`, on `stack/play-full-speed-4` as it was judged whole, with what the PC mended there since. It was joined with no Unity; **since then the PC built it, walked it and timed it, below.**
 
 **In short.** Fourteen branches are in, each a merge of its own with its tests, and the great fall has a start file, a row on the Debug page and a list of nine pictures for the PC. Six faults lay where the pieces meet; all six are mended. So are three small things the PC found in the real game. One test is red and left so: the cone city of world 5 can hold a player in two narrow slots, where one was known.
+
+## On the PC, 31 December
+
+The build stands in `unity/Builds/play-full-speed-5`, made from `stack/play-full-speed-5-unity`. Programs walked it, no person.
+
+![Nine of the great fall, out of the game](great-fall-in-the-game.jpg)
+
+[Behind the water](behind-the-water.jpg), [up the gorge](up-the-gorge.jpg), [the river's mouth and under it](river-mouth.jpg), [home, the castle town, the castle island, the Valley Island](starts-1-to-4.jpg).
+
+**From the click until one can move:** 32 to 35 s the first time, 18 to 19 s after that. The fourth build took 47. A game saved at sea stands on its deck and one saved on foot in the village stands on the ground.
+
+| Frames a second at 2560x1440, late in a run | This build | The fourth |
+|---|---|---|
+| Great fall: shore, gorge, close | 136, 153, 180 | |
+| **Great fall: behind the water**, by the old fire | **166**, 221 | |
+| Great fall: rim, above, low sun, night | 161, 143, 170, 157 | |
+| Home, middle of the village | 136 | 133 |
+| Valley Island | 127 to 148 | 132 to 146 |
+| River's mouth | 123 to 149 | |
+| The city above the clouds, on the lift | 161 | |
+| Home past midnight | 134 | |
+| Castle town | 121 to 159 | 122 to 160 |
+| Castle island | 152 to 219 | 153 to 214 |
+| Start 9, the beach | 120 | 119 |
+
+The first two or three minutes after a start are slower: 56 to 77 was read at the river's mouth in there, with stops of up to 0.7 s, and 81 in the castle town.
+
+**Found and mended here:**
+
+- The start stood still for some 20 s while the castle town and the castle island were worked out. That is done beside the game now.
+- Rock under water was pitch black from below, behind the great fall as well. [Before and after](rock-under-water-before-after.jpg).
+- Blue slits in the sand of the Valley Island's beach and above the fall: the last mend for ground without gaps turned corners it should have left. [Before and after, with the raft's lane](slits-and-lane-before-after.jpg).
+- A raft in a river drew a dark lane behind her. The fourth build has it too.
+- **A far city that never stood:** the stilt city of world 5. A stream with no stretch over land gave an empty map, and its island was never raised to the end. Any island with such a stream had it.
+- The list of nine pictures looked at the wrong river.
+
+**#1804, black dashes on far land:** none seen on the giant's city and the cliff city of world 1 or the stilt city of world 5, from 100 m at sea and from the quay. The ship city was not looked at.
+
+**Looked at and right:** the surf over the river, a boat in it, the river from under water; the castle town's lanterns, glass at noon and light at night.; home's fire and lantern at night, and its board and stall whole over midnight; the rock under the city above the clouds in its stone's colour, not black. [Four of these](night-clouds-start-9-cliff-city.jpg).
+
+**Not done:** the shaders' forms were not recorded. No recording was ever made on this PC, so there was nothing to add to, and the whole takes about three hours. The lists can be laid into the finished build without building it again. Also not tried: the torch at the old sticks, the canoe out to the ship, sailing to the nearest worn island, the first wind on the beach, and anything with two players.
 
 ## What is in
 
@@ -100,19 +141,24 @@ With no Unity. **Pieces came in until 11:05, so each was tested as it came, and 
 
 ## What is not right, worst first
 
-1. **Nobody has seen it, and nothing was timed.** Most in doubt: the frames behind the great fall, and the river's new place in the drawing order.
-2. **A fire lit behind the fall is each player's own:** the friend does not see it, and it is not saved. The page under the stone cannot be taken up.
-3. Ten of 24 worlds have no great fall. There the row on the Debug page does nothing, and says so only in the log. World 1, which a new game gets, has one, 47 km from home.
-4. The black cone keeps 66 steps too high for a street, one of them over a metre.
-5. The slots in world 5's cone, above.
-6. The canoe takes two to three and a half minutes to come out to the ship.
-7. For some four seconds after everybody has slept or a game is loaded, two players may have another wind.
-8. A form of the kit's shader for a ship burnt through may still stop the game once.
-9. What the fourth build's list says and this one does not touch: [its write-up](../fourth-play-build/README.md).
+1. **The great fall's way out on the far side ends at a wall** of 7 to 15 m. With its hills worn, world 1's gorge has only 52 m to the sea, and the climb has no room. One goes back the way one came; nobody is held. The cause is in `GreatFall.Along` and `Climb`. A shorter climb was tried and is no better.
+2. **The great fall's island is a smooth green hill for up to a minute** after the start, before its cliffs come.
+3. **In the giant's and the cliff city most houses are plain blocks,** the stilt city is roofs on posts, and four more kinds are the same by the switch's own words: `-city-houses-whole` is off in every start. No start leads there; whoever sails that far meets it.
+4. **A fire lit behind the fall is each player's own:** the friend does not see it, and it is not saved. The page under the stone cannot be taken up.
+5. Ten of 24 worlds have no great fall. There the row on the Debug page does nothing, and says so only in the log. World 1, which a new game gets, has one, 47 km from home.
+6. The black cone keeps 66 steps too high for a street, one of them over a metre.
+7. The slots in world 5's cone, above.
+8. The canoe takes two to three and a half minutes to come out to the ship.
+9. For some four seconds after everybody has slept or a game is loaded, two players may have another wind.
+10. A form of the kit's shader for a ship burnt through may still stop the game once.
+11. What the fourth build's list says and this one does not touch: [its write-up](../fourth-play-build/README.md).
 
 ## What comes next
 
-- The PC: recording, build, the pictures of the fall, the table above.
+- The PC: the recording of the shaders' forms, about three hours, and what is left of the table above.
+- Room for the great fall's climb on the far side.
+- Whether the seven kinds of city get their whole houses, and what that costs in frames.
+- On the Mac two shaders took longer to make than their limit of 60 s: the broken cliffs' 77 s, the ground's about 71.
 - 656 puts the rock without columns on top of this.
 - The old fire told to the friend and kept in the save, as the village's is.
 - The slots between walls and houses in the cone, filled or widened by the city's own planner.
