@@ -1824,6 +1824,14 @@ LandPlan/PalmPlan.cs
 LandPlan/PathMarks.cs
 LandPlan/PictureEnds.cs
 LandPlan/PiecesBySquare.cs
+LandPlan/PlankWalk/PlankFeet.cs
+LandPlan/PlankWalk/PlankLine.cs
+LandPlan/PlankWalk/PlankPieces.cs
+LandPlan/PlankWalk/PlankShape.cs
+LandPlan/PlankWalk/PlankTread.cs
+LandPlan/PlankWalk/PlankWalk.cs
+LandPlan/PlankWalk/PlankWalkBoards.cs
+LandPlan/PlankWalk/PlankWind.cs
 LandPlan/PlantBanks.cs
 LandPlan/PlantBeaches.cs
 LandPlan/PlantBuckets.cs

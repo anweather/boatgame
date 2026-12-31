@@ -479,6 +479,14 @@
     <GameModuleFile Include="$(Game)LandPlan/PathMarks.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PictureEnds.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PiecesBySquare.cs"                           Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankFeet.cs"                      Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankLine.cs"                      Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankPieces.cs"                    Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankShape.cs"                     Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankTread.cs"                     Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankWalk.cs"                      Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankWalkBoards.cs"                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankWind.cs"                      Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantBanks.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantBeaches.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlantBuckets.cs"                             Module="landplan" />
