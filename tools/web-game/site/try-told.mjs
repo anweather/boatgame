@@ -80,6 +80,7 @@ async function toldPart() {
     const waves = setInterval(() => (v.morning.met ? clearInterval(waves) : v.morning.greets >= 0 && state.waves++), 900);
   });
   holds('they come ashore, wave, and somebody greets them', await until(ann, () => !!window.walk.voyage.morning.met, null, 15000) && await until(ben, () => !!window.walk.voyage.morning.met, null, 15000));
+  for (const p of [ann, ben]) await p.evaluate(() => (window.walk.voyage.mast.done = true));
   const asked = await Promise.all([ann, ben].map((p) => until(p, () => document.getElementById('ask').classList.contains('on'), null, 60000)));
   holds('the question is asked of both', asked.every(Boolean));
   holds('and says where the answer goes before it is sent', (await ben.evaluate(() => document.getElementById('ask-note').textContent)) === 'This goes to the person who makes the game. The game also counts how far people come, without a name.');
