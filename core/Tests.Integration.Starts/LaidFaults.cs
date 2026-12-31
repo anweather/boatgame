@@ -102,7 +102,7 @@ public static class LaidFaults
 
     static void Drawn(StartedWorld w, List<string> bad)
     {
-        var alive = w.Alive(EveryWorldStartsTests.Day, DaySky.Fair());
+        var alive = w.FairDay;
         if (HomeVillageMade.Settlement(w.plan) == null) bad.Add("no village is drawn");
         if (LivingVillage.Of(alive) == null) bad.Add("nobody of the village is heard");
         foreach (var kinds in new[] { new[] { "stilt", "hulks", "cone", "giant" }, new[] { "cliff", "grid", "chalk", "caps" }, new[] { "bone" } }) HomeGuests.Places(alive, kinds);

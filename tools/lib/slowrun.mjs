@@ -105,7 +105,7 @@ export function toRun({ classes, picked, record, moved, all = false, weekly = fa
 }
 
 export function limitOf(part) {
-  return part.known ? Math.max(900, part.seconds * 8) : 7200;
+  return Math.max(part.known ? 3600 : 7200, part.seconds * 8);
 }
 
 const minutes = (s) => (s < 90 ? `${Math.round(s)} s` : `${Math.round(s / 60)} min`);

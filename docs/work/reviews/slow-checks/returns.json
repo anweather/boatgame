@@ -1,0 +1,19 @@
+{
+ "brief": 625,
+ "branch": "chore/slow-checks",
+ "ready": true,
+ "page": null,
+ "look": [],
+ "wrong": [
+  "A round of hundreds of files is not down to a third: over half its work is the ship and the boats sailing",
+  "23 of 141 long classes were not run to their end on the last code, the ship's storm among them; the whole everyday set was not run",
+  "Not tried on the Mac or on Windows",
+  "One new switch in CommandLine.cs still runs everything"
+ ],
+ "next": [
+  "The first run on the Mac: node tools/check/slow.mjs --all --keep-times",
+  "The nightly on slow.mjs --week",
+  "Three worlds of 200 that do not start whole (115, 168, 200), on develop too"
+ ],
+ "ask": "May the ship's storm test sail 12 starts a way in a round, and all 24 once a week?"
+}
