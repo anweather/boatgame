@@ -93,6 +93,16 @@ public sealed partial class BrokenSkin
 
     public const int S = Cells + 2;
 
+    sealed class Bench
+    {
+        public readonly float[] ground = new float[S * S], heaped = new float[S * S];
+        public readonly KeptHere[] spares = new KeptHere[S * S];
+        public readonly bool[] solid = new bool[S * S * S], raw = new bool[W * W * W];
+        public readonly int[] index = new int[S * S * S];
+    }
+
+    [ThreadStatic] static Bench mine;
+
     public const float Slack = 0.035f;
 
     public static BrokenSkin Made(BrokenCliffs of, float cell, int cx, int cy, int cz, bool merged = true, bool[] only = null)
@@ -110,10 +120,9 @@ public sealed partial class BrokenSkin
     void Make(int ox, int oy, int oz)
     {
         (originX, originZ) = (ox, oz);
-        ground = new float[S * S];
-        heaped = new float[S * S];
-        spares = new KeptHere[S * S];
-        solid = new bool[S * S * S];
+        var bench = mine ??= new Bench();
+        (ground, heaped, spares, solid) = (bench.ground, bench.heaped, bench.spares, bench.solid);
+        Array.Clear(solid, 0, solid.Length);
         if (!Stones(ox, oy, oz)) return;
         for (int z = 0; z < S; z++)
             for (int x = 0; x < S; x++)
@@ -124,7 +133,7 @@ public sealed partial class BrokenSkin
                 heaped[c] = of.Heap(px, pz);
                 spares[c] = of.Spare(px, pz);
             }
-        var index = new int[S * S * S];
+        var index = bench.index;
         Span<Vector3> hits = stackalloc Vector3[12], slopes = stackalloc Vector3[12];
         for (int z = 0; z + 1 < S; z++)
             for (int x = 0; x + 1 < S; x++)
@@ -249,7 +258,8 @@ public sealed partial class BrokenSkin
 
     bool Stones(int ox, int oy, int oz)
     {
-        var raw = new bool[W * W * W];
+        var raw = mine.raw;
+        Array.Clear(raw, 0, raw.Length);
         if (!Raw(raw, ox, oy, oz)) return false;
         bool any = false;
         for (int z = 0; z < S; z++)

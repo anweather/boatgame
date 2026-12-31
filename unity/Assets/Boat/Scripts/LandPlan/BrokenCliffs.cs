@@ -215,9 +215,8 @@ public sealed partial class BrokenCliffs
         Hold(CliffKey.CellOf(CliffKey.Feet)).Settle(BrokenSkin.Chunks(this, CliffKey.CellOf(CliffKey.Feet)));
         if (shut) OpenWhereFallen();
         columns = new RockCubes(this);
-        var (doubts, surely) = ChokeClefts();
-        WedgeHollows(doubts, surely);
-        columns = new RockCubes(this);
+        ChokeClefts();
+        LetNearGo();
     }
 
     void OpenNear(float[] near, int q)
@@ -257,7 +256,7 @@ public sealed partial class BrokenCliffs
         if (keeps != null) Again(keeps, from.bare, from.hollow);
         HeapsKept(from);
         if (from.choked is { Length: > 0 }) chokes = new ChokedClefts(from.choked, from.chokes);
-        if (from.wedged is { Length: > 0 }) wedged = new WedgedStones(from.wedged, from.wedges);
+        if (from.wedged is { Length: > 0 }) found = new WedgedStones(from.wedged, from.wedges);
         Hold(CliffKey.CellOf(CliffKey.Feet)).Settled(from);
         columns = new RockCubes(this);
     }
@@ -278,7 +277,7 @@ public sealed partial class BrokenCliffs
     public RockWorked Worked()
     {
         var all = new RockWorked { shut = shut, choked = chokes?.at, chokes = chokes?.high, bare = bareTrees, hollow = hollowWays, filled = filled, fills = fills, left = left, opened = opened.GetRange(0, openedFirst).ToArray(), fallen = opened.GetRange(openedFirst, opened.Count - openedFirst).ToArray() };
-        wedged?.Told(out all.wedged, out all.wedges);
+        (found ?? wedged)?.Told(out all.wedged, out all.wedges);
         Hold(CliffKey.CellOf(CliffKey.Feet)).Tell(all);
         TellBlocks(all);
         return all;

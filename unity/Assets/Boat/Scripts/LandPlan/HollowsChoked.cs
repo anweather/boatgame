@@ -48,7 +48,7 @@ public sealed class HollowsChoked
         return first[c] == first[c + 1];
     }
 
-    public List<(int column, int wide, int deep)> Doubts(float surelyJumps, float surelyFits)
+    public List<(int column, int wide, int deep)> Doubts(float surelyJumps, float surelyFits, int least)
     {
         (jump, room) = (surelyJumps, surelyFits);
         narrow = new bool[floor.Length];
@@ -60,7 +60,9 @@ public sealed class HollowsChoked
         {
             if (leaves[k] || seen[k] || shut[k]) continue;
             int x0 = int.MaxValue, z0 = int.MaxValue, x1 = 0, z1 = 0;
-            foreach (int g in Together(k, leaves, seen)) (x0, z0, x1, z1) = (Mathf.Min(x0, column[g] % wide), Mathf.Min(z0, column[g] / wide), Mathf.Max(x1, column[g] % wide), Mathf.Max(z1, column[g] / wide));
+            var some = Together(k, leaves, seen);
+            if (some.Count < least) continue;
+            foreach (int g in some) (x0, z0, x1, z1) = (Mathf.Min(x0, column[g] % wide), Mathf.Min(z0, column[g] / wide), Mathf.Max(x1, column[g] % wide), Mathf.Max(z1, column[g] / wide));
             all.Add((z0 * wide + x0, x1 - x0, z1 - z0));
         }
         return all;

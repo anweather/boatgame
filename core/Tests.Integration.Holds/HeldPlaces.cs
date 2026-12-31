@@ -169,4 +169,15 @@ public sealed class HeldPlaces : WalkedColumns
         way.Reverse();
         return string.Join("\n", way.Select((p, i) => $"    ({p.x:0.00}, {p.y:0.00}, {p.z:0.00}){(i > 0 && p.y - way[i - 1].y > 0.4f ? $" up {p.y - way[i - 1].y:0.00}" : "")} {Name(on[CellAt(p.x, p.z) is var c ? Enumerable.Range(first[c], first[c + 1] - first[c]).OrderBy(g => Mathf.Abs(High(g) - p.y)).First() : 0])}"));
     }
+
+    public bool Edge(int c) => AtTheEdge(c);
+
+    public Vector3 MiddleOf(int c) => new(X(c), water[c], Z(c));
+
+    public bool FreeAfloat(int c, float lifted, float draws, float stands)
+    {
+        float level = water[c] + lifted;
+        for (int k = first[c]; k < first[c + 1]; k++) if (floor[k] > level - draws && floor[k] < level + stands || floor[k] <= level - draws && roof[k] < level + stands && roof[k] > level - draws) return false;
+        return !WalledIn(c, level - draws, level + stands) && first[c + 1] > first[c] && floor[first[c]] <= level - draws;
+    }
 }

@@ -208,6 +208,7 @@
     <GameModuleFile Include="$(Game)LandPlan/CliffFoot.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffFrame.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffHold.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/CliffHoldChanged.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffJoints.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffKey.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffLayersSwitch.cs"                        Module="landplan" />
@@ -1244,6 +1245,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkCraft.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkDailyWork.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkDecks.cs"                        Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/HulkSteps.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkHall.cs"                         Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkHousehold.cs"                    Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HulkInside.cs"                       Module="islandmaker" />

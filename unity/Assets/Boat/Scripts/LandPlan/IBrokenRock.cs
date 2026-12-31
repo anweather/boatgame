@@ -18,14 +18,19 @@ public interface IBrokenRock
     bool Seated(ref Vector3 at);
 }
 
-public sealed class IslandCliffs : IBrokenRock
+public interface ILooksAgain
+{
+    void LookAgain();
+}
+
+public sealed class IslandCliffs : IBrokenRock, ILooksAgain
 {
     public const float FlatEnough = 0.45f, Rough = 0.4f;
 
     static readonly (CliffKey, CliffSolid)[] None = new (CliffKey, CliffSolid)[0];
 
     public readonly BrokenCliffs cliffs;
-    public readonly CliffOpen open;
+    public CliffOpen open { get; private set; }
 
     public IslandCliffs(BrokenCliffs cliffs)
     {
@@ -35,6 +40,12 @@ public sealed class IslandCliffs : IBrokenRock
     }
 
     public RockChunks Chunks { get; }
+
+    public void LookAgain()
+    {
+        cliffs.LookAgain();
+        open = new CliffOpen(cliffs);
+    }
 
     public CliffPiece Piece(CliffKey key, out CliffSolid solid)
     {

@@ -1,4 +1,4 @@
-// The second look for hollows in an island's broken cliffs (brief 619): the skin one stands on, a metre a cell, is walked with the player's own measures in columns of a quarter of a metre (WalkedColumns) wherever the metre cubes leave a doubt, and what holds there still, under a lip or behind a thin wall of rock, gets fallen stones to climb out over (WedgedStones). What is found is kept with the rock.
+// The second look for hollows in an island's broken cliffs (brief 619): the skin one stands on, a metre a cell, is walked with the player's own measures in columns of a quarter of a metre (WalkedColumns) wherever the metre cubes leave a doubt, and what holds there still, under a lip or behind a thin wall of rock, gets fallen stones to climb out over (WedgedStones). It takes seconds, so it waits until the island stands and is seen from afar in its 4 m rock (LookAgain, asked by CliffsLater); what is found is kept with the rock, and is laid at that same moment when the rock is read from its file, so what was set down before it lies the same.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,8 +7,10 @@ using UnityEngine;
 public sealed partial class BrokenCliffs
 {
     const float LookRound = 5f, WalksBy = 0.25f, UnderTheLip = 0.55f, StonesFall = 0.9f, LieLevel = 1f, UnderFloor = 0.7f, Beside = 0.75f, WholeRound = 2.2f;
-    const int LooksAgain = 8, WholeFrom = 3, Widest = 3;
-    WedgedStones wedged;
+    const int LooksAgain = 10, WholeFrom = 3, Widest = 3;
+    volatile WedgedStones wedged;
+    WedgedStones found;
+    Func<(List<Look> looks, Func<Vector3, bool> surely)> doubted;
 
     sealed class Look
     {
@@ -23,25 +25,43 @@ public sealed partial class BrokenCliffs
         }
     }
 
-    void WedgeHollows(List<(Vector2 lo, Vector2 hi)> doubts, Func<Vector3, bool> surely)
+    public void LookAgain()
     {
-        var looks = Joined(doubts.ConvertAll(d => new Look(d.lo, d.hi, 0, 0)));
+        if (found != null)
+        {
+            wedged = found;
+            found = null;
+            Changed(wedged.Tiles());
+            LetNearGo();
+        }
+        if (doubted == null) return;
+        var (looks, surely) = doubted();
+        WedgeHollows(Joined(looks), surely);
+        doubted = null;
+        LetNearGo();
+    }
+
+    void WedgeHollows(List<Look> looks, Func<Vector3, bool> surely)
+    {
         for (int round = 0; round < LooksAgain && looks.Count > 0; round++)
         {
             var skins = SkinsOver(looks);
-            LowWork.For(0, looks.Count, k => looks[k].held = Walked(looks[k], skins, looks[k].grown < Widest ? surely : null).Places());
+            LowWork.For(0, looks.Count, k => looks[k].held = Walked(looks[k], skins, surely).Places());
             var touched = new HashSet<(int x, int z)>();
-            looks = Joined(looks.SelectMany(l => l.held.Select(h => Mended(l, h, touched))).ToList());
-            if (touched.Count > 0) Changed(touched);
+            var more = new WedgedStones(wedged);
+            looks = Joined(looks.SelectMany(l => l.held.Select(h => Mended(l, h, more, touched))).ToList());
+            if (touched.Count == 0) continue;
+            wedged = more;
+            Changed(touched);
         }
     }
 
-    Look Mended(Look l, WalkedColumns.Held h, HashSet<(int x, int z)> touched)
+    Look Mended(Look l, WalkedColumns.Held h, WedgedStones more, HashSet<(int x, int z)> touched)
     {
         Vector2 lo = new(h.lo.x, h.lo.z), hi = new(h.hi.x, h.hi.z);
         bool cutOff = l.grown < Widest && (lo.x < l.lo.x + 1f || lo.y < l.lo.y + 1f || hi.x > l.hi.x - 1f || hi.y > l.hi.y - 1f);
         if (cutOff) return new Look(lo, hi, l.tries, l.grown + 1);
-        Wedge(h, l.tries >= WholeFrom, touched);
+        Wedge(h, l.tries >= WholeFrom, more, touched);
         return new Look(lo, hi, l.tries + 1, 0);
     }
 
@@ -88,7 +108,7 @@ public sealed partial class BrokenCliffs
             for (int i = west; i < east; i++) cells[j * s + i] = true;
     }
 
-    Dictionary<(int x, int z), List<(Vector3[] at, int[] tris)>> SkinsOver(List<Look> looks)
+    Dictionary<(int x, int z), List<WalkedColumns.Solid>> SkinsOver(List<Look> looks)
     {
         var only = new Dictionary<(int x, int z), bool[]>();
         foreach (var l in looks)
@@ -100,32 +120,28 @@ public sealed partial class BrokenCliffs
         var asked = new List<(int x, int y, int z)>();
         foreach (var c in BrokenSkin.Chunks(this, 1f))
             if (only.ContainsKey((c.x, c.z))) asked.Add(c);
-        var made = new (Vector3[] at, int[] tris)[asked.Count];
+        var made = new WalkedColumns.Solid[asked.Count];
         LowWork.For(0, made.Length, k =>
         {
             var key = new CliffKey(CliffKey.Near, asked[k].x, asked[k].y, asked[k].z);
             var (at, tris, _) = CliffPiece.Skin(this, key, out _, only[(key.x, key.z)]);
-            made[k] = (at, tris);
+            made[k] = new WalkedColumns.Solid("rock", tris.Length);
+            made[k].Mesh(at, tris);
         });
-        var all = new Dictionary<(int, int), List<(Vector3[] at, int[] tris)>>();
+        var all = new Dictionary<(int, int), List<WalkedColumns.Solid>>();
         for (int k = 0; k < made.Length; k++)
         {
-            if (!all.TryGetValue((asked[k].x, asked[k].z), out var column)) all[(asked[k].x, asked[k].z)] = column = new List<(Vector3[] at, int[] tris)>();
+            if (!all.TryGetValue((asked[k].x, asked[k].z), out var column)) all[(asked[k].x, asked[k].z)] = column = new List<WalkedColumns.Solid>();
             column.Add(made[k]);
         }
         return all;
     }
 
-    WalkedColumns Walked(Look l, Dictionary<(int x, int z), List<(Vector3[] at, int[] tris)>> skins, Func<Vector3, bool> surely)
+    WalkedColumns Walked(Look l, Dictionary<(int x, int z), List<WalkedColumns.Solid>> skins, Func<Vector3, bool> surely)
     {
         var a = new WalkedColumns.Asked { cell = WalksBy, leaves = surely, lo = l.lo, hi = l.hi, ground = (x, z) => InHole(x, z) ? float.NaN : Drawn(x, z) };
         foreach (var at in ChunksUnder(l, 0f))
-            foreach (var skin in skins.TryGetValue(at, out var column) ? column : new())
-            {
-                var solid = new WalkedColumns.Solid("rock");
-                solid.Mesh(skin.at, skin.tris);
-                a.solids.Add(solid);
-            }
+            if (skins.TryGetValue(at, out var column)) a.solids.AddRange(column);
         return new WalkedColumns(a);
     }
 
@@ -136,7 +152,7 @@ public sealed partial class BrokenCliffs
                 if ((i - p.x) * (i - p.x) + (j - p.z) * (j - p.z) <= Beside * Beside) yield return (j, i);
     }
 
-    void Wedge(WalkedColumns.Held h, bool whole, HashSet<(int x, int z)> touched)
+    static void Wedge(WalkedColumns.Held h, bool whole, WedgedStones more, HashSet<(int x, int z)> touched)
     {
         var lowest = new SortedDictionary<(int z, int x), float>();
         foreach (var p in h.cells)
@@ -148,19 +164,26 @@ public sealed partial class BrokenCliffs
             float dx = i - over.at.x, dz = j - over.at.z, to = over.high - UnderTheLip - StonesFall * Mathf.Max(0f, Mathf.Sqrt(dx * dx + dz * dz) - LieLevel);
             if (whole) to = Mathf.Max(to, low + WholeRound);
             if (to <= low + 0.1f) continue;
-            wedged ??= new WedgedStones(new int[0], new float[0]);
-            wedged.Wedge(i, j, low - UnderFloor, to);
+            more.Wedge(i, j, low - UnderFloor, to);
             touched.Add((i >> 5, j >> 5));
         }
     }
 
     void Changed(HashSet<(int x, int z)> tiles)
     {
+        var wider = new HashSet<(int x, int z)>(tiles.Select(t => (t.x >> 1, t.z >> 1)));
         lock (holds)
         {
-            holds[CliffKey.Near] = holds[CliffKey.Near]?.But(tiles);
-            holds[CliffKey.Finest] = null;
+            var feet = holds[CliffKey.Feet] = holds[CliffKey.Feet].But(wider, null);
+            holds[CliffKey.Near] = holds[CliffKey.Near]?.But(tiles, feet);
+            holds[CliffKey.Coarsest] = holds[CliffKey.Finest] = null;
         }
+        columns = new RockCubes(this);
+    }
+
+    void LetNearGo()
+    {
+        lock (holds) holds[CliffKey.Near] = holds[CliffKey.Finest] = null;
         columns = new RockCubes(this);
     }
 }

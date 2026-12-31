@@ -13,7 +13,20 @@ public sealed class WedgedStones
         for (int k = 0; 2 * k < at.Length; k++) all[Key(at[2 * k], at[2 * k + 1])] = (spans[2 * k], spans[2 * k + 1]);
     }
 
+    public WedgedStones(WedgedStones before)
+    {
+        if (before == null) return;
+        foreach (var one in before.all) all[one.Key] = one.Value;
+    }
+
     public int Count => all.Count;
+
+    public HashSet<(int x, int z)> Tiles()
+    {
+        var tiles = new HashSet<(int x, int z)>();
+        foreach (long key in all.Keys) tiles.Add(((int)(key >> 32) >> 5, (int)(uint)key >> 5));
+        return tiles;
+    }
 
     static long Key(int x, int z) => ((long)x << 32) ^ (uint)z;
 

@@ -27,6 +27,7 @@ public static class WornValleyTried
         });
         var asked = WornValleyCliffs.For(plan, new(), new(), heights, n, step);
         var cliffs = new BrokenCliffs(heights, n, step, plan.half, asked.seed, Array.Empty<WallPiece>(), asked.kept, default, asked.page, asked.wet, null, asked.leaves, closes: asked.closes);
+        cliffs.LookAgain();
         var packed = WornRockKept.Pack(cliffs.Worked(), heights, asked.kept.Count);
         File.WriteAllBytes(Path.Combine(folder, WornRockKept.Name), packed);
         Console.WriteLine($"{WornRockKept.Name}: {packed.Length / 1024} KB");

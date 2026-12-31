@@ -52,13 +52,13 @@ public sealed partial class BrokenCliffs
     }
 
     const float SurelyJumps = 0.7f, SurelyFits = 2.5f;
+    const int DoubtLeast = 3;
 
-    (List<(Vector2 lo, Vector2 hi)> doubts, Func<Vector3, bool> surely) ChokeClefts()
+    void ChokeClefts()
     {
         var hold = Hold(CliffKey.CellOf(CliffKey.Near));
         var tiles = new CubeTiles(BrokenSkin.Chunks(this, 1f));
-        var doubts = new List<(Vector2 lo, Vector2 hi)>();
-        if (tiles.all.Count == 0) return (doubts, null);
+        if (tiles.all.Count == 0) return;
         LowWork.For(0, tiles.all.Count, t =>
         {
             var seen = new Seen();
@@ -76,12 +76,18 @@ public sealed partial class BrokenCliffs
         var hollows = tiles.Choked();
         int x0 = tiles.x * CubeTiles.Side, z0 = tiles.z * CubeTiles.Side;
         Kept(hollows, hold, x0, z0, tiles.wide, tiles.deep);
-        foreach (var (c, wide, deep) in hollows.Doubts(SurelyJumps, SurelyFits))
+        doubted = () => Doubts(hollows, x0, z0, tiles.wide);
+    }
+
+    static (List<Look> looks, Func<Vector3, bool> surely) Doubts(HollowsChoked hollows, int x0, int z0, int across)
+    {
+        var looks = new List<Look>();
+        foreach (var (c, wide, deep) in hollows.Doubts(SurelyJumps, SurelyFits, DoubtLeast))
         {
-            var lo = new Vector2(x0 + c % tiles.wide, z0 + c / tiles.wide);
-            doubts.Add((lo, lo + new Vector2(wide, deep)));
+            var lo = new Vector2(x0 + c % across, z0 + c / across);
+            looks.Add(new Look(lo, lo + new Vector2(wide, deep), 0, 0));
         }
-        return (doubts, p => hollows.Surely(Mathf.RoundToInt(p.x) - x0, Mathf.RoundToInt(p.z) - z0, p.y));
+        return (looks, p => hollows.Surely(Mathf.RoundToInt(p.x) - x0, Mathf.RoundToInt(p.z) - z0, p.y));
     }
 
     void Kept(HollowsChoked hollows, CliffHold hold, int x0, int z0, int wide, int deep)

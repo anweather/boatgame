@@ -303,7 +303,7 @@ public partial class WalkedColumns
     Held Told(Hollow hollow)
     {
         var some = hollow.all;
-        var h = new Held { enters = hollow.enters, lip = hollow.lip, area = some.Count * asked.cell * asked.cell, short_ = hollow.rim, wet = some.Count(k => swims[k] || water[cellOf[k]] > floor[k] + TooDeepToJump) * 2 > some.Count, lo = Vector3.one * Open, hi = Vector3.one * -Open };
+        var h = new Held { openAbove = some.Count(k => roof[k] >= Open) * 2 > some.Count, enters = hollow.enters, lip = hollow.lip, area = some.Count * asked.cell * asked.cell, short_ = hollow.rim, wet = some.Count(k => swims[k] || water[cellOf[k]] > floor[k] + TooDeepToJump) * 2 > some.Count, lo = Vector3.one * Open, hi = Vector3.one * -Open };
         foreach (int k in some)
         {
             var p = Spot(k);

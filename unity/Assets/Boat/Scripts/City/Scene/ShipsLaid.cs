@@ -36,6 +36,8 @@ public sealed class ShipsLaid
     static Levels Worked(ShipBody b, bool grained, ShipsMade made)
     {
         var l = new Levels { body = b };
+        Solid(l, made.met);
+        if (made.stepped(b, l.solid, l.solidTriangles)) Solid(l, made.met);
         foreach (var q in b.parts)
         {
             l.whole.Add(q.recipe, q.corner, q.turn, q.mirrored);
@@ -66,7 +68,6 @@ public sealed class ShipsLaid
         (l.lo, l.hi) = (Vector3.one * float.MaxValue, Vector3.one * float.MinValue);
         foreach (var s in l.whole.skins)
             foreach (var v in s.vertices) (l.lo, l.hi) = (Vector3.Min(l.lo, v), Vector3.Max(l.hi, v));
-        Solid(l, made.met);
         return l;
     }
 

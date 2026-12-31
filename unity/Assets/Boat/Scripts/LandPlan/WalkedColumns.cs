@@ -11,9 +11,9 @@ public partial class WalkedColumns
     public sealed class Solid
     {
         public string name;
-        public List<Vector3> triangles = new();
+        public readonly List<Vector3> triangles;
 
-        public Solid(string name) => this.name = name;
+        public Solid(string name, int corners = 0) => (this.name, triangles) = (name, new List<Vector3>(corners));
 
         public void Face(Vector3 a, Vector3 b, Vector3 c)
         {
@@ -55,7 +55,7 @@ public partial class WalkedColumns
         public List<Solid> solids = new();
         public List<(Vector3 foot, Vector3 head)> climbs = new();
         public List<Vector3> from = new(), comes = new();
-        public bool edgeIsFree = true;
+        public bool edgeIsFree = true, comesAnywhere;
         public Func<Vector3, bool> free, comeTo, leaves;
         public Action<int, Action<int>> each = (many, one) =>
         {
@@ -67,7 +67,7 @@ public partial class WalkedColumns
     {
         public Vector3 at;
         public float area, short_, wide;
-        public bool wet;
+        public bool wet, openAbove;
         public string by;
         public Vector3 lo, hi;
         public (Vector3 from, Vector3 to)? enters, lip;
@@ -123,7 +123,7 @@ public partial class WalkedColumns
         asked.each(2, k =>
         {
             if (k == 0) outOf = Reached(true);
-            else into = Reached(false);
+            else into = asked.comesAnywhere ? (bool[])fits.Clone() : Reached(false);
         });
         LeapsOut();
     }

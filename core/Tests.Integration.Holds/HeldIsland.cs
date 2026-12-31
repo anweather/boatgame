@@ -11,6 +11,7 @@ public static class HeldIsland
         IslandPlan.MakingBegins();
         try { RaisingStep.MakeAll(island, () => 0.0); }
         finally { IslandPlan.MakingEnds(); }
+        (island.Of<BrokenCliffsStep.Made>().rock as ILooksAgain)?.LookAgain();
         MadeWhole.Fill(island);
         return island;
     }
