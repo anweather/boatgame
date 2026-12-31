@@ -1258,6 +1258,7 @@ IslandMaker/LandFirst/StreamRound.cs
 IslandMaker/LandFirst/StreamRuns.cs
 IslandMaker/LandFirst/WaterLeft.cs
 IslandMaker/LandSigns.cs
+IslandMaker/LedgeLine.cs
 IslandMaker/LegendSwitch.cs
 IslandMaker/LevelPlaces.cs
 IslandMaker/LineBox.cs
@@ -1604,6 +1605,7 @@ LandPlan/FallsShape.cs
 LandPlan/FarGround.cs
 LandPlan/Finds.cs
 LandPlan/FineGround.cs
+LandPlan/FineGroundEdges.cs
 LandPlan/FlatFaces.cs
 LandPlan/FlowPast.cs
 LandPlan/ForestCliffs.cs
