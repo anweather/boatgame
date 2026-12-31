@@ -55,7 +55,7 @@ public sealed class CliffFoot
                     asked[j * across + i] = true;
                     some.Add(j * across + i);
                 }
-        LowWork.For(0, some.Count, k => tiles[some[k]] = Laid(some[k] % across, some[k] / across));
+        LowWork.For(0, some.Count, k => tiles[some[k]] = of.Faced ? Slumped(some[k] % across, some[k] / across) : Laid(some[k] % across, some[k] / across));
     }
 
     int Tile(float v) => Mathf.FloorToInt((v + of.half) / Wide);
@@ -73,6 +73,48 @@ public sealed class CliffFoot
         for (int z = 0; z < S; z++)
             for (int x = 0; x < S; x++) all[z * S + x] = High(x0 + x, z0 + z, some);
         return all;
+    }
+
+    const int Slumps = 7;
+    const float SlumpSteep = 0.9f;
+
+    float[] Slumped(int ti, int tj)
+    {
+        const int S = Wide + 1, W = S + 2 * Slumps;
+        float x0 = ti * Wide - of.half - Slumps, z0 = tj * Wide - of.half - Slumps;
+        var some = Near(x0, z0, W);
+        float[] heap = new float[W * W], face = new float[W * W];
+        for (int k = 0; k < heap.Length; k++) (heap[k], face[k]) = (High(x0 + k % W, z0 + k / W, some), of.PlanedTop(x0 + k % W, z0 + k / W));
+        for (int pass = 0; pass < Slumps; pass++)
+        {
+            var before = (float[])heap.Clone();
+            for (int k = W + 1; k < W * W - W - 1; k++)
+                if (before[k] > BrokenCliffs.NoHeap) heap[k] = Mathf.Min(before[k], LeastBeside(before, face, k, W) + SlumpSteep);
+        }
+        var all = new float[S * S];
+        for (int k = 0; k < all.Length; k++) all[k] = heap[(k / S + Slumps) * W + k % S + Slumps];
+        return all;
+    }
+
+    static float LeastBeside(float[] heap, float[] face, int k, int row)
+    {
+        float least = float.MaxValue;
+        for (int c = 0; c < 4; c++)
+        {
+            int o = k + (c == 0 ? 1 : c == 1 ? -1 : c == 2 ? row : -row);
+            least = Mathf.Min(least, Mathf.Max(heap[o], face[o]));
+        }
+        return least;
+    }
+
+    List<Cone> Near(float x0, float z0, float wide)
+    {
+        var some = new List<Cone>();
+        int From(float v) => Mathf.Clamp(Mathf.FloorToInt((v + of.half) / Bucket), 0, buckets - 1);
+        int i0 = From(x0 - Widest), j0 = From(z0 - Widest), many = From(x0 + wide + Widest) - i0 + 1, rows = From(z0 + wide + Widest) - j0 + 1;
+        for (int k = 0; k < many * rows; k++)
+            if (near[(j0 + k / many) * buckets + i0 + k % many] is { } here) some.AddRange(here.ConvertAll(one => cones[one]));
+        return some;
     }
 
     float High(float x, float z, List<Cone> some)

@@ -122,12 +122,12 @@ public sealed class LayerPage
     public static readonly LayerPage PaleBeds = new()
     {
         name = "pale beds", rock = "sandstone", like = "the limestone over the Vezere, the chalk at Etretat",
-        thick = 2.9f, uneven = 0.95f, dip = 0.055f, dipEast = -0.6f, dipNorth = 0.8f, swell = 1f, turfToTheRim = true,
+        thick = 8.5f, uneven = 0.75f, dip = 0.055f, dipEast = -0.6f, dipNorth = 0.8f, swell = 1f, turfToTheRim = true,
         softLeast = 0f, softMost = 0f, softBack = 0f, brow = 5f,
-        breaks = LayerBreak.Masses, wide = 13f, standing = 1f, nose = 4f, noseWide = 29f, gully = 4f, gullyWide = 0.14f, notch = 1f,
-        lineWide = 1f, stripes = 0.3f, runs = 0.95f, threads = 0f, birds = 0.7f, plants = 2.2f,
+        breaks = LayerBreak.Masses, wide = 13f, standing = 1f, nose = 2f, noseWide = 29f, gully = 3f, gullyWide = 0.14f, notch = 1f,
+        lineWide = 2f, stripes = 0.3f, runs = 0.95f, threads = 0f, birds = 0.7f, plants = 2.2f,
         colour = new Vector3(1f, 0.94f, 0.8f), softColour = new Vector3(0.7f, 0.63f, 0.48f), floor = new Vector3(0.56f, 0.51f, 0.37f), heldEdges = true, own = 0.9f,
-        masses = new RockMasses { bedded = true, wide = 42f, deep = 33f, tall = 27f, lean = 0.3f, leanAside = -0.34f, lesser = 0.8f, split = 1f, unlike = 0.4f, slack = 1.9f, stands = 2.2f, standsLess = 0.55f, turned = 0.06f, tipped = 0.06f, eaten = 1.7f, caves = 11f, upright = 0.2f, red = 0.82f, blue = 0.82f, crack = 0.02f },
+        masses = new RockMasses { bedded = true, wide = 42f, deep = 33f, tall = 27f, lean = 0.3f, leanAside = -0.34f, lesser = 0.8f, split = 1f, unlike = 0.4f, slack = 1.9f, stands = 2.2f, standsLess = 0.4f, turned = 0.06f, tipped = 0.04f, planed = 16f, evened = 4f, hollow = 7.5f, vault = 3.2f, bellies = 1.6f, caves = 11f, upright = 0.8f, red = 0.82f, blue = 0.82f, crack = 0.02f },
     };
 
     public static readonly LayerPage GraniteLumps = new()
