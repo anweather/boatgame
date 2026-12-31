@@ -89,7 +89,7 @@ public class FormsAskedTests
         return Regex.Matches(line.Substring(line.IndexOf("Boat.exe", StringComparison.Ordinal) + 9), @"""[^""]*""|\S+").Select(m => m.Value).ToArray();
     }
 
-    static IEnumerable<string[]> StartFiles() => Directory.GetFiles(Path.Combine(Root, "docs/work/reviews/fifth-build/folder"), "*.cmd").Select(StartFile);
+    static IEnumerable<string[]> StartFiles() => Directory.GetFiles(Path.Combine(Root, "docs/work/reviews/sixth-build/folder"), "*.cmd").Select(StartFile);
 
     static IEnumerable<string[]> Typed()
     {
