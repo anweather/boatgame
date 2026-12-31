@@ -50,6 +50,14 @@ public sealed partial class CliffHold
         lock (resting) resting.Push(one);
     }
 
+    public static int Resting
+    {
+        get
+        {
+            lock (resting) return resting.Count;
+        }
+    }
+
     public static void LetRestingGo()
     {
         lock (resting)

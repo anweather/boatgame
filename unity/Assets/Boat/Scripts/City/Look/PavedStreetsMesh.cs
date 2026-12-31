@@ -88,9 +88,11 @@ public sealed partial class PavedStreets
         for (int k = 1; k < count; k++)
         {
             int last = p.rows[p.rows.Count - 1];
-            if (k == count - 1 || fine[k] || k + 1 < count && fine[k + 1] || p.along[k] - p.along[last] >= Coarse - 0.01f || Vector2.Dot(p.way[k], p.way[last]) < 0.99f) p.rows.Add(k);
+            if (k == count - 1 || Turns(p, k) || fine[k] || k + 1 < count && fine[k + 1] || p.along[k] - p.along[last] >= Coarse - 0.01f || Vector2.Dot(p.way[k], p.way[last]) < 0.99f) p.rows.Add(k);
         }
     }
+
+    static bool Turns(Piece p, int k) => p.level != null && k > 0 && k < p.level.Length - 1 && Mathf.Abs(p.level[k + 1] - 2f * p.level[k] + p.level[k - 1]) > TurnsBy;
 
     static readonly Vector2[] Ways = { new(1f, 0f), new(0.7f, 0.7f), new(0f, 1f), new(-0.7f, 0.7f), new(-1f, 0f), new(-0.7f, -0.7f), new(0f, -1f), new(0.7f, -0.7f) };
 

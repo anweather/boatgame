@@ -1,7 +1,8 @@
-// The birds remember only the islands asked about last, for each remembers its whole island: of many flown past, no more than MostKnown stay, and one forgotten has the same birds again.
+// The birds remember only the islands asked about last, for each remembers its whole island: of many flown past, no more than MostKnown stay, those far behind go sooner, and one forgotten has the same birds again.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
+using UnityEngine;
 
 [NonParallelizable, Property("Alone", "empties what the process knows of the birds' colonies")]
 public class ColonyKnownTests
@@ -38,5 +39,27 @@ public class ColonyKnownTests
         Colony.Of(plans[^1], asked);
         CollectionAssert.AreEqual(kept, asked);
         Assert.AreEqual(Colony.MostKnown, Colony.KnownNow);
+    }
+
+    [Test]
+    public void AnIslandFarBehindIsForgottenAndTheOnesNearAreNot()
+    {
+        var here = Islands().OrderBy(p => p.centre.x).First().centre;
+        var there = here + new Vector2(60000f, 0f);
+        List<Colony> birds = new(), again = new();
+        var islands = new List<IslandPlan>();
+        Colony.Near(1, here, 1500f, birds, islands);
+        int known = Colony.KnownNow;
+        Assert.Greater(known, 0);
+        string told = Told(birds);
+        Colony.Near(1, here + new Vector2(300f, 0f), 1500f, again, islands);
+        Assert.GreaterOrEqual(Colony.KnownNow, known);
+        Colony.Near(1, here, 1500f, again, islands);
+        CollectionAssert.AreEqual(birds, again, "asked again near by they are the same birds, not others like them");
+        Colony.Near(1, there, 1500f, again, islands);
+        foreach (var plan in islands) Assert.Less(World.Distance(plan.centre, there), Colony.FarBehind);
+        Assert.LessOrEqual(Colony.KnownNow, islands.Count);
+        Colony.Near(1, here, 1500f, again, islands);
+        Assert.AreEqual(told, Told(again));
     }
 }

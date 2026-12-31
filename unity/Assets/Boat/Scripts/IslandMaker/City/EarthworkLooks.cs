@@ -1,16 +1,19 @@
 using UnityEngine;
 
-// What a city's retaining walls and the cuts in its hill are made of (#1783): each kit names its own (KitCity.earthwork), a kit that names none has Plain; and how a stretch of them has worn (EarthworkWear), the paving's two dials: its age, and how it is kept.
+// What a city's retaining walls and the cuts in its hill are made of (#1783): each kit names its own (KitCity.earthwork), a kit that names none has Plain; in a face of rock its small stairs are hewn out of the rock itself (hewn, trodden pale in the middle, hewnSides at either end of a tread, one for each stair); and how a stretch of them has worn (EarthworkWear), the paving's two dials: its age, and how it is kept.
 public sealed class EarthworkLooks
 {
     public readonly string stone, old, mossed, band, foot, coping, joint, rock, rockOld, rockGrey, mark, nodule, turf;
 
-    public string boarded, face, step, tread, nose, post, roped;
+    public string boarded, face, step, tread, nose, post, roped, hewn;
+    public string[] hewnSides;
     public bool onEarth, living;
 
-    public EarthworkLooks OnEarth() => new(stone, old, mossed, band, foot, coping, joint, rock, rockOld, rockGrey, mark, nodule, CityLooks.LipTurf) { boarded = boarded, face = face, step = step, tread = tread, nose = nose, post = post, roped = roped, living = living, onEarth = true };
+    public EarthworkLooks OnEarth() => new(stone, old, mossed, band, foot, coping, joint, rock, rockOld, rockGrey, mark, nodule, CityLooks.LipTurf) { boarded = boarded, face = face, step = step, tread = tread, nose = nose, post = post, roped = roped, hewn = hewn, hewnSides = hewnSides, living = living, onEarth = true };
 
-    public EarthworkLooks Living(string cut) => cut == null ? this : new(stone, old, mossed, band, foot, coping, joint, rock, rockOld, rockGrey, mark, nodule, turf) { boarded = boarded, face = cut, step = step ?? stone, tread = tread, nose = nose, post = post, roped = roped, living = true, onEarth = onEarth };
+    public EarthworkLooks AllHewn() => new(stone, old, mossed, band, foot, coping, joint, rock, rockOld, rockGrey, mark, nodule, turf) { step = hewn, onEarth = onEarth };
+
+    public EarthworkLooks Living(string cut) => cut == null ? this : new(stone, old, mossed, band, foot, coping, joint, rock, rockOld, rockGrey, mark, nodule, turf) { boarded = boarded, face = cut, step = step ?? stone, tread = tread, nose = nose, post = post, roped = roped, hewn = hewn, hewnSides = hewnSides, living = true, onEarth = onEarth };
 
     public EarthworkLooks(string stone, string old, string mossed, string band, string foot, string coping, string joint, string rock, string rockOld, string rockGrey, string mark, string nodule, string turf)
     {

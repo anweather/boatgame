@@ -31,8 +31,14 @@ public sealed class CliffsLater
 
     void All()
     {
-        (rock as ILooksAgain)?.LookAgain();
-        LowWork.For(0, keys.Count, Make);
+        var world = IslandWorld.Current;
+        world.MakingBegins();
+        try
+        {
+            (rock as ILooksAgain)?.LookAgain();
+            LowWork.For(0, keys.Count, Make);
+        }
+        finally { world.MakingEnds(); }
         Afterwards?.Invoke();
         Afterwards = null;
     }

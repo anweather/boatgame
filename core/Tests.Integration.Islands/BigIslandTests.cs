@@ -10,7 +10,8 @@ using UnityEngine;
 [NonParallelizable, Property("Alone", "turns the island plants' and the cliffs' switches and puts its own islands' world in place, which every island fixture reads")]
 public class BigIslandTests
 {
-    const int Jungle = 537591792, Vastest = 534577152;
+    const int Jungle = 537591792;
+    internal const int Vastest = 534577152;
     const float MostHeldMB = 200f;
 
     IslandWorld before;
@@ -34,7 +35,7 @@ public class BigIslandTests
         (IslandPlantsSwitch.On, BrokenCliffsStep.On, BrokenCliffsStep.Folder) = was;
     }
 
-    static string Walls()
+    internal static string Walls()
     {
         for (var d = new DirectoryInfo(TestContext.CurrentContext.TestDirectory); d != null; d = d.Parent)
         {
@@ -44,7 +45,7 @@ public class BigIslandTests
         throw new DirectoryNotFoundException(WallSets.FolderName);
     }
 
-    static IslandPlan Plan(int key)
+    internal static IslandPlan Plan(int key)
     {
         var source = MadeIslands.Use(IslandWorld.Current);
         source.Only = key;

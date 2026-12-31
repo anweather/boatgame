@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { passProgram } from '../sky-bench/lib.mjs';
 import { seenFromSun } from '../kit-bench/lib.mjs';
 
-export const beaches = ['home', 'village', 'coral', 'black', 'valley', 'cay'];
+export const beaches = ['home', 'village', 'coral', 'black', 'valley', 'mouth', 'cay'];
 const ShadowSide = 2048, NearSpan = 22, FarSpan = 170, WetSide = 512, WetTexel = 0.3, WetLongest = 1000;
 const Dries = 75, ShineLasts = 5, DryBy = Dries * 1.35, CellTexels = 4, WetCells = WetSide / CellTexels;
 
@@ -67,6 +67,8 @@ export function compileBeach({ dxc, reflect, out, here, scripts, seaShaders, ref
     const pass = passProgram(readFileSync(file, 'utf8'), name === 'line' ? 1 : 0);
     made(`${name}`.replace('line', 'waterline'), `${pass.text}\n#define ${define}\n${under}`, 'BenchVert', pass.fragment, name === 'reef' ? ['AIR_LOOKS'] : [], dirname(file));
   }
+  const river = passProgram(readFileSync(join(land, 'RiverWater.shader'), 'utf8'), 0);
+  made('river', river.text, river.vertex, river.fragment, ['BENCH_SHADOWS', '_MAIN_LIGHT_SHADOWS'], land);
   const own = join(here, 'beach.hlsl');
   dxc(own, 'vs', 'BenchVert', 'grown.vert.spv', ['-D', 'BENCH_SHADOWS']);
   dxc(own, 'ps', 'BenchFrag', 'grown.frag.spv', ['-D', 'BENCH_SHADOWS']);
@@ -88,12 +90,12 @@ export function beachIn(seq, beach, { sun, eye, forward, afloat, look, under }) 
   }
   seq.texture('white', { dims: 2, width: 1, height: 1, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear', data: new Float32Array([1, 1, 1, 1]) });
   const count = (name) => (name === 'weed' && look ? 0 : beach.globals[`_Bench_${name}`][0]), centre = beach.globals._BenchCentre;
-  for (const name of ['ground', 'grown', 'weed', 'raft', 'soft', 'prints', 'reef']) {
+  for (const name of ['ground', 'grown', 'weed', 'raft', 'soft', 'prints', 'reef', 'river']) {
     for (const part of ['vertices', 'triangles']) {
       rmSync(join(seq.folder, `${name}-${part}.bin`), { force: true });
       linkSync(join(beach.folder, `${name}-${part}.bin`), join(seq.folder, `${name}-${part}.bin`));
     }
-    if (count(name)) seq.lines.push(`mesh ${name} ${name}-vertices.bin ${name}-triangles.bin`);
+    if (count(name)) seq.lines.push(`mesh ${name} ${name}-vertices.bin ${name}-triangles.bin${name === 'river' ? ' 3,4,4,4' : ''}`);
   }
   const middle = (span, ahead) => [eye[0] + forward[0] * ahead, Math.min(eye[1], 6), eye[2] + forward[2] * ahead].map((x) => [x - span, x + span]);
   const map = (span, ahead) => {
@@ -152,6 +154,11 @@ export function beachIn(seq, beach, { sun, eye, forward, afloat, look, under }) 
     },
     smoke(reflects, g, into, deep, under) {
       if (beach.place === 'cay') seq.step('smoke.vert.spv', 'smoke', reflects.smoke, { globals: g, outputs: [into], depth: deep, draw: { mesh: 'soft', count: 6 }, images: { _BenchUnder: under } });
+    },
+    river(reflects, g, into, deep, images, cam) {
+      if (!count('river')) return;
+      const view = [0, 1, 2].flatMap((c) => [cam.right[c], cam.up[c], -cam.forward[c], 0]).concat([0, 0, 0, 1]);
+      seq.step('river.vert.spv', 'river', reflects.river, { globals: { ...g, unity_ObjectToWorld: moved, unity_MatrixV: view, _RiverClock: 30, _GlintLess: 0, _SunDirection: [...sun, 0] }, outputs: [into], depth: deep, draw: { mesh: 'river', count: count('river') }, images: { ...shadows, ...images }, mix: true });
     },
     prints(reflects, g, into, deep, under) {
       if (count('prints')) seq.step('prints.vert.spv', 'prints', reflects.prints, { globals: { ...g, unity_ObjectToWorld: still, _PrintNow: 1, _PrintLife: 300, _PrintFades: 60, _PrintWashes: 1.2 }, outputs: [into], depth: deep, draw: { mesh: 'prints', count: count('prints') }, images: { _BenchUnder: under } });

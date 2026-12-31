@@ -78,7 +78,7 @@ public sealed class StreetGraph
     readonly List<float> heights = new();
     readonly HashSet<int> climbing = new();
     readonly List<(Vector2 at, float y)> floors;
-    public const float StepsAcross = 0.3f, AtAnEnd = 1.3f, ALedgeApart = 6f, FloorWithin = 7f, OneLedge = 0.6f, Climbs = 0.2f, ClimbsEvery = 0.6f, StairMeets = 2.2f;
+    public const float StepsAcross = 0.3f, AtAnEnd = 1.3f, Gentle = 0.1f, ALedgeApart = 6f, FloorWithin = 7f, OneLedge = 0.6f, Climbs = 0.2f, ClimbsEvery = 0.6f, StairMeets = 2.2f;
 
     public StreetGraph(TalkTown town, TalkSettings settings)
     {
@@ -208,7 +208,7 @@ public sealed class StreetGraph
                 {
                     if (part[b] != main) continue;
                     float e = (nodes[a] - nodes[b]).magnitude;
-                    if (e < s.apartJoinMetres && Up(a, b) is var up && up > StepsAcross) e += up * ALedgeApart;
+                    if (e < s.apartJoinMetres && Up(a, b) is var up && up > Mathf.Max(StepsAcross, e * Gentle)) e += up * ALedgeApart;
                     if (e < d)
                     {
                         d = e;

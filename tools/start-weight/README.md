@@ -6,6 +6,9 @@ dotnet tools/start-weight/build/startweight.dll 1                       # world 
 dotnet tools/start-weight/build/startweight.dll 1 walk -river-to-follow # and who holds it; any of the game's switches
 dotnet tools/start-weight/build/startweight.dll 1 deep island 534577152 # one made island by its key, four names deep
 dotnet tools/start-weight/build/startweight.dll 1 walk castle -castle-town  # the castle town's island and what it holds
+dotnet tools/start-weight/build/startweight.dll 1 walk near             # the near village's island and its village
+dotnet tools/start-weight/build/startweight.dll 1 walk stands island 534577152  # what is left of it once Unity has its meshes; with castle, near and home too
+dotnet tools/start-weight/build/startweight.dll 1 voyage                # three hours past twelve islands and home again, weighed each half hour: 6 to 8 minutes
 ```
 
 - From the repository's root. Half a minute. Everything new is on (`-all-new`), as a player has it.
@@ -15,6 +18,10 @@ dotnet tools/start-weight/build/startweight.dll 1 walk castle -castle-town  # th
   bench's (`-bench-memory`, `-bench-heap`).
 - **What it cannot see:** what the worker threads keep for themselves (`[ThreadStatic]`): the test below weighs that.
 - The great storm's line is only for a world whose great storm has begun.
+- `stands` lets go of what the raising steps let go once Unity has it, and `voyage` stands and lets go every island by the game's own distances
+  (`core/Tests.Integration.Starts/VoyageHeld.cs`: when a raising step lets go of something more, say it there too).
+- `MountainGround+Built.grid`, 7 MB, is made by the weighing itself: asking a class for what it holds starts it.
+- **The check that a voyage leaves nothing behind:** `VoyageHeldTests` (long), twice round three islands.
 - **The check that a start stays small:** `dotnet test core/Tests.Integration.Starts --filter FullyQualifiedName~StartHeld`.
 - **On the player's own kind of collector** (Mono with Boehm's, `apt-get install mono-runtime-boehm`): compile the same files with the define `MONO` for
   `netstandard2.1` and run them by `mono-boehm`; how it went: `docs/research/speed/memory-at-start/README.md`.

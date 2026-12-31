@@ -637,6 +637,7 @@ Talk/SpokenBook.cs
 Talk/SpokenLine.cs
 Talk/Tales.cs
 Talk/TalkRound.cs
+Talk/TalkRoundByTheFire.cs
 Talk/TalkSent.cs
 Talk/TalkWords.cs
 Talk/Talker.cs

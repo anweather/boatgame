@@ -15,7 +15,7 @@ public sealed class FreshCorner
 public sealed class SideStreets
 {
     public const float EndSees = 58f, CornerRound = 4.2f, EvenWithin = 0.5f, PastTheEdge = 0.4f, OneStep = 0.7f, SteepestStair = 0.78f, OverTheRim = 1.2f, LedOn = 22f;
-    public const string ToTheFields = "out to the fields", HallSeen = "view of the hall";
+    public const string ToTheFields = "out to the fields", HallSeen = "view of the hall", GoesOn = "goes on to the next street";
     public static readonly string[] CornerReasons = { "tree", "bench", "shop", "shrine", "well" };
 
     StreetsRecipe Asked => level.Recipe.streets;
@@ -31,6 +31,7 @@ public sealed class SideStreets
     public readonly Levelled level;
     public readonly List<FreshCorner> corners = new();
     public readonly List<(Vector2 at, string reason)> ends = new();
+    public readonly int leftOut;
     int lanes;
 
     public SideStreets(Levelled level)
@@ -42,6 +43,7 @@ public sealed class SideStreets
         if (!grid) Crossed();
         JoinedUp();
         if (!grid) LooseEnds();
+        leftOut = StreetsLeftOut.All(level);
         EndsHeld();
         Corners();
         Reasons();
@@ -138,18 +140,19 @@ public sealed class SideStreets
                 float least = float.MaxValue;
                 Vector2 to = default;
                 float y = 0f;
+                bool ontoAStair = false;
                 for (int turn = -10; turn <= 10; turn++)
                 {
                     float a = turn * 10f * Mathf.Deg2Rad;
                     var way = new Vector2(on.x * Mathf.Cos(a) - on.y * Mathf.Sin(a), on.x * Mathf.Sin(a) + on.y * Mathf.Cos(a));
                     if (!Hit(w, end, way, EndSees, out var at, out float high, out var other)) continue;
-                    float far = (at - end).magnitude, climbs = Mathf.Abs(high - w.line[k].y) / Mathf.Max(1f, far), cost = far * (1f + Mathf.Abs(turn) * 0.09f) * (1f + climbs * 3f);
+                    float far = (at - end).magnitude, climbs = Mathf.Abs(high - w.line[k].y) / Mathf.Max(1f, far), cost = far * (1f + Mathf.Abs(turn) * 0.09f) * (1f + climbs * 3f) * StairLandings.Slanted(level, other, at, way);
                     if (climbs > Steepest || cost >= least || !level.OnBoards && climbs > StairsFrom && climbs * far > (far - Aslant.Over(other, at, way, LaneHalf)) * SteepestStair || !Clear(end, at, w, other)) continue;
-                    (least, to, y) = (cost, at, high);
+                    (least, to, y, ontoAStair) = (cost, at, high, StairLandings.Climbing(level, other, at));
                 }
                 if (least == float.MaxValue) continue;
-                var more = Lane(end, w.line[k].y, to, y, "goes on to the next street");
-                more.half = Mathf.Min(w.half, (to - end).magnitude > 30f ? LaneHalf : w.half);
+                var more = Lane(end, w.line[k].y, to, y, GoesOn);
+                more.half = Mathf.Min(w.half, ontoAStair || (to - end).magnitude > 30f ? LaneHalf : w.half);
                 more.kind = more.half > 1.5f && Mathf.Abs(y - w.line[k].y) / (to - end).magnitude < 0.1f ? CityStreetKind.Street : CityStreetKind.Lane;
                 more.rank = more.kind == CityStreetKind.Lane ? RoadRank.Lane : w.rank;
                 level.ways.Add(more);

@@ -55,6 +55,7 @@ public sealed partial class BrokenCliffs
         if (layers?.masses != null) WedgeInMasses(Joined(looks), surely);
         else WedgeHollows(Joined(looks), surely, new());
         doubted = null;
+        ForgetLowest();
         LetNearGo();
     }
 

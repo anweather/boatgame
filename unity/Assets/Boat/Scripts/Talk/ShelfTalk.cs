@@ -47,8 +47,9 @@ public sealed class ShelfTalk
         Hearer to = null;
         int says = -1;
         bool theirs = false;
-        foreach (var h in hearers)
+        for (int nth = 0; nth < hearers.Count; nth++)
         {
+            var h = hearers[nth];
             int who = Sitting(stands, h, -1);
             if (who < 0) continue;
             bool carried = Wall.CarriedBy != null && Wall.CarriedBy(h.id, number);
@@ -76,8 +77,9 @@ public sealed class ShelfTalk
     {
         if (Wall.At == null || Wall.Lacks?.Invoke(day, hour) is not (>= 0 and var lacks)) return false;
         var wall = Wall.At();
-        foreach (var h in hearers)
+        for (int nth = 0; nth < hearers.Count; nth++)
         {
+            var h = hearers[nth];
             if ((h.at - wall).magnitude > NearTheWall || near.GrownNearest(h, stands, settings.callMetres) is not (>= 0 and var says) || (stands[says].at - wall).magnitude > NearTheWall) continue;
             sent.Add(new TalkSent(says, h.id, (int)TalkKind.WondersAtTheWall, lacks, true, now));
             Wall.Wondered?.Invoke(day);

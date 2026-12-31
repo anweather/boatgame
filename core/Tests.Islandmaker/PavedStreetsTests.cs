@@ -207,4 +207,19 @@ public class PavedStreetsTests
 
     [Test]
     public void TheFiveCitiesOfStoneAndBoneHavePavingOfTheirOwn() => CollectionAssert.AreEquivalent(new[] { "chalk", "cone", "bone", "cliff", "grid" }, CityThemes.All.Where(t => PavedStreets.PavingOf(new CityPlan { theme = t }) != null).Select(t => t.id).ToArray());
+
+    [Test]
+    public void ThePavingOfAStairLiesLevelOnItsLandingsFromEdgeToEdge()
+    {
+        var plan = new CityPlan { theme = CityThemes.All.First(t => t.id == "chalk"), name = "a stair", market = new Vector2(500f, 500f), marketRadius = 18f, quay = new Vector2(0f, -520f), seaward = Vector2.down, quayEnd = new Vector2(0f, -540f) };
+        var stair = Street("the stair", RoadRank.Major, 2.6f, false, new Vector3(0f, 20f, 0f), new Vector3(0f, 26f, 10f), new Vector3(0f, 26f, 13f), new Vector3(0f, 32f, 23f));
+        stair.level = true;
+        plan.streets.Add(stair);
+        var laid = new PavedStreets(plan, p => 10f, new (Vector2, Vector2, float, float)[0], new (Vector2, Vector2)[0]);
+        foreach (float z in new[] { 10.3f, 11f, 11.5f, 12f, 12.7f })
+        {
+            Assert.That(laid.Top(new Vector2(0f, z), out float y), Is.True);
+            Assert.That(y, Is.EqualTo(26f + CityPaving.Above).Within(0.03f), $"at {z}");
+        }
+    }
 }

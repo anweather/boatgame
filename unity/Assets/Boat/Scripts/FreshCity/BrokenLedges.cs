@@ -1,16 +1,17 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The edges of what people cut level in a face of rock (#1794, brief 630): a gallery, a stair and a house's floor keep their own ground, and past it the rock falls away over a rounded lip and climbs behind from a foot of broken stone, more here and less there, so no edge is a straight drop that the ground's grid would draw as a row of even teeth. Nearest what is kept decides: where two lie close over each other the drop is half way between them. Then every such face is leant as far as its room lets it, for a sheer one is drawn in even pleats, and juts here and there. With that the rock holds itself, and the straight walls laid along the cuts are taken away; a square, which is built, keeps its own.
+// The edges of what people cut level in a face of rock (#1794, brief 630): a gallery, a stair and a house's floor keep their own ground, and past it the rock falls away, more steeply here and less there, and climbs behind from a foot of broken stone. A way's edge is a line of its own (LedgeLine), and the ground's corners nearest to it are moved onto it when it is drawn. Nearest what is kept decides: where two lie close over each other the drop is half way between them. Then every such face is leant as far as its room lets it, for a sheer one is drawn in even pleats, and juts here and there. With that the rock holds itself, and the straight walls laid along the cuts are taken away; a square, which is built, keeps its own.
 public sealed class BrokenLedges
 {
-    public const float Keeps = 0.5f, HouseKeeps = 0.6f, CourtKeeps = 1.2f, WallKeeps = 1.1f, Reach = 4f, Falls = 0.28f, Climbs = 0.75f, Bends = 2.3f, Uneven = 0.55f, Wide = 3.7f, Small = 1.3f, SmallShare = 0.4f, Juts = 0.45f, Lip = 0.6f, ShelfMost = 1.6f, ShelfRough = 0.35f, ShelfFine = 1.3f, SteepMost = 5f;
+    public const float Keeps = LedgeLine.Lip, HouseKeeps = 0.6f, CourtKeeps = 1.2f, WallKeeps = 1.1f, Reach = 4f, Falls = 3.4f, Climbs = 0.75f, Bends = 2.3f, Uneven = 0.55f, Wide = 3.7f, Small = 1.3f, SmallShare = 0.4f, Juts = 0.45f, SteepMost = 5f;
     public const int Leans = 14;
     const int Salt = 630;
 
     readonly Levelled level;
     readonly LandField ground;
     readonly int[] nearest;
+    readonly float[] past;
 
     public BrokenLedges(Levelled level, List<FreshPlot> plots)
     {
@@ -18,6 +19,8 @@ public sealed class BrokenLedges
         ground = level.ground;
         nearest = new int[ground.v.Length];
         System.Array.Fill(nearest, -1);
+        past = new float[nearest.Length];
+        System.Array.Fill(past, Reach);
         Kept(plots);
         Spread(1);
         Spread(-1);
@@ -30,7 +33,6 @@ public sealed class BrokenLedges
 
     void Kept(List<FreshPlot> plots)
     {
-        foreach (var w in level.ways) Kept(w);
         foreach (var p in plots) Kept(p);
         foreach (var r in level.runs)
             if (OfASquare(r))
@@ -40,6 +42,7 @@ public sealed class BrokenLedges
                 if (c.Off(ground.At(o)) < CourtKeeps) nearest[o] = o;
         foreach (var c in level.corners)
             Kept(c.at, c.radius + CourtKeeps);
+        Edged();
     }
 
     bool OfASquare(EarthRun r) => level.courts.Exists(c => r.line.TrueForAll(q => c.Reaches(new Vector2(q.x, q.z), c.ring + CourtKeeps)));
@@ -56,13 +59,28 @@ public sealed class BrokenLedges
             if (box.Off(ground.At(o)) < HouseKeeps) nearest[o] = o;
     }
 
-    void Kept(FreshWay w)
+    void Edged()
     {
-        for (int k = 1; k < w.line.Count; k++)
+        var by = new Dictionary<int, (float y, bool walked, bool onto)>();
+        foreach (var w in level.ways)
+            for (int k = 1; k < w.line.Count; k++) Edged(by, w, k);
+        foreach (var (o, at) in by)
         {
-            Vector2 a = w.Flat(k - 1), b = w.Flat(k);
-            foreach (int o in level.Round((a + b) * 0.5f, (b - a).magnitude * 0.5f + w.half + Keeps))
-                if (FreshLines.Off(ground.At(o), a, b) < w.half + Keeps) nearest[o] = o;
+            if (nearest[o] == o || !at.onto) continue;
+            nearest[o] = o;
+            if (!at.walked) ground.v[o] = at.y;
+        }
+    }
+
+    void Edged(Dictionary<int, (float y, bool walked, bool onto)> by, FreshWay w, int k)
+    {
+        Vector2 a = w.Flat(k - 1), b = w.Flat(k);
+        foreach (int o in level.Round((a + b) * 0.5f, (b - a).magnitude * 0.5f + w.half + LedgeLine.Most + Reach))
+        {
+            float off = LedgeLine.Off(a, b - a, w.half, ground.At(o), out var away, out float t);
+            if (off >= past[o]) continue;
+            past[o] = off;
+            by[o] = (Mathf.Lerp(w.line[k - 1].y, w.line[k].y, t), FreshLines.Off(ground.At(o), a, b) <= w.half, off <= LedgeLine.Reaches(away, ground.cell));
         }
     }
 
@@ -95,14 +113,16 @@ public sealed class BrokenLedges
         {
             int from = nearest[o];
             if (from < 0 || from == o || level.before.v[o] < Levelled.Shows) continue;
-            float past = Past(o), y = ground.v[from];
-            ground.v[o] = Mathf.Clamp(ground.v[o], y - past * Falls, y + past * Climbs);
+            float y = ground.v[from];
+            ground.v[o] = Mathf.Clamp(ground.v[o], y - Fallen(o), y + Climbed(o));
         }
     }
 
-    float Shelf(int o) => ShelfMost * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-ShelfRough, ShelfRough, Rough(ground.At(o) * ShelfFine)));
+    float Out(int o) => Mathf.Min(Off(o, nearest[o]), Mathf.Max(0f, past[o]));
 
-    float Past(int o) => Mathf.Pow(Mathf.Max(0f, Off(o, nearest[o]) - Shelf(o)) * (1f + Uneven * Rough(ground.At(o))), Bends);
+    float Fallen(int o) => Out(o) * Falls * (1f + Uneven * Rough(ground.At(o)));
+
+    float Climbed(int o) => Mathf.Pow(Off(o, nearest[o]) * (1f + Uneven * Rough(ground.At(o))), Bends) * Climbs;
 
     void Leant()
     {
@@ -117,7 +137,7 @@ public sealed class BrokenLedges
         }
         for (int k = 0; k < to.Length; k++) to[k] = Mathf.Min(Steep(face[k]), SteepMost) * Rough(ground.At(face[k]) + Vector2.one * Salt) * Juts * Mathf.Clamp01(Off(face[k], nearest[face[k]]) - ground.cell);
         for (int k = 0; k < to.Length; k++)
-            if (face[k] is var o) ground.v[o] = Mathf.Max(ground.v[o] + to[k], Off(o, nearest[o]) < Shelf(o) + Lip ? ground.v[nearest[o]] - Past(o) * Falls : float.MinValue);
+            if (face[k] is var o) ground.v[o] = ground.v[o] + to[k];
     }
 
     float Round(int o)
