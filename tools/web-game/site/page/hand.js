@@ -389,7 +389,11 @@ export class Hand {
     if (!(far > job.least - 0.3)) Object.assign(job, { least: far, gained: job.for });
     this.rows = !v.tied && !close ? [1, Math.round(heading * 10), 100] : false;
     job.rests = (close || v.aground()) && job.for > 3 ? (job.rests ?? 0) + dt : 0;
-    if (job.rests > 1.5) this.sit(), v.moors(), this.happens('there');
+    if (job.rests <= 1.5) return;
+    this.sit();
+    if (far > 4.6 && job.to !== 'cay') v.comesIn(true);
+    else v.moors();
+    this.happens('there');
   }
 
   planks(at) {

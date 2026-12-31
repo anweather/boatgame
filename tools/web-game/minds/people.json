@@ -1,13 +1,18 @@
 {
   "words": [
-    {"id": "zers", "to": "widow", "button": "It is Zer's, from home.", "is": "that the old amber lantern was hung by Zer, who lives at home", "grants": "name", "if": "at caps"},
-    {"id": "kept", "to": "zer", "button": "A widow keeps it alight.", "is": "that a widow at the caps has kept the old amber lantern alight all these years", "grants": "amber"},
-    {"id": "burns", "to": "zer", "button": "It still burns.", "is": "that the old amber lantern still burns", "grants": "amber"},
-    {"id": "second", "to": "zer", "button": "Another hangs beside it now.", "is": "that there is a lantern beside the old amber one now", "grants": "second"}
+    {"id": "zers", "to": "widow", "button": "It is Zer's, from home.", "is": "that the old amber lantern was hung by Zer, who lives at home", "grants": "name", "typed": "\\bzer"},
+    {"id": "kept", "to": "zer", "button": "A widow keeps it alight.", "is": "that a widow at the caps has kept the old amber lantern alight all these years", "grants": "amber", "typed": "widow|kept|keeps|looks? after|all these years"},
+    {"id": "burns", "to": "zer", "button": "It still burns.", "is": "that the old amber lantern still burns", "grants": "amber", "typed": "burn|still|hangs|alight|glow|saw it"},
+    {"id": "second", "to": "zer", "button": "Another hangs beside it now.", "is": "that there is a lantern beside the old amber one now", "grants": "second", "after": "amber", "typed": "another|second|two of|hung (a|one)|new one|beside it"},
+    {"id": "foot", "to": "pilot", "button": "It is Loth's foot, from home.", "is": "that the notches on the sounding pole are the feet of Loth, who builds boats at home and cut it", "grants": "foot", "typed": "loth"},
+    {"id": "used", "to": "loth", "button": "The pilot sounds with your pole.", "is": "that the pilot at the caps sounds the water with the pole Loth cut", "grants": "pole", "typed": "pilot|sounds?|your pole|still used|notch"},
+    {"id": "seen", "to": "blower", "button": "The pilot steers by your fire.", "is": "that the pilot at the caps steers boats at night by the small red fire on the mountain", "grants": "seen", "typed": "pilot|steers?|by night|at night|sees? (it|your)|looks? for"},
+    {"id": "level", "to": "loth", "button": "A bubble climbs to the high end.", "is": "that a glass-blower on the mountain has a long glass whose bubble always climbs to the high end", "grants": "level", "typed": "bubble|glass|level"}
   ],
   "people": [
     {
       "id": "rar",
+      "called": "singer|man who sings|fisherman",
       "about": "Rar, who fishes and sings, by the water at the dock with a basket",
       "n": 14,
       "name": "Rar",
@@ -85,11 +90,11 @@
         },
         "mountain": {"ask": "What smokes out there?", "hears": "smok(e|es|ing)|mountain|volcano", "say": "The Smoking Mountain. Glass people. Point, and I go.", "shows": "point mountain", "not": "at mountain"},
         "niloth": {"ask": "Who is Niloth?", "if": "heard niloth", "hears": "niloth|wife|married|waits?|waiting", "say": ["My wife. She hears the wind turn before it does.", "She walks off when I sing. Always for a good reason."]},
-        "whom": {"ask": "Whom is it for?", "if": "did light", "hears": "whom|who is it for|for whom|who for", "say": ["Somebody small. ...Pull, and breathe.", "Ask me when the basket holds fish."], "shows": "look home"},
+        "whom": {"ask": "Whom is it for?", "if": "heard hang", "hears": "whom|who (is|was) (it|that|this|the \\w+) for|who for|who (do|did) you \\w+.* for|light for|child|baby|waiting for|not here yet", "say": ["Somebody small. ...Pull, and breathe.", "Ask me when the basket holds fish."], "shows": "look home"},
         "amber": {
           "ask": "Whose is the amber one?",
           "if": "at caps",
-          "hears": "amber|old lantern|old one",
+          "hears": "amber|old lantern|old one|zer'?s",
           "say": [{"if": "knows zers", "say": "Zer's? Our Zer? She never said a word."}, "Not mine. That one hung here before I could sing."],
           "shows": "look amber"
         },
@@ -139,6 +144,19 @@
         "helped": ["Help? Take the other end of whatever I hold.", "Stay in earshot. That is the help."],
         "small": {"name": "Good name. I shall need a fish to rhyme it with.", "thanks": "Pull, and breathe. That is thanks enough.", "praise": "You say that before the third line. Wait.", "sad": "Then row. It goes out at the elbows.", "how": "Dry on one side. The other is catching up.", "sorry": "It is only water. Or it was only a verse."},
         "heard": ["That nearly rhymes.", "I can use that, in the fifth line."],
+        "of": {"zer": "She hears the wrong notes. She stays anyway.", "loth": "She pushes us off. Her back is wet from it.", "kas": "He fell out of a tree. It is a verse.", "widow": "She said I was a brave bird. I am keeping that.", "pilot": "He never asks me to sing. Or not to.", "blower": "Fire in a pipe. I have a verse half made."},
+        "clever": {
+          "me": [{"if": "did verse", "say": "You stayed to the last line. Nobody does."}, {"if": "did raft", "say": "You gave me the second place. I know you."}, "You came out of the sea. So does breakfast."],
+          "think": ["I think in verses. This one is not finished.", "I like most things better wet."],
+          "when": ["Between two verses. I lose count there.", "Ask the tide. It is late too."],
+          "where": ["Further out than my song goes.", "Behind the next wave. There is always one."],
+          "how": ["Pull, and breathe. Most things go like that.", "From the elbows. The rest comes along."],
+          "which": ["The one with more pull in it.", "Both. Then I need not rhyme."],
+          "yes": ["That would make a good line. If it is true.", "Ask me at the oar. There I say yes to all."],
+          "fear": ["Of the quiet. So I sing.", "Of the last line. It is nearly there."],
+          "love": [{"if": "heard niloth", "say": "Niloth walks off when I sing. She stays in sight."}, "Somebody waits for me. She says she does not."],
+          "what": ["I know what it rhymes with. Not what it is."]
+        },
         "shrug": ["That I do not know. I only know how it rhymes.", "No idea. Ask me something wet."],
         "machine": "Yes. A computer plays me. And pull.",
         "sits": ["Good. From the front, then. Pull, and breathe."]
@@ -146,6 +164,7 @@
     },
     {
       "id": "zer",
+      "called": "old (woman|lady)( on the dock| at home)?",
       "about": "Zer, old, sharp of hearing, sits on the last plank of the dock (she)",
       "n": 20,
       "name": "Zer",
@@ -227,6 +246,19 @@
         "helped": ["I have what I need. You may sit, it costs nothing.", "Bring nothing. Come back in, that is enough."],
         "small": {"name": "I had you by the left boot. Now by that too.", "thanks": "Sit straight, that will do.", "praise": "It is usually there. One forgets to look.", "sad": "Then sit until it is dark. It gets smaller.", "how": "Old, thank you. It does not hurt.", "sorry": "Lose slower next time. It is more polite."},
         "heard": ["So it is.", "I heard that the first time. Go on."],
+        "of": {"loth": "She says soon. I never ask when.", "kas": "Up a tree. He thinks nobody hears him climb.", "niloth": "She sits well. She has something to sit for.", "rar": "One always knows where he is.", "widow": [{"if": "did amber", "say": "She kept it. I would have let it go out."}, "There are people over there. I met one. Once."], "pilot": "A man on a pier. Every place has one."},
+        "clever": {
+          "me": [{"if": "did company", "say": "You sat, and were quiet. I remember that."}, "Left boot first. One needs no more than that."],
+          "think": ["I think so when they have gone. Not before.", "I like a sound that stops by itself."],
+          "when": ["After supper. Everything is after supper.", "Before my time, or just after it."],
+          "where": ["Where it splashes least. Listen."],
+          "how": ["Quietly. It takes longer, and it is over sooner."],
+          "which": ["The left one. You have been favouring it."],
+          "yes": ["I heard you. I am thinking whether to have heard you.", "It is so on some evenings."],
+          "fear": ["Of three. ...Never mind. It was four."],
+          "love": ["Fifty years. He begins, I end."],
+          "what": ["I hear it. I do not always look."]
+        },
         "shrug": ["I did not hear that. I hear everything.", "Ask the weather. It answers slower."],
         "machine": "Yes. A computer plays me. My husband too.",
         "sits": [""]
@@ -234,6 +266,7 @@
     },
     {
       "id": "kas",
+      "called": "man (in|up) the tree|man with the hat",
       "about": "Kas, who grows breadfruit and climbs, by the long mast above the beach",
       "n": 2,
       "name": "Kas",
@@ -299,6 +332,19 @@
         "helped": ["Up here everything comes down by itself. But stay.", "Hold my hat? No. I nearly need it."],
         "small": {"name": "I shall shout it down from up there.", "thanks": "Nearly nothing. It was nearly nothing.", "praise": "You should see it from up there. Not today.", "sad": "Go up something. It looks smaller from there.", "how": "Upright. Both feet. You can see for yourself.", "sorry": "Nothing fell. Nearly nothing."},
         "heard": ["From up there one sees that, yes.", "That is so. Nearly so."],
+        "of": {"loth": "I owe her a morning. She mended my ladder.", "zer": "She hears me climb. Nearly every time.", "niloth": "She told me the wind. And then it was so.", "rar": "You hear him from up there. You hear him everywhere.", "pilot": "A pale dot on a pier over there. Never moves.", "widow": "There is a glow there at night. Somebody sees to it.", "blower": "Smoke, and a red speck under it. That I can see."},
+        "clever": {
+          "me": [{"if": "did look", "say": "You looked where I pointed. Not at the finger!"}, "I saw you before you saw me. Nearly before."],
+          "think": ["From up there I would say yes. Down here, nearly.", "I like whatever has a top."],
+          "when": ["At first light. I shall shout.", "Nearly now."],
+          "where": ["Over there. No, there. Behind the thing in front."],
+          "how": ["Up. And then do not look at your feet.", "One branch, then the next. Then there is none."],
+          "which": ["The higher one!"],
+          "yes": ["I nearly saw it. So, nearly yes.", "Yes! No. Yes, from the side."],
+          "fear": ["Of coming down. No, I do that very well."],
+          "love": ["Nel. She will not watch me climb."],
+          "what": ["From up there it was small and brown."]
+        },
         "shrug": ["From up there I might have known.", "I nearly know that."],
         "machine": "Yes. A computer plays me. I still never fell.",
         "sits": ["Here. Hand flat. That is last summer."]
@@ -306,6 +352,7 @@
     },
     {
       "id": "niloth",
+      "called": "woman with the nets?|rar.s wife",
       "about": "Niloth, who dries nets, on the dock; married to Rar (she)",
       "n": 15,
       "name": "Niloth",
@@ -364,6 +411,19 @@
         "helped": ["Fetch nothing. Stand where the wind comes from.", "No, thank you. I am nearly asleep, that takes care."],
         "small": {"name": "I will keep it. I keep things slowly.", "thanks": "Yes. ...That was all.", "praise": "It is. One should not talk over it.", "sad": "Sit. The wind takes some of it.", "how": "Slow today. It suits me.", "sorry": "It has blown away already."},
         "heard": ["Yes. Slowly, yes.", "That is how it is, upwind."],
+        "of": {"loth": "She thanks nobody. She hands you the next plank.", "zer": "Zer hears more than I do. Sit with her.", "kas": "He came down fast once. He says on purpose.", "widow": "There is a glow over there. Somebody must sit by it.", "pilot": "I do not know him. Rar says he stands well.", "blower": "When the wind is from there, one smells the fire."},
+        "clever": {
+          "me": [{"if": "did quiet", "say": "You sat still. I nearly forgot you. That is praise."}, "You are the one the wind brought. I noticed."],
+          "think": ["I think it over. That is why I sit.", "I like it when it has stopped."],
+          "when": ["When the wind turns. I shall wake up for it."],
+          "where": ["Downwind. Most things end up there."],
+          "how": ["Slowly. There is no other way that I know."],
+          "which": ["The one nearer to where I sit."],
+          "yes": ["Yes, I think. Ask me again when I am awake.", "It feels like yes. It is that sort of day."],
+          "fear": ["That it blows while they are out."],
+          "love": ["He cannot sing. I am always in earshot."],
+          "what": ["It will drift by again. Then I shall look."]
+        },
         "shrug": ["I would have to think. Then I would be asleep.", "Zer hears more than I do. Zer is at the end."],
         "machine": "Yes. A computer plays me. Slowly.",
         "sits": [""]
@@ -371,6 +431,7 @@
     },
     {
       "id": "widow",
+      "called": "(old )?(woman|lady) (with|by|under|at) the (lanterns?|line|lamps?)|lantern (woman|lady)",
       "about": "the widow, who looks after the lantern line at the landing of the caps (she)",
       "town": "cap-landing",
       "look": {"b": "cap-elder", "cloth": [147, 128, 156]},
@@ -426,7 +487,7 @@
           "learns": "kept"
         },
         "zer": {
-          "ask": "How is Zer burning?",
+          "ask": "How is the amber one now?",
           "if": "did name",
           "hears": "zer|amber|old one",
           "say": ["Zer is burning well. Tell her it never went out.", "It leans toward the water. Now I know why."],
@@ -470,10 +531,328 @@
         "helped": ["Two arms more. That would be four. Yes.", "Stand there. They like somebody to hang for."],
         "small": {"name": "I shall say it to the lanterns. They forget nothing.", "thanks": "Do not. I would not know where to put it.", "praise": "They do it themselves. I only wipe.", "sad": "Stand under one a while. They do not ask.", "how": "Awake. That is already a good deal, by day.", "sorry": "It came up again. They all come up again."},
         "heard": ["I shall tell the lanterns.", "They heard you. They lean a little."],
+        "of": {"pilot": "He stands on this side, and that is company.", "zer": [{"if": "did name", "say": "It leans toward her. I had not understood."}, "I do not know the name. Say it to them."], "rar": "I heard him over the water. A very brave bird.", "blower": "There is a red one over there. Somebody never sleeps.", "loth": "Somebody over the water. They all are."},
+        "clever": {
+          "me": [{"if": "did post", "say": "You held on, and I had time. I remember arms."}, "You came in under them. They noticed."],
+          "think": ["One thinks it, and then it is evening.", "I like the dim ones. They try."],
+          "when": ["At dusk. It is always at dusk.", "When the last one has caught."],
+          "where": ["Under the glow, or a little beside it."],
+          "how": ["With a dry cloth, and slowly.", "One arm for this, one for that. Then I am out."],
+          "which": ["The one that leans."],
+          "yes": ["The amber one flickered. I take that for a yes.", "So one hears. Down here one hears a good deal."],
+          "fear": ["Of a night when none of them catches."],
+          "love": ["Somebody's glow. One does not say whose."],
+          "what": ["I would have to hold it up to one of them."]
+        },
         "shrug": ["The lanterns do not say. I do not ask.", "One hears things. I hear mostly wicks."],
         "machine": "Yes. A computer plays me, and that is said straight.",
         "sits": [""]
       }
+    },
+    {
+      "id": "loth",
+      "called": "boat ?(builder|wright)|woman (with|at) the (cord|crutches|boats?)",
+      "about": "Loth, who builds the boats, at the two crutches by the dock (she)",
+      "n": 17,
+      "name": "Loth",
+      "place": "home",
+      "tier": "main",
+      "labels": {"haul cord": "Hold the end of her cord", "haul mast": "Fetch the mast, one end each", "sit": "Sit down by her"},
+      "wants": [
+        {
+          "id": "cord",
+          "kind": "held",
+          "thing": "cord",
+          "place": "home",
+          "why": "A cord has two ends. There is one of me.",
+          "shows": "look cord",
+          "shown": "Eleven of my feet. ...Or twelve. It slips.",
+          "asks": "Hold that end. Now be a post.",
+          "thanks": "Eleven and a thumb. You stood well.",
+          "after": "That peg is you. I measure from it."
+        },
+        {
+          "id": "mast",
+          "kind": "raised",
+          "place": "home",
+          "why": "A boat begins with something that lies still.",
+          "shows": "look mast",
+          "shown": "That one lies up there. It should lie here.",
+          "asks": "The long one. Down to these two. One end each.",
+          "thanks": "There. That will carry.",
+          "after": "It dries straight. I asked it to."
+        },
+        {
+          "id": "pole",
+          "kind": "told",
+          "word": "used",
+          "place": "home",
+          "why": "One makes a thing, and then it is gone.",
+          "learns": {"shown": "foot"},
+          "shows": "look caps",
+          "shown": "I cut a pole for the caps once. In my feet.",
+          "asks": "If you meet my pole over there, say how it stands.",
+          "thanks": "It works. Good. Wood likes to be asked.",
+          "after": "My feet are over there. I am here. Odd."
+        },
+        {
+          "id": "level",
+          "kind": "told",
+          "word": "level",
+          "place": "home",
+          "why": "I lie on my belly and squint. Sukir laughs.",
+          "shows": "look crutches",
+          "shown": "One of these is higher. Which, I cannot see.",
+          "asks": "Somebody must know how one sees what is level.",
+          "thanks": "A bubble that climbs. Then my belly can stay dry.",
+          "after": "This one was high. By a finger. I knew it."
+        }
+      ],
+      "topics": {
+        "pole": {"ask": "Where do your things go?", "not": "did pole", "hears": "pole|notch|sell|sold|trade|caps", "say": ["A pole went to the caps. Notched, one each foot. Mine.", "One went out as a pole. Nobody wrote back."], "shows": "look caps", "learns": "foot"},
+        "boat": {"ask": "What will it be?", "hears": "boats?|build|building|ship|hull|will it be|making|make", "say": ["A boat. It does not know yet.", "Longer than the last. Wood does not hurry."], "shows": "look crutches"},
+        "kas": {"ask": "What does Kas owe you?", "if": "heard kas", "hears": "kas|owes?|ladder", "say": ["A morning's carrying. He knows which.", "It was his tree. So I wait. A little."], "shows": "point kas"},
+        "sand": {"ask": "What was that in the sand?", "if": "did cord", "hears": "sand|draw|drew|drawing|knees?", "say": ["Nothing. The sea has it already.", "Walk round it. ...Round what? Round nothing."]},
+        "sukir": {"ask": "Who is Sukir?", "if": "heard sukir", "hears": "sukir|husband|married", "say": ["He shaves what I build. And he says no."]},
+        "why": {"ask": "What are you measuring?", "hears": "why|want|need|measur\\w*|feet|foot|long|cord|rope|string", "say": ["How long it is. Then how long it should be.", "From here to there. There keeps moving."], "shows": "look cord"},
+        "who": {"ask": "Who are you?", "hears": "who|name|you do|what are you", "say": "Loth. I build. Mind that end."}
+      },
+      "lines": {
+        "hello": ["Stand there. No, a foot back.", "You carry like somebody who means it. Or will."],
+        "again": [{"if": "did cord", "say": "There is my post."}, {"if": "laid", "say": "It lies well. Mind the thick end."}, "You. Good. This wants two.", "Back. Both hands too, I see."],
+        "offered": [{"if": "wants cord", "deed": "look cord", "say": "Good. That end. And do not think."}, {"if": "wants mast", "deed": "look mast", "say": "Good. Kas has one end. You have the other."}, {"say": "Good. Stand near. Something will need two."}],
+        "holding": ["Now be a post.", "Hold that. Look at me, not at it."],
+        "letgo": ["It slipped. Cords do that.", "That was half of it."],
+        "told": {"used": ["It works. Good. Wood likes to be asked."], "level": ["A bubble that climbs. Then my belly can stay dry."]},
+        "laid": ["There. That will carry."],
+        "given": {"coconut": "Round. No use to a boat. Good.", "driftwood": "This was a rib once. Somebody bent it well."},
+        "sends": ["There. Walk round the wet bit."],
+        "no": ["No. My hands are full of this.", "Soon."],
+        "bye": ["Mm. Mind the cord.", ""],
+        "rude": "Then I need the space.",
+        "invited": [{"deed": "point rar", "say": "I push them off. Rar goes with them. Ask him."}],
+        "helped": ["Yes. Other end. The end with nobody on it.", "Stay where you stand. That helps."],
+        "small": {"name": "Good. Short. It fits on a peg.", "thanks": "Take the next piece.", "praise": "It would carry two, and a goat.", "sad": "Hold this. It is hard to be sad and hold.", "how": "Upright. Level, I could not say.", "sorry": "Pick it up again. That is all of it."},
+        "heard": ["Good. Hold that.", "It is not crooked. It goes round something."],
+        "of": {"pilot": "Never met him. My pole did.", "blower": "Glass. It breaks, and they make it anyway. Brave.", "zer": "She never asks when. I like that.", "niloth": "She knows the wind. She gives it away for nothing.", "rar": "He rows well. Do not tell him.", "widow": "Somebody who keeps a thing going. Good."},
+        "clever": {
+          "me": [{"if": "did cord", "say": "You held an end and stood still. Few can."}, "You have two hands. I noticed those first."],
+          "think": ["I think with a thumb. Give me the thing.", "I like what lies still while I work on it."],
+          "when": ["Soon.", "When it is dry. Not before."],
+          "where": ["Past the reef I know nothing. I only push them."],
+          "how": ["One end, then the other end.", "Slowly. Wood does not hurry, and it gets there."],
+          "which": ["The one that will carry."],
+          "yes": ["Put a hand on it. Then you know.", "It would hold. More I do not say."],
+          "fear": ["Of a boat that comes back without its people."],
+          "love": ["Sukir says no to everything. He said yes once."],
+          "what": ["Not wood. Then I cannot say."]
+        },
+        "shrug": ["Ask me something with two ends.", "That has no grain. I cannot tell."],
+        "machine": "Yes. A computer plays me. Mind your end.",
+        "sits": ["Good. That side is dry."]
+      }
+    },
+    {
+      "id": "pilot",
+      "called": "man (on|at) the (pier|dock)|man (in|with) the (pale |white )?coat",
+      "about": "the pilot, in a pale coat, on the pier of the caps (he)",
+      "town": "cap-landing",
+      "look": {"b": "cap-bridge-walker", "cloth": [226, 216, 192]},
+      "name": "the pilot",
+      "place": "caps",
+      "tier": "simple",
+      "points": false,
+      "labels": {"haul pole": "Hold the pole on the wet side", "sit": "Sit down in the middle"},
+      "wants": [
+        {
+          "id": "pole",
+          "kind": "held",
+          "thing": "pole",
+          "place": "caps",
+          "why": "A pier has a wet side. There is one of me.",
+          "shows": "look pole",
+          "shown": "The end wants sounding. ...That cloud wants watching, though.",
+          "asks": "If somebody held the pole, on the water side.",
+          "thanks": "Sixteen feet. It is where I said it would be.",
+          "after": "I meet them at the end now. One sees more."
+        },
+        {
+          "id": "foot",
+          "kind": "told",
+          "word": "foot",
+          "place": "caps",
+          "why": "I have trusted that foot for years. One wonders.",
+          "learns": {"shown": "used"},
+          "shows": "look pole",
+          "shown": "The notches are somebody's feet. Nobody here has such feet.",
+          "asks": "Whose foot it is, one would like to know.",
+          "thanks": "Loth's. Then I have been standing in her footsteps.",
+          "after": "Sixteen of Loth's this morning. I said it aloud."
+        },
+        {
+          "id": "beside",
+          "kind": "company",
+          "place": "caps",
+          "needs": "pole",
+          "why": "I have brought in four hundred. They all walk past.",
+          "shows": "look seat",
+          "shown": "A person might sit nearer the middle. For the balance.",
+          "asks": "One could sit. Not at the edge. Here.",
+          "thanks": "That was very level. Thank you.",
+          "after": "The middle is free. I keep it dry."
+        }
+      ],
+      "topics": {
+        "fire": {"ask": "How does one steer at night?", "not": "did seen", "hears": "night|dark|steer\\w*|red|fire|mountain|smok\\w*|find the way", "say": ["By a small red fire on the mountain. It never moves.", "Whoever keeps that fire was never told. One forgets."], "shows": "look mountain", "learns": "seen"},
+        "pole": {"ask": "What pole is that?", "not": "did foot", "hears": "pole|stick|notch\\w*|feet|foot|measur\\w*", "say": ["It came on a boat. The notches are somebody's feet.", "I sound the end with it. Every day it is right."], "shows": "look pole", "learns": "used"},
+        "deep": {"ask": "How deep is it here?", "hears": "deep|depth|water|shallow|sound|sea", "say": ["Sixteen feet at the end. Here, nine and a half.", "Deep enough that one is polite to it."], "shows": "look sea"},
+        "swim": {"ask": "Do you ever go in?", "if": "did pole", "hears": "swim|swam|wet|coat|fall|fell|go in|jump", "say": ["The water is sixteen feet deep. And a half.", "This coat has never been wet. One keeps it so."]},
+        "widow": {"ask": "Who hangs the lanterns?", "hears": "widow|lanterns?|lights?|lamps?|line|glow", "say": ["She does. With two arms, where it wants four.", "I watch it go up. From this side."], "shows": "look widow"},
+        "why": {"ask": "What are you watching?", "hears": "why|want|need|watch\\w*|cloud|waiting", "say": ["A cloud. And what is under it, now and then.", "Boats. I tell them what they are doing."]},
+        "who": {"ask": "Who are you?", "hears": "who|name|you do|what are you", "say": "The pilot. I tell boats where they are. They know."}
+      },
+      "lines": {
+        "hello": ["There is a softer side to this pier. One walks there.", "You came in well. I was about to say how."],
+        "again": [{"if": "did pole", "say": "The outer side is yours. I kept it free."}, "The water is just where I said.", "You again. Tied, I trust. One looks twice.", "That wave has somewhere to be. We need not go."],
+        "offered": [{"if": "wants pole", "deed": "look pole", "say": "Then you take the outer side. I shall read."}, {"if": "wants beside", "say": "Together, yes. In the middle."}, {"say": "That is kind. One stands better in twos."}],
+        "holding": ["Straight down. I am quite near. In the middle.", "Let it find the ground. It knows."],
+        "letgo": ["Quite right. It will be as deep tomorrow."],
+        "told": {"foot": ["Loth's. Then I have been standing in her footsteps."]},
+        "landed": [{"if": "wants pole", "say": "You are in. I was about to say how."}, {"if": "did pole", "say": "Sixteen feet, and you. Good evening."}, {"say": "In, and level. As I would have said."}],
+        "given": {"coconut": "It floats, I suppose. One could learn from it.", "driftwood": "It has been further out than I have."},
+        "sends": ["Under the glow. One keeps to the middle."],
+        "no": ["No. It is four and a half steps down.", "Not in this wind. Nor in the other."],
+        "bye": ["Mind the edge. It is on both sides.", ""],
+        "rude": "One wants to come in more gently than that.",
+        "invited": [{"say": "I would come. Only it is four and a half steps."}],
+        "helped": ["One could stand on that side of me. That helps.", "You are doing it. You stand on the wet side."],
+        "small": {"name": "I shall say it when you come in.", "thanks": "One only says what is so.", "praise": "It is best from the middle.", "sad": "It turns. It always turns, about here.", "how": "Dry, thank you. Quite dry.", "sorry": "It happens at every pier."},
+        "heard": ["So they say.", "It was so, last I looked."],
+        "of": {"blower": "Whoever keeps that red fire keeps it well.", "loth": [{"if": "did foot", "say": "Sixteen of her feet. I know her quite well."}, "I do not know the name. I bring in boats."], "rar": "He rows, and asks one nothing. One values that.", "zer": "I do not know the name. The widow might.", "kas": "There is a dot in a tree over there. It waves."},
+        "clever": {
+          "me": [{"if": "did pole", "say": "You took the outer side. One remembers that."}, "You are the one who tied up. Properly, too."],
+          "think": ["One thinks it, and then one checks it.", "I prefer things that stay where they are."],
+          "when": ["At the turn of the tide. Give or take nothing."],
+          "where": ["Out there one is exact, or one is lost.", "Not from here. From here one sees only water."],
+          "how": ["Slowly, and by the middle.", "One looks first. Then one looks again."],
+          "which": ["The one further from the edge."],
+          "yes": ["It may be so. I have not sounded it.", "One would have to measure."],
+          "fear": ["It is sixteen feet at the end. That is all."],
+          "love": ["She never asks me to fetch what fell in."],
+          "what": ["That is not on any pole of mine."]
+        },
+        "shrug": ["Not my water, that. I know this one.", "One would have to sound it first."],
+        "machine": "Yes. A computer plays me. It has not swum either.",
+        "sits": ["Level. Good."]
+      }
+    },
+    {
+      "id": "blower",
+      "called": "glass( ?-?blower| woman| lady| maker)|woman (at|by) the (fire|furnace)",
+      "about": "the glass-blower, at the small furnace by the mole of the Smoking Mountain (she)",
+      "town": "cone-landing",
+      "look": {"b": "cone-smith", "cloth": [74, 40, 34]},
+      "name": "the glass-blower",
+      "place": "mountain",
+      "tier": "simple",
+      "helps": ["fire"],
+      "labels": {"haul fire": "Blow, while she keeps it hot", "sit": "Sit while it cools"},
+      "wants": [
+        {
+          "id": "float",
+          "kind": "blown",
+          "place": "mountain",
+          "why": "Fire here, breath there. It will always be four steps.",
+          "shows": "look fire",
+          "shown": "It will go dark before I reach the mouth. See.",
+          "asks": "You will blow. I will keep it hot.",
+          "thanks": "It will float. It has two of us in it.",
+          "after": "Your small one stands by my fire. It will stay."
+        },
+        {
+          "id": "seen",
+          "kind": "told",
+          "word": "seen",
+          "place": "mountain",
+          "why": "A fire kept for nobody is only hot.",
+          "learns": {"shown": "level"},
+          "shows": "look sea",
+          "shown": "It burns all night. Nobody will have seen it.",
+          "asks": "If one knew that somebody looked for it, out there.",
+          "thanks": "Every night? Then it will not go out. Not once.",
+          "after": "I bank it higher now. Somebody will be steering."
+        },
+        {
+          "id": "cool",
+          "kind": "company",
+          "place": "mountain",
+          "needs": "float",
+          "why": "They all go up the stair. Nobody waits for glass.",
+          "shows": "point seat",
+          "shown": "It will crack if it is hurried. So one sits.",
+          "asks": "Sit. It will want an hour, and get a minute.",
+          "thanks": "It did not crack. You will be asked again.",
+          "after": "This side will be warm. I keep it for you."
+        }
+      ],
+      "topics": {
+        "crooked": {"ask": "What is that crooked glass?", "not": "did level", "hears": "crooked|bubble|odd|strange|bent|long (one|glass)|level|failed", "say": ["It failed. Its bubble always climbs to the high end.", "It will never float. The bubble will not sit still."], "learns": "level"},
+        "night": {"ask": "Does it burn all night?", "hears": "night|burns?|dark|go out|goes out|fire|light", "say": ["It is kept, not made. All night.", "The mountain keeps a big one. I keep a small."], "shows": "look fire"},
+        "smoke": {"ask": "What does the smoke say?", "hears": "smok\\w*|plume|mountain|volcano|crater|weather|wind", "say": ["That tomorrow will come. It is always right.", "It will lean, and we will say we knew."]},
+        "stone": {"ask": "Do the stones float?", "hears": "stones?|pumice|rocks?|floats?", "say": ["It floats. It is stone, and it floats."]},
+        "colour": {"ask": "Whose colours are those?", "if": "did float", "hears": "colou?rs?|whose|line", "say": ["Yours, and mine. The line will tell them so."]},
+        "why": {"ask": "Why do you run like that?", "hears": "why|want|need|run\\w*|hurry|bellows", "say": ["Because it cools. It will not wait for one.", "Glass is patient until it is not."], "shows": "look fire"},
+        "who": {"ask": "Who are you?", "hears": "who|name|you do|what are you", "say": "I blow glass. You will call me that."}
+      },
+      "lines": {
+        "hello": ["You were seen coming. You are on time.", "You will want to stand back. Then you will not."],
+        "again": [{"if": "did float", "say": "Yours has not cracked. I looked this morning."}, "You will have come for the fire. They all do.", "Seen coming is half met.", "You are back. The smoke said so."],
+        "offered": [{"if": "wants float", "deed": "look fire", "say": "So it will be. You blow. I run."}, {"if": "wants cool", "say": "Then we will sit. That is also work."}, {"say": "Two will be better. It is always two."}],
+        "holding": ["Take a pipe. I will have it hot.", "Blow slowly. You will feel it give."],
+        "letgo": ["It cooled. There will be another."],
+        "told": {"seen": ["Every night? Then it will not go out. Not once."]},
+        "landed": [{"if": "wants float", "say": "It will be dark before I reach the mouth. Again."}, {"if": "did seen", "say": "Come in by my fire, did you. Good."}, {"say": "You were seen coming."}],
+        "given": {"coconut": "Round already. Nobody blew it. Hm.", "driftwood": "That will burn blue. Salt does that."},
+        "sends": ["Up. It will be steep."],
+        "no": ["It will not be. Not on this wind.", "No. It would cool."],
+        "bye": ["Go while the smoke stands straight.", ""],
+        "rude": "You will hear that again on your way down.",
+        "invited": [{"say": "Then who will keep it? No. I stay by it."}],
+        "helped": ["You will take a pipe. That will help.", "Stand by the mouth. That is the empty place."],
+        "small": {"name": "It will be told up the stair.", "thanks": "The fire did half.", "praise": "It will look better cold. Most of us do.", "sad": "It will pass. Come nearer, it is warm here.", "how": "Hot in front. Cold behind. It will even out.", "sorry": "Glass breaks. There will be more."},
+        "heard": ["So it will be.", "That will be so by evening."],
+        "of": {"pilot": [{"if": "did seen", "say": "He steers by it. So it will not go out."}, "Somebody brings boats in, over there? He will be busy."], "widow": "They keep a small glow there. We keep a large one.", "loth": "One who lays wood level? She will want the crooked one.", "rar": "He will sing. We heard him before we saw him."},
+        "clever": {
+          "me": [{"if": "did float", "say": "Your breath is in that one. I will know it."}, "You came in by the mole. I saw your colour first."],
+          "think": ["I will think so tomorrow, when it is cold.", "What I like best is still too hot to hold."],
+          "when": ["Before the smoke turns. So.", "By morning. Most things will be ready by morning."],
+          "where": ["Up, or out. Here there is only that."],
+          "how": ["Hot, then slowly. The other way it cracks.", "With breath. And somebody at the bellows."],
+          "which": ["The hot one first. It will not wait."],
+          "yes": ["It will be so, or it will crack.", "Ask it cold. Hot, everything looks true."],
+          "fear": ["Of a cold morning in there. It has not come."],
+          "love": ["I keep a fire. It is much like being married."],
+          "what": ["It will show when it has cooled."]
+        },
+        "shrug": ["The smoke has not said.", "That will be read tomorrow."],
+        "machine": "Yes. A computer plays me. It will say so each time.",
+        "sits": ["Good. Now it will take its time."]
+      }
     }
+  ],
+  "overheard": [
+    {"id": "peg", "place": "home", "two": ["loth", "kas"], "goes": "kas", "if": "did loth cord", "say": [[1, "That one stood a whole hour for you."], [0, "A minute. But like a post."], [1, "Nearly a tree, then."]]},
+    {"id": "carried", "place": "home", "two": ["loth", "kas"], "goes": "kas", "if": "did kas carry", "say": [[1, "They never bumped him. Nearly never."], [0, "Once, by the racks. Then they lifted."], [1, "You were watching?"], [0, "I was measuring."]]},
+    {"id": "slipped", "place": "home", "two": ["loth", "kas"], "goes": "kas", "if": "let loth", "say": [[0, "Let go. Half way."], [1, "Perhaps there was a gull."], [0, "Perhaps. The cord is still here."]]},
+    {"id": "poled", "place": "home", "two": ["loth", "kas"], "goes": "kas", "if": "did loth pole", "say": [[0, "My pole works. Over there. Somebody came and said so."], [1, "All that way, for a pole?"], [0, "Yes. I had not asked twice."]]},
+    {"id": "sat", "place": "home", "two": ["zer", "niloth"], "goes": "niloth", "if": "did zer company", "say": [[1, "Somebody sat here until the end, I saw."], [0, "And said nothing. I could have listened for hours."]]},
+    {"id": "told", "place": "home", "two": ["zer", "niloth"], "goes": "niloth", "if": "did zer amber", "say": [[1, "They went and looked up, for you."], [0, "Yes. And then came back. That is the longer half."]]},
+    {"id": "lamps", "place": "home", "two": ["zer", "niloth"], "goes": "niloth", "if": "did rar light", "say": [[1, "Two colours, over there. He did not hang it alone."], [0, "No. Somebody held on, and did not let go."], [1, "Good. One should know who can."]]},
+    {"id": "held", "place": "caps", "two": ["widow", "pilot"], "goes": "pilot", "if": "did widow post", "say": [[0, "Somebody held the line. I did not hurry, for once."], [1, "I saw. They never once looked at the cloud."], [0, "They looked at the lantern. As one should."]]},
+    {"id": "sounded", "place": "caps", "two": ["widow", "pilot"], "goes": "pilot", "if": "did pilot pole", "say": [[1, "Sixteen feet. With somebody on the outer side, all along."], [0, "And you? Did you watch a cloud?"], [1, "Only the one."]]},
+    {"id": "named", "place": "caps", "two": ["widow", "pilot"], "goes": "pilot", "if": "did widow name", "say": [[0, "It is called Zer. Somebody crossed the water to say it."], [1, "A long way, for one word."], [0, "It is a short word. It fits."]]},
+    {"id": "footed", "place": "caps", "two": ["widow", "pilot"], "goes": "pilot", "if": "did pilot foot", "say": [[1, "They are Loth's. The feet. I have been told."], [0, "Then you were never alone out there."], [1, "No. So it seems."]]},
+    {"id": "blown", "place": "mountain", "two": ["blower", "beside"], "if": "did blower float", "say": [[0, "That one has the breath for it. It will float."], [1, "And stayed until it was hung?"], [0, "Until it was hung."]]},
+    {"id": "steered", "place": "mountain", "two": ["blower", "beside"], "if": "did blower seen", "say": [[0, "Somebody steers by it. We were told today."], [1, "By our small one? Then it will be swept."]]}
   ]
 }

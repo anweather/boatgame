@@ -186,7 +186,7 @@ class Phone {
         for (const row of [['zer', 'met', ''], ['zer', 'granted', 'company'], ['zer', 'heard', 'zers'], ['rar', 'met', ''], ['rar', 'granted', 'verse']]) v.minds.adds(...row);
         v.minds.hand.keeps(3, v.me);
         v.minds.hand.boards();
-      }, [to, args.includes('--caps') && first]);
+      }, [to, args.includes('--caps') && (first || alone)]);
       for (let i = 0; i < 80 && (await this.page.evaluate((to) => window.walk.key !== to || !window.walk.life, to)); i++) await steps(6), await wait(250);
       if (args.includes('--ashore')) await this.page.evaluate((first) => {
         const { voyage: v, state } = window.walk, h = v.crossing.home.dockHead, m = v.headOf('cone-landing'), { body } = v.here;

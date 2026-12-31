@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { cleaned, dealt, fits, Label, mayDo, passes, threeOf, Words, wordsIn } from './deeds.js';
+import { broughtIn } from './hears.js';
+import { factsOfAll, overheardNow } from './overheard.js';
 import { Memory, whenOf } from './memory.js';
 import { Hours, linesOf, Sails, sound, Whatever } from './moment.js';
 import { now, stands } from './prompt.js';
@@ -265,4 +267,86 @@ test('a wish waits for the one before it, and where one stands comes first', () 
   assert.ok(!world.left('rar', []).some((w) => w.id === 'back'));
   assert.equal(world.wants('rar', ['light'], 1, 'caps').id, 'back');
   assert.ok(holds({ if: ['at home', 'lit'] }, factsOf({ place: 'home', lit: 1 })) && !holds({ not: 'lit' }, factsOf({ lit: 1 })));
+});
+
+test('what strangers really typed is heard for the thought that matters', () => {
+  const hears = (who, words, more = {}) => mind.about(words, { m: at({ who, why: 'words', words, place: world.people.get(who).place, seen: ['home', 'caps', 'mountain'].filter((k) => k !== world.people.get(who).place), near: ['sea', 'seat'], ...more }), p: world.people.get(who), facts: factsOf(at({ who, why: 'words', words, place: world.people.get(who).place, talk: [[1, 'I want to hang one.']], near: ['sea'], ...more })), can: (deed) => deed === 'come' && who === 'rar' });
+  for (const [who, words, topic] of [
+    ['rar', 'You want to hang a light over there? Who is it for, Rar?', 'whom'],
+    ['rar', 'Is it a child? Or someone you are waiting for?', 'whom'],
+    ['rar', 'Then sing it to me, Rar. I like your voice.', 'verse'],
+    ['rar', 'can you sing me something?', 'verse'],
+    ['rar', 'Thank you, Rar. I thought the sea had me.', 'small thanks'],
+    ['rar', 'That was lovely, thank you. What is the basket for?', 'basket'],
+    ['rar', 'We are here. Will you come ashore with me and hang your light?', 'come'],
+    ['niloth', 'I like it here, but what should I do next?', 'clever next'],
+    ['niloth', 'My name is Sam and how is the wind?', 'wind'],
+    ['zer', 'Hello! Do you remember me?', 'clever me'],
+    ['zer', 'Who are you?', 'who'],
+    ['loth', 'Good morning. What are you building, and can I help?', 'boat'],
+    ['loth', 'Can I help you with that?', 'offered'],
+    ['pilot', 'It is beautiful here. How deep is the water?', 'deep'],
+    ['pilot', 'Is it dangerous?', 'clever fear'],
+    ['blower', 'Do you like the sea or the mountain best?', 'smoke'],
+    ['blower', 'When does the smoke stop?', 'smoke'],
+    ['kas', 'Who taught you to climb, and are you ever afraid?', 'fell'],
+  ]) assert.equal(hears(who, words), topic, `${who}: ${words}`);
+});
+
+test('a clever question gets better than a shrug, from everybody', () => {
+  for (const p of world.people.values()) for (const words of ['What do you think about when nobody is here?', 'When does it get cold?', 'How do you know that?', 'Which would you take, the first or the last?', 'Are you afraid of anything?', 'Do you have any friends?', 'Is the world round?', 'What did I do for you?', 'What should I do now?']) {
+    const a = answers(at({ who: p.id, place: p.place, seen: [], near: ['sea'], why: 'words', words }));
+    assert.ok(a.say && !p.lines.shrug.includes(a.say) && !p.lines.heard.includes(a.say), `${p.id}: ${words} -> ${a.say}`);
+  }
+});
+
+test('asked why while the raft lies at sea, he says why, and never that one stands on it', () => {
+  const sea = { afloat: true, comes: true, place: 'caps', near: ['sea'], seen: ['home'], sail: 'up', why: 'words' };
+  assert.equal(answers(at({ ...sea, words: 'Why do you want to hang a light there?' })).say, world.wantOf('rar', 'light').why);
+  const way = answers(at({ ...sea, words: 'Rar, are we going the right way to the red houses? They seem to be behind us.' }));
+  assert.ok(way.say && !/standing on it/.test(way.say), way.say);
+});
+
+test('the three each have something for two hands, and a word for another over the sea', () => {
+  for (const [who, place, thing] of [['loth', 'home', 'cord'], ['pilot', 'caps', 'pole'], ['blower', 'mountain', 'fire']]) {
+    const a = answers(at({ who, place, day: 1, seen: [], near: [thing, 'sea', 'seat', ...(who === 'loth' ? ['mast'] : [])], fresh: true }));
+    assert.equal(a.with, thing);
+    assert.ok(offered(a).includes(`haul ${thing}`), `${who}: ${offered(a)}`);
+    const does = answers(at({ who, place, near: [thing], why: 'happened', what: who === 'blower' ? 'asked fire' : 'asked hold', spoken: true }));
+    assert.ok(world.people.get(who).lines.holding.includes(does.say), does.say);
+  }
+  const chain = { pilot: ['foot', 'caps'], blower: ['seen', 'mountain'], loth: ['level', 'home'] };
+  for (const [who, [word, place]] of Object.entries(chain)) {
+    assert.ok(!offered(answers(at({ who, place, near: ['sea'], fresh: true }))).some((o) => o.startsWith('tell')));
+    assert.ok(offered(answers(at({ who, place, near: ['sea'], fresh: true, knows: [word] }))).includes(`tell ${word}`), who);
+    const told_ = answers(at({ who, place, near: ['sea', 'crutches', 'pole'], why: 'happened', what: 'told', thing: word, knows: [word], spoken: true }));
+    assert.ok([world.people.get(who).lines.told[word]].flat().includes(told_.say), told_.say);
+    assert.ok([...world.people.values()].some((p) => p.id !== who && (Object.values(p.topics).some((t) => t.learns === word) || p.wants.some((w) => Object.values(w.learns ?? {}).includes(word)))), `${word} is told by nobody`);
+  }
+});
+
+test('a word can be said in one\'s own way, and a question is not taken for it', () => {
+  const { words } = world, no = { words, knows: [] }, has = (...knows) => ({ words, knows });
+  assert.equal(broughtIn('An old woman at home, Zer, told me the amber lantern is hers. Would you tell me how it came to you?', 'widow', has('zers')), 'zers');
+  assert.equal(broughtIn('An old woman at home, Zer, told me the amber lantern is hers.', 'widow', no), null);
+  assert.equal(broughtIn('who is zer?', 'widow', has('zers')), null);
+  assert.equal(broughtIn('it still burns, and a widow keeps it', 'zer', has('kept')), 'kept');
+  assert.equal(broughtIn('those are the feet of Loth, she builds boats', 'pilot', has('foot')), 'foot');
+  assert.equal(broughtIn('the pilot finds the way by your fire', 'blower', has('seen')), 'seen');
+  assert.equal(broughtIn('there is a glass with a bubble in it that shows it', 'loth', has('level')), 'level');
+});
+
+test('what is overheard is about what was done, fits the gate, and is never said to one\'s face', () => {
+  const all = world.overheard, ids = all.map((t) => t.id);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const t of all) {
+    assert.ok(t.say.length > 1 && t.say.every(([k, line]) => (k === 0 || k === 1) && fits(line)), t.id);
+    const [, who, want] = /^did (\w+) (\w+)$/.exec(t.if) ?? [];
+    if (who) assert.ok(world.wantOf(who, want), t.if);
+  }
+  const here = () => true, one = overheardNow(all, { place: 'caps', facts: factsOfAll(['widow post']), here });
+  assert.equal(one.id, 'held');
+  assert.equal(overheardNow(all, { place: 'caps', facts: factsOfAll(['widow post']), had: ['held'], here }), null);
+  assert.equal(overheardNow(all, { place: 'home', facts: factsOfAll(['widow post']), here }), null);
+  assert.equal(overheardNow(all, { place: 'caps', facts: factsOfAll(['widow post']), here: (id) => id !== 'pilot' }), null);
 });

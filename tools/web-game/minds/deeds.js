@@ -6,7 +6,7 @@ const Never = /\b(assistant|language model|chatbot|as an? ai|claude|anthropic|op
 const Written = /^[A-Za-z0-9 .,;:'"!?()\u2018\u2019\u201c\u201d\u2026-]*$/, Named = /[a-z]\.[a-z]{2,}/i, Signs = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', '@': 'a', $: 's', '!': 'i', '|': 'i', '\u0430': 'a', '\u0435': 'e', '\u043e': 'o', '\u0440': 'p', '\u0441': 'c', '\u0445': 'x', '\u0443': 'y', '\u0456': 'i' };
 const FoulWithin = /f+u+c+k|f+u+k+(e+r|i+n)|m+o+t+h+e+r+f|s+h+i+t(?!a+k)|(?<!s)c+u+n+t|b+i+t+c+h|n+i+g+g+(e+r|a)|f+a+g+g*o+t|w+h+o+r+e|a+s+s+h+o+l+e|p+u+s+s+y|p+e+n+i+s|v+a+g+i+n+a|b+l+o+w+j+o+b|j+e+r+k+o+f+f|m+a+s+t+u+r+b|p+o+r+n|h+i+t+l+e+r|w+a+n+k+e+r|t+r+a+n+n+y|r+e+t+a+r+d|k+i+l+l+y+o+u+r+s+e+l+f|h+a+n+g+y+o+u+r+s+e+l+f|h+e+i+l+h/;
 const FoulAlone = /^(f+u+k+|s+e+x+(y|u+a+l)?|d+i+c+k+s*|c+o+c+k+s*|c+u+m+|t+i+t+s+|b+o+o+b+s*|f+a+g+s*|n+i+g+s*|s+l+u+t+s*|n+a+z+i+s*|r+a+p+(e|e+d|i+s+t|i+n+g)|k+i+k+e+s*|s+p+i+c+s*|c+h+i+n+k+s*|g+o+o+k+s*|c+o+o+n+s*|p+e+d+o+s*|s+u+i+c+i+d+e|n+u+d+e+s*|a+n+a+l|a+s+s+|d+y+k+e+s*|j+i+h+a+d|h+o+l+o+c+a+u+s+t|k+y+s+)$/;
-const Beside = { board: 'To the raft', come: 'Come with me.', stay: 'Wait here.', leave: 'Not now.', sit: 'Sit down here', row: 'You steer.', haul: { mast: 'Take an end', line: 'Haul the line', fire: 'Take the bellows' }, give: { coconut: 'Give the coconut', driftwood: 'Give the driftwood' }, look: 'Look there', point: { home: 'Point at the smoke', caps: 'Point at the red caps', mountain: 'Point at the mountain', fire: 'Point at the furnace', cay: 'Point at the cay', mast: 'Point at the mast', line: 'Point at the line', raft: 'Point at the raft', dock: 'Point at the dock', sea: 'Point out to sea', seat: 'Point at the seat' } };
+const Beside = { board: 'To the raft', come: 'Come with me.', stay: 'Wait here.', leave: 'Not now.', sit: 'Sit down here', row: 'You steer.', haul: { mast: 'Take an end', line: 'Haul the line', fire: 'Take the bellows', cord: 'Hold the end', pole: 'Hold the pole' }, give: { coconut: 'Give the coconut', driftwood: 'Give the driftwood' }, look: 'Look there', point: { home: 'Point at the smoke', caps: 'Point at the red caps', mountain: 'Point at the mountain', fire: 'Point at the furnace', cay: 'Point at the cay', mast: 'Point at the mast', line: 'Point at the line', raft: 'Point at the raft', dock: 'Point at the dock', sea: 'Point out to sea', seat: 'Point at the seat' } };
 
 const Instead = { home: 'Home instead', caps: 'To the red caps instead', mountain: 'To the mountain instead', cay: 'To the cay instead' };
 const loose = (text) => Array.from(String(text).normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase(), (c) => Signs[c] ?? c).join('');
@@ -25,7 +25,8 @@ export const cleaned = (text, most) => (typeof text === 'string' ? text : '').to
 const same = (all, deed, thing) => all.some((d) => d.deed === deed && d.with === thing);
 
 export function dealt(m, world) {
-  const out = [], stays = m.busy && !m.spoken && ['idle', 'happened'].includes(m.why) && m.what !== 'company', put = (deed, thing, told) => (stays && ['walk', 'sit', 'come', 'stay', 'row', 'haul'].includes(deed) ? 0 : out.push({ deed, with: thing, told })), crew = m.is === 'crew', person = world.people.get(m.who);
+  const out = [], person = world.people.get(m.who), stays = m.busy && !m.spoken && ['idle', 'happened'].includes(m.why) && m.what !== 'company', put = (deed, thing, told) => ((deed === 'point' && person.points === false) || (stays && ['walk', 'sit', 'come', 'stay', 'row', 'haul'].includes(deed)) ? 0 : out.push({ deed, with: thing, told }));
+  const crew = m.is === 'crew';
   put('nothing', '', 'nothing: go on with what you do');
   put('say', '', 'only say something');
   put('look', 'you', 'look at the player');
@@ -55,18 +56,20 @@ export function dealt(m, world) {
   return out;
 }
 
-const Granting = { company: ['sit'], sailed: ['board', 'come'], taken: ['board', 'come'], hung: ['haul', 'board', 'come'], back: ['board', 'come'], raised: ['haul'], held: ['haul'], told: ['tell'], looks: ['look'] };
+const Granting = { company: ['sit'], sailed: ['board', 'come'], taken: ['board', 'come'], hung: ['haul', 'board', 'come'], blown: ['haul'], back: ['board', 'come'], raised: ['haul'], held: ['haul'], told: ['tell'], looks: ['look'] };
+const Holds = { line: 'go to the post and hold the lantern line down for you', cord: 'take the end of your measuring cord and stand still with it', pole: 'hold the sounding pole on the water side while you read it' };
 export const grantsIt = (want, does) => (Granting[want?.kind] ?? []).includes(does);
 
 export function mayDo(m, world) {
   const person = world.people.get(m.who), want = m.want && world.wantOf(m.who, m.want.id), out = [], crew = m.is === 'crew', labels = person.labels ?? {}, put = (does, thing, told, label = labels[`${does} ${thing}`.trim()] ?? labels[does] ?? defaultLabel({ do: does, with: thing })) => out.push({ do: does, with: thing, told, label });
   if (m.held) put('give', m.held, `give you ${world.called(m.held)}`);
-  for (const w of world.words.values()) if (w.to === m.who && m.knows?.includes(w.id) && !m.told?.includes(w.id) && !m.granted?.includes(w.grants) && (w.id !== 'second' || m.granted?.includes('amber'))) put('tell', w.id, `tell you ${w.is}`, w.button);
+  for (const w of world.words.values()) if (w.to === m.who && m.knows?.includes(w.id) && !m.told?.includes(w.id) && !m.granted?.includes(w.grants) && (!w.after || m.granted?.includes(w.after))) put('tell', w.id, `tell you ${w.is}`, w.button);
   if (want?.kind === 'looks' && m.hinted) put('look', want.shows.split(' ')[1], `look where you point, at ${world.called(want.shows.split(' ')[1])}`);
-  if (want?.kind === 'held' && m.near?.includes('line')) put('haul', 'line', 'go to the post and hold the lantern line down for you');
+  if (want?.kind === 'held' && m.near?.includes(want.thing ?? 'line')) put('haul', want.thing ?? 'line', Holds[want.thing ?? 'line']);
+  if (person.helps?.includes('fire') && m.near?.includes('fire')) put('haul', 'fire', 'take a pipe and blow, while you keep the fire hot');
   if (crew && !m.afloat && m.comes && m.near?.includes('raft')) put('board', 'raft', 'go aboard the raft with you');
   if (crew && !m.afloat && !m.comes && !m.taken) put('come', '', 'ask you to come along');
-  if ((person.hands || (crew && !m.near?.includes('kas'))) && !m.afloat && m.near?.includes('mast')) put('haul', 'mast', 'take one end of the long mast with you');
+  if ((person.hands || want?.kind === 'raised' || (crew && !m.near?.includes('kas'))) && !m.afloat && m.near?.includes('mast')) put('haul', 'mast', 'take one end of the long mast with you');
   if (crew && !m.afloat && m.near?.includes('line')) put('haul', 'line', 'have you haul the line down, to hang a lantern themselves');
   if (crew && !m.afloat && m.near?.includes('fire')) put('haul', 'fire', 'have you work the bellows, to blow a float of glass themselves');
   if (crew && m.afloat && m.sail !== 'none') put('row', m.steers ? 'back' : 'oar', m.steers ? 'take the steering oar back from you' : 'have you take the steering oar');
