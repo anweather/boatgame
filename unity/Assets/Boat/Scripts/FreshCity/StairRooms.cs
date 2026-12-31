@@ -6,7 +6,7 @@ using UnityEngine;
 public static class StairRooms
 {
     public const int Tried = 6000;
-    public const float Grade = 0.66f, Gap = 0.35f, SameHeight = 0.3f, Most = 60f, MostOfAll = 110f, RisesCost = 0.5f, DugCost = 1.5f, DugMost = 13f, BuiltMost = 8f, TurnsCost = 5f, Every = 1f, Landing = 1.2f, OntoAStair = 2.4f, Dogleg = 30f, Tread = 0.4f, AHouseCost = 0.6f, HouseSide = 1f;
+    public const float Grade = 0.66f, Steepest = 0.72f, Gap = 0.35f, SameHeight = 0.3f, Most = 60f, MostOfAll = 110f, RisesCost = 0.5f, DugCost = 1.5f, DugMost = 13f, BuiltMost = 8f, TurnsCost = 5f, Every = 1f, Landing = 1.2f, OntoAStair = 2.4f, Laps = 0.3f, Outside = 0.6f, Dogleg = 30f, Tread = 0.4f, AHouseCost = 0.6f, HouseSide = 1f;
 
     sealed class Way
     {
@@ -59,6 +59,7 @@ public static class StairRooms
     static void Reached(List<Way> found, Levelled level, FreshWay from, FreshWay to, Vector3 a, Vector2 off, int j, float half)
     {
         Vector3 b = to.line[j];
+        if (from.Within(Flat(b), from.half)) return;
         foreach (var on in Leaves(to, j, half))
         {
             float run = (on - off).magnitude;
@@ -183,10 +184,13 @@ public static class StairRooms
 
     static void Add(List<Way> found, Levelled level, FreshWay from, FreshWay to, float turns, List<Vector3> line)
     {
+        line[0] = Lapped(from, line[0], line[1]);
+        line[line.Count - 1] = Lapped(to, line[^1], line[^2]);
         float whole = 0f, dug = 0f, taken = 0f;
         for (int k = 1; k < line.Count; k++)
         {
             float run = (Flat(line[k]) - Flat(line[k - 1])).magnitude;
+            if (Mathf.Abs(line[k].y - line[k - 1].y) > run * Steepest) return;
             var p = Vector3.Lerp(line[k - 1], line[k], 0.5f);
             dug += run * Mathf.Abs(level.before[Flat(p)] - p.y);
             whole += run;
@@ -197,11 +201,15 @@ public static class StairRooms
         found.Add(new Way { cost = whole + taken * AHouseCost + turns * TurnsCost + Mathf.Abs(line[0].y - line[^1].y) * RisesCost + dug * DugCost / Mathf.Max(1f, whole), from = from, to = to, line = line });
     }
 
+    static Vector3 Lapped(FreshWay w, Vector3 end, Vector3 next) => (Flat(next) - Flat(end)).magnitude is var far && far < w.half + Gap * 2f ? end + (end - next) / Mathf.Max(far, 0.01f) * Laps : end;
+
     static bool InARow(FreshWay w, Vector2 p, Levelled level) => w.terrace && w.Within(p, w.half + level.HouseDeep) && w.Nearest(p, out float y) > w.half && level.before[p] > y + HouseSide;
 
     static bool Free(SideStreets streets, Way way, float half)
     {
         var level = streets.level;
+        for (int k = 1; k < way.line.Count - 1; k++)
+            if (way.from.Within(Flat(way.line[k]), way.from.half * Outside) || way.to.Within(Flat(way.line[k]), way.to.half * Outside)) return false;
         var stood = new List<(Vector3 at, float gone)>();
         float gone = 0f;
         for (int k = 1; k < way.line.Count; k++)

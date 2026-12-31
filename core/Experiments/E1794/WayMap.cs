@@ -14,6 +14,7 @@ public static class WayMap
         var read = new WayRead(plan, shape, world);
         var floor = new FloorAsLaid(plan, shape);
         var rows = new StringBuilder(read.Rows()).Append('\n');
+        rows.Append(FormattableString.Invariant($"market\t{plan.market.x:0.00}:{plan.market.y:0.00}\n"));
         var homes = plan.plots.Select(p => p.at).ToList();
         foreach (var s in plan.streets) rows.Append($"way\t{s.name}\t{s.kind}\t{s.way.halfWidth}\t{string.Join(" ", s.way.points.Select(p => FormattableString.Invariant($"{p.x:0.00}:{p.y:0.00}:{p.z:0.00}")))}\n");
         foreach (var p in plan.plots) rows.Append(FormattableString.Invariant($"plot\t{p.type.name}\t{p.at.x:0.00}\t{p.at.y:0.00}\t{p.front.x:0.000}\t{p.front.y:0.000}\t{p.width}\t{p.depth}\t{p.floor:0.00}\n"));

@@ -138,19 +138,20 @@ public sealed class SideStreets
                 float least = float.MaxValue;
                 Vector2 to = default;
                 float y = 0f;
+                FreshWay onto = null;
                 for (int turn = -10; turn <= 10; turn++)
                 {
                     float a = turn * 10f * Mathf.Deg2Rad;
                     var way = new Vector2(on.x * Mathf.Cos(a) - on.y * Mathf.Sin(a), on.x * Mathf.Sin(a) + on.y * Mathf.Cos(a));
                     if (!Hit(w, end, way, EndSees, out var at, out float high, out var other)) continue;
                     float far = (at - end).magnitude, climbs = Mathf.Abs(high - w.line[k].y) / Mathf.Max(1f, far), cost = far * (1f + Mathf.Abs(turn) * 0.09f) * (1f + climbs * 3f);
-                    if (climbs > Steepest || cost >= least || !Clear(end, at, w, other)) continue;
-                    (least, to, y) = (cost, at, high);
+                    if (climbs > Steepest || cost >= least || !level.OnBoards && climbs > StairsFrom && climbs * far > (far - Aslant.Over(other, at, way, LaneHalf)) * SteepestStair || !Clear(end, at, w, other)) continue;
+                    (least, to, y, onto) = (cost, at, high, other);
                 }
                 if (least == float.MaxValue) continue;
                 var more = Lane(end, w.line[k].y, to, y, "goes on to the next street");
                 more.half = Mathf.Min(w.half, (to - end).magnitude > 30f ? LaneHalf : w.half);
-                more.kind = more.half > 1.5f && Mathf.Abs(y - w.line[k].y) / (to - end).magnitude < 0.1f ? CityStreetKind.Street : CityStreetKind.Lane;
+                more.kind = more.half > 1.5f && !onto.stair && Mathf.Abs(y - w.line[k].y) / (to - end).magnitude < 0.1f ? CityStreetKind.Street : CityStreetKind.Lane;
                 more.rank = more.kind == CityStreetKind.Lane ? RoadRank.Lane : w.rank;
                 level.ways.Add(more);
             }
@@ -297,7 +298,7 @@ public sealed class SideStreets
         foreach (var w in level.ways)
             for (int k = 0; k < w.line.Count; k++)
                 if ((w.Flat(k) - c.at).magnitude < CornerRound + 1.5f && Mathf.Abs(w.line[k].y - c.y) > EvenWithin) return false;
-        if (level.Recipe.ground.rock && level.ways.Exists(w => StairLandings.ClimbsWithin(w, c.at, c.y, CornerRound))) return false;
+        if (level.Recipe.ground.rock && level.ways.Exists(w => StairLandings.ClimbsWithin(w, c.at, c.y, CornerRound + 1.5f))) return false;
         for (int k = 0; k < 16; k++)
         {
             float a = k * Mathf.PI / 8f;

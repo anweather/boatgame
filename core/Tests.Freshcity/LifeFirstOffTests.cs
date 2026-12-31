@@ -3,12 +3,12 @@ using System.Security.Cryptography;
 using NUnit.Framework;
 using UnityEngine;
 
-// With -life-first off every city made land first is the one it was before that switch came (#1807), to the bit: the caps' sum was taken at 38a62aa38, the commit it was cut from; the others again when the ground's banks and walls were mended (#1794), which moved no way and no plot, and the chalk's two and the cone's once more when the last walls were kept to where people live, which moved nothing but those walls and the ground they hold.
+// With -life-first off every city made land first is the one it was before that switch came (#1807), to the bit: the caps' sum was taken at 38a62aa38, the commit it was cut from; the others again when the ground's banks and walls were mended (#1794), which moved no way and no plot, and the chalk's two and the cone's once more when the last walls were kept to where people live, which moved nothing but those walls and the ground they hold; the cone's again when the ground round its market was sloped beside the broad steps (brief 630).
 public class LifeFirstOffTests
 {
     [TestCase("chalk", 18, "78D8C8ADCFB47FB0")]
     [TestCase("chalk", 21, "262592E40413ADE0")]
-    [TestCase("cone", 0, "471525978EB3BAB7")]
+    [TestCase("cone", 0, "7E83850D7321779D")]
     [TestCase("bone", 0, "31587EC1C76491A6")]
     [TestCase("caps", 0, "FCCEF9073EA0FAB5")]
     public void TheCityIsTheOneItWas(string kind, int seed, string was)

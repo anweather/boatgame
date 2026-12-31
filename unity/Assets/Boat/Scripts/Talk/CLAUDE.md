@@ -219,7 +219,7 @@ person's place is a function of the clock, their day and the seed: nothing is st
   sleep keeps `leastSleepHours` (counting a noon sleep, from a bedtime and its `lateBedHours`, or `innLateHours` for one
   at the inn), and one who cannot so rise goes to bed early enough the night before (`EarlyToBed`, over an evening out;
   `BedOf`), and lingers into no sleep they need (`SleepToSpare`); what the city has them do before work in that time (the
-  cone's climb) is left out. A hop under `straightWalkMetres` (25) is walked straight; play and the
+  cone's climb) is left out. A hop under `straightWalkMetres` (25) is walked straight if both ends lie on one ledge (`StreetGraph.OnOneLedge`: a town that says its floors' heights, brief 630; a seat or a stand is looked for on that ledge too, and where many stand the next keeps an arm's length); play and the
   street's fire are within `outsideMetres` (12) of the door. The night watch (`Folk.Watches`) is kept by its job's
   share who live nearest the post (at least `watchLeast`, 2); one too far to walk home and back, or whose day walks too far even with the work done at their door (C37), sleeps at
   the post.

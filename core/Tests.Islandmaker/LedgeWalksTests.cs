@@ -44,6 +44,21 @@ public class LedgeWalksTests
     }
 
     [Test]
+    public void AShortHopToAnotherLedgeIsNotWalkedStraight()
+    {
+        var routes = new TownRoutes(Town(true), TalkSettings.Default) { straightMetres = 25f };
+        Assert.That(TownRoutes.Along(routes.Walk(new Vector2(10f, 0f), new Vector2(10f, 3f), true)), Has.Length.GreaterThan(4));
+        Assert.That(routes.Walk(new Vector2(10f, 0f), new Vector2(20f, 0f), true), Has.Count.EqualTo(2));
+    }
+
+    [Test]
+    public void WhoWorksFarFromTheirPlaceSetsOutFromWhereTheyStand()
+    {
+        var walk = new TownRoutes(Town(true), TalkSettings.Default).Walk(new Vector2(0f, 0f), new Vector2(10f, 0f), true, new Vector2(50f, 0f), new Vector2(10f, 0f));
+        Assert.That(walk.TrueForAll(p => p.x < 20f));
+    }
+
+    [Test]
     public void WithNoHeightsTheTwoJoinAsBefore()
     {
         var walk = new TownRoutes(Town(false), TalkSettings.Default).Walk(new Vector2(10f, 0f), new Vector2(10f, 3f), true);
