@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T23:09:04-07:00",
+ "at": "2026-12-30T23:13:02-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -76,10 +76,10 @@
   "open": 59,
   "all": 294
  },
- "workers": 12,
+ "workers": 13,
  "ask": {
-  "title": "Open the web game's address?",
-  "line": "One command",
+  "title": "Restart PC after the build?",
+  "line": "When it suits",
   "url": "https://claude.ai/artifact/Burr9A8dRMKmMBPWja12Rc"
  },
  "log": [
