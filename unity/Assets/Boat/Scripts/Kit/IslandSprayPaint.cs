@@ -1,5 +1,4 @@
 using System;
-using System.Threading.Tasks;
 using UnityEngine;
 using static IslandPlantPalette;
 using static StrangePalette;
@@ -15,7 +14,7 @@ public static partial class IslandSprayPaint
     {
         var pictures = IslandLeaves.On(sheet);
         var all = new Color[Wide * High];
-        Parallel.For(0, pictures.Length, k =>
+        LowWork.For(0, pictures.Length, k =>
         {
             var tile = Painted(pictures[k]).tile;
             for (int y = 0; y < T; y++) Array.Copy(tile, y * T, all, (k / CutLeaves.Across * T + y) * Wide + k % CutLeaves.Across * T, T);
@@ -94,7 +93,7 @@ public static partial class IslandSprayPaint
             int wide = Wide >> m, high = tall >> m, before = wide * 2;
             var from = all[m - 1];
             var into = all[m] = new Color[wide * high];
-            Parallel.For(0, high, y =>
+            LowWork.For(0, high, y =>
             {
                 for (int x = 0; x < wide; x++)
                 {
@@ -109,7 +108,7 @@ public static partial class IslandSprayPaint
                 }
             });
         }
-        Parallel.For(0, tall / T * CutLeaves.Across, k =>
+        LowWork.For(0, tall / T * CutLeaves.Across, k =>
         {
             int column = k % CutLeaves.Across, row = k / CutLeaves.Across;
             float share = Inside(whole, Wide, T, column, row, 1f);

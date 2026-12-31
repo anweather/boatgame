@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using UnityEngine;
 
 // A town's ground for its people to step aside on (#149, WayGround) made from the town as it is drawn: every triangle of its buildings, stems, stalls, fences and boats that a body would meet between the knee and the crown shuts the squares it is in and those a shoulder away, a floor nobody can step up to from the ways shuts itself, and so does the water. Of the home village here; of the caps by CapWayGround, of the stilts by StiltWayGround; for any other town, its plan, its ways and its floor are enough.
@@ -41,7 +40,7 @@ public static class TownWayGround
         floors.Keys.CopyTo(cells, 0);
         var highs = new float[cells.Length];
         _ = floor(starts[0].x * Cell, starts[0].z * Cell);
-        Parallel.For(0, cells.Length, i => highs[i] = floor((cells[i].x + 0.5f) * Cell, (cells[i].z + 0.5f) * Cell));
+        LowWork.For(0, cells.Length, i => highs[i] = floor((cells[i].x + 0.5f) * Cell, (cells[i].z + 0.5f) * Cell));
         for (int i = 0; i < cells.Length; i++) floors[cells[i]] = highs[i];
         var shut = new HashSet<(int x, int z)>();
         foreach (var v in Drawn(plan, height, shift)) Shuts(v, floors, shut);

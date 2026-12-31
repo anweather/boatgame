@@ -106,6 +106,8 @@
     <Compile Include="$(Game)Sky/SunPace.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sky/SunsDisc.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)World/LowWork.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Frame/PictureRoom.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Frame/CoresLeft.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Frame/HandedOver.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Frame/FrameTurn.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Frame/LeavesWhenDone.cs" Link="Game/%(Filename)%(Extension)" />

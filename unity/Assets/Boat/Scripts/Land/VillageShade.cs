@@ -10,6 +10,7 @@ using UnityEngine.Rendering;
 public sealed class VillageShade : MonoBehaviour
 {
     public const double SliceMs = 1.5;
+    const string Turning = "VillageShade.Laid";
     public const float LooksPast = 0.5f;
     const string Indoors = " indoors)";
 
@@ -124,12 +125,16 @@ public sealed class VillageShade : MonoBehaviour
                 fire = new FireShade(transform, burns, reach);
                 foreach (var piece in meeting.Result)
                 {
+                    while (!FrameShare.Now.Begin(Turning, GameClock.Frame, GameClock.WorkerSeconds)) yield return null;
                     fire.Raise(root, piece, materials[0]);
+                    FrameShare.Now.End(GameClock.WorkerSeconds);
                     yield return null;
                 }
             }
             from = GameClock.WorkerSeconds;
         }
+        while (!FrameShare.Now.Begin(Turning, GameClock.Frame, GameClock.WorkerSeconds)) yield return null;
+        from = GameClock.WorkerSeconds;
         foreach (var cell in cells)
         {
             var one = new Stood { cell = cell, tris = new int[cell.shapes.Length], sheets = new int[cell.shapes.Length] };
@@ -141,21 +146,31 @@ public sealed class VillageShade : MonoBehaviour
             }
             stood.Add(one);
             System.Array.Clear(cell.shapes, 0, cell.shapes.Length);
-            if ((GameClock.WorkerSeconds - from) * 1000.0 < SliceMs) continue;
-            yield return null;
+            if ((GameClock.WorkerSeconds - from) * 1000.0 < SliceMs && FrameShare.Now.Left(GameClock.WorkerSeconds)) continue;
+            FrameShare.Now.End(GameClock.WorkerSeconds);
+            do yield return null;
+            while (!FrameShare.Now.Begin(Turning, GameClock.Frame, GameClock.WorkerSeconds));
             from = GameClock.WorkerSeconds;
         }
+        FrameShare.Now.End(GameClock.WorkerSeconds);
         for (int k = 0; k < materials.Length; k++)
             foreach (var drawn in (k == 0 ? tris : sheets).Distinct())
-                foreach (var part in drawn.Raise(root, "Shade, joined", materials[k]))
+            {
+                using var parts = drawn.Raise(root, "Shade, joined", materials[k]).GetEnumerator();
+                bool more = true;
+                while (more)
                 {
-                    if (part != null)
+                    while (!FrameShare.Now.Begin(Turning, GameClock.Frame, GameClock.WorkerSeconds)) yield return null;
+                    more = parts.MoveNext();
+                    if (more && parts.Current is { } part)
                     {
                         part.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
                         suns.Add(part);
                     }
+                    FrameShare.Now.End(GameClock.WorkerSeconds);
                     yield return null;
                 }
+            }
         Ready = true;
         Hand();
         if (stretches == null) yield break;

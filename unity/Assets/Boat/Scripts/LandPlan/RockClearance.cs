@@ -1,6 +1,5 @@
 // How far any place is from the nearest stone, roughly and never too much (#1661): the solid rock asked once on a grid a metre wide and the distances run through it, so a falling piece need not ask the rock itself until it is close.
 using System;
-using System.Threading.Tasks;
 using UnityEngine;
 
 public sealed class RockClearance
@@ -18,7 +17,7 @@ public sealed class RockClearance
         ny = Mathf.CeilToInt(hi.y - lo.y) + 1;
         nz = Mathf.CeilToInt(hi.z - lo.z) + 1;
         far = new float[nx * ny * nz];
-        Parallel.For(0, nz, k =>
+        LowWork.For(0, nz, k =>
         {
             for (int j = 0; j < ny; j++)
                 for (int i = 0; i < nx; i++) far[(k * ny + j) * nx + i] = solid(lo + new Vector3(i, j, k)) ? 0f : 99f;

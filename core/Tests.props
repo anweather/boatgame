@@ -139,6 +139,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Wing/WingCarryTests.cs" Project="wing" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/LowWorkTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Frame/FrameTurnTests.cs" Project="frame" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Frame/PictureRoomTests.cs" Project="frame" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Frame/CoresLeftTests.cs" Project="frame" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Frame/LeavesWhenDoneTests.cs" Project="frame" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Frame/TurnsAheadTests.cs" Project="frame" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Frame/TriedAgainTests.cs" Project="frame" />

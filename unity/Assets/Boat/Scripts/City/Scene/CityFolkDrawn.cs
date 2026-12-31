@@ -47,14 +47,14 @@ public sealed partial class CityFolkDrawn
     CityFolkDrawn(byte[] kept, bool towns)
     {
         make = () => new CityPacked(new CityWardrobe(kept), towns);
-        making = Task.Run(make);
+        making = LowWork.Run(make);
     }
 
     public void Cut(int day, System.Func<IEnumerable<IReadOnlyList<FolkAsked>>> moments)
     {
         if (cutFor == day || cutting is { IsCompleted: false }) return;
         cutFor = day;
-        cutting = Task.Run(() => FolkCut.Handed(making.Result.wardrobe, moments()));
+        cutting = LowWork.Run(() => FolkCut.Handed(making.Result.wardrobe, moments()));
     }
 
     bool HandedOut()
@@ -91,7 +91,7 @@ public sealed partial class CityFolkDrawn
             {
                 bool due = again.Due(GameClock.RealSeconds, out bool says);
                 if (says) Debug.LogError("CITY CLOTHES failed: " + making.Exception.InnerException);
-                if (due) making = Task.Run(make);
+                if (due) making = LowWork.Run(make);
                 return false;
             }
             Opened(making.Result);

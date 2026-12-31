@@ -168,7 +168,7 @@ public class ShipAtCities : MonoBehaviour
         slip = KitDrawn.Root(city.transform, "The ship on the slip");
         slip.SetPositionAndRotation(place, turn);
         var dress = story.SlipDress(paid);
-        making = Task.Run(() => Made(dress));
+        making = LowWork.Run(() => Made(dress));
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SHIP on {0}'s slip: {1} of {2} pieces, at ({3:0.0}, {4:0.0}, {5:0.0})", city.Plan.name, paid, CrewBook.Here.Yard.pieces.Length, place.x, place.y, place.z));
     }
 }

@@ -10,6 +10,8 @@ public sealed partial class CliffRockStep : RaisingStep
         public Mesh mesh;
         public MeshRenderer part;
         public MeshCollider solid;
+
+        public bool Moves => mesh == null ? making.IsCompleted : baking is { IsCompleted: true };
     }
 
     public sealed partial class Made
@@ -113,19 +115,18 @@ public sealed partial class CliffRockStep : RaisingStep
     {
         var eye = Camera.main;
         if (eye == null) return;
-        double from = GameClock.RealSeconds;
         foreach (var island in islands.Raised)
         {
             if (island.root == null || island.raising != null || !island.solid) continue;
             var g = island.Of<Made>();
             if (g.rock == null || g.root == null) continue;
-            Stream(island, g, eye.transform.position - island.root.transform.position, from);
+            Stream(island, g, eye.transform.position - island.root.transform.position);
         }
     }
 
     static readonly List<(float away, Chunk mid, int level)> asked = new();
 
-    static void Stream(RaisedIsland island, Made g, Vector3 eye, double from)
+    static void Stream(RaisedIsland island, Made g, Vector3 eye)
     {
         int making = 0;
         foreach (var c in g.fine.Values)
@@ -163,15 +164,17 @@ public sealed partial class CliffRockStep : RaisingStep
                     g.fine[k] = c;
                     making++;
                 }
-                if (!c.ready && Spent(from) < SliceMs) Advance(island, g, c);
+                if (!c.ready && c.Moves && FrameShare.Now.Begin("CliffRockStep.Advance", GameClock.Frame, GameClock.WorkerSeconds))
+                {
+                    Advance(island, g, c);
+                    FrameShare.Now.End(GameClock.WorkerSeconds);
+                }
                 if (!c.ready) all = false;
             }
             if (all) ShowLevel(island, g, m, want);
             else if (want > m.shown) ShowLevel(island, g, m, ForestRock.Mid);
         }
     }
-
-    static double Spent(double from) => (GameClock.RealSeconds - from) * 1000.0;
 
     static void Advance(RaisedIsland island, Made g, Chunk c)
     {

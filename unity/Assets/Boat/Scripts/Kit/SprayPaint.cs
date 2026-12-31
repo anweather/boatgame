@@ -1,5 +1,4 @@
 using System;
-using System.Threading.Tasks;
 using UnityEngine;
 
 // The sheets of pictures the cut leaves are cut from (#1709, -cut-leaves), drawn from numbers, each when first asked for (the second sheet's pictures: SprayPaintGreens.cs, the third's: SprayPaintShore.cs, the fourth's: SprayPaintPalms.cs). The first: scarlet flowers over ferny leaves, the same with more gold, the flame tree's fronds alone, a bush's twig bare and in two kinds of flower, a whole taro leaf and a torn one with a strip of stalk beside it; each leaf with its veins, its two halves lit apart, holes and bites here and there, and its shade on the leaf under it. Its fourth channel is the edge, a half on the outline; each smaller copy of the sheet keeps the same share of every picture inside the outline, so a far crown is as thick as a near one.
@@ -40,7 +39,7 @@ public sealed partial class SprayPaint
         Color flame = Look(CityLooks.Flame), deep = Look(CityLooks.FlameDeep), gold = Look(CityLooks.FlameGold), coral = Look(CityLooks.Coral), leaf = Look(CityLooks.Leaf), light = Look(CityLooks.LeafLight), dark = Look(CityLooks.LeafDeep);
         var under = dark * 0.45f;
         var tiles = new SprayPaint[CutLeaves.Each];
-        Parallel.For(0, tiles.Length, k =>
+        LowWork.For(0, tiles.Length, k =>
         {
             var spray = (LeafSpray)(which * CutLeaves.Each + k);
             var p = tiles[k] = new SprayPaint(9900 + (int)spray * 37, spray is LeafSpray.Flowers or LeafSpray.FlowersGold or LeafSpray.FallenPetals ? deep * 0.5f : under);

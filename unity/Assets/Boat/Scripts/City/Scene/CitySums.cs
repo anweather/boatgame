@@ -150,7 +150,7 @@ public sealed class CitySums
         double cobblesFrom = clock();
         var pixels = new System.Collections.Concurrent.ConcurrentDictionary<CityPaving.Surface, Color32[]>();
         double cobblesTook = 0.0;
-        var cobbling = System.Threading.Tasks.Task.Run(() =>
+        var cobbling = LowWork.Run(() =>
         {
             System.Threading.Tasks.Parallel.ForEach((CityPaving.Surface[])System.Enum.GetValues(typeof(CityPaving.Surface)), s =>
             {

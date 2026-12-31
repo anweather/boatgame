@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using UnityEngine;
 
 // The rock where the castle town's island ends over the ocean (#1824): the game's own broken cliffs (LandPlan/BrokenCliffs, #1660) laid on this island by a page of its own, in beds that run on round every corner, with buttresses, clefts, ledges, fallen blocks at the foot and turf at the brow. Which squares of the ground it takes the place of is Holes.
@@ -38,7 +37,7 @@ public sealed class CastleRock
     float[] Asked()
     {
         var heights = new float[Wide * Wide];
-        Parallel.For(0, Wide, j =>
+        LowWork.For(0, Wide, j =>
         {
             for (int i = 0; i < Wide; i++) heights[j * Wide + i] = Asked(new Vector2(i * Step - Half, j * Step - Half));
         });
@@ -81,7 +80,7 @@ public sealed class CastleRock
     {
         var keys = isle.Chunks.At(level);
         var pieces = new CliffPiece[keys.Count];
-        Parallel.For(0, keys.Count, k => pieces[k] = isle.Piece(keys[k], out _));
+        LowWork.For(0, keys.Count, k => pieces[k] = isle.Piece(keys[k], out _));
         foreach (var piece in pieces)
         {
             Part(piece.rock, when, false);

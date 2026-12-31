@@ -42,7 +42,7 @@ public sealed class RiverSound
     bool Begun(int kind, in RiverEar here, Transform under)
     {
         if (here.loud < From) return false;
-        made[kind] ??= Task.Run(() => RiverRecipes.Of(kind).Looped());
+        made[kind] ??= LowWork.Run(() => RiverRecipes.Of(kind).Looped());
         if (made[kind].IsFaulted)
         {
             Debug.LogException(made[kind].Exception);

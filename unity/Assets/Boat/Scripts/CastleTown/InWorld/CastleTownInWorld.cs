@@ -15,7 +15,7 @@ public interface ICastleStands
 
 public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
 {
-    public const float LookEvery = 0.25f, SeenFrom = CitySkyline.From, FadesOver = CitySkyline.FadesOver, WholeWithin = 3000f, LetGoPast = 4500f, HungMsAFrame = 2f, SolidWithin = 260f;
+    public const float LookEvery = 0.25f, SeenFrom = CitySkyline.From, FadesOver = CitySkyline.FadesOver, WholeWithin = 3000f, LetGoPast = 4500f, SolidWithin = 260f;
 
     sealed class Hung
     {
@@ -47,7 +47,6 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
     Transform root;
     readonly List<Hung> hung = new();
     readonly CastleAtRest rest = new();
-    double hangsFrom;
     System.Func<bool> late;
     System.Func<IslandPlan, bool> unlaidBefore;
     float nextLook;
@@ -227,10 +226,15 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
 
     void Hang(Vector3 eye)
     {
-        if (rest.Rests(eye)) return;
+        if (rest.Rests(eye) || !FrameShare.Now.Begin("CastleTownInWorld.Hang", GameClock.Frame, GameClock.WorkerSeconds)) return;
+        Hangs(eye);
+        FrameShare.Now.End(GameClock.WorkerSeconds);
+    }
+
+    void Hangs(Vector3 eye)
+    {
         foreach (var h in hung) h.away = h.square.Away(eye);
         hung.Sort(static (a, b) => a.away.CompareTo(b.away));
-        hangsFrom = GameClock.RealSeconds;
         late ??= Late;
         rest.Begin(eye);
         bool whole = true;
@@ -253,7 +257,7 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
         Debug.Log($"CASTLE laid on its isle: {hung.Count} squares, {drawn.Materials} materials, {pieces.Kept / 1048576} MB of faces kept");
     }
 
-    bool Late() => (GameClock.RealSeconds - hangsFrom) * 1000.0 > HungMsAFrame;
+    static bool Late() => !FrameShare.Now.Left(GameClock.WorkerSeconds);
 
     static bool IsHung(Hung h, int level) => h.whole[level];
 

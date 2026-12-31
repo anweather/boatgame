@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using UnityEngine;
 
 // What the game's own growth and rock leave alone on the castle island (#1823): no grass, bush or loose stone on its ways, places, fields, pond and streams (bare), no broken cliff within a few steps of them or of a tree (Rounds); and the ferns and moss of the game's bamboo wood under the island's own trees, which stand for the wood (Wood).
@@ -16,7 +15,7 @@ public sealed class CastleSpared : IWildWood
     {
         this.isle = isle;
         bare = new KeptGround(CastleIsleRaised.At(0, 0), CastleIsleRaised.At(CastleIsleRaised.Wide - 1, CastleIsleRaised.Wide - 1), 1f);
-        Parallel.For(0, CastleIsleRaised.Wide, j =>
+        LowWork.For(0, CastleIsleRaised.Wide, j =>
         {
             for (int i = 0; i < CastleIsleRaised.Wide; i++)
             {

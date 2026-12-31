@@ -216,7 +216,7 @@ public static class MeteorLooks
     public static void ReadyHum()
     {
         if (hum != null || humAhead != null) return;
-        humAhead = System.Threading.Tasks.Task.Run(HumSamples);
+        humAhead = LowWork.Run(HumSamples);
     }
 
     public static float[] HumSamples()

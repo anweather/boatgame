@@ -4,7 +4,7 @@ using UnityEngine;
 // What stands in the castle town's rooms, in the game (#1824): cut on a worker once one comes to where a room may be looked into and hung a skin or two a frame, shown only from there and let go when one has been away a while; the panes' light and the colours they throw only by day, the candles' flames only after it. With -dark-places each room gives its own light too, as it was laid beforehand (CastleLightKept), its candles out by day.
 public sealed class CastleRoomsShown
 {
-    public const float KeptSeconds = 60f, HungMsAFrame = 1.5f;
+    public const float KeptSeconds = 60f;
 
     sealed class One
     {
@@ -40,13 +40,14 @@ public sealed class CastleRoomsShown
 
     public void Show(Vector3 eye, bool byDay)
     {
-        double from = GameClock.RealSeconds;
+        bool asked = false, turn = false;
         foreach (var one in all)
         {
             bool seen = one.room.Seen(eye);
             one.dark?.Burns(CastleRoomLight.FromDusk, byDay ? 0f : 1f);
             if (seen) one.seenAt = GameClock.Time;
-            if (seen && (GameClock.RealSeconds - from) * 1000.0 < HungMsAFrame) Hang(one, from);
+            if (seen && !one.laid && !asked) (asked, turn) = (true, FrameShare.Now.Begin("CastleRoomsShown.Hang", GameClock.Frame, GameClock.WorkerSeconds));
+            if (seen && turn && FrameShare.Now.Left(GameClock.WorkerSeconds)) Hang(one);
             if (one.on == null && !seen && GameClock.Time - one.seenAt > KeptSeconds) one.cutting = null;
             if (one.on == null) continue;
             if (one.on.gameObject.activeSelf != seen) one.on.gameObject.SetActive(seen);
@@ -54,9 +55,10 @@ public sealed class CastleRoomsShown
             if (one.parts[2].gameObject.activeSelf == byDay) one.parts[2].gameObject.SetActive(!byDay);
             if (!seen && GameClock.Time - one.seenAt > KeptSeconds) Let(one);
         }
+        if (turn) FrameShare.Now.End(GameClock.WorkerSeconds);
     }
 
-    void Hang(One one, double from)
+    void Hang(One one)
     {
         if (one.laid) return;
         one.cutting ??= LowWork.First(() => pieces.CutRoom(one.cut));
@@ -85,7 +87,7 @@ public sealed class CastleRoomsShown
                 if (at++ < one.hung) continue;
                 drawn.Hung(one.parts[part], skin, false);
                 one.hung++;
-                if ((GameClock.RealSeconds - from) * 1000.0 > HungMsAFrame) return;
+                if (!FrameShare.Now.Left(GameClock.WorkerSeconds)) return;
             }
             part++;
         }

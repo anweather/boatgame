@@ -1,7 +1,6 @@
 // What falls off a face and in what order (#1661). Each block knows what each of its sides leans on: rock, or open air. A branch of the tree (one block, or a slab of many) comes away when its own weight, less what is held up under it and more if it leans out, is greater than what its cracks still hold; a crack holds less near the old face, less in soft beds, less near the crest where the frost gets in, and less in some stretches of cliff than others. When one goes its neighbours lean on nothing there and are shaken, and are asked next, so falls come in clusters. Whatever is left leaning on nothing at all comes down too.
 using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using UnityEngine;
 
 public readonly struct RockLean
@@ -61,7 +60,7 @@ public sealed class RockFalls
         weak = new float[n];
         middles = new Vector3[n];
         leans = new RockLean[n][];
-        Parallel.For(0, n, l =>
+        LowWork.For(0, n, l =>
         {
             leans[l] = Array.Empty<RockLean>();
             var body = tree.Block(l);
@@ -198,7 +197,7 @@ public sealed class RockFalls
         for (int w = from; w < from + count && took < share * whole; w++)
         {
             float age = worn(w);
-            Parallel.For(0, first.Length, k =>
+            LowWork.For(0, first.Length, k =>
             {
                 if (stale[k]) first[k] = Ask(k);
                 stale[k] = false;

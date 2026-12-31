@@ -148,6 +148,35 @@ public class LowWorkTests
         finally { LowWork.InTheDark = false; }
     }
 
+    [Test]
+    public void OnlySoManyWorkAsAreAllowedAndTheRestComeWhenTheyAre()
+    {
+        var lows = new LowWork(6);
+        int Most()
+        {
+            int now = 0, most = 0;
+            var all = new Task[24];
+            for (int i = 0; i < all.Length; i++)
+                all[i] = On(lows, () =>
+                {
+                    int at = Interlocked.Increment(ref now);
+                    lock (lows) most = System.Math.Max(most, at);
+                    Thread.Sleep(10);
+                    Interlocked.Decrement(ref now);
+                    return 0;
+                });
+            foreach (var t in all) Unwaited((Task<int>)t);
+            return most;
+        }
+        lows.AtWork = 2;
+        Thread.Sleep(30);
+        Assert.That(Most(), Is.LessThanOrEqualTo(2));
+        lows.AtWork = 6;
+        Assert.That(Most(), Is.GreaterThan(2));
+        lows.AtWork = 2;
+        Assert.That(Ended(lows, 2.0, 10000), Is.EqualTo(0), "those asleep go too");
+    }
+
     static double Seconds() => 0.0;
 
     static int Ended(LowWork lows, double within, int atMost)

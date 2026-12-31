@@ -18,7 +18,7 @@ public static class CastleInPlay
             return;
         }
         var read = CastleRecipe.Of(recipe.text, Kind + ".json");
-        var ahead = Task.Run(() => new CastlePlan(read));
+        var ahead = LowWork.Run(() => new CastlePlan(read));
         new CastleHanded(IslandWorld.Current, () => ahead.GetAwaiter().GetResult()) { Told = Say, Gates = read.town.gates.Length + 1 }.HandIn();
     }
 
