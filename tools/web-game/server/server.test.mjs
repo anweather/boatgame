@@ -303,3 +303,13 @@ describe('the room server', { concurrency: 5 }, () => {
     assert.equal(await new_.closed, 4005);
   });
 });
+
+test('it says which version it is, and nothing when nobody told it', async () => {
+  const version = { commit: '0123456789abcdef0123456789abcdef01234567', date: '2026-12-31T06:00:00.000Z' };
+  for (const [told, status] of [[version, 200], [null, 404]]) {
+    const server = new RoomServer({ version: told }), port = await server.opens(0), answer = await fetch(`http://127.0.0.1:${port}/version`);
+    assert.equal(answer.status, status);
+    if (told) assert.deepEqual(await answer.json(), version);
+    await server.closes();
+  }
+});

@@ -42,7 +42,7 @@ test('what lies packed beside a file is that file', { skip }, () => {
 });
 
 test('every file but the first carries its print, and none asks for one that is not there', { skip }, () => {
-  for (const f of plain) assert.ok(f === 'index.html' || /\.[0-9a-f]{10}\.\w+$/.test(f), f);
+  for (const f of plain) assert.ok(['index.html', 'version'].includes(f) || /\.[0-9a-f]{10}\.\w+$/.test(f), f);
   const all = new Set(plain);
   for (const f of plain.filter((p) => /\.(js|css|html)$/.test(p))) for (const [asked] of readFileSync(join(out, f), 'utf8').matchAll(/[\w/-]+\.[0-9a-f]{10}\.(?:json|js|css|jpg|webp)/g)) assert.ok(all.has(asked.replace(/^\//, '')), `${f} asks for ${asked}`);
 });

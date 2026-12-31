@@ -1,0 +1,58 @@
+// The web game's pipeline where it needs no container: the front of PUT-IT-UP.md is turned whole, two makings of the same game have one print, an environment nobody guards is seen as such, and the workflow gives away no right it does not need.
+import assert from 'node:assert/strict';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { isGuarded, Named } from './guarded.mjs';
+import { printOf, wholeOf } from './images.mjs';
+import { frontOf, live, root, web } from './lib.mjs';
+
+test('the front that is given as an example is the one the images are tried behind', () => {
+  const front = frontOf(readFileSync(join(web, 'server/nginx-front.conf.example'), 'utf8'));
+  for (const way of ['location = /room', 'location = /party', 'location = /heard', 'location / {']) assert.ok(front.includes(way), way);
+  assert.throws(() => frontOf('server { listen 443 ssl; proxy_pass http://<other>; }'));
+});
+
+test('the same game made twice has one print, another has another', () => {
+  const made = (commit, code = 'sails()') => {
+    const at = mkdtempSync(join(tmpdir(), 'print-')), [site, server] = ['site', 'server'].map((f) => join(at, f));
+    for (const f of [site, server]) mkdirSync(f);
+    writeFileSync(join(site, 'index.html'), `<html data-version="${commit}"><p id="ask-version">Version ${commit}</p>`);
+    writeFileSync(join(site, 'version'), commit);
+    writeFileSync(join(site, 'index.html.br'), commit);
+    writeFileSync(join(site, 'a.0123456789.js'), code);
+    writeFileSync(join(server, 'server.mjs'), 'opens()');
+    writeFileSync(join(server, 'server.test.mjs'), commit);
+    return printOf(site, server);
+  };
+  assert.equal(made('one'), made('two'));
+  assert.notEqual(made('one'), made('one', 'rows()'));
+});
+
+test('only an environment with somebody to ask is guarded', () => {
+  assert.ok(isGuarded({ protection_rules: [{ type: 'branch_policy' }, { type: 'required_reviewers', reviewers: [{ type: 'User' }] }] }));
+  for (const none of [null, {}, { protection_rules: [] }, { protection_rules: [{ type: 'wait_timer' }] }, { protection_rules: [{ type: 'required_reviewers', reviewers: [] }] }]) assert.ok(!isGuarded(none));
+});
+
+test('a commit written by hand is a commit and nothing else', async () => {
+  assert.equal(await wholeOf('a'.repeat(40)), 'a'.repeat(40));
+  for (const bad of ['', 'live', 'abc', '$(id)', `${'a'.repeat(40)}0`]) await assert.rejects(wholeOf(bad));
+});
+
+test('the server\'s files say where the images are and nothing of the server', () => {
+  const compose = readFileSync(join(live, 'compose.yaml'), 'utf8');
+  for (const i of ['room', 'pages']) assert.ok(compose.includes(`ghcr.io/anweather}/web-game-${i}:live`));
+  assert.ok(!/^\s*ports:.*(?<!127\.0\.0\.1:\$\{WEB_GAME_(ROOM_)?PORT:-\d{4}\}:\d{4}"\])$/m.test(compose), 'reached from the machine itself alone');
+});
+
+const workflow = [join(root, '.github/workflows/web-game.yml'), join(web, 'pipeline/web-game.yml')].find((f) => existsSync(f));
+test('every action of the workflow is pinned by its commit, and only two jobs may write, packages alone', { skip: workflow ? false : 'no workflow here' }, () => {
+  const text = readFileSync(workflow, 'utf8'), jobs = text.slice(text.indexOf('\njobs:')).split(/\n(?= {2}[a-z]+:\n)/).slice(1);
+  for (const [, used] of text.matchAll(/uses: (\S+)/g)) assert.match(used, /^actions\/[\w-]+@[0-9a-f]{40}$/);
+  assert.match(text, /\npermissions: \{\}\n/);
+  assert.deepEqual(jobs.filter((j) => /: write/.test(j)).map((j) => [j.trim().split(':')[0], ...j.match(/\S+: write/g)]), [['next', 'packages: write'], ['live', 'packages: write']]);
+  assert.match(jobs.find((j) => j.startsWith('  live:')), new RegExp(`environment: ${Named}\\n`));
+  assert.ok(!/self-hosted|pull_request_target|secrets\./.test(text));
+  for (const run of text.matchAll(/run: (?:\|\n((?: {10}.*\n)+)|(.*))/g)) assert.ok(!/\$\{\{/.test(run[1] ?? run[2]), 'nothing from outside is pasted into a shell');
+});

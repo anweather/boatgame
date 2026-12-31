@@ -6,7 +6,7 @@ import { connect } from 'node:net';
 import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const here = dirname(fileURLToPath(import.meta.url)), kinds = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.webp': 'image/webp' }, Signs = 'ABCDEFGHJKMNPQRTUVWXY346789', Room = join(here, '../../walk-page/standin/room.js');
+const here = dirname(fileURLToPath(import.meta.url)), kinds = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.webp': 'image/webp', '': 'application/json' }, Signs = 'ABCDEFGHJKMNPQRTUVWXY346789', Room = join(here, '../../walk-page/standin/room.js');
 export const Bad = { rate: 30, lost: 0.1, least: 0.15, late: 0.03 };
 
 const wire = (line) => `window.standin = ${JSON.stringify(line)};
@@ -50,7 +50,7 @@ export function served(folder = join(here, 'out'), port = 0, line = { rate: 30 }
     if (path === '/standin.js') return void r.writeHead(200, { 'content-type': 'text/javascript' }).end(wire(line) + readFileSync(Room, 'utf8'));
     const file = join(folder, path === '/' || /^\/p\/[A-Za-z0-9]{6}$/.test(path) ? 'index.html' : path);
     if (!file.startsWith(folder) || !existsSync(file) || !statSync(file).isFile()) return void r.writeHead(404).end();
-    const html = file.endsWith('index.html'), head = { 'content-type': kinds[extname(file)] ?? 'application/octet-stream', 'cache-control': html ? 'no-cache' : 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', vary: 'accept-encoding', 'content-security-policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ws: wss:; base-uri 'self'; frame-ancestors 'none'" };
+    const html = file.endsWith('index.html'), kept = !html && path !== '/version', head = { 'content-type': kinds[extname(file)] ?? 'application/octet-stream', 'cache-control': !kept ? 'no-cache' : 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', vary: 'accept-encoding', 'content-security-policy': "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ws: wss:; base-uri 'self'; frame-ancestors 'none'" };
     if (html) return void r.writeHead(200, head).end(readFileSync(file, 'utf8').replace(/data-room="[^"]*"/, (own) => (server ? own : line ? 'data-room="standin.js"' : 'data-room=""')));
     const how = ['br', 'gzip'].find((h) => new RegExp(`\\b${h}\\b`).test(q.headers['accept-encoding'] ?? '') && existsSync(`${file}.${h === 'br' ? 'br' : 'gz'}`));
     r.writeHead(200, how ? { ...head, 'content-encoding': how } : head).end(readFileSync(how ? `${file}.${how === 'br' ? 'br' : 'gz'}` : file));

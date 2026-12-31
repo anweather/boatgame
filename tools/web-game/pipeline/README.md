@@ -1,0 +1,27 @@
+# The web game's pipeline
+
+From a merge to the players: `.github/workflows/web-game.yml` calls these, and each runs as well on any machine with Node 22, .NET 8 and Docker. How to set it up, in
+clicks, and what is not proved: `docs/work/reviews/web-game/pipeline/README.md`. The server's side: [`../server/live/`](../server/live/README.md).
+
+```sh
+node tools/web-game/pipeline/made.mjs              # the site from source, for the commit checked out (2 min; the four places come from pages/walk)
+node tools/web-game/pipeline/browser.mjs           # a hidden browser, where there is none
+node tools/web-game/pipeline/checks.mjs            # the tests and the lint (1 min)
+node tools/web-game/pipeline/images.mjs build      # web-game-room and web-game-pages, tagged by commit
+node tools/web-game/pipeline/stands.mjs            # they stand behind the front of PUT-IT-UP.md, say their version, two players meet (3 s)
+node tools/web-game/pipeline/played.mjs <folder>   # ten scenes in hidden browsers against these images (4 min 30; --only beach,sea)
+node tools/web-game/pipeline/proof.mjs             # the server's updater put through eleven trials (3 min; --quick; --browsers <folder>)
+```
+
+The site carries the commit that is checked out: after a new commit make it again (`node tools/web-game/site/make.mjs`, 12 s), or `images.mjs` refuses.
+For a registry of one's own: `docker run -d -p 127.0.0.1:5000:5000 registry:2` and `WEB_GAME_TO=localhost:5000/anweather`; then `images.mjs push`, `moves next`, `moves live`.
+
+| | |
+|---|---|
+| `images.mjs` | builds, pushes, moves the tags `next` and `live`; says whether a player would meet anything new (`same`: a print of the game without its commit), so that nobody is asked for a tap over nothing |
+| `guarded.mjs` | whether the environment `web-game-live` has a reviewer; without one nothing goes live |
+| `lib.mjs`, `party.mjs` | the images standing on this machine; two players with no picture |
+| `pipeline.test.mjs` | the workflow's pins and rights, the front, the print |
+
+**Networks and browsers:** a Docker network that comes or goes cuts the lines of every browser on that machine (`ERR_NETWORK_CHANGED`), so `played.mjs` puts all its containers up first.
+**Two write rights:** both `next` and `live` may write packages, for each moves a tag; neither builds or tests anything, and no other job may write.

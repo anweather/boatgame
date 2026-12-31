@@ -1,0 +1,38 @@
+name: boatgame-web
+
+services:
+  room:
+    image: ${WEB_GAME_ROOM_IMAGE:-${WEB_GAME_FROM:-ghcr.io/anweather}/web-game-room:live}
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 0.25
+    mem_limit: 160m
+    memswap_limit: 160m
+    pids_limit: 64
+    stop_grace_period: 5s
+    ports: ["127.0.0.1:${WEB_GAME_ROOM_PORT:-8092}:8090"]
+    environment: { HEARS: "${WEB_GAME_HEARS:-1}" }
+    volumes: ["heard:/heard"]
+    logging: &logs
+      driver: json-file
+      options: { max-size: 1m, max-file: "2" }
+
+  pages:
+    image: ${WEB_GAME_PAGES_IMAGE:-${WEB_GAME_FROM:-ghcr.io/anweather}/web-game-pages:live}
+    restart: unless-stopped
+    read_only: true
+    tmpfs: ["/tmp:size=16m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 0.25
+    mem_limit: 40m
+    memswap_limit: 40m
+    pids_limit: 32
+    ports: ["127.0.0.1:${WEB_GAME_PORT:-8091}:8080"]
+    volumes: ["./before:/before:ro"]
+    logging: *logs
+
+volumes:
+  heard:

@@ -25,9 +25,9 @@ test('words are kept as text of three hundred letters with nothing hidden in it'
 });
 
 test('only our own fields are kept, and only what they may be', () => {
-  const said = toldOf({ t: 'told', face: 'good', words: 'fish', where: 'village', after: 'met', minutes: 14.7, people: 2, phone: true, name: 'Mia', party: 'K7QM4X', address: '10.0.0.1' });
-  assert.deepEqual(said, { face: 'good', words: 'fish', where: 'village', after: 'met', minutes: 14, people: 2, phone: true });
-  assert.deepEqual(toldOf({ face: 'grim', words: 'x', where: '__proto__', after: 7, minutes: -1, people: 'many' }), { face: null, words: 'x', where: null, after: null, minutes: null, people: 1, phone: false });
+  const said = toldOf({ t: 'told', face: 'good', words: 'fish', where: 'village', after: 'met', minutes: 14.7, people: 2, phone: true, version: '0123456789abcdef0123456789abcdef01234567', name: 'Mia', party: 'K7QM4X', address: '10.0.0.1' });
+  assert.deepEqual(said, { face: 'good', words: 'fish', where: 'village', after: 'met', minutes: 14, people: 2, phone: true, version: '01234567' });
+  assert.deepEqual(toldOf({ face: 'grim', words: 'x', where: '__proto__', after: 7, minutes: -1, people: 'many', version: 'my own' }), { face: null, words: 'x', where: null, after: null, minutes: null, people: 1, phone: false, version: null });
   for (const bad of [null, [], 'x', {}, { words: '  ' }, { words: ['a'] }, { face: 'grim' }]) assert.equal(toldOf(bad), null, JSON.stringify(bad));
 });
 
@@ -48,7 +48,7 @@ test('what was told lies in a file a day, a line each, to the minute', async () 
   assert.equal(await h.told(toldOf({ words: 'two' })), true);
   await h.ends();
   assert.deepEqual(readdirSync(at).sort(), ['told-2026-12-30.jsonl', 'told-2026-12-31.jsonl']);
-  assert.deepEqual(JSON.parse(readFileSync(join(at, 'told-2026-12-30.jsonl'), 'utf8')), { at: '2026-12-30T12:34Z', face: 'good', words: 'one', where: null, after: null, minutes: null, people: 1, phone: false });
+  assert.deepEqual(JSON.parse(readFileSync(join(at, 'told-2026-12-30.jsonl'), 'utf8')), { at: '2026-12-30T12:34Z', face: 'good', words: 'one', where: null, after: null, minutes: null, people: 1, phone: false, version: null });
 });
 
 test('sums outlive a server that begins again, and each day has its own', async () => {

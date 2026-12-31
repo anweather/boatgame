@@ -275,7 +275,7 @@ async function land() {
   await again.click('#faces button');
   await shots('7-asked', again);
   await again.click('#ask .main');
-  holds('what he would do next is kept', await again.evaluate(() => JSON.parse(localStorage.getItem('told'))[0].words === 'Sail to the next smoke'));
+  holds('what he would do next is sent where somebody hears, and kept where nobody does', await until(again, () => document.getElementById('news').textContent === 'It is sent. Thank you.' || JSON.parse(localStorage.getItem('told') ?? '[]')[0]?.words === 'Sail to the next smoke', null, 9000));
 }
 
 async function phone() {

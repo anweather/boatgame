@@ -460,7 +460,7 @@ function lists() {
     const face = [...$('faces').children].find((b) => b.getAttribute('aria-pressed') === 'true')?.getAttribute('aria-label') ?? null, words = $('ask-words').value.trim(), { hears, went } = one;
     if (face || words) {
       $('ask-send').disabled = true;
-      const kept = await told({ face, words, where: whereOf(window.walk.key, window.walk.voyage?.on), after: went?.at, minutes: went?.minutes ?? Math.floor((performance.now() - one.began) / 60000), people: one.members.length + 1, phone: touch }, hears ? base : null);
+      const kept = await told({ face, words, where: whereOf(window.walk.key, window.walk.voyage?.on), after: went?.at, minutes: went?.minutes ?? Math.floor((performance.now() - one.began) / 60000), people: one.members.length + 1, phone: touch, version: root.dataset.version }, hears ? base : null);
       $('ask-send').disabled = false;
       if (!kept && hears) return void ($('ask-note').textContent = 'That did not arrive. Try again in a minute.');
       news(hears ? 'It is sent. Thank you.' : kept ? 'Kept, on this device. Thank you.' : 'This device keeps nothing, so it could not be kept.');

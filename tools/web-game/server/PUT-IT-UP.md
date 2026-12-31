@@ -1,6 +1,8 @@
 # Putting the web game up
 
-Written and tried in containers, put up nowhere. `<host>` is the name it will have; write no real name, address or
+**This is the install by hand. One that fetches each new version by itself, and how to move to it without losing what players said: [`live/README.md`](live/README.md).**
+
+Written and tried in containers. `<host>` is the name it will have; write no real name, address or
 setting into this repository, it is public.
 
 Two containers, apart from whatever else the machine does: `room` (the friends' server, port 8092) and `pages` (nginx with

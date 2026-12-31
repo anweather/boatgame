@@ -6,7 +6,7 @@ import { dirname, extname, join, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url)), site = join(here, 'site'), server = join(here, 'server');
-const Kinds = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.webp': 'image/webp' }, Packs = [['br', '.br'], ['gzip', '.gz']];
+const Kinds = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.webp': 'image/webp', '': 'application/json' }, Packs = [['br', '.br'], ['gzip', '.gz']];
 const Policy = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' ws: wss:; base-uri 'self'; frame-ancestors 'none'";
 const files = new Set(readdirSync(site, { recursive: true, encoding: 'utf8' }).filter((f) => statSync(join(site, f)).isFile()).map((f) => f.split(sep).join('/')));
 
@@ -15,7 +15,7 @@ function serves(request, response) {
   if (!['GET', 'HEAD'].includes(request.method)) return void response.writeHead(405).end();
   if (!files.has(file)) return void response.writeHead(404).end();
   const taken = (request.headers['accept-encoding'] ?? '').split(',').map((e) => e.split(';')[0].trim()), pack = Packs.find(([name, end]) => taken.includes(name) && files.has(file + end)), body = readFileSync(join(site, pack ? file + pack[1] : file));
-  response.writeHead(200, { 'content-type': Kinds[extname(file)] ?? 'application/octet-stream', 'content-length': body.length, 'cache-control': file === 'index.html' ? 'no-cache' : 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'content-security-policy': Policy, vary: 'accept-encoding', ...(pack ? { 'content-encoding': pack[0] } : {}) });
+  response.writeHead(200, { 'content-type': Kinds[extname(file)] ?? 'application/octet-stream', 'content-length': body.length, 'cache-control': ['index.html', 'version'].includes(file) ? 'no-cache' : 'public, max-age=31536000, immutable', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'content-security-policy': Policy, vary: 'accept-encoding', ...(pack ? { 'content-encoding': pack[0] } : {}) });
   response.end(request.method === 'HEAD' ? undefined : body);
 }
 
