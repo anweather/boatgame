@@ -1,0 +1,125 @@
+World 1: what the curious crew hears and sees of whoever sails along when it takes them only where it is bound anyway. Minute, hour of the day there; then its passages, the longest stretch with nothing new in each.
+  8.3 17:29 ashore: 2 awake within 20 m, 8 in the village
+ 15.6 01:38 everybody lies down till it is light
+ 17.8 06:09 out on the open sea
+ 18.3 06:22 weaver: "The flax on the board is for me. I would rather choose it myself. Is there room?"
+ 19.0 06:45 weaver: "You need not say it now. I am good at waiting, I weave."
+ 30.0 17:23 keo: "No, wait! Are you going over there? My uncle is over there."
+ 34.8 21:30 everybody lies down till it is light
+ 36.7 05:54 out on the open sea
+ 37.4 09:12 keo: "No, I know where to sit. I've thought about it."
+ 38.2 15:04 keo points, and says nothing: Isle, 5206 m off
+ 40.8 05:37 keo: "Yes. That's it. That's his island, yes!"
+ 43.9 21:18 keo: "Is it the same sea when it's dark?"
+ 46.1 09:37 keo: "No, don't tie it, I can jump. I'm jumping!"
+ 51.3 17:27 out on the open sea
+ 51.3 17:27 keo: "You? Over all that? Come here, you have got longer! There is a verse in this."
+ 51.8 17:40 weaver: "They say there are trees over there, standing in the sea. I would like to see that."
+ 52.9 19:48 weaver: "Who tied this one? It holds, but it is not happy."
+ 54.9 05:59 weaver: "There is a rock, and they will tell you it is grey. Look at it. Grey!"
+ 55.9 10:13 weaver points, and says nothing: Mast, 856 m off
+ 57.8 18:20 weaver: "All those birds, and one thread between them. See how they turn?"
+ 61.0 05:37 weaver: "There it is. Nobody told me it would have that colour."
+ 61.8 07:13 weaver points, and says nothing: Seals, 803 m off
+ 64.6 20:27 weaver: "At night there is only one thread left, and that is the wake."
+ 65.0 22:21 ashore: trees standing in the sea
+ 66.5 00:40 everybody lies down till it is light
+ 68.1 05:54 out on the open sea
+ 68.1 05:54 weaver: "Wait. Let me look at it first, with nobody on it."
+ 68.5 06:03 weaver: "They do stand in it. Up to the knee, all of them, as if they had forgotten why they came."
+ 70.0 10:13 weaver: "Your friend looks where they are going. You look at your friend. It works." (to the one at the rudder alone)
+ 70.8 15:19 weaver points, and says nothing: Gulls, 1086 m off
+ 73.1 02:28 weaver: "I know it is dark. I am looking at which dark."
+ 73.9 05:51 weaver points, and says nothing: Sail, 941 m off
+ 74.7 09:02 weaver points, and says nothing: Seals, 898 m off
+ 75.6 14:15 weaver: "That stone has a green hem. The sea sewed it on."
+ 76.5 18:04 weaver: "I can see our smoke. It is violet. I never knew."
+ 78.7 05:36 weaver: "Somebody's mast. The rope on it has gone the best colour, and nobody has it."
+ 81.9 19:27 weaver: "There is my mother. She will want it from the end."
+ 82.8 20:55 weaver: "You smell of somewhere. Sit down, and tell it from the end."
+ 82.9 20:58 keo: "No, I'm not going yet. He's teaching me the song, and it hasn't got an end."
+ 83.0 21:12 weaver: "It is true about the trees. I touched one. It was wet, and quite calm."
+ 83.9 22:28 mender: "In the morning. At my age one is up anyhow."
+ 84.1 22:56 everybody lies down till it is light
+ 87.0 06:20 out on the open sea
+ 87.0 06:21 mender: "I have brought the good net. He will say it is a bad one."
+ 87.9 06:58 weaver: "There is a fern over there as tall as a house. I want one rib of it, no more."
+ 88.9 11:17 weaver: "I sit where I can see the water. It changes, and nobody writes it down."
+ 90.2 17:38 weaver points, and says nothing: Rock, 981 m off
+ 92.4 02:21 weaver: "My mother is telling them where I am, and getting it wrong."
+ 94.2 05:37 weaver: "That is it. Say nothing, I want to see it get bigger."
+ 95.0 06:56 weaver points, and says nothing: Gulls, 1095 m off
+ 96.2 13:10 weaver points, and says nothing: Gulls, 1081 m off
+ 96.9 17:07 weaver: "White birds. From below they are blue. Look."
+ 98.8 22:56 ashore: a dark green mountain with its top wet
+105.9 06:37 out on the open sea
+105.9 06:38 weaver: "Give me a moment here. It will not take long."
+106.3 07:09 weaver: "Look how it splits. Straight, all the way down. I could cry."
+107.8 12:11 weaver: "They are at it again, over there. Nobody ever tells them it is enough."
+108.5 16:10 weaver points, and says nothing: Isle, 5196 m off
+109.3 18:06 weaver points, and says nothing: Sail, 2383 m off
+110.8 00:53 weaver: "One star fell in. Did you hear it? I did not either."
+112.5 06:37 weaver points, and says nothing: Seals, 888 m off
+112.7 07:16 weaver: "I can see our smoke. It is violet. I never knew."
+113.7 12:46 weaver points, and says nothing: Mast, 892 m off
+114.4 16:45 weaver points, and says nothing: Seals, 894 m off
+116.3 22:59 weaver: "At night there is only one thread left, and that is the wake."
+118.0 06:06 weaver: "Home. It has one more colour than this morning."
+118.9 06:29 weaver: "Your sleeves are wet. Then it was good."
+119.0 06:30 keo: "No, not yet. I've got a whole verse, and it's about me."
+121.0 09:18 out on the open sea
+121.0 09:18 weaver: "One rib, of one fern. Everybody be quiet, I want to begin."
+121.8 10:33 mender: "You go across, I hear. I have a brother there. Is there room for an old man?"
+122.9 17:00 mender: "Good logs. I have sat on worse, and we called it a ship."
+125.6 07:53 mender: "Birds, all at one table. I would have a line out by now."
+127.2 18:19 mender points, and says nothing: Gulls, 1074 m off
+128.9 05:50 mender: "There it is. I thought it would have got smaller."
+129.7 09:42 mender points, and says nothing: Rock, 822 m off
+130.9 17:55 mender points, and says nothing: Rock, 994 m off
+131.1 18:22 mender: "No, leave me, I can walk it. I have walked it every night."
+134.1 22:18 everybody lies down till it is light
+135.9 05:54 out on the open sea
+135.9 05:54 mender: "You are late. ...It was a log."
+136.7 06:13 mender: "I have lost it twice and won it once, and one should stop there. Is there room, going back?"
+137.8 10:51 mender: "Where does an old man do least harm? There. Good."
+138.7 17:03 mender points, and says nothing: Gulls, 1078 m off
+141.0 05:36 mender: "Home. I have told the dock too long, I see that now."
+144.3 22:03 mender: "That star I know. We do not speak, but I know it."
+146.2 08:18 mender: "So. Now they will want to hear it, and for once it is true."
+147.2 09:49 keo: "No, I'm not going yet. He's teaching me the song, and it hasn't got an end."
+148.5 11:50 out on the open sea
+148.5 11:53 mender: "Well? ...A log. I said so."
+149.2 12:58 weaver: "Cloth never dries on that one, they say. I have brought a piece, to see."
+150.3 17:14 weaver: "Who tied this one? It holds, but it is not happy."
+153.0 04:10 weaver: "I know it is dark. I am looking at which dark."
+153.8 06:05 weaver points, and says nothing: Rock, 937 m off
+154.6 08:53 weaver points, and says nothing: Seals, 880 m off
+157.1 16:32 weaver: "There it is. Nobody told me it would have that colour."
+158.1 18:26 weaver points, and says nothing: Rock, 996 m off
+160.2 05:05 weaver: "At night there is only one thread left, and that is the wake."
+160.9 06:19 weaver points, and says nothing: Isle, 4760 m off
+161.7 09:28 weaver points, and says nothing: Rock, 797 m off
+162.4 13:11 weaver: "Wait. Let me look at it first, with nobody on it."
+162.4 13:13 ashore: a dark green mountain with its top wet, as before
+168.6 19:18 everybody lies down till it is light
+170.6 05:55 out on the open sea
+170.8 05:58 weaver: "Still wet. I have wrung it three times. I do not like this place."
+172.2 08:58 weaver: "Something dark stands there. It is not black, it is very deep brown."
+174.0 17:27 weaver points, and says nothing: Gulls, 1098 m off
+175.7 22:40 weaver: "My mother is telling them where I am, and getting it wrong."
+177.2 05:36 weaver: "I can see our smoke. It is violet. I never knew."
+178.1 07:02 weaver points, and says nothing: Seals, 885 m off
+180.0 16:32 weaver: "A mast by itself. I should not like to know the rest."
+180.0 16:32 weaver: "There is my mother. She will want it from the end."
+180.0 16:32 keo: "No, not yet. I've got a whole verse, and it's about me."
+ALONG 1 ctp keo 1, weaver 3, mender 2
+PASSAGE 1 ctp without 4.2
+PASSAGE 1 ctp with 3.0
+PASSAGE 1 ctp with 3.3
+PASSAGE 1 ctp with 3.2
+PASSAGE 1 ctp with 1.8
+PASSAGE 1 ctp with 3.6
+PASSAGE 1 ctp with 3.3
+PASSAGE 1 ctp with 3.2
+PASSAGE 1 ctp with 3.1
+PASSAGE 1 ctp with 3.5
