@@ -31,7 +31,7 @@ Shader "Boat/River Water"
             float _RiverClock, _GlintLess;
             TEXTURE2D_ARRAY(_LandingSand);
             SAMPLER(sampler_LandingSand);
-            static const float FrayTo = 0.15, FrayDeep = 0.115;
+            static const float FrayTo = 0.15, FrayDeep = 0.085;
             static const float BedAcross = 3.2, BedFrom = 0.5, BedWhole = 0.9;
 
             float4 _SunDirection;
@@ -177,7 +177,7 @@ Shader "Boat/River Water"
                 float gone = lerp(0.55, 2.3, quick) * (1.0 - 0.75 * slack) * 2.38;
                 float2 a0 = still - float2(0.0, gone * flow.first), b0 = still - float2(0.0, gone * flow.second) + 31.7;
                 float stirred = saturate(churn * 1.2);
-                float rough = lerp(lerp(0.085, 0.026, slack), 0.15, quick) + 0.12 * stirred;
+                float rough = lerp(lerp(0.085, 0.026, slack), 0.15, quick) + 0.12 * stirred + 0.07 * frayed;
                 float3 ran = 0.0, lapped = 0.0;
                 [branch] if (slack < 0.995) ran = lerp(Running(a0), Running(b0), flow.share);
                 [branch] if (slack > 0.005) lapped = Lapping(q);
@@ -193,7 +193,7 @@ Shader "Boat/River Water"
                 float above = smoothstep(10.0, 55.0, far), hides = 1.0 - exp(-through * lerp(1.05, 0.55, sandy) * (1.0 + 1.6 * above));
                 hides = max(hides, 0.42 * above * smoothstep(0.0, 0.12, deep));
                 float bent = (h - 0.5) * 1.5 * middling * (1.0 - 0.6 * slack);
-                float wet = (0.5 + 0.55 * bent) * smoothstep(0.0, 0.05 - 0.035 * frayed, deep) * (1.0 - 0.6 * sandy);
+                float wet = (0.5 + 0.55 * bent) * smoothstep(0.0, 0.05 - 0.035 * frayed, deep) * (1.0 - 0.6 * sandy - 0.18 * frayed);
                 hides = max(hides, wet);
 
                 float3 bounced = reflect(view, n);
@@ -203,6 +203,7 @@ Shader "Boat/River Water"
                 fresnel = min(fresnel, lerp(0.62, 0.42, quick)) * (1.0 - 0.35 * quick);
                 float overBank = smoothstep(0.04, 0.42 - 0.24 * slack, bounced.y + 0.12 * (hump - 0.5));
                 overBank = max(overBank, slack * (0.5 + 0.25 * Noise(q * float2(0.05, 0.21) + _RiverClock * 0.02)));
+                overBank = max(overBank, frayed);
                 half3 mirrored = lerp(half3(0.05, 0.062, 0.03) * day, SampleSH(bounced) * 1.1, overBank);
                 float gleam = pow(saturate(dot(bounced, sun)), lerp(300.0, 120.0, quick)) * lit * lerp(2.4, 1.6, quick) * (1.0 - _GlintLess);
 
@@ -258,6 +259,8 @@ Shader "Boat/River Water"
                 float f = saturate(fresnel) * smoothstep(0.0, 0.06 - 0.045 * frayed, deep);
                 float a = 1.0 - (1.0 - hides) * (1.0 - f);
                 half3 c = body * hides * (1.0 - f) + mirrored * f + light.color * (gleam * smoothstep(0.0, 0.05, deep) + danced * half3(0.5, 0.47, 0.36) * (1.0 - f));
+                float rim = frayed * 0.12 * middling * smoothstep(0.0, 0.003, deep) * smoothstep(0.013, 0.004, deep) * smoothstep(0.3, 0.8, 0.5 * finely + 0.5 * torn);
+                white = max(white, rim);
                 c = lerp(c, foam, white * 0.92);
                 a = lerp(a, 1.0, white * 0.92);
                 float ribbed = 0.0;
@@ -271,8 +274,8 @@ Shader "Boat/River Water"
                 float shows = smoothstep(-0.012, 0.03 - 0.024 * frayed, deep);
                 c *= shows;
                 a *= shows;
-                float over = -i.more.x, uneven = 0.09 * (broadly - 0.5) + 0.03 * (finely - 0.5), up = over + uneven;
-                float soaked = (0.7 * smoothstep(lerp(0.12, 0.23, sandy), 0.0, up) + 0.3 * smoothstep(0.045, 0.0, over + 0.03 * finely)) * (1.0 - shows * lerp(0.3, 0.15, brook * sandy) * lerp(1.0, smoothstep(0.0, 0.08, deep), frayed));
+                float over = -i.more.x, uneven = (0.09 - 0.05 * frayed) * (broadly - 0.5) + 0.03 * (finely - 0.5), up = over + uneven;
+                float soaked = (0.76 * smoothstep(lerp(0.12, 0.23, sandy), 0.0, up) + 0.24 * smoothstep(0.05, 0.0, over + 0.02 * finely)) * (1.0 - shows * lerp(0.3, 0.15, brook * sandy) * lerp(1.0, smoothstep(0.0, 0.08, deep), frayed));
                 float left = 0.0;
                 [branch] if (sandy > 0.35 && over > 0.06)
                 {
@@ -281,7 +284,7 @@ Shader "Boat/River Water"
                     left = line_ * lerp(0.4, bits, middling) * smoothstep(0.35, 0.7, sandy);
                 }
                 float ends_ = smoothstep(0.36, 0.31, over) * (1.0 - saturate(i.froth.x));
-                float skim = soaked * soaked * (0.12 + 0.75 * pow(1.0 - saturate(-view.y), 4.0)) * lerp(0.5, 1.0, sandy);
+                float skim = soaked * soaked * (0.12 + (0.75 + 0.2 * frayed) * pow(1.0 - saturate(-view.y), 4.0)) * lerp(0.5, 1.0, sandy);
                 float darkens = saturate(0.56 * soaked + 0.3 * soaked * max(-ribbed, 0.0) * smoothstep(0.16, 0.0, over)) * ends_;
                 half3 film = SampleSH(reflect(view, float3(0.0, 1.0, 0.0))) * skim * ends_ + half3(0.045, 0.034, 0.02) * day * left * 0.8 * ends_;
                 float covers = saturate(max(darkens, left * 0.8 * ends_));
