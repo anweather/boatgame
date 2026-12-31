@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T04:57:24-07:00",
+ "at": "2026-12-31T05:19:09-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -76,13 +76,19 @@
   "open": 59,
   "all": 294
  },
- "workers": 10,
+ "workers": 11,
  "ask": {
   "title": "How is it on your iPhone?",
   "line": "Web game",
   "url": "https://claude.ai/artifact/Burr9A8dRMKmMBPWja12Rc"
  },
  "log": [
+  {
+   "title": "Cities appear in seconds",
+   "line": "For build six",
+   "at": "2026-12-31T05:13:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/perf/city-stands-sooner/docs/research/speed/city-stands-sooner"
+  },
   {
    "title": "Build five put together",
    "line": "PC makes it now",
@@ -148,12 +154,6 @@
    "line": "One fifth of work",
    "at": "2026-12-31T01:24:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/perf/click-to-beach/docs/research/speed/from-click-to-beach"
-  },
-  {
-   "title": "Cliff city: stone stairs",
-   "line": "In build five",
-   "at": "2026-12-31T01:18:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/city-ground-third/docs/work/reviews/city-ground-third"
   }
  ]
 }
