@@ -646,6 +646,7 @@
     <Compile Include="$(Game)LandPlan/RockParts.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/NumbersPacked.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/WorkKept.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/LightKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/BrokenCliffsSwitch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/CliffBlocks.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/CliffFeetSwitch.cs" Link="Game/%(Filename)%(Extension)" />
@@ -909,6 +910,8 @@
     <Compile Include="$(Game)Dark/LaidCorner.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Dark/LaidKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Dark/DarkBox.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Dark/DarkBoxKept.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Dark/DarkAsk.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Dark/DarkRoom.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Dark/DarkPlaces.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/Gorge/GorgeDark.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1743,6 +1746,7 @@
     <Compile Include="$(Game)City/Game/StormSays.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeVillageParts.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeVillageShapes.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Game/HomeVillageRooms.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/HomeVillageSolids.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/VillageLaying.cs" Link="Game/City/Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/VillageRain.cs" Link="Game/City/Game/%(Filename)%(Extension)" />

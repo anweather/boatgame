@@ -361,6 +361,7 @@ City/Game/HomeStormGrips.cs
 City/Game/HomeTerraces.cs
 City/Game/HomeVillageHeard.cs
 City/Game/HomeVillageRoofs.cs
+City/Game/HomeVillageRooms.cs
 City/Game/HomeVillageSolids.cs
 City/Game/HomesTalk.cs
 City/Game/InTurns.cs
@@ -492,6 +493,7 @@ Crossing/Way/PassageSigns.cs
 Crossing/Way/WayPassage.cs
 Crossing/Way/WayRaft.cs
 Crossing/Way/WayTools.cs
+Dark/DarkAsk.cs
 Dark/DarkBox.cs
 Dark/DarkRoom.cs
 Dark/EyeOpens.cs
@@ -2545,8 +2547,6 @@ Talk/PersonDay.cs
 Talk/SeaSight.cs
 Talk/ShelfTalk.cs
 Talk/ShoreOwed.cs
-Talk/ShoreOwed.cs
-Talk/ShelfTalk.cs
 Talk/ShoreWay.cs
 Talk/SomebodyComesSwitch.cs
 Talk/SpokenAsk.cs

@@ -49,7 +49,7 @@ public partial class Village
         for (int i = 0; i < roomsLit; i++) DarkHome(roomAt[i], roomSize[i], roomDoor[i]);
     }
 
-    static void DarkHome(Vector4 at, Vector4 size, Vector4 door) => DarkPlaces.Give((Vector3)at, () => DarkRoom.Box(at, size, new[] { new DarkOpening { at = door, wide = HutPlan.DoorWide, high = HutPlan.DoorHigh } }), p => p);
+    static void DarkHome(Vector4 at, Vector4 size, Vector4 door) => DarkPlaces.Give((Vector3)at, () => LightKept.Of(VillageLights.Dark(at, size, door)), p => p);
 
     void LightRooms(Vector3 eye)
     {

@@ -54,6 +54,8 @@ public static class VillageLights
         return h.middle.y + h.eaves + h.roofHigh * (f - ThatchShape.Sag * Mathf.Sin(f * Mathf.PI));
     }
 
+    public static DarkAsk Dark(Vector4 at, Vector4 size, Vector4 door) => DarkRoom.Asked(at, size, new[] { new DarkOpening { at = door, wide = HutPlan.DoorWide, high = HutPlan.DoorHigh } });
+
     public static int Rooms(IReadOnlyList<HutPlan.Hut> huts, IReadOnlyList<VillageRoom> rooms, Vector4[] roomAt, Vector4[] roomSize, Vector4[] roomDoor, Vector4[] roomFire)
     {
         int roomsLit = 0;

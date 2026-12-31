@@ -58,6 +58,17 @@ The one torch with a shadow adds Unity's point light shadow on top: six small pi
 | the ship's inside | 9 | under 1.6 MB |
 | a home's room | about 1 | under 500 KB |
 
+**No start works a room out twice (#647).** Counted on four cores by `core/Experiments/E0647`, `-- time 1`:
+
+| | the first time | after |
+|---|---|---|
+| the home village's 8 rooms, different in every world | 1.6 s, 5.4 s of one core's work | read from the disk (`LandPlan/LightKept`), 2 to 4 KB each |
+| the ship's inside, new: the same in every game | laid beforehand, `Resources/ShipLight/new.bytes`, 33 KB (was 5.4 s, 21 s of work, at every start) | the same |
+| the ship's inside, once a city has given her something | 6 s, 23 s of work, once for each thing | read from the disk, 21 KB |
+
+All nine from the disk: 0.08 s. A file on the disk is named by the game's code and by all the light is laid from, so a moved wall or another build lays its own; `-no-island-cache` keeps none.
+**Moved a wall or a window of the ship?** `ShipMadeDarkTests` is red until `dotnet run --project core/Experiments/E0647 -c Release -- light unity/Assets/Resources/ShipLight` has run (10 s).
+
 Measured with .NET on a server's processor. **Unity's own runtime is slower at such sums; how much is not known.** A town's light should be laid once and kept in a file.
 
 ## Gotchas

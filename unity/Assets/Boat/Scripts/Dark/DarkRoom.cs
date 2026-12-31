@@ -35,13 +35,15 @@ public sealed class DarkRoom
         return new LaidPlace { at = room.at.ToArray(), way = room.way.ToArray(), white = room.white.ToArray(), tris = room.tris.ToArray(), rays = 96, evened = 1, holes = System.Array.ConvertAll(openings, o => room.Hole(o, floor, corner, sides, high)), indoors = p => room.Within(p - floor, high) };
     }
 
-    public static DarkBox Box(Vector4 at, Vector4 size, DarkOpening[] openings)
+    public static DarkBox Box(Vector4 at, Vector4 size, DarkOpening[] openings) => Asked(at, size, openings).Lay();
+
+    public static DarkAsk Asked(Vector4 at, Vector4 size, DarkOpening[] openings)
     {
         var floor = new Vector3(at.x, at.y, at.z);
         float reach = size.z < 0f ? size.x : Mathf.Sqrt(size.x * size.x + size.z * size.z);
         var place = Laid(floor, Mathf.Atan2(size.w, at.w), size.x, size.z < 0f ? 0f : size.z, size.y, openings, Daub);
         var around = new Vector3(reach + Beyond, 0f, reach + Beyond);
-        return new DarkBox(floor - around - Vector3.up * 0.2f, floor + around + Vector3.up * (size.y + Beyond), Cell, Most, new LaidLight(place), null, place.indoors);
+        return new DarkAsk { place = place, low = floor - around - Vector3.up * 0.2f, high = floor + around + Vector3.up * (size.y + Beyond), cell = Cell, most = Most, indoors = place.indoors };
     }
 
     Vector3[] walls;

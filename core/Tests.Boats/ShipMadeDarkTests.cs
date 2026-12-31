@@ -1,5 +1,6 @@
 // The ship's inside as dark as she is built (ShipMadeDark): her hold is black, her lower deck has the hatch's and the ports' little day, her stern room its windows', and on her deck and round her nothing changes.
 using System;
+using System.IO;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -35,4 +36,40 @@ public class ShipMadeDarkTests
 
     [Test]
     public void ItStaysSmall() => Assert.Less(Box.Value.Count * (long)DarkBox.BytesACell, 2_000_000);
+
+    const string LayAnew = "lay it anew: dotnet run --project core/Experiments/E0647 -c Release -- light unity/Assets/Resources/ShipLight";
+
+    static readonly Lazy<byte[]> Shipped = new(() =>
+    {
+        var at = new DirectoryInfo(AppContext.BaseDirectory);
+        while (at != null && !Directory.Exists(Path.Combine(at.FullName, "unity", "Assets"))) at = at.Parent;
+        return File.ReadAllBytes(Path.Combine(at.FullName, "unity", "Assets", "Resources", ShipMadeDark.Folder, ShipMadeDark.File + ".bytes"));
+    });
+
+    [Test]
+    public void TheLightThatComesWithTheGameWasLaidFromTheShipAsSheIsBuilt() =>
+        Assert.That(DarkBoxKept.Off(ShipMadeDark.Read(Shipped.Value).mark, DarkBoxKept.Mark(ShipMadeDark.Place(ShipMadeDark.New))), Is.LessThan(DarkBoxKept.SameMark), LayAnew);
+
+    [Test]
+    public void TheLightThatComesWithTheGameIsWhatIsLaidAnew()
+    {
+        DarkBox kept = ShipMadeDark.Read(Shipped.Value).box, anew = ShipMadeDark.Laid(ShipMadeDark.New);
+        Assert.AreEqual((anew.low, anew.size, anew.across, anew.up, anew.deep), (kept.low, kept.size, kept.across, kept.up, kept.deep), LayAnew);
+        CollectionAssert.AreEqual(anew.Indoors, kept.Indoors, LayAnew);
+        double off = 0;
+        for (int i = 0; i < kept.Count; i++) off += Math.Abs(kept.light[i].a - anew.light[i].a);
+        Assert.Less(off / kept.Count, 2.0, LayAnew);
+    }
+
+    [Test]
+    public void OnlyHerFirstRoomsAreTheSameInEveryGame()
+    {
+        Assert.IsTrue(ShipMadeDark.SameInEveryGame(new ShipStory().Dress()));
+        var named = new ShipStory();
+        named.Call("TERN");
+        Assert.IsTrue(ShipMadeDark.SameInEveryGame(named.Dress()), "her name is on her outside");
+        var called = new ShipStory();
+        called.CallAt("bells");
+        Assert.IsFalse(ShipMadeDark.SameInEveryGame(called.Dress()));
+    }
 }
