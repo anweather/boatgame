@@ -42,8 +42,8 @@ half4 TornMist(Varyings i, half3 sky, half3 sunlight)
     float age = i.more.w, round_ = saturate(1.0 - dot(q, q));
     [branch] if (round_ <= 0.0) return 0.0;
     float clump = SAMPLE_TEXTURE2D_LOD(_TornPicture, sampler_TornPicture, q * 0.13 + i.run.z * 5.3 + float2(0.0, -_RiverClock * 0.03), 4.0).r;
-    float a = round_ * round_ * (0.35 + 0.9 * clump) * saturate(4.0 * age * (1.0 - age)) * lerp(0.24, 0.52, i.froth.x);
-    return half4((dot(sky, half3(0.35, 0.45, 0.2)) * half3(1.1, 1.08, 1.02) + sunlight * 0.16) * a, a);
+    float a = round_ * round_ * (0.35 + 0.9 * clump) * saturate(4.0 * age * (1.0 - age)) * lerp(0.24, 0.52, i.froth.x) * (1.0 + 0.1 * i.more.z);
+    return half4((dot(sky, half3(0.35, 0.45, 0.2)) * lerp(half3(1.1, 1.08, 1.02), half3(1.12, 1.05, 0.88), i.run.w - 2.0) + sunlight * 0.16) * a, a);
 }
 
 void TornLumps(float2 at, float2 off, float2 other, float share, float even, float dots, float fine, float finer, inout half4 big, inout half4 small_, inout float drops)
@@ -108,18 +108,18 @@ TornBody TornCurtain(float x, float since, float down, float edge, float hangs, 
     TornBody m;
     half4 clot = SAMPLE_TEXTURE2D_LOD(_TornPicture, sampler_TornPicture, float2(x * 0.31 + stirs.y * 0.05, (_RiverClock - since) * 1.55 + x * 0.05 + 0.4), 1.9);
     float low = saturate(down * 0.16), fallen = smoothstep(0.0, 0.7, down + 0.5 * stirs.y), frays = abs(side_) * fallen;
-    float thrown = max(hangs + side_ * fallen * (stirs.y * (0.16 + 0.4 * low) + (clot.r - 0.5) * (0.5 + 0.5 * low) + (clot.b - 0.5) * 1.3), 0.0), hung = thrown * lerp(1.0, 0.45 + 0.9 * clot.r + 0.5 * stirs.x, fallen * 0.85) * smoothstep(-0.4, 0.35, edge + 0.4 * (clot.r - 0.5));
+    float thrown = max(hangs + side_ * fallen * (stirs.y * (0.16 + 0.4 * low) + (clot.r - 0.5) * (0.5 + 0.5 * low) + (clot.b - 0.5) * 1.8), 0.0), hung = thrown * lerp(1.0, 0.45 + 0.9 * clot.r + 0.5 * stirs.x, fallen * 0.85) * smoothstep(-0.4, 0.35, edge + 0.4 * (clot.r - 0.5));
     float dense = saturate((0.4 * hung + 0.6 * thrown - 0.56) * 2.6);
     m.hung = thrown;
     m.torn = saturate(down * 1.3 + 0.6 * stirs.y + 0.3 * (hung - 0.6));
-    m.amount = hung * 0.95 + 0.8 * dense - 0.56;
+    m.amount = hung * 0.95 + 0.8 * dense - 0.56 + 0.55 * saturate(hangs * 2.0 - 0.3) * smoothstep(1.3, 0.1, down + 0.5 * stirs.y);
     m.tears = 1.0 + 0.35 * min(frays, 1.0) - 0.45 * dense;
     m.blur = 0.16 + 0.12 * dense + 0.15 * far;
     m.near_ = saturate(0.25 + 1.3 * hung + 0.25 * frays) * saturate(hung * 14.0) * fallen;
-    m.veil = saturate(1.5 * thrown * hung + 0.22 * hung) * fallen;
+    m.veil = saturate(1.6 * thrown * hung * (0.6 + 0.6 * low) - 0.06) * fallen;
     m.rope = dense;
     m.bulge = 0.0;
-    m.shade = lerp(1.0, 0.62 + 0.7 * clot.r, max(dense, 0.35));
+    m.shade = lerp(1.0, 0.5 + 0.62 * clot.r + 0.3 * saturate(0.5 + stirs.x), max(dense, 0.35));
     return m;
 }
 
@@ -156,12 +156,12 @@ half4 TornWater(Varyings i)
     float wa = smoothstep(0.28, 0.72, 1.0 - abs(2.0 * a - 1.0)), wb = 1.0 - wa, even = 1.0 / sqrt(wa * wa + wb * wb);
     float2 since2 = since - TornLives * float2(a, b), late = max(since2, 0.0), path = TornPull * (TornSpeed * since2 + 4.905 * late * late);
     float2 offA = frac(first * float2(0.7548777, 0.5698403)), offB = frac(second * float2(0.7548777, 0.5698403) + 0.37);
-    float soft = lerp(saturate(stirs.x * 1.6 + 0.6 * low + 0.35 * m.torn - 0.3) * (1.0 - 0.75 * saturate(m.hung - 0.5)), saturate(stirs.y * 1.4 + 0.5 * low - 0.2 + 0.6 * m.rope), great), dots = log2(max(broad, 0.0001) * 256.0) + lerp(1.3, 1.5, great) * soft - 0.6 * great, fine = lerp(smoothstep(10.0, 6.0, away), smoothstep(26.0, 14.0, away), great), drops = 0.0;
+    float soft = lerp(saturate(stirs.x * 1.6 + 0.6 * low + 0.35 * m.torn - 0.3) * (1.0 - 0.75 * saturate(m.hung - 0.5)), saturate(stirs.y * 1.4 + 0.5 * low - 0.2 + 0.6 * m.rope), great), dots = log2(max(broad, 0.0001) * 256.0) + lerp(1.3, 1.3, great) * soft - 0.5 * great, fine = lerp(smoothstep(10.0, 6.0, away), smoothstep(26.0, 14.0, away), great), drops = 0.0;
     half4 big = float4(0.0, 0.0, 0.0, 0.0), small_ = float4(0.0, 0.0, 0.0, 0.0);
-    float finer = TornSmall * (1.0 + 0.7 * great);
+    float finer = TornSmall * (1.0 + great * (0.25 + 0.65 * smoothstep(9.0, 4.0, away)));
     [branch] if (wa > 0.0) TornLumps(float2(x, path.x), offA, offB, wa, even, dots, fine, finer, big, small_, drops);
     [branch] if (wb > 0.0) TornLumps(float2(x, path.y), offB, offA, wb, even, dots, fine, finer, big, small_, drops);
-    float lumps = 0.5 + big.r * 0.75 + small_.r * lerp(0.5, 0.75, great) * fine;
+    float lumps = 0.5 + big.r * lerp(0.75, 0.85 - 0.3 * low, great) + small_.r * lerp(0.5, 0.62 + 0.3 * low, great) * fine;
     m.blur += 0.22 * soft;
     float full = m.amount + (lumps - 0.5) * m.tears * (1.0 + 0.5 * soft * (1.0 - great)), cover = smoothstep(-m.blur, m.blur, full), torn = m.torn, rope = m.rope, hung = m.hung;
     float single = smoothstep(0.9 - 0.4 * m.near_, 0.97 - 0.28 * m.near_, drops) * saturate(m.near_ * 6.0 - 1.2 * (1.0 - great));
@@ -171,7 +171,7 @@ half4 TornWater(Varyings i)
     [branch] if (a_ < TornLeast) return 0.0;
     float3 sun = normalize(_SunDirection.xyz), view = normalize(i.world - _WorldSpaceCameraPos), side = float3(i.place.w, 0.0, -i.place.z);
     half3 sunlight = light.color * GetMainLight(TransformWorldToShadowCoord(i.world)).shadowAttenuation;
-    float bulge = m.bulge - 0.3 * clamp(i.run.z, -1.5, 1.5);
+    float bulge = m.bulge - lerp(0.3, 0.8, great) * clamp(i.run.z, -1.5, 1.5);
     float2 leans = big.ba * 1.1 + small_.ba * 0.9 * fine;
     leans *= lerp(1.0, 0.25 + 0.75 * air, narrow);
     float3 n = normalize(float3(i.place.z, 0.3, i.place.w) + side * (bulge - leans.x) + float3(0.0, leans.y, 0.0));
