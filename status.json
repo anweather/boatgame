@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T00:56:29-07:00",
+ "at": "2026-12-31T01:18:54-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -84,6 +84,12 @@
  },
  "log": [
   {
+   "title": "The game needs less memory",
+   "line": "In build five",
+   "at": "2026-12-31T01:08:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/perf/what-is-held/docs/research/speed/what-is-held"
+  },
+  {
    "title": "Web game updates itself",
    "line": "Needs your clicks",
    "at": "2026-12-31T00:49:00-07:00",
@@ -148,12 +154,6 @@
    "line": "Being checked",
    "at": "2026-12-30T23:00:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-4"
-  },
-  {
-   "title": "Sand looks right up close",
-   "line": "In build five",
-   "at": "2026-12-30T22:31:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/look/sand-close-up/docs/research/looks/sand-close-up"
   }
  ]
 }
