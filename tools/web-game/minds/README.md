@@ -14,6 +14,7 @@ What one of the game's own people does next, for the web game (briefs 651, 666 a
 | `scripted.js` | the rules: an answer for every moment, with no network |
 | `hears.js` | a typed sentence taken apart into its thoughts, what kind a clever question is, and a word said in one's own way |
 | `overheard.js` | which talk of two fits what has been done |
+| `typed.js`, `typed.json`, `hears.mjs` | what kind of thing somebody typed (a joke, where am I, can you hear me, another tongue...), each with lines of everybody's in `people.json` (`lines.typed`); sixty sentences people type first; and what each gets for an answer: `node tools/web-game/minds/hears.mjs zer` |
 | `prompt.js` | the words put to a mind, and the shape of its answer |
 | `../site/page/hold.js` | the cord, the pole and the glass-blower's fire: tried alone, held by two, the mark after |
 | `../site/page/overhears.js` | lets the two of a talk walk together and speak |
@@ -32,7 +33,8 @@ node tools/web-game/minds/evening-costs.mjs <folder>/moments.json    # written b
 
 **A new place:** an entry in `places.json`. Somebody can then want to go there, point at it and speak of it. For the page it needs a `town` that can be sailed to (`tools/walk-sail/page/ports.js`), and for a thing to do there a word in `does` and in `Works` (`world.js`), the
 deed behind it in `hand.js`, and its spot in `spotOf` (`minds.js`).
-**A new person:** an entry in `people.json` with a villager's number `n` in the town's `facts.who`, their file in `people/`, and a place to stand in `Spots` (`minds.js`); one the town does not have is made: `town` and `look` in the entry, and `Made` in `minds.js` with a height of its own where they stand on planks (the ground under a pier is the sea's). A new deed is code: `deeds.js`, then whoever's body does it.
+**Whoever is asked something in words gets words:** an empty line to what was typed or chosen is refused at the gate (`silent`); a mind is asked once more, then the rules speak. What is typed breaks off a thought that is under way, has six seconds and thinks as the crew does (`tierOf`, `typed`). A new kind of sentence is a row in `typed.js` and a line for each person.
+**A new person:** an entry in `people.json` with a villager's number `n` in the town's `facts.who`, their file in `people/`, a line for every kind in `lines.typed`, and a place to stand in `Spots` (`minds.js`); one the town does not have is made: `town` and `look` in the entry, and `Made` in `minds.js` with a height of its own where they stand on planks (the ground under a pier is the sea's). A new deed is code: `deeds.js`, then whoever's body does it.
 **A line that is not always so** says when: `{ "if": "lit", "say": "..." }`, `not` likewise; `factsOf` in `scripted.js` lists what can be asked (`did light`, `knows zers`, `at caps`, `night`, `friend`...). A line about a lantern or the mast that is not so is refused at the gate (`untrue`), whoever wrote it.
 **A word to carry:** an entry in `words` (`to`, `button`, `is`, the want it `grants`), and `learns` at the topic or the want of whoever tells it.
 **What is typed** goes by weight (`weighs`, `Matters` in `scripted.js`): an offer of help before a question, a question before praise, thanks and a name. `clever` in the lines holds each one's answers by the kind of question (`me`, `think`, `when`, `where`, `how`, `why`, `which`, `yes`, `fear`, `love`, `what`); `next` is always what they want.

@@ -28,6 +28,11 @@ node tools/walk-page/publish.mjs "what changed"            # out/ on to pages/wa
 An address ending in `#debug` shows frames a second, triangles, draws, what was sent and how long until one could walk;
 `#cap-landing` opens that place at once.
 
+## The web game's seven places
+
+`node tools/walk-page/towns.mjs --stale` makes them anew whenever the game's code has changed since (three minutes on four cores; a second when nothing has), with what their people say; `web-game/site/make.mjs` asks for it each time. It keeps a print of the code in `out/towns.json`, and
+`web-game/site/fresh.test.mjs` fails when a place is older than the code. The rest of `places.json` still comes made, from `pages/walk`.
+
 ## What people say, and how near they come
 
 The rules are in `docs/design/adr/0050-words-belong-to-the-world.md`. The game's own files have the sums (`docs/work/one-set-of-rules.md`; size, rows, the place beside the head, the
@@ -64,7 +69,9 @@ Door 216,000 and 88, under 26 MB each; the other towns were last counted on 90 e
 
 `people/` holds the ten builds everybody shares, with what they can be seen doing; `people/<city>/` a city's own seven or eight outfits (#149's
 wardrobes), under 1.15 MB, sent after one can walk. An outfit has no moves of its own: it moves as the build nearest to it. The near figures come from
-that study's `city_game.py near <folder> <cities>` (Python 3.13, `pip install bpy`), about 40 s a city, and are not kept. `page/nights.js` gives each
+that study's `city_game.py near <folder> <cities>` (Python 3.13, `pip install bpy numpy scipy pillow`; first `python3 ../../second/making/fetch.py`), about 40 s a city, and are not kept.
+`folk.mjs <this repo> --shared` makes the ten builds again, with `--near <folder> --only home,cap,cone,salt` the outfits too; `heads.test.mjs` fails when the game's people have changed since, and when a head has a bald spot nobody chose. Hair is told as it
+grows, with how far it is pressed under a hat; whoever has no hat on keeps it. `page/nights.js` gives each
 town's lamps their colour after dusk.
 
 **The peak's and the hollow's people** (`docs/design/studies/321-two-peoples/`) need one word: `"folk": "peak"` or `"folk": "hollow"` in the place's entry, then

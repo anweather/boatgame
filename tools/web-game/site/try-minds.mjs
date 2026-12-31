@@ -19,7 +19,7 @@ if (!part) {
   process.exit(codes.some(Boolean) ? 1 : 0);
 }
 
-const asks = part === 'mind' ? mkdtempSync(join(tmpdir(), 'minds-')) : null, b = await browsed({ server: { late: 30, more: 20, minds: asks ? new Minds({ door: fromFolder(asks), purse: new Purse() }) : null } }), wrong = [];
+const purse = new Purse(), asks = part === 'mind' ? mkdtempSync(join(tmpdir(), 'minds-')) : null, b = await browsed({ server: { late: 30, more: 20, minds: asks ? new Minds({ door: fromFolder(asks), purse }) : null } }), wrong = [];
 const holds = (what, fine, more = '') => {
   console.log(`${fine ? 'yes' : 'NO '} ${part}: ${what}${more ? ` (${more})` : ''}`);
   if (!fine) wrong.push(what);
@@ -1032,15 +1032,47 @@ async function mind() {
   await p.click('#offers button:nth-of-type(1)');
   await answered({ deed: 'give', with: 'gold', say: 'Take my gold.', offers: [] });
   holds('what he cannot do is not done: the rules answer', await until(p, () => window.walk.voyage.minds.log.at(-1)?.[1] === 'scripted', null, 4000), (await last(p))[6]);
-  const from = Date.now();
-  await p.click('#offers button.own');
-  await p.fill('#own-words', 'what is that over there?');
-  await p.keyboard.press('Enter');
-  const heard = await answered(null);
-  holds('what was typed stands apart', /<said>what is that over there\?<\/said>$/.test(heard?.now ?? ''));
-  await wait(1300);
+  const types = async (words) => {
+    await until(p, () => window.walk.voyage.minds.beside.offers && !window.walk.voyage.minds.asking, null, 8000);
+    await p.click('#offers button.own');
+    await p.fill('#own-words', words);
+    await p.keyboard.press('Enter');
+    return Date.now();
+  }, spoken = (say, ms = 7000) => until(p, (say) => window.walk.voyage.minds.log.at(-1)?.[2] === 'words' && (!say || window.walk.voyage.minds.log.at(-1)[6] === say), say, ms), none = { deed: 'nothing', with: '', say: '', offers: [] }, thinks = () => p.evaluate(() => [document.getElementById('thinks').classList.contains('on'), window.walk.voyage.minds.hand.friend.figure.folk.acts[window.walk.voyage.minds.hand.friend.figure.over]?.name ?? '']);
+  let from = await types('Tell me a joke');
+  const heard = await answered(null), its = [...seen].at(-1);
+  holds('what was typed stands apart', /<said>Tell me a joke<\/said>$/.test(heard?.now ?? ''));
+  await wait(450);
+  const at = await thinks();
+  holds('half a second after it he shows that he thinks: three dots, a hand to the chin', at[0] && /^chin in hand/.test(at[1]), at.join(', '));
   await step('1-thinks', p);
-  holds('too late, and the rules answer', await until(p, () => window.walk.voyage.minds.log.at(-1)?.[2] === 'words', null, 5000), `${((Date.now() - from) / 1000).toFixed(1)} s`);
+  await wait(Math.max(0, 4300 - (Date.now() - from)));
+  writeFileSync(join(asks, its.replace('ask', 'answer')), JSON.stringify({ ...none, deed: 'look', with: 'you', say: 'A hen rows better. She only goes left.' }));
+  holds('a line that comes after more than four seconds is still said', await spoken('A hen rows better. She only goes left.'), `${((Date.now() - from) / 1000).toFixed(1)} s`);
+  await wait(300);
+  holds('and the dots are gone', !(await thinks())[0]);
+  await step('2-late', p);
+  await types('Another one please');
+  await answered(none);
+  const again = await answered({ ...none, deed: 'say', say: 'She sold the oar and kept the hole.' });
+  holds('a mind that says nothing is asked once more', /in words, in one short line/.test(again?.now ?? '') && await spoken('She sold the oar and kept the hole.'));
+  from = await types('Where am I?');
+  await answered(none);
+  await answered(none);
+  await spoken('');
+  holds('and when it is silent twice the rules say something that fits', /Home/.test((await last(p))[6]), (await last(p))[6]);
+  from = await types('how old are you');
+  await answered(null);
+  holds('six seconds, and the rules answer', await spoken('', 7500) && Date.now() - from < 7000 && /Old enough/.test((await last(p))[6]), `${((Date.now() - from) / 1000).toFixed(1)} s, ${(await last(p))[6]}`);
+  await p.evaluate(() => window.walk.voyage.minds.ends());
+  await until(p, () => window.walk.voyage.minds.markFor, null, 5000);
+  await tap();
+  await answered(null);
+  await p.evaluate(() => window.walk.voyage.minds.typed('Tell me a joke'));
+  const over = await answered({ ...none, deed: 'look', with: 'you', say: 'My raft leaks. I call it a well.' });
+  holds('typed while he still thinks about being walked up to: that is broken off, and this is answered', /<said>Tell me a joke/.test(over?.now ?? '') && await spoken('My raft leaks. I call it a well.'));
+  const { typed, 'walked up': up } = purse.says();
+  holds('the owner\'s numbers say so, and no word of it', typed.asked === 5 && typed.answered === 3 && typed['by the rules, silent'] === 1 && typed['by the rules, late'] === 1 && up['by the rules, broken off'] === 1 && !/joke/.test(JSON.stringify(purse.counts)), JSON.stringify({ typed, up }));
 }
 
 try {

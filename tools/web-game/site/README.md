@@ -5,8 +5,7 @@ The server it needs is `web-game/server`, the page's client for it `web-game/roo
 `docs/work/reviews/web-game/site/README.md`.
 
 ```sh
-git fetch origin pages/walk:refs/remotes/origin/pages/walk     # the towns come from there
-node tools/web-game/site/make.mjs                 # into out/, 8 s; the first time makes tools/walk-sail/out too (.NET 8, 2 min; --whole makes it again)
+node tools/web-game/site/make.mjs                 # into out/, 40 s; the first time, and when the game's code has changed, the seven places too (.NET 8, Python with Pillow, 4 min)
 node tools/web-game/site/make.mjs --speed         # into out-speed/: the speed test alone, with no server (page/alone.js)
 node tools/web-game/site/serve.mjs                # http://127.0.0.1:8170/ with a stand-in room: any two browsers here are two friends (--bad)
 node tools/web-game/site/serve.mjs --server 8090  # the same with the room server that listens there
@@ -22,6 +21,8 @@ node tools/web-game/site/try-evening.mjs <folder> # an evening stays one for bot
 node tools/web-game/site/try-signs.mjs <folder>  # pointing, how many things stand on the screen, seven screens with a notch and the left hand, words on white and pink (--part points|cries|counts|screens|words)
 node tools/web-game/site/signs.mjs <folder>      # every sign alone, as sheets to ask strangers by (--only points,rests), or all in one picture (--all)
 node tools/web-game/site/try-worlds.mjs <folder> # play, close, the server begun again, back "the next day": ashore, at sea, half lashed, two friends, the list and another phone (--part ashore|sea|lashed|friends|list)
+node tools/web-game/site/try-common.mjs <folder> # the common world: who is told of whom, a morning and a raft each, a full one and the next, back the next day (--part lands|rafts|full|back)
+node tools/web-game/site/crowded.mjs <folder>    # a phone's page among 1 to 50 on one dock: triangles, draws, milliseconds of script
 node tools/web-game/site/pulls.mjs <folder>       # ten friends in the water, each got out by one press, line 150 ms late (a minute)
 node tools/web-game/site/taps.mjs stands          # ten taps as thumbs really tap, for a friend in the water (rows: the helper rows her)
 node tools/web-game/site/strangers.mjs <folder>   # two phones played by a file of deeds, the clock standing still while either thinks: for a trial by somebody who knows nothing (--oar stays: with the oar that stays where it is left)
@@ -41,6 +42,7 @@ node tools/web-game/site/beach.mjs                # the picture behind the first
 | `page/start.js` | the first screen, joining, sending the link, who is here, the phone's ways, the question at the end |
 | `page/fast.js`, `page/alone.js` | the speed test: in the site at `#speed`, and as a page of its own |
 | `plainfolk.mjs` | the plain figure that stands for a friend until the people are here |
+| `page/common.js` | the common world: who is there in words, its hour, which raft has room, whose morning one shares |
 | `page/worldlist.js` | the worlds this browser has the keys of: the list, their names and signs, what is asked of the server |
 | `page/comeback.js` | what a page tells of its world while one plays, and how all of it is laid again |
 | `page/party.js` | codes, names, who is where, beside whom one wakes |

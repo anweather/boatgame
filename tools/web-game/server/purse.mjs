@@ -1,4 +1,4 @@
-// The purse the minds are paid from. Before each call the most it can cost is taken out, afterwards the true price put in its place, by the price list (prices.json) and the tokens the answer says were used; whatever is lost, late or unclear stays paid in full. Limits for a month, a day, an hour, a party and an address; as the month or the day runs low everybody thinks a tier less deep, and at the end nobody thinks at all and the rules answer. What was spent stands in one file a day (`purse-<day>.log`), a sum a line in billionths of a dollar, written before the call and read again before the next: so a server that is killed, begins again or runs twice on one folder counts what all have spent, and a clock that turns back finds its old day. A folder that cannot be read or written pays nothing. No party and no address is written down, and in memory they are prints with a salt of the day.
+// The purse the minds are paid from. Before each call the most it can cost is taken out, afterwards the true price put in its place, by the price list (prices.json) and the tokens the answer says were used; whatever is lost, late or unclear stays paid in full. Limits for a month, a day, an hour, a party and an address, and of a common world (commons.mjs) one for all of them together and one for each person; as the month or the day runs low everybody thinks a tier less deep, and at the end nobody thinks at all and the rules answer. What was spent stands in one file a day (`purse-<day>.log`), a sum a line in billionths of a dollar, written before the call and read again before the next: so a server that is killed, begins again or runs twice on one folder counts what all have spent, and a clock that turns back finds its old day. A folder that cannot be read or written pays nothing. No party and no address is written down, and in memory they are prints with a salt of the day.
 import { createHmac, randomBytes } from 'node:crypto';
 import { appendFileSync, closeSync, fdatasync, fstatSync, fsyncSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, writeSync } from 'node:fs';
 import { rename, rm, writeFile } from 'node:fs/promises';
@@ -6,8 +6,8 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 
 export const Prices = JSON.parse(readFileSync(new URL('prices.json', import.meta.url), 'utf8'));
-export const Purses = { month: 50, day: 4, party: 0.5, address: 1 }, PerToken = 3.3, Low = 0.25, Scarce = 0.08, Hours = 4;
-export const limitsIn = (from = process.env) => Object.fromEntries(['month', 'day', 'hour', 'party', 'address'].map((k) => [k, String(from[`MINDS_${k.toUpperCase()}`] ?? '').trim()]).filter(([, v]) => v).map(([k, v]) => [k, /^\d+(\.\d+)?$/.test(v) ? Number(v) : 0]));
+export const Purses = { month: 50, day: 4, party: 0.5, address: 2, common: 3.2, person: 0.65 }, PerToken = 3.3, Low = 0.25, Scarce = 0.08, Hours = 4;
+export const limitsIn = (from = process.env) => Object.fromEntries(['month', 'day', 'hour', 'party', 'address', 'common', 'person'].map((k) => [k, String(from[`MINDS_${k.toUpperCase()}`] ?? '').trim()]).filter(([, v]) => v).map(([k, v]) => [k, /^\d+(\.\d+)?$/.test(v) ? Number(v) : 0]));
 const Slow = 5, Nano = 1e9, KeptDays = 62, Dear = 1.1, Around = 800, Ledger = /^purse-(\d{4}-\d\d-\d\d)\.log$/, Sum = /\n([+-]\d{1,15})\./g, dayOf = (now) => new Date(now).toISOString().slice(0, 10), nanos = (dollars) => Math.ceil(dollars * Nano - 1e-3), syncs = promisify(fdatasync);
 export const tokensOf = (letters) => Math.ceil(letters / PerToken);
 export const sumsIn = (text) => [...text.matchAll(Sum)].reduce((n, [, v]) => n + Number(v), 0);
@@ -147,9 +147,9 @@ export class Purse {
     return ['month', 'day'].some((k) => !(Math.round((this.spent[k] + more) * Nano) <= Math.round(this.limits[k] * Nano)));
   }
 
-  takes(most, { party, address }) {
+  takes(most, { party, address, common = false, person = null }) {
     this.turns();
-    const day = this.day, hour = new Date(this.clock()).getUTCHours(), keys = [['hour', hour], ['party', party], ['address', address]].map(([k, name]) => [k, this.printed(k, name)]), sum = nanos(most), { own } = this;
+    const day = this.day, hour = new Date(this.clock()).getUTCHours(), keys = [['hour', hour], [common ? 'common' : 'party', common ? 'all' : party], ['address', address], ...(common && person ? [['person', person]] : [])].map(([k, name]) => [k, this.printed(k, name)]), sum = nanos(most), { own } = this;
     if (this.broken) return this.count('broken'), null;
     if (!(most >= 0) || this.isOver(most) || keys.some(([k, key]) => !((own.get(key) ?? 0) + most <= this.limits[k] + 1e-9))) return this.count('empty'), null;
     try {
@@ -203,6 +203,6 @@ export class Purse {
   says() {
     this.turns();
     const dollars = (v) => Math.ceil(v * 1e4 - 1e-6) / 1e4, n = (k) => this.counts[k] ?? 0;
-    return { today: dollars(this.spent.day), 'this month': dollars(this.spent.month), 'a day at most': this.limits.day, 'an hour at most': this.limits.hour, 'a month at most': this.limits.month, sunk: this.sinks(), broken: this.broken, calls: n('calls'), refused: n('refused'), late: n('late'), failed: n('failed'), empty: n('empty'), 'paid in full': n('paid in full'), why: Object.fromEntries(Object.entries(this.counts).filter(([k]) => k.startsWith('why '))), slowest: this.slowest };
+    return { today: dollars(this.spent.day), 'this month': dollars(this.spent.month), 'a day at most': this.limits.day, 'an hour at most': this.limits.hour, 'a month at most': this.limits.month, sunk: this.sinks(), broken: this.broken, calls: n('calls'), refused: n('refused'), late: n('late'), failed: n('failed'), empty: n('empty'), 'paid in full': n('paid in full'), why: Object.fromEntries(Object.entries(this.counts).filter(([k]) => k.startsWith('why '))), 'broken off': n('broken off'), 'asked once more': n('asked once more'), ...Object.fromEntries(['typed', 'chosen', 'walked up', 'by itself'].map((how) => [how, Object.fromEntries(Object.entries(this.counts).filter(([k]) => k.startsWith(`${how}: `)).map(([k, v]) => [k.slice(how.length + 2), v]))])), slowest: this.slowest };
   }
 }

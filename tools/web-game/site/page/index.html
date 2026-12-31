@@ -33,6 +33,7 @@
 <label for="hour" id="hour-said"><span>Noon</span><span>Low sun</span><span>Dusk</span></label>
 <input id="hour" type="range" min="0" max="1" step="0.001" value="0.5" aria-label="The hour">
 <p id="company" hidden></p>
+<p id="hour-all">The hour goes by itself here, the same for everybody.</p>
 <label id="same-row"><input id="same" type="checkbox" checked> The same hour for all of us</label>
 <div id="words"><p>Words</p>
 <label for="words-size"><span>Small</span><span>Large</span></label>
@@ -91,9 +92,10 @@
 <p id="first-line" role="status"></p>
 <label id="first-name" for="name"><span>What shall they call you?</span><input id="name" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"></label>
 <button id="go" class="main" hidden></button>
+<button id="beside" hidden></button>
 <div id="first-share"><i></i></div>
-<ul id="worlds" aria-label="Your other worlds" hidden></ul>
-<button id="fresh" hidden>New world<small>your others stay here</small></button>
+<ul id="worlds" aria-label="Your own worlds" hidden></ul>
+<button id="fresh" hidden>A world of my own<small>only who has its link comes there</small></button>
 <p id="worlds-note" hidden>This browser holds the way back to your worlds. If its memory is emptied they are lost to you, unless another phone of yours has them too.</p>
 <p id="first-minds">Some people here are played by a computer.<span id="first-company" hidden> What you type to them may be sent to a company that answers for them: no names or addresses, please.</span></p>
 <a id="first-been" href="#been" hidden>Begin with the raft already made</a>

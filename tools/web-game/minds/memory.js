@@ -8,7 +8,7 @@ const Told = {
   gave: (w, world) => `gave you ${world.called(w)}`, sat: () => 'sat with you a while', blew: () => 'blew a float of glass on the mountain with you', sawed: () => 'sawed a slab of salt in the white city with you', pulled: () => 'pulled you out of the water', left: (w, world) => `went off without you from ${world.called(w)}`, rude: () => 'was rude to you', heard: (w, world) => `heard from you ${world.words.get(w).is}`, saw: (w, world) => `saw ${world.words.get(w).is}`, told: (w, world) => `told you ${world.words.get(w).is}`,
 };
 
-export const isRow = (v, world) => Array.isArray(v) && v.length === 5 && Number.isInteger(v[0]) && v[0] >= 0 && v[0] < 8 && world.people.has(v[1]) && Whats.includes(v[2]) && typeof v[3] === 'string' && (v[2] === 'granted' ? !!world.wantOf(v[1], v[3]) : ['heard', 'saw', 'told'].includes(v[2]) ? world.words.has(v[3]) : world.knows(v[3])) && Number.isSafeInteger(v[4]) && v[4] >= 0;
+export const isRow = (v, world) => Array.isArray(v) && v.length === 5 && Number.isInteger(v[0]) && v[0] >= 0 && v[0] < 16 && world.people.has(v[1]) && Whats.includes(v[2]) && typeof v[3] === 'string' && (v[2] === 'granted' ? !!world.wantOf(v[1], v[3]) : ['heard', 'saw', 'told'].includes(v[2]) ? world.words.has(v[3]) : world.knows(v[3])) && Number.isSafeInteger(v[4]) && v[4] >= 0;
 
 export function whenOf(at, now) {
   const gone = Math.max(0, now - at);

@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text.Json;
 using UnityEngine;
 
-// The people of the walk page: ten builds of the game's own crowd (Scripts/People: CrowdMesh, PersonActing) with what they can be seen doing, as numbers the page lays out by itself. `folkmaker <the clone with the people> <folder>` writes folk.json (the builds, the acts with their rows, whose colours are whose) and folk.bin: for each build its points (whole with its face and fingers, near and plain), and for each row the turn of twenty-three bones from their parents and where the hips are. Swimming, climbing and leaping are not among the game's acts and are laid here. `folkmaker <clone> <folder> <a city> <its near figures' folder>` writes that city's own outfits the same way without rows: each moves by those of the build nearest to it.
+// The people of the walk page: ten builds of the game's own crowd (Scripts/People: CrowdMesh, PersonActing) with what they can be seen doing, as numbers the page lays out by itself. `folkmaker <the clone with the people> <folder>` writes folk.json (the builds, the acts with their rows, whose colours are whose) and folk.bin: for each build its points (how far each moves when seated, and of hair how far it is pressed when the hat is on; whole with its face and fingers, near and plain), and for each row the turn of twenty-three bones from their parents and where the hips are. Swimming, climbing and leaping are not among the game's acts and are laid here. `folkmaker <clone> <folder> <a city> <its near figures' folder>` writes that city's own outfits the same way without rows: each moves by those of the build nearest to it.
 public static class Program
 {
     static readonly string[] Builds = { "man", "woman", "fisher", "cook", "weaver", "grower", "old-man", "old-woman", "boy", "girl" };
@@ -14,7 +14,7 @@ public static class Program
     {
         "listening, standing", "walking", "chasing", "arms round the knees, knees up", "hands on the knees, on a seat", "hailing, standing",
         "a cup in the hand, standing", "a cup in the hand, on a seat", "hands on the hips, standing", "eating, standing", "eating, on a seat", "pointing the way, standing", "shading the eyes, standing",
-        "drinking, standing", "drinking, on a seat", "chin in hand, on a seat", "elbows on the knees", "whittling, on a seat", "clapping, standing", "clapping, on a seat", "hands on the knees, on the heels",
+        "drinking, standing", "drinking, on a seat", "chin in hand, on a seat", "chin in hand, on the ground", "elbows on the knees", "whittling, on a seat", "clapping, standing", "clapping, on a seat", "hands on the knees, on the heels",
         "digging, on the heels", "filling a gourd, on the heels", "rubbing the hands, on the heels", "beckoning, standing", "hopping", "cheering, standing", "talking, standing", "talking, on a seat", "talking, on the ground",
         "shrugging, standing", "shrugging, on a seat", "nodding, standing", "nodding, on a seat", "telling them no, standing", "telling them no, on a seat", "hands in the lap, on a seat", "hands in the lap, on the ground",
         "a jar on the head, going", "a jar on the head, standing", "carrying a basket", "sweeping", "hammering", "warming the hands, standing", "eating, on the ground", "drinking, on the ground", "running away",
@@ -25,6 +25,7 @@ public static class Program
 
     const float Grain = 1024f, SeatGrain = 400f, Cluster = 0.1f;
     const float Smiles = 0.5f, Shut = 0.3f;
+    const string Thinks = "chin in hand, standing";
     const int Bones = CrowdMesh.Bones, Burning = 9;
     static readonly Color32 Flame = new(255, 214, 120, 255);
 
@@ -61,8 +62,8 @@ public static class Program
             var shape = new PersonShape(name, File.ReadAllBytes(Shipped("Crowd", name + ".bytes")));
             var frame = frames[name];
             var painted = shape.painted.Select(p => (p.colour, part: (int)p.part)).ToList();
-            var whole = Near(Lively(Whole(name), frame), acting, frame, painted);
-            var near = Near(Lively(shape, frame), acting, frame, painted);
+            var whole = Near(() => Whole(name), acting, frame, painted);
+            var near = Near(() => new PersonShape(name, File.ReadAllBytes(Shipped("Crowd", name + ".bytes"))), acting, frame, painted);
             var plain = Plain(near);
             var laid = Laid(acting, frame, out var said);
             acts = said;
@@ -94,9 +95,9 @@ public static class Program
         joints = Enumerable.Range(0, Bones).Select(b => A(frame.joints[b])).ToArray(), painted = painted.Select(p => new[] { p.colour.r, p.colour.g, p.colour.b, PartOf(p) }).ToArray(), wears, like, leg, hat = painted.Any(p => p.part == (int)PersonPiece.Hat),
     };
 
-    static PersonShape Lively(PersonShape shape, PersonFrame frame)
+    static PersonShape Lively(PersonShape shape, PersonFrame frame, bool underHat)
     {
-        if (shape.parts.Contains(PersonPiece.Hat)) shape.Moved(shape.points, PersonShape.UnderHat, 1f);
+        if (underHat) shape.Moved(shape.points, PersonShape.UnderHat, 1f);
         shape.Moved(shape.points, "Smile", Smiles);
         shape.Moved(shape.points, "BrowUp", 0.25f);
         var pose = new PersonPose(frame);
@@ -126,10 +127,9 @@ public static class Program
         {
             var frame = frames[model.name];
             var shape = new PersonShape(model.name, File.ReadAllBytes(Path.Combine(wholes, model.name + ".bytes")));
-            var far = new PersonShape(model.name, File.ReadAllBytes(Shipped("Cities", model.name + ".bytes")));
             var painted = shape.painted.Select(p => (p.colour, part: (int)p.part)).ToList();
-            var whole = Near(Lively(shape, frame), acting, frame, painted);
-            var near = Near(Lively(far, frame), acting, frame, painted);
+            var whole = Near(() => new PersonShape(model.name, File.ReadAllBytes(Path.Combine(wholes, model.name + ".bytes"))), acting, frame, painted);
+            var near = Near(() => new PersonShape(model.name, File.ReadAllBytes(Shipped("Cities", model.name + ".bytes"))), acting, frame, painted);
             var plain = Plain(near);
             int from = (int)bin.Position;
             Write(w, whole);
@@ -153,9 +153,11 @@ public static class Program
         return new[] { C(r.skin), C(r.hair), C(r.upper), C(r.lower), C(r.iris), C(r.dye), C(r.crew) };
     }
 
-    static Points Near(PersonShape shape, PersonActing acting, PersonFrame frame, List<(Color32 colour, int part)> painted)
+    static Points Near(Func<PersonShape> read, PersonActing acting, PersonFrame frame, List<(Color32 colour, int part)> painted)
     {
+        var shape = Lively(read(), frame, false);
         var m = new CrowdMesh(shape);
+        var pressed = new CrowdMesh(Lively(read(), frame, true));
         var p = new Points();
         var squares = shape.painted.Select(q =>
         {
@@ -178,7 +180,7 @@ public static class Program
             bool turns = Vector3.Dot(soft, m.normals[v]) <= 0.35f;
             p.normal.Add(turns ? m.normals[v] : soft);
             p.hard.Add(turns ? 1 : 0);
-            p.seated.Add(m.seated[v]);
+            p.seated.Add(m.parts[v] == PersonPiece.Hair ? pressed.points[v] - m.points[v] : m.seated[v]);
             p.square.Add(squares[m.squares[v]]);
             p.first.Add(m.first[v]);
             p.second.Add(m.second[v]);
@@ -216,19 +218,19 @@ public static class Program
                 p.thing.Add(i + 1);
             }
         }
-        return Welded(p);
+        return Welded(p, painted);
     }
 
-    static Points Welded(Points p)
+    static Points Welded(Points p, List<(Color32 colour, int part)> painted)
     {
         var w = new Points();
-        var at = new Dictionary<(int, int, int, int, int, int, int, int, int), int>();
+        var at = new Dictionary<(int, int, int, int, int, int, int, int, int, int), int>();
         int R(float v, float by) => Mathf.RoundToInt(v * by);
         foreach (int v in p.triangles)
         {
             var (a, n) = (p.at[v], p.normal[v]);
             float turns = p.hard[v] * 4f;
-            var key = (R(a.x, 1024f), R(a.y, 1024f), R(a.z, 1024f), R(n.x, turns), R(n.y, turns), R(n.z, turns), p.square[v], p.first[v] + p.hard[v] * 128, p.thing[v]);
+            var key = (R(a.x, 1024f), R(a.y, 1024f), R(a.z, 1024f), R(n.x, turns), R(n.y, turns), R(n.z, turns), p.square[v], p.first[v] + p.hard[v] * 128, p.thing[v], painted[p.square[v]].part == (int)PersonPiece.Hair ? R(p.seated[v].x, 64f) * 4096 + R(p.seated[v].y, 64f) * 64 + R(p.seated[v].z, 64f) : 0);
             if (!at.TryGetValue(key, out int i))
             {
                 at[key] = i = w.at.Count;
@@ -354,7 +356,7 @@ public static class Program
             }
             said.Add(new { name, row, rows = n, loops = !a.once, seconds, seated = a.Seated, speaks = a.speaks, thing = 1 + Array.IndexOf(Things, a.thing), other = 1 + Array.IndexOf(Things, a.other), posture = a.posture.ToString() });
         }
-        foreach (var (name, seconds, n) in new[] { ("swimming", 1.8f, 18), ("treading water", 2.4f, 18), ("climbing", 1.1f, 16), ("leaping", 1f, 2), ("standing easy", 5f, 10) })
+        foreach (var (name, seconds, n) in new[] { ("swimming", 1.8f, 18), ("treading water", 2.4f, 18), ("climbing", 1.1f, 16), ("leaping", 1f, 2), ("standing easy", 5f, 10), (Thinks, 6f, 8) })
         {
             int row = laid.Count;
             for (int f = 0; f < n; f++)
@@ -424,6 +426,17 @@ public static class Program
                 float x = s == 0 ? -1f : 1f;
                 p.Arm(s, p.at[PersonBones.UpperArm(s)] + new Vector3(x * 0.1f, -0.49f, 0.05f + 0.01f * Mathf.Sin(w + s)) * k, new Vector3(x * 0.5f, 0f, -1f), Quaternion.Euler(0f, 0f, -x * 82f));
             }
+            return;
+        }
+        if (name == Thinks)
+        {
+            p.turned[PersonBones.Head] = Pitch(5f + 1.5f * Mathf.Sin(w)) * p.turned[PersonBones.Head];
+            p.Solve();
+            Quaternion Held(Vector3 along, Vector3 palm) => Quaternion.LookRotation(Vector3.Cross(along, -palm), -palm);
+            Vector3 chin = p.at[PersonBones.Head] + p.whole[PersonBones.Head] * new Vector3(0.02f, -0.02f, 0.085f) * k, up = new Vector3(-0.3f, 0.9f, 0.02f).normalized;
+            p.Arm(1, chin - up * 0.13f * k, new Vector3(0.35f, -1f, 0.05f), Held(up, new Vector3(-0.35f, 0.1f, -0.93f)));
+            var elbow = p.at[PersonBones.LowerArm(1)];
+            p.Arm(0, elbow + new Vector3(-0.12f, -0.05f, 0.05f) * k, new Vector3(-0.8f, -0.7f, 0f), Held(new Vector3(-1f, -0.1f, 0f), new Vector3(0f, -0.9f, 0.3f)));
             return;
         }
         p.turned[PersonBones.Spine] = Pitch(8f) * p.turned[PersonBones.Spine];

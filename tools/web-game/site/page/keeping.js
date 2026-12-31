@@ -1,4 +1,4 @@
-// Who keeps the game's own people when several play: one page moves each of them for all, and the others show them where it says they are. Whoever takes one along keeps them; one who is left where nobody of their page is goes to a page that is there; and when a keeper is not heard of, the next takes them up as they stood, by the same rule on every page. Besides that it carries what one of them says to a player to the others near by, and what a player asks of one whom another keeps. It knows nothing of what they want.
+// Who keeps the game's own people when several play: one page moves each of them for all, and the others show them where it says they are. Whoever takes one along keeps them; one who is left where nobody of their page is goes to a page that is there; and when a keeper is not heard of, the next takes them up as they stood, by the same rule on every page. Besides that it carries what one of them says to a player to the others near by, whom it was said to if somebody was talking with them, and what a player asks of one whom another keeps. It knows nothing of what they want.
 import { packed, Told, unpacked } from './folk.js';
 
 export const Quiet = 3.6, Listens = 3, Apart = 1;
@@ -11,7 +11,7 @@ export function heirOf(state, all) {
 
 export class Keeping {
   constructor(voyage, hands, places) {
-    Object.assign(this, { voyage, hands, places, clock: 0, heardAs: new Map(), events: [], asks: null, n: 1 + Math.floor(Math.random() * 1e6), met: new Map(), onSaid: () => {}, onAsked: () => {} });
+    Object.assign(this, { voyage, hands, places, clock: 0, heardAs: new Map(), events: [], asks: null, n: 1 + Math.floor(Math.random() * 1e6), talkers: [], onSaid: () => {}, onAsked: () => {} });
   }
 
   others() {
@@ -28,7 +28,7 @@ export class Keeping {
   step(dt) {
     this.clock += dt;
     const all = this.others(), here = [this.own, ...all];
-    this.met = new Map(all.filter((o) => o.folk?.m).map((o) => [o.folk.m, o]));
+    this.talkers = all.filter((o) => o.folk?.m);
     for (const h of this.hands) this.settles(h, dt, all, here);
     for (const o of all) if (o.folk) this.hears(o);
   }
@@ -76,11 +76,15 @@ export class Keeping {
     this.voyage.told_ = -9;
   }
 
-  hears({ me, folk }) {
+  talkersTo(id) {
+    return this.talkers.filter((o) => o.folk.m === id).map((o) => o.peer);
+  }
+
+  hears({ me, peer, folk }) {
     const e = folk.e ?? [], was = this.heardAs.get(me);
     this.heardAs.set(me, { said: Math.max(was?.said ?? 0, ...e.map((x) => x[0]), 0), asked: folk.o?.[0] ?? was?.asked ?? 0 });
     if (!was) return;
-    for (const x of e) if (x[0] > was.said) this.onSaid(me, { id: x[1], deed: x[2], with: x[3], yaw: x[4] / 1000, say: x[5] });
+    for (const x of e) if (x[0] > was.said) this.onSaid(me, { id: x[1], deed: x[2], with: x[3], yaw: x[4] / 1000, say: x[5], to: folk.m === x[1] ? peer : null });
     if (folk.o && folk.o[0] !== was.asked) this.onAsked(me, { id: folk.o[1], deed: folk.o[2], with: folk.o[3] });
   }
 }

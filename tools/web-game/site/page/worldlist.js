@@ -1,5 +1,5 @@
-// The worlds this browser has the keys of, twelve at the most: kept in its memory with a secret for each (32 signs, told to the server alone), what the server last said of them, what each is called and its sign (a sail in colours of its own over the place and the hour one left), and the asking: how they stand, off the list, another name, a word for another phone. No game in it, and nothing drawn but the sign.
-export const Most = 12, Near = 14, WordLong = 8, Shelf = 'worlds';
+// The worlds this browser has the keys of, twelve at the most, and the common ones (common.js) beside them: kept in its memory with a secret for each (32 signs, told to the server alone), what the server last said of them, what each is called and its sign (a sail in colours of its own over the place and the hour one left), and the asking: how they stand, off the list, another name, a word for another phone. No game in it, and nothing drawn but the sign.
+export const Most = 12, Commons = 6, Near = 14, WordLong = 8, Shelf = 'worlds';
 const Signs = '34679CDFHJKMNPQRTVWXY', Code = /^[A-Z0-9]{6}$/, Key = /^[0-9a-f]{32}$/, Day = 86400e3;
 const Firsts = ['Long', 'Quiet', 'Red', 'Early', 'Salt', 'Low', 'Bright', 'Slow', 'High', 'Warm', 'Grey', 'Far', 'Small', 'Late', 'Blue', 'Windy', 'Old', 'Still', 'White', 'Green', 'Round', 'Steady', 'Wide', 'Golden'];
 const Seconds = ['Swell', 'Tern', 'Reef', 'Lantern', 'Cay', 'Rope', 'Heron', 'Tide', 'Kelp', 'Oar', 'Cowrie', 'Smoke', 'Palm', 'Gull', 'Shoal', 'Raft', 'Current', 'Mast', 'Lagoon', 'Driftwood', 'Breaker', 'Harbour', 'Conch', 'Sail'];
@@ -11,7 +11,7 @@ const Lands = { 'the-cay': 'M4 41Q16 34 30 41Z', 'home-village': 'M2 41Q10 27 20
 const mixed = (n) => ((n = Math.imul(n ^ (n >>> 15), 2246822519)), (n = Math.imul(n ^ (n >>> 13), 3266489917)), (n ^ (n >>> 16)) >>> 0);
 export const hashOf = (code) => mixed([...code].reduce((n, c) => Math.imul(n ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261));
 export const ownName = (code) => `The ${Firsts[hashOf(code) % 24]} ${Seconds[Math.floor(hashOf(`${code}.`) / 24) % 24]}`;
-export const nameOf = ({ code, told }, isFoul = () => false) => (told?.name && !isFoul(told.name) ? told.name : ownName(code));
+export const nameOf = ({ code, told, common }, isFoul = () => false) => (common ? 'The world everybody comes to' : told?.name && !isFoul(told.name) ? told.name : ownName(code));
 export const wordIn = (hash) => {
   const word = hash.replace(/^#/, '').replace(/[\s-]/g, '').toUpperCase();
   return word.length === WordLong && [...word].every((c) => Signs.includes(c)) ? word : null;
@@ -29,16 +29,17 @@ const stored = (v) => {
 
 export function listed() {
   const all = stored();
-  return Array.isArray(all) ? all.filter((w) => w && Code.test(w.code) && Key.test(w.key)).slice(0, Most) : [];
+  return Array.isArray(all) ? all.filter((w) => w && Code.test(w.code) && Key.test(w.key)).slice(0, Most + Commons) : [];
 }
 
+export const ownOf = (all = listed()) => all.filter((w) => !w.common);
 export const isKept = (code) => listed().find((w) => w.code === code) ?? null;
 export const freshKey = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
 
-export function takes(code, key = null, now = Date.now()) {
-  const all = listed(), was = all.find((w) => w.code === code);
-  if (!was && all.length >= Most) return null;
-  const one = { ...(was ?? { code }), key: key ?? was?.key ?? freshKey(), at: now };
+export function takes(code, key = null, now = Date.now(), common = false) {
+  const all = listed(), was = all.find((w) => w.code === code), isCommon = common || !!was?.common;
+  if (!was && !isCommon && ownOf(all).length >= Most) return null;
+  const one = { ...(isCommon ? { common: true } : {}), ...(was ?? { code }), key: key ?? was?.key ?? freshKey(), at: now };
   return stored([one, ...all.filter((w) => w !== was)]).some?.((w) => w.code === code) ? one : null;
 }
 
@@ -53,19 +54,21 @@ export function forgets(code) {
   } catch {}
 }
 
+const isIn = (common, code) => Array.isArray(common?.codes) && common.codes.includes(code);
+
 async function posts(base, body) {
   const r = await fetch(`${base}party`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   return { ok: r.ok, code: r.status, said: r.status === 200 ? await r.json() : null };
 }
 
-export async function asks(base) {
+export async function asks(base, { common = false, not = '' } = {}) {
   const all = listed();
-  if (!all.length) return false;
-  const { said } = await posts(base, { t: 'worlds', all: all.map(({ code, key }) => [code, key]) }).catch(() => ({}));
+  if (!all.length && !common) return false;
+  const { said } = await posts(base, { t: 'worlds', all: all.map(({ code, key }) => [code, key]), ...(common ? { common, not } : {}) }).catch(() => ({}));
   if (!Array.isArray(said?.all)) return false;
   const now = new Map(all.map((w, i) => [w.code, said.all[i]]));
-  stored(listed().filter((w) => !now.has(w.code) || now.get(w.code) || w.told || w.lasted).map((w) => (!now.has(w.code) ? w : now.get(w.code) ? { ...w, told: now.get(w.code), gone: false } : { ...w, gone: true })));
-  return true;
+  stored(listed().filter((w) => !now.has(w.code) || now.get(w.code) || w.told || w.lasted).map((w) => (!now.has(w.code) ? w : now.get(w.code) ? { ...w, told: now.get(w.code), gone: false } : { ...w, gone: true })).map(({ common: was, ...w }) => (isIn(said.common, w.code) || (was && !said.common) ? { ...w, common: true } : w)));
+  return common && Code.test(said.common?.code) && Array.isArray(said.common.there) ? { common: said.common } : true;
 }
 
 export async function takesOff(base, { code, key }) {

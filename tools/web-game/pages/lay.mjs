@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url)), web = resolve(here, '..'), root = resolve(web, '../..'), out = join(here, 'out'), onto = process.argv.indexOf('--on'), Name = onto > 0 ? process.argv[onto + 1] : 'pages/web-game', Branch = `refs/heads/${Name}`, Largest = 15e6;
-const Server = ['package.json', 'package-lock.json', 'limits.mjs', 'parties.mjs', 'hears.mjs', 'heard.mjs', 'room-server.mjs', 'server.mjs', 'minds.mjs', 'doors.mjs', 'purse.mjs', 'prices.json', 'world.mjs', 'worlds.mjs', 'asks.mjs', 'Dockerfile', '.dockerignore', 'compose.yaml', 'nginx-pages.conf', 'nginx-front.conf.example', 'PUT-IT-UP.md'];
+const Server = ['package.json', 'package-lock.json', 'limits.mjs', 'parties.mjs', 'hears.mjs', 'heard.mjs', 'room-server.mjs', 'server.mjs', 'minds.mjs', 'doors.mjs', 'purse.mjs', 'prices.json', 'world.mjs', 'worlds.mjs', 'commons.mjs', 'nears.mjs', 'asks.mjs', 'Dockerfile', '.dockerignore', 'compose.yaml', 'nginx-pages.conf', 'nginx-front.conf.example', 'PUT-IT-UP.md'];
 const ofMinds = (f) => join(web, 'minds', f);
 export const Minds = [...readdirSync(ofMinds('')).filter((f) => f.endsWith('.js')).sort(), 'places.json', 'people.json', 'story.json', ...JSON.parse(readFileSync(ofMinds('people.json'), 'utf8')).people.map(({ id }) => `people/${id}.json`)];
 

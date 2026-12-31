@@ -147,6 +147,24 @@ test('what he says to one is heard by the others once, and by nobody who comes l
   assert.deepEqual(asked, [[50, 'haul', 'line']]);
 });
 
+test('three talk with him at once: each hears for whom a line of his was, and who has gone from him is no longer one he turns to', () => {
+  const p = party(20, 50, 60), [a, b, c] = p.pages, heard = [];
+  c.keeping.onSaid = (me, e) => heard.push([me, e.to, e.say]);
+  p.goes(4);
+  a.talks = b.talks = 'rar';
+  p.goes(1);
+  assert.deepEqual(c.keeping.talkersTo('rar'), [20, 50]);
+  assert.deepEqual(a.keeping.talkersTo('rar'), [50]);
+  a.keeping.says('rar', 'say', '', 0, 'A hen rows better.');
+  b.keeping.says('rar', 'say', '', 0, 'North, by the smoke.');
+  a.keeping.says('zer', 'say', '', 0, 'Mm.');
+  p.goes(1);
+  assert.deepEqual(heard, [[20, 20, 'A hen rows better.'], [20, null, 'Mm.'], [50, 50, 'North, by the smoke.']]);
+  a.talks = null;
+  p.goes(1);
+  assert.deepEqual(c.keeping.talkersTo('rar'), [50]);
+});
+
 test('every page finds the same heir', () => {
   const all = [{ me: 9, on: null, place: 'home-village' }, { me: 4, on: null, place: 'cap-landing' }, { me: 7, on: 'raft', raft: 2, place: 'home-village' }];
   for (const [s, me] of [[{ raft: 2, place: 'home-village' }, 7], [{ raft: 0, place: 'home-village' }, 9], [{ raft: 0, place: 'cap-landing' }, 4], [{ raft: 5, place: 'home-village' }, 4]]) for (const list of [all, [...all].reverse()]) assert.equal(heirOf(s, list).me, me);

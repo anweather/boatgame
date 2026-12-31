@@ -60,7 +60,7 @@ So it is quicker and nobody is lost; **that there are fewer wrong turns I cannot
 | The two images | built with this machine's proxy handed in from outside; healthy in 1.3 s; two players meet |
 | The pipeline's played scenes against them, fourteen now (`tied`, `evening` and `asleep` are new) | all yes at the first try; `land` and `phone` were mended here, for 677 and the kept worlds had them red |
 | Everybody's older scenes: the people 22, the salt city 5, the mountain 5, the caps 4, the signs 5, the kept worlds 5, and the evening's 2 | all yes but two: `try-view`, whose helper kept a key pressed (mended, 6 of 6 since), and `worlds lashed`, which began in the very second the containers were taken down, which cuts every browser's line; three of three after it |
-| New scenes | `try-view` 6 of 6, `try-tied` 6 of 6, `try-asleep` 12 of 12, `try-evening`, `try-older` with the real fourth version |
+| New scenes | `try-view` 6 of 6, `try-tied` 6 of 6, `try-asleep` 12 of 12, `try-evening`, `try-pages` with the real fourth version |
 | The people's evening of ten minutes | all yes, 28 things asked, from Zer on the dock over the caps and home again; before that it stopped at a rack of leaves, for the scene talked through it |
 | The updater (`proof.mjs --quick`) | fourteen steps, all yes |
 | Windows | not asked: no shader was changed |

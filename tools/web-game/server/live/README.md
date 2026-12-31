@@ -71,6 +71,14 @@ docker compose stop room && docker run --rm --user root -v boatgame-web_heard:/h
 
 How many there are: `docker compose exec room sh -c 'ls /heard/worlds/*.json | wc -l'`.
 
+**The world everybody comes to** is one of these files too; which one stands in `/heard/worlds/common.json`. It is never cleared away. To begin it afresh, with your secret (step 4) and with nobody disturbed:
+
+```
+curl -X POST -H "Authorization: Bearer $(sed -n 's/^WEB_GAME_MINDS_OWNER=//p' .env)" -d '{"common":"fresh"}' http://127.0.0.1:8092/minds
+```
+
+or without one: `docker compose exec room rm /heard/worlds/common.json && docker compose restart room`. Whoever comes next is in a new world; the old one is thrown away by neither, and stands in the list of those who were in it.
+
 ## Looking at it
 
 | | |

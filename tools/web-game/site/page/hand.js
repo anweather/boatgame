@@ -10,7 +10,7 @@ import { Motion, Who } from './friends.js';
 import { around, flatFar, Walker } from './walker.js';
 
 export const Key = 'of the game', KeyKas = 'of the game, kas', isOwn = (k) => String(k).startsWith(Key), Seats = { home: { at: [1320.9, 871.6], yaw: 1.9 }, caps: { at: [300.6, 131.4], yaw: 0.3 }, mountain: { at: [448.4, 296], yaw: 2.4 }, salt: { at: [236.8, 69.4], yaw: 2.2 } }, AtTheMast = { home: { at: [1324.6, 853.9], yaw: 1.1 } }, SeaSteps = ['back', 'beats', 'ducks', 'ahead', 'trims'];
-const Pace = 1.35, Runs = 3.4, Follows = 2.6, Beside = 1.7, Tells = 0.06, HoldsFor = 9, HaulsFor = 40, Boards = 2.5, Shoves = 0.95, Glowing = 0.92, AtBellows = [Bellows[0] - 0.1, Bellows[1] - 1.2], LandsFrom = 21, PassedAt = 60, Low = -0.3, Docks = { home: { foot: [1322.4, 872.6], within: (x) => x > 1323.4, high: 0.7 }, caps: { foot: [299.8, 134.4], within: (_, z) => z < 131, high: 1.2 }, mountain: { foot: [450, 303.4], within: (_, z) => z < 300, high: 1.2 }, salt: { foot: [238, 70], within: (_, z) => z < 66, high: 1.2 } }, Whole = LongMast$.Long + LongMast$.InHand * 2, Level = 0.02, Spots = [[-0.55, 0.35], [0.5, 0.2], [-0.5, -0.35]], xy = ([x, z]) => ({ x, y: z }), flat = ({ x, y }) => [x, y], ends = (e) => e.flat().map((v) => Math.round((v - 1000) * 100));
+const Pace = 1.35, Runs = 3.4, Follows = 2.6, Beside = 1.7, Tells = 0.06, HoldsFor = 9, HaulsFor = 40, ComesHome = 240, Boards = 2.5, Shoves = 0.95, Glowing = 0.92, AtBellows = [Bellows[0] - 0.1, Bellows[1] - 1.2], LandsFrom = 21, PassedAt = 60, Low = -0.3, Docks = { home: { foot: [1322.4, 872.6], within: (x) => x > 1323.4, high: 0.7 }, caps: { foot: [299.8, 134.4], within: (_, z) => z < 131, high: 1.2 }, mountain: { foot: [450, 303.4], within: (_, z) => z < 300, high: 1.2 }, salt: { foot: [238, 70], within: (_, z) => z < 66, high: 1.2 } }, Whole = LongMast$.Long + LongMast$.InHand * 2, Level = 0.02, Spots = [[-0.55, 0.35], [0.5, 0.2], [-0.5, -0.35]], xy = ([x, z]) => ({ x, y: z }), flat = ({ x, y }) => [x, y], ends = (e) => e.flat().map((v) => Math.round((v - 1000) * 100));
 
 export class Hand {
   constructor(voyage, person, said, happens, { is = 0, key = Key, seats = Seats, colours = [4, 6] } = {}) {
@@ -141,6 +141,7 @@ export class Hand {
       return this.tells();
     }
     this.ducks = Math.max(0, this.ducks - dt);
+    this.goesHome(dt);
     if (this.on) this.aboard(dt);
     else if (this.place && this.here) this.ashore(dt);
     for (const k of ['points', 'looks']) if (this[k] && (this[k].for -= dt) < 0) this[k] = k === 'points' ? { ...this[k], for: 0 } : null;
@@ -148,6 +149,12 @@ export class Hand {
     if (this.on) this.raft = v.raft;
     if (!(this.on ? v.touched && v.pose : this.here && this.walker)) return this.isGone();
     this.tells();
+  }
+
+  goesHome(dt) {
+    const { voyage: v } = this, town = 'home-village', left = globalThis.walkSite?.isCommon && !this.with && !this.on && this.key !== town && v.key !== this.key && !v.minds.keeping.others().some((o) => o.place === this.key && o.on !== 'raft');
+    this.alone = left ? (this.alone ?? 0) + dt : 0;
+    if (this.alone > ComesHome) Object.assign(this, { alone: 0, home: 'home', key: town, lands: null, walker: null, job: null, sits: true });
   }
 
   isGone() {

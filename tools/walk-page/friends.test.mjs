@@ -18,7 +18,7 @@ test('what is whole is believed, and nothing else of it is kept', () => {
 
 for (const [what, wrong] of Object.entries({
   nothing: null, 'a word': 'walk', 'a place with a word in it': { ...good, at: [1, '2', 3] }, 'a place that is no number': { ...good, at: [1, NaN, 3] }, 'a place out of the town': { ...good, at: [1, 2, 9000] }, 'a place of two': { ...good, at: [1, 2] },
-  'an endless turn': { ...good, yaw: Infinity }, 'a doing nobody knows': { ...good, doing: 'constructor' }, 'somebody who is not one of the eight': { ...good, who: 8 }, 'half of somebody': { ...good, who: 2.5 }, 'no clock': { ...good, s: undefined },
+  'an endless turn': { ...good, yaw: Infinity }, 'a doing nobody knows': { ...good, doing: 'constructor' }, 'somebody who is not one of the sixteen': { ...good, who: 16 }, 'half of somebody': { ...good, who: 2.5 }, 'no clock': { ...good, s: undefined },
 }))
   test(`${what} is not believed`, () => assert.equal(believed(wrong, within), null));
 

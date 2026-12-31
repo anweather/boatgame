@@ -13,7 +13,12 @@ on:
       - 'core/World/**'
       - 'core/UnityMath/**'
       - 'core/GameModules.props'
+      - 'docs/design/cities/**'
+      - 'tools/kit-bench/**'
+      - 'tools/ashore-bench/Laid/**'
+      - 'tools/sea-bench/Inputs/**'
       - 'unity/Assets/Boat/Scripts/**'
+      - 'unity/Assets/Boat/People/**'
   pull_request:
     branches: [develop, release/web-game]
     paths:
@@ -25,7 +30,12 @@ on:
       - 'core/World/**'
       - 'core/UnityMath/**'
       - 'core/GameModules.props'
+      - 'docs/design/cities/**'
+      - 'tools/kit-bench/**'
+      - 'tools/ashore-bench/Laid/**'
+      - 'tools/sea-bench/Inputs/**'
       - 'unity/Assets/Boat/Scripts/**'
+      - 'unity/Assets/Boat/People/**'
   workflow_dispatch:
     inputs:
       commit:
@@ -75,6 +85,9 @@ jobs:
             ~/.cache/ms-playwright
           key: web-game-${{ runner.os }}-${{ hashFiles('tools/walk-*/**/*.csproj', 'core/World/*.csproj', 'core/UnityMath/*.csproj', 'tools/web-game/pipeline/browser.mjs') }}
           restore-keys: web-game-${{ runner.os }}-
+
+      - name: What writes the places' paintings
+        run: python3 -c 'import PIL' 2>/dev/null || python3 -m pip install --quiet --user --break-system-packages 'pillow==13.0.0'
 
       - name: The site, from source
         run: node tools/web-game/pipeline/made.mjs

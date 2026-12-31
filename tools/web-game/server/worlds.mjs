@@ -1,15 +1,15 @@
-// The kept worlds on the server's disk: one file a world, `<code>.json`, written whole beside itself and then moved into its place, at most every few seconds while somebody plays, at once when the last one leaves and when the server ends. Of all worlds only code, size and day are held in memory; a world is read when somebody opens it. The file before the last ten minutes stands beside it as `<code>.before` and is taken when the newer one cannot be read; what could not be read is put aside as `<code>.sick`, never thrown away before its time. A world written by a newer version that this one may not open is put aside too (`<code>.least<n>`), and the copy the newer version left for this one is taken; it goes back the same way. Gone after so many days without anybody (found so twice, an hour apart, for a clock may be wrong for a while), or when nobody has it any more.
+// The kept worlds on the server's disk: one file a world, `<code>.json`, written whole beside itself and then moved into its place, at most every few seconds while somebody plays, at once when the last one leaves and when the server ends. Of all worlds only code, size and day are held in memory; a world is read when somebody opens it. The file before the last ten minutes stands beside it as `<code>.before` and is taken when the newer one cannot be read; what could not be read is put aside as `<code>.sick`, never thrown away before its time. A world written by a newer version that this one may not open is put aside too (`<code>.least<n>`), and the copy the newer version left for this one is taken; it goes back the same way. A common world (commons.mjs, `stays`) is never cleared away. Gone after so many days without anybody (found so twice, an hour apart, for a clock may be wrong for a while), or when nobody has it any more.
 import { copyFile, mkdir, open, readdir, readFile, rename, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { isCode } from './parties.mjs';
 import { Least, lightened, Version, worldOf } from './world.mjs';
 
-export const Room = { world: 200e3, all: 500e6, most: 50000, days: 90, writes: 5000, looks: 500, before: 600e3, sweeps: 3600e3 }, Day = 86400e3;
+export const Room = { world: 200e3, all: 500e6, common: 1e6, most: 50000, days: 90, writes: 5000, looks: 500, before: 600e3, sweeps: 3600e3 }, Day = 86400e3;
 const FileOf = /^([34679A-Z]{6})\.(json|before|sick|new|copy|least\d+)$/;
 
 export class Worlds {
   constructor(folder, { room = {}, time = Date.now, fails = () => {}, format = { version: Version, least: Least } } = {}) {
-    Object.assign(this, { folder, room: { ...Room, ...room }, time, fails, format, on: false, all: new Map(), size: 0, waits: new Map(), wrote: new Map(), copied: new Map(), from: new Map(), opening: new Map(), last: Promise.resolve(), sweptAt: 0, doomed: new Set() });
+    Object.assign(this, { folder, room: { ...Room, ...room }, time, fails, format, on: false, all: new Map(), size: 0, waits: new Map(), wrote: new Map(), copied: new Map(), from: new Map(), opening: new Map(), last: Promise.resolve(), sweptAt: 0, doomed: new Set(), stays: () => false });
   }
 
   at(code, kind = 'json') {
@@ -118,7 +118,7 @@ export class Worlds {
   }
 
   keeps(code, snap, now = false) {
-    if (!this.on || (!this.has(code) && this.full)) return false;
+    if (!this.on || (!this.has(code) && this.full && !this.stays(code))) return false;
     this.waits.set(code, snap);
     if (now) this.wrote.delete(code);
     return true;
@@ -141,7 +141,7 @@ export class Worlds {
   async lays(code, snap) {
     const world = snap();
     if (!world) return;
-    const text = lightened(world, this.room.world), had = this.all.get(code)?.sizes.json, long = text ? Buffer.byteLength(text) : Infinity;
+    const text = lightened(world, world.common ? this.room.common : this.room.world), had = this.all.get(code)?.sizes.json, long = text ? Buffer.byteLength(text) : Infinity;
     if (long > (had ?? 0) && this.size - (had ?? 0) + long > this.room.all) return this.fails();
     const file = await open(this.at(code, 'new'), 'w', 0o600);
     try {
@@ -199,7 +199,7 @@ export class Worlds {
     const old = this.sweptAt - this.room.days * Day;
     for (const [code, { played }] of [...this.all]) {
       const { world } = played > old || this.waits.has(code) ? {} : await this.read(code, 'json');
-      if (played > old || this.waits.has(code) || world?.played > old) this.doomed.delete(code);
+      if (this.stays(code) || played > old || this.waits.has(code) || world?.played > old) this.doomed.delete(code);
       else if (!this.doomed.has(code)) this.doomed.add(code);
       else await this.goes(code);
     }

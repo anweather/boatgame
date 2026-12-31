@@ -1,4 +1,4 @@
-// Somebody whose page is still an older version of the game meets somebody on this one, by the same link and on the real room server, as on the evening of a new version: neither hangs or complains, they are on one raft and come home on it with either of them at the oar, the raft stays at the dock, and the new page says plainly how to come together; opened again, the old one is the new one, where it was. Usage: node tools/web-game/site/try-older.mjs <folder> --old <a made site of the older version>
+// Somebody whose page is still an older version of the game meets somebody on this one, by the same link and on the real room server, as on the evening of a new version: neither hangs or complains, they are on one raft and come home on it with either of them at the oar, the raft stays at the dock, and the new page says plainly how to come together; opened again, the old one is the new one, where it was. Usage: node tools/web-game/site/try-pages.mjs <folder> --old <a made site of the older version>
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { aboard, quiet, lets, stands, steers, there, wait } from './asea.mjs';

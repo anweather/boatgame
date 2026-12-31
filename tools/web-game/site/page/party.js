@@ -1,5 +1,6 @@
 // A party: its code in the address, who is in it by the room's lobby (a name, a figure, where they are), what is said of them on the first screen, beside whom somebody who comes should wake, and what is said when a friend's page is older or newer than one's own (Edition: one more with each version whose pages say something new to one another). Names are cleaned on the way in and on the way out, shown to the party alone and kept on this phone alone.
-export const Words = ['Tern', 'Heron', 'Cowrie', 'Limpet', 'Kelp', 'Flax', 'Taro', 'Reef', 'Palm', 'Sheet', 'Driftwood', 'Swell', 'Raft', 'Lamp', 'Gull', 'Rope'], NameLong = 12, Places = { beach: 'on the beach', sea: 'at sea', village: 'in the village', hill: 'on the hill behind the village', near: 'in the near village', caps: 'in the town in the caps', mountain: 'at the smoking mountain', salt: 'in the white salt city' };
+const First = [0, 1, 2, 3, 8, 9, 10, 11, 12, 13, 14, 15, 4, 5, 6, 7];
+export const Words = ['Tern', 'Heron', 'Cowrie', 'Limpet', 'Kelp', 'Flax', 'Taro', 'Reef', 'Palm', 'Sheet', 'Driftwood', 'Swell', 'Raft', 'Lamp', 'Gull', 'Rope'], NameLong = 12, Figures = 16, Places = { beach: 'on the beach', sea: 'at sea', village: 'in the village', hill: 'on the hill behind the village', near: 'in the near village', caps: 'in the town in the caps', mountain: 'at the smoking mountain', salt: 'in the white salt city' };
 export const KeyOf = { beach: 'the-cay', sea: 'the-cay', village: 'home-village', hill: 'home-hill', near: 'near-village', caps: 'cap-landing', mountain: 'cone-landing', salt: 'salt-quarter' }, Code = /^[A-Z0-9]{6}$/;
 
 export const Edition = 5;
@@ -16,7 +17,7 @@ export function wordFor(taken, luck = Math.random()) {
 const number = (v) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) < 1e5;
 
 export function membersOf(peers, isFoul = () => false) {
-  return peers.filter((p) => !p.sameTab && typeof p.presence?.at === 'string' && Object.hasOwn(Places, p.presence.at)).map(({ peer, presence: s }) => ({ peer, edition: Number.isInteger(s.v) && s.v > 0 && s.v < 1e6 ? s.v : 0, name: isFoul(cleaned(s.name)) ? 'Somebody' : cleaned(s.name) || 'Somebody', who: Number.isInteger(s.who) && s.who >= 0 && s.who < 8 ? s.who : 0, at: s.at, spot: Array.isArray(s.spot) && s.spot.length === 4 && s.spot.every(number) ? s.spot : null }));
+  return peers.filter((p) => !p.sameTab && typeof p.presence?.at === 'string' && Object.hasOwn(Places, p.presence.at)).map(({ peer, presence: s }) => ({ peer, edition: Number.isInteger(s.v) && s.v > 0 && s.v < 1e6 ? s.v : 0, name: isFoul(cleaned(s.name)) ? 'Somebody' : cleaned(s.name) || 'Somebody', who: Number.isInteger(s.who) && s.who >= 0 && s.who < Figures ? s.who : 0, at: s.at, spot: Array.isArray(s.spot) && s.spot.length === 4 && s.spot.every(number) ? s.spot : null }));
 }
 
 export function ofAnotherPage(members, own = Edition) {
@@ -41,8 +42,7 @@ export function besideWhom(members) {
 
 export function freeWho(members, own) {
   const taken = new Set(members.map((m) => m.who));
-  for (let k = 0; k < 8; k++) if (!taken.has((own + k) % 8)) return (own + k) % 8;
-  return own;
+  return [own, ...First].find((k) => !taken.has(k)) ?? own;
 }
 
 export const whereOf = (key, on) => (on ? 'sea' : (Object.keys(KeyOf).find((k) => KeyOf[k] === key) ?? 'beach'));

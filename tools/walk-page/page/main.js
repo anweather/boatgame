@@ -368,6 +368,8 @@ function frame(now) {
   if (join) return void goesOn(join);
   const { evening } = state, second = Date.now() / 1000;
   if (evening && !state.held) state.want = evening.hour(second);
+  const shared = state.held ? null : (site?.hour?.(voyage) ?? null);
+  if (shared !== null) Object.assign(state, { want: shared, hourTurn: 1 });
   state.t += Math.max(-dt * 0.6, Math.min(dt * 0.6, state.want - state.t));
   state.gone = !evening ? null : state.held ? (state.heldAt ?? goneAt(evening.sets, state.t)) : evening.gone(second);
   if (evening && !state.held && !(now - state.slidAt < 700) && document.activeElement !== $('hour')) {
@@ -386,7 +388,7 @@ function frame(now) {
   last_ = now;
   const tall = innerHeight > innerWidth, others = together.step(dt);
   if (state.tied?.body) state.figures = state.tied.figures(dt, stood);
-  const sea = voyage?.after(dt, now, eye, way), told = { at: stood.map((v, i) => Math.round((v + (i === 1 && body.swims && !afloat ? SwimFigure : 0)) * 1000) / 1000), yaw: Math.round(state.yaw * 1000) / 1000, pitch: Math.round(state.pitch * 1000) / 1000, doing: doing(), who: state.who, sits: sits.says(), s: Math.round(now) / 1000, waves: state.waves, ...(Crossing[key] ? { place: key } : {}), high: state.sat?.high ?? 0.42, found: finds.now, ...(state.tied?.body ? { rope: state.tied.tells() } : {}), ...(evening ? { evening: evening.told(second) } : { hour: [state.want, state.hourTurn] }) }, says = voyage ? voyage.tells(told, now / 1000) : key ? told : null;
+  const sea = voyage?.after(dt, now, eye, way), told = { at: stood.map((v, i) => Math.round((v + (i === 1 && body.swims && !afloat ? SwimFigure : 0)) * 1000) / 1000), yaw: Math.round(state.yaw * 1000) / 1000, pitch: Math.round(state.pitch * 1000) / 1000, doing: doing(), who: state.who, sits: sits.says(), s: Math.round(now) / 1000, waves: state.waves, ...(Crossing[key] ? { place: key } : {}), high: state.sat?.high ?? 0.42, found: finds.now, ...(state.tied?.body ? { rope: state.tied.tells() } : {}), ...(evening ? { evening: evening.told(second) } : site?.isCommon ? {} : { hour: [state.want, state.hourTurn] }) }, says = voyage ? voyage.tells(told, now / 1000) : key ? told : null;
   if (key && says) together.tell(says);
   if (!state.held && !voyage?.on) {
     noted(finds.step(stood), now / 1000);
@@ -421,7 +423,7 @@ function dives(dt, now, eye, way) {
 }
 
 function timeRuns(dt) {
-  if (state.held) return;
+  if (state.held || site?.isCommon) return;
   const { evening } = state, holds = !!voyage?.on || !!voyage?.morning?.quiet, own = voyage?.ownsTheHour, dusk = own ? voyage.untilDusk : evening ? evening.sets.marks.find((m) => m[1] >= 1)?.[0] - evening.gone(Date.now() / 1000) : (1 - state.want) * DayLasts * 0.25;
   const more = sits.step(dt, { seated: (Rest$.Seated(body.own.pose) || !!state.sat) && !holds && !voyage?.minds?.visits, lies: !holds && body.own.pose === 3, yaw: state.yaw, pitch: state.pitch, busy: holds || body.swims || !!state.climb || !!state.ladder || !!body.down, me: together.me, friends: new Map([...together.friends].filter(([, f]) => !f.said?.own)), mark: dusk > 0 ? dusk : undefined });
   if (more <= 0 || holds) return;
@@ -653,7 +655,7 @@ function waves() {
 }
 
 together.hourSaid = (hour, before) => {
-  if (!hour || !state.same || !state.walking || (site && voyage?.morning?.light && hour[1] === state.hourTurn)) return;
+  if (!hour || !state.same || !state.walking || site?.isCommon || (site && voyage?.morning?.light && hour[1] === state.hourTurn)) return;
   if (hour[1] < state.hourTurn || (hour[1] === state.hourTurn && (!(before || (site && voyage && (!voyage.morning || voyage.morning.after))) || Math.abs(hour[0] - state.want) < 1e-4))) return;
   if (voyage?.ownsTheHour && hour[1] === state.hourTurn) return void voyage.hearsTheHour(hour[0]);
   [state.want, state.hourTurn] = hour;

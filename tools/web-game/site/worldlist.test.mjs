@@ -9,7 +9,7 @@ import test from 'node:test';
 const kept = new Map(), laid = mkdtempSync(join(tmpdir(), 'worldlist-')), at = (f) => fileURLToPath(new URL(f, import.meta.url));
 globalThis.localStorage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v), removeItem: (k) => kept.delete(k) };
 writeFileSync(join(laid, 'package.json'), '{"type":"module"}');
-for (const f of ['page/worldlist.js', 'page/comeback.js', '../../walk-sail/page/folk.js']) copyFileSync(at(f), join(laid, f.split('/').at(-1)));
+for (const f of ['page/worldlist.js', 'page/comeback.js', 'page/stood.js', '../../walk-sail/page/folk.js']) copyFileSync(at(f), join(laid, f.split('/').at(-1)));
 writeFileSync(join(laid, 'ports.js'), "export const portOf = (key) => ({ 'cap-landing': { head: [777.7, 159.4] }, 'salt-quarter': { head: [760.8, 544.1] } })[key] ?? null;\n");
 const list = await import(pathToFileURL(join(laid, 'worldlist.js')).href), { folkBack, isWhole, wayBack } = await import(pathToFileURL(join(laid, 'comeback.js')).href), { packed } = await import(pathToFileURL(join(laid, 'folk.js')).href);
 const Day = 86400e3, Now = new Date(2026, 11, 31, 15).getTime(), told = (more = {}) => ({ sea: 1, name: '', played: Now - Day, seen: Now - Day, days: 89, hour: 500, gone: 100, mine: { place: 'home-village', on: 0 }, crew: [], more: 0, ...more }), Signs = '34679CDFHJKMNPQRTVWXY', code = (n) => Array.from({ length: 6 }, (_, i) => Signs[Math.floor(n / 21 ** i) % 21]).join('');
@@ -99,6 +99,38 @@ test('one goes in again where one stood, or aboard where she lies, and by the to
   assert.deepEqual(back({ place: 'home-village', on: 1 }, []), ['the-cay', false, null]);
   assert.deepEqual([back({ place: 'nowhere' }), wayBack(null), wayBack({ mine: null, rafts: [] })], [null, null, null]);
   assert.deepEqual([isWhole(null), isWhole({ morning: [3, 0, 0, 0, 0] }), isWhole({ morning: [127, 1, 0, 0, 0] })], [true, false, true]);
+});
+
+test('whoever leaves from the water comes back to the last dry place, and from the raft to the raft where she lies, or else to the last dry place', async () => {
+  const { isDry, Stood } = await import(pathToFileURL(join(laid, 'stood.js')).href), { ownOf } = await import(new URL('../server/world.mjs', import.meta.url).href), s = new Stood(), rafts = [{ id: 7, her: her(400, 260) }];
+  const back = (all = rafts) => {
+    const w = wayBack({ mine: ownOf(s.is), rafts: all });
+    return w && [w.key, w.on, w.spot];
+  };
+  assert.equal(s.is, null);
+  s.sees({ place: 'home-village', spot: [10, 1, 20, 0.5] });
+  s.sees({ place: 'home-village' });
+  assert.deepEqual(back(), ['home-village', false, [10, 1, 20, 0.5]], 'swum out from the village');
+  s.sees({ place: 'home-village', raft: 7 });
+  assert.deepEqual(back(), ['home-village', false, [10, 1, 20, 0.5]], 'swum out, with a raft of one\u2019s own somewhere');
+  s.sees({ place: 'the-cay', on: 'raft', raft: 7, her: [400, 0, 260], local: [0.4, 0, -0.9] });
+  assert.deepEqual([back(), s.is.local], [['the-cay', true, null], [0.4, -0.9]], 'aboard');
+  s.sees({ place: 'the-cay', on: 'sea', raft: 7, her: [402, 0, 262] });
+  assert.deepEqual([back(), s.is.local], [['the-cay', true, null], [0, -0.6]], 'fallen from the raft');
+  assert.deepEqual(back([]), ['home-village', false, [10, 1, 20, 0.5]], 'fallen from the raft, and she is gone');
+  s.sees({ place: 'the-cay', on: 'sea' });
+  assert.deepEqual(back(), ['the-cay', true, null], 'fallen, and others have sailed her on');
+  s.sees({ place: 'the-cay', on: 'raft', raft: 9, her: [500, 0, 260], local: [0, 0, 0] });
+  assert.deepEqual(back(), ['home-village', false, [10, 1, 20, 0.5]], 'aboard of one that is not kept');
+  s.sees({ place: 'cap-landing', raft: 9, spot: [300, 1, 134, 2] });
+  s.sees({ place: 'cap-landing', on: 'sea', raft: 9 });
+  assert.deepEqual(back(), ['cap-landing', false, [300, 1, 134, 2]], 'ashore again, then into the water');
+  const next = new Stood();
+  next.begins(ownOf({ place: 'the-cay', on: 1, raft: 7, spot: [1, 1, 1, 0], dry: ['home-village', [10, 1, 20, 0.5]] }));
+  next.sees({ place: 'the-cay', on: 'raft', raft: 7, her: [400, 0, 260], local: [0, 0, 0] });
+  assert.deepEqual(next.is.dry, ['home-village', [10, 1, 20, 0.5]], 'the dry place of the day before is still the last');
+  assert.deepEqual([[1, true, false], [-0.8, true, false], [1, false, false], [-0.05, true, true]].map(([y, stands, swims]) => isDry({ at: [0, y, 0], water: 0, stands, swims })), [true, false, false, false]);
+  assert.equal(ownOf({ place: 'the-cay', on: 1, raft: 7, spot: [1, 1, 1, 0], dry: ['../x', [1, 2, 3, 4]] }).dry, undefined);
 });
 
 test('the game\u2019s own people are found by the names of places, whatever number a later version gives them', () => {

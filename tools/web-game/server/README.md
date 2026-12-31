@@ -21,9 +21,12 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
 | `hears.mjs` | what is believed of what a page tells, and how it is kept |
 | `heard.mjs` | reads it |
 | `world.mjs`, `worlds.mjs` | what a kept world is and what is believed of a page; its file on the disk |
+| `commons.mjs` | the common worlds: which they are, and into which one comes |
+| `nears.mjs` | how often one of a crowd hears another |
+| `crowd.mjs` | how many can be in one world: bytes, lateness, processor, memory |
 | `asks.mjs` | what a browser asks of the worlds it has the keys of |
 | `room-server.mjs` | HTTP and WebSockets, the counting, the letting go |
-| `server.mjs` | starts it from PORT, HOST, ORIGINS, BEHIND_PROXY, HEARD, HEARS, WORLDS (`HEARD/worlds` if not said, 0: none are kept), and for the minds ANTHROPIC_API_KEY, MINDS, MINDS_FOLDER, MINDS_MONTH, MINDS_DAY, MINDS_HOUR, MINDS_PARTY, MINDS_ADDRESS, MINDS_OWNER |
+| `server.mjs` | starts it from PORT, HOST, ORIGINS, BEHIND_PROXY, HEARD, HEARS, WORLDS (`HEARD/worlds` if not said, 0: none are kept), and for the minds ANTHROPIC_API_KEY, MINDS, MINDS_FOLDER, MINDS_MONTH, MINDS_DAY, MINDS_HOUR, MINDS_PARTY, MINDS_ADDRESS, MINDS_COMMON, MINDS_PERSON, MINDS_OWNER; COMMON=0: no common world |
 | `minds.mjs`, `doors.mjs`, `purse.mjs`, `prices.json` | what a page of somebody seated asks about the game's own people (`think`), who answers it, what it may cost; the rules they go by are in [`../minds`](../minds/README.md) |
 | `pages.Dockerfile`, `live/` | the made site as an image; the install that keeps itself up to date |
 | `badline.mjs`, `trial.mjs`, `trial-server.mjs` | a bad line, a crowd |
@@ -89,10 +92,22 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
 | words for another phone | 10, then 10 an hour; good once, 10 minutes | "That did not work. Try again in a minute." |
 | wrong words | 5, then 1 a minute; 60 in all, then one in 2 s | "That word is not good any more." |
 
+## The common world (698)
+
+- **Whoever opens the plain address comes into it.** `{"t":"worlds","all":[...],"common":true}` answers `common` beside the list: its code, who is there (names and places, told to anybody), how many it takes, and whether the asker was in it. The first who asks makes it.
+- **A full one** has the next beside it; `not` names one that is not wanted. One's own is given again when there is room, before another. They are never cleared away, and their order stands in `common.json`.
+- **What is whose:** the first morning and its hour are each player's own (`dawn` in what a page tells of itself); what is remembered of one, wishes, birds and the place one stood too. The rafts, the ten newest masts, lanterns, floats and slabs, Rar and Kas are everybody's.
+- **The hour** goes by the server's clock, an hour round (`site/page/common.js`); neither the slider nor sitting down moves it there.
+- **What comes back by itself:** a mast dropped somewhere after five minutes, Rar or Kas left behind after four with nobody by them, both after ten when nobody is there at all; a raft at a dock (and at the beach) twelve seconds after the last has sailed off.
+- **Putting out:** nobody is the maker. Half of the others must want it, two at the least, each two minutes there; then it is for a day. It holds a browser, not a person who empties its memory.
+- **The far ones are heard less often** (698, in every world): the raft one is with and the five nearest at every word, the rest within 90 m five times a second, in the same town or within 400 m at sea 2.5 times, elsewhere once a second; whoever steps aboard, ashore or into the water is heard at once by all. 16 on one dock: 33 KB a second to each and not 59.
+- **Its crew** may be 200, the longest away makes room; the first 32 stand in `crew`, the rest in `more`, which an older server carries along untouched.
+
 ## The limits, and what a player sees at each
 
 | What | How much | At it, the player sees |
 | --- | --- | --- |
+| people in the common world | 16, of them 8 from one address | the next is open, and says so |
 | people in a party | 8 | the ninth walks alone; the page may say the party is full |
 | a seat kept for who dropped | 60 s | back in one's place; later too, unless the party filled up |
 | a party that is not kept, after the last has left | 1 hour | an old link: alone; the page may say the party is over |
@@ -120,7 +135,7 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
 | thoughts asked for, each | 8, then 0.4 a second; one at a time | the rules answer |
 | thoughts from one address; in all | 40, then 2 a second, 8 at once; 24 at once | the rules answer |
 | a company that fails four times running; that refuses the key | left alone a minute; five minutes | the rules answer |
-| money for the minds | 50 dollars a month, 4 a day, a quarter of the day an hour, 0.50 a party a day, 1 an address a day | nothing: people think a tier less deep, at the end all go by rules |
+| money for the minds | 50 dollars a month, 4 a day, a quarter of the day an hour, 0.50 a party a day, 2 an address a day; in the common worlds 3.20 a day for all of them together and 0.65 a person | nothing: people think a tier less deep, at the end all go by rules |
 | wrong secrets at `/minds` | 5, then 1 a minute | nothing |
 | what was done with the game's people | 48 rows a party, one each 0.4 s | nothing |
 | what is kept | 256 KB of words a day, 16 MB in all, 60 days | as for answers; a full disk too |

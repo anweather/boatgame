@@ -11,8 +11,16 @@ export const Who = [
   { build: 6, look: [190, 100, 44], skin: [234, 196, 163], hair: [204, 199, 189], mark: '#f59a4c' },
   { build: 8, look: [40, 90, 160], skin: [144, 101, 69], hair: [29, 22, 18], mark: '#6f9cf5' },
   { build: 9, look: [180, 72, 110], skin: [239, 205, 182], hair: [153, 104, 58], mark: '#f28ab4' },
+  { build: 5, look: [226, 220, 204], skin: [107, 69, 48], hair: [29, 22, 18], mark: '#ffffff' },
+  { build: 9, look: [52, 56, 66], skin: [207, 159, 114], hair: [22, 17, 16], mark: '#8d97a6' },
+  { build: 4, look: [30, 150, 132], skin: [228, 187, 149], hair: [204, 199, 189], mark: '#2fd0b4' },
+  { build: 6, look: [120, 84, 52], skin: [78, 52, 38], hair: [22, 17, 16], mark: '#b98a5e' },
+  { build: 1, look: [176, 200, 72], skin: [144, 101, 69], hair: [29, 22, 18], mark: '#c9ea55' },
+  { build: 0, look: [206, 160, 206], skin: [234, 196, 163], hair: [153, 104, 58], mark: '#ecb8f2' },
+  { build: 8, look: [126, 30, 44], skin: [239, 205, 182], hair: [128, 62, 34], mark: '#c23a58' },
+  { build: 2, look: [44, 52, 118], skin: [174, 126, 88], hair: [60, 38, 24], mark: '#4d5ce0' },
 ];
-const MostFriends = 16, Turn = Math.PI * 2, Far = 6;
+const MostFriends = 20, Turn = Math.PI * 2, Far = 6;
 
 export const turnTo = (from, to) => ((((to - from + Math.PI) % Turn) + Turn) % Turn) - Math.PI;
 const soft = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
@@ -212,7 +220,7 @@ export class Friend {
 
 export class Together {
   constructor({ onChange = () => {}, clock = () => performance.now() / 1000 } = {}) {
-    Object.assign(this, { onChange, clock, friends: new Map(), lobby: new Map(), room: null, here: null, turn: 0, reached: false, me: '' });
+    Object.assign(this, { onChange, clock, friends: new Map(), lobby: new Map(), room: null, here: null, unseen: new Set(), turn: 0, reached: false, me: '' });
   }
 
   async start() {
@@ -301,6 +309,7 @@ export class Together {
         this.me = String(p.peer);
         continue;
       }
+      if (this.unseen.has(p.peer)) continue;
       const state = this.reads ? this.reads(p.presence) : this.elsewhere(p.presence) ? null : believed(p.presence, this.within);
       if (state) this.told?.(p.peer, state, now, this.friends.get(p.peer)?.last !== p.presence);
       if (!state || state.hidden || (seen.size >= MostFriends && !this.friends.has(p.peer))) continue;
@@ -316,7 +325,7 @@ export class Together {
     }
     const own = [...this.friends].filter(([, f]) => f.said?.own).map(([k]) => k);
     for (const k of own) seen.add(k);
-    this.stay?.(new Set([...peers.map((p) => p.peer), ...own]));
+    this.stay?.(new Set([...peers.map((p) => p.peer).filter((p) => !this.unseen.has(p)), ...own]));
     const were = this.friends.size;
     for (const k of this.friends.keys()) if (!seen.has(k)) this.friends.delete(k);
     if (were !== this.friends.size || were !== this.count) {
