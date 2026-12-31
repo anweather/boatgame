@@ -39,3 +39,4 @@ The far field (R19): the world's shape and bend (`IWorldShape`), the far islands
   kept, so home's whole village was laid at each look only to say how high its smoke stands (3.9 s; `SmokeTop`, #1818); the horizon's dip and the world's drop are `Air.hlsl`'s alone, never copied into a shader (the lint); a far
   island's pixels over the horizon are `Reach.PixelsOver`'s; the far view may not name the sky or the sea, only its faces.
 - **Doc:** `../../../../docs/sky-and-light.md`.
+- **The rock without columns from afar** (656, `FarRockFiner`): cells of the far net with broken rock are parted `IRockAfar.Finer` times where the net is wide (`Land/RockAfar`, about 6 m), lit and coloured mass by mass (`SplitRock.MassOf`, `ColourAfar`: the numbers of `RockMasses.hlsl`). Its corners lie after the net's own and before the trees' (`Shape.finerCorners`): whoever counts from `n * n` adds them. Hold it with `far-near.mjs --as-played --no-columns`.

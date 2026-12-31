@@ -48,7 +48,7 @@ public static class HomeFar
     static void Crowns(ForestFar.Shape s, float lets)
     {
         for (int k = 0; s.crownOf != null && k < s.crownOf.Length; k++)
-            if (s.crownOf[k] >= 0) s.lets[s.n * s.n + k].x = lets;
+            if (s.crownOf[k] >= 0) s.lets[s.n * s.n + s.finerCorners + k].x = lets;
     }
 
     static void Fall(IslandPlan plan, ForestFar.Shape s)

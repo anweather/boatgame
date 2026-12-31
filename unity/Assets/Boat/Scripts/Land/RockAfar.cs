@@ -4,42 +4,75 @@ using UnityEngine;
 
 public sealed class RockAfar : IRockAfar
 {
-    public const int Points = 161;
+    public const int Cells = 160, FinestTimes = 4;
+    public const float FinerTo = 6f;
     public const float RisesAsRock = 0.62f, RisesAsTurf = 0.3f, GrownOver = 0.12f;
 
-    readonly float[] share = new float[Points * Points], wall = new float[Points * Points], tops = new float[Points * Points];
-    readonly bool[] broken = new bool[Points * Points];
+    readonly float[] share, wall, tops;
+    readonly bool[] broken;
     readonly float half, every;
     readonly Color stone, turf;
+    readonly Vector3[] masses;
     readonly Dictionary<Vector2, bool> refused = new();
     readonly BrokenCliffs.Seen seen = new();
+    readonly int points;
     BrokenCliffs first;
+
+    public int Finer { get; }
+
+    public Color Ledge => turf;
+
+    readonly SplitRock parted;
+
+    public System.Func<Vector3, uint> Masses()
+    {
+        var kept = new MassesKept();
+        return at => parted == null ? 0u : parted.MassOf(at.x, at.y, at.z, kept);
+    }
 
     public RockAfar(BrokenCliffs cliffs, float half, CliffLook look, string rock)
     {
-        (first, this.half, every) = (cliffs, half, half * 2f / (Points - 1));
-        (stone, turf) = (Color.Lerp(look.StoneAfar * LightOf(rock), look.TurfAfar, GrownOver), look.TurfAfar);
-        LowWork.For(0, Points, j => Topped(cliffs, j));
+        Finer = cliffs.layers?.masses == null ? 1 : Mathf.Clamp(Mathf.RoundToInt(half * 2f / Cells / FinerTo), 1, FinestTimes);
+        points = Cells * Finer + 1;
+        (first, this.half, every) = (cliffs, half, half * 2f / (points - 1));
+        (share, wall, tops, broken) = (new float[points * points], new float[points * points], new float[points * points], new bool[points * points]);
+        (stone, turf) = (Color.Lerp(look.StoneAfar * LightOf(rock), look.TurfAfar, GrownOver), cliffs.layers?.masses == null ? look.TurfAfar : new Color(look.turf.x, look.turf.y, look.turf.z));
+        if (cliffs.layers?.masses != null) masses = new Vector3[points * points];
+        LowWork.For(0, points, j => Topped(cliffs, j));
+        parted = cliffs.layers?.masses;
+        if (parted != null) LowWork.For(0, points, j => Shaded(parted, look, LightOf(cliffs.layers.page), j, masses));
         for (int k = 0; k < wall.Length; k++)
-            if (broken[k]) wall[k] = Mathf.InverseLerp(RisesAsTurf, RisesAsRock, SteepestBeside(k % Points, k / Points));
+            if (broken[k]) wall[k] = Mathf.InverseLerp(RisesAsTurf, RisesAsRock, SteepestBeside(k % points, k / points));
     }
 
     void Topped(BrokenCliffs cliffs, int j)
     {
         var mine = new BrokenCliffs.Seen();
-        for (int i = 0; i < Points; i++)
+        for (int i = 0; i < points; i++)
         {
             float x = i * every - half, z = j * every - half, drawn = cliffs.Drawn(x, z);
-            int k = j * Points + i;
+            int k = j * points + i;
             broken[k] = cliffs.InHole(x, z);
             tops[k] = broken[k] ? cliffs.TopFromAfar(x, z, mine) : drawn;
             share[k] = broken[k] ? 1f : 0f;
         }
     }
 
+    const float UnderTheTop = 4f;
+
+    void Shaded(SplitRock parted, CliffLook look, float light, int j, Vector3[] into)
+    {
+        var kept = new MassesKept();
+        var plain = new Vector3(look.StoneAfar.r, look.StoneAfar.g, look.StoneAfar.b);
+        for (int i = 0; i < points; i++)
+            if (broken[j * points + i]) into[j * points + i] = light * parted.ColourAfar(plain, i * every - half, tops[j * points + i] - UnderTheTop, j * every - half, kept);
+    }
+
+    static float LightOf(LayerPage page) => page == LayerPage.SandstoneBeds ? 0.42f : page == LayerPage.GraniteLumps ? 0.8f : page == LayerPage.DoleriteMasses ? 0.85f : 1.3f;
+
     float SteepestBeside(int i, int j)
     {
-        float Rises(int a, int b) => a < 0 || b < 0 || a >= Points || b >= Points ? 0f : Mathf.Abs(tops[b * Points + a] - tops[j * Points + i]) / every;
+        float Rises(int a, int b) => a < 0 || b < 0 || a >= points || b >= points ? 0f : Mathf.Abs(tops[b * points + a] - tops[j * points + i]) / every;
         return Mathf.Max(Mathf.Max(Rises(i - 1, j), Rises(i + 1, j)), Mathf.Max(Rises(i, j - 1), Rises(i, j + 1)));
     }
 
@@ -54,15 +87,15 @@ public sealed class RockAfar : IRockAfar
     {
         float x = (local.x + half) / every, z = (local.y + half) / every;
         int i = Mathf.FloorToInt(x), j = Mathf.FloorToInt(z);
-        (k, u, v) = (j * Points + i, x - i, z - j);
-        return i >= 0 && j >= 0 && i < Points - 1 && j < Points - 1;
+        (k, u, v) = (j * points + i, x - i, z - j);
+        return i >= 0 && j >= 0 && i < points - 1 && j < points - 1;
     }
 
-    float Between(float[] of, Vector2 local) => Cell(local, out int k, out float u, out float v) ? Mathf.Lerp(Mathf.Lerp(of[k], of[k + 1], u), Mathf.Lerp(of[k + Points], of[k + Points + 1], u), v) : 0f;
+    float Between(float[] of, Vector2 local) => Cell(local, out int k, out float u, out float v) ? Mathf.Lerp(Mathf.Lerp(of[k], of[k + 1], u), Mathf.Lerp(of[k + points], of[k + points + 1], u), v) : 0f;
 
     public float Stands(Vector2 local, float ground) => Between(share, local) is > 0f and var rock ? Mathf.Lerp(ground, Between(tops, local), rock) : ground;
 
-    public bool Broken(Vector2 local) => Cell(local, out int k, out _, out _) && (broken[k] || broken[k + 1] || broken[k + Points] || broken[k + Points + 1]);
+    public bool Broken(Vector2 local) => Cell(local, out int k, out _, out _) && (broken[k] || broken[k + 1] || broken[k + points] || broken[k + points + 1]);
 
     public bool Refuses(Vector2 local)
     {
@@ -77,10 +110,17 @@ public sealed class RockAfar : IRockAfar
 
     public float Share(Vector2 local) => Between(wall, local);
 
+    Color MassAt(Vector2 local)
+    {
+        int i = Mathf.Clamp(Mathf.RoundToInt((local.x + half) / every), 0, points - 1), j = Mathf.Clamp(Mathf.RoundToInt((local.y + half) / every), 0, points - 1);
+        var c = masses[j * points + i];
+        return c == Vector3.zero ? stone : new Color(c.x, c.y, c.z);
+    }
+
     public Color Over(Vector2 local, Color ground)
     {
         if (!Broken(local)) return ground;
-        var c = Color.Lerp(turf, stone, Share(local));
+        var c = Color.Lerp(turf, masses == null ? stone : Color.Lerp(MassAt(local), turf, GrownOver), Share(local));
         c.a = 1f;
         return c;
     }

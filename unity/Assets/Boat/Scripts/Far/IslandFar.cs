@@ -57,6 +57,7 @@ public static class IslandFar
             float wall = 1f + WallsUpright * plan.RockShare(new Vector2(on.verts[k].x, on.verts[k].z));
             if (wall > 1f) on.normals[k] = new Vector3(n.x * wall, n.y, n.z * wall).normalized;
         }
+        if (plan.RockFiner > 1) FarRockFiner.Lay(plan, on, plan.RockFiner);
         return on;
     }
 

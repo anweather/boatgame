@@ -270,6 +270,33 @@ public sealed class SplitRock
         return Mathf.Min(back, StoneLayers.Farthest);
     }
 
+    static Vector3 Mixed(Vector3 a, Vector3 b, float by) => a + (b - a) * by;
+
+    static Vector3 BedTint(uint bed)
+    {
+        float kind = StoneLayers.High(bed);
+        var tint = kind < 0.45f ? new Vector3(1.3f, 0.93f, 0.76f) : kind < 0.8f ? new Vector3(1.2f, 1f, 0.74f) : new Vector3(1.09f, 1f, 0.87f);
+        return Vector3.Scale(tint, new Vector3(1.27f, 0.88f, 0.72f)) * (1f + BedsApart * (2f * StoneLayers.Low(bed) - 1f));
+    }
+
+    const float BedsApart = 0.16f;
+
+    public uint MassOf(float x, float y, float z, MassesKept kept)
+    {
+        var of = At(x, y, z, kept);
+        return of.great.own ^ (of.split && !page.bedded ? of.lesser.own * 0x9E3779B1u : 0u);
+    }
+
+    public Vector3 ColourAfar(Vector3 stone, float x, float y, float z, MassesKept kept)
+    {
+        var of = At(x, y, z, kept);
+        float grey = (stone.x + stone.y + stone.z) / 3f, tone = StoneLayers.Low(of.great.own * 0x9E3779B1u) - 0.5f, hue = StoneLayers.High(of.great.own);
+        float shade = 1f + (Rounded ? 0.2f : 0.42f) * tone;
+        if (page.bedded) return grey * shade * BedTint(StoneLayers.Hash(of.bed.layer, seed, StoneLayers.ReliefSalt));
+        if (Rounded) return grey * shade * new Vector3(1.47f, 1.21f, 0.97f);
+        return whole.hollows ? shade * Mixed(stone, grey * Mixed(new Vector3(0.72f, 1.12f, 1f), new Vector3(0.84f, 1.1f, 1.16f), hue), 0.85f) : shade * Mixed(stone, grey * Mixed(new Vector3(1.3f, 0.96f, 0.7f), new Vector3(1.02f, 1f, 0.94f), hue), 0.7f);
+    }
+
     public float SameUntil(in RockSplit of, MassesKept kept) => of.split ? Mathf.Min(kept.great.run.to, kept.lesser.run.to) : kept.great.run.to;
 
     public float Slides(in RockSplit of) => Slides(of.great) + (of.split ? Slides(of.lesser) : 0f);

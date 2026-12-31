@@ -7,6 +7,9 @@ public interface IRockAfar
     float Share(Vector2 local);
     Color Over(Vector2 local, Color ground);
     bool Refuses(Vector2 local);
+    int Finer { get; }
+    Color Ledge { get; }
+    System.Func<Vector3, uint> Masses();
     void LetGo();
 }
 

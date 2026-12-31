@@ -120,7 +120,7 @@ from above, with `--set _BeachLook=1,0,0,0`, for the sea here is laid too coarse
 
 ## The far shape against the island
 
-`--as-played` draws both with the cliffs in broken layers and the old land, as a build has them; `--away`, `--fov` and `--lights noon,low` choose the view (643). `ashorelaid.dll far-woods - <seed>
+`--as-played` draws both with the cliffs in broken layers and the old land, as a build has them, with `--no-columns` in the rock without columns (656); `--away`, `--fov` and `--lights noon,low` choose the view (643). `ashorelaid.dll far-woods - <seed>
 <key>,<key> - --cliffs --layers --old-land` counts the trees, triangles and milliseconds of each far shape beside the raised island; `ashorelaid.dll far-heaps
 unity/Assets/Boat/Scripts/LandPlan/PlantedHeaps.cs` finds the far crowns' heaps anew after a tree's shape changed. Since 643 `~far` draws none of the island's own broken rock; before, it did.
 
