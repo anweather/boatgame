@@ -15,6 +15,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../core/Tests.Integration.Starts/HeapWalk.cs" Link="HeapWalk.cs" />
+    <Compile Include="../../core/Tests.Integration.Starts/VoyageHeld.cs" Link="VoyageHeld.cs" />
     <ProjectReference Include="../../core/World/World.csproj" />
   </ItemGroup>
 </Project>
