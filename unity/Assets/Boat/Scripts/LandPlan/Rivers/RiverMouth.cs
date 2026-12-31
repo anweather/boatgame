@@ -7,6 +7,16 @@ public static class RiverMouth
 
     public static float Spread(in RiverStep s) => s.sand * RiverNoise.Ease(From, Whole, s.level);
 
+    public static float Off(in RiverStep s, float beyond) => beyond + s.wider * RiverNoise.Ease(0f, 9f, beyond);
+
+    public static void Spreads(ref RiverStep s)
+    {
+        float spread = Spread(s), was = s.half;
+        s.half = Mathf.Max(was, Mathf.Lerp(was, Mathf.Min(was * Wider, Widest), spread));
+        s.wider = s.half - was;
+        s.deep = Mathf.Lerp(s.deep, Shallow, spread);
+    }
+
     public static float Bar(int seed, in RiverStep s, in RiverSpot at, float deep)
     {
         float spread = Spread(s);
@@ -16,4 +26,21 @@ public static class RiverMouth
     }
 
     public static float Beside(in RiverStep s, float beyond, float ground) => s.sand <= 0f ? s.level : Mathf.Lerp(s.level, Mathf.Min(s.level, ground - Mathf.Max(beyond, 0f) * Dries), Mathf.Clamp01(s.sand * 4f));
+
+    public static bool Perched(in RiverStep s, float bed, float sandy, ref RiverHere here)
+    {
+        if (bed <= here.ground) return false;
+        if (s.sand <= 0f || here.level > -100f) return true;
+        (here.level, here.way, here.quick) = (here.ground + s.level - bed, s.way, s.quick);
+        (here.sand, here.bare) = (Mathf.Max(here.sand, sandy), 1f);
+        return true;
+    }
+
+    public static float SandBeside(RiverLand land, Vector2 p)
+    {
+        float most = 0f;
+        for (int c = 0; c < land.courses.Count; c++)
+            if (land.Beside(p, c, out var place)) most = Mathf.Max(most, place.step.sand);
+        return most;
+    }
 }

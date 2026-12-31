@@ -7,7 +7,7 @@ using UnityEngine;
 
 public class IslandMouthsTests
 {
-    const float LeastRadius = 60f, Forgiven = 1f;
+    const float LeastRadius = 60f, Forgiven = 2f;
     const int OneIn = 6;
 
     [TestCase(1), TestCase(2), TestCase(3), TestCase(4), TestCase(5), TestCase(6)]

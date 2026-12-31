@@ -29,7 +29,7 @@ public static class SheetEdges
         float soaked = Step(Mathf.Lerp(0.12f, 0.23f, sandy), 0f, up), ends = Step(0.36f, 0.31f, over) * (1f - Mathf.Clamp01(way.z));
         float left = sandy > 0.35f && over > 0.06f ? Mathf.Max(Step(0.045f, 0f, Mathf.Abs(over - 0.245f) - Uneven), 0.45f * Step(0.025f, 0f, Mathf.Abs(over - 0.15f) - Uneven)) * Step(0.35f, 0.7f, sandy) : 0f;
         float film = deep > 0f ? 0f : Mathf.Max(0.56f * soaked, 0.8f * left) * ends;
-        return Mathf.Max(water, film) * Step(-0.13f, 0.04f, high - Mathf.Max(deep, 0f) + Uneven);
+        return Mathf.Max(water, film) * Step(-0.13f, 0.04f, high - Mathf.Max(deep, 0f) * sandy + Uneven);
     }
 
     static Vector4 Mix(Vector4 a, Vector4 b, float t) => a * (1f - t) + b * t;

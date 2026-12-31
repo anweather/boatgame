@@ -214,7 +214,7 @@ public sealed partial class RiverLand
         }
         float rise = Mathf.Lerp(plain, cut, sharp);
         rise = Mathf.Lerp(rise, Mathf.Min(beyond, 1.1f) * 0.55f + Mathf.Max(beyond - 1.1f, 0f) * 0.17f, s.fall) + Mathf.Max(beyond - 5.5f, 0f) * Mathf.Lerp(0.28f, 0.12f, s.fall);
-        return Mathf.Lerp(rise, beyond * 0.06f + Dune(p.along, beyond) + Mathf.Max(beyond - 13f, 0f) * 0.22f, s.sand);
+        return Mathf.Lerp(rise, RiverMouth.Off(s, beyond) * 0.06f + Dune(p.along, RiverMouth.Off(s, beyond)) + Mathf.Max(RiverMouth.Off(s, beyond) - 13f, 0f) * 0.22f, s.sand);
     }
 
     public float Torn(int course, float along) => 0.45f * RiverNoise.Along(seed + 23 + course, along / 2.3f) + 0.3f * RiverNoise.Along(seed + 24 + course, along / 0.9f);
@@ -271,14 +271,6 @@ public sealed partial class RiverLand
         return level;
     }
 
-    public float SandBeside(Vector2 p)
-    {
-        float most = 0f;
-        for (int c = 0; c < courses.Count; c++)
-            if (Beside(p, c, out var place)) most = Mathf.Max(most, place.step.sand);
-        return most;
-    }
-
     public float Churned(Vector2 p)
     {
         float most = 0f;
@@ -321,16 +313,9 @@ public sealed partial class RiverLand
         float rough = (0.35f + 0.65f * s.fall) * Mathf.Min(s.stone, 0.5f), grit = rough * (0.5f * RiverNoise.At(seed + 31, p.x / 1.1f, p.y / 1.1f) + 0.3f * RiverNoise.At(seed + 32, p.x / 0.55f, p.y / 0.55f));
         if (beyond < 0f)
         {
-            float deep = DeepAcross(s, place.aside), bed = s.level - deep + grit * Mathf.Clamp01(deep * 4f);
+            float deep = DeepAcross(s, place.aside), bed = s.level - deep + grit * Mathf.Clamp01(deep * 4f) + RiverMouth.Bar(seed, s, place, deep);
             if (s.level > 0.15f) bed = Mathf.Max(bed, Mathf.Min(s.level - 0.1f, OverTheSea + 0.12f * grit));
-            bed += RiverMouth.Bar(seed, s, place, deep);
-            if (bed > here.ground)
-            {
-                if (s.sand <= 0f || here.level > -100f) return;
-                (here.level, here.way, here.quick) = (here.ground + s.level - bed, s.way, s.quick);
-                (here.sand, here.bare) = (Mathf.Max(here.sand, Sandy(p, s.sand)), 1f);
-                return;
-            }
+            if (RiverMouth.Perched(s, bed, Sandy(p, s.sand), ref here)) return;
             here.ground = bed;
             if (here.level < s.level) here.level = s.level;
             here.way = s.way;
@@ -346,8 +331,7 @@ public sealed partial class RiverLand
         }
         float rise = Rise(place, beyond, out float bar), bank = s.level + rise + grit * Mathf.Clamp01(1f - beyond * 0.4f);
         if (courses[place.course].walled && top - WallFrom > bank) bank = Walled(bank, top, beyond + grit, ref here);
-        float h = RiverNoise.Least(top, bank, 0.35f);
-        float stands = RiverMouth.Beside(s, beyond, Mathf.Min(h, here.ground));
+        float h = RiverNoise.Least(top, bank, 0.35f), stands = RiverMouth.Beside(s, beyond, Mathf.Min(h, here.ground));
         if (here.level < stands && beyond < (falls > 0f && lip > -2.5f && lip < 2.5f ? 0.3f : 3f + RiverGround.SandBeyond * s.sand)) here.level = stands;
         if (beyond < 3f && here.way == Vector2.zero) (here.way, here.quick) = (s.way, s.quick);
         here.sand = Mathf.Max(here.sand, Sandy(p, s.sand) * (1f - RiverNoise.Ease(16f, 25f, beyond)));

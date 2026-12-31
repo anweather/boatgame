@@ -231,19 +231,16 @@ public sealed partial class ValleyLife : ILivingGround
     public LivingHere At(Vector2 p)
     {
         var said = grown.At(p);
+        bool sandy = RiverMouth.SandBeside(river, p) > 0.25f && said.grows != Grows.Meadow;
+        if (sandy) (said.any, said.grows, said.left) = (true, Grows.Nothing, 0f);
         if (!said.any) return said;
         float sand = under.SandIn(p);
-        said.bedside = PlantFields.Band(-4f, -1f, 3f, 8f, sand);
+        said.bedside = sandy && river.WaterNear(p, RiverGround.SandBeyond, 0f) ? 0f : PlantFields.Band(-4f, -1f, 3f, 8f, sand);
         if (sand > -7f && said.grows is (Grows.Meadow or Grows.Wood or Grows.Scrub)) said.left *= RiverNoise.Ease(0f, -6f, sand);
         float arm = Arm(p);
         said.muddy = Mathf.Max(wet[p], 0.72f * arm);
         if (arm > 0.55f && said.grows is (Grows.Meadow or Grows.Scrub)) (said.grows, said.left, said.grazed) = (Grows.Reed, 0.75f, 0f);
         said.stony = scree[p];
-        if (river.SandBeside(p) > 0.25f)
-        {
-            if (said.grows is Grows.Wood or Grows.Reed or Grows.Scrub) said.grows = Grows.Strand;
-            if (river.WaterNear(p, RiverGround.SandBeyond, 0f)) said.bedside = 0f;
-        }
         if (river.Grows(p, OwnBand)) (said.grows, said.stony, said.left) = (Grows.Nothing, 0f, 0f);
         return said;
     }

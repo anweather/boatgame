@@ -149,6 +149,7 @@ public static class Program
             return 0;
         }
         if (args[0] == "sheet-edges") return SheetEdgesSaid.Say(args.Skip(1).Where(a => a[0] != '-').ToArray(), args.Contains("--where"));
+        if (args[0] == "mouth-sea") return MouthSea.Write(args[1], args.Skip(2).ToArray());
         if (args[0] == "sheet-map") return SheetEdgesSaid.Map(args[1], float.Parse(args[2], Inv), float.Parse(args[3], Inv), float.Parse(args[4], Inv));
         if (args[0] == "river-worlds")
         {

@@ -19,7 +19,21 @@ public static class SheetEdgesSaid
         {
             var clock = System.Diagnostics.Stopwatch.StartNew();
             var said = new List<(float mouth, float rest, string line, List<SheetEdges.Edge> at)>();
-            if (world == "valley") said.Add(Line("valley", Sheets(Valley()), false));
+            if (world == "valley")
+            {
+                var land = Valley();
+                var stones = new RiverThings(land, Color.black).stones;
+                double best = double.MaxValue;
+                for (int n = 0; n < 5; n++)
+                {
+                    double from = clock.Elapsed.TotalMilliseconds;
+                    RiverWater.Whole(land, stones);
+                    best = Math.Min(best, clock.Elapsed.TotalMilliseconds - from);
+                }
+                var sheets = Sheets(land);
+                Console.WriteLine($"the valley's sheets: {sheets.Sum(p => p.tris.Count) / 3} triangles, laid in {best:0} ms");
+                said.Add(Line("valley", sheets, false));
+            }
             else
             {
                 int seed = int.Parse(world);

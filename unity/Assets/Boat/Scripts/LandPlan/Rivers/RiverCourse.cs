@@ -22,7 +22,7 @@ public struct RiverAsked
 public struct RiverStep
 {
     public Vector2 at, way;
-    public float level, half, deep, bend, pool, quick, fall, stone, sand, steep;
+    public float level, half, deep, bend, pool, quick, fall, stone, sand, steep, wider;
 }
 
 public struct RiverFall
@@ -62,6 +62,7 @@ public sealed class RiverCourse
         steps = Stepped(Swung(Rounded(lowered)));
         foreach (var a in asked)
             if (a.falls > 0f) Fall(a);
+        for (int k = 0; k < steps.Length; k++) RiverMouth.Spreads(ref steps[k]);
     }
 
     void Fall(RiverAsked a)
@@ -199,12 +200,6 @@ public sealed class RiverCourse
             s.stone = Mathf.Lerp(Mathf.Lerp(0.05f, 0.24f, RiverNoise.Ease(0.004f, 0.05f, s.steep)) * Mathf.Lerp(1.35f, 0.7f, s.pool), 0.62f, s.fall) * (1f - 0.9f * s.sand);
         }
         Smoothed(to);
-        for (int k = 0; k < n; k++)
-        {
-            float spread = RiverMouth.Spread(to[k]);
-            to[k].half = Mathf.Max(to[k].half, Mathf.Lerp(to[k].half, Mathf.Min(to[k].half * RiverMouth.Wider, RiverMouth.Widest), spread));
-            to[k].deep = Mathf.Lerp(to[k].deep, RiverMouth.Shallow, spread);
-        }
         return to;
     }
 
@@ -256,7 +251,7 @@ public sealed class RiverCourse
         return new RiverStep
         {
             at = Vector2.Lerp(a.at, b.at, t), way = Vector2.Lerp(a.way, b.way, t).normalized, level = Mathf.Lerp(a.level, b.level, t), half = Mathf.Lerp(a.half, b.half, t), deep = Mathf.Lerp(a.deep, b.deep, t), bend = Mathf.Lerp(a.bend, b.bend, t),
-            pool = Mathf.Lerp(a.pool, b.pool, t), quick = Mathf.Lerp(a.quick, b.quick, t), fall = Mathf.Lerp(a.fall, b.fall, t), stone = Mathf.Lerp(a.stone, b.stone, t), sand = Mathf.Lerp(a.sand, b.sand, t), steep = Mathf.Lerp(a.steep, b.steep, t),
+            pool = Mathf.Lerp(a.pool, b.pool, t), quick = Mathf.Lerp(a.quick, b.quick, t), fall = Mathf.Lerp(a.fall, b.fall, t), stone = Mathf.Lerp(a.stone, b.stone, t), sand = Mathf.Lerp(a.sand, b.sand, t), steep = Mathf.Lerp(a.steep, b.steep, t), wider = Mathf.Lerp(a.wider, b.wider, t),
         };
     }
 }

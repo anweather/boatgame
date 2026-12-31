@@ -281,7 +281,7 @@ Shader "Boat/River Water"
                 float covers = saturate(max(darkens, left * 0.8 * ends_));
                 c += film * (1.0 - a);
                 a = a + (1.0 - a) * covers;
-                float overSea = smoothstep(-0.13, 0.04, i.world.y - max(deep, 0.0) + 0.12 * (Noise(q * 0.7) - 0.5) + 0.05 * (torn - 0.5));
+                float overSea = smoothstep(-0.13, 0.04, i.world.y - max(deep, 0.0) * sandy + 0.12 * (Noise(q * 0.7) - 0.5) + 0.05 * (torn - 0.5));
                 c *= overSea;
                 a *= overSea;
                 #endif
