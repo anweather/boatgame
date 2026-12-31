@@ -378,6 +378,11 @@ function goesElsewhere(code) {
   location.assign(code ? `${base}p/${code}` : base);
 }
 
+async function standsOn(spot, most = 10) {
+  for (let i = 0; i < most; i++, await wait(100)) if (beside(spot, [[0, 0]])) return true;
+  return false;
+}
+
 async function comesBack(way) {
   const how = await one.keeps.lays(way, one.world, one.members.length > 0), isOut = way.on && window.walk.voyage?.on === 'sea', dry = (how === 'late' || isOut) && one.back.isPlace(way.mine.dry?.[0]) ? way.mine.dry : null;
   if (dry) {
@@ -385,7 +390,7 @@ async function comesBack(way) {
     else beside(dry[1], [[0, 0]]);
     news(isOut ? 'There is no room on the raft just now. You are where you last stood ashore.' : 'They are out of reach. You are where you last stood ashore.');
   } else if (how === 'late') news('They are out of reach. Your own raft is here.');
-  if (how === 'ashore' && way.spot && !beside([...way.spot.slice(0, 3), way.spot[3]], [[0, 0]])) beside(way.spot);
+  if (how === 'ashore' && way.spot && !(await standsOn(way.spot))) beside(way.spot);
   if (how === 'ashore' && way.spot) window.walk.state.yaw = way.spot[3];
   const other = !one.world?.common && one.members.find((m) => m.at !== whereOf(window.walk.key, window.walk.voyage?.on));
   if (other) setTimeout(() => news(`${other.name} is ${other.at === 'sea' ? 'on the raft' : Places[other.at]}. The button above leads to them.`, 7000), 1500);
