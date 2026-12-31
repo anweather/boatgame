@@ -16,17 +16,17 @@ public sealed class SailSeen
         wide = d.sailArea / tall;
     }
 
-    public void Shape(CoreBoat boat, float dt)
+    public void Shape(CoreBoat boat, float beats, float dt)
     {
         var sail = boat.step.Sail;
         float beat = (float)(boat.time % 1000.0);
-        bool loose = sail.Luffing || sail.SheetParted;
-        float flutter = loose ? Mathf.Sin(beat * 23f) * 2f + Mathf.Sin(beat * 37f) : 0f;
+        bool loose = sail.Luffing || sail.SheetParted || beats > 0.5f;
+        float flutter = (loose ? Mathf.Sin(beat * 23f) * 2f + Mathf.Sin(beat * 37f) : 0f) + beats * 7f * Mathf.Sin(beat * 9f);
         turn = -(SailShape.Braced(sail.Boom, true) + flutter);
         float rad = turn * Mathf.Deg2Rad;
         var right = new Vector3(Mathf.Cos(rad), 0f, -Mathf.Sin(rad));
         float across = Vector3.Dot(sail.Force, boat.body.TransformDirection(right));
-        fill = SailShape.Eased(fill, SailShape.Wanted(across, boat.design.sailArea, sail.set, false), dt, 0.22f);
+        fill = SailShape.Eased(fill, SailShape.Wanted(across, boat.design.sailArea, sail.set, false) * (1f - 0.75f * beats), dt, 0.22f);
         shiver = SailShape.Eased(shiver, loose ? 1f : 0f, dt, 0.3f);
         if (Mathf.Abs(right.z) > 0.2f) ahead = right.z > 0f ? 1f : -1f;
         float side = fill >= 0f ? 1f : -1f;

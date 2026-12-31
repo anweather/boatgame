@@ -7,11 +7,12 @@ import { pathToFileURL } from 'node:url';
 import { hasNet } from '../walk-code/make.mjs';
 import { build, here, rules } from './make.mjs';
 import { Frame, Pose, turned } from './page/frames.js';
+import { Afloat, Drift, Held, Roped, sound } from './page/drift.js';
 import { Thumbs } from './page/thumbs.js';
 import { judged, two } from './two.mjs';
 import { same } from './same.mjs';
 
-const made = existsSync(join(here, 'out/crew.js')), unmade = made ? false : 'the page is not made: node tools/walk-sail/make.mjs', { Crew$, Deck$, HerWord$, Which$ } = made ? await import('./out/crew.js') : {}, { believedAtSea } = made ? await import('./out/mates.js') : {};
+const made = existsSync(join(here, 'out/crew.js')), unmade = made ? false : 'the page is not made: node tools/walk-sail/make.mjs', { Crew$, Deck$, HerWord$, OarInHand$, Which$ } = made ? await import('./out/crew.js') : {}, { believedAtSea } = made ? await import('./out/mates.js') : {};
 const skip = hasNet() ? false : 'no .NET 8 on this machine: the page\'s raft is not held against the core\'s', crossing = JSON.parse(readFileSync(join(here, 'kept/crossing.json'), 'utf8')), close = (a, b, by, what) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < by, `${what}: ${a} is not ${b}`));
 
 test('the page\'s raft sails as the core\'s does, to the bit', { skip }, async () => {
@@ -129,7 +130,7 @@ test('nothing that arrives is believed unless it is whole numbers in their bound
   assert.equal(her.length, HerWord$.Long);
   const b = believedAtSea(good);
   assert.deepEqual([b.on, b.raft, b.works, b.sheet, b.her.length], ['raft', 1, true, 45, HerWord$.Long]);
-  for (const [at, wrong] of [[0, -1], [1, 1e9], [4, 20000], [7, 1e6], [15, 2000], [19, 17], [3, 0.5], [2, NaN], [5, '1']]) {
+  for (const [at, wrong] of [[0, -1], [1, 1e9], [4, 20000], [7, 1e6], [15, 2000], [19, 33], [3, 0.5], [2, NaN], [5, '1']]) {
     const bent = [...her];
     bent[at] = wrong;
     assert.equal(believedAtSea({ ...good, her: bent }).her, null, `${at}: ${wrong}`);
@@ -149,6 +150,42 @@ test('a thumb pushes as far as it is slid, and a key all the way', () => {
   assert.ok(t.pushed(new Set()).steer < -0.5);
   t.sheet = { x0: 300, y0: 500, x: 300, y: 440 };
   assert.ok(t.pushed(new Set()).haul > 0.9, 'up lets the sail out');
+});
+
+test('the oar is where the thumb is, and trails back amidships when it is let go', { skip: unmade }, () => {
+  const t = new Thumbs(false, (thumb, oar) => OarInHand$.Push(thumb, oar)), none = new Set();
+  let oar = 0;
+  const goes = () => {
+    for (let i = 0; i < 90; i++) oar += Math.max(-1, Math.min(1, t.pushed(none, oar).steer)) * 1.5;
+    return oar;
+  };
+  t.oar = { x0: 100, y0: 600, x: 137, y: 600 };
+  assert.ok(Math.abs(goes() - 17.5) < 1, `half way over the oar is at ${oar}`);
+  t.oar.x = 0;
+  assert.ok(Math.abs(goes() + 35) < 1, `all the way over it is at ${oar}`);
+  t.oar = null;
+  assert.ok(Math.abs(goes()) < 1, `let go it is at ${oar}`);
+  assert.equal(t.pushed(new Set(['KeyD']), 0).steer, 1);
+  assert.equal(t.pushed(none, 20).steer, 0, 'a key leaves the oar where it is, as in the game');
+});
+
+test('what drifts by is the same for everybody: the later change is believed, and nothing that is no thing', () => {
+  const mine = new Drift(), theirs = new Drift();
+  mine.sets(0, Afloat, 100, 200);
+  theirs.hears(mine.tells(true));
+  theirs.ropes(theirs.all.get(0), 7);
+  mine.hears(theirs.tells());
+  assert.equal(mine.of(7).k, 0);
+  theirs.hears([0, 1, Afloat, 5, 5, 0, 0]);
+  assert.equal(theirs.all.get(0).is, Roped, 'an older word undid a newer one');
+  theirs.step(2, 7, () => true);
+  assert.equal(theirs.of(7).is, Held);
+  theirs.throws(7, 3, 4, 9);
+  mine.hears(theirs.tells());
+  mine.step(1, 9, () => true);
+  assert.equal(mine.of(9).is, Held, 'who is thrown to does not catch');
+  assert.ok(sound(mine.tells(true)));
+  for (const wrong of [[1, 2, 3], [9, 1, 0, 0, 0, 0, 0], [0, 1, 7, 0, 0, 0, 0], [0, 1, 0, 0.5, 0, 0, 0], 'x']) assert.equal(sound(wrong), false);
 });
 
 test('two pages have her alike over a line that is late, loses words and stops, and nobody sees the oar change hands', { skip }, () => {

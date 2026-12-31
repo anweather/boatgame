@@ -5,7 +5,11 @@ const Marks = {
   plus: '<path d="M-7 0H7M0 -7V7"/>',
   puts: '<path d="M0 -11V-5M-3 -8H3"/><circle cy="3" r="4.5" class="full"/><circle cy="3" class="taps" r="8"/>',
   tiller: '<path d="M-8 6L4 -4"/><circle cx="6" cy="-6" r="3" class="full"/>',
+  helm: '<g class="swings"><path class="wide" d="M0 24V-8"/><path d="M-4 -8C-7 -15 -3 -19 0 -19C4 -19 7 -15 4 -8Z" class="full"/></g><path class="rail" d="M-24 -4A34 34 0 0 1 24 -4"/>',
   sail: '<path d="M0 9V-9M-7 -8H7M-6 -8V4H6V-8"/>',
+  lowers: '<path d="M-3 -11V9M-9 -9H4"/><path class="full" d="M-8 -8V1L3 3V-8Z"/><path class="pushes" d="M9 -7V7M6 4L9 7L12 4"/>',
+  hoists: '<path d="M-3 -11V9M-9 5H4M-8 6L3 8"/><path class="pushes" d="M9 7V-7M6 -4L9 -7L12 -4"/>',
+  points: '<path d="M-9 5C-9 1 -5 1 -2 1H9M9 1L5 -3M9 1L5 5M-9 5C-7 9 -2 9 1 6"/>',
   oars: '<g class="strokes"><path d="M-2 -9L-6 2M2 -9L6 2"/><path class="wide" d="M-6 3L-8 9M6 3L8 9"/></g>',
   rises: '<circle cx="0" cy="-7" r="2.6" class="full"/><path d="M0 -4V4M0 4L-3 11M0 4L3 11M-4 0L0 -2L4 0"/><path class="pushes" d="M9 6V-8M6 -5L9 -8L12 -5"/>',
   steps: '<circle cx="0" cy="-8" r="2.6" class="full"/><path d="M0 -5V2M0 2L-3 8M0 2L3 8M-4 -1L0 -3L4 -1"/><path d="M-10 11H10"/>',
@@ -19,9 +23,10 @@ export class Ring {
   constructor() {
     this.over = document.createElement('div');
     this.over.id = 'rings';
-    this.over.innerHTML = `<b id="ring"></b>${'<i></i>'.repeat(15)}<u id="has-left"></u><u id="has-right"></u><s id="legs"></s><q id="heard"></q>`;
+    this.over.innerHTML = `<b id="ring"></b>${'<i></i>'.repeat(15)}<u id="has-left"></u><u id="has-right"></u><s id="legs"></s><q id="heard"></q><b id="pointing">${svg(Marks.points, 14)}</b>`;
     document.body.append(this.over);
     this.ring = this.over.querySelector('#ring');
+    this.pointing = this.over.querySelector('#pointing');
     this.small = [...this.over.querySelectorAll('i')];
     this.has = [this.over.querySelector('#has-left'), this.over.querySelector('#has-right')];
     this.legs = this.over.querySelector('#legs');
@@ -40,6 +45,15 @@ export class Ring {
     this.put(this.ring, at);
   }
 
+  points(at, mark) {
+    if (mark) this.pointing.style.setProperty('--mark', mark);
+    this.put(this.pointing, at);
+  }
+
+  warns(on) {
+    this.over.classList.toggle('warns', on);
+  }
+
   gaps(all) {
     this.small.forEach((e, i) => this.put(e, all[i]));
   }
@@ -48,15 +62,17 @@ export class Ring {
     [left, right].forEach((said, i) => {
       const e = this.has[i], key = said ? `${said.mark} ${said.ways} ${said.keys ?? ''}` : '';
       e.classList.toggle('on', !!said);
+      e.classList.toggle('asks', !!said?.asks);
       if (!said) return;
       const slides = said.at ?? said.up;
       if (slides !== undefined && slides !== null) {
         e.style.setProperty('--over', `${((said.at ?? 0) * 24).toFixed(1)}px`);
+        e.style.setProperty('--turn', `${((said.at ?? 0) * 38).toFixed(1)}deg`);
         e.style.setProperty('--out', `${(-(said.up ?? 0) * 24).toFixed(1)}px`);
       }
       if (e.key === key) return;
       e.key = key;
-      e.innerHTML = `${svg(`${slides === undefined || slides === null ? '' : said.ways === 'side' ? '<path class="rail" d="M-24 14H24M0 10V18"/><circle class="full over" cy="14" r="4"/>' : '<path class="rail" d="M16 -24V24"/><circle class="full out" cx="16" r="4"/>'}${Marks[said.mark] ?? ''}${said.ways.split(' ').map((w) => Ways[w]).join('')}`, 32)}${said.keys ? `<span>${said.keys.split('').map((k) => `<kbd>${k}</kbd>`).join('')}</span>` : ''}`;
+      e.innerHTML = `${svg(`${slides === undefined || slides === null ? '' : said.mark === 'helm' ? '' : said.ways === 'side' ? '<path class="rail" d="M-24 14H24M0 10V18"/><circle class="full over" cy="14" r="4"/>' : '<path class="rail" d="M16 -24V24"/><circle class="full out" cx="16" r="4"/>'}${Marks[said.mark] ?? ''}${said.ways.split(' ').map((w) => Ways[w]).join('')}`, 32)}${said.keys ? `<span>${said.keys.split('').map((k) => `<kbd>${k}</kbd>`).join('')}</span>` : ''}`;
     });
   }
 

@@ -215,5 +215,6 @@ export class Water {
     gl.disable(gl.BLEND);
     counted.draws++;
     counted.triangles += count / 3;
+    this.veil?.draw(all, counted);
   }
 }

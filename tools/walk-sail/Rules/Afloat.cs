@@ -17,8 +17,9 @@ public sealed class Afloat
         public float High { get; set; } = BoatWeight.CrewHigh;
     }
 
-    public const float Step = CoreBody.PhysicsStep * 2f, SheetRate = 30f;
-    const float LogsLow = -0.3f, GroundStiff = 14f, GroundEase = 5f, GroundRub = 0.9f, PostStiff = 22f, PostEase = 6f;
+    public const float Step = CoreBody.PhysicsStep * 2f, SheetRate = 30f, Gathered = 0.14f, Lowers = 0.55f, Hoists = 0.35f;
+    const int Disagrees = 20;
+    const float LogsLow = -0.3f, GroundStiff = 14f, GroundEase = 5f, GroundRub = 0.9f, ShoveFast = 0.9f, PostStiff = 22f, PostEase = 6f;
 
     public readonly CoreBoat boat;
     public readonly SeaWaves waves = new SeaWaves();
@@ -33,7 +34,9 @@ public sealed class Afloat
     public int leg;
     public double turnsFrom = -1.0;
     public float share = 1f, lain, shoal = 1f;
-    public bool turned, ownSheet;
+    public bool turned, ownSheet, furled;
+    public float beats;
+    int stands;
     public float steerHeard, haulHeard;
     public Vector2 cay, home;
     Vector2 way;
@@ -103,6 +106,16 @@ public sealed class Afloat
     {
         if (boat.step.MastBroken) boat.step.StepMast(boat.design.sailArea);
         boat.step.Sail.set = 1f;
+        furled = false;
+    }
+
+    public bool Low => boat.step.Sail.set < 0.5f;
+
+    void Hands(float dt)
+    {
+        if (boat.step.MastBroken) return;
+        var sail = boat.step.Sail;
+        sail.set = Mathf.MoveTowards(sail.set, furled ? Gathered : 1f, dt * (furled ? Lowers : Hoists));
     }
 
     public void Put(float x, float z, float yaw)
@@ -132,7 +145,10 @@ public sealed class Afloat
         step.Sail.SheetParted = (is_ & HerWord.Sheeted) == 0;
         bool noMast = (is_ & HerWord.NoMast) != 0;
         if (noMast && !step.MastBroken) step.BreakMast();
-        else if (whole && !noMast) Whole();
+        stands = !noMast && step.MastBroken ? stands + 1 : 0;
+        if (step.MastBroken && !noMast && (whole || stands > Disagrees)) Whole();
+        furled = (is_ & HerWord.Furled) != 0;
+        if (whole && !step.MastBroken) step.Sail.set = furled ? Gathered : 1f;
         if (whole) step.Sail.Show(word[HerWord.Boom] * 0.1f);
         leg = word[HerWord.Leg];
         turnsFrom = word[HerWord.Turns] < 0 ? -1.0 : word[HerWord.Turns] * 0.001;
@@ -213,6 +229,7 @@ public sealed class Afloat
     {
         aground = touching = false;
         Weathers();
+        Hands(dt);
         if (bedAt != null) Ground(dt);
         if (posts.Count > 0) Posts();
         boat.Tick(dt);
@@ -222,8 +239,21 @@ public sealed class Afloat
 
     Vector3 Corner(int i) => new Vector3((i % 3 - 1) * boat.design.beam * 0.48f, LogsLow, (i / 3 - 1) * boat.design.length * 0.5f);
 
+    bool Shoves => leg == 0 && !boat.step.tied && !Low && boat.crew.Count > 0 && new Vector2(boat.body.position.x - cay.x, boat.body.position.z - cay.y).magnitude < Lull.Near;
+
+    void ShovesOff()
+    {
+        var body = boat.body;
+        var way = new Vector3(first.windToward.x, 0f, first.windToward.y).normalized;
+        var ahead = body.Forward;
+        float off = Vector3.Dot(ahead, way), side = ahead.x * way.z - ahead.z * way.x;
+        body.AddForce(way * (body.Mass * Mathf.Max(0f, ShoveFast - Vector3.Dot(body.velocity, way)) * 2f));
+        if (off < 0.8f) body.AddTorque(new Vector3(0f, (side > 0f ? -1f : 1f) * body.Mass * Mathf.Max(0f, 0.5f - Mathf.Abs(body.angularVelocity.y)) * 4f, 0f));
+    }
+
     void Ground(float dt)
     {
+        bool shoves = Shoves;
         var body = boat.body;
         for (int i = 0; i < 9; i++)
         {
@@ -236,9 +266,10 @@ public sealed class Afloat
             float up = Mathf.Max(0f, share * (GroundStiff * 9.81f * deep - GroundEase * v.y));
             var along = new Vector3(v.x, 0f, v.z);
             float speed = along.magnitude;
-            var rub = speed > 1e-4f ? along * (-Mathf.Min(GroundRub * up, share * speed / dt * 0.5f) / speed) : Vector3.zero;
+            var rub = speed > 1e-4f ? along * (-Mathf.Min((shoves ? 0.1f : 1f) * GroundRub * up, share * speed / dt * 0.5f) / speed) : Vector3.zero;
             body.AddForceAtPosition(new Vector3(rub.x, up, rub.z), at);
         }
+        if (shoves && (aground || touching)) ShovesOff();
     }
 
     void Posts()

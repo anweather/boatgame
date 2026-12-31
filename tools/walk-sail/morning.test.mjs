@@ -59,27 +59,34 @@ test('a log let go on the way lies on the ground there', { skip }, async () => {
   assert.equal(b.raft.LogsPlaced, 4);
 });
 
-test('the squall takes the mast of whoever keeps the sail, spares whoever let it go, and the oars bring her on', { skip }, async () => {
+test('the squall takes the mast of whoever keeps the sail, spares whoever took it down in time or let it go, and the oars bring her on', { skip }, async () => {
   const file = join(build, 'squall-tested.js');
   rules(file);
-  const { Aboard$ } = await import(pathToFileURL(file)), { told: t, home } = crossing, [hx, hz] = home.dockHead, sails = (keeps) => {
+  const { Aboard$ } = await import(pathToFileURL(file)), { told: t, home } = crossing, [hx, hz] = home.dockHead, sails = (keeps, lowers = null) => {
     const a = Aboard$.make(Float32Array.from(t)), she = a.she, far = () => Math.hypot(she.boat.body.position.x - hx, she.boat.body.position.z - hz);
     a.Squalls(hx, hz);
     a.Stands(0, true, 0.6, -1.4, true);
     a.Holds(true);
-    const k = 125 / Math.hypot(t[10] - hx, t[11] - hz);
+    const k = 185 / Math.hypot(t[10] - hx, t[11] - hz);
     she.Put(hx + (t[10] - hx) * k, hz + (t[11] - hz) * k, t[12]);
-    let broke = null;
-    for (let i = 0; i < 40 * 20; i++) {
+    let broke = null, seen = null;
+    for (let i = 0; i < 75 * 20; i++) {
       a.Pass(0.05, i * 0.05);
       a.squall.Say(she);
       if (!keeps && a.squall.said[1] > -2 && a.squall.said[0]) a.Holds(false);
+      const { said } = a.squall;
+      if (said[0] && said[1] > -100) seen ??= said[1];
+      if (lowers !== null && said[0] && said[1] > lowers) she.furled = true;
       if (broke === null && she.boat.step.MastBroken) broke = a.squall.said[1];
       if (broke !== null) break;
     }
-    return { a, she, broke, far };
+    return { a, she, broke, far, seen };
   };
   assert.equal(sails(false).broke, null, 'the mast of a sail let go broke');
+  const down = sails(true, -8);
+  assert.equal(down.broke, null, 'the mast broke though the sail was down');
+  assert.ok(down.seen < -29, `it was seen only ${-down.seen} s before it struck`);
+  assert.notEqual(sails(true, 1).broke, null, 'a sail taken down too late saved the mast');
   const { a, she, broke, far } = sails(true);
   assert.ok(broke > 0 && broke < 4.5, `it broke ${broke} s after the squall struck`);
   she.boat.body.velocity.x = she.boat.body.velocity.z = 0;
@@ -105,6 +112,20 @@ test('a thumb that says where to brings her the last 120 m in a minute and a hal
     }
     assert.ok(took < 90, `lying ${off} degrees off she was not there after 90 s`);
   }
+});
+
+test('a page that follows takes the sail down by the word of the one that sails her, and she can be rowed under it', { skip }, async () => {
+  const { Aboard$ } = await import(pathToFileURL(join(build, 'squall-tested.js'))), make = () => Aboard$.make(Float32Array.from(crossing.told)), sails = make(), follows = make();
+  sails.she.furled = true;
+  follows.Follows(true);
+  assert.ok(follows.Hears(sails.Word(), 0));
+  for (let i = 0; i < 60; i++) follows.Pass(0.05, i * 0.05), sails.Pass(0.05, i * 0.05);
+  assert.ok(follows.she.furled && follows.she.Low && sails.she.Low);
+  const { she } = sails, { x, z } = she.boat.body.position, up = crossing.told.slice(3, 5).map((v) => -v), yaw = (Math.atan2(up[0], up[1]) * 180) / Math.PI;
+  sails.Stands(0, true, 0, -0.45, false);
+  for (let i = 0; i < 30 * 20; i++) sails.RowsTo(yaw, 1), sails.Pass(0.05, 3 + i * 0.05);
+  const gone = (she.boat.body.position.x - x) * up[0] + (she.boat.body.position.z - z) * up[1];
+  assert.ok(gone > 12, `half a minute at the oars brought her ${gone.toFixed(1)} m against the wind`);
 });
 
 test('one sees under the middle of the sail, and its clews stay low', { skip }, async () => {

@@ -102,7 +102,7 @@ public sealed class Aboard
                 s.OarPort = s == sailors[0] ? oarPort : 0f;
                 s.OarStarboard = s == sailors[0] ? oarStarboard : 0f;
             }
-            squall?.Step(she);
+            squall?.Step(she, follows);
             if (!follows && sheetWanted >= 0f) she.SheetTo(sheetWanted, Afloat.Step);
             else she.Sheeted(hauls, Afloat.Step);
             if (!follows) she.Lingers(Afloat.Step);
@@ -126,7 +126,7 @@ public sealed class Aboard
         var body = she.boat.body;
         var step = she.boat.step;
         she.waves.Advance(she.boat.time);
-        sail.Shape(she.boat, dt);
+        sail.Shape(she.boat, she.beats, dt);
         float left = (float)owed;
         var spun = body.angularVelocity * (left * 0.5f);
         var turn = alike.turnedOff * (new Quaternion(spun.x, spun.y, spun.z, 1f) * body.rotation);
@@ -146,7 +146,7 @@ public sealed class Aboard
         said[19] = sail.Ahead;
         said[20] = sail.fill;
         said[21] = sail.shiver;
-        said[22] = step.Sail.AngleOfAttack;
+        said[22] = step.Sail.set;
         said[23] = step.MastStrain;
         said[24] = she.aground ? 1f : 0f;
         said[25] = she.touching ? 1f : 0f;

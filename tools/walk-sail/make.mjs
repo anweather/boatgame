@@ -7,7 +7,7 @@ import { root, turner } from '../walk-code/make.mjs';
 
 export const here = dirname(fileURLToPath(import.meta.url)), out = join(here, 'out'), build = join(here, 'build'), told = join(build, 'told/told.dll');
 const walk = join(root, 'tools/walk-page/page'), kept = join(here, 'kept'), Places = ['the-cay', 'home-village'];
-export const Crew = ['Crew', 'Deck', 'HerWord:Long,At,Turn,Goes,Oar,Sheet,Boom,Leg,Over,Is,Sound', 'Which', 'UnityEngine.Vector2:x', '--small'];
+export const Crew = ['Crew', 'Deck', 'OarInHand', 'HerWord:Long,At,Turn,Goes,Oar,Sheet,Boom,Leg,Over,Is,Furled,Sound', 'Which', 'UnityEngine.Vector2:x', '--small'];
 
 export function net() {
   execFileSync('dotnet', ['build', join(here, 'Told'), '-c', 'Release', '-o', dirname(told), '-v', 'q', '--nologo'], { stdio: ['ignore', 'ignore', 2] });

@@ -36,13 +36,13 @@ void main() {
   gl_Position = seen * vec4(at, 1.0);
 }`,
   frag: `${lit}
-uniform float sea;
+uniform float even;
 in vec3 at, local, n, tint;
 out vec4 colour;
 void main() {
   vec3 m = normalize(n);
   float grain = 0.8 + 0.28 * noise(vec2(local.x * 31.0 + local.y * 23.0, local.z * 2.6)) + 0.14 * noise(local.xz * 60.0), wet = smoothstep(0.1, -0.12, local.y + 0.05 * noise(local.xz * 7.0));
-  vec3 own_ = tint * grain * mix(1.0, 0.5, wet);
+  vec3 own_ = tint * mix(grain, 1.0, even) * mix(1.0, 0.5, wet);
   float open_ = mix(0.45, 1.0, clamp(m.y * 0.5 + 0.75, 0.0, 1.0)) * mix(0.62, 1.0, smoothstep(-0.2, 0.05, local.y));
   colour = toned(hazed(surfaced(own_, mix(0.12, 0.55, wet), at, m, open_, vec3(0.0), sailShade(local)), at));
 }`,
@@ -119,7 +119,7 @@ export class Raft {
     return { vao, count: corners };
   }
 
-  shaped({ pose, points, turn, ahead, helm, blows, ribbon, now, hand }) {
+  shaped({ pose, points, turn, ahead, helm, blows, ribbon, now, hand, set = 1 }) {
     const { data, told: t, many } = this, a = (turn * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), wide = t.across + 1, lies = this.fallen ?? 0, fc = Math.cos(lies), fs = Math.sin(lies), falls = ([x, y, z]) => [x * fc - y * fs, x * fs + y * fc, z], out = (k) => falls([points[k * 3] * c + points[k * 3 + 2] * s, points[k * 3 + 1], points[k * 3 + 2] * c - points[k * 3] * s + t.mast[2]]);
     for (let k = 0; k < many; k++) data.set(out(k), k * 9);
     const at = (k) => [data[k * 9], data[k * 9 + 1], data[k * 9 + 2]];
@@ -141,10 +141,19 @@ export class Raft {
     Object.assign(this, {
       pose, body: pose.matrix(), turn: [s, c],
       helmAt: new Float32Array([k[0], 0, -k[1], 0, 0, 1, 0, 0, k[1], 0, k[0], 0, x, y, z, 1]),
-      yardAt: new Float32Array([...falls([c * ahead, 0, -s * ahead]), 0, -fs, fc, 0, 0, ...falls([s, 0, c]), 0, ...t.mast, 1]),
+      yardAt: new Float32Array([...falls([c * ahead, 0, -s * ahead]), 0, -fs, fc, 0, 0, ...falls([s, 0, c]), 0, ...falls([0, -this.lowered(set), 0]).map((v, k) => v + t.mast[k]), 1]),
       poleAt: new Float32Array([fc, fs, 0, 0, -fs, fc, 0, 0, 0, 0, 1, 0, ...t.mast, 1]),
       clews: [out(0), out(t.across)], tucked: [out(t.across >> 1), out(t.up * wide + (t.across >> 1))], hand,
     });
+  }
+
+  lowered(set) {
+    return Math.max(0, 1 - set) * 3.1;
+  }
+
+  shade(all) {
+    const { told: t, pose } = this, [r, u, f] = pose.axes, sun = all.sunWay;
+    return { sunHere: this.fallen ? [0, 1, 0] : [r, u, f].map((a) => a[0] * sun[0] + a[1] * sun[1] + a[2] * sun[2]), cloth: [this.turn[0], this.turn[1], t.mast[2], 0], clothSize: [1.73, 0.4, 3.86, 0] };
   }
 
   another() {
@@ -162,9 +171,9 @@ export class Raft {
     if (!pose) return;
     const { at } = pose;
     if (!within(all.seen, [at[0] - Reach, at[1] - 1.5, at[2] - Reach], [at[0] + Reach, at[1] + 6.5, at[2] + Reach])) return void this.ropes.draw(all, all.eye, this.lines(), counted);
-    const [r, u, f] = pose.axes, sun = all.sunWay, sunHere = this.fallen ? [0, 1, 0] : [r, u, f].map((a) => a[0] * sun[0] + a[1] * sun[1] + a[2] * sun[2]), looks_ = new Float32Array(48);
+    const looks_ = new Float32Array(48);
     t.looks.forEach((l, i) => looks_.set(l, i * 3));
-    const shade = { sunHere, cloth: [this.turn[0], this.turn[1], t.mast[2], 0], clothSize: [1.73, 0.4, 3.86, 0] };
+    const shade = this.shade(all);
     gl.useProgram(s.p);
     gl.disable(gl.CULL_FACE);
     told(gl, s, { ...all, ...shade, body: this.body, looks_, sized: t.scale });

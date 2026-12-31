@@ -54,12 +54,16 @@ export class Terns {
   }
 
   draw(all, seen, clock, counted) {
-    const { gl, s } = this, shown = [];
+    const shown = [];
     this.birds.forEach((b, i) => {
       const w = whereOf(b, clock), [x, y, z] = w.at;
       if (within(seen, [x - 0.6, y - 0.3, z - 0.6], [x + 0.6, y + 0.6, z + 0.6])) shown.push(x, y, z, w.turn, w.roll, w.up, i * 1.7, b.up > 0 && b.up < 1 ? 1 : 0.7);
     });
-    if (!shown.length) return;
+    if (shown.length) this.lays(all, shown, counted);
+  }
+
+  lays(all, shown, counted) {
+    const { gl, s } = this;
     gl.useProgram(s.p);
     told(gl, s, all);
     gl.disable(gl.CULL_FACE);

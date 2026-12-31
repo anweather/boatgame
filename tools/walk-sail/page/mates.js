@@ -2,10 +2,11 @@
 import { Friend, Motion, Who, turnTo } from './friends.js';
 import { SeatHigh as FolkSeat } from './people.js';
 import { HerWord$ } from './crew.js';
+import { sound } from './drift.js';
 
 export const Stands = 0, AtTheOar = 1, Sits = 2;
 export const Rooms = { 'the-cay': 'the-crossing', 'home-village': 'the-crossing' };
-const Sea = 1.25, Low = 0.26, Far = 2e7, Points = 2.8;
+const Sea = 1.25, Low = 0.26, Far = 2e7, Points = 2.8, Hails = 2.4;
 const whole = (v, hi, lo = 0) => Number.isInteger(v) && v >= lo && v <= hi, row = (a, n, hi) => Array.isArray(a) && a.length === n && a.every((v) => whole(v, hi, -hi));
 
 export const said = ({ on, local, yaw, pitch, how, works, sheet, lean, sea, by = null }) => {
@@ -17,7 +18,7 @@ export const said = ({ on, local, yaw, pitch, how, works, sheet, lean, sea, by =
 export function believedAtSea(p) {
   if (!p || typeof p !== 'object' || !whole(p.me, 2 ** 31 - 1, 1)) return null;
   const her = p.her && Array.isArray(p.her) && p.her.length === HerWord$.Long && p.her.every((v) => whole(v, 2 ** 31 - 1, -(2 ** 31))) && HerWord$.Sound(p.her) ? p.her : null;
-  const out = { me: p.me, raft: whole(p.raft, 1e6) ? p.raft : 0, term: whole(p.term, 1e6) ? p.term : 0, her, pulls: whole(p.pulls, 2 ** 31 - 1) ? p.pulls : 0, on: null, place: typeof p.place === 'string' ? p.place : null, dawn: row(p.dawn, 3, 36000) && p.dawn[1] >= 0 ? p.dawn : null, rows: row(p.rows, 3, 1e6) ? [p.rows[0] ? 1 : 0, p.rows[1], Math.max(-100, Math.min(100, p.rows[2]))] : null };
+  const out = { me: p.me, raft: whole(p.raft, 1e6) ? p.raft : 0, term: whole(p.term, 1e6) ? p.term : 0, her, pulls: whole(p.pulls, 2 ** 31 - 1) ? p.pulls : 0, on: null, place: typeof p.place === 'string' ? p.place : null, dawn: row(p.dawn, 3, 36000) && p.dawn[1] >= 0 ? p.dawn : null, drift: p.drift && sound(p.drift) ? p.drift : null, furls: row(p.furls, 2, 1e6) ? p.furls : null, points: row(p.points, 3, 1e6) ? p.points : null, rows: row(p.rows, 3, 1e6) ? [p.rows[0] ? 1 : 0, p.rows[1], Math.max(-100, Math.min(100, p.rows[2]))] : null };
   const person = typeof p.s === 'number' && Number.isFinite(p.s) && whole(p.who, Who.length - 1) ? { s: p.s, who: p.who, waves: whole(p.waves, 1e6) ? p.waves : 0, found: whole(p.found, 31) ? p.found : 0, high: Low, hour: null, evening: null } : null;
   if (person && Array.isArray(p.hour) && typeof p.hour[0] === 'number' && p.hour[0] >= 0 && p.hour[0] <= 1 && whole(p.hour[1], 1e9)) person.hour = [p.hour[0], p.hour[1]];
   if (person && out.raft && row(p.aboard, 8, 1e6) && Math.abs(p.aboard[0]) < 250 && Math.abs(p.aboard[1]) < 300 && Math.abs(p.aboard[7]) < 200) {
@@ -44,11 +45,21 @@ export class Mate extends Friend {
     }
     this.frame = frame;
     super.heard(state, now);
+    this.heardPoint(state.points ?? [0, 0, 0]);
+  }
+
+  heardPoint([n, yaw, up]) {
+    if (this.pointN !== undefined && n !== this.pointN) {
+      Object.assign(this, { points: Points, pointAt: [yaw / 1000, Math.max(-1.4, Math.min(1.4, up / 1000))] });
+      this.voyage?.morning?.hearsCall(this);
+    }
+    this.pointN = n;
   }
 
   greets() {
-    if (this.said?.on === 'raft') this.points = Points;
-    else super.greets();
+    if (this.said?.on !== 'raft') return super.greets();
+    this.hails = Hails;
+    this.voyage?.morning?.hearsCall(this, true);
   }
 
   step(now, dt) {
@@ -108,7 +119,7 @@ export class Mate extends Friend {
       f.yaw += turnTo(f.yaw, pose.yaw) * (1 - Math.exp(-dt * 10));
       f.headYaw = Math.max(-1.25, Math.min(1.25, turnTo(f.yaw, yaw)));
     }
-    if (s.works && hands.oar) reaches[0] = pose.out([Math.sin(helm) * 0.56, 0.2, -1.95 + Math.cos(helm) * 0.56]);
+    if (s.works && hands.oar) reaches[0] = pose.out(v.gripOf(helm));
     if (s.works && hands.sheet) {
       this.slides = (this.slides ?? 0) + (0.16 * Math.sin(v.sheetOf(s.raft) * 0.3) - (this.slides ?? 0)) * (1 - Math.exp(-dt * 8));
       const side = m.at[0] < 0 ? -1 : 1;
@@ -117,9 +128,15 @@ export class Mate extends Friend {
     }
     if (this.points > 0) {
       this.points -= dt;
-      const p = Math.max(-0.5, Math.min(0.9, m.pitch + 0.12)), side = turnTo(f.yaw, yaw) < 0 ? 0 : 1, c = Math.cos(f.yaw), n = Math.sin(f.yaw), out = side ? 0.19 : -0.19, up = (s.how === Stands ? 1.4 : 0.86) * f.size * (f.frame.height / 1.76);
+      const p = this.pointAt[1], yaw = this.pointAt[0] + pose.yaw, side = turnTo(f.yaw, yaw) < 0 ? 0 : 1, c = Math.cos(f.yaw), n = Math.sin(f.yaw), out = side ? 0.19 : -0.19, up = (s.how === Stands ? 1.4 : 0.86) * f.size * (f.frame.height / 1.76);
       reaches[side] = [f.at[0] + c * out + Math.sin(yaw) * Math.cos(p), f.at[1] + up + Math.sin(p), f.at[2] - n * out + Math.cos(yaw) * Math.cos(p)];
     }
+    if (this.hails > 0) {
+      this.hails -= dt;
+      const c = Math.cos(f.yaw), n = Math.sin(f.yaw), out = 0.3 + 0.16 * Math.sin(this.hails * 9), up = (s.how === Stands ? 1.95 : 1.42) * f.size * (f.frame.height / 1.76);
+      reaches[1] = [f.at[0] + c * out + n * 0.12, f.at[1] + up, f.at[2] - n * out + c * 0.12];
+    }
+    if (v.holdsLoose(s.me)) reaches[1] = f.reached = [f.at[0] + 0.2 * Math.cos(f.yaw) + 0.4 * Math.sin(f.yaw), f.at[1] + (s.how === Stands ? 1.12 : 0.7), f.at[2] - 0.2 * Math.sin(f.yaw) + 0.4 * Math.cos(f.yaw)];
     const pulled = s.pulls ? v.swimmer(s.pulls) : null;
     if (pulled) reaches[0] = reaches[1] = [pulled[0], pulled[1] + 1.35, pulled[2]];
     f.reaches = reaches[0] || reaches[1] ? reaches : null;
