@@ -59,6 +59,9 @@ test('what goes aboard is told with a count, the newer count is believed, and it
   two.hearsCargo(7, one.tellsCargo(7));
   assert.deepEqual(two.cargo.get(7).all, [[3, -1], [4, 5]]);
   assert.equal(two.unloads(9), null);
+  two.red.add(7);
+  two.renames(7, 3);
+  assert.ok(two.red.has(3) && two.cargo.get(3).all.length === 2, 'a raft with a new number keeps what hangs on her');
 });
 
 test('its own sound weighs under 0.4 MB as sent, and every sound has its clip', { skip }, async () => {
@@ -86,5 +89,21 @@ test('a raft that misses the mole is stopped by the quay and the beach, though h
     a.Say(0);
     const there = f.here(a.said[0], a.said[2]);
     assert.ok(there[1] < 306, `from ${x}, ${z} she came to ${there}`);
+  }
+});
+
+test('whoever is led between the quay and the raft goes by way of the mole, and not over the edge', { skip }, async () => {
+  const { by } = await import('./out/cone.js'), leads = (at, to) => {
+    const way = [at];
+    for (let i = 0; i < 400 && Math.hypot(at[0] - to[0], at[1] - to[1]) > 1.5; i++) {
+      const [x, z] = by(at, to), l = Math.hypot(x - at[0], z - at[1]) || 1;
+      way.push((at = [at[0] + ((x - at[0]) / l) * Math.min(0.5, l), at[1] + ((z - at[1]) / l) * Math.min(0.5, l)]));
+    }
+    return way;
+  };
+  for (const [from, to] of [[[459, 303], [450, 253]], [[437, 318], [447, 254]], [[450, 262], [456.4, 303.6]], [[452, 284], [443.3, 304.6]], [[448, 270], [450, 253]]]) {
+    const way = leads(from, to), end = way.at(-1);
+    assert.ok(Math.hypot(end[0] - to[0], end[1] - to[1]) <= 1.5, `${from} to ${to} ends at ${end}`);
+    for (const [x, z] of way) assert.ok(z > 299.5 || Math.abs(x - 450) < 3.4 || z < 259, `${from} to ${to} by ${x}, ${z}`);
   }
 });

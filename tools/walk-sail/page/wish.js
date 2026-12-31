@@ -1,5 +1,5 @@
 // Where one would like to go, told by nobody and asked of nobody: the place out at sea one last looked at for a while, or pointed to. Whoever then takes the oar at home is pushed off that way and has the wind for it, and the oar keeps her on it until a hand moves the oar itself; left pointing nearly at a place, it settles on its landing. Pure sums but for what `Ways` (ports.js) hands in.
-export const Near = 0.2, Points = 0.3, Fades = 30, Least = 0.5, Kept = 120, Beyond = 1.5, There = 9, Settles = 0.2;
+export const Near = 0.2, Points = 0.3, Fades = 30, Least = 0.5, Kept = 120, Beyond = 1.5, There = 9, Drifts = 0.8, MostUp = 0.35, Settles = 0.2;
 
 const around = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -41,10 +41,11 @@ export class Wish {
     this.pointed = null;
   }
 
-  heads(at, to, mine, ownHand) {
+  heads(at, to, mine, ownHand, goes = [0, 0]) {
     if (!this.goes) return null;
     const [x, z] = [to[0] - at[0], to[1] - at[1]];
     if (!mine || ownHand || Math.hypot(x, z) < There) return (this.goes = null);
-    return Math.atan2(x, z);
+    const way = Math.atan2(x, z);
+    return Math.hypot(...goes) < Drifts ? way : way + Math.max(-MostUp, Math.min(MostUp, around(way - Math.atan2(...goes))));
   }
 }

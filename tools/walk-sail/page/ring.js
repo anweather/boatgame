@@ -14,7 +14,7 @@ const Marks = {
   hauls: '<path d="M-11 -10Q0 -3 11 -10"/><path class="pushes" d="M0 -4V10M-4 6L0 10L4 6"/>',
   lamp: '<path d="M-3 -7Q0 -13 3 -7M-4 -7H4M-4 8H4M-4 -7L-5 8M4 -7L5 8"/><circle cy="1.5" r="2.8" class="full"/><path class="pushes" d="M-8 -3L-11 -5M-8.5 2H-12M8 -3L11 -5M8.5 2H12"/>',
   hangs: '<path d="M-12 -10Q0 -6 12 -10"/><path d="M-3 -1Q0 -8 3 -1"/><path d="M-4 -1H4L5 7Q0 11 -5 7Z"/><circle cy="4" r="2" class="full"/><path class="pushes" d="M10 7V-3M7 0L10 -3L13 0"/>',
-  boards: '<path class="wide" d="M-11 9H9"/><path d="M-5 9V-11M-8 -10H3L1 1H-7"/><circle cx="8" cy="-3" r="3.4" class="full"/><path d="M8 -10V-7"/>',
+  boards: '<path class="full" d="M-11 5H11L8 10H-8Z"/><path d="M-1 5V-12M-1 -11L9 2H-1M-1 -7L-8 2H-1"/>',
   pipe: '<path d="M-12 -9L1 2"/><circle cx="5.5" cy="6" r="6"/><path d="M3 4Q4 2 6 2.5"/>',
   pumps: '<path d="M-9 9H5M-9 9L-7 -1H3L5 9M-7 -1H7"/><path class="pushes" d="M-2 -13V-5M-5 -8L-2 -5L1 -8"/>',
   blows: '<path d="M-12 -9L-1 -4"/><circle cx="4.5" cy="-2" r="5.5"/><path class="full" d="M-1 12Q5 5 11 12Z"/>',

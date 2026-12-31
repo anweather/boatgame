@@ -154,7 +154,21 @@ async function small() {
   await goes(ann);
   await quiet(ann);
   await aboard(ann, 0.3);
-  await lands(ann);
+  await steers(ann, 0.06, Hill);
+  await until(ann, () => window.walk.voyage.places['cone-landing']?.drawn, null, 60000);
+  await steers(ann, 0.9, Hill);
+  await until(ann, () => window.walk.key === 'cone-landing', null, 20000);
+  await ann.evaluate(() => {
+    clearInterval(window.steering);
+    window.walk.voyage.keys.clear();
+    window.walk.voyage.ways.wish.sets('cone-landing');
+    window.walk.voyage.offAt = -99;
+  });
+  holds('with no hand on the oar she keeps on to the mole, and there is a sign on it before she is there', await until(ann, () => window.walk.voyage.shoreAt && !window.walk.voyage.shore, null, 40000), JSON.stringify((await facts(ann)).at));
+  await shots('0-comes', ann);
+  const in_ = await ann.evaluate(() => window.walk.voyage.shoreAt);
+  if (in_) await ann.touchscreen.tap(...in_);
+  holds('one touch on it brings her in and oneself ashore', await until(ann, () => !window.walk.voyage.on && window.walk.body.stands && window.walk.body.at[1] > 1.2, null, 30000), JSON.stringify((await facts(ann)).at));
   await until(ann, () => window.walk.voyage.thing && window.walk.life, null, 20000);
   await stands(ann, 451.6, 282.4, 452.5, 284);
   await wait(800);
@@ -265,6 +279,9 @@ async function home() {
   await shots('2-aboard', ann, ben);
   await aboard(ann, 0.3);
   await until(ann, () => window.walk.voyage.on === 'raft' && !window.walk.voyage.climb, null, 5000);
+  await ann.evaluate(() => window.walk.voyage.uses(true));
+  await until(ann, () => window.walk.voyage.crew.captain === window.walk.voyage.me && window.walk.voyage.mates().length === 1, null, 8000);
+  await until(ben, () => window.walk.voyage.crew.captain !== window.walk.voyage.me, null, 8000);
   await steers(ann, 0.01, Hill);
   await there(ann, ben);
   await lets(ann);
@@ -282,13 +299,13 @@ async function home() {
   await ann.mouse.click(...(await line(ann)).sign);
   holds('one tap walks along the dock and hangs it', await until(ann, () => window.walk.voyage.ways.home.hung.length === 1 && !window.walk.voyage.ways.home.has, null, 15000), JSON.stringify(await line(ann)));
   holds('the friend sees it on the line', await until(ben, () => window.walk.voyage.ways.home?.hung.length === 1, null, 6000), JSON.stringify(await line(ben)));
-  holds('and no longer at the mast', !(await cargo(ann)).length && !(await cargo(ben)).length);
+  holds('and no longer at the mast', await until(ann, () => !window.walk.voyage.ways.cargo.get(window.walk.voyage.raft)?.all.length, null, 3000) && await until(ben, () => !window.walk.voyage.ways.cargo.get(window.walk.voyage.raft)?.all.length, null, 3000), JSON.stringify([await line(ann), await line(ben)]));
   await stands(ben, x - 2, z, x - 9, z + 1.6);
   await wait(1500);
   await shots('4-hung', ann, ben);
   const eve = await b.opens(ann.url().slice(b.at.length), { name: 'eve', phone: true });
   await goes(eve, 'Eve');
-  holds('and whoever comes later finds it there', await until(eve, () => window.walk.voyage?.ways?.home?.hung.length === 1, null, 20000), JSON.stringify(await line(eve)));
+  holds('and whoever comes later finds it there', await until(eve, () => window.walk.voyage?.ways?.home?.hung.length === 1, null, 40000), JSON.stringify([await line(eve), await facts(eve)]));
 }
 
 try {

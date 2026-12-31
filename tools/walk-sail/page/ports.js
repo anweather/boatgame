@@ -21,10 +21,10 @@ export function piles() {
 }
 
 export function mole() {
-  const all = [], [x0, x1] = [446.6, 453.4], [z0, z1] = [258, 300];
+  const all = [], [x0, x1] = [446.4, 453.6], [z0, z1] = [257.8, 300];
   row(all, x0, x1, (x) => [x, z0]);
   for (const x of [x0, x1]) row(all, z0, z1, (z) => [x, z]);
-  for (const [from, to] of Quay) row(all, from, to, (x) => [x, 300.3]);
+  for (const [from, to] of Quay) row(all, from, to, (x) => [x, 299.6]);
   return all;
 }
 
@@ -88,7 +88,7 @@ export class Ways {
     if (!v.works) wish.goes = null;
     this.settles();
     if (!wish.goes) return;
-    const to = this.places.find((p) => p.key === wish.goes)?.to ?? v.headOf(wish.goes), yaw = v.tied ? null : wish.heads(this.at, to, mine.oar || v.crew.oar === 0, !!v.thumbs.oar || ['KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight'].some((k) => v.keys.has(k)));
+    const to = this.places.find((p) => p.key === wish.goes)?.to ?? v.headOf(wish.goes), yaw = v.tied ? null : wish.heads(this.at, to, mine.oar || v.crew.oar === 0, !!v.thumbs.oar || ['KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight'].some((k) => v.keys.has(k)), [v.row[7], v.row[9]]);
     if (yaw !== null) v.thumbs.heads(Math.atan2(...v.frame.way(Math.sin(yaw), Math.cos(yaw))));
   }
 
@@ -112,6 +112,11 @@ export class Ways {
     if (!key || !v.mine.oar) return;
     if (v.key === 'home-village' && far(this.at, v.crossing.home.dockHead) < Beside && !v.tied) this.leavesFor(key);
     else wish.sets(key);
+  }
+
+  renames(was, id) {
+    if (this.red.has(was)) this.red.add(id);
+    if (this.cargo.has(was)) this.cargo.set(id, { ...this.cargo.get(was) });
   }
 
   full(raft) {

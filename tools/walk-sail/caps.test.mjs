@@ -118,6 +118,7 @@ test('a place is wished for by a long look or by pointing, not by a glance, and 
   assert.equal(w.key, 'far');
   w.sets('far');
   assert.equal(w.heads([0, 0], [100, 0], true, false), Math.PI / 2);
+  assert.ok(w.heads([0, 0], [100, 0], true, false, [2, 0.4]) > Math.PI / 2, 'she points up against what sets her aside');
   assert.equal(w.heads([0, 0], [100, 0], true, true), null);
   assert.equal(w.heads([0, 0], [100, 0], true, false), null);
 });
