@@ -135,9 +135,14 @@ public class CragBlocksTests
 
     static int Held(IReadOnlyList<IslandRocks.Rock> rocks, Vector3[] verts, IslandRocks.Rock of, System.Func<Vector2, float> ground, out Vector3 where)
     {
-        var feet = new CragFeet(new Vector2(of.at.x, of.at.z), of.size.x * 1.5f, ground);
+        CragFeet feet = new(new Vector2(of.at.x, of.at.z), of.size.x * 1.5f, ground), beside = new(new Vector2(of.at.x + 0.5f * CragFeet.Cell, of.at.z + 0.5f * CragFeet.Cell), of.size.x * 1.5f, ground);
         foreach (var r in rocks)
-            for (int t = r.first; t < r.first + r.count; t += 3) feet.Laid(verts[t], verts[t + 1], verts[t + 2]);
-        return feet.Keeps(0.8f * of.size.x, out where);
+            for (int t = r.first; t < r.first + r.count; t += 3)
+            {
+                feet.Laid(verts[t], verts[t + 1], verts[t + 2]);
+                beside.Laid(verts[t], verts[t + 1], verts[t + 2]);
+            }
+        int first = feet.Keeps(0.8f * of.size.x, out where);
+        return first > 0 ? first : beside.Keeps(0.8f * of.size.x, out where);
     }
 }

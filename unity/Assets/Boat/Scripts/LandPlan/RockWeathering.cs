@@ -104,6 +104,8 @@ public static class RockWeathering
             float d = Mathf.Max(0.5f, r.size.x * 0.5f);
             var rise = new Vector2(ground(at + new Vector2(d, 0f)) - ground(at - new Vector2(d, 0f)), ground(at + new Vector2(0f, d)) - ground(at - new Vector2(0f, d))) / (2f * d);
             float high = Mathf.Min(BankMost, BankFrom + BankShare * r.size.y) * Mathf.Clamp01(rise.magnitude / BankSteep);
+            if (r.told != null) for (int k = r.first; k < r.first + r.count; k++) made.lichens[k].w -= RockCrag.SoilRound;
+            if (r.told != null) high *= RockCrag.SoilAbove;
             if (high < 0.01f) continue;
             var uphill = rise.normalized;
             for (int k = r.first; k < r.first + r.count; k++) made.lichens[k].w -= high * Mathf.Max(0f, Vector2.Dot((new Vector2(made.verts[k].x, made.verts[k].z) - at).normalized, uphill));

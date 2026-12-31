@@ -9,7 +9,7 @@ public sealed class CragTold
 
 sealed class CragBlocks
 {
-    const int Tries = 6;
+    const int Tries = 16;
     const float Lower = 0.8f, BedsDip = 0.16f, JointLeans = 0.22f, HangsMost = -0.07f, Sunk = 0.22f, Under = 0.12f, Inner = 0.5f, Overlaps = 0.22f, Hidden = 0.1f, Touches = 0.3f, Alike = 0.02f;
     const float Crease = 0.42f, Beneath = 0.36f, LedgeIs = 0.72f, Rim = 0.62f;
 
@@ -65,14 +65,18 @@ sealed class CragBlocks
     {
         var crag = new CragBlocks(R, own, at, size, turn, ground);
         int first = verts.Count;
+        bool Keeps(Vector2 middle)
+        {
+            var feet = new CragFeet(middle, size.x * 1.5f, ground);
+            feet.Laid(verts, first);
+            return feet.Keeps(float.MaxValue, out _) > 0;
+        }
         for (int tried = 1; ; tried++)
         {
             crag.blocks.Clear();
             crag.Piled();
             crag.Given(budget, verts, tris, told);
-            var feet = new CragFeet(new Vector2(at.x, at.z), size.x * 1.3f, ground);
-            feet.Laid(verts, first);
-            if (tried == Tries || feet.Keeps(float.MaxValue, out _) == 0) return;
+            if (tried == Tries || !Keeps(new Vector2(at.x, at.z)) && !Keeps(new Vector2(at.x, at.z) + Vector2.one * (0.5f * CragFeet.Cell))) return;
             verts.RemoveRange(first, verts.Count - first);
             tris.RemoveRange(first, tris.Count - first);
             told.tone.Clear();
@@ -82,7 +86,7 @@ sealed class CragBlocks
 
     void Piled()
     {
-        float parted = R(-0.3f, 0.3f), one = R(0.32f, 0.42f), two = R(0.66f, 0.8f), hangs = R(0.12f, 0.2f), open = 0.015f;
+        float parted = R(-0.3f, 0.3f), one = R(0.32f, 0.42f), two = R(0.66f, 0.8f), hangs = R(0.05f, 0.13f), open = 0.015f;
         switch ((RockShape)Mathf.Min(3, Mathf.FloorToInt(4f * R(0f, 1f))))
         {
             case RockShape.Split:
@@ -104,7 +108,7 @@ sealed class CragBlocks
                 Beds(-0.95f, 0.62f, parted + open, 0.92f, 0f, one, 1);
                 Beds(-0.96f, R(0.4f, 0.56f) + hangs, -1f, parted + 0.1f, one, two, 1);
                 Beds(-0.9f, R(-0.1f, 0.2f), parted + 0.12f, 0.9f, one, two, 1);
-                Beds(-0.88f, R(-0.1f, 0.15f), -0.96f, R(-0.1f, 0.3f), two, 1f, 1);
+                Beds(-0.88f, R(0f, 0.3f), -0.96f, R(0.1f, 0.5f), two, 1f, 1);
                 break;
             default:
                 Beds(-0.94f, 0.84f, -0.94f, parted - open, 0f, one * 1.2f, 1);
@@ -120,12 +124,13 @@ sealed class CragBlocks
 
     void Beds(float from, float to, float left, float right, float low, float top, int broken)
     {
-        var b = new Block { low = low * high, top = top * high, tone = R(1.35f, 2.3f), mossy = R(0.55f, 1f), drapes = R(0f, 1f) < 0.55f ? R(0.45f, 0.75f) : R(0f, 0.3f), cut = new HewnStone(x * 4f, z * 4f, -high * 3f, high * 3f) };
-        float turned = R(-0.2f, 0.2f), tips = R(-0.07f, 0.1f);
+        var b = new Block { low = low * high, top = top * high, tone = R(1.6f, 2.5f), mossy = R(0.55f, 1f), drapes = R(0f, 1f) < 0.55f ? R(0.45f, 0.75f) : R(0f, 0.3f), cut = new HewnStone(x * 4f, z * 4f, -high * 3f, high * 3f) };
+        bool crown = top > 0.99f;
+        float turned = R(-0.2f, 0.2f), tips = R(-0.05f, 0.12f);
         Vector3 Own(Vector3 way, bool inner)
         {
             float by = (inner ? 0f : turned) + R(-0.04f, 0.04f), c = Mathf.Cos(by), s = Mathf.Sin(by);
-            return new Vector3(way.x * c - way.z * s, inner ? 0f : Mathf.Clamp(way.y * 0.6f + tips, HangsMost, 0.2f), way.x * s + way.z * c).normalized;
+            return new Vector3(way.x * c - way.z * s, inner ? 0f : Mathf.Clamp(way.y * 0.6f + tips + (crown ? R(0.12f, 0.42f) : R(0f, 0.2f)), HangsMost, crown ? 0.6f : 0.45f), way.x * s + way.z * c).normalized;
         }
         var middle = Vector3.up * (0.5f * (low + top) * high);
         void Side(Vector3 way, float off, float share)
@@ -140,7 +145,7 @@ sealed class CragBlocks
         Side(-along, (-from - R(0f, 0.06f)) * reachAlong, -from);
         Side(across, (right - (right > 0.6f ? R(0f, 0.08f) : 0f)) * reachAcross, right);
         Side(-across, (-left - (left < -0.6f ? R(0f, 0.08f) : 0f)) * reachAcross, -left);
-        var lid = (bed + new Vector3(R(-0.05f, 0.05f), 0f, R(-0.05f, 0.05f))).normalized;
+        var lid = (bed + new Vector3(R(-0.1f, 0.1f), 0f, R(-0.1f, 0.1f))).normalized;
         Cut(b, lid, lid.y * top * high);
         if (low > 0f) Cut(b, -bed, -bed.y * (low * high - Under));
         for (int k = 0; k < broken; k++)
@@ -148,9 +153,10 @@ sealed class CragBlocks
             float side = k == 0 ? (Mathf.Abs(right) > Mathf.Abs(left) ? 1f : -1f) : (Mathf.Abs(right) > Mathf.Abs(left) ? -1f : 1f), end = k == 0 ? 1f : R(0f, 1f) < 0.5f ? 1f : -1f;
             var way = Flat(along) * end * R(0.6f, 1.1f) + Flat(across) * side * R(0.6f, 1.1f) + Vector3.up * R(0.25f, 0.8f);
             way = way.normalized;
-            Cut(b, way, Furthest(b, way) - R(0.1f, 0.2f) * Mathf.Min(x, z));
+            Cut(b, way, Furthest(b, way) - R(0.2f, 0.42f) * Mathf.Min(x, z));
         }
         Edged(b, lid, Flat(along));
+        if (crown) Edged(b, lid, Flat(across));
         Floored(b);
     }
 
@@ -173,8 +179,8 @@ sealed class CragBlocks
 
     void Edged(Block b, Vector3 lid, Vector3 way)
     {
-        var over = (lid + way * R(0.8f, 1.2f)).normalized;
-        Cut(b, over, Furthest(b, over) - R(0.1f, 0.22f));
+        var over = (lid + way * R(0.5f, 1.2f)).normalized;
+        Cut(b, over, Furthest(b, over) - R(0.12f, 0.4f));
     }
 
     void Floored(Block b)
@@ -190,7 +196,7 @@ sealed class CragBlocks
                 float g = G(p.x, p.z);
                 if (Vector3.Dot(slope, p) < slope.y * (0.25f * (G(-d, 0f) + G(d, 0f) + G(0f, -d) + G(0f, d)) - Sunk) + 0.02f) f.rim[k] = new Vector3(p.x, g - Sunk, p.z);
             }
-        Uneven(b, (b.lies ? 0.1f : 0.055f) * (b.lies ? 1f : Mathf.Min(x, z)));
+        Uneven(b, (b.lies ? 0.1f : 0.075f) * (b.lies ? 1f : Mathf.Min(x, z)));
         b.cut.faces.RemoveAll(f => f.rim.TrueForAll(p => p.y < G(p.x, p.z) - 0.02f));
         if (b.cut.faces.Count > 0) blocks.Add(b);
     }
@@ -222,7 +228,7 @@ sealed class CragBlocks
         return sum.normalized;
     }
 
-    void Slid(float off) => Lying(Flat(along) * (off * reachAlong) + Flat(across) * (R(-0.55f, 0.55f) * reachAcross), R(0.26f, 0.34f) * reachAlong, R(0.3f, 0.44f) * reachAcross, R(0.24f, 0.32f) * high, R(0.2f, 0.45f), true);
+    void Slid(float off) => Lying(Flat(along) * (off * reachAlong) + Flat(across) * (R(-0.55f, 0.55f) * reachAcross), R(0.26f, 0.34f) * reachAlong, R(0.3f, 0.44f) * reachAcross, R(0.2f, 0.3f) * high, R(0.25f, 0.5f), true);
 
     void Rubble(int k, int of)
     {
@@ -232,7 +238,7 @@ sealed class CragBlocks
 
     void Lying(Vector3 where, float longer, float wider, float thick, float tipped, bool great)
     {
-        var b = new Block { lies = true, tone = R(1.1f, 2f), mossy = R(0.3f, 1f), cut = new HewnStone(x * 4f, z * 4f, -high * 3f, high * 3f) };
+        var b = new Block { lies = true, tone = R(1.4f, 2.4f), mossy = R(0.3f, 1f), cut = new HewnStone(x * 4f, z * 4f, -high * 3f, high * 3f) };
         float ground = G(where.x, where.z);
         var middle = where + Vector3.up * (ground + thick * (great ? 0.55f : 0.35f));
         var over = Quaternion.AngleAxis(R(-50f, 50f), Vector3.up) * Quaternion.AngleAxis(tipped * Mathf.Rad2Deg, Vector3.Cross(Vector3.up, Flat(along)));
@@ -243,12 +249,12 @@ sealed class CragBlocks
             Cut(b, way, Vector3.Dot(way, middle) + far);
         }
         Vector3 one = Flat(along), two = Flat(across);
-        if (great) Side(one + Vector3.up * R(0f, 0.3f), longer);
+        if (great) Side(one + Vector3.up * R(0.15f, 0.5f), longer);
         Side(-one + Vector3.up * R(-0.1f, 0.4f), longer * R(0.8f, 1f));
         if (great)
         {
-            Side(two + one * R(-0.3f, 0.3f) + Vector3.up * R(0f, 0.3f), wider);
-            Side(-two + one * R(-0.3f, 0.3f) + Vector3.up * R(0f, 0.3f), wider);
+            Side(two + one * R(-0.4f, 0.4f) + Vector3.up * R(0.1f, 0.5f), wider);
+            Side(-two + one * R(-0.4f, 0.4f) + Vector3.up * R(0.1f, 0.5f), wider);
         }
         else
         {
@@ -260,7 +266,7 @@ sealed class CragBlocks
         {
             var corner = (one * R(-1f, 1f) + two + Vector3.up * R(0.4f, 1f)).normalized;
             var way = (over * corner).normalized;
-            Cut(b, way, Furthest(b, way) - R(0.12f, 0.24f) * Mathf.Min(longer, wider));
+            Cut(b, way, Furthest(b, way) - R(0.3f, 0.5f) * Mathf.Min(longer, wider));
         }
         Floored(b);
     }
@@ -317,7 +323,7 @@ sealed class CragBlocks
                 foreach (int c in new[] { 0, k, k + 1 }) Corner(rim[c], Tone(rim[c]), Moss(rim[c]));
             return;
         }
-        float wide = Mathf.Sqrt(f.Area), bulge = ledge ? R(0.03f, 0.05f) * wide : R(-0.03f, 0.045f) * wide;
+        float wide = Mathf.Sqrt(f.Area), bulge = ledge ? R(0.03f, 0.05f) * wide : R(0.03f, 0.1f) * wide;
         var middle = HewnFace.Mean(rim) + way * bulge;
         float light = of.tone * (under ? Beneath : 1f), mossy = ledge ? of.mossy : 0f;
         for (int k = 0; k < rim.Count; k++)
