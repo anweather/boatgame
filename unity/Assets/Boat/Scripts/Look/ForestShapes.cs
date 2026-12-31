@@ -4,16 +4,16 @@ using UnityEngine;
 // The forest island's trees as shapes (B150, B213), from numbers: a timber tree (a straight grey trunk whose foot flares into six root ridges running into the ground, L12, where five flat fins stood like a tripod's legs, and a high dark crown of many rough leaf clumps over a few limbs, L12, where eight smooth heaps read as blobs), a resin tree (a thick gnarled trunk scored with glossy amber resin, a wide low crown), a windfall (a fallen trunk, mossy on top, with its root plate), a pine (a tall bare reddish trunk, a high flat crown of dark needles), a spruce (close tiers of blue-green branches to the ground), an aspen (a slender pale trunk with dark marks, a light green crown of small leaves) and the growth under them (a bush, a fern's arching fronds, a young spruce), each whole for near and plain for far; and where each of ForestTrees' trees stands as a turn, a place and a size. Colours in the vertices (a: how glossy). Plain arithmetic for the core; Islands makes the meshes and draws them many at a time.
 public static partial class ForestShapes
 {
-    public const float TimberHeight = 30f, TimberGirth = 3.1f, ResinHeight = 18f, ResinGirth = 4.9f, CrownFrom = 0.6f, ResinCrownFrom = 0.5f, RootPlate = 1.6f;
+    public const float TimberHeight = ForestStood.TimberHeight, TimberGirth = ForestStood.TimberGirth, ResinHeight = ForestStood.ResinHeight, ResinGirth = ForestStood.ResinGirth, CrownFrom = 0.6f, ResinCrownFrom = 0.5f, RootPlate = 1.6f;
     public static readonly Color Bark = new(0.13f, 0.13f, 0.12f, 0f), BarkFoot = new(0.055f, 0.055f, 0.045f, 0f), Lichen = new(0.21f, 0.22f, 0.18f, 0f);
     public static readonly Color Leaves = new(0.016f, 0.038f, 0.013f, 0f), LeavesLit = new(0.035f, 0.068f, 0.022f, 0f), ResinBark = new(0.11f, 0.085f, 0.06f, 0f), Amber = new(0.62f, 0.34f, 0.05f, 0.85f);
     public static readonly Color Moss = new(0.08f, 0.13f, 0.04f, 0f), Earth = new(0.12f, 0.09f, 0.06f, 0f);
-    public const float PineHeight = 26f, PineGirth = 2.2f, PineCrownFrom = 0.68f, SpruceHeight = 20f, SpruceGirth = 1.6f, AspenHeight = 15f, AspenGirth = 1.1f, AspenCrownFrom = 0.45f;
-    public const float SaplingHeight = 4f;
+    public const float PineHeight = ForestStood.PineHeight, PineGirth = ForestStood.PineGirth, PineCrownFrom = 0.68f, SpruceHeight = ForestStood.SpruceHeight, SpruceGirth = ForestStood.SpruceGirth, AspenHeight = ForestStood.AspenHeight, AspenGirth = ForestStood.AspenGirth, AspenCrownFrom = 0.45f;
+    public const float SaplingHeight = ForestStood.SaplingHeight;
     public static readonly Color PineBark = new(0.16f, 0.1f, 0.07f, 0f), PineNeedles = new(0.018f, 0.04f, 0.022f, 0f), PineNeedlesLit = new(0.04f, 0.07f, 0.035f, 0f);
     public static readonly Color SpruceNeedles = new(0.012f, 0.03f, 0.032f, 0f), SpruceNeedlesLit = new(0.03f, 0.06f, 0.065f, 0f);
     public static readonly Color AspenBark = new(0.5f, 0.5f, 0.44f, 0f), AspenScar = new(0.08f, 0.08f, 0.07f, 0f), AspenLeaves = new(0.07f, 0.13f, 0.025f, 0f), AspenLeavesLit = new(0.14f, 0.22f, 0.04f, 0f);
-    public const float BushHeight = 1.4f, FernHeight = 0.8f;
+    public const float BushHeight = ForestStood.BushHeight, FernHeight = ForestStood.FernHeight;
     public static readonly Color Undergrowth = new(0.025f, 0.055f, 0.016f, 0f), UndergrowthLit = new(0.06f, 0.11f, 0.03f, 0f), Frond = new(0.05f, 0.11f, 0.025f, 0f), FrondLit = new(0.1f, 0.19f, 0.04f, 0f);
 
     public sealed class Shape
@@ -326,28 +326,9 @@ public static partial class ForestShapes
         return mark > 0.82f ? AspenScar : bark;
     }
 
-    public static float HeightOf(ForestTrees.Kind kind) => kind switch
-    {
-        ForestTrees.Kind.Resin => ResinHeight,
-        ForestTrees.Kind.Pine => PineHeight,
-        ForestTrees.Kind.Spruce => SpruceHeight,
-        ForestTrees.Kind.Aspen => AspenHeight,
-        ForestTrees.Kind.Bush => BushHeight,
-        ForestTrees.Kind.Fern => FernHeight,
-        ForestTrees.Kind.Sapling => SaplingHeight,
-        _ => TimberHeight,
-    };
+    public static float HeightOf(ForestTrees.Kind kind) => ForestStood.HeightOf(kind);
 
-    public static float GirthOf(ForestTrees.Kind kind) => kind switch
-    {
-        ForestTrees.Kind.Resin => ResinGirth,
-        ForestTrees.Kind.Pine => PineGirth,
-        ForestTrees.Kind.Spruce => SpruceGirth,
-        ForestTrees.Kind.Aspen => AspenGirth,
-        ForestTrees.Kind.Sapling => 0.3f,
-        ForestTrees.Kind.Bush or ForestTrees.Kind.Fern => 1f,
-        _ => TimberGirth,
-    };
+    public static float GirthOf(ForestTrees.Kind kind) => ForestStood.GirthOf(kind);
 
     static Shape Shrub()
     {
@@ -385,37 +366,9 @@ public static partial class ForestShapes
 
     public static Shape Closed(ForestTrees.Kind kind, Shape made) => made.NothingUnder(WindCushion.Wood(kind).under * WindCushion.Buried * HeightOf(kind));
 
-    public static void Stand(ForestTrees.Tree t, Vector2 centre, out Vector3 at, out Quaternion turn, out Vector3 size)
-    {
-        at = new Vector3(centre.x + t.foot.x, t.foot.y, centre.y + t.foot.z);
-        var along = t.tip - t.foot;
-        if (t.kind == ForestTrees.Kind.Windfall)
-        {
-            float radius = t.Across * 0.5f;
-            turn = Quaternion.LookRotation(along.normalized, Vector3.up);
-            size = new Vector3(radius, radius, along.magnitude);
-            return;
-        }
-        float reference = HeightOf(t.kind), girth = GirthOf(t.kind);
-        if (ForestTrees.Low(t.kind))
-        {
-            turn = Quaternion.FromToRotation(Vector3.up, along.normalized) * Quaternion.Euler(0f, t.turn, 0f);
-            size = Vector3.one * (t.height / reference);
-            if (t.blown > 0f) size.x = size.z = size.x / t.kept;
-            return;
-        }
-        float up = t.height / reference, wide = Mathf.Lerp(1f, t.girth / girth, 0.5f) * Mathf.Sqrt(up);
-        turn = Quaternion.FromToRotation(Vector3.up, along.normalized) * Quaternion.Euler(0f, t.turn, 0f);
-        size = new Vector3(wide, up, wide);
-    }
+    public static void Stand(ForestTrees.Tree t, Vector2 centre, out Vector3 at, out Quaternion turn, out Vector3 size) => ForestStood.Stand(t, centre, out at, out turn, out size);
 
-    public static Matrix4x4 Placed(ForestTrees.Tree t, Vector2 centre)
-    {
-        Stand(t, centre, out var at, out var turn, out var size);
-        var along = (t.tip - t.foot).normalized;
-        if (t.sunk > 0f) return WindPruned.Placed(WindPruned.Sunk(at, along, t.sunk), t.turn, along, size.x * t.broad, size.y * (t.height + t.sunk) / t.height, t.blown, t.tilt);
-        return t.blown > 0f ? WindPruned.Placed(at, t.turn, along, size.x, size.y, t.blown) : Matrix4x4.TRS(at, turn, size);
-    }
+    public static Matrix4x4 Placed(ForestTrees.Tree t, Vector2 centre) => ForestStood.Placed(t, centre);
 
     internal static void Sways(Shape s, int leaves, float top)
     {

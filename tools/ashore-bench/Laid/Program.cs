@@ -112,6 +112,11 @@ public static class Program
             FarHeapsFound.Write(args[1]);
             return 0;
         }
+        if (args[0] == "far-heaps-forest")
+        {
+            FarHeapsFound.WriteForest(args[1]);
+            return 0;
+        }
         if (args[0] == "city")
         {
             CityAsked.Said(int.Parse(args[1]), int.Parse(args[2]), args.Skip(3).Where(a => a.Contains('>')));

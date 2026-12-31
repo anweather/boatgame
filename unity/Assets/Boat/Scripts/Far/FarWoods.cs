@@ -143,6 +143,7 @@ public static class FarWoods
             if (round) into.tris.AddRange(new[] { first + k, rim, first + next, first + next, rim, on });
             else into.tris.AddRange(new[] { first, rim, on });
         }
+        if (t.shut) into.tris.AddRange(new[] { first + over + 2, first + over + 1, first + over });
     }
 
     static float Under(ForestFar.Top t)
@@ -189,7 +190,7 @@ public static class FarWoods
                 for (int h = 0; h < t.heaps.Length; h++) Heap(made, t, t.heaps[h], t.round && (h == 0 || h < t.heaps.Length - 1));
             made.tree = -1;
             if (t.stone) continue;
-            if (t.heaps == null ? t.stem > StemsFrom : t.stem - Under(t) > ShownUnder) Stem(made, t.tip, t.heaps == null ? t.dip * StemInto : Under(t), t.stem, StemHalf, t.heaps == null, t.bark.a > 0f ? t.bark : Bark);
+            if (t.heaps == null ? t.stem > StemsFrom : t.stem - Under(t) > ShownUnder) Stem(made, t.tip, t.heaps == null ? t.dip * StemInto : Under(t), t.stem, StemHalf, t.heaps == null || t.shut, t.bark.a > 0f ? t.bark : Bark);
         }
         made.goes = 0f;
         foreach (var r in roofs)

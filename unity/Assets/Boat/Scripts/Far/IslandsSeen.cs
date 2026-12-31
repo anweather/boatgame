@@ -16,8 +16,10 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
     public struct Tree
     {
         public Vector3 tip;
-        public bool standing, resin;
-        public float blown, kept, broad;
+        public bool standing, round;
+        public float height;
+        public Color leaf, bark;
+        public Heap[] heaps;
     }
 
     public readonly struct Heap
