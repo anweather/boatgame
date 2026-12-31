@@ -68,5 +68,4 @@ tools/great-fall-page/build/
 tools/great-fall-page/out/
 
 # the weigher of a city that stands (tools/city-stands)
-tools/city-stands/bin/
-tools/city-stands/obj/
+tools/city-stands/[bo]*/

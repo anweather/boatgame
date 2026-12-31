@@ -1,4 +1,5 @@
-// The grain of sand seen close up (brief 642), a part of BeachSand.hlsl: LandingSand.cs' shingle read twice, far smaller, so that a grain has a stone's outline; each of the two sizes fades before a grain is as small as a dot of the screen, where it would be a square and shimmer (667).
+// The grain of sand seen close up (brief 642), a part of BeachSand.hlsl: LandingSand.cs' shingle read twice, far smaller, so that a grain has a stone's outline; each
+// of the two sizes fades before a grain is as small as a dot of the screen, where it would be a square and shimmer (667).
 #ifndef BOAT_SAND_GRAIN
 #define BOAT_SAND_GRAIN
 
