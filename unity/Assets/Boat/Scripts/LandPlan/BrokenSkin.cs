@@ -7,7 +7,7 @@ public struct StoneFace
 {
     public RockSide side;
     public byte young, tone;
-    public bool soft, scar, column, fresh;
+    public bool soft, scar, column, fresh, grit;
 }
 
 public sealed partial class BrokenSkin
@@ -387,7 +387,9 @@ public sealed partial class BrokenSkin
                 return;
             }
             face.tone = stone.tone;
-            face.young = (byte)(old ? 0 : 1 + (stone.stone & 3));
+            bool tumbled = of.Tumbled(hit.x, hit.z);
+            face.young = (byte)(old || of.stoned && !tumbled ? 0 : 1 + (stone.stone & 3));
+            face.grit = of.stoned && !tumbled && n.y > (of.Faced ? GritBanks : GritLies);
             face.fresh = of.scars.Heaped(hit.x, hit.z);
             return;
         }
@@ -490,7 +492,7 @@ public sealed partial class BrokenSkin
         n = of.WornSlope(inside, inward);
     }
 
-    const float RimDeep = 1.8f;
+    const float RimDeep = 1.8f, GritLies = 0.62f, GritBanks = 0.36f;
 
     static bool Parted(in BrokenCliffs.Place a, in BrokenCliffs.Place b)
     {

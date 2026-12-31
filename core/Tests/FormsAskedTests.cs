@@ -153,7 +153,7 @@ public class FormsAskedTests
         {
             if (dark && !args.Contains(DarkPlaces.Flag)) continue;
             var here = new[] { haze, dark ? "DARK_PLACES" : "", lowDetail ? "_ROCK_PLAIN" : "" };
-            foreach (string rock in Rocks) foreach (bool fades in Both) yield return here.Append(rock).Append(fades ? FormsNeverMet.Fades : "").ToArray();
+            foreach (string rock in Rocks) foreach (bool fades in Both) foreach (bool heaps in Both) if (!heaps || FormsNeverMet.HasHeaps(rock)) yield return here.Append(rock).Append(fades ? FormsNeverMet.Fades : "").Append(heaps ? FormsNeverMet.Grit : "").ToArray();
             yield return here.Append(FormsNeverMet.DoorsRock).Append(Many).ToArray();
             yield return here.Append(FormsNeverMet.Paved).ToArray();
         }
@@ -226,7 +226,7 @@ public class FormsAskedTests
         }
     }
 
-    [TestCase(Cliff, "ForwardLit", 240, 120)]
+    [TestCase(Cliff, "ForwardLit", 320, 160)]
     [TestCase("Hidden/Boat/Cloud Pass", "Trace", 80, 16)]
     [TestCase("Hidden/Boat/Cloud Pass", "Line", 12, 4)]
     [TestCase("Boat/Sky", "the one pass", 60, 6)]

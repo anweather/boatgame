@@ -119,7 +119,7 @@ public sealed class ValleyIsleDress
             world.ValleyGround = under;
             return dress;
         }
-        if (worn) (under.rock, under.rockFile) = (rock, rock == ValleyRock.Broken ? System.IO.Path.Combine(folder, WornRockKept.Name) : null);
+        if (worn) (under.rock, under.rockFile) = (rock, rock == ValleyRock.Broken ? System.IO.Path.Combine(folder, WornRockKept.Now) : null);
         var rivered = Rivered(under, worn && rock == ValleyRock.Broken);
         if (worn)
             WornValleyCliffs.ByTheRiver(rivered.land, under.Look(MadeLook.Cliff), rock);

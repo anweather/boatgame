@@ -1741,6 +1741,7 @@ LandPlan/GroundPatch.cs
 LandPlan/GroundTiles.cs
 LandPlan/GrownForest.cs
 LandPlan/GrownGroundLook.cs
+LandPlan/HeapsSwitch.cs
 LandPlan/HedgeGates.cs
 LandPlan/HedgeRuns.cs
 LandPlan/HeightBlocks.cs
@@ -1930,6 +1931,7 @@ LandPlan/SidesInPicture.cs
 LandPlan/SkinBed.cs
 LandPlan/SkinCorner.cs
 LandPlan/SkinSeams.cs
+LandPlan/SkinShards.cs
 LandPlan/SolidSquares.cs
 LandPlan/SortedLevels.cs
 LandPlan/SpireStood.cs

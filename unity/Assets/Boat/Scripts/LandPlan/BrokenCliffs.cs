@@ -165,7 +165,7 @@ public sealed partial class BrokenCliffs
     public readonly float[] heights;
     readonly float[] planed;
     public readonly bool[] hole;
-    public readonly bool shut;
+    public readonly bool shut, stoned = HeapsSwitch.On;
     public readonly bool feet;
     public int holes { get; private set; }
     float[] heaping;
@@ -215,7 +215,7 @@ public sealed partial class BrokenCliffs
 
     public BrokenCliffs(float[] heights, int n, float step, float half, int seed, WallPiece[] pieces, List<KeptRound> keeps = null, Vector2 weatherFrom = default, LayerPage page = null, bool wet = false, RockWorked from = null, Func<Vector2, bool> leaves = null, bool shut = false, Func<Vector2, bool> closes = null, Vector4[] choked = null, RockAslant aslant = null, bool feet = false, bool fromAfar = false, bool[] covered = null)
     {
-        (this.n, this.step, this.half, this.seed, this.shut, this.feet) = (n, step, half, seed, from?.shut ?? shut, feet);
+        (this.n, this.step, this.half, this.seed, this.shut, this.feet) = (n, step, half, seed, from?.shut ?? shut, feet && !stoned);
         (back, folds) = (0.3f + 0.5f * step, Mathf.Max(0f, step - 2f) * 0.6f);
         this.pieces = pieces;
         if ((from != null ? from.choked : choked) is { Length: > 0 } filled) chokes = new ChokedClefts(filled);
@@ -288,6 +288,7 @@ public sealed partial class BrokenCliffs
         for (int k = 0; from != null && k < from.filled.Length; k++) heaping[from.filled[k]] = from.fills[k];
         heaps = new RareGrid(heaping, NoHeap);
         heaping = null;
+        if (stoned) rested = new KnownTiles<float[]>();
     }
 
     volatile RockCubes cubes;
@@ -1066,7 +1067,8 @@ public sealed partial class BrokenCliffs
             }
             System.Array.Copy(next, under, next.Length);
         }
-        if (Faced) Slump(under);
+        if (Faced || stoned) Slump(under);
+        if (stoned) GiveWay(under);
         this.under = new RareGrid(under, NoHeap);
 
         bool hidden(int k) => steep[Mathf.Min(k / n * (n - 1) + k % n, (n - 1) * (n - 1) - 1)];
@@ -1110,7 +1112,9 @@ public sealed partial class BrokenCliffs
     readonly CliffFoot fallen;
     readonly ChokedClefts chokes;
 
-    internal float Clear(float x, float z, float h)
+    internal float Clear(float x, float z, float h) => Clear(x, z, h, Stands);
+
+    float Clear(float x, float z, float h, float steep)
     {
         int i = Mathf.FloorToInt(x / KeptWide), j = Mathf.FloorToInt(z / KeptWide);
         for (int b = j - 1; b <= j + 1; b++)
@@ -1120,9 +1124,9 @@ public sealed partial class BrokenCliffs
                 foreach (var r in some)
                 {
                     if (r.y > h || r.y < h - 14f) continue;
-                    float dx = x - r.x, dz = z - r.z, room = r.whole + 0.6f, most = (h - r.y) / Stands + room, d = dx * dx + dz * dz;
+                    float dx = x - r.x, dz = z - r.z, room = r.whole + 0.6f, most = (h - r.y) / steep + room, d = dx * dx + dz * dz;
                     if (d >= most * most) continue;
-                    h = Mathf.Min(h, r.y + Stands * Mathf.Max(0f, Mathf.Sqrt(d) - room));
+                    h = Mathf.Min(h, r.y + steep * Mathf.Max(0f, Mathf.Sqrt(d) - room));
                 }
             }
         return h;
@@ -1234,22 +1238,29 @@ public sealed partial class BrokenCliffs
 
     public bool Faced => layers?.page.masses is { Faced: true };
 
-    const float RubbleLeast = 0.35f, RubbleMore = 0.85f;
+    const float GritUneven = 0.3f, GritUnevenInBlocks = 0.6f, RubbleLeast = 0.35f, RubbleMore = 0.85f;
 
     HeapStone StoneOf(float x, float z, float toe)
     {
-        if (!Faced) return HeapStone.At(x, z, toe);
+        if (!Faced && (!stoned || Tumbled(x, z))) return HeapStone.At(x, z, toe);
         var on = HeapStone.Blunt(x, z);
+        if (stoned) return new HeapStone { up = (Faced ? GritUneven : GritUnevenInBlocks) * on.up };
         on.up *= RubbleLeast + RubbleMore * Mathf.Clamp01(0.45f + 1.3f * Noise(x / 9f, z / 9f, 17));
         return on;
     }
 
     internal float PlanedTop(float x, float z) => Over(planed, x, z);
 
-    float Heaped(float x, float z)
+    float Poured(float x, float z)
     {
         float high = Mathf.Max(fallen.At(x, z), Laid(x, z));
         if (high > Under && high < CaveHeaped && layers?.masses is { } masses && masses.CaveOpen(x, z) is var open && open > 0f && !Spare(x, z).Any) high = Mathf.Lerp(high, Under, 3f * open);
+        return high;
+    }
+
+    float Heaped(float x, float z)
+    {
+        float high = stoned ? Rested(x, z) : Poured(x, z);
         if (chokes != null) high = Mathf.Max(high, chokes.At(x, z));
         return pockets == null ? high : Mathf.Max(high, pockets.At(x, z));
     }
@@ -1266,7 +1277,7 @@ public sealed partial class BrokenCliffs
             return new Vector3((Heap(x - wide, z) - Heap(x + wide, z)) / (2f * wide), 1f, (Heap(x, z - wide) - Heap(x, z + wide)) / (2f * wide)).normalized;
         }
         float toe = Mathf.Clamp01(1f - (Heaped(x, z) - Drawn(x, z)) / 4.5f);
-        if (Faced)
+        if (Faced || stoned && !Tumbled(x, z))
         {
             float High(float dx, float dz) => Heaped(x + dx, z + dz) + StoneOf(x + dx, z + dz, toe).up;
             a = StoneOf(x, z, toe);
