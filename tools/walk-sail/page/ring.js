@@ -1,5 +1,7 @@
 // The marks over the picture: the game's ring on what a hand can take, with what is inside it (a mouse with one button down, a finger that stays, a plus where a thing goes in), the small rings along the empty places of the raft, and the sign of what the hands have hold of with the ways it moves. Lines only, no words. It is told each frame where they are; it decides nothing.
-const Grabs = 'M-6 9V-1M-6 -1L-8 -5M-3 -1V-9M0 -1V-10M3 -1V-9M6 1V-6M-6 9H6V1', takes = `<g class="takes"><circle cx="8.5" cy="8" r="7.5" class="under"/><path transform="translate(8.6 8) scale(0.56)" d="${Grabs}"/></g>`, Flame = 'M8 12Q2 10 5 4Q6 6 7 5Q6 1 9 -1Q9 3 11.5 5.5Q14 10 8 12Z';
+import { edges } from './screen.js';
+
+const Rim = 47, Grabs = 'M-6 9V-1M-6 -1L-8 -5M-3 -1V-9M0 -1V-10M3 -1V-9M6 1V-6M-6 9H6V1', takes = `<g class="takes"><circle cx="8.5" cy="8" r="7.5" class="under"/><path transform="translate(8.6 8) scale(0.56)" d="${Grabs}"/></g>`, Flame = 'M8 12Q2 10 5 4Q6 6 7 5Q6 1 9 -1Q9 3 11.5 5.5Q14 10 8 12Z';
 export const Marks = {
   mouse: '<path class="stays" d="M-7 13.5H7"/><path class="pushes" d="M-3.5 -20V-13M-6.5 -16L-3.5 -13L-0.5 -16"/><g><rect x="-7" y="-10" width="14" height="20" rx="7"/><path d="M-7 -2H7M0 -10V-2"/><path class="full" d="M-7 -2V-3A7 7 0 0 1 0 -10V-2Z"/></g>',
   finger: `<path d="${Grabs}"/>`,
@@ -30,10 +32,11 @@ export const Marks = {
   rises: '<circle cx="0" cy="-7" r="2.6" class="full"/><path d="M0 -4V4M0 4L-3 11M0 4L3 11M-4 0L0 -2L4 0"/><path class="pushes" d="M9 6V-8M6 -5L9 -8L12 -5"/>',
   steps: '<circle cx="0" cy="-8" r="2.6" class="full"/><path d="M0 -5V2M0 2L-3 8M0 2L3 8M-4 -1L0 -3L4 -1"/><path d="M-10 11H10"/>',
   saves: '<circle cx="-5" cy="-1.5" r="2.8" class="full"/><path d="M-3 2L1 -2V-6"/><path d="M-13 5Q-10 2 -7 5T-1 5T5 5T11 5M-10 10Q-7 7 -4 10T2 10T8 10"/><path class="pushes" d="M12 -12L4.5 -8.5M7 -12L4 -8L8.5 -6"/>',
+  drops: `<path d="${Grabs}"/><path class="pushes" d="M11 -4V8M8 5L11 8L14 5"/>`,
   eye: '<path d="M-10 0Q0 -9 10 0Q0 9 -10 0Z"/><circle r="3" class="full"/>',
   hand: '<circle cx="-2" cy="-7" r="2.8" class="full"/><path d="M-2 -4V3M-2 3L-5 11M-2 3L1 11M-2 -2L-6 2M-2 -2L3 -6L4.5 -11"/><path class="pushes sways" d="M8 -12Q10.5 -9.5 9.5 -6M12 -13.5Q15 -9 13 -4"/>',
 };
-export const Says = { pipe: 'blow glass', blows: 'blow', aboard: 'fix it on the raft' };
+export const Says = { drops: 'let go', pipe: 'blow glass', blows: 'blow', aboard: 'fix it on the raft' };
 export const Ways = { side: '<path d="M-30 0L-23 -6M-30 0L-23 6M30 0L23 -6M30 0L23 6"/>', up: '<path d="M0 -30L-6 -23M0 -30L6 -23M0 30L-6 23M0 30L6 23"/>' };
 export const Rope = '<path class="rail" d="M16 -24V24"/><circle class="full out" cx="16" r="4"/><text x="-5" y="-14">let out</text><text x="-5" y="22">pull in</text>';
 const svg = (inner, half) => `<svg viewBox="${-half} ${-half} ${2 * half} ${2 * half}">${inner}</svg>`;
@@ -41,7 +44,14 @@ const svg = (inner, half) => `<svg viewBox="${-half} ${-half} ${2 * half} ${2 * 
 export const worded = (mark) => (Says[mark] ? `<span>${Says[mark]}</span>` : '');
 
 export class Ring {
+  static all = new Set();
+
+  static near(x, y, far = 50) {
+    return [...Ring.all].some((r) => [r.ring, r.offer].some((e) => e.at && Math.hypot(e.at[0] - x, e.at[1] - y) < far));
+  }
+
   constructor() {
+    Ring.all.add(this);
     this.over = document.createElement('div');
     this.over.id = 'rings';
     this.over.innerHTML = `<b id="ring"></b><b id="offer"></b>${`<i>${svg(Marks.finger, 14)}</i>`.repeat(2)}<u id="has-left"></u><u id="has-right"></u><s id="legs"></s><q id="heard"></q>`;
@@ -57,6 +67,8 @@ export class Ring {
   put(e, at) {
     const on = !!at && at[0] > -40 && at[1] > -40 && at[0] < innerWidth + 40 && at[1] < innerHeight + 40;
     e.classList.toggle('on', on);
+    e.at = on ? at : null;
+    if (on && (e === this.ring || e === this.offer)) for (const [k, is] of [['to-left', at[0] <= edges().left + Rim], ['to-right', at[0] >= innerWidth - edges().right - Rim]]) e.classList.toggle(k, is);
     if (on) e.style.transform = `translate(${at[0].toFixed(1)}px, ${at[1].toFixed(1)}px)`;
   }
 

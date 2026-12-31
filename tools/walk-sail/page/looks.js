@@ -1,5 +1,5 @@
 // "Look, there!": one touch for it. A finger that rests on something out there for half a moment, or a tap on it from the raft, and one's figure points at it; a mark in one's own colour stands on that very spot of the world, for oneself and for every friend near, with a call from where one stands; at the screen's edge it leans the way to turn. Whoever has looked there is seen to have looked. A ring that fills round the resting finger is all that teaches it. Where the spot is, is found by the sea's plane, the ground and the walls; the voyage carries it to the others.
-import { Marks as Signs } from './ring.js';
+import { Marks as Signs, Ring } from './ring.js';
 import { Who } from './friends.js';
 import { edges, kept, walkingSide } from './screen.js';
 
@@ -39,7 +39,7 @@ export class Looks {
 
   presses(id, x, y) {
     const { voyage: v } = this;
-    if (!v.here?.drawn?.basis || v.page.state.wakes || v.climb || v.morning?.carries) return;
+    if (!v.here?.drawn?.basis || v.page.state.wakes || v.climb || v.morning?.carries || Ring.near(x, y) || (v.minds?.markFor && Math.hypot(v.minds.markFor.at[0] - x, v.minds.markFor.at[1] - y) < 50)) return;
     this.press = this.press ? this.press : { id, x, y, from: this.clock, holds: holdsFor(x, y, innerWidth, innerHeight, walkingSide(x)), done: false };
   }
 

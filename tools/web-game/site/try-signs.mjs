@@ -1,4 +1,4 @@
-// What stands on a phone's screen, tried by unseen browsers on the real room server with a bad line. `points`: a finger rested on something far off, and the friend has a mark on the very same spot, a call, and is seen to have looked; on the raft, at the oar and ashore; a resting walking thumb points at nothing. `counts`: how many things stand there at once in ten moments of an evening, before (--site <a site made earlier>) or now. `screens`: seven screens, a notch, the phone on its side and the left hand among them, and nothing is cut or lies over anything else, with every word where no thumb is. `words`: at the White Salt City at noon, at dusk and by night they are read. Usage: node tools/web-game/site/try-signs.mjs <folder> [--part points | counts | screens | words] [--site <folder>]
+// What stands on a phone's screen, tried by unseen browsers on the real room server with a bad line. `points`: a finger rested on something far off, and the friend has a mark on the very same spot, a call, and is seen to have looked; on the raft, at the oar and ashore; a resting walking thumb points at nothing. `counts`: how many things stand there at once in ten moments of an evening, before (--site <a site made earlier>) or now. `screens`: seven screens, a notch, the phone on its side and the left hand among them, and nothing is cut or lies over anything else, with every word where no thumb is. `words`: at the White Salt City at noon, at dusk and at the latest hour there is they are read. Usage: node tools/web-game/site/try-signs.mjs <folder> [--part points | counts | screens | words] [--site <folder>]
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -208,30 +208,31 @@ async function screens() {
 
 async function words() {
   const [ann, ben] = await two(), light = (rgb) => rgb.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, k) => s + v * [0.2126, 0.7152, 0.0722][k], 0);
-  await ben.context().close();
+  await stands(ben, 160, 175, 160, 190);
   await ann.evaluate(() => window.walk.voyage.uses(true));
   await steers(ann, 0.06, 'salt-quarter');
   await until(ann, () => window.walk.voyage.places['salt-quarter']?.drawn, null, 60000);
   await steers(ann, 0.984, 'salt-quarter');
   await until(ann, () => window.walk.key === 'salt-quarter' && window.walk.life, null, 40000);
   await lets(ann);
-  await stands(ann, 238, 60, 238, 20);
-  for (const [name, t] of [['noon', 0], ['dusk', 1], ['night', 1.5]]) {
+  await stands(ann, 237, 67.2, 237, 40);
+  await ann.evaluate(() => Object.assign(window.walk.state, { same: false, want: 0.3 }));
+  await wait(900);
+  for (const [name, t] of [['noon', 0.02], ['dusk', 1], ['late', 1.5]]) {
     await ann.evaluate((t) => {
       const { voyage: v, state, life, body } = window.walk;
       Object.assign(state, { t, want: t, hourTurn: state.hourTurn + 1, pitch: -0.05 });
-      v.morning.light = false;
       v.says('The wind is turning. It will come from the other side.', 20);
       const near = life.all.filter((o) => o.last).sort((a, b) => Math.hypot(a.last[0] - body.at[0], a.last[2] - body.at[2]) - Math.hypot(b.last[0] - body.at[0], b.last[2] - body.at[2]))[0];
       state.yaw = Math.atan2(near.last[0] - body.at[0], near.last[2] - body.at[2]);
       window.told = near;
     }, t);
-    await wait(900);
+    await wait(3000);
     await ann.evaluate(() => window.townTalk?.now?.freely(window.told, 'White all day. Pink at night.', 0.1, '', true, 9));
     await wait(1600);
     await shots(name, ann);
     const at = await ann.locator('#hint').boundingBox(), png = await ann.screenshot({ clip: { x: at.x + 3, y: at.y + at.height / 2, width: 9, height: 4 } }), rgb = await ann.evaluate(async (b64) => {
-      const i = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob()), c = new OffscreenCanvas(i.width, i.height).getContext('2d');
+      const i = await createImageBitmap(new Blob([Uint8Array.from(atob(b64), (v) => v.charCodeAt(0))])), c = new OffscreenCanvas(i.width, i.height).getContext('2d');
       c.drawImage(i, 0, 0);
       return [...c.getImageData(0, 0, 9, 4).data].reduce((s, v, k) => ((s[k % 4] += v / 36), s), [0, 0, 0, 0]).slice(0, 3);
     }, png.toString('base64')), contrast = 1.05 / (light(rgb) + 0.05);
