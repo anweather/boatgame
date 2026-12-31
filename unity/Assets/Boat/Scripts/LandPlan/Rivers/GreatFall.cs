@@ -5,7 +5,7 @@ using UnityEngine;
 
 public sealed partial class GreatFall
 {
-    public const float High = 13.5f, Half = 7.5f, Hard = 4.6f, Ledge = 2.1f, LedgeWide = 2.5f, Sunk = 0.5f, StepBehind = 2.4f, FloorWide = 5.5f, PoolRound = 10.5f, PoolAhead = 10.2f, WayHalf = 0.8f, Talus = 0.68f, ClimbsFrom = 20f, ClimbsTo = 76f, Scree = 1.35f, CloseTo = 40f, OpenTo = 50f, WayClear = 1.9f, SheerTo = 82f, WallsOff = 18f, Ravine = 0.8f, StillAhead = 0.8f, OutUnder = 0.2f, BackedFrom = 0.5f, LeavesPast = 5f, OpensBefore = 17f, OpensLeft = 2f, DryLeast = 0.7f;
+    public const float High = 13.5f, Half = 7.5f, Hard = 4.6f, Ledge = 2.1f, LedgeWide = 2.5f, Sunk = 0.5f, StepBehind = 2.4f, FloorWide = 5.5f, PoolRound = 10.5f, PoolAhead = 10.2f, WayHalf = 0.8f, Talus = 0.68f, ClimbsFrom = 4f, TurnsLeast = 3f, Scree = 1.35f, CloseTo = 40f, RockOffTheWay = 11f, WayClear = 1.9f, SheerTo = 82f, WallsOff = 18f, Ravine = 0.8f, StillAhead = 0.8f, OutUnder = 0.2f, BackedFrom = 0.5f, OpensBefore = 17f, OpensLeft = 2f, DryLeast = 0.7f, SkinBack = 5f, ChannelBeside = 3f, HillsAhead = 26f, WallLeast = 7f, OpenLeast = 14f, OpensShort = 16f, FlankFrom = 13f, FlankWhole = 25f, Blends = 5f, StepHigh = 0.72f, Turfed = 0.3f, OverTheSea = 1.2f, Scrambles = 0.78f, ClimbsLeast = 12f, ClimbsEasily = 0.6f, SteepensFrom = 15f, Steepens = 0.7f, BankWhole = 6f, BankTo = 11f, ButtsOut = 1.1f;
     const int WayFrom = 640;
 
     public readonly int seed;
@@ -17,49 +17,37 @@ public sealed partial class GreatFall
     public readonly Vector2 left;
     public readonly OldFire old;
     public float shifts;
+
+    public float Middle { get; private set; }
+
+    public float LeavesAt => outAt;
+
+    static readonly Vector2[] ShortTurns = { new(2.6f, 1.3f), new(4.2f, 4.6f), new(4.4f, 9f), new(3.4f, 13.5f), new(1.6f, 18f), new(-0.4f, 22.5f), new(-2.4f, 27f) };
     static readonly Vector2[] Turns = { new(3.6f, 1.4f), new(6f, 5f), new(7.2f, 10f), new(7.6f, 16f), new(7f, 23f) };
-    float[] tops, bases;
-    float outAt = 9f, joins, turnsAt = 1e9f;
-    Vector2 corner, cornerLeft;
+    float[] tops, bases, slopes;
+    bool shortLeft;
+    float hillRises, outAt, joins, climbs, climbsFrom, steadyFrom, turnsAt = 1e9f;
+    Vector2 cornerLeft;
     Vector2 low, high;
     int ends;
-    float sheerRight, sheerLeft, climbsAt, climbsOver;
+    float sheerRight, sheerLeft;
 
     public GreatFall(int seed, RiverCourse course, Func<Vector2, float> natural)
     {
-        (this.seed, this.course, this.natural) = (seed, course, natural);
+        (this.seed, this.course) = (seed, course);
         fall = course.falls[0];
         left = new Vector2(-fall.way.y, fall.way.x);
+        this.natural = new GreatFallHills(natural, Out(new Vector2(0f, HillsAhead))).At;
         (sheerRight, sheerLeft) = (15f, 28f);
-        rim = new GreatFallRim(fall.half, Along(-1f, ClimbsTo), Along(1f, SheerTo));
+        hillRises = RiverNoise.Ease(4f, 10f, this.natural(Out(new Vector2(-34f, 26f))) - fall.top);
         Ends();
+        var (onRight, onLeft) = (Short(-1f), Along(SheerTo));
+        rim = new GreatFallRim(fall.half, onRight, onLeft, shortLeft);
         Heights();
         FindsTheNook();
         Climb();
         Goes();
         old = new OldFire(this);
-    }
-
-    List<Vector2> Along(float side, float to)
-    {
-        var line = new List<Vector2>();
-        for (float gone = side > 0f ? 38f : 31f; gone < Mathf.Min(to, course.Length - fall.lip * RiverCourse.Every - 40f); gone += 6f)
-        {
-            var s = course.At(fall.lip * RiverCourse.Every + gone);
-            if (Vector2.Dot(s.way, fall.way) < StillAhead) break;
-            if (side < 0f) sheerRight = gone - GreatFallRim.Ends;
-            else sheerLeft = gone - GreatFallRim.Ends;
-            line.Add(In(s.at + new Vector2(-s.way.y, s.way.x) * (side * (WallsOff + 0.4f * RiverNoise.Along(seed + 13, side * gone / 9f)))));
-        }
-        if (line.Count > 1)
-        {
-            Vector2 last = line[line.Count - 1], on = (last - line[line.Count - 2]).normalized, away = new Vector2(on.y, -on.x);
-            if (away.x * side < 0f) away = -away;
-            foreach (var turn in Turns) line.Add(last + on * turn.x + away * turn.y);
-            if (side < 0f) (corner, sheerRight) = (last, sheerRight - OpensBefore);
-            else (cornerLeft, sheerLeft) = (last, sheerLeft - OpensLeft);
-        }
-        return line;
     }
 
     void Ends()
@@ -78,38 +66,26 @@ public sealed partial class GreatFall
 
     void Heights()
     {
-        for (float along = 0f; along < rim.Long * 0.5f && corner != Vector2.zero; along += GreatFallRim.Every)
-            if ((rim.Point(along) - corner).sqrMagnitude < (rim.Point(outAt - LeavesPast) - corner).sqrMagnitude) outAt = along + LeavesPast;
-        for (int k = 1; k < rim.at.Count; k++) if (rim.at[k - 1].x < 0f && rim.at[k].x >= 0f) shifts = 84f - k * GreatFallRim.Every;
+        for (int k = 1; k < rim.at.Count; k++) if (rim.at[k - 1].x < 0f && rim.at[k].x >= 0f) (shifts, Middle) = (84f - k * GreatFallRim.Every, k * GreatFallRim.Every);
         tops = new float[rim.at.Count];
         bases = new float[tops.Length];
-        for (int k = 0; k < tops.Length; k++) (tops[k], bases[k]) = (TopOf(rim.at[k]), course.At(fall.lip * RiverCourse.Every + Mathf.Max(rim.at[k].y, 9f)).level);
-        for (float along = rim.Long * 0.5f; along < rim.Long && cornerLeft != Vector2.zero; along += GreatFallRim.Every)
+        for (int k = 0; k < tops.Length; k++) (tops[k], bases[k]) = (TopOf(rim.at[k]) - Notched(k * GreatFallRim.Every, rim.at[k]), course.At(fall.lip * RiverCourse.Every + Mathf.Max(rim.at[k].y, 9f)).level);
+        for (float along = Middle; along < rim.Long && cornerLeft != Vector2.zero; along += GreatFallRim.Every)
             if (turnsAt > rim.Long || (rim.Point(along) - cornerLeft).sqrMagnitude < (rim.Point(turnsAt) - cornerLeft).sqrMagnitude) turnsAt = along;
+        slopes = new float[tops.Length];
         for (int k = 0; k < tops.Length; k++)
         {
-            float along = k * GreatFallRim.Every, turned = corner == Vector2.zero ? 0f : RiverNoise.Ease(outAt, outAt - 9f, along);
+            float along = k * GreatFallRim.Every, turned = Flanked(rim.at[k]);
             if (cornerLeft != Vector2.zero) turned = Mathf.Max(turned, RiverNoise.Ease(turnsAt - 5f, turnsAt + 4f, along));
-            if (turned <= 0f) continue;
-            var p = Out(rim.at[k] + rim.outs[k] * 3.5f);
-            if (Beside(p, out var by)) bases[k] = Mathf.Lerp(bases[k], Mathf.Min(Walls(by, by.along - fall.lip * RiverCourse.Every, p) - 1.15f, tops[k] - 1.7f), turned);
+            if (turned <= 0f || !Flank(Out(rim.at[k] + rim.outs[k] * 3.5f), out float laid)) continue;
+            bases[k] = Mathf.Lerp(bases[k], Mathf.Min(laid - 1.15f, tops[k] - 1.7f), turned);
+            if (Flank(Out(rim.at[k] + rim.outs[k] * 7.5f), out float further)) slopes[k] = turned * Mathf.Clamp((laid - further) * 0.25f, 0f, Talus * 1.2f);
         }
+        for (int k = Mathf.RoundToInt(Middle / GreatFallRim.Every); k >= 0; k--) bases[k] = Mathf.Min(bases[k], bases[k + 1] + Scrambles * GreatFallRim.Every);
+        for (int round = 0; round < 16; round++)
+            for (int k = 1; k + 1 < slopes.Length; k++) slopes[k] = slopes[k] * 0.5f + (slopes[k - 1] + slopes[k + 1]) * 0.25f;
         for (int round = 0; round < 3; round++)
             for (int k = 1; k + 1 < tops.Length; k++) tops[k] = tops[k] * 0.5f + (tops[k - 1] + tops[k + 1]) * 0.25f;
-    }
-
-    void Climb()
-    {
-        joins = rim.Long * 0.5f;
-        while (joins < rim.Long && rim.Point(joins).y < 25f) joins += 1f;
-        climbsAt = rim.Long * 0.5f;
-        for (float along = outAt; along < rim.Long * 0.5f; along += GreatFallRim.Every)
-        {
-            if (rim.Point(along).y > ClimbsFrom) continue;
-            climbsAt = along;
-            break;
-        }
-        climbsOver = Base(climbsAt) + 1.15f;
     }
 
     public Vector2 In(Vector2 p)
@@ -126,6 +102,12 @@ public sealed partial class GreatFall
         return Mathf.Lerp(beside, Mathf.Max(natural(Out(local)), fall.foot + 3f), RiverNoise.Ease(2f, 9f, aside));
     }
 
+    float Notched(float along, Vector2 local)
+    {
+        float aside = RiverNoise.Ease(fall.half + 2.5f, fall.half + 6f, Mathf.Abs(local.x)), broad = RiverNoise.Along(seed + 141, along / 5.3f), fine = RiverNoise.Along(seed + 142, along / 1.9f);
+        return aside * (1.7f * RiverNoise.Ease(0.05f, 0.75f, broad) + 0.5f * RiverNoise.Ease(0.1f, 0.6f, fine));
+    }
+
     static float On(float[] of, float along)
     {
         float f = Mathf.Clamp(along / GreatFallRim.Every, 0f, of.Length - 1.001f);
@@ -137,39 +119,13 @@ public sealed partial class GreatFall
 
     public float Base(float along) => On(bases, along);
 
-    public float LedgeAt(float along)
-    {
-        var at = rim.Point(along);
-        float hidden = RiverNoise.Ease(9f, 2f, at.y);
-        return Base(along) + Mathf.Lerp(1.15f, Ledge + 0.25f * RiverNoise.Along(seed + 4, along / 4.3f), hidden) + Climbed(along);
-    }
-
-    public float Climbed(float along)
-    {
-        if (along > climbsAt + 4f) return 0f;
-        float over = Mathf.Lerp(climbsOver, Top(outAt) - OutUnder, RiverNoise.Ease(0f, 1f, (climbsAt - along) / (climbsAt - outAt)));
-        return Mathf.Clamp(over - Base(along) - 1.15f, 0f, Top(along) - OutUnder - Base(along) - 1.15f) * RiverNoise.Ease(climbsAt + 4f, climbsAt - 2f, along) * Trodden(along);
-    }
-
-    public float LedgeEnds(float along) => Foot(along) + Nook(along) + LedgeWide + Brink(along);
-
-    public float WayAt(float along) => Foot(along) + Nook(along) + LedgeWide * 0.52f;
-
     public Vector2 Turned(Vector2 local) => left * local.x + fall.way * local.y;
 
-    public float Floor(float along, float beyond)
-    {
-        float ledge = LedgeAt(along), foot = Foot(along), past = beyond - LedgeEnds(along), wet = rim.Wet(along);
-        float tread = ledge - 0.03f * Mathf.Clamp(beyond - foot - Nook(along), 0f, LedgeWide);
-        if (past <= 0f) return tread;
-        return Mathf.Max(tread - Falls(along) * past, Base(along) + Mathf.Lerp(0.35f, -1.6f, wet));
-    }
+    public float FloorTo(float along) => Mathf.Max(Foot(along) + Nook(along) + LedgeWide + Mathf.Lerp(Mathf.Lerp(4.2f, 2.6f, Flanked(rim.Point(along))), 6.6f, RiverNoise.Ease(3f, 8f, Climbed(along))), 3.2f);
 
-    public float FloorTo(float along) => Mathf.Max(Foot(along) + Nook(along) + LedgeWide + Mathf.Lerp(4.2f, 6.6f, RiverNoise.Ease(3f, 8f, Climbed(along))), 3.2f);
+    public float Trodden(float along) => RiverNoise.Ease(joins + 8f, joins + 3f, along);
 
-    public float Trodden(float along) => (corner == Vector2.zero ? 1f : RiverNoise.Ease(outAt - 6f, outAt - 2.5f, along)) * RiverNoise.Ease(joins + 8f, joins + 3f, along);
-
-    public float Falls(float along) => Mathf.Lerp(Mathf.Max(0.16f, Mathf.Min(Climbed(along) * 0.4f, Mathf.Max(Talus, Climbed(along) / 5.2f))), 0.72f, rim.Wet(along));
+    public float Falls(float along) => Mathf.Lerp(Mathf.Max(0.16f, Mathf.Min(Climbed(along) * 0.4f, Mathf.Max(Talus, Climbed(along) / 5.2f))), 0.72f, rim.Wet(along)) + On(slopes, along);
 
     public float DrawnFrom(float along) => -rim.Under(along) - StepBehind - 2f;
 
@@ -192,7 +148,7 @@ public sealed partial class GreatFall
         bool talus = by.aside < 0f;
         float sheer = talus ? 0f : 1f - Opens(gone, false), juts = 2.1f * RiverNoise.Along(seed + 9 + (talus ? 1 : 0), gone / 7.5f) + 0.9f * RiverNoise.Along(seed + 11 + (talus ? 1 : 0), gone / 2.6f);
         float off = Mathf.Abs(by.aside) - WideAt(gone, talus) - sheer * juts * RiverNoise.Ease(Sheer(talus) + 1f, Sheer(talus) + 9f, gone), rough = 0.9f * RiverNoise.At(seed + 6, p.x / 4.7f, p.y / 4.7f);
-        float wall = Mathf.Max(off, 0f) * Mathf.Lerp(talus ? Scree : 4.5f, talus ? Talus : Ravine, Opens(gone, talus)) + rough * Mathf.Clamp01(off * 0.3f);
+        float wall = Mathf.Max(off, 0f) * Mathf.Lerp(talus ? Scree : 4.5f, talus ? Talus : Ravine, Opens(gone, talus)) + rough * Mathf.Clamp01(off * 0.3f) + Mathf.Max(off - SteepensFrom, 0f) * (talus ? Steepens * hillRises : 0f);
         return GorgeFloor(by) + wall;
     }
 
@@ -206,7 +162,11 @@ public sealed partial class GreatFall
         var local = In(p);
         bool near = rim.Near(local, out float along, out float beyond);
         if (near && beyond < 0f && Backed(along, beyond) && beyond > -Mathf.Max(rim.Under(along) + 7f, 9f)) return Mathf.Lerp(was, Top(along) + Mathf.Max(-beyond - 3f, 0f) * 0.12f, RiverNoise.Ease(rim.Under(along) + 7f, rim.Under(along) + 1f, -beyond));
-        if (near && beyond >= 0f && rim.Inside(along)) return Mathf.Min(was, Mathf.Lerp(Floor(along, beyond), Mathf.Max(Floor(along, beyond), Base(along) + 0.55f), RiverNoise.Ease(FloorTo(along) - 1.5f, FloorTo(along) + 1.5f, beyond)));
+        if (near && beyond >= 0f && rim.Inside(along))
+        {
+            float floor = Floor(along, beyond, p), flat = Mathf.Lerp(floor, Mathf.Max(floor, Base(along) + 0.55f), RiverNoise.Ease(FloorTo(along) - 1.5f, FloorTo(along) + 1.5f, beyond));
+            return Mathf.Min(was, Mathf.Lerp(flat, floor, Flanked(rim.Point(along))));
+        }
         if (local.y < 0f || !Beside(p, out var by)) return was;
         float gone = by.along - fall.lip * RiverCourse.Every;
         if (gone < Sheer(local.x < 0f) - 8f) return was;
@@ -233,18 +193,55 @@ public sealed partial class GreatFall
             if (d < best) (best, found) = (d, k);
         }
         if (found < 0 || best > 55f * 55f) return false;
-        var s = course.steps[found];
+        float along = found * RiverCourse.Every;
+        best = float.MaxValue;
+        for (int k = Mathf.Max(found - 3, 0); k < Mathf.Min(found + 3, course.steps.Length - 1); k++)
+        {
+            Vector2 a = course.steps[k].at, ab = course.steps[k + 1].at - a;
+            float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f)), d = (a + ab * t - p).sqrMagnitude;
+            if (d < best) (best, along) = (d, (k + t) * RiverCourse.Every);
+        }
+        var s = course.At(along);
         var off = p - s.at;
-        float fades = RiverNoise.Ease(ends - 30f, ends, found);
-        by = new RiverSpot { along = found * RiverCourse.Every, aside = s.way.x * off.y - s.way.y * off.x, step = s };
-        by.aside *= 1f - 0.35f * fades;
+        float away = Mathf.Sqrt(best), aside = s.way.x * off.y - s.way.y * off.x < 0f ? -away : away, weighs = 0f, level = 0f, gone = 0f;
+        for (int k = fall.lip + 8; k <= ends; k += 3)
+        {
+            float d = (course.steps[k].at - p).sqrMagnitude;
+            if (d >= (away + Blends) * (away + Blends)) continue;
+            float share = 1f - (Mathf.Sqrt(d) - away) / Blends;
+            weighs += share * share;
+            level += share * share * course.steps[k].level;
+            gone += share * share * k * RiverCourse.Every;
+        }
+        if (weighs > 0f) (s.level, along) = (level / weighs, gone / weighs);
+        float fades = RiverNoise.Ease(ends - 30f, ends, along / RiverCourse.Every);
+        by = new RiverSpot { along = along, aside = aside, step = s };
+        by.aside *= 1f - (by.aside < 0f ? 0f : 0.35f) * fades;
         return true;
     }
 
     public RiverHere Round(Vector2 p, RiverHere here)
     {
-        if (!Above(p, ref here)) here.face = Mathf.Max(here.face, Bare(p, here.ground));
+        if (Above(p, ref here)) return OffTheSea(here);
+        here.ground = Flanks(p, here);
+        here.face = Mathf.Max(here.face, Bare(p, here.ground));
+        return OffTheSea(here);
+    }
+
+    RiverHere OffTheSea(RiverHere here)
+    {
+        if (here.level == fall.foot) here.ground = Mathf.Max(here.ground, Mathf.Min(fall.foot - 1.2f, OverTheSea));
         return here;
+    }
+
+    float Flanks(Vector2 p, in RiverHere here)
+    {
+        if (!Reaches(p) || here.level > here.ground - 0.3f) return here.ground;
+        var local = In(p);
+        float share = RiverNoise.Ease(FlankFrom, FlankWhole, local.y) * RiverNoise.Ease(3f, 9f, here.beyond);
+        if (share <= 0f) return here.ground;
+        float carved = Carved(p);
+        return Mathf.Lerp(here.ground, Flanked(local) > 0f ? carved : Mathf.Min(carved, here.ground), share);
     }
 
     bool Above(Vector2 p, ref RiverHere here)
@@ -267,7 +264,8 @@ public sealed partial class GreatFall
         if (local.y > 4.2f)
         {
             if (Climbed(along) < 0.05f || here.Deep > -0.4f && here.level > -100f || beyond > FloorTo(along) + 14f) return false;
-            float scree = Floor(along, beyond);
+            float scree = Mathf.Min(Floor(along, beyond, p), LedgeRuns(along) + StepHigh - ButtsOut * Mathf.Max(beyond - LedgeEnds(along), 0f) - 3f * Mathf.Max(GreatFallRim.Ends + 2f - along, 0f));
+            scree = Mathf.Lerp(here.ground, scree, RiverNoise.Ease(0.05f, 0.9f, Climbed(along)) * RiverNoise.Ease(FloorTo(along) + 14f, FloorTo(along) + 6f, beyond));
             if (scree <= here.ground) return false;
             (here.ground, here.level, here.near, here.gravel, here.bare, here.face, here.beyond) = (scree, -1000f, true, 0f, 0f, 0f, 20f);
             return true;
@@ -291,7 +289,14 @@ public sealed partial class GreatFall
         return true;
     }
 
-    public bool CloseBy(Vector2 p) => (In(p) - new Vector2(0f, 9f)).sqrMagnitude < CloseTo * CloseTo || Reaches(p) && In(p).y > 0f && Beside(p, out var by) && Mathf.Abs(by.aside) < OpenTo;
+    public bool CloseBy(Vector2 p)
+    {
+        if (!Reaches(p)) return false;
+        var local = In(p);
+        if ((local - new Vector2(0f, 9f)).sqrMagnitude < CloseTo * CloseTo) return true;
+        if (rim.Near(local, out float along, out float beyond) && rim.Inside(along) && beyond > -rim.Under(along) - SkinBack && beyond < FloorTo(along) + 1f) return true;
+        return OffTheWay(p) < RockOffTheWay || local.y > 0f && Beside(p, out var by) && Mathf.Abs(by.aside) < by.step.half + ChannelBeside;
+    }
 
     public bool UnderTheBed(Vector2 p, out float along, out float beyond)
     {

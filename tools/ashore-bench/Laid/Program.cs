@@ -174,6 +174,11 @@ public static class Program
             GreatFallSeen.Said(args.Skip(1).Select(int.Parse));
             return 0;
         }
+        if (args[0] == "great-near")
+        {
+            GreatFallSeen.Near(int.Parse(args[1]), args[2], float.Parse(args[3], Inv));
+            return 0;
+        }
         if (args[0] == "great-map")
         {
             GreatFallSeen.Map(int.Parse(args[1]), int.Parse(args[2]), args[3], new Vector2(float.Parse(args[4], Inv), float.Parse(args[5], Inv)), float.Parse(args[6], Inv));

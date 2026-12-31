@@ -1855,7 +1855,9 @@ LandPlan/PooledRock.cs
 LandPlan/RareGrid.cs
 LandPlan/Rivers/BrokenCrag.cs
 LandPlan/Rivers/GreatFall.cs
+LandPlan/Rivers/GreatFallClimb.cs
 LandPlan/Rivers/GreatFallGrowth.cs
+LandPlan/Rivers/GreatFallHills.cs
 LandPlan/Rivers/GreatFallRim.cs
 LandPlan/Rivers/GreatFallRock.cs
 LandPlan/Rivers/GreatFallSwitch.cs

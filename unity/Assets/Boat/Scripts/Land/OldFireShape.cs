@@ -18,7 +18,9 @@ public static class OldFireShape
             piece.tint[k] = new Vector4(piece.tint[k].x * keeps, piece.tint[k].y * keeps, piece.tint[k].z * keeps, piece.tint[k].w);
         }
         int from = piece.at.Count;
+        piece.burnsFrom = from;
         foreach (var t in fire.laid) RiverStoneShape.Into(piece, t, 0);
+        piece.burnsTo = piece.at.Count;
         foreach (var t in fire.leant) RiverStoneShape.Into(piece, t, 0);
         for (int k = from; k < piece.at.Count; k++) (piece.tint[k], piece.more[k]) = (new Vector4(piece.tint[k].x, piece.tint[k].y, 0f, piece.tint[k].w), new Vector4(piece.more[k].x, piece.more[k].y, 0f, Barked));
         from = piece.at.Count;

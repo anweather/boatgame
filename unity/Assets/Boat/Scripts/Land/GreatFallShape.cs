@@ -4,6 +4,7 @@ using UnityEngine;
 
 public static class GreatFallShape
 {
+    const float Flat = 1e-9f;
     static readonly float[] every = { 0.27f, 0.48f, 1.1f };
 
     public static void Into(RiverPieces.Piece piece, GreatFall fall, RiverLand land, int level)
@@ -22,13 +23,20 @@ public static class GreatFallShape
             for (int n = 0; n + 1 < across; n++)
             {
                 int k = c * across + n, over = k + across;
-                tris.AddRange(Apart(over, k + 1) <= Apart(k, over + 1) ? new[] { k, over, k + 1, over, over + 1, k + 1 } : new[] { k, over, over + 1, k, over + 1, k + 1 });
+                var both = Apart(over, k + 1) <= Apart(k, over + 1) ? new[] { k, over, k + 1, over, over + 1, k + 1 } : new[] { k, over, over + 1, k, over + 1, k + 1 };
+                Solid(at, both, 0, tris);
+                Solid(at, both, 3, tris);
             }
         Creased(at, tris, (k, normal) =>
         {
             Corner(piece, fall, skin[k / across][k % across], at[k], normal);
             return piece.at.Count - 1;
         }, piece.tris);
+    }
+
+    static void Solid(Vector3[] at, int[] both, int t, List<int> into)
+    {
+        if (Vector3.Cross(at[both[t + 1]] - at[both[t]], at[both[t + 2]] - at[both[t]]).sqrMagnitude > Flat) into.AddRange(new[] { both[t], both[t + 1], both[t + 2] });
     }
 
     public static void Creased(Vector3[] at, List<int> tris, System.Func<int, Vector3, int> corner, List<int> into)

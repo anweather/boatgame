@@ -292,7 +292,7 @@ public sealed partial class RiverLand
             for (int c = 0; c < courses.Count; c++)
                 if (Beside(p, c, beside, out var place)) Run(p, place, top, ref here);
         foreach (var still in stills) Stand(p, still, top, ref here);
-        return great == null ? here : great.Round(p, here);
+        return great == null ? WashedOff(here) : great.Round(p, WashedOff(here));
     }
 
     void Run(Vector2 p, in RiverSpot place, float top, ref RiverHere here)

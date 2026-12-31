@@ -1,0 +1,10 @@
+{
+ "brief": 688,
+ "branch": "look/great-fall-in-game",
+ "ready": true,
+ "page": null,
+ "look": ["1-sea-gorge-close.jpg", "3-above-low-sun-night.jpg", "4-the-way-out.jpg"],
+ "wrong": ["The gorge's walls can still be taken for laid stone, and the broken rim is seen by no stranger", "More of the dear cliff rock is in the picture up the gorge (25% for 10%) and behind the water (40% for 18%); no frame rate, never seen in Unity", "From inside the gorge nobody sees that there is a way up", "The ledges of the way out still look a little like a stair", "The page under the stone cannot be taken up: the game has nothing yet that is read", "The wide run of the islands' tests did not end in 25 minutes"],
+ "next": ["The PC: start file 10, frames behind the water and up the gorge, a friend lighting the fire", "Fallen rock at the walls' feet and a few great faces without beds", "Something that can be taken up and read"],
+ "ask": "Should the way out be found only by whoever goes and looks, or should one see from the pool that there is one?"
+}

@@ -33,6 +33,21 @@ public sealed class OldFireBurns
 
     public bool Burning => set.BurningCount > 0;
 
+    public float Burnt
+    {
+        get
+        {
+            int sticks = 0, gone = 0;
+            for (int s = 0; s < set.Skins.Count && set.Skins[s].name == "a stick"; s++)
+                for (int k = 0; k < set.Skins[s].Count; k++)
+                {
+                    sticks++;
+                    if (set.BurntShare(set.Skins[s].first + k) >= 1f) gone++;
+                }
+            return sticks > 0 ? gone / (float)sticks : 0f;
+        }
+    }
+
     public float Burns => Mathf.Clamp01(set.BurningCount / 8f);
 
     void HeldTo(Vector3 head, float reach)

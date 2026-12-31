@@ -13,7 +13,7 @@ public class GreatFallListTests
     {
         var great = land.great;
         var fall = great.fall;
-        float middle = great.rim.Long * 0.5f, ledge = great.LedgeAt(middle);
+        float middle = great.Middle, ledge = great.LedgeAt(middle);
         Vector2 On(float along) => great.Out(great.rim.Point(along) + great.rim.Out(along) * great.WayAt(along));
         Vector3 At(Vector2 q, float high) => new(q.x, high, q.y);
         Vector3 Stood(int k, float over = 1.65f) => At(great.way[k], land.At(great.way[k]).ground + over);
@@ -73,5 +73,39 @@ public class GreatFallListTests
         string made = string.Join("\n", lines) + "\n";
         if (System.Environment.GetEnvironmentVariable("GREAT_FALL_LIST") == "1") System.IO.File.WriteAllText(Listed, made);
         Assert.That(System.IO.File.ReadAllText(Listed).Replace("\r", ""), Is.EqualTo(made), "the fall has moved: GREAT_FALL_LIST=1 dotnet test core/Tests.Integration.Everything --filter ThePcsPictureList lays the list anew");
+    }
+
+    [Test]
+    public void TheIslandStandsInItsOwnShapeBeforeTheShipIsPutThere()
+    {
+        IslandWorld.Use(EverythingOn.Tell(new IslandWorld { OldLand = true, TornFalls = true, GreatFalls = true }));
+        var source = MadeIslands.Use(true);
+        try
+        {
+            int key = GreatFallSite.KeyOf(source, 1);
+            var p = source.PlacedIn(1).First(q => q.key == key);
+            var stands = source.StandsAhead(1, key);
+            var far = IslandFar.For(new IslandSeen(stands), 1);
+            TestContext.Out?.WriteLine($"{far.tris.Length / 3} triangles");
+            Assert.That(stands.outline, Is.False, "the round hill every island is at first");
+            Assert.That(stands.rockAfar, Is.Not.Null, "its cliffs are not asked for");
+            var into = new List<IslandPlan>();
+            source.In(1, p.i, p.j, into);
+            Assert.That(into.Single(q => (q.centre - p.centre).magnitude < 1f).coarse, Is.True, "the game is shown another");
+            var (shape, _) = source.SettledOf(1, p);
+            float off = 0f;
+            int many = 0;
+            for (int k = 0; k < 400; k++)
+            {
+                var local = new Vector2(k % 20 - 9.5f, k / 20 - 9.5f) * 28f;
+                float high = shape.Height(local);
+                if (high < 1f) continue;
+                off += Mathf.Abs(stands.made.Shape(local, out _, out _, out _) - high);
+                many++;
+            }
+            Assert.That(off / many, Is.LessThan(2f), "its hills are elsewhere");
+            source.ArrivedAt(1, key);
+        }
+        finally { MadeIslands.Stop(); }
     }
 }

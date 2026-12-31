@@ -63,6 +63,78 @@ public class OldFireTests
         Assert.That(burns.Burning, Is.False, "it burns for ever");
     }
 
+    sealed class Machine : OldFireKept.IToTheOthers
+    {
+        public bool Keeper { get; init; }
+        public bool Together { get; init; }
+        public bool Crew => Together && !Keeper;
+        public readonly Queue<byte[]> patches = new();
+        public readonly Queue<Vector3> flames = new();
+        public int asks;
+        public OldFireKept fire;
+        public PatchThings.Thing thing;
+
+        public void Patches(byte[] message) => patches.Enqueue(message);
+        public void Ask() => asks++;
+        public void Flame(Vector3 at) => flames.Enqueue(at);
+
+        public Machine Begun()
+        {
+            fire = new OldFireKept(this);
+            thing = PatchThings.Of(OldFireKept.Name);
+            return this;
+        }
+    }
+
+    static readonly Vector3[] Held = { Vector3.up * 0.3f }, None = System.Array.Empty<Vector3>();
+
+    [TearDown]
+    public void Forgets() => PatchThings.Forget(OldFireKept.Name);
+
+    [Test]
+    public void AFriendWhoLightsItAloneIsSeenByBothAndTheKeeperIsFarAway()
+    {
+        var keeper = new Machine { Keeper = true, Together = true }.Begun();
+        var friend = new Machine { Together = true }.Begun();
+        for (float t = 0f; t < 60f; t += 0.1f)
+        {
+            friend.fire.Step(0.1f, Downpour, t < 40f ? Held : None);
+            for (; friend.asks > 0; friend.asks--) keeper.thing.asked();
+            while (friend.flames.TryDequeue(out var at)) keeper.thing.deed(OldFireKept.DeedFlame, at);
+            keeper.fire.Step(0.1f, Still, None);
+            while (keeper.patches.TryDequeue(out var m)) friend.thing.take(m);
+        }
+        Assert.That(keeper.fire.Burning, Is.True, "the keeper's");
+        Assert.That(friend.fire.Burning, Is.True, "the friend's");
+        Assert.That(friend.thing.set.BurningCount, Is.EqualTo(keeper.thing.set.BurningCount).Within(2));
+        var late = new Machine { Together = true }.Begun();
+        late.fire.Step(0.1f, Still, None);
+        Assert.That(late.asks, Is.EqualTo(1));
+        keeper.thing.asked();
+        late.thing.take(keeper.patches.Dequeue());
+        Assert.That(late.fire.Burning, Is.True, "whoever joins later");
+    }
+
+    [Test]
+    public void ASaveHoldsItBurningAndBurntDownAndANewWorldHasItLaid()
+    {
+        var fire = new Machine { Keeper = true }.Begun().fire;
+        for (float t = 0f; t < 60f; t += 0.25f) fire.Step(0.25f, Still, t < 40f ? Held : None);
+        Assert.That(fire.Burning, Is.True);
+        var burning = PatchThings.Kept().Single(k => k.thing == OldFireKept.Name);
+        for (float t = 0f; t < 3600f; t += 0.25f) fire.Step(0.25f, Still, None);
+        Assert.That(fire.Burning, Is.False);
+        Assert.That(fire.BurntDown, Is.True);
+        var down = PatchThings.Kept().Single(k => k.thing == OldFireKept.Name);
+        var again = new Machine { Keeper = true }.Begun().fire;
+        Assert.That(PatchThings.Load(_ => burning), Is.Empty);
+        Assert.That(again.Burning, Is.True);
+        Assert.That(PatchThings.Load(_ => down), Is.Empty);
+        Assert.That(again.BurntDown, Is.True);
+        PatchThings.Load(_ => null);
+        Assert.That(again.Burning || again.BurntDown, Is.False);
+    }
+
     [Test]
     public void TheSameSticksUnderTheSkyArePutOut()
     {
