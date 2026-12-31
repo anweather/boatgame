@@ -35,15 +35,19 @@ public sealed class OldFireBurns
 
     public float Burns => Mathf.Clamp01(set.BurningCount / 8f);
 
+    void HeldTo(Vector3 head, float reach)
+    {
+        if ((head - middle).sqrMagnitude >= 9f) return;
+        foreach (int i in fire.Within(head, reach)) fire.HoldFlame(i);
+    }
+
     public void Step(float seconds, in PatchAir air, IEnumerable<Vector3> torches, float reach)
     {
         owed = Mathf.Min(owed + seconds, 2f);
         while (owed >= set.StepSeconds)
         {
             owed -= set.StepSeconds;
-            foreach (var head in torches)
-                if ((head - middle).sqrMagnitude < 9f)
-                    foreach (int i in fire.Within(head, reach)) fire.HoldFlame(i);
+            foreach (var head in torches) HeldTo(head, reach);
             fire.Step(air);
         }
     }
