@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The crowns of an ordinary planted island's trees taller than a hut, as its far shape holds them (#1709, -cut-leaves): the trees alone, laid by the same rules from the same seed as when the island is raised (IslandPlanting, its rocks and palms left out, so a tree here and there stands a step aside), each as high as its shape and in the colour its leaves have from far off, so a wood does not go out when the near island gives way to its far shape. Home's are HomePlanted's own.
+// The crowns of an ordinary planted island's trees taller than a hut, as its far shape holds them (#1709, -cut-leaves): the trees alone, laid by the same rules from the same seed as when the island is raised (IslandPlanting, its rocks and palms left out, so a tree here and there stands a step aside), each as high as its shape, as wide and as deep as its leaves are (Spread), and in the colour its leaves have from far off, so a wood does not go out when the near island gives way to its far shape. Home's are HomePlanted's own.
 public static class PlantedCrowns
 {
-    public const float Drawn = 0.4f, High = 0.85f;
+    public const float High = 0.95f;
 
     public static Color Leaf(IslandPlant kind) => kind switch
     {
@@ -43,24 +43,48 @@ public static class PlantedCrowns
         _ => 0f,
     };
 
-    public static List<HomePlanted.FarCrown> Of(IslandPlan plan)
+    public readonly struct Crown
     {
-        var crowns = new List<HomePlanted.FarCrown>();
+        public readonly Vector2 at;
+        public readonly float foot, high, half, deep;
+        public readonly Color leaf;
+        public readonly bool round;
+
+        public Crown(Vector2 at, float foot, float high, float half, float deep, Color leaf, bool round) => (this.at, this.foot, this.high, this.half, this.deep, this.leaf, this.round) = (at, foot, high, half, deep, leaf, round);
+    }
+
+    public static (float half, float deep) Spread(IslandPlant kind, int shape) => kind switch
+    {
+        IslandPlant.RedPine => (3.5f, 5.4f),
+        IslandPlant.Birch => (1.6f, 4.8f),
+        IslandPlant.Oak or IslandPlant.Ash => (4.4f, 3.8f),
+        IslandPlant.Alder => (2.2f, 8.2f),
+        IslandPlant.Willow => (4.1f, 5f),
+        IslandPlant.ButtressTree => shape == 1 ? (5f, 6f) : (5f, 7.5f),
+        IslandPlant.BrowsedTree => (6.3f, 5.3f),
+        IslandPlant.StiltTree => (2.7f, 2.5f),
+        IslandPlant.UmbrellaThorn => (3.3f, 1.5f),
+        IslandPlant.OldThicket => (3.3f, 2.2f),
+        IslandPlant.Ohia => shape == 1 ? (2.5f, 2.1f) : shape == 2 ? (3.4f, 3.3f) : (3.1f, 2.7f),
+        _ => default,
+    };
+
+    public static bool Round(IslandPlant kind) => kind is not (IslandPlant.RedPine or IslandPlant.Birch or IslandPlant.Alder);
+
+    public static List<Crown> Of(IslandPlan plan)
+    {
+        var crowns = new List<Crown>();
         var planted = plan.planted ?? plan.woodsAfar;
         if (!CutLeaves.On || planted == null || planted.home != null || plan.made == null || IslandLeaves.Of(planted.biome) == null) return crowns;
-        var rules = planted.rules ?? PlantRules.Of(planted.biome);
-        if (rules == null) return crowns;
-        var crown = new Dictionary<IslandPlant, float>();
-        foreach (var rule in rules)
-            if (rule.crown > 0f && !crown.ContainsKey(rule.kind)) crown[rule.kind] = rule.crown;
-        if (planted.living != null)
-            foreach (var rule in PlantRules.Living(planted.biome))
-                if (rule.crown > 0f && !crown.ContainsKey(rule.kind)) crown[rule.kind] = rule.crown;
+        if ((planted.rules ?? PlantRules.Of(planted.biome)) == null) return crowns;
         var laid = IslandPlanting.Lay(planted, plan.made, BeachPlants.Heights(plan, out int n, out float step), n, step, plan.half, new List<Vector3>(), true);
         foreach (var p in laid.pieces)
         {
             var leaf = Leaf(p.kind);
-            if (leaf.a > 0f && crown.TryGetValue(p.kind, out float wide)) crowns.Add(new HomePlanted.FarCrown { at = WindPruned.TopOver(p, Tall(p.kind, p.shape) * p.high * High), foot = p.at.y - p.sunk, high = Tall(p.kind, p.shape) * p.high * High, crown = wide * p.size * Drawn, leaf = leaf });
+            if (leaf.a <= 0f) continue;
+            float high = Tall(p.kind, p.shape) * p.high * High;
+            var (half, deep) = Spread(p.kind, WindCushion.Own(p.kind, p.shape));
+            crowns.Add(new Crown(WindPruned.TopOver(p, high), p.at.y - p.sunk, high, half * p.size, deep * p.high, leaf, Round(p.kind)));
         }
         return crowns;
     }

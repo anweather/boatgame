@@ -20,6 +20,7 @@ The far field (R19): the world's shape and bend (`IWorldShape`), the far islands
 - **Its woods from the start (637):** an ordinary island's own shape from afar and its coarse one, made before anybody has settled it, stand in the crowns and
   the ground's colours the whole island's shape has (`IslandPlan.woodsAfar`, filled by `IslandPlantsHanded.FillFromAfar`; `WoodsFromAfarTests`); the trees that
   fields, houses and paths take out later are still in it. A wooded shape taking another wooded one's place keeps its crowns standing (`FarGrown.From`).
+  A far crown is as wide and as deep as its tree's leaves (`PlantedCrowns.Spread`, held to the plants by `IslandPlantShapesLeafedTests`), round but for pine, birch and alder.
   Where the island itself comes inside its hand-over, its far shape goes out over it in 1.5 s (`FarGrown.Lingers`), at once where nobody looks.
 - **Sights (#1672, `-far-sights`, off):** the smoke of a village, a city or a smoking cone, where and as tall as the island
   maker's `LandSigns` says (handed over as `FarSmoke`), and the birds over a bird mountain: `FarSights`' specks (on
