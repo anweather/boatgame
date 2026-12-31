@@ -1,0 +1,25 @@
+{
+ "brief": 640,
+ "branch": "bugfix/third-build-last",
+ "ready": true,
+ "page": null,
+ "look": [
+  "docs/work/reviews/third-build-last/pictures/hall-by-day-before-after.jpg",
+  "docs/work/reviews/third-build-last/pictures/where-they-sit.png",
+  "docs/work/reviews/third-build-last/README.md"
+ ],
+ "wrong": [
+  "Nothing was seen in Unity: the hall's brightness by day, the strength of each glow and the size of a halo in one's own hand are set by numbers alone",
+  "Every castle room with a wheel of candles is lit a little more by day than before",
+  "In the corner of a full raft's bow they are 15 degrees beside the way ahead and are seen there when they stand up",
+  "Embers drawn into larger shapes (the ship's stove, the shipyard, homes' hearths, several towns) still do not shine",
+  "Two tests are red, both on the branch this began from too: a start at home holds 313 MB of 310, and tools/kit-bench names a village",
+  "The whole of Tests.Islandmaker did not finish in 25 minutes"
+ ],
+ "next": [
+  "The PC: the hall at noon in the first minute and its frames; the coal and the pot by day and at night; the child aboard with everything built, rowing and steering",
+  "After any change to a castle room: lay its light anew (core/Experiments/E1824, light), or its test is red",
+  "The homes' rooms and the ship's hold could be shipped lit in the same way"
+ ],
+ "ask": null
+}
