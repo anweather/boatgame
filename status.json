@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T20:04:58-07:00",
+ "at": "2026-12-30T20:18:32-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -76,13 +76,25 @@
   "open": 59,
   "all": 294
  },
- "workers": 13,
+ "workers": 12,
  "ask": {
-  "title": "Play your build when free",
-  "line": "Tell me what's off",
+  "title": "Web game on your iPhone?",
+  "line": "Say yes in chat",
   "url": "https://claude.ai/artifact/Burr9A8dRMKmMBPWja12Rc"
  },
  "log": [
+  {
+   "title": "Villagers no longer jump",
+   "line": "300 worlds clean",
+   "at": "2026-12-30T20:15:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/bugfix/third-build-faults/docs/work/reviews/third-build-faults"
+  },
+  {
+   "title": "Web game tried on the PC",
+   "line": "Works for four",
+   "at": "2026-12-30T20:10:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/stack/web-game/docs/work/reviews/web-game/whole"
+  },
   {
    "title": "Fewer hangs while walking",
    "line": "In next build",
@@ -142,18 +154,6 @@
    "line": "Looks the same",
    "at": "2026-12-30T17:27:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/perf/the-sea/docs/research/speed/the-sea"
-  },
-  {
-   "title": "City streets lie smooth",
-   "line": "In a later build",
-   "at": "2026-12-30T16:39:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/bugfix/city-ground/docs/work/reviews/city-ground"
-  },
-  {
-   "title": "Your new build is ready",
-   "line": "Play it now",
-   "at": "2026-12-30T15:46:00-07:00",
-   "url": "https://github.com/anweather/boatgame/blob/stack/play-full-speed-2/docs/work/reviews/second-play-build/in-unity.md"
   }
  ]
 }
