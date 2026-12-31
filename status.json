@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T09:54:20-07:00",
+ "at": "2026-12-31T09:55:20-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -80,6 +80,12 @@
  "ask": null,
  "log": [
   {
+   "title": "Web: three more villagers",
+   "line": "Two versions on",
+   "at": "2026-12-31T09:47:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-more-people/docs/work/reviews/web-game/more-people"
+  },
+  {
    "title": "Play build five is ready",
    "line": "On the PC",
    "at": "2026-12-31T09:09:00-07:00",
@@ -144,12 +150,6 @@
    "line": "For build six",
    "at": "2026-12-31T06:52:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/look/sea-from-high/docs/research/looks/sea-from-high"
-  },
-  {
-   "title": "Boulders look like stone",
-   "line": "For build six",
-   "at": "2026-12-31T05:58:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/look/loose-rock-close/docs/research/looks/loose-rock-close"
   }
  ]
 }
