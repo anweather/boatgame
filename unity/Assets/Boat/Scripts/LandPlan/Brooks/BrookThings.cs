@@ -4,7 +4,7 @@ using UnityEngine;
 
 public sealed class BrookThings
 {
-    public const float PlankFrom = 0.45f, CrossedShortest = 0.75f;
+    public const float PlankFrom = 0.45f, CrossedShortest = 0.75f, TallestOnRock = 0.45f;
 
     public struct Plank
     {
@@ -38,6 +38,7 @@ public sealed class BrookThings
     void Put(Vector2 p, float size, int salt, float sunk, float flat = 0.62f)
     {
         var here = land.At(p);
+        if (land.DownTheFace(p, here)) return;
         float a = U(salt, 1, 1), b = U(salt, 2, 1);
         var wide = new Vector3(size * (1f + 0.4f * a), size * flat * (0.8f + 0.4f * b), size * (0.8f + 0.3f * b));
         float level = here.near ? here.level : here.ground - 0.3f;
@@ -66,7 +67,7 @@ public sealed class BrookThings
     void Dam(in BrookStep s, float aside, float ahead, float size, int salt)
     {
         var p = s.at + Left(s) * aside + s.way * ahead;
-        float a = U(salt, 1, 1), b = U(salt, 2, 1), high = s.drop + 0.2f + 0.12f * a;
+        float a = U(salt, 1, 1), b = U(salt, 2, 1), high = (land.OnRock(s.at) ? Mathf.Min(s.drop, TallestOnRock) : s.drop) + 0.2f + 0.12f * a;
         stones.Add(new RiverLies { at = new Vector3(p.x, s.level + 0.05f + 0.09f * b - high * 0.42f, p.y), size = new Vector3(size * (1.05f + 0.4f * a), high, size * (0.95f + 0.4f * b)), turn = U(salt, 4, 1), tip = (U(salt, 5, 1) - 0.5f) * 0.4f, level = s.level - s.drop, salt = salt });
     }
 

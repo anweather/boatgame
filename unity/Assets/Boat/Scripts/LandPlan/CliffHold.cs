@@ -106,7 +106,7 @@ public sealed partial class CliffHold
         for (int c = 0; c < Side * Side; c++)
         {
             float px = (x * Side + c % Side) * cell, pz = (z * Side + c / Side) * cell;
-            (here.of[2 * c], here.of[2 * c + 1]) = (of.Ground(px, pz), of.Heap(px, pz));
+            (here.of[2 * c], here.of[2 * c + 1]) = (of.Ground(px, pz, cell >= 2f), of.Heap(px, pz, cell >= 2f));
         }
         return here.of;
     }

@@ -1610,6 +1610,8 @@ LandPlan/Brooks/BrookGrowth.cs
 LandPlan/Brooks/BrookHeard.cs
 LandPlan/Brooks/BrookLand.cs
 LandPlan/Brooks/BrookLines.cs
+LandPlan/Brooks/BrookOverRock.cs
+LandPlan/Brooks/BrookSquares.cs
 LandPlan/Brooks/BrookThings.cs
 LandPlan/Brooks/BrookWater.cs
 LandPlan/CaveField.cs
@@ -1703,6 +1705,7 @@ LandPlan/Finds.cs
 LandPlan/FineGround.cs
 LandPlan/FineGroundEdges.cs
 LandPlan/FineGroundOutline.cs
+LandPlan/FineGroundSquares.cs
 LandPlan/FireMeets.cs
 LandPlan/FlatFaces.cs
 LandPlan/FlowPast.cs

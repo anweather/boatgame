@@ -32,6 +32,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sound/MadeKeptTests.cs" Project="sound" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/CrowdBakesKeptTests.cs" Project="integration.islands" Why="the people's moves (people) kept in the land's files (landplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/HillPathKeptTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/BrookOverRockTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/SunStretchesKeptTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Starts/HomeNearRockKeptTests.cs" Project="integration.starts" Why="home's rock (landplan) as its raising hands it on (land), made with every part a player has, read from the land's files" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Betweenshown/CoalAndMastTests.cs" Project="betweenshown" />
@@ -746,6 +747,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Everything/TourOfTheRocksTests.cs" Project="integration.everything" Why="the rocks along the ways over the sea with the castles, the valley and the spires in one world, and the PC's tour of them" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Everything/TwoMachinesTests.cs" Project="integration.everything" Why="two machines of the play build's whole game work their land out in other orders" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Holds/HeldGroundTests.cs" Project="integration.holds" Why="the ground every place is asked on is the one the game carries a player on (land)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Holds/NoBankHangsTests.cs" Project="integration.holds" Why="the ground every place is asked on is the one the game carries a player on (land)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Holds/HeldPlacesTests.cs" Project="integration.holds" Why="the program that asks every place, asked of made-up ones by the player's body (player)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Holds/GreatFallWalkTests.cs" Project="integration.holds" Why="the great fall's path (landplan) on its made island (madeislands) as it is raised (land), walked by the player's body" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Holds/NoPlaceHoldsTests.cs" Project="integration.holds" Why="every kind of place of the whole game (landplan, islandmaker, city, castles) laid in one world and walked by the player's measures" />

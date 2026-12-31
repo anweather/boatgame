@@ -1197,7 +1197,7 @@ public sealed partial class BrokenCliffs
 
     const float CaveHeaped = 9f;
 
-    public float Heap(float x, float z) => Heap(x, z, out _);
+    public float Heap(float x, float z, bool broad = false) => broad || notch == null ? Heap(x, z, out _) : Notched(x, z, Heap(x, z, out _));
 
     public float Heap(float x, float z, out HeapStone on)
     {
@@ -1877,7 +1877,7 @@ public sealed partial class BrokenCliffs
     public RockSide At(Vector3 p, Seen seen, out Place place)
     {
         ref var on = ref seen.column;
-        if (on.of != this || on.x != p.x || on.z != p.z) on = new Column { of = this, x = p.x, z = p.z, ground = Ground(p.x, p.z) };
+        if (on.of != this || on.x != p.x || on.z != p.z) on = new Column { of = this, x = p.x, z = p.z, ground = Ground(p.x, p.z, seen.broad) };
         if (p.y >= on.ground + 14f)
         {
             place = default;
@@ -1892,7 +1892,7 @@ public sealed partial class BrokenCliffs
         bool clear = p.y > on.bare;
         if (!clear && !on.heaped)
         {
-            on.heap = Heap(p.x, p.z);
+            on.heap = Heap(p.x, p.z, seen.broad);
             on.heaped = true;
         }
         return At(p, on.ground, clear ? NoHeap : on.heap, on.spares, seen, out place);
@@ -1900,7 +1900,7 @@ public sealed partial class BrokenCliffs
 
     public RockSide At(Vector3 p, float ground, float heaped, in KeptHere spares, Seen seen, out Place place) => At(Mathf.FloorToInt(p.x * Unit + 0.5f), Mathf.FloorToInt(p.y * Unit + 0.5f), Mathf.FloorToInt(p.z * Unit + 0.5f), ground, heaped, spares, seen, out place);
 
-    public float Ground(float x, float z) => InHole(x, z) ? Drawn(x, z) : Drawn(x, z) - Sunk;
+    public float Ground(float x, float z, bool broad = false) => !InHole(x, z) ? Drawn(x, z) - Sunk : broad ? Drawn(x, z) : Notched(x, z, Drawn(x, z));
 
     public RockSide At(int x, int y, int z, float ground, float heaped, in KeptHere spares, Seen seen, out Place place)
     {
@@ -2245,7 +2245,7 @@ public sealed partial class BrokenCliffs
     public float TopFromAfar(float x, float z, Seen seen)
     {
         const float Every = 1.5f, Stride = 3f, Deepest = 60f;
-        float ground = Ground(x, z), heaped = Heap(x, z), y = Mathf.Max(ground, heaped), least = y - Deepest;
+        float ground = Ground(x, z, seen.broad), heaped = Heap(x, z, seen.broad), y = Mathf.Max(ground, heaped), least = y - Deepest;
         var spares = Spare(x, z);
         bool Rock(float at) => At(new Vector3(x, at, z), ground, heaped, spares, seen, out _) != RockSide.Air;
         if (Rock(y - 0.02f)) return y;
@@ -2256,7 +2256,7 @@ public sealed partial class BrokenCliffs
 
     float Top(float x, float z, Seen seen, float from, bool held)
     {
-        float ground = Ground(x, z), heaped = Heap(x, z), y = Mathf.Min(from, Mathf.Max(ground, heaped)), least = y - 60f;
+        float ground = Ground(x, z, seen.broad), heaped = Heap(x, z, seen.broad), y = Mathf.Min(from, Mathf.Max(ground, heaped)), least = y - 60f;
         if (!InHole(x, z)) return Mathf.Min(from, Drawn(x, z));
         var spares = Spare(x, z);
         bool Rock(float at) => At(new Vector3(x, at, z), ground, heaped, spares, seen, out _) != RockSide.Air;
