@@ -4,7 +4,7 @@ using UnityEngine;
 
 public static class PlankStuff
 {
-    public const float Wood = 0f, Iron = 1f, Stone = 2f, Rope = 3f, Cloth = 4f, Hole = 5f, Bronze = 6f;
+    public const float Wood = 0f, Iron = 1f, Stone = 2f, Rope = 3f, Cloth = 4f, Hole = 5f, Bronze = 6f, Step = 7f;
 }
 
 public struct PlankSinks
@@ -30,9 +30,19 @@ public sealed class PlankPieces
     {
         at.Add(p);
         normal.Add(n);
-        tint.Add(paint);
+        tint.Add(new Color(paint.r, paint.g, paint.b, own));
         more.Add(new Vector4(stuff, u, v, own));
         sinks.Add(new Vector4(s.board, s.within, s.beam, s.share));
+        return at.Count - 1;
+    }
+
+    public int Take(PlankPieces from, int k)
+    {
+        at.Add(from.at[k]);
+        normal.Add(from.normal[k]);
+        tint.Add(from.tint[k]);
+        more.Add(from.more[k]);
+        sinks.Add(from.sinks[k]);
         return at.Count - 1;
     }
 

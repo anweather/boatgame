@@ -67,6 +67,65 @@ public static class PlankShape
         return p;
     }
 
+    public const int Flights = 3;
+
+    public static PlankPieces[] Stair(PlankStair stair)
+    {
+        var whole = Steps(stair);
+        var all = new PlankPieces[Flights];
+        for (int k = 0; k < Flights; k++) all[k] = Flight(whole, stair, k);
+        return all;
+    }
+
+    static int FlightAt(PlankStair stair, float along) => Mathf.Clamp((int)((1f - along / stair.from) * Flights), 0, Flights - 1);
+
+    static PlankPieces Flight(PlankPieces whole, PlankStair stair, int flight)
+    {
+        var own = new PlankPieces();
+        var to = new Dictionary<int, int>();
+        for (int t = 0; t < whole.tris.Count; t++)
+        {
+            if (FlightAt(stair, stair.walk.line.Near(whole.at[whole.tris[t - t % 3]]).x) != flight) continue;
+            int v = whole.tris[t];
+            if (!to.TryGetValue(v, out int taken)) to[v] = taken = own.Take(whole, v);
+            own.tris.Add(taken);
+        }
+        return own;
+    }
+
+    public static PlankPieces StairFarther(PlankStair stair, int flight)
+    {
+        var p = new PlankPieces { stuff = PlankStuff.Step, paint = new Color(0.5f, 0f, 0.7f), own = 0.5f };
+        var line = stair.walk.line;
+        foreach (var (from, to, up, landing) in stair.Treads())
+        {
+            if (landing || to > -PlankStair.TopLevel + 0.01f || FlightAt(stair, from) != flight) continue;
+            Vector3 q(float along, float high, float off) => line.Place(along, high, stair.Outer(along) - PlankStair.Wide + off);
+            p.Block(new[] { q(from, up - 0.45f, 0.05f), q(to, up - 0.45f, 0.05f), q(to, up - 0.45f, 1.3f), q(from, up - 0.45f, 1.3f) }, new[] { q(from, up, 0.05f), q(to, up, 0.05f), q(to, up, 1.3f), q(from, up, 1.3f) });
+        }
+        return p;
+    }
+
+    static PlankPieces Steps(PlankStair stair)
+    {
+        var p = new PlankPieces { stuff = PlankStuff.Step };
+        var seen = StepsShapes.Of(stair.steps);
+        for (int k = 0; k < seen.verts.Count; k++)
+        {
+            p.paint = seen.told[k];
+            p.own = seen.told[k].a;
+            p.Corner(seen.verts[k], seen.normals[k], seen.grain[k].x, seen.grain[k].y, PlankSinks.Still);
+        }
+        p.tris.AddRange(seen.tris);
+        return p;
+    }
+
+    public static Vector3 RopeEnd(PlankWalk walk)
+    {
+        float s = walk.length + 0.55f, reach = Vector3.Dot(walk.bell - walk.line.Place(s, walk.bell.y, 0f), walk.line.Out(s));
+        return walk.line.Place(walk.length - 0.35f, walk.bell.y - 0.78f - 0.35f - 0.4f, reach - 0.2f);
+    }
+
     static Vector3 Turned(PlankWalk walk, in PlankBeam beam, float off, float down)
     {
         float t = (off - beam.root) / (beam.tip - beam.root);
@@ -281,7 +340,8 @@ public static class PlankShape
     {
         var room = walk.hollow;
         float face = walk.rock.Face(room.along, room.up + 0.4f), y = room.up + 0.1f;
-        Vector3 q(float along, float up, float off) => walk.line.Place(room.along + along, y + up, face - off);
+        float wider = room.half - PlankWalk.HollowHalf;
+        Vector3 q(float along, float up, float off) => walk.line.Place(room.along + along + (along < 0f ? -wider : wider), y + up, face - off);
         Vector3 on = walk.line.Onward(room.along), out_ = walk.line.Out(room.along);
         (p.stuff, p.paint, p.own) = (PlankStuff.Wood, new Color(0.4f, 0.32f, 0.23f), 0.2f);
         p.Board(q(-0.62f, 0.43f, 0.7f), q(-0.62f, 0.43f, 2.7f), on, new Vector2(-0.2f, 0.17f), new Vector2(-0.2f, 0.16f), 0.05f, 6, 0.7f, walk.seed + 6, PlankSinks.Still, PlankSinks.Still);

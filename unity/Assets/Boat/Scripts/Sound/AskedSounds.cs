@@ -28,6 +28,7 @@ public sealed class AskedSounds : Sounds.IAnswer
         foreach (var (group, recipe) in AskedRecipes.Played) all[recipe.name] = new Made(group, () => Noise.Once(recipe));
         foreach (var recipe in WhaleRecipes.All) all[recipe.name] = new Made(WhalesGroup, () => Noise.Once(recipe));
         foreach (var recipe in CliffRecipes.All) all[recipe.name] = new Made("Cliff", () => Noise.Once(recipe));
+        foreach (var recipe in PlankRecipes.All) all[recipe.name] = new Made("Cliff", () => Noise.Once(recipe));
         foreach (var (group, recipe) in AskedRecipes.Played)
         {
             var takes = AskedRecipes.TakesOf(recipe.name);

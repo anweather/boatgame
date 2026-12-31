@@ -7,6 +7,11 @@ public interface IPlankRock
     float Face(float along, float up);
 }
 
+public interface IWholeRock : IPlankRock
+{
+    float Gone(float along, float up, float half, float high, float deep);
+}
+
 public sealed class PlankLine
 {
     public const float Every = 0.5f;

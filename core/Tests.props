@@ -32,6 +32,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/CrowdBakesKeptTests.cs" Project="integration.islands" Why="the people's moves (people) kept in the land's files (landplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/HillPathKeptTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/PlankWalkTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/PlankInGameTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/PlankOnIslandsTests.cs" Project="integration.islands" Why="the plank walks (landplan) on the made islands (islandmaker) as they are raised (land)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/LedgesPassTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Paths/StepsKitTests.cs" Project="paths" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/SunStretchesKeptTests.cs" Project="landplan" />

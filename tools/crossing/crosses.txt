@@ -1830,12 +1830,14 @@ LandPlan/PalmPlan.cs
 LandPlan/PathMarks.cs
 LandPlan/PictureEnds.cs
 LandPlan/PiecesBySquare.cs
+LandPlan/PlankWalk/PlankEdge.cs
 LandPlan/PlankWalk/PlankFeet.cs
 LandPlan/PlankWalk/PlankLine.cs
 LandPlan/PlankWalk/PlankPieces.cs
 LandPlan/PlankWalk/PlankShape.cs
 LandPlan/PlankWalk/PlankSites.cs
 LandPlan/PlankWalk/PlankSolid.cs
+LandPlan/PlankWalk/PlankStair.cs
 LandPlan/PlankWalk/PlankTread.cs
 LandPlan/PlankWalk/PlankWalk.cs
 LandPlan/PlankWalk/PlankWalkBoards.cs
@@ -2563,6 +2565,7 @@ Sound/Muffle.cs
 Sound/NeverTwice.cs
 Sound/OneShotSizes.cs
 Sound/OpenSeaHeard.cs
+Sound/PlankRecipes.cs
 Sound/RainOn.cs
 Sound/ReefHum.cs
 Sound/ReefSpeaks.cs

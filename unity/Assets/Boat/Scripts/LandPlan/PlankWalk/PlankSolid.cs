@@ -10,6 +10,19 @@ public sealed class PlankSolid
     public readonly List<Vector3> at = new();
     public readonly List<int> tris = new();
 
+    public PlankSolid(PlankWalk walk, PlankStair stair) : this(walk)
+    {
+        foreach (var (from, to, up, _) in stair.Treads())
+        {
+            Vector3 q(float along, float off) => walk.line.Place(along, up, off);
+            for (float s = from; s < to - 0.01f; s += PlankFeet.Rung)
+            {
+                float e = Mathf.Min(s + PlankFeet.Rung, to);
+                Box(q(s, stair.Outer(s) - PlankStair.Wide - IntoTheRock), q(e, stair.Outer(e) - PlankStair.Wide - IntoTheRock), q(e, stair.Outer(e) + 0.05f), q(s, stair.Outer(s) + 0.05f));
+            }
+        }
+    }
+
     public PlankSolid(PlankWalk walk)
     {
         var cuts = new List<float> { 0f };
@@ -49,7 +62,7 @@ public sealed class PlankSolid
     }
 }
 
-public sealed class PlankAskedRock : IPlankRock
+public sealed class PlankAskedRock : IWholeRock
 {
     public const float Looks = 14f, Coarse = 0.6f;
 
@@ -64,6 +77,22 @@ public sealed class PlankAskedRock : IPlankRock
         float u = along * 4f, v = up * 4f;
         int i = Mathf.FloorToInt(u), j = Mathf.FloorToInt(v);
         return Mathf.Lerp(Mathf.Lerp(Known(i, j), Known(i + 1, j), u - i), Mathf.Lerp(Known(i, j + 1), Known(i + 1, j + 1), u - i), v - j);
+    }
+
+    public const float Beside = 0.3f;
+
+    public float Gone(float along, float up, float half, float high, float deep)
+    {
+        int gone = 0, asked = 0;
+        float face = Face(along, up + 0.4f), wide = half + Beside, tall = high + 2f * Beside;
+        for (int k = 0; k < 125; k++)
+        {
+            float a = wide * (k % 5 - 2) * 0.5f, y = tall * (k / 5 % 5) * 0.25f - Beside, d = 0.6f + (deep + Beside - 0.6f) * (k / 25) * 0.25f;
+            if (Mathf.Abs(a) < half && y > 0f && y < high && d < deep) continue;
+            asked++;
+            if (!rock(line.Place(along + a, up + y, face - d))) gone++;
+        }
+        return gone / (float)asked;
     }
 
     float Known(int i, int j)

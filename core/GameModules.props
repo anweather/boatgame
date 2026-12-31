@@ -490,12 +490,17 @@
     <GameModuleFile Include="$(Game)LandPlan/PathMarks.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PictureEnds.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PiecesBySquare.cs"                           Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankBell.cs"                              Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankEdge.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankFeet.cs"                      Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankHewn.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankLine.cs"                      Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankPieces.cs"                    Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankPlaces.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankShape.cs"                     Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankSites.cs"                     Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankSolid.cs"                     Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankStair.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankTread.cs"                     Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankWalk.cs"                      Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankWalkBoards.cs"                Module="landplan" />
@@ -572,6 +577,7 @@
     <GameModuleFile Include="$(Game)LandPlan/RockColumns.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockCrag.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockCubes.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/RockCuts.cs"                                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockFade.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockFalls.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockFeet.cs"                                 Module="landplan" />
@@ -2850,6 +2856,7 @@
     <GameModuleFile Include="$(Game)Land/Raising/OldShrineStepMade.cs"                    Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/PalmsStepMade.cs"                        Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/PathStonesStepMade.cs"                   Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/PlankWalkStepMade.cs"                            Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/PlantsStepMade.cs"                       Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/PoolWaterStepMade.cs"                    Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/RaisedIslandMade.cs"                     Module="land" />
@@ -3572,6 +3579,7 @@
     <GameModuleFile Include="$(Game)Sound/PlaceParts.cs"                                  Module="sound" />
     <GameModuleFile Include="$(Game)Sound/PlacePieces.cs"                                 Module="sound" />
     <GameModuleFile Include="$(Game)Sound/PlainJson.cs"                                   Module="sound" />
+    <GameModuleFile Include="$(Game)Sound/PlankRecipes.cs"                                        Module="sound" />
     <GameModuleFile Include="$(Game)Sound/RainOn.cs"                                      Module="sound" />
     <GameModuleFile Include="$(Game)Sound/RecordedParts.cs"                               Module="sound" />
     <GameModuleFile Include="$(Game)Sound/RecordedPieces.cs"                              Module="sound" />

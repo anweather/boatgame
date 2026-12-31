@@ -43,12 +43,12 @@ public struct PlankRoom
 
 public sealed partial class PlankWalk
 {
-    public const float Width = 1.12f, EndWidth = 2f, HandHigh = 1.04f, GapLeast = 0.022f, GapMost = 0.078f, Clear = 0.05f, BodyHigh = 1.85f, Rise = 0.21f, Run = 0.36f, Step = 0.25f, EndRuns = 5f, CornerTurns = 0.09f, OldDown = 1.45f, RunnerThick = 0.06f, FootMost = 1.1f, LaneWide = 0.33f, Narrowest = 0.09f, Steepest = 0.7f;
+    public const float Width = 1.12f, EndWidth = 2f, HandHigh = 1.04f, GapLeast = 0.022f, GapMost = 0.078f, Clear = 0.05f, BodyHigh = 1.85f, Rise = 0.21f, Run = 0.36f, Step = 0.25f, EndRuns = 5f, CornerTurns = 0.09f, OldDown = 1.45f, RunnerThick = 0.06f, FootMost = 1.1f, LaneWide = 0.33f, Narrowest = 0.09f, Steepest = 0.7f, NicheHalf = 1.05f, NicheDeep = 1.25f, NicheHigh = 1.75f, HollowHalf = 0.72f, HollowDeep = 3.3f, HollowHigh = 1.95f, Cracked = 12f, WideInRock = 1.1f, NicheInRock = 1.8f, HighInRock = 2.05f;
 
     public readonly PlankLine line;
     public readonly IPlankRock rock;
     public readonly int seed;
-    public readonly float length, high;
+    public readonly float length, high, openTo;
     public readonly List<PlankBeam> beams = new();
     public readonly List<PlankBoard> boards = new();
     public readonly List<PlankPin> pins = new();
@@ -60,9 +60,9 @@ public sealed partial class PlankWalk
     readonly float[] inner, up, foot, outer;
     readonly List<(float from, float to)> hewn = new();
 
-    public PlankWalk(PlankLine line, IPlankRock rock, float length, float high, int seed)
+    public PlankWalk(PlankLine line, IPlankRock rock, float length, float high, int seed, float openTo = 0f)
     {
-        (this.line, this.rock, this.length, this.high, this.seed) = (line, rock, length, high, seed);
+        (this.line, this.rock, this.length, this.high, this.seed, this.openTo) = (line, rock, length, high, seed, openTo);
         int n = Mathf.CeilToInt(length / Step) + 1;
         (inner, up, foot, outer) = (new float[n], new float[n], new float[n], new float[n]);
         Heights();
@@ -217,17 +217,27 @@ public sealed partial class PlankWalk
         return sum / share;
     }
 
+    float Standing(float s) => Mathf.Abs(line.Turns(s, 4f)) * 4f + Mathf.Abs(StandsOut(s, Read(up, s)) - Inner(s));
+
     void Rooms()
     {
-        float best = length * 0.4f, most = float.MinValue;
-        for (float s = length * 0.36f; s < length * 0.5f; s += 0.5f)
+        var whole = rock as IWholeRock;
+        float half = NicheHalf, wide = whole == null ? HollowHalf : WideInRock, deep = whole == null ? NicheDeep : NicheInRock, high = whole == null ? NicheHigh : HighInRock;
+        float best = length * 0.4f, most = float.MinValue, from = whole == null ? 0.36f : 0.3f, to = whole == null ? 0.5f : 0.66f, last = length - 1.7f - (wide - HollowHalf);
+        for (float s = length * from; s < length * to; s += 0.5f)
         {
             if (Hewn(s) || Hewn(s - 2f) || Hewn(s + 2f)) continue;
-            float o = -Mathf.Abs(line.Turns(s, 4f)) * 4f - Mathf.Abs(StandsOut(s, Read(up, s)) - Inner(s));
+            float o = -Standing(s) - (whole == null ? 0f : Cracked * whole.Gone(s, Read(up, s), half, high, deep));
             if (o > most) (most, best) = (o, s);
         }
-        niche = new PlankRoom { along = best, half = 1.05f, deep = 1.25f, high = 1.75f, up = Read(up, best) };
-        hollow = new PlankRoom { along = length - 1.7f, half = 0.72f, deep = 3.3f, high = 1.95f, up = Read(up, length - 1.7f) };
+        most = float.MinValue;
+        for (float s = last; whole != null && s > length - EndRuns + 0.6f; s -= 0.25f)
+        {
+            float o = -Standing(s) - Cracked * whole.Gone(s, Read(up, s), wide, high, HollowDeep);
+            if (o > most) (most, last) = (o, s);
+        }
+        niche = new PlankRoom { along = best, half = half, deep = deep, high = high, up = Read(up, best) };
+        hollow = new PlankRoom { along = last, half = wide, deep = HollowDeep, high = whole == null ? HollowHigh : high, up = Read(up, last) };
         bell = line.Place(length + 0.55f, Read(up, length) + 2.35f, Inner(length) + 1.2f);
     }
 
@@ -261,7 +271,7 @@ public sealed partial class PlankWalk
 
     void Chain()
     {
-        float s = 0.35f;
+        float s = openTo + 0.35f;
         for (int k = 0; s < length - 0.6f; k++)
         {
             bool open = Mathf.Abs(s - niche.along) < niche.half + 0.2f || Mathf.Abs(s - hollow.along) < hollow.half + 0.15f;

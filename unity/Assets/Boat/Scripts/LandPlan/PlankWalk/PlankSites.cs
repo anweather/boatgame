@@ -118,7 +118,7 @@ public static class PlankSites
         return all;
     }
 
-    public static List<List<Vector2>> Stretches(PlankSite site, float length)
+    public static List<List<Vector2>> Stretches(PlankSite site, float length, int apart = 0)
     {
         var line = Smoothed(Smoothed(site.line, 3), 2);
         int n = Mathf.CeilToInt((length + 2f * Runs) / Every);
@@ -130,7 +130,7 @@ public static class PlankSites
         var best = new List<List<Vector2>>();
         foreach (var (_, from) in all)
         {
-            if (taken.Exists(k => Mathf.Abs(k - from) < n / 2)) continue;
+            if (taken.Exists(k => Mathf.Abs(k - from) < (apart > 0 ? apart : n / 2))) continue;
             taken.Add(from);
             best.Add(line.GetRange(from, n + 1));
         }
