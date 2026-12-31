@@ -223,7 +223,7 @@ public partial class WalkedColumns
         public int Compare(Mark a, Mark b) => a.lo != b.lo ? a.lo.CompareTo(b.lo) : a.kind.CompareTo(b.kind);
     }
 
-    IEnumerable<int> CellsRound(Vector3 p, float within)
+    protected IEnumerable<int> CellsRound(Vector3 p, float within)
     {
         int r = Mathf.CeilToInt(within / asked.cell);
         for (int j = -r; j <= r; j++)

@@ -4,7 +4,7 @@ using UnityEngine;
 
 public static class CliffsKept
 {
-    public const float WayBeside = 1.5f, WayFades = 2.2f, SiteBeside = 2f, SiteFades = 6f, SiteMiddle = 6f, GentlestKept = 0.9f, LandingRound = 25f, BesideWater = 1f, TreeRound = 1.3f, TreeFades = 0.6f;
+    public const float WayBeside = 1.5f, WayFades = 2.2f, SiteBeside = 2f, SiteFades = 6f, SiteMiddle = 6f, GentlestKept = 0.9f, LandingRound = 25f, BesideWater = 1f, WallBeside = 2f, TreeRound = 1.3f, TreeFades = 0.6f;
 
     static readonly List<Vector2> None = new();
 
@@ -85,6 +85,7 @@ public static class CliffsKept
         }
         foreach (var at in trees) Round(at, TreeRound, TreeFades);
         foreach (var at in palms ?? None) Lay(at, TreeRound, TreeFades, true);
+        UnderRiverWalls(drawn, Round);
         var wet = Wet(ground, drawn, n, step);
         for (int j = 0; j < n; j++)
             for (int i = 0; i < n; i++)
@@ -94,6 +95,13 @@ public static class CliffsKept
                 if (g == IslandGround.Road || wet[j * n + i] || g == IslandGround.Field || (built != null && built(at) && Gentle(at))) Round(at, step * 0.75f, WayFades);
             }
         return kept;
+    }
+
+    static void UnderRiverWalls(IMadeGround drawn, System.Action<Vector2, float, float> round)
+    {
+        if (RiverGround.In(drawn)?.land is not { } river) return;
+        foreach (var wall in river.walls)
+            if (wall.great == null) Line(wall.line.ConvertAll(p => new Vector3(p.x, 0f, p.y)), WallBeside, round);
     }
 
     static bool[] Wet(MadeGround ground, IMadeGround drawn, int n, float step)

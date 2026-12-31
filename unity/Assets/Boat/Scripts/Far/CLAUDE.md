@@ -43,3 +43,4 @@ The far field (R19): the world's shape and bend (`IWorldShape`), the far islands
   island's pixels over the horizon are `Reach.PixelsOver`'s; the far view may not name the sky or the sea, only its faces.
 - **Doc:** `../../../../docs/sky-and-light.md`.
 - **The rock without columns from afar** (656, `FarRockFiner`): cells of the far net with broken rock are parted `IRockAfar.Finer` times where the net is wide (`Land/RockAfar`, about 6 m), lit and coloured mass by mass (`SplitRock.MassOf`, `ColourAfar`: the numbers of `RockMasses.hlsl`). Its corners lie after the net's own and before the trees' (`Shape.finerCorners`): whoever counts from `n * n` adds them. Hold it with `far-near.mjs --as-played --no-columns`.
+- **A rock that weathers round from afar** (679, `FarRockEvened`, granite): its far walls take the mean facing and colour of the wall within `IRockAfar.Evened` metres, or each thin strip has a mass's own light and the stack looks fluted.
