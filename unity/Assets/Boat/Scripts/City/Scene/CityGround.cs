@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The city's ground drawn (C38): each of CityPaving's skins made a mesh under the city's root in the building kit's look for its surface (paved streets and squares in stone, lanes in trodden earth), lying on the island's own ground and its collider, so no collider of its own; in the bone city its streets, lanes, square and door paths are bone cobbles, a picture made from numbers (BoneCobbles, C51: the paved streets fine, the main street's worn middle smoother, the lanes coarse, their worn middles smooth, the paths sparse; C53: the play greens beaten bone sand and the open plots worn earth) laid over BoneCobbles.Metres; the quay a deck at the plan's freeboard over the sea, solid (a box collider) in the dark of a doorway's opening, its top laid in slats across it in the deck's look, each a dressed slat drawn as its box (a rib look's long box is otherwise drawn as a rib tapering to its tip), with gaps between that show that dark (Slats, C71: it was one box in the deck's averaged colour, no planking seen; over the pier's pale look the joints barely read), on piles to the bed; the plan's waterfront (C41, CityPlan.waterfront): a stone wall along each quay stretch's sea edge from under the bed to its top and bollards at its moorings, and the stretch's fill built solid in stone from under the ground to its top across its width (C43: the ground's grid sags a walled fill narrower than its cells, Banks.Masonry), and a boardwalk stretch a deck at its heights on posts, slatted as the quay, each solid.
-public static class CityGround
+public static partial class CityGround
 {
     public static string LookOf(CityPaving.Surface s) => s switch
     {
@@ -43,8 +43,6 @@ public static class CityGround
 
     public static Color PavedColour(string theme) => LooksOf(theme) is { } looks ? KitMesh.ColourOf(looks.paved) : KitPalette.SwatchOf(KitLook.Stone).colour;
 
-    static bool Cobbles(string theme) => KitBuildings.Face(theme)?.Ground is { cobbled: true };
-
     static readonly Dictionary<string, Material> walls = new();
 
     static Material Walled(string look)
@@ -58,18 +56,15 @@ public static class CityGround
         return walls[look] = walled;
     }
 
+    public static Material MaterialOf(string theme, string surface) => MaterialOf(LooksOf(theme), System.Enum.Parse<CityPaving.Surface>(surface), theme);
+
     static Material MaterialOf(Looks? looks, CityPaving.Surface s, string theme) => s == CityPaving.Surface.Wall && KitBuildings.StreetWall(theme) is { } own ? Walled(own) : s == CityPaving.Surface.Bare && KitBuildings.BareGround(theme) is { } bare ? KitDrawn.Material(bare) : looks is { } l ? (Cobbles(theme) && CobblesOf(s) is { } rough ? Cobbled(KitDrawn.Material(l.Of(s)), s, rough) : KitDrawn.Material(l.Of(s))) : Material(LookOf(s));
 
-    public static BoneCobbles.Rough? CobblesOf(CityPaving.Surface s) => BoneCobbles.Of(s);
-
-    public const int CobbleSeed = 151;
     static readonly Dictionary<CityPaving.Surface, Material> cobbled = new();
 
     static readonly Dictionary<CityPaving.Surface, Color32[]> worked = new();
 
     public static bool CobbledAlready(CityPaving.Surface s) => cobbled.TryGetValue(s, out var m) && m != null;
-
-    public static Color32[] CobblesWorked(string theme, CityPaving.Surface s) => Cobbles(theme) && CobblesOf(s) is { } rough ? BoneCobbles.Pixels(rough, CobbleSeed + (int)s) : null;
 
     public static void Worked(CityPaving.Surface s, Color32[] pixels)
     {
@@ -99,79 +94,6 @@ public static class CityGround
     }
 
     static Material Material(string look) => KitDrawn.Paint(look);
-
-    public const float CutTile = 64f;
-
-    public sealed class Cut
-    {
-        public CityPaving.Surface surface;
-        public Vector3 middle;
-        public readonly List<Vector3> vertices = new(), normals = new();
-        public readonly List<Vector2> uvs = new();
-        public readonly List<int> triangles = new();
-    }
-
-    public static List<Cut> CutUp(CityPaving.Skin skin, float tile = CutTile)
-    {
-        var v = skin.vertices;
-        var normals = new Vector3[v.Count];
-        var t = skin.triangles;
-        for (int i = 0; i + 2 < t.Count; i += 3)
-        {
-            var n = Vector3.Cross(v[t[i + 1]] - v[t[i]], v[t[i + 2]] - v[t[i]]);
-            normals[t[i]] += n;
-            normals[t[i + 1]] += n;
-            normals[t[i + 2]] += n;
-        }
-        var cuts = new List<Cut>();
-        var byKey = new Dictionary<long, (Cut cut, Dictionary<int, int> map)>();
-        for (int i = 0; i + 2 < t.Count; i += 3)
-        {
-            var m = (v[t[i]] + v[t[i + 1]] + v[t[i + 2]]) / 3f;
-            long key = ((long)Mathf.FloorToInt(m.x / tile) << 32) ^ (uint)Mathf.FloorToInt(m.z / tile);
-            if (!byKey.TryGetValue(key, out var c))
-            {
-                byKey[key] = c = (new Cut { surface = skin.surface }, new Dictionary<int, int>());
-                cuts.Add(c.cut);
-            }
-            for (int k = 0; k < 3; k++)
-            {
-                int was = t[i + k];
-                if (!c.map.TryGetValue(was, out int at))
-                {
-                    c.map[was] = at = c.cut.vertices.Count;
-                    c.cut.vertices.Add(v[was]);
-                    c.cut.normals.Add(normals[was].sqrMagnitude > 1e-12f ? normals[was].normalized : Vector3.up);
-                    c.cut.uvs.Add(was < skin.uvs.Count ? skin.uvs[was] : Vector2.zero);
-                }
-                c.cut.triangles.Add(at);
-            }
-        }
-        foreach (var c in cuts)
-        {
-            var sum = Vector3.zero;
-            foreach (var p in c.vertices) sum += p;
-            c.middle = sum / Mathf.Max(1, c.vertices.Count);
-        }
-        return cuts;
-    }
-
-    public static Transform Draw(Transform root, Cut cut, string theme)
-    {
-        var go = new GameObject("City ground, " + cut.surface.ToString().ToLowerInvariant());
-        go.transform.SetParent(root, false);
-        var mesh = new Mesh { name = go.name, indexFormat = cut.vertices.Count > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
-        mesh.SetVertices(cut.vertices);
-        mesh.SetNormals(cut.normals);
-        mesh.SetUVs(0, cut.uvs);
-        mesh.SetTriangles(cut.triangles, 0);
-        mesh.RecalculateBounds();
-        go.AddComponent<MeshFilter>().sharedMesh = mesh;
-        var r = go.AddComponent<MeshRenderer>();
-        r.sharedMaterial = MaterialOf(LooksOf(theme), cut.surface, theme);
-        r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        return go.transform;
-    }
 
     public static Transform Quay(Transform root, CityPlan plan, float seaLevel, System.Func<Vector2, float> ground)
     {
@@ -203,8 +125,6 @@ public static class CityGround
         }
         return quay;
     }
-
-    public const float PierThick = 0.7f, FillUnder = 0.5f, WallThick = 0.6f, WallUnder = 1.5f, BollardHigh = 0.8f, BollardThick = 0.3f, DeckThick = 0.3f, DeckPostsEvery = 4f;
 
     public static string Waterfront(Transform root, CityPlan plan, float seaLevel, System.Func<Vector2, float> ground)
     {
@@ -318,16 +238,6 @@ public static class CityGround
         if (turn < CornerFrom || along.sqrMagnitude < 1e-4f) return;
         float foot = Mathf.Min(Mathf.Min(ground(at), Mathf.Min(ground((at + e.line[k - 1]) * 0.5f), ground((at + e.line[k + 1]) * 0.5f))) - FillUnder, bed);
         Built(front, "Quay corner", new Vector3(at.x, e.top - CornerLower, at.y), along, 2f * half * Mathf.Sin(turn), e.top - CornerLower - foot, 2f * half * Mathf.Cos(turn), theme, looks, k);
-    }
-
-    public static void QuaysUnderfoot(CityPlan plan, CityUnderfoot underfoot, System.Func<Vector2, float> ground)
-    {
-        foreach (var e in plan.waterfront)
-            if (e.kind == CityEdgeKind.Quay)
-            {
-                for (int k = 1; k < e.line.Count; k++) underfoot.Add(e.line[k - 1], e.line[k], e.half + CityShore.FillPad, e.top);
-                foreach (var (a, b, half, _) in QuayBacks.Of(e, ground)) underfoot.Add(a, b, half, e.top);
-            }
     }
 
     static void Built(Transform parent, string name, Vector3 top, Vector2 along, float length, float high, float wide, string theme, Looks? looks, int which)

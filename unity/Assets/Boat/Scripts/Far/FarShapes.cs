@@ -38,12 +38,14 @@ public class FarShapes : MonoBehaviour
         public float from, fadesOver, highest, shown;
         public MaterialPropertyBlock block, glow;
         public System.Func<float> litBy;
+        public System.Func<bool> holds;
+        public float held;
     }
 
     readonly Dictionary<long, Besides> besides = new();
     [System.NonSerialized] Material beside, besideFading, besideHanding;
 
-    public const float BesideComesIn = 2f;
+    public const float BesideComesIn = 2f, BesideGoes = 2f;
 
     public static float LightsLit;
 
@@ -110,13 +112,24 @@ public class FarShapes : MonoBehaviour
 
     public static long Key(Vector2 centre) => FarKeys.Of(centre);
 
-    public static bool Beside(Vector2 centre, Mesh shape, Mesh lights, Material lit, float from, float fadesOver, float highest, System.Func<float> litBy = null)
+    public static bool Beside(Vector2 centre, Mesh shape, Mesh lights, Material lit, float from, float fadesOver, float highest, System.Func<float> litBy = null, System.Func<bool> holds = null)
     {
         if (Instance == null) return false;
         var key = FarKeys.Beside(centre);
         Instance.LetGoBeside(key);
-        Instance.besides[key] = new Besides { shape = shape, lights = lights, lit = lit, from = from, fadesOver = Mathf.Max(fadesOver, 1f), highest = highest, litBy = litBy };
+        Instance.besides[key] = new Besides { shape = shape, lights = lights, lit = lit, from = from, fadesOver = Mathf.Max(fadesOver, 1f), highest = highest, litBy = litBy, holds = holds };
         return true;
+    }
+
+    public static void BesideLeft(Vector2 centre, List<int> triangles)
+    {
+        if (Instance != null && Instance.besides.TryGetValue(FarKeys.Beside(centre), out var b) && b.shape != null) b.shape.SetTriangles(triangles, 0, false);
+    }
+
+    static float Held(Besides b, bool handing)
+    {
+        if (b.holds == null) return 0f;
+        return b.held = handing && b.holds() ? 1f : Mathf.MoveTowards(b.held, 0f, GameClock.Step / BesideGoes);
     }
 
     public static bool HasBeside(Vector2 centre) => Instance != null && Instance.besides.ContainsKey(FarKeys.Beside(centre));
@@ -227,9 +240,7 @@ public class FarShapes : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("FarShapes.Update");
-        Drawn = 0;
-        DrawnBeside = 0;
-        DrawnThings = 0;
+        Drawn = DrawnBeside = DrawnThings = 0;
         round++;
         var islands = FarFaces.Islands;
         int seed = islands.Here ? islands.Seed : 1;
@@ -262,7 +273,9 @@ public class FarShapes : MonoBehaviour
             float left = handing ? Mathf.Max(f.lingers, Reach.FarLeft(f.plan, Reach.Away(centre, eye, FarGrown.Over(height, f.plan.Extent.peak)))) : 1f;
             if (FarSights.SmokeShown) sights.Draw(Key(f.plan), f.smoke, centre, cam.transform.position, air, left);
             if (FarSights.On) sights.Draw(Key(f.plan), f.birds, centre, cam.transform.position, air, left);
-            if (left <= 0f || handing && handingOver == null) continue;
+            bool gone = left <= 0f || handing && handingOver == null;
+            var b = HeldBeside(f, handing, gone, centre, away, cam.transform.position, out float held);
+            if (gone) continue;
             if (away - f.plan.half > Reach.SeenTo(f.plan, air, height, f.highest)) continue;
             var at = new Vector3(centre.x, 0f, centre.y);
             var rp = new RenderParams(handing ? handingOver : island) { worldBounds = Bounds(cam.transform.position, at, f.plan.half, f.highest), shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
@@ -278,7 +291,7 @@ public class FarShapes : MonoBehaviour
             Graphics.RenderMesh(rp, f.mesh, 0, Matrix4x4.Translate(at));
             f.drawnAt = round;
             Drawn++;
-            if (besides.TryGetValue(FarKeys.Beside(f.plan.centre), out var b)) DrawBeside(b, at, away, handing, left, cam.transform.position, f.plan.half, Mathf.Max(f.highest, b.highest));
+            if (b != null) DrawBeside(b, at, away, handing && held <= 0f, Mathf.Max(left, held), cam.transform.position, f.plan.half, Mathf.Max(f.highest, b.highest));
         }
         if (FarSights.SmokeShown) sights.End();
         DrawThings(cam.transform.position, air);
@@ -301,6 +314,13 @@ public class FarShapes : MonoBehaviour
             Graphics.RenderMesh(rp, t.shape, 0, t.at.localToWorldMatrix);
             DrawnThings++;
         }
+    }
+
+    Besides HeldBeside(Far f, bool handing, bool alone, Vector2 centre, float away, Vector3 eye, out float held)
+    {
+        held = besides.TryGetValue(FarKeys.Beside(f.plan.centre), out var b) ? Held(b, handing) : 0f;
+        if (alone && held > 0f) DrawBeside(b, new Vector3(centre.x, 0f, centre.y), away, false, held, eye, f.plan.half, Mathf.Max(f.highest, b.highest));
+        return b;
     }
 
     void DrawBeside(Besides b, Vector3 at, float away, bool handing, float left, Vector3 eye, float half, float high)

@@ -58,14 +58,89 @@ public class CitiesInWorld : MonoBehaviour
     bool Unlaid(IslandPlan plan)
     {
         if (!enabled || !(IslandPlan.Source is MadeIslands made) || GroundHere.Now == null) return false;
-        if (Laid != null && raised != null && raised.plan == plan) return !Laid.Laid || showing.Count > 0;
+        if (Laid != null && raised != null && raised.plan == plan) return !Laid.Laid || showing.Count > 0 || hidden.Count > 0;
         return made.CityAt(GroundHere.Now.Seed, plan.centre, out _) != null;
     }
 
     public static bool Drawn(bool laid, bool islandShown) => laid && islandShown;
 
+    public const string AllAtOnceFlag = "-city-all-at-once";
+    static readonly bool allAtOnce = CommandLine.Has(AllAtOnceFlag);
+    readonly System.Collections.Generic.List<Renderer> hidden = new();
+    bool among;
+    float nextAmong;
+
+    void WhileLaid(Islands isles)
+    {
+        bool shown = isles != null && raised != null && isles.ShowsNear(raised.plan);
+        if (GameClock.Reached(nextAmong) && Camera.main != null)
+        {
+            nextAmong = GameClock.Next(LookEvery);
+            var eye = Camera.main.transform.position - new Vector3(Laid.Centre.x, 0f, Laid.Centre.y);
+            among = !allAtOnce && Laid.Pieces != null && SkylineHeld.Among(Laid.Pieces, eye);
+        }
+        bool draw = !allAtOnce && SkylineHeld.Shows(shown, among, Laid.SeenWhole);
+        foreach (var r in Laid.Fresh)
+        {
+            if (r == null || r is ParticleSystemRenderer) continue;
+            if (draw) continue;
+            r.forceRenderingOff = true;
+            hidden.Add(r);
+        }
+        Laid.Fresh.Clear();
+        if (!draw && drawn)
+        {
+            Laid.GetComponentsInChildren(true, parts);
+            hidden.Clear();
+            showing.Clear();
+            showingNext = 0;
+            foreach (var r in parts)
+                if (!(r is ParticleSystemRenderer))
+                {
+                    r.forceRenderingOff = true;
+                    hidden.Add(r);
+                }
+            parts.Clear();
+        }
+        else if (draw && hidden.Count > 0)
+        {
+            showing.AddRange(hidden);
+            hidden.Clear();
+            showingNext = 0;
+            NearestFirst(Camera.main);
+        }
+        drawn = draw;
+        drawnCount = -1;
+        ShowSome();
+        if (among) HousesForTheSkyline();
+    }
+
+    CitySkyline skylineMade;
+    SkylineHeld held;
+
+    void HousesForTheSkyline()
+    {
+        if (skylineMade == null || Laid.Pieces == null || !OfTheLaid) return;
+        held ??= new SkylineHeld(skylineMade.mids, Laid.Pieces);
+        if (held.Again(Laid.Stands, Laid.PlainStand)) FarShapes.BesideLeft(skylineAt, skylineMade.Without(held.Stands));
+    }
+
+    bool OfTheLaid => Laid != null && raised != null && World.Distance(raised.plan.centre, skylineAt) < 1f;
+
+    bool SkylineHolds() => !allAtOnce && SkylineHeld.Holds(true, true, OfTheLaid && Laid.SeenWhole, showing.Count > 0 || hidden.Count > 0);
+
+    void LateUpdate()
+    {
+        using var cost = Cost.Of("CitiesInWorld.LateUpdate");
+        if (Laid == null) return;
+        if (!Laid.Laid) WhileLaid(Islands.Instance);
+        else Laid.Fresh.Clear();
+    }
+
     void DrawnAsItsIsland(Islands isles)
     {
+        if (!Laid.Laid) return;
+        hidden.Clear();
         bool draw = Drawn(Laid.Laid, isles != null && raised != null && isles.ShowsNear(raised.plan));
         int count = Laid.transform.hierarchyCount;
         if (draw != drawn || count != drawnCount)
@@ -212,7 +287,7 @@ public class CitiesInWorld : MonoBehaviour
             lights.SetTriangles(tris, 0);
         }
         if (farLightsMaterial == null && farLights != null) farLightsMaterial = new Material(farLights) { name = "City lights, far", hideFlags = HideFlags.DontSave };
-        if (!FarShapes.Beside(skylineAt, shape, lights, farLightsMaterial, CitySkyline.From, CitySkyline.FadesOver, s.highest))
+        if (!FarShapes.Beside(skylineAt, shape, lights, farLightsMaterial, CitySkyline.From, CitySkyline.FadesOver, s.highest, null, SkylineHolds))
         {
             Destroy(shape);
             if (lights != null) Destroy(lights);
@@ -220,6 +295,8 @@ public class CitiesInWorld : MonoBehaviour
             return;
         }
         Skylines++;
+        skylineMade = s;
+        held = null;
         long bytes = (long)s.vertices.Count * (12 + 12 + 16) + s.triangles.Count * 2L + (lights != null ? lights.vertexCount * (12L + 16 + 8 + (s.lightMoves.Count > 0 ? 16 : 0)) + s.lights.Count * 12L : 0);
         SkylineSaid = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}: {1} buildings ({2} with walls, {3} landmarks as blocks), {4} triangles, {5} lights ({9} of them homes' windows), about {6:0.0} KB, {7} draws at night, made in {8:0} ms on a worker",
             skylineOf, s.buildings, s.crossed, s.landmarks, s.Triangles, s.lights.Count, bytes / 1024.0, lights != null ? 2 : 1, took * 1000.0, s.windows);
@@ -278,6 +355,31 @@ public class CitiesInWorld : MonoBehaviour
             Lay(b, made, placed, theme, isles.seed);
             return;
         }
+        LookAhead(made, isles.seed);
+    }
+
+    LayingAhead ahead;
+
+    void LookAhead(MadeIslands made, int seed)
+    {
+        if (allAtOnce || Camera.main == null) return;
+        var eye = new Vector2(Camera.main.transform.position.x, Camera.main.transform.position.z);
+        if (ahead != null && (ahead.seed != seed || World.Distance(made.CentreOf(ahead.seed, ahead.key), eye) > MadeIslands.WholeLetGoPast)) LetAheadGo();
+        if (ahead != null) return;
+        made.CityNameNear(seed, eye, MadeIslands.WholeWithin + NamedWithin, out int key);
+        if (key < 0 || made.WholeOf(seed, key) is not { made: MadeGround ground } island || made.SitesOf(seed, key)?.city is not { } plan) return;
+        if (World.Distance(island.centre, eye) > MadeIslands.WholeLetGoPast) return;
+        var shape = ground.shape;
+        var centre = World.InScene(island.centre);
+        var from = new Vector2(World.Near(centre.x, eye.x), centre.y);
+        ahead = new LayingAhead(seed, key, CityScene.SumsOf(plan, p => Mathf.Max(island.Height(p + island.centre), shape.banks.Masonry(p)), shape), new Vector3(eye.x - from.x, Camera.main.transform.position.y, eye.y - from.y), w => LowWork.Run(w));
+        Debug.Log("CITY its sums begun before its island is raised: " + plan.name);
+    }
+
+    void LetAheadGo()
+    {
+        ahead?.Take();
+        ahead = null;
     }
 
     void Lay(RaisedIsland b, MadeIslands made, PlacedIsland placed, string theme, int worldSeed)
@@ -298,6 +400,13 @@ public class CitiesInWorld : MonoBehaviour
         city.glow = glow;
         city.InTheWorld(new IslandFace(made, placed, b, worldSeed));
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY plan of {0} ({1}, seed {2}, island {3}): hash {4}", made.SitesOf(worldSeed, placed.key)?.city?.name, theme, worldSeed, placed.key, PlanHash(made.SitesOf(worldSeed, placed.key)?.city)));
+        if (ahead != null && ahead.seed == worldSeed && ahead.key == placed.key)
+        {
+            Debug.Log("CITY worked out ahead: its sums " + (ahead.summing.IsCompleted ? "done" : "under way") + ", " + ahead.Made + " pieces made ready");
+            (city.Ahead, city.Summing) = ahead.Take();
+            ahead = null;
+        }
+        else LetAheadGo();
         Laid = city;
         drawn = true;
         drawnCount = -1;
@@ -395,13 +504,18 @@ public class CitiesInWorld : MonoBehaviour
         Destroy(Laid.gameObject);
         Laid = null;
         showing.Clear();
+        hidden.Clear();
         showingNext = 0;
         raised = null;
+        among = false;
+        if (held != null && skylineMade != null) FarShapes.BesideLeft(skylineAt, skylineMade.triangles);
+        held = null;
         LetGoes++;
     }
 
     public const string SailInFlag = "-sail-in", ShipFlag = "-sail-in-ship";
-    public const float SailInSeconds = 300f, NearFirst = 3000f, MadeWithin = 90f;
+    public const float SailInSeconds = 300f, NearFirst = 3000f, MadeWithin = 90f, StandsBy = 120f;
+    public const string AtOnceFlag = "-sail-in-at-once";
 
     public bool SailingIn { get; private set; }
     public string SailInSaid { get; private set; } = "";
@@ -445,6 +559,7 @@ public class CitiesInWorld : MonoBehaviour
         var isles = Islands.Instance;
         if (isles == null || isles.seed == seed) return;
         LetGo();
+        LetAheadGo();
         isles.seed = seed;
         if (theSky.Here) theSky.InScene.seed = seed;
         IslandPlan.Changed();
@@ -545,6 +660,9 @@ public class CitiesInWorld : MonoBehaviour
             SailingIn = false;
             yield break;
         }
+        float stands = GameClock.Time + StandsBy;
+        SailInSaid = "waiting off the city until it stands";
+        while (!CommandLine.Has(AtOnceFlag) && GameClock.Time < stands && !(LaidHere && raised != null && World.Distance(raised.plan.centre, centre) < 1f)) yield return null;
         var plan = sites.city;
         var near = new System.Collections.Generic.List<IslandPlan>();
         IslandPlan.Near(worldSeed, centre, 1f, near);

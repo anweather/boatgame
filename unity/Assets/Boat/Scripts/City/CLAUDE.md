@@ -1122,19 +1122,14 @@ The owner: "We need doors on the houses that opens if you interact and it's unlo
   - **Its island stands (#1818):** the city waits for its own island's ground, drawn and solid (`RaisedIsland.Stands`), in its own scene as
     in the world; never for `Islands.Ready`, which also waits for the fine rock, plants and stones near the eye (14 s on the giant's
     island, which nothing of a city stands on). What measures a city's scene waits for those itself (`CityWalkAsked`).
-  - **Made a few a frame (C79):** once the island is raised the meshes, colliders and objects are made as jobs within
-    `LayingPace` (2 ms since #1647, 4 when measured below) a frame (`GameClock.RealSeconds`; at least one a frame), in phases, each nearest the eye first:
-    the ground's tiles, the quay, the waterfront and each building tile's far shape (its LOD the far mesh alone, which
-    stands in until the near parts are made); then the near meshes (a tile's near renderers turned on and its two LODs
-    set once its last is made); then the shells' and blocks' box colliders, the walked-into buildings' solid meshes (a
-    tile at a time, their colliders baked on a worker, `Physics.BakeMesh` with `Cooking`, and given to their
-    `MeshCollider`s as each bake ends), the street signs (their letters drawn into the font's texture when the cities
-    start, `CityHouses.WarmLetters`: the first sign's rebuild took 18.6 ms in one job), the furniture's tiles, the inn's
-    lamps and the smoke. `CITY made a few a frame` says the jobs, the frames, the time and the longest job. A load at
-    the city (`PauseMenu.AtTheCity` sets `CitiesInWorld.Waited`) makes them within `LayingPace.DarkMs` (50 ms), and the city's own
-    scene within `AwaitedMs` (33 ms) until it stands (#1818): there the player waits on the quay and sees it come; no dark covers it. Chalk on
-    the Mac: 42 s at 2 ms, 7.5 at 8, 4.2 at 16, 2.8 at 33, 2.4 at 50, 2.2 at 100. **Never make them in another order:** a painted mesh holds
-    its paint's place in a sheet handed out as first asked, so its numbers change with the order; and nothing of a city in the world is drawn before all of it is laid.
+  - **Laid in the order one sees it (#1818, #1820):** `LayingPieces` lists every piece of the city, `LayingOrder` says which is next for the eye as it is now (all within 60 m; then the
+    ground, the quay and one level of every tile, near and high ones first; then what else is seen from here; then the rest; what is behind the eye later), `LayingRound` hands the next 16 to workers and
+    lays what is made within `LayingPace` (2 ms a frame; `DarkMs`, 50, behind a dark screen; `AwaitedMs`, 33, in the city's own scene). All plain, with tests (`CityStandsSoonerTests`). **No piece may wait for
+    another:** the order changes with every jump and turn. A mesh's place in a table of colours is taken by `TintPlaces` from any thread and its colour painted later, so the picture does not depend on the order.
+  - **Packed on workers:** `KitPacked` joins a tile's skins into as few meshes as their light layers allow, a part a paint; `PackedDrawn` only copies them over. A new way of drawing a skin goes in both `KitDrawn` and `KitPacked`; the test holds them equal corner for corner.
+  - **Worked out ahead:** `LayingAhead` begins the sums when the island is made whole (5 km), before it is raised (3.2 km).
+  - **What stands in for it:** the skyline stays solid until the city is seen whole and shown (`SkylineHeld`, `FarShapes.Beside`'s `holds`), then fades over 2 s; from the water the city is shown all at once under it, among the houses tile by tile, each taking its house's far shape away. `-city-all-at-once`: as before.
+  - **Timed:** `node tools/measure/city/stands.mjs <build>` (a build), `dotnet run --project tools/city-stands -c Release -- <folder> 1 [switches]` from the repo's root (no Unity). `CITY what each kind took` says the drawing thread's cost by kind.
   - **Measured (PC build, 1920x1080, `measure/city/visit.mjs --sail-in`, three runs each unless said):** the lay's
     longest frame, before / after C78 alone / after C79: Mawas 2,505 to 2,581 ms (the buildings drawn) / 224 ms (the
     buildings drawn, one run) / the city's longest job 7.2 to 7.4 ms; Rik 2,402 to 2,425 ms (the market, paths and

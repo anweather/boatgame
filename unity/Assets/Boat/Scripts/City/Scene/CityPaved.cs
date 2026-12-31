@@ -36,33 +36,24 @@ public sealed class CityPaved
         root.gameObject.AddComponent<PavingKept>().Keep(material, stones);
     }
 
-    public void Draw(PavedStreets.Cut cut)
+    public MeshRenderer Draw(LayingPieces.PavedReady ready, CityJobs jobs)
     {
-        if (material == null) return;
-        int n = cut.corners.Count;
-        var at = new Vector3[n];
-        var normals = new Vector3[n];
-        List<Vector4> lies = new(n), way = new(n);
-        for (int k = 0; k < n; k++)
-        {
-            at[k] = cut.corners[k].at;
-            normals[k] = cut.corners[k].normal;
-            lies.Add(cut.corners[k].lies);
-            way.Add(cut.corners[k].way);
-        }
+        if (material == null) return null;
+        int n = ready.at.Length;
         var go = new GameObject("City ground, flags");
         go.transform.SetParent(root, false);
         var mesh = new Mesh { name = go.name, indexFormat = n > 65000 ? UnityEngine.Rendering.IndexFormat.UInt32 : UnityEngine.Rendering.IndexFormat.UInt16 };
-        mesh.SetVertices(at);
-        mesh.SetNormals(normals);
-        mesh.SetUVs(0, lies);
-        mesh.SetUVs(1, way);
-        mesh.SetTriangles(cut.triangles, 0);
+        mesh.SetVertices(ready.at);
+        mesh.SetNormals(ready.normals);
+        mesh.SetUVs(0, ready.lies);
+        mesh.SetUVs(1, ready.way);
+        mesh.SetTriangles(ready.cut.triangles, 0);
         mesh.RecalculateBounds();
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
         var r = go.AddComponent<MeshRenderer>();
         r.sharedMaterial = material;
         r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        go.AddComponent<MeshCollider>().sharedMesh = mesh;
+        jobs.Bake(go.AddComponent<MeshCollider>(), mesh);
+        return r;
     }
 }

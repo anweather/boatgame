@@ -867,6 +867,12 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         return null;
     }
 
+    public IslandPlan WholeOf(int worldSeed, int key)
+    {
+        var w = Of(worldSeed);
+        lock (w) return w.made.TryGetValue(key, out var plan) ? plan : null;
+    }
+
     public IslandSites SitesOf(int worldSeed, int key)
     {
         var w = Of(worldSeed);

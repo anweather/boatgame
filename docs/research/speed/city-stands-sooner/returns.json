@@ -1,0 +1,10 @@
+{
+ "brief": 665,
+ "branch": "perf/city-stands-sooner",
+ "ready": true,
+ "page": null,
+ "look": ["chalk-ship.png", "hulks-ship.png", "chalk-market.png"],
+ "wrong": ["never run in Unity: the drawing thread's times are reckoned", "the quay's walls are still one long piece", "-sail-in does not say on the screen that it waits"],
+ "next": ["node tools/measure/city/stands.mjs <build of 247deeda1> <this build> on the PC", "the quay's walls cut into pieces"],
+ "ask": null
+}

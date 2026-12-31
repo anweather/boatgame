@@ -42,40 +42,49 @@ public sealed class ShipsDrawn
 
     ShipsDrawn(CityJobs jobs, ShipsLaid laid, Transform root) => (this.jobs, this.laid, this.root) = (jobs, laid, CityHouses.Child(root, "Ships"));
 
-    public void Queue()
+    public void Queue(List<LayingPieces.Ship> ships)
     {
-        foreach (var l in laid.bodies) Body(l);
+        foreach (var s in ships) Body(s);
     }
 
-    void Body(ShipsLaid.Levels l)
+    void Body(LayingPieces.Ship s)
     {
+        var l = s.body;
         Transform at = null;
-        Renderer[] plain = null;
-        var whole = new List<Renderer>();
-        jobs.Add(0, l.Middle, CityScene.LayBuildings, () =>
+        Renderer[] plain = null, whole = null, all = null;
+        Transform At()
         {
+            if (at != null) return at;
             at = CityHouses.Child(root, l.body.name);
             (at.localPosition, at.localRotation) = (l.body.at, l.body.turn);
             Bodies.Add((l.body, at));
-            plain = CityHouses.One(KitDrawn.Paletted(at, CityHouses.PlainLevel, l.plain));
-            Levelled(at, l, null, null, plain);
-            l.plain.LetGo();
-        }, "a ship's plain shape");
-        jobs.Add(1, l.Middle, CityScene.LayBuildings, () =>
+            return at;
+        }
+        jobs.Add(s.plain, CityScene.LayBuildings, () =>
         {
-            var root = KitDrawn.Root(at, CityHouses.WholeLevel);
-            foreach (var skins in KitTogether.Shared(l.whole.skins))
-                if (EvenDrawn.Skins(root, CityHouses.WholeLevel, skins) is { } r) whole.Add(r);
-            if (Lit(at, l) is { } shining) whole.Add(shining);
-            var all = new List<Renderer>(whole);
-            foreach (var skins in KitTogether.Shared(l.rooms.skins))
-                if (EvenDrawn.Skins(root, "Rooms", skins) is { } r) all.Add(r);
-            Levelled(at, l, all.ToArray(), whole.ToArray(), plain);
-            l.whole.LetGo();
-            l.rooms.LetGo();
+            plain = Raised(At(), s.plain.packed);
+            Levelled(at, l, all, whole, plain);
+        });
+        jobs.Add(s.whole, CityScene.LayBuildings, () =>
+        {
+            var under = KitDrawn.Root(At(), CityHouses.WholeLevel);
+            var near = new List<Renderer>(Raised(under, s.whole.packed));
+            if (Lit(at, l) is { } shining) near.Add(shining);
+            whole = near.ToArray();
+            near.AddRange(Raised(under, s.rooms));
+            s.rooms = null;
+            all = near.ToArray();
+            Levelled(at, l, all, whole, plain);
             l.lit.LetGo();
-        }, "a ship whole");
-        if (l.solidTriangles.Length > 0) jobs.Add(2, l.Middle, CityScene.LayBuildings, () => Solid(at, l), "a ship's solid");
+        });
+        if (s.solid != null) jobs.Add(s.solid, CityScene.LayBuildings, () => Solid(At(), l));
+    }
+
+    Renderer[] Raised(Transform under, List<PackedMesh> packed)
+    {
+        var raised = packed.ConvertAll(m => (Renderer)PackedDrawn.Raise(under, m)).ToArray();
+        jobs.Fresh.AddRange(raised);
+        return raised;
     }
 
     static void Levelled(Transform at, ShipsLaid.Levels l, Renderer[] rooms, Renderer[] whole, Renderer[] plain)
@@ -104,6 +113,7 @@ public sealed class ShipsDrawn
         r.receiveShadows = false;
         r.enabled = burning;
         lit.Add(r);
+        jobs.Fresh.Add(r);
         return r;
     }
 

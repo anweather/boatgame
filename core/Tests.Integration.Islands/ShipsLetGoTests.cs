@@ -5,6 +5,8 @@ using UnityEngine;
 
 public class ShipsLetGoTests
 {
+    static LayingPiece Piece(LayingKind kind) => new(kind, Vector3.zero, 1f, 0f, 1f, "a ship");
+
     [Test]
     public void OnceDrawnAShipKeepsNoneOfItsShapes()
     {
@@ -17,7 +19,15 @@ public class ShipsLetGoTests
         var shapes = drawn.whole.skins.Concat(drawn.plain.skins).Concat(drawn.rooms.skins).Select(s => new System.WeakReference(s)).ToList();
         float off = laid.Off(new Vector2(drawn.Middle.x + 60f, drawn.Middle.z));
         Assert.Greater(shapes.Count, 10);
-        foreach (var m in new[] { drawn.whole, drawn.plain, drawn.rooms }) m.LetGo();
+        var ready = new LayingPieces.Ship { body = drawn, plain = Piece(LayingKind.Plain), whole = Piece(LayingKind.Whole) };
+        ready.Makes();
+        foreach (var p in new[] { ready.plain, ready.whole })
+        {
+            p.Make();
+            Assert.IsNull(p.failed);
+            Assert.IsNotEmpty(p.packed);
+        }
+        Assert.IsNotEmpty(ready.rooms);
         laid.LetMakingGo();
         for (int k = 0; k < 2; k++)
         {
