@@ -1885,7 +1885,7 @@ public sealed partial class BrokenCliffs
     public Vector3 LayerSlope(in Place inside, in Place outside, Vector3 hit, Vector3 way, float ground, in KeptHere spares, Seen seen)
     {
         if (inside.here.layer != outside.here.layer) return new Vector3(-layers.dipEast, 1f, -layers.dipNorth).normalized * (way.y < 0f ? -1f : 1f);
-        if (inside.joint.Any && outside.joint.Any && !inside.joint.Same(outside.joint) && (inside.joint.i != outside.joint.i || inside.joint.j != outside.joint.j)) return layers.JointWay(inside.joint, outside.joint, way);
+        if (inside.joint.Any && outside.joint.Any && !inside.joint.Same(outside.joint) && (!layers.Unlike || inside.joint.i != outside.joint.i || inside.joint.j != outside.joint.j)) return layers.JointWay(inside.joint, outside.joint, way);
         if (inside.joint.Any && layers.Whole && !(layers.Keeps(inside.here, inside.joint) < 1f && inside.joint.Same(outside.joint))) return new Vector3(0f, way.y < 0f ? -1f : 1f, 0f);
         const float E = 0.12f;
         var at = inside;
