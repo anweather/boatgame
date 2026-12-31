@@ -53,6 +53,7 @@ public sealed class TableCloth
         int k = (int)((quarter % moments.Length + moments.Length) % moments.Length);
         if (quarters[k] == quarter) return moments[k];
         quarters[k] = quarter;
+        using var exact = PlansAway.AtOnce();
         return moments[k] = WeatherAhead.At(seed, place, quarter * QuarterSeconds, pace, hourShift, latitude, systems);
     }
 

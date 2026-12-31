@@ -73,7 +73,7 @@ public sealed partial class IslandPlanting
         var print = WorkKept.Print("planted " + planted.biome, plan);
         print.Add(planted.seed);
         print.Near(planted.peak);
-        foreach (int many in new[] { n, solid.Count, planted.lines.Count, planted.rounds.Count, planted.built.Count, planted.trodden.Count, planted.streets.Count }) print.Add(many);
+        foreach (int many in new[] { n, solid.Count, planted.lines.Count, planted.rounds.Count, planted.built.Count, planted.trodden.Count, planted.streets.Count, planted.tors.Count }) print.Add(many);
         print.Near(planted.view ?? Vector2.zero);
         print.Near(planted.landing ?? Vector2.zero);
         foreach (var round in planted.rounds) print.Near(round.at);

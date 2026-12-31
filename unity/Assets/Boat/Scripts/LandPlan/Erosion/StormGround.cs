@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 
 // The ground along a stream's last stretch, its beach and the sea before its mouth, on half-metre cells, cut by a storm in whole steps of a minute (#1770). The rule is WaterCuts', over the soil only: the outside of a bend is dug and undermined until its bank falls, what is cut is carried down and laid on the inside of bends and off the mouth as a bar, a closed beach is dug through and the sea fills it again over some days. Bounded for good by Least: a metre in a bed, two and a half metres of a bank, a hand's depth elsewhere. Whole numbers only; a step hangs on nothing but the ground and how high the stream runs, so the same steps give the same ground everywhere.
-public sealed class StormGround
+public sealed partial class StormGround
 {
     public const int Cell = 128, Round = 14 * 256, MouthRound = 34 * 256, OutToSea = 24, BeachBack = 11;
     public const int DeepestBed = WaterCuts.One, DeepestBank = 640, DeepestSlope = WaterCuts.One / 10, Full = 256;
@@ -21,7 +21,7 @@ public sealed class StormGround
     public double cutAll, laidAll, seaAll;
     public int steps;
 
-    public StormGround(StreamBeds beds, int[] island, int which, int stretch, BankKept kept)
+    public StormGround(StreamBeds beds, int[] island, int which, int stretch, BankKept kept, DirtLaid dirt = null)
     {
         this.beds = beds;
         this.kept = kept;
@@ -72,6 +72,7 @@ public sealed class StormGround
         undermined = new int[many];
         Cells(nearest, closest, island);
         ground = (int[])start.Clone();
+        if (dirt != null) Left(dirt);
         starts = new int[stations + 1];
         listed = new int[many];
         List();
@@ -231,6 +232,7 @@ public sealed class StormGround
             double cut = Math.Min(Math.Floor(bites * (256.0 - held[i]) / 256.0), Math.Max(0.0, ground[i] - (double)least[i]));
             ground[i] -= (int)cut;
             load[k] += cut;
+            if (leaves != null) Loosened(i, i, cut, 0.0);
             cutAll += cut;
             if (held[i] >= 200 || out1 < -60.0) continue;
             for (int d = 0; d < 4; d++)
@@ -277,6 +279,7 @@ public sealed class StormGround
     {
         double lies = Math.Floor(falls * 0.45);
         ground[from] -= (int)falls;
+        if (leaves != null) Loosened(from, to, falls, lies);
         ground[to] += (int)lies;
         load[station[to]] += falls - lies;
         cutAll += falls - lies;
@@ -284,6 +287,11 @@ public sealed class StormGround
 
     void Carry(int high)
     {
+        if (leaves != null)
+        {
+            CarryEach(high);
+            return;
+        }
         double comes = 0.0;
         for (int k = 0; k <= mouth; k++)
         {
@@ -292,13 +300,13 @@ public sealed class StormGround
             double bears = Math.Floor(root[k] * (double)slope[k] * (high + 20.0) * 6.0);
             if (comes <= bears) continue;
             double lies = Math.Floor((comes - bears) / 6.0);
-            comes -= Lay(k, lies);
+            comes -= Lay(k, lies, -1);
         }
         seaAll += comes;
-        Bar(comes);
+        Bar(comes, -1);
     }
 
-    double Lay(int k, double lies)
+    double Lay(int k, double lies, int size)
     {
         double weights = 0.0, laid = 0.0;
         for (int pass = 0; pass < 2; pass++)
@@ -314,15 +322,16 @@ public sealed class StormGround
                     double here = Math.Min(Math.Min(Math.Floor(lies * weight / Math.Max(weights, 1.0)), Math.Floor(deep / 3.0)), 2600.0);
                     ground[i] += (int)here;
                     laid += here;
+                    if (size >= 0) leaves[size][i] += (int)here;
                 }
             }
         laidAll += laid;
         return laid;
     }
 
-    void Bar(double comes)
+    double Bar(double comes, int size)
     {
-        double weights = 0.0;
+        double weights = 0.0, laid = 0.0;
         for (int pass = 0; pass < 2; pass++)
             for (int n = starts[mouth + 1]; n < starts[stations]; n++)
             {
@@ -330,8 +339,15 @@ public sealed class StormGround
                 double weight = BarAt(i, out double most);
                 if (weight <= 0.0 || ground[i] >= most) continue;
                 if (pass == 0) weights += weight;
-                else ground[i] += (int)Math.Min(Math.Floor(comes * weight / Math.Max(weights, 1.0)), Math.Floor((most - ground[i]) / 5.0) + 1.0);
+                else
+                {
+                    int here = (int)Math.Min(Math.Floor(comes * weight / Math.Max(weights, 1.0)), Math.Floor((most - ground[i]) / 5.0) + 1.0);
+                    ground[i] += here;
+                    laid += here;
+                    if (size >= 0) leaves[size][i] += here;
+                }
             }
+        return laid;
     }
 
     double BarAt(int i, out double most)

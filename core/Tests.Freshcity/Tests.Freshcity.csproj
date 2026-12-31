@@ -4,6 +4,7 @@
   </PropertyGroup>
   <Import Project="../Tests.props" />
   <ItemGroup>
+    <Compile Include="../Tests.Landplan/DirtBudget.cs" Link="Tests/%(Filename)%(Extension)" />
     <BoatModule Include="freshcity;world;landplan;islandmaker;citykindfaces;materials;paths;kit" />
     <BoatModule Include="climate" Why="islandmaker's HomeVillageRuin.cs uses StormShape.cs" />
     <BoatModule Include="fire" Why="islandmaker's HomeParts.cs uses HearthFlames.cs" />

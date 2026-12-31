@@ -27,6 +27,8 @@ public static class CavesHere
 
     public static bool Awaited(Vector3 at) => awaited != null && awaited.Holds(at) && awaited.Water(at, out float level, out _) && Mathf.Abs(at.y - level) < OnItsWater;
 
+    public static bool Within(Vector3 at) => here != null && here.Holds(at) || awaited != null && awaited.Holds(at);
+
     public static ICaveHere At(Vector3 at) => here != null && here.Holds(at) ? here : null;
 
     public static bool Water(Vector3 at, out float level, out Vector3 flow)

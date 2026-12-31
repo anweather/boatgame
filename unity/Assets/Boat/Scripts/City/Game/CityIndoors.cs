@@ -84,6 +84,7 @@ public sealed class CityIndoors
     public readonly List<Doorway> doorways = new();
     public readonly List<Room> rooms = new();
     public readonly CityDoors rules;
+    public System.Func<DaySky> sky = () => null;
     public int matched, furnishedPieces, solidPieces;
     readonly Dictionary<int, (bool open, int under)> swung = new();
 
@@ -313,10 +314,10 @@ public sealed class CityIndoors
     {
         if (d.store) return new DoorNow(DoorState.Locked, LockSign.Bar);
         if (d.door == null || rules == null) return new DoorNow(DoorState.Shut, LockSign.CordOut);
-        return rules.At(d.door, day, hour);
+        return rules.At(d.door, day, hour, sky());
     }
 
-    public bool EmptyInn(Doorway d, int day, float hour) => d.door != null && rules != null && d.door.keeping == DoorKeeping.Inn && !rules.AnyoneIn(d.door, day, hour);
+    public bool EmptyInn(Doorway d, int day, float hour) => d.door != null && rules != null && d.door.keeping == DoorKeeping.Inn && !rules.AnyoneIn(d.door, day, hour, sky());
 
     public bool Open(int doorway, DoorNow under)
     {
@@ -346,6 +347,8 @@ public sealed class CityIndoors
     }
 
     public void Swung(int doorway, bool open, int under) => swung[doorway] = (open, under);
+
+    public void ForgetsSwings() => swung.Clear();
 
     public static bool TakesTold(int under, DoorNow now) => under == Code(now);
 

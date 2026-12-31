@@ -1,7 +1,7 @@
 using System.Globalization;
 using UnityEngine;
 
-// The frame watch (B504, a measurer; -frame-watch): every frame over SlowFrom seconds, or over the part of a second typed after the switch (-frame-watch 0.02), puts a FRAME SLOW line in the log with its length in seconds, what of ours cost most in it (Cost, the scopes named down to Fog.Plan and Calm.Plan when a plan is made on the main thread), the player loop's phases and the engine's markers in a development build (FramePhases), the world's clock, the collections since the frame before and the islands being made on workers then.
+// The frame watch (B504, a measurer; -frame-watch): every frame over SlowFrom seconds, or over the part of a second typed after the switch (-frame-watch 0.02), puts a FRAME SLOW line in the log with its length in seconds, what of ours cost most in it (Cost, the scopes named down to Fog.Plan and Calm.Plan when a plan is made on the main thread), the player loop's phases and the engine's markers in a development build (FramePhases), the world's clock, the collections since the frame before, the islands being made on workers then and the second since the start (by which tools/measure/play/stops.mjs puts it to a place).
 public class FrameWatch : MonoBehaviour
 {
     public const string Flag = "-frame-watch";
@@ -31,7 +31,7 @@ public class FrameWatch : MonoBehaviour
         collections = now;
         double seconds = FramePhases.Now.Ms / 1000.0;
         if (seconds <= slowFrom) return;
-        Debug.Log(string.Format(CultureInfo.InvariantCulture, "FRAME SLOW {0:0.00#} {1}{2} world={3:0.00} gc={4} making={5}",
-            seconds, FramePhases.Now.Said, FramePhases.Now.Marked, GameClock.World, gc, IslandPlan.Making));
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "FRAME SLOW {0:0.00#} {1}{2} world={3:0.00} gc={4} making={5} real={6:0.00}",
+            seconds, FramePhases.Now.Said, FramePhases.Now.Marked, GameClock.World, gc, IslandPlan.Making, GameClock.RealSeconds));
     }
 }

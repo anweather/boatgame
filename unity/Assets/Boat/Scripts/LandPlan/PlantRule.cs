@@ -23,7 +23,7 @@ public struct PlantPlace
 {
     public int seed;
     public Vector2 p;
-    public float height, slope, ashore, high, sheltered, exposed, hollow, wet, shade, wide, glade, bed, way, round, within, weather, heart, fromTop;
+    public float height, slope, ashore, high, sheltered, exposed, hollow, wet, shade, wide, glade, bed, way, round, within, weather, heart, fromTop, tor;
     public HomeShares home;
     public LivingHere living;
     public MadeLook look;

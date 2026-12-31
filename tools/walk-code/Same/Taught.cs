@@ -89,6 +89,10 @@ public static class Taught
         int tries = 0;
         var broken = new Lazy<int>(() => ++tries > 5 ? tries : throw new InvalidOperationException());
         all.Add(Throws(() => all.Add(broken.Value)) + Throws(() => all.Add(broken.Value)) * 10f + tries * 100f);
+        var own = new System.Threading.ThreadLocal<Dab>(() => new Dab { x = 2f });
+        own.Value.Steps();
+        all.Add(own.Value.x + (own.IsValueCreated ? 10f : 0f));
+        foreach (float v in new[] { 0f, -0f, 1.5f, -7.25f, 1e-40f, float.MaxValue }) all.Add(BitConverter.Int32BitsToSingle(BitConverter.SingleToInt32Bits(v) ^ 0x00400001) + (BitConverter.SingleToInt32Bits(v) >> 20));
         var sums = new float[9];
         Parallel.For(2, 7, i => sums[i] = i * 0.3f);
         foreach (float v in sums) all.Add(v);

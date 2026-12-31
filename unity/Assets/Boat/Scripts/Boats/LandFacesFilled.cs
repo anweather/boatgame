@@ -13,7 +13,7 @@ public static class LandFacesFilled
     sealed class BoatsFace : ILandBoats
     {
         public IReadOnlyList<ILandBoat> All => Every<Boat>.All;
-        public bool BellBrings() => OwnRafts.Instance != null && OwnRafts.Instance.Strike() != null;
+        public bool BellBrings(int player) => OwnRafts.Instance != null && OwnRafts.Instance.Strike(OwnRafts.KeyOf(player)) != null;
         public void DrawTheLamp(Transform lamp) => FoundLampLight.Draw(lamp);
         public Vector3? LampHangsAt(ILandBoat boat) => boat is Boat b && RaftMadeShown.WaitsForALamp(b) ? RaftMade.LampAt : null;
     }

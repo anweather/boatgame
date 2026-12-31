@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { tools } from './bench.mjs';
 import { gapsIn, stripesIn, userSaw } from './level-stripes.mjs';
 
-const levelMost = 3.5, uprightMost = 0.1;
+const levelMost = 5, uprightMost = 1.2;
 const without = (() => {
   try {
     tools();

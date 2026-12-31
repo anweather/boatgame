@@ -202,6 +202,18 @@ public sealed class ShadeCells
         }
     }
 
+    public static List<SunMeets.Part> Whole(IReadOnlyList<Cell> cells)
+    {
+        var parts = new List<SunMeets.Part>(cells.Count * 2);
+        for (int c = 0; c < cells.Count; c++)
+        {
+            var shape = cells[c].shapes[0];
+            parts.Add(new SunMeets.Part(shape.at, shape.ways, shape.tris, c));
+            parts.Add(new SunMeets.Part(shape.at, shape.ways, shape.sheets, c));
+        }
+        return parts;
+    }
+
     static float Thickness(List<Vector3> at, int[] tris)
     {
         float volume = 0f, area = 0f;

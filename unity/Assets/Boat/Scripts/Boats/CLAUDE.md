@@ -27,6 +27,11 @@ The boats' plain plans (`BoatDesign`, `HullPlan`, `HullShape`, `HullWater`, `Fin
 - **Gotchas:** the boats set the physics step by `GameClock.PhysicsStep` (the analyzers refuse Unity's `Time` here); code
   above that casts an `ILandBoat` back to `Boat` (`PauseMenu`, `NetSaveBoatsTest`) is fine, the boats never cast up.
 
+## Somebody seated in a dugout (`Seated/`, brief 583)
+
+- `FisherBody` lays one of the game's people (`SeaFolk`, from `Resources/Sea fisher.bytes`) on a dugout's thwart with a line over the side and a staff with a lamp, by the villages' acts, as corners in the boat's metres; `SeatedNow` is what they do at a moment. Plain sums, laid on a worker.
+  `../Crossing/` says when and draws it (the fisher at anchor, `-sea-on-the-way`). It is here and not there because this module already uses the people. Tests: `SeaRocksTests` (`core/Tests.Crossing`).
+
 ## The crew's face (R10, D22)
 
 The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `Hurry`, `Rest`, `ThirdPerson`,
@@ -814,12 +819,13 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
 - **The berth and the bell at the village dock (B255, replacing B215's two moored rafts and the debug panel's
   "a raft of my own"):** a bell hangs on a post at the dock head's end (`DockBell`, built by `Village.Bell` from the
   kit's parts). Struck with an empty hand (look at it, close a hand: the ring shows on it) while the berth beside the
-  head is empty (`OwnRafts.AtBerth`: no boat within `OwnRaftPlan.BerthTaken`, 3 m, of it), the first spare no one
-  owns comes alongside, tied to the head's corner post and resting (`OwnRafts.Strike`, the berth is
+  head is empty (`OwnRafts.AtBerth`: no boat within `OwnRaftPlan.BerthTaken`, 3 m, of it), the raft of whoever struck it, from wherever
+  it was left with nobody aboard, or for one who has none the first spare no one owns (`OwnRaftBook.BroughtTo`, never another's) comes alongside, tied to the head's corner post and resting (`OwnRafts.Strike`, the berth is
   `OwnRaftPlan.Moorings(...)[OwnRaftPlan.Berth]`, "OWN RAFT n brought to the berth"); while one lies there the bell
   sounds flat and nothing comes. A crew member's stroke goes to the host (`NetWorld.StrikeRpc`); every machine hears
   it (`NetWorld.BellRungRpc`, "BELL rung" or "BELL flat"). Untied with someone aboard by a player who owns none, it
-  becomes theirs (`OwnRafts.Update`, "OWN RAFT n cast off from the berth"), and the berth is free for another. The
+  becomes theirs (`OwnRafts.Update`, "OWN RAFT n cast off from the berth"), and the berth is free for another. Whose
+  each is the host tells everybody (`NetWorld.raftOwners`, `OwnRaftBook.Text`), so a friend's machine has it when the host is gone. The
   scene has five spares (`OwnRaftsPart.OwnRaftsInScene`). Every laid spare is saved, owned or not (an unowned one with owner ""). `OwnRafts.Ask` still gives
   a player their own (the `own` and `dock` tests). `tools/measure/boats/bell.mjs [--film <folder>]`.
   **In fog (B67, the user, 2026-11-25: home is found in fog by the bell):** while fog lies over the bell

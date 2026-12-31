@@ -45,6 +45,63 @@ public sealed class IslandRecipe
     public float face, brow, foot;
     public bool body;
     public float bays = 1f;
+    public int Years { get; set; }
+    public float coast { get; set; }
+    public bool aged { get; set; }
+    public bool brooks { get; set; }
+    public SiteGrant Granted { get; set; }
+    [System.NonSerialized] OldLand old;
+    [System.NonSerialized] YoungLand first;
+    [System.NonSerialized] OldShore oldShore;
+
+    public OldShore OldShore()
+    {
+        if (!aged) return null;
+        lock (this) return oldShore ??= new OldShore(this);
+    }
+
+    public YoungLand First
+    {
+        get => first;
+        set => first = value;
+    }
+
+    public OldLand Old()
+    {
+        if (Years == 0) return null;
+        if (first == null) throw new System.InvalidOperationException("an old island is made by IslandMaker.Fitted, which first looks at its young land (YoungLand.Know)");
+        lock (this) return old ??= new OldLand(this, first);
+    }
+
+    public void LetOldGo() => old = null;
+
+    public void Aged()
+    {
+        Years = OldLandKind.YearsOf(this);
+        coast = Years > 0 && form != Landform.Valleys ? OldLandKind.Of(biome).coast : 0f;
+        aged = Years > 0;
+        brooks = aged && IslandWorld.Current.RiversToFollow;
+    }
+
+    public void NeverAged()
+    {
+        aged = brooks = false;
+        Years = 0;
+        coast = 0f;
+    }
+
+    public const float HeadlandDeep = 220f, HeadlandDeepOfSize = 0.5f, HeadlandLevel = 0.35f, HeadlandFace = 26f, HeadlandSpread = 9f, CoveAcrossOfRadius = 0.42f, CoveAcrossLeast = 55f, CoveAcrossMost = 230f, CoveOut = 0.5f, CoveFrom = 0.08f, CoveWhole = 0.7f;
+
+    public const int HeadlandTaps = 4;
+
+    public float CoveAcross => Mathf.Clamp(radius * CoveAcrossOfRadius, CoveAcrossLeast, CoveAcrossMost);
+
+    public bool Folded => body && foot > 0f;
+
+    public void Fold(bool folds)
+    {
+        if (body) foot = folds ? 1f : 0f;
+    }
 
     public static IslandRecipe Of(Biome biome, int seed, IslandScale scale = IslandScale.Unset)
     {
@@ -187,7 +244,29 @@ public sealed class IslandRecipe
         return r;
     }
 
-    public IslandRecipe Copied() => (IslandRecipe)MemberwiseClone();
+    public IslandRecipe Copied()
+    {
+        var r = (IslandRecipe)MemberwiseClone();
+        (r.old, r.first, r.oldShore) = (null, null, null);
+        return r;
+    }
+
+    public IslandRecipe Young()
+    {
+        if (Years == 0) return this;
+        var r = Copied();
+        r.oldShore = OldShore();
+        r.Years = 0;
+        return r;
+    }
+
+    public IslandRecipe NeverWorn()
+    {
+        if (!aged) return this;
+        var r = Copied();
+        r.NeverAged();
+        return r;
+    }
 
     public IslandRecipe WithBeachesInBays()
     {

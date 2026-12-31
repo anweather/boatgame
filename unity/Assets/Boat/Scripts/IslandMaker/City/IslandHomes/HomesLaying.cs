@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// What stands between the houses of a farmstead, a hamlet or a small village, as a people's hand lays it piece by piece (HomesHand.Lay): each piece a building kit recipe put where it is asked for (Put) or at the nearest spot that is clear of houses, doors, beds, paths and what is laid already (Loose), so nothing runs through anything whatever the island.
+// What stands between the houses of a farmstead, a hamlet or a small village, as a people's hand lays it piece by piece (HomesHand.Lay): each piece a building kit recipe put where it is asked for (Put) or at the nearest spot that is clear of houses, doors, beds, paths and what is laid already (Loose), so nothing runs through anything whatever the island; a bench only where both who sit on it have the ground under them and before them (SitsLevel).
 public sealed class HomesLaying
 {
     public readonly HomesLaid laid;
@@ -50,6 +50,18 @@ public sealed class HomesLaying
         return r;
     }
 
+    public const float SeatOff = 0.5f, FeetBefore = 0.5f, SeatsLevel = 0.3f;
+
+    bool SitsLevel(Vector2 at, float turn)
+    {
+        Vector2 along = IslandShape.Compass(turn + 90f), ahead = -IslandShape.Compass(turn);
+        float middle = High(at);
+        foreach (float side in new[] { -SeatOff, SeatOff })
+            foreach (float before in new[] { 0f, FeetBefore })
+                if (Mathf.Abs(High(at + along * side + ahead * before) - middle) > SeatsLevel) return false;
+        return true;
+    }
+
     public static readonly string[] Beasts = { "a goose", "a sheep", "a goat", "a snail", "a flamingo", "a duck" };
 
     public static bool BeastsGoAbout;
@@ -60,7 +72,7 @@ public sealed class HomesLaying
         {
             float a = k * 2.399f, off = k == 0 ? 0f : 0.42f * Mathf.Sqrt(k) * (0.7f + reach * 0.5f);
             var p = at + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * off;
-            if (!Free(p, reach, besideWays, least)) continue;
+            if (!Free(p, reach, besideWays, least) || type == HomesFolk.Bench && !SitsLevel(p, turn)) continue;
             taken.Add((p, reach * 0.85f, type, turn));
             if (!BeastsGoAbout || Array.IndexOf(Beasts, type) < 0) Put(type, p, turn, make, near: near);
             return true;

@@ -49,6 +49,7 @@ public sealed class TalkStreet
     public int rank;
     public float half = 3f;
     public readonly List<Vector2> points = new();
+    public readonly List<float> heights = new();
 
     public string TalkSaid => name ?? word;
 
@@ -129,6 +130,7 @@ public sealed class TalkTown
     public readonly List<TalkSpot> spots = new();
     public readonly List<TalkStreet> streets = new();
     public readonly List<TalkHome> homes = new();
+    public readonly List<(Vector2 at, float y)> floors = new();
     public readonly List<TalkNeighbour> neighbours = new();
     public readonly Dictionary<int, string> names = new();
     public TownGround ground;

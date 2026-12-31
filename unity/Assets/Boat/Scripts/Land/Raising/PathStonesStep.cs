@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 public sealed partial class PathStonesStep : RaisingStep
 {
@@ -18,10 +19,17 @@ public sealed partial class PathStonesStep : RaisingStep
         public MeshFilter filter;
         public Mesh[] meshes;
         public int level;
+        public List<MeshRenderer> shade;
 
         public void Drop()
         {
             foreach (var mesh in meshes) RaisedIsland.Destroy(mesh);
+            foreach (var one in shade)
+            {
+                if (one == null) continue;
+                RaisedIsland.Destroy(one.GetComponent<MeshFilter>().sharedMesh);
+                RaisedIsland.Destroy(one.gameObject);
+            }
             if (drawn != null) RaisedIsland.Destroy(drawn.gameObject);
         }
     }
@@ -54,12 +62,33 @@ public sealed partial class PathStonesStep : RaisingStep
             }
             var meshes = MeshesOf(piece);
             var drawn = RaisedIsland.Part(island.root.transform, "Path stones", meshes[0], island.owner.material);
+            drawn.shadowCastingMode = ShadowCastingMode.Off;
             g.drawn.Add(drawn);
             island.near.Add(drawn);
             shown.Add(piece.square, drawn, meshes);
+            foreach (var one in Thrown(island, piece))
+            {
+                island.near.Add(one);
+                shown.Throws(one);
+            }
             piece.square.levels.Clear();
         }
         g.pieces = null;
+    }
+
+    static List<MeshRenderer> Thrown(RaisedIsland island, Piece piece)
+    {
+        var thrown = piece.shade.ConvertAll(one =>
+        {
+            var mesh = RaisedIsland.MakeMesh("Path stones' shade", one.verts, one.normals, one.colors, one.tris);
+            mesh.RecalculateBounds();
+            mesh.UploadMeshData(true);
+            var drawn = RaisedIsland.Part(island.root.transform, "Path stones' shade", mesh, island.owner.material);
+            drawn.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+            return drawn;
+        });
+        piece.shade.Clear();
+        return thrown;
     }
 
     static Mesh[] MeshesOf(Piece piece)
@@ -105,6 +134,8 @@ public sealed partial class PathStonesStep : RaisingStep
     {
         var near = new Near { square = piece.square, meshes = MeshesOf(piece) };
         near.drawn = RaisedIsland.Part(island.root.transform, "Path stones", near.meshes[0], island.owner.material);
+        near.drawn.shadowCastingMode = ShadowCastingMode.Off;
+        near.shade = Thrown(island, piece);
         near.filter = near.drawn.GetComponent<MeshFilter>();
         var block = new MaterialPropertyBlock();
         near.drawn.SetPropertyBlock(island.Shading);
@@ -125,7 +156,9 @@ public sealed partial class PathStonesStep : RaisingStep
         {
             int level = near.square.At(near.square.Away(from), near.level);
             if (level != near.level) near.filter.sharedMesh = near.meshes[near.level = level];
-            if (near.drawn.forceRenderingOff == island.shown) near.drawn.forceRenderingOff = !island.shown;
+            if (near.drawn.forceRenderingOff != island.shown) continue;
+            near.drawn.forceRenderingOff = !island.shown;
+            foreach (var one in near.shade) one.forceRenderingOff = !island.shown;
         }
     }
 

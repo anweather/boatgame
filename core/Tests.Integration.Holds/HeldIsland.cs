@@ -1,0 +1,131 @@
+// An island as the game raises it, asked whether any place on it holds a player (brief 601): its drawn ground, its broken rock as hard as it is close by, its loose rocks, the stones, wood and planks of its rivers and brooks, a gorge's bridge, the farmsteads and small villages on it, and the water of each.
+using System.Collections.Generic;
+using System.Linq;
+using UnityEngine;
+
+public static class HeldIsland
+{
+    public static RaisedIsland Raised(IslandPlan plan, int world)
+    {
+        var island = new RaisedIsland(plan, world);
+        IslandPlan.MakingBegins();
+        try { RaisingStep.MakeAll(island, () => 0.0); }
+        finally { IslandPlan.MakingEnds(); }
+        (island.Of<BrokenCliffsStep.Made>().rock as ILooksAgain)?.LookAgain();
+        MadeWhole.Fill(island);
+        return island;
+    }
+
+    public static HeldPlaces.Asked Asked(RaisedIsland island, string name, float cell)
+    {
+        var plan = island.plan;
+        int n = island.n;
+        float step = island.step, half = plan.half;
+        var rock = island.Of<BrokenCliffsStep.Made>().rock;
+        var patches = island.Of<GroundOpeningsStep.Made>().patches;
+        var a = new HeldPlaces.Asked { name = name, cell = cell, lo = Vector2.one * -half, hi = Vector2.one * half };
+        a.ground = (x, z) =>
+        {
+            int i = Mathf.Clamp(Mathf.FloorToInt((x + half) / step), 0, n - 2), j = Mathf.Clamp(Mathf.FloorToInt((z + half) / step), 0, n - 2);
+            if (rock != null && rock.Hole(i, j) || patches != null && patches.Exists(p => p.Holds(i, j))) return float.NaN;
+            return BeachPlants.GroundAt(island.heights, n, step, half, new Vector2(x, z));
+        };
+        Land(a, island);
+        if (patches != null) foreach (var p in patches) a.solids.Add(Of("opening " + p.name, p.verts, p.tris));
+        if (rock != null) Rock(a, rock);
+        if (island.Of<RocksStep.Made>().rocks is { tris: not null } loose) a.solids.Add(Of("loose rock", loose.verts, loose.tris));
+        if (island.Of<CliffRockStep.Made>().midPieces is { } pieces) foreach (var p in pieces) if (p != null) a.solids.Add(Of("forest cliff", p.verts, p.tris));
+        foreach (var s in island.Of<CayStep.Made>().solids) Box(a, s.what, s.at, s.size, s.turn);
+        if (Homes(plan.made) is { } homes)
+            foreach (var laid in homes.places)
+                foreach (var b in PlaceSolids.Of(laid.Plan(), homes.HeightHere)) Box(a, $"{laid.home.name}'s {b.what}", b.middle + new Vector3(homes.corner.x, 0f, homes.corner.y), b.size, b.turn);
+        var waters = new List<System.Func<Vector3, float>>();
+        if (island.Of<RiverRaisingStep.Made>().land is { } river)
+        {
+            var made = new RiverMade(river, Color.black);
+            foreach (var lot in made.lots)
+            {
+                var piece = RiverPieces.Made(made.things, lot, RiverKey.Solid);
+                a.solids.Add(Of("river stone or wood", piece.at, piece.tris));
+            }
+            waters.Add(at => RiverWading.At(river, at, out float level, out _) ? level : HeldPlaces.Dry);
+        }
+        if (island.Of<BrookRaisingStep.Made>().land is { } brooks)
+        {
+            var made = new BrookMade(brooks, Color.black, Color.black);
+            foreach (var s in made.stretches) a.solids.Add(Of("brook stone or plank", s.far.at, s.far.tris));
+        }
+        if (island.Of<GorgeRaisingStep.Made>() is { rock: { } gorge } g)
+        {
+            waters.Add(at => GorgeWading.At(gorge, at, out float level, out _) ? level : HeldPlaces.Dry);
+            var bridge = g.things.bridge;
+            for (int k = 0; k < bridge.planks; k++)
+            {
+                float along = (k + 0.5f) * RopeBridge.PlankEvery;
+                if (!bridge.Holds(along, 0f)) continue;
+                Vector3 middle = bridge.Place(along, 0f, 0f), ahead = bridge.Place(along + 0.1f, 0f, 0f) - middle, up = bridge.Place(along, 0f, 0.1f) - middle;
+                Box(a, "rope bridge", middle, new Vector3(0.9f, 0.06f, RopeBridge.PlankEvery * 1.2f), Quaternion.LookRotation(ahead, up));
+            }
+        }
+        a.water = (x, z) =>
+        {
+            float most = 0f, high = float.NaN;
+            foreach (var w in waters)
+            {
+                if (float.IsNaN(high)) high = rock != null && rock.InHole(x, z) ? rock.TopAt(x, z) : a.ground(x, z);
+                most = Mathf.Max(most, w(new Vector3(x, high, z)));
+            }
+            return most;
+        };
+        return a;
+    }
+
+    static HomesLand Homes(IMadeGround made) => made switch { HomesLand homes => homes, RiverGround river => Homes(river.before), BrookGround brook => Homes(brook.before), _ => null };
+
+    const float Shallows = -2f, Round = 12f;
+
+    static void Land(HeldPlaces.Asked a, RaisedIsland island)
+    {
+        Vector2 lo = Vector2.one * float.MaxValue, hi = -lo;
+        for (int k = 0; k < island.heights.Length; k++)
+        {
+            if (island.heights[k] < Shallows) continue;
+            var p = new Vector2(k % island.n, k / island.n) * island.step - Vector2.one * island.plan.half;
+            (lo, hi) = (Vector2.Min(lo, p), Vector2.Max(hi, p));
+        }
+        (a.lo, a.hi) = (Vector2.Max(a.lo, lo - Vector2.one * Round), Vector2.Min(a.hi, hi + Vector2.one * Round));
+    }
+
+    public static void Rock(HeldPlaces.Asked a, IBrokenRock rock)
+    {
+        var keys = new List<CliffKey>();
+        for (int level = CliffKey.Near; level >= 0 && keys.Count == 0; level--) keys.AddRange(rock.Chunks.At(level));
+        var solids = new HeldPlaces.Solid[keys.Count];
+        System.Threading.Tasks.Parallel.For(0, keys.Count, k =>
+        {
+            rock.Piece(keys[k], out var solid);
+            if (solid == null || solid.Empty && solid.stones.Count == 0) return;
+            var at = new List<Vector3>(solid.at);
+            var tris = new List<int>(solid.tris);
+            foreach (var stone in solid.stones) CliffSolid.Lay(stone, at, tris);
+            solids[k] = Of("rock", at, tris);
+        });
+        a.solids.AddRange(solids.Where(s => s != null));
+        foreach (var (_, solid) in rock.Standing()) if (!solid.Empty) a.solids.Add(Of("standing rock", solid.at, solid.tris));
+        foreach (var s in a.solids.Where(s => s.name is "rock" or "standing rock").ToList()) s.name = "rock";
+    }
+
+    public static HeldPlaces.Solid Of(string name, IReadOnlyList<Vector3> at, IReadOnlyList<int> tris)
+    {
+        var s = new HeldPlaces.Solid(name);
+        s.Mesh(at, tris);
+        return s;
+    }
+
+    public static void Box(HeldPlaces.Asked a, string what, Vector3 middle, Vector3 size, Quaternion turn)
+    {
+        var s = new HeldPlaces.Solid(what);
+        s.Box(middle, size, turn);
+        a.solids.Add(s);
+    }
+}

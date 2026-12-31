@@ -36,7 +36,7 @@ static const float GreysMirrored = 0.85, GreysWater = 0.55;
 static const half3 FlashTint = half3(0.72, 0.82, 1.0);
 static const float FlashNear = 2200.0, FlashSpreads = 0.3, FlashMirrored = 1.3;
 static const float WavesSeen = 0.85, WavesSeenBright = 1.15;
-static const float MirrorSoft = 0.45, MirrorDark = 0.75, MirrorDarkSmooth = 0.15, LineDark = 0.62, SheenMost = 0.8, SheenFrom = 3.0, SheenWhole = 60.0, MirrorLowest = 0.02;
+static const float MirrorSoft = 0.45, MirrorDark = 0.75, MirrorDarkSmooth = 0.15, LineDark = 0.62, SheenMost = 0.8, SheenFrom = 3.0, SheenWhole = 60.0, MirrorLowest = 0.02, LineLeast = 0.003;
 
 float StormSkyLeft(float2 xz)
 {
@@ -103,7 +103,7 @@ void StormDrops(float2 xz, float seenFrom, inout StormSea s)
     }
 }
 
-StormSea StormSeaAt(float3 p, float3 sun, float rains, float seenFrom)
+StormSea StormAtCorner(float3 p, float3 sun)
 {
     StormSea s = NoStorm();
     [branch] if (_SeaStorm.x > 0.0)
@@ -114,9 +114,35 @@ StormSea StormSeaAt(float3 p, float3 sun, float rains, float seenFrom)
         s.skyLeft = clamp(skyThere / StormSkyLeft(eye), 0.1, 5.0);
         s.shut = saturate(max(1.0 - sunThere, (1.0 - skyThere) * 1.7 - 0.05));
         StormBlows(p.xz, s);
+        s.through = StormRainBetween(eye, p.xz);
+    }
+    return s;
+}
+
+StormSea StormSeaHere(float4 lit, float4 blown, float shut, float spacing, float3 p, float3 sun, float rains, float seenFrom)
+{
+    StormSea s = NoStorm();
+    [branch] if (_SeaStorm.x > 0.0)
+    {
+        float own = SeaDotsOwn(spacing, GustCornersTo, GustDotsFrom);
+        [branch] if (own > 0.0)
+        {
+            StormSea at = StormAtCorner(p, sun);
+            lit = lerp(lit, float4(at.sunLeft, at.skyLeft, at.level, at.front), own);
+            blown = lerp(blown, float4(at.line_, at.rough, at.caps, at.through), own);
+            shut = lerp(shut, at.shut, own);
+        }
+        s.sunLeft = lit.x;
+        s.skyLeft = lit.y;
+        s.level = lit.z;
+        s.front = lit.w;
+        s.line_ = blown.x;
+        s.rough = blown.y;
+        s.caps = blown.z;
+        s.through = blown.w;
+        s.shut = shut;
         s.rain = smoothstep(RainFrom, RainWhole, rains);
         s.calmed = 1.0 - RainStills * s.rain;
-        s.through = StormRainBetween(eye, p.xz);
         StormDrops(p.xz, seenFrom, s);
     }
     return s;
@@ -156,30 +182,35 @@ float StormRaised(float was, float storms)
 
 float StormShaded(float cloud, StormSea s)
 {
+    [branch] if (_SeaStorm.x <= 0.0) return cloud;
     return min(cloud, s.sunLeft / max(_CloudShadowHere, 0.1));
 }
 
 half3 StormInWater(half3 sky, float met, float lit, StormSea s)
 {
+    [branch] if (_SeaStorm.x <= 0.0) return sky;
     sky = lerp(sky, dot(sky, StormGreys) * StormSlate, GreysMirrored * met * BlueUp);
     return sky * (1.0 - lerp(MirrorDarkSmooth, MirrorDark, s.front) * met * (1.0 - saturate(_StormMurk))) + FlashTint * (FlashMirrored * lit);
 }
 
 half3 StormFoot(half3 color, float3 p, StormSea s, half3 light, float turned)
 {
+    [branch] if (_SeaStorm.x <= 0.0) return color;
     float away = length(p.xz - _WorldSpaceCameraPos.xz);
     float foot = s.rain * smoothstep(0.0, RainFootWithin, away) * (1.0 - saturate(_StormMurk));
-    half3 atTheLine = FarHaze(p - _WorldSpaceCameraPos);
+    float sheen = SheenMost * pow(saturate(turned), 4.0) * s.shut * (1.0 - s.rough) * smoothstep(SheenFrom, SheenWhole, away) * (1.0 - saturate(_StormMurk));
+    float waves = (_SeaStorm.x > 0.0 ? saturate(_StormMurk) : 0.0) * WavesSeen * turned * turned;
+    half3 atTheLine = 0.0;
+    [branch] if (max(max(sheen, waves), 1.0 - s.through) > LineLeast) atTheLine = FarHaze(p - _WorldSpaceCameraPos);
+    else sheen = waves = 0.0;
     color = lerp(color, dot(color, StormGreys) * StormSlate, GreysWater * s.shut);
     color = lerp(color, light * s.skyLeft, RainFootPale * foot);
-    color = lerp(color, atTheLine, SheenMost * pow(saturate(turned), 4.0) * s.shut * (1.0 - s.rough) * smoothstep(SheenFrom, SheenWhole, away) * (1.0 - saturate(_StormMurk)));
+    color = lerp(color, atTheLine, sheen);
     color = lerp(color * (1.0 - LineDark * s.line_), light, 0.55 * s.crown);
-    color = lerp(color, max(color, atTheLine * WavesSeenBright), (_SeaStorm.x > 0.0 ? saturate(_StormMurk) : 0.0) * WavesSeen * turned * turned);
+    color = lerp(color, max(color, atTheLine * WavesSeenBright), waves);
     return lerp(atTheLine, color, (half)s.through);
 }
 #else
-StormSea StormSeaAt(float3 p, float3 sun, float rains, float seenFrom) { return NoStorm(); }
-
 float3 StormMirrored(float3 p, float3 way, out float met, out float lit)
 {
     met = lit = 0.0;

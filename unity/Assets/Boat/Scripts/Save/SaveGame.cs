@@ -5,7 +5,7 @@ using UnityEngine;
 [System.Serializable]
 public class SaveGame
 {
-    public const int Version = 48;
+    public const int Version = 54;
     public const string Newer = "This save is from a newer Boat. Start Boat again to update.";
     public const string WillNotRead = "Your save could not be read";
     public const string NothingSaved = "Nothing saved yet.";
@@ -115,6 +115,8 @@ public class SaveGame
     public bool firstDayWaits;
     public string wings = "";
     public string between = "";
+    public string bridges = "";
+    public string seaLion = "", hens = "", along = "", lastBoat = "", nightWaits = "", wall = "";
 
     [System.Serializable]
     public class Beginning
@@ -185,6 +187,8 @@ public class SaveGame
     public bool TimberSaved => version >= 11;
 
     public bool PolesSaved => version >= 35;
+
+    public bool LampSaved => version >= 47;
 
     public bool BoatsSaved => version >= 19;
 
@@ -285,18 +289,21 @@ public class SaveGame
         ruin ??= "";
         wings ??= "";
         between ??= "";
+        (seaLion, hens, along, lastBoat, nightWaits, wall) = (seaLion ?? "", hens ?? "", along ?? "", lastBoat ?? "", nightWaits ?? "", wall ?? "");
         shores ??= "";
         farTowns ??= "";
         railPegs ??= "";
+        bridges ??= "";
         foreach (var c in crew) c.boat ??= "";
         foreach (var l in loose) l.boat ??= "";
+        foreach (var l in loose) l.takenUp ??= "";
         if (version < 7) loomSince = world;
         weather ??= new List<PaceRecord.Named>();
         if (version < 8) weather.AddRange(PaceRecord.NamedIn(PaceRecord.Inside(json, "pace")));
         return this;
     }
 
-    public static string WithNoSong(string json) => System.Text.RegularExpressions.Regex.Replace(json, ",\\s*\"(song|newHome|carried|shores|farTowns|railPegs|wings|between)\":\\s*\"\"", "");
+    public static string WithNoSong(string json) => System.Text.RegularExpressions.Regex.Replace(json, ",\\s*\"(song|newHome|carried|shores|farTowns|railPegs|bridges|wings|between|seaLion|hens|along|lastBoat|nightWaits|wall|takenUp)\":\\s*\"\"", "");
 
     public static string WithNoRuin(string json) => System.Text.RegularExpressions.Regex.Replace(json, ",\\s*\"ruin\":\\s*\"\"", "");
 

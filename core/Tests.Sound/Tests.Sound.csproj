@@ -6,6 +6,9 @@
   <ItemGroup>
     <BoatModule Include="sound;world;landplan" />
     <BoatModule Include="faces" />
+    <BoatModule Include="boats" Why="crossing's FisherAtNight.cs uses SeatedNow.cs" />
+    <BoatModule Include="save" Why="boats's ChafedLines.cs uses ChafeSaved.cs" />
+    <BoatModule Include="people" Why="boats's FisherBody.cs uses PersonActs.cs" />
     <BoatModule Include="crossing" Why="the test file HereRecipesTests.cs uses AfloatHeard.cs" />
     <BoatModule Include="life" />
     <BoatModule Include="land" />
@@ -38,5 +41,6 @@
     <BoatModule Include="sky" />
     <BoatModule Include="planfaces" Why="the islands' plan handed to the far view's and the sky's faces as the game loads (PlanFacesFilled.cs, R40)" />
     <BoatModule Include="dark" Why="landplan's GorgeDark.cs uses LaidLight.cs" />
+    <BoatModule Include="castleisle" Why="every name the castle island asks for is held to a recipe (#1823)" />
   </ItemGroup>
 </Project>

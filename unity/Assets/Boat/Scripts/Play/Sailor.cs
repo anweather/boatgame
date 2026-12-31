@@ -311,6 +311,7 @@ public partial class Sailor : MonoBehaviour, IHere, ICrewMember, ILandCrew, IBoa
     public Vector3? LooseAt { get; set; }
 
     public int PurseHand { get; set; } = -1;
+    public int BowlHand { get; set; } = -1;
     public bool PurseReach { get; set; }
 
     bool AtPurse(int hand) => PurseReach || PurseHand == hand;

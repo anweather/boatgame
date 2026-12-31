@@ -75,7 +75,7 @@ public class LivingCityTests
     {
         var (was, now, _) = Of(seed);
         float Steepest(FreshWay w) => Enumerable.Range(1, w.line.Count - 1).Max(k => Mathf.Abs(w.line[k].y - w.line[k - 1].y) / (w.Flat(k) - w.Flat(k - 1)).magnitude);
-        foreach (var w in now.ways.all.Where(w => w.why.EndsWith(MainWays.Beaten)))
+        foreach (var w in now.ways.all.Where(w => w.beaten))
             if (was.ways.all.Find(o => o.name == w.name) is { } plain) Assert.That(Steepest(w), Is.LessThan(Steepest(plain) + 0.06f), w.name);
     }
 

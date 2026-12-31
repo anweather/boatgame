@@ -486,8 +486,8 @@ public static class GiantLandingTown
         switch (o.name)
         {
             case "the Lap":
-                at(On(190f, 3.4f), turn + 90f, 1.6f, GiantLandingYards.Swing);
-                at(On(35f, 3.7f), turn, 2f, GiantLandingYards.Bouncing);
+                at(On(190f, 3.4f), turn + 90f, 1.6f, (s, low) => GiantLandingYards.Swing(s, low));
+                at(On(35f, 3.7f), turn, 2f, (s, low) => GiantLandingYards.Bouncing(s, low));
                 break;
             case "the Slide":
                 at(On(0f, 0.6f), turn, 2.4f, Slide);
@@ -495,12 +495,12 @@ public static class GiantLandingTown
                 break;
             case "the Wrist green":
                 at(On(70f, 2.9f), turn + 30f, 2f, Rocker);
-                at(On(250f, 2.8f), turn, 1.6f, GiantLandingYards.Swing);
+                at(On(250f, 2.8f), turn, 1.6f, (s, low) => GiantLandingYards.Swing(s, low));
                 break;
             default:
                 at(On(100f, 3.2f), turn, 1.3f, ClimbKnot);
                 at(On(330f, 2.8f), turn + 60f, 2f, Rocker);
-                at(On(215f, 3.2f), turn, 1.6f, GiantLandingYards.Swing);
+                at(On(215f, 3.2f), turn, 1.6f, (s, low) => GiantLandingYards.Swing(s, low));
                 break;
         }
         at(On(178f, 4.6f), turn, 0.8f, Seat);

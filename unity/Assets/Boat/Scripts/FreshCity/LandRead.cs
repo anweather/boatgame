@@ -46,7 +46,7 @@ public sealed class LandRead
         ridge = h.Like();
         for (int c = 0; c < h.v.Length; c++) ridge.v[c] = h.v[c] > 0f ? h.v[c] - broad.v[c] : 0f;
         shelter = LandField.Of(h.wide, h.cell, h.from, Sheltered);
-        caps = land.recipe.land.caps > 0 ? GreatCap.Grown(this, land.recipe.land.caps) : new();
+        caps = LandLife.Of(land.recipe.land.biome).CapsFirst(this);
         toDeep = Deep();
         harbour = BestHarbour();
         living = new LivingAsked(lifeFirst ? new LivingLand(this) : null);
@@ -149,6 +149,7 @@ public sealed class LandRead
     {
         var h = land.worn;
         Harbour best = null;
+        var ashore = land.dirt == null ? null : Ashore();
         var tried = new List<Vector2>();
         for (int c = 0; c < h.v.Length; c++)
         {
@@ -157,9 +158,28 @@ public sealed class LandRead
             if (tried.Exists(q => (q - at).sqrMagnitude < HarbourEvery * HarbourEvery)) continue;
             tried.Add(at);
             var one = Judged(at);
+            if (ashore != null && !Joined(ashore, h.CellOf(at - one.seaward * QuayIn))) continue;
             if (best == null || one.score > best.score) best = one;
         }
         return best;
+    }
+
+    public const float QuayIn = 10f, Walks = 0.5f;
+
+    static bool Joined(LandField ashore, int c)
+    {
+        for (int j = -1; j <= 1; j++)
+            for (int i = -1; i <= 1; i++)
+                if (c + j * ashore.wide + i is var o && o >= 0 && o < ashore.v.Length && ashore.v[o] < float.MaxValue) return true;
+        return false;
+    }
+
+    LandField Ashore()
+    {
+        var h = land.worn;
+        int top = 0;
+        for (int c = 0; c < h.v.Length; c++) if (h.v[c] > h.v[top]) top = c;
+        return h.Walked(new[] { (top, 0f) }, (a, b, step) => h.v[b] >= Walks ? step : float.MaxValue);
     }
 
     Harbour Judged(Vector2 at)

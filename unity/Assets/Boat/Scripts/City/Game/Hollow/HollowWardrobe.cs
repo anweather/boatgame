@@ -108,8 +108,16 @@ public sealed class HollowWardrobe
         for (int n = r.ReadInt32(); n > 0; n--) moves.Add(r.ReadString(), r.ReadBytes(r.ReadInt32()));
         people = rows.All.ToArray();
         colours = people.Select(p => rows.Squares(p, shapes[p.model])).ToArray();
-        place = new MadePlace(City, () => null, () => null) { dress = PersonDress.Tunic, body = Drawn };
+        place = new MadePlace(City, () => null, () => null) { dress = PersonDress.Tunic, body = Drawn, wears = Worn };
     }
+
+    int Who(PlacePerson p)
+    {
+        int who = p.number % Twelve;
+        return people[who].Age == PersonAge.Child != p.Young ? OfAge(p.number, p.Young, p.old) : who;
+    }
+
+    (string outfit, string act) Worn(PlacePerson p) => (people[Who(p)].model, p.number / Twelve % Acts.Length is var act && act >= 0 ? Acts[act] : null);
 
     PersonAct Doing(PlacePerson p, float step)
     {
@@ -120,8 +128,7 @@ public sealed class HollowWardrobe
 
     void Drawn(PlacePerson p, PersonSkins into, float step)
     {
-        int who = p.number % Twelve;
-        if (people[who].Age == PersonAge.Child != p.Young) who = OfAge(p.number, p.Young, p.old);
+        int who = Who(p);
         var row = people[who];
         var shape = shapes[row.model];
         var pose = new PersonPose(frames[row.model]);

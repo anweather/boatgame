@@ -121,6 +121,27 @@ public static class CarriedParts
         return parts;
     }
 
+    public static List<BuiltParts.Part> Egg(float length, float wide) => new()
+    {
+        new(BuiltParts.Kind.Rung, KitLook.Shell, BuiltParts.Shape.Cask, Vector3.zero, new Vector3(wide, wide, length), Quaternion.identity, "egg"),
+    };
+
+    public static List<BuiltParts.Part> Basket(float wide, float high)
+    {
+        var parts = new List<BuiltParts.Part>();
+        const int staves = 12;
+        for (int i = 0; i < staves; i++)
+        {
+            float round = i * 360f / staves;
+            var turn = Quaternion.Euler(0f, round, 0f);
+            parts.Add(new BuiltParts.Part(BuiltParts.Kind.Rung, KitLook.Mat, BuiltParts.Shape.Box, turn * new Vector3(0f, 0f, wide * 0.44f), new Vector3(wide * 0.25f, high * 0.94f, wide * 0.035f), turn * Quaternion.Euler(9f, 0f, 0f), "basket"));
+            parts.Add(new BuiltParts.Part(BuiltParts.Kind.Rung, KitLook.Rope, BuiltParts.Shape.Box, turn * new Vector3(0f, high * 0.46f, wide * 0.475f), new Vector3(wide * 0.27f, high * 0.1f, wide * 0.07f), turn, "basket"));
+        }
+        parts.Add(new BuiltParts.Part(BuiltParts.Kind.Rung, KitLook.Mat, BuiltParts.Shape.Box, new Vector3(0f, -high * 0.45f, 0f), new Vector3(wide * 0.62f, high * 0.06f, wide * 0.62f), Quaternion.identity, "basket"));
+        parts.Add(new BuiltParts.Part(BuiltParts.Kind.Rung, KitLook.Mat, BuiltParts.Shape.Box, new Vector3(0f, -high * 0.45f, 0f), new Vector3(wide * 0.62f, high * 0.06f, wide * 0.62f), Quaternion.Euler(0f, 45f, 0f), "basket"));
+        return parts;
+    }
+
     public static List<BuiltParts.Part> Fish(float length, float thick) => new()
     {
         new(BuiltParts.Kind.Rung, KitLook.Fish, BuiltParts.Shape.Blade, new Vector3(0f, 0f, length * 0.06f), new Vector3(thick * 0.5f, thick, length * 0.86f), Quaternion.identity, "fish"),

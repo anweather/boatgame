@@ -20,6 +20,7 @@ public interface IHere
     Vector3? LooseAt { get; set; }
     void Touch(Transform on, Vector3 local, float seconds);
     int PurseHand { get; set; }
+    int BowlHand { get; set; }
     bool PurseReach { get; set; }
     bool Hips(out Vector3 at, out Quaternion facing);
     Vector3 Palm(int hand, out Vector3 facing);
@@ -59,6 +60,7 @@ public interface IShared
     bool HandHeldOut { get; }
     bool BothHeldOut { get; }
     int PurseHand { get; }
+    int BowlHand { get; }
     Vector4? Wing { get; }
     Vector3 Palm(int hand, out Vector3 facing);
     bool Hips(out Vector3 at, out Quaternion facing);

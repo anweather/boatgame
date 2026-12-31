@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 
-// A scripted player: once its place is laid (Ready) it does what a file says, a line at a time, in the place's own metres (at, go, run, look, gaze, keys, turn, jump, wander, hour, wait, shot, fps, say), and writes beside it what came of each: reached or stuck and where (it is then set down where it was going), the frame's time, and the pictures; then it leaves the game. In the town in the caps it is CapTownTried, at home HomeTried.
+// A scripted player: once its place is laid (Ready) it does what a file says, a line at a time, in the place's own metres (at, go, run, look, gaze, keys, turn, jump, wander, hour, wait, shot, fps, say; FormsTour's and PlaySaid's words), and writes beside it what came of each: reached or stuck and where (it is then set down where it was going), the frame's time, and the pictures; then it leaves the game. In the town in the caps it is CapTownTried, at home HomeTried.
 public abstract class ScriptedPlayer : MonoBehaviour
 {
     public const float Reached = 0.35f, StuckFor = 2.5f, StuckUnder = 0.12f, GoesFor = 90f, LooksAhead = 1.5f;
@@ -16,6 +16,7 @@ public abstract class ScriptedPlayer : MonoBehaviour
     StreamWriter said;
     Vector3? gaze;
     int stuck, reached;
+    readonly PlaySaid told = new();
 
     protected abstract Vector3 Corner { get; }
 
@@ -116,7 +117,8 @@ public abstract class ScriptedPlayer : MonoBehaviour
                 Say(line.Substring(4));
                 break;
             default:
-                Say("what is " + line);
+                if ((FormsTour.Deed(w, Say) ?? told.Deed(w, file, Say)) is { } asked) yield return asked;
+                else Say("what is " + line);
                 break;
         }
     }

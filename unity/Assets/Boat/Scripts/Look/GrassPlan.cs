@@ -18,6 +18,16 @@ public static class GrassPlan
     public const float PathFade = 1.2f, TopOut = 1.6f, HighestEye = 120f;
     public static readonly float[] BandSpeeds = { 1.5f, 3f, 6f, 12f };
 
+    public const int Depths = 2, MapWide = 2048;
+
+    public static bool DrawnAt(int layer, bool mapped) => !mapped || layer % Depths == 0;
+
+    public static Vector4 MapPlace(Vector2 local, float reach, float step)
+    {
+        float half = reach + 2f * step, texel = 2f * half / MapWide;
+        return new Vector4(Mathf.Floor((local.x - half) / texel) * texel, Mathf.Floor((local.y - half) / texel) * texel, 0.5f / half, 0.5f / half);
+    }
+
     public sealed class Patch
     {
         public Vector2 centre;
@@ -98,10 +108,10 @@ public static class GrassPlan
 
     public static Vector3 GroundPoint(float[] heights, int n, float step, float half, int k) => new(-half + k % n * step, heights[k], -half + k / n * step);
 
-    public static Patch Near(IslandPlan plan, float[] heights, Color32[] colors, int n, float step, Vector2 eye, float reach, byte[] sheltered = null, System.Func<int, int, bool> bare = null)
+    public static Patch Near(IslandPlan plan, float[] heights, Color32[] colors, int n, float step, Vector2 eye, float reach, byte[] sheltered = null, System.Func<int, int, bool> bare = null, FineGround fine = null)
     {
         var b = new Builder();
-        b.Build(plan, heights, colors, n, step, eye, reach, null, bare, sheltered);
+        b.Build(plan, heights, colors, n, step, eye, reach, fine, bare, sheltered);
         return new Patch { centre = eye, verts = b.verts.ToArray(), normals = b.normals.ToArray(), colors = b.colors.ToArray(), looks = b.looks.ToArray(), tris = b.tris.ToArray() };
     }
 
@@ -112,6 +122,7 @@ public static class GrassPlan
         public readonly List<Vector4> looks = new();
         public readonly List<int> tris = new();
         public Vector2 centre;
+        public float reach;
         const int Rings = 64;
         readonly int[] starts = new int[Rings + 1];
         readonly List<int> ring = new();
@@ -131,6 +142,7 @@ public static class GrassPlan
         public void Build(IslandPlan plan, float[] heights, Color32[] colorsAt, int n, float step, Vector2 eye, float reach, FineGround fine = null, System.Func<int, int, bool> bare = null, byte[] sheltered = null)
         {
             this.plan = plan;
+            this.reach = reach;
             this.heights = heights;
             this.colorsAt = colorsAt;
             this.sheltered = sheltered;
@@ -204,7 +216,7 @@ public static class GrassPlan
                 verts.Add(v);
                 normals.Add(fine.normals[k]);
                 var c = fine.colors[k];
-                colors.Add(new Color(c.r, c.g, 0f, v.y < Lowest ? 0f : Clear(plan, world, fine.step / fine.k) * (1f - fine.grassless[k])));
+                colors.Add(new Color(c.r, c.g, 0f, v.y < Lowest ? 0f : Clear(plan, world, fine.step / fine.k) * (1f - fine.grassless[k]) * MadeLooks.GrassLeft(plan.made, new Vector2(v.x, v.z))));
                 var m = plan.made == null ? Color.clear : MadeLooks.Bladed(plan.made, new Vector2(v.x, v.z));
                 looks.Add(new Vector4(m.r, m.g, m.b, m.a));
                 return at;
@@ -240,7 +252,7 @@ public static class GrassPlan
             if (!clear.TryGetValue(k, out float c))
             {
                 var p = GroundPoint(heights, n, step, half, k);
-                c = p.y < (plan.made != null ? LowestMade : Lowest) || ByBare(k) ? 0f : Clear(plan, plan.centre + new Vector2(p.x, p.z), step);
+                c = p.y < (plan.made != null ? LowestMade : Lowest) || ByBare(k) ? 0f : Clear(plan, plan.centre + new Vector2(p.x, p.z), step) * MadeLooks.GrassLeft(plan.made, new Vector2(p.x, p.z));
                 clear[k] = c;
             }
             return c;

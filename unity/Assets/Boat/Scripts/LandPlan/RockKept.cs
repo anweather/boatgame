@@ -7,9 +7,11 @@ using System.Runtime.InteropServices;
 
 public sealed class RockWorked
 {
-    public bool[] bare, hollow;
-    public int[] filled;
-    public float[] fills;
+    public bool[] bare, hollow, left;
+    public int[] filled, opened, fallen, pockets, wedged;
+    public bool shut;
+    public UnityEngine.Vector4[] choked;
+    public float[] fills, stone, wedges;
     public int[] fellAt;
     public uint[] fell;
     public int[] blockAt;
@@ -19,7 +21,7 @@ public sealed class RockWorked
 
 public static class RockKept
 {
-    public const int Version = 1;
+    public const int Version = 6;
     public const long MostBytes = 512L << 20;
     public const string Extension = ".rock";
     const int Magic = 0x4b434f52;
@@ -259,4 +261,32 @@ public static class RockKept
         }
         return all;
     }
+
+    public static void Put(this BinaryWriter w, RockWorked rock)
+    {
+        w.Put(rock.bare);
+        w.Put(rock.hollow);
+        w.Put(rock.filled);
+        w.Put(rock.fills);
+        w.Put(rock.fellAt);
+        w.Put(rock.fell);
+        w.Put(rock.blockAt);
+        w.Put(rock.blocks);
+        w.Put(rock.left);
+        w.Put(rock.opened);
+        w.Put(rock.fallen);
+        w.Write(rock.shut);
+        w.Put(rock.choked);
+        w.Put(rock.pockets);
+        w.Put(rock.stone);
+        w.Put(rock.wedged);
+        w.Put(rock.wedges);
+    }
+
+    public static RockWorked TakeWorked(this BinaryReader r) => Taken(r) is { filled: not null, fills: not null } whole ? whole : throw new InvalidDataException("a rock with parts missing");
+
+    static RockWorked Taken(BinaryReader r) => new()
+    {
+        bare = r.Take<bool>(), hollow = r.Take<bool>(), filled = r.Take<int>(), fills = r.Take<float>(), fellAt = r.Take<int>(), fell = r.Take<uint>(), blockAt = r.Take<int>(), blocks = r.Take<short>(), left = r.Take<bool>(), opened = r.Take<int>(), fallen = r.Take<int>(), shut = r.ReadBoolean(), choked = r.Take<UnityEngine.Vector4>(), pockets = r.Take<int>(), stone = r.Take<float>(), wedged = r.Take<int>(), wedges = r.Take<float>(),
+    };
 }

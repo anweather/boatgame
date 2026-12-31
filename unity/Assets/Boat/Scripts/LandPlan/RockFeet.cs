@@ -17,10 +17,17 @@ public sealed partial class BrokenCliffs
         var before = new float[n * n];
         for (int k = 0; k < before.Length; k++) before[k] = HeapAt(k);
         for (int k = 0; k < filled.Length; k++) before[filled[k]] = unfilled[k];
-        var told = new RockFeet { much = much, crest = crest, brow = brow, brinks = brinks, under = under, heap = before, hole = hole, rests = new int[scars.all.Count] };
+        var told = new RockFeet { much = much, crest = crest, brow = brow, brinks = brinks, under = under, heap = before, hole = FirstHoles(), rests = new int[scars.all.Count] };
         for (int k = 0; k < told.rests.Length; k++) told.rests[k] = scars.all[k].Rests;
         fallen.Tell(told);
         return told;
+    }
+
+    bool[] FirstHoles()
+    {
+        var first = (bool[])hole.Clone();
+        foreach (int k in opened) first[k] = false;
+        return first;
     }
 
     void Take(RockFeet from)

@@ -105,11 +105,11 @@ public static class Fog
     public static bool Coming(int seed, Vector2 xz, double weather, PaceSettings pace, float within, float hourShift = 0f)
     {
         if (double.IsNaN(weather) || pace[FogDays] <= 0f || pace.weatherPace <= 0f) return false;
-        PlanTogether(seed, xz, weather, pace, within, hourShift);
+        if (!PlansAway.Here) PlanTogether(seed, xz, weather, pace, within, hourShift);
         xz = World.Wrap(xz);
         double clock = Storms.Clock(weather, pace), period = Period(pace);
         var read = kept.Of(pace);
-        float spacing = Spacing(pace), row = spacing * 0.8660254f, reach = Reach * spacing, lead = pace[FogSignMinutes] * 60f;
+        float spacing = Spacing(pace), row = spacing * 0.8660254f, reach = Reach * spacing, lead = pace[FogSignMinutes] * 60f, longest = Longest(pace);
         float fj = xz.y / row;
         long cj = (long)System.Math.Round(fj), ci = (long)System.Math.Round(xz.x / spacing - fj * 0.5f);
         for (int k = 0; k < 9; k++)
@@ -121,6 +121,7 @@ public static class Fog
             long g0 = (long)System.Math.Floor(clock / period - phase);
             for (long g = g0 - 2; g <= g0 + 1; g++)
             {
+                if (!Matters(clock, (g + phase) * period, period, lead, longest, 0f)) continue;
                 var plan = Plan(seed, i, j, g, Where(seed, i, j, spacing), pace, hourShift, read);
                 if (double.IsNaN(plan.start)) continue;
                 float u = (float)(clock - plan.start);
@@ -167,28 +168,39 @@ public static class Fog
     {
         var none = default(Amounts);
         if (double.IsNaN(weather) || pace[FogDays] <= 0f || pace.weatherPace <= 0f) return none;
-        if (!planned) PlanTogether(seed, xz, weather, pace, 0f, hourShift);
+        bool away = PlansAway.Here, looksAhead = away && !planned;
+        if (!planned && !away) PlanTogether(seed, xz, weather, pace, 0f, hourShift);
         xz = World.Wrap(xz);
         double clock = Storms.Clock(weather, pace), period = Period(pace);
         var read = kept.Of(pace);
         float spacing = Spacing(pace), row = spacing * 0.8660254f, reach = Reach * spacing, lead = pace[FogSignMinutes] * 60f;
         float fj = xz.y / row;
         long cj = (long)System.Math.Round(fj), ci = (long)System.Math.Round(xz.x / spacing - fj * 0.5f);
-        float longest = Mathf.Max(pace[FogLeast], pace[FogMost]) * 60f * FogDeepest;
+        float longest = Longest(pace);
         var banks = (near ??= new Scratch()).banks;
         int count = 0;
+        float ahead = looksAhead ? PlansAway.AheadSeconds : 0f, asks = reach + 6000f + (looksAhead ? PlansAway.AheadMetres : 0f);
         for (int k = 0; k < 9; k++)
         {
             long j = cj - 1 + k / 3, i = Column(ci - 1 + k % 3, j, spacing);
             var site = Where(seed, ci - 1 + k % 3, j, spacing);
-            if ((site - xz).sqrMagnitude > (reach + 6000f) * (reach + 6000f)) continue;
+            float off = (site - xz).sqrMagnitude;
+            if (off > asks * asks) continue;
+            bool far = off > (reach + 6000f) * (reach + 6000f);
             double phase = (((i - j) % 3 + 3) % 3) / 3.0;
             long g0 = (long)System.Math.Floor(clock / period - phase);
             for (long g = g0 - 2; g <= g0 + 1; g++)
             {
+                if (!Matters(clock, (g + phase) * period, period, lead, longest, ahead)) continue;
+                if (far || !Matters(clock, (g + phase) * period, period, lead, longest, 0f))
+                {
+                    AskAhead(seed, i, j, g, Where(seed, i, j, spacing), pace, hourShift, read);
+                    continue;
+                }
                 var plan = Plan(seed, i, j, g, Where(seed, i, j, spacing), pace, hourShift, read);
                 if (double.IsNaN(plan.start)) continue;
                 float u = (float)(clock - plan.start);
+                if (looksAhead && u > -lead - Eases - ahead && u < ArriveMost + Clears + Eases + Apart + longest && (xz - (site + plan.drift * u)).magnitude < reach + EaseOut + 2f * PlansAway.AheadMetres) GatesAhead(seed, i, j, g, plan, xz, pace, hourShift, read);
                 if (u < -lead - Eases || u > ArriveMost + Clears + Eases + Apart + longest) continue;
                 var rel = xz - (site + plan.drift * u);
                 var then = xz - (site + plan.drift * (0.5f * ArriveMost));
@@ -210,6 +222,7 @@ public static class Fog
                 banks[count++] = b;
             }
         }
+        if (looksAhead) NextColumnsAhead(seed, xz, clock, period, ci, cj, spacing, asks, lead, longest, pace, hourShift, read);
         var found = none;
         for (int k = 0; k < count; k++)
         {
@@ -234,6 +247,27 @@ public static class Fog
         }
         return found;
     }
+
+    static void NextColumnsAhead(int seed, Vector2 xz, double clock, double period, long ci, long cj, float spacing, float asks, float lead, float longest, in PaceSettings pace, float hourShift, PaceKept read)
+    {
+        for (int k = 0; k < 25; k++)
+        {
+            int across = k % 5 - 2, up = k / 5 - 2;
+            if (System.Math.Max(System.Math.Abs(across), System.Math.Abs(up)) < 2) continue;
+            long j = cj + up;
+            if ((Where(seed, ci + across, j, spacing) - xz).sqrMagnitude > asks * asks) continue;
+            long i = Column(ci + across, j, spacing);
+            double phase = (((i - j) % 3 + 3) % 3) / 3.0;
+            long g0 = (long)System.Math.Floor(clock / period - phase);
+            for (long g = g0 - 2; g <= g0 + 1; g++)
+                if (Matters(clock, (g + phase) * period, period, lead, longest, PlansAway.AheadSeconds)) AskAhead(seed, i, j, g, Where(seed, i, j, spacing), pace, hourShift, read);
+        }
+    }
+
+    static float Longest(in PaceSettings pace) => Mathf.Max(pace[FogLeast], pace[FogMost]) * 60f * FogDeepest;
+
+    static bool Matters(double clock, double from, double period, float lead, float longest, float ahead) =>
+        clock - from >= -lead - Eases - 1.0 - ahead && clock - (from + period) <= ArriveMost + Clears + Eases + Apart + longest + 1.0;
 
     static readonly PaceKept.For kept = new(pace =>
     {
@@ -287,9 +321,32 @@ public static class Fog
     {
         var key = new Cell(seed, i, j, g, x, z, read, hourShift);
         if (gates.TryGetValue(key, out float found)) return found;
+        if (!PlansAway.Here) return Opened(key, seed, plan, x, z, pace, hourShift);
+        PlansAway.Misses();
+        AskGate(key, seed, plan, x, z, pace, hourShift);
+        return 0f;
+    }
+
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<Cell, bool> gatesAsked = new();
+
+    static void AskGate(Cell key, int seed, Planned plan, long x, long z, PaceSettings pace, float hourShift) =>
+        PlansAway.Give(gatesAsked, key, () => Opened(key, seed, plan, x, z, pace, hourShift));
+
+    static void GatesAhead(int seed, long i, long j, long g, Planned plan, Vector2 xz, in PaceSettings pace, float hourShift, PaceKept read)
+    {
+        long x = (long)System.Math.Floor(xz.x / GateCell), z = (long)System.Math.Floor(xz.y / GateCell);
+        for (int k = 0; k < 16; k++)
+        {
+            var key = new Cell(seed, i, j, g, x - 1 + k % 4, z - 1 + k / 4, read, hourShift);
+            if (!gates.ContainsKey(key)) AskGate(key, seed, plan, x - 1 + k % 4, z - 1 + k / 4, pace, hourShift);
+        }
+    }
+
+    static float Opened(Cell key, int seed, Planned plan, long x, long z, in PaceSettings pace, float hourShift)
+    {
         if (System.Threading.Interlocked.Increment(ref gatesMade) > 65536) { gates.Clear(); gatesMade = 0; }
         var at = new Vector2(x * GateCell, z * GateCell);
-        found = 1f;
+        float found = 1f;
         for (int k = 0; k <= GateLooks && found > 0f; k++)
             if (GateAt(seed, at, plan.start + k * (ArriveMost + plan.lasts) / GateLooks, pace, hourShift) < 0.5f) found = 0f;
         gates[key] = found;
@@ -298,6 +355,7 @@ public static class Fog
 
     static float GateAt(int seed, Vector2 xz, double clock, PaceSettings pace, float hourShift)
     {
+        looksHere++;
         var s = gated ??= new WeatherCells.Systems();
         float rain = RainAtPlace(seed, xz, clock * pace.weatherPace, pace, s, out float storm, out var own, hourShift);
         storm = Mathf.Max(storm, GustFront.At(xz, s, NotInLevel));
@@ -390,9 +448,22 @@ public static class Fog
     [System.ThreadStatic] static Vector2[] winds;
     [System.ThreadStatic] static WeatherCells.Systems air;
 
-    [System.ThreadStatic] static int foundHere;
+    [System.ThreadStatic] static int foundHere, looksHere;
 
     public static int PlansFoundOnThisThread => foundHere;
+
+    public static int LooksOnThisThread => looksHere;
+
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<Key, bool> asked = new();
+
+    static void AskAhead(int seed, long i, long j, long g, Vector2 site, in PaceSettings pace, float hourShift, PaceKept read)
+    {
+        var key = new Key(seed, i, j, g, read, hourShift);
+        if (!known.ContainsKey(key)) AskPlan(key, seed, i, j, g, site, pace, hourShift);
+    }
+
+    static void AskPlan(Key key, int seed, long i, long j, long g, Vector2 site, PaceSettings pace, float hourShift) =>
+        PlansAway.Give(asked, key, () => Keep(key, Planning(seed, key, i, j, g, site, pace, hourShift)));
 
     public static Planned Plan(int seed, long i, long j, long g, Vector2 site, PaceSettings pace, float hourShift = 0f) => Plan(seed, i, j, g, site, pace, hourShift, kept.Of(pace));
 
@@ -400,6 +471,12 @@ public static class Fog
     {
         var key = new Key(seed, i, j, g, read, hourShift);
         if (known.TryGetValue(key, out var found)) return found;
+        if (PlansAway.Here)
+        {
+            PlansAway.Misses();
+            AskPlan(key, seed, i, j, g, site, pace, hourShift);
+            return new Planned { start = double.NaN };
+        }
         foundHere++;
         using (Cost.Of("Fog.Plan")) return Keep(key, Planning(seed, key, i, j, g, site, pace, hourShift));
     }
@@ -423,6 +500,7 @@ public static class Fog
     static Sample Sampled(Key bank, double clock, int seed, Vector2 site, PaceSettings pace, WeatherCells.Systems s, float hourShift)
     {
         if (samples.TryGetValue((bank, clock), out var kept)) return kept;
+        looksHere++;
         float rain = RainAtPlace(seed, site, clock * pace.weatherPace, pace, s, out float storm, out var own, hourShift);
         var sample = new Sample(own, rain, storm);
         if (System.Threading.Interlocked.Increment(ref samplesKept) > 262144) { samples.Clear(); samplesKept = 0; }
@@ -559,7 +637,7 @@ public static class Fog
         xz = World.Wrap(xz);
         double clock = Storms.Clock(weather, pace), period = Period(pace);
         var read = kept.Of(pace);
-        float spacing = Spacing(pace), row = spacing * 0.8660254f, reach = Reach * spacing;
+        float spacing = Spacing(pace), row = spacing * 0.8660254f, reach = Reach * spacing, lead = pace[FogSignMinutes] * 60f, longest = Longest(pace);
         float fj = xz.y / row;
         long cj = (long)System.Math.Round(fj), ci = (long)System.Math.Round(xz.x / spacing - fj * 0.5f);
         for (int k = 0; k < 9; k++)
@@ -570,7 +648,7 @@ public static class Fog
             double phase = (((i - j) % 3 + 3) % 3) / 3.0;
             long g0 = (long)System.Math.Floor(clock / period - phase);
             for (long g = g0 - 2; g <= g0 + 1; g++)
-                sites.Add(new SiteKey(new Key(seed, i, j, g, read, hourShift), i, j, g, Where(seed, i, j, spacing)));
+                if (Matters(clock, (g + phase) * period, period, lead, longest, 0f)) sites.Add(new SiteKey(new Key(seed, i, j, g, read, hourShift), i, j, g, Where(seed, i, j, spacing)));
         }
         return sites;
     }
@@ -582,7 +660,7 @@ public static class Fog
         if (double.IsNaN(weather) || pace[FogDays] <= 0f || pace.weatherPace <= 0f) return;
         var wanted = SitesAround(seed, xz, weather, pace, within, hourShift, (near ??= new Scratch()).sites);
         wanted.RemoveAll(isKnown);
-        if (wanted.Count >= 2) PlanAllOf(seed, new List<SiteKey>(wanted), pace, hourShift);
+        if (wanted.Count >= 1) PlanAllOf(seed, new List<SiteKey>(wanted), pace, hourShift);
     }
 
     public static int PlanAll(int seed, IReadOnlyList<Vector2> places, IReadOnlyList<double> weathers, PaceSettings pace, float within, float hourShift = 0f)

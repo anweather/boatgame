@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 
-// What a crew brings to the three far towns by hand, in play (D67), only with one of the towns' own switches (-town peak-hanging, -hollow, -the-deep): the machine that keeps the world sees who is there, what lies still in the places and who holds a flat hand on the bell's rim, hands it to the rules (BroughtRound, SeaTook over the crew's CityBook), takes away what is taken, lays down what is given, and tells the book to every other whole. Each machine draws by its own copy (BroughtShown, BlueKites). The book is in the save (FarTownsKept). It decides nothing itself.
+// What a crew brings to the three far towns by hand, in play (D67), only with one of the towns' own switches (-town peak-hanging, -hollow, -the-deep): the machine that keeps the world sees who is there, what lies still in the places and who holds a flat hand on the bell's rim, hands it to the rules (BroughtRound, SeaTook over the crew's CityBook), takes away what is taken, lays down what is given, and tells the book to every other whole. Each machine draws by its own copy (BroughtShown, BlueKites). The book is in the save (KeptText.FarTowns). It decides nothing itself.
 public sealed class BroughtInPlay : MonoBehaviour
 {
     public const float LooksEvery = 0.2f, SendsEvery = 0.4f, ResendsEvery = 10f, RimWithin = 0.42f, RimHigh = 0.5f, HandHeldFor = 0.7f;
@@ -54,7 +54,7 @@ public sealed class BroughtInPlay : MonoBehaviour
         points = new RimPoints(transform);
         lamps = new LampsRound(transform);
         known = System.Array.ConvertAll(stands, s => new KnownAgain(s));
-        KeptText.FarTowns.Text = () => CityBookText.Of(book);
+        KeptText.FarTowns.Text = Saved;
         Shared.FarTownsTold = text =>
         {
             if (Shared.Keeper) return;
@@ -86,6 +86,21 @@ public sealed class BroughtInPlay : MonoBehaviour
         foreach (var k in known) k.Dispose();
     }
 
+    public static string Kept(string deed) => Instance != null && Instance.book.days.TryGetValue(deed, out string day) ? day : null;
+
+    string Saved()
+    {
+        if (TownInWorld.Instance != null && TownInWorld.Instance.RopeSaved is { } rope) book.Keeps(RopeInPlay.Kept, rope);
+        if (HollowInWorld.Instance != null && HollowInWorld.Instance.ChairSaved is { } chair) book.Keeps(ChairInPlay.Kept, chair);
+        return CityBookText.Of(book, true);
+    }
+
+    static void Opens()
+    {
+        if (TownInWorld.Instance != null) TownInWorld.Instance.RopeOpens(Kept(RopeInPlay.Kept));
+        if (HollowInWorld.Instance != null) HollowInWorld.Instance.ChairOpens(Kept(ChairInPlay.Kept));
+    }
+
     public void Did(FarTown town, string deed)
     {
         if (!book.Did(town, deed)) return;
@@ -99,6 +114,7 @@ public sealed class BroughtInPlay : MonoBehaviour
         if (Shared.Keeper && KeptText.FarTowns.Take(out string loaded))
         {
             var read = CityBookText.Into(book, loaded);
+            Opens();
             if (read is CityBookText.ReadAs.Newer or CityBookText.ReadAs.WillNotRead) Debug.Log($"SAVE what was brought to the far towns would not read ({read}): forgotten");
         }
         var cam = Camera.main;

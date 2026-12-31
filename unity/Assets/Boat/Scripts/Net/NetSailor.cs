@@ -147,7 +147,7 @@ public class NetSailor : NetworkBehaviour, IMate
         return b != null && index >= 0 && index < b.Handles.Count && b.Handles[index].grip == Grip.Oar;
     }
 
-    public string Key => CrewKeys.Of(LastingNumber, SignInId, OwnerClientId);
+    public string Key => LastingNumber != 0 ? CrewKeys.OfPlayer(LastingNumber) : CrewKeys.Of(0, SignInId, OwnerClientId);
 
     public string CrewId => Key;
 
@@ -166,6 +166,8 @@ public class NetSailor : NetworkBehaviour, IMate
     public bool BothHeldOut => FreeHands.FromBits(hands.Value).BothAre(FreePose.Ahead);
 
     public int PurseHand => FreeHands.PurseIn(hands.Value);
+
+    public int BowlHand => FreeHands.BowlIn(hands.Value);
 
     public Vector3 Palm(int hand, out Vector3 facing)
     {
@@ -435,7 +437,7 @@ public class NetSailor : NetworkBehaviour, IMate
         if (s.Anchoring < -0.3f) h |= 0x100000;
         if (s.Carrying == 1) h |= 0x200000;
         if (s.Carrying == 2) h |= 0x400000;
-        h |= FreeHands.Bits(s.FreeArms) | FreeHands.PurseBits(s.PurseHand);
+        h |= FreeHands.Bits(s.FreeArms) | FreeHands.PurseBits(s.PurseHand) | FreeHands.BowlBits(s.BowlHand);
         if (lasting.Value == 0) lasting.Value = Settings.PlayerNumber;
         if (signIn.Value.IsEmpty && Unity.Services.Core.UnityServices.State == Unity.Services.Core.ServicesInitializationState.Initialized
             && Unity.Services.Authentication.AuthenticationService.Instance.IsSignedIn)
@@ -573,6 +575,9 @@ public class NetSailor : NetworkBehaviour, IMate
             facing = Quaternion.Euler(pitch, yaw, 0f);
         }
         else if (robot != null && on != null) eyes += AfterItsGrips(eyes, Quaternion.Euler(0f, bodyYaw, 0f));
+        var bent = on != null && !hangs ? BentDown.Asked(Who) : null;
+        var bends = BentDown.Moves(eyes, bent);
+        eyes += bends;
         Eyes = eyes;
         if (mouth != null) mouth.position = eyes;
         var things = LooseThings.Instance;
@@ -622,16 +627,18 @@ public class NetSailor : NetworkBehaviour, IMate
                     return carry + Vector3.up * Grips.CarryOver;
                 }
                 var turnedBody = Quaternion.Euler(0f, bodyYaw, 0f);
-                if (PurseHand == i)
+                if (PurseHand == i || BowlHand == i)
                 {
                     robot.OpensPalm(i, OpenPalm.Up(pitch, turnedBody * Vector3.forward), turnedBody);
                     return OpenPalm.Wrist(i, eyes, turnedBody, pitch);
                 }
                 if (i == 1 && callsNow) return FreeHands.Hand(FreePose.Above, i, robot.Shoulder(i, eyes, turnedBody), turnedBody, turnedBody, robot.ArmLength(i) * 0.95f);
+                if (bent is { } low) return Vector3.Lerp(robot.Shoulder(i, eyes, turnedBody) + turnedBody * new Vector3(0f, -0.3f, 0.3f), low.Hand(i), low.share);
                 robot.Gestures(i, FreeHands.FromBits(hands.Value).Of(i), turnedBody, Quaternion.Euler(pitch, yaw, 0f), false);
                 return HeldLoose(i, robot.Shoulder(i, eyes, turnedBody), turnedBody) ?? FreeHands.Hand(FreeHands.FromBits(hands.Value).Of(i), i, robot.Shoulder(i, eyes, turnedBody), turnedBody, Quaternion.Euler(pitch, yaw, 0f), robot.ArmLength(i) * 0.95f);
             }
             robot.Deck = hangs ? null : on;
+            robot.BendsTo(bent?.share ?? 0f);
             robot.Thread(CarriedElse.Now.Wears?.Invoke((int)OwnerClientId) ?? 0f);
             if (ClimbsOn(on, pitch)) return;
             if (on != null) robot.DeckFloor = ShipWalk.Walks(on.design) ? float.NegativeInfinity : Sailor.Floor(on.design);
@@ -640,7 +647,7 @@ public class NetSailor : NetworkBehaviour, IMate
             else if (Wing is { } under_ && on == null) UnderTheWing(eyes, yaw, pitch, under_);
             else if (flies) robot.Pose(eyes, yaw, 0f, 0f, true, pitch, null, null, going > 1f ? (shown - before) / Mathf.Max(dt, 1e-4f) : turned * new Vector3(0f, -0.15f, 1f), Rest.Pose.Up, false, true);
             else if (state == 3 && going > 0.5f) robot.Pose(eyes, yaw, going, 0f, true, pitch, null, null, (shown - before) / Mathf.Max(dt, 1e-4f));
-            else robot.Pose(eyes, bodyYaw, going, (on != null ? RobotBody.EyeHeight - up : 0f) + shownLow, swims, pitch, Held(0), Held(1), null, pose, edge);
+            else robot.Pose(eyes, bodyYaw, going, (on != null ? RobotBody.EyeHeight - up : 0f) + shownLow - bends.y, swims, pitch, Held(0), Held(1), null, pose, edge);
             return;
         }
 

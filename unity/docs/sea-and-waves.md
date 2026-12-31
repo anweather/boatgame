@@ -68,6 +68,7 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
 - `SeaFoam`: foam that stays where crests have broken; a square round the view
   that lays foam where the surface folds and lets it fade to lace
   (`SeaFoam.compute`). `tools/measure/sea/foam.cs` prints how much of the sea is white.
+  Over ground too high or too far inland for the sea nothing is worked out (`DryHere`, brief 614).
   - **The foam in a picture (B407):** the views hold the clock, so the sea stands still while a view settles. The
     view-taker clears the foam (`SeaFoam.Build`) and the foam steps 90 times at 1/30 s, then holds until the shot
     (`Free` gives it back to the frame's own step). Before, it stepped by the frame's real time from whatever the
@@ -341,6 +342,9 @@ remembers the wind (D12, `docs/design/adr/0012-the-sea-is-a-wave-bank-that-remem
 - **Too far off to see a crest break** (the mesh there is too coarse to fold), the sea is as white as a sea in that
   wind is (Monahan's whitecap cover, more of it seen at a glancing look), so the water under a storm some kilometres
   off is a pale streaked band under its dark cloud.
+
+- **What is worked out where (624):** a value that needs a corner every few metres and no closer goes in `SeaCorners.hlsl`, with the spacing up to which a corner is trusted and the spacing from which a dot has its own; between the two they
+  are mixed, so no edge shows and nothing swims with the mesh. Before a new sum in the fragment, ask whether it is seen at this hour, this far off, in this water; a dot of open sea at noon costs some 1,900 sums and 23 reads (`tools/sea-bench/bench.mjs --count --lines`).
 
 What the packed inputs hold (each `Rect` is a square round the view: its corner x and z, 1 over its side, and 1 when
 there is one; `_CloudRegionRect` and `_SeaBedRect` the same):

@@ -19,7 +19,7 @@ public static class HulksFirstInPlay
         towns.Sort((a, b) => string.CompareOrdinal(a.file, b.file));
         var ships = new List<(string file, string text)>();
         foreach (var t in Resources.LoadAll<TextAsset>(HulkRecipe.Folder)) ships.Add((t.name + ".json", t.text));
-        LandFirst.By = new HulkCitiesFirst(new LandFirstCities(recipes, chosen, towns), ships);
+        LandFirst.By = new HulkCitiesFirst(new LandFirstCities(recipes, chosen, towns, CommandLine.Has(DirtStays.Flag)), ships);
         Debug.Log($"LAND FIRST {recipes.Count} kinds of city on land, {towns.Count} towns and {ships.Count} of ships from their recipes; their islands {(chosen == null ? "chosen as they are asked for" : "handed out with the game")}");
     }
 }

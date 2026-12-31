@@ -105,7 +105,7 @@ public sealed class MadePlace
     public float groundFine = 120f;
     public Func<TroddenSite> trodden;
     public int sightMost = TownLight.SightMost;
-    public bool sheer;
+    public bool sheer, settles;
     public Func<IEnumerable<(Vector2[] line, float wide)>> surf;
     public Func<IEnumerable<(Vector3 a, Vector3 b, Vector3 c, Color colour)>> afar;
     public Func<float, float> swell;
@@ -114,6 +114,11 @@ public sealed class MadePlace
     public Func<string, bool> meets = _ => true;
     public float tall = float.PositiveInfinity, doorLamps;
     public Action<PlacePerson, PersonSkins, float> body;
+    public Func<PlacePerson, (string outfit, string act)> wears;
+    public Func<PlacePerson, TownPerson> lives;
+    public Func<IReadOnlyList<Supper>> suppers;
+    public Func<PlaceHour, (RainRun[] runs, bool[] dry)> inTheRain;
+    public float supperFrom = float.NaN;
     public Vector2? quay;
     public bool wholeUnderfoot;
     public Func<ITestGround> isle;
@@ -158,19 +163,30 @@ public sealed class MadePlace
     public ITestGround Ground => ground.Value;
 }
 
+public static class PlacePeopled
+{
+    public static MadePlace Peopled(this MadePlace p, bool onlyOnWays = false, bool longTable = false)
+    {
+        OrdinaryDay Day() => OrdinaryDay.Of(p.key, () => p.Plan, () => p.Ground, onlyOnWays ? () => p.Heights : null, longTable);
+        (p.folk, p.people, p.wears, p.settles) = (hour => Day().At(hour), p.people ?? (() => Day().Count), who => Day().Wears(who), true);
+        (p.lives, p.suppers, p.inTheRain, p.supperFrom) = (who => Day().One(who), () => Day().Suppers, hour => Day().InTheRain(hour), OrdinaryDay.SupperFrom);
+        return p;
+    }
+}
+
 public static class PlaceList
 {
-    static MadePlace Village(string key, Func<SettlementPlan> plan, Func<ITestGround> bare) => new(key, plan, () => VillageGround.Make(bare(), () => TestGroundVillages.Plan(key), key)) { doorLamps = 0.16f };
+    static MadePlace Village(string key, Func<SettlementPlan> plan, Func<ITestGround> bare, bool longTable = false) => new MadePlace(key, plan, () => VillageGround.Make(bare(), () => TestGroundVillages.Plan(key), key)) { doorLamps = 0.16f }.Peopled(false, longTable);
 
     public static readonly MadePlace[] All = new[]
     {
         new[] { Village(FjordVillage.Key, () => FjordVillage.Settlement(TestGroundVillages.Fjord), () => new FjordTestGround()) },
         new[] { Village(CoastalVillage.Key, () => CoastalVillage.Settlement(TestGroundVillages.Coastal), () => new CoastalTestGround()) },
-        new[] { Village(FieldVillage.Key, () => FieldVillage.Settlement(TestGroundVillages.Field), () => new FieldGround()) },
+        new[] { Village(FieldVillage.Key, () => FieldVillage.Settlement(TestGroundVillages.Field), () => new FieldGround(), true) },
         new[] { Village(ForestVillage.Key, () => ForestVillage.Settlement(TestGroundVillages.ForestPads), () => new ForestGround()) },
         new[] { Village(MountainVillage.Key, () => MountainVillage.Settlement(TestGroundVillages.MountainPads), () => new MountainTestGround()) },
         new[] { Village(TundraVillage.Key, () => TundraVillage.Settlement(TestGroundVillages.TundraPads), () => new TundraTestGround()) },
-        new[] { new MadePlace(FishingQuarter.Key, () => FishingQuarter.Settlement(TestGroundVillages.Quarter), FishingQuarterDrawn.Make) },
+        new[] { new MadePlace(FishingQuarter.Key, () => FishingQuarter.Settlement(TestGroundVillages.Quarter), FishingQuarterDrawn.Make).Peopled() },
         FjordTownDrawn.Places,
         StiltGround.Places,
         CapLandingDrawn.Places,

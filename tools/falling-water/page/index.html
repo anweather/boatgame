@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Falling water</title>
+<meta name="claude:search" content="A moving waterfall drawn by a game's own shader beside a photograph of a real one at the same size. Buttons pick the round of work, one of three falls, the distance and the light; sliders set the water's might and its brown peat. A comparison viewer for a waterfall shader.">
+<style>/*css*/</style>
+</head>
+<body>
+<main>
+  <div class="pair">
+    <figure><canvas id="view"></canvas><figcaption id="which"></figcaption><p id="wait"></p></figure>
+    <figure id="beside"><img id="photo" alt=""><figcaption id="by"></figcaption></figure>
+  </div>
+  <div class="rows">
+    <div class="row" id="falls" aria-label="Which fall"></div>
+    <div class="row" id="fars" aria-label="From how far"></div>
+    <div class="row" id="lights" aria-label="Light"></div>
+    <div class="row" id="photos" aria-label="Photograph"></div>
+    <div class="row slides">
+      <label>Might of the water <input id="might" type="range" min="0.3" max="1.8" step="0.01" value="1"></label>
+      <label>Peat <input id="peat" type="range" min="0" max="1" step="0.01" value="0.6"></label>
+      <button id="still" aria-pressed="false">Stop the clock</button>
+    </div>
+    <div class="row" id="rounds" aria-label="Which round"></div>
+  </div>
+  <p class="foot" id="foot">Drag to look, W A S D to walk.</p>
+</main>
+<script>/*data*/</script>
+<script>/*looks*/</script>
+<script>/*main*/</script>
+</body>
+</html>

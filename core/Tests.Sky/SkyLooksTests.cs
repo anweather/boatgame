@@ -99,6 +99,28 @@ public class SkyLooksTests
     }
 
     [Test]
+    public void WhatAFormTakesForGivenIsSoWheneverItIsDrawn()
+    {
+        foreach (string typed in new[] { "0", "0.5", "1", "1.5", "7" })
+        {
+            float fluff = CloudFluff.Asked(new[] { "Boat.exe", CloudFluff.Flag, typed });
+            if (SkyLooks.Drawn(fluff, 1f, 1f, 1f, true, 1f, 1f, 1f) == SkyLooks.All) Assert.That(fluff, Is.EqualTo(1f), typed);
+        }
+        Assert.That(StormAloft.Seen(1500f, 1500f, 3, 1f) || StormAloft.Seen(2000f, 1500f, 3, 0f), Is.False);
+        Assert.That(StormAloft.Seen(1501f, 1500f, 3, 1f), Is.True);
+        string looks = File.ReadAllText(Shader("SkyLooks.hlsl")), common = File.ReadAllText(Shader("SkyCommon.hlsl"));
+        Assert.That(looks, Does.Match(@"#ifdef SKY_ALL\r?\nstatic const float _CloudFluff = 1\.0;"));
+        Assert.That(common, Does.Match(@"#ifdef SKY_STORM_ALOFT\r?\n#define SeaOfCloudSeen\(\) true\r?\n#else\r?\nbool SeaOfCloudSeen\(\)\r?\n\{\r?\n    return _CloudSea > 0\.0 && _WorldSpaceCameraPos\.y > _CloudBase;"));
+    }
+
+    static string Shader(string file)
+    {
+        string folder = TestContext.CurrentContext.TestDirectory;
+        while (folder != null && !Directory.Exists(Path.Combine(folder, "unity", "Assets"))) folder = Path.GetDirectoryName(folder);
+        return Path.Combine(folder, "unity/Assets/Boat/Scripts/Sky/Shaders", file);
+    }
+
+    [Test]
     public void TheShadersNameTheKeywordsTheGameSets()
     {
         string folder = TestContext.CurrentContext.TestDirectory;
@@ -108,6 +130,6 @@ public class SkyLooksTests
         foreach (string k in SkyLooks.Every) Assert.That(known, Does.Contain($"defined({k})"), k);
         foreach (string file in new[] { "Sky.shader", "CloudPass.shader", "PeakCap.shader" })
             foreach (Match line in Regex.Matches(File.ReadAllText(Path.Combine(shaders, file)), @"multi_compile(?:_fragment)? (.*)"))
-                Assert.That(line.Groups[1].Value.Split(' ').Where(k => k != "_"), Is.SubsetOf(SkyLooks.Every.Concat(SkyParts.Every).Append(CloudsBeforeLand.Keyword).Append(LowHaze.Keyword)));
+                Assert.That(line.Groups[1].Value.Split(' ').Where(k => k != "_"), Is.SubsetOf(SkyLooks.Every.Concat(SkyParts.Every).Append(CloudsBeforeLand.Keyword).Append(LowHaze.Keyword).Append(NoStripes.Keyword).Append(CloudsAtOnce.Keyword)));
     }
 }

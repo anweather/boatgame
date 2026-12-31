@@ -49,7 +49,7 @@ How the places are told: metres straight from where you stand at the start, on a
 | B | **great house**, 314 m at 12 o'clock, 76 m up | climb the whole stair: can the feet take every first step, does every stair end on something? | |
 | B | **slip**, 56 m at 8 o'clock | people wait at its gate | |
 | B | **Blacksand**, 615 m at 10 o'clock, 2 m up | a town on a second beach, its own boats drawn up | |
-| B | **Glassface**, 382 m at 1 o'clock, 12 m up | a town under a face of black glass, its market a flight of steps | |
+| B | **Glassface**, 390 m at 1 o'clock, 12 m up | a town under a face of black glass, its market a flight of steps | |
 | C | **Kittiwake Gallery**, 138 m at 2 o'clock, 38 m up | a gallery: look over the rail. Is the rock white and bare, are the stairs from ledge to ledge easy to walk? | the frame here, and from the quay's end |
 | C | **great house**, 149 m at 2 o'clock, 51 m up | the hall at the top | |
 | C | **market**, 58 m at 2 o'clock, 2 m up | nobody stands inside a stall's wall | |
@@ -239,4 +239,4 @@ These are red on `develop` (23de77597) as well, each run there, and were left:
 
 ## What grew there first (`-life-first`, #1807, off)
 
-Start A with ` -life-first -island-plants` after it: the chalk island gets its woods, meadows, reeds, great old trees and beasts' tracks before the city, and the city is planned round them. What to look for, what moved and why, and what it costs: `docs/research/looks/life-before-the-city/README.md`.
+Start A with ` -life-first -island-plants` after it: the chalk island gets its woods, meadows, reeds, great old trees and beasts' tracks before the city, and the city is planned round them. What to look for, what moved and why, and what it costs: `docs/research/looks/life-before-the-city/README.md`. Every other city made land first has its own since brief 528, with the same switches: `docs/research/looks/life-before-every-city/README.md`.

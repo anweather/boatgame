@@ -18,6 +18,8 @@ public sealed class NewHomeLaid
     public static NewHomeLaid Handed => IslandWorld.Current.EveningDoorGround == null ? null : handed;
 
     public static Func<VillageRising> Now;
+    public Func<Vector2, bool> alsoClear;
+    public Func<Vector2, VillageRising, float> alsoWorn;
 
     public readonly EveningDoorIsle isle;
     readonly Func<Vector2, float> drawn;
@@ -101,6 +103,7 @@ public sealed class NewHomeLaid
             if (s.Outside(p) < PieceKeeps) return true;
         foreach (var o in NewHomeLife.On(Plan).places)
             if (o.Outside(p) < LifeKeeps) return true;
+        if (alsoClear != null && alsoClear(p)) return true;
         return (p - Plan.camp.fire).magnitude < NewCamp.Round + CampKeeps || (p - v.site.middle).magnitude < 8f || NewHomeStands.HopsAt(v) is { } hops && (hops - p).magnitude < 3f;
     }
 
@@ -152,6 +155,7 @@ public sealed class NewHomeLaid
             foreach (var t in NewHomeLife.On(Plan).trails)
                 if (t.kind == n.Thing.kind) At(Along(p, t.line) - t.wide * 0.5f, Since(n.begun, 0.12f, t.kind == LifeKind.Lookout ? 0.8f : 0.7f));
         }
+        if (alsoWorn != null) most = Mathf.Max(most, alsoWorn(p, rising));
         float water = Since(lived_, 0.1f, 0.75f, 14f);
         if (water > 0f) At(Along(p, ToTheWater) - 0.35f, water);
         return most;

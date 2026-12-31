@@ -56,7 +56,7 @@ public sealed class SpireIsle
         longBearing = landingBearing + side * Mathf.Lerp(118f, 150f, U(7));
         steepBearing = landingBearing - side * Mathf.Lerp(72f, 104f, U(8));
         middle = Great ? PeakMountain.Axis : IslandShape.Compass(landingBearing + 180f) * (reach * 0.12f);
-        half = Great ? GreatHalf : Mathf.Ceil((reach * 1.08f + EdgeOver) / 8f) * 8f;
+        half = HalfOf(size, reach);
         landing = LandingAt();
         if (Great) StandAsTheCitysMountain();
         else Stand();
@@ -67,6 +67,10 @@ public sealed class SpireIsle
         way = SpireWay.Of(this, rope);
         climb = SpireClimb.Of(this);
     }
+
+    static float HalfOf(SpireSize size, float reach) => size == SpireSize.Great ? GreatHalf : Mathf.Ceil((reach * 1.08f + EdgeOver) / 8f) * 8f;
+
+    public static float WidestHalf(SpireSize size) => HalfOf(size, SpireNumbers.Of(size).Reach(SpireNumbers.Of(size).highest));
 
     public const float RaftOut = 30f;
 

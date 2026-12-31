@@ -28,6 +28,12 @@ public sealed class TradeHands
 
     public float OffOf(Transform eye, float reach) => Best(eye, reach, out float off) >= 0 ? off : float.PositiveInfinity;
 
+    void Within(IReadOnlyList<On> some, bool aboard)
+    {
+        for (int k = 0; k < some.Count; k++)
+            if (!aboard || some[k].aboard) now.Add(some[k]);
+    }
+
     int Best(Transform eye, float reach, out float off) => Best(now, eye, reach, out off);
 
     public static int Best(IReadOnlyList<On> all, Transform eye, float reach, out float off)
@@ -50,9 +56,8 @@ public sealed class TradeHands
         deed = default;
         now.Clear();
         bool aboard = Crews.Here is { Aboard: true };
-        foreach (var some in new[] { all, moving })
-            for (int k = 0; k < some.Count; k++)
-                if (!aboard || some[k].aboard) now.Add(some[k]);
+        Within(all, aboard);
+        Within(moving, aboard);
         var s = Crews.Here;
         if (pointed && s != null) s.LooseAt = null;
         pointed = false;

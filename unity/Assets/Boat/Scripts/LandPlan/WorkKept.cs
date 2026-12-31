@@ -40,17 +40,26 @@ public static class WorkKept
     }
 
     static readonly string[] theEngines = { "logFile", "timestamps", "screen-height", "screen-quality", "monitor", "popupwindow", "window-mode" };
+    static readonly string[] howItBegins = { "start-hour", "day-minutes", "aboard", "join-code", "join-address", "host-local", "host-online", "all-new", "nothing-new" };
+
+    static bool Shapes(string word) => Array.IndexOf(SameWorld.MyOwn, word) < 0 && Array.IndexOf(howItBegins, word) < 0 && !Array.Exists(theEngines, e => e.Equals(word, StringComparison.OrdinalIgnoreCase));
 
     public static List<string> Shaping(string[] given)
     {
-        var all = new List<string>();
-        bool counts = false;
+        var all = new SortedSet<string>(StringComparer.Ordinal);
+        string asked = null;
         foreach (string word in given)
         {
-            if (word.StartsWith("-", StringComparison.Ordinal)) counts = Array.IndexOf(SameWorld.MyOwn, word.Substring(1)) < 0 && !Array.Exists(theEngines, e => e.Equals(word.Substring(1), StringComparison.OrdinalIgnoreCase));
-            if (counts) all.Add(word);
+            if (!word.StartsWith("-", StringComparison.Ordinal))
+            {
+                if (asked != null) asked += " " + word;
+                continue;
+            }
+            if (asked != null) all.Add(asked);
+            asked = Shapes(word.Substring(1)) ? word : null;
         }
-        return all;
+        if (asked != null) all.Add(asked);
+        return new List<string>(all);
     }
 
     public static RockKept.Print Print(string what, IslandPlan plan)

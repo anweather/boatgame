@@ -35,6 +35,8 @@ public static class Program
         if (what == "edges") return EdgesTool.Run(args);
         if (what == "open") return OpenSpaceTool.Run(args);
         if (what == "walls") return WallTool.Run(args);
+        if (what == "litter") return LitterTool.Run(args);
+        if (what == "stops") return StopsTool.Run(args);
         if (what == "crowd") return CrowdTool.Run(args);
         if (what == "evening") return EveningTool.Run(args);
         if (what == "doors") return DoorsTool.Run(args);
@@ -64,6 +66,7 @@ public static class Program
         if (what == "forest-cliffs") return ForestCliffsTool.Run(args);
         if (what == "forest-rock") return ForestRockTool.Run(args);
         if (what == "cave") return CaveTool.Run(args);
+        if (what == "village-folk") return VillageFolkTool.Run(args);
         if (what == "cap-town-keep") return CapTownTool.Keep(args);
         if (what == "village-coastal") return CoastalVillageTool.Run(args);
         if (what == "village-field") return FieldVillageTool.Run(args);

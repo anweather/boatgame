@@ -176,6 +176,21 @@ public sealed partial class PlantBrush
         for (int k = 0; k < petals; k++) Tri(m, first + k, first + (k + 1) % petals);
     }
 
+    public void Bloom(Vector3 at, Vector3 n, float radius, int petals, float notch, Color middle, Color petal, float cup)
+    {
+        n = n.normalized;
+        Vector3 a = Across(n), b = Vector3.Cross(a, n);
+        float beat = U() * 6.28f, off = U() * 6.28f, each = 2f * Mathf.PI / petals;
+        int m = Corner(at, n, middle, 1f, 0.3f, beat), first = shape.verts.Count;
+        for (int k = 0; k < petals * 3; k++)
+        {
+            int part = k % 3;
+            float far = part == 0 ? radius * notch : radius, t = off + (k / 3 + (part == 0 ? 0f : part == 1 ? 0.27f : 0.73f)) * each;
+            Corner(at + (a * Mathf.Cos(t) + b * Mathf.Sin(t)) * far + n * (cup * far), n, part == 0 ? petal * 0.72f : petal, 1f, 0.3f, beat);
+        }
+        for (int k = 0; k < petals * 3; k++) Tri(m, first + k, first + (k + 1) % (petals * 3));
+    }
+
     public void Lump(Vector3 at, Vector3 size, int round, int up, Color low, Color high, float rough, float loose = 0f, float skyward = 0f)
     {
         int first = shape.verts.Count;

@@ -45,7 +45,7 @@ public partial class PauseMenu
 
     int putAshore;
 
-    IEnumerator OnceTheLandStands(Vector3 standing, float yaw)
+    IEnumerator OnceTheLandStands(Vector3 standing, float yaw, bool madeOnOlderLand)
     {
         int put = ++putAshore;
         bool dark = HeldAshore.NoLandYet(standing);
@@ -55,7 +55,12 @@ public partial class PauseMenu
             ArrivingDark = 1f;
             Quieten();
         }
-        yield return HeldAshore.Until(standing, yaw, "SAVE", CrewToCome.OwnLandWaitedFor, () => put == putAshore);
+        yield return HeldAshore.Until(standing, yaw, "SAVE", CrewToCome.OwnLandWaitedFor, () => put == putAshore && !InAFriendsNow);
+        if (madeOnOlderLand && !InAFriendsNow && put == putAshore && Sailor.Mine is { Aboard: false } me && GroundHere.Now is { } ground && HomeLift.OutOf(standing, ground.HeightAt(new Vector2(standing.x, standing.z))) is { } lifted)
+        {
+            me.Strand(lifted, yaw);
+            Debug.Log($"SAVE made on older land: put {lifted.y - standing.y:0.0} m higher, on the ground as it is now");
+        }
         if (dark && put == putAshore) yield return Lifting();
     }
 
@@ -74,23 +79,25 @@ public partial class PauseMenu
         Quieten();
     }
 
-    static void Quieten() => AudioListener.volume = Settings.Sound * Mathf.Lerp(1f, ArrivingQuiet, ArrivingDark);
+    static void Quieten()
+    {
+        AudioListener.volume = Settings.Sound * Mathf.Lerp(1f, ArrivingQuiet, ArrivingDark);
+        if (Castaway.Instance is { } start) start.Hold.HiddenElsewhere = ArrivingDark >= 1f;
+    }
 
     static void StyleArriving()
     {
         arrivingStyle ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Normal };
-        arrivingStyle.fontSize = Mathf.Max(24, Screen.height / 14);
+        arrivingStyle.fontSize = ArrivingWords.LettersHigh(Screen.height);
         arrivingStyle.normal.textColor = new Color(0.86f, 0.83f, 0.74f);
     }
-
-    const float SailInAt = 0.12f, SailInHigh = 0.14f, SailInShade = 0.45f;
 
     static void DrawSailIn()
     {
         if (Open || string.IsNullOrEmpty(CitiesInWorld.SailInWords)) return;
         StyleArriving();
-        var band = new Rect(0f, Screen.height * SailInAt, Screen.width, Screen.height * SailInHigh);
-        ScreenMarks.Fill(band, new Color(0f, 0f, 0f, SailInShade));
+        var band = new Rect(0f, Screen.height * ArrivingWords.SailInAt, Screen.width, Screen.height * ArrivingWords.SailInHigh);
+        ScreenMarks.Fill(band, new Color(0f, 0f, 0f, ArrivingWords.SailInShade));
         GUI.color = Color.white;
         GUI.Label(band, CitiesInWorld.SailInWords, arrivingStyle);
     }

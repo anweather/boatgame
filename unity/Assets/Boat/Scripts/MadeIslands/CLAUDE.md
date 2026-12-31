@@ -20,6 +20,8 @@ loads, R35); the valley isle's dress (`ValleyIsleDress`, I23: its biome, nature,
 - **Faces:** none of its own; it fills the islands' plan's `IIslandSource` and the world's `INearestCity` (`HomeLaneFilled`).
 - **Trade ships** (#1558): `MadeIslands.TradersNear(seed, at, within, time, into)`; the ways are laid as a seed's world is.
 - **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Leaves`, `Boat.Fire`, `Boat.Climate`, `Boat.LandPlan`, `Boat.Paths`, `Boat.IslandMaker`.
+- **Every outline is worked out ahead (627):** measuring one asks 1,024 heights, so a new square of the sea or a jump held the picture (27 and 122 ms in .NET). Once a world is laid the workers make them all, nearest first (`OutlinesAhead`,
+  out of sight's lane); an island let go keeps its own. Asked for before its turn it is measured where it is asked, as before. `core/Tests.Landplan/OutlinesAheadTests`.
 - **Shaders:** none. **Tests:** the islands' plan's and the island maker's projects (`core/Tests.Landplan/MadeIslands*Tests`, `core/Tests.Integration.Islands/MadeIslandsOutlineSeenTests`,
   `core/Tests.Islandmaker/`); its Unity tests in `Tests/`, its own test assembly `Boat.MadeIslands.Tests` (R26): `HomeLaneFoundTests`.
 - **Prove a change:** `picked.mjs --run`, the lint, `compile.mjs`, the quick scripted run's hash.
@@ -36,6 +38,11 @@ loads, R35); the valley isle's dress (`ValleyIsleDress`, I23: its biome, nature,
   `SolidPiece` (the spires' own piece maker, shared), far off `CutFar`. The sea asks the wind through `WindTurned` (`City/Game/CutWindInPlay`). Its layers dip by 0.09 to the east because `PeakRock.hlsl` paints its beds so.
   Tests `CutIsleTests`, `CutWindTests`, `CutPlacesTests` (`core/Tests.Islandmaker/`), the way up `core/Tests.Measure/CutIsleWalkedTests`. Its page: `../../../../../docs/design/studies/an-island-cut-in-two/README.md`.
 - **Two new kinds in one world** (`-sleeping-hill`, `-spire-isles`, `-stem-isles`, `-cut-isles`, `-pool-isles` together): `KindsApart` places them all in one order, 60 km from each other and out of sight of home, first one of each kind; one kind alone keeps its own places. A new kind: a flag in `NewKinds`, its list, a line in the order. Test `KindsApartTests`.
+- **What grows on the valley isle** (#1770, with both `-river-to-follow` and `-worn-valley`): `ValleyLife` (in four files: the fields and the kinds of growth, `Stood`, `Tracks`,
+  `Cover` the ground's colours), handed over by `ValleyPlanted` as `IslandWorld.ValleyPlanted`. What stands by the river has its own `foot` (`LivingStood.footed`), for the drawn grid of 4 m
+  is up to a metre off beside a bank. The river's own plants keep its first metres (`OwnBand`).
+- **The valley isle's river** (#1756, `-river-to-follow`, off): `ValleyIsleDress.HandIn(world, folder, river)` wraps the isle's ground in a `RiverGround`; the river itself is `../LandPlan/Rivers/ValleyRiver`.
+- **The ordinary islands' rivers** (#1756, the same switch, `MadeIslands.rivered`): `IslandRivers` hands each island's longest streams to `RiverRules`, from below a cliff to the sea, and wraps its ground; ask for the `MadeGround` under it by `HomesLand.Under`, never by a cast. `ashorelaid.dll river-worlds <folder> <seed> ...` says what comes of it in a world.
 - **Which island first** (brief 561): `MadeIslands`' worker and `Islands.BeginInTurn` ask the same rule, `../LandPlan/WhoComesFirst` (the nearest shore, ahead before astern, the one stood on before all).
   What is near is `LowWork.First` with all it asks for; a second worker (`HelpTheNear`) takes what is near while the first is in a long job; on a machine with fewer than six low threads what lies farther
   waits until the nearer is made (`IslandWorld.Unmade`, `IslandWorld.ForTwo`). With nothing else to do the nearest city not yet kept is settled into its file (`SettledAhead`): 9 s made, 0.2 s read back.

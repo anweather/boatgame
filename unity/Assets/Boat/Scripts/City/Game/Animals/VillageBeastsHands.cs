@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What a hand does with the home village's animals (#99, D7: no new button): lifts a hen, who minds; takes a goat's rope off its stake and leads her, and letting go of it lets her go, to whichever garden is nearest till dusk; and lays down a fish, for whichever of the dog, the cat and the pig is nearest to come to. Only the taking and the letting go are told; the rest follows from them and from where everybody has been.
+// What a hand does with the home village's animals (#99, D7: no new button): lifts a hen, who minds; takes a goat's rope off its stake and leads her, and letting go of it lets her go, to whichever garden is nearest till dusk; and lays down a fish, for whichever of the dog, the cat and the pig is nearest to come to. Only the taking and the letting go are told; the rest follows from them and from where everybody has been. Whoever comes later was not told, so a goat still loose is told again of the moment she was let go (LooseNow, WasLetLoose), and one let loose in one's own world is at her stake again in a friend's.
 public sealed partial class VillageBeasts
 {
     public const float RopeHeld = 1.9f, DogSmells = 11f, CatSmells = 17f, PigHears = 13f, Eats = 15f;
@@ -12,16 +12,21 @@ public sealed partial class VillageBeasts
     {
         public Beast beast;
         public int who, hands;
-        public float since;
+        public float since, gone;
     }
 
     readonly List<Grip> grips = new();
     readonly Dictionary<int, Vector2[]> tracks = new();
     long tracked = TrackLong;
 
-    protected override bool Held(Beast b) => grips.Exists(g => g.beast == b);
+    protected override bool Held(Beast b) => HeldNow(b) != null;
 
-    Grip HeldNow(Beast b) => grips.Find(g => g.beast == b);
+    Grip HeldNow(Beast b)
+    {
+        foreach (var g in grips)
+            if (g.beast == b) return g;
+        return null;
+    }
 
     Vector3? Hand(int who)
     {
@@ -43,6 +48,8 @@ public sealed partial class VillageBeasts
             }
             track[tracked % TrackLong] = at;
         }
+        foreach (var (who, track) in tracks)
+            if (Hand(who) == null) track[tracked % TrackLong] = track[(tracked - 1) % TrackLong];
     }
 
     protected override float Loud(int who)
@@ -57,7 +64,7 @@ public sealed partial class VillageBeasts
     {
         at = way = default;
         if (!tracks.TryGetValue(who, out var track)) return false;
-        Vector2 last = default;
+        var last = track[tracked % TrackLong];
         foreach (var c in crew)
             if (c.who == who) last = new Vector2(c.feet.x, c.feet.z);
         for (int k = 0; k < TrackLong - 1; k++)
@@ -79,6 +86,34 @@ public sealed partial class VillageBeasts
         return true;
     }
 
+    public const float GoneFor = 2f;
+
+    void LetGoOfTheGone(float t)
+    {
+        for (int k = grips.Count - 1; k >= 0; k--)
+        {
+            var g = grips[k];
+            g.gone = Hand(g.who) == null ? g.gone + 1f / PerSecond : 0f;
+            if (g.gone >= GoneFor) LetsGo(g, t);
+        }
+    }
+
+    void LetsGo(Grip g, float t) => Told(all.IndexOf(g.beast), g.who, false, tracks.TryGetValue(g.who, out var track) ? track[tracked % TrackLong] : Flat(Pose(all.IndexOf(g.beast), t).at), t);
+
+    public void Becomes(int was, int now, float t, double world)
+    {
+        foreach (var g in new List<Grip>(grips))
+            if (g.who == was) g.who = now;
+            else LetsGo(g, t);
+        if (now != 0) AtTheirStakes();
+        tracks.Remove(now);
+        if (tracks.Remove(was, out var mine)) tracks[now] = mine;
+        if (evening == null) return;
+        evening.PutsDown(world, who => who != was);
+        evening.NowIs(was, now);
+        if (now == 0) evening.RunOn(world);
+    }
+
     public struct Touched
     {
         public int which;
@@ -93,7 +128,7 @@ public sealed partial class VillageBeasts
         {
             var b = all[k];
             bool hen = b.kind is AshoreKind.Hen or AshoreKind.Cock, goat = b.kind == AshoreKind.Goat;
-            if (!hen && !goat && b != dog || Held(b) && b != dog) continue;
+            if (!hen && !goat && b != dog || Held(b) && b != dog || InSomebodysArms(b)) continue;
             var p = Pose(k, t);
             if (b == dog && p.go > 0.1f) continue;
             var at = b == dog ? Side(p) : p.at + Vector3.up * (goat ? 0.75f * b.size : 0.2f);
@@ -112,6 +147,7 @@ public sealed partial class VillageBeasts
     {
         if (which < 0 || which >= all.Count) return false;
         var b = all[which];
+        if (OutInTheDark(b) >= 0) return false;
         if (b == dog) return Petted(who, take, t, hands);
         var had = HeldNow(b);
         if (take)
@@ -128,16 +164,63 @@ public sealed partial class VillageBeasts
         b.aside = b.asideWas = Vector2.zero;
         var ground = b.low ? small : big;
         var stands = ground.Nearest(Flat(was.at), 3f);
-        var d = new BeastDay(ground, ground.On(stands), was.facing, t);
-        if (b.kind == AshoreKind.Goat) Freed(b, d, t);
-        else
+        if (b.kind == AshoreKind.Goat)
         {
-            var shies = ground.Nearest(stands + (stands - at).normalized * 2f, 2f);
-            d.Go(shies, 2.7f, true, "put down, and minding it");
-            Home(b, d, 1.6f, true, 24f * hour);
+            Loosens(new LetLoose(which, stands, was.facing, t));
+            return true;
         }
+        var d = new BeastDay(ground, ground.On(stands), was.facing, t);
+        var shies = ground.Nearest(stands + (stands - at).normalized * 2f, 2f);
+        d.Go(shies, 2.7f, true, "put down, and minding it");
+        Home(b, d, 1.6f, true, 24f * hour);
         Send(b, d, t);
         return true;
+    }
+
+    public readonly struct LetLoose
+    {
+        public readonly int which;
+        public readonly Vector2 at;
+        public readonly float faces, t;
+
+        public LetLoose(int which, Vector2 at, float faces, float t) => (this.which, this.at, this.faces, this.t) = (which, at, faces, t);
+    }
+
+    readonly List<LetLoose> loosened = new();
+
+    public IEnumerable<LetLoose> LooseNow(float t)
+    {
+        foreach (var one in loosened)
+            if (Loose(all[one.which], t)) yield return one;
+    }
+
+    public bool WasLetLoose(LetLoose one, float t)
+    {
+        if (one.which < 0 || one.which >= all.Count || all[one.which] is not { kind: AshoreKind.Goat } goat || Loose(goat, t)) return false;
+        Loosens(one);
+        return true;
+    }
+
+    void AtTheirStakes()
+    {
+        foreach (var one in loosened) all[one.which].errand = null;
+        loosened.Clear();
+        FetchesNoMore();
+        fetches.Clear();
+        if (oldMansDay != null) alive.life.Instead(Who(HomeCast.Neth), oldMansDay);
+        oldMansDay = null;
+    }
+
+    List<LiveStay> oldMansDay;
+
+    void Loosens(LetLoose one)
+    {
+        var goat = all[one.which];
+        loosened.RemoveAll(before => before.which == one.which);
+        loosened.Add(one);
+        var d = new BeastDay(big, big.On(one.at), one.faces, one.t);
+        Freed(goat, d, one.t);
+        Send(goat, d, one.t);
     }
 
     bool Petted(int who, bool take, float t, int hands)
@@ -284,6 +367,7 @@ public sealed partial class VillageBeasts
             days.AddRange(new[] { goes, scolds, pulls, ties, back });
             days.Add(new LiveStay { from = back.to, to = from.to, post = from.post });
         }
+        oldMansDay ??= new List<LiveStay>(old.stays);
         alive.life.Instead(old, days);
         fetches.Add((goes.from, back.to));
         return true;
@@ -363,8 +447,13 @@ public sealed partial class VillageBeasts
             return;
         }
         if (Hand(g.who) is not { } hand) return;
-        float since = t - g.since, minds = Mathf.Max(1f - BeastMoves.S(1.5f, 4f, since), Mathf.Sin(t * 0.9f) > 0.55f ? 0.8f : 0f);
-        Behind(g.who, 0.4f, out _, out var ahead);
+        float since = t - g.since;
+        InTheArms(ref p, g.who, hand, Mathf.Max(1f - BeastMoves.S(1.5f, 4f, since), Mathf.Sin(t * 0.9f) > 0.55f ? 0.8f : 0f), t);
+    }
+
+    void InTheArms(ref AshorePose p, int who, Vector3 hand, float minds, float t)
+    {
+        Behind(who, 0.4f, out _, out var ahead);
         p.at = hand + Vector3.down * 0.12f;
         p.up = Vector3.up;
         p.facing = Mathf.Atan2(ahead.x, ahead.y) + 0.5f;

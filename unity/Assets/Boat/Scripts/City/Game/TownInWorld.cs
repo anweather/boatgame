@@ -8,7 +8,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 // Any place of the list in the played world (-town <place>; without it nothing here runs): the place read from its file beside the game (TownKept, Towns/<place>.town, written by the core's town-keep) on the workers before the scene loads, its isle handed to the islands' plan (TownSpots; the home village, on the home island, has its own switch, -home-village-made), the town laid on it once it is raised and somebody is near and given back once everybody is far (TownLaid, CityNear), lit by the world's hour, walked as a town (TownWalk) and whoever falls through its ground set back on it, and a row on the Debug page that puts one on its quay; -town-start begins the game there with the raft made fast. The town in the caps' own way (-cap-town, CapTownInWorld) comes first where both are asked for.
-public sealed class TownInWorld : MonoBehaviour
+public sealed partial class TownInWorld : MonoBehaviour
 {
     public const string Flag = StartPlace.Town, StartFlag = StartPlace.TownFlag, StormFlag = "-town-storm", KeptIn = "Towns", Kind = ".town";
     public const int Rows = 151;
@@ -62,7 +62,7 @@ public sealed class TownInWorld : MonoBehaviour
     IMadeGround isle;
     readonly CityNear near = new();
     RopeInPlay rope;
-    float[] ropeKept;
+    RopeKeeping ropeKept;
     TownHandsInWorld hands;
     bool stale = !StartsHere;
     Task<Opened> again;
@@ -74,6 +74,7 @@ public sealed class TownInWorld : MonoBehaviour
     TownTalkInPlay talk;
     WayUpInPlay wayUp;
     WingsInPlay wings;
+    SuppersInWorld suppers;
     float nextLit, laidFrom;
     OpeningVeil veil;
 
@@ -143,40 +144,6 @@ public sealed class TownInWorld : MonoBehaviour
     }
 
     public static readonly WeatherCells.Local CloudUnderOne = new() { humidity = 0.6f, overcast = 0.95f, cirrus = 0.55f };
-
-    static void SkyWakes(Sky sky)
-    {
-        if (mountain != null) sky.Raise(mountain.Result);
-        if (StartsHere) HoldTheEvening(sky);
-    }
-
-    static (float km, float bearing, float size)? StormAsked()
-    {
-        var said = After(StormFlag)?.Split('@', ':') ?? new string[0];
-        float Of(int k) => float.Parse(said[k], CultureInfo.InvariantCulture);
-        return said.Length == 3 ? (Of(0), Of(1), Of(2)) : null;
-    }
-
-    static TalkSign? SignHeld() => !StartsHere ? null : StormAsked() != null ? TalkSign.Storm : TalkSign.Fair;
-
-    static void HoldTheEvening(Sky sky)
-    {
-        int seed = sky.seed;
-        var weather = overTheCloud ? CloudUnderOne : QuayStart.FairEvening;
-        if (StormAsked() is { } storm)
-        {
-            float b = storm.bearing * Mathf.Deg2Rad;
-            var from = middle + new Vector2(Mathf.Sin(b), Mathf.Cos(b)) * (storm.km * 1000f);
-            sky.held = (at, into) =>
-            {
-                WeatherCells.Hold(seed, at, weather, into);
-                Storms.Hold(seed, from, storm.size, into);
-            };
-            sky.driveSea = false;
-            return;
-        }
-        QuayStart.Hold(sky, weather);
-    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
@@ -282,47 +249,11 @@ public sealed class TownInWorld : MonoBehaviour
         else if (Event.current.type == EventType.Repaint) OpeningVeil.Cover(new Color(Grey, Grey, Grey * 1.04f, Mathf.Max(veil.Dark, Mathf.Max(edge.Dark, Mathf.Max(TownUpon.Dark, wings != null ? wings.Dark : 0f)))));
     }
 
-    IEnumerator Start()
-    {
-        if (!StartsHere) yield break;
-        Arriving = true;
-        float hour = Pace.Settings.startHour;
-        while (Crews.Here == null || !SeaInScene.Handed.Here) yield return null;
-        SeaInScene.Handed.InScene.weather = QuayStart.QuietSea;
-        yield return Standing();
-        StartPlace.Eye = null;
-        if (lift != null && !RopeInPlay.BeginsThere && TownUpon.Stand(Corner) == null) lift.Take(Crews.Here);
-        QuayStart.Moor(transform, start.post, start.berth, start.berthYaw);
-        if (theSky.Here) theSky.ShiftHour(QuayStart.HoursTo(hour, theSky.Hour));
-    }
-
-    public IEnumerator ToTheQuay()
-    {
-        if (!QuayStart.Goes) yield break;
-        yield return Standing();
-        QuayStart.Moor(transform, start.post, start.berth, start.berthYaw);
-    }
-
-    IEnumerator Standing()
-    {
-        Arriving = true;
-        var (stand, yaw) = StartsHere && TownUpon.Stand(Corner) is { } upon ? upon : (Corner + start.stand, start.yaw);
-        yield return QuayStart.Stand(stand, yaw, () => Laid && TownUpon.Laid, "TOWN");
-        Arriving = false;
-    }
-
-    bool Raised()
-    {
-        if (Islands.Instance == null) return false;
-        foreach (var b in Islands.Instance.Raised)
-            if (b.plan.made == isle) return b.Stands;
-        return false;
-    }
-
     void Update()
     {
         using var cost = Cost.Of("TownInWorld.Update");
         veil.Step(Arriving);
+        if (Castaway.Instance is { } start) start.Hold.HiddenElsewhere = veil.Dark >= 1f;
         Edge();
         var eye = Camera.main;
         if (eye == null) return;
@@ -366,9 +297,10 @@ public sealed class TownInWorld : MonoBehaviour
         opening.Result.Light();
         if (talk != null) Destroy(talk.gameObject);
         if (hands != null) Destroy(hands);
+        if (suppers != null) Destroy(suppers.gameObject);
         TownUpon.LetGo();
         if (wayUp != null) wayUp.LetGo();
-        (laid, laying, talk, hands, stale) = (null, null, null, null, true);
+        (laid, laying, talk, hands, suppers, stale) = (null, null, null, null, null, true);
         Debug.Log("TOWN let go: everybody is far from it");
     }
 
@@ -377,7 +309,7 @@ public sealed class TownInWorld : MonoBehaviour
         if (Shared.Together && Shared.Keeper && AFriendIsThere()) Ropes();
         else if (rope != null)
         {
-            ropeKept = rope.Keeping.Told();
+            ropeKept = rope.Keeping;
             Destroy(rope.gameObject);
             rope = null;
         }
@@ -385,7 +317,15 @@ public sealed class TownInWorld : MonoBehaviour
 
     void Ropes()
     {
-        if (rope == null && RopeInPlay.On) rope = RopeInPlay.Begin(transform, ropeKept);
+        if (rope == null && RopeInPlay.On) rope = RopeInPlay.Begin(transform, ropeKept, BroughtInPlay.Kept(RopeInPlay.Kept));
+    }
+
+    public string RopeSaved => (rope != null ? rope.Keeping : ropeKept)?.Saved();
+
+    public void RopeOpens(string saved)
+    {
+        ropeKept = null;
+        if (rope != null) rope.Opens(saved);
     }
 
     bool AFriendIsThere()
@@ -416,6 +356,7 @@ public sealed class TownInWorld : MonoBehaviour
             laying = null;
             Ropes();
             if (opening.Result is { told: { } told } o) talk = TownTalkInPlay.Begin(transform, told, o.talk, () => laid != null ? laid.Folk : null, SignHeld);
+            suppers = SuppersInWorld.Begin(transform, opening.Result.town);
             if (TownHandsInWorld.On) (hands = gameObject.AddComponent<TownHandsInWorld>()).Begin(opening.Result.town, laid);
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "TOWN laid in {0:0.0} s, {1} solids", GameClock.RealFrameTime - laidFrom, laid.Solids));
             return;
@@ -427,7 +368,7 @@ public sealed class TownInWorld : MonoBehaviour
         nextLit = GameClock.Next(LitEvery);
         float hour = theSky.Here ? theSky.Hour : 12f;
         var burns = TownHours.At(hour);
-        laid.At(opening.Result.told?.day is { } day ? day.PartAt(hour) : (int)TownHours.FolkAt(hour));
+        laid.At(opening.Result.told?.day is { } day ? day.PartAt(hour) : (int)TownHours.FolkAt(hour, opening.Result.place));
         TownUpon.At((int)TownHours.FolkAt(hour));
         CanopyLight.Burn(wayUp == null ? burns.lamps : wayUp.Burns(burns.lamps), burns.small, TownDaylight.Now() * burns.windows, burns.bounce);
         if (wayUp == null || !wayUp.Elsewhere) TownUpon.Shining(laid, at).Lit(at, burns.fire, burns.lamp);

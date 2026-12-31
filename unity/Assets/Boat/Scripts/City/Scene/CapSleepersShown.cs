@@ -14,6 +14,7 @@ public sealed class CapSleepersShown : MonoBehaviour
         public Vector3 middle;
         public Task<CapFolkLaid[]> laid;
         public MeshRenderer[] drawn;
+        public bool sleeps;
     }
 
     readonly List<House> houses = new();
@@ -30,8 +31,34 @@ public sealed class CapSleepersShown : MonoBehaviour
         return shown;
     }
 
+    static readonly List<FolkAsked> nobody = new();
+    TownDressed dressed;
+    float now;
+
+    void Update()
+    {
+        using var cost = Cost.Of("CapSleepersShown.Update");
+        if (!CityWardrobe.On) return;
+        foreach (var h in houses)
+        {
+            if (!h.sleeps) continue;
+            dressed ??= TownDressed.For(CapFolkShown.Clothes, this, nobody);
+            foreach (var s in h.all)
+                if (CapNights.Abed(s.number, s.child, now)) dressed.Ask(Asleep(s), null);
+        }
+    }
+
+    FolkAsked Asleep(CapSleeper s)
+    {
+        var feet = transform.TransformDirection(new Vector3(s.feet.x, 0f, s.feet.y));
+        var one = TownDress.Asked(new PlacePerson(s.at, 0f, PlacePose.Sleep, s.number, TownDress.Tall(s.child, s.number)), wears: null, false, s.number * 2);
+        (one.at, one.heading) = (transform.TransformPoint(one.at), new Vector2(feet.x, feet.z));
+        return one;
+    }
+
     public void At(float hour, Transform eye)
     {
+        now = hour;
         if (asked is { IsCompleted: true })
         {
             if (asked.IsFaulted) Debug.LogException(asked.Exception);
@@ -45,6 +72,8 @@ public sealed class CapSleepersShown : MonoBehaviour
         foreach (var h in houses)
         {
             bool near = Near(hour) && (h.middle - from).magnitude < CapNights.Shown;
+            h.sleeps = near && CityWardrobe.On;
+            if (CityWardrobe.On) continue;
             if (near && h.laid == null) h.laid = LowWork.Run(() => h.all.ConvertAll(s => CapFolkLaid.Abed(new[] { s })).ToArray());
             if (near && h.drawn == null && h.laid.IsCompletedSuccessfully) h.drawn = System.Array.ConvertAll(h.laid.Result, Drawn);
             if (h.drawn == null) continue;

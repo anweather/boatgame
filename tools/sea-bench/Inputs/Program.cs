@@ -45,6 +45,7 @@ public static class SeaInputs
             Console.Error.WriteLine("usage: seainputs <folder> sky=<folder> [name=value ...]");
             return 2;
         }
+        if (args[0] == "landing-sand") return LandingSandLaid.Write(args[1]);
         if (args[0] == "sand") return SandLaid.Frames(args);
         if (args[0] == "beach") return BeachLand.Make(args[1], args[2], int.Parse(args[3], CultureInfo.InvariantCulture), args.Length > 4 ? args[4] : "woken", args.Length > 5 ? float.Parse(args[5], CultureInfo.InvariantCulture) : 0f, args.Length > 6 ? float.Parse(args[6], CultureInfo.InvariantCulture) : 0f);
         folder = args[0];
@@ -118,6 +119,13 @@ public static class SeaInputs
         if (given.GetValueOrDefault("bed", "") == "home") Bed(seed, waves);
         var whales = given.ContainsKey("whale") ? new WhaleLaid(seed, at2, (name, otherwise) => given.GetValueOrDefault(name, otherwise)) : null;
         float Swell(Vector2 at) => waves.Sample(at - new Vector2((float)ox, (float)oz)).height;
+        float SwellThen(Vector2 at, float later)
+        {
+            waves.Advance(world + later, ox, oz);
+            float high = Swell(at);
+            waves.Advance(world, ox, oz);
+            return high;
+        }
         if (whales != null)
         {
             var gusts = new WindGusts();
@@ -134,7 +142,7 @@ public static class SeaInputs
             under = UnderWater.At(waves, at2, ox, oz, Number("depth", 0f), Number("since-up", 99f), Number("clear", 0f), Number("teal", 0f), Bedded(), Surfs(waves));
             eye.y = under.eye;
         }
-        if (given.ContainsKey("crossing") || given.ContainsKey("isles")) new CrossingLaid(seed, eye, weather.Wind, world, Number("hour", 12f), Number("crossing-pixels", 540f), Number("fov", 60f), Swell, (name, otherwise) => given.GetValueOrDefault(name, otherwise)).Write(folder);
+        if (given.ContainsKey("crossing") || given.ContainsKey("isles")) new CrossingLaid(seed, eye, weather.Wind, world, Number("hour", 12f), Number("crossing-pixels", 540f), Number("fov", 60f), Swell, (name, otherwise) => given.GetValueOrDefault(name, otherwise), folder, SwellThen, waves.SignificantHeight, new Vector2((float)ox, (float)oz)).Write(folder);
         Global("_SeaGlow", SeaGlow.Shown(Number("glow", 0f), Number("thick", 1f)));
         Global("_WakeStep3", Mathf.Exp(-WakeStep / 1.2f), SeaGlow.WakeLeft(WakeStep), 1f, 0f);
         Mesh(eye);
@@ -423,6 +431,7 @@ public static class SeaInputs
         const int n = SeaTextures.Side;
         Mipped("_SeaLace", SeaTextures.LacePixels(seed), n);
         Mipped("_SeaDetail", SeaTextures.DetailPixels(seed, out var kept), n);
+        Mipped("_SeaNoise", SeaTextures.NoisePixels(), n);
         return kept;
     }
 

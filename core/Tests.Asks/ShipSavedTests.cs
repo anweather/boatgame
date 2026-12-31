@@ -1,7 +1,7 @@
 using System.Linq;
 using NUnit.Framework;
 
-// The ship on the slip in the crew's save (#1655): a keel paid for by one player and logs left by the slip read back as they were, the piece goes on rising by the world's clock, the next one is quoted for what is still wanted, and a save from before the yard reads as an empty slip; a text with a yard in it is not read against another city.
+// The ship on the slip in the crew's save (#1655): a keel paid for by one player and logs left by the slip read back as they were, the piece goes on rising by the world's clock, the next one is quoted for what is still wanted, and a save from before the yard reads as an empty slip; a text with a yard in another city gives this world's yard what was paid there, and loses nothing else.
 public class ShipSavedTests
 {
     const string Ann = "ann", Bo = "bo";
@@ -62,10 +62,30 @@ public class ShipSavedTests
     }
 
     [Test]
-    public void AYardIsNotReadAgainstAnotherCity()
+    public void AYardInAnotherCityMovesToThisWorldsWithAllThatWasPaidThere()
     {
         var asks = Begun();
-        Assert.AreEqual(AsksSaved.Read.WillNotRead, AsksSaved.Parse(AsksSaved.Write(asks), 1, asks.sea, out _, null, new ShipCity(12, null, null)));
+        asks.Purse(Ann).coins = 900;
+        asks.journal.Stands(City.place, 3);
+        Assert.Greater(asks.PayTheYard(Ann, At(0, 2.0)), 0);
+        asks.yard.slip.Add("oak log", 2);
+        string text = AsksSaved.Write(asks);
+        Assert.AreEqual(AsksSaved.Read.Read, AsksSaved.Parse(text, 1, asks.sea, out var moved, null, new ShipCity(12, null, null)));
+        Assert.AreEqual((12, 1, 2), (moved.yard.city, moved.yard.paidAt.Count, moved.yard.slip.Has("oak log")));
+        Assert.AreEqual((asks.Purse(Ann).coins, asks.board.Count, asks.journal.Standing(City.place)), (moved.Purse(Ann).coins, moved.board.Count, moved.journal.Standing(12)));
+        Assert.AreEqual(text.Replace(" 4711 ", " 12 "), AsksSaved.Write(moved), "and nothing else has changed");
+    }
+
+    [Test]
+    public void InAWorldWithNoYardTheCoinsAndTheJobsAreReadAndTheYardAloneIsPassedBy()
+    {
+        var asks = Begun();
+        asks.Purse(Ann).coins = 900;
+        asks.journal.Stands(City.place, 3);
+        Assert.Greater(asks.PayTheYard(Ann, At(0, 2.0)), 0);
+        Assert.AreEqual(AsksSaved.Read.Read, AsksSaved.Parse(AsksSaved.Write(asks), 1, asks.sea, out var read));
+        Assert.IsNull(read.yard);
+        Assert.AreEqual((asks.Purse(Ann).coins, asks.board.Count), (read.Purse(Ann).coins, read.board.Count));
     }
 
     [Test]

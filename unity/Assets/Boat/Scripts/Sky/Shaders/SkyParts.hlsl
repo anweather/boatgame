@@ -8,6 +8,8 @@
 // Two more stand in passes of their own: SKY_COAST, the floor of cloud meeting a mountain (CloudPass.shader Over), and SKY_POUR, the cloud falling over a saddle (PeakCap.shader).
 // SKY_STORM_ALOFT, in the clouds' Trace alone, is a storm seen from over the clouds (StormAloft.hlsl).
 // SKY_HIGH_CLOUDS (HighClouds.hlsl) is the high thin cloud as one soft sheet, SKY_CLEAR_EVENING (ClearEvening.hlsl) the evening whose sky stays blue; both only with SKY_ALL or SKY_MIXED.
+// SKY_AT_ONCE (CloudsAtOnce.cs), in the clouds' Resolve alone, is the gathering that counts how often each dot was worked out.
+// SKY_NO_STRIPES (NoStripes.cs), in the clouds' Trace alone and only with those two, is the march with its askings shifted.
 #ifndef BOAT_SKY_PARTS
 #define BOAT_SKY_PARTS
 

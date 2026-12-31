@@ -94,9 +94,11 @@ public static class Calm
             else if (d[k] < d2) d2 = d[k];
         }
         float f = 1f;
+        bool away = PlansAway.Here;
         for (int k = 0; k < 9; k++)
         {
             float w = k == own ? S(-Edge, Edge, d2 - d1) : S(-Edge, Edge, d1 - d[k]);
+            if (away && (k == own || d1 - d[k] > -Edge - 2f * PlansAway.AheadMetres)) AskAhead(seed, ci - 1 + k % 3, cj - 1 + k / 3, clock, period, spacing, pace, hourShift);
             if (w <= 0f) continue;
             long j = cj - 1 + k / 3, i = Column(ci - 1 + k % 3, j, spacing);
             double phase = (((i - j) % 3 + 3) % 3) / 3.0;
@@ -108,6 +110,23 @@ public static class Calm
         }
         return f;
     }
+
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<Key, bool> asked = new();
+
+    static void AskAhead(int seed, long column, long j, double clock, double period, float spacing, PaceSettings pace, float hourShift)
+    {
+        long i = Column(column, j, spacing);
+        double phase = (((i - j) % 3 + 3) % 3) / 3.0;
+        long now = (long)System.Math.Floor(clock / period - phase), next = (long)System.Math.Floor((clock + PlansAway.AheadSeconds) / period - phase);
+        for (long g = now; g <= next; g++)
+        {
+            var key = new Key(seed, i, j, g, kept.Of(pace), hourShift);
+            if (!known.ContainsKey(key)) Ask(key, seed, i, j, g, Where(seed, i, j, spacing), pace, hourShift);
+        }
+    }
+
+    static void Ask(Key key, int seed, long i, long j, long g, Vector2 site, PaceSettings pace, float hourShift) =>
+        PlansAway.Give(asked, key, () => Plan(seed, i, j, g, site, pace, hourShift));
 
     public static Vector2 SiteOf(int seed, Vector2 xz, PaceSettings pace)
     {
@@ -187,6 +206,10 @@ public static class Calm
 
     public static int PlansMade => plansMade;
 
+    [System.ThreadStatic] static int looksHere;
+
+    public static int LooksOnThisThread => looksHere;
+
     [System.ThreadStatic] static bool[] busy;
     [System.ThreadStatic] static WeatherCells.Systems scratch, still;
     [System.ThreadStatic] static float[] distances;
@@ -196,6 +219,18 @@ public static class Calm
     {
         var key = new Key(seed, i, j, g, kept.Of(pace), hourShift);
         if (known.TryGetValue(key, out var found)) return found;
+        if (PlansAway.Here)
+        {
+            PlansAway.Misses();
+            Ask(key, seed, i, j, g, site, pace, hourShift);
+            return new Planned { start = double.NaN };
+        }
+        return Made(key, seed, i, j, g, site, pace, hourShift);
+    }
+
+    static Planned Made(Key key, int seed, long i, long j, long g, Vector2 site, PaceSettings pace, float hourShift)
+    {
+        Planned found;
         var shared = planning.GetOrAdd(key, _ => new System.Lazy<Planned>(() =>
         {
             if (known.TryGetValue(key, out var already)) return already;
@@ -243,6 +278,7 @@ public static class Calm
         for (int k = 0; k < n; k++)
         {
             double weather = (from + k * Look) * pace.weatherPace;
+            looksHere++;
             busy[k] = StormNear(seed, site, weather, pace, null, hourShift) > StormFrom;
             if (busy[k] || (k & 1) == 1 && !busy[k - 1]) continue;
             WeatherCells.Now(seed, weather, RuiningStorm.Without(dry), site, air, WeatherAhead.Near, hourShift);

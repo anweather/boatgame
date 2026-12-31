@@ -159,7 +159,7 @@ public sealed class TalkShown
 
     public List<Voiced> Begun()
     {
-        var some = new List<Voiced>(begins);
+        var some = begins.Count > 0 ? new List<Voiced>(begins) : begins;
         begins.Clear();
         return some;
     }
@@ -379,11 +379,11 @@ public sealed class TalkShown
     }
 
     static bool Reads(Spoken s, int me, System.Func<int, bool> overhears) => s.to == me || s.to >= KnownHere.Neighbour && overhears != null && overhears(s.person);
+    public bool AnybodySpeaks => System.Array.Exists(all, o => o.said is { read: true } || o.before is { read: true });
 
     public static float StillRead(Spoken s, float t, bool goesOn)
     {
-        float ends = s.from + WordsLaid.Lasts(s.line.words, s.seconds);
-        if (goesOn) ends = Mathf.Max(ends, s.from + s.seconds + 2.5f);
+        float ends = s.from + Mathf.Max(WordsLaid.Lasts(s.line.words, s.seconds), goesOn ? s.seconds + 2.5f : 0f);
         return Mathf.Clamp01((ends - t) / WordsLaid.Fades);
     }
 

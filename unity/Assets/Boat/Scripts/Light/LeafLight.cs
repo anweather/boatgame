@@ -7,6 +7,7 @@ public static class LeafLight
 
     public const float Broad = 0.3f, Sharp = 0.7f, Edge = 0.5f, Turned = 0.8f, Bright = 5.5f, Yellower = 0.2f, Bluer = 0.5f, Held = 2.3f, Greener = 0.35f, Soft = 0.8f, SkyThrough = 0.7f, OpenAtDusk = 0.7f, Dense = 1.3f;
     public const float DuskFrom = 3f, DuskWhole = -2f, SpotsFrom = 10f, SpotsWhole = 35f;
+    public const float CutLeastSky = 0.32f, CutLeastDusk = 0.75f, CutSkyThrough = 0.6f;
 
     public static readonly float Strength = Asked(CommandLine.Given);
 
@@ -47,5 +48,11 @@ public static class LeafLight
 
     public static float Spots(float sunY) => Between(SpotsFrom, SpotsWhole, sunY);
 
-    public static Vector4 Shown(float strength, float sunY) => new(strength, strength * SkyThrough * Dusk(sunY), strength * Spots(sunY), strength * OpenAtDusk * Dusk(sunY));
+    public static Vector4 Shown(float strength, float sunY, bool asTheSky = false) => new(strength, asTheSky ? 0f : strength * SkyThrough * Dusk(sunY), strength * Spots(sunY), strength * OpenAtDusk * Dusk(sunY));
+
+    public static Vector4 Dusked(float strength, float sunY, bool asTheSky = false)
+    {
+        float open = strength * OpenAtDusk * Dusk(sunY);
+        return asTheSky ? new Vector4(1f, 0f, CutLeastSky, 0f) : new Vector4(1f - open, open, CutLeastDusk, CutSkyThrough);
+    }
 }

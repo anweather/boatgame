@@ -18,14 +18,19 @@ public interface IBrokenRock
     bool Seated(ref Vector3 at);
 }
 
-public sealed class IslandCliffs : IBrokenRock
+public interface ILooksAgain
+{
+    void LookAgain();
+}
+
+public sealed class IslandCliffs : IBrokenRock, ILooksAgain
 {
     public const float FlatEnough = 0.45f, Rough = 0.4f;
 
     static readonly (CliffKey, CliffSolid)[] None = new (CliffKey, CliffSolid)[0];
 
     public readonly BrokenCliffs cliffs;
-    public readonly CliffOpen open;
+    public CliffOpen open { get; private set; }
 
     public IslandCliffs(BrokenCliffs cliffs, int[] chunks = null)
     {
@@ -36,12 +41,18 @@ public sealed class IslandCliffs : IBrokenRock
 
     public RockChunks Chunks { get; }
 
+    public void LookAgain()
+    {
+        cliffs.LookAgain();
+        open = new CliffOpen(cliffs);
+    }
+
     public CliffPiece Piece(CliffKey key, out CliffSolid solid)
     {
-        var skin = CliffPiece.Skin(cliffs, key, out int raw);
-        solid = key.level is CliffKey.Feet or CliffKey.Near ? CliffSolid.Of(cliffs, key, skin.at, skin.tris) : null;
+        var skin = CliffPiece.Skin(cliffs, key, out int raw, out var stood);
+        solid = key.level is CliffKey.Feet or CliffKey.Near ? CliffSolid.Of(cliffs, key, stood?.at ?? skin.at, stood?.tris ?? skin.tris) : null;
         var piece = CliffPiece.Made(cliffs, open, key, skin, raw);
-        if (key.level == CliffKey.Coarsest) piece.core = CliffPiece.Core(cliffs, skin.at, skin.tris);
+        if (key.level == CliffKey.Coarsest) piece.core = CliffPiece.Core(cliffs, stood?.at ?? skin.at, stood?.tris ?? skin.tris);
         return piece;
     }
 

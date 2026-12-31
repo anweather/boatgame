@@ -47,6 +47,24 @@ public class MadeIslandsLetGoTests
         Assert.That(source.Failed, Is.Null);
     }
 
+    [Test]
+    public void AnIslandThatCannotBeMadeIsSaid()
+    {
+        var said = new System.Collections.Concurrent.ConcurrentQueue<System.Exception>();
+        try
+        {
+            MadeIslands.SaysFailed = said.Enqueue;
+            MadeIslands.Making = _ => throw new System.InvalidOperationException("no such rock");
+            MadeIslands.Use(true);
+            var islet = new Vector2(-5370f, -6324f);
+            IslandPlan.Focus = islet;
+            At(islet, new List<IslandPlan>());
+            Until(() => !said.IsEmpty, "a fault nobody is told of");
+            Assert.That(said.TryPeek(out var first) && first.Message == "no such rock");
+        }
+        finally { (MadeIslands.SaysFailed, MadeIslands.Making) = (null, null); }
+    }
+
     static void LookFrom(Vector2 eye, List<IslandPlan> near)
     {
         IslandPlan.Focus = eye;

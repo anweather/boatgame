@@ -12,7 +12,7 @@ using UnityEngine;
 public class StartsQuicklyTests
 {
     const int Jungle = 537460720;
-    const string Rock = "e5a7b41c8b00ea0d";
+    const string Rock = "2e28eb656fe88c42";
     const double MegabytesThrough = 381, TimesThePlainSum = 16;
     const int BlocksFathomed = 3693, TilesHeld = 933;
 
@@ -167,6 +167,10 @@ public class StartsQuicklyTests
         var plain = WorkKept.Shaping(new[] { "C:/Boat/Boat.exe", "-all-new" });
         Assert.AreEqual(plain, WorkKept.Shaping(new[] { "D:/elsewhere/Boat.exe", "-logFile", "D:/a log/Boat.log", "-timestamps", "-screen-width", "1920", "-screen-height", "1080", "-all-new", "-started-new" }));
         Assert.AreNotEqual(plain, WorkKept.Shaping(new[] { "C:/Boat/Boat.exe", "-all-new", "-not", "trade" }));
+        var asked = WorkKept.Shaping(new[] { "Boat.exe", "-town", "bone", "-old-land" });
+        Assert.AreEqual(asked, WorkKept.Shaping(new[] { "Boat.exe", "-start-hour", "8.5", "-old-land", "-join-code", "BCD678", "-town", "bone" }), "nor the order they stand in, the hour or who is joined");
+        Assert.AreNotEqual(asked, WorkKept.Shaping(new[] { "Boat.exe", "-town", "salt", "-old-land" }));
+        Assert.AreNotEqual(asked, WorkKept.Shaping(new[] { "Boat.exe", "-town", "bone" }));
     }
 
     [Test]

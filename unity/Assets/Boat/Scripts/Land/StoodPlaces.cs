@@ -10,12 +10,14 @@ public sealed class StoodPlaces
     public static long DrawnBytes { get; private set; }
     public static long UploadedBytes { get; private set; }
 
-    public readonly List<Matrix4x4> places = new();
+    public readonly List<Matrix4x4> places;
     GraphicsBuffer buffer;
 
     public MaterialPropertyBlock Block { get; private set; }
     public bool Fades { get; private set; }
     public Bounds Box { get; private set; }
+
+    public StoodPlaces(List<Matrix4x4> places = null) => this.places = places ?? new List<Matrix4x4>();
 
     public static StoodPlaces[] Many(int count)
     {
@@ -23,6 +25,8 @@ public sealed class StoodPlaces
         for (int k = 0; k < count; k++) all[k] = new StoodPlaces();
         return all;
     }
+
+    public static StoodPlaces[] Of(List<Matrix4x4>[] lists) => System.Array.ConvertAll(lists, places => new StoodPlaces(places));
 
     public bool Sent(bool changed, Mesh boxed = null)
     {

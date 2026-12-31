@@ -76,6 +76,7 @@ less for it.
 |---|---|---|---|---|
 | `Boat.World` | `Scripts/World/` | the world's size and wrap, the seeded hash, the clock, the cost lines, work that may wait, the player's settings and the game's folders, the command line and its lists; nothing else (fenced, `tools/work/bases.txt`) | none | T111, R17, emptied in #1788 |
 | `Boat.Faces` | `Scripts/Faces/` | the faces that let two modules speak: who is here and who is shared (`Crews`, `Shared`, `Peers`), the hull's water, sounds by name, the texts a save keeps, the menu's rows; keeps only what is handed in (fenced) | World | #1788 |
+| `Boat.Doors` | `Scripts/Doors/` | a city's and a town's doors as friends tell each other of them, kept while nobody holds that city's doors here and forgotten in another world; out of the faces, which were full | World, Faces | brief 603 |
 | `Boat.Climate` | `Scripts/Climate/` | the warmth, the slow sun, the wind belts, the great storm's shape, ice and its melting | World | #1788 |
 | `Boat.Fire` | `Scripts/Fire/` | a fire's colour, flames, looks and beginning | World | #1788 |
 | `Boat.Light` | `Scripts/Light/` | lamps, rooms, great caps, light through leaves and from a low sun, the ground's shade, with their shader includes | World | #1788 |

@@ -82,7 +82,7 @@ public sealed partial class IsleFileGround
         return p + by * moves;
     }
 
-    public IsleFileGround AsItLies() => Coast ? Shored().Eased() : Eased();
+    public IsleFileGround AsItLies(bool gentler = false) => Coast ? Shored().Eased(gentler) : Eased(gentler);
 
     public IsleFileGround Shored()
     {

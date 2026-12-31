@@ -124,6 +124,7 @@ public partial class LooseThings
 
     void PoseTimber(Loose x, bool keeper, Camera cam)
     {
+        if (Rule != null) return;
         x.Moved = true;
         if (!x.Body.isKinematic) x.Body.isKinematic = true;
         if (x.Solid != null && x.Solid.enabled) x.Solid.enabled = false;

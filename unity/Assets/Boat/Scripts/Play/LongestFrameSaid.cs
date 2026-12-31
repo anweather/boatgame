@@ -39,8 +39,10 @@ public sealed class LongestFrameSaid : MonoBehaviour
         if (stops == null) stops = new StopsSaid();
         else if (FramePhases.Now.Ms > LongestFrame.StallMs) stops.Say(FramePhases.Now.Ms, now);
         if (now < From) return;
-        longest.Frame(FramePhases.Now.Ms, now, Did);
+        longest.Frame(FramePhases.Now.Ms, now, did);
     }
+
+    static readonly System.Func<string> did = Did;
 
     static string Did() => FramePhases.Now.Said;
 }

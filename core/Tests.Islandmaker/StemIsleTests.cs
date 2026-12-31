@@ -32,6 +32,7 @@ public class StemIsleTests
         Assert.Greater(over, land / 2, "most of its land has no sea a mast goes under");
         Assert.That(isle.peak, Is.InRange(120f, 340f));
         Assert.LessOrEqual(isle.half, IslandRecipe.Square * 0.5f);
+        Assert.LessOrEqual(isle.half, StemIsle.WidestHalf);
     }
 
     [Test]

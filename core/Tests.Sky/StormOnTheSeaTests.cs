@@ -85,8 +85,8 @@ public class StormOnTheSeaTests
         Assert.That(front, Does.Contain("S(-0.2f, 0.5f,"));
         Assert.That(sea, Does.Contain("smoothstep(-0.2, 0.5, dot(off / max(d, 1.0), way.xy))"));
         Assert.That(sea, Does.Contain($"_SeaBlow[{StormOnTheSea.Most}]"));
-        Assert.That(sea, Does.Match(@"#else\s+StormSea StormSeaAt\([^)]*\) \{ return NoStorm\(\); \}"));
+        Assert.That(Script("Sea/Shaders/Sea.shader"), Does.Match(@"#else\s+StormSea storm = NoStorm\(\);\s+#endif"));
         foreach (Match m in Regex.Matches(sky.Substring(sky.IndexOf("#else")), @"\{([^}]*)\}")) Assert.That(m.Groups[1].Value.Trim(), Does.Match(@"^return [01]\.0;$"));
-        Assert.That(Script("Sky/LooksCompiled.cs"), Does.Match(@"SetKeyword\(SeaMet, Any\([^)]*Word\.Storm \| Word\.Squall"));
+        Assert.That(Script("Sky/LooksCompiled.cs"), Does.Contain("SetKeyword(SeaMet, Any(Word.Whale | Word.Legend | Word.Storm | Word.Squall | Word.Milk | Word.RunOff | Word.Walls | Word.Stream | Word.Dirt))"));
     }
 }

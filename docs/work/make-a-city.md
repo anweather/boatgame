@@ -17,6 +17,10 @@ You need: a kit (its houses, squares and people) that exists, a machine set up a
 9. **Ask whether the game can use its island:** `dotnet run --project core/Experiments/E1794 -c Release -- stands <kind> 24`. The game has another wind than the bench. Take a `seed` that says `taken` and `slip` there and has nothing wrong in step 4 too; then `... -- choices 1` writes the islands handed out with the game again.
 10. **Before you push:** `dotnet test core/Tests.Freshcity` asks every recipe in the folder what it promises.
 
+## What grew there first
+
+`-life-first` (#1807): add `--life-first` to `make-city.mjs`. A recipe on one of the eight grounds there are gets its growth, old trees and tracks from that ground's table (`FreshCity/LandLife.cs` and the files `Life*.cs` beside it); a new ground needs a table of its own, its plants (`LandPlan/PlantRulesLivingKinds.cs`) and its tones (`IslandMaker/IslandGroundCoversLiving.cs`). `dotnet run --project core/Experiments/E1792 -c Release -- life-kind <folder> <kind>` says which places lie where they do because of it: three at the least. A city that is tight on its islands may name others for this switch, `land.standsAlive`, from `stands <kind> 40 -life-first`. A town's recipe says what grows where its way out goes with `"seeks": "wood"` in its `town`, and names a way laid only with this switch with `"afterLife": true`; every town should have two places that lie where they do because of what grew (`LifeAndGravelTests`).
+
 ## A town of a city
 
 A town is a file `unity/Assets/Resources/TownRecipes/<city>-<word>.json` that says only where it differs from its city's recipe: its `name`, two or three `districts` (`market` and `old core` it must have), 40 to 70 homes, its `ways`, its `trades`, its chief building (`great`), and `town`:
@@ -79,3 +83,7 @@ The city of old ships has no ground, so it has a planner and a recipe of its own
 
 If the table says that ships lie across the swell, take another island: the sea there comes from two sides.
 What it is and what is weak in it: `docs/research/looks/city-of-hulks/README.md`.
+
+## A castle town
+
+A lord's castle, his road and a walled town have a planner of their own too: two walls with gates and moats, a road that must climb, alleys under the houses. Its recipe is `Resources/CastleRecipes/castle.json`; `CastleRecipe.cs` says in a line what each value is. `node tools/castle-town/make.mjs` lays it and makes its page. The lines of its streets, walls and shore are given in the recipe, not found on the land: another island wants other lines. What it is: `docs/research/looks/the-castle-town/README.md`; the code: `unity/Assets/Boat/Scripts/CastleTown/CLAUDE.md`.

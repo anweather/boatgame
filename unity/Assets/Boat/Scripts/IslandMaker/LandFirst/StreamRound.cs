@@ -4,13 +4,14 @@ using UnityEngine;
 // A stream led round the ship's yard (#1794): the yard is found after the streams have run, and where one ran under its floor the water came out against a wall. The ground beside the yard is read as if it lay further in, by as much as the stream reached in, less the farther out, so the stream and its bed bend round the yard and join themselves again; the yard's own floor is filled as its dry side lies. Where no stream comes near nothing changes.
 public sealed class StreamRound
 {
-    public const float Band = 14f, Spare = 2.6f, Every = 1f, Whole = 3.5f, Fades = 8f, SeaBed = -0.4f, Edge = 0.3f, ThroughTheHead = 5f, Broader = 2.2f;
+    public const float Band = 14f, Spare = 2.6f, Every = 1f, Whole = 3.5f, Fades = 8f, SeaBed = -0.4f, Edge = 0.3f, ThroughTheHead = 5f, Broader = 2.2f, LedWithin = 2f;
     static readonly Vector2[] Ways = { Vector2.up, Vector2.right, Vector2.down, Vector2.left };
 
     readonly Vector2 mid, front;
     readonly float wide, deep, inward, dryHand;
     readonly bool throughTheHead;
-    readonly List<Vector2> bends = new();
+    readonly List<Vector2> bends = new(), cameFrom = new();
+    StreamRuns led;
 
     StreamRound(Vector2 mid, Vector2 front, float wide, float deep, float inward, float dryHand, bool throughTheHead)
     {
@@ -44,9 +45,26 @@ public sealed class StreamRound
             for (float x = -wide - Band; x <= wide + Band; x += Every)
             {
                 var p = yard.at + front * y + side * x;
-                if (round.Off(p, out var from) && ground.Wet(from) && ground.Height(from) > SeaBed) round.bends.Add(p);
+                if (round.Off(p, out var from) && ground.Wet(from) && ground.Height(from) > SeaBed) round.Bent(p, from);
             }
         return round;
+    }
+
+    void Bent(Vector2 p, Vector2 from)
+    {
+        bends.Add(p);
+        cameFrom.Add(from);
+    }
+
+    public StreamRuns Led(StreamRuns runs) => led ??= bends.Count == 0 ? runs : runs.Moved(Led);
+
+    Vector2 Led(Vector2 s)
+    {
+        if (!Within(s, Band)) return s;
+        int nearest = 0;
+        for (int k = 1; k < bends.Count; k++)
+            if ((cameFrom[k] - s).sqrMagnitude < (cameFrom[nearest] - s).sqrMagnitude) nearest = k;
+        return (cameFrom[nearest] - s).magnitude <= LedWithin ? bends[nearest] + s - cameFrom[nearest] : s;
     }
 
     bool Off(Vector2 p, out Vector2 from)

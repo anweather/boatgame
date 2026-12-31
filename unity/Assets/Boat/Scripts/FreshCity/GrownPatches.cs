@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The kinds of growth on a living land (#1807) as patches: their edges evened, each cell taking what five of the nine round it are, and what is only a speck of a few cells given to what lies most round it. The bare rock and the strand are the land's and stay as they are.
+// The kinds of growth on a living land (#1807) as patches: their edges evened, each cell taking what five of the nine round it are, and what is only a speck of a few cells given to what lies most round it. The bare rock, the strand and a stream's bare bed are the land's and stay as they are.
 public sealed class GrownPatches
 {
-    public const int Specks = 14, Kinds = 7, Most = 5;
+    public const int Specks = 14, Kinds = 8, Most = 5;
 
     readonly int wide;
 
@@ -12,7 +12,7 @@ public sealed class GrownPatches
 
     static bool Rooted(Grows g) => g is Grows.Meadow or Grows.Scrub or Grows.Wood;
 
-    static bool Fixed(Grows g) => g is Grows.Nothing or Grows.Strand or Grows.Bare;
+    static bool Fixed(Grows g) => g is Grows.Nothing or Grows.Strand or Grows.Bare or Grows.Bed;
 
     public Grows[] Evened(Grows[] was)
     {

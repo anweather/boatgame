@@ -64,8 +64,8 @@ public sealed class StiltGround : ITestGround
 
     public static readonly MadePlace[] Places =
     {
-        new(StiltQuarter.Key, () => StiltQuarter.Settlement(Plan, StiltQuarter.Key), () => Laid(StiltQuarter.Key, false), Kit) { people = () => Plan.People, stands = Rides },
-        new(StiltQuarter.LowKey, () => StiltQuarter.Settlement(PlanLow, StiltQuarter.LowKey), () => Laid(StiltQuarter.LowKey, true), Kit) { people = () => PlanLow.People, stands = Rides },
+        new MadePlace(StiltQuarter.Key, () => StiltQuarter.Settlement(Plan, StiltQuarter.Key), () => Laid(StiltQuarter.Key, false), Kit) { people = () => Plan.People, stands = Rides }.Peopled(),
+        new MadePlace(StiltQuarter.LowKey, () => StiltQuarter.Settlement(PlanLow, StiltQuarter.LowKey), () => Laid(StiltQuarter.LowKey, true), Kit) { people = () => PlanLow.People, stands = Rides }.Peopled(),
     };
 
     static (Vector3 corner, Quaternion turn) Rides(SettlementBuilding h, float rock)

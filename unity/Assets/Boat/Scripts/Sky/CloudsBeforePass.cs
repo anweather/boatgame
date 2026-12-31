@@ -186,7 +186,11 @@ public class CloudsBeforePass : ScriptableRenderPass
             data.sizes = sizes;
             data.sparse = sparse;
             data.valid = valid ? 1f : 0f;
-            foreach (var read in new[] { traced, tracedMet, was, wasMet, depth }) builder.UseTexture(read, AccessFlags.Read);
+            builder.UseTexture(traced, AccessFlags.Read);
+            builder.UseTexture(tracedMet, AccessFlags.Read);
+            builder.UseTexture(was, AccessFlags.Read);
+            builder.UseTexture(wasMet, AccessFlags.Read);
+            builder.UseTexture(depth, AccessFlags.Read);
             builder.SetRenderAttachment(next, 0, AccessFlags.Write);
             builder.SetRenderAttachment(nextMet, 1, AccessFlags.Write);
             builder.AllowPassCulling(false);
@@ -220,7 +224,9 @@ public class CloudsBeforePass : ScriptableRenderPass
             data.depth = depth;
             data.sizes = sizes;
             data.eye = eye;
-            foreach (var read in new[] { next, nextMet, depth }) builder.UseTexture(read, AccessFlags.Read);
+            builder.UseTexture(next, AccessFlags.Read);
+            builder.UseTexture(nextMet, AccessFlags.Read);
+            builder.UseTexture(depth, AccessFlags.Read);
             builder.SetRenderAttachment(resources.activeColorTexture, 0, AccessFlags.ReadWrite);
             builder.SetRenderAttachmentDepth(resources.activeDepthTexture, AccessFlags.Read);
             builder.AllowPassCulling(false);

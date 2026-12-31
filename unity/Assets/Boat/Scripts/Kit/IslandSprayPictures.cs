@@ -372,6 +372,22 @@ public static partial class IslandSprayPaint
         }
     }
 
+    static void Lock(IslandSprayCanvas p)
+    {
+        const int Strands = 46, Joints = 16;
+        for (int k = 0; k < Strands; k++)
+        {
+            float layer = k / (Strands - 1f), x = 0.5f + p.U(-0.4f, 0.4f), wave = p.U(0f, 6.28f), run = p.U(0.6f, 0.96f) * (1f - 0.5f * Mathf.Abs(x - 0.5f)), foot = p.U(0.01f, 0.12f), wide = p.U(4.5f, 9f);
+            Vector2 At(float t) => new((0.5f + (x - 0.5f) * (1f - 0.25f * t) + 0.03f * Mathf.Sin(t * 5f + wave)) * T, (foot + (run - foot) * t) * T);
+            for (int j = 0; j < Joints; j++)
+            {
+                float t = (j + 0.5f) / Joints;
+                var c = Color.Lerp(Color.Lerp(HairDeep, HairMid, Mathf.Clamp01(0.75f * layer + 0.35f * t)), HairTip, k % 4 == 0 ? t * t * 0.8f : t * t * 0.2f);
+                p.Twig(At(j / (float)Joints), At((j + 1f) / Joints), wide * (1.05f - 0.75f * t), wide * (1f - 0.75f * t), c * (0.55f + 0.45f * layer));
+            }
+        }
+    }
+
     static void Climber(IslandSprayCanvas p)
     {
         foreach (float x in new[] { -0.07f, 0.06f })

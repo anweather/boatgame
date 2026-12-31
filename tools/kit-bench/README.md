@@ -44,11 +44,16 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
   (`shower,-12` the first drops), its mats, washing and lid as they then are. The sky, the drops and the wetness stay `--rain`, `--rained` and the light's.
 - `--behind <picture.png>`: the sky bench's picture of the same eye, way and size, laid where nothing of the scene stands.
 - A place with rock of its own (the peak) has it drawn by the game's `BrokenCliff.shader`, lit by the town's lamps, in the finenesses that eye would be shown; its eyes are then given in the place's own height.
+- `BENCH_SHOWER=45` (and `BENCH_SHOWER_ENDS=60`) with `BENCH_CLOTHES=1`: so many seconds since the first drop, its people running, waiting or on their way back (`TownMoment`), its supper fire beaten down (#595). The drops and the wetness stay `--rain` and `--rained`. It prints a `COST` line. A ground that is slow to ask (the tundra) is painted coarser, and says so.
+- `BENCH_CLOTHES=1` before the command: a place's people in their wardrobe's own clothes, as with `-city-clothes` (#578).
 - `--rain now[,x,z]`, `--rained seconds,rain[,dry seconds[,sun,wind]]`, `--clock`, `--lamp-air`, `--wet-lamps`: rain falling and what it has wet
   (#1110, `docs/design/studies/towns-in-the-rain/`); `node tools/kit-bench/shower.mjs` films a shower coming on.
 - `--reach 400` how far things are drawn at all, in metres; `--whole 75` how far they are drawn whole; `--plain 520` how far plain, their far shapes past
   that (`--whole 0` shows the plain shapes close by, `--whole 0 --plain 0` the far ones).
 - `--shade-light` the shadows thrown by the light shapes the game lays for that eye (`ShadeCells`, #1647), the things themselves as ever.
+  `BENCH_SHADE_SUN=x,y,z,<hours after 6>` throws only what the sun meets first (brief 602), at the angle worst for it. The bench's one shadow map has a far coarser bias than the game's near squares: give a view `bias` 0.35, or thin things lose a little shade there.
+  `BENCH_SHADE_FIRE=whole|first` lights the place by its nearest gathering fire with its own shadows, thrown by all of the village or by what the fire meets first (brief 614).
+- `BENCH_OCCLUSION=full|half` works out the shade in corners by URP's own sums, at the picture's size or at half of it as the game has it since brief 602; without it the bench's older stand-in.
 - `--thin` the town as it is laid light for play (`TownLight`), its triangles in sight printed, each painting by itself, as a kept town is drawn; `BENCH_SHEET=1` draws it from its one sheet (up to a gigabyte a picture). `scenes.mjs` lays the town once for the whole list. Not with `--in` or `--time`.
 - `--in "a building's name"` a room: eye, `--at` and figures in the building's own frame (x along its front, up from its floor, z
   back). Several joined by `+` stand side by side, cut open. `--cut 2.3`: nothing higher over each floor.
@@ -61,9 +66,13 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
   is the places `home-village-eye` and `home-village-after`, whose people come down at first light unless told otherwise.
   `--film frames,a second,from` draws the real ones moving, so many pictures from so many seconds after the hour
   (`docs/design/studies/149-villages-alive/film.mjs` joins them).
-- `--beasts 1` with `--hour`: the home village's animals too (#99), with `sail`, `known`, `rain<hour>`, `wind<hour>`, `fish:u:v`, `hold`, `pet<hands>` or `alone` joined by `+`.
+- `--beasts 1` with `--hour`: the home village's animals too (#99), with `sail`, `known`, `rain<hour>`, `wind<hour>`, `fish:u:v`, `hold`, `pet<hands>`, `hens:<file>` or `alone` joined by `+`; `lamp:x:up:z[:size]` a lit lamp in the air there, `boat:<file>` in place of the animals the last boat (`-last-boat`): old Neth's canoe with him in it, his wife on the shore and the white water on the reef, a moment written by `first-hour 0 boat-at <kind> <words of the moment> <seconds after> <file>`. The file is a moment of the first evening
+  (`-first-evening`), written by `first-hour <world> hens-at <kind> <words of the moment> <seconds after> <file>`, which prints where everybody is.
 - `--brought rack:156.8/4.04/93.1/180:3+hands:156.5/4.04/91.5/0:fish,fish` what a crew brought to a far town and a player's own two hands with a thing in each, at x/up/z/turn in the place's own height
   (`core/Islands/FarTowns/BroughtPictured.cs`; the dark bench takes the same words as a view's `brought`, the deep bench a file named by `BENCH_BROUGHT`).
+- `BENCH_WALL=bare|<how many>|<kind:x/up[:way[:look]]+...>` the crew's wall (`-our-shelf`, `Meshes/WallScene.cs`) and what hangs there, put by the game's own rule: in the home village; in `home-village-after` its wreck, each thing where the storm laid it, and home's people saving some;
+  in `new-village:door:<day>@<hour>` the mat at the camp or the new wall. `BENCH_WALL_HOUR=<the view's hour>` has the people do at that hour what the rules say, `BENCH_WALL_DAY=<n>` on another day, `BENCH_WALL_DAYS=<n>` that many days of feet on the ground before it (at the new home 1 or more:
+  what was brought hangs already). `BENCH_LIES=<file>` is told where all of it is and who stands there when.
 - `BENCH_COLD=1` lays a blanket over every sleeper of the home village (after 19:00 and before 6:00 its people go in to bed, as `HomeNights` has it).
 - `--figure x,z[,up[,turn[,pose]]]`, as often as wanted, one more; the
   poses are `poses` in `bench.mjs` (a sitter's `up` is the deck's).

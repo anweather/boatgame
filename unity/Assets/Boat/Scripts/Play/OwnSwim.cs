@@ -7,6 +7,10 @@ public static class OwnSwim
 
     public enum Now { AsBefore, Swims, FellIn, Stands }
 
+    public const float PastTheFace = 0.4f;
+
+    public static bool Stops(BodyNumbers n, bool steepAhead, float groundPast, float water) => steepAhead && groundPast < water - n.swimsFromDeep;
+
     public static Now Judges(BodyNumbers n, BodyState s, float water, float ground, bool fresh, float dt)
     {
         bool was = s.swimming, aloft = SailorSums.Aloft(s.at.y, ground, water, n.headAboveWater, n.eyesHigh);

@@ -1,0 +1,20 @@
+{
+ "brief": 548,
+ "branch": "feature/1782-the-sea-lion",
+ "ready": true,
+ "page": null,
+ "look": ["docs/research/the-sea-lion/noon.jpg", "docs/research/the-sea-lion/dusk.jpg", "docs/research/the-sea-lion/beside-real-ones.jpg"],
+ "wrong": [
+  "It has not run in Unity, alone or with two players: compiled and proved in plain C# only",
+  "None comes to a friend's raft while the host is far from that island",
+  "Shouting is heard only in an online session, by guessed limits; otherwise a raised arm does it",
+  "Only the crew's own raft and its two oars; they lie on sand and shingle, not up on boulders",
+  "No splash and no tracks; nobody has listened to the bark"
+ ],
+ "next": [
+  "Two friends on one beach in Unity, and a save loaded while it sleeps",
+  "Turn the numbers at the top of SeaLionRule.cs until it is funny",
+  "It raises the network's number to 17: merge it with other changes of what the network says"
+ ],
+ "ask": "When one of you ran off with the oar, did the other shout to save them?"
+}

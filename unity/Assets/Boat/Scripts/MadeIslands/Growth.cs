@@ -130,6 +130,7 @@ public sealed class GrowthTrail
 {
     public readonly List<Vector3> points = new();
     public Vector2 landing, view, steepestAt;
+    public Vector2 over { get; set; }
     public Vector3 eye;
     public float length, steepest, steepestExact, lowest = float.MaxValue;
     public int seaBearings, tried;
@@ -210,7 +211,7 @@ public sealed class IslandGrowth
     {
         w.Put(landings.ToArray());
         w.Put(trail.points.ToArray());
-        w.Put(new[] { trail.landing, trail.view, trail.steepestAt, laneFrom });
+        w.Put(new[] { trail.landing, trail.view, trail.steepestAt, laneFrom, trail.over });
         w.Put(new[] { trail.eye });
         w.Put(new[] { trail.length, trail.steepest, trail.steepestExact, trail.lowest, laneBearing, laneHalf, laneLength, laneEye });
         w.Put(new[] { trail.seaBearings, trail.tried, lane ? 1 : 0 });
@@ -222,7 +223,7 @@ public sealed class IslandGrowth
         var read = new GrowthTrail();
         read.points.AddRange(r.Take<Vector3>());
         var at = r.Take<Vector2>();
-        (read.landing, read.view, read.steepestAt, laneFrom) = (at[0], at[1], at[2], at[3]);
+        (read.landing, read.view, read.steepestAt, laneFrom, read.over) = (at[0], at[1], at[2], at[3], at[4]);
         read.eye = r.Take<Vector3>()[0];
         var far = r.Take<float>();
         (read.length, read.steepest, read.steepestExact, read.lowest, laneBearing, laneHalf, laneLength, laneEye) = (far[0], far[1], far[2], far[3], far[4], far[5], far[6], far[7]);
@@ -295,14 +296,14 @@ public sealed class IslandGrowth
 
     static bool Land(IslandGround g) => g == IslandGround.Low || g == IslandGround.Mid || g == IslandGround.High;
 
-    public bool Wooded(IslandGround g, float slope, float rock) => biome.canopy > 0f && (g == IslandGround.Low || g == IslandGround.Mid) && slope < SteepestTree && rock < MostRock;
+    public bool Wooded(IslandGround g, float slope, float rock) => biome.canopy > 0f && (g == IslandGround.Low || g == IslandGround.Mid) && slope < Mathf.Max(SteepestTree, shape.CliffFrom) && rock < MostRock;
 
     bool WoodedAt(Vector2 p, IslandGround g, float slope, float rock)
     {
         var h = shape.hinterland;
         if (h == null) return Wooded(g, slope, rock);
         var use = h.UseNear(p);
-        if (use == HinterlandUse.Woods) return canopyTall > 0f && Land(g) && slope < SteepestTree && rock < MostRock;
+        if (use == HinterlandUse.Woods) return canopyTall > 0f && Land(g) && slope < Mathf.Max(SteepestTree, shape.CliffFrom) && rock < MostRock;
         return use == HinterlandUse.Wild && Wooded(g, slope, rock);
     }
 
@@ -469,7 +470,7 @@ public sealed class IslandGrowth
                 AddLow(t, shoreKind, p, at, ci, cj);
                 return;
             }
-            if (!Land(at.g) || at.slope > SteepestUnder || at.rock > MostRock || at.h < 0.9f) return;
+            if (!Land(at.g) || at.slope > Mathf.Max(SteepestUnder, shape.CliffFrom) || at.rock > MostRock || at.h < 0.9f) return;
             bool wooded = WoodedAt(p, at.g, at.slope, at.rock);
             float underChance = under < 0 ? 0f : wooded ? ForestUnder : scrub ? ScrubUnder : OpenUnder;
             float groundChance = low < 0 ? 0f : wooded ? ForestGround : OpenGround;
@@ -747,8 +748,10 @@ public sealed class IslandGrowth
         var tried = new List<Vector2>();
         int view = -1;
         bool[] seen = null;
+        if (shape.recipe.Years > 0) view = AtTheEdge(w, reached, tried, out seen);
         foreach (int c in reached)
         {
+            if (view >= 0) break;
             if (tried.Count >= ViewLooks) break;
             var p = w.At(c);
             if (tried.Exists(x => (x - p).sqrMagnitude < ViewApart * ViewApart)) continue;
@@ -772,6 +775,7 @@ public sealed class IslandGrowth
         tr.landing = path[0];
         tr.view = path[path.Count - 1];
         tr.eye = new Vector3(tr.view.x, w.h[view] + Eye, tr.view.y);
+        if (shape.recipe.Years > 0) tr.over = OverTheValleys(tr.view, tr.eye.y);
         foreach (var p in Straightened(path)) tr.points.Add(new Vector3(p.x, Height(p), p.y));
         for (int k = 1; k < tr.points.Count; k++) tr.length += new Vector2(tr.points[k].x - tr.points[k - 1].x, tr.points[k].z - tr.points[k - 1].z).magnitude;
         Walk(tr);
@@ -783,6 +787,73 @@ public sealed class IslandGrowth
             tr.seaBearings = SeaInSight(tr.eye, true, null);
         }
         return tr;
+    }
+
+    public const float EdgeHigh = 0.84f, EdgeApart = 9f, EdgeStep = 12f, EdgeSees = 420f, EdgeOff = 14f, EdgeDrop = 3.5f, EdgeWorth = 3.5f, SeaWorth = 1f, HeightWorth = 26f;
+    public const int EdgeBearings = 24, EdgeLooks = 90, SeaEnough = 24;
+
+    int AtTheEdge(Walks w, List<int> reached, List<Vector2> tried, out bool[] seen)
+    {
+        seen = null;
+        int best = -1;
+        float most = 0f, highest = reached.Count > 0 ? w.h[reached[0]] : 0f;
+        foreach (int c in reached)
+        {
+            if (tried.Count >= EdgeLooks || w.h[c] < highest * EdgeHigh) break;
+            var p = w.At(c);
+            if (tried.Exists(x => (x - p).sqrMagnitude < EdgeApart * EdgeApart)) continue;
+            tried.Add(p);
+            float good = ValleysSeen(p, w.h[c] + Eye) + HeightWorth * (w.h[c] / highest - EdgeHigh) / (1f - EdgeHigh);
+            if (good + SeaWorth * SeaEnough <= most) continue;
+            var looks = new bool[SeaBearings];
+            int sea = SeaInSight(new Vector3(p.x, w.h[c] + Eye, p.y), false, looks);
+            good += SeaWorth * Mathf.Min(sea, SeaEnough);
+            if (sea < LeastSeaBearings || good <= most) continue;
+            (most, best, seen) = (good, c, looks);
+        }
+        return best;
+    }
+
+    float ValleysSeen(Vector2 from, float eye)
+    {
+        float worth = 0f;
+        for (int k = 0; k < EdgeBearings; k++)
+        {
+            var way = EdgeWay(k);
+            if (eye - Eye - Height(from + way * EdgeOff) > EdgeDrop) worth += EdgeWorth;
+            worth += ValleySeen(from, eye, way);
+        }
+        return worth;
+    }
+
+    static Vector2 EdgeWay(int k) => IslandShape.Compass(k * 360f / EdgeBearings);
+
+    float ValleySeen(Vector2 from, float eye, Vector2 way)
+    {
+        float steepest = float.MinValue, worth = 0f;
+        for (float d = EdgeStep; d < EdgeSees; d += EdgeStep)
+        {
+            float h = Height(from + way * d), up = (h - eye) / d;
+            if (up <= steepest) continue;
+            steepest = up;
+            if (h > 1.5f && h < eye * 0.6f) worth += 0.25f;
+        }
+        return worth;
+    }
+
+    Vector2 OverTheValleys(Vector2 from, float eye)
+    {
+        var worth = new float[EdgeBearings];
+        for (int k = 0; k < EdgeBearings; k++) worth[k] = ValleySeen(from, eye, EdgeWay(k));
+        int best = 0;
+        float most = -1f;
+        for (int k = 0; k < EdgeBearings; k++)
+        {
+            float round = 0f;
+            for (int o = -2; o <= 2; o++) round += worth[(k + o + EdgeBearings) % EdgeBearings];
+            if (round > most) (most, best) = (round, k);
+        }
+        return EdgeWay(best);
     }
 
     List<Vector2> Straightened(List<Vector2> path)

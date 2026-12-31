@@ -68,9 +68,9 @@ public static class VoyageTool
     public static int Run(string[] args)
     {
         var files = Files();
-        if (args.Contains("hill"))
+        if (args.Length > 1 && args[1] == "hill")
         {
-            for (int world = 1; world <= 3; world++)
+            foreach (int world in args.Length > 3 ? new[] { int.Parse(args[3]) } : new[] { 1, 2, 3 })
                 for (int day = args.Length > 2 ? int.Parse(args[2]) : 1, to = day + 14; day < to; day++)
                     foreach (string leap in Hill(world, day * GameDay.Seconds + 700.0, files)) Console.WriteLine($"world {world}, begun on day {day}: {leap}");
             return 0;

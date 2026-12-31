@@ -42,6 +42,21 @@ public class NetVoice : MonoBehaviour
         Debug.Log("NET VOICE injecting " + wav);
     }
 
+    const float SpeaksFrom = 0.35f, ShoutsAt = 0.85f, TapFrom = 0.03f, TapShouts = 0.2f;
+
+    float LoudOf(int who)
+    {
+        if (Channel == null) return 0f;
+        foreach (var c in Crews.Shared)
+        {
+            if (!Crews.Alive(c) || c is not NetSailor s || s.Who != who) continue;
+            if (!s.IsOwner) return !string.IsNullOrEmpty(s.SignInId) && taps.TryGetValue(s.SignInId, out var tap) && tap != null ? Mathf.InverseLerp(TapFrom, TapShouts, tap.Quick) : 0f;
+            foreach (var p in People())
+                if (p.IsSelf) return Muted ? 0f : Mathf.InverseLerp(SpeaksFrom, ShoutsAt, (float)p.AudioEnergy);
+        }
+        return 0f;
+    }
+
     readonly Dictionary<string, VoiceMeter> taps = new();
     bool initialized, busy;
     float nextMatch;
@@ -49,6 +64,7 @@ public class NetVoice : MonoBehaviour
     void Awake()
     {
         Instance = this;
+        Shared.SeaLion.loud = LoudOf;
         AudioSettings.OnAudioConfigurationChanged += SpeakersChanged;
     }
 
@@ -62,7 +78,11 @@ public class NetVoice : MonoBehaviour
     void OnDestroy()
     {
         AudioSettings.OnAudioConfigurationChanged -= SpeakersChanged;
-        if (Instance == this) Instance = null;
+        if (Instance == this)
+        {
+            Instance = null;
+            Shared.SeaLion.loud = null;
+        }
     }
 
     public string Status

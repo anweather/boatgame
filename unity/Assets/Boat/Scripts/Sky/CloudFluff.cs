@@ -5,7 +5,7 @@ public static class CloudFluff
 
     public static float Strength = Asked(CommandLine.Given);
 
-    public static float Asked(string[] args) => AllLooks.Strength(args, Flag);
+    public static float Asked(string[] args) => AllLooks.Strength(args, Flag, most: 1f);
 
     public const float BlendKept = 0.6f;
 

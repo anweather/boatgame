@@ -5,7 +5,7 @@ using UnityEngine;
 // What was asked of an island's broken rock and what it was worked out to be, as parts of the island's land (#1708, brief 572, LandKept), read by as many cores as there are.
 public static class RockParts
 {
-    public const string Foot = "rock foot", Blocks = "rock blocks", Fell = "rock fell";
+    public const string Foot = "rock foot", Blocks = "rock blocks", Fell = "rock fell", Wedged = "rock wedged";
     const string AskedPart = "rock asked";
 
     public static bool Asked(LandKept land, out CliffsAsked asked, out RockWorked worked, out int[] chunks, out bool[] noGrass)
@@ -19,16 +19,19 @@ public static class RockParts
             forIt = AskedOf(r);
             (rock.bare, rock.hollow, rock.filled, rock.fills) = (r.Take<bool>(), r.Take<bool>(), r.Take<int>(), r.Take<float>());
             (listed, bare) = (r.Take<int>(), r.Take<bool>());
+            (rock.left, rock.opened, rock.fallen, rock.shut, rock.choked) = (r.Take<bool>(), r.Take<int>(), r.Take<int>(), r.ReadBoolean(), r.Take<Vector4>());
+            (rock.pockets, rock.stone) = (r.Take<int>(), r.Take<float>());
         });
         (asked, worked, chunks, noGrass) = (forIt, rock, listed, bare);
-        return read;
+        return read && rock.filled != null && rock.fills != null;
     }
 
     static CliffsAsked AskedOf(BinaryReader r)
     {
-        var asked = new CliffsAsked { rock = r.ReadString(), page = LayerPage.Of(r.ReadString()), wet = r.ReadBoolean(), seed = r.ReadInt32() };
+        var asked = new CliffsAsked { rock = r.ReadString(), page = LayerPage.Of(r.ReadString()), wet = r.ReadBoolean(), seed = r.ReadInt32(), lee = r.ReadSingle() };
         var colours = r.Take<Color>();
         (asked.cliff, asked.turf) = (colours[0], colours[1]);
+        if (r.Take<Vector4>() is { } rounds) asked.aslant = new RockAslant(rounds);
         if (r.Take<KeptRound>() is { } kept) asked.kept = new List<KeptRound>(kept);
         return asked;
     }
@@ -45,6 +48,14 @@ public static class RockParts
         (feet.hole, feet.rests, feet.footAt) = (r.Take<bool>(), r.Take<int>(), r.Take<int>());
         feet.foot = r.TakeNear();
     }
+
+    public static void WedgedOf(BinaryReader r, RockWorked into) => (into.wedged, into.wedges) = (r.Take<int>(), r.Take<float>());
+
+    public static void KeepWedged(LandKept land, RockWorked worked) => land.Keep(Wedged, w =>
+    {
+        w.Put(worked.wedged);
+        w.Put(worked.wedges);
+    });
 
     static void Put(BinaryWriter w, RockFeet feet)
     {
@@ -73,7 +84,9 @@ public static class RockParts
             w.Write(asked.page?.name ?? "");
             w.Write(asked.wet);
             w.Write(asked.seed);
+            w.Write(asked.lee);
             w.Put(new[] { asked.cliff, asked.turf });
+            w.Put(asked.aslant?.rounds);
             w.Put(asked.kept?.ToArray());
             w.Put(worked.bare);
             w.Put(worked.hollow);
@@ -81,6 +94,13 @@ public static class RockParts
             w.Put(worked.fills);
             w.Put(chunks);
             w.Put(noGrass);
+            w.Put(worked.left);
+            w.Put(worked.opened);
+            w.Put(worked.fallen);
+            w.Write(worked.shut);
+            w.Put(worked.choked);
+            w.Put(worked.pockets);
+            w.Put(worked.stone);
         });
         land.Keep(Blocks, w =>
         {

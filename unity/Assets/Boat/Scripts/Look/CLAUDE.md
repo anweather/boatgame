@@ -15,6 +15,9 @@ islands' plan) or what they do (life, the land): only how they are drawn. The pl
   both), `Bird.shader`, `Fish.shader`. **Tests:** `core/Tests.Look/` (21 files; the palms, the grass, the ground's layers and palette, the sway, the forest's
   shape, 8 of them, the Editor's too until #1548); none in Unity.
 - **Prove a change:** `picked.mjs --run`, the lint, `compile.mjs build`, the golden views (the palm, the forest, the hill).
+- **The grass by its map (brief 605, on; `-no-grass-map` as before):** `GrassMap` draws what grows where on the patch once from above (`Grass.shader`'s second pass, `GrassGround.hlsl`, the sums in `GrassGrows.hlsl`) each time the patch is made
+  again; `GrassMapped.hlsl` reads it, and every second layer is drawn, each looking through two depths. What changes where grass grows goes in `GrassGrows.hlsl`; a texture handed to the shells later goes through `GrassShells.Shaded`, which lays the
+  map again. Wind, treading, burning and light stay out of the map. Counts and what was tried: `docs/research/speed/grass/`.
 - **Gotchas:** the sway's globals (`_Sway*`, `_Grass*`) are written by the land and read here: they are listed reaches
   (`tools/work/modules-known.txt`); a tree or palm far off is drawn banded by `StandIn.hlsl` (in `ForestTree` and `PalmStand`), so a change to its near look shows there too.
 - **Units and layouts:** `BirdKind`'s `span`, `range`, `wheel` and `apart` are metres, `speed` m/s, `low` and `high`

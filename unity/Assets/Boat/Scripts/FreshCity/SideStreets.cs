@@ -14,7 +14,7 @@ public sealed class FreshCorner
 
 public sealed class SideStreets
 {
-    public const float EndSees = 58f, CornerRound = 4.2f, EvenWithin = 0.5f, PastTheEdge = 0.4f, OneStep = 0.7f, SteepestStair = 0.78f, OverTheRim = 1.2f;
+    public const float EndSees = 58f, CornerRound = 4.2f, EvenWithin = 0.5f, PastTheEdge = 0.4f, OneStep = 0.7f, SteepestStair = 0.78f, OverTheRim = 1.2f, NotWorthACut = 110f;
     public const string ToTheFields = "out to the fields", HallSeen = "view of the hall";
     public static readonly string[] CornerReasons = { "tree", "bench", "shop", "shrine", "well" };
 
@@ -45,6 +45,7 @@ public sealed class SideStreets
         Corners();
         Reasons();
         Squared();
+        MeetingHeights.WithLandings(level);
         level.Again();
     }
 
@@ -127,7 +128,8 @@ public sealed class SideStreets
                     var way = new Vector2(on.x * Mathf.Cos(a) - on.y * Mathf.Sin(a), on.x * Mathf.Sin(a) + on.y * Mathf.Cos(a));
                     if (!Hit(w, end, way, EndSees, out var at, out float high, out var other)) continue;
                     float far = (at - end).magnitude, climbs = Mathf.Abs(high - w.line[k].y) / Mathf.Max(1f, level.Recipe.ground.rock ? far - other.half - PastTheEdge : far), cost = far * (1f + Mathf.Abs(turn) * 0.09f) * (1f + climbs * 3f);
-                    if (climbs > Steepest || cost >= least || !Clear(end, at, w, other)) continue;
+                    if (level.Recipe.ground.rock) cost += Aslant.Apart(other, at, high, end, w.line[k].y, Mathf.Min(w.half, LaneHalf)) * Aslant.Costs;
+                    if (climbs > Steepest || cost >= least || !Clear(end, at, w, other) || level.Recipe.ground.rock && Aslant.Hugs(w, end, w.line[k].y, other, at, high, LaneHalf)) continue;
                     (least, to, y) = (cost, at, high);
                 }
                 if (least == float.MaxValue) continue;
@@ -208,13 +210,13 @@ public sealed class SideStreets
             int which = piece[apart[0]];
             var mine = apart.Where(k => piece[k] == which).Select(k => level.ways[k]).ToList();
             var rest = Enumerable.Range(0, piece.Length).Where(k => piece[k] == main).Select(k => level.ways[k]).ToList();
-            var link = (Storeyed ? LedgeStairs.Between(this, mine, rest) : null) ?? Walked(mine, rest);
-            if (link == null) foreach (var w in mine) level.ways.Remove(w);
+            var link = (Storeyed ? LedgeStairs.Between(this, mine, rest, null, false) ?? Walked(mine, rest, true) ?? LedgeStairs.Between(this, mine, rest) : null) ?? Walked(mine, rest);
+            if (link == null || Storeyed && mine.Sum(w => w.Length) < NotWorthACut && Aslant.CrossesAnother(level, link)) foreach (var w in mine) level.ways.Remove(w);
             else level.ways.Add(link);
         }
     }
 
-    FreshWay Walked(List<FreshWay> from, List<FreshWay> to)
+    FreshWay Walked(List<FreshWay> from, List<FreshWay> to, bool offTheRest = false)
     {
         var d = level.main.districts;
         var h = level.read.land.worn;
@@ -224,7 +226,7 @@ public sealed class SideStreets
             for (int k = 0; k < w.line.Count; k++) ends.Add(h.CellOf(w.Flat(k)));
         int reached = -1;
         var starts = from.SelectMany(w => Enumerable.Range(0, w.line.Count).Select(k => (h.CellOf(w.Flat(k)), 0f))).ToList();
-        h.Walked(starts, (a, b, step) => !level.OnBoards && level.read.toStream.v[b] < 3f || level.ByTheHall(h.At(b), 4f) || level.read.living.OnRoots(h.At(b)) ? float.MaxValue : level.Recipe.ground.rock ? Stairways.Cost(level.read, a, b, step) : d.Cost(a, b, step), came, 420f, c =>
+        h.Walked(starts, (a, b, step) => offTheRest && Aslant.OverAnother(level, h.At(b), h.v[b], LaneHalf) || !level.OnBoards && level.read.toStream.v[b] < 3f || level.ByTheHall(h.At(b), 4f) || level.read.living.OnRoots(h.At(b)) || level.read.living.OnAStem((h.At(a) + h.At(b)) * 0.5f, LaneHalf + 0.3f) ? float.MaxValue : level.Recipe.ground.rock ? Stairways.Cost(level.read, a, b, step) : d.Cost(a, b, step), came, 420f, c =>
         {
             if (!ends.Contains(c)) return false;
             reached = c;
@@ -240,9 +242,9 @@ public sealed class SideStreets
         cells[0] = On(from, cells[0], out float ya);
         cells[cells.Count - 1] = On(to, cells[cells.Count - 1], out float yb);
         var link = new FreshWay { name = level.Recipe.RowName(lanes++ * 5 + 2, "Lane"), why = "joins rows that lay apart", rank = RoadRank.Lane, kind = CityStreetKind.Lane, half = LaneHalf + 0.3f };
-        foreach (var p in FreshLines.Even(FreshLines.Eased(cells, 3), 3f)) link.line.Add(new Vector3(p.x, level.before[p], p.y));
+        foreach (var p in FreshLines.Even(level.read.living.Eased(cells, 3, link.half), 3f)) link.line.Add(new Vector3(p.x, level.before[p], p.y));
         level.Graded(link, 0.16f);
-        return link;
+        return offTheRest && (Grade(link) > SteepestStair || Aslant.CrossesAnother(level, link)) ? null : link;
     }
 
     static Vector2 On(List<FreshWay> ways, Vector2 p, out float y)
@@ -323,27 +325,8 @@ public sealed class SideStreets
         {
             int to = from + 1;
             while (!held[to]) to++;
-            Between(w, from, to);
+            MeetingHeights.Straight(w, from, to, p => level.read.land.worn[p]);
             from = to;
-        }
-    }
-
-    static void Between(FreshWay w, int from, int to)
-    {
-        float all = 0f, steepest = 0f;
-        for (int k = from + 1; k <= to; k++)
-        {
-            float run = Mathf.Max(0.1f, (w.Flat(k) - w.Flat(k - 1)).magnitude);
-            all += run;
-            steepest = Mathf.Max(steepest, Mathf.Abs(w.line[k].y - w.line[k - 1].y) / run);
-        }
-        float rise = w.line[to].y - w.line[from].y, even = Mathf.Abs(rise) / all;
-        if (steepest < even * 1.15f + 0.02f || steepest < StreetGrades.StepsFrom * 0.5f) return;
-        float gone = 0f, start = w.line[from].y;
-        for (int k = from + 1; k < to; k++)
-        {
-            gone += (w.Flat(k) - w.Flat(k - 1)).magnitude;
-            w.line[k] = new Vector3(w.line[k].x, start + rise * gone / all, w.line[k].z);
         }
     }
 

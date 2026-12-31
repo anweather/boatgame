@@ -218,6 +218,8 @@ public partial class Islands : MonoBehaviour, IGroundHere
 
     RaisedIsland Under(Vector2 xz) => IslandPlan.GroundUnder(built.Values, b => b.plan, xz);
 
+    public RaisedIsland At(Vector2 xz) => Under(xz) is { Stands: true } island ? island : null;
+
     public float HeightAt(Vector2 xz) => Under(xz)?.plan.Standing(xz) ?? GroundHere.NoGround;
 
     public Renderer GroundPartAt(Vector2 xz) => Under(xz)?.ground;
@@ -401,7 +403,8 @@ public partial class Islands : MonoBehaviour, IGroundHere
             {
                 if (b.making == null) continue;
                 if (atOnce) b.making.Wait();
-                if (b.making.IsFaulted) Debug.LogException(b.making.Exception);
+                if (b.making.IsFaulted && !b.FaultSaid) Debug.LogException(b.making.Exception);
+                b.FaultSaid = b.making.IsFaulted;
                 if (b.making.IsCompleted && !b.making.IsFaulted) Raise(b, atOnce);
             }
             else if (!b.coming.Solid && b.baking != null && b.baking.IsCompleted) CollideSome(b);

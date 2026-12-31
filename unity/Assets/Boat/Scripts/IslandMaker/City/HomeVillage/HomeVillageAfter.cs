@@ -423,7 +423,7 @@ public sealed class HomeVillageAfter : VillageLayer
             HomeParts.Bar(r, CityLooks.Drift, foot, head, 0.13f);
             if (k++ % 2 == 0) HomeParts.Bar(r, CityLooks.Drift, head + Vector3.down * 0.15f, head + new Vector3(0.5f, 0.05f, -0.3f), 0.07f);
         }
-        var bench = G(HomeVillageWorks.OldBench.x, HomeVillageWorks.OldBench.y);
+        var bench = G(HomeLived.Bench(plan).x, HomeLived.Bench(plan).y);
         StiltParts.Slat(r, CityLooks.Drift, bench + new Vector3(-1.2f, 0.42f, 0f), bench + new Vector3(1.2f, 0.42f, 0f), 0.42f, 0.08f, Vector3.up);
         r.Rest(bench + Vector3.up * 0.46f, 0f, RestPose.Seat, 2);
         foreach (float s in new[] { -0.9f, 0.9f }) HomeParts.Stone(r, bench + new Vector3(s, 0.1f, 0f), new Vector3(0.24f, 0.27f, 0.22f), 30f, 81, CityLooks.Coral);
@@ -651,6 +651,7 @@ public sealed class HomeVillageAfter : VillageLayer
             float turn = Turn(s.turn), length = Mathf.Min(2.4f, s.lng);
             if (Lay("a board of the dock", OfTheVillage, false, ref at, ref turn, length, 0.16f, 6f, own)) fallen.Board(r, at, turn, length, 0.25f, own % 4 == 0 ? CityLooks.HomeGrey : CityLooks.Drift);
         }
+        foreach (var (at, turn) in line) wrack.Add((site.At(at.x, at.y), turn + site.Facing));
         if (line.Count == 0) return;
         var order = wrackOf.Select((h, k) => (h, roll: U(k, 8949))).OrderBy(x => x.roll).Select(x => x.h).ToList();
         for (int k = 0; k < wrackOf.Count; k++)
@@ -733,6 +734,23 @@ public sealed class HomeVillageAfter : VillageLayer
         way[0] = L(from);
         way[^1] = L(to);
         return way.ConvertAll(p => site.At(p.x, p.y));
+    }
+
+    readonly List<(Vector2 at, float turn)> wrack = new();
+
+    public IReadOnlyList<(Vector2 at, float turn)> SeasLine => wrack;
+
+    public Vector2? Room(Vector2 world, float turn, float length, float half, float within, int seed)
+    {
+        var at = L(world);
+        float way = turn - site.Facing;
+        return clear.Near(ref at, ref way, length, half, within, seed) ? site.At(at.x, at.y) : null;
+    }
+
+    public void LiesToo(Vector2 a, Vector2 b, float half)
+    {
+        clear.Take(L(a), L(b), half);
+        stops.Take(L(a), L(b), half);
     }
 
     public bool Walkable(Vector2 world, float body = 0.2f) => stops.Open(L(world), body);

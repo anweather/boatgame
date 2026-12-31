@@ -1,0 +1,133 @@
+THE PLAY BUILD OF 30 DECEMBER
+
+Everything finished this week, in one game.
+
+THE ONE THING TO KNOW: a long way at sea need not take long. Sit down (Rest,
+the C key), all of you, and the sea goes by in minutes.
+
+
+HOW TO START
+
+Double-click one of these. Each keeps its own saved game in a folder beside
+it, so nothing here touches the saved game you already have.
+
+  1 The whole game            From the beginning, on the small island, with
+                              everything on. Start it again and it goes on
+                              where you stopped.
+  2 The castle town           Aboard the ship in the bay, 300 m off the quay,
+                              in the morning.
+  3 The castle island         Aboard the ship before the red gate in the sea,
+                              in the morning.
+  4 The Valley Island river   Aboard the ship before the river's mouth.
+  5 The city above the clouds
+  6 The city in the cave
+  7 The city under the sea
+
+2 to 7 begin afresh each time.
+
+HOW LONG IT TAKES, on this PC: about a minute from the click until you see the
+world, a minute and a half the very first time. The window is plain grey for up
+to 45 seconds first; that is as it should be. The castle town stands in view
+after about a minute and a half. The city above the clouds stays black, with
+its name on it, for about two minutes, and then the basket rises. The city in
+the cave takes a minute and a half.
+
+From inside any of them: Esc, Debug, and then "Sail to the castle town", "Sail
+to the castle island", "Sail to the Valley Island" or "Sail to the nearest worn
+island". You need this for the castle island, which lies 72 km from home.
+
+WITH A FRIEND: both start the same file, with the same number on it. The land
+itself is different in the others, and one of you would walk through a hill.
+Both need this very build.
+
+
+WHAT IS NEW
+
+  - A lord's castle over a cliff, and a walled town below it, with some 990
+    people about their day.
+  - An island with a Japanese castle, cherry trees, a pond and rice terraces.
+  - The Valley Island's river, from a spring under a crag to the sea, and its
+    mountains worn into gullies and cliffs.
+  - Rivers and small brooks on the ordinary islands, and hills that look as if
+    rain had run over them for thousands of years.
+  - Anything you can hold can be handed to a friend, thrown and caught. Because
+    of that, a thing now stays in your hand when you let the button go. Tap the
+    same button to put it down.
+  - Marks to plant on the shore that lead a boat in, and signs on the sea to
+    find the way by.
+  - Jobs on the board at home that send you to an island nobody has seen.
+  - Woods, meadows and animals round the great cities that were there before
+    the city was, and clear streams.
+  - The people of the nine great cities in the clothes of their own city and
+    trade.
+  - A sea lion that lies down on your oars.
+  - In the whole game (1), two of the village stand at the dock as you come in
+    for the first time, and say where to go.
+
+
+TEN THINGS WORTH TRYING, THE MOST FUN FIRST
+
+  1. Throw a coconut to a friend, and back. Close an empty hand to catch.
+     Hold the button longer to throw farther, tap it to put the thing down.
+     Alone: Debug, "Between two: to where things are thrown", and try the hoop.
+  2. Castle town: land at the quay, walk up through the market to the castle,
+     and look at the bookcases in the library closely.
+  3. Castle town: stand inside a gate, take hold of the bars and turn them.
+     The drawbridge goes up. See who has to wait.
+  4. Valley Island: follow the river from the beach to its spring. About eight
+     minutes, and nothing to climb.
+  5. Castle island: from the landing up through the village to the top floor of
+     the castle. Then stay for the lanterns at dusk.
+  6. Leave the raft on the sand of another island and walk off. On some days
+     you come back to a sea lion asleep on your oars. One of you runs, the
+     other takes an oar.
+  7. Home: carry the glowing coal to the cold beacon, handing it to each other
+     before it burns. Debug, "Between two: to the coal", puts you there.
+  8. Home: fill a bucket in the sea and throw it at a burning torch.
+  9. Sail to the nearest worn island and climb to its view.
+ 10. Home: carry the pole with the red top along the beach, plant it, plant the
+     white stone in front of it, and sail in with one over the other.
+
+
+WHAT IS NOT RIGHT YET
+
+  - All seven were started and looked at, and nobody has played them for long.
+    Expect something odd, and tell us what you were doing.
+  - Pictures a second on this PC at 2560x1440, where 120 is what we want: home
+    in the middle of the village 55, home's hill 134; the castle town's bay
+    113, quay 144, market 78, great hall 66; the castle island from 121 at the
+    red gates to 209 in the village. The village at home is the slowest place.
+  - Now and then the picture stops for a tenth of a second. In the first minute
+    or two it can stop for up to three seconds, most of all in 4 and 6.
+  - By a script, once: the pole for leading a boat in was picked up and
+    planted, and the white stone picked up and thrown. Two people throwing to each other has not
+    been tried yet, nor have two copies of this build played together.
+  - The sea lion has not been seen in the real game yet, and nobody has looked
+    at the great cities' new clothes in it.
+  - The castle town's horses, cows, pigs and cats stand still, and people's
+    faces are coarse from close by.
+  - The Valley Island's far side is nearly all bare rock, and fire there may
+    float over the ground or sink into it.
+  - On big islands a brook comes and goes between heaps of stones more often
+    than a real one would.
+  - The three cities (5, 6, 7) are one to a game: you cannot sail from one to
+    the next.
+
+
+IF SOMETHING BREAKS
+
+Each folder "save ..." has a file walk.log in it. Send that, and say which
+number you started.
+
+
+SIX QUESTIONS, FOR AFTER YOUR FIRST HOUR IN THE WHOLE GAME (1)
+
+  1. On the beach: was there a moment when you did not know what to do next?
+  2. As the mast broke: did you think it was your fault?
+  3. On the dock: did anybody notice you, and what did you believe you were
+     meant to do?
+  4. When it got dark in the village: what did you do, and was it fun?
+  5. On the way to the other island: how long did it feel, and did you know
+     where you were going?
+  6. When you stopped: what would you have done next, and would you have wanted
+     a friend there?

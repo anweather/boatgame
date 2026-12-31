@@ -1,0 +1,14 @@
+{
+    "name": "Boat.CastleLived",
+    "rootNamespace": "",
+    "references": ["Boat.World", "Boat.Faces", "Boat.People", "Boat.Talk", "Boat.Look", "Boat.Sky", "Boat.Land", "Boat.City", "Boat.CastleTown", "Boat.CastleInWorld", "Boat.Analyzers"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,21 @@
+{
+ "brief": 556,
+ "branch": "feature/1824-rooms-of-the-castle",
+ "ready": true,
+ "page": null,
+ "look": ["library-a-day.jpg", "hall-b-candle.jpg", "bakery-a-day.jpg"],
+ "wrong": [
+  "nobody has seen the rooms in Unity, nor measured a frame inside them",
+  "the game lights them this way only with -dark-places",
+  "the rooms are as large as the castle's quarters: the armoury, the nursery and the noble house still have bare floor",
+  "the smithy is dim by candle, the noble house's table is dim by day",
+  "the cast's big white hats float over some women's hair (from before this round)",
+  "hanging copper reads as clay, dough looks grey, the maps on the desks are coarse"
+ ],
+ "next": [
+  "see the twelve rooms in Unity with -castle-town -dark-places and measure a frame in the library and the hall",
+  "mend the Windows shader check on feature/walk-page-third: Host.c line 71 must know integer textures (0x8DCA)",
+  "mend the hats in the cast"
+ ],
+ "ask": "May a wall be put across the largest rooms (armoury, nursery) to make them smaller, or should every room keep the full size of the castle's quarter?"
+}

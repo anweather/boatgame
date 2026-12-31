@@ -41,6 +41,32 @@ public class NextShoreTests
     static void TakesAParcel(CrewAsks asks) => Assert.IsTrue(asks.Take(asks.board.First(Parcels.Is), Ann, At(asks.day)));
 
     [Test]
+    public void WhileAShoreNotWalkedIsToldOfNobodyIsSentToAnEmptyOneAgain([NUnit.Framework.Range(1, 5)] int seed)
+    {
+        var asks = Later(seed);
+        bool waits = true;
+        asks.shore.TaleWaits = () => waits;
+        var been = new HashSet<int>();
+        for (int day = 1; day < 14; day++)
+        {
+            asks.Advance(At(day));
+            int today = asks.shore.today;
+            if (today == NextShore.None) continue;
+            Assert.IsTrue(asks.sea.Peopled(today) || been.Add(today), $"sent to {today} again on day {day}");
+            asks.shore.sent[today] = day;
+        }
+        waits = false;
+        bool again = false;
+        for (int day = 14; day < 24; day++)
+        {
+            asks.Advance(At(day));
+            again |= been.Contains(asks.shore.today);
+            if (asks.shore.today != NextShore.None) asks.shore.sent[asks.shore.today] = day;
+        }
+        Assert.IsTrue(again || been.Count == 0, "with nothing told of the board sends them as before");
+    }
+
+    [Test]
     public void NothingIsAskedOverTheWaterUntilAJobIsDoneAtHome([NUnit.Framework.Range(1, 5)] int seed)
     {
         var asks = Begun(seed);

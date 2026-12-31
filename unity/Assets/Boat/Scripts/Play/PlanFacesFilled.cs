@@ -122,7 +122,7 @@ public static class PlanFacesFilled
         public float Height(IslandSeen island, Vector2 xz) => Of(island).Height(xz);
         public float Shape(IslandSeen island, Vector2 xz, out float coral, out float rock, out float ashore) => Of(island).Shape(xz, out coral, out rock, out ashore);
         public IslandSeen Moved(IslandSeen island, Vector2 by) => Seen(Of(island).Moved(by));
-        public Color MadeFar(IslandSeen island, Vector2 local, float mottle) => MadeLooks.Far(Of(island).made, local, mottle);
+        public Color MadeFar(IslandSeen island, Vector2 local, float mottle) => MadeLooks.Far(Of(island).made, local, mottle, IslandFar.StepFor(island));
 
         public bool OwnGround(IslandSeen island) => Of(island).planted?.home != null;
 
@@ -187,9 +187,8 @@ public static class PlanFacesFilled
             HomePlanted.Thinned(Of(island), palms);
             var seen = new List<IslandSeen.Palm>(palms.Count);
             foreach (var p in palms) seen.Add(new IslandSeen.Palm { Crown = p.Crown, at = p.at, height = p.height, crown = p.crown });
-            var trees = HomePlanted.FarCrowns(Of(island));
-            trees = trees.Count > 0 ? trees : PlantedCrowns.Of(Of(island));
-            foreach (var t in trees) seen.Add(new IslandSeen.Palm { Crown = t.at, at = new Vector3(t.at.x, t.foot, t.at.y), height = t.high, crown = t.crown, dip = t.crown * 0.7f, leaf = t.leaf });
+            foreach (var t in HomePlanted.FarCrowns(Of(island))) seen.Add(new IslandSeen.Palm { Crown = t.at, at = new Vector3(t.at.x, t.foot, t.at.y), height = t.high, crown = t.crown, dip = t.crown * 0.7f, leaf = t.leaf });
+            foreach (var t in PlantedCrowns.Of(Of(island))) seen.Add(new IslandSeen.Palm { Crown = t.at, at = new Vector3(t.at.x, t.foot, t.at.y), height = t.high, crown = t.half, dip = t.deep, leaf = t.leaf, round = t.round });
             return seen;
         }
     }

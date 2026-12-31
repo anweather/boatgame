@@ -21,7 +21,7 @@ public static class ValleyIsleInPlay
         double began = GameClock.WorkerSeconds;
         try
         {
-            var dress = ValleyIsleDress.HandIn(world, folder);
+            var dress = ValleyIsleDress.HandIn(world, folder, RiverSwitch.OnIn(CommandLine.Given), WornValleySwitch.OnIn(CommandLine.Given), ValleyRockSwitch.In(CommandLine.Given));
             Seconds = (float)(GameClock.WorkerSeconds - began);
             Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "VALLEY ISLE handed in: read and dressed ({0}, {1} places) in {2:0.00} s", dress.biome.id, dress.places.Count, Seconds));
         }

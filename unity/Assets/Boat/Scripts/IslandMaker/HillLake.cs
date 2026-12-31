@@ -4,26 +4,28 @@ using UnityEngine;
 // One lake up on an island's hill (#1593): a hollow of the island's own ground filled to its lip, read again at 2 m so its water is flat, held by its banks all round and leaves over the lowest place in them. It says where its water is, how far off its shore a point is, and the way its water runs across it, over the lip and down the bank.
 public sealed class HillLake
 {
-    public const float Fine = 2f, Margin = 24f, WidestMargin = 96f, Bank = 4f, Clear = 12f;
+    public const float Fine = 2f, FineOnAGreat = 4f, GreatStep = 15f, Margin = 24f, WidestMargin = 96f, Bank = 4f, Clear = 12f;
 
     public readonly float surface, area, deepest;
     public readonly Vector2 lip;
     readonly Vector2 origin;
+    readonly float fine;
     readonly int wide, tall, spill;
     readonly float[] off;
     readonly int[] flow;
     readonly Vector2[] shore;
 
-    HillLake(Vector2 origin, int wide, int tall, float[] off, int[] flow, float surface, int spill, int wet, float deepest)
+    HillLake(Vector2 origin, float fine, int wide, int tall, float[] off, int[] flow, float surface, int spill, int wet, float deepest)
     {
         this.origin = origin;
+        this.fine = fine;
         this.wide = wide;
         this.tall = tall;
         this.off = off;
         this.flow = flow;
         this.surface = surface;
         this.deepest = deepest;
-        area = wet * Fine * Fine;
+        area = wet * fine * fine;
         this.spill = spill;
         lip = At(spill);
         var edge = new List<Vector2>();
@@ -45,6 +47,7 @@ public sealed class HillLake
     static HillLake In(Flood flood, List<int> cells, System.Func<Vector2, float> height, float margin, out bool cramped)
     {
         cramped = false;
+        float fine = flood.step > GreatStep ? FineOnAGreat : Fine;
         var lo = new Vector2(float.MaxValue, float.MaxValue);
         var hi = new Vector2(float.MinValue, float.MinValue);
         int deep = cells[0];
@@ -56,22 +59,22 @@ public sealed class HillLake
         }
         lo -= new Vector2(margin, margin);
         hi += new Vector2(margin, margin);
-        int wide = Mathf.CeilToInt((hi.x - lo.x) / Fine) + 1, tall = Mathf.CeilToInt((hi.y - lo.y) / Fine) + 1;
-        var (ground, filled, flow) = Flooded(flood, height, lo, wide, tall);
+        int wide = Mathf.CeilToInt((hi.x - lo.x) / fine) + 1, tall = Mathf.CeilToInt((hi.y - lo.y) / fine) + 1;
+        var (ground, filled, flow) = Flooded(flood, height, lo, fine, wide, tall);
         var middle = flood.At(deep) - lo;
-        int start = Mathf.RoundToInt(middle.y / Fine) * wide + Mathf.RoundToInt(middle.x / Fine);
+        int start = Mathf.RoundToInt(middle.y / fine) * wide + Mathf.RoundToInt(middle.x / fine);
         float surface = filled[start];
         if (ground[start] >= surface) return null;
-        var off = Pool(ground, filled, start, wide, tall, out int wet, out float deepest);
+        var off = Pool(ground, filled, start, fine, wide, tall, out int wet, out float deepest);
         cramped = off == null;
         if (cramped) return null;
         int spill = start;
         while (off[spill] == 0f) spill = flow[spill];
-        Spread(off, wide, tall);
-        return new HillLake(lo, wide, tall, off, flow, surface, spill, wet, deepest);
+        Spread(off, fine, wide, tall);
+        return new HillLake(lo, fine, wide, tall, off, flow, surface, spill, wet, deepest);
     }
 
-    static (float[] ground, float[] filled, int[] flow) Flooded(Flood flood, System.Func<Vector2, float> height, Vector2 lo, int wide, int tall)
+    static (float[] ground, float[] filled, int[] flow) Flooded(Flood flood, System.Func<Vector2, float> height, Vector2 lo, float fine, int wide, int tall)
     {
         int n = wide * tall;
         var ground = new float[n];
@@ -82,7 +85,7 @@ public sealed class HillLake
         for (int c = 0; c < n; c++)
         {
             int x = c % wide, y = c / wide;
-            var p = lo + new Vector2(x * Fine, y * Fine);
+            var p = lo + new Vector2(x * fine, y * fine);
             ground[c] = height(p);
             flow[c] = -1;
             if (x > 0 && y > 0 && x < wide - 1 && y < tall - 1) continue;
@@ -94,7 +97,7 @@ public sealed class HillLake
         return (ground, filled, flow);
     }
 
-    static float[] Pool(float[] ground, float[] filled, int start, int wide, int tall, out int wet, out float deepest)
+    static float[] Pool(float[] ground, float[] filled, int start, float fine, int wide, int tall, out int wet, out float deepest)
     {
         int n = wide * tall;
         float surface = filled[start];
@@ -102,7 +105,7 @@ public sealed class HillLake
         deepest = 0f;
         var off = new float[n];
         for (int c = 0; c < n; c++) off[c] = float.MaxValue;
-        int room = Mathf.CeilToInt(Clear / Fine);
+        int room = Mathf.CeilToInt(Clear / fine);
         var stack = new Stack<int>();
         off[start] = 0f;
         stack.Push(start);
@@ -125,9 +128,9 @@ public sealed class HillLake
         return off;
     }
 
-    static void Spread(float[] off, int wide, int tall)
+    static void Spread(float[] off, float fine, int wide, int tall)
     {
-        const float Across = Fine * 1.41421356f;
+        float across = fine * 1.41421356f;
         void Take(int c, int x, int y, float far)
         {
             if (x >= 0 && y >= 0 && x < wide && y < tall && off[y * wide + x] + far < off[c]) off[c] = off[y * wide + x] + far;
@@ -135,33 +138,33 @@ public sealed class HillLake
         for (int c = 0; c < off.Length; c++)
         {
             int x = c % wide, y = c / wide;
-            Take(c, x - 1, y, Fine);
-            Take(c, x, y - 1, Fine);
-            Take(c, x - 1, y - 1, Across);
-            Take(c, x + 1, y - 1, Across);
+            Take(c, x - 1, y, fine);
+            Take(c, x, y - 1, fine);
+            Take(c, x - 1, y - 1, across);
+            Take(c, x + 1, y - 1, across);
         }
         for (int c = off.Length - 1; c >= 0; c--)
         {
             int x = c % wide, y = c / wide;
-            Take(c, x + 1, y, Fine);
-            Take(c, x, y + 1, Fine);
-            Take(c, x + 1, y + 1, Across);
-            Take(c, x - 1, y + 1, Across);
+            Take(c, x + 1, y, fine);
+            Take(c, x, y + 1, fine);
+            Take(c, x + 1, y + 1, across);
+            Take(c, x - 1, y + 1, across);
         }
     }
 
-    Vector2 At(int c) => origin + new Vector2(c % wide * Fine, c / wide * Fine);
+    Vector2 At(int c) => origin + new Vector2(c % wide * fine, c / wide * fine);
 
     int Nearest(Vector2 p)
     {
-        int x = Mathf.RoundToInt((p.x - origin.x) / Fine), y = Mathf.RoundToInt((p.y - origin.y) / Fine);
+        int x = Mathf.RoundToInt((p.x - origin.x) / fine), y = Mathf.RoundToInt((p.y - origin.y) / fine);
         return x < 0 || y < 0 || x >= wide || y >= tall ? -1 : y * wide + x;
     }
 
     public bool Holds(Vector2 p, float ground)
     {
         if (ground >= surface) return false;
-        int x = Mathf.FloorToInt((p.x - origin.x) / Fine), y = Mathf.FloorToInt((p.y - origin.y) / Fine);
+        int x = Mathf.FloorToInt((p.x - origin.x) / fine), y = Mathf.FloorToInt((p.y - origin.y) / fine);
         if (x < 0 || y < 0 || x >= wide - 1 || y >= tall - 1) return false;
         int c = y * wide + x;
         return off[c] == 0f || off[c + 1] == 0f || off[c + wide] == 0f || off[c + wide + 1] == 0f;
@@ -178,7 +181,7 @@ public sealed class HillLake
         int c = Nearest(p);
         if (c >= 0 && off[c] <= far) return true;
         if (far < Clear) return false;
-        if (p.x < origin.x - far || p.y < origin.y - far || p.x > origin.x + wide * Fine + far || p.y > origin.y + tall * Fine + far) return false;
+        if (p.x < origin.x - far || p.y < origin.y - far || p.x > origin.x + wide * fine + far || p.y > origin.y + tall * fine + far) return false;
         foreach (var s in shore)
             if ((s - p).sqrMagnitude <= far * far) return true;
         return false;

@@ -15,6 +15,16 @@ public struct LooseShared : System.IEquatable<LooseShared>
 
 public partial class LooseThings
 {
+    public static float MarkOf(Loose x) => x.IsPail ? x.Full : x.Kind == LooseKind.ShoreStone ? x.Mark : x.TryGetComponent(out Torch t) ? t.Flame : x.TryGetComponent(out LidLamp lamp) ? lamp.Told : 0f;
+
+    public static void Marks(Loose x, float mark)
+    {
+        if (x.IsPail) x.Full = mark;
+        else if (x.Kind == LooseKind.ShoreStone) LooksLike(x, mark);
+        else if (x.TryGetComponent(out Torch torch)) torch.Flame = mark;
+        else if (x.TryGetComponent(out LidLamp lamp)) lamp.Follow(mark);
+    }
+
     public LooseShared ShareOf(Loose x)
     {
         bool aboard = x.State == LooseState.Aboard && !LandFaces.Gone(x.On);
@@ -25,8 +35,8 @@ public partial class LooseThings
         return new LooseShared
         {
             id = x.Id, kind = (int)x.Kind, state = (int)x.State, who = x.Who, hand = x.Hand, slot = x.Slot, on = on,
-            at = aboard ? x.transform.localPosition : x.transform.position, turn = aboard ? x.transform.localRotation : x.transform.rotation,
-            flame = x.TryGetComponent(out Torch t) ? t.Flame : x.TryGetComponent(out LidLamp lamp) ? lamp.Told : 0f,
+            at = aboard ? x.transform.localPosition : RestsAt(x).at, turn = aboard ? x.transform.localRotation : RestsAt(x).turn,
+            flame = MarkOf(x),
         };
     }
 
@@ -44,8 +54,7 @@ public partial class LooseThings
             FollowTimber(x, sh);
             return;
         }
-        if (x.IsTorch && x.TryGetComponent(out Torch torch)) torch.Flame = sh.flame;
-        if (x.IsLidLamp && x.TryGetComponent(out LidLamp lit)) lit.Follow(sh.flame);
+        Marks(x, sh.flame);
         var state = (LooseState)sh.state;
         if (x.OneHanded && x.State == LooseState.Used && state != LooseState.Used && GameClock.Time - x.Taken < 1.5f) return;
         if (x == mine[0] || x == mine[1])
@@ -63,6 +72,12 @@ public partial class LooseThings
             mine[sh.hand] = x;
             return;
         }
+        Lies(x, sh);
+    }
+
+    void Lies(Loose x, LooseShared sh)
+    {
+        var state = (LooseState)sh.state;
         x.State = state;
         x.Who = sh.who;
         x.Hand = sh.hand;
@@ -82,6 +97,7 @@ public partial class LooseThings
             x.transform.localRotation = sh.turn;
             return;
         }
+        if (state != LooseState.Stood || !WallRests.Laid(sh.slot)) x.OnTheWall = null;
         OffBoat(x);
         if (state == LooseState.Hung)
         {
@@ -92,6 +108,11 @@ public partial class LooseThings
         }
         if (state == LooseState.Stood)
         {
+            if (WallRests.Laid(sh.slot))
+            {
+                LaidJust(x, sh.slot, sh.at, sh.turn);
+                return;
+            }
             Settle(x);
             x.transform.SetPositionAndRotation(sh.at, sh.turn);
             return;
@@ -152,11 +173,12 @@ public partial class LooseThings
             saved.Add(new LooseSaved
             {
                 kind = (int)x.Kind, state = (int)state, slot = state == LooseState.Hung || state == LooseState.Stood ? x.Slot : -1, moved = x.Moved,
-                at = aboard ? x.transform.localPosition : x.transform.position, turn = aboard ? x.transform.localRotation : x.transform.rotation,
-                flame = x.TryGetComponent(out Torch t) ? t.Flame : x.TryGetComponent(out LidLamp lamp) ? lamp.Told : 0f,
+                at = aboard ? x.transform.localPosition : RestsAt(x).at, turn = aboard ? x.transform.localRotation : RestsAt(x).turn,
+                flame = MarkOf(x),
                 boat = aboard ? boat ?? "" : "",
                 gotAt = x.GotAt,
                 wet = x.Wet,
+                takenUp = x.From,
             });
         }
         return saved;
@@ -164,13 +186,14 @@ public partial class LooseThings
 
     static ILandBoat AboardOf(LooseSaved s, ILandBoat raft, System.Func<string, ILandBoat> boatOf) => string.IsNullOrEmpty(s.boat) ? raft : boatOf?.Invoke(s.boat);
 
-    public void Load(List<LooseSaved> saved, List<FlaxPull> pulls, ILandBoat raft, bool torchesSaved = true, bool mouldsSaved = true, bool timberSaved = true, System.Func<string, ILandBoat> boatOf = null, bool polesSaved = true)
+    public void Load(List<LooseSaved> saved, List<FlaxPull> pulls, ILandBoat raft, bool torchesSaved = true, bool mouldsSaved = true, bool timberSaved = true, System.Func<string, ILandBoat> boatOf = null, bool polesSaved = true, bool lampSaved = true, bool madeOnOlderLand = false)
     {
         if (!Keeper) return;
         hauling = null;
+        fromOlderLand.Clear();
         bool marksSaved = saved != null && saved.Exists(s => s.kind is (int)LooseKind.MarkPole or (int)LooseKind.MarkStone);
         for (int i = All.Count - 1; i >= 0; i--)
-            if (All[i] != null && (All[i].OneHanded || (All[i].IsTimber && timberSaved)) && (torchesSaved || !All[i].IsTorch) && (mouldsSaved || !All[i].IsMould) && (polesSaved || !All[i].IsPole) && (marksSaved || !All[i].IsMark)) Remove(All[i]);
+            if (All[i] != null && (All[i].OneHanded || (All[i].IsTimber && timberSaved)) && (torchesSaved || !All[i].IsTorch) && (mouldsSaved || !All[i].IsMould) && (polesSaved || !All[i].IsPole) && (marksSaved || !All[i].IsMark) && (lampSaved || !All[i].IsLamp)) Remove(All[i]);
         if (timberSaved) landed.Clear();
         Flax.Pulls.Clear();
         if (pulls != null) Flax.Pulls.AddRange(pulls);
@@ -180,17 +203,17 @@ public partial class LooseThings
             var kind = (LooseKind)s.kind;
             if (!Made(s.kind) || (kind == LooseKind.Torch && !torchesSaved) || (kind == LooseKind.Mould && !mouldsSaved) || (kind == LooseKind.Timber && !timberSaved)) continue;
             var x = MakeThing(kind, nextId++, s.at, s.turn);
-            if (x.TryGetComponent(out Torch torch)) torch.Flame = Mathf.Clamp01(s.flame);
-            if (x.TryGetComponent(out LidLamp lamp)) lamp.Follow(s.flame);
+            Marks(x, x.IsLidLamp ? s.flame : Mathf.Clamp01(s.flame));
             if (s.gotAt > 0.0) x.GotAt = s.gotAt;
             x.Wet = s.wet;
+            x.From = s.takenUp ?? "";
             if (s.state == (int)LooseState.Towed && x.IsTimber)
             {
                 DropAt(x, s.at, s.turn, Vector3.zero);
                 if (!LandFaces.Gone(raft)) TowBy(x, raft);
             }
             else if (s.state == (int)LooseState.Aboard && AboardOf(s, raft, boatOf) is ILandBoat on) PutAboard(x, on, s.at, s.turn);
-            else if (s.state == (int)LooseState.Stood && x.CanStand)
+            else if (s.state == (int)LooseState.Stood && (x.StandsUp || WallRests.Laid(s.slot)))
             {
                 Stand(x, s.slot, s.at, s.turn);
                 x.Moved = s.moved;
@@ -198,6 +221,7 @@ public partial class LooseThings
             else if (s.state == (int)LooseState.Hung && kind == LooseKind.Flax) Hang(x, s.slot);
             else if (s.state == (int)LooseState.Free && !s.moved) PlaceStill(x, s.at, s.turn);
             else DropAt(x, s.at, s.turn, Vector3.zero);
+            if (madeOnOlderLand && s.state is (int)LooseState.Free or (int)LooseState.Stood) fromOlderLand.Add(x);
         }
     }
 }

@@ -13,12 +13,14 @@ public sealed partial class IslandPlantStand
     {
         public Mesh[] leafed;
         public TreePictures.One picture;
-        public readonly StoodPlaces[] stood = StoodPlaces.Many(Lists);
+        public readonly StoodPlaces[] stood;
         public readonly PlantsTogether.Row[] rows = new PlantsTogether.Row[Lists];
         public ForestShapes.Shape[] shapes;
         public Mesh[] meshes;
         public PlantsTogether.Numbers numbers;
         public bool barked;
+
+        public SlotDrawn() => stood = StoodPlaces.Of(drawn);
     }
 
     sealed partial class Square32
@@ -104,7 +106,6 @@ public sealed partial class IslandPlantStand
         if (bySlot.TryGetValue(k, out var slot)) return slot;
         slot = new SlotDrawn { slot = k, to = IslandPlantShapes.LevelsOf(KindOf(k)), leafed = sheet is { } on && leafedMeshes.TryGetValue((k, on), out var cut) ? cut : null, shapes = ShapesOf(k), meshes = meshes[k], barked = IslandPlantShapes.Barked(KindOf(k)) };
         (slot.numbers.crown, slot.numbers.lets) = LeafGrowthShown.Of(slot.shapes[0], LeafGrowth.Of(KindOf(k))) ?? PlantsTogether.Numbers.NoLeaves;
-        for (int l = 0; l < Lists; l++) slot.drawn[l] = slot.stood[l].places;
         bySlot[k] = slot;
         slots.Add(slot);
         return slot;
@@ -226,7 +227,7 @@ public sealed partial class IslandPlantStand
             foreach (var slot in slots) Drawn(slot, which, (leaves != null && slot.leafed != null ? slot.leafed : slot.meshes)[LevelOf[which]], which == Whole ? slot.nears : which == LowShading, slot.uploads);
     }
 
-    bool Out(SlotDrawn slot, int which) => slot.drawn[which].Count == 0 || HeldOut && slot.to.shadow && slot.to.far >= PicturedFrom;
+    bool Out(SlotDrawn slot, int which) => slot.stood[which].places.Count == 0 || HeldOut && slot.to.shadow && slot.to.far >= PicturedFrom;
 
     bool Pictures(SlotDrawn slot, int which) => which == Far && slot.picture != null && forced != Forced.OldFar;
 
@@ -245,7 +246,7 @@ public sealed partial class IslandPlantStand
         together.Begin();
         foreach (var slot in slots)
             for (int which = 0; which < Lists; which++)
-                if (GoesTogether(slot, which) != null) together.rule.Ask(slot.rows[which] ??= together.rule.NewRow(), slot.drawn[which].Count);
+                if (GoesTogether(slot, which) != null) together.rule.Ask(slot.rows[which] ??= together.rule.NewRow(), slot.stood[which].places.Count);
         together.Lay();
         foreach (var slot in slots)
             for (int which = 0; which < Lists; which++)
@@ -278,8 +279,8 @@ public sealed partial class IslandPlantStand
 
     void Drawn(SlotDrawn slot, int which, Mesh mesh, bool shades, bool upload)
     {
-        if (Out(slot, which) || slot.rows[which] is { asked: true }) return;
         var stood = slot.stood[which];
+        if (Out(slot, which) || slot.rows[which] is { asked: true }) return;
         upload = stood.Sent(upload, which is Whole or LowShading ? mesh : null);
         var block = stood.Block;
         if (upload) Dressed(slot, which, block);

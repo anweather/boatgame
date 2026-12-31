@@ -152,6 +152,34 @@ public class CoalAndMastTests
     }
 
     [Test]
+    public void APalmWhoseNutWasShakenDownHasNoneAfterALoadEither()
+    {
+        var things = new BetweenTwo();
+        var mast = Grove(things);
+        Carries(things, mast, z => z > 7.5f ? 3f : 0f, 12f, (now, crew) => mast.Fallen(0));
+        Assert.That(mast.nuts[0].stays && mast.nuts[0].mark == 1f, Is.True, "the world has it, and its palm is bare");
+        var opened = new BetweenTwo();
+        var again = Grove(opened);
+        opened.Loads(things.Saved, 100);
+        Assert.That(again.nuts.Select(n => (n.stays, n.mark)), Is.EqualTo(mast.nuts.Select(n => (n.stays, n.mark))));
+    }
+
+    [Test]
+    public void ANutOnTheGroundIsHandedToTheWorldOnceAndItsPalmHasNoMore()
+    {
+        var things = new BetweenTwo();
+        var mast = Grove(things);
+        Assert.That(mast.Fallen(0), Is.Null, "it hangs");
+        var fell = new List<Vector3>();
+        Carries(things, mast, z => z > 7.5f ? 3f : 0f, 12f, (now, crew) =>
+        {
+            if (mast.Fallen(0) is { } at) fell.Add(at);
+        });
+        Assert.That(fell.Count, Is.EqualTo(1));
+        Assert.That((fell[0].y, mast.nuts[0].stays), Is.EqualTo((MastByTwo.Nut.lies, true)));
+    }
+
+    [Test]
     public void NobodyWalksTheMastThroughATrunk()
     {
         var things = new BetweenTwo();

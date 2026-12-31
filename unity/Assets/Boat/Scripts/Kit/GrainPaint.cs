@@ -100,6 +100,19 @@ public static class GrainPaint
         return Color.Lerp(new Color(lime * 1.05f, lime, lime * 0.86f, 1f), new Color(dark * 0.98f, dark, dark * 1.06f, 1f), stone);
     });
 
+    public static readonly KitStuff Laid = new("laid", GrainWay.Standing, 2.56f, 1.28f, 0, 1024, 512, (u, v) =>
+    {
+        const int rows = 9, across = 8;
+        float y = v * rows + 0.5f * (W(u, v, 9, rows, 9441) - 0.5f), row = Mathf.Floor(y);
+        int r = ((int)row % rows + rows) % rows;
+        float x = Mathf.Repeat(u + U(r, 0, 9442), 1f) * across + 0.7f * (W(u, v, across, rows, 9443) - 0.5f);
+        int k = (Mathf.FloorToInt(x) % across + across) % across;
+        float aside = 0.32f * (0.5f - Mathf.Abs(x - Mathf.Floor(x) - 0.5f)), over = 0.142f * (0.5f - Mathf.Abs(y - row - 0.5f)), corner = 0.012f * W(u, v, across * 5, rows * 4, 9444);
+        float stone = Ease(0.003f, 0.013f, Mathf.Min(aside, over) - corner * 0.5f), grain = W(u, v, 256, 200, 9445), worn = W(u, v, across * 3, rows * 2, 9446);
+        float tone = (0.84f + 0.3f * U(r, k, 9447)) * (0.86f + 0.2f * worn + 0.12f * grain), warm = 0.05f * (U(r, k, 9448) - 0.5f);
+        return Color.Lerp(new Color(0.64f, 0.62f, 0.58f, 1f) * (0.9f + 0.2f * grain), new Color(tone * (1f + warm), tone, tone * (1f - warm), 1f), stone);
+    });
+
     public static readonly KitStuff Foliage = new("foliage", GrainWay.Own, 1.28f, 1.28f, 0, 256, 256, (u, v) =>
     {
         float top = Spots(u, v, 13, 13, 9421, 0.9f, 0.3f, 0.62f, 0.55f), under = Spots(u, v, 9, 9, 9431, 0.9f, 0.3f, 0.6f, 0.4f), broad = Mottle(u, v, 3, 3, 9441), vein = W(u, v, 70, 70, 9444);

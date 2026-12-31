@@ -6,11 +6,12 @@ public sealed partial class BrokenCliffsStep
 {
     const string PiecesPart = "rock pieces";
 
-    static bool RockRead(LandKept land, BrokenCliffsStep.Made g, out CliffsAsked asked, out RockWorked worked, out int[] chunks)
+    static bool RockRead(LandKept land, out CliffsAsked asked, out RockWorked worked, out int[] chunks, out Handed[] kept, out bool[] noGrass)
     {
         Handed[] pieces = null;
         chunks = null;
-        if (!RockParts.Asked(land, out asked, out worked, out var listed, out var noGrass)) return false;
+        kept = null;
+        if (!RockParts.Asked(land, out asked, out worked, out var listed, out noGrass)) return false;
         var rock = worked;
         var parts = new (string part, System.Action<BinaryReader> read)[]
         {
@@ -18,6 +19,7 @@ public sealed partial class BrokenCliffsStep
             (RockParts.Blocks, r => RockParts.BlocksOf(r, rock)),
             (RockParts.Foot, r => RockParts.FootOf(r, rock)),
             (RockParts.Fell, r => RockParts.FellOf(r, rock)),
+            (RockParts.Wedged, r => RockParts.WedgedOf(r, rock)),
         };
         int whole = 0;
         LowWork.For(0, parts.Length, k =>
@@ -25,8 +27,7 @@ public sealed partial class BrokenCliffsStep
             if (land.Read(parts[k].part, parts[k].read)) System.Threading.Interlocked.Increment(ref whole);
         });
         if (whole < parts.Length) return false;
-        (g.kept, g.noGrass) = (pieces, noGrass);
-        chunks = listed;
+        (kept, chunks) = (pieces, listed);
         return true;
     }
 

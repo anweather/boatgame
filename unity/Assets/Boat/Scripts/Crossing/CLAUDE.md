@@ -6,7 +6,7 @@
   (`../Goals/`: `ShoreSigns`, `HalfWay`, `KnownShores`), not the whales (`../Life/Whales/`).
 - **Faces:** it fills `KnownHere` (the talk's), `ViewSeats`, `KeptText.Shores`, `Shared.ShoresTold` and `ShoreDone` (the world's). Named by none.
   **May reference:** its `.asmdef`, held to `tools/work/modules.txt` by the lint.
-- **Shaders:** `Shaders/ShoreSign.shader`. **Tests:** `core/Tests.Crossing/`; the rules' in `core/Tests.Goals/` (`HalfWayTests`,
+- **Shaders:** `Shaders/ShoreSign.shader`, `SeaRock.shader`, `SeaRockFoam.shader`, `SeaGull.shader`, `RockLight.hlsl` (the clouds' shade on rock and foam, by the sea's own sums: change with `Sea.shader`'s `cloud` and `Weather`). **Tests:** `core/Tests.Crossing/`; the rules' in `core/Tests.Goals/` (`HalfWayTests`,
   `KnownShoresTests`), the words' in `core/Tests.Islandmaker/` (`TalesTests`, `TalkRoundTests`), the arm's in `HomesAliveTests`. **Scene part:**
   `Editor/CrossingPart.cs`, an object that holds the signs' shader: the scene must be laid again once.
 - **Prove a change:** `dotnet test core/Tests.Crossing`, the lint, `node tools/check/unity-compile.mjs --shaders ShoreSign`, and the pictures:
@@ -34,6 +34,29 @@
    with its lamp warm, a line of fish; near the mountain a second kite down on the water. The mark is a seat before a stone with a hole, on the shore that looks to the city (`HeardPlaced.Shore`). A hand takes nothing from them yet.
    Nothing is sent or saved: it is a sum of the seed and the clock. No city stands at those places yet; who raises one hands its place to `CitiesHeard.Of` and the signs follow. The words: `../Talk/CityHeardWords`.
    Tests: `HeardPlacedTests` here, `CitiesHeardTests` (Goals), `CityHeardWordsTests` (Islandmaker). The log: `HEARD ...`.
+
+7. **What stands on the way** (`-sea-on-the-way`, off; `docs/work/reviews/sea-on-the-way/`): the rule is `../Goals/SeaOnTheWay` (which ways, how close, the five orders), `SeaLaid` lays a world by it, `SeaLaidNear` hands over what is near from a
+   worker, `LaidLook` says how it is drawn, `HalfWayShownOnTheWay` draws it beside the six. A thing on the way is a `ThingMet` with its number in `laid`, never in the book: nothing is sent or saved. Its stone is on the sea's list
+   (`SeaDangers.Kind.Rock`), so a hurry stops before it as before land. Never ask `WhaleRoads.Nearest` of a whole world: each place takes seconds the first time (`SeaLaid.Stands` asks of what is near).
+   **The rocks** (`Rocks/`; `docs/research/looks/rocks-at-sea/`): `SeaRockOf` says which stands at a place (its form, its sea's stone, its name), `SeaRockForms` the thirteen outlines as flat-sided stones, `SeaStones` the one stone of a sea,
+   `SeaRockBody` breaks them in beds and joints for the cliffs' `RockSkin`, `SeaRockMade` makes three finenesses, `SeaRockFoot` the map of the foot, `SeaRockFoam` the white water's sheet, `SeaRockDrawn` draws them (`Resources/Sea rock.mat`, `Sea rock foam.mat`).
+   The sheet's corners are carried by `SeaDisplace`, so it lies on the drawn sea: `_RockLies` is measured from the sea's own object, not the scene. A thinner neck than twice `shape.core` breaks through: `NoneLosesItsHeadToABrokenNeck` holds it.
+   The arch is one mass with an `ArchHollow` cut through it, smooth near the hollow; every form's top metre or so belongs to one bed (`SeaRockBody`, `LidDeep`), or thin slabs lie on it like lids. Close by the stone has the cliffs' own middle size (`RockMiddle.hlsl`).
+   **The foot** (`docs/research/looks/rocks-at-sea/third/`): every form but the shelf and the seals' rock widens toward the water (`SeaRockShape.flare`), as much as it lacks to be as wide there as the rock over it (`SeaRockForms.Lacking`), then the notch;
+   blocks that fell lie in the water (`Mason.Fall`, `fallen`). `TheSeaCutsANotchAndNotAStem` and `NoBoardFloatsBesideTheFoot` hold it. The surf is the sea's own froth (`FoamFroth.hlsl`), strong by where the swell stands at each corner (`wash`: crest and back) and the side it strikes (`strikes`), nought in a near calm (`Force`);
+   spray bursts on cards round the stone (`SeaRockFoam.Bursts`), which face the eye and have no size while none is thrown. What a dot costs: `crossing.mjs <views> <folder> --count` (needs `spirv-dis` on the PATH).
+   **The shelf's sign** (`_RockTide.w`, form `Shelf` alone): the swell heaps up over it and breaks, the water beside it is pale, nine gulls stand on it (`SeaBirds.Standing`) and go up as a boat comes. The sheet has three finenesses (`SeaRockFoam.Sheets`) and sums only waves its corners can carry
+   (`Carried` in the shader); count them with `sea-on-the-way white <world>`.
+   **The gulls** of rocks and masts are `GullShape` by `Resources/Sea gull.mat` (instancing kept in the file), when the switch is on; else the plain ones of `BirdShape`.
+   Seals, masts and boats wear the rocks' shader (`SeaThings`), for the sky's light along their edge. **The fisher** (`FisherAtNight` the rule, `FisherDrawn` in the game, `../Boats/Seated/` the body): one of the game's people, out from dusk to dawn, turns to a crew within 70 m, answers a raised hand
+   or a voice (`Shared.SeaLion.loud`, the one place a voice's loudness is handed on). Their file `Resources/Sea fisher.bytes` is made again after a change to `Assets/Boat/People`: `sea-on-the-way fisher <the repository>`. A tall rock's name is said with the way (`KnownHere.Board.Passes`).
+   Pictures: `tools/sea-bench/crossing.mjs`, `laid: "sea:x:z:turn:form:stone:seed"`, `sealsea:`, `mastsea:`, `fisher:...:seed:seconds since hailed`; the rounds' lists: `views.mjs` in `docs/research/looks/rocks-at-sea/second/` and `third/`. Tests: `SeaRocksTests`.
+   Tests: `SeaOnTheWayTests`; the count of every passage: `core/Experiments/SeaOnTheWay`.
+
+8. **Two shores and their questions** (`-three-hours`, off; `docs/work/reviews/three-hours/`): `ShoresHeard` (plain) works out who is told of next, on a worker, and writes it into the book; the second shore is kept under `KnownShores.OtherOf(home)`, a question under its shore's number
+   (`KnownShores.Asked`, only then is the text version 2). The words are `KnownHere.Two`'s, said by `../Talk/TalkRound` and `../Talk/HomeAgain`; what is given back is drawn by `../City/Game/NearKeptShown`. Tests: `ShoresHeardTests`, `TalkRoundTests`, `NearKeptTests`; the walk: `core/Experiments/ThreeHours`.
+
+9. **What one could point at** (`-somebody-comes`, off): `SightsFromTheRaft`, handed to `../Talk/SeaSight` by `SomebodyKnows`: the first stone of what is laid, what lies half way, islands, trade ships, the two villages' shores. Whoever sails along points only at these.
 
 ## Finding the way (`Way/`, #129, briefs 535 and 536)
 

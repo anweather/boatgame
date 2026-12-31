@@ -131,18 +131,18 @@ public static class SleepingBody
 
     public static Vector2[] BackOn(IslandRecipe asked) => Array.ConvertAll(Array.FindAll(Spine, b => b.x > Brow.x), b => OnTheIsland(asked, b));
 
-    public static float Height(IslandRecipe asked, Vector2 p) => Mathf.Max(-asked.deep, Hide(OnTheBody(asked, p)) * High(asked));
+    public static float Height(IslandRecipe asked, Vector2 p) => Mathf.Max(-asked.deep, Hide(OnTheBody(asked, p), asked.Folded) * High(asked));
 
     public static float Inland(IslandRecipe asked, Vector2 p) => shores.Value.At(OnTheBody(asked, p)) * Long(asked);
 
-    static float Hide(Vector2 b)
+    static float Hide(Vector2 b, bool folded = false)
     {
         float h = Joined(Over(body, b), Over(arm, b), 3f), hand = -30f;
         foreach (var f in fingers) hand = Mathf.Max(hand, Over(f, b));
         h = Joined(Joined(h, hand, 0.7f), Over(hind, b), 2.5f);
         if (h < Under) return h;
         float dry = EasedShare.Smooth((h + 1f) / 3f), well = Vector2.Distance(b, Blowhole);
-        if (dry > 0f) h = Creased(b, h, dry);
+        if (dry > 0f) h = folded ? h + dry * (SleepingFolds.At(b) - FoldDeepest * Ridge(Fold, b, 3.6f)) : Creased(b, h, dry);
         h += RimHigh * Mathf.Exp(-Mathf.Pow((well - 2.6f) / 0.8f, 2f)) - BreathDeep * EasedShare.Smooth((BreathWide - well) / 0.9f);
         return dry > 0f ? h + dry * Grain * TestGround.Noise(b.x / 24f, b.y / 24f, 8501) : h;
     }
@@ -161,17 +161,40 @@ public static class SleepingBody
         return BareFrom + 0.85f * broad + 0.2f * streak + 0.25f * broken - 1.3f * slope - OnTheFace * EasedShare.Smooth((Brow.x + 45f - b.x) / 20f) < 0f;
     }
 
+    public static bool OnTheMane(IslandRecipe asked, Vector2 p) => OnTheBody(asked, p) is var b && b.x > 60f && (b.x > ManeFrom + 9f * Mathf.Sin(b.y / 9f) || b.y > 272f);
+
+    public const float ManeFrom = 156f;
+
     public static float Warmth(IslandRecipe asked, Vector2 p) => PlantFields.At(asked.seed, PlantFields.BreathSalt, p, PlantFields.BreathWide);
 
     public static Color Painted(IslandRecipe asked, Vector2 p)
     {
         var b = OnTheBody(asked, p);
-        float patch = 0.5f + 0.5f * TestGround.Noise(b.x / 5.5f, b.y / 5.5f, 8536), fine = 0.5f + 0.5f * TestGround.Noise(b.x / 1.3f, b.y / 1.3f, 8534), dark = Mathf.Max(0.9f * Ridge(Mouth, b, 1.1f), Ridge(Lid, b, 0.9f));
-        foreach (var (line, _, half) in creases) dark = Mathf.Max(dark, 0.55f * Ridge(line, b, half * 0.7f));
+        float patch = 0.5f + 0.5f * TestGround.Noise(b.x / 5.5f, b.y / 5.5f, 8536), fine = 0.5f + 0.5f * TestGround.Noise(b.x / 1.3f, b.y / 1.3f, 8534);
         float warm = EasedShare.Smooth((Warmth(asked, p) - WarmFrom) / WarmOver);
         var hide = Color.Lerp(Color.Lerp(Deep, Pale, 0.65f * patch + 0.35f * fine), Warm, 0.4f * warm);
-        return Color.Lerp(hide, Crease, dark);
+        return asked.Folded ? SleepingFolds.Weathered(hide, b) : Color.Lerp(hide, Crease, Drawn(b));
     }
+
+    static float Drawn(Vector2 b)
+    {
+        float dark = Mathf.Max(0.9f * Ridge(Mouth, b, 1.1f), Ridge(Lid, b, 0.9f));
+        foreach (var (line, _, half) in creases) dark = Mathf.Max(dark, 0.55f * Ridge(line, b, half * 0.7f));
+        return dark;
+    }
+
+    public static Color Skin(IslandRecipe asked, Vector2 p, bool wet)
+    {
+        var c = Painted(asked, p);
+        c = new Color(c.r * SkinPale, c.g * SkinPale * 1.02f, c.b * SkinPale * 1.08f, 1f);
+        if (!wet) return c;
+        var b = OnTheBody(asked, p);
+        return Color.Lerp(c * 0.5f, Crust, EasedShare.Smooth(0.5f + TestGround.Noise(b.x / 2.1f, b.y / 2.1f, 8537)) * 0.55f);
+    }
+
+    public const float SkinPale = 1.3f;
+    public static readonly Color Waterline = new(0.4f, 0.4f, 0.385f);
+    static readonly Color Crust = new(0.6f, 0.58f, 0.52f);
 
     public const float BareFrom = 0.1f, OnTheFace = 0.75f, WarmFrom = 0.55f, WarmOver = 0.1f;
     static readonly Color Deep = new(0.35f, 0.355f, 0.36f), Pale = new(0.5f, 0.495f, 0.485f), Warm = new(0.53f, 0.47f, 0.445f), Crease = new(0.2f, 0.19f, 0.19f);

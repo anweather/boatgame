@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The city's people drawn in its scene (C57, from K33's crowd through CityFaces.People): once the city is laid its crowd is made on a worker; each frame the nearest out of doors within Reach of the view (SmallLevels.PeopleShownTo, F51) (at most Most, the Debug page's "People drawn" row, kept between starts) are drawn instanced from PeopleShapes, each at its place on the ground turned to its heading, sized to its person (a child small, the old stooped and white-haired), posed by what it is doing (a stride's frame by the metres walked, at work its trade's motion, sitting on a bench or the ground, a child at play hopping), its carried thing at its hand, its skin one of two and its clothes one of its kit's own (C111: KitPeople.clothes, each a look and a shade, data and never named here; C109: a city whose kit has no people's looks, or a look that is the missing one, draws them as magenta figures, the material library's missing look, never in another kit's); the far shape past PeopleShapes.FarFrom, each figure's two shapes dither cross-faded across it over SmallLevels.FadeSeconds (F51: the whole keeps the start of the figure's dither band, the far shape the rest, a band in sixteenths of PersonFade's pattern); a figure within Clear of the player steps aside, so none stands in the player's way (none is solid). Nothing is sent: each machine draws the same from the seed and the game's time. Every SaysEvery it logs one person's place at a fixed instant (CITY CROWD), for two machines to be compared. Destroyed with its city (C68: let go with its island in the sailing world), it destroys its meshes and materials and lets the crowd go.
+// The city's people drawn in its scene (C57, from K33's crowd through CityFaces.People): once the city is laid its crowd is made on a worker; each frame the nearest out of doors within Reach of the view (SmallLevels.PeopleShownTo, F51) (at most Most, the Debug page's "People drawn" row, kept between starts) are drawn instanced from PeopleShapes, each at its place on the ground turned to its heading, sized to its person (a child small, the old stooped and white-haired), posed by what it is doing (a stride's frame by the metres walked, at work its trade's motion, sitting on a bench or the ground, a child at play hopping), its carried thing at its hand, its skin one of two and its clothes one of its kit's own (C111: KitPeople.clothes, each a look and a shade, data and never named here; C109: a city whose kit has no people's looks, or a look that is the missing one, draws them as magenta figures, the material library's missing look, never in another kit's); the far shape past PeopleShapes.FarFrom, each figure's two shapes dither cross-faded across it over SmallLevels.FadeSeconds (F51: the whole keeps the start of the figure's dither band, the far shape the rest, a band in sixteenths of PersonFade's pattern); a figure within Clear of the player steps aside, so none stands in the player's way (none is solid). Nothing is sent: each machine draws the same from the seed and the game's time. Every SaysEvery it logs one person's place at a fixed instant (CITY CROWD), for two machines to be compared. With -city-clothes everybody is drawn in their city's own clothes instead (CityFolkDrawn). Destroyed with its city (C68: let go with its island in the sailing world), it destroys its meshes and materials and lets the crowd go.
 public class CityPeople : MonoBehaviour
 {
     public const float Reach = SmallLevels.PeopleShownTo, Clear = 0.9f, SaysEvery = 10f, Over = 0.04f, HopHigh = 0.12f, Stride = 1.35f, FadeSeconds = 0.5f, JumpSeconds = 5f;
@@ -21,6 +21,8 @@ public class CityPeople : MonoBehaviour
     public string lastSaid = "";
 
     CityScene scene;
+    CityFolkDrawn dressed;
+    readonly StallClothsDrawn goods = new();
     HeightsKept ground;
     readonly List<CityFigure> figures = new();
     readonly Dictionary<int, CityFigure> last = new();
@@ -55,6 +57,8 @@ public class CityPeople : MonoBehaviour
 
     void OnDestroy()
     {
+        dressed?.Dispose();
+        goods.Dispose();
         var made = new HashSet<Object>();
         if (farMesh != null) made.Add(farMesh);
         foreach (var m in meshes.Values) made.Add(m);
@@ -90,9 +94,11 @@ public class CityPeople : MonoBehaviour
         var plan = city.Plan;
         above = AboveFigures.Of(plan);
         CityFaces.People?.Prepare(plan, city.seed, city.Isles != null ? city.Isles.Key : 0, city.Blocks?.stallsDrawn, city.Blocks?.floors, city.Isles?.Shape, city.Centre, city.Squares?.known);
+        if (CityWardrobe.On && city.Blocks != null) CityFaces.People?.Covers(kept => new RainFound(RainCover.Of(city.Blocks, city.Furniture?.tiles.Values, city.Squares, city.GroundLocal, kept)));
         Materials(KitBuildings.People(plan?.theme?.kit));
         if (lamps == null && city.glow != null) lamps = new LampsCarried(transform, city.glow, city.Night.look.light);
         farMesh = PeopleShapes.Far("Person far");
+        dressed = CityFolkDrawn.Of(plan?.theme?.kit);
     }
 
     static Material Plain(string look, Color colour)
@@ -181,7 +187,7 @@ public class CityPeople : MonoBehaviour
     {
         using var cost = Cost.Of("CityPeople.Update");
         var people = CityFaces.People;
-        if (scene == null || people == null || !people.Ready || skins == null) return;
+        if (scene == null || people == null || !people.Ready || skins == null && dressed == null) return;
         var cam = Camera.main;
         if (cam == null) return;
         var eye3 = cam.transform.position - scene.World(Vector3.zero);
@@ -199,6 +205,15 @@ public class CityPeople : MonoBehaviour
         lastWorld = world;
         Fades(time, jumped);
         lamps?.Begin();
+        if (dressed != null)
+        {
+            var (rain, wind, degrees) = people.Weather;
+            dressed.weather = new FolkWeather { rain = rain, wind = FolkWeather.Blows(wind), cold = FolkWeather.Chills(degrees) };
+            dressed.wind = FolkWeather.OnCloth(people.Wind);
+            int day = people.Day;
+            dressed.Cut(day, () => Stood(people.StandingThrough(day)));
+            dressed.Begin();
+        }
         foreach (var f in figures) Place(f, Mathf.Clamp01((time - since[f.who]) / FadeSeconds), eye, player, time);
         foreach (var g in going.Values)
         {
@@ -207,6 +222,8 @@ public class CityPeople : MonoBehaviour
             if (f.pose == CityPose.Walking || f.pose == CityPose.Carrying) f.at += f.heading.normalized * (f.pace * (time - g.gone));
             Place(f, 1f - gone, eye, player, time);
         }
+        dressed?.Draw(world, cam, gameObject.layer, lamps);
+        goods.Draw(people, scene.World(Vector3.zero), eye, gameObject.layer);
         lamps?.End();
         LetGoWhole();
         Draw();
@@ -254,13 +271,13 @@ public class CityPeople : MonoBehaviour
         return w;
     }
 
-    static int Band(Vector2 band)
+    public static int Band(Vector2 band)
     {
         var steps = SmallLevels.Steps(band, FadeSteps);
         return steps.x * (FadeSteps + 1) + steps.y;
     }
 
-    static bool Drawn(int band) => band % (FadeSteps + 1) > band / (FadeSteps + 1);
+    public static bool Drawn(int band) => band % (FadeSteps + 1) > band / (FadeSteps + 1);
 
     LampsCarried lamps;
     AboveFigures above;
@@ -275,6 +292,13 @@ public class CityPeople : MonoBehaviour
         _ => (PeopleShapes.Frame.Stand, PeopleShapes.Thing.None),
     };
 
+    static IEnumerable<IReadOnlyList<FolkAsked>> Stood(IEnumerable<List<CityFigure>> moments)
+    {
+        foreach (var all in moments) yield return all.ConvertAll(f => Asked(f, new Vector3(f.at.x, 0f, f.at.y)));
+    }
+
+    static FolkAsked Asked(CityFigure f, Vector3 at) => new() { who = f.who, at = at, heading = f.heading, pace = f.pace, tall = f.tall, age = f.age switch { CityAge.Child => PersonAge.Child, CityAge.Old => PersonAge.Old, _ => PersonAge.Grown }, stance = (CityStance)(int)f.pose, trade = f.trade, thing = f.thing, bench = f.onBench, poor = f.poor, cramped = f.cramped, under = f.under, dashes = f.dashes, keeps = f.covers, act = f.covers ? ActsInRain.On(RainDeed.Spreads) : null };
+
     void Place(CityFigure f, float shownBy, Vector2 eye, Vector2 player, float now)
     {
         bool up = f.up > 0f;
@@ -284,6 +308,11 @@ public class CityPeople : MonoBehaviour
         float w = WholeOf(f.who, dist);
         int near = Band(SmallLevels.Whole(shownBy, w)), plain = Band(SmallLevels.Plain(shownBy, w));
         if (near != Full && plain != Full) fading++;
+        if (dressed != null)
+        {
+            dressed.Ask(Asked(f, scene.World(new Vector3(at.x, y - Over + CityFolkDrawn.Over, at.y))), shownBy, w, dist);
+            return;
+        }
         var heading = f.heading.sqrMagnitude > 1e-6f ? f.heading : Vector2.up;
         var turn = Quaternion.LookRotation(new Vector3(heading.x, 0f, heading.y));
         bool old = f.age == CityAge.Old;
@@ -350,7 +379,7 @@ public class CityPeople : MonoBehaviour
     {
         if (scene.Isles == null || !scene.Isles.Made) return scene.GroundLocal(at);
         float bare = (ground ??= new HeightsKept(scene.GroundLocal)).At(at);
-        return scene.Underfoot != null && scene.Underfoot.On(at, out float boards) ? Mathf.Max(bare, boards) : bare;
+        return scene.Underfoot != null ? scene.Underfoot.Feet(at, bare, CityFaces.SeaLevel) : bare;
     }
 
     float FootAt(Vector2 at)
@@ -359,8 +388,8 @@ public class CityPeople : MonoBehaviour
         if (scene.Plan.ships != null) return foot;
         var (from, to) = CityPaving.QuayLine(scene.Plan);
         var along = to - from;
-        float t = Mathf.Clamp01(Vector2.Dot(at - from, along) / Mathf.Max(1e-4f, along.sqrMagnitude));
-        if ((from + along * t - at).sqrMagnitude > CityPaving.QuayWide * CityPaving.QuayWide * 0.25f) return foot;
+        float t = Vector2.Dot(at - from, along) / Mathf.Max(1e-4f, along.sqrMagnitude);
+        if (t < 0f || t > 1f || (from + along * t - at).sqrMagnitude > CityPaving.QuayWide * CityPaving.QuayWide * 0.25f) return foot;
         return Mathf.Max(foot, CityPaving.QuayDeck(CityFaces.SeaLevel));
     }
 

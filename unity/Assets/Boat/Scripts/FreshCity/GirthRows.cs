@@ -51,7 +51,7 @@ public sealed class GirthRows
         {
             float far = (p - Market).magnitude;
             if (far < WorkFrom || (p - d.quay).magnitude < WorkFrom || d.read.Height(p) < d.read.WavesReach || d.read.slope[p] > d.read.Steep) continue;
-            float s = Mathf.Abs(d.read.Height(p) - WorkHigh) * 0.12f + Vector2.Dot(p - Market, d.read.land.weatherFrom) / WorkTo + d.read.slope[p] * 2f;
+            float s = Mathf.Abs(d.read.Height(p) - WorkHigh) * 0.12f + Vector2.Dot(p - Market, d.read.land.weatherFrom) / WorkTo + d.read.slope[p] * 2f - d.read.living.WorksWorth(p);
             if (s < least) (least, best) = (s, p);
         }
         return best;

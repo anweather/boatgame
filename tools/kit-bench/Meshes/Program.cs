@@ -82,6 +82,7 @@ public static class Program
         if (PlaceList.Find(key) == null) NearIsleGround.Fill();
         var found = PlaceList.Find(key);
         if (TrailsToViews.On && found != null) TrailScene.LayTheSail(found);
+        if (WallScene.Asked != null && WallScene.StandsIn(key)) WallScene.Builds(found);
         return found;
     }
 
@@ -164,6 +165,7 @@ public static class Program
         if (ShipScene.Has(key)) return Shipped(folder, key, Point(set["eye"].First()), Point(set["at"].First()), set["hour"].FirstOrDefault() is { } clock ? Number(clock) : 12f, set["film"].FirstOrDefault()?.Split(',').Select(Number).ToArray() is { } many ? Enumerable.Range(0, (int)many[0]).Select(i => many[2] + i / many[1]).ToArray() : new[] { set["time"].FirstOrDefault() is { } when ? Number(when) : 0f });
         if (key == CityWallsScene.Key && new CityWallsScene() is var walls) return Bare(folder, walls, walls.whole, walls.eye, walls.at, new(), "a city's wall in each substance, over its swatch");
         if (CityStreetScene.Has(key) && new CityStreetScene(key) is var city) return Bare(folder, city, city.whole, city.eye, city.at, city.lamps, city.said, city.seen);
+        if (WallScene.Asked != null && key.StartsWith(NewVillageScene.Prefix)) WallScene.Treads(NewVillageScene.LaidOnTheDoor);
         var newVillage = key.StartsWith(NewVillageScene.Prefix) ? NewVillageScene.Of(key) : null;
         if (newVillage == null && Handed(key) == null)
         {
@@ -215,6 +217,8 @@ public static class Program
             ask.rope.things.AddRange(laid.things);
             ask.rope.people.AddRange(laid.people);
         }
+        if (WallScene.Asked != null && newVillage != null) WallScene.Builds(newVillage);
+        if (WallScene.Asked != null && (newVillage != null || WallScene.StandsIn(key))) (ask.rope ??= new RopePictured.Drawn()).things.AddRange(WallScene.Things());
         ask.beasts = set["beasts"].FirstOrDefault();
         ask.figures.AddRange(set["figure"].Select(Figure));
         var scene = new Scene(ask, newVillage);
@@ -237,7 +241,7 @@ public static class Program
 
     static object FlamesSaid(string folder, Scene scene, Vector3 eye, bool soft, float t)
     {
-        var fires = scene.lamps.Where(l => l.look == CityLooks.HomeFlameHigh).Select(l => (at: l.at - Vector3.up * (l.size / 1.5f * 0.6f + 0.55f), size: l.size / 1.5f / GatheringWide)).OrderByDescending(f => (f.at - eye).sqrMagnitude).ToList();
+        var fires = scene.lamps.Where(l => l.look == CityLooks.HomeFlameHigh).Select(l => (at: l.at - Vector3.up * (l.size / 1.5f * 0.6f + 0.55f), size: l.size / 1.5f / GatheringWide)).Select(f => (f.at, f.size, smoke: 1f, hiss: 0f)).Concat(scene.fires.Select(f => (at: f.at - Vector3.up * (BedUp * f.size), f.size, f.smoke, f.hiss))).OrderByDescending(f => (f.at - eye).sqrMagnitude).ToList();
         var said = new List<object>();
         var cards = new List<HearthFlames.Card>();
         foreach (HearthFlames.Kind kind in Enum.GetValues(typeof(HearthFlames.Kind)))
@@ -246,10 +250,11 @@ public static class Program
             int count = 0;
             using var corners = new BinaryWriter(File.Create(Path.Combine(folder, name + ".bin")));
             using var faces = new BinaryWriter(File.Create(Path.Combine(folder, name + "-tris.bin")));
-            foreach (var (at, size) in fires)
+            foreach (var (at, size, smoke, hiss) in fires)
             {
                 var bed = at + Vector3.up * (BedUp * size);
-                if (soft) HearthFlames.At(cards, bed, size, t, 7, new Vector2(0.25f, 0.1f));
+                if (size <= 0.02f && kind != HearthFlames.Kind.Smoke) continue;
+                if (soft) HearthFlames.At(cards, bed, Mathf.Max(size, kind == HearthFlames.Kind.Smoke ? 0.24f * (1f + hiss) : 0f), t, 7, new Vector2(0.25f, 0.1f));
                 else HearthFlames.OfTheGame(cards, bed, size, t, 7);
                 foreach (var c in cards.Where(c => c.kind == kind && c.bright > 0f).OrderByDescending(c => (c.foot - eye).sqrMagnitude))
                 {
@@ -258,7 +263,7 @@ public static class Program
                     {
                         float u = k % 2, v = k / 2;
                         var p = c.foot + side * ((u - 0.5f) * c.wide) + up * (v * c.high);
-                        var colour = kind == HearthFlames.Kind.Smoke ? new Color(0.55f, 0.53f, 0.5f, 0.42f * c.bright) : kind == HearthFlames.Kind.Spark ? new Color(1f, 0.62f, 0.24f, c.bright) : new Color(1f, 1f, 1f, c.bright);
+                        var colour = kind == HearthFlames.Kind.Smoke ? Color.Lerp(new Color(0.55f, 0.53f, 0.5f, 0.42f * Mathf.Min(1.6f, smoke) * c.bright), new Color(0.78f, 0.79f, 0.82f, Mathf.Min(0.9f, 1.1f * smoke * c.bright)), hiss) : kind == HearthFlames.Kind.Spark ? new Color(1f, 0.62f, 0.24f, c.bright) : new Color(1f, 1f, 1f, c.bright);
                         foreach (float f in new[] { p.x, p.y, p.z, colour.r, colour.g, colour.b, colour.a, u, v, c.seed, c.age }) corners.Write(f);
                     }
                     foreach (int i in new[] { 0, 2, 1, 1, 2, 3 }) faces.Write(count * 4 + i);
@@ -461,20 +466,52 @@ public static class Program
                 var shade = new ShadeCells(things[0].mesh.skins.Where(k => k.triangles.Count > 0).Select(k => new ShadeCells.Skin(k.vertices, k.triangles, k.look.EndsWith(KitMesh.Indoors))).ToList());
                 var from = shaded.Seen(shaded.ask.eye);
                 int before = indexAt;
+                SunStretches met = null;
+                int stretch = 0;
+                if (Environment.GetEnvironmentVariable("BENCH_SHADE_SUN") is { Length: > 0 } way)
+                {
+                    var f = Array.ConvertAll(way.Split(','), w => float.Parse(w, System.Globalization.CultureInfo.InvariantCulture));
+                    stretch = (int)f[3];
+                    met = new SunStretches(shade.cells, hour => Quaternion.AngleAxis((hour - 6.5f - stretch) * 15f + 7.5f / (SunStretches.WaysOf(stretch) - 1), new Vector3(0f, 0.26f, 0.97f)) * new Vector3(f[0], f[1], f[2]));
+                    met.Make(stretch);
+                }
                 foreach (bool sheets in new[] { false, true })
                 {
                     int first = indexAt;
-                    foreach (var cell in shade.cells)
+                    for (int c = 0; c < shade.cells.Count; c++)
                     {
-                        var shape = cell.shapes[ShadeCells.LevelAt(cell.Away(from), 0)];
+                        var cell = shade.cells[c];
+                        int level = ShadeCells.LevelAt(cell.Away(from), 0);
+                        var shape = cell.shapes[level];
                         for (int i = 0; i < shape.at.Length; i++)
                             foreach (float f in new[] { shape.at[i].x, shape.at[i].y, shape.at[i].z, shape.ways[i].x, shape.ways[i].y, shape.ways[i].z, 0f, 0f }) vertices.Write(f);
                         var own = sheets ? shape.sheets : shape.tris;
+                        if (met != null) own = own.Where((_, t) => SunStretches.Has(met.Kept(stretch, shade.cells.Count, level, c, sheets).only, t / 3)).ToArray();
                         foreach (int i in own) triangles.Write(i + vertexAt);
                         vertexAt += shape.at.Length;
                         indexAt += own.Length;
                     }
                     if (indexAt > first) skins.Add(new { look = "what throws the shade", caster = true, painting = "none", paint = "", colour = new[] { 1f, 1f, 1f }, layers = OnDefault, first, count = indexAt - first, smoothness = 0f, twoSided = !sheets });
+                }
+                if (Environment.GetEnvironmentVariable("BENCH_SHADE_FIRE") is { Length: > 0 } thrown)
+                {
+                    var bed = shaded.lamps.Where(l => l.look == CityLooks.HomeFlameHigh).Select(l => l.at - Vector3.up * (l.size / 1.5f * 0.6f + 0.55f)).OrderBy(at => (at - from).sqrMagnitude).First();
+                    var light = bed + Vector3.up * (BedUp + 1.4f);
+                    float[] stands = { light.x, light.y, light.z, 18f };
+                    void Throws(Vector3[] at, Vector3[] ways, int[] tris, bool bothSides)
+                    {
+                        for (int i = 0; i < at.Length; i++)
+                            foreach (float f in new[] { at[i].x, at[i].y, at[i].z, ways[i].x, ways[i].y, ways[i].z, 0f, 0f }) vertices.Write(f);
+                        foreach (int i in tris) triangles.Write(i + vertexAt);
+                        if (tris.Length > 0) skins.Add(new { look = "what throws the fire's shade", caster = true, fire = stands, painting = "none", paint = "", colour = new[] { 1f, 1f, 1f }, layers = OnDefault, first = indexAt, count = tris.Length, smoothness = 0f, twoSided = bothSides });
+                        vertexAt += at.Length;
+                        indexAt += tris.Length;
+                    }
+                    var parts = ShadeCells.Whole(shade.cells);
+                    int begins = indexAt;
+                    if (thrown == "first") foreach (var piece in FireMeets.First(parts, light, 18f)) Throws(piece.at, piece.ways, piece.tris, true);
+                    else for (int p = 0; p < parts.Count; p++) Throws(parts[p].at, parts[p].ways, parts[p].tris, p % 2 == 0);
+                    Console.Error.WriteLine($"the fire at {light}: {(indexAt - begins) / 3} triangles of the village thrown by it, {thrown}");
                 }
                 Console.Error.WriteLine($"the village's shade: {things[0].mesh.Triangles} triangles whole, {(indexAt - before) / 3} as the game lays it for this eye");
             }

@@ -1,0 +1,476 @@
+# world 1, two
+  0.0 06:20 Sees    the waking island: a palm overhead, a crab, a thread of smoke over the water, the frame of a raft with gaps in it
+  0.2 06:24 Sees    the waking island: the wreck on the bar and its rag of sail
+  1.0 07:11 Does    the waking island: a log in the arms, and the gap it goes into
+  2.8 09:55 Does    the waking island: the mast stepped: a raft with a sail
+  3.0 10:14 Sees    the waking island: somebody's old camp: a cold fire, 47 days cut in a palm, a lamp on a stick
+  3.5 10:59 Given   the waking island: the camp's lamp
+  4.7 12:13 Does    the first crossing: under way: the steering oar, the sheet, the smoke ahead
+  5.9 13:59 Sees    the first crossing: huts and people under the smoke, a storm far off on the horizon
+  6.8 15:26 Sees    the first crossing: a small gust runs past: dark water, the light dips
+  7.4 16:20 Sees    the first crossing: the squall: dark water from behind, the mast creaks and goes
+  7.7 16:51 Does    the first crossing: rowing in, side by side
+  8.3 17:29 Does    the first crossing: crossed: 662 m at 3.4 m/s, rowed at 2.6
+  8.3 17:29 Does    home: ashore: 0 awake within 20 m, 6 in the village
+  8.3 17:29 Sees    home: the dock, a village on stilts, people
+  8.5 17:34 Sees    home: the board with its tokens
+  9.0 17:45 Does    home: a job from the board: coconuts
+  9.1 17:47 Told    home: Sukir: "A torch, I want to see what I did, within a day. Four bronze."
+  9.1 17:48 Told    home: Rar: "Logs and resin, logs and resin! That is the chorus, and it grows under the still cloud."
+  9.1 17:49 Told    home: Rar: "Go well! I will sing you out."
+  9.2 17:50 Told    home: Sano: "A torch, I count them in at dusk, within a day. Four bronze."
+  9.8 18:06 Told    home: Kas: "A torch, something moved up there, within a day. Four bronze."
+ 11.1 18:40 Given   home: the first coins
+ 11.1 18:40 Given   home: a woven mat for the raft
+ 11.1 18:40 Again   home: the board with its tokens
+ 11.4 19:01 Told    home: Sano: "The fire. Everyone comes."
+ 11.5 19:13 Told    home: Sano: "Straight at where the sun stands at noon. You will see a dark green mountain with its top wet."
+ 11.6 19:22 Does    home: a job out of somebody's own hand: a torch lit at the fire
+ 11.6 19:25 Told    home: Moralik: "Somebody should go and look."
+ 11.6 19:26 Told    home: Nel: "The fire. Everyone comes."
+ 12.2 20:18 Given   home: coins again
+ 12.2 20:22 Told    home: Famer: "Home a while."
+ 12.4 20:35 Again   home: the board with its tokens
+ 12.8 21:16 Again   home: a job out of somebody's own hand: a torch lit at the fire
+ 13.0 21:30 Told    home: Riramu: "Sleep."
+ 13.5 22:19 Again   home: coins again
+ 13.6 22:33 Again   home: the board with its tokens
+ 13.7 22:39 Sees    home: a new mast in the sand by the dock
+ 14.4 23:47 Does    home: the new mast stepped: she sails again
+ 14.6 00:01 Again   home: the board with its tokens
+ 14.9 00:26 Does    home: a job over the water: 1 parcel, 8 flax
+ 14.9 00:26 Given   home: a parcel for somebody on another island
+ 14.9 00:26 Waits   home: it lies 7.4 km off at 334 degrees; they were told of 188 degrees
+ 16.0 02:12 Does    at sea: out on the open sea
+ 16.0 02:12 Does    at sea: 7.4 km: 44 min on one's feet, 8 if everybody sits
+ 33.2 21:54 Sees    at sea: the other island comes up
+ 59.5 05:58 Sees    the near village: another village: somebody walks down to the landing
+ 60.0 06:10 Friend  the near village: the parcel in the hands of whoever it is for
+ 60.0 06:10 Sees    the near village: their board, their stall
+ 60.0 06:10 Given   the near village: a parcel for somebody at home
+ 60.0 06:10 Does    the near village: gathering flax
+ 60.0 06:10 Again   at sea: out on the open sea
+ 60.0 06:10 Does    at sea: 7.4 km: 45 min on one's feet, 10 if everybody sits
+ 60.0 06:10 Sees    at sea: home comes up
+GAP 16.0 to 33.2: 17.2 min after "7.4 km: 44 min on one's feet, 8 if everybody sits", till "the other island comes up"
+GAP 33.2 to 59.5: 26.3 min after "the other island comes up", till "another village: somebody walks down to the landing"
+# world 1, alone
+  0.0 06:20 Sees    the waking island: a palm overhead, a crab, a thread of smoke over the water, the frame of a raft with gaps in it
+  0.2 06:24 Sees    the waking island: the wreck on the bar and its rag of sail
+  1.0 07:11 Does    the waking island: a log in the arms, and the gap it goes into
+  1.5 07:51 Again   the waking island: a log in the arms, and the gap it goes into
+  2.0 08:40 Again   the waking island: a log in the arms, and the gap it goes into
+  2.7 09:43 Again   the waking island: a log in the arms, and the gap it goes into
+  3.8 11:20 Does    the waking island: the mast stepped: a raft with a sail
+  4.0 11:34 Sees    the waking island: somebody's old camp: a cold fire, 47 days cut in a palm, a lamp on a stick
+  4.5 12:03 Given   the waking island: the camp's lamp
+  5.7 12:47 Does    the first crossing: under way: the steering oar, the sheet, the smoke ahead
+  6.8 14:33 Sees    the first crossing: huts and people under the smoke, a storm far off on the horizon
+  7.8 15:59 Sees    the first crossing: a small gust runs past: dark water, the light dips
+  8.4 16:54 Sees    the first crossing: the squall: dark water from behind, the mast creaks and goes
+  8.7 17:22 Does    the first crossing: rowing in, side by side
+  9.3 17:38 Does    the first crossing: crossed: 662 m at 3.4 m/s, rowed at 2.6
+  9.3 17:38 Does    home: ashore: 0 awake within 20 m, 9 in the village
+  9.3 17:38 Sees    home: the dock, a village on stilts, people
+  9.5 17:43 Sees    home: the board with its tokens
+ 10.0 17:54 Does    home: a job from the board: coconuts
+ 10.0 17:56 Told    home: Sukir: "A torch, I want to see what I did, within a day. Four bronze."
+ 10.1 17:56 Told    home: Rar: "Logs and resin, logs and resin! That is the chorus, and it grows under the still cloud."
+ 10.1 17:56 Friend  home: somebody speaks first, and a hand is raised back
+ 10.2 17:59 Told    home: Rar: "Straight at where the sun stands at noon. You will see a dark green mountain with its top wet."
+ 10.3 18:02 Told    home: Rar: "It is a fish basket."
+ 10.3 18:03 Told    home: Rar: "Famer tells, I sing, and then everybody is so tired."
+ 10.4 18:05 Told    home: Rar: "In the young fishers' house."
+ 10.6 18:10 Told    home: Rar: "Go well! I will sing you out."
+ 10.8 18:13 Told    home: Sano: "A torch, I count them in at dusk, within a day. Four bronze."
+ 13.0 20:36 Told    home: Kas: "A torch, something moved up there, within a day. Four bronze."
+ 14.3 22:40 Told    home: Rar: "Sleep."
+ 14.3 22:41 Given   home: the first coins
+ 14.3 22:41 Given   home: a woven mat for the raft
+ 14.3 22:41 Again   home: the board with its tokens
+ 14.4 22:46 Sees    home: a new mast in the sand by the dock
+ 15.1 23:54 Does    home: the new mast stepped: she sails again
+ 15.3 00:08 Again   home: the board with its tokens
+ 15.6 00:33 Does    home: a job over the water: 1 parcel, 8 flax
+ 15.6 00:33 Given   home: a parcel for somebody on another island
+ 15.6 00:33 Waits   home: it lies 7.4 km off at 334 degrees; they were told of 188 degrees
+ 16.7 02:19 Does    at sea: out on the open sea
+ 16.7 02:19 Does    at sea: 7.4 km: 44 min on one's feet, 8 if everybody sits
+ 33.9 22:01 Sees    at sea: the other island comes up
+GAP 16.7 to 33.9: 17.2 min after "7.4 km: 44 min on one's feet, 8 if everybody sits", till "the other island comes up"
+GAP 33.9 to 60.0: 26.1 min after "the other island comes up", till "the hour is over"
+# world 1, two, mended
+  0.0 06:20 Sees    the waking island: a palm overhead, a crab, a thread of smoke over the water, the frame of a raft with gaps in it
+  0.2 06:24 Sees    the waking island: the wreck on the bar and its rag of sail
+  1.0 07:11 Does    the waking island: a log in the arms, and the gap it goes into
+  2.8 09:55 Does    the waking island: the mast stepped: a raft with a sail
+  3.0 10:14 Sees    the waking island: somebody's old camp: a cold fire, 47 days cut in a palm, a lamp on a stick
+  3.5 10:59 Given   the waking island: the camp's lamp
+  4.7 12:13 Does    the first crossing: under way: the steering oar, the sheet, the smoke ahead
+  5.9 13:59 Sees    the first crossing: huts and people under the smoke, a storm far off on the horizon
+  6.8 15:26 Sees    the first crossing: a small gust runs past: dark water, the light dips
+  7.4 16:20 Sees    the first crossing: the squall: dark water from behind, the mast creaks and goes
+  7.7 16:51 Does    the first crossing: rowing in, side by side
+  8.3 17:29 Does    the first crossing: crossed: 662 m at 3.4 m/s, rowed at 2.6
+  8.3 17:29 Does    home: ashore: 2 awake within 20 m, 8 in the village
+  8.3 17:29 Sees    home: the dock, a village on stilts, people
+  8.3 17:29 Told    home: Rar: "Mast gone, mast gone! But there is a new one in the sand, there, where the dock begins."
+  8.4 17:31 Told    home: Niloth: "Morning. Slowly."
+  8.5 17:33 Told    home: Niloth: "Two hands left of where your shadow points at noon. You will see dark birds going home low, one behind the other."
+  8.5 17:34 Told    home: Rar: "Go well! I will sing you out."
+  8.6 17:36 Told    home: Niloth: "Slowly is fine, but sit down, all of you. Then the sea goes by like a nap."
+  8.7 17:38 Told    home: Niloth: "Which fish?"
+  8.7 17:39 Told    home: Niloth: "Something sour."
+  8.8 17:40 Told    home: Niloth: "There. The young fishers' house."
+  9.0 17:46 Told    home: Niloth: "Go well. Upwind, please."
+  9.0 17:46 Told    home: Rar: "The fire. Everyone comes."
+  9.1 17:49 Sees    home: a new mast in the sand by the dock
+  9.9 18:06 Does    home: the new mast stepped: she sails again
+ 10.0 18:10 Sees    home: the board with its tokens
+ 10.5 18:21 Does    home: a job from the board: coconuts
+ 10.5 18:23 Told    home: Sukir: "A torch, I want to see what I did, within a day. Four bronze."
+ 10.7 18:26 Told    home: Sano: "A torch, I count them in at dusk, within a day. Four bronze."
+ 11.3 18:57 Told    home: Kas: "A torch, something moved up there, within a day. Four bronze."
+ 11.6 19:26 Told    home: Nek: "Two hands left of where your shadow points at noon. You will see dark birds going home low, one behind the other."
+ 12.5 20:50 Told    home: Riramu: "Out at night, how brave. We lie down by the fire, and then it is morning."
+ 12.9 21:23 Given   home: the first coins
+ 12.9 21:23 Given   home: a woven mat for the raft
+ 12.9 21:23 Again   home: the board with its tokens
+ 13.1 21:40 Waits   home: everybody lies down till it is light
+ 13.1 21:47 Told    home: Riramu: "Sleep."
+ 13.1 22:02 Told    home: Kas: "Sleep."
+ 13.9 05:31 Sees    home: a new day
+ 14.1 05:35 Again   home: the board with its tokens
+ 14.4 05:42 Does    home: a job over the water: 1 parcel, 8 flax
+ 14.4 05:42 Given   home: a parcel for somebody on another island
+ 14.4 05:42 Waits   home: it lies 7.4 km off at 334 degrees; that is the way they were told
+ 15.5 06:09 Does    at sea: out on the open sea
+ 15.5 06:09 Does    at sea: 7.4 km: 45 min on one's feet, 9 if everybody sits
+ 19.1 04:57 Sees    at sea: the other island comes up
+ 20.0 08:46 Sees    at sea: half way: gulls over a shoal
+ 26.1 14:56 Sees    the near village: another village: somebody walks down to the landing
+ 27.3 16:48 Friend  the near village: the parcel in the hands of whoever it is for
+ 27.7 17:22 Sees    the near village: their board, their stall
+ 27.7 17:24 Given   the near village: a parcel for somebody at home
+ 27.7 17:24 Does    the near village: gathering flax
+ 31.7 20:07 Again   at sea: out on the open sea
+ 31.7 20:07 Does    at sea: 7.4 km: 47 min on one's feet, 10 if everybody sits
+ 35.5 18:21 Sees    at sea: home comes up
+ 41.6 05:40 Given   home: coins again
+ 41.7 05:41 Again   home: coins again
+ 41.7 05:41 Friend  home: a parcel brought home to whoever it is for
+ 41.7 05:41 Again   home: the board with its tokens
+ 41.7 05:41 Again   home: a job from the board: coconuts
+ 41.8 05:44 Told    home: Sano: "Two bundles of flax, he tore it again, within eight days. One silver and six bronze."
+ 43.7 06:31 Told    home: Loth: "Home a while."
+ 43.9 06:38 Again   home: coins again
+ 43.9 06:38 Again   home: the board with its tokens
+ 44.0 06:40 Again   home: a job from the board: coconuts
+ 44.2 07:00 Told    home: Famer: "Two bundles of flax, for the hole beside the hole, within eight days. One silver and six bronze."
+ 46.2 10:00 Again   home: coins again
+ 46.2 10:00 Again   home: the board with its tokens
+ 46.5 10:28 Told    home: Nel: "Taro likes wet feet."
+ 46.7 10:55 Does    home: a job out of somebody's own hand: a torch lit at the fire
+ 47.1 11:30 Told    home: Niloth: "The net dries before it rots."
+ 47.7 12:20 Again   home: coins again
+ 48.0 12:49 Again   home: the board with its tokens
+ 48.0 12:54 Sees    home: the stall and what lies on it
+ 48.2 13:09 Given   home: bought: the woven sail
+ 48.2 13:14 Again   home: the board with its tokens
+ 48.3 13:19 Again   home: the stall and what lies on it
+ 48.5 13:34 Given   home: bought: the cargo rack
+ 48.5 13:39 Again   home: the board with its tokens
+ 48.7 14:01 Does    home: a job over the water: 5 flax
+ 48.7 14:01 Waits   home: it lies 6.0 km off at 89 degrees; they were told of 188 degrees
+ 49.9 15:47 Again   at sea: out on the open sea
+ 49.9 15:47 Does    at sea: 6.0 km: 31 min on one's feet, 9 if everybody sits
+ 52.3 00:20 Again   at sea: the other island comes up
+ 59.3 05:04 Sees    another shore: a shore with nobody on it: jungle
+ 59.3 05:04 Again   another shore: gathering flax
+ 60.0 05:34 Again   at sea: out on the open sea
+ 60.0 05:34 Does    at sea: 6.0 km: 35 min on one's feet, 10 if everybody sits
+ 60.0 05:34 Again   at sea: home comes up
+GAP 15.5 to 19.1: 3.6 min after "7.4 km: 45 min on one's feet, 9 if everybody sits", till "the other island comes up"
+GAP 20.0 to 26.1: 6.0 min after "half way: gulls over a shoal", till "another village: somebody walks down to the landing"
+GAP 27.7 to 31.7: 3.9 min after "gathering flax", till "7.4 km: 47 min on one's feet, 10 if everybody sits"
+GAP 31.7 to 35.5: 3.9 min after "7.4 km: 47 min on one's feet, 10 if everybody sits", till "home comes up"
+GAP 35.5 to 41.6: 6.1 min after "home comes up", till "coins again"
+GAP 49.9 to 59.3: 9.4 min after "6.0 km: 31 min on one's feet, 9 if everybody sits", till "a shore with nobody on it: jungle"
+# world 1, alone, mended
+  0.0 06:20 Sees    the waking island: a palm overhead, a crab, a thread of smoke over the water, the frame of a raft with gaps in it
+  0.2 06:24 Sees    the waking island: the wreck on the bar and its rag of sail
+  1.0 07:11 Does    the waking island: a log in the arms, and the gap it goes into
+  1.5 07:51 Again   the waking island: a log in the arms, and the gap it goes into
+  2.0 08:40 Again   the waking island: a log in the arms, and the gap it goes into
+  2.7 09:43 Again   the waking island: a log in the arms, and the gap it goes into
+  3.8 11:20 Does    the waking island: the mast stepped: a raft with a sail
+  4.0 11:34 Sees    the waking island: somebody's old camp: a cold fire, 47 days cut in a palm, a lamp on a stick
+  4.5 12:03 Given   the waking island: the camp's lamp
+  5.7 12:47 Does    the first crossing: under way: the steering oar, the sheet, the smoke ahead
+  6.8 14:33 Sees    the first crossing: huts and people under the smoke, a storm far off on the horizon
+  7.8 15:59 Sees    the first crossing: a small gust runs past: dark water, the light dips
+  8.4 16:54 Sees    the first crossing: the squall: dark water from behind, the mast creaks and goes
+  8.7 17:22 Does    the first crossing: rowing in, side by side
+  9.3 17:38 Does    the first crossing: crossed: 662 m at 3.4 m/s, rowed at 2.6
+  9.3 17:38 Does    home: ashore: 2 awake within 20 m, 11 in the village
+  9.3 17:38 Sees    home: the dock, a village on stilts, people
+  9.4 17:40 Told    home: Rar: "Mast gone, mast gone! But there is a new one in the sand, there, where the dock begins."
+  9.4 17:40 Friend  home: somebody speaks first, and a hand is raised back
+  9.5 17:42 Told    home: Rar: "Two hands left of where your shadow points at noon. You will see dark birds going home low, one behind the other."
+  9.6 17:45 Told    home: Rar: "For far water: sit down, sit down, all of you. It goes by before the chorus."
+  9.7 17:47 Told    home: Rar: "It is a fish basket."
+  9.7 17:49 Told    home: Rar: "Famer tells, I sing, and then everybody is so tired."
+  9.8 17:50 Told    home: Rar: "There. The young fishers' house."
+ 10.0 17:56 Told    home: Rar: "Go well! I will sing you out."
+ 10.1 17:58 Told    home: Rar: "Niloth says my singing brings the fish. She says it from quite far off."
+ 10.2 18:00 Told    home: Rar: "I will sing you out."
+ 10.5 18:06 Again   home: Rar: "Go well! I will sing you out."
+ 10.6 18:08 Sees    home: a new mast in the sand by the dock
+ 11.3 18:26 Does    home: the new mast stepped: she sails again
+ 11.4 18:30 Sees    home: the board with its tokens
+ 11.9 18:55 Does    home: a job from the board: coconuts
+ 12.0 19:02 Told    home: Sukir: "A torch, I want to see what I did, within a day. Four bronze."
+ 12.1 19:15 Told    home: Sano: "A torch, I count them in at dusk, within a day. Four bronze."
+ 12.8 20:22 Told    home: Sano: "Nobody goes out in the dark, I count them. Lie down by the fire, and it is morning."
+ 13.3 21:05 Told    home: Kas: "A torch, something moved up there, within a day. Four bronze."
+ 16.0 01:14 Given   home: the first coins
+ 16.0 01:14 Given   home: a woven mat for the raft
+ 16.0 01:14 Again   home: the board with its tokens
+ 16.2 01:30 Waits   home: everybody lies down till it is light
+ 16.7 05:30 Sees    home: a new day
+ 16.9 05:34 Again   home: the board with its tokens
+ 17.2 05:41 Does    home: a job over the water: 1 parcel, 8 flax
+ 17.2 05:41 Given   home: a parcel for somebody on another island
+ 17.2 05:41 Waits   home: it lies 7.4 km off at 334 degrees; that is the way they were told
+ 18.3 06:08 Does    at sea: out on the open sea
+ 18.3 06:08 Does    at sea: 7.4 km: 44 min on one's feet, 9 if everybody sits
+ 21.9 04:29 Sees    at sea: the other island comes up
+ 22.8 08:11 Sees    at sea: half way: gulls over a shoal
+ 28.8 13:51 Sees    the near village: another village: somebody walks down to the landing
+ 30.0 15:42 Friend  the near village: the parcel in the hands of whoever it is for
+ 30.4 16:20 Sees    the near village: their board, their stall
+ 30.5 16:23 Given   the near village: a parcel for somebody at home
+ 30.5 16:23 Does    the near village: gathering flax
+ 34.3 18:55 Waits   the near village: everybody lies down till it is light
+ 35.4 05:30 Sees    the near village: a new day
+ 36.4 05:54 Again   at sea: out on the open sea
+ 36.4 05:54 Does    at sea: 7.4 km: 44 min on one's feet, 9 if everybody sits
+ 40.1 03:09 Sees    at sea: home comes up
+ 46.0 09:52 Given   home: coins again
+ 46.0 09:55 Again   home: coins again
+ 46.0 09:55 Friend  home: a parcel brought home to whoever it is for
+ 46.0 09:55 Again   home: the board with its tokens
+ 46.0 09:58 Again   home: a job from the board: coconuts
+ 46.8 11:04 Told    home: Famer: "Two bundles of flax, for the hole beside the hole, within eight days. One silver and six bronze."
+ 48.9 14:21 Told    home: Nel: "A torch to weed by, within a day. Four bronze."
+ 49.3 15:03 Again   home: coins again
+ 49.3 15:03 Again   home: the board with its tokens
+ 49.9 15:57 Does    home: a job out of somebody's own hand: a torch lit at the fire
+ 50.8 17:19 Again   home: coins again
+ 51.1 17:30 Again   home: the board with its tokens
+ 51.2 17:31 Sees    home: the stall and what lies on it
+ 51.4 17:35 Given   home: bought: the woven sail
+ 51.4 17:37 Again   home: the board with its tokens
+ 51.5 17:38 Again   home: the stall and what lies on it
+ 51.6 17:42 Given   home: bought: the cargo rack
+ 51.7 17:43 Again   home: the board with its tokens
+ 51.9 17:49 Does    home: a job over the water: 5 flax
+ 51.9 17:49 Waits   home: it lies 6.0 km off at 89 degrees; they were told of 188 degrees
+ 53.1 18:16 Again   at sea: out on the open sea
+ 53.1 18:16 Does    at sea: 6.0 km: 31 min on one's feet, 9 if everybody sits
+ 55.4 05:13 Again   at sea: the other island comes up
+GAP 18.3 to 21.9: 3.6 min after "7.4 km: 44 min on one's feet, 9 if everybody sits", till "the other island comes up"
+GAP 22.8 to 28.8: 6.0 min after "half way: gulls over a shoal", till "another village: somebody walks down to the landing"
+GAP 30.5 to 35.4: 4.9 min after "gathering flax", till "a new day"
+GAP 36.4 to 40.1: 3.7 min after "7.4 km: 44 min on one's feet, 9 if everybody sits", till "home comes up"
+GAP 40.1 to 46.0: 5.8 min after "home comes up", till "coins again"
+GAP 53.1 to 60.0: 6.9 min after "6.0 km: 31 min on one's feet, 9 if everybody sits", till "the hour is over"
+# world 1, two, they know to sit
+  0.0 06:20 Sees    the waking island: a palm overhead, a crab, a thread of smoke over the water, the frame of a raft with gaps in it
+  0.2 06:24 Sees    the waking island: the wreck on the bar and its rag of sail
+  1.0 07:11 Does    the waking island: a log in the arms, and the gap it goes into
+  2.8 09:55 Does    the waking island: the mast stepped: a raft with a sail
+  3.0 10:14 Sees    the waking island: somebody's old camp: a cold fire, 47 days cut in a palm, a lamp on a stick
+  3.5 10:59 Given   the waking island: the camp's lamp
+  4.7 12:13 Does    the first crossing: under way: the steering oar, the sheet, the smoke ahead
+  5.9 13:59 Sees    the first crossing: huts and people under the smoke, a storm far off on the horizon
+  6.8 15:26 Sees    the first crossing: a small gust runs past: dark water, the light dips
+  7.4 16:20 Sees    the first crossing: the squall: dark water from behind, the mast creaks and goes
+  7.7 16:51 Does    the first crossing: rowing in, side by side
+  8.3 17:29 Does    the first crossing: crossed: 662 m at 3.4 m/s, rowed at 2.6
+  8.3 17:29 Does    home: ashore: 0 awake within 20 m, 6 in the village
+  8.3 17:29 Sees    home: the dock, a village on stilts, people
+  8.5 17:34 Sees    home: the board with its tokens
+  9.0 17:45 Does    home: a job from the board: coconuts
+  9.1 17:47 Told    home: Sukir: "A torch, I want to see what I did, within a day. Four bronze."
+  9.1 17:48 Told    home: Rar: "Logs and resin, logs and resin! That is the chorus, and it grows under the still cloud."
+  9.1 17:49 Told    home: Rar: "Go well! I will sing you out."
+  9.2 17:50 Told    home: Sano: "A torch, I count them in at dusk, within a day. Four bronze."
+  9.8 18:06 Told    home: Kas: "A torch, something moved up there, within a day. Four bronze."
+ 11.1 18:40 Given   home: the first coins
+ 11.1 18:40 Given   home: a woven mat for the raft
+ 11.1 18:40 Again   home: the board with its tokens
+ 11.4 19:01 Told    home: Sano: "The fire. Everyone comes."
+ 11.5 19:13 Told    home: Sano: "Straight at where the sun stands at noon. You will see a dark green mountain with its top wet."
+ 11.6 19:22 Does    home: a job out of somebody's own hand: a torch lit at the fire
+ 11.6 19:25 Told    home: Moralik: "Somebody should go and look."
+ 11.6 19:26 Told    home: Nel: "The fire. Everyone comes."
+ 12.2 20:18 Given   home: coins again
+ 12.2 20:22 Told    home: Famer: "Home a while."
+ 12.4 20:35 Again   home: the board with its tokens
+ 12.6 20:52 Waits   home: everybody lies down till it is light
+ 12.7 21:32 Told    home: Riramu: "Sleep."
+ 12.9 22:43 Told    home: Famer: "Sleep."
+ 13.5 05:30 Sees    home: a new day
+ 13.6 05:34 Again   home: the board with its tokens
+ 13.7 05:36 Sees    home: a new mast in the sand by the dock
+ 14.4 05:53 Does    home: the new mast stepped: she sails again
+ 14.6 05:57 Again   home: the board with its tokens
+ 14.9 06:03 Does    home: a job over the water: 1 parcel, 8 flax
+ 14.9 06:03 Given   home: a parcel for somebody on another island
+ 14.9 06:03 Waits   home: it lies 7.4 km off at 334 degrees; they were told of 188 degrees
+ 16.0 06:31 Does    at sea: out on the open sea
+ 16.0 06:31 Does    at sea: 7.4 km: 44 min on one's feet, 9 if everybody sits
+ 19.6 05:32 Sees    at sea: the other island comes up
+ 25.0 12:59 Sees    the near village: another village: somebody walks down to the landing
+ 26.2 14:50 Friend  the near village: the parcel in the hands of whoever it is for
+ 26.6 15:28 Sees    the near village: their board, their stall
+ 26.7 15:32 Given   the near village: a parcel for somebody at home
+ 26.7 15:32 Does    the near village: gathering flax
+ 30.6 18:29 Again   at sea: out on the open sea
+ 30.6 18:29 Does    at sea: 7.4 km: 46 min on one's feet, 10 if everybody sits
+ 34.6 17:49 Sees    at sea: home comes up
+ 40.8 04:13 Again   home: coins again
+ 40.8 04:17 Again   home: coins again
+ 40.8 04:17 Friend  home: a parcel brought home to whoever it is for
+ 40.8 04:17 Again   home: the board with its tokens
+ 41.0 04:33 Waits   home: everybody lies down till it is light
+ 41.2 05:30 Sees    home: a new day
+ 41.4 05:34 Again   home: the board with its tokens
+ 41.4 05:35 Again   home: a job from the board: coconuts
+ 41.5 05:37 Told    home: Sano: "Two bundles of flax, he tore it again, within eight days. One silver and six bronze."
+ 43.7 06:29 Again   home: coins again
+ 43.7 06:29 Again   home: the board with its tokens
+ 43.7 06:30 Again   home: a job from the board: coconuts
+ 44.5 07:21 Told    home: Famer: "Two bundles of flax, for the hole beside the hole, within eight days. One silver and six bronze."
+ 45.9 09:35 Again   home: coins again
+ 45.9 09:35 Again   home: the board with its tokens
+ 46.2 10:03 Told    home: Nel: "Taro likes wet feet."
+ 46.5 10:30 Again   home: a job out of somebody's own hand: a torch lit at the fire
+ 47.4 11:55 Again   home: coins again
+ 47.7 12:24 Again   home: the board with its tokens
+ 47.8 12:28 Sees    home: the stall and what lies on it
+ 47.9 12:44 Given   home: bought: the woven sail
+ 48.0 12:49 Again   home: the board with its tokens
+ 48.0 12:53 Again   home: the stall and what lies on it
+ 48.2 13:09 Given   home: bought: the cargo rack
+ 48.3 13:14 Again   home: the board with its tokens
+ 48.5 13:35 Does    home: a job over the water: 5 flax
+ 48.5 13:35 Waits   home: it lies 6.0 km off at 89 degrees; they were told of 188 degrees
+ 49.6 15:22 Again   at sea: out on the open sea
+ 49.6 15:22 Does    at sea: 6.0 km: 31 min on one's feet, 10 if everybody sits
+ 52.1 00:06 Again   at sea: the other island comes up
+ 59.5 05:22 Sees    another shore: a shore with nobody on it: jungle
+ 59.5 05:22 Again   another shore: gathering flax
+ 60.0 05:35 Again   at sea: out on the open sea
+ 60.0 05:35 Does    at sea: 6.0 km: 35 min on one's feet, 10 if everybody sits
+ 60.0 05:35 Again   at sea: home comes up
+GAP 16.0 to 19.6: 3.6 min after "7.4 km: 44 min on one's feet, 9 if everybody sits", till "the other island comes up"
+GAP 19.6 to 25.0: 5.5 min after "the other island comes up", till "another village: somebody walks down to the landing"
+GAP 26.7 to 30.6: 3.9 min after "gathering flax", till "7.4 km: 46 min on one's feet, 10 if everybody sits"
+GAP 30.6 to 34.6: 4.0 min after "7.4 km: 46 min on one's feet, 10 if everybody sits", till "home comes up"
+GAP 34.6 to 40.8: 6.3 min after "home comes up", till "a parcel brought home to whoever it is for"
+GAP 49.6 to 59.5: 9.9 min after "6.0 km: 31 min on one's feet, 10 if everybody sits", till "a shore with nobody on it: jungle"
+# world 1, alone, they know to sit
+  0.0 06:20 Sees    the waking island: a palm overhead, a crab, a thread of smoke over the water, the frame of a raft with gaps in it
+  0.2 06:24 Sees    the waking island: the wreck on the bar and its rag of sail
+  1.0 07:11 Does    the waking island: a log in the arms, and the gap it goes into
+  1.5 07:51 Again   the waking island: a log in the arms, and the gap it goes into
+  2.0 08:40 Again   the waking island: a log in the arms, and the gap it goes into
+  2.7 09:43 Again   the waking island: a log in the arms, and the gap it goes into
+  3.8 11:20 Does    the waking island: the mast stepped: a raft with a sail
+  4.0 11:34 Sees    the waking island: somebody's old camp: a cold fire, 47 days cut in a palm, a lamp on a stick
+  4.5 12:03 Given   the waking island: the camp's lamp
+  5.7 12:47 Does    the first crossing: under way: the steering oar, the sheet, the smoke ahead
+  6.8 14:33 Sees    the first crossing: huts and people under the smoke, a storm far off on the horizon
+  7.8 15:59 Sees    the first crossing: a small gust runs past: dark water, the light dips
+  8.4 16:54 Sees    the first crossing: the squall: dark water from behind, the mast creaks and goes
+  8.7 17:22 Does    the first crossing: rowing in, side by side
+  9.3 17:38 Does    the first crossing: crossed: 662 m at 3.4 m/s, rowed at 2.6
+  9.3 17:38 Does    home: ashore: 0 awake within 20 m, 9 in the village
+  9.3 17:38 Sees    home: the dock, a village on stilts, people
+  9.5 17:43 Sees    home: the board with its tokens
+ 10.0 17:54 Does    home: a job from the board: coconuts
+ 10.0 17:56 Told    home: Sukir: "A torch, I want to see what I did, within a day. Four bronze."
+ 10.1 17:56 Told    home: Rar: "Logs and resin, logs and resin! That is the chorus, and it grows under the still cloud."
+ 10.1 17:56 Friend  home: somebody speaks first, and a hand is raised back
+ 10.2 17:59 Told    home: Rar: "Straight at where the sun stands at noon. You will see a dark green mountain with its top wet."
+ 10.3 18:02 Told    home: Rar: "It is a fish basket."
+ 10.3 18:03 Told    home: Rar: "Famer tells, I sing, and then everybody is so tired."
+ 10.4 18:05 Told    home: Rar: "In the young fishers' house."
+ 10.6 18:10 Told    home: Rar: "Go well! I will sing you out."
+ 10.8 18:13 Told    home: Sano: "A torch, I count them in at dusk, within a day. Four bronze."
+ 13.0 20:36 Told    home: Kas: "A torch, something moved up there, within a day. Four bronze."
+ 14.3 22:40 Told    home: Rar: "Sleep."
+ 14.3 22:41 Given   home: the first coins
+ 14.3 22:41 Given   home: a woven mat for the raft
+ 14.3 22:41 Again   home: the board with its tokens
+ 14.5 22:57 Waits   home: everybody lies down till it is light
+ 15.3 05:30 Sees    home: a new day
+ 15.5 05:35 Again   home: the board with its tokens
+ 15.5 05:36 Sees    home: a new mast in the sand by the dock
+ 16.2 05:54 Does    home: the new mast stepped: she sails again
+ 16.4 05:57 Again   home: the board with its tokens
+ 16.4 05:58 Again   home: a job from the board: coconuts
+ 17.1 06:14 Again   home: Kas: "A torch, something moved up there, within a day. Four bronze."
+ 18.6 07:30 Given   home: coins again
+ 18.6 07:30 Again   home: the board with its tokens
+ 18.9 07:58 Told    home: Nel: "Taro likes wet feet."
+ 19.2 08:25 Does    home: a job out of somebody's own hand: a torch lit at the fire
+ 20.1 09:50 Again   home: coins again
+ 20.4 10:18 Again   home: the board with its tokens
+ 20.7 10:43 Does    home: a job over the water: 5 flax, 1 parcel
+ 20.7 10:43 Given   home: a parcel for somebody on another island
+ 20.7 10:43 Waits   home: it lies 7.4 km off at 334 degrees; they were told of 188 degrees
+ 21.8 12:30 Does    at sea: out on the open sea
+ 21.8 12:30 Does    at sea: 7.4 km: 43 min on one's feet, 8 if everybody sits
+ 25.1 07:35 Sees    at sea: the other island comes up
+ 30.1 16:21 Sees    the near village: another village: somebody walks down to the landing
+ 31.3 17:36 Friend  the near village: the parcel in the hands of whoever it is for
+ 31.7 17:46 Sees    the near village: their board, their stall
+ 31.7 17:47 Given   the near village: a parcel for somebody at home
+ 31.7 17:47 Does    the near village: gathering flax
+ 34.9 20:21 Waits   the near village: everybody lies down till it is light
+ 35.9 05:30 Sees    the near village: a new day
+ 36.9 05:54 Again   at sea: out on the open sea
+ 36.9 05:54 Does    at sea: 7.4 km: 44 min on one's feet, 9 if everybody sits
+ 40.6 03:08 Sees    at sea: home comes up
+ 46.4 09:51 Again   home: coins again
+ 46.5 09:54 Again   home: coins again
+ 46.5 09:54 Friend  home: a parcel brought home to whoever it is for
+ 46.5 09:54 Again   home: the board with its tokens
+ 46.5 09:57 Again   home: a job from the board: coconuts
+ 49.0 13:52 Told    home: Famer: "Two bundles of flax, for the hole beside the hole, within eight days. One silver and six bronze."
+ 49.9 15:15 Again   home: coins again
+ 49.9 15:15 Again   home: the board with its tokens
+ 50.2 15:44 Again   home: Nel: "Taro likes wet feet."
+ 50.5 16:09 Again   home: a job out of somebody's own hand: a torch lit at the fire
+ 51.4 17:26 Again   home: coins again
+ 51.7 17:33 Again   home: the board with its tokens
+ 51.8 17:34 Sees    home: the stall and what lies on it
+ 51.9 17:38 Given   home: bought: the woven sail
+ 52.0 17:40 Again   home: the board with its tokens
+ 52.0 17:41 Again   home: the stall and what lies on it
+ 52.2 17:45 Given   home: bought: the cargo rack
+ 52.3 17:46 Again   home: the board with its tokens
+ 52.5 17:52 Does    home: a job over the water: 5 flax
+ 52.5 17:52 Waits   home: it lies 6.0 km off at 89 degrees; they were told of 188 degrees
+ 53.6 18:19 Again   at sea: out on the open sea
+ 53.6 18:19 Does    at sea: 6.0 km: 30 min on one's feet, 9 if everybody sits
+ 56.0 05:01 Again   at sea: the other island comes up
+GAP 21.8 to 25.1: 3.3 min after "7.4 km: 43 min on one's feet, 8 if everybody sits", till "the other island comes up"
+GAP 25.1 to 30.1: 5.0 min after "the other island comes up", till "another village: somebody walks down to the landing"
+GAP 31.7 to 35.9: 4.1 min after "gathering flax", till "a new day"
+GAP 36.9 to 40.6: 3.7 min after "7.4 km: 44 min on one's feet, 9 if everybody sits", till "home comes up"
+GAP 40.6 to 46.5: 5.9 min after "home comes up", till "a parcel brought home to whoever it is for"
+GAP 53.6 to 60.0: 6.4 min after "6.0 km: 30 min on one's feet, 9 if everybody sits", till "the hour is over"

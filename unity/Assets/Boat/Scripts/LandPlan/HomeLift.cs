@@ -3,7 +3,7 @@ using UnityEngine;
 
 public sealed class HomeLift
 {
-    public const float Rose = 0.05f, Clear = 0.5f;
+    public const float Rose = 0.05f, Clear = 0.5f, Under = 0.6f, Buried = 0.1f;
 
     readonly IslandPlan made, now;
     readonly GrownHome grown;
@@ -20,6 +20,12 @@ public sealed class HomeLift
         if (madeGrown) return null;
         return new HomeLift(IslandPlan.MakeKeptHome(worldSeed), world.Home(worldSeed));
     }
+
+    public static Vector3? OutOf(Vector3 at, float ground, float under = Under) => at.y < ground - under ? new Vector3(at.x, ground + Clear, at.z) : null;
+
+    public const float CaveHigh = 60f;
+
+    public static bool InACave(bool withinOnesPlan, bool roofUnderTheGround, bool floorAtAll) => withinOnesPlan || roofUnderTheGround && floorAtAll;
 
     public bool OnKeptGround(Vector2 xz) => grown != null && grown.KeptBy(xz) != null;
 

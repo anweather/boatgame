@@ -1,0 +1,19 @@
+{
+ "brief": 571,
+ "branch": "bugfix/two-in-everything-new",
+ "ready": true,
+ "page": null,
+ "look": ["docs/work/reviews/two-in-everything-new/README.md", "docs/work/reviews/two-in-everything-new/twenty-minutes.md"],
+ "wrong": [
+  "Nothing was seen on two screens: no Unity was here",
+  "No sea lion comes to a raft on a far beach while the host is kilometres away",
+  "What a build was made from is written only by a real build, and none has been made",
+  "A torch put out by a bucket hisses for the host alone"
+ ],
+ "next": [
+  "The PC builds, looks for the line BUILD made from in the log, and runs net.mjs plain, version and world",
+  "The user and a friend play the twenty minutes",
+  "The play folder's read me can drop the sentence about walking through a hill"
+ ],
+ "ask": null
+}

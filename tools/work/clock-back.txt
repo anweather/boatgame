@@ -3,13 +3,18 @@
 # moment kept, and begins again); equal (only asked whether it is this very moment); sum (worked out anew from the clock each time, nothing waits for it);
 # own time (its clock is the machine's or the session's, which no save moves); held (a fault or an old mend whose file another branch has: mend it there).
 
-Asks/Drawn/TradeInPlay.cs ashoreAt,nextSpeaks,watchedUntil held: put back in its own Load, on the machine that opens the save; chore/1789 has the file
+Asks/CrewLandings.cs ashoreAt saved: forgotten as a save opens, and a clock before it is no minute away
+Asks/Drawn/TradeInPlay.cs nextSpeaks,watchedUntil held: put back in its own Load, on the machine that opens the save; chore/1789 has the file
 Asks/SlipPay.cs begun saved
+Between/Shown/LooseSeen.cs rung looks: a clock before it rings again
 Between/SharedThing.cs left,landed,sank,marched saved: everything goes home and is laid anew as the save opens, and a friend is told all of it
 Boats/BoatPennant.cs windHereAt looks
 Boats/HullsAhead.cs askedAt,earlyAt equal
 Boats/MastLightning.cs lookedTo looks: at most one look is lost
 Boats/SlipGrowth.cs unseenSince,lastPlank looks: a struct kept by a component another branch has
+CastleIsle/Lived/CastleIsleHeard.cs till looks: a clock before it is heard from anew
+CastleTown/CastleBridges.cs shutFrom,nextTell saved: opening a save hears the kept text, and that lays every bridge and its past anew; nextTell goes by the machine's own clock
+CastleTown/CastleWindlass.cs asked own time: handed the machine's own seconds
 Chances/ChancesInPlay.cs sentAt saved
 Chances/FreakWaves.cs at,stormed,steppedAt,settles saved, and a step back counts for nothing
 City/Game/AboardShown.cs world sum
@@ -27,8 +32,11 @@ City/Game/SlipInPlay.cs lastSeen held: a launch still drawn is not let go when t
 City/Game/SpecialMoments.cs last looks
 City/Game/VillageWet.cs step looks
 City/Scene/CityPeople.cs lastWorld looks
+City/Game/Animals/HensInPlay.cs paces looks: a clock before the last one begins the pace again
+City/Game/Animals/VillageBeastsEvening.cs eveningAt,eveningLast looks: set anew each step; from a later moment to an earlier one no step is taken and nothing is heard, and the next goes on from there
+City/Game/LastBoat/LastBoatInPlay.cs last,tick,heardTo looks: from a later moment to an earlier one no second is counted and nothing is heard, a tick is only asked whether it is another, and the next goes on from there
 Faces/Frights.cs told looks
-Faces/KeptDoors.cs toldAt looks
+Doors/KeptDoors.cs toldAt looks
 Faces/PlacesSeen.cs sent looks
 Games/BellRace.cs stamp own time: the session's
 Games/CoconutShy.cs lastThrow own time: the session's
@@ -52,6 +60,7 @@ Land/GamePostPlan.cs closedAt own time: the session's
 Land/Loom.cs since saved
 Land/Raising/LandComing.cs waitsFrom own time: how long an island has waited for its leaves, by the machine's clock
 Land/SandcastleBook.cs stampedAt saved: a save opened takes the castles away
+LandPlan/Erosion/LongAges.cs load own time: its now is how high the ground stands, and no clock's
 LandPlan/FlowPast.cs last looks
 LandPlan/Gorge/RopeBridge.cs tick looks
 LandPlan/RockFade.cs began own time: the picture's
@@ -62,9 +71,12 @@ Legend/DinosaurVoices.cs pooled looks
 Legend/LongNecks.cs made sum
 Legend/PackWatch.cs clock looks: let go of by Dinosaurs, which is told
 Legend/Shown/Legends.cs askAgain,was looks
+Life/SeaLion/SeaLionDrawn.cs heardTo looks: from a later moment to an earlier one it hears nothing, and the next frame goes on from there
+Life/SeaLion/SeaLionRule.cs stepped,waryAt looks: a clock before the last step begins both again
 Life/Ashore/AshoreHeld.cs let sum: let go of by AshoreLife, which is told
 Life/Ashore/AshoreTrack.cs newest looks
 Life/AshoreAnimals.cs comingAt,heardTo,fish held: a fish let lie draws no gull till the clock is where it was; the branch 1807 or 1789 has the file
+Life/Whales/WhalesStruck.cs at looks: its WentBack, asked by Whales, lets go of every one struck after the moment gone back to
 Life/BirdStartle.cs since looks
 Life/FishingLine.cs lookedTo looks: at most one look is lost
 Life/Whales/WhalePose.cs world sum
@@ -74,6 +86,9 @@ Meteor/IceCalvings.cs lookedAt looks
 Meteor/MastLightningInPlay.cs steppedAt looks
 Meteor/ScarWatch.cs seenTo looks
 Net/HostClockFollow.cs shown looks
+People/FolkFace.cs last looks: a step back counts as no time, the next goes on
+People/CityFolk.cs from,at,steps looks: a clock before it last saw somebody sees them for the first time
+People/CityFolkLaid.cs world none: the frame's own time, handed anew by Begin before anybody is laid
 Play/ChafedSheets.cs steppedAt looks
 Play/Hurrying.cs nextWind held: while hurried the wind is not looked at till then; another branch has the file
 Play/LeapPlanned.cs world sum
@@ -98,7 +113,12 @@ Sound/LivingSound.cs upTo looks
 Sound/OpenSeaHeard.cs broke,last own time: the machine's
 Sound/TimbersHeard.cs pastFrom,knocked own time: the machine's
 Sound/TownBank.cs heard own time: the machine's
+Talk/HomeAgain.cs answers sum: let go of by TalkRound, which is told
 Talk/SaidOfTheBoard.cs waiting sum: let go of by TalkRound, which is told
 Talk/SpokenAsk.cs byTime sum
 Talk/Talker.cs said,talkSince,offerUntil,lookSince,greetedDay,noddedAt,last,lastCall,lastWarning,lastAsk,lastReason,heldAt,busyUntil looks: made anew by TalkRound, which is told
+Talk/UnderCover.cs from,until sum: a shower that begins after now is forgotten (RainSpell.Look) and the rain begins anew
 ValleyChem/ValleyChemShown.cs lastPack own time: how long a piece of work took
+Talk/PassengerTold.cs since,doesSince saved
+City/Game/PassengerInPlay.cs lastWorld looks
+City/Game/RainWatch.cs last looks: a clock before it asks for the rain anew

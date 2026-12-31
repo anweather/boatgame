@@ -71,9 +71,12 @@ half3 UnderSurfaceSeen(float3 p, float3 waveNormal, float2 local, float2 rest, f
         foam = SAMPLE_TEXTURE2D(_SeaFoamTex, sampler_LinearClamp, square).r * saturate(min(edge.x, edge.y) * 12.0);
     }
     float bubbles = saturate(max(foam, wakeFoam) * 1.2);
-    float2 near = SeaNear(local);
-    bubbles = saturate(bubbles * 1.25 - Bubbles(near, ddx(near), ddy(near), 0.7) * 0.75 + 0.05) * smoothstep(0.0, 0.35, bubbles);
-    surface = lerp(surface, max(surface * 0.55, day * half3(0.3, 0.38, 0.42)), bubbles * 0.7);
+    float2 near = SeaNear(local), nearX = ddx(near), nearY = ddy(near);
+    [branch] if (bubbles > 0.0)
+    {
+        bubbles = saturate(bubbles * 1.25 - Bubbles(near, nearX, nearY, 0.7) * 0.75 + 0.05) * smoothstep(0.0, 0.35, bubbles);
+        surface = lerp(surface, max(surface * 0.55, day * half3(0.3, 0.38, 0.42)), bubbles * 0.7);
+    }
     return surface * exp(-way.lost * away) + UnderAlong(dir, away, way);
 }
 

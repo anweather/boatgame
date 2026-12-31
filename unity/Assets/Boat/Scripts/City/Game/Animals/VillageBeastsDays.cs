@@ -14,12 +14,12 @@ public sealed partial class VillageBeasts
     void Grounds()
     {
         float Up(Vector2 p) => HomeVillageAlive.Ground(plan, p);
-        bool Closed(Vector2 p, bool low)
+        bool Closed(Vector2 p, float bare, bool low)
         {
             var l = plan.site.Local(p);
             float v = l.y - plan.site.Local(plan.site.dockFrom).y, half = v > plan.site.dockLength ? HomeVillageSite.HeadHalfWide : HomeVillageSite.DockWide * 0.5f;
             bool dock = v > -0.4f && v < plan.site.dockLength + HomeVillageSite.HeadLong - 0.25f && Mathf.Abs(l.x) < half - 0.22f;
-            if (!dock && (plan.Ground(p) < 0.35f || v > -0.6f && v < plan.site.dockLength + HomeVillageSite.HeadLong + 0.3f && Mathf.Abs(l.x) < half + 0.35f && plan.Ground(p) < HomeVillageSite.DeckUp - 0.12f)) return true;
+            if (!dock && (bare < 0.35f || v > -0.6f && v < plan.site.dockLength + HomeVillageSite.HeadLong + 0.3f && Mathf.Abs(l.x) < half + 0.35f && bare < HomeVillageSite.DeckUp - 0.12f)) return true;
             foreach (var h in plan.huts)
             {
                 if (h.form == HomeForm.Shed && h.Outside(p) < 0.1f) return true;
@@ -40,14 +40,16 @@ public sealed partial class VillageBeasts
         float farOut = Mathf.Max(58f, plan.site.Local(plan.site.dockFrom).y + plan.site.dockLength + HomeVillageSite.HeadLong + 1f);
         Vector2 a = At(-34f, -34f), b = At(-34f, farOut), c = At(34f, -34f), d = At(34f, farOut);
         Vector2 lo = Vector2.Min(Vector2.Min(a, b), Vector2.Min(c, d)), hi = Vector2.Max(Vector2.Max(a, b), Vector2.Max(c, d));
-        big = new YardGround(lo, hi, Up, p => Closed(p, false));
-        small = new YardGround(lo, hi, Up, p => Closed(p, true));
+        (big, small) = YardGround.OfOneGround(lo, hi, Up, plan.Ground, (p, bare) => HomeVillageAlive.Ground(plan, p, bare), Closed);
         foreach (var (recipe, corner, turn) in HomeVillageWorks.Of(plan))
         {
             if (leaves.Contains(recipe.type)) continue;
             var way = Quaternion.Euler(0f, turn, 0f);
             foreach (var s in recipe.near) Stands(corner + way * s.at, s.size, way * s.turn);
         }
+        if (alive.wallAt is { } wall)
+            foreach (var box in ShelfAtHome.Solids(wall))
+                if (!box.overhead) Stands(box.middle, box.size, box.turn);
         foreach (var p in alive.life.people)
             foreach (var s in p.stays)
                 if (!s.Walks && !s.post.Rings)
@@ -113,19 +115,22 @@ public sealed partial class VillageBeasts
             d.Along(path, Mathf.Clamp(goes.Pace, 0.9f, 1.45f), why: "down to the canoes behind Rar and Niloth");
             while (d.Clock < evening - 30f)
             {
-                float wet = evening;
+                float wet = evening, shade = UnderTheWallFrom(d.Clock);
                 for (float t = d.Clock; t < evening; t += 5f)
                     if (alive.WetAt(alive.HourAt(t)))
                     {
                         wet = t;
                         break;
                     }
+                bool toTheWall = shade < wet;
+                wet = Mathf.Min(wet, shade);
                 if (wet > d.Clock + rises + BeastMoves.LiesDown(b.kind))
                 {
                     docks.Add((d.Clock, wet));
                     OnTheBoards(d, wet, across);
                 }
                 if (wet >= evening) break;
+                if (toTheWall && UnderTheWall(d)) continue;
                 float dry = wet;
                 while (dry < evening && alive.WetAt(alive.HourAt(dry))) dry += 5f;
                 d.Go(night, 1.5f, why: "home out of the rain");
@@ -138,7 +143,27 @@ public sealed partial class VillageBeasts
         return b;
     }
 
+    public const float WallFrom = 11.4f, WallTo = 14.8f;
+    bool atTheWall;
+
+    float UnderTheWallFrom(float clock) => alive.wallAt != null && !atTheWall && alive.wallFrom is { } from && from < Clock(WallFrom) && clock < Clock(WallTo) - 60f ? Mathf.Max(clock, Clock(WallFrom)) : float.PositiveInfinity;
+
+    bool UnderTheWall(BeastDay d)
+    {
+        atTheWall = true;
+        var wall = alive.wallAt.Value;
+        var lies = big.Nearest(ShelfAtHome.DogLies(wall), 0.6f);
+        if ((lies - ShelfAtHome.DogLies(wall)).magnitude > 0.5f || !d.Go(lies, DogPace, why: "up to the crew's wall, for its shade")) return false;
+        float to = Clock(WallTo);
+        for (float t = d.Clock; t < to; t += 5f)
+            if (alive.WetAt(alive.HourAt(t))) to = t;
+        d.Until(Mathf.Max(to, d.Clock + 20f), BeastDoes.Sleep, (wall.turn + 90f) * Mathf.Deg2Rad, "under the crew's wall", AshoreShapes.FlatOut);
+        d.Go(Flat(dogLies), DogPace, why: "back to the dock");
+        return true;
+    }
+
     const float Brushes = 0.2f;
+    const int CutOff = 6;
 
     bool Shut(Vector2 from, Vector2 to)
     {
@@ -154,8 +179,16 @@ public sealed partial class VillageBeasts
         var last = from;
         foreach (var p in path)
         {
-            if (!Shut(Flat(last), Flat(p)) || big.Way(Flat(last), Flat(p)) is not { } way) round.Add(p);
-            else round.AddRange(BeastDay.Laid(big, way));
+            bool shut = Shut(Flat(last), Flat(p));
+            var way = shut ? big.Way(Flat(last), Flat(p)) : null;
+            int kept = round.Count;
+            while (shut && way == null && kept > 1 && round.Count - kept < CutOff) way = big.Way(Flat(round[--kept - 1]), Flat(p));
+            if (way == null) round.Add(p);
+            else
+            {
+                round.RemoveRange(kept, round.Count - kept);
+                round.AddRange(BeastDay.Laid(big, way));
+            }
             last = p;
         }
         return round;
@@ -346,6 +379,7 @@ public sealed partial class VillageBeasts
 
     void Hens(Yard yard, int many, string whose, int child)
     {
+        henYards.Add((yard, hens.Count, many));
         for (int k = 0; k < many; k++)
         {
             int perch = k;
@@ -745,7 +779,7 @@ public sealed partial class VillageBeasts
     void Goats(Vector2 by)
     {
         const string whose = "Neth and Zer, the old couple";
-        Vector2 green = At(18.5f, -18f), bench = At(HomeVillageWorks.OldBench.x, HomeVillageWorks.OldBench.y), by_ = big.Nearest(bench + (At(5f, -24f) - bench).normalized * 0.9f, 1.4f);
+        Vector2 green = At(18.5f, -18f), bench = At(HomeLived.Bench(plan).x, HomeLived.Bench(plan).y), by_ = big.Nearest(bench + (At(5f, -24f) - bench).normalized * 0.9f, 1.4f);
         float most = float.MinValue;
         for (int k = 0; k < 300; k++)
         {
@@ -784,6 +818,7 @@ public sealed partial class VillageBeasts
             b.size = leans ? 0.92f : 1f;
             goats.Add(b);
             var d = b.day;
+            d.hops = GoatHops;
             d.Until(Clock(5.7f + 0.3f * g), BeastDoes.Lie, Level(night, d.Facing), "on her rope");
             var shaded = Shaded(stake, spots, bench);
             float climbs = leans ? float.NaN : OffTheBench(bench);
@@ -824,6 +859,7 @@ public sealed partial class VillageBeasts
         }
     }
 
+    public const float GoatHops = 0.95f;
     const float NoonFrom = 11.2f, NoonTo = 13.6f, BenchUp = 0.46f;
 
     float Level(Vector2 p, float faces)

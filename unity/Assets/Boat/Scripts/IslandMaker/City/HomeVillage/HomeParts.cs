@@ -11,6 +11,8 @@ public static class HomeParts
 
     public static void Bar(KitRecipe r, string look, Vector3 a, Vector3 b, float thick, SolidShape shape = SolidShape.Round) => StiltParts.Bar(r, look, a, b, thick, shape);
 
+    public static void Slat(KitRecipe r, string look, Vector3 a, Vector3 b, float wide, float thick, Vector3 up) => StiltParts.Slat(r, look, a, b, wide, thick, up);
+
     public static void Ring(KitRecipe r, string look, HomeRim rim, float y, float thick)
     {
         int n = Mathf.Max(14, Mathf.RoundToInt(rim.length / 0.9f));

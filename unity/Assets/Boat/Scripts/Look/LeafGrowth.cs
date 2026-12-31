@@ -87,13 +87,15 @@ public static class LeafGrowth
             or IslandPlant.StepLog or IslandPlant.LaidBranch => (None, 0f, false),
         IslandPlant.Breadfruit or IslandPlant.TallBreadfruit => (Tree, Waxy, false),
         IslandPlant.Ironwood or IslandPlant.Saltbush or IslandPlant.FoamLichen or IslandPlant.GlowMoss or IslandPlant.BankMoss => (Needles, 0f, false),
-        IslandPlant.Pandanus or IslandPlant.DwarfWillow or IslandPlant.BrushTree or IslandPlant.RustScrub or IslandPlant.HideWeed => (Stiff, 0f, false),
+        IslandPlant.Pandanus or IslandPlant.DwarfWillow or IslandPlant.BrushTree or IslandPlant.Ohia or IslandPlant.RustScrub or IslandPlant.HideWeed or IslandPlant.ManeWeed => (Stiff, 0f, false),
         IslandPlant.TeaBush => (Stiff, Waxy, false),
         IslandPlant.Bamboo or IslandPlant.BambooStand or IslandPlant.SwordGrass or IslandPlant.LilacGrass or IslandPlant.DuneGrass => (Blade, 0f, false),
         IslandPlant.WallFern => (Fern, 0f, false),
         IslandPlant.WoodFern => (Fern, 0f, false),
         IslandPlant.Ginger or IslandPlant.RedGinger or IslandPlant.VergeFlower or IslandPlant.RingFlower or IslandPlant.Fireweed or IslandPlant.Banana or IslandPlant.AirKelp => (Broad, 0f, false),
         IslandPlant.DatePalm => (Frond, Waxy, false),
+        IslandPlant.Alder or IslandPlant.Willow or IslandPlant.Ash or IslandPlant.OldThicket => (Tree, 0f, false),
+        IslandPlant.WaterLily => (Fleshy, Waxy, false),
         IslandPlant.Glasswort or IslandPlant.NightCactus or IslandPlant.KelpHeap => (Fleshy, 0f, false),
         IslandPlant.SeatStone or IslandPlant.PickingPole or IslandPlant.FallenFruit or IslandPlant.RowWater or IslandPlant.SaltPillar or IslandPlant.SaltRidges or IslandPlant.CrustedThorn or IslandPlant.Gypsum or IslandPlant.DesertRose
             or IslandPlant.IceBlock or IslandPlant.SnowTail or IslandPlant.FrostFern or IslandPlant.IceWindow or IslandPlant.LightningTree or IslandPlant.GlassPipes or IslandPlant.FusedSlabs or IslandPlant.Obsidian or IslandPlant.SulphurVent
@@ -101,7 +103,7 @@ public static class LeafGrowth
             or IslandPlant.GiantHair or IslandPlant.HideScale or IslandPlant.BreathingHole or IslandPlant.ShutEye or IslandPlant.BrainCoral or IslandPlant.Staghorn or IslandPlant.TableCoral or IslandPlant.SeaFan or IslandPlant.RainClam
             or IslandPlant.GiantCap or IslandPlant.SmallCaps or IslandPlant.Puffball or IslandPlant.ShelfStump or IslandPlant.BambooLitter or IslandPlant.Pinnacle or IslandPlant.WindFlutes or IslandPlant.Amethyst or IslandPlant.GeodeEgg
             or IslandPlant.CrystalCrust or IslandPlant.EggSeat or IslandPlant.Strewn or IslandPlant.StrewnMore or IslandPlant.StormLeft or IslandPlant.BankLedge or IslandPlant.HangingRoots or IslandPlant.WetStreak or IslandPlant.Icicles
-            or IslandPlant.Hearth or IslandPlant.WindWall or IslandPlant.Seat => (None, 0f, false),
+            or IslandPlant.Hearth or IslandPlant.WindWall or IslandPlant.Seat or IslandPlant.MossBoulder => (None, 0f, false),
         _ => (Tree, 0f, false),
     };
 }

@@ -33,7 +33,9 @@
 #define AIR_LOOKS
 #endif
 
-#ifdef LOOK_FLUFF
+#ifdef SKY_ALL
+static const float _CloudFluff = 1.0;
+#elif defined(LOOK_FLUFF)
 float _CloudFluff;
 #else
 static const float _CloudFluff = 0.0;

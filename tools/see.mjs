@@ -21,6 +21,9 @@ const Net = { has: () => { try { return !!dotnet(); } catch { return false; } },
 const Made = 'the look of the built game, two players, its frame time; the page is made into a folder, and is opened there, served';
 const studies = [
   ['black-river', 'tools/black-river-page/make.mjs', 'the black river on the raft, on a page', Made],
+  ['castle-pictures', 'tools/castle-bench/bench.mjs', 'the island with the Japanese castle from its places at any hour, by its own shaders and the game\'s leaf shader', 'its people, its real waters, the game\'s grass and loose rock beside the ways'],
+  ['castle-isle', 'tools/castle-page/make.mjs', 'the island with the Japanese castle to walk on, on a page', Made],
+  ['river', 'tools/river-page/make.mjs', 'the valley isle\'s river to follow from the sea to its spring, on a page', Made],
   ['cave', 'tools/cave-page/see.mjs', 'pictures of a body in a cave: crawled, climbed and let down by a rope, on its test ground', 'a cave of the game\'s: this is a hall made to try every passage in', true],
   ['challenges', 'tools/challenges-page/make.mjs', 'fifteen small challenges for two, on a page: split screen or with a made friend', Made, 'challenges.html'],
   ['cut-isle', 'tools/cut-page/make.mjs', 'the island cut in two, on a page', Made],
@@ -33,6 +36,7 @@ const studies = [
   ['hollow', 'tools/hollow-page/make.mjs', 'the city in the cave to walk in, on a page', Made],
   ['hollow-way', 'tools/hollow-way-page/make.mjs', 'the way in to the city in the cave, on a page', Made],
   ['kite', 'tools/kite-page/make.mjs', 'the kite that tells tomorrow\'s weather, on a page', Made, true],
+  ['last-boat', 'tools/last-boat-page/make.mjs', 'the last boat of an evening and what brings her in, on a page', Made],
   ['peak', 'tools/peak-bench/draw.mjs', 'the mountain and its cloud from far and near, by the game\'s own clouds', 'its people and houses, anything moving', true],
   ['stem', 'tools/stem-page/make.mjs', 'an island on a stem to sail to and walk on, on a page', Made],
   ['way', 'tools/way-page/make.mjs', 'finding the way by sun, star, swell, foam, birds and cloud, for one or two on a raft, on a page', Made],

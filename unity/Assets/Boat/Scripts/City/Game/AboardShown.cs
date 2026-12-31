@@ -51,7 +51,10 @@ public sealed class AboardShown : VillagePeople
 
     protected override IEnumerable<PersonAct> Acts => AboardCost.Acts();
 
-    protected override List<CrowdLevel> LevelsOf(IReadOnlyList<float> far) => AboardCost.Levels(far);
+    protected override List<CrowdLevel> LevelsOf(IReadOnlyList<float> far) => AboardCost.Levels(far, byDistance, whole);
+
+    readonly CrowdLevels byDistance = new();
+    readonly List<int> whole = new();
 
     protected override LiveVillage Living(int seed, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, System.Func<Vector2, string> names, HomeStormDue due)
     {

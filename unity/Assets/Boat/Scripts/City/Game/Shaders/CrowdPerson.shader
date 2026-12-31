@@ -1,5 +1,5 @@
 // A town's or a village's people from some metres off (#149, CrowdBake): URP's Lit, its forward, shadow, depth and normals passes as they are, each point first put where
-// the person's act has it by CrowdPerson.hlsl; many people of one build in one draw, each a row of the colours (_BaseMap).
+// the person's act has it by CrowdPerson.hlsl; everybody of a town in one draw (#607), whatever they wear, each a row of numbers (_CrowdRows) and a row of the colours (_BaseMap).
 Shader "Boat/Crowd Person"
 {
     Properties
@@ -44,8 +44,9 @@ Shader "Boat/Crowd Person"
         [HideInInspector] _AlphaToMask("__alphaToMask", Float) = 0.0
         [ToggleUI] _ReceiveShadows("Receive Shadows", Float) = 1.0
         _QueueOffset("Queue offset", Float) = 0.0
-        [NoScaleOffset] _CrowdBones("The acts by the frame", 2D) = "black" {}
-        _CrowdNeck("The neck in the arms-out stance", Vector) = (0,0,0,0)
+        [NoScaleOffset] _CrowdBones("The acts by the frame, a page an outfit", 2DArray) = "" {}
+        [NoScaleOffset] _CrowdDrape("Where a cloak lies by the frame, a page an outfit", 2DArray) = "" {}
+        [NoScaleOffset] _CrowdRows("Everybody, a row each", 2D) = "black" {}
     }
 
     SubShader
@@ -72,11 +73,14 @@ Shader "Boat/Crowd Person"
             #pragma target 3.5
             #pragma vertex CrowdForwardVertex
             #pragma fragment CrowdForwardFragment
+            #pragma shader_feature_local_vertex CROWD_FACE
+            #pragma shader_feature_local CROWD_CLOAK
             #pragma multi_compile_fragment _ LOW_HAZE
             #define AIR_LOOKS
             #pragma multi_compile_fragment _ DARK_PLACES
             #pragma shader_feature_local _NORMALMAP
             #pragma shader_feature_local _RECEIVE_SHADOWS_OFF
+            #pragma shader_feature_local CROWD_FADES
             #pragma shader_feature_local_fragment _ALPHATEST_ON
             #pragma shader_feature_local_fragment _EMISSION
             #pragma shader_feature_local_fragment _METALLICSPECGLOSSMAP
@@ -97,8 +101,6 @@ Shader "Boat/Crowd Person"
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ DEBUG_DISPLAY
             #pragma dynamic_branch _ FOG_EXP FOG_EXP2
-            #pragma multi_compile_instancing
-            #pragma instancing_options renderinglayer
             #ifdef DARK_PLACES
             #include "../../../Light/Shaders/LeafShadow.hlsl"
             #endif
@@ -112,8 +114,6 @@ Shader "Boat/Crowd Person"
             Varyings CrowdForwardVertex(CrowdAttributes p)
             {
                 Attributes a = (Attributes)0;
-                UNITY_SETUP_INSTANCE_ID(p);
-                UNITY_TRANSFER_INSTANCE_ID(p, a);
                 CrowdStood(p, a.texcoord);
                 a.positionOS = CrowdBent(p.positionOS);
                 a.normalOS = p.normalOS;
@@ -123,14 +123,25 @@ Shader "Boat/Crowd Person"
 
             void CrowdForwardFragment(
                 Varyings input
+                #ifdef CROWD_CLOAK
+                , FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC
+                #endif
                 , out half4 outColor : SV_Target0
             )
             {
-                UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+                #ifdef CROWD_FADES
+                CrowdFades(input.positionCS.xy, input.uv);
+                #endif
 
                 SurfaceData surfaceData;
                 InitializeStandardLitSurfaceData(input.uv, surfaceData);
+                #ifdef CROWD_CLOAK
+                half outside = IS_FRONT_VFACE(face, 1.0, 0.0);
+                input.normalWS *= outside * 2.0 - 1.0;
+                surfaceData.albedo *= lerp(0.45, 1.0, outside);
+                surfaceData.occlusion *= lerp(0.35, 1.0, outside);
+                #endif
 
 
                 InputData inputData;
@@ -174,9 +185,9 @@ Shader "Boat/Crowd Person"
             #pragma target 3.5
             #pragma vertex CrowdShadowVertex
             #pragma fragment ShadowPassFragment
+            #pragma shader_feature_local_vertex CROWD_CLOAK
             #pragma shader_feature_local _ALPHATEST_ON
             #pragma shader_feature_local_fragment _SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A
-            #pragma multi_compile_instancing
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/ShadowCasterPass.hlsl"
@@ -185,10 +196,8 @@ Shader "Boat/Crowd Person"
             Varyings CrowdShadowVertex(CrowdAttributes p)
             {
                 Attributes a = (Attributes)0;
-                UNITY_SETUP_INSTANCE_ID(p);
-                UNITY_TRANSFER_INSTANCE_ID(p, a);
                 CrowdStood(p, a.texcoord);
-                a.positionOS = float4(p.positionOS.xyz - p.normalOS * 0.015, 1.0);
+                a.positionOS = float4(p.positionOS.xyz - p.normalOS * (0.015 * p.positionOS.w), 1.0);
                 a.normalOS = p.normalOS;
                 return ShadowPassVertex(a);
             }
@@ -207,9 +216,10 @@ Shader "Boat/Crowd Person"
             #pragma target 3.5
             #pragma vertex CrowdDepthVertex
             #pragma fragment DepthOnlyFragment
+            #pragma shader_feature_local_vertex CROWD_FACE
+            #pragma shader_feature_local_vertex CROWD_CLOAK
             #pragma shader_feature_local _ALPHATEST_ON
             #pragma shader_feature_local_fragment _SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A
-            #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl"
             #include "CrowdPerson.hlsl"
@@ -217,8 +227,6 @@ Shader "Boat/Crowd Person"
             Varyings CrowdDepthVertex(CrowdAttributes p)
             {
                 Attributes a = (Attributes)0;
-                UNITY_SETUP_INSTANCE_ID(p);
-                UNITY_TRANSFER_INSTANCE_ID(p, a);
                 CrowdStood(p, a.texcoord);
                 a.position = CrowdBent(p.positionOS);
                 return DepthOnlyVertex(a);
@@ -237,10 +245,11 @@ Shader "Boat/Crowd Person"
             #pragma target 3.5
             #pragma vertex CrowdDepthNormalsVertex
             #pragma fragment DepthNormalsFragment
+            #pragma shader_feature_local_vertex CROWD_FACE
+            #pragma shader_feature_local_vertex CROWD_CLOAK
             #pragma shader_feature_local _NORMALMAP
             #pragma shader_feature_local _ALPHATEST_ON
             #pragma shader_feature_local_fragment _SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A
-            #pragma multi_compile_instancing
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitDepthNormalsPass.hlsl"
             #include "CrowdPerson.hlsl"
@@ -248,8 +257,6 @@ Shader "Boat/Crowd Person"
             Varyings CrowdDepthNormalsVertex(CrowdAttributes p)
             {
                 Attributes a = (Attributes)0;
-                UNITY_SETUP_INSTANCE_ID(p);
-                UNITY_TRANSFER_INSTANCE_ID(p, a);
                 CrowdStood(p, a.texcoord);
                 a.positionOS = CrowdBent(p.positionOS);
                 a.normal = p.normalOS;

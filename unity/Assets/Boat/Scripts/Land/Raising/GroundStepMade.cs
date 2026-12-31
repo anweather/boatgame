@@ -126,6 +126,7 @@ public sealed partial class GroundStep : RaisingStep
         });
         var g = island.Of<Made>();
         var areas = laying?.Result;
+        if (!BrokenCliffsStep.On && IsleFileGround.WornUnder(made) is { } worn) (areas ??= new List<FineArea>()).AddRange(worn.Scarps(plan.centre, step));
         g.skin = areas != null && areas.Count > 0 ? FineGround.Of(areas, island.heights, island.colors, n, step, plan.half, plan.centre, plan.DrawnFine) : null;
         if (g.skin != null && !g.skin.Any) g.skin = null;
         if (UnderfootLook.On && made == null) g.bare = UnderfootBare.Of(plan, GroundLookStep.Worked(plan, island.Of<GroundLookStep.Made>()).Any);
@@ -150,7 +151,7 @@ public sealed partial class GroundStep : RaisingStep
         Far(island, g, new GroundPoints(island, null), brokenHole);
     }
 
-    static IWorkedLand WorkedOf(IslandPlan plan) => plan.laid as IWorkedLand ?? plan.made as IWorkedLand;
+    static IWorkedLand WorkedOf(IslandPlan plan) => plan.made as BrookGround ?? plan.made as RiverGround as IWorkedLand ?? plan.laid as IWorkedLand ?? plan.made as IWorkedLand;
 
     public static bool Big(IslandPlan plan) => plan.planted is { bySquares: true };
 
@@ -177,11 +178,12 @@ public sealed partial class GroundStep : RaisingStep
         var layers = LowWork.Run(() => GroundKept.Layers(island.Kept, () => GroundLayers.Make(island.heights, n, step, plan.half, GroundLayers.WeatherFrom(island.worldSeed), plan.seed, plan.AnchorShift, GrownGroundLook.WetOf(plan))));
         var g = island.Of<Made>();
         var bare = new GroundPoints(island, null);
-        g.skin = laying != null && laying.Count > 0 ? FineGround.Of(laying, island.heights, bare.ColourAt, n, step, plan.half, plan.centre, plan.DrawnFine) : null;
+        g.skin = laying != null && laying.Count > 0 ? FineGround.Of(laying, island.heights, FineGround.AskedOnce(bare.ColourAt), n, step, plan.half, plan.centre, plan.DrawnFine) : null;
         if (g.skin != null && !g.skin.Any) g.skin = null;
         var streamed = GravelFine.CellsOf(island.Of<UnderfootStep.Made>().gravel = UnderfootLook.On ? GravelFine.On(plan.made, island.heights, n, step, plan.half) : null);
-        if (UnderfootLook.On && g.skin != null) g.skinCells = UnderfootCells.Sort(g.skin.verts, g.skin.tris, null, streamed);
+        var sorting = UnderfootLook.On && g.skin != null ? LowWork.Run(() => UnderfootCells.Sort(g.skin.verts, g.skin.tris, null, streamed)) : null;
         if (plan.made != null) SkinLooked(g, plan.made);
+        g.skinCells = sorting?.Result;
         island.fine = g.skin;
         System.Func<int, int, bool> fineHole = g.skin == null ? null : g.skin.Holds, brokenHole = BrokenCliffsStep.Hole(island);
         int squares = DrawnGround.Across(n);
@@ -195,7 +197,7 @@ public sealed partial class GroundStep : RaisingStep
         if (g.skin == null) return;
         g.skinLooks = new Vector4[g.skin.verts.Length];
         g.skinOvers = new Vector4[g.skin.verts.Length];
-        for (int k = 0; k < g.skinLooks.Length; k++) g.skinLooks[k] = MadeLooks.Drawn(made, new Vector2(g.skin.verts[k].x, g.skin.verts[k].z), out _, out g.skinOvers[k]);
+        GridRows.Each(g.skinLooks.Length, k => g.skinLooks[k] = MadeLooks.Drawn(made, new Vector2(g.skin.verts[k].x, g.skin.verts[k].z), out _, out g.skinOvers[k]));
     }
 
     public static void Whole(RaisedIsland island)
@@ -233,6 +235,7 @@ public sealed partial class GroundStep : RaisingStep
             (g.farVerts[k], g.farNormals[k], g.farColors[k]) = (p.position, p.normal, p.color);
             if (looked) (g.farLooks[k], g.farOvers[k]) = (p.look, new Vector4(0f, 0f, 0f, p.over.w));
         }
+        Streamed(island, g);
         g.farTris = GroundTiles.Grid(m, m);
         if (brokenHole == null) return;
         var far = FarGround.Of(island.heights, n, island.step, island.plan.half, brokenHole);
@@ -244,6 +247,22 @@ public sealed partial class GroundStep : RaisingStep
         if (!looked) return;
         g.farLooks = System.Array.ConvertAll(from, p => p.look);
         g.farOvers = System.Array.ConvertAll(from, p => new Vector4(0f, 0f, 0f, p.over.w));
+        Streamed(island, g);
+    }
+
+    static void Streamed(RaisedIsland island, Made g)
+    {
+        if (g.farLooks == null || island.plan.made is not IStreamsSeen { Streams: { } streams }) return;
+        float square = island.step * 4f;
+        for (int k = 0; k < g.farVerts.Length; k++)
+        {
+            var p = new Vector2(g.farVerts[k].x, g.farVerts[k].z);
+            if (!streams.At(p, square, out _, out float covers) || island.plan.made.GroundAt(p) is MadeLook.Sea || g.farColors[k].a < 0.5f && covers < 0.05f) continue;
+            float grown = g.farLooks[k].w;
+            g.farLooks[k] = streams.Over(p, square, g.farLooks[k]);
+            g.farLooks[k].w = Mathf.Lerp(grown, 1f, covers);
+            g.farColors[k].a = 1f;
+        }
     }
 
     static List<LandLevels> Squares(RaisedIsland island, System.Func<int, int, bool> hole)

@@ -117,7 +117,7 @@ public class NetSession : MonoBehaviour, IPlayTogether
         response.Reason = response.Approved ? null : mismatch ?? NetWords.Full(MaxPlayers);
         if (mismatch != null)
         {
-            Say(theirs != GameVersion ? NetWords.VersionRefusedHere(theirs, GameVersion) : NetWords.WorldRefusedHere(SameWorld.Told(mismatch).said));
+            Say(!NetNumber.SameGame(GameVersion, theirs) ? NetWords.VersionRefusedHere(theirs, GameVersion) : NetWords.WorldRefusedHere(SameWorld.Told(mismatch).said));
         }
     }
 
@@ -138,7 +138,13 @@ public class NetSession : MonoBehaviour, IPlayTogether
         return i >= 0 && i + 1 < args.Length ? args[i + 1] : null;
     }
 
-    public static string GameVersion => GivenAfter("-net-version") ?? NetNumber.Named(Application.version);
+    public static string GameVersion => GivenAfter("-net-version") ?? NetNumber.Named(Application.version, BuiltFrom());
+
+    static string BuiltFrom()
+    {
+        string at = System.IO.Path.Combine(Application.streamingAssetsPath, NetVersion.KeptIn);
+        return !Application.isEditor && System.IO.File.Exists(at) ? System.IO.File.ReadAllText(at).Trim() : null;
+    }
 
     void Say(string status)
     {

@@ -1,0 +1,19 @@
+{
+  "brief": 558,
+  "branch": "feature/1770-valley-whole",
+  "ready": true,
+  "page": null,
+  "look": ["2-over-the-bends-60-m.jpg", "5-the-lake.jpg", "9-from-the-west-130-m.jpg"],
+  "wrong": [
+    "No frame rate measured and never opened in Unity; there are many more trees than before",
+    "The first wait is 2.1 to 2.5 s over today, against the 2 s asked; 0.7 to 0.9 s from the second start on",
+    "The rock left of the fall is still partly smooth: it is in the river's own files",
+    "A narrow cleft behind the crag that a player may get stuck in"
+  ],
+  "next": [
+    "The PC opens it, walks it and measures the frame rate in the meadow and from the sea",
+    "The river's worker breaks the smooth rock left of the fall and the crag's comb",
+    "Ship the broken rock's file so the first wait falls under 2 s"
+  ],
+  "ask": null
+}

@@ -79,15 +79,17 @@ public interface ISharedWorld
     void BasketHand(int basket, int hands);
     void DeepBellSaid(float[] told);
     void DeepBellPulled();
+    void TownDid(Vector2 town, int[] what, double stamp, Vector3 at, float with);
     void PlaceText(string key, string text);
     void Between(float[] said);
-}
-
-public interface ISharedDoors
-{
-    bool Holds(Vector2 city);
-    void AskedHere(int doorway, bool open, int under);
-    void Shown(int doorway, bool open, int under);
+    void BridgesText(string text);
+    void BridgeHand(int gate, int hands);
+    void SeaLionText(string text);
+    void HensText(string text);
+    void AlongText(string text);
+    void LastBoatText(string text);
+    void AshoreText(string text);
+    void WallText(string text);
 }
 
 public sealed class Alone : ISharedWorld
@@ -161,10 +163,19 @@ public sealed class Alone : ISharedWorld
     public void SailTaken(int mast) { }
     public void PlaceText(string key, string text) { }
     public void Between(float[] said) { }
+    public void BridgesText(string text) { }
+    public void BridgeHand(int gate, int hands) { }
+    public void SeaLionText(string text) { }
+    public void HensText(string text) { }
+    public void AlongText(string text) { }
+    public void LastBoatText(string text) { }
+    public void AshoreText(string text) { }
+    public void WallText(string text) { }
     public void BasketSaid(float[] told) { }
     public void BasketHand(int basket, int hands) { }
     public void DeepBellSaid(float[] told) { }
     public void DeepBellPulled() { }
+    public void TownDid(Vector2 town, int[] what, double stamp, Vector3 at, float with) { }
     public void ChairText(string text) { }
     public void FarTownsText(string text) { }
     public void FarTownDid(string word) { }
@@ -187,6 +198,11 @@ public sealed class DeepBellSaid
     public System.Action pulled;
 }
 
+public sealed class TownSaid
+{
+    public System.Action<Vector2, int[], double, Vector3, float> did;
+}
+
 public static class Shared
 {
     static ISharedWorld session;
@@ -207,39 +223,12 @@ public static class Shared
 
     public static bool Crew => SharedRoles.Crew(Send.Joined, Send.Together, Send.Host);
 
-    public static ISharedDoors Doors;
-
-    public static readonly KeptDoors DoorsKept = new();
-
     public static readonly PlacesSeen Places = new();
 
     public static void TellPlace(string key, string text)
     {
         Places.Hear(key, text);
         if (Crew && Places.ToTell(key, text, GameClock.RealSeconds)) Send.PlaceText(key, text);
-    }
-
-    public static void DoorAsked(Vector2 city, int doorway, bool open, int under)
-    {
-        if (Doors != null && Doors.Holds(city))
-        {
-            Doors.AskedHere(doorway, open, under);
-            return;
-        }
-        DoorsKept.Keep(city, doorway, open, under);
-        Send.DoorSwung(city, doorway, open, under);
-        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY DOOR {0} swung {1} by a crew member at the city by ({2:0}, {3:0}), kept by the host, whose doors there are not made ({4} kept)", doorway, open ? "open" : "shut", city.x, city.y, DoorsKept.Count));
-    }
-
-    public static void TellKeptAgain()
-    {
-        if (Together && Keeper) DoorsKept.TellAgain(GameClock.Now, k => Send.DoorSwung(k.city, k.doorway, k.open, k.under));
-    }
-
-    public static void DoorShown(Vector2 city, int doorway, bool open, int under)
-    {
-        if (Doors != null && Doors.Holds(city)) Doors.Shown(doorway, open, under);
-        else DoorsKept.Keep(city, doorway, open, under);
     }
 
     public static System.Func<long, int, int, int, bool, int, Vector2, double, bool> AnimalSaid;
@@ -261,6 +250,9 @@ public static class Shared
     public static readonly ThirdSaid Third = new();
     public static readonly DeepBellSaid DeepBell = new();
     public static readonly BetweenHeard Between = new();
+    public static readonly BridgesSaid Bridges = new();
+    public static readonly TownSaid Town = new();
+    public static readonly SeaLionTold SeaLion = new(), Hens = new(), Along = new(), LateBoat = new(), Wall = new();
     public static System.Action<float[]> BasketTold;
     public static System.Action<int, int, int> BasketAsked;
     public static System.Func<Vector3, (Vector3 on, Vector3 within)?> Rides;

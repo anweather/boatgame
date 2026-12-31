@@ -30,15 +30,15 @@ public static class CliffsKept
 
     public const float WetFrom = 0.6f;
 
-    public static List<KeptRound> Of(MadeGround ground, IslandSites sites, IEnumerable<ForestTrees.Tree> trees, IEnumerable<GrownPalm> palms, System.Func<Vector2, bool> built, int n, float step)
+    public static List<KeptRound> Of(MadeGround ground, IslandSites sites, IEnumerable<ForestTrees.Tree> trees, IEnumerable<GrownPalm> palms, System.Func<Vector2, bool> built, int n, float step, List<Vector3> trail = null)
     {
         var standing = new List<Vector2>();
         foreach (var t in trees) standing.Add(t.Local);
         foreach (var p in palms) standing.Add(p.Foot);
-        return Of(ground, ground, sites, standing, null, built, n, step);
+        return Of(ground, ground, sites, standing, null, built, n, step, trail);
     }
 
-    public static List<KeptRound> Of(MadeGround ground, IMadeGround drawn, IslandSites sites, List<Vector2> trees, List<Vector2> palms, System.Func<Vector2, bool> built, int n, float step)
+    public static List<KeptRound> Of(MadeGround ground, IMadeGround drawn, IslandSites sites, List<Vector2> trees, List<Vector2> palms, System.Func<Vector2, bool> built, int n, float step, List<Vector3> trail = null)
     {
         var kept = new List<KeptRound>();
         var shape = ground.shape;
@@ -62,6 +62,7 @@ public static class CliffsKept
             return u * u + v * v < 16f * GentlestKept * GentlestKept;
         }
         foreach (var w in shape.ways) Line(w.points, w.halfWidth + WayBeside, Round);
+        if (trail != null) Line(trail, PlantedIsland.TroddenHalf + WayBeside, Round);
         if (sites != null)
             foreach (var site in sites.sites)
             {
@@ -95,6 +96,15 @@ public static class CliffsKept
                 if (g == IslandGround.Road || wet[j * n + i] || g == IslandGround.Field || (built != null && built(at) && Gentle(at))) Round(at, step * 0.75f, WayFades);
             }
         return kept;
+    }
+
+    public const float ViewKept = 4.5f;
+
+    public static void Footpath(List<KeptRound> kept, PlantedIsland planted, IMadeGround drawn)
+    {
+        void Round(Vector2 at, float whole, float fades) => kept.Add(new KeptRound(new Vector3(at.x, drawn.Shape(at, out _, out _, out _), at.y), whole, fades));
+        foreach (var run in planted.trodden) Line(run.ConvertAll(p => new Vector3(p.x, 0f, p.y)), PlantedIsland.TroddenHalf + WayBeside, Round);
+        if (planted.view.HasValue) Round(planted.view.Value, ViewKept, WayFades);
     }
 
     public const float PuddleMost = 130f;
@@ -169,6 +179,8 @@ public static class CliffsKept
             if (kepts[k]) Round(new Vector2(k % n * step - half, k / n * step - half), step * 0.75f, WayFades);
         return kept;
     }
+
+    public static List<Vector3> TrailOver(IslandGrowth growth, IslandSites sites) => growth.shape.recipe.Years > 0 && sites?.city == null && growth.trail.points.Count > 1 ? growth.trail.points : null;
 
     static void Line(List<Vector3> points, float whole, System.Action<Vector2, float, float> round)
     {

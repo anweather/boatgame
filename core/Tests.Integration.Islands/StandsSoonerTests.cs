@@ -36,6 +36,7 @@ public class StandsSoonerTests
         IslandWorld.Use(new IslandWorld());
         var source = MadeIslands.Use(played);
         source.Only = Pines;
+        source.brooked = true;
         var p = source.PlacedIn(Seed).First(o => o.key == Pines);
         IslandWorld.Current.Focus = p.centre;
         var into = new List<IslandPlan>();

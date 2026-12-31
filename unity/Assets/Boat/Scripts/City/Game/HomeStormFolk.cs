@@ -176,9 +176,11 @@ public sealed class HomeStormFolk
     {
         if ((from - to).magnitude < HomeVillageAlive.Steps) return at;
         string going = GoingOf(one.index, carries);
-        var line = routes.Walk(from, to, true);
-        float pace = PaceOf(one.index, carries), needs = Metres(line) / Mathf.Max(0.5f, by - at);
-        var way = HomeVillageAlive.Way(plan, line, at, by > at ? Mathf.Clamp(needs, pace, pace * Hastens) : pace * Hastens);
+        IReadOnlyList<Vector2> straight = routes.Walk(from, to, true), line = HomeTerraces.Round(plan, straight);
+        float pace = PaceOf(one.index, carries), left = Mathf.Max(0.5f, by - at);
+        if (Metres(line) > left * pace * Hastens) line = straight;
+        float needs = Metres(line) / left;
+        var way = HomeVillageAlive.Way(plan, line, at, by > at ? Mathf.Clamp(needs, pace, pace * Hastens) : pace * Hastens, line == straight);
         way.going = going;
         Wades(way.path);
         one.stays.Add(way);

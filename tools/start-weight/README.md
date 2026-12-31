@@ -5,6 +5,7 @@ dotnet build tools/start-weight -c Release -o tools/start-weight/build
 dotnet tools/start-weight/build/startweight.dll 1                       # world 1: each step, what it keeps and what it allots
 dotnet tools/start-weight/build/startweight.dll 1 walk -river-to-follow # and who holds it; any of the game's switches
 dotnet tools/start-weight/build/startweight.dll 1 deep island 534577152 # one made island by its key, four names deep
+dotnet tools/start-weight/build/startweight.dll 1 walk castle -castle-town  # the castle town's island and what it holds
 ```
 
 - From the repository's root. Half a minute. Everything new is on (`-all-new`), as a player has it.

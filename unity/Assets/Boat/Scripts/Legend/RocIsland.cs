@@ -173,6 +173,7 @@ public sealed class RocIsland
 
     public bool Clear(Vector2 at, double world)
     {
+        using var exact = PlansAway.AtOnce();
         var m = WeatherAhead.At(worldSeed, at, world, pace, hourShift, latitude, systems);
         var l = m.local.Seen;
         return l.storm <= 0.01f && l.overcast <= settings.clearOvercast && l.humidity <= settings.clearHumidity && Mathf.Max(l.mid, Mathf.Max(l.stratus, l.rainSheet)) <= settings.clearSheet && m.fog <= 0.05f;

@@ -53,6 +53,16 @@ public sealed class AshoreTrack
         shows[Slot(tick, who)] = seenAs;
     }
 
+    public void Becomes(int was, int now)
+    {
+        for (int k = 0; k < Kept; k++)
+        {
+            int from = k * MostCrew + was, to = k * MostCrew + now;
+            (at[to], here[to], shows[to]) = (at[from], here[from], shows[from]);
+            here[from] = false;
+        }
+    }
+
     public bool At(long tick, int who, out Vector2 p)
     {
         p = default;

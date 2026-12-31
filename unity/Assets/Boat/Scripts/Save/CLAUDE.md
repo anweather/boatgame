@@ -12,7 +12,7 @@ The save is `SaveGame`, plain C# built in the core (`core/World/World.csproj`) a
 puts the world back from it.
 
 - **`SaveGame`**: what is saved (the fields, in the order they are written), its version
-  (`SaveGame.Version`, 47), the raft's building (`SaveGame.Beginning`, which
+  (`SaveGame.Version`, 54), the raft's building (`SaveGame.Beginning`, which
   `Castaway.Save` makes and `Castaway.Load` takes), the crew's places (`SaveGame.CrewPlace`), each thing's patches (`SaveGame.PatchesSaved`, found by `PatchesOf(thing)`: its name, `state` the patches' text from `PatchPack.SaveText`, and `dials` its `DialsRecord`; 22, X17), the crew's chart (`chart`, `ChartSaved`'s text; 23, H12). `Parse` reads a text: a newer
   version is refused (`Newer`), one that will not read is refused (`WillNotRead`), an older one
   is brought up to today's (missing fields at their defaults; before 7 the loom begins at the
@@ -110,9 +110,11 @@ puts the world back from it.
 - **The ice aboard (W24, version 34):** `iceAboard`, an `IceSaved` for each bay of a boat with ice, straw, sawdust or a cover in it, by her
   name, and `iceTaken`, the drifting pieces blocks were cut from (`IceTakenSaved`); an older save has none (`IceAboardKept`). The menu does not
   fill them yet. `SaveGameTests.TheIceAboardIsKeptAndAnOlderSaveHasNone`.
+- **The crew's wall (`-our-shelf`, version 54):** `wall`, `ShelfBook.Saved` (since when something hangs there, what was asked), and in each loose thing's own line `takenUp`, where, when and by whom it was first held; a thing the great storm laid down or home's people keep is `Stood` with slot -8 or -9 (`WallRests.Lies`, `Saved`); both left out of the text while empty.
 - **The wings of the city above the clouds (version 46):** `wings`, `WingKeeping.Saved` through `Wing/WingHeld`; empty while both hang on their rack. A wing carried or in the air is saved on the rack and whoever flew it where they leapt.
 - **The things between two players (version 48, `-between-two`):** `between`, `BetweenTwo.Saved` through `KeptText.Between`; empty while each is where it began. What is in a hand or in the air falls where it was as the save opens; a beacon lit and a mast in its crutches stay so.
 - **The shores told of (version 44):** `shores`, `KnownShores.Text` (`-somebody-knows`: what was told, what lies half way, what was met). An older save has none.
+- **The castle town's drawbridges (version 49):** `bridges`, `CastleBridges.Text` through `Shared.Bridges` (`Faces/Shared.cs`); empty while all lie down and none was drawn up within a day.
 - **Two kinds of version 46:** on 24 December 2026 one line's 46 kept a wet parcel (`LooseSaved.wet`), the other's the first day still waiting (`firstDayWaits`). 47 keeps both; either 46 is read, what it lacks a dry parcel or a day that does not wait (`TwoKindsOf46Tests`).
 - **The asks, the coins and what is earned (#1560, version 38):** `asks`, `AsksSaved`'s text with a version of its own (4: the ship's pieces paid for, `yard.paidAt`, beside the rest), through `Faces/KeptText` as the spoken lines go; a game without `-trade` hands it on untouched; an older save's is empty, a new start. With it `LooseSaved.gotAt`, when a thing was got, by which a fish spoils.
 - **The crew's ship's story (#1655, version 36):** `shipStory`, `ShipStory.Text` (her name, keepsakes and last night), written

@@ -114,6 +114,7 @@ GameObjects, one player hosting.
 - The project is linked to Unity Cloud, with Relay and Vivox on.
 - Netcode's rigidbody holds a body kinematic until spawned (`BoatAfloat.SetUpBody`).
 
+- **What a build was made from** is said after the number (`NetVersion.KeptIn`, a file `Editor/BuiltFromKept` writes into the build from git's names for the scripts and kept files): another copy of the same version has other land and is refused in words. The Editor says nothing and is let in.
 - **The network's own number** (`NetNumber.Speaks`): sent and compared beside the version, since two builds of one version can say different things. A changed RPC,
   `NetworkVariable` or `NetworkList` fails `NetVersionTests` until the number is raised. Leave Netcode's `ProtocolVersion` alone: it refuses before a word can be said.
 - **When the line breaks one is player 0, which was the host:** whoever keeps things by a player's number calls its `Becomes(was, now)` as `Shared.Me` changes (`WingKeeping`, `RopeKeeping`, `ChairKeeping`).
@@ -203,7 +204,7 @@ stops only this clone's build, by its path, never another clone's.
 - `citydoors` (100, C64): both copies started with `-city -city-doors-test` (`Runs/CityDoorsFilm`): at a shared moment
   each picks the home door nearest the market that is shut and unlocked, the host stands 3.5 m before it and the guest
   0.8 m, and the guest opens it by hand (asked of the host, `NetWorld.DoorRpc`, told to the others, `DoorSwungRpc`,
-  through `Shared.Doors`); each says every 2 s what it sees of that door (`CITY DOOR TEST`) and every 10 s of world time
+  through `CityDoorsTold.Held`); each says every 2 s what it sees of that door (`CITY DOOR TEST`) and every 10 s of world time
   every doorway's state and a hash (`CITY DOORS`); `reports.cityDoors` says whether the host saw it open and whether the
   hashes agree at every moment ten game minutes and more after the push.
 - `fire` (170, X17): the host lays the ship and both board her; the guest lights a fire on her deck (its deed goes to

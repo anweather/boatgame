@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// How any kept town's lights burn by the hour, the kit bench's own numbers (tools/measure/city/cap-walk.mjs), as the town in the caps has them (CapTownHours): its lamps rise as the sun goes down, from about five in the afternoon to all alight half an hour after sunset, and sink again at dawn; and which of its people are out.
+// How any kept town's lights burn by the hour, the kit bench's own numbers (tools/measure/city/cap-walk.mjs), as the town in the caps has them (CapTownHours): its lamps rise as the sun goes down, from about five in the afternoon to all alight half an hour after sunset, and sink again at dawn; and which of its people are out (a village that has a supper keeps its day's people till then).
 public readonly struct TownHours
 {
     public readonly float lamps, fire, lamp, windows, small, bounce, dark;
@@ -36,6 +36,8 @@ public readonly struct TownHours
         float K(int k) => Mathf.Lerp(Evening[i].burns[k], Evening[i + 1].burns[k], t);
         return new TownHours(K(0), K(1), K(2), K(3), K(4), K(5), K(6));
     }
+
+    public static PlaceHour FolkAt(float hour, MadePlace place) => FolkAt(hour) is PlaceHour.Dusk && hour > 12f && hour < place.supperFrom ? PlaceHour.Noon : FolkAt(hour);
 
     public static PlaceHour FolkAt(float hour)
     {

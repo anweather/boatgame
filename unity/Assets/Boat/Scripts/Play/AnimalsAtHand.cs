@@ -8,6 +8,7 @@ public class AnimalsAtHand : MonoBehaviour
     AshoreTold holding;
     float nextTell;
     bool holds, pointed, wasClosed;
+    int mine;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
@@ -24,6 +25,7 @@ public class AnimalsAtHand : MonoBehaviour
         if (pointed) me.LooseAt = null;
         pointed = false;
         bool closed = me.HandClosed;
+        if (mine != Shared.Me) IAmAnother();
         if (holds)
         {
             if (!me.HandHeld || !animals.Near(holding.island)) LetGo(me, animals);
@@ -44,6 +46,13 @@ public class AnimalsAtHand : MonoBehaviour
         wasClosed = closed;
     }
 
+    void IAmAnother()
+    {
+        if (Shared.Crew) holds = false;
+        else AshoreAnimals.Becomes(mine, Shared.Me);
+        holding.who = mine = Shared.Me;
+    }
+
     void TellAgain()
     {
         nextTell = GameClock.Next(TellsAgainEvery);
@@ -61,6 +70,10 @@ public class AnimalsAtHand : MonoBehaviour
 
     public static void Heard(long island, int herd, int which, int deed, bool take, int who, Vector2 at, double clock) =>
         AshoreAnimals.Heard(new AshoreTold { island = island, herd = herd, which = which, deed = (AshoreDeed)deed, take = take, who = who, at = at, clock = clock });
+
+    public static string Kept => AshoreAnimals.Kept;
+
+    public static void AsTold(string kept) => AshoreAnimals.AsTold(kept);
 
     static void Tell(AshoreTold told)
     {

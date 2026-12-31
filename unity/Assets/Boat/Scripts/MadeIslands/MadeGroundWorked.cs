@@ -37,7 +37,7 @@ public sealed partial class MadeGround : IWorkedLand
 
     int How(int i, int j)
     {
-        if (cell > CoarsestWorked || shape.beds.Count == 0) return 1;
+        if (cell > CoarsestWorked || shape.beds.Count == 0 && !Left) return 1;
         if (workedCells == null)
         {
             cellsWide = Mathf.CeilToInt(2f * reach / cell) + 2;
@@ -46,7 +46,7 @@ public sealed partial class MadeGround : IWorkedLand
         }
         int at = j * cellsWide + i;
         byte known = workedCells[at];
-        if (known == 0) workedCells[at] = known = (byte)(Looked(i, j) ? Halves : StreetIn(i, j) ? Metres : 1);
+        if (known == 0) workedCells[at] = known = (byte)(Looked(i, j) ? Halves : StreetIn(i, j) || Shored(i, j) ? Metres : 1);
         return known;
     }
 
@@ -105,7 +105,7 @@ public sealed partial class MadeGround : IWorkedLand
                 for (int x = 0; x <= many; x++)
                 {
                     float s = x / (float)many, t = y / (float)many, wide = IslandPlan.Between(wa, wb, wc, wd, s, t), into = FineShare(i, j, s, t);
-                    known[y * (many + 1) + x] = into > 0f ? Mathf.Lerp(wide, Finely(new Vector2(i + s, j + t) * cell - Vector2.one * reach), into) : wide;
+                    known[y * (many + 1) + x] = into > 0f ? Mathf.Lerp(wide, Shorely(i, j, s, t, wide), into) : wide;
                 }
             System.Threading.Volatile.Write(ref metres[at], known);
         }
@@ -117,7 +117,7 @@ public sealed partial class MadeGround : IWorkedLand
     public List<FineArea> Fine(Vector2 centre)
     {
         var areas = new List<FineArea>();
-        if (cell > CoarsestWorked || shape.beds.Count == 0) return areas;
+        if (cell > CoarsestWorked || shape.beds.Count == 0 && !Left) return areas;
         int n = Mathf.CeilToInt(2f * reach / cell);
         var rows = new List<FineArea>[n];
         GridRows.Each(n, j =>

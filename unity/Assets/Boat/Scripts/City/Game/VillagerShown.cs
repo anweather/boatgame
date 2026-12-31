@@ -1,17 +1,20 @@
 using UnityEngine;
 
-// One of the village's people near enough to be met, as a whole body (#149, LiveBody, PersonWhole): a head with the face's shapes, the rest and a hat, all in one look painted by the person's own small picture; its bones side by side under one object, each laid by its turn and place from the arms-out stance; no shadow of its own (the crowd casts it).
+// One of the village's people near enough to be met, as a whole body (#149, LiveBody, PersonWhole): head, body and hat one mesh in one look painted by the person's own small picture, another put in its place when the hat comes off or the eye is inside the head (PersonWhole.Shown); its bones side by side under one object, each laid by its turn and place from the arms-out stance; no shadow of its own (the crowd casts it).
 public sealed class VillagerShown
 {
     readonly GameObject body;
     readonly Transform[] bones = new Transform[PersonBones.Count];
-    readonly SkinnedMeshRenderer[] pieces = new SkinnedMeshRenderer[3];
+    readonly SkinnedMeshRenderer skin;
+    readonly Mesh[] meshes;
+    readonly PeopleRows rows;
+    readonly PersonRow row;
     readonly int[] shapes = new int[PersonFace.Count];
     readonly LiveBody live;
     readonly Material look;
     readonly Texture2D colours, wetColours;
     bool wet;
-    readonly int seated;
+    int seated, under;
     bool headless;
     float stepped = float.NegativeInfinity;
 
@@ -43,29 +46,34 @@ public sealed class VillagerShown
         look.SetTexture("_BaseMap", colours);
         look.SetFloat("_Cull", 0f);
         look.SetFloat("_Smoothness", PersonPart.VillagersGloss);
-        var made = VillagerMeshes.Of(shape.name);
-        for (int k = 0; k < pieces.Length; k++)
-        {
-            var piece = new GameObject(((PersonWhole.Piece)k).ToString()).AddComponent<SkinnedMeshRenderer>();
-            piece.transform.SetParent(body.transform, false);
-            piece.sharedMesh = made[k];
-            piece.bones = bones;
-            piece.rootBone = bones[PersonBones.Hips];
-            piece.sharedMaterial = look;
-            piece.quality = SkinQuality.Bone4;
-            piece.updateWhenOffscreen = false;
-            piece.localBounds = new Bounds(Vector3.zero, Vector3.one * 2.4f);
-            piece.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            pieces[k] = piece;
-        }
-        for (int i = 0; i < shapes.Length; i++) shapes[i] = made[0].GetBlendShapeIndex(PersonFace.Names[i]);
-        seated = made[1].GetBlendShapeIndex(PersonShape.Seated);
-        for (int i = 0; i < PeopleRows.FaceNumbers.Length; i++)
-            for (int k = 0; k < pieces.Length; k += 2)
-            {
-                int at = made[k].GetBlendShapeIndex(PeopleRows.FaceNumbers[i]);
-                if (at >= 0) pieces[k].SetBlendShapeWeight(at, rows.FaceMoved(who.row, i) * 100f);
-            }
+        (meshes, this.rows, row) = (VillagerMeshes.Of(shape.name), rows, who.row);
+        skin = new GameObject("Whole").AddComponent<SkinnedMeshRenderer>();
+        skin.transform.SetParent(body.transform, false);
+        skin.bones = bones;
+        skin.rootBone = bones[PersonBones.Hips];
+        skin.sharedMaterial = look;
+        skin.quality = SkinQuality.Bone4;
+        skin.updateWhenOffscreen = false;
+        skin.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        Put(PersonWhole.Shown.Bare);
+    }
+
+    void Put(PersonWhole.Shown how)
+    {
+        var mesh = meshes[(int)how];
+        if (skin.sharedMesh == mesh) return;
+        for (int k = 0; skin.sharedMesh != null && k < skin.sharedMesh.blendShapeCount; k++) skin.SetBlendShapeWeight(k, 0f);
+        skin.sharedMesh = mesh;
+        skin.localBounds = new Bounds(Vector3.zero, Vector3.one * 2.4f);
+        for (int i = 0; i < shapes.Length; i++) shapes[i] = mesh.GetBlendShapeIndex(PersonFace.Names[i]);
+        seated = mesh.GetBlendShapeIndex(PersonShape.Seated);
+        under = mesh.GetBlendShapeIndex(PersonShape.UnderHat);
+        for (int i = 0; i < PeopleRows.FaceNumbers.Length; i++) Weigh(mesh.GetBlendShapeIndex(PeopleRows.FaceNumbers[i]), rows.FaceMoved(row, i));
+    }
+
+    void Weigh(int shape, float share)
+    {
+        if (shape >= 0) skin.SetBlendShapeWeight(shape, share * 100f);
     }
 
     public void Show(bool on)
@@ -106,14 +114,11 @@ public sealed class VillagerShown
             bones[b].localPosition = live.pose.at[b];
             bones[b].localRotation = live.pose.whole[b];
         }
-        for (int i = 0; i < shapes.Length; i++)
-            if (shapes[i] >= 0) pieces[0].SetBlendShapeWeight(shapes[i], live.face[i] * 100f);
-        if (seated >= 0) pieces[1].SetBlendShapeWeight(seated, PersonShape.SeatedShare(live.pose) * 100f);
-        int under = pieces[0].sharedMesh.GetBlendShapeIndex(PersonShape.UnderHat);
-        if (under >= 0) pieces[0].SetBlendShapeWeight(under, hat ? 100f : 0f);
-        bool inside = (Mouth - player).sqrMagnitude < (headless ? EyeOut * EyeOut : EyeIn * EyeIn);
-        if (inside != headless) pieces[0].enabled = !(headless = inside);
-        pieces[2].enabled = hat && !inside;
+        headless = (Mouth - player).sqrMagnitude < (headless ? EyeOut * EyeOut : EyeIn * EyeIn);
+        Put(headless ? PersonWhole.Shown.Headless : hat ? PersonWhole.Shown.Hatted : PersonWhole.Shown.Bare);
+        for (int i = 0; i < shapes.Length; i++) Weigh(shapes[i], live.face[i]);
+        Weigh(seated, PersonShape.SeatedShare(live.pose));
+        Weigh(under, hat ? 1f : 0f);
     }
 
     public void Dispose()

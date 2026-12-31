@@ -264,6 +264,7 @@ public static class BeachPlants
         foreach (var q in Footprint(p))
         {
             var world = origin + q;
+            if ((p.kind == Kind.SeaGrass || p.kind == Kind.Vine) && RiverGround.WetsDaily(plan.made, world - plan.centre)) return false;
             if (plan.bare != null && plan.bare(q) || plan.built != null && plan.built.Kept(q)) return false;
             if (plan.villageRound > 0f)
             {

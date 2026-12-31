@@ -296,6 +296,43 @@ public class VillageBeastsTests
     }
 
     [Test]
+    public void AnAnimalInTheHandOfSomebodyWhoIsGoneIsLetGo()
+    {
+        foreach (bool goat in new[] { true, false })
+        {
+            var v = Made();
+            var beast = goat ? v.goats[1] : v.hens[1];
+            int k = v.all.IndexOf(beast);
+            float t = 11f * Hour;
+            var by = Pose(v, beast, t).at + new Vector3(1f, 0f, 0f);
+            var both = new List<BeastCrew> { Crew(by + new Vector3(3f, 0f, 0f)), Crew(by, who: 1) };
+            Run(v, t, t + 2f, both);
+            Assert.IsTrue(v.Told(k, 1, true, default, t + 2f));
+            Run(v, t + 2f, t + 4f, both);
+            var one = new List<BeastCrew> { both[0] };
+            Run(v, t + 4f, t + 12f, one, at => Assert.Less((Pose(v, beast, at).at - by).magnitude, 12f, "never far from where they were"));
+            Assert.IsTrue(v.Told(k, 0, true, default, t + 12f));
+            Run(v, t + 12f, t + 13f, one);
+            Assert.IsTrue(v.Told(k, 0, false, Flat(by), t + 13f), "whoever stays can take it and let it go");
+        }
+    }
+
+    [Test]
+    public void TheHostGoesAndTheFriendKeepsOnlyWhatIsInTheirOwnHand()
+    {
+        var v = Made();
+        float t = 11f * Hour;
+        var by = Pose(v, v.goats[1], t).at + new Vector3(1f, 0f, 0f);
+        Run(v, t, t + 1f, new List<BeastCrew> { Crew(by), Crew(by, who: 1) });
+        int hosts = v.all.IndexOf(v.goats[1]), friends = v.all.IndexOf(v.hens[1]);
+        Assert.IsTrue(v.Told(hosts, 0, true, default, t + 1f));
+        Assert.IsTrue(v.Told(friends, 1, true, default, t + 1f));
+        v.Becomes(1, 0, t + 1f, 0.0);
+        Assert.IsFalse(v.Told(hosts, 0, false, Flat(by), t + 1.5f), "the host's goat is nobody's now");
+        Assert.IsTrue(v.Told(friends, 0, false, Flat(by), t + 1.5f), "the friend's hen is still the friend's");
+    }
+
+    [Test]
     public void AHandLiftsAHenAndFreesAGoatAndLaysDownAFish()
     {
         var v = Made();
@@ -348,6 +385,56 @@ public class VillageBeastsTests
         Assert.Less(least, 0.8f);
         Smooth(w, w.all.IndexOf(w.dog), t2, t2 + 90f, 2.2f);
         Assert.Greater(Pose(w, w.dog, t2 + 90f).hind, 0.9f, "and lies down again");
+    }
+
+    [Test]
+    public void HeBringsBackWhatWasThrownAndStandsThereWithIt()
+    {
+        var w = Made();
+        float t0 = 9f * Hour;
+        var lies = Flat(w.dogLies);
+        Vector2 thrown = lies - plan.site.toSea * 6f, thrower = lies - plan.site.toSea * 13f;
+        Assert.IsTrue(w.Fetches(thrown, thrower, t0));
+        Assert.IsFalse(w.Fetches(thrown, thrower, t0 + 2f), "one thing at a time");
+        float from = float.NaN, to = float.NaN;
+        Vector3 first = default, last = default;
+        for (float t = t0; t < t0 + 120f; t += 0.1f)
+        {
+            if (w.HasInHisMouth(t) is not { } mouth) continue;
+            if (float.IsNaN(from)) (from, first) = (t, mouth);
+            (to, last) = (t, mouth);
+        }
+        Assert.Less((Flat(first) - thrown).magnitude, 0.9f, "taken up where it lay");
+        Assert.Less((Flat(last) - thrower).magnitude, 1.4f, "and brought to whoever threw it");
+        Assert.That(to - from, Is.InRange(VillageBeasts.WaitsWith, VillageBeasts.WaitsWith + 20f));
+        Smooth(w, w.all.IndexOf(w.dog), t0, to + 40f, 2.2f);
+        Assert.IsFalse(Made().Fetches(lies + new Vector2(200f, 0f), thrower, t0), "what is too far he lets lie");
+    }
+
+    [TestCase(0.15f)]
+    [TestCase(0.6f)]
+    public void WhoeverThrewItSaysSoAndTheOneDogGoesOnBothMachines(float late)
+    {
+        VillageBeasts thrower = Made(), host = Made();
+        float t0 = 9f * Hour;
+        var lies = Flat(thrower.dogLies);
+        var said = new VillageBeasts.Thrown(137, lies - plan.site.toSea * 6.123f, lies - plan.site.toSea * 13.456f);
+        var heard = new VillageBeasts.Thrown(said.thing, said.at, said.East, said.North);
+        Assert.Less((heard.thrower - said.thrower).magnitude, 0.01f, "carried as two whole numbers");
+        Assert.IsTrue(thrower.Fetches(heard, t0));
+        for (float t = t0; t < t0 + late; t += 0.05f) Pose(host, host.dog, t);
+        Assert.IsTrue(host.Fetches(heard, t0), "told a moment later, of that moment");
+        Assert.AreEqual((137, 137), (thrower.Fetching, host.Fetching));
+        int carried = 0;
+        for (float t = t0 + late; t < t0 + 120f; t += 0.1f)
+        {
+            Vector3? a = thrower.HasInHisMouth(t), b = host.HasInHisMouth(t);
+            Assert.AreEqual(a.HasValue, b.HasValue, $"{t - t0:0.0} s on, one dog has it and the other has not");
+            if (a is not { } one || b is not { } other) continue;
+            Assert.Less((one - other).magnitude, 0.02f);
+            carried++;
+        }
+        Assert.Greater(carried, 100);
     }
 
     [Test]
@@ -483,6 +570,93 @@ public class VillageBeastsTests
             if (goat.errand.At(s).stay.why == VillageBeasts.LedHome) Assert.That((Flat(n.at) - Flat(v.Pose(k, s).at)).magnitude, Is.InRange(0.45f, 5f), $"leads her at {s / Hour:0.000}");
         }
         Smooth(v, k, t + 2.3f, goat.errandTo + 5f, 2.2f);
+    }
+
+    [Test]
+    public void AGoatLetLooseIsAtHerStakeAgainOnceASaveIsOpened()
+    {
+        var v = Made();
+        var goat = v.goats[1];
+        int k = v.all.IndexOf(goat);
+        float t = 8f * Hour;
+        var crew = new List<BeastCrew> { Crew(goat.day.At(t).at + new Vector3(1f, 0f, 0f)) };
+        Run(v, t, t + 1f, crew);
+        v.Told(k, 0, true, default, t + 1f);
+        Run(v, t + 1f, t + 2f, crew);
+        v.Told(k, 0, false, Flat(crew[0].feet), t + 2f);
+        Assert.IsTrue(v.Loose(goat, t + 10f));
+        v.EveningOpens(null, 0.0);
+        Assert.IsFalse(v.Loose(goat, t + 10f));
+        CollectionAssert.IsEmpty(v.fetches);
+    }
+
+    [TestCase(3f)]
+    [TestCase(12f)]
+    [TestCase(20f)]
+    public void WhoJoinsInTheMiddleOfAFetchSeesTheDogWhereEverybodySeesHim(float into)
+    {
+        VillageBeasts host = Made(), late = Made();
+        float t0 = 9f * Hour, now = t0 + into;
+        var lies = Flat(host.dogLies);
+        Assert.IsNull(host.FetchNow(t0));
+        Assert.IsTrue(host.Fetches(new VillageBeasts.Thrown(137, lies - plan.site.toSea * 6f, lies - plan.site.toSea * 13f), t0));
+        Assert.IsTrue(late.Fetches(new VillageBeasts.Thrown(9, lies - plan.site.toSea * 4f, lies - plan.site.toSea * 9f), t0 - 5f), "one in the friend's own world");
+        late.Becomes(0, 1, now, 0.0);
+        Assert.IsNull(late.FetchNow(now), "is over in the host's");
+        var (one, from) = host.FetchNow(now).Value;
+        var heard = new VillageBeasts.Thrown(one.thing, one.at, one.East, one.North);
+        Assert.IsTrue(late.Fetches(heard, from + 0.01f));
+        Assert.IsFalse(late.Fetches(heard, from - 0.02f), "told again, nothing changes");
+        Assert.IsFalse(host.Fetches(heard, from - 0.02f), "nor for the host, who hears it too");
+        Assert.AreEqual(137, late.Fetching);
+        int carried = 0;
+        for (float t = now; t < t0 + 120f; t += 0.1f)
+        {
+            Assert.Less((Pose(host, host.dog, t).at - Pose(late, late.dog, t).at).magnitude, 0.05f, $"{t - t0:0.0} s on");
+            if (host.HasInHisMouth(t) is { } && late.HasInHisMouth(t) is { }) carried++;
+        }
+        Assert.Greater(carried, 100);
+        Assert.IsNull(host.FetchNow(host.dog.errandTo + 1f), "and told no more once he is back");
+    }
+
+    [Test]
+    public void TheAnimalsAtHomeLiveOnForAFriendWhoStaysWhileTheHostSails()
+    {
+        var v = Made();
+        var host = Crew(new Vector3(v.middle.x + 2000f, 0f, v.middle.y));
+        var friend = Crew(new Vector3(v.middle.x + 20f, 0f, v.middle.y), who: 1);
+        Assert.IsFalse(v.SomebodyWithin(new List<BeastCrew> { host }, 260f));
+        Assert.IsTrue(v.SomebodyWithin(new List<BeastCrew> { host, friend }, 260f));
+    }
+
+    [Test]
+    public void AFriendWhoComesLateSeesTheLooseGoatWhereTheHostSeesHer()
+    {
+        VillageBeasts host = Made(), late = Made();
+        int k = host.all.IndexOf(host.goats[1]);
+        float t = 8f * Hour, now = t + 60f;
+        var crew = new List<BeastCrew> { Crew(host.goats[1].day.At(t).at + new Vector3(1f, 0f, 0f)) };
+        Run(host, t, t + 1f, crew);
+        host.Told(k, 0, true, default, t + 1f);
+        Run(host, t + 1f, t + 2f, crew);
+        host.Told(k, 0, false, Flat(crew[0].feet), t + 2f);
+        Run(host, t + 2f, now, new List<BeastCrew>());
+        Run(late, now - 2f, now, new List<BeastCrew>());
+        foreach (var one in host.LooseNow(now)) Assert.IsTrue(late.WasLetLoose(one, now));
+        foreach (var one in host.LooseNow(now)) Assert.IsFalse(late.WasLetLoose(one, now), "told again, nothing changes");
+        Run(host, now, now + 6f, new List<BeastCrew>());
+        Run(late, now, now + 6f, new List<BeastCrew>());
+        CollectionAssert.AreEqual(host.fetches, late.fetches, "the old man goes to fetch her on both machines");
+        foreach (float at in new[] { now + 6f, host.fetches[0].from + 20f, host.goats[1].errandTo - 3f })
+        {
+            Assert.IsTrue(late.Loose(late.goats[1], at));
+            Assert.Less((host.goats[1].errand.At(at).at - late.goats[1].errand.At(at).at).magnitude, 0.05f);
+        }
+        late.Becomes(0, 1, now + 6f, 0.0);
+        Assert.IsFalse(late.Loose(late.goats[1], now + 6f), "one let loose in one's own world is at her stake in a friend's");
+        CollectionAssert.IsEmpty(late.fetches);
+        var neth = late.alive.life.people[HomeCast.Neth];
+        Assert.Less((late.alive.life.Now(neth, host.fetches[0].from + 20f).at - Made().alive.life.Now(neth, host.fetches[0].from + 20f).at).magnitude, 0.01f, "and the old man has his own day again");
     }
 
     [Test]
@@ -669,5 +843,47 @@ public class VillageBeastsTests
         var there = HomeVillageLaid.PlanOf(IslandPlan.Home(seed));
         var alive = HomeVillageAlive.Of(there, HomeVillageAlive.Crowd(TalkTowns.Home(there, null), there), rows, frames, 3, DaySky.Fair());
         Assert.IsEmpty(alive.apart.left.Concat(new VillageBeasts(alive).apart.left), "nothing of the village is left out");
+    }
+
+    static float At(float skyHour)
+    {
+        float t = 0f;
+        while (fair.alive.HourAt(t) < skyHour) t += 1f;
+        return t;
+    }
+
+    [Test]
+    public void OfAnAfternoonAndAnEveningTheOldDogGetsUpForWhatIsNearSlowlyAndNotEveryTime()
+    {
+        int lying = 0, went = 0;
+        for (float h = 14f; h < 21.75f; h += 0.125f)
+        {
+            float t = At(h);
+            var w = Made();
+            var n = w.dog.day.At(t);
+            Vector2 lies = Flat(n.at), inland = (w.middle - lies).normalized, thrower = lies + inland * Mathf.Min(12f, (w.middle - lies).magnitude), thrown = lies + inland * Mathf.Min(6f, (w.middle - lies).magnitude * 0.5f);
+            bool goes = w.Fetches(thrown, thrower, t);
+            if (n.stay.Goes || !BeastMoves.Down(n.stay.does)) Assert.IsFalse(goes, $"{h}: he is about his own business");
+            else lying++;
+            if (!goes) continue;
+            went++;
+            Assert.IsNull(w.HasInHisMouth(t + BeastMoves.Rises(AshoreKind.Dog) + VillageBeasts.Thinks), "not at once");
+            float till = w.dog.errandTo;
+            Smooth(w, w.all.IndexOf(w.dog), t, till + 30f, 2.2f);
+            Assert.IsFalse(w.Fetches(Flat(w.dog.day.At(till + 5f).at) + Vector2.one, thrower, till + 5f), $"{h}: he has only just lain down");
+        }
+        TestContext.Out.WriteLine($"thrown to him 62 times while he lay {lying} times: he went {went}");
+        Assert.Greater(went, lying * 0.6f);
+        Assert.Less(went, lying);
+    }
+
+    [Test]
+    public void OfAnEveningHeGoesOnlyForWhatFallsNearHim()
+    {
+        var w = Made();
+        float t = At(15.4f);
+        var lies = Flat(w.dog.day.At(t).at);
+        Assert.IsFalse(w.Fetches(lies - plan.site.toSea * (VillageBeasts.NearWhenOld + 2f), w.middle, t));
+        Assert.IsTrue(w.Fetches(lies - plan.site.toSea * 8f, lies - plan.site.toSea * 12f, t));
     }
 }
