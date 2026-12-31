@@ -5,7 +5,7 @@ using UnityEngine;
 
 public sealed class HangingBanks
 {
-    public const float Hangs = 1f, ByABrook = 7f;
+    public const float Hangs = 1f, ByABrook = 7f, OnTheSea = 0.3f;
 
     public sealed class Sheet
     {
@@ -68,5 +68,5 @@ public sealed class HangingBanks
         return all;
     }
 
-    public static float Over(in BrookStep s, IBrokenRock rock) => rock.InHole(s.at.x, s.at.y) ? s.level - s.deep - rock.TopAt(s.at.x, s.at.y) : 0f;
+    public static float Over(in BrookStep s, IBrokenRock rock) => rock.InHole(s.at.x, s.at.y) && (s.level > OnTheSea || rock.TopAt(s.at.x, s.at.y) > 0f) ? s.level - s.deep - rock.TopAt(s.at.x, s.at.y) : 0f;
 }

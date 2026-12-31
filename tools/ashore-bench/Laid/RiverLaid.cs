@@ -136,6 +136,13 @@ public static class RiverLaid
         Console.WriteLine($"falls of {land.EveryFall.Count()} in {falls / 3} triangles, water in {water / 3}");
     }
 
+    static IEnumerable<RiverWater.Piece> TornOverBrooks(BrookLand land, float least) =>
+        from b in land.brooks
+        from k in Enumerable.Range(0, b.steps.Length)
+        let s = b.steps[k]
+        where s.drop > least
+        select TornFall.Of(new RiverFall { lip = k, at = s.at + s.way * Brook.Every, way = s.way, top = s.level, foot = s.level - s.drop, half = s.half }, land.seed, TornFall.Peat(land.biome));
+
     public static string Write(string folder, RaisedIsland island, List<Vector3> eyes)
     {
         var g = RiverWhole.Of(island);
@@ -143,6 +150,7 @@ public static class RiverLaid
         if (g == null && brooks == null) return null;
         Picture(folder);
         var sheets = (g?.all.water ?? new List<RiverWater.Piece>()).Concat(brooks?.water ?? new List<RiverWater.Piece>()).ToList();
+        if (Environment.GetEnvironmentVariable("BENCH_BROOK_FALLS") is { } least && brooks != null) sheets.AddRange(TornOverBrooks(brooks.land, float.Parse(least, CultureInfo.InvariantCulture)));
         int water = Water(folder, "water", sheets, false), falls = Water(folder, "falls", sheets, true);
         int lake = 0;
         if (island.Of<LakeSheetStep.Made>().sheet is { } sheet)
