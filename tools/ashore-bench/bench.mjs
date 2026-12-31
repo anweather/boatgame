@@ -442,7 +442,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     if (e.ashore) seq.step('ashoreshadow', reflects, { globals: cast, images, depth: 'shadow', draw: { mesh: `${e.id}ashore`, count: e.ashore } });
     for (const b of beasts) seq.step('beastshadow', reflects, { globals: { ...cast, ...Beast, ...b.own }, images, places: b.places, depth: 'shadow', draw: b.draw });
     seq.step('sky', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', wipe: [['lit', [0, 0, 0, 1]], ['deep', [0, 0, 0, 0]]] });
-    seq.step('sea', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}sea`, count: e.sea } });
+    if (process.env.BENCH_NO_SEA !== '1') seq.step('sea', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}sea`, count: e.sea } });
     if (e.far && !e.bare) seq.step('farisland', reflects, { globals: { ...eye, _FarLeft: 1 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'far', count: e.name.endsWith('~farground') ? farCount.ground : farCount.count } });
     const nearGround = o.underfoot ? scene.nearCount : 0;
     const byStreams = scene.streamCount ?? 0;

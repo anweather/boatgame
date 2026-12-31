@@ -46,16 +46,17 @@ public static class PlantedCrowns
     public static List<HomePlanted.FarCrown> Of(IslandPlan plan)
     {
         var crowns = new List<HomePlanted.FarCrown>();
-        if (!CutLeaves.On || plan.planted == null || plan.planted.home != null || plan.made == null || IslandLeaves.Of(plan.planted.biome) == null) return crowns;
-        var rules = plan.planted.rules ?? PlantRules.Of(plan.planted.biome);
+        var planted = plan.planted ?? plan.woodsAfar;
+        if (!CutLeaves.On || planted == null || planted.home != null || plan.made == null || IslandLeaves.Of(planted.biome) == null) return crowns;
+        var rules = planted.rules ?? PlantRules.Of(planted.biome);
         if (rules == null) return crowns;
         var crown = new Dictionary<IslandPlant, float>();
         foreach (var rule in rules)
             if (rule.crown > 0f && !crown.ContainsKey(rule.kind)) crown[rule.kind] = rule.crown;
-        if (plan.planted.living != null)
-            foreach (var rule in PlantRules.Living(plan.planted.biome))
+        if (planted.living != null)
+            foreach (var rule in PlantRules.Living(planted.biome))
                 if (rule.crown > 0f && !crown.ContainsKey(rule.kind)) crown[rule.kind] = rule.crown;
-        var laid = IslandPlanting.Lay(plan.planted, plan.made, BeachPlants.Heights(plan, out int n, out float step), n, step, plan.half, new List<Vector3>(), true);
+        var laid = IslandPlanting.Lay(planted, plan.made, BeachPlants.Heights(plan, out int n, out float step), n, step, plan.half, new List<Vector3>(), true);
         foreach (var p in laid.pieces)
         {
             var leaf = Leaf(p.kind);

@@ -112,6 +112,9 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
   and every number the shaders read that nothing set.
 - The sky of an hour and a weather is drawn once (about a minute) and kept in `build/skies/`.
 
+`BENCH_FAR_FIRST=1` draws `~far` as the island is first seen, by its coarse shape made before it is settled (637). `BENCH_NO_SEA=1` draws no water: the bed of a lagoon
+from above, with `--set _BeachLook=1,0,0,0`, for the sea here is laid too coarsely to look down through.
+
 ## The far shape against the island
 
 `node tools/ashore-bench/far-near.mjs <folder> [--island <key>] [--sides 0,180] [--judge]` draws both from 2.2 km in three lights and fails when 21 patches' colours or the outline part (`far_near.py`; its limits are home's;

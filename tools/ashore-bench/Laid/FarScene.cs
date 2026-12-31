@@ -87,8 +87,18 @@ public static class FarScene
 
     public static void Again(string folder, int seed, string key, bool plants) => Write(folder, PlanOf(seed, key, plants), seed);
 
+    static IslandPlan AsFirstSeen(IslandPlan plan, int seed)
+    {
+        var placed = MadeIslands.Use().PlacedIn(seed).Find(p => (p.centre - plan.centre).magnitude < 1f);
+        var first = MadeIslands.CoarseOf(placed, IslandMaker.Fitted(placed.recipe, out _));
+        var ground = (MadeGround)first.made;
+        IslandPlantsHanded.FillFromAfar(first, ground.shape, seed, ground);
+        return first;
+    }
+
     public static void Write(string folder, IslandPlan plan, int seed)
     {
+        if (Environment.GetEnvironmentVariable("BENCH_FAR_FIRST") == "1") plan = AsFirstSeen(plan, seed);
         IslandFar.Own = Environment.GetEnvironmentVariable("BENCH_FAR_PLAIN") == "1" ? null : HomeFar.OrTheDoors;
         var clock = System.Diagnostics.Stopwatch.StartNew();
         var seen = new IslandSeen(plan);

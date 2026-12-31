@@ -24,7 +24,7 @@ public class FarShapes : MonoBehaviour
         public float highest;
         public FarSight smoke, birds;
         public int drawnAt = -1;
-        public float grown = 1f, changesFor;
+        public float grown = 1f, changesFor, lingers;
         public bool mayBeSeen, bare;
         public MaterialPropertyBlock left;
     }
@@ -253,11 +253,13 @@ public class FarShapes : MonoBehaviour
         {
             if (f.mesh == null) continue;
             f.grown = FarGrown.Next(f.grown, f.changesFor, GameClock.Step, f.mayBeSeen);
+            bool seen = f.mayBeSeen;
             f.mayBeSeen = false;
             var centre = World.Near(f.plan.centre, eye);
             float away = (centre - eye).magnitude;
             bool handing = islands != null && islands.ShowsNear(f.plan);
-            float left = handing ? Reach.FarLeft(f.plan, Reach.Away(centre, eye, FarGrown.Over(height, f.plan.Extent.peak))) : 1f;
+            f.lingers = FarGrown.Lingers(f.lingers, handing, f.drawnAt == round - 1, seen, GameClock.Step);
+            float left = handing ? Mathf.Max(f.lingers, Reach.FarLeft(f.plan, Reach.Away(centre, eye, FarGrown.Over(height, f.plan.Extent.peak)))) : 1f;
             if (FarSights.SmokeShown) sights.Draw(Key(f.plan), f.smoke, centre, cam.transform.position, air, left);
             if (FarSights.On) sights.Draw(Key(f.plan), f.birds, centre, cam.transform.position, air, left);
             if (left <= 0f || handing && handingOver == null) continue;
