@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T22:19:00-07:00",
+ "at": "2026-12-30T22:55:02-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -78,11 +78,17 @@
  },
  "workers": 11,
  "ask": {
-  "title": "Web game on your iPhone?",
-  "line": "Say yes in chat",
+  "title": "An AI friend on the raft?",
+  "line": "Start a worker",
   "url": "https://claude.ai/artifact/Burr9A8dRMKmMBPWja12Rc"
  },
  "log": [
+  {
+   "title": "Sand looks right up close",
+   "line": "In build five",
+   "at": "2026-12-30T22:31:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/look/sand-close-up/docs/research/looks/sand-close-up"
+  },
   {
    "title": "Web game: mushroom town",
    "line": "3 min by raft",
@@ -148,12 +154,6 @@
    "line": "In next build",
    "at": "2026-12-30T18:54:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/perf/no-stops/docs/research/speed/no-stops"
-  },
-  {
-   "title": "Web game runs on iPhone",
-   "line": "Near 60 frames",
-   "at": "2026-12-30T19:10:00-07:00",
-   "url": "https://claude.ai/artifact/Yazb43PXK8rWGovhL2SDCJ"
   }
  ]
 }
