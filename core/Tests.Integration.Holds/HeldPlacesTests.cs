@@ -141,6 +141,10 @@ public class HeldPlacesTests
     [Test]
     public void AHoleInTheFloorIsTold() => Assert.That(Of((x, z) => Mathf.Abs(x) < 2f && Mathf.Abs(z) < 2f ? float.NaN : 0f).through.Count, Is.GreaterThan(4));
 
+    [TestCase(0.25f, false)]
+    [TestCase(0.5f, true)]
+    public void AHoleIsOneOnlyWhenABodyFitsThrough(float across, bool told) => Assert.That(Of((x, z) => Mathf.Abs(x) < 2f && z > 0f && z < across ? float.NaN : 0f).through.Count > 0, Is.EqualTo(told));
+
     [Test]
     public void TheBodyJumpsAsHighAsTheProgramBelieves()
     {
