@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T21:55:22-07:00",
+ "at": "2026-12-30T22:19:00-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -76,13 +76,25 @@
   "open": 59,
   "all": 294
  },
- "workers": 12,
+ "workers": 11,
  "ask": {
   "title": "Web game on your iPhone?",
   "line": "Say yes in chat",
   "url": "https://claude.ai/artifact/Burr9A8dRMKmMBPWja12Rc"
  },
  "log": [
+  {
+   "title": "Web game: mushroom town",
+   "line": "3 min by raft",
+   "at": "2026-12-30T22:11:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-caps/docs/work/reviews/web-game/caps"
+  },
+  {
+   "title": "More small hitches gone",
+   "line": "In build five",
+   "at": "2026-12-30T22:07:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/perf/no-stops-second/docs/research/speed/no-stops-second"
+  },
   {
    "title": "Castle hall lit at once",
    "line": "In next build",
@@ -142,18 +154,6 @@
    "line": "Near 60 frames",
    "at": "2026-12-30T19:10:00-07:00",
    "url": "https://claude.ai/artifact/Yazb43PXK8rWGovhL2SDCJ"
-  },
-  {
-   "title": "Castle town runs faster",
-   "line": "Market 80 frames",
-   "at": "2026-12-30T18:33:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-3/docs/work/reviews/play-build-three"
-  },
-  {
-   "title": "Island cliffs, no columns",
-   "line": "Rock looks real",
-   "at": "2026-12-30T18:34:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/look/no-columns/docs/research/looks/no-columns"
   }
  ]
 }
