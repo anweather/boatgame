@@ -14,7 +14,7 @@ public sealed partial class PassengerInPlay : MonoBehaviour
     public readonly PassengerScene scene = new();
     readonly PassengerSeen seen = new();
     readonly List<(Vector2 at, float round)> taken = new();
-    readonly int[] foundOn = { -1, -1 };
+    readonly int[] foundOn = PassengersKept.NotYet();
     PassengerVoyage rule;
     NearPeople near;
     PassengerShown shown;

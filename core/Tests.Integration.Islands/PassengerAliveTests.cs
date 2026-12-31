@@ -125,6 +125,7 @@ public class PassengerAliveTests
     public void WhoIsAwayIsNotAtHome()
     {
         var kept = new PassengersKept { on = true };
+        Assert.AreEqual(kept.told.all.Length, PassengersKept.NotYet().Length, "a day is remembered for each of them");
         Assert.IsFalse(kept.Away(near, NearVillageFolk.Keo));
         kept.told.all[PassengerWords.Keo].at = PassengerIs.Aboard;
         Assert.IsTrue(kept.Away(near, NearVillageFolk.Keo));

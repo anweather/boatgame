@@ -16,6 +16,8 @@ public sealed class PassengersKept
 
     public static int IndexOf(int who) => own[who];
 
+    public static int[] NotYet() => System.Array.ConvertAll(new int[PassengerWords.Many], _ => -1);
+
     public static int MeetsThem(int who, int shore) => shore == PassengerTold.KinShore(who) ? kin[who] : waits[who];
 
     public int OwnOf(int village, int person)
