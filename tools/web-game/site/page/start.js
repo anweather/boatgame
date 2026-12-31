@@ -379,11 +379,11 @@ function goesElsewhere(code) {
 }
 
 async function comesBack(way) {
-  const how = await one.keeps.lays(way, one.world, one.members.length > 0), dry = how === 'late' && one.back.isPlace(way.mine.dry?.[0]) ? way.mine.dry : null;
+  const how = await one.keeps.lays(way, one.world, one.members.length > 0), isOut = way.on && window.walk.voyage?.on === 'sea', dry = (how === 'late' || isOut) && one.back.isPlace(way.mine.dry?.[0]) ? way.mine.dry : null;
   if (dry) {
-    if (dry[0] !== window.walk.key) await travels(dry[0], null, dry[1]);
+    if (dry[0] !== window.walk.key || isOut) await travels(dry[0], null, dry[1]);
     else beside(dry[1], [[0, 0]]);
-    news('They are out of reach. You are where you last stood ashore.');
+    news(isOut ? 'There is no room on the raft just now. You are where you last stood ashore.' : 'They are out of reach. You are where you last stood ashore.');
   } else if (how === 'late') news('They are out of reach. Your own raft is here.');
   if (how === 'ashore' && way.spot && !beside([...way.spot.slice(0, 3), way.spot[3]], [[0, 0]])) beside(way.spot);
   if (how === 'ashore' && way.spot) window.walk.state.yaw = way.spot[3];

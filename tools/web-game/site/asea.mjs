@@ -19,7 +19,7 @@ export const quiet = (p) => p.evaluate(() => {
     v.morning.done = true;
   }
   v.worker.postMessage({ noSquall: true });
-}), aboard = (p, x) => p.evaluate((x) => {
+}), aboard = async (p, x) => await until(p, () => window.walk.voyage?.pose, null, 10000) && p.evaluate((x) => {
   const { voyage: v } = window.walk;
   v.boards(v.pose.out([x, 0.02, -0.9]), [x, 0.02, -0.9]);
   v.climb = null;

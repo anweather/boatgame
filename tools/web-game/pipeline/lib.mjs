@@ -35,10 +35,10 @@ export function frontOf(example) {
   return plain;
 }
 
-export async function stands(name, { room, pages }) {
+export async function stands(name, { room, pages }, common = false) {
   const folder = mkdtempSync(join(tmpdir(), 'web-game-')), project = `web-game-try-${name}`;
   writeFileSync(join(folder, 'front.conf'), frontOf(readFileSync(join(web, 'server/nginx-front.conf.example'), 'utf8')));
-  writeFileSync(join(folder, 'front.yaml'), JSON.stringify({ services: { front: { image: 'nginxinc/nginx-unprivileged:1.29-alpine', ports: ['127.0.0.1:0:8080'], volumes: [`${folder}/front.conf:/etc/nginx/conf.d/default.conf:ro`], depends_on: ['room', 'pages'] }, room: { environment: { COMMON: '0' } } } }));
+  writeFileSync(join(folder, 'front.yaml'), JSON.stringify({ services: { front: { image: 'nginxinc/nginx-unprivileged:1.29-alpine', ports: ['127.0.0.1:0:8080'], volumes: [`${folder}/front.conf:/etc/nginx/conf.d/default.conf:ro`], depends_on: ['room', 'pages'] }, ...(common ? {} : { room: { environment: { COMMON: '0' } } }) } }));
   const compose = (...args) => asks('docker', ['compose', '--project-directory', folder, '-p', project, '-f', join(live, 'compose.yaml'), '-f', join(folder, 'front.yaml'), ...args], { env: { ...process.env, WEB_GAME_ROOM_IMAGE: room, WEB_GAME_PAGES_IMAGE: pages, WEB_GAME_PORT: '0', WEB_GAME_ROOM_PORT: '0' } });
   const away = () => {
     compose('down', '-v', '--timeout', '2');

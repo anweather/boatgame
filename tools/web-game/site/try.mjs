@@ -519,6 +519,7 @@ async function ends() {
 async function pair(off) {
   const ann = await b.opens('', { name: 'ann', phone: true });
   await goes(ann);
+  await until(ann, () => window.walk.voyage?.pose && window.walk.voyage.morning, null, 10000);
   await ann.evaluate(() => window.walk.voyage.morning.stood_());
   await up(ann);
   if (off) await takesHer(ann, off);
@@ -653,7 +654,7 @@ async function mast() {
     Object.assign(state, { high: body.at[1], yaw, pitch: -0.12, climb: null });
     v.morning.done = true;
   }, [x, z, yaw]), walks = (p) => p.evaluate(() => {
-    const to = [[1318.2, 865], [1317.3, 878]];
+    const to = [[1318.2, 865], [1318.6, 870], [1320.6, 876.8], [1317.3, 879.2]];
     window.goes = setInterval(() => {
       const { state, voyage: { mast: m } } = window.walk;
       if (m.cheer > 0) return state.keys.clear();
