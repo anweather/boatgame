@@ -76,19 +76,11 @@ public sealed partial class FineGround
 
     public static FineGround Of(IReadOnlyList<FineArea> areas, float[] heights, Color[] coarse, int n, float step, float half, Vector2 centre, Truth truth) => Of(areas, heights, k => coarse[k], n, step, half, centre, truth);
 
-    public static FineGround Of(IReadOnlyList<FineArea> areas, float[] heights, System.Func<int, Color> coarse, int n, float step, float half, Vector2 centre, Truth truth, System.Func<Vector2, float, Vector2> edges = null)
+    public static FineGround Of(IReadOnlyList<FineArea> areas, float[] heights, System.Func<int, Color> coarse, int n, float step, float half, Vector2 centre, Truth truth, System.Func<Vector2, float, Vector2> edges = null, HashSet<int> leaves = null)
     {
         var g = new FineGround(n, step, half) { edges = edges };
         if (areas == null || areas.Count == 0) return g;
-        float corner = step * 0.70711f;
-        foreach (var a in areas)
-        {
-            float margin = a.grassy ? 0f : Margin, inside = a.grassy ? 0f : corner, round = new Vector2(a.wide, a.deep).magnitude * 0.5f + margin + corner;
-            var low = a.centre - centre + new Vector2(half - round, half - round);
-            for (int j = Mathf.Max(0, Mathf.FloorToInt(low.y / step) - 1); j < n - 1 && j <= (low.y + 2f * round) / step + 1f; j++)
-                for (int i = Mathf.Max(0, Mathf.FloorToInt(low.x / step) - 1); i < n - 1 && i <= (low.x + 2f * round) / step + 1f; i++)
-                    if ((!g.cells.Contains(j * n + i) || g.Every(j * n + i) > a.every) && a.Outside(centre + new Vector2(-half + (i + 0.5f) * step, -half + (j + 0.5f) * step)) - inside <= margin) g.Take(j * n + i, g.k % a.every == 0 ? a.every : 1);
-        }
+        g.TakeAll(areas, centre, leaves);
         g.turfed = true;
         foreach (var a in areas) (g.turfed, g.alongBanks) = (g.turfed && a.grassy, g.alongBanks || a.alongBanks);
         g.Make(heights, coarse, centre, truth);

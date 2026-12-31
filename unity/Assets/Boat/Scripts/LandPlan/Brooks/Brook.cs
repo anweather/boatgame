@@ -24,6 +24,8 @@ public sealed class Brook
 
     Brook(int seed, BrookStep[] steps, bool fromUnder, bool goesUnder) => (this.seed, this.steps, this.fromUnder, this.goesUnder) = (seed, steps, fromUnder, goesUnder);
 
+    internal Brook Part(BrookStep[] steps, bool fromUnder, bool goesUnder) => new(seed, steps, fromUnder, goesUnder);
+
     public static float WideFor(float area) => Mathf.Lerp(Narrowest, Widest, Mathf.Sqrt(Mathf.Clamp01((area - BrookLines.LeastArea) / WholeArea)));
 
     public sealed class Land

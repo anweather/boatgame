@@ -165,6 +165,10 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
         return c;
     }
 
+    const float KeptBeside = 6f;
+
+    public bool StreetWithin(Vector2 local, float away) => land.Grows(local, KeptBeside + away) || before is IWorkedLand worked && worked.StreetWithin(local, away);
+
     public List<FineArea> Fine(Vector2 centre)
     {
         var areas = before is IWorkedLand worked ? worked.Fine(centre) : new List<FineArea>();

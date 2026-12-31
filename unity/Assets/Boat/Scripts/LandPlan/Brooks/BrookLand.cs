@@ -20,10 +20,11 @@ public sealed class BrookLand
     public readonly Func<Vector2, float> before;
     public readonly Vector2 low = Vector2.one * float.MaxValue, high = Vector2.one * float.MinValue;
     readonly Dictionary<long, List<(int brook, int station)>> index = new();
+    readonly Func<Vector2, bool> rocks;
 
-    public BrookLand(int seed, List<Brook> brooks, Func<Vector2, float> before)
+    public BrookLand(int seed, List<Brook> brooks, Func<Vector2, float> before, Func<Vector2, bool> rocks = null)
     {
-        (this.seed, this.brooks, this.before) = (seed, brooks, before);
+        (this.seed, this.brooks, this.before, this.rocks) = (seed, brooks, before, rocks);
         for (int b = 0; b < brooks.Count; b++)
             for (int k = 0; k < brooks[b].steps.Length; k++)
             {
@@ -71,9 +72,11 @@ public sealed class BrookLand
             here.ground = top;
             return here;
         }
-        here.ground = Cut(p, here, top);
+        here.ground = OnRock(p) ? top : Cut(p, here, top);
         return here;
     }
+
+    public bool OnRock(Vector2 p) => rocks != null && rocks(p);
 
     float Rise(Vector2 p, float beyond, float sand)
     {

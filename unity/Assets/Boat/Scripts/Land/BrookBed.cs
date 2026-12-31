@@ -6,7 +6,7 @@ public static class BrookBed
 {
     public const float Kind = 4f;
     const int Across = 13;
-    const float Brightest = 0.09f;
+    const float Brightest = 0.09f, SlopesOut = 2.2f, OutMost = 1.1f;
     static readonly Color Moss = new(0.045f, 0.066f, 0.014f);
 
     public static void Into(RiverPieces.Piece piece, BrookLand land, Brook brook, int from, int to, int every, Color turf)
@@ -33,7 +33,9 @@ public static class BrookBed
         {
             float aside = Offset(a, s.half, land.Edge(s, a - Across / 2));
             var p = s.at + left * aside;
-            float ground = land.At(p).ground, h = a == 0 || a == Across - 1 ? ground - 0.12f : land.Bed(s, aside);
+            bool outermost = a == 0 || a == Across - 1;
+            if (outermost && land.OnRock(p)) p = s.at + left * (aside += Mathf.Sign(aside) * Mathf.Clamp(SlopesOut * (s.level - land.At(p).ground), 0f, OutMost));
+            float ground = land.At(p).ground, h = outermost ? ground - 0.12f : land.Bed(s, aside);
             if (k == 0 || k == brook.steps.Length - 1 && brook.goesUnder) h = Mathf.Max(h, land.before(p) - 0.03f);
             h = Mathf.Lerp(h, Mathf.Min(h, ground - 0.06f), sinks);
             piece.at.Add(new Vector3(p.x, h, p.y));

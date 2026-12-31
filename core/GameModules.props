@@ -181,6 +181,7 @@
     <GameModuleFile Include="$(Game)LandPlan/BrimWet.cs"                                  Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffs.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsChoked.cs"                       Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsGiven.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsOpened.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsSwitch.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsWedged.cs"                       Module="landplan" />
@@ -193,6 +194,8 @@
     <GameModuleFile Include="$(Game)LandPlan/Brooks/BrookHeard.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Brooks/BrookLand.cs"                         Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Brooks/BrookLines.cs"                        Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Brooks/BrookOverRock.cs"                     Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Brooks/BrookSquares.cs"                      Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Brooks/BrookThings.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Brooks/BrookWater.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CaveField.cs"                                Module="landplan" />
@@ -306,6 +309,7 @@
     <GameModuleFile Include="$(Game)LandPlan/FineGround.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/FineGroundEdges.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/FineGroundOutline.cs"                        Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/FineGroundSquares.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/FireMeets.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/FirstLamp.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/FlatFaces.cs"                                Module="landplan" />
@@ -2781,6 +2785,7 @@
     <GameModuleFile Include="$(Game)Land/Raising/BrokenCliffsKept.cs"                     Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/BrokenCliffsStepMade.cs"                 Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/BrookStepMade.cs"                        Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/BrooksOnTheRock.cs"                      Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/CayStepMade.cs"                          Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/CliffAirStepMade.cs"                     Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/CliffRockStepMade.cs"                    Module="land" />

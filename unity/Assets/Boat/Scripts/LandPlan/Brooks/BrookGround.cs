@@ -25,6 +25,10 @@ public sealed class BrookGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
         left = before is ILeftByWater { Left: true } said ? said : null;
     }
 
+    public BrookGround With(BrookLand laid) => new(before, laid, dry);
+
+    public bool StreetWithin(Vector2 local, float away) => before is IWorkedLand worked && worked.StreetWithin(local, away);
+
     public float Shape(Vector2 local, out float coral, out float rock, out float ashore)
     {
         float was = before.Shape(local, out coral, out rock, out ashore);
@@ -113,6 +117,13 @@ public sealed class BrookGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
     public List<FineArea> Fine(Vector2 centre)
     {
         var areas = before is IWorkedLand worked ? worked.Fine(centre) : new List<FineArea>();
+        areas.AddRange(Beside(centre));
+        return areas;
+    }
+
+    public List<FineArea> Beside(Vector2 centre)
+    {
+        var areas = new List<FineArea>();
         int every = Mathf.RoundToInt(FineEvery / Brook.Every);
         foreach (var brook in land.brooks)
             for (int from = 0; from < brook.steps.Length - 1; from += every)

@@ -294,3 +294,5 @@ Land/RockAfar.cs asks the broken cliffs where their rock stands, a row of points
 LandPlan/BouldersAfar.cs lays the island's stones by its rocks' own rules (IslandRocks, RockLump), whose shapes come from System.Random, which the turner does not take
 LandPlan/MadeKept.cs reads and writes files (WorkKept, RockKept), and a page has none of its own
 Sound/LoopKept.cs reads and writes files by MadeKept, and a page has none of its own; the recipes and their evening cross
+Land/Raising/BrooksOnTheRock.cs asks a raised island for its steps by their type (RaisedIsland.Of), which the turner does not take
+LandPlan/BrokenCliffsGiven.cs is a part of BrokenCliffs, which has not crossed

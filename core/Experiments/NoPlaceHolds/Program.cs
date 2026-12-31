@@ -13,6 +13,7 @@ public static class Program
         float cell = by < 0 ? HeldAsked.Fine : float.Parse(args[by + 1]);
         var asked = by < 0 ? args : args.Take(by).ToArray();
         if (args[0] == "islands") Islands(int.Parse(args[1]));
+        if (args[0] == "hangs") Hangs.Ask(int.Parse(args[1]), int.Parse(args[2]), int.Parse(args[3]), args.Skip(4).ToArray());
         if (args[0] == "look") Look(asked[1], cell, asked.Skip(2).ToArray());
         if (args[0] == "way") Way(asked[1], cell, asked.Skip(2).ToArray());
         if (args[0] == "by") By(asked[1], cell, asked.Skip(2).ToArray());

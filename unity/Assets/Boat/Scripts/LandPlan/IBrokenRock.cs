@@ -23,7 +23,7 @@ public interface ILooksAgain
     void LookAgain();
 }
 
-public sealed class IslandCliffs : IBrokenRock, ILooksAgain
+public sealed class IslandCliffs : IBrokenRock, ILooksAgain, IGivesBack
 {
     public const float FlatEnough = 0.45f, Rough = 0.4f;
 
@@ -61,6 +61,10 @@ public sealed class IslandCliffs : IBrokenRock, ILooksAgain
     public LooseStones Stones => null;
 
     public IReadOnlyList<FreshScar> Scars => cliffs.scars.all;
+
+    public bool WholeUnder(int i, int j) => cliffs.WholeUnder(i, j);
+
+    public void GiveBack(IReadOnlyCollection<(int i, int j)> squares) => cliffs.GiveBack(squares);
 
     public bool Hole(int i, int j) => cliffs.hole[j * (cliffs.n - 1) + i];
 
