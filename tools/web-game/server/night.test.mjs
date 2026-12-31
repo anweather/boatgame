@@ -317,7 +317,7 @@ test('the key: none means rules, one means minds, and it stands in no log and no
   for (const s of all) {
     await s.ends();
     assert.ok(!s.said.join('').includes('sk-ant'), s.said.join(''));
-    for (const f of readdirSync(s.home)) assert.ok(!readFileSync(join(s.home, f), 'latin1').includes('sk-ant'), f);
+    for (const f of readdirSync(s.home, { recursive: true, withFileTypes: true }).filter((e) => e.isFile())) assert.ok(!readFileSync(join(f.parentPath, f.name), 'latin1').includes('sk-ant'), f.name);
   }
 });
 

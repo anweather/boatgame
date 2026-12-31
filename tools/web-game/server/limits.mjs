@@ -2,12 +2,12 @@
 const second = 1000, minute = 60 * second, hour = 60 * minute;
 
 export const Limits = {
-  seats: 8, held: minute, empty: hour, unused: 2 * minute, parties: 500, connections: 1000,
+  seats: 8, held: minute, empty: hour, stays: minute, unused: 2 * minute, parties: 500, connections: 1000,
   message: 4096 + 256, presence: 4096, rooms: 6,
   states: { most: 30, each: 30 }, bytes: { most: 80000, each: 40000 }, asks: { most: 12, each: 2 }, excess: { most: 300, each: 10 }, thoughts: { most: 8, each: 0.4 },
-  perAddress: { connections: 40, comes: { most: 60, each: 1 }, makes: { most: 20, each: 20 / 3600 }, tells: { most: 10, each: 10 / 3600 }, went: { most: 60, each: 0.1 }, misses: { most: 5, each: 1 / 60 }, thoughts: { most: 40, each: 2 } }, missCosts: 20, floodCosts: 20, wider: 4,
+  perAddress: { connections: 40, comes: { most: 60, each: 1 }, makes: { most: 20, each: 20 / 3600 }, tells: { most: 10, each: 10 / 3600 }, went: { most: 60, each: 0.1 }, misses: { most: 5, each: 1 / 60 }, thoughts: { most: 40, each: 2 }, looks: { most: 60, each: 0.5 }, lends: { most: 10, each: 10 / 3600 }, births: { most: 24, each: 24 / 86400 } }, missCosts: 20, floodCosts: 20, wider: 4,
   hello: 5 * second, beat: 15 * second, quiet: 2 * second, silent: 4.5 * second, dead: 15 * second,
-  heard: 4096, told: { most: 100, each: 100 / 3600 }, went: { most: 600, each: 10 }, known: 64, sentOut: 32, kept: 10, keepsEach: 8 * second, done: 48, didEach: 0.4 * second,
+  heard: 4096, told: { most: 100, each: 100 / 3600 }, went: { most: 600, each: 10 }, known: 64, sentOut: 32, kept: 10, keepsEach: 8 * second, done: 48, didEach: 0.4 * second, born: 20 * second, lent: 10 * minute, lends: 500, wrong: { most: 60, each: 0.5 }, listed: 12,
   gathers: 30, waiting: 16 * 1024, drowned: 512 * 1024, look: 250,
 };
 
@@ -33,7 +33,7 @@ export class Bucket {
   }
 }
 
-const Kinds = ['comes', 'makes', 'tells', 'went', 'misses', 'thoughts'];
+const Kinds = ['comes', 'makes', 'tells', 'went', 'misses', 'thoughts', 'looks', 'lends', 'births'];
 
 export class Addresses {
   constructor(limits) {
