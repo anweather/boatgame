@@ -98,7 +98,13 @@ WHAT IS NEW SINCE THE FIFTH PLAY BUILD
   - From the crow's nest, a peak or the air, the evening sea holds the sky's
     light on its waves.
   - The forest island is a wood from far off too, and you cannot fly into it.
-  - A grey deck of clouds opens in soft holes when the light comes.
+  - The ground along rivers and brooks is whole. In the fifth build you could
+    fall through it in places.
+  - The clouds after sunset are soft and blue-grey, rose on top. A grey deck
+    opens in soft holes. The line of the sea is even from the deck and from high
+    up.
+  - The big rocks on the forest island are broken blocks with moss on their
+    ledges.
   - No blue slits in the sand beside a river's mouth, and no dark lane behind a
     boat in a river.
   - The game needs far less memory in the great cities and in the castle town.
@@ -216,6 +222,9 @@ WHAT IS NOT RIGHT YET
   - Ring the bell and your raft is at the berth at once. It does not sail there.
   - You can still get stuck between rocks in a few small places. Tell us where,
     please.
+  - In the cliff city there is a narrow gap between a street's wall and the rock,
+    not far from the quay. If you fall in you cannot get out: Esc, Debug, and sail
+    in again.
   - The new rock: from far off the thin bands of the red stone are missing and
     come in as you sail nearer, and some stacks by the shore look grooved from
     far off and are round close by.
