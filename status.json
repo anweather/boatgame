@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T02:19:55-07:00",
+ "at": "2026-12-31T03:19:11-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -84,16 +84,22 @@
  },
  "log": [
   {
+   "title": "Saved games open faster",
+   "line": "In build five",
+   "at": "2026-12-31T03:08:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/perf/saved-game-start/docs/research/speed/saved-game-start"
+  },
+  {
+   "title": "Far rocks keep their shape",
+   "line": "In build five",
+   "at": "2026-12-31T03:08:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/look/far-rocks-match/docs/research/looks/far-rocks-match"
+  },
+  {
    "title": "Rar comes along in web game",
    "line": "Works by rules",
    "at": "2026-12-31T02:14:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/feature/web-game-minds/docs/work/reviews/web-game/minds"
-  },
-  {
-   "title": "Web game tests all pass",
-   "line": "Waits for your tap",
-   "at": "2026-12-31T02:16:00-07:00",
-   "url": "https://github.com/anweather/boatgame/actions/workflows/web-game.yml"
   },
   {
    "title": "Your fourth build is ready",
@@ -148,12 +154,6 @@
    "line": "Who they are",
    "at": "2026-12-30T23:45:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/feature/web-game-people/docs/work/reviews/web-game/people"
-  },
-  {
-   "title": "Your ship takes visitors too",
-   "line": "In build five",
-   "at": "2026-12-30T23:40:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/any-boat-home/docs/work/reviews/any-boat-home"
   }
  ]
 }
