@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkFromAfar, IBareRock, IStreamsSeen
+public sealed class RiverGround : IMadeGround, IStoneWears, ILeftByWater, IWorkedLand, IDarkFromAfar, IBareRock, IStreamsSeen
 {
     public static RiverGround In(IMadeGround made) => made is BrookGround brook ? In(brook.before) : made as RiverGround;
 
@@ -112,6 +112,8 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
     public Color LookAt(Vector2 local) => Look(GroundAt(local), local);
 
     public Color Stone(IslandRocks.Kind kind) => before.Stone(kind);
+
+    public StoneWear Wears(IslandRocks.Kind kind) => RockForm.WearOf(before, kind);
 
     public float Peak => before.Peak;
 

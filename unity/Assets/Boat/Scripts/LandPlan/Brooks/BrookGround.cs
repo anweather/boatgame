@@ -7,7 +7,7 @@ public interface IDryGround
     MadeLook DryAt(Vector2 local);
 }
 
-public sealed class BrookGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkFromAfar, IBareRock, IStreamsSeen
+public sealed class BrookGround : IMadeGround, IStoneWears, ILeftByWater, IWorkedLand, IDarkFromAfar, IBareRock, IStreamsSeen
 {
     public StreamsFromAfar Streams => (before as IStreamsSeen)?.Streams;
 
@@ -73,6 +73,8 @@ public sealed class BrookGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
     public Color LookAt(Vector2 local) => Look(GroundAt(local), local);
 
     public Color Stone(IslandRocks.Kind kind) => before.Stone(kind);
+
+    public StoneWear Wears(IslandRocks.Kind kind) => RockForm.WearOf(before, kind);
 
     public float Peak => before.Peak;
 

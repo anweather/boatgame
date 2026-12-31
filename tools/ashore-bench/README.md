@@ -18,6 +18,7 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
   the island's best view), `back` (from there toward the landing), `wood` (where most stands), `top`, `far` (the far side's shore), `weather` and `lee`
   (the shore to the weather and away from it, looking in), `crown` (from the view toward the island's one great thing),
   `sea` (from a boat), `road` (on a road, looking along it), `by-<Kind>` or `by<metres>-<Kind>` (before the thickest stand of a plant, e.g. `by-Vane`), or `x:z:up>x:z:up` (metres from the island's middle, up from the ground). An eye steps clear of rocks and bushes.
+- Any island's eye `stone<kind><nth greatest>:<metres from its side>:<bearing>[:<up>[:<how high to look, of its height>]]` stands before a loose rock (667, `Laid/StoneEyes.cs`), such as `stoneBoulder67:1:150`: the same place whatever shape the rock has; `BENCH_STONES=1` with `ashorelaid.dll lay` lists every rock by that name with its shape. `BENCH_ONLY_ROCKS=1` with `--count land` counts the rocks' dots alone.
 - `dotnet tools/ashore-bench/build/laid/ashorelaid.dll counts 1:536936480 ...`: a line today and a line planted: what stands
   there, then the plants' triangles near (30 m), middle (300 m), far and all, in the dearest of twelve ways looked, the most of
   the first five eyes. `... home <seed>`: the same at six places on the home island as raised today.

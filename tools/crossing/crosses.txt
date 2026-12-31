@@ -1726,6 +1726,7 @@ LandPlan/GrownGroundLook.cs
 LandPlan/HedgeGates.cs
 LandPlan/HedgeRuns.cs
 LandPlan/HeightBlocks.cs
+LandPlan/HewnStone.cs
 LandPlan/HiddenBoxes.cs
 LandPlan/HillPath.cs
 LandPlan/HillPathFound.cs
@@ -1877,9 +1878,11 @@ LandPlan/RockBreaking.cs
 LandPlan/RockClearance.cs
 LandPlan/RockColumns.cs
 LandPlan/RockFalls.cs
+LandPlan/RockForm.cs
 LandPlan/RockGround.cs
 LandPlan/RockHold.cs
 LandPlan/RockKind.cs
+LandPlan/RockKnown.cs
 LandPlan/RockLump.cs
 LandPlan/RockNoise.cs
 LandPlan/RockSettling.cs

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// One rock's shape (B82): a jagged faceted lump of its kind's form (rings round a leaning middle, roughened by the seed), sized and tilted by its kind and set on the ground as drawn, every point of its foot just under it; none where its foot would hang, stand in the sea or lie across the washed-up things' line.
+// One rock's shape (B82): where it lies, how big and how tilted by its kind, found with a lump of rings round a leaning middle; a column is drawn as that, every other rock as weather leaves its stone (RockForm), every point of its foot just under the ground as drawn; none where its foot would hang, stand in the sea or lie across the washed-up things' line.
 public static class RockLump
 {
     public const float Sunk = 0.12f, WashedUpClear = 0.25f, FootAbove = 1.2f, Lowest = 0.28f;
@@ -74,9 +74,11 @@ public static class RockLump
         _ => new Form(6, 2, 0.3f, 0.04f, 0.2f, 0.5f, 0.3f),
     };
 
-    internal static bool Lay(int seed, IslandRocks.Kind kind, Vector2 local, Vector3 size, Quaternion turn, System.Func<Vector2, float> ground, List<Vector3> verts, List<int> tris, out IslandRocks.Rock rock, float deeper = 0f)
+    internal static bool Lay(int seed, IslandRocks.Kind kind, Vector2 local, Vector3 size, Quaternion turn, System.Func<Vector2, float> ground, List<Vector3> verts, List<int> tris, out IslandRocks.Rock rock, float deeper = 0f, RockShape shape = RockShape.Round)
     {
         rock = default;
+        float own = Seeded.Unit(seed, 667);
+        shape = RockForm.Fitting(shape, size, own);
         var rng = new System.Random(seed);
         var rows = RowsOf(FormOf(kind), rng);
         var crown = rows[rows.Length - 1];
@@ -110,13 +112,21 @@ public static class RockLump
 
         at.y -= size.y * deeper;
         int first = verts.Count;
+        if (kind == IslandRocks.Kind.Column) Standing(rows, top, bottom, p => at + Placed(p), verts, tris);
+        else RockForm.Lay(seed, kind, shape, at, size, turn, ground, verts, tris);
+        rock = new IslandRocks.Rock { kind = kind, at = at, size = size, turn = turn, shape = shape, own = own, first = first, count = verts.Count - first };
+        return true;
+    }
+
+    static void Standing(Vector3[][] rows, Vector3 top, Vector3 bottom, System.Func<Vector3, Vector3> placed, List<Vector3> verts, List<int> tris)
+    {
         void Face(Vector3 p0, Vector3 p1, Vector3 p2)
         {
-            tris.Add(verts.Count); verts.Add(at + Placed(p0));
-            tris.Add(verts.Count); verts.Add(at + Placed(p1));
-            tris.Add(verts.Count); verts.Add(at + Placed(p2));
+            tris.Add(verts.Count); verts.Add(placed(p0));
+            tris.Add(verts.Count); verts.Add(placed(p1));
+            tris.Add(verts.Count); verts.Add(placed(p2));
         }
-        int sides = crown.Length;
+        int sides = rows[0].Length;
         for (int k = 0; k + 1 < rows.Length; k++)
             for (int i = 0; i < sides; i++)
             {
@@ -124,10 +134,8 @@ public static class RockLump
                 Face(rows[k][i], rows[k + 1][i], rows[k][j]);
                 Face(rows[k][j], rows[k + 1][i], rows[k + 1][j]);
             }
-        for (int i = 0; i < sides; i++) Face(crown[i], top, crown[(i + 1) % sides]);
+        for (int i = 0; i < sides; i++) Face(rows[rows.Length - 1][i], top, rows[rows.Length - 1][(i + 1) % sides]);
         for (int i = 0; i < sides; i++) Face(rows[0][(i + 1) % sides], bottom, rows[0][i]);
-        rock = new IslandRocks.Rock { kind = kind, at = at, size = size, turn = turn, first = first, count = verts.Count - first };
-        return true;
     }
 
     static Vector3[][] RowsOf(Form form, System.Random rng)

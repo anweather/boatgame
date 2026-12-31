@@ -39,6 +39,22 @@ public class RockCornerTests
         Near(RockCorner.Of(Vector3.zero, Vector3.up, Color.white, new Vector4(0f, 1f, 1e-6f, -0.00005f)).LichenSeen, new Vector4(0f, 1f, 1e-6f, -0.00005f));
     }
 
+    [Test]
+    public void ALooseRocksShapeItsOwnNumberItsEdgesAndItsMossComeThrough()
+    {
+        foreach (RockShape shape in System.Enum.GetValues(typeof(RockShape)))
+            for (int k = 0; k <= 200; k++)
+            {
+                float own = k / 200f, told = RockKnown.Told(shape, own);
+                var colour = new Color(own, 0.8f, 1f - own, k % 2);
+                var c = RockCorner.Of(Vector3.one, Vector3.up, colour, new Vector4(0.4f, 0.2f, told, 1.3f));
+                Assert.That(Mathf.FloorToInt(c.LichenSeen.z), Is.EqualTo(Mathf.FloorToInt(told)), $"{shape}, {own}");
+                Assert.That(c.LichenSeen.z, Is.EqualTo(told).Within(0.003f));
+                Assert.That(Mathf.Abs(c.ColourSeen.r - colour.r) + Mathf.Abs(c.ColourSeen.b - colour.b), Is.LessThan(0.005f));
+                Assert.That(c.ColourSeen.a, Is.EqualTo(colour.a));
+            }
+    }
+
     static void Near(Vector4 seen, Vector4 was)
     {
         for (int k = 0; k < 4; k++) Assert.That(seen[k], Is.EqualTo(was[k]).Within(Mathf.Abs(was[k]) * 0.0005f + 1e-7f));

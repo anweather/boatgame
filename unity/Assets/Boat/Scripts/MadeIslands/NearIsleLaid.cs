@@ -4,7 +4,7 @@ using System.Linq;
 using UnityEngine;
 
 // The near isle as a game world holds it (#1571, D61): its ground on the plan's own grid (NearIsleHanded.Ground) with the near village as it is made laid on that very ground (NearVillageMade.Lay on the grid's heights, so a thing stands on what is drawn and walked), in the isle's own frame, metres round its middle, x east and z north. It hands the islands' plan its trodden ground, worn ways, palms and bare places (ILaidLand). Nothing is worked out before somebody asks: handing it in makes the isle's shape and no more.
-public sealed class NearIsleLaid : IMadeGround, ILaidLand
+public sealed class NearIsleLaid : IMadeGround, IStoneWears, ILaidLand
 {
     public const string Flag = "-near-isle";
     public const float Around = 0.7f, WayOff = 0.35f, BareCell = 0.5f;
@@ -165,6 +165,8 @@ public sealed class NearIsleLaid : IMadeGround, ILaidLand
     public MadeLook GroundAt(Vector2 local) => ground.GroundAt(local);
 
     public Color Stone(IslandRocks.Kind kind) => ground.Stone(kind);
+
+    public StoneWear Wears(IslandRocks.Kind kind) => RockForm.WearOf(ground, kind);
 
     public float Peak => ground.Peak;
 }
