@@ -8,16 +8,18 @@ the C key), all of you, and the sea goes by in minutes.
 
 LOOK AT THESE THREE FIRST
 
-  1. A GREAT CITY AS YOU SAIL IN (start 1, then Esc, Debug, "Sail in to the
-     nearest great city"). Stay on the boat and watch the shore: the city's
-     far-off shape should turn into the city, and the shore should at no
-     moment be bare. 5 minutes.
+  1. A GREAT CITY (start 11). The ship lies in the bay of the cliff city, in the
+     morning, under its great wall of pale broken rock. Its houses are of stone
+     and whitewash with turf on top, no plain boxes any more. Go ashore and up
+     the stairs. Then Esc, Debug, "Sail in to the giant's city": stay on the
+     boat and watch the far-off shape turn into the city. 15 minutes.
   2. THE CLIFFS OF AN ORDINARY ISLAND (start 1, then Esc, Debug, "Sail to the
      nearest worn island"). Look from the boat first, then walk along the
      foot. 10 minutes.
   3. THE GREAT FALL, if you have not been there (start 10). Follow the path up
-     the left bank of the brown river. It goes behind the water and out on the
-     other side. 20 minutes.
+     the left bank of the brown river. It goes behind the water. On the far side
+     it ends at a wall for now: come back the way you went. For up to a minute
+     after the start the island is a smooth green hill. 20 minutes.
 
 
 HOW TO START
@@ -46,13 +48,17 @@ it, so nothing here touches the saved game you already have.
                               35 minutes.
   10 The great fall           Aboard the ship before the shore its path starts
                               from, in the morning. 20 minutes.
+  11 A great city             Aboard the ship in the cliff city's bay, 300 m off
+                              the quay, in the morning. For a minute or two you
+                              lie on the open sea before it while the city is
+                              made; then you are in the bay. 20 minutes.
 
-2 to 10 begin afresh each time. 5, 6 and 7 are there only if their city's files
+2 to 11 begin afresh each time. 5, 6 and 7 are there only if their city's files
 were laid beside the game.
 
-HOW LONG IT TAKES TO START: the first build took about a minute from the click
-until you saw the world, and a minute and a half the very first time. The
-window is plain grey for up to 45 seconds first; that is as it should be. The
+HOW LONG IT TAKES TO START: the fifth build took about 35 seconds from the click
+until you could move, the first time, and about 20 after that, on the PC here.
+The window is plain grey first; that is as it should be. The
 city above the clouds stays black, with its name on it, for about two minutes.
 The first start of this build makes all the rock anew and is slower than the
 ones after, and so is the first start of 5, 6, 7 and 9.
@@ -83,12 +89,18 @@ WHAT IS NEW SINCE THE FIFTH PLAY BUILD
     stone. An island far off shows the same steps as the one you land on.
   - The great walls of the cities on the bird cliffs are pale broken rock: plain
     faces over dark hollows, water stains, small trees along the edge.
+  - In seven of the great cities every house has its own shape and is made of
+    what that city builds with: palm and leaf, sewn hides, black stone, tarred
+    planks, salt. Every door and window is closed.
   - Loose rocks are stones of four shapes, with lichen, moss low in the shade
     and cracks. No more discs and worms on them. They sit in the ground, with
     soil above them and long grass round them.
   - From the crow's nest, a peak or the air, the evening sea holds the sky's
     light on its waves.
   - The forest island is a wood from far off too, and you cannot fly into it.
+  - A grey deck of clouds opens in soft holes when the light comes.
+  - No blue slits in the sand beside a river's mouth, and no dark lane behind a
+    boat in a river.
   - The game needs far less memory in the great cities and in the castle town.
 
 NEW IN THE FIFTH, IF YOU HAVE NOT PLAYED THAT ONE
@@ -180,20 +192,22 @@ STILL WORTH TRYING FROM THE FIRST TWO
 
 WHAT IS NOT RIGHT YET
 
-  - Behind the great fall the water covers most of the picture, and nobody has
-    measured how many pictures a second are left there. A fire you light there
-    burns for you alone: your friend does not see it, and it is not saved. The
-    page under the stone cannot be picked up.
+  - Behind the great fall you cannot climb out on the far side: the way ends at
+    a wall as high as a house. A fire you light there burns for you alone: your
+    friend does not see it, and it is not saved. The page under the stone cannot
+    be picked up.
+  - The chalk city, which is the great city nearest home, still has plain blocks
+    for most of its houses. Go to the cliff city or the giant's.
   - The black cone's city still has steps too high for a street, up to a metre,
     where short lanes meet its great stair.
   - What is new in this build was looked at piece by piece, most of it only in
     pictures and by programs that walk and sail. Nobody has played it. Expect
     something odd in the first minutes, and tell us what you were doing.
-  - Pictures a second in the fourth build, on the PC here at 2560x1440, where
-    120 is what we want: home in the middle of the village 133, the Valley
-    Island 132 to 146, the castle town 122 to 165, the castle island 153 and
-    more, other islands over 130. In the first two or three minutes after a
-    start it is slower, down to about 90. This build is not measured yet.
+  - Pictures a second in the fifth build, on the PC here at 2560x1440, where 120
+    is what we want: home in the middle of the village 136, the Valley Island
+    127 to 148, the castle town 121 to 159, the great fall 136 to 221. In the
+    first two or three minutes after a start it is slower, down to about 80.
+    This build is not measured yet.
   - In the first minutes the picture can still stop for up to three seconds,
     most of all in 4 and 6, until the PC here has recorded what it draws there.
   - Behind the Valley Island's falls the river's gravel stands upright like a

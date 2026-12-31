@@ -41,7 +41,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   `docs/design/studies/home-village-new/README.md` and `unity/Builds/pictures/home-village/`.
 - **The chalk city's houses dressed** (#1785, `-chalk-houses`, off): `ChalkCityDress` gives a recipe its town looks and closes every opening (`KitCity.dress`; another city gives its own), `CityHouses.TilesOf` then lays
   the paintings (`KitBuildings.Grained`), `CityDoorSteps` the ways to the doors. A new black opening in a recipe needs nothing: it is closed by its size. `docs/research/looks/chalk-houses/`.
-- **The seven cities' houses dressed** (#1785, `-city-houses-whole`, off): a `CityDress` a city in `SevenCitiesDress` (its looks, its doors and windows, what it adds: `CityDressParts`, `HulkCityRigs`); an opening is read by `KitHole`. A new
+- **The seven cities' houses dressed** (#1785, `-city-houses-whole`, on for everybody in the sixth play build, `-not city-houses-whole` leaves it out): a `CityDress` a city in `SevenCitiesDress` (its looks, its doors and windows, what it adds: `CityDressParts`, `HulkCityRigs`); an opening is read by `KitHole`. A new
   look of theirs is a shared one in `CityLooks` with its painting in `TownStuffPaint`, named in `KitGrain`'s table, or a wall is drawn in one even colour.
 - **The chalk city's harbour quarter** (2026-12-23, not yet drawn in the game): `City/ChalkQuarter/`, `ChalkQuarter.Settlement(state)` (ground keys
   `chalk-quarter`, `-1`, `-3`, `-4`, `-5`, the ship's states): ground, plan, kinds, rooms, works, ship, people, walks. `ChalkQuarterTests`,

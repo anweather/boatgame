@@ -47,6 +47,24 @@ public sealed class CityRockTests
         Given.SetValue(null, given);
     }
 
+    [Test]
+    public void TheStartInTheBayHasDeepWaterUnderTheShipAndAllTheWayToTheQuay()
+    {
+        var (plan, city) = City(1);
+        var quay = plan.centre + city.quayEnd;
+        Assert.IsTrue(CityApproach.Fair(quay, city.seaward, CityApproach.Bay, plan.Height, out var at, out var heading, out _));
+        TestContext.Out?.WriteLine($"{city.name}: the ship at {at - plan.centre}, heading {heading}, the quay at {city.quayEnd}, {World.Distance(plan.centre, World.HomeCentre) / 1000f:0.0} km from home");
+        for (int k = 0; k < 8; k++) Assert.Less(plan.Height(at + IslandPlan.Compass(45f * k) * OffAShore.Ship), -OffAShore.Deep);
+    }
+
+    [TestCase("cliff"), TestCase("giant")]
+    public void TheCitiesTheDebugPageNamesStandInTheGamesWorld(string theme)
+    {
+        var all = IslandLayout.All(1, IslandWorld.Current.HandMade(1));
+        var sites = WorldSites.Make(1, all);
+        Assert.AreEqual(1, sites.cityKeys.Count(k => sites.ThemeOf(k).id == theme));
+    }
+
     static (IslandPlan plan, CityPlan city) City(int world)
     {
         var all = IslandLayout.All(world, IslandWorld.Current.HandMade(world));

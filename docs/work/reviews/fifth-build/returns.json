@@ -4,12 +4,16 @@
  "ready": true,
  "page": null,
  "look": [
-  "docs/work/reviews/fifth-build/great-fall.jpg",
-  "docs/research/looks/great-fall-second/1-in-the-games-own-shaders.jpg",
-  "docs/work/reviews/any-boat-home/5-the-canoe-comes-out.jpg"
+  "docs/work/reviews/fifth-build/great-fall-in-the-game.jpg",
+  "docs/work/reviews/fifth-build/behind-the-water.jpg",
+  "docs/work/reviews/fifth-build/starts-1-to-4.jpg",
+  "docs/work/reviews/fifth-build/river-mouth.jpg"
  ],
  "wrong": [
-  "Nobody has walked it in Unity and no frame was timed: most in doubt are the frames behind the great fall, a saved game's new start, and the river drawn in another order",
+  "The great fall's way out on the far side ends at a wall; one goes back the way one came",
+  "The great fall's island is a smooth green hill for up to a minute after the start",
+  "In seven kinds of far city most houses are plain blocks (-city-houses-whole is off); no start leads there",
+  "The shaders' forms are not recorded: about three hours on the PC",
   "World 5's cone city can hold a player in two slots between a wall and a house, where one was known: that test is red and left so",
   "A fire lit behind the great fall is each player's own: not sent, not saved; the page there cannot be taken up",
   "The islands' and the island maker's tests ran in parts, 1,282 of some 2,150 and 1,302 of some 3,000, none red; the long ones were mostly not run",
@@ -17,7 +21,7 @@
   "The canoe takes two to three and a half minutes to come out to the ship"
  ],
  "next": [
-  "The PC: record the shaders' forms from this branch, build, then walk the start of a saved game, the great fall and the river's mouth, in that order",
+  "The PC: record the shaders' forms and lay the lists into the finished build",
   "656: the rock without columns on top of this",
   "The old fire told to the friend and kept in the save",
   "The slots between walls and houses in the cone",

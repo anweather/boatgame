@@ -5,7 +5,7 @@ public static class CityApproach
 {
     public const float MostOff = 170f, Every = 5f, Shallowest = -3f, Beside = 15f, Clear = 40f, Step = 10f;
 
-    public const float Quarter = 45f;
+    public const float Quarter = 45f, Bay = 300f;
 
     public static bool Fair(Vector2 quayEnd, Vector2 seaward, float metres, System.Func<Vector2, float> height, out Vector2 at, out Vector2 heading, out Vector2 windToward)
     {

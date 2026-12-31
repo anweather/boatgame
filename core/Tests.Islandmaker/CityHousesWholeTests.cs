@@ -39,9 +39,20 @@ public class CityHousesWholeTests
     }
 
     [Test]
-    public void TheSwitchIsOffAndOffIsAsBefore()
+    public void EverybodyHasTheHousesWholeAndOneWordLeavesThemOut()
     {
-        Assert.IsFalse(CommandLine.Has(KitBuildings.WholeFlag), "off until the user has seen it");
+        bool In(string[] typed, bool normal) => AllNew.Started(typed, normal, false).Contains(KitBuildings.WholeFlag);
+        Assert.IsTrue(In(new[] { "Boat" }, true));
+        Assert.IsTrue(AllNew.Started(new[] { "Boat" }, true, true).Contains(KitBuildings.WholeFlag));
+        Assert.IsFalse(In(new[] { "Boat", AllNew.Without, "city-houses-whole" }, true));
+        Assert.IsFalse(In(new[] { "Boat", AllNew.Nothing }, true));
+        Assert.IsFalse(In(new[] { "Boat" }, false), "the tools that compare ask for it");
+        Assert.AreEqual(1, SameWorld.Same.Count(s => s.flag == KitBuildings.WholeFlag), "two friends have it alike or are told");
+    }
+
+    [Test]
+    public void WithoutTheSwitchTheyArePlainAsBefore()
+    {
         foreach (string id in Seven)
         {
             var city = KitBuildings.Of(id);

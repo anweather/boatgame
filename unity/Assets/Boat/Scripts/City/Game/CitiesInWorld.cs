@@ -11,8 +11,14 @@ public class CitiesInWorld : MonoBehaviour
     {
         var cast = Castaway.Instance;
         var cities = Instance;
-        if (cast != null && cities != null && cities.isActiveAndEnabled && !cities.SailingIn && GameClock.SourceKind != GameClock.Kind.Host && (cast.CanSkip || !cast.Begun)) add(cities.SailInLabel(), cities.SailIn);
+        if (cast != null && cities != null && cities.isActiveAndEnabled && !cities.SailingIn && GameClock.SourceKind != GameClock.Kind.Host && (cast.CanSkip || !cast.Begun))
+        {
+            add(cities.SailInLabel(), () => cities.SailIn());
+            foreach (var (theme, says) in NamedOnTheDebugPage) add("Sail in to " + says, () => cities.SailIn(theme));
+        }
     });
+
+    public static readonly (string theme, string says)[] NamedOnTheDebugPage = { ("cliff", "the cliff city"), ("giant", "the giant's city") };
 
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
@@ -513,7 +519,7 @@ public class CitiesInWorld : MonoBehaviour
         LetGoes++;
     }
 
-    public const string SailInFlag = "-sail-in", ShipFlag = "-sail-in-ship";
+    public const string SailInFlag = "-sail-in", ShipFlag = "-sail-in-ship", BayFlag = "-sail-in-bay";
     public const float SailInSeconds = 300f, NearFirst = 3000f, MadeWithin = 90f, StandsBy = 120f;
     public const string AtOnceFlag = "-sail-in-at-once";
 
@@ -571,10 +577,10 @@ public class CitiesInWorld : MonoBehaviour
         return Asked(out string theme, out int seed) ? "Sail in to the " + theme + " city of seed " + seed : "Sail in to the nearest great city";
     }
 
-    public void SailIn()
+    public void SailIn(string to = null)
     {
         if (!enabled || SailingIn) return;
-        StartCoroutine(SailingInTo());
+        StartCoroutine(SailingInTo(to));
     }
 
     public static Boat Aboard(IHere s)
@@ -609,7 +615,7 @@ public class CitiesInWorld : MonoBehaviour
 
     public static float PaceOf(Boat b) => b != null && b.design.levels ? ShipInTheFairWind : BoatPace.MetresASecond(b == null || b.design.awash ? AskBoat.Raft : AskBoat.Canoe);
 
-    IEnumerator SailingInTo()
+    IEnumerator SailingInTo(string to)
     {
         SailingIn = true;
         var isles = Islands.Instance;
@@ -631,7 +637,12 @@ public class CitiesInWorld : MonoBehaviour
         }
         PlacedIsland placed = null;
         string theme = null;
-        if (Asked(out string askedTheme, out int askedSeed))
+        if (to != null)
+        {
+            placed = made.CityOf(isles.seed, to);
+            theme = to;
+        }
+        else if (Asked(out string askedTheme, out int askedSeed))
         {
             OnSeed(askedSeed);
             placed = made.CityOf(askedSeed, askedTheme);
@@ -670,14 +681,16 @@ public class CitiesInWorld : MonoBehaviour
         var shape = island != null ? ((MadeGround)island.made).shape : null;
         var quayEnd = centre + plan.quayEnd;
         System.Func<Vector2, float> height = p => shape == null ? 0f : island.Taken(p) ? IslandPlan.ShipsOver : shape.Height(p - centre);
-        float metres = PaceOf(boat) * SailInSeconds;
+        bool inTheBay = to == null && CommandLine.Has(BayFlag);
+        float metres = inTheBay ? CityApproach.Bay : PaceOf(boat) * SailInSeconds;
         bool deep = CityApproach.Fair(quayEnd, plan.seaward, metres, height, out var at, out var heading, out var wind);
         QuayEnd = new Vector3(quayEnd.x, 0f, quayEnd.y);
         SailInMetres = metres;
-        boat = Jump(cast, boat, new Vector3(at.x, 0f, at.y), Quaternion.LookRotation(new Vector3(heading.x, 0f, heading.y)), true);
+        boat = Jump(cast, boat, new Vector3(at.x, 0f, at.y), Quaternion.LookRotation(new Vector3(heading.x, 0f, heading.y)), !inTheBay);
         SailInBoat = boat;
-        cast.FairWind(wind);
-        SailInSaid = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} ({1}, seed {2}): the {3} {4:0} m off its quay's end at ({5:0}, {6:0}){7}, heading at it, the sail set; a fair wind toward {8:0} degrees on the quarter for {9:0} s",
+        if (!inTheBay) cast.FairWind(wind);
+        SailInSaid = inTheBay ? string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} ({1}, seed {2}): the {3} {4:0} m off its quay's end at ({5:0}, {6:0}){7}, her sails tucked up",
+            plan.name, theme, worldSeed, boat != null ? boat.design.name : "boat", metres, at.x, at.y, deep ? "" : " (no deep way in found: straight off its mouth)") : string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} ({1}, seed {2}): the {3} {4:0} m off its quay's end at ({5:0}, {6:0}){7}, heading at it, the sail set; a fair wind toward {8:0} degrees on the quarter for {9:0} s",
             plan.name, theme, worldSeed, boat != null ? boat.design.name : "boat", metres, at.x, at.y, deep ? "" : " (no deep way in found: straight off its mouth)",
             Mathf.Repeat(Mathf.Atan2(wind.x, wind.y) * Mathf.Rad2Deg, 360f), Castaway.FairWindFor);
         Debug.Log("CITY SAIL IN " + SailInSaid);
