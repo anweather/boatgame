@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-// A save made at a great city: its city made ahead at the start, and the screen kept dark with the city's name until it is laid; a save made ashore on an island this machine has not raised yet: dark with IslandMade until its land stands, and the player held there (HeldAshore) (PauseMenu).
+// A save made at a great city: its city made ahead at the start, and the screen kept dark with the city's name until it is laid; a save made ashore on an island this machine has not raised yet: dark with ArrivingSaid.IslandMade until its land stands, and the player held there (HeldAshore); and a start that opens where one was (SavedStart): dark with its words from its first frame until everybody is put back (PauseMenu).
 public partial class PauseMenu
 {
     void MakeTheSavedCityAhead()
@@ -12,12 +12,12 @@ public partial class PauseMenu
         if (kept != null && kept.SeedKept && kept.cityLaid && CitiesInWorld.Instance != null) CitiesInWorld.Instance.Prepare(kept.islandsSeed, kept.standing);
     }
 
-    public const float CityWaitedFor = 120f, ArrivingLifts = 1.5f, ArrivingQuiet = 0.3f;
-    public const string IslandMade = "Your island is being made";
+    public const float CityWaitedFor = 120f;
 
     public static string Arriving { get; private set; }
     public static float ArrivingDark { get; private set; }
     static GUIStyle arrivingStyle;
+    static readonly IslandsBeingMade making = new();
 
     static IEnumerator AtTheCity(SaveGame save)
     {
@@ -26,7 +26,7 @@ public partial class PauseMenu
         double began = GameClock.WorkerSeconds;
         if (GroundHere.Now != null && GroundHere.Now.Seed != save.islandsSeed) cities.PutOnSeed(save.islandsSeed);
         if (!save.cityLaid || !cities.enabled) yield break;
-        Arriving = CitiesInWorld.CityNear(save.islandsSeed, save.standing, out int cityKey) ?? "";
+        Arriving = ArrivingSaid.At(SavedStart.Now?.aboard, CitiesInWorld.CityNear(save.islandsSeed, save.standing, out int cityKey));
         ArrivingDark = 1f;
         Quieten();
         var s = Sailor.Mine;
@@ -43,6 +43,28 @@ public partial class PauseMenu
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAVE at a city: {0} after {1:0.0} s, {2} posts; its island raised after {3:0.0} s, the city laid in {4:0.0} s; the screen dark with the name {5}; its island {6}", cities.LaidHere ? cities.Laid.Plan.name + " laid" : "no city laid", waited, cities.Posts, raised, raised >= 0f ? waited - raised : -1f, Arriving.Length > 0 ? Arriving : "(none found)", cities.IslandSaid(save.islandsSeed, cityKey, began)));
     }
 
+    void DarkUntilThere()
+    {
+        Arriving = ArrivingSaid.At(SavedStart.Now.aboard);
+        ArrivingDark = 1f;
+        if (SavedStart.Now.city && CitiesInWorld.Instance is { } cities) cities.Waited = true;
+        Quieten();
+    }
+
+    void NotThereAfterAll()
+    {
+        if (CitiesInWorld.Instance is { } cities) cities.Waited = false;
+        SavedStart.Over();
+        if (ArrivingDark > 0f) StartCoroutine(Lifting());
+    }
+
+    void OneIsThere(bool onFoot, Vector3 standing)
+    {
+        SavedStart.Over();
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SAVE one is where one was, {0:0.0} s after the scene began", GameClock.RealSeconds));
+        if (!onFoot || !HeldAshore.NoLandYet(standing)) StartCoroutine(Lifting());
+    }
+
     int putAshore;
 
     IEnumerator OnceTheLandStands(Vector3 standing, float yaw, bool madeOnOlderLand)
@@ -51,7 +73,7 @@ public partial class PauseMenu
         bool dark = HeldAshore.NoLandYet(standing);
         if (dark)
         {
-            Arriving = IslandMade;
+            Arriving = ArrivingSaid.IslandMade;
             ArrivingDark = 1f;
             Quieten();
         }
@@ -67,10 +89,10 @@ public partial class PauseMenu
     static IEnumerator Lifting()
     {
         float t = 0f;
-        while (t < ArrivingLifts)
+        while (t < ArrivingSaid.Lifts)
         {
             t += GameClock.FrameTookSeconds;
-            ArrivingDark = 1f - Mathf.Clamp01(t / ArrivingLifts);
+            ArrivingDark = ArrivingSaid.Dark(t);
             Quieten();
             yield return null;
         }
@@ -81,7 +103,7 @@ public partial class PauseMenu
 
     static void Quieten()
     {
-        AudioListener.volume = Settings.Sound * Mathf.Lerp(1f, ArrivingQuiet, ArrivingDark);
+        AudioListener.volume = Settings.Sound * ArrivingSaid.Loud(ArrivingDark);
         if (Castaway.Instance is { } start) start.Hold.HiddenElsewhere = ArrivingDark >= 1f;
     }
 
@@ -98,6 +120,7 @@ public partial class PauseMenu
             GUI.color = new Color(1f, 1f, 1f, ArrivingDark);
             GUI.Label(new Rect(0, Screen.height * 0.4f, Screen.width, Screen.height * 0.2f), Arriving, arrivingStyle);
         }
+        if (ArrivingDark >= 1f && Castaway.Instance is { Waiting: true } start) making.Foot(start.Hold, ArrivingSaid.FootSays(start.Hold.Line));
         GUI.color = Color.white;
     }
 }

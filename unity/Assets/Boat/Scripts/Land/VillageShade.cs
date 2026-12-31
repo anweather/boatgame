@@ -159,6 +159,13 @@ public sealed class VillageShade : MonoBehaviour
         Ready = true;
         Hand();
         if (stretches == null) yield break;
+        var known = LowWork.Run(() =>
+        {
+            string print = SunStretchesKept.Print(stretches);
+            return (print, read: SunStretchesKept.Read(stretches, print));
+        });
+        while (!known.IsCompleted) yield return null;
+        if (known.IsFaulted) Debug.LogException(known.Exception);
         for (int next = stretches.Next(ToSun()); next >= 0; next = stretches.Next(ToSun()))
         {
             int one = next;
@@ -169,9 +176,14 @@ public sealed class VillageShade : MonoBehaviour
             stretches = null;
             yield break;
         }
-        var packing = LowWork.Run(stretches.Made);
+        var (file, read) = known.IsFaulted ? default : known.Result;
+        var packing = LowWork.Run(() =>
+        {
+            stretches.Made();
+            if (!read) SunStretchesKept.Keep(stretches, file);
+        });
         while (!packing.IsCompleted) yield return null;
-        Debug.Log("SHADE of the village: what the sun meets first is known for its whole path");
+        Debug.Log("SHADE of the village: what the sun meets first is known for its whole path" + (read ? ", read from its file" : ""));
         StartCoroutine(Moons());
     }
 

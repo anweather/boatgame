@@ -43,7 +43,7 @@ public sealed class CrowdBake
     public int Width => CrowdMesh.Bones * 2;
     public int Bytes => halves.Length * BytesEach;
 
-    public CrowdBake(PersonFrame frame, PersonActing acting, IEnumerable<PersonAct> acts = null)
+    public CrowdBake(PersonFrame frame, PersonActing acting, IEnumerable<PersonAct> acts = null, ushort[] known = null)
     {
         this.frame = frame;
         var moved = new Dictionary<(Posture, string, HandJob, float, bool, float), Clip>();
@@ -60,6 +60,11 @@ public sealed class CrowdBake
             int frames = Mathf.Max(2, Mathf.RoundToInt(seconds * (seconds < Quick ? Rate * 2f : Rate)) + (a.once ? 1 : 0));
             clips[a] = moved[bones] = new Clip(rows, frames, !a.once, seconds);
             rows += frames;
+        }
+        if (known != null && known.Length == rows * Width * 4)
+        {
+            halves = known;
+            return;
         }
         halves = new ushort[rows * Width * 4];
         var pose = new PersonPose(frame);

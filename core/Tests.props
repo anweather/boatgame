@@ -27,6 +27,12 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/EmbersGlowTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Dark/DarkBoxKeptTests.cs" Project="dark" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/HomeLightKeptTests.cs" Project="land" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/LandingSandKeptTests.cs" Project="look" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sound/MadeKeptTests.cs" Project="sound" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/CrowdBakesKeptTests.cs" Project="integration.islands" Why="the people's moves (people) kept in the land's files (landplan)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/HillPathKeptTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/SunStretchesKeptTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Starts/HomeNearRockKeptTests.cs" Project="integration.starts" Why="home's rock (landplan) as its raising hands it on (land), made with every part a player has, read from the land's files" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Betweenshown/CoalAndMastTests.cs" Project="betweenshown" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Betweenshown/UsesOnTheLineTests.cs" Project="betweenshown" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Betweenshown/BetweenSitesTests.cs" Project="betweenshown" />
@@ -929,6 +935,10 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/FlotsamFloatTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/HaulTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/StartHoldTests.cs" Project="land" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/OpensAtTheSaveTests.cs" Project="land" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Save/WhereOneWasTests.cs" Project="save" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Starts/ArrivingSaidTests.cs" Project="integration.starts" Why="what the dark says (menu) while the land (land) of a save (save) is made" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Starts/OpenedWhereOneWasTests.cs" Project="integration.starts" Why="where a save opens (land, save) on the first world's own islands (landplan), with every part a player has" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/HutTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/VillageLevelsTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/KitTests.cs" Project="land" />

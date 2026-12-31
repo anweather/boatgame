@@ -22,6 +22,8 @@ public static class IslandLeavesDrawn
         past.Clear();
     }
 
+    public static void KeepsWith(System.Func<LeafSheet, System.Func<byte[]>, byte[]> keeper) => held.Keeper = keeper;
+
     public static bool Painting(LeafSheet sheet, float metres) => For(sheet, metres) == null && painting.ContainsKey(sheet);
 
     public static Material For(LeafSheet sheet, float metres)
@@ -42,10 +44,11 @@ public static class IslandLeavesDrawn
     static Task<byte[]> Begun(LeafSheet sheet)
     {
         double asked = GameClock.WorkerSeconds;
+        byte[] Painted() => BlockPacked.Packed(IslandSprayPaint.Sheet(sheet), IslandSprayPaint.Wide, IslandSprayPaint.High);
         return LowWork.First(() =>
         {
-            byte[] packed = BlockPacked.Packed(IslandSprayPaint.Sheet(sheet), IslandSprayPaint.Wide, IslandSprayPaint.High);
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, "LEAVES of {0} painted {1:0.00} s after they were asked for", sheet, GameClock.WorkerSeconds - asked));
+            byte[] packed = held.Keeper?.Invoke(sheet, Painted) ?? Painted();
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "LEAVES of {0} there {1:0.00} s after they were asked for", sheet, GameClock.WorkerSeconds - asked));
             return packed;
         });
     }

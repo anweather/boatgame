@@ -54,10 +54,12 @@ public static class LandingSand
         return whole;
     }
 
-    public static byte[][] Levels()
+    public static byte[][] Levels() => Levels(Pixels());
+
+    public static byte[][] Levels(byte[] whole)
     {
         var levels = new byte[Sizes][];
-        levels[0] = Pixels();
+        levels[0] = whole;
         for (int level = 1; level < Sizes; level++) levels[level] = Halved(levels[level - 1], Side >> level);
         return levels;
     }

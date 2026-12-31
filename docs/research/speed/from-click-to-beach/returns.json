@@ -1,0 +1,24 @@
+{
+ "brief": 655,
+ "branch": "perf/click-to-beach",
+ "ready": true,
+ "page": null,
+ "look": [
+  "docs/research/speed/from-click-to-beach/README.md"
+ ],
+ "wrong": [
+  "nothing of it ran in Unity: it compiles, and each kept part is held by a test to be the same to the last bit",
+  "the seconds are .NET's on four cores; what Unity itself does at a start (engine, scene, sounds, handing to the card) could not be timed",
+  "a saved game still makes the island one wakes on and waits for home, up to 60 s, before it goes where one was",
+  "the first start of a build without shipped files is as long as before, but for 0.4 s",
+  "the next release grows by some 27 MB by itself, for island-files.mjs ships whatever a start keeps",
+  "three tests of kept islands' prints are red on stack/play-full-speed-5 itself, with the same prints as here; not by this work"
+ ],
+ "next": [
+  "the PC runs node tools/measure/play/two-starts.mjs with the build of 012bfcd82 and this branch's",
+  "a saved game goes at once to where one was; it wants somebody in Unity",
+  "home's village ground, palms and rocks from the disk: 3 s of the 4 until home stands",
+  "the leaves of an island kept as the paintings are"
+ ],
+ "ask": "May the next release be some 27 MB larger, so that a player's first start is as quick as the second?"
+}

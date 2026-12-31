@@ -81,7 +81,7 @@ public partial class Islands : MonoBehaviour, IGroundHere
         Look(!HeldInTheDark);
     }
 
-    static bool HeldInTheDark => Application.isPlaying && LowWork.InTheDark && FindFirstObjectByType<Castaway>() != null;
+    static bool HeldInTheDark => Application.isPlaying && (LowWork.InTheDark || SavedStart.Now != null) && FindFirstObjectByType<Castaway>() != null;
 
     void OnDisable()
     {
@@ -286,12 +286,22 @@ public partial class Islands : MonoBehaviour, IGroundHere
         }
     }
 
-    public bool SeenFrom(Vector2 xz, out bool farStandsIn)
+    public (bool known, IslandPlan under) Planned(Vector2 xz)
+    {
+        if (nearBy.Count == 0) return default;
+        foreach (var plan in nearBy[0])
+            if (plan.Covers(xz) && (plan.outline || plan.coarse)) return default;
+        return (true, IslandPlan.GroundUnder(nearBy[0], p => p, xz));
+    }
+
+    public bool LaidAt(Vector2 xz) => UnlaidIsle == null || Under(xz) is not { } b || !UnlaidIsle(b.plan);
+
+    public bool SeenFrom(Vector2 xz, out bool farStandsIn, bool onLand = true)
     {
         farStandsIn = !outlineNear;
         bool all = !outlineNear;
         var under = Under(xz);
-        if (under == null || !under.solid || under.later != null) return farStandsIn = false;
+        if (onLand && (under == null || !under.solid || under.later != null)) return farStandsIn = false;
         foreach (var b in built.Values)
         {
             if (b == under || b.Stands) continue;

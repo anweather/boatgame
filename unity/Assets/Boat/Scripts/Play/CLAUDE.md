@@ -607,7 +607,7 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
 - `save.json`, from the menu's save and load; written on quitting; a backup
   kept. It holds the anchor and the crew's places among the rest.
 - **Continue on launch (B445, the user's ruling of 2026-12-16):** a build started alone with a save loads it by itself
-  once the start is ready (`PauseMenu.Continuing`, a `SAVE continued on launch` line), so quitting saves the game the
+  once the ground where one was is solid, or at sea at once (`PauseMenu.Continuing`, `SavedStart`, Land/CLAUDE.md; a `SAVE continued on launch` line), so quitting saves the game the
   player had. **New game** (the menu, alone) is the only thing that starts a fresh world over a save: it asks once
   ("press again") and starts the game again with `-started-new`, whose world the next save or quit writes. The menu's
   Quit saves when the run has a save to keep (made, loaded or continued, `keeping`) or when there is no save yet; a game

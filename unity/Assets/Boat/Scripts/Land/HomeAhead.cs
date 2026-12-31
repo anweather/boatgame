@@ -2,7 +2,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The home island begun ahead (C158): as soon as the game's parts know one another, before Unity loads the scene, its plan and its making start on a worker for the seed every game opens on (GroundHere.FirstSeed), and with them the village's shapes and the sea lane to the nearest city, which the first look at the weather asks for; Islands takes it at its first look if it is the same plan, the same seed and made with the same options, and otherwise it is dropped and the home made again (a save on another seed, -no-rocks). The island the player wakes on is begun before it (CayAhead), and what lies out of sight waits until the player is let go (LowWork.InTheDark).
+// The home island begun ahead (C158): as soon as the game's parts know one another, before Unity loads the scene, its plan and its making start on a worker for the seed every game opens on (GroundHere.FirstSeed), and with them the village's shapes and the sea lane to the nearest city, which the first look at the weather asks for; Islands takes it at its first look if it is the same plan, the same seed and made with the same options, and otherwise it is dropped and the home made again (a save on another seed, -no-rocks). The island the player wakes on is begun before it (CayAhead), and what lies out of sight waits until the player is let go (LowWork.InTheDark). Gone on from a save (SavedStart), the wake-up island is made only where one was on it, and home only where it is near enough to be raised.
 public static class HomeAhead
 {
     static readonly object gate = new();
@@ -16,14 +16,22 @@ public static class HomeAhead
     static void BeforeTheScene()
     {
         IslandsAsked.Begin();
+        IslandLeavesDrawn.KeepsWith((sheet, paint) => MadeKept.Leaves(sheet, typeof(IslandSprayPaint).Module, BlockPacked.Bytes(IslandSprayPaint.Wide, IslandSprayPaint.High, IslandSprayPaint.Mips, false), paint));
         if (StartPlace.Away)
         {
             LowWork.Run(() => IslandPlan.Home(GroundHere.FirstSeed));
             return;
         }
-        LowWork.InTheDark = Castaway.StartsWrecked;
-        cay.Begin(GroundHere.FirstSeed);
-        Begin(GroundHere.FirstSeed);
+        bool home = true;
+        if (SavedStart.Read() is { } saved)
+        {
+            home = saved.HomeBeside(World.HomeCentre, Reach.BuildWithin);
+            if (home) cay.Begin(GroundHere.FirstSeed, plan => plan.Covers(saved.Flat));
+            else LowWork.Run(() => IslandPlan.Wreck(GroundHere.FirstSeed));
+        }
+        else cay.Begin(GroundHere.FirstSeed);
+        LowWork.InTheDark = home && Castaway.StartsWrecked;
+        if (home) Begin(GroundHere.FirstSeed);
         VillageHomes.Laid?.Ahead(GroundHere.FirstSeed);
         if (!StartPlace.AnotherIsle) LowWork.First(() => HomeLane.Of(GroundHere.FirstSeed));
     }
@@ -31,7 +39,9 @@ public static class HomeAhead
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void NobodyIsHeld()
     {
-        if (Castaway.Instance == null || !Castaway.Wanted) LowWork.InTheDark = false;
+        if (Castaway.Instance != null && Castaway.Wanted) return;
+        LowWork.InTheDark = false;
+        SavedStart.Over();
     }
 
     public static Task Begin(int worldSeed)
