@@ -36,6 +36,9 @@
     <Compile Include="$(Game)CastleTown/InWorld/CastleHanded.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
     <Compile Include="$(Game)CastleTown/InWorld/CastleLooks.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
     <Compile Include="$(Game)CastleTown/InWorld/CastlePieces.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)CastleTown/InWorld/CastleGathered.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)CastleTown/InWorld/CastlePacked.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)CastleTown/InWorld/CastleBlock.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
     <Compile Include="$(Game)CastleTown/InWorld/CastleAtRest.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
     <Compile Include="$(Game)CastleTown/InWorld/CastleFacesKept.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
     <Compile Include="$(Game)CastleTown/InWorld/CastleRoomLight.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />

@@ -15,7 +15,6 @@ public sealed class CastlePieces
         public readonly List<Vector3> at = new(), ways = new();
         public readonly List<Vector2> uvs = new();
         public readonly List<int> tris = new();
-        public bool OfPalette => look == null;
     }
 
     public sealed class Square
@@ -120,6 +119,13 @@ public sealed class CastlePieces
         var many = level == Mid ? Many(of) : none;
         foreach (var f in of.faces.All()) Lay(cut, f, looks, many, level);
         return cut.skins[level];
+    }
+
+    public List<Skin> Cut(IReadOnlyList<Square> of, int level)
+    {
+        var all = new List<Skin>();
+        foreach (var s in of) all.AddRange(Cut(s, level));
+        return all;
     }
 
     Dictionary<(string, int), int> Many(Square of)

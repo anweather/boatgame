@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// What is solid of a place laid as depth alone before it is painted (582, SolidSquares, DepthFirst.shader): a village merged by its looks is painted a look at a time over all of it, so a floor was worked out, then the wall before it, then the post before that. A renderer a square, for whoever draws the place to hang and to leave out. A shape may also throw the shade of all it stands for in one draw (Thrown), with a way a corner as its looks have it. Not on Metal, whose cards sort what is solid themselves; -no-depth-first leaves it out, to compare.
+// What is solid of a place laid as depth alone before it is painted (582, SolidSquares, DepthFirst.shader): a village merged by its looks is painted a look at a time over all of it, so a floor was worked out, then the wall before it, then the post before that. A renderer a square, for whoever draws the place to hang and to leave out. A mesh that holds all its looks takes it as one material more over its own corners (WithNoShade, CastleDrawn). Not on Metal, whose cards sort what is solid themselves; -no-depth-first leaves it out, to compare.
 public static class DepthFirst
 {
     public const string Off = "-no-depth-first", Named = "Depth first", Painted = "Boat/Kit";
@@ -26,20 +26,26 @@ public static class DepthFirst
         return looks[side];
     }
 
-    public static bool Here => Look(false) != null;
+    static Material shadeless;
 
-    public static MeshRenderer Hung(Transform on, SolidSquares.Square square, bool bothSides) => Hung(on, square.at, null, square.tris, bothSides, ShadowCastingMode.Off);
+    public static Material WithNoShade
+    {
+        get
+        {
+            if (shadeless != null || !Pays || Look(false) is not { } look) return shadeless;
+            shadeless = new Material(look) { name = Named + ", no shade", hideFlags = HideFlags.DontSave };
+            shadeless.SetShaderPassEnabled("ShadowCaster", false);
+            return shadeless;
+        }
+    }
 
-    public static MeshRenderer Laid(Transform on, List<Vector3> at, List<int> tris) => Hung(on, at, null, tris, false, ShadowCastingMode.Off);
+    public static MeshRenderer Hung(Transform on, SolidSquares.Square square, bool bothSides) => Hung(on, square.at, square.tris, bothSides);
 
-    public static MeshRenderer Thrown(Transform on, List<Vector3> at, List<Vector3> ways, List<int> tris) => Hung(on, at, ways, tris, false, Pays ? ShadowCastingMode.On : ShadowCastingMode.ShadowsOnly);
-
-    static MeshRenderer Hung(Transform on, List<Vector3> at, List<Vector3> ways, List<int> tris, bool bothSides, ShadowCastingMode shades)
+    static MeshRenderer Hung(Transform on, List<Vector3> at, List<int> tris, bool bothSides)
     {
         if (Look(bothSides) is not { } look) return null;
         var mesh = new Mesh { name = Named, hideFlags = HideFlags.DontSave, indexFormat = at.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
         mesh.SetVertices(at);
-        if (ways != null) mesh.SetNormals(ways);
         mesh.SetTriangles(tris, 0);
         mesh.UploadMeshData(true);
         var go = new GameObject(Named) { hideFlags = HideFlags.DontSave };
@@ -47,7 +53,7 @@ public static class DepthFirst
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
         var drawn = go.AddComponent<MeshRenderer>();
         drawn.sharedMaterial = look;
-        drawn.shadowCastingMode = shades;
+        drawn.shadowCastingMode = ShadowCastingMode.Off;
         drawn.receiveShadows = false;
         return drawn;
     }

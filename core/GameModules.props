@@ -1003,6 +1003,7 @@
     <GameModuleFile Include="$(Game)Kit/RainyTowns.cs"                                    Module="kit" />
     <GameModuleFile Include="$(Game)Kit/RigShapes.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/RockPaint.cs"                                     Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/ShadeRuns.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/SmallThings.cs"                                   Module="kit" />
     <GameModuleFile Include="$(Game)Kit/SprayPaint.cs"                                    Module="kit" />
     <GameModuleFile Include="$(Game)Kit/SprayPaintGreens.cs"                              Module="kit" />
@@ -2269,12 +2270,15 @@
     <GameModuleFile Include="$(Game)CastleTown/CastleWindlass.cs"                         Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/CastleYardSteps.cs"                        Module="castletown" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleAtRest.cs"                   Module="castleinworld" />
+    <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleBlock.cs"                    Module="castleinworld" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleFacesKept.cs"                Module="castleinworld" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleFar.cs"                      Module="castleinworld" />
+    <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleGathered.cs"                 Module="castleinworld" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleHanded.cs"                   Module="castleinworld" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleIsleLand.cs"                 Module="castleinworld" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleLightKept.cs"                Module="castleinworld" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleLooks.cs"                    Module="castleinworld" />
+    <GameModuleFile Include="$(Game)CastleTown/InWorld/CastlePacked.cs"                   Module="castleinworld" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastlePaving.cs"                   Module="castleinworld" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastlePieces.cs"                   Module="castleinworld" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastlePlace.cs"                    Module="castleinworld" />
