@@ -40,7 +40,7 @@ Nothing ran beside it but Firefox and an idle Blender. In the first two walks tw
 | Castle town and castle island (2, 3) | whole, no square missing or coarse |
 | Rocks and fisher at sea (8) | as in the second build, no pink |
 | The village over the water (1) | Keo comes down to the beach and asks, a raised hand is her yes, she rides on the raft and talks |
-| Two evenings, two copies joined on this PC (9) | first evening: the pole goes and the hens are out, the same places and people in both copies. Second: the late boat is out, in both. No exception, nobody in two places. |
+| Two evenings, two copies joined on this PC (9) | first evening: the pole goes and the hens are out, the same places and people in both copies. Second: the late boat is out in both, with a lamp nobody can see (fault 2). No exception. |
 
 ![Five metres from the fall](pictures/fall-5m.jpg)
 
@@ -83,19 +83,23 @@ in the valley had none. They are no fault a player meets.
 
 ## Faults, those for the fourth build first
 
-1. **The three shaders above.** Without the mend the build is refused. Nothing else seen here must hold it up.
-2. **The hall and the rooms of the castle town jump from grey to warm** about 80 s after the town stands, 155 s after the start: their light is worked out so long.
+1. **The three shaders above.** Without the mend the build is refused.
+2. **The late boat's lamp did not glow, so the second evening showed nothing to find.** The boat is out and old Neth sits in it, but his lamp is a dull brown lump, and from the beach
+   the sea is dark. The glass asks for a glow its material has switched off. **Mended here, not yet seen in Unity:** his lamp and the one on the stake have the raft lamp's halo now, with its
+   point of light far off (`LastBoatInPlay`, `LampGlow`). The coal of the hoop game (`BetweenDrawn`) and the pot's coals (`PotInPlay`) ask in the same way and most likely do not glow either: look at them.
+   ![His lamp, brown](pictures/late-boat-dark-lamp.jpg)
+3. **The hall and the rooms of the castle town jump from grey to warm** about 80 s after the town stands, 155 s after the start: their light is worked out so long.
    Until then the hall looks like fog, and all of the town runs a third slower, for the work takes nearly every core. In the lit hall the left wall and its window are pitch black with a ragged edge.
    Best: hand the light in with the build, as the cliff's rock is; or let it in slowly over some seconds.
    ![Before, and one picture later](pictures/hall-grey-then-dark.jpg)
-3. **The ropes of the fall end in straight cut edges** on top of the foam, and nothing splashes where they land. Seen from 5 m, not from 17.
-4. **A straight-sided lane** about 60 m wide runs from the near village's beach to the reef: other sand, no coral, a dark line along one side. Plain from above, faint from the beach.
+4. **The ropes of the fall end in straight cut edges** on top of the foam, and nothing splashes where they land. Seen from 5 m, not from 17.
+5. **A straight-sided lane** about 60 m wide runs from the near village's beach to the reef: other sand, no coral, a dark line along one side. Plain from above, faint from the beach.
    ![The lane](pictures/near-isle-lane.jpg)
-5. **Whoever comes along stands a step in front of the rower** and fills the view aft.
+6. **Whoever comes along stands a step in front of the rower** and fills the view aft.
    ![Keo aboard](pictures/keo-aboard.jpg)
-6. The bare hill of the first six seconds, above.
-7. The first two minutes of any start are the roughest: home 75 frames instead of 93, a sweep every second, for all that is made on the side.
-8. The river's water still ends in a sawtooth at the sea.
-9. The wishing board is laid in one go, once a game: 0.09 to 0.14 s of standing still (`TradeInPlay.Update`), about a minute after the start.
+7. The bare hill of the first six seconds, above.
+8. The first two minutes of any start are the roughest: home 75 frames instead of 93, a sweep every second, for all that is made on the side.
+9. The river's water still ends in a sawtooth at the sea.
+10. The wishing board is laid in one go, once a game: 0.09 to 0.14 s of standing still (`TradeInPlay.Update`), about a minute after the start.
 
 **Not tried:** two machines; catching the hens and lighting the late boat in by hand; both players asleep (only one found a bed free by script); a passenger to the far shore; how it sounds.
