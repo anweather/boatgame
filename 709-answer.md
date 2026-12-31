@@ -1,0 +1,6 @@
+# 709: what is a yes for the seventh build
+
+31 December, 15:00, in this order:
+1. **`origin/perf/first-three-minutes`** (696). Meets the sixth in `CastleRoomsShown.cs`, `CastleTownInWorld.cs` (691's joined blocks) and `HewnStone.cs`.
+2. **`origin/look/worn-cliff-edges`** (711), as soon as it has a commit "READY join": that is 697 on the sixth build, a yes. The rest of 711 waits for my word.
+3. **`origin/perf/birds-and-the-first-stop`** (710), as soon as it has "READY birds": it stands on 696.
