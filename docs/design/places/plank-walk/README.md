@@ -45,6 +45,8 @@ None of them shows the old boards of Changkong close by from above; no free one 
 
 ## In the game
 
+**Since brief 703 it stands in the game behind `-plank-walks`: `docs/research/looks/plank-walk-in-game/README.md`. What follows is how it was at 700.**
+
 Plain C# in `unity/Assets/Boat/Scripts/LandPlan/PlankWalk/`, 23 tests (`core/Tests.Landplan/PlankWalkTests.cs`). **Nothing in the game calls it yet: there is no switch and no Unity part.**
 
 | File | What it is |

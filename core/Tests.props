@@ -1160,6 +1160,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sound/StormHeardTests.cs" Project="sound" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sound/BeastRecipesTests.cs" Project="sound" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sound/CliffRecipesTests.cs" Project="sound" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sound/PlankRecipesTests.cs" Project="sound" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sound/BeastVoicesTests.cs" Project="sound" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sound/PartsMixerTests.cs" Project="sound" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sound/NewSoundsTests.cs" Project="sound" />

@@ -198,6 +198,23 @@ public sealed partial class PlankWalkStep
         return PlankEdge.On(walk, at, out _, out _);
     }
 
+    public static bool Foot(out Vector3 at, out float facing)
+    {
+        (at, facing) = (default, 0f);
+        if (Islands.Instance == null) return false;
+        foreach (var island in Islands.Instance.Raised)
+        {
+            if (island.root == null || !island.Stands || island.Of<Made>() is not { tread: { } } g) continue;
+            var (walk, stair) = (g.hewn.walk, g.hewn.stair);
+            float on = stair.from + PlankStair.Landing * 0.5f;
+            at = island.root.transform.position + walk.line.Place(on, PlankStair.LandingUp + 0.05f, stair.Outer(on) - PlankStair.Wide * 0.5f);
+            var way = walk.line.Onward(on);
+            facing = Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg;
+            return true;
+        }
+        return false;
+    }
+
     public bool OnBoards(Vector3 feet) => Beneath(feet, out var walk, out var at, out _) && !walk.Hewn(walk.line.Near(at).x);
 
     public float Gives(Vector3 feet)

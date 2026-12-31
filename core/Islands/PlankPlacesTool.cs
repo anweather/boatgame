@@ -1,4 +1,4 @@
-// The one or two islands of a world that get a plank walk (703): its islands nearest home over 40 m high are raised to their broken rock as players have it, and along each great wall over deep water a walk with its stair is laid as the game lays it (PlankHewn), then tried (PlankTried): walked from the landing to the bell and back, stepped off everywhere, swum back. Prints the row for PlankPlaces. Usage: islands plank-places <world>[:<key>] ... -broken-cliffs -cliffs-in-layers -no-columns -old-land [-most 2] [-every]
+// The one or two islands of a world that get a plank walk (703): its islands nearest home over 40 m high are raised to their broken rock as players have it, and along each great wall over deep water a walk with its stair is laid as the game lays it (PlankHewn), then tried (PlankTried): walked from the landing to the bell and back, stepped off everywhere, swum back. Prints the row for PlankPlaces. Usage: islands plank-places <world>[:<key>] ... -broken-cliffs -cliffs-in-layers -no-columns -old-land [-most 2] [-seconds 900] [-every], or with -held to try every place written down under the words given after it, as a start file gives them
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -16,8 +16,9 @@ public static class PlankPlacesTool
         BrokenCliffsStep.On = true;
         BrokenCliffsStep.Folder = Path.Combine("unity/Assets/StreamingAssets", WallSets.FolderName);
         CliffsAnswered.Fill();
-        IslandPlantsSwitch.On = false;
+        if (args.Contains("-held")) return Held();
         int most = Array.IndexOf(args, "-most") is var m && m > 0 ? int.Parse(args[m + 1]) : 2;
+        double longest = Array.IndexOf(args, "-seconds") is var l && l > 0 ? double.Parse(args[l + 1], System.Globalization.CultureInfo.InvariantCulture) : 900.0;
         bool every = args.Contains("-every");
         foreach (string which in args.Skip(1).TakeWhile(a => a[0] != '-'))
         {
@@ -42,11 +43,9 @@ public static class PlankPlacesTool
                     string said = PlankTried.Of(place, rock, out var tried);
                     if (said == null)
                     {
-                        IslandWorld.Current.PlankWalks = true;
-                        IslandWorld.Current.PlankTried = place;
-                        said = PlankRaised.Wrong(PlankRaised.Of(plan, world), out tried);
-                        IslandWorld.Current.PlankWalks = false;
-                        IslandWorld.Current.PlankTried = null;
+                        var searched = IslandWorld.Use(new IslandWorld { PlankWalks = true, PlankTried = place });
+                        said = PlankRaised.Wrong(PlankRaised.Of(place), out tried);
+                        IslandWorld.Use(searched);
                         if (said != null) said = "as raised: " + said;
                     }
                     if (said != null)
@@ -61,10 +60,25 @@ public static class PlankPlacesTool
                     if (!every) break;
                 }
                 if (!holds) Console.WriteLine($"{km}\t{why}\t{string.Join("; ", whys.Select(w => $"{w.Value} {w.Key}"))}");
-                if (holds && ++found >= most || clock.Elapsed.TotalSeconds > 900.0) break;
+                if (holds && ++found >= most || clock.Elapsed.TotalSeconds > longest) break;
             }
         }
         return 0;
+    }
+
+    static int Held()
+    {
+        int wrong = 0;
+        foreach (var place in PlankPlaces.All)
+        {
+            IslandWorld.Use(new IslandWorld());
+            IslandWorld.Current.PlankWalks = true;
+            string why = PlankRaised.Wrong(PlankRaised.Of(place), out string said);
+            if (why != null) wrong++;
+            Console.WriteLine($"{place.world}:{place.key}\t{(why == null ? "holds" : "WRONG: " + why)}\t{said}");
+        }
+        Console.WriteLine(wrong == 0 ? "all hold" : $"{wrong} do not hold");
+        return wrong == 0 ? 0 : 1;
     }
 
     static IEnumerable<PlankPlace> Tried(BrokenCliffs rock, int world, int key, Vector2 centre)

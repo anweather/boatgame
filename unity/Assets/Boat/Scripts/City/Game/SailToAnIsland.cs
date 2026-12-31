@@ -17,6 +17,8 @@ public abstract class SailToAnIsland : MonoBehaviour
     protected abstract string Told { get; }
     protected abstract (Vector3 at, float bearing)? Lies(int worldSeed);
 
+    protected virtual IEnumerator There() { yield break; }
+
     protected static void PlaceRow<T>(int row, string says) where T : SailToAnIsland => MenuRows.Place(row, true, add =>
     {
         var here = FindAnyObjectByType<T>();
@@ -64,6 +66,7 @@ public abstract class SailToAnIsland : MonoBehaviour
             {
                 CitiesInWorld.Jump(cast, berth.ship, lies.at, Quaternion.Euler(0f, lies.bearing, 0f), false);
                 Debug.Log(string.Format(CultureInfo.InvariantCulture, "{0}: there {1:0.0} s from the game's start", Told, GameClock.RealSeconds));
+                yield return There();
             }
         }
         arriving = false;

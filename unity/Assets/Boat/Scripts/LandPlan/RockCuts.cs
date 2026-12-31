@@ -71,6 +71,15 @@ public sealed partial class BrokenCliffs
 
     internal bool HewnWithin(Vector3 lo, float size) => cuts != null && cuts.Meets(lo, lo + Vector3.one * size);
 
+    void CutAgain(IRockHewn hewn)
+    {
+        if (hewn == null) return;
+        var filledLater = pockets;
+        pockets = null;
+        cuts = hewn.Cut(this);
+        pockets = filledLater;
+    }
+
     void Hew(IRockHewn hewn)
     {
         var made = hewn.Cut(this);

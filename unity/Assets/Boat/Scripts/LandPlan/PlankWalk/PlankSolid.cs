@@ -3,25 +3,12 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class PlankSolid
+public sealed partial class PlankSolid
 {
     public const float Thick = 0.3f, IntoTheRock = 0.6f;
 
     public readonly List<Vector3> at = new();
     public readonly List<int> tris = new();
-
-    public PlankSolid(PlankWalk walk, PlankStair stair) : this(walk)
-    {
-        foreach (var (from, to, up, _) in stair.Treads())
-        {
-            Vector3 q(float along, float off) => walk.line.Place(along, up, off);
-            for (float s = from; s < to - 0.01f; s += PlankFeet.Rung)
-            {
-                float e = Mathf.Min(s + PlankFeet.Rung, to);
-                Box(q(s, stair.Outer(s) - PlankStair.Wide - IntoTheRock), q(e, stair.Outer(e) - PlankStair.Wide - IntoTheRock), q(e, stair.Outer(e) + 0.05f), q(s, stair.Outer(s) + 0.05f));
-            }
-        }
-    }
 
     public PlankSolid(PlankWalk walk)
     {

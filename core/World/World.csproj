@@ -295,6 +295,7 @@
     <Compile Include="$(Game)LandPlan/PlankWalk/PlankLine.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/PlankWalk/PlankPlaces.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/PlankWalk/PlankStair.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/PlankWalk/PlankStairShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/PlankWalk/PlankWalk.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/PlankWalk/PlankSites.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/PlankWalk/PlankSolid.cs" Link="Game/%(Filename)%(Extension)" />

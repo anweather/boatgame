@@ -102,7 +102,7 @@ public static class SameWorld
         new("a-ship-that-stops", "a ship the oars can turn"),
         new("somebody-knows", "the shores people tell of, and what lies half way"),
         new("three-cities", "where the three cities nobody has seen stand", true),
-        new("hear-of-the-cities", "the first signs of the three far cities"), new("sea-on-the-way", "the rocks and the birds along the ways over the sea"),
+        new("hear-of-the-cities", "the first signs of the three far cities"), new("sea-on-the-way", "the rocks and the birds along the ways over the sea"), new("plank-walks", "the plank walks along sheer cliffs, their stairs and their fog bells"),
         new("hand-first", "somebody who raises a hand first"), new("first-hour", "what home says and shows in the first hour"), new("three-hours", "the second shore home tells of, its questions, and what comes of a thing brought home"), new("somebody-comes", "who of the villages comes along on the raft"), new("our-shelf", "the crew's own wall at home and what lies about to be kept on it"), new("first-evening", "the hens that are out in the dark on the first evening at home"), new("last-boat", "the old man who is late with his canoe on a later evening at home"),
         new("sit-together", "time that runs by when all sit"),
         new("leading-marks", "the marks one carries and plants"),

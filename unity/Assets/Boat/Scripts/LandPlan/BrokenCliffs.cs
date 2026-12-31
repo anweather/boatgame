@@ -253,7 +253,7 @@ public sealed partial class BrokenCliffs
         if (from != null)
         {
             Take(from, keeps);
-            cuts = hewn?.Cut(this);
+            CutAgain(hewn);
             return;
         }
         FathomAll();
@@ -1869,7 +1869,7 @@ public sealed partial class BrokenCliffs
     public RockSide At(Vector3 p, Seen seen, out Place place)
     {
         ref var on = ref seen.column;
-        if (on.of != this || on.x != p.x || on.z != p.z) on = new Column { of = this, x = p.x, z = p.z, ground = Ground(p.x, p.z) };
+        if (on.of != this || on.x != p.x || on.z != p.z) on = new Column { of = this, x = p.x, z = p.z, ground = seen.Unhewn ? Drawn(p.x, p.z) : Ground(p.x, p.z) };
         if (p.y >= on.ground + 14f)
         {
             place = default;

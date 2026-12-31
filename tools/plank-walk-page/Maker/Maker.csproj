@@ -11,6 +11,6 @@
   <ItemGroup>
     <Compile Include="../../../core/UnityMath/*.cs" Link="UnityMath/%(Filename)%(Extension)" />
     <Compile Include="../../../unity/Assets/Boat/Scripts/World/Seeded.cs" Link="Seeded.cs" />
-    <Compile Include="../../../unity/Assets/Boat/Scripts/LandPlan/PlankWalk/*.cs" Link="PlankWalk/%(Filename)%(Extension)" />
+    <Compile Include="../../../unity/Assets/Boat/Scripts/LandPlan/PlankWalk/*.cs" Exclude="../../../unity/Assets/Boat/Scripts/LandPlan/PlankWalk/PlankStair*.cs;../../../unity/Assets/Boat/Scripts/LandPlan/PlankWalk/PlankHewn.cs;../../../unity/Assets/Boat/Scripts/LandPlan/PlankWalk/PlankPlaces.cs" Link="PlankWalk/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

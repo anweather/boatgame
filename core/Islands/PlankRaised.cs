@@ -8,25 +8,26 @@ public static class PlankRaised
 {
     public static readonly string[] AsPlayed = { "-broken-cliffs", "-cliffs-in-layers", "-no-columns", "-old-land", "-plank-walks" };
 
-    public static RaisedIsland Of(IslandPlan plan, int world)
+    public static RaisedIsland Of(IslandPlan plan, int world, bool whole = false)
     {
         var island = new RaisedIsland(plan, world);
+        if (whole) BrokenCliffsStep.Begin(island);
         foreach (var step in RaisingStep.ByMake)
         {
             step.Make(island);
-            if (island.Of<BrokenCliffsStep.Made>().rock != null) break;
+            if (!whole && island.Of<BrokenCliffsStep.Made>().rock != null) break;
         }
         return island;
     }
 
-    public static RaisedIsland Of(PlankPlace place)
+    public static RaisedIsland Of(PlankPlace place, bool whole = false)
     {
         var source = MadeIslands.Use(IslandWorld.Current);
         var placed = IslandLayout.All(place.world, source.InWorld.HandMade(place.world)).First(p => p.key == place.key);
         source.Only = placed.key;
         var plans = new List<IslandPlan>();
         source.In(place.world, placed.i, placed.j, plans);
-        return Of(plans.Find(p => (p.centre - placed.centre).magnitude < 1f), place.world);
+        return Of(plans.Find(p => (p.centre - placed.centre).magnitude < 1f), place.world, whole);
     }
 
     public static string Wrong(RaisedIsland island, out string said)

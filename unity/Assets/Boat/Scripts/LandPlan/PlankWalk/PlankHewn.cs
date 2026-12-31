@@ -15,8 +15,7 @@ public sealed class PlankHewn : IRockHewn
     public RockCuts Cut(BrokenCliffs of)
     {
         var seen = new BrokenCliffs.Seen { Unhewn = true };
-        bool Solid(Vector3 p) => of.InHole(p.x, p.z) ? of.At(p, seen, out _) != RockSide.Air : p.y < of.Drawn(p.x, p.z);
-        Lay(Solid);
+        Lay(p => of.At(p, seen, out _) != RockSide.Air);
         return new RockCuts(new StairCut(stair), new RoomCut(walk, walk.niche), new RoomCut(walk, walk.hollow));
     }
 

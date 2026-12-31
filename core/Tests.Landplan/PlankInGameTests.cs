@@ -98,7 +98,7 @@ public class PlankInGameTests
         var worlds = new Dictionary<int, int>();
         foreach (var p in PlankPlaces.All) worlds[p.world] = worlds.GetValueOrDefault(p.world) + 1;
         foreach (var (world, many) in worlds) Assert.That(many, Is.InRange(1, 2), $"world {world}");
-        Assert.GreaterOrEqual(worlds.Count, 6);
+        Assert.AreEqual(8, worlds.Count, "each of the eight worlds has one");
         Assert.IsNotNull(PlankPlaces.Before(1));
         Assert.IsNull(PlankPlaces.Before(99));
     }

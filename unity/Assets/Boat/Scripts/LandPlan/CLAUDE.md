@@ -127,9 +127,13 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   What moves before it (`CliffBirds`, `BlownFalls`, drawn by `../Land/Raising/CliffAirStep`) and the bed the surf reads at its foot (`RockShoals`) are made from `rock.bin` as it is.
   **Gotcha:** `StandsAt` under the arch is the sea's bed; `TopAt` there without a height to ask from is the arch's top.
   **Gotcha:** an undercut wall lies far below its own column's ground, so a chunk's list looks at the lowest ground within the cut's reach.
-- **The plank walk** (brief 700; nothing in the game calls it yet): `PlankWalk/`, a way of boards on beams along any sheer sea cliff, laid in metres along, up and out from a `PlankLine` on whatever rock it is handed (`IPlankRock`: `PlankHeightRock` the height map,
+- **The plank walk** (brief 700; in the game by 703, `-plank-walks`, off): `PlankWalk/`, a way of boards on beams along any sheer sea cliff, laid in metres along, up and out from a `PlankLine` on whatever rock it is handed (`IPlankRock`: `PlankHeightRock` the height map,
   `PlankAskedRock` the broken cliffs); `PlankSolid` is what a body meets, `PlankSites` which cliffs can hold one. **Gotchas:** boards lie in bays that end on one beam, or the gaps pinch shut round a bend; lay it on the broken rock (`PlankSites.Onto`), not on the heights. The page runs these files:
   `node tools/plank-walk-page/make.mjs`, `play.mjs` walks it; `dotnet run --project core/Islands -c Release -- plank-rock 1:537067584`; `docs/design/places/plank-walk/README.md`.
+  In the game: `PlankPlaces` which islands (found by `islands plank-places <world>`), `PlankHewn` the walk fitted to the island's rock as that is worked out, `PlankStair` the stair up from the sea, `PlankEdge` the edge and `PlankBell` the bell; raised, drawn and heard by `../Land/Raising/PlankWalkStep`, the hand on the chain is `../Play/SailorOnPlanks`.
+  **Gotchas:** anything laid here changes the rock cut for it: run `PlankOnIslandsTests`, find the failing places anew, and raise `PlankPlaces.Made` so that no kept island is read. The places stand only on the land of `-old-land` and the rock of `-no-columns`.
+- **Shapes cut out of the broken rock** (703): `RockCuts`. Hand an `IRockHewn` to `BrokenCliffs`; it gets the worked-out rock and gives back shapes (`IRockShape`: a box and how deep a place lies in it), and those are air in the skin, underfoot and in what holds. Ask the rock as it was before by a `Seen { Unhewn = true }`.
+  **Gotcha:** a room under 2 m wide closes up in the 1 m rock one stands on.
 - **Falling water** (#1707): `FallingWater`, `FallPlace`, `FallingHanded`; `../../../../docs/islands-and-land.md`, "Falling water in strands".
 - `IslandPlan`, `IslandSource` (the island maker's islands handed in, `IIslandSource`), `HillPath`, `IslandRocks`,
   `ForestTrees`, `BeachPlants`, `InlandPlants`: the islands and what grows and lies on them

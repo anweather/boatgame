@@ -6,6 +6,7 @@ using System.Reflection;
 using NUnit.Framework;
 using UnityEngine;
 
+[NonParallelizable, Property("Alone", "puts the game's words and its own islands' world in place, which every island fixture reads")]
 public class PlankOnIslandsTests
 {
     static readonly int[] Which = Enumerable.Range(0, PlankPlaces.All.Length).ToArray();
@@ -22,7 +23,7 @@ public class PlankOnIslandsTests
         throw new DirectoryNotFoundException(WallSets.FolderName);
     }
 
-    void With(params string[] words)
+    static void With(params string[] words)
     {
         Given.SetValue(null, words);
         IslandWorld.Use(new IslandWorld());
@@ -77,6 +78,43 @@ public class PlankOnIslandsTests
         Assert.IsNull(((IslandCliffs)island.Of<BrokenCliffsStep.Made>().rock).cliffs.cuts);
     }
 
+    static RaisedIsland Come(PlankPlace place)
+    {
+        With(PlankRaised.AsPlayed);
+        var island = PlankRaised.Of(place, true);
+        island.Of<BrokenCliffsStep.Made>().later?.Begin().Wait();
+        RaisingStep.TakeAllBack(island);
+        WorkKept.Written();
+        return island;
+    }
+
+    [Test]
+    public void WhoeverComesAgainFindsTheSameWalkInTheSameRock()
+    {
+        string folder = Path.Combine(TestContext.CurrentContext.WorkDirectory, "plank-kept-" + System.Guid.NewGuid().ToString("N"));
+        RockKept.Folder = folder;
+        WorkKept.CodeFrom(() => "the tests");
+        try
+        {
+            var place = PlankPlaces.All[0];
+            RaisedIsland first = Come(place), again = Come(place);
+            Assert.IsFalse(first.Of<BrokenCliffsStep.Made>().read);
+            Assert.IsTrue(again.Of<BrokenCliffsStep.Made>().read, "the second time the rock is read from its file");
+            var (a, b) = (first.Of<PlankWalkStep.Made>(), again.Of<PlankWalkStep.Made>());
+            Assert.AreEqual(a.solid.at, b.solid.at);
+            for (int k = 0; k < a.near.Length; k++) Assert.AreEqual(a.near[k].at, b.near[k].at, $"stretch {k}");
+            Assert.AreEqual(a.hewn.walk.niche.along, b.hewn.walk.niche.along);
+            var rock = (IslandCliffs)again.Of<BrokenCliffsStep.Made>().rock;
+            Assert.IsNull(PlankRaised.InTheWay(rock, b.hewn, CliffKey.Near, out _));
+        }
+        finally
+        {
+            WorkKept.CodeFrom(null);
+            RockKept.Folder = null;
+            if (Directory.Exists(folder)) Directory.Delete(folder, true);
+        }
+    }
+
     [Test]
     public void ThePiecesOfAWalkAreMadeInThreeForms()
     {
@@ -90,6 +128,8 @@ public class PlankOnIslandsTests
         Assert.Less(near, 110000);
         Assert.LessOrEqual(g.hewn.walk.beams.Count, 64, "the shader is told how far 64 beams sink");
         Assert.IsTrue(g.solid.at.All(p => p.y > PlankStair.LandingUp - 1f));
+        var stands = g.hewn.walk.line.Place(g.hewn.walk.length - 0.5f, g.hewn.walk.Tread(g.hewn.walk.length - 0.5f) + 1.65f, g.hewn.walk.Outer(g.hewn.walk.length - 0.5f) - 0.5f);
+        Assert.Less((stands - g.rope).magnitude, 1.6f, "the bell's rope is in reach of whoever stands on the stage");
         Assert.Less((PlankWalkStep.OnTheChain(g.chain, g.chain[20] + Vector3.up * 0.4f) - g.chain[20]).magnitude, 0.45f);
     }
 }
