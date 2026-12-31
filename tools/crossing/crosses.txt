@@ -527,6 +527,7 @@ FreshCity/AboveWalked.cs
 FreshCity/Aslant.cs
 FreshCity/BoardedGround.cs
 FreshCity/BoatHard.cs
+FreshCity/BrokenLedges.cs
 FreshCity/CityRecipe.cs
 FreshCity/CityWalked.cs
 FreshCity/CourtForms.cs
@@ -573,6 +574,7 @@ FreshCity/PierLamps.cs
 FreshCity/RibRows.cs
 FreshCity/SideStreets.cs
 FreshCity/StairLandings.cs
+FreshCity/StairRooms.cs
 FreshCity/Stairways.cs
 FreshCity/StemRows.cs
 FreshCity/StemsAbove.cs

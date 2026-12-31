@@ -63,7 +63,8 @@ public sealed class FreshPlots
         if (LashedGround.Of(Recipe)) return;
         if (!Recipe.ground.rock) WallsFaced.All(level, standing);
         _ = new FreshBanks(level, standing);
-        if (!Recipe.ground.rock) _ = new LastWalls(level, standing);
+        if (Recipe.ground.rock) _ = new BrokenLedges(level, standing);
+        else _ = new LastWalls(level, standing);
     }
 
     IEnumerable<(string type, string near, float wide, float deep, BuildingRole role)> Works()

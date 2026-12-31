@@ -25,7 +25,7 @@ public sealed class CityWaysWalkedTests
         Given.SetValue(null, before);
     }
 
-    [TestCase("chalk", 1, 8, 0.6f), TestCase("cone", 1, 28, 2.1f), TestCase("cliff", 1, 22, 6f), TestCase("bone", 26, 3, 0.7f), TestCase("grid", 8, 1, 0.4f), TestCase("caps", 12, 4, 0.7f), TestCase("stilt", 26, 8, 0.65f)]
+    [TestCase("chalk", 1, 8, 0.6f), TestCase("cone", 1, 28, 2.1f), TestCase("cliff", 1, 6, 0.8f), TestCase("bone", 26, 3, 0.7f), TestCase("grid", 8, 1, 0.4f), TestCase("caps", 12, 4, 0.7f), TestCase("stilt", 26, 8, 0.65f)]
     public void ARoadHasNoMoreStepsThanAreKnownAndNoBridgeEndsInTheAir(string kind, int world, int steps, float highest)
     {
         var s = new LandFirstStands(kind, world);
