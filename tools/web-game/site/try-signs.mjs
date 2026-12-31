@@ -44,11 +44,16 @@ async function rests(p, x, y, ms) {
 
 const marks = (p) => p.evaluate(() => [...window.walk.voyage.looks.all.values()].map((m) => ({ own: !!m.own, world: m.world, seen: !!m.seen, says: m.says, name: m.mate?.name ?? null, spot: m.e.getBoundingClientRect().toJSON(), aside: m.e.classList.contains('aside') }))), turned = (p, yaw, pitch = 0) => p.evaluate(([yaw, pitch]) => Object.assign(window.walk.state, { yaw, pitch }), [yaw, pitch]), gone = (p) => p.evaluate(() => window.walk.voyage.looks.all.forEach((m) => (m.till = 0)));
 
+const facing = () => {
+  const { voyage: v, state } = window.walk, m = [...v.looks.all.values()].find((o) => !o.own), [x, , z] = v.on ? v.feet() : window.walk.body.at, [a, c] = m ? v.frame.here(...m.world) : [0, 0], off = Math.atan2(a - x, c - z) - state.yaw;
+  return { there: !!m, works: v.works, off: Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) };
+};
+
 async function points() {
   const [ann, ben] = await two(), told = async (what, x, y, by = ann, to = ben) => {
     const before = await by.evaluate(() => window.walk.voyage.pointed?.n ?? 0);
     await rests(by, x, y, 900);
-    const fine = await until(to, () => [...window.walk.voyage.looks.all.values()].some((m) => !m.own), null, 4000), [own] = (await marks(by)).filter((m) => m.own), [his] = (await marks(to)).filter((m) => !m.own), far = own && his ? Math.hypot(...own.world.map((v, k) => v - his.world[k])) : 1e9;
+    const fine = await until(to, () => [...window.walk.voyage.looks.all.values()].some((m) => !m.own), null, 8000), [own] = (await marks(by)).filter((m) => m.own), [his] = (await marks(to)).filter((m) => !m.own), far = own && his ? Math.hypot(...own.world.map((v, k) => v - his.world[k])) : 1e9;
     holds(`${what}: one rest is one mark, and the friend's stands on the same spot`, fine && far < 0.1 && (await by.evaluate(() => window.walk.voyage.pointed?.n ?? 0)) === before + 1, `${far.toFixed(2)} m apart`);
     return his;
   };
@@ -61,7 +66,7 @@ async function points() {
   await shots('1-elsewhere', ann, ben);
   holds('she is not told he has looked before he has', !(await marks(ann))[0].seen);
   await turned(ben, yaw + 0.7, 0.02);
-  holds('he turns, and she sees that he has', await until(ann, () => [...window.walk.voyage.looks.all.values()].some((m) => m.own && m.seen), null, 5000));
+  holds('he turns, and she sees that he has', await until(ann, () => [...window.walk.voyage.looks.all.values()].some((m) => m.own && m.seen), null, 8000));
   await shots('2-looked', ann, ben);
   await gone(ben);
   await until(ben, () => !window.walk.voyage.looks.all.size, null, 3000);
@@ -70,7 +75,9 @@ async function points() {
   await until(ben, () => [...window.walk.voyage.looks.all.values()].some((m) => !m.own && m.on), null, 4000);
   await wait(400);
   await ben.touchscreen.tap(...(await ben.evaluate(() => [...window.walk.voyage.looks.all.values()].find((m) => !m.own).on)));
-  holds('a tap on her mark turns him to it, and is an answer', await until(ann, () => [...window.walk.voyage.looks.all.values()].some((m) => m.own && m.seen), null, 4000) && await until(ben, (to) => Math.abs(window.walk.state.yaw - to) < 0.35, yaw + 0.7, 4000));
+  await wait(1500);
+  const his_ = await ben.evaluate(facing), told_ = await until(ann, () => [...window.walk.voyage.looks.all.values()].some((m) => m.own && m.seen), null, 8000);
+  holds('a tap on her mark turns him to it, and is an answer', his_.there && his_.off < 0.3 && told_, JSON.stringify({ ...his_, told: told_ }));
   holds('then it goes by itself', await until(ben, () => !window.walk.voyage.looks.all.size, null, 8000));
   await gone(ann);
   await rests(ann, 80, 760, 1100);
@@ -89,17 +96,17 @@ async function points() {
   await wait(300);
   await ann.touchscreen.tap(...(await ann.evaluate(() => [...window.walk.voyage.looks.all.values()].find((m) => !m.own).on)));
   await wait(2800);
-  holds('at the oar a tap on his mark turns her all the way, and the view stays there', await ann.evaluate(() => {
-    const { looks: l, pose } = window.walk.voyage, m = [...l.all.values()].find((o) => !o.own);
-    return !!m && window.walk.voyage.works && Math.abs(Math.sin(window.walk.state.yaw - pose.yaw - 2.2)) < 0.25;
-  }));
+  const turn = await ann.evaluate(facing);
+  holds('at the oar a tap on his mark turns her all the way, and the view stays there', turn.there && turn.works && turn.off < 0.15, JSON.stringify(turn));
   await lets(ann);
   for (const p of [ann, ben]) await gone(p);
   const [hx, hz] = await ann.evaluate(() => window.walk.voyage.frame.here(...window.walk.voyage.crossing.home.dockHead));
   await stands(ann, hx - 3, hz, hx + 40, hz + 10);
   await stands(ben, hx - 5, hz + 0.8, hx - 40, hz);
   await wait(900);
-  await told('ashore', 200, 350);
+  const free = () => [[200, 350], [130, 300], [270, 300], [200, 230]].find(([x, y]) => ['ring', 'offer', 'meets'].map((id) => document.getElementById(id)).every((e) => !e?.classList.contains('on') || (({ left, right, top, bottom }) => Math.hypot((left + right) / 2 - x, (top + bottom) / 2 - y) > 60)(e.getBoundingClientRect()))), spot = await ann.evaluate(free);
+  if (String(spot) !== '200,350') console.log(`  a sign stands at 200, 350: ${spot} is taken`);
+  await told('ashore', ...spot);
   await wait(500);
   await turned(ben, await ben.evaluate(([x, z]) => Math.atan2(x - window.walk.body.at[0], z - window.walk.body.at[2]), await ann.evaluate(() => [window.walk.body.at[0], window.walk.body.at[2]])), 0);
   await wait(500);

@@ -40,7 +40,7 @@ export class Looks {
   presses(id, x, y) {
     const { voyage: v } = this;
     if (!v.here?.drawn?.basis || v.page.state.wakes || v.climb || v.morning?.carries || Ring.near(x, y) || (v.minds?.markFor && Math.hypot(v.minds.markFor.at[0] - x, v.minds.markFor.at[1] - y) < 50)) return;
-    this.press = this.press ? this.press : { id, x, y, from: this.clock, holds: holdsFor(x, y, innerWidth, innerHeight, walkingSide(x)), done: false };
+    this.press = this.press ? this.press : { id, x, y, from: performance.now() / 1000, holds: holdsFor(x, y, innerWidth, innerHeight, walkingSide(x)), done: false };
   }
 
   moves(id, x, y) {
@@ -55,11 +55,12 @@ export class Looks {
     const was = this.press;
     if (was?.id !== id) return false;
     this.press = null;
+    if (!was.done && was.holds && performance.now() / 1000 - was.from >= was.holds) was.done = this.voyage.pointsTo(was.x, was.y);
     return was.done;
   }
 
   step() {
-    const { press: p, ring } = this, held = p && !p.done && p.holds ? this.clock - p.from : 0, much = Math.max(0, Math.min(1, (held - Begins) / ((p?.holds ?? 1) - Begins)));
+    const { press: p, ring } = this, held = p && !p.done && p.holds ? performance.now() / 1000 - p.from : 0, much = Math.max(0, Math.min(1, (held - Begins) / ((p?.holds ?? 1) - Begins)));
     ring.classList.toggle('on', much > 0);
     if (much > 0) {
       ring.style.transform = `translate(${p.x}px, ${p.y}px)`;
@@ -75,16 +76,14 @@ export class Looks {
   tapped(x, y) {
     const m = [...this.all.values()].find((o) => !o.own && o.on && Math.hypot(o.on[0] - x, o.on[1] - y) < 40);
     if (!m) return false;
-    m.turns = 2.5;
-    Object.assign(m, { till: this.clock + Answered, holds: true });
+    Object.assign(m, { till: this.clock + Answered, turns: true });
     return true;
   }
 
   turnsTo(m, at) {
-    const { voyage: v } = this, { state } = v.page;
-    m.turns -= v.real;
-    const [x, , z] = v.on ? v.feet() : v.page.body().at;
-    if (state.look || Math.abs(around(Math.atan2(at[0] - x, at[2] - z) - state.yaw)) < 0.03) return void (m.turns = 0);
+    const { voyage: v } = this, { state } = v.page, [x, , z] = v.on ? v.feet() : v.page.body().at;
+    if (state.look || (!v.works && (v.ownWay || Math.abs(around(Math.atan2(at[0] - x, at[2] - z) - state.yaw)) < 0.03))) return void (m.turns = false);
+    v.lookedAt = this.clock;
     v.facesBy(at[0], at[2], 6);
   }
 
@@ -121,8 +120,7 @@ export class Looks {
         continue;
       }
       const [x, z] = v.frame.here(m.world[0], m.world[1]), at = [x, m.world[2], z], { eye, f } = basis, to = at.map((a, k) => a - eye[k]), l = Math.hypot(...to) || 1, ahead = to.reduce((s, a, k) => s + (a / l) * f[k], 0);
-      if (m.holds) v.lookedAt = this.clock;
-      if (m.turns > 0) this.turnsTo(m, at);
+      if (m.turns) this.turnsTo(m, at);
       m.looked = ahead > 0.96 ? m.looked + v.real : 0;
       if (!m.own && !m.seen && m.looked > Looked) this.isSeen(m);
       if (m.own && !m.seen) this.wasSeen(m);
