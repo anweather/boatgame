@@ -25,7 +25,7 @@ public readonly struct CliffStone
 
 public static class CliffStones
 {
-    public const float Square = 3.4f, Small = 0.68f, Room = 1.1f, Solid = 0.45f, Out = 20f, Inside = 0.07f, Buried = 0.95f, Bedded = 0.13f, Lattice = 0.5f, Step = 0.7f, Sinks = 0.09f, SinksSmall = 0.04f, SinksInLayers = 0.18f, HalfSunk = 0.85f, LiesFlat = 0.8f, Between = 0.3f, BetweenColumns = 0.36f, BetweenSmall = 0.18f, NoBed = 100f, MostSlope = 1.1f;
+    public const float Square = 3.4f, Small = 0.68f, Room = 1.1f, Solid = 0.45f, Out = 20f, Inside = 0.07f, Buried = 0.95f, Bedded = 0.13f, Lattice = 0.5f, Step = 0.7f, Sinks = 0.09f, SinksSmall = 0.04f, SinksInLayers = 0.18f, HalfSunk = 0.6f, LiesFlat = 0.84f, Between = 0.3f, BetweenColumns = 0.36f, BetweenSmall = 0.18f, NoBed = 100f, MostSlope = 1.1f;
     const int Tries = 8, MostGravel = 85;
     public const int PlainFrom = Shapes + Drums;
     const int Salt = 16650, Shapes = 14, Drums = 4, Plain = 8, PlainCuts = 2;
@@ -237,9 +237,9 @@ public static class CliffStones
         if (!fan && (small || ground > (from != null ? 5f : 0.6f) || ground < -3f)) return false;
         if (of.Wall(x, z)) return false;
         float outward = fan ? 1f - Mathf.Clamp01(over / 5f) : 1f;
-        if (U(3) > (small ? 0.95f : fan ? 0.38f + 0.45f * outward : from != null ? 0.34f : 0.22f)) return false;
+        if (U(3) > (small ? 0.95f : fan ? (of.Faced ? 0.6f : 0.38f) + 0.45f * outward : from != null ? 0.34f : 0.22f)) return false;
         float big = U(4);
-        size = small ? 0.12f + 0.34f * big * big : of.Faced ? 0.42f + (0.7f + 2.3f * outward) * big * big * big * big : 0.45f + (0.5f + 1.75f * outward) * big * big;
+        size = small ? 0.12f + 0.34f * big * big : of.Faced ? 0.42f + (0.9f + 2.3f * outward) * big * big * big : 0.45f + (0.5f + 1.75f * outward) * big * big;
         at = new Vector3(x, Mathf.Max(ground, heap) + 0.1f * size, z);
         return true;
     }

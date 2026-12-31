@@ -162,6 +162,45 @@ public sealed class CityRockTests
         Assert.That(stands, Is.Zero, "stones on a way or in a house");
     }
 
+    const float Tooth = 0.45f, TeethMost = 0.01f;
+    const int ChunksLooked = 60;
+
+    static (int teeth, int points) Teeth(BrokenCliffs cliffs, CliffKey key)
+    {
+        var skin = BrokenSkin.Made(cliffs, key.Cell, key.x, key.y, key.z, false);
+        var round = new HashSet<int>[skin.at.Count];
+        for (int k = 0; k < skin.tris.Count; k++)
+        {
+            int a = skin.tris[k], b = skin.tris[k - k % 3 + (k + 1) % 3];
+            (round[a] ??= new HashSet<int>()).Add(b);
+            (round[b] ??= new HashSet<int>()).Add(a);
+        }
+        var ends = new HashSet<int>(CliffPiece.Open(skin.tris.ToArray()).Keys.SelectMany(e => new[] { e.Item1, e.Item2 }));
+        int teeth = 0;
+        for (int v = 0; v < round.Length; v++)
+            if (round[v] is { } some && !ends.Contains(v) && (some.Aggregate(Vector3.zero, (sum, o) => sum + skin.at[o]) / some.Count - skin.at[v]).magnitude > Tooth * key.Cell) teeth++;
+        return (teeth, round.Count(r => r != null));
+    }
+
+    [Test]
+    public void NoTeethStandInTheHollows()
+    {
+        var (plan, _) = City(1);
+        var island = Raised(plan, 1);
+        var cliffs = ((IslandCliffs)island.Of<BrokenCliffsStep.Made>().rock).cliffs;
+        var near = BrokenSkin.Chunks(cliffs, CliffKey.CellOf(CliffKey.Near));
+        int teeth = 0, points = 0;
+        for (int k = 0; k < ChunksLooked; k++)
+        {
+            var (x, y, z) = near[(int)((long)k * near.Count / ChunksLooked)];
+            var some = Teeth(cliffs, new CliffKey(CliffKey.Near, x, y, z));
+            (teeth, points) = (teeth + some.teeth, points + some.points);
+        }
+        TestContext.Out.WriteLine($"{teeth} teeth among {points} points of {ChunksLooked} chunks");
+        Assert.That(points, Is.GreaterThan(10000));
+        Assert.That(teeth, Is.LessThan(TeethMost * points));
+    }
+
     [Test]
     public void WithoutTheSwitchTheFaceIsPlainGround()
     {

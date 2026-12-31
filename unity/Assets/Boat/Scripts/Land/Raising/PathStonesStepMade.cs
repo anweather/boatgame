@@ -43,16 +43,19 @@ public sealed partial class PathStonesStep : RaisingStep
         if (fine != null)
         {
             stones ??= new PathStones();
-            if (island.plan.made is not (RiverGround or BrookGround)) fine.Bank(stones);
+            if (island.plan.made is not (RiverGround or BrookGround)) fine.Bank(stones, Gone(island));
         }
         var g = island.Of<Made>();
         g.pieces = stones == null || stones.verts.Count == 0 ? null : Cut(stones);
     }
 
+    static System.Func<Vector2, bool> Gone(RaisedIsland island) => island.Of<BrokenCliffsStep.Made>().rock is IslandCliffs { cliffs: { Faced: true } } rock ? p => rock.InHole(p.x, p.y) : null;
+
     static System.Func<Vector2, float> GroundOf(RaisedIsland island)
     {
         var (fine, heights, n, step, half) = (island.fine, island.heights, island.n, island.step, island.plan.half);
-        return local => fine != null && fine.HeightAt(local, out float h) ? h : IslandRocks.GroundAt(heights, n, step, half, local);
+        var gone = Gone(island);
+        return local => gone != null && gone(local) ? float.NaN : fine != null && fine.HeightAt(local, out float h) ? h : IslandRocks.GroundAt(heights, n, step, half, local);
     }
 
     public static void Whole(RaisedIsland island)

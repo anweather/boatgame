@@ -87,7 +87,7 @@ public sealed partial class BrokenSkin
     readonly List<bool> sides = new();
     float[] ground, heaped;
     KeptHere[] spares;
-    bool[] solid;
+    bool[] solid, seams;
     readonly Dictionary<int, int> crossed = new();
     readonly List<(Vector3 at, Vector3 n, StoneFace face)> crossings = new();
 
@@ -97,6 +97,7 @@ public sealed partial class BrokenSkin
     {
         public readonly float[] ground = new float[S * S], heaped = new float[S * S];
         public readonly KeptHere[] spares = new KeptHere[S * S];
+        public readonly bool[] seams = new bool[S * S];
         public readonly bool[] solid = new bool[S * S * S], raw = new bool[W * W * W];
         public readonly int[] index = new int[S * S * S];
     }
@@ -122,10 +123,15 @@ public sealed partial class BrokenSkin
     {
         (originX, originY, originZ) = (ox, oy, oz);
         var bench = mine ??= new Bench();
-        (ground, heaped, spares, solid) = (bench.ground, bench.heaped, bench.spares, bench.solid);
+        (ground, heaped, spares, seams, solid) = (bench.ground, bench.heaped, bench.spares, bench.seams, bench.solid);
         Array.Clear(solid, 0, solid.Length);
         if (of.Faced)
-            for (int c = 0; c < S * S; c++) spares[c] = of.Spare((ox + c % S) * cell, (oz + c / S) * cell);
+            for (int c = 0; c < S * S; c++)
+            {
+                float px = (ox + c % S) * cell, pz = (oz + c / S) * cell;
+                spares[c] = of.Spare(px, pz);
+                seams[c] = !of.InHole(px, pz) || BesideTheEdge(new Vector3(px, 0f, pz));
+            }
         if (!Stones(ox, oy, oz)) return;
         for (int z = 0; z < S; z++)
             for (int x = 0; x < S; x++)
@@ -178,10 +184,10 @@ public sealed partial class BrokenSkin
                             count++;
                         }
                     bool side = x == 0 || y == 0 || z == 0 || x == S - 2 || y == S - 2 || z == S - 2;
-                    var met = OnTheRim(hits, count, corner, Meet(hits, slopes, count, corner, cell), out bool rim);
+                    var met = OnTheRim(hits, count, corner, side && of.Faced && cell <= 1f && !Seam(x, z) ? Middle(hits, count) : Meet(hits, slopes, count, corner, cell), out bool rim);
                     if (!rim && cell <= 1f)
                     {
-                        if (sum < 4 && !Soft) met -= Bitten(met, slopes, count) * (of.layers?.page.masses is { eaten: > 0f } ? BiteInBeds : 1f);
+                        if (sum < 4 && !Soft && !(side && of.Faced && !Seam(x, z))) met -= Bitten(met, slopes, count) * (of.layers?.page.masses is { eaten: > 0f } ? BiteInBeds : 1f);
                         if (Bares(met, corner, stands, out var covers) && !Thick(ox + x, oy + y, oz + z, stands)) met = covers;
                     }
                     index[me] = Point(new Vector3(Snap(met.x), Snap(met.y), Snap(met.z)), side, rim, !about);
