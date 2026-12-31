@@ -8,6 +8,7 @@ import { dipFindings } from '../lib/dips.mjs';
 import { farFindings, bendFindings, unbentFindings, screenFindings, twiceFindings, MostFarPixelReads } from './rules/far.mjs';
 import { readRows, layerOf } from './rules/layers.mjs';
 import { shadowCasterFindings } from './rules/shadowcasters.mjs';
+import { wordsTwiceFindings } from './rules/wordstwice.mjs';
 import { blanked, scanned } from './rules/csharp.mjs';
 import { reachFindings } from './rules/modules.mjs';
 import { sealedFindings, cutFindings, pieceFindings } from './rules/assemblies.mjs';
@@ -413,6 +414,7 @@ function main() {
   console.log(`the fog colour read outside Air.hlsl: ${far.reads} lines`);
   const casters = shadowCasterFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')));
   errors.push(...casters.errors);
+  errors.push(...wordsTwiceFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/'))));
   console.log(`the game's own shadow passes, each casting for a point light too (X42): ${casters.passes}`);
   const bend = bendFindings([...texts].filter(([p]) => p.startsWith('unity/Assets/Boat/')));
   errors.push(...bend.errors);
