@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T06:44:51-07:00",
+ "at": "2026-12-31T06:55:24-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -84,6 +84,18 @@
  },
  "log": [
   {
+   "title": "Cliffs without organ pipes",
+   "line": "For build six",
+   "at": "2026-12-31T06:21:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/stack/no-columns-on-five/docs/research/looks/no-columns-joined"
+  },
+  {
+   "title": "Evening sea from the mast",
+   "line": "For build six",
+   "at": "2026-12-31T06:52:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/look/sea-from-high/docs/research/looks/sea-from-high"
+  },
+  {
    "title": "Boulders look like stone",
    "line": "For build six",
    "at": "2026-12-31T05:58:00-07:00",
@@ -142,18 +154,6 @@
    "line": "In build five",
    "at": "2026-12-31T03:08:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/perf/saved-game-start/docs/research/speed/saved-game-start"
-  },
-  {
-   "title": "Far rocks keep their shape",
-   "line": "In build five",
-   "at": "2026-12-31T03:08:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/look/far-rocks-match/docs/research/looks/far-rocks-match"
-  },
-  {
-   "title": "Rar comes along in web game",
-   "line": "Works by rules",
-   "at": "2026-12-31T02:14:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-minds/docs/work/reviews/web-game/minds"
   }
  ]
 }
