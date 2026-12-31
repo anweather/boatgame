@@ -3198,6 +3198,7 @@
     <GameModuleFile Include="$(Game)City/Game/Peak/RopeSpeaks.cs"                         Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PeopleCarried.cs"                           Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PeopleReady.cs"                             Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/CrowdBakesKept.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PlaceWords.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PotAboard.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PotTold.cs"                                 Module="city" />

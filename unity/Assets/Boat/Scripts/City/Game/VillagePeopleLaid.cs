@@ -119,8 +119,7 @@ public partial class VillagePeople
             if (!had.ContainsKey(p.row.model)) due[p.row.model] = p.frame;
         if (due.Count == 0) return had;
         var models = new List<string>(due.Keys);
-        var made = new CrowdBake[models.Count];
-        LowWork.For(0, made.Length, k => made[k] = new CrowdBake(due[models[k]], new PersonActing(moves), acts));
+        var made = CrowdBakesKept.Of(models.ConvertAll(m => due[m]), moves, acts);
         var all = new Dictionary<string, CrowdBake>(had);
         for (int k = 0; k < made.Length; k++) all[models[k]] = made[k];
         return all;
