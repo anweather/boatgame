@@ -24,6 +24,7 @@ public struct BeastCrew
     public int who;
     public Vector3 feet, hand;
     public bool known, holds;
+    public float pace;
 }
 
 public class Beasts

@@ -42,8 +42,9 @@ public static class Costs
         source.In(seed, placed.i, placed.j, into);
         var island = new RaisedIsland(into[0], seed);
         foreach (var step in RaisingStep.ByMake) step.Make(island);
+        MadeWhole.Fill(island);
         Stands.Sheet = cut ? IslandLeaves.Of(placed.recipe.biome.id) : null;
-        var ground = (MadeGround)into[0].made;
+        var ground = HomesLand.Under(into[0].made);
         var growth = IslandGrowth.For(ground.shape, source.SitesOf(seed, key), seed, GroundLayers.WeatherFrom(seed), ground);
         var stands = Stands.Today(island);
         var eyes = new Eyes(into[0], growth, island, stands, new Vector3(-1f, 0f, 0f));

@@ -1,4 +1,11 @@
-// A river's fall torn (-torn-falls, 597, 612, 620, 629, 631; its shape is LandPlan/Rivers/TornFall's, one sheet that knows how much water hangs at each place), for RiverWater.shader with _RIVER_TORN: by the size of the fall (TornFall.Great, told by each corner) a small one is ropes (TornRopes) and a wide or high one lumps, lace and drops in curtains round a dense one (TornCurtain), between them one goes over into the other. The ropes: glass over the lip, then ropes of water that lean over and under each other, two rows of them, each rope where the water that left the lip at that moment was sent, so its bends fall with it; torn into lumps, lace and drops by one small picture (TornPicture), sooner in a great fall than in a small one. Two sets of lumps ride down, each for half a life, so nothing is pulled long. Clear where it is whole, white where air is in it, amber where it is thick with peat; and soft puffs of mist turned to the eye where it strikes. How much of a dot is covered is asked first, and a gap asks for no light. A number that varies slowly is taken from the picture's red or green and stretched: its two leans are flat once blurred.
+// A river's fall torn (-torn-falls, 597, 612, 620, 629, 631; its shape is LandPlan/Rivers/TornFall's, one sheet that knows how much water hangs at each
+// place), for RiverWater.shader with _RIVER_TORN: by the size of the fall (TornFall.Great, told by each corner) a small one is ropes (TornRopes) and a
+// wide or high one lumps, lace and drops in curtains round a dense one (TornCurtain), between them one goes over into the other. The ropes: glass over
+// the lip, then ropes of water that lean over and under each other, two rows of them, each rope where the water that left the lip at that moment was
+// sent, so its bends fall with it; torn into lumps, lace and drops by one small picture (TornPicture), sooner in a great fall than in a small one. Two
+// sets of lumps ride down, each for half a life, so nothing is pulled long. Clear where it is whole, white where air is in it, amber where it is thick
+// with peat; and soft puffs of mist turned to the eye where it strikes. How much of a dot is covered is asked first, and a gap asks for no light. A
+// number that varies slowly is taken from the picture's red or green and stretched: its two leans are flat once blurred.
 #ifndef BOAT_TORN_FALL
 #define BOAT_TORN_FALL
 
@@ -72,9 +79,12 @@ half4 TornSplash(Varyings i, half3 sky, half3 sunlight)
     [branch] if (amount < 0.03) return 0.0;
     float thrown = sqrt(19.62 * high), lives = thrown / 9.81, turn = _RiverClock / lives + x * 0.37, first = frac(turn), second = frac(turn + 0.5), a = first * lives, b = second * lives;
     float2 from = frac(float2(floor(turn), floor(turn + 0.5) + 0.37) * 0.7548777);
-    half4 dropsA = SAMPLE_TEXTURE2D(_TornPicture, sampler_TornPicture, float2(x * 1.3 + from.x, (up - thrown * a + 4.905 * a * a) * 1.1)), dropsB = SAMPLE_TEXTURE2D(_TornPicture, sampler_TornPicture, float2(x * 1.3 + from.y, (up - thrown * b + 4.905 * b * b) * 1.1));
+    half4 dropsA = SAMPLE_TEXTURE2D(_TornPicture, sampler_TornPicture, float2(x * 1.3 + from.x, (up - thrown * a + 4.905 * a * a) * 1.1));
+    half4 dropsB = SAMPLE_TEXTURE2D(_TornPicture, sampler_TornPicture, float2(x * 1.3 + from.y, (up - thrown * b + 4.905 * b * b) * 1.1));
     float shareA = 1.0 - abs(2.0 * first - 1.0), lumps = max(dropsA.r * saturate(shareA * 1.6), dropsB.r * saturate(1.6 - shareA * 1.6));
-    float covers = smoothstep(1.0 - amount, 1.12 - 0.8 * amount, lumps) * lerp(0.95, 0.7, share) * (1.0 - 0.35 * great), slow = SAMPLE_TEXTURE2D_LOD(_TornPicture, sampler_TornPicture, float2(x * 0.21, up * 0.17 - _RiverClock * 0.21), 4.0).r, haze = saturate(under * 1.4) * thins * lerp(thins, 1.0, great) * saturate(up * 9.0) * saturate(lerp(slow * 2.2 - 0.45, slow * 1.5 + 0.5 * lumps - 0.3, great));
+    float covers = smoothstep(1.0 - amount, 1.12 - 0.8 * amount, lumps) * lerp(0.95, 0.7, share) * (1.0 - 0.35 * great);
+    float slow = SAMPLE_TEXTURE2D_LOD(_TornPicture, sampler_TornPicture, float2(x * 0.21, up * 0.17 - _RiverClock * 0.21), 4.0).r;
+    float haze = saturate(under * 1.4) * thins * lerp(thins, 1.0, great) * saturate(up * 9.0) * saturate(lerp(slow * 2.2 - 0.45, slow * 1.5 + 0.5 * lumps - 0.3, great));
     covers = 1.0 - (1.0 - covers) * (1.0 - lerp(0.72, 0.9, great) * haze);
     return half4((0.55 + 0.5 * lumps) * lerp(half3(0.96, 0.95, 0.92), half3(0.96, 0.9, 0.76), i.run.w - 4.0) * (sky * 0.85 + sunlight * 0.4) * covers, covers);
 }
@@ -84,7 +94,11 @@ struct TornBody { float4 holds, tears, looks, grain; float2 fine; };
 TornBody TornRopes(float x, float since, float down, float high, float narrow, float edge, float hangs, float thicker, float2 stirs, float low, float broad, float away)
 {
     TornBody m;
-    float cell = TornCell(high), hung = max(hangs * (1.0 + 0.3 * stirs.x * low) + thicker * stirs.y * (0.1 + 0.55 * low), 0.0), torn = saturate(down * 0.36 + 0.35 * stirs.y - 0.05), film = 0.9 - down - 0.7 * stirs.y, second = saturate(3.0 - away * 0.28);
+    float cell = TornCell(high);
+    float hung = max(hangs * (1.0 + 0.3 * stirs.x * low) + thicker * stirs.y * (0.1 + 0.55 * low), 0.0);
+    float torn = saturate(down * 0.36 + 0.35 * stirs.y - 0.05);
+    float film = 0.9 - down - 0.7 * stirs.y;
+    float second = saturate(3.0 - away * 0.28);
     [branch] if (narrow > 0.0)
     {
         torn = lerp(torn, saturate(down * 0.42 + 0.15 * stirs.y - 0.14), narrow);
@@ -98,11 +112,21 @@ TornBody TornRopes(float x, float since, float down, float high, float narrow, f
     one.x *= swells;
     two.x *= swells;
     [branch] if (narrow > 0.0) one.x += narrow * (one.z - 0.5) * 0.34 * since / one.y;
-    float over = saturate(1.0 - one.x * one.x), under = saturate(1.0 - two.x * two.x) * second, hidden = two.y * under * second, front = one.y * over - hidden, halo = saturate(1.4 - 0.55 * min(abs(one.x), abs(two.x))), rope = max(over, under), lies = saturate(film);
+    float over = saturate(1.0 - one.x * one.x);
+    float under = saturate(1.0 - two.x * two.x) * second;
+    float hidden = two.y * under * second;
+    float front = one.y * over - hidden;
+    float halo = saturate(1.4 - 0.55 * min(abs(one.x), abs(two.x)));
+    float rope = max(over, under);
+    float lies = saturate(film);
     float full = saturate(hung * 1.5), soft = saturate(stirs.x * 1.6 + 0.6 * low + 0.35 * torn - 0.3) * (1.0 - 0.75 * saturate(hung - 0.5));
     m.holds = float4(hung, max(0.3 * hung + rope, hung * lies * lies * (3.0 - 2.0 * lies)) - 0.42 - 0.08 * torn, halo * full * torn, full * torn * halo * halo);
     m.tears = float4((0.225 + 1.025 * torn) * (1.0 + 0.5 * soft), 0.05 + 0.14 * torn + 0.2 * saturate(broad * 5.0) + 0.22 * soft, torn, 1.3 * soft);
-    m.looks = float4(rope, 0.9 * saturate(rope * 3.0) * clamp(front > 0.0 ? one.x : two.x, -1.2, 1.2), (1.0 - 0.45 * saturate(min(hidden * 14.0, 1.0 - abs(front) * 30.0))) * (1.0 - saturate(hung * 1.4 - 0.6) * (0.45 - 0.55 * rope)), 0.3);
+    m.looks = float4(
+        rope,
+        0.9 * saturate(rope * 3.0) * clamp(front > 0.0 ? one.x : two.x, -1.2, 1.2),
+        (1.0 - 0.45 * saturate(min(hidden * 14.0, 1.0 - abs(front) * 30.0))) * (1.0 - saturate(hung * 1.4 - 0.6) * (0.45 - 0.55 * rope)),
+        0.3);
     m.grain = float4(0.75, 0.5, 1.0, 1.2);
     m.fine = float2(saturate(2.5 - 0.25 * away), TornSmall);
     return m;
@@ -113,10 +137,19 @@ TornBody TornCurtain(float x, float since, float down, float edge, float hangs, 
     TornBody m;
     half4 clot = SAMPLE_TEXTURE2D_LOD(_TornPicture, sampler_TornPicture, float2(x * 0.31 + stirs.y * 0.05, (_RiverClock - since) * 1.55 + x * 0.05 + 0.4), 1.9);
     float fallen = smoothstep(0.0, 0.7, down + 0.5 * stirs.y), frays = abs(thicker) * fallen;
-    float thrown = max(hangs + thicker * fallen * (stirs.y * (0.16 + 0.4 * low) + (clot.r - 0.5) * (0.5 + 0.5 * low) + (clot.b - 0.5) * 1.8), 0.0), hung = thrown * lerp(1.0, 0.45 + 0.9 * clot.r + 0.5 * stirs.x, fallen * 0.85) * smoothstep(-0.4, 0.35, edge + 0.4 * (clot.r - 0.5));
+    float thrown = max(hangs + thicker * fallen * (stirs.y * (0.16 + 0.4 * low) + (clot.r - 0.5) * (0.5 + 0.5 * low) + (clot.b - 0.5) * 1.8), 0.0);
+    float hung = thrown * lerp(1.0, 0.45 + 0.9 * clot.r + 0.5 * stirs.x, fallen * 0.85) * smoothstep(-0.4, 0.35, edge + 0.4 * (clot.r - 0.5));
     float dense = saturate((0.55 * hung + 0.45 * thrown - 0.6) * 2.0), soft = saturate(stirs.y * 1.4 + 0.5 * low - 0.2 + 0.6 * dense);
-    m.holds = float4(thrown, hung * 0.95 + 0.95 * dense - 0.56 + 0.8 * saturate(hangs * 2.2 - 0.2) * smoothstep(1.5, 0.1, down + 0.5 * stirs.y), saturate(0.25 + 1.3 * hung + 0.25 * frays) * saturate(hung * 14.0) * fallen, saturate(1.6 * thrown * hung * (0.6 + 0.6 * low) - 0.06 + 0.45 * low * saturate(thrown * 3.0 - 0.3) * clot.r * smoothstep(-0.1, 0.8, edge)) * fallen);
-    m.tears = float4(1.0 + 0.35 * min(frays, 1.0) - 0.45 * dense, 0.16 + 0.12 * dense + 0.15 * saturate(broad * 5.0) + 0.22 * soft, saturate(down * 1.3 + 0.6 * stirs.y + 0.3 * (thrown - 0.6)), 1.2 * soft - 0.55 + 0.6 * low);
+    m.holds = float4(
+        thrown,
+        hung * 0.95 + 0.95 * dense - 0.56 + 0.8 * saturate(hangs * 2.2 - 0.2) * smoothstep(1.5, 0.1, down + 0.5 * stirs.y),
+        saturate(0.25 + 1.3 * hung + 0.25 * frays) * saturate(hung * 14.0) * fallen,
+        saturate(1.6 * thrown * hung * (0.6 + 0.6 * low) - 0.06 + 0.45 * low * saturate(thrown * 3.0 - 0.3) * clot.r * smoothstep(-0.1, 0.8, edge)) * fallen);
+    m.tears = float4(
+        1.0 + 0.35 * min(frays, 1.0) - 0.45 * dense,
+        0.16 + 0.12 * dense + 0.15 * saturate(broad * 5.0) + 0.22 * soft,
+        saturate(down * 1.3 + 0.6 * stirs.y + 0.3 * (thrown - 0.6)),
+        1.2 * soft - 0.55 + 0.6 * low);
     m.looks = float4(dense, (clot.b - 0.5) * 2.2 * dense, lerp(1.0, 0.34 + 0.9 * clot.r + 0.34 * saturate(0.5 + stirs.x), max(dense, 0.35)), 0.8);
     m.grain = float4(0.95 - 0.3 * low, 0.62, 0.35 + 0.35 * low, 0.0);
     m.fine = float2(smoothstep(26.0, 14.0, away), TornSmall * (1.15 + 0.65 * smoothstep(9.0, 4.0, away)));

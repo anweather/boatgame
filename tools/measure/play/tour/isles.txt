@@ -1,0 +1,5 @@
+fly on
+hour 12
+under fair
+isles 4
+say done

@@ -7,7 +7,7 @@ public sealed partial class TownHandsInWorld
 {
     const string Crew = "the crew";
     static readonly TownDeeds deeds = new();
-    ILandCrew hands;
+    IHere hands;
     bool asks;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -104,7 +104,7 @@ public sealed partial class TownHandsInWorld
         return null;
     }
 
-    void InHands(ILandCrew s)
+    void InHands(IHere s)
     {
         hands = s;
         if (deeds.Becomes(Shared.Me))
@@ -132,7 +132,7 @@ public sealed partial class TownHandsInWorld
         }
     }
 
-    void Take(ILandCrew s, int good, int hand)
+    void Take(IHere s, int good, int hand)
     {
         var at = goods[good].localPosition;
         bool seen = town.folk[laid.Hour].Any(f => !f.Walks && TownGoodsTaken.Sees(at, f.who.at, f.who.turn));
@@ -140,7 +140,7 @@ public sealed partial class TownHandsInWorld
         s.Laden[hand] = held[hand] == good;
     }
 
-    void Carried(ILandCrew s, int good, in TownDone d)
+    void Carried(IHere s, int good, in TownDone d)
     {
         int hand = d.Hand;
         var palm = s.Palm(hand, out var facing);

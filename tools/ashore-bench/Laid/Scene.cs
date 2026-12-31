@@ -229,8 +229,10 @@ public static class Scene
         var grown = GrownGroundLook.Of(plan);
         Global("_GrownLook", grown.x, grown.y, grown.z, grown.w);
         Global("_MadeLook", plan.made != null ? 1f : 0f);
-        var leaf = LeafLight.Shown(view.leaf, view.sunUp);
+        var leaf = LeafLight.Shown(view.leaf, view.sunUp, WoodsAtDusk.On);
         Global("_LeafLight", leaf.x, leaf.y, leaf.z, leaf.w);
+        var dusk = LeafLight.Dusked(view.leaf, view.sunUp, WoodsAtDusk.On);
+        Global("_LeafDusk", dusk.x, dusk.y, dusk.z, dusk.w);
         var sway = SwayPlan.At(view.clock, view.wind);
         Global("_SwayBend", sway.Bend.x, sway.Bend.y, sway.Bend.z, 0f);
         Global("_SwayFlap", sway.Flap.x, sway.Flap.y, 0f, 0f);
@@ -287,6 +289,7 @@ public static class Scene
             var drawn = new List<string>();
             var triangles = new float[3];
             float dots = 0f, each = 1080f / (2f * Mathf.Tan(view.fov * 0.5f * Mathf.Deg2Rad));
+            var played = new Played();
             var byKind = new Dictionary<string, float[]>();
             for (int s = 0; s < stands.Count; s++)
             {
@@ -316,6 +319,7 @@ public static class Scene
                     lists[l].Add(place);
                     int band = away < 30f ? 0 : away < 300f ? 1 : 2;
                     triangles[band] += stand.levels[l].shape.Tris;
+                    played.Add(stand, l, away, new Vector3(m.m01, m.m11, m.m21).magnitude);
                     if (away > 1f && size > 0f) dots += 0.5f * AreaOf(stand.levels[l].shape) * big / size * big / size * each * each / (away * away);
                     string kindOf = stand.name.Split(' ')[0];
                     if (!byKind.TryGetValue(kindOf, out var sums)) byKind[kindOf] = sums = new float[3];
@@ -341,7 +345,7 @@ public static class Scene
             Bytes.Write(Path.Combine(folder, id + "-grass-tris.bin"), patch.tris);
             int sea = Sea(folder, id, island, eye);
             int ashore = animals?.Write(folder, id, eye, at) ?? 0;
-            seen.Add($"{{\"name\":\"{(view.film > 1 ? $"{name}{seen.Count / view.film}-{frame:000}" : asked.Count(x => x == name) > 1 ? name + seen.Count : name)}\",\"id\":\"{id}\",\"far\":{(far ? "true" : "false")},\"bare\":{(bare ? "true" : "false")},\"left\":{left.ToString("0.000", Inv)},\"eye\":{N(eye.x, eye.y, eye.z)},\"at\":{N(at.x, at.y, at.z)},\"gorge\":{gorge?.Before(eye) ?? "[]"},\"grass\":{patch.tris.Length},\"sea\":{sea},\"ashore\":{ashore},\"beasts\":{beasts?.Write(id) ?? "[]"},\"said\":\"{animals?.said}\",\"triangles\":{N(triangles)},{film?.Fields(folder, id, seen.Count, eye)}\"dear\":{{{string.Join(",", byKind.OrderByDescending(x => x.Value.Sum()).Take(9).Select(x => $"\"{x.Key}\":{N(x.Value)}"))}}},\"draws\":{drawn.Count},\"dots\":{dots.ToString("0", Inv)},\"drawn\":[{string.Join(",", drawn)}]}}");
+            seen.Add($"{{\"name\":\"{(view.film > 1 ? $"{name}{seen.Count / view.film}-{frame:000}" : asked.Count(x => x == name) > 1 ? name + seen.Count : name)}\",\"id\":\"{id}\",\"far\":{(far ? "true" : "false")},\"bare\":{(bare ? "true" : "false")},\"left\":{left.ToString("0.000", Inv)},\"eye\":{N(eye.x, eye.y, eye.z)},\"at\":{N(at.x, at.y, at.z)},\"gorge\":{gorge?.Before(eye) ?? "[]"},\"played\":{played.Json()},\"grass\":{patch.tris.Length},\"sea\":{sea},\"ashore\":{ashore},\"beasts\":{beasts?.Write(id) ?? "[]"},\"said\":\"{animals?.said}\",\"triangles\":{N(triangles)},{film?.Fields(folder, id, seen.Count, eye)}\"dear\":{{{string.Join(",", byKind.OrderByDescending(x => x.Value.Sum()).Take(9).Select(x => $"\"{x.Key}\":{N(x.Value)}"))}}},\"draws\":{drawn.Count},\"dots\":{dots.ToString("0", Inv)},\"drawn\":[{string.Join(",", drawn)}]}}");
         }
         if (farAsked) FarScene.Write(folder, plan, seed);
         if (film != null)
@@ -456,6 +460,7 @@ public static class Scene
     static int Sea(string folder, string id, RaisedIsland island, Vector3 eye)
     {
         var plan = island.plan;
+        float high = float.TryParse(Environment.GetEnvironmentVariable("BENCH_SEA_HIGH"), NumberStyles.Float, CultureInfo.InvariantCulture, out float asked) ? asked : 0f;
         var told = SeaLand.Told(island, plan.made);
         bool ended = GravelFine.OverTheSea(plan.made, island.heights, island.n, island.step, plan.half).Count > 0;
         var v = new List<float>();
@@ -472,7 +477,7 @@ public static class Scene
                 if (ended && Mathf.Abs(at.x) < plan.half - island.step && Mathf.Abs(at.y) < plan.half - island.step) h = Mathf.Max(h, IslandRocks.GroundAt(told, island.n, island.step, plan.half, at));
                 var under = plan.made is ILeftByWater { Left: true } left && Mathf.Abs(at.x) < plan.half && Mathf.Abs(at.y) < plan.half ? left.LeftOver(at, MadeLook.Sea, SeaSand, ref none, out _) : SeaSand;
                 under = Color.Lerp(SeaSand, under, under.a);
-                v.Add(at.x); v.Add(0f); v.Add(at.y); v.Add(-h); v.Add(under.r); v.Add(under.g); v.Add(under.b);
+                v.Add(at.x); v.Add(high); v.Add(at.y); v.Add(high - h); v.Add(under.r); v.Add(under.g); v.Add(under.b);
             }
         for (int j = 0; j + 1 < rings; j++)
             for (int k = 0; k < around; k++)

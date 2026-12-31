@@ -134,6 +134,8 @@ public sealed partial class BrookRaisingStep
         }
     }
 
+    public override bool InHand(RaisedIsland island) => island.Of<Made>().baking is { IsCompleted: false };
+
     public override void Drop(RaisedIsland island)
     {
         var g = island.Of<Made>();
@@ -142,7 +144,7 @@ public sealed partial class BrookRaisingStep
         if (g.up) raised--;
         (g.up, g.arriving, g.laid) = (false, null, 0);
         RaisedIsland.Destroy(g.solid);
-        RiverHeard.Forget(GorgeRaisingStep.KeyOf(island) ^ HeardApart, g.heard);
+        TakeBack(island);
         foreach (var stand in g.stands ?? System.Array.Empty<IslandPlantStand>()) stand.Release();
         foreach (var meshes in new[] { g.waters, g.near, g.far })
             foreach (var mesh in meshes ?? System.Array.Empty<Mesh>()) RaisedIsland.Destroy(mesh);

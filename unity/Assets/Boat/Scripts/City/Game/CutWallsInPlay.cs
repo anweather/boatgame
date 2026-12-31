@@ -15,8 +15,8 @@ public sealed class CutWallsInPlay : MonoBehaviour
     {
         using var cost = Cost.Of("CutWallsInPlay.Update");
         var eye = Camera.main;
-        if (eye == null || Islands.Instance == null) return;
-        var isle = CutIslesHanded.Current.Near(Islands.Instance.seed, new Vector2(eye.transform.position.x, eye.transform.position.z), CutWallsPacked.Near);
+        if (eye == null || GroundHere.Now == null) return;
+        var isle = CutIslesHanded.Current.Near(GroundHere.Now.Seed, new Vector2(eye.transform.position.x, eye.transform.position.z), CutWallsPacked.Near);
         if (isle == told) return;
         told = isle;
         if (isle == null)

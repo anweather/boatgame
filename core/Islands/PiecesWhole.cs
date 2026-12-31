@@ -1,4 +1,4 @@
-// Whether an island's ground is whole once its rock is made into the pieces that are drawn (#1770): a straight look down at sixteen places of every square the rock takes out of the ground's grid, a gorge's squares and the broken cliffs' alike, at the pieces as they are handed on: lightened, parted, and joined with the gorge's.
+// Whether an island's ground is whole once its rock is made into the pieces that are drawn (#1770): a straight look down at sixteen places of every square the rock takes out of the ground's grid, a gorge's squares and the broken cliffs' alike, at the pieces as they are handed on: lightened, parted, and joined with the gorge's. A hair between two pieces is bare; one sees through it only where no curtain hangs behind (through).
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -8,10 +8,10 @@ public sealed class PiecesWhole
 {
     const int Across = 4;
 
-    public int places, bare, most;
+    public int places, bare, through, most;
     public Vector3 at;
 
-    readonly bool[] covered;
+    readonly bool[] covered, behind;
     readonly int n, wide;
     readonly float step, half;
 
@@ -20,6 +20,7 @@ public sealed class PiecesWhole
         (this.n, this.step, this.half) = (n, step, half);
         wide = (n - 1) * Across;
         covered = new bool[wide * wide];
+        behind = new bool[wide * wide];
         var keys = rock.Chunks.At(level);
         var pieces = new CliffPiece[keys.Count];
         Parallel.For(0, keys.Count, k => pieces[k] = rock.Piece(keys[k], out _));
@@ -36,6 +37,7 @@ public sealed class PiecesWhole
             places++;
             if (covered[k]) continue;
             bare++;
+            if (!behind[k]) through++;
             at = new Vector3(Place(k % wide), rock.Drawn(Place(k % wide), Place(k / wide)), Place(k / wide));
         }
         foreach (var piece in pieces)
@@ -46,10 +48,10 @@ public sealed class PiecesWhole
 
     void Laid(CliffPiece.Part part)
     {
-        for (int t = 0; t < part.curtain; t += 3) Laid(part.corners[part.tris[t]].at, part.corners[part.tris[t + 1]].at, part.corners[part.tris[t + 2]].at);
+        for (int t = 0; t < part.tris.Length; t += 3) Laid(t < part.curtain ? covered : behind, part.corners[part.tris[t]].at, part.corners[part.tris[t + 1]].at, part.corners[part.tris[t + 2]].at);
     }
 
-    void Laid(Vector3 a, Vector3 b, Vector3 c)
+    void Laid(bool[] on, Vector3 a, Vector3 b, Vector3 c)
     {
         const float Rounded = -1e-3f;
         float area = (b.x - a.x) * (c.z - a.z) - (c.x - a.x) * (b.z - a.z);
@@ -61,9 +63,9 @@ public sealed class PiecesWhole
             for (int i = First(lo.x); i <= Last(hi.x); i++)
             {
                 float x = Place(i), z = Place(j), v = ((x - a.x) * (c.z - a.z) - (c.x - a.x) * (z - a.z)) / area, w = ((b.x - a.x) * (z - a.z) - (x - a.x) * (b.z - a.z)) / area;
-                if (v >= Rounded && w >= Rounded && v + w <= 1f - Rounded) covered[j * wide + i] = true;
+                if (v >= Rounded && w >= Rounded && v + w <= 1f - Rounded) on[j * wide + i] = true;
             }
     }
 
-    public override string ToString() => $"bare {bare * step * step / (Across * Across):0.0} m2 ({bare} of {places} places), one at {at}, the most corners in a piece {most}";
+    public override string ToString() => $"bare {bare * step * step / (Across * Across):0.0} m2 ({bare} of {places} places, {through} seen through), one at {at}, the most corners in a piece {most}";
 }

@@ -46,7 +46,7 @@ public static class SameWorld
         new("raft-made", "the raft as a home"),
         new("ship-made", "the ship as a home"),
         new("ship-on-the-slip", "the ship growing on the slip"),
-        new("river-to-follow", "the valley isle's river and its beaches"), new("worn-valley", "the valley isle's mountains"),
+        new("river-to-follow", "the valley isle's river and its beaches"), new("worn-valley", "the valley isle's mountains and what grows there"), new("valley-rock-flows", "the valley isle's rock in flows"), new("valley-rock-plain", "the valley isle's rock without columns"),
         new("worn-gorges", "the gorges and their rope bridges"),
         new("village-animals", "the villages' animals"),
         new("new-home", "the new home on the Evening Door"),
@@ -102,8 +102,8 @@ public static class SameWorld
         new("a-ship-that-stops", "a ship the oars can turn"),
         new("somebody-knows", "the shores people tell of, and what lies half way"),
         new("three-cities", "where the three cities nobody has seen stand", true),
-        new("hear-of-the-cities", "the first signs of the three far cities"),
-        new("hand-first", "somebody who raises a hand first"), new("first-hour", "what home says and shows in the first hour"),
+        new("hear-of-the-cities", "the first signs of the three far cities"), new("sea-on-the-way", "the rocks and the birds along the ways over the sea"),
+        new("hand-first", "somebody who raises a hand first"), new("first-hour", "what home says and shows in the first hour"), new("three-hours", "the second shore home tells of, its questions, and what comes of a thing brought home"), new("somebody-comes", "who of the villages comes along on the raft"), new("first-evening", "the hens that are out in the dark on the first evening at home"), new("last-boat", "the old man who is late with his canoe on a later evening at home"),
         new("sit-together", "time that runs by when all sit"),
         new("leading-marks", "the marks one carries and plants"),
         new("left-safe", "lost rafts found on the shore"),
@@ -121,19 +121,18 @@ public static class SameWorld
     public static readonly string[] Picture =
     {
         "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "city-clothes", "high-clouds", "clear-evening", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "cut-leaves", "dark-nights", "dark-places", "evening-light", "far-sights", "fish-flick",
-        "after-the-rain", "foam-torn", "fog-drifts", "ground-underfoot", "home-fall", "leaf-light", "low-haze", "many-stars", "moon-silver", "running-sand", "sea-blue", "sea-glow", "shade-kept", "shade-light", "sky-deep", "sky-flat", "sky-openness", "soft-flames", "song", "sound-2", "sound-3", "ears", "ears-voices", "storm-on-the-sea", "sunset-blue", "town-nights",
+        "after-the-rain", "foam-torn", "fog-drifts", "ground-underfoot", "home-fall", "leaf-light", "woods-at-dusk", "low-haze", "many-stars", "moon-silver", "running-sand", "sea-blue", "sea-glow", "shade-kept", "shade-light", "sky-deep", "sky-flat", "sky-openness", "soft-flames", "song", "sound-2", "sound-3", "ears", "ears-voices", "storm-on-the-sea", "sunset-blue", "town-nights",
         "trodden-ground", "under-clear", "under-teal", "towns-in-the-rain", "town-sound", "no-boat-standins", "no-cliff-birds", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-green-flash", "no-ground-shade", "no-hills-hide", "no-night-lights", "no-skyline",
-        "no-small-standins", "no-stripes", "trees-held", "no-tree-pictures", "no-tree-standins", "no-village-standins", "no-windows",
+        "no-small-standins", "plants-apart", "no-stripes", "clouds-at-once", "trees-held", "no-tree-pictures", "no-tree-standins", "no-village-standins", "no-windows",
     };
 
     public static readonly string[] MyOwn =
     {
         "hand-shown", "helm-shown", "oars-where-to", "sail-tucked", "one-body", "cap-town-start", "door-start", "sail-in", "sail-in-ship", "new-game", "in-the-air", "started-new", "save-folder", "detail", "screen-fullscreen", "screen-width", "settings-window",
-        "gc-slice", "pso-started-again", "no-island-cache", "paint-files", "notice-picture", "picture-grows", "update-line", "keeps-itself", "city-heap", "city-weigh", "warm-ahead", "take-texts", "nobody-set-back", "the-deep-start", "city-above-the-clouds", "city-in-the-cave", "city-under-the-sea", "town-stand", "spire-start", "stem-start", "castle-start", "castle-town-start", "valley-start", "pool-start",
+        "gc-slice", "pso-started-again", "no-depth-first", "no-island-cache", "keep-first-islands", "paint-files", "notice-picture", "picture-grows", "update-line", "keeps-itself", "city-heap", "city-weigh", "warm-ahead", "take-texts", "nobody-set-back", "the-deep-start", "city-above-the-clouds", "city-in-the-cave", "city-under-the-sea", "town-stand", "spire-start", "stem-start", "castle-start", "castle-town-start", "valley-start", "pool-start",
     };
 
-    public static readonly string[] Shorthand = { "all-new", "not", "nothing-new" };
-    public static readonly string[] ToolOwners = { "measure", "net" };
+    public static readonly string[] Shorthand = { "all-new", "not", "nothing-new" }, ToolOwners = { "measure", "net" };
 
     public const string MadeIslands = "-made-islands";
     public const int MostSaid = 600, NamesSaid = 3;
@@ -236,12 +235,12 @@ public static class SameWorld
         string differs = Differs(hosts, mine);
         if (differs == null) return null;
         string how = InShort(hosts), typed = HowToType(hosts);
-        string said = differs + " To join, choose \"" + StartAgain + "\" below" + (typed.Length > 0 ? ", or start Boat yourself with " + typed : ", or start Boat yourself with nothing after its name") + ".";
-        string whole = said + Joins + (how.Length > 0 ? how : Nothing);
-        return whole.Length <= MostSaid ? whole : differs;
+        string join = " To join, choose \"" + StartAgain + "\" below", choose = differs + join, hosted = Joins + (how.Length > 0 ? how : Nothing);
+        string whole = choose + (typed.Length > 0 ? ", or start Boat yourself with " + typed : ", or start Boat yourself with nothing after its name") + "." + hosted, brief = choose + "." + hosted, briefest = OtherStart + join + "." + hosted;
+        return whole.Length <= MostSaid ? whole : brief.Length <= MostSaid ? brief : briefest.Length <= MostSaid ? briefest : differs;
     }
 
-    public const string StartAgain = "Start again like your friend's";
+    public const string StartAgain = "Start again like your friend's", OtherStart = "You would not see the same world: your friend's game was started another way.";
 
     public static (string said, string hosts) Told(string reason)
     {

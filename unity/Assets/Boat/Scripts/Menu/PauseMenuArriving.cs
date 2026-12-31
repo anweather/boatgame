@@ -24,7 +24,7 @@ public partial class PauseMenu
         var cities = CitiesInWorld.Instance;
         if (!save.SeedKept || cities == null) yield break;
         double began = GameClock.WorkerSeconds;
-        if (Islands.Instance != null && Islands.Instance.seed != save.islandsSeed) cities.PutOnSeed(save.islandsSeed);
+        if (GroundHere.Now != null && GroundHere.Now.Seed != save.islandsSeed) cities.PutOnSeed(save.islandsSeed);
         if (!save.cityLaid || !cities.enabled) yield break;
         Arriving = CitiesInWorld.CityNear(save.islandsSeed, save.standing, out int cityKey) ?? "";
         ArrivingDark = 1f;
@@ -45,7 +45,7 @@ public partial class PauseMenu
 
     int putAshore;
 
-    IEnumerator OnceTheLandStands(Vector3 standing, float yaw)
+    IEnumerator OnceTheLandStands(Vector3 standing, float yaw, bool madeOnOlderLand)
     {
         int put = ++putAshore;
         bool dark = HeldAshore.NoLandYet(standing);
@@ -55,7 +55,12 @@ public partial class PauseMenu
             ArrivingDark = 1f;
             Quieten();
         }
-        yield return HeldAshore.Until(standing, yaw, "SAVE", CrewToCome.OwnLandWaitedFor, () => put == putAshore);
+        yield return HeldAshore.Until(standing, yaw, "SAVE", CrewToCome.OwnLandWaitedFor, () => put == putAshore && !InAFriendsNow);
+        if (madeOnOlderLand && !InAFriendsNow && put == putAshore && Sailor.Mine is { Aboard: false } me && GroundHere.Now is { } ground && HomeLift.OutOf(standing, ground.HeightAt(new Vector2(standing.x, standing.z))) is { } lifted)
+        {
+            me.Strand(lifted, yaw);
+            Debug.Log($"SAVE made on older land: put {lifted.y - standing.y:0.0} m higher, on the ground as it is now");
+        }
         if (dark && put == putAshore) yield return Lifting();
     }
 
@@ -74,7 +79,11 @@ public partial class PauseMenu
         Quieten();
     }
 
-    static void Quieten() => AudioListener.volume = Settings.Sound * Mathf.Lerp(1f, ArrivingQuiet, ArrivingDark);
+    static void Quieten()
+    {
+        AudioListener.volume = Settings.Sound * Mathf.Lerp(1f, ArrivingQuiet, ArrivingDark);
+        if (Castaway.Instance is { } start) start.Hold.HiddenElsewhere = ArrivingDark >= 1f;
+    }
 
     static void DrawArriving()
     {

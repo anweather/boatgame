@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The town in the caps' people drawn (CapTown.Folk, CapPerson): those who stand, sit and work as one mesh, and each of those who walk (CapStroll) as twelve steps of one stride, the step shown by how far they have gone; all in one material coloured from a small palette. In play it walks them by the game's clock, one who meets the player waits till they have passed, and those who stand cannot be walked through; a film asks for any moment by Step, and leaves out those who would come too near its eye.
+// The town in the caps' people drawn (CapTown.Folk, CapPerson): those who stand, sit and work as one mesh, and each of those who walk (CapStroll) as twelve steps of one stride, the step shown by how far they have gone; all in one material coloured from a small palette. In play it walks them by the game's clock, one who meets the player waits till they have passed, and those who stand cannot be walked through; a film asks for any moment by Step, and leaves out those who would come too near its eye. With -city-clothes none of these meshes is made: everybody is handed each frame to TownDressed, in the caps' own clothes.
 public class CapFolkShown : MonoBehaviour
 {
     static Material cloth;
@@ -12,9 +12,12 @@ public class CapFolkShown : MonoBehaviour
         public Transform at;
         public MeshFilter shown;
         public Mesh[] steps;
-        public float waited;
+        public float waited, gone;
         public Vector3 heads;
     }
+
+    public const string Clothes = "cap";
+    TownDressed dressed;
 
     const float Solid = 0.2f, Tall = 1.6f, Low = 1.15f, Small = 0.72f;
 
@@ -44,7 +47,7 @@ public class CapFolkShown : MonoBehaviour
         foreach (var (party, laid) in folk.parties)
         {
             var at = Stood("Those who stand", out var all);
-            all.sharedMesh = Meshed(laid);
+            if (!CityWardrobe.On) all.sharedMesh = Meshed(laid);
             foreach (var f in party)
             {
                 var c = all.gameObject.AddComponent<CapsuleCollider>();
@@ -58,11 +61,45 @@ public class CapFolkShown : MonoBehaviour
         foreach (var f in folk.walkers)
         {
             var w = new Walker { stroll = f.stroll, at = Stood(f.stroll.folk.child ? "A child walking" : "Somebody walking", out var filter), shown = filter, steps = new Mesh[CapFolkMade.Phases] };
-            for (int k = 0; k < w.steps.Length; k++) w.steps[k] = Meshed(f.steps[k]);
+            for (int k = 0; k < w.steps.Length && !CityWardrobe.On; k++) w.steps[k] = Meshed(f.steps[k]);
             walkers.Add(w);
             yield return walkers.Count;
         }
         Step(0f);
+        if (CityWardrobe.On) Dress();
+    }
+
+    void Dress()
+    {
+        var standing = new List<FolkAsked>();
+        foreach (var (party, _) in parties)
+            foreach (var f in party) standing.Add(Asked(f, false));
+        dressed = TownDressed.For(Clothes, this, standing);
+    }
+
+    static PlacePerson Placed(CapFolk f) => new(f.at, f.turn, System.Enum.Parse<PlacePose>(f.pose.ToString()), f.number, TownDress.Tall(f.child, f.number));
+
+    static FolkAsked Asked(CapFolk f, bool walks) => TownDress.Asked(Placed(f), wears: null, walks, f.number * 2 + (walks ? 1 : 0));
+
+    void AskDressed()
+    {
+        foreach (var (party, at) in parties)
+            if (at.activeSelf)
+                foreach (var f in party) Ask(Asked(f, false), null);
+        foreach (var w in walkers)
+        {
+            if (!w.at.gameObject.activeSelf) continue;
+            var one = Asked(w.stroll.folk, true);
+            one.gone = w.gone;
+            Ask(one, w.at);
+        }
+    }
+
+    void Ask(FolkAsked one, Transform on)
+    {
+        var ahead = on != null ? on.forward : transform.TransformDirection(new Vector3(one.heading.x, 0f, one.heading.y));
+        (one.at, one.heading) = (on != null ? on.position : transform.TransformPoint(one.at), new Vector2(ahead.x, ahead.z));
+        dressed.Ask(one, null);
     }
 
     static float High(CapFolk f) => (f.pose == CapPose.Sit ? Low : Tall) * (f.child ? Small : 1f);
@@ -135,7 +172,8 @@ public class CapFolkShown : MonoBehaviour
             w.heads = Quaternion.Euler(0f, turn, 0f) * Vector3.forward;
             w.at.localPosition = at;
             w.at.localRotation = Quaternion.Euler(0f, turn, 0f);
-            w.shown.sharedMesh = w.steps[Mathf.FloorToInt(Mathf.Repeat(step / (2f * Mathf.PI), 1f) * w.steps.Length) % w.steps.Length];
+            w.gone = step / (2f * Mathf.PI) * 4f * CapPerson.Stride(w.stroll.folk);
+            if (w.steps[0] != null) w.shown.sharedMesh = w.steps[Mathf.FloorToInt(Mathf.Repeat(step / (2f * Mathf.PI), 1f) * w.steps.Length) % w.steps.Length];
         }
     }
 
@@ -149,6 +187,7 @@ public class CapFolkShown : MonoBehaviour
         foreach (var w in walkers)
             if (w.at.gameObject.activeSelf) solid.Walks(w.at, past, w.stroll.folk.child ? Tall * Small : Tall, w.stroll.folk.child);
         solid.End();
+        if (dressed != null) AskDressed();
     }
 
     void OnDisable() => solid?.Gone();

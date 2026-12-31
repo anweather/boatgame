@@ -53,7 +53,7 @@ public class MastLightningInPlay : MonoBehaviour
             steppedAt = now;
             var sky = theSky.InScene;
             if (sky == null) return;
-            int seed = Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed;
+            int seed = GroundHere.Seed;
             var book = ChancesInPlay.Of(seed, now);
             Gather(sky, now);
             if (!Shared.Together || Shared.Keeper) Keep(book, now);

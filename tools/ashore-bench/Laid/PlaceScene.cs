@@ -8,6 +8,7 @@ using UnityEngine;
 public static class PlaceScene
 {
     public static bool River, Worn;
+    public static ValleyRock Rock;
 
     const float PaintedFine = 0.012f, PaintedReach = 14f, PaintedByAway = 0.004f;
 
@@ -29,6 +30,7 @@ public static class PlaceScene
         }
         var island = new RaisedIsland(plan, seed);
         foreach (var step in RaisingStep.ByMake) step.Make(island);
+        MadeWhole.Fill(island);
         double made = clock.Elapsed.TotalSeconds;
         var stands = Stands.Today(island).Where(s => s.name != "Weed").ToList();
         var river = island.Of<RiverRaisingStep.Made>().land;
@@ -56,7 +58,7 @@ public static class PlaceScene
 
     public static IslandPlan Valley(int seed)
     {
-        ValleyIsleDress.HandIn(IslandWorld.Current, "unity/Assets/StreamingAssets/ValleyIsle", River, Worn);
+        ValleyIsleDress.HandIn(IslandWorld.Current, "unity/Assets/StreamingAssets/ValleyIsle", River, Worn, Rock);
         return IslandWorld.Current.Valley(seed);
     }
 
@@ -107,6 +109,11 @@ public static class PlaceScene
 
     static (Vector3, Vector3) Eye(string name, IslandPlan plan, RaisedIsland island, Func<Vector2, Vector2> local)
     {
+        if (name[0] == '@')
+        {
+            var free = name.Substring(1).Split('>').Select(x => x.Split(':').Select(y => float.Parse(y, CultureInfo.InvariantCulture)).ToArray()).ToArray();
+            return (new Vector3(free[0][0], free[0][1], free[0][2]), new Vector3(free[1][0], free[1][1], free[1][2]));
+        }
         if (FeetEyes.Is(name)) return FeetEyes.Eye(name, island);
         if (name.StartsWith("rock", StringComparison.Ordinal))
         {

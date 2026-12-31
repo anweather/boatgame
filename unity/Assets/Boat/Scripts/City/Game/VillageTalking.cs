@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// One village's talk, as plain rules, the same for every village whose people have a Folk (#1567, #1724; LiveVillage): on the machine that decides, where each of its people stands and how they are goes into the round (TalkRound), what it answers is what is told, and the talks still open are kept to be told again to whoever joins late; on every machine what was told is shown (TalkShown). The book of what was said is handed in and is one for the whole crew, whichever village they are in. From the other village's beach the great storm over home is seen to come, by its long swell, and seen to have gone over, and nothing is known of it before. Nothing here is shared between two villages but that book.
+// One village's talk, as plain rules, the same for every village whose people have a Folk (#1567, #1724; LiveVillage): on the machine that decides, where each of its people stands and how they are goes into the round (TalkRound), what it answers is what is told, and the talks still open are kept to be told again to whoever joins late, and one shown that it did not open itself (the host's, who is gone) ends; on every machine what was told is shown (TalkShown). The book of what was said is handed in and is one for the whole crew, whichever village they are in. From the other village's beach the great storm over home is seen to come, by its long swell, and seen to have gone over, and nothing is known of it before. Nothing here is shared between two villages but that book.
 public sealed class VillageTalking
 {
     public const float HandUp = 1.02f, HandAhead = 0.3f, LongestLate = 30f;
@@ -18,9 +18,11 @@ public sealed class VillageTalking
         this.alive = alive;
         this.book = book;
         shown = new TalkShown(alive, acting) { Asked = asked };
-        round = new TalkRound(alive.Folk) { book = book, asked = asked, saysHowTimePasses = FirstHour.On && alive.Number == LiveVillage.HomeNumber };
+        round = new TalkRound(alive.Folk) { book = book, asked = asked, saysHowTimePasses = SaysHow };
         stands = new TalkStand[alive.life.people.Count];
     }
+
+    bool SaysHow => FirstHour.On && alive.Number == LiveVillage.HomeNumber && !WhoseEvening.UnderWay;
 
     public IReadOnlyCollection<TalkSent> Open => open.Values;
 
@@ -37,6 +39,7 @@ public sealed class VillageTalking
 
     public void Sees(CrewSeen crew, double now)
     {
+        round.saysHowTimePasses = SaysHow;
         if (alive.Number == LiveVillage.NearNumber) crew.landedNear = crew.anyHome;
         CrewWatched.Step(book, crew, round.WhenAt(now).evening, alive.Folk.town.cast);
     }
@@ -57,17 +60,34 @@ public sealed class VillageTalking
         if (seen != null) book.DoneFirst(CrewWatched.At(alive.Folk.town.cast, seen), round.WhenAt(now).evening);
     }
 
+    readonly Dictionary<int, (DayPart part, int day, string reason)> reasons = new();
+
+    string ReasonOf(int i, Person p, DayPart part)
+    {
+        if (reasons.TryGetValue(i, out var known) && ReferenceEquals(known.part, part) && known.day == alive.day) return known.reason;
+        string reason = alive.Folk.ReasonOf(p, part, alive.day);
+        reasons[i] = (part, alive.day, reason);
+        return reason;
+    }
+
+    static int PartAt(List<DayPart> parts, float hour)
+    {
+        for (int k = 0; k < parts.Count; k++)
+            if (hour >= parts[k].from && hour < parts[k].to) return k;
+        return -1;
+    }
+
     public List<TalkSent> Decide(double now, float t, IReadOnlyList<Hearer> hearers)
     {
         float hour = alive.HourAt(t);
         bool wet = round.sign is TalkSign.Rain or TalkSign.Storm || alive.WetAt(hour);
         for (int i = 0; i < stands.Length; i++)
         {
-            var n = shown.Now(i, t, null);
+            var n = PassengersKept.Now.Away(alive, i) ? default : shown.Now(i, t, null);
             var p = alive.Folk.people[i];
             var parts = alive.Folk.Day(p, alive.day).parts;
-            int part = parts.FindIndex(x => hour >= x.from && hour < x.to);
-            stands[i] = new TalkStand { at = new Vector2(n.at.x, n.at.z), mood = TalkShown.MoodOf(n, p.age == AgeBand.Child, wet), part = part, handsBusy = TalkShown.HandsBusy(n), byFire = n.stay is { Walks: false } && n.stay.post.circle == "fire", reason = part >= 0 && !wet && alive.SaysWhy ? alive.Folk.ReasonOf(p, parts[part], alive.day) : null };
+            int part = PartAt(parts, hour);
+            stands[i] = new TalkStand { at = new Vector2(n.at.x, n.at.z), mood = TalkShown.MoodOf(n, p.age == AgeBand.Child, wet), part = part, handsBusy = TalkShown.HandsBusy(n), byFire = n.stay is { Walks: false } && n.stay.post.circle == "fire", reason = part >= 0 && !wet && alive.SaysWhy ? ReasonOf(i, p, parts[part]) : null };
         }
         var sent = round.Step(now, stands, hearers);
         foreach (var s in sent)
@@ -76,6 +96,18 @@ public sealed class VillageTalking
             if (s.kind == TalkSent.Ends) open.Remove(s.person);
         }
         return sent;
+    }
+
+    public void LetsGoOfTheUndecided(float t)
+    {
+        for (int i = 0; i < stands.Length; i++)
+            if (shown.Talks(i) && !open.ContainsKey(i)) shown.Heard(new TalkSent(i, shown.TalksTo(i), TalkSent.Ends, TalkSent.AtOnce, false, 0.0), t);
+    }
+
+    public void DecidesNoMore(float t)
+    {
+        open.Clear();
+        LetsGoOfTheUndecided(t);
     }
 
     public void Hear(TalkSent s, double now, float t) => shown.Heard(s, t - (float)System.Math.Max(0.0, System.Math.Min(now - s.at, LongestLate)), round.settings);

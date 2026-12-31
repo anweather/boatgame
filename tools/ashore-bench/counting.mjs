@@ -18,7 +18,7 @@ export function weightOf(line, wide) {
   return { sums: width, reads: 0 };
 }
 
-export function counting(text) {
+export function counting(text, thrown = false) {
   const lines = text.split('\n'), wide = new Map();
   let most = 0;
   for (const l of lines) {
@@ -53,12 +53,14 @@ export function counting(text) {
     }
     out.push(...block.slice(0, at), ...added);
     for (const l of block.slice(at)) {
-      if (!written(l)) {
+      const gone = thrown && target && /^\s*OpKill\s*$/.test(l);
+      if (!gone && !written(l)) {
         out.push(l);
         continue;
       }
       const a = id(), b = id(), both = id();
       out.push(`${a} = OpLoad ${float} ${sums}`, `${b} = OpLoad ${float} ${reads}`, `${both} = OpCompositeConstruct ${four} ${a} ${b} ${none} ${one}`, target ? `OpStore ${target} ${both}` : l.replace(/(OpImageWrite %\w+ %\w+) %\w+/, `$1 ${both}`));
+      if (gone) out.push('OpReturn');
     }
     block = null;
   };
@@ -78,7 +80,7 @@ export function counting(text) {
 
 export function countedShader(run, t, folder, name, from = `${name}.frag.spv`) {
   const plain = join(folder, `${name}-counted.txt`), stage = from.split('.').at(-2);
-  writeFileSync(plain, counting(run('spirv-dis', ['--raw-id', join(folder, from)], t.env)).replace(/^\s*OpDemoteToHelperInvocation\w*$/gm, ''));
+  writeFileSync(plain, counting(run('spirv-dis', ['--raw-id', join(folder, from)], t.env), Boolean(process.env.BENCH_COUNT_THROWN)).replace(/^\s*OpDemoteToHelperInvocation\w*$/gm, ''));
   run('spirv-as', ['--target-env', 'vulkan1.0', plain, '-o', join(folder, `${name}-counted.${stage}.spv`)], t.env);
 }
 

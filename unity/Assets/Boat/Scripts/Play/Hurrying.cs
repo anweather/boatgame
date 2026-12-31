@@ -143,7 +143,7 @@ public class Hurrying : MonoBehaviour
                 if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) Count(Rest.PoseOf(c.RestCode), c.Feet, c.Deck != null ? c.Deck.GetComponentInParent<Boat>() : null);
         var sky = theSky;
         var village = Village.Instance;
-        int seed = Islands.Instance != null ? Islands.Instance.seed : 1;
+        int seed = GroundHere.Seed;
         float shift = sky.Here ? sky.HourShift : 0f;
         var pace = Pace.Settings;
         double world = GameClock.World;
@@ -152,7 +152,7 @@ public class Hurrying : MonoBehaviour
             villageSigns = PassingTime.StormSigns(seed, new Vector2(village.Fire.x, village.Fire.z), world, pace, shift);
         if (!passing.Passing && !passing.Held) villageSigns = false;
         var reason = AdriftNear(me.transform.position) ? PassingTime.Why.Adrift : villageSigns ? PassingTime.Why.Sign : GamePost.AnyPlaying ? PassingTime.Why.Playing : PassingTime.Why.None;
-        double to = passing.Step(players, resting, inBed, underway, reason, dt, float.NaN, world - dt, PassingTime.NextLight(world - dt, pace, shift));
+        double to = passing.Step(players, resting, inBed, underway, reason, dt, float.NaN, world - dt, PassingTime.NextLight(world - dt, pace, sky.NightShift, Sky.FirstDayWaiting));
         double extra = to - world;
         if (extra > 0.0) GameClock.MoveAhead(extra);
         SaysPassing(resting, players, inBed);
@@ -189,7 +189,7 @@ public class Hurrying : MonoBehaviour
         var told = hurry.Tell(hurried, sign, windLevel, windFrom, sky.Here ? sky.Hour : 0f);
         if (told == Hurry.Why.None) return;
         SaidKind = HurryLines.KindOf(told, sky.Here ? sky.Hour : 0f, levelWas, fromWas, windLevel, windFrom);
-        SaidLine = HurryLines.Say(Islands.Instance != null ? Islands.Instance.seed : 1, SaidKind, GameClock.World);
+        SaidLine = HurryLines.Say(GroundHere.Seed, SaidKind, GameClock.World);
         Debug.Log(Said("HURRY said by a crew mate: \"" + SaidLine + "\" (" + SaidKind + ")", boat));
         LastTold = told;
         Told++;

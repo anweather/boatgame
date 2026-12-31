@@ -143,6 +143,18 @@ public class WornValleyTests
     }
 
     [Test]
+    public void TheMountainsKeptAsAFileAreTheOnesWorkedOut()
+    {
+        var kept = WornKept.Read(IsleFileGroundTests.Folder(), was);
+        Assert.That(kept, Is.Not.Null, "worn.bin is not there, or not of this isle");
+        int off = 0;
+        for (int k = 0; k < was.w * was.h; k++)
+            if (kept.Units(k) != worn.ground.Units(k) || kept.LookOf(k % was.w, k / was.w) != worn.ground.LookOf(k % was.w, k / was.w)) off++;
+        Assert.That(off, Is.Zero, "worn.bin is old: dotnet run --project core/Experiments/E1770 -c Release -- worn-file unity/Assets/StreamingAssets/ValleyIsle");
+        Assert.That((kept.highest, kept.lowest, kept.Worn), Is.EqualTo((worn.ground.highest, worn.ground.lowest, true)));
+    }
+
+    [Test]
     public void TheRockKeepsOutOfTheRiver()
     {
         var world = new IslandWorld();
@@ -155,7 +167,7 @@ public class WornValleyTests
             for (int i = 0; i < n; i++) heights[j * n + i] = plan.made.Shape(new Vector2(i * step - plan.half, j * step - plan.half), out _, out _, out _);
         });
         var asked = WornValleyCliffs.For(plan, new List<Vector2>(), new List<Vector2>(), heights, n, step);
-        var cliffs = new BrokenCliffs(heights, n, step, plan.half, asked.seed, System.Array.Empty<WallPiece>(), asked.kept, default, asked.page, asked.wet, null, asked.leaves);
+        var cliffs = new BrokenCliffs(heights, n, step, plan.half, asked.seed, WallSets.Of(System.IO.Path.Combine(IsleFileGroundTests.Folder(), "../Cliffs"), asked.rock), asked.kept, default, asked.page, asked.wet, null, asked.leaves, closes: asked.closes, choked: asked.choked, knot: asked.knot);
         var land = ((RiverGround)plan.made).land;
         Assert.That(cliffs.holes, Is.GreaterThan(1000));
         int wet = 0;

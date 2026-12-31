@@ -99,7 +99,13 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     public float DayWaits { get; set; }
 
-    public double Days => Pace.Settings.Days(GameClock.World, Shift + DayWaits);
+    public float NightWaits { get; set; }
+
+    public float NightShift => Shift + NightWaits;
+
+    float Waits => DayWaits + NightWaits;
+
+    public double Days => Pace.Settings.Days(GameClock.World, Shift + Waits);
 
     public Vector2 PlaceHere => World.InScene(placeHere);
 
@@ -226,13 +232,13 @@ public partial class Sky : MonoBehaviour, IAirMaker
     float nextAir = -1f, airHour = float.NaN;
     Vector3 horizonLight, ambientTopLight, ambientBottomLight, horizonMean, aloftMean;
 
-    public static float DeepStrength = SkyDeep.Strength(CommandLine.Given);
-    public static float GoldStrength = CloudGold.Strength(CommandLine.Given);
-    public static float RimStrength = CloudRim.Strength(CommandLine.Given);
-    public static float MoonSilverStrength = MoonSilver.Strength(CommandLine.Given);
-    public static float FogDriftsStrength = FogDrifts.Strength(CommandLine.Given);
-    public static float SunsetBlueStrength = SunsetBlue.Strength(CommandLine.Given);
-    public static float AfterglowStrength = Afterglow.Strength(CommandLine.Given);
+    public static readonly float DeepStrength = SkyDeep.Strength(CommandLine.Given);
+    public static readonly float GoldStrength = CloudGold.Strength(CommandLine.Given);
+    public static readonly float RimStrength = CloudRim.Strength(CommandLine.Given);
+    public static readonly float MoonSilverStrength = MoonSilver.Strength(CommandLine.Given);
+    public static readonly float FogDriftsStrength = FogDrifts.Strength(CommandLine.Given);
+    public static readonly float SunsetBlueStrength = SunsetBlue.Strength(CommandLine.Given);
+    public static readonly float AfterglowStrength = Afterglow.Strength(CommandLine.Given);
     [System.NonSerialized] FarHaze far;
 
     public FarHaze Far => far ??= new FarHaze();
@@ -593,7 +599,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         hereLookKnown = true;
         SetF(CirrusId, hereLook.x);
 
-        if (FirstDayWaiting && Application.isPlaying) SlowSun.Use(new SlowSun(Pace.Settings[SunPace.Slow], (Shift + DayWaits) / 24.0, Pace.Settings[SunPace.NightPace]));
+        if ((FirstDayWaiting || global::NightWaits.Wanted) && Application.isPlaying) SlowSun.Use(new SlowSun(Pace.Settings[SunPace.Slow], (Shift + Waits) / 24.0, Pace.Settings[SunPace.NightPace]));
         if (dayByClock && Application.isPlaying) hour = Warmth.LocalHour((float)(Days % 1.0 * 24.0), at.x);
         this.now.hourByHand = !(dayByClock && Application.isPlaying);
         float baseIntensity = sun != null ? (sunIntensity >= 0f ? sunIntensity : sun.intensity) : 1f;
@@ -607,6 +613,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         LooksDrawn(SkyLooks.For(LooksAsked, DuskSteady));
         highClouds.Set(SkyLooks.Shown);
         clearEvening.Set(SkyLooks.Shown, AfterglowStrength);
+        if (CloudsAtOnce.On) Shader.EnableKeyword(CloudsAtOnce.Keyword);
         if (NoStripes.On) Shader.SetKeyword(UnityEngine.Rendering.GlobalKeyword.Create(NoStripes.Keyword), NoStripes.Drawn(SkyLooks.Shown, true));
         CloudsBaked();
         if (Mathf.Abs(Mathf.DeltaAngle(HourHere * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour))
@@ -874,7 +881,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     public SeaWeather PastAt(SeaWeather seaNow, double time) =>
         WeatherHere.Past(seaNow, time, seed, placeHere, drift, force, held, pastSystems ??= new WeatherCells.Systems(), Pace.Settings, FirstBreezeNow);
 
-    public float HourAt(double world) => dayByClock && Application.isPlaying ? Pace.Settings.HourAt(world, Shift + DayWaits) : SlowSun.Now.LocalHour(hour, -Warmth.HoursEast(placeHere.x));
+    public float HourAt(double world) => dayByClock && Application.isPlaying ? Pace.Settings.HourAt(world, Shift + Waits) : SlowSun.Now.LocalHour(hour, -Warmth.HoursEast(placeHere.x));
 
     public float HourAt(double world, Vector2 place) => Warmth.LocalHour(HourAt(world), World.Of(place).x);
 

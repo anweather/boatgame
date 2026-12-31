@@ -21,7 +21,24 @@ public static class Program
         if (args.Contains(LandFirst.Flag)) LandFirst.By = CitiesFirst();
         if (args.Length > 2 && args[0] == "brooks-wait") return BrooksSeen.Wait(int.Parse(args[1]), args.Skip(2).Where(a => a[0] != '-').ToArray());
         if (args.Length > 2 && args[0] == "brooks") return BrooksSeen.Say(int.Parse(args[1]), args.Skip(2).Where(a => a[0] != '-').ToArray());
+        if (args[0] == "stand-list") return StandWait.List(int.Parse(args[1]));
+        if (args[0] == "stand-print") return StandWait.Print(int.Parse(args[1]), args[2].Split(','), args.Contains("--played"), args.Contains("--kept"));
+        if (args[0] == "stand-held") return StandWait.Left(int.Parse(args[1]), args[2].Split(','), args.Contains("--wait"), args.Contains("--kept"));
+        if (args[0] == "stand-again") return StandWait.Again(int.Parse(args[1]), args[2].Split(','), args.Contains("--steps"), args.Contains("--rounds") ? int.Parse(args[Array.IndexOf(args, "--rounds") + 1]) : 3);
+        if (args[0] == "stand-raise") return StandWait.Raised(int.Parse(args[1]), args[2].Split(','), args.Contains("--pieces"), args.Contains("--was"));
+        if (args[0] == "stand-disk") return StandWait.Weighed(int.Parse(args[1]), int.Parse(args[2]), args.Contains("--every") ? int.Parse(args[Array.IndexOf(args, "--every") + 1]) : 1);
+        if (args[0] == "stand-kept") return StandWait.Kept(int.Parse(args[1]), args[2].Split(','));
+        if (args[0] == "stand-play") return StandWait.Play(int.Parse(args[1]), int.Parse(args[2]), args[3] == "flown");
+        if (args[0] == "stand-steps") return StandWait.Steps(int.Parse(args[1]), args[2].Split(','));
         if (args[0] == "streams") return StreamsSeen.Find(int.Parse(args[1]), int.Parse(args[2]));
+        if (args[0] == "leaves-lit")
+        {
+            string Four(Vector4 v) => string.Format(CultureInfo.InvariantCulture, "[{0:R},{1:R},{2:R},{3:R}]", v.x, v.y, v.z, v.w);
+            float up = float.Parse(args[1], CultureInfo.InvariantCulture);
+            string Lit(bool woods) => $"{{\"_LeafLight\":{Four(LeafLight.Shown(1f, up, woods))},\"_LeafDusk\":{Four(LeafLight.Dusked(1f, up, woods))}}}";
+            Console.WriteLine($"{{\"today\":{Lit(false)},\"new\":{Lit(true)}}}");
+            return 0;
+        }
         if (args[0] == "find") return Find(args.Skip(1).Select(int.Parse));
         if (args[0] == "home")
         {
@@ -33,9 +50,17 @@ public static class Program
             BrokenCliffsStep.Folder = Path.Combine("unity/Assets/StreamingAssets", WallSets.FolderName);
             return ForestCounted.Said(args);
         }
+        if (args[0] == "isle-where") return Where.Isle(int.Parse(args[1]), int.Parse(args[2]), args[3].Split(','));
         if (args[0] == "cay-where")
         {
             Where.Cay(int.Parse(args[1]));
+            return 0;
+        }
+        if (args[0] == "castle-held") return CastleHeld.Said();
+        if (args[0] == "castle-counted") return CastleCounted.Said(args.Length > 1 ? args[1] : "market,hall,bay");
+        if (args[0] == "where-beach")
+        {
+            foreach (string key in args[2].Split(',')) Where.Beach(int.Parse(args[1]), int.Parse(key));
             return 0;
         }
         if (args[0] == "where")
@@ -123,6 +148,9 @@ public static class Program
             RiverWorlds.Mouth(int.Parse(args[1]), int.Parse(args[2]), int.Parse(args[3]), float.Parse(args[4], Inv));
             return 0;
         }
+        if (args[0] == "sheet-edges") return SheetEdgesSaid.Say(args.Skip(1).Where(a => a[0] != '-').ToArray(), args.Contains("--where"));
+        if (args[0] == "mouth-sea") return MouthSea.Write(args[1], args.Skip(2).ToArray());
+        if (args[0] == "sheet-map") return SheetEdgesSaid.Map(args[1], float.Parse(args[2], Inv), float.Parse(args[3], Inv), float.Parse(args[4], Inv));
         if (args[0] == "river-worlds")
         {
             RiverWorlds.Rules(args[1], args.Skip(2).Select(int.Parse));
@@ -169,6 +197,11 @@ public static class Program
             SquaresAsked.Pieces(args[1]);
             return 0;
         }
+        if (args[0] == "valley-map")
+        {
+            ValleyMap.Run(args);
+            return 0;
+        }
         if (args[0] == "feet-wait")
         {
             FeetWait.Say();
@@ -176,7 +209,7 @@ public static class Program
         }
         if (args[0] == "worn-wait")
         {
-            WornWait.Say();
+            WornWait.Say(ValleyRockSwitch.In(args));
             return 0;
         }
         if (args[0] == "squares")
@@ -211,6 +244,7 @@ public static class Program
         CliffsAnswered.Fill();
         BrokenCliffsStep.On = args.Contains("--cliffs");
         CliffLayersSwitch.On = args.Contains("--layers");
+        PlaceScene.Rock = ValleyRockSwitch.In(args);
         IslandWorld.Current.CliffFeet = args.Contains(CliffFeetSwitch.Asked);
         IslandWorld.Current.TornFalls = args.Contains(TornFallsSwitch.Asked);
         BrokenCliffsStep.Folder = Path.Combine("unity/Assets/StreamingAssets", WallSets.FolderName);

@@ -8,8 +8,8 @@ using UnityEngine;
 [NonParallelizable, Property("Alone", "puts the worn gorges on and its own islands' world in place")]
 public class WornGorgeWholeTests
 {
-    const int Pines = 537460770, LooksLeft = 30, TallLeft = 8, BareLeft = 2;
-    const float OpenShare = 0.004f;
+    const int Pines = 537460770, PinesWithNoGorge = 535756864, LooksLeft = 30, TallLeft = 8, BareLeft = 2;
+    const float OpenShare = 0.004f, HairsShare = 0.00001f;
 
     (bool gorge, bool on, string folder, IslandWorld world) before;
 
@@ -59,7 +59,7 @@ public class WornGorgeWholeTests
         var whole = new PiecesWhole(rock, island.n, island.step, island.plan.half, level);
         var edges = new EdgesWhole(rock, island.n, island.step, island.plan.half, level);
         said = $"{CliffKey.CellOf(level)} m: {whole}; {edges}";
-        return whole.bare <= BareLeft && whole.most < CliffPacked.MostCorners && edges.tall <= TallLeft && edges.open <= LooksLeft + OpenShare * whole.places / 16;
+        return whole.through <= BareLeft && whole.bare <= BareLeft + HairsShare * whole.places && whole.most < CliffPacked.MostCorners && edges.tall <= TallLeft && edges.open <= LooksLeft + OpenShare * whole.places / 16;
     }
 
     [Test]
@@ -74,6 +74,30 @@ public class WornGorgeWholeTests
             bool shut = Shut(island, rock, level, out string said);
             TestContext.Out?.WriteLine(said);
             Assert.IsTrue(shut, said);
+        }
+    }
+
+    [Test]
+    public void TheRockOfAWornHillReadBackIsTheRockThatWasMade()
+    {
+        var source = MadeIslands.Use();
+        var g = Raised(source, 1, source.PlacedIn(1).First(p => p.key == PinesWithNoGorge)).Of<BrokenCliffsStep.Made>();
+        var made = ((IslandCliffs)g.rock).cliffs;
+        var file = new MemoryStream();
+        new BinaryWriter(file).Put(made.Worked());
+        file.Position = 0;
+        var again = new BrokenCliffs(made.heights, made.n, made.step, made.half, made.seed, WallSets.Of(Folder(), g.asked.rock), g.asked.kept, default, null, g.asked.wet, new BinaryReader(file).TakeWorked());
+        Assert.IsTrue(again.shut);
+        CollectionAssert.AreEqual(made.hole, again.hole);
+        Assert.AreEqual(made.holes, again.holes);
+        var twice = new MemoryStream();
+        new BinaryWriter(twice).Put(again.Worked());
+        CollectionAssert.AreEqual(file.ToArray(), twice.ToArray());
+        for (int k = 0; k < made.hole.Length; k += 3)
+        {
+            if (!made.hole[k]) continue;
+            float x = (k % (made.n - 1) + 0.5f) * made.step - made.half, z = (k / (made.n - 1) + 0.5f) * made.step - made.half;
+            Assert.AreEqual(made.TopAt(x, z), again.TopAt(x, z), $"{x} {z}");
         }
     }
 

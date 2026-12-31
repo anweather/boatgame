@@ -13,17 +13,15 @@ public static class NearVillageMade
 
     public static readonly Vector2[] HillPath = { new(22.4f, -13f), new(24.1f, -21f), new(24.4f, -32f), new(31f, -43f), new(34f, -52f), new(26f, -61f), new(12f, -65f), new(6f, -79f), new(4.6f, -98f), new(2.6f, -117f), new(1.6f, -128f) };
 
-    static HomeVillagePlan plan;
-    static Func<HomeVillagePlan> from;
-    static ITestGround ground;
+    static readonly HandedIn<HomeVillagePlan> laid = new("the near village has been handed no plan: NearIsleGround.Fill first");
     static Func<IEnumerable<(Vector2[] line, float wide)>> surf;
     static Func<IEnumerable<(Vector3 a, Vector3 b, Vector3 c, Color colour)>> afar;
 
     public static readonly MadePlace[] Places =
     {
-        new(Key, () => Settlement(Plan), () => ground, new PlaceKit(NearVillageKit.Kinds, NearVillageKit.Make, b => b.household.name, b => new[] { b.household.name }))
+        new(Key, () => Settlement(Plan), () => laid.Ground, new PlaceKit(NearVillageKit.Kinds, NearVillageKit.Make, b => b.household.name, b => new[] { b.household.name }))
         {
-            ready = () => ground != null, sightMost = SightMost, people = () => Plan.huts.Sum(h => h.household.People), folk = hour => NearVillageFolk.Placed(Plan, hour), still = NearVillageWorks.Waters,
+            ready = () => laid.Ground != null, sightMost = SightMost, people = () => Plan.huts.Sum(h => h.household.People), folk = hour => NearVillageFolk.Placed(Plan, hour), still = NearVillageWorks.Waters,
             ways = () => Plan.ways.Select(w => (w.name, w.line, w.wide * 0.5f)).Append(("round the isle by the beach", NearIsleFinds.Round(Plan), 0.6f)), surf = () => surf(), afar = () => afar(),
             glows = new PlaceGlow[] { new(CityLooks.HomeFlameLow, 1.15f, burns: true), new(CityLooks.HomeFlameHigh, 0.95f, burns: true), new(CityLooks.HomeFire, 10f * FlamePaint.Burns, burns: true) },
         },
@@ -31,15 +29,13 @@ public static class NearVillageMade
 
     public static bool On => CommandLine.Has(Flag);
 
-    public static HomeVillagePlan Plan => plan ??= from?.Invoke() ?? throw new InvalidOperationException("the near village has been handed no plan: NearIsleGround.Fill first");
+    public static HomeVillagePlan Plan => laid.Value;
 
-    public static void Hand(Func<HomeVillagePlan> laid, ITestGround drawn, Func<IEnumerable<(Vector2[] line, float wide)>> breaks, Func<IEnumerable<(Vector3 a, Vector3 b, Vector3 c, Color colour)>> beyond)
+    public static void Hand(Func<HomeVillagePlan> plan, ITestGround drawn, Func<IEnumerable<(Vector2[] line, float wide)>> breaks, Func<IEnumerable<(Vector3 a, Vector3 b, Vector3 c, Color colour)>> beyond)
     {
-        from = laid;
-        ground = drawn;
+        laid.Hand(plan, drawn);
         surf = breaks;
         afar = beyond;
-        plan = null;
     }
 
     public static SettlementPlan Raised(HomeVillagePlan p) => On ? Settlement(p) : NearVillage.Settlement(p);

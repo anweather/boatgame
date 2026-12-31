@@ -56,7 +56,7 @@ public sealed class TownDay
         var now = parts[part];
         int Id(TownPerson p) => ids?.Invoke(p.who, p.Walks) ?? p.who.number;
         var also = now.also.SelectMany(a => kept[(int)a.from].Where(p => Id(p) == a.who && !kept[(int)now.set].Any(q => Id(q) == a.who && now.Has(a.who))));
-        return kept[(int)now.set].Where(p => now.Has(Id(p))).Concat(also).Select(p => now.rests && Works(p.who.pose) && Array.IndexOf(walksOn, p.who.number) < 0 ? new TownPerson(Seated(p.who)) : p).ToList();
+        return kept[(int)now.set].Where(p => now.Has(Id(p))).Concat(also).Select(p => now.rests && Works(p.who.pose) && Array.IndexOf(walksOn, p.who.number) < 0 ? p.As(Seated(p.who)) : p).ToList();
     }
 
     static PlacePerson Seated(PlacePerson p) => new(p.at, p.turn, PlacePose.Floor, p.number, p.tall, p.cloth, p.old, p.dress);

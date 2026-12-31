@@ -1881,10 +1881,22 @@ and the sailing word follows once in brackets.
 : A sight is a thing worth seeing; a vantage, the place it is seen from; the approach, how it is reached (a trail, a
   track, or wild); the tell, the sign that gives it away from further than it is seen (D36).
 
+**On the way**, **gate** and **row** (`-sea-on-the-way`; `docs/work/reviews/sea-on-the-way/`)
+: On the way is what stands along the ways a raft takes, fixed by the seed and never taken (`SeaOnTheWay`); half way is the one thing met once. A gate is two rocks to go between or round, a row three that shut one side.
+  A sea's **stone** is the one kind every rock of those waters is of (`SeaStones`). A **named rock** is a tall one home's people have a name for, said when they tell the way (`SeaRockOf`). A **fisher at anchor** is out by night with a lamp and answers a hail, a raised hand or a voice (`FisherAtNight`). A **breaking shelf** is the low rock that hardly shows: its sign is water that heaps up and breaks white, a pale patch, and birds that stand on what looks like water.
+
 **Tale**, **sign** and **half way** (`-somebody-knows`; `docs/research/second-evenings/`)
 : A tale is the one shore not walked yet that anybody you land among can tell you of: its way by the sun, in hands, and the sign it gives (`Tales`).
   A shore's sign is what is seen of it from the sea at that hour: a smoke, a still cloud, birds going home (`ShoreSigns`).
   Half way is the one of six small things a crew meets in the middle of the crossing there, each once (`HalfWay`).
+
+**Second shore**, a shore's **question** and **given back** (`-three-hours`; `docs/work/reviews/three-hours/`)
+: The second shore is the other one home tells of, by every second person (`ShoresHeard`). A shore's question is what somebody wonders about it when they tell of it (`WhyThere`); it is put again once the crew is home and answered a while later (`HomeAgain`).
+  Given back is a found thing in the hands of the one it was for, seen on a board by their door from then on (`NearKept`).
+
+**Somebody along**, **whoever waits** and a **sight** (`-somebody-comes`; `docs/work/reviews/somebody-comes-along/`)
+: Somebody along is the one of the two villages who sails on the crew's raft: Keo of the near village, then the old net-mender of home (`PassengerVoyage`; in the code a passenger). Whoever waits is the one they wanted to see, Keo's uncle or the old one's brother, and they stay by them until a crew takes them home.
+  A sight here is a thing at sea they can point at, truly there (`SeaSight`); not a **sight** worth climbing to (D36).
 
 **First sign**, **mark** (of a far city) and **low star** (`-hear-of-the-cities`; `docs/design/studies/how-one-hears-of-the-cities/`)
 : A first sign is the odd thing in home's waters that comes from a city nobody at home has seen: the **low star** (the fire on the mountain above the clouds, over the sea's edge until midnight),
@@ -3019,6 +3031,10 @@ and the sailing word follows once in brackets.
   (P2) it turns in a **deck** of 60 **marks**, counted like a clock's minutes from the bow. Not the notch the sea cuts
   in a cliff (C184).
 
+**Supper** (a village's; proposed, #595)
+: The meal a village has together out of doors at dusk, and its middle: a fire with a pot over it, a household's cloth on the
+  ground, or a long table. In code `Supper`, its fire `SupperFire`; the bread and the dish are its people's own.
+
 **Swell**
 : Long, low waves from weather far away. They can arrive before the wind
   does, as a storm's warning sign. On open water it runs from one quarter, turning
@@ -3568,6 +3584,11 @@ and the sailing word follows once in brackets.
   goats on ropes, the growers' pig and nobody's cat; on the farms of the nine peoples one kind each.
 - **Errand:** what calls one of them from its day a while (a fish laid down, a hand letting it go) and brings it back to it.
 - **The dog's visits:** how often somebody of the crew has come near the old dog after being right away; from the fourth he gets up for them.
+- **Hens out in the dark:** the three hens of the boatwrights, once, on the first evening a crew is about at home (`-first-evening`, off): their pole slips and they run into the night. A hen **stares** at a lamp
+  that is held still, takes **fright** at everything else that comes near, and **minds** a lamp close by while somebody has her in their arms (`HensOut`).
+- **Last boat, the:** the canoe of old Neth, late on an evening at home after the first (`-last-boat`, off): he lies outside the reef and **has the line** when two lamps stand one behind and above the other for him, comes in along it,
+  and **refuses** one that leads onto the reef (`LastBoat`).
+- **Night waits, the:** the deep hours of a night going by at a third of their pace while a crew is at the hens or the last boat, at most six minutes a night; the nights after give it back, a little faster (`NightWaits`).
 - **Roped goat:** the one goat of a herd with a rope's end round its neck, which a hand can take and lead.
 - **Home planted:** the home island's hill and woods as **six places** (#202, `-home-planted`, off by default): the shore, the
   **grove** (breadfruit behind the huts), the **gardens** (two beds, forty-two rows of taro), the **old wood** (where the stream
@@ -3639,6 +3660,10 @@ and the sailing word follows once in brackets.
 **Held fast**, **set free**, **firm place** (brief 446)
 : Somebody on foot is held fast when for ten seconds of their own trying they have pushed four clearly different ways, jumped twice and not come half a metre. They are set free: the grey closes for a breath, as over the
   edge of the city above the clouds, and they stand on the last firm place, where they last walked freely, with what their hands held. A rope, a net or a cave's squeeze that holds one on purpose is not being held fast.
+
+**Old arm**, **apron**, **river's trees** (of the Valley Island, #1770)
+: An **old arm** is a bed the river has left: a damp winding hollow in the meadow where rushes and willows stand (`ValleyFloor.Arms`). An **apron** is the slope of what came down
+  a mountain, laid at its foot in lobes that run out onto the level (`ValleyFloor`). The **river's trees** are the alder and the willow, whose feet stand in the wet.
 
 **Sleeping hill**, its **back**, **tarn**, **holes**, a **blind valley**, the **bar** (brief 407, proposed)
 : A kind of island: a table of old limestone laid flat in thick beds, two to five kilometres wide and up to a thousand metres high, with great pale walls all round, a top that steps down toward a prow, and a lone tower before it. Rain takes the

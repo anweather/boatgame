@@ -6,6 +6,8 @@ using UnityEngine;
 // The village's people carried over the sea in the sailing world (#1627, #1631; behind -everybody-aboard, off: without it nothing here is made, loaded or sent). From when the great storm is past over home they are on the beach; the machine that decides looks five times a second at the raised hands, the ship's gangway, how she rolls, the hour and the land about her, and PeopleCarried makes of it what it makes; what is told goes to the others whenever it changes and every few seconds besides, and is saved. AboardShown draws them, and their weight is the ship's (Boat.Passengers). The Debug page sets each moment: the beach with the ship at her pier, everybody aboard, and everybody aboard off the new home.
 public sealed partial class AboardInPlay : MonoBehaviour
 {
+    public const string Flag = "-everybody-aboard";
+
     public const float LooksEvery = 0.2f, TellsEvery = 3f, Reach = 7f, StillUnder = 0.7f, EyesUp = 1.6f, SeesOver = 1.12f, HerEye = 6f, Unraised = -50f, RopeStays = 330f;
     public const int Rows = 716;
 
@@ -40,7 +42,7 @@ public sealed partial class AboardInPlay : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (!CommandLine.Has(AboardKept.Flag) || !CommandLine.Has(PeoplePicked.Flag) || !HomeVillageLaid.Made || Instance != null || Islands.Instance == null) return;
+        if (!CommandLine.Has(Flag) || !CommandLine.Has(PeoplePicked.Flag) || !HomeVillageLaid.Made || Instance != null || GroundHere.Now == null) return;
         Instance = new GameObject("Everybody aboard").AddComponent<AboardInPlay>();
         DontDestroyOnLoad(Instance.gameObject);
         MenuRows.Place(Rows, true, add =>
@@ -54,13 +56,13 @@ public sealed partial class AboardInPlay : MonoBehaviour
 
     void Awake()
     {
-        AboardKept.Text = () => Told.Text();
-        AboardKept.Told += Arrived;
+        KeptText.Aboard.Text = () => Told.Text();
+        KeptText.Aboard.Told += Arrived;
     }
 
     void OnDestroy()
     {
-        AboardKept.Told -= Arrived;
+        KeptText.Aboard.Told -= Arrived;
         VillagePeople.Elsewhere = false;
         if (Instance == this) Instance = null;
     }
@@ -88,18 +90,18 @@ public sealed partial class AboardInPlay : MonoBehaviour
             return;
         }
         rope ??= ShoreLineShown.Begin(transform);
-        rope.Lay(Lies().World(ShoreLine.AtTheBow), shore, Told.land.inland, Ground.sea, Height);
+        rope.Lay(Lies().World(ShoreLine.AtTheBow), shore, Told.land.inland, Ground.sea, height);
     }
 
-    static Boat Ship => CityBoats.Ship is { Stowed: false } ship && ship.gameObject.activeInHierarchy ? ship : null;
+    static Boat Ship => OwnRafts.TheShip is { Stowed: false } ship && ship.gameObject.activeInHierarchy ? ship : null;
 
     public static ShipNow Lies() => Ship is { } s ? new ShipNow { there = true, at = s.transform.position, turn = s.transform.rotation } : default;
 
     void Update()
     {
         using var cost = Cost.Of("AboardInPlay.Update");
-        if (Islands.Instance == null) return;
-        if (seed != Islands.Instance.seed) Lay(Islands.Instance.seed);
+        if (GroundHere.Now == null) return;
+        if (seed != GroundHere.Now.Seed) Lay(GroundHere.Now.Seed);
         if (making is { IsCompleted: true })
         {
             if (making.IsFaulted) Debug.LogException(making.Exception);
@@ -110,13 +112,12 @@ public sealed partial class AboardInPlay : MonoBehaviour
             }
             making = null;
         }
-        if (AboardKept.Loaded != null)
+        if (KeptText.Aboard.Take(out string text))
         {
-            if (!PeopleCarried.TryRead(AboardKept.Loaded, out var loaded)) Debug.Log("SAVE where the village's people were would not read: they are at home");
+            if (!PeopleCarried.TryRead(text, out var loaded)) Debug.Log("SAVE where the village's people were would not read: they are at home");
             loaded.BeginsAgain();
             if (!EmberPot.On) loaded.WithoutThePot();
             Told = loaded;
-            AboardKept.Loaded = null;
             changed = true;
         }
         if (!Shared.Keeper && arrived != null && PeopleCarried.TryRead(arrived, out var told)) Told = told;
@@ -146,7 +147,9 @@ public sealed partial class AboardInPlay : MonoBehaviour
 
     static float Heel(Transform ship) => DeckSway.Lean(ship.rotation).y * Mathf.Rad2Deg;
 
-    static float Height(Vector2 xz) => Islands.Instance != null ? Islands.Instance.HeightAt(xz) : -100f;
+    static readonly System.Func<Vector2, float> height = Height;
+
+    static float Height(Vector2 xz) => GroundHere.Now?.HeightAt(xz) ?? GroundHere.NoGround;
 
     void Lay(int world)
     {
@@ -279,9 +282,9 @@ public sealed partial class AboardInPlay : MonoBehaviour
             changed = true;
             if (Told.TextAlone() != before) Debug.Log("ABOARD " + Told.Text());
             if (Told.Handed != 0) NewHomeKept.Land(world, Told.Handed);
-            if (Told.Count(CarriedAt.Aboard) > 0 && OwnRafts.Instance != null && OwnRafts.Instance.Story is { LastNight: false } story)
+            if (Told.Count(CarriedAt.Aboard) > 0 && OwnRafts.TheStory is { LastNight: false } story)
             {
-                OwnRafts.Instance.ship.Sharing.Deed(StoryDeed.LastNight);
+                OwnRafts.TheShip.Sharing.Deed(StoryDeed.LastNight);
                 KeepSoon.Ask("the village aboard for the last voyage");
             }
         }
@@ -320,7 +323,7 @@ public sealed partial class AboardInPlay : MonoBehaviour
     {
         var here = World.Of(new Vector2(ship.transform.position.x, ship.transform.position.z));
         if (Sees(here, EveningDoorPlace.Centre, EveningDoorIsle.Peak)) return EveningDoorPlace.Centre;
-        foreach (var p in Islands.Instance.Plans)
+        foreach (var p in GroundHere.Now.Plans)
             if (Sees(here, p.centre, 60f)) return p.centre;
         return null;
     }
@@ -338,7 +341,7 @@ public sealed partial class AboardInPlay : MonoBehaviour
 
     void Weigh()
     {
-        var ship = CityBoats.Ship;
+        var ship = OwnRafts.TheShip;
         if (ship == null) return;
         ship.Passengers.Clear();
         if (Told.begun) ship.Passengers.AddRange(CarryPlan.Loads(Told.InTheShip, Told.now, Told.singers));
@@ -374,7 +377,7 @@ public sealed partial class AboardInPlay : MonoBehaviour
         rafts.Story?.BeforeTheLastVoyage(true);
         if (!offTheNewHome) return;
         var at = World.InScene(EveningDoorPlace.Centre + EveningDoorIsle.Landing + new Vector2(-72f, 0f));
-        rafts.Lay(rafts.ship, new Vector3(at.x, SeaInScene.Handed.Level, at.y), Quaternion.identity);
+        rafts.ship.Afloat.LayAt(new Vector3(at.x, SeaInScene.Handed.Level, at.y), Quaternion.identity);
         rafts.ship.Afloat.MakeFast(null, 0f);
     }
 }

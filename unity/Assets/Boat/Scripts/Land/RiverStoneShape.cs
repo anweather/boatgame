@@ -99,93 +99,11 @@ public static class RiverStoneShape
         foreach (int k in tris) piece.tris.Add(from + k);
     }
 
-    static float Stands(RiverWall wall, List<Vector2> line, float[] tops, out float[] feet)
-    {
-        var from = new float[tops.Length];
-        GridRows.Each(tops.Length, k =>
-        {
-            from[k] = wall.footAt != null ? wall.footAt(line[k]) : wall.foot;
-            tops[k] = Mathf.Max(wall.top(line[k]) - from[k], 0.1f);
-        });
-        feet = from;
-        float least = float.MaxValue;
-        foreach (float v in from) least = Mathf.Min(least, v);
-        return least;
-    }
-
     public static float Soaked(RiverWall wall, Vector3 at)
     {
         if (!IslandWorld.Current.TornFalls || wall.sprayWide <= 0f) return 0f;
         float off = (new Vector2(at.x, at.z) - wall.sprayFrom).magnitude - wall.sprayWide, up = (at.y - wall.foot) / Mathf.Max(wall.sprayTo, 0.1f);
         return RiverNoise.Ease(2.4f, 0.5f, off + 3f * up + 1.2f * RiverNoise.At(wall.seed + 19, at.x / 0.9f + at.y, at.z / 0.9f) - 0.6f);
-    }
-
-    static void Coloured(RiverPieces.Piece piece, RiverWall wall, Color rock, Vector3[] at, Vector3[] normal, int across, float every, float low)
-    {
-        float one = wall.blocks;
-        int seed = wall.seed;
-        for (int k = 0; k < at.Length; k++)
-        {
-            float s = k % (across + 1) * every / one, h = (at[k].y - low) / one, bed = (h + 0.05f * s) / 3.1f + 0.35f * RiverNoise.Along(seed + 3, s / 9f), tone = RiverNoise.Hash(seed + 11, Mathf.FloorToInt(bed), 3), streak = RiverNoise.Ease(0.15f, 0.6f, RiverNoise.Along(seed + 12, s / 1.7f) + 0.4f * RiverNoise.Along(seed + 13, h / 7f));
-            var c = Color.Lerp(Color.Lerp(rock, new Color(0.60f, 0.56f, 0.49f), 0.25f + 0.5f * tone), new Color(0.27f, 0.27f, 0.25f), 0.45f * streak).linear;
-            float spray = wall.sprayTo > 0f ? RiverNoise.Ease(wall.sprayTo, wall.sprayTo * 0.3f, (new Vector2(at[k].x, at[k].z) - wall.sprayFrom).magnitude + 0.9f * RiverNoise.At(seed + 16, at[k].x / 1.3f + at[k].y, at[k].z / 1.3f)) : 0f;
-            float over = wall.footAt != null ? Mathf.Clamp(at[k].y - wall.foot - 0.6f, 0.02f, 3f) : Mathf.Max(h - 1.2f, 0.3f);
-            piece.at.Add(at[k]);
-            piece.normal.Add(normal[k].normalized);
-            piece.tint.Add(new Vector4(c.r, c.g, c.b, RiverThings.Wall));
-            piece.more.Add(new Vector4(over, 0.4f * tone, 1.4f + spray, 0.3f - 1.3f * Soaked(wall, at[k])));
-        }
-    }
-
-    public static void Into(RiverPieces.Piece piece, RiverWall wall, Color rock, int level)
-    {
-        float every = (level == 0 ? 0.55f : level == 1 ? 1.1f : 1.9f) * Mathf.Max(wall.blocks, level == 0 ? 0.45f : 0.6f), one = wall.blocks, tallest = 0f;
-        var line = new List<Vector2>();
-        for (int k = 1; k < wall.line.Count; k++)
-        {
-            int parts = Mathf.CeilToInt((wall.line[k] - wall.line[k - 1]).magnitude / every);
-            for (int n = 0; n < parts; n++) line.Add(Vector2.Lerp(wall.line[k - 1], wall.line[k], n / (float)parts));
-        }
-        for (int round = 0; round < (one < 1f ? 2 : (int)(5f / every)); round++)
-            for (int k = 1; k < line.Count - 1; k++) line[k] = line[k] * 0.5f + (line[k - 1] + line[k + 1]) * 0.25f;
-        var tops = new float[line.Count];
-        float low = Stands(wall, line, tops, out var feet);
-        foreach (float top in tops) tallest = Mathf.Max(tallest, top);
-        int rows = Mathf.CeilToInt(tallest / every), cap = 5, across = line.Count - 1, from = piece.at.Count, seed = wall.seed;
-        var at = new Vector3[(rows + cap + 1) * (across + 1)];
-        GridRows.Each(across + 1, a =>
-        {
-            var way = (line[Mathf.Min(a + 2, across)] - line[Mathf.Max(a - 2, 0)]).normalized;
-            var out_ = new Vector2(way.y, -way.x);
-            float s = a * every / one, skyline = tops[a] / one, raised = (feet[a] - low) / one, bulge = 2.4f * RiverNoise.Along(seed + 2, s / 11f), hollow = (line[a] - wall.hollow).magnitude;
-            for (int r = 0; r <= rows + cap; r++)
-            {
-                float up = Mathf.Min(r / (float)rows, 1f) * skyline, h = up + raised, dip = h + 0.07f * s + 2.2f * RiverNoise.Along(seed + 14, h / 6.5f);
-                float bed = dip / 3.1f + 0.35f * RiverNoise.Along(seed + 3, s / 9f), joint = (s + 2.3f * RiverNoise.Along(seed + 4, s / 7f)) / Mathf.Lerp(2f, 4.6f, RiverNoise.Hash(seed + 5, Mathf.FloorToInt(bed), 2)) + 3f * RiverNoise.Hash(seed + 5, Mathf.FloorToInt(bed), 1) + 0.25f * RiverNoise.Along(seed + 15, h / 2.7f);
-                int b = Mathf.FloorToInt(bed), j = Mathf.FloorToInt(joint);
-                float fb = bed - b, fj = joint - j, crack = Mathf.Min(Mathf.Min(fj, 1f - fj) * 2.7f, Mathf.Min(fb, 1f - fb) * 3.1f);
-                float block = 1.5f * RiverNoise.Hash(seed + 6, j, b) + 0.6f * RiverNoise.Hash(seed + 7, Mathf.FloorToInt(joint * 2.1f), Mathf.FloorToInt(bed * 2.4f)) - 0.5f * RiverNoise.Ease(0.3f, 0f, crack) + 0.14f * RiverNoise.At(seed + 8, s / 0.9f, h / 0.9f);
-                float into = (0.115f * h + 0.275f * b - 0.35f * fb) * wall.leans - (0.204f * raised) * wall.leans, cave = wall.hollowDeep * RiverNoise.Ease(wall.hollowWide, wall.hollowWide * 0.35f, hollow) * RiverNoise.Ease(wall.hollowHigh, wall.hollowHigh * 0.6f, h - 1.5f * RiverNoise.Along(seed + 9, s / 2.3f)) / one;
-                float past = Mathf.Max(r - rows, 0) * (one < 1f ? 0.9f : 2.6f);
-                var p = line[a] + out_ * ((bulge + block - into - cave) * one - past * Mathf.Min(one * 1.6f, 1f));
-                float high = low + h * one - 0.12f * past * one + (past > 0f ? 0.8f * one * RiverNoise.At(seed + 10, p.x / 3f, p.y / 3f) : 0f);
-                if (r > rows) high = Mathf.Min(high, Mathf.Lerp(high, wall.under(p) - 0.25f, (r - rows) / (float)cap));
-                at[r * (across + 1) + a] = new Vector3(p.x, high, p.y);
-            }
-        });
-        var normal = new Vector3[at.Length];
-        for (int r = 0; r < rows + cap; r++)
-            for (int a = 0; a < across; a++)
-            {
-                int k = r * (across + 1) + a;
-                foreach (var (x, y, z) in new[] { (k, k + across + 1, k + 1), (k + 1, k + across + 1, k + across + 2) })
-                {
-                    var n = Vector3.Cross(at[y] - at[x], at[z] - at[x]);
-                    (normal[x], normal[y], normal[z]) = (normal[x] + n, normal[y] + n, normal[z] + n);
-                    piece.tris.AddRange(new[] { from + x, from + y, from + z });
-                }
-            }
-        Coloured(piece, wall, rock, at, normal, across, every, low);
     }
 
     public static void Into(RiverPieces.Piece piece, in RiverTrunk t, int level)

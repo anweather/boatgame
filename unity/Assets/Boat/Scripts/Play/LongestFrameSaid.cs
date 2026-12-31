@@ -9,7 +9,7 @@ public sealed class LongestFrameSaid : MonoBehaviour
     float behind;
     StopsSaid stops;
 
-    static bool Opening => Castaway.Instance != null && Castaway.Instance.Begun ? Castaway.Instance.Waiting : GameClock.RealSeconds < From;
+    static bool Opening => Castaway.HasBegun ? Castaway.Instance.Waiting : GameClock.RealSeconds < From;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
@@ -18,7 +18,7 @@ public sealed class LongestFrameSaid : MonoBehaviour
         var go = new GameObject("The longest frame");
         DontDestroyOnLoad(go);
         go.AddComponent<LongestFrameSaid>();
-        FramePhases.Install(true);
+        FramePhases.Now.Install(true);
     }
 
     void OnEnable() => Application.quitting += Say;
@@ -35,12 +35,14 @@ public sealed class LongestFrameSaid : MonoBehaviour
         float now = GameClock.RealSeconds;
         if (!Application.isFocused) behind = now;
         if (now - behind < InFrontFor || GameClock.FramesFixed || Opening) return;
-        FramePhases.LongestSoFar = System.Math.Min(longest.Ms, LongestFrame.StallMs);
+        FramePhases.Now.LongestSoFar = System.Math.Min(longest.Ms, LongestFrame.StallMs);
         if (stops == null) stops = new StopsSaid();
-        else if (FramePhases.Ms > LongestFrame.StallMs) stops.Say(FramePhases.Ms, now);
+        else if (FramePhases.Now.Ms > LongestFrame.StallMs) stops.Say(FramePhases.Now.Ms, now);
         if (now < From) return;
-        longest.Frame(FramePhases.Ms, now, Did);
+        longest.Frame(FramePhases.Now.Ms, now, did);
     }
 
-    static string Did() => FramePhases.Said;
+    static readonly System.Func<string> did = Did;
+
+    static string Did() => FramePhases.Now.Said;
 }

@@ -105,6 +105,14 @@ public class WashUp : MonoBehaviour
         return true;
     }
 
+    public void BreaksOff()
+    {
+        if (!Washing) return;
+        StopAllCoroutines();
+        if (LandCrew.Mine is { } s) (s.Sinking, s.Weary) = (false, 0f);
+        (Adrift, Dark, farFromAll, Washing) = (0f, 0f, false, false);
+    }
+
     IEnumerator Wash(ILandCrew s, (Vector3 at, float facing)? to = null)
     {
         Washing = true;

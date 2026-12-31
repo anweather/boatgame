@@ -32,7 +32,7 @@ public sealed class FreshLand
         for (int c = 0; c < a.ground.Length; c++)
         {
             a.ground[c] = Mathf.RoundToInt(hills.v[c] * 100f) * 655;
-            a.holds[c] = inland.v[c] <= 0f ? 0 : Mathf.RoundToInt(IslandShape.Edge(HeldTo, WornFrom, inland.v[c]) * 256f);
+            a.holds[c] = inland.v[c] <= 0f || SleepingFolds.OnTheHead(shape.recipe, hills.At(c)) ? 0 : Mathf.RoundToInt(IslandShape.Edge(HeldTo, WornFrom, inland.v[c]) * 256f);
         }
         if (a.dirtStays) a.strand = StrandOf(shape, hills);
         a.RainFrom(Mathf.RoundToInt(this.weatherFrom.x * 100f), Mathf.RoundToInt(this.weatherFrom.y * 100f));

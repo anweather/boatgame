@@ -20,6 +20,10 @@ Shader "Boat/Broken Cliff"
         [HideInInspector] _RockParted ("", Vector) = (0, 0, 0, 0)
         [HideInInspector] _RockLined ("", Vector) = (0, 0, 0, 0)
         [HideInInspector] _RockWatered ("", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _RockFlowsLow ("", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _RockFlowsHigh ("", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _RockFlowsWay ("", Vector) = (0, 0, 0, 0)
+        [HideInInspector] _RockFlowsWorn ("", Vector) = (0, 0, 0, 0)
         [HideInInspector] _GorgeOld ("", Vector) = (0, 0, 0, 0)
         [HideInInspector] _GorgeDark ("", Vector) = (0, 0, 0, 0)
         [HideInInspector] _RockBand ("", Vector) = (0, 1, 0, 0)
@@ -37,8 +41,14 @@ Shader "Boat/Broken Cliff"
         #ifdef _ROCK_STEM
         #define _ROCK_PEAK 1
         #endif
-        #if defined(_ROCK_FEET) || defined(_ROCK_FEET_LAYERS)
+        #ifdef _ROCK_FLOWS
+        #define _ROCK_LAYERS 1
+        #endif
+        #if defined(_ROCK_FEET) || defined(_ROCK_FEET_LAYERS) || defined(_ROCK_FEET_KNOT)
         #define _CLIFF_FEET 1
+        #endif
+        #ifdef _ROCK_FEET_KNOT
+        #define _ROCK_KNOT 1
         #endif
         #ifdef _ROCK_FEET_LAYERS
         #define _ROCK_LAYERS 1
@@ -70,7 +80,8 @@ Shader "Boat/Broken Cliff"
         #endif
 
         CBUFFER_START(UnityPerMaterial)
-        float4 _RockOld, _RockDark, _RockFresh, _RockSoft, _RockTurf, _RockLawn, _RockLaid, _RockBedded, _RockParted, _RockLined, _RockWatered, _GorgeOld, _GorgeDark, _RockBand, _RockPlace;
+        float4 _RockOld, _RockDark, _RockFresh, _RockSoft, _RockTurf, _RockLawn, _RockLaid, _RockBedded, _RockParted, _RockLined, _RockWatered;
+        float4 _RockFlowsLow, _RockFlowsHigh, _RockFlowsWay, _RockFlowsWorn, _GorgeOld, _GorgeDark, _RockBand, _RockPlace;
         CBUFFER_END
 
         float _SeaLevel, _SeaUnder;
@@ -97,6 +108,7 @@ Shader "Boat/Broken Cliff"
             s.rust = _RockSoft.rgb;
             s.turfDeep = _RockTurf.rgb * 0.75;
             s.turfPale = _RockTurf.rgb * 1.3;
+            s.lee = 1.0 - _RockTurf.w;
             return s;
         }
 
@@ -119,6 +131,12 @@ Shader "Boat/Broken Cliff"
             page.parted = _RockParted;
             page.lined = _RockLined;
             page.watered = _RockWatered;
+            #ifdef _ROCK_FLOWS
+            page.low = _RockFlowsLow;
+            page.high = _RockFlowsHigh;
+            page.way = _RockFlowsWay;
+            page.worn = _RockFlowsWorn;
+            #endif
             return page;
         }
         #endif
@@ -155,7 +173,7 @@ Shader "Boat/Broken Cliff"
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
-            #pragma multi_compile_local _ _ROCK_COLUMNS _ROCK_LAYERS _ROCK_GORGE _ROCK_GORGE_LAYERS _ROCK_PEAK _ROCK_STEM _ROCK_POOLS _ROCK_FEET _ROCK_FEET_LAYERS
+        #pragma multi_compile_local _ _ROCK_COLUMNS _ROCK_LAYERS _ROCK_GORGE _ROCK_GORGE_LAYERS _ROCK_PEAK _ROCK_STEM _ROCK_FLOWS _ROCK_KNOT _ROCK_FEET _ROCK_FEET_LAYERS _ROCK_FEET_KNOT _ROCK_POOLS
             #pragma multi_compile_fragment _ _ROCK_PLAIN
             #pragma shader_feature_local _ROCK_PAVED
             #pragma shader_feature_local_fragment _ROCK_PAVED_DEEP
@@ -260,6 +278,9 @@ Shader "Boat/Broken Cliff"
                 #ifdef _ROCK_LAYERS
                 [branch] if (!heap && !block) rock = LayeredRockOf(StoneHere(), PageHere(), at, n, look, lies, footprint);
                 else [branch] if (block || n.y < FeetSteepUnder)
+                #elif defined(_ROCK_KNOT)
+                [branch] if (look.w > 0.25 && look.w < 0.75) rock = KnotRockOf(StoneHere(), at, n, look.x, look.y, lies, footprint);
+                else [branch] if (!heap || n.y < FeetSteepUnder)
                 #else
                 [branch] if (!heap || n.y < FeetSteepUnder)
                 #endif
@@ -303,6 +324,10 @@ Shader "Boat/Broken Cliff"
                     rock.bump = lerp(bare.bump, rock.bump, laid);
                     rock.wet = lerp(bare.wet, rock.wet, laid);
                 }
+                #elif defined(_ROCK_KNOT)
+                BrokenRock rock;
+                [branch] if (look.w > 0.25 && look.w < 0.75) rock = KnotRockOf(StoneHere(), at, n, look.x, look.y, lies, footprint);
+                else rock = BrokenRockOf(StoneHere(), at, n, look, lies, footprint);
                 #else
                 BrokenRock rock = BrokenRockOf(StoneHere(), at, n, look, lies, footprint);
                 #endif

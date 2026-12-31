@@ -187,7 +187,7 @@ public class ChartSheet : MonoBehaviour
     {
         if (village == null && Village.Instance != null)
         {
-            var plan = IslandPlan.Home(Islands.Instance != null ? Islands.Instance.seed : 1);
+            var plan = IslandPlan.Home(GroundHere.Seed);
             var foot = ChartSheetPlan.VillageLectern(plan, VillageTurn, VillageOut, out var facing);
             village = Lectern("Village chart", Village.Instance.transform, Village.Instance.transform.InverseTransformPoint(foot), Quaternion.Inverse(Village.Instance.transform.rotation) * Quaternion.LookRotation(facing));
         }
@@ -214,16 +214,14 @@ public class ChartSheet : MonoBehaviour
             return;
         }
         if (!s.HandsEmpty) return;
-        foreach (var sheet in new[] { village, ship })
-        {
-            if (sheet == null || !sheet.gameObject.activeInHierarchy) continue;
-            if (!ChartSheetPlan.LookedAt(sheet.position, cam.transform.position, cam.transform.forward, s.ArmsReach + Reach, High)) continue;
-            s.LooseAt = sheet.position;
-            pointed = true;
-            if (closed) Hold(true);
-            return;
-        }
+        var sheet = Points(village, s, cam.transform) ? village : Points(ship, s, cam.transform) ? ship : null;
+        if (sheet == null) return;
+        s.LooseAt = sheet.position;
+        pointed = true;
+        if (closed) Hold(true);
     }
+
+    static bool Points(Transform sheet, Sailor s, Transform eye) => sheet != null && sheet.gameObject.activeInHierarchy && ChartSheetPlan.LookedAt(sheet.position, eye.position, eye.forward, s.ArmsReach + Reach, High);
 
     public void Hold(bool on)
     {

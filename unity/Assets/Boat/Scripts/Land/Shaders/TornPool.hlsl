@@ -1,4 +1,7 @@
-// Where a torn fall lands (-torn-falls, 629), for RiverWater.shader with _RIVER_POOL: a boil under each of its ropes, for it asks TornFall.hlsl where they are; rings going out; foam torn by the same picture, carried away from the strike and round the eddies, thinning into lines; and dark clear water between. Each corner of the pool knows how far before the line of the strike it lies, how far across the fall, how far inside its side, and how high the fall is (LandPlan/Rivers/TornFall's PoolUnder).
+// Where a torn fall lands (-torn-falls, 629), for RiverWater.shader with _RIVER_POOL: a boil under each of its ropes, for it asks TornFall.hlsl where
+// they are; rings going out; foam torn by the same picture, carried away from the strike and round the eddies, thinning into lines; and dark clear water
+// between. Each corner of the pool knows how far before the line of the strike it lies, how far across the fall, how far inside its side, and how high
+// the fall is (LandPlan/Rivers/TornFall's PoolUnder).
 #ifndef BOAT_TORN_POOL
 #define BOAT_TORN_POOL
 
@@ -38,7 +41,11 @@ TornStruck TornPool(float4 pool, float churn, float footprint)
     }
     float spent = exp(-off * lerp(1.5, 0.75, saturate(high * 0.12))), streams = smoothstep(0.13, 0.0, abs(eddies.x - 0.5)) * exp(-off * 0.28);
     float thick = saturate(spent * 1.55 + 0.42 * streams * here) * saturate(2.3 * eddies.x - 0.25) + boil;
-    float film = smoothstep(0.35, 1.5, thick + 0.35 * lumps) * (0.4 + 0.5 * lumps), unlike = saturate(0.5 + 1.5 * eddies.y + 0.9 * eddies.z), breadth = lerp(0.08, 0.5, unlike) * (0.35 + 0.65 * spent), broken = saturate(lerp(0.15, 1.7, unlike) + 1.6 * spent - 0.3), threads = smoothstep(1.0 - thick * (0.6 + 0.5 * unlike), 1.0 - thick * (0.6 + 0.5 * unlike) + breadth + 0.06, lumps) * broken * (0.4 + 0.6 * lumps + 0.4 * boil);
+    float film = smoothstep(0.35, 1.5, thick + 0.35 * lumps) * (0.4 + 0.5 * lumps);
+    float unlike = saturate(0.5 + 1.5 * eddies.y + 0.9 * eddies.z);
+    float breadth = lerp(0.08, 0.5, unlike) * (0.35 + 0.65 * spent);
+    float broken = saturate(lerp(0.15, 1.7, unlike) + 1.6 * spent - 0.3);
+    float threads = smoothstep(1.0 - thick * (0.6 + 0.5 * unlike), 1.0 - thick * (0.6 + 0.5 * unlike) + breadth + 0.06, lumps) * broken * (0.4 + 0.6 * lumps + 0.4 * boil);
     s.white = saturate(film + threads * (1.0 - film)) * here;
     s.shade = 0.5 + 0.62 * lumps + 0.22 * boil;
     s.milk = saturate((spent * 1.1 + 0.5 * boil) * (0.35 + 0.9 * eddies.x)) * 0.8 * here;

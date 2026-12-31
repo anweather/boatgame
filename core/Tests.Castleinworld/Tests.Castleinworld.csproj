@@ -5,6 +5,6 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="castleinworld;castletown;world;landplan;islandmaker;materials;kit" />
-    <BoatModule Include="freshcity;citykindfaces;frame;paths;climate;fire;light;leaves;faces;wing;dark" Why="the islands' plan and the island maker the town is handed to use them" />
+    <BoatModule Include="freshcity;citykindfaces;frame;paths;climate;fire;light;leaves;faces;dark" Why="the islands' plan and the island maker the town is handed to use them" />
   </ItemGroup>
 </Project>

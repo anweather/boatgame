@@ -148,7 +148,7 @@ public class NetDockTest : NetRun
         var village = Village.Instance;
         var way = RunPlaces.Seaward(village.seed);
         var raft = own.rafts[i];
-        own.Lay(raft, village.DockHead + way * 30f, Quaternion.LookRotation(Vector3.Cross(way, Vector3.up), Vector3.up));
+        raft.Afloat.LayAt(village.DockHead + way * 30f, Quaternion.LookRotation(Vector3.Cross(way, Vector3.up), Vector3.up));
         SetWind(theSky, theSea, 3f, new Vector2(way.x, way.z));
         RunBoats.Steer(raft, 90f);
         if (raft.Sail != null) raft.Sail.set = 1f;

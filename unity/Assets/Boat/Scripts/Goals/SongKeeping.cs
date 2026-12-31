@@ -139,7 +139,7 @@ public sealed class SongKeeping
 
     bool IsAboard(int place)
     {
-        foreach (int p in Story.Heard.Aboard.Values)
+        foreach (int p in Story.Heard.PlacesAboard)
             if (p == place) return true;
         return false;
     }

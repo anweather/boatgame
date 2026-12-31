@@ -8,6 +8,7 @@ public sealed class NextShore
     public readonly SortedDictionary<int, int> sent = new();
     public int today = None;
     public System.Func<int> Told;
+    public System.Func<bool> TaleWaits;
 
     readonly CrewAsks asks;
 
@@ -40,9 +41,10 @@ public sealed class NextShore
         if (asks.jobs == 0) return;
         var wanted = new HashSet<string>();
         int last = Last(), best = None, told = Told?.Invoke() ?? None;
+        bool notAgain = TaleWaits?.Invoke() ?? false;
         foreach (int shore in ToldFirst(told))
         {
-            if (asks.sending != null && !asks.sending.MaySendTo(shore, told)) continue;
+            if (asks.sending != null && !asks.sending.MaySendTo(shore, told) || notAgain && sent.ContainsKey(shore) && !Sea.Peopled(shore)) continue;
             bool turn = Sea.Peopled(shore) || asks.sending != null && asks.sending.Undrawn(shore);
             if (!turn)
                 foreach (string good in Sea.GoodsOf(shore))
@@ -50,7 +52,7 @@ public sealed class NextShore
             if (!turn || shore == last) continue;
             if (best == None || Before(shore, best, told)) best = shore;
         }
-        if (best == None && last != None && day - sent[last] >= Rests) best = last;
+        if (best == None && !notAgain && last != None && day - sent[last] >= Rests) best = last;
         today = best;
     }
 

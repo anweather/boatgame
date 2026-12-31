@@ -14,13 +14,15 @@ public static class AboardCost
         return !room || ShipRooms.Drawn(under ? ShipRooms.Lower : feet.z < ShipPlan.Break ? ShipRooms.Stern : ShipRooms.Cabin, eye);
     }
 
-    public static List<CrowdLevel> Levels(IReadOnlyList<float> metres)
+    public static List<CrowdLevel> Levels(IReadOnlyList<float> metres) => Levels(metres, new CrowdLevels(), new List<int>());
+
+    public static List<CrowdLevel> Levels(IReadOnlyList<float> metres, CrowdLevels by, List<int> whole)
     {
-        var levels = CrowdCost.Levels(metres);
-        var whole = new List<int>();
+        var levels = by.Of(metres);
+        whole.Clear();
         for (int i = 0; i < levels.Count; i++)
             if (levels[i] == CrowdLevel.Whole) whole.Add(i);
-        whole.Sort((a, b) => metres[a] != metres[b] ? metres[a].CompareTo(metres[b]) : a.CompareTo(b));
+        CrowdLevels.NearestFirst(metres, whole);
         for (int k = 0; k < whole.Count; k++)
             if (k >= MostWhole || metres[whole[k]] > Near) levels[whole[k]] = CrowdLevel.Baked;
         return levels;

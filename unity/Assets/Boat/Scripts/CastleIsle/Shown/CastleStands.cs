@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -116,8 +115,9 @@ public sealed class CastleStands
                 float size = kind.sizes[n];
                 Vector3 to = new(place.m03 - eye.x, place.m13 + kind.high * size * 0.5f - eye.y, place.m23 - eye.z);
                 float far = to.magnitude, scaled = far / (size * zoom * share);
-                int k = Array.FindIndex(kind.levels, l => scaled < l.upto);
-                if (k < 0 || !Seen(to, far, kind.reach * size, ahead, cos, sin)) continue;
+                int k = 0;
+                while (k < kind.levels.Length && !(scaled < kind.levels[k].upto)) k++;
+                if (k == kind.levels.Length || !Seen(to, far, kind.reach * size, ahead, cos, sin)) continue;
                 kind.levels[k].places.Add(place);
             }
         }

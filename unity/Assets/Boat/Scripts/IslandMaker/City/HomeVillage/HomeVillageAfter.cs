@@ -39,9 +39,8 @@ public sealed class HomeVillageAfter : VillageLayer
     const string Said = " after the storm";
     static readonly string[] Same = { "the spring", "coral along the way", "the hillside", "wall feet", "the children's green" };
 
-    static HomeVillageAfter morning, eye;
-    static Func<bool, HomeVillageAfter> from;
-    static ITestGround ground, inEye;
+    const string NoRuin = "the village after the storm has been handed no ruin: HomeIslandGround.Fill first";
+    static readonly HandedIn<HomeVillageAfter> morning = new(NoRuin), eye = new(NoRuin);
 
     public readonly HomeVillageRuin ruin;
     public readonly bool inTheEye;
@@ -53,25 +52,21 @@ public sealed class HomeVillageAfter : VillageLayer
     readonly IReadOnlyList<(Vector2 foot, float height)> standing;
     readonly Vector2 blows;
 
-    public static readonly MadePlace[] Places = { Place(Key, () => Morning), Place(EyeKey, () => Eye) };
+    public static readonly MadePlace[] Places = { Place(Key, morning), Place(EyeKey, eye) };
 
-    public static HomeVillageAfter Morning => morning ??= Handed(false);
+    public static HomeVillageAfter Morning => morning.Value;
 
-    public static HomeVillageAfter Eye => eye ??= Handed(true);
+    public static HomeVillageAfter Eye => eye.Value;
 
-    static HomeVillageAfter Handed(bool still) => from?.Invoke(still) ?? throw new InvalidOperationException("the village after the storm has been handed no ruin: HomeIslandGround.Fill first");
-
-    static MadePlace Place(string key, Func<HomeVillageAfter> of) =>
-        new(key, () => of().Settlement(key), () => key == EyeKey ? inEye : ground, new PlaceKit(HomeVillageKit.Kinds.Select(k => KindOf(k, key)).ToArray(), (b, below) => of().Made(b, below), HomeVillageMade.Said, b => new[] { b.household.name })) { ready = () => from != null, people = () => HomeVillageMade.Plan.huts.Sum(h => h.household.People) };
+    static MadePlace Place(string key, HandedIn<HomeVillageAfter> of) =>
+        new(key, () => of.Value.Settlement(key), () => of.Ground, new PlaceKit(HomeVillageKit.Kinds.Select(k => KindOf(k, key)).ToArray(), (b, below) => of.Value.Made(b, below), HomeVillageMade.Said, b => new[] { b.household.name })) { ready = () => of.There, people = () => HomeVillageMade.Plan.huts.Sum(h => h.household.People) };
 
     static string KindOf(string kit, string key) => kit + (key == EyeKey ? " in the eye" : Said);
 
     public static void Hand(Func<bool, HomeVillageAfter> made, ITestGround drawn, ITestGround drawnInTheEye)
     {
-        from = made;
-        ground = drawn;
-        inEye = drawnInTheEye;
-        morning = eye = null;
+        morning.Hand(() => made(false), drawn);
+        eye.Hand(() => made(true), drawnInTheEye);
     }
 
     HomeVillageAfter(HomeVillagePlan plan, HomeVillageRuin ruin, bool inTheEye, IReadOnlyList<(Vector2 foot, float height)> standing) : base(plan)
@@ -428,7 +423,7 @@ public sealed class HomeVillageAfter : VillageLayer
             HomeParts.Bar(r, CityLooks.Drift, foot, head, 0.13f);
             if (k++ % 2 == 0) HomeParts.Bar(r, CityLooks.Drift, head + Vector3.down * 0.15f, head + new Vector3(0.5f, 0.05f, -0.3f), 0.07f);
         }
-        var bench = G(HomeVillageWorks.OldBench.x, HomeVillageWorks.OldBench.y);
+        var bench = G(HomeLived.Bench(plan).x, HomeLived.Bench(plan).y);
         StiltParts.Slat(r, CityLooks.Drift, bench + new Vector3(-1.2f, 0.42f, 0f), bench + new Vector3(1.2f, 0.42f, 0f), 0.42f, 0.08f, Vector3.up);
         r.Rest(bench + Vector3.up * 0.46f, 0f, RestPose.Seat, 2);
         foreach (float s in new[] { -0.9f, 0.9f }) HomeParts.Stone(r, bench + new Vector3(s, 0.1f, 0f), new Vector3(0.24f, 0.27f, 0.22f), 30f, 81, CityLooks.Coral);

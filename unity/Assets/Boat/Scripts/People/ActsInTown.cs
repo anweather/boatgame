@@ -41,6 +41,6 @@ public static class ActsInTown
             yield return Row(TownHold.Before, t, Posture.Go, "Walk", HandJob.Tote, 1.12f);
             yield return Row(TownHold.BeforeStanding, t, Posture.Stand, null, HandJob.Tote, 6f);
         }
-        yield return Row(TownHold.Raking, PersonThing.Rake, Posture.Own, "Sweep", HandJob.None, 3.2f, true, FaceShape.Effort);
+        yield return Row(TownHold.Raking, PersonThing.HayRake, Posture.Own, "Sweep", HandJob.None, 3.2f, true, FaceShape.Effort);
     }
 }

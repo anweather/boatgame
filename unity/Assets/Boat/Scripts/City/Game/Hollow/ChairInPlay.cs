@@ -71,7 +71,7 @@ public sealed class ChairInPlay : MonoBehaviour
         TownWalk.Rests = Seats;
         MenuRows.Place(Rows, true, add =>
         {
-            if (this == null || LandCrew.Mine is not { } me) return;
+            if (this == null || Crews.Here is not { } me) return;
             add("The chair: to the old one by the quay", () => me.Strand(Middle + Begins + Vector3.up * 0.1f, BeginsYaw));
             if (Shared.Keeper && theSky.Here) add("The chair: a minute before the Light", () => theSky.ShiftHour(ToTheLight()));
         });
@@ -136,7 +136,7 @@ public sealed class ChairInPlay : MonoBehaviour
 
     ChairOne? Mine()
     {
-        var s = LandCrew.Mine;
+        var s = Crews.Here;
         if (s == null || s.Aboard || s.Swimming || s.Diving || s.Hanging) return null;
         var at = s.transform.position - Middle;
         return Here(at) ? new ChairOne { who = Shared.Me, at = at, yaw = s.Yaw * Mathf.Deg2Rad, sits = keeping.InTheSeat(at) } : null;
@@ -173,7 +173,7 @@ public sealed class ChairInPlay : MonoBehaviour
 
     void Hands()
     {
-        var s = LandCrew.Mine;
+        var s = Crews.Here;
         if (s == null) return;
         if (pointed) s.LooseAt = null;
         var mine = Mine();
@@ -252,7 +252,7 @@ public sealed class ChairInPlay : MonoBehaviour
         var c = keeping.chair;
         var old = made.folk.now[ChairFolk.Old];
         if (c.old != ChairOld.Shows || c.over) (spokeFor, made.folk.old.speaks) = (-1f, false);
-        else if (spokeFor < 0f && LandCrew.Mine is { } me && (me.transform.position - Middle - old.at).magnitude < SaysWithin) spokeFor = 0f;
+        else if (spokeFor < 0f && Crews.Here is { } me && (me.transform.position - Middle - old.at).magnitude < SaysWithin) spokeFor = 0f;
         else if (spokeFor >= 0f)
         {
             made.folk.old.speaks = spokeFor > SaysAfter && spokeFor < SaysAfter + SaysFor;

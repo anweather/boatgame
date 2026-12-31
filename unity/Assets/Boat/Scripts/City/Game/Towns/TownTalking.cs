@@ -34,6 +34,8 @@ public sealed class TownTalking : IRemembersTime
 
     public IReadOnlyCollection<TalkSent> Open => open.Values;
 
+    public bool Opened(int person) => open.ContainsKey(person);
+
     public void ClockWentBack(double was, double now)
     {
         if (held is { } h) held = (h.who, h.to, h.edge, h.since - (was - now));

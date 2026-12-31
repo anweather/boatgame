@@ -52,7 +52,7 @@ public sealed class CityLaid
         today.DoorPaths(plan, blocks, ground);
         var buildings = blocks.StopPaving();
         if (CommandLine.Has(PavedStreets.Flag) && PavedStreets.PavingOf(plan) != null) underfoot.Paved(paved = new PavedStreets(plan, ground, buildings, today.paths));
-        Console.WriteLine($"{StreetBridges.Lay(plan, blocks, underfoot, ground)} bridges");
+        Console.WriteLine($"{StreetBridges.Lay(plan, blocks, underfoot, ground, paved)} bridges");
         works = EarthworksLaid.Lay(plan, blocks, shape.beds.runs, ground);
         Console.WriteLine(works.Said());
         var steps = StreetSteps.Lay(plan, blocks, underfoot.At);
@@ -64,6 +64,8 @@ public sealed class CityLaid
         Console.WriteLine($"edge stones: {SquareEdges.Lay(plan, blocks, shape.beds.runs, ground)}; walls past 3 m: {CityStone.Tall(works):0} m");
         Console.WriteLine(CapsAbove.Lay(plan, blocks, ground));
         Console.WriteLine(GirthRopes.Lay(plan, blocks, ground).Said());
+        var sleeper = SleeperShown.Lay(plan, blocks, shape, ground);
+        if (SleeperShown.Is(shape)) Console.WriteLine(sleeper.Said());
         Console.WriteLine(CityBoardwalks.Lay(plan, blocks, underfoot, ground, sea).Said() + "; " + today.leftOut + " paths from doors left out for standing too high");
         if (view.city == "lived")
         {
@@ -74,7 +76,7 @@ public sealed class CityLaid
         fronts.Lay(plan, blocks, ground, sea, today.paths);
         CityStairs.Lay(plan, blocks, ground);
         blocks.DressPieces();
-        var furniture = new CityFurniture { squares = squares };
+        var furniture = new CityFurniture { squares = squares, flames = sleeper.flames };
         furniture.Lay(plan, underfoot.At, blocks.kept, blocks.stallsHeld, blocks.Doors(), sea);
         var sides = StreetSides.Lay(plan, blocks, underfoot, ground, sea);
         furniture.Beside(plan, sides);
@@ -134,8 +136,9 @@ public sealed class CityLaid
             standing.AddRange(crowd.Everyone(3, view.hour).Where(f => f.Shown).Select(f => new Vector3(f.at.x, underfoot.At(f.at), f.at.y)));
             Console.WriteLine(CityFolkStood.Counted(crowd, squares, 3, view.hour));
             Console.WriteLine(CityFolkFree.Said(crowd, plan, shape.beds.runs, 3, view.hour));
-            var people = CityFolkStood.Stood(crowd, 3, view.hour, eyes, p => CityFolkStood.Feet(plan, p, underfoot.At(p)), KitBuildings.People(plan.theme.kit), carried);
+            var people = CityFolkStood.Stood(crowd, 3, view.hour, eyes, p => CityFolkStood.Feet(plan, p, underfoot.At(p)), KitBuildings.People(plan.theme.kit), carried, kept => new RainFound(RainCover.Of(blocks, furniture.tiles.Values, squares, underfoot.At, kept)));
             if (people != null) of.stands.Add(people);
+            if (Environment.GetEnvironmentVariable("BENCH_PEOPLE_ONLY") != null) Environment.Exit(0);
             if (plan.above != null) standing.AddRange(new AboveFolk(plan.above).At(view.hour, 400.0).Select(f => f.at));
             if (CityFolkStood.StoodAbove(plan, view.hour, eyes, KitBuildings.People(plan.theme.kit)) is { } above) of.stands.Add(above);
         }

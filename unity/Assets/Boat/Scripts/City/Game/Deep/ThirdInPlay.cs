@@ -62,13 +62,13 @@ public sealed class ThirdInPlay : MonoBehaviour
         CarriedElse.Now.Holds(Grip);
         MenuRows.Place(Rows, true, add =>
         {
-            if (this == null || LandCrew.Mine is not { } me) return;
+            if (this == null || Crews.Here is not { } me) return;
             add("The third note: to the child", () => ToTheChild(me, deep.Lies));
             if (Shared.Keeper && theSky.Here) add("The third note: the hour the lamps are fed", () => theSky.ShiftHour(Mathf.Repeat(DeepHearing.TownAt - 0.05f - Hour, 24f)));
         });
     }
 
-    public static void ToTheChild(ILandCrew me, DeepTurned lies) => me.Strand(lies.World(ThirdKeeping.Begins) - Vector3.up * EyeHigh, Faces);
+    public static void ToTheChild(IHere me, DeepTurned lies) => me.Strand(lies.World(ThirdKeeping.Begins) - Vector3.up * EyeHigh, Faces);
 
     static float Faces
     {
@@ -109,7 +109,7 @@ public sealed class ThirdInPlay : MonoBehaviour
 
     void Hand(Camera cam, float dt)
     {
-        var s = LandCrew.Mine;
+        var s = Crews.Here;
         bool under = s != null && deep.Body != null && deep.Body.Rescue == null && deep.Body.Holds(cam.transform.position) && !deep.Body.Dry, free = s != null && s.HandsEmpty && s.LooseAt == null;
         float up = Mathf.Asin(Mathf.Clamp(cam.transform.forward.y, -1f, 1f)) * Mathf.Rad2Deg;
         bool was = mine.Sounds;
@@ -125,7 +125,7 @@ public sealed class ThirdInPlay : MonoBehaviour
     void Crew(Vector3 ear, float dt)
     {
         crew.Clear();
-        if (LandCrew.Mine != null && Near(ear)) Joins(Shared.Me, ear, mine.ratio, mine.loud, mine.since, dt);
+        if (Crews.Here != null && Near(ear)) Joins(Shared.Me, ear, mine.ratio, mine.loud, mine.since, dt);
         foreach (var c in Crews.Shared)
         {
             if (!Crews.Alive(c) || !c.IsSpawned || c.IsOwner) continue;
@@ -177,7 +177,7 @@ public sealed class ThirdInPlay : MonoBehaviour
         if (who < 0 || who == Shared.Me)
         {
             var cam = Camera.main;
-            return mine.Closed && mine.hand == hand && cam != null && LandCrew.Mine is { } me ? OnTheBone(cam.transform.position, me.Yaw, hand) : null;
+            return mine.Closed && mine.hand == hand && cam != null && Crews.Here is { } me ? OnTheBone(cam.transform.position, me.Yaw, hand) : null;
         }
         if (!others.TryGetValue(who, out var o) || !Sounds(o) || o.hand != hand) return null;
         foreach (var c in Crews.Shared) if (Crews.Alive(c) && c.Who == who) return OnTheBone(c.Eyes, c.LookYaw, hand);

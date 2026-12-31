@@ -27,21 +27,21 @@ public sealed class IslandCliffs : IBrokenRock
     public readonly BrokenCliffs cliffs;
     public readonly CliffOpen open;
 
-    public IslandCliffs(BrokenCliffs cliffs)
+    public IslandCliffs(BrokenCliffs cliffs, int[] chunks = null)
     {
         this.cliffs = cliffs;
         open = new CliffOpen(cliffs);
-        Chunks = new CliffChunks(cliffs);
+        Chunks = chunks == null ? new CliffChunks(cliffs) : new CliffChunks(cliffs, chunks);
     }
 
     public RockChunks Chunks { get; }
 
     public CliffPiece Piece(CliffKey key, out CliffSolid solid)
     {
-        var skin = CliffPiece.Skin(cliffs, key, out int raw);
-        solid = key.level is CliffKey.Feet or CliffKey.Near ? CliffSolid.Of(cliffs, key, skin.at, skin.tris) : null;
+        var skin = CliffPiece.Skin(cliffs, key, out int raw, out var stood);
+        solid = key.level is CliffKey.Feet or CliffKey.Near ? CliffSolid.Of(cliffs, key, stood?.at ?? skin.at, stood?.tris ?? skin.tris) : null;
         var piece = CliffPiece.Made(cliffs, open, key, skin, raw);
-        if (key.level == CliffKey.Coarsest) piece.core = CliffPiece.Core(cliffs, skin.at, skin.tris);
+        if (key.level == CliffKey.Coarsest) piece.core = CliffPiece.Core(cliffs, stood?.at ?? skin.at, stood?.tris ?? skin.tris);
         return piece;
     }
 

@@ -30,7 +30,7 @@ public class ShipAtCities : MonoBehaviour
 
     static CityScene Here => CitiesInWorld.Instance != null && CitiesInWorld.Instance.Laid != null && CitiesInWorld.Instance.Laid.Laid ? CitiesInWorld.Instance.Laid : null;
 
-    static ShipStory Story => OwnRafts.Instance != null ? OwnRafts.Instance.Story : null;
+    static ShipStory Story => OwnRafts.TheStory;
 
     float next;
     Transform slip;
@@ -80,6 +80,9 @@ public class ShipAtCities : MonoBehaviour
         speaks = slip.position + Vector3.up * 1.6f;
     }
 
+    readonly List<(TalkShown.Spoken said, float shown)> told = new();
+    System.Func<int, Vector3?> speaksAt;
+
     void Says()
     {
         if (said == null || Camera.main == null) return;
@@ -92,12 +95,14 @@ public class ShipAtCities : MonoBehaviour
             return;
         }
         words ??= new WordsShown(WordsShown.Letters);
-        words.Draw(new[] { (said, shown) }, t, _ => speaks, eye.position, eye.forward);
+        told.Clear();
+        told.Add((said, shown));
+        words.Draw(told, t, speaksAt ??= _ => speaks, eye.position, eye.forward);
     }
 
     static void Call(CityScene city)
     {
-        var ship = OwnRafts.Instance.ship;
+        var ship = OwnRafts.TheShip;
         if (ship.Stowed || ship.remote) return;
         var quay = city.World(new Vector3(city.Plan.quay.x, 0f, city.Plan.quay.y));
         var end = city.World(new Vector3(city.Plan.quayEnd.x, 0f, city.Plan.quayEnd.y));

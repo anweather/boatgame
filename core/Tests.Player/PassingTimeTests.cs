@@ -264,4 +264,26 @@ public class PassingTimeTests
         Assert.AreEqual(PassingTime.Why.Light, rule.Stopped);
         Assert.AreEqual(asked + (inBed ? 1 : 0), KeepSoon.Asked);
     }
+
+    [TestCase(60.0), TestCase(700.0), TestCase(1500.0), TestCase(3500.0), TestCase(3700.0)]
+    public void WhoLiesDownWhileTheFirstDayWaitsWakesAtTheLightThatIsSeen(double liesDown)
+    {
+        var pace = PaceSettings.Default;
+        float laid = 0f;
+        float Seen(double world)
+        {
+            if (laid == 0f && !FirstDayWaits.Holds(world, laid, false)) laid = FirstDayWaits.Laid(FirstDayWaits.Waits(world, pace.startHour, pace.DaySeconds));
+            return pace.HourAt(world, laid == 0f ? FirstDayWaits.Waits(world, pace.startHour, pace.DaySeconds) : laid);
+        }
+        double lies = 0.0;
+        for (; lies < liesDown; lies += 0.5) Seen(lies);
+        double wakes = PassingTime.NextLight(lies, pace, laid, true);
+        for (double world = lies; world < wakes - 1.0; world += 0.5)
+        {
+            Assert.That(Seen(world), Is.InRange(PassingTime.Dawn, PassingTime.Dusk), $"at {world:0} s the light has not gone");
+            Assert.AreEqual(wakes, PassingTime.NextLight(world, pace, laid, true), 0.1, "and it is the same moment all the while");
+        }
+        Assert.AreEqual(PassingTime.Dusk, Seen(wakes), 0.02f);
+        Assert.AreEqual(PassingTime.NextLight(100.0, pace, 0f), PassingTime.NextLight(100.0, pace, 0f, false), "a game whose first day does not wait");
+    }
 }

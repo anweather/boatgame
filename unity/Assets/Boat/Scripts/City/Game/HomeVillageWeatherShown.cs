@@ -11,7 +11,7 @@ public sealed class HomeVillageWeatherShown : MonoBehaviour
     public HomeVillageParts parts;
 
     readonly Dictionary<string, (Transform drawn, long sum)> stands = new();
-    readonly Dictionary<string, (Transform drawn, HomeBoatNow then, float lng)> boats = new();
+    readonly Dictionary<string, (Transform drawn, HomeBoatNow then, float lng, int number)> boats = new();
     Task<List<(HomeVillageParts.Part part, KitMesh mesh)>> making;
     Task<(List<(string type, KitMesh mesh)> all, float since)> moving;
     string drawn;
@@ -76,8 +76,7 @@ public sealed class HomeVillageWeatherShown : MonoBehaviour
         foreach (var b in boats.Values) Gone(b.drawn);
         Gone(lid);
         Gone(ashes);
-        Village.Lid = 0f;
-        Village.InFog = false;
+        Village.Weathers(0f, false);
     }
 
     void Update()
@@ -99,8 +98,7 @@ public sealed class HomeVillageWeatherShown : MonoBehaviour
         float put = state.Put(HomeStorm.Fire);
         lid.gameObject.SetActive(put > 0.5f && !state.Any);
         ashes.gameObject.SetActive(put > 0.5f && state.Any);
-        Village.Lid = put;
-        Village.InFog = alive.weather != null && alive.weather.sky.Foggy(t);
+        Village.Weathers(put, alive.weather != null && alive.weather.sky.Foggy(t));
         if (put > 0.5f && alive.weather != null && alive.weather.sky.Wet(t) && GameClock.Reached(nextHiss) && Village.Instance != null)
         {
             nextHiss = GameClock.Next(HissEvery);
@@ -123,8 +121,7 @@ public sealed class HomeVillageWeatherShown : MonoBehaviour
         foreach (var j in joined) Shows(j, !on && !apart);
         Shows(lid, false);
         if (!on) Shows(ashes, false);
-        Village.Lid = 0f;
-        Village.InFog = false;
+        Village.Weathers(0f, false);
     }
 
     public void AshesBlown() => Shows(ashes, false);
@@ -211,7 +208,7 @@ public sealed class HomeVillageWeatherShown : MonoBehaviour
             left.Remove(type);
             if (boats.TryGetValue(type, out var was)) Gone(was.drawn);
             int boat = type.StartsWith("a boat") ? int.Parse(type.Substring(type.LastIndexOf(' ') + 1)) : -1;
-            boats[type] = (KitDrawn.Draw(transform, type, mesh, false), boat < 0 ? default : ways.At(then, boat), boat < 0 ? 0f : ways.Ways[boat].lng);
+            boats[type] = (KitDrawn.Draw(transform, type, mesh, false), boat < 0 ? default : ways.At(then, boat), boat < 0 ? 0f : ways.Ways[boat].lng, boat);
         }
         foreach (string type in left)
         {
@@ -227,7 +224,7 @@ public sealed class HomeVillageWeatherShown : MonoBehaviour
         foreach (var kv in boats)
         {
             if (kv.Value.lng <= 0f) continue;
-            var now = ways.At(state, int.Parse(kv.Key.Substring(kv.Key.LastIndexOf(' ') + 1)));
+            var now = ways.At(state, kv.Value.number);
             var (from, was) = HomeVillageParts.Stood(plan, kv.Value.then, kv.Value.lng);
             var (to, turn) = HomeVillageParts.Stood(plan, now, kv.Value.lng);
             var by = turn * Quaternion.Inverse(was);

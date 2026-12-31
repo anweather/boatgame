@@ -531,6 +531,7 @@ Patches/PatchState.cs
 Patches/PatchThings.cs
 Patches/Patches.cs
 People/CrowdBake.cs
+People/FolkFace.cs
 People/LiveBody.cs
 People/LivePause.cs
 People/NoneThrough.cs
@@ -539,11 +540,10 @@ People/PeopleRows.cs
 People/PersonFrame.cs
 People/PersonLaying.cs
 People/PersonLife.cs
-People/PersonMove.cs
-People/PersonShape.cs
 People/WayGround.cs
 Play/BodyPose.cs
 Play/ChartSheetPlan.cs
+Play/FormList.cs
 Play/FramePhases.cs
 Play/HurryWatch.cs
 Play/LongestFrame.cs

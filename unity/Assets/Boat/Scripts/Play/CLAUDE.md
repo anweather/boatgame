@@ -570,7 +570,7 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   each call, and the sky's maps copied by `SetPixelData`.
 - **Quitting by the menu in a build (T95, `QuitByMenuTest`):** `-quit-by-menu <seconds>` quits that many seconds after the
   start as the pause menu's Quit does (`PauseMenu.QuitNow`), alone, as a host or as a guest, with a `QUIT BY MENU` line.
-- **The shaders made ready ahead (`-warm-ahead`, off; `WarmAhead`, `WarmPace`, `ShaderForm`)** and each stop told (`StopsSaid`):
+- **The shaders made ready ahead (`-warm-ahead`; the Mac's `WarmAhead`, the PC's `WarmByName` with `WarmOrder` and `FormList`; `WarmPace`, `ShaderForm`)** and each stop told (`StopsSaid`):
   `unity/docs/first-met.md`.
 - **The graphics API (T115, T116, the user):** the Windows build starts under Direct3D 11, with Direct3D 12 as the
   fallback (`ProjectSettings.asset`, `WindowsStandaloneSupport`: `0200000012000000`, not automatic); the Editor follows
@@ -671,7 +671,7 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     <file>` (the Editor's own save folder, never the player's); `ship-save.mjs load-old <file>` loads it and prints
     her metres from her berth and the gangway's length, `ship-save.mjs water` saves and loads 20 m3 and the cone.
   - 19: every boat (B335): the canoe laid, where and turned (`canoeLaid`, `canoeAt`, `canoeTurn`, laid again by
-    `CanoeYard.LaunchNow` and `OwnRafts.Lay`), each own raft's cloth, mast, sail, sheet, rudder and anchor (`OwnRaft.cloth`
+    `CanoeYard.LaunchNow` and `BoatAfloat.LayAt`), each own raft's cloth, mast, sail, sheet, rudder and anchor (`OwnRaft.cloth`
     to `anchorOnBed`; an older save leaves them as the session had them), the ship's anchor (`shipAnchorOut`,
     `shipAnchorStone`, `shipAnchorOnBed`), which boats are lashed to which and by how many beams (`lashings`, lashed again
     by `BoatLashing.Lash`), and which boat you (`aboardBoat`), each of the crew (`CrewPlace.boat`) and each loose thing
@@ -745,7 +745,7 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
 - **A loaded raft is laid on the sea as it is now** (B227, `PauseMenu.OnTheSeaNow`): a load puts the world's
   clock back but not the shared clock the waves run on, so the raft's saved height and tilt meet another
   wave. Over open water (the ground more than `OpenWaterUnder`, 1 m, below the sea) the raft is set afloat
-  and level on the sea where it was saved, as an own raft is (`OwnRafts.Lay`); over the shallows it keeps
+  and level on the sea where it was saved, as an own raft is (`BoatAfloat.LayAt`); over the shallows it keeps
   its saved place. Before, a raft saved on a crest could be dropped a metre onto a trough, and the
   host was in the water a second later (`make/net.mjs <folder> 700 local moored`).
 - The starting wind is saved as `SaveGame.Beginning.breeze`.

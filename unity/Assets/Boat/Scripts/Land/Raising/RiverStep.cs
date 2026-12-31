@@ -166,6 +166,7 @@ public sealed partial class RiverRaisingStep
         {
             g.looked = eye;
             g.river.Look(eye);
+            if (g.river.ToSay(GameClock.RealSeconds) is { } why) Debug.LogException(why);
         }
         while (g.river.LetGo(out var gone)) Lets(island, g, gone);
         while ((GameClock.WorkerSeconds - from) * 1000.0 < TakesMsAFrame && g.river.Take(out var laid)) Take(g, laid);
@@ -296,6 +297,13 @@ public sealed partial class RiverRaisingStep
             stand.hills = island.Of<LandShownStep.Made>().hills;
             stand.Draw(eye);
         }
+    }
+
+    public override bool InHand(RaisedIsland island)
+    {
+        foreach (var shown in island.Of<Made>().hardening)
+            if (!shown.baking.IsCompleted) return true;
+        return false;
     }
 
     public override void Drop(RaisedIsland island)

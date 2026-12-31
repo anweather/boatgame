@@ -6,7 +6,7 @@ using Unity.Jobs.LowLevel.Unsafe;
 using UnityEngine;
 using UnityEngine.Experimental.Rendering;
 
-// The shaders' forms made ready before they are first drawn (-warm-ahead): the recordings kept with the build for this machine's kind of drawing (StreamingAssets/FirstMet, made by FormsRecorded), a file a chapter, in the order of their names: home's first two behind the dark screen, whole and side by side, the rest a few a frame, as WarmPace allows, for the step of the bodies waits for whatever Unity's workers are in the middle of (1.4 s, once, with a whole chapter in hand as the dark ended). So the dark is told while those two are not ready, and ends after them (StartHold.FormsInHand): the first picture is drawn with states of both. On the Mac the shaders' texts are given to the driver first, on threads of their own (DriverTextsFed), and a chapter waits for its own; then the states are made on Unity's workers. On Direct3D 11 Unity makes the shaders alone, on the frame. With -take-texts every chapter is made ready at once and what the driver was given is written down. unity/docs/first-met.md.
+// The shaders' forms made ready before they are first drawn (-warm-ahead): the recordings kept with the build for this machine's kind of drawing (StreamingAssets/FirstMet, made by FormsRecorded), a file a chapter, in the order of their names: home's first two behind the dark screen, whole and side by side, the rest a few a frame, as WarmPace allows, for the step of the bodies waits for whatever Unity's workers are in the middle of (1.4 s, once, with a whole chapter in hand as the dark ended). So the dark is told while those two are not ready, and ends after them (StartHold.FormsInHand): the first picture is drawn with states of both. On the Mac the shaders' texts are given to the driver first, on threads of their own (DriverTextsFed), and a chapter waits for its own; then the states are made on Unity's workers. On Direct3D 11, where Unity makes the shaders alone and on the frame, WarmByName does all of it. With -take-texts every chapter is made ready at once and what the driver was given is written down. unity/docs/first-met.md.
 public sealed class WarmAhead : MonoBehaviour
 {
     public const string Flag = "-warm-ahead", Folder = "FirstMet";
@@ -31,7 +31,7 @@ public sealed class WarmAhead : MonoBehaviour
     bool darkBatch;
     float playedFrom = float.NaN;
 
-    static bool Dark => Castaway.Instance is { Begun: true, Waiting: true };
+    static bool Dark => Castaway.HasBegun && Castaway.Instance.Waiting;
 
     public static string Kind => $"{Application.platform}-{SystemInfo.graphicsDeviceType}";
 
@@ -55,6 +55,11 @@ public sealed class WarmAhead : MonoBehaviour
     static void Begin()
     {
         if (!Asked) return;
+        if (!InStates)
+        {
+            WarmByName.Begin(Kept);
+            return;
+        }
         var files = Directory.Exists(Kept) ? Directory.GetFiles(Kept, "*.graphicsstate") : new string[0];
         if (files.Length == 0)
         {
@@ -71,7 +76,7 @@ public sealed class WarmAhead : MonoBehaviour
         DontDestroyOnLoad(go);
         var warm = go.AddComponent<WarmAhead>();
         foreach (string f in files) warm.unread.Enqueue(f);
-        FramePhases.Install(true);
+        FramePhases.Now.Install(true);
         if (DriverTextsTaken.Takes) warm.AllAtOnce();
     }
 
@@ -88,7 +93,7 @@ public sealed class WarmAhead : MonoBehaviour
         if (!Dark) DriverTextsFed.Now.Gently();
         if (unread.Count > 0) ReadOn();
         if (batch > 0) Follow();
-        else pace.Quiet(FramePhases.Ms);
+        else pace.Quiet(FramePhases.Now.Ms);
         if (batch == 0) Next();
         TellTheDark();
     }
@@ -121,7 +126,7 @@ public sealed class WarmAhead : MonoBehaviour
 
     void Follow()
     {
-        if (!darkBatch) beyond = System.Math.Max(beyond, pace.Beyond(FramePhases.Ms));
+        if (!darkBatch) beyond = System.Math.Max(beyond, pace.Beyond(FramePhases.Now.Ms));
         if (!making.IsCompleted) return;
         making.Complete();
         if (!darkBatch) pace.Took(System.Math.Max(held, beyond), batch, WarmPace.FrameMs);
@@ -192,7 +197,7 @@ public sealed class WarmAhead : MonoBehaviour
 
     void Takes()
     {
-        if (Castaway.Instance is not { Begun: true, Waiting: false }) return;
+        if (Dark || !Castaway.HasBegun) return;
         if (float.IsNaN(playedFrom)) playedFrom = GameClock.RealSeconds;
         if (GameClock.RealSeconds - playedFrom < TakesFor) return;
         DriverTextsTaken.Now.Write();

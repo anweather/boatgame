@@ -114,6 +114,7 @@ GameObjects, one player hosting.
 - The project is linked to Unity Cloud, with Relay and Vivox on.
 - Netcode's rigidbody holds a body kinematic until spawned (`BoatAfloat.SetUpBody`).
 
+- **What a build was made from** is said after the number (`NetVersion.KeptIn`, a file `Editor/BuiltFromKept` writes into the build from git's names for the scripts and kept files): another copy of the same version has other land and is refused in words. The Editor says nothing and is let in.
 - **The network's own number** (`NetNumber.Speaks`): sent and compared beside the version, since two builds of one version can say different things. A changed RPC,
   `NetworkVariable` or `NetworkList` fails `NetVersionTests` until the number is raised. Leave Netcode's `ProtocolVersion` alone: it refuses before a word can be said.
 - **When the line breaks one is player 0, which was the host:** whoever keeps things by a player's number calls its `Becomes(was, now)` as `Shared.Me` changes (`WingKeeping`, `RopeKeeping`, `ChairKeeping`).
@@ -325,7 +326,7 @@ stops only this clone's build, by its path, never another clone's.
   B276); before, the host moved at once and the joiner a network tick later, and the check failed 7 runs in 10.
 - `far` (230, B145, B455): the host moves the shared clock to a great storm of seed 1 21 km north of home (world time
   111500 s, its sea growing to 8 m, about 3 m in the run's two minutes, a seeded rogue due 925 m off at 111610 s; the old storm 25 km south was gone once
-  the weather changed) and lays the raft there as the game lays a raft (`OwnRafts.Lay`: riding the wave under her, her sail down;
+  the weather changed) and lays the raft there as the game lays a raft (`BoatAfloat.LayAt`: riding the wave under her, her sail down;
   B514: laid flat at the sea's mean level she was over in 5 s and lay upside down the whole run); both machines log the same `ROGUE storm raised` line, whoever is in
   it; the joiner holds on aboard in it, the host stands on the village's dock (`farswap`: the other way round).
   `Net/Runs/NetFarTest` adds itself from its own file. Each machine logs `NET FAR` every 5 s for 2 minutes;

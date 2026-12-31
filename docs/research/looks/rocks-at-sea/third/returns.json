@@ -1,0 +1,10 @@
+{
+ "brief": 590,
+ "branch": "feature/rocks-at-sea-third",
+ "ready": true,
+ "page": null,
+ "look": ["docs/research/looks/rocks-at-sea/third/1-foot-and-surf.jpg", "docs/research/looks/rocks-at-sea/third/6-shelf-10.jpg", "docs/research/looks/rocks-at-sea/third/4-tooth-30.jpg"],
+ "wrong": ["nobody has seen it in Unity and no frame is measured; the spray's cards may show as cards from close by", "no photograph was looked at: Wikimedia Commons and Openverse both refused", "the shelf still breaks white in a near calm, left so because its sign was to stay", "a rock's dot costs up to 0.8% more in the views counted, and a broader foot covers more dots (the tooth at 10 m: 14% of the picture, 8% before)", "past a gale (wind 4) the foot is not judged; at wind 6 a trough bares it almost to where the rock ends", "at 110 m the surf is a thin line that comes and goes"],
+ "next": ["the PC sails close past the tooth and the shelf in a fair wind and a gale with -sea-on-the-way, and measures a frame 10 m from a rock as a swell strikes"],
+ "ask": "Should the low shelf still break white in a near calm, as its warning, or lie quiet like the other rocks?"
+}

@@ -68,6 +68,8 @@ public class DarkPlacesShown : MonoBehaviour
         var cam = Camera.main;
         if (cam == null) return;
         var at = cam.transform.position;
+        foreach (var laid in DarkPlaces.All)
+            if (laid.LaysAgain(GameClock.RealSeconds) is { } why) Debug.LogException(why);
         var place = DarkPlaces.Nearest(at, shown);
         if (place != shown)
         {

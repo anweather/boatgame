@@ -6,7 +6,24 @@ public sealed class BoardsShores
 {
     public Func<int, string> Question, Answer;
     public Func<long, System.Collections.Generic.IReadOnlyList<ShoreSign>> Signs;
+    public Func<ShoreTold, string> Passes;
     public bool tellsOfAnotherLand;
+}
+
+public sealed class TwoShores
+{
+    public Func<Vector2, ShoreTold> Other;
+    public Func<int, string> Question, Answer, Found;
+    public Func<Vector2, int> ToAnswer;
+    public Action<int> Answers;
+
+    public void Forget()
+    {
+        Other = null;
+        Question = Answer = Found = null;
+        ToAnswer = null;
+        Answers = null;
+    }
 }
 
 public static class KnownHere
@@ -14,6 +31,7 @@ public static class KnownHere
     public const int Neighbour = 128;
 
     public static readonly BoardsShores Board = new();
+    public static readonly TwoShores Two = new();
 
     public static Func<Vector2, ShoreTold> From;
     public static Func<int, ShoreTold> Numbered;
@@ -30,6 +48,7 @@ public static class KnownHere
     {
         From = null;
         Numbered = null;
+        Two.Forget();
         Board.Question = null;
         Board.Answer = null;
         Board.Signs = null;
@@ -41,6 +60,7 @@ public static class KnownHere
         Cloth = null;
         WhyUnsaid = null;
         SaysWhy = null;
+        Board.Passes = null;
     }
 
     public const int NoCloth = 0;
@@ -55,5 +75,5 @@ public static class KnownHere
 
     public static ShoreSign SignOf(ShoreTold t) => ShoreSigns.Of(t.sign) ?? ShoreSigns.LandOf(t.biome);
 
-    public static string Words(string voice, ShoreTold t) => TaleWords.Say(voice, Bearing(t), SignOf(t), t.waits);
+    public static string Words(string voice, ShoreTold t) => TaleWords.Say(voice, Bearing(t), SignOf(t), t.waits) + (Board.Passes?.Invoke(t) is { } mark ? " " + mark : "");
 }

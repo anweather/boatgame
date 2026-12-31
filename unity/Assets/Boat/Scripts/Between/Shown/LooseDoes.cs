@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What the loose things do in play when they are thrown, caught, dropped and lie in the sea (-between-two), by WhatItDoes' sums: each tells the old dog of what came to rest (CameToRest); the machine that keeps the world fills and spills buckets, puts out what a full one passes, breaks eggs, lays new ones each morning and lets the waves bring home what floats; each machine shows and sounds what ends before its own eyes, makes its own player's head swim and lets a fish slip from its own hands.
+// What the loose things do in play when they are thrown, caught, dropped and lie in the sea (-between-two), by WhatItDoes' sums: the machine of whoever threw it tells the old dog of what came to rest (CameToRest); the machine that keeps the world fills and spills buckets, puts out what a full one passes, breaks eggs, lays new ones each morning and lets the waves bring home what floats; each machine shows and sounds what ends before its own eyes, makes its own player's head swim and lets a fish slip from its own hands.
 public sealed class LooseDoes
 {
     public const float LightUnder = 6f, LooksEvery = 2f;
@@ -16,6 +16,7 @@ public sealed class LooseDoes
     readonly ISea sea = SeaInScene.Handed;
     readonly Dictionary<int, Vector3> was = new();
     readonly Dictionary<int, float> level = new();
+    readonly Dictionary<int, (float high, double when)> seaAt = new();
     double hit = double.NegativeInfinity;
     float hitBy, hourWas = float.NaN;
     readonly List<(Loose egg, double at)> breaks = new();
@@ -44,7 +45,7 @@ public sealed class LooseDoes
             if (!wet) seen.Splats(t.a, false);
             if (all.Keeps) x.Full = 0f;
         }
-        if (!wet && t.by != ThingGrip.Nobody && t.by != LooseWays.Dog && LooseWays.Fetched(x.Kind)) (rolls, threw, restsAt) = (x, t.by, GameClock.Now + RestsAfter);
+        if (!wet && t.by == all.Me && LooseWays.Fetched(x.Kind)) (rolls, threw, restsAt) = (x, t.by, GameClock.Now + RestsAfter);
         if (!WhatItDoes.Breaks(x.Kind, t.met, wet || t.bumped != ThingGrip.Nobody || InTheBasket(t.a)) || !all.Keeps) return;
         breaks.Add((x, GameClock.Now + (Shared.Together ? WhatItDoes.LateCatch : 0.0)));
     }
@@ -125,9 +126,17 @@ public sealed class LooseDoes
     void Kept(SharedThing t, Loose x, float dt)
     {
         if (!sea.Here) return;
+        bool floats = x.State == LooseState.Free && !x.Body.isKinematic && x.OneHanded && x.Mass <= LightUnder && bed != null, rests = x.State == LooseState.Free && (x.Body.isKinematic || x.Body.IsSleeping());
+        var last = seaAt.TryGetValue(t.id, out var was) ? was : (high: 0f, when: double.NegativeInfinity);
+        if (!WhatItDoes.AsksTheSea(WhatItDoes.MayFill(x.Kind, x.Full), floats, rests, t.a.y, last.high, GameClock.Now - last.when))
+        {
+            level.Remove(t.id);
+            return;
+        }
         float high = sea.HeightAt(t.a);
+        seaAt[t.id] = (high, GameClock.Now);
         if (WhatItDoes.Fills(x.Kind, x.Full, t.a, high)) x.Full = 1f;
-        if (x.State != LooseState.Free || x.Body.isKinematic || !x.OneHanded || x.Mass > LightUnder || bed == null || t.a.y > high + 0.5f)
+        if (!floats || t.a.y > high + 0.5f)
         {
             level.Remove(t.id);
             return;

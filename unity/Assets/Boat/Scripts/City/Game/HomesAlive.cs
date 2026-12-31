@@ -147,7 +147,7 @@ public sealed class HomesAlive : LiveVillage
             case "a boat": return As(Posture.Stand, null, 0.7f, "scraping a hull", "hammering", "hands on the hips");
             case "a boat being made": return As(Posture.Stand, null, 0.75f, "hammering", "scraping a hull", "hands on the hips");
             case "hides": return As(Posture.Stand, null, 0.7f, "scraping a hull", "hands on the hips");
-            case "nets": return As(Posture.Seat, null, 0.8f, "mending a net", "hands on the knees");
+            case "nets": return As(Posture.Floor, null, 0.8f, "twisting cord", "hands on the knees");
             case "a fish rack": return As(Posture.Stand, null, 0.8f, "hanging fish", "hands on the hips");
             case "a kelp rack" or "a drying line": return As(Posture.Stand, null, 0.75f, "hanging mats", "hands on the hips");
             case "a peat stack" or HomesFolk.Bed: return As(Posture.Squat, null, 0.75f, "digging", "hands on the knees", "rubbing the hands");

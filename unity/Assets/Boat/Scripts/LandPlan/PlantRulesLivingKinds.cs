@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 // The rules of the other grounds a city is made on that had their life before it (#1807), beside the green downs' (PlantRulesLiving): each kind's own plants, laid where the land is said to grow them in place of by drifts. A volcano: ohia with tree ferns under it on old ground, fern and a few young trees on newer lava, lichen and cinders on the newest, grass on old ash. Tide flats: tall mangroves on the banks and small ones out on the mud, nipa in the sweet creeks, hibiscus on the first dry land. Salt flats: palms at the wells, saltbush round them, glasswort on the wet flats, dry grass over the sand. A whale shore: air kelp and the greenest rye where bones feed the ground, marram on the rest. A bird cliff: tussock and burrows behind the brow, mallow in the lee, short turf farther in. A hide: thickets, hair and weed, bare where it is warm. A mushroom wood: glow moss and shelves in the great caps' shade, young caps and rings of little ones at its edge, puffballs and fern in the open.
@@ -12,7 +13,7 @@ public static partial class PlantRules
         [SaltBiome] = Whole(LivingSalt(), SaltBiome),
         ["whalefall"] = Whole(LivingBones(), "whalefall"),
         ["birdmount"] = Whole(LivingBirds(), "birdmount"),
-        [GiantBiome] = Whole(LivingHide(), GiantBiome),
+        [GiantBiome] = Beached(LivingHide(), GiantBiome),
         ["fungus"] = Whole(LivingCaps(), "fungus"),
     };
 
@@ -38,6 +39,8 @@ public static partial class PlantRules
                 }
         return all.ToArray();
     }
+
+    static PlantRule[] Beached(PlantRule[] own, string biome) => own.Concat(PlantBeaches.Of(biome)).ToArray();
 
     static PlantRule[] With(PlantRule[] own, params PlantRule[] more)
     {
@@ -135,14 +138,19 @@ public static partial class PlantRules
         Grass(1.8f, 0.7f, 0.4f, 0.7f, at => at.Green ? Open(at) * S(0.5f, 0.38f, at.glade) : 0f),
         new PlantRule { kind = IslandPlant.Daisy, shapes = 2, every = 1.9f, share = 0.6f, size = new Vector2(0.7f, 1.1f), withSlope = 0.6f, fromAWay = 0.1f, where = at => at.Green ? Open(at) * S(0.44f, 0.34f, at.glade) * S(0.42f, 0.56f, at.bed) : 0f });
 
-    static PlantRule[] LivingHide() => Gated(SleepingGiant(),
+    static float Hung(PlantPlace at) => (at.Green || at.Steep) && at.living.grows == Grows.Reed ? S(0.42f, 0.62f, at.slope) * S(2f, 6f, at.ashore) : 0f;
+
+    static PlantRule[] LivingHide() => With(Gated(SleepingGiant(),
             (IslandPlant.BackThicket, at => Mathf.Max(Wood(at), 0.3f * Scrub(at)) * (at.Green ? 1f : 0f)),
             (IslandPlant.BreathingHole, null),
             (IslandPlant.HideScale, at => at.Green ? Mathf.Max(0.8f * Bared(at), 0.16f) * S(0.42f, 0.54f, at.glade) : 0f),
             (IslandPlant.Barnacle, null),
             (IslandPlant.GiantHair, at => at.Green ? Mathf.Max(Scrub(at), 0.4f * CutOver(at)) * S(0.3f, 0.42f, at.bed) : 0f),
             (IslandPlant.HideWeed, at => at.Green ? (Open(at) * (1f - 0.55f * at.living.grazed) + 0.5f * Scrub(at)) * S(0.28f, 0.42f, at.bed) : 0f),
-            (IslandPlant.Daisy, at => at.Green ? Open(at) * S(0.46f, 0.36f, at.glade) * S(0.46f, 0.6f, at.bed) : 0f));
+            (IslandPlant.Daisy, at => at.Green ? Open(at) * S(0.46f, 0.36f, at.glade) * S(0.46f, 0.6f, at.bed) : 0f)),
+        new PlantRule { kind = IslandPlant.OldThicket, shapes = 2, every = 13f, share = 0.55f, room = 1.6f, crown = 3f, stem = 0.45f, size = new Vector2(0.55f, 0.95f), grained = true, steepest = 0.6f, fromAWay = 2.2f, sunk = 0.08f, where = at => at.Green ? Wood(at) * S(0.44f, 0.56f, at.glade) : 0f },
+        new PlantRule { kind = IslandPlant.ManeWeed, shapes = 2, every = 2.1f, share = 0.95f, size = new Vector2(0.9f, 1.9f), withSlope = 1f, downhill = true, onBanks = true, steepest = 2.3f, fromAWay = 1.4f, sunk = 0f, where = at => Hung(at) * S(0.2f, 0.32f, at.Drift(13, 26f)) },
+        new PlantRule { kind = IslandPlant.ManeWeed, shapes = 2, every = 4.4f, share = 0.8f, size = new Vector2(0.55f, 1.2f), withSlope = 1f, downhill = true, onBanks = true, steepest = 1.4f, fromAWay = 1.4f, sunk = 0f, where = at => (at.Green || at.Steep) && at.living.grows != Grows.Reed && at.slope > 0.3f ? S(0.3f, 0.5f, at.slope) * S(0.58f, 0.68f, at.Drift(13, 19f)) : 0f });
 
     static PlantRule[] LivingCaps() => With(Gated(MushroomWood(),
             (IslandPlant.Puffball, at => at.Green ? Open(at) * (0.12f + 0.88f * S(0.5f, 0.62f, at.glade)) : 0f),

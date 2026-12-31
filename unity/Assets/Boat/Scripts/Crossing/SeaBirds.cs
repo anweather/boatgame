@@ -1,13 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The birds a crossing meets, as plain sums of the shore or the place, the seed and the clock, the same on every machine: Home, those flying to a shore, in small loose lines that come in from every side, so that wherever a boat lies there is a line passing it within sight now and then and all of them go the same way; Keeps, the few that keep company with whatever floats or stands in the open sea and are seen long before it; and Working, gulls wheeling over a shoal, one after another dropping to the water.
+// The birds a crossing meets, as plain sums of the shore or the place, the seed and the clock, the same on every machine: Home, those flying to a shore, in small loose lines that come in from every side, so that wherever a boat lies there is a line passing it within sight now and then and all of them go the same way; Keeps, the few that keep company with whatever floats or stands in the open sea and are seen long before it; and Working, gulls wheeling over a shoal, one after another dropping to the water. Standing, a bird on its own place on a rock, which flies up as a boat comes and joins those that keep company until it has gone; Leans, how a bird that turns leans into its turn.
 public static class SeaBirds
 {
     public const float Out = 14000f, Speed = 13f, Line = 6f, LineEvery = 70f, Cell = 420f, SeenTo = 1500f, KeepsTo = 1500f, WorkingRound = 24f, FallsEvery = 9f, FallsFor = 2.6f;
     public const float Span = 1.7f;
     public const int InALine = 17, Workers = 38, Company = 6, TrulyInALine = 44, TrulyWorkers = 96, TrulyCompany = 16;
-    public const float TrulyLine = 3.2f, CellASpan = 186f, CellLeast = 105f, CellMost = 260f;
+    public const float TrulyLine = 3.2f, CellASpan = 186f, CellLeast = 105f, CellMost = 260f, UpFirst = 46f, UpLast = 24f, UpFor = 9f;
+    public const int OnAShelf = 9, OnARock = 2;
 
     public static int WorkersNow => TrueSize.On ? TrulyWorkers : Workers;
 
@@ -18,10 +19,11 @@ public static class SeaBirds
     public readonly struct One
     {
         public readonly Vector3 at, going;
-        public readonly float beats;
+        public readonly float beats, stands;
 
-        public One(Vector3 at, Vector3 going, float beats)
+        public One(Vector3 at, Vector3 going, float beats, float stands = 0f)
         {
+            this.stands = stands;
             this.at = at;
             this.going = going;
             this.beats = beats;
@@ -94,6 +96,24 @@ public static class SeaBirds
         float turn = (float)(world / round % 1.0) * Mathf.PI * 2f * way + a * 40f, slow = (float)(world / (71.0 + 40.0 * b) % 1.0) * Mathf.PI * 2f;
         var at = new Vector3(Mathf.Sin(turn) * wide, over + 2.5f + 10f * b + 3f * Mathf.Sin(slow), Mathf.Cos(turn) * wide * 0.85f);
         return new One(at, new Vector3(Mathf.Cos(turn) * way, 0.12f * Mathf.Cos(slow), -Mathf.Sin(turn) * 0.85f * way) * (Mathf.PI * 2f * wide / round), 0.3f + 0.5f * a);
+    }
+
+    public static Vector3 Leans(One b)
+    {
+        var inward = new Vector3(-b.at.x, 0f, -b.at.z);
+        float round = Mathf.Max(inward.magnitude, 1f), fast = new Vector2(b.going.x, b.going.z).sqrMagnitude;
+        return Vector3.up + inward / round * (Mathf.Min(1.1f, fast / (round * 9.81f)) * (1f - b.stands));
+    }
+
+    public static float UpFrom(int seed, int bird) => Mathf.Lerp(UpLast, UpFirst, Seeded.Unit(seed, bird, 47));
+
+    public static One Standing(int seed, int bird, double world, float over, Vector3 perch, float metres)
+    {
+        float from = UpFrom(seed, bird), up = Mathf.SmoothStep(0f, 1f, (from - metres) / UpFor);
+        float turn = (Seeded.Unit(seed, bird, 48) - 0.5f) * 1.6f + 0.35f * Mathf.Sin((float)(world / (6.0 + bird) % 1.0) * Mathf.PI * 2f);
+        if (up <= 0f) return new One(perch, new Vector3(Mathf.Sin(turn), 0f, Mathf.Cos(turn)), 0f, 1f);
+        var flies = Keeps(seed, bird, world, over);
+        return new One(Vector3.Lerp(perch, flies.at, up) + Vector3.up * (2f * Mathf.Sin(Mathf.PI * up)), flies.going, Mathf.Lerp(1f, flies.beats, up), 1f - Mathf.Clamp01(up * 5f));
     }
 
     public static (Vector3 at, Vector3 going, float seen) Fish(int seed, int fish, double world)

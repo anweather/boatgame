@@ -24,7 +24,6 @@
     <BoatModule Include="ice" />
     <BoatModule Include="planfaces" />
     <BoatModule Include="people" />
-    <BoatModule Include="wing" />
     <BoatModule Include="dark" />
   </ItemGroup>
 </Project>

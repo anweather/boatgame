@@ -112,35 +112,40 @@ public sealed class BrookFlow
 
     sealed class Heap
     {
-        (float level, int at)[] all = new (float level, int at)[4096];
+        float[] levels = new float[4096];
+        int[] ats = new int[4096];
         int count;
 
-        static bool Under((float level, int at) one, (float level, int at) other) => one.level < other.level || one.level == other.level && one.at < other.at;
+        static bool Before(float level, int at, float other, int beside) => level < other || level == other && at < beside;
 
         public void Put(float level, int at)
         {
-            if (count == all.Length) System.Array.Resize(ref all, count * 2);
-            var put = (level, at);
+            if (count == ats.Length)
+            {
+                System.Array.Resize(ref levels, count * 2);
+                System.Array.Resize(ref ats, count * 2);
+            }
             int k = count++;
-            for (; k > 0 && Under(put, all[(k - 1) / 2]); k = (k - 1) / 2) all[k] = all[(k - 1) / 2];
-            all[k] = put;
+            for (; k > 0 && Before(level, at, levels[(k - 1) / 2], ats[(k - 1) / 2]); k = (k - 1) / 2) (levels[k], ats[k]) = (levels[(k - 1) / 2], ats[(k - 1) / 2]);
+            (levels[k], ats[k]) = (level, at);
         }
 
         public bool Take(out float level, out int at)
         {
             (level, at) = (0f, -1);
             if (count == 0) return false;
-            (level, at) = all[0];
-            var last = all[--count];
-            int k = 0;
+            (level, at) = (levels[0], ats[0]);
+            count--;
+            float last = levels[count];
+            int lastAt = ats[count], k = 0;
             for (int least = 1; least < count; least = 2 * k + 1)
             {
-                if (least + 1 < count && Under(all[least + 1], all[least])) least++;
-                if (!Under(all[least], last)) break;
-                all[k] = all[least];
+                if (least + 1 < count && Before(levels[least + 1], ats[least + 1], levels[least], ats[least])) least++;
+                if (!Before(levels[least], ats[least], last, lastAt)) break;
+                (levels[k], ats[k]) = (levels[least], ats[least]);
                 k = least;
             }
-            all[k] = last;
+            (levels[k], ats[k]) = (last, lastAt);
             return true;
         }
     }

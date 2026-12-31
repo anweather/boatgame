@@ -13,6 +13,7 @@ The boats' plain plans (`BoatDesign`, `HullPlan`, `HullShape`, `HullWater`, `Fin
 - **Is:** `Boat.Boats` (R21): the boats in play and the ship's own files: `Boat`, the hull, sail, oars, rudder, anchor, the
   bilge, the lashing, the own rafts, the ship's parts, walk, climb, oars and look. Not their plain plans (`../BoatPlan/`), the
   land (`../Land/`, which meets every boat through `LandFaces`) or the player (the boats ask the crew's face, below).
+- **Asked from outside (#1789):** `OwnRafts.TheShip`, `ShipAfloat`, `TheStory`, `LaidNow` (null when there is none), `BoatAfloat.LayAt` (any boat laid on the sea at a place), `RaftSaved` (what a save keeps of the raft).
 - **Faces:** it wears the land's (`ILandBoat`); its own for the crew are `ICrew`, `ICrewMember`, `IBoards`, and `Crews` in
   `Boat.World`. It names nothing of the game's assembly (0 upward crossings, R20). **May reference:** `Boat.World`, `Boat.Faces`, `Boat.People`, `Boat.Frame`, `Boat.Chances`, `Boat.Light`, `Boat.Fire`, `Boat.Climate`,
   `Materials`, `LandPlan`, `Save`, `Sky`, `Air`, `Far`, `Sea`, `Ice`, `Look`, `Land`, `Patches`, `BoatPlan`, `Kit` and `KitDrawn` (the parts every boat is drawn from: `BuiltParts`, `PartsMesh`, `PartsDrawn`, R41); no package (its `.asmdef`, held to
@@ -25,6 +26,11 @@ The boats' plain plans (`BoatDesign`, `HullPlan`, `HullShape`, `HullWater`, `Fin
   build`; `node tools/check/sailing.mjs`; the quick scripted run's hash; two players with the ship.
 - **Gotchas:** the boats set the physics step by `GameClock.PhysicsStep` (the analyzers refuse Unity's `Time` here); code
   above that casts an `ILandBoat` back to `Boat` (`PauseMenu`, `NetSaveBoatsTest`) is fine, the boats never cast up.
+
+## Somebody seated in a dugout (`Seated/`, brief 583)
+
+- `FisherBody` lays one of the game's people (`SeaFolk`, from `Resources/Sea fisher.bytes`) on a dugout's thwart with a line over the side and a staff with a lamp, by the villages' acts, as corners in the boat's metres; `SeatedNow` is what they do at a moment. Plain sums, laid on a worker.
+  `../Crossing/` says when and draws it (the fisher at anchor, `-sea-on-the-way`). It is here and not there because this module already uses the people. Tests: `SeaRocksTests` (`core/Tests.Crossing`).
 
 ## The crew's face (R10, D22)
 
@@ -423,8 +429,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   course upwind (the fore sail pushes the bow away); all three 6.6 to 10.4 (before B256 8.1 to 9.3). In the scene stowed (`OwnRafts.ship`, made by the
   builder, shared as any boat by `NetBoat`); the menu's Debug page lays it alongside its own pier (B306, below)
   and boards you (`OwnRafts.ShipForMe`, `LayShip`, `OwnRaftPlan.ShipPier`, host or alone). The dock's bell
-  would bring it to the berth first (`OwnRafts.Brings`) once `OwnRafts.ShipUnlocked` is set, which it is not: the berth
-  is made for a raft and too small for it. Saved (B257, save version 17: `OwnRafts.SaveShip`, `LoadShip`;
+  brings rafts only: the berth is made for one and too small for the ship. Saved (B257, save version 17: `OwnRafts.SaveShip`, `LoadShip`;
   `measure/land/landing.mjs ship`). `measure/boats/polar.mjs Ship`: in a fresh wind (level 2) 7 to 9.3 knots
   (9.3 across the wind, 8.1 to 8.3 running; the raft 4 to 4.7, the canoe 1.8 to 4); in a strong wind (level 3) 12 to
   17 knots (17 across and broad off it, 14 running; measured before the deck). The forest island's 6 km: about 22
@@ -741,7 +746,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   `sailing.mjs cone`
   (`QuickRun.Streams`); `SeaAnchorTests`. **Moved, both lines come in first (B328):** `BoatGear.TakeInAnchors`
   (`BoatStep.TakeInAnchors`: the stone and the cone stowed, the cone off the line) is called wherever a boat is put
-  somewhere at once: `OwnRafts.Lay` (laid, "A ship by the dock", a load), `Castaway.Put` (the Debug page's places),
+  somewhere at once: `BoatAfloat.LayAt` (laid, "A ship by the dock", a load), `Castaway.Put` (the Debug page's places),
   `Castaway.Unbuild` and the raft's load in `PauseMenu`; before it the cone stayed where it was and the line yanked
   her the whole move (1,666 kN on the ship cast off after "A ship by the dock" from 200 m off). The `anchor` guard
   (`measure/boats/anchor-moved.mjs`) streams every boat's cone, then each such move, and fails on any pull on a moved
@@ -820,8 +825,7 @@ The boats and the land never name the player's classes (`Sailor`, `NetSailor`, `
   sounds flat and nothing comes. A crew member's stroke goes to the host (`NetWorld.StrikeRpc`); every machine hears
   it (`NetWorld.BellRungRpc`, "BELL rung" or "BELL flat"). Untied with someone aboard by a player who owns none, it
   becomes theirs (`OwnRafts.Update`, "OWN RAFT n cast off from the berth"), and the berth is free for another. The
-  scene has five spares (`OwnRaftsPart.OwnRaftsInScene`); what the berth brings is a list (`OwnRafts.Brings`:
-  the raft now). Every laid spare is saved, owned or not (an unowned one with owner ""). `OwnRafts.Ask` still gives
+  scene has five spares (`OwnRaftsPart.OwnRaftsInScene`). Every laid spare is saved, owned or not (an unowned one with owner ""). `OwnRafts.Ask` still gives
   a player their own (the `own` and `dock` tests). `tools/measure/boats/bell.mjs [--film <folder>]`.
   **In fog (B67, the user, 2026-11-25: home is found in fog by the bell):** while fog lies over the bell
   (`Sky.FogAt`, 0.5 or more) and a crew member is aboard or swimming over `DockBell.AtSea` (150 m) from it, it rings

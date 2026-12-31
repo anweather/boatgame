@@ -236,6 +236,10 @@ public class SaveGameTests
         if (version >= 48) n.Add("between", TheCoal);
         if (version >= 49) n.Add("bridges", TheBridges);
         if (version >= 50) n.Add("seaLion", TheSeaLion);
+        if (version >= 51) n.Add("hens", TheHens);
+        if (version >= 52) n.Add("along", TheAlong);
+        if (version >= 53) n.Add("lastBoat", TheLastBoat);
+        if (version >= 53) n.Add("nightWaits", TheNightWaits);
         return Text(n);
     }
 
@@ -402,6 +406,10 @@ public class SaveGameTests
         if (version >= 48) e.between = TheCoal;
         if (version >= 49) e.bridges = TheBridges;
         if (version >= 50) e.seaLion = TheSeaLion;
+        if (version >= 51) e.hens = TheHens;
+        if (version >= 52) e.along = TheAlong;
+        if (version >= 53) e.lastBoat = TheLastBoat;
+        if (version >= 53) e.nightWaits = TheNightWaits;
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
@@ -477,7 +485,7 @@ public class SaveGameTests
     const string TheNewHome = "rising1;0;-1;5000:-1;6200.25:4,7400:1";
 
     const string TheCarried = "aboard1;0,0,2,2,2,1:100.25:160.5,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0;0,0,77.25,1,9;1,0,1234.5;42000,300,50.5;-1,41000.5,20,1,0";
-    const string TheSong = "song1;2 3@17;;-1;0;0;4;1", TheRuin = "v1:030333300", TheBridges = "bridges 1|0.4,1,0,120.5|1,0,0,-1", TheWings = "4 -1 -4210.5 0.25 311 -1.25 9|0 -1 0 0 0 0 0", TheCoal = "1|0 1 1 139 1.8 261.3 139 1.8 261.3", TheSeaLion = "1 3 77 3 1000.1 1240.1 0 8.8 0 8.8 0 8.8 0 -10.2 0 7 0 3.1 0 11 0 -1 -1 0 0|-1 4.5 0.3 9.25";
+    const string TheNightWaits = "-3.25", TheLastBoat = "1 1 3 1 1 0 1000.5 1700 1100 1101 1 2 3 4 1.3 0 0", TheAlong = "along 1\nspoken keo-rock-1 3\n", TheHens = "1 2 0 1 1000.5 1240.1", TheSong = "song1;2 3@17;;-1;0;0;4;1", TheRuin = "v1:030333300", TheBridges = "bridges 1|0.4,1,0,120.5|1,0,0,-1", TheWings = "4 -1 -4210.5 0.25 311 -1.25 9|0 -1 0 0 0 0 0", TheCoal = "1|0 1 1 139 1.8 261.3 139 1.8 261.3", TheSeaLion = "1 3 77 3 1000.1 1240.1 0 8.8 0 8.8 0 8.8 0 -10.2 0 7 0 3.1 0 11 0 -1 -1 0 0|-1 4.5 0.3 9.25";
 
     [Test]
     public void TheOldSongIsKeptAndACrewWithNoneOfItHasTheSaveItHadBefore()
@@ -490,10 +498,17 @@ public class SaveGameTests
         StringAssert.DoesNotContain("newHome", plain);
         StringAssert.DoesNotContain("carried", plain);
         Assert.AreEqual(TheCarried, SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, carried = TheCarried }), Json, out _).carried);
-        Assert.AreEqual(whole.Length, plain.Length + System.Text.RegularExpressions.Regex.Matches(whole, ",\\s*\"(song|newHome|carried|shores|farTowns|railPegs|bridges|ruin|wings|between|seaLion)\":\\s*\"\"").Cast<System.Text.RegularExpressions.Match>().Sum(m => m.Length));
+        Assert.AreEqual(whole.Length, plain.Length + System.Text.RegularExpressions.Regex.Matches(whole, ",\\s*\"(song|newHome|carried|shores|farTowns|railPegs|bridges|ruin|wings|between|seaLion|hens|along|lastBoat|nightWaits)\":\\s*\"\"").Cast<System.Text.RegularExpressions.Match>().Sum(m => m.Length));
         StringAssert.DoesNotContain("wings", plain);
         StringAssert.DoesNotContain("between", plain);
         StringAssert.DoesNotContain("seaLion", plain);
+        StringAssert.DoesNotContain("hens", plain);
+        StringAssert.DoesNotContain("along", plain);
+        Assert.AreEqual("along 1\n", SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, along = "along 1\n" }), Json, out _).along);
+        StringAssert.DoesNotContain("lastBoat", plain);
+        StringAssert.DoesNotContain("nightWaits", plain);
+        Assert.AreEqual(TheHens, SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, hens = TheHens }), Json, out _).hens);
+        Assert.AreEqual(TheLastBoat, SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, lastBoat = TheLastBoat }), Json, out _).lastBoat);
         Assert.AreEqual(TheSeaLion, SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, seaLion = TheSeaLion }), Json, out _).seaLion);
         Assert.AreEqual(TheWings, SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, wings = TheWings }), Json, out _).wings);
         Assert.AreEqual("", SaveGame.Parse(plain, Json, out _).song, "an older save's crew has heard nothing");
@@ -747,11 +762,27 @@ public class SaveGameTests
             Assert.AreEqual(Json.Write(Expected(v)), snapshot, $"v{v}: the game it held");
             Assert.AreEqual(v, read.version);
             Assert.AreEqual(v >= 9, read.TorchesSaved, $"v{v}");
+            Assert.AreEqual(v >= 47, read.LampSaved, $"v{v}: the camp's lamp stays where it hangs");
             Assert.AreEqual(v >= 10, read.MouldsSaved, $"v{v}");
             Assert.AreEqual(v >= 11, read.TimberSaved, $"v{v}");
             if (v == SaveGame.Version) Assert.AreEqual(old, snapshot, "today's save reads and writes back the same text");
             TestContext.Out?.WriteLine($"v{v,-2} text {old.Length,5} chars {Hash(old)}  snapshot {snapshot.Length,5} chars {Hash(snapshot)}  loomSince {read.loomSince}  stormDays {pace[Storms.StormDays]}  loose {read.loose.Count}  crew {read.crew.Count}");
         }
+    }
+
+    [TestCase(46, "0.0.14, as it was given out")]
+    [TestCase(50, "the first play build")]
+    [TestCase(51, "the second play build")]
+    public void ASaveOfABuildSomebodyHasOpensInThisOneWithNobodyAlongAndNoNightBehind(int version, string build)
+    {
+        var read = SaveGame.Parse(OldSave(version), Json, out string problem);
+        Assert.IsNull(problem, build);
+        Assert.AreEqual(("", "", ""), (read.along, read.lastBoat, read.nightWaits), build);
+        Assert.AreEqual(version >= 51 ? TheHens : "", read.hens, build);
+        Assert.AreEqual(version >= 50 ? TheSeaLion : "", read.seaLion, build);
+        Assert.AreEqual(version >= 49 ? TheBridges : "", read.bridges, build);
+        Assert.IsNull(SaveGame.Parse(System.Text.RegularExpressions.Regex.Replace(Json.Write(read), "\"version\":\\s*\\d+", "\"version\":" + (SaveGame.Version + 1)), Json, out problem), build);
+        Assert.AreEqual(SaveGame.Newer, problem);
     }
 
     [Test]

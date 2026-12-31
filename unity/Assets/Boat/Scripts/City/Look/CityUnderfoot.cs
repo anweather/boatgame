@@ -21,6 +21,13 @@ public sealed class CityUnderfoot
             rise = to_ - y;
         }
 
+        public Off Beside(Vector2 p)
+        {
+            var d = p - from;
+            float t = Vector2.Dot(d, along), on = Mathf.Clamp(t, 0f, length), side = Mathf.Max(0f, Mathf.Abs(d.x * along.y - d.y * along.x) - half), past = t - on;
+            return new Off(Mathf.Sqrt(side * side + past * past), y + rise * on / Mathf.Max(length, 1e-4f));
+        }
+
         public bool Holds(Vector2 p, out float top)
         {
             var d = p - from;
@@ -28,6 +35,13 @@ public sealed class CityUnderfoot
             top = y + rise * Mathf.Clamp01(t / Mathf.Max(length, 1e-4f));
             return t >= -Edge && t <= length + Edge && Mathf.Abs(d.x * along.y - d.y * along.x) <= half + Edge;
         }
+    }
+
+    readonly struct Off
+    {
+        public readonly float far, y;
+
+        public Off(float far, float y) => (this.far, this.y) = (far, y);
     }
 
     readonly System.Func<Vector2, float> ground;
@@ -75,6 +89,26 @@ public sealed class CityUnderfoot
                 if (d.Holds(p, out float y)) top = Mathf.Max(top, y);
         return top > float.MinValue ? top : null;
     }
+
+    public const float AGap = 3f;
+
+    static Off Nearer(List<Deck> decks, Vector2 p, Off least)
+    {
+        foreach (var d in decks)
+            if (d.Beside(p) is var off && off.far < least.far) least = off;
+        return least;
+    }
+
+    public float? OverAGap(Vector2 p)
+    {
+        var least = new Off(AGap, float.NaN);
+        int i = Mathf.FloorToInt(p.x / Cell), j = Mathf.FloorToInt(p.y / Cell);
+        for (int k = 0; k < 9; k++)
+            if (cells.TryGetValue((i + k % 3 - 1, j + k / 3 - 1), out var list)) least = Nearer(list, p, least);
+        return float.IsNaN(least.y) ? null : least.y;
+    }
+
+    public float Feet(Vector2 p, float bare, float sea) => On(p, out float top) ? Mathf.Max(top, bare) : bare < sea ? OverAGap(p) ?? bare : bare;
 
     public float At(Vector2 p) => On(p, out float top) ? Mathf.Max(top, ground(p)) : ground(p);
 }

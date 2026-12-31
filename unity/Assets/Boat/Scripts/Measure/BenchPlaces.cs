@@ -47,7 +47,7 @@ public static class BenchPlaces
         "village-day" => OffTheDock(IslandPlan.Home(seed), 30f, 6f),
         "dock-night" => OffTheDock(IslandPlan.Home(seed), 0f, 2f),
         "reef-under" => UnderTheReef(IslandPlan.Home(seed)),
-        "the-storm" => new Stand(Castaway.StormAt + Vector3.up * OverTheSea, 321f, 4f),
+        "the-storm" => new Stand(CastawayPlaces.StormAt + Vector3.up * OverTheSea, 321f, 4f),
         "surf" => Surf(IslandPlan.Wreck(seed)),
         "flax" => AtTheFlax(seed),
         "valley-off" or "valley-beach" or "valley-inland" or "forest-off" or "forest-beach" or "forest-inland" => OnAnIsle(place, seed),

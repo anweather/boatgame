@@ -4,7 +4,7 @@ using UnityEngine;
 public static class BoltShape
 {
     public const string Flag = "-bolt-forked";
-    public static bool On = CommandLine.Has(Flag);
+    public static readonly bool On = CommandLine.Has(Flag);
 
     public const int MainPoints = 40, BranchPoints = 10, FewestBranches = 3, MostBranches = 6, Legs = 6;
     public const float Bend = 0.08f, Kink = 0.018f, BranchKink = 0.07f;

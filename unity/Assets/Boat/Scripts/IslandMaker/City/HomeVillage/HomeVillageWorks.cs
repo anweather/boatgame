@@ -668,7 +668,7 @@ public sealed class HomeVillageWorks : VillageLayer
     void Rests()
     {
         var r = New("rests");
-        var bench = G(OldBench.x, OldBench.y);
+        var bench = G(HomeLived.Bench(plan).x, HomeLived.Bench(plan).y);
         StiltParts.Slat(r, CityLooks.Drift, bench + new Vector3(-1.2f, 0.42f, 0f), bench + new Vector3(1.2f, 0.42f, 0f), 0.42f, 0.08f, Vector3.up);
         r.Rest(bench + Vector3.up * 0.46f, 0f, RestPose.Seat, 2);
         foreach (float s in new[] { -0.9f, 0.9f }) HomeParts.Stone(r, bench + new Vector3(s, 0.1f, 0f), new Vector3(0.24f, 0.27f, 0.22f), 30f, 81, CityLooks.Coral);

@@ -1,0 +1,22 @@
+{
+ "brief": 565,
+ "branch": "look/woods-at-dusk",
+ "ready": true,
+ "page": null,
+ "look": [
+  "docs/research/looks/woods-at-dusk/oaks.jpg",
+  "docs/research/looks/woods-at-dusk/dusk-large.jpg",
+  "docs/research/looks/woods-at-dusk/midnight.jpg"
+ ],
+ "wrong": [
+  "Not seen in Unity and no frame timed: the pictures are the ashore bench's, by the game's own shaders",
+  "Deep in a wood with no moon it is darker than today; only walking there says whether too dark",
+  "Low bushes in solid leaves on the chalk are still darker than the grass round them",
+  "The castle island keeps its own leaf form: with the common one its blossom is blue-grey at noon and far lanterns light no tree"
+ ],
+ "next": [
+  "The PC looks at home's hill path at 18.2, an oak wood on a downs island at 18.6 and a jungle trail at midnight with no moon, with and without -woods-at-dusk",
+  "If it is judged yes: put woods-at-dusk among the parts everybody has (AllNew)"
+ ],
+ "ask": null
+}

@@ -28,6 +28,8 @@ public partial class Village : MonoBehaviour
     public float seenFrom = 2700f;
 
     public static Village Instance { get; private set; }
+    public static Material FlameLook => Instance != null ? Instance.flameMaterial : null;
+    public static bool FireLit => Instance != null && Instance.Lit;
 
     public static System.Func<bool, float> FireBurns;
     public static System.Func<Vector3, bool> HearthBurns;
@@ -42,8 +44,11 @@ public partial class Village : MonoBehaviour
         HearthBurns = null;
     }
 
-    public static float Lid;
-    public static bool InFog;
+    public static float Lid { get; private set; }
+    public static bool InFog { get; private set; }
+
+    public static void Weathers(float lid, bool fog) => (Lid, InFog) = (lid, fog);
+
     public const float OilyPuffs = 1.7f, LidPuffs = 0.55f, LidGlow = 0.12f, LidHush = 0.3f;
     static readonly Color OilySmoke = new(0.36f, 0.33f, 0.3f, 1f), UsualSmoke = new(0.8f, 0.79f, 0.77f, 1f);
     bool smokesOily;

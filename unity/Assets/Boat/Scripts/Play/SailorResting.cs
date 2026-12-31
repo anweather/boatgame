@@ -3,41 +3,14 @@ using UnityEngine;
 
 public partial class Sailor
 {
-    static List<RestingPlaces.Place> villagePlaces;
-    static int placesSeed = int.MinValue;
-    static IVillageHomes placesHomes;
+    static readonly RestingPlacesKept villagePlaces = new(seed => RestingPlaces.Of(seed), Debug.LogException);
+
+    public static IReadOnlyList<RestingPlaces.Place> VillagePlaces => villagePlaces.For(GroundHere.Seed, VillageHomes.Laid);
+
     readonly List<Vector3> othersFeet = new();
     bool pointedPlace;
 
     public int RestingAt => own.restingAt;
-
-    static readonly List<RestingPlaces.Place> noPlaces = new();
-    static System.Threading.Tasks.Task<List<RestingPlaces.Place>> placesMaking;
-    static int makingSeed;
-    static IVillageHomes makingHomes;
-
-    public static IReadOnlyList<RestingPlaces.Place> VillagePlaces
-    {
-        get
-        {
-            int seed = Islands.Instance != null ? Islands.Instance.seed : 1;
-            var homes = VillageHomes.Laid;
-            if (villagePlaces != null && seed == placesSeed && placesHomes == homes) return villagePlaces;
-            if (placesMaking == null || makingSeed != seed || makingHomes != homes)
-            {
-                makingSeed = seed;
-                makingHomes = homes;
-                placesMaking = System.Threading.Tasks.Task.Run(() => RestingPlaces.Of(seed));
-            }
-            if (!placesMaking.IsCompleted) return villagePlaces != null && seed == placesSeed ? villagePlaces : noPlaces;
-            villagePlaces = placesMaking.Status == System.Threading.Tasks.TaskStatus.RanToCompletion ? placesMaking.Result : new List<RestingPlaces.Place>();
-            if (placesMaking.Exception != null) Debug.LogException(placesMaking.Exception.InnerException);
-            placesSeed = seed;
-            placesHomes = homes;
-            placesMaking = null;
-            return villagePlaces;
-        }
-    }
 
     public static bool InBed(Vector3 feet, Rest.Pose pose)
     {

@@ -78,7 +78,7 @@ public sealed class HulkLandingGround : ITestGround
         };
     }
 
-    public static readonly MadePlace[] Places = { Riding(HulkLanding.Key), Riding(HulkLanding.Crest), Riding(HulkLanding.Trough) };
+    public static readonly MadePlace[] Places = { Riding(HulkLanding.Key).Peopled(true, true), Riding(HulkLanding.Crest), Riding(HulkLanding.Trough) };
 
     public static ITestGround Drawn(string key) => new WorkedGround(key, new HulkLandingGround(), _ => System.Array.Empty<EarthPad>(), null, (_, h) => QuarterPieces.Village(TestGroundVillages.Plan(key), h, key));
 

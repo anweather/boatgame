@@ -50,7 +50,7 @@ public sealed class NewHomeInPlay : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (!NewHomeLaid.On || NewHomeLaid.Handed == null || Instance != null || Islands.Instance == null) return;
+        if (!NewHomeLaid.On || NewHomeLaid.Handed == null || Instance != null || GroundHere.Now == null) return;
         var go = new GameObject("The new home");
         DontDestroyOnLoad(go);
         go.AddComponent<NewHomeInPlay>();
@@ -70,8 +70,8 @@ public sealed class NewHomeInPlay : MonoBehaviour
     {
         Instance = this;
         Laid = NewHomeLaid.Handed;
-        NewHomeKept.Text = () => Deeds.ashore.Count == 0 && Deeds.timber.Count == 0 ? "" : Deeds.Text;
-        NewHomeKept.Told += Arrived;
+        KeptText.NewHomeDeeds.Text = () => Deeds.ashore.Count == 0 && Deeds.timber.Count == 0 ? "" : Deeds.Text;
+        KeptText.NewHomeDeeds.Told += Arrived;
         NewHomeKept.Lands += Land;
         Shared.SailAsked = TakesBack;
         NewHomeLaid.Now = () => Rising;
@@ -82,7 +82,7 @@ public sealed class NewHomeInPlay : MonoBehaviour
     {
         if (Instance != this) return;
         Instance = null;
-        NewHomeKept.Told -= Arrived;
+        KeptText.NewHomeDeeds.Told -= Arrived;
         NewHomeKept.Lands -= Land;
         Shared.SailAsked = null;
         NewHomeLaid.Now = null;
@@ -191,7 +191,7 @@ public sealed class NewHomeInPlay : MonoBehaviour
         }
         Hears();
         HandOnASail();
-        if (Shown != null) Shown.ShowAll(Islands.Instance != null && raised != null && Islands.Instance.ShowsNear(raised.plan));
+        if (Shown != null) Shown.ShowAll(GroundHere.Now != null && raised != null && GroundHere.Now.ShowsNear(raised.plan));
         if (!GameClock.Reached(nextLook)) return;
         nextLook = GameClock.Next(LooksEvery);
         if (Shared.Keeper) Take();
@@ -208,7 +208,7 @@ public sealed class NewHomeInPlay : MonoBehaviour
 
     static void Yards(int bare)
     {
-        var ship = CityBoats.Ship;
+        var ship = OwnRafts.TheShip;
         if (ship == null) return;
         var at = ship.transform.position;
         ship.bareYards = EveningDoorPlace.Off(World.Of(new Vector2(at.x, at.z))) < EveningDoorPlace.Half ? bare : 0;
@@ -216,10 +216,8 @@ public sealed class NewHomeInPlay : MonoBehaviour
 
     void Hears()
     {
-        if (NewHomeKept.Loaded != null)
+        if (KeptText.NewHomeDeeds.Take(out string loaded))
         {
-            string loaded = NewHomeKept.Loaded;
-            NewHomeKept.Loaded = null;
             if (!RisingDeeds.TryRead(loaded, out var read)) Debug.Log("SAVE the new home's deeds would not read: nobody has landed there");
             Deeds = read;
             changed = true;

@@ -35,6 +35,7 @@ public sealed class BeastDay
     public readonly List<BeastStay> stays = new();
     public readonly YardGround ground;
     public int sleeps;
+    public float hops = YardGround.Hops;
     float clock, facing, walked;
     Vector3 place;
 
@@ -65,8 +66,8 @@ public sealed class BeastDay
     public bool Go(Vector2 to, float pace, bool flaps = false, string why = null)
     {
         if ((to - Flat).magnitude < 0.05f) return true;
-        var way = ground.Way(Flat, to);
-        if (way == null) return false;
+        var way = ground.Way(Flat, to, hops, out bool tooHigh);
+        if (way == null || tooHigh) return false;
         Along(Laid(ground, way), pace, flaps, false, why);
         return true;
     }

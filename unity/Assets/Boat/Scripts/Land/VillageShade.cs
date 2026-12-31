@@ -45,6 +45,7 @@ public sealed class VillageShade : MonoBehaviour
     Vector3 looked = Vector3.one * float.MaxValue;
 
     public bool Ready { get; private set; }
+    public bool HasRead { get; private set; }
 
     public static VillageShade Make(GameObject village, IReadOnlyList<Renderer> whole)
     {
@@ -67,6 +68,7 @@ public sealed class VillageShade : MonoBehaviour
             skins.Add(new ShadeCells.Skin(mesh.vertices, mesh.triangles, r.sharedMaterial.name.EndsWith(Indoors), r.sharedMaterial.HasProperty("_Cull") && r.sharedMaterial.GetFloat("_Cull") == (float)CullMode.Off));
             yield return null;
         }
+        HasRead = true;
         var making = LowWork.Run(() => new ShadeCells(skins));
         while (!making.IsCompleted) yield return null;
         if (making.IsFaulted)
@@ -105,7 +107,7 @@ public sealed class VillageShade : MonoBehaviour
         for (int k = 0; k < materials.Length; k++)
             foreach (var part in (k == 0 ? tris : sheets).Raise(root, "Shade, joined", materials[k]))
             {
-                part.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+                if (part != null) part.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
                 yield return null;
             }
         Ready = true;

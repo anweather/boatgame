@@ -1,0 +1,22 @@
+{
+ "brief": 628,
+ "branch": "bugfix/river-mouth",
+ "ready": true,
+ "page": null,
+ "look": [
+  "1-the-mouth-today-and-mended.jpg",
+  "2-sea-low-and-high.jpg",
+  "3-an-ordinary-island.jpg"
+ ],
+ "wrong": [
+  "Not seen in Unity: the bench's sea is a stand-in, and the game's own sea and the river's sheet were not drawn in one picture.",
+  "A few tufts of beach grass stand in the wet sand of the mouth.",
+  "No plume in the sea: tried, 6 in 100 dearer at every dot of the sea and hardly seen.",
+  "One photograph, linked and not kept, for it names no licence."
+ ],
+ "next": [
+  "On the PC, the Valley Island river's start file: land at the mouth and watch a few waves come in over the river.",
+  "Keep the beach grass off the wet sand."
+ ],
+ "ask": null
+}

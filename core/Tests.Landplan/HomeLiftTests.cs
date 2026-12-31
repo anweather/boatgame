@@ -45,4 +45,15 @@ public class HomeLiftTests
         Assert.IsNull(HomeLift.For(1, true, new IslandWorld()));
         Assert.IsNotNull(HomeLift.For(1, false, new IslandWorld()));
     }
+
+    [Test]
+    public void WhoeverWasSavedWhereAHillHasSinceRisenStandsOnIt()
+    {
+        Assert.AreEqual(new Vector3(3f, 42f + HomeLift.Clear, 4f), HomeLift.OutOf(new Vector3(3f, 30f, 4f), 42f));
+        Assert.IsNull(HomeLift.OutOf(new Vector3(3f, 41.8f, 4f), 42f), "on the ground");
+        Assert.IsNull(HomeLift.OutOf(new Vector3(3f, 50f, 4f), 42f), "on a floor above it");
+        Assert.IsNull(HomeLift.OutOf(new Vector3(3f, 0f, 4f), float.NegativeInfinity), "no land there");
+        Assert.IsNotNull(HomeLift.OutOf(new Vector3(3f, 41.8f, 4f), 42f, HomeLift.Buried), "a coconut is smaller than a player");
+        Assert.IsNull(HomeLift.OutOf(new Vector3(3f, 42.05f, 4f), 42f, HomeLift.Buried), "one that lies on the ground");
+    }
 }

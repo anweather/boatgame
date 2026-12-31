@@ -27,6 +27,7 @@ public static class PersonHands
         HandJob.Steady => (0.1f, -0.04f),
         HandJob.Rail => (0.3f, -0.12f),
         HandJob.RailHard => (0.2f, -0.05f),
+        HandJob.OnTheRudder => (0.16f, 0f),
         HandJob.Asleep => (0.3f, 0.75f),
         HandJob.Nods => (0.16f, 0.62f),
         HandJob.Bears => (0.36f, -0.24f),
@@ -285,6 +286,9 @@ public static class PersonHands
             default:
                 if (HandsAtArms.Lays(a.hands)) HandsAtArms.Lay(p, a, t);
                 else if (HandsInTown.Lays(a.hands)) HandsInTown.Lay(p, a, t);
+                else if (HandsInRain.Lays(a.hands)) HandsInRain.Lay(p, a, t);
+                else if (HandsAtSupper.Lays(a.hands)) HandsAtSupper.Lay(p, a, t);
+                else if (PaddlingHands.Lays(a.hands)) PaddlingHands.Lay(p, a, t);
                 else HandsAboard.Lay(p, a, t);
                 break;
         }

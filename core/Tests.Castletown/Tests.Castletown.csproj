@@ -5,6 +5,6 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <BoatModule Include="castletown;freshcity;world;landplan" />
-    <BoatModule Include="islandmaker;materials;kit;citykindfaces;paths;climate;fire;light;leaves;frame;faces;wing;dark" Why="the fresh city, whose reading of a recipe is used, uses them" />
+    <BoatModule Include="islandmaker;materials;kit;citykindfaces;paths;climate;fire;light;leaves;frame;faces;dark" Why="the fresh city, whose reading of a recipe is used, uses them" />
   </ItemGroup>
 </Project>

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The village's people past a few metres, and everybody's shadow (#149, CrowdMesh, CrowdBake, Boat/Crowd Person): one draw a build however many wear it, each person three rows of numbers and a row of their build's small picture of colours; the whole bodies near by lend it their shadows. What hands hold is one draw a kind of thing. Past CrowdCost.Baked the cities' own plain shapes.
+// The village's people past a few metres, and everybody's shadow (#149, CrowdMesh, CrowdBake, Boat/Crowd Person): one draw a build however many wear it, each person three rows of numbers and a row of their build's small picture of colours; the whole bodies near by lend it their shadows. What hands hold is one draw a kind of thing. Past CityFolk.MiddleTo a build that has a lighter figure (CrowdPacked.lighter, LighterFolk) is drawn as that, and past CrowdCost.Baked as the lightest in its own clothes; one that has none, as the cities' own plain shape.
 public sealed class VillageCrowd : System.IDisposable
 {
     static readonly int nowId = Shader.PropertyToID("_CrowdNow"), wasId = Shader.PropertyToID("_CrowdWas"), whoId = Shader.PropertyToID("_CrowdWho");
@@ -15,7 +15,31 @@ public sealed class VillageCrowd : System.IDisposable
         public Material look;
         public Texture2D frames, colours;
         public int wear;
-        public readonly Batch seen = new(), shadeless = new(), shadows = new();
+        public readonly Batch seen = new(), shadeless = new(), shadows = new(), less = new(), lessShadeless = new(), afar = new();
+        public Mesh[] lighter = new Mesh[0];
+
+        public void Clear()
+        {
+            seen.Clear();
+            shadeless.Clear();
+            shadows.Clear();
+            less.Clear();
+            lessShadeless.Clear();
+            afar.Clear();
+        }
+
+        public IEnumerable<Batch> All
+        {
+            get
+            {
+                yield return seen;
+                yield return shadeless;
+                yield return shadows;
+                yield return less;
+                yield return lessShadeless;
+                yield return afar;
+            }
+        }
     }
 
     sealed class Batch
@@ -53,7 +77,7 @@ public sealed class VillageCrowd : System.IDisposable
         {
             var b = builds[kv.Key] = new Build { bake = bakes[kv.Key], packed = kv.Value, wear = kv.Value.wearers.Length };
             for (int k = 0; k < b.wear; k++) rowOf[kv.Value.wearers[k]] = kv.Value.RowOf(k);
-            turns.Put(kv.Key, new System.Action[] { () => b.mesh = Meshed(b.packed), () => Framed(b, kv.Key), () => Coloured(b, kv.Key, look) });
+            turns.Put(kv.Key, new System.Action[] { () => Shaped(b), () => Framed(b, kv.Key), () => Coloured(b, kv.Key, look) });
         }
         thingLook = new Material(things) { name = "What villagers hold", enableInstancing = true };
         thingLook.SetTexture("_BaseMap", thingColours = Squares(PersonThings.Colours));
@@ -102,7 +126,14 @@ public sealed class VillageCrowd : System.IDisposable
         b.packed = null;
     }
 
-    static Mesh Meshed(CrowdPacked p)
+    static void Shaped(Build b)
+    {
+        var p = b.packed;
+        b.mesh = Meshed(new CrowdPacked.Lighter { mesh = p.mesh, painted = p.painted, bones = p.bones, seated = p.seated });
+        b.lighter = System.Array.ConvertAll(p.lighter, Meshed);
+    }
+
+    static Mesh Meshed(CrowdPacked.Lighter p)
     {
         var m = new Mesh { name = p.mesh.name + " in the crowd", vertices = p.mesh.points, normals = p.mesh.normals, uv = p.painted };
         m.SetUVs(3, p.bones);
@@ -124,19 +155,32 @@ public sealed class VillageCrowd : System.IDisposable
     {
         foreach (var b in builds.Values)
         {
-            b.seen.Clear();
-            b.shadeless.Clear();
-            b.shadows.Clear();
+            b.Clear();
         }
         foreach (var t in things.Values) t.at.Clear();
         plainAt.Clear();
         stools.Clear();
     }
 
-    public void Person(int i, LiveNow n, bool hat, bool shades = true)
+    readonly HashSet<int> lessens = new();
+
+    bool Less(int i, Build b, float metres)
+    {
+        if (b.lighter.Length == 0 || metres < CityFolk.MiddleTo * (lessens.Contains(i) ? 1f - CityFolk.Slack : 1f + CityFolk.Slack))
+        {
+            lessens.Remove(i);
+            return false;
+        }
+        lessens.Add(i);
+        return true;
+    }
+
+    public void Person(int i, LiveNow n, bool hat, bool shades = true, float metres = 0f)
     {
         var b = builds[people[i].row.model];
-        Put(i, n, hat, shades ? b.seen : b.shadeless);
+        if (metres > CrowdCost.Baked && b.lighter.Length > 1) Put(i, n, hat, b.afar);
+        else if (Less(i, b, metres)) Put(i, n, hat, shades ? b.less : b.lessShadeless);
+        else Put(i, n, hat, shades ? b.seen : b.shadeless);
     }
 
     public void Shadow(int i, LiveNow n, bool hat) => Put(i, n, hat, builds[people[i].row.model].shadows);
@@ -154,6 +198,12 @@ public sealed class VillageCrowd : System.IDisposable
 
     public void Plain(int i, LiveNow n)
     {
+        var b = builds[people[i].row.model];
+        if (Whole(i) && b.lighter.Length > 1)
+        {
+            Put(i, n, true, b.afar);
+            return;
+        }
         float tall = people[i].frame.height * (n.act.Seated ? 0.8f : n.act.posture is Posture.Floor or Posture.KneesUp or Posture.Squat or Posture.Kneel or Posture.Curled or Posture.Back ? 0.55f : 1f);
         plainAt.Add(Matrix4x4.TRS(n.at, n.Turned, new Vector3(tall, tall, tall)));
     }
@@ -213,9 +263,13 @@ public sealed class VillageCrowd : System.IDisposable
     {
         foreach (var b in builds.Values)
         {
-            Draw(b, b.seen, layer, ShadowCastingMode.On);
-            Draw(b, b.shadeless, layer, ShadowCastingMode.Off);
-            Draw(b, b.shadows, layer, ShadowCastingMode.ShadowsOnly);
+            Draw(b, b.mesh, b.seen, layer, ShadowCastingMode.On);
+            Draw(b, b.mesh, b.shadeless, layer, ShadowCastingMode.Off);
+            Draw(b, b.mesh, b.shadows, layer, ShadowCastingMode.ShadowsOnly);
+            if (b.lighter.Length < 2) continue;
+            Draw(b, b.lighter[0], b.less, layer, ShadowCastingMode.On);
+            Draw(b, b.lighter[0], b.lessShadeless, layer, ShadowCastingMode.Off);
+            Draw(b, b.lighter[1], b.afar, layer, ShadowCastingMode.Off);
         }
         foreach (var t in things.Values)
             Many("what villagers hold", new RenderParams(thingLook) { layer = layer, receiveShadows = true, shadowCastingMode = ShadowCastingMode.Off }, t.mesh, 0, t.at);
@@ -232,13 +286,13 @@ public sealed class VillageCrowd : System.IDisposable
         Graphics.RenderMeshInstanced(rp, mesh, part, at);
     }
 
-    static void Draw(Build b, Batch all, int layer, ShadowCastingMode shadows)
+    static void Draw(Build b, Mesh mesh, Batch all, int layer, ShadowCastingMode shadows)
     {
         if (all.at.Count == 0) return;
         all.block.SetVectorArray(nowId, Room(all.now, b.wear));
         all.block.SetVectorArray(wasId, Room(all.was, b.wear));
         all.block.SetVectorArray(whoId, Room(all.who, b.wear));
-        Many("villagers", new RenderParams(b.look) { layer = layer, receiveShadows = true, shadowCastingMode = shadows, matProps = all.block }, b.mesh, 0, all.at);
+        Many("villagers", new RenderParams(b.look) { layer = layer, receiveShadows = true, shadowCastingMode = shadows, matProps = all.block }, mesh, 0, all.at);
     }
 
     static List<Vector4> Room(List<Vector4> of, int most)
@@ -252,6 +306,7 @@ public sealed class VillageCrowd : System.IDisposable
         foreach (var b in builds.Values)
         {
             Object.Destroy(b.mesh);
+            foreach (var m in b.lighter) Object.Destroy(m);
             Object.Destroy(b.look);
             Object.Destroy(b.frames);
             Object.Destroy(b.colours);

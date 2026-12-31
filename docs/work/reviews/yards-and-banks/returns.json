@@ -1,0 +1,24 @@
+{
+ "brief": 589,
+ "branch": "bugfix/yards-and-banks",
+ "ready": true,
+ "page": null,
+ "look": [
+  "before-and-now.jpg"
+ ],
+ "wrong": [
+  "made islands: in 18 of 292 places somebody still goes over a bank's face for a step, and in 4 through a house's corner",
+  "cities on ledges (cliff, cone, chalk): 205 people in 15 cities are lifted or dropped at a ledge once in their day, 16 clip a house's corner",
+  "home, world 103: one woman climbs a 0.9 m cut of earth to a garden",
+  "near village: in 2 of 160 days somebody walks through the sea, its long test is red; new village: in 5 of 300 crews a sailmaker holds the work into a wall",
+  "the whole everyday Tests.Integration.Islands and Tests.Freshcity were not run to their end",
+  "nobody has seen it in the game"
+ ],
+ "next": [
+  "mend the near village's way through the sea; run the two unfinished test sets before merging",
+  "Unity: Magoth at 17.5 h, the giant's landing at 11 h, world 40's walk-in hut, Nimer in world 3",
+  "ways between the ledges of the cliff city, in its plan",
+  "a made island's houses: a free way kept beside each"
+ ],
+ "ask": null
+}

@@ -91,7 +91,7 @@ public sealed class HomeVillageLamps : MonoBehaviour
 
     void Afar(bool burns, Camera cam)
     {
-        if (!seenAfar || cam == null || Village.Instance is not { FlameMaterial: { } flame } || SkyInScene.Handed.InScene is not { } sky) return;
+        if (!seenAfar || cam == null || Village.FlameLook is not { } flame || SkyInScene.Handed.InScene is not { } sky) return;
         if (afar == null) afar = FireAfar.Hang(transform, highest, flame);
         afar.Show(burns, highest, cam.transform, sky, (float)(GameClock.Now % 1000.0));
     }
@@ -105,7 +105,7 @@ public sealed class HomeVillageLamps : MonoBehaviour
 
     bool Asked()
     {
-        if (burns == null) return litBy != null ? litBy() : Village.Instance != null && Village.Instance.Lit;
+        if (burns == null) return litBy != null ? litBy() : Village.FireLit;
         if (GameClock.Reached(nextAsk))
         {
             nextAsk = GameClock.Next(AsksEvery);

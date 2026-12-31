@@ -36,7 +36,7 @@ public class TrailedLines : MonoBehaviour
     }
     readonly Dictionary<string, Line> lines = new();
     double toldAgainAt = double.NegativeInfinity;
-    bool wasClosed, pointed;
+    bool wasClosed, pointed, kept = true;
 
     public static int Bites { get; private set; }
     public static int Fish { get; private set; }
@@ -55,7 +55,7 @@ public class TrailedLines : MonoBehaviour
 
     public static long PlaceOf(string key) => TrailedLinePlan.PlaceOf(key);
 
-    int Seed => Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed;
+    int Seed => GroundHere.Seed;
 
     public Line LineOf(Boat boat)
     {
@@ -119,6 +119,8 @@ public class TrailedLines : MonoBehaviour
         double now = GameClock.World;
         var book = ChancesInPlay.Of(Seed, now);
         bool keeper = Shared.Keeper;
+        if (kept && !keeper) AllIn();
+        kept = keeper;
         if (pointed && me != null) me.LooseAt = null;
         pointed = false;
         foreach (var line in lines.Values)
@@ -233,6 +235,18 @@ public class TrailedLines : MonoBehaviour
             Debug.Log($"BITE {key}: hauled in, {(haul == LineHaul.Fish ? "a fish" : haul == LineHaul.BareHook ? "a bare hook" : "nothing on it")}");
         }
         h.Told(line);
+    }
+
+    public static void AllIn()
+    {
+        foreach (var line in Here.lines.Values)
+        {
+            line.core = new FishingLine(PlaceOf(line.key));
+            line.trailed = line.hookedTold = line.wasWaiting = false;
+            line.baited = true;
+            line.waterAt = double.NegativeInfinity;
+            Here.Told(line);
+        }
     }
 
     void Told(Line line)

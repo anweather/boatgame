@@ -93,6 +93,33 @@ public class CastleAliveTests
     }
 
     [Test]
+    public void AFriendToldOfTheBridgesSeesTheSamePeopleWaitAndGoOn()
+    {
+        const double dawn = 40000.0;
+        CastleBridges host = new(CastleGates.Spans(plan.Value).Length), friend = new(host.all.Length);
+        var hands = new int[host.all.Length];
+        int gate = 0, far = 0, seen = 0;
+        CastleAlive At(CastleBridges b, float t) => Alive(null, CastleGates.ShutToday(b.Shuts(), dawn + t, t).ToArray());
+        foreach (var (from, until, held) in new[] { (9f * Hour, 9f * Hour + 14f, 1), (9f * Hour + 14f, 9.5f * Hour, 0), (9.5f * Hour, 9.5f * Hour + 9f, 1) })
+        {
+            hands[gate] = held;
+            for (float t = from; t < until; t += 0.05f) host.Step(dawn + t, 0.05f, hands, _ => false);
+            Assert.That(friend.Hears(host.Text()), Is.True);
+            float asked = until + 1f;
+            CastleAlive a = At(host, asked), b = At(friend, asked + 37.4f);
+            for (float t = asked; t < asked + 0.5f * Hour; t += 5f)
+                foreach (var p in a.life.people)
+                {
+                    Vector3? one = a.life.PlaceAt(p, t), other = b.life.PlaceAt(b.life.people[p.index], t);
+                    seen++;
+                    if (one.HasValue != other.HasValue || one is { } x && other is { } y && (x - y).magnitude > 0.5f) far++;
+                }
+        }
+        TestContext.Out.WriteLine($"{far} of {seen} looks at somebody differ by more than half a metre");
+        Assert.That(far, Is.LessThan(seen / 5000));
+    }
+
+    [Test]
     public void AtABridgeDrawnUpTheyWaitAndThenGoOn()
     {
         var spans = CastleGates.Spans(plan.Value);

@@ -133,7 +133,7 @@ public sealed partial class TownHandsInWorld : MonoBehaviour, ISharedDoors
         if (!Heard(Shared.Doors)) (before, Shared.Doors) = (Shared.Doors, this);
         doors.At(Hour);
         Bodies();
-        var s = LandCrew.Mine;
+        var s = Crews.Here;
         if (pointed && s != null) s.LooseAt = null;
         pointed = false;
         InHands(s);
@@ -148,7 +148,7 @@ public sealed partial class TownHandsInWorld : MonoBehaviour, ISharedDoors
         laid.Walkers(bodies, heading);
         foreach (var c in Crews.Shared)
             if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) bodies.Add(c.Feet);
-        if (LandCrew.Mine is { } me) bodies.Add(me.transform.position);
+        if (Crews.Here is { } me) bodies.Add(me.transform.position);
         for (int i = 0; i < bodies.Count; i++) bodies[i] -= transform.position;
     }
 
@@ -182,7 +182,7 @@ public sealed partial class TownHandsInWorld : MonoBehaviour, ISharedDoors
         else if (Shared.Together) Shared.Send.DoorSwung(Middle, door, open, doors.Part);
     }
 
-    void Mine(ILandCrew s)
+    void Mine(IHere s)
     {
         var feet = s.transform.position - transform.position;
         int walked = doors.WalkedInto(feet, feet - lastFeet);
@@ -213,13 +213,13 @@ public sealed partial class TownHandsInWorld : MonoBehaviour, ISharedDoors
         if (hand >= 0) Push(door, feet);
     }
 
-    void Point(ILandCrew s, Vector3 at)
+    void Point(IHere s, Vector3 at)
     {
         s.LooseAt = transform.position + at;
         pointed = true;
     }
 
-    bool Free(ILandCrew s, int hand) => held[hand] < 0 && !s.Laden[hand] && !s.Holds(hand);
+    bool Free(IHere s, int hand) => held[hand] < 0 && !s.Laden[hand] && !s.Holds(hand);
 
     void Push(int door, Vector3 from)
     {

@@ -21,11 +21,18 @@ public sealed partial class RaisedIsland
     public readonly List<Vector2> standing = new();
 
     public Task making, baking;
+    public bool FaultSaid { get; set; }
     public double makingFrom, makingTo, raisingFrom;
     public readonly List<(string step, double seconds)> madeSteps = new();
     public int raisedSteps;
 
     readonly Dictionary<System.Type, object> state = new();
+    LandKept kept;
+
+    public LandKept Kept
+    {
+        get { lock (state) return kept ??= LandKept.Of(plan, worldSeed); }
+    }
 
     public RaisedIsland(IslandPlan plan, int worldSeed)
     {

@@ -1,31 +1,33 @@
 using System.Text;
 
 // Each whole frame's time by the player loop's phases (T83, T81): the engine's start of a frame, its early update, the physics steps (how many, and all they cost), the updates before ours, ours, the late ones, then the end of the frame split where the drawing is: the engine's late work up to rendering (draw), the rendering itself on the main thread (render), handing the frame to the render thread and the screen (present), the rest of the frame (after) and the wait for the last frame's presentation at the next frame's start (wait); with what of ours cost most in that frame and each part's dearest single frame (Cost.InAFrame, in the bench's costs file). The frame meter names the frame before a long one by it, so a long frame's cause is told from the steps caught up after it, and matches it to the engine's own timing of that frame (Began) once that comes in.
-public static partial class FramePhases
+public sealed partial class FramePhases
 {
+    public static readonly FramePhases Now = new();
+
     public const int Count = 11;
     static readonly string[] Names = { "start", "early", "physics", "pre", "update", "late", "draw", "render", "present", "after", "wait" };
-    static readonly long[] at = new long[Count];
-    static readonly double[] last = new double[Count];
-    static long[] costsAt = new long[0];
-    static long frameStart = -1;
-    static int steps;
+    readonly long[] at = new long[Count];
+    readonly double[] last = new double[Count];
+    long[] costsAt = new long[0];
+    long frameStart = -1;
+    int steps;
 
-    public static int Steps { get; private set; }
-    public static long Began { get; private set; }
-    public static double Ms { get; private set; }
-    public static string Dearest { get; private set; } = "";
-    public static double LongerThan = 10.0, LongestSoFar;
-    static bool measured;
+    public int Steps { get; private set; }
+    public long Began { get; private set; }
+    public double Ms { get; private set; }
+    public string Dearest { get; private set; } = "";
+    public double LongerThan = 10.0, LongestSoFar;
+    bool measured;
 
-    public static double Phase(int i) => last[i];
+    public double Phase(int i) => last[i];
 
-    public static double StallMs;
-    public static int StepsAfterStall { get; private set; } = -1;
-    public static double MsAfterStall { get; private set; } = -1.0;
-    static int stallCounting;
+    public double StallMs;
+    public int StepsAfterStall { get; private set; } = -1;
+    public double MsAfterStall { get; private set; } = -1.0;
+    int stallCounting;
 
-    public static long StallUntil(long now, long ticksASecond)
+    public long StallUntil(long now, long ticksASecond)
     {
         long until = now + (long)(StallMs * ticksASecond / 1000.0);
         StallMs = 0.0;
@@ -34,9 +36,9 @@ public static partial class FramePhases
         return until;
     }
 
-    public static void StallCounts() => stallCounting = 2;
+    public void StallCounts() => stallCounting = 2;
 
-    public static string Said
+    public string Said
     {
         get
         {
@@ -49,15 +51,15 @@ public static partial class FramePhases
         }
     }
 
-    public static void MarkAt(int phase, long now) => at[phase] = now;
+    public void MarkAt(int phase, long now) => at[phase] = now;
 
-    public static void StepAt(long now)
+    public void StepAt(long now)
     {
         if (steps == 0) MarkAt(2, now);
         steps++;
     }
 
-    public static void FrameStarts(long now, long ticksASecond)
+    public void FrameStarts(long now, long ticksASecond)
     {
         if (frameStart >= 0)
         {

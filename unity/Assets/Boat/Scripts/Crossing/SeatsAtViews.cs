@@ -40,7 +40,7 @@ public sealed class SeatsAtViews : MonoBehaviour
     {
         using var cost = Cost.Of("SeatsAtViews.Update");
         var knows = SomebodyKnows.Instance;
-        if (knows == null || knows.Isles == null || Islands.Instance == null || !GameClock.Reached(nextLook)) return;
+        if (knows == null || knows.Isles == null || GroundHere.Now == null || !GameClock.Reached(nextLook)) return;
         nextLook = GameClock.Next(LooksEvery);
         gone.Clear();
         foreach (var k in seats.Keys) gone.Add(k);

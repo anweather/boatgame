@@ -15,6 +15,17 @@ public class EverythingTests
     static string Scripts => Path.Combine(EverythingOn.Root(), "unity/Assets/Boat/Scripts");
 
     [Test]
+    public void TheTourOfTheShadersFormsMeetsEveryPeoplesCity()
+    {
+        var world = EverythingOn.Tell(new IslandWorld());
+        var placed = IslandLayout.All(1, world.HandMade(1));
+        var sites = WorldSites.Make(1, placed);
+        var stood = placed.Where(p => sites.GrantOf(p) == SiteGrant.City).Select(p => sites.ThemeOf(p.key).id);
+        var alone = Regex.Matches(Regex.Match(File.ReadAllText(Path.Combine(EverythingOn.Root(), "tools/lib/firstmet.mjs")), @"sceneCities = \[([^\]]*)\]").Value, @"'(\w+):").Select(m => m.Groups[1].Value);
+        Assert.That(stood.Concat(alone), Is.EquivalentTo(CityThemes.All.Select(t => t.id)), "the first world's by the way round it (CitiesTried), the others in scenes of their own (tools/lib/forms-tour.mjs)");
+    }
+
+    [Test]
     public void TheCastlesStandClearOfEachOtherAndOfEveryOtherIsland()
     {
         var bad = new List<string>();
@@ -44,6 +55,20 @@ public class EverythingTests
             }
         }
         Assert.That(bad, Is.Empty, string.Join("\n", bad));
+    }
+
+    [Test]
+    public void NoRockOnTheWayLiesInAPlaceNobodyTellsOf([Values(1, 2, 3)] int seed)
+    {
+        IslandWorld.Use(EverythingOn.Tell(new IslandWorld { OldLand = true }));
+        var isles = new KnownIsles(seed, PaceSettings.Default);
+        var untold = isles.Untold;
+        Assert.That(untold, Has.Count.GreaterThanOrEqualTo(3));
+        var laid = SeaLaid.Of(isles, isles.Lanes(), WindBelts.For(seed, PaceSettings.Default), _ => float.PositiveInfinity);
+        Assert.That(laid.all, Has.Count.GreaterThan(300));
+        foreach (var l in laid.all)
+            foreach (var u in untold)
+                Assert.That(World.Distance(l.at, new Vector2(u.x, u.y)) - u.z, Is.GreaterThan(SeaOnTheWay.Clear - 400f), $"{l.what} at {l.at}, by the place at {u}");
     }
 
     [Test]
@@ -77,7 +102,7 @@ public class EverythingTests
         {
             foreach (string w in EverythingOn.WordsOf(file))
                 if (w[0] == '-') Assert.That(CommandLine.Switches.Any(s => s.name == w), Is.True, $"{file}: {w}");
-            var text = File.ReadAllText(Path.Combine(EverythingOn.Root(), "docs/work/reviews/next-play-build/folder", file));
+            var text = File.ReadAllText(Path.Combine(EverythingOn.Root(), "docs/work/reviews/play-build-three/folder", file));
             saves.Add(Regex.Match(text, "-save-folder \"%~dp0(save [^\"]+)\"").Groups[1].Value);
             Assert.That(EverythingOn.WordsOf(file), Does.Not.Contain("-dirt-stays"), file);
         }
@@ -86,12 +111,14 @@ public class EverythingTests
         Assert.That(CommandLine.Switches.Select(s => s.name), Is.Unique);
     }
 
+    static readonly string[] HomeAlone = { "-first-hour", "-three-hours", "-last-boat", "-somebody-comes" };
+
     [Test]
     public void EveryStartFileHasTheSameLandAsTheWholeGame()
     {
         var whole = EverythingOn.WordsOf(EverythingOn.Whole);
         foreach (string file in EverythingOn.Files)
-            Assert.That(whole.Where(w => w != "-first-hour" && !EverythingOn.WordsOf(file).Contains(w)), Is.Empty, file);
+            Assert.That(whole.Except(HomeAlone).Where(w => !EverythingOn.WordsOf(file).Contains(w)), Is.Empty, file);
     }
 
     [Test]

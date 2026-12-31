@@ -13,7 +13,7 @@ try {
   await editor.play({ when: 'UnityEngine.Application.isPlaying && UnityEngine.Time.time > 2' });
   console.log(editor.text(await editor.evaluate(`${motorBoat}
 if (boat == null) return "no boat with a motor";
-var open = Castaway.StormAt; boat.Body.position = open; boat.transform.position = open; boat.Body.linearVelocity = UnityEngine.Vector3.zero; boat.Body.angularVelocity = UnityEngine.Vector3.zero;
+var open = CastawayPlaces.StormAt; boat.Body.position = open; boat.transform.position = open; boat.Body.linearVelocity = UnityEngine.Vector3.zero; boat.Body.angularVelocity = UnityEngine.Vector3.zero;
 var sea = SeaInScene.Handed.InScene; var w = sea.weather; w.windStrength = ${wind}f; sea.weather = w;
 if (SkyInScene.Handed.InScene != null) SkyInScene.Handed.InScene.driveSea = false;
 var pilot = boat.GetComponent<Autopilot>(); if (pilot == null) pilot = boat.gameObject.AddComponent<Autopilot>();

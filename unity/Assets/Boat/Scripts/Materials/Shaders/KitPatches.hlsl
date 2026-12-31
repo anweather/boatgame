@@ -253,7 +253,9 @@ void KitPassFragment(
         surfaceData.albedo *= KitFlameReflects;
     }
 
-    half4 color = KitLit(inputData, surfaceData, LeafLit() && KitLeafLets > 0.0);
+    bool leaf = LeafLit() && KitLeafLets > 0.0;
+    KitSunShadowFirst(inputData, leaf);
+    half4 color = KitLit(inputData, surfaceData, leaf);
     color.rgb += KitSunShadowMend(inputData, surfaceData);
     color.rgb += surfaceData.albedo * indoorLit;
     [branch] if (LeafLit() && KitLeafLets > 0.0 && LeafSeen(inputData.viewDirectionWS, _MainLightPosition.xyz))

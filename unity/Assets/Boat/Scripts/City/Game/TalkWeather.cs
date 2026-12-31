@@ -16,7 +16,7 @@ public static partial class TalkTowns
         return TalkSign.Fair;
     }
 
-    public static WeatherHereNow Here(int seed, Vector2 at, double world, float hour, PaceSettings? asked = null, WeatherCells.Systems systems = null)
+    public static WeatherHereNow Here(int seed, Vector2 at, double world, float hour, PaceSettings? asked = null, WeatherCells.Systems systems = null, float hourShift = 0f)
     {
         var pace = asked ?? PaceSettings.Default;
         return WeatherHereNow.Of(new WeatherHereNow.Asked
@@ -26,6 +26,7 @@ public static partial class TalkTowns
             world = world,
             weather = pace.Weather(world),
             hour = hour,
+            hourShift = hourShift,
             latitude = Sky.DefaultLatitude,
             drift = 1f,
             pace = pace,
@@ -36,13 +37,13 @@ public static partial class TalkTowns
         });
     }
 
-    public static TalkSign SignAt(int seed, Vector2 at, double world, TalkSettings s, PaceSettings? pace = null) => Sign(Here(seed, at, world, s.HourAt(world, at), pace), Here(seed, at, world + RisingSeconds, s.HourAt(world + RisingSeconds, at), pace));
+    public static TalkSign SignAt(int seed, Vector2 at, double world, TalkSettings s, PaceSettings? pace = null, float hourShift = 0f) => Sign(Here(seed, at, world, s.HourAt(world, at), pace, null, hourShift), Here(seed, at, world + RisingSeconds, s.HourAt(world + RisingSeconds, at), pace, null, hourShift));
 
-    public static DaySky SkyOf(int seed, Vector2 at, int day, TalkSettings s, PaceSettings? pace = null)
+    public static DaySky SkyOf(int seed, Vector2 at, int day, TalkSettings s, PaceSettings? pace = null, float hourShift = 0f)
     {
         var sky = new DaySky();
         double east = Warmth.DaysEast(at.x) * s.daySeconds;
-        for (int h = 0; h < 24; h++) sky.signs[h] = SignAt(seed, at, s.TimeOf(day, h + 0.5f) - east, s, pace);
+        for (int h = 0; h < 24; h++) sky.signs[h] = SignAt(seed, at, s.TimeOf(day, h + 0.5f) - east, s, pace, hourShift);
         return sky;
     }
 }

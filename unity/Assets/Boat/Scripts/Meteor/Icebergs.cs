@@ -47,7 +47,7 @@ public class Icebergs : MonoBehaviour
 
     public static double Depth(double x, double z)
     {
-        var islands = Islands.Instance;
+        var islands = GroundHere.Now;
         if (islands == null) return 1000.0;
         float level = SeaInScene.Handed.Level;
         return level - islands.HeightAt(new Vector2((float)x, (float)z));

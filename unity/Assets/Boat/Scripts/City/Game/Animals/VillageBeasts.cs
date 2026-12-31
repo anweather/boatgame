@@ -37,7 +37,7 @@ public sealed partial class VillageBeasts : Beasts
         return b;
     }
 
-    public VillageBeasts(HomeVillageAlive alive)
+    public VillageBeasts(HomeVillageAlive alive, bool? firstEvening = null)
     {
         this.alive = alive;
         plan = alive.plan;
@@ -61,6 +61,7 @@ public sealed partial class VillageBeasts : Beasts
         Alone("the cat", () => cat = Cat());
         Alone("the goats", () => Goats(stake));
         foreach (var b in all) b.day.Until(24f * hour, BeastDoes.Sleep);
+        if (firstEvening ?? FirstEvening.On) Alone("the hens out in the dark", Evening);
     }
 
     void Alone(string what, System.Action makes)
@@ -84,6 +85,13 @@ public sealed partial class VillageBeasts : Beasts
     }
 
     public bool DogGoesOut => dogsWay != null;
+
+    public bool SomebodyWithin(IReadOnlyList<BeastCrew> about, float reach)
+    {
+        foreach (var c in about)
+            if ((Flat(c.feet) - middle).magnitude < reach) return true;
+        return false;
+    }
 
     float Clock(float skyHour) => WalkedTime.Clock(skyHour) * hour;
 
@@ -123,6 +131,7 @@ public sealed partial class VillageBeasts : Beasts
     protected override void Once(float t, IReadOnlyList<Vector3> others, bool first)
     {
         Trace();
+        LetGoOfTheGone(t);
         base.Once(t, others, first);
         if (dog == null) return;
         dogWas = dogOut;
@@ -266,6 +275,7 @@ public sealed partial class VillageBeasts : Beasts
     public override AshorePose Pose(int k, float t)
     {
         var b = all[k];
+        if (OutInTheDark(b) is >= 0 and var out_) return OutPose(out_, b, t);
         var n = At(b, t);
         var p = BeastMoves.Dressed(b.kind, n, t, b.salt, b.tint, b.size);
         if (b == dog && DogLiesThere(t)) return OnTheDock(p, t);
@@ -298,9 +308,9 @@ public sealed partial class VillageBeasts : Beasts
         foreach (var pole in poles)
         {
             if ((pole[0] - eye).magnitude > PolesTo) continue;
-            Vector3 a = pole[0] - origin, b = pole[pole.Length - 1] - origin, on = (b - a).normalized * 0.22f;
+            Vector3 a = pole[0] - origin, b = pole[pole.Length - 1] - origin - Vector3.up * Slipped(pole), on = (b - a).normalized * 0.22f;
             Stick(body, a - on, b + on, 0.022f);
-            foreach (var e in new[] { a - on * 0.4f, b + on * 0.4f })
+            foreach (var e in new[] { a - on * 0.4f, b + on * 0.4f + Vector3.up * Slipped(pole) })
             {
                 float foot = small.height(new Vector2(e.x + origin.x, e.z + origin.z)) - origin.y - 0.1f;
                 Stick(body, new Vector3(e.x, foot, e.z), e + Vector3.up * 0.08f, 0.026f);

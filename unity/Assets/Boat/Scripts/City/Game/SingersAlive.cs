@@ -27,7 +27,7 @@ public sealed class SingersAlive : LiveVillage
     public FireSung Fire { get; private set; }
     public readonly DaySky sky;
     readonly int seed;
-    string settled;
+    readonly CameHome settled = new();
 
     public SingersAlive(HomeVillageAlive home, List<SongCity> cities, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, int seed, DaySky sky = null)
     {
@@ -50,12 +50,17 @@ public sealed class SingersAlive : LiveVillage
         Fire = new FireSung(life, FireSung.FlamesOf(home.plan), seed);
     }
 
-    public int IndexOf(int place) => cities.FindIndex(c => c.place == place);
+    public int IndexOf(int place)
+    {
+        for (int i = 0; i < cities.Count; i++)
+            if (cities[i].place == place) return i;
+        return -1;
+    }
 
     public static List<int> InOrder(SongStory story)
     {
-        var came = new List<int>(story.HomeOn.Keys);
-        came.Sort((a, b) => story.HomeOn[a] != story.HomeOn[b] ? story.HomeOn[a].CompareTo(story.HomeOn[b]) : a.CompareTo(b));
+        var came = new List<int>();
+        CameHome.InOrder(story, came);
         return came;
     }
 
@@ -63,11 +68,16 @@ public sealed class SingersAlive : LiveVillage
 
     public void Settles(SongTold told, int day, System.Func<int, Vector2?> cameFrom, StormOverHome storm = null, HomeStormDay hours = null)
     {
-        var came = InOrder(told.story);
+        var came = settled.Of(told.story);
         bool blown = storm != null && hours != null && HomeStormLife.Touches(storm.ruin, hours);
-        string now = day + " " + string.Join(" ", came) + (blown ? " storm " + storm.ruin.people.Count : "");
-        if (now == settled) return;
-        settled = now;
+        int ruined = blown ? storm.ruin.people.Count : -1;
+        if (settled.Same(day, ruined)) return;
+        settled.Keep(day, ruined);
+        Settles(told, day, came, cameFrom, storm, hours, blown);
+    }
+
+    void Settles(SongTold told, int day, List<int> came, System.Func<int, Vector2?> cameFrom, StormOverHome storm, HomeStormDay hours, bool blown)
+    {
         Places = HomeGuests.Places(home, came.ConvertAll(p => cities[IndexOf(p)].kind));
         for (int k = 0; k < came.Count; k++)
         {
@@ -101,7 +111,7 @@ public sealed class SingersAlive : LiveVillage
 
     static bool Aboard(SongStory story, int place)
     {
-        foreach (int p in story.Heard.Aboard.Values)
+        foreach (int p in story.Heard.PlacesAboard)
             if (p == place) return true;
         return false;
     }

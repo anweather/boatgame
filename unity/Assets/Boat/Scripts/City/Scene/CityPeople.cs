@@ -22,6 +22,7 @@ public class CityPeople : MonoBehaviour
 
     CityScene scene;
     CityFolkDrawn dressed;
+    readonly StallClothsDrawn goods = new();
     HeightsKept ground;
     readonly List<CityFigure> figures = new();
     readonly Dictionary<int, CityFigure> last = new();
@@ -57,6 +58,7 @@ public class CityPeople : MonoBehaviour
     void OnDestroy()
     {
         dressed?.Dispose();
+        goods.Dispose();
         var made = new HashSet<Object>();
         if (farMesh != null) made.Add(farMesh);
         foreach (var m in meshes.Values) made.Add(m);
@@ -92,6 +94,7 @@ public class CityPeople : MonoBehaviour
         var plan = city.Plan;
         above = AboveFigures.Of(plan);
         CityFaces.People?.Prepare(plan, city.seed, city.Isles != null ? city.Isles.Key : 0, city.Blocks?.stallsDrawn, city.Blocks?.floors, city.Isles?.Shape, city.Centre, city.Squares?.known);
+        if (CityWardrobe.On && city.Blocks != null) CityFaces.People?.Covers(kept => new RainFound(RainCover.Of(city.Blocks, city.Furniture?.tiles.Values, city.Squares, city.GroundLocal, kept)));
         Materials(KitBuildings.People(plan?.theme?.kit));
         if (lamps == null && city.glow != null) lamps = new LampsCarried(transform, city.glow, city.Night.look.light);
         farMesh = PeopleShapes.Far("Person far");
@@ -202,7 +205,15 @@ public class CityPeople : MonoBehaviour
         lastWorld = world;
         Fades(time, jumped);
         lamps?.Begin();
-        dressed?.Begin();
+        if (dressed != null)
+        {
+            var (rain, wind, degrees) = people.Weather;
+            dressed.weather = new FolkWeather { rain = rain, wind = FolkWeather.Blows(wind), cold = FolkWeather.Chills(degrees) };
+            dressed.wind = FolkWeather.OnCloth(people.Wind);
+            int day = people.Day;
+            dressed.Cut(day, () => Stood(people.StandingThrough(day)));
+            dressed.Begin();
+        }
         foreach (var f in figures) Place(f, Mathf.Clamp01((time - since[f.who]) / FadeSeconds), eye, player, time);
         foreach (var g in going.Values)
         {
@@ -212,6 +223,7 @@ public class CityPeople : MonoBehaviour
             Place(f, 1f - gone, eye, player, time);
         }
         dressed?.Draw(world, cam.transform.position, gameObject.layer, lamps);
+        goods.Draw(people, scene.World(Vector3.zero), eye, gameObject.layer);
         lamps?.End();
         LetGoWhole();
         Draw();
@@ -280,7 +292,12 @@ public class CityPeople : MonoBehaviour
         _ => (PeopleShapes.Frame.Stand, PeopleShapes.Thing.None),
     };
 
-    static FolkAsked Asked(CityFigure f, Vector3 at) => new() { who = f.who, at = at, heading = f.heading, pace = f.pace, tall = f.tall, age = f.age switch { CityAge.Child => PersonAge.Child, CityAge.Old => PersonAge.Old, _ => PersonAge.Grown }, stance = (CityStance)(int)f.pose, trade = f.trade, thing = f.thing, bench = f.onBench, poor = f.poor };
+    static IEnumerable<IReadOnlyList<FolkAsked>> Stood(IEnumerable<List<CityFigure>> moments)
+    {
+        foreach (var all in moments) yield return all.ConvertAll(f => Asked(f, new Vector3(f.at.x, 0f, f.at.y)));
+    }
+
+    static FolkAsked Asked(CityFigure f, Vector3 at) => new() { who = f.who, at = at, heading = f.heading, pace = f.pace, tall = f.tall, age = f.age switch { CityAge.Child => PersonAge.Child, CityAge.Old => PersonAge.Old, _ => PersonAge.Grown }, stance = (CityStance)(int)f.pose, trade = f.trade, thing = f.thing, bench = f.onBench, poor = f.poor, cramped = f.cramped, under = f.under, dashes = f.dashes, keeps = f.covers, act = f.covers ? ActsInRain.On(RainDeed.Spreads) : null };
 
     void Place(CityFigure f, float shownBy, Vector2 eye, Vector2 player, float now)
     {
@@ -362,7 +379,7 @@ public class CityPeople : MonoBehaviour
     {
         if (scene.Isles == null || !scene.Isles.Made) return scene.GroundLocal(at);
         float bare = (ground ??= new HeightsKept(scene.GroundLocal)).At(at);
-        return scene.Underfoot != null && scene.Underfoot.On(at, out float boards) ? Mathf.Max(bare, boards) : bare;
+        return scene.Underfoot != null ? scene.Underfoot.Feet(at, bare, CityFaces.SeaLevel) : bare;
     }
 
     float FootAt(Vector2 at)

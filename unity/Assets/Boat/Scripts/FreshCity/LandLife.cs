@@ -98,9 +98,7 @@ public class LandLife
         if (slope > LivingLand.BareSlope || l.soil.v[c] < LivingLand.ThinSoil && slope > LivingLand.ThinSlope) return Grows.Bare;
         bool byStream = read.toStream.v[c] < LivingLand.ReedTo && read.overStream.v[c] < LivingLand.ReedOver;
         if (slope < LivingLand.ReedSlope && l.wet.v[c] > LivingLand.ReedWet && (byStream || l.wet.v[c] > LivingLand.ReedPool) && l.salt.v[c] < 0.75f) return Grows.Reed;
-        float wood = l.WoodWorth(c) - l.herds.v[c] * LivingLand.HerdsKeep;
-        if (wood > LivingLand.WoodFrom) return Grows.Wood;
-        return wood > LivingLand.ScrubFrom && l.herds.v[c] < 0.55f ? Grows.Scrub : Grows.Meadow;
+        return LivingRule.Best(slope, l.soil.v[c], l.WoodWorth(c), l.herds.v[c]);
     }
 
     public virtual bool Bears(LivingLand l, int c, Vector2 p) => l.Land.v[c] >= 2.5f && l.read.Dry(p) && l.read.slope.v[c] <= 0.24f && l.soil.v[c] >= 0.45f && l.salt.v[c] <= 0.45f && l.grows[c] is not (Grows.Reed or Grows.Bare or Grows.Strand or Grows.Bed) && l.read.toStream[p] >= 6f;

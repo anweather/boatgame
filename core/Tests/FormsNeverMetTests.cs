@@ -115,4 +115,27 @@ public class FormsNeverMetTests
         Assert.That(File.ReadAllText(asks[0]), Does.Not.Match("_ROCK_(COLUMNS|LAYERS|GORGE|PEAK|STEM|POOLS)|STAND_IN_FADES"));
         Assert.That(Files("*.cs").Where(f => f.text.Contains('"' + FormsNeverMet.Paved)).Select(f => f.name), Is.Empty);
     }
+
+    [Test]
+    public void TheSkyIsLaidRoundAMountainsCoastOnlyWhileNoCloudGoesRoundIt()
+    {
+        var over = Mixes(new[] { new string[0], new[] { "SKY_ALL" } }, OnOrOff(FormsNeverMet.Mountain), OnOrOff(FormsNeverMet.Coast));
+        Assert.That(over, Has.Length.EqualTo(8));
+        Assert.That(Kept(over), Has.Length.EqualTo(6));
+        string clouds = Files("CloudFeature.cs").Single().text, sky = Files("SkyMountain.cs").Single().text;
+        Assert.That(clouds, Does.Contain("bool round = theSky.InScene.RoundAMountain;").And.Contain("over.coast = theSky.InScene is { mountainStands: true } && !round;"));
+        Assert.That(Regex.Matches(clouds + sky, @"GlobalKeyword\.Create\(SkyParts\.Coast\)|SetKeyword\(Coast, d\.coast\)"), Has.Count.EqualTo(2), "one place turns it");
+        Assert.That(sky, Does.Contain("if (round) Shader.EnableKeyword(CloudsBeforeLand.Keyword);"));
+    }
+
+    [TestCase("CutLeaf", "ShadowCaster", "_ CUT_STOOD CUT_PALM CUT_GARDEN")]
+    [TestCase("CutLeaf", "DepthOnly", "_ CUT_STOOD CUT_PALM CUT_GARDEN PLANTS_TOGETHER")]
+    [TestCase("CutLeaf", "DepthNormals", "_ CUT_STOOD CUT_PALM CUT_GARDEN PLANTS_TOGETHER")]
+    [TestCase("Spray", "Spray", "_ _FALLING _MIST _CLOUD _TORN")]
+    public void AWordIsDeclaredOnceInAPass(string shader, string pass, string words)
+    {
+        string text = Files(shader + ".shader").Single().text, own = Regex.Split(text, @"Name """ + pass + @"""")[1].Split("ENDHLSL")[0];
+        Assert.That(Regex.Match(own, @"#pragma multi_compile_local (.*)").Groups[1].Value.Trim(), Is.EqualTo(words), "Unity calls a word in two declarations of a pass an error, and the build is refused");
+        Assert.That(own, Does.Not.Match(@"#pragma multi_compile_local_(vertex|fragment) _ (CUT_|_FALLING|_MIST)"));
+    }
 }

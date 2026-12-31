@@ -104,6 +104,7 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors, IRemembersTime
         }
         var shapes = making.Result;
         Indoors = shapes.indoors;
+        if (face != null) Indoors.sky = () => face.SkyNow;
         float worked = (GameClock.Time - began) * 1000f;
         root = new GameObject("Doors and furnished rooms").transform;
         root.SetParent(city.transform, false);

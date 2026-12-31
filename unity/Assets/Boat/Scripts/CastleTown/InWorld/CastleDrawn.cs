@@ -72,11 +72,20 @@ public sealed class CastleDrawn
         return drawn;
     }
 
-    public Mesh Solid(CastlePieces.Square square)
+    public bool Hides(CastlePieces.Skin skin) => DepthFirst.Here && skin.look != CityLooks.LeadedPane && Of(skin) is { } look && DepthFirst.Hides(look) && !DepthFirst.BothSides(look);
+
+    public MeshRenderer Together(Transform on, CastlePieces.Skin all, bool shades)
     {
-        var mesh = Owned(new Mesh { name = "Castle town, solid", indexFormat = square.solid.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 });
-        mesh.SetVertices(square.solid);
-        mesh.SetTriangles(square.solidTris, 0);
+        var drawn = shades ? DepthFirst.Thrown(on, all.at, all.ways, all.tris) : DepthFirst.Laid(on, all.at, all.tris);
+        if (drawn != null) Owned(drawn.GetComponent<MeshFilter>().sharedMesh);
+        return drawn;
+    }
+
+    public Mesh Solid((List<Vector3> at, List<int> tris) of)
+    {
+        var mesh = Owned(new Mesh { name = "Castle town, solid", indexFormat = of.at.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 });
+        mesh.SetVertices(of.at);
+        mesh.SetTriangles(of.tris, 0);
         return mesh;
     }
 

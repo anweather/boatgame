@@ -100,7 +100,7 @@ public sealed class BenchSail
         while (GameClock.RealSeconds < until)
         {
             var cam = Camera.main.transform.position;
-            if (!(IslandPlan.Source is MadeIslands made) || made.Busy(new Vector2(cam.x, cam.z)) == 0 && IslandPlan.Making == 0 && (Islands.Instance == null || Islands.Instance.Ready)) break;
+            if (!(IslandPlan.Source is MadeIslands made) || made.Busy(new Vector2(cam.x, cam.z)) == 0 && IslandPlan.Making == 0 && (GroundHere.Now == null || GroundHere.Now.Ready)) break;
             yield return null;
         }
         for (int i = 0; i < 30; i++) yield return null;
@@ -147,7 +147,7 @@ public sealed class BenchSail
         var shape = WorldShapes.Now;
         float eye = cam.position.y - level, fov = Camera.main.fieldOfView, rows = Screen.height;
         float Pixels(float high) => ViewSums.PixelsOver(shape, high, off, eye, fov, rows);
-        var r = new Sample { made = !plan.outline, detail = plan.outline ? "outline" : plan.coarse ? "coarse" : "whole", near = Islands.Instance != null && Islands.Instance.ShowsNear(plan), far = FarShapes.DrewLast(new IslandSeen(plan), out float top) };
+        var r = new Sample { made = !plan.outline, detail = plan.outline ? "outline" : plan.coarse ? "coarse" : "whole", near = GroundHere.Now != null && GroundHere.Now.ShowsNear(plan), far = FarShapes.DrewLast(new IslandSeen(plan), out float top) };
         r.want = Pixels(Mathf.Max(plan.peak, 1f));
         r.drawn = r.near ? r.want : r.far ? Pixels(top) : 0f;
         return r;

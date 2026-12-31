@@ -10,6 +10,8 @@ public sealed partial class Walk
     const string Ann = "ann";
 
     CrewAsks asks;
+    public Action lives, atTheVillage;
+    public Action<KnownIsles.Isle> hears;
     HomeSea near;
     List<Vector3> nuts;
     int taken, laid = 1000;
@@ -88,7 +90,7 @@ public sealed partial class Walk
         Passes(CastsOff);
     }
 
-    double Sailing(float metres, float speed, string what, bool shares = false)
+    double SailsOn(float metres, float speed, string what, bool shares = false)
     {
         double takes = metres / Math.Max(speed, 0.1f), from = played;
         Passes(takes);
@@ -102,18 +104,18 @@ public sealed partial class Walk
         Meets(Kind.Does, "under way: the steering oar, the sheet, the smoke ahead");
         float far = (home.DockHead - cay.dockFrom).magnitude, speed = PlayedSea.Raft(IslandPlan.BreezeStrength, 180f), rowed = PlayedSea.Raft(4.5f, 0f);
         float toSmallGust = far - SquallSigns.GustAt, half = toSmallGust * 0.55f;
-        Sailing(half, speed, "");
+        SailsOn(half, speed, "");
         Meets(Kind.Sees, "huts and people under the smoke, a storm far off on the horizon");
-        Sailing(toSmallGust - half, speed, "");
+        SailsOn(toSmallGust - half, speed, "");
         Meets(Kind.Sees, "a small gust runs past: dark water, the light dips");
-        Sailing(SquallSigns.GustAt - StartingWind.GustAt, speed, "");
+        SailsOn(SquallSigns.GustAt - StartingWind.GustAt, speed, "");
         Meets(Kind.Sees, "the squall: dark water from behind, the mast creaks and goes");
         masted = false;
         Passes(20.0);
         Meets(Kind.Does, "rowing in, side by side");
         float row = Mathf.Max(PlayedSea.Raft(1f, 40f), 1.2f);
         at = home.DockHead + (cay.dockFrom - home.DockHead).normalized * 60f;
-        Sailing(StartingWind.GustAt - speed * 8f, row, "");
+        SailsOn(StartingWind.GustAt - speed * 8f, row, "");
         at = home.DockHead;
         Notes(Kind.Does, $"crossed: {far:0} m at {speed:0.0} m/s, rowed at {row:0.0}");
     }
@@ -128,7 +130,7 @@ public sealed partial class Walk
         walked.Add(Chart.KeyOf(cay.centre));
         walked.Add(HomeIsle.key);
         HearsOf(HomeIsle);
-        KnownHere.From = p => isles.Nearest(World.Wrap(p), 900f) is { } isle ? shores.From(isle.key) : null;
+        KnownHere.From = p => World.Distance(p, home.centre) < 200f ? shores.From(HomeIsle.key) : isles.Nearest(World.Wrap(p), 900f) is { } isle ? shores.From(isle.key) : null;
         KnownHere.Numbered = shores.Numbered;
         KnownHere.Overheard = () => shores.Overheard;
         KnownHere.Overhears = evening => shores.Overheard = evening;
@@ -144,6 +146,11 @@ public sealed partial class Walk
 
     void HearsOf(KnownIsles.Isle isle)
     {
+        if (hears != null)
+        {
+            hears(isle);
+            return;
+        }
         if (shores.From(isle.key) is { } known && !walked.Contains(known.to)) return;
         if (isles.Next(isle, walked, AskBoat.Raft, SomebodyTold, SkyHour, TalkSettings.Default) is not { } next) return;
         shores.Hears(next);
@@ -166,9 +173,15 @@ public sealed partial class Walk
         while (!Over)
         {
             double was = played;
+            if (lives != null)
+            {
+                lives();
+                continue;
+            }
             LaysTheHands();
             Goes(board);
             if (Meets(Kind.Sees, "the board with its tokens")) Passes(Reads);
+            if (Hens()) continue;
             if (sleeps && Dark)
             {
                 Goes(fire);
@@ -399,20 +412,45 @@ public sealed partial class Walk
 
     static float Bearing(Vector2 from, Vector2 to) => IslandPlan.BearingOf(World.Offset(from, to));
 
+    public readonly record struct Sailing(Vector2 from, Vector2 to, double played, bool sits, Passage.Sailed sailed, List<Passage.Moment> way, long isle, ThingMet thing);
+
+    public readonly List<Sailing> sailings = new();
+
+    public KnownIsles Isles => isles;
+
+    public PlayedSea Sea => sea;
+
     void Crosses(Vector2 from, Vector2 to, KnownIsles.Isle isle, string sight)
     {
         ashoreAtHome = false;
         where = "at sea";
         Meets(Kind.Does, "out on the open sea");
-        var s = sea.Sail(new[] { from, to }, AskBoat.Raft, world, pace);
+        var way = new List<Passage.Moment>();
+        var s = sea.Sail(new[] { from, to }, AskBoat.Raft, world, pace, way.Add);
+        if (sails != null) sails(from, to, way, sits, () => Sailed(from, to, isle, sight, s, way));
+        else Sailed(from, to, isle, sight, s, way);
+    }
+
+    Action<Vector2, Vector2, List<Passage.Moment>, bool, Action> sails;
+    Action<double, double, double> onTheWay;
+
+    void Sailed(Vector2 from, Vector2 to, KnownIsles.Isle isle, string sight, Passage.Sailed s, List<Passage.Moment> way)
+    {
         double real = (sits ? s.hurriedMinutes : s.plainMinutes) * 60.0, times = s.worldSeconds / real, metres = World.Distance(from, to), sights = Math.Max(0.0, 1.0 - InSight / metres), gone = 0.0;
         Notes(Kind.Does, $"{metres / 1000.0:0.0} km: {s.plainMinutes:0} min on one's feet, {s.hurriedMinutes:0} if everybody sits");
         void On(double share)
         {
-            Passes(real * Math.Max(0.0, share - gone), times);
+            if (onTheWay == null) Passes(real * Math.Max(0.0, share - gone), times);
+            else
+                for (double at = gone; at < share && !Over; at += 1.0 / real)
+                {
+                    onTheWay(at, 1.0, times);
+                    Passes(Math.Min(1.0, (share - at) * real), times);
+                }
             gone = Math.Max(gone, share);
         }
         var thing = shores.Told.Where(t => t.to == isle.key && t.thing >= 0).Select(t => shores.Thing(t.thing)).FirstOrDefault(m => m is { stage: ThingMet.Lies });
+        sailings.Add(new Sailing(from, to, played, sits, s, way, isle.key, thing));
         if (sights < 0.5) On(sights);
         if (sights < 0.5) Meets(Kind.Sees, sight);
         On(0.5);
@@ -450,5 +488,6 @@ public sealed partial class Walk
         var back = asks.AsksOf(AskPlaces.Near).board.Find(a => a.state == AskState.Offered && Parcels.Is(a));
         if (back != null && Do(TradeAct.Token, AskPlaces.Near, back.id).done) Meets(Kind.Given, "a parcel for somebody at home");
         foreach (var a in brought.Where(a => !Parcels.Is(a))) Gathers(Wanted(a));
+        atTheVillage?.Invoke();
     }
 }

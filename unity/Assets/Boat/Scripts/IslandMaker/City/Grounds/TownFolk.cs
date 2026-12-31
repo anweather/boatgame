@@ -2,12 +2,36 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// The people of a place kept for play, by the hour (TownKept): each stands, sits or works where they are put, or walks a line of places under the feet (TownStroll) to its end and back; and where a player begins there (TownStart): the stand and the way they look, the raft's berth beside it and the post she is made fast to, and the eight places it is judged from.
+// The people of a place kept for play, by the hour (TownKept): each stands, sits or works where they are put, or walks a line of places under the feet (TownStroll) to its end and back; what each does in their city's own clothes (does), where and when they come from and go to (TownVisit, from their door), where they run to when it rains (RainRun) or that they stand dry where they are, are kept with them, so that the game works none of it out (#595), and so are the suppers of the evening (Supper: its middle); and where a player begins there (TownStart): the stand and the way they look, the raft's berth beside it and the post she is made fast to, and the eight places it is judged from.
+public sealed class TownVisit
+{
+    public readonly float comes, goes;
+    public readonly Vector3[] way;
+
+    public TownVisit(float comes, float goes, Vector3[] way) => (this.comes, this.goes, this.way) = (comes, goes, way);
+}
+
+public enum SupperKind { Fire, Cloth, Table }
+
+public readonly struct Supper
+{
+    public readonly SupperKind kind;
+    public readonly Vector3 at;
+    public readonly float turn, round;
+    public readonly int number;
+
+    public Supper(SupperKind kind, Vector3 at, float turn, float round, int number) => (this.kind, this.at, this.turn, this.round, this.number) = (kind, at, turn, round, number);
+}
+
 public sealed class TownPerson
 {
     public readonly PlacePerson who;
     public readonly Vector3[] path;
     public readonly float along;
+    public string does;
+    public TownVisit visit;
+    public RainRun rain;
+    public bool dry;
 
     public TownPerson(PlacePerson who, Vector3[] path = null, float along = 0f)
     {
@@ -17,6 +41,8 @@ public sealed class TownPerson
     }
 
     public bool Walks => path != null;
+
+    public TownPerson As(PlacePerson other) => new(other, path, along) { does = does, visit = visit, rain = rain, dry = dry };
 }
 
 public sealed class TownStart
@@ -34,7 +60,7 @@ public sealed class TownStroll
 
     public readonly TownPerson person;
     public readonly float pace, length;
-    readonly float cycle;
+    public readonly float cycle;
     readonly float[] gone;
 
     public TownStroll(TownPerson person)

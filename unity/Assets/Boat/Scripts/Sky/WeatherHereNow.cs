@@ -11,7 +11,7 @@ public struct WeatherHereNow
         public int seed;
         public Vector2 at;
         public double world, weather;
-        public float hour, latitude, drift;
+        public float hour, latitude, drift, hourShift;
         public bool hourByHand;
         public PaceSettings pace;
         public WeatherCells.Local? force;
@@ -115,7 +115,7 @@ public struct WeatherHereNow
         var toward = WeatherCells.Steering(a.seed) * 8f;
         n.drift = new Vector2((float)(toward.x * a.drift * a.weather), (float)(toward.y * a.drift * a.weather));
         if (a.held != null) a.held(a.at, s);
-        else WeatherCells.Now(a.seed, a.weather, pace, a.at, s);
+        else WeatherCells.Now(a.seed, a.weather, pace, a.at, s, hourShift: a.hourShift);
         if (a.force != null) s.weatherTime = double.NaN;
         n.sky = a.force ?? WeatherCells.At(a.seed, a.at, n.drift, s);
         var seen = n.sky.Seen;
@@ -220,7 +220,7 @@ public struct WeatherHereNow
     {
         var f = new FogHere
         {
-            bank = a.heldFog ?? (a.force != null || a.held != null || double.IsPositiveInfinity(a.firstBreeze.until) ? default : Fog.At(a.seed, a.at, a.weather, pace, a.systems != null ? a.systems.hourShift : 0f)),
+            bank = a.heldFog ?? (a.force != null || a.held != null || double.IsPositiveInfinity(a.firstBreeze.until) ? default : Fog.At(a.seed, a.at, a.weather, pace, a.systems != null ? a.systems.hourShift : a.hourShift)),
         };
         f.see = Fog.SeeFar(f.bank, pace);
         float thick = Mathf.Clamp(pace[Fog.FogSee], 1f, Fog.Clear);

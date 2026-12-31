@@ -22,7 +22,8 @@ tool's use is in `../../../../../tools/CLAUDE.md`.
   `FrameTally`, `FrameHitches` and `RenderCounts` count. `FrameMeter` is the F3 line, starts what the command line asks
   and hosts `FrameFilm`.
 - **The shaders' forms recorded:** `FormsRecorded` (`-record-forms`), its views and chapters `FormChapters`; a new place adds its
-  view there (`unity/docs/first-met.md`).
+  view there (`unity/docs/first-met.md`). On the PC it is a tour (`-forms-tour`): `FormsTour` has its words for any scripted player (`place`, `round`,
+  `isles`, `river`, `castle-isle`), `FormsRecorded.At` begins a place.
 - **A great city:** `CityWalkAsked` says which switch starts what: `CityWalk` (the walker; the tools call the others
   through it), `CityStandMeasured`, `CityAbove`, `CitySailRound`; `CityWalkIn` with `KitWalkedIn` (one house),
   `LockedDoorTried` and `CityDoorHand`; `CityVisit` with `CityPictured`; `CitySailIn` with `QuayStep` and `SailInFilm`;
@@ -35,7 +36,7 @@ tool's use is in `../../../../../tools/CLAUDE.md`.
 - **At home and over the islands:** `HomeTried` (`-home-try <file>`), the scripted player of the town in the caps (`ScriptedPlayer`) with places by the
   village's plan and more deeds (who is abed, by somebody's face, arms, beds, oars, a bolt, flying, a film, every frame's eyes and head's room).
 - **On any island:** `IsleTried` (`-home-try <file>.isle.txt`), the same player in one island's own metres: which island, how long till it stands, pictures from
-  given eyes with the frame's time, and a walk. `core/Experiments/E1770Old` writes such files (`try`, `walk`): run one with a switch and without it for pairs.
+  given eyes with the frame's time, and a walk. `core/Experiments/E1770Old` writes such files (`try`, `walk`): run one with a switch and without it for pairs. `docs/research/speed/faster-islands/README.md` times two builds with it.
 - **What world a build makes:** `WorldPrintsSaid` (`-world-prints <seeds>`) says the prints of `../City/Game/WorldPrint.cs`, the core's own
   sum (`RaisedTheSameTests`): `tools/measure/land/world-prints.mjs` sets two builds' beside each other. Unity's Mono player keeps float sums
   as doubles until they are stored (it starts Mono with `-O=-float32`), .NET and IL2CPP round each step, so their worlds differ (#1791).

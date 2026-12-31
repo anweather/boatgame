@@ -37,6 +37,8 @@ public sealed class PlantedIsland
     public List<Round> tors { get; } = new();
     public IMadeGround over;
     public ILivingGround living;
+    public PlantRule[] rules;
+    public bool walls, lakes;
     public readonly List<Line> lines = new();
     public readonly List<Round> rounds = new();
     public readonly List<List<Vector2>> trodden = new();

@@ -20,7 +20,7 @@ public sealed class StopsSaid : System.IDisposable
         if (!lines.Tells) return;
         var fresh = lines.Looks(now) ? lines.New(Drawn()) : null;
         forms.Take(heard);
-        Debug.Log(lines.Told(ms, now, Place(), FramePhases.Said + FramePhases.Marked, fresh) + Handed());
+        Debug.Log(lines.Told(ms, now, Place(), FramePhases.Now.Said + FramePhases.Now.Marked, fresh) + Handed());
         heard.Clear();
     }
 

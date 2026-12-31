@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The old song kept by people, in the sailing world (behind -song-in-pieces, off: without it nothing here is made, loaded or sent). The world's five cities are found on a worker; the machine that decides looks at the crew five times a second (SongSeen) and SongKeeping makes of it what it makes; what is told (SongTold) goes to the others whenever it changes and every few seconds besides, and what is saved of it is the crew's story (SongKept). Each machine then shows it by itself: the home village at its fire (VillagePeople, FireSung), the singers wherever they are (SingersShown). A number after the switch begins a new crew's story with those lines known, as if whoever has them had come: -song-in-pieces 34 (1 alone is none).
+// The old song kept by people, in the sailing world (behind -song-in-pieces, off: without it nothing here is made, loaded or sent). The world's five cities are found on a worker; the machine that decides looks at the crew five times a second (SongSeen) and SongKeeping makes of it what it makes; what is told (SongTold) goes to the others whenever it changes and every few seconds besides, and what is saved of it is the crew's story (KeptText.Song). Each machine then shows it by itself: the home village at its fire (VillagePeople, FireSung), the singers wherever they are (SingersShown). A number after the switch begins a new crew's story with those lines known, as if whoever has them had come: -song-in-pieces 34 (1 alone is none).
 public sealed class SongInPlay : MonoBehaviour
 {
     public const float LooksEvery = 0.2f, TellsEvery = 3f, NearTheFire = 90f, AshoreWithin = 260f, FarFrom = 1500f, EyesUp = 1.6f;
@@ -28,7 +28,7 @@ public sealed class SongInPlay : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (!SongPieces.InPlay || Instance != null || Islands.Instance == null) return;
+        if (!SongPieces.InPlay || Instance != null || GroundHere.Now == null) return;
         Instance = new GameObject("The old song").AddComponent<SongInPlay>();
         DontDestroyOnLoad(Instance.gameObject);
         MenuRows.Place(SongRows, true, add =>
@@ -48,13 +48,13 @@ public sealed class SongInPlay : MonoBehaviour
 
     void Awake()
     {
-        SongKept.Text = () => Told?.story.Text() ?? "";
-        SongKept.Told += Arrived;
+        KeptText.Song.Text = () => Told?.story.Text() ?? "";
+        KeptText.Song.Told += Arrived;
     }
 
     void OnDestroy()
     {
-        SongKept.Told -= Arrived;
+        KeptText.Song.Told -= Arrived;
         if (Instance == this) Instance = null;
     }
 
@@ -65,10 +65,10 @@ public sealed class SongInPlay : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("SongInPlay.Update");
-        if (Islands.Instance == null) return;
-        if (Seed != Islands.Instance.seed || Cities == null && finding == null)
+        if (GroundHere.Now == null) return;
+        if (Seed != GroundHere.Now.Seed || Cities == null && finding == null)
         {
-            Seed = Islands.Instance.seed;
+            Seed = GroundHere.Now.Seed;
             int seed = Seed;
             Cities = null;
             Keeping = null;
@@ -83,10 +83,8 @@ public sealed class SongInPlay : MonoBehaviour
             else Begins(null);
         }
         if (Cities == null) return;
-        if (SongKept.Loaded != null)
+        if (KeptText.Song.Take(out string loaded))
         {
-            string loaded = SongKept.Loaded;
-            SongKept.Loaded = null;
             Begins(loaded);
         }
         if (GameClock.Reached(nextSingers))
@@ -122,20 +120,14 @@ public sealed class SongInPlay : MonoBehaviour
             changed = true;
             Debug.Log("SONG " + Told.Text().Replace('\n', '|'));
         }
-        if (Told.story.StormGivenAt > 0.0 && !RuiningStorm.Begun(Pace.Settings)) Pace.Use(RuiningStorm.BeginAfterAny(Islands.Instance != null ? Islands.Instance.seed : 1, Pace.Settings, Told.story.StormGivenAt));
+        if (Told.story.StormGivenAt > 0.0 && !RuiningStorm.Begun(Pace.Settings)) Pace.Use(RuiningStorm.BeginAfterAny(GroundHere.Seed, Pace.Settings, Told.story.StormGivenAt));
         if (!Shared.Together || !changed && !GameClock.Reached(nextTell)) return;
         changed = false;
         nextTell = GameClock.Next(TellsEvery);
         Shared.Send.SongText(Told.Text());
     }
 
-    public static IEnumerable<(int id, Vector3 feet, Vector3 eyes, bool ashore, bool raised)> Crew()
-    {
-        var me = Crews.Here;
-        if (me != null) yield return (Shared.Me, me.transform.position, me.transform.position + Vector3.up * EyesUp, !me.Aboard && !me.Swimming, me.HandRaised);
-        foreach (var c in Crews.Shared)
-            if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) yield return (c.Who, c.Feet, c.Eyes, !c.InWater && c.Deck == null, c.HandRaised);
-    }
+    public static CrewWalked Crew() => default;
 
     public static Vector3? NearestEyes(Vector3 to)
     {

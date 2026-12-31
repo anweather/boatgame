@@ -29,6 +29,7 @@
     <Compile Include="../../../unity/Assets/Boat/Scripts/City/Look/CityVillages.cs" Link="CityVillages.cs" />
     <Compile Include="../../../unity/Assets/Boat/Scripts/City/Look/CityWaysClear.cs" Link="CityWaysClear.cs" />
     <Compile Include="../../../unity/Assets/Boat/Scripts/City/Look/BoneCobbles.cs" Link="BoneCobbles.cs" />
+    <Compile Include="../../../core/Tests.Landplan/SheetEdges.cs" Link="SheetEdges.cs" />
     <Compile Include="../../../core/Tests.Islandmaker/SquareFeet.cs" Link="SquareFeet.cs" />
     <Compile Include="../../../unity/Assets/Boat/Scripts/People/Shapes/PeopleShapes.cs" Link="PeopleShapes.cs" />
     <Compile Include="../../../core/PeoplePosed/CityFolkPosed.cs" Link="CityFolkPosed.cs" />
@@ -39,6 +40,7 @@
     <Compile Include="../../../core/Experiments/E1792/Maps.cs" Link="Maps.cs" />
     <Compile Include="../../../core/Experiments/E1280/Mathematics.cs" Link="Mathematics.cs" />
     <Compile Include="../../../unity/Assets/Boat/Scripts/Sea/ShoreField.cs" Link="ShoreField.cs" />
+    <Compile Include="../../../unity/Assets/Boat/Scripts/Land/Raising/ShoreKept.cs" Link="ShoreKept.cs" />
     <Compile Include="../../../unity/Assets/Boat/Scripts/Sea/Surf.cs" Link="Surf.cs" />
     <ProjectReference Include="../../../core/World/World.csproj" />
   </ItemGroup>

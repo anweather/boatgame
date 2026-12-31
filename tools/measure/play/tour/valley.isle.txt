@@ -1,0 +1,11 @@
+fair
+round 8
+hour 10
+river 5
+place valley-low-sun
+hour 18.1
+river 3
+place valley-night
+hour 21.5
+river 3
+say done

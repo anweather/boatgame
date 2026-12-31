@@ -51,7 +51,10 @@ public sealed class AboardShown : VillagePeople
 
     protected override IEnumerable<PersonAct> Acts => AboardCost.Acts();
 
-    protected override List<CrowdLevel> LevelsOf(IReadOnlyList<float> far) => AboardCost.Levels(far);
+    protected override List<CrowdLevel> LevelsOf(IReadOnlyList<float> far) => AboardCost.Levels(far, byDistance, whole);
+
+    readonly CrowdLevels byDistance = new();
+    readonly List<int> whole = new();
 
     protected override LiveVillage Living(int seed, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, System.Func<Vector2, string> names, HomeStormDue due)
     {
@@ -164,7 +167,7 @@ public sealed class AboardShown : VillagePeople
         if (way != null && way.Length > 0) AboardHeard.Plank(told, way[way.Length - 1], ship.World(AboardAlive.Head(Now.Ground.gangwaySide)), from, world, heard);
         HeardHere.Play(heard, Vector3.zero, ear);
         AboardHeard.Asleep(told, from, world, heard);
-        if (CityBoats.Ship is { } hers && hers.Anchor != null && hers.Anchor.Holding) AboardHeard.Cable(AboardHeard.Bow, hers.Body.linearVelocity.magnitude, from, world, heard);
+        if (OwnRafts.TheShip is { } hers && hers.Anchor != null && hers.Anchor.Holding) AboardHeard.Cable(AboardHeard.Bow, hers.Body.linearVelocity.magnitude, from, world, heard);
         foreach (var h in heard)
         {
             var there = h;

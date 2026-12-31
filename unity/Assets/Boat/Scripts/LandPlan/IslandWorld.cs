@@ -120,6 +120,8 @@ public sealed class IslandWorld
         set => Volatile.Write(ref valleyGround, value);
     }
 
+    public System.Func<IslandPlan, PlantedIsland> ValleyPlanted { get; set; }
+
     public void ReadsTheValley(Task reading) => valleyRead = reading;
 
     public IMadeGround NearIsleGround
@@ -148,6 +150,14 @@ public sealed class IslandWorld
 
     public Vector2 Focus { get; set; }
 
+    public Vector2 Going { get; set; }
+
+    public float Unmade { get; set; } = float.MaxValue;
+
+    public const int ThreadsForTwo = 6;
+
+    public static bool ForTwo => LowWork.Threads.Count >= ThreadsForTwo;
+
     public float FocusHeight { get; set; }
 
     public int FocusSeed
@@ -170,7 +180,10 @@ public sealed class IslandWorld
 
     public void MakingBegins() => Interlocked.Increment(ref making);
 
-    public void MakingEnds() => Interlocked.Decrement(ref making);
+    public void MakingEnds()
+    {
+        if (Interlocked.Decrement(ref making) == 0) CliffHold.LetRestingGo();
+    }
 
     public int SeedsHeld
     {
@@ -234,7 +247,9 @@ public sealed class IslandWorld
         lock (keptLock)
         {
             var k = KeptFor(worldSeed);
-            if (k.valley?.made != ground) k.valley = IslandPlan.MakeValley(worldSeed, ground);
+            if (k.valley?.made == ground) return k.valley;
+            k.valley = IslandPlan.MakeValley(worldSeed, ground);
+            k.valley.planted = ValleyPlanted?.Invoke(k.valley);
             return k.valley;
         }
     }
@@ -385,6 +400,21 @@ public sealed class IslandWorld
         if (CapsIsleGround != null) avoid.Add(new Vector3(IslandPlan.CapsIsleCentre.x, IslandPlan.CapsIsleCentre.y, IslandPlan.CapsIsleHalf));
         if (Volatile.Read(ref town) is { } stood) avoid.Add(new Vector3(stood.spot.centre.x, stood.spot.centre.y, stood.spot.Half));
         return avoid;
+    }
+
+    public List<Vector3> KeptAtSea(int worldSeed)
+    {
+        var all = HandMade(worldSeed);
+        if (SpiresFrom is { } of) all.AddRange(of.Circles(worldSeed));
+        foreach (var other in Volatile.Read(ref besides)) all.AddRange(other.Circles(worldSeed));
+        return all;
+    }
+
+    public List<Vector3> Stood(int worldSeed)
+    {
+        var all = HandMade(worldSeed);
+        foreach (var p in Spires(worldSeed)) all.Add(new Vector3(p.centre.x, p.centre.y, p.half));
+        return all;
     }
 
     public IslandPlan For(int worldSeed, int i, int j)

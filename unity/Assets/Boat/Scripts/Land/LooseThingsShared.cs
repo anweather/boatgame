@@ -178,13 +178,14 @@ public partial class LooseThings
 
     static ILandBoat AboardOf(LooseSaved s, ILandBoat raft, System.Func<string, ILandBoat> boatOf) => string.IsNullOrEmpty(s.boat) ? raft : boatOf?.Invoke(s.boat);
 
-    public void Load(List<LooseSaved> saved, List<FlaxPull> pulls, ILandBoat raft, bool torchesSaved = true, bool mouldsSaved = true, bool timberSaved = true, System.Func<string, ILandBoat> boatOf = null, bool polesSaved = true)
+    public void Load(List<LooseSaved> saved, List<FlaxPull> pulls, ILandBoat raft, bool torchesSaved = true, bool mouldsSaved = true, bool timberSaved = true, System.Func<string, ILandBoat> boatOf = null, bool polesSaved = true, bool lampSaved = true, bool madeOnOlderLand = false)
     {
         if (!Keeper) return;
         hauling = null;
+        fromOlderLand.Clear();
         bool marksSaved = saved != null && saved.Exists(s => s.kind is (int)LooseKind.MarkPole or (int)LooseKind.MarkStone);
         for (int i = All.Count - 1; i >= 0; i--)
-            if (All[i] != null && (All[i].OneHanded || (All[i].IsTimber && timberSaved)) && (torchesSaved || !All[i].IsTorch) && (mouldsSaved || !All[i].IsMould) && (polesSaved || !All[i].IsPole) && (marksSaved || !All[i].IsMark)) Remove(All[i]);
+            if (All[i] != null && (All[i].OneHanded || (All[i].IsTimber && timberSaved)) && (torchesSaved || !All[i].IsTorch) && (mouldsSaved || !All[i].IsMould) && (polesSaved || !All[i].IsPole) && (marksSaved || !All[i].IsMark) && (lampSaved || !All[i].IsLamp)) Remove(All[i]);
         if (timberSaved) landed.Clear();
         Flax.Pulls.Clear();
         if (pulls != null) Flax.Pulls.AddRange(pulls);
@@ -211,6 +212,7 @@ public partial class LooseThings
             else if (s.state == (int)LooseState.Hung && kind == LooseKind.Flax) Hang(x, s.slot);
             else if (s.state == (int)LooseState.Free && !s.moved) PlaceStill(x, s.at, s.turn);
             else DropAt(x, s.at, s.turn, Vector3.zero);
+            if (madeOnOlderLand && s.state is (int)LooseState.Free or (int)LooseState.Stood) fromOlderLand.Add(x);
         }
     }
 }

@@ -16,7 +16,9 @@ void StandInClip(float2 pixel, float2 band)
 #endif
 }
 
+#ifndef BOAT_PLANTS_TOGETHER
 float4 _StandInLine;
+#endif
 
 float2 StandInBand(float4x4 place)
 {

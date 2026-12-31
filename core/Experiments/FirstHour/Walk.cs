@@ -12,11 +12,14 @@ public readonly record struct Moment(double played, float hour, Kind kind, strin
 
 public sealed partial class Walk
 {
-    public const float Afoot = 3.2f, Laden = 0.65f, Tick = 0.5f, Hour = 3600f, Beside = 1.6f;
+    public const float Afoot = 3.2f, Laden = 0.65f, Tick = 0.5f, Beside = 1.6f;
+
+    public static float Hour = 3600f;
 
     public readonly int seed, players;
     public readonly bool mended;
     public bool sits, sleeps, waits;
+    readonly EveningKind? evening;
     public readonly List<Moment> book = new();
     public readonly List<(double played, float hour, int near, int village, float sun)> minutes = new();
     readonly HashSet<string> met = new(StringComparer.Ordinal);
@@ -48,17 +51,11 @@ public sealed partial class Walk
         return p;
     }
 
-    public static string Repository()
+    public Walk(int seed, int players, bool sits, bool waits, bool mended, EveningKind? evening = null)
     {
-        var d = new DirectoryInfo(AppContext.BaseDirectory);
-        while (!Directory.Exists(Path.Combine(d.FullName, "unity", "Assets", "Boat", "People"))) d = d.Parent;
-        return d.FullName;
-    }
-
-    public Walk(int seed, int players, bool sits, bool waits, bool mended)
-    {
+        this.evening = evening;
         (this.seed, this.players, this.sits, this.sleeps, this.waits, this.mended) = (seed, players, sits, sits, waits, mended);
-        string people = Path.Combine(Repository(), "unity", "Assets", "Boat", "People");
+        string people = Path.Combine(Evenings.Repository(), "unity", "Assets", "Boat", "People");
         rows = new PeopleRows(File.ReadAllText(Path.Combine(people, "people.txt")), File.ReadAllText(Path.Combine(people, "parts.txt")));
         frames = PersonFrame.Read(File.ReadAllText(Path.Combine(people, "bodies.txt")));
         var moves = new PersonMoves();
@@ -107,6 +104,7 @@ public sealed partial class Walk
             Sun();
             asks?.Advance(world);
             if (ashoreAtHome) Lives();
+            if (ashoreAtHome) Night();
             if (played < nextMinute) continue;
             nextMinute = (Math.Floor(played / 60.0) + 1.0) * 60.0;
             minutes.Add((played, SkyHour, ashoreAtHome ? About(20f) : 0, ashoreAtHome ? About(110f) : 0, SunHigh));
@@ -140,16 +138,21 @@ public sealed partial class Walk
         if (alive != null && alive.day == day) return;
         var middle = World.Of(plan.site.middle);
         crowd ??= HomeVillageAlive.Crowd(Town(), plan);
-        var sky = TalkTowns.SkyOf(seed, middle, day, TalkSettings.Default, pace);
+        var sky = Skies(seed, middle, day, pace);
         alive = HomeVillageAlive.Of(plan, crowd, rows, frames, day, sky, firstLanding: mended);
-        VillageDay.Lay(alive, VillageSky.Of(seed, middle, day, TalkSettings.Default, pace), null);
+        VillageDay.Lay(alive, Showers(seed, middle, day, pace), null);
         alive.NightLaid();
         talking = new VillageTalking(alive, acting, spoken, who => asks?.hands.Of(who));
         round = talking.round;
         round.saysHowTimePasses = mended;
+        if (evening is { } kind) Beasts(kind);
     }
 
     static CityCrowd crowd;
+
+    public static Func<int, Vector2, int, PaceSettings, DaySky> Skies = (world, middle, day, pace) => TalkTowns.SkyOf(world, middle, day, TalkSettings.Default, pace);
+
+    public static Func<int, Vector2, int, PaceSettings, VillageSky> Showers = (world, middle, day, pace) => VillageSky.Of(world, middle, day, TalkSettings.Default, pace);
 
     TalkTown Town()
     {
@@ -172,6 +175,10 @@ public sealed partial class Walk
         return many;
     }
 
+    readonly HashSet<int> heardOf = new();
+    public readonly HashSet<string> worthTelling = new(StringComparer.Ordinal);
+    int holds;
+
     readonly Queue<string> wordsHeard = new();
 
     void Lives()
@@ -179,7 +186,7 @@ public sealed partial class Walk
         Village();
         if (world < nextTalk) return;
         nextTalk = world + 0.2;
-        var hearers = new List<Hearer> { new() { id = 0, at = at, facing = looks, waving = hand } };
+        var hearers = new List<Hearer> { new() { id = 0, at = at, facing = looks, waving = hand, holds = holds } };
         if (players > 1) hearers.Add(new Hearer { id = 1, at = at + new Vector2(looks.y, -looks.x) * Beside, facing = looks });
         round.lacks = mended ? FirstHour.AtTheDock(!masted, CrewLacks.Wood, false) : CrewLacks.Wood;
         foreach (var s in talking.Decide(world, Seconds, hearers))
@@ -191,10 +198,12 @@ public sealed partial class Walk
             string name = alive.Folk.people[s.person].name;
             wordsHeard.Enqueue(line.words);
             toldAWay |= line.kind == TalkKind.Shore;
+            if (line.kind == TalkKind.Shore) heardOf.Add(line.about);
             toldOfTheMast |= line.kind == TalkKind.First && mended && !spoken.Has(FirstHour.ToldToSit) && !spoken.Has(FirstHour.ToldOfTheNight);
             sits |= spoken.Has(FirstHour.ToldToSit);
             if (spoken.Has(FirstHour.ToldOfTheNight)) sleeps = waits = true;
-            Meets(Kind.Told, $"{name}: \"{line.words}\"");
+            if (line.kind is TalkKind.Shore or TalkKind.Wonders or TalkKind.Settles or TalkKind.Knows or TalkKind.First) worthTelling.Add($"{name}: \"{line.words}\"");
+            Meets(line.kind is TalkKind.Wonders or TalkKind.Settles or TalkKind.Knows ? Kind.Friend : Kind.Told, $"{name}: \"{line.words}\"");
         }
     }
 

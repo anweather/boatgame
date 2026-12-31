@@ -33,13 +33,20 @@ public sealed partial class RocksStep : RaisingStep
         new(VertexAttribute.TexCoord3, VertexAttributeFormat.Float32, 4),
     };
 
-    public const int SquaresAFrame = 8;
+    public const int SquaresAhead = 8;
 
     static Corner[] Corners(Level of)
     {
         var made = new Corner[of.verts.Length];
         for (int k = 0; k < made.Length; k++) made[k] = new Corner { position = of.verts[k], normal = of.normals[k], color = of.colors[k], look = of.looks != null ? of.looks[k] : default, lichen = of.lichens[k] };
         return made;
+    }
+
+    static Corner[][] FarCorners(Cut piece)
+    {
+        var far = new Corner[piece.levels.Count][];
+        for (int l = OwnShapes; l < far.Length; l++) far[l] = Corners(piece.levels[l]);
+        return far;
     }
 
     public override IEnumerable RaiseInParts(RaisedIsland island)
@@ -49,27 +56,39 @@ public sealed partial class RocksStep : RaisingStep
         if (rocks.rocks.Count == 0) yield break;
         var material = island.owner.material;
         g.cut ??= CutOf(rocks);
-        g.mesh = RaisedIsland.MakeMesh("Rocks", rocks.verts, rocks.normals, rocks.colors, rocks.tris, rocks.looks, null, rocks.lichens);
+        var turn = InParts.Turn();
+        g.mesh = new Mesh { name = "Rocks, solid", indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
+        g.mesh.SetVertices(rocks.verts);
+        foreach (var _ in InParts.Indexed(g.mesh, rocks.tris, new Bounds(Vector3.zero, Vector3.one * (4f * island.plan.half)), turn)) yield return null;
         g.part = new GameObject("Rocks") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
         g.part.transform.SetParent(island.root.transform, false);
         var shown = island.Of<LandShownStep.Made>();
         g.joined = new JoinedDrawn<Corner>(JoinedSquare, Layout);
-        var ahead = new MadeAhead<Cut>(g.cut.Count, SquaresAFrame, k => Levelled(g.cut[k], rocks));
+        var cuts = g.cut;
+        var ahead = new MadeAhead<(Cut piece, Corner[][] far)>(cuts.Count, SquaresAhead, k =>
+        {
+            var piece = WithLevels(cuts[k], rocks);
+            return (piece, FarCorners(piece));
+        });
         while (!ahead.Done)
         {
-            if (g.near.Count % SquaresAFrame == 0) yield return null;
+            if (turn.Spent)
+            {
+                yield return null;
+                turn.Again();
+            }
             while (!ahead.Ready) yield return null;
-            var piece = ahead.Take();
-            var meshes = new Mesh[Mathf.Min(OwnShapes, piece.levels.Count)];
-            var pieces = new int[piece.levels.Count];
+            var (cut, farther) = ahead.Take();
+            var meshes = new Mesh[Mathf.Min(OwnShapes, cut.levels.Count)];
+            var pieces = new int[cut.levels.Count];
             for (int l = 0; l < pieces.Length; l++)
             {
-                var level = piece.levels[l];
+                var level = cut.levels[l];
                 pieces[l] = -1;
                 if (level.tris.Length == 0) continue;
                 if (l >= meshes.Length)
                 {
-                    pieces[l] = g.joined.Add(piece.square.lo, piece.square.hi, Corners(level), level.tris);
+                    pieces[l] = g.joined.Add(cut.square.lo, cut.square.hi, farther[l], level.tris);
                     continue;
                 }
                 meshes[l] = RaisedIsland.MakeMesh("Rocks", level.verts, level.normals, level.colors, level.tris, level.looks, null, level.lichens);
@@ -78,14 +97,17 @@ public sealed partial class RocksStep : RaisingStep
             var near = RaisedIsland.Part(g.part.transform, "Rocks " + (g.near.Count + 1), meshes[0], material);
             g.near.Add(near);
             island.near.Add(near);
-            shown.Add(piece.square, near, meshes, g.joined, pieces);
-            piece.square.levels.Clear();
-            piece.levels.Clear();
+            shown.Add(cut.square, near, meshes, g.joined, pieces);
+            cut.square.levels.Clear();
+            cut.levels.Clear();
         }
         foreach (var part in g.joined.Raise(g.part.transform, "Rocks, joined", material))
         {
-            g.near.Add(part);
-            island.near.Add(part);
+            if (part != null)
+            {
+                g.near.Add(part);
+                island.near.Add(part);
+            }
             yield return null;
         }
         if (rocks.farVerts.Length > 0)

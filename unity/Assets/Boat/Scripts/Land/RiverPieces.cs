@@ -43,7 +43,8 @@ public static class RiverPieces
             return lot;
         }
         foreach (var s in of.stones) At(s.at.x, s.at.z).stones.Add(s);
-        foreach (var wall in of.land.walls) At(wall.line[wall.line.Count / 2].x, wall.line[wall.line.Count / 2].y).walls.Add(wall);
+        foreach (var wall in of.land.walls)
+            if (!wall.inTheCliffs) At(wall.line[wall.line.Count / 2].x, wall.line[wall.line.Count / 2].y).walls.Add(wall);
         foreach (var face in of.banks.faces)
             for (int k = 0; k + 1 < face.Count; k += RiverBankShape.Columns)
             {
@@ -68,7 +69,7 @@ public static class RiverPieces
             int cut = level == 0 ? wide > 0.75f ? 2 : 1 : level == 1 && wide > 1f ? 1 : 0;
             RiverStoneShape.Into(piece, s, cut, of.rock);
         }
-        foreach (var wall in lot.walls) RiverStoneShape.Into(piece, wall, of.rock, level);
+        foreach (var wall in lot.walls) RiverWallShape.Into(piece, wall, of.rock, level);
         foreach (var (face, first, last) in lot.faces) RiverBankShape.Into(piece, face, first, last, level, of.land.seed + RiverBanks.FaceSeed);
         foreach (var s in lot.turves)
             if (level < 2) RiverBankShape.Turf(piece, s, level == 0 ? 2 : 1);

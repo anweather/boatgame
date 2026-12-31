@@ -68,12 +68,34 @@ public sealed class CliffChunks : RockChunks
 {
     public static readonly float[] DrawnWithin = { float.MaxValue, 420f, 130f, 34f };
     public static readonly float[] DrawnTill = { float.MaxValue, 470f, 155f, 44f };
-    public static readonly float[] WornWithin = { float.MaxValue, 240f, 64f, 24f };
-    public static readonly float[] WornTill = { float.MaxValue, 275f, 77f, 31f };
+    public static readonly float[] WornWithin = { float.MaxValue, 240f, 64f, 20f };
+    public static readonly float[] WornTill = { float.MaxValue, 275f, 77f, 26f };
     public const float ColumnsFinest = 24f, ColumnsTill = 31f;
 
     readonly bool columns;
     public readonly bool worn;
+
+    public CliffChunks(BrokenCliffs of, int[] told)
+    {
+        columns = of.Columned;
+        for (int level = 0, from = 0; level < CliffKey.Levels; from += 1 + 3 * told[from], level++)
+        {
+            var keys = new CliffKey[told[from]];
+            for (int k = 0; k < keys.Length; k++) keys[k] = new CliffKey(level, told[from + 1 + 3 * k], told[from + 2 + 3 * k], told[from + 3 + 3 * k]);
+            List(level, keys);
+        }
+    }
+
+    public int[] Told()
+    {
+        var all = new List<int>();
+        for (int level = 0; level < CliffKey.Levels; level++)
+        {
+            all.Add(At(level).Count);
+            foreach (var key in At(level)) all.AddRange(new[] { key.x, key.y, key.z });
+        }
+        return all.ToArray();
+    }
 
     public CliffChunks(BrokenCliffs of)
     {

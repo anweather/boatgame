@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The last boat</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+html, body { margin: 0; height: 100%; background: #05080f; color: #e9e2d2; font: 15px/1.4 system-ui, sans-serif; overflow: hidden; }
+canvas { display: block; touch-action: none; }
+#view { width: 100vw; height: 100vh; cursor: grab; }
+#side { position: fixed; right: 14px; top: 14px; width: 270px; display: flex; flex-direction: column; gap: 10px; }
+figure { margin: 0; background: #0b1220; border: 1px solid #33405a; border-radius: 8px; overflow: hidden; }
+figcaption { padding: 5px 9px; font-size: 13px; color: #b9b6ac; }
+#eyes { width: 270px; height: 92px; }
+#map { width: 270px; height: 330px; cursor: pointer; }
+#bar { position: fixed; left: 14px; bottom: 14px; right: 14px; display: flex; flex-wrap: wrap; gap: 7px; align-items: center; pointer-events: none; }
+#bar > * { pointer-events: auto; }
+button { font: inherit; color: #efe7d4; background: #1a2436; border: 1px solid #45536f; border-radius: 7px; padding: 7px 11px; cursor: pointer; }
+button:hover, button:focus-visible { background: #28354d; outline: none; border-color: #d59b4d; }
+button[aria-pressed=true] { border-color: #e7a950; color: #ffd796; }
+#go { display: none; }
+#told { position: fixed; left: 14px; top: 12px; margin: 0; max-width: 460px; text-shadow: 0 1px 3px #000; }
+#told b { font-weight: 600; }
+#foot { margin: 2px 0 0; padding: 3px 9px; border-radius: 6px; background: rgba(8, 12, 22, .62); font-size: 12.5px; color: #ddd8c8; }
+@media (max-width: 760px) { #side { width: 170px; top: 92px; right: 8px; } #eyes { width: 170px; height: 60px; } #map { width: 170px; height: 208px; } figcaption { font-size: 11px; } #told { font-size: 13px; right: 14px; } button { padding: 6px 8px; font-size: 13px; } #go { display: inline-block; } }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<p id="told"><b>He is out there and cannot find the gap in the reef.</b> Set one lamp behind the other, higher, so that they stand in line for him through the dark place in the white water.</p>
+<div id="side">
+<figure id="mapped"><canvas id="map"></canvas><figcaption>From above: drag a lamp</figcaption></figure>
+<figure id="eyed"><canvas id="eyes"></canvas><figcaption>The lamps as he sees them</figcaption></figure>
+</div>
+<div id="bar">
+<button id="lamp">Take up the lamp (E)</button><button id="go">Walk</button>
+<button data-place="low">By her lamp</button><button data-place="up">Up the slope</button><button data-place="wade">In the shallows</button>
+<button id="shows">She shows him a second</button>
+<button data-world="0">Shore 1</button><button data-world="1">Shore 2</button><button data-world="2">Shore 3</button>
+<button id="again">Begin again</button><button id="sound" aria-pressed="false">Sound</button><button id="help" aria-pressed="true">Map and his eyes</button>
+<p id="foot">W A S D to walk, Shift to run, drag to look, E to take up or stand down a lamp. The last boat, second round, 30 December 2026, with the palms in his way: the game's own rule, a stand-in's picture.</p>
+</div>
+<script type="module">
+/*rules*/
+/*shores*/
+/*play*/
+</script>
+</body>
+</html>

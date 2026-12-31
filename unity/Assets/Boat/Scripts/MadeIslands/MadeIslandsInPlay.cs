@@ -15,6 +15,7 @@ public static class MadeIslandsInPlay
         main = Thread.CurrentThread.ManagedThreadId;
         On = MadeIslandsSwitch.On(CommandLine.Given, Settings.MadeIslandsKept);
         MadeIslands.Making = null;
+        MadeIslands.SaysFailed = Debug.LogException;
         if (On)
         {
             MadeIslands.Use(true);

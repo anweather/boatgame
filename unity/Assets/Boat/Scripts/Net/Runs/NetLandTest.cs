@@ -51,7 +51,7 @@ public class NetLandTest : NetRun
     void Host(double t, Sailor s, LooseThings things, Village village)
     {
         var raft = Raft();
-        if (step == 0 && Islands.Instance != null && Islands.Instance.Ready)
+        if (step == 0 && GroundHere.Now != null && GroundHere.Now.Ready)
         {
             var sail = things.MakeNew(LooseKind.WovenSail, Beach(village, 4f), Quaternion.Euler(0f, 30f, 0f));
             things.DropAt(sail, sail.transform.position, sail.transform.rotation, Vector3.zero);
@@ -79,7 +79,7 @@ public class NetLandTest : NetRun
         if (step == 20 && t > 32.0)
         {
             var home = IslandPlan.Home(village.seed);
-            Debug.Log("NET LAND 6 km off: the village's island " + (Islands.Instance != null && Islands.Instance.PlanAt(home.centre) != null ? "still built" : "dropped"));
+            Debug.Log("NET LAND 6 km off: the village's island " + (GroundHere.Now != null && GroundHere.Now.PlanAt(home.centre) != null ? "still built" : "dropped"));
             Note("6km", village);
             step = 21;
             return;
@@ -124,7 +124,7 @@ public class NetLandTest : NetRun
             step = 6;
             return;
         }
-        if (step == 6 && t > 78.0 && Islands.Instance != null && Islands.Instance.Ready)
+        if (step == 6 && t > 78.0 && GroundHere.Now != null && GroundHere.Now.Ready)
         {
             stepAt = t;
             step = 7;

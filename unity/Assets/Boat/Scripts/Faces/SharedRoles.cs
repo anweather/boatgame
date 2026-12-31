@@ -15,6 +15,4 @@ public static class SharedRoles
 public sealed class BetweenHeard
 {
     public System.Action<int, float[]> heard;
-    public System.Func<string> text;
-    public string loaded;
 }

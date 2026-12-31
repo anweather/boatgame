@@ -5,7 +5,7 @@ public static class CloudSea
 {
     public const string Flag = "-cloud-sea";
 
-    public static float Strength = Asked(CommandLine.Given);
+    public static readonly float Strength = Asked(CommandLine.Given);
 
     public const float CeilingLeast = 0.5f, HeldFromAbove = 0.33f, BlendFromAbove = 0.06f, StruckBlend = 0.8f;
 

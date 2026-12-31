@@ -8,6 +8,9 @@ public sealed class OneSpeaks
     TalkShown.Spoken said;
     System.Func<float, Vector3> mouth;
     WordsShown words;
+    float at;
+    System.Func<int, Vector3?> mouthNow;
+    readonly System.Collections.Generic.List<(TalkShown.Spoken said, float shown)> told = new();
 
     public void Says(TalkLine line, PersonRow row, float t, System.Func<float, Vector3> mouth)
     {
@@ -31,7 +34,10 @@ public sealed class OneSpeaks
         words ??= new WordsShown(letters);
         var eyes = Camera.main.transform;
         bool near = (mouth(t) - eyes.position).magnitude < ReadWithin;
-        words.Draw(near ? new[] { (said, shown) } : System.Array.Empty<(TalkShown.Spoken, float)>(), t, _ => mouth(t), eyes.position, eyes.forward);
+        told.Clear();
+        if (near) told.Add((said, shown));
+        at = t;
+        words.Draw(told, t, mouthNow ??= _ => mouth(at), eyes.position, eyes.forward);
     }
 
     public void Dispose()

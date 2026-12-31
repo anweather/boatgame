@@ -1,0 +1,197 @@
+# world 1, two, mended, with the hens
+  0.0 06:20 Sees    the waking island: a palm overhead, a crab, a thread of smoke over the water, the frame of a raft with gaps in it
+  0.2 06:24 Sees    the waking island: the wreck on the bar and its rag of sail
+  1.0 07:11 Does    the waking island: a log in the arms, and the gap it goes into
+  2.8 09:55 Does    the waking island: the mast stepped: a raft with a sail
+  3.0 10:14 Sees    the waking island: somebody's old camp: a cold fire, 47 days cut in a palm, a lamp on a stick
+  3.5 10:59 Given   the waking island: the camp's lamp
+  4.7 12:13 Does    the first crossing: under way: the steering oar, the sheet, the smoke ahead
+  5.9 13:59 Sees    the first crossing: huts and people under the smoke, a storm far off on the horizon
+  6.8 15:26 Sees    the first crossing: a small gust runs past: dark water, the light dips
+  7.4 16:20 Sees    the first crossing: the squall: dark water from behind, the mast creaks and goes
+  7.7 16:51 Does    the first crossing: rowing in, side by side
+  8.3 17:29 Does    the first crossing: crossed: 662 m at 3.4 m/s, rowed at 2.6
+  8.3 17:29 Does    home: ashore: 2 awake within 20 m, 8 in the village
+  8.3 17:29 Sees    home: the dock, a village on stilts, people
+  8.3 17:29 Told    home: Rar: "Mast gone, mast gone! But there is a new one in the sand, there, where the dock begins."
+  8.4 17:31 Told    home: Niloth: "Morning. Slowly."
+  8.5 17:33 Told    home: Niloth: "Two hands left of where your shadow points at noon. You will see dark birds going home low, one behind the other."
+  8.5 17:34 Told    home: Rar: "Go well! I will sing you out."
+  8.6 17:36 Told    home: Niloth: "Slowly is fine, but sit down, all of you. Then the sea goes by like a nap."
+  8.7 17:38 Told    home: Niloth: "Which fish?"
+  8.7 17:39 Told    home: Niloth: "Something sour."
+  8.8 17:40 Told    home: Niloth: "There. The young fishers' house."
+  9.0 17:46 Told    home: Niloth: "Go well. Upwind, please."
+  9.0 17:46 Told    home: Rar: "The fire. Everyone comes."
+  9.1 17:49 Sees    home: a new mast in the sand by the dock
+  9.9 18:06 Does    home: the new mast stepped: she sails again
+ 10.0 18:10 Sees    home: the board with its tokens
+ 10.5 18:21 Does    home: a job from the board: coconuts
+ 10.5 18:23 Told    home: Sukir: "A torch, I want to see what I did, within a day. Four bronze."
+ 10.7 18:26 Told    home: Sano: "A torch, I count them in at dusk, within a day. Four bronze."
+ 11.3 18:57 Told    home: Kas: "A torch, something moved up there, within a day. Four bronze."
+ 11.4 19:02 Sees    home: the hens' pole creaks and slips at one end
+ 11.4 19:08 Sees    home: three hens fly squawking out of the dark, past their legs
+ 11.4 19:08 Again   home: three hens fly squawking out of the dark, past their legs
+ 11.4 19:08 Again   home: three hens fly squawking out of the dark, past their legs
+ 11.6 19:26 Told    home: Nek: "Two hands left of where your shadow points at noon. You will see dark birds going home low, one behind the other."
+ 12.5 20:50 Told    home: Riramu: "Out at night, how brave. We lie down by the fire, and then it is morning."
+ 12.7 21:10 Friend  home:  hen 2 takes fright, and somebody laughs
+ 12.9 21:23 Given   home: the first coins
+ 12.9 21:23 Given   home: a woven mat for the raft
+ 12.9 21:23 Again   home: the board with its tokens
+ 12.9 21:23 Does    home: off after the hens, with a lamp
+ 13.0 21:32 Does    home:  hen 2 in somebody's arms, and no lamp near her
+ 13.1 21:42 Given   home:  hen 2 up on the pole, home
+ 13.3 22:04 Friend  home:  hen 1 takes fright, and somebody laughs
+ 13.6 22:26 Again   home:  hen 1 takes fright, and somebody laughs
+ 13.6 22:33 Told    home: Kas: "Sleep."
+ 13.7 22:38 Again   home:  hen 1 takes fright, and somebody laughs
+ 13.9 22:56 Again   home:  hen 1 takes fright, and somebody laughs
+ 14.0 23:10 Again   home:  hen 1 takes fright, and somebody laughs
+ 14.2 23:25 Does    home:  hen 1 in somebody's arms, and no lamp near her
+ 14.5 23:53 Given   home:  hen 1 up on the pole, home
+ 15.0 00:39 Does    home:  hen 3 in somebody's arms, and no lamp near her
+ 15.2 00:58 Given   home:  hen 3 up on the pole, home
+ 15.2 00:58 Friend  home: all three on their pole
+ 15.2 00:58 Friend  home: the hens took 2.3 min, 3 by hand, 6 frights
+ 15.5 01:22 Again   home: the board with its tokens
+ 15.6 01:38 Waits   home: everybody lies down till it is light
+ 16.2 05:30 Sees    home: a new day
+ 16.4 05:35 Again   home: the board with its tokens
+ 16.6 05:41 Does    home: a job over the water: 1 parcel, 8 flax
+ 16.6 05:41 Given   home: a parcel for somebody on another island
+ 16.6 05:41 Waits   home: it lies 7.4 km off at 334 degrees; that is the way they were told
+ 17.8 06:09 Does    at sea: out on the open sea
+ 17.8 06:09 Does    at sea: 7.4 km: 45 min on one's feet, 9 if everybody sits
+ 21.4 04:55 Sees    at sea: the other island comes up
+ 22.3 08:44 Sees    at sea: half way: gulls over a shoal
+ 28.3 14:54 Sees    the near village: another village: somebody walks down to the landing
+ 29.5 16:45 Friend  the near village: the parcel in the hands of whoever it is for
+ 29.9 17:21 Sees    the near village: their board, their stall
+ 30.0 17:23 Given   the near village: a parcel for somebody at home
+ 30.0 17:23 Does    the near village: gathering flax
+ 33.9 20:05 Again   at sea: out on the open sea
+ 33.9 20:05 Does    at sea: 7.4 km: 47 min on one's feet, 10 if everybody sits
+ 37.8 18:20 Sees    at sea: home comes up
+ 43.9 05:39 Given   home: coins again
+ 43.9 05:40 Again   home: coins again
+ 43.9 05:40 Friend  home: a parcel brought home to whoever it is for
+ 43.9 05:40 Again   home: the board with its tokens
+ 43.9 05:41 Again   home: a job from the board: coconuts
+ 44.0 05:43 Told    home: Sano: "Two bundles of flax, he tore it again, within eight days. One silver and six bronze."
+ 46.2 06:36 Again   home: coins again
+ 46.2 06:36 Again   home: the board with its tokens
+ 46.2 06:38 Again   home: a job from the board: coconuts
+ 46.5 06:58 Told    home: Famer: "Two bundles of flax, for the hole beside the hole, within eight days. One silver and six bronze."
+ 48.4 09:58 Again   home: coins again
+ 48.4 09:58 Again   home: the board with its tokens
+ 48.7 10:26 Told    home: Nel: "Taro likes wet feet."
+ 49.0 10:53 Does    home: a job out of somebody's own hand: a torch lit at the fire
+ 49.4 11:30 Told    home: Niloth: "The net dries before it rots."
+ 49.9 12:18 Again   home: coins again
+ 50.2 12:47 Again   home: the board with its tokens
+ 50.3 12:51 Sees    home: the stall and what lies on it
+ 50.4 13:07 Given   home: bought: the woven sail
+ 50.5 13:12 Again   home: the board with its tokens
+ 50.5 13:16 Again   home: the stall and what lies on it
+ 50.7 13:32 Given   home: bought: the cargo rack
+ 50.8 13:37 Again   home: the board with its tokens
+ 51.0 13:58 Does    home: a job over the water: 5 flax
+ 51.0 13:58 Waits   home: it lies 6.0 km off at 89 degrees; they were told of 188 degrees
+ 52.1 15:45 Again   at sea: out on the open sea
+ 52.1 15:45 Does    at sea: 6.0 km: 31 min on one's feet, 9 if everybody sits
+ 54.5 00:18 Again   at sea: the other island comes up
+ 61.6 05:02 Sees    another shore: a shore with nobody on it: jungle
+ 61.6 05:02 Again   another shore: gathering flax
+ 65.2 07:08 Again   at sea: out on the open sea
+ 65.2 07:08 Does    at sea: 6.0 km: 37 min on one's feet, 11 if everybody sits
+ 68.0 18:24 Again   at sea: home comes up
+ 76.6 05:23 Again   home: coins again
+ 76.6 05:23 Again   home: the board with its tokens
+ 76.7 05:29 Waits   home: everybody lies down till it is light
+ 76.8 05:30 Sees    home: a new day
+ 76.9 05:34 Again   home: the board with its tokens
+ 77.2 05:41 Does    home: a job over the water: 8 flax, 1 parcel
+ 77.2 05:41 Again   home: a parcel for somebody on another island
+ 77.2 05:41 Waits   home: it lies 7.4 km off at 334 degrees; they were told of 188 degrees
+ 78.4 06:08 Again   at sea: out on the open sea
+ 78.4 06:08 Does    at sea: 7.4 km: 43 min on one's feet, 8 if everybody sits
+ 81.6 03:34 Again   at sea: the other island comes up
+ 86.5 09:13 Again   the near village: another village: somebody walks down to the landing
+ 87.7 11:04 Again   the near village: the parcel in the hands of whoever it is for
+ 88.1 11:42 Again   the near village: their board, their stall
+ 88.1 11:45 Again   the near village: a parcel for somebody at home
+ 88.1 11:45 Again   the near village: gathering flax
+ 92.1 17:30 Again   at sea: out on the open sea
+ 92.1 17:30 Does    at sea: 7.4 km: 44 min on one's feet, 10 if everybody sits
+ 96.0 13:38 Again   at sea: home comes up
+102.1 20:20 Again   home: coins again
+102.1 20:23 Again   home: coins again
+102.1 20:23 Again   home: a parcel brought home to whoever it is for
+102.1 20:23 Again   home: the board with its tokens
+102.3 20:40 Waits   home: everybody lies down till it is light
+102.3 20:45 Told    home: Riramu: "Home a while."
+102.4 20:59 Told    home: Famer: "Home a while."
+102.4 21:11 Told    home: Riramu: "Straight at where the sun stands at noon. You will see a dark green mountain with its top wet."
+102.4 21:24 Told    home: Famer: "Somebody should go and look."
+103.2 05:30 Sees    home: a new day
+103.4 05:34 Again   home: the board with its tokens
+103.7 05:40 Does    home: a job over the water: 7 flax
+103.7 05:40 Waits   home: it lies 6.0 km off at 89 degrees; they were told of 188 degrees
+104.8 06:07 Again   at sea: out on the open sea
+104.8 06:07 Does    at sea: 6.0 km: 32 min on one's feet, 9 if everybody sits
+107.1 17:09 Again   at sea: the other island comes up
+113.8 19:37 Again   another shore: a shore with nobody on it: jungle
+113.8 19:37 Again   another shore: gathering flax
+116.6 23:58 Waits   another shore: everybody lies down till it is light
+117.3 05:30 Sees    another shore: a new day
+118.3 05:54 Again   at sea: out on the open sea
+118.3 05:54 Does    at sea: 6.0 km: 38 min on one's feet, 11 if everybody sits
+121.0 17:41 Again   at sea: home comes up
+129.4 03:47 Again   home: coins again
+129.4 03:47 Again   home: the board with its tokens
+129.6 04:04 Waits   home: everybody lies down till it is light
+129.9 05:30 Sees    home: a new day
+130.1 05:34 Again   home: the board with its tokens
+130.3 05:40 Again   home: a job over the water: 7 flax
+130.3 05:40 Waits   home: it lies 6.0 km off at 89 degrees; they were told of 188 degrees
+131.5 06:07 Again   at sea: out on the open sea
+131.5 06:07 Does    at sea: 6.0 km: 32 min on one's feet, 9 if everybody sits
+133.8 17:01 Again   at sea: the other island comes up
+140.6 19:05 Again   another shore: a shore with nobody on it: jungle
+140.6 19:05 Again   another shore: gathering flax
+143.4 23:26 Waits   another shore: everybody lies down till it is light
+144.1 05:30 Sees    another shore: a new day
+145.1 05:54 Again   at sea: out on the open sea
+145.1 05:54 Does    at sea: 6.0 km: 41 min on one's feet, 12 if everybody sits
+148.1 18:00 Again   at sea: home comes up
+157.4 06:18 Again   home: coins again
+157.4 06:18 Again   home: the board with its tokens
+157.4 06:18 Does    home: off to a shore somebody knows: the land, 6.3 km
+158.5 07:15 Again   at sea: out on the open sea
+158.5 07:15 Does    at sea: 6.3 km: 38 min on one's feet, 11 if everybody sits
+161.5 20:19 Sees    at sea: the shore they were told of comes up
+163.8 06:16 Sees    at sea: half way: seals on a rock
+170.5 06:22 Sees    a shore somebody knows: ashore on it: jungle
+171.2 06:45 Again   at sea: out on the open sea
+171.2 06:45 Does    at sea: 6.3 km: 31 min on one's feet, 16 if everybody sits
+175.7 18:07 Again   at sea: home comes up
+minutes: 0:06:20/0/0/5 1:07:07/0/0/16 2:08:40/0/0/38 3:10:12/0/0/59 4:11:34/0/0/73 5:12:39/0/0/72 6:14:11/0/0/54 7:15:44/0/0/32 8:17:16/0/0/11 9:17:46/2/14/3 10:18:10/1/22/-2 11:18:35/0/22/-8 12:20:01/0/17/-29 13:21:33/3/6/-51 14:23:06/4/5/-70 15:00:39/0/0/-72 16:03:55/0/0/-30 17:05:50/0/1/-2 18:06:38/0/0/9 19:14:17/0/0/53 20:18:36/0/0/-9 21:02:12/0/0/-54 22:06:34/0/0/8 23:09:49/0/0/54 24:12:39/0/0/72 25:18:09/0/0/-2 26:00:34/0/0/-73 27:06:08/0/0/2 28:12:30/0/0/73 29:15:57/0/0/29 30:17:24/0/0/8 31:17:49/0/0/2 32:18:13/0/0/-3 33:18:43/0/0/-10 34:20:49/0/0/-41 35:04:09/0/0/-27 36:08:03/0/0/30 37:15:24/0/0/37 38:19:19/0/0/-19 39:02:38/0/0/-48 40:06:36/0/0/9 41:13:52/0/0/58 42:18:23/0/0/-6 43:01:06/0/0/-68 44:05:42/4/6/-4 45:06:07/1/8/2 46:06:31/4/9/7 47:07:49/11/23/26 48:09:21/4/24/48 49:10:54/9/24/68 50:12:26/13/22/74 51:13:59/2/20/57 52:15:32/2/13/35 53:18:05/0/0/-1 54:21:41/0/0/-53 55:02:41/0/0/-47 56:06:00/0/0/0 57:09:21/0/0/48 58:14:23/0/0/51 59:17:55/0/0/1 60:21:01/0/0/-44 61:02:04/0/0/-56 62:05:28/0/0/-8 63:05:52/0/0/-2 64:06:16/0/0/4 65:06:52/0/0/13 66:11:17/0/0/72 67:16:19/0/0/24 68:18:25/0/0/-6 69:22:57/0/0/-68 70:03:59/0/0/-29 71:06:20/0/0/5 72:10:35/0/0/64 73:15:37/0/0/34 74:18:14/0/0/-4 75:22:15/0/0/-60 76:03:17/0/0/-39 77:05:36/3/6/-6 78:05:59/2/8/-0 79:10:00/0/0/57 80:17:35/0/0/6 81:22:53/0/0/-68 82:05:49/0/0/-3 83:11:47/0/0/75 84:18:03/0/0/-1 85:00:40/0/0/-72 86:06:17/0/0/4 87:10:02/0/0/57 88:11:35/0/0/74 89:13:07/0/0/68 90:14:40/0/0/48 91:16:12/0/0/26 92:17:29/0/0/7 93:20:53/0/0/-42 94:03:44/0/0/-33 95:07:08/0/0/16 96:13:58/0/0/57 97:18:16/0/0/-4 98:00:10/0/0/-75 99:05:49/0/0/-3 100:10:25/0/0/62 101:17:14/0/0/11 102:20:12/2/16/-32 103:02:49/0/0/-45 104:05:48/0/1/-3 105:06:24/0/0/6 106:11:18/0/0/72 107:16:47/0/0/18 108:18:47/0/0/-11 109:00:15/0/0/-74 110:05:29/0/0/-7 111:07:47/0/0/26 112:13:15/0/0/66 113:17:44/0/0/4 114:19:56/0/0/-28 115:21:29/0/0/-50 116:23:02/0/0/-69 117:02:33/0/0/-49 118:05:47/0/0/-3 119:07:45/0/0/25 120:13:01/0/0/69 121:17:38/0/0/5 122:20:07/0/0/-31 123:01:23/0/0/-64 124:05:43/0/0/-4 125:08:30/0/0/36 126:13:46/0/0/60 127:17:49/0/0/2 128:20:53/0/0/-42 129:02:10/0/0/-54 130:05:32/0/0/-7 131:05:56/0/0/-1 132:07:34/0/0/23 133:12:55/0/0/70 134:17:37/0/0/5 135:20:10/0/0/-31 136:01:30/0/0/-63 137:05:46/0/0/-3 138:08:45/0/0/40 139:14:06/0/0/55 140:17:55/0/0/1 141:19:44/0/0/-25 142:21:16/0/0/-47 143:22:49/0/0/-67 144:04:27/0/0/-22 145:05:51/0/0/-2 146:08:34/0/0/37 147:13:47/0/0/60 148:17:49/0/0/3 149:20:49/0/0/-41 150:02:02/0/0/-56 151:05:53/0/0/-2 152:09:02/0/0/44 153:14:15/0/0/53 154:17:56/0/0/1 155:21:16/0/0/-47 156:02:29/0/0/-50 157:05:59/0/0/-0 158:06:34/0/5/8 159:09:57/0/0/56 160:15:27/0/0/37 161:18:19/0/0/-5 162:22:59/0/0/-69 163:04:28/0/0/-22 164:06:21/0/0/5 165:07:13/0/0/18 166:11:37/0/0/74 167:17:07/0/0/13 168:19:11/0/0/-17 169:00:41/0/0/-72 170:05:36/0/0/-6 171:06:33/0/0/8 172:09:06/0/0/45 173:12:06/0/0/75 174:15:06/0/0/42 175:17:34/0/0/6 176:18:21/0/0/-5 177:20:38/0/0/-38 178:23:38/0/0/-74 179:02:38/0/0/-48 180:05:27/0/0/-8
+GAP 17.8 to 21.4: 3.6 min after "7.4 km: 45 min on one's feet, 9 if everybody sits", till "the other island comes up"
+GAP 22.3 to 28.3: 6.0 min after "half way: gulls over a shoal", till "another village: somebody walks down to the landing"
+GAP 30.0 to 33.9: 3.9 min after "gathering flax", till "7.4 km: 47 min on one's feet, 10 if everybody sits"
+GAP 33.9 to 37.8: 3.9 min after "7.4 km: 47 min on one's feet, 10 if everybody sits", till "home comes up"
+GAP 37.8 to 43.9: 6.1 min after "home comes up", till "coins again"
+GAP 52.1 to 61.6: 9.4 min after "6.0 km: 31 min on one's feet, 9 if everybody sits", till "a shore with nobody on it: jungle"
+GAP 61.6 to 65.2: 3.6 min after "a shore with nobody on it: jungle", till "6.0 km: 37 min on one's feet, 11 if everybody sits"
+GAP 65.2 to 76.8: 11.6 min after "6.0 km: 37 min on one's feet, 11 if everybody sits", till "a new day"
+GAP 78.4 to 92.1: 13.7 min after "7.4 km: 43 min on one's feet, 8 if everybody sits", till "7.4 km: 44 min on one's feet, 10 if everybody sits"
+GAP 92.1 to 102.3: 10.3 min after "7.4 km: 44 min on one's feet, 10 if everybody sits", till "Riramu: "Home a while.""
+GAP 104.8 to 117.3: 12.5 min after "6.0 km: 32 min on one's feet, 9 if everybody sits", till "a new day"
+GAP 118.3 to 129.9: 11.6 min after "6.0 km: 38 min on one's feet, 11 if everybody sits", till "a new day"
+GAP 131.5 to 144.1: 12.6 min after "6.0 km: 32 min on one's feet, 9 if everybody sits", till "a new day"
+GAP 145.1 to 157.4: 12.3 min after "6.0 km: 41 min on one's feet, 12 if everybody sits", till "off to a shore somebody knows: the land, 6.3 km"
+GAP 158.5 to 161.5: 3.0 min after "6.3 km: 38 min on one's feet, 11 if everybody sits", till "the shore they were told of comes up"
+GAP 163.8 to 170.5: 6.8 min after "half way: seals on a rock", till "ashore on it: jungle"
+GAP 171.2 to 180.0: 8.8 min after "6.3 km: 31 min on one's feet, 16 if everybody sits", till "the hour is over"

@@ -14,7 +14,7 @@ public static class HomeGoodGround
     {
         foreach (var h in plan.huts)
         {
-            if (h.kept || Stands(plan.site, h) && (h.form != HomeForm.Shed || OutOfTheWay(plan, h, offAWay))) continue;
+            if (h.kept || Stands(plan.site, h) && HomeLived.Spares(plan, h) && OffTheWalkInHut(plan, h) && (h.form != HomeForm.Shed || OutOfTheWay(plan, h, offAWay))) continue;
             if (Moved(plan, h, offAWay, HomeVillage.FromAHouse, 0f, HomeVillage.FarthestMoved, NoFartherHome)) continue;
             if (Moved(plan, h, offAWay, HomeVillage.CloseToAHouse, 0f, HomeVillage.FarthestMoved, NoFartherHome)) continue;
             if (Moved(plan, h, offAWay, HomeVillage.CloseToAHouse, 0f, HomeVillage.FarthestMoved, FarthestAtAll)) continue;
@@ -34,7 +34,7 @@ public static class HomeGoodGround
             if ((at - plan.site.middle).magnitude > home) continue;
             h.at = at;
             h.doorTo = HomeVillage.DoorTo(plan.site, place, h.index, at);
-            if (DryAllTheWay(plan.site, at) && Stands(plan.site, h, highest) && OutOfTheWay(plan, h, offAWay) && HomeVillage.HasRoom(plan, h, room) && h.Footprint().All(p => FreeOfPaths(plan, p))) return true;
+            if (DryAllTheWay(plan.site, at) && Stands(plan.site, h, highest) && OutOfTheWay(plan, h, offAWay) && HomeLived.Spares(plan, h) && OffTheWalkInHut(plan, h) && HomeVillage.HasRoom(plan, h, room) && h.Footprint().All(p => FreeOfPaths(plan, p))) return true;
         }
         (h.at, h.doorTo) = (was, turned);
         return false;
@@ -68,6 +68,20 @@ public static class HomeGoodGround
         if (h.form == HomeForm.Shed) return high - low <= ShedFall && high <= highest;
         return h.walls == HomeWalls.Woven ? high - low <= StiltFall : high - low <= HomeVillage.PadFrom || Filled(site, h) <= PadFill;
     }
+
+    static bool OffTheWalkInHut(HomeVillagePlan plan, HomeHut h)
+    {
+        var site = plan.site;
+        var kept = plan.huts.Find(o => o.kept);
+        if (kept == null || h.form == HomeForm.Shed || h.walls == HomeWalls.Woven || Falls(site, h) <= HomeVillage.PadFrom) return true;
+        float side = Mathf.Max(h.wide, h.deep) + 2f * HomeVillage.Apron, floor = GroundWorks.Balanced((x, z) => site.height(x, z), h.at, h.Front, side, side), over = floor - site.level - HomeVillageSite.HutFloorUp;
+        if (over <= 0f) return true;
+        var pad = new EarthPad(h.at, side, side, h.doorTo, floor, 1f);
+        float reach = over > GroundWorks.WallFrom ? GroundWorks.WallBack : over / GroundWorks.BankStands;
+        return kept.Footprint().All(p => pad.Outside(p) > reach);
+    }
+
+    static float Falls(HomeVillageSite site, HomeHut h) => h.Footprint().Max(p => site.Ground(p)) - h.Footprint().Min(p => site.Ground(p));
 
     static float Filled(HomeVillageSite site, HomeHut h)
     {

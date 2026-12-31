@@ -227,4 +227,17 @@ public class SentOutTests
             Assert.IsFalse(host.asks.board.Exists(a => a.sends != Ask.Nowhere));
         }
     }
+
+    [Test]
+    public void OpenedAgainFromBeforeTheStormThePayAndTheWaysAreHomesAsTheyWere()
+    {
+        var host = Host();
+        var were = host.sea.Places.Select(p => (p.key, p.at)).ToList();
+        host.sea.MovesBack();
+        host.sea.MovesTo(new Vector2(90000f, 0f));
+        host.sea.MovesTo(new Vector2(90000f, 500f));
+        Assert.AreEqual(1, host.sea.Places.Count());
+        host.sea.MovesBack();
+        CollectionAssert.AreEqual(were, host.sea.Places.Select(p => (p.key, p.at)));
+    }
 }

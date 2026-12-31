@@ -54,6 +54,7 @@ public static class Program
             for (int k = 1; k < run.Count; k++) plan.planted.Add(run[k - 1], run[k], PlantedIsland.TroddenHalf);
         }
         foreach (var step in RaisingStep.ByMake) step.Make(island);
+        MadeWhole.Fill(island);
         var ground = (MadeGround)plan.made;
         var planted = plan.planted;
         string biome = planted.biome;

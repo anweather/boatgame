@@ -1,4 +1,7 @@
-// What lies at a cliff's foot painted (-cliff-feet, CliffStones, BrokenCliffs.Soft): the heap as soil with grass grown over it from its toe, thinning with a soft torn edge into grit and small stones toward the rock, shingle where the sea reaches; and the fallen blocks, the cliff's own stone with worn edges, moss on what is turned from the sun and over their tops, no turf cut off along a flat face. Asks how far up the heap a place lies (0 at the toe, 1 under the rock).
+// What lies at a cliff's foot painted (-cliff-feet, CliffStones, BrokenCliffs.Soft): the heap as soil with grass grown over it from its toe, thinning
+// with a soft torn edge into grit and small stones toward the rock, shingle where the sea reaches; and the fallen blocks, the cliff's own stone with
+// worn edges, moss on what is turned from the sun and over their tops, no turf cut off along a flat face. Asks how far up the heap a place lies (0 at
+// the toe, 1 under the rock).
 #ifndef BOAT_CLIFF_FEET
 #define BOAT_CLIFF_FEET
 
@@ -54,7 +57,8 @@ BrokenRock FeetGroundOf(BrokenRock face, BrokenStone stone, half3 lawn, float3 p
         FeetStones cobble = FeetStonesAt(q / 0.4 + 0.2 * patch, 0.07), pebble = FeetStonesAt(q / 0.13 + 5.0, 0.12);
         float seenCobble = RockSeen(0.4, footprint), seenPebble = RockSeen(0.13, footprint), open = 1.0 - grass;
         float lying = step(1.0 - 0.8 * strewn, cobble.own) * smoothstep(0.75, 0.35, grass);
-        float some = lerp(0.35 * strewn * open, lying * cobble.covers, seenCobble), few = lerp(0.4, pebble.covers * step(0.75 - 0.75 * strewn, pebble.own), seenPebble) * open * saturate(0.35 + strewn);
+        float some = lerp(0.35 * strewn * open, lying * cobble.covers, seenCobble);
+        float few = lerp(0.4, pebble.covers * step(0.75 - 0.75 * strewn, pebble.own), seenPebble) * open * saturate(0.35 + strewn);
         c = lerp(c, worn * (0.7 + 0.55 * pebble.own), few);
         c = lerp(c, worn * (0.72 + 0.6 * frac(cobble.own * 5.1)) * (1.0 + 0.5 * grain), some);
         bump = pebble.leans * (-0.55 * few * seenPebble * (1.0 - some)) - cobble.leans * (0.7 * some * seenCobble);

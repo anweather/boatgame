@@ -1,0 +1,19 @@
+{
+ "brief": 560,
+ "branch": "feature/1794-giant-second",
+ "ready": true,
+ "page": null,
+ "look": ["from-the-sea.jpg", "ashore.jpg", "bird-cliff.jpg"],
+ "wrong": [
+  "nothing was seen or timed in Unity",
+  "the great ropes are solid: off the streets one has to walk round them",
+  "lines, racks and goats are not solid",
+  "on cliff island 4, 17 doors cannot be reached now; the game turns such an island down",
+  "the huts and the quay's bare earth are as they were; goats stand still, no spout, the eye never opens"
+ ],
+ "next": [
+  "one start on the PC with -land-first -life-first -gravel-streams -island-plants: the giant from the sea, its market with the frame, its lamps by night; the bird cliff's road over the brow",
+  "goats alive, the spout at dawn, the eye that opens once a day, the hand-made landing's houses in place of the huts"
+ ],
+ "ask": "May the closed eye be seen from the sea before anybody has said what the island is, or should weed hide it until one is close?"
+}

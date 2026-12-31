@@ -1,0 +1,13 @@
+fair
+isle home -726 192 1549 60 -69
+see home 1549.4 5.2 -68.6 1648.2 5.2 -52.9 60 10.5
+litter home 40
+isle castle-town -12000 12000 192 80 6
+see castle 192 35.2 6 93.6 40.4 23.3 60 12
+wait 10
+litter castle 40
+see sea 5000 4 -9000 5100 3 -9170 60 12
+wait 10
+litter sea 40
+foot
+city 40

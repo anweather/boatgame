@@ -1,0 +1,8 @@
+fair
+round 8
+hour 12
+castle-isle 5
+place castle-isle-after-dark
+hour 21.5
+castle-isle 3
+say done

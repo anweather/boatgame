@@ -41,6 +41,9 @@ Compiled, never seen in Unity.
 
 ## Gotchas
 
+- **The keeper may be kilometres off:** the island a friend throws on is not raised there. `LandBetween` asks its plan, or the thing falls through the hill to the sea.
+- **The dog is sent, not guessed:** the thrower's machine alone says what came to rest (`CameToRest`, then `BeastsDrawn.Fetching` to all).
+
 - A new `LooseKind` needs a row in `LooseWays.Kilos` and its range in `LooseWays.Of` (`WhatItDoesTests` fails without).
 - A bucket's water is `Loose.Full`, saved and told in the torch's column (`LooseThings.MarkOf`).
 

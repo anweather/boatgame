@@ -20,8 +20,8 @@ public struct RiverTrunk
 
 public sealed class RiverThings
 {
-    public const float Square = 48f, Each = 0.8f, Least = 0.2f, NearTo = 46f, MiddleTo = 170f, FarTo = 700f, MiddleLeast = 0.36f, FarLeast = 0.95f, StepEvery = 86f, WoodEvery = 74f, TipLies = 0.2f;
-    public const float Stone = 0f, Wall = 0.25f, Wood = 1f, Earth = 2f;
+    public const float Square = 48f, Each = 0.8f, Least = 0.2f, NearTo = 46f, MiddleTo = 170f, FarTo = 700f, MiddleLeast = 0.36f, FarLeast = 0.95f, StepEvery = 86f, WoodEvery = 74f, TipLies = 0.2f, LipLeast = 0.3f, LipBefore = 3f, LipAfter = 1.2f;
+    public const float Stone = 0f, Wall = 0.25f, Column = 0.45f, Wood = 1f, Earth = 2f;
 
     public readonly List<RiverLies> stones = new();
     public readonly List<RiverTrunk> trunks = new();
@@ -57,10 +57,24 @@ public sealed class RiverThings
     void Put(Vector2 p, float size, int salt, bool stepping = false, float raised = 0f, bool broken = false)
     {
         var here = land.At(p);
+        if (!stepping && OverAFall(p, size)) return;
         float a = U(salt, 1, 1), b = U(salt, 2, 1), sunk = stepping ? 0f : Mathf.Lerp(0.18f, 0.42f, U(salt, 3, 1));
         var wide = new Vector3(size * (1f + 0.35f * a), size * (stepping ? 0.75f : 0.55f + 0.25f * b), size * (0.8f + 0.25f * b));
         float y = stepping ? here.level + raised - wide.y * 0.42f : here.ground + wide.y * (0.5f - sunk);
         stones.Add(new RiverLies { at = new Vector3(p.x, y, p.y), size = wide, turn = U(salt, 4, 1), tip = stepping ? 0f : (U(salt, 5, 1) - 0.5f) * 0.5f, level = Mathf.Min(here.level > -100f ? here.level : land.LevelBeside(p), here.ground + 1.3f), salt = salt, stepping = stepping, broken = broken });
+    }
+
+    public bool OverAFall(Vector2 p, float size)
+    {
+        if (size < LipLeast) return false;
+        float reaches = size * 0.675f;
+        foreach (var fall in land.EveryFall)
+        {
+            var off = p - fall.at;
+            float along = Vector2.Dot(off, fall.way), aside = Mathf.Abs(off.x * fall.way.y - off.y * fall.way.x);
+            if (along > -LipBefore - reaches && along < LipAfter + reaches && aside < fall.half + reaches) return true;
+        }
+        return false;
     }
 
     void Bed(int course)

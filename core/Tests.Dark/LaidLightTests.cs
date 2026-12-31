@@ -281,4 +281,21 @@ public class LaidLightTests
         (weights[1], weights[2], groups[2]) = (1f, 3f, 0f);
         Assert.AreEqual(0.25f, DarkBox.Together(weights, groups), 1e-4f);
     }
+
+    [Test]
+    public void ADarkPlaceWhoseLightCouldNotBeLaidSaysSoOnceAndIsLaidLater()
+    {
+        int tried = 0;
+        System.Func<DarkBox> lay = () => ++tried < 3 ? throw new System.InvalidOperationException("no light") : null;
+        var place = new DarkPlace { lay = lay, laying = LowWork.OutOfSight(lay) };
+        int said = 0;
+        for (double t = 0.0; t < 40.0; t += 1.0)
+        {
+            System.Threading.SpinWait.SpinUntil(() => place.laying.IsCompleted, 5000);
+            if (place.LaysAgain(t) != null) said++;
+        }
+        Assert.AreEqual(3, tried);
+        Assert.AreEqual(1, said);
+        Assert.IsTrue(place.laying.IsCompletedSuccessfully);
+    }
 }

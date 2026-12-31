@@ -185,7 +185,7 @@ public class Dinosaurs : MonoBehaviour, IRemembersTime
         if (!DinosaurSwitch.On || shaderMissing || material == null) return;
         var cam = Camera.main;
         if (cam == null) return;
-        if (theSky.Here) DinosaurIsle.HourShift = theSky.HourShift;
+        if (theSky.Here) DinosaurIsle.HourShift = theSky.NightShift;
         var eye = cam.transform.position;
         if (GameClock.Reached(nextLook))
         {

@@ -32,9 +32,9 @@ public sealed class BetweenInPlay : MonoBehaviour
     bool carries, wasLit, wasStepped, wasHome = true;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void Forget() => (Shared.Between.heard, Shared.Between.text, Shared.Between.loaded) = (null, null, null);
+    static void Forget() => (Shared.Between.heard, KeptText.Between.Text, KeptText.Between.Loaded) = (null, null, null);
 
-    static ILandCrew Me => Crews.Here as ILandCrew;
+    static ILandCrew Me => LandCrew.Mine;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
@@ -46,7 +46,7 @@ public sealed class BetweenInPlay : MonoBehaviour
     {
         Shared.Between.heard = Hears;
         loose = new LooseInPlay(things);
-        Shared.Between.text = () => things.Heard ? things.Saved : "";
+        KeptText.Between.Text = () => things.Heard ? things.Saved : "";
         CarriedElse.Now.Holds(Grip);
         MenuRows.Place(Rows, true, add =>
         {
@@ -79,7 +79,7 @@ public sealed class BetweenInPlay : MonoBehaviour
         if (looking == null)
         {
             if (Me == null) return false;
-            int seed = WashUp.Seed;
+            int seed = GroundHere.Seed;
             looking = LowWork.Run(() => (HomeSites.AtHome(seed, LeadingMarks.On ? LeadingMarks.TakenAtHome(IslandPlan.Home(seed), LeadingMarks.Houses(VillageHomes.Laid, seed)) : null), HomeSites.ToThrowAt(seed)));
             return false;
         }
@@ -92,14 +92,13 @@ public sealed class BetweenInPlay : MonoBehaviour
         }
         var (s, there) = looking.Result;
         throws = there;
-        ground.plan = IslandPlan.Home(WashUp.Seed);
         if (s.coal) coal = new CoalByHand(things, s.fire, s.beacon);
         if (s.grove) mast = new MastByTwo(things, s.mast + Vector3.up * MastByTwo.Mast.lies, s.along, s.palms, s.nuts, s.crutches);
         hands.May = May;
         hands.Goes = (x, h) => LandCrew.Things is { } world ? loose.Goes(world, x, h) : null;
         seen = gameObject.AddComponent<LooseSeen>();
         seen.Lays(throws);
-        does = new LooseDoes(things, loose, seen, coal, throws, ground.plan.Height);
+        does = new LooseDoes(things, loose, seen, coal, throws, IslandPlan.Home(WashUp.Seed).Height);
         drawn = gameObject.AddComponent<BetweenDrawn>();
         drawn.Lays(s, coal, mast);
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "BETWEEN coal {0} from {1} to {2}; mast {3} from {4} to {5}, {6} palms", s.coal, s.fire, s.beacon, s.grove, s.mast, s.crutches, s.palms.Count));
@@ -144,11 +143,7 @@ public sealed class BetweenInPlay : MonoBehaviour
             if (things.Keeps && world != null) loose.Shows(world, now);
             Debug.Log($"BETWEEN {(things.Keeps ? "kept here" : "kept by the host")}, player {things.Me}");
         }
-        if (things.Keeps && Shared.Between.loaded is { } saved)
-        {
-            things.Loads(saved, now);
-            Shared.Between.loaded = null;
-        }
+        if (things.Keeps && KeptText.Between.Take(out string saved)) things.Loads(saved, now);
         if (world != null) loose.Reads(world, now);
         if (arrived != null) things.Hears(arrived);
         arrived = null;

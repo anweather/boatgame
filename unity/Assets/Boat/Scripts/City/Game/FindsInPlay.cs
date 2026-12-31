@@ -17,6 +17,7 @@ public sealed class FindsInPlay : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
+        if (ThreeHours.On && TrailsToViews.On) KnownHere.Two.Found = Finds.AtHome;
         var go = new GameObject("Finds");
         DontDestroyOnLoad(go);
         go.AddComponent<FindsInPlay>();
@@ -33,8 +34,8 @@ public sealed class FindsInPlay : MonoBehaviour
 
     void Took(long island, Find find, Vector3 scene)
     {
-        if (Finds.Of(find) is not { sort: FindSort.Know } || Islands.Instance == null) return;
-        int seed = Islands.Instance.seed;
+        if (Finds.Of(find) is not { sort: FindSort.Know } || GroundHere.Now == null) return;
+        int seed = GroundHere.Now.Seed;
         var here = World.Wrap(World.Of(new Vector2(scene.x, scene.z)));
         var charted = PlacesTold.Chart?.charted() ?? (_ => false);
         var named = PlacesTold.Chart?.nameKnown;

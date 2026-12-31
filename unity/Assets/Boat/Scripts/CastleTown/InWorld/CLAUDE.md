@@ -12,6 +12,7 @@ Pinehold (`../`) put into the game, only with `-castle-town` (off: `CastleInPlay
 | `CastleLooks` | each `CastleStuff` as a look of the kit whose painting the material library keeps, four tones a look; 256 colours for the rest |
 | `CastlePieces` | squares of 40 m, five finenesses (`Shown` says which at a distance), and what is solid. Plain arrays |
 | `CastleRoomLight`, `CastleRoomsShown` | the light laid into a room by the dark places' sums (also the page's); what stands in the rooms hung and shown only where one may look in, with `-dark-places` lit by it |
+| `CastleAtRest` | how far the eye may go before any square's fineness, solid or room could change: until then the squares are not looked at (`CastleAtRestTests`: the same answers as looking every time) |
 | `CastleFar` | one coarse shape for the far view, and the cliff's |
 | `CastleInPlay`, `CastleTownInWorld`, `CastleDrawn` | the hand-in, the component, meshes and materials |
 
@@ -20,4 +21,5 @@ Pinehold (`../`) put into the game, only with `-castle-town` (off: `CastleInPlay
 - **Shaders:** none of its own: every material is the library's or a copy of one with another colour.
 - **Prove a change:** `core/Tests.Castleinworld`, `node tools/check/unity-compile.mjs`; the look only in Unity.
 - **Gotchas:** the town is made on a worker (some 10 s); `Unlaid` keeps the start waiting until it stands. What moves (sails, wheel, bridge leaves, chains, windlasses, arrows) is cut out of the squares and hung by itself (`CastlePieces.moving`, posed by `CastlePosed`). Horses, cows, pigs and cats are still shapes that stand; sheep, dogs and hens are `../Lived/`'s.
+- **What it keeps (brief 582):** `CastleFacesKept`, each face once and small; a square is cut from it when it is to be hung. A near square throws its shade as one shape, laid as depth first too (`../../Land/DepthFirst`). The log: `CASTLE laid ... MB of faces kept`.
 - **Doc:** `docs/research/looks/the-castle-town/README.md`.

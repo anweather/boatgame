@@ -34,7 +34,21 @@ public sealed partial class IsleFileGround
         return areas;
     }
 
+    public string rockFile;
+    public ValleyRock rock;
+
     public static IsleFileGround WornUnder(IMadeGround made) => (made is RiverGround river ? river.before : made) is IsleFileGround { Worn: true } worn ? worn : null;
+
+    public int Units(int k) => heights[k];
+
+    public IsleFileGround Raised(Func<int, short> by, Func<int, int> cell, int many, byte[] looked)
+    {
+        var to = (short[])heights.Clone();
+        for (int k = 0; k < many; k++) to[cell(k)] += by(k);
+        int most = int.MinValue, least = int.MaxValue;
+        foreach (short high in to) (most, least) = (Math.Max(most, high), Math.Min(least, high));
+        return new IsleFileGround(w, h, this.cell, unit, most, least, to, looked, palette) { inland = Inland(), Worn = true };
+    }
 
     public IsleFileGround Reshaped(float[] metres, bool[] moved, byte[] looked)
     {

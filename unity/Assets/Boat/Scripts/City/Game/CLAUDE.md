@@ -52,8 +52,8 @@ The city in the cave behind `-hollow` (`Hollow/`): `HollowInWorld` the switch, `
   crew face, `ILandCrew`).
 - **The crew's book in play:** `CrewBookInPlay` (`-ship-made` or `-trade`) finds, on a worker, the nearest city whose yard builds ships (`ShipCity`) for `CrewBook.Here`, and
   without `-trade` keeps the book itself: saves it, tells friends. Only that city's slip ever holds her.
-- **A start near the Evening Door:** `SailToTheDoor` (`-door-start` with `-evening-door-rock`, and the Debug page's row "Sail to the Evening Door"): the ship 1,500 m west of the
-  Door's middle under sail, a fair afternoon and its wind held, the hour `-start-hour` names told there and not at home.
+- **Put to sea before a place:** `SeaStarts` (plain, a row a place: the Evening Door, an island of spires, of pools, on a stem; its Debug row, its start flag, its berth) and `SailTo`, the one
+  component that does it. Another place is another row. `-door-start` with `-evening-door-rock` opens the game 1,500 m west of the Door, the hour `-start-hour` names told there and not at home.
 - **The village's gift:** `VillageGiftInPlay` (`VillageGiftSwitch`: `-trade`, `-somebody-knows` and `-home-village-made`): the cloth on the made village's board
   (`ClothOnTheBoard`, `../../Asks/GiftCloth`), the hand that takes it (`Shared.ClothTaken`), and what the talk knows of it (`KnownHere.Cloth`, `WhyUnsaid`).
   Every teller of shores says it first, once a cloth (`Talk/ClothWords`, each people's `cloth` in its `voice.json`).
@@ -116,15 +116,24 @@ again every 10 s) and the host keeps it (`Shared.Places`).
   keeper of the loose things when it is eaten (`Eaten`).
 - **The signs:** hens under a house (`RainSoon`), goats down by day (`WindSoon`), the dog at the dock's end (`SailsWatched`). They must stay true: nothing else
   may put a hen under a house or a goat down by day (`VillageBeastsTests`).
-- **Sent:** a hand's taking and letting go, and how often somebody has visited the dog (`ISharedWorld.AnimalHand` with `BeastsDrawn.Place`, heard by `Shared.AnimalSaid`).
+- **Sent:** what he is to fetch (`Fetching`: the thing, where it lies, who threw it from where), a hand's taking and letting go, and how often somebody has visited the dog (`ISharedWorld.AnimalHand` with `BeastsDrawn.Place`, heard by `Shared.AnimalSaid`).
   Visits are kept a player and a world (`GameFolder`, `dog.visits.<seed>`).
 - **In every world** (#1784; `docs/research/every-world-starts/`): the village was drawn on world 1's shore. A place on the dock is `HomePosts.AlongTheDock`, a person's is `HomePosts.At(plan, post)` (up the beach
   when it is under water), a building in the sea is moved (`HomeVillage.Ashore`), and what goes with it asks `HomePosts.MovedBy`: never `site.At(u, v)` alone near the shore. Any animal may be null: what cannot be made is left out alone
-  (`World/MadeApart`), said once as `LEFT OUT in world ...`. Prove with `dotnet test core/Tests.Integration.Starts` (20 worlds; the long tests 200, `WORLDS=1-50` picks).
+  (`World/MadeApart`), said once as `LEFT OUT in world ...`. A house that moves
+  (`HomeGoodGround`) moves onto nobody's place: the places are `../../IslandMaker/City/HomeVillage/HomeLived`, held to `HomePosts` by `HomeLivedTests`, so a new post is a row in both. The old couple's bench is
+  `HomeLived.Bench(plan)`, never `OldBench` itself. Nobody walks over a terrace's stone face but by its steps (`HomeTerraces`, asked by `HomeVillageAlive.Laid`); on the made islands `HomesWalks` does the same for a raised yard's bank. The animals' two grids are of one ground (`YardGround.OfOneGround`), so the island is asked once a square: what a day costs is `DayCostTests`. In a city `TownGround.stands` says where somebody may stand, and feet are at `CityUnderfoot.Feet`: `CityFolkOverADayTests` (brief 589). A whole day of 300 worlds, counted by kind:
+  `VillageOverADayTests` (`WORLDS=1-50`, `PRINTS=<file>` a fingerprint a world, to see which a change touches). Prove with `dotnet test core/Tests.Integration.Starts` (20 worlds; the long tests 200, `WORLDS=1-50` picks).
 - **Drawn:** `BeastsDrawn`, one mesh a place on `LowWork`, `Look/AshoreShapesYard` and the wild animals' shader; the scene part must be laid again once for `VillagePeople.beastLook`.
 - **Seen without Unity:** the kit bench's `--beasts`; `docs/design/studies/99-village-animals/`.
 - **Heard:** `Crossed` says who is heard and when, `BeastSounds.Heard` how loud and how far, `Sound/BeastTakes` in which recording. Nothing is read before somebody is near, nor asked for beyond its reach. The cat mews once, at a fish.
-- **Prove a change:** `core/Tests.Integration.Islands/VillageBeastsTests`, `FarmBeastsTests`, `core/Tests.Sound/BeastVoicesTests`.
+- **The hens out in the dark (`-first-evening`, off; `docs/work/reviews/first-evening-for-two/`):** `HensOut` the plain rule (a hen stands in a lamp held still, goes from whoever comes near in the dark, from before her or running, and minds a
+  lamp in the arms), `HensOutSaid` what is told and saved, `VillageBeastsEvening` them among the others (their pole, their owner, how they look and sound), `HensInPlay` the thin half (who carries what light, the telling), `HensKept` the save's.
+  While it lasts the boatwrights' three hens are the rule's: their day and `Told` do not have them. Where they may land is `big.Free`: a place under a house can be reached by a hen and by nobody else.
+- **Prove a change:** `core/Tests.Integration.Islands/VillageBeastsTests`, `HensOutTests`, `FarmBeastsTests`, `core/Tests.Sound/BeastVoicesTests`; `first-hour <world> hens` (`core/Experiments/FirstHour`) plays seven kinds of crew.
+- **The last boat (`-last-boat`, off; `LastBoat/`, `docs/work/reviews/the-last-boat/`):** `LastBoat` the plain rule (what lamps he sees, the line, the reef), `LastBoatWater` the good way in, the reef and what hides a lamp (`BoatPalm`), `EveningWatch` whose evening it is, `LastBoatSaid` what is told and
+  saved, `LastBoatSigns` and `LastBoatVoice` his light, paddle and calls, `LastBoatHome` home that evening (Neth away, Zer's lamp and lantern, the walk home, his seat in the canoe), `LastBoatInPlay` the thin half, which also steps the night that waits
+  (`Sky/NightWaits`), the hens' too. Prove it: `core/Tests.Integration.Islands/LastBoatTests`, `core/Tests.Islandmaker/NightWaitsTests`, `DaysAfterTests` beside the first; `first-hour <world> boat`, `boats`, `slow`, `boat-seen`, `ways`, `after`; after changing the rule `node tools/last-boat-page/make.mjs`, whose test holds the page to it.
 
 ## The village talks (#1567, `-talk` with `-people`; on since D66, not compiled by Unity yet)
 
@@ -169,7 +178,7 @@ it is, shows it and says what is not proved.
 - **The plan:** `CarryPlan` (who sits where by day, by night and below, in her frame; what each saves; what it weighs), `DeckWays`
   (the ways between, by the player's own walking, round `Lumber`), `AshoreWay` (the beach, the pier, where a ship can land them).
   Move something that lies on her decks in `Boats/ShipMade*.cs` and `CarryPlanTests` says who now sits in it.
-- **What is told:** `PeopleCarried`, one text, saved (`SaveGame.carried`, `Faces/AboardKept`) and sent (`Shared.Send.AboardText`). One machine decides
+- **What is told:** `PeopleCarried`, one text, saved (`SaveGame.carried`, `Faces/KeptText`) and sent (`Shared.Send.AboardText`). One machine decides
   (`AboardInPlay`: raised hands, the gangway, `DeckFelt` for the sea, the land about her); every machine makes the same people of it
   (`AboardAlive`, `CrossingSong`, `CrossingFaces`, the rope `ShoreLine`), and `AboardShown` draws them with `VillagePeople`'s own bodies.
 - **A gate** is the moment somebody is at the gangway's foot (or over her side), given when their household is asked, two never the same: change a pace and the
@@ -292,12 +301,12 @@ one's and the chair's. `Land/CarriedElse` holds the hands, pulls the feet and pu
 ## The wings of sailcloth (brief 412, `-town peak-hanging`)
 
 `WingsInPlay` (on the town's object when its place has `MadePlace.wings`): the hands at the rack, the leap, the ground, rock, trees, sea and sky asked for the flight, who has which wing (the keeper's word, told as
-text through `Wing/WingHeld`), the nets. `WingsDrawn` draws both wings by how each lies, one's own, a friend's (`IShared.Wing`) and the rack, from `IslandMaker/City/Peak/WingMade`. `WingWhite` is the white of the
+text through `Wing/WingHeld`), the nets. `WingsDrawn` draws both wings by how each lies, one's own, a friend's (`IShared.Wing`) and the rack, from `WingMade`. `WingWhite` is the white of the
 cloud (`Resources/Wing white.mat`): off outside a cloud; while it hides everything `Sky.eyeInTheWhite` stops the clouds' march.
 
 - **The rules are plain** (`World/`): `ClothWing` and `WingAir` the flight and its air, `WingFlight` one person's way down, `WingDay` the game's day as that air, `WingCarry` the hands, `WingKeeping` who has which, `WingSeen` bar,
   ribbon and drops. The body under it is `Play/SailorWing.cs`.
-- **Prove a change:** `core/Tests.World/Wing*Tests`, `ClothWingTests`, `core/Tests.Islandmaker/PlaceWingsTests`; `wing-reach` (`core/Islands`) says how far one gets; the bench draws one at any eye
+- **Prove a change:** `core/Tests.World/Wing*Tests`, `ClothWingTests`, `core/Tests.Integration.Islands/PlaceWingsTests`; `wing-reach` (`core/Islands`) says how far one gets; the bench draws one at any eye
   (`BENCH_WING=x,y,z,heading,bank,nose,runs,wet`, scene `peak-whole`). What is to be looked at in Unity: `docs/design/studies/334-a-wing-of-sailcloth/in-the-game/README.md`.
 
 ## A far city comes and goes
@@ -315,3 +324,14 @@ workers and laid once somebody is within 3 km, and given back once everybody has
 - The log says `HOLLOW let go`, `HOLLOW WAYS let go`, `DEEP let go`, `TOWN let go`, `WAY UP let go`; of the raft, `BOAT ... lies still` and `floats again`.
 
 Who wades too deep in the city in the cave is set back by `Hollow/HollowFooting.cs`, on the last of `HollowPlan.Ways` they stood on. Crowds of clumsy visitors walk the three cities without Unity (`core/Islands/Visitors/`, `VisitorsTests`; `docs/design/studies/a-thousand-visitors/`): run the test after changing what a body meets there.
+
+## Somebody along on the raft (behind `-somebody-comes`, off; compiled, never seen in Unity)
+
+- **The rule** is plain and in `../../Talk/`: `PassengerVoyage` (with `PassengerSpeaks`) from what is seen (`PassengerSeen`) to what is told (`PassengerTold`); `PassengerWords` every line, by name, so an old save still knows it; `PassengerSeats` the free place on her logs; `SeaSight` what may be
+  pointed at, filled by `../../Crossing/SightsFromTheRaft`. Who asks, who waits: `PassengersKept` (own, kin, waits, by the two villages' numbers).
+- **In play:** `PassengerInPlay` looks five times a second on the deciding machine, tells (`Shared.Send.AlongText`, without the lines already spoken), gives their weight to the raft (`Boat.Passengers`) and works `Boat.steer` as the peg does while the child has the rudder alone, on the machine that moves her.
+  `PassengerShown` draws them (`PassengerAlive`) on every machine; whoever is away is drawn and spoken to in neither village (`PassengersKept.Away`).
+- **Only the crew's first raft** (`CityBoats.Raft`): nobody comes along on a friend's own raft, the canoe or the ship.
+- **Quiet is in the player's seconds,** not the hurried world's; bodies and ways are in the world's.
+- **How far she tilts** at each sea is measured (`three-hours tilt`, `core/Experiments/ThreeHours`): calm, sick and holding on are set by it. Measure again if the raft's hull or the sea changes.
+- **Tests:** `PassengerVoyageTests` (`core/Tests.Islandmaker`), `PassengerAliveTests` (`core/Tests.Integration.Islands`). Pictures: `node tools/kit-bench/raft.mjs docs/work/reviews/somebody-comes-along/views.json <folder>`. The walk: `three-hours walk <folder> <world> ctp`.

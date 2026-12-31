@@ -20,7 +20,7 @@ public class UnderEar : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("UnderEar.Update");
-        var s = Sailor.Mine;
+        var s = SeaFaces.Mine;
         Now.Step(s != null && s.isActiveAndEnabled ? s.Under : 0f, GameClock.Step);
         var told = TownHeard.Here?.ears?.Invoke();
         (heard, second) = told ?? (Now.Amount, Now.Amount);

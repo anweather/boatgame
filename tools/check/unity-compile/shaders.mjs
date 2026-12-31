@@ -1,10 +1,9 @@
-// The shader half of unity-compile --shaders: every pass of every shader and compute shader of the game, in each keyword set the game can turn on, compiled for D3D11 and through SPIR-V for Metal against URP's and Unity's own libraries, each with the seconds it took. The older compiler Unity itself uses (older.mjs) is asked too, with Windows' words and with the Mac's, for it stands before Metal as well: on Windows each time, elsewhere when asked for; it can take minutes where the newer one takes seconds, and refuses what the newer one lets by.
+// The shader half of unity-compile --shaders: every pass of every shader and compute shader of the game, in each keyword set the game can turn on, compiled for D3D11 and through SPIR-V for Metal against URP's and Unity's own libraries.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, utimesSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { partOf } from './editor.mjs';
 import { opened } from './host.mjs';
-import { olderCompiler, olderUnderWine } from './older.mjs';
 
 const slashed = (f) => f.split(path.sep).join('/');
 const hashOf = (...parts) => { const h = createHash('sha1'); for (const p of parts) h.update(p).update('\0'); return h.digest('hex'); };
@@ -16,12 +15,6 @@ export const machines = [
   { id: 'Metal', defines: ['SHADER_API_METAL=1', 'UNITY_COMPILER_HLSL=1', 'UNITY_COMPILER_HLSLCC=1', 'UNITY_PLATFORM_OSX=1', 'UNITY_REVERSED_Z=1', 'UNITY_UV_STARTS_AT_TOP=1'], options: ['-spirv', '-fspv-target-env=vulkan1.1', '-Vd'], macros: ['SHADER_API_METAL', 'UNITY_PLATFORM_OSX'] },
 ];
 
-export const slowest = 60, givenUp = 600;
-export const olderMachines = machines.map((m) => ({ ...m, id: `${m.id}, Unity's older compiler`, older: true }));
-export const machinesAsked = (older, olderOnly) => [...(olderOnly ? [] : machines), ...(older ? olderMachines : [])];
-
-export const olderModel = (profile, target) => `${profile.slice(0, 2)}_${target >= 45 ? '5_0' : '4_0'}`;
-
 export function blanked(text) {
   return text.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\/|"[^"\n]*"/g, (m) => (m[0] === '"' ? m : m.replace(/[^\n]/g, ' ')));
 }
@@ -29,7 +22,7 @@ export function blanked(text) {
 export function programsOf(text) {
   const plain = blanked(text), programs = [], shared = [[]], lineAt = (at) => text.slice(0, at).split('\n').length;
   let name = null;
-  const tokens = /\b(HLSLPROGRAM|CGPROGRAM|HLSLINCLUDE|CGINCLUDE)\b([\s\S]*?)\b(ENDHLSL|ENDCG)\b|"[^"\n]*"|[{}]|\bName\s+"([^"]*)"|\bPass\b(?=\s*\{)/g;
+  const tokens = /\b(HLSLPROGRAM|CGPROGRAM|HLSLINCLUDE|CGINCLUDE)\b([\s\S]*?)\b(ENDHLSL|ENDCG)\b|"[^"\n]*"|[{}]|\bName\s+"([^"]*)"|\bPass\b/g;
   for (const m of plain.matchAll(tokens)) {
     if (m[0] === '{') shared.push([]);
     else if (m[0] === '}') { if (shared.length === 1) throw new Error(`:${lineAt(m.index)}: a } with no {`); shared.pop(); }
@@ -202,7 +195,7 @@ function reached(blocks, file, place, reads) {
 
 const targetOf = (pragmas, on) => Math.max(on.has('INSTANCING_ON') || on.has('PROCEDURAL_INSTANCING_ON') ? 35 : 25, ...pragmas.filter((p) => p.words[0] === 'target' && p.words.slice(2).every((w) => on.has(w))).map((p) => Math.round(Number(p.words[1]) * 10)));
 
-export function worldOf(unity, files) {
+function worldOf(unity, files) {
   const text = (f) => readFileSync(path.join(unity, f), 'utf8'), assets = files.filter((f) => /\.(mat|unity|prefab)$/.test(f)), scripts = files.filter((f) => f.endsWith('.cs') && !/\/Tests\//.test(f));
   const texts = [...assets, ...scripts].map((f) => ({ file: f, text: text(f) })), fogModes = new Set();
   for (const t of texts) {
@@ -237,7 +230,7 @@ export function variantsOf(file, text, { place, world, most, macros = [] }) {
       const stage = compute ? ['cs', 'SHADER_STAGE_COMPUTE'] : stages[e.stage];
       for (const set of sets) {
         const on = [...new Set(set.filter(Boolean))].sort(), target = compute ? 50 : targetOf(pragmas, new Set(on));
-        variants.push({ seenByOlder: seenByOlder(pragmas, macros), program, declared, target, pass: program.pass, entry: e.entry, line: e.line, on, whole, dynamic, profile: `${stage[0]}_6_0`, defines: [`${stage[1]}=1`, `SHADER_TARGET=${target}`, ...(target >= 45 ? ['SHADER_AVAILABLE_RANDOMWRITE=1', 'SHADER_AVAILABLE_COMPUTE=1', 'SHADER_AVAILABLE_INTEGERS=1', 'SHADER_AVAILABLE_CUBEARRAY=1'] : []), ...e.defines, ...on.map((w) => `${w}=1`), ...declared.map((w) => `${w}_KEYWORD_DECLARED=1`)] });
+        variants.push({ program, declared, pass: program.pass, entry: e.entry, line: e.line, on, whole, dynamic, profile: `${stage[0]}_6_0`, defines: [`${stage[1]}=1`, `SHADER_TARGET=${target}`, ...(target >= 45 ? ['SHADER_AVAILABLE_RANDOMWRITE=1', 'SHADER_AVAILABLE_COMPUTE=1', 'SHADER_AVAILABLE_INTEGERS=1', 'SHADER_AVAILABLE_CUBEARRAY=1'] : []), ...e.defines, ...on.map((w) => `${w}=1`), ...declared.map((w) => `${w}_KEYWORD_DECLARED=1`)] });
       }
     }
     if (!entries.length) throw new Error(`:${program.line}: ${program.pass} has no #pragma vertex, fragment or kernel`);
@@ -257,50 +250,24 @@ export function errorOf(said, root, variant, file) {
   return `${inPackage < 0 ? slashed(path.relative(root, path.resolve(root, m[1]))) : m[1].slice(inPackage)}:${m[2]}: ${m[3]}`;
 }
 
-export function slowestOf(times, most = 10) {
-  return [...times].sort((a, b) => b.seconds - a.seconds || a.what.localeCompare(b.what)).slice(0, most).map((t) => `${t.seconds.toFixed(1).padStart(7)} s  ${t.what}`);
-}
-
-export const seenByOlder = (pragmas, macros) => !pragmas.some(({ words: [what, ...on] }) => what === 'use_dxc' && (!on.length || on.some((w) => macros.includes(`SHADER_API_${w.toUpperCase()}`))));
-
-export function slowestOfEach(times, limit) {
-  const worst = new Map();
-  for (const t of times) if (t.seconds > limit && t.seconds > (worst.get(t.group)?.seconds ?? 0)) worst.set(t.group, t);
-  return [...worst.values()];
-}
-
-export function narrowed(variants, { entry = null, words = null }) {
-  return variants.filter((v) => (!entry || v.entry === entry) && (words === null || [...words].sort().join(' ') === v.on.join(' ')));
-}
-
-export async function compileShaders({ unity, root, data, cache, packages, version, files, only = null, most, olderOnly = false, entry = null, words = null }) {
+export async function compileShaders({ unity, root, data, cache, packages, version, files, only = null, most }) {
   const compiler = partOf(data, { win32: 'dxcompiler.dll', darwin: 'libdxcompiler.dylib' }[process.platform] ?? 'libdxcompiler.so');
   if (!compiler) throw new Error(`no shader compiler of Microsoft's under ${data}`);
   const list = path.join(cache, 'packages.json'), folder = path.join(cache, 'shaders'), byName = new Map(packages.map((p) => [p.name, p.folder]));
   mkdirSync(path.join(folder, 'whole'), { recursive: true });
   writeFileSync(list, JSON.stringify(Object.fromEntries(packages.map((p) => [p.name, slashed(p.folder)]))));
-  const byWine = olderOnly ? olderUnderWine(cache) : null, older = byWine?.dll ?? olderCompiler(data), asked = machinesAsked(older, olderOnly);
-  if (olderOnly && !older) throw new Error('no older compiler of Microsoft\'s here');
   const place = placer(unity, byName, root), world = worldOf(unity, files), reads = new Map();
   const shaders = files.filter((f) => /\.(shader|compute)$/.test(f) && f.startsWith('Assets/')).map((f) => `unity/${f}`).filter((f) => !only || only.some((o) => f.includes(o)));
   const tool = hashOf(readFileSync(import.meta.filename), readFileSync(path.join(import.meta.dirname, 'Shaders.cs')), version), unityNumber = version.replace(/[a-z].*/, '').split('.').map(Number);
-  const faults = new Map(), counted = { shaders: shaders.length, passes: 0, variants: 0, compiled: 0, taken: 0, partly: new Set(), times: [], older: Boolean(older) }, waiting = [];
+  const faults = new Map(), counted = { shaders: shaders.length, passes: 0, variants: 0, compiled: 0, taken: 0, partly: new Set() }, waiting = [];
   const say = (error, where) => { if (!faults.has(error)) faults.set(error, new Set()); faults.get(error).add(where); };
-  const heard = (file, machine, variant, errors, seconds) => {
-    const where = `${variant.pass}, ${variant.entry}, ${machine.id}${variant.on.length ? `, ${variant.on.join(' ')}` : ''}`;
-    errors.forEach((e) => say(errorOf(e, root, variant, file), where));
-    counted.times.push({ seconds, what: `${path.basename(file)}: ${where}` });
-    if (seconds > (byWine && seconds < givenUp ? givenUp : slowest)) say(`${file}:${variant.line}: ${variant.entry} takes over ${slowest} s to compile`, `${where}, ${seconds >= givenUp ? `given up after ${givenUp}` : seconds} s`);
-  };
-  for (const file of shaders) for (const machine of asked) {
+  const heard = (file, machine, variant, errors) => errors.forEach((e) => say(errorOf(e, root, variant, file), `${variant.pass}, ${variant.entry}, ${machine.id}${variant.on.length ? `, ${variant.on.join(' ')}` : ''}`));
+  for (const file of shaders) for (const machine of machines) {
     let read;
-    try { read = variantsOf(file, readFileSync(path.join(root, file), 'utf8'), { place, world, most: words ? Infinity : most, macros: machine.macros }); } catch (e) { say(`${file}${e.message}`, 'every variant'); break; }
-    read.variants = narrowed(read.variants, { entry, words }).filter((v) => !machine.older || v.seenByOlder);
-    if (machine === asked[0]) counted.passes += read.programs.filter((p) => read.variants.some((v) => v.program === p)).length;
+    try { read = variantsOf(file, readFileSync(path.join(root, file), 'utf8'), { place, world, most, macros: machine.macros }); } catch (e) { say(`${file}${e.message}`, 'every variant'); break; }
+    if (machine === machines[0]) counted.passes += read.programs.length;
     for (const program of read.programs) {
-      const mine = read.variants.filter((v) => v.program === program);
-      if (!mine.length) continue;
-      const inputs = reached(program.blocks, file, place, reads);
+      const mine = read.variants.filter((v) => v.program === program), inputs = reached(program.blocks, file, place, reads);
       const key = hashOf(tool, machine.id, file, JSON.stringify(mine.map((v) => [v.entry, v.profile, v.defines, v.declared, v.dynamic])), ...program.blocks.map((b) => `${b.line} ${b.text}`), ...inputs.flatMap((f) => [f, reads.get(f)]));
       const kept = path.join(folder, 'whole', key);
       counted.variants += mine.length;
@@ -309,31 +276,24 @@ export async function compileShaders({ unity, root, data, cache, packages, versi
         const now = new Date();
         utimesSync(kept, now, now);
         counted.taken += mine.length;
-        JSON.parse(readFileSync(kept, 'utf8')).forEach(([i, errors, seconds]) => heard(file, machine, mine[i], errors, seconds));
+        JSON.parse(readFileSync(kept, 'utf8')).forEach(([i, errors]) => heard(file, machine, mine[i], errors));
       } else waiting.push({ file, machine, program, mine, key, kept, weight: inputs.reduce((n, f) => n + (f.startsWith(unity) ? reads.get(f).length : 0), 0) });
     }
   }
   if (waiting.length) {
-    const host = opened('Shaders', data, cache, [compiler, list, slashed(unity), folder, hashOf(readFileSync(path.join(import.meta.dirname, 'Shaders.cs')), version), older ? slashed(older) : '', String(givenUp), ...(byWine ? [byWine.wine, byWine.asker, byWine.prefix] : [])]);
+    const host = opened('Shaders', data, cache, [compiler, list, slashed(unity), folder, hashOf(readFileSync(path.join(import.meta.dirname, 'Shaders.cs')), version)]);
     waiting.sort((a, b) => b.weight - a.weight);
-    const done = [];
     await Promise.all(waiting.map(async ({ file, machine, program, mine, key, kept }) => {
       const source = textOf(program, file, mine[0].dynamic, mine[0].declared);
       const answers = await Promise.all(mine.map(async (v, i) => {
         const call = `${key} ${i}`, given = [...machine.defines, `UNITY_VERSION=${unityNumber[0] * 10000 + unityNumber[1] * 100 + unityNumber[2]}`, ...wordsOnlyHere.map((w) => `${w}=${w}_named`), ...v.defines];
-        const asked = { call, file, text: source, entry: v.entry, profile: v.profile, defines: given, options: [...asUnity, ...machine.options], older: machine.older ? olderModel(v.profile, v.target) : null }, a = await host.ask(call, JSON.stringify(asked));
+        const a = await host.ask(call, JSON.stringify({ call, file, text: source, entry: v.entry, profile: v.profile, defines: given, options: [...asUnity, ...machine.options] }));
         counted.compiled = Math.max(counted.compiled, a.compiled);
-        return { i, asked, group: key, errors: a.errors, seconds: a.seconds };
+        heard(file, machine, v, a.errors);
+        return [i, a.errors];
       }));
-      done.push({ file, machine, mine, key, kept, answers });
+      writeFileSync(kept, JSON.stringify(answers.filter(([, errors]) => errors.length)));
     }));
-    const alone = new Map();
-    if (!byWine) for (const { group, asked } of slowestOfEach(done.flatMap((d) => d.answers), slowest)) alone.set(group, (await host.ask(asked.call, JSON.stringify({ ...asked, alone: true }))).seconds);
-    for (const { file, machine, mine, key, kept, answers } of done) {
-      const told = answers.map(({ i, errors, seconds }) => [i, errors, Math.min(seconds, alone.get(key) ?? Infinity)]);
-      told.forEach(([i, errors, seconds]) => heard(file, machine, mine[i], errors, seconds));
-      if (!told.some(([, errors]) => errors.some((e) => e.includes('the shader compiler stopped')))) writeFileSync(kept, JSON.stringify(told));
-    }
     await host.close();
   }
   return { faults, counted };

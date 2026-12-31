@@ -463,8 +463,9 @@ public class SandPatch : MonoBehaviour
         }
         var isles = Islands.Instance;
         if (isles == null) return;
-        foreach (var b in boats)
+        for (int one = 0; one < boats.Count; one++)
         {
+            var b = boats[one];
             if (LandFaces.Gone(b) || !b.isActiveAndEnabled || b.design == null || b.Stowed) continue;
             var t = b.transform;
             var middle = new Vector2(t.position.x, t.position.z);
@@ -494,6 +495,8 @@ public class SandPatch : MonoBehaviour
         return low == float.MaxValue ? b.transform.position.y : low;
     }
 
+    readonly int[] cutOut = new int[4];
+
     void Press(SandPatchPlan.Stamp s)
     {
         var from = SandPatchPlan.TexelsFrom(s, corner, out int size);
@@ -502,7 +505,8 @@ public class SandPatch : MonoBehaviour
         compute.SetVector(StampAId, new Vector4(s.at.x, s.at.y, s.radius, s.amount));
         compute.SetVector(StampBId, new Vector4(s.way.x, s.way.y, (float)s.kind, s.left ? 1f : 0f));
         compute.SetVector(StampCId, new Vector4(s.rim, 0f, 0f, 0f));
-        compute.SetInts(FromId, fx, fz, size, size);
+        (cutOut[0], cutOut[1], cutOut[2], cutOut[3]) = (fx, fz, size, size);
+        compute.SetInts(FromId, cutOut);
         compute.SetTexture(stamp, PatchId, now);
         compute.Dispatch(stamp, Groups(size), Groups(size), 1);
         var r = new RectInt(fx - 24, fz - 24, size + 48, size + 48);

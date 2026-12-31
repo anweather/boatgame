@@ -12,7 +12,7 @@ public static class GiantLandingWorks
 
     static float U(int k, int n, int salt) => CapGrowth.U(k, n, salt);
 
-    static KitRecipe Recipe(string what, int seed) => new(GiantLandingKit.Id, what, BuildingRole.Street, true, 0f, 0f, seed);
+    static KitRecipe Recipe(string what, int seed, float coarse = 0f) => new(GiantLandingKit.Id, what, BuildingRole.Street, true, 0f, 0f, seed) { coarse = coarse };
 
     static Vector2 Toward(float a) => new(Mathf.Cos(a), Mathf.Sin(a));
 
@@ -521,9 +521,9 @@ public static class GiantLandingWorks
         return r;
     }
 
-    public static KitRecipe Stall(int number, Func<Vector2, float> height, Vector2 at, float turn)
+    public static KitRecipe Stall(int number, Func<Vector2, float> height, Vector2 at, float turn, float coarse = 0f)
     {
-        var r = Recipe("a hung stall", 500 + number);
+        var r = Recipe("a hung stall", 500 + number, coarse);
         var g = new Grown(r) { thrifty = true };
         var by = Quaternion.Euler(0f, turn, 0f);
         float up = height(at);
@@ -600,9 +600,9 @@ public static class GiantLandingWorks
         });
     }
 
-    public static KitRecipe Crook(int number, float lean)
+    public static KitRecipe Crook(int number, float lean, float coarse = 0f)
     {
-        var r = Recipe("a pearl lamp", 700 + number);
+        var r = Recipe("a pearl lamp", 700 + number, coarse);
         var g = new Grown(r) { thrifty = true };
         float high = 2.75f + 0.35f * U(number, 1, 8941);
         g.Tube(new[] { new Vector3(0f, -0.05f, 0f), new Vector3(-0.08f, high * 0.45f, 0f), new Vector3(0.02f, high * 0.85f, 0f), new Vector3(0.3f, high, 0f), new Vector3(0.62f, high - 0.05f, 0f), new Vector3(0.74f, high - 0.24f, 0f) }, t => 0.075f - 0.035f * t, 7, (_, j) => j % 3 == 0 ? WornThicket : Thicket);

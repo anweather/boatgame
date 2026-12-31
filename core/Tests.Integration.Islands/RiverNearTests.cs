@@ -56,6 +56,36 @@ public class RiverNearTests
     }
 
     [Test]
+    public void ASquareThatCouldNotBeMadeSaysSoOnceAndIsMadeLater()
+    {
+        river.Begin().Wait();
+        var eye = At(0);
+        river.Look(new Vector3(1e6f, 0f, 1e6f));
+        var lots = river.Made.lots;
+        foreach (var lot in lots) lot.faces.Add((null, 0, 1));
+        river.Look(eye);
+        Assert.That(System.Threading.SpinWait.SpinUntil(() => river.Working == 0, 20000), Is.True);
+        Assert.That(river.ToSay(0.0), Is.Not.Null);
+        Assert.That(river.ToSay(5.0), Is.Null);
+        foreach (var lot in lots) lot.faces.RemoveAt(lot.faces.Count - 1);
+        int laid = 0;
+        for (double t = 9.0; t < 12.0; t += 1.0)
+        {
+            Assert.That(river.ToSay(t), Is.Null);
+            for (int k = 0; k < lots.Count; k++)
+            {
+                river.Look(eye);
+                Assert.That(System.Threading.SpinWait.SpinUntil(() => river.Working == 0, 20000), Is.True);
+                while (river.Take(out var one))
+                    if (one.key.kind == RiverKey.Solid) laid++;
+            }
+        }
+        var near = Enumerable.Range(0, lots.Count).Where(k => RiverThings.Away(lots[k].corner, eye) <= RiverThings.MiddleTo + RiverNear.Ahead).ToList();
+        Assert.That(laid, Is.GreaterThanOrEqualTo(near.Count));
+        Assert.That(near.All(k => river.Here(new RiverKey(RiverKey.Solid, k))), Is.True, "nothing one stands on is left out");
+    }
+
+    [Test]
     public void WhatIsNearIsLaidNearestFirstAndWhatIsFarBehindLetGo()
     {
         river.Begin().Wait();
@@ -182,5 +212,25 @@ public class RiverNearTests
             }
         Assert.That(wet, Is.GreaterThan(500));
         Assert.That(dry, Is.GreaterThan(500));
+    }
+
+    [Test]
+    public void TheRockOfAFallStandsBehindItsWaterAndIsTheSameRockFromAfar()
+    {
+        foreach (var fall in land.EveryFall)
+        {
+            var wall = land.walls.Where(w => w.sprayTo > 0f && !w.crag).OrderBy(w => (w.sprayFrom - fall.at).sqrMagnitude).First();
+            var near = new RiverPieces.Piece();
+            var far = new RiverPieces.Piece();
+            RiverWallShape.Into(near, wall, Color.black, 0);
+            RiverWallShape.Into(far, wall, Color.black, 2);
+            Assert.That(far.tris.Count, Is.LessThan(near.tris.Count));
+            Assert.That(far.at.Max(p => p.y), Is.EqualTo(near.at.Max(p => p.y)).Within(0.3f));
+            foreach (var p in near.at)
+                {
+                var off = new Vector2(p.x, p.z) - fall.at;
+                if (Vector2.Dot(off, fall.way) is > 0.6f and < 3f && Mathf.Abs(off.x * fall.way.y - off.y * fall.way.x) < fall.half * 0.8f) Assert.That(p.y, Is.LessThan(fall.foot + 0.5f), $"rock before the water at {p}");
+            }
+        }
     }
 }

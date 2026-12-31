@@ -1,0 +1,79 @@
+World 2: what the curious crew hears of whoever sails along when it takes them whenever they ask. Minute, hour of the day there; then its passages, the longest stretch with nothing new on each.
+ 17.6 06:08 Does    at sea: out on the open sea
+ 28.0 13:06 keo: "No, wait! Are you going over there? My uncle is over there."
+ 33.8 18:36 out on the open sea
+ 34.5 20:50 keo: "No, I know where to sit. I've thought about it."
+ 37.6 05:40 keo: "No, look, a rock! I saw it first, so it's mine."
+ 38.3 06:17 keo points, and says nothing: Gulls, 1021 m off
+ 39.4 08:49 keo points, and says nothing: Rock, 980 m off
+ 40.7 13:02 keo: "The other one hasn't got up for so long. Are they part of the raft?" (to the one at the rudder alone)
+ 40.8 13:14 keo: "Yes. That's it. That's his island, yes!"
+ 43.7 18:51 keo: "Is it the same sea when it's dark?"
+ 47.2 05:36 keo: "No, I'm not cold. My teeth are doing it by themselves."
+ 50.6 13:23 keo: "No, I like it. ...Can you stand on that side? There."
+ 55.5 01:14 keo: "No, don't tie it, I can jump. I'm jumping!"
+ 55.9 01:57 keo: "You? Over all that? Come here, you have got longer! There is a verse in this."
+ 58.9 06:21 out on the open sea
+ 59.7 06:52 mender: "You go across, I hear. I have a brother there. Is there room for an old man?"
+ 60.8 10:13 mender: "Good logs. I have sat on worse, and we called it a ship."
+ 64.3 20:13 mender: "That star I know. We do not speak, but I know it."
+ 68.8 06:31 mender: "Your friend has sat so long, a bird would build on them." (to the one at the rudder alone)
+ 69.6 09:19 mender points, and says nothing: Seals, 895 m off
+ 70.9 14:27 mender: "Look there, on the stone. That is how one ought to be old."
+ 71.9 17:34 mender points, and says nothing: Gulls, 1095 m off
+ 74.1 23:15 mender: "At this hour I would have got to the eye. You have it quiet, for once."
+ 76.0 05:36 mender points, and says nothing: Seals, 773 m off
+ 79.9 08:52 out on the open sea
+ 80.6 12:25 mender: "Somebody lies there and has nothing to mend. I shall not wave."
+ 83.8 23:59 mender: "The fire will be low by now, and somebody tells it wrong."
+ 87.1 12:32 mender: "Your friend has a quiet hand on that oar. I had one once." (to the one forward alone)
+ 91.4 05:36 mender: "Your friend and I sit alike. One of us has an excuse." (to the one at the rudder alone)
+ 92.5 06:23 mender: "Another day, then. The sea keeps."
+ 92.8 06:31 keo: "No, I'm not going yet. He's teaching me the song, and it hasn't got an end."
+ 96.7 12:15 out on the open sea
+ 97.0 12:43 keo: "No, I don't miss it. I only want to see if it's all still there. Are you going?"
+ 98.0 17:03 keo: "No, don't go yet. ...Now go."
+101.1 05:36 keo: "No, that rock's got somebody on it. They're fat."
+102.2 08:26 keo points, and says nothing: Gulls, 1088 m off
+103.9 17:32 keo: "No, can I? Only my hand. You hold it too."
+104.2 17:52 keo: "I'm doing it. No, don't help. ...Are you still there?"
+104.7 18:44 keo: "No, you have it. My hands are tired of being careful."
+106.9 05:39 keo: "No, the other one sits like supper's over. Is it?" (to the one at the rudder alone)
+110.9 17:39 keo: "No, see the birds? They're all shouting at one bit of water."
+113.7 05:38 keo: "The other one holds it with one finger, nearly. No, look when they do." (to the one forward alone)
+116.8 17:49 keo: "The other one hasn't got up for so long. Are they part of the raft?" (to the one at the rudder alone)
+120.4 07:40 keo: "The other one talks to the rudder. No, not out loud." (to the one forward alone)
+131.5 05:54 out on the open sea
+134.0 17:26 keo: "The other one's good at this. No, I'm not telling them." (to the one at the rudder alone)
+137.1 05:44 keo: "If there's only one fish, the other one gets it. No, don't be sad." (to the one forward alone)
+140.1 17:58 keo: "Which of you is first? The other one looks as if it's you." (to the one at the rudder alone)
+143.2 06:21 keo: "My uncle has a boat. I'll have two, one for each foot."
+148.2 04:54 keo: "No, I'm not asleep. I'm listening to the logs."
+151.6 18:07 keo: "No, don't shout, they'll go in. ...Can I shout?"
+154.2 05:41 keo: "She goes where I say! She goes a bit after I say."
+156.9 15:35 keo: "No, that knot's good. I looked at all of them. That one's good."
+157.0 15:44 keo: "No, that's all right. We were crew for a bit."
+159.3 17:53 out on the open sea
+160.1 18:13 mender: "I have not been over since the whale. Would she carry me?"
+161.2 20:28 mender: "Where does an old man do least harm? There. Good."
+164.3 06:08 mender: "Your friend has sat so long, a bird would build on them." (to the one at the rudder alone)
+165.5 09:18 mender points, and says nothing: Isle, 5590 m off
+166.5 13:03 mender: "That one I do not know. They have put it there since."
+167.4 16:29 mender points, and says nothing: Isle, 5204 m off
+171.5 01:30 mender: "That star I know. We do not speak, but I know it."
+173.0 05:48 mender points, and says nothing: Rock, 997 m off
+173.9 07:13 mender points, and says nothing: Rock, 995 m off
+175.1 11:28 mender: "Your friend steers as if somebody were asleep below. I like that." (to the one forward alone)
+176.1 15:36 mender points, and says nothing: Isle, 7183 m off
+180.0 05:33 out on the open sea
+180.0 05:33 mender: "We have been nowhere, and I shall tell it anyway."
+180.0 05:33 keo: "Did you tell them I steered? No, tell them again."
+SEA 2 ctpy longest at sea 4.9 min; 19 stretches of three minutes, 66 of 126 min at sea; pointed 19; along: Sits 55.7, Sleeps 25.5, Stands 12.6, Cold 7.9, HoldsOn 3.9, AtTheRudder 3.0, Steers 1.4, Points 1.2
+PASSAGE 2 ctpy without 2.5
+PASSAGE 2 ctpy with 4.8
+PASSAGE 2 ctpy with 3.5
+PASSAGE 2 ctpy with 4.4
+PASSAGE 2 ctpy with 3.7
+PASSAGE 2 ctpy with 4.9
+PASSAGE 2 ctpy with 3.4
+PASSAGE 2 ctpy without 0.0

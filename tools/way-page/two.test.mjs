@@ -1,17 +1,29 @@
-// Two tabs of the page in the stand-in room: one raft, the second follows the first's, its pegs and its pointing arm are seen, and the helm changes hands. Run: node --test tools/way-page/two.test.mjs
+// The page of finding the way is made whole and its code can be read, wherever there is .NET. Two tabs of the page in the stand-in room: one raft, the second follows the first's, its pegs and its pointing arm are seen, and the helm changes hands (left out, and said so, where there is no browser). Run: node --test tools/way-page/two.test.mjs
 import assert from 'node:assert/strict';
-import { copyFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { Script } from 'node:vm';
+import { noBrowser } from '../lib/playwright-here.mjs';
+import { hasNet } from '../walk-code/make.mjs';
 import { opened } from '../walk-page/look.mjs';
 import { made } from './make.mjs';
 
-test('two on one raft', { timeout: 100000 }, async () => {
+const noRules = hasNet() ? false : 'no .NET 8 on this machine: the page is not made', page = join(dirname(fileURLToPath(import.meta.url)), 'out/finding-the-way.html');
+
+test('the page of finding the way is made whole', { skip: noRules }, async () => {
+  const { places } = await made(), code = readFileSync(page, 'utf8').match(/<script type="module">([\s\S]*)<\/script>/)[1];
+  assert.ok(places.length > 0, 'places to sail to');
+  assert.doesNotMatch(code, /\/\*code\*\//);
+  assert.doesNotThrow(() => new Script(`(async () => {${code}\n})`));
+});
+
+test('two on one raft', { timeout: 100000, skip: noRules || noBrowser() }, async () => {
   await made();
   const folder = mkdtempSync(join(tmpdir(), 'way-two-'));
-  copyFileSync(join(dirname(fileURLToPath(import.meta.url)), 'out/finding-the-way.html'), join(folder, 'index.html'));
+  copyFileSync(page, join(folder, 'index.html'));
   const { pages, said, close } = await opened(folder, '', { size: [480, 270], tabs: 2, standin: { rate: 30, lost: 0.1, late: 0.1 } });
   const both = async (seconds) => { for (let t = 0; t < seconds; t += 0.1) { for (const q of pages) await q.evaluate(() => way.runs(0.1)); await pages[0].waitForTimeout(12); } };
   try {

@@ -57,7 +57,7 @@ public static class RiverGrowth
         float pick = U(land, i, j, 0), grown = U(land, i, j, 1), turn = U(land, i, j, 2);
         var p = new Vector2((i + U(land, i, j, 3)) * Every, (j + U(land, i, j, 4)) * Every);
         var here = land.At(p);
-        float level = here.level > -100f ? here.level : land.LevelBeside(p);
+        float level = here.level > -100f && here.sand <= 0f ? here.level : land.LevelBeside(p);
         if (level < -100f) return;
         float up = here.ground - level, drift = RiverNoise.At(land.seed + 90, p.x / 8.5f, p.y / 8.5f), clump = RiverNoise.At(land.seed + 91, p.x / 3.1f, p.y / 3.1f);
         float quick = 0f, fall = 0f, beyond = Wide, sand = here.sand;
@@ -73,13 +73,13 @@ public static class RiverGrowth
         if (up < 0.12f && up > -ReedDeep && here.still > 0.4f && quick < 0.12f && here.sand < 0.4f && beyond > -0.9f)
         {
             float lake = here.still >= 1f ? 1f : 0.45f;
-            if (drift * 0.7f + clump * 0.3f > 0.05f - 0.12f * lake && pick < 0.95f * lake && beyond > 1.2f) Put(IslandPlant.SwordGrass, 3, 0.8f + 0.5f * grown, 1.25f + 0.2f * drift);
+            if (drift * 0.7f + clump * 0.3f > 0.05f - 0.12f * lake && pick < 0.95f * lake && beyond > 1.2f && up < -0.03f) Put(IslandPlant.SwordGrass, 3, 0.62f + 0.38f * grown, 1.05f + 0.2f * drift);
             return;
         }
         if (up < 0.04f || Kept(land, things, p, 0f) || Sheer(land, p, here.ground)) return;
         if (sand > 0.5f)
         {
-            if (up > 0.6f && pick < 0.7f * Mathf.Clamp01(0.25f + 1.6f * drift + 0.5f * (up - 0.9f))) Put(IslandPlant.Marram, 2, 0.7f + 0.5f * grown, 1f, 0.05f);
+            if (up > 0.6f && beyond > ClearOfTheWet && pick < 0.7f * Mathf.Clamp01(0.25f + 1.6f * drift + 0.5f * (up - 0.9f))) Put(IslandPlant.Marram, 2, 0.7f + 0.5f * grown, 1f, 0.05f);
             else if (up > 0.5f && pick > 0.985f) Put(IslandPlant.SeaKale, 2, 0.8f + 0.4f * grown, 1f);
             return;
         }
@@ -102,15 +102,18 @@ public static class RiverGrowth
             else if (shade > 0.35f && pick > 0.45f && drift > 0f) Put(IslandPlant.Bluebell, 2, 0.8f + 0.4f * grown, 1f);
             return;
         }
-        if (beyond > 7f && drift > 0.28f)
+        if (beyond > 7f && drift > 0.28f || beyond > 3.5f && up > 1.4f && drift > 0.16f)
         {
             if (pick < 0.5f) Put(IslandPlant.Bracken, 2, 0.7f + 0.5f * grown, 1f);
             return;
         }
         if (pick < 0.36f * Mathf.Clamp01(0.6f - 1.4f * drift)) Put(IslandPlant.MeadowGrass, 3, 0.75f + 0.5f * grown, 1f);
-        else if (pick > 0.9f && drift < 0f) Put(clump > 0f ? IslandPlant.Daisy : IslandPlant.Poppy, 2, 0.8f + 0.4f * grown, 1f);
+        else if (up > 1.4f && beyond > 3f && pick > 0.965f) Put(clump > 0.1f ? IslandPlant.Gorse : IslandPlant.Foxglove, 2, 0.6f + 0.5f * grown, 1f);
+        else if (pick > 0.86f && drift < 0.1f) Put(clump > 0f ? IslandPlant.Daisy : IslandPlant.Poppy, 2, 0.8f + 0.4f * grown, 1f);
         else if (pick > 0.885f) Put(IslandPlant.Foxglove, 2, 0.75f + 0.4f * grown, 1f);
     }
+
+    public const float OffColumns = 2.2f, ClearOfTheWet = 2.6f;
 
     static List<PlantedPiece> Trees(RiverLand land, RiverThings things)
     {
@@ -134,11 +137,12 @@ public static class RiverGrowth
         float off = s.half + (row == 0 ? 1.7f + 2.4f * U(land, i, j, 2) : row == 1 ? 5f + 4f * U(land, i, j, 2) : 10f + (TreesWide - 10f) * U(land, i, j, 2));
         var p = s.at + new Vector2(-s.way.y, s.way.x) * (side * off);
         float grove = RiverNoise.At(land.seed + 95, p.x / 31f, p.y / 31f) + 0.35f * RiverNoise.At(land.seed + 96, p.x / 9f, p.y / 9f);
-        if (U(land, i, j, 3) > Mathf.Clamp01(0.42f + 1.5f * grove) || Kept(land, things, p, 1.2f)) return;
+        if (U(land, i, j, 3) > Mathf.Clamp01(0.42f + 1.5f * grove) || RiverMouth.SandBeside(land, p) > 0.25f || Kept(land, things, p, 1.2f)) return;
         var here = land.At(p);
         float level = land.LevelBeside(p), up = here.ground - level;
         if (here.bare > 0.15f || here.level > here.ground - 0.35f || level < -100f && row < 2 || up < 0.45f && row < 2) return;
         if (Mathf.Abs(land.At(p + Vector2.right).ground - land.At(p - Vector2.right).ground) > 2.4f || Mathf.Abs(land.At(p + Vector2.up).ground - land.At(p - Vector2.up).ground) > 2.4f) return;
+        if (RiverColumnsLaid.By(land.walls, p, OffColumns)) return;
         bool oak = row == 2 ? U(land, i, j, 4) < 0.7f : row == 1 && U(land, i, j, 4) < 0.25f, may = !oak && U(land, i, j, 5) < 0.45f;
         float room = oak ? 7f : may ? 3.2f : 2.7f;
         if (all.Exists(t => (t.Local - p).magnitude < room + (t.kind == IslandPlant.Oak ? 3f : 0.4f))) return;

@@ -15,7 +15,7 @@ static class EverythingOn
         return d.FullName;
     }
 
-    static string Folder => Path.Combine(Root(), "docs/work/reviews/next-play-build/folder");
+    static string Folder => Path.Combine(Root(), "docs/work/reviews/play-build-three/folder");
 
     public static string[] WordsOf(string file)
     {
@@ -32,7 +32,7 @@ static class EverythingOn
     [ModuleInitializer]
     internal static void Given()
     {
-        typeof(CommandLine).GetField("given", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, AllNew.Started(WordsOf(Whole).Prepend("Boat").ToArray(), true));
+        typeof(CommandLine).GetField("given", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, AllNew.Started(WordsOf(Whole).Prepend("Boat").Append("-sea-on-the-way").ToArray(), true));
         string kept = Path.Combine(Root(), "unity/Assets/Resources"), recipes = Path.Combine(kept, CityRecipes.Folder);
         var cities = Texts(recipes);
         LandFirst.By = new HulkCitiesFirst(new LandFirstCities(cities, File.ReadAllText(Path.Combine(recipes, LandFirstCities.Chosen + ".txt")), CityRecipes.TownsKept()), Texts(Path.Combine(kept, HulkRecipe.Folder)));

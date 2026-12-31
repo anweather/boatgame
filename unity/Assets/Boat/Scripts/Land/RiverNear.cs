@@ -44,6 +44,8 @@ public sealed class RiverNear
     int working;
     volatile bool stopped;
     volatile Exception failed;
+    readonly Queue<RiverKey> dropped = new();
+    readonly TriedAgain again = new();
 
     public RiverNear(RiverLand land, Color rock) => (this.land, this.rock) = (land, rock);
 
@@ -76,6 +78,17 @@ public sealed class RiverNear
     static float From(int kind) => kind == 2 ? RiverThings.MiddleTo - Ahead : 0f;
 
     static float Rank(int kind, float away) => away + kind switch { RiverKey.Solid => 0f, RiverKey.Water or RiverKey.Fall => 6f, 0 => 12f, _ => 40f };
+
+    public Exception ToSay(double seconds)
+    {
+        lock (gate)
+        {
+            if (dropped.Count == 0) return null;
+            if (again.Due(seconds, out bool says))
+                while (dropped.Count > 0 && dropped.Dequeue() is var key) stands[key.kind][key.at] = Stands.Not;
+            return says ? failed : null;
+        }
+    }
 
     public void Look(Vector3 eye)
     {
@@ -132,7 +145,11 @@ public sealed class RiverNear
             lock (gate)
                 if (!stopped) ready.Enqueue(laid);
         }
-        catch (Exception e) { failed = e; }
+        catch (Exception e)
+        {
+            lock (gate) dropped.Enqueue(key);
+            failed = e;
+        }
         finally { System.Threading.Interlocked.Decrement(ref working); }
     }
 

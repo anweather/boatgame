@@ -66,12 +66,14 @@ public sealed class VillageWetShown : MonoBehaviour
         }
         here = here != null && here != this && here.shown ? here : this;
         if (here != this) return;
-        wet ??= new VillageWet(seed, World.Of(middle), Pace.Settings);
+        float shift = SkyInScene.Handed.HourShift;
+        if (wet == null || wet.hourShift != shift) wet = new VillageWet(seed, World.Of(middle), Pace.Settings, shift);
         if (asking == null && GameClock.Reached(next))
         {
             next = GameClock.Next(Every);
             double world = GameClock.World;
-            asking = LowWork.Run(() => wet.At(world));
+            var walked = wet;
+            asking = LowWork.Run(() => walked.At(world));
         }
         if (asking is not { IsCompleted: true }) return;
         if (asking.Exception != null)
@@ -89,7 +91,7 @@ public sealed class VillageWetShown : MonoBehaviour
         if (now.Dry && !laid) return;
         if (!Laid()) return;
         Lamps(eye);
-        TownRain.Now(now, GameClock.Now, Village.Instance != null && Village.Instance.Lit ? LampBright : 0f, RenderSettings.ambientSkyColor.linear, RenderSettings.ambientEquatorColor.linear, RenderSettings.ambientGroundColor.linear, 0f);
+        TownRain.Now(now, GameClock.Now, Village.FireLit ? LampBright : 0f, RenderSettings.ambientSkyColor.linear, RenderSettings.ambientEquatorColor.linear, RenderSettings.ambientGroundColor.linear, 0f);
     }
 
     bool Laid()

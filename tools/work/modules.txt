@@ -117,7 +117,7 @@ module games    uses world
 module talk     uses world citykindfaces climate goals
 module citykindfaces uses world
 module kit      uses world frame leaves light materials citykindfaces
-module islandmaker uses world faces leaves light fire climate landplan paths citykindfaces materials kit wing
+module islandmaker uses world faces leaves light fire climate landplan paths citykindfaces materials kit
 module freshcity uses world landplan paths citykindfaces materials kit islandmaker
 module castleisle uses world landplan
 module castleshown uses world faces frame air leaves landplan castleisle islandmaker materials kit land

@@ -21,7 +21,7 @@ Shader "Boat/Cut Leaf"
         #define _SHADOWS_SOFT 1
         #define AIR_LOOKS
         #define STAND_IN_FADES
-        #if defined(CUT_PALM) || defined(CUT_GARDEN)
+        #if defined(CUT_PALM) || defined(CUT_GARDEN) || defined(PLANTS_TOGETHER)
         #define CUT_STOOD
         #endif
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -31,6 +31,7 @@ Shader "Boat/Cut Leaf"
         #define PEAK_CLOUD
         #include "../../Air/Shaders/Air.hlsl"
         #include "../../Look/Shaders/Sway.hlsl"
+        #include "../../Look/Shaders/PlantsTogether.hlsl"
         #include "../../Look/Shaders/StandIn.hlsl"
 
         TEXTURE2D(_CutSheet);
@@ -166,7 +167,7 @@ Shader "Boat/Cut Leaf"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_fragment _ LOW_HAZE
-            #pragma multi_compile_local _ CUT_STOOD CUT_PALM CUT_GARDEN
+            #pragma multi_compile_local _ CUT_STOOD CUT_PALM CUT_GARDEN PLANTS_TOGETHER
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
             #include "../../Light/Shaders/FireLight.hlsl"
             #include "../../Light/Shaders/LeafLight.hlsl"
@@ -197,8 +198,9 @@ Shader "Boat/Cut Leaf"
                 #endif
             };
 
-            Varyings Vert(Attributes input, uint id : SV_InstanceID)
+            Varyings Vert(Attributes input, uint instance : SV_InstanceID)
             {
+                uint id = PlantAt(instance);
                 CutCorner c = CutPlaced(input, id);
                 Varyings o;
                 o.positionWS = c.at;
@@ -284,8 +286,9 @@ Shader "Boat/Cut Leaf"
                 float4 at : TEXCOORD2;
             };
 
-            Varyings Vert(Attributes input, uint id : SV_InstanceID)
+            Varyings Vert(Attributes input, uint instance : SV_InstanceID)
             {
+                uint id = PlantAt(instance);
                 CutCorner c = CutPlaced(input, id);
                 Varyings o;
                 #if defined(_CASTING_PUNCTUAL_LIGHT_SHADOW)
@@ -321,7 +324,7 @@ Shader "Boat/Cut Leaf"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_local _ CUT_STOOD CUT_PALM CUT_GARDEN
+            #pragma multi_compile_local _ CUT_STOOD CUT_PALM CUT_GARDEN PLANTS_TOGETHER
 
             struct Varyings
             {
@@ -331,8 +334,9 @@ Shader "Boat/Cut Leaf"
                 float3 fromEye : TEXCOORD2;
             };
 
-            Varyings Vert(Attributes input, uint id : SV_InstanceID)
+            Varyings Vert(Attributes input, uint instance : SV_InstanceID)
             {
+                uint id = PlantAt(instance);
                 CutCorner c = CutPlaced(input, id);
                 Varyings o;
                 o.positionCS = BentClip(c.at);
@@ -360,7 +364,7 @@ Shader "Boat/Cut Leaf"
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
-            #pragma multi_compile_local _ CUT_STOOD CUT_PALM CUT_GARDEN
+            #pragma multi_compile_local _ CUT_STOOD CUT_PALM CUT_GARDEN PLANTS_TOGETHER
 
             struct Varyings
             {
@@ -371,8 +375,9 @@ Shader "Boat/Cut Leaf"
                 float3 fromEye : TEXCOORD3;
             };
 
-            Varyings Vert(Attributes input, uint id : SV_InstanceID)
+            Varyings Vert(Attributes input, uint instance : SV_InstanceID)
             {
+                uint id = PlantAt(instance);
                 CutCorner c = CutPlaced(input, id);
                 Varyings o;
                 o.positionCS = BentClip(c.at);

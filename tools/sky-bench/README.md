@@ -152,6 +152,17 @@ arguments parted by `|`) are all it takes: it draws on the machine's own graphic
 high thin cloud toward the sun, across and away; the sun 1, 2 and 3 degrees under, toward and away, with high cloud and with low heaps) and prints the colours at the places named in `photographs.json` beside theirs;
 `colours <folder>` prints them again. The photographs are private and never in the repository. About ten seconds a view.
 
+## What has just come into sight (`motion.mjs`, brief 579)
+
+`draw --at 120` draws as the game does at that many frames a second: over 72 one dot in nine a frame (`CloudsSpread.cs`), else one in four. `--shows 0,7,29` keeps those frames of a `--film` alone, `--moving <n>` with `--holds <n>` turns and then stands,
+and `--wall <degrees>,<degrees a second>` stands a wall over the right of the picture whose edge moves (the clouds behind it are left out, as `_CloudOpen` does; the wall itself is not painted).
+`node tools/sky-bench/motion.mjs take <folder> [--only broken,fair,low] [--cases quarter,slow,cliff] [--rates 60,120] [-- --define SKY_AT_ONCE]` draws a quarter turn in 0.25 s, a turn of 20 degrees a second and a wall's edge going by, and prints for the frames 1, 2, 4, 8, 16, 30 and 60 after a place came into sight,
+at the clouds' edges alone and against the same sky at rest: dots standing alone in a thousand, the share of the fine marks that is there, and how far a dot is off, of 255. All of it takes some ten minutes on 4 cores; one sky and one case about a minute. `motion.test.mjs` holds it.
+
+## Every kind of high cloud (`kinds.mjs`, #1814)
+
+`node tools/sky-bench/kinds.mjs take <folder> [--only sheet,threads-noon] [--size 1920x1080]` draws the five kinds at noon, with a low sun, at sunset and after it, toward the sun and away, and prints the photographs' colours beside ours; `colours <folder>` prints them again; `python3 tools/sky-bench/kinds-sheet.py <folder> <out>` lays the sheets.
+
 ## A dump from a running game (`dumper/`)
 
 `node tools/sky-bench/dumper/dump.mjs <folder>`, with the Editor in Play mode and the main camera at the view wanted,

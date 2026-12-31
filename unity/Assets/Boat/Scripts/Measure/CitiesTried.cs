@@ -15,7 +15,7 @@ public static class CitiesTried
 
     static IEnumerator All(float seconds, System.Action<string> say)
     {
-        int seed = Islands.Instance.seed, stood = 0;
+        int seed = GroundHere.Seed, stood = 0;
         if (!(IslandPlan.Source is MadeIslands made))
         {
             say("NOT in any city: no made islands");
@@ -35,6 +35,7 @@ public static class CitiesTried
 
     static IEnumerator Stood(string theme, Vector2 middle, float seconds, System.Action<string> say)
     {
+        FormsRecorded.At("city-" + theme);
         BenchScene.Weather(WeathersNamed.All["fair"]);
         var off = (World.HomeCentre - middle).normalized * Off;
         CityStandMeasured.FlyTo(new Vector3(middle.x + off.x, Over, middle.y + off.y), new Vector3(middle.x, 0f, middle.y));
@@ -45,7 +46,7 @@ public static class CitiesTried
             say("NOT laid: the city of " + theme);
             yield break;
         }
-        while (!Islands.Instance.Ready && GameClock.RealSeconds < until) yield return null;
+        while (!GroundHere.Now.Ready && GameClock.RealSeconds < until) yield return null;
         var city = CitiesInWorld.Instance.Laid;
         var eyes = CityLooks.Eyes(city);
         yield return At(Noon, eyes, seconds);

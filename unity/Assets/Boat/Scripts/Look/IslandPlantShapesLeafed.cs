@@ -26,7 +26,7 @@ public static partial class IslandPlantShapes
         IslandPlant.Taro => LeafPicture.Taro,
         IslandPlant.StiltTree => LeafPicture.Mangle,
         IslandPlant.Nipa => LeafPicture.Nipa,
-        IslandPlant.Oak => LeafPicture.Oak,
+        IslandPlant.Oak or IslandPlant.Alder or IslandPlant.Willow or IslandPlant.Ash => LeafPicture.Oak,
         IslandPlant.Hawthorn => LeafPicture.May,
         IslandPlant.Gorse => LeafPicture.Gorse,
         IslandPlant.Hibiscus => LeafPicture.Hibiscus,
@@ -36,6 +36,8 @@ public static partial class IslandPlantShapes
         IslandPlant.BrushTree => LeafPicture.Pompom,
         IslandPlant.Ohia => LeafPicture.OhiaLeaf,
         IslandPlant.RingFlower => LeafPicture.Flower,
+        IslandPlant.BackThicket or IslandPlant.OldThicket => LeafPicture.ThicketLeaf,
+        IslandPlant.ManeWeed => LeafPicture.ManeLock,
         _ => null,
     };
 
@@ -71,6 +73,9 @@ public static partial class IslandPlantShapes
         IslandPlant.StiltTree => LeafedStilt(shape, level, sheet),
         IslandPlant.Nipa => LeafedNipa(shape, level, sheet),
         IslandPlant.Oak => LeafedOak(shape, level, sheet),
+        IslandPlant.Alder => LeafedAlder(shape, level, sheet),
+        IslandPlant.Willow => LeafedWillow(shape, level, sheet),
+        IslandPlant.Ash => LeafedOak(shape, level, sheet, AshDye),
         IslandPlant.Hawthorn => LeafedHawthorn(shape, level, sheet),
         IslandPlant.Gorse => Tuffet(1700 + shape * 43, level, sheet, LeafPicture.Gorse, 1.05f, 1.15f, 9, 5, 3),
         IslandPlant.Hibiscus => LeafedHibiscus(shape, level, sheet),
@@ -79,6 +84,9 @@ public static partial class IslandPlantShapes
         IslandPlant.BrushTree => LeafedBrushTree(shape, level, sheet),
         IslandPlant.Ohia => LeafedOhia(shape, level, sheet),
         IslandPlant.RingFlower => LeafedRing(shape, level, sheet),
+        IslandPlant.BackThicket => LeafedBackThicket(shape, level, sheet),
+        IslandPlant.OldThicket => LeafedOldThicket(shape, level, sheet),
+        IslandPlant.ManeWeed => LeafedMane(shape, level, sheet),
         _ => Tuffet((int)k * 311 + shape * 47, level, sheet, k == IslandPlant.Saltbush ? LeafPicture.ScrubGrey : LeafPicture.Scrub, 0.95f, 0.95f, 8, 5, 3),
     };
 

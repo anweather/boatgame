@@ -123,19 +123,21 @@ public sealed partial class CliffRockStep : RaisingStep
         }
     }
 
+    static readonly List<(float away, Chunk mid, int level)> asked = new();
+
     static void Stream(RaisedIsland island, Made g, Vector3 eye, double from)
     {
         int making = 0;
         foreach (var c in g.fine.Values)
             if (c.making != null && !c.making.IsCompleted) making++;
-        var asked = new List<(float away, Chunk mid, int level)>();
+        asked.Clear();
         foreach (var m in g.mid)
         {
             float away = Away(g.rock, m.key, eye);
             int want = Wanted(away, m.shown);
             if (want != m.shown) asked.Add((away, m, want));
         }
-        asked.Sort((a, b) => a.away.CompareTo(b.away));
+        if (asked.Count > 1) asked.Sort(static (a, b) => a.away.CompareTo(b.away));
         g.busy = asked.Count > 0;
         foreach (var (_, m, want) in asked)
         {
@@ -247,6 +249,13 @@ public sealed partial class CliffRockStep : RaisingStep
         if (c.solid != null) island.colliders.Remove(c.solid);
         if (c.part != null) RaisedIsland.Destroy(c.part.gameObject);
         RaisedIsland.Destroy(c.mesh);
+    }
+
+    public override bool InHand(RaisedIsland island)
+    {
+        foreach (var c in island.Of<Made>().fine.Values)
+            if (c.baking is { IsCompleted: false }) return true;
+        return false;
     }
 
     public override void Drop(RaisedIsland island)

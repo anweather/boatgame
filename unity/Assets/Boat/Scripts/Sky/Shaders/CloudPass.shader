@@ -8,7 +8,8 @@
 //     smoothed up to it, B389, B404: as much, it swung with which pixel of four was traced) into what was kept, found where it was last frame by the camera's
 //     turning and by its moving against the cloud seen there (the trace's distance to it, F37: flying,
 //     the clouds near move across the view), clamped to the new frame's neighbourhood so moving clouds
-//     don't smear. The grain averages out; the skybox (Sky.shader) looks the result up by direction.
+//     don't smear (with -clouds-at-once, SKY_AT_ONCE: each dot counts how often it was worked out and takes the plain mean until it was often enough, CloudsAtOnce.cs).
+//     The grain averages out; the skybox (Sky.shader) looks the result up by direction.
 //     The rays at sunrise and sunset go to a second picture, blurred and kept over more frames.
 //   9 Rays: after the trace, while a low sun's rays can show, their shade into the red of the trace's second target alone;
 //  11 Open: before the trace, for each tile of 4 by 4 dots whether the solid things' depth leaves any sky in it; a dot in a
@@ -105,6 +106,7 @@ Shader "Hidden/Boat/Cloud Pass"
             #pragma vertex Vert
             #pragma fragment Resolve
             #pragma multi_compile_fragment _ SKY_RAYS
+            #pragma multi_compile_fragment _ SKY_AT_ONCE
 
             TEXTURE2D(_CloudTraced); SAMPLER(sampler_CloudTraced);
             TEXTURE2D(_CloudHistory); SAMPLER(sampler_CloudHistory);
@@ -116,7 +118,16 @@ Shader "Hidden/Boat/Cloud Pass"
             float3 _CloudMoved;
             float _CloudFreshSoft;
             static const float UntracedShareOfBlend = 0.33, HeldWhenSparse = 0.1, FliesWhole = 4.0, FliesUnfelt = 0.25;
-            static const float FreshReach = 0.7, FreshOwnDepth = 4.0;
+#ifdef SKY_AT_ONCE
+            static const float FreshReach = 1.4;
+            static const int FreshAcross = 3;
+#else
+            static const float FreshReach = 0.7;
+            static const int FreshAcross = 5;
+#endif
+            static const float FreshOwnDepth = 4.0;
+            static const float FreshTraces = 0.5, AloneTill = 6.0;
+            static const int GatherReach = 2;
             static const float RoomRoundTheTrace = 0.5, DriftWhole = 0.015625, DriftUnfelt = 0.05;
 
             float SeenOrNowhere(float seen)
@@ -148,9 +159,9 @@ Shader "Hidden/Boat/Cloud Pass"
                 float2 home = floor(at) + 0.5;
                 float4 sum = 0.0;
                 float weight = 0.0;
-                [loop] for (int k = 0; k < 25; k++)
+                [loop] for (int k = 0; k < FreshAcross * FreshAcross; k++)
                 {
-                    float2 texel = home + float2(k % 5, k / 5) - 2.0, off = texel - at, uv = texel / size;
+                    float2 texel = home + float2(k % FreshAcross, k / FreshAcross) - float(FreshAcross / 2), off = texel - at, uv = texel / size;
                     float away = SeenAt(uv);
                     float w = exp(-FreshReach * dot(off, off) - FreshOwnDepth * abs(away - here) / max(min(away, here), 1e-3)) + 1e-4;
                     sum += w * SAMPLE_TEXTURE2D_LOD(_CloudTraced, sampler_CloudTraced, uv, 0);
@@ -159,10 +170,64 @@ Shader "Hidden/Boat/Cloud Pass"
                 return sum / weight;
             }
 
+#ifdef SKY_AT_ONCE
+            bool GathersBehindLand(float2 block)
+            {
+                if (_CloudOpenAsked < 0.5) return false;
+                int2 least = max(int2(block) - GatherReach, 0) / OpenTile, most = (int2(block) + GatherReach) / OpenTile;
+                float4 open = 0.0;
+                [loop] for (int k = 0; k < 16; k++)
+                {
+                    int2 off = int2(k % 4, k / 4) - 1;
+                    float seen = LOAD_TEXTURE2D(_CloudOpen, max(least + off, 0)).r;
+                    bool2 toLeast = off <= 1, toMost = off >= most - least - 1 && off <= most - least + 1;
+                    open = max(open, seen * float4(toLeast.x && toLeast.y, toMost.x && toLeast.y, toLeast.x && toMost.y, toMost.x && toMost.y));
+                }
+                return any(open < 0.5);
+            }
+
+            float4 KeptSharp(float2 before, float4 plain)
+            {
+                float2 size;
+                _CloudHistory.GetDimensions(size.x, size.y);
+                float2 at = before * size, middle = floor(at - 0.5) + 0.5, f = at - middle;
+                float2 w0 = f * (-0.5 + f * (1.0 - 0.5 * f)), w1 = 1.0 + f * f * (-2.5 + 1.5 * f), w2 = f * (0.5 + f * (2.0 - 1.5 * f)), w3 = f * f * (-0.5 + 0.5 * f);
+                float2 w12 = w1 + w2, near = (middle - 1.0) / size, far = (middle + 2.0) / size, mid = (middle + w2 / w12) / size;
+                float2 places[5] = { float2(mid.x, near.y), float2(near.x, mid.y), mid, float2(far.x, mid.y), float2(mid.x, far.y) };
+                float shares[5] = { w12.x * w0.y, w0.x * w12.y, w12.x * w12.y, w3.x * w12.y, w12.x * w3.y };
+                float4 sum = 0.0;
+                float whole = 0.0, least = 0.0;
+                [loop] for (int k = 0; k < 5; k++)
+                {
+                    float4 tap = SAMPLE_TEXTURE2D_LOD(_CloudHistory, sampler_CloudHistory, places[k], 0);
+                    sum += shares[k] * tap;
+                    whole += shares[k];
+                    least = min(least, tap.a);
+                }
+                return least < 0.0 ? plain : sum / whole;
+            }
+
+            float4 NeverAlone(float2 before, float4 c)
+            {
+                float4 least = 1.0e9, most = -1.0e9;
+                [loop] for (int k = 0; k < 8; k++)
+                {
+                    int at = k < 4 ? k : k + 1;
+                    float4 beside = SAMPLE_TEXTURE2D_LOD(_CloudHistory, sampler_CloudHistory, before + float2(at % 3 - 1, at / 3 - 1) * _CloudTexel.xy, 0);
+                    least = min(least, beside);
+                    most = max(most, beside);
+                }
+                return least.a < 0.0 ? c : clamp(c, least, most);
+            }
+
+            #define KEPT_BESIDE float2
+#else
+            #define KEPT_BESIDE float
+#endif
             struct Resolved
             {
                 float4 clouds : SV_Target0;
-                float rays : SV_Target1;
+                KEPT_BESIDE rays : SV_Target1;
             };
 
             float RaysNow(float2 at, float2 size)
@@ -202,7 +267,12 @@ Shader "Hidden/Boat/Cloud Pass"
                 float2 block = floor(pixel / _CloudSparse.z);
                 o.clouds = float4(0.0, 0.0, 0.0, Behind);
                 o.rays = 1.0;
+#ifdef SKY_AT_ONCE
+                o.rays.y = 0.0;
+                [branch] if (GathersBehindLand(block)) return o;
+#else
                 [branch] if (BehindLand(block)) return o;
+#endif
                 bool traced = all(abs(pixel - block * _CloudSparse.z - _CloudSparse.xy) < 0.5);
                 float2 smooth = (pixel - _CloudSparse.xy) / _CloudSparse.z + 0.5;
                 float4 now = SAMPLE_TEXTURE2D_LOD(_CloudTraced, sampler_CloudTraced, (block + 0.5) / size, 0);
@@ -210,6 +280,9 @@ Shader "Hidden/Boat/Cloud Pass"
                 float rays = RaysNow(smooth, size);
                 o.clouds = Sound(rough);
                 o.rays = rays;
+#ifdef SKY_AT_ONCE
+                o.rays.y = FreshTraces;
+#endif
                 bool inside = false;
                 float2 before = 0.0;
                 [branch] if (_CloudHistoryValid > 0.5) before = Before(i.uv, block, inside);
@@ -237,12 +310,30 @@ Shader "Hidden/Boat/Cloud Pass"
                     drift = max(drift, flies);
                     held = lerp(HeldWhenSparse, 1.0, flies);
                 }
+#ifdef SKY_AT_ONCE
+                BoundsAcross(near, (pixel - block * _CloudSparse.z + 0.5) / _CloudSparse.z, lo, hi, 1.0);
+#else
                 [branch] if (drift > 0.0) BoundsAcross(near, (pixel - block * _CloudSparse.z + 0.5) / _CloudSparse.z, lo, hi, drift);
-                float4 was = SAMPLE_TEXTURE2D_LOD(_CloudHistory, sampler_CloudHistory, before, 0), kept = clamp(was, lo, hi);
+#endif
+                float4 was = SAMPLE_TEXTURE2D_LOD(_CloudHistory, sampler_CloudHistory, before, 0);
+#ifdef SKY_AT_ONCE
+                [branch] if (drift > 0.0) was = KeptSharp(before, was);
+#endif
+                float4 kept = clamp(was, lo, hi);
                 [branch] if (_CloudSparse.w > 0.0) kept = lerp(was, kept, held);
+#ifdef SKY_AT_ONCE
+                float2 keptBeside = SAMPLE_TEXTURE2D_LOD(_CloudRaysHistory, sampler_CloudRaysHistory, before, 0).rg;
+                float keptRays = keptBeside.r, traces = keptBeside.g;
+                float counts = traced ? 1.0 : _CloudSparse.w != 0.0 ? abs(_CloudSparse.w) : UntracedShareOfBlend;
+                float share = max(counts / (traces + counts), _CloudBlend * counts);
+                o.clouds = Sound(lerp(kept, traced ? now : rough, share));
+                [branch] if (traces < AloneTill) o.clouds = NeverAlone(before, o.clouds);
+                o.rays = float2(!RaysInIt ? 1.0 : traced ? lerp(keptRays, rays, _CloudRaysBlend) : keptRays, min(traces + counts, 1.0 / _CloudBlend));
+#else
                 float keptRays = SAMPLE_TEXTURE2D_LOD(_CloudRaysHistory, sampler_CloudRaysHistory, before, 0).r;
                 o.clouds = Sound(lerp(kept, traced ? now : rough, traced ? _CloudBlend : _CloudBlend * (_CloudSparse.w != 0.0 ? abs(_CloudSparse.w) : UntracedShareOfBlend)));
                 o.rays = !RaysInIt ? 1.0 : traced ? lerp(keptRays, rays, _CloudRaysBlend) : keptRays;
+#endif
                 return o;
             }
             ENDHLSL

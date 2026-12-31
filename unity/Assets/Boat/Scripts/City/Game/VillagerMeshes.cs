@@ -57,7 +57,11 @@ public static class VillagerMeshes
 
     public static void Ready(string build)
     {
-        if (turns.Knows(build) || !packed.TryGetValue(build, out var parts)) return;
+        if (!turns.Knows(build) && packed.TryGetValue(build, out var parts)) Begins(build, parts);
+    }
+
+    static void Begins(string build, Packed[] parts)
+    {
         var made = meshes[build] = new Mesh[parts.Length];
         var steps = new List<Action>();
         for (int k = 0; k < parts.Length; k++)

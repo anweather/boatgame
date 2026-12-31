@@ -10,6 +10,14 @@ using UnityEngine;
 public static class CityPacking
 {
     const float Curl = 0.7f, Smiles = 0.35f;
+    const int NearMost = 4100, MiddleMost = 1250;
+
+    static PersonShape Faced(PersonShape to, PersonShape from)
+    {
+        foreach (string face in FolkFace.Shapes)
+            if (from.shapes.TryGetValue(face, out var moved)) to.shapes[face] = moved;
+        return to;
+    }
 
     public static PersonShape Lively(PersonShape shape, PersonFrame frame)
     {
@@ -58,25 +66,44 @@ public static class CityPacking
                 w.Write(b);
             }
             w.Write(city);
+            string stuff = File.ReadLines(Path.Combine(own, "stuffs.txt")).First(l => l.StartsWith(city + "\t"));
+            var stuffs = new CityCloaks(stuff);
+            w.Write(stuff);
             w.Write(string.Join("\n", lines.Where((l, i) => i == 0 || l.Split('\t')[2].StartsWith(city + "-"))));
             w.Write(bodies.ToString());
-            var moves = CityActs.All.Select(a => a.move).Where(m => m != null).Append("Stand").Append("Hark").Distinct().OrderBy(m => m, StringComparer.Ordinal).ToArray();
+            var moves = CityActs.All.Concat(CityActs.InTowns).Select(a => a.move).Where(m => m != null).Append("Stand").Append("Hark").Distinct().OrderBy(m => m, StringComparer.Ordinal).ToArray();
             w.Write(moves.Length);
+            var kept = new PersonMoves();
             foreach (string m in moves)
             {
                 w.Write(m);
-                Bytes(File.ReadAllBytes(Path.Combine(people, "Moves", m + ".bytes")));
+                byte[] move = File.ReadAllBytes(Path.Combine(people, "Moves", m + ".bytes"));
+                kept.Add(m, move);
+                Bytes(move);
             }
             var names = Directory.GetFiles(own, city + "-*.bytes").Select(Path.GetFileNameWithoutExtension).OrderBy(n => n, StringComparer.Ordinal).ToArray();
             w.Write(names.Length);
             foreach (string name in names)
             {
-                PersonShape Read(string folder) => Lively(new PersonShape(name, File.ReadAllBytes(Path.Combine(folder, name + ".bytes"))), frames[name]);
-                var middle = Read(own);
+                PersonShape Read(string folder, bool close) => PersonFeet.Mend(Lively(new PersonShape(name, File.ReadAllBytes(Path.Combine(folder, name + ".bytes"))), frames[name]), frames[name], close);
+                var middle = Read(own, false);
+                var whole = Faced(Read(near, true), new PersonShape(name, File.ReadAllBytes(Path.Combine(near, name + ".bytes"))));
                 bool loaded = !new PersonShape(name, File.ReadAllBytes(Path.Combine(own, name + ".bytes"))).parts.Contains(PersonPiece.Hat);
+                whole = PersonLess.Near(PersonSeen.Of(whole, frames[name], kept), frames[name], NearMost);
+                middle = PersonLess.Of(PersonSeen.Of(middle, frames[name], kept), MiddleMost);
+                var cloak = PersonCloak.Of(middle, frames[name], kept);
                 w.Write(name);
-                foreach (var s in new[] { Read(near), middle, PersonLess.Of(middle, CityWardrobe.Less), PersonLess.Afar(middle, frames[name], loaded) }) Bytes(s.Bytes());
+                foreach (var s in new[] { whole, middle, PersonLess.Of(middle, CityWardrobe.Less), PersonLess.Afar(middle, frames[name], loaded), PersonLess.Of(PersonCloak.Over(middle, cloak, loaded, stuffs, Array.IndexOf(names, name)), CityWardrobe.Less) }) Bytes(s.Bytes());
                 w.Write(loaded);
+                Bytes(cloak.Bytes());
+                var clad = new CityWardrobe.Build { name = name, frame = frames[name], cloak = cloak };
+                clad.shapes[(int)FolkLevel.Middle] = middle;
+                foreach (var s in new[] { whole, middle })
+                {
+                    var under = CloakUnder.Hidden(clad, kept, s);
+                    Bytes(CloakUnder.Bits(CloakUnder.Hooded(clad, s, under)));
+                    Bytes(CloakUnder.Bits(under));
+                }
             }
         }
         return all.ToArray();

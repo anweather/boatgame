@@ -63,7 +63,8 @@ public struct CityFigure
     public string thing, trade;
     public bool poor;
     public int skin, cloth;
-    public bool onBench;
+    public bool onBench, cramped;
+    public bool under, dashes, covers;
 }
 
 public interface ICityPeople
@@ -76,6 +77,12 @@ public interface ICityPeople
     bool Of(int who, double world, out CityFigure figure);
     double World { get; }
     float Hour { get; }
+    int Day { get; }
+    (float rain, float wind, float degrees) Weather { get; }
+    Vector2 Wind { get; }
+    void Covers(System.Func<IReadOnlyList<(Vector2 at, Vector2 facing)>, RainFound> found);
+    RainFound Rained(out double from, out double until);
+    IEnumerable<List<CityFigure>> StandingThrough(int day);
 }
 
 public interface ICityNights

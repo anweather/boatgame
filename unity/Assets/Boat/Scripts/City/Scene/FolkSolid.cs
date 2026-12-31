@@ -31,6 +31,11 @@ public sealed class FolkSolid
         if (near is { } by && (one.localPosition - by).sqrMagnitude < SolidFolk.Near * SolidFolk.Near) Add(one.position, tall, child ? 0.86f : 1f);
     }
 
+    public void Body(Vector3 at, Vector3? near, float tall, bool child)
+    {
+        if (near is { } by && (at - by).sqrMagnitude < SolidFolk.Near * SolidFolk.Near) Add(at, tall, child ? 0.86f : 1f);
+    }
+
     void Add(Vector3 at, float tall, float size)
     {
         bodies.Add(at);

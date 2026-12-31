@@ -19,13 +19,15 @@ public static class GameClock
             asks.Add((who, rank, value));
         }
 
-        public bool GiveUp(string who) => asks.RemoveAll(a => a.who == who) > 0;
+        public void GiveUp(string who)
+        {
+            for (int i = asks.Count - 1; i >= 0; i--) if (asks[i].who == who) asks.RemoveAt(i);
+        }
 
         int Standing()
         {
             int at = -1;
-            for (int i = 0; i < asks.Count; i++)
-                if (at < 0 || asks[i].rank >= asks[at].rank) at = i;
+            for (int i = 0; i < asks.Count; i++) if (at < 0 || asks[i].rank >= asks[at].rank) at = i;
             return at;
         }
 
@@ -177,7 +179,8 @@ public static class GameClock
     public static void GiveUpAhead(string who)
     {
         double was = Ahead;
-        if (aheadAsks.GiveUp(who) && !aheadAsks.Stands(out _)) ahead = was;
+        aheadAsks.GiveUp(who);
+        if (!aheadAsks.Stands(out _)) ahead = was;
     }
 
     public static string AheadHolder => aheadAsks.Holder;

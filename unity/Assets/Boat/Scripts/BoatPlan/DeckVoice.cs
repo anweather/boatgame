@@ -4,7 +4,7 @@ using UnityEngine;
 public static class DeckVoice
 {
     public const string Asked = "-deck-voice";
-    public static bool On = CommandLine.Has(Asked);
+    public static readonly bool On = CommandLine.Has(Asked);
 
     public const float Near = 1f, Far = 26f, AlongADeck = 40f, Steep = 0.5f, FadesFrom = 0.6f, LoudDb = 12f, SpokenDb = -24f;
 

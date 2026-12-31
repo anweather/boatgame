@@ -4,7 +4,7 @@ using UnityEngine;
 // The home village after dark: whoever does not stay up (HomeEvenings) goes in through their own door, round the hearth to the mat that is theirs (Beds: a couple shares one, two children share one, the old have their own) and lies there until they get up and come out by the same way. One mat of the walk-in hut is always left for the crew, so the growers' girl sleeps at the weaver's beside the lore keeper. on a cool or wet night under a blanket (Cool); Lay the nights after it, in what the day leaves empty at its two ends; who has no mat lies on the sail house's floor; where the great storm has taken a house's roof nobody lies in it.
 public static class HomeNights
 {
-    public const float Shares = 0.23f, MatThick = 0.05f, HalfDoor = 0.4f, PastTheDeck = 0.4f, PastTheSteps = 0.5f, StepDown = 0.9f, PathStep = 0.25f, PastTheWall = 0.45f;
+    public const float Shares = 0.23f, MatThick = 0.05f, HalfDoor = 0.4f, PastTheDeck = 0.4f, PastTheSteps = 0.5f, StepDown = 0.9f, PathStep = 0.25f, PastTheWall = 0.45f, RoundAbout = 14f, IntoTheWall = -0.1f, InTheDoorway = 0.75f;
     public const int UnderTheSailsHut = -1;
     public const float Cell = 0.15f, HearthRound = 0.55f, BodyRound = 0.3f, OffTheWall = 0.25f, OverABody = 30f, BodyUp = 0.75f, BodyDown = 0.85f;
     public const int Salt = Nights.Salt;
@@ -26,7 +26,30 @@ public static class HomeNights
         var back = routes.Walk(from, to, false);
         if (HomeGuests.WayIsClear(plan, back)) return back;
         var along = HomeVillageWalks.Line(plan, from, to);
-        return HomeGuests.WayIsClear(plan, along) ? along : Round(plan, there);
+        if (HomeGuests.WayIsClear(plan, along)) return along;
+        var round = Round(plan, there);
+        return StaysOut(plan, round) ? round : FoundRound(plan, from, to) ?? round;
+    }
+
+    static bool StaysOut(HomeVillagePlan plan, IReadOnlyList<Vector2> way)
+    {
+        for (int i = 1; i < way.Count; i++)
+            for (int k = 0; k <= 3; k++)
+                if (Vector2.Lerp(way[i - 1], way[i], k / 3f) is var p && plan.huts.Exists(h => h.form != HomeForm.Shed && h.Outside(p) < IntoTheWall && HomeWay.Segment(p, h.at, h.DoorOut) > InTheDoorway)) return false;
+        return true;
+    }
+
+    static Vector2 FootOf(HomeVillagePlan plan, Vector2 door)
+    {
+        var h = plan.huts.Find(o => o.form != HomeForm.Shed && (o.Door - door).magnitude < 0.1f);
+        return h == null ? door : h.raise == HomeRaise.Stilts ? h.stepFoot + h.Front * PastTheSteps : door + h.Front * StepDown;
+    }
+
+    static List<Vector2> FoundRound(HomeVillagePlan plan, Vector2 from, Vector2 to)
+    {
+        var room = Vector2.one * RoundAbout;
+        var ground = new YardGround(Vector2.Min(from, to) - room, Vector2.Max(from, to) + room, p => HomeVillageAlive.Ground(plan, p), p => plan.Ground(p) < HomeVillage.DryFoot * 0.5f || plan.huts.Exists(h => h.form != HomeForm.Shed && h.Outside(p) < PastTheWall - 0.1f));
+        return ground.Way(FootOf(plan, from), FootOf(plan, to));
     }
 
     static List<Vector2> Round(HomeVillagePlan plan, IReadOnlyList<Vector2> way)

@@ -10,16 +10,31 @@ public sealed partial class BrokenSkin
 
     readonly Dictionary<Vector3, int> rimAt = new();
 
-    int Point(Vector3 p, bool side, bool rim, bool far)
+    readonly List<byte> borders = new();
+
+    public const byte OnTheRimOf = 8;
+
+    public Dictionary<Vector3, byte> Borders()
     {
+        var all = new Dictionary<Vector3, byte>();
+        for (int k = 0; k < at.Count; k++)
+            if (borders[k] != 0) all[at[k]] = (byte)(all.GetValueOrDefault(at[k]) | borders[k]);
+        return all;
+    }
+
+    int Point(Vector3 p, byte border, bool rim, bool far)
+    {
+        bool side = border != 0;
         if (rim && rimAt.TryGetValue(p, out int had))
         {
             sides[had] |= side;
+            borders[had] |= border;
             farther[had] &= far;
             return had;
         }
         if (rim) rimAt[p] = at.Count;
         sides.Add(side);
+        borders.Add((byte)(border | (rim ? OnTheRimOf : 0)));
         rims.Add(rim);
         farther.Add(far);
         at.Add(p);

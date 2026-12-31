@@ -111,7 +111,7 @@ public class OldLandTests
     [Test]
     public void TheYoungTheLowAndTheStrangeKeepTheirHills()
     {
-        foreach (string id in new[] { "salt", "glass", "giant", "mangrove", "dryreef", "geode", "whalefall", "ice" }) Assert.IsNull(OldLandKind.Of(Biomes.Find(id)), id);
+        foreach (string id in new[] { "salt", "glass", "giant", "mangrove", "dryreef", "geode", "whalefall", "ice", "organ" }) Assert.IsNull(OldLandKind.Of(Biomes.Find(id)), id);
         Assert.IsNull(new IslandShape(Recipe("jungle", Landform.Dome, 1, 300f, 100f, false)).Old);
         Assert.AreEqual(0, OldLandKind.YearsOf(Recipe("cone", Landform.Caldera, 1, 300f, 200f)));
         Assert.AreEqual(0, OldLandKind.YearsOf(Recipe("palms", Landform.Dome, 1, 30f, 15f)));

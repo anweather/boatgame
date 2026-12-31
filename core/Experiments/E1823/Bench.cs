@@ -56,8 +56,8 @@ public static class Bench
             }
         using (var sheet = File.Create(Path.Combine(folder, "sheet.f32")))
             foreach (var mip in IslandSprayPaint.CastleSheet()) sheet.Write(MemoryMarshal.AsBytes<Color>(mip));
-        var leaf = LeafLight.Shown(1f, sunUp);
-        File.WriteAllText(Path.Combine(folder, "isle.json"), $"{{\"sheet\":[{IslandSprayPaint.Wide},{IslandSprayPaint.CastleHigh},{IslandSprayPaint.Mips}],\"leaf\":[{N(leaf.x)},{N(leaf.y)},{N(leaf.z)},{N(leaf.w)}],\"meshes\":[{string.Join(",\n", told)}],\"kinds\":[{string.Join(",\n", kinds)}],\"lamps\":[{string.Join(",", isle.lamps.Select(l => V(l.at)))}],\"eyes\":[{string.Join(",\n", eyes.Select((e, k) => Eye(isle, stands, e, k)))}]}}");
+        Vector4 leaf = LeafLight.Shown(1f, sunUp, WoodsAtDusk.On), dusk = LeafLight.Dusked(1f, sunUp, WoodsAtDusk.On);
+        File.WriteAllText(Path.Combine(folder, "isle.json"), $"{{\"sheet\":[{IslandSprayPaint.Wide},{IslandSprayPaint.CastleHigh},{IslandSprayPaint.Mips}],\"leaf\":[{N(leaf.x)},{N(leaf.y)},{N(leaf.z)},{N(leaf.w)}],\"dusk\":[{N(dusk.x)},{N(dusk.y)},{N(dusk.z)},{N(dusk.w)}],\"meshes\":[{string.Join(",\n", told)}],\"kinds\":[{string.Join(",\n", kinds)}],\"lamps\":[{string.Join(",", isle.lamps.Select(l => V(l.at)))}],\"eyes\":[{string.Join(",\n", eyes.Select((e, k) => Eye(isle, stands, e, k)))}]}}");
     }
 
     static void Ground(CastleIsle isle, Action<string, string, int, IEnumerable<float>, List<int>, Vector3, Vector3, float, float, bool> mesh)

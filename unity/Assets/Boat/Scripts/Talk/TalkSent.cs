@@ -15,7 +15,7 @@ public struct TalkStand
     public float Nearest(IReadOnlyList<Hearer> hearers)
     {
         float least = float.PositiveInfinity;
-        foreach (var h in hearers) least = Mathf.Min(least, TalkSettings.Apart(at, high, h.at, h.high));
+        for (int k = 0; k < hearers.Count; k++) least = Mathf.Min(least, TalkSettings.Apart(at, high, hearers[k].at, hearers[k].high));
         return least;
     }
 }
@@ -68,6 +68,9 @@ public readonly struct TalkSent
             case TalkKind.Shore: return KnownHere.Numbered?.Invoke(about) is { } told ? Speech.Shore(p, told, at, s) : Speech.Unknown(p, at, s);
             case TalkKind.Sent: return Speech.Sent(p, about, at, s);
             case TalkKind.Answered: return Speech.Answered(p, about, at, s);
+            case TalkKind.Wonders: return Speech.Wonders(p, about, at, s);
+            case TalkKind.Settles: return Speech.Settles(p, about, at, s);
+            case TalkKind.Knows: return Speech.Knows(p, about, at, s);
             case TalkKind.Echo: return Speech.Echo(p, at, s);
             case TalkKind.Whose: return KnownHere.Own(World.Of(town.centre)) is { } whose ? Speech.Whose(p, whose, at, s) : null;
             case TalkKind.First: return Speech.First(p, about, at, s);

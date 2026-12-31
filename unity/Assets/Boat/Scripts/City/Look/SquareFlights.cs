@@ -7,6 +7,8 @@ public static class SquareFlights
     public const string Name = "broad steps";
     public const float Riser = 0.17f, Tread = 0.36f, Thick = 0.4f, SlabWide = 1.6f, Under = 0.04f, Joint = 0.012f, FlagDeep = 1.15f;
 
+    public static bool Floors(CityArea a) => a.form is { tread: > 0f };
+
     public static int Lay(CityPlan plan, CityBlocks blocks, CityUnderfoot underfoot)
     {
         var kit = CityThemes.KitOf(plan.theme);
@@ -15,8 +17,8 @@ public static class SquareFlights
         int laid = 0;
         foreach (var a in plan.areas)
         {
+            if (!Floors(a)) continue;
             var f = a.form;
-            if (f == null || f.tread <= 0f) continue;
             float up = f.Reach(f.axis), down = f.Reach(-f.axis);
             for (int k = Mathf.FloorToInt(-down / f.tread + 0.5f); (k - 0.5f) * f.tread < up; k++) Floor(blocks, underfoot, kit, looks, f, k, Mathf.Max(-down, (k - 0.5f) * f.tread), Mathf.Min(up, (k + 0.5f) * f.tread));
             for (int k = Mathf.CeilToInt(-down / f.tread - 0.5f); (k + 0.5f) * f.tread < up; k++)

@@ -39,7 +39,7 @@ public class Castaway : MonoBehaviour
         if (cast == null || !cast.CanSkip) return;
         add("Go to the village", cast.SkipToVillage);
         add("Go to the forest island", cast.SkipToForest);
-        if (ValleyHere(cast.seed)) add("Go to the valley isle", cast.SkipToValley);
+        if (CastawayPlaces.ValleyHere(cast.seed)) add("Go to the valley isle", cast.SkipToValley);
         add("Go to the open sea", cast.SkipToOpenSea);
     });
 
@@ -55,6 +55,8 @@ public class Castaway : MonoBehaviour
     public int seed = 1;
 
     public static Castaway Instance { get; private set; }
+    public static bool HasBegun => Instance != null && Instance.Begun;
+    public static bool MaySkip => Instance != null && Instance.CanSkip;
     public static bool Wanted { get; private set; }
     public static bool StartsWrecked => !Application.isEditor && !CommandLine.Has("-aboard") && !CommandLine.Has("-bench");
 
@@ -283,6 +285,7 @@ public class Castaway : MonoBehaviour
         if (!Begun) return;
         GustStrikes = strikes;
         GustPlace = place;
+        GustDue = double.IsNaN(strikes);
     }
 
     void TellsOfTheGust(float dock)
@@ -649,17 +652,6 @@ public class Castaway : MonoBehaviour
     public int Jumps { get; private set; }
     public bool Storming { get; private set; }
 
-    public static readonly WeatherCells.Local StormSky = CastawayPlaces.StormSky;
-    public static readonly Vector3 StormAt = CastawayPlaces.StormAt;
-    public static readonly float[] GlassHours = CastawayPlaces.GlassHours;
-    public static readonly string[] GlassNames = CastawayPlaces.GlassNames;
-    public const float GlassInto = CastawayPlaces.GlassInto, GlassFromLand = CastawayPlaces.GlassFromLand;
-    public const double GlassLooks = CastawayPlaces.GlassLooks;
-
-    public static bool ValleyHere(int seed) => CastawayPlaces.ValleyHere(seed);
-
-    public static bool GlassPlace(int seed, double world, PaceSettings pace, out Vector2 at) => CastawayPlaces.GlassPlace(seed, world, pace, out at);
-
     public static double BreezeLoaded(SaveGame.Beginning saved) => saved != null && saved.breeze ? double.PositiveInfinity : double.NegativeInfinity;
 
     public void SkipToRaft()
@@ -688,9 +680,7 @@ public class Castaway : MonoBehaviour
     {
         if (!Skips()) return;
         SkipToRaft();
-        Storm(false);
-        BreezeUntil = double.NegativeInfinity;
-        SkipTheGust();
+        InTheWeatherAsItIs();
         var home = IslandPlan.Home(seed);
         var way = new Vector3(home.villageWay.x, 0f, home.villageWay.y);
         PutOnSea(new Vector3(home.dockFrom.x, 0.2f, home.dockFrom.y) + way * (home.dockLength + 12f), Quaternion.LookRotation(-way, Vector3.up));
@@ -700,30 +690,18 @@ public class Castaway : MonoBehaviour
     {
         if (!Skips()) return;
         SkipToRaft();
-        Storm(false);
-        BreezeUntil = double.NegativeInfinity;
-        SkipTheGust();
+        InTheWeatherAsItIs();
         var t = IslandPlan.Forest(seed).tall;
         var at = CastawayPlaces.ForestLanding(seed);
         var to = new Vector3(t.landing.x - at.x, 0f, t.landing.y - at.z);
-        PutAboard(TheCrossingsBoat(raft), at, Quaternion.LookRotation(to.sqrMagnitude > 0.01f ? to.normalized : Vector3.forward, Vector3.up));
+        PutAboard(TheCrossingsBoat(raft), at, Heading(to));
     }
-
-    public static Vector3 CrossingFrom(int seed) => CastawayPlaces.CrossingFrom(seed);
-
-    public static Vector3 ForestOff(int seed) => CastawayPlaces.ForestOff(seed);
-
-    public static List<Vector3> CrossingWay(int seed, bool outbound) => CastawayPlaces.CrossingWay(seed, outbound);
-
-    public static Vector3 ForestLanding(int seed) => CastawayPlaces.ForestLanding(seed);
 
     public void SkipToValley()
     {
-        if (!ValleyHere(seed) || !Skips()) return;
+        if (!CastawayPlaces.ValleyHere(seed) || !Skips()) return;
         SkipToRaft();
-        Storm(false);
-        BreezeUntil = double.NegativeInfinity;
-        SkipTheGust();
+        InTheWeatherAsItIs();
         var at = CastawayPlaces.ValleyLanding(seed);
         var to = CastawayPlaces.ValleyShore(seed) - at;
         to.y = 0f;
@@ -735,9 +713,7 @@ public class Castaway : MonoBehaviour
     {
         if (!Skips()) return;
         SkipToRaft();
-        Storm(false);
-        BreezeUntil = double.NegativeInfinity;
-        SkipTheGust();
+        InTheWeatherAsItIs();
         var from = CastawayPlaces.CrossingFrom(seed);
         var to = CastawayPlaces.ForestLanding(seed);
         var way = to - from;
@@ -754,31 +730,27 @@ public class Castaway : MonoBehaviour
         Storm(true);
         var sea = theSea;
         var from = sea.Here ? -new Vector3(sea.Weather.windToward.x, 0f, sea.Weather.windToward.y) : Vector3.forward;
-        PutOnSea(StormAt, Quaternion.LookRotation(from.sqrMagnitude > 0.01f ? from.normalized : Vector3.forward, Vector3.up));
+        PutOnSea(CastawayPlaces.StormAt, Heading(from));
     }
 
     public void SkipToSea()
     {
         if (!Skips()) return;
         SkipToRaft();
-        Storm(false);
-        BreezeUntil = double.NegativeInfinity;
-        SkipTheGust();
-        var with = WindToward(StormAt);
-        PutOnSea(StormAt, Quaternion.LookRotation(with.sqrMagnitude > 0.01f ? with.normalized : Vector3.forward, Vector3.up));
+        InTheWeatherAsItIs();
+        var with = WindToward(CastawayPlaces.StormAt);
+        PutOnSea(CastawayPlaces.StormAt, Heading(with));
     }
 
     public void SkipToOpenSea()
     {
         if (!Skips()) return;
         SkipToRaft();
-        Storm(false);
-        BreezeUntil = double.NegativeInfinity;
-        SkipTheGust();
+        InTheWeatherAsItIs();
         var at = CastawayPlaces.OpenSeaAt(seed, Pace.Settings);
-        var to = new Vector3(at.x, StormAt.y, at.y);
+        var to = new Vector3(at.x, CastawayPlaces.StormAt.y, at.y);
         var with = WindToward(to);
-        PutOnSea(to, Quaternion.LookRotation(with.sqrMagnitude > 0.01f ? with.normalized : Vector3.forward, Vector3.up));
+        PutOnSea(to, Heading(with));
     }
 
     public void SkipTo(Vector3 at, Quaternion turned, bool sailSet)
@@ -800,11 +772,18 @@ public class Castaway : MonoBehaviour
 
     void ClearTheSky()
     {
+        InTheWeatherAsItIs();
+        FairToward = Vector2.zero;
+    }
+
+    void InTheWeatherAsItIs()
+    {
         Storm(false);
         BreezeUntil = double.NegativeInfinity;
-        FairToward = Vector2.zero;
         SkipTheGust();
     }
+
+    static Quaternion Heading(Vector3 way) => Quaternion.LookRotation(way.sqrMagnitude > 0.01f ? way.normalized : Vector3.forward, Vector3.up);
 
     public Vector3 WindToward(Vector3 at)
     {
@@ -817,7 +796,7 @@ public class Castaway : MonoBehaviour
     }
 
     int glassLight = -1, glassJump = -1;
-    public int GlassNext => glassJump == Jumps ? (glassLight + 1) % GlassHours.Length : 0;
+    public int GlassNext => glassJump == Jumps ? (glassLight + 1) % CastawayPlaces.GlassHours.Length : 0;
 
     public Vector2 GlassAt { get; private set; }
 
@@ -825,23 +804,21 @@ public class Castaway : MonoBehaviour
     {
         if (!Skips()) return;
         int light = GlassNext;
-        bool found = GlassPlace(seed, GameClock.World, Pace.Settings, out var at);
+        bool found = CastawayPlaces.GlassPlace(seed, GameClock.World, Pace.Settings, out var at);
         GlassAt = at;
         SkipToRaft();
-        Storm(false);
-        BreezeUntil = double.NegativeInfinity;
-        SkipTheGust();
+        InTheWeatherAsItIs();
         var sky = theSky;
-        if (sky.Here) sky.ShiftHour(Mathf.Repeat(GlassHours[light] - sky.HourAt(GameClock.World, GlassAt), 24f));
-        bool calm = found && WeatherAhead.CalmIn(seed, at, -GlassInto);
+        if (sky.Here) sky.ShiftHour(Mathf.Repeat(CastawayPlaces.GlassHours[light] - sky.HourAt(GameClock.World, GlassAt), 24f));
+        bool calm = found && WeatherAhead.CalmIn(seed, at, -CastawayPlaces.GlassInto);
         CalmWater.Again();
         var sea = theSea;
         var with = sea.Here ? new Vector3(sea.Weather.windToward.x, 0f, sea.Weather.windToward.y) : Vector3.forward;
-        PutOnSea(new Vector3(at.x, StormAt.y, at.y), Quaternion.LookRotation(with.sqrMagnitude > 0.01f ? with.normalized : Vector3.forward, Vector3.up));
+        PutOnSea(new Vector3(at.x, CastawayPlaces.StormAt.y, at.y), Heading(with));
         glassLight = light;
         glassJump = Jumps;
-        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "GLASS the glass sea by {0} at ({1:0}, {2:0}): {3}", GlassNames[light], at.x, at.y,
-            calm ? "the calm " + GlassInto.ToString("0", System.Globalization.CultureInfo.InvariantCulture) + " s in" : "no calm found"));
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "GLASS the glass sea by {0} at ({1:0}, {2:0}): {3}", CastawayPlaces.GlassNames[light], at.x, at.y,
+            calm ? "the calm " + CastawayPlaces.GlassInto.ToString("0", System.Globalization.CultureInfo.InvariantCulture) + " s in" : "no calm found"));
     }
 
     public Vector3 FlaxStandAt { get; private set; }
@@ -852,12 +829,10 @@ public class Castaway : MonoBehaviour
         var isle = Flax.FirstIsland(seed);
         if (!Flax.Landing(isle, out var stand, out var water)) return;
         SkipToRaft();
-        Storm(false);
-        BreezeUntil = double.NegativeInfinity;
-        SkipTheGust();
+        InTheWeatherAsItIs();
         FlaxStandAt = stand;
         var toShore = new Vector3(stand.x - water.x, 0f, stand.z - water.z);
-        PutOnSea(water, Quaternion.LookRotation(toShore.sqrMagnitude > 0.01f ? toShore.normalized : Vector3.forward, Vector3.up));
+        PutOnSea(water, Heading(toShore));
     }
 
     public void Storm(bool on)
@@ -869,7 +844,7 @@ public class Castaway : MonoBehaviour
         var sea = theSea;
         if (sky != null)
         {
-            sky.force = on ? StormSky : (WeatherCells.Local?)null;
+            sky.force = on ? CastawayPlaces.StormSky : (WeatherCells.Local?)null;
             sky.driveSea = !on;
         }
         if (sea.InScene != null) sea.InScene.SeaBelowByHand = on ? ForcedStorm.SeaBelow : 0f;

@@ -197,6 +197,48 @@ public class SeaLionTests
     }
 
     [Test]
+    public void AThingTheRuleOfHandsThrewIsHeardToLandThoughItLiesAlreadyWhenTheWorldHasItBack()
+    {
+        var landings = new SeaLionLandings();
+        Assert.IsFalse(landings.Lands(7, false, true, 0f, false), "what lay there from before");
+        Assert.IsFalse(landings.Lands(7, true, false, 0f, false), "in the air by the rule of hands, moved and not falling");
+        Assert.IsTrue(landings.Lands(7, false, true, 0.3f, false));
+        Assert.IsFalse(landings.Lands(7, false, true, 0f, false), "once");
+        Assert.IsFalse(landings.Lands(8, false, true, 5f, false), "thrown by the world, still falling");
+        Assert.IsFalse(landings.Lands(8, false, true, 1.2f, false));
+        Assert.IsTrue(landings.Lands(8, false, true, 0.2f, false));
+        Assert.IsTrue(landings.Lands(9, false, true, 0f, true), "a fish laid down");
+        Assert.IsFalse(landings.Lands(9, false, false, 0f, true), "a fish in a hand");
+    }
+
+    [Test]
+    public void TheIslandsNumberSaysWhereItsMiddleIs()
+    {
+        foreach (var at in new[] { new Vector2(12034.4f, -8811.7f), new Vector2(-503.2f, 71000.6f), new Vector2(-1f, -1f), Vector2.zero })
+        {
+            long island = ((long)Mathf.RoundToInt(at.x) << 32) ^ (uint)Mathf.RoundToInt(at.y);
+            Assert.Less((SeaLionSaid.CentreOf(island) - at).magnitude, 0.75f, $"{at}");
+        }
+    }
+
+    [Test]
+    public void AFriendLeftAloneWithItByAHostWhoSailedAwayGetsTheOarsAsEver()
+    {
+        var lion = Asleep();
+        double clock = lion.said.since + 1.0;
+        lion.height = null;
+        bool woke = false;
+        for (int i = 0; i < 6000 && lion.said.Here; i++)
+        {
+            var near = new SeaLionHears { who = 1, at = lion.said.bed + new Vector2(6f, 0f), loud = i < 60 ? 3f : 0f, able = true };
+            lion.Step(clock += 0.1, new List<SeaLionHears> { near }, null, false);
+            woke |= lion.said.does == SeaLionDoes.Wakes;
+        }
+        Assert.IsTrue(woke, "it hears whoever is there");
+        Assert.IsFalse(lion.said.Here, "it lies on the oars for good");
+    }
+
+    [Test]
     public void ItIsPatientWithWhoeverCreepsAndWarnsWhoeverComesTooNear()
     {
         var lion = Asleep();
@@ -392,5 +434,26 @@ public class SeaLionTests
         Assert.IsTrue(seen.IsSupersetOf(new[] { SeaLionDoes.Sleeps, SeaLionDoes.Wakes, SeaLionDoes.Chases, SeaLionDoes.Returns }), string.Join(" ", seen));
         Assert.Greater(heard.Count(h => h.name == HeardHere.SeaLionBark), 8);
         Assert.Greater(heard.Count(h => h.name == HeardHere.SealBreath), 2);
+    }
+
+    [Test]
+    public void SavedWhileItEatsAndOpenedAgainItTakesNothingElse()
+    {
+        var lion = Asleep();
+        double clock = lion.said.since + 2.0;
+        lion.Says(SeaLionDoes.Eats, clock, lion.said.bed, 0f);
+        lion.said.thing = 140;
+        string kept = lion.said.Text;
+        var opened = new SeaLionRule();
+        opened.Opens(kept, clock);
+        Assert.AreEqual(SeaLionDoes.Eats, opened.said.does);
+        for (double t = clock; opened.said.does == SeaLionDoes.Eats && t < clock + 60.0; t += 0.1)
+        {
+            opened.Step(t, new List<SeaLionHears>(), null);
+            Assert.AreEqual(-1, opened.ate, "things have other numbers once a save is opened");
+        }
+        Assert.AreEqual(SeaLionDoes.Leaves, opened.said.does);
+        opened.Opens("", clock);
+        Assert.IsFalse(opened.said.Here);
     }
 }
