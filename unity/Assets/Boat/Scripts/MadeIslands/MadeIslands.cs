@@ -1241,10 +1241,16 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         return plan;
     }
 
+    static void Wooded(Laid w, PlacedIsland p, IslandPlan plan)
+    {
+        if (plan.made is MadeGround ground && w.sites.GrantOf(p) != SiteGrant.City) IslandPlantsHanded.FillFromAfar(plan, ground.shape, w.seed, ground);
+    }
+
     void FromAfar(Laid w, PlacedIsland p)
     {
         Making?.Invoke(p.key);
         var own = OwnFarOf(p, IslandMaker.Fitted(p.recipe, out _));
+        Wooded(w, p, own);
         if ((rivered || brooked) && !w.sites.cityKeys.Contains(p.key)) IslandRivers.Seen(own);
         own.smoke = SmokeAsked(w, p);
         lock (w)
@@ -1266,6 +1272,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         lock (w) w.outlines.TryGetValue(p.key, out seen);
         var plan = CoarseOf(p, city.shape ?? (seen?.own?.made as MadeGround)?.shape ?? IslandMaker.Fitted(p.recipe, out _));
         plan.taken = ShipsTaken.Of(city.sites?.city);
+        Wooded(w, p, plan);
         if ((rivered || brooked) && city.sites?.city == null) IslandRivers.Seen(plan);
         plan.smoke = seen?.own != null ? seen.own.smoke : SmokeAsked(w, p, OffOf(p) < WholeWithin);
         lock (w)

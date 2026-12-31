@@ -81,6 +81,7 @@ public sealed class IslandPlan
     IslandPlan of;
     public IMadeGround made;
     public PlantedIsland planted { get; set; }
+    public PlantedIsland woodsAfar;
     public ILandKept kept { get; set; }
     internal HomesPalms palmsStood;
     public ILaidLand laid;

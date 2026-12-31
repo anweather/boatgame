@@ -25,6 +25,7 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
         public Vector2 Crown;
         public Vector3 at;
         public float height, crown, dip;
+        public bool round;
         public Color leaf;
     }
 
