@@ -70,14 +70,18 @@ async function sails() {
   holds('she comes to the mole', await until(ann, () => window.walk.voyage.tied || Math.hypot(...window.walk.voyage.headOf('cone-landing').map((v, i) => v - window.walk.voyage.row[i * 2])) < 7, null, 50000), JSON.stringify((await facts(ann)).at));
   await lets(ann);
   await ann.evaluate(() => {
-    const { voyage: v, state } = window.walk, turns = () => v.on && (state.yaw = Math.atan2(450 - v.feet()[0], 263 - v.feet()[2]));
+    const { voyage: v, state } = window.walk, turns = () => {
+      const [x, y, z] = v.on ? v.feet() : window.walk.body.at;
+      if (v.on || y < 1.2) state.yaw = Math.atan2(450 - x, 263 - z);
+      else state.keys.delete('KeyW');
+    };
     window.turning = setInterval(turns, 50);
     state.keys.add('KeyW');
   });
   holds('and one walks from her on to it', await until(ann, () => !window.walk.voyage.on, null, 15000), JSON.stringify((await facts(ann)).at));
-  await ann.evaluate(() => (clearInterval(window.turning), window.walk.state.keys.clear()));
   await wait(1500);
-  holds('and stands on the mole, if by the water', await until(ann, () => window.walk.body.stands && window.walk.body.at[1] > 1.2, null, 6000), JSON.stringify((await facts(ann)).at));
+  holds('and stands on the mole, if by the water', await until(ann, () => window.walk.body.stands && window.walk.body.at[1] > 1.2, null, 12000), JSON.stringify((await facts(ann)).at));
+  await ann.evaluate(() => (clearInterval(window.turning), window.walk.state.keys.clear()));
   await looks(ann, 0, 0.08);
   await wait(500);
   await shots('4-mole', ann, ben);

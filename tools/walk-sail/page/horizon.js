@@ -115,7 +115,7 @@ export class Horizon {
       }
       const { isle, glows } = this.ship ?? { isle: new FarIsle(gl, { at, tint: Uint8Array.from(shape.tint) }), glows: new Glows(gl) }, [a, b] = there(-13, 0);
       isle.moves(at);
-      glows.lays([[a, 14, b, 2.2, 5, 2.9, 1.1]]);
+      glows.lays([[a, 14, b, 3, 34, 19, 7]]);
       this.ship = { key, laid: v.clock, isle, glows };
     }
     return this.ship;

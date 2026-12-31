@@ -10,7 +10,7 @@ import { Who } from './friends.js';
 export const Walls = [[446.6, 258, 453.4, 302], [400, 300.4, 500, 306]], Pipes = [456.4, 303.6], Fire = [459.4, 306.6], Mouth = [457.7, 305.1], Bellows = [462.2, 305.2], Line = [[440.6, 305.4], [446, 305.4]], Heap = [452.5, 284], Stand = [447.6, 266], Most = 10;
 const Pipe = 1, Glass = 2, Lamp = 3, Stone = 4, Hook = [443.3, 304.6], Shows = 46, Near = 13, Walks = 28, Cheers = 7, Pumped = 9, Aboard = 4.6, Stones = 6, Lasts = 150, Seen = 80;
 const Lava = [0.075, 0.062, 0.058], Pale = [0.4, 0.37, 0.33], Wood = [0.26, 0.16, 0.09], Rope = [0.42, 0.33, 0.2], Iron = [0.1, 0.1, 0.11], Skin = [0.3, 0.17, 0.09], Clear = [0.3, 0.42, 0.42], Hot = [1, 0.36, 0.07], Ruby = [0.75, 0.06, 0.03], Pumice = [0.52, 0.49, 0.45];
-const ClimbsFrom = 1.4, Low = 0.8, Round = 1.25, ClimbsFor = 0.9;
+const ClimbsFrom = 1.4, Low = 0.8, MoleHigh = 1.5, Round = 1.25, ClimbsFor = 0.9;
 const Still = { axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const xy = ([x, z]) => ({ x, y: z }), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), colour = (c) => c.map((x) => (x / 255) ** 2.2), mixed = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 
@@ -85,6 +85,11 @@ export class Furnace extends LongMast {
     this.signs(afoot);
     this.stones = this.stones.filter((s) => (s.since += dt) < Lasts);
     if (this.has === Lamp && this.voyage.on === 'raft' && !this.voyage.climb) this.hangsAboard();
+  }
+
+  high(x, z, up = 0) {
+    const [x0, z0, x1, z1] = Walls[0];
+    return (x > x0 && x < x1 && z > z0 && z < z1 - 2 ? MoleHigh : super.high(x, z)) + up;
   }
 
   keepsOff(body) {
@@ -288,51 +293,51 @@ export class Furnace extends LongMast {
   }
 
   shaped(gl, eye) {
-    const limbs = [], glows = [], put = (a, b, wide, tint, even = 0.3, ball = false) => limbs.push([a, b, wide, tint, even, ball]), round = ([x, y, z], r, tint, even = 1) => put([x, y - r, z], [x, y + r, z], r, tint, even, true), close = ([x, z], most = Seen) => far([eye[0], eye[2]], [x, z]) < most, { heat } = this, warm = Math.max(0, (heat - SmallFurnace$.Dark) / (1 - SmallFurnace$.Dark)), lights = this.lit ?? 0;
-    const float = (at, r, [one, two], glow) => {
+    const limbs = [], glows = [], still = [], put = (a, b, wide, tint, even = 0.3, ball = false) => limbs.push([a, b, wide, tint, even, ball]), stays = (a, b, wide, tint, even = 1, ball = false) => still.push([a, b, wide, tint, even, ball]), round = ([x, y, z], r, tint, even = 1) => put([x, y - r, z], [x, y + r, z], r, tint, even, true), close = ([x, z], most = Seen) => far([eye[0], eye[2]], [x, z]) < most, { heat } = this, warm = Math.max(0, (heat - SmallFurnace$.Dark) / (1 - SmallFurnace$.Dark)), lights = this.lit ?? 0, dims = Math.round(Math.min(1.2, lights) * 8) / 8;
+    const float = (at, r, [one, two], glow, lay = put) => {
       const own = one >= 0 ? dyeOf(one) : Clear, other = two >= 0 ? dyeOf(two) : own;
-      round(at, r, own.map((v) => 0.08 + v * 0.9));
-      put([at[0], at[1] - r * 0.12, at[2]], [at[0], at[1] + r * 0.12, at[2]], r * 1.02, other.map((v) => 0.08 + v * 0.9), 1);
+      lay([at[0], at[1] - r, at[2]], [at[0], at[1] + r, at[2]], r, own.map((v) => 0.08 + v * 0.9), 1, true);
+      lay([at[0], at[1] - r * 0.12, at[2]], [at[0], at[1] + r * 0.12, at[2]], r * 1.02, other.map((v) => 0.08 + v * 0.9), 1);
       if (glow > 0) glows.push([...at, r * 1.2, ...mixed(own, other, 0.4).map((v) => (0.2 + v) * 2.2 * glow)]);
     };
     if (close(Fire)) {
       const y = this.high(...Fire), [x, z] = Fire, in_ = [Fire[0] - 0.5, y + 0.92, Fire[1] - 0.44], burns = mixed([0.5, 0.09, 0.02], [2.2, 1.05, 0.3], warm);
-      put([x, y - 0.3, z], [x, y + 0.55, z], 0.95, Lava, 1);
-      put([x, y + 0.5, z], [x, y + 1.35, z], 0.78, Lava, 1);
-      put([x + 0.1, y + 1.3, z + 0.1], [x + 0.1, y + 2.5, z + 0.1], 0.26, Pale, 1);
+      stays([x, y - 0.3, z], [x, y + 0.55, z], 0.95, Lava, 1);
+      stays([x, y + 0.5, z], [x, y + 1.35, z], 0.78, Lava, 1);
+      stays([x + 0.1, y + 1.3, z + 0.1], [x + 0.1, y + 2.5, z + 0.1], 0.26, Pale, 1);
       round(in_, 0.32, burns);
       glows.push([in_[0] - 0.12, in_[1], in_[2] - 0.1, 0.35 + 0.25 * warm, ...Hot.map((v) => v * (1 + 2.6 * warm))]);
       const b = this.high(...Bellows), [bx, bz] = [Bellows[0] - 0.35, Bellows[1] + 0.55], up = 0.5 * (1 - 0.75 * this.squeezed);
-      put([bx, b + 0.45, bz], [bx, b + 0.5, bz], 0.42, Wood);
+      stays([bx, b + 0.45, bz], [bx, b + 0.5, bz], 0.42, Wood);
       put([bx, b + 0.5, bz], [bx, b + 0.5 + up, bz], 0.33, Skin);
       put([bx, b + 0.5 + up, bz], [bx, b + 0.55 + up, bz], 0.42, Wood);
       put([bx, b + 0.55 + up, bz], [Bellows[0], b + 0.62 + up, Bellows[1] + 0.05], 0.035, Wood);
-      put([bx, b + 0.55, bz], [x + 0.6, y + 0.45, z - 0.2], 0.07, Iron, 1);
-      for (const [a, c] of [[-0.28, 0.2], [0.28, 0.2]]) put([bx + a, b - 0.05, bz + c], [bx + a, b + 0.45, bz + c], 0.05, Wood);
+      stays([bx, b + 0.55, bz], [x + 0.6, y + 0.45, z - 0.2], 0.07, Iron, 1);
+      for (const [a, c] of [[-0.28, 0.2], [0.28, 0.2]]) stays([bx + a, b - 0.05, bz + c], [bx + a, b + 0.45, bz + c], 0.05, Wood);
       const p = this.high(...Pipes);
-      put([Pipes[0] - 0.6, p + 0.8, Pipes[1]], [Pipes[0] + 0.6, p + 0.8, Pipes[1]], 0.04, Wood);
-      for (const q of [-0.55, 0.55]) put([Pipes[0] + q, p - 0.05, Pipes[1]], [Pipes[0] + q, p + 0.84, Pipes[1]], 0.04, Wood);
-      for (const q of this.has === Pipe ? [-0.2, 0.25] : [-0.25, 0, 0.28]) put([Pipes[0] + q, p + 0.02, Pipes[1] - 0.18], [Pipes[0] + q, p + 1.35, Pipes[1] + 0.12], 0.018, Iron, 1);
+      stays([Pipes[0] - 0.6, p + 0.8, Pipes[1]], [Pipes[0] + 0.6, p + 0.8, Pipes[1]], 0.04, Wood);
+      for (const q of [-0.55, 0.55]) stays([Pipes[0] + q, p - 0.05, Pipes[1]], [Pipes[0] + q, p + 0.84, Pipes[1]], 0.04, Wood);
+      for (const q of this.has === Pipe ? [-0.2, 0.25] : [-0.25, 0, 0.28]) stays([Pipes[0] + q, p + 0.02, Pipes[1] - 0.18], [Pipes[0] + q, p + 1.35, Pipes[1] + 0.12], 0.018, Iron, 1);
     }
     if (close(Hook)) {
       const [a, b] = Line, tops = [a, b].map((p) => [p[0], this.high(...p) + 3.1, p[1]]), along = (u) => [0, 1, 2].map((i) => tops[0][i] + (tops[1][i] - tops[0][i]) * u - (i === 1 ? 0.35 * (1 - (2 * u - 1) ** 2) : 0));
-      for (const t of tops) put([t[0], t[1] - 3.3, t[2]], [t[0], t[1] + 0.1, t[2]], 0.07, Wood);
-      for (let i = 0; i < 4; i++) put(along(i / 4), along((i + 1) / 4), 0.02, Rope);
+      for (const t of tops) stays([t[0], t[1] - 3.3, t[2]], [t[0], t[1] + 0.1, t[2]], 0.07, Wood);
+      for (let i = 0; i < 4; i++) stays(along(i / 4), along((i + 1) / 4), 0.02, Rope);
       [[-1, -1], ...this.hung].forEach((who, i) => {
-        const k = Math.ceil(i / 2) * (i % 2 ? 1 : -1), [x, y, z] = along(0.5 + k * 0.085), at = [x + 0.03 * Math.sin(this.clock * 1.2 + i), y - 0.42, z + 0.04 * Math.sin(this.clock * 0.9 + i * 2)];
-        put([x, y, z], [at[0], at[1] + 0.15, at[2]], 0.012, Rope);
-        float(at, 0.17, who, lights);
+        const k = Math.ceil(i / 2) * (i % 2 ? 1 : -1), [x, y, z] = along(0.5 + k * 0.085), at = [x, y - 0.42, z];
+        stays([x, y, z], [at[0], at[1] + 0.15, at[2]], 0.012, Rope);
+        float(at, 0.17, who, lights, stays);
       });
     }
     if (close(Heap, 45)) {
       const y = this.high(...Heap);
-      for (const [x, h, z, r] of [[0, 0.14, 0, 0.24], [-0.34, 0.1, 0.16, 0.18], [0.28, 0.1, 0.3, 0.19], [-0.05, 0.34, 0.12, 0.17], [0.1, 0.1, -0.36, 0.17]]) round([Heap[0] + x, y + h, Heap[1] + z], r, Pumice, 0.25);
+      for (const [x, h, z, r] of [[0, 0.14, 0, 0.24], [-0.34, 0.1, 0.16, 0.18], [0.28, 0.1, 0.3, 0.19], [-0.05, 0.34, 0.12, 0.17], [0.1, 0.1, -0.36, 0.17]]) stays([Heap[0] + x, y + h - r, Heap[1] + z], [Heap[0] + x, y + h + r, Heap[1] + z], r, Pumice, 1, true);
     }
     if (close(Stand, 45)) {
       const y = this.high(...Stand);
-      for (const q of [-0.6, 0.6]) put([Stand[0], y - 0.05, Stand[1] + q], [Stand[0], y + 1.6, Stand[1] + q], 0.05, Wood);
-      put([Stand[0], y + 1.55, Stand[1] - 0.75], [Stand[0], y + 1.55, Stand[1] + 0.75], 0.04, Wood);
-      for (const q of this.has === Lamp ? [-0.36, 0.36] : [-0.36, 0, 0.36]) redLamp([Stand[0], y + 1.5, Stand[1] + q], put, glows, lights);
+      for (const q of [-0.6, 0.6]) stays([Stand[0], y - 0.05, Stand[1] + q], [Stand[0], y + 1.6, Stand[1] + q], 0.05, Wood);
+      stays([Stand[0], y + 1.55, Stand[1] - 0.75], [Stand[0], y + 1.55, Stand[1] + 0.75], 0.04, Wood);
+      for (const q of this.has === Lamp ? [-0.36, 0.36] : [-0.36, 0, 0.36]) redLamp([Stand[0], y + 1.5, Stand[1] + q], stays, glows, dims);
     }
     const holds = (at, yaw, has, grown, who, made) => {
       const s = Math.sin(yaw), c = Math.cos(yaw), out = (k, up = 0) => [at[0] + s * k, at[1] + up, at[2] + c * k];
@@ -356,7 +361,13 @@ export class Furnace extends LongMast {
       const y = this.high(...Bellows) + 1.12 - 0.35 * this.squeezed;
       for (const q of [-1, 1]) limb(q, [Bellows[0] + c * 0.09 * q, Math.min(eye[1] - 0.35, y), Bellows[1] + 0.12 - s * 0.09 * q], [c, 0, -s]);
     }
-    (this.arms ??= new Arms(gl)).shaped({ pose: Still, body: Whole, shade: (all) => ({ sunHere: all.sunWay, cloth: [1, 0, -1e4, 0], clothSize: [0.1, 0.1, 0.2, 0] }) }, null, arms, limbs);
+    const key = `${this.hung} ${close(Fire)} ${close(Hook)} ${close(Heap, 45)} ${close(Stand, 45)} ${this.has === Lamp} ${dims} ${this.has === Pipe}`;
+    this.arms ??= new Arms(gl);
+    if (this.stood !== key) {
+      this.stood = key;
+      this.arms.standing(still);
+    }
+    this.arms.shaped({ pose: Still, body: Whole, shade: (all) => ({ sunHere: all.sunWay, cloth: [1, 0, -1e4, 0], clothSize: [0.1, 0.1, 0.2, 0] }) }, null, arms, limbs);
     this.glows ??= new Glows(gl);
     this.glows.lays(glows);
     this.ends_ ??= { draw: (all, counted) => {
