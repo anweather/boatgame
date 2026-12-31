@@ -1,11 +1,11 @@
-// The live room for the web game: gives the page the calls it has from Claude's room (`window.claude.use('room')`), carried by the game's own small server (../server). The party is the code in the address (`/p/K7QM4X`, or `/boat/p/K7QM4X` with the server's calls under `/boat/` too); with none there is no room and the page is whole alone. A page's own secret stays in this window's storage and is told to nobody but the server. `window.partyLine`, set before it, may name { party, socket, make }; after it, it is what the page around may ask: { party, state, onState(h), make(), makes, shut, onDoor(h), putsOut(peer), shuts(on) }. State: 'alone', 'coming', 'in', 'away', or for good 'full', 'gone', 'refused', 'shut', 'out'. Whoever made the party (`makes`) can put somebody out, which shuts the link too, and shut or open it; what they did is kept in their window beside their right to it, and told again to a server that began anew.
+// The live room for the web game: gives the page the calls it has from Claude's room (`window.claude.use('room')`), carried by the game's own small server (../server). The party is the code in the address (`/p/K7QM4X`, or `/boat/p/K7QM4X` with the server's calls under `/boat/` too); with none there is no room and the page is whole alone. A page's own secret stays in this window's storage and is told to nobody but the server. `window.partyLine`, set before it, may name { party, socket, make }; after it, it is what the page around may ask: { party, state, onState(h), make(), makes, shut, onDoor(h), putsOut(peer), shuts(on), kept, onKept(h), leaves(v) }. `kept` is what the party has left in the village, a row of two colours each. State: 'alone', 'coming', 'in', 'away', or for good 'full', 'gone', 'refused', 'shut', 'out'. Whoever made the party (`makes`) can put somebody out, which shuts the link too, and shut or open it; what they did is kept in their window beside their right to it, and told again to a server that began anew.
 (() => {
   const Gap = 40, Quiet = 4000, Patience = 4000, Behind = 8192, Most = 4096, Lobby = 'lobby';
   const given = window.partyLine ?? {}, signs = /^[34679CDFHJKMNPQRTVWXY]{6}$/, [, base = '/', written = ''] = /^(.*\/)p\/([^/]+)\/?$/.exec(location.pathname) ?? [], found = (given.party ?? written).toUpperCase();
   const party = signs.test(found) ? found : null, socketAt = given.socket ?? `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${base}room`, makeAt = given.make ?? `${base}party`;
   const Finals = { 4000: 'refused', 4003: 'full', 4004: 'gone', 4005: 'shut', 4006: 'out' }, wrong = (code, text) => Object.assign(new Error(text), { code });
-  const rooms = new Map(), dirty = new Set(), hearsState = new Set(), hearsDoor = new Set(), Been = 64, Out = 32;
-  let state = party ? 'coming' : 'alone', wire = null, peer = '', key = '', heard = 0, asked = 0, tries = 0, sentAt = -1e9, timer = 0, again = 0, started = false, opened = false, sleeps = false, makes = false, shut = false, keeps = null;
+  const rooms = new Map(), dirty = new Set(), hearsState = new Set(), hearsDoor = new Set(), hearsKept = new Set(), Been = 64, Out = 32;
+  let state = party ? 'coming' : 'alone', wire = null, peer = '', key = '', heard = 0, asked = 0, tries = 0, sentAt = -1e9, timer = 0, again = 0, started = false, opened = false, sleeps = false, makes = false, shut = false, keeps = null, kept = [], keptMany = 0, owed = null;
 
   const turns = (next) => {
     if (state === next) return;
@@ -41,6 +41,12 @@
   const sees = (peers) => {
     const more = keeps && peers.filter((p) => !keeps.been.includes(p) && !keeps.out.includes(p));
     if (more?.length) remembers({ been: [...keeps.been, ...more].slice(-Been) });
+  };
+  const finds = (all, many) => {
+    if (!Array.isArray(all) || !Number.isInteger(many)) return;
+    keptMany = many;
+    kept = all.filter((v) => Array.isArray(v) && v.length === 2 && v.every((n) => Number.isInteger(n) && n >= -1 && n < 8));
+    for (const h of [...hearsKept]) h(kept, keptMany);
   };
   const doors = (word) => {
     shut = word.shut === true;
@@ -117,10 +123,14 @@
       dirty.clear();
       makes = word.makes === true;
       doors(word);
+      finds(word.kept, word.many);
+      if (owed) says({ t: 'leave', v: owed });
+      owed = null;
       for (const [name, r] of rooms) says({ t: 'in', r: name, s: r.mine });
       return turns('in');
     }
     if (word.t === 'door') return doors(word);
+    if (word.t === 'kept') return finds(word.all, word.many);
     if (word.t === 'all') sees(Object.keys(word.all));
     if (word.t === 'is') sees([word.p]);
     const r = rooms.get(word.r);
@@ -282,6 +292,16 @@
       return shut;
     },
     onDoor: (h) => (hearsDoor.add(h), queueMicrotask(() => hearsDoor.has(h) && h({ makes, shut })), () => hearsDoor.delete(h)),
+    get kept() {
+      return kept;
+    },
+    onKept: (h) => (hearsKept.add(h), queueMicrotask(() => hearsKept.has(h) && h(kept, keptMany)), () => hearsKept.delete(h)),
+    leaves: (v) => {
+      if (!party || isFinal()) return false;
+      if (state === 'in') says({ t: 'leave', v });
+      else owed = v;
+      return true;
+    },
     putsOut: (p) => {
       if (!makes || state !== 'in') return false;
       remembers({ out: [...keeps.out.filter((o) => o !== p), p].slice(-Out), been: keeps.been.filter((o) => o !== p) });
