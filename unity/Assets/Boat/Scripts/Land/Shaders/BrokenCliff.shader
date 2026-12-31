@@ -82,6 +82,8 @@ Shader "Boat/Broken Cliff"
         CBUFFER_END
 
         float _SeaLevel, _SeaUnder;
+        TEXTURE2D(_SeaSmall0); SAMPLER(sampler_SeaSmall0);
+        #include "../../Sea/Shaders/UnderClear.hlsl"
 
         static const float InsideDark = 0.25, OpenLeast = 0.16, OpenMost = 1.05, UpSky = 0.3, LevelSky = 0.78, FromBelow = 0.14, GorgeLeast = 0.52, GorgeMost = 1.25;
         static const float PoolLeast = 0.35, PoolMost = 1.2, PoolBounce = 0.3;
@@ -379,7 +381,13 @@ Shader "Boat/Broken Cliff"
                 glint += light.color * (PoolFlash(bent, light.direction, view) * sunHere);
                 #endif
                 half3 colour = (rock.colour * lit + glint * rock.wet) * inside;
-                if (_SeaUnder > 0.5)
+                bool drowned = _SeaUnder > 0.5;
+                [branch] if (drowned && _UnderClear.x > 0.0)
+                {
+                    drowned = UnderHere(p);
+                    [branch] if (drowned) return half4(UnderSeen(UnderLitThing(rock.colour * inside, p, bent, sunHere, footprint), p), 1.0);
+                }
+                if (drowned)
                 {
                     float3 toward = normalize(p - _WorldSpaceCameraPos);
                     return half4(lerp(UnderWater(toward, _EffectTime), colour, AirSeenAt(p)), 1.0);
