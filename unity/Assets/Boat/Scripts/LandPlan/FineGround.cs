@@ -174,6 +174,7 @@ public sealed partial class FineGround
             float u = a / (float)k, vv = b / (float)k;
             var local = new Vector2(-half + i * step + a * s, -half + j * step + b * s);
             float drawn = IslandPlan.Between(heights[j * n + i], heights[j * n + i + 1], heights[(j + 1) * n + i], heights[(j + 1) * n + i + 1], u, vv);
+            if (a % k == 0 && b % k == 0) (local, drawn) = (new Vector2(-half + (i + a / k) * step, -half + (j + b / k) * step), heights[(j + b / k) * n + i + a / k]);
             var cc = Color.Lerp(Color.Lerp(shown[pa], shown[pb], u), Color.Lerp(shown[pc], shown[pd], u), vv);
             cn[id] = Vector3.Lerp(Vector3.Lerp(stands[pa], stands[pb], u), Vector3.Lerp(stands[pc], stands[pd], u), vv);
             float into = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(Inside(local) / Blend));
@@ -200,6 +201,7 @@ public sealed partial class FineGround
         (verts, colors, worked, tris) = (v, c, w, corners);
         if (edges != null) Creased(ref cn);
         Leaning(cn);
+        MeetsTheCoarser();
     }
 
     void Leaning(Vector3[] coarse)

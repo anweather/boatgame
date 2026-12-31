@@ -1679,6 +1679,7 @@ LandPlan/Finds.cs
 LandPlan/FineGround.cs
 LandPlan/FireMeets.cs
 LandPlan/FineGroundEdges.cs
+LandPlan/FineGroundOutline.cs
 LandPlan/FlatFaces.cs
 LandPlan/FlowPast.cs
 LandPlan/ForestCliffs.cs

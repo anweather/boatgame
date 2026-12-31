@@ -141,8 +141,8 @@ Shader "Boat/Ground Marks"
                 [unroll] for (int k = 0; k < 3; k++)
                 {
                     float out_ = frac(input.mark.w * 0.17 + k / 3.0);
-                    float at = 0.12 + out_ * 0.9;
-                    rings += exp(-pow((r - at) / (0.014 + 0.022 * out_), 2.0)) * (1.0 - out_) * saturate(out_ * 6.0);
+                    float at = 0.12 + out_ * 0.9, offTheRing = (r - at) / (0.014 + 0.022 * out_);
+                    rings += exp(-offTheRing * offTheRing) * (1.0 - out_) * saturate(out_ * 6.0);
                 }
                 float side = 0.45 + 0.55 * saturate(0.5 + 0.5 * dot(normalize(p + 1e-4), normalize(_WorldSpaceCameraPos.xz - input.positionWS.xz)));
                 float left = sqrt(input.mark.y) * smoothstep(1.08, 0.7, r) * _MarkNight;
