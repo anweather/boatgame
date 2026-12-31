@@ -1,8 +1,8 @@
 // The scripted mind: rules and written lines alone, no network, the same answer for the same moment. The game is whole with it, and it stands behind every other mind: whatever comes late, wrong or not at all, this answers in its place. A line may say when it is so (`if`, `not`: factsOf), and none is said again while another is left. No browser, no server.
-import { after, dealt, grantsIt, mayDo } from './deeds.js';
+import { after, dealt, grantsIt, isFoul, mayDo } from './deeds.js';
 
 const Rude = /\b(fuck\w*|shit\w*|bitch\w*|asshole|cunt|bastard|idiot|stupid|shut up|dumb|kill (you|yourself)|hate you|ugly)\b/i, Machine = /\b(are|r) (you|u|ya)\b.*\b(bot|robot|ai|a\.i\.|computer|machine|program|real|human|npc|chat ?gpt)\b|\bis this (an? )?(ai|bot|computer)\b/i;
-export const isRude = (text) => Rude.test(text), asksMachine = (text) => Machine.test(text);
+export const isRude = (text) => Rude.test(text) || isFoul(text), asksMachine = (text) => Machine.test(text);
 const Hello = /^(hi|hey|hello|yo|hallo|good (morning|day|evening))\b/i, Takes = /\b(take|bring|sail|go|get|steer|head|row|travel|visit)\b/i, Stay = /\b(wait|stay) (here|there|for me)\b|^(wait|stay)\b/i, Come = /\b(come (with|along|on)|join me|with me|let'?s go|follow me|get in|hop on|sail with|(go|sail|leave) (out |over |there |home )?together)\b/i;
 const Offer = /\b(together|shall we|let'?s|we (could|can|should)|can i|may i|could i|i('?ll| will| can| could)|want me to|(?<!what )(do|would) you (want|like)|both of us|you and (i|me)|with you|help)\b/i, Shared = /\b(together|we|us|both|let'?s|with you|you and (i|me)|join)\b/i, Asks = /\?|^(who|what|where|why|how|when|is|are|do|does|did|can|could)\b/i;
 

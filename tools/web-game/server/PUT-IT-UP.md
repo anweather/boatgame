@@ -50,11 +50,11 @@ at the end on the player's own device. What was heard before stays until the vol
 Rar, Zer, Kas, Niloth and the widow go by rules and the game is whole with that; nothing is asked of anybody. To put a mind of Claude's behind them, in this folder:
 
 ```
-echo "ANTHROPIC_API_KEY=<the key, of a workspace of its own with a spending limit>" >> .env && chmod 600 .env
-echo "WEB_GAME_MINDS_MONTH=10" >> .env                          # dollars a month at most (50 if not said)
+read -rsp 'Key: ' K && (umask 077; echo "ANTHROPIC_API_KEY=$K" >> .env); unset K; chmod 600 .env    # of a workspace of its own with a spending limit
+echo "WEB_GAME_MINDS_MONTH=10" >> .env                          # dollars a month at most (50 if not said; what is no number counts as nothing)
 echo "WEB_GAME_MINDS_OWNER=$(openssl rand -hex 24)" >> .env     # your secret for looking at what it costs
 docker compose up -d --wait && docker compose logs room | grep '"minds":true'
-. ./.env; curl -s -H "Authorization: Bearer $WEB_GAME_MINDS_OWNER" http://127.0.0.1:8092/minds
+curl -s -H "Authorization: Bearer $(sed -n 's/^WEB_GAME_MINDS_OWNER=//p' .env)" http://127.0.0.1:8092/minds
 ```
 
 The last line says what was spent today and this month, how often a mind was asked, how many answers were refused and why, how many came late, the slowest. The front hands `/minds` to nobody: it answers on the machine

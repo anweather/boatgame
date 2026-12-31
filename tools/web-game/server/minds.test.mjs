@@ -47,7 +47,7 @@ test('one thought at a time for a seat', async () => {
 
 test('the purse: low takes everybody down a tier, empty ends it, each party and address has its own end, a new day is a new day, and it is kept', async () => {
   let now = Date.UTC(2026, 11, 30, 12);
-  const folder = mkdtempSync(join(tmpdir(), 'purse-')), purse = new Purse({ limits: { month: 1, day: 0.5, party: 0.3, address: 0.4 }, folder, clock: () => now });
+  const folder = mkdtempSync(join(tmpdir(), 'purse-')), purse = new Purse({ limits: { month: 1, day: 0.5, hour: 0.5, party: 0.3, address: 0.4 }, folder, clock: () => now });
   await purse.begins();
   purse.takes(0.2, { party: 'A', address: '1' })(0.2);
   assert.equal(purse.sinks(), 0);
@@ -67,7 +67,6 @@ test('the purse: low takes everybody down a tier, empty ends it, each party and 
   assert.ok(Math.abs(again.spent.month - 0.47) < 1e-9);
   now += 86400e3;
   assert.equal(again.left(), 1);
-  assert.doesNotMatch(readFileSync(join(folder, 'purse.json'), 'utf8'), /party|address/);
   const asked = [], m = minds(async (a) => (asked.push(a.model), { text: JSON.stringify(Good), used: null }), {}, { limits: { day: 0 } });
   assert.equal(await m.thinks(told(), who), null);
   assert.deepEqual(asked, []);

@@ -29,6 +29,7 @@ const step = (name, p) => shot(p, join(folder, `${part}-${name}.png`)), last = (
 async function begins(at = 'home', name = 'ann') {
   const p = await b.opens('', { name, phone: true, share: 0.6 });
   holds('the first screen says that a computer plays some of them', /played by a computer/.test(await p.evaluate(() => document.getElementById('first-minds').innerText)));
+  holds(`and that a company answers ${asks ? 'when one does' : 'only when one does'}`, asks ? await until(p, () => /sent to a company/.test(document.getElementById('first-minds').innerText), null, 5000) : !/company/.test(await p.evaluate(() => document.getElementById('first-minds').innerText)));
   await goes(p);
   await until(p, () => window.walk.voyage?.pose && window.walk.voyage.morning, null, 10000);
   await p.evaluate((at) => {

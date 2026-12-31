@@ -30,7 +30,7 @@ export function sound(p, world, now = 0) {
   };
   if (m.why === 'given' && !m.held) return null;
   if (m.why === 'happened' && p.what === 'told' && !world.words.has(p.thing)) return null;
-  if (m.why === 'happened') Object.assign(m, { what: p.what, ...((world.knows(String(p.thing ?? '')) || world.words.has(p.thing)) && p.thing ? { thing: p.thing } : {}), ...(p.what === 'granted' && world.wantOf(person.id, p.which) ? { which: p.which } : {}) });
+  if (m.why === 'happened') Object.assign(m, { what: p.what, ...(typeof p.thing === 'string' && p.thing && (world.knows(p.thing) || world.words.has(p.thing)) ? { thing: p.thing } : {}), ...(p.what === 'granted' && world.wantOf(person.id, p.which) ? { which: p.which } : {}) });
   if (m.why === 'said') m.chose = { do: 'say', with: topics.includes(p.chose?.with) ? p.chose.with : '', say: cleaned(p.chose?.say, 48) };
   Object.assign(m, { topics: some(p.topics, topics, 12) });
   if (m.why === 'words') m.words = cleaned(p.words, Typed);

@@ -78,3 +78,19 @@ test('every action of the workflow is pinned by its commit, and only two jobs ma
   assert.ok(!/self-hosted|pull_request_target|secrets\./.test(text));
   for (const run of text.matchAll(/run: (?:\|\n((?: {10}.*\n)+)|(.*))/g)) assert.ok(!/\$\{\{/.test(run[1] ?? run[2]), 'nothing from outside is pasted into a shell');
 });
+
+test('a job that takes only some folders of the repository has every file its scripts read', { skip: workflow ? false : 'no workflow here' }, () => {
+  const text = readFileSync(workflow, 'utf8').replaceAll('\r', ''), jobs = text.slice(text.indexOf('\njobs:')).split(/\n(?= {2}[a-z]+:\n)/).slice(1);
+  const reaches = (file, seen = new Set()) => {
+    if (seen.has(file)) return seen;
+    seen.add(file);
+    for (const [, from] of readFileSync(join(root, file), 'utf8').matchAll(/(?:from |import\()'(\.[^']+)'/g)) reaches(join(file, '..', from).replaceAll('\\', '/'), seen);
+    return seen;
+  };
+  const some = jobs.filter((j) => j.includes('sparse-checkout:'));
+  assert.equal(some.length, 3);
+  for (const job of some) {
+    const folders = job.match(/sparse-checkout: (?:\|\n((?: {12}\S+\n)+)|(\S+))/).slice(1).find(Boolean).trim().split(/\s+/);
+    for (const [, script] of job.matchAll(/node (tools\/\S+\.mjs)/g)) for (const file of reaches(script)) assert.ok(folders.some((f) => file.startsWith(`${f}/`)), `${script} reads ${file}, which its job does not have`);
+  }
+});
