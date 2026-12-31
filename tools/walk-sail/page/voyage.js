@@ -417,6 +417,7 @@ export class Voyage {
     this.goesTo = null;
     this.hauledAt = this.clock;
     this.hauls(g.down);
+    this.sailsAt = g.down ? 0 : this.clock + 1;
   }
 
   leftBehind() {
@@ -1121,6 +1122,10 @@ export class Voyage {
       Object.assign(this, { pulls: 0, told_: -9 });
       if (this.returns && this.on === 'raft' && !this.climb && this.crew.Hands() < 2) this.uses(true);
       this.returns = false;
+    }
+    if (this.sailsAt && this.clock > this.sailsAt && !this.sailDown) {
+      this.sailsAt = 0;
+      if (this.on === 'raft' && !this.tied && !this.climb && !this.goesTo && !this.works && !this.morning?.rows && this.crew.Hands() < 2) this.uses(true);
     }
     const at = Told + Points, speed = Math.hypot(row[7], row[9]), points = row.subarray(Told, at), mate = [...this.page.together.friends.values()].find((f) => f.said?.raft === this.raft && f.figure.sheets);
     this.hers.shaped({ pose, points, turn: row[18], ahead: row[19], helm: row[16], blows: [row[13], 0, row[15]], ribbon: this.morning?.ribbon, now: this.clock, set: this.bare ? 1 : row[22], hand: sheet && this.sits > 0.6 ? [this.local[0] < 0 ? -0.62 : 0.62, 0.42, -1.05] : (mate?.figure.sheets ?? null) });
