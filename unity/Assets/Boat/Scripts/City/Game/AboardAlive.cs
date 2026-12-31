@@ -179,6 +179,8 @@ public sealed class AboardAlive : LiveVillage
         return deep ? "along a line, going" : "wading, going";
     }
 
+    public const float StepsOff = 1.5f;
+
     public static float DownMetres(int who, CarryGround g) => g.down != null && g.down[who] is { Length: > 1 } way ? DeckWays.Length(way) : 0f;
 
     LiveNow ComesDown(int who, PeopleCarried c, CarryGround g, double world)
@@ -186,7 +188,7 @@ public sealed class AboardAlive : LiveVillage
         var way = g.down[who];
         float pace = PeopleCarried.Pace(who), gone = Mathf.Max(0f, (float)(world - c.Of(who).at) * pace);
         var at = DeckWays.Along(way, gone, out _);
-        at.y = g.height(new Vector2(at.x, at.z)) is > -50f and var ground ? ground : at.y;
+        at.y = g.height(new Vector2(at.x, at.z)) is > -50f and var ground ? Mathf.Lerp(way[0].y, ground, gone / StepsOff) : at.y;
         return Walk(who, at, DeckWays.Heads(way, gone, 0.7f), gone, Going(who, c), pace);
     }
 

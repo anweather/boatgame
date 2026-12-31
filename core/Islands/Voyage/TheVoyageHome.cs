@@ -324,7 +324,7 @@ public sealed partial class TheVoyage
         watch.ship = way.ship;
         way.ComesDownFrom(i => stood[i], storm.morning.Way);
         for (int i = 0; i < Everybody; i++)
-            if (stood[i].seen && (way.Now(i).at - stood[i].at).magnitude > 0.6f) book.Wrong(played, $"{Name(i)} is {(way.Now(i).at - stood[i].at).magnitude:0.0} m from where they stood as the crossing takes them");
+            if (stood[i].seen && (way.Now(i).at - stood[i].at).magnitude > 0.6f) book.Wrong(played, $"{Name(i)} is {(way.Now(i).at - stood[i].at).magnitude:0.0} m from where they stood as the crossing takes them, from {stood[i].at:0.0}, {stood[i].act?.name}, to {way.Now(i).at:0.0}");
         book.Met(played, "the whole village comes down to the beach");
         double sailed = double.NaN, lastDay = -1;
         bool sang = false, inside = false, stopped = false;
