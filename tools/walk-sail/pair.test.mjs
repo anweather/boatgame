@@ -30,8 +30,7 @@ test('with no room one boards, sails and brings the village in; home from the li
 test('two on one raft over a bad line', { skip }, async () => {
   const b = await browsed(Bad, { stepped: true });
   try {
-    const [one, two] = [await b.opens({ ...o, name: 'one' }), await b.opens({ ...o, name: 'two' })];
-    await Promise.all([blind(one), blind(two)]);
+    const [one, two] = [await b.opens({ ...o, name: 'one', unseen: true }), await b.opens({ ...o, name: 'two', unseen: true })];
     const goes = await b.stepped();
     await aboard(one);
     await steers(one);

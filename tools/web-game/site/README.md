@@ -17,6 +17,7 @@ node tools/web-game/site/try-minds.mjs <folder>   # the people with minds, by ru
 node tools/web-game/site/try-mountain.mjs <folder> # to the Smoking Mountain: the way, the furnace by two and by one, the stone, the red lamp, who comes later (--part sails|fire|small|later)
 node tools/web-game/site/try-salt.mjs <folder>   # to the White Salt City: the barges, the saw by two and by one, the bough, the fire, Rar (--part sails|saw|small|later|rar)
 node tools/web-game/site/pulls.mjs <folder>       # ten friends in the water, each got out by one press, line 150 ms late (a minute)
+node tools/web-game/site/taps.mjs stands          # ten taps as thumbs really tap, for a friend in the water (rows: the helper rows her)
 node tools/web-game/site/strangers.mjs <folder>   # two phones played by a file of deeds, the clock standing still while either thinks: for a trial by somebody who knows nothing (--oar stays: with the oar that stays where it is left)
 node tools/web-game/site/speeds.mjs <folder>      # the speed test to its end, in the site and alone, a minute and a half
 node tools/web-game/site/try-told.mjs <folder>    # two browsers answer and are heard; one is put out (a minute)
