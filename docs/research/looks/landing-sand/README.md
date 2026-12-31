@@ -85,6 +85,6 @@ All on Wikimedia Commons, whose robots file allows a file's own page; opened, no
 
 ## Checked
 
-Tests: `LandingSandTests`, `BeachSandsTests`, `RiverMouthTests`, `BeachPlantTests`, those of brooks, rivers and biomes, and `RaisedTheSameTests` with `IslandMouthsTests` (66). All 87 assemblies and the 24 shaders sharing these files compile, by the older compiler too. The lint ends "no errors".
+Tests: `LandingSandTests`, `BeachSandsTests`, `RiverMouthTests`, `BeachPlantTests`, those of brooks, rivers and biomes, and `RaisedTheSameTests` with `IslandMouthsTests` (66). All 87 assemblies and the 24 shaders sharing these files compile, by the older compiler Unity uses too (467 s for the 482 variants here). The lint ends "no errors".
 
 Draw them again: `node tools/sea-bench/bench.mjs draw --beach coral|black|home --set _BeachLook=1 ...` and `node tools/ashore-bench/bench.mjs draw 1 537067584 ...` (shingle), `draw 1 valley ... --river` (the mouth).
