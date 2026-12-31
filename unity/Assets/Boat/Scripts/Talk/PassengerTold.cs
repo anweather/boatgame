@@ -223,15 +223,6 @@ public sealed class PassengerTold
                 o.met = w.Length >= 14 && w[13] == "1";
                 o.canoeOn = w.Length == 15 ? I(w[14]) : -1;
                 return true;
-            case "mast" when w.Length == 1:
-                atTheMast = true;
-                return true;
-            case "moved" when w.Length == 4:
-                (leftAt, leftSince) = (new Vector2(F(w[1]), F(w[2])), D(w[3]));
-                return true;
-            case "rail" when w.Length == 3:
-                (atTheRail, walkedAt) = (w[1] == "1", D(w[2]));
-                return true;
             case "brings" when w.Length == 1:
                 brings = true;
                 return true;
@@ -249,17 +240,6 @@ public sealed class PassengerTold
                 return (way = ShoreWay.Read(w, F)) != null;
             case "on":
                 return (on = ShoreWay.Read(w, F)) != null;
-            case "hauled" when w.Length == 5:
-                (hauledBy, hauledSince, hauledTo) = (I(w[1]), D(w[2]), new Vector2(F(w[3]), F(w[4])));
-                return true;
-            case "boat" when w.Length > 2:
-                (railed, boat) = (w[1] == "1", w[2]);
-                for (int k = 3; k < w.Length; k++) boat += " " + w[k];
-                return true;
-            case "voyage" when w.Length == 10:
-                (voyage, does, doesSince) = (I(w[1]), (PassengerDoes)Among(w[2], 13), D(w[3]));
-                (seat, steersFor, holdsHer, from) = (new Vector2(F(w[4]), F(w[5])), F(w[6]), w[7] == "1", new Vector2(F(w[8]), F(w[9])));
-                return true;
             case "sight" when w.Length == 5:
                 (sight, sightAt, sightHigh) = ((SeaSightKind)Among(w[1], SeaSight.Kinds), new Vector2(F(w[2]), F(w[3])), F(w[4]));
                 return true;
@@ -270,6 +250,34 @@ public sealed class PassengerTold
                 return true;
             case "spoken" when w.Length == 3:
                 spoken[w[1]] = I(w[2]);
+                return true;
+            default: return ReadsAboard(w);
+        }
+    }
+
+    bool ReadsAboard(string[] w)
+    {
+        switch (w[0])
+        {
+            case "mast" when w.Length == 1:
+                atTheMast = true;
+                return true;
+            case "moved" when w.Length == 4:
+                (leftAt, leftSince) = (new Vector2(F(w[1]), F(w[2])), D(w[3]));
+                return true;
+            case "rail" when w.Length == 3:
+                (atTheRail, walkedAt) = (w[1] == "1", D(w[2]));
+                return true;
+            case "hauled" when w.Length == 5:
+                (hauledBy, hauledSince, hauledTo) = (I(w[1]), D(w[2]), new Vector2(F(w[3]), F(w[4])));
+                return true;
+            case "boat" when w.Length > 2:
+                (railed, boat) = (w[1] == "1", w[2]);
+                for (int k = 3; k < w.Length; k++) boat += " " + w[k];
+                return true;
+            case "voyage" when w.Length == 10:
+                (voyage, does, doesSince) = (I(w[1]), (PassengerDoes)Among(w[2], 13), D(w[3]));
+                (seat, steersFor, holdsHer, from) = (new Vector2(F(w[4]), F(w[5])), F(w[6]), w[7] == "1", new Vector2(F(w[8]), F(w[9])));
                 return true;
             default: return false;
         }
