@@ -1,4 +1,5 @@
 # The plain files that cannot run in a browser, each with the reason beside it: <file> <what of it a browser cannot do>. Short on purpose: "cannot" is a decision. What merely has not been taught to the turner yet, or was here before these lists, is in not-yet.txt.
+Land/RoomAshore.cs reads a raised island as its making left it (RaisedIsland), whose steps are found by their type, and a page raises none; what asks it, Talk/StepsAshore.cs, crosses
 City/Game/HomeVillageShapes.cs is begun on a worker's thread as the game starts (LowWork) and waited for, and a page has one thread
 Boats/RaftAshore.cs asks the grown home island's ground, which reads its heights through Span<float>
 IslandMaker/City/Grounds/PeakHangingGround.cs reads the kit recipes the place is drawn from, kept by thread, on which the turner falls over (as VillageSeats)

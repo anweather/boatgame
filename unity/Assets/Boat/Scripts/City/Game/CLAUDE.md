@@ -114,6 +114,7 @@ again every 10 s) and the host keeps it (`Shared.Places`).
   so one who joins late sees it. Two hands, one friend's or two friends' one each, and he rolls over.
 - **Called from their day:** the loose goat is fetched by Neth when his day has room (`Fetched` lays his stays again), else she walks home at dusk; a fish is taken away by the
   keeper of the loose things when it is eaten (`Eaten`).
+- **Thrown to the dog** (`VillageBeastsFetch`): from half past one he is old: only what lies within 14 m, late, at a walk, and not again until he has lain three quarters of a minute (his tail says he saw it). His errand may outlast his stay: it ends where his day has him by then (`TakesUpHisDay`).
 - **The signs:** hens under a house (`RainSoon`), goats down by day (`WindSoon`), the dog at the dock's end (`SailsWatched`). They must stay true: nothing else
   may put a hen under a house or a goat down by day (`VillageBeastsTests`).
 - **Sent:** what he is to fetch (`Fetching`: the thing, where it lies, who threw it from where), a hand's taking and letting go, and how often somebody has visited the dog (`ISharedWorld.AnimalHand` with `BeastsDrawn.Place`, heard by `Shared.AnimalSaid`).
@@ -327,11 +328,20 @@ Who wades too deep in the city in the cave is set back by `Hollow/HollowFooting.
 
 ## Somebody along on the raft (behind `-somebody-comes`, off; compiled, never seen in Unity)
 
-- **The rule** is plain and in `../../Talk/`: `PassengerVoyage` (with `PassengerSpeaks`) from what is seen (`PassengerSeen`) to what is told (`PassengerTold`); `PassengerWords` every line, by name, so an old save still knows it; `PassengerSeats` the free place on her logs; `SeaSight` what may be
+- **The rule** is plain and in `../../Talk/`: `PassengerVoyage` (with `PassengerSpeaks`, `PassengerAsks`, `PassengerInWater`, `PassengerPasses` and `PassengerAshore`, parts of it) from what is seen (`PassengerSeen`) to what is told (`PassengerTold`); `PassengerWords` every line, by name, so an old save still knows it; `PassengerSeats` the free place on her logs; `SeaSight` what may be
   pointed at, filled by `../../Crossing/SightsFromTheRaft`. Who asks, who waits: `PassengersKept` (own, kin, waits, by the two villages' numbers).
 - **In play:** `PassengerInPlay` looks five times a second on the deciding machine, tells (`Shared.Send.AlongText`, without the lines already spoken), gives their weight to the raft (`Boat.Passengers`) and works `Boat.steer` as the peg does while the child has the rudder alone, on the machine that moves her.
   `PassengerShown` draws them (`PassengerAlive`) on every machine; whoever is away is drawn and spoken to in neither village (`PassengersKept.Away`).
-- **Only the crew's first raft** (`CityBoats.Raft`): nobody comes along on a friend's own raft, the canoe or the ship.
+- **Which boat** (`PassengerBoats`): the crew's raft, a friend's own or the ship, whichever lies at the shore with somebody of the crew nearest her; not the canoe. The boat's name is told and saved. On the ship they sit on the main deck (`PassengerSeats.OnTheShip`), come by the gangway or
+  up her side (`PassengerWays`), and neither fall in nor take the wheel.
+- **Home's weaver** wants to see a shore home has told of (`SightsFromTheRaft.HeardOf` through `SeaSights.told`): every want with its three lines is a row in `../../Talk/PassengerWants`. What a glad fetch brings home goes from hand to hand (`PassengerMeets.Handed`) and from the day after lies by the loom (`FetchedThings`, `FetchedShown`), but for what a wall of the crew's own has taken:
+  whoever keeps such a wall answers `PassengersKept.Now.wall` (want, day).
+- **Whoever asked the board** for flax (the weaver) or resin (home's boatwright, the fourth who may come) wants to choose it: `AskedOfTheBoard` puts the shore it grows on among those told of while the crew has promised it, walked or not.
+- **Where they step ashore** is searched for on the deciding machine by a worker (`PassengerFindsAWay`: `../../Talk/StepsAshore` over `Land/RoomAshore`), told as points (`ShoreWay`: walks, wades, swims, jumps, climbs) and only followed by every other machine. With no way they stay aboard and say why (`ShoreNo`). Try every shore of a world:
+  `three-hours ashore /tmp <world> 6`, both villages `three-hours ashore /tmp <world> villages`. Where the deciding machine has no ground raised (its player is far off) nobody goes ashore.
+- **When the words are out** (`PassengerPasses`): they look where one of the crew looks, trail a hand, sing the village's line of the old song and hum it, or sleep; nothing twice running, and a longer silence after. Never the other lines of the song: those are for the crew to find.
+- **The haul:** whoever holds out both hands bends or kneels to the water by themselves while the other's hands come up (`Land/BentDown`, filled by `PassengerBoats.Bends`; read by `SailorAboard`, `RobotBodyLife` and `NetSailor`), and who is hauled slides over the log (`HaulOver`).
+- **A hand raised to whoever asks** is taken out of what the village's talk sees until it is let down (`HandsMeant`, in `VillageTalk.Add`). **A meeting** gives both bodies (`PassengerMeets`); whoever waited is drawn by their own village, which then needs two more moves baked (`VillagePeople.MeetsWhoSails`, only with the switch).
 - **Quiet is in the player's seconds,** not the hurried world's; bodies and ways are in the world's.
 - **How far she tilts** at each sea is measured (`three-hours tilt`, `core/Experiments/ThreeHours`): calm, sick and holding on are set by it. Measure again if the raft's hull or the sea changes.
-- **Tests:** `PassengerVoyageTests` (`core/Tests.Islandmaker`), `PassengerAliveTests` (`core/Tests.Integration.Islands`). Pictures: `node tools/kit-bench/raft.mjs docs/work/reviews/somebody-comes-along/views.json <folder>`. The walk: `three-hours walk <folder> <world> ctp`.
+- **Tests:** `PassengerVoyageTests` (`core/Tests.Islandmaker`), `PassengerAliveTests` (`core/Tests.Integration.Islands`). Pictures: `node tools/kit-bench/raft.mjs docs/work/reviews/somebody-comes-along/views.json <folder>`. The walk: `three-hours walk <folder> <world> ctp`. Shores: `StepsAshoreTests` (`core/Tests.Islandmaker`), `PassengerOnIslesTests` (`core/Tests.Integration.Islands`).

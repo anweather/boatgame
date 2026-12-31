@@ -573,6 +573,9 @@ public class NetSailor : NetworkBehaviour, IMate
             facing = Quaternion.Euler(pitch, yaw, 0f);
         }
         else if (robot != null && on != null) eyes += AfterItsGrips(eyes, Quaternion.Euler(0f, bodyYaw, 0f));
+        var bent = on != null && !hangs ? BentDown.Asked(Who) : null;
+        var bends = BentDown.Moves(eyes, bent);
+        eyes += bends;
         Eyes = eyes;
         if (mouth != null) mouth.position = eyes;
         var things = LooseThings.Instance;
@@ -628,10 +631,12 @@ public class NetSailor : NetworkBehaviour, IMate
                     return OpenPalm.Wrist(i, eyes, turnedBody, pitch);
                 }
                 if (i == 1 && callsNow) return FreeHands.Hand(FreePose.Above, i, robot.Shoulder(i, eyes, turnedBody), turnedBody, turnedBody, robot.ArmLength(i) * 0.95f);
+                if (bent is { } low) return Vector3.Lerp(robot.Shoulder(i, eyes, turnedBody) + turnedBody * new Vector3(0f, -0.3f, 0.3f), low.Hand(i), low.share);
                 robot.Gestures(i, FreeHands.FromBits(hands.Value).Of(i), turnedBody, Quaternion.Euler(pitch, yaw, 0f), false);
                 return HeldLoose(i, robot.Shoulder(i, eyes, turnedBody), turnedBody) ?? FreeHands.Hand(FreeHands.FromBits(hands.Value).Of(i), i, robot.Shoulder(i, eyes, turnedBody), turnedBody, Quaternion.Euler(pitch, yaw, 0f), robot.ArmLength(i) * 0.95f);
             }
             robot.Deck = hangs ? null : on;
+            robot.BendsTo(bent?.share ?? 0f);
             robot.Thread(CarriedElse.Now.Wears?.Invoke((int)OwnerClientId) ?? 0f);
             if (ClimbsOn(on, pitch)) return;
             if (on != null) robot.DeckFloor = ShipWalk.Walks(on.design) ? float.NegativeInfinity : Sailor.Floor(on.design);
@@ -640,7 +645,7 @@ public class NetSailor : NetworkBehaviour, IMate
             else if (Wing is { } under_ && on == null) UnderTheWing(eyes, yaw, pitch, under_);
             else if (flies) robot.Pose(eyes, yaw, 0f, 0f, true, pitch, null, null, going > 1f ? (shown - before) / Mathf.Max(dt, 1e-4f) : turned * new Vector3(0f, -0.15f, 1f), Rest.Pose.Up, false, true);
             else if (state == 3 && going > 0.5f) robot.Pose(eyes, yaw, going, 0f, true, pitch, null, null, (shown - before) / Mathf.Max(dt, 1e-4f));
-            else robot.Pose(eyes, bodyYaw, going, (on != null ? RobotBody.EyeHeight - up : 0f) + shownLow, swims, pitch, Held(0), Held(1), null, pose, edge);
+            else robot.Pose(eyes, bodyYaw, going, (on != null ? RobotBody.EyeHeight - up : 0f) + shownLow - bends.y, swims, pitch, Held(0), Held(1), null, pose, edge);
             return;
         }
 

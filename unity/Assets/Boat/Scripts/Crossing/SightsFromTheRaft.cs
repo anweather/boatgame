@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// What somebody on the raft could point at from where she is (-somebody-comes; SeaSights, PassengerVoyage), out of what is truly laid: the rocks, the seals, the gulls and the masts on the way (SeaLaid), what lies half way until it is done with, an island nobody of the crew needs to be told of, a trade ship under way, and the two shores where somebody waits. Each keeps one name for as long as it is there. Of a gate or a row only its first stone, for it is one thing to look at.
+// What somebody on the raft could point at from where she is (-somebody-comes; SeaSights, PassengerVoyage), out of what is truly laid: the rocks, the seals, the gulls and the masts on the way (SeaLaid), what lies half way until it is done with, an island nobody of the crew needs to be told of, a trade ship under way, and the two shores where somebody waits. Each keeps one name for as long as it is there. Of a gate or a row only its first stone, for it is one thing to look at. HeardOf gives the shores home has told the crew of, with whether they have been walked; an island isle gives nothing for is left out.
 public struct SightIsle
 {
     public long key;
@@ -29,11 +29,21 @@ public sealed class SightsFromTheRaft
             foreach (var m in met)
                 if (m.stage < ThingMet.Done && m.boat.Length == 0) into.Add(Of(m, HalfWayFrom + m.thing));
         foreach (var i in others)
-            if (World.Distance(i.at, at) - i.half < SeaSight.Isles) into.Add(new SeaSight { kind = SeaSightKind.Isle, key = i.key ^ long.MinValue, at = i.at, high = IsleHigh, seenFrom = SeaSight.Isles + i.half });
+            if (World.Distance(i.at, at) - i.half < SeaSight.Isles) into.Add(new SeaSight { kind = SeaSightKind.Isle, key = PassengerShores.SightOf(i.key), at = i.at, high = IsleHigh, seenFrom = SeaSight.Isles + i.half });
         if (ships != null)
             foreach (var (key, ship) in ships(at, world)) into.Add(SeaSight.Of(SeaSightKind.Sail, ShipsFrom + key, ship, ShipHigh));
         into.Add(SeaSight.Of(SeaSightKind.Shore, PassengerShores.Home, home, ShoreHigh));
         into.Add(SeaSight.Of(SeaSightKind.Shore, PassengerShores.Near, near, ShoreHigh));
+    }
+
+    public static void HeardOf(IEnumerable<ShoreTold> told, Func<long, ShoreHeardOf?> isle, HashSet<long> walked, List<ShoreHeardOf> into)
+    {
+        foreach (var t in told)
+        {
+            if (t == null || !(isle(t.to) is { } at)) continue;
+            at.walked = walked.Contains(t.to);
+            into.Add(at);
+        }
     }
 
     static SeaSight Of(ThingMet m, long key)

@@ -1,4 +1,4 @@
-// The three hours with somebody along (docs/work/reviews/somebody-comes-along): the game's own rule (PassengerVoyage) lived through each passage between home and the near village, second by second, with the raft tilting as she was measured to (SheTilts), one of the crew at the rudder and one forward; what the walk had not counted before, the rocks, gulls, masts and ships on the way, is counted with and without. The crew takes whoever asks aboard when it is bound for where they want to go, and else says nothing.
+// The three hours with somebody along (docs/work/reviews/somebody-comes-along): the game's own rule (PassengerVoyage) lived through each passage between home and the near village, second by second, with the raft tilting as she was measured to (SheTilts), one of the crew at the rudder and one forward; what the walk had not counted before, the rocks, gulls, masts and ships on the way, is counted with and without. The crew takes whoever asks aboard when it is bound for where they want to go, and else says nothing; home's weaver goes ashore with it on a shore it was told of, does what they came for while the crew looks round, and sails home again; and in the evening, before everybody lies down, somebody promises the morning.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,7 +9,9 @@ public sealed partial class Walk
     public const double Second = 1.0;
     const float LooksAhead = 1f / 6f;
 
-    public bool along, seaCounts, alwaysYes;
+    public bool along, seaCounts, alwaysYes, thirdToo = true, evenings = true;
+    public readonly Dictionary<int, int> tookAlong = new();
+    int voyages;
     public readonly List<(double from, double to, bool with)> atSea = new();
     public int pointedAt;
     public readonly Dictionary<PassengerDoes, double> did = new();
@@ -18,6 +20,13 @@ public sealed partial class Walk
     readonly HashSet<long> seaMet = new();
     readonly PassengerSeen seen = new();
     int heardOfThem;
+
+    public (HomeVillageAlive home, NearVillageAlive near) BothVillages()
+    {
+        Village();
+        var isle = IslandPlan.NearIsle(seed);
+        return (alive, new NearVillageAlive(new NearIsleLaid().Plan, isle.centre, rows, frames, 50f, 1));
+    }
 
     void LivesAlong()
     {
@@ -33,6 +42,28 @@ public sealed partial class Walk
 
     Vector2 AsksAt(int shore) => shore == PassengerShores.Home ? home.DockHead : places.Find(p => p.key == AskPlaces.Near).at;
 
+    static readonly Vector2 OffTheShore = new(0f, 40f);
+
+    readonly HashSet<(int, PassengerDoes)> passes = new();
+
+    void HearsOfShores()
+    {
+        seen.told.Clear();
+        foreach (var t in new[] { shores.From(HomeIsle.key), three ? shores.Other(HomeIsle.key) : null })
+            if (thirdToo && t != null && isles.Of(t.to) is { byHand: false } isle && heardOf.Contains(t.number)) seen.told.Add(new ShoreHeardOf { key = t.to, land = isle.biome, at = isle.centre, half = isle.half, walked = walked.Contains(t.to) });
+        AskedOfTheBoard.Into(asks.journal.asks, places, home.DockHead, seen.told);
+        seen.carriesFor = ShoreOf(seen.at) == PassengerShores.Near ? PassengerShores.Home : asks.board.Exists(a => a.state == AskState.Taken && Parcels.Is(a)) || asks.journal.asks.Exists(a => a.state == AskState.Taken && Parcels.Is(a)) || ToGive().Any(known.Contains) ? PassengerShores.Near : PassengerShores.Nowhere;
+        seen.toldHere = 0L;
+    }
+
+    int BoundFor(Vector2 to)
+    {
+        int shore = ShoreOf(to);
+        return shore != PassengerShores.Nowhere ? shore : seen.told.Exists(t => World.Distance(t.at, to) < 60f) ? PassengerShores.Told : PassengerShores.Nowhere;
+    }
+
+    long ToldAt(Vector2 at) => seen.told.Exists(t => World.Distance(t.at, at) < 60f) ? seen.told.Find(t => World.Distance(t.at, at) < 60f).key : passenger.told.goal != 0L && World.Distance(passenger.told.goalAt, at) < 60f ? passenger.told.goal : 0L;
+
     int ShoreOf(Vector2 at) => World.Distance(at, AsksAt(PassengerShores.Home)) < 60f ? PassengerShores.Home : World.Distance(at, AsksAt(PassengerShores.Near)) < 60f ? PassengerShores.Near : PassengerShores.Nowhere;
 
     void Sees(Vector2 at, int shore, double real)
@@ -40,15 +71,18 @@ public sealed partial class Walk
         (seen.world, seen.real, seen.hour, seen.day) = (world, (float)real, SkyHour, Mornings(TalkSettings.InPlay, world));
         (seen.raft, seen.at, seen.atShore, seen.speed) = (true, at, shore, shore == PassengerShores.Nowhere ? 1.2f : 0f);
         for (int k = 0; k < 2; k++) seen.asks[k] = AsksAt(k);
+        seen.asks[PassengerShores.Told] = passenger.told.goalAt;
+        HearsOfShores();
         (seen.seat, seen.comesFrom, seen.toTheRaft, seen.toTheirs) = (PassengerSeats.Rather, 45f, 12f, 70f);
         seen.crew.Clear();
     }
 
-    void Stands(Vector2 at, int shore, bool hand)
+    void Stands(Vector2 at, int shore, bool hand, bool aboard = false)
     {
         Sees(at, shore, Second);
         (seen.storm, seen.rain, seen.heel) = (false, 0f, 0f);
-        for (int i = 0; i < players; i++) seen.crew.Add(new PassengerCrew { id = i, at = at, raised = hand && i == 0 });
+        if (shore == PassengerShores.Nowhere) (seen.toldHere, seen.speed, seen.toTheirs) = (ToldAt(at), 0f, 16f);
+        for (int i = 0; i < players; i++) seen.crew.Add(new PassengerCrew { id = i, at = at, raised = hand && i == 0, aboard = aboard });
     }
 
     void Hears()
@@ -64,17 +98,47 @@ public sealed partial class Walk
     void AskedBeforeSailing(Vector2 from, int bound)
     {
         int shore = ShoreOf(from);
-        if (shore == PassengerShores.Nowhere) return;
+        if (shore == PassengerShores.Nowhere)
+        {
+            FetchesThem(from);
+            return;
+        }
         seen.heel = 0f;
         for (int k = 0; k < 90; k++)
         {
             int who = passenger.told.OnTheirWay;
             bool waits = who >= 0 && passenger.told.all[who].at == PassengerIs.Asks;
-            if (k > 3 && who < 0 || who >= 0 && passenger.told.all[who].at == PassengerIs.Aboard) return;
-            Stands(from, shore, waits && (alwaysYes || bound == 1 - shore) && world - passenger.told.all[who].since > passenger.told.all[who].takes + 4f);
+            if (k > 3 && who < 0 && PassengerVoyage.Next(passenger.told, seen) < 0 || who >= 0 && passenger.told.all[who].at == PassengerIs.Aboard) return;
+            Stands(from, shore, waits && (alwaysYes || bound == passenger.told.Toward(who)) && world - passenger.told.all[who].since > passenger.told.all[who].takes + 4f);
+            passenger.Step(seen);
+            if (k == 0 && passenger.told.OnTheirWay is var early and >= 0 && passenger.told.all[early] is { Bundle: true, at: PassengerIs.Asks } stood) stood.since = world - stood.takes;
+            Hears();
+            if (waits && !alwaysYes && bound != passenger.told.Toward(who) && k > 80) return;
+            Passes(Second);
+        }
+    }
+
+    void FetchesThem(Vector2 at)
+    {
+        for (int k = 0; k < 90 && !Over && passenger.told.OnTheirWay is var who and >= 0 && !(passenger.told.all[who].at == PassengerIs.Aboard && (Dark || k > 6 || passenger.told.Toward(who) != PassengerShores.Told)); k++)
+        {
+            Stands(at, PassengerShores.Nowhere, false, passenger.told.all[who].at is PassengerIs.WaitsByHer or PassengerIs.Boards);
             passenger.Step(seen);
             Hears();
-            if (waits && !alwaysYes && bound != 1 - shore && k > 25) return;
+            Passes(Second);
+        }
+    }
+
+    public void InTheEvening(Vector2 at)
+    {
+        if (!along || !evenings || passenger == null) return;
+        int shore = ShoreOf(at);
+        for (int k = 0; k < 60 && !Over; k++)
+        {
+            Stands(at, shore, false);
+            passenger.Step(seen);
+            Hears();
+            if (k > 1 && passenger.told.OnTheirWay < 0) return;
             Passes(Second);
         }
     }
@@ -82,7 +146,18 @@ public sealed partial class Walk
     void ComesIn(Vector2 at)
     {
         int shore = ShoreOf(at);
-        if (shore == PassengerShores.Nowhere) return;
+        if (shore == PassengerShores.Nowhere)
+        {
+            for (int k = 0; k < 60 && !Over && passenger.told.Along >= 0; k++)
+            {
+                Stands(at, shore, false);
+                passenger.Step(seen);
+                Hears();
+                Passes(Second);
+                if (k > 4 && seen.Dark) return;
+            }
+            return;
+        }
         for (int k = 0; k < 60 && passenger.told.OnTheirWay >= 0; k++)
         {
             Stands(at, shore, false);
@@ -98,7 +173,16 @@ public sealed partial class Walk
     void SailsWithThem(Vector2 from, Vector2 to, List<Passage.Moment> way, bool hurried, Action rest)
     {
         if (fromTheRaft == null) LivesAlong();
-        if (along) AskedBeforeSailing(from, ShoreOf(to));
+        if (along)
+        {
+            Sees(from, ShoreOf(from), Second);
+            AskedBeforeSailing(from, BoundFor(to));
+        }
+        if (passenger.told.Along is var who and >= 0 && voyages != passenger.told.voyage)
+        {
+            voyages = passenger.told.voyage;
+            tookAlong[who] = tookAlong.GetValueOrDefault(who) + 1;
+        }
         double began = played, lived = did.Values.Sum();
         if (along || seaCounts) onTheWay = (a, b, share) => Lived(way, hurried, a, b, share);
         rest();
@@ -128,7 +212,13 @@ public sealed partial class Walk
         if (players > 1) seen.crew.Add(new PassengerCrew { id = 1, aboard = true, at = m.at, on = new Vector2(0.75f, 0.9f), sits = hurried, looks = seen.heading - sway * 2f });
         double pointed = passenger.told.does == PassengerDoes.Points ? passenger.told.doesSince : -1.0;
         int said = passenger.told.next;
+        double doing = passenger.told.doesSince;
         passenger.Step(seen);
+        if (PassengerVoyage.Passes(passenger.told.does) && passenger.told.doesSince != doing)
+        {
+            var act = (passenger.told.Along, passenger.told.does);
+            Notes(passes.Add(act) ? Kind.Sees : Kind.Again, $"{PassengerWords.Names[act.Along]} has no more to say: {act.does}");
+        }
         if (passenger.told.does == PassengerDoes.Points && passenger.told.doesSince != pointed)
         {
             pointedAt++;

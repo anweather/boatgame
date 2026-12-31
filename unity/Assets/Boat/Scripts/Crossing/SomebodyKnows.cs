@@ -166,7 +166,11 @@ public sealed class SomebodyKnows : MonoBehaviour
             return;
         }
         Isles = laying.Result;
-        if (SomebodyComesSwitch.On) SeaSights.Here.near = Isles.FromTheRaft(book, () => OnTheWay?.Things).Near;
+        if (SomebodyComesSwitch.On)
+        {
+            SeaSights.Here.near = Isles.FromTheRaft(book, () => OnTheWay?.Things).Near;
+            SeaSights.Here.told = into => SightsFromTheRaft.HeardOf(new[] { book.From(HomeKey), book.Other(HomeKey) }, HeardOf, Walked(), into);
+        }
         OnTheWay = SeaOnTheWaySwitch.On ? new SeaLaidNear(Isles, WindBelts.For(Isles.seed, Pace.Settings)) : null;
         laying = null;
     }
@@ -198,14 +202,25 @@ public sealed class SomebodyKnows : MonoBehaviour
 
     static Vector2 Flat(Vector3 scene) => World.Wrap(World.Of(new Vector2(scene.x, scene.z)));
 
-    bool Ask(KnownIsles.Isle isle)
+    long HomeKey => Chart.KeyOf(IslandPlan.Home(Isles.seed).centre);
+
+    ShoreHeardOf? HeardOf(long key) => Isles.Of(key) is { byHand: false } isle ? new ShoreHeardOf { key = key, land = isle.biome, at = isle.centre, half = isle.half } : null;
+
+    static Chart CrewsChart => CrewChart.Instance != null ? CrewChart.Instance.Chart : null;
+
+    HashSet<long> Walked()
     {
-        var chart = CrewChart.Instance != null ? CrewChart.Instance.Chart : null;
-        if (chart == null) return false;
         walked.Clear();
+        if (CrewsChart is not { } chart) return walked;
         foreach (var c in chart.islands)
             if (c.Value.Best >= Charted.Landed) walked.Add(c.Key);
-        book.Been(walked);
+        return walked;
+    }
+
+    bool Ask(KnownIsles.Isle isle)
+    {
+        if (CrewsChart == null) return false;
+        book.Been(Walked());
         var next = new ShoresHeard
         {
             isles = Isles, isle = isle.key, seed = Isles.seed, walked = new HashSet<long>(walked), known = book.From(isle.key), given = book.Given(), asked = new List<ShoreAsked>(book.Asked), boat = CrewChart.Slowest(),

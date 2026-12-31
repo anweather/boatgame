@@ -222,7 +222,22 @@ public class VillagePeople : MonoBehaviour
 
     protected virtual bool Away => Elsewhere;
 
-    protected virtual IEnumerable<PersonAct> Acts => IsHome && LastBoatSwitch.On ? new List<PersonAct>(PersonActs.All) { PersonActs.Of(PaddlingHands.Paddling), PersonActs.Of(PaddlingHands.LightUp) } : null;
+    protected virtual bool MeetsWhoSails => IsHome;
+
+    static readonly string[] meets = { "swinging a child round, standing", "holding each other by the arms, standing", "handing over, standing", "hands given, standing", "a bundle held, standing" };
+
+    protected virtual IEnumerable<PersonAct> Acts
+    {
+        get
+        {
+            bool comes = SomebodyComesSwitch.On && MeetsWhoSails, paddles = IsHome && LastBoatSwitch.On;
+            if (!comes && !paddles) return null;
+            var all = new List<PersonAct>(PersonActs.All);
+            foreach (string a in comes ? meets : System.Array.Empty<string>()) all.Add(PersonActs.Of(a));
+            foreach (string a in paddles ? new[] { PaddlingHands.Paddling, PaddlingHands.LightUp } : System.Array.Empty<string>()) all.Add(PersonActs.Of(a));
+            return all;
+        }
+    }
 
     protected virtual List<CrowdLevel> LevelsOf(IReadOnlyList<float> far) => byDistance.Of(far, Settings.LowDetail);
 
@@ -627,6 +642,7 @@ public class VillagePeople : MonoBehaviour
         n = Stands(p.index, n);
         if (lastBoat != null) n = lastBoat.Seated(p.index, n);
         if (n.seen && !n.walks && Watches != null && Watches(made.alive, p.index) is { } watched) n.looks = watched;
+        if (n.seen && PassengersKept.Now.MetBy(made.alive, p.index) is { } met) n = met;
         if (n.seen && !n.walks && PassengersKept.Now.LooksAt(made.alive, p.index) is { } came) n.looks = came;
         return n;
     }

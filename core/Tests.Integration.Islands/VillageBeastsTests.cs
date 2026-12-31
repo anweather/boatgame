@@ -815,4 +815,46 @@ public class VillageBeastsTests
         var alive = HomeVillageAlive.Of(there, HomeVillageAlive.Crowd(TalkTowns.Home(there, null), there), rows, frames, 3, DaySky.Fair());
         Assert.IsEmpty(alive.apart.left.Concat(new VillageBeasts(alive).apart.left), "nothing of the village is left out");
     }
+
+    static float At(float skyHour)
+    {
+        float t = 0f;
+        while (fair.alive.HourAt(t) < skyHour) t += 1f;
+        return t;
+    }
+
+    [Test]
+    public void OfAnAfternoonAndAnEveningTheOldDogGetsUpForWhatIsNearSlowlyAndNotEveryTime()
+    {
+        int lying = 0, went = 0;
+        for (float h = 14f; h < 21.75f; h += 0.125f)
+        {
+            float t = At(h);
+            var w = Made();
+            var n = w.dog.day.At(t);
+            Vector2 lies = Flat(n.at), inland = (w.middle - lies).normalized, thrower = lies + inland * Mathf.Min(12f, (w.middle - lies).magnitude), thrown = lies + inland * Mathf.Min(6f, (w.middle - lies).magnitude * 0.5f);
+            bool goes = w.Fetches(thrown, thrower, t);
+            if (n.stay.Goes || !BeastMoves.Down(n.stay.does)) Assert.IsFalse(goes, $"{h}: he is about his own business");
+            else lying++;
+            if (!goes) continue;
+            went++;
+            Assert.IsNull(w.HasInHisMouth(t + BeastMoves.Rises(AshoreKind.Dog) + VillageBeasts.Thinks), "not at once");
+            float till = w.dog.errandTo;
+            Smooth(w, w.all.IndexOf(w.dog), t, till + 30f, 2.2f);
+            Assert.IsFalse(w.Fetches(Flat(w.dog.day.At(till + 5f).at) + Vector2.one, thrower, till + 5f), $"{h}: he has only just lain down");
+        }
+        TestContext.Out.WriteLine($"thrown to him 62 times while he lay {lying} times: he went {went}");
+        Assert.Greater(went, lying * 0.6f);
+        Assert.Less(went, lying);
+    }
+
+    [Test]
+    public void OfAnEveningHeGoesOnlyForWhatFallsNearHim()
+    {
+        var w = Made();
+        float t = At(15.4f);
+        var lies = Flat(w.dog.day.At(t).at);
+        Assert.IsFalse(w.Fetches(lies - plan.site.toSea * (VillageBeasts.NearWhenOld + 2f), w.middle, t));
+        Assert.IsTrue(w.Fetches(lies - plan.site.toSea * 8f, lies - plan.site.toSea * 12f, t));
+    }
 }

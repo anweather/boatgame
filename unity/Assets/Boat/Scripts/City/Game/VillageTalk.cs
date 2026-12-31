@@ -89,6 +89,7 @@ public sealed class VillageTalk
         seconds = t;
         if (!Shared.Keeper && decided) talking.DecidesNoMore(t);
         decided = Shared.Keeper;
+        looksNow = looks;
         if (Shared.Keeper && GameClock.Reached(next))
         {
             next = GameClock.Next(StepsEvery);
@@ -131,7 +132,7 @@ public sealed class VillageTalk
         if (me == null) return;
         places.Clear();
         free.Clear();
-        bool raised = me.HandRaised || me.HandHeldOut;
+        bool up = me.HandRaised || me.HandHeldOut, raised = !ToWhoAsks(Shared.Me, up, me.transform.position, looksNow) && up;
         int by = -1;
         for (int i = 0; i < alive.life.people.Count && by < 0; i++)
             if (shown.SpeaksTo(i, t) == Shared.Me) by = i;
@@ -291,9 +292,14 @@ public sealed class VillageTalk
         return 0;
     }
 
+    static bool ToWhoAsks(int id, bool up, Vector3 feet, Vector3 looks) => PassengersKept.Now.on && PassengersKept.Now.hands.For(id, up, new Vector2(feet.x, feet.z), Mathf.Atan2(looks.x, looks.z) * Mathf.Rad2Deg);
+
+    Vector3 looksNow;
+
     void Add(int id, Vector3 feet, Vector3 looks, bool raised, bool heldOut)
     {
         var at = new Vector2(feet.x, feet.z);
+        if (ToWhoAsks(id, raised || heldOut, feet, looks)) (raised, heldOut) = (false, false);
         if (!talking.Hears(id, at)) return;
         int called = hands.CalledBy(id);
         hearers.Add(new Hearer { id = id, at = at, facing = new Vector2(looks.x, looks.z).normalized, waving = raised || called >= 0, called = called, handOut = heldOut, holds = AtHome ? FoundInHand(feet) : 0 });
