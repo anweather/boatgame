@@ -16,20 +16,6 @@
     <Compile Include="../../sea-bench/Inputs/LandingSandLaid.cs" Link="LandingSandLaid.cs" />
     <Compile Include="../../../core/Experiments/E1770/Asked.cs" Link="Asked.cs" />
     <Compile Include="../../../unity/Assets/Boat/Scripts/City/Look/CityApproach.cs" Link="CityApproach.cs" />
-    <Compile Include="../../../unity/Assets/Boat/Scripts/City/Look/CityFarmsteads.cs" Link="CityFarmsteads.cs" />
-    <Compile Include="../../../unity/Assets/Boat/Scripts/City/Look/CityFieldWalls.cs" Link="CityFieldWalls.cs" />
-    <Compile Include="../../../unity/Assets/Boat/Scripts/City/Look/CityFronts.cs" Link="CityFronts.cs" />
-    <Compile Include="../../../unity/Assets/Boat/Scripts/City/Look/CityFurniture.cs" Link="CityFurniture.cs" />
-    <Compile Include="../../../unity/Assets/Boat/Scripts/City/Look/CityHamlets.cs" Link="CityHamlets.cs" />
-    <Compile Include="../../../unity/Assets/Boat/Scripts/City/Look/CityOpenGround.cs" Link="CityOpenGround.cs" />
-    <Compile Include="../../../unity/Assets/Boat/Scripts/City/Look/CityPieces.cs" Link="CityPieces.cs" />
-    <Compile Include="../../../unity/Assets/Boat/Scripts/City/Look/CityPlants.cs" Link="CityPlants.cs" />
-    <Compile Include="../../../unity/Assets/Boat/Scripts/City/Look/CityStairs.cs" Link="CityStairs.cs" />
-    <Compile Include="../../../unity/Assets/Boat/Scripts/City/Look/CityStreetSides.cs" Link="CityStreetSides.cs" />
-    <Compile Include="../../../unity/Assets/Boat/Scripts/City/Look/CityTaken.cs" Link="CityTaken.cs" />
-    <Compile Include="../../../unity/Assets/Boat/Scripts/City/Look/CityVillages.cs" Link="CityVillages.cs" />
-    <Compile Include="../../../unity/Assets/Boat/Scripts/City/Look/CityWaysClear.cs" Link="CityWaysClear.cs" />
-    <Compile Include="../../../unity/Assets/Boat/Scripts/City/Look/BoneCobbles.cs" Link="BoneCobbles.cs" />
     <Compile Include="../../../core/Tests.Landplan/SheetEdges.cs" Link="SheetEdges.cs" />
     <Compile Include="../../../core/Tests.Islandmaker/SquareFeet.cs" Link="SquareFeet.cs" />
     <Compile Include="../../../unity/Assets/Boat/Scripts/People/Shapes/PeopleShapes.cs" Link="PeopleShapes.cs" />

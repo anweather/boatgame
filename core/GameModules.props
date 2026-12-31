@@ -3313,6 +3313,34 @@
     <GameModuleFile Include="$(Game)City/Scene/CapTownMade.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/CapTownNear.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/CitySigns.cs"                              Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/CityFarmsteads.cs"                      Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/CityFieldWalls.cs"                      Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/CityFronts.cs"                          Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/CityFurniture.cs"                       Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/CityHamlets.cs"                         Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/CityOpenGround.cs"                      Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/CityPieces.cs"                          Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/CityPlants.cs"                          Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/CityStairs.cs"                          Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/CityStreetSides.cs"                     Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/CityTaken.cs"                           Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/CityVillages.cs"                        Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/CityWaysClear.cs"                       Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/BoneCobbles.cs"                         Module="city" />
+    <GameModuleFile Include="$(Game)City/Scene/QuayBacks.cs"                          Module="city" />
+    <GameModuleFile Include="$(Game)City/Scene/CityHousesTiled.cs"                    Module="city" />
+    <GameModuleFile Include="$(Game)City/Scene/CityGroundCut.cs"                      Module="city" />
+    <GameModuleFile Include="$(Game)City/Scene/CitySums.cs"                           Module="city" />
+    <GameModuleFile Include="$(Game)Materials/TintPlaces.cs"                          Module="materials" />
+    <GameModuleFile Include="$(Game)Kit/KitPlaces.cs"                                 Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/KitTints.cs"                                  Module="kit" />
+    <GameModuleFile Include="$(Game)City/Scene/LayingPiece.cs"                        Module="city" />
+    <GameModuleFile Include="$(Game)City/Scene/LayingOrder.cs"                        Module="city" />
+    <GameModuleFile Include="$(Game)City/Scene/LayingRound.cs"                        Module="city" />
+    <GameModuleFile Include="$(Game)City/Scene/LayingPieces.cs"                       Module="city" />
+    <GameModuleFile Include="$(Game)City/Scene/SkylineHeld.cs"                        Module="city" />
+    <GameModuleFile Include="$(Game)City/Scene/LayingAhead.cs"                        Module="city" />
+    <GameModuleFile Include="$(Game)City/Scene/KitPacked.cs"                          Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/LayingPace.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/ShipSigns.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/ShipsLaid.cs"                              Module="city" />

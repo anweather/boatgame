@@ -425,10 +425,13 @@ City/Game/WhoseEvening.cs
 City/Game/WordsLaid.cs
 City/Game/WordsRoom.cs
 City/Game/YardTold.cs
+City/Look/BoneCobbles.cs
 City/Look/CityBlockSkin.cs
 City/Look/CityDoorSteps.cs
 City/Look/CityMarketPlace.cs
+City/Look/CityTaken.cs
 City/Look/CityUnderfoot.cs
+City/Look/CityWaysClear.cs
 City/Look/HewnStairs.cs
 City/Look/KitDoorstep.cs
 City/Look/KitOnGround.cs
@@ -442,7 +445,10 @@ City/Scene/CapFolkLaid.cs
 City/Scene/CapFolkMade.cs
 City/Scene/CapTownHours.cs
 City/Scene/CapTownNear.cs
+City/Scene/LayingOrder.cs
 City/Scene/LayingPace.cs
+City/Scene/QuayBacks.cs
+City/Scene/SkylineHeld.cs
 City/Scene/SupperFire.cs
 City/Scene/TownCorner.cs
 City/Scene/TownDress.cs
@@ -594,7 +600,6 @@ FreshCity/LandRead.cs
 FreshCity/LashedGround.cs
 FreshCity/LastWalls.cs
 FreshCity/LedgeStairs.cs
-FreshCity/StreetsLeftOut.cs
 FreshCity/Levelled.cs
 FreshCity/LifeAmongBones.cs
 FreshCity/LifeFirst.cs
@@ -625,6 +630,7 @@ FreshCity/StemRows.cs
 FreshCity/StemsAbove.cs
 FreshCity/SteppedWalls.cs
 FreshCity/StreetPieces.cs
+FreshCity/StreetsLeftOut.cs
 FreshCity/TideFlats.cs
 FreshCity/TownReasons.cs
 FreshCity/TownSite.cs
@@ -1449,12 +1455,14 @@ Kit/KitMesh.cs
 Kit/KitNoise.cs
 Kit/KitPaintings.cs
 Kit/KitParts.cs
+Kit/KitPlaces.cs
 Kit/KitPrint.cs
 Kit/KitRecipe.cs
 Kit/KitRows.cs
 Kit/KitSheet.cs
 Kit/KitShell.cs
 Kit/KitSolid.cs
+Kit/KitTints.cs
 Kit/KitWetLooks.cs
 Kit/PaintedMeans.cs
 Kit/RainyTowns.cs
@@ -1520,9 +1528,9 @@ Land/LidLampShape.cs
 Land/LooseGrips.cs
 Land/LooseSizes.cs
 Land/Moulds.cs
-Land/OurShelf.cs
 Land/OldFireBurns.cs
 Land/OldFireShape.cs
+Land/OurShelf.cs
 Land/Pails.cs
 Land/PalmStandLevels.cs
 Land/PartInHands.cs
@@ -1675,11 +1683,9 @@ LandPlan/FallsShape.cs
 LandPlan/FarFinds.cs
 LandPlan/FarGround.cs
 LandPlan/Finds.cs
-LandPlan/IRockAfar.cs
-LandPlan/PlantedHeaps.cs
 LandPlan/FineGround.cs
-LandPlan/FireMeets.cs
 LandPlan/FineGroundEdges.cs
+LandPlan/FireMeets.cs
 LandPlan/FlatFaces.cs
 LandPlan/FlowPast.cs
 LandPlan/ForestCliffs.cs
@@ -1763,6 +1769,7 @@ LandPlan/HomeLane.cs
 LandPlan/HomePlantedSwitch.cs
 LandPlan/HomeWalk.cs
 LandPlan/ILandKept.cs
+LandPlan/IRockAfar.cs
 LandPlan/IThinnedSquares.cs
 LandPlan/IWildWood.cs
 LandPlan/InlandPlants.cs
@@ -1820,6 +1827,7 @@ LandPlan/PlantRulesTops.cs
 LandPlan/PlantRulesValley.cs
 LandPlan/PlantRulesWarm.cs
 LandPlan/PlantRulesWhite.cs
+LandPlan/PlantedHeaps.cs
 LandPlan/PooledRock.cs
 LandPlan/RareGrid.cs
 LandPlan/Rivers/BrokenCrag.cs
@@ -2061,8 +2069,8 @@ Look/IslandPlantShapesStone.cs
 Look/IslandPlantShapesStrand.cs
 Look/IslandPlantShapesThorn.cs
 Look/IslandPlantShapesWarm.cs
-Look/LandingSand.cs
 Look/KindsComing.cs
+Look/LandingSand.cs
 Look/LeafBrush.cs
 Look/LeafGrowth.cs
 Look/LeafedWood.cs
@@ -2143,6 +2151,7 @@ Materials/Substance.cs
 Materials/SubstanceKind.cs
 Materials/Swatch.cs
 Materials/Swatches.cs
+Materials/TintPlaces.cs
 Materials/TintRatio.cs
 Materials/WetStuff.cs
 Materials/WetWeather.cs

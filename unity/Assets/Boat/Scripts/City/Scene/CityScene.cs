@@ -187,7 +187,9 @@ public class CityScene : MonoBehaviour
         hitches.Frame(Phase, Arrived);
     }
 
-    public float Line => (Plan.reach > float.NegativeInfinity ? Plan.reach : CityFaces.SeaLevel) + CityShore.Margin - LineWithin;
+    public float Line => LineOf(Plan);
+
+    static float LineOf(CityPlan plan) => (plan.reach > float.NegativeInfinity ? plan.reach : CityFaces.SeaLevel) + CityShore.Margin - LineWithin;
 
     public float GroundLocal(Vector2 local)
     {
@@ -225,6 +227,7 @@ public class CityScene : MonoBehaviour
     public float MadeSeconds { get; private set; }
     public float Budget => LayingPace.Ms(Quickly, InWorld, Laid) / 1000f;
     public bool Quickly { get; set; }
+    const float GivenMs = 0.5f;
 
     readonly CityJobs jobs = new();
 
@@ -234,15 +237,49 @@ public class CityScene : MonoBehaviour
         return cam != null ? cam.transform.position - new Vector3(Centre.x, 0f, Centre.y) : Vector3.zero;
     }
 
-    IEnumerator Lay()
+    static Vector3 Forward()
     {
-        jobs.Part(LaySums);
+        var cam = Camera.main;
+        return cam != null ? cam.transform.forward : Vector3.forward;
+    }
+
+    public bool SeenWhole { get; private set; }
+    public float SeenWholeAt { get; private set; } = -1f;
+
+    public bool Stands(int tile) => jobs.Round != null && jobs.Round.Stands(tile);
+
+    public bool PlainStand => jobs.Round != null && jobs.Round.RootsStand;
+
+    public LayingPieces Pieces { get; private set; }
+
+    public List<Renderer> Fresh => jobs.Fresh;
+
+    public CitySums Ahead { get; set; }
+    public System.Threading.Tasks.Task Summing { get; set; }
+
+    void Seen()
+    {
+        if (SeenWhole || !jobs.Round.SeenWhole) return;
+        SeenWhole = true;
+        SeenWholeAt = GameClock.Time;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY seen whole {0:0.0} s after its island was raised: {1} of {2} pieces laid, put in order {3} times", sinceRaised, jobs.Round.LaidCount, jobs.Round.Count, jobs.Round.Orders));
+    }
+
+    public static CitySums SumsOf(CityPlan plan, System.Func<Vector2, float> ground, IslandShape shape)
+    {
         var already = new HashSet<CityPaving.Surface>();
         foreach (CityPaving.Surface s in System.Enum.GetValues(typeof(CityPaving.Surface)))
             if (CityGround.CobbledAlready(s)) already.Add(s);
-        var sums = new CitySums(Plan, GroundLocal, Line, CityFaces.SeaLevel, already) { shape = Isles?.Shape };
+        return new CitySums(plan, ground, LineOf(plan), CityFaces.SeaLevel, already) { shape = shape, afarFolder = AfarWorn.Folder, afarShipped = AfarWorn.Shipped, clock = () => GameClock.WorkerSeconds };
+    }
+
+    IEnumerator Lay()
+    {
         float began = GameClock.RealSeconds;
-        var work = System.Threading.Tasks.Task.Run(sums.Sum);
+        jobs.Part(LaySums);
+        var sums = Ahead ?? SumsOf(Plan, GroundLocal, Isles?.Shape);
+        var work = Summing ?? System.Threading.Tasks.Task.Run(sums.Sum);
+        (Ahead, Summing) = (null, null);
         jobs.PartDone();
         while (!work.IsCompleted)
         {
@@ -282,29 +319,34 @@ public class CityScene : MonoBehaviour
         root = new GameObject("City of " + Plan.name).transform;
         root.SetParent(transform, false);
         root.position = new Vector3(Centre.x, 0f, Centre.y);
-        jobs.Begin(EyeLocal());
+        jobs.Begin();
+        Pieces = sums.pieces;
         var laying = new CityLaying(jobs, sums, Plan, root, GroundLocal, letters, Isles.Ground);
         laying.Queue(windows, Night);
         ShipsDrawn = laying.Ships;
-        jobs.Add(2, Vector3.zero, LayFurniture, () =>
+        jobs.Add(new LayingPiece(LayingKind.Small, Vector3.zero, 0f, 0f, 0f, "the lamps"), LayFurniture, () =>
         {
             CityHouses.SignsLettered();
+            int was = root.childCount;
             Lamps = gameObject.AddComponent<CityLamps>();
             float paving = GroundLamps.Seen(CityGround.PavedColour(Plan.theme.id));
             Lamps.Lay(root, Furniture.placed, GroundLocal, glow, Night, paving);
             Lamps.LayPosts(root, Furniture.placed, GroundLocal, windows, farLights, paving);
             Lamps.burns = ShipsDrawn == null ? null : ShipsDrawn.Burn;
+            for (int i = was; i < root.childCount; i++) jobs.Fresh.AddRange(root.GetChild(i).GetComponentsInChildren<Renderer>(true));
         });
-        jobs.Add(2, Vector3.zero, LayFurniture, () => Smokes = CitySmoke.Lay(root, smoke, Blocks, Plan, seed));
-        jobs.Sort();
+        jobs.Add(new LayingPiece(LayingKind.Small, Vector3.zero, 0f, 0f, 0f, "the smoke"), LayFurniture, () => { Smokes = CitySmoke.Lay(root, smoke, Blocks, Plan, seed); });
         began = GameClock.RealSeconds;
         while (jobs.Left)
         {
-            jobs.MakeSome(Budget);
+            jobs.Round.Step(EyeLocal(), Forward(), Budget);
+            jobs.GiveColliders(GivenMs / 1000f, LayingPace.Colliders(Quickly, InWorld, Laid));
+            Seen();
             LaidFrames++;
             MadeFrames++;
             yield return null;
         }
+        Seen();
         Waterfront = laying.Waterfront;
         jobs.Part(LayColliders);
         while (jobs.Baking)
@@ -323,6 +365,7 @@ public class CityScene : MonoBehaviour
         MadeSeconds = GameClock.RealSeconds - began;
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY made a few a frame: {0} jobs and {1} colliders baked on a worker over {2} frames, {3:0.00} s, within {4:0} ms a frame; the longest job {5:0.0} ms ({6})", jobs.Count, jobs.Colliders, MadeFrames, MadeSeconds, Budget * 1000f, jobs.LongestJob * 1000f, jobs.LongestJobWas));
         Debug.Log("CITY the longest jobs: " + jobs.LongestJobs());
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY what each kind took: {0}; at most {1:0} MB made ready ahead", jobs.Kinds(), jobs.Round.MostHeld / 1048576.0));
         jobs.Clear();
         Done();
         if (!Quickly) yield return null;
@@ -332,6 +375,7 @@ public class CityScene : MonoBehaviour
         if (!Quickly) yield return null;
         Said();
         if (sums.houses.shapedLater != null) yield return FromAfar(sums, laying);
+        Pieces = null;
     }
 
     IEnumerator FromAfar(CitySums sums, CityLaying laying)
@@ -344,12 +388,11 @@ public class CityScene : MonoBehaviour
             Debug.LogError("CITY its far-off shapes failed on the worker, so it stays plain all the way: " + work.Exception);
             yield break;
         }
-        jobs.Begin(EyeLocal());
+        jobs.Begin();
         laying.QueueLater();
-        jobs.Sort();
         while (jobs.Left)
         {
-            jobs.MakeSome(Budget);
+            jobs.Round.Step(EyeLocal(), Forward(), Budget);
             yield return null;
         }
         jobs.Clear();

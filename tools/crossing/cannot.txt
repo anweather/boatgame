@@ -287,3 +287,22 @@ MadeIslands/GreatFallSite.cs chooses among a world's settled islands (MadeIsland
 City/Game/PassengerDecks.cs is the half of PassengerWays that asks the ship's own decks (DeckWays, ShipWalk), whose whole hull and rooms the turner falls over and no page has; PassengerWays crosses and walks straight without it
 Land/RockAfar.cs asks the broken cliffs where their rock stands, a row of points a worker (LowWork), and BrokenCliffs has not crossed
 LandPlan/BouldersAfar.cs lays the island's stones by its rocks' own rules (IslandRocks, RockLump), whose shapes come from System.Random, which the turner does not take
+City/Look/CityFarmsteads.cs asks a city's kit, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as CityBoardwalks)
+City/Look/CityFieldWalls.cs asks a city's kit, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as CityBoardwalks)
+City/Look/CityFronts.cs asks a city's kit, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as CityBoardwalks)
+City/Look/CityFurniture.cs asks a city's kit, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as CityBoardwalks)
+City/Look/CityHamlets.cs asks a city's kit, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as CityBoardwalks)
+City/Look/CityOpenGround.cs asks a city's kit, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as CityBoardwalks)
+City/Look/CityPieces.cs asks a city's kit, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as CityBoardwalks)
+City/Look/CityPlants.cs asks a city's kit, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as CityBoardwalks)
+City/Look/CityStairs.cs asks a city's kit, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as CityBoardwalks)
+City/Look/CityStreetSides.cs asks a city's kit, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as CityBoardwalks)
+City/Look/CityVillages.cs asks a city's kit, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as CityBoardwalks)
+City/Scene/CityGroundCut.cs asks a city's kit, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as CityBoardwalks)
+City/Scene/CityHousesTiled.cs shares its tiles out to every worker (LowWork) and reads the houses kept from afar from files (CityAfarKept), and a page has one thread and no files
+City/Scene/CitySums.cs works a whole city's sums on workers, side by side (Parallel, Task), and a page has one thread
+City/Scene/LayingPieces.cs is made from a whole city's sums (CitySums) and makes each piece on a worker under a lock, and a page has one thread
+City/Scene/LayingPiece.cs is made on a worker, whose fault it catches for the drawing thread to tell, and a page has one thread; its order, LayingOrder.cs, crosses
+City/Scene/LayingRound.cs hands LayingPiece to workers and lays what they have made, and a page has one thread; its order, LayingOrder.cs, crosses
+City/Scene/LayingAhead.cs works a city out on workers before its island is raised (Task, CitySums), and a page has one thread
+City/Scene/KitPacked.cs asks which skins are drawn as one (KitTogether.cs, not-yet.txt)

@@ -21,16 +21,20 @@ public static class EvenDrawn
         return made[look] = KitGlows.Own(look, mat);
     }
 
+    public static ColourTable Table(string shared)
+    {
+        if (tables.TryGetValue(shared, out var table) && table.look != null) return table;
+        if (Of(shared) is not { } from) return null;
+        tables[shared] = table = new ColourTable(from, from.name + ", many colours", KitTints.Of(shared));
+        KitGlows.Embers(table.look);
+        return table;
+    }
+
     public static MeshRenderer Skins(Transform root, string name, List<KitMesh.Skin> skins)
     {
         if (skins.Count == 1) return KitDrawn.Skin(root, name, skins[0], false, homely: false, even: true);
         string shared = KitTogether.DrawnIn(KitTogether.SharedAs(skins[0].look));
-        if (!tables.TryGetValue(shared, out var table) || table.look == null)
-        {
-            if (Of(shared) is not { } from) return null;
-            tables[shared] = table = new ColourTable(from, from.name + ", many colours");
-            KitGlows.Embers(table.look);
-        }
+        if (Table(shared) is not { } table) return null;
         return KitDrawn.Together(root, name, skins, table, look => Of(KitTogether.DrawnIn(look)), false);
     }
 }
