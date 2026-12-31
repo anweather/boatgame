@@ -154,6 +154,14 @@ export class Ears {
     return under;
   }
 
+  rings(clip, at, loud = 0.6, k = ++this.steps) {
+    const takes = this.town.clips[clip]?.takes;
+    if (!takes) return false;
+    const h = { key: `step ring ${k}`, clip, at, dull: 0, wet: 0.12, stroke: true, take: Math.floor(unit(this.town.seed, 11, k, 6) * takes.length), start: 0, pitch: 0.94 + 0.12 * unit(this.town.seed, 11, k, 7), loud };
+    this.playing.set(h.key, this.voice(h, { clock: 0 }, this.context.currentTime));
+    return true;
+  }
+
   quiet(on) {
     this.all.gain.setTargetAtTime(on ? 0 : 1, this.context.currentTime, 0.1);
   }
@@ -225,8 +233,8 @@ function listens() {
       }).catch((e) => console.error(e));
     }
     if (!ears || context.state !== 'running') return;
-    const at = [...w.body.at], { yaw, t } = w.state;
-    if (last && w.body.stands) {
+    const sails = w.voyage?.on && w.voyage.pose, at = sails ? [...w.voyage.feet()] : [...w.body.at], { yaw, t } = w.state;
+    if (last && !sails && w.body.stands) {
       const moved = Math.hypot(at[0] - last.at[0], at[2] - last.at[2]), took = (performance.now() - last.when) / 1000;
       if (moved < 1) ears.walk(at, at[1] - town.heightAt(at[0], at[2]), moved, moved / Math.max(took, 0.001) > 2.4, town.gorge?.underfoot(at) ?? (ears.town.wind ? boardsUnder(w.solid, at) : null));
     }
@@ -238,7 +246,7 @@ function listens() {
     ears.hear(ear, [Math.sin(yaw), 0, Math.cos(yaw)], { ...(ears.town.wind ? airAt(ears.town.wind, ear, town.reach, hour, clock) : {}), clock, hour, wet: 0, gone: w.state.gone ?? null, jumps: w.state.evening?.jumps ?? 0, stirred: w.drawn?.terns?.stirred ?? 0 });
   };
   round();
-  window.townSound = { get ears() { return ears; }, get context() { return context; } };
+  window.townSound = { get ears() { return ears; }, get context() { return context; }, rings: (clip, at, loud) => !!ears && context.state === 'running' && ears.rings(clip, at, loud) };
 }
 
 if (typeof document !== 'undefined' && document.getElementById('bar')) listens();

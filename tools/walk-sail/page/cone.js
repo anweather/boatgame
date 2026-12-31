@@ -26,6 +26,7 @@ export class Furnace extends LongMast {
     if (glasses < this.round) return;
     const fresh = glasses > this.round && this.round > 0;
     Object.assign(this, { hung: glass.slice(-Most), round: glasses });
+    if (fresh) this.sounds('glass', Hook, 2.5, 'goes in');
     if (fresh && this.helped && this.clock - this.helped.at < 60) this.did();
   }
 
@@ -62,7 +63,11 @@ export class Furnace extends LongMast {
   strikes(many, who) {
     for (let i = 0; i < many; i++) this.heat = SmallFurnace$.Struck(this.heat);
     Object.assign(this, { struck: this.clock, pumper: { who, at: this.clock } });
-    if (who !== this.voyage.page.state.who && this.has === Pipe) this.voyage.morning?.noise('hauls');
+    if (who !== this.voyage.page.state.who) this.sounds('bellows', Bellows, 1, 'hauls');
+  }
+
+  sounds(clip, [x, z], up, other) {
+    this.voyage.rings(clip, [x, this.high(x, z) + up, z], 0.75 * Math.min(1, 4 / Math.max(1, far(this.at, [x, z]))), other);
   }
 
   sets(what) {
@@ -129,7 +134,7 @@ export class Furnace extends LongMast {
     if (Math.floor(was * 20) !== Math.floor(this.grown * 20)) this.voyage.told_ = -9;
     if (this.grown < 1) return;
     this.sets({ has: Glass, grown: 0, made: this.pumper && this.pumper.who !== this.voyage.page.state.who && this.clock - this.pumper.at < Pumped ? this.pumper.who : -1 });
-    this.voyage.morning?.noise('goes in');
+    this.sounds('glass', this.at, 1.5, 'goes in');
   }
 
   goes(dt) {
@@ -270,7 +275,7 @@ export class Furnace extends LongMast {
     this.strikes(1, this.voyage.page.state.who);
     this.helped = { at: this.clock };
     this.sets({ strokes: this.strokes + 1 });
-    this.voyage.morning?.noise('hauls');
+    this.sounds('bellows', Bellows, 1, 'hauls');
   }
 
   lets() {
@@ -286,7 +291,7 @@ export class Furnace extends LongMast {
     Object.assign(this, { hung: [...this.hung, glass].slice(-Most), round: this.round + 1 });
     this.sets({ has: 0 });
     this.did();
-    this.voyage.morning?.noise('goes in');
+    this.sounds('glass', Hook, 2.5, 'goes in');
     return true;
   }
 

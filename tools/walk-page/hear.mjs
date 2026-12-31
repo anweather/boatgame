@@ -1,4 +1,4 @@
-// What the three places of the voyage sound like (heard/<key>.json: which clip, where, how far it carries and at which hours), made into the page's own files: the clips that Heard/ writes (the game's recipes; the old song sung by the village) and the footsteps of the game's towns, as small mp3s, sound-<key>.json and its parts of under 1 MB. Usage: node tools/walk-page/hear.mjs <folder of walkheard's WAVs> [key,key].
+// What the three places of the voyage sound like (heard/<key>.json: which clip, where, how far it carries and at which hours), made into the page's own files: the clips that Heard/ writes (the game's recipes; the old song sung by the village), those cut out of the game's own towns (`of`, from which second and how long: a loop is laid into itself, takes are kept as they lie) and the footsteps of the game's towns, as small mp3s, sound-<key>.json and its parts of under 1 MB. Usage: node tools/walk-page/hear.mjs <folder of walkheard's WAVs> [key,key].
 import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -11,6 +11,20 @@ const secondsOf = (file) => {
   const wav = readFileSync(file);
   return (wav.length - 44) / wav.readUInt32LE(28);
 };
+
+const Rate = 44100, Laid = 1.2;
+function cutOut(name, { of, from = 0, long, takes }) {
+  const pcm = execFileSync('ffmpeg', ['-v', 'error', '-i', join(steps, game.clips[of].file), '-f', 's16le', '-ac', '1', '-ar', String(Rate), '-'], { maxBuffer: 1e9 }), all = new Int16Array(pcm.buffer, pcm.byteOffset, pcm.length >> 1), at = (s) => Math.round(s * Rate), kept = takes ? game.clips[of].takes.slice(0, takes) : null, end = kept ? kept.at(-1)[0] + kept.at(-1)[1] + 0.1 : 0;
+  let data = kept ? all.slice(0, at(end)) : null;
+  if (!data) {
+    const n = at(long), over = at(Laid), a = at(from), loop = Float32Array.from({ length: n }, (_, i) => (i < over ? all[a + i] * Math.sqrt(i / over) + all[a + n + i] * Math.sqrt(1 - i / over) : all[a + i]));
+    data = Int16Array.from({ length: at(Before) + n + at(0.25) }, (_, i) => Math.max(-32767, Math.min(32767, loop[(i - at(Before) + n) % n])));
+  }
+  const head = Buffer.alloc(44);
+  head.write('RIFF', 0), head.writeUInt32LE(36 + data.length * 2, 4), head.write('WAVEfmt ', 8), head.writeUInt32LE(16, 16), head.writeUInt16LE(1, 20), head.writeUInt16LE(1, 22), head.writeUInt32LE(Rate, 24), head.writeUInt32LE(Rate * 2, 28), head.writeUInt16LE(2, 32), head.writeUInt16LE(16, 34), head.write('data', 36), head.writeUInt32LE(data.length * 2, 40);
+  writeFileSync(join(wavs, `${name}.wav`), Buffer.concat([head, Buffer.from(data.buffer, data.byteOffset, data.byteLength)]));
+  return kept;
+}
 
 function sent(name, kbps) {
   const to = join(small, `${name}.mp3`);
@@ -32,9 +46,10 @@ for (const file of readdirSync(join(here, 'heard')).filter((f) => !asked || aske
       size += Math.min(PartMost, text.length - at);
     }
   };
-  for (const [name, { kbps = 56, takes, whole }] of Object.entries(list.clips)) {
+  for (const [name, how] of Object.entries(list.clips)) {
+    const { kbps = 56, takes, whole } = how, kept = how.of ? cutOut(name, how) : null;
     const long = secondsOf(join(wavs, `${name}.wav`)), each = long / (takes ?? 1);
-    clips[name] = takes || whole ? { takes: Array.from({ length: takes ?? 1 }, (_, i) => [i * each, each]) } : { loop: [Before, long - Before - 0.25] };
+    clips[name] = kept ? { takes: kept } : takes || whole ? { takes: Array.from({ length: takes ?? 1 }, (_, i) => [i * each, each]) } : { loop: [Before, long - Before - 0.25] };
     put(name, sent(name, kbps));
   }
   const walks = game.sounds.filter((s) => s.walks && list.feet.under.includes(s.walks));

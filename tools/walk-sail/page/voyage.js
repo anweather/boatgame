@@ -284,6 +284,10 @@ export class Voyage {
     this.saying = { html, on: this.on, works: this.works, until: this.clock + seconds, shown: document.getElementById('hint')?.innerHTML };
   }
 
+  rings(clip, at, loud, other) {
+    if (!globalThis.townSound?.rings?.(clip, at, loud)) this.morning?.noise(other);
+  }
+
   unsays() {
     const { saying: s } = this;
     if (!s || (s.on === this.on && s.works === this.works && this.clock < s.until)) return;

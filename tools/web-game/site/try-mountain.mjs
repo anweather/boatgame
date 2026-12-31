@@ -36,7 +36,7 @@ async function lands(...pages) {
 
 async function sails() {
   const [ann, ben] = await pair(b), asked = [];
-  ann.on('request', (r) => r.url().includes('cone-landing/') && asked.push(r.url()));
+  ann.on('request', (r) => /cone-landing[/.]|sound-cone/.test(r.url()) && asked.push(r.url()));
   await ann.evaluate(() => window.walk.voyage.uses(true));
   await steers(ann, 0.03);
   await there(ann, ben);
@@ -59,6 +59,7 @@ async function sails() {
   holds('it is there before they are', await until(ann, () => window.walk.voyage.places['cone-landing']?.drawn, null, 40000) && await until(ben, () => window.walk.voyage.places['cone-landing']?.drawn, null, 40000), `${asked.length} files`);
   await steers(ann, 0.6, Hill);
   holds('and they sail on into it', await until(ann, () => window.walk.key === 'cone-landing', null, 20000) && await until(ben, () => window.walk.key === 'cone-landing', null, 20000));
+  holds('its own sound comes with it', await until(ann, () => window.townSound.ears?.town.town === 'cone-landing', null, 15000), asked.filter((u) => u.includes('sound-')).length + ' files');
   holds('on one raft', (await facts(ann)).mates === 1 && (await facts(ben)).mates === 1);
   await looks(ann, 0, 0.08);
   await looks(ben, 0, 0.08);
