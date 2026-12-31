@@ -56,7 +56,7 @@ Proposed, smallest first:
 | `BigIslandTests`: the vastest island holds 234 MB where 200 are allowed | green | start file 1's rock and rivers, so the third play build's. Not mended |
 | `MadeIslandsOutlineSeenTests`: two low islands (islet, mangrove) are seen later than they should be while still far off | green | start file 1's switches. A player would see a low island appear a little late. Not mended |
 | `QuickRunTests`: one kept number of the first trip's swell | green | an old number: it was taken with the switches off |
-| `IslandPlantsTests`, 4: moss and a wet streak 6 to 10 cm too steep on a cliff (glowmoss, bamboo), husks on a path (palms), 14,429 pieces of glowing moss by the way where 19,549 are counted | not known: no answer in the time left | not looked into. Small to the eye |
+| `IslandPlantsTests`, 4: moss and a wet streak 6 to 10 cm too steep on a cliff (glowmoss, bamboo), husks on a path (palms), 14,429 pieces of glowing moss by the way where 19,549 are counted | three of the four green; the fourth had no answer in the time left | start file 1's switches. Not looked into; small to the eye |
 | `NewVillageTests`: the boatwright's house stands 15 cm into the canoe yard | not known: no answer in the time left | start file 1's switches. Not looked into |
 | Home over a day: people suddenly elsewhere; world 6's voyage | red too | older than this branch. The test did not ask for it before. Mended |
 
