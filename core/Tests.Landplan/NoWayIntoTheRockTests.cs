@@ -11,9 +11,9 @@ public sealed class NoWayIntoTheRockTests
 {
     const float Off = 26f, DeepestHollow = 20f;
 
-    static IEnumerable<string> Isles() => new[] { "1:home", "1:536674352", "1:537067520", "1:536674352" + Layered, "5:537067520" + Layered, "8:536674308" + Layered, "4:537722960" + Layered };
+    static IEnumerable<string> Isles() => new[] { "1:home", "1:536674352", "1:537067520", "1:536674352" + Layered, "5:537067520" + Layered, "8:536674308" + Layered, "4:537722960" + Layered, "5:537067520" + InMasses, "8:536674308" + InMasses, "9:536674320" + InMasses, "4:537722960" + InMasses };
 
-    const string Layered = " in layers";
+    const string Layered = " in layers", InMasses = " in masses";
 
     static readonly Dictionary<string, BrokenCliffs> made = new();
 
@@ -22,8 +22,8 @@ public sealed class NoWayIntoTheRockTests
         lock (made)
         {
             if (made.TryGetValue(which, out var known)) return known;
-            var isle = new BrokenCliffsIsle(which.Replace(Layered, ""));
-            return made[which] = new BrokenCliffs(isle.heights, isle.n, isle.step, isle.half, isle.RockSeed, WallSets.Of(CliffHeadland.Folder, isle.Rock), isle.kept, default, which.EndsWith(Layered) ? CliffsKept.PageOf(isle.biome.id) : null);
+            var isle = new BrokenCliffsIsle(which.Replace(Layered, "").Replace(InMasses, ""));
+            return made[which] = new BrokenCliffs(isle.heights, isle.n, isle.step, isle.half, isle.RockSeed, WallSets.Of(CliffHeadland.Folder, isle.Rock), isle.kept, default, which.EndsWith(InMasses) ? CliffsKept.PageOf(isle.biome.id).WithoutColumns : which.EndsWith(Layered) ? CliffsKept.PageOf(isle.biome.id) : null);
         }
     }
 
@@ -61,6 +61,8 @@ public sealed class NoWayIntoTheRockTests
     [TestCase(CliffKey.Near, "1:536674352" + Layered)]
     [TestCase(CliffKey.Finest, "1:536674352" + Layered)]
     [TestCase(CliffKey.Finest, "5:537067520" + Layered)]
+    [TestCase(CliffKey.Near, "5:537067520" + InMasses)]
+    [TestCase(CliffKey.Finest, "9:536674320" + InMasses)]
     public void ARayFromOutsideNeverReachesTheInside(int level, string which)
     {
         var of = Cliffs(which);

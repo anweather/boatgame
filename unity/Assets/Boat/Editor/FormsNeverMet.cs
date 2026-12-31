@@ -11,7 +11,7 @@ public static class FormsNeverMet
 
     public const string Cliff = "Boat/Broken Cliff", Land = "Boat/Land", Fades = "STAND_IN_FADES", DoorsRock = "_ROCK_COLUMNS", Streams = "GRAVEL_STREAMS";
 
-    static readonly string[] OtherThanPaved = { "_ROCK_COLUMNS", "_ROCK_LAYERS", "_ROCK_GORGE", "_ROCK_GORGE_LAYERS", "_ROCK_PEAK", "_ROCK_STEM", "_ROCK_POOLS", "_ROCK_FLOWS", "_ROCK_CALM", "_ROCK_FEET", "_ROCK_FEET_LAYERS", Fades };
+    static readonly string[] OtherThanPaved = { "_ROCK_COLUMNS", "_ROCK_LAYERS", "_ROCK_GORGE", "_ROCK_GORGE_LAYERS", "_ROCK_PEAK", "_ROCK_STEM", "_ROCK_POOLS", "_ROCK_FLOWS", "_ROCK_CALM", "_ROCK_FEET", "_ROCK_FEET_LAYERS", "_ROCK_MASSES", "_ROCK_GMASSES", Fades };
 
     static readonly string[] OfTheWholeSky = { "SKY_HIGH_CLOUDS", "SKY_CLEAR_EVENING", "SKY_NO_STRIPES" }, WholeSkies = { "SKY_ALL", "SKY_MIXED" };
 

@@ -246,6 +246,9 @@ BrokenRock BrokenRockOf(BrokenStone stone, float3 p, float3 n, float4 look, floa
 
 #ifdef _ROCK_LAYERS
 #include "RockLayers.hlsl"
+#ifdef _ROCK_MASSES
+#include "RockMasses.hlsl"
+#endif
 #endif
 
 #ifdef _ROCK_COLUMNS

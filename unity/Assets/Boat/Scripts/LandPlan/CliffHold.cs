@@ -9,7 +9,7 @@ public sealed partial class CliffHold
     static readonly uint[] None = new uint[0], Full = new uint[0];
 
     readonly BrokenCliffs of;
-    readonly KnownTiles<uint[]> rock = new(), footings = new(), fell = new();
+    readonly KnownTiles<uint[]> rock = new(), footings = new(), fell = new(), jutting = new();
     readonly KnownTiles<uint[]>[] after;
     public readonly float cell;
     readonly int one;
@@ -95,12 +95,11 @@ public sealed partial class CliffHold
             top = Mathf.Max(ground, heap);
             if (low < top)
             {
-                var spares = of.Spare(px, pz);
                 for (int k = 0; k < Side; k++)
                 {
                     int gy = y * Side + k;
                     if (gy * cell >= top) break;
-                    if (of.At(gx * one, gy * one, gz * one, ground, heap, spares, seen, out _) != RockSide.Air) bits |= 1u << k;
+                    if (of.Rocky(gx * one, gy * one, gz * one, ground, heap, seen)) bits |= 1u << k;
                 }
             }
             tile[c] = bits;
@@ -234,12 +233,15 @@ public sealed partial class CliffHold
         return gone;
     }
 
+    bool Juts(int x, int y, int z, BrokenCliffs.Seen seen) => (jutting.Has(x, y, z, out var known) ? known : jutting.Put(x, y, z, Juts(x, y, z, 0, Side, 0, Side, uint.MaxValue, seen) ? Full : None)) == Full;
+
     bool Juts(int x, int y, int z, int x0, int x1, int z0, int z1, uint asked, BrokenCliffs.Seen seen)
     {
         var own = Rock(x, y, z, seen);
         if (own == None) return false;
         if (own == Full && Rock(x, y - 1, z, seen) == Full) return false;
         var footed = Footed(x, y, z, seen);
+        if (footed == Full && own == Full) return false;
         for (int k = z0; k < z1; k++)
             for (int i = x0; i < x1; i++)
             {
@@ -268,7 +270,7 @@ public sealed partial class CliffHold
     {
         if (turn < 0) return None;
         if (after[turn].Has(x, y, z, out var known)) return known;
-        return after[turn].Put(x, y, z, !Juts(x, y, z, 0, Side, 0, Side, uint.MaxValue, seen) ? None : turn == 0 ? Falls(x, y, z, null, seen) : Again(turn, x, y, z, seen));
+        return after[turn].Put(x, y, z, !Juts(x, y, z, seen) ? None : turn == 0 ? Falls(x, y, z, null, seen) : Again(turn, x, y, z, seen));
     }
 
     uint[] Again(int turn, int x, int y, int z, BrokenCliffs.Seen seen)
@@ -295,11 +297,21 @@ public sealed partial class CliffHold
     uint NotPropped(uint lets, int gx, int gy, int gz)
     {
         float px = gx * cell, pz = gz * cell;
+        lets = NotLaidSince(lets, px, gy, pz);
+        if (lets == 0u) return lets;
         var spares = of.Spare(px, pz);
         if (!spares.Any) return lets;
         float ground = of.Drawn(px, pz);
         for (int k = 0; k < Side; k++)
             if ((lets >> k & 1u) != 0u && spares.Propped(ground, (gy + k) * cell)) lets &= ~(1u << k);
+        return lets;
+    }
+
+    uint NotLaidSince(uint lets, float x, int gy, float z)
+    {
+        if (!of.StonesLaid(x, z, out float under)) return lets;
+        for (int k = 0; k < Side; k++)
+            if ((lets >> k & 1u) != 0u && ((gy + k) * cell < under || of.Wedged(x, (gy + k) * cell, z))) lets &= ~(1u << k);
         return lets;
     }
 

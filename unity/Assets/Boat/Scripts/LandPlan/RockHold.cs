@@ -6,21 +6,27 @@ using UnityEngine;
 public sealed class RockHold
 {
     public const float Bends = 1.15f, Shears = 5f, Sideways = 1f, Under = 3f, Over = 0.3f, Heart = 3f;
-    const int Held = -1, Fallen = -2;
-
     readonly int nx, nz, words, tall;
     readonly ulong[] held, deep, spare;
-    readonly int[] far, own;
-    readonly List<int> line = new(), tops = new();
+    readonly int[] own;
+    readonly List<int> starts = new(), tops = new();
     readonly Queue<int> asked = new();
     int[] up = new int[1024], next = new int[1024], last = new int[1024];
     Load[] loads = new Load[1024];
+    Spot[] line = new Spot[1024];
+    int reached;
     ulong[] rock;
     float cell, bears;
     bool[] hangs;
     int heart;
     public readonly List<(int cubes, Vector3 middle)> fell = new();
     public readonly List<int> went = new();
+
+    struct Spot
+    {
+        public int at;
+        public short x, y, z;
+    }
 
     struct Load
     {
@@ -35,11 +41,10 @@ public sealed class RockHold
         held = new ulong[nx * nz * words];
         deep = new ulong[held.Length];
         spare = new ulong[held.Length];
-        far = new int[nx * nz * tall];
-        own = new int[far.Length];
+        own = new int[nx * nz * tall];
     }
 
-    public int Jutting => line.Count;
+    public int Jutting => reached;
 
     static ulong Filled(ulong seed, ulong within)
     {
@@ -163,45 +168,69 @@ public sealed class RockHold
             }
     }
 
-    bool Beside(int k, int way, out int o)
+    ulong BesideHeld(int c, int w)
     {
-        int y = k % tall, c = k / tall, x = c % nx;
-        o = k + (way == 0 ? 1 : way == 1 ? -1 : way == 2 ? tall : way == 3 ? -tall : way == 4 ? nx * tall : -nx * tall);
-        return way == 0 ? y < tall - 1 : way == 1 ? y > 0 : way == 2 ? x < nx - 1 : way == 3 ? x > 0 : way == 4 ? c < nx * (nz - 1) : c >= nx;
+        int k = c * words + w, x = c % nx, row = nx * words;
+        ulong h = held[k], by = h << 1 | h >> 1;
+        if (w > 0) by |= held[k - 1] >> 63;
+        if (w < words - 1) by |= held[k + 1] << 63;
+        if (x > 0) by |= held[k - words];
+        if (x < nx - 1) by |= held[k + words];
+        if (c >= nx) by |= held[k - row];
+        if (c < nx * (nz - 1)) by |= held[k + row];
+        return by;
     }
-
-    static bool In(ulong[] bits, int k, int tall, int words) => (bits[k / tall * words + (k % tall >> 6)] >> (k % tall & 63) & 1UL) != 0UL;
-
-    int Far(int o) => far[o] != 0 ? far[o] : In(held, o, tall, words) ? Held : 0;
-
-    bool Rock(int o) => In(rock, o, tall, words);
 
     void Reach()
     {
-        line.Clear();
+        reached = 0;
+        starts.Clear();
+        starts.Add(0);
         for (int c = 0; c < nx * nz; c++)
             for (int w = 0; w < words; w++)
             {
-                ulong juts = rock[c * words + w] & ~held[c * words + w];
-                for (int y = w * 64; juts != 0UL; y++, juts >>= 1)
-                {
-                    if ((juts & 1UL) == 0UL) continue;
-                    int k = c * tall + y;
-                    for (int s = 0; s < 6 && far[k] == 0; s++)
-                        if (Beside(k, s, out int o) && In(held, o, tall, words))
-                        {
-                            far[k] = 1;
-                            line.Add(k);
-                        }
-                }
+                int o = c * words + w;
+                ulong juts = spare[o] = rock[o] & ~held[o];
+                if (juts == 0UL) continue;
+                ulong first = juts & BesideHeld(c, w);
+                spare[o] &= ~first;
+                for (int y = w * 64; first != 0UL; y++, first >>= 1)
+                    if ((first & 1UL) != 0UL) Add(c % nx, y, c / nx);
             }
-        for (int at = 0; at < line.Count; at++)
-            for (int s = 0; s < 6; s++)
-                if (Beside(line[at], s, out int o) && Rock(o) && Far(o) == 0)
-                {
-                    far[o] = far[line[at]] + 1;
-                    line.Add(o);
-                }
+        for (int at = 0; at < reached;)
+        {
+            starts.Add(reached);
+            for (int to = reached; at < to; at++) Spread(at);
+        }
+        starts.RemoveAt(starts.Count - 1);
+    }
+
+    void Spread(int at)
+    {
+        int x = line[at].x, y = line[at].y, z = line[at].z;
+        if (y < tall - 1) To(x, y + 1, z);
+        if (y > 0) To(x, y - 1, z);
+        if (x < nx - 1) To(x + 1, y, z);
+        if (x > 0) To(x - 1, y, z);
+        if (z < nz - 1) To(x, y, z + 1);
+        if (z > 0) To(x, y, z - 1);
+    }
+
+    void To(int x, int y, int z)
+    {
+        ref ulong left = ref spare[(z * nx + x) * words + (y >> 6)];
+        ulong bit = 1UL << (y & 63);
+        if ((left & bit) == 0UL) return;
+        left &= ~bit;
+        Add(x, y, z);
+    }
+
+    void Add(int x, int y, int z)
+    {
+        if (reached == line.Length) Array.Resize(ref line, 2 * reached);
+        int at = (z * nx + x) * tall + y;
+        line[reached++] = new Spot { at = at, x = (short)x, y = (short)y, z = (short)z };
+        own[at] = reached;
     }
 
     int Top(int k)
@@ -209,8 +238,6 @@ public sealed class RockHold
         while (up[k] != k) k = up[k] = up[up[k]];
         return k;
     }
-
-    Vector3 At(int k) => new(k / tall % nx, k % tall, k / (tall * nx));
 
     public int Fall(ulong[] rock, float cell, float share = 1f, bool[] hangs = null)
     {
@@ -221,7 +248,7 @@ public sealed class RockHold
         went.Clear();
         HoldOutright();
         Reach();
-        int n = line.Count;
+        int n = reached;
         if (n > up.Length)
         {
             up = new int[2 * n];
@@ -229,64 +256,81 @@ public sealed class RockHold
             last = new int[2 * n];
             loads = new Load[2 * n];
         }
-        for (int k = 0; k < n; k++)
+        for (int level = starts.Count - 1; level >= 0 && n > 0; level--)
         {
-            own[line[k]] = k;
-            up[k] = last[k] = k;
-            next[k] = -1;
-            loads[k] = default;
-        }
-        for (int to = n; to > 0;)
-        {
-            int level = far[line[to - 1]], from = to;
-            while (from > 0 && far[line[from - 1]] == level) from--;
-            Section(from, to, level);
+            int from = starts[level], to = level + 1 < starts.Count ? starts[level + 1] : n;
+            Section(from, to, level == 0 ? -1 : starts[level - 1]);
             foreach (int top in tops)
                 if (!Carries(loads[top])) LetGo(top);
-            to = from;
         }
+        for (int k = 0; k < n; k++) own[line[k].at] = 0;
         LoseWhole();
-        foreach (int k in line) far[k] = 0;
         return fell.Count;
     }
 
-    void Section(int from, int to, int level)
+    void Section(int from, int to, int before)
     {
+        int row = nx * tall;
         for (int k = from; k < to; k++)
         {
-            var p = At(line[k]);
-            loads[k].count += 1f;
-            loads[k].x += p.x;
-            loads[k].y += p.y;
-            loads[k].z += p.z;
-            for (int s = 0; s < 6; s++)
-                if (Beside(line[k], s, out int o) && (far[o] > level || far[o] == level && own[o] < k)) Join(k, own[o]);
+            var on = line[k];
+            up[k] = last[k] = k;
+            next[k] = -1;
+            loads[k] = new Load { count = 1f, x = on.x, y = on.y, z = on.z };
+        }
+        for (int k = from; k < to; k++)
+        {
+            var on = line[k];
+            if (on.y < tall - 1) Meets(k, on.at + 1, from, to);
+            if (on.y > 0) Meets(k, on.at - 1, from, to);
+            if (on.x < nx - 1) Meets(k, on.at + tall, from, to);
+            if (on.x > 0) Meets(k, on.at - tall, from, to);
+            if (on.z < nz - 1) Meets(k, on.at + row, from, to);
+            if (on.z > 0) Meets(k, on.at - row, from, to);
         }
         tops.Clear();
         for (int k = from; k < to; k++)
         {
-            int top = Top(k);
+            int top = Top(k), c = 0;
+            var on = line[k];
+            int x = on.x, y = on.y, z = on.z;
             ref var l = ref loads[top];
-            if (l.level != level)
+            if (l.level != from + 1)
             {
-                l.level = level;
+                l.level = from + 1;
                 l.area = l.sx = l.sy = l.sz = l.yy = l.across = l.downs = 0f;
                 tops.Add(top);
             }
-            var p = At(line[k]);
-            for (int s = 0; s < 6; s++)
+            if (before < 0) c = z * nx + x;
+            if (y < tall - 1 && Bears(on.at + 1, c, y + 1, before, from)) Leans(ref l, Over, x, y, z);
+            if (y > 0 && Bears(on.at - 1, c, y - 1, before, from))
             {
-                if (!Beside(line[k], s, out int o) || (level == 1 ? !In(held, o, tall, words) : far[o] != level - 1)) continue;
-                float share = s == 0 ? Over : s == 1 ? Under : Sideways;
-                l.area += share;
-                l.sx += share * p.x;
-                l.sy += share * p.y;
-                l.sz += share * p.z;
-                l.yy += share * p.y * p.y;
-                l.across += share * (p.x * p.x + p.z * p.z);
-                if (s == 1) l.downs += share;
+                Leans(ref l, Under, x, y, z);
+                l.downs += Under;
             }
+            if (x < nx - 1 && Bears(on.at + tall, c + 1, y, before, from)) Leans(ref l, Sideways, x, y, z);
+            if (x > 0 && Bears(on.at - tall, c - 1, y, before, from)) Leans(ref l, Sideways, x, y, z);
+            if (z < nz - 1 && Bears(on.at + row, c + nx, y, before, from)) Leans(ref l, Sideways, x, y, z);
+            if (z > 0 && Bears(on.at - row, c - nx, y, before, from)) Leans(ref l, Sideways, x, y, z);
         }
+    }
+
+    void Meets(int k, int o, int from, int to)
+    {
+        int other = own[o] - 1;
+        if (other >= to || other >= 0 && other < k && other >= from) Join(k, other);
+    }
+
+    bool Bears(int o, int c, int y, int before, int from) => before < 0 ? (held[c * words + (y >> 6)] >> (y & 63) & 1UL) != 0UL : own[o] > before && own[o] <= from;
+
+    static void Leans(ref Load l, float share, float x, float y, float z)
+    {
+        l.area += share;
+        l.sx += share * x;
+        l.sy += share * y;
+        l.sz += share * z;
+        l.yy += share * y * y;
+        l.across += share * (x * x + z * z);
     }
 
     bool Carries(in Load l)
@@ -311,11 +355,11 @@ public sealed class RockHold
         loads[a].z += loads[b].z;
     }
 
-    void Take(int k)
+    void Take(in Spot s)
     {
-        rock[k / tall * words + (k % tall >> 6)] &= ~(1UL << (k % tall & 63));
-        far[k] = Fallen;
-        went.Add(k);
+        rock[(s.z * nx + s.x) * words + (s.y >> 6)] &= ~(1UL << (s.y & 63));
+        own[s.at] = 0;
+        went.Add(s.at);
     }
 
     void LetGo(int top)
@@ -327,33 +371,23 @@ public sealed class RockHold
 
     void LoseWhole()
     {
-        foreach (int k in line)
-            if (far[k] != Fallen) far[k] = Held;
         for (int c = 0; c < nx * nz; c++)
             for (int w = 0; w < words; w++)
-            {
-                ulong juts = rock[c * words + w] & ~held[c * words + w];
-                for (int y = w * 64; juts != 0UL; y++, juts >>= 1)
-                    if ((juts & 1UL) != 0UL && far[c * tall + y] == 0) LoseWhole(c * tall + y);
-            }
+                for (int y = 0; spare[c * words + w] != 0UL; y++)
+                    if ((spare[c * words + w] >> y & 1UL) != 0UL) LoseWhole(c % nx, w * 64 + y, c / nx);
     }
 
-    void LoseWhole(int from)
+    void LoseWhole(int x, int y, int z)
     {
-        int first = line.Count;
-        line.Add(from);
-        Take(from);
+        int first = reached;
+        To(x, y, z);
         var sum = Vector3.zero;
-        for (int at = first; at < line.Count; at++)
+        for (int at = first; at < reached; at++)
         {
-            sum += At(line[at]);
-            for (int s = 0; s < 6; s++)
-                if (Beside(line[at], s, out int o) && far[o] == 0 && Rock(o) && !In(held, o, tall, words))
-                {
-                    line.Add(o);
-                    Take(o);
-                }
+            sum += new Vector3(line[at].x, line[at].y, line[at].z);
+            Spread(at);
         }
-        fell.Add((line.Count - first, sum / (line.Count - first)));
+        for (int k = first; k < reached; k++) Take(line[k]);
+        fell.Add((reached - first, sum / (reached - first)));
     }
 }

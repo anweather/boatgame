@@ -265,6 +265,7 @@ public static class Program
         PlaceScene.River = args.Contains("--river");
         PlaceScene.Worn = args.Contains("--worn");
         GorgeLaid.Dark = args.Contains("--dark");
+        GorgeLaid.Again = args.Contains("--again");
         GorgesAnswered.Fill();
         CliffsAnswered.Fill();
         BrokenCliffsStep.On = args.Contains("--cliffs");
@@ -367,7 +368,7 @@ public static class Program
         {
             var home = World.HomeCentre;
             foreach (var p in IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).OrderBy(p => (p.centre - home).magnitude).Take(400))
-                Console.WriteLine($"{seed}\t{p.key}\t{p.recipe.biome.id}\t{p.recipe.form}\t{p.recipe.radius:0}\t{p.recipe.peak:0}\t{(p.centre - home).magnitude / 1000f:0.0}");
+                Console.WriteLine($"{seed}\t{p.key}\t{p.recipe.biome.id}\t{p.recipe.form}\t{p.recipe.radius:0}\t{p.recipe.peak:0}\t{(p.centre - home).magnitude / 1000f:0.0}\t{p.recipe.seed}");
         }
         return 0;
     }

@@ -47,10 +47,9 @@ public sealed class RockCubes
     {
         float ground = of.Ground(x * Cell, z * Cell), heap = of.Heap(x * Cell, z * Cell), top = Mathf.Max(ground, heap);
         if (y0 * Cell >= top) return 0u;
-        var spares = of.Spare(x * Cell, z * Cell);
         uint bits = 0u;
         for (int k = 0; k < Side && (y0 + k) * Cell < top; k++)
-            if (of.At(x * one, (y0 + k) * one, z * one, ground, heap, spares, seen, out _) != RockSide.Air) bits |= 1u << k;
+            if (of.Rocky(x * one, (y0 + k) * one, z * one, ground, heap, seen)) bits |= 1u << k;
         return bits;
     }
 }

@@ -1,4 +1,4 @@
-// What an island's cliffs cost to make (#1660): the whole plan, then a share of its chunks at each fineness on one thread, as blocks and in the layers of their own rock, each twice, the second to be read; seconds, the slowest chunk and the triangles.
+// What an island's cliffs cost to make (#1660): the whole plan, then a share of its chunks at each fineness on one thread, as blocks and in the layers of their own rock, and in masses without columns (618), in turn, the first of each not to be read; seconds, the slowest chunk and the triangles.
 using System;
 using System.Diagnostics;
 using UnityEngine;
@@ -9,7 +9,8 @@ public static class CliffCosts
     {
         BrokenCliffs Rock(LayerPage page) => new(isle.heights, isle.n, isle.step, isle.half, isle.RockSeed, WallSets.Of(walls, isle.Rock), isle.kept, WorldSites.WeatherFrom(isle.seed), page, isle.biome.wetness > CliffsKept.WetFrom);
         var clock = Stopwatch.StartNew();
-        foreach (var page in new[] { null, null, CliffsKept.PageOf(isle.biome.id), CliffsKept.PageOf(isle.biome.id) })
+        var layered = CliffsKept.PageOf(isle.biome.id);
+        foreach (var page in new[] { layered, layered?.WithoutColumns, layered, layered?.WithoutColumns, layered, layered?.WithoutColumns, null, null })
         {
             double began = clock.Elapsed.TotalSeconds;
             var of = Rock(page);

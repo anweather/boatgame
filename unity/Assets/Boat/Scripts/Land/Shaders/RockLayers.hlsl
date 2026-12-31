@@ -16,7 +16,7 @@ static const float LayerGeoShare = 0.17, LayerCleftShare = 0.38, LayerTwiceWide 
 struct RockPage
 {
     float4 laid, bedded, parted, lined, watered;
-    #ifdef _ROCK_FLOWS
+    #if defined(_ROCK_FLOWS) || defined(_ROCK_MASSES)
     float4 low, high, way, worn;
     #endif
 };
