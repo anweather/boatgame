@@ -107,8 +107,6 @@ export const Says = {
   sound: 'Sound',
   textSize: 'Text size',
   textShadow: 'Text shadow',
-  smaller: 'Small',
-  larger: 'Large',
   softer: 'Soft',
   stronger: 'Strong',
   subtitles: 'Subtitles',

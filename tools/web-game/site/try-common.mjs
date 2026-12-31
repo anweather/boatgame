@@ -30,7 +30,7 @@ const first = (p) => p.evaluate(() => {
 
 async function lands() {
   const mia = await b.opens('', { name: 'mia', ...small });
-  await until(mia, () => document.getElementById('go').textContent === 'Play');
+  await until(mia, () => /No one/.test(document.getElementById('first-line').textContent), null, 20000);
   const plain = await first(mia);
   await moreOf(mia);
   const alone = await first(mia);
@@ -88,7 +88,8 @@ async function rafts() {
   await wait(4500);
   const joe = await b.opens('', { name: 'joe', ...small });
   await until(joe, () => !document.getElementById('beside').hidden, null, 20000);
-  holds('one may go straight to them, or begin at the beach', /Straight to Mia, at sea/.test((await first(joe)).beside), JSON.stringify(await first(joe)));
+  await moreOf(joe);
+  holds('one may go straight to them, or begin at the beach', /Join Mia at sea/.test((await first(joe)).beside), JSON.stringify(await first(joe)));
   await goes(joe, 'Joe');
   await until(joe, () => window.walk.voyage.fleet.size > 0, null, 10000);
   await wait(1500);
@@ -385,7 +386,7 @@ async function beside() {
   await aboard(joe, 0.3);
   await wait(800);
   await joe.evaluate(() => window.walk.voyage.uses(true));
-  holds('who stands beside the raft is told that somebody has her oar and waits', await until(mia, () => /has the oar and waits/.test(document.getElementById('news').textContent) && document.getElementById('news').classList.contains('on'), null, 9000), await mia.evaluate(() => document.getElementById('news').textContent));
+  holds('who stands beside the raft is told that somebody has her oar and waits', await until(mia, () => /is about to sail/.test(document.getElementById('news').textContent) && document.getElementById('news').classList.contains('on'), null, 9000), await mia.evaluate(() => document.getElementById('news').textContent));
   const waits = await joe.evaluate(() => [!!window.walk.voyage.castsAt, window.walk.voyage.tied]);
   holds('and the raft does wait', waits[0] && waits[1], JSON.stringify(waits));
   await shot(mia, join(folder, 'beside-told.png'));

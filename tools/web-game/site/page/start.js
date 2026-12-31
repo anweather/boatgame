@@ -551,7 +551,7 @@ function counts() {
 
 function listed() {
   if (one.world?.common) return listedOfAll();
-  const { walk } = window, own = { peer: one.me, name: `${named()} (you)`, who: walk.state.who, at: whereOf(walk.key, walk.voyage?.on) }, list = $('party-list'), marks = one.marks, line = window.partyLine, makes = !!one.room && !!line?.makes, shut = !!one.room && !!line?.shut;
+  const { walk } = window, own = { peer: one.me, name: Says.you(named()), who: walk.state.who, at: whereOf(walk.key, walk.voyage?.on) }, list = $('party-list'), marks = one.marks, line = window.partyLine, makes = !!one.room && !!line?.makes, shut = !!one.room && !!line?.shut;
   const away = one.room ? worlds.awayOf(worlds.isKept(one.code), [named(), ...one.members.map((m) => m.name)], isFoul) : '', drawn = JSON.stringify([own, one.members.map(({ peer, name, who, at }) => [peer, name, who, at]), walk.key, walk.voyage?.on, !!one.room, makes, shut, one.asksOut, away]);
   if (drawn === one.drawn) return;
   one.drawn = drawn;
@@ -578,7 +578,7 @@ function listed() {
 }
 
 function listedOfAll() {
-  const { walk } = window, line = window.partyLine, wanted = new Map((line?.wanted ?? []).map(([p, ...w]) => [p, w])), own = { peer: one.me, name: `${named()} (you)`, who: walk.state.who, at: whereOf(walk.key, walk.voyage?.on) }, drawn = JSON.stringify([own, one.members.map(({ peer, name, who, at }) => [peer, name, who, at]), walk.key, walk.voyage?.on, !!one.room, one.asksOut, [...one.unseen], [...wanted]]), make = (tag, more) => Object.assign(document.createElement(tag), more);
+  const { walk } = window, line = window.partyLine, wanted = new Map((line?.wanted ?? []).map(([p, ...w]) => [p, w])), own = { peer: one.me, name: Says.you(named()), who: walk.state.who, at: whereOf(walk.key, walk.voyage?.on) }, drawn = JSON.stringify([own, one.members.map(({ peer, name, who, at }) => [peer, name, who, at]), walk.key, walk.voyage?.on, !!one.room, one.asksOut, [...one.unseen], [...wanted]]), make = (tag, more) => Object.assign(document.createElement(tag), more);
   if (drawn === one.drawn) return;
   one.drawn = drawn;
   $('world-name').hidden = $('phone').hidden = !one.room;
