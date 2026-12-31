@@ -13,7 +13,7 @@ import { AtTheOar, believedAtSea, Mate, Other, Rooms, said, Sits, Stands } from 
 import { Morning } from './morning.js';
 import { Crew$, Deck$, HerWord$, Which$ } from './crew.js';
 
-const Told = 32, Points = 475 * 3, Between = 330, Level = 0.02, Leans = 0.38, SeaDeep = 1.25, SeatHigh = 1.02, BeamHigh = 0.98, Tells = 0.08, HoldsOut = 6, PullsFor = 8, WaitsFor = 45, WaitsNear = 60, Beckons = 5, Berth = [160, 191.2], Beach = [161.2, 183.4], Most = 4, NoMast = 8, Spots = [[0.5, 0.2], [-0.5, 0.2], [0, -0.7], [-0.55, 1], [0.55, -0.6]];
+const Told = 32, Points = 475 * 3, Between = 330, Level = 0.02, Leans = 0.38, SeaDeep = 1.25, SeatHigh = 1.02, BeamHigh = 0.98, Tells = 0.08, PullsFor = 8, WaitsFor = 45, WaitsNear = 60, Beckons = 5, Berth = [160, 191.2], Beach = [161.2, 183.4], Most = 4, NoMast = 8, Spots = [[0.5, 0.2], [-0.5, 0.2], [0, -0.7], [-0.55, 1], [0.55, -0.6]];
 const Under = 0.34, Plume = [8.5, 150, 0.42], Veers = 0.6, Tour = 31, Day = 86400, soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), flat = ([x, , z]) => ({ x, y: z }), wait = () => new Promise((r) => setTimeout(r, 0));
 const around = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -52,7 +52,7 @@ export class Voyage {
   constructor(page) {
     Object.assign(this, {
       page, places: {}, on: null, local: [0, Level, 0], sea: null, keys: page.state.keys, thumbs: new Thumbs(), heard: new Heard(), crew: Crew$.fresh(), fleet: new Map(), others: new Map(), words: [], heights: new Map(), taught: new Set(), hints: [],
-      me: 1 + Math.floor(Math.random() * (2 ** 31 - 2)), raft: 0, touched: false, works: false, how: Stands, sits: 0, lean: 0, leant: 0, held: 0, climb: null, stood: null, pulls: 0, holdsOut: 0, pullsTill: 0, castsAt: 0, clock: 0, owes: 0, waits: true, sheeted: false, spent: 0, late: 0, sound: null, told_: -9, term: 0, arrived: false, course: 0,
+      me: 1 + Math.floor(Math.random() * (2 ** 31 - 2)), raft: 0, touched: false, works: false, how: Stands, sits: 0, lean: 0, leant: 0, held: 0, climb: null, stood: null, pulls: 0, pullsTill: 0, castsAt: 0, clock: 0, owes: 0, waits: true, sheeted: false, spent: 0, late: 0, sound: null, told_: -9, term: 0, arrived: false, course: 0,
     });
     this.crew.me = this.me;
   }
@@ -484,13 +484,13 @@ export class Voyage {
       this.how = AtTheOar;
       return;
     }
-    const calls = this.pulls || this.holdsOut > this.clock ? this.calling() : null;
-    if (calls && (this.pulls || !moving)) {
+    const calls = this.pulls ? this.calling() : null;
+    if (calls) {
       const to = Deck$.Kept(Deck$.StepsTo(flat(this.local), calls.local, dt));
       this.local = [to.x, Level, to.y];
       this.how = Stands;
       this.leant = 0;
-      if (this.pulls) page.state.yaw += around(Math.atan2(calls.at[0] - pose.at[0], calls.at[2] - pose.at[2]) - page.state.yaw) * (1 - Math.exp(-dt * 4));
+      page.state.yaw += around(Math.atan2(calls.at[0] - pose.at[0], calls.at[2] - pose.at[2]) - page.state.yaw) * (1 - Math.exp(-dt * 4));
       return;
     }
     if (this.works) {
@@ -670,8 +670,7 @@ export class Voyage {
     if (pressed && !this.on) return this.stepsOn();
     if (this.on !== 'raft' || this.climb) return false;
     if (this.pulls) return true;
-    if (this.reachable()) return this.pullsOut(), true;
-    if (this.holdsOut <= this.clock && this.calling()) return this.reachesOut(), true;
+    if (this.calling()) return this.pullsOut(), true;
     if (this.morning?.rows) return this.morning.takes();
     if (this.works) return this.stops(), true;
     if (this.morning?.takes()) return true;
@@ -775,7 +774,7 @@ export class Voyage {
   up(id, ended, at) {
     const oar = Object.values(this.morning?.pulls ?? {}).find((t) => t?.id === id);
     if (this.morning?.lifted(id)) {
-      if (oar && ended && oar.far < 12 && at - oar.at < 350 && this.holdsOut <= this.clock && this.calling()) this.uses();
+      if (oar && ended && oar.far < 12 && at - oar.at < 350 && this.calling()) this.uses();
       return true;
     }
     for (const name of ['oar', 'sheet']) {
@@ -794,7 +793,7 @@ export class Voyage {
     if (this.on !== 'raft') return false;
     const was = this.tapAt ?? -1e9;
     this.tapAt = at;
-    if (this.pulls || (this.holdsOut <= this.clock && this.calling())) return this.uses();
+    if (this.pulls || this.calling()) return this.uses();
     if (this.works) {
       if (at - was < 700 || this.aground()) this.uses();
       return true;
@@ -815,24 +814,13 @@ export class Voyage {
     return all.filter((o) => Deck$.CallsForAHand(o.local)).sort((a, b) => far(a.local) - far(b.local))[0] ?? null;
   }
 
-  reachable() {
-    const near = this.calling();
-    return !!near && Deck$.TakesHold(near.local);
-  }
-
   letsGo() {
     if (this.morning?.rows) this.morning.lets();
     this.stops();
   }
 
-  reachesOut() {
-    this.holdsOut = this.clock + HoldsOut;
-    this.letsGo();
-    this.says('You hold out a hand.', 3);
-  }
-
   pullsOut() {
-    Object.assign(this, { pulls: this.calling().me, pullsTill: this.clock + PullsFor, holdsOut: 0, told_: -9 });
+    Object.assign(this, { pulls: this.calling().me, pullsTill: this.clock + PullsFor, told_: -9 });
     this.letsGo();
     this.says('You reach out a hand.', 2);
   }
@@ -900,7 +888,6 @@ export class Voyage {
     this.asks(Math.min(0.3, (now - (this.last ?? now)) / 1000), oar ? pushed.steer : 0, sheet ? pushed.haul : 0, performance.now() / 1000);
     this.last = now;
     if (this.pulls && (this.clock > this.pullsTill || !this.calling())) Object.assign(this, { pulls: 0, told_: -9 });
-    if (this.holdsOut > this.clock && this.on === 'raft' && !this.climb && this.reachable()) this.pullsOut();
     const at = Told + Points, speed = Math.hypot(row[7], row[9]), points = row.subarray(Told, at), mate = [...this.page.together.friends.values()].find((f) => f.said?.raft === this.raft && f.figure.sheets);
     this.hers.shaped({ pose, points, turn: row[18], ahead: row[19], helm: row[16], blows: [row[13], 0, row[15]], ribbon: this.morning?.ribbon, now: this.clock, hand: sheet && this.sits > 0.6 ? [this.local[0] < 0 ? -0.62 : 0.62, 0.42, -1.05] : (mate?.figure.sheets ?? null) });
     if (Math.abs(row[20]) > 0.45) this.full = { points: points.slice(), ahead: row[19] };

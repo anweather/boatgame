@@ -4,7 +4,7 @@ using UnityEngine;
 public static class Deck
 {
     public const float HalfWide = 1.02f, HalfLong = 1.82f, MastZ = 1.4f, MastRound = 0.24f, SeatX = 0.6f, SeatZ = -1.42f, MateX = -0.62f, BeamX = 0.95f, BeamZ = 1.12f;
-    public const float SeatNear = 1.9f, Edge = 0.8f, Reach = 0.85f, Swims = 1.5f, Carried = 1.3f, Rope = 7f, RopeWide = 1.15f, RopeHauls = 0.9f, Climbs = 1.6f, CallsFor = 10f, PullReach = 2.1f, HoldsFast = 13f, Strides = 3.2f, Draws = 3f, Lifts = 0.9f, Waits = 2.5f, Washed = 140f, NearHer = 14f, Elbow = 0.5f;
+    public const float SeatNear = 1.9f, Edge = 0.8f, Reach = 0.85f, Swims = 1.5f, Carried = 1.3f, Rope = 7f, RopeWide = 1.15f, RopeHauls = 0.9f, Climbs = 1.6f, CallsFor = 12f, PullReach = 2.1f, HoldsFast = 17f, Strides = 3.2f, Draws = 3.5f, Lifts = 0.9f, Waits = 2.5f, Washed = 140f, NearHer = 18f, Elbow = 0.5f;
 
     public static bool NearTheOar(Vector2 at) => (at - new Vector2(SeatX, SeatZ)).magnitude < SeatNear || (at - new Vector2(MateX, SeatZ)).magnitude < SeatNear;
 
@@ -73,8 +73,6 @@ public static class Deck
     public static Vector2 Hauled(Vector2 at, float dt) => new Vector2(Mathf.MoveTowards(at.x, 0f, dt), Mathf.Min(-HalfLong - 0.25f, at.y + RopeHauls * dt));
 
     public static bool AtTheStern(Vector2 at) => at.y > -HalfLong - 0.35f;
-
-    public static bool TakesHold(Vector2 swimmer) => Gap(swimmer) < Rope;
 
     public static bool StillHolds(Vector2 swimmer) => Gap(swimmer) < HoldsFast;
 

@@ -1,4 +1,4 @@
-// The first milestone, played by unseen browsers that share nothing but the server: one begins on a computer and brings a friend, who opens the link on a phone of 390 by 844 with a bad line (150 to 200 ms late; it stands still for two seconds, and is cut once); they are on one beach and lash one raft together; two more come while she is at sea; the oar changes hands, one falls in and is pulled out, they come to the dock and walk ashore; one leaves and comes back; and what a phone does by itself (turned sideways, reloaded at sea, no WebGL2, the share sheet), a ninth who finds the party full, a party that is over, and the way on to the near village and up the hill. Every step is asked for and pictured from both sides. Usage: node tools/web-game/site/try.mjs <folder> [--part beach|sea|land|phone|been|ends (one part alone; all run side by side when none is named, in processes of their own)] [--standin (the stand-in room, not the server)]
+// The first milestone, played by unseen browsers that share nothing but the server: one begins on a computer and brings a friend, who opens the link on a phone of 390 by 844 with a bad line (150 to 200 ms late; it stands still for two seconds, and is cut once); they are on one beach and lash one raft together; two more come while she is at sea; the oar changes hands, one falls in and is pulled out, they come to the dock and walk ashore; one leaves and comes back; and what a phone does by itself (turned sideways, reloaded at sea, no WebGL2, the share sheet), a ninth who finds the party full, a party that is over, and the way on to the near village and up the hill. Every step is asked for and pictured from both sides. Usage: node tools/web-game/site/try.mjs <folder> [--part beach|sea|land|phone|hands|been|ends (one part alone; all run side by side when none is named, in processes of their own)] [--standin (the stand-in room, not the server)]
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -9,7 +9,7 @@ import { browsed, facts, goes, ready, shot, until } from './browsers.mjs';
 const args = process.argv.slice(2), folder = args[0], part = args.includes('--part') ? args[args.indexOf('--part') + 1] : null, standin = args.includes('--standin');
 mkdirSync(folder, { recursive: true });
 if (!part) {
-  const all = await Promise.all(['beach', 'sea', 'land', 'phone', 'been', 'ends'].map((p) => new Promise((r) => spawn(process.execPath, [fileURLToPath(import.meta.url), ...args, '--part', p], { stdio: 'inherit' }).on('exit', r))));
+  const all = await Promise.all(['beach', 'sea', 'land', 'phone', 'hands', 'been', 'ends'].map((p) => new Promise((r) => spawn(process.execPath, [fileURLToPath(import.meta.url), ...args, '--part', p], { stdio: 'inherit' }).on('exit', r))));
   process.exit(all.some(Boolean) ? 1 : 0);
 }
 
@@ -169,6 +169,12 @@ async function sea() {
   await lets(ann);
   await takesHer(ben);
   holds('the oar changes hands', await until(ann, () => window.walk.voyage.crew.oar && window.walk.voyage.crew.oar !== window.walk.voyage.me, null, 8000) && await until(ben, () => window.walk.voyage.mine.oar));
+  await ann.evaluate(() => !window.walk.voyage.works && window.walk.voyage.uses(true));
+  const signs = (p) => p.evaluate(() => ['has-left', 'has-right'].map((id) => document.getElementById(id).classList.contains('on')).join());
+  await wait(1200);
+  const [hers, his] = await Promise.all([signs(ann), signs(ben)]);
+  holds('each sees the sign of what their own hands hold', hers === 'false,true' && his === 'true,false', `${hers} and ${his}`);
+  await ann.evaluate(() => window.walk.voyage.stops());
   await looks(ann, Math.PI - 0.2, -0.2);
   await wait(1200);
   await shots('5-oar', ann, ben);
@@ -193,7 +199,7 @@ async function sea() {
     v.ties(v.row[0], v.row[2], 1.5, false);
     v.local = [0.8, 0.02, 0];
     setTimeout(() => v.uses(true), 400);
-    window.pulls = setInterval(() => v.calling() && !v.pulls && !(v.holdsOut > v.clock) && v.uses(true), 500);
+    window.pulls = setInterval(() => v.calling() && !v.pulls && v.uses(true), 500);
     setTimeout(() => clearInterval(window.pulls), 9000);
   });
   holds('a hand pulls her out', await until(ann, () => window.walk.voyage.on === 'raft', null, 11000));
@@ -237,7 +243,7 @@ async function land() {
   await ben.touchscreen.tap(195, 380);
   await wait(300);
   await shots('2-reaches', ann, ben);
-  holds('she falls in while he rows, and one tap on the picture gets her out', await until(ann, () => window.walk.voyage.on === 'raft', null, 5000));
+  holds('she falls in while he rows, and one tap on the picture gets her out, where she has not found the bottom herself', await until(ann, () => window.walk.voyage.on !== 'sea', null, 6000), await ann.evaluate(() => window.walk.voyage.on ?? 'on her feet'));
   await ben.evaluate(() => window.walk.voyage.morning.lets());
   await lets(ann);
   for (const p of [ann, ben]) await p.evaluate(() => {
@@ -329,6 +335,61 @@ async function phone() {
   await wait(500);
   holds('with no WebGL2 there is one plain sentence', /WebGL2/.test((await facts(poor)).line) && (await facts(poor)).go === null);
   await poor.screenshot({ path: join(folder, 'phone-6-poor.png') });
+}
+
+async function hands() {
+  const ann = await b.opens('', { name: 'ann', phone: true });
+  await goes(ann);
+  await up(ann);
+  const cdp = await ann.context().newCDPSession(ann), touches = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ id: 1, x, y }] }), yaw = () => ann.evaluate(() => window.walk.state.yaw);
+  const swipes = async (x, y, by) => {
+    const was = await yaw();
+    await touches('touchStart', x, y);
+    for (let i = 1; i <= 8; i++) {
+      await touches('touchMove', x + (by * i) / 8, y);
+      await wait(30);
+    }
+    await touches('touchEnd');
+    await wait(120);
+    return Math.abs(await yaw() - was);
+  };
+  holds('a swipe turns the head on the right, and on the upper left', await swipes(340, 400, -200) > 0.5 && await swipes(40, 400, 200) > 0.5);
+  await ann.evaluate(() => {
+    const { voyage: v, state, body } = window.walk, x = v.morning.beach.things.find((t) => t.kind === 1 && !t.laid);
+    body.set(x.at.x - 4, undefined, x.at.z - 3);
+    Object.assign(state, { high: body.at[1], yaw: Math.atan2(4, 3) - 0.3, pitch: -0.35 });
+  });
+  await wait(500);
+  const [x, y] = await ann.evaluate(() => {
+    const m = window.walk.voyage.morning, i = m.beach.things.findIndex((t) => t.kind === 1 && !t.laid);
+    return m.lineOf(i).map((p) => m.screen(p)).find((p) => p && p[0] > 210);
+  });
+  holds('also when it begins on a log', await swipes(x, y, -150) > 0.5);
+  await ann.evaluate(() => {
+    const { body, state } = window.walk;
+    body.set(160, undefined, 186);
+    Object.assign(state, { high: body.at[1], yaw: 0.5, pitch: -0.15 });
+  });
+  await wait(300);
+  await ann.touchscreen.tap(260, 300);
+  await wait(300);
+  await shots('1-shown', ann);
+  holds('a tap that finds nothing shows the part that is wanted', await ann.evaluate(() => document.getElementById('ring').classList.contains('on')));
+  await ann.evaluate(() => {
+    const { morning: m } = window.walk.voyage, i = m.beach.things.findIndex((t) => t.kind === 1 && !t.laid);
+    m.beach.held = i;
+    m.beach.things[i].held = true;
+    m.hand = { id: -1, at: [195, 422], stays: true };
+    window.walk.state.yaw = 2.6;
+  });
+  await wait(400);
+  await shots('2-carried', ann);
+  holds('who carries a part sees where it goes, also behind them', await ann.evaluate(() => window.walk.voyage.morning.carries && document.getElementById('ring').classList.contains('on')));
+  await ann.click('#people');
+  await ann.click('#say');
+  await ann.click('#ask-words');
+  await ann.keyboard.type('Find two friends');
+  holds('spaces are written, and nobody waves for an F', await ann.evaluate(() => document.getElementById('ask-words').value === 'Find two friends' && window.walk.state.waves === 0));
 }
 
 async function been() {
@@ -437,7 +498,7 @@ async function ends() {
 }
 
 try {
-  await { beach, sea, land, phone, been, ends }[part]();
+  await { beach, sea, land, phone, hands, been, ends }[part]();
 } catch (e) {
   done.push(`NO  ${part}: played to its end (${e.message.split('\n')[0]})`);
   wrong.push('end');

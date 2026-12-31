@@ -61,14 +61,14 @@ test('one gets on from beside her, out of the water by one\'s own arms or a frie
   assert.ok(!Deck$.ClimbsOut(held), 'alone it takes a while');
   assert.ok(Deck$.ClimbsOut(held + 0.3));
   for (const swimmer of [by(2.2, 0.5), by(-2.2, 0.5), by(0.2, 3.6), by(-0.4, -3.8), by(-2.4, -3), by(5, -4)]) for (const helper of [by(0.9, 0), by(-0.9, 0), by(0, 1.8), by(Deck$.SeatX, Deck$.SeatZ)]) {
-    assert.ok(Deck$.TakesHold(swimmer), 'a hand is held out from any side of her');
+    assert.ok(Deck$.CallsForAHand(swimmer), 'a hand is held out from any side of her');
     let at = helper, held = swimmer, t = 0;
     for (; t < 4 && !Deck$.LiftsOut(at, held, t); t += 0.05) [at, held] = [Deck$.StepsTo(at, swimmer, 0.05), Deck$.Drawn(held, 0.05)];
     assert.ok(t < 2.6, `whoever helps goes to the side the friend is on, and lifts them out: ${t}`);
     assert.ok(Math.abs(at.x) <= Deck$.HalfWide && Math.abs(at.y) <= Deck$.HalfLong, 'and stays aboard');
   }
-  assert.ok(Deck$.CallsForAHand(by(1.5, -10)) && !Deck$.TakesHold(by(1.5, -10)), 'somebody a little astern is waited for');
-  assert.ok(!Deck$.CallsForAHand(by(1.5, -14)), 'somebody far off is sailed to');
+  assert.ok(Deck$.CallsForAHand(by(1.5, -13)) && Deck$.StillHolds(by(1.5, -18)), 'the rope is thrown to somebody astern, and holds while they fall behind');
+  assert.ok(!Deck$.CallsForAHand(by(1.5, -15)), 'somebody far off is sailed to');
   assert.ok(Deck$.HoldsTheRope(by(0.5, -6)) && !Deck$.HoldsTheRope(by(3, -6)) && !Deck$.HoldsTheRope(by(0, -12)));
 });
 

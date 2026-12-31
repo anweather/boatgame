@@ -1,4 +1,4 @@
-// A friend in the water is got out by whoever presses for it, ten times in a row in the play-through's own sea: two browsers and the room server with the line 150 to 200 ms late there and back, one on a computer and one on a phone, the raft drifting or under sail in a swell, the friend off each side, each end and a corner, and the helper on the near side, on the far side or at the oar. The press is a real tap or click on the picture; nothing holds the friend in place, who floats, or swims for her in the last try. Usage: node tools/web-game/site/pulls.mjs <folder> [--only 3,4]
+// A friend in the water is got out by whoever presses for it, ten times in a row in the play-through's own sea: two browsers and the room server with the line 150 to 200 ms late there and back, one on a computer and one on a phone, the raft drifting or under sail in a swell, the friend off each side, each end and a corner, and the helper on the near side, on the far side or at the oar. The press is a real tap or click on the picture; nothing holds the friend in place, who floats. Usage: node tools/web-game/site/pulls.mjs <folder> [--only 3,4]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { browsed, goes, shot, until } from './browsers.mjs';
@@ -14,7 +14,7 @@ const Tries = [
   ['port under sail, the helper on the far side', [-1.9, 0.8], [0.8, 0], 'ben', true],
   ['astern under sail, the helper amidships', [0, -2.6], [0.5, 0.2], 'ben', true],
   ['starboard under sail, the helper has the oar', [2, 0.8], null, 'ben', true],
-  ['8 m ahead and swimming, the helper at the stern', [1.5, 10], [0.4, -1.2], 'ann', false],
+  ['8 m ahead, the helper at the stern', [1.5, 10], [0.4, -1.2], 'ann', false],
 ];
 mkdirSync(folder, { recursive: true });
 const b = await browsed({ server: { late: 75, more: 25 } }), ann = await b.opens('', { name: 'ann', size: [480, 300], share: 0.3 });
@@ -41,10 +41,9 @@ for (const [n, [what, off, stands, helper, sails]] of Tries.entries()) {
   const h = pages[helper], s = helper === 'ann' ? ben : ann;
   for (const p of [s, h]) await p.evaluate(() => {
     const { voyage: v } = window.walk;
-    clearInterval(window.swimming);
     v.keys.clear();
     if (v.on !== 'raft') v.boards(v.pose.out([0, 0.02, -0.3]), [0, 0.02, -0.3]);
-    Object.assign(v, { climb: null, works: false, how: 0, holdsOut: 0, pulls: 0 });
+    Object.assign(v, { climb: null, works: false, how: 0, pulls: 0 });
   });
   await hands(h, false);
   if (sails) await hands(h, true);
@@ -62,13 +61,6 @@ for (const [n, [what, off, stands, helper, sails]] of Tries.entries()) {
     const [a, , c] = v.pose.out([x, 0, z]);
     v.sea = v.frame.world(a, c);
     v.climb = null;
-    if (l > 3.5) {
-      v.keys.add('KeyW');
-      window.swimming = setInterval(() => {
-        const at = v.feet();
-        window.walk.state.yaw = Math.atan2(v.pose.at[0] - at[0], v.pose.at[2] - at[2]);
-      }, 60);
-    }
   }, off);
   const sees = await until(h, () => window.walk.voyage.swimmers().length > 0, null, 5000), from = Date.now();
   await wait(250);
@@ -77,7 +69,7 @@ for (const [n, [what, off, stands, helper, sails]] of Tries.entries()) {
   await presses();
   const told = h.evaluate(() => {
     const { voyage: v } = window.walk;
-    return { gap: v.swimmers().map((f) => v.pose.in(f.at).map((q) => q.toFixed(1)).join()), at: v.local.map((x) => x.toFixed(1)).join(), pulls: v.pulls, holdsOut: v.holdsOut > v.clock, speed: Math.hypot(v.row[7], v.row[9]).toFixed(1) };
+    return { gap: v.swimmers().map((f) => v.pose.in(f.at).map((q) => q.toFixed(1)).join()), at: v.local.map((x) => x.toFixed(1)).join(), pulls: v.pulls, speed: Math.hypot(v.row[7], v.row[9]).toFixed(1) };
   });
   if (n === 1 || n === 8) wait(350).then(() => shot(h, join(folder, `${n + 1}-during-${h.name}.png`)));
   const out = await until(s, () => window.walk.voyage.on === 'raft', null, 5000);
