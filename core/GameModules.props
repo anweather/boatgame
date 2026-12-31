@@ -921,6 +921,7 @@
     <GameModuleFile Include="$(Game)Kit/IslandSprayPictures.cs"                           Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitAfar.cs"                                       Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitCollapse.cs"                                   Module="kit" />
+    <GameModuleFile Include="$(Game)Kit/KitComing.cs"                                     Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitDoorDark.cs"                                   Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitEven.cs"                                       Module="kit" />
     <GameModuleFile Include="$(Game)Kit/KitGrain.cs"                                      Module="kit" />
@@ -2328,6 +2329,8 @@
     <GameModuleFile Include="$(Game)Asks/TokenPlace.cs"                                   Module="asks" />
     <GameModuleFile Include="$(Game)Asks/TradeDeed.cs"                                    Module="asks" />
     <GameModuleFile Include="$(Game)Asks/TradePlaces.cs"                                  Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/TradeReady.cs"                                   Module="asks" />
+    <GameModuleFile Include="$(Game)Asks/TradeShapes.cs"                                  Module="asks" />
     <GameModuleFile Include="$(Game)Asks/TradeThings.cs"                                  Module="asks" />
     <GameModuleFile Include="$(Game)Asks/VillageAsks.cs"                                  Module="asks" />
     <GameModuleFile Include="$(Game)Save/ChafeSaved.cs"                                   Module="save" />
@@ -3148,6 +3151,7 @@
     <GameModuleFile Include="$(Game)City/Game/Peak/RopeShapes.cs"                         Module="city" />
     <GameModuleFile Include="$(Game)City/Game/Peak/RopeSpeaks.cs"                         Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PeopleCarried.cs"                           Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/PeopleReady.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PlaceWords.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PotAboard.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/PotTold.cs"                                 Module="city" />

@@ -35,10 +35,11 @@ public static class NoStopsProgram
     public static int Main(string[] args)
     {
         Cost.CountThisThread();
+        if (args.Length > 0 && args[0] == "sleep") return Sleep();
+        if (args.Length > 0 && args[0] == "trade") return TradeStands.Say();
         double minutes = args.Length > 1 ? double.Parse(args[1], CultureInfo.InvariantCulture) : 30.0;
         float shift = args.Length > 2 ? float.Parse(args[2], CultureInfo.InvariantCulture) : 0f;
         away = args.Length <= 3 || args[3] == "now";
-        if (args.Length > 0 && args[0] == "sleep") return Sleep();
         PlansAway.Hands = work => handed.Enqueue((now + 1.0, work));
         foreach (string place in args.Length > 0 ? new[] { args[0] } : new[] { "valley", "castle" }) Walk(place, minutes, shift);
         return 0;

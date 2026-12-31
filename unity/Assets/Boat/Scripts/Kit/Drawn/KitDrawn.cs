@@ -9,9 +9,13 @@ public static class KitDrawn
 
     public static void Skins(Transform root, string name, IEnumerable<KitMesh.Skin> skins, bool solid)
     {
-        foreach (var group in KitTogether.Of(System.Linq.Enumerable.Select(skins, HomeGrain.Laid), RainyTowns.On))
-            if (group.skins.Count == 1 || Coloured(group.key) is not { } look) foreach (var k in group.skins) Skin(root, name, k, solid);
-            else Together(root, name, group.skins, look, Material, solid);
+        foreach (var group in KitTogether.Of(System.Linq.Enumerable.Select(skins, HomeGrain.Laid), RainyTowns.On)) Raise(root, name, group, solid);
+    }
+
+    public static void Raise(Transform root, string name, KitTogether.Group group, bool solid)
+    {
+        if (group.skins.Count == 1 || Coloured(group.key) is not { } look) foreach (var k in group.skins) Skin(root, name, k, solid);
+        else Together(root, name, group.skins, look, Material, solid);
     }
 
     static readonly Dictionary<KitTogether.Key, ColourTable> tables = new();

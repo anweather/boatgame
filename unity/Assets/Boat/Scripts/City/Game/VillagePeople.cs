@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 
 // The home village's people in the sailing world (#149, behind the people's switch and the made village's, whose places they stand at; HomeVillageAlive, VillageLife): made on a worker as the world begins and again as each game day does; each frame everybody's act read from the clock, the nearest few as whole bodies (VillagerShown), the rest and every shadow by the baked crowd (VillageCrowd). Nothing is sent. Storm is the great storm at home if it has begun (HomeStormInPlay), and the days it touches are laid through it (HomeStormLife), over whatever the weather asked of them. Weather is the day's sky by the hour as the people read it, for whoever knows it to fill; left empty every day is fair. When the hour is moved (the first day's wait laid, a save opened) the day is made again, for its rain falls at another hour of it. With -people-make-way they step aside for the players near (PeopleMakeWay).
-public class VillagePeople : MonoBehaviour
+public partial class VillagePeople : MonoBehaviour
 {
     public const float Lets = 1.5f, ThingsTo = 25f, DarkFrom = 18.7f, DarkTo = 5.5f;
 
@@ -79,6 +79,7 @@ public class VillagePeople : MonoBehaviour
         public Beasts herd;
         public BeastsDrawn beasts;
         public LastBoatHome lastBoat;
+        public LivingVillage living;
         public double behind;
     }
 
@@ -134,6 +135,9 @@ public class VillagePeople : MonoBehaviour
         if (IsHome) Home = default;
         made?.talk?.Dispose();
         made?.beasts?.Dispose();
+        coming?.beasts?.Dispose();
+        beastsBefore?.Dispose();
+        while (leaving.Count > 0) leaving.Dequeue()();
         lastBoat?.Dispose();
         if (ownBeastLook != null) Destroy(ownBeastLook);
         drawn?.Dispose();
@@ -176,6 +180,8 @@ public class VillagePeople : MonoBehaviour
         }
     }
 
+    BeastsDrawn Beasts(Made o) => new(o.herd, o.alive, BeastLook, seed, transform);
+
     protected virtual bool Shares => false;
 
     protected virtual Vector2 Middle => Vector2.zero;
@@ -190,20 +196,6 @@ public class VillagePeople : MonoBehaviour
         (string name, byte[] data)[] m = Read(moves), c = Read(crowd), w = Read(whole);
         byte[] lighter = CityWardrobe.On && Resources.Load<TextAsset>(LighterFolk.File) is { } kept ? kept.bytes : null;
         return Task.Run(() => new PeopleRead(people, pictures, m, c, w, lighter));
-    }
-
-    static Dictionary<string, CrowdBake> Baked(Dictionary<string, CrowdBake> had, LiveVillage alive, PersonMoves moves, IEnumerable<PersonAct> acts)
-    {
-        var due = new Dictionary<string, PersonFrame>();
-        foreach (var p in alive.life.people)
-            if (!had.ContainsKey(p.row.model)) due[p.row.model] = p.frame;
-        if (due.Count == 0) return had;
-        var models = new List<string>(due.Keys);
-        var made = new CrowdBake[models.Count];
-        LowWork.For(0, made.Length, k => made[k] = new CrowdBake(due[models[k]], new PersonActing(moves), acts));
-        var all = new Dictionary<string, CrowdBake>(had);
-        for (int k = 0; k < made.Length; k++) all[models[k]] = made[k];
-        return all;
     }
 
     protected virtual bool KeepsAnimals => VillageAnimals.On;
@@ -308,7 +300,7 @@ public class VillagePeople : MonoBehaviour
         double begun = GameClock.WorkerSeconds;
         Made Make()
         {
-            var o = Folk();
+            var o = MetFirst(Folk(), world);
             if (o.alive is HomeVillageAlive village) o.apart.left.AddRange(village.apart.left);
             if (late != null && o.alive is HomeVillageAlive at) o.lastBoat = o.apart.Try("the last boat", () => LastBoatHome.Of(at, late));
             if (!keeps) return o;
@@ -388,7 +380,7 @@ public class VillagePeople : MonoBehaviour
         if (asking is { IsCompleted: true })
         {
             if (asking.Exception != null) Debug.LogException(asking.Exception);
-            else if (making == null && asking.Result is { } comes != (due != null))
+            else if (!Laying && asking.Result is { } comes != (due != null))
             {
                 due = asking.Result;
                 Begin(day);
@@ -551,7 +543,7 @@ public class VillagePeople : MonoBehaviour
         using var cost = Cost.Of("VillagePeople.Update");
         double world = GameClock.World;
         int day = Day(world);
-        if (making == null && (made == null || !laidFor.Is(day, Stamp, Pace.Settings) || made.greatStorm != StormHere || HourMoved || lastBoat is { Again: true } || NightWaits.Wanted && NightWaits.MadeAgain(Hour(world), made.behind, SlowSun.Now.behind))) Begin(day);
+        if (!Laying && (made == null || !laidFor.Is(day, Stamp, Pace.Settings) || made.greatStorm != StormHere || HourMoved || lastBoat is { Again: true } || NightWaits.Wanted && NightWaits.MadeAgain(Hour(world), made.behind, SlowSun.Now.behind))) Begin(day);
         if (making is { IsCompleted: true })
         {
             if (making.Exception != null)
@@ -560,28 +552,11 @@ public class VillagePeople : MonoBehaviour
                 enabled = false;
                 return;
             }
-            made?.talk?.Dispose();
-            made?.beasts?.Dispose();
-            made = making.Result;
+            coming = making.Result;
             making = null;
-            if (IsHome && LastBoatInPlay.Wanted) (lastBoat ??= new LastBoatInPlay(transform)).Lives(made.lastBoat);
-            var apart = made.apart;
-            if (made.took != null) Debug.Log($"PEOPLE {GetType().Name}: {made.alive.life.people.Count} of them, {made.took}");
-            if (made.herd != null) made.beasts = apart.Try("the animals drawn", () => new BeastsDrawn(made.herd, made.alive, BeastLook, seed, transform));
-            if (Talks && talkLetters != null && made.alive.Folk != null) made.talk = apart.Try("the talk", () => new VillageTalk(made.alive, made.acting, talkLetters, seed));
-            if (Shares) shared.stock = made;
-            if (SongPieces.InPlay && made.alive is HomeVillageAlive singing) made.sings = apart.Try("the song", () => new VillageSings(singing, made.talk));
-            made.stools = Stools(made.alive.life);
-            apart.Try("what else is laid with the people", () => OnLaid(made.alive));
-            if (NewSounds.Ears) apart.Try("the sounds of the people living", Hear);
-            foreach (string line in apart.ToSay(GetType().Name, seed)) Debug.LogError(line);
-            centre = made.alive.middle;
-            drawn ??= new VillageCrowd(crowdLook, WholeLook, made.packed, made.bakes, made.alive.life.people, GetsWet);
-            made.packed = null;
-            foreach (var p in made.alive.life.people) VillagerMeshes.Ready(p.row.model);
-            foreach (var b in bodiesNear.Values) b.Dispose();
-            bodiesNear.Clear();
+            Lays(coming);
         }
+        InTurn();
         var cam = Camera.main;
         if (made == null || cam == null) return;
         HandOver();
@@ -626,6 +601,7 @@ public class VillagePeople : MonoBehaviour
                 if (at <= t && at > spoken && t - at < 2f) made.talk.Aside(who, words, t, eye);
         spoken = t;
         made.beasts?.Step(world, t, cam, gameObject.layer);
+        BeastsAsTheyWere();
         if (!gone) made.talk?.Step(t, eye, cam.transform.forward);
     }
 
@@ -638,7 +614,7 @@ public class VillagePeople : MonoBehaviour
     void Hear()
     {
         global::Living.Gone(living);
-        living = LivingVillage.Of(made.alive);
+        living = made.living ?? LivingVillage.Of(made.alive);
         var talk = made.talk;
         if (talk != null) living.busy = i => talk.shown.Talks(i);
         global::Living.Laid(living);
