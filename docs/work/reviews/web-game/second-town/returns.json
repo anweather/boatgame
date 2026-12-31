@@ -1,0 +1,25 @@
+{
+ "brief": 659,
+ "branch": "feature/web-game-second-town",
+ "ready": true,
+ "page": null,
+ "look": [
+  "mountain.jpg",
+  "hands.jpg",
+  "strangers.jpg"
+ ],
+ "wrong": [
+  "no person, no real phone, no sound tried",
+  "no stranger has sailed there from home, and none has finished the glass; the last mendings are untried by strangers",
+  "the town has no sound of its own",
+  "its people do not answer a tap, so nobody hears the child's line about the ship",
+  "one falls off the mole easily, and a dark archway by the landing held one player"
+ ],
+ "next": [
+  "a real phone and two people, from home's dock",
+  "page and server go up together: an older page does not believe the raft's word on her way to the mountain",
+  "the mountain's sound",
+  "the salt city as a third town, 2.6 MB"
+ ],
+ "ask": null
+}

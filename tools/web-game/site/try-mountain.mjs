@@ -101,7 +101,7 @@ async function blows(p, friend) {
     const t = await thing(p);
     if (friend && (await thing(friend)).wants === 'pumps') await taps(friend);
     if (!friend && t.sign) await taps(p);
-    await wait(friend ? 500 : 250);
+    await wait(friend ? 1500 : 2500);
   }
   return (await thing(p)).has === 2;
 }
@@ -111,7 +111,7 @@ async function fire() {
   await ann.evaluate(() => window.walk.voyage.uses(true));
   await lands(ann, ben);
   await stands(ann, 456.2, 302.2, 456.4, 303.6);
-  await stands(ben, 462, 303.4, 459, 307);
+  await stands(ben, 461, 302.6, 459, 307);
   await until(ann, () => window.walk.voyage.thing && window.walk.life, null, 20000);
   holds('ashore they see each other', await until(ann, () => [...window.walk.together.friends.values()].some((f) => f.at && !f.said.on), null, 8000) && await until(ben, () => [...window.walk.together.friends.values()].some((f) => f.at && !f.said.on), null, 8000));
   await wait(800);
@@ -121,11 +121,8 @@ async function fire() {
   await stands(ann, 457.4, 304.2, 459.4, 306.6);
   holds('and shows the friend the bellows', await until(ben, () => window.walk.voyage.thing.wants?.does === 'pumps', null, 5000), JSON.stringify(await thing(ben)));
   const from = Date.now();
-  for (let i = 0; i < 4; i++) {
-    await taps(ben);
-    await wait(300);
-  }
-  holds('the friend\'s strokes heat it for both', await until(ann, () => window.walk.voyage.thing.heat > 0.6, null, 4000), JSON.stringify(await thing(ann)));
+  await taps(ben);
+  holds('one press of the friend\'s heats it for both', await until(ann, () => window.walk.voyage.thing.heat > 0.6, null, 7000), JSON.stringify(await thing(ann)));
   await shots('2-blown', ann, ben);
   holds('the glass is blown', await blows(ann, ben), `${((Date.now() - from) / 1000).toFixed(0)} s`);
   await stands(ann, 443.3, 303.6, 443.3, 305.4);
@@ -164,9 +161,10 @@ async function small() {
   await looks(ann, Math.PI / 2, -0.12);
   const [floats, level] = await ann.evaluate(() => {
     const t = window.walk.voyage.thing;
-    return [t.stoneAt(t.stones[0])[1], t.wet(t.stones[0].to)];
+    const [x, y, z] = t.stoneAt(t.stones[0]), v = window.walk.voyage;
+    return [y - v.heightFor(`stone ${t.stones[0].k}`, ...v.here.frame.world(x, z)), t.wet(t.stones[0].to)];
   });
-  holds('it floats', level && floats > -0.4, `${floats}`);
+  holds('it floats', level && Math.abs(floats) < 0.4, `${floats}`);
   await shots('2-floats', ann);
   await stands(ann, 449.2, 267, 447.6, 266);
   await wait(600);

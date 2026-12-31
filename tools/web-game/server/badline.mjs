@@ -26,7 +26,7 @@ export function laid(to, { late = 0, more = 0, stops = null, cuts = null } = {})
     for (const s of road) {
       s.setNoDelay(true);
       s.on('error', () => {});
-      s.on('close', () => (roads.delete(road), road.forEach((o) => o.destroy())));
+      s.on('close', () => (roads.delete(road), setTimeout(() => road.forEach((o) => o.destroy()), 2 * (late + more) + 50)));
     }
     carries(near, far);
     carries(far, near);
