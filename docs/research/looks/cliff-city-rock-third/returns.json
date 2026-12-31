@@ -1,0 +1,27 @@
+{
+ "brief": 681,
+ "branch": "look/cliff-city-rock-third",
+ "ready": true,
+ "page": null,
+ "look": [
+  "full-wall-15-m-now.jpg",
+  "full-headland-60-m-now.jpg",
+  "1-noon.jpg"
+ ],
+ "wrong": [
+  "never seen in Unity, no frame rate",
+  "the wall's foot is large smooth slabs with too little loose stone",
+  "a player can fall into one shaft in world 1, 6 m2 and 9 m deep at (-147, 0, 460), and not get out",
+  "thin points against the sky are fewer, not none: 6 in world 1 (were 9), 10 in world 4 (were 13); the eight looked at are no pillars",
+  "two small shards in the cave's roof at 15 m, a few spikes at the foot of one deep hollow",
+  "the island takes 1 to 2 s longer to make",
+  "no stranger has seen the last version of the 3 m and the sea view, where they liked the last round slightly better"
+ ],
+ "next": [
+  "see it in Unity from Fowler Gallery in world 1: the frame rate and the wait",
+  "more loose stones of many sizes at the foot",
+  "fill the shaft with fallen stone",
+  "a thicker line of trees along the edge"
+ ],
+ "ask": null
+}
