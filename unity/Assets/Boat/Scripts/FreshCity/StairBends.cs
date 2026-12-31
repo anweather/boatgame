@@ -5,7 +5,7 @@ using UnityEngine;
 // A long stair of a cliff city is no ruled line (brief 644): where its room lets it, its longest straight flight is broken by a landing to rest on, somewhere past a third of the way up and never at the same share of it, and bends there, to one side or the other. The widest bend its own place asks for is tried first, then the other side, then less, then a landing alone; a stair with room for none of them stays straight. A very long one is broken twice or three times.
 public static class StairBends
 {
-    public const float LandingLong = 1.3f, Steepest = 0.75f, Shortest = 7f, LongestLeft = 15f, FirstShare = 0.34f, LastShare = 0.66f, BendLeast = 0.9f, BendMost = 2.4f;
+    public const float LandingLong = 1.3f, Steepest = 0.75f, Shortest = 10f, LongestLeft = 15f, FirstShare = 0.34f, LastShare = 0.66f, BendLeast = 0.9f, BendMost = 2.4f;
     public const int MostLandings = 3;
     const int Salt = 6440;
 

@@ -8,7 +8,7 @@ public class LifeFirstOffTests
 {
     [TestCase("chalk", 18, "78D8C8ADCFB47FB0")]
     [TestCase("chalk", 21, "262592E40413ADE0")]
-    [TestCase("cone", 0, "3739A98C74327055")]
+    [TestCase("cone", 0, "EB94620209F7F12D")]
     [TestCase("bone", 0, "31587EC1C76491A6")]
     [TestCase("caps", 0, "FCCEF9073EA0FAB5")]
     public void TheCityIsTheOneItWas(string kind, int seed, string was)

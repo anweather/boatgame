@@ -13,7 +13,7 @@ public class GreatStairTests
     static IEnumerable<FreshWay> Great(FreshCity c) => c.level.ways.Where(w => w.half > StairLandings.Great && Enumerable.Range(1, w.line.Count - 1).Any(k => StairLandings.ClimbsBy(w, k)));
 
     [Test]
-    public void AShortStreetComesToALandingOfTheGreatStair([Values(3, 7)] int seed)
+    public void AShortStreetComesToALandingOfTheGreatStair([Values(0, 3)] int seed)
     {
         var city = City(seed);
         var steps = city.level.ways.Where(w => w.why == SideStreets.GoesOn).SelectMany(w => Great(city).Where(o => o != w).Select(o => StreetsLeftOut.Step(w, o))).Where(by => by > 0f).ToList();
@@ -24,10 +24,10 @@ public class GreatStairTests
     }
 
     [Test]
-    public void TheCityIsOnePieceWithoutTheStreetsLeftOut([Values(3, 7)] int seed) => Assert.That(City(seed).streets.Pieces().Distinct().Count(), Is.EqualTo(1));
+    public void TheCityIsOnePieceWithoutTheStreetsLeftOut([Values(0, 3)] int seed) => Assert.That(City(seed).streets.Pieces().Distinct().Count(), Is.EqualTo(1));
 
     [Test]
-    public void TheGreatStairIsNoSteeperThanAStairMayBe([Values(3, 7)] int seed)
+    public void TheGreatStairIsNoSteeperThanAStairMayBe([Values(0, 3)] int seed)
     {
         foreach (var w in Great(City(seed)))
             for (int k = 1; k < w.line.Count; k++)

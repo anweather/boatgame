@@ -151,7 +151,8 @@ public sealed class StreetSteps
             var up = (b - a) / run;
             var (age, keep) = upkeep.At(s, (a + b) * 0.5f);
             var wear = new EarthworkWear(age, keep);
-            float wide = s.way.halfWidth * 2f - Inside * 2f;
+            bool hewn = HewnStairs.Is(plan, looks, s);
+            float wide = s.way.halfWidth * 2f - (hewn ? 0f : Inside * 2f);
             bool onEarth = worn && !CityFloors.Flagged(plan, s);
             if (onEarth) wide = Mathf.Min(wide, Mathf.Max(WideLeast, wide * WideOnEarth));
             climbed += rise;
@@ -160,7 +161,6 @@ public sealed class StreetSteps
             int seed = Mathf.FloorToInt(Seeded.Unit(SeedFrom, Mathf.RoundToInt(a.x * 4f), Mathf.RoundToInt(a.y * 4f)) * 1e6f);
             var side = new Vector2(up.y, -up.x);
             var corner = a - side * (wide * 0.5f);
-            bool hewn = HewnStairs.Is(plan, looks, s);
             var made = hewn ? Hewn(kit, looks, wide, rise, treads, HewnStairs.Of(s), seed, onEarth, a, b) : Made(kit, looks, wide, rise, treads, wear, seed, onEarth);
             blocks.kits.Add(new CityBlocks.Laid(made, new Vector3(corner.x, line[k - 1].y + (worn && !CityFloors.Flagged(plan, s) ? -StreetBeds.DrawnUnder - Over : CityPaving.Above - Over * 0.75f), corner.y), CityBlocks.Facing(-up), false));
             blocks.held[blocks.kits.Count - 1] = Underfoot(wide, rise, treads);

@@ -19,7 +19,7 @@ public static class StairLandings
     {
         var joins = new List<(float from, float to, float y)>();
         var gone = Gone(w);
-        bool great = HasAGreatStair(level);
+        bool great = w.stair && HasAGreatStair(level);
         foreach (var o in level.ways)
         {
             if (o == w) continue;
@@ -143,7 +143,7 @@ public static class StairLandings
 
     static void Lie(Levelled level, FreshWay w, List<(float from, float to, float y)> joins)
     {
-        bool great = HasAGreatStair(level);
+        bool great = w.stair && HasAGreatStair(level);
         float Held(int k) => k == 0 || k == w.line.Count - 1 || great && (level.CourtAt(w.Flat(k), 0.5f) != null || level.corners.Exists(c => c.Off(w.Flat(k)) < 0.5f)) ? w.line[k].y : float.NaN;
         var gone = Gone(w);
         float whole = gone[gone.Length - 1];
