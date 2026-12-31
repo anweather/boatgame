@@ -1,5 +1,5 @@
 // The reefs that lie across the ways out from home: a row of pale places in the open sea with breakers over them and one dark gap to sail through, the same for everybody and always where they are. Over one of them she scrapes and is slow until she is past (Afloat's OverReefs); nothing breaks. Pure sums: where they lie, how far off the nearest is, and which way its gap is.
-export const Round = 8, Apart = 9, Row = 5, Gap = 13, Clear = 10, SeenFrom = 260, ReadiedFrom = 420;
+export const Round = 8, Apart = 9, Row = 5, Gap = 18, Clear = 12, SeenFrom = 260, ReadiedFrom = 420;
 const Offs = { 'the-cay': { off: 410, gap: -Gap }, 'cap-landing': { off: 330, gap: Gap }, 'cone-landing': { off: 330, gap: -Gap }, 'salt-quarter': { off: 330, gap: Gap } };
 
 export function reefTo(key, home, to) {

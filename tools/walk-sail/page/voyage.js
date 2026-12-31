@@ -29,7 +29,7 @@ import { Morning } from './morning.js';
 import { dayAt } from './day.js';
 import { Crew$, Deck$, HerWord$, OarInHand$, Which$ } from './crew.js';
 
-const Told = 32, TurnsFor = 1.6, DockMinds = 0.9, Clambers = 0.7, LiesOff = 14, Roomy = 6, Crosses = 6.4, Points = 475 * 3, Between = 330, Level = 0.02, Leans = 0.38, SeaDeep = 1.25, SeatHigh = 1.02, BeamHigh = 0.98, Tells = 0.08, PullsFor = 8, TapLong = 700, TapSlips = 24, TapWaits = 1.5, CalledFor = 3, WaitsFor = 45, WaitsNear = 60, LeftBehind = 240, Mast = [0.5, 0.95], LowSail = 0.5, PointsFor = 1.8, Deep = 1.7, GoesFor = 25, DropsFor = 0.6, OwnThumb = -5, Beckons = 5, PushedOff = 14, Slow = 0.8, Nears = 32, RopeRests = 8, TendsAnew = 22, Two = 0.44, WarnedFrom = 150, LineLong = 14, Berth = [160, 191.2], Beach = [161.2, 183.4], Most = 4, NoMast = 8, Spots = [[0.5, 0.2], [-0.5, 0.2], [0, -0.7], [-0.55, 1], [0.55, -0.6]];
+const Told = 32, TurnsFor = 1.6, DockMinds = 0.9, Clambers = 0.7, LiesOff = 14, Roomy = 6, Crosses = 6.4, Points = 475 * 3, Between = 330, Level = 0.02, Leans = 0.38, SeaDeep = 1.25, SeatHigh = 1.02, BeamHigh = 0.98, Tells = 0.08, PullsFor = 8, TapLong = 700, TapSlips = 24, TapWaits = 1.5, CalledFor = 3, WaitsFor = 45, WaitsNear = 60, LeftBehind = 240, Mast = [0.5, 0.95], LowSail = 0.5, PointsFor = 1.8, Deep = 1.7, GoesFor = 25, DropsFor = 0.6, OwnThumb = -5, Beckons = 5, PushedOff = 14, Slow = 0.8, Nears = 32, RopeRests = 8, TendsAnew = 22, Two = 0.44, WarnedFrom = 150, LooksOut = 0.02, LineLong = 14, Berth = [160, 191.2], Beach = [161.2, 183.4], Most = 4, NoMast = 8, Spots = [[0.5, 0.2], [-0.5, 0.2], [0, -0.7], [-0.55, 1], [0.55, -0.6]];
 const LooksAbove = 0.46, Under = 0.34, Plume = [8.5, 150, 0.42], Veers = 0.6, Tour = 31, Day = 86400, soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), flat = ([x, , z]) => ({ x, y: z }), wait = () => new Promise((r) => setTimeout(r, 0));
 const dot = ([a, b], [c, d]) => a * c + b * d, around = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -401,6 +401,7 @@ export class Voyage {
     this.offersLand();
     this.along.step(this.real);
     this.overReefs();
+    this.oarIsFree();
     this.looks.step();
   }
 
@@ -1092,6 +1093,7 @@ export class Voyage {
     if (this.page.touch && this.works && !this.climb) {
       if (state.look) this.lookedAt = this.clock;
       state.yaw = pose.yaw + Deck$.LooksAhead(aside, this.course, this.lean, this.clock - (this.lookedAt ?? 0), dt);
+      if (this.clock - (this.lookedAt ?? 0) > Deck$.LooksBackAfter) state.pitch += (LooksOut - state.pitch) * (1 - Math.exp(-dt * Deck$.LooksBack));
     }
     let lean = 0;
     if (seated || this.how === Sits) {
@@ -1442,6 +1444,13 @@ export class Voyage {
   rowsWithOne(mates) {
     if (!this.rowing) return -1;
     return mates.slice(0, 3).findIndex(({ said: s }) => s.rows && (s.rows[0] ? s.rows[2] : Math.hypot(s.rows[1], s.rows[2])) > 5) + 1 || -1;
+  }
+
+  oarIsFree() {
+    const held = this.crew.Hands() > 0 || !!this.steersman;
+    if (this.oarHeld && !held && !this.tied && !this.bare && this.on === 'raft' && !this.letGo) this.says(this.page.touch ? 'Nobody has the oar now. <b>Touch the wheel</b> to steer.' : 'Nobody has the oar now. <b>Click the wheel</b> to steer.', 6);
+    if (held) this.letGo = false;
+    this.oarHeld = held;
   }
 
   get tended() {

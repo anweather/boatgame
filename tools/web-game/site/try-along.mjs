@@ -1,4 +1,4 @@
-// Whoever sails along, tried by two unseen phones on the real room server with a bad line. `bow`: who comes aboard second is set down at the bow looking ahead, one touch leads to the mast, to the sail and back, and the sail lets that one's own eye through and nobody else's. `reef`: the row of pale water is seen from the bow, a finger rested on its gap is a mark at the oar, and over it she scrapes and is slow. `sail`: how much faster she goes with a second hand at the rope. `mast`: when it falls each can ask the other by one touch, and both row. Usage: node tools/web-game/site/try-along.mjs <folder> [--part bow | reef | sail | mast] [--site <a made site>]
+// Whoever sails along, tried by two unseen phones on the real room server with a bad line. `bow`: who comes aboard second is set down at the bow looking ahead, one touch leads to the mast, to the sail and back, and the sail lets that one's own eye through and nobody else's. `reef`: the row of pale water is seen from the bow, a finger rested on its gap is a mark at the oar, and over it she scrapes and is slow. `sail`: how much faster she goes with a second hand at the rope. `mast`: when it falls each can ask the other by one touch, and both row. `minutes`, by its name alone: one crossing, a picture of both screens every twenty seconds, on this site or an older one. Usage: node tools/web-game/site/try-along.mjs <folder> [--part bow | reef | sail | mast | minutes] [--site <a made site>]
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -72,6 +72,13 @@ async function bow() {
   holds('and she at the oar has the oar alone', await ann.evaluate(() => window.walk.voyage.mine.oar && !window.walk.voyage.mine.sheet));
   await shots('3-sail', ann, ben);
   holds('one touch leads from there to the bow, and she has the rope again', await touches(ben, 'bow') && await until(ben, () => window.walk.voyage.along.place === 'bow', null, 5000) && await until(ann, () => window.walk.voyage.mine.sheet, null, 5000));
+  holds('she reads how to let the oar go once her thumbs rest', await until(ann, () => window.walk.voyage.along.offered === 'letsgo', null, 1) || await ann.evaluate(() => (clearInterval(window.steering), window.walk.voyage.keys.clear())) || await until(ann, () => window.walk.voyage.along.offered === 'letsgo', null, 6000));
+  await shots('4-lets-go', ann);
+  await ann.touchscreen.tap(...(await says(ann)).at);
+  holds('both read that nobody has it, and the wheel is there to take', await until(ben, () => /Nobody has the oar/.test(document.getElementById('hint').textContent) || window.walk.voyage.mine.oar, null, 6000));
+  await ben.evaluate(() => !window.walk.voyage.mine.oar && window.walk.voyage.uses(true));
+  holds('he steers, and she is set down at the bow', await until(ann, () => window.walk.voyage.along.place === 'bow', null, 8000) && await ben.evaluate(() => window.walk.voyage.mine.oar));
+  await shots('5-changed', ann, ben);
 }
 
 async function reef() {
@@ -151,7 +158,32 @@ async function mast() {
   holds('and both row, side by side and faster than one', both > one * 1.1, `${one.toFixed(2)} and ${both.toFixed(2)} m/s`);
 }
 
-await ({ bow, reef, sail, mast })[part]().catch((e) => holds(e.message.slice(0, 300), false));
+async function minutes() {
+  const [ann, ben] = await two(560), far = () => ann.evaluate(() => window.walk.voyage.dockFar), from = Date.now(), now = await ben.evaluate(() => !!window.walk.voyage.along);
+  let pointed = !now, tends = !now;
+  await ben.evaluate(() => Object.assign(window.walk.state, { yaw: window.walk.voyage.pose.yaw, pitch: 0 }));
+  for (let k = 0; k < 14 && (await far()) > 30; k++) {
+    const at = await far();
+    if (!pointed && at < 480) {
+      pointed = true;
+      await ben.evaluate(() => {
+        const { voyage: v } = window.walk, [x, z] = v.frame.here(...v.reefs[0].gap);
+        v.pointsTo(...v.shownAt([x, 0, z]));
+      });
+      await ann.evaluate((h) => {
+        const { voyage: v } = window.walk, by = new Function(`return (${h})`)(), [m] = [...v.looks.all.values()], home = v.crossing.home.dockHead, gap = v.reefs[0].gap;
+        clearInterval(window.steering);
+        window.steering = setInterval(() => by(v.dockFar > 415 ? gap : home), 50);
+      }, helm.toString());
+    }
+    if (!tends && at < 395) tends = await touches(ben, 'tends');
+    await shots(`${String(k).padStart(2, '0')}-${Math.round((Date.now() - from) / 1000)}s-${Math.round(at)}m`, ann, ben);
+    await wait(17000);
+  }
+  holds('they came to the dock', (await far()) < 60, `${((Date.now() - from) / 1000).toFixed(0)} s, ${Math.round(await far())} m off`);
+}
+
+await ({ bow, reef, sail, mast, minutes })[part]().catch((e) => holds(e.message.slice(0, 300), false));
 for (const s of new Set(b.said)) holds(s.slice(0, 300), false);
 await b.close();
 process.exit(wrong.length ? 1 : 0);

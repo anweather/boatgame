@@ -77,7 +77,7 @@ void main() {
 #endif
 }`,
 };
-const seenThrough = { vert: cloth.vert, frag: `#define LETS\nuniform float lets;\n${cloth.frag}` };
+export const seenThrough = { vert: cloth.vert, frag: `#define LETS\nuniform float lets;\n${cloth.frag}` };
 
 const Reach = 6, RibbonHigh = 1.3, RibbonLong = 0.8, still = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 

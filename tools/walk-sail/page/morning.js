@@ -542,7 +542,7 @@ export class Morning {
       const at = this.screen(loose.shown, Mended);
       if (at) {
         Object.assign(this, { signIs: 'drift', signAt: this.kept(at) });
-        return void this.ring.on(this.signAt, 'finger');
+        return void this.ring.on(this.signAt, 'hooks');
       }
     }
     if (voyage.holdsLoose(voyage.me)) {
