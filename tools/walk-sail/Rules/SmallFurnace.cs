@@ -1,9 +1,9 @@
 using UnityEngine;
 
-// The small furnace at the landing of the Smoking Mountain (GLOSSARY: a thing between two): one press works the bellows for four strokes, each makes its fire hotter, and it cools by itself, slowly enough for somebody who is in no hurry; while it is hot enough the glass on the pipe grows at its mouth. Two make a float in one go, one at the bellows and one at the pipe; one alone blows it hot, hurries round to the mouth, and does so twice. And the stone that floats: how far a thrown piece flies. On the ground, x and z.
+// The small furnace at the landing of the Smoking Mountain (GLOSSARY: a thing between two): one press works the bellows for four strokes, each makes its fire hotter, and it cools by itself, slowly enough for somebody who is in no hurry; while it is hot enough the glass on the pipe grows at its mouth. Two make a float in one go, one at the bellows and one at the pipe; one alone blows it hot and hurries round to the mouth, once or twice. And the stone that floats: how far a thrown piece flies. On the ground, x and z.
 public static class SmallFurnace
 {
-    public const float Reach = 1.9f, AtTheMouth = 1.5f, Stroke = 0.22f, Cools = 0.045f, Hot = 0.45f, Ready = 0.8f, Grown = 11f, Beat = 0.6f, Speed = 10f, Falls = 9.8f, Dark = 0.12f;
+    public const float Reach = 1.9f, AtTheMouth = 2.2f, Stroke = 0.22f, Cools = 0.04f, Hot = 0.45f, Ready = 0.8f, Grown = 11f, Beat = 0.6f, Speed = 10f, Falls = 9.8f, Dark = 0.12f;
 
     public const int Strokes = 4;
 

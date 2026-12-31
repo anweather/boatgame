@@ -161,9 +161,10 @@ async function small() {
   await looks(ann, Math.PI / 2, -0.12);
   const [floats, level] = await ann.evaluate(() => {
     const t = window.walk.voyage.thing;
-    return [t.stoneAt(t.stones[0])[1], t.wet(t.stones[0].to)];
+    const [x, y, z] = t.stoneAt(t.stones[0]), v = window.walk.voyage;
+    return [y - v.heightFor(`stone ${t.stones[0].k}`, ...v.here.frame.world(x, z)), t.wet(t.stones[0].to)];
   });
-  holds('it floats', level && floats > -0.4, `${floats}`);
+  holds('it floats', level && Math.abs(floats) < 0.4, `${floats}`);
   await shots('2-floats', ann);
   await stands(ann, 449.2, 267, 447.6, 266);
   await wait(600);

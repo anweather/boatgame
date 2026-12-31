@@ -8,9 +8,9 @@ import { redLamp } from './redlamp.js';
 import { Who } from './friends.js';
 
 export const Walls = [[446.6, 258, 453.4, 302], [400, 300.4, 500, 306]], Pipes = [456.4, 303.6], Fire = [459.4, 306.6], Mouth = [457.7, 305.1], Bellows = [460.7, 303.7], Line = [[440.6, 305.4], [446, 305.4]], Heap = [452.5, 284], Stand = [447.6, 266], Most = 10;
-const Pipe = 1, Glass = 2, Lamp = 3, Stone = 4, Hook = [443.3, 304.6], Shows = 46, Near = 13, Walks = 28, Cheers = 7, Pumped = 9, Aboard = 4.6, Stones = 6, Follows = 3.2, Turns = [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6, 2.2, -2.2, 3.1], Lasts = 150, Seen = 80;
+const Pipe = 1, Glass = 2, Lamp = 3, Stone = 4, Hook = [443.3, 304.6], Shows = 46, Near = 13, Walks = 28, Cheers = 7, Pumped = 9, Aboard = 4.6, Stones = 6, Follows = 3.2, Leaves = 5, Turns = [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6, 2.2, -2.2, 3.1], Lasts = 150, Seen = 80;
 const Lava = [0.075, 0.062, 0.058], Pale = [0.4, 0.37, 0.33], Wood = [0.26, 0.16, 0.09], Rope = [0.42, 0.33, 0.2], Iron = [0.1, 0.1, 0.11], Skin = [0.3, 0.17, 0.09], Clear = [0.3, 0.42, 0.42], Hot = [1, 0.36, 0.07], Ruby = [0.75, 0.06, 0.03], Pumice = [0.52, 0.49, 0.45];
-const ClimbsFrom = 1.4, Low = 0.8, MoleHigh = 1.5, Round = 1.25, ClimbsFor = 0.9;
+const ClimbsFrom = 1.4, Low = 0.8, MoleHigh = 1.5, Round = 1.7, ClimbsFor = 0.9;
 const Still = { axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const xy = ([x, z]) => ({ x, y: z }), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), colour = (c) => c.map((x) => (x / 255) ** 2.2), mixed = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 
@@ -125,7 +125,7 @@ export class Furnace extends LongMast {
       this.follows.for -= dt;
       const [x, y, z] = this.stoneAt(this.follows.stone);
       this.looksAt(dt * 2, [x, z], y - this.high(x, z));
-    } else if (this.has === Pipe && far(this.at, Mouth) < 1.6 && !this.walking) this.looksAt(dt, Fire, 0.9);
+    } else if (this.has === Pipe && far(this.at, Mouth) < SmallFurnace$.AtTheMouth && !this.walking) this.looksAt(dt, Fire, 0.9);
     if (!this.walking) return;
     this.walking -= dt;
     const { wants } = this, there = wants && this.near(wants);
@@ -140,7 +140,8 @@ export class Furnace extends LongMast {
 
   looksAt(dt, to, up) {
     const { voyage: v } = this, { state } = v.page;
-    if (v.ownWay || v.on || state.look) return;
+    if (state.look) this.lookedAt = this.clock;
+    if (v.ownWay || v.on || this.clock - (this.lookedAt ?? -9) < Leaves) return;
     v.facesBy(...to, 3);
     state.pitch += (Math.max(-0.5, Math.min(0.6, Math.atan2(this.high(...to) + up - state.high - 1.6, Math.max(1.4, far(this.at, to))))) - state.pitch) * (1 - Math.exp(-dt * 3));
   }
@@ -365,9 +366,9 @@ export class Furnace extends LongMast {
     const holds = (at, yaw, has, grown, who, made) => {
       const s = Math.sin(yaw), c = Math.cos(yaw), out = (k, up = 0) => [at[0] + s * k, at[1] + up, at[2] + c * k];
       if (has === Pipe) {
-        put(out(-0.05, 0.12), out(1.05, -0.28), 0.018, Iron, 1);
-        round(out(1.1, -0.3), 0.05 + 0.13 * grown, mixed(Hot.map((v) => v * (0.5 + warm)), dyeOf(who), grown * 0.5));
-        glows.push([...out(1.1, -0.3), 0.15 + 0.1 * grown, ...Hot.map((v) => v * (0.5 + warm))]);
+        put(out(-0.05, 0.1), out(0.72, -0.2), 0.018, Iron, 1);
+        round(out(0.78, -0.22), 0.05 + 0.13 * grown, mixed(Hot.map((v) => v * (0.5 + warm)), dyeOf(who), grown * 0.5));
+        glows.push([...out(0.78, -0.22), 0.15 + 0.1 * grown, ...Hot.map((v) => v * (0.5 + warm))]);
       } else if (has === Glass) float(out(0.3, -0.12), 0.12, [who, made], Math.max(0.3, lights));
       else if (has === Lamp) redLamp(out(0.15, 0.1), put, glows, Math.max(0.5, lights));
       else if (has === Stone) round(out(0.1), 0.13, Pumice, 0.25);
