@@ -81,6 +81,13 @@ I could not try the second line's places without the game. If an eye stands in a
 
 **By eye:** walk from the market to the hall and back. Look for a square that blinks or comes late, shadows missing under stalls, a lantern that does not come up at dusk. Fly over the town fast. Sail in to the cliff city from 1 km and watch its walls and barrels.
 
+## Checked
+
+- All 88 assemblies compile as Unity would; no shader was touched; the lint ends "no errors".
+- Green: the castle town in the world (38 tests, 9 new), its plan (36), its people (10), the castle island (16), the kit (352, 3 new), land (380), the measurers (115), starts (21), held things (23), frame, light, the Editor's and the wing's; the bench's, the compiler's and the crossing's own tests (45); and of the island maker's project the ten classes that use what was changed (181). Its wider set of city, kit and square tests was stopped after 25 minutes with nothing red said, so it proves nothing.
+- **Red, and red without this work too** (run on 683's branch): `TheLibrarysNoiseIsTheBrokenRocksOwn` in the materials' tests.
+- **Not run:** the rest of the core's projects, the Editor's tests, a build.
+
 ## Not right, worst first
 
 1. Never seen in Unity. The first thing to see is that shadows are there at all: they hang on switching single passes of a material off.
