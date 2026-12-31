@@ -59,7 +59,7 @@ async function choose() {
 
 function company() {
   site?.company();
-  const n = together.friends.size, here = together.here && together.reached;
+  const n = [...together.friends.values()].filter((f) => !f.said?.own).length, here = together.here && together.reached;
   $('company').textContent = !together.room ? 'You walk alone.' : !here ? 'The others cannot be reached just now.' : n ? `${n + 1} of you are here.` : 'Nobody else is here yet.';
   $('same-row').style.display = together.room ? '' : 'none';
   for (const p of list) if (p.said) {

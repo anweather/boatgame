@@ -56,7 +56,7 @@ async function data(only) {
   return files;
 }
 
-const castOf = () => `export const Said = ${JSON.stringify({ places: JSON.parse(text(minds, 'places.json')), people: JSON.parse(text(minds, 'standins.json')).people.map(({ sheet, ...p }) => p), story: JSON.parse(text(minds, 'story.json')) })};\n`;
+const castOf = () => `export const Said = ${JSON.stringify({ places: JSON.parse(text(minds, 'places.json')), ...JSON.parse(text(minds, 'people.json')), story: JSON.parse(text(minds, 'story.json')) })};\n`;
 
 const Named = /(from |import |import\()'\.\/([\w-]+)\.js'|new URL\('(?:\.\/)?([\w-]+)\.js', import\.meta\.url\)/g;
 

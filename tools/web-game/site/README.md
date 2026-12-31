@@ -13,7 +13,7 @@ node tools/web-game/site/serve.mjs --server 8090  # the same with the room serve
 node --test tools/web-game/site/*.test.mjs        # no word of another place in any made file, unpacked too; what a party believes
 node tools/web-game/site/try.mjs <folder>         # played by unseen browsers, a picture of each step from both sides (--part beach|sea|land|phone|hands|been|ends|squall|back|mast)
 node tools/web-game/site/try-caps.mjs <folder>    # from home to the town in the caps and back, and the lamp line, by two, one, and who comes later (--part sails|lands|back|village)
-node tools/web-game/site/try-minds.mjs <folder>   # the people with minds, by rules and by a mind behind a folder (--part talks|mast|crosses|beached|mountain|lamp|comes|gift|two|mind)
+node tools/web-game/site/try-minds.mjs <folder>   # the people with minds, by rules and by a mind behind a folder (--part talks|mast|crosses|beached|mountain|lamp|word|widow|sea|comes|gift|two|again|mind, and evening, ten minutes, by its name alone)
 node tools/web-game/site/try-mountain.mjs <folder> # to the Smoking Mountain: the way, the furnace by two and by one, the stone, the red lamp, who comes later (--part sails|fire|small|later)
 node tools/web-game/site/pulls.mjs <folder>       # ten friends in the water, each got out by one press, line 150 ms late (a minute)
 node tools/web-game/site/taps.mjs stands          # ten taps as thumbs really tap, for a friend in the water (rows: the helper rows her)
@@ -35,7 +35,7 @@ node tools/web-game/site/beach.mjs                # the picture behind the first
 | `page/fast.js`, `page/alone.js` | the speed test: in the site at `#speed`, and as a page of its own |
 | `plainfolk.mjs` | the plain figure that stands for a friend until the people are here |
 | `page/party.js` | codes, names, who is where, beside whom one wakes |
-| `page/minds.js`, `hand.js`, `soul.js`, `walker.js`, `beside.js` | the people with minds: what happens and whom it concerns; Rar as a second pair of hands; the villagers; their legs; the mark and the three things by the thumb (`?minds=0` leaves them all out) |
+| `page/minds.js`, `keeping.js`, `hand.js`, `soul.js`, `walker.js`, `beside.js` | the people with minds: what happens and whom it concerns; which page moves them when several play; Rar and Kas as pairs of hands more; the villagers; their legs; the mark and the three things by the thumb (`?minds=0` leaves them all out) |
 | `page/told.js` | `told()`: what somebody would do next, sent to the server if it hears, else kept on their own device |
 | `page/went.js` | how far a visit came, and the seconds under 30 frames, for the server's sums |
 | `page/without.js` | stands in for the parts only other places need |

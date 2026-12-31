@@ -56,8 +56,9 @@ export class Beside {
     if (text && at) this.said.style.transform = `translate(${Math.max(142, Math.min(innerWidth - 142, at[0])).toFixed(1)}px, ${Math.max(110, at[1]).toFixed(1)}px)`;
   }
 
-  shows(offers) {
+  shows(offers, name = '') {
     this.offers = offers;
+    this.name = name;
     if (offers && !this.touch && document.pointerLockElement) document.exitPointerLock();
     this.redraws();
   }
@@ -85,7 +86,7 @@ export class Beside {
     }), own = make('button', { type: 'button', className: 'own', innerHTML: `${svg('own')}${key(offers.length)}` });
     own.setAttribute('aria-label', 'Your own words');
     own.addEventListener('click', () => this.picks(offers.length));
-    this.list.replaceChildren(...rows, own);
+    this.list.replaceChildren(...(this.name ? [make('p', { textContent: this.name })] : []), ...rows, own);
     this.box = null;
   }
 

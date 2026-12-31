@@ -1,0 +1,615 @@
+{
+ "note": "A week as plain data. The others act by it with nobody there: 'moves' happen in any case, 'turns' only if a player has done the deed; 'alone' is how the day ends without one. After the seventh day a new week is written from what is so then. Nothing here is an ending.",
+ "parts": [
+  "early",
+  "morning",
+  "noon",
+  "afternoon",
+  "dusk",
+  "dark"
+ ],
+ "between": {
+  "opposite": [
+   {
+    "of": [
+     "rar",
+     "niloth"
+    ],
+    "over": "Rar wants to go to the caps. Niloth wants him in before dark, and says neither.",
+    "meet": "He goes while the sun is high and is home while it is up."
+   },
+   {
+    "of": [
+     "kas",
+     "loth"
+    ],
+    "over": "She wants the long mast on its crutches. He wants it to lie a little longer.",
+    "meet": "He carries one end himself."
+   }
+  ],
+  "owes": [
+   {
+    "who": "kas",
+    "whom": "loth",
+    "what": "a morning's carrying, for a mended ladder",
+    "paid": {
+     "does": "carry",
+     "with": "long-mast",
+     "at": "home"
+    }
+   },
+   {
+    "who": "pilot",
+    "whom": "crab-woman",
+    "what": "a crossing, for a season of crabs",
+    "paid": {
+     "does": "sail",
+     "with": "raft",
+     "to": "home",
+     "at": "caps"
+    }
+   }
+  ],
+  "left": [
+   {
+    "who": "zer",
+    "what": "old-lantern",
+    "at": "caps",
+    "since": "before she married",
+    "knows": [
+     "zer"
+    ],
+    "wonders": [
+     "widow"
+    ]
+   }
+  ]
+ },
+ "days": [
+  {
+   "day": 1,
+   "about": "The mast lies where the wind left it.",
+   "wants": {
+    "loth": "middling",
+    "kas": "middling",
+    "zer": "small",
+    "rar": "small",
+    "widow": "small"
+   },
+   "moves": [
+    {
+     "who": "loth",
+     "part": "morning",
+     "does": "wait",
+     "with": "crutches",
+     "at": "home",
+     "shows": "Lays her hand along where a mast would lie."
+    },
+    {
+     "who": "kas",
+     "part": "afternoon",
+     "does": "sit",
+     "with": "long-mast",
+     "at": "home",
+     "shows": "Room at his side."
+    },
+    {
+     "who": "zer",
+     "part": "dusk",
+     "does": "sit",
+     "with": "dock-end",
+     "at": "home"
+    },
+    {
+     "who": "widow",
+     "part": "dusk",
+     "does": "haul",
+     "with": "lamp-line",
+     "at": "caps",
+     "shows": "Lets go, hurries, is too late."
+    }
+   ],
+   "turns": [
+    {
+     "if": {
+      "does": "carry",
+      "with": "long-mast"
+     },
+     "then": [
+      {
+       "who": "loth",
+       "part": "afternoon",
+       "does": "sit",
+       "with": "long-mast",
+       "at": "home",
+       "shows": "Begins to shave the bark."
+      },
+      {
+       "who": "kas",
+       "part": "dusk",
+       "does": "walk",
+       "with": "crutches",
+       "at": "home",
+       "shows": "Stands by it a while, a hand on the bark."
+      }
+     ],
+     "so": "mast-down"
+    }
+   ],
+   "alone": "The mast lies there still. Loth goes to the fire without a word and Kas sits on the far side of it."
+  },
+  {
+   "day": 2,
+   "about": "Rar looks at the wind.",
+   "wants": {
+    "rar": "middling",
+    "niloth": "small",
+    "loth": "small",
+    "pilot": "small"
+   },
+   "moves": [
+    {
+     "who": "rar",
+     "part": "morning",
+     "does": "look",
+     "with": "raft",
+     "at": "home",
+     "shows": "At the place beside the oar."
+    },
+    {
+     "who": "niloth",
+     "part": "morning",
+     "does": "look",
+     "with": "rar",
+     "at": "home",
+     "shows": "And then at the sun."
+    },
+    {
+     "who": "loth",
+     "part": "noon",
+     "does": "walk",
+     "with": "crutches",
+     "at": "home",
+     "shows": "Heel to toe, counting."
+    },
+    {
+     "who": "pilot",
+     "part": "afternoon",
+     "does": "walk",
+     "with": "pier",
+     "at": "caps",
+     "shows": "As far as the rail goes."
+    }
+   ],
+   "turns": [
+    {
+     "if": {
+      "does": "come",
+      "with": "rar"
+     },
+     "then": [
+      {
+       "who": "niloth",
+       "part": "dusk",
+       "does": "wait",
+       "with": "beach",
+       "at": "home",
+       "shows": "Until the raft is in."
+      }
+     ],
+     "so": "rar-has-a-place"
+    }
+   ],
+   "alone": "He goes out with the canoe before the sun, as always, and sings about a raft."
+  },
+  {
+   "day": 3,
+   "about": "The mast is not where it was.",
+   "missing": {
+    "what": "long-mast",
+    "from": "above the beach",
+    "is": "a few steps up, under the trees, with a drag mark in the sand",
+    "by": "kas"
+   },
+   "wants": {
+    "loth": "middling",
+    "kas": "middling",
+    "niloth": "middling",
+    "crab-woman": "small"
+   },
+   "moves": [
+    {
+     "who": "kas",
+     "part": "early",
+     "does": "haul",
+     "with": "long-mast",
+     "at": "home",
+     "shows": "An end at a time, up under the trees."
+    },
+    {
+     "who": "loth",
+     "part": "morning",
+     "does": "look",
+     "with": "beach",
+     "at": "home",
+     "shows": "At the mark in the sand. Then up at the trees."
+    },
+    {
+     "who": "zer",
+     "part": "noon",
+     "does": "say",
+     "with": "loth",
+     "at": "home",
+     "shows": "Heard somebody drag something, and heard who."
+    },
+    {
+     "who": "kas",
+     "part": "afternoon",
+     "does": "sit",
+     "with": "long-mast",
+     "at": "home",
+     "shows": "Turns his hat until he finds the dent."
+    }
+   ],
+   "turns": [
+    {
+     "if": {
+      "does": "sit",
+      "with": "long-mast"
+     },
+     "then": [
+      {
+       "who": "kas",
+       "part": "afternoon",
+       "does": "walk",
+       "with": "long-mast",
+       "at": "home",
+       "shows": "Stands at the thin end."
+      }
+     ],
+     "so": "kas-lets-go"
+    },
+    {
+     "if": {
+      "does": "carry",
+      "with": "long-mast"
+     },
+     "then": [
+      {
+       "who": "loth",
+       "part": "dusk",
+       "does": "sit",
+       "with": "long-mast",
+       "at": "home"
+      }
+     ],
+     "so": "mast-down"
+    }
+   ],
+   "alone": "Loth finds it before noon. She sits down on the other end of it. Neither says anything until the sun is off it."
+  },
+  {
+   "day": 4,
+   "about": "Is the old lantern still there?",
+   "wants": {
+    "zer": "middling",
+    "widow": "middling",
+    "kas": "large",
+    "pilot": "middling"
+   },
+   "moves": [
+    {
+     "who": "zer",
+     "part": "dusk",
+     "does": "look",
+     "with": "horizon",
+     "at": "home",
+     "shows": "One finger up, and down."
+    },
+    {
+     "who": "widow",
+     "part": "dusk",
+     "does": "look",
+     "with": "old-lantern",
+     "at": "caps",
+     "shows": "Cups her hands beneath it."
+    },
+    {
+     "who": "kas",
+     "part": "morning",
+     "does": "walk",
+     "with": "long-mast",
+     "at": "home",
+     "shows": "Bends, looks for other hands, straightens up."
+    },
+    {
+     "who": "pilot",
+     "part": "afternoon",
+     "does": "look",
+     "with": "horizon",
+     "at": "caps",
+     "shows": "With his whole body, as they do there."
+    }
+   ],
+   "turns": [
+    {
+     "if": {
+      "does": "say",
+      "with": "widow",
+      "about": "zer"
+     },
+     "then": [
+      {
+       "who": "widow",
+       "part": "dusk",
+       "does": "say",
+       "with": "old-lantern",
+       "at": "caps",
+       "shows": "Calls it by its name."
+      }
+     ],
+     "so": "the-lantern-has-a-name"
+    },
+    {
+     "if": {
+      "does": "say",
+      "with": "zer",
+      "about": "old-lantern"
+     },
+     "then": [
+      {
+       "who": "zer",
+       "part": "dusk",
+       "does": "look",
+       "with": "horizon",
+       "at": "home",
+       "shows": "Nods that way, once."
+      }
+     ],
+     "so": "zer-knows"
+    }
+   ],
+   "alone": "Zer says at the fire that it hangs. Nobody asks what. Over there the widow wipes it."
+  },
+  {
+   "day": 5,
+   "about": "A clear day for a crossing.",
+   "wants": {
+    "rar": "large",
+    "niloth": "large",
+    "zer": "large",
+    "loth": "small",
+    "crab-woman": "middling"
+   },
+   "moves": [
+    {
+     "who": "rar",
+     "part": "morning",
+     "does": "look",
+     "with": "horizon",
+     "at": "home",
+     "shows": "Hands apart, as wide as a lantern."
+    },
+    {
+     "who": "niloth",
+     "part": "morning",
+     "does": "wait",
+     "with": "dock-end",
+     "at": "home",
+     "shows": "With his other shirt over her arm."
+    },
+    {
+     "who": "loth",
+     "part": "noon",
+     "does": "take",
+     "with": "long-mast",
+     "at": "home",
+     "shows": "If it is still lying: one end. Kas has the other before she looks."
+    },
+    {
+     "who": "crab-woman",
+     "part": "afternoon",
+     "does": "look",
+     "with": "pilot",
+     "at": "caps"
+    },
+    {
+     "who": "zer",
+     "part": "dusk",
+     "does": "sit",
+     "with": "dock-end",
+     "at": "home",
+     "shows": "Two shells."
+    }
+   ],
+   "turns": [
+    {
+     "if": {
+      "does": "sail",
+      "with": "raft",
+      "to": "caps",
+      "aboard": "rar"
+     },
+     "then": [
+      {
+       "who": "niloth",
+       "part": "dusk",
+       "does": "walk",
+       "with": "dock-end",
+       "at": "home"
+      },
+      {
+       "who": "zer",
+       "part": "dusk",
+       "does": "wait",
+       "with": "dock-end",
+       "at": "home",
+       "shows": "Until he is in."
+      }
+     ],
+     "so": "rar-was-there"
+    },
+    {
+     "if": {
+      "does": "hang",
+      "with": "lamp-line"
+     },
+     "then": [
+      {
+       "who": "widow",
+       "part": "dark",
+       "does": "look",
+       "with": "lamp-line",
+       "at": "caps",
+       "shows": "Knows from it who hung it."
+      }
+     ],
+     "so": "a-new-lantern"
+    }
+   ],
+   "alone": "Rar stays and is good about it. He carves a peg above the basket. Loth and Kas carry the mast down together."
+  },
+  {
+   "day": 6,
+   "about": "The tide is right.",
+   "wants": {
+    "crab-woman": "large",
+    "pilot": "large",
+    "loth": "large",
+    "widow": "large"
+   },
+   "moves": [
+    {
+     "who": "crab-woman",
+     "part": "morning",
+     "does": "sit",
+     "with": "pier",
+     "at": "caps",
+     "shows": "In her good shawl."
+    },
+    {
+     "who": "pilot",
+     "part": "morning",
+     "does": "look",
+     "with": "horizon",
+     "at": "caps",
+     "shows": "Studies a cloud."
+    },
+    {
+     "who": "loth",
+     "part": "afternoon",
+     "does": "haul",
+     "with": "raft",
+     "at": "home",
+     "shows": "Holds on a step too long."
+    },
+    {
+     "who": "widow",
+     "part": "dusk",
+     "does": "take",
+     "with": "lanterns",
+     "at": "caps",
+     "shows": "The one that stands apart. Puts it back."
+    }
+   ],
+   "turns": [
+    {
+     "if": {
+      "does": "sail",
+      "with": "raft",
+      "to": "home",
+      "aboard": "pilot"
+     },
+     "then": [
+      {
+       "who": "kas",
+       "part": "afternoon",
+       "does": "point",
+       "with": "horizon",
+       "at": "home",
+       "shows": "At a pale dot that is moving, for once."
+      },
+      {
+       "who": "pilot",
+       "part": "afternoon",
+       "does": "walk",
+       "with": "beach",
+       "at": "home",
+       "shows": "The first three steps."
+      }
+     ],
+     "so": "the-pilot-crossed"
+    }
+   ],
+   "alone": "The harbour keeper takes the crab woman half way in the pink boat. The pilot tells them, from the pier, how to come back in."
+  },
+  {
+   "day": 7,
+   "about": "A day with nothing in it.",
+   "wants": {
+    "zer": "small",
+    "rar": "small",
+    "niloth": "small",
+    "kas": "small",
+    "widow": "small"
+   },
+   "moves": [
+    {
+     "who": "niloth",
+     "part": "noon",
+     "does": "sit",
+     "with": "beach",
+     "at": "home",
+     "shows": "In the draught."
+    },
+    {
+     "who": "kas",
+     "part": "afternoon",
+     "does": "look",
+     "with": "horizon",
+     "at": "home"
+    },
+    {
+     "who": "loth",
+     "part": "dusk",
+     "does": "sit",
+     "with": "fire",
+     "at": "home",
+     "shows": "Asleep before the others."
+    },
+    {
+     "who": "rar",
+     "part": "dusk",
+     "does": "sit",
+     "with": "fire",
+     "at": "home",
+     "shows": "Sings."
+    },
+    {
+     "who": "zer",
+     "part": "dusk",
+     "does": "sit",
+     "with": "dock-end",
+     "at": "home"
+    },
+    {
+     "who": "pilot",
+     "part": "dusk",
+     "does": "wait",
+     "with": "pier",
+     "at": "caps",
+     "shows": "On the land side, or not."
+    },
+    {
+     "who": "crab-woman",
+     "part": "dusk",
+     "does": "sit",
+     "with": "pier",
+     "at": "caps"
+    }
+   ],
+   "turns": [],
+   "alone": "Everybody is where one would look for them. What was done this week can be seen; what was not lies where it lay."
+  }
+ ]
+}

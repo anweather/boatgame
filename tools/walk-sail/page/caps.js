@@ -7,13 +7,13 @@ import { LongMast } from './longmast.js';
 import { Who } from './friends.js';
 
 export const Posts = [[295.6, 137], [305, 137]], Hook = [300.3, 137], Heap = [303.6, 166], Most = 10;
-const Shows = 46, Walks = 28, Cheers = 7, Dark = [0.34, 0.36, 0.28], Own = -2, Amber = [0.95, 0.62, 0.2], Cap = [0.4, 0.07, 0.035], Wood = [0.3, 0.2, 0.12], Rope = [0.42, 0.33, 0.2], Seen = 90, Fine = 6, Still = { axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+const Shows = 46, Walks = 28, Cheers = 7, Dark = [0.34, 0.36, 0.28], Own = -2, Hers = -3, Pale = [0.95, 0.86, 0.66], Amber = [0.9, 0.36, 0.05], Ember = [0.75, 0.26, 0.03], Cap = [0.4, 0.07, 0.035], Wood = [0.3, 0.2, 0.12], Rope = [0.42, 0.33, 0.2], Seen = 90, Fine = 6, Still = { axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const xy = ([x, z]) => ({ x, y: z }), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), colour = (c) => c.map((x) => (x / 255) ** 2.2);
 
 export class LampLine extends LongMast {
   constructor(voyage, place) {
     super(voyage, place);
-    Object.assign(this, { spot: Hook, hung: [], has: 0, hauls: 0, down: 0, glance: 0, sway: 0 });
+    Object.assign(this, { spot: Hook, hung: [], has: 0, hauls: 0, down: 0, glance: 0, sway: 0, keeper: null, tended: false, pale: false });
   }
 
   finds(_, __, lit = [], lits = 0) {
@@ -56,8 +56,9 @@ export class LampLine extends LongMast {
     const { body } = this.place, afoot = !this.voyage.on && body.stands !== undefined;
     if (this.has && (!afoot || body.swims)) this.lets();
     if (this.hauls && (!afoot || !LampLine$.Reaches(xy(this.at), xy(Posts[0])))) this.sets({ hauls: 0 });
-    this.down = LampLine$.Goes(this.down, !!(this.hauls || this.hauler), dt);
+    this.down = LampLine$.Goes(this.down, !!(this.hauls || this.hauler || this.keeper?.hauls), dt);
     this.sway += dt;
+    this.forHer = Math.max(0, (this.forHer ?? 0) - dt);
     this.cheers(dt);
     this.signs(afoot);
   }
@@ -87,7 +88,7 @@ export class LampLine extends LongMast {
   }
 
   get wants() {
-    if (!this.has) return this.mates.some((m) => m.has) && !this.hauler ? { at: Posts[0], does: 'hauls_', mark: 'hauls' } : { at: Heap, does: 'takes', mark: 'lamp' };
+    if (!this.has) return (this.mates.some((m) => m.has) && !this.hauler) || this.forHer > 0 ? { at: Posts[0], does: 'hauls_', mark: 'hauls' } : { at: Heap, does: 'takes', mark: 'lamp' };
     if (this.down >= LampLine$.Holds) return { at: Hook, does: 'hangs', mark: 'hangs' };
     return { at: Posts[0], does: 'hauls_', mark: 'hauls' };
   }
@@ -168,6 +169,7 @@ export class LampLine extends LongMast {
   }
 
   hands() {
+    this.keepersHands();
     for (const { f, has, hauls } of this.mates) {
       const { yaw } = f.figure, s = Math.sin(yaw), c = Math.cos(yaw), at = f.at;
       if (hauls) f.figure.reaches = [[Posts[0][0], this.ground(Posts[0]) + 1.5, Posts[0][1]], [Posts[0][0], this.ground(Posts[0]) + 1.15, Posts[0][1]]];
@@ -175,11 +177,18 @@ export class LampLine extends LongMast {
     }
   }
 
+  keepersHands() {
+    const k = this.keeper, f = k?.figure;
+    if (!f) return;
+    const y = this.ground(Posts[0]), up = this.lineHigh(0.5) - 0.3;
+    f.reaches = k.hauls ? [[Posts[0][0], y + 1.4, Posts[0][1]], [Posts[0][0], y + 1.1, Posts[0][1]]] : k.tends ? [[Hook[0] - 0.12, Math.min(up, f.at[1] + 2), Hook[1]], [Hook[0] + 0.12, Math.min(up, f.at[1] + 2), Hook[1]]] : null;
+  }
+
   shaped(gl, eye) {
     const limbs = [], glows = [], put = (a, b, wide, tint, even = 0) => limbs.push([a, b, wide, tint, even]), close = far([eye[0], eye[2]], Hook) < Seen;
     const lantern = ([x, y, z], [one, two], lights, k = 1) => {
-      const own = one === Own ? Amber : one >= 0 ? dyeOf(one) : null, tint = own ? own.map((v) => 0.06 + v * (0.55 + 0.6 * lights)) : Dark;
-      if (own && lights > 0) glows.push([x, y - 0.36, z, 0.5, ...own.map((v) => (0.3 + v) * 3 * lights)]);
+      const own = one === Own ? Amber : one === Hers ? Pale : one >= 0 ? dyeOf(one) : null, tint = own ? own.map((v) => 0.06 + v * (0.55 + 0.6 * lights)) : Dark;
+      if (own && lights > 0) glows.push([x, y - 0.36, z, one === Own && this.tended ? 0.75 : 0.5, ...(one === Own ? Ember : own.map((v) => 0.3 + v)).map((v) => v * (one !== Own ? 3 : this.tended ? 1.3 : 0.7) * lights)]);
       if (!close) return;
       put([x, y - 0.36 * k, z], [x, y - 0.1 * k, z], 0.115 * k, tint, 1);
       const fine = Math.hypot(x - eye[0], z - eye[2]) < Fine;
@@ -200,6 +209,11 @@ export class LampLine extends LongMast {
       const k = Math.ceil(i / 2) * (i % 2 ? 1 : -1), [x, y, z] = along(0.5 + k * 0.078);
       lantern([x + 0.03 * Math.sin(this.sway * 1.1 + i), y, z + 0.04 * Math.sin(this.sway * 0.9 + i * 2)], who, lights, 1.7);
     });
+    if (this.pale) {
+      const [x, y, z] = along(0.93);
+      lantern([x, y, z], [Hers, -1], lights, 1.4);
+    }
+    if (this.keeper?.dark) lantern(this.keeper.dark, [-1, -1], 0, 1.35);
     if (far([eye[0], eye[2]], Heap) < Seen * 0.6) {
       const y = this.ground(Heap);
       put([Heap[0], y - 0.05, Heap[1]], [Heap[0], y + 0.3, Heap[1]], 0.16, Wood, 0.2);

@@ -1,6 +1,6 @@
-// People with minds in the page: sees what the player does and what happens (a mast taken up, a lantern hung, somebody in the water, a coconut held out), tells it to the one it concerns as a moment (minds/moment.js), has it thought about by the server if a mind stands behind it and by the rules if not or if it takes too long, and lets the deed that comes back be done by Rar's hands (hand.js) or a villager (soul.js). It keeps what they remember of this player on this device, tells the party what was done, and draws the mark, the three things by the thumb and nothing else (beside.js). While a second player is here the pair of hands steps back.
+// People with minds in the page: sees what the player does and what happens (a mast taken up, a lantern hung, somebody in the water, a coconut held out), tells it to the one it concerns as a moment (minds/moment.js), has it thought about by the server if a mind stands behind it and by the rules if not or if it takes too long, and lets the deed that comes back be done by Rar's hands (hand.js) or a villager (soul.js). It keeps what they remember of this player on this device, tells the party what was done, and draws the mark, the three things by the thumb and nothing else (beside.js). With several players one page keeps each of the pairs of hands and the others show them (keeping.js); what is for two is left to the two.
 import { Said } from './cast.js';
-import { Deeds, defaultLabel, passes } from './deeds.js';
+import { Deeds, defaultLabel, fits, passes } from './deeds.js';
 import { Memory } from './memory.js';
 import { sound } from './moment.js';
 import { Scripted } from './scripted.js';
@@ -9,8 +9,10 @@ import { World } from './world.js';
 import { Beside } from './beside.js';
 import { nameOf } from './drift.js';
 import { Who } from './friends.js';
-import { Hand, Key } from './hand.js';
-import { Heap, Hook } from './caps.js';
+import { AtTheMast, Hand, isOwn, KeyKas } from './hand.js';
+import { Keeping } from './keeping.js';
+import { Villager } from './life.js';
+import { Heap, Hook, Posts } from './caps.js';
 import { Fire } from './furnacespots.js';
 import { Crutch } from './longmast.js';
 import { portOf } from './ports.js';
@@ -18,7 +20,7 @@ import { Rest$ } from './rules.js';
 import { Soul } from './soul.js';
 import { around, flatFar } from './walker.js';
 
-const Ways = { home: [[1322.4, 872.6], [1336.4, 874.8]], caps: [[299.8, 134.4], [300, 104]], mountain: [[450, 303.4], [450, 266]], cay: [] }, Near = 3.1, Seen = 16, Walks = 45, Reaches = 2.3, Leaves = 5.5, Hears = 8, Within = 2500, Rests = 26, Every = 20, SitsFor = 9, Day = 86400e3, HeadHigh = 0.42, Shelf = 'minds', Asks = /^asked/, ComesAfter = 10, Berth = 13, MendsFrom = 9;
+const Ways = { home: [[1322.4, 872.6], [1336.4, 874.8]], caps: [[299.8, 134.4], [300, 104]], mountain: [[450, 303.4], [450, 266]], cay: [] }, Near = 3.1, Seen = 16, Walks = 45, Reaches = 2.3, Leaves = 5.5, Hears = 13, Within = 2500, Rests = 26, Every = 20, SitsFor = 9, SeaRests = 30, Holds = 3.2, Looks = 1.2, Signs = 40, Places_ = [...new World(Said).places.keys()], Day = 86400e3, HeadHigh = 0.42, Shelf = 'minds', Asks = /^asked/, Spots = { zer: { at: [1340.1, 1, 872.9], turn: 1.83, kind: 'floor', does: ['hands in the lap, on the ground'] }, niloth: { at: [1331.4, 1, 875.2], turn: 1.4 } }, Widow = { at: [297.7, 0, 138.7], turn: 2.9, dark: [297.1, 139.9] }, TheOne = [[295.1, 135.9], [300.3, 137.9]], ComesAfter = 10, Berth = 13, MendsFrom = 9, Rejoins = 2 * 3600e3, Overhears = 7, LandsWithin = 32, Beside_ = 1.5;
 const world = new World(Said), scripted = new Scripted(world), stored = (v) => {
   try {
     if (v) localStorage.setItem(Shelf, JSON.stringify(v));
@@ -31,7 +33,7 @@ const world = new World(Said), scripted = new Scripted(world), stored = (v) => {
 export class Minds {
   constructor(voyage) {
     const kept = stored() ?? {}, me = voyage.page.state.who, rows = (Array.isArray(kept.rows) ? kept.rows : []).filter((r) => Array.isArray(r) && r.length === 5 && world.people.has(r[1])).map((r) => [me, ...r.slice(1)]);
-    Object.assign(this, { voyage, world, own: new Memory(rows, kept.worn), all: new Memory(rows, kept.worn), souls: new Map(), hand: null, meets: null, asking: null, next: null, owes: new Map(), counts: new Map(), farOff: new Set(), lines: [], saidAt: -99, idleAt: 0, clock: 0, sat: 0, satFor: new Set(), seen: {}, tellsAt: 0, queue: [], log: [] });
+    Object.assign(this, { keeping: null, voyage, world, lately: new Map(), own: new Memory(rows, kept.worn), all: new Memory(rows, kept.worn), souls: new Map(), hand: null, meets: null, asking: null, next: null, owes: new Map(), counts: new Map(), farOff: new Set(), lines: [], saidAt: -99, idleAt: 0, clock: 0, sat: 0, satFor: new Set(), seen: {}, tellsAt: 0, queue: [], log: [] });
     this.beside = new Beside({ touch: voyage.page.touch, chosen: (o) => this.chooses(o), typed: (text) => this.typed(text), note: () => (this.line?.minds ? 'A computer answers, over a company\u2019s line. No names, no addresses, please.' : 'A computer answers, here in this page.') });
     this.listens();
   }
@@ -58,7 +60,33 @@ export class Minds {
   }
 
   get alone() {
-    for (const [k, f] of this.voyage.page.together.friends) if (k !== Key && f.at) return false;
+    return !this.friendsNear(60).length;
+  }
+
+  friendsNear(within, at = this.player) {
+    return [...this.voyage.page.together.friends].filter(([k, f]) => !isOwn(k) && f.at && f.said && flatFar(f.at, at) < within).map(([, f]) => f);
+  }
+
+  indexAt(place) {
+    return Math.max(0, Places_.indexOf(place));
+  }
+
+  placeAt(i) {
+    return world.sails(Places_[i]) ? Places_[i] : 'home';
+  }
+
+  talkerTo(id) {
+    if (this.meets?.id === id) return this.player;
+    const by = this.keeping?.met.get(id), f = by && this.voyage.page.together.friends.get(by.peer);
+    return f?.at ?? null;
+  }
+
+  tells() {
+    return this.keeping?.tells(this.meets?.id ?? null) ?? null;
+  }
+
+  asksOar() {
+    this.keeping.begs(this.hand.person.id, 'sit', '');
     return true;
   }
 
@@ -83,6 +111,7 @@ export class Minds {
       const me = this.voyage.page.state.who, own = new Set(this.sent ?? []);
       this.all = new Memory(this.own.rows, this.own.worn);
       for (const r of all) if (world.people.has(r[1]) && !(r[0] === me && own.has(r.slice(1, 4).join()))) this.all.adds(r);
+      this.wearsAll();
     });
   }
 
@@ -96,37 +125,91 @@ export class Minds {
   }
 
   knows(who) {
-    return this.all.of(who).length > 0;
+    return this.all.of(who).some((r) => r[2] !== 'saw');
+  }
+
+  learns(who, word, what = 'heard') {
+    if (!this.all.words().includes(word)) this.adds(who, what, word);
   }
 
   who(id) {
-    return id === this.hand?.person.id ? this.hand : (this.souls.get(id) ?? null);
+    return this.hands.find((h) => h.person.id === id) ?? this.souls.get(id) ?? null;
+  }
+
+  get hands() {
+    return this.keeping?.hands ?? [];
   }
 
   finds() {
     const { voyage: v } = this, home = v.places['home-village'], who = home?.town?.facts.who;
+    this.widowed();
+    if (!home?.drawn && !this.fetched && v.pose && (portOf(v.key) || [...v.others.values()].some((o) => o.said.place === v.key && o.said.folk?.h.some((r) => r[6])))) {
+      this.fetched = true;
+      v.brings('home-village');
+    }
     if (!home || !who || !home.life) return;
     if (!this.hand) {
-      const rar = [...world.people.values()].find((p) => p.crew);
-      this.hand = new Hand(v, rar, who[rar.n], (what, more) => this.happens(what, more));
-      if (this.all.granted(rar.id).length) this.hand.band = Who[v.page.state.who].look;
+      const made = (id, more) => new Hand(v, world.people.get(id), who[world.people.get(id).n], (what, how) => this.happens(id, what, how), more);
+      this.hand = made('rar', {});
+      this.kas = made('kas', { is: 1, key: KeyKas, seats: AtTheMast, colours: [5, 7] });
+      this.keeping = Object.assign(new Keeping(v, [this.hand, this.kas], (i) => this.townOf(this.placeAt(i))), { onSaid: (me, e) => this.hearsSaid(me, e), onAsked: (me, o) => this.isAsked(o) });
     }
+    this.keepsPlace();
     if (this.lives === home.life) return;
     this.lives = home.life;
-    this.souls.clear();
-    for (const list of [home.life.by.noon, home.life.by.dusk, home.life.all]) for (let i = list.length - 1; i >= 0; i--) if (list[i].n === this.hand.n) list.splice(i, 1);
+    const lists = [home.life.by.noon, home.life.by.dusk, home.life.all];
+    for (const list of lists) for (let i = list.length - 1; i >= 0; i--) if (this.hands.some((h) => h.n === list[i].n)) list.splice(i, 1);
+    for (const p of world.people.values()) {
+      const one = !p.n || p.crew || p.hands ? null : (home.life.by.noon.find((o) => o.n === p.n && !o.way) ?? home.life.by.dusk.find((o) => o.n === p.n && !o.way)), spot = Spots[p.id];
+      if (!one) continue;
+      for (const list of lists) {
+        for (let i = list.length - 1; i >= 0; i--) if (list[i].n === p.n) list.splice(i, 1);
+        list.push(one);
+      }
+      for (const o of one.round) if (o !== one) Object.assign(o, { round: o.round.filter((x) => x !== one) }), (o.place = o.round.indexOf(o));
+      Object.assign(one, { round: [one], place: 0, later: undefined, stands: spot.at, turn: spot.turn, kind: spot.kind ?? 'stand', p: { n: p.n, ...(spot.does ? { a: spot.does } : one.p.a ? { a: one.p.a } : {}) } });
+      this.souled(home, one, p);
+    }
   }
 
-  villagers() {
-    const { voyage: v, lives } = this, home = v.places['home-village'];
-    if (!lives || v.key !== 'home-village') return;
-    for (const p of world.people.values()) {
-      const was = this.souls.get(p.id), one = p.crew ? null : was && lives.all.includes(was.v) ? was.v : lives.all.find((o) => o.n === p.n && !o.way);
-      if (!one || was?.v === one) continue;
-      const soul = new Soul(v, home, one, p);
-      this.souls.set(p.id, soul);
-      if (this.all.granted(p.id).length) soul.wearsYours(Who[v.page.state.who].look);
+  keepsPlace() {
+    const at = (v) => {
+      try {
+        if (v) sessionStorage.setItem('where', JSON.stringify(v));
+        return JSON.parse(sessionStorage.getItem('where') ?? 'null');
+      } catch {
+        return null;
+      }
+    }, { hand } = this, party = this.line?.party ?? null;
+    if (!this.placed) {
+      this.placed = true;
+      const was = at();
+      if (was && was.party === party && Date.now() - was.when < Rejoins && world.sails(was.home) && !hand.mine && !hand.heard) hand.heard = { ...was.state, home_: was.home, key_: this.townOf(was.home), to_: 'home', raft: 0, job: null, term: 0, with: 0 };
+      return;
     }
+    if (!hand.mine || hand.on || this.clock - (this.keptAt ?? -9) < 2) return;
+    this.keptAt = this.clock;
+    at({ party, when: Date.now(), home: hand.home, state: hand.state() });
+  }
+
+  widowed() {
+    const caps = this.voyage.places['cap-landing'], p = world.people.get('widow');
+    if (!caps?.life || !caps.folk || caps.life === this.capsLife) return;
+    this.capsLife = caps.life;
+    const build = caps.folk.builds.find((b) => b.name === p.look.b), wears = build.wears.map((c) => c);
+    wears[2] = wears[3] = p.look.cloth;
+    wears[5] = wears[6] = p.look.cloth.map((c) => Math.round(c * 0.8));
+    const y = caps.town.heightAt(Widow.at[0], Widow.at[2]), one = new Villager(caps.folk, { n: 901, k: 0, at: [Widow.at[0], y, Widow.at[2]], t: Widow.turn, a: ['standing easy'] }, 901, { b: p.look.b, w: wears, z: 0.95, old: 1 });
+    Object.assign(one, { round: [one], place: 0, beatOff: 0 });
+    one.figure.wears.even = true;
+    for (const list of new Set([caps.life.by.noon, caps.life.by.dusk, caps.life.all])) list.push(one);
+    this.souled(caps, one, p);
+  }
+
+  souled(place, one, p) {
+    const soul = new Soul(this.voyage, place, one, p);
+    this.souls.set(p.id, soul);
+    this.wearsAll();
   }
 
   step(dt) {
@@ -138,13 +221,15 @@ export class Minds {
     if (!this.hand) return;
     this.passesOn();
     const player = this.player, eyes = v.here.drawn.basis.eye;
+    this.keeping.step(dt);
     this.company();
-    this.villagers();
-    this.hand.step(dt);
+    for (const h of this.hands) h.step(dt);
     for (const [id, s] of this.souls) {
-      s.minds = this.meets?.id === id || this.asking?.id === id;
+      if (!s.here) continue;
+      const by = this.meets?.id === id ? null : this.talkerTo(id);
+      s.minds = this.meets?.id === id || this.asking?.id === id || !!by;
       s.thinks = this.asking?.id === id ? this.clock - this.asking.at : 0;
-      if (s.here) s.step(dt, player, eyes);
+      s.step(dt, by ?? player, by ? [by[0], by[1] + 1.6, by[2]] : eyes);
     }
     this.watches(dt);
     this.goesThere(dt);
@@ -166,62 +251,160 @@ export class Minds {
   }
 
   company() {
-    const alone = this.alone, { hand } = this;
-    if (alone === this.wasAlone) return;
-    const first = this.wasAlone === undefined;
-    this.wasAlone = alone;
-    if (alone) return void (hand.away = false);
-    if (hand.comes && !first && hand.far() < Hears) this.asks(hand.person.id, { why: 'happened', what: 'company' }, true);
-    hand.lets();
-    Object.assign(hand, { comes: false, sits: true });
-    this.leaving = hand.on ? 'raft' : null;
+    const { hand } = this, n = this.friendsNear(14).length;
+    if (n > (this.wereNear ?? n) && hand.mine && hand.far() < Hears && !this.meets) this.asks(hand.person.id, { why: 'happened', what: hand.on ? 'friend' : 'company' });
+    this.wereNear = n;
+  }
+
+  waited(what, busy, dt) {
+    this.waits_ ??= {};
+    this.waits_[what] = busy ? (this.waits_[what] ?? 0) + dt : 0;
+    if (!busy || this.waits_[what] < (this.friendsNear(24).length ? 6 : 0)) return false;
+    this.waits_[what] = -8;
+    return true;
+  }
+
+  helps(hand, within = 50) {
+    return hand.mine && hand.here && !hand.busy() && hand.far() < within ? hand : null;
   }
 
   watches(dt) {
-    const { voyage: v, hand, seen: s } = this, mast = v.key === 'home-village' && !v.on ? v.mast : null, line = v.key === 'cap-landing' && !v.on ? v.ways?.thing : null, fire = v.key === 'cone-landing' && !v.on ? v.ways?.thing : null, rar = hand.person.id, near = hand.far() < 50 && hand.here && this.alone;
-    if (this.leaving === 'raft' && !hand.on) this.leaving = null;
-    if (!this.alone && this.leaving && !hand.friend?.figure.inView) hand.goesHome(), (this.leaving = null);
+    const { voyage: v, hand, kas, seen: s } = this, mast = v.key === 'home-village' ? v.mast : null, line = v.key === 'cap-landing' ? v.ways?.thing : null, fire = v.key === 'cone-landing' ? v.ways?.thing : null, theirs = (t) => t.mates.filter((m) => !m.f.said.own);
     if (mast) {
-      if (mast.end && !s.end && near && !hand.busy()) this.asks(rar, { why: 'happened', what: 'has mast' }, true);
-      if (s.round !== undefined && mast.round > s.round && mast.cheer > 0 && s.mast) this.mastLies(mast.laid.at(-1)?.[1] === hand.who);
-      if (hand.job?.holds && !s.holds && mast.end) this.look = { for: 1.6 };
-      s.holds = !!hand.job?.holds;
+      const drags = !!mast.end || theirs(mast).length === 1, helper = mast.end && theirs(mast).length ? null : (this.helps(kas, 60) ?? this.helps(hand));
+      if (this.waited('mast', drags && !mast.mates.some((m) => m.f.said.own) && helper && !this.hands.some((h) => h.job?.does === 'mast'), dt)) this.asks(helper.person.id, { why: 'happened', what: 'has mast' }, true);
+      if (s.round !== undefined && mast.round > s.round && mast.cheer > 0 && s.mast) this.mastLies(!!s.end, this.hands.find((h) => h.who === mast.laid.at(-1)?.[1]) ?? null);
+      const holds = this.hands.find((h) => h.job?.holds);
+      if (holds && !s.holds && mast.end) this.look = { for: 1.6, at: holds };
+      s.holds = !!holds;
       Object.assign(s, { end: mast.end, round: mast.round, mast: true });
     } else s.mast = false;
-    if (line) {
-      const has = line.has || line.hauls;
-      if (has && !s.has && near && !hand.busy()) this.asks(rar, { why: 'happened', what: line.has ? 'has lantern' : 'asked line' }, true);
-      if (s.lits !== undefined && line.round > s.lits && line.cheer > 0 && s.line) this.hung(near && hand.far() < 24);
-      Object.assign(s, { has, lits: line.round, line: true });
+    if (line?.hung) {
+      const has = line.has || line.hauls || theirs(line).length, own = this.widow?.job?.does;
+      if (this.waited('line', has && !(theirs(line).length && (line.has || line.hauls)) && !(own && own !== 'late' && !line.has) && this.helps(hand), dt)) this.asks(hand.person.id, { why: 'happened', what: line.hauls ? 'asked line' : 'has lantern' }, true);
+      if (s.lits !== undefined && line.round > s.lits && line.cheer > 0 && s.line) this.hung(line.hung.at(-1), !!(s.has_ || s.hauls_));
+      Object.assign(s, { lits: line.round, line: true, has_: line.has, hauls_: line.hauls });
+      this.tends(line, dt);
     } else s.line = false;
-    if (fire) {
+    if (fire?.stones) {
       const pipe = fire.has === 1;
-      if (pipe && !s.pipe && near && !hand.busy()) this.asks(rar, { why: 'happened', what: 'has pipe' }, true);
-      if (s.floats !== undefined && fire.round > s.floats && fire.cheer > 0 && s.fire && fire.hung.at(-1)?.[1] === hand.who) this.adds(rar, 'blew', 'glass');
-      Object.assign(s, { pipe, floats: fire.round, fire: true });
+      if (this.waited('fire', pipe && this.helps(hand), dt)) this.asks(hand.person.id, { why: 'happened', what: 'has pipe' }, true);
+      if (s.floats !== undefined && fire.round > s.floats && fire.cheer > 0 && s.fire && fire.hung.at(-1)?.[1] === hand.who) this.adds(hand.person.id, 'blew', 'glass');
+      Object.assign(s, { floats: fire.round, fire: true });
     } else s.fire = false;
     if (this.leads && this.clock > this.leads && !this.meets) {
       this.leads = 0;
-      if (hand.here && line) this.walks(hand, 'line', true, hand.spot);
+      if (hand.mine && hand.here && line) this.walks(hand, 'line', true, hand.spot);
     }
     this.mends();
     this.arrives();
-    this.comesOver(dt, rar, near);
+    this.comesOver(dt, hand.person.id, hand.mine && hand.here && hand.far() < 50);
     this.sits(dt);
+    this.looksAt(dt);
+    this.signs(dt);
+    this.lands();
+    this.byTheRaft();
     this.seaThing();
-    if (hand.on && v.on === 'raft' && this.alone) this.aboard(dt);
-    if (this.alone && hand.comes && !hand.job && !v.thing?.held && hand.far() < 12) this.idles();
-    else if (this.alone && hand.steers) this.idles();
-    if (hand.keeps && this.clock > hand.keeps) {
-      hand.keeps = 0;
+    if (hand.mine && hand.on && v.on === 'raft') this.aboard(dt);
+    if (hand.mine && ((hand.comes && !hand.job && !v.thing?.held && hand.far() < 12) || hand.steers)) this.idles();
+    if (hand.keeps_ && this.clock > hand.keeps_) {
+      hand.keeps_ = 0;
       v.drift.gives(hand.me);
     }
     for (const [id, want] of this.owes) {
       const one = this.who(id);
-      if (this.meets || this.asking || one.busy() || !(one.far(this.player) < 9)) continue;
+      if ((this.meets && this.meets.id !== id) || this.asking || !one || (one.busy() && !one.job?.there && !one.on) || !(one.far(this.player) < 9)) continue;
       this.owes.delete(id);
-      this.asks(id, { why: 'happened', what: 'granted', done: want }, true);
+      this.asks(id, { why: 'happened', what: 'granted', which: want }, true);
     }
+  }
+
+  get widow() {
+    return this.souls.get('widow') ?? null;
+  }
+
+  tends(line, dt) {
+    const { widow: w, voyage: v } = this, [post, hook] = TheOne, wants = world.wants('widow', this.all.granted('widow'), this.day, 'caps'), did = this.all.granted('widow');
+    Object.assign(line, { tended: did.includes('post'), pale: did.includes('own') });
+    if (!w?.here) return;
+    const at = w.at, near = ([x, z], far) => Math.hypot(at[0] - x, at[2] - z) < far, high = (x, z) => v.here.town.heightAt(x, z), dark = did.includes('post') && !did.includes('own');
+    line.keeper = { figure: w.v.figure, hauls: w.job?.does === 'hauls' && w.job.there, tends: w.job?.does === 'tends' && w.job.there, dark: dark && !(w.job?.does === 'tends' && w.job.own) ? [Widow.dark[0], high(...Widow.dark) + 0.78, Widow.dark[1]] : null };
+    if (line.keeper.dark && w.job?.does === 'tends') line.keeper.dark = null;
+    const holding = line.hauls && !line.has, held = wants?.kind === 'held' && holding && this.knows('widow');
+    if (held && !w.job) {
+      w.goes(hook, 'standing easy', Holds, () => {}, { does: 'tends', quick: 1.05, faces: [Hook[0], 0, Hook[1]] });
+      line.glance = 30;
+    }
+    if (w.job?.does === 'tends' && w.job.there) {
+      if (line.down < 0.45) w.job.gone = 0;
+      else if (holding && w.job.gone > Holds - 0.3 && !w.job.done) {
+        w.job.done = true;
+        const [is] = world.left('widow', did).filter((x) => x.kind === 'held');
+        if (is) this.grants((x) => x === is, 'widow');
+      }
+      if (!holding && !line.hauler) w.job.for = 0;
+    }
+    this.alone_ = line.has && !line.hauler && !this.helps(this.hand) && this.hand.job?.does !== 'line' ? (this.alone_ ?? 0) + dt : 0;
+    if (this.alone_ > 4 && !w.job && !this.meets) {
+      this.alone_ = 0;
+      w.goes(post, 'hauling', 26, () => {}, { does: 'hauls', quick: 1.2, faces: [Posts[0][0], 0, Posts[0][1]] });
+      this.says(w, world.people.get('widow').lines.hauls);
+    }
+    if (w.job?.does === 'hauls' && w.job.there && !w.job.sign && !line.has) w.job.for = Math.min(w.job.for, w.job.gone + 0.4);
+    const player = this.player;
+    if (v.on || this.meets || w.job || flatFar(player, at) > 24 || this.clock < (this.triesAt ?? 0) || did.includes('post') || line.busy) return;
+    this.triesAt = this.clock + 26;
+    w.goes(post, 'hauling', 2.4, () => {}, { does: 'hauls', sign: true, quick: 0.9, faces: [Posts[0][0], 0, Posts[0][1]], next: () => w.goes(hook, 'standing easy', 1.6, () => {}, { does: 'late', quick: 1.25, faces: [Hook[0], 0, Hook[1]] }) });
+  }
+
+  looksAt(dt) {
+    const { voyage: v } = this;
+    if (this.turns_ && (this.turns_.for -= dt) > 0 && !v.page.state.look) v.page.state.yaw += around(this.turns_.yaw - v.page.state.yaw) * (1 - Math.exp(-dt * 3));
+    if (!v.on && this.place === 'caps' && v.ways?.thing?.hung) {
+      const to = Math.atan2(Hook[0] - this.player[0], Hook[1] - this.player[2]);
+      this.sawFor = flatFar([Hook[0], Hook[1]], this.player) < 15 && Math.abs(around(to - v.page.state.yaw)) < 0.7 ? (this.sawFor ?? 0) + dt : 0;
+      if (this.sawFor > 1.5) this.learns('zer', 'burns', 'saw');
+    }
+    for (const p of world.people.values()) {
+      const want = world.left(p.id, this.all.granted(p.id)).find((w) => w.kind === 'looks'), one = want && this.who(p.id);
+      if (!one || v.on || !this.hinted?.has(`${p.id} ${want.id}`) || !(one.far(this.player) < 9)) continue;
+      const to = this.bearing(want.shows.split(' ')[1], this.player);
+      this.looked = to !== null && Math.abs(around(to - v.page.state.yaw)) < 0.3 ? (this.looked ?? 0) + dt : 0;
+      if (this.looked > Looks) this.grants((w) => w === want, p.id);
+    }
+  }
+
+  signs(dt) {
+    if (this.meets || this.asking || this.voyage.thing?.held) return void (this.nearFor = 0);
+    const near = this.nearest(9, true), want = near && world.wants(near.id, this.all.granted(near.id), this.day, this.place), one = near?.one;
+    this.nearFor = near && near.id === this.nearTo ? (this.nearFor ?? 0) + dt : 0;
+    this.nearTo = near?.id;
+    this.signedAt ??= new Map();
+    if (this.nearFor < 3.5 || !want || one.busy() || one.taken || one.comes || this.clock - (this.signedAt.get(near.id) ?? -99) < Signs || !one.friend?.figure.inView) return;
+    this.signedAt.set(near.id, this.clock);
+    const [deed, thing] = want.shows.split(' ');
+    if (one.on || (one === this.hand && want.kind === 'sailed')) return;
+    this.does(near.id, one, { deed, with: thing, say: '', offers: [] }, { why: 'sign', want, spoken: false });
+  }
+
+  lands() {
+    if (!this.soon?.length || this.meets || this.asking || this.lines.length) return;
+    this.soon = this.soon.filter((l) => this.clock < l.till);
+    const now = this.soon.find((l) => {
+      const one = this.clock > l.from && !this.voyage.on === !l.afloat && !this.owes.has(l.id) && this.who(l.id);
+      return one && one.far(this.player) < l.within && one.friend?.figure.inView;
+    });
+    if (!now) return;
+    this.soon = this.soon.filter((l) => l !== now);
+    if (!now.afloat && !(this.sends?.till > this.clock)) this.sends = { id: now.id, till: this.clock + 25 };
+    this.asks(now.id, { why: 'happened', what: now.what });
+  }
+
+  byTheRaft() {
+    const { voyage: v, hand } = this, want = world.wants('rar', this.all.granted('rar'), this.day, 'home');
+    if (this.clock < (this.raftAt ?? 0) || v.on || this.place !== 'home' || !hand.mine || !hand.here || hand.with || hand.job || this.meets || !want || want.kind === 'company' || !v.pose || !this.knows('rar') || flatFar(v.pose.at, this.player) > 9) return;
+    this.raftAt = this.clock + 60;
+    this.walks(hand, 'raft', true, hand.spot);
   }
 
   mends() {
@@ -241,44 +424,57 @@ export class Minds {
 
   comesOver(dt, rar, near) {
     const { voyage: v, hand } = this, m = v.morning;
-    if (this.cameOver || this.knows(rar) || !near || v.on || this.place !== 'home') return;
+    if (this.cameOver || this.own.rows.some((r) => r[2] === 'met') || !near || v.on || this.place !== 'home') return;
     this.ashoreFor = this.meets || this.asking || v.thing?.held || (m && !m.done && (m.greets >= 0 || (m.met && m.met.t < 13))) || !v.page.body().stands ? Math.min(this.ashoreFor ?? 0, ComesAfter - 4) : (this.ashoreFor ?? 0) + dt;
     if (this.ashoreFor < ComesAfter) return;
     this.cameOver = true;
     hand.does('walk', { near: 1, stays: 25, to: () => this.before(), then: () => this.asks(rar, { why: 'happened', what: 'comes' }) });
   }
 
-  mastLies(together) {
-    const { hand } = this, sukir = [...this.souls.values()].find((o) => o.person.walks), met = [...world.people.values()].filter((p) => p.dislikes?.includes('carried') && this.knows(p.id));
-    if (together) this.adds(hand.person.id, 'carried', 'mast');
-    for (const p of met) this.adds(p.id, 'carried', 'mast');
-    this.grants((w) => w.kind === 'raised');
-    if (together) hand.does('walk', { near: 1, stays: 7, to: () => this.before(), then: () => this.asks(hand.person.id, { why: 'happened', what: 'mast lies' }, true) });
-    if (!sukir) return;
-    const at = [Crutch[0] + 1.5, Crutch[1] - 1.3];
-    sukir.goes(at, 'hammering', 22, () => {
-      const want = this.owes.get(sukir.person.id);
-      this.owes.delete(sukir.person.id);
-      if (sukir.far(this.player) < 16) this.asks(sukir.person.id, want ? { why: 'happened', what: 'granted', done: want } : { why: 'happened', what: 'mast lies' }, true);
-    });
-    sukir.job.faces = Crutch;
+  mastLies(mine, hand) {
+    const { kas } = this;
+    if (mine) {
+      if (hand) this.adds(hand.person.id, 'carried', 'mast');
+      this.grants((w) => w.kind === 'raised');
+    }
+    if (kas.mine && kas.here) kas.does('walk', { at: [Crutch[0] + 1.3, Crutch[1] - 1.1], near: 0.7, faces: Crutch, stays: 22, then: () => kas.far() < Hears && !this.owes.has('kas') && this.asks('kas', { why: 'happened', what: 'mast lies' }) });
+    if (mine && hand) this.look = { for: 1.8, at: hand, from: this.clock + 2.5 };
+    if (mine) this.awaits('zer', 'mast lies', 40);
   }
 
-  hung(together) {
-    if (together) this.adds(this.hand.person.id, 'hung', 'lantern');
-    this.grants((w, p) => w.kind === 'hung' && (!p.crew || together));
+  hung([one, two] = [], mine = false) {
+    const { hand } = this, his = one === hand.who || two === hand.who;
+    if (!mine) return;
+    this.learns('zer', 'second', 'saw');
+    if (his) {
+      this.adds(hand.person.id, 'hung', 'lantern');
+      this.grants((w) => w.kind === 'hung', hand.person.id);
+    }
+    this.awaits('widow', 'hung', 60);
+    if (this.widow?.here && this.widow.far(this.player) < 9.5) this.look = { for: 2, at: this.widow, from: this.clock + 4.5 };
+  }
+
+  awaits(id, what, seconds, more = {}) {
+    (this.soon ??= []).push({ id, what, till: this.clock + seconds, from: this.clock + 1, within: 9.5, ...more });
   }
 
   grants(fits, only = null) {
     for (const p of world.people.values()) {
       if (only && p.id !== only) continue;
-      const want = world.wants(p.id, this.all.granted(p.id), this.day);
-      if (!want || !fits(want, p) || !(this.knows(p.id) || want.kind === 'raised')) continue;
+      const want = world.left(p.id, this.all.granted(p.id)).find((w) => fits(w, p));
+      if (!want || !(this.knows(p.id) || want.kind === 'raised')) continue;
       this.adds(p.id, 'granted', want.id);
       this.owes.set(p.id, want.id);
-      const one = this.who(p.id);
-      if (one === this.hand) one.wearsYours();
-      else one?.wearsYours(Who[this.voyage.page.state.who].look);
+    }
+    this.wearsAll();
+  }
+
+  wearsAll() {
+    for (const p of world.people.values()) {
+      const by = this.all.of(p.id).filter((r) => r[2] === 'granted').at(-1)?.[0], one = this.who(p.id);
+      if (by === undefined || !one || one.wearsOf === by || (one instanceof Hand && !one.mine)) continue;
+      one.wearsOf = by;
+      one.wearsYours(by);
     }
   }
 
@@ -287,35 +483,48 @@ export class Minds {
   }
 
   arrives() {
-    const { voyage: v, hand, seen: s } = this, at = v.on ? null : this.place;
+    const { voyage: v, hand, seen: s } = this, at = v.on ? null : this.place, id = hand.person.id;
+    if (v.on) this.atSea = true;
     if (!at) return;
     if (s.place && s.place !== at) s.came = at;
+    if (this.atSea && (s.place !== at || this.wasOut)) {
+      const meets = { caps: 'widow', home: 'zer' }[at];
+      if (meets) this.awaits(meets, 'lands', 70);
+      if (at === 'caps') this.sends = { id: meets, till: this.clock + 120 };
+    }
+    this.atSea = this.wasOut = false;
     s.place = at;
-    if (s.came !== at || hand.on || hand.home !== at || !hand.here) return;
+    if (s.came !== at || hand.on || hand.home !== at || !hand.here || !hand.mine) return;
     s.came = null;
     if (this.goal === at) this.goal = null;
     if (!hand.comes) return;
-    this.adds(hand.person.id, 'sailed', at);
-    this.grants((w, p) => w.kind === 'taken' && w.place === at && p.crew);
+    const from = this.all.of(id).filter((r) => r[2] === 'sailed').at(-1)?.[3];
+    this.adds(id, 'sailed', at);
+    if (at === 'caps' && world.wants(id, this.all.granted(id), this.day, at)?.kind === 'hung') this.leads = this.clock + 6;
+    this.grants((w) => w.kind === 'taken' && w.place === at, id);
+    if (at === 'home' && from === 'caps') this.grants((w) => w.kind === 'back');
   }
 
   sits(dt) {
-    const { voyage: v } = this, down = !v.on && (!!v.page.state.sat || Rest$.Seated(v.page.body().own.pose)), one = down && this.nearest(3.6);
-    this.sat = one ? this.sat + dt : 0;
+    const { voyage: v } = this, down = !v.on && (!!v.page.state.sat || Rest$.Seated(v.page.body().own.pose)), one = down && this.nearest(3.8, true);
+    this.sat = one && one.id === this.satBy ? this.sat + dt : 0;
+    this.satBy = one?.id;
     if (!one || this.sat < SitsFor || this.satFor.has(one.id)) return;
     this.satFor.add(one.id);
+    if (!this.knows(one.id)) this.adds(one.id, 'met', '');
     this.adds(one.id, 'sat', '');
     this.grants((w) => w.kind === 'company', one.id);
   }
 
   seaThing() {
     const { voyage: v, seen: s } = this, o = v.drift.of(v.me), k = o?.is === 2 ? o.k : null;
-    if (k !== null && s.k !== k && this.hand.on && v.on === 'raft') this.asks(this.hand.person.id, { why: 'happened', what: 'has sea thing', thing: nameOf(k) });
+    if (k !== null && s.k !== k && this.hand.on && v.on === 'raft') this.hand.mine && this.asks(this.hand.person.id, { why: 'happened', what: 'has sea thing', thing: nameOf(k) });
     s.k = k;
   }
 
   aboard(dt) {
     const { voyage: v, hand } = this, id = hand.person.id;
+    if (v.dockFar > 60 && !v.tied) this.wasOut = true, this.grants((w) => w.kind === 'sailed', id);
     this.bare = !v.tied && !v.works && !v.morning?.rows && (v.bare || v.sailDown) && !hand.rows && !hand.job && v.dockFar > 12 ? (this.bare ?? 0) + dt : 0;
     for (const { key, town } of world.places.values()) {
       const to = portOf(town)?.head, far = to && Math.hypot(v.row[0] - to[0], v.row[2] - to[1]);
@@ -326,9 +535,24 @@ export class Minds {
         this.asks(id, { why: 'happened', what: 'nears', thing: key });
       }
     }
+    this.nearsLand();
     if (this.bare > 5) {
       this.bare = -20;
       this.asks(id, { why: 'happened', what: 'no sail' });
+    }
+  }
+
+  nearsLand() {
+    const { voyage: v, hand } = this;
+    for (const { key, town } of world.places.values()) {
+      const head = town && world.sails(key) && key !== 'cay' ? v.headOf(town) : null, far = head && Math.hypot(v.row[0] - head[0], v.row[2] - head[1]);
+      if (!head) continue;
+      if (far > 120) (this.outside ??= new Set()).add(key);
+      else if (far < LandsWithin && this.outside?.delete(key) && !hand.hasHer && !v.sailDown && !v.bare && v.here && this.place === key) {
+        v.hauls(true);
+        hand.does('row', { to: key });
+        this.says(hand, hand.person.lines.sailDown);
+      }
     }
   }
 
@@ -338,28 +562,35 @@ export class Minds {
     this.asks(this.hand.person.id, { why: 'idle' });
   }
 
-  happens(what, more = {}) {
-    const { voyage: v, hand } = this, id = hand.person.id;
+  happens(id, what, more = {}) {
+    const { voyage: v } = this, hand = this.who(id);
     if (what === 'left') return this.adds(id, 'left', hand.home);
-    if (what === 'pulled') this.adds(id, 'pulled', 'sea');
+    if (what === 'pulled') {
+      if (this.clock < (this.pulledAt ?? -99) + 25) return;
+      this.pulledAt = this.clock;
+      this.adds(id, 'pulled', 'sea');
+    }
     if (what === 'given') return this.given(id, nameOf(more.k));
     if (what === 'there') return;
-    if (what === 'aboard') Object.assign(this, { idleAt: this.clock });
+    if (what === 'aboard') {
+      this.idleAt = this.clock;
+      if (this.place === 'home' && this.knows('niloth')) this.awaits('niloth', 'goes', 40, { afloat: true, within: 14 });
+    }
     this.asks(id, { why: 'happened', what }, what === 'pulled');
     v.told_ = -9;
   }
 
   get people() {
-    return this.hand ? [this.hand, ...this.souls.values()] : [];
+    return [...this.hands, ...[...this.souls.values()].filter((o) => o.here)];
   }
 
-  nearest(within = Near) {
+  nearest(within = Near, any = false) {
     const { voyage: v } = this, at = this.player, { yaw } = v.page.state, all = [];
     for (const one of this.people) {
-      const spot = one.at ?? one.spot, far = one === this.hand ? one.far() : one.far(at);
-      if (!spot || !(far < within) || Math.abs(spot[1] - at[1]) > 1.2 || (one === this.hand && (!one.friend?.at || !this.alone))) continue;
+      const spot = one.at ?? one.spot, far = one.far(at);
+      if (!spot || !(far < within) || Math.abs(spot[1] - at[1]) > 1.2 || !one.friend?.figure || (one instanceof Hand && !one.friend.at)) continue;
       const off = Math.abs(around(Math.atan2(spot[0] - at[0], spot[2] - at[2]) - yaw));
-      if (off < (far < 1.2 ? 1.3 : 0.85)) all.push({ one, id: one.person.id, far: far + off });
+      if (any || off < (far < 1.2 ? 1.3 : 0.85)) all.push({ one, id: one.person.id, far: far + (any ? 0 : off * 2.5 + (one.comes ? Beside_ : 0)) });
     }
     return all.sort((a, b) => a.far - b.far)[0] ?? null;
   }
@@ -372,16 +603,28 @@ export class Minds {
   open() {
     const { voyage: v } = this, m = v.morning;
     if (this.meets || this.asking?.spoken || v.on === 'sea' || v.climb || v.works || v.pulls || v.thing?.held || v.thing?.hauls || v.page.state.wakes || (m && !v.on && (m.greets >= 0 || (m.met && !m.done && m.met.t < 7)))) return null;
-    const near = this.nearest() ?? (v.on || this.goesTo ? null : (this.pointedOut() ?? this.farther()));
+    const near = this.preferred() ?? (v.on || this.goesTo ? null : (this.farther() ?? this.pointedOut()));
     if (near && !v.on && (v.page.body().swims || this.player[1] < -0.8 || (!near.out && this.walled(near.one)))) return null;
-    return near && !this.owes.has(near.id) && !(near.one.job && near.one !== this.hand && !near.one.job.there) ? near : null;
+    return near && !this.owes.has(near.id) ? near : null;
+  }
+
+  aside(one) {
+    const spot = one.at ?? one.spot, at = this.player;
+    return Math.abs(around(Math.atan2(spot[0] - at[0], spot[2] - at[2]) - this.voyage.page.state.yaw));
+  }
+
+  preferred() {
+    const close = this.nearest();
+    if (!close?.one.comes || this.voyage.on || this.aside(close.one) < 0.25) return close;
+    const other = this.farther();
+    return other && this.aside(other.one) < 0.3 ? other : close;
   }
 
   farther() {
     const at = this.player, { yaw } = this.voyage.page.state, all = [];
     for (const one of this.people) {
-      const spot = one.at ?? one.spot, far = one === this.hand ? one.far() : one.far(at);
-      if (!spot || !(far < Seen) || (one === this.hand && (!one.friend?.at || !this.alone || one.comes || one.job)) || !one.friend.figure.inView) continue;
+      const spot = one.at ?? one.spot, far = one.far(at), hand = one instanceof Hand;
+      if (!spot || !(far < Seen) || (hand && (!one.friend?.at || one.comes || one.job)) || !one.friend?.figure.inView) continue;
       const off = Math.abs(around(Math.atan2(spot[0] - at[0], spot[2] - at[2]) - yaw));
       if (off < 0.5 && !this.walled(one)) all.push({ one, id: one.person.id, away: true, far: far + off * 6 });
     }
@@ -390,7 +633,7 @@ export class Minds {
 
   pointedOut() {
     const { sends: sent } = this, one = sent && this.clock < sent.till && this.who(sent.id), spot = one && (one.at ?? one.spot);
-    if (!spot || (one === this.hand && !one.friend?.at) || (one !== this.hand && !one.here)) return null;
+    if (!spot || !one.friend?.figure || !(one.far(this.player) < 200)) return null;
     return { one, id: sent.id, away: true, out: true, far: flatFar(spot, this.player) };
   }
 
@@ -417,7 +660,8 @@ export class Minds {
   }
 
   turnsTo(dt) {
-    const { look: l, voyage: v } = this, spot = l && this.hand.spot;
+    const { look: l, voyage: v } = this, of = l && (l.at ?? this.hand), spot = of && (of.spot ?? of.at);
+    if (l && this.clock < (l.from ?? 0)) return;
     if (!l || (l.for -= dt) < 0 || v.page.state.look || !spot) return void (this.look = null);
     v.facesBy(spot[0], spot[2], 4);
     v.page.state.pitch += (-0.12 - v.page.state.pitch) * (1 - Math.exp(-dt * 3));
@@ -432,8 +676,7 @@ export class Minds {
   }
 
   head(one) {
-    const f = one === this.hand ? one.friend?.figure : one.v.figure;
-    return f?.head ?? null;
+    return one.friend?.figure.head ?? null;
   }
 
   draws() {
@@ -468,7 +711,7 @@ export class Minds {
     const { voyage: v } = this;
     if (this.meets || v.on === 'sea') return false;
     for (const near of [this.nearest(), v.on ? null : this.farther()]) {
-      const f = near && (near.one === this.hand ? near.one.friend.figure : near.one.v.figure), [a, b] = f?.head ? [v.shownAt([f.head[0], f.head[1] + 0.25, f.head[2]]), v.shownAt(f.at)] : [];
+      const f = near?.one.friend.figure, [a, b] = f?.head ? [v.shownAt([f.head[0], f.head[1] + 0.25, f.head[2]]), v.shownAt(f.at)] : [];
       if (!a || !(b[1] - a[1] > 8) || Math.abs(x - a[0]) > Math.max(26, (b[1] - a[1]) * 0.24) || y < a[1] - 14 || y > b[1] + 12) continue;
       near.away ? (this.goesTo = { id: near.id, for: Walks }) : this.begins(near.id);
       return true;
@@ -486,7 +729,8 @@ export class Minds {
     const fresh = !this.knows(id);
     if (this.sends?.id === id) this.sends = null;
     this.meets = { id, talk: [], topics: [], at: this.clock, still: this.clock };
-    if (id === this.hand?.person.id && this.hand.job?.does === 'walk') this.hand.job = null;
+    const one = this.who(id);
+    if (one?.mine !== false && one?.job && (!(one instanceof Hand) || one.job.does === 'walk')) one.job = null;
     if (fresh) this.adds(id, 'met', '');
     this.asks(id, { why: 'spoken', fresh }, true);
   }
@@ -501,7 +745,7 @@ export class Minds {
   meeting() {
     const m = this.meets;
     if (!m) return;
-    const one = this.who(m.id), far = one === this.hand ? one.far() : one.far(this.player);
+    const one = this.who(m.id), far = one.far(this.player);
     if (this.beside.writing || this.asking?.id === m.id) m.still = this.clock;
     const spot = one.at ?? one.spot, { state } = this.voyage.page;
     if (spot && this.clock - m.at < 1.4 && !this.voyage.ownWay && !state.look) this.regards(one, spot);
@@ -555,6 +799,16 @@ export class Minds {
   playerDoes(id, { do: does, with: thing }) {
     const { voyage: v } = this, asked = (what, more = {}) => this.asks(id, { why: 'happened', what, ...more }, true);
     if (does === 'give' && this.held) return this.given(id, this.held);
+    if (does === 'tell') {
+      this.adds(id, 'told', thing);
+      this.grants((w) => w.id === world.words.get(thing).grants, id);
+      this.owes.delete(id);
+      return asked('told', { thing });
+    }
+    if (does === 'look') {
+      this.turns_ = { yaw: this.bearing(thing, this.player), for: 4 };
+      return asked('looks', { thing });
+    }
     if (does === 'come') return v.page.state.waves++, asked('asked come');
     if (does === 'stay') return asked('asked stay');
     if (does === 'row') return asked(thing === 'back' ? 'asked back' : 'asked steer');
@@ -566,6 +820,11 @@ export class Minds {
       const f = v.ways?.thing;
       if (f?.stones && !f.has) Object.assign(f, { walking: 28, walksFor: 'takesPipe' });
       return asked('asked fire');
+    }
+    if (does === 'haul' && id === 'widow') {
+      const l = v.ways?.thing;
+      if (l) Object.assign(l, { forHer: 60, walking: 28, walksFor: 'hauls_' });
+      return asked('asked line');
     }
     if (does === 'haul') {
       const l = v.ways?.thing;
@@ -614,7 +873,7 @@ export class Minds {
     if (stood) return [stood[0], stood[2]];
     if (town) return town === v.key && !v.on ? null : at(town === 'the-cay' ? c.told.slice(10, 12) : v.headOf(town));
     if (thing === 'mast') return v.mast ? v.mast.ends[0] : null;
-    if (thing === 'line') return Hook;
+    if (thing === 'line' || thing === 'amber') return Hook;
     if (thing === 'lantern') return Heap;
     if (thing === 'fire') return Fire;
     if (thing === 'raft') return this.atTheLanding ? Ways[this.place].at(-1) : [v.pose.at[0], v.pose.at[2]];
@@ -630,19 +889,19 @@ export class Minds {
   }
 
   moment(id, p) {
-    const { voyage: v, hand } = this, one = this.who(id), mine = one === hand, afloat = mine && !!hand.on, { place } = this, spot = one.at ?? one.spot ?? this.player, near = [], put = (t, at, far) => at && flatFar(at, spot) < far && near.push(t);
+    const { voyage: v, hand } = this, one = this.who(id), mine = one instanceof Hand, afloat = mine && !!one.on, { place } = this, spot = one.at ?? one.spot ?? this.player, near = [], put = (t, at, far) => at && flatFar(at, spot) < far && near.push(t);
     if (!afloat && place === 'home') put('mast', v.mast?.ends[0], 60), put('dock', this.spotOf('dock'), 90);
-    if (!afloat && place === 'caps' && v.ways?.thing) put('line', Hook, 150);
+    if (!afloat && place === 'caps' && v.ways?.thing) put('line', Hook, 150), put('amber', Hook, 150), put('lantern', Heap, 150);
     if (!afloat && place === 'mountain' && v.ways?.thing) put('fire', Fire, 90);
     if (v.pose) put('raft', [v.pose.at[0], v.pose.at[2]], 60);
     near.push('sea');
     if (!mine) near.push('seat');
-    for (const other of [hand, ...this.souls.values()]) if (other !== one && !afloat) put(other.person.id, other.at ?? other.spot, 90);
+    for (const other of this.people) if (other !== one && !afloat) put(other.person.id, other.at ?? other.spot, 90);
     const t = v.page.state.t, seated = v.page.state.sat || Rest$.Seated(v.page.body().own.pose), count = this.counts.get(id) ?? 0, places = [...world.places.keys()].filter((k) => world.sails(k) && k !== place && (k !== 'cay' || place === 'home'));
     this.counts.set(id, count + 1);
     return {
-      who: id, me: v.page.state.who, place, afloat, seen: afloat ? [...new Set([...(place === 'home' ? [] : ['home']), ...places])] : places, near, held: this.held, holds: mine && v.drift.of(hand.me)?.is === 2 ? nameOf(v.drift.of(hand.me).k) : null, sits: mine ? hand.sits : ['sit', 'floor'].includes(one.v.kind), comes: mine && hand.comes, steers: this.steers, busy: one.busy(), together: !!seated, sail: v.bare ? 'none' : v.sailDown ? 'down' : 'up',
-      hour: v.morning?.light ? 'morning' : t < 0.35 ? 'day' : t < 1.2 ? 'evening' : 'night', rows: this.all.of(id), worn: this.all.worn[id] ?? 0, day: this.day, count, talk: this.meets?.id === id ? this.meets.talk.slice(-8) : [], topics: this.meets?.topics ?? [], hinted: !!this.hinted?.has(id), quiet: this.clock - this.saidAt > 55, laid: v.mast?.laid.length ?? 0, lit: (place === 'caps' && v.ways?.thing?.hung.length) || 0, to: afloat ? this.heads() : null, ...p,
+      who: id, me: v.page.state.who, place, afloat, seen: afloat ? [...new Set([...(place === 'home' ? [] : ['home']), ...places])] : places, near, held: this.held, holds: mine && v.drift.of(one.me)?.is === 2 ? nameOf(v.drift.of(one.me).k) : null, sits: mine ? one.sits : ['sit', 'floor'].includes(one.v.kind), comes: mine && one.comes, taken: mine && one.taken, steers: mine && one.steers, busy: one.busy(), together: !!seated, sail: v.bare ? 'none' : v.sailDown ? 'down' : 'up',
+      hour: v.morning?.light ? 'morning' : t < 0.35 ? 'day' : t < 1.2 ? 'evening' : 'night', rows: this.all.of(id), worn: this.all.worn[id] ?? 0, day: this.day, count, talk: this.meets?.id === id ? this.meets.talk.slice(-8) : [], topics: this.meets?.topics ?? [], hinted: !!this.hinted?.has(`${id} ${world.wants(id, this.all.granted(id), this.day, place, afloat)?.id}`), quiet: this.clock - this.saidAt > 40, knows: this.all.words(), done: [...world.people.keys()].flatMap((k) => this.all.granted(k).map((g) => `${k} ${g}`)), friends: this.friendsNear(20).length, met: [...world.people.keys()].filter((k) => this.knows(k)), yours: !!v.works, said: this.lately.get(id) ?? [], behind: afloat && v.dockFar < 60 && this.friendsNear(90).some((f) => !f.said.on), laid: v.mast?.laid.length ?? 0, lit: (place === 'caps' && v.ways?.thing?.hung?.length) || (this.all.words().includes('second') ? 1 : 0), to: afloat ? this.heads() : null, ...p,
     };
   }
 
@@ -651,12 +910,12 @@ export class Minds {
       if (first && !(this.next?.first && !this.meets)) this.next = { id, p, first };
       return;
     }
-    const spoken = this.meets?.id === id && (Asks.test(p.what ?? '') || ['points', 'sits', 'granted'].includes(p.what)), told = this.moment(id, { spoken, ...p }), m = sound(told, world, Date.now()), own = this.who(id);
+    const spoken = this.meets?.id === id && (Asks.test(p.what ?? '') || ['points', 'sits', 'granted', 'told', 'looks'].includes(p.what)), told = this.moment(id, { spoken, ...p }), m = sound(told, world, Date.now()), own = this.who(id);
     if (!m || !own) return this.beside.waits(false);
     const asking = (this.asking = { id, at: this.clock, spoken: m.spoken }), tier = tierOf({ base: own.person.tier, spoken: m.spoken, aboard: m.comes || m.afloat });
     let answer = null;
     if (this.line?.minds && thinksNow(tier, { why: m.why, spoken: m.spoken, alone: document.hidden })) {
-      own.over?.(own === this.hand ? own.friend : 'shading the eyes, standing', 'shading the eyes, standing');
+      own.acts?.('shading the eyes, standing');
       const said = await this.line.thinks(told, m.why === 'idle' ? 6000 : Within);
       answer = said && passes(said, { ...m, deals: undefined }, world);
       if (answer?.why) answer = null;
@@ -671,41 +930,68 @@ export class Minds {
   }
 
   does(id, own, a, m) {
-    const { voyage: v } = this, mine = own === this.hand, h = this.hand, spot = own.at ?? own.spot, spoken = this.meets?.id === id;
+    const mine = own instanceof Hand, spot = own.at ?? own.spot, spoken = this.meets?.id === id && m.why !== 'sign', bodily = ['haul', 'come', 'stay', 'sit', 'row', 'wait'].includes(a.deed);
     if (!Deeds.includes(a.deed) || !spot) return;
     if (m.why === 'words' && a.deed === 'walk' && a.with === 'away') this.adds(id, 'rude', '');
-    if (a.deed === 'point' || a.deed === 'look') {
-      const yaw = a.with === 'you' ? own.toward(this.player) : this.bearing(a.with, spot);
-      if (yaw !== null) a.deed === 'point' ? own.pointsAt(yaw) : own.looksAlong(yaw);
-    }
+    const turns = a.deed === 'point' || a.deed === 'look', yaw = !turns ? null : a.with === 'you' ? own.toward(this.player) : this.bearing(a.with, spot), learns = a.learns ?? (m.why === 'said' && a.say && world.people.get(id).topics[m.chose?.with]?.learns);
+    if (mine && !own.mine && !own.taken && (bodily || a.deed === 'walk')) own.keeps(own.term + 1, 0);
+    if (mine && !own.mine) (bodily || (turns && a.with !== 'you')) && this.keeping.begs(id, a.deed, a.with);
+    else if (yaw !== null) a.deed === 'point' ? own.pointsAt(yaw) : own.looksAlong(yaw);
+    if (m.why !== 'sign' && (a.say || (turns && a.with !== 'you'))) this.keeping.says(id, a.deed, a.with, yaw ?? 0, a.say);
+    if (learns) this.learns(id, learns);
     if (mine && a.deed === 'point' && m.why === 'words' && (m.comes || m.afloat) && world.sails(a.with) && a.with !== this.place) this.goesFor(a.with);
     const want = m.want && world.wantOf(id, m.want.id);
-    if (want && ['point', 'look', 'walk'].includes(a.deed) && a.with === want.shows.split(' ')[1]) (this.hinted ??= new Set()).add(id);
+    if (want && ['point', 'look', 'walk'].includes(a.deed) && a.with === want.shows.split(' ')[1]) (this.hinted ??= new Set()).add(`${id} ${want.id}`);
     if (world.people.has(a.with)) this.sends = { id: a.with, till: this.clock + 90 };
     if (a.deed === 'take') this.takes(id, own, m.held);
-    if (a.deed === 'give' && mine) v.drift.throws(h.me, v.row[0], v.row[2], v.me);
-    if (a.deed === 'walk' && !(spoken && mine && a.with !== 'away')) this.walks(own, a.with, mine, spot);
-    if (mine) {
-      if (a.deed === 'haul') h.does(a.with);
-      if (a.deed === 'come') Object.assign(h, { comes: true, sits: false });
-      if (a.deed === 'stay') Object.assign(h, { comes: false, sits: true });
-      if (a.deed === 'sit') h.sit();
-      if (a.deed === 'row') h.does(a.with === 'oar' ? 'steer' : 'row', { to: this.heads() });
-      if (a.deed === 'wait' && m.what === 'asked back') h.sit();
-    }
-    if (mine && m.what === 'granted' && world.wants(id, this.all.granted(id), this.day)?.kind === 'hung' && this.place === 'caps') this.leads = this.clock + 4;
+    if (a.deed === 'give' && mine) this.voyage.drift.throws(own.me, this.voyage.row[0], this.voyage.row[2], this.voyage.me);
+    if (a.deed === 'walk' && !(spoken && mine && a.with !== 'away') && own.mine !== false) this.walks(own, a.with, mine, spot);
+    if (mine && own.mine && bodily) this.moves(own, a.deed, a.with, m.what);
     if (a.say) this.speaks(id, own, a.say, spoken);
     if (!spoken) return;
     this.meets.still = this.clock;
-    if (a.deed === 'walk' && a.with === 'away') return this.ends();
-    if (m.why === 'given' || m.spoken) this.beside.shows(a.offers.map((o) => ({ ...o, say: o.say || defaultLabel(o) })));
+    if ((a.deed === 'walk' && a.with === 'away') || ['asked mast', 'asked line', 'asked fire'].includes(m.what)) return this.ends();
+    if (m.why === 'given' || m.spoken) this.beside.shows(a.offers.map((o) => ({ ...o, say: o.say || defaultLabel(o) })), own.person.name.replace(/^the /, 'The '));
     else this.beside.waits(false);
   }
 
+  moves(h, deed, thing, what = '') {
+    if (deed === 'haul') h.does(thing);
+    if (deed === 'come') Object.assign(h, { comes: true, sits: false });
+    if (deed === 'stay') Object.assign(h, { comes: false, sits: true });
+    if (deed === 'sit') h.sit();
+    if (deed === 'row') h.does(thing === 'oar' ? 'steer' : 'row', { to: this.heads() });
+    if (deed === 'wait' && what === 'asked back') h.sit();
+  }
+
+  isAsked({ id, deed, with: thing }) {
+    const h = this.hands.find((o) => o.person.id === id);
+    if (!h?.mine) return;
+    if (['point', 'look'].includes(deed) && (world.knows(thing) || world.people.has(thing))) {
+      const yaw = this.bearing(thing, h.spot ?? this.player);
+      if (yaw !== null) deed === 'point' ? h.pointsAt(yaw) : h.looksAlong(yaw);
+      if (deed === 'point' && world.sails(thing) && h.on) this.goesFor(thing);
+    } else if ((deed === 'haul' && ['mast', 'line', 'fire'].includes(thing) && !h.on) || (deed === 'row' && h.on) || deed === 'sit' || deed === 'wait') this.moves(h, deed, thing);
+  }
+
+  hearsSaid(me, { id, deed, with: thing, yaw, say }) {
+    const one = this.who(id);
+    if (!one || (!(one instanceof Hand) && !one.here) || !(one.far(this.player) < 40)) return;
+    if (!(one instanceof Hand) && thing !== 'you') deed === 'point' ? one.pointsAt(yaw) : deed === 'look' && one.looksAlong(yaw);
+    if (say && !(this.meets && this.meets.id !== id) && one.far(this.player) < Overhears && fits(say) && !/[<>]/.test(say)) this.speaks(id, one, say, false, true);
+  }
+
+  says(one, list) {
+    const id = one.person.id, line = [list].flat().find((l) => !(this.lately.get(id) ?? []).includes(l));
+    if (!line) return;
+    this.keeping.says(id, 'say', '', 0, line);
+    this.speaks(id, one, line, false);
+  }
+
   takes(id, own, thing) {
-    const { voyage: v } = this, mine = own === this.hand, who = mine && v.drift.of(own.me) ? own.me : v.me;
+    const { voyage: v } = this, mine = own instanceof Hand, who = mine && v.drift.of(own.me) ? own.me : v.me;
     if (who === v.me) v.drift.gives(v.me);
-    else own.keeps = this.clock + 9;
+    else own.keeps_ = this.clock + 9;
     this.adds(id, 'gave', thing);
     this.grants((w) => w.kind === 'sea' && w.thing === thing, id);
     if (this.owes.get(id)) this.owes.delete(id);
@@ -715,10 +1001,9 @@ export class Minds {
   walks(own, thing, mine, spot) {
     const away = thing === 'away', to = away ? [spot[0] - Math.sin(own.toward(this.player)) * 7, spot[2] - Math.cos(own.toward(this.player)) * 7] : this.spotOf(thing);
     if (!to) return;
-    if (mine && ['raft', 'line'].includes(thing)) this.sends = { id: own.person.id, till: this.clock + 75 };
+    if (mine && thing === 'raft') this.sends = { id: own.person.id, till: this.clock + 75 };
     if (mine) return own.does('walk', { at: to, near: away ? 0.6 : 1.4, faces: away ? null : to, stays: away ? 20 : thing === 'raft' ? 60 : thing === 'line' ? 75 : 12, looks: thing === 'raft' ? this.seaward() : null });
-    if (own.person.walks) own.goes(to, 'hands on the hips, standing', 6);
-    else own.looksAlong(own.toward(this.player) + Math.PI * 0.8, 9);
+    own.looksAlong(own.toward(this.player) + Math.PI * 0.8, 9);
   }
 
   seaward() {
@@ -734,21 +1019,22 @@ export class Minds {
   }
 
   unseenSays() {
-    const { id, own, text, till } = this.unseen;
+    const { id, own, text, till, echo } = this.unseen;
     if (this.clock > till) this.unseen = null;
-    else this.speaks(id, own, text, false);
+    else this.speaks(id, own, text, false, echo);
   }
 
-  speaks(id, own, text, spoken) {
-    const now = this.clock, far = own === this.hand ? own.far() : own.far(this.player), seen = far < Hears;
-    if (!spoken && now - this.saidAt < 6 && this.lines.length) return;
-    if (!spoken && !own.friend?.figure.inView) return void (this.unseen = { id, own, text, till: this.unseen?.text === text ? this.unseen.till : now + 14 });
+  speaks(id, own, text, spoken, echo = false) {
+    const now = this.clock, far = own.far(this.player), seen = far < Hears, hand = own instanceof Hand, waits = hand && own.on && !spoken && !echo && text !== own.person.lines.pulls && now - this.saidAt < SeaRests;
+    if (!spoken && !echo && now - this.saidAt < 6 && this.lines.length) return;
+    if (waits || (!spoken && !own.friend?.figure.inView)) return void (this.unseen = { id, own, text, echo, till: this.unseen?.text === text ? this.unseen.till : now + (waits ? SeaRests : 14) });
     this.unseen = null;
     this.saidAt = now;
+    this.lately.set(id, [...(this.lately.get(id) ?? []), text].slice(-12));
     if (this.meets?.id === id) this.meets.talk.push([1, text]);
     const v = own.friend, talk = window.townTalk?.now, lasts = 1.8 + text.length * 0.07, stays = this.meets?.id === id ? 14 : 7;
     own.speaksFor = lasts;
-    if (own === this.hand && v) this.hand.over(v, this.hand.sits || this.hand.on ? 'nodding, standing' : 'talking, standing');
+    if (hand && own.mine) own.acts(own.sits || own.on ? 'nodding, standing' : 'talking, standing');
     if (!v || far > 16) return;
     if (talk && v.figure.head) talk.freely(v, text, 0.05, own.person.name, seen, stays);
     if (seen) this.lines = [{ one: own, text, till: now + Math.max(lasts, stays), plain: !talk }];
@@ -756,6 +1042,6 @@ export class Minds {
 
   gone() {
     this.beside.ends();
-    this.hand?.isGone();
+    for (const h of this.hands) h.isGone();
   }
 }

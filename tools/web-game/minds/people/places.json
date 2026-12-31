@@ -1,0 +1,274 @@
+{
+  "note": "One entry a place. A new place is a new entry; nobody's mind is changed for it.",
+  "open": {
+    "cay": {
+      "name": "the little island",
+      "page": "the-cay",
+      "shape": "One low hump of sand with palms on it.",
+      "way": "Out from home with the wind astern when one points at it. The shortest way there is.",
+      "lives": [],
+      "things": {
+        "raft": {
+          "what": "the raft, on the sand",
+          "does": [
+            "take",
+            "come",
+            "sit",
+            "wait",
+            "sail",
+            "haul",
+            "look"
+          ]
+        },
+        "horizon": {
+          "what": "a smoke on the horizon, which is home",
+          "does": [
+            "look",
+            "point"
+          ]
+        }
+      }
+    },
+    "home": {
+      "name": "home",
+      "page": "home-village",
+      "shape": "A hill with a dock at its foot and a smoke over it.",
+      "way": "From the little island and from the caps the wind blows for it.",
+      "lives": [
+        "zer",
+        "loth",
+        "rar",
+        "kas",
+        "niloth"
+      ],
+      "things": {
+        "raft": {
+          "what": "the raft at the dock",
+          "does": [
+            "take",
+            "come",
+            "sit",
+            "wait",
+            "sail",
+            "haul",
+            "look"
+          ]
+        },
+        "long-mast": {
+          "what": "the long mast above the beach",
+          "does": [
+            "walk",
+            "take",
+            "carry",
+            "sit",
+            "look",
+            "wait"
+          ]
+        },
+        "crutches": {
+          "what": "the two crutches by the dock",
+          "does": [
+            "walk",
+            "wait",
+            "look"
+          ]
+        },
+        "dock-end": {
+          "what": "the last plank of the dock",
+          "does": [
+            "walk",
+            "sit",
+            "wait"
+          ]
+        },
+        "beach": {
+          "what": "the beach and its shallow water",
+          "does": [
+            "walk",
+            "sit",
+            "wait"
+          ]
+        },
+        "fire": {
+          "what": "the fire with its four logs",
+          "does": [
+            "walk",
+            "sit",
+            "wait",
+            "look"
+          ]
+        },
+        "horizon": {
+          "what": "the sea, and the caps far out on it",
+          "does": [
+            "look",
+            "point"
+          ]
+        }
+      }
+    },
+    "near": {
+      "name": "the salt village",
+      "page": "near-village",
+      "shape": "A low green isle, seen late.",
+      "way": "A day and a night from home. One sets out for it and is there.",
+      "lives": [],
+      "things": {
+        "beach": {
+          "what": "the landing, between two lamps",
+          "does": [
+            "walk",
+            "sit",
+            "wait"
+          ]
+        },
+        "horizon": {
+          "what": "the way home",
+          "does": [
+            "look",
+            "point"
+          ]
+        }
+      }
+    },
+    "caps": {
+      "name": "the caps",
+      "page": "cap-landing",
+      "shape": "Broad red caps on stems, and at dusk a glow beneath them.",
+      "way": "From home the wind blows for them when one points that way. A short sail.",
+      "lives": [
+        "pilot",
+        "widow",
+        "crab-woman"
+      ],
+      "things": {
+        "raft": {
+          "what": "the raft at the pier",
+          "does": [
+            "take",
+            "come",
+            "sit",
+            "wait",
+            "sail",
+            "haul",
+            "look"
+          ]
+        },
+        "lanterns": {
+          "what": "a table with dark lanterns up the street",
+          "does": [
+            "take",
+            "look",
+            "walk"
+          ]
+        },
+        "lamp-line": {
+          "what": "the line for lanterns over the shore, with its post",
+          "does": [
+            "haul",
+            "hang",
+            "look",
+            "wait"
+          ]
+        },
+        "old-lantern": {
+          "what": "the old amber lantern that has always hung on the line",
+          "does": [
+            "look"
+          ]
+        },
+        "pier": {
+          "what": "the pier",
+          "does": [
+            "walk",
+            "sit",
+            "wait"
+          ]
+        },
+        "horizon": {
+          "what": "the sea, and home's hill far out on it",
+          "does": [
+            "look",
+            "point"
+          ]
+        }
+      }
+    },
+    "sea": {
+      "name": "the sea between",
+      "page": null,
+      "shape": "Nothing but water, and what one left growing small.",
+      "way": "One is on it as soon as the raft has left.",
+      "lives": [],
+      "things": {
+        "oar": {
+          "what": "the steering oar",
+          "does": [
+            "take",
+            "look"
+          ]
+        },
+        "oars": {
+          "what": "the two rowing oars, for when the sail is down",
+          "does": [
+            "row",
+            "take",
+            "look"
+          ]
+        },
+        "sail": {
+          "what": "the sail, which comes down at the mast",
+          "does": [
+            "haul",
+            "take",
+            "look"
+          ]
+        },
+        "mast": {
+          "what": "the mast, and the dry place beside it",
+          "does": [
+            "sit",
+            "wait",
+            "look"
+          ]
+        },
+        "sky-behind": {
+          "what": "the sky behind",
+          "does": [
+            "look",
+            "point"
+          ]
+        },
+        "driftwood": {
+          "what": "what floats ahead: wood, a coconut",
+          "does": [
+            "haul",
+            "look",
+            "point"
+          ]
+        },
+        "horizon": {
+          "what": "the island ahead",
+          "does": [
+            "look",
+            "point"
+          ]
+        }
+      }
+    }
+  },
+  "far": {
+    "castle-island": {
+      "name": "the castle",
+      "say": "They say there is a castle out there, on an island. Nobody here has been."
+    },
+    "river": {
+      "name": "the river",
+      "say": "They say a river comes out into the sea somewhere, so there must be a great deal of land."
+    },
+    "cloud-city": {
+      "name": "the place over the clouds",
+      "say": "Somebody's uncle said there are people who live above the clouds. He also said other things."
+    }
+  }
+}

@@ -1,11 +1,12 @@
-// What a mind may know: the places (places.json, one entry each: how it looks from the sea, the way there, what can be done there, who lives there), the people (standins.json until 652's are joined) and the storyteller's days (story.json), checked against one another once and asked for by name. A new place is an entry in the list and nothing more. No browser, no server.
-export const Works = { mast: 'raised', line: 'hung', fire: 'blown' }, Kinds = ['taken', 'raised', 'hung', 'company', 'sea'], SeaThings = ['coconut', 'driftwood'], Most = 12;
-export const Called = { you: 'the player', mast: 'the long mast', line: 'the lantern line', lantern: 'a lantern', fire: 'the small furnace', glass: 'a float of glass', coconut: 'a coconut', driftwood: 'a piece of driftwood', raft: 'the raft', oar: 'the steering oar', oars: 'the oars', dock: 'the dock', sea: 'the sea', seat: 'the place beside them', away: 'away from the player', here: 'here' };
+// What a mind may know: the places (places.json, one entry each: how it looks from the sea, the way there, what can be done there, who lives there), the people (people.json: wants, signs, lines and what one may ask them; who they are stands in people/), the words one player can carry from one of them to another, and the storyteller's days (story.json), checked against one another once and asked for by name. A new place is an entry in the list and nothing more. No browser, no server.
+export const Works = { mast: 'raised', line: 'hung', fire: 'blown' }, Kinds = ['taken', 'sailed', 'back', 'raised', 'hung', 'held', 'told', 'looks', 'company', 'sea'], SeaThings = ['coconut', 'driftwood'], Most = 12;
+export const Called = { you: 'the player', mast: 'the long mast', line: 'the lantern line', lantern: 'a lantern', amber: 'the old amber lantern', fire: 'the small furnace', glass: 'a float of glass', coconut: 'a coconut', driftwood: 'a piece of driftwood', raft: 'the raft', oar: 'the steering oar', oars: 'the oars', dock: 'the dock', sea: 'the sea', seat: 'the place beside them', away: 'away from the player', here: 'here' };
 
 export class World {
-  constructor({ places, people, story = [] }) {
-    Object.assign(this, { places: new Map(places.map((p) => [p.key, p])), people: new Map(people.map((p) => [p.id, p])), story });
+  constructor({ places, people, words = [], story = [], sheets = {} }) {
+    Object.assign(this, { places: new Map(places.map((p) => [p.key, p])), people: new Map(people.map((p) => [p.id, p])), words: new Map(words.map((w) => [w.id, w])), sheets: new Map(Object.entries(sheets)), story });
     for (const p of people) for (const w of p.wants) if (!this.grants(w)) throw new Error(`${p.id} wants ${w.id}, which the game cannot give`);
+    for (const w of words) if (!this.wantOf(w.to, w.grants)) throw new Error(`the word ${w.id} is for ${w.to}, who has no want ${w.grants}`);
     for (const day of story) for (const [who, want] of Object.entries(day.wants)) if (!this.wantOf(who, want)) throw new Error(`day ${day.day}: ${who} has no want ${want}`);
   }
 
@@ -13,9 +14,11 @@ export class World {
     return this.places.get(key)?.reach === 'sails';
   }
 
-  grants({ kind, place, thing }) {
+  grants({ kind, place, thing, word }) {
     if (!Kinds.includes(kind) || !this.sails(place)) return false;
     if (kind === 'raised' || kind === 'hung') return this.places.get(place).does.some((d) => Works[d] === kind);
+    if (kind === 'held') return this.places.get(place).does.includes('line');
+    if (kind === 'told') return this.words.has(word);
     return kind !== 'sea' || SeaThings.includes(thing);
   }
 
@@ -31,9 +34,13 @@ export class World {
     return this.story.length ? this.story[(Math.max(1, day) - 1) % this.story.length] : null;
   }
 
-  wants(who, granted = [], day = 1) {
-    const own = this.people.get(who)?.wants ?? [], left = own.filter((w) => !granted.includes(w.id)), first = this.dayOf(day)?.wants[who];
-    return left.find((w) => w.id === first) ?? left[0] ?? null;
+  left(who, granted = []) {
+    return (this.people.get(who)?.wants ?? []).filter((w) => !granted.includes(w.id) && (!w.needs || granted.includes(w.needs)));
+  }
+
+  wants(who, granted = [], day = 1, place = null, afloat = false) {
+    const left = this.left(who, granted).filter((w) => !afloat || !['company', 'raised', 'looks'].includes(w.kind)), first = this.dayOf(day)?.wants[who], { place: home } = this.people.get(who) ?? {}, here = place && place !== home ? left.find((w) => w.place === place && w.kind !== 'sailed') : null, back = place && place !== home ? left.find((w) => w.kind === 'back') : null;
+    return here ?? back ?? left.find((w) => w.id === first) ?? left[0] ?? null;
   }
 
   called(id) {
