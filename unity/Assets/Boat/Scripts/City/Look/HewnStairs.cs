@@ -4,7 +4,7 @@ using UnityEngine;
 // The small stairs of a city in a face of rock (brief 644), hewn out of the rock they climb: a tread is a dished middle, trodden pale and a little lower than its two ends, no two treads of one depth or quite level, the ends of one darker stone for each stair. Posts and a rope go beside it; here and there a post is gone, and the rope lies on the stair where it stood. The great stairs keep the city's dark steps (StreetSteps), so they are told apart from far off.
 public static class HewnStairs
 {
-    public const float NarrowFrom = 1.5f, EndLeast = 0.2f, EndMost = 0.44f, Dished = 0.03f, Uneven = 0.022f, Thick = 0.34f, Under = 0.02f, Hangs = 0.03f, PostsGone = 0.24f, OneSided = 0.45f, PostInside = 0.05f, Lies = 0.05f, RopeSags = 0.12f, RopeThick = 0.04f, RailHigh = 0.95f, PostRound = 0.09f;
+    public const float NarrowFrom = 1.5f, EndLeast = 0.2f, EndMost = 0.44f, Dished = 0.02f, Uneven = 0.014f, Thick = 0.34f, Under = 0.02f, Hangs = 0.03f, PostsGone = 0.24f, OneSided = 0.45f, PostInside = 0.05f, Lies = 0.05f, RopeSags = 0.12f, RopeThick = 0.04f, RailHigh = 0.95f, PostRound = 0.09f;
 
     public static bool Is(CityPlan plan, EarthworkLooks looks, CityStreet s) => plan.rock && looks.hewn != null && s.way.halfWidth < NarrowFrom;
 

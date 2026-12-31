@@ -422,7 +422,7 @@ public sealed class CityCrowd
             if (i < 0 || j < 0 || i >= across || j >= up) continue;
             int c = j * across + i;
             if (!free[c] || kept[c] || byTheWall && AcrossTheWall(want, Centre(c))) continue;
-            if (claims.TryGetValue(c, out var l) && Overlaps(l, from, to) || town.ground?.stands != null && !town.ground.stands(Centre(c)) || !graph.OnOneLedge(ledge, Centre(c)) || Thronged(i, j, from, to)) continue;
+            if (claims.TryGetValue(c, out var l) && Overlaps(l, from, to) || !Stands(Centre(c)) || !graph.OnOneLedge(ledge, Centre(c)) || Thronged(i, j, from, to)) continue;
             if (l == null) claims[c] = l = new List<(float, float)>();
             l.Add((from, to));
             return Centre(c);
@@ -431,6 +431,8 @@ public sealed class CityCrowd
         int f = NearestFree(want);
         return f >= 0 ? Centre(f) : want;
     }
+
+    bool Stands(Vector2 p) => town.ground?.stands == null || town.ground.stands(p);
 
     const float StreetWithin = 40f, ThrongMetres = 3f;
     const int Throng = 4;
@@ -451,7 +453,7 @@ public sealed class CityCrowd
         foreach (var p in places)
         {
             int c = Cell(p);
-            if (c < 0 || !free[c] || kept[c] || claims.TryGetValue(c, out var l) && Overlaps(l, from, to) || town.ground?.stands != null && !town.ground.stands(p) || Thronged(c % across, c / across, from, to)) continue;
+            if (c < 0 || !free[c] || kept[c] || claims.TryGetValue(c, out var l) && Overlaps(l, from, to) || !Stands(p) || Thronged(c % across, c / across, from, to)) continue;
             AddClaim(p, from, to);
             return Centre(c);
         }
@@ -664,7 +666,7 @@ public sealed class CityCrowd
         {
             float a = U(p, 60 + k) * Mathf.PI * 2f, r = settings.worksWideMetres * Mathf.Sqrt(0.04f + 0.96f * U(p, 80 + k));
             var at = from + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * r;
-            if (Free(at) && (town.ground?.Dry(at) ?? true) && folk.routes.graph.OnOneLedge(from, at)) return at;
+            if (Free(at) && (town.ground?.Dry(at) ?? true) && Stands(at) && folk.routes.graph.OnOneLedge(from, at)) return at;
         }
         return Snap(from);
     }

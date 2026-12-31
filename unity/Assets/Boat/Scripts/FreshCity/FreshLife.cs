@@ -213,7 +213,7 @@ public sealed class FreshLife
         foreach (var (at, reason) in plots.streets.ends.Where(e => e.reason != SideStreets.ToTheFields))
         {
             var to = reason == "a seat and the view" ? -level.read.smooth.Uphill(at, 8f).normalized : (at - districts.market).normalized;
-            foreach (float off in Recipe.ground.rock ? FromAnEnd : OneStep)
+            foreach (float off in Recipe.ground.rock || plots.streets.leftOut > 0 ? FromAnEnd : OneStep)
                 if (Put(reason == "a yard with a well" ? "well-head" : "bench", at + to * off, to, new Vector2(to.y, -to.x))) break;
         }
     }

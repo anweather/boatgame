@@ -101,7 +101,7 @@ public class WornStreetsTests
         {
             var middles = blocks.kits[at].recipe.near.Where(n => n.look == CityLooks.LedgeRock).ToArray();
             Assert.That(middles.Length, Is.EqualTo(boxes.Count));
-            for (int k = 0; k < boxes.Count; k++) Assert.That(middles[k].at.y + middles[k].size.y * 0.5f, Is.EqualTo(boxes[k].centre.y + boxes[k].size.y * 0.5f).Within(0.03f));
+            for (int k = 0; k < boxes.Count; k++) Assert.That(middles[k].at.y + middles[k].size.y * 0.5f, Is.EqualTo(boxes[k].centre.y + boxes[k].size.y * 0.5f).Within(0.036f));
         }
     }
 

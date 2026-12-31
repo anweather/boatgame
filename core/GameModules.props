@@ -2000,6 +2000,7 @@
     <GameModuleFile Include="$(Game)FreshCity/StemsAbove.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/SteppedWalls.cs"                            Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/StreetPieces.cs"                            Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/StreetsLeftOut.cs"                          Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/SunkSquares.cs"                             Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/TideFlats.cs"                               Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/TownReasons.cs"                             Module="freshcity" />

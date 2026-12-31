@@ -161,12 +161,11 @@ public sealed class StreetSteps
             var side = new Vector2(up.y, -up.x);
             var corner = a - side * (wide * 0.5f);
             bool hewn = HewnStairs.Is(plan, looks, s);
-            float trodden = hewn ? HewnStairs.Dished : 0f;
             var made = hewn ? Hewn(kit, looks, wide, rise, treads, HewnStairs.Of(s), seed, onEarth, a, b) : Made(kit, looks, wide, rise, treads, wear, seed, onEarth);
             blocks.kits.Add(new CityBlocks.Laid(made, new Vector3(corner.x, line[k - 1].y + (worn && !CityFloors.Flagged(plan, s) ? -StreetBeds.DrawnUnder - Over : CityPaving.Above - Over * 0.75f), corner.y), CityBlocks.Facing(-up), false));
-            blocks.held[blocks.kits.Count - 1] = Underfoot(wide, rise, treads, trodden);
+            blocks.held[blocks.kits.Count - 1] = Underfoot(wide, rise, treads);
             steps += count;
-            float over = worn && !CityFloors.Flagged(plan, s) ? -trodden : CityPaving.Above;
+            float over = worn && !CityFloors.Flagged(plan, s) ? 0f : CityPaving.Above;
             walked.Add((line[k - 1] + Vector3.up * over, line[k] + Vector3.up * over, wide * 0.5f));
             if (k == 1 && stands != null) Foot(blocks, kit, hewn ? looks.AllHewn() : looks, wear, a, up, side, wide, line[0].y + (worn && !CityFloors.Flagged(plan, s) ? -StreetBeds.DrawnUnder - Over : CityPaving.Above) + rise / count + Over, seed);
         }
@@ -357,13 +356,13 @@ public sealed class StreetSteps
         EarthworkFace.Quad(g, new Vector3(from, top, z), new Vector3(from, top, front + NoseDeep), new Vector3(to, top, front + NoseDeep), new Vector3(to, top, z));
     }
 
-    public static List<(Vector3 centre, Vector3 size, Quaternion turn)> Underfoot(float wide, float rise, float[] treads, float dished = 0f)
+    public static List<(Vector3 centre, Vector3 size, Quaternion turn)> Underfoot(float wide, float rise, float[] treads)
     {
         var solid = new List<(Vector3, Vector3, Quaternion)>();
         float up = rise / treads.Length, front = 0f;
         for (int k = 0; k < treads.Length; k++)
         {
-            solid.Add((new Vector3(wide * 0.5f, up * (k + 1) + Over - dished - Solid * 0.5f, front + treads[k] * 0.5f), new Vector3(wide, Solid, treads[k]), Quaternion.identity));
+            solid.Add((new Vector3(wide * 0.5f, up * (k + 1) + Over - Solid * 0.5f, front + treads[k] * 0.5f), new Vector3(wide, Solid, treads[k]), Quaternion.identity));
             front += treads[k];
         }
         return solid;
