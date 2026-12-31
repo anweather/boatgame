@@ -90,9 +90,9 @@ WHAT IS NEW SINCE THE FIFTH PLAY BUILD
     stone. An island far off shows the same steps as the one you land on.
   - The great walls of the cities on the bird cliffs are pale broken rock: plain
     faces over dark hollows, water stains, small trees along the edge.
-  - In seven of the great cities every house has its own shape and is made of
-    what that city builds with: palm and leaf, sewn hides, black stone, tarred
-    planks, salt. Every door and window is closed.
+  - In eight of the great cities every house has its own shape and is made of
+    what that city builds with: flint and thatch, palm and leaf, sewn hides,
+    black stone, tarred planks, salt. Every door and window is closed.
   - Loose rocks are stones of four shapes, with lichen, moss low in the shade
     and cracks. No more discs and worms on them. They sit in the ground, with
     soil above them and long grass round them.
@@ -205,8 +205,6 @@ WHAT IS NOT RIGHT YET
   - The walls of the great fall's gorge can still look like laid stone, and from
     down there it is hard to see that there is a way up on the far side. The page
     under the stone cannot be picked up.
-  - The chalk city, which is the great city nearest home, still has plain blocks
-    for most of its houses. Go to the cliff city or the giant's.
   - The black cone's city still has steps too high for a street, up to a metre,
     where short lanes meet its great stair.
   - What is new in this build was looked at piece by piece, most of it only in
