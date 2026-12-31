@@ -84,16 +84,17 @@ if (costs) {
   await looks((v, s) => {
     v.stops();
     clearInterval(window.held);
-    window.held = setInterval(() => Object.assign(v, { local: [0.5, 0.02, 1.8] }), 5);
+    window.held = setInterval(() => Object.assign(v, { local: [innerWidth > innerHeight ? 0.1 : 0.5, 0.02, 1.8] }), 5);
     Object.assign(s, { yaw: v.pose.yaw + Math.PI, pitch: -0.12 });
   });
   await wait(1200);
   await looks((v, s) => Object.assign(s, { yaw: v.pose.yaw + Math.PI, pitch: -0.12 }));
   await shot(page, join(folder, `from-the-bow-${name}.png`));
   await page.evaluate(() => {
+    const { voyage: v } = window.walk;
     clearInterval(window.held);
-    window.walk.voyage.local = [0.6, 0.02, 0.4];
-    window.walk.voyage.uses(true);
+    v.local = [0.6, 0.02, 0.4];
+    v.ties(v.row[0], v.row[2], 0.6, false);
   });
   const other = await b.opens('', { name: 'bob', phone, ...(phone ? { scale: 2 } : { size: [1280, 720] }), share: 1 });
   await goes(other, 'Bob');
@@ -101,9 +102,10 @@ if (costs) {
   await wait(1500);
   await other.evaluate(() => {
     const { voyage: v } = window.walk;
-    v.boards(null, [0.3, 0.02, 0.6]);
+    v.boards(null, [0.6, 0.02, -1.6]);
     const near = [...v.fleet.values()][0];
-    v.worker.postMessage({ castOff: true, puts: [near.at[0] + 4, near.at[2] + 1, 40] });
+    v.worker.postMessage({ castOff: true, puts: [near.at[0] + 4.5, near.at[2] - 3, 40] });
+    v.worker.postMessage({ ties: [near.at[0] + 4.5, near.at[2] - 3, 0.6, false] });
   });
   await wait(1200);
   await other.evaluate(() => {
