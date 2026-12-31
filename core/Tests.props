@@ -40,6 +40,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Islandmaker/TownMomentTests.cs" Project="islandmaker" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/CloudPourTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/NoStopsTests.cs" Project="sky" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sound/MadeInTurnTests.cs" Project="sound" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Sky/HoursHadTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/PeopleReadyTests.cs" Project="integration.islands" Why="home's people (people, city) talking (talk) in the home village (islandmaker) on its island (landplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/TradeReadyTests.cs" Project="integration.islands" Why="the home village (islandmaker) on the home island (landplan) with its board and stall (trade) and what the crew's asks keep (asks)" />

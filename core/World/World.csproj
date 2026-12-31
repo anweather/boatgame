@@ -1370,6 +1370,7 @@
     <Compile Include="$(Game)Sound/WhichPlays.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/NeverTwice.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/EndlessRun.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Sound/MadeInTurn.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/HeldSamples.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/TownBank.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sound/OneShotSizes.cs" Link="Game/%(Filename)%(Extension)" />
