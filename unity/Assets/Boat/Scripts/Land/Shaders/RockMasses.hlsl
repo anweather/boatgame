@@ -82,7 +82,7 @@ BrokenRock MassedRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, fl
         if (bedded)
         {
             half3 kind = look.y < 0.45 ? half3(1.25, 0.94, 0.8) : look.y < 0.75 ? half3(1.15, 1.0, 0.78) : half3(1.07, 1.0, 0.89);
-            kind *= half3(0.787 * page.way.z, 1.0, 1.389 * page.way.w);
+            kind *= half3(0.75 + 0.197 * page.way.z, 1.0, 0.75 + 0.347 * page.way.w);
             stone.old = dot(stone.old, 0.333) * kind;
             stone.pale = lerp(stone.old, dot(stone.pale, 0.333) * kind, 0.45);
         }
@@ -137,7 +137,7 @@ BrokenRock MassedRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, fl
     c *= 1.0 + (massive ? 0.2 : 0.42) * tone + 0.3 * split * finer;
 
     float torn = saturate(0.75 + 1.5 * patch + 0.5 * grain);
-    float crack = MassCrack(great, n, massive ? 0.12 : 0.07, footprint, saturate(0.55 + torn)), minor = split * MassCrack(lesser, n, 0.035, footprint, torn);
+    float crack = MassCrack(great, n, massive ? 0.12 : page.way.y, footprint, saturate(0.55 + torn)), minor = split * MassCrack(lesser, n, 0.035, footprint, torn);
     float cracked = max(crack, 0.75 * minor), near = split * (1.0 - smoothstep(0.0, 0.5, lesser.edge));
     c *= (1.0 - 0.62 * cracked * lerp(0.6, 1.0, upright)) * (1.0 - 0.12 * near);
 

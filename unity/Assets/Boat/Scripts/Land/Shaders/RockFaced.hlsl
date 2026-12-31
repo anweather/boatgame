@@ -10,7 +10,7 @@
 
 float4 _FacedOld, _FacedDark, _FacedFresh, _FacedSoft, _FacedTurf, _FacedLaid, _FacedBedded, _FacedParted, _FacedLined, _FacedWatered, _FacedLow, _FacedHigh, _FacedWay;
 
-static const float FacedFrom = 0.82, FacedWhole = 0.66, FacedLies = 0.85, FacedTone = 0.0;
+static const float FacedFrom = 0.77, FacedWhole = 0.7, FacedLies = 0.85, FacedTone = 0.0;
 
 float FacedShare(float upright)
 {
