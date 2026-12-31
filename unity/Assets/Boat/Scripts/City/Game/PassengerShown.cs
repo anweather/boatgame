@@ -101,7 +101,7 @@ public sealed class PassengerShown : VillagePeople
         return (c.OutOfSight(world) ? lies.at + Vector3.down * 40f : lies.at, lies.turn, alive.Paddler(c, now.scene, world));
     }
 
-    static bool IsCalled(PassengerSays when) => when is PassengerSays.InTheMorning or PassengerSays.Agreed or PassengerSays.CallsAfter;
+    static bool IsCalled(PassengerSays when) => when is PassengerSays.InTheMorning or PassengerSays.Agreed or PassengerSays.CallsAfter or PassengerSays.SheDrifts;
 
     static HumMouth Mouth(int who) => HumMouth.Of(5880 + who, false, who == PassengerWords.Keo, who == PassengerWords.NetMender);
 

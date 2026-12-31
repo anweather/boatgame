@@ -165,6 +165,54 @@ public class PassengerVoyageTests
         Assert.AreEqual(PassengerIs.Asks, sea.Keo.at);
         sea.s.atShore = PassengerShores.Nowhere;
         sea.Passes(1.0);
+        Assert.AreEqual(PassengerSays.SheDrifts, sea.Said.Last());
+        sea.Passes(PassengerVoyage.GoesAfter + 1.0);
+        Assert.AreEqual(PassengerIs.Home, sea.Keo.at);
+    }
+
+    static void Drifts(Sea sea) => (sea.s.atShore, sea.s.at) = (PassengerShores.Nowhere, AtNear + Vector2.right * 60f);
+
+    [Test]
+    public void WhoeverAskedSaysSoWhenTheRaftDriftsOffLooksAfterItAndComesAgainOnceItIsBack()
+    {
+        var sea = new Sea();
+        sea.Passes(20.0);
+        CollectionAssert.AreEqual(new[] { PassengerSays.Asks }, sea.Said.ToArray());
+        Drifts(sea);
+        sea.Passes(2.0);
+        CollectionAssert.AreEqual(new[] { PassengerSays.Asks, PassengerSays.SheDrifts }, sea.Said.ToArray());
+        Assert.AreEqual(PassengerIs.Asks, sea.Keo.at, "they stand and look after it");
+        sea.Passes(30.0);
+        Assert.AreEqual(PassengerIs.Home, sea.Keo.at);
+        Assert.AreEqual(2, sea.heard.Count, "said once");
+        sea.LiesAt(PassengerShores.Near);
+        sea.Passes(5.0);
+        Assert.AreEqual(PassengerIs.Asks, sea.Keo.at, "the same day");
+        sea.Boards();
+    }
+
+    [Test]
+    public void ARaftFetchedBackAtOnceFindsThemStillThere()
+    {
+        var sea = new Sea();
+        sea.Passes(20.0);
+        Drifts(sea);
+        sea.Passes(3.0);
+        sea.LiesAt(PassengerShores.Near);
+        sea.Passes(1.0);
+        Assert.AreEqual(PassengerIs.Asks, sea.Keo.at);
+        sea.Boards();
+    }
+
+    [Test]
+    public void ACrewThatSailsOffIsToldNothingOfDrifting()
+    {
+        var sea = new Sea();
+        sea.Passes(20.0);
+        sea.Crew(new PassengerCrew { id = 0, aboard = true, on = new Vector2(0f, -1.3f), steers = true }, new PassengerCrew { id = 1, aboard = true, on = new Vector2(0.8f, 0.9f) });
+        Drifts(sea);
+        sea.Passes(30.0);
+        CollectionAssert.DoesNotContain(sea.Said.ToArray(), PassengerSays.SheDrifts);
         Assert.AreEqual(PassengerIs.Home, sea.Keo.at);
     }
 
