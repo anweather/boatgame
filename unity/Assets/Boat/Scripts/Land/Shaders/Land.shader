@@ -835,14 +835,14 @@ Shader "Boat/Land"
                 float feetOnSand = 1.0;
                 [branch] if (feet.a > 0.0)
                 {
-                    float feetHigh = floorSums.high, feetGrit = floorSums.grit.x, feetWide = floorSums.broad.x;
+                    float feetHigh = floorSums.high, feetGrit = floorSums.grit.x, feetWide = floorSums.broad.x, feetClod = floorSums.clump.x;
                     [branch] if (floorSums.fade <= 0.0)
                     {
                         feetHigh = TroddenNoise(qm * 3.7 + 29.0).x;
-                        feetGrit = feetWide = 0.5;
+                        feetGrit = feetWide = feetClod = 0.5;
                     }
                     float feetSand = saturate(1.0 - green) * (1.0 - saturate(input.made.a - 1.0)) * step(p.y, 4.0);
-                    StoneFootOn(feet * (1.0 - worn), StoneFootSoil(_Sand.rgb, _Earth.rgb, _Worn.rgb, _Grass.rgb, p.y), feetHigh, feetGrit, feetWide, feetSand, _TroddenWet.x, color, floorGloss);
+                    StoneFootOn(feet * (1.0 - worn), StoneFootSoil(_Sand.rgb, _Earth.rgb, _Worn.rgb, _Grass.rgb, p.y), feetHigh, feetGrit, feetClod, feetWide, feetSand, _TroddenWet.x, color, floorGloss);
                     feetOnSand = StoneFootOnSand(feet, feetHigh);
                 }
                 #endif

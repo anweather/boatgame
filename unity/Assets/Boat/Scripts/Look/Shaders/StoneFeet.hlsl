@@ -31,11 +31,11 @@ float StoneFootOnSand(half4 feet, float high)
     return 1.0 - 0.2 * smoothstep(0.3, 0.9, feet.g + 0.7 * (high - 0.5)) - 0.16 * feet.a * feet.a;
 }
 
-void StoneFootOn(half4 feet, half3 soil, float high, float grit, float wide, float onSand, float rained, inout half3 color, inout float gloss)
+void StoneFootOn(half4 feet, half3 soil, float high, float grit, float clod, float wide, float onSand, float rained, inout half3 color, inout float gloss)
 {
     float torn = (high - 0.5) * 1.6 + (grit - 0.5) * 0.35 + (wide - 0.5) * 0.7;
     float bank = smoothstep(0.34, 0.6, feet.r + 0.4 * torn), hollow = smoothstep(0.4, 0.72, feet.g + 0.45 * torn);
-    half3 fresh = soil * (0.45 + 0.9 * high + 0.7 * (grit - 0.5));
+    half3 fresh = soil * max(0.15, 0.45 + 0.8 * high + 1.3 * (grit - 0.5) + 1.1 * (clod - 0.5));
     color = lerp(color, fresh, max(bank * (1.0 - 0.75 * feet.b), hollow) * lerp(0.86, 0.35, onSand));
     color *= 1.0 - (0.34 * hollow + 0.2 * feet.a * feet.a) * lerp(1.0, 0.6, onSand);
     float soaked = rained * saturate(1.4 * feet.a - 0.2 + 0.5 * torn) * lerp(1.0, 0.4, bank);

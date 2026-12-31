@@ -1,0 +1,10 @@
+{
+ "brief": 676,
+ "branch": "look/stone-meets-ground",
+ "ready": true,
+ "page": null,
+ "look": ["1-the-foot.jpg", "2-great-outcrops.jpg", "3-basalt-columns.jpg"],
+ "wrong": ["great rocks still meet the slope in a hard line, with no rubble at their feet", "one outcrop ends in a thin corner downhill, and one is a plain triangle from one side", "the hollow and the bank are light and colour, the ground itself is flat there", "never run in Unity, never timed on a card; three tests fail here and on 667's branch alike"],
+ "next": ["the PC walks home and the forest island, watches for a stop as the map is handed over, and times a frame", "rubble and a real bank at the great rocks' feet: 1,870 triangles are to spare", "the near isles' prints taken anew once 667 and this are merged"],
+ "ask": "The tall basalt columns of the forest island, some of them 9 m poles, are now low broken masses at most 1.75 times as high as they are wide: is that what you want, or should a few tall broken ones stay as landmarks?"
+}

@@ -5,7 +5,7 @@ using UnityEngine;
 public static class RockCrag
 {
     public const float GreatFrom = 4.7f, StandsMost = 1.75f, FootWider = 1.55f, UndercutMost = -0.12f, LeansInMost = 0.4f, Bluntest = 0.1f, CornerOut = 1.2f, CornerLeft = 0.36f, Blunt = 0.16f, OutcropStands = 0.86f, LedgeFrom = 0.62f, LedgeWhole = 0.86f, LedgeMoss = 0.75f;
-    public const int GreatBudget = 84, StandingBudget = 44, StandingBulges = 38;
+    public const int GreatBudget = 84, GreatBulges = 66, StandingBudget = 44, StandingBulges = 38;
 
     readonly struct Way
     {

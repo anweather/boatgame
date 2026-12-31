@@ -80,7 +80,7 @@ public static class RockForm
             for (int k = 0; k < f.rim.Count; k++) f.rim[k] = Placed(f.rim[k]);
         if (shape == RockShape.Crumbled && kind != IslandRocks.Kind.Block && !great) Fallen(R, faces, at, size, ground, small ? 1 : 2);
         Welded(faces);
-        Laid(faces, great && small ? RockCrag.StandingBulges : budget, size.x * NotFlat, R, verts, tris);
+        Laid(faces, !great ? budget : small ? RockCrag.StandingBulges : RockCrag.GreatBulges, size.x * NotFlat, R, verts, tris);
     }
 
     static void Welded(List<HewnFace> faces)
