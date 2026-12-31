@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T03:19:11-07:00",
+ "at": "2026-12-31T03:55:16-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -76,13 +76,19 @@
   "open": 59,
   "all": 294
  },
- "workers": 10,
+ "workers": 11,
  "ask": {
   "title": "How is it on your iPhone?",
   "line": "Web game",
   "url": "https://claude.ai/artifact/Burr9A8dRMKmMBPWja12Rc"
  },
  "log": [
+  {
+   "title": "City of ships: less memory",
+   "line": "39 MB, was 560",
+   "at": "2026-12-31T03:36:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/perf/what-is-held-second/docs/research/speed/what-is-held-second"
+  },
   {
    "title": "Saved games open faster",
    "line": "In build five",
@@ -148,12 +154,6 @@
    "line": "In build five",
    "at": "2026-12-30T23:54:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/look/far-woods-match/docs/research/looks/far-woods-match"
-  },
-  {
-   "title": "Eight people for the web game",
-   "line": "Who they are",
-   "at": "2026-12-30T23:45:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-people/docs/work/reviews/web-game/people"
   }
  ]
 }
