@@ -18,6 +18,14 @@ export class Arms {
       for (const v of [P(a, 0), P(b, 0), P(b, 1), P(a, 0), P(b, 1), P(a, 1), cap(a, 1), cap(b, 1), [0, 0, 1.12, 0, 0, 1], cap(b, 0), cap(a, 0), [0, 0, 0, 0, 0, -1]]) at.push(...v.slice(0, 3), 0, ...v.slice(3));
     }
     this.count = at.length / 7;
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 10; j++) {
+      const P = (u, v) => {
+        const a = (u / 6) * Math.PI, b = (v / 10) * Math.PI * 2, n = [Math.sin(a) * Math.cos(b), Math.sin(a) * Math.sin(b), -Math.cos(a)];
+        return [n[0], n[1], 0.5 + n[2] / 2, 0, ...n];
+      };
+      for (const [u, v] of [[i, j], [i + 1, j], [i + 1, j + 1], [i, j], [i + 1, j + 1], [i, j + 1]]) at.push(...P(u, v));
+    }
+    this.round = at.length / 7 - this.count;
     gl.bindVertexArray(this.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(at), gl.STATIC_DRAW);
@@ -30,9 +38,9 @@ export class Arms {
 
   shaped(raft, handle, arms, loose = []) {
     this.limbs = [];
-    const limb = (a, b, wide, tint, even = 1) => {
+    const limb = (a, b, wide, tint, even = 1, ball = false) => {
       const way = sub(b, a), z = unit(way), x = unit(cross(Math.abs(z[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0], z)), y = cross(z, x);
-      this.limbs.push({ own: new Float32Array([...x.map((v) => v * wide), 0, ...y.map((v) => v * wide), 0, ...way, 0, ...a, 1]), tint, even });
+      this.limbs.push({ own: new Float32Array([...x.map((v) => v * wide), 0, ...y.map((v) => v * wide), 0, ...way, 0, ...a, 1]), tint, even, ball });
     };
     if (handle) limb(handle.from, handle.to, 0.026, handle.tint, 0);
     for (const { shoulder, hand, skin, sleeve, along = null } of arms) {
@@ -48,7 +56,7 @@ export class Arms {
       }
       limb(add(palm, held, -0.03), add(add(palm, held, 0.02), over, along ? 0.05 : -0.045), 0.016, skin);
     }
-    for (const [a, b, wide, tint, even = 0.6] of loose) limb(a, b, wide, tint, even);
+    for (const [a, b, wide, tint, even = 0.6, ball] of loose) limb(a, b, wide, tint, even, ball);
     this.raft = raft;
   }
 
@@ -59,13 +67,14 @@ export class Arms {
     gl.disable(gl.CULL_FACE);
     told(gl, s, { ...all, ...this.raft.shade(all), body: this.raft.body, sized: 1 });
     gl.bindVertexArray(this.vao);
-    for (const { own, tint, even } of this.limbs) {
+    for (const { own, tint, even, ball } of this.limbs) {
       const looks_ = new Float32Array(48);
       looks_.set(tint);
       told(gl, s, { own, looks_, even });
-      gl.drawArrays(gl.TRIANGLES, 0, this.count);
+      const many = ball ? this.round : this.count;
+      gl.drawArrays(gl.TRIANGLES, ball ? this.count : 0, many);
       counted.draws++;
-      counted.triangles += this.count / 3;
+      counted.triangles += many / 3;
     }
     told(gl, s, { even: 0 });
     gl.bindVertexArray(null);
