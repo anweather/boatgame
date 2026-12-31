@@ -17,8 +17,7 @@ Shader "Boat/Spray"
             #pragma vertex Vert
             #pragma fragment Frag
             #define AIR_LOOKS
-            #pragma multi_compile_local_vertex _ _FALLING _CLOUD _TORN
-            #pragma multi_compile_local_fragment _ _MIST _CLOUD _TORN
+            #pragma multi_compile_local _ _FALLING _MIST _CLOUD _TORN
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "../../Air/Shaders/Air.hlsl"
