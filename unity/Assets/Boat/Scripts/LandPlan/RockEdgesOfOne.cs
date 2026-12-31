@@ -1,11 +1,11 @@
-// One rock's edges for RockEdges (697): its triangles joined into faces (slices of a bulged face are one, however they bend; a shallow edge between two corners is an edge; a sliver folded flat onto its own face is of that face and has no edges), each face's outer edges, how wide each may wear so that no wear is wider than the smaller of its two faces holds (else its neighbours know of other edges, and the rock tears) and none much wider than the next one at its corner (else the outline has a step there), and the inner corners where another block comes through.
+// One rock's edges for RockEdges (697): its triangles joined into faces (slices of a bulged face are one, however they bend; a shallow edge between two corners is an edge; a sliver folded flat onto its own face is of that face and has no edges), each face's outer edges, how wide each may wear so that no wear is wider than the smaller of its two faces holds (else its neighbours know of other edges, and the rock tears) and none much wider than the next one at its corner (else the outline has a step there), narrowed until the two triangles at every seam agree how deep the wear is there (else one sees through), and the inner corners where another block comes through.
 using System.Collections.Generic;
 using UnityEngine;
 
 sealed class RockEdgesOfOne
 {
-    const int Gradings = 2;
-    const float Grows = 1.8f, LeastWide = 0.036f, Folded = -0.9f, Beneath = -0.12f, Shortest = 0.03f, Beside = 0.04f, InnerLeast = 0.45f, Flattest = 0.35f, SpansLeast = 0.93f, EndSlack = 0.12f, InnerReach = 0.2f;
+    const int Gradings = 2, Rounds = 12, Seams = 6;
+    const float Wears = 2.9f, Agrees = 0.006f, OnIt = 0.004f, Lessens = 0.8f, Grows = 1.8f, LeastWide = 0.036f, Folded = -0.9f, Beneath = -0.12f, Shortest = 0.03f, Beside = 0.04f, InnerLeast = 0.45f, Flattest = 0.35f, SpansLeast = 0.93f, EndSlack = 0.12f, InnerReach = 0.2f;
     static readonly float Soft = Mathf.Cos(RockEdges.FaceTo * Mathf.Deg2Rad), Flat = Mathf.Cos(RockEdges.FlatTo * Mathf.Deg2Rad);
 
     readonly struct Edge
@@ -42,10 +42,16 @@ sealed class RockEdgesOfOne
     readonly List<(int triangle, Edge edge)> hard = new();
     readonly List<(int from, int to)> met = new();
     readonly List<(int a, int b)> ends = new();
+    readonly List<(int one, int other)> pairs = new();
+    readonly int[,] chosen;
+    readonly float widest;
+    int twins;
 
-    public RockEdgesOfOne(Vector3[] verts, Vector3[] faces, int first, int count)
+    public RockEdgesOfOne(Vector3[] verts, Vector3[] faces, int first, int count, float widest)
     {
         (this.verts, this.faces, this.first, this.count, many) = (verts, faces, first, count, count / 3);
+        this.widest = widest;
+        chosen = new int[many, RockEdges.Edges + 1];
         group = new int[many];
         for (int t = 0; t < many; t++) group[t] = t;
         at = new int[count];
@@ -57,12 +63,15 @@ sealed class RockEdgesOfOne
             at[k] = p;
         }
         Joined(places.Count);
+        twins = hard.Count / 2;
         Alone();
         Measured();
         Graded(places.Count);
         for (int a = 0; a < many; a++)
             for (int b = a + 1; b < many; b++)
                 if (!folded[a] && !folded[b] && Root(a) != Root(b)) Through(a, b);
+        Chosen();
+        Agreed();
     }
 
     int Root(int t)
@@ -80,7 +89,6 @@ sealed class RockEdgesOfOne
     void Joined(int places)
     {
         var beside = new Dictionary<(int, int), int>();
-        var pairs = new List<(int one, int other)>();
         var onRim = new bool[places];
         for (int k = 0; k < count; k++)
         {
@@ -133,32 +141,90 @@ sealed class RockEdgesOfOne
 
     public void Tell(Vector4[] told, Vector2[] turns, float[] inner)
     {
-        var of = new Dictionary<int, List<Edge>>();
-        foreach (var (triangle, edge) in hard)
+        for (int t = 0; t < many; t++)
         {
-            if (folded[triangle]) continue;
-            if (!of.TryGetValue(Root(triangle), out var all)) of[Root(triangle)] = all = new List<Edge>();
-            all.Add(edge);
+            int Turn(int e) => chosen[t, e] < 0 ? 0 : RockEdges.Told(hard[chosen[t, e]].edge.turn, hard[chosen[t, e]].edge.wide);
+            float Off(int e, Vector3 p) => chosen[t, e] < 0 ? RockEdges.Nothing : hard[chosen[t, e]].edge.Off(p);
+            var code = new Vector2(Turn(0) + RockEdges.Codes * Turn(1), Turn(2) + RockEdges.Codes * Turn(3));
+            for (int c = 0; c < 3; c++)
+            {
+                var p = verts[first + 3 * t + c];
+                told[first + 3 * t + c] = new Vector4(Off(0, p), Off(1, p), Off(2, p), Off(3, p));
+                inner[first + 3 * t + c] = Off(RockEdges.Edges, p);
+                turns[first + 3 * t + c] = code;
+            }
+        }
+    }
+
+    void Chosen()
+    {
+        var of = new Dictionary<int, List<int>>();
+        for (int k = 0; k < hard.Count; k++)
+        {
+            if (folded[hard[k].triangle]) continue;
+            int face = Root(hard[k].triangle);
+            if (!of.TryGetValue(face, out var all)) of[face] = all = new List<int>();
+            all.Add(k);
         }
         var near = new (float much, int which)[RockEdges.Edges];
         var corner = new (float much, int which)[1];
         for (int t = 0; t < many; t++)
         {
-            for (int e = 0; e < RockEdges.Edges; e++) near[e] = (0f, -1);
+            for (int e = 0; e < near.Length; e++) near[e] = (0f, -1);
             corner[0] = (0f, -1);
-            of.TryGetValue(Root(t), out var all);
-            for (int k = 0; all != null && k < all.Count; k++) Weighed(first + 3 * t, all[k], k, all[k].turn < 0f ? corner : near);
-            for (int c = 0; c < 3; c++) inner[first + 3 * t + c] = corner[0].which < 0 ? RockEdges.Nothing : all[corner[0].which].Off(verts[first + 3 * t + c]);
-            int Turn(int e) => near[e].which < 0 ? 0 : RockEdges.Told(all[near[e].which].turn, all[near[e].which].wide);
-            var code = new Vector2(Turn(0) + RockEdges.Codes * Turn(1), Turn(2) + RockEdges.Codes * Turn(3));
-            float Off(int e, Vector3 p) => near[e].which < 0 ? RockEdges.Nothing : all[near[e].which].Off(p);
-            for (int c = 0; c < 3; c++)
-            {
-                var p = verts[first + 3 * t + c];
-                told[first + 3 * t + c] = new Vector4(Off(0, p), Off(1, p), Off(2, p), Off(3, p));
-                turns[first + 3 * t + c] = code;
-            }
+            if (of.TryGetValue(Root(t), out var all))
+                foreach (int k in all) Weighed(first + 3 * t, hard[k].edge, k, hard[k].edge.turn < 0f ? corner : near);
+            for (int e = 0; e < near.Length; e++) chosen[t, e] = near[e].which;
+            chosen[t, near.Length] = corner[0].which;
         }
+    }
+
+    float Worn(int t, Vector3 p, bool less)
+    {
+        float high = 0f;
+        for (int e = 0; e < RockEdges.Edges; e++)
+        {
+            int k = chosen[t, e];
+            if (k < 0) continue;
+            var edge = hard[k].edge;
+            float sine = Mathf.Sin(edge.turn), soft = Wears * Mathf.Sqrt(sine) * Mathf.Min(edge.wide, widest), under = -Mathf.Max(edge.Off(p), 0f) * sine, both = Mathf.Max(soft - Mathf.Abs(high - under), 0f);
+            if (both <= 0f && under < high) continue;
+            high = Mathf.Max(high, under) + 0.25f * both * both / Mathf.Max(soft, 1e-5f);
+            if (less && edge.Off(p) > OnIt) Lessened(k);
+        }
+        return high;
+    }
+
+    void Lessened(int k)
+    {
+        hard[k] = (hard[k].triangle, hard[k].edge.Within(Mathf.Min(hard[k].edge.wide, widest) * Lessens));
+        if (k < 2 * twins && hard[k ^ 1].edge.wide > hard[k].edge.wide) hard[k ^ 1] = (hard[k ^ 1].triangle, hard[k ^ 1].edge.Within(hard[k].edge.wide));
+    }
+
+    void Agreed()
+    {
+        for (int round = 0; round < Rounds; round++)
+        {
+            bool all = true;
+            foreach (var (k, other) in pairs)
+                if (!folded[k / 3] && !folded[other / 3]) all &= Agree(k, other);
+            if (all) return;
+        }
+    }
+
+    bool Agree(int k, int other)
+    {
+        bool all = true;
+        Vector3 from = verts[first + k], to = verts[first + Next(k)];
+        for (int step = 1; step < Seams; step++)
+        {
+            var p = Vector3.Lerp(from, to, step / (float)Seams);
+            if (Mathf.Abs(Worn(k / 3, p, false) - Worn(other / 3, p, false)) < Agrees) continue;
+            Worn(k / 3, p, true);
+            Worn(other / 3, p, true);
+            all = false;
+        }
+        return all;
     }
 
     void Measured()

@@ -38,11 +38,11 @@ public static class RockEdges
         GridRows.Each(made.rocks.Count, i =>
         {
             var r = made.rocks[i];
-            if (!Lump(r)) OfOne(made.verts, faces, r.first, r.count, told, turns, inner);
+            if (!Lump(r)) OfOne(made.verts, faces, r.first, r.count, told, turns, inner, RoundOf(r.round));
             else for (int k = r.first; k < r.first + r.count; k++) (told[k], inner[k]) = (new Vector4(Nothing, Nothing, Nothing, Nothing), Nothing);
         });
         return (told, turns, inner);
     }
 
-    public static void OfOne(Vector3[] verts, Vector3[] faces, int first, int count, Vector4[] told, Vector2[] turns, float[] inner) => new RockEdgesOfOne(verts, faces, first, count).Tell(told, turns, inner);
+    public static void OfOne(Vector3[] verts, Vector3[] faces, int first, int count, Vector4[] told, Vector2[] turns, float[] inner, float widest = 0.12f) => new RockEdgesOfOne(verts, faces, first, count, widest).Tell(told, turns, inner);
 }

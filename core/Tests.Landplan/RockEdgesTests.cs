@@ -148,4 +148,48 @@ public class RockEdgesTests
         TestContext.Out?.WriteLine($"{missed} of {near} places by an edge are not told of it");
         Assert.That(missed, Is.LessThan(near / 100));
     }
+
+    static float Worn(Vector4[] off, Vector2[] turns, int t, Vector3 share)
+    {
+        float high = 0f;
+        for (int e = 0; e < RockEdges.Edges; e++)
+        {
+            int told = RockEdges.TurnIn(turns[t], e), all = (int)(e < 2 ? turns[t].x : turns[t].y) / (e % 2 == 0 ? 1 : RockEdges.Codes) % RockEdges.Codes;
+            if (told == 0) continue;
+            float sine = Mathf.Sin(RockEdges.TurnOf(told)), soft = 2.9f * Mathf.Sqrt(sine) * Mathf.Min(RockEdges.WideStep * (all / RockEdges.Turns), 0.12f), under = -Mathf.Max(off[t][e] * share.x + off[t + 1][e] * share.y + off[t + 2][e] * share.z, 0f) * sine;
+            float both = Mathf.Max(soft - Mathf.Abs(high - under), 0f);
+            high = Mathf.Max(high, under) + 0.25f * both * both / soft;
+        }
+        return high;
+    }
+
+    [Test]
+    public void TheTwoSidesOfASeamAgreeHowDeepTheWearIs()
+    {
+        int seams = 0, part = 0;
+        for (int seed = 0; seed < 40; seed++)
+        {
+            float wide = Mathf.Lerp(RockCrag.GreatFrom, 7f, Seeded.Unit(seed, 1));
+            var v = new List<Vector3>();
+            CragBlocks.Lay(new IslandRocks.Rock { kind = IslandRocks.Kind.Outcrop, at = new Vector3(0f, 19.9f, 0f), size = new Vector3(wide, wide * 0.9f, wide * 0.8f), turn = Quaternion.identity, own = Seeded.Unit(seed, 667), seed = seed }, new List<IslandRocks.Rock>(), new[] { new CragFeet(), new CragFeet() }, RockCrag.GreatBudget, Slope, v, new List<int>());
+            var (off, turns) = Told(v);
+            var edges = new Dictionary<(Vector3, Vector3), int>();
+            for (int k = 0; k < v.Count; k++) edges[(v[k], v[k / 3 * 3 + (k + 1) % 3])] = k;
+            foreach (var ((a, b), k) in edges)
+            {
+                if (!edges.TryGetValue((b, a), out int o)) continue;
+                for (float along = 0.1f; along < 1f; along += 0.2f)
+                {
+                    var mine = Vector3.zero;
+                    var other = Vector3.zero;
+                    (mine[k % 3], mine[(k + 1) % 3]) = (1f - along, along);
+                    (other[o % 3], other[(o + 1) % 3]) = (along, 1f - along);
+                    seams++;
+                    if (Mathf.Abs(Worn(off, turns, k / 3 * 3, mine) - Worn(off, turns, o / 3 * 3, other)) > 0.03f) part++;
+                }
+            }
+        }
+        TestContext.Out?.WriteLine($"{part} of {seams} places on a seam part by more than 3 cm");
+        Assert.That(part, Is.LessThan(seams / 100));
+    }
 }
