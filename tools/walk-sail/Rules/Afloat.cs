@@ -38,7 +38,8 @@ public sealed class Afloat
     public float beats;
     int stands;
     public float steerHeard, haulHeard;
-    public Vector2 cay, home;
+    public Vector2 cay, home, further;
+    public bool goesFurther;
     Vector2 way;
     readonly int seed;
     readonly SeaWeather first;
@@ -133,6 +134,40 @@ public sealed class Afloat
         home = new Vector2(homeX, homeZ);
     }
 
+    public void Further(float x, float z)
+    {
+        further = new Vector2(x, z);
+        goesFurther = true;
+    }
+
+    public const int ToHome = 0, Out = 1, HomeFromFurther = 2;
+
+    Vector2 WindOf(int way)
+    {
+        if (way == ToHome) return first.windToward;
+        if (!goesFurther) return -first.windToward;
+        var there = (further - home).normalized;
+        return way == HomeFromFurther ? -there : ((cay - home).normalized + there).normalized;
+    }
+
+    public const float Clear = 60f, Draws = 1.5f;
+
+    void DrawsRound(float dt)
+    {
+        if (!goesFurther || leg == ToHome || boat.step.tied || (At - Begun).magnitude < Clear || (At - Ends).magnitude < Clear) return;
+        var to = Ends - At;
+        float now = Mathf.Atan2(weather.windToward.x, weather.windToward.y) * Mathf.Rad2Deg, by = Mathf.DeltaAngle(now, Mathf.Atan2(to.x, to.y) * Mathf.Rad2Deg);
+        float turned = (now + Mathf.Clamp(by, -Draws * dt, Draws * dt)) * Mathf.Deg2Rad;
+        weather.windToward = new Vector2(Mathf.Sin(turned), Mathf.Cos(turned)) * weather.windToward.magnitude;
+    }
+
+    Vector2 At => new Vector2(boat.body.position.x, boat.body.position.z);
+    bool OnTheFurtherSide => goesFurther && Vector2.Dot(At - home, (further - home).normalized - (cay - home).normalized) > 0f;
+
+    Vector2 Ends => leg != Out ? home : OnTheFurtherSide ? further : cay;
+
+    int Next(int way) => way != Out ? Out : OnTheFurtherSide ? HomeFromFurther : ToHome;
+
     public void Told(int[] word, bool whole)
     {
         var step = boat.step;
@@ -175,7 +210,7 @@ public sealed class Afloat
     {
         legLaid = way;
         weather = first;
-        if (way == 1) weather.windToward = -first.windToward;
+        if (way != ToHome) weather.windToward = WindOf(way);
         waves.Build(seed, weather);
         waves.Advance(boat.time);
         boat.sea.AsksAnew();
@@ -185,7 +220,7 @@ public sealed class Afloat
     public void Lingers(float dt)
     {
         if (turnsFrom >= 0.0) return;
-        var to = leg == 0 ? home : cay;
+        var to = Ends;
         var at = boat.body.position;
         var v = boat.body.velocity;
         way += (new Vector2(v.x, v.z) - way) * (dt / Lull.Steadies);
@@ -200,12 +235,12 @@ public sealed class Afloat
         double since = boat.time - turnsFrom;
         if (turnsFrom >= 0.0 && since >= Lull.Whole)
         {
-            leg = 1 - leg;
+            leg = Next(leg);
             turnsFrom = -1.0;
         }
         bool turning = turnsFrom >= 0.0;
         share = turning ? Lull.Share(since) : 1f;
-        int blows = turning && Lull.Turned(since) ? 1 - leg : leg;
+        int blows = turning && Lull.Turned(since) ? Next(leg) : leg;
         if (blows != legLaid) Blows(blows);
         shoal = bedAt != null ? Shelter(new Vector2(boat.body.position.x, boat.body.position.z)) : 1f;
         waves.Calm(share * shoal);
@@ -229,6 +264,7 @@ public sealed class Afloat
     {
         aground = touching = false;
         Weathers();
+        DrawsRound(dt);
         Hands(dt);
         if (bedAt != null) Ground(dt);
         if (posts.Count > 0) Posts();
@@ -239,12 +275,14 @@ public sealed class Afloat
 
     Vector3 Corner(int i) => new Vector3((i % 3 - 1) * boat.design.beam * 0.48f, LogsLow, (i / 3 - 1) * boat.design.length * 0.5f);
 
-    bool Shoves => leg == 0 && !boat.step.tied && !Low && boat.crew.Count > 0 && new Vector2(boat.body.position.x - cay.x, boat.body.position.z - cay.y).magnitude < Lull.Near;
+    Vector2 Begun => leg == ToHome ? cay : leg == Out ? home : further;
+
+    bool Shoves => (leg == ToHome || goesFurther) && !boat.step.tied && !Low && boat.crew.Count > 0 && (At - Begun).magnitude < Lull.Near;
 
     void ShovesOff()
     {
         var body = boat.body;
-        var way = new Vector3(first.windToward.x, 0f, first.windToward.y).normalized;
+        var way = new Vector3(weather.windToward.x, 0f, weather.windToward.y).normalized;
         var ahead = body.Forward;
         float off = Vector3.Dot(ahead, way), side = ahead.x * way.z - ahead.z * way.x;
         body.AddForce(way * (body.Mass * Mathf.Max(0f, ShoveFast - Vector3.Dot(body.velocity, way)) * 2f));
@@ -269,7 +307,7 @@ public sealed class Afloat
             var rub = speed > 1e-4f ? along * (-Mathf.Min((shoves ? 0.1f : 1f) * GroundRub * up, share * speed / dt * 0.5f) / speed) : Vector3.zero;
             body.AddForceAtPosition(new Vector3(rub.x, up, rub.z), at);
         }
-        if (shoves && (aground || touching || Vector3.Dot(body.Forward, new Vector3(first.windToward.x, 0f, first.windToward.y).normalized) < BowOff)) ShovesOff();
+        if (shoves && (aground || touching || Vector3.Dot(body.Forward, new Vector3(weather.windToward.x, 0f, weather.windToward.y).normalized) < BowOff)) ShovesOff();
     }
 
     void Posts()

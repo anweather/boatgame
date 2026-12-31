@@ -1,10 +1,10 @@
-// Counts what a phone of 390 by 844 is asked for at the four places (the cay, at sea with the village coming in, home's dock, by the fire at dusk): triangles and draws by thing, how many times each dot is worked out, by what and with how many sums, what lies on the card, what is sent a frame, and the milliseconds of script with the processor as it is and slowed four and six times. The sums, hard sums and readings of a dot are those truly taken, every choice as it falls (sums.mjs has each shader count itself). Usage: node tools/web-game/phone/count.mjs [--was <commit> (that commit's page)] [--only cay,sea] [--json file]
+// Counts what a phone of 390 by 844 is asked for at the four places (the cay, at sea with the village coming in, home's dock, by the fire at dusk): triangles and draws by thing, how many times each dot is worked out, by what and with how many sums, what lies on the card, what is sent a frame, and the milliseconds of script with the processor as it is and slowed four and six times. The sums, hard sums and readings of a dot are those truly taken, every choice as it falls (sums.mjs has each shader count itself). Usage: node tools/web-game/phone/count.mjs [--was <commit> (that commit's page)] [--only cay,sea (pier and street too: the landing of the town in the caps and its street at dusk)] [--json file]
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { Places, here, laid, opened } from './lib.mjs';
+import { Further, Places, here, laid, opened } from './lib.mjs';
 import { counting, shadersOf } from './sums.mjs';
 
-const args = process.argv.slice(2), taken = (n) => (args.includes(`--${n}`) ? args[args.indexOf(`--${n}`) + 1] : null), was = taken('was'), only = taken('only')?.split(',') ?? Places, folder = laid(was ? { from: was, to: join(here, 'out-was') } : {});
+const args = process.argv.slice(2), taken = (n) => (args.includes(`--${n}`) ? args[args.indexOf(`--${n}`) + 1] : null), was = taken('was'), only = taken('only')?.split(',') ?? Places, further = only.some((p) => Further.includes(p)), folder = laid(was ? { from: was, to: join(here, 'out-was') } : {});
 const Things = { sea: ['fair', 'dark', 'water', 'surf', 'water fair', 'water dark'], sky: ['sky'], sand: ['ground', 'holedGround'], paint: ['town', 'room', 'vista', 'shine'], people: ['person', 'people', 'blob', 'under'], plants: ['grass', 'leaves', 'flora'], raft: ['raft solid', 'raft cloth', 'rope', 'ropes'], 'smoke and halos': ['smoke', 'halo'] };
 
 const timed = `(() => {
@@ -18,7 +18,7 @@ const timed = `(() => {
 })();`;
 
 async function asks(share) {
-  const { page, said, close } = await opened({ folder, share, before: timed }), slows = await page.context().newCDPSession(page), out = {};
+  const { page, said, close } = await opened({ folder, share, further, before: timed }), slows = await page.context().newCDPSession(page), out = {};
   for (const p of only) {
     await page.evaluate(async (p) => {
       window.books.blind = true;
@@ -68,7 +68,7 @@ async function dots() {
     const text = counting(frag);
     if (text) shaders[head + frag] = text;
   }
-  const { page, said, close } = await opened({ folder, share: 1, bare: true, still: true, before: `window.countingShaders = ${JSON.stringify(shaders)};` }), out = {};
+  const { page, said, close } = await opened({ folder, share: 1, bare: true, still: true, further, before: `window.countingShaders = ${JSON.stringify(shaders)};` }), out = {};
   for (const p of only) {
     out[p] = await page.evaluate(async ([p, Things]) => {
       const { books, walk } = window, turn = () => window.pump(), things = [...Object.keys(Things), 'other'], thingOf = (n) => Object.keys(Things).find((t) => Things[t].includes(n)) ?? 'other', share = {};

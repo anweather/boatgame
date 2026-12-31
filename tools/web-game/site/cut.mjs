@@ -7,6 +7,7 @@ import { brotliDecompressSync, gunzipSync } from 'node:zlib';
 const here = dirname(fileURLToPath(import.meta.url)), walk = join(here, '../../walk-page');
 export const Ours = JSON.parse(readFileSync(join(here, 'places.json'), 'utf8')), Parts = ['peak', 'gorge', 'crown', 'evening', 'snails', 'whale', 'heat', 'heaven', 'moments', 'cloth', 'tied', 'dived', 'diver'];
 const all = JSON.parse(readFileSync(join(walk, 'places.json'), 'utf8')).places, others = all.filter((p) => !Ours.places[p.key]), folk = [...new Set([...others.map((p) => p.folk).filter((f) => f && f !== 'home'), 'fjord', 'hollow'])].join('|');
+const folkOurs = [...new Set(['home', ...all.filter((p) => Ours.places[p.key]?.name && p.folk).map((p) => p.folk)])].join('|');
 const song = readFileSync(join(walk, 'page/moments.js'), 'utf8').match(/Song = \[(.*?)\];/)[1].split(/', '/).map((l) => l.replace(/^'|'$/g, ''));
 const escaped = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), words = [...others.flatMap((p) => [p.key, p.name, p.tale, p.line]), all[0] && 'From the Cay to the', ...song, ...Object.keys(Ours.said), 'old song', 'new home', 'song in pieces'].filter((w) => w && w !== 'The Gorge');
 export const Foreign = new RegExp(`${words.map(escaped).join('|')}|evening[ -]?door|giant|greylag|rookery|hulk-|hulks|fjord|sleeping hill|legends`, 'i');
@@ -39,7 +40,7 @@ export function code(text) {
   text = text.replace(/^(\/\/[^\n]*\n)+/, '');
   text = without(text, new RegExp(`'(${keys}|(${folk})-[a-z-]+)': `));
   text = without(text, new RegExp(`(?<=[{ ])(${folk}): (?=')`));
-  text = text.replace(new RegExp(`'(${keys})'`, 'g'), "'elsewhere'").replace(new RegExp(`\\^\\((${folk}|home|\\|)+\\)-`), '^(home)-');
+  text = text.replace(new RegExp(`'(${keys})'`, 'g'), "'elsewhere'").replace(new RegExp(`\\^\\((${folk}|${folkOurs}|\\|)+\\)-`), `^(${folkOurs})-`);
   return text.replace(/(\^\(|\|)(Giant\w*|Whale\w*)(?=\|)/g, (_, a) => (a === '^(' ? '^(Bare' : ''));
 }
 

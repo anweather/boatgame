@@ -125,3 +125,13 @@ test('an address is one house: IPv4 whole, IPv6 by its first half; and it is for
   all.forgets(6000);
   assert.equal(all.all.size, 0);
 });
+
+test('a lantern hung at the caps is kept beside the masts and apart from them, and who never hangs one is told nothing of it', () => {
+  const told = [], parties = new Parties({ limits: Limits, now: 0, tell: (line, m) => told.push(JSON.parse(m)), ends: () => {} }), party = parties.makes(0), seat = parties.sits(party.code, 'a'.repeat(32), 'one', [], 0);
+  const one = seat.seat ?? seat;
+  assert.ok(isLeft([2, -1, 1]) && !isLeft([2, -1, 0]) && !isLeft([2, 9, 1]));
+  parties.keeps(one, [3, 6], 20 * Second);
+  assert.deepEqual(told.at(-1), { t: 'kept', all: [[3, 6]], many: 1 });
+  parties.keeps(one, [2, -1, 1], 40 * Second);
+  assert.deepEqual(told.at(-1), { t: 'kept', all: [[3, 6]], many: 1, lit: [[2, -1]], lits: 1 });
+});

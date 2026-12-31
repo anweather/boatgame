@@ -12,7 +12,7 @@ export const isMast = (v) => Array.isArray(v) && v.length === 7 && v.every((n) =
 
 export class LongMast {
   constructor(voyage, place) {
-    Object.assign(this, { voyage, place, laid: [], round: 0, ends: Lies.map((e) => [...e]), stamp: 0, end: 0, waits: 0, cheer: 0, mates: [], arms: null });
+    Object.assign(this, { voyage, place, laid: [], round: 0, ends: Lies.map((e) => [...e]), stamp: 0, end: 0, waits: 0, cheer: 0, mates: [], arms: null, spot: Crutch });
   }
 
   get ring() {
@@ -23,7 +23,7 @@ export class LongMast {
     const line = globalThis.partyLine;
     if (this.line === line || !line?.onKept) return;
     this.line = line;
-    line.onKept((all, many) => this.finds(all, many));
+    line.onKept((...all) => this.finds(...all));
   }
 
   finds(all, many) {
@@ -199,12 +199,12 @@ export class LongMast {
 
   cheers(dt) {
     if (this.cheer <= 0) return;
-    const folk = this.place.life?.all.filter((v) => !v.way && v.last && ['stand', 'keep'].includes(v.kind) && far([v.last[0], v.last[2]], Crutch) < 34) ?? [];
+    const { spot } = this, folk = this.place.life?.all.filter((v) => !v.way && v.last && ['stand', 'keep'].includes(v.kind) && far([v.last[0], v.last[2]], spot) < 34) ?? [];
     this.cheer -= dt;
     for (const v of folk) {
       if (this.cheer > 0) {
         v.wasP ??= v.p;
-        if (v.p.a?.[0] !== 'cheering, standing') Object.assign(v, { p: { ...v.p, a: ['cheering, standing'] }, beat: -1, turn: Math.atan2(Crutch[0] - v.last[0], Crutch[1] - v.last[2]) });
+        if (v.p.a?.[0] !== 'cheering, standing') Object.assign(v, { p: { ...v.p, a: ['cheering, standing'] }, beat: -1, turn: Math.atan2(spot[0] - v.last[0], spot[1] - v.last[2]) });
       } else if (v.wasP) Object.assign(v, { p: v.wasP, wasP: undefined, beat: -1 });
     }
   }

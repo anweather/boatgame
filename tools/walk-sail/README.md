@@ -44,4 +44,8 @@ can take the oars, which is also how one goes back for a friend left ashore. Thi
 comes along and knows of the squall first (`page/guest.js`), and a tap on nothing points there and calls. In the village the long mast is
 carried to its crutches (`Rules/LongMast.cs`, `page/longmast.js`), and the party's server keeps who carried it.
 
+**On from home (brief 639, the web game alone):** the town in the caps lies 640 m from home's dock (`page/ports.js`). One wind out of home serves for it and for the cay, and draws round to
+the one she is nearer the bearing of (`Rules/Afloat.cs`, `Further`, `DrawsRound`). Its shape on the horizon comes when home is reached (`kept/caps-far.json`, made by `node tools/walk-sail/capsfar.mjs 6`), the town
+itself once she is on her way there. At its landing is the lamp line (`Rules/LampLine.cs`, `page/caps.js`). `node --test tools/walk-sail/caps.test.mjs`; `node tools/web-game/site/try-caps.mjs <folder>` plays it.
+
 Keys: click (or E) takes hold and lets go; A D the oar, W S the sheet; C sits, F points.

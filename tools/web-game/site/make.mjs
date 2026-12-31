@@ -32,7 +32,7 @@ async function data(only) {
   const all = placesOf(JSON.parse(text(from, 'places.json')), only);
   for (const p of all.places) p.hangs = hangsOf(await wholeTown(p));
   const files = new Map([['places.json', JSON.stringify(all)]]), take = (f, change = (v) => v) => files.set(f, change(readFileSync(join(from, f))));
-  for (const f of ['crossing.json', 'raft.json', 'begins.json', 'letters-home.json']) take(f);
+  for (const f of ['crossing.json', 'raft.json', 'begins.json', 'letters-home.json', ...(all.places.some((p) => p.key === 'cap-landing') ? ['caps-far.json', 'letters-cap.json'] : [])]) take(f);
   for (let i = 0; i < all.people; i++) take(`people/${i}.json`);
   files.set('people/plain.json', plainOf(Array.from({ length: all.people }, (_, i) => text(from, `people/${i}.json`))));
   for (const own of new Set(all.places.flatMap((p) => (p.folk ? [p.folk] : [])))) for (const f of readdirSync(join(from, 'people', own))) take(`people/${own}/${f}`);
@@ -137,5 +137,5 @@ export async function make({ quick = false, whole = false, base = '/', speed = f
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2), { files, sizes } = await make({ quick: args.includes('--quick'), whole: args.includes('--whole'), speed: args.includes('--speed'), base: args.includes('--base') ? args[args.indexOf('--base') + 1] : '/' }), to = args.includes('--speed') ? alone : out;
   const sum = (want) => (files.filter(want).reduce((n, f) => n + (sizes[f] ?? statSync(join(to, f)).size), 0) / 1e6).toFixed(2);
-  console.log(`${to.slice(here.length + 1)}/: ${files.length} files, ${sum(() => true)} MB as sent; the code ${sum((f) => extname(f) === '.js')}, the cay ${sum((f) => f.startsWith('the-cay/'))}, the home village ${sum((f) => f.startsWith('home-village/'))}, the hill ${sum((f) => f.startsWith('home-hill/'))}, the near village ${sum((f) => f.startsWith('near-village/'))}, the people ${sum((f) => f.startsWith('people/'))}`);
+  console.log(`${to.slice(here.length + 1)}/: ${files.length} files, ${sum(() => true)} MB as sent; the code ${sum((f) => extname(f) === '.js')}, the cay ${sum((f) => f.startsWith('the-cay/'))}, the home village ${sum((f) => f.startsWith('home-village/'))}, the hill ${sum((f) => f.startsWith('home-hill/'))}, the near village ${sum((f) => f.startsWith('near-village/'))}, the caps ${sum((f) => /^(cap-landing|people\/cap)\/|^[a-z]+-cap(s-far|-landing)?[.-]/.test(f))}, the people ${sum((f) => f.startsWith('people/'))}`);
 }

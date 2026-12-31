@@ -52,7 +52,7 @@ public static class HerWord
             if (Mathf.Abs(w[Turn + i]) > 10000 || Mathf.Abs(w[Goes + i]) > 20000 || Mathf.Abs(w[Swings + i]) > 20000) return false;
         }
         if (Mathf.Abs(w[Set]) > 350 || Mathf.Abs(w[Oar]) > 350 || w[Sheet] < 0 || w[Sheet] > 900 || Mathf.Abs(w[Boom]) > 900) return false;
-        if (Mathf.Abs(w[Steer]) > 100 || Mathf.Abs(w[Haul]) > 100 || w[Is] < 0 || w[Is] > 31 || w[Leg] < 0 || w[Leg] > 1 || w[Turns] < -1) return false;
+        if (Mathf.Abs(w[Steer]) > 100 || Mathf.Abs(w[Haul]) > 100 || w[Is] < 0 || w[Is] > 31 || w[Leg] < 0 || w[Leg] > 2 || w[Turns] < -1) return false;
         return Mathf.Abs(w[Post]) <= Furthest && Mathf.Abs(w[Post + 1]) <= Furthest && w[Slack] >= 0 && w[Slack] <= 20000 && Mathf.Abs(w[Over]) <= 20000;
     }
 

@@ -9,6 +9,7 @@ import { Water } from './water.js';
 import { Raft } from './raft.js';
 import { Heard } from './heard.js';
 import { LongMast } from './longmast.js';
+import { Caps, capsFrame, Foot, goesFurther, Head, Ways } from './ports.js';
 import { Arms } from './arms.js';
 import { Drift, landing } from './drift.js';
 import { Guest } from './guest.js';
@@ -48,7 +49,8 @@ export class Voyage {
   static async begun(page, first, share = () => {}, skips = false) {
     const v = new Voyage(page), [crossing, told] = await Promise.all(files.map((f) => json(f)));
     share(0.4);
-    Object.assign(v, { crossing, told, frames: { 'the-cay': Frame.ofCay(crossing.cay), 'home-village': Frame.ofHome() } });
+    Object.assign(v, { crossing, told, frames: { 'the-cay': Frame.ofCay(crossing.cay), 'home-village': Frame.ofHome(), ...(goesFurther(page.list()) ? { [Caps]: capsFrame() } : {}) } });
+    v.ways = v.frames[Caps] ? new Ways(v) : null;
     await v.begins(first);
     v.morning = skips === true ? null : await Morning.of(v, first, !!skips);
     share(1);
@@ -72,16 +74,23 @@ export class Voyage {
   }
 
   get otherKey() {
-    return this.key === 'the-cay' ? 'home-village' : 'the-cay';
+    return this.key !== 'home-village' ? 'home-village' : (this.ways?.other ?? 'the-cay');
   }
+
+  get thing() {
+    return this.key === 'home-village' ? this.mast : (this.ways?.thing ?? null);
+  }
+
+  headOf(key) {
+    return key === Caps ? Head : this.crossing.home.dockHead;  }
 
   async begins(first) {
     const { crossing } = this, home = crossing.home.dockHead, cay = crossing.told.slice(10, 12);
-    this.key = first.key;
+    this.key = this.base = first.key;
     this.worker = new Worker(new URL('worker.js', import.meta.url), { type: 'module' });
     const ready = new Promise((yes, no) => {
       this.worker.onerror = (e) => no(new Error(e.message || 'The raft could not be made.'));
-      this.worker.onmessage = ({ data }) => (data.awake ? this.worker.postMessage({ begin: { told: crossing.told, places: [...cay, ...home], clock: Tour + ((Date.now() / 1000) % Day), leg: 0 } }) : yes(data));
+      this.worker.onmessage = ({ data }) => (data.awake ? this.worker.postMessage({ begin: { told: crossing.told, places: [...cay, ...home], further: this.ways ? Head : null, clock: Tour + ((Date.now() / 1000) % Day), leg: 0 } }) : yes(data));
     });
     const { gl } = first.drawn, data = await ready;
     this.worker.onerror = (e) => console.error(e.message);
@@ -94,8 +103,15 @@ export class Voyage {
     this.water.bank(data.waves);
     this.water.fold = data.fold;
     this.takes(first);
-    this.ties(...this.frames['the-cay'].world(...Berth), 1.6, true);
+    if (first.key === 'the-cay' || !this.ways) this.ties(...this.frames['the-cay'].world(...Berth), 1.6, true);
+    else this.lies(first.key);
     this.asks(0.0125, 0, 0, performance.now() / 1000);
+  }
+
+  lies(key) {
+    const [x, z] = this.headOf(key), [a, b] = key === Caps ? this.frames[Caps].wayOut(0, -1) : this.crossing.home.seaWay, at = [x + a * 3.4, z + b * 3.4];
+    this.worker.postMessage({ leg: key === Caps ? 1 : 0, puts: [...at, (Math.atan2(-a, -b) * 180) / Math.PI] });
+    this.ties(x + a * 1.2, z + b * 1.2, 1.8, false);
   }
 
   takes(place) {
@@ -104,7 +120,7 @@ export class Voyage {
     this.water.crossed();
     const { frame: f, town } = p;
     this.worker.postMessage({ ground: { key: p.key, frame: { at: f.at, side: f.side, ahead: f.ahead, middle: f.middle }, grids: town.grids.map((g) => ({ x: g.x, z: g.z, step: g.step, wide: g.wide, deep: g.deep, heights: g.heights })) } });
-    if (p.key === 'home-village') this.stands(p);
+    if (p.key !== 'the-cay') this.stands(p);
     this.leans(p);
     this.sees();
   }
@@ -121,22 +137,24 @@ export class Voyage {
     Promise.resolve(this.page.folks()).finally(() => this.here && this.brings());
   }
 
-  async brings() {
-    if (this.bringing) return this.bringing;
-    return (this.bringing = this.second().catch((e) => {
+  async brings(key = this.otherKey) {
+    this.bringing ??= new Map();
+    if (this.places[key]?.drawn) return;
+    if (!this.bringing.has(key)) this.bringing.set(key, this.second(key).catch((e) => {
       console.error(e);
-      this.bringing = null;
+      this.bringing?.delete(key);
     }));
+    return this.bringing.get(key);
   }
 
-  async second() {
-    const key = this.otherKey, first = this.here, { page } = this, place = page.list().find((p) => p.key === key), town = await fetched(key, place.parts, () => {}, page.small ? 36 : 0, place.later);
+  async second(key) {
+    const first = this.here, { page } = this, place = page.list().find((p) => p.key === key), town = await fetched(key, place.parts, () => {}, page.small ? 36 : 0, place.later);
     town.hangs = place.hangs;
     await wait();
-    const cay = key === 'the-cay' ? town : first.town, turn = ((this.frames[key].turn - first.frame.turn) * 180) / Math.PI, { facts } = town;
+    const cay = key === 'the-cay' ? town : first.town, turn = ((this.frames[key].turn - first.frame.turn) * 180) / Math.PI, over = this.frames[key].turn - this.frames[this.base].turn, { facts } = town;
     facts.hours = Object.fromEntries(Object.entries(first.town.facts.hours).map(([k, h]) => [k, Array.isArray(h) ? h.map((o) => ({ ...o, sunFrom: o.sunFrom - turn })) : { ...h, sunFrom: h.sunFrom - turn }]));
     if (key === 'the-cay') facts.vista = null;
-    else if (cay.facts.column) {
+    else if (key === 'home-village' && cay.facts.column) {
       const [x, , z] = cay.facts.column, smoke = this.frames[key].here(...first.frame.world(x, z));
       (facts.smokes ??= []).push([smoke[0], 4.6, smoke[1], ...cay.facts.smokes.at(-1).slice(3)]);
     }
@@ -147,13 +165,13 @@ export class Voyage {
     drawn.sunWas = null;
     first.drawn.sunWas = first.drawn.nearWas = null;
     await wait();
-    const p = { key, place, town, drawn, solid, body: new Body(solid, town.facts.water), skyTurn: [Math.cos((turn * Math.PI) / 180) - 1, Math.sin((turn * Math.PI) / 180)] };
+    const p = { key, place, town, drawn, solid, body: new Body(solid, town.facts.water), skyTurn: [Math.cos(over) - 1, Math.sin(over)] };
     this.places[key] = p;
     p.frame = this.frames[key];
     this.leans(p);
     const { frame: f } = p;
     this.worker.postMessage({ ground: { key, frame: { at: f.at, side: f.side, ahead: f.ahead, middle: f.middle }, grids: town.grids.map((g) => ({ x: g.x, z: g.z, step: g.step, wide: g.wide, deep: g.deep, heights: g.heights })) } });
-    if (key === 'home-village') await this.stands(p);
+    if (key !== 'the-cay') await this.stands(p);
     await this.sees();
     page.peoples(p).then((came) => p.life ?? Object.assign(p, came));
     town.follows?.().then((bytes) => bytes && drawn.comes(bytes)).catch((e) => console.error(e));
@@ -161,7 +179,12 @@ export class Voyage {
   }
 
   async sees() {
-    const cay = this.places['the-cay'], home = this.places['home-village'];
+    const cay = this.places['the-cay'], home = this.places['home-village'], caps = this.places[Caps];
+    if (caps && home && caps.farOf !== home.town) {
+      caps.farOf = home.town;
+      caps.far = new FarIsle(caps.drawn.gl, isleOf(home.town, this.frames['home-village'], this.frames[Caps], this.page.small ? 8 : 5));
+      await wait();
+    }
     if (!cay || !home) return;
     const { gl } = cay.drawn, step = this.page.small ? 8 : 5, [a, b] = [this.frames['the-cay'], this.frames['home-village']];
     if (!cay.far || cay.farOf !== home.town) {
@@ -177,9 +200,11 @@ export class Voyage {
   }
 
   async stands(p) {
-    this.mast ??= new LongMast(this, p);
-    this.mast.place = p;
-    const { solid, drawn, town, frame } = p, dock = this.crossing.home, all = posts(dock), [mx, mz] = frame.here(...dock.dockHead);
+    const caps = p.key === Caps, { solid, drawn, town, frame } = p, dock = this.crossing.home, all = caps ? [] : posts(dock), [mx, mz] = frame.here(...this.headOf(p.key));
+    if (!caps) {
+      this.mast ??= new LongMast(this, p);
+      this.mast.place = p;
+    }
     let from = performance.now();
     const breathes = async () => {
       if (performance.now() - from < 8) return;
@@ -194,8 +219,10 @@ export class Voyage {
       for (let z = mz - 26; z <= mz + 26; z += 0.6) if (town.heightAt(x, z) <= 0.15 && solid.over(x, z, -0.25, 0.75) !== -Infinity) all.push([...frame.world(x, z), 0.3]);
       await breathes();
     }
-    if (this.posts) return;
-    this.posts = all;
+    this.standing ??= new Set();
+    if (this.standing.has(p.key)) return;
+    this.standing.add(p.key);
+    this.posts = [...(this.posts ?? []), ...all];
     this.worker.postMessage({ posts: all });
   }
 
@@ -278,11 +305,12 @@ export class Voyage {
     this.goes_();
     this.floats();
     this.morning?.step(this.real);
-    if (this.key === 'home-village') this.mast?.step(this.real);
+    this.ways?.step();
+    this.thing?.step(this.real);
   }
 
   chosen() {
-    const { dockHead } = this.crossing.home, [x, z] = this.on === 'sea' ? this.sea : [this.row[0], this.row[2]], far = Math.hypot(x - dockHead[0], z - dockHead[1]), to = far < Between - (this.key === 'home-village' ? 0 : 15) ? 'home-village' : 'the-cay';
+    const { dockHead } = this.crossing.home, [x, z] = this.on === 'sea' ? this.sea : [this.row[0], this.row[2]], far = Math.hypot(x - dockHead[0], z - dockHead[1]), to = far < Between - (this.key === 'home-village' ? 0 : 15) ? 'home-village' : (this.ways?.toward([x, z]) ?? 'the-cay');
     if (to === this.key || !this.places[to]?.drawn) return;
     const { state } = this.page, was = this.frame, now = this.frames[to], [a, b] = now.way(...was.wayOut(Math.sin(state.yaw), Math.cos(state.yaw)));
     state.yaw = Math.atan2(a, b);
@@ -301,7 +329,7 @@ export class Voyage {
     if (s.on) return s;
     if (s.place && s.place !== this.key) return { hidden: true, ...s };
     const b = believed(p, this.page.together.within);
-    return b ? Object.assign(b, { me: s.me, raft: s.raft, term: s.term, her: s.her, dawn: s.dawn, mast: s.mast, pulls: 0, on: null, frame: 'land' }) : null;
+    return b ? Object.assign(b, { me: s.me, raft: s.raft, term: s.term, her: s.her, dawn: s.dawn, mast: s.mast, lamp: s.lamp, pulls: 0, on: null, frame: 'land' }) : null;
   }
 
   joins() {
@@ -681,7 +709,7 @@ export class Voyage {
   moors() {
     const bow = this.pose.out([0, 0, 1.68]), [x, z] = this.frame.world(bow[0], bow[2]);
     if (this.crew.captain !== this.me && this.touched && this.crew.captain) return;
-    if (this.key !== 'home-village' || !this.posts) return this.ties(x, z, 1.5, false);
+    if (this.key === 'the-cay' || !this.posts) return this.ties(x, z, 1.5, false);
     const post = [...this.posts].sort((a, b) => Math.hypot(a[0] - x, a[1] - z) - Math.hypot(b[0] - x, b[1] - z))[0], far = Math.hypot(post[0] - x, post[1] - z);
     if (far > 9) return this.ties(x, z, 1.5, false);
     this.ties(post[0], post[1], Math.max(1.4, Math.min(3, far)), false);
@@ -723,7 +751,7 @@ export class Voyage {
     if (crowded) this.held = Math.min(this.held, 0.5);
     if (Deck$.ClimbsOut(this.held)) return this.boards(this.feet(), local);
     const { town, body } = here, ground = town.heightAt(x, z);
-    const { dockHead } = this.crossing.home, byTheDock = here.key === 'home-village' && Math.hypot(this.sea[0] - dockHead[0], this.sea[1] - dockHead[1]) < 9 && !Deck$.HoldsTheRope(flat(local)) && !this.held;
+    const head = this.headOf(here.key), byTheDock = here.key !== 'the-cay' && Math.hypot(this.sea[0] - head[0], this.sea[1] - head[1]) < 9 && !Deck$.HoldsTheRope(flat(local)) && !this.held;
     if (ground > town.facts.water - SeaDeep + 0.05 || byTheDock) {
       body.set(x, Math.max(ground, town.facts.water - SeaDeep), z);
       return this.leaves(this.feet());
@@ -751,7 +779,7 @@ export class Voyage {
 
   washes() {
     const from = this.key;
-    const [x, z] = from === 'the-cay' ? Beach : this.frames[from].here(...this.crossing.home.dockFrom), { body } = this.here;
+    const [x, z] = from === 'the-cay' ? Beach : from === Caps ? Foot : this.frames[from].here(...this.crossing.home.dockFrom), { body } = this.here;
     body.set(x, undefined, z);
     this.leaves([x, body.at[1], z]);
     this.says('The sea has brought you ashore.', 6);
@@ -913,7 +941,7 @@ export class Voyage {
   down(t, mouse) {
     this.heard.begins();
     if (!this.here) return false;
-    if (this.key === 'home-village' && this.mast?.pressed(t, mouse)) return 'hand';
+    if (this.thing?.pressed(t, mouse)) return 'hand';
     const hand = this.morning?.pressed(t, mouse);
     if (hand) return hand;
     if (this.on !== 'raft' || !this.works || mouse) return false;
@@ -958,7 +986,7 @@ export class Voyage {
   }
 
   tapped(x, y, at) {
-    if (!this.on && this.mast?.held) return this.mast.lets();
+    if (!this.on && this.thing?.held) return this.thing.lets();
     if (!this.on && !this.morning?.carries && this.wavesTo(x, y)) return true;
     if (!this.on) return this.morning?.asked(), false;
     if (this.on !== 'raft') return false;
@@ -1090,10 +1118,12 @@ export class Voyage {
       (o.raft ??= this.hers.another()).shaped({ pose: o.pose, points: this.full?.points ?? points, turn: -(Math.abs(boom) >= 53 ? boom : (Math.sign(boom) || 1) * 53), ahead: this.full?.ahead ?? row[19], helm: o.helm, blows: [row[13], 0, row[15]], now: this.clock, hand: null });
       also.push(o.raft);
     }
-    if (this.mast && this.key === 'home-village') {
-      this.mast.hands();
-      also.push(this.mast.shaped(this.hers.gl, eye));
+    const { thing } = this;
+    if (thing) {
+      thing.hands();
+      also.push(thing.shaped(this.hers.gl, eye));
     }
+    if (this.ways?.seen && this.key !== Caps) also.push(this.ways.seen.in(this.key));
     const farOk = here.far && (this.key !== 'the-cay' || !here.drawn.vista || this.swaps(eye, way));
     if (farOk) also.push(here.far);
     water.told({ phases: row.subarray(at, at + 64), gusts: row.subarray(at + 64, at + 84), wind: [row[10], 0, row[12]], frame: this.frame, pose, speed, now: this.clock, share: row[31] });
@@ -1197,7 +1227,7 @@ export class Voyage {
     if (now - this.told_ < Tells) return null;
     this.told_ = now;
     if (!this.here) return common;
-    const { state } = this.page, sails = this.touched && this.crew.captain === this.me && this.word && this.pose, own = { me: this.me, place: this.key, raft: this.touched ? this.raft : null, term: this.touched ? this.crew.term : null, her: sails ? this.word : null, pulls: this.pulls || null, furls: this.asksFurl ?? null, drift: this.touched ? this.drift.tells(this.crew.captain === this.me) : null, points: this.pointed ? [this.pointed.n, Math.round(around(this.pointed.yaw - (this.pose?.yaw ?? 0)) * 1000), Math.round(this.pointed.up * 1000)] : null, dawn: this.morning?.quiet ? this.morning.tells() : null, mast: this.key === 'home-village' && !this.on ? (this.mast?.tells() ?? null) : null, rows: this.rowing ? (this.rowing.how === 'RowsTo' ? [1, Math.round(this.rowing.by[0] * 10), Math.round(this.rowing.by[1] * 100)] : [0, ...this.rowing.by.map((v) => Math.round(v * 100))]) : null };
+    const { state } = this.page, sails = this.touched && this.crew.captain === this.me && this.word && this.pose, own = { me: this.me, place: this.key, raft: this.touched ? this.raft : null, term: this.touched ? this.crew.term : null, her: sails ? this.word : null, pulls: this.pulls || null, furls: this.asksFurl ?? null, drift: this.touched ? this.drift.tells(this.crew.captain === this.me) : null, points: this.pointed ? [this.pointed.n, Math.round(around(this.pointed.yaw - (this.pose?.yaw ?? 0)) * 1000), Math.round(this.pointed.up * 1000)] : null, dawn: this.morning?.quiet ? this.morning.tells() : null, mast: this.key === 'home-village' && !this.on ? (this.mast?.tells() ?? null) : null, lamp: this.key === Caps && !this.on ? (this.thing?.tells() ?? null) : null, rows: this.rowing ? (this.rowing.how === 'RowsTo' ? [1, Math.round(this.rowing.by[0] * 10), Math.round(this.rowing.by[1] * 100)] : [0, ...this.rowing.by.map((v) => Math.round(v * 100))]) : null };
     if (!this.on) return { ...common, ...own, aboard: null, swims: null, by: null };
     const yaw = this.on === 'raft' ? around(state.yaw - this.pose.yaw) : Math.atan2(...this.frame.wayOut(Math.sin(state.yaw), Math.cos(state.yaw)));
     return { ...common, ...own, ...said({ on: this.on, local: this.local, yaw, pitch: state.pitch, how: this.how, works: this.works, sheet: this.mine.sheet ? this.row[17] : -1, lean: this.lean, sea: this.sea, by: this.besideHer() }) };
@@ -1211,6 +1241,10 @@ export class Voyage {
 
   lived(key, came) {
     if (this.places[key]) Object.assign(this.places[key], came);
+  }
+
+  get fov() {
+    return (this.page.tall() ? 76 : 64) + this.wide;
   }
 
   get wide() {

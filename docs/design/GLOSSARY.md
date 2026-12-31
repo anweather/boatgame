@@ -3207,6 +3207,8 @@ and the sailing word follows once in brackets.
   by the hand that holds it (held longer than a tap, farther the longer, as a charm is) and caught by an open hand that closes as it comes; a long one
   is carried by an end each. The keeper is the machine that answers who has it. The first two are the **hot coal** (from a fire to the cold **beacon**, a
   cone of poles that burns once it is there) and the **long mast** (through a grove to its two **crutches**; a palm knocked drops a nut).
+  In the web game the **lamp line** (`tools/walk-sail/Rules/LampLine.cs`): a line over the shore of the town in the caps that one hauls down at its post and
+  another hangs a dark lantern on; it lights as the line runs up, in the colours of both, and stays for whoever comes by the same link.
 
 **Throw**
 : A thing in one hand thrown along the look (G10, `BoatPlan/Throwing`, shared with the harpoon of D24 and the

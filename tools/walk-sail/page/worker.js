@@ -40,10 +40,11 @@ function answer(asked, began) {
 
 onmessage = ({ data }) => {
   if (data.begin) {
-    const { told, places, clock, leg } = data.begin;
+    const { told, places, further, clock, leg } = data.begin;
     aboard = Aboard$.make(Float32Array.from(told));
     const { she } = aboard;
     she.Lies(...places.map(Math.fround));
+    if (further) she.Further(...further.map(Math.fround));
     if (clock) she.boat.time = clock;
     if (leg) she.Begins(leg);
     she.bedAt = bedAt;
@@ -56,6 +57,7 @@ onmessage = ({ data }) => {
   if (data.ground) return void grounds.set(data.ground.key, data.ground);
   if (data.ties) aboard.she.TiedAt(...data.ties);
   if (data.castOff) aboard.she.CastOff();
+  if (data.leg !== undefined) aboard.she.Begins(data.leg);
   if (data.puts) aboard.she.Put(...data.puts);
   if (data.squalls) aboard.Squalls(...data.squalls.map(Math.fround));
   if (data.noSquall) aboard.squall = null;

@@ -7,7 +7,7 @@ import { fast, lacks, Lacks, measures } from './fast.js';
 
 const $ = (id) => document.getElementById(id), root = document.documentElement, base = root.dataset.base, touch = matchMedia('(pointer: coarse)').matches, shown = (id, on) => $(id).classList.toggle('on', on), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 globalThis.oarStays = /[?&]oar=stays/.test(location.search);
-const Looks = 2600, Tries = 25000, Back = 2 * 3600e3, AsksAfter = 45, MastFor = 150, Faces = [['Good', 'M10 24Q19 33 28 24'], ['So so', 'M11 26H27'], ['Not good', 'M10 28Q19 19 28 28']];
+const Looks = 2600, Tries = 25000, Back = 2 * 3600e3, Leg = 20, AsksAfter = 45, MastFor = 150, Faces = [['Good', 'M10 24Q19 33 28 24'], ['So so', 'M11 26H27'], ['Not good', 'M10 28Q19 19 28 28']];
 const one = { code: codeIn(location.pathname), members: [], room: null, me: '', api: null, going: null, inside: false, opened: null, began: 0, village: 0, asked: false, aim: null, left: new Map(), sent: new Set(), asksOut: '', hears: false, went: null, again: null };
 const Ended = { full: 'This party is full: eight can be in it.', gone: 'That party is over. Begin one of your own.', refused: 'This link leads to nobody. Ask for it again, or begin one of your own.', shut: 'This link is shut. You can begin a party of your own.', out: 'You were put out of this party. You can begin one of your own.' };
 
@@ -250,7 +250,7 @@ async function carriesOn(saved) {
     return void beside(saved.spot);
   }
   if (saved.dawn) voyage.morning.gone = saved.dawn[0];
-  voyage.worker.postMessage({ puts: saved.her, castOff: true });
+  voyage.worker.postMessage({ ...([1, 2].includes(saved.leg) ? { leg: saved.leg } : {}), puts: saved.her, castOff: true });
   voyage.boards(voyage.pose.out([0, 0.02, -0.6]), [0, 0.02, -0.6]);
   voyage.climb = null;
 }
@@ -315,7 +315,7 @@ function keeps() {
   const { key, voyage, body, state } = window.walk;
   if (!one.inside || !state.walking || !body) return;
   const row = voyage?.row, on = voyage?.on === 'raft', { morning } = voyage ?? {};
-  stored(sessionStorage, 'was', JSON.stringify({ at: Date.now(), code: one.code, key: on ? 'the-cay' : key, on, spot: [...body.at, state.yaw], went: one.went?.kept() ?? one.again, whole: morning ? morning.whole : true, dawn: morning?.quiet ? morning.tells() : null, her: row ? [row[0], row[2], (Math.atan2(2 * (row[3] * row[5] + row[4] * row[6]), 1 - 2 * (row[3] ** 2 + row[4] ** 2)) * 180) / Math.PI] : null }));
+  stored(sessionStorage, 'was', JSON.stringify({ at: Date.now(), code: one.code, key: on ? 'the-cay' : key, on, spot: [...body.at, state.yaw], went: one.went?.kept() ?? one.again, whole: morning ? morning.whole : true, dawn: morning?.quiet ? morning.tells() : null, her: row ? [row[0], row[2], (Math.atan2(2 * (row[3] * row[5] + row[4] * row[6]), 1 - 2 * (row[3] ** 2 + row[4] ** 2)) * 180) / Math.PI] : null, leg: voyage?.word?.[Leg] ?? 0 }));
 }
 
 function counts() {
