@@ -58,13 +58,16 @@ Whether home reaches 120 is open: 602 could not explain its 16 to 17 ms by what 
 | The columns' paint on a rock that has no columns | valley's rock, cliffs' feet | gone, with the form for both together |
 | The valley's clefts filled by rule as well as by hand | no place that holds, valley's rock | by hand on the valley, by rule elsewhere |
 | Whoever comes home with the crew hangs nothing on the wall | shelf, weaver | they hang one up |
+| **No build at all:** three shaders asked for one word twice in a pass, and Unity 6 refuses that. It came with the third build | the PC's third build | the third build's mend is in, one line for each, and the lint finds it now |
 | Torn falls only together with the ground that was judged no | falling water, cliffs' feet | a switch of its own |
 | `-tree-cards-whole` giving back half of the old far trees | far wood, home's shade | it gives back all |
 
 ## For the PC
 
+**Before the build:** 18 GB of memory free and nothing beside it; it takes 50 to 100 minutes.
+
 1. Lay the scene (`node tools/make/compile.mjs build`) and commit what it makes.
-2. **Record the shaders' forms from this branch:** `node tools/measure/play/forms-tour.mjs`, about three hours, then commit the lists. An older recording lacks the new grass, the falls and the people's one mesh.
+2. **Record the shaders' forms from this branch,** when there is time for it: `node tools/measure/play/forms-tour.mjs`, about three hours, then commit the lists and build again. Without it the build is sound, and the first minutes still stop for up to three seconds. An older recording lacks the new grass, the falls and the people's one mesh.
 3. `node tools/make/build.mjs --mountain`. Copy the build to `unity/Builds/play-full-speed-4`.
 4. Put everything in [`folder/`](folder/) beside `Boat.exe`: nine start files, `read me.txt`, `for two people.txt`.
 5. `node tools/make/three-cities.mjs files unity/Builds/play-full-speed-4`. **Make them anew from this branch, not an earlier copy:** the cities' ground is another since 606.
@@ -100,7 +103,7 @@ The full run is still going; its result comes here.
 
 1. **Nobody has seen it, and nothing was timed.** The grass's ground map, the shade by the hour, the shadow layers and the people's one mesh have never run in Unity, alone or together.
 2. **The stops of up to three seconds stay** until the PC has made its recording from this branch.
-3. **Rock still holds a player in some places.** Of the 25 places asked, the castle town's sea cliff is the worst: 14 spots, the largest 39 m². Home has 12; 601 alone had 4. The rock of the two branches together opens some again, and a second look cost three times the wait. Counted before 604's rock came in.
+3. **Rock still holds a player in some places.** Of the 25 places asked, the castle town's sea cliff is the worst: 14 spots, the largest 39 m². Home has 8, high up and by its sea cliffs, where there were about 50; the largest is a pit of 21 m² and up to 5 m deep on the hill at (71, 132). 601 alone had 4: the rock of the branches together opens some again, and a second look cost three times the wait. All are in `core/Tests.Integration.Holds/left.txt`.
 4. **Behind the Valley Island's falls river gravel stands upright,** where rock should be, seen through the gaps in the water. A grey patch of mist hangs before one stone. Both are in the picture below, both came with the branches.
 5. Two machines have not tried any of it: raft, bell, doors, eggs, dog, the wall, somebody helped out of the water.
 6. The bell moves a raft in one moment; a friend beside it sees it vanish.
