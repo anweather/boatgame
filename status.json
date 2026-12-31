@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T15:53:34-07:00",
+ "at": "2026-12-31T15:55:40-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -76,9 +76,21 @@
   "open": 59,
   "all": 294
  },
- "workers": 15,
+ "workers": 14,
  "ask": null,
  "log": [
+  {
+   "title": "Bird stutter fixed",
+   "line": "For build seven",
+   "at": "2026-12-31T15:48:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/perf/birds-and-the-first-stop"
+  },
+  {
+   "title": "No more floating hillsides",
+   "line": "For build seven",
+   "at": "2026-12-31T15:21:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/bugfix/brooks-over-cut-rock/docs/research/looks/brooks-over-cut-rock"
+  },
   {
    "title": "Rockfalls under the cliffs",
    "line": "For build seven",
@@ -138,18 +150,6 @@
    "line": "Next web version",
    "at": "2026-12-31T12:51:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/bugfix/web-game-played/docs/work/reviews/web-game/played-31-december"
-  },
-  {
-   "title": "Great fall: a way up",
-   "line": "For build six",
-   "at": "2026-12-31T12:48:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/look/great-fall-in-game/docs/research/looks/great-fall-in-game"
-  },
-  {
-   "title": "Castle town: half the draws",
-   "line": "For build six",
-   "at": "2026-12-31T12:48:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/perf/town-draws/docs/research/speed/town-draws"
   }
  ]
 }
