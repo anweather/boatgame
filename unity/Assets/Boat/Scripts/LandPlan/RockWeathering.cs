@@ -33,6 +33,7 @@ public static class RockWeathering
     {
         made.lichen = new float[made.rocks.Count];
         made.bright = new float[made.rocks.Count];
+        made.moss = new float[made.rocks.Count];
         for (int k = 0; k < made.rocks.Count; k++)
         {
             var r = made.rocks[k];
@@ -41,6 +42,7 @@ public static class RockWeathering
             bool seaUpwind = from != Vector2.zero && (ground(at + from * (ShoreLooks / 3f)) < 0f || ground(at + from * (ShoreLooks * 2f / 3f)) < 0f || ground(at + from * ShoreLooks) < 0f);
             float shelter = from == Vector2.zero ? 0f : Mathf.Max(ground(at + from * 6f), ground(at + from * 14f)) - h;
             made.lichen[k] = LichenOfPlace(h, peak, seaUpwind, shelter);
+            made.moss[k] = RockKnown.MossOfPlace(h, seaUpwind, shelter, RockKnown.DampOf(plan.made, at));
             made.bright[k] = BrightOfPlace(h, peak, seaUpwind, IslandRocks.U(plan, k, 41));
         }
     }
@@ -91,19 +93,33 @@ public static class RockWeathering
         {
             var r = made.rocks[i];
             for (int k = 0; k < r.count; k++)
-                lichens[r.first + k] = new Vector4(LichenOnFace(made.lichen[i], made.normals[r.first + k], from), made.bright[i], r.kind == IslandRocks.Kind.Column ? 0f : 1f, made.verts[r.first + k].y - ground(new Vector2(made.verts[r.first + k].x, made.verts[r.first + k].z)));
+                lichens[r.first + k] = new Vector4(LichenOnFace(made.lichen[i], made.normals[r.first + k], from), made.bright[i], r.kind == IslandRocks.Kind.Column ? 0f : RockKnown.Told(r.shape, r.own), made.verts[r.first + k].y - ground(new Vector2(made.verts[r.first + k].x, made.verts[r.first + k].z)));
         }
         return lichens;
     }
 
-    internal static Color[] Colours(List<IslandRocks.Rock> rocks, int count)
+    internal static Color[] Colours(IslandPlan plan, IslandRocks.Made made, Vector3[] faces)
     {
-        var colors = new Color[count];
-        foreach (var r in rocks)
+        var colors = new Color[faces.Length];
+        var edges = RockKnown.Edges(made, faces);
+        for (int i = 0; i < made.rocks.Count; i++)
         {
-            float bare = r.kind == IslandRocks.Kind.Column || r.kind == IslandRocks.Kind.Block ? 0.97f : r.kind == IslandRocks.Kind.Outcrop ? 0.88f : r.kind == IslandRocks.Kind.Boulder ? 0.8f : r.kind == IslandRocks.Kind.Scree ? 0.92f : 0.82f;
-            for (int k = 0; k < r.count; k++) colors[r.first + k] = new Color(0f, bare, 0f, 1f);
+            var r = made.rocks[i];
+            bool column = r.kind == IslandRocks.Kind.Column;
+            float bare = column || r.kind == IslandRocks.Kind.Block ? 0.97f : r.kind == IslandRocks.Kind.Outcrop ? 0.88f : r.kind == IslandRocks.Kind.Boulder ? 0.8f : r.kind == IslandRocks.Kind.Scree ? 0.92f : 0.82f;
+            float dry = !column && StandsInWater(plan, r) ? 0f : 1f;
+            for (int k = r.first; k < r.first + r.count; k++)
+                colors[k] = column ? new Color(0f, bare, 0f, 1f) : new Color(RockKnown.MossAt(made.moss[i], made.normals[k], made.lichens[k].w, r.size.y), bare, edges[k], dry);
         }
         return colors;
+    }
+
+    static bool StandsInWater(IslandPlan plan, IslandRocks.Rock r)
+    {
+        if (plan.made is not ILeftByWater { Left: true } left) return false;
+        float reach = r.size.x * 0.6f;
+        for (int k = 0; k < 4; k++)
+            if (left.InWater(new Vector2(r.at.x + (k == 0 ? reach : k == 1 ? -reach : 0f), r.at.z + (k == 2 ? reach : k == 3 ? -reach : 0f)))) return true;
+        return false;
     }
 }

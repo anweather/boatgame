@@ -544,6 +544,9 @@
     <GameModuleFile Include="$(Game)LandPlan/RockHold.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockKept.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockKind.cs"                                 Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/HewnStone.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/RockForm.cs"                                 Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/RockKnown.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockLump.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockNoise.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockParts.cs"                                Module="landplan" />
