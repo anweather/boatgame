@@ -1,9 +1,9 @@
-// Two phones for two people who cannot hold one: each sees its screen as a picture and does what a file of deeds says, together over the real room server, from the first screen to the question in the village. Time stands still for both while either of them thinks, and passes for both alike; the seconds in between are passed step by step and only the last is drawn. The second phone opens when the first has sent its link, by whatever way it found. Usage: node tools/web-game/site/strangers.mjs <folder> [--site <a made site kept aside, in place of out/>] (it stays open two hours; an empty file <folder>/stop ends it). Each hand asks by: node tools/web-game/site/strangers.mjs <folder> <1 or 2> '<deed>' and is answered when the time it asked for has passed; see.png in its own folder is its screen. A deed: { "tap": [x, y], "times": 2, "type": "words", "down": { "1": [x, y] }, "move": { "1": [x, y] }, "up": [1], "ms": 1500 }. What was done when is kept in <folder>/story.jsonl.
+// Two phones for two people who cannot hold one: each sees its screen as a picture and does what a file of deeds says, together over the real room server, from the first screen to the question in the village. Time stands still for both while either of them thinks, and passes for both alike; the seconds in between are passed step by step and only the last is drawn. The second phone opens when the first has sent its link, by whatever way it found. Usage: node tools/web-game/site/strangers.mjs <folder> [--site <a made site kept aside, in place of out/>] [--oar stays (the oar that stays where it is left)] (it stays open two hours; an empty file <folder>/stop ends it). Each hand asks by: node tools/web-game/site/strangers.mjs <folder> <1 or 2> '<deed>' and is answered when the time it asked for has passed; see.png in its own folder is its screen. A deed: { "tap": [x, y], "times": 2, "type": "words", "down": { "1": [x, y] }, "move": { "1": [x, y] }, "up": [1], "ms": 1500 }. What was done when is kept in <folder>/story.jsonl.
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
 
-const args = process.argv.slice(2), folder = resolve(args[0]), Step = 50, Most = 20000, Size = [390, 844], wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const args = process.argv.slice(2), folder = resolve(args[0]), Step = 50, Most = 20000, Size = [390, 844], oar = args.includes('--oar') ? `?oar=${args[args.indexOf('--oar') + 1]}` : '', wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 if (/^[12]$/.test(args[1] ?? '')) {
   const own = join(folder, args[1]), done = join(own, 'done.json'), until = Date.now() + 580e3;
@@ -126,7 +126,7 @@ class Phone {
     await this.sees();
     const is = await this.page.evaluate(() => {
       const w = window.walk, v = w?.voyage, on = (id) => document.getElementById(id)?.classList.contains('on');
-      return { key: w?.key, on: v?.on ?? null, works: v?.works, rows: v?.morning?.rows, where: v?.morning?.where?.() ?? null, laid: v?.morning?.beach.raft.LogsPlaced, mastless: v?.morning?.mastless, friends: w?.together?.friends.size, hint: on('hint') ? document.getElementById('hint').textContent : '', asked: on('ask'), at: (v?.on && v.pose ? v.feet() : w?.body?.at)?.map((x) => Math.round(x)), did: v?.morning?.watched.said().firsts ?? null };
+      return { key: w?.key, on: v?.on ?? null, works: v?.works, rows: v?.morning?.rows, where: v?.morning?.where?.() ?? null, laid: v?.morning?.beach.raft.LogsPlaced, mastless: v?.morning?.mastless, down: v?.sailDown, oar: v?.row ? Math.round(v.row[16]) : null, off: v?.row && v.pose ? Math.round((((Math.atan2(v.crossing.home.dockHead[0] - v.row[0], v.crossing.home.dockHead[1] - v.row[2]) - Math.atan2(...v.frame.wayOut(Math.sin(v.pose.yaw), Math.cos(v.pose.yaw))) + 3 * Math.PI) % (2 * Math.PI)) - Math.PI) * 57.3) : null, far: v?.row ? Math.round(v.dockFar) : null, squall: v?.trip ? Math.round(v.trip[1]) : null, thing: v?.drift?.of(v.me)?.is ?? null, points: v?.pointed?.n ?? 0, waves: w?.state?.waves, mast: v?.mast ? [v.mast.end, v.mast.laid.length] : null, friends: w?.together?.friends.size, hint: on('hint') ? document.getElementById('hint').textContent : '', asked: on('ask'), at: (v?.on && v.pose ? v.feet() : w?.body?.at)?.map((x) => Math.round(x)), did: v?.morning?.watched.said().firsts ?? null };
     }).catch(() => null);
     appendFileSync(join(folder, 'story.jsonl'), `${JSON.stringify({ who: this.name, n: this.n, played: this.played / 1000, deed: this.deed, is, errors: this.errors.splice(0) })}\n`);
     this.busy = false;
@@ -135,14 +135,14 @@ class Phone {
 }
 
 const one = new Phone('1'), two = new Phone('2'), phones = [one, two], end = Date.now() + 120 * 60e3;
-await one.opens(site.at);
+await one.opens(`${site.at}${oar}`);
 console.log('open');
 while (Date.now() < end && !existsSync(join(folder, 'stop'))) {
   if (!two.page) {
     const sent = await one.page.evaluate(() => window.sharedLink?.url ?? null);
     if (sent) {
       appendFileSync(join(folder, 'story.jsonl'), `${JSON.stringify({ who: '1', sent, played: one.played / 1000 })}\n`);
-      await two.opens(sent);
+      await two.opens(`${sent}${oar}`);
     }
   }
   for (const p of phones) {

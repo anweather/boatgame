@@ -222,6 +222,7 @@ node tools/walk-page/alone.mjs peak-hanging <out> <new folder> --starts rope --p
 | `shade.mjs` | the soft shade of rooms and which squares of air each lamp can see |
 | `page/people.js`, `life.js` | a body laid from its acts; the people who live there, by the clock, making way |
 | `page/rules.js`, `words.js`, `manners.js` | the game's own rules, made from its C# (`docs/work/one-set-of-rules.md`), and what hands the page's people and words to them |
+| `page/hangs.js` | what a coarse town leaves hanging in the air, named when the web game is made (`web-game/site/make.mjs`) and not laid |
 | `page/ropes.js`, `afar.js` | ropes in people's hands; the horizon, a ring of rock, surf and a fall |
 | `page/evening.js`, `cast/`, `heard/` | an evening that goes by itself; who is where in it; what is heard where |
 | `Door/`, `Cay/`, `Heard/` | tell a place or its sounds from a branch not merged yet, in plain files the maker reads |

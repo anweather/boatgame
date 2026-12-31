@@ -6,7 +6,7 @@ import { Ring } from './ring.js';
 import { Watched } from './watched.js';
 import { Who } from './friends.js';
 
-const said_ = location.hash, was = said_.includes('was'), watches = said_.includes('watched'), Wakes = 7, Rests = 1.4, SeenFrom = 14, Warns = 27, Struck = 3.4, Past = 7, Shows = 3.2, Answers = 5, StrokeLong = 2.4;
+const said_ = location.hash, was = said_.includes('was'), watches = said_.includes('watched'), Wakes = 7, Rests = 1.4, SeenFrom = 14, Warns = 27, Struck = 3.4, Past = 7, Shows = 3.2, Answers = 5, Seeks = 14, StrokeLong = 2.4;
 const soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), Mended = !was, RowSeat = [0, -0.45], Oars = [[-1.05, 0.25, -0.5], [1.05, 0.25, -0.5]], Grip = [0.12, 0.45, -1.5], AtMast = [0, 1.15, 1.4];
 const RowSigns = [{ mark: 'oars', ways: 'side up' }, { mark: 'eye', ways: 'side' }];
 const around = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -442,8 +442,10 @@ export class Morning {
       if (beach.said[i * 9 + 7] === 0 && i !== beach.looked && Math.hypot(...q.map((v, k) => v - eye[k])) < SeenFrom) gaps.push(this.screen(q));
     });
     const next = Mended && !down && !this.carries ? this.next() : null, wanted = next && this.screen([next.x.at.x, next.x.at.y + 0.2, next.x.at.z], true);
+    const placed = beach.raft.LogsPlaced * 2 + (this.carries ? 1 : 0);
+    if (placed !== this.placed || down) Object.assign(this, { placed, seeksFrom: this.gone });
     if (wanted && beach.looked < 0) {
-      if (this.answers > this.gone) this.ring.on(this.kept(wanted), this.touch ? 'finger' : 'mouse');
+      if (this.answers > this.gone || this.gone - this.seeksFrom > Seeks) this.ring.on(this.kept(wanted), this.touch ? 'finger' : 'mouse');
       else if (wanted[0] > 0 && wanted[0] < innerWidth) gaps.push(wanted);
     }
     if (Mended && this.carries && !beach.lays) {

@@ -33,6 +33,7 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
   message being `full`, `gone`, `refused`, `shut` or `out`.
 - `window.partyLine.onState(h)`: `alone`, `coming`, `in`, `away` (it comes back by itself), and for good `full`, `gone`, `refused`, `shut`, `out`.
 - `window.partyLine.makes` (this window made the party), `.shut`, `.putsOut(peer)`, `.shuts(true or false)`, `.onDoor(h)`.
+- `window.partyLine.leaves([who, who])` says who carried the long mast to its crutches (a figure's number 0 to 7, the second -1 if one was alone); `kept`, `onKept(h)`: what the party has left there, the newest ten. It lies as long as the party stands (an hour after the last has gone), in memory alone, one in eight seconds at the most.
 - `GET /heard` answers `{"hears":true}` or `false`; `POST /heard` takes `{"t":"told",...}` (a face, words) and `{"t":"went",...}` (how far a visit came).
 
 ## How it goes
