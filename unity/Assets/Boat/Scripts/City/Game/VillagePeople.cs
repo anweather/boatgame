@@ -493,7 +493,7 @@ public class VillagePeople : MonoBehaviour
         return new FaceNear { at = whole ? body.Mouth : made.alive.life.Middle(who, now[i]), turn = now[i].turn, size = LiveWay.Child(who) ? 0.86f : 1f, who = who.index };
     }
 
-    void Faces(Vector3 eye, List<LivePerson> people)
+    void Faces(List<LivePerson> people)
     {
         facesNear.Clear();
         if (made.talk != null || made.sings != null)
@@ -779,7 +779,7 @@ public class VillagePeople : MonoBehaviour
             }
             if (sleeps) Covered(i, people[i]);
         }
-        Faces(eye, people);
+        Faces(people);
         foreach (var post in made.stools) drawn.Stool(post);
         Also(drawn);
         drawn.Draw(gameObject.layer);

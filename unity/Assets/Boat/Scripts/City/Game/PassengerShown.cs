@@ -152,7 +152,7 @@ public sealed class PassengerShown : VillagePeople
         read.Clear();
         foreach (var w in words)
             if (w.read && MouthOf(w.person) is { } mouth && (mouth - eye.transform.position).magnitude < ReadsTo && TalkShown.StillRead(w, at, false) is > 0f and var shown) read.Add((w, shown));
-        letters.Draw(read, at, MouthOf, eye.transform.position, eye.transform.forward);
+        letters.Draw(read, at, MouthOf);
     }
 
     protected override float? Voice(int person, float t)

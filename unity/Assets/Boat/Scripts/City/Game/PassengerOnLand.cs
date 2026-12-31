@@ -25,7 +25,7 @@ public sealed partial class PassengerAlive
     LiveNow GoesBack(int who, PassengerTold told, PassengerScene g, float since)
     {
         var one = told.all[who];
-        var way = Way(who, told, g, one.met ? ByTheirSide(g, who, one.shore, -since, true).at : g.asks[one.shore], g.villages[one.shore], one.met ? OwnPlace(g, who, one.takes - since) : PlaceAt(g, told, who, one.takes - since));
+        var way = Way(who, told, one.met ? ByTheirSide(g, who, one.shore, -since, true).at : g.asks[one.shore], g.villages[one.shore], one.met ? OwnPlace(g, who, one.takes - since) : PlaceAt(g, told, who, one.takes - since));
         float all = DeckWays.Length(way), pace = all / Mathf.Max(0.1f, one.takes);
         return Goes(who, way, Mathf.Min(all, pace * since), "walking", pace);
     }
@@ -64,7 +64,7 @@ public sealed partial class PassengerAlive
         if (since < one.takes)
         {
             if (told.on != null) return OnTheWay(who, g, g.villages[PassengerShores.Told], BackTo(told.on), since, PassengerPaces.Walks(who), "walking");
-            var way = Way(who, told, g, g.looksAt, g.villages[PassengerShores.Told], by);
+            var way = Way(who, told, g.looksAt, g.villages[PassengerShores.Told], by);
             float all = DeckWays.Length(way);
             return Goes(who, way, all * since / one.takes, "walking", all / one.takes);
         }

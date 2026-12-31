@@ -20,7 +20,7 @@ public sealed partial class SingersShown
         }
         Finds(told, t);
         var eye = Camera.main;
-        if (letters != null && eye != null && words.Count + letters.Standing > 0) letters.Draw(Read(t), t, mouthNow ??= who => mouths.TryGetValue(who, out var m) ? m : (Vector3?)null, eye.transform.position, eye.transform.forward);
+        if (letters != null && eye != null && words.Count + letters.Standing > 0) letters.Draw(Read(t), t, mouthNow ??= who => mouths.TryGetValue(who, out var m) ? m : (Vector3?)null);
     }
 
     System.Func<int, Vector3?> mouthNow;

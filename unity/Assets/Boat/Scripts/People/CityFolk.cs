@@ -97,7 +97,7 @@ public sealed class CityFolk
         var build = wardrobe.builds[s.outfit.build];
         float size = p.tall / build.frame.height;
         var stance = !goes && p.stance is CityStance.Walking or CityStance.Carrying ? goes ? p.stance : CityStance.Standing : p.stance;
-        var act = p.act ?? (p.under ? CityActs.Waiting(p.who, p.age, world) : p.dashes ? CityActs.Dashing(p.who, p.age, s.wears) : null) ?? CityActs.Act(build.name, p.who, p.age, stance, p.bench, p.thing, world, weather, p.cramped);
+        var act = p.act ?? (p.under ? CityActs.Waiting(p.who, world) : p.dashes ? CityActs.Dashing(p.who, p.age, s.wears) : null) ?? CityActs.Act(build.name, p.who, p.age, stance, p.bench, p.thing, world, weather, p.cramped);
         if (s.wears && act.hands == HandJob.Over) act = PersonActs.Of("walking");
         var stand = p.keeps ? WorkStand.None : WorkStands.Of(act);
         bool stays = goes || p.keeps || p.under || stand != WorkStand.None;

@@ -11,10 +11,10 @@ public static class SeaRockFoam
 
     public static int LevelAt(float away) => away < MiddleFrom ? 0 : away < FarFrom ? 1 : 2;
 
-    public static (Corner[] corners, int[] tris)[] Sheets(SeaRockFoot rock, bool shelf)
+    public static (Corner[] corners, int[] tris)[] Sheets(SeaRockFoot rock)
     {
         var all = new (Corner[], int[])[Levels];
-        for (int k = 0; k < Levels; k++) all[k] = Sheet(rock, k, shelf);
+        for (int k = 0; k < Levels; k++) all[k] = Sheet(rock, k);
         return all;
     }
 
@@ -25,7 +25,7 @@ public static class SeaRockFoam
         public Color32 look;
     }
 
-    public static (Corner[] corners, int[] tris) Sheet(SeaRockFoot rock, int level = 0, bool shelf = false)
+    public static (Corner[] corners, int[] tris) Sheet(SeaRockFoot rock, int level = 0)
     {
         var corners = new List<Corner>();
         var tris = new List<int>();
@@ -86,7 +86,7 @@ public static class SeaRockFoam
         return all;
     }
 
-    public static Vector4 Tide(float now, float before, float lately, float seconds, float top)
+    public static Vector4 Tide(float now, float lately, float seconds, float top)
     {
         float left = Mathf.Max(now, now + (lately - now) * Mathf.Exp(-seconds / LatelyFor));
         return new Vector4(now, left, Mathf.Clamp01(0.45f + 1.4f * (left - now)), top);

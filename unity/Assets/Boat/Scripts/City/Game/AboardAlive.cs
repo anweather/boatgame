@@ -211,7 +211,7 @@ public sealed class AboardAlive : LiveVillage
         return Eased(sitting, PersonActs.Of(c.Bears(who) ? "holding the fire, standing" : "listening, standing"), 1f - to / PeopleCarried.GetsUp);
     }
 
-    LiveNow WalksBeside(int who, int lead, PeopleCarried c, ShipNow ship, CarryGround g, double world)
+    LiveNow WalksBeside(int who, int lead, PeopleCarried c, CarryGround g, double world)
     {
         var theirs = Joined(g.beach[lead], g.toTheGangway);
         float long_ = DeckWays.Length(theirs), pace = PeopleCarried.Pace(lead), gone = long_ - (float)(c.people[lead].gate - world) * pace;
@@ -237,7 +237,7 @@ public sealed class AboardAlive : LiveVillage
     {
         onDeck = false;
         int lead = PeopleCarried.Leads(who);
-        if (lead >= 0 && c.people[lead].where == CarriedAt.Boarding && c.people[lead].at == c.Of(who).at && world < c.Of(who).gate) return WalksBeside(who, lead, c, ship, g, world);
+        if (lead >= 0 && c.people[lead].where == CarriedAt.Boarding && c.people[lead].at == c.Of(who).at && world < c.Of(who).gate) return WalksBeside(who, lead, c, g, world);
         var way = Joined(g.beach[who], g.toTheGangway);
         float metres = DeckWays.Length(way), pace = PeopleCarried.Pace(who);
         double gate = c.Of(who).gate, leaves = gate - metres / pace;
@@ -333,7 +333,7 @@ public sealed class AboardAlive : LiveVillage
         return n;
     }
 
-    public bool Moving(int who, PeopleCarried c, double world) => world < c.gathered + PeopleCarried.MovesTake && c.now != c.was;
+    public bool Moving(PeopleCarried c, double world) => world < c.gathered + PeopleCarried.MovesTake && c.now != c.was;
 
     int[] order;
     (DeckHours, DeckHours) ordered = (DeckHours.Day, DeckHours.Day);
@@ -352,9 +352,9 @@ public sealed class AboardAlive : LiveVillage
         return order[who];
     }
 
-    LiveNow Lives(int who, PeopleCarried c, ShipNow ship, double world, float hour, int line, int evening)
+    LiveNow Lives(int who, PeopleCarried c, ShipNow ship, double world, float hour)
     {
-        if (Moving(who, c, world))
+        if (Moving(c, world))
         {
             float since = (float)(world - c.gathered) - 1f - TurnOf(who, c) * PeopleCarried.MovesApart;
             var from = CarryPlan.SeatOf(who, c.was);
@@ -569,7 +569,7 @@ public sealed class AboardAlive : LiveVillage
         return Upright(Rests(who, at, landedTurn[who], old ? Posture.Floor : Posture.KneesUp, 0f, old ? waitsOld : onSand, world), t - sitsAt, 1.8f);
     }
 
-    public bool SailSpread(PeopleCarried c, ShipNow ship, double world, out Vector3 at, out Quaternion turn)
+    public bool SailSpread(PeopleCarried c, ShipNow ship, out Vector3 at, out Quaternion turn)
     {
         (at, turn) = (ship.there ? ship.World(CarryPlan.SailAt) : default, ship.turn * Quaternion.Euler(0f, 4f, 0f));
         return ship.there && c.now == DeckHours.Night && c.Count(CarriedAt.Aboard) > 0;
@@ -580,7 +580,7 @@ public sealed class AboardAlive : LiveVillage
         thing = Saves(who).thing;
         (at, turn) = (default, Quaternion.identity);
         if (thing is PersonThing.None or PersonThing.FirePot) return false;
-        var n = Local(who, c, ship, g, world, 12f, 0, 0, out _);
+        var n = Local(who, c, ship, g, world, 12f, out _);
         if (!n.seen || n.act.thing == thing || n.act.posture == Posture.Go && c.Of(who).where is CarriedAt.Boarding or CarriedAt.Landing && !(who == CarryPlan.ForgetsSomething && world < c.Of(who).gate)) return false;
         float high = thing switch { PersonThing.NetRoll => 0.12f, PersonThing.CookPot => 0.34f, PersonThing.Gourd => 0.09f, PersonThing.Comb or PersonThing.Toy => 0.03f, _ => 0.14f };
         var deck = c.Of(who).where;
@@ -598,7 +598,7 @@ public sealed class AboardAlive : LiveVillage
         return true;
     }
 
-    public void MakeRoom(PeopleCarried c, ShipNow ship, IReadOnlyList<Vector3> crew, IReadOnlyList<Vector3> where, float dt, int carries = -1)
+    public void MakeRoom(PeopleCarried c, IReadOnlyList<Vector3> crew, IReadOnlyList<Vector3> where, float dt, int carries = -1)
     {
         var ahead = new Vector3[crew.Count];
         for (int k = 0; k < ahead.Length; k++)
@@ -649,7 +649,7 @@ public sealed class AboardAlive : LiveVillage
 
     public Vector3 Aside(int who) => aside[who];
 
-    public LiveNow Local(int who, PeopleCarried c, ShipNow ship, CarryGround g, double world, float hour, int line, int evening, out bool onDeck)
+    public LiveNow Local(int who, PeopleCarried c, ShipNow ship, CarryGround g, double world, float hour, out bool onDeck)
     {
         onDeck = false;
         if (!c.Comes(who)) return default;
@@ -659,7 +659,7 @@ public sealed class AboardAlive : LiveVillage
             case CarriedAt.Boarding: return g.beach == null || g.toTheGangway == null ? default : Boards(who, c, ship, g, world, out onDeck);
             case CarriedAt.Aboard:
                 onDeck = true;
-                return Lives(who, c, ship, world, hour, line, evening);
+                return Lives(who, c, ship, world, hour);
             case CarriedAt.Home when taken(who): return default;
             case CarriedAt.Landing: return g.landed == null ? default : GoesAshore(who, c, ship, g, world, out onDeck);
             default: return g.landed == null ? default : StaysAshore(who, c, g, world, c.Of(who).at);
@@ -677,7 +677,7 @@ public sealed class AboardAlive : LiveVillage
 
     public LiveNow Now(int who, PeopleCarried c, ShipNow ship, CarryGround g, double world, float hour, int line = 0, int evening = 0)
     {
-        var n = Local(who, c, ship, g, world, hour, line, evening, out bool onDeck);
+        var n = Local(who, c, ship, g, world, hour, out bool onDeck);
         if (!n.seen || onDeck && !ship.there) return default;
         CrossingFaces.Lay(ref n, who, PartOf(who, c, world, hour));
         n.wet = who != CarryPlan.OldOne && (c.Of(who).where is CarriedAt.Landed or CarriedAt.Home ? world < c.Of(who).at + StaysWet : c.Of(who).where == CarriedAt.Landing && world > c.Of(who).gate + PeopleCarried.DownTheSide);
@@ -694,7 +694,7 @@ public sealed class AboardAlive : LiveVillage
         return n;
     }
 
-    public bool AtSong(int who, PeopleCarried c, double world) => c.Comes(who) && c.Of(who).where == CarriedAt.Aboard && c.InTheShip(CarryPlan.Sings) && !c.lively && c.now == DeckHours.Day && !Moving(who, c, world);
+    public bool AtSong(int who, PeopleCarried c, double world) => c.Comes(who) && c.Of(who).where == CarriedAt.Aboard && c.InTheShip(CarryPlan.Sings) && !c.lively && c.now == DeckHours.Day && !Moving(c, world);
 
     public float? Voice(int who, PeopleCarried c, double world, float hour, int line, int evening) => AtSong(who, c, world) && c.sailedOn >= 0 ? CrossingSong.Mouth(who, hour, secondsAnHour, line, evening, c.singers) : null;
 }

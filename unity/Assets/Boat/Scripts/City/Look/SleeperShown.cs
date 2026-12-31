@@ -214,7 +214,7 @@ public static class SleeperShown
             }
             if (run.Count * Paced >= LeastGirth)
             {
-                from = Held(laid, kit, put, run, from, number, !last);
+                from = Held(kit, put, run, from, number, !last);
                 Solid(blocks, run);
                 Lamps(laid, room, put, ground, run);
             }
@@ -235,7 +235,7 @@ public static class SleeperShown
         blocks.held[blocks.kits.Count - 1] = boxes;
     }
 
-    static float Held(Laid laid, SleeperKit kit, Action<KitRecipe, Vector3, float> put, List<Vector3> run, float from, int number, bool knotted)
+    static float Held(SleeperKit kit, Action<KitRecipe, Vector3, float> put, List<Vector3> run, float from, int number, bool knotted)
     {
         int each = Mathf.RoundToInt(SleeperKit.GirthPart / Paced);
         for (int a = 0, b; a < run.Count - 1; a = b)

@@ -106,7 +106,7 @@ public sealed class LastBoatHome
     List<LiveStay> Until(List<LiveStay> day, float t)
     {
         var stays = day.FindAll(s => s.to <= t);
-        if (day.Find(s => s.from < t && s.to > t) is { } cut) stays.Add(HomeVillageAlive.CutAt(alive.plan, cut, t));
+        if (day.Find(s => s.from < t && s.to > t) is { } cut) stays.Add(HomeVillageAlive.CutAt(cut, t));
         return stays;
     }
 

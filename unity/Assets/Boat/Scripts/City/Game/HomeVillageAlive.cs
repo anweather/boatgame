@@ -257,7 +257,7 @@ public sealed class HomeVillageAlive : LiveVillage
                 if (s.from < begins)
                 {
                     var stood = s.Walks ? Along(s, begins) : new Vector2(s.post.Approach.x, s.post.Approach.z);
-                    kept.Add(s.Walks ? Cut(plan, s, begins) : new LiveStay { from = s.from, to = begins, post = s.post });
+                    kept.Add(s.Walks ? Cut(s, begins) : new LiveStay { from = s.from, to = begins, post = s.post });
                     kept.Add(Way(plan, crowd.folk.routes.Walk(stood, door, true), begins, Hurries));
                 }
                 if (s.Walks || s.to <= ends) continue;
@@ -276,7 +276,7 @@ public sealed class HomeVillageAlive : LiveVillage
 
     public static Vector2 Foot(LivePost p) => new Vector2(p.Approach.x, p.Approach.z) + (p.Rings ? p.heading.normalized * p.ringRadius : Vector2.zero);
 
-    public static LiveStay CutAt(HomeVillagePlan plan, LiveStay s, float t) => s.Walks ? Cut(plan, s, t) : new LiveStay { from = s.from, to = t, post = s.post };
+    public static LiveStay CutAt(LiveStay s, float t) => s.Walks ? Cut(s, t) : new LiveStay { from = s.from, to = t, post = s.post };
 
     static Vector2 Along(LiveStay s, float t)
     {
@@ -286,7 +286,7 @@ public sealed class HomeVillageAlive : LiveVillage
         return new Vector2(s.path[s.path.Length - 1].x, s.path[s.path.Length - 1].z);
     }
 
-    static LiveStay Cut(HomeVillagePlan plan, LiveStay s, float t)
+    static LiveStay Cut(LiveStay s, float t)
     {
         int last = 1;
         while (last < s.along.Length - 1 && s.along[last] < (t - s.from) * s.Pace) last++;

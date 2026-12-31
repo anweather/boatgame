@@ -103,7 +103,7 @@ public sealed class ShoreSignsShown : MonoBehaviour
                 drawn++;
             }
         }
-        if (birds.Count > 0) Fly(cam, eye, here, now);
+        if (birds.Count > 0) Fly(cam, here, now);
     }
 
     float HourAt(KnownIsles.Isle isle) => theSky.Here ? theSky.HourAt(GameClock.World, World.InScene(isle.centre)) : 12f;
@@ -146,7 +146,7 @@ public sealed class ShoreSignsShown : MonoBehaviour
         Graphics.RenderMesh(new RenderParams(material) { matProps = block, worldBounds = new Bounds(eye, Vector3.one * 60000f), shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off }, Cards(sign), 0, Matrix4x4.identity);
     }
 
-    void Fly(Camera cam, Vector3 eye, Vector2 here, double now)
+    void Fly(Camera cam, Vector2 here, double now)
     {
         if (Birds.Instance == null || Birds.Instance.material == null) return;
         if (dark == null)

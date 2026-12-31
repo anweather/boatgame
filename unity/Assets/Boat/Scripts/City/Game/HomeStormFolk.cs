@@ -75,7 +75,7 @@ public sealed class HomeStormFolk
         foreach (var s in day)
         {
             if (s.from >= leaves) break;
-            one.stays.Add(s.to <= leaves ? s : HomeVillageAlive.CutAt(plan, s, leaves));
+            one.stays.Add(s.to <= leaves ? s : HomeVillageAlive.CutAt(s, leaves));
         }
         Run(one, before, d => due.comes - boats.From(d), from, leaves, indoors, door, true);
         bool waits = SitsOrWaits(one.index);

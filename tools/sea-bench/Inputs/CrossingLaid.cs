@@ -83,7 +83,7 @@ public sealed class CrossingLaid
         var kind = SeaStones.KindOf(rock?.stone ?? SeaStone.Granite);
         if (rock != null)
         {
-            var (corners, tris) = SeaRockFoam.Sheet(rock.foot, SeaRockFoam.LevelAt(away), rock.form == SeaRockForm.Shelf);
+            var (corners, tris) = SeaRockFoam.Sheet(rock.foot, SeaRockFoam.LevelAt(away));
             Floats(name + "foam-vertices.bin", corners.SelectMany(c => new[] { c.at.x, c.at.y, c.at.z, c.look.r / 255f, c.look.g / 255f, 0f, 1f }));
             Ints(name + "foam-triangles.bin", tris);
             Floats(name + "-plan.f32", rock.foot.plan.Select(b => b / 255f));
@@ -148,9 +148,9 @@ public sealed class CrossingLaid
         for (int s = 1; s <= 40; s++)
         {
             float was = seaAt(new Vector2(spot.x, spot.z), -0.25f * s);
-            lately = Mathf.Max(lately, SeaRockFoam.Tide(now, was, was, 0.25f * s, rock.top).y);
+            lately = Mathf.Max(lately, SeaRockFoam.Tide(now, was, 0.25f * s, rock.top).y);
         }
-        Drawn(rock.levels[w.Length > 7 ? (int)N(7) : SeaRockMade.LevelAt(away, rock.top)], spot, turned, turn, rock, SeaRockFoam.Tide(now, now, lately, 0f, rock.top), way, waves, default, away);
+        Drawn(rock.levels[w.Length > 7 ? (int)N(7) : SeaRockMade.LevelAt(away, rock.top)], spot, turned, turn, rock, SeaRockFoam.Tide(now, lately, 0f, rock.top), way, waves, default, away);
         if (seals)
             foreach (var (at, lie, lifts, kind) in SealsAt.OnTheRock(own, away, world, rock.foot.Perches(SealsAt.Count), (x, z) => rock.foot.TopAt(x, z)))
                 Drawn(SeaThings.Seal(kind, lifts > 0.45f), spot + turned * at, turned * lie, turn, null, default, way, waves, default);

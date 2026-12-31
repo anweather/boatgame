@@ -57,7 +57,7 @@ public sealed class CloakLaid
         }
     }
 
-    void Opens(PersonPose p, PersonAct act)
+    void Opens(PersonPose p)
     {
         var middle = p.at[PersonBones.UpperChest];
         for (int j = 0; j < Down; j++) open[j] = Mathf.Lerp(OpenTop, OpenHem, (float)j / (Down - 1));
@@ -76,7 +76,7 @@ public sealed class CloakLaid
     void Hung(PersonPose p, PersonAct act, float t)
     {
         Pin(p, act, t);
-        Opens(p, act);
+        Opens(p);
         bool held = Donned(act, t) < 0.5f;
         var middle = p.at[PersonBones.Neck];
         for (int i = 0; i <= Across; i++)
@@ -177,7 +177,7 @@ public sealed class CloakLaid
             acting.Lay(p, act, t, seat);
             body.At(p);
             Pin(p, act, t);
-            Opens(p, act);
+            Opens(p);
         }
         Stand(0f);
         Hung(p, act, 0f);
@@ -190,7 +190,7 @@ public sealed class CloakLaid
                 Stand(loops ? Mathf.Repeat((f - 1 + (float)n / sub) * every, seconds) : (f - 1 + (float)n / sub) * every);
                 Step(p, every / sub);
             }
-            if (f >= 0) kept(f, Folded(p));
+            if (f >= 0) kept(f, Folded());
         }
     }
 
@@ -202,7 +202,7 @@ public sealed class CloakLaid
         return Vector3.Cross(down, along).normalized;
     }
 
-    Vector3[] Folded(PersonPose p)
+    Vector3[] Folded()
     {
         for (int j = 0; j < Down; j++)
             for (int i = 0; i < Columns; i++)

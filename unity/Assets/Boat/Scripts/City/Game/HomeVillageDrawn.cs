@@ -106,7 +106,7 @@ public static class HomeVillageDrawn
         homes.SetParent(village, false);
         foreach (var h in plan.huts)
         {
-            if (h.Round) Footing(solid, plan, h);
+            if (h.Round) Footing(solid, h);
             else if (h.form == HomeForm.Shed) Shed(built, homes, plan, h);
             else LongHouse(built, woven, homes, plan, h);
         }
@@ -176,7 +176,7 @@ public static class HomeVillageDrawn
 
     static Vector3 Local(Vector3 origin, Quaternion turn, Vector2 world, float y) => Quaternion.Inverse(turn) * (new Vector3(world.x, y, world.y) - origin);
 
-    static void Footing(KitMesh mesh, HomeVillagePlan plan, HomeHut h)
+    static void Footing(KitMesh mesh, HomeHut h)
     {
         if (h.kept) return;
         var r = Recipe("hut footing", h.index);

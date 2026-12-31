@@ -15,7 +15,7 @@ public sealed class ShelfTalk
 
     public static int About(int number, bool carriedByThem) => number * 2 + (carriedByThem ? 1 : 0);
 
-    public bool Says(double now, IReadOnlyList<TalkStand> stands, IReadOnlyList<Hearer> hearers, SpokenWhen when, ref double lastCall, List<TalkSent> sent)
+    public bool Says(double now, IReadOnlyList<TalkStand> stands, IReadOnlyList<Hearer> hearers, ref double lastCall, List<TalkSent> sent)
     {
         if (Wall.Asks == null || folk.town.voice != TaleWords.Home || now - lastCall < settings.callGapSeconds) return false;
         var place = World.Of(folk.town.centre);

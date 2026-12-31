@@ -130,7 +130,7 @@ public sealed class LastBoat
     bool Paddling(double clock, IReadOnlyList<BoatLamp> lamps)
     {
         var at = said.At(clock);
-        if (said.does == BoatDoes.Ashore || said.does == BoatDoes.Inside) return ComesHome(clock, at);
+        if (said.does == BoatDoes.Ashore || said.does == BoatDoes.Inside) return ComesHome(clock);
         if (clock >= said.until) return ByDaylight(clock, at);
         Looks(at, lamps);
         switch (said.does)
@@ -297,7 +297,7 @@ public sealed class LastBoat
         return true;
     }
 
-    bool ComesHome(double clock, Vector2 at)
+    bool ComesHome(double clock)
     {
         if (said.does == BoatDoes.Inside)
         {

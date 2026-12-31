@@ -91,7 +91,7 @@ public sealed class SeaLaidNear
         {
             var of = SeaRockOf.At(isles.seed, m.laid, m.at, m.bare ? m.arch ? LaidThing.Arch : LaidThing.Rock : LaidThing.Seals, m.birds);
             one.rock = new SeaRockMade(of.form, of.stone, of.own, m.bare);
-            one.foam = SeaRockFoam.Sheets(one.rock.foot, of.form == SeaRockForm.Shelf);
+            one.foam = SeaRockFoam.Sheets(one.rock.foot);
             one.stands = of.form == SeaRockForm.Shelf ? one.rock.foot.Perches(SeaBirds.OnAShelf) : m.bare && m.birds ? one.rock.foot.Perches(SeaBirds.OnARock) : new List<Vector3>();
             one.reach = one.rock.wide * 1.2f;
             if (!m.bare)

@@ -235,7 +235,7 @@ public sealed class TalkRound : IRemembersTime
         if (!anyTalk && aboutTheBoard.Says(now, stands, hearers, sent) is { } spoken) lastCall = now + Murmur.Seconds(Murmur.Said(spoken));
         if (!anyTalk) TellsWhoIsOwed(now, stands, hearers, sent);
         if (!anyTalk && saysHowTimePasses && !NeverTalked && now - lastCall >= settings.callGapSeconds && passes.Says(now, hearers, h => aboutTheBoard.GrownNearest(h, stands, settings.callMetres), talkers, book, when, sent)) lastCall = now;
-        if (!anyTalk && !homeAgain.Says(now, stands, hearers, book, when, ref lastCall, sent) && !(echo.who < 0 && ofTheWall.Says(now, stands, hearers, when, ref lastCall, sent)) && !SaysWhy(now, stands, hearers, sent)) ByTheFire(now, stands, hearers, sent);
+        if (!anyTalk && !homeAgain.Says(now, stands, hearers, book, when, ref lastCall, sent) && !(echo.who < 0 && ofTheWall.Says(now, stands, hearers, ref lastCall, sent)) && !SaysWhy(now, stands, hearers, sent)) ByTheFire(now, stands, hearers, sent);
         return sent;
     }
 

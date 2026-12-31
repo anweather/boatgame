@@ -216,7 +216,7 @@ public static class HomeStormLife
         if (leaves > 0f && alive.Due is { ruins: true })
         {
             foreach (var u in usual)
-                if (u.from < leaves) all.Add(u.to <= leaves ? u : HomeVillageAlive.CutAt(plan, u, leaves));
+                if (u.from < leaves) all.Add(u.to <= leaves ? u : HomeVillageAlive.CutAt(u, leaves));
             float outside = Mathf.Max(all.Count > 0 ? all[^1].to : 0f, alive.life.graveFrom - ReadyBefore);
             if (!s.late && outside < leaves)
             {

@@ -145,7 +145,7 @@ public sealed class CityFurniture
                 continue;
             }
             var p = asked;
-            if (!Spotted(ref p, plan, ways, kept)) continue;
+            if (!Spotted(ref p, ways, kept)) continue;
             bool onThePier = p.kind is "bollard" or LampPost && OnTheQuay(plan, p.at);
             float y = onThePier ? Mathf.Max(ground(p.at), deck) : ground(p.at);
             if (p.kind == "bollard" && !BollardServes(y)) continue;
@@ -243,7 +243,7 @@ public sealed class CityFurniture
         return all;
     }
 
-    bool Spotted(ref Placed p, CityPlan plan, CityWaysClear ways, IEnumerable<(Vector2 mid, Vector2 front, float wide, float deep)> kept)
+    bool Spotted(ref Placed p, CityWaysClear ways, IEnumerable<(Vector2 mid, Vector2 front, float wide, float deep)> kept)
     {
         if (kept != null && p.kind == "well-head" && CityBlocks.InKept(kept, p.at))
             foreach (var k in kept)

@@ -426,7 +426,7 @@ public sealed partial class VillageBeasts
         return null;
     }
 
-    void InHand(int k, Beast b, ref AshorePose p, float t)
+    void InHand(Beast b, ref AshorePose p, float t)
     {
         if (b == cat && !b.Away(t) && PerchAt(t) is { } roof && (p.at - roof.at).sqrMagnitude < 0.01f) p.up = roof.up;
         var g = HeldNow(b);

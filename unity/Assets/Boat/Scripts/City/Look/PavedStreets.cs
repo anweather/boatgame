@@ -330,7 +330,7 @@ public sealed partial class PavedStreets
         }
     }
 
-    float Under(Piece piece, Vector2 p, float along, List<Hit> found)
+    float Under(Piece piece, float along, List<Hit> found)
     {
         var mine = new Hit { piece = piece, along = along };
         float deepest = -9f;

@@ -155,7 +155,7 @@ public sealed class WholeWay
             deeds.Land(world, told.Handed);
             landings++;
         }
-        if (told.pot?.Kindles(deeds.FirstLanding, deeds.fireBy, deeds.fireAt, told, s.pot) is { } kindled) deeds.Lights(kindled.at, kindled.by);
+        if (told.pot?.Kindles(deeds.FirstLanding, deeds.fireBy, deeds.fireAt, s.pot) is { } kindled) deeds.Lights(kindled.at, kindled.by);
         if (double.IsInfinity(sails) && hands.Count == 0 && told.Count(CarriedAt.Boarding) == 0 && told.Count(CarriedAt.Aboard) > 0 && world > nextHand) sails = world + 5.0;
         if (keeps) kept.Add((world, told.Text(), deeds.Text, alive.sway.Kept()));
         Lives();

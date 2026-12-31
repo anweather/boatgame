@@ -67,7 +67,7 @@ public sealed partial class PassengerAlive : LiveVillage
 
     static string Going(int who) => Child(who) ? "running away" : "walking";
 
-    Vector3[] Way(int who, PassengerTold told, PassengerScene g, Vector3 from, LiveVillage by, Vector3 to)
+    Vector3[] Way(int who, PassengerTold told, Vector3 from, LiveVillage by, Vector3 to)
     {
         var key = (who, told.all[who].since);
         if (ways.TryGetValue(key, out var known)) return known;
@@ -135,7 +135,7 @@ public sealed partial class PassengerAlive : LiveVillage
         {
             PassengerIs.Asks => ComesDown(who, told, g, world, since),
             PassengerIs.Boards => g.raft.there ? GetsAboard(who, told, g, since) : default,
-            PassengerIs.ComesAshore => GoesUp(who, told, g, world, since),
+            PassengerIs.ComesAshore => GoesUp(who, told, g, since),
             PassengerIs.GoesHome => GoesBack(who, told, g, since),
             PassengerIs.Looks => LooksRound(who, told, g, world, since),
             PassengerIs.WaitsByHer => WaitsByHer(who, told, g, world, since),
@@ -149,7 +149,7 @@ public sealed partial class PassengerAlive : LiveVillage
         var at = g.asks[one.shore];
         if (since < one.takes)
         {
-            var way = Way(who, told, g, PlaceAt(g, told, who, -since), g.villages[one.shore], at);
+            var way = Way(who, told, PlaceAt(g, told, who, -since), g.villages[one.shore], at);
             return Goes(who, way, DeckWays.Length(way) * since / one.takes, one.promised == one.askedOn ? "carrying a bundle, going" : Going(who), DeckWays.Length(way) / one.takes);
         }
         float turn = g.raft.there ? Turn(g.raft.at - at) + (Child(who) ? 40f : 60f) : 0f;
@@ -260,7 +260,7 @@ public sealed partial class PassengerAlive : LiveVillage
         return n;
     }
 
-    LiveNow GoesUp(int who, PassengerTold told, PassengerScene g, double world, float since)
+    LiveNow GoesUp(int who, PassengerTold told, PassengerScene g, float since)
     {
         var one = told.all[who];
         if (told.way != null) return OffHerAndUp(who, told, g, since);
@@ -269,7 +269,7 @@ public sealed partial class PassengerAlive : LiveVillage
         float onHer = off != null ? DeckWays.Length(off) : 0f;
         var start = g.inScene(told.from);
         var from = off != null ? off[^1] : new Vector3(start.x, Mathf.Max(village.High(start), g.sea - Tall(who) * 0.4f), start.y);
-        var way = Way(who, told, g, from, village, PlaceAt(g, told, who, one.takes - since));
+        var way = Way(who, told, from, village, PlaceAt(g, told, who, one.takes - since));
         float all = DeckWays.Length(way) + onHer, share = Mathf.Clamp01(since / Mathf.Max(0.1f, one.takes)), gone = all * share, pace = all / Mathf.Max(0.1f, one.takes);
         if (gone < onHer) return OnTheShipsWay(who, told, g, off, gone, pace, since);
         var n = Goes(who, way, gone - onHer, Going(who), pace);

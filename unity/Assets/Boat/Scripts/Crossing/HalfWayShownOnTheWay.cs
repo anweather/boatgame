@@ -82,7 +82,7 @@ public sealed partial class HalfWayShown
     {
         var on = s.laidAs;
         double now = GameClock.World;
-        on.main?.Show(theSea, away, now);
+        on.main?.Show(theSea, away);
         if (on.made.reach > 0f) SeaDangers.Put(s, new SeaDangers.Danger(SeaDangers.Kind.Rock, Flat(s.root.position), on.made.reach + RockMargin, double.PositiveInfinity));
         if (on.made.rock == null || away > AfloatHeard.RockTo) return;
         double from = s.rockHeardTo;
@@ -130,7 +130,7 @@ public sealed partial class HalfWayShown
                 HeardHere.Play(new HeardThing { name = HeardHere.FisherCalls, at = s.root.position + Vector3.up, loud = 1f, pitch = 0.94f + 0.12f * Uneven.Of(s.of.laid, 1, 1), late = FisherAtNight.AnswersAfter }, eye);
             }
         }
-        on.main.Show(theSea, away, now);
+        on.main.Show(theSea, away);
         on.fisher.Show(s.root.InverseTransformPoint(crew), Mathf.Min(away, nearest), now, now - s.answered, 0f, PixelWide());
         var lamp = s.root.TransformPoint(SeatedAt.LampAt + Vector3.up * (SeatedAt.LiftsBy * FisherAtNight.Lifted(now - s.answered)));
         float lit = FisherAtNight.Lit(hour, away) * CitiesHeard.LampsLit(hour);

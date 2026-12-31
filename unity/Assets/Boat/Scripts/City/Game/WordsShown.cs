@@ -116,7 +116,7 @@ public sealed class WordsShown
         if (b.ahead > 0.1f && b.In(view.aspect)) taken.Add(b);
     }
 
-    public void Draw(IEnumerable<(TalkShown.Spoken said, float shown)> all, float t, System.Func<int, Vector3?> mouth, Vector3 eyes, Vector3 looks)
+    public void Draw(IEnumerable<(TalkShown.Spoken said, float shown)> all, float t, System.Func<int, Vector3?> mouth)
     {
         turn++;
         var cam = Camera.main;

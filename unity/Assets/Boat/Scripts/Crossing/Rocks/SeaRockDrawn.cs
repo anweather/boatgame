@@ -105,7 +105,7 @@ public sealed class SeaRockDrawn
         mesh.bounds = bounds;
     }
 
-    public void Show(ISea sea, float away, double now)
+    public void Show(ISea sea, float away)
     {
         if (rock == null)
         {
@@ -128,7 +128,7 @@ public sealed class SeaRockDrawn
         {
             float high = sea.HeightAt(at) - sea.Level;
             latelySince += GameClock.Step;
-            var tide = SeaRockFoam.Tide(high, high, lately, latelySince, rock.top);
+            var tide = SeaRockFoam.Tide(high, lately, latelySince, rock.top);
             if (tide.y <= high + 1e-3f) (lately, latelySince) = (high, 0f);
             look.SetVector(SeaId, tide);
         }

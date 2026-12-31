@@ -100,7 +100,7 @@ public class PotTold
         return best;
     }
 
-    public (double at, FireBy by)? Kindles(double landed, FireBy by, double fireAt, PeopleCarried c, PotSeen s)
+    public (double at, FireBy by)? Kindles(double landed, FireBy by, double fireAt, PotSeen s)
     {
         if (double.IsInfinity(landed) || by is FireBy.Embers or FireBy.Sticks) return null;
         double planned = landed + RisingSettings.Default.fireHours * RisingSettings.Default.daySeconds / 24.0;

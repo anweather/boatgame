@@ -30,7 +30,7 @@ public static class HomeFirstLanding
         var on = HomeVillageAlive.Way(plan, routes.Walk(Flat(post.Approach), HomeVillageAlive.Foot(fire.post), true), until, HomeVillageAlive.Ambles);
         if (there.to > until - HomeVillageAlive.Worth || on.to > fire.to - HomeVillageAlive.Worth) return;
         var stays = one.stays.FindAll(s => s.to <= leaves);
-        if (was != null && was.from < leaves) stays.Add(HomeVillageAlive.CutAt(plan, was, leaves));
+        if (was != null && was.from < leaves) stays.Add(HomeVillageAlive.CutAt(was, leaves));
         stays.Add(there);
         stays.Add(new LiveStay { from = there.to, to = until, post = post });
         stays.Add(on);

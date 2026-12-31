@@ -146,7 +146,7 @@ public sealed partial class VillageBeasts
         if (ties.to > till - 20f) return false;
         var waits = new LiveStay { from = ties.to, to = till, post = Stands(beside + poleFaces, Waits, "shading the eyes", "hands on the hips", "a hand to the ear") };
         var days = one.stays.FindAll(s => s.to <= leaves);
-        if (stay.from < leaves) days.Add(HomeVillageAlive.CutAt(plan, stay, leaves));
+        if (stay.from < leaves) days.Add(HomeVillageAlive.CutAt(stay, leaves));
         days.AddRange(new[] { goes, ties, waits });
         var bed = one.stays.FindLast(s => !s.Walks);
         var home = bed == null ? null : big.Way(beside, big.Nearest(HomeVillageAlive.Foot(bed.post)));

@@ -25,7 +25,7 @@ public static class PassengerMeets
         var way = from - stood.at;
         way.y = 0f;
         float faces = way.sqrMagnitude > 1e-4f ? Bearing(way) : stood.turn, up = stood.act is { Seated: true } ? StandsUp : StepsUp, first = Mathf.LerpAngle(stood.turn, faces, PersonTurns.Soft(since / up));
-        return who == PassengerWords.Keo ? Swung(stood, from, first, faces, kinTall, cameTall, since) : brings ? Handed(stood, from, first, faces, since, up) : Held(stood, from, first, faces, since, up);
+        return who == PassengerWords.Keo ? Swung(stood, from, first, kinTall, cameTall, since) : brings ? Handed(stood, from, first, faces, since, up) : Held(stood, from, first, faces, since, up);
     }
 
     static (LiveNow, LiveNow) Held(LiveNow stood, Vector3 from, float first, float faces, float since, float up)
@@ -57,7 +57,7 @@ public static class PassengerMeets
         return (kin, came);
     }
 
-    static (LiveNow, LiveNow) Swung(LiveNow stood, Vector3 from, float first, float faces, float kinTall, float cameTall, float since)
+    static (LiveNow, LiveNow) Swung(LiveNow stood, Vector3 from, float first, float kinTall, float cameTall, float since)
     {
         float swing = Swing(since), raised = Raised(since), turned = first + 360f * Turns * PersonTurns.Soft((since - Lifts * 0.7f) / (SwungFor - Lifts));
         var kin = Doing(stood, "swinging a child round, standing", stood.at, turned, since, FaceShape.Laugh);

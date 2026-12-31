@@ -326,7 +326,7 @@ public sealed class NewHomeAlive : LiveVillage
         return l;
     }
 
-    LivePost Lived(int who, int block, VillageRising r, List<LifeNow> now)
+    LivePost Lived(int who, int block, List<LifeNow> now)
     {
         foreach (var n in now)
             if (!n.Whole && n.Thing.person == who && !Child(who) && !Old(who)) return On(NewHomePosts.Making(n.place));
@@ -418,7 +418,7 @@ public sealed class NewHomeAlive : LiveVillage
                 else
                 {
                     HomeHut roof = null;
-                    var post = on == null || Old(who) || Child(who) || !hands.Contains(who) ? v.Lived(who, b, begins, v.life_.Of(begins)) : null;
+                    var post = on == null || Old(who) || Child(who) || !hands.Contains(who) ? v.Lived(who, b, v.life_.Of(begins)) : null;
                     post ??= v.Work(who, begins, through, out roof);
                     if (roof != null) OnTheRoof(roof, post, S(to));
                     else Until(post, S(to + Apart * (who * 7 % HomeCast.Count) / HomeCast.Count));

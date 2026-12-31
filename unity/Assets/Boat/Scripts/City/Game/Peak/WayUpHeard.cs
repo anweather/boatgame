@@ -16,7 +16,7 @@ public sealed class WayUpHeard
     {
         if (!GameClock.Reached(next)) return;
         next = GameClock.Next(LooksEvery);
-        if (near.run >= 0) Stair(near, eye, corner);
+        if (near.run >= 0) Stair(eye, corner);
         else if (near.key != PeakStops.HarbourKey) Landing(near, eye, corner);
     }
 
@@ -35,7 +35,7 @@ public sealed class WayUpHeard
         }
     }
 
-    void Stair(PeakStop near, Vector3 eye, Vector3 corner)
+    void Stair(Vector3 eye, Vector3 corner)
     {
         var goat = InWorld(PeakStairMet.At(PeakStairMet.Goat).at, corner);
         if ((goat - eye).sqrMagnitude < GoatWithin * GoatWithin && GameClock.Reached(bleated))

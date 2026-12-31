@@ -147,7 +147,7 @@ public sealed partial class PassengerVoyage
         bool held = Beside(s) >= 0;
         if (!held && !s.railed && Up(s.world) && (s.heel > ThrownBy || s.knock > KnockedBy)) return FallsIn(who, one, s, PassengerSays.Fell);
         if (Lands(who, one, s)) return true;
-        bool did = SitsElsewhere(s) | Settles(who, one, s, held);
+        bool did = SitsElsewhere(s) | Settles(who, one, s);
         return Speaks(who, one, s, held) | did;
     }
 
@@ -270,7 +270,7 @@ public sealed partial class PassengerVoyage
         return one.steered && Fresh(who, PassengerSays.StaysSteered) && Say(who, PassengerSays.StaysSteered, by, world) || Fresh(who, PassengerSays.Stays) && Say(who, PassengerSays.Stays, by, world);
     }
 
-    bool Settles(int who, PassengerOne one, PassengerSeen s, bool held)
+    bool Settles(int who, PassengerOne one, PassengerSeen s)
     {
         bool child = who == PassengerWords.Keo, has = false;
         foreach (var c in s.crew) has |= c.steers;

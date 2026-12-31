@@ -101,7 +101,7 @@ public sealed class VillageTalk
         foreach (var v in shown.Begun()) Hummed(v, t);
         if (!shown.AnybodySpeaks && words.Standing == 0) return;
         eyesNow = eyes;
-        words.Draw(shown.Words(Shared.Me, t, overhears ??= who => mouths.TryGetValue(who, out var says) && (says - eyesNow).magnitude < OverhearsAt), t, mouthNow ??= who => mouths.TryGetValue(who, out var at) ? at : (Vector3?)null, eyes, looks);
+        words.Draw(shown.Words(Shared.Me, t, overhears ??= who => mouths.TryGetValue(who, out var says) && (says - eyesNow).magnitude < OverhearsAt), t, mouthNow ??= who => mouths.TryGetValue(who, out var at) ? at : (Vector3?)null);
     }
 
     public const float OverhearsAt = 9f;

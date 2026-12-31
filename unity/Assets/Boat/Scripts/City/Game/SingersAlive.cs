@@ -150,7 +150,7 @@ public sealed class SingersAlive : LiveVillage
             return since < walk ? Walk(stand.seat, stand.gangway, since) : Rests(i, t, stand.gangway, stand.gangwayTurn, sitting, since - walk);
         }
         if (!OnTheQuay(i, told, hour)) return default;
-        if (story.Heard.KeeperAt(place) is { comesHome: false }) return Works(i, t, stand);
+        if (story.Heard.KeeperAt(place) is { comesHome: false }) return Works(t, stand);
         return QuaySong.At(hour) ? Rests(i, t, stand.seat, stand.seatTurn, sitting, (hour - QuaySong.From) * secondsAnHour) : Rests(i, t, stand.seat, stand.seatTurn, standing, float.PositiveInfinity);
     }
 
@@ -163,7 +163,7 @@ public sealed class SingersAlive : LiveVillage
         return new LiveNow { seen = true, walks = true, pace = Walks, share = 1f, act = act, actTime = gone / VillageLife.StrideMetres * act.seconds, at = Vector3.Lerp(from, to, gone / far), turn = Mathf.Atan2(to.x - from.x, to.z - from.z) * Mathf.Rad2Deg, seat = PersonActing.SeatHigh };
     }
 
-    LiveNow Works(int i, float t, SingerStand stand)
+    LiveNow Works(float t, SingerStand stand)
     {
         var act = VillageLife.ActFor("scraping a hull", Posture.Stand);
         return new LiveNow { seen = true, share = 1f, act = act, actTime = t, at = stand.seat, turn = stand.seatTurn, seat = PersonActing.SeatHigh };

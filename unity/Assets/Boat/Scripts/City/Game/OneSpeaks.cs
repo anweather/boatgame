@@ -37,7 +37,7 @@ public sealed class OneSpeaks
         told.Clear();
         if (near) told.Add((said, shown));
         at = t;
-        words.Draw(told, t, mouthNow ??= _ => mouth(at), eyes.position, eyes.forward);
+        words.Draw(told, t, mouthNow ??= _ => mouth(at));
     }
 
     public void Dispose()

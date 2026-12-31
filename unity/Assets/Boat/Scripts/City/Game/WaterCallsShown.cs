@@ -176,6 +176,6 @@ public sealed class WaterCallsShown : MonoBehaviour
         }
         if (words.Count == 0 && drawn == null) return;
         drawn ??= new WordsShown(letters);
-        drawn.Draw(words, now, mouthNow ??= who => all.TryGetValue(who, out var o) ? o.at : (Vector3?)null, eye, cam.transform.forward);
+        drawn.Draw(words, now, mouthNow ??= who => all.TryGetValue(who, out var o) ? o.at : (Vector3?)null);
     }
 }

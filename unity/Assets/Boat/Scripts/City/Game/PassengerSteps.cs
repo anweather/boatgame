@@ -92,7 +92,7 @@ public sealed partial class PassengerAlive
         left -= up;
         if (told.on != null && one.shore == PassengerShores.Told) return Glad(OnTheWay(who, g, village, told.on, Mathf.Min(left, told.on.Lasts(pace)), pace));
         var shore = g.inScene(told.way.To);
-        var way = Way(who, told, g, new Vector3(shore.x, village.High(shore), shore.y), village, PlaceAt(g, told, who, one.takes - since));
+        var way = Way(who, told, new Vector3(shore.x, village.High(shore), shore.y), village, PlaceAt(g, told, who, one.takes - since));
         float all = DeckWays.Length(way), takes = Mathf.Max(0.1f, one.takes - onHer - up);
         var n = Goes(who, way, all * Mathf.Clamp01(left / takes), Goes(who, told), all / takes);
         if (PassengerWays.Swims(village.High(Flat(n.at)), g.sea, Tall(who))) return Glad(Swimming(who, n, g, left));

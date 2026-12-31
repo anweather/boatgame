@@ -682,6 +682,6 @@ public sealed class SlipInPlay : MonoBehaviour
             if (people == null || people.talkLetters == null) return;
             words = new WordsShown(people.talkLetters);
         }
-        words.Draw(speaking, GameClock.Time, _ => Mouth(), cam != null ? cam.transform.position : Vector3.zero, cam != null ? cam.transform.forward : Vector3.forward);
+        words.Draw(speaking, GameClock.Time, _ => Mouth());
     }
 }

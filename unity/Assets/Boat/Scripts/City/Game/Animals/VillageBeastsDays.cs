@@ -397,7 +397,7 @@ public sealed partial class VillageBeasts
         b.quick = 2.8f;
         b.tint = (k + 0.5f + (many == 3 ? 1 : 0)) / 4f % 1f;
         hens.Add(b);
-        var after = k == 0 ? Chased(child, yard) : null;
+        var after = k == 0 ? Chased(child) : null;
         Pecked(b, yard, salt, Clock(5.7f + 0.4f * U(salt, 22)), Clock(18.2f + 0.5f * U(salt, 23)), night, null, after, k, child);
     }
 
@@ -420,7 +420,7 @@ public sealed partial class VillageBeasts
         d.Along(new[] { yard.pole[perch] }, 0.9f, true, true, "up onto the pole");
     }
 
-    List<float> Chased(int child, Yard yard)
+    List<float> Chased(int child)
     {
         var at = new List<float>();
         foreach (var s in Who(child).stays)

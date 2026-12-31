@@ -41,8 +41,8 @@ public class CarryingTests
         {
             float hour = Hour(world);
             alive.sway.Step(ship.turn, dt);
-            for (int i = 0; i < CarryPlan.People; i++) local[i] = alive.Local(i, told, ship, ground, world, hour, 0, 0, out bool on) is { seen: true } n ? on ? n.at : ship.Local(n.at) : Vector3.down * 100f;
-            alive.MakeRoom(told, ship, crew, local, dt);
+            for (int i = 0; i < CarryPlan.People; i++) local[i] = alive.Local(i, told, ship, ground, world, hour, out bool on) is { seen: true } n ? on ? n.at : ship.Local(n.at) : Vector3.down * 100f;
+            alive.MakeRoom(told, crew, local, dt);
             for (int i = 0; i < CarryPlan.People; i++)
             {
                 now[i] = alive.Now(i, told, ship, ground, world, hour);

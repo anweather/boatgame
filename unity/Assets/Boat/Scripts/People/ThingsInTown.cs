@@ -69,7 +69,7 @@ public static class ThingsInTown
         return s;
     }
 
-    public static (Vector3 at, Quaternion turn) At(PersonThing t, PersonPose p, PersonAct a, bool other)
+    public static (Vector3 at, Quaternion turn) At(PersonThing t, PersonPose p, PersonAct a)
     {
         float k = p.frame.share;
         if (a.hands == HandJob.Jar) return (p.MarkAt(BodyMark.Crown, 1) - Vector3.up * (0.012f * k), PersonTurns.Mix(Quaternion.identity, p.whole[PersonBones.Head], 0.35f));

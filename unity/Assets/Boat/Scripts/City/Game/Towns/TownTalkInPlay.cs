@@ -100,7 +100,7 @@ public sealed class TownTalkInPlay : MonoBehaviour
         while (arrived.Count > 0) Hear(arrived.Dequeue(), world, t);
         Turn(now, eyes, t);
         Hums.TalksTo(this, TalksWith(Shared.Me));
-        Write(t, eyes, eye.transform.forward);
+        Write(t);
     }
 
     Vector3 Middle => new(told.edges[0].at.x, 0f, told.edges[0].at.z);
@@ -266,7 +266,7 @@ public sealed class TownTalkInPlay : MonoBehaviour
         }
     }
 
-    void Write(float t, Vector3 eyes, Vector3 looks)
+    void Write(float t)
     {
         written.Clear();
         gone.Clear();
@@ -277,6 +277,6 @@ public sealed class TownTalkInPlay : MonoBehaviour
             else if (s.read && s.to == Shared.Me && people[who].here) written.Add((s, still));
         }
         foreach (int who in gone) said.Remove(who);
-        words?.Draw(written, t, who => people[who].here ? MouthAt(who) : null, eyes, looks);
+        words?.Draw(written, t, who => people[who].here ? MouthAt(who) : null);
     }
 }

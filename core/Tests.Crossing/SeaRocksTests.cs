@@ -226,7 +226,7 @@ public class SeaRocksTests
     [Test]
     public void TheWhiteWaterIsLighterTheFartherOffItIs([ValueSource(nameof(Forms))] SeaRockForm form)
     {
-        var sheets = SeaRockFoam.Sheets(Of(form, 14).foot, form == SeaRockForm.Shelf);
+        var sheets = SeaRockFoam.Sheets(Of(form, 14).foot);
         Assert.AreEqual(SeaRockFoam.Levels, sheets.Length);
         Assert.Less(sheets[1].corners.Length, sheets[0].corners.Length * 0.6f);
         Assert.Less(sheets[2].corners.Length, sheets[0].corners.Length * 0.4f);
@@ -271,9 +271,9 @@ public class SeaRocksTests
     [Test]
     public void TheTideLeavesTheStoneWetAndDriesIt()
     {
-        Assert.AreEqual(0.8f, SeaRockFoam.Tide(0.8f, 0.8f, 0.2f, 0f, 5f).y, 1e-4f);
-        Assert.Greater(SeaRockFoam.Tide(-0.5f, 0f, 0.8f, 2f, 5f).y, 0.3f);
-        Assert.Less(SeaRockFoam.Tide(-0.5f, 0f, 0.8f, 30f, 5f).y, -0.4f);
+        Assert.AreEqual(0.8f, SeaRockFoam.Tide(0.8f, 0.2f, 0f, 5f).y, 1e-4f);
+        Assert.Greater(SeaRockFoam.Tide(-0.5f, 0.8f, 2f, 5f).y, 0.3f);
+        Assert.Less(SeaRockFoam.Tide(-0.5f, 0.8f, 30f, 5f).y, -0.4f);
     }
 
     [Test]

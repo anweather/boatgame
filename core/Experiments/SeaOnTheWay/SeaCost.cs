@@ -67,7 +67,7 @@ public static class SeaCost
                 var of = SeaRockOf.Of(world, l);
                 var rock = new SeaRockMade(of.form, of.stone, of.own);
                 (draws, tris) = (draws + 1, tris + rock.levels[SeaRockMade.LevelAt(away, rock.top)].tris.Length / 3);
-                if (away < FoamTo) (draws, tris) = (draws + 1, tris + SeaRockFoam.Sheet(rock.foot, SeaRockFoam.LevelAt(away), of.form == SeaRockForm.Shelf).tris.Length / 3);
+                if (away < FoamTo) (draws, tris) = (draws + 1, tris + SeaRockFoam.Sheet(rock.foot, SeaRockFoam.LevelAt(away)).tris.Length / 3);
             }
             if (l.what == LaidThing.Seals && away < SealsTo) (draws, tris) = (draws + 5, tris + 1800);
             if (l.what == LaidThing.Mast) (draws, tris) = (draws + 11, tris + 1862);
@@ -96,7 +96,7 @@ public static class SeaCost
                 foreach (SeaRockForm form in Enum.GetValues(typeof(SeaRockForm)))
                 {
                     var foot = new SeaRockMade(form, SeaStone.Granite, seed).foot;
-                    (was, now, forms) = (was + SeaRockFoam.Sheet(foot).corners.Length, now + SeaRockFoam.Sheet(foot, SeaRockFoam.LevelAt(away), form == SeaRockForm.Shelf).corners.Length, forms + 1);
+                    (was, now, forms) = (was + SeaRockFoam.Sheet(foot).corners.Length, now + SeaRockFoam.Sheet(foot, SeaRockFoam.LevelAt(away)).corners.Length, forms + 1);
                 }
                 Console.WriteLine($"wind {wind:0.0}, {away:0} m: a corner summed {waves.drawn} waves, now {summed}; a rock's corners {was / forms}, now {now / forms}; waves summed a rock {was / forms * waves.drawn / 1000}k, now {now / forms * summed / 1000}k; what is left out stands {left:0.0} cm in all");
             }

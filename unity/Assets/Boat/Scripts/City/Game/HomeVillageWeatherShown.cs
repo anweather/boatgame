@@ -105,7 +105,7 @@ public sealed class HomeVillageWeatherShown : MonoBehaviour
             Sounds.Once("Fire: hiss", Village.Instance.Hearth, 0.35f, 1f, 1.5f, 22f);
         }
         Changed();
-        if (state.Any) Moves(t);
+        if (state.Any) Moves();
         else if (boats.Count > 0) Ashore();
     }
 
@@ -169,7 +169,7 @@ public sealed class HomeVillageWeatherShown : MonoBehaviour
         });
     }
 
-    void Moves(float t)
+    void Moves()
     {
         if (moving is { IsCompleted: true })
         {
@@ -225,8 +225,8 @@ public sealed class HomeVillageWeatherShown : MonoBehaviour
         {
             if (kv.Value.lng <= 0f) continue;
             var now = ways.At(state, kv.Value.number);
-            var (from, was) = HomeVillageParts.Stood(plan, kv.Value.then, kv.Value.lng);
-            var (to, turn) = HomeVillageParts.Stood(plan, now, kv.Value.lng);
+            var (from, was) = HomeVillageParts.Stood(plan, kv.Value.then);
+            var (to, turn) = HomeVillageParts.Stood(plan, now);
             var by = turn * Quaternion.Inverse(was);
             kv.Value.drawn.localPosition = to - by * from;
             kv.Value.drawn.localRotation = by;

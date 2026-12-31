@@ -154,7 +154,7 @@ public sealed partial class VillageBeasts : Beasts
             }
             if (greets && t < leaves - rises * 2f - 1f) want = rises;
         }
-        Landed(t);
+        Landed();
         Hears(t, others);
         Under(t, first);
         if (dog.Away(t)) return;
@@ -180,7 +180,7 @@ public sealed partial class VillageBeasts : Beasts
 
     public bool landed;
 
-    void Landed(float t)
+    void Landed()
     {
         if (landed) lands = Greets;
         landed = false;
@@ -280,7 +280,7 @@ public sealed partial class VillageBeasts : Beasts
         var p = BeastMoves.Dressed(b.kind, n, t, b.salt, b.tint, b.size);
         if (b == dog && DogLiesThere(t)) return OnTheDock(p, t);
         Moved(b, ref p, n);
-        InHand(k, b, ref p, t);
+        InHand(b, ref p, t);
         if (b != dog) return p;
         Hearing(ref p, t);
         Pleased(ref p, t);

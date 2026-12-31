@@ -91,21 +91,21 @@ public static class CityDoorSteps
         {
             var w = way[i];
             float foot0 = Mathf.Min(Lowest(door, front, w.from, ground), w.y0) - Sink, foot1 = Mathf.Min(Lowest(door, front, w.to, ground), w.y1) - Sink;
-            Quad(into, At(w.from, -half, w.y0), At(w.to, -half, w.y1), At(w.to, half, w.y1), At(w.from, half, w.y0), true, front);
-            Quad(into, At(w.from, -half, foot0), At(w.to, -half, foot1), At(w.to, -half, w.y1), At(w.from, -half, w.y0), false, front);
-            Quad(into, At(w.to, half, foot1), At(w.from, half, foot0), At(w.from, half, w.y0), At(w.to, half, w.y1), false, front);
+            Quad(into, At(w.from, -half, w.y0), At(w.to, -half, w.y1), At(w.to, half, w.y1), At(w.from, half, w.y0), true);
+            Quad(into, At(w.from, -half, foot0), At(w.to, -half, foot1), At(w.to, -half, w.y1), At(w.from, -half, w.y0), false);
+            Quad(into, At(w.to, half, foot1), At(w.from, half, foot0), At(w.from, half, w.y0), At(w.to, half, w.y1), false);
             if (!float.IsNaN(before) && Mathf.Abs(before - w.y0) > 0.005f)
             {
                 float low = Mathf.Min(before, w.y0), high = Mathf.Max(before, w.y0);
-                if (before > w.y0) Quad(into, At(w.from, -half, low), At(w.from, half, low), At(w.from, half, high), At(w.from, -half, high), false, front);
-                else Quad(into, At(w.from, half, low), At(w.from, -half, low), At(w.from, -half, high), At(w.from, half, high), false, front);
+                if (before > w.y0) Quad(into, At(w.from, -half, low), At(w.from, half, low), At(w.from, half, high), At(w.from, -half, high), false);
+                else Quad(into, At(w.from, half, low), At(w.from, -half, low), At(w.from, -half, high), At(w.from, half, high), false);
             }
             before = w.y1;
-            if (i == way.Count - 1) Quad(into, At(w.to, -half, foot1), At(w.to, half, foot1), At(w.to, half, w.y1), At(w.to, -half, w.y1), false, front);
+            if (i == way.Count - 1) Quad(into, At(w.to, -half, foot1), At(w.to, half, foot1), At(w.to, half, w.y1), At(w.to, -half, w.y1), false);
         }
     }
 
-    static void Quad(CityPaving.Skin into, Vector3 a, Vector3 b, Vector3 c, Vector3 d, bool flat, Vector2 front)
+    static void Quad(CityPaving.Skin into, Vector3 a, Vector3 b, Vector3 c, Vector3 d, bool flat)
     {
         int first = into.Count;
         foreach (var p in new[] { a, b, c, d })

@@ -61,7 +61,7 @@ public sealed partial class PavedStreets
     Set Put(Piece piece, Vector2 p, float along, float y, Vector2 local, Vector2 row, bool sinks = true)
     {
         var found = About(p);
-        float under = Under(piece, p, along, found), walls = FromWalls(p);
+        float under = Under(piece, along, found), walls = FromWalls(p);
         var here = At(p, found, walls);
         var mean = PavingLaid.Mean(here);
         var owner = Owner(found);

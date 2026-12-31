@@ -204,7 +204,7 @@ public static class CityActs
         }
     }
 
-    public static PersonAct Waiting(int who, PersonAge age, double world) => Pick(waits, who, TurnOf(who, world), 13);
+    public static PersonAct Waiting(int who, double world) => Pick(waits, who, TurnOf(who, world), 13);
 
     public static PersonAct Dashing(int who, PersonAge age, bool wears) => age == PersonAge.Old ? hoodHeld : !wears && U(who, 10) < 0.55f ? overhead[(int)(U(who, 9) * overhead.Length) % overhead.Length] : runsBare;
 

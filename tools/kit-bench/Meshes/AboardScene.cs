@@ -119,7 +119,7 @@ public sealed class AboardScene
         {
             for (int i = 0; i < CarryPlan.People; i++)
                 if (alive.Lies(i, Told(Begins + t), Ship(Begins + t), ground, Begins + t, out var thing, out var at, out var turn)) laid.Lies(f, thing, at, turn);
-            if (alive.SailSpread(Told(Begins + t), Ship(Begins + t), Begins + t, out var spread, out var lies)) laid.Lies(f, PersonThing.SailSpread, spread, lies);
+            if (alive.SailSpread(Told(Begins + t), Ship(Begins + t), out var spread, out var lies)) laid.Lies(f, PersonThing.SailSpread, spread, lies);
             if (moment == "pot") embers.Add((PotAt(Begins + t) + Vector3.up * 0.1f, 0.12f + 1.1f * EmberPot.Glow(Told(Begins + t).pot.embers), f));
             f++;
         }

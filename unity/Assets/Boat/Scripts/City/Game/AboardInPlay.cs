@@ -288,7 +288,7 @@ public sealed partial class AboardInPlay : MonoBehaviour
                 KeepSoon.Ask("the village aboard for the last voyage");
             }
         }
-        if (Told.pot != null && Told.pot.Kindles(NewHomeInPlay.FirstLanding, NewHomeInPlay.By, NewHomeInPlay.LitAt, Told, s.pot) is { } kindled) NewHomeInPlay.Instance.Lit(kindled.at, kindled.by);
+        if (Told.pot != null && Told.pot.Kindles(NewHomeInPlay.FirstLanding, NewHomeInPlay.By, NewHomeInPlay.LitAt, s.pot) is { } kindled) NewHomeInPlay.Instance.Lit(kindled.at, kindled.by);
         if (!Shared.Together || !changed && !GameClock.Reached(nextTell)) return;
         changed = false;
         nextTell = GameClock.Next(TellsEvery);

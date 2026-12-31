@@ -97,7 +97,7 @@ public class ShipAtCities : MonoBehaviour
         words ??= new WordsShown(WordsShown.Letters);
         told.Clear();
         told.Add((said, shown));
-        words.Draw(told, t, speaksAt ??= _ => speaks, eye.position, eye.forward);
+        words.Draw(told, t, speaksAt ??= _ => speaks);
     }
 
     static void Call(CityScene city)

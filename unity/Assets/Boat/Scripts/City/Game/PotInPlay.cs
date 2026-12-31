@@ -185,7 +185,7 @@ public sealed class PotInPlay : MonoBehaviour
             return;
         }
         words ??= new WordsShown(WordsShown.Letters);
-        words.Draw(new[] { (said, shown) }, GameClock.Time, Mouth, cam.transform.position, cam.transform.forward);
+        words.Draw(new[] { (said, shown) }, GameClock.Time, Mouth);
     }
 
     static Vector3? Mouth(int who) => who >= 0 && AboardInPlay.Instance != null && AboardInPlay.Instance.Stand is { } stand && who < stand.Length ? stand[who] + Vector3.up : null;

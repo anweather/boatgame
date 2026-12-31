@@ -254,7 +254,7 @@ public static class PersonThings
         switch (t)
         {
             case PersonThing.CanoePaddle: return PaddlingHands.Held(p);
-            case >= PersonThing.Rake: return ThingsInTown.At(t, p, a, other);
+            case >= PersonThing.Rake: return ThingsInTown.At(t, p, a);
             case PersonThing.Spear or PersonThing.Bow or PersonThing.Kettle or PersonThing.Quiver: return ThingsAtArms.At(t, p);
             case PersonThing.Cup:
             {
