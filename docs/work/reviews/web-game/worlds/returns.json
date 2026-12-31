@@ -1,0 +1,10 @@
+{
+ "brief": 690,
+ "branch": "feature/web-game-worlds",
+ "ready": true,
+ "page": null,
+ "look": ["first-screen.jpg", "back-again.jpg"],
+ "wrong": ["no person, no real phone and no real two weeks", "Rar greets one the next day as if it were the first", "one comes back standing beside the oar, not at it", "the last three mends came after the last stranger", "many addresses together could fill the 500 MB; then no new world is kept"],
+ "next": ["an evening with a friend and the next evening again, on two real phones", "the people greet whoever they know", "merge after 677, which is in this branch; 685 and 689 touch the first screen's file too"],
+ "ask": "When a friend is somewhere else in the world, should one come back to one's own place, as it is now, or beside the friend?"
+}
