@@ -202,7 +202,7 @@ test('nothing but six whole numbers in their bounds is believed of the furnace',
 });
 
 test('a barge is never far from who looks for one, comes in white and goes out empty, and turns no corner faster than it goes', async () => {
-  const { bargesAt, laneOf } = await import('./out/saltlane.js'), lane = laneOf(dock, White), step = 1, turned = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+  const { bargesAt, keptOff, laneOf } = await import('./out/saltlane.js'), lane = laneOf(dock, White), step = 1, turned = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
   for (let s = 0; s < lane.round; s += step) {
     const a = lane.at(s), b = lane.at(s + step), long = Math.hypot(b.at[0] - a.at[0], b.at[1] - a.at[1]), way = Math.atan2(b.at[0] - a.at[0], b.at[1] - a.at[1]);
     assert.ok(long < step * 1.02 && long > step * 0.95, `${s}: ${long}`);
@@ -210,9 +210,10 @@ test('a barge is never far from who looks for one, comes in white and goes out e
   }
   for (let clock = 0; clock < 700; clock += 7) {
     const all = bargesAt(lane, clock), off = all.map(({ at }) => Math.hypot(at[0] - dock[0], at[1] - dock[1]));
-    assert.ok(Math.min(...off) < 200, `${clock}: ${Math.min(...off)}`);
+    assert.ok(Math.min(...off) < 200 && Math.min(...off) > 22, `${clock}: ${Math.min(...off)}`);
     assert.ok(all.some((b) => b.loaded) && all.some((b) => !b.loaded));
   }
+  assert.ok(Math.hypot(...keptOff([3, 1], [0, 0])) > 10, 'and it keeps off a raft');
 });
 
 test('the long saw: a slab is one beat for two, longer for one alone, and nobody pulls twice from one end', { skip }, async (t) => {

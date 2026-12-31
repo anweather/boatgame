@@ -31,17 +31,16 @@ function dried(m) {
 export class Shapes extends Arms {
   lays(all) {
     this.standing([]);
-    const { gl } = this, by = new Map();
+    const { gl } = this, groups = [];
     for (const { put, tint, even = 1 } of all) {
-      const g = by.get(even) ?? by.set(even, { even, keys: [], looks: new Float32Array(48), at: [] }).get(even), key = tint.join();
-      if (!g.keys.includes(key)) {
-        if (g.keys.length === 16) throw new Error('more than sixteen colours in one thing');
-        g.looks.set(tint, g.keys.push(key) * 3 - 3);
-      }
+      const key = tint.join(), fits = (o) => o.even === even && (o.keys.includes(key) || o.keys.length < 16);
+      let g = groups.find(fits);
+      if (!g) groups.push((g = { even, keys: [], looks: new Float32Array(48), at: [] }));
+      if (!g.keys.includes(key)) g.looks.set(tint, g.keys.push(key) * 3 - 3);
       const look = g.keys.indexOf(key);
       put((p, n) => g.at.push(p[0], p[1] + Dry, p[2], look, ...n));
     }
-    this.stands = [...by.values()].map(({ even, looks, at }) => {
+    this.stands = groups.map(({ even, looks, at }) => {
       const g = { even, looks, many: at.length / 7, vao: gl.createVertexArray(), buffer: gl.createBuffer() };
       this.holds(g.vao, g.buffer, at);
       return g;
@@ -54,6 +53,8 @@ export class Shapes extends Arms {
     this.draw(all, counted);
   }
 }
+
+export const moved = (parts, m) => parts.map((part) => ({ ...part, put: (p) => part.put((v, n) => p(...[v, n].map((a, is) => [0, 1, 2].map((k) => m[k] * a[0] + m[4 + k] * a[1] + m[8 + k] * a[2] + (is ? 0 : m[12 + k]))))) }));
 
 export const boxed = (at, half, tint, { yaw = 0, even = 1 } = {}) => ({ tint, even, put: (p) => box(at, half, yaw, p) });
 export const heaped = (at, wide, high, tint, { deep = wide, even = 1 } = {}) => ({ tint, even, put: (p) => heap(at, wide, high, deep, p) });

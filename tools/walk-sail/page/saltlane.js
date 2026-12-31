@@ -1,9 +1,9 @@
-// How one learns of the White Salt City, which lies too low to be seen from home: a lane of slow salt barges that runs from home's dock out over the edge of the sea and back, five of them, always one near enough to follow; those that come in are heaped with white and those that go out are empty. They are where the sea's own clock has them, the same for everybody. And over the place they come from a white glare low in the sky by day, which goes as the towers rise out of it (horizon.js sinks them). Nobody sails into a barge: it keeps aside.
+// How one learns of the White Salt City, which lies too low to be seen from home: a lane of slow salt barges that runs from home's dock out over the edge of the sea and back, five of them, always one near enough to follow, and each comes in as near as twenty metres off the dock before it goes out again; those that come in are heaped with white and those that go out are empty. They are where the sea's own clock has them, the same for everybody. And over the place they come from a white glare low in the sky by day, which goes as the towers rise out of it (horizon.js sinks them). Nobody sails into a barge: it keeps aside.
 import { Glows, shapeOf } from './horizon.js';
 import { nearly } from './saltlight.js';
 import { boxed, heaped, rod, Shapes } from './shapes.js';
 
-const Key = 'salt-quarter', Many = 5, Speed = 1.9, From = 70, Till = 70, Aside = 15, Keeps = 11, Seen = 720, Lit = 0.45;
+const Key = 'salt-quarter', Many = 5, Speed = 1.9, From = 42, Till = 70, Aside = 15, Keeps = 11, Seen = 720, Edge = 0.5, Lit = 0.45;
 const Hull = [0.62, 0.55, 0.46], Tar = [0.09, 0.075, 0.065], Wood = [0.33, 0.23, 0.14], Salt = [1, 0.98, 0.96], Sail = [0.95, 0.72, 0.68], Skin = [0.3, 0.17, 0.09], Dress = [0.85, 0.83, 0.78], Hat = [0.7, 0.55, 0.3];
 
 export function laneOf(home, head) {
@@ -29,9 +29,9 @@ export function laneOf(home, head) {
 
 export const bargesAt = (lane, clock) => Array.from({ length: Many }, (_, i) => lane.at(clock * Speed + (i * lane.round) / Many));
 
-function keptOff(b, raft) {
-  if (!raft) return b.at;
-  const by = [b.at[0] - raft[0], b.at[1] - raft[1]], far = Math.hypot(...by), k = far < Keeps ? Keeps / Math.max(0.5, far) : 1;
+export function keptOff(at, raft) {
+  if (!raft) return at;
+  const by = [at[0] - raft[0], at[1] - raft[1]], far = Math.hypot(...by), k = far < Keeps ? Keeps / Math.max(0.5, far) : 1;
   return [raft[0] + by[0] * k, raft[1] + by[1] * k];
 }
 
@@ -40,7 +40,7 @@ function barge(loaded) {
   all.push(rod([0, 0.6, 2.7], [0, 7.2, 2.5], 0.09, Wood), rod([-2.3, 6.8, 2.6], [2.3, 6.8, 2.6], 0.06, Wood), rod([-2.2, 2.7, 2.7], [2.2, 2.7, 2.7], 0.05, Wood), boxed([0, 4.75, 2.72], [2.15, 2, 0.03], Sail));
   if (loaded) all.push(heaped([0, 0.75, -0.9], 1.75, 2, Salt, { deep: 2.8 }));
   else for (const [x, z] of [[-0.8, -0.4], [0.7, 0.3], [0.2, -1.8]]) all.push(rod([x, 0.75, z], [x, 1.25, z], 0.36, Hat, { to: 0.42, sides: 8 }));
-  all.push(rod([0, 0.8, -4], [0, 1.65, -4], 0.24, Dress, { to: 0.19 }), rod([0, 1.65, -4], [0, 2.2, -4], 0.21, Dress), rod([0, 2.22, -4], [0, 2.52, -4], 0.12, Skin), rod([0, 2.45, -4], [0, 2.62, -4], 0.34, Hat, { to: 0.05, sides: 8 }), rod([0.2, 2, -4], [0.35, 1.5, -4.6], 0.05, Skin), rod([0.35, 1.5, -4.5], [0.6, 0, -6.6], 0.06, Wood), rod([-1.2, 0.8, -4.7], [-1.2, 2.5, -4.7], 0.04, Wood));
+  all.push(rod([0, 0.8, -4], [0, 1.65, -4], 0.24, Dress, { to: 0.19 }), rod([0, 1.65, -4], [0, 2.2, -4], 0.21, Dress), rod([0, 2.22, -4], [0, 2.52, -4], 0.12, Skin), rod([0, 2.45, -4], [0, 2.62, -4], 0.34, Hat, { to: 0.05, sides: 8 }), rod([0.2, 2.05, -4], [0.42, 2.75, -3.9], 0.05, Skin), rod([-0.2, 2, -4], [0.25, 1.5, -4.6], 0.05, Skin), rod([0.35, 1.5, -4.5], [0.6, 0, -6.6], 0.06, Wood), rod([-1.2, 0.8, -4.7], [-1.2, 2.5, -4.7], 0.04, Wood));
   return all;
 }
 
@@ -65,11 +65,11 @@ export class Lane {
     if (!eye) return [];
     this.shapes ??= [false, true].map((loaded) => new Shapes(gl).lays(barge(loaded)));
     this.lamps ??= new Glows(gl);
-    const raft = v.row ? [v.row[0], v.row[2]] : null, seen = [], lamps = [];
+    const raft = v.row ? [v.row[0], v.row[2]] : null, swims = v.on === 'sea' ? v.sea : null, { yaw } = v.page.state, look = [Math.sin(yaw), Math.cos(yaw)], seen = [], lamps = [];
     bargesAt(this.lane, v.time ?? 0).forEach((b, i) => {
-      const [wx, wz] = keptOff(b, raft), [x, z] = frame.here(wx, wz), far = Math.hypot(x - eye[0], z - eye[2]);
-      if (far > Seen) return;
-      const y = far < 160 ? v.heightFor(`barge ${i}`, wx, wz) * 0.6 : 0, yaw = b.yaw - frame.turn, s = Math.sin(yaw), c = Math.cos(yaw), rolls = 0.03 * Math.sin(v.clock * 0.9 + i * 2);
+      const [wx, wz] = keptOff(keptOff(b.at, raft), swims), [x, z] = frame.here(wx, wz), far = Math.hypot(x - eye[0], z - eye[2]);
+      if (far > Seen || (far > 12 && ((x - eye[0]) * look[0] + (z - eye[2]) * look[1]) / far < Edge)) return;
+      const y = far < 160 ? v.heightFor(`barge ${i}`, wx, wz) * 0.6 : 0, turn = b.yaw - frame.turn, s = Math.sin(turn), c = Math.cos(turn), rolls = 0.03 * Math.sin(v.clock * 0.9 + i * 2);
       seen.push([b.loaded ? 1 : 0, new Float32Array([c, rolls, -s, 0, -rolls * c, 1, rolls * s, 0, s, 0, c, 0, x, y, z, 1])]);
       lamps.push([x - c * 1.2 - s * 4.7, y + 2.7, z + s * 1.2 - c * 4.7, 0.35, 3.2, 1.9, 0.8]);
     });

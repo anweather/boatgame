@@ -7,7 +7,7 @@ import { Glows, shapeOf } from './horizon.js';
 import { Arms } from './arms.js';
 import { LongMast } from './longmast.js';
 import { Basket, Block, Fire, Frame, Grips, Heap, standsAt, Tub } from './saltspots.js';
-import { boxed, heaped, rod, Shapes } from './shapes.js';
+import { boxed, heaped, moved as laidAt, rod, Shapes } from './shapes.js';
 import { frond, stoodAt } from './whitebough.js';
 
 export const Slab = 1, Frond = 2, Bough = 3, Handful = 4;
@@ -15,7 +15,8 @@ const Most = 10, Across = 5, Shows = 40, Near = 12, Aboard = 4.8, Seen = 85, Wal
 const Rose = [0.93, 0.55, 0.5], Deep = [0.82, 0.36, 0.33], Pale = [1, 0.98, 0.96], Palm = [0.36, 0.26, 0.16], Steel = [0.5, 0.52, 0.55], Stone = [0.8, 0.77, 0.72], Brine = [0.86, 0.45, 0.5], Iron = [0.1, 0.1, 0.11], Straw = [0.6, 0.46, 0.22], Ember = [1.8, 0.7, 0.16], Yellow = [3.4, 2.5, 0.3];
 const Still = { axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]), BlockHalf = [0.62, 0.45, 0.72], SlabHalf = [0.27, 0.22, 0.05];
 const xy = ([x, z]) => ({ x, y: z }), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), colour = (c) => c.map((x) => (x / 255) ** 2.2), mixed = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), inside = (n, a, b) => Math.max(a, Math.min(b, n));
-const flameOf = (tint) => [rod([0, 0, 0], [0.1, 0.35, 0], 0.7, tint, { to: 1 }), rod([0.1, 0.35, 0], [-0.1, 0.7, 0.1], 1, tint, { to: 0.55 }), rod([-0.1, 0.7, 0.1], [0.15, 1, 0], 0.55, tint, { to: 0.03 })];
+const oneFlame = (tint) => [rod([0, 0, 0], [0.1, 0.35, 0], 0.7, tint, { to: 1 }), rod([0.1, 0.35, 0], [-0.1, 0.7, 0.1], 1, tint, { to: 0.55 }), rod([-0.1, 0.7, 0.1], [0.15, 1, 0], 0.55, tint, { to: 0.03 })];
+const flameOf = (tint) => [[0, 0, 1], [1.1, 0.4, 0.7], [-0.9, 0.8, 0.6]].flatMap(([x, z, k]) => laidAt(oneFlame(tint), [k, 0, 0, 0, 0, k, 0, 0, 0, 0, k, 0, x, 0, z, 1]));
 const Slot = (i) => [Frame[0] + ((i % Across) - 2) * 0.72, 0.66 + Math.floor(i / Across) * 0.62, Frame[1]];
 
 export class Quay extends Furnace {
@@ -334,12 +335,14 @@ export class Quay extends Furnace {
 
   standsStill() {
     const y = this.high(...Block), all = [], [bx, bz] = Block, legs = [[-0.5, -0.5], [0.5, -0.5], [-0.5, 0.5], [0.5, 0.5]];
-    all.push(boxed([bx, y + 0.12 + BlockHalf[1], bz + 0.12], [BlockHalf[0], BlockHalf[1], BlockHalf[2] - 0.12], Rose, { even: 0.75 }), boxed([bx - 0.2, y + 0.12 + BlockHalf[1] * 2.02, bz + 0.25], [0.3, 0.03, 0.4], Pale, { even: 0.75 }), boxed([bx, y + 0.05, bz], [0.75, 0.07, 0.85], Palm));
+    all.push(boxed([bx, y + 0.12 + BlockHalf[1], bz + 0.12], [BlockHalf[0], BlockHalf[1], BlockHalf[2] - 0.12], Rose), boxed([bx - 0.2, y + 0.12 + BlockHalf[1] * 2.02, bz + 0.25], [0.3, 0.03, 0.4], Pale), boxed([bx, y + 0.05, bz], [0.75, 0.07, 0.85], Palm));
     for (const [a, b] of [[-0.9, -0.95], [0.75, -0.9], [0.1, -1.05]]) all.push(heaped([bx + a, y, bz + b], 0.3, 0.14, Pale));
     const t = this.high(...Tub), [tx, tz] = Tub;
     all.push(rod([tx, t - 0.05, tz], [tx, t + 0.62, tz], 0.6, Stone, { to: 0.68, sides: 12 }), rod([tx, t + 0.62, tz], [tx, t + 0.63, tz], 0.58, Brine, { sides: 12 }), rod([tx - 0.62, t + 0.62, tz], [tx - 0.62, t + 0.66, tz], 0.12, Pale));
     const b = this.high(...Basket), [kx, kz] = Basket;
     all.push(rod([kx, b, kz], [kx, b + 0.55, kz], 0.26, Straw, { to: 0.34, sides: 10 }));
+    for (const [q, yaw] of [[-0.12, 0.4], [0.1, 2.2], [0, 4]]) all.push(...laidAt(frond(0), stoodAt([kx + q, b + 0.2, kz + q], yaw)));
+    all.push(...laidAt(frond(1), stoodAt([tx - 0.28, t + 0.3, tz + 0.22], 2.6)), boxed([bx, y + 0.12 + BlockHalf[1], Grips[0][1] - 0.085], [0.62, 0.45, 0.06], Rose));
     const h = this.high(...Heap), [hx, hz] = Heap;
     all.push(heaped([hx, h, hz], 0.8, 0.75, Pale), rod([hx + 0.3, h + 0.3, hz - 0.3], [hx + 0.75, h + 1.15, hz - 0.65], 0.03, Palm));
     const f = this.high(...Fire), [fx, fz] = Fire;
@@ -355,7 +358,7 @@ export class Quay extends Furnace {
   }
 
   shaped(gl, eye) {
-    const limbs = [], glows = [], put = (a, b, wide, tint, even = 1, ball = false) => limbs.push([a, b, wide, tint, even, ball]), round = ([x, y, z], r, tint) => put([x, y - r, z], [x, y + r, z], r, tint, 1, true), close = far([eye[0], eye[2]], Block) < Seen, lights = Math.max(0, Math.min(1.2, this.lit ?? 0)), moved = [], pieces = (this.pieces ??= { still: new Shapes(gl), dry: new Shapes(gl).lays(frond(0)), white: new Shapes(gl).lays(frond(1)), blade: new Shapes(gl).lays([boxed([0, 0.05, 0], [1.72, 0.08, 0.01], Steel), ...Array.from({ length: 22 }, (_, i) => heaped([-1.4 + i * 0.133, -0.03, 0], 0.066, -0.07, Steel, { deep: 0.008 })), ...[-1, 1].map((q) => rod([q * 1.75, -0.16, 0], [q * 1.75, 0.24, 0], 0.035, Palm))]), slab: new Shapes(gl).lays([boxed([0, 0, 0], [0.62, 0.45, 0.06], Rose, { even: 0.75 })]), flame: new Shapes(gl).lays(flameOf(Ember)), leap: new Shapes(gl).lays(flameOf(Yellow)), crack: new Shapes(gl).lays([boxed([0, 0, 0], [0.625, 1, 0.022], Deep)]) });
+    const limbs = [], glows = [], put = (a, b, wide, tint, even = 1, ball = false) => limbs.push([a, b, wide, tint, even, ball]), round = ([x, y, z], r, tint) => put([x, y - r, z], [x, y + r, z], r, tint, 1, true), close = far([eye[0], eye[2]], Block) < Seen, lights = Math.max(0, Math.min(1.2, this.lit ?? 0)), moved = [], pieces = (this.pieces ??= { still: new Shapes(gl), dry: new Shapes(gl).lays(frond(0)), white: new Shapes(gl).lays(frond(1)), blade: new Shapes(gl).lays([boxed([0, 0.05, 0], [1.72, 0.08, 0.01], Steel), ...Array.from({ length: 22 }, (_, i) => heaped([-1.4 + i * 0.133, -0.03, 0], 0.066, -0.07, Steel, { deep: 0.008 })), ...[-1, 1].map((q) => rod([q * 1.75, -0.16, 0], [q * 1.75, 0.24, 0], 0.035, Palm))]), flame: new Shapes(gl).lays(flameOf(Ember)), leap: new Shapes(gl).lays(flameOf(Yellow)), crack: new Shapes(gl).lays([boxed([0, 0, 0], [0.625, 1, 0.022], Deep)]) });
     const key = `${this.hung}`;
     if (this.stoodKey !== key) {
       this.stoodKey = key;
@@ -364,21 +367,18 @@ export class Quay extends Furnace {
     const at = ([x, y, z], yaw = 0) => stoodAt([x, y, z], yaw), tubs = (yaw = 0) => [Tub[0] + 0.05, this.high(...Tub) + 0.42 + yaw, Tub[1]];
     if (close) {
       const y = this.high(...Block), top = y + 0.12 + BlockHalf[1] * 2, deep = Math.max(0.004, this.cut) * BlockHalf[1], z = Grips[0][1];
-      moved.push([pieces.still, null], [pieces.slab, at([Block[0], y + 0.12 + BlockHalf[1], z - 0.085])]);
+      moved.push([pieces.still, null]);
       const crack = at([Block[0], top - deep, z]);
       crack[5] = deep;
-      moved.push([pieces.crack, crack], [pieces.blade, at([Block[0] + this.blade * 0.42, this.sawHigh, z])]);
+      if (this.cut > 0) moved.push([pieces.crack, crack]);
+      moved.push([pieces.blade, at([Block[0] + this.blade * 0.42, this.sawHigh, z])]);
       if (this.cut > 0) glows.push([Block[0], top - deep, z - 0.2, 0.3 + 0.2 * this.cut, ...Rose.map((v) => v * this.cut * (0.7 + lights))]);
-      for (const [q, yaw] of [[-0.12, 0.4], [0.1, 2.2], [0, 4]]) moved.push([pieces.dry, at([Basket[0] + q, this.high(...Basket) + 0.2, Basket[1] + q], yaw)]);
-      moved.push([pieces.white, at([Tub[0] - 0.28, this.high(...Tub) + 0.3, Tub[1] + 0.22], 2.6)]);
       if (this.dip) moved.push([this.dip > SaltSaw$.Dips * 0.45 ? pieces.white : pieces.dry, at(tubs(), 0.5)]);
       const f = this.high(...Fire) + 0.9, leaps = this.flare > 0 ? Math.sin((Math.PI * Math.min(this.flare, Flares * 0.8)) / (Flares * 0.8)) : 0, licks = 0.1 * Math.sin(this.clock * 9), tint = mixed(Ember, Yellow, leaps), flame = leaps > 0.12 ? pieces.leap : pieces.flame;
-      for (const [a, b, k] of [[0, 0, 1], [0.14, 0.05, 0.7], [-0.12, 0.1, 0.6]]) {
-        const m = at([Fire[0] + a, f, Fire[1] + b], this.clock * k), wide = (0.13 + 0.14 * leaps) * k;
-        for (const i of [0, 2, 8, 10]) m[i] *= wide;
-        m[5] = (0.42 + licks * (a > 0 ? -1 : 1) + 1.6 * leaps) * k;
-        moved.push([flame, m]);
-      }
+      const burns = at([Fire[0], f, Fire[1]], this.clock * 1.3), wide = 0.13 + 0.14 * leaps;
+      for (const i of [0, 2, 8, 10]) burns[i] *= wide;
+      burns[5] = 0.42 + licks + 1.6 * leaps;
+      moved.push([flame, burns]);
       glows.push([Fire[0], f + 0.3 + leaps * 0.7, Fire[1], 0.5 + 1.3 * leaps, ...tint.map((v) => v * (0.7 + 1.6 * leaps))]);
       [[-1, -1], ...this.hung].slice(-Most).forEach(([a, b], i) => {
         const [x, up, w] = Slot(i), own = a >= 0 ? dyeOf(a) : Rose, other = b >= 0 ? dyeOf(b) : own;

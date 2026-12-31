@@ -15,6 +15,7 @@ node tools/web-game/site/try.mjs <folder>         # played by unseen browsers, a
 node tools/web-game/site/try-caps.mjs <folder>    # from home to the town in the caps and back, and the lamp line, by two, one, and who comes later (--part sails|lands|back|village)
 node tools/web-game/site/try-minds.mjs <folder>   # the people with minds, by rules and by a mind behind a folder (--part talks|mast|crosses|beached|mountain|lamp|comes|gift|two|mind)
 node tools/web-game/site/try-mountain.mjs <folder> # to the Smoking Mountain: the way, the furnace by two and by one, the stone, the red lamp, who comes later (--part sails|fire|small|later)
+node tools/web-game/site/try-salt.mjs <folder>   # to the White Salt City: the barges, the saw by two and by one, the bough, the fire, Rar (--part sails|saw|small|later|rar)
 node tools/web-game/site/pulls.mjs <folder>       # ten friends in the water, each got out by one press, line 150 ms late (a minute)
 node tools/web-game/site/strangers.mjs <folder>   # two phones played by a file of deeds, the clock standing still while either thinks: for a trial by somebody who knows nothing (--oar stays: with the oar that stays where it is left)
 node tools/web-game/site/speeds.mjs <folder>      # the speed test to its end, in the site and alone, a minute and a half
@@ -29,7 +30,7 @@ node tools/web-game/site/beach.mjs                # the picture behind the first
 | | |
 |---|---|
 | `make.mjs`, `cut.mjs` | what goes into `out/` and what is left out; a made file that names another place stops it |
-| `places.json` | our six places in their own words, and three lines of the villagers that hinted at the story, said otherwise |
+| `places.json` | our seven places in their own words, and three lines of the villagers that hinted at the story, said otherwise |
 | `page/start.js` | the first screen, joining, sending the link, who is here, the phone's ways, the question at the end |
 | `page/fast.js`, `page/alone.js` | the speed test: in the site at `#speed`, and as a page of its own |
 | `plainfolk.mjs` | the plain figure that stands for a friend until the people are here |
