@@ -84,7 +84,7 @@ export const ready = (page) => until(page, () => !document.getElementById('go').
 
 export async function goes(page, name) {
   await ready(page);
-  if (name && await page.locator('#name').isVisible()) await page.fill('#name', name);
+  if (name && await page.locator('#name').waitFor({ timeout: 1500 }).then(() => true, () => false)) await page.fill('#name', name);
   await page.click('#go');
   await blind(page);
   return until(page, () => window.walk?.state.walking && document.getElementById('first').classList.contains('gone'), null, 60000);
