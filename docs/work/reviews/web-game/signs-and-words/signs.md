@@ -47,7 +47,7 @@ thing. Whatever fewer than three read was drawn anew and shown to four others, u
 ## Judged with a mild eye
 
 - `finger` and `gap`: "grab or use your hand". `aboard`: one said "repairs or attaches".
-- `own`: all four said "write a note", which is what one does; none said "say it to them". In the game two strangers never tried it.
+- `own`: all four said "write a note", which is what one does; none said "say it to them". In the game four strangers never tried it, and one typed a question with it.
 - `steps`: "stand up, or get off onto ground". In the game one stranger never understood it, so it is the weakest of those left.
 - `friend`: three said the friend is that way or named that among two guesses; one said "friend joining".
 - `pipe`: the arrow made two think that the glass is sent on.
