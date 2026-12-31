@@ -511,7 +511,7 @@ Shader "Boat/Sea"
                 #if defined(SEA_FROM_HIGH)
                 float highGone = HighSeen(input.surf.z * lerp(HighCarriesOn, 1.0, saturate(_MainLightPosition.y * SwellSunUp)));
                 bool detailed = true;
-                float highLowSun = HighLowSun(_MainLightPosition.y), ripplesFiner = lerp(1.0, HighFiner, highLowSun * _SeaFromHigh.y);
+                float highLowSun = HighLowSun(_MainLightPosition.y) * (1.0 - saturate(input.atTheEye.w)), ripplesFiner = lerp(1.0, HighFiner, highLowSun * _SeaFromHigh.y);
                 #else
                 bool detailed = oldFoam || whalesHere;
                 static const float ripplesFiner = 1.0;
@@ -821,7 +821,7 @@ Shader "Boat/Sea"
                 {
                     float highDusk = saturate(_Afterglow.x) * highOpen, highPath = 0.0;
                     [branch] if (highDusk > 0.0) highPath = highDusk * HighPath(swellEye, light.direction.xz);
-                    color = HighByLowSun(color, sky, FarHaze(p - _WorldSpaceCameraPos), dot(n.xz, swellEye), highPath, clamp(-swellAway / swellSteep, -1.0, 1.0), highGusts, v.y, BlueBehind * highOpen, highDusk, high * (1.0 - swellDaylight));
+                    color = HighByLowSun(color, sky, FarHaze(p - _WorldSpaceCameraPos), dot(n.xz, swellEye), highPath, clamp(-swellAway / swellSteep, -1.0, 1.0), highGusts, v.y, BlueBehind * highOpen, highDusk, _SeaFromHigh.w * (1.0 - swellDaylight));
                 }
                 #endif
                 color += points;

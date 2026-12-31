@@ -42,6 +42,16 @@ public class SeaFromHighTests
     }
 
     [Test]
+    public void TheEveningsColourComesInOverTheWholeMastAndNoFasterThanTheClimb()
+    {
+        Assert.That(SeaFromHigh.Packed(1f, 9f).w, Is.EqualTo(0f));
+        Assert.That(SeaFromHigh.Packed(1f, 15f).w, Is.InRange(0.35f, 0.6f), "half in from the crow's nest");
+        Assert.That(SeaFromHigh.Packed(1f, 27f).w, Is.EqualTo(1f).Within(1e-5f));
+        for (float up = 9f; up < 30f; up += 0.1f)
+            Assert.That(SeaFromHigh.Packed(1f, up + 0.1f).w - SeaFromHigh.Packed(1f, up).w, Is.InRange(-1e-5f, 0.0105f), $"{up} m");
+    }
+
+    [Test]
     public void TheMarksShrinkEvenlyWithEveryDoublingOfTheHeight()
     {
         float nest = SeaFromHigh.Packed(1f, 15f).y, last = nest;
