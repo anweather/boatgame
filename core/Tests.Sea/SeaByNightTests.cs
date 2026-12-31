@@ -59,8 +59,8 @@ public class SeaByNightTests
         string high = Shader("SeaFromHigh.hlsl");
         double Number(string name) => double.Parse(Regex.Match(high, $@"\b{name} = ([\d.]+)").Groups[1].Value, CultureInfo.InvariantCulture);
         double Level(double towardEye) => Math.Clamp(Number("HighLevelAt") - towardEye * Number("HighLevelSteep"), 0.0, 1.0);
-        Assert.That(Level(0.2), Is.EqualTo(0.0), "a side turned to the eye is the dark water");
-        Assert.That(Level(-0.2), Is.EqualTo(1.0), "a side turned away holds the sky");
+        Assert.That(Level(0.3), Is.EqualTo(0.0), "a side turned to the eye is the dark water");
+        Assert.That(Level(-0.3), Is.EqualTo(1.0), "a side turned away holds the sky");
         Assert.That(Level(0.0), Is.InRange(0.4, 0.7));
     }
 

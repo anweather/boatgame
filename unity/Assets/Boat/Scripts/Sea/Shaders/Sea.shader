@@ -509,7 +509,7 @@ Shader "Boat/Sea"
                 bool oldFoam = _FoamTorn.x < 1.0, whalesHere = SeaHasWhales() && _SeaWhales.x + _SeaWhales.y > 0.5;
                 float3 a0 = 0.0, a1 = 0.0, b0 = 0.0, b1 = 0.0, c0 = 0.0;
                 #if defined(SEA_FROM_HIGH)
-                float highGone = HighSeen(input.surf.z);
+                float highGone = HighSeen(input.surf.z * lerp(HighCarriesOn, 1.0, saturate(_MainLightPosition.y * SwellSunUp)));
                 bool detailed = true;
                 #else
                 bool detailed = oldFoam || whalesHere;
