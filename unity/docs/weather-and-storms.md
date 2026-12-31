@@ -472,6 +472,9 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   PlansAway.AtOnce()` (`WeatherKinds`, `RocIsland`, `TableCloth`), and belongs on a worker. **Who wants the storm, the rain or the cloud of another hour asks
   `WeatherAhead.LocalAt`**, which plans no fog and no calm; `WeatherAhead.At` does. The scripted clock and the Editor out of play work all out at once as before.
   `core/Tests.Sky/NoStopsTests` counts the looks at the weather on that thread: none.
+- **What is known late comes in over seconds (638, `ComesLate`):** after a leap nobody planned (an hour moved, a tool's jump) the fog and the calm there are unknown for up to a
+  second; then the wind and its stillness (`Sky`), the fog's look (`CatchUpLate`) and the waves (`SeaMemory.KnowsMore`) go over in about 4 s and are exact from then on. A jump or a load
+  that waits for its plans (`LeapPlanned`) has none of it.
 - **While all sleep (638):** the world runs up to 60 times as fast, so what is asked ahead grows with it (`PlansAway.WorldWent`, told each picture by `Sky`; 180 s at the
   common pace, some 15 minutes at the fastest); the sky's gathering may land later (`WeatherGathered`), the sea works its memory out each 16 s of the world and not
   twice a picture (`SeaMemory.TicksAsleep`), and the look for a storm's signs is a worker's (`CrewSeated`). `NoStopsTests.WhileAllSleep...` with workers that take 4 s.

@@ -427,10 +427,14 @@ public partial class Sky : MonoBehaviour, IAirMaker
     Fog.Amounts FogNow(Vector2 at, double now)
     {
         var pace = Pace.Settings;
-        if (!FogKnown(at, now, pace, Fog.BankSeenFrom)) return BankHere;
         int missed = PlansAway.Missed;
-        var bank = Fog.At(seed, at, now, pace, Shift);
-        return PlansAway.Missed == missed ? bank : BankHere;
+        if (FogKnown(at, now, pace, Fog.BankSeenFrom))
+        {
+            var bank = Fog.At(seed, at, now, pace, Shift);
+            if (PlansAway.Missed == missed) return bank;
+        }
+        fogLate.Misses();
+        return BankHere;
     }
 
     static bool PlansWait => Application.isPlaying && !GameClock.FramesFixed;
@@ -439,6 +443,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
     {
         using var cost = Cost.Of("Sky.Update");
         PlansAway.Here = pastsWait = PlansWait;
+        windLate.Step(GameClock.Step);
+        fogLate.Step(GameClock.Step);
         FollowPace();
         FollowHours();
         if (material == null) return;
@@ -623,8 +629,19 @@ public partial class Sky : MonoBehaviour, IAirMaker
                 BreezeHere = LandAndSeaBreeze.At(seed, at, HourAt(GameClock.World, World.InScene(at)), Pace.Settings, Here.overcast);
                 int missed = PlansAway.Missed;
                 var ownWind = WeatherCells.Wind(seed, at, systems, out still, out calm);
-                if (PlansAway.Missed != missed && (at - windAt).sqrMagnitude < WindStandsWithin * WindStandsWithin) (ownWind, still, calm) = (OwnWindHere, StillHere, CalmHere);
-                else windAt = at;
+                if (PlansAway.Missed != missed)
+                {
+                    if ((at - windAt).sqrMagnitude < WindStandsWithin * WindStandsWithin) (ownWind, still, calm) = (OwnWindHere, StillHere, CalmHere);
+                    else windAt = at;
+                    windLate.Misses();
+                    windBefore = (ownWind, still, calm);
+                }
+                else
+                {
+                    windAt = at;
+                    float share = windLate.Share;
+                    if (windLate.Coming) (ownWind, still, calm) = (Vector2.Lerp(windBefore.wind, ownWind, share), Mathf.Lerp(windBefore.still, still, share), Mathf.Lerp(windBefore.calm, calm, share));
+                }
                 OwnWindHere = ownWind;
             }
             CalmHere = calm;
@@ -952,6 +969,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     const float WindStandsWithin = 2000f;
     Vector2 windAt = new(float.MaxValue, 0f);
+    ComesLate windLate, fogLate;
+    (Vector2 wind, float still, float calm) windBefore;
 
     public float CalmHere { get; private set; }
 

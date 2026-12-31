@@ -36,6 +36,7 @@ public static class NoStopsProgram
     {
         Cost.CountThisThread();
         if (args.Length > 0 && args[0] == "sleep") return Sleep();
+        if (args.Length > 0 && args[0] == "leaps") return Leaps();
         if (args.Length > 0 && args[0] == "plants") return PlantsLaid.Say();
         if (args.Length > 0 && args[0] == "trade") return TradeStands.Say();
         double minutes = args.Length > 1 ? double.Parse(args[1], CultureInfo.InvariantCulture) : 30.0;
@@ -43,6 +44,25 @@ public static class NoStopsProgram
         away = args.Length <= 3 || args[3] == "now";
         PlansAway.Hands = work => handed.Enqueue((now + 1.0, work));
         foreach (string place in args.Length > 0 ? new[] { args[0] } : new[] { "valley", "castle" }) Walk(place, minutes, shift);
+        return 0;
+    }
+
+    static int Leaps()
+    {
+        const int Many = 64;
+        var pace = PaceSettings.Default;
+        var found = new (float fog, float eased, float calm, float sinks)[Many];
+        System.Threading.Tasks.Parallel.For(0, Many, k =>
+        {
+            float U(int n) => Seeded.Unit(638, k, n);
+            var at = World.Wrap(new Vector2((U(1) - 0.5f) * 120000f, (U(2) - 0.5f) * 60000f));
+            double world = 4000.0 + U(3) * 60000.0;
+            var fog = Fog.At(Seed, at, pace.Weather(world), pace);
+            float calm = Calm.Regional(Seed, at, pace.Weather(world), pace), least = 1f;
+            foreach (float lag in SeaWaves.Lags) least = Mathf.Min(least, Calm.Regional(Seed, at, pace.Weather(Math.Max(0.0, world - lag)), pace) * Fog.Eased(Seed, at, pace.Weather(Math.Max(0.0, world - lag)), pace));
+            found[k] = (Mathf.Max(fog.fog, fog.haze), fog.ease, calm, least);
+        });
+        Console.WriteLine($"of {Many} leaps to anywhere at any time: {found.Count(f => f.fog > 0.05f)} land in fog or haze, {found.Count(f => f.calm < 0.95f || f.eased > 0.05f)} where a calm or a fog stills the wind, {found.Count(f => f.sinks < 0.9f)} where the waves remember one");
         return 0;
     }
 

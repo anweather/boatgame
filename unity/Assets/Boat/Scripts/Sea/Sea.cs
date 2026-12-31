@@ -117,7 +117,11 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
             if (memory.settled && now == advancedTo && originX == advancedX && originZ == advancedZ && memory.mixedSeed == seed
                 && memory.mixedFlat == flat && SeaMemory.Same(memory.mixedWeather, weather)) return waves;
             HoursFollowed();
-            if (rememberedWithout && !PlansAway.Working) rememberedWithout = memory.remembered = false;
+            if (rememberedWithout && !PlansAway.Working)
+            {
+                rememberedWithout = false;
+                memory.KnowsMore();
+            }
             using (Cost.Of("Sea.Mix")) memory.Mix(waves, seed, weather, past != null, now, advancedTo, Application.isPlaying, this);
             waves.Set(memory.energy, weather);
             if (flat) waves.LayFlat();

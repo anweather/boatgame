@@ -2375,6 +2375,7 @@ Sky/CloudWilds.cs
 Sky/CloudsAtOnce.cs
 Sky/CloudsBeforeLand.cs
 Sky/CloudsSpread.cs
+Sky/ComesLate.cs
 Sky/DarkNights.cs
 Sky/EveningStar.cs
 Sky/FirstDayWaits.cs

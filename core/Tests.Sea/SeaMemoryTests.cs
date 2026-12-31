@@ -7,13 +7,14 @@ public class SeaMemoryTests
     sealed class Pasts : SeaMemory.IPasts
     {
         public int asked;
+        public float more;
         public double Ahead => 0.0;
         public float Runs { get; set; } = 1f;
 
         public void Remember(long tick, float[] into)
         {
             asked++;
-            for (int i = 0; i < into.Length; i++) into[i] = tick;
+            for (int i = 0; i < into.Length; i++) into[i] = tick + more;
         }
     }
 
@@ -83,6 +84,33 @@ public class SeaMemoryTests
         memory.Mix(waves, 1, SeaWeather.Default, true, 700.5, at, true, pasts);
         var fresh = new SeaMemory();
         fresh.Mix(waves, 1, SeaWeather.Default, true, 700.5, double.NaN, true, new Pasts());
+        Assert.That(memory.energy, Is.EqualTo(fresh.energy));
+    }
+
+    [Test]
+    public void WhatIsKnownLateComesIntoTheWavesOverSecondsAndIsThenExact()
+    {
+        var waves = new SeaWaves();
+        var known = new Pasts { more = 1000f };
+        var memory = new SeaMemory();
+        double at = 50.0;
+        memory.Mix(waves, 1, SeaWeather.Default, true, at, double.NaN, true, known);
+        known.more = 0f;
+        memory.KnowsMore();
+        float was = memory.energy[0], most = 0f;
+        for (int picture = 1; picture <= 60 * 5; picture++)
+        {
+            double now = 50.0 + picture / 60.0;
+            memory.Mix(waves, 1, SeaWeather.Default, true, now, at, true, known);
+            at = now;
+            most = Mathf.Max(most, Mathf.Abs(memory.energy[0] - was));
+            was = memory.energy[0];
+            if (picture == 1) Assert.That(was, Is.EqualTo(1050f).Within(1f), "nothing of it in the first picture");
+        }
+        Assert.That(most, Is.LessThan(1000f / 60f / ComesLate.Over * 1.6f), "no picture's step is more than an even share and a half");
+        Assert.That(memory.energy[0], Is.EqualTo((float)at).Within(1e-3f));
+        var fresh = new SeaMemory();
+        fresh.Mix(waves, 1, SeaWeather.Default, true, at, double.NaN, true, new Pasts());
         Assert.That(memory.energy, Is.EqualTo(fresh.energy));
     }
 

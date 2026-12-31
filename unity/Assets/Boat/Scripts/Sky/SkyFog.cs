@@ -6,7 +6,7 @@ public partial class Sky
     public Shader fogWall;
     public Fog.Amounts? heldFog;
 
-    public const float Told = 1.7308f, SunLowest = 0.05f, SkyDepthInFog = 3f, ShapeOfLook = 1.5f, CatchUp = 0.5f, WallLow = -4f, WallHigh = 80f, WallBright = 0.72f, WallHazed = 0.5f, GlowReach = 2.5f, GlowWide = 0.08f, GlowLeast = 3f;
+    public const float Told = 1.7308f, SunLowest = 0.05f, SkyDepthInFog = 3f, ShapeOfLook = 1.5f, CatchUp = 0.5f, CatchUpLate = 1.6f, WallLow = -4f, WallHigh = 80f, WallBright = 0.72f, WallHazed = 0.5f, GlowReach = 2.5f, GlowWide = 0.08f, GlowLeast = 3f;
     public const float ComingEvery = 1f;
     const int WallWays = 32, WallWaysAFrame = 2, WallWaysASecond = 60, WallPoints = WallWays * FogWallLook.Between;
     static readonly float[] WallSteps = { 80f, 160f, 250f, 350f, 470f, 600f, 750f, 900f, 1050f, 1200f, 1500f, 1900f, 2400f, 3000f, 3700f, Fog.BankSeenFrom };
@@ -46,7 +46,7 @@ public partial class Sky
     {
         var pace = Pace.Settings;
         float target = ShareOf(SeeHere, pace);
-        fogShare = Application.isPlaying ? Mathf.Lerp(fogShare, target, Mathf.Clamp01(GameClock.StepAtMost(0.25f) / CatchUp)) : target;
+        fogShare = Application.isPlaying ? Mathf.Lerp(fogShare, target, Mathf.Clamp01(GameClock.StepAtMost(0.25f) / (fogLate.Coming ? CatchUpLate : CatchUp))) : target;
         if (Mathf.Abs(fogShare - target) < 1e-4f) fogShare = target;
         float clear = global::Air.Clear;
         float clearSee = Told / Mathf.Max(clear, 1e-6f), thick = Mathf.Clamp(pace[Fog.FogSee], 1f, Fog.Clear);

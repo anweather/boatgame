@@ -18,15 +18,28 @@ public sealed class SeaMemory
     public readonly SeaWeather[] pasts = new SeaWeather[SeaWaves.Lags.Length];
     float[] tickNow = new float[SeaWaves.BankSize], tickNext = new float[SeaWaves.BankSize];
     long mixedTick, mixedEvery = 1;
+    readonly float[] before = new float[SeaWaves.BankSize];
+    ComesLate late;
     public SeaWeather mixedWeather;
     SeaWeather targetWeather;
     public int mixedSeed;
     int targetSeed;
     public bool settled, remembered, mixedFlat, hasTarget;
 
+    public void KnowsMore()
+    {
+        remembered = false;
+        late.Misses();
+        System.Array.Copy(energy, before, energy.Length);
+    }
+
     public void Mix(SeaWaves waves, int seed, SeaWeather weather, bool hasPast, double now, double advancedTo, bool playing, IPasts past)
     {
-        if (mixedSeed != seed) settled = remembered = false;
+        if (mixedSeed != seed)
+        {
+            settled = remembered = false;
+            late = default;
+        }
         waves.Bank(seed);
         if (hasPast)
         {
@@ -46,6 +59,11 @@ public sealed class SeaMemory
             }
             float f = (float)((world / Tick - tick) / every);
             for (int i = 0; i < energy.Length; i++) energy[i] = Mathf.Max(0f, Mathf.LerpUnclamped(tickNow[i], tickNext[i], f));
+            if (late.Coming)
+            {
+                late.Step(double.IsNaN(advancedTo) ? 0f : Mathf.Abs((float)(now - advancedTo)));
+                for (int i = 0; i < energy.Length; i++) energy[i] = Mathf.Lerp(before[i], energy[i], late.Share);
+            }
             hasTarget = false;
         }
         else

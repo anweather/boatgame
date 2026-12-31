@@ -440,3 +440,4 @@ the reef people's sayings as notes for `ReefHum`. `docs/design/cities/deep/sound
 ## A river (#1756, `-river-to-follow`)
 
 `RiverRecipes` makes its four loops (riffle, fall, slack water, spring), the kingfisher's whistle and a plop; `RiverSound`, called by `WorldSound`, places them as `LandPlan/Rivers/RiverHeard` says and dulls each while the ground lies between. With no river raised it asks nothing. Nobody has heard it in Unity yet.
+- **Sounds ready come one a picture (638):** `BankReader` takes what workers made by `MadeInTurn`; a sum over a bank (marks read, a loop unpacked) goes to `BankReader.Made`, never into the callback. Marks: `BankReader.Made`, `BankReader.Read`.
