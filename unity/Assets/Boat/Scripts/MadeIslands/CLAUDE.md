@@ -20,6 +20,8 @@ loads, R35); the valley isle's dress (`ValleyIsleDress`, I23: its biome, nature,
 - **Faces:** none of its own; it fills the islands' plan's `IIslandSource` and the world's `INearestCity` (`HomeLaneFilled`).
 - **Trade ships** (#1558): `MadeIslands.TradersNear(seed, at, within, time, into)`; the ways are laid as a seed's world is.
 - **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Leaves`, `Boat.Fire`, `Boat.Climate`, `Boat.LandPlan`, `Boat.Paths`, `Boat.IslandMaker`.
+- **Every outline is worked out ahead (627):** measuring one asks 1,024 heights, so a new square of the sea or a jump held the picture (27 and 122 ms in .NET). Once a world is laid the workers make them all, nearest first (`OutlinesAhead`,
+  out of sight's lane); an island let go keeps its own. Asked for before its turn it is measured where it is asked, as before. `core/Tests.Landplan/OutlinesAheadTests`.
 - **Shaders:** none. **Tests:** the islands' plan's and the island maker's projects (`core/Tests.Landplan/MadeIslands*Tests`, `core/Tests.Integration.Islands/MadeIslandsOutlineSeenTests`,
   `core/Tests.Islandmaker/`); its Unity tests in `Tests/`, its own test assembly `Boat.MadeIslands.Tests` (R26): `HomeLaneFoundTests`.
 - **Prove a change:** `picked.mjs --run`, the lint, `compile.mjs`, the quick scripted run's hash.

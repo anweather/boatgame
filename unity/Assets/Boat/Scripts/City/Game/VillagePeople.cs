@@ -342,9 +342,11 @@ public class VillagePeople : MonoBehaviour
         if (undrawn) o.packed = CrowdPacked.All(o.files.far, o.rows, people.ConvertAll(p => p.row), wet, o.files.lighter);
         foreach (var p in people)
             if (!VillagerMeshes.Has(p.row.model)) VillagerMeshes.Pack(o.files.Whole(p.row.model), p.frame);
+        foreach (var p in people) o.alive.life.Now(p, o.alive.SecondsAt(FirstAskedAt));
         return o;
     }
 
+    const float FirstAskedAt = 12f;
     public const string Turn = "VillagePeople.Hand";
     const double HandsFor = 0.001;
 

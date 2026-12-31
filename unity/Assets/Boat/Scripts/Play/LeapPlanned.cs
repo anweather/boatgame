@@ -54,7 +54,18 @@ public static class LeapPlanned
         var weathers = Weathers(world, pace);
         var at = new List<Vector2>(places);
         var seen = new List<Vector2>(eyes);
-        var task = Task.Run(() => Fog.PlanAll(seed, at, weathers, pace, 0f, hourShift) + Fog.PlanAll(seed, seen, weathers, pace, Fog.BankSeenFrom, hourShift));
+        var task = Task.Run(() =>
+        {
+            int planned = Fog.PlanAll(seed, at, weathers, pace, 0f, hourShift) + Fog.PlanAll(seed, seen, weathers, pace, Fog.BankSeenFrom, hourShift);
+            foreach (float shift in hourShift == 0f ? new[] { 0f } : new[] { hourShift, 0f })
+                foreach (double weather in weathers)
+                    foreach (var place in at)
+                    {
+                        Fog.At(seed, place, weather, pace, shift);
+                        Calm.Regional(seed, place, weather, pace, shift);
+                    }
+            return planned;
+        });
         return new Planning(world, at.Count, task);
     }
 

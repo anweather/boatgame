@@ -463,6 +463,15 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   minutes") the sky works the fog out for the new start on a worker (`Sky.FogNow`) and keeps the fog it had until that is
   done, so the set no longer costs the frame the fog's tables (88 ms of a 98 ms frame before, B71); under the scripted
   clock it is worked out in the frame, as before.
+- **No picture waits for a fog's or a calm's plan (627, `PlansAway`):** the thread that draws says so each frame (`Sky.Update` sets
+  `PlansAway.Here`; the sea's memory, whose jobs it waits for, takes it along in `Sky.PastAt`). On it a plan never made is never made:
+  it goes to a worker, is counted (`Missed`) and taken as not there. Every asking hands over what will be asked within 120 s and
+  600 m too, the fog's gates (`Open`) with it, so it is whole long before it says anything and two players read the same at the same moment; only
+  after a leap is one missed, and the sky, the wall and the sea keep what they had and look again. A plan is asked for only while its bank
+  could say anything (`Fog.Matters`), one or two a site where it was four. **A search ahead or an answer that is kept must be exact:** `using var exact =
+  PlansAway.AtOnce()` (`WeatherKinds`, `RocIsland`, `TableCloth`), and belongs on a worker. **Who wants the storm, the rain or the cloud of another hour asks
+  `WeatherAhead.LocalAt`**, which plans no fog and no calm; `WeatherAhead.At` does. The scripted clock and the Editor out of play work all out at once as before.
+  `core/Tests.Sky/NoStopsTests` counts the looks at the weather on that thread: none.
 - How far you can see (`Fog.SeeFar`, for B66): from 30 km in clear air
   through the haze's 3 km to `fogSee` at the thickest, along a log scale of
   the larger of the fog and the haze. `Sky.FogHere` and `Sky.SeeHere` are the

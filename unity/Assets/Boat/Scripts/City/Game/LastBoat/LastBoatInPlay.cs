@@ -81,6 +81,7 @@ public sealed class LastBoatInPlay
 
     void Hears()
     {
+        if (LastBoatKept.Now.Becomes(Shared.Me, Shared.Keeper)) Again = LastBoatSwitch.On;
         if (LastBoatKept.Now.loaded != null)
         {
             LastBoatKept.Now.said = Standing;
@@ -146,6 +147,7 @@ public sealed class LastBoatInPlay
     {
         var sky = SkyInScene.Handed.InScene;
         if (sky == null || !sky.dayByClock) return;
+        night.Follows(sky.NightWaits);
         bool hens = beasts?.HensOut is { Going: true } out_ && Any(f => (f - out_.foot).magnitude < HensWithin), boat = home != null && home.rule.said.Out && Any(home.Near), going = hens || boat;
         if (boat && home.rule.UnderWayByThem) night.Stirred();
         float hour = sky.HourAt(GameClock.World);

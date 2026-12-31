@@ -164,7 +164,9 @@ public partial class Sky
         foreach (float s in WallSteps)
         {
             if (!FogKnown(at + way * s, now, pace, 0f)) return;
+            int missed = PlansAway.Missed;
             float f = (GameClock.Scripted ? Fog.At(seed, at + way * s, now, pace, Shift) : Fog.AtKnown(seed, at + way * s, now, pace, Shift)).fog;
+            if (PlansAway.Missed != missed) return;
             if (f >= 0.5f)
             {
                 wallFar[k] = Mathf.Lerp(from, s, Mathf.Clamp01((0.5f - before) / Mathf.Max(f - before, 1e-4f)));

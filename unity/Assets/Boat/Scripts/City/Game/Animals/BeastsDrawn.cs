@@ -25,7 +25,7 @@ public sealed class BeastsDrawn
     VillageBeasts.Touched touched, inReach;
     bool reaches;
     int holding = -1, saysTo = -1, hands;
-    int mine = Shared.Me;
+    int mine = Shared.Me, voicesReady;
     float nextStroke, nextHeld, nextLoose, was = float.NaN, nextSails, nextTell, lastSails;
     readonly SailsWatched sails = new();
     readonly DogKnows knows = new();
@@ -322,8 +322,7 @@ public sealed class BeastsDrawn
     void Voices(float t, Vector3 eye)
     {
         ear = eye;
-        if (float.IsNaN(was))
-            foreach (string name in BeastSounds.All) Sounds.Ready(name);
+        if (voicesReady < BeastSounds.All.Length) Sounds.Ready(BeastSounds.All[voicesReady++]);
         if (!float.IsNaN(was)) home.Crossed(was, t, Asked);
         home.EveningHeard(Asked);
         int to = home.TalksToHim(t);

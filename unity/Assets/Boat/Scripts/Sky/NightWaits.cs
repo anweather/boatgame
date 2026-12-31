@@ -49,7 +49,14 @@ public sealed class NightWaits
         (Behind, Waited, Pace, still) = (Told(text), 0f, 1f, float.PositiveInfinity);
     }
 
-    static float Told(string text) => float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float behind) && behind is < 0f and > -MostBehind ? behind : 0f;
+    public void Follows(float behind)
+    {
+        if (behind != Behind) (Behind, Waited, Pace, still) = (Fair(behind), 0f, 1f, float.PositiveInfinity);
+    }
+
+    static float Fair(float behind) => behind is < 0f and > -MostBehind ? behind : 0f;
+
+    static float Told(string text) => float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out float behind) ? Fair(behind) : 0f;
 
     public static (float shift, float behind) Loaded(bool wanted, float shift, string text) => wanted ? (shift, Told(text)) : (shift + Told(text), 0f);
 }

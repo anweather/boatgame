@@ -158,7 +158,7 @@ public sealed class ShowersTests
             {
                 var site = Fog.SiteOf(1, new Vector2(i * Fog.Spacing(pace), 0f), pace);
                 Assert.That(Fog.Plan(1, i, 0, g, site, pace).start, Is.EqualTo(Fog.Plan(1, i, 0, g, site, dry).start));
-                Assert.That(Calm.Plan(1, i, 0, g, site, pace, 0f).start, Is.EqualTo(Calm.Plan(1, i, 0, g, site, dry, 0f).start));
+                Assert.That(Calm.PlanAlone(1, i, 0, g, site, pace, 0f).start, Is.EqualTo(Calm.PlanAlone(1, i, 0, g, site, dry, 0f).start));
             }
     }
 

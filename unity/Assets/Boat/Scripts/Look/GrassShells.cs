@@ -86,6 +86,7 @@ public sealed class GrassShells
         foreach (var blocks in all)
             foreach (var shell in blocks) KeptOff(shell, rect, ragged);
         KeptOff(ground, rect, ragged);
+        map.Changed();
     }
 
     void KeptOff(MaterialPropertyBlock block, Vector4 rect, float ragged)
