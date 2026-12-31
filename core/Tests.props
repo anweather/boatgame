@@ -776,6 +776,7 @@
     <BoatTest Include="$(Game)Sky/Tests/ForestCapTests.cs" Project="sky" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Far/ForestFarTests.cs" Project="far" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Far/FarCoarseTests.cs" Project="far" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Far/FarRockEvenedTests.cs" Project="far" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Far/LandmarkTests.cs" Project="far" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Far/HorizonDipTests.cs" Project="far" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Far/ThreeSeenTests.cs" Project="far" Why="what is seen of the three cities (landplan) asked on the real ball of a world" />

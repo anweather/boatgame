@@ -20,7 +20,10 @@ public static class FarRockEvened
             if (!wall(f)) continue;
             int a = tris[3 * f], b = tris[3 * f + 1], c = tris[3 * f + 2];
             var part = PartOf(on, a, b, c);
-            (own[a], own[b], own[c]) = (own[a] + part.way, own[b] + part.way, own[c] + part.way);
+            var looks = part.way.normalized;
+            own[a] += looks * Vector3.Angle(on.verts[b] - on.verts[a], on.verts[c] - on.verts[a]);
+            own[b] += looks * Vector3.Angle(on.verts[c] - on.verts[b], on.verts[a] - on.verts[b]);
+            own[c] += looks * Vector3.Angle(on.verts[a] - on.verts[c], on.verts[b] - on.verts[c]);
             var cell = Cell(part.middle, within);
             if (!near.TryGetValue(cell, out var here)) near[cell] = here = new List<int>();
             here.Add(parts.Count);

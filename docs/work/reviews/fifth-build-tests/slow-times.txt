@@ -1,5 +1,5 @@
-# The slow checks' kept times (tools/check/slow.mjs --keep-times writes them): a long test class, its seconds on the clock and of work, summed over its parts, then its tests of 5 s and more.
-# "found N": N separate faults it met that no everyday test did (docs/work/reviews/slow-checks/README.md); "together: why": never cut into parts. Both are written by hand and kept.
+# The slow checks' kept times (625's slow.mjs --keep-times writes them): a long test class, its seconds on the clock and of work, summed over its parts, then its tests of 5 s and more.
+# "found N": N separate faults it met that no everyday test did (625's report); "together: why": never cut into parts. Both are written by hand and kept.
 ShipInAStormTests 4000 s, 16000 s of work, found 1
 EveryWorldStartsTests 9171 s, 7123 s of work
   NobodyOfTheHomeVillageStandsInTheSeaOrAWallInTwoHundredWorlds 2645
