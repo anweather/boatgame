@@ -2809,6 +2809,7 @@
     <GameModuleFile Include="$(Game)Land/Raising/RiverStepMade.cs"                        Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/RocksStepMade.cs"                        Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/RunningSandStepMade.cs"                  Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/SkinOffTheRock.cs"                       Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/SkyOpenStepMade.cs"                      Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/StemAirStepMade.cs"                      Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/StepsSharedOut.cs"                       Module="land" />

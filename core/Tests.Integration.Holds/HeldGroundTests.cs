@@ -6,7 +6,7 @@ using UnityEngine;
 public class HeldGroundTests
 {
     const int N = 21;
-    const float Step = 4f, Half = 40f, PadHalf = 5f, Slope = 0.5f;
+    const float Step = 4f, Half = 40f, PadHalf = 7f, Slope = 0.5f;
 
     static bool OnThePad(Vector2 p) => Mathf.Max(Mathf.Abs(p.x), Mathf.Abs(p.y)) < PadHalf;
 
@@ -25,23 +25,32 @@ public class HeldGroundTests
 
     static FineGround Skin(float[] heights) => FineGround.Of(new List<FineArea> { new(Vector2.zero, PadHalf * 2f, PadHalf * 2f, 0f) }, heights, new Color[N * N], N, Step, Half, Vector2.zero, Worked);
 
-    [Test]
-    public void OnWorkedGroundItIsTheFineSkin()
+    static HeldPlaces Walked(bool skinned)
     {
         var heights = Grid();
-        var ground = HeldIsland.Ground(Skin(heights), heights, N, Step, Half, (_, _) => false);
-        var before = HeldIsland.Ground(null, heights, N, Step, Half, (_, _) => false);
-        Assert.That(ground(4.4f, 0f), Is.EqualTo(0f).Within(0.01f), "the pad is level to its edge");
-        Assert.That(before(4.4f, 0f), Is.GreaterThan(0.3f), "where the wide grid already climbs");
-        Assert.That(ground(20f, 3f), Is.EqualTo(20f * Slope).Within(0.01f));
+        var fine = skinned ? Skin(heights) : null;
+        var a = new HeldPlaces.Asked { name = "made up", lo = Vector2.one * -20f, hi = Vector2.one * 20f, water = (_, _) => HeldPlaces.Dry, ground = HeldIsland.Ground(fine, heights, N, Step, Half, (_, _) => false) };
+        a.solids.AddRange(HeldIsland.Skin(fine));
+        return new HeldPlaces(a);
     }
 
     [Test]
-    public void AHoleInTheGridIsOpenOnlyWhereNoFineSkinCoversIt()
+    public void OnWorkedGroundOneStandsOnTheFineSkin()
+    {
+        Vector3 byTheEdge = new(6.7f, 0f, 0f), outside = new(16f, 16f * Slope, 3f);
+        Assert.That(Walked(true).ComeTo(byTheEdge), "the pad is level to its edge");
+        Assert.That(Walked(false).ComeTo(byTheEdge), Is.False, "where the wide grid already climbs over it");
+        Assert.That(Walked(true).ComeTo(outside));
+    }
+
+    [Test]
+    public void UnderTheSkinTheGridIsOpen()
     {
         var heights = Grid();
-        var ground = HeldIsland.Ground(Skin(heights), heights, N, Step, Half, (_, _) => true);
-        Assert.That(ground(0f, 0f), Is.EqualTo(0f).Within(0.01f));
-        Assert.That(ground(30f, 0f), Is.NaN);
+        var fine = Skin(heights);
+        var ground = HeldIsland.Ground(fine, heights, N, Step, Half, (i, _) => i == 0);
+        Assert.That(ground(0f, 0f), Is.NaN, "the skin is there instead");
+        Assert.That(ground(-39f, 0f), Is.NaN, "a hole of the rock's");
+        Assert.That(ground(30f, 0f), Is.EqualTo(30f * Slope).Within(0.01f));
     }
 }
