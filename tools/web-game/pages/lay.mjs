@@ -1,12 +1,13 @@
 // Lays the web game's made files out as the branch pages/web-game holds them (site/, server/, speed/, run.mjs) and, asked to, makes one commit of them on that branch with nothing of this working copy touched. Make them first: node tools/web-game/site/make.mjs and the same with --speed. Usage: node tools/web-game/pages/lay.mjs [--commit "what is new"] [--on pages/<another branch>]
 import { execFileSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url)), web = resolve(here, '..'), root = resolve(web, '../..'), out = join(here, 'out'), onto = process.argv.indexOf('--on'), Name = onto > 0 ? process.argv[onto + 1] : 'pages/web-game', Branch = `refs/heads/${Name}`, Largest = 15e6;
 const Server = ['package.json', 'package-lock.json', 'limits.mjs', 'parties.mjs', 'hears.mjs', 'heard.mjs', 'room-server.mjs', 'server.mjs', 'minds.mjs', 'doors.mjs', 'purse.mjs', 'prices.json', 'Dockerfile', '.dockerignore', 'compose.yaml', 'nginx-pages.conf', 'nginx-front.conf.example', 'PUT-IT-UP.md'];
-export const Minds = ['world.js', 'deeds.js', 'memory.js', 'moment.js', 'prompt.js', 'scripted.js', 'tiers.js', 'places.json', 'people.json', 'story.json', ...['kas', 'niloth', 'rar', 'widow', 'zer'].map((id) => `people/${id}.json`)];
+const ofMinds = (f) => join(web, 'minds', f);
+export const Minds = [...readdirSync(ofMinds('')).filter((f) => f.endsWith('.js')).sort(), 'places.json', 'people.json', 'story.json', ...JSON.parse(readFileSync(ofMinds('people.json'), 'utf8')).people.map(({ id }) => `people/${id}.json`)];
 
 export function laysRoom(to) {
   for (const f of Server) cpSync(join(web, 'server', f), join(to, f));
