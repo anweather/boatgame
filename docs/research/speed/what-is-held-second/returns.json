@@ -1,0 +1,20 @@
+{
+ "brief": 660,
+ "branch": "perf/what-is-held-second",
+ "ready": true,
+ "page": null,
+ "look": ["rock-with-its-own-colours.jpg", "sand-from-two-metres.jpg", "rock-at-home.jpg"],
+ "wrong": [
+  "never run in Unity: a thing let go too soon would be missing, first of all in the city of lashed ships",
+  "a castle room is cut when one comes to its window and may show a few pictures later than before",
+  "the sand takes 17 MB of the card and not 8: strangers saw the pebbles and the gulls' feet rougher when packed",
+  "packing the sand takes some 11 s of four cores once a build, in the background",
+  "the chalk city still holds 97 MB"
+ ],
+ "next": [
+  "node tools/measure/held.mjs with the fourth build before and this branch after, then a walk through the city of lashed ships",
+  "join perf/click-to-beach: this branch's LandingSandShown.cs, both halves of the people's moves",
+  "the ground's corners packed as the rocks' are, 303 MB on the vastest island"
+ ],
+ "ask": null
+}
