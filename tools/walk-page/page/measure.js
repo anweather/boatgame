@@ -149,3 +149,8 @@ export class Measure {
     return `${this.dots.toFixed(2)} dots, ${this.rate}, ${Math.round(this.much * 4)} of 4, ${this.troubled ? 'stepping down' : this.found && this.failed ? `kept under ${this.failed.toFixed(2)}` : this.side < this.top * 0.999 ? 'rising' : 'at its finest'}`;
   }
 }
+
+export const cardOf = (gl) => {
+  const more = gl.getExtension('WEBGL_debug_renderer_info');
+  return String(gl.getParameter(more ? more.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+};
