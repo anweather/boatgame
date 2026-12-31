@@ -201,6 +201,7 @@ The user, after the evening of play: **"start focusing on some more performance 
 - **30 December, 16:20.** The user's word: the third build is begun again on the PC, in a fresh Editor without laying the scene, once; if the memory guard stops it again, it is not begun a third time.
 - **30 December, 17:00.** Judged yes: **606 the great cities' ground** (steps of over 25 cm on 139 km of road: 1,079 before, 229 now; people lifted 216 to 93; the four red tests green), **626 the page's clouds**. 630 begun: the cliff cities' stairs and the teeth along their galleries.
 - **30 December, 17:25.** 629, falling water second: **the pool, the landing and the small falls yes, the wide fall no** (combed into like ropes, a curtain of cloth; round 11 was nearer the photograph). 631 begun: each fall by its size, the best of both; the fourth build keeps 620's until then.
+- **30 December, 17:35.** The third build ran through in 47 minutes (least free memory 2.7 GB, the first minute) and was **refused by our script: 14 shader errors, words declared twice in a pass**, from `perf/first-seen`; mended in 486653d99, told to 613, 618, 621, 624, 628, 631. The player it made runs: the PC walks it now for more faults.
 - **The user's next build** = `bugfix/broken-clouds` + `bugfix/the-village-by-night` (+ the hole if READY by then). Next brief after that for a cloud worker: three ways of showing speech on one web page, for the user to choose.
 - `look/1745-true-to-size` is in `stack/after-the-evening`, behind `-true-size`, off.
 
