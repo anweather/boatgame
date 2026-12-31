@@ -690,7 +690,7 @@ export class Voyage {
       if (!this.mates().some(({ said: s }) => !s.own)) this.tells_('White water ahead is a reef. <b>Sail through the gap.</b>', 7, near.r.key);
       else if (this.along.place) this.tells_(`White water ahead is a reef. ${this.page.touch ? '<b>Rest a finger</b>' : '<b>Hold the mouse</b>'} on the gap: your friend sees it.`, 8, near.r.key);
     }
-    if (!this.scrapes || !this.on) return void (this.scraped = this.scrapes ? this.scraped : null);
+    if (!this.scrapes || this.on !== 'raft') return void (this.scraped = this.scrapes ? this.scraped : null);
     if (this.clock < (this.scraped ?? -1)) return;
     if (this.scraped === null || this.scraped === undefined) this.tells_('She scrapes over the reef. <b>The dark water is deep.</b>', 6);
     this.scraped = this.clock + 1.3;

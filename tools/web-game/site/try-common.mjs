@@ -400,7 +400,7 @@ async function calls() {
     for (const m of all.values()) m.e.remove();
     all.clear();
   }), marks = (p) => p.evaluate(() => [...window.walk.voyage.looks.all.values()].filter((m) => !m.own).map((m) => m.says)), far = () => ann.evaluate(() => {
-    const { voyage: v, body } = window.walk, at = v.feet?.() && v.on ? v.feet() : body.at, m = [...window.walk.together.friends.values()].find((f) => f.said?.on && f.at);
+    const { voyage: v, body } = window.walk, at = v.on ? v.feet() : body.at, m = [...window.walk.together.friends.values()].find((f) => f.said?.on && f.at);
     return m ? Math.round(Math.hypot(m.at[0] - at[0], m.at[2] - at[2])) : -1;
   }), puts = (out) => mia.evaluate(([out]) => {
     const { voyage: v } = window.walk, [bx, bz] = [v.row[0], v.row[2]], { dockHead: h } = v.crossing.home, l = Math.hypot(h[0] - bx, h[1] - bz), a = window.berth ??= [bx, bz];
@@ -432,7 +432,8 @@ async function calls() {
 }
 
 async function waits() {
-  const [mia, joe] = [await b.opens('', { name: 'mia', ...small }), await b.opens('', { name: 'joe', ...small })];
+  const [mia, joe] = [await b.opens('', { name: 'mia', ...small }), await b.opens('', { name: 'joe', phone: true })];
+  joe.phone = true;
   for (const [p, name] of [[mia, 'Mia'], [joe, 'Joe']]) {
     await goes(p, name);
     await quiet(p);
@@ -454,7 +455,7 @@ async function waits() {
   await joe.evaluate(() => {
     const { voyage: v } = window.walk, m = v.minds;
     m.isComingTo = (id = null) => !id || id === 'rar';
-    v.gaze = { with: { id: 'rar', far: 4 }, step() {}, faces: null };
+    Object.defineProperty(v.gaze, 'with', { get: () => ({ id: 'rar', far: 4, way: 0, off: 0 }), set() {} });
   });
   holds('Rar, kept by one page, stops when the other player walks up to him', goesTo && await until(mia, () => !window.walk.voyage.minds.hand.job && !!window.walk.voyage.minds.comerTo('rar'), null, 4000), String(goesTo));
   await wait(1500);
