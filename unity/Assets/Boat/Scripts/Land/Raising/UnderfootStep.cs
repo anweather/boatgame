@@ -80,7 +80,7 @@ public sealed partial class UnderfootStep : RaisingStep
         bool turned = g.streams != g.streamsLooked;
         if (!turned && g.asked == shows && g.wet == wet && (!shows || (eye - g.looked).sqrMagnitude < UnderfootNear.LooksPast * UnderfootNear.LooksPast)) return;
         (g.asked, g.looked, g.wet, g.streamsLooked) = (shows, eye, wet, g.streams);
-        var land = island.owner.material;
+        var land = FaceShown.Land(island);
         g.pieces.RemoveAll(p => p.drawn == null && g.known.Remove(p.drawn));
         foreach (var p in g.pieces)
             if (p.cells != null) ByCells(p, eye - island.root.transform.position, shows, wet, land, g.streams, turned);

@@ -3,13 +3,13 @@ using UnityEngine;
 
 public sealed class RockMasses
 {
-    public float wide, deep, tall, lean, leanAside, lesser, split, stands, standsLess, turned, tipped, upright, round, roundFrom, unlike, slack = 1.6f, broadly = 1f, eaten, caves;
+    public float wide, deep, tall, lean, leanAside, lesser, split, stands, standsLess, turned, tipped, upright, round, roundFrom, unlike, slack = 1.6f, broadly = 1f, eaten, caves, red = 1.27f, blue = 0.72f;
     public bool bedded;
 
     public Vector4 Sizes => new(wide, tall, deep, lesser);
     public Vector4 Leaning => new(lean, leanAside, bedded ? 1f + split : split, unlike);
 
-    public Vector4 Rounding => new(round, roundFrom, 0f, 0f);
+    public Vector4 Rounding => new(round, roundFrom, red, blue);
 
     public const float Strays = 0.62f, StraysUp = 0.5f;
     public const int GreatSalt = 531, LesserSalt = 532, RowSalt = 533, FaceSalt = 534, SplitSalt = 535;

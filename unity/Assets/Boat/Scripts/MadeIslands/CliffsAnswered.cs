@@ -20,7 +20,9 @@ public static class CliffsAnswered
         if (plan.tall != null) return null;
         if (plan.Grown != null) return Asked(HomeRock, HomeRockSeed, System.Array.Find(Biomes.All, b => b.id == HomeBiome), CliffsKept.OfHome(plan, trees, palms, heights, n, step));
         if (WornValleyCliffs.Is(plan.made)) return WornValleyCliffs.For(plan, trees, palms, heights, n, step);
-        if (HomesLand.Under(plan.made) is not { } ground || SeaFace.Is(ground.shape.recipe)) return null;
+        if (HomesLand.Under(plan.made) is not { } ground) return null;
+        bool face = SeaFace.Is(ground.shape.recipe);
+        if (face && !CityRockSwitch.On) return null;
         var bare = plan.bare;
         var sites = (IslandWorld.Current.Source as MadeIslands)?.SitesOn(worldSeed, plan.made);
         if (sites?.city is { lashed: true }) return null;
@@ -32,7 +34,7 @@ public static class CliffsAnswered
         if (plan.spared != null) kept.AddRange(plan.spared());
         var asked = Asked(CliffsKept.RockOf(biome.id), ground.shape.recipe.seed, biome, kept);
         (asked.page, asked.wet) = (CliffsKept.PageOf(biome.id), biome.wetness > CliffsKept.WetFrom);
-        asked.page = NoColumnsSwitch.PageFor(asked.page, asked.seed, CommandLine.Given);
+        asked.page = face ? LayerPage.PaleBeds : NoColumnsSwitch.PageFor(asked.page, asked.seed, CommandLine.Given);
         return asked;
     }
 

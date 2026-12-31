@@ -88,6 +88,7 @@ public static class CommandLine
         new("-city-doors-two", "measure", "off"),
         new("-city-heap", "city", "off", "C40"),
         new("-city-hour", "measure", "unset: the rounds at CityDoorsTwo.StartsAt, whatever the city's hour"),
+        new("-city-rock", "landplan", "off (on, with -broken-cliffs and -cliffs-in-layers: the cliff city's own face broken in thin pale beds)", "#1794"),
         new("-city-sail", "measure", "off"),
         new("-city-looks", "measure", "none (a folder: the whole city at eye height at noon, some of it at dusk)"),
         new("-city-stand", "measure", "off"),

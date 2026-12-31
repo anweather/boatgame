@@ -157,7 +157,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     {
         var (page, aslant) = CliffLayersSwitch.On ? (asked.page, asked.aslant) : (null, null);
         if (page != null || aslant != null) worked ??= WornRockKept.Read(asked.workedFile, heights, asked.kept?.Count ?? 0);
-        var cliffs = new BrokenCliffs(heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, page, asked.wet, worked, asked.leaves, IslandWorld.Current.OldLand && asked.closes == null, asked.closes, asked.choked, aslant);
+        var cliffs = new BrokenCliffs(page is { heldEdges: true } ? island.heights : heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, page, asked.wet, worked, asked.leaves, IslandWorld.Current.OldLand && asked.closes == null, asked.closes, asked.choked, aslant, page is { heldEdges: true } ? StreetsOverRock.Covered(island) : null);
         if (cliffs.Any) g.look = CliffLook.Of(page, asked.cliff, asked.turf).InTheLee(asked.lee);
         return cliffs.Any ? new IslandCliffs(cliffs) : null;
     }

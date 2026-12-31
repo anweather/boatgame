@@ -82,6 +82,7 @@ BrokenRock MassedRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, fl
         if (bedded)
         {
             half3 kind = look.y < 0.45 ? half3(1.25, 0.94, 0.8) : look.y < 0.75 ? half3(1.15, 1.0, 0.78) : half3(1.07, 1.0, 0.89);
+            kind *= half3(0.787 * page.way.z, 1.0, 1.389 * page.way.w);
             stone.old = dot(stone.old, 0.333) * kind;
             stone.pale = lerp(stone.old, dot(stone.pale, 0.333) * kind, 0.45);
         }
@@ -118,7 +119,7 @@ BrokenRock MassedRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, fl
         float kind = frac(LayerHigh(mine) + 0.16 * bed.x), seenBed = RockSeen(1.9, footprint), seenThin = RockSeen(0.42, footprint);
         half3 tint = kind < 0.45 ? half3(1.3, 0.93, 0.76) : kind < 0.8 ? half3(1.2, 1.0, 0.74) : half3(1.09, 1.0, 0.87);
         tint = lerp(half3(1.17, 0.98, 0.8), tint, saturate(0.62 + 0.75 * broad));
-        c = dot(stone.old, 0.333) * tint * half3(1.27, 0.88, 0.72) * (1.0 + page.lined.w * (2.0 * LayerLow(mine) - 1.0) + 0.12 * broad + 0.1 * patch);
+        c = dot(stone.old, 0.333) * tint * half3(page.way.z, 0.88, page.way.w) * (1.0 + page.lined.w * (2.0 * LayerLow(mine) - 1.0) + 0.12 * broad + 0.1 * patch);
         c *= 1.0 + 0.5 * (bed.x - 0.5) * seenBed * saturate(0.7 + patch) + 0.34 * (thin.x - 0.5) * seenThin;
         float2 line0 = saturate(1.0 - float2(bed.y, thin.y) / max(float2(0.07, 0.025), 0.7 * footprint)) * saturate(float2(0.14, 0.05) / max(footprint, 0.02));
         c *= (1.0 - 0.45 * line0.x * upright) * (1.0 - 0.36 * line0.y * upright * saturate(0.6 + patch));

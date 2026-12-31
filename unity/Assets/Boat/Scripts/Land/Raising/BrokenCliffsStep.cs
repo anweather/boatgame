@@ -149,7 +149,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         if (from.Turfed)
         {
             shown.turfMesh = TurfOf("Broken cliff's top", from);
-            shown.turf = RaisedIsland.Part(g.root.transform, "Cliff top " + from.key, shown.turfMesh, island.owner.material);
+            shown.turf = RaisedIsland.Part(g.root.transform, "Cliff top " + from.key, shown.turfMesh, FaceShown.Land(island));
             if (g.turfBlock != null) shown.turf.SetPropertyBlock(g.turfBlock);
             shown.turf.enabled = false;
             shown.turf.forceRenderingOff = !island.shown;
@@ -192,7 +192,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     {
         g.turfJoined = turf;
         g.letJoinedGo += turf.Drop;
-        foreach (var part in turf.Raise(g.root.transform, "Broken cliffs' tops, joined", island.owner.material))
+        foreach (var part in turf.Raise(g.root.transform, "Broken cliffs' tops, joined", FaceShown.Land(island)))
         {
             g.turfParts.Add(part);
             yield return null;

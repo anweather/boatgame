@@ -192,7 +192,7 @@ public sealed partial class BrokenCliffs
         public int pick, wide, lift, mirror, scale, large, shift, shear, slant;
     }
 
-    public BrokenCliffs(float[] heights, int n, float step, float half, int seed, WallPiece[] pieces, List<KeptRound> keeps = null, Vector2 weatherFrom = default, LayerPage page = null, bool wet = false, RockWorked from = null, Func<Vector2, bool> leaves = null, bool shut = false, Func<Vector2, bool> closes = null, Vector4[] rounds = null, RockAslant aslant = null)
+    public BrokenCliffs(float[] heights, int n, float step, float half, int seed, WallPiece[] pieces, List<KeptRound> keeps = null, Vector2 weatherFrom = default, LayerPage page = null, bool wet = false, RockWorked from = null, Func<Vector2, bool> leaves = null, bool shut = false, Func<Vector2, bool> closes = null, Vector4[] rounds = null, RockAslant aslant = null, bool[] covered = null)
     {
         (this.n, this.step, this.half, this.seed, this.shut) = (n, step, half, seed, from?.shut ?? shut);
         (back, folds) = (0.3f + 0.5f * step, Mathf.Max(0f, step - 2f) * 0.6f);
@@ -226,10 +226,10 @@ public sealed partial class BrokenCliffs
         if (page != null && page.GrowsItsOwn) brow = new RareGrid(near, 99f);
         foreach (var s in scars.all) s.Rests = RestsAt(s);
         hole = new bool[q * q];
-        OpenNear(near, q);
+        OpenNear(near, q, covered);
         if (holes == 0) HeapsKept();
         if (holes == 0) return;
-        if (this.shut) rim = new RareGrid(FootRims(), 0f);
+        if (this.shut || page is { heldEdges: true }) rim = new RareGrid(Rims(this.shut), 0f);
         if (from != null)
         {
             Take(from, keeps);
@@ -252,12 +252,13 @@ public sealed partial class BrokenCliffs
         LetNearGo();
     }
 
-    void OpenNear(float[] near, int q)
+    void OpenNear(float[] near, int q, bool[] covered)
     {
         for (int j = 0; j < q; j++)
             for (int i = 0; i < q; i++)
             {
                 int k = j * n + i;
+                if (covered != null && covered[j * q + i]) continue;
                 hole[j * q + i] = Mathf.Min(Mathf.Min(near[k], near[k + 1]), Mathf.Min(near[k + n], near[k + n + 1])) < 1f || Heaped(k) || Heaped(k + 1) || Heaped(k + n) || Heaped(k + n + 1) || fallen.Over(i * step - half, j * step - half, step);
                 if (hole[j * q + i]) holes++;
             }
