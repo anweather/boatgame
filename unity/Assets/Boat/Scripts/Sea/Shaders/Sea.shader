@@ -557,14 +557,14 @@ Shader "Boat/Sea"
                 #if defined(SEA_FROM_HIGH)
                 float high = _SeaFromHigh.x;
                 float2 highSwell = 0.0;
-                float highBroken = min(high * lerp(1.0, HighBrokenBy, highLowSun), 1.0);
+                float highBroken = min(high * (1.0 + HighBrokenBy * highLowSun), 1.0);
                 farShare = max(farShare, highBroken * highLowSun);
                 #endif
                 [branch] if (farShare > 0.0)
                 {
                     #if defined(SEA_FROM_HIGH)
                     [branch] if (highGone > 0.0) slope = HighChopped(input.local.zw + _SeaOrigin.xy, slope, a0.xy, a1.xy, b0.xy, b1.xy, input.surf.z, highGone, HighChop * high * sqrt(saturate(_SeaHs) * CalmRough(glass)), highLowSun);
-                    slope += HighWaves(input.local.zw, farDx, farDy, input.farLook, SeaLeeLowered(lee), highBroken, highGone, farCrest, farSlopes, highSwell) * farShare;
+                    slope += HighWaves(input.local.zw, farDx, farDy, input.farLook, SeaLeeLowered(lee), highBroken, highGone, lerp(1.0, HighWavesAloft, highLowSun * _SeaFromHigh.y), farCrest, farSlopes, highSwell) * farShare;
                     #else
                     slope += FarWaves(input.local.zw, farDx, farDy, input.farLook, SeaLeeLowered(lee), farCrest, farSlopes) * farShare;
                     #endif
@@ -809,10 +809,15 @@ Shader "Boat/Sea"
                 swellSlope = lerp(swellSlope, highSwell * HighSwellShown, high);
                 #endif
                 float swellDaylight = saturate(light.direction.y * SwellSunUp);
-                float swellToSun = -dot(swellSlope, light.direction.xz) / max(length(light.direction.xz), 1e-4);
                 float2 swellEye = v.xz / max(length(v.xz), 1e-4);
                 float swellAway = dot(swellSlope, swellEye);
-                color *= 1.0 + SwellShown * swellDaylight * clamp((SwellSunShare * swellToSun + (1.0 - SwellSunShare) * swellAway) / swellSteep, -1.0, 1.0);
+                #if defined(SEA_FROM_HIGH)
+                [branch] if (swellDaylight > 0.0)
+                #endif
+                {
+                    float swellToSun = -dot(swellSlope, light.direction.xz) / max(length(light.direction.xz), 1e-4);
+                    color *= 1.0 + SwellShown * swellDaylight * clamp((SwellSunShare * swellToSun + (1.0 - SwellSunShare) * swellAway) / swellSteep, -1.0, 1.0);
+                }
                 #if defined(SEA_FROM_HIGH)
                 float highGusts = HighGusts(input.local.zw + _SeaOrigin.xy, input.surf.z, 1.0 - swellDaylight);
                 color *= 1.0 - HighGustDark * high * highGusts;

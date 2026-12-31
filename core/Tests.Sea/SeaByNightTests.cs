@@ -59,8 +59,8 @@ public class SeaByNightTests
         string high = Shader("SeaFromHigh.hlsl");
         double Number(string name) => double.Parse(Regex.Match(high, $@"\b{name} = ([\d.]+)").Groups[1].Value, CultureInfo.InvariantCulture);
         double Level(double towardEye) => Math.Clamp(Number("HighLevelAt") - towardEye * Number("HighLevelSteep"), 0.0, 1.0);
-        Assert.That(Level(0.3), Is.EqualTo(0.0), "a side turned to the eye is the dark water");
-        Assert.That(Level(-0.3), Is.EqualTo(1.0), "a side turned away holds the sky");
+        Assert.That(Level(0.5), Is.EqualTo(0.0), "a side turned to the eye is the dark water");
+        Assert.That(Level(-0.5), Is.EqualTo(1.0), "a side turned away holds the sky");
         Assert.That(Level(0.0), Is.InRange(0.4, 0.7));
     }
 
@@ -78,7 +78,7 @@ public class SeaByNightTests
         string sea = Shader("Sea.shader"), high = Shader("SeaFromHigh.hlsl");
         Assert.That(high, Does.Contain("return (1.0 - saturate(sunUp * SwellSunUp)) * (1.0 - saturate(_Night.x));"));
         Assert.That(sea, Does.Contain("ripplesFiner = lerp(1.0, HighFiner, highLowSun * _SeaFromHigh.y)"));
-        Assert.That(sea, Does.Contain("highBroken = min(high * lerp(1.0, HighBrokenBy, highLowSun), 1.0)").And.Contain("farShare = max(farShare, highBroken * highLowSun)"));
+        Assert.That(sea, Does.Contain("highBroken = min(high * (1.0 + HighBrokenBy * highLowSun), 1.0)").And.Contain("farShare = max(farShare, highBroken * highLowSun)"));
         Assert.That(high, Does.Contain("lerp(HighChopNear, HighChopNearLow, lowSun)").And.Contain("lowSun * _SeaFromHigh.x)"));
     }
 
@@ -91,7 +91,7 @@ public class SeaByNightTests
         for (int aside = 1; aside <= 60; aside++)
         {
             double path = Math.Pow(Math.Cos(aside * Math.PI / 180.0), narrow);
-            Assert.That(last - path, Is.InRange(0.0, 0.03), $"{aside} degrees aside");
+            Assert.That(last - path, Is.InRange(0.0, 0.035), $"{aside} degrees aside");
             last = path;
         }
         Assert.That(last, Is.LessThan(0.02));

@@ -10,7 +10,7 @@
 float4 _SeaFromHigh;
 static const float HighLong = 50.0, HighBentWide = 1.7, HighBent = 1.7, HighGroupAlong = 1.3, HighGroupAcross = 1.7, HighMost = 1.7;
 static const float HighGoneFrom = 900.0, HighGoneBy = 4500.0, HighChop = 0.15, HighChopNear = 0.35, HighChopFrom = 40.0, HighChopWhole = 300.0, HighGustDark = 0.14, HighVeins = 0.35,
-    HighSwellShown = 0.4, HighFiner = 0.2, HighChopNearLow = 0.7, HighChopAloft = 0.25, HighRipplesAloft = 2.4, HighPatchLeast = 0.1, HighPatchMost = 1.9, HighBrokenBy = 1.9, HighGlintsAloft = 0.5, HighLaneDullsAloft = 0.35, HighLaneDullsDuskAloft = 0.35, HighPathLine = 0.85, HighPathLit = 0.3, HighPathNarrow = 10.0, HighPathGrey = 0.55, HighLanesFrom = 1500.0, HighLanesWhole = 6000.0, HighLanesDark = 2.0, HighLanesDarkAloft = 0.9, HighLevelAt = 0.5, HighLevelSteep = 2.0, HighGlintSteep = 3.4, HighGlintFrom = 0.1, HighGlintGathers = 0.75, HighGlintShine = 0.9, HighCarriesOn = 0.35, HighLevelCurved = 0.3, HighLevelCurvedAtDusk = 0.9, HighSteepNear = 0.5, HighSteepAloft = 0.6, HighLaneFrom = 0.32, HighLaneTo = 0.72, HighLaneDulls = 0.25, HighLaneDullsAtDusk = 0.6, HighSwellDulls = 0.3, HighFaceDark = 0.4, HighNearSky = 0.16, HighFarDark = 0.22,
+    HighSwellShown = 0.4, HighFiner = 0.13, HighChopNearLow = 0.7, HighChopAloft = 0.35, HighRipplesAloft = 1.7, HighWavesAloft = 0.5, HighPathSparkles = 1.5, HighPathAtTheLine = 0.4, HighPatchLeast = 0.45, HighPatchMost = 1.5, HighBrokenBy = 0.9, HighGlintsAloft = 0.5, HighLaneDullsDuskAloft = 0.35, HighPathLine = 0.85, HighPathLit = 0.3, HighPathNarrow = 10.0, HighPathGrey = 0.55, HighLanesFrom = 1500.0, HighLanesWhole = 6000.0, HighLanesDark = 2.0, HighLanesDarkAloft = 0.9, HighLevelAt = 0.5, HighLevelSteep = 1.1, HighGlintSteep = 1.87, HighGlintFrom = 0.1, HighGlintGathers = 0.75, HighGlintShine = 0.9, HighCarriesOn = 0.35, HighLevelCurved = 0.3, HighLevelCurvedAtDusk = 0.9, HighLaneFrom = 0.32, HighLaneTo = 0.72, HighLaneDulls = 0.32, HighLaneDullsAtDusk = 0.6, HighSwellDulls = 0.3, HighFaceDark = 0.4, HighNearSky = 0.16, HighFarDark = 0.22,
     HighShine = 0.7, HighShineAtDusk = 0.85, HighShineFalls = 2.4, HighShineLineFalls = 18.0,
     HighAirLine = 0.02, HighAirDown = 0.3, HighAirLowSun = 0.8;
 static const half3 HighPathPale = half3(1.45, 1.3, 1.36), HighIndigo = half3(1.4, 0.62, 0.88), HighGlint = half3(0.92, 0.88, 0.86), HighShineSunset = half3(0.78, 1.0, 1.18), HighShineDusk = half3(0.95, 0.95, 0.95);
@@ -31,13 +31,13 @@ float HighSeen(float away)
     return 1.0 - smoothstep(HighGoneFrom, HighGoneBy, away);
 }
 
-float2 HighWaves(float2 rest, float2 dx, float2 dy, float3 look, float lowered, float share, float gone, out float crest, out float drawnSlopes, out float2 swelling)
+float2 HighWaves(float2 rest, float2 dx, float2 dy, float3 look, float lowered, float share, float gone, float calmer, out float crest, out float drawnSlopes, out float2 swelling)
 {
     crest = drawnSlopes = 0.0;
     swelling = 0.0;
     float2 slope = 0.0;
     int count = (int)_SeaFarWaves.x;
-    float spacing = SeaSpacing(rest), seen = lerp(1.0, gone, share), bends = share * 6.2831853 * HighBent, perSpacing = 0.5 / spacing, lower = 1.0 - share, most = share * HighMost;
+    float spacing = SeaSpacing(rest), seen = lerp(1.0, gone, share) * calmer, bends = share * 6.2831853 * HighBent, perSpacing = 0.5 / spacing, lower = 1.0 - share, most = share * HighMost;
     float2 apart = float2(3.3, 0.0) - float2(7.77, 17.31);
     float2 at = rest + _SeaOrigin.xy, dxk = float2(dx.x, dy.x), dyk = float2(dx.y, dy.y);
     bool bySeam = look.y > 0.0;
@@ -58,20 +58,20 @@ float2 HighWaves(float2 rest, float2 dx, float2 dy, float3 look, float lowered, 
         float2 turned = float2(dot(lengths, A.xy), lengths.y * A.x - lengths.x * A.y) * float2(1.0 / HighGroupAlong, 1.0 / HighGroupAcross);
         float group = lower + most * smoothstep(0.2, 0.8, GustNoise(turned + apart.y));
         float bent = f + bends * bend;
-        float ak = a * A.z, cBent = cos(bent), sBent = sin(bent);
+        float ak = a * A.z, stands = resolved * group, cBent = cos(bent), sBent = sin(bent);
         [branch] if (bySeam && ridden) SeaSeamTurn((int)B.w, look.y, cBent, sBent);
-        float stands = resolved * group, faces = ak * stands * cBent;
+        float faces = ak * stands * cBent;
         slope += A.xy * faces;
         crest += a * stands * sBent;
         [branch] if (taken > 0.0)
         {
             float c = cos(f), s = sin(f), off = a * taken;
             [branch] if (bySeam) SeaSeamTurn((int)B.w, look.y, c, s);
-            slope -= A.xy * (A.z * off * c);
+            slope -= A.xy * (ak * taken * c);
             crest -= off * s;
         }
         float left = saturate(stands * group - carried);
-        drawnSlopes += ak * ak * left * (share + left * lower);
+        [branch] if (left > 0.0) drawnSlopes += ak * ak * left * (share + left * lower);
         if (B.y >= HighLong) swelling += A.xy * faces;
     }
     crest *= look.x;
@@ -106,12 +106,16 @@ half3 HighByLowSun(half3 color, half3 sky, half3 atTheLine, float towardEye, flo
     [branch] if (unlit > 0.0) color = lerp(color, sky, HighNearSky * unlit * max(swell, 0.0)) * (1.0 + HighFarDark * unlit * min(swell, 0.0));
     [branch] if (lit <= 0.0) return color;
     float aloft = _SeaFromHigh.y;
-    towardEye *= lerp(HighSteepNear, HighSteepAloft, aloft);
-    float level = saturate(HighLevelAt - towardEye * HighLevelSteep + HighPathLit * path), gathered = saturate(gusts), glints = saturate(-towardEye * HighGlintSteep - HighGlintFrom);
+    towardEye *= 1.0 + HighPathSparkles * path;
+    float byTheLine = exp2(-HighShineLineFalls * up);
+    float level = saturate(HighLevelAt - towardEye * HighLevelSteep + (HighPathLit + HighPathAtTheLine * byTheLine) * path), gathered = saturate(gusts), glints = saturate(-towardEye * HighGlintSteep - HighGlintFrom);
     glints *= glints * (1.0 - HighGlintGathers * gathered) * lerp(1.0, HighGlintsAloft, aloft);
-    level *= lerp(1.0, level, lerp(HighLevelCurved, HighLevelCurvedAtDusk, dusk)) * (1.0 - lerp(lerp(HighLaneDulls, HighLaneDullsAloft, aloft), lerp(HighLaneDullsAtDusk, HighLaneDullsDuskAloft, aloft), dusk) * gathered) * (1.0 - HighSwellDulls * swell);
-    half3 water = color * lerp(half3(1.0, 1.0, 1.0), HighIndigo, lit * (1.0 - dusk)) * (1.0 - HighFaceDark * lit * (1.0 - level));
-    half3 shine = lerp(sky * lerp(HighShineSunset, HighShineDusk, dusk), atTheLine * HighGlint, max(exp2(-HighShineLineFalls * up), glints));
+    level *= lerp(1.0, level, lerp(HighLevelCurved, HighLevelCurvedAtDusk, dusk)) * (1.0 - lerp(HighLaneDulls, lerp(HighLaneDullsAtDusk, HighLaneDullsDuskAloft, aloft), dusk) * gathered) * (1.0 - HighSwellDulls * swell);
+    half3 water = color;
+    [branch] if (dusk < 1.0) water *= lerp(half3(1.0, 1.0, 1.0), HighIndigo, lit * (1.0 - dusk));
+    water *= (1.0 - HighFaceDark * lit * (1.0 - level));
+    [branch] if (level <= 0.0) return water;
+    half3 shine = lerp(sky * lerp(HighShineSunset, HighShineDusk, dusk), atTheLine * HighGlint, max(byTheLine, glints));
     [branch] if (path > 0.01) shine = lerp(shine, lerp(atTheLine, dot(atTheLine, half3(0.3, 0.6, 0.1)), HighPathGrey) * HighPathPale, HighPathLine * path);
     return lerp(water, shine, lerp(HighShine, HighGlintShine, glints) * lerp(1.0, HighShineAtDusk, dusk) * lit * level * exp2(-HighShineFalls * up));
 }

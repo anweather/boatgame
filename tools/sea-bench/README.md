@@ -133,7 +133,7 @@ lists the skies a seed gives at its first dusks and dawns, to choose others. `fi
 
 ## The guards' own sums on our pictures (`line.mjs`, #1712)
 
-`--views aloft-views.txt` draws five lights from five heights, away from the light and toward it, instead (brief 673).
+`--views climb-views.txt` draws the evening as one climbs, 9 to 500 m (brief 678). `--views aloft-views.txt` draws five lights from five heights, away from the light and toward it, instead (brief 673).
 `node tools/sea-bench/line.mjs <folder> [--only sunset,own-] [--set-of evening,night]` draws `line-views.txt` (sunset, dusk, dawn, nights and grey hours from a deck, the crow's nest,
 60, 250 and 500 m) and judges each picture by `tools/check/guards/horizon_rules.py` and `horizon-rules.mjs` as they stand: the square degrees of flat sea, how much brighter the sea is than the sky at
 the line, a block on it. `--judge` measures what is drawn already. The first run is 30 to 40 minutes (each sky and its foam, then kept), the next 5. On the sea the Mac measured it gave 10.5 and 11.2 levels at night where the
