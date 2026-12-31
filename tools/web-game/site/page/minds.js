@@ -143,7 +143,7 @@ export class Minds {
   finds() {
     const { voyage: v } = this, home = v.places['home-village'], who = home?.town?.facts.who;
     this.widowed();
-    if (!home?.drawn && !this.fetched && v.pose && (portOf(v.key) || [...v.others.values()].some((o) => o.said.folk?.h.length))) {
+    if (!home?.drawn && !this.fetched && v.pose && (portOf(v.key) || [...v.others.values()].some((o) => o.said.place === v.key && o.said.folk?.h.some((r) => r[6])))) {
       this.fetched = true;
       v.brings('home-village');
     }

@@ -268,7 +268,8 @@ export class Hand {
     this.atSea = going && !this.talker && !this.looks ? this.atSea + dt : 0;
     if (this.atSea < 7 + (this.nth % 3) * 2.5) return;
     this.atSea = 0;
-    this.seaStep(SeaSteps[this.nth++ % SeaSteps.length]);
+    const what = SeaSteps[this.nth++ % SeaSteps.length];
+    this.seaStep(this.steers && ['beats', 'trims'].includes(what) ? 'back' : what);
   }
 
   seaStep(what) {
@@ -283,7 +284,7 @@ export class Hand {
     } else if (what === 'beats') {
       this.sits = true;
       this.acts('clapping, on a seat');
-    } else if (what === 'ducks') Object.assign(this, { ducks: 2.6, sits: true });
+    } else if (what === 'ducks') Object.assign(this, { ducks: 2.6, sits: !this.steers });
     else if (!v.bare && !v.sailDown) {
       Object.assign(this, { sits: false, looks: { yaw: v.pose.yaw, for: 3 } });
       this.acts('hauling');
@@ -338,6 +339,7 @@ export class Hand {
     const { voyage: v } = this, seat = Deck$.SeatOf(true), k = 1 - Math.exp(-dt * 5);
     if (v.works || v.climb || v.bare) return this.sit();
     if (this.rowsOut(job)) return;
+    this.passesTime(dt);
     this.local = [this.local[0] + (seat.x - this.local[0]) * k, Level, this.local[2] + (seat.y - this.local[2]) * k];
     this.yaw += around((this.looks ? this.looks.yaw - v.pose.yaw : 0) - this.yaw) * k;
     if (!this.steers) {
