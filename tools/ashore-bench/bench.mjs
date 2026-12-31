@@ -454,7 +454,8 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     const byStreams = scene.streamCount ?? 0;
     if (byStreams && !e.far) seq.step(o.count === 'landstreamwas' ? o.count : 'landstream', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', count: byStreams } });
     if (nearGround > byStreams && !e.far) seq.step(scene.left ? 'landleft' : 'landfoot', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', first: byStreams, count: nearGround - byStreams } });
-    if (nearGround < scene.groundCount && !e.far) seq.step('land', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', first: nearGround, count: scene.groundCount - nearGround } });
+    const landFrom = process.env.BENCH_ONLY_ROCKS === '1' ? scene.groundCount - scene.rocks * 3 : nearGround;
+    if (landFrom < scene.groundCount && !e.far) seq.step('land', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', first: landFrom, count: scene.groundCount - landFrom } });
     if (road && !e.far) seq.step(o.shallow ? 'pavingflat' : road.cut ? 'pavingcut' : 'paving', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `paving${road.id}`, count: road.count } });
     if (scene.gorge && !e.far) seq.step(pass('things'), reflects, { globals: { ...eye, ...scene.gorgeLook }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'gorge-things', count: scene.gorge.things } });
     if (scene.river && !e.far) seq.step(o.great ? 'riverhollowed' : o.torn ? 'riversprayed' : 'riverthings', reflects, { globals: { ...eye, _RiverClock: o.clock }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'river-things', count: scene.river.things } });

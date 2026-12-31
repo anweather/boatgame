@@ -14,7 +14,7 @@ public interface IStoneWears
 public static class RockForm
 {
     public const float FootLeast = 0.1f, FootMost = 0.24f, FootShare = 0.16f;
-    const float Crown = 1.06f, Alike = 0.004f;
+    const float Crown = 1.06f, Alike = 0.004f, NotFlat = 0.05f;
 
     public static int Budget(IslandRocks.Kind kind) => kind switch
     {
@@ -75,7 +75,7 @@ public static class RockForm
             for (int k = 0; k < f.rim.Count; k++) f.rim[k] = Placed(f.rim[k]);
         if (shape == RockShape.Crumbled && kind != IslandRocks.Kind.Block) Fallen(R, faces, at, size, ground, small ? 1 : 2);
         Welded(faces);
-        Laid(faces, budget, verts, tris);
+        Laid(faces, budget, size.x * NotFlat, R, verts, tris);
     }
 
     static void Welded(List<HewnFace> faces)
@@ -95,7 +95,7 @@ public static class RockForm
         faces.RemoveAll(f => f.rim.Count < 3);
     }
 
-    static void Laid(List<HewnFace> faces, int budget, List<Vector3> verts, List<int> tris)
+    static void Laid(List<HewnFace> faces, int budget, float bulge, System.Func<float, float, float> R, List<Vector3> verts, List<int> tris)
     {
         int count = 0;
         foreach (var f in faces) count += f.Triangles;
@@ -117,7 +117,7 @@ public static class RockForm
             var rim = f.rim;
             if (f.whole)
             {
-                var middle = HewnFace.Mean(rim);
+                var middle = HewnFace.Mean(rim) + Vector3.Cross(rim[1] - rim[0], rim[2] - rim[0]).normalized * R(-0.6f * bulge, bulge);
                 for (int k = 0; k < rim.Count; k++)
                 {
                     Corner(middle);
@@ -151,7 +151,7 @@ public static class RockForm
             for (int k = 0; k < count; k++)
             {
                 float a = turned + (k + R(-0.18f, 0.18f)) * 2f * Mathf.PI / count, far = r * (1f + much * Mathf.Sin(a + one) + more * Mathf.Sin(2f * a + two) + R(-0.03f, 0.03f));
-                var p = new Vector3(Mathf.Cos(a) * far, y + (y > 0f ? R(-0.04f, 0.04f) : 0f), Mathf.Sin(a) * far);
+                var p = new Vector3(Mathf.Cos(a) * far, y + (y > 0f ? R(-0.06f, 0.06f) : 0f), Mathf.Sin(a) * far);
                 foreach (var (way, off) in flats)
                 {
                     float over = Vector3.Dot(way, p) - off;

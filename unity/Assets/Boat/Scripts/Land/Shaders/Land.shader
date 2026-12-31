@@ -644,15 +644,16 @@ Shader "Boat/Land"
                 }
                 float hillside = (1.0 - stone) * (1.0 - water) * smoothstep(1.6, 3.2, p.y) * step(upright, HillFrom);
                 [branch] if (hillside > 0.0 && !allBeach && !streamAlone) color = HillWorn(color, q, p.y, n, upright, hillside);
-                float rockWet = 0.0;
+                float rockWet = 0.0, rockBare = 1.0;
                 [branch] if (loose)
                 {
-                    half3 beneath = lerp(_Sand.rgb, lerp(_Earth.rgb, _Litter.rgb, _LitterShare) * 0.8, smoothstep(1.7, 2.6, p.y));
+                    half3 beneath = lerp(_Sand.rgb, lerp(min(_Earth.rgb, _Worn.rgb), lerp(_Grass.rgb, _Dry.rgb, 0.4), 0.45) * 0.62, smoothstep(1.7, 2.6, p.y));
                     float rockPixel = max(length(ddx(input.fromEye)), length(ddy(input.fromEye))) * 0.7;
                     RockSeen rockHere = RockClose(lerp(_Rock.rgb, input.made.rgb, saturate(input.made.a)), float3(qm.x, p.y, qm.y), n, faceN, input.lichen, rockKnows, input.color.a, beneath, overSea, rockPixel);
                     color = rockHere.color;
                     n = rockHere.n;
                     rockWet = rockHere.wet;
+                    rockBare = 1.0 - rockHere.banked;
                 }
                 else if (input.lichen.x > 0.004)
                 {
@@ -848,7 +849,7 @@ Shader "Boat/Land"
                 {
                     float hollow = GroundLayerMap(qm, _GroundLayersRect).r;
                     float flat = smoothstep(0.93, 0.985, n.y);
-                    puddle = _Wet * flat * smoothstep(0.62, 0.8, hollow + (Noise(q * 0.35) - 0.5) * 0.35) * smoothstep(1.2, 2.0, p.y) * (1.0 - worn);
+                    puddle = _Wet * flat * rockBare * smoothstep(0.62, 0.8, hollow + (Noise(q * 0.35) - 0.5) * 0.35) * smoothstep(1.2, 2.0, p.y) * (1.0 - worn);
                     damp = _Wet * saturate(green + bare + palmShade.g * 2.0) * (1.0 - 0.8 * litter);
                     color *= lerp(1.0, 0.72, damp);
                     color = lerp(color, color * 0.35, puddle);
@@ -960,7 +961,7 @@ Shader "Boat/Land"
                 half3 sandLit = sandAir * light.color * (light.shadowAttenuation * sunHere);
                 #endif
                 float3 view = normalize(_WorldSpaceCameraPos - p);
-                float sheen = max(max(shine * max(sandy, beachStill), water * 1.2), max(_Wet * bare * 0.45 + damp * 0.12, puddle * 1.4));
+                float sheen = max(max(shine * max(sandy, beachStill), water * 1.2), max((_Wet * bare * 0.45 + damp * 0.12) * rockBare, puddle * 1.4));
                 sheen = max(max(sheen, troddenShine), max(cellSheen, 0.35 * rockWet));
                 half3 glint = half3(0.0, 0.0, 0.0);
                 [branch] if (sheen > 0.0 && beachStill < 1.0) glint = light.color * (pow(saturate(dot(n, normalize(light.direction + view))), 90.0) * light.shadowAttenuation * sunHere * 0.6)
