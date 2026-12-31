@@ -1323,6 +1323,8 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/WorkedGroundStones.cs"       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Grounds/WorkedGroundTended.cs"       Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HeapMarket.cs"                       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/HillHouses.cs"                       Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/HillLooks.cs"                        Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HandedIn.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeAfar.cs"             Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/HomeVillage/HomeBroken.cs"           Module="islandmaker" />
@@ -1501,6 +1503,7 @@
     <GameModuleFile Include="$(Game)IslandMaker/City/Quarters/BoneTownSums.cs"            Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Quarters/BoneTownWorks.cs"           Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/Quarters/BoneTownYards.cs"           Module="islandmaker" />
+    <GameModuleFile Include="$(Game)IslandMaker/City/QuayTrodden.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryBirds.cs"                     Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryFace.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)IslandMaker/City/RookeryFacePaint.cs"                 Module="islandmaker" />
@@ -3349,6 +3352,10 @@
     <GameModuleFile Include="$(Game)City/Look/GirthRopes.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Look/GreatBones.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Look/HewnStairs.cs"                              Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/HillShore.cs"                               Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/HillTies.cs"                                Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/HillTreads.cs"                              Module="city" />
+    <GameModuleFile Include="$(Game)City/Look/HillYards.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Look/KitDoorstep.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Look/KitOnGround.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Look/PavedStreets.cs"                            Module="city" />

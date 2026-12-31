@@ -79,6 +79,7 @@ public sealed class KitCity : IKit
     public BuildingRole[] must = System.Array.Empty<BuildingRole>();
     public PavingSubstance paving;
     public EarthworkLooks earthwork = EarthworkLooks.Plain;
+    public HillLooks hill;
     public KitFloors floors = KitFloors.Earth;
     public System.Func<string, int, KitRecipe> beside;
     public Dictionary<string, string> streetPieces = new();

@@ -74,6 +74,7 @@ public sealed class CityLaid
         }
         var fronts = new CityFronts();
         fronts.Lay(plan, blocks, ground, sea, today.paths);
+        if (fronts.ties != null) Console.WriteLine(fronts.ties.Said());
         CityStairs.Lay(plan, blocks, ground);
         blocks.DressPieces();
         var furniture = new CityFurniture { squares = squares, flames = sleeper.flames };
