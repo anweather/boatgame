@@ -213,7 +213,9 @@ async function list() {
   await quiet(two);
   await wait(9000);
   await leaves(two);
-  const three = await nextDay(two, { phone: true, scale: 2 }), seen = await cards(three);
+  const three = await nextDay(two, { phone: true, scale: 2 });
+  await moreOf(three);
+  const seen = await cards(three);
   await shot(three, join(folder, 'list.png'));
   holds('both worlds are in the list', seen.picked && seen.rest.length === 1, JSON.stringify(seen));
   await three.click('#picked .more');

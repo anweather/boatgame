@@ -10,7 +10,7 @@ export class Menu {
     Object.assign(this, { now, opening, quiets, touch, quiet: false });
     this.sheet = $('panel');
     $('menu').addEventListener('click', () => (this.on ? this.shuts() : this.opens()));
-    $('people').addEventListener('click', () => (this.on && !$('party').hidden ? this.shuts() : this.opens('party')));
+    $('people').addEventListener('click', () => (this.on ? this.shuts() : this.opens()));
     for (const [id, page] of [['menu-who', 'party'], ['menu-settings', 'settings']]) $(id).addEventListener('click', () => this.turns(page));
     for (const b of this.sheet.querySelectorAll('.turns-back')) b.addEventListener('click', () => this.turns('menu-first'));
     for (const id of ['menu-keep', 'back']) $(id).addEventListener('click', () => this.shuts());

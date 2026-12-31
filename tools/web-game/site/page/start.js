@@ -528,10 +528,16 @@ function keeps() {
   stored(sessionStorage, 'was', JSON.stringify({ at: Date.now(), code: one.code, key: on ? 'the-cay' : (is?.place ?? key), on, spot: on || !is ? [...body.at, state.yaw] : is.spot, went: one.went?.kept() ?? one.again, whole: morning ? morning.whole : true, dawn: morning?.quiet ? morning.tells() : null, her: row ? [row[0], row[2], (Math.atan2(2 * (row[3] * row[5] + row[4] * row[6]), 1 - 2 * (row[3] ** 2 + row[4] ** 2)) * 180) / Math.PI] : null, leg: voyage?.word?.[Leg] ?? 0 }));
 }
 
+function opensMore() {
+  one.wide = true;
+  drawsMore();
+}
+
 function drawsMore() {
   $('first-more').hidden = !one.wide;
   $('more').textContent = one.wide ? Says.less : Says.more;
   $('more').setAttribute('aria-expanded', String(!!one.wide));
+  if (one.wide) $('first-more').scrollIntoView({ block: 'end', behavior: 'smooth' });
 }
 
 function counts() {
@@ -554,7 +560,7 @@ function listed() {
   if (world) $('world-name').textContent = worlds.nameOf(world, isFoul);
   $('door').hidden = !makes;
   $('door').textContent = shut ? Says.linkOn : Says.linkOff;
-  $('bring').hidden = shut;
+  $('bring').hidden = shut && !makes;
   list.replaceChildren(...[own, ...one.members].map((m) => {
     const li = document.createElement('li'), dot = document.createElement('i'), said = document.createElement('span'), where = document.createElement('em');
     dot.style.setProperty('--mark', marks[m.who]);
@@ -664,6 +670,7 @@ async function sends() {
     await begins();
     if (!one.code || !one.room) return news(Says.inviteFailed);
   }
+  if (window.partyLine?.shut && window.partyLine.makes) window.partyLine.shuts(false);
   $('naming-name').value = '';
   $('naming-link').textContent = '';
   if (askedName()) return void shares();
@@ -769,6 +776,11 @@ function phoned() {
       constructor(...a) {
         super(...a);
         sounds.push(this);
+        if (one.menu?.quiet) this.suspend().catch(() => {});
+      }
+
+      resume() {
+        return one.menu?.quiet ? Promise.resolve() : super.resume();
       }
     };
   }
@@ -951,6 +963,7 @@ async function bringsWorld(word) {
   if (w) await worlds.asks(base);
   draws();
   if (one.brought) $('first-line').textContent = one.brought;
+  if (why === 'full') opensMore();
 }
 
 function begun() {
@@ -961,7 +974,7 @@ function begun() {
 }
 
 function startsFresh() {
-  if (worlds.ownOf().length >= worlds.Most) return void ($('first-line').textContent = Says.tooMany);
+  if (worlds.ownOf().length >= worlds.Most) return void (($('first-line').textContent = Says.tooMany), opensMore());
   if (one.bound) return goesElsewhere('');
   Object.assign(one, { fresh: true, lands: false, common: null, picked: null, code: null, world: null });
   for (const k of ['the-cay', 'home-village', 'cap-landing', 'cone-landing', 'salt-quarter']) stored(localStorage, `birds ${k}`, null);

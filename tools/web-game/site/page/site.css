@@ -177,7 +177,9 @@ button, input, textarea { font: inherit; }
 @media (max-height: 480px) { #panel { width: min(400px, calc(100vw - 24px)); padding: 8px 10px; } #panel .page > button { min-height: 44px; margin-top: 5px; padding: 4px 14px; font-size: 17px; } #menu-foot { margin-top: 4px; } #menu-foot button { min-height: 38px; } #panel small { display: inline !important; margin-left: 8px; } }
 .at-menu #rings, .at-menu #meets, .at-menu #offers, .at-menu #hint, .at-menu #news { visibility: hidden; }
 #ring span, #offer span, .sign-near span { position: absolute; top: 60px; left: 50%; transform: translateX(-50%); padding: 1px 9px 2px; border-radius: 9px; background: #14121cdb; color: #fff; font: 16px/1.35 system-ui, sans-serif; white-space: nowrap; }
-#rings u em { display: block; width: max-content; margin: 2px auto 0; padding: 1px 9px 2px; border-radius: 9px; background: #14121cdb; color: #fff; font: 16px/1.35 system-ui, sans-serif; position: relative; left: 50%; transform: translateX(-50%); }
+#ring.low span, #offer.low span { top: auto; bottom: 60px; }
+#rings u svg { border-radius: 18px; background: #14121c8c; }
+#rings u em { display: block; width: max-content; margin: 3px 0 0; padding: 1px 9px 2px; border-radius: 9px; background: #14121cdb; color: #fff; font: 16px/1.35 system-ui, sans-serif; position: relative; left: 50%; transform: translateX(-50%); }
 #legs span { display: block; width: max-content; margin: -6px auto 0; padding: 1px 9px 2px; border-radius: 9px; background: #14121cdb; font: 16px/1.35 system-ui, sans-serif; }
 #meets span { position: absolute; top: 53px; padding: 1px 9px 2px; border-radius: 9px; background: #14121cdb; color: #fff; font: 16px/1.35 system-ui, sans-serif; }
 #rings svg .under { fill: #1c1a26; stroke: none; } #rings svg .skin { fill: #fff0c7; stroke-width: 1; } #rings svg .flame { fill: #ff9a5c; stroke: #ff9a5c; }
@@ -197,3 +199,10 @@ button, input, textarea { font: inherit; }
 #lent-title { margin-bottom: 8px; font-size: 19px; font-weight: 600; }
 #lent-yours { font-size: 14px; color: #cfc5b8; }
 #offers button.own span { font-size: 15px; }
+@media (max-height: 480px) { #panel { top: max(8px, env(safe-area-inset-top)); right: calc(max(12px, env(safe-area-inset-right)) + 54px); max-height: calc(100dvh - 16px); } #panel h2 { margin-bottom: 0; } #panel .switch { min-height: 44px; } }
+#first-more > button, #first-more > a { display: grid; align-content: center; }
+#ask.on ~ #rings, #naming.on ~ #rings, #lent.on ~ #rings, #ask.on ~ .sign-near, #naming.on ~ .sign-near, #lent.on ~ .sign-near { visibility: hidden; }
+#rings .turns { transform: rotate(var(--turn, 0deg)); }
+#rings .asks .turns { animation: swings 2.6s infinite ease-in-out; }
+#rings svg .flame { fill: #ff9a5c; }
+#more { min-width: 200px; }
