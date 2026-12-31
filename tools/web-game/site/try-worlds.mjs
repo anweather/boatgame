@@ -117,9 +117,15 @@ async function sea() {
   holds('the red lamp and the glass are aboard', await back.evaluate(() => window.walk.voyage.ways.red.has(window.walk.voyage.raft) && window.walk.voyage.ways.cargo.get(window.walk.voyage.raft)?.all.length === 1));
   holds('Rar is aboard still, and with one', await until(back, () => window.walk.voyage.minds?.hand?.on === 'raft' && window.walk.voyage.minds.hand.comes && window.walk.voyage.minds.hand.friend?.at, null, 20000));
   holds('no first squall comes a second time', !now.squall);
+  const looks = await back.evaluate(() => Math.abs(Math.atan2(Math.sin(window.walk.state.yaw - window.walk.voyage.pose.yaw), Math.cos(window.walk.state.yaw - window.walk.voyage.pose.yaw))));
+  holds('looking ahead over the bow, as one who had the oar', looks < 0.3, looks.toFixed(2));
   await back.evaluate(() => window.walk.voyage.uses(true));
   holds('one can take the oar and sail on', await until(back, () => window.walk.voyage.mine.oar && Math.hypot(window.walk.voyage.row[7], window.walk.voyage.row[9]) > 0.7, null, 25000));
   await shot(back, join(folder, 'sea-back.png'));
+  await back.evaluate(() => document.getElementById('back').click());
+  await wait(4000);
+  const ashoreNow = await stood(back), dry = await back.evaluate(() => window.walk.body.stands && !window.walk.body.swims && window.walk.body.at[1] > 0);
+  holds('back to the start is dry land, with the raft beside it', !ashoreNow.on && dry && await back.evaluate(() => Math.hypot(window.walk.voyage.pose.at[0] - window.walk.body.at[0], window.walk.voyage.pose.at[2] - window.walk.body.at[2]) < 45), JSON.stringify([ashoreNow.key, ashoreNow.at, ashoreNow.her]));
   await b.again();
   holds('a new version of the server in the middle of it: the line comes back, and it is kept on', await until(back, () => window.partyLine.state === 'in' && window.partyLine.world?.crew, null, 20000) && await (async () => { await wait(9000); const { played } = JSON.parse(readFileSync(join(worlds, readdirSync(worlds).find((f) => f.endsWith('.json'))), 'utf8')); return Date.now() - played < 7000; })());
 }
@@ -202,6 +208,10 @@ async function list() {
   await shot(three, join(folder, 'list.png'));
   holds('both worlds are in the list', seen.picked && seen.rest.length === 1, JSON.stringify(seen));
   await three.click('#picked .more');
+  await three.click('#picked .does button:has-text("something else")');
+  await three.keyboard.type('Two Gulls');
+  await three.click('#called .main');
+  holds('a name is typed at once and stands', await until(three, () => /^Two Gulls/.test(document.getElementById('picked').innerText), null, 12000));
   await three.click('#picked .does button:has-text("another phone")');
   await until(three, () => document.getElementById('lent-word').textContent.length > 7, null, 8000);
   await shot(three, join(folder, 'another-phone.png'));

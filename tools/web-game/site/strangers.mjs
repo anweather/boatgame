@@ -95,13 +95,14 @@ class Phone {
   async putAway() {
     await this.page.evaluate(() => dispatchEvent(new Event('pagehide'))).catch(() => {});
     await wait(300);
+    this.till = await this.page.evaluate(() => Date.now());
     await this.page.close();
     Object.assign(this, { page: null, away: true, stood: true });
     this.fingers.clear();
   }
 
   async wakes() {
-    await this.context.clock.pauseAt(Date.now() + own.days * 86400e3);
+    await this.context.clock.pauseAt(Math.max(Date.now() + own.days * 86400e3, this.till + 3600e3));
     await this.context.clock.resume();
     this.away = false;
     await this.opens(`${site.at}${oar}`);

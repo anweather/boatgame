@@ -540,6 +540,7 @@ async function shares() {
   try {
     if (touch && navigator.share) {
       await navigator.share({ title: 'A boat game', text: `${named()} is on a raft. Come aboard:`, url });
+      news('The link is on its way.');
       return void shown('naming', false);
     }
   } catch (e) {
@@ -705,6 +706,8 @@ function doesOf(w) {
       one.calls = w;
       $('called-name').value = worlds.nameOf(w, isFoul);
       shown('called', true);
+      $('called-name').focus();
+      $('called-name').select();
     });
   }
   put(one.sure === w.code ? 'Yes, take it off' : 'Take it off this list', async () => {
@@ -715,6 +718,7 @@ function doesOf(w) {
     if (one.picked?.code === w.code) location.assign(base);
     else drawsWorlds();
   });
+  if (one.sure === w.code) put('No, keep it', () => ((one.sure = null), drawsWorlds()));
   return does;
 }
 
@@ -738,7 +742,7 @@ function drawsWorlds() {
   $('picked').replaceChildren(signed(picked), toldOf(picked), moreOf(picked), ...(one.open === picked.code ? [doesOf(picked)] : []));
   $('worlds').replaceChildren(...rest.map((w) => {
     const li = document.createElement('li'), opens = Object.assign(document.createElement('button'), { type: 'button', className: 'opens', disabled: !!w.gone, onclick: () => ((one.picked = w), goes()) });
-    opens.append(signed(w), toldOf(w));
+    opens.append(signed(w), toldOf(w), ...(w.gone ? [] : [Object.assign(document.createElement('em'), { textContent: 'Go on' })]));
     li.append(opens, moreOf(w), ...(one.open === w.code ? [doesOf(w)] : []));
     return li;
   }));
@@ -759,7 +763,7 @@ async function lendsWord(w) {
   const lent = await worlds.lends(base, w);
   shown('party', false);
   one.lent = lent ? `${location.origin}${base}#${lent.word}` : null;
-  $('lent-said').textContent = lent ? `Open this on your other phone within ${lent.minutes} minutes. It is good once. You will be the same person there. For a friend, send the link of \u201cBring a friend\u201d instead.` : 'That did not work. Try again in a minute.';
+  $('lent-said').textContent = lent ? `Open this on your other phone now: it is good once, and for ${lent.minutes} minutes. You will be the same person there, and this phone keeps the world too. For a friend, send the link of \u201cBring a friend\u201d instead.` : 'That did not work. Try again in a minute.';
   $('lent-word').textContent = lent ? worlds.spelt(lent.word) : '';
   $('lent-link').textContent = lent ? `${location.host}${base}#${lent.word}` : '';
   $('lent-send').hidden = !lent;

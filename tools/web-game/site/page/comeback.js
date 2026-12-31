@@ -55,9 +55,13 @@ export class Comeback {
     if (near && this.heardRaft(near.id)) {
       if (back.on) return (await Promise.race([v.joins(), wait(12000).then(() => null)])) ?? 'late';
     } else if (near && (back.on || far(atOf(near), here) < Within)) {
+      v.comesBack = true;
       v.lays(near);
       await until(() => far([v.row[0], v.row[2]], atOf(near)) < 5 && v.pose, 2500);
+      const { row } = v;
+      await until(() => v.row !== row && far(v.frame.world(v.pose.at[0], v.pose.at[2]), atOf(near)) < 5, 1500);
       if (back.on) this.boards(back.mine);
+      v.comesBack = false;
     }
     this.gives(back, world);
     return back.on ? 'aboard' : 'ashore';
@@ -67,7 +71,7 @@ export class Comeback {
     const { voyage: v } = this, [x, z] = mine.local ?? [0, -0.6];
     v.boards(v.pose.out([x, 0.02, z]), [x, 0.02, z]);
     v.climb = null;
-    window.walk.state.yaw = mine.spot[3];
+    Object.assign(window.walk.state, { yaw: v.pose.yaw, pitch: -0.02 });
     v.yawWas = null;
   }
 
@@ -118,7 +122,7 @@ export class Comeback {
       } catch {}
     }
     return {
-      place: key, on: aboard ? 1 : 0, spot: (aboard ? [row[0], row[1], row[2], state.yaw] : [...body.at, state.yaw]).map((n) => Math.round(n * 100) / 100), raft: v.touched ? v.raft : 0, who: state.who, ...(aboard ? { local: v.on === 'raft' ? [v.local[0], v.local[2]].map((n) => Math.round(n * 100) / 100) : [0, -0.6] } : {}),
+      place: key, on: aboard ? 1 : 0, spot: (aboard ? [row[0], row[1], row[2], 0] : [...body.at, state.yaw]).map((n) => Math.round(n * 100) / 100), raft: v.touched ? v.raft : 0, who: state.who, ...(aboard ? { local: v.on === 'raft' ? [v.local[0], v.local[2]].map((n) => Math.round(n * 100) / 100) : [0, -0.6] } : {}),
       ...(held?.is === 2 ? { holds: held.k } : {}), ...(thing?.sets && thing.has > 0 && !(key === 'cone-landing' && thing.has === Pipe) ? { has: [key, thing.has, thing.made ?? -1] } : {}), ...(glass ? { glass } : {}), ...(v.ways?.knees ? { knees: 1 } : {}), birds,
     };
   }

@@ -205,9 +205,9 @@ export class Minds {
     for (const hand of this.hands) {
       const was = folkBack(folk, (key) => this.indexAt(key), hand.is), state = was?.state;
       if (!was || !world.sails(was.home) || hand.mine || hand.heard) continue;
-      const by = state.with === 1 ? v.me : 0, aboard = state.raft && v.on === 'raft' && v.touched;
+      const by = state.with === 1 ? v.me : 0, aboard = (state.raft || by) && v.on === 'raft' && v.touched;
       if (state.raft && !aboard) Object.assign(hand, { home: was.home, key: this.townOf(was.home) });
-      else hand.heard = { ...state, home_: was.home, key_: this.townOf(this.placeAt(state.place)), to_: 'home', raft: aboard ? v.raft : 0, job: null, term: 0, with: by };
+      else hand.heard = { ...state, ...(aboard && !state.raft ? { at: [-0.55, 0.02, 0.35] } : {}), home_: was.home, key_: this.townOf(this.placeAt(state.place)), to_: 'home', raft: aboard ? v.raft : 0, job: null, term: 0, with: by };
     }
   }
 

@@ -790,7 +790,7 @@ $('same').addEventListener('change', (e) => (state.same = e.target.checked));
 $('back').addEventListener('click', () => {
   Object.assign(state, { sat: null, climb: null, ladder: null, wakes: null, rises: null, falls: null });
   drawn.lift = null;
-  voyage?.away();
+  voyage?.goesBack();
   body.back();
   state.high = body.at[1];
   shown('panel', false);
