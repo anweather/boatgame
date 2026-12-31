@@ -736,7 +736,11 @@ export class Minds {
     const { goesTo: g, voyage: v } = this;
     if (!g) return;
     const one = this.who(g.id), at = this.player;
-    if (!g.path && one && !v.on) g.via = this.route(one.at ?? one.spot)[0] ?? null;
+    if (!g.path && one && !v.on) {
+      const via = g.through ? null : (this.route(one.at ?? one.spot)[0] ?? null);
+      g.through ||= !!g.via && !via;
+      g.via = via;
+    }
     if (g.path?.length > 1 && (flatFar(g.path[0], at) < 1.2 || flatFar(at, g.path[1]) < flatFar(...g.path))) g.path.shift();
     const spot = g.path ? (g.path[0] ?? at) : (g.via ?? (one && (one.at ?? one.spot))), far = spot ? flatFar(spot, at) : 99, near = g.path ? 1 : g.via ? -1 : Reaches;
     g.for -= dt;
