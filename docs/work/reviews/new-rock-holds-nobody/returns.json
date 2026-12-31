@@ -1,0 +1,26 @@
+{
+ "brief": 679,
+ "branch": "bugfix/new-rock-holds-nobody",
+ "ready": true,
+ "page": null,
+ "look": [
+  "4-granite-from-afar.jpg",
+  "5-river-wall.jpg",
+  "2-granite.jpg"
+ ],
+ "wrong": [
+  "Only 235 of 1,134 islands were asked on the very last build",
+  "One island still holds a player: 6/536150050, 0.4 m2 of sea water at the foot of a small volcano's inner wall, a chink left by the second look's own stones",
+  "The second look costs 15 to 45% more work, once an island, in the background; on small volcanoes it is very slow (276 s of work before, 390 s now on 2/537591670)",
+  "Dolerite's 1 m pieces still take 70 to 85% longer than the pipes; its half-metre pieces about 50% longer, down from 182%; both take less time than granite's",
+  "The triangles of the finer ground along river walls were not counted",
+  "AnIslandReadFromItsFilesIsTheSame fails with both values, as it did before (656)",
+  "Not opened in Unity, no frame rate measured, the Long tests not run, the paths not walked again"
+ ],
+ "next": [
+  "Mend 6/536150050 and ask the other 899 islands, a night's work or two",
+  "A way out made on purpose for craters with a lake, in place of a stair of fallen stones",
+  "Start the build in Unity once"
+ ],
+ "ask": null
+}
