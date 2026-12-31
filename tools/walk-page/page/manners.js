@@ -2,7 +2,7 @@
 import { FolkManners$, SolidWalk$ } from './rules.js';
 import { at3, faceIs } from './words.js';
 
-export const Inside = 0.35, Met = 1.7, FaceKept = SolidWalk$.FaceKept;
+export const Inside = 0.35, Inner = 0.3, Met = 1.7, FaceKept = SolidWalk$.FaceKept;
 
 export const eyesOf = (c) => [c.at[0], c.at[1] + (c.low ?? 1.6), c.at[2]];
 export const goesOn = (p, [x, y], pace, comer) => FolkManners$.GoesOn(at3(p), { x, y }, pace, at3(comer.at));
@@ -25,6 +25,8 @@ export function opens(body, way) {
 
 const Knees = { sit: [0.46, 0.28], floor: [0.5, 0.3], squat: [0.2, 0.34], work: [0.2, 0.34] };
 
+const within = (v, x, z) => Math.hypot(v.last[0] - x, v.last[2] - z) < Inner;
+
 export class Firm {
   static Round = 0.36;
   static Waits = 2.5;
@@ -39,7 +41,7 @@ export class Firm {
     let met = false;
     for (const v of people) {
       if (v.way || !v.last || v.kind === 'swim' || Math.abs(v.last[1] - y) > 1.2 || Math.hypot(v.last[0] - body.at[0], v.last[2] - body.at[2]) > 1.3) continue;
-      if (this.past === v) {
+      if (this.past === v || within(v, was[0], was[2])) {
         met = true;
         continue;
       }
@@ -68,7 +70,7 @@ export class Slides {
   bent(body, low, wish, dt, people) {
     const { walk, near } = this, [x, y, z] = body.at;
     for (const v of people) {
-      const f = v.figure, p = v.last, by = p && f.head && v.kind !== 'swim' && Math.abs(p[1] - y) <= 1.4 && Math.min(Math.hypot(f.head[0] - x, f.head[2] - z), Math.hypot(p[0] - x, p[2] - z)) <= Met;
+      const f = v.figure, p = v.last, by = p && f.head && v.kind !== 'swim' && !within(v, x, z) && Math.abs(p[1] - y) <= 1.4 && Math.min(Math.hypot(f.head[0] - x, f.head[2] - z), Math.hypot(p[0] - x, p[2] - z)) <= Met;
       if (by) near.add(v), walk.Stand(v, [at3(p)], [faceIs(f)]);
       else if (near.delete(v)) walk.Stand(v, null);
     }

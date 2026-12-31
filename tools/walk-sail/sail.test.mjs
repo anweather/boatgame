@@ -153,7 +153,7 @@ test('a thumb pushes as far as it is slid, and a key all the way', () => {
 });
 
 test('the oar is where the thumb is, and trails back amidships when it is let go', { skip: unmade }, () => {
-  const t = new Thumbs(false, (thumb, oar) => OarInHand$.Push(thumb, oar), (oar, spin) => OarInHand$.Trails(oar, spin)), none = new Set();
+  const t = new Thumbs(false, (thumb, oar) => OarInHand$.Push(thumb, oar), (oar, spin, off) => OarInHand$.Trails(oar, spin, off)), none = new Set();
   let oar = 0;
   const goes = () => {
     for (let i = 0; i < 90; i++) oar += Math.max(-1, Math.min(1, t.pushed(none, oar).steer)) * 1.5;
@@ -166,6 +166,8 @@ test('the oar is where the thumb is, and trails back amidships when it is let go
   t.oar = null;
   assert.ok(Math.abs(goes()) < 1, `let go it is at ${oar}`);
   assert.ok(t.pushed(none, 0, 0.3).steer < -0.9 && t.pushed(none, 0, -0.3).steer > 0.9, 'let go while she swings, it meets the swing');
+  t.pushed(none, 0, 0, 0);
+  assert.ok(t.pushed(none, 0, 0, 0.1).steer < -0.9 && t.pushed(none, 0, 0, -0.1).steer > 0.9, 'let go, she is held on the way she was left pointing');
   assert.equal(t.pushed(new Set(['KeyD']), 0).steer, 1);
   assert.equal(t.pushed(none, 20).steer, 0, 'a key leaves the oar where it is, as in the game');
 });

@@ -1,7 +1,7 @@
 // The measure (tools/walk-page/page/measure.js) tried on made phones: each has a card that takes so many milliseconds for its dots, a processor that takes so many for the script, a screen that shows a frame only at its own beat, a hitch now and then, and some grow hot. It must find a rate that holds, soon, then keep still, and leave the card room.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Measure } from '../../walk-page/page/measure.js';
+import { Measure, startsAt } from '../../walk-page/page/measure.js';
 
 const Page = 390 * 844;
 export const Phones = {
@@ -78,4 +78,34 @@ test('a page left alone and come back to is not a slow one', () => {
     m.took(now, 3);
   }
   assert.equal(m.dots, was);
+});
+
+function runs(m, seconds, { own = () => 3, late = () => false, busy = 0 }) {
+  for (let n = 0; n < seconds * 60; n++) {
+    m.at_ = (m.at_ ?? 0) + (late(n) ? 33.4 : 16.7);
+    m.due(m.at_);
+    m.took(m.at_, own(n), busy);
+  }
+  return m;
+}
+
+test('a strong phone is at its finest within ten seconds', () => {
+  assert.ok(runs(new Measure(true, 3), 4, {}).dots >= 1.6);
+  assert.equal(runs(new Measure(true, 3), 14, {}).dots, 2.2);
+  assert.equal(runs(new Measure(true, 3, startsAt('Apple GPU', 0)), 0.1, {}).dots, 1.42);
+  assert.equal(startsAt('Mali-G68', 0), 1.06);
+  assert.equal(startsAt('Mali-G68', 1.34), 1.34);
+});
+
+test('frames the script held up do not make the picture coarser', () => {
+  const m = runs(new Measure(true, 3), 14, {}), was = m.dots;
+  runs(m, 2, { own: (n) => (n % 3 === 2 ? 25 : 3), late: (n) => n % 3 === 0 });
+  assert.equal(m.dots, was);
+});
+
+test('what comes late while a place arrives is answered, and forgotten once it has come', () => {
+  const m = runs(new Measure(true, 3), 14, {}), was = m.dots;
+  runs(m, 1, { late: (n) => n % 2 === 0, busy: 5 });
+  assert.ok(m.dots < was, m.says());
+  assert.ok(runs(m, 20, {}).dots >= was * 0.999, m.says());
 });

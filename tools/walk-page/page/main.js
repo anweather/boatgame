@@ -12,6 +12,8 @@ import { Marks } from './marks.js';
 import { Finds } from './finds.js';
 import { Evening, goneAt } from './evening.js';
 import { Falls, Lift, Outward, turnsTo } from './peak.js';
+import { startsAt } from './measure.js';
+import { cardOf } from './speed.js';
 import { Sits } from './sits.js';
 import './sound.js';
 import './talk.js';
@@ -172,6 +174,7 @@ async function enter(place, from = null, skips = false, holds = null) {
     $('hour').max = state.nights || town.facts.hours.after ? 1.5 : 1;
     $('hour').value = slid(state.t);
     state.joins = joined(place);
+    drawn.measure.starts = startsAt(cardOf(drawn.gl), Number(kept('dots')));
     drawn.measure.begins();
     state.walking = true;
     state.ready = performance.now() - began;
@@ -399,6 +402,7 @@ function frame(now) {
   if (frames.length > 90) frames.shift();
   const rate = frames.length > 2 ? ((frames.length - 1) * 1000) / (now - frames[0]) : 0;
   if (!state.held) drawn.measure.took(now, performance.now() - from, state.left);
+  if (small && drawn.measure.found && drawn.measure.ceiling < 9 && state.settled !== drawn.measure.ceiling) kept('dots', (state.settled = drawn.measure.ceiling).toFixed(2));
   if (debug && Math.floor(now / 250) !== Math.floor((now - dt * 1000) / 250)) $('debug').textContent = `${rate.toFixed(0)} a second, ${drawn.timer.own.toFixed(1)} ms to ask for it, ${drawn.timer.card === null ? 'the card says no time' : `${drawn.timer.card.toFixed(1)} ms on the card`}, ${canvas.width} x ${canvas.height} (${drawn.measure.says()})\n${Math.round(drawn.counted.triangles).toLocaleString('en')} triangles, ${drawn.counted.draws} draws (shadows ${Math.round(drawn.shadowed.triangles).toLocaleString('en')})\n${(state.bytes / 1e6).toFixed(2)} MB, ${(state.ready / 1000).toFixed(1)} s to walk, ${state.left} to lay\nat ${eye.map((v) => v.toFixed(1)).join(' ')}`;
 }
 

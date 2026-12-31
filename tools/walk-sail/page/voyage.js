@@ -42,6 +42,21 @@ function posts({ dockHead, dockFrom, seaWay }) {
   return all;
 }
 
+const breathing = () => {
+  let from = performance.now();
+  return () => (performance.now() - from < 5 ? null : wait().then(() => (from = performance.now())));
+};
+
+async function eased(steps) {
+  const breathes = breathing();
+  for (;;) {
+    const { done, value } = steps.next();
+    if (done) return value;
+    const waits = breathes();
+    if (waits) await waits;
+  }
+}
+
 export class Voyage {
   static room = (key) => Rooms[key];
 
@@ -57,7 +72,7 @@ export class Voyage {
 
   constructor(page) {
     Object.assign(this, {
-      page, places: {}, on: null, local: [0, Level, 0], sea: null, keys: page.state.keys, thumbs: new Thumbs(!!globalThis.oarStays, (thumb, oar) => OarInHand$.Push(thumb, oar), (oar, spin) => OarInHand$.Trails(oar, spin)), heard: new Heard(), drift: new Drift(), guest: new Guest(), crew: Crew$.fresh(), fleet: new Map(), others: new Map(), words: [], heights: new Map(), taught: new Set(), hints: [],
+      page, places: {}, on: null, local: [0, Level, 0], sea: null, keys: page.state.keys, thumbs: new Thumbs(!!globalThis.oarStays, (thumb, oar) => OarInHand$.Push(thumb, oar), (oar, spin, off) => OarInHand$.Trails(oar, spin, off)), heard: new Heard(), drift: new Drift(), guest: new Guest(), crew: Crew$.fresh(), fleet: new Map(), others: new Map(), words: [], heights: new Map(), taught: new Set(), hints: [],
       me: 1 + Math.floor(Math.random() * (2 ** 31 - 2)), raft: 0, touched: false, works: false, how: Stands, sits: 0, lean: 0, leant: 0, held: 0, climb: null, stood: null, pulls: 0, pullsTill: 0, castsAt: 0, clock: 0, owes: 0, waits: true, sheeted: false, spent: 0, late: 0, sound: null, told_: -9, term: 0, arrived: false, course: 0,
     });
     this.crew.me = this.me;
@@ -165,14 +180,14 @@ export class Voyage {
     if (!cay || !home) return;
     const { gl } = cay.drawn, step = this.page.small ? 8 : 5, [a, b] = [this.frames['the-cay'], this.frames['home-village']];
     if (!cay.far || cay.farOf !== home.town) {
-      const far = new FarIsle(gl, isleOf(home.town, b, a, step));
       cay.farOf = home.town;
+      const far = new FarIsle(gl, await eased(isleOf(home.town, b, a, step)));
       await wait();
       cay.far = far;
     }
     if (!home.far || home.farOf !== cay.town) {
       home.farOf = cay.town;
-      home.far = new FarIsle(gl, isleOf(cay.town, a, b, 2));
+      home.far = new FarIsle(gl, await eased(isleOf(cay.town, a, b, 2)));
     }
   }
 
@@ -180,15 +195,9 @@ export class Voyage {
     this.mast ??= new LongMast(this, p);
     this.mast.place = p;
     const { solid, drawn, town, frame } = p, dock = this.crossing.home, all = posts(dock), [mx, mz] = frame.here(...dock.dockHead);
-    let from = performance.now();
-    const breathes = async () => {
-      if (performance.now() - from < 8) return;
-      await wait();
-      from = performance.now();
-    };
+    const breathes = breathing();
     for (const c of solid.near(mx, mz, 26)) {
-      drawn.near(c, solid);
-      await breathes();
+      for (const _ of drawn.nearing(c, solid)) await breathes();
     }
     for (let x = mx - 26; x <= mx + 26; x += 0.6) {
       for (let z = mz - 26; z <= mz + 26; z += 0.6) if (town.heightAt(x, z) <= 0.15 && solid.over(x, z, -0.25, 0.75) !== -Infinity) all.push([...frame.world(x, z), 0.3]);
@@ -1065,7 +1074,7 @@ export class Voyage {
   }
 
   after(dt, now, eye, way) {
-    const { row, pose, water, here } = this, { oar, sheet } = this.mine, pushed = this.on === 'raft' && this.works ? this.thumbs.pushed(this.keys, row[16], row[28]) : { steer: 0, haul: 0 };
+    const { row, pose, water, here } = this, { oar, sheet } = this.mine, pushed = this.on === 'raft' && this.works ? this.thumbs.pushed(this.keys, row[16], row[28], pose.yaw) : { steer: 0, haul: 0 };
     if (!row || !here) return null;
     this.asks(Math.min(0.3, (now - (this.last ?? now)) / 1000), oar ? pushed.steer : 0, sheet ? pushed.haul : 0, performance.now() / 1000);
     this.last = now;

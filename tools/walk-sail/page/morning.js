@@ -609,11 +609,11 @@ export class Morning {
 
   squall(dt) {
     const { voyage, raft, watched } = this, { water, trip: s, row, pose } = voyage, broken = s?.[12] > 0.5 || voyage.bare;
-    this.here().drawn.dims = s?.[0] ? s[14] : 1;
+    const small = s?.[1] < -99, much = small ? 0.35 : 1;
+    this.here().drawn.dims = s?.[0] ? 1 - (1 - s[14]) * much : 1;
     voyage.heard.coming = s?.[0] ? Math.max(s[17], s[1] > -30 && s[1] < 0 ? 0.3 * (1 + s[1] / 40) : 0) : 0;
     if (s?.[0]) {
-      const small = s[1] < -99;
-      water.squall = s[5] > 0 ? { at: [s[2], s[3], s[4], s[5]], way: [s[6], s[7], s[8], s[9]] } : null;
+      water.squall = s[5] > 0 ? { at: [s[2], s[3], s[4], Math.min(1, s[5]) * much], way: [s[6], s[7], s[8], s[9]] } : null;
       watched.did(small ? 'patch' : 'band');
       this.creaks(small && s[13] > 0 && s[13] < 3 ? Math.max(0.4, s[11]) : s[11], s[1], dt);
       if (s[10] && this.aboard && !voyage.works && !this.rows && !this.thrown) {

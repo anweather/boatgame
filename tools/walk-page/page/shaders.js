@@ -255,9 +255,18 @@ flat in vec4 nightly;
 in float open;
 uniform float lit, under, wakes, turned;
 out vec4 colour;
+vec3 flame(vec3 p, vec3 n, vec3 own) {
+  float side = (p.x - p.z) * 1.9, up = p.y * 2.1 - clock * 2.3, tongue = noise(vec2(side * 1.6 + 0.8 * noise(vec2(up, side)), up)), small = noise(vec2(side * 5.0, up * 2.6 + 4.0));
+  float low = clamp((own.g / max(own.r, 1e-4) - 0.17) * 2.4, 0.0, 1.0), faced = abs(dot(n, normalize(eye - p))), heat = 0.18 + 0.42 * low + 0.5 * (tongue - 0.4) + 0.22 * (small - 0.5) + 0.34 * (faced - 0.45);
+  return mix(mix(vec3(0.017, 0.0011, 0.0001), vec3(0.034, 0.0075, 0.0005), smoothstep(0.0, 0.42, heat)), vec3(0.037, 0.0235, 0.0052), smoothstep(0.38, 0.85, heat));
+}
 void main() {
   if (at.y < under) discard;
   vec3 n = normalize(gl_FrontFacing ? normal : -normal);
+  if (burns.y > 1.5) {
+    colour = toned(hazed(flame(at, n, own.rgb) * burns.x, at));
+    return;
+  }
   vec4 l = lampsAt(at, n);
   vec4 skin = lies.z > 0.0 ? paintOn(own.rgb) : vec4(own.rgb * (0.93 + 0.14 * noise(at.xz * 9.0 + at.y * 7.0)), 1.0);
   if (nightly.a > 0.5) skin.rgb *= grained(at, n, distance(at, eye), 46.0);

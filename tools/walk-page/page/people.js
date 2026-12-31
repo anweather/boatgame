@@ -2,24 +2,42 @@
 import { linked, program, told, within } from './gl.js';
 import * as shaders from './shaders.js';
 import { Inside } from './manners.js';
+import { atOnce } from './town.js';
 
 const Unpacked = 4095, Hidden = 255, Most = 320, Hard = 128, Burning = 9;
 export const Neck = 21, Head = 22, Hips = 1, Waist = 10, SeatHigh = 0.42, Stride = 1.01, RunStride = 1.85;
 const LeansBy = 0.13;
 const soft = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
 
+async function breathing(steps) {
+  for (;;) {
+    const { done, value } = steps.next();
+    if (done) return value;
+    await new Promise((r) => setTimeout(r, 0));
+  }
+}
+
 export class Folk {
-  constructor(said, bytes) {
+  constructor(said, bytes, opens = true) {
     Object.assign(this, said);
     this.bytes = bytes;
     this.act = Object.fromEntries(said.acts.map((a, i) => [a.name, Object.assign(a, { i })]));
     this.wide = this.bones * 3 + 4;
-    this.builds.forEach((b) => this.open(b));
+    if (opens) atOnce(this.opening());
+  }
+
+  *opening() {
+    for (const b of this.builds) {
+      this.open(b);
+      yield;
+    }
     if (this.plain) for (const { levels } of this.builds) while (levels.length < 3) levels.push(levels.at(-1));
   }
 
   static async opened(texts) {
-    return new Folk(...(await Folk.unpacked(texts)));
+    const folk = new Folk(...(await Folk.unpacked(texts)), false);
+    await breathing(folk.opening());
+    return folk;
   }
 
   static async unpacked(texts) {
@@ -47,12 +65,19 @@ export class Folk {
   }
 
   async joined(city, count) {
-    return this.with(...(await Folk.unpacked(await Folk.sent(count, `${city}/`))));
+    return breathing(this.withs(...(await Folk.unpacked(await Folk.sent(count, `${city}/`)))));
   }
 
-  with(said, bytes) {
+  with(...asked) {
+    return atOnce(this.withs(...asked));
+  }
+
+  *withs(said, bytes) {
     const own = Object.assign(Object.create(Folk.prototype), this, { bytes }), first = this.builds.length;
-    said.builds.forEach((b) => own.open(b));
+    for (const b of said.builds) {
+      own.open(b);
+      yield;
+    }
     own.builds = [...this.builds, ...said.builds];
     own.looks = said.looks.map((l) => ({ ...l, build: l.build + first, own: true }));
     return own;
@@ -372,6 +397,14 @@ export class Crowd {
     return Object.assign(t, { wide, type });
   }
 
+  meshNow(build, level) {
+    const kept = this.meshes[build];
+    if (kept[level] || !this.eases) return this.mesh(build, level);
+    if (this.fresh) return kept.find((m) => m) ?? null;
+    this.fresh = true;
+    return this.mesh(build, level);
+  }
+
   mesh(build, level) {
     return (this.meshes[build][level] ??= this.made(this.folk.builds[build].levels[level], this.folk.builds[build]));
   }
@@ -456,6 +489,7 @@ export class Crowd {
     this.clock = (this.clock ?? 0) + 1;
     const all = figures.map((f) => [Math.hypot(f.at[0] - eye[0], f.at[1] - eye[1], f.at[2] - eye[2]), f]).sort((a, b) => a[0] - b[0]);
     this.shown = [];
+    this.fresh = false;
     all.forEach(([far, f], i) => {
       const row = this.rowOf(f);
       if (row < 0) return;
@@ -489,7 +523,8 @@ export class Crowd {
     gl.useProgram(s.p);
     told(gl, s, { ...all, bones: this.picture, colours: this.colours, grain: this.folk.grain, seatGrain: this.folk.seatGrain });
     for (const [key, list] of by) {
-      const m = this.mesh(Math.floor(key / 3), key % 3);
+      const m = this.meshNow(Math.floor(key / 3), key % 3);
+      if (!m) continue;
       told(gl, s, { lid: this.folk.builds[Math.floor(key / 3)].lid ?? 0, neck: this.folk.builds[Math.floor(key / 3)].joints[Neck] });
       list.forEach(({ f, row }, i) => this.said.set([row, f.laid ?? 0, f.things, (f.hat ? 1 : 0) + 2 * Math.round(15 * Math.min(1, f.mouth ?? 0)) + (f.shut || blinks(f) ? 64 : 0) + (f.headless ? 128 : 0)], i * 4));
       gl.bindVertexArray(m.vao);
