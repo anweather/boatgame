@@ -32,8 +32,9 @@ public sealed class HomeAgain
     bool Knows(double now, IReadOnlyList<TalkStand> stands, IReadOnlyList<Hearer> hearers, SpokenBook book, SpokenWhen when, List<TalkSent> sent)
     {
         if (KnownHere.Two.Found == null || book == null) return false;
-        foreach (var h in hearers)
+        for (int nth = 0; nth < hearers.Count; nth++)
         {
+            var h = hearers[nth];
             if (h.holds == 0 || book.Has(ThreeHours.KnewIt(h.holds)) || KnownHere.Two.Found(h.holds) == null || near.GrownNearest(h, stands, settings.callMetres) is not (>= 0 and var says)) continue;
             book.Done(ThreeHours.KnewIt(h.holds), when.evening);
             sent.Add(new TalkSent(says, h.id, (int)TalkKind.Knows, h.holds, true, now));
@@ -45,8 +46,9 @@ public sealed class HomeAgain
     bool Asks(double now, IReadOnlyList<TalkStand> stands, IReadOnlyList<Hearer> hearers, List<TalkSent> sent)
     {
         if (KnownHere.Two.ToAnswer?.Invoke(World.Of(folk.town.centre)) is not (> 0 and var open)) return false;
-        foreach (var h in hearers)
+        for (int nth = 0; nth < hearers.Count; nth++)
         {
+            var h = hearers[nth];
             if (near.GrownNearest(h, stands, settings.callMetres) is not (>= 0 and var says) || Speech.Wonders(folk.people[says], open, now, settings) is not { } asks) continue;
             sent.Add(new TalkSent(says, h.id, (int)TalkKind.Wonders, open, true, now));
             answers = (says, h.id, open, now + Murmur.Seconds(Murmur.Said(asks)) + ThreeHours.ThinksFor);
@@ -58,8 +60,9 @@ public sealed class HomeAgain
     void Answers(double now, IReadOnlyList<TalkStand> stands, IReadOnlyList<Hearer> hearers, List<TalkSent> sent)
     {
         var (who, to, number, _) = answers;
-        foreach (var h in hearers)
+        for (int nth = 0; nth < hearers.Count; nth++)
         {
+            var h = hearers[nth];
             if (h.id != to || TalkSettings.Apart(stands[who].at, stands[who].high, h.at, h.high) > settings.leaveMetres || !TalkRound.Answers(stands[who].mood)) continue;
             sent.Add(new TalkSent(who, to, (int)TalkKind.Settles, number, true, now));
             KnownHere.Two.Answers?.Invoke(number);
