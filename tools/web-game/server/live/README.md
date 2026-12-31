@@ -3,7 +3,8 @@
 This machine asks the registry each two minutes whether the tag `live` has moved. If so it fetches the two images and
 starts them **beside the running game**, on ports of their own and with an empty folder for what players say, and asks for a minute whether they are healthy. Only then do they
 take the old ones' place; a sick version is never seen by a player. Should it be sick in that place after all, the last good one runs again by itself. Nobody reaches in from outside: no port is
-opened, no key is given to anybody. It was proved in containers (`../../pipeline/proof.mjs`), and has run on no real server yet.
+opened, no key is given to anybody. It was proved in containers (`../../pipeline/proof.mjs`), and has run on a real server since 31 December 2026.
+The images need no login, and `update.sh` fetches them with none (an empty Docker folder of its own, `state/no-login`): an old one saved on the machine made the registry answer 403.
 
 Needed: Docker with compose, `curl`, `flock`, a systemd, and a user who may use Docker (who may is as good as root on that machine; a rootless Docker is
 not, and should do as well, but was not tried). The front (`../nginx-front.conf.example`) stays as it is.
@@ -21,7 +22,8 @@ mv web-game-update.* ~/.config/systemd/user/ && systemctl --user daemon-reload &
 loginctl enable-linger
 ```
 
-The third line says `... is up after 5 s`; the last lets it run while nobody is logged in (put `sudo` before it and your name after it if it is refused).
+The third line says `... is up after 5 s`; the last lets it run while nobody is logged in. **It may want `sudo`:** if it is
+refused, `sudo loginctl enable-linger $USER`; without it the updates stop when you log out. `loginctl show-user $USER -p Linger` says `yes` when it holds.
 `.env` may hold what the next part says, `WEB_GAME_PORT`, `WEB_GAME_ROOM_PORT` and `WEB_GAME_HEARS`, as in [`PUT-IT-UP.md`](../PUT-IT-UP.md).
 
 ## People with minds: the key

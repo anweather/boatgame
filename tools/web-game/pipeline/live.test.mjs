@@ -11,10 +11,11 @@ import { live } from './lib.mjs';
 const Docker = `#!${process.execPath}
 const fs = require('fs'), args = process.argv.slice(2), all = args.join(' '), at = process.env.PRETENDS, project = process.env.COMPOSE_PROJECT_NAME || 'boatgame-web', last = args.at(-1);
 const s = JSON.parse(fs.readFileSync(at + '/s.json')), keeps = () => fs.writeFileSync(at + '/s.json', JSON.stringify(s)), says = (v) => (console.log(v), process.exit(0)), fails = () => process.exit(1);
-fs.appendFileSync(at + '/said.jsonl', JSON.stringify({ project, all, port: process.env.WEB_GAME_PORT ?? null, key: process.env.ANTHROPIC_API_KEY ?? null, minds: process.env.WEB_GAME_MINDS ?? null }) + '\\n');
+fs.appendFileSync(at + '/said.jsonl', JSON.stringify({ project, all, port: process.env.WEB_GAME_PORT ?? null, key: process.env.ANTHROPIC_API_KEY ?? null, minds: process.env.WEB_GAME_MINDS ?? null, folder: process.env.DOCKER_CONFIG ?? null, host: process.env.DOCKER_HOST ?? null }) + '\\n');
 const which = (image) => (image.endsWith(':live') ? s.live : s.kept[image]);
 if (all === 'compose config --images') says('x/web-game-room:live\\nx/web-game-pages:live');
-if (args[0] === 'pull') process.exit(0);
+if (all.startsWith('context inspect')) says('unix:///run/user/7/docker.sock');
+if (args[0] === 'pull') process.exit(fs.existsSync((process.env.DOCKER_CONFIG ?? process.env.HOME + '/.docker') + '/config.json') ? 1 : 0);
 if (args[0] === 'tag') (s.kept[args[2]] = which(args[1])), keeps(), process.exit(0);
 if (all.startsWith('image inspect')) {
   const v = which(last);
@@ -53,7 +54,7 @@ function machine() {
     assert.deepEqual(env(), first, '.env is as it was');
     return { status, log: stdout.trim(), said, ups: said.filter((c) => c.all.startsWith('compose up')).map((c) => c.project), up: reads().up };
   };
-  return { runs, everything };
+  return { runs, everything, home };
 }
 
 const Players = 'boatgame-web', Beside = 'boatgame-web-trial', [one, two, three, four] = ['1', '2', '3', '4'].map((c) => c.repeat(40));
@@ -89,6 +90,17 @@ test('a new version is tried beside the running one, a sick one is never met, an
     if (/\bdown\b|--volumes|(^| )-v( |$)/.test(all)) assert.equal(project, Beside, all);
     assert.ok(!/heard|\.env/.test(all), all);
   }
+});
+
+test('an old login saved on the machine is not sent along when the images are fetched, and stays as it was', () => {
+  const { runs, home } = machine(), login = join(home, '.docker/config.json'), text = '{"auths":{"ghcr.io":{"auth":"b2xk"}}}';
+  mkdirSync(join(home, '.docker'));
+  writeFileSync(login, text);
+  const { status, said, up } = runs({ live: one }), pulls = said.filter((c) => c.all.startsWith('pull'));
+  assert.deepEqual([status, up], [0, { [Players]: one }]);
+  assert.deepEqual(pulls.map((c) => [c.folder, c.host]), Array(2).fill([join(home, 'web-game/state/no-login'), 'unix:///run/user/7/docker.sock']));
+  assert.ok(said.filter((c) => !c.all.startsWith('pull')).every((c) => c.folder === null), 'all else is asked of Docker as this machine has it, its compose too');
+  assert.equal(readFileSync(login, 'utf8'), text);
 });
 
 test('files of the updater that are not those of the version are named in the log, once', () => {
