@@ -23,9 +23,9 @@ async function out(from = dock, leg = 1) {
   return a;
 }
 
-function sails(a, to, most = 600, late = 0) {
+function sails(a, to, most = 600, late = 0, near = 12) {
   let t = 0;
-  for (; t < most && far(a, to) > 12; t += 1 / 30) {
+  for (; t < most && far(a, to) > near; t += 1 / 30) {
     if (t < late) {
       Object.assign(a, { steer: 0, haul: 0 });
       a.Pass(1 / 30, t);
@@ -53,6 +53,30 @@ test('and to the Smoking Mountain whoever points her there, in as long, and home
   for (const s of [there, back]) assert.ok(s > 170 && s < 330, `${s} s`);
 });
 
+test('whoever holds the oar a little over, as a thumb does, turns her to the mountain and is not turned back', { skip }, async (t) => {
+  const a = await out(), bow = () => {
+    const q = a.said.slice(3, 7);
+    return Math.atan2(2 * (q[0] * q[2] + q[1] * q[3]), 1 - 2 * (q[0] * q[0] + q[1] * q[1]));
+  }, to = () => around(Math.atan2(Hill[0] - a.said[0], Hill[1] - a.said[2]) - bow());
+  a.she.Put(dock[0] + told.home.seaWay[0] * 6, dock[1], 81);
+  a.Say(0);
+  let took = 0;
+  for (let i = 0; i < 30 * 40 && Math.abs(to()) > 0.35; i++, took += 1 / 30) {
+    const oar = a.said[16];
+    a.steer = Math.abs(20 - oar) > 2 ? Math.sign(20 - oar) : 0;
+    a.Pass(1 / 30, i / 30);
+    a.Say(1 / 30);
+  }
+  t.diagnostic(`the bow on the mountain after ${took.toFixed(0)} s with the oar at 20 degrees`);
+  assert.ok(took < 14, `${took} s`);
+});
+
+test('back from the caps the wind brings her to the mountain, with nobody steering for a while', { skip }, async (t) => {
+  const a = await out(dock, 4), s = sails(a, Hill, 330, 60, 30);
+  t.diagnostic(`${s.toFixed(0)} s`);
+  assert.ok(s < 330, `${s} s`);
+});
+
 test('she heads for the caps by herself when nobody has steered yet', { skip }, async () => {
   const a = await out(), t = sails(a, Head, 100, 100), at = [a.said[0] - dock[0], a.said[2] - dock[1]], to = [Head[0] - dock[0], Head[1] - dock[1]];
   assert.ok(t > 99 && Math.hypot(...at) > 80);
@@ -69,14 +93,14 @@ test('whoever lets her run off for a minute and a half, or is blown past, is sti
   assert.ok(back < 240, `${back} s`);
 });
 
-test('the wind turns for home at the caps and at the cay, and for the caps at home', { skip }, async () => {
-  for (const [from, leg, next] of [[Head, 1, 2], [Hill, 1, 3], [cay, 1, 0], [dock, 0, 1], [dock, 2, 1], [dock, 3, 1]]) {
+test('the wind turns for home wherever she has come, and at home for the town she does not come from', { skip }, async () => {
+  for (const [from, leg, next] of [[Head, 1, 2], [Hill, 1, 3], [cay, 1, 0], [dock, 0, 1], [dock, 2, 4], [dock, 3, 1], [Hill, 4, 3], [Head, 4, 2]]) {
     const a = await out(from, leg), { she } = a;
     a.Stands(0, false);
     she.TiedAt(she.boat.body.position.x, she.boat.body.position.z, 1, false);
     for (let i = 0; i < 60 * 30 && she.leg === leg; i++) a.Pass(1 / 30, i / 30);
     assert.equal(she.leg, next, `from leg ${leg}`);
-    const { x, y } = she.weather.windToward, to = next === 1 ? [Head[0] - dock[0], Head[1] - dock[1]] : [dock[0] - from[0], dock[1] - from[1]];
+    const { x, y } = she.weather.windToward, to = next === 1 || next === 4 ? (next === 1 ? Head : Hill).map((v, i) => v - dock[i]) : [dock[0] - from[0], dock[1] - from[1]];
     assert.ok((x * to[0] + y * to[1]) / Math.hypot(...to) / Math.hypot(x, y) > 0.9, `${x} ${y}`);
   }
 });
