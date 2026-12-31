@@ -76,8 +76,10 @@ public sealed partial class BrokenCliffs
         var hollows = tiles.Choked();
         int x0 = tiles.x * CubeTiles.Side, z0 = tiles.z * CubeTiles.Side;
         Kept(hollows, hold, x0, z0, tiles.wide, tiles.deep);
-        doubted = () => Doubts(hollows, x0, z0, tiles.wide);
+        doubted = Waiting(new HollowsChoked.Packed(hollows), x0, z0, tiles.wide);
     }
+
+    static Func<(List<Look> looks, Func<Vector3, bool> surely)> Waiting(HollowsChoked.Packed hollows, int x0, int z0, int across) => () => Doubts(hollows.Whole(), x0, z0, across);
 
     static (List<Look> looks, Func<Vector3, bool> surely) Doubts(HollowsChoked hollows, int x0, int z0, int across)
     {
