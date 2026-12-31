@@ -28,11 +28,11 @@ public static class Program
     {
         string root = Environment.CurrentDirectory, walls = Path.Combine(root, "unity/Assets/StreamingAssets/Cliffs");
         var which = args.Length > 0 ? args : Kinds;
-        long began = Environment.TickCount64;
+        double began = Spent();
         var isles = which.AsParallel().AsOrdered().Select(w => new BrokenCliffsIsle(w)).ToArray();
-        Console.WriteLine($"islands laid, {(Environment.TickCount64 - began) / 1000.0:0.0} s");
+        Console.WriteLine($"islands laid, {Spent() - began:0.0} s");
         var rocks = isles.Select(i => new[] { i.Page, i.Page.WithoutColumns }.Select(page => Made(i, walls, page)).ToArray()).ToArray();
-        Console.WriteLine($"rock planned, {(Environment.TickCount64 - began) / 1000.0:0.0} s");
+        Console.WriteLine($"rock planned, {Spent() - began:0.0} s");
         for (int turn = 0; turn < Times; turn++)
             foreach (var pair in rocks)
                 foreach (var rock in turn % 2 == 0 ? pair : pair.Reverse())
@@ -45,8 +45,10 @@ public static class Program
             foreach (int level in new[] { CliffKey.Near, CliffKey.Finest })
                 Console.WriteLine($"  {CliffKey.CellOf(level)} m: {was.least[level]:0} to {now.least[level]:0} ms, {100 * (now.least[level] / was.least[level] - 1):+0;-0}%; triangles {was.triangles[level]} to {now.triangles[level]}; prints {was.print[level]:x16} {now.print[level]:x16}");
         }
-        Console.WriteLine($"{(Environment.TickCount64 - began) / 1000.0:0.0} s in all");
+        Console.WriteLine($"{Spent() - began:0.0} s of work in all");
     }
+
+    static double Spent() => System.Diagnostics.Process.GetCurrentProcess().TotalProcessorTime.TotalSeconds;
 
     static Rock Made(BrokenCliffsIsle isle, string walls, LayerPage page)
     {
@@ -90,7 +92,7 @@ public static class Program
         forgets.Invoke(rock.of, null);
         ulong print = 14695981039346656037;
         int triangles = 0;
-        long began = Environment.TickCount64;
+        double began = Spent();
         foreach (var key in rock.keys[level])
         {
             var (at, tris, faces) = CliffPiece.Skin(rock.of, key, out int raw);
@@ -99,7 +101,7 @@ public static class Program
             foreach (var p in at)
                 foreach (float v in new[] { p.x, p.y, p.z }) print = (print ^ (uint)BitConverter.SingleToInt32Bits(v)) * 1099511628211;
         }
-        (rock.least[level], rock.print[level], rock.triangles[level]) = (Math.Min(rock.least[level], Environment.TickCount64 - began), print, triangles);
+        (rock.least[level], rock.print[level], rock.triangles[level]) = (Math.Min(rock.least[level], 1000.0 * (Spent() - began)), print, triangles);
     }
 
 }

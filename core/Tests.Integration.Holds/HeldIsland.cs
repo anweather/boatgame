@@ -5,17 +5,13 @@ using UnityEngine;
 
 public static class HeldIsland
 {
-    public static float lookedAgain;
-
     public static RaisedIsland Raised(IslandPlan plan, int world)
     {
         var island = new RaisedIsland(plan, world);
         IslandPlan.MakingBegins();
         try { RaisingStep.MakeAll(island, () => 0.0); }
         finally { IslandPlan.MakingEnds(); }
-        long began = System.Environment.TickCount64;
         (island.Of<BrokenCliffsStep.Made>().rock as ILooksAgain)?.LookAgain();
-        lookedAgain = (System.Environment.TickCount64 - began) / 1000f;
         MadeWhole.Fill(island);
         return island;
     }

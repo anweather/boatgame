@@ -29,8 +29,7 @@ public static class Program
 
     static void Ask(string place, float cell)
     {
-        HeldIsland.lookedAgain = 0f;
-        try { Console.WriteLine(HeldAsked.Said(HeldThree.All.Contains(place) ? new HeldWide(HeldThree.Laid(place, cell), cell) : HeldAsked.Of(place, cell)) + (HeldIsland.lookedAgain > 0f ? $"\n  the second look took {HeldIsland.lookedAgain:0.0} s" : "")); }
+        try { Console.WriteLine(HeldAsked.Said(HeldThree.All.Contains(place) ? new HeldWide(HeldThree.Laid(place, cell), cell) : HeldAsked.Of(place, cell))); }
         catch (Exception e) { Console.WriteLine($"{place}: not laid, {e.Message}"); }
     }
 

@@ -71,7 +71,7 @@ public sealed class SplitRock
     public Vector3 Great { get; }
     public Vector3 Lesser { get; }
 
-    void Fill(MassesKept.Square into, int k, int i0, int j0, Vector3 size, int salt, bool strict)
+    void Fill(MassesKept.Square into, int k, int i0, int j0, int salt, bool strict)
     {
         (into.k, into.i, into.j, into.known) = (k, i0, j0, true);
         for (int c = 0; c < 4; c++)
@@ -154,7 +154,7 @@ public sealed class SplitRock
             Floors(v - 0.5f, rises.z);
             int i0 = Mathf.FloorToInt(u - 0.5f), j0 = Mathf.FloorToInt(v - 0.5f);
             var square = kept.squares[(k & 1) * 4 + (i0 & 1) * 2 + (j0 & 1)];
-            if (!square.known || square.k != k || square.i != i0 || square.j != j0) Fill(square, k, i0, j0, size, salt, strict);
+            if (!square.known || square.k != k || square.i != i0 || square.j != j0) Fill(square, k, i0, j0, salt, strict);
             for (int c = 0; c < 4; c++, many++)
             {
                 var at = square.at[c];
@@ -172,6 +172,16 @@ public sealed class SplitRock
         }
         ref var run = ref kept.run;
         (run.from, run.to, run.low) = (y - Mathf.Max(0f, down - Sure), y + Mathf.Max(0f, on - Sure), low);
+        Found(kept, best, next, u0, v0);
+        if (run.square.faced[run.pick]) return;
+        Faces(ref run.square.of[run.pick], (run.best.x - run.bestU) * size.x, (run.best.z - run.bestV) * size.z, great);
+        run.square.faced[run.pick] = true;
+    }
+
+    static void Found(MassesKept.Level kept, int best, int next, float u0, float v0)
+    {
+        ref var run = ref kept.run;
+        int low = run.low;
         MassesKept.Square Of(int c, out int pick, out float rowU, out float rowV)
         {
             int k = low + (c >> 2);
@@ -183,9 +193,6 @@ public sealed class SplitRock
         (run.next, run.nextStrong) = (second.at[other], second.strong[other]);
         run.square = Of(best, out run.pick, out run.bestU, out run.bestV);
         (run.best, run.bestStrong) = (run.square.at[run.pick], run.square.strong[run.pick]);
-        if (run.square.faced[run.pick]) return;
-        Faces(ref run.square.of[run.pick], (run.best.x - run.bestU) * size.x, (run.best.z - run.bestV) * size.z, great);
-        run.square.faced[run.pick] = true;
     }
 
     public RockSplit At(float x, float y, float z, MassesKept kept)

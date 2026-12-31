@@ -350,7 +350,7 @@ public sealed class RockMassesTests
         {
             float cell = CliffKey.CellOf(level), size = BrokenSkin.Size(cell);
             var open = new CliffOpen(cliffs);
-            return BrokenSkin.Chunks(cliffs, cell).Where(c => Mathf.Abs((c.x + 0.5f) * size - foot.x) < within && Mathf.Abs((c.z + 0.5f) * size - foot.z) < within).Sum(c => (long)CliffPiece.Made(cliffs, open, new CliffKey(level, c.x, c.y, c.z)).rock.tris.Length / 3);
+            return BrokenSkin.Chunks(cliffs, cell).Where(c => Mathf.Abs((c.x + 0.5f) * size - foot.x) < within && Mathf.Abs((c.z + 0.5f) * size - foot.z) < within).Sum(c => (long)CliffPiece.Made(cliffs, open, new CliffKey(level, c.x, c.y, c.z)).Triangles);
         }
         Assert.Multiple(() =>
         {

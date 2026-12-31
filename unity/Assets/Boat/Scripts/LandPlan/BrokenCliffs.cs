@@ -899,16 +899,16 @@ public sealed partial class BrokenCliffs
         {
             var before = (float[])tops.Clone();
             for (int j = 1; j < n - 1; j++)
-                for (int i = 1; i < n - 1; i++)
-                {
-                    int k = j * n + i;
-                    if (before[k] <= 0f) continue;
-                    float beside = -before[k];
-                    for (int c = 0; c < 9; c++) beside += before[k + (c / 3 - 1) * n + c % 3 - 1];
-                    tops[k] = Mathf.Min(before[k], 0.5f * beside);
-                }
+                for (int i = 1; i < n - 1; i++) tops[j * n + i] = Mathf.Min(before[j * n + i], Mathf.Max(0f, 0.5f * SumBeside(before, j * n + i)));
         }
         return tops;
+    }
+
+    float SumBeside(float[] of, int k)
+    {
+        float sum = -of[k];
+        for (int c = 0; c < 9; c++) sum += of[k + (c / 3 - 1) * n + c % 3 - 1];
+        return sum;
     }
 
     public bool OnTheBrow(float x, float z) => brow != null && Read(brow, x, z) < BrowBare + BrowWanders * Noise(x / 11f, z / 11f, 15);
@@ -1712,6 +1712,8 @@ public sealed partial class BrokenCliffs
         return side;
     }
 
+    bool FirmAt(float x, float up, float z, float ground, in KeptHere spares, Seen seen) => spares.Any && spares.Firm(ground, up) && (layers?.masses is not { } masses || spares.Firm(ground, up, up + masses.MiddleOver(x, up, z, seen.Masses)));
+
     public bool Rocky(int x, int y, int z, float ground, float heaped, Seen seen)
     {
         float up = y / (float)Unit, fx = x / (float)Unit, fz = z / (float)Unit;
@@ -1729,7 +1731,7 @@ public sealed partial class BrokenCliffs
         if (rims >= RimWhole || seen.DeepAt(this, x, y, z, out _) >= (int)((CutsTo + Gully + 0.5f) * Unit)) return true;
         ref readonly var spares = ref seen.SparesAt(this, fx, fz);
         if (layers.masses is not { } masses) return At(x, y, z, ground, heaped, spares, seen, out _) != RockSide.Air;
-        if (spares.Any && spares.Firm(ground, up) && spares.Firm(ground, up, up + masses.MiddleOver(fx, up, fz, seen.Masses))) return true;
+        if (FirmAt(fx, up, fz, ground, spares, seen)) return true;
         ref var split = ref seen.Masses.here;
         masses.At(fx, up, fz, seen.Masses, ref split);
         return Fronting(split, fx, up, fz, ground, spares, seen) + rims * (CutsTo + Gully) >= 0f;
@@ -1785,11 +1787,7 @@ public sealed partial class BrokenCliffs
         }
         int deep = seen.DeepAt(this, x, y, z, out int calm);
         if (deep >= (int)((CutsTo + Gully + 0.5f) * Unit)) return place.side = RockSide.Ground;
-        if (layers?.masses is { } masses)
-        {
-            if (spares.Any && spares.Firm(ground, up) && spares.Firm(ground, up, up + masses.MiddleOver(x / (float)Unit, up, z / (float)Unit, seen.Masses))) return place.side = RockSide.Ground;
-        }
-        else if (spares.Firm(ground, up)) return place.side = RockSide.Ground;
+        if (FirmAt(x / (float)Unit, up, z / (float)Unit, ground, spares, seen)) return place.side = RockSide.Ground;
         if (layers != null) return place.side = Laid(ref place, x, y, z, ground, spares, seen) + rims * (CutsTo + Gully) >= 0f ? RockSide.Wall : RockSide.Air;
         float holds = spares.Holds(up, out float steadies);
         float tops = seen.CrestAt(this, x, z), crested = Mathf.Min(1f, tops), spire = Mathf.Max(0f, tops - 1f), sea = (y / (float)Unit - NotchAt) / NotchTall;
