@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T17:18:54-07:00",
+ "at": "2026-12-30T17:55:45-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -76,13 +76,31 @@
   "open": 59,
   "all": 294
  },
- "workers": 13,
+ "workers": 12,
  "ask": {
   "title": "Run the phone speed test",
   "line": "One minute",
   "url": "https://claude.ai/artifact/Yazb43PXK8rWGovhL2SDCJ"
  },
  "log": [
+  {
+   "title": "Passengers get ashore",
+   "line": "In a later build",
+   "at": "2026-12-30T17:41:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/somebody-comes-along-third/docs/work/reviews/somebody-comes-along-third"
+  },
+  {
+   "title": "Web game, start to end",
+   "line": "I try it next",
+   "at": "2026-12-30T17:34:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/stack/web-game/docs/work/reviews/web-game/whole"
+  },
+  {
+   "title": "The sea costs less",
+   "line": "Looks the same",
+   "at": "2026-12-30T17:27:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/perf/the-sea/docs/research/speed/the-sea"
+  },
   {
    "title": "City streets lie smooth",
    "line": "In a later build",
@@ -136,24 +154,6 @@
    "line": "In a later build",
    "at": "2026-12-30T13:54:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/perf/people-draws/docs/research/speed/people-draws"
-  },
-  {
-   "title": "Fewer places to get stuck",
-   "line": "In a later build",
-   "at": "2026-12-30T13:53:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/bugfix/no-place-holds/docs/work/reviews/no-place-holds"
-  },
-  {
-   "title": "Grass at a quarter the cost",
-   "line": "Looks the same",
-   "at": "2026-12-30T13:22:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/perf/grass/docs/research/speed/grass"
-  },
-  {
-   "title": "Home's shadows far lighter",
-   "line": "Looks the same",
-   "at": "2026-12-30T13:21:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/perf/home-and-bay/docs/research/speed/home-and-bay"
   }
  ]
 }
