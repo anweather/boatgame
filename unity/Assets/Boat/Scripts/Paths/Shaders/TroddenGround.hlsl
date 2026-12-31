@@ -17,19 +17,26 @@ struct TroddenHere
     float pool;
 };
 
-float TroddenHash(float2 p)
+float TroddenHashWithin(float2 p)
 {
-    p = p - 512.0 * floor(p / 512.0);
     float3 h = frac(p.xyx * 0.1031);
     h += dot(h, h.yzx + 33.33);
     return frac((h.x + h.y) * h.z);
+}
+
+float TroddenHash(float2 p)
+{
+    return TroddenHashWithin(p - 512.0 * floor(p / 512.0));
 }
 
 float3 TroddenNoise(float2 p)
 {
     float2 i = floor(p), f = frac(p);
     float2 u = f * f * (3.0 - 2.0 * f), du = 6.0 * f * (1.0 - f);
-    float a = TroddenHash(i), b = TroddenHash(i + float2(1, 0)), c = TroddenHash(i + float2(0, 1)), d = TroddenHash(i + float2(1, 1));
+    i = i - 512.0 * floor(i / 512.0);
+    float2 j = i + 1.0;
+    j = j - 512.0 * step(512.0, j);
+    float a = TroddenHashWithin(i), b = TroddenHashWithin(float2(j.x, i.y)), c = TroddenHashWithin(float2(i.x, j.y)), d = TroddenHashWithin(j);
     return float3(lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y), du * (float2(b - a, c - a) + (a - b - c + d) * u.yx));
 }
 
@@ -47,27 +54,37 @@ float4 TroddenPebbles(float2 q, float size, float salt, float share, float pixel
 {
     float2 p = TroddenTurned(q, float2(0.8, 0.6)) / size + salt, cell = floor(p);
     float roll = TroddenHash(cell + 3.7);
-    tint = TroddenHash(cell + 9.1);
-    float big = 0.17 + 0.27 * tint * tint;
-    float2 off = frac(p) - 0.5 - (float2(TroddenHash(cell + 1.3), TroddenHash(cell + 5.9)) - 0.5) * (1.0 - 2.0 * big);
-    float2 way = normalize(float2(TroddenHash(cell + 2.1), TroddenHash(cell + 7.7)) - 0.5 + 1e-3);
-    float2 on = TroddenTurned(off, way) * float2(1.0, 1.25 + 0.6 * TroddenHash(cell + 6.6)) / big;
-    float around = atan2(on.y, on.x), r = length(on) * (1.0 + 0.12 * sin(around * 3.0 + 6.0 * tint) + 0.07 * sin(around * 5.0 + 9.0 * roll));
-    float soft = max(pixel / (size * big), 0.06), seen = TroddenSeen(size * big * 2.0, pixel) * step(roll, share);
-    float cover = (1.0 - smoothstep(1.0 - soft, 1.0 + soft, r)) * seen, shade = (1.0 - smoothstep(0.9, 1.55, r)) * seen;
-    return float4(cover, shade, TroddenTurned(off / big * min(r, 1.0) * cover, float2(0.8, -0.6)));
+    float4 pebble = 0.0;
+    tint = 0.0;
+    [branch] if (roll <= share && pixel < 0.704 * size)
+    {
+        tint = TroddenHash(cell + 9.1);
+        float big = 0.17 + 0.27 * tint * tint;
+        float2 off = frac(p) - 0.5 - (float2(TroddenHash(cell + 1.3), TroddenHash(cell + 5.9)) - 0.5) * (1.0 - 2.0 * big);
+        float2 way = normalize(float2(TroddenHash(cell + 2.1), TroddenHash(cell + 7.7)) - 0.5 + 1e-3);
+        float2 on = TroddenTurned(off, way) * float2(1.0, 1.25 + 0.6 * TroddenHash(cell + 6.6)) / big;
+        float around = atan2(on.y, on.x), r = length(on) * (1.0 + 0.12 * sin(around * 3.0 + 6.0 * tint) + 0.07 * sin(around * 5.0 + 9.0 * roll));
+        float soft = max(pixel / (size * big), 0.06), seen = TroddenSeen(size * big * 2.0, pixel);
+        float cover = (1.0 - smoothstep(1.0 - soft, 1.0 + soft, r)) * seen, shade = (1.0 - smoothstep(0.9, 1.55, r)) * seen;
+        pebble = float4(cover, shade, TroddenTurned(off / big * min(r, 1.0) * cover, float2(0.8, -0.6)));
+    }
+    return pebble;
 }
 
 float TroddenStrand(float2 q, float size, float thin, float salt, float share, float pixel, out float kind)
 {
     float2 p = TroddenTurned(q, float2(0.6, 0.8)) / size + salt, cell = floor(p);
     kind = TroddenHash(cell + 4.4);
-    float turn = 6.2832 * TroddenHash(cell + 8.2), lng = 0.18 + 0.27 * TroddenHash(cell + 1.9);
-    float2 way = float2(cos(turn), sin(turn)), off = frac(p) - 0.5;
-    float along = dot(off, way), across = dot(off, float2(-way.y, way.x)) + 0.5 * along * along * (kind - 0.5);
-    float wide = thin / size, soft = max(pixel / size, 0.25 * wide);
-    float body = (1.0 - smoothstep(wide * 0.5, wide * 0.5 + soft, abs(across))) * (1.0 - smoothstep(lng - soft, lng + soft, abs(along)));
-    return body * step(TroddenHash(cell + 6.1), share) * TroddenSeen(size * 0.5, pixel);
+    float seen = TroddenSeen(size * 0.5, pixel), strand = 0.0;
+    [branch] if (seen > 0.0 && TroddenHash(cell + 6.1) <= share)
+    {
+        float turn = 6.2832 * TroddenHash(cell + 8.2), lng = 0.18 + 0.27 * TroddenHash(cell + 1.9);
+        float2 way = float2(cos(turn), sin(turn)), off = frac(p) - 0.5;
+        float along = dot(off, way), across = dot(off, float2(-way.y, way.x)) + 0.5 * along * along * (kind - 0.5);
+        float wide = thin / size, soft = max(pixel / size, 0.25 * wide);
+        strand = (1.0 - smoothstep(wide * 0.5, wide * 0.5 + soft, abs(across))) * (1.0 - smoothstep(lng - soft, lng + soft, abs(along))) * seen;
+    }
+    return strand;
 }
 
 float TroddenCracks(float2 q, float pixel)
