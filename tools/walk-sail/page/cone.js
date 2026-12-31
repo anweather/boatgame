@@ -10,7 +10,7 @@ import { Vaults } from './vaultlamps.js';
 import { Who } from './friends.js';
 
 export const Walls = [[446.6, 258, 453.4, 302], [400, 300.4, 500, 306]], Pipes = [456.4, 303.6], Mouth = [457.7, 305.1], Line = [[440.6, 305.4], [446, 305.4]], Heap = [452.5, 284], Stand = [447.6, 266], Most = 10;
-const Pipe = 1, Glass = 2, Lamp = 3, Stone = 4, Hook = [443.3, 304.6], Fountain = [[444.9, 321.2], [445.2, 317.6]], Shows = 46, Near = 13, Walks = 28, Cheers = 7, Pumped = 9, Aboard = 4.6, Stones = 6, Follows = 3.2, Leaves = 5, Turns = [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6, 2.2, -2.2, 3.1], Lasts = 150, Seen = 80, Lies = 8, Beckons = 24, Shop = 6.5, Root = 300.5;
+const Pipe = 1, Glass = 2, Lamp = 3, Stone = 4, Hook = [443.3, 304.6], Fountain = [[444.9, 321.2], [445.2, 317.6]], Shows = 46, Near = 13, Walks = 28, Cheers = 7, Pumped = 9, Aboard = 4.6, Stones = 6, Follows = 3.2, Leaves = 5, Turns = [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6, 2.2, -2.2, 3.1], Lasts = 150, Seen = 80, Lies = 8, Sees = 3, Beckons = 24, Shop = 6.5, Root = 300.5;
 const Lava = [0.075, 0.062, 0.058], Pale = [0.4, 0.37, 0.33], Wood = [0.26, 0.16, 0.09], Rope = [0.42, 0.33, 0.2], Iron = [0.1, 0.1, 0.11], Skin = [0.3, 0.17, 0.09], Hot = [1, 0.36, 0.07], Ruby = [0.75, 0.06, 0.03], Pumice = [0.52, 0.49, 0.45], Amber = [2.2, 1.15, 0.38];
 const ClimbsFrom = 1.4, Low = 0.8, MoleHigh = 1.5, Round = 1.7, ClimbsFor = 0.9;
 const Still = { axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
@@ -148,7 +148,8 @@ export class Furnace extends LongMast {
 
   goes(dt) {
     const { voyage: v } = this;
-    if (this.cheer > Cheers - 4) this.looksAt(dt, Hook, 2.6);
+    if (this.sees > 0 && v.pose && !v.on) this.sees -= dt, this.looksAt(dt * 1.5, [v.pose.at[0], v.pose.at[2]], 2);
+    else if (this.cheer > Cheers - 4) this.looksAt(dt, Hook, 2.6);
     else if (this.follows?.for > 0) {
       this.follows.for -= dt;
       const [x, y, z] = this.stoneAt(this.follows.stone);
@@ -201,7 +202,7 @@ export class Furnace extends LongMast {
 
   near({ at, does }) {
     if (does === 'throws') return true;
-    if (does === 'hangsAboard' || does === 'boards') return far(this.at, at) < Aboard;
+    if (does === 'hangsAboard' || does === 'boards') return far(this.at, at) < Aboard || (this.walking > 0 && this.stuck > 0.3 && far(this.at, at) < Lies);
     return does === 'blown' ? SmallFurnace$.Blows(xy(this.at), xy(at)) : SmallFurnace$.Reaches(xy(this.at), xy(at));
   }
 
@@ -319,6 +320,7 @@ export class Furnace extends LongMast {
     this.sets({ has: 0 });
     v.morning?.noise('goes in');
     v.says('It goes home with you.', 5, 'glass aboard');
+    this.sees = Sees;
     return true;
   }
 
@@ -326,6 +328,8 @@ export class Furnace extends LongMast {
     this.red.add(this.voyage.raft);
     this.sets({ has: 0 });
     this.voyage.morning?.noise('goes in');
+    this.voyage.says('It burns at your mast.', 5, 'lamp aboard');
+    this.sees = Sees;
     return true;
   }
 

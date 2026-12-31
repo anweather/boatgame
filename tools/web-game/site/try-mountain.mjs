@@ -169,6 +169,19 @@ async function small() {
   const in_ = await ann.evaluate(() => window.walk.voyage.shoreAt);
   if (in_) await ann.touchscreen.tap(...in_);
   holds('one touch on it brings her in and oneself ashore', await until(ann, () => !window.walk.voyage.on && window.walk.body.stands && window.walk.body.at[1] > 1.2, null, 30000), JSON.stringify((await facts(ann)).at));
+  await aboard(ann, 0.3);
+  await until(ann, () => window.walk.voyage.on === 'raft' && !window.walk.voyage.climb, null, 5000);
+  await ann.evaluate(() => {
+    const { voyage: v } = window.walk;
+    if (!v.works) v.uses(true);
+    v.ways.wish.goes = null;
+    v.worker.postMessage({ castOff: true, puts: [...v.frame.world(437, 270), 165] });
+    v.offAt = -99;
+    v.sailedIn = true;
+    v.comesIn();
+    v.ways.wish.goes = null;
+  });
+  holds('from beside the mole a line brings her in', await until(ann, () => !window.walk.voyage.on && window.walk.body.stands && window.walk.body.at[1] > 1.2, null, 40000), JSON.stringify((await facts(ann)).at));
   await until(ann, () => window.walk.voyage.thing && window.walk.life, null, 20000);
   await stands(ann, 451.6, 282.4, 452.5, 284);
   await wait(800);
@@ -284,13 +297,13 @@ async function home() {
   await until(ben, () => window.walk.voyage.crew.captain !== window.walk.voyage.me, null, 8000);
   await steers(ann, 0.01, Hill);
   await there(ann, ben);
-  await lets(ann);
-  await wait(500);
   await ann.evaluate(() => {
     const { voyage: v } = window.walk, { dockHead: h, seaWay: s } = v.crossing.home;
     v.worker.postMessage({ puts: [h[0] + s[0] * 3.4, h[1] + s[1] * 3.4, 81] });
   });
-  await wait(700);
+  await until(ben, () => window.walk.voyage.dockFar < 12, null, 8000);
+  await lets(ann);
+  await wait(500);
   const [x, z] = await ann.evaluate(() => window.walk.voyage.frame.here(...window.walk.voyage.crossing.home.dockHead));
   await stands(ann, x - 1, z, x - 9, z - 1);
   holds('at home it is in the hand of whoever steps off', await until(ann, () => window.walk.voyage.ways.home?.has, null, 8000), JSON.stringify(await line(ann)));
