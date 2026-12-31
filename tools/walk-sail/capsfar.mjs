@@ -2,12 +2,12 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { opened, unzipped } from '../walk-page/page/town.js';
+import { atOnce, opened, unzipped } from '../walk-page/page/town.js';
 
 const here = dirname(fileURLToPath(import.meta.url)), out = join(here, 'out'), place = JSON.parse(readFileSync(join(out, 'places.json'), 'utf8')).places.find((p) => p.key === 'cap-landing'), wide = Number(process.argv[2] ?? 4), Grain = 0.02, Crowd = 34;
 const { isleOf } = await import('./out/farisle.js'), read = (n, stem = '') => Array.from({ length: n }, (_, i) => JSON.parse(readFileSync(join(out, place.key, `${stem}${i}.json`), 'utf8'))), town = await opened(read(place.parts)), same = { here: (...v) => v, world: (...v) => v };
 town.more(await unzipped(read(place.later, 'later-')));
-const { at, tint } = isleOf(town, same, same, 8), sums = new Map(), own = [], faces = new Map();
+const { at, tint } = atOnce(isleOf(town, same, same, 8)), sums = new Map(), own = [], faces = new Map();
 for (let i = 0; i < at.length / 3; i++) {
   const p = at.subarray(i * 3, i * 3 + 3), key = `${Math.round(p[0] / wide)},${Math.round(p[1] / (wide * 0.75))},${Math.round(p[2] / wide)}`, s = sums.get(key) ?? sums.set(key, { n: 0, at: [0, 0, 0], tint: [0, 0, 0], i: sums.size }).get(key);
   s.n++;

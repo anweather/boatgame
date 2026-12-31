@@ -58,8 +58,8 @@ uniform vec4 wakeIn;
 uniform vec4 squallAt, squallWay;
 float squalled(vec2 p) {
   vec2 d = p - squallAt.xy;
-  float across = d.x * squallWay.y - d.y * squallWay.x, up_ = -dot(d, squallWay.xy) - squallAt.z + 5.0 * sin(across * 0.071) + 2.5 * sin(across * 0.23 + 1.3);
-  return smoothstep(0.0, 9.0, up_) * (1.0 - smoothstep(squallWay.w - 14.0, squallWay.w, up_)) * (1.0 - smoothstep(squallWay.z * 0.55, squallWay.z, abs(across))) * squallAt.w;
+  float across = d.x * squallWay.y - d.y * squallWay.x, up_ = -dot(d, squallWay.xy) - squallAt.z + 5.0 * sin(across * 0.071) + 2.5 * sin(across * 0.23 + 1.3) + 16.0 * (noise(p * 0.11) - 0.5);
+  return smoothstep(-4.0, 15.0, up_) * (1.0 - smoothstep(squallWay.w - 26.0, squallWay.w, up_)) * (1.0 - smoothstep(squallWay.z * 0.35, squallWay.z, abs(across))) * min(squallAt.w, 1.0);
 }
 #endif
 in vec3 at;
@@ -103,7 +103,7 @@ void main() {
   body += shallow * sunLight * through * 0.16;
   vec3 c = mix(body, mirrored, fresnel);
 #ifdef SQUALL
-  c *= 1.0 - 0.52 * dark;
+  c *= 1.0 - 0.56 * dark * (0.75 + 0.5 * streaks);
 #endif
   float glint = max(dot(normalize(vec3(flipped.x, max(flipped.y, 0.02), flipped.z)), sunWay), 0.0), tight = mix(900.0, 90.0, clamp(rough * 4.0, 0.0, 1.0));
   c += sunLight * (0.16 + 0.12 * tight / 300.0) * pow(glint, tight) * (0.6 + 0.8 * noise(wet * 2.7 + clock * 0.8));
@@ -123,7 +123,8 @@ void main() {
   float shore = smoothstep(0.45, 0.05, deep) * (0.35 + 0.65 * sin(clock * 0.7 + 3.0 * noise(wet * 0.2)));
   white = max(white, shore * smoothstep(0.45, 0.7, lace + 0.1));
 #ifdef SQUALL
-  if (dark > 0.0) white = max(white, dark * smoothstep(0.56, 0.72, fbm(vec2(dot(wet, vec2(-wind.y, wind.x)) * 0.5, dot(wet, wind) * 1.4 - clock * 1.6))));
+  float soft_ = clamp((far - 12.0) / 70.0, 0.0, 1.0);
+  if (dark > 0.0) white = max(white, dark * mix(1.0, 0.3, soft_) * smoothstep(0.56 - 0.16 * soft_, 0.72 + 0.22 * soft_, fbm(vec2(dot(wet, vec2(-wind.y, wind.x)) * 0.5, dot(wet, wind) * 1.4 - clock * 1.6))));
 #endif
   vec3 foam = vec3(0.84, 0.89, 0.9) * (skyLight(vec3(0.0, 1.0, 0.0)) + sunLight * (0.2 + 0.5 * clamp(sunWay.y, 0.0, 1.0)));
   c = mix(c, foam, clamp(white, 0.0, 1.0) * 0.85);

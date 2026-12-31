@@ -1,6 +1,6 @@
 // The body that walks: a person 0.3 m wide and 1.7 m tall against the triangles that are drawn and the ground under them. It steps up what is no higher than a knee, stops at the edge of a drop taller than itself unless it jumps, is held off by anything between knee and crown, falls where nothing holds it, swims, climbs out on to a low edge, and is set back on the last ground it stood on if it ever drops out of the world. No drawing here, so that its tests can walk it.
 import { BodyState$, ClimbLine$, LadderWalk$, OneBody$, KnockedDown$, OwnDeck$, OwnDive$, OwnFall$, OwnHang$, OwnRest$, OwnSwim$, OwnWalk$, OwnWalk_Seen$, Rest$, SailorSums$, TownStride$, Vector2$ } from './rules.js';
-import { Stride, Unit } from './town.js';
+import { atOnce } from './town.js';
 import { at3 } from './words.js';
 
 export const Wide = 0.3, Tall = 1.7, Eye = 1.6, Knee = 0.46, SwimFigure = 0.19;
@@ -21,32 +21,24 @@ export class Solid {
   }
 
   put(cell, laid) {
+    atOnce(this.putting(cell, laid));
+  }
+
+  *putting(cell, laid) {
     if (cell.solid) return;
-    if (cell.rock) return this.binned(cell, this.town.gorge.triangles(cell));
-    if (cell.flora) return this.binned(cell, this.town.flora.triangles(cell));
-    const at = [];
-    for (const l of laid) {
-      const n = l.corners, u = new Uint16Array(l.bytes.buffer, l.bytes.byteOffset, (n * Stride) / 2), t = l.tri, [x, y, z] = l.from, v = new Float32Array(t.length * 3);
-      for (let i = 0; i < t.length; i++) {
-        const s = (t[i] * Stride) / 2;
-        v[i * 3] = x + u[s] * Unit;
-        v[i * 3 + 1] = y + u[s + 1] * Unit;
-        v[i * 3 + 2] = z + u[s + 2] * Unit;
-      }
-      at.push(v);
-    }
-    const all = new Float32Array(at.reduce((n, v) => n + v.length, 0));
-    let o = 0;
-    for (const v of at) {
-      all.set(v, o);
-      o += v.length;
-    }
-    this.binned(cell, all);
+    if (cell.rock) return yield* this.binning(cell, this.town.gorge.triangles(cell));
+    if (cell.flora) return yield* this.binning(cell, this.town.flora.triangles(cell));
+    yield* this.binning(cell, laid);
   }
 
   binned(cell, all) {
+    atOnce(this.binning(cell, all));
+  }
+
+  *binning(cell, all) {
     const count = all.length, bins = new Map();
     for (let t = 0; t < count; t += 9) {
+      if (!((t / 9) & 511)) yield;
       if (thin(all, t)) continue;
       const x0 = Math.floor(Math.min(all[t], all[t + 3], all[t + 6]) / Bin), x1 = Math.floor(Math.max(all[t], all[t + 3], all[t + 6]) / Bin), z0 = Math.floor(Math.min(all[t + 2], all[t + 5], all[t + 8]) / Bin), z1 = Math.floor(Math.max(all[t + 2], all[t + 5], all[t + 8]) / Bin);
       for (let i = x0; i <= x1; i++)

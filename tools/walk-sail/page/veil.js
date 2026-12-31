@@ -3,7 +3,7 @@ import { again, linked, program, told } from './gl.js';
 import { shared } from './shaders.js';
 
 const Wide = 300, High = 80, Gone = 45, Whole = 130;
-const curtain = {
+export const curtain = {
   vert: `
 uniform mat4 seen;
 uniform vec3 middle_, along_;

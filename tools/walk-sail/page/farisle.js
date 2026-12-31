@@ -6,7 +6,7 @@ import { Stride, Unit } from './town.js';
 
 const Under = -0.7;
 
-export function isleOf(town, from, to, every) {
+export function* isleOf(town, from, to, every) {
   const at = [], tint = [], g = town.grids[1], put = (x, y, z, c) => {
     const [a, b] = to.here(...from.world(x, z));
     at.push(a, y, b);
@@ -16,14 +16,17 @@ export function isleOf(town, from, to, every) {
     const k = Math.min(g.deep - 1, j) * g.wide + Math.min(g.wide - 1, i);
     return [g.x + Math.min(g.wide - 1, i) * g.step, g.heights[k], g.z + Math.min(g.deep - 1, j) * g.step, [g.colours[k * 4], g.colours[k * 4 + 1], g.colours[k * 4 + 2]]];
   };
-  for (let j = 0; j < g.deep - 1; j += every)
+  for (let j = 0; j < g.deep - 1; j += every) {
+    yield;
     for (let i = 0; i < g.wide - 1; i += every) {
       const q = [corner(i, j), corner(i + every, j), corner(i + every, j + every), corner(i, j + every)];
       if (Math.max(...q.map((p) => p[1])) < Under) continue;
       for (const k of [0, 3, 2, 0, 2, 1]) put(...q[k]);
     }
+  }
   for (const w of town.wide) {
-    const { bytes, tri, from: o } = town.lay(w, 2), u = new Uint16Array(bytes.buffer ?? bytes, bytes.byteOffset ?? 0);
+    yield;
+    const { bytes, tri, from: o } = yield* town.laying(w, 2), u = new Uint16Array(bytes.buffer ?? bytes, bytes.byteOffset ?? 0);
     for (const corner of tri) {
       const t = (corner * Stride) / 2;
       const look = town.facts.looks[u[t + 3]] ?? [0.2, 0.2, 0.2];

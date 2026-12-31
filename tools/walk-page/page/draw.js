@@ -20,13 +20,13 @@ import { Peak } from './peak.js';
 import * as shaders from './shaders.js';
 import { airBox, hourAt, linear, rekindled, roomsOf, halved } from './light.js';
 import { kindledIn } from './evening.js';
-import { Stride } from './town.js';
+import { Stride, atOnce } from './town.js';
 
 const Masonry = /^kit\.(rubble|pumicewarm|cob|dulled|smoked|ashstone)$/;
 const PhoneMost = [245e3, 92], PaintsIn = 0.7;
 const Lighter = { allMost: 1, nearMost: 1, plainMost: 1, folkMost: 1, folkTo: 1, grass: 1 };
 const Eased = { allMost: [70e3, 130e3], nearMost: [30e3, 56e3], plainMost: [26e3, 40e3], folkMost: [3, 5], folkTo: [50, 80], grass: [0.2, 0.45], floraMost: [6e4, 112e3], sea: [0, 1], near: [512, 1024] };
-const Comes = 0.05;
+const Comes = 0.05, Treads = 9;
 const NearHalf = 34, FolkHalf = 20;
 const away = (cell, eye) => (cell.moves ? 0 : 1) * Math.hypot(...[0, 1, 2].map((c) => Math.max(cell.lo[c] - eye[c], 0, eye[c] - cell.hi[c])));
 
@@ -88,7 +88,7 @@ export class Drawn {
     this.smokeWay = way;
     if (crowd) this.peopled(crowd.folk);
     this.paintedFrom(place).catch((e) => console.error(e));
-    if (eye) this.fill(eye, 1500, { put() {} });
+    if (eye) this.fill(eye, 1500, { *putting() {} });
   }
 
   eases() {
@@ -125,7 +125,7 @@ export class Drawn {
   peopled(folk) {
     if (this.crowd?.folk === folk) return;
     this.crowd?.gone();
-    this.crowd = new Crowd(this.gl, folk, this.crowd?.programs);
+    this.crowd = Object.assign(new Crowd(this.gl, folk, this.crowd?.programs), { eases: this.small });
   }
 
   take(town, place = '') {
@@ -136,10 +136,11 @@ export class Drawn {
     this.paintedAt = null;
     for (const n of this.names) if (!this.programs[n].at) this.programs[n] = linked(gl, this.programs[n]);
     this.leave();
+    this.half = null;
     this.town = town;
     this.own = [];
     const painted = [...f.looks, [0.42, 0.075, 0.03, 0.45, 0, 0], [0.7, 0.42, 0.12, 0.4, 0, 0], [0.01, 0.01, 0.01, 0.6, 0, 0]], Wide = f.paint ? 5 : 3, each = Wide * 4, data = new Float32Array(painted.length * each);
-    painted.forEach((l, i) => data.set([l[0], l[1], l[2], l[3], l[4], l[5], 0, 0, ...(f.nightly?.[i] ?? l.slice(0, 3)), f.aloft && f.lookNames[i] === 'kit.cliffbare' ? 2 : /^(rock|stone)/.test(f.lookNames[i] ?? '') || (f.aloft && Masonry.test(f.lookNames[i] ?? '')) || (f.grains && new RegExp(`^(${f.grains})$`).test(f.lookNames[i] ?? '')) ? 1 : 0], i * each));
+    painted.forEach((l, i) => data.set([l[0], l[1], l[2], l[3], l[4], /flame(low|high)$/.test(f.lookNames[i] ?? '') ? 2 : l[5], 0, 0, ...(f.nightly?.[i] ?? l.slice(0, 3)), f.aloft && f.lookNames[i] === 'kit.cliffbare' ? 2 : /^(rock|stone)/.test(f.lookNames[i] ?? '') || (f.aloft && Masonry.test(f.lookNames[i] ?? '')) || (f.grains && new RegExp(`^(${f.grains})$`).test(f.lookNames[i] ?? '')) ? 1 : 0], i * each));
     for (const { look, painting, much = 0 } of f.paint?.looks ?? []) {
       const { x, y, wide, deep, mean } = f.paint.paintings[painting], own = painted[look];
       data.set([x / f.paint.wide, y / f.paint.deep, wide / f.paint.wide, deep / f.paint.deep, ...mean.map((m, c) => own[c] / Math.max(m, 1e-4)), much], look * each + 12);
@@ -497,9 +498,12 @@ export class Drawn {
     this.counted.draws++;
   }
 
-  laid(cell, level) {
+  *lays(cell, level) {
     cell.made ??= [];
-    return (cell.made[level] ??= this.mesh(this.town.lay(cell, level, false, !level && !this.small)));
+    if (cell.made[level]) return;
+    const laid = yield* this.town.laying(cell, level, false, !level && !this.small);
+    cell.made[level] = this.mesh(laid);
+    if (!level) this.nearWas = null;
   }
 
   fill(eye, ms, solid) {
@@ -508,7 +512,7 @@ export class Drawn {
     this.picks(eye);
     for (const c of this.town.cells) {
       const far = away(c, eye), near = c.near ? 1e9 : -100, plain = c.plain ? 1e9 : this.small ? -100 : this.plainOf(c);
-      if (far < 4 && !c.hour && !c.solid) waits.push([far, c, -1]);
+      if (far < Treads && !c.hour && !c.solid) waits.push([far - Treads, c, -1]);
       if (far < plain + 30 && !c.made?.[1]) waits.push([far + 60, c, 1]);
       else if (far > plain + 90 && c.made?.[1]) {
         this.drop(c.made[1]);
@@ -524,14 +528,14 @@ export class Drawn {
     }
     for (const w of this.town.wide) if (!w.made?.[2]) waits.push([away(w, eye) + 100, w, 2]);
     waits.sort((a, b) => a[0] - b[0]);
+    const half = waits.findIndex(([, c, level]) => c === this.half?.c && level === this.half.level);
+    if (half < 0) this.half = null;
+    else waits.unshift(...waits.splice(half, 1));
     for (const [, c, level] of waits) {
-      if (performance.now() - began > ms) return waits.length;
-      if (level > 0) this.laid(c, level);
-      else if (level < 0) this.near(c, solid);
-      else {
-        this.laid(c, 0);
-        this.nearWas = null;
-      }
+      this.half ??= { c, level, steps: level < 0 ? this.nearing(c, solid) : this.lays(c, level) };
+      do if (performance.now() - began > ms) return waits.length;
+      while (!this.half.steps.next().done);
+      this.half = null;
     }
     return 0;
   }
@@ -559,10 +563,12 @@ export class Drawn {
       Object.assign(c, { solid: undefined, weight: undefined });
     }
     this.rooms.forEach((r, i) => {
+      if (parts.has(i)) r.steps = null;
       if (!parts.has(i) || !r.made) return;
       this.drop(r.made);
       r.made = null;
     });
+    this.half = null;
     this.pickedAt = this.nearWas = null;
     if (this.gorge) this.sunWas = null;
     this.gorge?.forgets();
@@ -615,7 +621,13 @@ export class Drawn {
 
   near(c, solid) {
     if (c.solid || c.hour) return;
-    solid.put(c, this.town.trodden(c));
+    if (this.half?.c === c && this.half.level < 0) return void atOnce(this.half.steps);
+    atOnce(this.nearing(c, solid));
+  }
+
+  *nearing(c, solid) {
+    if (c.solid || c.hour) return;
+    yield* solid.putting(c, yield* this.town.treading(c));
   }
 
   call(m) {
@@ -953,8 +965,13 @@ export class Drawn {
     for (const [far, i, r] of near) {
       if (!r.made) {
         if (made++ > 0) continue;
-        const p = this.town.facts.parts[i];
-        r.made = this.mesh(this.town.layOne(i, [p[1] - 65.5, p[2] - 40, p[3] - 65.5]));
+        const p = this.town.facts.parts[i], from = performance.now();
+        r.steps ??= this.town.layingOne(i, [p[1] - 65.5, p[2] - 40, p[3] - 65.5]);
+        let step = r.steps.next();
+        while (!step.done && performance.now() - from < 3) step = r.steps.next();
+        if (!step.done) continue;
+        r.steps = null;
+        r.made = this.mesh(step.value);
       }
       if (far > this.can.roomsTo) continue;
       r.said ??= roomTold(r.rooms);
