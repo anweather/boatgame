@@ -67,7 +67,7 @@ public sealed class CityRockTests
     }
 
     const float PillarWide = 6f, PillarTall = 9f;
-    const int PillarsMost = 45;
+    const int PillarsMost = 34;
 
     static int Pillars(BrokenCliffs cliffs, BrokenCliffs.Seen seen)
     {
