@@ -4,7 +4,7 @@ import { createServer } from 'node:http';
 import { WebSocketServer } from 'ws';
 import { Addresses, Bucket, Limits, neighbourhood } from './limits.mjs';
 import { keeperOf, toldOf, wentOf } from './hears.mjs';
-import { isCode, isKey, isLeft, isPeer, isRoom, Parties } from './parties.mjs';
+import { isCode, isKey, isLeft, isPeer, isRoom, keptOf, Parties } from './parties.mjs';
 
 const Ends = { wrong: 4000, taken: 4001, full: 4003, gone: 4004, shut: 4005, out: 4006, flood: 4008, later: 1013 };
 const Words = { 200: 'OK', 201: 'Created', 204: 'No Content', 403: 'Forbidden', 404: 'Not Found', 405: 'Method Not Allowed', 429: 'Too Many Requests', 503: 'Service Unavailable' };
@@ -233,7 +233,7 @@ export class RoomServer {
     if (why === 'gone') line.address.comes.has -= this.limits.missCosts;
     if (why) return this.ends(line, why);
     line.seat = seat;
-    this.tell(line, JSON.stringify({ t: 'hi', peer: seat.peer, makes: seat.makes, shut: seat.party.shut, kept: seat.party.kept, many: seat.party.keptMany }));
+    this.tell(line, JSON.stringify({ t: 'hi', peer: seat.peer, makes: seat.makes, shut: seat.party.shut, kept: seat.party.kept, ...(({ all, ...rest }) => rest)(keptOf(seat.party)) }));
   }
 
   states(line, word, bytes, now) {

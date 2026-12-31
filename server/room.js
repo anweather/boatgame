@@ -5,7 +5,7 @@
   const party = signs.test(found) ? found : null, socketAt = given.socket ?? `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${base}room`, makeAt = given.make ?? `${base}party`;
   const Finals = { 4000: 'refused', 4003: 'full', 4004: 'gone', 4005: 'shut', 4006: 'out' }, wrong = (code, text) => Object.assign(new Error(text), { code });
   const rooms = new Map(), dirty = new Set(), hearsState = new Set(), hearsDoor = new Set(), hearsKept = new Set(), Been = 64, Out = 32;
-  let state = party ? 'coming' : 'alone', wire = null, peer = '', key = '', heard = 0, asked = 0, tries = 0, sentAt = -1e9, timer = 0, again = 0, started = false, opened = false, sleeps = false, makes = false, shut = false, keeps = null, kept = [], keptMany = 0, owed = null;
+  let state = party ? 'coming' : 'alone', wire = null, peer = '', key = '', heard = 0, asked = 0, tries = 0, sentAt = -1e9, timer = 0, again = 0, started = false, opened = false, sleeps = false, makes = false, shut = false, keeps = null, kept = [], lit = [], lits = 0, keptMany = 0, owed = null;
 
   const turns = (next) => {
     if (state === next) return;
@@ -42,11 +42,13 @@
     const more = keeps && peers.filter((p) => !keeps.been.includes(p) && !keeps.out.includes(p));
     if (more?.length) remembers({ been: [...keeps.been, ...more].slice(-Been) });
   };
-  const finds = (all, many) => {
+  const pairs = (all) => all.filter((v) => Array.isArray(v) && v.length === 2 && v.every((n) => Number.isInteger(n) && n >= -1 && n < 8));
+  const finds = (all, many, lamps, lamped) => {
     if (!Array.isArray(all) || !Number.isInteger(many)) return;
+    if (Array.isArray(lamps) && Number.isInteger(lamped)) [lit, lits] = [pairs(lamps), lamped];
     keptMany = many;
-    kept = all.filter((v) => Array.isArray(v) && v.length === 2 && v.every((n) => Number.isInteger(n) && n >= -1 && n < 8));
-    for (const h of [...hearsKept]) h(kept, keptMany);
+    kept = pairs(all);
+    for (const h of [...hearsKept]) h(kept, keptMany, lit, lits);
   };
   const doors = (word) => {
     shut = word.shut === true;
@@ -123,14 +125,14 @@
       dirty.clear();
       makes = word.makes === true;
       doors(word);
-      finds(word.kept, word.many);
+      finds(word.kept, word.many, word.lit, word.lits);
       if (owed) says({ t: 'leave', v: owed });
       owed = null;
       for (const [name, r] of rooms) says({ t: 'in', r: name, s: r.mine });
       return turns('in');
     }
     if (word.t === 'door') return doors(word);
-    if (word.t === 'kept') return finds(word.all, word.many);
+    if (word.t === 'kept') return finds(word.all, word.many, word.lit, word.lits);
     if (word.t === 'all') sees(Object.keys(word.all));
     if (word.t === 'is') sees([word.p]);
     const r = rooms.get(word.r);
@@ -295,7 +297,7 @@
     get kept() {
       return kept;
     },
-    onKept: (h) => (hearsKept.add(h), queueMicrotask(() => hearsKept.has(h) && h(kept, keptMany)), () => hearsKept.delete(h)),
+    onKept: (h) => (hearsKept.add(h), queueMicrotask(() => hearsKept.has(h) && h(kept, keptMany, lit, lits)), () => hearsKept.delete(h)),
     leaves: (v) => {
       if (!party || isFinal()) return false;
       if (state === 'in') says({ t: 'leave', v });
