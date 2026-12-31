@@ -283,7 +283,7 @@ async function goes() {
   const enlists = one.code && !picked ? owns() : null;
   try {
     await one.main;
-    if (picked && one.aim && (one.aim.way?.guess !== undefined || one.straight)) {
+    if (picked && one.aim && (!one.aim.way || one.aim.way.guess !== undefined || one.straight)) {
       one.going = null;
       aims();
       one.going = true;
@@ -905,7 +905,7 @@ function drawsWorlds() {
   document.body.classList.toggle('kept', !!picked && !one.lands);
   document.body.classList.toggle('lands', one.lands);
   for (const id of ['picked', 'fresh', 'worlds', 'worlds-note']) $(id).hidden = !picked;
-  if (!picked) return;
+  if (!picked && !(one.lands && all.length)) return;
   $('worlds-note').hidden = !!stored(localStorage, 'worlds said') && !one.saysNote;
   if (!$('worlds-note').hidden) (one.saysNote = true), stored(localStorage, 'worlds said', '1');
   if (one.lands && !picked) return void moreThanCommon(all, moved);
