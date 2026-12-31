@@ -24,6 +24,11 @@ const base = baseOf(said('--base')), all = {
   ...(process.argv.includes('--no-lint') ? {} : { lint: ['tools/work/lint.mjs', ...(base ? ['--base', base] : [])] }),
 };
 
+function notOk(text) {
+  const lines = text.split('\n');
+  return lines.flatMap((l, i) => (/^\s*(not ok|✖)/.test(l) ? lines.slice(i, i + 14) : [])).join('\n').slice(0, 20000);
+}
+
 function done([name, args]) {
   const from = Date.now();
   let text = '';
@@ -33,13 +38,16 @@ function done([name, args]) {
     its.on('exit', (code) => {
       const sum = ['pass', 'fail', 'skipped'].map((k) => new RegExp(`^(?:#|ℹ) ${k} (\\d+)`, 'm').exec(text)).filter(Boolean).map((m) => m[0].slice(2)).join(', ');
       console.log(`${code ? 'NO ' : 'yes'} ${name}, ${Math.round((Date.now() - from) / 1000)} s ${sum}`);
-      if (code) console.log(text.length > 20000 ? text.slice(-20000) : text);
+      if (code) {
+        console.log(notOk(text));
+        console.log(text.length > 20000 ? text.slice(-20000) : text);
+      }
       r(!code);
     });
   });
 }
 
-const todo = Object.entries(all), fine = [];
+const [walk, ...todo] = Object.entries(all), fine = [await done(walk)];
 await Promise.all([0, 1].map(async () => {
   for (let one; (one = todo.shift()); ) fine.push(await done(one));
 }));
