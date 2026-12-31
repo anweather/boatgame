@@ -420,6 +420,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/MadeIslandsTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/MadeLookTests.cs" Project="integration.islands" Why="the made islands' ground (islandmaker, landplan) drawn with its grass and plants (look)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/NearVillageMadeTests.cs" Project="integration.islands" Why="the near village as made (islandmaker) on the near isle as the city's game side hands it over (city)" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/GroundMapsEndTests.cs" Project="integration.islands" Why="the near village, the islands' homes and the starting village (islandmaker) as the islands' plan draws their ground (landplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/NearIsleLaidTests.cs" Project="integration.islands" Why="the near village (islandmaker) laid on the near isle as the islands' plan holds it (landplan)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/NearIsleInTheSeaTests.cs" Project="integration.islands" Why="the near isle (islandmaker) in the islands' plan (landplan), raised (land) and on the chart (chart)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Islands/NearVillageAliveTests.cs" Project="integration.islands" Why="the near village's people (people, city) on its plan (islandmaker)" />

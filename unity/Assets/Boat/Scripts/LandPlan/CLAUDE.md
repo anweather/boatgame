@@ -297,3 +297,6 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
 - **An island's land in one file** (brief 572): `LandKept`, a file of `RockKept`'s with parts packed and summed each by itself: `Read(part, ...)`, and where there is none make it and `Keep(part, ...)`.
   `RaisedIsland.Kept` hands it to a step, `MadeIslands.Make` to the worker's stages; whoever has read lets the bytes go (`LetGo`). Keep what a step ends with, not what it goes on to change (plants already set on
   the rock), and copy a list before it is kept: it is written later. Numbers go through `NumbersPacked`. After a change: `LandKeptTests`, and `ashorelaid.dll stand-print` with and without `--kept` must say the same lines.
+- **A village's ground map ends in nothing on all four sides (637):** the land's shader reads past a side what lies on it, so what touches one is drawn on in a
+  straight band as far as the island goes: the near isle's salt pans made a lane over the beach and the lagoon to the reef. A map is laid as wide as all it
+  draws (`HomeVillageGround.Drawn`, `NearIsleLaid.Works`); `core/Tests.Integration.Islands/GroundMapsEndTests` asks it of the near isle, the islands' homes and home in 40 worlds.

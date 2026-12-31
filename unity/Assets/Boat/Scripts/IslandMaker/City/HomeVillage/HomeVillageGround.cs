@@ -46,9 +46,34 @@ public static partial class HomeVillageGround
         return (lo, hi);
     }
 
-    public static Map Of(HomeVillagePlan plan)
+    public const float MapPast = 2f * Texel;
+
+    public static (Vector2 lo, Vector2 hi) Drawn(HomeVillagePlan plan, IEnumerable<(Vector2 at, float reach)> also = null)
     {
         var (lo, hi) = Bounds(plan);
+        void Grow(Vector2 p, float r)
+        {
+            lo = Vector2.Min(lo, p - Vector2.one * r);
+            hi = Vector2.Max(hi, p + Vector2.one * r);
+        }
+        foreach (var c in plan.clearings) Grow(c.hut < 0 ? c.at : plan.huts[c.hut].at, (c.hut < 0 ? c.round : new Vector2(plan.huts[c.hut].wide, plan.huts[c.hut].deep).magnitude * 0.5f) + c.margin * (1f + HomeVillage.Ragged));
+        foreach (var p in plan.pads) Grow(p.pad.centre, new Vector2(p.pad.wide, p.pad.deep).magnitude * 0.5f);
+        foreach (var p in plan.pieces) Grow(p.at, p.half.magnitude + PostRing);
+        foreach (var s in plan.shore) Grow(s.at, new Vector2(s.wide, s.lng).magnitude * 0.5f + PieceContact);
+        foreach (var t in plan.things) Grow(t.at, t.half.magnitude + ThingContact);
+        if (plan.layout.made)
+        {
+            Grow(plan.site.At(FamilyYard.x, FamilyYard.y), FamilyYardOut);
+            Grow(plan.site.At(HomeVillageWorks.Tree.x, HomeVillageWorks.Tree.y), UnderTheTree * TreeShadeFrom);
+        }
+        if (also != null)
+            foreach (var (at, reach) in also) Grow(at, reach);
+        return (lo - Vector2.one * MapPast, hi + Vector2.one * MapPast);
+    }
+
+    public static Map Of(HomeVillagePlan plan, IEnumerable<(Vector2 at, float reach)> also = null)
+    {
+        var (lo, hi) = Drawn(plan, also);
         var map = new Map { corner = lo, texel = Texel, width = Mathf.CeilToInt((hi.x - lo.x) / Texel), height = Mathf.CeilToInt((hi.y - lo.y) / Texel) };
         map.rgba = new byte[map.width * map.height * 4];
         LowWork.For(0, map.height, j =>
@@ -170,13 +195,13 @@ public static partial class HomeVillageGround
     }
 
     public static readonly Vector2 FamilyYard = new(11.2f, 7f);
-    public const float FamilyYardOut = 4.6f, FamilyYardFades = 1.6f, UnderTheTree = 11f, TreesBare = 0.55f;
+    public const float FamilyYardOut = 4.6f, FamilyYardFades = 1.6f, UnderTheTree = 11f, TreesBare = 0.55f, TreeShadeFrom = 1.25f;
 
     static float MadeYard(HomeVillagePlan plan, Vector2 p)
     {
         var d = plan.site.Local(p) - FamilyYard;
         float yard = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((FamilyYardOut - new Vector2(d.x, d.y * 1.1f).magnitude) / FamilyYardFades));
-        float shade = Mathf.Clamp01(1.25f - Vector2.Distance(p, plan.site.At(HomeVillageWorks.Tree.x, HomeVillageWorks.Tree.y)) / UnderTheTree);
+        float shade = Mathf.Clamp01(TreeShadeFrom - Vector2.Distance(p, plan.site.At(HomeVillageWorks.Tree.x, HomeVillageWorks.Tree.y)) / UnderTheTree);
         return Mathf.Max(yard, shade * TreesBare);
     }
 
