@@ -241,7 +241,10 @@ export class RoomServer {
 
   async thinks(line, word, now) {
     const answers = (a) => this.tell(line, JSON.stringify({ t: 'thought', n: word.n, a }));
-    if (!this.minds?.on || !plain(word.p) || !line.thoughts.takes(1, now) || !line.address.thoughts.takes(1, now)) return answers(null);
+    if (!this.minds?.on || !plain(word.p)) return answers(null);
+    const kept = word.p.why === 'words' ? 0 : this.limits.keptForWords;
+    if (Number.isInteger(word.u) && word.u > 0) this.minds.notAsked(Math.min(word.u, 5));
+    if (line.thoughts.filled(now) < kept + 1 || !line.thoughts.takes(1, now) || !line.address.thoughts.takes(1, now)) return answers(this.minds.counts(word.p, 'too many'));
     const { party } = line.seat;
     answers(await this.minds.thinks(word.p, { party: party.code, address: areaOf(line.address.name), seat: line.seat }));
   }

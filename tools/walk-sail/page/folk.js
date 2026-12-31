@@ -1,5 +1,5 @@
 // What pages tell one another of the game's own people, in small whole numbers beside what each says of its own sailor: where one of them is and what their hands do (a row a person, told by the one page that keeps them), whom somebody is talking with, what one of them has just done and said to a player, and what a player asks of one whom another page keeps. Here it is packed, unpacked and checked; who keeps whom is the web game's (web-game/site/page/keeping.js).
-export const Gestures = ['', 'pointing the way, standing', 'nodding, standing', 'talking, standing', 'hailing, standing', 'shading the eyes, standing', 'clapping, on a seat', 'hauling', 'cheering, standing', 'hands on the hips, standing', 'hammering'];
+export const Gestures = ['', 'pointing the way, standing', 'nodding, standing', 'talking, standing', 'hailing, standing', 'shading the eyes, standing', 'clapping, on a seat', 'hauling', 'cheering, standing', 'hands on the hips, standing', 'hammering', 'chin in hand, standing', 'chin in hand, on a seat'];
 export const Jobs = ['', 'walk', 'mast', 'line', 'fire', 'steer', 'row', 'saw'], Long = 42, Most = 2, Told = 4;
 const big = 2 ** 31, whole = (v) => Number.isInteger(v) && Math.abs(v) < big, id = (v) => typeof v === 'string' && /^[a-z]{0,12}$/.test(v), flat = (v, n) => Array.from({ length: n }, (_, i) => Math.round(v?.[i] ?? 0));
 

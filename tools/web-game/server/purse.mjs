@@ -203,6 +203,6 @@ export class Purse {
   says() {
     this.turns();
     const dollars = (v) => Math.ceil(v * 1e4 - 1e-6) / 1e4, n = (k) => this.counts[k] ?? 0;
-    return { today: dollars(this.spent.day), 'this month': dollars(this.spent.month), 'a day at most': this.limits.day, 'an hour at most': this.limits.hour, 'a month at most': this.limits.month, sunk: this.sinks(), broken: this.broken, calls: n('calls'), refused: n('refused'), late: n('late'), failed: n('failed'), empty: n('empty'), 'paid in full': n('paid in full'), why: Object.fromEntries(Object.entries(this.counts).filter(([k]) => k.startsWith('why '))), slowest: this.slowest };
+    return { today: dollars(this.spent.day), 'this month': dollars(this.spent.month), 'a day at most': this.limits.day, 'an hour at most': this.limits.hour, 'a month at most': this.limits.month, sunk: this.sinks(), broken: this.broken, calls: n('calls'), refused: n('refused'), late: n('late'), failed: n('failed'), empty: n('empty'), 'paid in full': n('paid in full'), why: Object.fromEntries(Object.entries(this.counts).filter(([k]) => k.startsWith('why '))), 'broken off': n('broken off'), 'asked once more': n('asked once more'), ...Object.fromEntries(['typed', 'chosen', 'walked up', 'by itself'].map((how) => [how, Object.fromEntries(Object.entries(this.counts).filter(([k]) => k.startsWith(`${how}: `)).map(([k, v]) => [k.slice(how.length + 2), v]))])), slowest: this.slowest };
   }
 }

@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { existsSync } from 'node:fs';
 import { lived, peopled } from './arm.mjs';
 import { beatsOf } from './page/talk.js';
 import { Faces, against, faceIn, faceOf, lastsFor, lightOf, needs, placed, viewOf } from './page/words.js';
@@ -81,7 +82,7 @@ export function summed(all) {
 }
 
 async function main() {
-  const args = process.argv.slice(2), taken = (n) => (args.includes(`--${n}`) ? args[args.indexOf(`--${n}`) + 1] : undefined), many = Number(taken('many') ?? 400), only = taken('only')?.split(',') ?? lived;
+  const args = process.argv.slice(2), taken = (n) => (args.includes(`--${n}`) ? args[args.indexOf(`--${n}`) + 1] : undefined), many = Number(taken('many') ?? 400), only = taken('only')?.split(',') ?? lived.filter((key) => existsSync(new URL(`out/${key}/0.json`, import.meta.url)));
   if (args.includes('--one')) return void console.log(JSON.stringify(await talked(only[0], many)));
   const left = [...only], all = [];
   await Promise.all([0, 1, 2, 3].map(async () => {

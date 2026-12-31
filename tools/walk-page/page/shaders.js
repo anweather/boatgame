@@ -679,11 +679,11 @@ mat3x4 bone(uint b) {
 }
 bool shown() {
   int thing = int(hung.x), held = int(one.z);
-  return thing == 0 || (thing == 255 ? mod(one.w, 2.0) > 0.5 : thing == held % 16 || thing == held / 16);
+  return thing == 0 || thing == 254 || (thing == 255 ? mod(one.w, 2.0) > 0.5 : thing == held % 16 || thing == held / 16);
 }
 vec4 laid(out vec3 normal) {
   mat3x4 m = bone(hung.y) * (float(hung.w) / 255.0) + bone(hung.z) * (1.0 - float(hung.w) / 255.0);
-  vec3 p = vec3(corner.xyz) / grain + vec3(seat.xyz) / seatGrain * one.y;
+  vec3 p = vec3(corner.xyz) / grain + vec3(seat.xyz) / seatGrain * (hung.x == 254u ? mod(one.w, 2.0) : one.y);
   p.y -= 0.013 * max(0.0, -facing.w) * floor(mod(one.w, 64.0) / 2.0) / 15.0;
   if (one.w > 127.5 && (hung.w > 127u ? hung.y : hung.z) > 20u) p = neck;
   normal = vec4(facing.xyz, 0.0) * m;

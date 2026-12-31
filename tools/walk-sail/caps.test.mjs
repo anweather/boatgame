@@ -329,7 +329,7 @@ test('nothing but six small numbers in their bounds is believed of the saw', () 
 });
 
 test('its light is the crossing\'s far off and its own at the quay, whiter at noon and pink at dusk, with the sun where the crossing has it', async () => {
-  const { dikedOf } = await import('./out/saltlane.js'), { lighted, nearly } = await import('./out/saltlight.js'), day = JSON.parse(readFileSync(join(here, 'kept/day.json'), 'utf8'));
+  const { dikedOf } = await import('./out/saltlane.js'), { lighted, nearly } = await import('./out/saltlight.js'), day = JSON.parse(readFileSync(join(here, 'out/day.json'), 'utf8'));
   assert.deepEqual([nearly(640), nearly(100)], [0, 1]);
   assert.deepEqual(lighted(day, 0), day);
   const { noon, dusk } = lighted(day, 1);

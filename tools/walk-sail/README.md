@@ -34,7 +34,7 @@ place's data is at most 960,000 bytes, and its text a multiple of four long, as 
 |---|---|
 | `Rules/` | C# run by .NET and the page alike: `Afloat` (boat, wind, ground, posts, painter), `Alike` (keeping two pages the same), `HerWord` (what is told of her), `Crew` (who has oar and rope), `Which` (which raft is one's own), `Deck` (feet, hands, water, looking past the sail), `OarInHand`, `LongMast`, `Lull` (the wind that turns), `SailSeen`, `Aboard`; `Trial`, `TwoTrial` |
 | `Rules/FirstSquall.cs`, `Begins/` | the squall that takes the first mast; the beach's parts in one's hands and the first hand raised, turned into `begins.js` |
-| `Told/`, `kept/` | .NET tells the crossing, the raft's faces and the beach's parts; what it told, kept, with the cay without the raft's parts (`kept/the-cay`: `caytold <build>/cay-told 1 bare`, `walk-page/make.mjs --only the-cay --again`, its two files copied here; again when home or the cay has changed) |
+| `Told/`, `kept/` | .NET tells the crossing, the raft's faces and the beach's parts; what it told, kept, kept; the cay without the raft's parts is made with the other places by `walk-page/towns.mjs` |
 | `page/` | `voyage.js` joins it to the walk (`walk-page/page/main.js` asks for it at the cay, or when a raft is heard of at home); `mates.js` the others aboard; `worker.js` sails her; `water.js`, `veil.js`, `raft.js`, `arms.js` (one's own arms, and loose things), `farisle.js` draw; `morning.js` is the first ten minutes, with `ring.js` (the marks), `day.js` (the light), `beachseen.js` (the parts, the ghosts), `watched.js` (the strip) |
 
 **The oar, the squall, and what else hands can do (brief 632):** on a phone the oar is where the thumb is and trails back amidships when it is let
@@ -46,7 +46,7 @@ carried to its crutches (`Rules/LongMast.cs`, `page/longmast.js`), and the party
 
 **On from home (briefs 639, 659 and 675, the web game alone):** the town in the caps and the Smoking Mountain lie 640 m from home's dock, 60 degrees apart (`Ports` in
 `page/ports.js`: a row a town). One wind out of home serves for them and for the cay, and draws round to the one she is nearest the bearing of (`Rules/Afloat.cs`, `Further`, `DrawsRound`). Their shapes on the horizon come
-when home is reached (`kept/caps-far.json`, `kept/cone-far.json`, made by `node tools/walk-sail/far.mjs`; `page/horizon.js`, with the ship that is never reached), a town itself once she is on her way there, and the other
+when home is reached (`out/caps-far.json`, `out/cone-far.json`, made by `node tools/walk-sail/far.mjs` whenever the towns are laid; `page/horizon.js`, with the ship that is never reached), a town itself once she is on her way there, and the other
 is then let go of. At the landings are the lamp line (`Rules/LampLine.cs`, `page/caps.js`) and the small furnace, the stones that float and the red lamps (`Rules/SmallFurnace.cs`, `page/cone.js`, `page/redlamp.js`).
 Whoever has looked or pointed at a place is pushed off towards it, and the oar holds the course (`page/wish.js`, `Afloat.Chooses`); the ground of all places is asked, the highest counts (`page/bed.js`). The glass goes home with the raft and
 hangs at the dock (`page/homeline.js`), the two shops have lamps (`page/vaultlamps.js`), and the mountain's sound is `tools/walk-page/heard/cone-landing.json` with the clips of `tools/walk-page/Heard`.

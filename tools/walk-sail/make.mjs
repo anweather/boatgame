@@ -1,12 +1,13 @@
-// Makes the walking page with the crossing in it: what is on pages/walk, the page's own files from tools/walk-page, the rules turned from the game's C# (Rules/, the core's raft and sea), the crossing and the raft told by .NET (Told/), laid whole in out/. Usage: node tools/walk-sail/make.mjs [--rules (the rules alone)] [--files (the page's own files alone)] [--towns (the towns from tools/walk-page/out, made here, in place of those on pages/walk)]
-import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+// Makes the walking page with the crossing in it: the other places as they lie on pages/walk, the web game's seven made from the game's code (tools/walk-page/towns.mjs) with how three of them look from far off (far.mjs), the page's own files from tools/walk-page, the rules turned from the game's C# (Rules/, the core's raft and sea), the crossing and the raft told by .NET (Told/), laid whole in out/. Usage: node tools/walk-sail/make.mjs [--rules (the rules alone)] [--files (the page's own files alone)] [--towns (the seven alone, as they lie in tools/walk-page/out, and nothing of pages/walk)]
+import { execFile, execFileSync, spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { root, turner } from '../walk-code/make.mjs';
 
 export const here = dirname(fileURLToPath(import.meta.url)), out = join(here, 'out'), build = join(here, 'build'), told = join(build, 'told/told.dll');
-const walk = join(root, 'tools/walk-page/page'), kept = join(here, 'kept'), Places = ['the-cay', 'home-village'];
+const walk = join(root, 'tools/walk-page/page'), kept = join(here, 'kept'), Places = ['the-cay', 'home-village'], Towns = process.argv.includes('--towns');
 export const Crew = ['Crew', 'Deck', 'OarInHand', 'LongMast', 'LampLine', 'SmallFurnace', 'SaltSaw', 'HerWord:Long,At,Turn,Goes,Oar,Sheet,Boom,Leg,Over,Is,Furled,Sound', 'Which', 'UnityEngine.Vector2:x', '--small'];
 
 export function net() {
@@ -44,8 +45,18 @@ export function cuts(folder, most = 960000) {
   if (over.length) throw new Error(`over ${most} bytes: ${over.join(', ')}`);
 }
 
+function towns() {
+  const made = join(root, 'tools/walk-page/out'), list = join(out, 'places.json'), read = (f) => JSON.parse(readFileSync(f, 'utf8')), all = read(join(made, 'places.json')), others = !Towns && existsSync(list) ? read(list).places.filter((p) => !all.places.some((o) => o.key === p.key)) : [];
+  for (const { key } of all.places) rmSync(join(out, key), { recursive: true, force: true });
+  cpSync(made, out, { recursive: true });
+  writeFileSync(list, JSON.stringify({ ...all, places: [...all.places, ...others] }));
+}
+
+async function shown() {
+  await Promise.all(['cap-landing', 'cone-landing', 'salt-quarter'].map((key) => promisify(execFile)('node', [join(here, 'far.mjs'), key])));
+}
+
 function places() {
-  if (process.argv.includes('--towns')) return void cpSync(join(root, 'tools/walk-page/out'), out, { recursive: true });
   const at = spawnSync('git', ['rev-parse', 'origin/pages/walk'], { cwd: root, encoding: 'utf8' });
   if (at.status) throw new Error('the places come from pages/walk: git fetch origin pages/walk:refs/remotes/origin/pages/walk');
   const tar = execFileSync('git', ['archive', 'origin/pages/walk'], { cwd: root, maxBuffer: 1e9 });
@@ -53,17 +64,24 @@ function places() {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  let laid = false;
   const only = process.argv.slice(2).filter((a) => a !== '--towns'), all = !only.length;
   if (all) {
     net();
     mkdirSync(kept, { recursive: true });
     for (const what of ['crossing', 'raft', 'begins']) execFileSync('dotnet', [told, what, join(kept, `${what}.json`)]);
   }
-  if (all || !existsSync(join(out, Places[0]))) {
+  if (all || Towns || !existsSync(join(out, Places[0]))) {
     mkdirSync(out, { recursive: true });
-    places();
+    if (!Towns) {
+      places();
+      execFileSync('node', [join(root, 'tools/walk-page/towns.mjs'), '--stale'], { stdio: 'inherit' });
+    }
+    towns();
+    laid = true;
   }
   files();
+  if (laid) await shown();
   cuts(out);
   if (all || only.includes('--rules')) {
     const text = join(build, 'sails.js'), answer = rules(text);

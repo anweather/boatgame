@@ -8,6 +8,8 @@ import { Hours, linesOf, Sails, sound, Whatever } from './moment.js';
 import { now, stands } from './prompt.js';
 import { factsOf, holds, Scripted } from './scripted.js';
 import { below, thinksNow, tierOf } from './tiers.js';
+import { talked, Typed } from './hears.mjs';
+import { All, besideOf, isNoise, kindOf, ofAnotherTongue } from './typed.js';
 import { World } from './world.js';
 
 const read = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8')), lists = () => ({ places: read('places.json'), ...read('people.json'), story: read('story.json'), sheets: Object.fromEntries(read('people.json').people.map((p) => [p.id, read(`people/${p.id}.json`)])) }), world = new World(lists()), Now = Date.UTC(2026, 11, 31, 12);
@@ -278,4 +280,44 @@ test('the salt city is a place one can sail to: asked of the barges Rar says the
   assert.deepEqual([there.deed, there.with], ['haul', 'saw']);
   const rows = ['verse', 'raft', 'light', 'back', 'mountain'].map((w) => [0, 'rar', 'granted', w, 5]);
   assert.deepEqual(rar({ rows, day: 3 }).want, { id: 'salt', at: 'salt', shows: 'point salt' });
+});
+
+test('whoever is asked something in words gets words, always', () => {
+  assert.ok(Typed.length === 60);
+  for (const p of world.people.values()) for (const list of [Typed, [...Typed].reverse()]) {
+    const said = talked(p.id, list, world);
+    for (const [i, a] of said.entries()) {
+      assert.ok(a.say.length > 1, `${p.id}: ${a.words}`);
+      if (i > 1 && a.say === said[i - 1].say) assert.match(a.words, /again|real|AI/, `${p.id} twice the same: ${said[i - 1].words} | ${a.words}`);
+    }
+  }
+  const u = chance(11), one = (list) => list[Math.floor(u() * list.length)];
+  for (const p of moments(3000, 5)) {
+    const words = one([...Typed, 'x', '?', '\u{1f642}', 'the', 'what about it']), m = sound({ ...p, why: 'words', words }, world, Now), a = m && passes(new Scripted(world).thinks(m), m, world);
+    assert.ok(a.say.length > 1, `${p.who} at ${p.place}: ${words}`);
+  }
+});
+
+test('every kind of typed sentence has its lines from everybody, and is known by its words', () => {
+  for (const p of world.people.values()) for (const k of All) assert.ok(p.lines.typed[k] || ['asks', 'again'].includes(k) || (p.id === 'rar' && k === 'sing'), `${p.id}: ${k}`);
+  for (const [words, kind] of [['Tell me a joke', 'joke'], ['got any jokes', 'joke'], ['Where am I?', 'place'], ['what do i do', 'todo'], ['now what?', 'todo'], ['help!', 'help'], ['how old are you', 'age'], ['are you there?', 'hear'], ["why don't you say anything", 'hear'], ["you didn't answer", 'missed'], ['I miss my mom', 'grief'], ['my dog died', 'grief'], ['happy new year!', 'feast'], ['who are you', 'who'], ['say that again', 'again'], ['2 + 2', 'sum'], ['yes', 'yes'], ['nope', 'no'], ['why?', 'why'], ['???', 'huh'], ['bonjour', 'tongue'], ['wie geht es dir', 'tongue'], ['\u041f\u0440\u0438\u0432\u0435\u0442', 'tongue'], ['asdfgh', 'noise'], ['The boat is nice', ''], ['I was at the beach', '']]) assert.equal(kindOf(words), kind, words);
+  for (const [words, kind] of [['haha', 'laugh'], ['bye', 'bye'], ['ok', 'ok']]) assert.equal(besideOf(words), kind, words);
+  for (const words of ['hi', 'this is a boat', 'no', 'rhythm', 'my hands hurt', 'where is the lantern']) assert.ok(!isNoise(words) && !ofAnotherTongue(words), words);
+});
+
+test('of what is said beside a question the question is answered', () => {
+  const says = (words) => answers(at({ why: 'words', words })).say, { typed } = world.people.get('rar').lines;
+  assert.ok(typed.joke.includes(says('Hello. Tell me a joke please. Thanks!')));
+  assert.match(says('Thanks. Who are you?'), /^Rar\./);
+  assert.ok(typed.joke.includes(says('Tell me a joke. haha')));
+});
+
+test('a mind that says nothing, or the same once more, to what was said to it is refused; to who only stands there it is not', () => {
+  const mute = { deed: 'nothing', with: '', say: '', offers: [] }, line = 'It is nearly good.';
+  assert.equal(passes(mute, at({ why: 'words', words: 'hello' }), world).why, 'silent');
+  assert.equal(passes(mute, at({ why: 'said', chose: { with: '', say: 'Quiet here.' } }), world).why, 'silent');
+  assert.equal(passes(mute, at({}), world).deed, 'nothing');
+  assert.equal(passes({ ...mute, deed: 'say', say: line }, at({ why: 'words', words: 'and?', talk: [[1, line]] }), world).why, 'said before');
+  assert.equal(tierOf({ base: 'simple', spoken: true, typed: true }), 'crew');
+  assert.equal(tierOf({ base: 'main', spoken: true, typed: true }), 'main');
 });
