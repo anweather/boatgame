@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T12:54:27-07:00",
+ "at": "2026-12-31T12:55:51-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -76,13 +76,37 @@
   "open": 59,
   "all": 294
  },
- "workers": 15,
+ "workers": 12,
  "ask": {
   "title": "Approve: web with saves",
   "line": "When tests pass",
   "url": "https://github.com/anweather/boatgame/actions/runs/53023731111"
  },
  "log": [
+  {
+   "title": "Web: Rar answers, no bald",
+   "line": "Next web version",
+   "at": "2026-12-31T12:51:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/bugfix/web-game-played/docs/work/reviews/web-game/played-31-december"
+  },
+  {
+   "title": "Great fall: a way up",
+   "line": "For build six",
+   "at": "2026-12-31T12:48:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/look/great-fall-in-game/docs/research/looks/great-fall-in-game"
+  },
+  {
+   "title": "Castle town: half the draws",
+   "line": "For build six",
+   "at": "2026-12-31T12:48:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/perf/town-draws/docs/research/speed/town-draws"
+  },
+  {
+   "title": "Web: one world for all",
+   "line": "Next web version",
+   "at": "2026-12-31T12:47:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-one-world"
+  },
   {
    "title": "Nowhere to get stuck in rock",
    "line": "For build six",
@@ -130,30 +154,6 @@
    "line": "For build six",
    "at": "2026-12-31T10:57:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/look/cliff-city-rock-third/docs/research/looks/cliff-city-rock-third"
-  },
-  {
-   "title": "Web: point things out",
-   "line": "Two versions on",
-   "at": "2026-12-31T10:54:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-signs/docs/work/reviews/web-game/signs-and-words"
-  },
-  {
-   "title": "Valley drawn with less work",
-   "line": "For build six",
-   "at": "2026-12-31T10:31:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/perf/sixth-build-frames/docs/research/speed/sixth-build-frames"
-  },
-  {
-   "title": "Web: three more villagers",
-   "line": "Two versions on",
-   "at": "2026-12-31T09:47:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-more-people/docs/work/reviews/web-game/more-people"
-  },
-  {
-   "title": "Play build five is ready",
-   "line": "On the PC",
-   "at": "2026-12-31T09:09:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-5-unity/docs/work/reviews/fifth-build"
   }
  ]
 }
