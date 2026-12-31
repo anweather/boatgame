@@ -1,0 +1,352 @@
+# The slow checks' kept times (tools/check/slow.mjs --keep-times writes them): a long test class, its seconds on the clock and of work, summed over its parts, then its tests of 5 s and more.
+# "found N": N separate faults it met that no everyday test did (docs/work/reviews/slow-checks/README.md); "together: why": never cut into parts. Both are written by hand and kept.
+ShipInAStormTests 4000 s, 16000 s of work, found 1
+EveryWorldStartsTests 4568 s, 4559 s of work
+  TheRestOfAStartIsLaidInTwoHundredWorlds 1989
+  AFriendWhoJoinsHasTheSameInFiftyWorlds 790
+  NobodyOfTheHomeVillageStandsInTheSeaOrAWallInTwoHundredWorlds 686
+  TheHomeVillageHasItsPeopleAndItsAnimalsInTwoHundredWorlds 665
+  AnIslandOfEachKindHasItsPeopleAndItsAnimals 304
+  EachGreatCityHasItsPeople 97
+  TheFirstThreeDaysUnderEachWorldsOwnSkyAreLaid 35
+ShipOarsTests 900 s, 3000 s of work, found 1
+  SheTurnsAndStopsByOarsAndMakesWayIntoTheWind 224
+  ASecondPlayerAddsNothingIntoAFreshWindAndOneTurnsHerByTheWheel 219
+  OnePlayerAtTheStationRowsHerWithHerWholeComplementAndASecondAddsNothing 54
+  TheRaftsAndTheCanoesRowingIsAsItWas 23
+SeaAnchorTests 900 s, 3000 s of work, found 1
+  InAGreatStormTheConeHoldsTheShipsBowToTheSeaWhereTheStoneHoldsNothing 215
+  StreamedByAHandWhileSheLiesBeamOnInAGreatStormSheComesHeadToSeaAndLives 185
+ShipSailsTests 2785 s, 2796 s of work
+  AWheelHeldAtItsBalanceHoldsHerOnEveryWindSheSailsAcrossOrOff 2782
+  HardOverAtTenKnotsSheTurnsInFiveOfHerLengths 757
+PlayedVoyageTests 2700 s, 2635 s of work, found 2
+  FromTheRaftToTheLastPicture 1697
+  WithTheThreeCitiesOnTheWayItStillComesToTheLastPicture 614
+  HerLaunchIsNoLaterForTheFirstEveningsOffers 356
+  SavedLoadedAndJoinedInEveryChapterItIsTheSameVoyage 23
+  NineCrewsInTenHaveTheirShipByHourFifteen 7
+ShipPlanTests 1762 s, 1797 s of work
+  SheSailsAtThePlansSpeedsBesideB247sShip 1760
+WhichSeaTests 310 s, 1028 s of work, found 2
+  EveryCellIsAsTheKeptTableHasIt 308
+MateRescueTests 969 s, 1009 s of work
+  OneFriendAloneSavesHalfInAFreshAndInAStrongWindAndTwoSaveMore 966
+TownKeptTests 870 s, 851 s of work, found 1
+  EveryOtherPlaceIsReadAgainTheSameAndCanBeWalkedFromItsQuay 854
+OarsMakeWayTests 712 s, 723 s of work, found 1
+  InAGaleSheStillTurnsAndMakesWayAcrossAndBeforeIt 708
+  EveryBoatRowedStraightIntoTheWindMakesHerFloorUpToAStrongWindAndNoneIntoAGale 672
+RaisedTheSameTests 725 s, 712 s of work, found 1
+  AGreatCityIsMadeTheSame 474
+  TheHomeIslandIsMadeTheSame 204
+  ANearIsleIsMadeTheSame 44
+ShipSpeedTests 694 s, 686 s of work
+  InAStrongWindAGaleAndAStormSheMakesTwentySixKnotsAtMost 691
+FirstEveningsTests 650 s, 652 s of work
+  TheTable 647
+WhirlpoolTests 567 s, 602 s of work, found 1
+  TheRaftEscapesFromWhereItDidBeforeTheBoatsWereMadeFasterAndTheCanoeIsSaid 506
+  ARaftAdriftNearTheMiddleIsDrawnInFurtherOutCaughtAndPastTheEdgeLeftAlone 54
+  ForSeedsOneToFiveAFewWhirlpoolsLieOffTheVillageTheDockAndTheCrossing 6
+BreakingCrestsTests 577 s, 590 s of work
+  InACrossingsWindTheVillageCanoeHeldAtEachHeadingShipsUnderAQuarterOfHerHoldAndInAStrongSeaOneBailingKeepsHerUp 466
+  TheRaftNeverFillsAndTheShipWithHerPortsShutTakesUnderACubicMetreInAGale 64
+  TheDugoutLivesAFreshSeaBeamOnIsLostInAStrongOneAndLivesItHeadToSea 39
+ThreePlacesTests 635 s, 525 s of work
+  TheStoryStillComesToItsEndWithTheThreeInIt 632
+CityThemesTests 482 s, 419 s of work
+  TheCityNearestHomeBuildsShipsOnSeedsOneToTwoHundred 384
+  EveryIslandBelongsToExactlyOneRegionAndTheSameSeedGivesTheSameTable 36
+  FiveCitiesFiveThemesOnSeedsOneToTwenty 29
+  NamesFollowTheLoopPrototypesRuleAndNoTwoAreAlikeInAWorld 7
+  AKindWithNoYardGoesToAFartherCityWhereItFits 6
+HomePlacesWalkTests 385 s, 382 s of work
+  EachIsAWalkOfTwoToTwelveMinutesFromTheDock 383
+UphillFireTests 329 s, 363 s of work
+  FurtherUpTheSteeperAndLevelOnTheFlat 327
+IslandPlantsTests 355 s, 347 s of work
+  AndTheOtherStrangeKinds 181
+  TheStrangeKindsToo 64
+  TheOtherKindsToo 56
+  EachStrangeThingKeepsItsRule 51
+ThreeCitiesTests 400 s, 334 s of work
+  TwoHundredWorldsHaveOneOfEach 397
+QuickRunTests 325 s, 313 s of work, found 1
+  TheFirstTripsGustBreaksARaisedSailsMastInEveryGustAndMostlySparesOneReefedToHalf 276
+  BeforeTheWindInTheSwellTheRaftKeepsHerWaySinceHerMastWentForward 14
+  TheFirstCrossingTakesTheScriptedRunsTimeAndTheGustBreaksTheMastNearTheDock 14
+  TheSwellRollsTheRaftAbeamAndPitchesItAheadAndAstern 12
+PlayedCrewTests 315 s, 256 s of work, found 2
+  ThePaceAgainstTheReference 192
+  WhatWouldBringThePaceToTheOwnersReference 59
+  ThePacingTable 28
+  TheEconomysTargetsHoldAtAHundredAndFiftyHoursWithABarterVillageAndHomesMarketRuns 22
+  TheShipComesAtAboutEightHoursOverEightSeeds 12
+HillWaterTests 243 s, 256 s of work
+  TheWetHighIslandsOfTwentySeedsAreFitAndHoldTheirWater 239
+DinosaurTests 244 s, 242 s of work
+  SoTheyDoInSixtyWorlds 241
+KeelLiftTests 232 s, 239 s of work
+  TheShipSlidesFewDegreesAtSpeedTheRaftManyAndTheCanoeLessThanTheRaft 229
+SquareShelfCityTests 249 s, 236 s of work
+  WallsAreFewAndLongAndNoneStandsByALaneOrCloseByAnother 204
+  AStreetSteeperThanOneInFourHasStepsUnderTheFeetAndNoneIsSteeperThanOneInOne 20
+  WhatStandsRoundTheEyeIsCheapAndTheFineGroundMeetsTheWideOne 10
+  EveryShelfIsLevelItsHousesStandOnItAndItsWallsStandOnGround 7
+ShipFireTests 214 s, 214 s of work
+  FoughtByOneAndByTwoWithBucketsFromTheSea 170
+  DampWoodAndRainSlowIt 40
+TownHandsTests 196 s, 193 s of work, found 1
+  EveryOtherTownsLaddersAreClimbedItsLeavesOpenAndItsThingsAreReached 193
+AfternoonStormsMeasureTests 177 s, 172 s of work
+  WhereHeatWouldRaiseTowersAgainstTheStormsWeHave 174
+IslandSeedsTests 193 s, 169 s of work, found 1
+  SeedsOneToTwentyMakeTheKeptIslands 190
+HomeWindTests 166 s, 160 s of work
+  TheHandOverToTheWrappingGridIsSmooth 163
+StormPassTests 152 s, 150 s of work, found 1
+  OnEverySeedOverHalfAYear 150
+LastVoyageTests 145 s, 141 s of work
+  LampToLampIsOneEveningInFortyWorlds 142
+VillageBeastsTests 136 s, 132 s of work
+  EveryWorldsVillageHasItsPeopleAndItsAnimals 122
+SettlementMeshesKeptTests 136 s, 132 s of work, found 1
+  EveryVillagesDrawnMeshIsTheOneKept 132
+IslandHomesTests 116 s, 119 s of work
+  NearlyEverySettlementOfAWorldIsLaidWithNoFault 114
+NearIslePlaceTests 110 s, 109 s of work
+  ItIsClearOfEveryOtherIslandAndMovesNoneOverSixtySeeds 107
+SongCitiesTests 110 s, 108 s of work
+  EveryWorldHasItsFiveCitiesAndItsFourLines 103
+DinosaurIslandTests 108 s, 108 s of work
+  EachOfSixtyWorldsHasOne 104
+EveningDoorPlaceTests 103 s, 107 s of work
+  ItLiesAloneInQuietWaterOverSixtySeeds 101
+CityIslandsTests 103 s, 101 s of work
+  TheCitysOwnGroundStaysAsItWasOnTheGrownIsland 49
+  TheBoneCitiesHaveRoomRoundThemOnTheirIslands 14
+  TheBoneCitiesHinterlandsArePlanned 13
+  TheBoneCitiesHinterlandsAreLaidOnTheirGround 13
+  RiksWoodsAreGrownAndItsOpenGroundKeptClearOfTrees 9
+NewVillageTests 95 s, 93 s of work
+  SeedsOneToFiveEachHoldTheCampAndTheWholeVillage 90
+WeatherTests 97 s, 92 s of work
+  NothingJumps 58
+  StormsCanReachTheHomeWatersButNotInTheQuietStart 21
+  SameSeedAndTimeSameWeather 16
+HullDriftTests 83 s, 91 s of work
+  NoBoatLetGoInASwellRunsAlongHerKeel 269
+GrownHomeEverySeedTests 92 s, 90 s of work
+  AHangingValleyFallsInSightOfTheDock 22
+  TheKeptGroundIsTodaysToTheCentimetre 21
+  OneIslandWithTheVillageOnItsEastPoint 17
+  TheIslandIsAboutTheStudysSize 10
+  TheGamesOwnRunsSailAndStandInKeptWater 9
+ValleyChemistryTests 92 s, 90 s of work
+  AFireBurnsOnPastTheKeepInAtMostTheCapsChunksAndDrawsNoDice 44
+  WalkedAwayAndBackAPartAtATimeIsTheSameAsWhole 22
+  GrassLitBesideAPlayerBurnsTheSameEverywhere 15
+  AGalesEmbersLandTheSameEverywhere 9
+EditorNumbersTests 86 s, 85 s of work
+  TheEditorsAnswerTo 84
+RollDampingTests 84 s, 85 s of work
+  NoBoatRollsPastSixtyLyingBeamOnInAFreshSea 81
+  EveryBoatHeeledFifteenDegreesIsBackWithinFiveInFifteenSeconds 16
+HomePlantedTests 82 s, 80 s of work, found 1
+  OnOtherSeedsToo 79
+NewHomeTests 81 s, 78 s of work
+  SeedsOneToFiveEachHaveANewHomeThatNobodyNames 63
+  ASecondRunFindsTheSameIsland 12
+OutriggerTests 77 s, 78 s of work
+  AtWindLevelTwoAndAHalfHeldDryAtEachHeadingSheRollsAsBeforeTheCrestsBroke 75
+  LetGoHeeledSixtyDegreesEitherWayTheCanoeComesBackUpright 9
+CityWallTests 80 s, 76 s of work
+  AWallInSeveralRunsHasCoastalTowersOnlyAtItsTwoOutermostEndsTowardTheSea 25
+  AnEndAboveLowTerracesToABeachStepsDownThemToACoastalTowerAtTheWater 19
+  ACityWhoseBuiltGroundMeetsTheWaterAllRoundOrHasLittleLandwardSideHasNone 8
+  TheWallStandsOnlyOnTheLandwardSideTenMetresOrMoreOffTheWater 7
+NewHomeLivesTests 76 s, 73 s of work
+  OnTheNewHomesOfFiveWorlds 73
+IslandShoreTests 74 s, 71 s of work
+  AnIslandCostsAtMostAThirdMoreToMake 47
+  ATwinsTwoLobesAreBothRead 9
+  EveryIslandKeepsALanding 6
+  ReadFinelyOnlyNearTheWaterTheShoreIsTheOneReadWhole 6
+RamTests 71 s, 71 s of work
+  NoFightAloneSinksTheShipHerFullCrewIsBailing 67
+  NoFightAloneSinksACanoeHerFullCrewIsBailing 66
+StartsQuicklyTests 70 s, 68 s of work
+  MakingAnIslandTakesNoMoreThanATenthLonger 67
+CalmTests 69 s, 68 s of work
+  CalmsComeAtTheSetRateNearHomeAndNeverWithAStormOrItsSigns 40
+  ACalmLastsItsMinutesOverARegionSixToTwelveKmAcross 14
+  TheSailFeelsNoWindInACalmsMiddle 5
+  TheWindIsDeadInACalmsMiddle 5
+CityLandmarksTests 68 s, 64 s of work, found 1
+  FewStreetsSeeNoLandmarkAndTheOnesLaidStandClear 63
+ShipAccessTests 66 s, 63 s of work
+  EveryGreatCityHasAQuay 59
+PatchFireTests 64 s, 61 s of work
+  TheCookingFireLeftBurningSpillsPastItsRollAndTheSeaThatRollsTheShipThere 57
+RoostCircleTests 60 s, 60 s of work, found 1
+WindPrunedTests 60 s, 59 s of work
+  TwentyWorldsKeepTheirPlacesAndTheirMasts 57
+StreetBedsCityTests 59 s, 58 s of work, found 1
+  EveryStreetLiesLevelAcrossAndNoGroundStandsAboveOne 53
+MadeLookTests 62 s, 56 s of work, found 1
+  NothingOnTheFirstCrossingsAndCitiesIsDrawnWithoutItsLook 57
+CityOpenTests 59 s, 56 s of work, found 1
+  EveryCityThatHousesItsPeopleLeavesOpenPlotsEachWithAUseOfItsOwnLife 53
+CitySquaresLevelCityTests 56 s, 54 s of work
+  EverySquareLiesLevelAndEveryStreetComesToIt 49
+FrontSquallsTests 53 s, 53 s of work
+  NoSquallComesBareInAHundredAndTwentyDays 51
+WalkerReachTests 53 s, 53 s of work
+  TheMadeIslandsOfFiftySeeds 50
+FogTests 54 s, 51 s of work, found 3
+  AFogLastsItsMinutes 50
+StormTests 50 s, 49 s of work, found 1
+  NoStormOverTheHomeWatersButWhenAsStormyAsAnywhere 16
+  EveryPlaceMeetsOneAboutEveryInterval 16
+  TheStormySeasAreFarFromHome 16
+SingersAliveTests 50 s, 49 s of work
+  EveryCitysLineSaidNamesACityThatKeepsAWantedLineAndTheWayIsTrue 42
+GorgeTests 50 s, 48 s of work
+  AGorgeSiteWithNoGorgeBecomesAnother 24
+  ARiverRunsDownhillToTheSea 6
+  ATrailLeadsAlongTheRimToTheBridge 6
+  TheBridgeSpansTheGorgeAndLeavesTheGroundAlone 5
+  TheFallsStandAboveTheBridgeAndTheRiverTwiceAsFarBelow 5
+MidnightAshoreTests 48 s, 45 s of work
+  WhoWalksAtMidnightGoesOnWhereTheyWereWheneverTheShipCame 31
+  WhoWalksAtMidnightGoesOnWhereTheyWere 13
+StormSeaRaftTests 47 s, 44 s of work
+  TheRaftRidesATenMetreSea 43
+IslandsKeptTests 45 s, 43 s of work, found 1
+  ACachedIslandAndCityAreTheMadeOnes 21
+  NothingTheStaticsHoldIsCopied 19
+PoolIsleWalkedTests 42 s, 41 s of work
+  AndSoItIsOnFortyMore 39
+GreatStormTests 51 s, 40 s of work
+  TenMetreSeasSharpenButSeldomLoopOver 27
+  OrdinaryStormsBlowAndRaiseTheirSeasAsBefore 20
+HomePlacesBuiltTests 37 s, 40 s of work
+  TheRestOfTheIslandIsDressedAsItWas 34
+FjordIslandTests 44 s, 39 s of work
+  ItsPlaceIsClearOfEveryOtherIslandAndTheSeaLanes 40
+GameSeedCityTests 40 s, 39 s of work
+  OnEveryOtherSeedEachCityKeepsTheKindTheFitGivesIt 35
+ViewsTests 41 s, 38 s of work
+  EveryIslandKeepsTheViewRules 17
+  TrailsMostlyKeepTheirSightHiddenUntilTheEnd 15
+MadeIslandsMemoryTests 69 s, 38 s of work, found 1
+  ASailPastTheGorgeIslandAndBackHoldsAsMuchAtItsEndAsAtItsStart 66
+BoneVillageTests 49 s, 37 s of work
+  RiksAndMawassVillagesAreLaidWithTheirStreetsAndRoads 40
+CityPlacesTests 38 s, 37 s of work
+  ABoneCityWithTwoWellsHasAShrineNearestItsSacredGround 34
+TalkCityTests 37 s, 36 s of work, found 1
+  TheTownIsThePlans 15
+  TheWayFollowsThePlansStreetsToThePlace 15
+MadeIslandsOutlineSeenTests 43 s, 35 s of work, found 1
+  AnOutlineIsSeenWhereverItsMadeIslandIs 39
+WeatherKindTests 37 s, 34 s of work
+  NoStormComesBareAtTheSixPlaces 33
+CityShoreTests 36 s, 34 s of work, found 1
+  EveryRaisedStretchIsAtTheQuaysHeightAndAQuayHasItsMoorings 21
+  LowLandAFillCutsOffFromTheSeaAndTheFillsBanksDoNotLookBeach 5
+CityMainStreetTests 43 s, 33 s of work
+  AKindWithNoStreetOrderKeepsItsStreetsAsTheyWere 19
+  TonosHasOneMainStreetFromTheQuayToTheWoolHallWiderThanAnyOtherAndShopFronted 18
+GrownHillPathEverySeedTests 43 s, 33 s of work
+  NoStretchIsSteeperThanTodaysSteepest 28
+  TheShrineStandsClearOfTheRocksAndThePalms 7
+GrassWaterTests 36 s, 33 s of work
+  TheSameMeadowFireBurnsTwoToThreeTimesTheGroundInADryAfternoonAsAtDawnAfterFog 32
+SailSideTests 34 s, 33 s of work
+  LeftToItselfBeforeTheWindWithTheYardSquareTheSailHoldsItsSide 31
+  SteeredOnACourseTheSailNeverCrossesAtAnyPointOfSailing 31
+AshoreLandingTests 34 s, 32 s of work
+  EveryKindOfLandingMeetsTwoKindsAndNotAZoo 31
+CrowdTests 33 s, 31 s of work, found 1
+  InTheBoneAndChalkCitiesNobodyIsInTheSeaTheWallOrABuildingAndNobodyJumps 15
+  ACallForTheThreeHundredNearestCostsLittleAndIsTheSameOnASecondMaking 12
+PeopleCityTests 30 s, 29 s of work
+  AWorkStillShortAfterTheCrewsWalkHiresFromFartherNearestFirstAndTheHiredReachIt 18
+BigIslandTests 30 s, 28 s of work
+  TheVastestIslandIsHeldInItsShare 27
+SiteTests 30 s, 28 s of work
+  EveryIslandKeepsTheSiteRules 12
+  TheDrawIsTheHighestTier 10
+GrownExtentEverySeedTests 36 s, 27 s of work
+  TheBenchsViewUnderTheReefIsInTheLagoonNotOnTheRidge 22
+  TheGrownHomeTellsItsTrueSize 8
+GrownDressingTests 35 s, 27 s of work
+  OnTheKeptGroundTheGroundsLayersAreAsWithoutTheRidgesWet 24
+CitySquaresWholeTests 30 s, 25 s of work
+  EverySquareIsLevelledWholeAndEveryStreetComesToItOrHasItsStair 22
+CityYardTests 26 s, 24 s of work, found 1
+  ASlipIsGroundThatRunsDownIntoTheWaterWithTheShipOnIt 19
+HomePlacesEverySeedTests 29 s, 22 s of work
+  TheFiveStandOnTheSameGoodGround 21
+ShipFloodTests 23 s, 21 s of work
+  TheWaterSheTakesInLiesOnHerLowerDeckAndSheFloatsLowerForIt 18
+MastTests 23 s, 20 s of work, found 1
+  HeldStillUnderTheWovenSailAtWindLevel5TheMastCreaksAndHolds 20
+  HeldStillUnderTheOldSailAtWindLevel5TheMastBreaksAsBefore 17
+  SailingUnderTheOldSailAtWindLevel5TheMastBreaks 17
+  SailingUnderTheWovenSailAtWindLevel27TheMastDoesNotCreak 17
+CityJoinsTests 22 s, 20 s of work, found 1
+  EverySmallSquareStandsOnAStreet 13
+BoatFireTests 19 s, 20 s of work
+  AFireAtTheFootOfTheShipsMainMastLeftAloneAndFoughtByTwo 17
+MadeIslandsBackgroundTests 22 s, 19 s of work
+  AnOutlineAtOnceThenTheMadeIsland 19
+PassageTests 22 s, 19 s of work
+  OnTheGamesSeedTheWayToRiksQuayKeepsClearOfEveryIslandsShoalGround 18
+CityMajorsTests 21 s, 19 s of work
+  NoMajorRoadLiesInsideAnothersWidthButWhereTheyMeet 17
+TerraceStairFitCityTests 18 s, 17 s of work
+  EveryPlanStairComesDownToLandOrAQuay 14
+CityPlanTests 18 s, 16 s of work, found 3
+  AWalkBetweenTwoDoorsIsAtMostAboutHalfAgainTheStraightLine 8
+PatchWeatherTests 16 s, 15 s of work
+  TheDugoutBeamOnInAStrongSeaForThreeMinutes 10
+CityHouseFormsTests 16 s, 14 s of work, found 1
+  EveryRibHousesPlotIsLaidForAFormAndAHandAsWideAsItNeeds 7
+  ACityWhoseHouseGivesNoFormsLaysNoPlotForOne 5
+MadeIslandStepsCostTests 16 s, 14 s of work
+  EachStepsCost 10
+WaysTests 15 s, 14 s of work
+  ASettledIslandKeepsItsLandingAndItsRules 10
+PathEverySeedTests 14 s, 13 s of work
+  EveryWorldHasItsPathAndShrine 12
+TerraceFlightsCityTests 14 s, 13 s of work
+  EveryPlanStairIsLaidDownItsFace 10
+KitFurnishTests 17 s, 12 s of work, found 1
+  NoTwoOfTwentyRoomsOfAKindAreAlike 11
+ShipSinkTests 13 s, 11 s of work, found 1
+  AShipFilledToSinkingStaysWhereSheFilledAndHerPlaceStaysANumber 9
+CityCorridorsTests 13 s, 11 s of work
+  ACityWhoseRulesAskForNoneOfItLaysItsHomesAsBefore 6
+RaftTests 12 s, 10 s of work
+  UnderSailBeforeAWindLevelTwoTheRaftIsFaster 8
+  UnderSailBeforeAWindLevelOneTheRaftMakesTheScriptedRunsSpeed 8
+CitySquaresTests 11 s, 10 s of work
+  ACityWhoseRulesAskForNoSquaresLaysNone 7
+WheelTests 12 s, 10 s of work
+  LetGoTheWheelHoldsAMinuteAndHerHeadingIsRead 8
+GrownHillPathTests 13 s, 9 s of work
+  TheShrineStandsClearOfTheRocksAndThePalms 10
+CityQuarterEdgesTests 10 s, 9 s of work
+CityQuartersTests 10 s, 9 s of work
+TillerTests 11 s, 8 s of work
+  SetTenDegreesAndLetGoTheTillerHoldsForAMinute 9
+TownCoreTests 11 s, 7 s of work
+PlanExportTests 10 s, 7 s of work
+StormDiscTests 10 s, 6 s of work
+BirdTests 8 s, 6 s of work
+  NothingJumpsThroughAWholeDay 5
+NoStoneInTheAirTests 4000 s, 4000 s of work
+TheWholeVoyageTests 2400 s, 2400 s of work

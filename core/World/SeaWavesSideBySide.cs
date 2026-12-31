@@ -66,12 +66,11 @@ public sealed partial class SeaWaves
         for (int i = 0; i < waves.Length && i < phase.Length; i++)
         {
             ref readonly var w = ref waves[i];
-            var angle = Angle(w, phase[i], x, z);
-            var s = SideBySideTrig.Sin(angle);
+            SideBySideTrig.Both(Angle(w, phase[i], x, z), out var s, out var c);
             sumUp += new Vector<float>(w.up) * s;
             sumX += new Vector<float>(w.flowX) * s;
             sumZ += new Vector<float>(w.flowZ) * s;
-            sumY -= new Vector<float>(w.flowDown) * SideBySideTrig.Cos(angle);
+            sumY -= new Vector<float>(w.flowDown) * c;
         }
         up = sumUp;
         toX = sumX;
@@ -113,11 +112,25 @@ public static class SideBySideTrig
     public static Vector<float> Sin(Vector<float> f) => Turned(f, 0);
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static void Both(Vector<float> f, out Vector<float> sin, out Vector<float> cos)
+    {
+        Vector.Widen(f, out var low, out var high);
+        SinAndCosOf(low, out var sinLow, out var cosLow);
+        SinAndCosOf(high, out var sinHigh, out var cosHigh);
+        sin = Sure(f, 0, sinLow, sinHigh);
+        cos = Sure(f, 1, cosLow, cosHigh);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     static Vector<float> Turned(Vector<float> f, long quarters)
     {
         Vector.Widen(f, out var low, out var high);
-        low = SinOf(low, quarters);
-        high = SinOf(high, quarters);
+        return Sure(f, quarters, SinOf(low, quarters), SinOf(high, quarters));
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    static Vector<float> Sure(Vector<float> f, long quarters, Vector<double> low, Vector<double> high)
+    {
         var least = Vector.Narrow(low - Vector.Abs(low) * new Vector<double>(Doubt), high - Vector.Abs(high) * new Vector<double>(Doubt));
         var most = Vector.Narrow(low + Vector.Abs(low) * new Vector<double>(Doubt), high + Vector.Abs(high) * new Vector<double>(Doubt));
         var sure = Vector.Equals(least, most) & Vector.LessThanOrEqual(Vector.Abs(f), new Vector<float>(SureTrig.Farthest)) & ~Vector.Equals(f, Vector<float>.Zero);
@@ -127,6 +140,21 @@ public static class SideBySideTrig
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     static Vector<double> SinOf(Vector<double> x, long quarters)
     {
+        Parts(x, out var s, out var c, out var turns);
+        return Of(turns + new Vector<long>(quarters), s, c);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    static void SinAndCosOf(Vector<double> x, out Vector<double> sin, out Vector<double> cos)
+    {
+        Parts(x, out var s, out var c, out var turns);
+        sin = Of(turns, s, c);
+        cos = Of(turns + Vector<long>.One, s, c);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    static void Parts(Vector<double> x, out Vector<double> s, out Vector<double> c, out Vector<long> turns)
+    {
         var big = x * new Vector<double>(TwoOverPi) + new Vector<double>(Rounder);
         var n = big - new Vector<double>(Rounder);
         var r = x - n * new Vector<double>(Pio2A) - n * new Vector<double>(Pio2B) - n * new Vector<double>(Pio2C);
@@ -134,9 +162,14 @@ public static class SideBySideTrig
         var v = z * r;
         var h = new Vector<double>(0.5) * z;
         var w = Vector<double>.One - h;
-        var s = r + v * (new Vector<double>(S1) + z * (new Vector<double>(S2) + z * (new Vector<double>(S3) + z * (new Vector<double>(S4) + z * (new Vector<double>(S5) + z * new Vector<double>(S6))))));
-        var c = w + (Vector<double>.One - w - h + z * (z * (new Vector<double>(C1) + z * (new Vector<double>(C2) + z * (new Vector<double>(C3) + z * (new Vector<double>(C4) + z * (new Vector<double>(C5) + z * new Vector<double>(C6))))))));
-        var q = Vector.AsVectorInt64(big) + new Vector<long>(quarters);
+        s = r + v * (new Vector<double>(S1) + z * (new Vector<double>(S2) + z * (new Vector<double>(S3) + z * (new Vector<double>(S4) + z * (new Vector<double>(S5) + z * new Vector<double>(S6))))));
+        c = w + (Vector<double>.One - w - h + z * (z * (new Vector<double>(C1) + z * (new Vector<double>(C2) + z * (new Vector<double>(C3) + z * (new Vector<double>(C4) + z * (new Vector<double>(C5) + z * new Vector<double>(C6))))))));
+        turns = Vector.AsVectorInt64(big);
+    }
+
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    static Vector<double> Of(Vector<long> q, Vector<double> s, Vector<double> c)
+    {
         var odd = Vector.Equals(q & Vector<long>.One, Vector<long>.One);
         return Vector.AsVectorDouble(Vector.AsVectorInt64(Vector.ConditionalSelect(odd, c, s)) ^ (Vector.ShiftLeft(q, 62) & new Vector<long>(long.MinValue)));
     }

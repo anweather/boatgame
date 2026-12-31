@@ -212,6 +212,7 @@
     <Compile Include="$(Game)Fire/SmokeOrder.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/FarSightRules.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/FarGrown.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Far/BesideStays.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/IWorldShape.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/SphereWorld.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/FlatWorld.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1431,6 +1432,7 @@
     <Compile Include="$(Game)City/Scene/ShipsLaid.cs" Link="Game/City/Scene/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Scene/CitySigns.cs" Link="Game/City/Scene/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Scene/LayingPace.cs" Link="Game/City/Scene/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)City/Scene/SailInWait.cs" Link="Game/City/Scene/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Scene/ShipSigns.cs" Link="Game/City/Scene/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Scene/TownCorner.cs" Link="Game/City/Scene/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Scene/TownPacked.cs" Link="Game/City/Scene/%(Filename)%(Extension)" />

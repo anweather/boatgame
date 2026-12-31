@@ -1,4 +1,4 @@
-// Every world starts whole (#1784): what a game makes as it starts is made for world after world with every new part on, some twenty worlds always and two hundred with the long tests; each world that fails is named with why.
+// Every world starts whole (#1784): what a game makes as it starts is made for world after world with every new part on, some twenty worlds always and two hundred with the long tests; each world that fails is named with why. The long tests that ask all two hundred raise each world once and ask it everything, each its own answers of it (#625).
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -15,25 +15,38 @@ public class EveryWorldStartsTests
 
     static readonly int[] few = { 1, 4, 5, 8, 10, 13, 15, 18, 21, 26, 30, 33, 34, 35, 38, 62, 71, 120, 167, 200 };
 
-    static void EachIsWhole(IEnumerable<int> worlds, Func<StartedWorld, IEnumerable<string>> faults)
+    static ConcurrentDictionary<int, List<string>>[] Asked(IEnumerable<int> worlds, params Func<StartedWorld, IEnumerable<string>>[] questions)
     {
-        var bad = new ConcurrentDictionary<int, List<string>>();
+        var bad = questions.Select(_ => new ConcurrentDictionary<int, List<string>>()).ToArray();
         Parallel.ForEach(worlds, fewerThanTheSharedWorldKeeps, seed =>
         {
-            List<string> found;
-            try
+            var world = new Lazy<StartedWorld>(() => new StartedWorld(seed));
+            for (int q = 0; q < questions.Length; q++)
             {
-                found = faults(new StartedWorld(seed)).ToList();
+                List<string> found;
+                try
+                {
+                    found = questions[q](world.Value).ToList();
+                }
+                catch (Exception e)
+                {
+                    found = new List<string> { "threw " + e };
+                }
+                if (found.Count > 0) bad[q][seed] = found;
             }
-            catch (Exception e)
-            {
-                found = new List<string> { "threw " + e };
-            }
-            if (found.Count > 0) bad[seed] = found;
         });
+        return bad;
+    }
+
+    static void NoneIsBad(ConcurrentDictionary<int, List<string>> bad)
+    {
         string said = string.Join("\n", bad.OrderBy(b => b.Key).Select(b => $"world {b.Key}: {string.Join("; ", b.Value)}"));
         Assert.IsEmpty(bad, $"{bad.Count} worlds do not start whole\n{said}");
     }
+
+    static void EachIsWhole(IEnumerable<int> worlds, Func<StartedWorld, IEnumerable<string>> faults) => NoneIsBad(Asked(worlds, faults)[0]);
+
+    static readonly Lazy<ConcurrentDictionary<int, List<string>>[]> ofEvery = new(() => Asked(Every, Village, Standing, LaidFaults.Of));
 
     static IEnumerable<int> Every => Environment.GetEnvironmentVariable("WORLDS") is { } some ? some.Split('-') is { Length: 2 } ends ? Enumerable.Range(int.Parse(ends[0]), int.Parse(ends[1]) - int.Parse(ends[0]) + 1) : some.Split(',').Select(int.Parse) : Enumerable.Range(1, Worlds);
 
@@ -41,13 +54,13 @@ public class EveryWorldStartsTests
 
     static IEnumerable<int> First(int worlds) => Picked ? Every : Every.Take(worlds);
 
-    static IEnumerable<string> Village(StartedWorld w) => VillageFaults.InNumbers(w.Alive(Day, DaySky.Fair()));
+    static IEnumerable<string> Village(StartedWorld w) => VillageFaults.InNumbers(w.FairDay);
 
     [Test]
     public void TheHomeVillageHasItsPeopleAndItsAnimals() => EachIsWhole(few, Village);
 
     [Test, Category("Long")]
-    public void TheHomeVillageHasItsPeopleAndItsAnimalsInTwoHundredWorlds() => EachIsWhole(Every, Village);
+    public void TheHomeVillageHasItsPeopleAndItsAnimalsInTwoHundredWorlds() => NoneIsBad(ofEvery.Value[0]);
 
     static readonly Dictionary<int, (string fault, string why)> known = new()
     {
@@ -55,23 +68,23 @@ public class EveryWorldStartsTests
         [126] = ("the goat behind the old couple's", "she cuts the corner of the old couple's terrace, where its wall is thinner than a square of the ground she reads"),
     };
 
-    static IEnumerable<string> Standing(StartedWorld w) => VillageFaults.WhereTheyStand(w.Alive(Day, DaySky.Fair())).Where(f => !known.TryGetValue(w.seed, out var k) || !f.Contains(k.fault));
+    static IEnumerable<string> Standing(StartedWorld w) => VillageFaults.WhereTheyStand(w.FairDay).Where(f => !known.TryGetValue(w.seed, out var k) || !f.Contains(k.fault));
 
     [Test]
     public void NobodyOfTheHomeVillageStandsInTheSeaOrAWall() => EachIsWhole(few.Take(10), Standing);
 
     [Test, Category("Long")]
-    public void NobodyOfTheHomeVillageStandsInTheSeaOrAWallInTwoHundredWorlds() => EachIsWhole(Every, Standing);
+    public void NobodyOfTheHomeVillageStandsInTheSeaOrAWallInTwoHundredWorlds() => NoneIsBad(ofEvery.Value[1]);
 
     [Test]
     public void TheRestOfAStartIsLaid() => EachIsWhole(few.Take(6), LaidFaults.Of);
 
     [Test, Category("Long")]
-    public void TheRestOfAStartIsLaidInTwoHundredWorlds() => EachIsWhole(Every, LaidFaults.Of);
+    public void TheRestOfAStartIsLaidInTwoHundredWorlds() => NoneIsBad(ofEvery.Value[2]);
 
     static string PrintOf(StartedWorld w)
     {
-        var alive = w.Alive(Day, DaySky.Fair());
+        var alive = w.FairDay;
         var beasts = new VillageBeasts(alive);
         var all = new System.Text.StringBuilder();
         void Stay(float from, float to, UnityEngine.Vector3 at) => all.Append(FormattableString.Invariant($"{from:R} {to:R} {at.x:R} {at.y:R} {at.z:R};"));

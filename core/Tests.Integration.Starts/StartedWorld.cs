@@ -35,6 +35,10 @@ public sealed class StartedWorld
 
     public HomeVillageAlive Alive(int day, DaySky sky = null) => HomeVillageAlive.Of(home, rows, frames, day, sky ?? (VillageDay.On ? VillageDay.Dry(Sky(day)) : Sky(day)));
 
+    HomeVillageAlive fairDay;
+
+    public HomeVillageAlive FairDay => fairDay ??= Alive(EveryWorldStartsTests.Day, DaySky.Fair());
+
     public void Weathered(HomeVillageAlive alive, int day)
     {
         if (VillageDay.On) VillageDay.Lay(alive, VillageSky.Of(seed, World.Of(alive.middle), day, TalkSettings.Default, Pace.Settings), alive.WaysGround());

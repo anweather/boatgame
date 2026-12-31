@@ -4,6 +4,7 @@ import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 import { Hours, Moons, Programs, Weathers, kept, shaders, shortened, sources } from './clouds.mjs';
 import { CastWhole, NeverTold, heldIn, kindsOf, Skies } from './cloudkinds.mjs';
@@ -14,6 +15,17 @@ const read = (f) => JSON.parse(readFileSync(join(kept, f), 'utf8')), told = read
 
 test('the page\'s cloud shaders were turned from the game\'s as they are now', () => {
   assert.equal(told.from, sources(), 'a sky shader has changed: node tools/walk-page/clouds.mjs');
+});
+
+test('only what the clouds read makes them stale', () => {
+  const now = sources(), stale = (path, before = '') => {
+    const file = fileURLToPath(new URL(`../../${path}`, import.meta.url)), text = readFileSync(file, 'utf8');
+    assert.ok(text.includes(before), `${path} has ${before}`);
+    return sources((f) => (f === file ? text.replace(before, () => `static float Changed;\n${before}`) : readFileSync(f, 'utf8'))) !== now;
+  };
+  const scripts = 'unity/Assets/Boat/Scripts', sky = `${scripts}/Sky/Shaders`, page = 'tools/walk-page', cloudPass = `${sky}/CloudPass.shader`;
+  for (const [path, before] of [[`${sky}/SkyCommon.hlsl`], [`${sky}/StormShade.hlsl`], [`${scripts}/Air/Shaders/PeakShape.hlsl`], [`${sky}/ToneCurve.shader`, '#include "PeakCapForm.hlsl"'], [cloudPass, '#include "CloudTraced.hlsl"'], [`${page}/cloudpasses.shader`, 'struct AirMet'], [`${page}/cloudkinds.mjs`]]) assert.ok(stale(path, before), `${path} is read`);
+  for (const [path, before] of [[`${scripts}/Light/Shaders/LeafShadow.hlsl`], [`${scripts}/World/Shaders/EffectClock.hlsl`], [`${scripts}/Air/Shaders/AiredLit.hlsl`], [`${sky}/Bolt.shader`], [`${sky}/LandLit.hlsl`], [cloudPass, '#include "LandLit.hlsl"']]) assert.ok(!stale(path, before), `${path} is not read`);
 });
 
 test('turned again they come out the same', { skip: !existsSync('/opt/vksdk') && 'no shader compiler here' }, async () => {

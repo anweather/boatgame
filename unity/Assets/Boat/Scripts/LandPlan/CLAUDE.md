@@ -194,7 +194,8 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   draws (a levelled pad, a building's platform). The grid's cells within `Margin` (3 m) of each `FineArea`
   (`IslandPlan.FineAreasOf`, filled by the village, `HomeVillageLaid`) are left out of the ground's mesh and collider
   (`GroundTiles.Grid`/`Cut`'s hole) and drawn again every `Step` (0.5 m): the grid's own surface to the bit at the
-  hole's outline, the true worked ground `Blend` (1.5 m) in (`IslandPlan.DrawnFine`, which asks the village's
+  hole's outline, with corners there only where the grid has one (`Stitched`: a corner between two of the grid's lay a hair off its edge far from
+  the world's middle, where a place is known to a centimetre, and the slits showed as black dashes, #1804), the true worked ground `Blend` (1.5 m) in (`IslandPlan.DrawnFine`, which asks the village's
   `VillageWorksDrawnFine`: behind a retaining wall the slope's own ground, under the wall's stones). Steeper than
   `EarthFrom` it is bare earth (the colour's worn channel) and grows no grass; an area's own floor grows none
   (`grassless`), but a ragged lip of grass hangs over a cut face's top (`Lip`, `LipShare` of its top row). `Bank` sets a

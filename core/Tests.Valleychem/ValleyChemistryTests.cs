@@ -196,15 +196,13 @@ public class ValleyChemistryTests
     [Test]
     public void TheWorldIsMadeAsleepInItsChunks()
     {
-        GC.Collect();
-        GC.WaitForPendingFinalizers();
-        long before = GC.GetTotalMemory(true);
+        long before = HeapLives.Bytes();
         double began = CpuMs();
         var fresh = ValleyCells.Read(IsleFolder());
         double read = (CpuMs() - began) / 1000;
         var v = new ValleyChemistry(ValleyChemistry.ReadRules(RulesFolder()), fresh);
         double made = (CpuMs() - began) / 1000;
-        long bytes = GC.GetTotalMemory(true) - before;
+        long bytes = HeapLives.Bytes() - before;
         TestContext.Out?.WriteLine($"VALLEY CHEMISTRY made: {v.world.ChunkCoords.Count} chunks of {Chunks.Size} x {Chunks.Size} cells, {v.Awake} awake; {bytes / 1048576.0:0.0} MB held with its isle's file (bound {MostMakeBytes >> 20} MB); read {read:0.00} s, made {made:0.00} s of CPU (bound {MostMakeSeconds:0} s)");
         Assert.That(v.world.W, Is.EqualTo(1728));
         Assert.That(v.world.H, Is.EqualTo(1728));
@@ -223,11 +221,11 @@ public class ValleyChemistryTests
         var home = ChunkOf(player);
         var far = (cx: home.cx >= Side / 2 ? home.cx - 10 : home.cx + 10, cy: home.cy);
         string farBefore = v.world.ChunkHash(far.cx, far.cy);
-        long before = GC.GetTotalMemory(true);
+        long before = HeapLives.Bytes();
         double began = CpuMs();
         v.Step(new[] { Landing() });
         double wake = (CpuMs() - began);
-        long woken = GC.GetTotalMemory(true) - before;
+        long woken = HeapLives.Bytes() - before;
         int awake = v.Awake;
         var players = new[] { Landing() };
         Run(v, players, 30);

@@ -2,15 +2,15 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// Every island seen from far off (B148, B164, B168): the one drawer of the islands' far shapes. Which islands want one, and how far each is seen, is Reach's (over the curve of the world from the eye, and the air not yet hiding it); which islands are wanted is worked out on a worker after the first look (T80: on the main thread it took 16 ms in a frame arriving at the gorge island), each shape is made on a worker from its plan (IslandFar.For), nearest first, the stand-in until the island's own shape from afar is there and that until the coarse island is (#1672; one taking another's place while it may be looked at grows into it, FarGrown), and drawn where the island itself is not (Islands shows it within its hand-over, once it is built), with what another module hands it to draw beside an island (Beside: a great city's skyline and its lights, F46, D53) in the same air and pull, fading in by its own distance and over BesideComesIn seconds once handed, and across the hand-over's band over the island itself, pulled a little toward the eye and fading out (F40: handingOver, Reach.FarLeft), a great city laid there drawn under it as the island itself is (CitiesInWorld, F44), and the things handed it to draw at their own place and turn (Thing: a boat's block past its LODGroup's last line, F48, drawn there in the same shader, so the two are one picture where they meet), from their own distance on while over the horizon and not hidden by the air; all in the air (Air.hlsl), sunk by the curve of the world and drawn nearer and smaller past Reach.DrawnAt. ForestBeacon draws the forest island's rain and cloud cap.
+// Every island seen from far off (B148, B164, B168): the one drawer of the islands' far shapes. Which islands want one, and how far each is seen, is Reach's (over the curve of the world from the eye, and the air not yet hiding it); which islands are wanted is worked out on a worker after the first look (T80: on the main thread it took 16 ms in a frame arriving at the gorge island), each shape is made on a worker from its plan (IslandFar.For), nearest first, the stand-in until the island's own shape from afar is there and that until the coarse island is (#1672; one taking another's place while it may be looked at grows into it, FarGrown), and drawn where the island itself is not (Islands shows it within its hand-over, once it is built), with what another module hands it to draw beside an island (Beside: a great city's skyline and its lights, F46, D53) in the same air and pull, fading in by its own distance and over BesideComesIn seconds once handed, and across the hand-over's band over the island itself, pulled a little toward the eye and fading out (F40: handingOver, Reach.FarLeft), a great city laid there drawn under it as the island itself is (CitiesInWorld, F44), or, where what was handed says how much of its own thing stands there (standing, #1820), staying at its true place among the land and the houses until that is whole (BesideStays), and the things handed it to draw at their own place and turn (Thing: a boat's block past its LODGroup's last line, F48, drawn there in the same shader, so the two are one picture where they meet), from their own distance on while over the horizon and not hidden by the air; all in the air (Air.hlsl), sunk by the curve of the world and drawn nearer and smaller past Reach.DrawnAt. ForestBeacon draws the forest island's rain and cloud cap.
 [ExecuteAlways]
 [DefaultExecutionOrder(100)]
 public class FarShapes : MonoBehaviour
 {
     public const string IslandShader = "Boat/Far Island";
     public const int Workers = 2;
-    public const float LookAgainPast = 250f, LookAgainHigher = Reach.LooksFrom, DropPast = 1.2f, HandOverPull = 0.02f;
-    public const int BeforeCloudsFallsAndSmoke = 30;
+    public const float LookAgainPast = 250f, LookAgainHigher = Reach.LooksFrom, DropPast = 1.2f, HandOverPull = 0.02f, StaysPull = 0.00001f;
+    public const int BeforeCloudsFallsAndSmoke = 30, StaysAfterTheFar = 1;
     static readonly int SrcBlendId = Shader.PropertyToID("_SrcBlend"), DstBlendId = Shader.PropertyToID("_DstBlend"), ZWriteId = Shader.PropertyToID("_ZWrite"), PullId = Shader.PropertyToID("_Pull"), FarLeftId = Shader.PropertyToID("_FarLeft"), CullId = Shader.PropertyToID("_Cull"), LitId = Shader.PropertyToID("_Lit"), StillWasId = Shader.PropertyToID("_StillWas");
 
     public static FarShapes Instance { get; private set; }
@@ -37,42 +37,29 @@ public class FarShapes : MonoBehaviour
         public Material lit;
         public float from, fadesOver, highest, shown;
         public MaterialPropertyBlock block, glow;
-        public System.Func<float> litBy;
+        public System.Func<float> litBy, standing;
+        public readonly BesideStays stays = new();
     }
 
     readonly Dictionary<long, Besides> besides = new();
-    [System.NonSerialized] Material beside, besideFading, besideHanding;
+    [System.NonSerialized] Material beside, besideFading, besideHanding, besideStaying;
 
     public const float BesideComesIn = 2f;
 
     public static float LightsLit;
 
-    sealed class FarThing
-    {
-        public Transform at;
-        public Mesh shape;
-        public float from;
-    }
+    readonly FarThings things = new();
 
-    readonly List<FarThing> things = new();
-
-    public int DrawnThings { get; private set; }
+    public int DrawnThings => things.Drawn;
 
     public static bool Thing(Transform at, Mesh shape, float from)
     {
         if (Instance == null || at == null) return false;
-        foreach (var t in Instance.things)
-            if (t.at == at)
-            {
-                t.shape = shape;
-                t.from = from;
-                return true;
-            }
-        Instance.things.Add(new FarThing { at = at, shape = shape, from = from });
+        Instance.things.Put(at, shape, from);
         return true;
     }
 
-    public static void LetGoThing(Transform at) => Instance?.things.RemoveAll(t => t.at == at);
+    public static void LetGoThing(Transform at) => Instance?.things.LetGo(at);
 
     public int DrawnBeside { get; private set; }
     readonly List<IslandSeen> near = new(), wanted = new();
@@ -110,12 +97,12 @@ public class FarShapes : MonoBehaviour
 
     public static long Key(Vector2 centre) => FarKeys.Of(centre);
 
-    public static bool Beside(Vector2 centre, Mesh shape, Mesh lights, Material lit, float from, float fadesOver, float highest, System.Func<float> litBy = null)
+    public static bool Beside(Vector2 centre, Mesh shape, Mesh lights, Material lit, float from, float fadesOver, float highest, System.Func<float> litBy = null, System.Func<float> standing = null)
     {
         if (Instance == null) return false;
         var key = FarKeys.Beside(centre);
         Instance.LetGoBeside(key);
-        Instance.besides[key] = new Besides { shape = shape, lights = lights, lit = lit, from = from, fadesOver = Mathf.Max(fadesOver, 1f), highest = highest, litBy = litBy };
+        Instance.besides[key] = new Besides { shape = shape, lights = lights, lit = lit, from = from, fadesOver = Mathf.Max(fadesOver, 1f), highest = highest, litBy = litBy, standing = standing };
         return true;
     }
 
@@ -174,6 +161,12 @@ public class FarShapes : MonoBehaviour
             besideHanding = HandingOver(shader);
             besideHanding.name = IslandShader + ", beside, handing over";
             besideHanding.SetFloat(CullId, (float)UnityEngine.Rendering.CullMode.Off);
+            besideStaying = HandingOver(shader);
+            besideStaying.name = IslandShader + ", beside, staying";
+            besideStaying.renderQueue += StaysAfterTheFar;
+            besideStaying.SetFloat(PullId, StaysPull);
+            besideStaying.SetFloat(ZWriteId, 1f);
+            besideStaying.SetFloat(CullId, (float)UnityEngine.Rendering.CullMode.Off);
         }
     }
 
@@ -195,7 +188,8 @@ public class FarShapes : MonoBehaviour
         Gone(beside);
         Gone(besideFading);
         Gone(besideHanding);
-        beside = besideFading = besideHanding = null;
+        Gone(besideStaying);
+        beside = besideFading = besideHanding = besideStaying = null;
         madeFor = int.MinValue;
     }
 
@@ -229,7 +223,7 @@ public class FarShapes : MonoBehaviour
         using var cost = Cost.Of("FarShapes.Update");
         Drawn = 0;
         DrawnBeside = 0;
-        DrawnThings = 0;
+        things.Begin();
         round++;
         var islands = FarFaces.Islands;
         int seed = islands.Here ? islands.Seed : 1;
@@ -260,54 +254,49 @@ public class FarShapes : MonoBehaviour
             float left = handing ? Reach.FarLeft(f.plan, Reach.Away(centre, eye, FarGrown.Over(height, f.plan.Extent.peak))) : 1f;
             if (FarSights.SmokeShown) sights.Draw(Key(f.plan), f.smoke, centre, cam.transform.position, air, left);
             if (FarSights.On) sights.Draw(Key(f.plan), f.birds, centre, cam.transform.position, air, left);
-            if (left <= 0f || handing && handingOver == null) continue;
+            besides.TryGetValue(FarKeys.Beside(f.plan.centre), out var b);
+            bool stays = b != null && b.standing != null;
+            if (stays) b.stays.Step(handing, left, b.standing(), GameClock.FrameTookSeconds);
+            if (left <= 0f && !(stays && b.stays.Left > 0f) || handing && handingOver == null) continue;
             if (away - f.plan.half > Reach.SeenTo(f.plan, air, height, f.highest)) continue;
             var at = new Vector3(centre.x, 0f, centre.y);
-            var rp = new RenderParams(handing ? handingOver : island) { worldBounds = Bounds(cam.transform.position, at, f.plan.half, f.highest), shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
-            if (handing || f.grown < 1f)
+            if (left <= 0f)
             {
-                f.left ??= new MaterialPropertyBlock();
-                f.left.SetFloat(FarLeftId, left);
-                f.left.SetFloat(StillWasId, 1f - f.grown);
-                rp.matProps = f.left;
+                DrawBeside(b, at, away, handing, left, cam.transform.position, f.plan.half, Mathf.Max(f.highest, b.highest));
+                continue;
             }
-            f.mayBeSeen = FarGrown.MaySee(cam.transform.forward, at - cam.transform.position, f.plan.half, cam.fieldOfView, cam.aspect);
-            DrawsTold.Tell("far islands", rp, f.mesh, 0, 1);
-            Graphics.RenderMesh(rp, f.mesh, 0, Matrix4x4.Translate(at));
-            f.drawnAt = round;
-            Drawn++;
-            if (besides.TryGetValue(FarKeys.Beside(f.plan.centre), out var b)) DrawBeside(b, at, away, handing, left, cam.transform.position, f.plan.half, Mathf.Max(f.highest, b.highest));
+            DrawFar(f, at, handing, left, cam);
+            if (b != null) DrawBeside(b, at, away, handing, left, cam.transform.position, f.plan.half, Mathf.Max(f.highest, b.highest));
         }
         if (FarSights.SmokeShown) sights.End();
-        DrawThings(cam.transform.position, air);
+        things.Draw(island, cam.transform.position, air);
     }
 
-    void DrawThings(Vector3 eye, Air air)
+    void DrawFar(Far f, Vector3 at, bool handing, float left, Camera cam)
     {
-        things.RemoveAll(t => t.at == null);
-        foreach (var t in things)
+        var rp = new RenderParams(handing ? handingOver : island) { worldBounds = Bounds(cam.transform.position, at, f.plan.half, f.highest), shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
+        if (handing || f.grown < 1f)
         {
-            if (t.shape == null || !t.at.gameObject.activeInHierarchy) continue;
-            var shape = t.shape.bounds;
-            var middle = t.at.TransformPoint(shape.center);
-            float away = (middle - eye).magnitude;
-            if (away < t.from) continue;
-            float half = shape.extents.magnitude, top = middle.y + shape.extents.y, bottom = middle.y - shape.extents.y;
-            if (away - half > Mathf.Min(Reach.OverHorizon(eye.y, top), Reach.AirSeenTo(LowHaze.Toward(air, eye.y, top)))) continue;
-            var rp = new RenderParams(island) { worldBounds = Bounds(eye, new Vector3(middle.x, bottom, middle.z), half, top - bottom), shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
-            DrawsTold.Tell("far things", rp, t.shape, 0, 1);
-            Graphics.RenderMesh(rp, t.shape, 0, t.at.localToWorldMatrix);
-            DrawnThings++;
+            f.left ??= new MaterialPropertyBlock();
+            f.left.SetFloat(FarLeftId, left);
+            f.left.SetFloat(StillWasId, 1f - f.grown);
+            rp.matProps = f.left;
         }
+        f.mayBeSeen = FarGrown.MaySee(cam.transform.forward, at - cam.transform.position, f.plan.half, cam.fieldOfView, cam.aspect);
+        DrawsTold.Tell("far islands", rp, f.mesh, 0, 1);
+        Graphics.RenderMesh(rp, f.mesh, 0, Matrix4x4.Translate(at));
+        f.drawnAt = round;
+        Drawn++;
     }
 
     void DrawBeside(Besides b, Vector3 at, float away, bool handing, float left, Vector3 eye, float half, float high)
     {
         b.shown = Mathf.MoveTowards(b.shown, 1f, GameClock.Step / BesideComesIn);
-        float shown = Mathf.Min(b.shown, Mathf.Clamp01((b.from - away) / b.fadesOver)) * left;
+        bool stays = handing && b.standing != null;
+        float comesIn = Mathf.Min(b.shown, Mathf.Clamp01((b.from - away) / b.fadesOver)), shown = comesIn * (stays ? b.stays.Left : left);
         if (shown <= 0f || beside == null) return;
-        var rp = new RenderParams(handing ? besideHanding : shown < 1f ? besideFading : beside) { worldBounds = Bounds(eye, at, half, high), shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
-        if (shown < 1f)
+        var rp = new RenderParams(stays ? besideStaying : handing ? besideHanding : shown < 1f ? besideFading : beside) { worldBounds = Bounds(eye, at, half, high), shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
+        if (stays || shown < 1f)
         {
             b.block ??= new MaterialPropertyBlock();
             b.block.SetFloat(FarLeftId, shown);
@@ -323,8 +312,8 @@ public class FarShapes : MonoBehaviour
         float lit = b.litBy != null ? b.litBy() : LightsLit;
         if (b.lights == null || b.lit == null || lit <= 0f) return;
         b.glow ??= new MaterialPropertyBlock();
-        b.glow.SetFloat(LitId, lit * shown);
-        b.glow.SetFloat(PullId, handing ? HandOverPull : 0f);
+        b.glow.SetFloat(LitId, lit * (stays ? comesIn * b.stays.Lights : shown));
+        b.glow.SetFloat(PullId, handing && !stays ? HandOverPull : 0f);
         Graphics.RenderMesh(new RenderParams(b.lit) { worldBounds = rp.worldBounds, shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false, matProps = b.glow }, b.lights, 0, put);
         DrawnBeside++;
     }

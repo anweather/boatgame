@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
-// A save made at a great city: its city made ahead at the start, and the screen kept dark with the city's name until it is laid; a save made ashore on an island this machine has not raised yet: dark with IslandMade until its land stands, and the player held there (HeldAshore) (PauseMenu).
+// A save made at a great city: its city made ahead at the start, and the screen kept dark with the city's name until it is laid; a save made ashore on an island this machine has not raised yet: dark with IslandMade until its land stands, and the player held there (HeldAshore) (PauseMenu). The testing jump to a city says over the living picture, undarkened, that the city is being made (CitiesInWorld.SailInWords, #1820).
 public partial class PauseMenu
 {
     void MakeTheSavedCityAhead()
@@ -76,16 +76,37 @@ public partial class PauseMenu
 
     static void Quieten() => AudioListener.volume = Settings.Sound * Mathf.Lerp(1f, ArrivingQuiet, ArrivingDark);
 
+    static void StyleArriving()
+    {
+        arrivingStyle ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Normal };
+        arrivingStyle.fontSize = Mathf.Max(24, Screen.height / 14);
+        arrivingStyle.normal.textColor = new Color(0.86f, 0.83f, 0.74f);
+    }
+
+    const float SailInAt = 0.12f, SailInHigh = 0.14f, SailInShade = 0.45f;
+
+    static void DrawSailIn()
+    {
+        if (Open || string.IsNullOrEmpty(CitiesInWorld.SailInWords)) return;
+        StyleArriving();
+        var band = new Rect(0f, Screen.height * SailInAt, Screen.width, Screen.height * SailInHigh);
+        ScreenMarks.Fill(band, new Color(0f, 0f, 0f, SailInShade));
+        GUI.color = Color.white;
+        GUI.Label(band, CitiesInWorld.SailInWords, arrivingStyle);
+    }
+
     static void DrawArriving()
     {
-        if (ArrivingDark <= 0f) return;
+        if (ArrivingDark <= 0f)
+        {
+            DrawSailIn();
+            return;
+        }
         GUI.color = new Color(0f, 0f, 0f, ArrivingDark);
         GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
         if (!string.IsNullOrEmpty(Arriving))
         {
-            arrivingStyle ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Normal };
-            arrivingStyle.fontSize = Mathf.Max(24, Screen.height / 14);
-            arrivingStyle.normal.textColor = new Color(0.86f, 0.83f, 0.74f);
+            StyleArriving();
             GUI.color = new Color(1f, 1f, 1f, ArrivingDark);
             GUI.Label(new Rect(0, Screen.height * 0.4f, Screen.width, Screen.height * 0.2f), Arriving, arrivingStyle);
         }

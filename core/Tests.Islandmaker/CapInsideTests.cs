@@ -6,11 +6,13 @@ using UnityEngine;
 
 public class CapInsideTests
 {
-    static readonly CapLandingPlan plan = CapLandingDrawn.Plan;
+    static CapLandingPlan plan => CapLandingDrawn.Plan;
 
     static KitRecipe Made(SettlementBuilding b) => CapLandingKit.Make(b, CottageDress.Below(b, (x, z) => CapLandingGround.HeightAt(x, z)));
 
-    static readonly Dictionary<string, KitRecipe> made = plan.buildings.AsParallel().ToDictionary(b => b.household.name, Made);
+    static readonly System.Lazy<Dictionary<string, KitRecipe>> all = new(() => plan.buildings.AsParallel().ToDictionary(b => b.household.name, Made));
+
+    static Dictionary<string, KitRecipe> made => all.Value;
 
     static IEnumerable<string> Names => plan.buildings.Select(b => b.household.name);
 

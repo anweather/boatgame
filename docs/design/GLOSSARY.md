@@ -2536,6 +2536,7 @@ and the sailing word follows once in brackets.
   committed): for each long test class a hash of everything it reads (its files and the files they name, the modules
   those reach, its project and how the tests are built, the .NET version) beside its last pass. `picked.mjs --long` and
   the after-batch run skip a class whose hash passed and say so; a failed class is taken out; `--fresh` runs them all.
+  `check/slow.mjs` (#625) keeps beside it the files each class **ran**, and runs a class again only when one of those changed.
 
 **Pirate** (a bird)
 : A bird that lives by robbing other birds of their catch: the frigatebird.
