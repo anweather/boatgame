@@ -28,6 +28,7 @@ public sealed class DamLand
         {
             for (int i = 0; i < Wide; i++) high[j * Wide + i] = Laid(new Vector2(i - Half, j - Half), Broken(bare, i, j));
         });
+        for (int k = 0; k < 4; k++) Filled();
     }
 
     public float Height(Vector2 p) => Read(high, p);
@@ -86,7 +87,7 @@ public sealed class DamLand
         float cliff = 5f + 25f * DamNoise.Of(20f + 3f * Mathf.Cos(round), 20f + 3f * Mathf.Sin(round), 6), outer = inland < 0f ? Mathf.Max(-22f, inland * 0.24f) : cliff * Step(0f, 9f, inland) + inland * 0.92f;
         float west = Step(-10f, -60f, p.x), slope = Mathf.Lerp(0.72f, 1.9f, west), inner = off < 0f ? 30f - 5.2f * Step(0f, -16f, off) - 13f * Step(-14f, -70f, off) : 30f + 3.4f * Step(0f, 7f, off) + Mathf.Max(0f, off - 5f) * slope;
         float cap = 70f + 58f * turn2 + 22f * (DamNoise.Heaped(p, 90f, 7) - 0.5f), h = Soft(Soft(inner, outer, 14f), cap, 20f);
-        float across = Mathf.Abs(p.x - Middle(p.y)), rough = 5.5f * (DamNoise.Heaped(p, 26f, 10) - 0.5f), wall = across - Gap(p.y) + rough * Step(0f, 14f, across - 8f), v = Bed(p.y) + (wall < 0f ? 0f : wall * 1.75f - 0.0062f * wall * wall);
+        float aside = p.x - Middle(p.y), across = Mathf.Abs(aside > 0f ? Mathf.Max(0f, aside - 11f * Step(-130f, -166f, p.y)) : aside), rough = 5.5f * (DamNoise.Heaped(p, 26f, 10) - 0.5f), wall = across - Gap(p.y) + rough * Step(0f, 14f, across - 8f), v = Bed(p.y) + (wall < 0f ? 0f : wall * 1.75f - 0.0062f * wall * wall);
         v += 90f * Step(-78f, -34f, p.y);
         if (wall > 100f) v = 999f;
         h = Soft(h, v, 3f);
@@ -94,6 +95,24 @@ public sealed class DamLand
         h += hills * 9f * (DamNoise.Heaped(p, 30f, 12) - 0.5f);
         if (inland > -30f) h = Beds(p, h, hills * (p.y < -90f && across < 90f ? 1f : 0.75f));
         return h + 0.5f * (DamNoise.Of(p.x / 3.7f, p.y / 3.7f, 13) - 0.5f) * Step(1f, 4f, h);
+    }
+
+    void Filled()
+    {
+        var was = (float[])high.Clone();
+        Parallel.For(4, Wide - 4, j =>
+        {
+            for (int i = 4; i < Wide - 4; i++)
+                for (int r = 1; r <= 3 && was[j * Wide + i] > 3f; r++) high[j * Wide + i] = Mathf.Max(high[j * Wide + i], Lowest(was, i, j, r) - 0.55f * r);
+        });
+    }
+
+    static float Lowest(float[] h, int i, int j, int r)
+    {
+        int c = j * Wide + i;
+        float low = Mathf.Min(Mathf.Min(h[c - r], h[c + r]), Mathf.Min(h[c - r * Wide], h[c + r * Wide]));
+        for (int k = -r; k <= r && r > 1; k++) low = Mathf.Min(low, Mathf.Min(Mathf.Min(h[(j - r) * Wide + i + k], h[(j + r) * Wide + i + k]), Mathf.Min(h[(j + k) * Wide + i - r], h[(j + k) * Wide + i + r])));
+        return low;
     }
 
     static float Broken(float[] bare, int i, int j)
@@ -127,7 +146,7 @@ public sealed class DamLand
 
     float Laid(Vector2 p, float h)
     {
-        var v = p - DamSite.Village;
+        var v = p - DamSite.Street;
         float there = Step(1.25f, 0.75f, Mathf.Sqrt(v.x * v.x / (27f * 27f) + v.y * v.y / (22f * 22f)));
         h = Mathf.Lerp(h, 25.3f - 0.03f * v.x + 0.02f * v.y, there);
         var (s, off) = DamSite.On(p);
@@ -140,9 +159,9 @@ public sealed class DamLand
             float beside = Mathf.Max(0f, far - w.half);
             h = Mathf.Clamp(h, y - w.bank * beside - 0.12f * beside * beside, y + Mathf.Max(w.bank, 1.3f) * beside + 0.1f * beside * beside);
         }
-        if (p.y < -120f && p.y > -290f && Mathf.Abs(p.x) < 60f)
+        if (p.y < -110f && p.y > -290f && Mathf.Abs(p.x) < 60f)
         {
-            h = Mathf.Min(h, Spill(p));
+            h = Mathf.Max(Mathf.Min(h, Spill(p)), Bank(p));
             var o = p - DamSite.Pool;
             float pool = Mathf.Sqrt(o.x * o.x / 144f + o.y * o.y / 100f);
             h = Mathf.Min(h, 2.6f + 3.9f * pool * pool);
@@ -152,11 +171,19 @@ public sealed class DamLand
         return h;
     }
 
+    static float Bank(Vector2 p)
+    {
+        Vector2 way = DamSpill.Goes, d = p - DamSpill.From;
+        float along = Vector2.Dot(d, way), beside = d.y * way.x - d.x * way.y - DamSite.SpillHalf;
+        if (along < 3f || along > DamSpill.Long - 1f || beside < 0.4f || beside > 9f) return -99f;
+        return DamSpill.High(along + 1.6f) + 1.5f - Mathf.Max(0f, beside - 1.6f) * 2.1f;
+    }
+
     static float Spill(Vector2 p)
     {
-        Vector2 a = DamSpill.From, way = DamSpill.Way, d = p - a;
+        Vector2 a = DamSpill.From, way = DamSpill.Goes, d = p - a;
         float along = Vector2.Dot(d, way), beside = Mathf.Abs(d.x * way.y - d.y * way.x) - DamSite.SpillHalf - 1.1f;
-        if (along < -2f || along > DamSpill.Long + 6f || beside > 40f) return 999f;
+        if (along < -9f || along > DamSpill.Long + 6f || beside > 40f) return 999f;
         return DamSpill.High(along) - 1.3f + Mathf.Max(0f, beside) * 2.6f + Mathf.Max(0f, beside) * Mathf.Max(0f, beside) * 0.1f;
     }
 }

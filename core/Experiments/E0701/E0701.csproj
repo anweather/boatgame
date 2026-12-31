@@ -12,7 +12,7 @@
     <Compile Include="../../../unity/Assets/Boat/Scripts/DamIsle/*.cs" Link="Quick/%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="../E1823/Packed.cs;../E1823/Above.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../E1823/Packed.cs;../E1823/CastleFolkPacked.cs;../E1823/Above.cs" Link="%(Filename)%(Extension)" />
     <Compile Include="../../Islands/Png.cs" Link="Png.cs" />
   </ItemGroup>
 </Project>

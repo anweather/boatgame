@@ -9,6 +9,7 @@ public sealed class DamIsle
     public readonly DamGatehouse gate = new();
     public readonly DamDrowned drowned;
     public readonly DamWoods woods;
+    public readonly DamCrags crags;
     public readonly CastleShape overflow, boat = DamBoats.Small(), barge = DamBoats.Barge();
     public readonly float[] stored;
     public const float BargeLies = 34f;
@@ -18,6 +19,7 @@ public sealed class DamIsle
         wall = new DamWall(land);
         overflow = DamOverflow.Built(land);
         drowned = new DamDrowned(land);
+        crags = new DamCrags(land);
         woods = new DamWoods(land, wall);
         stored = Store();
     }
@@ -33,6 +35,7 @@ public sealed class DamIsle
         yield return ("horn", gate.horn);
         yield return ("houses", drowned.houses);
         yield return ("trees", drowned.trees);
+        yield return ("crags", crags.shape);
     }
 
     public List<CastleSolid> Solids()

@@ -161,7 +161,7 @@ public sealed class DamDrowned
             float a = U(0f, 6.283f), r = U(0.62f, 1.02f);
             var p = DamSite.Basin + new Vector2(Mathf.Sin(a) * 64f, Mathf.Cos(a) * 76f) * r;
             float y = land.Height(p);
-            if (y < 21.5f || y > 30.6f || DamNoise.Of(p.x / 24f, p.y / 24f, 60) < 0.36f || (p - DamSite.Village).magnitude < 27f || p.y < -96f) continue;
+            if (y < 21.5f || y > 30.6f || DamNoise.Of(p.x / 24f, p.y / 24f, 60) < 0.36f || (p - DamSite.Street).magnitude < 27f || p.y < -96f) continue;
             bool near = false;
             foreach (var w in land.ways) near |= w.From(p, out _) < 3f;
             foreach (var t in trunks) near |= (t - p).sqrMagnitude < 14f;

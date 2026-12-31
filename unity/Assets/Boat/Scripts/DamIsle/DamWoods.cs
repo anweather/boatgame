@@ -31,7 +31,7 @@ public sealed class DamWoods
     static bool Clear(Vector2 p)
     {
         var (s, off) = DamSite.On(p);
-        bool dam = Mathf.Abs(s) < 43f && off < 9f && off > -22f, spill = Mathf.Abs(Vector2.Dot(p - DamSpill.From, new Vector2(DamSpill.Way.y, -DamSpill.Way.x))) < 7.5f && Vector2.Dot(p - DamSpill.From, DamSpill.Way) > -8f && Vector2.Dot(p - DamSpill.From, DamSpill.Way) < DamSpill.Long + 6f;
+        bool dam = Mathf.Abs(s) < 43f && off < 9f && off > -22f, spill = Mathf.Abs(Vector2.Dot(p - DamSpill.From, new Vector2(DamSpill.Goes.y, -DamSpill.Goes.x))) < 7.5f && Vector2.Dot(p - DamSpill.From, DamSpill.Goes) > -8f && Vector2.Dot(p - DamSpill.From, DamSpill.Goes) < DamSpill.Long + 6f;
         return !dam && !spill;
     }
 
@@ -109,7 +109,7 @@ public sealed class DamWoods
         {
             float a = U(0f, 6.283f), r = U(0.75f, 1.05f);
             var p = DamSite.Basin + new Vector2(Mathf.Sin(a) * 64f, Mathf.Cos(a) * 76f) * r;
-            if ((p - DamSite.Village).magnitude < 28f || Way(p) < 1.2f || p.y < -98f) continue;
+            if ((p - DamSite.Street).magnitude < 28f || Way(p) < 1.2f || p.y < -98f) continue;
             float size = U(0.4f, 1.9f);
             Stand(CastleIsleTree.Stone, new Vector3(p.x, land.Height(p) - 0.12f * size, p.y), size, U(-0.2f, 0.9f));
         }

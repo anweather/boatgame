@@ -29,7 +29,7 @@ vec3 rockOf(vec3 p, vec3 n, float far, out vec3 bent) {
   c *= mix(1.0, 0.72 + 0.56 * (noise(q * 7.0) * 0.5 + noise(q * 31.0) * 0.5), close);
   float crust = smoothstep(0.48, 0.92, noise(q * 1.9 + 2.0 * noise(q * 0.7)) + 0.5 * (noise(q * 8.0) * 0.6 + noise(q * 21.0) * 0.4 - 0.5));
   c = mix(c, vec3(0.235, 0.240, 0.198), crust * 0.32);
-  vec2 e = vec2(noise(q * 0.9) - noise(q * 0.9 + vec2(0.35, 0.0)), noise(q * 0.9) - noise(q * 0.9 + vec2(0.0, 0.35))) * 0.75 + vec2(noise(q * 4.3) - noise(q * 4.3 + vec2(0.35, 0.0)), noise(q * 4.3) - noise(q * 4.3 + vec2(0.0, 0.35))) * 0.55 * close;
+  vec2 e = vec2(noise(q * 0.9) - noise(q * 0.9 + vec2(0.35, 0.0)), noise(q * 0.9) - noise(q * 0.9 + vec2(0.0, 0.35))) * 0.16 + vec2(noise(q * 4.3) - noise(q * 4.3 + vec2(0.35, 0.0)), noise(q * 4.3) - noise(q * 4.3 + vec2(0.0, 0.35))) * 0.30 * close;
   float edge = (smoothstep(0.75, 1.0, in1) - smoothstep(0.12, 0.0, in1)) * 0.5 * broken;
   bent = normalize(n + (abs(n.x) > abs(n.z) ? vec3(0.0, e.y + edge, e.x) : vec3(e.x, e.y + edge, 0.0)) * nearer * (1.0 - 0.5 * upward));
   return c;
@@ -62,8 +62,9 @@ void main() {
   n = normalize(mix(n, bent, bare));
   vec4 g2 = pebbled(p * 4.3, 0.8), g3 = pebbled(p * 1.6 + 30.0, 0.8);
   float big2 = step(0.60, g3.w), edge2 = mix(g2.z, g3.z, big2), which = mix(g2.w, fract(g3.w * 9.0), big2);
-  vec3 stones = mix(vec3(0.120, 0.112, 0.096), vec3(0.330, 0.300, 0.250), which) * mix(0.30, 1.0, smoothstep(0.0, 0.22, edge2)) * (0.8 + 0.4 * tiny);
-  stones = mix(vec3(0.205, 0.188, 0.155) * (0.8 + 0.4 * fine), stones, clamp(1.4 - far / 60.0, 0.0, 1.0));
+  float dome2 = clamp(1.0 - 1.5 * dot(mix(g2.xy, g3.xy, big2), mix(g2.xy, g3.xy, big2)), 0.0, 1.0);
+  vec3 stones = mix(vec3(0.110, 0.104, 0.092), vec3(0.285, 0.262, 0.222), which) * mix(0.52, 1.0, smoothstep(0.0, 0.30, edge2)) * (0.62 + 0.44 * dome2) * (0.8 + 0.4 * tiny);
+  stones = mix(vec3(0.165, 0.152, 0.127) * (0.72 + 0.56 * fine), stones, clamp(1.35 - far / 26.0, 0.0, 1.0));
   vec3 sand = mix(vec3(0.30, 0.268, 0.205), vec3(0.42, 0.38, 0.30), fine) * (0.86 + 0.24 * tiny);
   c = mix(c, mix(sand * 0.8, stones, smoothstep(0.42, 0.62, cloudy(p / 7.0 + 14.0))), k.b * (1.0 - bare * 0.7));
   c = mix(c, stones, smoothstep(0.30, 0.85, m.g + (mid - 0.5) * 0.9 + (clump - 0.5) * 0.5) * (1.0 - bare * 0.8));
@@ -80,7 +81,7 @@ void main() {
     c *= mix(1.0, 0.50, inLake * smoothstep(level + 1.3, level + 0.10, ring) * below);
   }
   vec3 way = mix(vec3(0.170, 0.138, 0.096), vec3(0.255, 0.214, 0.155), fine) * (0.80 + 0.28 * tiny);
-  if (inLake > 0.5 && at.y < 32.0) { vec4 g4 = pebbled(p * 2.3 + 11.0, 0.7); way = mix(vec3(0.165, 0.152, 0.122), vec3(0.285, 0.265, 0.215), g4.w) * mix(0.62, 1.0, smoothstep(0.02, 0.20, g4.z)) * (0.8 + 0.4 * tiny) * (0.75 + 0.5 * mid); }
+  if (inLake > 0.5 && at.y < 32.0) { vec4 g4 = pebbled(p * 2.3 + 11.0, 0.7); way = mix(vec3(0.165, 0.152, 0.122), vec3(0.285, 0.265, 0.215), g4.w) * mix(0.76, 1.0, smoothstep(0.02, 0.24, g4.z)) * (0.7 + 0.6 * tiny) * (0.6 + 0.8 * mid); }
   float edge = k.r + (mid - 0.5) * 0.5 + (clump - 0.5) * 0.5 + (tiny - 0.5) * 0.45 * close;
   c = mix(c, way, smoothstep(0.35, 0.80, edge) * (inLake > 0.5 && at.y < 32.0 ? 0.75 : 1.0));
   float wet = smoothstep(sea + 0.55, sea + 0.05, at.y + (noise(p * 0.35) - 0.5) * 0.25);
@@ -95,26 +96,32 @@ void main() {
 const BuiltIn = Castle.Built.frag.slice(0, Castle.Built.frag.lastIndexOf('void main()'));
 export const Built = {
   vert: Castle.Built.vert.replace('at = middle.xyz + place.xyz / middle.w;', 'vec3 own1 = place.xyz / middle.w + middle.xyz;\n  at = moved + vec3(dot(own1, spunX), dot(own1, spunY), dot(own1, spunZ));').replace('up = facing.xyz;', 'up = vec3(dot(facing.xyz, spunX), dot(facing.xyz, spunY), dot(facing.xyz, spunZ));').replace('uniform vec4 middle;', 'uniform vec4 middle;\nuniform vec3 moved, spunX, spunY, spunZ;'),
-  frag: `${BuiltIn}
+  frag: `${BuiltIn}${Rock}
 uniform float level;
 void main() {
   vec3 n = normalize(up), c = own, gives = vec3(0.0), way = normalize(at - eye);
   float shine = 0.0, sky = open, far = length(at - eye), close = clamp(1.0 - far / 40.0, 0.0, 1.0), nearer = clamp(1.0 - far / 170.0, 0.0, 1.0);
   bool block = stuff == 23 || stuff == 18;
+  float soaked = stuff == 18 ? 1.0 : smoothstep(0.98, 1.16, own.g / max(own.r, 0.001));
   if (block) {
-    vec2 q = abs(n.y) > 0.7 ? at.xz : vec2(at.x + at.z * 0.37, at.y);
+    vec2 q = abs(n.y) > 0.7 ? at.xz : abs(n.x) > abs(n.z) ? vec2(at.z + 7.0, at.y) : at.xy;
     float grainy = cloudy(q * 1.3 + own.r * 91.0), rough1 = noise(q * 9.0) * 0.6 + noise(q * 27.0) * 0.4;
     c *= 0.70 + 0.62 * grainy;
     c *= mix(1.0, 0.74 + 0.52 * rough1, close);
     vec2 pit = q * 13.0;
-    c *= mix(1.0, 0.72 + 0.28 * smoothstep(0.10, 0.22, noise(pit)), close);
+    c *= mix(1.0, 0.88 + 0.12 * smoothstep(0.10, 0.30, noise(pit)), close);
     float torn1 = noise(q * 11.0) * 0.6 + noise(q * 29.0) * 0.4, run1 = smoothstep(0.44, 0.80, cloudy(vec2(q.x * 1.35, q.y * 0.10) + 8.0) + 0.10 * (torn1 - 0.5)), crust = smoothstep(0.56, 0.86, noise(q * 2.7 + 2.0 * noise(q * 0.9)) + 0.45 * (torn1 - 0.5));
     c = mix(c, c * vec3(0.42, 0.41, 0.38), run1 * 0.62 * step(abs(n.y), 0.7));
-    c = mix(c, c * 1.25 + 0.05, crust * 0.5 * (stuff == 18 ? 0.15 : 1.0));
-    float grown = smoothstep(0.46, 0.82, cloudy(q * 0.62 + 31.0) + 0.30 * (torn1 - 0.5) + (n.y > 0.5 ? 0.16 : 0.0) + (stuff == 18 ? 0.12 : 0.0));
-    c = mix(c, mix(vec3(0.050, 0.070, 0.022), vec3(0.115, 0.130, 0.045), rough1) * (stuff == 18 ? 0.9 : 1.0), grown * (n.y > 0.5 ? 0.85 : 0.55));
+    c = mix(c, c * 1.25 + 0.05, crust * 0.5 * (1.0 - 0.85 * soaked));
+    float grown = smoothstep(0.46, 0.82, cloudy(q * 0.62 + 31.0) + 0.30 * (torn1 - 0.5) + (n.y > 0.5 ? 0.16 : 0.0) + 0.13 * soaked);
+    c = mix(c, mix(vec3(0.050, 0.070, 0.022), vec3(0.115, 0.130, 0.045), rough1) * (1.0 - 0.1 * soaked), grown * (n.y > 0.5 ? 0.85 : 0.55));
     n = normalize(n + (vec3(noise(q * 3.1), noise(q * 3.1 + 17.0), noise(q * 3.1 + 41.0)) - 0.5) * 0.42 * nearer + (vec3(noise(q * 14.0), noise(q * 14.0 + 17.0), noise(q * 14.0 + 41.0)) - 0.5) * 0.5 * close);
-    shine = stuff == 18 ? 0.8 : 0.0;
+    shine = 0.35 * soaked;
+  } else if (stuff == 16) {
+    vec3 bent;
+    c = rockOf(at, n, far, bent) * (0.55 + own.r * 2.2);
+    c = mix(c, mix(vec3(0.056, 0.072, 0.026), vec3(0.140, 0.138, 0.060), noise(at.xz * 3.0)) * (0.6 + 0.8 * noise(at.xz * 19.0)), smoothstep(0.44, 0.70, cloudy(at.xz / 2.3 + 9.0)) * smoothstep(0.55, 0.90, n.y) * 0.85);
+    n = bent;
   } else if (stuff == 21) {
     float high = 0.235, v = uv.y + 0.05 * noise(uv * 1.9), row = floor(v / high), in1 = fract(v / high), wide = 0.42 + 0.45 * grain(vec2(row, 5.0)), u = uv.x / wide + grain(vec2(row, 9.0)) * 7.0 + 0.12 * noise(uv * 3.0), cell = floor(u), in2 = fract(u), which = grain(vec2(cell, row)), low1 = min(in1, 1.0 - in1) * high, side1 = min(in2, 1.0 - in2) * wide, edge1 = min(low1, side1) - 0.014 * noise(uv * 17.0), fade = clamp(1.0 - far / 70.0, 0.0, 1.0);
     c *= mix(0.80, mix(0.50, 0.98, smoothstep(0.0, 0.030, edge1)), fade) * (0.78 + 0.42 * mix(0.5, which, fade)) * (0.74 + 0.5 * cloudy(uv * 1.7)) * mix(1.0, 0.76 + 0.48 * noise(uv * 23.0), close);
@@ -249,11 +256,11 @@ void main() {
   float foot = spilt * smoothstep(9.0, 1.5, length(at.xz - vec2(16.0, -151.0)));
   hit = max(hit, foot);
   float lace1 = mix(noise(a * vec2(2.1, 0.8)), noise(b * vec2(2.1, 0.8)), blend) * 0.55 + mix(noise(a * vec2(6.0, 2.6)), noise(b * vec2(6.0, 2.6)), blend) * 0.45;
-  float boil = noise(at.xz * 1.9 + vec2(time * 0.9, -time * 0.7)) * 0.55 + noise(at.xz * 5.3 - vec2(time * 1.3, time * 0.4)) * 0.45, white = smoothstep(0.92 - 0.75 * hit, 1.12 - 0.5 * hit, boil + 0.35 * hit);
-  white = max(white, smoothstep(0.78 - 0.24 * rush, 0.92 - 0.18 * rush, lace1 + 0.10 * smoothstep(0.7, 0.1, deep)) * (1.0 - inPool) * 0.8);
+  float boil = noise(at.xz * 1.9 + vec2(time * 0.9, -time * 0.7)) * 0.55 + noise(at.xz * 5.3 - vec2(time * 1.3, time * 0.4)) * 0.45, fizz = noise(at.xz * 13.0 + vec2(time * 2.1, -time * 1.4)) * 0.6 + noise(at.xz * 29.0 - vec2(time * 2.0, time)) * 0.4, white = smoothstep(0.98 - 0.80 * hit, 1.36 - 0.55 * hit, boil + 0.35 * hit + 0.42 * (fizz - 0.5));
+  white = max(white, smoothstep(0.76 - 0.20 * rush, 1.04 - 0.16 * rush, lace1 + 0.34 * (fizz - 0.5) + 0.10 * smoothstep(0.7, 0.1, deep)) * (1.0 - inPool) * 0.85);
   white = max(white, smoothstep(0.10, 0.01, deep) * smoothstep(0.45, 0.7, lace1) * 0.4 * (1.0 - inPool));
   vec3 c = mix(seen1, skyAt(back) * 0.8, edge * 0.8);
-  c = mix(c, vec3(0.80, 0.83, 0.82) * lightOn(at, vec3(0.0, 1.0, 0.0), 1.0) * 0.72, clamp(white, 0.0, 1.0) * 0.9);
+  c = mix(c, vec3(0.76, 0.80, 0.79) * lightOn(at, vec3(0.0, 1.0, 0.0), 1.0) * (0.44 + 0.30 * fizz + 0.10 * boil), clamp(white, 0.0, 1.0) * 0.9);
   colour = vec4(toned(hazed(c, at)), smoothstep(0.0, 0.10, deep) * smoothstep(-250.0, -238.0, at.z));
 }`,
 };
@@ -277,11 +284,11 @@ out vec2 q;
 out vec2 edge;
 out float age;
 void main() {
-  float end = sqrt(max(2.0 * (from.y - lands) / 9.81, 0.01)), t = place.y * end, grow = 1.0 + 0.10 * t + 0.10 * layer * t, w = place.x * from.w * grow * mix(0.10, 1.0, smoothstep(0.0, 0.25, much));
+  float end = sqrt(max(2.0 * (from.y - lands) / 9.81, 0.01)), t = place.y * end, grow = 1.0 + 0.10 * t + 0.05 * layer * t, w = place.x * from.w * grow * mix(0.10, 1.0, smoothstep(0.0, 0.25, much));
   vec3 way = vec3(out1.x, 0.0, out1.z), side = vec3(-out1.z, 0.0, out1.x);
-  float wave = 0.16 * t * sin(place.x * 5.0 + layer * 2.0 + 3.0 * sin((time - t) * 3.1 + layer)), speed = out1.w * (1.0 - 0.10 * layer) - 0.5 * abs(place.x) * out1.w * 0.12;
+  float wave = 0.16 * t * sin(place.x * 5.0 + layer * 2.0 + 3.0 * sin((time - t) * 3.1 + layer)), speed = out1.w * (1.0 - 0.045 * layer) - 0.5 * abs(place.x) * out1.w * 0.12;
   at = from.xyz + way * (speed * t + wave) + side * w - vec3(0.0, 4.905 * t * t, 0.0);
-  at.y += (1.0 - layer) * 0.28 * much * (1.0 - place.y);
+  at.y += (1.0 - 0.5 * layer) * 0.42 * much * (1.0 - 0.6 * place.y);
   age = t;
   q = vec2(place.x * from.w + layer * 11.0, (time - t) * 2.6 + layer * 5.0);
   edge = vec2(place.x, place.y);
@@ -295,7 +302,7 @@ in float age;
 out vec4 colour;
 void main() {
   vec2 b = torn(q, age);
-  float falls = smoothstep(0.0, 1.3, age), side = 1.0 - pow(abs(edge.x), mix(9.0, 3.0, falls)), thick = b.x * side + 0.30 * much - 0.34 * falls * (0.6 + 0.4 * layer) - 0.12 * layer;
+  float falls = smoothstep(0.0, 1.3, age), side = 1.0 - pow(abs(edge.x), mix(9.0, 3.0, falls)), thick = b.x * side + 0.30 * much - 0.34 * falls * (0.6 + 0.2 * layer) - 0.06 * layer;
   float a = smoothstep(0.20, 0.44, thick) * smoothstep(0.0, 0.10, 1.0 - abs(edge.x)) * mix(1.0, 0.8, falls);
   vec3 way = normalize(at - eye);
   float glow1 = pow(max(dot(way, sun), 0.0), 4.0), white = mix(0.30, 0.92, smoothstep(0.05, 0.75, age + 0.5 * b.y));
@@ -399,6 +406,6 @@ out vec4 colour;
 void main() { colour = vec4(toned(hazed(vec3(0.06, 0.058, 0.055) * (fromSky + sunColour * 0.3), at)), 1.0); }`,
 };
 
-const { Plant, ShadePlant, ShadeGround, Sea, Sky, Blade } = Castle;
+const { Plant, Folk, ShadeFolk, ShadePlant, ShadeGround, Sea, Sky, Blade } = Castle;
 export const ShadeBuilt = { vert: Built.vert, frag: Castle.ShadeBuilt.frag };
-export const All = { Ground, Built, Plant, Sea, Sky, Blade, ShadeGround, ShadeBuilt, ShadePlant, Laid, Lake, Stream, Jet, Steps, Spray, Bird };
+export const All = { Folk, ShadeFolk, Ground, Built, Plant, Sea, Sky, Blade, ShadeGround, ShadeBuilt, ShadePlant, Laid, Lake, Stream, Jet, Steps, Spray, Bird };

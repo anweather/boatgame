@@ -27,7 +27,7 @@ public static class DamOverflow
             for (int side = -1; side <= 1; side += 2)
                 for (float x = x0; x < x1 - 0.2f; x += DamSpill.Tread * 0.5f)
                 {
-                    float z = side * (half + 0.55f), top = y + 1.75f + U(-0.12f, 0.12f), out1 = U(0f, 0.08f), out2 = 0f, low = Mathf.Min(y - DamSpill.Rise - 0.5f, land.Height(DamSpill.From + DamSpill.Way * x + new Vector2(-DamSpill.Way.y, DamSpill.Way.x) * (z * 1.12f)) - 1.2f);
+                    float z = side * (half + 0.55f), top = y + 1.75f + U(-0.12f, 0.12f), out1 = U(0f, 0.08f), out2 = 0f, low = Mathf.Min(y - DamSpill.Rise - 0.5f, land.Height(DamSpill.From + DamSpill.Goes * x + new Vector2(-DamSpill.Goes.y, DamSpill.Goes.x) * (z * 1.3f)) - 2.6f);
                     if (k == 0 && x < 0.5f) top = DamSite.CrestHigh - 0.42f;
                     int rows = Mathf.Max(2, Mathf.RoundToInt((top - low) / 1.05f)), course = Mathf.RoundToInt(x / (DamSpill.Tread * 0.5f));
                     for (int r = 0; r < rows; r++)
@@ -46,7 +46,7 @@ public static class DamOverflow
 
     public static void Water(System.Action<Vector3, Vector3, Vector3, Vector3> tread, System.Action<Vector3, Vector3, Vector3, Vector3> fall)
     {
-        var d = DamSpill.Way;
+        var d = DamSpill.Goes;
         var across = new Vector2(-d.y, d.x) * DamSite.SpillHalf;
         Vector3 P(float along, float y, int side) => new(DamSpill.From.x + d.x * along + across.x * side, y, DamSpill.From.y + d.y * along + across.y * side);
         for (int k = 0; k <= DamSpill.Steps; k++)

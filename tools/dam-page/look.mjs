@@ -34,6 +34,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
         d.see({ ...d.views[view.key], ...view, hour: view.hour ?? 12, mist: view.mist ?? 0 });
         d.state.time = view.time ?? 40;
         d.state.roused = view.roused ?? 0;
+        d.state.two = !!view.two;
         if (view.wait) for (let i = 0; i < view.wait * 10; i++) d.runs(0.1);
         d.runs(0.001);
         d.draw();

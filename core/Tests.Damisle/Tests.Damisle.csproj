@@ -6,17 +6,11 @@
   <ItemGroup>
     <BoatModule Include="damisle;castleisle;world" />
     <BoatModule Include="landplan" Why="castleisle's CastleIsleWorn.cs uses LongAges.cs" />
-    <BoatModule Include="climate" Why="islandmaker's HomeVillageRuin.cs uses StormShape.cs" />
-    <BoatModule Include="fire" Why="islandmaker's HomeParts.cs uses HearthFlames.cs" />
-    <BoatModule Include="light" Why="islandmaker's TownLamps.cs uses CanopyLamps.cs" />
-    <BoatModule Include="leaves" Why="islandmaker's HomeFallen.cs uses CutLeaves.cs" />
     <BoatModule Include="frame" Why="landplan's WindCushion.cs uses TrueSize.cs" />
-    <BoatModule Include="faces" Why="islandmaker's SmallPlace.cs uses SeatsLaid.cs" />
     <BoatModule Include="dark" Why="landplan's GorgeDark.cs uses LaidLight.cs" />
-    <BoatModule Include="paths" Why="islandmaker's PlaceList.cs uses TroddenSite.cs" />
-    <BoatModule Include="materials" Why="islandmaker's BoneFace.cs uses PavingSubstance.cs" />
-    <BoatModule Include="citykindfaces" Why="islandmaker's BoneCityCandidates.cs uses BuildingRole.cs" />
-    <BoatModule Include="kit" Why="islandmaker's BoneCityCandidates.cs uses KitRecipe.cs" />
-    <BoatModule Include="islandmaker" Why="damisle's DamSpill.cs uses Way.cs" />
+    <BoatModule Include="climate" Why="landplan's ThirdKeeping.cs uses SlowSun.cs" />
+    <BoatModule Include="leaves" Why="landplan's HomeFallShape.cs uses CutPieces.cs" />
+    <BoatModule Include="faces" Why="landplan's DeepTownHomes.cs uses Living.cs" />
+    <BoatModule Include="paths" Why="landplan's BrookGround.cs uses WornPath.cs" />
   </ItemGroup>
 </Project>

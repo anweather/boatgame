@@ -10,7 +10,7 @@ public sealed class DamWall
     public readonly List<(float s, float high, float wide)> seeps = new() { (-19f, 25f, 2.2f), (-7.5f, 22f, 1.6f), (12.5f, 27f, 2.6f), (18f, 19f, 2f), (0.4f, 15f, 1.8f), (4.5f, 17f, 4.2f), (-25f, 29f, 1.5f), (8.5f, 11f, 2f) };
     public readonly List<Vector3> treads = new();
     static readonly Color Pale = new(0.58f, 0.535f, 0.455f), Grey = new(0.43f, 0.42f, 0.385f), Red = new(0.56f, 0.38f, 0.29f), Dark = new(0.10f, 0.095f, 0.085f);
-    public static readonly Color Beams = Color.Lerp(CastleColours.Cedar, CastleColours.Granite, 0.12f) * 0.92f;
+    public static readonly Color Beams = Color.Lerp(CastleColours.Cedar, CastleColours.Granite, 0.42f) * 0.70f;
     readonly DamLand land;
     int turn;
 
@@ -25,6 +25,20 @@ public sealed class DamWall
         Crest();
         Stair();
         Shored();
+        Weep(face);
+        Weep(stair);
+    }
+
+    void Weep(CastleShape shape)
+    {
+        for (int k = 0; k < shape.at.Count; k++)
+        {
+            if (shape.stuff[k] != CastleIsleStuff.Block) continue;
+            var p = shape.at[k];
+            float wet = Wet(DamSite.On(new Vector2(p.x, p.z)).s, p.y);
+            var c = shape.colour[k];
+            shape.colour[k] = Color.Lerp(c, new Color(c.r * 0.52f, c.g * 0.585f, c.b * 0.46f), wet);
+        }
     }
 
     public float Wet(float s, float y)
@@ -96,10 +110,10 @@ public sealed class DamWall
     void Block(CastleShape to, float s, float wide, float y, float tall, float front, float back, Color c, float round, bool faceLake = false)
     {
         Put(to, s);
-        float side = faceLake ? 1f : -1f, w = wide * 0.5f * (DamSite.Bow + front) / DamSite.Bow - 0.012f, wet = faceLake ? 0f : Wet(s, y + tall * 0.5f);
-        var own = wet > 0.05f ? Color.Lerp(c, new Color(c.r * 0.50f, c.g * 0.54f, c.b * 0.44f), wet) : c;
+        float side = faceLake ? 1f : -1f, w = wide * 0.5f * (DamSite.Bow + front) / DamSite.Bow - 0.012f;
+        var own = c;
         own.a = 1f;
-        var stuff = wet > 0.45f ? CastleIsleStuff.Moss : CastleIsleStuff.Block;
+        const CastleIsleStuff stuff = CastleIsleStuff.Block;
         float z = front, z1 = front - side * round;
         Vector3 J() => V(U(-0.025f, 0.025f), U(-0.02f, 0.02f), U(-0.03f, 0.03f));
         Vector3 a = V(-w + round, y + round, z) + J(), b = V(w - round, y + round, z) + J(), d = V(w - round, y + tall - round, z) + J(), e = V(-w + round, y + tall - round, z) + J();
@@ -257,13 +271,12 @@ public sealed class DamWall
     void Tread(float s, float wide, float y, float aside = 0f)
     {
         Put(stair, s);
-        float off = DamSite.Face(y - 0.2f), w = wide * 0.5f * (DamSite.Bow + off) / DamSite.Bow + 0.015f, wet = Wet(s, y);
+        float off = DamSite.Face(y - 0.2f), w = wide * 0.5f * (DamSite.Bow + off) / DamSite.Bow + 0.015f;
         var c = Color.Lerp(Grey, Pale, U(0.3f, 0.9f)) * U(0.86f, 1.04f);
-        c = Color.Lerp(c, new Color(c.r * 0.55f, c.g * 0.6f, c.b * 0.46f), wet * 0.8f);
         c.a = 1f;
         float tall = U(0.42f, 0.55f), outer = off - Broad - aside - U(0f, 0.05f);
         stair.firm = false;
-        stair.Box(-w, w, y - tall, y, outer, off + 0.75f, wet > 0.45f ? CastleIsleStuff.Moss : CastleIsleStuff.Block, c);
+        stair.Box(-w, w, y - tall, y, outer, off + 0.75f, CastleIsleStuff.Block, c);
         stair.firm = true;
         treads.Add(stair.World(V(0f, y, off - aside - Broad * 0.52f)));
         stair.Solid(-w - 0.02f, w + 0.02f, y - tall, y, outer, off + 0.8f);

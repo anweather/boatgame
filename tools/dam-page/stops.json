@@ -67,6 +67,17 @@
    "pitch": -4
   },
   {
+   "key": "over",
+   "name": "Down the overflow",
+   "on": [
+    25.5,
+    -122.4,
+    32.2
+   ],
+   "yaw": 200,
+   "pitch": -26
+  },
+  {
    "key": "lookout",
    "name": "Over the lake",
    "on": [

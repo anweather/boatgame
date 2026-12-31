@@ -30,6 +30,7 @@ public static class Program
         {
             var (s, off) = DamSite.On(new Vector2(at[o], at[o + 2]));
             Console.WriteLine($"{at[o]}, {at[o + 1]}, {at[o + 2]}: s {s:0.0} off {off:0.00}, the face there {DamSite.Face(at[o + 1]):0.00}, ground {walker.Ground(at[o], at[o + 2]):0.0}");
+            for (int z = 2; z >= -2; z--) Console.WriteLine("      " + string.Join(" ", Enumerable.Range(-2, 5).Select(x => $"{isle.land.Height(new Vector2(Mathf.Round(at[o]) + x, Mathf.Round(at[o + 2]) + z)),6:0.0}")));
             for (int k = 0; k < 12; k++)
             {
                 float east = Mathf.Sin(k * Mathf.PI / 6f), north = Mathf.Cos(k * Mathf.PI / 6f);
@@ -68,9 +69,27 @@ public static class Program
         string V3(Vector3 v) => $"[{Packed.N(v.x)},{Packed.N(v.y)},{Packed.N(v.z)}]";
         var treads = new List<string>();
         DamOverflow.Water((a, b, c, d) => treads.Add($"[0,{V3(a)},{V3(b)},{V3(c)},{V3(d)}]"), (a, b, c, d) => treads.Add($"[1,{V3(a)},{V3(b)},{V3(c)},{V3(d)}]"));
-        string kinds = Kinds(p, isle.woods);
+        string kinds = Kinds(p, isle.woods), folk = Folk(p, isle);
         var mouths = new[] { -1, 1 }.Select(k => DamSite.At(DamSite.GateAt + k * DamSite.MouthApart, DamSite.Face(DamSite.MouthSill) - 1.45f)).Select(m => V3(new Vector3(m.x, DamSite.MouthSill, m.y)));
-        p.Save(folder, $"\"built\":[{string.Join(",", isle.Built().Select(b => $"\"{b.name}\""))}],\"kinds\":[{kinds}],\"treads\":[{string.Join(",", treads)}],\"mouths\":[{string.Join(",", mouths)}],\"wheel\":{V3(isle.gate.wheelAt)},\"beam\":{V3(isle.gate.beamAt)},\"stand\":{V3(isle.gate.stand)},\"turned\":{Packed.N(isle.gate.degrees)},\"landing\":[{Packed.N(DamSite.Shingle.x)},{Packed.N(DamSite.Shingle.y)}],\"bargeLies\":{Packed.N(DamIsle.BargeLies)},\"ways\":[{string.Join(",", isle.land.ways.Select(w => $"{{\"name\":\"{w.name}\",\"line\":[{string.Join(",", w.at.Select(V3))}]}}"))}]");
+        p.Save(folder, $"\"folk\":[{folk}],\"built\":[{string.Join(",", isle.Built().Select(b => $"\"{b.name}\""))}],\"kinds\":[{kinds}],\"treads\":[{string.Join(",", treads)}],\"mouths\":[{string.Join(",", mouths)}],\"wheel\":{V3(isle.gate.wheelAt)},\"beam\":{V3(isle.gate.beamAt)},\"stand\":{V3(isle.gate.stand)},\"turned\":{Packed.N(isle.gate.degrees)},\"landing\":[{Packed.N(DamSite.Shingle.x)},{Packed.N(DamSite.Shingle.y)}],\"bargeLies\":{Packed.N(DamIsle.BargeLies)},\"ways\":[{string.Join(",", isle.land.ways.Select(w => $"{{\"name\":\"{w.name}\",\"line\":[{string.Join(",", w.at.Select(V3))}]}}"))}]");
+    }
+
+    static string Folk(Packed p, DamIsle isle)
+    {
+        var folk = new CastleIsleFolk(new CastleIsleRaised());
+        folk.all.Clear();
+        void Stands(string body, string act, Vector3 at, float facing, Color upper, Color lower, string hat, string holds) => folk.all.Add(new CastleIsleFolk.One { body = body, act = act, at = at, facing = facing, upper = upper, lower = lower, hat = hat, holds = holds, starts = folk.all.Count * 1.7f });
+        Vector3 On(float s, float off, float high) { var at = DamSite.At(s, off); return new Vector3(at.x, high, at.y); }
+        Stands("man", "standing still", On(-9f, -1.05f, DamSite.CrestHigh), Mathf.PI + 0.35f, CastleIsleFolk.Faded, CastleIsleFolk.Brown, "sedge", "staff");
+        var shore = new Vector2(62.3f, -15.2f);
+        Stands("woman", "fishing with a rod", new Vector3(shore.x, isle.land.Height(shore), shore.y), -1.25f, CastleIsleFolk.Rust, CastleIsleFolk.Indigo, "sedge", "rod");
+        var landing = isle.wall.treads.Where(t => t.y > 21f && t.y < 26.5f).OrderBy(t => -t.x).First();
+        Stands("weaver", "standing still", landing + new Vector3(-0.35f, 0f, -0.35f), Mathf.PI + 0.7f, CastleIsleFolk.Rust, CastleIsleFolk.Dark, "sedge", null);
+        var wheel = isle.gate.house.World(new Vector3(1.75f, DamSite.CrestHigh, DamGatehouse.WheelOff - 0.35f));
+        Stands("man", "standing still", wheel, DamSite.GateAt / DamSite.Bow - Mathf.PI * 0.5f, CastleIsleFolk.Moss, CastleIsleFolk.Dark, null, null);
+        string told = new CastleFolkPacked("unity/Assets/Boat/People").Pack(p, folk);
+        p.Floats("folkat", folk.all.SelectMany(o => new[] { o.at.x, o.at.y, o.at.z, o.facing }));
+        return told;
     }
 
     static (byte[] cover, byte[] more) Cover(DamIsle isle)

@@ -84,6 +84,35 @@ function plant(name) {
   return { vao, stands, many: isle.parts[`${name}-tris`].many, scale: p.scale };
 }
 
+function person(f, k) {
+  const vao = gl.createVertexArray(), turns = gl.createTexture(), at = floats('folkat').subarray(k * 4, k * 4 + 4);
+  gl.bindVertexArray(vao);
+  buffer(gl.ARRAY_BUFFER, part(f.name));
+  gl.vertexAttribPointer(0, 4, gl.SHORT, false, 20, 0);
+  gl.vertexAttribPointer(1, 4, gl.BYTE, true, 20, 8);
+  gl.vertexAttribPointer(2, 4, gl.UNSIGNED_BYTE, false, 20, 12);
+  gl.vertexAttribPointer(3, 4, gl.UNSIGNED_BYTE, true, 20, 16);
+  for (let i = 0; i < 4; i++) gl.enableVertexAttribArray(i);
+  buffer(gl.ELEMENT_ARRAY_BUFFER, part(`${f.name}-tris`));
+  gl.bindTexture(gl.TEXTURE_2D, turns);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, f.wide, f.rows, 0, gl.RGBA, gl.HALF_FLOAT, new Uint16Array(part(`${f.name}-bones`).slice().buffer));
+  for (const i of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, i, gl.NEAREST);
+  return { ...f, vao, turns, at, many: isle.parts[`${f.name}-tris`].many };
+}
+
+function drawFolk(prog, frame, eye, till) {
+  lay.folk.forEach((f, k) => {
+    const [x, y, z, way] = f.at;
+    if (k === 3 && !state.two || Math.hypot(x - eye[0], y - eye[1], z - eye[2]) > till || !within(frame, x, y + 0.9, z, 1.6)) return;
+    const [from, many, seconds] = f.clips[0], t = ((state.time + f.starts) / seconds) * many, a = Math.floor(t);
+    for (const [name, v] of Object.entries({ turns: f.turns, rows: [from + (a % many), from + ((a + 1) % many), t - a], stands: [x, y, z], wayTo: way, looks: 0.35 * Math.sin(state.time * 0.23 + k * 2), grain1: f.grain, wideRow: f.wide })) prog.set(name, v);
+    gl.bindVertexArray(f.vao);
+    gl.drawElements(gl.TRIANGLES, f.many, gl.UNSIGNED_INT, 0);
+    count(f.many, 'folk');
+  });
+}
+
 function groundPatch(n) {
   const v = [], t = [], at = (x, y, deep) => v.push(x / n, y / n, deep) / 3 - 1;
   for (let y = 0; y <= n; y++) for (let x = 0; x <= n; x++) at(x, y, 0);
@@ -181,6 +210,7 @@ function laid() {
   lay.built = isle.built.map(shape);
   lay.moving = Object.fromEntries(['wheel', 'beam', 'boat', 'barge'].map((n) => [n, shape(n)]));
   lay.kinds = isle.kinds.map((k) => ({ ...k, levels: k.levels.map(plant), stands: floats(k.stands) }));
+  lay.folk = isle.folk.map(person);
   lay.blades = blades(20000);
   lay.near = shadeMap();
   lay.farShade = shadeMap();
@@ -287,6 +317,10 @@ function shadeOnce(map, sun, middle, half, eye, coarser, level) {
   drawGround(progs.ShadeGround, frame, eye, coarser);
   progs.ShadeBuilt.use({ view: map.view });
   drawBuilt(progs.ShadeBuilt, frame);
+  if (coarser === 0) {
+    progs.ShadeFolk.use({ view: map.view });
+    drawFolk(progs.ShadeFolk, frame, eye, 70);
+  }
   progs.ShadePlant.use({ view: map.view, time: state.time, wind: state.wind });
   drawPlants(progs.ShadePlant, frame, eye, level);
   gl.disable(gl.POLYGON_OFFSET_FILL);
@@ -299,6 +333,8 @@ function scene(view, frame, eye, look, common, aspect, mirrored = false) {
   drawGround(progs.Ground, frame, eye, mirrored ? 1 : 0);
   progs.Built.use({ ...common, view });
   drawBuilt(progs.Built, frame);
+  progs.Folk.use({ ...common, view });
+  drawFolk(progs.Folk, frame, eye, 260);
   if (!mirrored) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
   progs.Plant.use({ ...common, view });
   drawPlants(progs.Plant, frame, eye, mirrored ? 1 : undefined);
@@ -411,7 +447,7 @@ function wet(common, view, frame, look, screen, byLake) {
   if (f.spilt > 0.01) flat1(lay.steps, 'overflow');
   gl.depthMask(false);
   progs.Jet.use({ ...common, view, lands: f.pool - 0.2, much: f.much, out1: [f.out[0], 0, f.out[2], f.head] });
-  for (const m of isle.mouths) for (let layer = 2; layer >= 0; layer--) { if (f.shown < 0.01 && layer) continue; progs.Jet.set('from', [m[0], m[1] + 0.05, m[2], 1.6]); progs.Jet.set('layer', layer); flat1(lay.jet, 'falls'); }
+  for (const m of isle.mouths) for (let layer = 4; layer >= 0; layer--) { if (f.shown < 0.01 && layer) continue; progs.Jet.set('from', [m[0], m[1] + 0.05, m[2], 1.6]); progs.Jet.set('layer', layer); flat1(lay.jet, 'falls'); }
   const mids = f.lands, size = f.shown > 0.02 ? 2 + 5 * f.shown : 0;
   progs.Spray.use({ ...common, view, right: look.right, upward: look.up, from: new Float32Array([mids[0][0], f.pool, mids[0][1], size, mids[1][0], f.pool, mids[1][1], size, 16, isle.poolHigh + 1.2, -151, 2.6 * Math.min(1, f.spilt), 22, 17, -138, 1.7 * Math.min(1, f.spilt)]) });
   gl.bindVertexArray(lay.spray.vao);
