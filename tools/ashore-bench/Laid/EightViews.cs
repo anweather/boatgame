@@ -167,7 +167,7 @@ public sealed partial class Where
                     var c = FarCoarse.With(s);
                     if (c.parts == null) continue;
                     string away = $"{(p.centre - here).magnitude / 1000f:0.0}";
-                    Console.WriteLine($"  an island {away} km off, half {p.half:0} m: {string.Join(", ", c.parts.Select(x => $"{x.count / 3} at {x.cell} m"))}; {clock.Elapsed.TotalMilliseconds:0} ms");
+                    Console.WriteLine($"  an island {away} km off, half {p.half:0} m: {string.Join(", ", c.parts.Select(x => $"{x.count / 3} at {x.cell} m"))}; {Kept(s) / 1e6:0.0} MB whole, {Kept(c) / 1e6:0.0} with the coarser; {clock.Elapsed.TotalMilliseconds:0} ms");
                     if (Environment.GetEnvironmentVariable("FAR_SHAPES_TO") is not { } folder || s.tris.Length < 90000) continue;
                     foreach (var part in c.parts)
                     {
@@ -179,6 +179,12 @@ public sealed partial class Where
             foreach (var b in all.OrderByDescending(b => b.Triangles).Take(8)) Console.WriteLine($"  {b.part}: {b.Triangles}, {b.corners.Count} corners");
             Table(view.Of(all));
         }
+    }
+
+    static double Kept(ForestFar.Shape shape)
+    {
+        var s = shape.Packed();
+        return s.verts.Length * (s.lets == null ? 40.0 : 48.0) + s.tris.Length * 4.0;
     }
 
     static Vector2 CastleCentre
