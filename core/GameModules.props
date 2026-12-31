@@ -2189,6 +2189,7 @@
     <GameModuleFile Include="$(Game)DamIsle/DamIsle.cs"                                   Module="damisle" />
     <GameModuleFile Include="$(Game)DamIsle/DamKept.cs"                                   Module="damisle" />
     <GameModuleFile Include="$(Game)DamIsle/DamLand.cs"                                   Module="damisle" />
+    <GameModuleFile Include="$(Game)DamIsle/DamLeft.cs"                                   Module="damisle" />
     <GameModuleFile Include="$(Game)DamIsle/DamNoise.cs"                                  Module="damisle" />
     <GameModuleFile Include="$(Game)DamIsle/DamOverflow.cs"                               Module="damisle" />
     <GameModuleFile Include="$(Game)DamIsle/DamSheets.cs"                                 Module="damisle" />

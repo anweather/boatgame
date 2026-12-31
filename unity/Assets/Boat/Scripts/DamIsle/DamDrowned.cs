@@ -111,7 +111,7 @@ public sealed class DamDrowned
         var round = new float[6];
         for (int k = 0; k < 6; k++) (line[k], round[k]) = (V(x, tall * k / 5f, z), new[] { 0.15f, 0.27f, 0.33f, 0.28f, 0.15f, 0.18f }[k] * (0.7f + 0.3f * tall));
         houses.firm = false;
-        houses.Tube(line, round, 10, CastleIsleStuff.Painted, new Color(0.45f, 0.31f, 0.22f));
+        houses.Tube(line, round, 10, CastleIsleStuff.Earth, new Color(0.45f, 0.31f, 0.22f));
         houses.firm = true;
         houses.Solid(x - 0.25f, x + 0.25f, 0f, tall, z - 0.25f, z + 0.25f);
     }

@@ -514,6 +514,7 @@ DamIsle/DamGatehouse.cs
 DamIsle/DamIsle.cs
 DamIsle/DamKept.cs
 DamIsle/DamLand.cs
+DamIsle/DamLeft.cs
 DamIsle/DamNoise.cs
 DamIsle/DamOverflow.cs
 DamIsle/DamSheets.cs

@@ -65,8 +65,8 @@ public sealed class DamGround
         float within = Mathf.Clamp01((From - Off(to.bed, p)) / Fades), way = Mathf.Clamp01(1.1f - Mathf.Max(0f, on.Way(p) + 0.4f) * 0.9f);
         to.at.Add(at);
         to.up.Add(isle.land.Up(p));
-        to.cover.Add(to.bed ? new Color32(B(way), B(on.Silt(p)), B(on.Washed(p)), B(Mathf.Clamp01((DamSite.CrestHigh - at.y) / 20f))) : new Color32(B(way), B(on.Leaves(p)), 0, 0));
-        to.more.Add(new Vector3(0f, to.bed ? 0f : Mathf.Clamp01(1.2f - Mathf.Max(0f, on.OffStream(p)) * 0.4f), within));
+        to.cover.Add(to.bed ? new Color32(B(way), B(on.Silt(p)), B(on.Washed(p)), B(Mathf.Clamp01((DamSite.CrestHigh - at.y) / 20f))) : new Color32(B(way * (0.52f + 0.5f * DamNoise.Heaped(p, 2.6f, 91))), B(on.Leaves(p)), 0, 0));
+        to.more.Add(new Vector3(0f, to.bed ? 0f : Mathf.Max(way, Mathf.Clamp01(1.2f - Mathf.Max(0f, on.OffStream(p)) * 0.4f)), within));
         (to.low, to.high) = (Vector3.Min(to.low, at), Vector3.Max(to.high, at));
         return known[j * n + i] = to.at.Count - 1;
     }

@@ -6,7 +6,7 @@ using UnityEngine;
 public sealed class DamSpared : IWildWood
 {
     public const string GrowsAs = "bamboo";
-    public const float Beside = 0.3f, RockBeside = 2.4f, IntoTheWall = 1.8f, Every = 2f, RoundWhole = 1.9f, RoundFades = 2.2f, TreeWhole = 1.2f, TreeFades = 1f, WallRound = 1.5f, StreamRound = 0.8f, HouseRound = 4f;
+    public const float Beside = 0.3f, RockBeside = 4.2f, IntoTheWall = 1.8f, Every = 2f, RoundWhole = 2.4f, RoundFades = 2.2f, TreeWhole = 1.2f, TreeFades = 1f, WallRound = 1.5f, StreamRound = 0.8f, HouseRound = 4f;
 
     readonly DamIsle isle;
     readonly float[] off = new float[DamLand.Wide * DamLand.Wide], rock = new float[DamLand.Wide * DamLand.Wide];

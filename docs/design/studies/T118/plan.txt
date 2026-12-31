@@ -52,7 +52,7 @@ assembly Boat.LegendDrawn Scripts/Legend/Drawn/ dinosaurs +Boat.MadeIslands
 assembly Boat.BetweenShown Scripts/Between/Shown/ betweenshown
 assembly Boat.LegendShown Scripts/Legend/Shown/ legendshown +Boat.MadeIslands
 assembly Boat.CastleIsle Scripts/CastleIsle/   castleisle
-assembly Boat.CastleShown Scripts/CastleIsle/Shown/ castleshown +Boat.MadeIslands
+assembly Boat.CastleShown Scripts/CastleIsle/Shown/ castleshown damisle damshown +Boat.MadeIslands
 assembly Boat.CastleIsleLived Scripts/CastleIsle/Lived/ castleislelived
 assembly Boat.CastleTown Scripts/CastleTown/   castletown
 assembly Boat.CastleInWorld Scripts/CastleTown/InWorld/ castleinworld +Boat.MadeIslands

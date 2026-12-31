@@ -8,6 +8,7 @@ Shader "Boat/Castle Water"
         _CastleRuns("Runs", Float) = 0
         _CastleDrinks("How much of each light a metre drinks, and how fast it hides what lies in it", Vector) = (0.55, 0.32, 0.42, 0.38)
         _CastleReach("How long its mirror's first step is, in metres", Float) = 0.15
+        _CastleFades("How far aside of its middle running water ends, in metres", Float) = 10000
         _CastleThere("How much of it is there", Range(0.0, 1.0)) = 1
     }
     SubShader
@@ -39,7 +40,7 @@ Shader "Boat/Castle Water"
             #include "../../../World/Shaders/EffectClock.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
-            float _CastleRuns, _CastleThere, _CastleReach;
+            float _CastleRuns, _CastleThere, _CastleReach, _CastleFades;
             float4 _CastleDrinks;
             CBUFFER_END
             static const float _CastleNight = 0.0;
@@ -154,7 +155,7 @@ Shader "Boat/Castle Water"
                 half3 c = lerp(under, above, saturate(edge));
                 c += sun * (pow(saturate(dot(way, light.direction)), 700.0) * 2.0);
                 c = lerp(c, half3(0.62, 0.66, 0.66) * lit, white * 0.75);
-                c = lerp(SampleSceneColor(uv), Aired(c, p), _CastleThere);
+                c = lerp(SampleSceneColor(uv), Aired(c, p), _CastleThere * saturate((_CastleFades - abs(input.laid.x)) * 0.2));
                 return half4(c, 1.0);
             }
             ENDHLSL

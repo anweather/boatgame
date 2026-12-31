@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 public sealed class DamWatersShown
 {
     public const float MistWithin = 420f, FallsWithin = 1200f, Least = 0.02f, LakeMirrors = 0.6f, StreamMirrors = 0.3f;
-    static readonly int RunsId = Shader.PropertyToID("_CastleRuns"), DrinksId = Shader.PropertyToID("_CastleDrinks"), ReachId = Shader.PropertyToID("_CastleReach"), ThereId = Shader.PropertyToID("_CastleThere"), WindId = Shader.PropertyToID("_FallsWind"), FacingId = Shader.PropertyToID("_FallsFacing");
+    static readonly int RunsId = Shader.PropertyToID("_CastleRuns"), DrinksId = Shader.PropertyToID("_CastleDrinks"), FadesId = Shader.PropertyToID("_CastleFades"), ReachId = Shader.PropertyToID("_CastleReach"), ThereId = Shader.PropertyToID("_CastleThere"), WindId = Shader.PropertyToID("_FallsWind"), FacingId = Shader.PropertyToID("_FallsFacing");
 
     sealed class Drawn
     {
@@ -28,6 +28,7 @@ public sealed class DamWatersShown
         still.SetFloat(ReachId, LakeMirrors);
         runs.SetFloat(RunsId, 1f);
         runs.SetFloat(ReachId, StreamMirrors);
+        runs.SetFloat(FadesId, DamSheets.StreamWide);
         runs.SetVector(DrinksId, DamWatersLook.Stream);
         over.SetFloat(RunsId, 1f);
         skim = over;
@@ -66,7 +67,7 @@ public sealed class DamWatersShown
     {
         lake.localPosition = Vector3.up * water.level;
         stream.localPosition = Vector3.up * water.flood;
-        float over = DamFalls.Seen(-1, water.level, water.over, water.through);
+        float over = DamFalls.Seen(-1, water.level, water.over, water.through) / DamFalls.SpillShows;
         overflow.enabled = over > Least;
         skim.SetFloat(ThereId, over);
         var m = root.localToWorldMatrix;
@@ -81,6 +82,7 @@ public sealed class DamWatersShown
             d.block.SetVector(WindId, new Vector4(wind.x, wind.z, 0f, (float)(GameClock.Now % 3600.0)));
             d.block.SetVector(FacingId, new Vector4(d.fall.way.x, d.fall.way.y, m.m13 + FallingWater.ShadedTo(d.fall.water.shade, toSun), 1f - seen));
             Graphics.DrawMesh(d.falling, m, falling, 0, eye, 0, d.block, false, false);
+            d.block.SetVector(FacingId, new Vector4(d.fall.way.x, d.fall.way.y, m.m13 + FallingWater.ShadedTo(d.fall.water.shade, toSun), 1f - seen * DamFalls.Misted(d.fall.head)));
             if (away < MistWithin) Graphics.DrawMesh(d.mist, m, mist, 0, eye, 0, d.block, false, false);
         }
     }

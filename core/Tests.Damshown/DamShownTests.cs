@@ -79,7 +79,7 @@ public class DamShownTests
     public void WhatFallsIsSeenAsMuchAsItRuns()
     {
         var w = new DamWater(isle.stored);
-        Assert.That(DamFalls.Seen(-1, w.level, w.over, w.through), Is.EqualTo(1f).Within(0.01f));
+        Assert.That(DamFalls.Seen(-1, w.level, w.over, w.through), Is.EqualTo(DamFalls.SpillShows).Within(0.01f));
         for (int h = 0; h < 3; h++) Assert.That(DamFalls.Seen(h, w.level, w.over, w.through), Is.Zero, "a shut gate lets nothing out");
         w.opened = 1f;
         for (int k = 0; k < 420; k++)

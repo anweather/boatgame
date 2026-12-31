@@ -26,7 +26,7 @@ public static class DamSheets
         }
     }
 
-    public const float Cell = 8f, Laps = 1.2f, StreamWide = 11f, Thin = 0.10f;
+    public const float Cell = 8f, Laps = 1.2f, StreamWide = 14f, Thin = 0.10f;
     public static readonly Color LakeBed = new(0.17f, 0.24f, 0.17f, 0.97f), GravelBed = new(0.30f, 0.31f, 0.26f, 0.86f), Skim = new(0.33f, 0.36f, 0.32f, 0.6f);
 
     public static Sheet Lake(DamLand land)
@@ -68,7 +68,7 @@ public static class DamSheets
     {
         var s = new Sheet();
         var line = land.stream.at;
-        const int Across = 8;
+        const int Across = 16;
         float along = 0f;
         for (int k = 0; k < line.Length; k++)
         {

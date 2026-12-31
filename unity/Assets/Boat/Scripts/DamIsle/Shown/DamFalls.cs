@@ -4,7 +4,7 @@ using UnityEngine;
 // The dam's falling water by the game's own (702, LandPlan/FallingWater): the overflow's strands from the notch down its eleven steps into the pool, and a jet from each mouth of the sluice at three heads of water, for a high lake throws it farther than a low one. Each knows how much of it is seen for a lake and a gate as they stand.
 public sealed class DamFalls
 {
-    public const float SpillFlow = 24f, JetFlow = 12f, JetUneven = 0.12f, PoolLies = DamBelow.Shallow + 4.3f, Fades = 3.2f;
+    public const float SpillFlow = 24f, JetFlow = 12f, JetUneven = 0.12f, SpillShows = 0.6f, PoolLies = DamBelow.Shallow + 4.3f, Fades = 3.2f;
     public static readonly float[] Heads = { 29.5f, 26.4f, 23.4f };
 
     public sealed class Fall
@@ -60,9 +60,11 @@ public sealed class DamFalls
         return new FallPlace { lip = new Vector3(at.x, DamSite.MouthSill + 0.15f, at.y), way = way, line = new[] { at, at + way * 40f }, wide = 2f * DamSite.MouthHalf - 0.8f, tall = DamSite.MouthHigh * 0.62f, flow = JetFlow, level = PoolLies, seed = (uint)(710 + side + head * 2), sent = fast, uneven = JetUneven };
     }
 
+    public static float Misted(int head) => head < 0 ? 0.4f : 0.5f;
+
     public static float Seen(int head, float level, float over, float through)
     {
-        if (head < 0) return Mathf.Clamp01(over / (0.6f * SpillFlow));
+        if (head < 0) return SpillShows * Mathf.Clamp01(over / (0.6f * SpillFlow));
         float much = Mathf.Clamp01(through / 26f);
         return much <= 0f ? 0f : much * Mathf.Clamp01(1f - Mathf.Abs(Mathf.Clamp(level, Heads[^1], Heads[0]) - Heads[head]) / Fades);
     }

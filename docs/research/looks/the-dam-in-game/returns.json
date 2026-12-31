@@ -1,0 +1,10 @@
+{
+ "brief": 702,
+ "branch": "feature/the-dam-in-game",
+ "ready": true,
+ "page": null,
+ "look": ["01-foot-full-and-open.jpg", "02-the-lake-full-and-down.jpg", "03-the-street-dry.jpg"],
+ "wrong": ["never run in Unity: speed, colliders, the hands on the wheel and two players are untried", "whether the game's broken rock holds a player somewhere here is not asked", "a patch of turf pokes through the road at the landing", "the flooded stream's foam is blotchy", "the small boat cannot be rowed"],
+ "next": ["open it in Unity with -dam-start: time it, turn the wheel alone and with a friend, load a save with the lake down", "the game's check for places that hold a player, on this island", "a boat one can row on the lake"],
+ "ask": "A gate left open keeps the lake down for good. Should it sink shut by itself after a while?"
+}

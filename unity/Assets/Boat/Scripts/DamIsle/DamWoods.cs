@@ -29,8 +29,26 @@ public sealed class DamWoods
             if (y < 2.6f || up > 0.93f && U(0f, 1f) < 0.35f || rich < 0.40f || !Clear(p) || Way(p) < 0.15f || land.stream.From(p, out _) < 6f) continue;
             bool steep = up < 0.62f;
             if (steep && U(0f, 1f) < 0.55f) continue;
-            var tree = U(0f, 1f) < (steep ? 0.45f : 0.12f) ? CastleIsleTree.Scrub : CastleIsleTree.Tuft;
-            Stand(tree, new Vector3(p.x, y - (steep ? 0.22f : 0.03f), p.y), tree == CastleIsleTree.Scrub ? U(0.4f, 1.0f) : U(0.8f, 2.1f), U(-0.3f, 0.9f));
+            if (U(0f, 1f) < (steep ? 0.40f : 0.10f)) Thicket(p, steep ? 1 : 3, steep ? 0.7f : 1f);
+            else Stand(CastleIsleTree.Tuft, new Vector3(p.x, y - (steep ? 0.22f : 0.03f), p.y), U(0.8f, 2.1f), U(-0.3f, 0.9f));
+        }
+    }
+
+    void Thicket(Vector2 p, int most, float size)
+    {
+        int many = 1 + (int)U(0f, most + 0.99f);
+        float way = U(0f, 6.283f), tone = U(-0.6f, 0.5f);
+        for (int k = 0; k < many; k++)
+        {
+            var at = p + new Vector2(Mathf.Sin(way + k * 2.1f), Mathf.Cos(way + k * 2.1f)) * (k == 0 ? 0f : U(0.35f, 0.9f));
+            if (Way(at) < 0.4f || !Clear(at)) continue;
+            float own = size * (k == 0 ? U(0.42f, 0.78f) : U(0.22f, 0.5f));
+            Stand(CastleIsleTree.Scrub, new Vector3(at.x, land.Height(at) - own * U(0.18f, 0.42f), at.y), own, tone + U(-0.25f, 0.25f));
+        }
+        for (int k = 0; k < most + 1; k++)
+        {
+            var at = p + new Vector2(U(-1.1f, 1.1f), U(-1.1f, 1.1f));
+            if (Way(at) > 0.2f && Clear(at)) Stand(k % 3 == 0 ? CastleIsleTree.Hanging : CastleIsleTree.Tuft, new Vector3(at.x, land.Height(at) - 0.03f, at.y), U(0.9f, 1.9f), tone + U(-0.2f, 0.8f));
         }
     }
 
@@ -110,7 +128,8 @@ public sealed class DamWoods
             var p = new Vector2(U(-34f, 34f), U(-236f, -130f));
             float y = land.Height(p);
             if (y < 2.2f || land.Up(p).y < 0.7f || !Clear(p) || Way(p) < 0.3f || land.stream.From(p, out _) < 5.5f) continue;
-            Stand(U(0f, 1f) < 0.8f ? CastleIsleTree.Tuft : CastleIsleTree.Scrub, new Vector3(p.x, y - 0.03f, p.y), U(0.7f, 1.7f), U(-0.6f, 0.6f));
+            if (U(0f, 1f) < 0.93f) Stand(CastleIsleTree.Tuft, new Vector3(p.x, y - 0.03f, p.y), U(0.7f, 1.7f), U(-0.6f, 0.6f));
+            else Thicket(p, 2, 0.8f);
         }
     }
 
@@ -124,12 +143,12 @@ public sealed class DamWoods
             float size = far < 8f ? U(0.25f, 0.7f) : U(0.2f, 0.6f);
             Stand(CastleIsleTree.Stone, new Vector3(p.x, y - 0.12f * size, p.y), size, U(-0.6f, 0.5f));
         }
-        for (int k = 0; k < 160; k++)
+        for (int k = 0; k < 420; k++)
         {
-            float a = U(0f, 6.283f), r = U(0.75f, 1.05f);
+            float a = U(0f, 6.283f), r = U(0.45f, 1.05f);
             var p = DamSite.Basin + new Vector2(Mathf.Sin(a) * 64f, Mathf.Cos(a) * 76f) * r;
             if ((p - DamSite.Street).magnitude < 28f || Way(p) < 1.2f || p.y < -98f) continue;
-            float size = U(0.3f, 0.75f);
+            float size = 0.18f + 0.62f * U(0f, 1f) * U(0f, 1f);
             Stand(CastleIsleTree.Stone, new Vector3(p.x, land.Height(p) - 0.12f * size, p.y), size, U(-0.2f, 0.9f));
         }
     }

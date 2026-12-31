@@ -82,7 +82,7 @@ public static class DamScene
     {
         Lays(level, opened, flood);
         Stood(asked, fov, aspect);
-        File.WriteAllText(Path.Combine(folder, "dam.json"), $"{{\"level\":{N(level)},\"flood\":{N(flood)},\"drinks\":{{\"lake\":{Four(DamWatersLook.Lake)},\"stream\":{Four(DamWatersLook.Stream)}}},\"over\":{N(DamFalls.Seen(-1, level, DamWater.Over(level), 0f))},\"sheet\":[{IslandSprayPaint.Wide},{IslandSprayPaint.CastleHigh},{IslandSprayPaint.Mips}],\"meshes\":[{string.Join(",\n", told)}],\"kinds\":[{string.Join(",\n", kinds)}],\"eyes\":[{string.Join(",\n", eyes)}]}}");
+        File.WriteAllText(Path.Combine(folder, "dam.json"), $"{{\"level\":{N(level)},\"flood\":{N(flood)},\"drinks\":{{\"lake\":{Four(DamWatersLook.Lake)},\"stream\":{Four(DamWatersLook.Stream)}}},\"over\":{N(DamFalls.Seen(-1, level, DamWater.Over(level), 0f) / DamFalls.SpillShows)},\"sheet\":[{IslandSprayPaint.Wide},{IslandSprayPaint.CastleHigh},{IslandSprayPaint.Mips}],\"meshes\":[{string.Join(",\n", told)}],\"kinds\":[{string.Join(",\n", kinds)}],\"eyes\":[{string.Join(",\n", eyes)}]}}");
     }
 
     static string Four(Vector4 v) => $"[{N(v.x)},{N(v.y)},{N(v.z)},{N(v.w)}]";
@@ -109,7 +109,7 @@ public static class DamScene
             float seen = DamFalls.Seen(f.head, level, DamWater.Over(level), DamWater.Through(level, opened));
             if (seen <= 0.02f) continue;
             Falling("falling", f, f.water.falling, seen);
-            Falling("mist", f, f.water.mist, seen);
+            Falling("mist", f, f.water.mist, seen * DamFalls.Misted(f.head));
         }
     }
 
