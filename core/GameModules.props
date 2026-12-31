@@ -3674,6 +3674,7 @@
     <GameModuleFile Include="$(Game)DamIsle/Shown/DamIsleGround.cs"                       Module="damshown" />
     <GameModuleFile Include="$(Game)DamIsle/Shown/DamIslesHanded.cs"                      Module="damshown" />
     <GameModuleFile Include="$(Game)DamIsle/Shown/DamSpared.cs"                           Module="damshown" />
+    <GameModuleFile Include="$(Game)DamIsle/Shown/DamWatersLook.cs"                       Module="damshown" />
     <GameModuleFile Include="$(Game)Crossing/AfloatHeard.cs"                              Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/BetweenShapes.cs"                            Module="crossing" />
     <GameModuleFile Include="$(Game)Crossing/GoesByItself.cs"                             Module="crossing" />

@@ -27,7 +27,7 @@ public static class DamSheets
     }
 
     public const float Cell = 8f, Laps = 1.2f, StreamWide = 11f, Thin = 0.10f;
-    public static readonly Color LakeBed = new(0.17f, 0.24f, 0.17f, 0.97f), StreamBed = new(0.30f, 0.31f, 0.26f, 0.86f), Skim = new(0.33f, 0.36f, 0.32f, 0.6f);
+    public static readonly Color LakeBed = new(0.17f, 0.24f, 0.17f, 0.97f), GravelBed = new(0.30f, 0.31f, 0.26f, 0.86f), Skim = new(0.33f, 0.36f, 0.32f, 0.6f);
 
     public static Sheet Lake(DamLand land)
     {
@@ -78,7 +78,7 @@ public static class DamSheets
             for (int a = 0; a <= Across; a++)
             {
                 float off = Mathf.Lerp(-StreamWide, StreamWide, a / (float)Across);
-                s.Put(new Vector3(line[k].x - way.y * off, line[k].y + DamBelow.Shallow, line[k].z + way.x * off), new Vector3(0f, 1f, 0.02f).normalized, new Vector2(off, along), StreamBed);
+                s.Put(new Vector3(line[k].x - way.y * off, line[k].y + DamBelow.Shallow, line[k].z + way.x * off), new Vector3(0f, 1f, 0.02f).normalized, new Vector2(off, along), GravelBed);
             }
         }
         for (int k = 0; k + 1 < line.Length; k++)
@@ -95,12 +95,12 @@ public static class DamSheets
     {
         const int Round = 28;
         var mid = new Vector2(8f, -146f);
-        int middle = s.Put(new Vector3(mid.x, high, mid.y), Vector3.up, new Vector2(0f, -6f), StreamBed);
+        int middle = s.Put(new Vector3(mid.x, high, mid.y), Vector3.up, new Vector2(0f, -6f), GravelBed);
         for (int k = 0; k < Round; k++)
         {
             float a = k * 2f * Mathf.PI / Round;
             var p = mid + new Vector2(Mathf.Sin(a) * 18f, Mathf.Cos(a) * 17f);
-            s.Put(new Vector3(p.x, high, p.y), Vector3.up, new Vector2(Mathf.Sin(a) * 18f, -6f - Mathf.Cos(a) * 17f), StreamBed);
+            s.Put(new Vector3(p.x, high, p.y), Vector3.up, new Vector2(Mathf.Sin(a) * 18f, -6f - Mathf.Cos(a) * 17f), GravelBed);
         }
         for (int k = 0; k < Round; k++) s.tris.AddRange(new[] { middle, middle + 1 + k, middle + 1 + (k + 1) % Round });
     }

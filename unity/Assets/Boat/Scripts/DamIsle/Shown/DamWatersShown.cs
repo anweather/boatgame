@@ -7,7 +7,6 @@ public sealed class DamWatersShown
 {
     public const float MistWithin = 420f, FallsWithin = 1200f, Least = 0.02f;
     static readonly int RunsId = Shader.PropertyToID("_CastleRuns"), DrinksId = Shader.PropertyToID("_CastleDrinks"), ThereId = Shader.PropertyToID("_CastleThere"), WindId = Shader.PropertyToID("_FallsWind"), FacingId = Shader.PropertyToID("_FallsFacing");
-    public static readonly Vector4 LakeDrinks = new(0.34f, 0.17f, 0.27f, 0.15f), StreamDrinks = new(0.5f, 0.3f, 0.4f, 0.32f);
 
     sealed class Drawn
     {
@@ -25,9 +24,9 @@ public sealed class DamWatersShown
     public DamWatersShown(Transform root, DamSheets.Sheet lakeSheet, DamSheets.Sheet streamSheet, DamSheets.Sheet overSheet, DamFalls made, Material still, Material runs, Material over)
     {
         this.root = root;
-        still.SetVector(DrinksId, LakeDrinks);
+        still.SetVector(DrinksId, DamWatersLook.Lake);
         runs.SetFloat(RunsId, 1f);
-        runs.SetVector(DrinksId, StreamDrinks);
+        runs.SetVector(DrinksId, DamWatersLook.Stream);
         over.SetFloat(RunsId, 1f);
         skim = over;
         lake = Laid("The lake", lakeSheet, still).transform;

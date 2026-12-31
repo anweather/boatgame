@@ -530,6 +530,7 @@ DamIsle/Shown/DamHorn.cs
 DamIsle/Shown/DamIsleFar.cs
 DamIsle/Shown/DamIsleGround.cs
 DamIsle/Shown/DamSpared.cs
+DamIsle/Shown/DamWatersLook.cs
 Dark/DarkAsk.cs
 Dark/DarkBox.cs
 Dark/DarkRoom.cs

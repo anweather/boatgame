@@ -65,6 +65,7 @@
     <Compile Include="$(Game)DamIsle/Shown/DamIsleFar.cs" Link="Game/DamIsle/Shown/%(Filename)%(Extension)" />
     <Compile Include="$(Game)DamIsle/Shown/DamIsleGround.cs" Link="Game/DamIsle/Shown/%(Filename)%(Extension)" />
     <Compile Include="$(Game)DamIsle/Shown/DamIslesHanded.cs" Link="Game/DamIsle/Shown/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)DamIsle/Shown/DamWatersLook.cs" Link="Game/DamIsle/Shown/%(Filename)%(Extension)" />
     <Compile Include="$(Game)DamIsle/Shown/DamSpared.cs" Link="Game/DamIsle/Shown/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/LandFirst/*.cs" Link="Game/IslandMaker/LandFirst/%(Filename)%(Extension)" />
     <Compile Include="$(Game)IslandMaker/OldLand/*.cs" Link="Game/IslandMaker/OldLand/%(Filename)%(Extension)" />

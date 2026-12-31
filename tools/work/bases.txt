@@ -52,7 +52,7 @@ faces PlacesSeen.cs what a place is like, told to the host
 faces Shared.cs handed:session,AnimalSaid,TalkSaid,AsksTold,TradeAsked,WhaleTurnedTold,WhaleStruckTold,ShoresTold,ShoreDone,ClothAsked,SailAsked,IslandsHere,IslandsFollow,LeapTogether,ChairTold,FarTownsTold,FarTownHeard,ChairAsked,RopeTold,RopeAsked,BasketTold,BasketAsked,Rides the shared world as the game sees it
 faces SharedRoles.cs who this machine plays as
 # answered by the player (who is here, where they walk, sit and look)
-faces DamSaid.cs handed:told,asked,text,loaded how the dam's lake and gate stand, as text between the dam, the net and the save (702)
+faces DamSaid.cs how the dam's lake and gate stand, as text between the dam, the net and the save (702)
 faces InlandWater.cs handed:stands how high fresh water stands on land and how it bears a swimmer, asked by the player's feet (702)
 faces ClimbLine.cs a ladder as a body climbs it: the word LaddersLaid and TownWalk speak in
 faces Crews.cs handed:here,Shared who is here and who is shared
