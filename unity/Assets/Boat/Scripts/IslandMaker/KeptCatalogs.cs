@@ -100,7 +100,7 @@ internal static class KeptCatalogs
     {
         unchecked
         {
-            int h = o.GetType().FullName.GetHashCode();
+            int h = StableHash(o.GetType().FullName);
             if (o is ICollection c) h = h * 31 + c.Count;
             if (OwnType(o.GetType()))
                 foreach (var f in FieldsOf(o.GetType()))

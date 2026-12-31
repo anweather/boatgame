@@ -9,7 +9,11 @@ public class PlayedVoyageTests
     IslandWorld before;
 
     [OneTimeSetUp]
-    public void TheSeaAsItIsInPlay() => before = SeaInPlay.Begins();
+    public void TheSeaAsItIsInPlay()
+    {
+        IslandsKeptInTheCore.Use();
+        before = SeaInPlay.Begins();
+    }
 
     [OneTimeTearDown]
     public void AsItWas() => SeaInPlay.Ends(before);
