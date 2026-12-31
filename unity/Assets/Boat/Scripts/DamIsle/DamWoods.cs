@@ -1,0 +1,117 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+// What grows on the dam's island (701), by the castle island's plants: pines on the ridges and in the cracks, broad-leaved wood where soil lies, ferns and tufts where the dam weeps, reeds at the lake's head, nothing on the ring the lake leaves bare.
+public sealed class DamWoods
+{
+    public readonly List<CastleIsleWoods.Stand> all = new();
+    readonly DamLand land;
+    int turn;
+
+    float U(float a, float b) => Mathf.Lerp(a, b, Seeded.Unit(DamSite.Seed, 97, turn++));
+
+    public DamWoods(DamLand land, DamWall wall)
+    {
+        this.land = land;
+        Woods();
+        Weeping(wall);
+        Shore();
+        Broken();
+    }
+
+    void Stand(CastleIsleTree t, Vector3 at, float size, float tone) => all.Add(new CastleIsleWoods.Stand(t, (int)U(0f, CastlePlants.Forms(t) - 0.01f), at, U(0f, 6.283f), size, tone, 0));
+
+    float Way(Vector2 p)
+    {
+        float far = 1e9f;
+        foreach (var w in land.ways) far = Mathf.Min(far, w.From(p, out _) - w.half);
+        return far;
+    }
+
+    static bool Clear(Vector2 p)
+    {
+        var (s, off) = DamSite.On(p);
+        bool dam = Mathf.Abs(s) < 43f && off < 9f && off > -22f, spill = Mathf.Abs(Vector2.Dot(p - DamSpill.From, new Vector2(DamSpill.Way.y, -DamSpill.Way.x))) < 7.5f && Vector2.Dot(p - DamSpill.From, DamSpill.Way) > -8f && Vector2.Dot(p - DamSpill.From, DamSpill.Way) < DamSpill.Long + 6f;
+        return !dam && !spill;
+    }
+
+    void Woods()
+    {
+        const float Each = 6.4f;
+        for (float z = -300f; z < 290f; z += Each)
+            for (float x = -310f; x < 310f; x += Each)
+            {
+                var p = new Vector2(x + U(-3f, 3f), z + U(-3f, 3f));
+                float y = land.Height(p), up = land.Up(p).y, soil = DamNoise.Heaped(p, 55f, 70), lake = DamLand.Lake(p);
+                if (y < 3.2f || lake < 1.06f && y < 33.5f || DamBody.InLake(p.x, p.y) && y < 31.9f && lake < 1.5f || up < 0.56f || !Clear(p)) continue;
+                float way = p.y < 60f && Mathf.Abs(p.x) < 115f && p.y > -260f ? Way(p) : 99f;
+                if (way < 2.2f || (p - DamSite.Lookout).magnitude < 8f) continue;
+                bool gap = p.y < -120f && Mathf.Abs(p.x) < 34f;
+                if (gap && (y < 9f || soil < 0.5f)) continue;
+                if (up < 0.76f || y > 84f + 20f * soil)
+                {
+                    if (U(0f, 1f) < 0.55f) Stand(CastleIsleTree.BlackPine, new Vector3(p.x, y - 0.35f, p.y), U(0.45f, 0.95f), U(-0.5f, 0.4f));
+                    else if (U(0f, 1f) < 0.6f) Stand(CastleIsleTree.Scrub, new Vector3(p.x, y - 0.1f, p.y), U(0.8f, 1.5f), U(-0.5f, 0.6f));
+                    continue;
+                }
+                if (soil < 0.36f)
+                {
+                    Stand(CastleIsleTree.Scrub, new Vector3(p.x, y - 0.1f, p.y), U(0.8f, 1.6f), U(-0.3f, 0.8f));
+                    continue;
+                }
+                float pick = U(0f, 1f) + (y - 45f) * 0.006f;
+                var tree = pick > 0.72f ? CastleIsleTree.RedPine : pick > 0.45f ? CastleIsleTree.Oak : pick > 0.16f ? CastleIsleTree.Glossy : CastleIsleTree.Camphor;
+                Stand(tree, new Vector3(p.x, y - 0.3f, p.y), U(0.72f, 1.2f), U(-0.6f, 0.6f));
+            }
+    }
+
+    void Weeping(DamWall wall)
+    {
+        foreach (var (at, wet, s) in wall.ledges)
+        {
+            bool climbed = s < -1f && s > -18f;
+            if (U(0f, 1f) < wet * 0.8f) Stand(U(0f, 1f) < 0.5f ? CastleIsleTree.Hanging : CastleIsleTree.Tuft, at + new Vector3(U(-0.3f, 0.3f), -0.03f, 0f), U(0.8f, 1.7f), U(-0.8f, 0.1f));
+            if (U(0f, 1f) < 0.05f + 0.35f * wet) Stand(CastleIsleTree.Tuft, at + new Vector3(U(-0.4f, 0.4f), -0.03f, 0f), U(0.6f, 1.3f), U(-0.5f, 0.6f));
+            if (!climbed && at.y > 13f && U(0f, 1f) < 0.022f) Stand(CastleIsleTree.Scrub, at + new Vector3(0f, -0.15f, 0f), U(0.45f, 0.9f), U(-0.6f, 0.4f));
+        }
+    }
+
+    void Shore()
+    {
+        for (int k = 0; k < 2600; k++)
+        {
+            float a = U(0f, 6.283f), r = U(0.97f, 1.12f);
+            var p = DamSite.Basin + new Vector2(Mathf.Sin(a) * 64f, Mathf.Cos(a) * 76f) * r;
+            float y = land.Height(p);
+            if (p.y > 40f && y > 29.75f && y < 30.6f) Stand(CastleIsleTree.Reed, new Vector3(p.x, y - 0.1f, p.y), U(0.7f, 1.2f), U(-0.2f, 0.9f));
+            else if (y > 32.2f && y < 36f && land.Up(p).y > 0.7f && Clear(p) && Way(p) > 0.4f) Stand(CastleIsleTree.Tuft, new Vector3(p.x, y - 0.02f, p.y), U(0.8f, 1.8f), U(-0.4f, 0.8f));
+        }
+        for (int k = 0; k < 1500; k++)
+        {
+            var p = new Vector2(U(-34f, 34f), U(-236f, -130f));
+            float y = land.Height(p);
+            if (y < 2.2f || land.Up(p).y < 0.7f || !Clear(p) || Way(p) < 0.3f || land.stream.From(p, out _) < 5.5f) continue;
+            Stand(U(0f, 1f) < 0.8f ? CastleIsleTree.Tuft : CastleIsleTree.Scrub, new Vector3(p.x, y - 0.03f, p.y), U(0.7f, 1.7f), U(-0.6f, 0.6f));
+        }
+    }
+
+    void Broken()
+    {
+        for (int k = 0; k < 620; k++)
+        {
+            var p = new Vector2(U(-32f, 32f), U(-244f, -132f));
+            float y = land.Height(p), far = land.stream.From(p, out _);
+            if (Way(p) < 1f || !Clear(p) || y > 14f || far < 2.2f && U(0f, 1f) < 0.7f) continue;
+            float size = far < 8f ? U(0.4f, 1.3f) : U(0.5f, 2.6f) * U(0.6f, 1f);
+            Stand(CastleIsleTree.Stone, new Vector3(p.x, y - 0.12f * size, p.y), size, U(-0.6f, 0.5f));
+        }
+        for (int k = 0; k < 160; k++)
+        {
+            float a = U(0f, 6.283f), r = U(0.75f, 1.05f);
+            var p = DamSite.Basin + new Vector2(Mathf.Sin(a) * 64f, Mathf.Cos(a) * 76f) * r;
+            if ((p - DamSite.Village).magnitude < 28f || Way(p) < 1.2f || p.y < -98f) continue;
+            float size = U(0.4f, 1.9f);
+            Stand(CastleIsleTree.Stone, new Vector3(p.x, land.Height(p) - 0.12f * size, p.y), size, U(-0.2f, 0.9f));
+        }
+    }
+}

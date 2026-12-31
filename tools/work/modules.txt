@@ -44,6 +44,7 @@
 #   castleshown the castle island in play (#1823): its built shapes, plants, waters and firm things drawn and laid on the island as raised
 #   castleislelived the castle island by the clock (#1823): its lamps lit as the villages' are
 #   castleisle the island with the Japanese castle, land first (#1823), an experiment: its rock, water, woods, terraces, ways and buildings as plain sums; using only world and the islands' plan's erosion
+#   damisle  the island with an old stone dam and the lake behind it (701), an experiment: its ground, the wall, the drowned street, the lake's store and what the sluice does, as plain sums; drawn with the castle island's strokes and plants
 #   islandmaker the island maker (D26): biomes, recipes, an island's shape from its recipe, the landing check; the islands it makes handed to the islands' plan (K02)
 #   citykindfaces the city kind's words (the study docs/design/studies/city-kind/): the record naming a great city's seven parts by
 #            their ids, above the world and below every part, so the parts can share it without knowing each other
@@ -122,6 +123,7 @@ module kit      uses world frame leaves light materials citykindfaces
 module islandmaker uses world faces leaves light fire climate landplan paths citykindfaces materials kit
 module freshcity uses world landplan paths citykindfaces materials kit islandmaker
 module castleisle uses world landplan
+module damisle uses world castleisle
 module castleshown uses world faces frame air leaves landplan castleisle islandmaker materials kit land
 module castleislelived uses world faces sky city islandmaker castleisle castleshown
 module hulkcity uses world landplan citykindfaces islandmaker kit freshcity materials
@@ -196,6 +198,7 @@ assembly Boat.KitDrawn   Scripts/Kit/Drawn/    +Boat.World +Boat.Frame +Boat.Lea
 assembly Boat.IslandMaker Scripts/IslandMaker/  islandmaker
 assembly Boat.FreshCity  Scripts/FreshCity/    freshcity
 assembly Boat.CastleIsle Scripts/CastleIsle/   castleisle
+assembly Boat.DamIsle    Scripts/DamIsle/      damisle
 assembly Boat.HulkCity   Scripts/HulkCity/     hulkcity
 assembly Boat.CastleTown Scripts/CastleTown/   castletown
 assembly Boat.CityKinds  Scripts/CityKinds/    citykind
@@ -328,6 +331,7 @@ Scripts/Meteor/                    meteor
 Scripts/IslandMaker/               islandmaker
 Scripts/FreshCity/                 freshcity
 Scripts/CastleIsle/                castleisle
+Scripts/DamIsle/                   damisle
 Scripts/CastleIsle/Shown/          castleshown
 Scripts/HulkCity/                  hulkcity
 Scripts/CastleTown/                castletown

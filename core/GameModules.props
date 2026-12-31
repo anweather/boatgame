@@ -2173,6 +2173,21 @@
     <GameModuleFile Include="$(Game)CastleIsle/CastleWalker.cs"                           Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleWaters.cs"                           Module="castleisle" />
     <GameModuleFile Include="$(Game)CastleIsle/CastleWild.cs"                             Module="castleisle" />
+    <GameModuleFile Include="$(Game)DamIsle/DamBelow.cs"                                  Module="damisle" />
+    <GameModuleFile Include="$(Game)DamIsle/DamBoats.cs"                                  Module="damisle" />
+    <GameModuleFile Include="$(Game)DamIsle/DamBody.cs"                                   Module="damisle" />
+    <GameModuleFile Include="$(Game)DamIsle/DamDrowned.cs"                                Module="damisle" />
+    <GameModuleFile Include="$(Game)DamIsle/DamGatehouse.cs"                              Module="damisle" />
+    <GameModuleFile Include="$(Game)DamIsle/DamIsle.cs"                                   Module="damisle" />
+    <GameModuleFile Include="$(Game)DamIsle/DamLand.cs"                                   Module="damisle" />
+    <GameModuleFile Include="$(Game)DamIsle/DamNoise.cs"                                  Module="damisle" />
+    <GameModuleFile Include="$(Game)DamIsle/DamOverflow.cs"                               Module="damisle" />
+    <GameModuleFile Include="$(Game)DamIsle/DamSite.cs"                                   Module="damisle" />
+    <GameModuleFile Include="$(Game)DamIsle/DamSpill.cs"                                  Module="damisle" />
+    <GameModuleFile Include="$(Game)DamIsle/DamWall.cs"                                   Module="damisle" />
+    <GameModuleFile Include="$(Game)DamIsle/DamWater.cs"                                  Module="damisle" />
+    <GameModuleFile Include="$(Game)DamIsle/DamWay.cs"                                    Module="damisle" />
+    <GameModuleFile Include="$(Game)DamIsle/DamWoods.cs"                                  Module="damisle" />
     <GameModuleFile Include="$(Game)CastleIsle/Shown/CastleFarWoods.cs"                   Module="castleshown" />
     <GameModuleFile Include="$(Game)CastleIsle/Shown/CastleFirm.cs"                       Module="castleshown" />
     <GameModuleFile Include="$(Game)CastleIsle/Shown/CastleFirmLaid.cs"                   Module="castleshown" />

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>e0701</AssemblyName>
+    <NoWarn>$(NoWarn);CS0436;CA2255</NoWarn>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Quick)' == ''">
+    <ProjectReference Include="../../World/World.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(Quick)' != ''">
+    <Reference Include="$(CoreBuilt)" />
+    <Compile Include="../../../unity/Assets/Boat/Scripts/DamIsle/*.cs" Link="Quick/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="../E1823/Packed.cs;../E1823/Above.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../../Islands/Png.cs" Link="Png.cs" />
+  </ItemGroup>
+</Project>
