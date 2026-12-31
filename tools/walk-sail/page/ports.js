@@ -4,6 +4,19 @@ import { Frame } from './frames.js';
 
 export const Caps = 'cap-landing', Head = [777.7, 159.4], Ahead = [0.9659258, -0.2588190], Middle = [300, 98.4], Foot = [300, 134], Off = 34, Beside = 90, Shown = 'caps-far.json', Lighter = 0.62;
 
+const Broad = { from: [293.6, 97.4], to: [306.8, 101.6] }, Stem = [297.7, 302.5], Shore = 124, Apart = 0.85;
+export function piles() {
+  const all = [], row = (from, to, put) => {
+    for (let v = from; v <= to + 0.01; v += Apart) all.push([...put(v), 0.16]);
+  }, { from: [x0, z0], to: [x1, z1] } = Broad;
+  row(x0, x1, (x) => [x, z0]);
+  row(x0, Stem[0], (x) => [x, z1]);
+  row(Stem[1], x1, (x) => [x, z1]);
+  for (const x of [x0, x1]) row(z0, z1, (z) => [x, z]);
+  for (const x of Stem) row(z1, Shore, (z) => [x, z]);
+  return all;
+}
+
 export const goesFurther = (list) => !!(globalThis.walkSite || globalThis.sailsFurther) && list.some((p) => p.key === Caps);
 export const capsFrame = () => new Frame(Head, Ahead, Middle);
 export const isLamp = (v) => Array.isArray(v) && v.length === 2 && v.every((n) => n === 0 || n === 1);

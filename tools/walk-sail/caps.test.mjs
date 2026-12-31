@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { capsFrame, Caps, Head, isLamp } from './page/ports.js';
+import { capsFrame, Caps, Head, isLamp, piles } from './page/ports.js';
 
 const here = dirname(fileURLToPath(import.meta.url)), made = join(here, 'out/sails.js'), skip = existsSync(made) ? false : 'make the page first: node tools/walk-sail/make.mjs', told = JSON.parse(readFileSync(join(here, 'kept/crossing.json'), 'utf8')), dock = told.home.dockHead, cay = told.told.slice(10, 12);
 const around = (a) => Math.atan2(Math.sin(a), Math.cos(a)), far = (a, [x, z]) => Math.hypot(a.said[0] - x, a.said[2] - z);
@@ -96,4 +96,18 @@ test('the lamp line comes down while it is hauled and runs up by itself, slowly 
 
 test('nothing but two small numbers is believed of a lantern', () => {
   for (const [v, fine] of [[[1, 0], true], [[0, 1], true], [[2, 0], false], [[1], false], ['10', false], [null, false], [[1, 0, 0], false]]) assert.equal(isLamp(v), fine);
+});
+
+test('she stops at the pier and does not slide in under it', { skip }, async () => {
+  const f = capsFrame(), a = await out(Head, 1), to = f.world(300, 120), [x, z] = f.world(300, 78);
+  for (const [u, v, r] of piles()) a.she.Post(...f.world(u, v).map(Math.fround), r);
+  a.she.Put(x, z, 105);
+  let most = -1e9;
+  for (let i = 0; i < 30 * 60; i++) {
+    a.Pass(1 / 30, i / 30);
+    a.Say(1 / 30);
+    const [u, v] = f.here(a.said[0], a.said[2]);
+    if (u > 294 && u < 306) most = Math.max(most, v);
+  }
+  assert.ok(far(a, to) < 80 && most > 88 && most < 99, `${most}`);
 });

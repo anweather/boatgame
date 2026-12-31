@@ -94,7 +94,7 @@ export class CapsSeen {
 export class LampLine extends LongMast {
   constructor(voyage, place) {
     super(voyage, place);
-    Object.assign(this, { spot: Hook, hung: [], has: 0, hauls: 0, down: 0, sway: 0 });
+    Object.assign(this, { spot: Hook, hung: [], has: 0, hauls: 0, down: 0, glance: 0, sway: 0 });
   }
 
   finds(_, __, lit = [], lits = 0) {
@@ -145,7 +145,9 @@ export class LampLine extends LongMast {
 
   goes(dt) {
     const { voyage: v } = this;
-    if (this.cheer > Cheers - 2.6 && !v.ownWay && !v.on) v.page.state.pitch += (0.3 - v.page.state.pitch) * (1 - Math.exp(-dt * 2));
+    this.glance -= dt;
+    if (this.cheer > Cheers - 4) this.looksAt(dt, this.lineHigh(0.5) - 0.3);
+    else if (this.glance > 0 && !this.walking) this.looksAt(dt, this.hauls ? this.lineHigh(0.5) - 0.8 : this.ground(Hook) + 1.6);
     if (!this.walking) return;
     this.walking -= dt;
     const { wants } = this, to = wants.at, there = this.near(wants) && far(this.at, to) < 1.7;
@@ -156,6 +158,13 @@ export class LampLine extends LongMast {
       return;
     }
     this.walksRound(dt, to);
+  }
+
+  looksAt(dt, high) {
+    const { voyage: v } = this, { state } = v.page, away = Math.max(1.4, far(this.at, Hook));
+    if (v.ownWay || v.on || state.look) return;
+    v.facesBy(...Hook, 3);
+    state.pitch += (Math.max(-0.3, Math.min(0.75, Math.atan2(high - state.high - 1.6, away))) - state.pitch) * (1 - Math.exp(-dt * 3));
   }
 
   get wants() {
@@ -194,19 +203,19 @@ export class LampLine extends LongMast {
   }
 
   takes() {
-    this.sets({ has: 1 });
+    this.sets({ has: 1, glance: 2 });
     this.voyage.morning?.noise('takes');
     return true;
   }
 
   hauls_() {
-    this.sets({ hauls: 1 });
+    this.sets({ hauls: 1, glance: 30 });
     this.voyage.morning?.noise('hauls');
     return true;
   }
 
   lets() {
-    if (this.hauls) return this.sets({ hauls: 0 }), true;
+    if (this.hauls) return this.sets({ hauls: 0, glance: 0 }), true;
     if (!this.has) return false;
     this.sets({ has: 0 });
     this.voyage.morning?.noise('falls');
@@ -224,7 +233,7 @@ export class LampLine extends LongMast {
   }
 
   did() {
-    Object.assign(this, { cheer: Cheers, done: true });
+    Object.assign(this, { cheer: Cheers, done: true, glance: 0 });
   }
 
   ground([x, z]) {

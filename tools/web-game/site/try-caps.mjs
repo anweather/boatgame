@@ -1,4 +1,4 @@
-// The way to the town in the caps, played by unseen browsers on the real room server with a bad line: two leave home on one raft, the caps stand on the horizon, the town comes in while they sail and not before, they land and see each other there; one hauls the lamp line down and the other hangs a lantern, one alone hangs the next; a third comes by the link while they are there, and a fourth when nobody is there any more finds the lanterns. A picture of each step from each side. Usage: node tools/web-game/site/try-caps.mjs <folder> [--part sails | lands | back | village] (all at once with none; a minute and a half)
+// The way to the town in the caps, played by unseen browsers on the real room server with a bad line: two leave home on one raft, the caps stand on the horizon, the town comes in while they sail and not before, they land and see each other there; one hauls the lamp line down and the other hangs a lantern, one alone hangs the next; a third comes by the link while they are there, and a fourth when nobody is there any more finds the lanterns. A picture of each step from each side. Usage: node tools/web-game/site/try-caps.mjs <folder> [--part sails | lands | back | village] [--fine (drawn whole)] (all at once with none; a minute and a half)
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -8,14 +8,16 @@ import { browsed, facts, goes, ready, shot, until } from './browsers.mjs';
 const args = process.argv.slice(2), folder = args[0], part = args.includes('--part') ? args[args.indexOf('--part') + 1] : null, Caps = 'cap-landing', wait = (ms) => new Promise((r) => setTimeout(r, ms));
 mkdirSync(folder, { recursive: true });
 if (!part) {
-  const all = await Promise.all(['sails', 'lands', 'back', 'village'].map((p) => new Promise((r) => spawn(process.execPath, [fileURLToPath(import.meta.url), folder, '--part', p], { stdio: 'inherit' }).on('exit', r))));
+  const all = await Promise.all(['sails', 'lands', 'back', 'village'].map((p) => new Promise((r) => spawn(process.execPath, [fileURLToPath(import.meta.url), ...args, '--part', p], { stdio: 'inherit' }).on('exit', r))));
   process.exit(all.some(Boolean) ? 1 : 0);
 }
 
-const b = await browsed({ server: { late: 75, more: 25 } }), wrong = [], holds = (what, fine, more = '') => {
+const b = await browsed({ server: { late: 75, more: 25 } }), opens = b.opens, wrong = [], holds = (what, fine, more = '') => {
   console.log(`${fine ? 'yes' : 'NO '} ${part}: ${what}${more ? ` (${more})` : ''}`);
   if (!fine) wrong.push(what);
 }, shots = (name, ...pages) => Promise.all(pages.map((p) => shot(p, join(folder, `${part}-${name}-${p.name}.png`))));
+
+if (args.includes('--fine')) b.opens = (path, how) => opens(path, { ...how, share: 1, ...(how.phone ? {} : { size: [960, 600] }) });
 
 function helm(to) {
   const { voyage: v } = window.walk, { row: d, keys } = v ?? {};
@@ -144,6 +146,8 @@ async function lands() {
   await taps(ann);
   holds('hers hangs the lantern', await until(ann, () => window.walk.voyage.thing.hung.length === 1, null, 4000), JSON.stringify(await line(ann)));
   holds('he sees it, in the colour of each', await until(ben, () => window.walk.voyage.thing.hung.length === 1 && window.walk.voyage.thing.hung[0].every((v, i) => i > 1 || v >= 0), null, 5000), JSON.stringify((await line(ben)).hung));
+  await wait(2600);
+  await shots('2-seen', ann, ben);
   await stands(ann, 300, 128, 300.2, 137);
   await ben.evaluate(() => window.walk.voyage.thing.hauls && window.walk.voyage.thing.lets());
   await wait(8000);

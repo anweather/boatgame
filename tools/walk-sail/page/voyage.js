@@ -9,7 +9,7 @@ import { Water } from './water.js';
 import { Raft } from './raft.js';
 import { Heard } from './heard.js';
 import { LongMast } from './longmast.js';
-import { Caps, capsFrame, Foot, goesFurther, Head, Lighter, Ways } from './ports.js';
+import { Caps, capsFrame, Foot, goesFurther, Head, Lighter, piles, Ways } from './ports.js';
 import { boxed } from './airbox.js';
 import { Arms } from './arms.js';
 import { Drift, landing } from './drift.js';
@@ -222,7 +222,7 @@ export class Voyage {
   }
 
   async stands(p) {
-    const caps = p.key === Caps, { solid, drawn, town, frame } = p, dock = this.crossing.home, all = caps ? [] : posts(dock), [mx, mz] = frame.here(...this.headOf(p.key));
+    const caps = p.key === Caps, { solid, drawn, town, frame } = p, dock = this.crossing.home, all = caps ? piles().map(([x, z, r]) => [...frame.world(x, z), r]) : posts(dock), [mx, mz] = frame.here(...this.headOf(p.key));
     if (!caps) {
       this.mast ??= new LongMast(this, p);
       this.mast.place = p;
