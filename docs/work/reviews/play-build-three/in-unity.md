@@ -39,6 +39,8 @@ Nothing ran beside it but Firefox and an idle Blender. In the first two walks tw
 | The valley twice (start 4) | the same rock both times; ropes of water over dark columns; brown and calm |
 | Castle town and castle island (2, 3) | whole, no square missing or coarse |
 | Rocks and fisher at sea (8) | as in the second build, no pink |
+| The village over the water (1) | Keo comes down to the beach and asks, a raised hand is her yes, she rides on the raft and talks |
+| Two evenings, two copies joined on this PC (9) | first evening: the pole goes and the hens are out, the same places and people in both copies. Second: the late boat is out, in both. No exception, nobody in two places. |
 
 ![Five metres from the fall](pictures/fall-5m.jpg)
 
@@ -49,7 +51,8 @@ Nothing ran beside it but Firefox and an idle Blender. In the first two walks tw
 | Home's village | 82 to 94 | 93 |
 | Valley: mouth, meadow, lake | 84-92, 119, 90-97 | 108, 134, 87 |
 | Valley: fall from 17 m, **from 5 m**, ledges, cliff | 95-104, -, 122, 114-126 | 141, **154**, 129, 127 |
-| Castle town: bay, quay, market, market after dark, hall | 79, 145, 65, 93, 79 | 114, 165, 80, 120, 102 |
+| Castle town in its first two and a half minutes: bay, quay, market, after dark, hall | 79, 145, 65, 93, 79 | 114, 165, 80, 120, 102 |
+| Castle town after that: bay, market, hall | not measured | 137, **128, 145** |
 | Castle island: gate, village, red gates, shrine | 98, 214, 135, 136 | 111, 235, 148, 150 |
 | Worn, jungle and tall islands | 131 to 140 | 144, 172, 131 |
 | Rock at 30 m | 129 | 143 |
@@ -57,12 +60,42 @@ Nothing ran beside it but Firefox and an idle Blender. In the first two walks tw
 **A correction to the second build's list:** the hangs of 0.1 to 0.35 s from the plans of fog and calm come when a script sets the clock back. With the clock left alone 80 s
 in the valley had none. They are no fault a player meets.
 
+## The four slow places
+
+| | Before | Now | The card alone |
+|---|---|---|---|
+| Home's village, first minute | 55 | 74 to 76 | 9.7 to 11.3 ms |
+| the same, after two minutes and more | | **93, 94** | 10.6 ms |
+| the same without `-dark-places`, first minute | | 86 | 9.8 ms |
+| the same with `-no-depth-first`, first minute | | 75 | 10.1 ms |
+| Castle town: market, after dark, hall, bay | 78, 103, 66, 113 | **145, 185, 151, 152** | 5.0 to 6.6 ms |
+
+- **The dark places are not guilty:** the card needs the same with and without them. Laying depth first is worth 0.4 ms at the most.
+- `JOINED meshes keep no copy in main memory` and `119 MB of faces kept` stand in the log.
+- The home try stood in the open sea, 700 m from home. It stands in the village now, and so does the litter's.
+
+## The litter
+
+`LITTER home 37217 KB/s, 58.5 sweeps/min, 97 ms | city 1736 KB/s, 1.5, 20 ms | castle 2715 KB/s, 3.0, 191 ms | sea 1594 KB/s, 3.0, 15 ms`
+
+- The number at home is the first two minutes, while the near village and the castle are made on the side. Later in the same game: **2,830 KB a second**, 6 sweeps a minute, longest frame 14 ms.
+- **The piece's promise (42 KB at home, 4 at sea) does not hold in the game.** Something throws away about 7 KB a frame even on the open sea. A player feels little of it.
+
 ## Faults, those for the fourth build first
 
 1. **The three shaders above.** Without the mend the build is refused. Nothing else seen here must hold it up.
-2. **The ropes of the fall end in straight cut edges** on top of the foam, and nothing splashes where they land. Seen from 5 m, not from 17.
-3. **A straight-sided lane** about 60 m wide runs from the near village's beach to the reef: other sand, no coral, a dark line along one side. Plain from above, faint from the beach.
+2. **The hall and the rooms of the castle town jump from grey to warm** about 80 s after the town stands, 155 s after the start: their light is worked out so long.
+   Until then the hall looks like fog, and all of the town runs a third slower, for the work takes nearly every core. In the lit hall the left wall and its window are pitch black with a ragged edge.
+   Best: hand the light in with the build, as the cliff's rock is; or let it in slowly over some seconds.
+   ![Before, and one picture later](pictures/hall-grey-then-dark.jpg)
+3. **The ropes of the fall end in straight cut edges** on top of the foam, and nothing splashes where they land. Seen from 5 m, not from 17.
+4. **A straight-sided lane** about 60 m wide runs from the near village's beach to the reef: other sand, no coral, a dark line along one side. Plain from above, faint from the beach.
    ![The lane](pictures/near-isle-lane.jpg)
-4. The bare hill of the first six seconds, above.
-5. The river's water still ends in a sawtooth at the sea.
-6. The wishing board is laid in one go, once a game: 0.09 to 0.14 s of standing still (`TradeInPlay.Update`), about a minute after the start.
+5. **Whoever comes along stands a step in front of the rower** and fills the view aft.
+   ![Keo aboard](pictures/keo-aboard.jpg)
+6. The bare hill of the first six seconds, above.
+7. The first two minutes of any start are the roughest: home 75 frames instead of 93, a sweep every second, for all that is made on the side.
+8. The river's water still ends in a sawtooth at the sea.
+9. The wishing board is laid in one go, once a game: 0.09 to 0.14 s of standing still (`TradeInPlay.Update`), about a minute after the start.
+
+**Not tried:** two machines; catching the hens and lighting the late boat in by hand; both players asleep (only one found a bed free by script); a passenger to the far shore; how it sounds.
