@@ -4,7 +4,7 @@ import * as shaders from './shaders.js';
 import { Inside } from './manners.js';
 import { atOnce } from './town.js';
 
-const Unpacked = 4095, Hidden = 255, Most = 320, Hard = 128, Burning = 9;
+const Unpacked = 4095, Hidden = 255, Most = 320, Hard = 128, Burning = 9, Hair = 2, Pressed = 254;
 export const Neck = 21, Head = 22, Hips = 1, Waist = 10, SeatHigh = 0.42, Stride = 1.01, RunStride = 1.85;
 const LeansBy = 0.13;
 const soft = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
@@ -420,6 +420,7 @@ export class Crowd {
       i8[v * 20 + 11] = face[v];
       s[v * 10 + 3] = l.square[v];
       [l.thing, l.first, l.second, l.share].forEach((from, k) => (b[v * 20 + 16 + k] = from[v]));
+      if (!l.thing[v] && build.painted[l.square[v]]?.[3] === Hair) b[v * 20 + 16] = Pressed;
     }
     gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, corners);

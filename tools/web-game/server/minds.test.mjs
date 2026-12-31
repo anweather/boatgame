@@ -137,3 +137,63 @@ test('every model asked has a price', async () => {
   for (const { model } of [...Object.values(Depth), Storyteller]) if (model) assert.ok(Prices[model].in > 0 && Prices[model].out > 0);
   assert.deepEqual([Prices['claude-haiku-5-5'].in, Prices['claude-haiku-5-5'].out, Prices['claude-sonnet-5-5'].in, Prices['claude-sonnet-5-5'].out, Prices['claude-opus-5-5'].in, Prices['claude-opus-5-5'].out], [0.1, 0.5, 2, 10, 4, 20]);
 });
+
+const typed = (words, more = {}) => told({ why: 'words', words, ...more }), Joke = { ...Good, deed: 'look', with: 'you', say: 'My hen rows. Only to the left.' }, Nothing = { deed: 'nothing', with: '', say: '', offers: [] };
+const slowly = (answers, ms = 5) => {
+  const asked = [];
+  return Object.assign(async (a) => {
+    const n = asked.push(a) - 1, one = [answers].flat()[Math.min(n, [answers].flat().length - 1)];
+    await Promise.race([wait([ms].flat()[Math.min(n, [ms].flat().length - 1)]), new Promise((_, no) => a.signal.addEventListener('abort', () => no(a.signal.reason)))]);
+    return { text: JSON.stringify(one), used: null };
+  }, { asked });
+};
+
+test('a typed sentence breaks off the thought for walking up and is answered; it is never lost', async () => {
+  const door = slowly([Good, Joke], [500, 5]), m = minds(door), first = m.thinks(told(), who);
+  await wait(10);
+  assert.equal((await m.thinks(typed('Tell me a joke'), who)).say, Joke.say);
+  assert.equal(await first, null);
+  const said = m.purse.says();
+  assert.deepEqual([said['broken off'], said.late, said.failed], [1, 0, 0]);
+  assert.deepEqual([said.typed, said['walked up']], [{ asked: 1, answered: 1 }, { asked: 1, 'by the rules, broken off': 1 }]);
+});
+
+test('a second typed sentence waits for the one under way; a third is one too many, and that is counted', async () => {
+  const m = minds(slowly([Joke, Good], 40)), all = [m.thinks(typed('hello'), who), m.thinks(typed('hello?'), who), m.thinks(typed('HELLO'), who)];
+  assert.deepEqual((await Promise.all(all)).map((a) => a?.say ?? null), [Joke.say, Good.say, null]);
+  assert.equal(m.purse.says().typed['by the rules, too many'], 1);
+});
+
+test('silence is no answer to what was typed: it is asked once more, told why, and then the rules speak', async () => {
+  const door = slowly([Nothing, Joke]), m = minds(door);
+  assert.equal((await m.thinks(typed('Tell me a joke'), who)).say, Joke.say);
+  assert.match(door.asked[1].now, /answer what they said, in words/);
+  assert.ok(door.asked[1].now.startsWith(door.asked[0].now));
+  const mute = minds(slowly(Nothing));
+  assert.equal(await mute.thinks(typed('Tell me a joke'), who), null);
+  assert.deepEqual([mute.purse.says().calls, mute.purse.says().typed], [2, { asked: 1, 'by the rules, silent': 1 }]);
+  assert.equal((await minds(slowly(Nothing)).thinks(told(), who)).deed, 'nothing', 'who only walks up may be left in silence');
+  const late = minds(slowly(Nothing, 60), { heard: 100, patience: 80 });
+  await late.thinks(typed('Tell me a joke'), who);
+  assert.equal(late.purse.says().calls, 1, 'no second try when no time is left for it');
+});
+
+test('what was typed has six seconds, and goes to the crew\'s tier for everybody but who has a deeper one', async () => {
+  const m = minds(slowly(Joke, 60), { within: 30, heard: 200 });
+  assert.equal(await m.thinks(told(), who), null);
+  assert.equal((await m.thinks(typed('hello'), who)).tier, 'crew');
+  assert.equal((await m.thinks(typed('hello', { who: 'niloth' }), who)).tier, 'crew');
+  assert.equal((await m.thinks(typed('hello', { who: 'zer' }), who)).tier, 'main');
+});
+
+test('each silent way out is counted by its reason, and no typed word is in the counts', async () => {
+  const m = minds(slowly(Joke)), empty = minds(slowly(Joke), {}, { limits: { day: 0 } });
+  await m.thinks(typed('are you a bot? xyzzy'), who);
+  await m.thinks(typed('you idiot xyzzy'), who);
+  await m.thinks(typed('xyzzy'), who);
+  m.notAsked(1);
+  await empty.thinks(typed('hello'), who);
+  assert.deepEqual(m.purse.says().typed, { asked: 4, 'by the rules, asks a machine': 1, 'by the rules, rude': 1, answered: 1, 'by the rules, the page never asked': 1 });
+  assert.deepEqual(empty.purse.says().typed, { asked: 1, 'by the rules, the purse is low': 1 });
+  assert.ok(!/xyzzy/.test(JSON.stringify([m.purse.says(), m.purse.counts])));
+});

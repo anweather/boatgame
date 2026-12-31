@@ -22,7 +22,7 @@ import { Rest$ } from './rules.js';
 import { Soul } from './soul.js';
 import { around, flatFar } from './walker.js';
 
-const Ways = { home: [[1322.4, 872.6], [1336.4, 874.8]], caps: [[299.8, 134.4], [300, 104]], mountain: [[450, 303.4], [450, 266]], salt: [[239.4, 69], [235, 63.6]], cay: [] }, Near = 3.1, Seen = 16, Walks = 45, Reaches = 2.3, Leaves = 5.5, Hears = 13, Within = 2500, Rests = 26, Every = 20, SitsFor = 9, SeaRests = 30, Holds = 3.2, Looks = 1.2, Signs = 40, Places_ = [...new World(Said).places.keys()], Day = 86400e3, HeadHigh = 0.42, Shelf = 'minds', Asks = /^asked/, Spots = { zer: { at: [1340.1, 1, 872.9], turn: 1.83, kind: 'floor', does: ['hands in the lap, on the ground'] }, niloth: { at: [1331.4, 1, 875.2], turn: 1.4 } }, Widow = { at: [297.7, 0, 138.7], turn: 2.9, dark: [297.1, 139.9] }, TheOne = [[295.1, 135.9], [300.3, 137.9]], ComesAfter = 10, Berth = 13, MendsFrom = 9, Rejoins = 2 * 3600e3, Overhears = 7, LandsWithin = 32, SitsWithin = 2, WordsUnder = 0.36, WordsHigh = 215, WordsLow = 175, Beside_ = 1.5;
+const Ways = { home: [[1322.4, 872.6], [1336.4, 874.8]], caps: [[299.8, 134.4], [300, 104]], mountain: [[450, 303.4], [450, 266]], salt: [[239.4, 69], [235, 63.6]], cay: [] }, Near = 3.1, Seen = 16, Walks = 45, Reaches = 2.3, Leaves = 5.5, Hears = 13, Within = 2500, WithinTyped = 6000, Rests = 26, Every = 20, SitsFor = 9, SeaRests = 30, Holds = 3.2, Looks = 1.2, Signs = 40, Places_ = [...new World(Said).places.keys()], Day = 86400e3, HeadHigh = 0.42, Shelf = 'minds', Asks = /^asked/, Spots = { zer: { at: [1340.1, 1, 872.9], turn: 1.83, kind: 'floor', does: ['hands in the lap, on the ground'] }, niloth: { at: [1331.4, 1, 875.2], turn: 1.4 } }, Widow = { at: [297.7, 0, 138.7], turn: 2.9, dark: [297.1, 139.9] }, TheOne = [[295.1, 135.9], [300.3, 137.9]], ComesAfter = 10, Berth = 13, MendsFrom = 9, Rejoins = 2 * 3600e3, Overhears = 7, LandsWithin = 32, SitsWithin = 2, WordsUnder = 0.36, WordsHigh = 215, WordsLow = 175, Beside_ = 1.5, ThinksAfter = 0.15;
 const world = new World(Said), scripted = new Scripted(world), shelf = () => (globalThis.partyLine?.party ? `${Shelf} ${globalThis.partyLine.party}` : Shelf), stored = (v) => {
   try {
     if (v) localStorage.setItem(shelf(), JSON.stringify(v));
@@ -724,11 +724,17 @@ export class Minds {
       if (other && Math.hypot(other[1] - at[0], other[2] - at[1]) < 74) at = [at[0] + (at[0] > innerWidth / 2 ? -78 : 78), at[1]];
     } else at = null;
     this.markFor = at && { id: near.id, at, away: near.away };
+    this.thinking();
     this.beside.marks(at, this.held ? 'gives' : 'meets', near?.away);
     const l = this.lines[0];
     if (l && this.clock > l.till) this.lines.shift();
     const h = l?.plain && this.head(l.one), spot = h && v.shownAt([h[0], h[1] + 0.35, h[2]]);
     this.beside.says(spot && spot[0] < 1e8 ? spot : null, l?.plain ? l.text : null);
+  }
+
+  thinking() {
+    const { asking: a, voyage: v } = this, one = a?.spoken && this.who(a.id), head = one && this.head(one), at = head && v.shownAt([head[0], head[1] + 0.36, head[2]]);
+    this.beside.thinks(at && at[0] < 1e8 && this.clock - a.at > ThinksAfter ? at : null);
   }
 
   pressed(t) {
@@ -949,17 +955,21 @@ export class Minds {
   }
 
   async asks(id, p, first = false) {
-    if (this.asking) {
-      if (first && !(this.next?.first && !this.meets)) this.next = { id, p, first };
+    const typed = p.why === 'words';
+    if (this.asking && (!typed || this.asking.typed)) {
+      if (first && !(this.next?.first && !this.meets) && (typed || this.next?.p.why !== 'words')) this.next = { id, p, first };
       return;
     }
     const spoken = this.meets?.id === id && (Asks.test(p.what ?? '') || ['points', 'sits', 'granted', 'told', 'looks'].includes(p.what)), told = this.moment(id, { spoken, ...p }), m = sound(told, world, Date.now()), own = this.who(id);
     if (!m || !own) return this.beside.waits(false);
-    const asking = (this.asking = { id, at: this.clock, spoken: m.spoken }), tier = tierOf({ base: own.person.tier, spoken: m.spoken, aboard: m.comes || m.afloat });
+    const asking = (this.asking = { id, at: this.clock, spoken: m.spoken, typed }), tier = tierOf({ base: own.person.tier, spoken: m.spoken, typed, aboard: m.comes || m.afloat }), asks = this.line?.minds && thinksNow(tier, { why: m.why, spoken: m.spoken, alone: document.hidden });
     let answer = null;
-    if (this.line?.minds && thinksNow(tier, { why: m.why, spoken: m.spoken, alone: document.hidden })) {
-      own.acts?.('shading the eyes, standing');
-      const said = await this.line.thinks(told, m.why === 'idle' ? 6000 : Within);
+    if (typed && this.line && !asks) this.unasked = (this.unasked ?? 0) + (this.line.hasMinds ? 1 : 0);
+    if (asks) {
+      if (m.spoken && own.mine !== false) own.acts?.(own.sits || own.on ? 'chin in hand, on a seat' : 'chin in hand, standing');
+      const { unasked = 0 } = this;
+      this.unasked = 0;
+      const said = await this.line.thinks(told, m.why === 'idle' || typed ? WithinTyped : Within, unasked);
       answer = said && passes(said, { ...m, deals: undefined }, world);
       if (answer?.why) answer = null;
       if (answer) answer.by = said.tier;
@@ -1073,7 +1083,7 @@ export class Minds {
     if (waits || (!spoken && !own.friend?.figure.inView)) return void (this.unseen = { id, own, text, echo, till: this.unseen?.text === text ? this.unseen.till : now + (waits ? SeaRests : 14) });
     this.unseen = null;
     this.saidAt = now;
-    this.lately.set(id, [...(this.lately.get(id) ?? []), text].slice(-12));
+    this.lately.set(id, [...(this.lately.get(id) ?? []), text].slice(-40));
     if (this.meets?.id === id) this.meets.talk.push([1, text]);
     const v = own.friend, talk = window.townTalk?.now, lasts = 1.8 + text.length * 0.07, stays = this.meets?.id === id ? 14 : 7;
     own.speaksFor = lasts;

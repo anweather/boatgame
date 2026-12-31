@@ -5,8 +5,7 @@ The server it needs is `web-game/server`, the page's client for it `web-game/roo
 `docs/work/reviews/web-game/site/README.md`.
 
 ```sh
-git fetch origin pages/walk:refs/remotes/origin/pages/walk     # the towns come from there
-node tools/web-game/site/make.mjs                 # into out/, 8 s; the first time makes tools/walk-sail/out too (.NET 8, 2 min; --whole makes it again)
+node tools/web-game/site/make.mjs                 # into out/, 40 s; the first time, and when the game's code has changed, the seven places too (.NET 8, Python with Pillow, 4 min)
 node tools/web-game/site/make.mjs --speed         # into out-speed/: the speed test alone, with no server (page/alone.js)
 node tools/web-game/site/serve.mjs                # http://127.0.0.1:8170/ with a stand-in room: any two browsers here are two friends (--bad)
 node tools/web-game/site/serve.mjs --server 8090  # the same with the room server that listens there

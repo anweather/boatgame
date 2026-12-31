@@ -57,7 +57,7 @@ docker compose up -d --wait && docker compose logs room | grep '"minds":true'
 curl -s -H "Authorization: Bearer $(sed -n 's/^WEB_GAME_MINDS_OWNER=//p' .env)" http://127.0.0.1:8092/minds
 ```
 
-The last line says what was spent today and this month, how often a mind was asked, how many answers were refused and why, how many came late, the slowest. The front hands `/minds` to nobody: it answers on the machine
+The last line says what was spent today and this month, how often a mind was asked, how many answers were refused and why, how many came late, the slowest. `typed`, `chosen`, `walked up` and `by itself` say for each how often somebody asked, how often a mind answered, and why the rules did instead (`silent`, `late`, `too many`, `under way`, `asks a machine`, `rude`, `the purse is low`, `the page never asked`...); no typed word is in it. The front hands `/minds` to nobody: it answers on the machine
 alone. **Off again:** `WEB_GAME_MINDS=0` in `.env` and `docker compose up -d`; players see no error, only simpler people. At a month's or a day's end of the money the same happens by itself, step by step.
 Set a spending limit at the company too: the purse here counts by the price list in `prices.json`, which somebody must change when the prices do. What players type to these people leaves the machine only while a key is set; it is written down nowhere here.
 

@@ -83,7 +83,7 @@ export class Soul {
     if (!seated && v.kind !== 'stand' && v.kind !== 'keep') v.kind = 'stand';
     if (!seated) v.turn = aside;
     v.eyes = this.looks ? [this.at[0] + Math.sin(aside) * 20, this.at[1] + 2.4, this.at[2] + Math.cos(aside) * 20] : eyes;
-    this.puts(this.speaksFor > 0 ? `talking, ${seated ?? 'standing'}` : this.thinks > 1 && !seated ? 'hands on the hips, standing' : seated ? `hands in the lap, ${seated}` : 'listening, standing');
+    this.puts(this.speaksFor > 0 ? `talking, ${seated ?? 'standing'}` : this.thinks > 0.1 ? `chin in hand, ${v.kind === 'floor' ? 'on the ground' : (seated ?? 'standing')}` : seated ? `hands in the lap, ${seated}` : 'listening, standing');
   }
 
   waves(dt) {

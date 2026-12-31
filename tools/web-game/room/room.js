@@ -336,10 +336,13 @@
       else owed = v;
       return true;
     },
+    get hasMinds() {
+      return minds;
+    },
     get minds() {
       return minds && state === 'in';
     },
-    thinks: (p, ms = 2500) => new Promise((answers) => {
+    thinks: (p, ms = 2500, notAsked = 0) => new Promise((answers) => {
       if (!minds || state !== 'in') return answers(null);
       const n = ++many, ends = (a) => {
         clearTimeout(late);
@@ -347,7 +350,7 @@
         answers(a && typeof a === 'object' ? a : null);
       }, late = setTimeout(ends, ms, null);
       thoughts.set(n, ends);
-      says({ t: 'think', n, p });
+      says({ t: 'think', n, p, ...(notAsked ? { u: notAsked } : {}) });
     }),
     get done() {
       return done;

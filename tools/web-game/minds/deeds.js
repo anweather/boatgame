@@ -122,6 +122,8 @@ export function threeOf(offers, may) {
 const Lights = /\b(lanterns?|lights?|one more|yours|ours)\b/i, Hangs = /\b(hangs?|hung|is up|burns?|glows?|lit)\b/i, Old = /\b(amber|old|zer|mine|somebody|everybody|they|them|want|would|one lantern)\b|\?/i, Below = /\b(it|mast) (is|lies|stands) (on|down)\b/i;
 export const untrue = (say, m) => (!m.lit && !m.knows?.includes('second') && !m.granted?.includes('light') && !m.done?.includes('rar light') && Lights.test(say) && Hangs.test(say) && !Old.test(say)) || (m.place === 'home' && !m.laid && Below.test(say) && /\b(mast|crutch\w*)\b/i.test(say));
 
+export const isAsked = (m) => ['words', 'said'].includes(m.why);
+
 export function passes(answer, m, world) {
   if (!answer || typeof answer !== 'object') return { why: 'no answer' };
   const deals = m.deals ?? dealt(m, world), thing = String(answer.with ?? '');
@@ -133,7 +135,9 @@ export function passes(answer, m, world) {
     if (alike.length !== 1) return { why: `not possible now: ${deed} ${thing.slice(0, 24)}` };
     return passes({ ...answer, with: alike[0].with }, m, world);
   }
-  const told = cleaned(answer.say, 400), say = m.spoken && m.why !== 'spoken' && (m.talk ?? []).some(([who, text]) => who && text === told) && answer.by !== 'rules' ? '' : told;
+  const say = cleaned(answer.say, 400), asked = isAsked(m);
+  if (asked && !say) return { why: 'silent' };
+  if (answer.by !== 'rules' && m.spoken && m.why !== 'spoken' && say && (m.talk ?? []).some(([who, text]) => who && text === say)) return asked ? { why: 'said before' } : passes({ ...answer, say: '' }, m, world);
   if (say && !fits(say)) return { why: say.length <= Letters && wordsIn(say) <= Words ? 'a word nobody here says' : 'too long' };
   if (say && untrue(say, m)) return { why: 'not so' };
   if (deed === 'say' && !say) deed = 'nothing';

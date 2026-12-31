@@ -10,10 +10,10 @@ export const Storyteller = { model: 'claude-opus-5-5', out: 4000 }, Alone = 90;
 
 export const below = (tier, by) => Tiers[Math.max(0, Tiers.indexOf(tier) - by)];
 
-export function tierOf({ base = 'scripted', spoken = false, aboard = false, since = Infinity, sinks = 0 }) {
+export function tierOf({ base = 'scripted', spoken = false, typed = false, aboard = false, since = Infinity, sinks = 0 }) {
   let at = Tiers.indexOf(base);
   if (spoken || since < Alone) at = Math.max(at, 1);
-  if (aboard) at = Math.max(at, 2);
+  if (aboard || typed) at = Math.max(at, 2);
   return below(Tiers[at], sinks);
 }
 

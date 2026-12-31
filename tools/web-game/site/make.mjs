@@ -1,4 +1,4 @@
-// Makes the web game's site into out/: the voyage as tools/walk-sail/make.mjs makes it, with the four places of places.json and nothing of any other (cut.mjs says what goes), the first screen round it (page/), the people with minds (../minds), every file named by a print of what it holds, so that a browser may keep it for ever, and lying packed beside itself (.br and .gz). index.html alone keeps its name. Usage: node tools/web-game/site/make.mjs [--whole (makes tools/walk-sail/out first; needs .NET 8 and origin/pages/walk; done by itself when it is not there)] [--quick (packed lightly, for trying)] [--base /somewhere/ (where the site lies on its host, / if not said)] [--speed (into out-speed/ instead: the speed test alone, one page with relative paths, no room and no server)] [--commit <commit> --date <its date> (which version this is, told at /version, small under the question at the end, and with what players say; the commit checked out if not said)]
+// Makes the web game's site into out/: the voyage as tools/walk-sail/make.mjs makes it, with the four places of places.json and nothing of any other (cut.mjs says what goes), the first screen round it (page/), the people with minds (../minds), every file named by a print of what it holds, so that a browser may keep it for ever, and lying packed beside itself (.br and .gz). index.html alone keeps its name. Usage: node tools/web-game/site/make.mjs [--whole (makes tools/walk-sail/out first; needs .NET 8; done by itself when it is not there; the places are made from the game's code whenever that has changed, tools/walk-page/towns.mjs)] [--quick (packed lightly, for trying)] [--base /somewhere/ (where the site lies on its host, / if not said)] [--speed (into out-speed/ instead: the speed test alone, one page with relative paths, no room and no server)] [--commit <commit> --date <its date> (which version this is, told at /version, small under the question at the end, and with what players say; the commit checked out if not said)]
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -118,8 +118,8 @@ async function packed(files, quick, out) {
 
 export async function make({ quick = false, whole = false, base = '/', speed = false, version = versionOf() } = {}) {
   if (!/^\/([\w.-]+\/)*$/.test(base)) throw new Error('--base begins and ends with a stroke: / or /boat/');
-  if (whole || !existsSync(join(from, 'sails.js'))) execFileSync('node', [join(sail, 'make.mjs')], { stdio: 'inherit' });
-  else execFileSync('node', [join(sail, 'make.mjs'), '--files'], { stdio: 'inherit' });
+  execFileSync('node', [join(sail, '../walk-page/towns.mjs'), '--stale'], { stdio: 'inherit' });
+  execFileSync('node', [join(sail, 'make.mjs'), '--towns', ...(whole || !existsSync(join(from, 'sails.js')) ? [] : ['--files'])], { stdio: 'inherit' });
   const files = new Map(), at = {}, entry = speed ? 'alone' : 'start', to = speed ? alone : out, put = (f, bytes) => {
     const name = named(f, bytes);
     files.set(name, bytes);
