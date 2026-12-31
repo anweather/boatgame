@@ -143,7 +143,9 @@ class Phone {
     await this.page.evaluate((first) => {
       const { voyage: v } = window.walk, { crossing: { home: { dockHead: h, seaWay: s } } } = v;
       if (!first && !v.touched) v.goesWith([...v.fleet.keys()][0]);
-      v.worker.postMessage({ noSquall: true, ...(first ? { leg: 1, puts: [h[0] + s[0] * 3.4, h[1] + s[1] * 3.4, 80] } : {}) });
+      v.worker.postMessage({ noSquall: true });
+      v.words.length = 0;
+      v.worker.postMessage({ leg: 1, puts: [h[0] + s[0] * 3.4, h[1] + s[1] * 3.4, 80] });
       v.boards(v.pose.out([first ? 0.4 : -0.4, 0.02, 0]), [first ? 0.4 : -0.4, 0.02, 0]);
       v.climb = null;
     }, first);
