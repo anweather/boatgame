@@ -10,7 +10,9 @@
 float4 _SeaFromHigh;
 static const float HighLong = 50.0, HighBentWide = 1.7, HighBent = 1.7, HighGroupAlong = 1.3, HighGroupAcross = 1.7, HighMost = 1.7;
 static const float HighGoneFrom = 900.0, HighGoneBy = 4500.0, HighChop = 0.15, HighChopNear = 0.35, HighChopFrom = 40.0, HighChopWhole = 300.0, HighGustDark = 0.14, HighVeins = 0.35,
-    HighSwellShown = 0.4, HighLanesFrom = 1500.0, HighLanesWhole = 6000.0, HighLanesDark = 2.0, HighLevelAt = 0.5, HighLevelSteep = 2.0, HighGlintSteep = 3.4, HighGlintFrom = 0.1, HighGlintGathers = 0.75, HighGlintShine = 0.9, HighCarriesOn = 0.35, HighLevelCurved = 0.3, HighLaneFrom = 0.32, HighLaneTo = 0.72, HighLaneDulls = 0.25, HighLaneDullsAtDusk = 0.6, HighSwellDulls = 0.3, HighFaceDark = 0.4, HighNearSky = 0.16, HighFarDark = 0.22,
+    HighSwellShown = 0.4, HighLanesFrom = 1500.0, HighLanesWhole = 6000.0, HighLanesDark = 2.0, HighLevelAt = 0.5, HighLevelSteep = 2.0, HighGlintSteep =
+    3.4, HighGlintFrom = 0.1, HighGlintGathers = 0.75, HighGlintShine = 0.9, HighCarriesOn = 0.35, HighLevelCurved = 0.3, HighLaneFrom = 0.32, HighLaneTo
+    = 0.72, HighLaneDulls = 0.25, HighLaneDullsAtDusk = 0.6, HighSwellDulls = 0.3, HighFaceDark = 0.4, HighNearSky = 0.16, HighFarDark = 0.22,
     HighShine = 0.7, HighShineAtDusk = 0.85, HighShineFalls = 2.4, HighShineLineFalls = 18.0,
     HighAirFrom = 100.0, HighAirWhole = 900.0, HighAirLine = 0.02, HighAirDown = 0.3, HighAirLowSun = 0.8;
 static const half3 HighIndigo = half3(1.4, 0.62, 0.88), HighGlint = half3(0.92, 0.88, 0.86), HighShineSunset = half3(0.78, 1.0, 1.18), HighShineDusk = half3(0.95, 0.95, 0.95);

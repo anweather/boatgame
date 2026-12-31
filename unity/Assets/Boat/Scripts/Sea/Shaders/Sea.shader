@@ -560,7 +560,8 @@ Shader "Boat/Sea"
                 {
                     #if defined(SEA_FROM_HIGH)
                     slope += HighWaves(input.local.zw, farDx, farDy, input.farLook, SeaLeeLowered(lee), high, highGone, farCrest, farSlopes, highSwell) * farShare;
-                    [branch] if (highGone > 0.0) slope += HighChopped(input.local.zw + _SeaOrigin.xy, a0.xy, a1.xy, b0.xy, b1.xy, input.surf.z, highGone) * (HighChop * high * sqrt(saturate(_SeaHs) * CalmRough(glass)));
+                    [branch] if (highGone > 0.0) slope += HighChopped(input.local.zw + _SeaOrigin.xy, a0.xy, a1.xy, b0.xy, b1.xy, input.surf.z, highGone)
+                        * (HighChop * high * sqrt(saturate(_SeaHs) * CalmRough(glass)));
                     #else
                     slope += FarWaves(input.local.zw, farDx, farDy, input.farLook, SeaLeeLowered(lee), farCrest, farSlopes) * farShare;
                     #endif
@@ -814,7 +815,8 @@ Shader "Boat/Sea"
                 color *= 1.0 - HighGustDark * high * highGusts;
                 float highOpen = (1.0 - BlueShut) * (1.0 - night);
                 [branch] if (swellDaylight < 1.0)
-                    color = HighByLowSun(color, sky, FarHaze(p - _WorldSpaceCameraPos), dot(n.xz, swellEye), clamp(-swellAway / swellSteep, -1.0, 1.0), highGusts, v.y, BlueBehind * highOpen, saturate(_Afterglow.x) * highOpen, high * (1.0 - swellDaylight));
+                    color = HighByLowSun(color, sky, FarHaze(p - _WorldSpaceCameraPos), dot(n.xz, swellEye), clamp(-swellAway / swellSteep, -1.0, 1.0), highGusts,
+                        v.y, BlueBehind * highOpen, saturate(_Afterglow.x) * highOpen, high * (1.0 - swellDaylight));
                 #endif
                 color += points;
                 float3 h = normalize(light.direction + v);
