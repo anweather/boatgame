@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Breaking crests out at sea (B286): where the drawn surface folds, the number the foam is laid from (SeaFoam: a crest breaks where the surface's Jacobian J is under FoldAt for the wind's strength; how hard, (fold - J) / fold, 1 where the surface folds right over), as plain C# so the water that comes aboard is the water the foam shows (D2). How much pours in is gentler in a crossing's wind (B323): CrossingInflow of a gale's at CrossingStrength and under, rising to all of it at a gale; a gale and a great storm as before. A great storm's crests reach StormReach times as high over a gunwale as a gale's, pour in StormBreaks times as fast, push with StormSurge of a gale's surge, and come aboard as the StormSquare power of how square a side faces them, each rising from a gale's (B338: so the ship lying beam-on with nobody pumping takes them in until she goes over in about ten minutes, over many starts, and on her sea anchor hardly any). A sea that knows its breaking crests (the hull's IBreakingWater, R29: OpenSea in the core) says how hard the sea breaks at a place and how fast its crests run; a hull's water there surges with the crest, and a gunwale or an open port near it takes it in.
-public static class Breakers
+public static partial class Breakers
 {
     public static readonly float[] BreaksUnder = { 0.15f, 0.5f, 0.6f, 0.55f, 0.555f, 0.65f, 0.625f };
     public const float FoldWidth = 0.3f;
@@ -64,6 +64,16 @@ public static class Breakers
     }
 
     public static float BreakingAt(SeaWaves sea, Vector2 xz, float strength) => FoldsAt(sea, Rest(sea, xz), strength);
+
+    static partial void SideBySide(SeaWaves sea, Vector3[] at, int n, float[] into, float strength, ref bool asked);
+
+    public static void Many(SeaWaves sea, Vector3[] at, int n, float[] into, float strength)
+    {
+        bool asked = false;
+        SideBySide(sea, at, n, into, strength, ref asked);
+        if (asked) return;
+        for (int i = 0; i < n; i++) into[i] = BreakingAt(sea, new Vector2(at[i].x, at[i].z), strength);
+    }
 
     public static Vector3 CrestVelocity(SeaWaves sea)
     {

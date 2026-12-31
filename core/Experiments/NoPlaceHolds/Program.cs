@@ -1,4 +1,4 @@
-// Every place of the play build asked whether it holds a player (brief 601). `ask <world>/<place> ... [--cell 0.25]` asks each and says what holds, `islands <world>` lists a world's islands with their kinds, `look <world>/<place> <x:z> ...` shows a place's rim and its columns close up, `way <world>/<place> <x:y:z> ...` a way out from a spot, step by step, `raft <world>/<place> ...` where a raft goes in and not out. The three cities kept in files are asked by name: peak-hanging, peak-crown, hollow.
+// Every place of the play build asked whether it holds a player (brief 601). `ask <world>/<place> ... [--cell 0.25]` asks each and says what holds, `islands <world>` lists a world's islands with their kinds, `look <world>/<place> <x:z> ...` shows a place's rim and its columns close up, `way <world>/<place> <x:y:z> ...` a way out from a spot, step by step, `by <world>/<place> <x:z> ...` what stands round a spot, `raft <world>/<place> ...` where a raft goes in and not out. The three cities kept in files are asked by name: peak-hanging, peak-crown, hollow.
 using System;
 using System.Globalization;
 using System.Linq;
@@ -15,6 +15,7 @@ public static class Program
         if (args[0] == "islands") Islands(int.Parse(args[1]));
         if (args[0] == "look") Look(asked[1], cell, asked.Skip(2).ToArray());
         if (args[0] == "way") Way(asked[1], cell, asked.Skip(2).ToArray());
+        if (args[0] == "by") By(asked[1], cell, asked.Skip(2).ToArray());
         if (args[0] == "raft") foreach (string place in asked.Skip(1)) Raft(place);
         if (args[0] == "ask") foreach (string place in asked.Skip(1)) Ask(place, cell);
     }
@@ -47,6 +48,23 @@ public static class Program
             var v = one.Split(':').Select(float.Parse).ToArray();
             (a.lo, a.hi) = (new Vector2(v[0] - 9f, v[2] - 9f), new Vector2(v[0] + 9f, v[2] + 9f));
             Console.WriteLine($"{one}:\n{new HeldPlaces(a).WayOut(new Vector3(v[0], v[1], v[2]))}");
+        }
+    }
+
+    static void By(string place, float cell, string[] at)
+    {
+        var a = HeldAsked.Laid(place, cell);
+        foreach (string one in at)
+        {
+            var v = one.Split(':').Select(float.Parse).ToArray();
+            Console.WriteLine($"{one}: ground {a.ground(v[0], v[1]):0.00}");
+            foreach (var s in a.solids.Where(s => s.triangles.Count > 0))
+            {
+                Vector3 lo = s.triangles[0], hi = lo;
+                float near = float.MaxValue;
+                for (int k = 0; k < s.triangles.Count; k++) (lo, hi, near) = (Vector3.Min(lo, s.triangles[k]), Vector3.Max(hi, s.triangles[k]), Mathf.Min(near, new Vector2(s.triangles[k].x - v[0], s.triangles[k].z - v[1]).magnitude));
+                if (v[0] > lo.x - 1.5f && v[0] < hi.x + 1.5f && v[1] > lo.z - 1.5f && v[1] < hi.z + 1.5f) Console.WriteLine($"  {s.name}: ({lo.x:0.0}, {lo.y:0.0}, {lo.z:0.0}) to ({hi.x:0.0}, {hi.y:0.0}, {hi.z:0.0}), nearest corner {near:0.0} m");
+            }
         }
     }
 
