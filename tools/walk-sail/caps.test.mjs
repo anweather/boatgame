@@ -227,6 +227,28 @@ test('she stops at the head of the mole', { skip }, async () => {
   assert.ok(took < 90 && most < 258, `${took} s, ${most}`);
 });
 
+test('she never gets in under the quay of the Smoking Mountain, nor under its mole, from wherever and however fast she comes at it', { skip }, async (t) => {
+  const f = frameOf(Mountain), deepest = [], { opened } = await import('./out/town.js'), { parts } = JSON.parse(readFileSync(join(here, 'out/places.json'), 'utf8')).places.find((p) => p.key === Mountain), town = await opened(Array.from({ length: parts }, (_, i) => JSON.parse(readFileSync(join(here, 'out', Mountain, `${i}.json`), 'utf8'))));
+  for (const [x, z, turn] of [[440, 262, 0], [430, 270, 10], [462, 262, 0], [470, 272, -10], [426, 250, 30], [474, 250, -30], [444, 284, 20], [456, 284, -20], [420, 280, 70], [480, 280, -70], [435, 240, 5], [465, 240, -5]]) {
+    const a = await out(Hill, 1);
+    for (const [u, v, r] of Ports[Mountain].posts()) a.she.Post(...f.world(u, v).map(Math.fround), r);
+    a.she.bedAt = ({ x, y }) => town.heightAt(...f.here(x, y));
+    a.she.Put(...f.world(x, z), 165 + turn);
+    a.she.Begins(1);
+    a.Say(0);
+    let most = 0;
+    for (let i = 0; i < 30 * 25; i++) {
+      a.Pass(1 / 30, i / 30);
+      a.Say(1 / 30);
+      const [u, v] = f.here(a.said[0], a.said[2]);
+      most = Math.max(most, Math.min(u - 424, 476 - u, v - 299.6), Math.min(u - 446.4, 453.6 - u, v - 257.8, 300 - v));
+    }
+    deepest.push(Number(most.toFixed(2)));
+  }
+  t.diagnostic(`her middle at most ${Math.max(...deepest).toFixed(1)} m in over its edge`);
+  assert.ok(Math.max(...deepest) < 0.8, `${deepest}`);
+});
+
 test('a float is one go for two at the small furnace and at most two for one alone, who may take six seconds to think between them', { skip }, async () => {
   const { SmallFurnace$: F } = await import('./out/crew.js'), dt = 1 / 30, alone = () => {
     let heat = F.Dark, grown = 0, rounds = 0, t = 0;
