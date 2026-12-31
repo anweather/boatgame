@@ -237,7 +237,7 @@ async function comes() {
   await stands(p, 1331.6, 876.9, 1332, 874.8, 0.3);
   await p.evaluate(() => (window.walk.voyage.here.body.at[1] = -1.2));
   await wait(1200);
-  holds('from under the dock nobody is to be spoken to', await p.evaluate(() => !window.walk.voyage.minds.markFor));
+  holds('from under the dock nobody is to be spoken to', await p.evaluate(() => !window.walk.voyage.minds.markFor), await p.evaluate(() => `${window.walk.voyage.minds.markFor?.id ?? 'nobody'}, one is at ${window.walk.voyage.here.body.at.map((x) => x.toFixed(1))}`));
   await stands(p, 1319, 862, 1323, 849.6);
   holds('Sukir is marked from afar', await until(p, () => window.walk.voyage.minds.markFor?.away && window.walk.voyage.minds.markFor.id === 'sukir', null, 6000));
   await step('2-afar', p);

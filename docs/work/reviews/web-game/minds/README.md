@@ -109,8 +109,8 @@ A test puts a made-up place in the list and has it wished for with no other chan
 | | |
 |---|---|
 | Unit tests | 284 pass, none fail (minds, server, room, site, the walk and the sail) |
-| The minds' eight scenes, played in a browser | 53 checks, all yes, before the last two small mends; those were checked by the scenes they touch |
-| Older scenes played again | all yes but **the landing for two**: in five runs it held once, and four times another single line failed. It was unsteady on 632's and 639's branches too; whether this makes it worse is not known |
+| The minds' eight scenes, played in a browser | 53 checks, all yes, on this very version. The crossing with Rar was then the unsteady one, so it was played six times more: six of six |
+| Older scenes played again | all yes but **the landing for two**, which is unsteady: whole in four runs of seven; twice the tap that gets a swimmer out failed, once the friend's rowing hardly moved her. 639 noted trouble with this scene as well; whether the minds make it worse I did not find out |
 | Script a frame | 0.06 ms standing, 0.11 with one walking, on this machine |
 | Lint | no errors |
 
@@ -121,6 +121,7 @@ No shader was changed, so the check of all 28 on Direct3D 11 was not run again.
 
 - **Nobody real has tried it,** and no model has answered through a key.
 - **What was changed after round five no stranger has tried:** that he speaks at sea by himself, sits where one sees him, and leads the way to the line.
+- **If Rar falls beside a dock** he is set back on its planks after a second; one can see that he does not climb.
 - **A mind passes over what is offered** ("together"), and now and then says what is not so.
 - **Rar is in one's own page alone.** A friend who comes by the link does not see him, and two players each see their own Sukir come down.
 - **Rar is home again after the page is loaded anew,** wherever one left him. What is remembered lies on the device.

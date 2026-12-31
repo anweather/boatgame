@@ -7,7 +7,7 @@ import { Who } from './friends.js';
 import { around, flatFar, Walker } from './walker.js';
 
 export const Key = 'of the game', Seats = { home: { at: [1320.9, 871.6], yaw: 1.9 }, caps: { at: [300.6, 131.4], yaw: 0.3 } };
-const Pace = 1.35, Runs = 3.4, Follows = 2.6, Beside = 1.7, Tells = 0.06, HoldsFor = 9, HaulsFor = 40, Boards = 2.5, LandsFrom = 21, Docks = { home: { foot: [1322.4, 872.6], within: (x) => x > 1323.4, high: 0.7 }, caps: { foot: [299.8, 134.4], within: (_, z) => z < 131, high: 1.2 } }, Whole = LongMast$.Long + LongMast$.InHand * 2, Level = 0.02, Spots = [[-0.55, 0.35], [0.5, 0.2], [-0.5, -0.35]], xy = ([x, z]) => ({ x, y: z }), flat = ({ x, y }) => [x, y], ends = (e) => e.flat().map((v) => Math.round((v - 1000) * 100));
+const Pace = 1.35, Runs = 3.4, Follows = 2.6, Beside = 1.7, Tells = 0.06, HoldsFor = 9, HaulsFor = 40, Boards = 2.5, LandsFrom = 21, PassedAt = 60, Low = -0.3, Docks = { home: { foot: [1322.4, 872.6], within: (x) => x > 1323.4, high: 0.7 }, caps: { foot: [299.8, 134.4], within: (_, z) => z < 131, high: 1.2 } }, Whole = LongMast$.Long + LongMast$.InHand * 2, Level = 0.02, Spots = [[-0.55, 0.35], [0.5, 0.2], [-0.5, -0.35]], xy = ([x, z]) => ({ x, y: z }), flat = ({ x, y }) => [x, y], ends = (e) => e.flat().map((v) => Math.round((v - 1000) * 100));
 
 export class Hand {
   constructor(voyage, person, said, happens) {
@@ -116,6 +116,7 @@ export class Hand {
       this.lands = null;
     }
     if (['steer', 'row'].includes(this.job?.does) || (this.comes && v.on === 'raft' && this.job?.does === 'walk')) this.lets();
+    if (this.climbsOut(dt)) return;
     const { walker: w, job } = this;
     if (job && this[`${job.does}s_`]) return this[`${job.does}s_`](dt, job);
     if (this.comes && (v.on !== 'sea')) return this.follows(dt);
@@ -263,8 +264,9 @@ export class Hand {
       if (v.tied) v.casts();
       else v.sheeted = v.sailed = true;
     }
-    const goal = this.course();
-    if (Math.hypot(goal[0] - v.row[0], goal[1] - v.row[2]) > LandsFrom && !(job.for > 8 && v.aground())) return;
+    const goal = this.course(), far = Math.hypot(goal[0] - v.row[0], goal[1] - v.row[2]);
+    job.least = Math.min(job.least ?? far, far);
+    if (far > LandsFrom && !(job.least < PassedAt && far > job.least + 5) && !(job.for > 8 && v.aground())) return;
     if (!v.sailDown) v.hauls(true);
     this.does('row', { to: job.to });
   }
@@ -300,22 +302,39 @@ export class Hand {
     if (!v.bare && !v.sailDown && job.for > 4) return this.sit();
     this.local = [this.local[0] * (1 - k), Level, this.local[2] + (-0.45 - this.local[2]) * k];
     this.yaw += around(-this.yaw) * k;
-    const heading = (Math.atan2(goal[0] - v.row[0], goal[1] - v.row[2]) * 180) / Math.PI, far = Math.hypot(goal[0] - v.row[0], goal[1] - v.row[2]), close = far < 3 || (far < 9 && job.for - job.gained > 4);
+    const heading = (Math.atan2(goal[0] - v.row[0], goal[1] - v.row[2]) * 180) / Math.PI, far = Math.hypot(goal[0] - v.row[0], goal[1] - v.row[2]), close = far < 3 || (far < 13 && job.for - job.gained > 4);
     if (!(far > job.least - 0.3)) Object.assign(job, { least: far, gained: job.for });
     this.rows = !v.tied && !close ? [1, Math.round(heading * 10), 100] : false;
     job.rests = (close || v.aground()) && job.for > 3 ? (job.rests ?? 0) + dt : 0;
     if (job.rests > 1.5) this.sit(), v.moors(), this.happens('there');
   }
 
+  planks(at) {
+    const { voyage: v } = this, d = Docks[v.minds.keyOf(this.key)];
+    if (!d) return null;
+    const head = v.frames[this.key].here(...v.headOf(this.key)), [a, b] = [head[0] - d.foot[0], head[1] - d.foot[1]], l = Math.hypot(a, b), x = at[0] - d.foot[0], z = at.at(-1) - d.foot[1];
+    return { d, l, along: (x * a + z * b) / l, off: Math.abs(x * b - z * a) / l, on: (k) => [d.foot[0] + (a / l) * k, d.foot[1] + (b / l) * k] };
+  }
+
+  climbsOut(dt) {
+    const { at } = this.walker, p = at[1] < Low ? this.planks(at) : null, beside = p && p.off < 4.5 && p.along > 2 && p.along < p.l + 6;
+    this.wet = beside ? (this.wet ?? 0) + dt : 0;
+    if (this.wet < 1) return false;
+    const [x, z] = p.on(Math.min(p.along, p.l - 1));
+    this.walker.puts([x, p.d.high + 0.7, z]);
+    this.wet = 0;
+    return true;
+  }
+
   via(to) {
-    const { at } = this.walker, { voyage: v } = this, d = Docks[v.minds.keyOf(this.key)], z = to.at(-1);
-    if (!d) return to;
+    const { at } = this.walker, p = this.planks(at), z = to.at(-1);
+    if (!p) return to;
+    const { d, l } = p;
     const out = d.within(to[0], z), on = d.within(at[0], at[2]) && at[1] > d.high;
     if (!on) return out && flatFar(at, d.foot) > 1.4 ? d.foot : to;
-    const head = v.frames[this.key].here(...v.headOf(this.key)), [a, b] = [head[0] - d.foot[0], head[1] - d.foot[1]], l = Math.hypot(a, b), along = (p) => ((p[0] - d.foot[0]) * a + (p.at(-1) - d.foot[1]) * b) / l, off = Math.abs((at[0] - d.foot[0]) * b - (at[2] - d.foot[1]) * a) / l, own = along(at), left = (out ? Math.min(l, along(to)) : 0) - own;
+    const left = (out ? Math.min(l, this.planks(to).along) : 0) - p.along;
     if (Math.abs(left) < 1.6) return to;
-    const next = own + Math.sign(left) * Math.min(Math.abs(left), off > 0.35 ? 0.5 : 2.5);
-    return [d.foot[0] + (a / l) * next, d.foot[1] + (b / l) * next];
+    return p.on(p.along + Math.sign(left) * Math.min(Math.abs(left), p.off > 0.35 ? 0.5 : 2.5));
   }
 
   walks_(dt, job) {

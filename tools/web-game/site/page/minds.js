@@ -347,7 +347,7 @@ export class Minds {
     const { voyage: v } = this, m = v.morning;
     if (this.meets || this.asking?.spoken || v.on === 'sea' || v.climb || v.works || v.pulls || v.thing?.held || v.thing?.hauls || v.page.state.wakes || (m && !v.on && (m.greets >= 0 || (m.met && !m.done && m.met.t < 7)))) return null;
     const near = this.nearest() ?? (v.on || this.goesTo ? null : (this.pointedOut() ?? this.farther()));
-    if (near && !v.on && (v.page.body().swims || (!near.out && this.walled(near.one)))) return null;
+    if (near && !v.on && (v.page.body().swims || this.player[1] < -0.8 || (!near.out && this.walled(near.one)))) return null;
     return near && !this.owes.has(near.id) && !(near.one.job && near.one !== this.hand && !near.one.job.there) ? near : null;
   }
 
