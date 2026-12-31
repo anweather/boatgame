@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T17:55:45-07:00",
+ "at": "2026-12-30T18:19:33-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -76,13 +76,31 @@
   "open": 59,
   "all": 294
  },
- "workers": 12,
+ "workers": 11,
  "ask": {
   "title": "Run the phone speed test",
   "line": "One minute",
   "url": "https://claude.ai/artifact/Yazb43PXK8rWGovhL2SDCJ"
  },
  "log": [
+  {
+   "title": "Fewer places to get stuck",
+   "line": "Home has none",
+   "at": "2026-12-30T18:16:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/bugfix/no-place-holds-second/docs/work/reviews/no-place-holds-second"
+  },
+  {
+   "title": "Wide falls break up",
+   "line": "Near your photo",
+   "at": "2026-12-30T18:10:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/look/falling-water-third/docs/research/looks/falling-water-third"
+  },
+  {
+   "title": "River mouths look right",
+   "line": "No more sawtooth",
+   "at": "2026-12-30T18:00:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/bugfix/river-mouth/docs/research/looks/river-mouth"
+  },
   {
    "title": "Passengers get ashore",
    "line": "In a later build",
@@ -136,24 +154,6 @@
    "line": "In a later build",
    "at": "2026-12-30T14:34:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/feature/the-shelf-at-home-second/docs/work/reviews/the-shelf-at-home-second"
-  },
-  {
-   "title": "Web game: link, then raft",
-   "line": "Being joined",
-   "at": "2026-12-30T13:56:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-site/docs/work/reviews/web-game/site"
-  },
-  {
-   "title": "Valley rock, no columns",
-   "line": "Build after next",
-   "at": "2026-12-30T13:55:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/1770-valley-rock-broken/docs/research/looks/valley-rock-broken"
-  },
-  {
-   "title": "Crowds cost far less",
-   "line": "In a later build",
-   "at": "2026-12-30T13:54:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/perf/people-draws/docs/research/speed/people-draws"
   }
  ]
 }
