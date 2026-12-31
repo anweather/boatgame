@@ -79,6 +79,9 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   nothing in `CliffHold` may hold a thread's scratch array while it asks for rock. `NoHeap` is a mark, not a height: never blend it (`LaidBetween`).
   Proof: `core/Tests.Landplan/NoStoneInTheAirTests` (two headlands
   and seed 1 plain, 2 to 20 long), `RockHoldTests`; numbers and pictures `core/Experiments/E1660Stands`.
+- **What waits is held packed** (649): the second look at the rock (`BrokenCliffsWedged`) waits as `HollowsChoked.Packed`, a tenth of the walk it came from. **Gotcha:** a function handed on holds every local that any function
+  written beside it uses, so make it in a small static method of its own (`BrokenCliffs.Waiting`, `BrokenCliffsStep.BareAt`), or it keeps whole tables alive. Work on the rock outside an island's making (`CliffsLater`)
+  counts itself as making, or `CliffHold`'s scratch, 10 MB a thread, stays. `core/Tests.Integration.Islands/LetGoOnceItStandsTests`; who holds what: `docs/research/speed/what-is-held/`.
 - **Cliffs in layers** (#1660, `-cliffs-in-layers` beside `-broken-cliffs`, both on for everybody, D66; `CliffLayersSwitch.On`): `StoneLayers` (which layer a place lies in, which column, block or plate, how far its
   front stands back) by a `LayerPage`, one a kind of rock; `BrokenCliffs` asks it in place of the walls made beforehand when handed a page (`Laid`, `Front`, `LayerSlope`; only ever cuts
   back, never past the old ground). Which island has which page: `../MadeIslands/CliffsKept.PageOf`; no page keeps the blocks. **Gotchas:** `../Land/Shaders/RockLayers.hlsl`

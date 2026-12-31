@@ -1,4 +1,4 @@
-// What an island lets go of once its meshes have it (brief 649), on world 1's fungus island, the vastest: where no grass grows is what the rock says, and whoever asks holds no more than one answer a cell. And a fine skin, its mesh made, gives back its looks and its earth, and still says how high it is.
+// What an island lets go of once its meshes have it (brief 649), on world 1's fungus island, the vastest: where no grass grows is what the rock says, and whoever asks holds no more than one answer a cell. The second look at its rock gives back what it worked with. And a fine skin, its mesh made, gives back its looks and its earth, and still says how high it is.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -52,6 +52,21 @@ public class LetGoOnceItStandsTests
         Assert.That(holes, Is.GreaterThan(300));
         long held = g.bare.Target.GetType().GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).Select(f => f.GetValue(g.bare.Target)).OfType<Array>().Sum(a => a.LongLength);
         Assert.That(held, Is.EqualTo((long)q * q));
+    }
+
+    [Test, Order(1)]
+    public void ItsSecondLookAtTheRockLeavesNoScratchBehind()
+    {
+        IslandPlan.MakingBegins();
+        var g = island.Of<BrokenCliffsStep.Made>();
+        Assert.That(g.later, Is.Not.Null);
+        Assert.That(CliffHold.Resting, Is.GreaterThan(0), "what the making left on the shelf");
+        IslandPlan.MakingEnds();
+        Assert.That(CliffHold.Resting, Is.Zero);
+        g.later.Whole();
+        Assert.That(CliffHold.Resting, Is.Zero, "10 MB a thread");
+        var lowest = typeof(BrokenCliffs).GetField("lowest", BindingFlags.Instance | BindingFlags.NonPublic);
+        Assert.That(lowest.GetValue(((IslandCliffs)g.rock).cliffs), Is.Null);
     }
 
     [Test]
