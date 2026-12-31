@@ -53,8 +53,8 @@ public static class CastleCounted
         }
         foreach (var w in pieces.within)
             if (plan.rooms[w.room - 1].Seen(from.eye))
-                foreach (var part in new[] { w.always, w.day })
-                    foreach (var skin in part.skins[CastlePieces.Near])
+                foreach (var part in pieces.CutRoom(w).Take(CastlePieces.ByCandle))
+                    foreach (var skin in part)
                         if (skin.tris.Count > 0) shown.Add((0f, Batch.Of("room", skin.at, skin.tris, false), 0, false, false));
         var seen = shown.Where(x => frame.Pictures(x.mesh.lo, x.mesh.hi)).OrderBy(x => x.away).ToList();
         Console.WriteLine($"\n## {from.name}: eye {from.eye.x:0.0}, {from.eye.y:0.0}, {from.eye.z:0.0}");
