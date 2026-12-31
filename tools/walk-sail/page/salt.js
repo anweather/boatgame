@@ -245,7 +245,7 @@ export class Quay extends Furnace {
     const taken = this.mates.map((m) => m.end), free = [1, 2].filter((e) => !taken.includes(e)).map((e) => this.sawAt(e)).sort((a, b) => far(at, a.stands) - far(at, b.stands))[0], all = [{ at: Heap, does: 'takesSalt', mark: 'stone', up: 0.6, shows: Near }];
     if (free) all.push({ ...free, shows: taken.some(Boolean) ? Calls : Shows, less: taken.some(Boolean) ? 20 : 0 });
     if (raft && !this.mates.some((m) => m.has === Frond || m.has === Bough)) all.push({ at: Basket, stands: [Basket[0] + 1.1, Basket[1] + 1], does: 'takesFrond', mark: 'frond', up: 1.1, shows: Near });
-    return all.map((w) => ({ ...w, far: far(at, w.at) })).filter((w) => w.far < (this.tried.has(w.does) && !w.less ? 5 : w.shows)).sort((a, b) => a.far - (a.less ?? 0) - b.far + (b.less ?? 0))[0] ?? null;
+    return all.map((w) => ({ ...w, far: far(at, w.at) })).filter((w) => this.isOnTheWay(w) || w.far < (this.tried.has(w.does) && !w.less ? 5 : w.shows)).sort((a, b) => this.isOnTheWay(b) - this.isOnTheWay(a) || a.far - (a.less ?? 0) + this.behind(a) - b.far + (b.less ?? 0) - this.behind(b))[0] ?? null;
   }
 
   near({ at, does }) {

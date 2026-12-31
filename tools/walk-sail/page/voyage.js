@@ -25,7 +25,7 @@ import { Morning } from './morning.js';
 import { dayAt } from './day.js';
 import { Crew$, Deck$, HerWord$, OarInHand$, Which$ } from './crew.js';
 
-const Told = 32, LiesOff = 14, Roomy = 6, Crosses = 6.4, Points = 475 * 3, Between = 330, Level = 0.02, Leans = 0.38, SeaDeep = 1.25, SeatHigh = 1.02, BeamHigh = 0.98, Tells = 0.08, PullsFor = 8, TapLong = 700, TapSlips = 24, TapWaits = 1.5, CalledFor = 3, WaitsFor = 45, WaitsNear = 60, LeftBehind = 240, Mast = [0.5, 0.95], LowSail = 0.5, PointsFor = 1.8, Deep = 1.7, GoesFor = 25, DropsFor = 0.6, OwnThumb = -5, Beckons = 5, PushedOff = 14, Slow = 0.8, Nears = 32, RopeRests = 8, LineLong = 14, Berth = [160, 191.2], Beach = [161.2, 183.4], Most = 4, NoMast = 8, Spots = [[0.5, 0.2], [-0.5, 0.2], [0, -0.7], [-0.55, 1], [0.55, -0.6]];
+const Told = 32, TurnsFor = 1.6, DockMinds = 0.9, Clambers = 0.7, LiesOff = 14, Roomy = 6, Crosses = 6.4, Points = 475 * 3, Between = 330, Level = 0.02, Leans = 0.38, SeaDeep = 1.25, SeatHigh = 1.02, BeamHigh = 0.98, Tells = 0.08, PullsFor = 8, TapLong = 700, TapSlips = 24, TapWaits = 1.5, CalledFor = 3, WaitsFor = 45, WaitsNear = 60, LeftBehind = 240, Mast = [0.5, 0.95], LowSail = 0.5, PointsFor = 1.8, Deep = 1.7, GoesFor = 25, DropsFor = 0.6, OwnThumb = -5, Beckons = 5, PushedOff = 14, Slow = 0.8, Nears = 32, RopeRests = 8, LineLong = 14, Berth = [160, 191.2], Beach = [161.2, 183.4], Most = 4, NoMast = 8, Spots = [[0.5, 0.2], [-0.5, 0.2], [0, -0.7], [-0.55, 1], [0.55, -0.6]];
 const Under = 0.34, Plume = [8.5, 150, 0.42], Veers = 0.6, Tour = 31, Day = 86400, soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), flat = ([x, , z]) => ({ x, y: z }), wait = () => new Promise((r) => setTimeout(r, 0));
 const around = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -154,7 +154,7 @@ export class Voyage {
   suits({ key, town, body }) {
     const port = portOf(key);
     port?.lights?.(town);
-    if (port?.minds) (body ?? this.page.body()).minds = port.minds;
+    (body ?? this.page.body()).minds = port ? (port.minds ?? 0) : key === 'home-village' ? DockMinds : 0;
   }
 
   leans(p) {
@@ -787,7 +787,14 @@ export class Voyage {
     return wet;
   }
 
+  facesTheTown() {
+    if (!(this.clock < this.turnsIn)) return;
+    if (this.on || this.ownWay || this.page.state.look) return void (this.turnsIn = 0);
+    this.facesBy(...portOf(this.key).foot, 3);
+  }
+
   offersLand() {
+    this.facesTheTown();
     if (this.on === 'raft' && !this.tied && this.clock > Math.max(this.offAt ?? 0, this.boarded) + PushedOff) this.sailedIn = true;
     const ring = this.morning?.ring, ways = this.on === 'raft' && !this.climb && (!this.tied || this.sailedIn) && !this.goesTo && this.key !== 'the-cay' && this.clock > (this.offAt ?? 0) + PushedOff, slow = Math.hypot(this.row[7], this.row[9]) < Slow, nears = ways && !slow ? this.nearsHead() : null;
     if (!ring || (!ways && !this.shoreAt && !this.landsSoon)) return;
@@ -872,6 +879,7 @@ export class Voyage {
     this.stops();
     this.stepsTo(on, from);
     this.page.state.stick = null;
+    this.turnsIn = portOf(this.key) ? this.clock + TurnsFor : 0;
     return true;
   }
 
@@ -1098,8 +1106,23 @@ export class Voyage {
     if (this.on || !this.here?.body) return;
     const { body, town, key } = this.here, [x, , z] = body.at, ground = town.heightAt(x, z), level = town.facts.water, world = this.frame.world(x, z);
     body.water = level + (ground < level - 0.9 && !town.gorge ? this.heightFor('ashore', ...world) : 0);
+    if (key !== 'the-cay') this.clambers(this.real);
     if (key !== 'the-cay' || !this.morning?.whole || !body.swims || ground > level - Deep || !Deck$.Beside(flat(this.pose.in(body.at))) && Math.hypot(...world.map((v, i) => v - this.row[i * 2])) > Deck$.Washed) return;
     Object.assign(this, { on: 'sea', sea: world, goes: [0, 0], held: 0, climb: null, yawWas: null, told_: -9 });
+  }
+
+  clambers(dt) {
+    const { body, town } = this.here, { state } = this.page, { water } = town.facts, [x, , z] = body.at, pushes = body.swims && (state.stick || state.keys.size > 0), up = pushes && [0.5, 0.8, 1.1].map((far) => [x + Math.sin(state.yaw) * far, z + Math.cos(state.yaw) * far]).map(([a, b]) => [a, body.floor(a, b, water + 1.8), b]).find(([a, h, b]) => h > water + 0.4 && body.held(a, h, b).deep < 0.03);
+    this.clung = up ? (this.clung ?? 0) + dt : 0;
+    if (this.clung < Clambers) return;
+    this.clung = 0;
+    const from = [...body.at];
+    body.set(up[0], up[1] + 0.05, up[2]);
+    this.page.lands(from);
+  }
+
+  get handsFull() {
+    return !!(this.ways?.home?.has || this.thing?.held || this.thing?.has || this.thing?.hauls || this.mast?.held || this.thing?.walking > 0 || this.mast?.walking > 0);
   }
 
   get slows() {

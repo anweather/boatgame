@@ -422,7 +422,7 @@ function dives(dt, now, eye, way) {
 function timeRuns(dt) {
   if (state.held) return;
   const { evening } = state, holds = !!voyage?.on || !!voyage?.morning?.quiet, dusk = evening ? evening.sets.marks.find((m) => m[1] >= 1)?.[0] - evening.gone(Date.now() / 1000) : (1 - state.want) * DayLasts * 0.25;
-  const more = sits.step(dt, { seated: (Rest$.Seated(body.own.pose) || !!state.sat) && !holds, lies: !holds && body.own.pose === 3, yaw: state.yaw, pitch: state.pitch, busy: holds || body.swims || !!state.climb || !!state.ladder || !!body.down, me: together.me, friends: new Map([...together.friends].filter(([, f]) => !f.said?.own)), mark: dusk > 0 ? dusk : undefined });
+  const more = sits.step(dt, { seated: (Rest$.Seated(body.own.pose) || !!state.sat) && !holds && !voyage?.minds?.visits, lies: !holds && body.own.pose === 3, yaw: state.yaw, pitch: state.pitch, busy: holds || body.swims || !!state.climb || !!state.ladder || !!body.down, me: together.me, friends: new Map([...together.friends].filter(([, f]) => !f.said?.own)), mark: dusk > 0 ? dusk : undefined });
   if (more <= 0 || holds) return;
   if (evening) return evening.passes(more);
   state.want = Math.max(state.want, Math.min(1, state.want + more / (DayLasts * 0.25)));

@@ -46,7 +46,7 @@ export function quay() {
 }
 
 export const Ports = {
-  [Caps]: { head: [777.7, 159.4], ahead: [0.9659258, -0.2588190], middle: [300, 98.4], foot: [300, 134], shown: 'caps-far.json', lighter: 0.62, posts: piles, thing: () => import('./caps.js').then((m) => m.LampLine) },
+  [Caps]: { minds: 0.9, head: [777.7, 159.4], ahead: [0.9659258, -0.2588190], middle: [300, 98.4], foot: [300, 134], shown: 'caps-far.json', lighter: 0.62, posts: piles, thing: () => import('./caps.js').then((m) => m.LampLine) },
   [Mountain]: { head: [325.1, -292.9], ahead: [0.2588190, -0.9659258], middle: [450, 258], foot: [450, 303], shown: 'cone-far.json', lighter: 0.62, posts: mole, minds: 1.25, harbour: 34, lights: lightsVaults, thing: () => import('./cone.js').then((m) => m.Furnace) },
   [Salt]: { head: [760.8, 544.1], ahead: [0.9396926, 0.3420201], middle: [232, 62.4], foot: [240, 84], shown: 'salt-far.json', lighter: 0.62, low: 46, light: true, posts: quay, thing: () => import('./salt.js').then((m) => m.Quay) },
 };
