@@ -439,7 +439,7 @@ export class Voyage {
     }
     const { row, pose } = this, x = s.her[HerWord$.At] / 1000, z = s.her[HerWord$.At + 2] / 1000;
     if (Math.hypot(x - row[0], z - row[2]) > 5) return;
-    if (this.full) this.trails();
+    if (this.isFull) this.trails();
     else {
       const { x: a, y: b } = this.aboard.Free();
       this.boards(null, [a, Level, b]);
@@ -472,7 +472,7 @@ export class Voyage {
     return all;
   }
 
-  get full() {
+  get isFull() {
     return this.aboard.Full;
   }
 
@@ -773,7 +773,7 @@ export class Voyage {
     if ((this.morning && !this.morning.whole) || this.walksAshore) return false;
     const local = this.pose.in(body.at), way = this.pose.in([body.at[0] + vx, body.at[1], body.at[2] + vz]);
     if (Math.abs(local[0]) > 4 || Math.abs(local[2]) > 5 || !this.reaches(flat(local), { x: way[0] - local[0], y: way[2] - local[2] }, Level - local[1], body)) return false;
-    if (this.full) return this.crowded(), false;
+    if (this.isFull) return this.crowded(), false;
     this.boards([body.at[0], high, body.at[2]], local);
     this.says(this.page.touch ? 'Walk back past the seat and <b>touch the oar</b> to take hold' : 'Walk back past the seat and <b>click the oar</b> to take hold', 9, 'aboard');
     return true;
@@ -1029,7 +1029,7 @@ export class Voyage {
       if (Deck$.AtTheStern(to)) this.held += dt * 2;
     }
     this.held = Deck$.Hauls(this.held, !!toward || (roped && Deck$.AtTheStern(flat(local))), flat(local), dt);
-    const crowded = this.full;
+    const crowded = this.isFull;
     if (crowded && this.held > 0.4) this.crowded();
     if (crowded) this.held = Math.min(this.held, 0.5);
     if (Deck$.ClimbsOut(this.held)) return this.boards(this.feet(), local);
@@ -1046,7 +1046,7 @@ export class Voyage {
     const by = [...this.others.values()].find(({ said: s, at }) => s.pulls === this.me && s.on === 'raft' && performance.now() / 1000 - at < Crew$.Quiet)?.said;
     if (!by) return (this.grip = null), false;
     if (by.raft !== this.raft || !this.touched) return this.goesWith(by.raft), false;
-    if (this.full) return this.crowded(), false;
+    if (this.isFull) return this.crowded(), false;
     const grip = (this.grip ??= { at: flat(local), since: this.clock });
     if (!Deck$.StillHolds(grip.at)) return (this.grip = null), false;
     grip.at = Deck$.Drawn(grip.at, dt);
@@ -1147,7 +1147,7 @@ export class Voyage {
   }
 
   stepsOn() {
-    if (!this.pose || !this.morning?.whole || this.full) return false;
+    if (!this.pose || !this.morning?.whole || this.isFull) return false;
     const { at } = this.page.body(), local = this.pose.in(at), on = Deck$.Kept(flat(local));
     if (Math.hypot(on.x - local[0], on.y - local[2]) > Deck$.TiedReach || Math.abs(local[1]) > 2.4) return false;
     this.boards([...at], local);
@@ -1156,7 +1156,7 @@ export class Voyage {
 
   goesToHer() {
     if (!this.pose || !this.morning?.whole) return false;
-    if (this.full) return this.crowded(true), false;
+    if (this.isFull) return this.crowded(true), false;
     this.goesFor = this.clock + GoesFor;
     return true;
   }
@@ -1378,7 +1378,7 @@ export class Voyage {
     if (this.on !== 'raft' || !this.pose || this.climb) return null;
     const far = ({ x, y }) => Math.hypot(x - this.local[0], y - this.local[2]), all = this.swimmers().map((f) => ({ me: f.said.me, at: f.at, local: flat(this.pose.in(f.at)) }));
     if (this.pulls) return all.find((o) => o.me === this.pulls && Deck$.StillHolds(o.local)) ?? null;
-    if (this.full) return null;
+    if (this.isFull) return null;
     return all.filter((o) => Deck$.CallsForAHand(o.local)).sort((a, b) => far(a.local) - far(b.local))[0] ?? null;
   }
 

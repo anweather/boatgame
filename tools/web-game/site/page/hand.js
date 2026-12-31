@@ -212,7 +212,7 @@ export class Hand {
   goesAboard(dt) {
     const { voyage: v, walker: w } = this, local = v.pose.in(w.at), on = [Math.max(-0.9, Math.min(0.9, local[0])), 0, Math.max(-1.6, Math.min(1.6, local[2]))], to = v.pose.out(on);
     this.sits = false;
-    if (v.full) {
+    if (v.isFull) {
       this.comes = false;
       return this.happens('left');
     }
