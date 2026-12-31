@@ -18,7 +18,7 @@ node tools/web-game/site/try-mountain.mjs <folder> # to the Smoking Mountain: th
 node tools/web-game/site/try-salt.mjs <folder>   # to the White Salt City: the barges, the saw by two and by one, the bough, the fire, Rar (--part sails|saw|small|later|rar)
 node tools/web-game/site/try-tied.mjs             # the raft stays at the dock when whoever sailed her steps off and a friend is still aboard, six times
 node tools/web-game/site/try-evening.mjs <folder> # an evening stays one for both: in every town, sitting together, coming by the link, opening the page again (--part towns|ashore)
-node tools/web-game/site/try-signs.mjs <folder>  # pointing, how many things stand on the screen, seven screens with a notch and the left hand, words on white and pink (--part points|counts|screens|words)
+node tools/web-game/site/try-signs.mjs <folder>  # pointing, how many things stand on the screen, seven screens with a notch and the left hand, words on white and pink (--part points|cries|counts|screens|words)
 node tools/web-game/site/signs.mjs <folder>      # every sign alone, as sheets to ask strangers by (--only points,rests), or all in one picture (--all)
 node tools/web-game/site/pulls.mjs <folder>       # ten friends in the water, each got out by one press, line 150 ms late (a minute)
 node tools/web-game/site/taps.mjs stands          # ten taps as thumbs really tap, for a friend in the water (rows: the helper rows her)

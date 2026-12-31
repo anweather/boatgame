@@ -96,7 +96,7 @@ test('one thumb slid sideways turns one on the spot, and steps aside only while 
 test('one thumb alone steers, and brings a view left in the sky level', () => {
   const w = walker({ all: [], pitch: 1 });
   w.goes(1.2, 0.6, 0.8);
-  assert.ok(w.state.yaw > 1 && w.state.yaw < 2, `${w.state.yaw}`);
+  assert.ok(w.state.yaw > 0.6 && w.state.yaw < 1.3, `${w.state.yaw}`);
   w.goes(4, 1);
   assert.ok(w.state.pitch < 0.35, `${w.state.pitch}`);
 });

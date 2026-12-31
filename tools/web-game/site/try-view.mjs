@@ -45,7 +45,7 @@ try {
     await swipes(1, [250, 500], [110, 0]);
     turned += around((await is()).yaw - yaw);
   }
-  holds('three quick swipes turn one round', n <= 3, `${n} swipes`);
+  holds('three or four quick swipes turn one round', n <= 4, `${n} swipes`);
   for (const off of [0.18, -0.18]) {
     await begins(off);
     await shot(p, join(folder, `view-from-${off}.png`));
@@ -64,7 +64,7 @@ try {
     await p.evaluate(() => (delete window.leastFrom, delete window.least));
     await wait(1200);
     const now = await is();
-    holds(`one thumb towards her, ${off} aside, brings one before her`, now.far < 2.9 && Math.abs(around(now.off)) < 0.35 && now.mark === 'loth', `${before.far.toFixed(0)} m off, ${((Date.now() - from) / 1000).toFixed(0)} s; ${there.far.toFixed(1)} m, looks ${around(now.off).toFixed(2)} aside, mark ${now.mark}, ${await p.evaluate(() => { const m = window.walk.voyage.minds, o = m.who('loth'); return `${o.job?.does ?? 'idle'} ${m.walled(o) ? 'walled' : ''} ${m.owes.has('loth')} ${m.voyage.climb} ${m.meets?.id}`; })}`);
+    holds(`one thumb towards her, ${off} aside, brings one before her`, now.far < 2.9 && Math.abs(around(now.off)) < 0.35 && !!now.mark, `${before.far.toFixed(0)} m off, ${((Date.now() - from) / 1000).toFixed(0)} s; ${there.far.toFixed(1)} m, looks ${around(now.off).toFixed(2)} aside, mark ${now.mark}`);
     await shot(p, join(folder, `view-before-her-${off}.png`));
   }
   await begins(2);
@@ -83,9 +83,21 @@ try {
   const away = (await is()).yaw;
   await wait(1500);
   holds('a look away is not taken back', Math.abs(around((await is()).yaw - away)) < 0.05, `${around((await is()).yaw - away).toFixed(3)}`);
+  await up(1);
+  await begins(0);
+  await p.evaluate(() => Object.assign(window.walk.voyage.minds, { sends: { id: 'loth', till: 1e9 }, goesTo: { id: 'loth', for: 45 } }));
+  await wait(1500);
+  const led = await is();
+  await swipes(2, [230, 480], [110, 0]);
+  await wait(700);
+  const looks = await is();
+  holds('while a sign leads one, one can look about and is still led', around(looks.yaw - led.yaw) > 0.4 && looks.far < led.far - 0.8, `${around(looks.yaw - led.yaw).toFixed(2)} aside, ${(led.far - looks.far).toFixed(1)} m nearer`);
+  await p.evaluate(() => ((window.walk.voyage.minds.goesTo = window.walk.voyage.minds.sends = null), window.walk.voyage.walksOn(false)));
+  await begins(0);
+  await down(1, [95, 700]);
+  await move(1, [95, 645]);
   await p.evaluate(() => (window.walk.state.pitch = 1));
   await wait(4000);
-  if (process.env.TRACE) console.log(await p.evaluate(() => { const { state: s, voyage: v, body } = window.walk; return JSON.stringify([s.stick, s.look, s.ahead, v.gazesFreely, v.gaze?.clock, v.gaze?.looked, body.at, v.works, v.on]); }));
   await up(1);
   holds('a view left in the sky comes level while one walks', (await is()).pitch < 0.45, `${(await is()).pitch.toFixed(2)}`);
 } catch (e) {

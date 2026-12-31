@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { aboard, lets, quiet, stands, steers, wait } from './asea.mjs';
 import { browsed, goes, shot, until } from './browsers.mjs';
 
-const args = process.argv.slice(2), folder = resolve(args[0]), after = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : null), part = after('--part'), Parts = ['points', 'counts', 'screens', 'words'];
+const args = process.argv.slice(2), folder = resolve(args[0]), after = (k) => (args.includes(k) ? args[args.indexOf(k) + 1] : null), part = after('--part'), Parts = ['points', 'cries', 'counts', 'screens', 'words'];
 mkdirSync(folder, { recursive: true });
 if (!part) {
   const left = [...Parts], codes = [];
@@ -48,6 +48,24 @@ const facing = () => {
   const { voyage: v, state } = window.walk, m = [...v.looks.all.values()].find((o) => !o.own), [x, , z] = v.on ? v.feet() : window.walk.body.at, [a, c] = m ? v.frame.here(...m.world) : [0, 0], off = Math.atan2(a - x, c - z) - state.yaw;
   return { there: !!m, works: v.works, off: Math.abs(Math.atan2(Math.sin(off), Math.cos(off))) };
 };
+
+async function cries() {
+  const [ann, ben] = await two(), reads = (to, words) => until(to, (words) => [...window.walk.voyage.looks.all.values()].some((m) => !m.own && m.says?.endsWith(words)), words, 8000);
+  await ann.evaluate(() => Object.defineProperty(window.walk.voyage.morning, 'mastless', { get: () => true }));
+  await ann.evaluate(() => window.walk.voyage.pointsAlong(window.walk.voyage.pose.yaw, -1.1));
+  holds('with the mast gone, a finger on the raft asks for the oars', await reads(ben, 'you row!'), JSON.stringify((await marks(ben)).map((m) => m.says)));
+  await shots('1-you-row', ben);
+  for (const p of [ann, ben]) await gone(p);
+  await ann.evaluate(() => window.walk.voyage.uses(true));
+  await steers(ann, 0.4);
+  await wait(2500);
+  await ann.evaluate(() => (clearInterval(window.steering), window.walk.voyage.stops()));
+  await ann.evaluate(() => window.walk.voyage.falls(1, 0));
+  await until(ann, () => window.walk.voyage.on === 'sea' && !window.walk.voyage.climb, null, 4000);
+  await rests(ann, 200, 380, 900);
+  holds('in the water a resting finger calls for help', await reads(ben, 'help!'), JSON.stringify((await marks(ben)).map((m) => m.says)));
+  await shots('2-help', ann, ben);
+}
 
 async function points() {
   const [ann, ben] = await two(), told = async (what, x, y, by = ann, to = ben) => {
@@ -272,7 +290,7 @@ async function words() {
   }
 }
 
-await { points, counts, screens, words }[part]();
+await { points, cries, counts, screens, words }[part]();
 for (const line of b.said) console.log(`  ${line}`);
 await b.close();
 process.exit(wrong.length ? 1 : 0);

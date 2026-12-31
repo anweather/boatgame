@@ -617,7 +617,7 @@ export class Voyage {
   }
 
   criesFor([x, , z]) {
-    if (this.on === 'sea') return Cries.Help;
+    if (this.on === 'sea' || (!this.on && this.page.body().swims)) return Cries.Help;
     const rests = this.on === 'raft' && (this.morning?.mastless || this.bare) && !this.works && !this.morning?.rows && this.mates().some(({ said: s }) => !s.own && !s.rows);
     return rests && Math.hypot(x - this.pose.at[0], z - this.pose.at[2]) < Hull ? Cries.Row : Cries.None;
   }
@@ -1162,13 +1162,14 @@ export class Voyage {
       for (const c of solid.near(x, z, 2)) if (!c.solid) drawn.near(c, solid);
     };
     const by = this.round.next(this.page.body(), firm, to, dt);
-    if (by) this.facesBy(...by);
-    this.walksOn(!!by);
+    const { state } = this.page, at = this.page.body().at, looks = !!this.gaze?.isLooking;
+    if (by && !looks) this.facesBy(...by);
+    this.walksOn(!!by, by && looks ? around(Math.atan2(by[0] - at[0], by[1] - at[2]) - state.yaw) : 0);
   }
 
-  walksOn(on = true) {
+  walksOn(on = true, aside = 0) {
     const { state } = this.page;
-    if (on) state.stick = { id: OwnThumb, x0: 0, y0: 0, x: 0, y: -60 };
+    if (on) state.stick = { id: OwnThumb, x0: 0, y0: 0, x: 60 * Math.sin(aside), y: -60 * Math.cos(aside) };
     else if (state.stick?.id === OwnThumb) state.stick = null;
   }
 
