@@ -2,7 +2,7 @@
 import { dayAt } from './day.js';
 import { Frame } from './frames.js';
 
-export const Caps = 'cap-landing', Mountain = 'cone-landing', Off = 34, Beside = 90, Fire = [459.4, 306.6], Bellows = [462.2, 305.2];
+export const Caps = 'cap-landing', Mountain = 'cone-landing', Off = 34, Beside = 90;
 
 const Apart = 0.85, row = (all, from, to, put) => {
   for (let v = from; v <= to + 0.01; v += Apart) all.push([...put(v), 0.16]);

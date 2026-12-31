@@ -4,7 +4,7 @@ import { SmallFurnace$ } from './crew.js';
 import { dyeOf } from './dyes.js';
 import { Glows, shapeOf } from './horizon.js';
 import { LongMast } from './longmast.js';
-import { Bellows, Fire } from './ports.js';
+import { Bellows, Fire } from './furnacespots.js';
 import { redLamp } from './redlamp.js';
 import { Who } from './friends.js';
 

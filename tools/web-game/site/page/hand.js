@@ -2,9 +2,9 @@
 import { Mate } from './mates.js';
 import { Figure } from './people.js';
 import { Heap, Hook, Posts } from './caps.js';
+import { Bellows } from './furnacespots.js';
 import { Deck$, LampLine$, LongMast$ } from './crew.js';
 import { Who } from './friends.js';
-import { Bellows } from './ports.js';
 import { around, flatFar, Walker } from './walker.js';
 
 export const Key = 'of the game', Seats = { home: { at: [1320.9, 871.6], yaw: 1.9 }, caps: { at: [300.6, 131.4], yaw: 0.3 }, mountain: { at: [448.4, 296], yaw: 2.4 } };
