@@ -13,9 +13,12 @@ public class TownsOfTheKitTests
         "bone-landing", "peak-crown", "peak-hanging", "peak-foot", "peak-low-landing", "peak-high-landing",
     };
 
+    static readonly HashSet<string> StandsOnlyOnceItsIslandIsLaid =
+        new[] { HomeVillageMade.Places, HomeVillageAfter.Places, IslandHomePlaces.Places, NearVillageMade.Places }.SelectMany(p => p).Select(p => p.key).ToHashSet();
+
     [Test]
     public void EveryTownMadeOfTheKitsOwnKindsIsInTheListLaidLight() =>
-        CollectionAssert.AreEqual(TestGroundVillages.Keys.Where(k => TestGroundVillages.Plan(k).buildings.Any(b => b.kit != null)), Towns);
+        CollectionAssert.AreEqual(TestGroundVillages.Keys.Where(k => !StandsOnlyOnceItsIslandIsLaid.Contains(k) && TestGroundVillages.Plan(k).buildings.Any(b => b.kit != null)), Towns);
 }
 
 [TestFixtureSource(typeof(TownsOfTheKitTests), nameof(TownsOfTheKitTests.Towns))]
