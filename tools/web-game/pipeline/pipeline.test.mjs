@@ -36,7 +36,7 @@ test('whatever the room needs is laid for its image, let through and copied into
   const laid = mkdtempSync(join(tmpdir(), 'room-'));
   laysRoom(laid);
   const read = (f) => readFileSync(join(laid, f), 'utf8'), lets = read('.dockerignore').split('\n'), copied = [...read('Dockerfile').matchAll(/^COPY (.*) \S+$/gm)].flatMap(([, all]) => all.split(' ')), needs = new Set(['server.mjs']);
-  for (const f of needs) for (const [, other] of read(f).matchAll(/'\.\/([\w-]+\.(?:mjs|json))'/g)) needs.add(other);
+  for (const f of needs) for (const [, other] of read(f).matchAll(/(?:'\.\/|new URL\(')([\w-]+\.(?:mjs|json))'/g)) needs.add(other);
   assert.ok(['minds.mjs', 'purse.mjs', 'prices.json'].every((f) => needs.has(f)));
   for (const f of [...needs, 'minds']) assert.ok(copied.includes(f) && lets.includes(`!${f}`) && existsSync(join(laid, f)), f);
   assert.ok(existsSync(join(laid, 'minds/world.js')));
