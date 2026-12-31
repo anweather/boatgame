@@ -4,7 +4,7 @@ using UnityEngine;
 
 public sealed class OldFireBurns
 {
-    const int ALong = 5, RoofAcross = 9;
+    const int Along = 5, RoofAcross = 9;
     const float RoofWide = 0.3f, RoofUp = 2.2f;
 
     public readonly Patches set = new();
@@ -12,15 +12,15 @@ public sealed class OldFireBurns
     readonly Vector3 middle;
     float owed;
 
-    public OldFireBurns(OldFire old)
+    public OldFireBurns(Vector3 middle, IReadOnlyList<RiverTrunk> laid)
     {
-        middle = old.at;
-        foreach (var stick in old.laid) set.AddSkin("a stick", PatchMaterial.MastTimber, ALong, 1, 0.1f, (int c, int r, out Vector3 at) => Told(Vector3.Lerp(stick.from, stick.to, (c + 0.5f) / ALong), out at), false, 0.16f);
-        var heather = set.AddSkin("dry heather", PatchMaterial.Thatch, 2, 2, 0.1f, (int c, int r, out Vector3 at) => Told(old.at + new Vector3((c - 0.5f) * 0.12f, 0.08f, (r - 0.5f) * 0.12f), out at), false, 0.2f);
-        for (int a = 0; a < old.laid.Count; a++) set.LinkSkins(heather, set.Skins[a], 0.24f);
-        for (int a = 0; a < old.laid.Count; a++)
-            for (int b = a + 1; b < old.laid.Count; b++) set.LinkSkins(set.Skins[a], set.Skins[b], 0.22f);
-        set.AddSkin("the rock over it", PatchMaterial.MastTimber, RoofAcross, RoofAcross, RoofWide, (int c, int r, out Vector3 at) => Told(old.at + new Vector3((c - RoofAcross / 2) * RoofWide, RoofUp, (r - RoofAcross / 2) * RoofWide), out at));
+        this.middle = middle;
+        foreach (var stick in laid) set.AddSkin("a stick", PatchMaterial.MastTimber, Along, 1, 0.1f, (int c, int r, out Vector3 at) => Told(Vector3.Lerp(stick.from, stick.to, (c + 0.5f) / Along), out at), false, 0.16f);
+        var heather = set.AddSkin("dry heather", PatchMaterial.Thatch, 2, 2, 0.1f, (int c, int r, out Vector3 at) => Told(middle + new Vector3((c - 0.5f) * 0.12f, 0.08f, (r - 0.5f) * 0.12f), out at), false, 0.2f);
+        for (int a = 0; a < laid.Count; a++) set.LinkSkins(heather, set.Skins[a], 0.24f);
+        for (int a = 0; a < laid.Count; a++)
+            for (int b = a + 1; b < laid.Count; b++) set.LinkSkins(set.Skins[a], set.Skins[b], 0.22f);
+        set.AddSkin("the rock over it", PatchMaterial.MastTimber, RoofAcross, RoofAcross, RoofWide, (int c, int r, out Vector3 at) => Told(middle + new Vector3((c - RoofAcross / 2) * RoofWide, RoofUp, (r - RoofAcross / 2) * RoofWide), out at));
         set.Finish();
         fire = new PatchFire(new PatchWeather(set));
     }
@@ -34,15 +34,6 @@ public sealed class OldFireBurns
     public bool Burning => set.BurningCount > 0;
 
     public float Burns => Mathf.Clamp01(set.BurningCount / 8f);
-
-    public float Warmed
-    {
-        get
-        {
-            for (int i = 0; i < set.Count; i++) if (set.Smokes(i)) return 1f;
-            return 0f;
-        }
-    }
 
     public void Step(float seconds, in PatchAir air, IEnumerable<Vector3> torches, float reach)
     {

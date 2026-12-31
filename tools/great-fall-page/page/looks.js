@@ -1,5 +1,5 @@
 const Light_ = `
-uniform vec3 sunWay, sunLight, skyLow, skyHigh, skyUnder, hazeLight, lampAt, lampLight;
+uniform vec3 sunWay, sunLight, skyLow, skyHigh, skyUnder, hazeLight, lampAt, lampLight, fireAt, fireLight;
 uniform float hazeFar;
 uniform vec3 eye;
 uniform float clock;
@@ -10,13 +10,14 @@ vec3 skyLight(vec3 n) {
   float up = clamp(n.y, -1.0, 1.0);
   return up > 0.0 ? mix(skyLow, skyHigh, sqrt(up)) : mix(skyLow, skyUnder, min(-up * 1.6, 1.0));
 }
-vec3 lamped(vec3 p, vec3 n, float wrap) {
-  vec3 to = lampAt - p;
+vec3 lampedBy(vec3 at, vec3 light, vec3 p, vec3 n, float wrap) {
+  vec3 to = at - p;
   float d2 = dot(to, to), edge = max(1.0 - d2 / 260.0, 0.0);
   if (edge <= 0.0) return vec3(0.0);
   float facing = clamp((dot(n, to) / sqrt(max(d2, 1e-4)) + wrap) / (1.0 + wrap), 0.0, 1.0);
-  return lampLight * (edge * edge * edge / (d2 + 1.2) * facing * (1.0 + 0.03 * sin(clock * 10.7) + 0.02 * sin(clock * 23.1)));
+  return light * (edge * edge * edge / (d2 + 1.2) * facing * (1.0 + 0.03 * sin(clock * 10.7) + 0.02 * sin(clock * 23.1)));
 }
+vec3 lamped(vec3 p, vec3 n, float wrap) { return lampedBy(lampAt, lampLight, p, n, wrap) + (fireLight.r > 0.0 ? lampedBy(fireAt, fireLight, p, n, wrap) : vec3(0.0)); }
 float sunned(vec3 p) {
   vec4 q = toShade * vec4(p, 1.0);
   vec3 s = q.xyz * 0.5 + 0.5;
@@ -264,6 +265,21 @@ void main() {
   float f = 0.02 + 0.98 * pow(1.0 - max(dot(-v, N), 0.0), 5.0);
   vec3 c = mix(vec3(0.05, 0.36, 0.38) * skyLow, skyLight(r), min(f, 0.7)) + sunLight * pow(max(dot(r, sunWay), 0.0), 240.0);
   colour = vec4(toned(hazed(c, p)), 0.84);
+}`,
+  },
+  flame: {
+    vert: `uniform mat4 seen; uniform vec3 fireAt, eye; uniform float clock, burns; out vec2 q; out float own;
+void main() {
+  int card = gl_VertexID / 6, c = gl_VertexID % 6; q = vec2(c == 1 || c == 2 || c == 4 ? 1.0 : -1.0, c == 2 || c == 4 || c == 5 ? 1.0 : 0.0); own = float(card) * 0.37;
+  vec2 to = normalize(eye.xz - fireAt.xz), side = vec2(-to.y, to.x); float turn = float(card) * 2.4, size = (card == 0 ? 1.0 : 0.55 + 0.2 * sin(turn * 3.1)) * (0.45 + 0.55 * burns);
+  vec3 p = fireAt + vec3(cos(turn), 0.0, sin(turn)) * (card == 0 ? 0.0 : 0.12) - vec3(0.0, 0.3, 0.0); p.xz += side * q.x * 0.26 * size; p.y += q.y * 0.85 * size; gl_Position = seen * vec4(p, 1.0);
+}`,
+    frag: `${Light_} uniform float burns; in vec2 q; in float own; out vec4 colour;
+void main() {
+  float t = clock * 1.9 + own * 11.0, lick = noise(vec2(q.x * 1.7 + own * 9.0, q.y * 2.2 - t)) * 0.65 + noise(vec2(q.x * 4.1 - own, q.y * 5.0 - t * 1.9)) * 0.35;
+  float wide = (1.0 - q.y) * (0.35 + 0.65 * smoothstep(0.0, 0.25, q.y)) + 0.12, body = 1.0 - abs(q.x + (lick - 0.5) * 0.7 * q.y) / wide, heat = smoothstep(0.1, 0.75, body * (0.55 + 0.8 * lick) - 0.35 * q.y * q.y) * smoothstep(0.0, 0.08, q.y);
+  if (heat < 0.01) discard;
+  colour = vec4(mix(vec3(1.5, 0.28, 0.03), vec3(3.4, 1.9, 0.6), heat * heat) * heat * burns, 1.0);
 }`,
   },
   shadow: { vert: `layout(location=0) in vec3 at; uniform mat4 seen; void main() { gl_Position = seen * vec4(at, 1.0); }`, frag: `void main() {}` },

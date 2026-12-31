@@ -27,6 +27,16 @@ function living(told) {
   };
 }
 
+function oldFire(told) {
+  const trunk = ([from, to]) => Object.assign(game.RiverTrunk$.fresh(), { from: vector(from), to: vector(to) });
+  const burns = game.OldFireBurns$.make(vector(told.at), told.laid.map(trunk)), still = game.PatchAir$.make(0, 0, vector([0, 0, 0])), Reach = 0.6;
+  return {
+    get burning() { return burns.Burning; },
+    get share() { return burns.Burning ? 0.3 + 0.7 * burns.Burns : 0; },
+    step: (seconds, held) => burns.Step(seconds, still, held ? [vector([told.at[0], told.at[1] + 0.3, told.at[2]])] : [], Reach),
+  };
+}
+
 function hearing(points, ground) {
   const river = game.RiverHeard$.make_FuncOfVector2Single(ground), kinds = points.length, Meets = 0.35;
   points.forEach((of, kind) => river.points[kind].push(...of.map(([at, strength]) => Object.assign(game.RiverSounding$.fresh(), { at: vector(at), strength }))));

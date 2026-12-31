@@ -21,7 +21,7 @@ public sealed partial class RiverRaisingStep
         bool near = (eye - old.at).sqrMagnitude < OldFireWithin * OldFireWithin;
         if (!near && g.burning == null) return;
         var root = island.root.transform;
-        g.oldFire ??= new OldFireBurns(old);
+        g.oldFire ??= new OldFireBurns(old.at, old.laid);
         torchHeads.Clear();
         foreach (var t in Torch.All)
             if (t != null && t.Burning) torchHeads.Add(t.Head - root.position);

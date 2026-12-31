@@ -49,7 +49,7 @@ public class OldFireTests
     public void ATorchLightsItAndRainNeverPutsItOut()
     {
         var old = Great(1).old;
-        var burns = new OldFireBurns(old);
+        var burns = new OldFireBurns(old.at, old.laid);
         Goes(burns, 120f, Downpour);
         Assert.That(burns.Burning, Is.False, "it lit itself");
         Goes(burns, 60f, Downpour, old.at + Vector3.up * 3f);

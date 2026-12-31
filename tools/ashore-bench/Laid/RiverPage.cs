@@ -314,6 +314,7 @@ public static class RiverPage
         }
         json.Append(",\"places\":[").Append(string.Join(",", stood)).Append(great != null ? PlacesByTheFall(great) : "").Append(']');
         if (great != null) json.Append(FormattableString.Invariant($",\"fall\":{{\"at\":{V(new Vector3(great.fall.at.x, great.fall.foot, great.fall.at.y))},\"way\":[{great.fall.way.x},{great.fall.way.y}],\"top\":{great.fall.top},\"half\":{great.fall.half},\"peat\":{TornFall.Peat(land.biome)}}}"));
+        if (great != null) json.Append($",\"fire\":{{\"at\":{V(great.old.at)},\"laid\":{All(great.old.laid, t => $"[{V(t.from)},{V(t.to)}]")}}}");
         json.Append(Lives(g.things.life)).Append(Sounds(new RiverHeard(land, null)));
         json.Append(",\"plants\":[").Append(string.Join(",", grown)).Append("]}");
         File.WriteAllText(Path.Combine(folder, "river.json"), json.ToString());
