@@ -69,16 +69,36 @@ public sealed class CityRockTests
     const float PillarWide = 6f, PillarTall = 9f;
     const int PillarsMost = 45;
 
-    static int Pillars(BrokenCliffs cliffs, BrokenCliffs.Seen seen)
+    const float SkyFar = 90f, SkySteep = 0.2f, SkyFalls = 12f;
+    const int SkyWays = 16;
+
+    static bool AgainstTheSky(BrokenCliffs cliffs, BrokenCliffs.Seen seen, float x, float z)
+    {
+        float top = cliffs.Top(x, z, seen);
+        for (int k = 0; k < SkyWays; k++)
+        {
+            float a = k * 2f * Mathf.PI / SkyWays, dx = Mathf.Cos(a), dz = Mathf.Sin(a);
+            bool Hides(float off, float most) => cliffs.Top(x + off * dx, z + off * dz, seen) > most;
+            bool open = !Hides(-20f, top - SkyFalls);
+            for (float off = PillarWide; off < SkyFar && open; off += 3f) open = !Hides(off, top - 2f + SkySteep * off) && !Hides(-off, top + SkySteep * off);
+            if (open) return true;
+        }
+        return false;
+    }
+
+    static int Pillars(BrokenCliffs cliffs, BrokenCliffs.Seen seen, out List<Vector3> sky)
     {
         int q = cliffs.n - 1, pillars = 0;
+        sky = new List<Vector3>();
         for (int k = 0; k < cliffs.hole.Length; k++)
         {
             float x = (k % q + 0.5f) * cliffs.step - cliffs.half, z = (k / q + 0.5f) * cliffs.step - cliffs.half;
             if (!cliffs.hole[k] || cliffs.Drawn(x, z) < 20f) continue;
             float least = cliffs.Top(x, z, seen) - PillarTall;
             bool Under(float dx, float dz) => cliffs.Top(x + dx, z + dz, seen) < least;
-            if (Under(PillarWide, 0f) && Under(-PillarWide, 0f) && (Under(0f, PillarWide) || Under(0f, -PillarWide)) || Under(0f, PillarWide) && Under(0f, -PillarWide) && (Under(PillarWide, 0f) || Under(-PillarWide, 0f))) pillars++;
+            if (!(Under(PillarWide, 0f) && Under(-PillarWide, 0f) && (Under(0f, PillarWide) || Under(0f, -PillarWide)) || Under(0f, PillarWide) && Under(0f, -PillarWide) && (Under(PillarWide, 0f) || Under(-PillarWide, 0f)))) continue;
+            pillars++;
+            if (AgainstTheSky(cliffs, seen, x, z)) sky.Add(new Vector3(x, cliffs.Top(x, z, seen), z));
         }
         return pillars;
     }
@@ -126,8 +146,8 @@ public sealed class CityRockTests
         bool InTheWay(Vector3 at, float room) => city.streets.Any(s => s.way.Nearest(new Vector2(at.x, at.z), out float up) < s.way.halfWidth + room && Mathf.Abs(at.y - up) < 2f) || city.plots.Where(CityClear.Drawn).Any(p => (p.Building - new Vector2(at.x, at.z)).magnitude < 0.5f * Mathf.Min(p.BuildingWidth, p.BuildingDepth));
         var trees = FaceGrowth.Trees(cliffs);
         var bushes = FaceGrowth.Bushes(cliffs);
-        int grown = trees.Count(t => InTheWay(t.at, t.stem)) + bushes.Count(b => InTheWay(b.at, 0f)), pillars = Pillars(cliffs, seen);
-        TestContext.Out.WriteLine($"world {world}: {trees.Count} trees and {bushes.Count} bushes on the wall, {grown} in the way; {pillars} pillars");
+        int grown = trees.Count(t => InTheWay(t.at, t.stem)) + bushes.Count(b => InTheWay(b.at, 0f)), pillars = Pillars(cliffs, seen, out var sky);
+        TestContext.Out.WriteLine($"world {world}: {trees.Count} trees and {bushes.Count} bushes on the wall, {grown} in the way; {pillars} pillars, {sky.Count} against the sky: {string.Join(" ", sky.Select(p => $"{p.x:0}:{p.z:0}:{p.y:0}"))}");
         Assert.That(trees.Count, Is.GreaterThan(200));
         Assert.That(bushes.Count, Is.GreaterThan(1000));
         Assert.That(grown, Is.Zero, "trees or bushes on a way or in a house");

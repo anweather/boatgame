@@ -110,19 +110,22 @@ public sealed partial class BrokenSkin
         var skin = new BrokenSkin(of, cell) { only = only };
         skin.Make(cx * Cells - 1, cy * Cells - 1, cz * Cells - 1);
         skin.LetGo();
+        if (of.Faced && cell <= 1f) skin.Blunt();
         if (merged) FlatFaces.Merge(skin.at, skin.tris, skin.faces, skin.Fixed(), Slack * (0.5f + 0.5f * cell));
         return skin;
     }
 
-    int originX, originZ;
+    int originX, originY, originZ;
     bool[] only;
 
     void Make(int ox, int oy, int oz)
     {
-        (originX, originZ) = (ox, oz);
+        (originX, originY, originZ) = (ox, oy, oz);
         var bench = mine ??= new Bench();
         (ground, heaped, spares, solid) = (bench.ground, bench.heaped, bench.spares, bench.solid);
         Array.Clear(solid, 0, solid.Length);
+        if (of.Faced)
+            for (int c = 0; c < S * S; c++) spares[c] = of.Spare((ox + c % S) * cell, (oz + c / S) * cell);
         if (!Stones(ox, oy, oz)) return;
         for (int z = 0; z < S; z++)
             for (int x = 0; x < S; x++)
@@ -264,7 +267,7 @@ public sealed partial class BrokenSkin
         bool any = false;
         for (int z = 0; z < S; z++)
             for (int x = 0; x < S; x++)
-                for (int y = 0; y < S; y++) any |= solid[(z * S + x) * S + y] = cell > 1f ? raw[((z + 1) * W + x + 1) * W + y + 1] : Tidy(raw, ((z + 1) * W + x + 1) * W + y + 1);
+                for (int y = 0; y < S; y++) any |= solid[(z * S + x) * S + y] = cell > 1f ? raw[((z + 1) * W + x + 1) * W + y + 1] : of.Faced ? Blunted(raw, x, y, z) : Tidy(raw, ((z + 1) * W + x + 1) * W + y + 1);
         return any;
     }
 
@@ -334,11 +337,18 @@ public sealed partial class BrokenSkin
         if (At(rock, out var near) == RockSide.Air)
         {
             hit = (rock + air) * 0.5f;
-            n = (air - rock).normalized;
+            n = of.Faced && cell <= 1f ? Leaves(rock, air) : (air - rock).normalized;
             face = new StoneFace { side = RockSide.Wall, scar = near.bite > 0, fresh = near.bite > 0 };
             return;
         }
         bool parted = broke && Parted(near, far);
+        if (broke && of.Faced && cell <= 1f && near.side != RockSide.Heap)
+        {
+            hit = (rock + air) * 0.5f;
+            n = Leaves(rock, air);
+            face = new StoneFace { side = RockSide.Wall };
+            return;
+        }
         for (int k = 0; k < 5 && (!broke || parted); k++)
         {
             var half = (rock + air) * 0.5f;

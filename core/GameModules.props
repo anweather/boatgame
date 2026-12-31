@@ -182,6 +182,7 @@
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsOpened.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsSwitch.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenSkin.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/BrokenSkinBlunt.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenSkinRim.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Brooks/Brook.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Brooks/BrookFlow.cs"                         Module="landplan" />

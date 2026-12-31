@@ -191,7 +191,7 @@ public sealed class CliffPiece
             if (midOpen < 0f) midOpen = open.At(p, middle, eye);
             return Mathf.Max(lies, Mathf.Lerp(lies, midOpen, LipLies));
         }
-        foreach (var stone in StonesDrawn(of, key, at, tris)) parts[0].Lay(stone, open, eye);
+        foreach (var stone in StonesDrawn(of, key, at, tris)) parts[0].Lay(stone, open, eye, of.Faced);
         foreach (var part in parts) part.curtain = part.tris.Count;
         var outward = new Vector3[at.Length];
         var edges = Open(tris);
@@ -358,7 +358,7 @@ public sealed class CliffPiece
             tris.Add(turned ? b : c);
         }
 
-        public void Lay(CliffStone stone, CliffOpen open, CliffOpen.Eye eye)
+        public void Lay(CliffStone stone, CliffOpen open, CliffOpen.Eye eye, bool blunt)
         {
             var (points, faces) = CliffSolid.Shape(stone.shape);
             var turned = new Vector3[points.Length];
@@ -369,6 +369,7 @@ public sealed class CliffPiece
             for (int v = 0; v < points.Length; v++)
             {
                 var n = turned[v];
+                if (blunt) n = (n + points[v].normalized).normalized;
                 var way = stone.right * n.x + stone.up * n.y + stone.ahead * n.z;
                 corners.Add(new Corner { at = stone.Place(points[v]), way = Packed(way), look = new Color32((byte)(stone.fresh ? 255 : 0), tone, Rock, (byte)(lies * (0.75f + 0.25f * way.y))) });
             }

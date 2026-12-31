@@ -60,6 +60,8 @@ public sealed class StoneLayers
 
     public float Level(float x, float y, float z) => y - dipEast * x - dipNorth * z - page.swell * Noise(x / SwellWide, z / SwellWide, SwellSalt + 16 * seed);
 
+    internal float Thick(int k) => Edge(k + 1) - Edge(k);
+
     float Edge(int k)
     {
         if (page.masses is not { Faced: true }) return (k + page.uneven * (Low(Hash(k, seed, EdgeSalt)) - 0.5f)) * thick;

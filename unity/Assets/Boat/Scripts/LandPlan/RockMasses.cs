@@ -228,7 +228,9 @@ public sealed class SplitRock
         return kept.over.at.y * page.tall;
     }
 
-    public float Over(in RockSplit of) => page.upright * (of.split ? Mathf.Max(0f, of.lesser.at.y + 0.5f) * (page.bedded ? of.bed.thick : Lesser.y) : Mathf.Max(0f, of.great.at.y + 0.5f) * page.tall);
+    public float Over(in RockSplit of) => page.upright * (page.Faced ? ToTheLedge(of.bed) : of.split ? Mathf.Max(0f, of.lesser.at.y + 0.5f) * (page.bedded ? of.bed.thick : Lesser.y) : Mathf.Max(0f, of.great.at.y + 0.5f) * page.tall);
+
+    float ToTheLedge(in LayerHere bed) => bed.thick - bed.up + ((bed.layer & 1) == 0 ? layers.Thick(bed.layer + 1) : 0f);
 
     static float Face(in MassHere mass, Vector3 size) => Mathf.Max(0f, mass.back - mass.aside * mass.at.x * size.x - mass.across * mass.at.z * size.z - mass.tips * mass.at.y * size.y);
 
@@ -243,7 +245,7 @@ public sealed class SplitRock
         return page.eaten * gives * (0.35f + 0.65f * scooped + HollowDeeper * hollow * scooped);
     }
 
-    const float OpenWide = 31f, OpenFrom = -0.12f, OpenSteep = 2.6f, VaultTall = 2.6f, BrowTall = 2.2f, BrowEaten = 0.9f, BellyWide = 23f;
+    const float OpenWide = 31f, OpenFrom = -0.12f, OpenSteep = 2.6f, VaultTall = 2.6f, BrowTall = 2.2f, BrowEaten = 0.9f, BellyWide = 23f, RoofTall = 2.1f, RoofEased = 0.25f, JoinsOver = 1.3f;
 
     float HollowOpen(int pair, float u, float v) => Mathf.Clamp01((StoneLayers.Noise(u / OpenWide + 5.3f * (pair & 63), v / OpenWide, StoneLayers.ProudSalt) - OpenFrom) * OpenSteep);
 
@@ -251,8 +253,9 @@ public sealed class SplitRock
 
     float Hollowed(in LayerHere bed, float u, float v)
     {
-        float up = bed.up / bed.thick, below = Belly(bed.layer - 1, u, v);
-        return below + (Belly(bed.layer + 1, u, v) - below) * up + BrowEaten * (1f - up) + page.hollow * HollowOpen(bed.layer >> 1, u, v) * up * (2f - up);
+        float up = bed.up / bed.thick, below = Belly(bed.layer - 1, u, v), roof = Mathf.Max(0f, 1f - (bed.thick - bed.up) / RoofTall);
+        float eaten = page.hollow * up * (2f - up) - (page.hollow - page.vault) * roof * roof * (1f + RoofEased) / (roof + RoofEased);
+        return below + (Belly(bed.layer + 1, u, v) - below) * up + BrowEaten * (1f - up) + HollowOpen(bed.layer >> 1, u, v) * eaten;
     }
 
     float Faced(in LayerHere bed, float u, float v)
@@ -279,7 +282,7 @@ public sealed class SplitRock
     public float StandsBack(in RockSplit of)
     {
         float u = of.frame.x, v = of.frame.z, back = of.great.nose + Face(of.great, Great);
-        if (of.split) back += Face(of.lesser, Lesser);
+        if (of.split) back += Face(of.lesser, Lesser) * (page.Faced ? Mathf.Clamp01(Mathf.Min(of.bed.up, of.bed.thick - of.bed.up) / JoinsOver) : 1f);
         if (page.bedded && of.bed.soft > 0f)
         {
             float under = Mathf.Clamp01(1.4f - of.bed.up / of.bed.soft);
@@ -307,6 +310,8 @@ public sealed class SplitRock
     }
 
     public bool Rounded => page.round > 0f;
+
+    public bool OneFace(in RockSplit a, in RockSplit b) => page.Faced && a.great.Same(b.great) && a.bed.layer != b.bed.layer && (Mathf.Min(a.bed.layer, b.bed.layer) & 1) == 0;
 
     public RockSplit Moved(RockSplit of, float dx, float dy, float dz)
     {
