@@ -7,7 +7,7 @@
 
 static const float RockEdgeReach = 0.5;
 
-struct RockSeen
+struct LooseRock
 {
     half3 color;
     float3 n;
@@ -102,9 +102,9 @@ float RockCracked(float3 p, float3 n, float3 across, float apart, float own, flo
     return left > 0.0 ? (1.0 - smoothstep(wide * 0.5, wide + pixel, off)) * min(1.0, wide * 1.6 / (wide * 0.6 + pixel)) : 0.0;
 }
 
-RockSeen RockClose(half3 rock, float3 p, float3 n, float3 faceN, float4 crust, float2 knows, float dry, half3 ground, float seaAbove, float pixel)
+LooseRock RockClose(half3 rock, float3 p, float3 n, float3 faceN, float4 crust, float2 knows, float dry, half3 ground, float seaAbove, float pixel)
 {
-    RockSeen r;
+    LooseRock r;
     float shape = floor(crust.z - 1.0), own = frac(crust.z), far = knows.y * RockEdgeReach;
     RockGrit g = RockGritAt(p, pixel);
     float soft = shape < 0.5 ? 1.0 : shape < 1.5 ? 0.3 : 0.16;

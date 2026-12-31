@@ -649,7 +649,7 @@ Shader "Boat/Land"
                 {
                     half3 beneath = lerp(_Sand.rgb, lerp(min(_Earth.rgb, _Worn.rgb), lerp(_Grass.rgb, _Dry.rgb, 0.4), 0.45) * 0.62, smoothstep(1.7, 2.6, p.y));
                     float rockPixel = max(length(ddx(input.fromEye)), length(ddy(input.fromEye))) * 0.7;
-                    RockSeen rockHere = RockClose(lerp(_Rock.rgb, input.made.rgb, saturate(input.made.a)), float3(qm.x, p.y, qm.y), n, faceN, input.lichen, rockKnows, input.color.a, beneath, overSea, rockPixel);
+                    LooseRock rockHere = RockClose(lerp(_Rock.rgb, input.made.rgb, saturate(input.made.a)), float3(qm.x, p.y, qm.y), n, faceN, input.lichen, rockKnows, input.color.a, beneath, overSea, rockPixel);
                     color = rockHere.color;
                     n = rockHere.n;
                     rockWet = rockHere.wet;
