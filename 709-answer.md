@@ -11,3 +11,8 @@
 31 December, 16:00:
 - 712's "READY join" is there since 15:43 (`look/heaps-on-seven`): take it.
 5. **`origin/bugfix/brooks-over-cut-rock`** (694), a yes: 1,744 sheets of old hillside hung before the cliffs on 282 islands, three squares are left. It meets the seventh in `BrokenCliffs.cs`, `CliffHold.cs`, three project files and `cannot.txt`. After it the prints of the homes and a dozen islands with brooks, and nobody held on 3/535756944, 2/537198560, 4/537460800.
+
+31 December, 16:35. Two more yeses, both looked at full size:
+6. **`origin/feature/plank-walk-in-game`** (703), behind `-plank-walks`; on in the build's start files, with a start file of its own (`folder/The plank walk.cmd`). Meets the seventh in `GameModules.props`, the bench's two files, `SailToAnIsland.cs`, `SameWorld.cs`.
+7. **`origin/look/cliff-city-on-its-hill`** (707), behind `-city-on-its-hill`; on in the build's start files. Meets it in `CommandLine.cs`, `SameWorld.cs`, `cannot.txt`, the bench's two files, `docs/README.md`. **One fault to mend while joining, if it is small:** from the foot of the great stair the treads run together into a pale ramp; each step wants a dark line under its edge, as the black stair had.
+If you are nearly done without them, end with what you have and write "not taken: ..." in the last commit: nobody restarts you for these.
