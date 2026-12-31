@@ -546,6 +546,7 @@ Faces/SungHere.cs
 Faces/TownHeard.cs
 Faces/WaterFaces.cs
 Faces/WhaleHeard.cs
+Far/FarCoarse.cs
 Far/FarGrown.cs
 Far/FarKeys.cs
 Far/FarRockFiner.cs

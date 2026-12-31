@@ -23,6 +23,8 @@ public class FarShapes : MonoBehaviour
         public Mesh mesh;
         public float highest;
         public FarSight smoke, birds;
+        public FarCoarse.Part[] parts;
+        public int part;
         public int drawnAt = -1;
         public float grown = 1f, changesFor, lingers;
         public bool mayBeSeen, bare;
@@ -287,14 +289,20 @@ public class FarShapes : MonoBehaviour
                 rp.matProps = f.left;
             }
             f.mayBeSeen = FarGrown.MaySee(cam.transform.forward, at - cam.transform.position, f.plan.half, cam.fieldOfView, cam.aspect);
-            DrawsTold.Tell("far islands", rp, f.mesh, 0, 1);
-            Graphics.RenderMesh(rp, f.mesh, 0, Matrix4x4.Translate(at));
+            DrawPart(f, rp, at, handing ? 0f : away - f.plan.half, cam);
             f.drawnAt = round;
             Drawn++;
             if (b != null) DrawBeside(b, at, away, handing && held <= 0f, Mathf.Max(left, held), cam.transform.position, f.plan.half, Mathf.Max(f.highest, b.highest));
         }
         if (FarSights.SmokeShown) sights.End();
         DrawThings(cam.transform.position, air);
+    }
+
+    static void DrawPart(Far f, RenderParams rp, Vector3 at, float away, Camera cam)
+    {
+        f.part = f.parts == null || f.grown < 1f ? 0 : FarCoarse.At(f.parts, away, FarSkyline.PixelOf(cam.fieldOfView, cam.pixelHeight), f.part);
+        DrawsTold.Tell("far islands", rp, f.mesh, f.part, 1);
+        Graphics.RenderMesh(rp, f.mesh, f.part, Matrix4x4.Translate(at));
     }
 
     void DrawThings(Vector3 eye, Air air)
@@ -487,7 +495,7 @@ public class FarShapes : MonoBehaviour
         }
     }
 
-    static Task<ForestFar.Shape> Packed(IslandSeen plan, int seed) => LowWork.First(() => IslandFar.For(plan, seed).Packed());
+    static Task<ForestFar.Shape> Packed(IslandSeen plan, int seed) => LowWork.First(() => FarCoarse.With(IslandFar.For(plan, seed)).Packed());
 
     static Task<ForestFar.Shape> Changing(IslandSeen old, IslandSeen to, int seed, Camera cam)
     {
@@ -498,7 +506,7 @@ public class FarShapes : MonoBehaviour
         {
             var changing = FarGrown.From(IslandFar.For(old, seed), IslandFar.For(to, seed), to.half, IslandFar.DryFrom);
             changing.changesFor = FarGrown.Seconds(FarGrown.Moved(changing, to.half, away, toEye / away, WorldShapes.Now, up, pixel));
-            return changing.Packed();
+            return FarCoarse.With(changing).Packed();
         });
     }
 
@@ -519,8 +527,10 @@ public class FarShapes : MonoBehaviour
         const UnityEngine.Rendering.MeshUpdateFlags quick = UnityEngine.Rendering.MeshUpdateFlags.DontValidateIndices | UnityEngine.Rendering.MeshUpdateFlags.DontNotifyMeshUsers;
         f.mesh.SetIndexBufferParams(s.tris.Length, UnityEngine.Rendering.IndexFormat.UInt32);
         f.mesh.SetIndexBufferData(s.tris, 0, 0, s.tris.Length, quick | UnityEngine.Rendering.MeshUpdateFlags.DontRecalculateBounds);
-        f.mesh.subMeshCount = 1;
-        f.mesh.SetSubMesh(0, new UnityEngine.Rendering.SubMeshDescriptor(0, s.tris.Length, MeshTopology.Triangles), quick);
+        f.parts = s.parts;
+        f.part = 0;
+        f.mesh.subMeshCount = s.parts?.Length ?? 1;
+        for (int k = 0; k < f.mesh.subMeshCount; k++) f.mesh.SetSubMesh(k, new UnityEngine.Rendering.SubMeshDescriptor(s.parts?[k].first ?? 0, s.parts?[k].count ?? s.tris.Length, MeshTopology.Triangles), quick);
         f.mesh.UploadMeshData(true);
         f.highest = s.highest;
         f.smoke = s.smoke;

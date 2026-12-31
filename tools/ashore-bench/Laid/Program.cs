@@ -61,6 +61,7 @@ public static class Program
         }
         if (args[0] == "palm-shade") return PalmShade.Said(1, float.Parse(args[1], Inv));
         if (args[0] == "castle-around") return CastleAround.Said(args[1]);
+        if (args[0] == "eight") return Where.Eight(args);
         if (args[0] == "castle-held") return CastleHeld.Said();
         if (args[0] == "castle-counted") return CastleCounted.Said(args.Length > 1 ? args[1] : "market,hall,bay");
         if (args[0] == "where-beach")
