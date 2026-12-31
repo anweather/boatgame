@@ -45,6 +45,10 @@ async function towns([ann, ben]) {
     for (const p of [ann, ben]) await until(p, (key) => window.walk.key === key, key, 20000);
     await wait(1500);
     await evening(`before ${name} both have it`, ann, ben);
+    for (const p of [ann, ben]) await p.evaluate((key) => {
+      const { voyage: v, state } = window.walk, [x, z] = v.frame.here(...v.headOf(key)), at = v.feet();
+      Object.assign(state, { yaw: Math.atan2(x - at[0], z - at[2]) + 0.45, pitch: 0.03 });
+    }, key);
     await Promise.all([ann, ben].map((p) => shot(p, join(folder, `evening-${key}-${p.name}.png`))));
   }
 }
