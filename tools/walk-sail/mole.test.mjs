@@ -93,7 +93,7 @@ test('a raft that misses the mole is stopped by the quay and the beach, though h
 });
 
 test('whoever is led between the quay and the raft goes by way of the mole, and not over the edge', { skip }, async () => {
-  const { by } = await import('./out/cone.js'), leads = (at, to) => {
+  const { berthed, by } = await import('./out/cone.js'), leads = (at, to) => {
     const way = [at];
     for (let i = 0; i < 400 && Math.hypot(at[0] - to[0], at[1] - to[1]) > 1.5; i++) {
       const [x, z] = by(at, to), l = Math.hypot(x - at[0], z - at[1]) || 1;
@@ -101,6 +101,7 @@ test('whoever is led between the quay and the raft goes by way of the mole, and 
     }
     return way;
   };
+  for (const [at, lies] of [[[450, 254], true], [[442, 270], true], [[485, 295], true], [[450, 240], false], [[480, 262], false]]) assert.equal(berthed(at), lies, `${at}`);
   for (const [from, to] of [[[459, 303], [450, 253]], [[437, 318], [447, 254]], [[450, 262], [456.4, 303.6]], [[452, 284], [443.3, 304.6]], [[448, 270], [450, 253]]]) {
     const way = leads(from, to), end = way.at(-1);
     assert.ok(Math.hypot(end[0] - to[0], end[1] - to[1]) <= 1.5, `${from} to ${to} ends at ${end}`);

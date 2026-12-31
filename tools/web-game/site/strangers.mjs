@@ -187,9 +187,9 @@ class Phone {
         v.worker.postMessage({ puts: [...h.map((x, i) => x + (m[i] - x) * 0.985), 160] });
         body.set(first ? 449 : 451, undefined, first ? 272 : 273);
         v.leaves([...body.at]);
-        v.moors();
         Object.assign(state, { high: body.at[1], yaw: 0, pitch: 0.03, climb: null });
       }, first);
+      if (args.includes('--ashore')) await steps(6), await this.page.evaluate(() => window.walk.voyage.moors());
       this.stood = true;
       return void (await this.step(true));
     }

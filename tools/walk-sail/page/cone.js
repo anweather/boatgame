@@ -10,11 +10,13 @@ import { Vaults } from './vaultlamps.js';
 import { Who } from './friends.js';
 
 export const Walls = [[446.6, 258, 453.4, 302], [400, 300.4, 500, 306]], Pipes = [456.4, 303.6], Mouth = [457.7, 305.1], Line = [[440.6, 305.4], [446, 305.4]], Heap = [452.5, 284], Stand = [447.6, 266], Most = 10;
-const Pipe = 1, Glass = 2, Lamp = 3, Stone = 4, Hook = [443.3, 304.6], Fountain = [[444.9, 321.2], [445.2, 317.6]], Shows = 46, Near = 13, Walks = 28, Cheers = 7, Pumped = 9, Aboard = 4.6, Stones = 6, Follows = 3.2, Leaves = 5, Turns = [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6, 2.2, -2.2, 3.1], Lasts = 150, Seen = 80, Loads = 120, Root = 300.5;
+const Pipe = 1, Glass = 2, Lamp = 3, Stone = 4, Hook = [443.3, 304.6], Fountain = [[444.9, 321.2], [445.2, 317.6]], Shows = 46, Near = 13, Walks = 28, Cheers = 7, Pumped = 9, Aboard = 4.6, Stones = 6, Follows = 3.2, Leaves = 5, Turns = [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6, 2.2, -2.2, 3.1], Lasts = 150, Seen = 80, Lies = 8, Beckons = 24, Shop = 6.5, Root = 300.5;
 const Lava = [0.075, 0.062, 0.058], Pale = [0.4, 0.37, 0.33], Wood = [0.26, 0.16, 0.09], Rope = [0.42, 0.33, 0.2], Iron = [0.1, 0.1, 0.11], Skin = [0.3, 0.17, 0.09], Hot = [1, 0.36, 0.07], Ruby = [0.75, 0.06, 0.03], Pumice = [0.52, 0.49, 0.45], Amber = [2.2, 1.15, 0.38];
 const ClimbsFrom = 1.4, Low = 0.8, MoleHigh = 1.5, Round = 1.7, ClimbsFor = 0.9;
 const Still = { axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const xy = ([x, z]) => ({ x, y: z }), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), colour = (c) => c.map((x) => (x / 255) ** 2.2), mixed = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+
+export const berthed = ([x, z]) => Walls.some(([x0, z0, x1, z1]) => Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(z0 - z, 0, z - z1)) < Lies);
 
 export function by([x, z], to) {
   const [ashore, there] = [z > Root, to[1] > Root];
@@ -174,12 +176,12 @@ export class Furnace extends LongMast {
 
   get rafts() {
     const { voyage: v } = this, at = v.pose && [v.pose.at[0], v.pose.at[2]];
-    return v.touched && at && !this.red.has(v.raft) ? at : null;
+    return v.touched && at && berthed(at) && !this.red.has(v.raft) ? at : null;
   }
 
   get also() {
     const { voyage: v } = this, at = this.has === Glass && !v.on && v.touched && v.pose && !v.bare && !v.ways.full(v.raft) ? [v.pose.at[0], v.pose.at[2]] : null;
-    return at && far(this.at, at) < Loads ? { at, does: 'boards', mark: 'boards', up: 1.8 } : null;
+    return at && berthed(at) ? { at, does: 'boards', mark: 'boards', up: 1.8 } : null;
   }
 
   get wants() {
@@ -220,7 +222,7 @@ export class Furnace extends LongMast {
     }
     const { at, does, mark, up } = wants, near = this.near(wants), p = does === 'throws' ? [innerWidth / 2, innerHeight * 0.62] : v.shownAt([at[0], this.high(...at) + up, at[1]]), side = this.turnsRight(at) ? innerWidth - 46 : 46;
     const seen = p[0] < 1e8 && p[0] > 0 && p[0] < innerWidth && p[1] > -60;
-    if (!seen && !near && !this.has) {
+    if (!seen && !near && !this.has && !(does === 'takesPipe' && !this.tried.has(does) && !this.hung.length && wants.far < Beckons)) {
       if (this.showing) this.ring.on(null);
       this.showing = false;
       return;
@@ -244,6 +246,11 @@ export class Furnace extends LongMast {
     if (near) return this[wants.does]?.() ?? false;
     Object.assign(this, { walking: Walks, walksFor: wants.does });
     return true;
+  }
+
+  touched() {
+    const shop = Vaults.map((l) => l[4]).find(([x, , z]) => far(this.at, [x, z - 2]) < Shop);
+    if (shop) this.sounds('glass', this.at, 1.2, 'takes');
   }
 
   tapped(x, y) {
