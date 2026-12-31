@@ -206,7 +206,7 @@ Shader "Boat/Sea"
             {
                 float2 c = floor(x), f = x - c;
                 f = f * f * (3.0 - 2.0 * f);
-                return SAMPLE_TEXTURE2D_LOD(_SeaNoise, sampler_SeaDetail, (c + f + 0.5) * (1.0 / GustNoiseCells), 0).r;
+                return SAMPLE_TEXTURE2D_LOD(_SeaNoise, sampler_LinearRepeat, (c + f + 0.5) * (1.0 / GustNoiseCells), 0).r;
             }
 
             float Gust(float2 xz)
