@@ -8,7 +8,7 @@ import { Ring } from './ring.js';
 
 export const Lies = [[1322.4, 854.4], [1326, 851.9]], Built = [1313.4, 882.6], Crutch = [1317, 879.4], Lie = [-0.6, 0.8], Most = 10;
 const Insists = 20, Caught = 4, Budges = 0.7;
-const Past = [1318.4, 869], Round = [1320.9, 876.2], Shows = 95, Wide = 0.05, High = 0.86, Hand = 1.18, Wood = [0.24, 0.15, 0.077], Pole = [0.3, 0.2, 0.11], Rests = 0.7, Walks = 45, Cheers = 7, Returns = 300, xy = ([x, z]) => ({ x, y: z }), flat = ({ x, y }) => [x, y], far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const Past = [1318.4, 869], ByTheRack = [1320.6, 876.8], Shows = 95, Wide = 0.05, High = 0.86, Hand = 1.18, Wood = [0.24, 0.15, 0.077], Pole = [0.3, 0.2, 0.11], Rests = 0.7, Walks = 45, Cheers = 7, Returns = 300, xy = ([x, z]) => ({ x, y: z }), flat = ({ x, y }) => [x, y], far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const Still = { axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 
 export const isMast = (v) => Array.isArray(v) && v.length === 7 && v.every((n) => Number.isInteger(n) && Math.abs(n) < 4e5) && v[0] >= 0 && v[1] >= 0 && v[1] <= 2 && v[2] >= 0;
@@ -110,14 +110,6 @@ export class LongMast {
     this.signs(afoot);
   }
 
-  returns(dt) {
-    const lies = !this.held && !this.mates.length && !this.walking && this.ends.some((e, i) => far(e, Lies[i]) > 0.5);
-    this.left = lies && globalThis.walkSite?.isCommon && this.voyage.key === 'home-village' ? (this.left ?? 0) + dt : 0;
-    if (this.left < Returns) return;
-    Object.assign(this, { ends: Lies.map((e) => [...e]), stamp: this.stamp + 1, left: 0 });
-    this.voyage.told_ = -9;
-  }
-
   caught(dt) {
     const { state } = this.voyage.page, pushes = this.held && !!state.stick;
     if (!pushes || !this.caughtAt || far(this.at, this.caughtAt) > Budges) return void Object.assign(this, { caughtAt: pushes ? this.at : null, caughtFor: 0 });
@@ -125,6 +117,14 @@ export class LongMast {
     if (this.caughtFor < Caught) return;
     Object.assign(this, { caughtAt: null, caughtFor: 0 });
     this.voyage.says('The mast is caught on something. Go round, or <b>let go</b> and take it again.', 6);
+  }
+
+  returns(dt) {
+    const lies = !this.held && !this.mates.length && !this.walking && this.ends.some((e, i) => far(e, Lies[i]) > 0.5);
+    this.left = lies && globalThis.walkSite?.isCommon && this.voyage.key === 'home-village' ? (this.left ?? 0) + dt : 0;
+    if (this.left < Returns) return;
+    Object.assign(this, { ends: Lies.map((e) => [...e]), stamp: this.stamp + 1, left: 0 });
+    this.voyage.told_ = -9;
   }
 
   goes(dt) {
@@ -142,7 +142,7 @@ export class LongMast {
       this.walking = 0;
       return;
     }
-    this.walksRound(dt, free ? this.ends[free.e - 1] : this.at[1] < Past[1] - 1 ? Past : this.at[1] < Round[1] - 0.8 ? Round : Crutch);
+    this.walksRound(dt, free ? this.ends[free.e - 1] : this.at[1] < Past[1] - 1 ? Past : this.at[1] < ByTheRack[1] - 0.6 ? ByTheRack : Crutch);
   }
 
   walksRound(dt, [x, z]) {

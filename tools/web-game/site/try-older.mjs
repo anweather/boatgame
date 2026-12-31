@@ -1,72 +1,86 @@
-// Somebody whose page is still an older version of the game meets somebody on this one, by the same link and on the real room server, as on the evening of a new version: neither hangs or complains, they are on one raft and come home on it with either of them at the oar, the raft stays at the dock, and the new page says plainly how to come together; opened again, the old one is the new one, where it was. Usage: node tools/web-game/site/try-older.mjs <folder> --old <a made site of the older version>
-import { mkdirSync } from 'node:fs';
+// A world kept by an older version of the web game, found again by this one: an unseen browser plays the older version's own page on its own server, closes it; then this version stands at the same address on the same folder, and the same browser opens the plain address, sees its world in the list, goes in and stands where it stood; once more by the world's own link. Usage: node tools/web-game/site/try-older.mjs <folder for pictures> <an older checkout with its site made and npm ci run in its server>
+import { mkdirSync, mkdtempSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { aboard, quiet, lets, stands, steers, there, wait } from './asea.mjs';
-import { browsed, facts, goes, shot, until } from './browsers.mjs';
+import { pathToFileURL } from 'node:url';
+import { aboard, quiet, stands, wait } from './asea.mjs';
+import { goes, shot, until } from './browsers.mjs';
 import { served } from './serve.mjs';
 
-const args = process.argv.slice(2), [folder] = args, b = await browsed({ server: { late: 75, more: 25 } }), old = await served(resolve(args[args.indexOf('--old') + 1]), 0, undefined, b.port, b.road.port), wrong = [], holds = (what, fine, more = '') => {
+const [folder, older] = process.argv.slice(2).map((f) => resolve(f)), { chromium } = createRequire(import.meta.url)('playwright'), kept = mkdtempSync(join(tmpdir(), 'try-older-')), wrong = [], said = [];
+mkdirSync(folder, { recursive: true });
+const holds = (what, fine, more = '') => {
   console.log(`${fine ? 'yes' : 'NO '} older: ${what}${more ? ` (${more})` : ''}`);
   if (!fine) wrong.push(what);
 };
-mkdirSync(folder, { recursive: true });
-const alive = async (p) => {
-  const now = () => p.evaluate(() => window.walk.voyage.clock), was = await now();
-  await wait(1200);
-  return (await now()) - was > 0.4;
-}, sees = (p) => until(p, () => [...window.walk.together.friends.values()].some((f) => f.at && !f.said?.own), null, 9000);
 
-async function sails(by, other, from) {
-  await by.evaluate(() => window.walk.voyage.works || window.walk.voyage.uses(true));
-  await until(other, () => window.walk.voyage.crew.captain && window.walk.voyage.crew.captain !== window.walk.voyage.me, null, 9000);
-  await steers(by, from);
+async function up(root, port) {
+  const from = (f) => import(pathToFileURL(join(root, 'tools/web-game/server', f)).href), [{ RoomServer }, { Worlds }, { remembers }, commons] = await Promise.all([from('room-server.mjs'), from('worlds.mjs'), from('minds.mjs'), from('commons.mjs').catch(() => null)]);
+  const worlds = await new Worlds(kept).begins(), room = new RoomServer({ worlds, remembers, secret: Buffer.alloc(32, 7), ...(commons ? { commons: await new commons.Commons(worlds, { seats: 16 }).begins() } : {}) }), its = await room.opens(0), site = await served(join(root, 'tools/web-game/site/out'), port, undefined, its);
+  return { at: site.at, port: Number(new URL(site.at).port), ends: async () => (await room.closes(), await worlds.ends(), site.close()) };
 }
+
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+await context.addInitScript(() => {
+  const g = WebGL2RenderingContext.prototype;
+  for (const k of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'clear']) {
+    const real = g[k];
+    g[k] = function (...a) {
+      return window.blind ? undefined : real.apply(this, a);
+    };
+  }
+});
+const opens = async (url) => {
+  const p = await context.newPage();
+  p.on('pageerror', (e) => said.push(e.message));
+  await p.goto(url);
+  return p;
+}, state = (p) => p.evaluate(() => ({ code: location.pathname.split('/').at(-1), key: window.walk.key, on: window.walk.voyage.on, body: window.walk.body.at.map((n) => Math.round(n * 10) / 10), who: window.walk.state.who, raft: [window.walk.voyage.row[0], window.walk.voyage.row[2]].map(Math.round), rar: window.walk.voyage.minds?.own.rows.map((r) => r.slice(1, 4).join()) })), same = (a, b) => a.code === b.code && a.key === b.key && !b.on && Math.hypot(a.body[0] - b.body[0], a.body[2] - b.body[2]) < 0.7;
 
 try {
-  const ann = await b.opens('about:blank', { name: 'old', size: [640, 400] });
-  await ann.goto(old.at);
-  await goes(ann);
-  const code = new URL(ann.url()).pathname.slice(1), ben = await b.opens(code, { name: 'new', phone: true });
-  ben.phone = true;
-  await goes(ben, 'Ben');
-  holds('the new page says how to come together', await until(ben, () => document.getElementById('news').classList.contains('on') && /older page/.test(document.getElementById('news').textContent), null, 15000), await ben.evaluate(() => document.getElementById('news').textContent));
-  await shot(ben, join(folder, 'older-says.png'));
-  await Promise.all([ann, ben].map(quiet));
-  await aboard(ann, 0.3);
-  await until(ben, () => window.walk.voyage.touched || window.walk.voyage.fleet.size, null, 8000);
-  await aboard(ben, -0.4);
-  holds('they are on one raft', await until(ann, () => window.walk.voyage.mates().length === 1, null, 8000) && await until(ben, () => window.walk.voyage.mates().length === 1, null, 8000));
-  await sails(ann, ben, 0.02);
-  await there(ann, ben);
-  holds('the old page sails, both come home', (await facts(ann)).key === 'home-village' && (await facts(ben)).key === 'home-village', JSON.stringify([await facts(ann), await facts(ben)].map((f) => [f.key, f.raft, f.mates])));
-  await lets(ann);
-  await sails(ben, ann, 0.01);
-  await wait(2500);
-  holds('the new page sails, and both are still on one raft', await until(ann, () => window.walk.voyage.mates().length === 1 && window.walk.voyage.crew.captain !== window.walk.voyage.me, null, 6000));
-  await lets(ben);
-  await ben.evaluate(() => {
-    const { voyage: v } = window.walk, { dockHead: h, seaWay: s } = v.crossing.home;
-    v.worker.postMessage({ castOff: true, puts: [h[0] + s[0] * 3.4, h[1] + s[1] * 3.4, 81] });
+  let stood = await up(older, 0), p = await opens(stood.at);
+  const { port } = stood;
+  await goes(p, 'Mia');
+  await quiet(p);
+  await aboard(p, 0.3);
+  await p.evaluate(() => {
+    const { voyage: v } = window.walk;
+    v.worker.postMessage({ castOff: true, puts: [v.crossing.home.dockHead[0] + 6, v.crossing.home.dockHead[1] + 6, 40] });
   });
-  await wait(1500);
-  const [x, z] = await ann.evaluate(() => window.walk.voyage.frame.here(...window.walk.voyage.crossing.home.dockHead));
-  await stands(ann, x - 1, z, x - 9, z - 1);
-  await wait(6000);
-  holds('the one with the old page steps off, and the raft stays', await ben.evaluate(() => window.walk.voyage.tied && window.walk.voyage.dockFar < 9), JSON.stringify(await ben.evaluate(() => [window.walk.voyage.tied, Math.round(window.walk.voyage.dockFar)])));
-  await stands(ben, x - 3, z, x - 9, z - 1);
-  holds('ashore they see each other', (await Promise.all([ann, ben].map(sees))).every(Boolean));
-  await shot(ben, join(folder, 'older-ashore.png'));
-  await ann.evaluate(() => window.walk.voyage.minds?.hand && window.walk.voyage.minds.begins('niloth'));
-  await wait(1500);
-  holds('neither page hangs', (await Promise.all([ann, ben].map(alive))).every(Boolean));
-  await ann.goto(b.at + code);
-  await goes(ann);
-  holds('opened again it is the new page, beside the friend', await until(ann, () => window.walk.key === 'home-village', null, 20000) && await sees(ann), JSON.stringify((await facts(ann)).at));
-  holds('and nothing more is said of pages', await until(ben, () => document.getElementById('page-line').textContent === '', null, 12000), await ben.evaluate(() => document.getElementById('page-line').textContent));
+  await until(p, () => window.walk.key === 'home-village' && window.walk.voyage.minds?.hand, null, 40000);
+  await stands(p, 1326, 866, 1322, 854);
+  await p.evaluate(() => window.walk.voyage.minds.adds('rar', 'met'));
+  await wait(9000);
+  const was = await state(p);
+  await p.close();
+  await stood.ends();
+  stood = await up(resolve(import.meta.dirname, '../../..'), port);
+  p = await opens(stood.at);
+  await until(p, () => document.querySelectorAll('#worlds > li').length === 1 && document.getElementById('go').textContent === 'Come in', null, 20000);
+  const seen = await p.evaluate(() => [document.getElementById('first-line').innerText, document.querySelector('#worlds > li')?.innerText ?? '']);
+  await shot(p, join(folder, 'older-first.png'));
+  holds('the world of the older version stands in the list, below the one everybody lands in', /You were in the village/.test(seen[1]), JSON.stringify(seen));
+  await p.click('#worlds > li .opens');
+  await until(p, (c) => location.pathname.endsWith(c), was.code, 15000);
+  if (!(await until(p, () => window.walk?.state?.walking && document.getElementById('first').classList.contains('gone'), null, 12000))) await goes(p);
+  await wait(3000);
+  let now = await state(p);
+  holds('one goes in and stands where one stood', same(was, now), JSON.stringify([was, now]));
+  holds('as the same figure, and Rar remembers', was.who === now.who && now.rar?.includes('rar,met,'), JSON.stringify(now.rar));
+  await shot(p, join(folder, 'older-back.png'));
+  await wait(5000);
+  await p.close();
+  p = await opens(`${stood.at}p/${was.code}`);
+  await goes(p);
+  await wait(3000);
+  now = await state(p);
+  holds('the world\u2019s own link leads into it as before', same(was, now), JSON.stringify(now));
+  await p.close();
+  await stood.ends();
 } catch (e) {
-  holds(`played to its end (${e.message.split('\n')[0]})`, false);
+  holds(`the story to its end: ${e.message.split('\n')[0]}`, false);
 }
-holds('no page complained', !b.said.length, b.said.slice(0, 4).join(' | '));
-await b.close();
-old.close();
+holds('no page complained', !said.length, said.slice(0, 4).join(' | '));
+await browser.close();
 process.exit(wrong.length ? 1 : 0);

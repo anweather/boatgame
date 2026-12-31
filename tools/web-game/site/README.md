@@ -21,7 +21,6 @@ node tools/web-game/site/try-evening.mjs <folder> # an evening stays one for bot
 node tools/web-game/site/try-signs.mjs <folder>  # pointing, how many things stand on the screen, seven screens with a notch and the left hand, words on white and pink (--part points|cries|counts|screens|words)
 node tools/web-game/site/signs.mjs <folder>      # every sign alone, as sheets to ask strangers by (--only points,rests), or all in one picture (--all)
 node tools/web-game/site/try-worlds.mjs <folder> # play, close, the server begun again, back "the next day": ashore, at sea, half lashed, two friends, the list and another phone (--part ashore|sea|lashed|friends|list)
-node tools/web-game/site/try-kept-older.mjs <folder> <an older checkout, its site made>   # a world kept by an older version is found again by this one (40 s)
 node tools/web-game/site/try-common.mjs <folder> # the common world: who is told of whom, a morning and a raft each, a full one and the next, back the next day (--part lands|rafts|full|back|talks|water|beside|calls|waits)
 node tools/web-game/site/crowded.mjs <folder>    # a phone's page among 1 to 50 on one dock: triangles, draws, milliseconds of script
 node tools/web-game/site/try-along.mjs <folder>  # whoever sails along: the bow, the mast and the sail by one touch, the reef and its gap, a gust, how much faster two are, the mast gone (--part bow|reef|gap|gust|sail|mast, and minutes, a picture every 20 s, by its name alone)

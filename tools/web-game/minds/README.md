@@ -12,9 +12,9 @@ What one of the game's own people does next, for the web game (briefs 651, 666 a
 | `moment.js` | what a page may tell, and what is believed of it |
 | `deeds.js` | what can be done now (`dealt`, `mayDo`), and the gate every answer passes |
 | `scripted.js` | the rules: an answer for every moment, with no network |
-| `typed.js`, `typed.json`, `hears.mjs` | what kind of thing somebody typed (a joke, where am I, can you hear me, another tongue...), each with lines of everybody's in `people.json` (`lines.typed`); sixty sentences people type first; and what each gets for an answer: `node tools/web-game/minds/hears.mjs zer` |
 | `hears.js` | a typed sentence taken apart into its thoughts, what kind a clever question is, and a word said in one's own way |
 | `overheard.js` | which talk of two fits what has been done |
+| `typed.js`, `typed.json`, `hears.mjs` | what kind of thing somebody typed (a joke, where am I, can you hear me, another tongue...), each with lines of everybody's in `people.json` (`lines.typed`); sixty sentences people type first; and what each gets for an answer: `node tools/web-game/minds/hears.mjs zer` |
 | `prompt.js` | the words put to a mind, and the shape of its answer |
 | `../site/page/hold.js` | the cord, the pole and the glass-blower's fire: tried alone, held by two, the mark after |
 | `../site/page/overhears.js` | lets the two of a talk walk together and speak |

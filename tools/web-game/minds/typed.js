@@ -79,7 +79,6 @@ export const isNoise = (text) => {
   return !words.length ? !/\p{L}/u.test(text) : words.every((w) => !Sure.test(w) && (/(.)\1{3,}/.test(w) || (w.length > 2 && !/[aeiouy]/.test(w)) || /[^aeiouy']{6,}|asdf|sdfg|dfgh|qwer|wert|zxcv|hjkl/.test(w)));
 };
 
-export const partsOf = (text) => text.split(/(?<=[.?!])\s+/).filter((p) => /\S/.test(p)).reverse();
 const of = (list, text) => list.find(([, how]) => how.test(text))?.[0] ?? '';
 const Named = /\b(speak|talk|understand|know|say)\b.*\b(english|german|deutsch|french|francais|spanish|espa[nñ]ol|italian|chinese|japanese|russian|language|languages)\b|\b(deutsch|fran[cç]ais|espa[nñ]ol)\b/i;
 export const kindOf = (text) => (ofAnotherTongue(text) || Named.test(text) ? 'tongue' : of(Kinds, text.trim()) || (isNoise(text) ? 'noise' : ''));
