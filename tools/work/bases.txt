@@ -5,7 +5,7 @@
 # "<module> <File.cs> [handed:<field>,...] <reason>" is a file. A new row or a higher limit is the curator's. Where a thing goes instead:
 # docs/work/reviews/base-2026-12-27.md.
 
-base world World/ lines 2500 users 3
+base world World/ lines 2510 users 3
 world AllLooks.cs the looks' list beside the command line: the strength each is drawn at
 world AllNew.cs the new parts' list beside the command line
 world BoatPace.cs a number seven modules reckon with: each kind of boat's fair-weather pace
@@ -32,7 +32,7 @@ world Settings.cs what a player sets
 world Uneven.cs the hash as moments that come unevenly
 world World.cs the world's size and wrap
 
-base faces Faces/ lines 1660 handed
+base faces Faces/ lines 1710 handed
 # answered by life (whether a whale was struck, what sends the birds up)
 faces Frights.cs handed:told what sends an island's birds up, told to them
 faces GreatBacks.cs handed:Struck whether a harpoon struck a whale, asked of life
@@ -47,10 +47,9 @@ faces PictureDrawn.cs handed:Share the share of the screen the picture is drawn 
 # answered by the network (who plays together, and what is told to friends)
 faces HostRules.cs handed:fromHost what the host decides for all
 faces IslandsSent.cs the host's islands packed for a friend
-faces KeptDoors.cs city doors swung while no city is laid here
 faces Peers.cs handed:net,Session the session, and the menu's ways to host and join
 faces PlacesSeen.cs what a place is like, told to the host
-faces Shared.cs handed:session,Doors,AnimalSaid,TalkSaid,AsksTold,TradeAsked,WhaleTurnedTold,WhaleStruckTold,ShoresTold,ShoreDone,ClothAsked,SailAsked,IslandsHere,IslandsFollow,LeapTogether,ChairTold,FarTownsTold,FarTownHeard,ChairAsked,RopeTold,RopeAsked,BasketTold,BasketAsked,Rides the shared world as the game sees it
+faces Shared.cs handed:session,AnimalSaid,TalkSaid,AsksTold,TradeAsked,WhaleTurnedTold,WhaleStruckTold,ShoresTold,ShoreDone,ClothAsked,SailAsked,IslandsHere,IslandsFollow,LeapTogether,ChairTold,FarTownsTold,FarTownHeard,ChairAsked,RopeTold,RopeAsked,BasketTold,BasketAsked,Rides the shared world as the game sees it
 faces SharedRoles.cs who this machine plays as
 # answered by the player (who is here, where they walk, sit and look)
 faces ClimbLine.cs a ladder as a body climbs it: the word LaddersLaid and TownWalk speak in
@@ -66,6 +65,7 @@ faces TownWalk.cs handed:Here,Ground,Ladders,Rests where one walks as in a town
 faces ViewSeats.cs handed:Near the seats at the views
 faces WordsUnder.cs handed:Wanted,frame,Name,Words,Much words said, written under the picture
 # answered by the save (texts kept by whoever has them, written by whoever saves)
+faces BridgesSaid.cs how the castle town's drawbridges stand, as text, for friends and the save
 faces KeepSoon.cs asking the keeper of the game to save soon
 faces KeptText.cs the texts the crew's world is kept in, for the save and for friends
 faces NewHomeKept.cs handed:Lands,Where who lands the new home's people, and where the village is now

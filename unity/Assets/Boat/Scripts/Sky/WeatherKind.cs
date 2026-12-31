@@ -215,6 +215,7 @@ public static class WeatherKinds
 
     public static List<Spell> Spells(WeatherKind kind, int seed, Vector2 place, double fromWorld, double seconds, PaceSettings pace, float hourShift = 0f, double step = 5.0)
     {
+        using var exact = PlansAway.AtOnce();
         var s = new WeatherCells.Systems();
         var found = new List<Spell>();
         float over = kind.Over;
@@ -258,6 +259,7 @@ public static class WeatherKinds
 
     public static double Next(WeatherKind kind, int seed, Vector2 place, double fromWorld, float calmBefore, PaceSettings pace, double lookSeconds, double step = 5.0, float hourShift = 0f)
     {
+        using var exact = PlansAway.AtOnce();
         var s = new WeatherCells.Systems();
         float over = kind.Over;
         double calmSince = fromWorld, before = fromWorld;
@@ -286,6 +288,7 @@ public static class WeatherKinds
 
     public static double[] SignsBefore(WeatherKind kind, int seed, Vector2 place, double arrives, PaceSettings pace, double lookBack = 1800.0, double step = 2.0)
     {
+        using var exact = PlansAway.AtOnce();
         var signs = kind.Signs;
         var onsets = new double[signs.Length];
         for (int k = 0; k < onsets.Length; k++) onsets[k] = double.NaN;

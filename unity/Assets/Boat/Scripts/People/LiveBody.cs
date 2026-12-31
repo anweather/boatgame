@@ -97,6 +97,7 @@ public sealed class LiveBody
             acting.Between(pose, before, Mathf.Clamp01(Mathf.Min(since, GreetSeconds + PersonActing.Eases - since) / PersonActing.Eases));
         }
         way.Lay(pose, n, aside, who.frame, child);
+        if (n.reached > 0f) PersonReach.Lay(pose, Quaternion.Inverse(n.Turned) * (n.reaches - n.at), n.reached);
         bool shows = aside.sign != WaySign.None && WayBody.Sign(aside) > 0f;
         Watches = voice == null && near && t - met < WatchesFor && !n.walks || shows;
         var looks = shows ? aside.looks : Watches && player is { } seen ? seen : n.looks;

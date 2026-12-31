@@ -57,7 +57,7 @@ public sealed class AshoreHeld
 
     float BackIn(float speed, Vector3 to) => Mathf.Max(1f, (new Vector2(to.x, to.z) - at).magnitude / speed);
 
-    float back = 60f;
+    float back = float.PositiveInfinity;
 
     public bool returned;
 

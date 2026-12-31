@@ -1,0 +1,20 @@
+{
+ "brief": 629,
+ "branch": "look/falling-water-second",
+ "ready": true,
+ "page": { "name": "falling-water", "slug": "45d3e1f0-9d96-4772-a74a-d7b86a036450", "url": "https://claude.ai/artifact/9d7VEJCvuiE5p2g1zFanSj", "version": "1798675074-701e", "make": "node tools/falling-water/make.mjs", "says": "Watch three falls and the pools they land in move beside a photograph, and switch between sixteen rounds." },
+ "look": ["1-in-the-games-own-valley.jpg", "2-beside-the-photograph.jpg"],
+ "wrong": [
+  "No frame rate, never opened in Unity; at 5 m the fall takes 23% more sums than round 11, where no more was asked (reads 6% fewer; with its pool the whole is 10% cheaper in sums, 6% more in reads).",
+  "It does not pass for a photograph: strangers gave rounds 14 and 15 3 to 5 of 10; too little fine spray, and close by the white can read as lace. Nobody has judged round 16.",
+  "The great fall's heavy curtain is still a little like cloth, and throws no strands clear of its edge.",
+  "Close to a thin fall's strike the foam is drawn out like a comb.",
+  "Foam is white where the river is brown; loose stones beside a fall are not soaked, only the walls."
+ ],
+ "next": [
+  "On the PC with -river-to-follow -worn-valley -torn-falls: the frame rate 5 m from the falls at 112:158 and 0:-1018.",
+  "If too dear, leave out the second row of ropes from 10 m on.",
+  "Strands of their own off the heavy curtain's edge, and a finer spray."
+ ],
+ "ask": null
+}

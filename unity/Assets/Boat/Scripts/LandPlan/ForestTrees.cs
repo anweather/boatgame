@@ -71,8 +71,6 @@ public static class ForestTrees
         return false;
     }
 
-    public static Kind Habitat(IslandPlan plan, TallLand t, Vector2 xz, float high, bool valley, float roll) => Habitat(plan, t, xz, high, valley, roll, new Tally());
-
     internal static Kind Habitat(IslandPlan plan, TallLand t, Vector2 xz, float high, bool valley, float roll, Tally c)
     {
         Ground(plan, xz, out _, out float ashore, c);

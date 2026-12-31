@@ -51,7 +51,10 @@ public sealed class AboardShown : VillagePeople
 
     protected override IEnumerable<PersonAct> Acts => AboardCost.Acts();
 
-    protected override List<CrowdLevel> LevelsOf(IReadOnlyList<float> far) => AboardCost.Levels(far);
+    protected override List<CrowdLevel> LevelsOf(IReadOnlyList<float> far) => AboardCost.Levels(far, byDistance, whole);
+
+    readonly CrowdLevels byDistance = new();
+    readonly List<int> whole = new();
 
     protected override LiveVillage Living(int seed, PeopleRows people, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky, System.Func<Vector2, string> names, HomeStormDue due)
     {
@@ -97,10 +100,10 @@ public sealed class AboardShown : VillagePeople
             foreach (var c in SongInPlay.Crew()) crew.Add(ship.Local(c.feet));
         for (int i = 0; i < local.Length; i++)
         {
-            var n = alive.Local(i, told, ship, Now.Ground, world, hour, line, evening, out bool onDeck);
+            var n = alive.Local(i, told, ship, Now.Ground, world, hour, out bool onDeck);
             local[i] = !n.seen ? Vector3.down * 1000f : onDeck ? n.at : ship.there ? ship.Local(n.at) : n.at;
         }
-        if (ship.there) alive.MakeRoom(told, ship, crew, local, dt, Carries(told));
+        if (ship.there) alive.MakeRoom(told, crew, local, dt, Carries(told));
         hidden.Clear();
         Sound(told);
         Hear(told);
@@ -142,7 +145,7 @@ public sealed class AboardShown : VillagePeople
         var told = Now.Told;
         for (int i = 0; i < CarryPlan.People; i++)
             if (!hidden.Contains(i) && alive.Lies(i, told, ship, Now.Ground, world, out var thing, out var at, out var turn)) drawn.Lies(thing, at, turn);
-        if (alive.SailSpread(told, ship, world, out var spread, out var lies)) drawn.Lies(PersonThing.SailSpread, spread, lies);
+        if (alive.SailSpread(told, ship, out var spread, out var lies)) drawn.Lies(PersonThing.SailSpread, spread, lies);
     }
 
     void Wades(int person, in LiveNow n)

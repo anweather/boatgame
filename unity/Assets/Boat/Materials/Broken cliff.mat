@@ -31,8 +31,13 @@ Material:
     - _RockBand: {r: 0, g: 1, b: 0, a: 0}
     - _RockBedded: {r: 0, g: 0, b: 0, a: 0}
     - _RockDark: {r: 0.07, g: 0.061, b: 0.052, a: 1}
+    - _RockFlowsHigh: {r: 0, g: 0, b: 0, a: 0}
+    - _RockFlowsLow: {r: 0, g: 0, b: 0, a: 0}
+    - _RockFlowsWay: {r: 0, g: 0, b: 0, a: 0}
+    - _RockFlowsWorn: {r: 0, g: 0, b: 0, a: 0}
     - _RockFresh: {r: 0.4, g: 0.352, b: 0.285, a: 1}
     - _RockLaid: {r: 0, g: 0, b: 0, a: 0}
+    - _RockLawn: {r: 0, g: 0, b: 0, a: 0}
     - _RockLined: {r: 0, g: 0, b: 0, a: 0}
     - _RockOld: {r: 0.215, g: 0.18, b: 0.14, a: 1}
     - _RockParted: {r: 0, g: 0, b: 0, a: 0}

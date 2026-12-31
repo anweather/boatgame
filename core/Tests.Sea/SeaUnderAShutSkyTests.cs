@@ -56,8 +56,8 @@ public class SeaUnderAShutSkyTests
     [Test]
     public void TheWatersOwnColourFallsWithTheLightThatEntersIt()
     {
-        Assert.That(Shader(), Does.Contain("closed = BlueSlate * light * seen;"));
-        Assert.That(Shader(), Does.Contain("lerp(lerp(BlueSeen(low), open, BlueUp), closed, BlueShut)"));
+        Assert.That(Shader(), Does.Contain("open = lerp(open, BlueSlate * light * seen, BlueShut);"));
+        Assert.That(Shader(), Does.Contain("open = lerp(BlueLowWater(into, sunward), open, BlueUp);"));
         double Own(double share, int c) => Slate[c] * grey[c] * share;
         for (int c = 0; c < 3; c++) Assert.That(Own(0.5, c), Is.EqualTo(Own(1.0, c) * 0.5).Within(1e-9));
     }
@@ -75,8 +75,8 @@ public class SeaUnderAShutSkyTests
     public void TheGreyOverItLiesOnItAsGreyBeforeAnyTint()
     {
         string shader = Shader();
-        Assert.That(shader, Does.Contain("lerp(lerp(low, day, BlueUp), grey, BlueShut);"));
-        Assert.That(shader.IndexOf("half3 grey = sky;", StringComparison.Ordinal), Is.LessThan(shader.IndexOf("level * BlueRose", StringComparison.Ordinal)).And.GreaterThan(0));
-        Assert.That(Shader("Sea.shader"), Does.Contain("BlueShut = BlueShutUnder(SampleSH(half3(0, 1, 0)), light.direction.y);"));
+        string mirrored = shader[shader.IndexOf("half3 BlueSky(", StringComparison.Ordinal)..shader.IndexOf("float BlueStarry()", StringComparison.Ordinal)];
+        Assert.That(mirrored, Does.Contain("[branch] if (BlueShut >= 1.0) return sky;").And.Contain("return lerp(open, sky, BlueShut);").And.Not.Contain(" sky ="));
+        Assert.That(Shader("Sea.shader"), Does.Contain("BlueShutUnder(SampleSH(half3(0, 1, 0)), toSun.y)").And.Contain("BlueShut = StormRaised(input.atTheEye.w,"));
     }
 }

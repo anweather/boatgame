@@ -33,6 +33,13 @@ public sealed class SpokenBook
 
     public void Undo(string deed) => deeds.Remove(deed);
 
+    public bool TalkedWithAnyGrownOf(Folk folk, string[] keys)
+    {
+        for (int i = 0; i < keys.Length; i++)
+            if (folk.people[i].age != AgeBand.Child && DaysTalked(keys[i]) > 0) return true;
+        return false;
+    }
+
     public int DaysTalked(string person) => talked.TryGetValue(person, out var t) ? t.days : 0;
 
     public void Talked(string person, int evening)

@@ -6,10 +6,15 @@ public sealed class CliffsAsked
 {
     public string rock;
     public LayerPage page;
+    public RockAslant aslant;
     public bool wet;
     public int seed;
     public List<KeptRound> kept;
     public Color cliff, turf;
+    public float lee;
+    public Vector4[] choked;
+    public string workedFile;
+    public System.Func<Vector2, bool> leaves, closes;
 }
 
 public static class CliffsHanded

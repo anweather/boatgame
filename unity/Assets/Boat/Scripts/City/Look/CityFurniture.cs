@@ -116,6 +116,7 @@ public sealed class CityFurniture
     }
 
     const float Draught = 0.12f;
+    public List<Vector3> flames;
     float deck, sea;
     public int underSea, outOfReach;
 
@@ -128,6 +129,8 @@ public sealed class CityFurniture
         var ways = new CityWaysClear(plan, laidDoors);
         var city = KitBuildings.City(CityThemes.KitOf(plan.theme).id);
         if (squares != null) LampsOf(squares, ground);
+        if (flames != null)
+            foreach (var f in flames) placed.Add(new Placed(LampPost, null, new Vector2(f.x, f.z), Vector2.up, Vector3.up * (f.y - ground(new Vector2(f.x, f.z)))));
         bool followed = city != null && city.following.Count > 0 && KitBuildings.Grained(city.id);
         foreach (var asked in Asked(plan))
         {
@@ -142,7 +145,7 @@ public sealed class CityFurniture
                 continue;
             }
             var p = asked;
-            if (!Spotted(ref p, plan, ways, kept)) continue;
+            if (!Spotted(ref p, ways, kept)) continue;
             bool onThePier = p.kind is "bollard" or LampPost && OnTheQuay(plan, p.at);
             float y = onThePier ? Mathf.Max(ground(p.at), deck) : ground(p.at);
             if (p.kind == "bollard" && !BollardServes(y)) continue;
@@ -240,7 +243,7 @@ public sealed class CityFurniture
         return all;
     }
 
-    bool Spotted(ref Placed p, CityPlan plan, CityWaysClear ways, IEnumerable<(Vector2 mid, Vector2 front, float wide, float deep)> kept)
+    bool Spotted(ref Placed p, CityWaysClear ways, IEnumerable<(Vector2 mid, Vector2 front, float wide, float deep)> kept)
     {
         if (kept != null && p.kind == "well-head" && CityBlocks.InKept(kept, p.at))
             foreach (var k in kept)

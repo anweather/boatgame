@@ -9,7 +9,7 @@ public sealed class WalkingHerd : AshoreHerd
     readonly float follows, grazes, every;
     public Vector2 nest;
     public bool nests;
-    public int eggs;
+    public int eggs, laid;
     public float quickest;
     public int roped = -1;
 
@@ -87,7 +87,7 @@ public sealed class WalkingHerd : AshoreHerd
         if (g.Best(803 + salt, trail.At(l * 0.4f), 3f, 14f, p => g.Stands(p, 0.7f, 0.35f) && !g.Sand(p) ? 1f + g.Clear(p) * -0.1f + Seeded.Unit(g.seed, (int)(p.x * 10f), (int)(p.y * 10f)) : 0f, out h.nest))
         {
             h.nests = true;
-            h.eggs = 3 + (int)(h.U(0, 3) * 2.99f);
+            h.eggs = h.laid = 3 + (int)(h.U(0, 3) * 2.99f);
         }
         return h;
     }

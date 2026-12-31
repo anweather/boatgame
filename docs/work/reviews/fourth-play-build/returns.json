@@ -1,0 +1,29 @@
+{
+ "brief": 613,
+ "branch": "stack/play-full-speed-4",
+ "ready": true,
+ "page": null,
+ "look": [
+  "docs/work/reviews/fourth-play-build/the-valley.jpg",
+  "docs/work/reviews/fourth-play-build/home.jpg",
+  "docs/work/reviews/fourth-play-build/grass-by-a-stream.jpg"
+ ],
+ "wrong": [
+  "Nobody has walked the joined build and no frame was timed: the PC only compiled its shaders; no two machines tried it",
+  "The islands' and the island maker's tests were not run whole on the last code: the worker's memory ran out. Each piece's own tests were",
+  "The stops of up to three seconds stay until the PC has recorded its shaders from this branch, about three hours",
+  "Rock still holds a player in 20 of 36 places asked, the largest 13 m2 by a city of world 4 and 12 m2 under one castle tower; home one spot of 0.4 m2",
+  "Behind the Valley Island's falls the river's gravel stands upright where rock should be, and a grey patch of mist hangs before one stone",
+  "From the mast and from a hill the sea reads its pictures twice as often, for 43 to 46% fewer sums: only the PC can weigh it",
+  "The ground close by is the dearest thing at home now, about 3,270 sums for each dot of the picture; whether home reaches 120 is open",
+  "The bell moves a raft to the berth in one moment, and a friend beside it sees it vanish",
+  "618, the rock without columns on every island, is left out: its join was not clean"
+ ],
+ "next": [
+  "The PC: 18 GB free and nothing beside it, lay the scene, node tools/make/build.mjs --mountain --played, folder/ beside Boat.exe, the three cities' files made anew, then the README's ten minutes",
+  "The PC times each speed piece by itself: node tools/measure/land/speed-pieces.mjs, the whole line is in the README",
+  "The user and a friend play it and answer the six questions in read me.txt",
+  "The ground close by at home; rock behind the valley's falls; 618 joined with time; 630; then the whole of develop"
+ ],
+ "ask": null
+}

@@ -64,8 +64,8 @@ public sealed class HurryDangers
             if (World.Distance(place, w.centre) <= Whirlpool.Reach) return Hurry.Why.Whirlpool;
         foreach (var d in Passing)
         {
-            bool ice = d.kind == SeaDangers.Kind.Ice;
-            if (World.Distance(place, d.at) <= d.reach + (ice ? IceMargin : 0f)) return ice ? Hurry.Why.Ice : Hurry.Why.Rogue;
+            if (World.Distance(place, d.at) > d.reach + (d.kind == SeaDangers.Kind.Ice ? IceMargin : 0f)) continue;
+            return d.kind switch { SeaDangers.Kind.Ice => Hurry.Why.Ice, SeaDangers.Kind.Rock => Hurry.Why.Land, _ => Hurry.Why.Rogue };
         }
         return Hurry.Why.None;
     }

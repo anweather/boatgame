@@ -183,7 +183,7 @@ public class BuildingKit : MonoBehaviour
 
     public const string Thatched = "Thatch";
 
-    public static Transform Pitch(Transform parent, Vector3 at, Vector3 size, Quaternion turn, bool round, KitTheme theme = KitTheme.Home)
+    public static Transform Pitch(Transform parent, Vector3 at, Vector3 size, Quaternion turn, bool round)
     {
         var go = new GameObject(Thatched);
         go.transform.SetParent(parent, false);

@@ -1,4 +1,4 @@
-// Many still pieces of one material drawn as a few things (#1647): the pieces that stand in one wide square of an island share one list of corners, and the square's list of triangles is written again only when one of its pieces comes, goes or is hidden, so what is not to be seen costs neither a draw nor a triangle. Which shape of a thing is shown is its owner's to say. Plain sums; the meshes are JoinedDrawn's.
+// Many still pieces of one material drawn as a few things (#1647): the pieces that stand in one wide square of an island share one list of corners, and the square's list of triangles is written again only when one of its pieces comes, goes or is hidden, so what is not to be seen costs neither a draw nor a triangle. Which shape of a thing is shown is its owner's to say, and which of its triangles (Keep). Plain sums; the meshes are JoinedDrawn's.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -24,6 +24,8 @@ public sealed class JoinedPieces
         public int[] tris;
         public Vector3 lo, hi;
         public bool shown;
+        public uint[] only;
+        public int wanted;
     }
 
     public readonly float square;
@@ -54,7 +56,7 @@ public sealed class JoinedPieces
         }
         var group = groups[g];
         int piece = pieces.Count;
-        pieces.Add(new Piece { group = g, first = group.Corners, tris = tris, lo = lo, hi = hi });
+        pieces.Add(new Piece { group = g, first = group.Corners, tris = tris, lo = lo, hi = hi, wanted = tris.Length });
         group.pieces.Add(piece);
         group.Corners += corners;
         group.Most += tris.Length;
@@ -68,7 +70,21 @@ public sealed class JoinedPieces
         p.shown = shown;
         pieces[piece] = p;
         var group = groups[p.group];
-        group.Wanted += shown ? p.tris.Length : -p.tris.Length;
+        group.Wanted += shown ? p.wanted : -p.wanted;
+        group.stale = true;
+    }
+
+    public void Keep(int piece, uint[] only, int triangles)
+    {
+        var p = pieces[piece];
+        if (p.only == only) return;
+        int was = p.wanted;
+        p.only = only;
+        p.wanted = only == null ? p.tris.Length : triangles * 3;
+        pieces[piece] = p;
+        if (!p.shown) return;
+        var group = groups[p.group];
+        group.Wanted += p.wanted - was;
         group.stale = true;
     }
 
@@ -81,10 +97,26 @@ public sealed class JoinedPieces
         foreach (int k in group.pieces)
         {
             var p = pieces[k];
-            if (!p.shown) continue;
-            foreach (int v in p.tris) into[n++] = p.first + v;
+            if (!p.shown || p.wanted == 0) continue;
+            n = p.only == null ? All(p, into, n) : Kept(p, into, n);
             group.lo = Vector3.Min(group.lo, p.lo);
             group.hi = Vector3.Max(group.hi, p.hi);
+        }
+        return n;
+    }
+
+    static int All(in Piece p, int[] into, int n)
+    {
+        foreach (int v in p.tris) into[n++] = p.first + v;
+        return n;
+    }
+
+    static int Kept(in Piece p, int[] into, int n)
+    {
+        for (int t = 0; t < p.tris.Length; t += 3)
+        {
+            if (!SunStretches.Has(p.only, t / 3)) continue;
+            for (int c = 0; c < 3; c++) into[n++] = p.first + p.tris[t + c];
         }
         return n;
     }

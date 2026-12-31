@@ -1,0 +1,21 @@
+{
+ "brief": 559,
+ "branch": "stack/play-full-speed",
+ "ready": true,
+ "page": null,
+ "look": ["docs/work/reviews/next-play-build/README.md", "docs/work/reviews/next-play-build/in-unity.md", "docs/work/reviews/next-play-build/folder/"],
+ "wrong": [
+  "Three bad spots in the great cities' ground: a sunk floor in the cliff city and too many bare steps in the cone city, both of world 1, and one bare step in the salt city of world 8",
+  "Slow places on the PC, where 120 frames is the line: the middle of home's village 55, the castle town's great hall 66, its market 78",
+  "Stops of up to 3 s in the first minutes of files 4 and 6; file 5 is black for two minutes",
+  "At the last crossing of the whole voyage a villager aboard jumps 0.7 m (world 2, a crew alone); from the evening's stack",
+  "Not tried: two copies joined, two people throwing, the sea lion, the great cities' people in their clothes"
+ ],
+ "next": [
+  "The user plays unity/Builds/play-full-speed-1",
+  "The three spots of ground in the great cities",
+  "For the build after this: look/woods-at-dusk, perf/stands-sooner, feature/1794-giant-second but for the headland's face",
+  "stack/clean-modules after this, when it is READY"
+ ],
+ "ask": null
+}

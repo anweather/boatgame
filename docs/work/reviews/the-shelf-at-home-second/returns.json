@@ -1,0 +1,25 @@
+{
+ "brief": 608,
+ "branch": "feature/the-shelf-at-home-second",
+ "ready": true,
+ "page": null,
+ "look": [
+  "3-the-morning-after.jpg",
+  "4-on-the-limb.jpg",
+  "8-the-new-home.jpg"
+ ],
+ "wrong": [
+  "seen in Unity by nobody, and not by two machines; the joining of storm, camp and new home is compiled, only its rules are tested",
+  "while the village is at sea the mat and its things still lie by the old fire",
+  "the things are in their places the second the wall breaks: nobody sees them fly",
+  "-somebody-comes is on its own branch: the rule is ready and tested here, one line there is missing",
+  "the flint's hole reads poorly, the wreck's roof looks a little like planks",
+  "the long voyage test of a crew alone in world 2 fails, word for word as on the first round's branch"
+ ],
+ "next": [
+  "the PC plays the storm, the camp and the new home with -our-shelf, two players (docs/work/in-play-list.md)",
+  "one line in PassengerInPlay when the branches meet: ShelfKept.Now.cameHome",
+  "the white grid, the giant's back, the stilt city, the town in the caps and the city under the sea have nothing of their own to bring home"
+ ],
+ "ask": "After the storm home's people save two or three of your things without a word. Should one of them say so, or is it better found?"
+}

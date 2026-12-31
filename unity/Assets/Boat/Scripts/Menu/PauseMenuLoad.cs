@@ -23,10 +23,11 @@ public partial class PauseMenu
 
     void LoadNow(string name)
     {
-        if (loading || !SavesHere) return;
+        if (loading || !SavesHere || InAFriendsNow) return;
         writing.Finish(WritingWaitedFor);
         var save = KeptSaves.Read(Store, SaveName, Format, name, out string said);
         if (save == null) { Say(said ?? SaveGame.NothingSaved); return; }
+        if (WashUp.Instance != null) WashUp.Instance.BreaksOff();
         Peers.Net.TakeBoatsBack();
         Show(false);
         if (said != null) Say(said);
@@ -34,7 +35,7 @@ public partial class PauseMenu
         friendsWorld = false;
         Debug.Log("SAVE loaded" + (said != null ? ": " + said : ""));
         halfBack = false;
-        StartCoroutine(StepsGuarded.Of(Loading(save), LoadFailed));
+        StartCoroutine(StepsGuarded.Of(Loading(save), LoadFailed, () => InAFriendsNow, LoadGivenUp));
     }
 
     static Boat BoatUnder(SaveGame.CrewPlace at, Boat raft) =>
@@ -51,6 +52,16 @@ public partial class PauseMenu
         notice = SaveGame.CameBackInPart;
         Say(notice);
         Show(true);
+    }
+
+    void LoadGivenUp()
+    {
+        Debug.Log("SAVE no longer loading: in a friend's game by now");
+        if (CitiesInWorld.Instance is { } cities) cities.Waited = false;
+        crewToCome.Expect(null);
+        InAFriendsWorld();
+        if (ArrivingDark > 0f) StartCoroutine(Lifting());
+        LoadDone();
     }
 
     void LoadDone()
@@ -138,10 +149,11 @@ public partial class PauseMenu
         var landing = new List<Vector2> { LeapPlanned.Flat(save.feet) };
         if (save.raftThere) landing.Add(LeapPlanned.Flat(save.raftAt));
         foreach (var c in save.crew) landing.Add(LeapPlanned.Flat(c.aboard ? c.feet : c.standing));
-        float shift = FirstDayWaits.Loaded(Sky.FirstDayWaiting, save.hourShift, save.firstDayWaits);
+        var (shift, behind) = NightWaits.Loaded(NightWaits.Wanted, FirstDayWaits.Loaded(Sky.FirstDayWaiting, save.hourShift, save.firstDayWaits), save.nightWaits);
         yield return LeapPlanned.Until(LeapPlanned.Plan(save.world, landing, new[] { landing[0] }, shift), "loading a save");
         GameClock.MoveWorldTo(save.world);
-        if (theSky.Here) (theSky.InScene.HourShift, theSky.InScene.DayWaits) = (shift, 0f);
+        if (theSky.Here) (theSky.InScene.HourShift, theSky.InScene.DayWaits, theSky.InScene.NightWaits) = (shift, 0f, behind);
+        NightWaits.Kept.Read(NightWaits.Written(behind));
         if (save.ChartKept) CrewChart.Load(save.chart);
         ChancesInPlay.Load(save.chance, GameClock.World);
         ChancesInPlay.Freaks.Load(save.freakWaves);
@@ -155,9 +167,19 @@ public partial class PauseMenu
         KeptText.Ruin.Loaded = save.ruin;
         WingHeld.Loaded = save.wings;
         KeptText.Between.Loaded = save.between;
+        SeaLionKept.Now.loaded = save.seaLion;
+        HensKept.Now.loaded = save.hens;
+        LastBoatKept.Now.loaded = save.lastBoat;
+        PassengersKept.Now.loaded = save.along;
+        Whales.Unstruck();
+        CityDoorsTold.Kept.AnotherWorld();
+        AshoreAnimals.AnotherSave();
+        TrailedLines.AllIn();
+        ShelfKept.Now.loaded = save.wall;
         FairPlace.Opened();
         KeptText.Shores.Loaded = save.shores;
         KeptText.FarTowns.Loaded = save.farTowns;
+        Shared.Bridges.loaded = save.bridges;
         ChafedSheets.Load(save.chafedLines);
         if (!IceBreaks.Read(save.IceKept ? save.ice : "")) Debug.Log("SAVE the broken ice would not read: none kept");
         else if (save.IceKept && save.ice.Length > 0) Debug.Log($"SAVE the broken ice read: {IceBreaks.Bites.Count} bites, {IceBreaks.Shatters.Count} shattered");
@@ -191,7 +213,7 @@ public partial class PauseMenu
         }
         LoadBoats(save);
         BoatRailPeg.Load(save.railPegs);
-        if (LooseThings.Instance != null) LooseThings.Instance.Load(save.loose, save.pulls, raft != null && !raft.Stowed ? raft : null, save.TorchesSaved, save.MouldsSaved, save.TimberSaved, BoatOf, save.PolesSaved);
+        if (LooseThings.Instance != null) LooseThings.Instance.Load(save.loose, save.pulls, raft != null && !raft.Stowed ? raft : null, save.TorchesSaved, save.MouldsSaved, save.TimberSaved, BoatOf, save.PolesSaved, save.LampSaved, save.version < SaveGame.Version);
         yield return null;
 
         var s = Sailor.Mine;
@@ -206,7 +228,7 @@ public partial class PauseMenu
             else
             {
                 s.Strand(save.standing, save.yaw);
-                StartCoroutine(OnceTheLandStands(save.standing, save.yaw));
+                StartCoroutine(OnceTheLandStands(save.standing, save.yaw, save.version < SaveGame.Version));
             }
         }
         crewToCome.Expect(save.crew);

@@ -17,6 +17,10 @@ public sealed class KeptGround
         cells = new byte[wide * deep];
     }
 
+    KeptGround(KeptGround of) => (cell, from, wide, deep, cells) = (of.cell, of.from, of.wide, of.deep, (byte[])of.cells.Clone());
+
+    public KeptGround Again() => new(this);
+
     public void Mark(Vector2 mid, Vector2 front, float across, float along)
     {
         front = front.sqrMagnitude > 1e-6f ? front.normalized : Vector2.up;

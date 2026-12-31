@@ -28,8 +28,6 @@ public sealed class FlotsamFloat
 
     public Vector3 PointAt(int i) => places[i];
 
-    public Vector3 MeanFlow => meanFlow;
-
     public float Step(IBody body, IWaterSurface sea, bool stillOnTheMean, float dt)
     {
         int n = points.Length;

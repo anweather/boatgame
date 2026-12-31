@@ -45,7 +45,7 @@ public sealed class NewHomeAlive : LiveVillage
 
     public VillageRising At(float hour) => VillageRising.At(dawn + SecondsAt(hour), deeds, null, laid.places);
 
-    public NewHomeAlive(NewVillagePlan laid, RisingDeeds deeds, double dawn, Vector2 centre, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, float secondsAnHour, CameAshore came = null, IReadOnlyList<PersonFrame> singers = null, int world = 1, int today = 0)
+    public NewHomeAlive(NewVillagePlan laid, RisingDeeds deeds, double dawn, Vector2 centre, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, float secondsAnHour, CameAshore came = null, IReadOnlyList<PersonFrame> singers = null, int world = 1, int today = 0, ShelfBook shelf = null)
     {
         this.laid = laid;
         this.deeds = deeds;
@@ -73,8 +73,18 @@ public sealed class NewHomeAlive : LiveVillage
         if (came is { Placed: true } && !double.IsInfinity(deeds.FirstLanding)) landfall = new Landfall(plan, laid.camp, came, VillageRising.At(deeds.FirstLanding, deeds, null, laid.places), centre, Way, who => CarryPlan.Guest(who) ? GuestAt(who, false) : FlatOf(Fire(who, false, "hands in the lap").Approach), who => CarryPlan.Guest(who) ? singers?[who - CarryPlan.People] ?? people[HomeCast.Kas].frame : people[who].frame);
         for (int i = 0; i < HomeCast.Count; i++) new Living(this, i, people[i].stays).Live();
         foreach (var (at, mast) in deeds.back) CarryItBack(people, at, mast);
+        TheCrewsWall(people, shelf ?? ShelfKept.Now.book?.Invoke());
         NewHomeApart.Lay(people, SecondsAt(23.999f), p => feet.Free(p - centre), p => plan.Ground(p - centre) + Lifted, Lands);
         life = new VillageLife(NewHomeLaid.Seed * 7919 + 1631, people);
+    }
+
+    void TheCrewsWall(List<LivePerson> people, ShelfBook shelf)
+    {
+        if (shelf == null || double.IsInfinity(deeds.FirstLanding) || ShelfKeeps.OfTheNew(laid) is not { } own) return;
+        double whole = ShelfKeeps.WholeAt(At(23.99f)) - dawn;
+        if (whole > SecondsAt(23f)) return;
+        wallAt = ShelfKeeps.InTheWorld(own, centre);
+        ShelfVisits.Lay(ShelfWays.OfTheNew(plan, centre, Way), wallAt, NewHomeLaid.Seed, people, day, secondsAnHour, shelf, (float)whole);
     }
 
     static readonly int[] bearers = { HomeCast.Moralik, HomeCast.Kas };
@@ -316,7 +326,7 @@ public sealed class NewHomeAlive : LiveVillage
         return l;
     }
 
-    LivePost Lived(int who, int block, VillageRising r, List<LifeNow> now)
+    LivePost Lived(int who, int block, List<LifeNow> now)
     {
         foreach (var n in now)
             if (!n.Whole && n.Thing.person == who && !Child(who) && !Old(who)) return On(NewHomePosts.Making(n.place));
@@ -408,7 +418,7 @@ public sealed class NewHomeAlive : LiveVillage
                 else
                 {
                     HomeHut roof = null;
-                    var post = on == null || Old(who) || Child(who) || !hands.Contains(who) ? v.Lived(who, b, begins, v.life_.Of(begins)) : null;
+                    var post = on == null || Old(who) || Child(who) || !hands.Contains(who) ? v.Lived(who, b, v.life_.Of(begins)) : null;
                     post ??= v.Work(who, begins, through, out roof);
                     if (roof != null) OnTheRoof(roof, post, S(to));
                     else Until(post, S(to + Apart * (who * 7 % HomeCast.Count) / HomeCast.Count));

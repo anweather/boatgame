@@ -255,7 +255,7 @@ public class ValleyChemShown : MonoBehaviour
     static Worked Work(string rules, string isle)
     {
         double began = GameClock.WorkerSeconds;
-        var o = new Worked { ahead = ValleyChemistry.Ahead.Read(rules, isle) };
+        var o = new Worked { ahead = ValleyChemistry.Ahead.Read(rules, isle, stands: IslandWorld.Current.ValleyGround) };
         o.blank = new byte[o.ahead.W * o.ahead.H * ValleyCellLook.Channels];
         o.seconds = GameClock.WorkerSeconds - began;
         return o;

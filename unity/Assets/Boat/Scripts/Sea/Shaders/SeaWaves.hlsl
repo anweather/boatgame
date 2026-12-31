@@ -117,13 +117,23 @@ float4 SeaBedAt(float2 world)
     return SAMPLE_TEXTURE2D_LOD(_SeaBed, sampler_SeaBed, uv, 0);
 }
 
+#ifdef SEA_MET
+static float3 SeaFloorSaid = 0.0;
+#endif
+
 float2 SeaShoreWayAt(float2 world, out float shelter)
 {
     shelter = 1.0;
     if (_SeaBedRect.w < 0.5) return 0.0;
     float2 uv = (world - _SeaBedRect.xy) * _SeaBedRect.z;
     if (any(uv < 0.0) || any(uv > 1.0)) return 0.0;
+    #ifdef SEA_MET
+    float4 with = SAMPLE_TEXTURE2D_LOD(_SeaShoreWay, sampler_SeaBed, uv, 0);
+    SeaFloorSaid = float3(uv, with.w);
+    float3 there = with.xyz;
+    #else
     float3 there = SAMPLE_TEXTURE2D_LOD(_SeaShoreWay, sampler_SeaBed, uv, 0).xyz;
+    #endif
     shelter = there.z;
     float size = sqrt(dot(there.xy, there.xy));
     return size > 1e-6 ? there.xy / size : 0.0;
@@ -324,6 +334,7 @@ void SeaDisplace(float2 x0, float spacing, out float3 offset, out float3 normal,
         float k = A.z;
         float wavelength = 6.2831853 / k;
         float fade = saturate((wavelength / spacing - 2.0) * 0.5);
+        [branch] if (fade <= 0.0) continue;
         float a = A.w * fade * SeaShare(B.w, world, low);
         float q = B.x;
         float f = k * dot(d, x0) - B.y;
@@ -350,9 +361,10 @@ void SeaDisplace(float2 x0, float spacing, out float3 offset, out float3 normal,
     normal = normalize(cross(dz, dx));
 }
 
-float3 SeaLongSlope(float2 x0, float shortest)
+float3 SeaLongSlope(float2 x0, float shortest, out float steepness)
 {
     float3 slopeAndBend = 0;
+    float steep = 0.0;
     float low = SeaLeeWaves(x0 + _SeaOrigin.xy);
     float other = SeaSeamOther(x0 + _SeaOrigin.xy);
     for (int i = 0; i < _SeaWaveCount; i++)
@@ -369,7 +381,9 @@ float3 SeaLongSlope(float2 x0, float shortest)
         }
         slopeAndBend.xy += A.xy * a * A.z * c;
         slopeAndBend.z += a * A.z * A.z;
+        steep += a * A.z * a * A.z;
     }
+    steepness = sqrt(0.5 * steep);
     return slopeAndBend * SeaRough(x0 + _SeaOrigin.xy);
 }
 

@@ -18,7 +18,7 @@ export function weightOf(line, wide) {
   return { sums: width, reads: 0 };
 }
 
-export function counting(text, thrown = false) {
+export function counting(text, { left = false, marked = false } = {}) {
   const lines = text.split('\n'), wide = new Map();
   let most = 0;
   for (const l of lines) {
@@ -53,14 +53,13 @@ export function counting(text, thrown = false) {
     }
     out.push(...block.slice(0, at), ...added);
     for (const l of block.slice(at)) {
-      const gone = thrown && target && /^\s*OpKill\s*$/.test(l);
-      if (!gone && !written(l)) {
+      const leaves = left && target && /^\s*OpKill\s*$/.test(l);
+      if (!written(l) && !leaves) {
         out.push(l);
         continue;
       }
       const a = id(), b = id(), both = id();
-      out.push(`${a} = OpLoad ${float} ${sums}`, `${b} = OpLoad ${float} ${reads}`, `${both} = OpCompositeConstruct ${four} ${a} ${b} ${none} ${one}`, target ? `OpStore ${target} ${both}` : l.replace(/(OpImageWrite %\w+ %\w+) %\w+/, `$1 ${both}`));
-      if (gone) out.push('OpReturn');
+      out.push(`${a} = OpLoad ${float} ${sums}`, `${b} = OpLoad ${float} ${reads}`, `${both} = OpCompositeConstruct ${four} ${a} ${b} ${leaves && marked ? one : none} ${one}`, target ? `OpStore ${target} ${both}` : l.replace(/(OpImageWrite %\w+ %\w+) %\w+/, `$1 ${both}`), ...(leaves ? ['OpReturn'] : []));
     }
     block = null;
   };
@@ -78,10 +77,20 @@ export function counting(text, thrown = false) {
   return [...lines.slice(0, from), ...declared, ...out].join('\n');
 }
 
-export function countedShader(run, t, folder, name, from = `${name}.frag.spv`) {
+export function countedShader(run, t, folder, name, from = `${name}.frag.spv`, how = { left: Boolean(process.env.BENCH_COUNT_THROWN) }) {
   const plain = join(folder, `${name}-counted.txt`), stage = from.split('.').at(-2);
-  writeFileSync(plain, counting(run('spirv-dis', ['--raw-id', join(folder, from)], t.env), Boolean(process.env.BENCH_COUNT_THROWN)).replace(/^\s*OpDemoteToHelperInvocation\w*$/gm, ''));
+  writeFileSync(plain, counting(run('spirv-dis', ['--raw-id', join(folder, from)], t.env), how).replace(/^\s*OpDemoteToHelperInvocation\w*$/gm, ''));
   run('spirv-as', ['--target-env', 'vulkan1.0', plain, '-o', join(folder, `${name}-counted.${stage}.spv`)], t.env);
+}
+
+export function wholeOf(px) {
+  let sums = 0, reads = 0, dots = 0;
+  for (let at = 0; at < px.length; at += 4) {
+    sums += px[at];
+    reads += px[at + 1];
+    if (px[at] > 0) dots++;
+  }
+  return { share: dots / (px.length / 4), sums: sums / (px.length / 4), reads: reads / (px.length / 4) };
 }
 
 const Fewest = 16;
@@ -107,4 +116,42 @@ export function saidOf(px, width, group = 1) {
     }
   const mean = (a) => a.reduce((x, y) => x + y, 0) / Math.max(a.length, 1), sorted = [...sums].sort((a, b) => a - b);
   return { share: (sums.length * group * group) / (width * height), sums: mean(sums), reads: mean(reads), worst: sorted[Math.floor(sorted.length * 0.99)] ?? 0 };
+}
+
+const Bands = [4, 10, 1e9], Tile = [8, 4];
+
+export function talliedOf(layers, width) {
+  const dots = layers[0].counts.length / 4, rows = [], covered = new Uint8Array(dots), all = new Float64Array(dots);
+  for (const { layer, counts, off } of layers) {
+    for (let band = 0; band < Bands.length; band++) rows.push({ layer, band, asked: 0, kept: 0, sums: 0, reads: 0, keptSums: 0, together: 0 });
+    const mine = rows.slice(-Bands.length), most = new Map();
+    for (let i = 0; i < dots; i++) {
+      const sums = counts[i * 4];
+      if (!(sums > 0)) continue;
+      const far = off[i * 4], row = mine[Bands.findIndex((b) => far < b)], times = Math.max(1, Math.round(counts[i * 4 + 2]));
+      covered[i] = 1;
+      all[i] += sums;
+      row.asked++;
+      row.sums += sums;
+      row.reads += counts[i * 4 + 1];
+      if (counts[i * 4 + 2] === 0) {
+        row.kept++;
+        row.keptSums += sums;
+      }
+      const x = i % width, y = (i - x) / width, tile = Math.floor(y / Tile[1]) * width + Math.floor(x / Tile[0]);
+      const was = most.get(tile);
+      if (!was || was.sums < sums / times) most.set(tile, { sums: sums / times, row });
+    }
+    for (const { sums, row } of most.values()) row.together += sums * Tile[0] * Tile[1];
+  }
+  const total = (k) => rows.reduce((a, r) => a + r[k], 0);
+  return { dots, covered: covered.reduce((a, b) => a + b, 0), asked: total('asked'), kept: total('kept'), sums: total('sums'), reads: total('reads'), together: total('together'), rows };
+}
+
+export function tallySaid(eye, t) {
+  const per = (v) => (v / t.dots).toFixed(v / t.dots < 10 ? 2 : 0).padStart(7), names = ['0-4 m', '4-10 m', '10-24 m'];
+  const line = (name, r) => `  ${name.padEnd(12)} asked ${per(r.asked)} kept ${per(r.kept)} sums ${per(r.sums)} reads ${per(r.reads)} by eights ${per(r.together)}`;
+  const joined = (rows) => rows.reduce((a, r) => Object.fromEntries(Object.keys(r).map((k) => [k, (a[k] ?? 0) + r[k]])), {});
+  const layers = [...new Set(t.rows.map((r) => r.layer))];
+  return [`grass at ${eye}, a dot of the whole picture; it lies over ${((100 * t.covered) / t.dots).toFixed(0)}% of it`, line('all', t), ...layers.map((l) => line(`layer ${l}`, joined(t.rows.filter((r) => r.layer === l)))), ...names.map((n, b) => line(n, joined(t.rows.filter((r) => r.band === b))))].join('\n');
 }

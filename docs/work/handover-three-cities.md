@@ -2,6 +2,8 @@
 
 Brought up to date on 25 December, when four finished pieces were joined into it (brief 447), for the PC to walk the cave next. How to walk it: [walk-the-three-cities.md](walk-the-three-cities.md); how a round is made on the PC: [three-cities-seen-on-the-pc.md](three-cities-seen-on-the-pc.md).
 
+**Since 28 December all of it is in develop, `feature/whoever-is-there-decides` too. Where it stands now: [three-cities-on-today](three-cities-on-today/README.md).**
+
 ## Look at these first: a merge touched them
 
 1. **The cave, its people's shade.** In a lane, where no sun comes, nobody has one; in the market at noon everybody in the light has; with a torch in the hand, whoever is near throws one.

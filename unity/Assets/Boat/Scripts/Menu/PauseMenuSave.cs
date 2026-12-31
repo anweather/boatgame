@@ -59,7 +59,7 @@ public partial class PauseMenu
         var raft = Raft();
         var save = new SaveGame
         {
-            game = Application.version, when = Dated(), world = GameClock.World, hourShift = sky != null ? sky.HourShift : 0f, firstDayWaits = sky != null && FirstDayWaits.Waiting(Sky.FirstDayWaiting, sky.HourShift), pace = Pace.Settings.Record, weather = Pace.Settings.Kept(),
+            game = Application.version, when = Dated(), world = GameClock.World, hourShift = sky != null ? sky.HourShift : 0f, nightWaits = sky != null ? NightWaits.Written(sky.NightWaits) : "", firstDayWaits = sky != null && FirstDayWaits.Waiting(Sky.FirstDayWaiting, sky.HourShift), pace = Pace.Settings.Record, weather = Pace.Settings.Kept(),
             castaway = cast != null ? cast.Save() : null,
             chart = chart,
             islandsSeed = GroundHere.Now?.Seed ?? 0,
@@ -78,9 +78,15 @@ public partial class PauseMenu
             ruin = KeptText.Ruin.Saved,
             wings = WingHeld.Saved,
             between = KeptText.Between.Saved,
+            seaLion = SeaLionKept.Now.Saved,
+            hens = HensKept.Now.Saved,
+            wall = ShelfKept.Now.Saved,
+            lastBoat = LastBoatKept.Now.Saved,
+            along = PassengersKept.Now.Saved,
             shores = KeptText.Shores.Saved,
             farTowns = KeptText.FarTowns.Saved,
             railPegs = BoatRailPeg.Saved(),
+            bridges = Shared.Bridges.Saved,
             chafedLines = ChafedSheets.Lines.Saved(),
         };
         if (raft != null) RaftSaved.Into(save, raft);

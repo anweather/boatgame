@@ -21,6 +21,11 @@ public sealed class KeptText
         return loaded != null;
     }
 
+    public static void NothingToLoad()
+    {
+        foreach (var kept in all) kept.Loaded = null;
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     public static void Reset()
     {

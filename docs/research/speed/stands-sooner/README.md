@@ -16,6 +16,8 @@ Seconds until every step is made. A first run and a second differ by up to a ten
 
 **Kept in memory after leaving four islands:** 209 MB, now 57 MB and no more with each island.
 
+**The moor's beach at 72 frames** is a second piece of work, at the foot of this page: it is the grass by one's feet, not the heather, and its dots now ask a third less work. What that gives in frames only the PC can say; I do not expect it to reach 120 by itself.
+
 ## Who waited for whom
 
 One worker made every island, one job at a time, and could not put a job down. What it had made then asked the same few threads for its ground, its cliffs and its plants, first come first served. So an island at hand waited three times over:
@@ -85,6 +87,49 @@ The 18 GB were not seen here. What was found and mended:
 - Each worker thread held on to the rock of the last island it had asked.
 
 While an island is made, 160 to 280 MB are held here, most of it let go at the end; Unity's runtime does not give such memory back to the machine. Meshes and pictures on the card are Unity's and were not looked at: if the PC still climbs, look there first. The new half metre cubes are let go as the rock is done, the settled island as soon as it is whole.
+
+## The moor's beach
+
+The PC's island and as near as can be its eye (`538247296`, two metres in from the landing), beside the pine beach (`537460770`), counted at 1920 x 1080:
+
+| | moor | pines |
+|---|---|---|
+| triangles handed over for the picture | 561k | 716k |
+| and for the sun's shade | 1,101k | 1,061k |
+| draws, all | 245 | 304 |
+| **dots the grass by one's feet covers, its eight layers together** | **6.8 million** | 0.8 million |
+| dots of heather, leaf over leaf | 1.8 million | 0.2 million |
+| dots of trees | - | 3.6 million |
+
+So it is neither triangles nor draws, and **not the heather**: a dot of heather asks at most 900 sums, a dot of grass asked 13,500 over its eight layers. On the pine beach one stands on sand and stones, where no such grass grows; at the moor it fills the lower half of the picture.
+
+**What was dear:** every layer worked out all its noise, and for each blade near a worn path read the path's map and its ragged edge, before it asked whether a blade could be there at all.
+
+**What was changed** (`Grass.shader`, and one line each of `PathKit.hlsl` and `Underfoot.hlsl`): the same questions, the cheap ones first.
+- The height of the tuft is asked before all else: the upper layers are mostly empty and leave at once.
+- A blade that cannot reach the dot is left out before its path is read.
+- The noise of kept ground, burnt ground, trodden ground and the floor under trees is worked out only where it can alter something.
+
+| Over the grass, a dot, eight layers together | before | now |
+|---|---|---|
+| sums | 13,545 | **8,723** |
+| reads of a picture | 30 | 26 |
+| the dearest dot of each 8 by 8 (nearer to how a card works) | 22,361 | 14,519 |
+
+It is counted with no blade hiding a lower layer, so the true work is less, before and after. It counts work, not time.
+
+**The same picture:** 24 views before and after, on the moor, the pines, the jungle and at home, with and without the ground underfoot, and with gravel streams: 20 the same to the last dot, four with 7 to 9 stray dots of 921,600 at blades' edges (rounding; they stay when no blade is left out early). A first try painted black patches at the landing; the pictures caught it, and `GrassLeavesEarlyTests` holds it now.
+
+**If it is not enough:** what is left is mostly the three lowest layers, up to about 2,000 sums each. Much less than that means fewer layers or a shorter reach, which is seen, so it was not done.
+
+```
+node tools/measure/land/home-try.mjs docs/research/speed/stands-sooner/pc-moor.isle.txt <folder>
+node tools/measure/land/home-try.mjs docs/research/speed/stands-sooner/pc-moor.isle.txt <folder> -- -no-grass
+```
+
+`FPS moor-beach` and `FPS pines-beach`, on this branch and on `04de52bf6`, which has all but this. The second line proves or refutes the cause: without the grass the moor should run about as the pines do.
+
+Counted by `ashorelaid.dll where-beach 1 538247296,537460770 -all-new` and `bench.mjs draw 1 538247296 <folder> --eyes "120.6:371.35:1.7>-8.44:7.56:63" --plants --underfoot --size 1280x720 --hour 12 --count grassfoot` (`tools/ashore-bench/README.md`). Unity's older compiler has taken `Grass.shader` whole and the fullest form of `Land.shader`, which reads the same path file.
 
 ## The branch itself
 

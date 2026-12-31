@@ -1,0 +1,22 @@
+{
+ "brief": 603,
+ "branch": "bugfix/whose-raft",
+ "ready": true,
+ "page": null,
+ "look": [
+  "docs/work/reviews/whose-raft/README.md",
+  "docs/work/reviews/whose-raft/the-evening.txt"
+ ],
+ "wrong": [
+  "Nobody has seen any of it in Unity or between two machines; the mends are rules with tests, and their joining to the game is only compiled",
+  "The bell takes a player's own raft from where it lay to the berth in one moment, and a friend beside it sees it vanish",
+  "The host opens an earlier save with the friend there: the friend's doors stay as they were swung until that part of the day is over",
+  "What a villager has just said is up to five seconds late for the friend"
+ ],
+ "next": [
+  "Both friends need this very build: the network's number is 24",
+  "The PC joins two machines once for the four moments the README names",
+  "The curator takes in the new small module Boat.Doors"
+ ],
+ "ask": "Who has a raft and rings the bell now gets their own back, not a second one as before: is that how it should be?"
+}

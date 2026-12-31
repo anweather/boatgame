@@ -37,7 +37,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     readonly NetworkVariable<double> hostHeard = new();
     readonly HostClockFollow following = new();
     readonly NetworkVariable<double> worldAhead = new();
-    readonly NetworkVariable<float> hourShift = new(), dayWaits = new();
+    readonly NetworkVariable<float> hourShift = new(), dayWaits = new(), nightWaits = new();
     readonly NetworkVariable<HourNext> hourNext = new(new HourNext { at = double.PositiveInfinity });
     readonly NetworkVariable<ForceNetworkSerializeByMemcpy<PaceSettings>> pace = new(new ForceNetworkSerializeByMemcpy<PaceSettings>(PaceSettings.Default));
     readonly NetworkVariable<bool> byHand = new();
@@ -50,6 +50,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     readonly NetworkVariable<Vector2> fairToward = new(Vector2.zero);
     readonly NetworkVariable<long> islands = new();
     long islandsFollowed;
+    readonly ToldOnce islandsTold = new();
     readonly NetworkVariable<double> gustStrikes = new(double.NaN);
     readonly NetworkVariable<Vector2> gustPlace = new();
     readonly NetworkVariable<double> smallGust = new(double.NaN);
@@ -61,6 +62,9 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     readonly NetworkVariable<int> canoeHave = new();
     readonly NetworkVariable<double> canoeLogsAt = new(double.NaN);
     readonly NetworkVariable<double> canoeLumpsAt = new(double.NaN);
+    readonly NetworkVariable<Unity.Collections.FixedString512Bytes> raftOwners = new();
+    Unity.Collections.FixedString512Bytes raftOwnersHeard;
+    readonly ToldOnce raftOwnersTold = new();
 
     NetworkList<ForceNetworkSerializeByMemcpy<LooseShared>> loose;
     NetworkList<ForceNetworkSerializeByMemcpy<FlaxPull>> pulls;
@@ -156,7 +160,16 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void BasketHand(int basket, int hands) => BasketHandRpc(basket, hands);
     public void DeepBellSaid(float[] told) => DeepBellSaidRpc(told);
     public void DeepBellPulled() => DeepBellPulledRpc();
+    public void TownDid(Vector2 town, int[] what, double stamp, Vector3 at, float with) => TownDidRpc(town, what, stamp, at, with);
     public void PlaceText(string key, string text) => PlaceTextRpc(key, text);
+    public void BridgesText(string text) => BridgesTextRpc(text);
+    public void BridgeHand(int gate, int hands) => BridgeHandRpc(gate, hands);
+    public void SeaLionText(string text) => SeaLionTextRpc(text);
+    public void HensText(string text) => HensTextRpc(text);
+    public void AlongText(string text) => AlongTextRpc(text);
+    public void LastBoatText(string text) => LastBoatTextRpc(text);
+    public void AshoreText(string text) => AshoreTextRpc(TextPacked.Pack(text));
+    public void WallText(string text) => WallTextRpc(text);
     public void LineChafed(string boat, int mast, float chafe, bool parted, int knots) => LineChafedRpc(boat, mast, chafe, parted, knots);
     public void KnotLine(string boat, int mast) => KnotLineRpc(boat, mast);
     public void BellRung(bool brought) => BellRungRpc(brought);
@@ -192,10 +205,10 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public void TradeDeedRpc(string deed, RpcParams rpc = default) => Shared.TradeAsked?.Invoke((int)rpc.Receive.SenderClientId, deed);
 
     [Rpc(SendTo.Server)]
-    public void DoorRpc(Vector2 city, int doorway, bool open, int under) => Shared.DoorAsked(city, doorway, open, under);
+    public void DoorRpc(Vector2 city, int doorway, bool open, int under) => CityDoorsTold.Asked(city, doorway, open, under);
 
     [Rpc(SendTo.NotServer)]
-    public void DoorSwungRpc(Vector2 city, int doorway, bool open, int under) => Shared.DoorShown(city, doorway, open, under);
+    public void DoorSwungRpc(Vector2 city, int doorway, bool open, int under) => CityDoorsTold.Kept.Shown(city, doorway, open, under);
 
     [Rpc(SendTo.Server)]
     public void StrikeRpc(double stamp, RpcParams rpc = default)
@@ -247,7 +260,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     [Rpc(SendTo.NotServer)]
     public void WhaleTurnedRpc(long group, double begins, Vector3 wayAndSide, float draught, double seen, Vector2 at, Vector2 going) => Shared.WhaleTurnedTold?.Invoke(group, begins, wayAndSide, draught, (seen, at, going));
 
-    [Rpc(SendTo.NotServer)]
+    [Rpc(SendTo.NotMe)]
     public void WhaleStruckRpc(long group, double at) => Shared.WhaleStruckTold?.Invoke(group, at);
 
     [Rpc(SendTo.NotServer)]
@@ -267,6 +280,9 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     [Rpc(SendTo.Server)]
     public void DeepBellPulledRpc() => Shared.DeepBell.pulled?.Invoke();
+
+    [Rpc(SendTo.NotMe)]
+    public void TownDidRpc(Vector2 town, int[] what, double stamp, Vector3 at, float with) => Shared.Town.did?.Invoke(town, what, stamp, at, with);
 
     [Rpc(SendTo.NotServer)]
     public void ShoresTextRpc(string text) => Shared.ShoresTold?.Invoke(text);
@@ -304,8 +320,32 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     [Rpc(SendTo.NotMe)]
     public void ThirdHummedRpc(int hand, float ratio, float loud, double since, RpcParams rpc = default) => Shared.Third.heard?.Invoke((int)rpc.Receive.SenderClientId, hand, ratio, loud, since);
 
+    [Rpc(SendTo.NotServer)]
+    public void SeaLionTextRpc(string text) => Shared.SeaLion.told?.Invoke(text);
+
+    [Rpc(SendTo.NotServer)]
+    public void HensTextRpc(string text) => Shared.Hens.told?.Invoke(text);
+
+    [Rpc(SendTo.NotServer)]
+    public void AlongTextRpc(string text) => Shared.Along.told?.Invoke(text);
+
+    [Rpc(SendTo.NotServer)]
+    public void LastBoatTextRpc(string text) => Shared.LateBoat.told?.Invoke(text);
+
+    [Rpc(SendTo.NotServer)]
+    public void AshoreTextRpc(byte[] told) => AnimalsAtHand.AsTold(TextPacked.Open(told));
+
+    [Rpc(SendTo.NotServer)]
+    public void WallTextRpc(string text) => Shared.Wall.told?.Invoke(text);
+
     [Rpc(SendTo.Server)]
     public void PlaceTextRpc(string key, string text) => Shared.Places.Hear(key, text);
+
+    [Rpc(SendTo.NotServer)]
+    public void BridgesTextRpc(string text) => Shared.Bridges.told?.Invoke(text);
+
+    [Rpc(SendTo.Server)]
+    public void BridgeHandRpc(int gate, int hands, RpcParams rpc = default) => Shared.Bridges.asked?.Invoke((int)rpc.Receive.SenderClientId, gate, hands);
 
     [Rpc(SendTo.Server)]
     public void HaulLineRpc(string boat) => TrailedLines.HauledHere(boat);
@@ -331,6 +371,24 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
     [Rpc(SendTo.NotServer)]
     public void SongTextRpc(string text) => KeptText.Song.Told?.Invoke(text);
+
+    [Rpc(SendTo.NotServer)]
+    public void WordsTextRpc(byte[] told) => KeptText.Words.Told?.Invoke(TextPacked.Open(told));
+
+    public const float WordsEvery = 5f, WordsAgainEvery = 20f;
+    float nextWords, nextWordsAgain;
+    string wordsSent = "";
+
+    void TellWords()
+    {
+        if (!GameClock.Reached(nextWords)) return;
+        nextWords = GameClock.Next(WordsEvery);
+        string words = KeptText.Words.Saved;
+        if (words == wordsSent && !GameClock.Reached(nextWordsAgain)) return;
+        nextWordsAgain = GameClock.Next(WordsAgainEvery);
+        wordsSent = words;
+        WordsTextRpc(TextPacked.Pack(words));
+    }
 
     [Rpc(SendTo.NotServer)]
     public void NewHomeTextRpc(string text) => KeptText.NewHomeDeeds.Told?.Invoke(text);
@@ -541,6 +599,10 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     public override void OnNetworkSpawn()
     {
         if (IsServer) Shared.LeapTogether = LeapPlannedEverywhere;
+        islandsTold.Joined();
+        raftOwnersTold.Joined();
+        if (!IsServer) CityDoorsTold.Kept.AnotherWorld();
+        if (!IsServer) AnimalsAtHand.AsTold("");
         if (!IsServer) StartCoroutine(JoiningPlanned());
         if (!IsServer) IceAskRpc();
     }
@@ -608,6 +670,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     [Rpc(SendTo.Server)]
     void IceAskRpc(RpcParams rpc = default)
     {
+        AshoreText(AnimalsAtHand.Kept);
         string text = IceBreaks.Text();
         Debug.Log($"NET ice: player {rpc.Receive.SenderClientId} joined, sent the broken ice ({IceBreaks.Bites.Count} bites, {IceBreaks.Shatters.Count} shattered)");
         string bergs = Icebergs.Afloat();
@@ -621,7 +684,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     void IceHeardRpc(string text, string bergs, string rogues, RpcParams rpc)
     {
         Debug.Log($"NET waves: the host's rogue waves running heard on joining, {Meteors.TakeRunning(rogues)} raised");
-        int added = IceBreaks.Merge(text);
+        int added = IceBreaks.AsTheHosts(text);
         Debug.Log($"NET ice: the host's broken ice heard on joining, {added} new ({IceBreaks.Bites.Count} bites, {IceBreaks.Shatters.Count} shattered held)");
         int raised = Icebergs.TakeAfloat(bergs);
         Debug.Log($"NET ice: the host's bergs afloat heard on joining, {raised} raised");
@@ -649,6 +712,12 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     {
         var things = LooseThings.Instance;
         if (things == null) return;
+        if (things.Rule != null)
+        {
+            if (loose.Count > 0) loose.Clear();
+            SharePulls();
+            return;
+        }
         int n = things.All.Count;
         bool same = loose.Count == n;
         for (int i = 0; same && i < n; i++) same = things.All[i] != null && loose[i].Value.id == things.All[i].Id;
@@ -666,6 +735,24 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
                     || (now.at - was.at).sqrMagnitude > 0.0009f || Quaternion.Angle(now.turn, was.turn) > 1.5f
                     || Mathf.Abs(now.flame - was.flame) > 0.02f || (now.flame > 0f) != (was.flame > 0f)) loose[i] = new ForceNetworkSerializeByMemcpy<LooseShared>(now);
             }
+        SharePulls();
+    }
+
+    void ShareRaftOwners()
+    {
+        if (OwnRafts.Instance == null) return;
+        Unity.Collections.FixedString512Bytes now = OwnRafts.Instance.Book.Text;
+        if (!raftOwners.Value.Equals(now)) raftOwners.Value = now;
+    }
+
+    void FollowRaftOwners()
+    {
+        if (OwnRafts.Instance == null || raftOwners.Value.Length == 0 || !raftOwnersTold.New(!raftOwners.Value.Equals(raftOwnersHeard))) return;
+        OwnRafts.Instance.Book.Hears((raftOwnersHeard = raftOwners.Value).ToString());
+    }
+
+    void SharePulls()
+    {
         bool pulled = pulls.Count == Flax.Pulls.Count;
         for (int i = 0; pulled && i < pulls.Count; i++) pulled = pulls[i].Value.Equals(Flax.Pulls[i]);
         if (pulled) return;
@@ -678,12 +765,12 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         var things = LooseThings.Instance;
         if (things == null) return;
         listed.Clear();
-        for (int i = 0; i < loose.Count; i++)
+        for (int i = 0; i < loose.Count && things.Rule == null; i++)
         {
             listed.Add(loose[i].Value.id);
             things.Follow(loose[i].Value);
         }
-        things.FollowGone(listed);
+        if (things.Rule == null) things.FollowGone(listed);
         bool pulled = pulls.Count == Flax.Pulls.Count;
         for (int i = 0; pulled && i < pulls.Count; i++) pulled = pulls[i].Value.Equals(Flax.Pulls[i]);
         if (pulled) return;
@@ -695,13 +782,14 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
     {
         using var cost = Cost.Of("NetWorld.Update");
         if (!IsSpawned) return;
-        Shared.TellKeptAgain();
+        CityDoorsTold.TellKeptAgain();
         var sky = theSky.InScene;
         var sea = theSea.InScene;
         var cast = Castaway.Instance;
         if (IsServer)
         {
             NetDomains.Step();
+            TellWords();
             if (playersHurt.Value != HostRules.PlayersHurtPlayers) playersHurt.Value = HostRules.PlayersHurtPlayers;
             if (cast != null && cast.Begun)
             {
@@ -716,6 +804,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
             }
             ShareLoose();
             ShareHeaps();
+            ShareRaftOwners();
             var loom = Loom.Instance;
             if (loom != null)
             {
@@ -749,6 +838,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
             {
                 if (hourShift.Value != sky.HourShift) hourShift.Value = sky.HourShift;
                 if (dayWaits.Value != sky.DayWaits) dayWaits.Value = sky.DayWaits;
+                if (nightWaits.Value != sky.NightWaits) nightWaits.Value = sky.NightWaits;
                 var next = new HourNext { to = sky.NextShift.to, at = sky.NextShift.at };
                 if (!hourNext.Value.Equals(next)) hourNext.Value = next;
                 if (byHand.Value == sky.driveSea) byHand.Value = !sky.driveSea;
@@ -762,11 +852,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
             }
             return;
         }
-        if (islands.Value != 0 && islands.Value != islandsFollowed && Shared.IslandsFollow != null)
-        {
-            islandsFollowed = islands.Value;
-            Shared.IslandsFollow(islands.Value);
-        }
+        if (islands.Value != 0 && Shared.IslandsFollow != null && islandsTold.New(islands.Value != islandsFollowed)) Shared.IslandsFollow(islandsFollowed = islands.Value);
         if (cast != null && (raftParts.Value & 512) != 0) cast.FairWindFollow(breezeUntil.Value, fairToward.Value);
         if (cast != null && (raftParts.Value & 512) != 0)
         {
@@ -777,6 +863,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
 
         if (cast != null && (raftParts.Value & 512) != 0) cast.Follow(raftParts.Value & 255, (raftParts.Value & 256) != 0, (raftParts.Value >> 10) & 0xFF);
         FollowLoose();
+        FollowRaftOwners();
         if (Sandcastles.Instance != null) Sandcastles.Instance.Follow(heaps.Count, heapAt);
         if (Loom.Instance != null) Loom.Instance.Follow(loomSince.Value, loomWoven.Value);
         if (CanoeYard.Instance != null) CanoeYard.Instance.Follow(canoeHave.Value & 15, canoeHave.Value >> 4, canoeLogsAt.Value, canoeLumpsAt.Value);
@@ -789,6 +876,7 @@ public class NetWorld : NetworkBehaviour, ISharedWorld
         {
             sky.HourShift = hourShift.Value;
             sky.DayWaits = dayWaits.Value;
+            sky.NightWaits = nightWaits.Value;
             sky.ShiftTo(hourNext.Value.to, hourNext.Value.at);
             sky.driveSea = !byHand.Value;
         }

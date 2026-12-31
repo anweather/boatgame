@@ -281,7 +281,7 @@ public class PotAboardTests
             d.Step(0.2);
             var s = new PotSeen { world = d.world, seconds = 0.2f };
             s.crew.AddRange(d.crew);
-            if (d.told.pot.Kindles(deeds.FirstLanding, deeds.fireBy, deeds.fireAt, d.told, s) is { } lit) deeds.Lights(lit.at, lit.by);
+            if (d.told.pot.Kindles(deeds.FirstLanding, deeds.fireBy, deeds.fireAt, s) is { } lit) deeds.Lights(lit.at, lit.by);
         }
         Assert.IsTrue(RisingDeeds.TryRead(deeds.Text, out var read));
         Assert.AreEqual(deeds.Text, read.Text);

@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>e1770old</AssemblyName>
+    <NoWarn>$(NoWarn);CS0436</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../World/World.csproj" />
+    <Compile Include="../../Islands/Png.cs" Link="Png.cs" />
+    <Compile Include="../../Islands/EdgesWhole.cs;../../Islands/PiecesWhole.cs" Link="%(Filename)%(Extension)" />
+    <Compile Include="../E1116/Relief.cs" Link="Relief.cs" />
+    <Compile Include="../E1118/Flood.cs" Link="Flood.cs" />
+    <Compile Include="../E1118/Streams.cs" Link="Streams.cs" />
+    <Compile Include="../E1770/Reading.cs" Link="Reading.cs" />
+  </ItemGroup>
+</Project>

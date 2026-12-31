@@ -11,7 +11,7 @@ public sealed class AshoreLife : IRemembersTime
     public readonly List<AshoreHeld> held = new();
     public readonly Vector3?[] hands = new Vector3?[AshoreTrack.MostCrew];
 
-    public AshoreLife(AshoreGround ground, float hourSeconds, System.Func<PlantedPiece, float> tall, Vector2? toLand, Vector2? toFish)
+    public AshoreLife(AshoreGround ground, float hourSeconds, System.Func<PlantedPiece, float> tall, Vector2? toLand, Vector2? toFish, bool seaLions = false)
     {
         this.ground = ground;
         WentBack.Tells(this);
@@ -27,6 +27,13 @@ public sealed class AshoreLife : IRemembersTime
             if (made >= AshoreTable.Fewest(ground.radius)) break;
             if (!lives.Contains(m.kind) && ground.radius >= m.least && Settle(m.kind, hourSeconds, tall, toLand, toFish)) made++;
         }
+        if (seaLions && SeaLionRocks.Lives(ground)) SettleSeaLions();
+    }
+
+    void SettleSeaLions()
+    {
+        var rocks = SeaLionRocks.Make(ground, 0, ground.landing, 26f, 120f) ?? SeaLionRocks.Make(ground, 1, ground.landing, 18f, 260f);
+        if (rocks != null) herds.Add(rocks);
     }
 
     bool Settle(AshoreKind kind, float hourSeconds, System.Func<PlantedPiece, float> tall, Vector2? toLand, Vector2? toFish)
@@ -84,6 +91,24 @@ public sealed class AshoreLife : IRemembersTime
         foreach (var h in held)
             if (h.herd == herd && h.k == k) return h;
         return null;
+    }
+
+    public void Anew(IEnumerable<AshoreTold> told)
+    {
+        held.Clear();
+        foreach (var h in herds)
+            if (h is WalkingHerd geese) geese.eggs = geese.laid;
+        foreach (var one in told) Told(one);
+    }
+
+    public void Becomes(int was, int now, AshoreTrack crew)
+    {
+        (was, now) = (AshoreTrack.Seat(was), AshoreTrack.Seat(now));
+        if (was == now) return;
+        foreach (var by in held)
+            if (by.who == was) by.who = now;
+            else if (by.Holds) by.LetGo(crew.Newest / (double)AshoreTrack.PerSecond, crew.At(crew.Newest, by.who, out var at) ? at : herds[by.herd].home);
+        crew.Becomes(was, now);
     }
 
     public const float NestWithin = 1.3f;

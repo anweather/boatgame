@@ -565,8 +565,8 @@ def far_head(p, d, F, c, rng):
     if p['style'] == 'fringe':
         m = np.where(V[:, 1] > fr['front'] + .055, np.minimum(m, (.42 - (V[:, 2] - e[2]) / hh) * 1.2), -1)
     L = [shell(d, F, m, thick, c, rng, count=130)]
-    lump = {'bun': [(0, back + .034, e[2] + hh * .3, .036)], 'topknot': [(0, back - .025, top + .028, .031)], 'swept': [(0, back + .016, e[2] - .03, .030)],
-            'puffs': [(sg * (np.abs(V[fr['wide'], 0]).max() * .8 + .028), back - .008, e[2] - .01, .040) for sg in (-1, 1)]}.get(p['style'], [])
+    lump = {'bun': [(0, back + .018, e[2] + hh * .3, .036)], 'topknot': [(0, back - .025, top + .012, .031)], 'swept': [(0, back + .010, e[2] - .03, .030)],
+            'puffs': [(sg * (np.abs(V[fr['wide'], 0]).max() * .8 + .010), back - .030, e[2] + hh * .15, .040) for sg in (-1, 1)]}.get(p['style'], [])
     for x, y, z, r in lump:
         v, f = blob(np.array([x, y, z]), r * k, rng, n=2, m=5, rough=.05)
         L.append(bound(d, v, f, c * 1.05, False))
@@ -583,10 +583,10 @@ def far_head(p, d, F, c, rng):
     if p['style'] == 'braid':
         J = d['J']
         sh, nk = J['upperarm_l'][0], J['neck_01'][0]
-        pts = np.array([[0, back + .018, e[2] - .012], [.03, back + .02, e[2] - .07 * k], [sh[0] * .56, nk[1] - .055, nk[2] + .045], [sh[0] * .60, nk[1] - .185, nk[2] - .06], [sh[0] * .55, nk[1] - .215, nk[2] - .26]])
+        pts = np.array([[0, back + .018, e[2] - .012], [.03, back + .02, e[2] - .07 * k], [sh[0] * .56, nk[1] - .055, nk[2] + .045], [sh[0] * .60, nk[1] - .125, nk[2] - .06], [sh[0] * .55, nk[1] - .195, nk[2] - .26]])
         v, f = lock(pts, .030 * k, .024 * k, np.tile([0, -1., .2], (5, 1)), sides=5, root=.8, tip=.35)
         q = bound(d, v, tris(f), c, False)
-        low = smooth(e[2] - .03, nk[2], v[:, 2])
+        low = smooth(nk[2], e[2] - .03, v[:, 2])
         q.W = q.W * low[:, None]
         q.W[:, BI['spine_03']] += 1 - low
         L.append(q)

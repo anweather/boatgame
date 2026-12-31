@@ -20,15 +20,16 @@ public sealed class Animals
     Vector3 from, target;
     int which = -1;
     readonly bool parade;
+    readonly SeaLionLaid lion;
     int paraded;
 
-    public static AshoreLife Life(IslandPlan plan, RaisedIsland island, int seed)
+    public static AshoreLife Life(IslandPlan plan, RaisedIsland island, int seed, bool seaLions = false)
     {
         var g = island.Of<IslandPlantsStep.Made>();
         var ground = new AshoreGround(plan.planted, plan.made, island.heights, island.n, island.step, plan.half, plan.radius, g.tall, g.solid);
         var others = IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).Select(p => p.centre).Where(c => (c - plan.centre).magnitude > 1f).OrderBy(c => (c - plan.centre).magnitude);
         var fish = Shoal.Of(plan).Where(s => s.kind == FishKind.Bait).Select(s => new Vector2(s.home.x, s.home.z) - plan.centre).OrderBy(p => (p - ground.landing).magnitude).Select(p => (Vector2?)p).FirstOrDefault();
-        return new AshoreLife(ground, HourSeconds, Tall, others.First() - plan.centre, fish);
+        return new AshoreLife(ground, HourSeconds, Tall, others.First() - plan.centre, fish, seaLions);
     }
 
     static readonly Dictionary<int, float> talls = new();
@@ -45,7 +46,8 @@ public sealed class Animals
         this.view = view;
         this.eyes = eyes;
         parade = view.animals.StartsWith("parade", StringComparison.Ordinal);
-        life = Life(plan, island, seed);
+        life = Life(plan, island, seed, view.animals.Contains("lion"));
+        if (view.animals.StartsWith("lion", StringComparison.Ordinal)) lion = new SeaLionLaid(life, eyes);
         Console.WriteLine("ashore: " + string.Join(", ", life.herds.Select(h => $"{h.count} {h.kind} at {h.home.x:0},{h.home.y:0}")) + $"; landing {life.ground.landing}, fresh water {life.ground.fresh.Count} cells, radius {life.ground.radius}");
     }
 
@@ -57,6 +59,7 @@ public sealed class Animals
 
     public (Vector3, Vector3) Eye(string name, int frame)
     {
+        if (lion != null) return lion.Eye(name);
         double clock = view.clock + frame / Frames;
         if (frame == 0) Begin(name, clock);
         now = At(clock);
@@ -207,6 +210,11 @@ public sealed class Animals
     {
         body.Clear();
         if (parade) Parade(eye, at);
+        else if (lion != null)
+        {
+            lion.Put(body, eye);
+            said = lion.Said;
+        }
         else
         {
             var seen = life.Draw(body, eye, (at - eye).normalized, 0.5f, now, crew);
@@ -255,8 +263,11 @@ public sealed class Animals
     {
         AshorePose P(float go = 0f, float stride = 0f, float bow = 0f, float rest = 0f, float own = 0f, float wings = 0f, float beat = 1f, float up = 0f, float turn = 0f, float climb = 0f, float look = 0f) =>
             new() { go = go, stride = stride, bow = bow, rest = rest, own = own, wings = wings, beat = beat, at = Vector3.up * up, facing = turn, climb = climb, look = look };
+        AshorePose L(float fore = 0f, float go = 0f, float stride = 0f, float own = 0f, float bow = 0f, float rest = 0f, float hind = 0f, float heard = 0f, float paw = 0f, float roll = 0f, float look = 0f, float turn = 0f, float tint = 0.05f, float climb = 0f, float up = 0f, float size = 1f) =>
+            new() { fore = fore, go = go, stride = stride, own = own, bow = bow, rest = rest, hind = hind, heard = heard, paw = paw, roll = roll, look = look, facing = turn, tint = tint, climb = climb, beat = 1f, at = Vector3.up * up, size = size };
         return kind switch
         {
+            AshoreKind.SeaLion => new() { L(rest: 1f), L(1f), L(1f, own: 1f, bow: -0.8f, turn: -0.9f), L(rest: 1f, roll: 0.45f, look: 0.5f, turn: 0.7f, tint: 0.7f, size: 0.8f), L(0.9f, tint: 0.8f, size: 0.8f, turn: -1.57f), L(0.4f, 1f, 0.1f), L(0.4f, 2f, 0.1f, own: 0.7f), L(0.5f, 2f, 0.45f, own: 0.7f), L(0.5f, 2f, 0.75f, own: 1f, turn: -1.1f), L(0.8f, 1f, 0.6f, own: 1f, heard: 1f), L(0.6f, paw: 1f, look: 0.7f), L(1f, own: 1f, bow: -0.4f, turn: -1.57f), L(0.7f, 1f, 0.3f, turn: 1.57f, climb: 1f), L(0.15f, turn: 0.3f), L(0.8f, hind: 1f, climb: 1f, bow: -0.3f, up: 0.4f) },
             AshoreKind.Goat => new() { P(), P(bow: 1f), P(1f, 0.15f), P(1f, 0.4f, turn: 0.7f), P(rest: 1f), P(bow: -1f, turn: -1.4f), P(2f, 0.1f), P(2f, 0.5f), P(2f, 0.8f, turn: 0.6f), P(look: 0.8f) },
             AshoreKind.Deer => new() { P(own: 1f), P(bow: 1f), P(1f, 0.15f), P(1f, 0.4f, turn: 0.7f), P(rest: 1f), P(bow: -1f, turn: -1.4f), P(2f, 0.1f), P(2f, 0.5f, own: 1f), P(2f, 0.8f, turn: 0.6f), P(bow: -1f, look: 0.8f) },
             AshoreKind.Rabbit => new() { P(), P(bow: 1f), P(bow: -1f), P(1f, 0.3f), P(rest: 1f), P(2f, 0.15f), P(2f, 0.5f), P(2f, 0.85f), P(bow: -1f, turn: -1.5f), P(turn: 1.6f) },

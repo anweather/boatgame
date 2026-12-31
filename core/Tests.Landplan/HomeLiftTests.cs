@@ -45,4 +45,25 @@ public class HomeLiftTests
         Assert.IsNull(HomeLift.For(1, true, new IslandWorld()));
         Assert.IsNotNull(HomeLift.For(1, false, new IslandWorld()));
     }
+
+    [Test]
+    public void AThingInACaveIsNotPutOnTheHillAboveHoweverFarBelowItItsFloorIs()
+    {
+        Assert.IsTrue(HomeLift.InACave(false, true, true), "rock over it and a floor deep below");
+        Assert.IsTrue(HomeLift.InACave(true, false, false), "a cave is there by its plan, and not laid yet");
+        Assert.IsFalse(HomeLift.InACave(false, false, false), "buried where the hill rose");
+        Assert.IsFalse(HomeLift.InACave(false, false, true), "buried, and a cave far under it");
+        Assert.IsFalse(HomeLift.InACave(false, true, false), "a stone's belly over it and nothing below");
+    }
+
+    [Test]
+    public void WhoeverWasSavedWhereAHillHasSinceRisenStandsOnIt()
+    {
+        Assert.AreEqual(new Vector3(3f, 42f + HomeLift.Clear, 4f), HomeLift.OutOf(new Vector3(3f, 30f, 4f), 42f));
+        Assert.IsNull(HomeLift.OutOf(new Vector3(3f, 41.8f, 4f), 42f), "on the ground");
+        Assert.IsNull(HomeLift.OutOf(new Vector3(3f, 50f, 4f), 42f), "on a floor above it");
+        Assert.IsNull(HomeLift.OutOf(new Vector3(3f, 0f, 4f), float.NegativeInfinity), "no land there");
+        Assert.IsNotNull(HomeLift.OutOf(new Vector3(3f, 41.8f, 4f), 42f, HomeLift.Buried), "a coconut is smaller than a player");
+        Assert.IsNull(HomeLift.OutOf(new Vector3(3f, 42.05f, 4f), 42f, HomeLift.Buried), "one that lies on the ground");
+    }
 }

@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 
-// What the village's people are seen doing as they are carried over the sea (#1631), rows beside PersonActs' own and kept out of its list, so that a village at home bakes none of them: what each carries aboard, an arm given to the old, the fire's pot held and handed on, the bowl at noon, a hand on the rail, holding on as she heels, asleep in a heap, down her side, along the line and wading ashore with somebody on the back.
+// What the village's people are seen doing as they are carried over the sea (#1631), rows beside PersonActs' own and kept out of its list, so that a village at home bakes none of them: what each carries aboard, an arm given to the old, the fire's pot held and handed on, the bowl at noon, a hand on the rail, holding on as she heels, asleep in a heap, down her side, along the line and wading ashore with somebody on the back; and what those do who sail along on the raft (-somebody-comes): swimming, holding her side, hauled in by two hands and hauling, two who hold each other by the arms, a child swung round, a stalk pulled out of the ground, a bundle given from hand to hand, a hand trailed in the water, asleep leaning back.
 public static class ActsAboard
 {
     public static readonly (PersonThing thing, string name)[] OnTheHead = { (PersonThing.Bundle, "a bundle on the head"), (PersonThing.FullBasket, "a basket on the head"), (PersonThing.NetRoll, "a net on the head"), (PersonThing.BirdBasket, "a bird on the head"), (PersonThing.Gourd, "a gourd on the head"), (PersonThing.CookPot, "a pot on the head"), (PersonThing.SailRoll, "a sail on the head"), (PersonThing.Chest, "a chest on the head") };
@@ -51,8 +51,22 @@ public static class ActsAboard
         Rest("at the rail", HandJob.Rail, PersonThing.None, 7f, FaceShape.Listening, 0.2f, false, St);
         Rest("holding on", HandJob.RailHard, PersonThing.None, PersonActs.Rests, FaceShape.Worry, 0.35f, true, St);
         Rest("pointing out to sea", HandJob.Point, PersonThing.None, 5f, FaceShape.Surprise, 0.4f, false, St, Se, Fl);
+        Rest("a bundle held", HandJob.Hug, PersonThing.Bundle, PersonActs.Rests, FaceShape.Smile, 0.3f, true, St);
+        Rest("handing over", HandJob.Gives, PersonThing.Bundle, PersonActs.Rests, FaceShape.Smile, 0.35f, true, St);
+        Rest("hands given", HandJob.Gives, PersonThing.None, PersonActs.Rests, FaceShape.Smile, 0.35f, true, St);
+        Rest("swimming", HandJob.Swims, PersonThing.None, 1.5f, FaceShape.Effort, 0.35f, true, St);
+        Rest("holding her side", HandJob.HangsOn, PersonThing.None, 3f, FaceShape.Laugh, 0.4f, true, St);
+        Rest("hauled in", HandJob.Hauled, PersonThing.None, PersonActs.Rests, FaceShape.Laugh, 0.6f, true, St);
+        Rest("hauling somebody in", HandJob.HaulsIn, PersonThing.None, HandsAboard.HaulsFor, FaceShape.Effort, 0.5f, true, Posture.Kneel);
+        Rest("holding each other by the arms", HandJob.ByTheArms, PersonThing.None, PersonActs.Rests, FaceShape.Smile, 0.35f, true, St);
+        Rest("swinging a child round", HandJob.Swings, PersonThing.None, 0.9f, FaceShape.Laugh, 0.9f, true, St);
+        Rest("swung round", HandJob.Swung, PersonThing.None, 1.1f, FaceShape.Laugh, 1f, true, St);
+        Rest("pulling a stalk", HandJob.Pulls, PersonThing.Stick, 3f, FaceShape.Listening, 0.3f, true, Posture.Squat);
+        Rest("a hand on the rudder", HandJob.OnTheRudder, PersonThing.None, 4f, FaceShape.Smile, 0.5f, true, Se);
         Rest("asleep", HandJob.Curl, PersonThing.None, 5f, FaceShape.Blink, 1f, true, Posture.Curled);
         Rest("asleep on the knees", HandJob.Asleep, PersonThing.None, 5f, FaceShape.Blink, 1f, true, Up);
+        Rest("asleep leaning back", HandJob.LeansAsleep, PersonThing.None, 5f, FaceShape.Blink, 1f, true, Fl);
+        Rest("a hand in the water", HandJob.Trails, PersonThing.None, 7f, FaceShape.Smile, 0.4f, true, Fl);
         Rest("nodding off", HandJob.Nods, PersonThing.None, 5f, FaceShape.Blink, 1f, true, Se);
         void Gait(string name, float stride, float stoops, float leans)
         {

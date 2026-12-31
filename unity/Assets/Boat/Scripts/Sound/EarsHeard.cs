@@ -194,12 +194,19 @@ public class EarsHeard : MonoBehaviour
         p.Ask(Want(p, ear));
     }
 
+    static readonly System.Func<Vector2, float> high = HighAt;
+    static readonly System.Func<Vector3, Vector3, bool> blocked = Blocked;
+
+    static float HighAt(Vector2 xz) => Islands.Instance.HeightAt(xz);
+
+    static bool Blocked(Vector3 from, Vector3 to) => Stands(from, to, Islands.Instance, out _);
+
     public static void Between(EarPathPlayed p, Vector3 ear)
     {
         var at = p.source.transform.position;
         var isles = Islands.Instance;
-        p.longerWanted = isles != null ? Farness.Longer(ear, at, isles.HeightAt) : 0f;
-        p.roundWanted = !p.ofTheBoat && Stands(ear, at, isles, out var struck) ? WayRound.Metres(ear, at, struck, (from, to) => Stands(from, to, isles, out _)) : 0f;
+        p.longerWanted = isles != null ? Farness.Longer(ear, at, high) : 0f;
+        p.roundWanted = !p.ofTheBoat && Stands(ear, at, isles, out var struck) ? WayRound.Metres(ear, at, struck, blocked) : 0f;
     }
 
     static bool Stands(Vector3 from, Vector3 to, Islands isles, out Vector3 struck)

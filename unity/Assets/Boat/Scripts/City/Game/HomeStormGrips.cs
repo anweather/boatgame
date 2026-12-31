@@ -18,7 +18,14 @@ public static class HomeStormGrips
     public static List<Grip> Of(HomeVillagePlan plan, HomeStorm state)
     {
         var all = new List<Grip>();
-        if (!state.Any || state.Blows) return all;
+        Of(plan, state, all);
+        return all;
+    }
+
+    public static void Of(HomeVillagePlan plan, HomeStorm state, List<Grip> all)
+    {
+        all.Clear();
+        if (!state.Any || state.Blows) return;
         var boats = HomeStormBoats.Of(plan);
         for (int k = 0; k < boats.Ways.Count; k++)
         {
@@ -29,9 +36,8 @@ public static class HomeStormGrips
             var ahead = Vector2.Dot(bow, lead - now.at) < 0f ? -bow : bow;
             var tip = now.at + ahead * (lng * 0.5f);
             all.Add(At(plan, k, Who(k, true, now.back), true, Vector2.Lerp(tip, lead, 0.45f), RopeHigh));
-            foreach (float s in new[] { -1f, 1f }) all.Add(At(plan, k, Who(k, false, now.back), false, now.at - ahead * (lng * 0.36f) + side * (s * SideOut), SideHigh));
+            for (float s = -1f; s < 2f; s += 2f) all.Add(At(plan, k, Who(k, false, now.back), false, now.at - ahead * (lng * 0.36f) + side * (s * SideOut), SideHigh));
         }
-        return all;
     }
 
     static Grip At(HomeVillagePlan plan, int boat, int who, bool rope, Vector2 local, float high)
@@ -42,8 +48,8 @@ public static class HomeStormGrips
 
     static int Who(int boat, bool leads, bool back)
     {
-        foreach (var d in HomeStormDeeds.All)
-            if (d.boat == boat && d.leads == leads && d.after == back) return d.who;
+        for (int k = 0; k < HomeStormDeeds.All.Count; k++)
+            if (HomeStormDeeds.All[k] is var d && d.boat == boat && d.leads == leads && d.after == back) return d.who;
         return -1;
     }
 

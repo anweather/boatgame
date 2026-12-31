@@ -118,7 +118,7 @@ public sealed partial class PavedStreets
             for (int j = Mathf.Max(0, k - by); j <= Mathf.Min(was.Length - 1, k + by) && !on[k]; j++) on[k] = was[j];
     }
 
-    bool Kerbed(Piece p, Vector2 q, float along) => FromWalls(q) > KerbWide * 0.5f + 0.2f && Under(p, q, along, About(q)) < 0.1f;
+    bool Kerbed(Piece p, Vector2 q, float along) => FromWalls(q) > KerbWide * 0.5f + 0.2f && Under(p, along, About(q)) < 0.1f;
 
     bool Mouth(Piece p, Vector2 beyond, Vector2 q, float along)
     {
@@ -260,7 +260,7 @@ public sealed partial class PavedStreets
             if (block.piece.slabbed) continue;
             float along = block.piece.square ? 0f : g.at.y - block.from.y;
             var about = About(p);
-            if (Under(block.piece, p, along, about) > 0f || At(p, about, walls).edge < (Falls(block.piece, p, along) ? 0.35f * g.size : -0.2f)) continue;
+            if (Under(block.piece, along, about) > 0f || At(p, about, walls).edge < (Falls(block.piece, p, along) ? 0.35f * g.size : -0.2f)) continue;
             float high = Mathf.Max(Drawn(block, g.at - block.from, out var slope), ground(p));
             grown.Add((g, new Vector3(p.x, high - laid.DropAt(g.at) - Rooted, p.y), slope));
         }

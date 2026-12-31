@@ -119,6 +119,7 @@ public static class RaftScene
                     into.triangles.AddRange(skin.triangles.Select(t => t + first));
                 }
             }
+        if (all.TryGetProperty("along", out var along)) RaftAlong.Lay(along, crew, W, turn, dressed.waterline);
         Fish(others, dressed, (int)F("fish", -1f), stands);
         bool frame = !B("world");
         Vector3 eye = V(all, "eye", Vector3.zero), at = V(all, "at", Vector3.zero);
@@ -126,6 +127,8 @@ public static class RaftScene
         if (B("onSea")) eye.y += Height(eye.x, eye.z);
         Drops(others, eye, at, W, turn);
         Isle(others, F("isle", -1f));
+        if (B("beach")) RaftAlong.Sand(others, W);
+        if (all.TryGetProperty("fetched", out var fetched)) RaftAlong.Fetched(things, W, turn, V(fetched));
         var plains = new List<(string look, PartsMesh.Piece piece)>();
         var sea = B("noSea") ? new PartsMesh.Piece() : Sea(eye, F("foam", 0.12f));
 

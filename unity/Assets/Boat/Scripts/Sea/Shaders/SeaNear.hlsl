@@ -37,31 +37,40 @@ float2 MirroredAt(float4 clip, bool flip)
     return flip ? float2(at.x, 1.0 - at.y) : at;
 }
 
+static const float MirrorFirst = 0.3, MirrorGrows = 1.45, MirrorMoves = 1.5;
+static const int MirrorSteps = 20;
+
 half4 Mirrored(float3 from, float3 ray, float2 pixel, float2 screen)
 {
     float4 clip = mul(GetWorldToHClipMatrix(), float4(from, 1.0)), clipOn = mul(GetWorldToHClipMatrix(), float4(ray, 0.0));
-    float deep = mul(GetWorldToViewMatrix(), float4(from, 1.0)).z, deepOn = mul((float3x3)GetWorldToViewMatrix(), ray).z;
     float2 own = MirroredAt(clip, false);
     bool flip = abs(own.y - screen.y) > abs(1.0 - own.y - screen.y);
-    float t = 0.3 * (0.8 + 0.4 * InterleavedGradientNoise(pixel, 0)), before = 0.0;
-    bool found = false;
-    float2 spread = float2(0.5, flip ? -0.5 : 0.5);
-    for (int i = 0; i < 20; i++)
+    float2 start = MirroredAt(clip, flip), runs = (clipOn.xy - clip.xy / clip.w * clipOn.w) * float2(0.5, flip ? -0.5 : 0.5);
+    float2 leaves = (step(0.0, runs) - start) / (abs(runs) < 1e-9 ? 1e-9 : runs);
+    float farthest = min(leaves.x, leaves.y), dots = max(abs(runs.x) * _ScreenSize.x, abs(runs.y) * _ScreenSize.y) / clip.w;
+    float t = MirrorFirst * (0.8 + 0.4 * InterleavedGradientNoise(pixel, 0)), before = 0.0;
+    int i = (int)clamp(log2(MirrorMoves / max(dots * t, 1e-6)) / log2(MirrorGrows), 0.0, MirrorSteps - 1.0);
+    [branch] if (i > 0)
     {
-        float3 onScreen = clip.xyw + t * clipOn.xyw;
-        float eye = abs(onScreen.z);
-        float2 at = onScreen.xy / onScreen.z;
-        if (eye < 0.05 || max(abs(at.x), abs(at.y)) > 1.0) break;
-        float solid = LinearEyeDepth(SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, at * spread + 0.5, 0).r, _ZBufferParams);
-        if (solid < eye - 0.05)
+        t *= pow(MirrorGrows, i);
+        before = t / MirrorGrows;
+    }
+    bool found = false;
+    [loop] for (; i < MirrorSteps; i++)
+    {
+        float eye = clip.w + t * clipOn.w, along = t / eye;
+        if (eye < 0.05 || along > farthest) break;
+        float raw = SAMPLE_TEXTURE2D_X_LOD(_CameraDepthTexture, sampler_PointClamp, start + runs * along, 0).r;
+        if ((_ZBufferParams.z * raw + _ZBufferParams.w) * (eye - 0.05) > 1.0)
         {
-            found = eye - solid < max(1.5, (t - before) * 1.5);
+            found = eye - LinearEyeDepth(raw, _ZBufferParams) < max(1.5, (t - before) * 1.5);
             break;
         }
         before = t;
-        t *= 1.45;
+        t *= MirrorGrows;
     }
-    if (!found) return 0.0;
+    [branch] if (!found) return 0.0;
+    float deep = mul(GetWorldToViewMatrix(), float4(from, 1.0)).z, deepOn = mul((float3x3)GetWorldToViewMatrix(), ray).z;
     float near = before, far = t;
     for (int j = 0; j < 4; j++)
     {
@@ -231,6 +240,11 @@ static const float SheetStrays = 0.15, SheetGrazes = 0.05;
 float SheetDeep(float along, float up, float stands)
 {
     return max(along * saturate(up), (stands - SheetStrays) * (1.0 - smoothstep(0.0, SheetGrazes, up)));
+}
+
+float SeaEndsAtAStream(float4 bed)
+{
+    return saturate(1.5 + bed.z / 5e4);
 }
 
 half3 WetEdge(float2 screen, half3 drawn, float wetShown, float nearWater)

@@ -81,6 +81,7 @@ public sealed class IslandPlan
     IslandPlan of;
     public IMadeGround made;
     public PlantedIsland planted { get; set; }
+    public PlantedIsland woodsAfar;
     public ILandKept kept { get; set; }
     internal HomesPalms palmsStood;
     public ILaidLand laid;
@@ -121,6 +122,7 @@ public sealed class IslandPlan
         }
     }
     public KeptGround built, taken;
+    public System.Func<List<KeptRound>> spared;
 
     public bool Taken(Vector2 xz) => taken != null && taken.Kept(xz - centre);
 
@@ -468,6 +470,8 @@ public sealed class IslandPlan
         p.GridStep = stood.step;
         p.Landmark = stood.seenTo;
         p.planted = stood.planted;
+        p.built = stood.bare;
+        p.spared = stood.spared;
         if (stood.lamp is { } lamp) p.smoke = new IslandSmoke(Vector2.zero, 0f, 0f, 0f, 0f, false, new[] { lamp });
         return p;
     }
@@ -506,8 +510,6 @@ public sealed class IslandPlan
     }
 
     public static bool CrowdsCapsIsle(IslandPlan p) => (p.centre - CapsIsleCentre).magnitude - p.half - CapsIsleHalf < CapsIsleClear;
-
-    public static IslandPlan CapsIsle(int worldSeed) => IslandWorld.Current.CapsIsle(worldSeed);
 
     public static IslandPlan MakeTownIsle(TownSpot spot, int worldSeed, IMadeGround ground)
     {

@@ -1,0 +1,18 @@
+{
+ "brief": 591,
+ "branch": "perf/first-seen",
+ "ready": true,
+ "page": null,
+ "look": [],
+ "wrong": [
+  "nothing of it has run in Unity or on a card; the PC's recording itself is still to be made, by one command of about three hours",
+  "that warming on Direct3D 11 spares the first draw is what Unity's page says, not something measured",
+  "the cave's 3.3 s and the river's 2.8 s are not proved to be the driver's; the frame that draws every mix of the clouds at once when a mountain comes near is still there",
+  "the last boat and the rocks at sea are not in this branch; they join the tour by their switches"
+ ],
+ "next": [
+  "the PC: node tools/measure/play/forms-tour.mjs, commit the lists, build for play, and compare the STOP lines with and without -warm-ahead, NVIDIA's store cleared before each",
+  "if the stops stay: draw each form once behind the dark, one dot large"
+ ],
+ "ask": null
+}

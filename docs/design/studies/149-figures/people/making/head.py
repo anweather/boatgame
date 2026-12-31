@@ -426,7 +426,7 @@ def hair(p, d, F, strength='half', less=1.):
                     path[i] = q + nn * thick * 2.13
             path = np.c_[[np.convolve(np.r_[[path[0, q]] * 3, path[:, q], [path[-1, q]] * 3], np.ones(7) / 7, 'valid') for q in range(3)]].T
             t = tail(path, thick * k, c, rng, tie, d, 9 if st == 'braid' else 5)
-            low = smooth(kn[2] - .02, nk[2] + .0, t.V[:, 2])
+            low = smooth(nk[2] + .0, kn[2] - .02, t.V[:, 2])
             W = np.tile(HEAD, (len(t.V), 1)) * low[:, None]
             W[:, BI['spine_03']] += 1 - low
             t.W = W

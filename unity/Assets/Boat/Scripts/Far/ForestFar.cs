@@ -69,6 +69,7 @@ public static class ForestFar
     {
         public Vector3 tip;
         public float crown, dip, stem;
+        public bool round;
         public Color leaf;
     }
 

@@ -10,7 +10,7 @@ public sealed class GuestThingsShown
     readonly List<Transform> things = new(), hens = new();
     GuestPlace henPlace, bellPlace;
     LivePerson founder;
-    string made;
+    readonly CameHome made = new();
     long rung;
 
     public GuestThingsShown(Transform under)
@@ -22,12 +22,12 @@ public sealed class GuestThingsShown
     public void Step(SingersAlive alive, SongTold told, int day, DaySky sky, float t, float hour, double world, Vector3 eye)
     {
         var plan = alive.home.plan;
-        var came = SingersAlive.InOrder(told.story);
+        var came = made.Of(told.story);
         int Days(int k) => Mathf.Max(0, day - told.story.HomeOn[came[k]]);
-        string now = $"{day} {hour < GuestThings.EggsGone} {string.Join(" ", came)} {alive.Places.Count}";
-        if (now != made && alive.Places.Count == came.Count)
+        int eggs = hour < GuestThings.EggsGone ? 1 : 0;
+        if (alive.Places.Count == came.Count && !made.Same(day, eggs))
         {
-            made = now;
+            made.Keep(day, eggs);
             Clear();
             for (int k = 0; k < came.Count; k++)
             {

@@ -39,8 +39,6 @@ public sealed class RockHold
         own = new int[far.Length];
     }
 
-    public int Jutting => line.Count;
-
     static ulong Filled(ulong seed, ulong within)
     {
         seed &= within;

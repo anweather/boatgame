@@ -41,8 +41,8 @@ public class CarryingTests
         {
             float hour = Hour(world);
             alive.sway.Step(ship.turn, dt);
-            for (int i = 0; i < CarryPlan.People; i++) local[i] = alive.Local(i, told, ship, ground, world, hour, 0, 0, out bool on) is { seen: true } n ? on ? n.at : ship.Local(n.at) : Vector3.down * 100f;
-            alive.MakeRoom(told, ship, crew, local, dt);
+            for (int i = 0; i < CarryPlan.People; i++) local[i] = alive.Local(i, told, ship, ground, world, hour, out bool on) is { seen: true } n ? on ? n.at : ship.Local(n.at) : Vector3.down * 100f;
+            alive.MakeRoom(told, crew, local, dt);
             for (int i = 0; i < CarryPlan.People; i++)
             {
                 now[i] = alive.Now(i, told, ship, ground, world, hour);
@@ -420,5 +420,23 @@ public class CarryingTests
         }
         TestContext.Out?.WriteLine($"{meshes.Count} builds; {acts.Count} acts, {bake.Bytes / 1024} KB a build, {bake.Bytes / 1024 * meshes.Count / 1024f:0.0} MB in all");
         Assert.Less(bake.Bytes, 1600000);
+    }
+
+    [Test]
+    public void WhoeverStandsOnSomethingStepsOffItAsTheyGoDownToTheBeach()
+    {
+        const float High = 0.7f;
+        var alive = new AboardAlive(rows, frames, null, 7);
+        var ground = Ground();
+        ground.height = _ => 0f;
+        ground.down = new Vector3[ground.beach.Length][];
+        var from = new Vector3(ground.beach[HomeCast.Rar].x + 30f, High, ground.beach[HomeCast.Rar].z);
+        ground.down[HomeCast.Rar] = new[] { from, new Vector3(ground.beach[HomeCast.Rar].x, 0f, ground.beach[HomeCast.Rar].z) };
+        var told = new PeopleCarried();
+        told.GoDown(1000.0, 0);
+        Vector3 At(double world) => alive.Now(HomeCast.Rar, told, default, ground, world, 12f).at;
+        Assert.Less((At(1000.0) - from).magnitude, 0.05f);
+        for (double world = 1000.0; world < 1010.0; world += 0.1) Assert.Less(Mathf.Abs(At(world + 0.1).y - At(world).y), 0.12f);
+        Assert.AreEqual(0f, At(1005.0).y, 0.001f);
     }
 }

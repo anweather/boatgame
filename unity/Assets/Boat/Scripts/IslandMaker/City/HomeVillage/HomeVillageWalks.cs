@@ -5,6 +5,8 @@ using UnityEngine;
 // How the home village is walked: the shortest way between two places along the plan's ways, the trodden round of the fire and the dock (Walk, in metres); the places every home needs (Places: the spring, the children's green, the fire, the stall, the dock's foot, each with the farthest it may be); and how many people pass along each stretch of the ways at a time of day (Flow), from where each household wakes, works, plays and sits of an evening.
 public static class HomeVillageWalks
 {
+    const float Meets = 1.7f;
+
     sealed class Net
     {
         public readonly List<Vector2> at = new();
@@ -22,6 +24,37 @@ public static class HomeVillageWalks
             float d = (at[a] - at[b]).magnitude;
             next[a].Add((b, d));
             next[b].Add((a, d));
+        }
+
+        HashSet<int> Reached(int from)
+        {
+            var reached = new HashSet<int> { from };
+            var open = new Stack<int>();
+            open.Push(from);
+            while (open.Count > 0)
+                foreach (var (to, _) in next[open.Pop()])
+                    if (reached.Add(to)) open.Push(to);
+            return reached;
+        }
+
+        (float off, int to) NearestOutside(int from, HashSet<int> reached)
+        {
+            (float off, int to) best = (float.MaxValue, -1);
+            for (int j = 0; j < at.Count; j++)
+                if (!reached.Contains(j) && (at[from] - at[j]).sqrMagnitude is var off && off < best.off) best = (off, j);
+            return best;
+        }
+
+        public void JoinsWhatIsCutOff()
+        {
+            for (var reached = Reached(0); reached.Count < at.Count; reached = Reached(0))
+            {
+                int from = -1;
+                (float off, int to) best = (float.MaxValue, -1);
+                foreach (int i in reached)
+                    if (NearestOutside(i, reached) is var near && near.off < best.off) (from, best) = (i, near);
+                Join(from, best.to);
+            }
         }
 
         public int Nearest(Vector2 p)
@@ -85,7 +118,8 @@ public static class HomeVillageWalks
         Line(Enumerable.Range(0, 9).Select(i => plan.site.dockFrom + plan.site.toSea * (i * 2.2f - 0.5f)).ToList(), k++);
         for (int i = 0; i < n.at.Count; i++)
             for (int j = i + 1; j < n.at.Count; j++)
-                if (owner[i] != owner[j] && (n.at[i] - n.at[j]).magnitude < 1.7f) n.Join(i, j);
+                if (owner[i] != owner[j] && (n.at[i] - n.at[j]).magnitude < Meets) n.Join(i, j);
+        n.JoinsWhatIsCutOff();
         return n;
     }
 

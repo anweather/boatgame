@@ -34,7 +34,7 @@ public static class ThreeCitiesPlaced
         var handMade = IslandWorld.Current.HandMade(worldSeed);
         var placed = IslandLayout.All(worldSeed, handMade);
         var sites = WorldSites.Make(worldSeed, placed);
-        sites.LayWays(handMade);
+        sites.LayWays(IslandWorld.Current.KeptAtSea(worldSeed));
         return WorldOf(worldSeed, pace, placed, sites, handMade);
     }
 

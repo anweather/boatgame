@@ -11,7 +11,7 @@ public sealed class HomeVillageWeatherShown : MonoBehaviour
     public HomeVillageParts parts;
 
     readonly Dictionary<string, (Transform drawn, long sum)> stands = new();
-    readonly Dictionary<string, (Transform drawn, HomeBoatNow then, float lng)> boats = new();
+    readonly Dictionary<string, (Transform drawn, HomeBoatNow then, float lng, int number)> boats = new();
     Task<List<(HomeVillageParts.Part part, KitMesh mesh)>> making;
     Task<(List<(string type, KitMesh mesh)> all, float since)> moving;
     string drawn;
@@ -105,7 +105,7 @@ public sealed class HomeVillageWeatherShown : MonoBehaviour
             Sounds.Once("Fire: hiss", Village.Instance.Hearth, 0.35f, 1f, 1.5f, 22f);
         }
         Changed();
-        if (state.Any) Moves(t);
+        if (state.Any) Moves();
         else if (boats.Count > 0) Ashore();
     }
 
@@ -169,7 +169,7 @@ public sealed class HomeVillageWeatherShown : MonoBehaviour
         });
     }
 
-    void Moves(float t)
+    void Moves()
     {
         if (moving is { IsCompleted: true })
         {
@@ -208,7 +208,7 @@ public sealed class HomeVillageWeatherShown : MonoBehaviour
             left.Remove(type);
             if (boats.TryGetValue(type, out var was)) Gone(was.drawn);
             int boat = type.StartsWith("a boat") ? int.Parse(type.Substring(type.LastIndexOf(' ') + 1)) : -1;
-            boats[type] = (KitDrawn.Draw(transform, type, mesh, false), boat < 0 ? default : ways.At(then, boat), boat < 0 ? 0f : ways.Ways[boat].lng);
+            boats[type] = (KitDrawn.Draw(transform, type, mesh, false), boat < 0 ? default : ways.At(then, boat), boat < 0 ? 0f : ways.Ways[boat].lng, boat);
         }
         foreach (string type in left)
         {
@@ -224,9 +224,9 @@ public sealed class HomeVillageWeatherShown : MonoBehaviour
         foreach (var kv in boats)
         {
             if (kv.Value.lng <= 0f) continue;
-            var now = ways.At(state, int.Parse(kv.Key.Substring(kv.Key.LastIndexOf(' ') + 1)));
-            var (from, was) = HomeVillageParts.Stood(plan, kv.Value.then, kv.Value.lng);
-            var (to, turn) = HomeVillageParts.Stood(plan, now, kv.Value.lng);
+            var now = ways.At(state, kv.Value.number);
+            var (from, was) = HomeVillageParts.Stood(plan, kv.Value.then);
+            var (to, turn) = HomeVillageParts.Stood(plan, now);
             var by = turn * Quaternion.Inverse(was);
             kv.Value.drawn.localPosition = to - by * from;
             kv.Value.drawn.localRotation = by;

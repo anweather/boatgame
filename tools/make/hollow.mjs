@@ -24,7 +24,7 @@ for (const [tool, file, ...how] of [['hollow-keep', kept, ...(dark ? ['--dark'] 
 if (what === 'file') process.exit(0);
 if (what === 'see') {
   const stands = ways ? (await import('../dark-bench/ways.mjs')).posed : null, views = JSON.parse(readFileSync(path.join(root, `tools/dark-bench/${ways ? 'ways' : 'hollow'}-views.json`), 'utf8')).views, into = path.resolve(folder), tried = path.join(into, 'eyes.txt');
-  const lines = (ways ? views.map((v) => ({ hour: 9.5, ...stands(v) })) : Eyes.map((n) => views.find((v) => v.name.startsWith(`${n}-`)))).flatMap((v) => [`say ${v.title}`, `hour ${v.hour}`, `at ${v.eye[0]} ${(v.eye[1] - EyeHigh).toFixed(2)} ${v.eye[2]}`, 'wait 10', `look ${v.at.join(' ')}`, `shot ${v.name}`, `fps ${v.name} 5`]);
+  const lines = (ways ? views.map((v) => ({ hour: 9.5, ...stands(v) })) : Eyes.map((n) => views.find((v) => v.name.startsWith(`${n}-`)))).flatMap((v) => [`say ${v.title}`, `hour ${v.hour}`, `at ${v.eye[0]} ${(v.eye[1] - EyeHigh).toFixed(2)} ${v.eye[2]}`, 'wait 30', `look ${v.at.join(' ')}`, `shot ${v.name}`, `fps ${v.name} 5`]);
   mkdirSync(into, { recursive: true });
   writeFileSync(tried, `${lines.join('\n')}\n`);
   process.exit(spawnSync('node', [path.join(root, 'tools/measure/city/cap-town-try.mjs'), tried, into, '--hollow', '--hour', '9.5', '--', '-new-game', ...(ways ? ['-hollow-ways'] : []), ...more], { stdio: 'inherit' }).status ?? 1);

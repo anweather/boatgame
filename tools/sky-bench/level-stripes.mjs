@@ -34,14 +34,15 @@ export function gapsIn(light, width, height, upright = false) {
 }
 
 export function keptLight(view, more = [], env = {}) {
+  const made = env.SKY_BENCH_BUILD ?? kept;
   const folder = mkdtempSync(join(tmpdir(), 'level-stripes-')), run = `level-stripes-${process.pid}-${folder.slice(-6)}`, [width, height] = view[view.indexOf('--size') + 1].split('x').map((n) => Number(n) / 2);
   try {
     const said = spawnSync(process.execPath, [join(here, 'bench.mjs'), 'draw', '--mask', '--run', run, '--out', join(folder, 'view.png'), ...view, ...more], { encoding: 'utf8', env: { ...process.env, ...env } });
     if (said.status !== 0) throw new Error(said.stderr);
-    return { light: lightKept(readFileSync(join(kept, run, 'clouds.f32')), width, height), width, height };
+    return { light: lightKept(readFileSync(join(made, run, 'clouds.f32')), width, height), width, height };
   } finally {
     rmSync(folder, { recursive: true, force: true });
-    rmSync(join(kept, run), { recursive: true, force: true });
+    rmSync(join(made, run), { recursive: true, force: true });
   }
 }
 

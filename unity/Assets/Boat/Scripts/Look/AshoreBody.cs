@@ -60,6 +60,7 @@ public sealed class AshoreBody
     public int corners, indices;
     public Frame frame = Frame.Still;
     public readonly Ring[] rings = new Ring[MostRings];
+    public readonly Vector3[] points = new Vector3[MostRings];
 
     static readonly Vector2[][] Rounds = Rounded(24);
 

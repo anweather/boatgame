@@ -5,7 +5,8 @@ using UnityEngine;
 // Hold the rope in the played world (-hold-the-rope with -town peak-hanging; off, and then nothing here is made, loaded or sent): at the head of the plank street, by day, a woman of the Tied ties a rope round herself and holds its end out to whoever comes; what comes of it the rule says (RopeKeeping over RopeRound). The rule decides on the host's machine; a friend's hands are told to it and it tells everybody; each machine steps its own feet and a fall under way between two tellings, and shows what comes of it: her and three children (RopeFolk), the ropes as a boat's sheets are drawn, a line renderer each in the kit's rope (RopeLines), the loose gutter, the nets and the kite (RopeShapes), and in one's own arms, eyes and ears what the rope does (RopeFelt). Nothing is written on the screen but what she says.
 public sealed partial class RopeInPlay : MonoBehaviour
 {
-    public const string Flag = "-hold-the-rope", Folder = "PeakFolk/";
+    public const string Flag = "-hold-the-rope", Folder = "PeakFolk/", Kept = "rope";
+    const string TheHost = "host";
     public const int Rows = 164;
     public const float TellsOut = 0.1f, TellsNear = 0.4f, TellsFar = 3f, NearTo = 60f, Mouth = 1.35f, HoldsUpFrom = 2.4f, HoldsUpTo = 1.6f, SeesNets = 160f;
 
@@ -42,7 +43,7 @@ public sealed partial class RopeInPlay : MonoBehaviour
     LineRenderer kiteLine;
     float[] arrived;
     RopeHands sent;
-    float nextTell, clock, thread;
+    float nextTell, nextKnown, clock, thread;
     Vector3 tiedFrom;
     RopeStage said = (RopeStage)(-1);
     bool pointed, tells, wasOut, palm;
@@ -56,12 +57,13 @@ public sealed partial class RopeInPlay : MonoBehaviour
 
     float Hour => theSky.Here ? theSky.Hour : 12f;
 
-    public static RopeInPlay Begin(Transform town, float[] kept)
+    public static RopeInPlay Begin(Transform town, RopeKeeping before, string saved)
     {
         var go = new GameObject("Hold the rope");
         go.transform.SetParent(town, false);
         var rope = go.AddComponent<RopeInPlay>();
-        if (kept != null) rope.keeping.Hears(kept);
+        if (before != null) rope.keeping.GoesOnFrom(before);
+        else if (saved != null) rope.keeping.Opens(saved, Today);
         return rope;
     }
 
@@ -149,6 +151,17 @@ public sealed partial class RopeInPlay : MonoBehaviour
     {
         var s = Crews.Here;
         return s == null || s.Aboard || s.Swimming || s.Diving || s.Hanging ? null : RopeGround.One(Shared.Me, s.transform.position - Corner, s.Yaw * Mathf.Deg2Rad);
+    }
+
+    public void Opens(string saved) => keeping.Opens(saved, Today);
+
+    void Knows()
+    {
+        if (!Shared.Keeper || !GameClock.Reached(nextKnown)) return;
+        nextKnown = GameClock.Next(1f);
+        keeping.Knows(Shared.Me, TheHost);
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) keeping.Knows(c.Who, c.Key);
     }
 
     static bool Level(in RopeOne o) => o.high > -7f && o.high < 3f;
@@ -293,6 +306,7 @@ public sealed partial class RopeInPlay : MonoBehaviour
         Hands();
         if (Shared.Crew) keeping.Follows(dt, Shared.Me);
         else keeping.Step(dt, Today, Hour, crew);
+        Knows();
         felt.Step(dt, keeping, Shared.Me, Crews.Here is { } s && s.Sits);
         CarriedElse.Now.eyes = keeping.Tied(Shared.Me) ? felt.eyes : Vector3.zero;
         Tell();

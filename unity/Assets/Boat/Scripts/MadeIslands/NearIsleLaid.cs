@@ -59,22 +59,36 @@ public sealed class NearIsleLaid : IMadeGround, ILaidLand
 
     VillageGroundMap MakeTrodden()
     {
-        var map = HomeVillageGround.Of(Plan);
+        var map = HomeVillageGround.Of(Plan, WorksReach());
         for (int j = 0; j < map.height; j++)
             for (int i = 0; i < map.width; i++)
             {
                 var at = Plan.site.Local(map.Centre(i, j));
                 int k = (j * map.width + i) * 4;
-                if (InWorks(at, 0f)) map.rgba[k] = Math.Max(map.rgba[k], (byte)200);
+                map.rgba[k] = Math.Max(map.rgba[k], (byte)Mathf.RoundToInt(WorksTrod * 255f * InWorks(at)));
             }
         return TroddenGiven.To(new VillageGroundMap { corner = map.corner, texel = map.texel, width = map.width, height = map.height, rgba = map.rgba, bare = VillageGroundMap.Trodden(map.corner, map.texel, map.width, map.height, map.rgba) }, Plan, Vector2.zero, ground);
     }
 
-    static bool InWorks(Vector2 at, float past)
+    public const float WorksTrod = 200f / 255f, WorksFade = 2.2f, WorksRagged = 1.6f;
+
+    static IEnumerable<(Vector2 at, float reach)> WorksReach()
     {
         foreach (var (u0, v0, u1, v1) in Works)
-            if (at.x > u0 - past && at.x < u1 + past && at.y > v0 - past && at.y < v1 + past) return true;
-        return false;
+            foreach (var corner in new[] { new Vector2(u0, v0), new Vector2(u1, v0), new Vector2(u0, v1), new Vector2(u1, v1) }) yield return (ToIsle(corner), WorksFade + WorksRagged);
+    }
+
+    public static float InWorks(Vector2 at)
+    {
+        float most = 0f;
+        foreach (var (u0, v0, u1, v1) in Works)
+        {
+            float past = Mathf.Max(Mathf.Max(u0 - at.x, at.x - u1), Mathf.Max(v0 - at.y, at.y - v1));
+            if (past >= WorksFade + WorksRagged) continue;
+            float ragged = WorksRagged * (0.7f * SettlementSums.Noise(at.x / 5.3f, at.y / 5.3f, 6371) + 0.3f * SettlementSums.Noise(at.x / 1.7f, at.y / 1.7f, 6372));
+            most = Mathf.Max(most, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((WorksFade - past - ragged) / (2f * WorksFade))));
+        }
+        return most;
     }
 
     KeptGround MakeBare(bool ways)

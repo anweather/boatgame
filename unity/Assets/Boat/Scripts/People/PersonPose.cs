@@ -8,13 +8,23 @@ public sealed class PersonPose
     public readonly PersonFrame frame;
     public readonly Quaternion[] turned = new Quaternion[PersonBones.Count], whole = new Quaternion[PersonBones.Count];
     public readonly Vector3[] at = new Vector3[PersonBones.Count];
-    public Vector3 hips;
+    public Vector3 hips, heldAt;
+    public Quaternion heldTurn;
 
     public PersonPose(PersonFrame frame)
     {
         this.frame = frame;
         for (int b = 0; b < PersonBones.Count; b++) turned[b] = Quaternion.identity;
         Solve();
+    }
+
+    Quaternion[] kept;
+
+    public Quaternion[] Kept()
+    {
+        kept ??= new Quaternion[turned.Length];
+        System.Array.Copy(turned, kept, kept.Length);
+        return kept;
     }
 
     static readonly int[][] below = Below();

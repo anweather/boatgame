@@ -17,6 +17,7 @@ public sealed class FindsInPlay : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
+        if (ThreeHours.On && TrailsToViews.On) KnownHere.Two.Found = Finds.AtHome;
         var go = new GameObject("Finds");
         DontDestroyOnLoad(go);
         go.AddComponent<FindsInPlay>();

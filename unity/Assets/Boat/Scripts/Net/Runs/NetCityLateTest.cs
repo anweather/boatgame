@@ -105,8 +105,8 @@ public class NetCityLateTest : NetRun
             letGoSaid = true;
             var kept = new System.Text.StringBuilder();
             foreach (int d in mine)
-                if (Shared.DoorsKept.Holds(awayFrom, d, out bool open)) kept.Append(' ').Append(d).Append(open ? ":open" : ":shut");
-            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET CITYLATE the host away, its city let go at {0:0.0} s of the world, {1} swings kept, players {2}; of its pushes kept:{3}", GameClock.World, Shared.DoorsKept.Count, Net.ConnectedClientsIds.Count, kept));
+                if (CityDoorsTold.Kept.Holds(awayFrom, d, out bool open)) kept.Append(' ').Append(d).Append(open ? ":open" : ":shut");
+            Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET CITYLATE the host away, its city let go at {0:0.0} s of the world, {1} swings kept, players {2}; of its pushes kept:{3}", GameClock.World, CityDoorsTold.Kept.Count, Net.ConnectedClientsIds.Count, kept));
         }
     }
 }

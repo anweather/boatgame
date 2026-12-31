@@ -17,6 +17,7 @@
 #   dark     the dark places (-dark-places): the light laid once into a cave, a hold or a shut room, the eye that opens to it, lamps in hands, the sun's beam; using only world and the air's shaders
 #   materials the material library (M01, docs/design/studies/materials/): every substance (wood, stone, cloth, rope, straw ...) defined
 #            once as a swatch, its kinds, forms and variants as layers over it, the kit's looks and the paintings; a leaf: only a module that names a library type uses it (the trim, M01)
+#   doors    a city's and a town's doors as friends tell each other of them (brief 603, out of the faces, which were full): what is kept while nobody holds that city's doors here, and forgotten in another world; using world and faces
 #   between  a thing two players may both hold, hand over and throw to each other (#1782): its rule, who keeps it, what is asked and told; knowing nothing of what it is used for
 #   patches  the patches' rules (D38): wet, heat and fire on a thing's surface in small squares of a material, knowing nothing of what they cover
 #   chemistry the spell chemistry's rules (D41): the 5e game's chemistry core, a piece vendored read only at
@@ -40,6 +41,9 @@
 #   city     a great city in play (C38): its ground, streets and quay drawn from its plan, and its own scene
 #   freshcity a great city planned land first on worn ground (#1792), an experiment above the island maker
 #   hulkcity a city of lashed hulks planned water first (#1794), an experiment beside the fresh city, whose reading of an island it asks
+#   castleshown the castle island in play (#1823): its built shapes, plants, waters and firm things drawn and laid on the island as raised
+#   castleislelived the castle island by the clock (#1823): its lamps lit as the villages' are
+#   castleisle the island with the Japanese castle, land first (#1823), an experiment: its rock, water, woods, terraces, ways and buildings as plain sums; using only world and the islands' plan's erosion
 #   islandmaker the island maker (D26): biomes, recipes, an island's shape from its recipe, the landing check; the islands it makes handed to the islands' plan (K02)
 #   citykindfaces the city kind's words (the study docs/design/studies/city-kind/): the record naming a great city's seven parts by
 #            their ids, above the world and below every part, so the parts can share it without knowing each other
@@ -59,6 +63,9 @@
 #            asked for, and the pack's hunt run by the machine that masters the place
 #   betweenshown the first two uses of a thing between two players (#1782, -between-two): the hot coal and the long mast, where they stand at home, and the module laid over the hands, the crew and the network
 #   legendshown the creatures of legend in play (#1633, #1635): the shadow, the hush, the marks and the trodden grass shown from the legend's sums on the islands as raised
+#   castletown a lord's castle over the ocean and the walled town below it, land first (#1824), an experiment beside the fresh city, whose reading of a recipe's text it uses, its cliff the land plan's broken rock
+#   castleinworld the castle town put into the played world (-castle-town, #1824): its place, its island handed to the plan, its shapes cut into pieces, drawn and stood on
+#   castlelived the castle town lived in (-castle-town, #1824): its people by the clock, its beasts, its drawbridges by the windlass, smoke and lamps; above the city, whose villages' people it is drawn as
 #   save     the saved game as plain values and its stores, the loose things' and the flax's records in it
 #   air      the air's sums (R15): the air between the eye and what it sees, the far haze's ring, the atmosphere's tables, the
 #            clouds' shadows as the shaders read them, and the one writer of each into the drawing; using only world
@@ -96,6 +103,7 @@ module chances  uses world
 module frame    uses world
 module faces    uses world
 module wing     uses world
+module doors    uses world faces
 module between  uses world
 module dark     uses world air
 module chemistry uses
@@ -113,7 +121,12 @@ module citykindfaces uses world
 module kit      uses world frame leaves light materials citykindfaces
 module islandmaker uses world faces leaves light fire climate landplan paths citykindfaces materials kit
 module freshcity uses world landplan paths citykindfaces materials kit islandmaker
+module castleisle uses world landplan
+module castleshown uses world faces frame air leaves landplan castleisle islandmaker materials kit land
+module castleislelived uses world faces sky city islandmaker castleisle castleshown
 module hulkcity uses world landplan citykindfaces islandmaker kit freshcity materials
+module castletown uses world freshcity landplan
+module castleinworld uses world landplan islandmaker materials kit castletown far land dark
 module legend   uses world faces leaves climate landplan sky air islandmaker
 module dinosaurs uses world faces frame light landplan sky air islandmaker legend land
 module legendshown uses world faces landplan sky air islandmaker legend land life look
@@ -134,12 +147,13 @@ module life     uses world faces frame chances leaves climate landplan sky air f
 module boats    uses world faces people frame chances light fire climate landplan save sky air far sea ice look land patches boatplan materials kit dark
 module ship     uses world faces landplan save sky air far sea look land boats patches boatplan kit
 module meteor   uses world faces chances climate landplan save sky air far sea ice look land boats patches strike boatplan materials
-module city     uses world faces frame light fire climate landplan paths save sky air far sea look land islandmaker boats talk goals asks people boatplan citykindfaces citykind materials kit patches games wing dark
+module city     uses world faces frame light fire climate landplan paths save sky air far sea look land islandmaker boats talk goals asks people boatplan citykindfaces citykind materials kit patches games wing dark doors
 module player   uses world faces frame chances climate people landplan dinosaurs save sky air far sea ice look land life boats ship patches chart boatplan materials planfaces wing
+module castlelived uses world faces people talk look sky land city castletown castleinworld
 module trade    uses world faces people landplan goals asks sky land islandmaker boats talk city materials kit
 module sound    uses world faces goals climate landplan sky air far sea land life boats ship player patches boatplan wing
-module net      uses world faces chances landplan save sky air far sea ice look land life boats ship player people sound patches chart meteor boatplan menu wing
-module menu     uses world faces chances climate landplan save sky air far sea ice look land life boats ship player sound patches chart city boatplan wing
+module net      uses world faces chances landplan save sky air far sea ice look land life boats ship player people sound patches chart meteor boatplan menu wing doors
+module menu     uses world faces chances climate landplan save sky air far sea ice look land life boats ship player sound patches chart city boatplan wing doors
 module measure  uses *
 module betweenshown uses world faces fire landplan sea land kit between
 module crossing uses world faces frame landplan sky air far sea look land islandmaker boats boatplan talk goals chart player life materials kit
@@ -160,6 +174,7 @@ assembly Boat.Chances      Scripts/Chances/       chances
 assembly Boat.Frame        Scripts/Frame/         frame
 assembly Boat.Faces        Scripts/Faces/         faces
 assembly Boat.Wing         Scripts/Wing/          wing
+assembly Boat.Doors        Scripts/Doors/         doors
 assembly Boat.Between      Scripts/Between/       between
 assembly Boat.Dark         Scripts/Dark/          dark
 assembly Boat.CityKindFaces Scripts/CityKinds/Faces/ citykindfaces
@@ -180,7 +195,9 @@ assembly Boat.Kit        Scripts/Kit/          kit
 assembly Boat.KitDrawn   Scripts/Kit/Drawn/    +Boat.World +Boat.Frame +Boat.Leaves +Boat.Light +Boat.Materials +Boat.Kit
 assembly Boat.IslandMaker Scripts/IslandMaker/  islandmaker
 assembly Boat.FreshCity  Scripts/FreshCity/    freshcity
+assembly Boat.CastleIsle Scripts/CastleIsle/   castleisle
 assembly Boat.HulkCity   Scripts/HulkCity/     hulkcity
+assembly Boat.CastleTown Scripts/CastleTown/   castletown
 assembly Boat.CityKinds  Scripts/CityKinds/    citykind
 assembly Boat.Chart       Scripts/Chart/        chart
 assembly Boat.Asks        Scripts/Asks/         asks
@@ -194,7 +211,12 @@ assembly Boat.Legend      Scripts/Legend/       legend
 assembly Boat.Look        Scripts/Look/         look
 assembly Boat.BoatPlan    Scripts/BoatPlan/     boatplan
 assembly Boat.Land        Scripts/Land/         land +Boat.KitDrawn +Unity.InputSystem +Unity.Collections +Unity.Mathematics
+assembly Boat.CastleInWorld Scripts/CastleTown/InWorld/ castleinworld +Boat.MadeIslands +Boat.KitDrawn
+assembly Boat.CastleLived Scripts/CastleTown/Lived/ castlelived
 assembly Boat.LegendDrawn Scripts/Legend/Drawn/ dinosaurs +Boat.MadeIslands
+assembly Boat.CastleShown Scripts/CastleIsle/Shown/ castleshown +Boat.MadeIslands +Boat.KitDrawn
+Scripts/CastleIsle/Lived/          castleislelived
+assembly Boat.CastleIsleLived Scripts/CastleIsle/Lived/ castleislelived
 assembly Boat.Life        Scripts/Life/         life
 assembly Boat.BetweenShown Scripts/Between/Shown/ betweenshown +Boat.KitDrawn
 assembly Boat.LegendShown Scripts/Legend/Shown/ legendshown +Boat.MadeIslands +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime
@@ -211,7 +233,7 @@ assembly Boat.Crossing    Scripts/Crossing/     crossing +Boat.KitDrawn +Boat.Ma
 assembly Boat.Sound       Scripts/Sound/        sound +Boat.Look +Unity.Mathematics
 assembly Boat.Menu        Scripts/Menu/         menu +Boat.IslandMaker +Boat.CityScene +Unity.InputSystem +Unity.RenderPipelines.Universal.Runtime
 assembly Boat.Net         Scripts/Net/          net +Unity.Netcode.Runtime +Unity.Networking.Transport +Unity.Services.Core +Unity.Services.Authentication +Unity.Services.Multiplayer +Unity.Services.Vivox +Unity.Collections +Unity.InputSystem
-assembly Boat.Measure     Scripts/Measure/      measure +Unity.InputSystem +Unity.Collections +Unity.RenderPipelines.Core.Runtime
+assembly Boat.Measure     Scripts/Measure/      measure +Unity.InputSystem +Unity.Collections +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime
 assembly Boat.NetRuns     Scripts/Net/Runs/     +* +Unity.Netcode.Runtime +Unity.InputSystem +Unity.Collections +Unity.RenderPipelines.Core.Runtime
 assembly Assembly-CSharp  -                     +*
 assembly Boat.Editor      Editor/               editor +Unity.Netcode.Runtime +Unity.RenderPipelines.Core.Runtime +Unity.RenderPipelines.Universal.Runtime
@@ -305,7 +327,12 @@ Scripts/Strike/                    strike
 Scripts/Meteor/                    meteor
 Scripts/IslandMaker/               islandmaker
 Scripts/FreshCity/                 freshcity
+Scripts/CastleIsle/                castleisle
+Scripts/CastleIsle/Shown/          castleshown
 Scripts/HulkCity/                  hulkcity
+Scripts/CastleTown/                castletown
+Scripts/CastleTown/InWorld/        castleinworld
+Scripts/CastleTown/Lived/          castlelived
 Scripts/CityKinds/                 citykind
 Scripts/CityKinds/Faces/           citykindfaces
 Scripts/Kit/                       kit
@@ -327,6 +354,7 @@ Scripts/Leaves/                    leaves
 Scripts/Light/                     light
 Scripts/Fire/                      fire
 Scripts/Wing/                      wing
+Scripts/Doors/                     doors
 Scripts/Between/                   between
 Scripts/Dark/                      dark
 Scripts/Climate/                   climate

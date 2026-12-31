@@ -51,10 +51,10 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     public const int StonesAFrame = 10;
     public const float LooksFrom = 900f, FreedWithin = 3f;
 
-    const string ColumnsKeyword = "_ROCK_COLUMNS", LayersKeyword = "_ROCK_LAYERS", GorgeKeyword = "_ROCK_GORGE", GorgeAndLayersKeyword = "_ROCK_GORGE_LAYERS", PeakKeyword = "_ROCK_PEAK", StemKeyword = "_ROCK_STEM", PoolsKeyword = "_ROCK_POOLS";
+    const string ColumnsKeyword = "_ROCK_COLUMNS", CalmKeyword = "_ROCK_CALM", LayersKeyword = "_ROCK_LAYERS", GorgeKeyword = "_ROCK_GORGE", GorgeAndLayersKeyword = "_ROCK_GORGE_LAYERS", PeakKeyword = "_ROCK_PEAK", StemKeyword = "_ROCK_STEM", PoolsKeyword = "_ROCK_POOLS", FlowsKeyword = "_ROCK_FLOWS", FeetKeyword = "_ROCK_FEET", FeetAndLayersKeyword = "_ROCK_FEET_LAYERS";
     const MeshUpdateFlags Quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontRecalculateBounds;
 
-    static readonly int OldId = Shader.PropertyToID("_RockOld"), DarkId = Shader.PropertyToID("_RockDark"), FreshId = Shader.PropertyToID("_RockFresh"), SoftId = Shader.PropertyToID("_RockSoft"), TurfId = Shader.PropertyToID("_RockTurf"), PlaceId = Shader.PropertyToID("_RockPlace"), BandId = Shader.PropertyToID("_RockBand");
+    static readonly int OldId = Shader.PropertyToID("_RockOld"), DarkId = Shader.PropertyToID("_RockDark"), FreshId = Shader.PropertyToID("_RockFresh"), SoftId = Shader.PropertyToID("_RockSoft"), TurfId = Shader.PropertyToID("_RockTurf"), LawnId = Shader.PropertyToID("_RockLawn"), PlaceId = Shader.PropertyToID("_RockPlace"), BandId = Shader.PropertyToID("_RockBand");
 
     static readonly VertexAttributeDescriptor[] Layout =
     {
@@ -63,7 +63,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         new(VertexAttribute.TexCoord0, VertexAttributeFormat.UNorm8, 4),
     };
 
-    static readonly int LaidId = Shader.PropertyToID("_RockLaid"), BeddedId = Shader.PropertyToID("_RockBedded"), PartedId = Shader.PropertyToID("_RockParted"), LinedId = Shader.PropertyToID("_RockLined"), WateredId = Shader.PropertyToID("_RockWatered"), GorgeOldId = Shader.PropertyToID("_GorgeOld"), GorgeDarkId = Shader.PropertyToID("_GorgeDark");
+    static readonly int LaidId = Shader.PropertyToID("_RockLaid"), BeddedId = Shader.PropertyToID("_RockBedded"), PartedId = Shader.PropertyToID("_RockParted"), LinedId = Shader.PropertyToID("_RockLined"), WateredId = Shader.PropertyToID("_RockWatered"), FlowsLowId = Shader.PropertyToID("_RockFlowsLow"), FlowsHighId = Shader.PropertyToID("_RockFlowsHigh"), FlowsWayId = Shader.PropertyToID("_RockFlowsWay"), FlowsWornId = Shader.PropertyToID("_RockFlowsWorn"), GorgeOldId = Shader.PropertyToID("_GorgeOld"), GorgeDarkId = Shader.PropertyToID("_GorgeDark");
 
     static Mesh[] stoneShapes;
 
@@ -200,18 +200,19 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         }
     }
 
-    static string Painted(IBrokenRock rock, StoneLayers layers) => rock is DoorCliffs ? ColumnsKeyword : rock is IPooledRock ? PoolsKeyword : rock is ISeaLitRock ? StemKeyword : rock is IBeddedRock ? PeakKeyword : JoinedRock.GorgeIn(rock) == null ? layers == null ? null : LayersKeyword : layers == null ? GorgeKeyword : GorgeAndLayersKeyword;
+    static string Painted(IBrokenRock rock, StoneLayers layers) => rock is DoorCliffs ? ColumnsKeyword : rock is IPooledRock ? PoolsKeyword : rock is ISeaLitRock ? StemKeyword : rock is IBeddedRock ? PeakKeyword : rock is IslandCliffs { cliffs: { feet: true } } ? layers != null ? FeetAndLayersKeyword : FeetKeyword : JoinedRock.GorgeIn(rock) == null ? layers == null ? rock is IslandCliffs { cliffs: { aslant: not null } } ? CalmKeyword : null : layers.page.flows != null ? FlowsKeyword : LayersKeyword : layers == null ? GorgeKeyword : GorgeAndLayersKeyword;
 
-    static Material LookOf(Material from, Made g)
+    static Material LookOf(Material from, Made g, bool manyInOneDraw = false)
     {
         var look = g.look;
         var layers = JoinedRock.LayersIn(g.rock);
-        var made = new Material(from) { hideFlags = HideFlags.DontSave };
+        var made = new Material(from) { hideFlags = HideFlags.DontSave, enableInstancing = manyInOneDraw };
         made.SetVector(OldId, look.old);
         made.SetVector(DarkId, look.dark);
         made.SetVector(FreshId, look.fresh);
         made.SetVector(SoftId, look.soft);
         made.SetVector(TurfId, look.turf);
+        if (IslandWorld.Current.CliffFeet) made.SetVector(LawnId, look.lawn);
         made.SetVector(GorgeOldId, g.gorgeLook.old);
         made.SetVector(GorgeDarkId, g.gorgeLook.dark);
         if (Painted(g.rock, layers) is { } painted) made.EnableKeyword(painted);
@@ -221,6 +222,11 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         made.SetVector(PartedId, layers.Parted);
         made.SetVector(LinedId, layers.Lined);
         made.SetVector(WateredId, layers.Watered);
+        if (layers.page.flows is not { } flows) return made;
+        made.SetVector(FlowsLowId, flows.Lower);
+        made.SetVector(FlowsHighId, flows.Upper);
+        made.SetVector(FlowsWayId, flows.Way);
+        made.SetVector(FlowsWornId, flows.Worn);
         return made;
     }
 
@@ -275,7 +281,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             g.stones[k] = MeshOf("Fallen stone", new CliffPacked(stones.Drawn(k)), -Vector3.one, Vector3.one);
             g.stonesSeen[k] = new List<Matrix4x4>();
         }
-        g.stoneLook = LookOf(island.owner.brokenCliff, g);
+        g.stoneLook = LookOf(island.owner.brokenCliff, g, true);
         var place = island.root.transform.position;
         g.stoneLook.SetVector(PlaceId, new Vector4(place.x, place.y, place.z, 1f));
     }

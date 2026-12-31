@@ -61,7 +61,7 @@ public class ValleyMadeAheadTests
     public void TheGameMakesNoWorldOnAWorker()
     {
         string shown = File.ReadAllText(Path.Combine(Streaming("Chemistry"), "..", "..", "Boat", "Scripts", "ValleyChem", "ValleyChemShown.cs"));
-        Assert.That(shown, Does.Contain("Ahead.Read(rules, isle)"));
+        Assert.That(shown, Does.Contain("Ahead.Read(rules, isle, stands: "));
         Assert.That(shown, Does.Not.Contain("ValleyChemistry.Read("));
         Assert.That(shown, Does.Not.Contain("new ValleyChemistry("));
     }

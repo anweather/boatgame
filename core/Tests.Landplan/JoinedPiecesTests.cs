@@ -60,4 +60,26 @@ public class JoinedPiecesTests
         }
         Assert.IsTrue(all.Groups.All(g => g.Wanted == g.Most), "with every piece shown the room is full");
     }
+
+    [Test]
+    public void OfAPieceOnlyTheTrianglesKeptAreWritten()
+    {
+        var all = Row(out var pieces);
+        var into = new int[64];
+        all.Show(pieces[0], true);
+        all.Show(pieces[1], true);
+        all.Write(all.Groups[0], into);
+        all.Keep(pieces[1], new[] { 2u }, 1);
+        Assert.IsTrue(all.Groups[0].stale);
+        Assert.AreEqual(6, all.Groups[0].Wanted);
+        Assert.AreEqual(6, all.Write(all.Groups[0], into));
+        CollectionAssert.AreEqual(new[] { 0, 1, 2, 5, 4, 6 }, into.Take(6));
+        all.Show(pieces[1], false);
+        all.Keep(pieces[1], null, 0);
+        Assert.AreEqual(3, all.Groups[0].Wanted);
+        all.Show(pieces[1], true);
+        Assert.AreEqual(9, all.Groups[0].Wanted, "whole again");
+        all.Keep(pieces[1], new[] { 0u }, 0);
+        Assert.AreEqual(3, all.Write(all.Groups[0], into), "nothing of it");
+    }
 }

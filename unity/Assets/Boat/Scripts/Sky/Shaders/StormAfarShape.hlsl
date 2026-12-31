@@ -88,9 +88,9 @@ float AfarLumps(AfarStorm s, float3 p)
     return AfarHeadsHigh * AfarHeadsOf(p + s.slice * AfarHeads, AfarHeads, s.pixel) + AfarHeadsFineHigh * AfarHeadsOf(p.zxy, AfarHeadsFine, s.pixel);
 }
 
-float AfarSkin(AfarStorm s, float3 p)
+float AfarSkinOf(AfarStorm s, float3 p, float body)
 {
-    float body = AfarBody(s, p), held = lerp(1.0, smoothstep(DayHeadsTill, 0.0, body), s.day);
+    float held = lerp(1.0, smoothstep(DayHeadsTill, 0.0, body), s.day);
     return body - AfarLumpy(s, p.y) * held * AfarLumps(s, p);
 }
 

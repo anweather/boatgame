@@ -103,7 +103,7 @@ public sealed class ShoreSignsShown : MonoBehaviour
                 drawn++;
             }
         }
-        if (birds.Count > 0) Fly(cam, eye, here, now);
+        if (birds.Count > 0) Fly(cam, here, now);
     }
 
     float HourAt(KnownIsles.Isle isle) => theSky.Here ? theSky.HourAt(GameClock.World, World.InScene(isle.centre)) : 12f;
@@ -119,16 +119,22 @@ public sealed class ShoreSignsShown : MonoBehaviour
         if (ask != null) asking = LowWork.Run(() => isles.Lived(ask));
     }
 
+    Task<(long isle, float peak)> measuring;
+
     float PeakOf(KnownIsles.Isle isle)
     {
         if (peaks.TryGetValue(isle.key, out float known)) return known;
-        return peaks[isle.key] = isle.placed != null ? MadeIslands.OutlinePeak(isle.placed.recipe) : 20f;
+        if (isle.placed == null) return peaks[isle.key] = 20f;
+        if (measuring is { IsCompletedSuccessfully: true }) peaks[measuring.Result.isle] = measuring.Result.peak;
+        if (measuring is not { IsCompleted: false }) measuring = peaks.ContainsKey(isle.key) ? null : LowWork.Run(() => (isle.key, MadeIslands.OutlinePeak(isle.placed.recipe)));
+        return peaks.TryGetValue(isle.key, out known) ? known : float.NaN;
     }
 
     void Draw(KnownIsles.Isle isle, ShoreSign sign, float share, Vector3 eye, Vector2 here, float pixel, double now)
     {
         var scene = World.InScene(World.Near(isle.centre, here));
         float peak = PeakOf(isle), level = theSea.Here ? theSea.Level : 0f;
+        if (float.IsNaN(peak)) return;
         var foot = new Vector3(scene.x, level + ShoreSignCards.FootUp(sign, peak), scene.y);
         var wind = theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(eye) / WindOver, 1.6f) : Vector3.zero;
         var look_ = ShoreSignCards.Of(sign);
@@ -140,7 +146,7 @@ public sealed class ShoreSignsShown : MonoBehaviour
         Graphics.RenderMesh(new RenderParams(material) { matProps = block, worldBounds = new Bounds(eye, Vector3.one * 60000f), shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off }, Cards(sign), 0, Matrix4x4.identity);
     }
 
-    void Fly(Camera cam, Vector3 eye, Vector2 here, double now)
+    void Fly(Camera cam, Vector2 here, double now)
     {
         if (Birds.Instance == null || Birds.Instance.material == null) return;
         if (dark == null)

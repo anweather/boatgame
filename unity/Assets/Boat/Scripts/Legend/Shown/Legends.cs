@@ -138,7 +138,7 @@ public sealed class Legends : MonoBehaviour
         foreach (var r in here.Keys) gone.Add(r);
         foreach (var r in isles.Raised)
         {
-            if (gone.Remove(r) || r.root == null || r.raising != null || r.plan.made is not MadeGround ground) continue;
+            if (gone.Remove(r) || r.root == null || r.raising != null || HomesLand.Under(r.plan.made) is not { } ground) continue;
             var h = here[r] = new Here { plan = r.plan, raised = r, shift = SkyInScene.Handed.HourShift };
             Make(h, source, isles.seed, ground.shape);
         }

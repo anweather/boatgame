@@ -75,7 +75,7 @@ public static class Biomes
         },
         new Biome
         {
-            id = "pines", rock = BiomeRock.Old, name = "Pine fells", warmth = 0.35f, wetness = 0.7f, strangeness = 0.1f, reefShare = 0f, cliffShare = 0.45f,
+            id = "pines", stonyBeach = true, rock = BiomeRock.Old, name = "Pine fells", warmth = 0.35f, wetness = 0.7f, strangeness = 0.1f, reefShare = 0f, cliffShare = 0.45f,
             peak = new Vector2(60f, 200f), radius = new Vector2(160f, 520f), forms = new[] { Landform.Ridge, Landform.Dome, Landform.Twins },
             beach = G("shingle", 0.60f, 0.58f, 0.54f), low = G("pine wood", 0.10f, 0.24f, 0.14f), mid = G("fell grass", 0.34f, 0.42f, 0.26f),
             high = G("scree", 0.52f, 0.52f, 0.50f), cliff = G("granite", 0.46f, 0.44f, 0.44f), lake = G("tarn", 0.14f, 0.24f, 0.32f),
@@ -95,7 +95,7 @@ public static class Biomes
         },
         new Biome
         {
-            id = "ice", rock = BiomeRock.Old, name = "Ice-bound skerry", warmth = 0.02f, wetness = 0.3f, strangeness = 0.2f, reefShare = 0f, cliffShare = 0.5f,
+            id = "ice", stonyBeach = true, rock = BiomeRock.Old, name = "Ice-bound skerry", warmth = 0.02f, wetness = 0.3f, strangeness = 0.2f, reefShare = 0f, cliffShare = 0.5f,
             peak = new Vector2(10f, 90f), radius = new Vector2(60f, 220f), forms = new[] { Landform.Dome, Landform.Spires, Landform.Shelf },
             dark = G("bare black rock", 0.17f, 0.17f, 0.19f), darkTo = 4.5f, darkShare = 0.25f,
             beach = G("ice-grey shingle", 0.70f, 0.74f, 0.76f), low = G("snow", 0.90f, 0.92f, 0.95f), mid = G("blue ice", 0.66f, 0.80f, 0.90f),
@@ -116,7 +116,7 @@ public static class Biomes
         },
         new Biome
         {
-            id = "organ", rock = BiomeRock.Fire, name = "Organ pipes", warmth = 0.45f, wetness = 0.55f, strangeness = 0.45f, reefShare = 0.1f, cliffShare = 0.85f,
+            id = "organ", stonyBeach = true, rock = BiomeRock.Fire, name = "Organ pipes", warmth = 0.45f, wetness = 0.55f, strangeness = 0.45f, reefShare = 0.1f, cliffShare = 0.85f,
             peak = new Vector2(40f, 140f), forms = new[] { Landform.Mesa, Landform.Spires },
             beach = G("basalt pebbles", 0.30f, 0.30f, 0.32f), low = G("sea pink turf", 0.44f, 0.56f, 0.34f), mid = G("column tops", 0.34f, 0.34f, 0.36f),
             high = G("bird-white rock", 0.84f, 0.84f, 0.80f), cliff = G("basalt columns", 0.22f, 0.22f, 0.24f),

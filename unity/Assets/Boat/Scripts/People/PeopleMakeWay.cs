@@ -156,7 +156,7 @@ public sealed class PeopleMakeWay
             Notices(i, t, players, count, dark);
             if (Moves(all[i].clock.who) || all[i].behind != 0f || all[i].off.x != 0f || all[i].off.y != 0f) Goes(folk, i, t, dt, players, count);
             else Stays(folk, i, t);
-            Shown(i, t, dt, players, count);
+            Shown(i, t, dt, players);
         }
     }
 
@@ -739,7 +739,7 @@ public sealed class PeopleMakeWay
         return true;
     }
 
-    void Shown(int i, float t, float dt, WayPlayer[] players, int count)
+    void Shown(int i, float t, float dt, WayPlayer[] players)
     {
         ref var s = ref all[i];
         float speed = Long(s.vel), pace = Long(s.basis), aims = 0f;

@@ -6,5 +6,6 @@ public interface IWildWood
 {
     void Clear(PlantedIsland planted);
     bool Bare(Vector2 at);
+    bool Refuses(PlantedPiece piece) => Bare(piece.Local);
     void Grown(List<PlantedPiece> pieces, System.Func<Vector2, float> height);
 }

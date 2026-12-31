@@ -41,7 +41,11 @@ public sealed class NewHomePeople : VillagePeople
 
     protected override bool GetsWet => true;
 
-    protected override int Stamp
+    protected override bool HandsTheWall => NewHomeInPlay.AllHaveLeft;
+
+    protected override int Stamp => Deeds * 7919 + (OurShelf.On ? WallStamp : 0);
+
+    int Deeds
     {
         get
         {

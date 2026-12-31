@@ -463,6 +463,101 @@ public class AshoreLifeTests
     }
 
     [Test]
+    public void AnEggTakenIsGoneForAFriendWhoComesLateAndForAnIslandMadeAgain()
+    {
+        var (life, geese) = Find<WalkingHerd>(AshoreKind.Goose);
+        var (crabs, crab) = Find<AshoreHerd>(AshoreKind.Crab);
+        const long downs = 71, palms = -8812345678901L;
+        int herd = life.herds.IndexOf(geese), eggs = geese.eggs;
+        double start = 24 * Hour * 10 + 10 * Hour;
+        AshoreKept host = new(), friend = new();
+        friend.Hears(new AshoreTold { island = downs, herd = herd, deed = AshoreDeed.Egg, take = true, who = 0, clock = start - 900 });
+        void Told(AshoreTold one)
+        {
+            host.Hears(one);
+            if (one.island == downs) life.Told(one);
+        }
+        void Egg(double at, bool take, Vector2 where, int who = 0) => Told(new AshoreTold { island = downs, herd = herd, deed = AshoreDeed.Egg, take = take, who = who, clock = at, at = where });
+        Egg(start, true, default);
+        Egg(start, true, default);
+        Egg(start + 9, false, geese.nest + new Vector2(40f, 0f));
+        life.Step(At(start + 60), new AshoreTrack());
+        Egg(start + 60, true, default, 2);
+        Egg(start + 66, false, geese.nest, 2);
+        Told(new AshoreTold { island = palms, herd = crabs.herds.IndexOf(crab), which = 1, deed = AshoreDeed.Lifted, take = true, who = 2, clock = start + 70 });
+        Told(new AshoreTold { island = palms, herd = crabs.herds.IndexOf(crab), which = 0, deed = AshoreDeed.Nipped, take = true, who = 2, clock = start + 71 });
+        Assert.AreEqual((eggs - 1, 4, 1), (geese.eggs, host.Of(downs).Count, host.Of(palms).Count));
+        friend.Takes(host.Text);
+        Assert.AreEqual(host.Text, friend.Text, "the host's whole and nothing of one's own");
+        var (late, theirs) = Find<WalkingHerd>(AshoreKind.Goose);
+        late.Anew(friend.Of(downs));
+        Assert.AreEqual(eggs - 1, theirs.eggs, "one is gone, and the one laid back is there");
+        late.Anew(friend.Of(downs));
+        Assert.AreEqual(eggs - 1, theirs.eggs, "told again, nothing changes");
+        crabs.Anew(friend.Of(palms));
+        Assert.IsTrue(crabs.HeldOf(crabs.herds.IndexOf(crab), 1).Holds, "a crab in somebody's hand is in it");
+        friend.Takes("");
+        late.Anew(friend.Of(downs));
+        Assert.AreEqual(eggs, theirs.eggs, "one's own save: every nest full");
+    }
+
+    [Test]
+    public void AGoatLetGoFarFromHomeIsStillOnHerWayBackForWhoComesLate()
+    {
+        var (host, goats) = Find<WalkingHerd>(AshoreKind.Goat);
+        var (late, _) = Find<WalkingHerd>(AshoreKind.Goat);
+        int herd = host.herds.IndexOf(goats), k = goats.roped;
+        double start = 24 * Hour * 10 + 10 * Hour, let = start + 120, now = let + 70;
+        var from = host.Pose(herd, k, At(let), new AshoreTrack()).at;
+        var far = new Vector2(from.x, from.z) + Vector2.ClampMagnitude(-new Vector2(from.x, from.z) * 10f, 140f);
+        var kept = new AshoreKept();
+        kept.Hears(new AshoreTold { herd = herd, which = k, deed = AshoreDeed.Led, take = true, clock = start - 60 });
+        kept.Hears(new AshoreTold { herd = herd, which = k, deed = AshoreDeed.Led, take = false, clock = start - 50, at = far });
+        foreach (var one in new[] { new AshoreTold { herd = herd, which = k, deed = AshoreDeed.Led, take = true, clock = start }, new AshoreTold { herd = herd, which = k, deed = AshoreDeed.Led, take = false, clock = let, at = far } })
+        {
+            kept.Hears(one);
+            host.Told(one);
+        }
+        Assert.AreEqual(2, kept.Of(0).Count, "the last time alone");
+        var crew = new AshoreTrack();
+        for (double c = let; c <= now; c += 1.0)
+        {
+            host.Pose(herd, k, At(c), crew);
+            host.Step(At(c), crew);
+        }
+        late.Anew(kept.Of(0));
+        late.Step(At(now), crew);
+        Vector3 a = host.Pose(herd, k, At(now), crew).at, b = late.Pose(herd, k, At(now), crew).at;
+        Assert.Less((a - b).magnitude, 0.01f);
+        Assert.IsNotNull(late.HeldOf(herd, k), "more than a minute after");
+        kept.Hears(new AshoreTold { herd = herd, which = k + 1, deed = AshoreDeed.Led, take = true, clock = let + AshoreKept.LongOver + 1 });
+        Assert.AreEqual(1, kept.Of(0).Count, "long over, and kept no more");
+    }
+
+    [Test]
+    public void WhenTheHostIsGoneTheFriendsGoatIsStillTheirsAndTheHostsIsLetGo()
+    {
+        var (life, goats) = Find<WalkingHerd>(AshoreKind.Goat);
+        int herd = life.herds.IndexOf(goats), k = goats.roped, other = k == 0 ? 1 : 0;
+        double start = 24 * Hour * 10 + 10 * Hour;
+        var kept = new AshoreKept();
+        var crew = new AshoreTrack();
+        Walk(life, crew, start - 5, start, _ => goats.nest);
+        long tick = AshoreTrack.TickOf(start);
+        crew.Put(tick, 1, new Vector2(3f, 4f));
+        foreach (var one in new[] { new AshoreTold { herd = herd, which = k, deed = AshoreDeed.Led, take = true, who = 1, clock = start - 1 }, new AshoreTold { herd = herd, which = other, deed = AshoreDeed.Led, take = true, who = 0, clock = start - 1 } })
+        {
+            kept.Hears(one);
+            life.Told(one);
+        }
+        life.Becomes(1, 0, crew);
+        kept.Becomes(1, 0);
+        Assert.AreEqual((0, true, false), (life.HeldOf(herd, k).who, life.HeldOf(herd, k).Holds, life.HeldOf(herd, other).Holds));
+        Assert.IsTrue(crew.At(tick, 0, out var at) && at == new Vector2(3f, 4f) && !crew.At(tick, 1, out _), "and one's own steps are one's own");
+        Assert.AreEqual((1, 0, k), (kept.Of(0).Count, kept.Of(0)[0].who, kept.Of(0)[0].which));
+    }
+
+    [Test]
     public void TheGooseComesAfterHerEggAndForgivesItsReturn()
     {
         var (life, geese) = Find<WalkingHerd>(AshoreKind.Goose);

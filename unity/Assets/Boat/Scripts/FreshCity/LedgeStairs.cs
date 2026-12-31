@@ -13,10 +13,12 @@ public static class LedgeStairs
         public readonly Vector3 a, b;
         public readonly FreshWay from, to;
 
-        public Pair(Vector3 a, Vector3 b, FreshWay from, FreshWay to)
+        public Pair(Vector3 a, Vector3 b, FreshWay from, FreshWay to, float half)
         {
             (this.a, this.b, this.from, this.to) = (a, b, from, to);
-            cost = Far(a, b) + Mathf.Abs(a.y - b.y) * RisesCost;
+            var way = (Flat(b) - Flat(a)).normalized;
+            float clear = Far(a, b) - Aslant.Over(from, Flat(a), way, half) - Aslant.Over(to, Flat(b), way, half);
+            cost = Far(a, b) + Mathf.Abs(a.y - b.y) * RisesCost + Mathf.Max(0f, Mathf.Abs(a.y - b.y) - Mathf.Max(0f, clear) * Aslant.Steepest) * Aslant.Costs;
         }
     }
 
@@ -26,24 +28,30 @@ public static class LedgeStairs
 
     static bool Climbs(Vector3 a, Vector3 b, float streets) => Far(a, b) is var far && far >= Least && far <= Most && Mathf.Abs(a.y - b.y) <= (far - streets) * Steepest;
 
-    public static FreshWay Between(SideStreets streets, List<FreshWay> from, List<FreshWay> to, System.Func<Vector2, bool> may = null)
+    public static FreshWay Between(SideStreets streets, List<FreshWay> from, List<FreshWay> to, System.Func<Vector2, bool> may = null, bool must = true)
     {
         var pairs = new List<Pair>();
         foreach (var w in from)
             foreach (var o in to)
-                if (o != w) Joined(pairs, w, o, may);
+                if (o != w) Joined(pairs, w, o, may, streets.level.Recipe.streets.laneHalf);
         pairs.Sort((p, q) => p.cost != q.cost ? p.cost.CompareTo(q.cost) : p.a.x != q.a.x ? p.a.x.CompareTo(q.a.x) : p.b.x.CompareTo(q.b.x));
+        float half = streets.level.Recipe.streets.laneHalf;
+        return First(streets, pairs.FindAll(p => !Aslant.Hugs(p.from, Flat(p.a), p.a.y, p.to, Flat(p.b), p.b.y, half))) ?? (must ? First(streets, pairs) : null);
+    }
+
+    static FreshWay First(SideStreets streets, List<Pair> pairs)
+    {
         foreach (var p in pairs)
             if (streets.Clear(Flat(p.a), Flat(p.b), p.from, p.to)) return streets.Lane(Flat(p.a), p.a.y, Flat(p.b), p.b.y, "a stair cut slantwise from ledge to ledge");
         return null;
     }
 
-    static void Joined(List<Pair> pairs, FreshWay from, FreshWay to, System.Func<Vector2, bool> may)
+    static void Joined(List<Pair> pairs, FreshWay from, FreshWay to, System.Func<Vector2, bool> may, float half)
     {
         float streets = from.half + to.half + SideStreets.PastTheEdge * 2f;
         foreach (var a in from.line.Points)
             foreach (var b in to.line.Points)
-                if (Climbs(a, b, streets) && (may == null || may((Flat(a) + Flat(b)) * 0.5f))) pairs.Add(new Pair(a, b, from, to));
+                if (Climbs(a, b, streets) && (may == null || may((Flat(a) + Flat(b)) * 0.5f))) pairs.Add(new Pair(a, b, from, to, half));
     }
 
     public static void Climb(SideStreets streets)
@@ -57,7 +65,7 @@ public static class LedgeStairs
             var over = rows.Where(o => o != w && High(o) > High(w) + level.Recipe.terraces.storey * 0.5f).ToList();
             for (float along = asked.crossEvery * 0.5f; along < w.Length; along += asked.crossEvery)
             {
-                var up = Between(streets, new List<FreshWay> { Round(w, along) }, over, mid => !made.Exists(m => (m - mid).magnitude < asked.crossApart));
+                var up = Between(streets, new List<FreshWay> { Round(w, along) }, over, mid => !made.Exists(m => (m - mid).magnitude < asked.crossApart), false);
                 if (up == null) continue;
                 level.ways.Add(up);
                 made.Add((up.Flat(0) + up.Flat(up.line.Count - 1)) * 0.5f);

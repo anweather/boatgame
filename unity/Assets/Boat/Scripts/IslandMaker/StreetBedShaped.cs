@@ -23,8 +23,8 @@ public sealed partial class StreetBeds
         bool onStreet = on < float.MaxValue;
         if (streets && !onStreet)
         {
-            float to = Mathf.Min(h, hi);
-            if (level == null && held < 1f && natural > FillsFrom && !OnTheSlip(p)) to = Raised(list, p, natural, to, hi, cutPast, Mathf.Clamp01((natural - FillsFrom) / (FillsWhole - FillsFrom)) * OffWhatIsKept(p));
+            float to = planned ? h : Mathf.Min(h, hi);
+            if (!planned && level == null && held < 1f && natural > FillsFrom && !OnTheSlip(p)) to = Raised(list, p, natural, to, hi, cutPast, Mathf.Clamp01((natural - FillsFrom) / (FillsWhole - FillsFrom)) * OffWhatIsKept(p));
             h = Mathf.Lerp(to, h, held);
         }
         else if (streets && level == null && natural > FillsFrom && !OnTheSlip(p)) h = Mathf.Lerp(h, Mathf.Max(h, on), Mathf.Clamp01((natural - FillsFrom) / (FillsWhole - FillsFrom)) * OffWhatIsKept(p));

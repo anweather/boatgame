@@ -89,6 +89,16 @@ public sealed partial class WaterfallStep
 
     static float Asked(WeatherCells.Local air) => HomeFallShape.Flow(air.humidity, air.Rain);
 
+    const float FlowEvery = 0.25f;
+    float nextFlow;
+
+    void Asks(ISky sky, Vector2 place, double now)
+    {
+        nextFlow = GameClock.Next(FlowEvery);
+        if (then == null || !then.Holds(sky.Seed, Pace.Settings, sky.HourShift)) (then, past) = (new WeatherThen(sky.Seed, Pace.Settings, sky.HourShift), new FlowPast());
+        asked = LowWork.Run(() => past.At(now, t => Asked(then.At(place, t))));
+    }
+
     void Flows(Vector3 foot)
     {
         if (SkyInScene.Handed is { Here: true } sky)
@@ -99,8 +109,7 @@ public sealed partial class WaterfallStep
             else if (asked is null || asked.IsCompleted)
             {
                 if (asked is { IsCompletedSuccessfully: true }) flow = asked.Result;
-                if (then == null || !then.Holds(sky.Seed, Pace.Settings, sky.HourShift)) (then, past) = (new WeatherThen(sky.Seed, Pace.Settings, sky.HourShift), new FlowPast());
-                asked = LowWork.Run(() => past.At(now, t => Asked(then.At(place, t))));
+                if (asked is null || GameClock.Reached(nextFlow)) Asks(sky, place, now);
             }
             if (flow < 0f) flow = Asked(sky.WeatherAt(place));
         }

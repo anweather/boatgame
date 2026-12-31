@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A village's own weather through one day (-village-weather), read ahead from the seed and the clock where it stands, so every machine knows the same shower at the same second and nothing is sent: when the first drops fall, when it rains in earnest and when it is over, when the fog lies thick; in seconds of the village's day, as its people's stays are (LiveStay). A cloud ten kilometres off is not in it.
+// A village's own weather through one day (-village-weather), read ahead from the seed and the clock where it stands, so every machine knows the same shower at the same second and nothing is sent: when the first drops fall, when it rains in earnest and when it is over, when the fog lies thick; in seconds of the village's day, as its people's stays are (LiveStay). A cloud ten kilometres off is not in it. How far the sun is behind the clock (SlowSun, in days) and by how much the hour was moved, which the weather's plans go by, are the caller's to say: the first day's wait is both.
 public sealed class VillageSky
 {
     const int Coarse = 4;
@@ -23,19 +23,26 @@ public sealed class VillageSky
 
     public readonly List<Spell> rain = new(), fog = new();
 
-    public bool Wet(float t) => rain.Exists(s => s.Holds(t));
-
-    public bool Foggy(float t) => fog.Exists(s => s.Holds(t));
-
-    public static double Begins(Vector2 at, int day, TalkSettings s) => (day - s.startHour / 24.0 - Warmth.DaysEast(at.x)) * s.daySeconds;
-
-    public static VillageSky Of(int seed, Vector2 at, int day, TalkSettings s, PaceSettings pace)
+    static bool Within(List<Spell> all, float t)
     {
-        double begins = Begins(at, day, s);
+        foreach (var s in all)
+            if (s.Holds(t)) return true;
+        return false;
+    }
+
+    public bool Wet(float t) => Within(rain, t);
+
+    public bool Foggy(float t) => Within(fog, t);
+
+    public static double Begins(Vector2 at, int day, TalkSettings s, double behind = 0.0) => (day - s.startHour / 24.0 - Warmth.DaysEast(at.x) - behind) * s.daySeconds;
+
+    public static VillageSky Of(int seed, Vector2 at, int day, TalkSettings s, PaceSettings pace, double behind = 0.0, float hourShift = 0f)
+    {
+        double begins = Begins(at, day, s, behind);
         var systems = new WeatherCells.Systems();
         return Of(t =>
         {
-            var now = TalkTowns.Here(seed, at, begins + t, WalkedTime.Sky((float)(t * 24.0 / s.daySeconds)), pace, systems);
+            var now = TalkTowns.Here(seed, at, begins + t, WalkedTime.Sky((float)(t * 24.0 / s.daySeconds)), pace, systems, hourShift);
             return (now.rain, now.fog.look);
         }, (float)s.daySeconds);
     }

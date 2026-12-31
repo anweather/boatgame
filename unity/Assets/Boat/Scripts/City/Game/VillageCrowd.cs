@@ -2,71 +2,48 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The village's people past a few metres, and everybody's shadow (#149, CrowdMesh, CrowdBake, Boat/Crowd Person): one draw a build however many wear it, each person three rows of numbers and a row of their build's small picture of colours; the whole bodies near by lend it their shadows. What hands hold is one draw a kind of thing. Past CrowdCost.Baked the cities' own plain shapes.
+// The village's people past a few metres, and everybody's shadow (#149, CrowdMesh, CrowdBake, Boat/Crowd Person), put into as few draws as they need by VillageCrowdLaid (#607): whatever they wear and however far they are, one mesh, one look (Resources/Crowd person), one picture of colours and one book of acts, a page a build; one draw for who is seen, two for the sun's shade, and one for what hands hold; the whole bodies near by lend it their shadows, and past those a person's shade is thrown by a third of their triangles (602, CrowdMesh.shade). Past CityFolk.MiddleTo a build that has a lighter figure (CrowdPacked.lighter, LighterFolk) is drawn as that, and past CrowdCost.Baked as the lightest in its own clothes; one that has none, as the cities' own plain shape.
 public sealed class VillageCrowd : System.IDisposable
 {
-    static readonly int nowId = Shader.PropertyToID("_CrowdNow"), wasId = Shader.PropertyToID("_CrowdWas"), whoId = Shader.PropertyToID("_CrowdWho");
-
-    sealed class Build
-    {
-        public CrowdBake bake;
-        public CrowdPacked packed;
-        public Mesh mesh;
-        public Material look;
-        public Texture2D frames, colours;
-        public int wear;
-        public readonly Batch seen = new(), shadeless = new(), shadows = new();
-    }
-
-    sealed class Batch
-    {
-        public readonly List<Matrix4x4> at = new();
-        public readonly List<Vector4> now = new(), was = new(), who = new();
-        public readonly MaterialPropertyBlock block = new();
-
-        public void Clear()
-        {
-            at.Clear();
-            now.Clear();
-            was.Clear();
-            who.Clear();
-        }
-    }
-
-    readonly Dictionary<string, Build> builds = new();
     readonly List<LivePerson> people;
-    readonly float[] rowOf;
-    readonly bool wet;
-    readonly Dictionary<PersonThing, (Mesh mesh, List<Matrix4x4> at)> things = new();
-    readonly Material thingLook, plainSkin, plainCloth;
+    readonly VillageCrowdLaid laid;
+    readonly CrowdTogetherDrawn crowd;
+    readonly HeldTogetherDrawn things;
+    readonly Material look, thingLook, plainSkin, plainCloth;
     readonly Mesh plain;
-    readonly Texture2D thingColours, skinColour, clothColour;
-    readonly List<Matrix4x4> plainAt = new(), stools = new();
-    Mesh stool;
+    readonly Texture2D colours, thingColours, skinColour, clothColour;
+    readonly Texture2DArray acts;
+    readonly List<Matrix4x4> plainAt = new();
+    readonly TurnsAhead turns = new();
+    int shapedIn = -1;
 
     public VillageCrowd(Shader look, Material things, IReadOnlyDictionary<string, CrowdPacked> packed, IReadOnlyDictionary<string, CrowdBake> bakes, List<LivePerson> people, bool wet = false)
     {
-        this.wet = wet;
         this.people = people;
-        rowOf = new float[people.Count];
-        foreach (var kv in packed)
+        laid = new VillageCrowdLaid(packed, bakes, people, wet, MayShape);
+        crowd = new CrowdTogetherDrawn(laid.crowd, "Villagers", "villagers");
+        this.things = new HeldTogetherDrawn(laid.things, "What villagers hold", "what villagers hold");
+        colours = Squares(laid.colours, laid.wide, laid.high);
+        acts = new Texture2DArray(bakes[laid.names[0]].Width, laid.moments, laid.names.Length, TextureFormat.RGBAHalf, false, true) { name = "Villagers' acts", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+        this.look = new Material(look) { name = "Villagers" };
+        this.look.SetTexture("_BaseMap", colours);
+        this.look.SetTexture("_CrowdBones", acts);
+        for (int k = 0; k < laid.names.Length; k++)
         {
-            var b = builds[kv.Key] = new Build { bake = bakes[kv.Key], packed = kv.Value, wear = kv.Value.wearers.Length };
-            for (int k = 0; k < b.wear; k++) rowOf[kv.Value.wearers[k]] = kv.Value.RowOf(k);
-            turns.Put(kv.Key, new System.Action[] { () => b.mesh = Meshed(b.packed), () => Framed(b, kv.Key), () => Coloured(b, kv.Key, look) });
+            int page = k;
+            string name = laid.names[k];
+            var bake = laid.BakeOf(name);
+            turns.Put(name, new System.Action[] { () => CityFolkDrawn.Page(acts, page, bake.halves, bake.Width, bake.rows), () => laid.Ready(name) });
         }
-        thingLook = new Material(things) { name = "What villagers hold", enableInstancing = true };
+        thingLook = new Material(things) { name = "What villagers hold" };
         thingLook.SetTexture("_BaseMap", thingColours = Squares(PersonThings.Colours));
         plain = PeopleShapes.Far("Villager far");
         plainSkin = new Material(things) { name = "Villager far skin", enableInstancing = true };
         plainCloth = new Material(things) { name = "Villager far cloth", enableInstancing = true };
         plainSkin.SetTexture("_BaseMap", skinColour = Squares(new Color32[] { Swatches.Of(Substance.Skin).colour }));
         plainCloth.SetTexture("_BaseMap", clothColour = Squares(new Color32[] { Swatches.Of(Substance.Cloth).colour }));
-        foreach (var m in new[] { thingLook, plainSkin, plainCloth }) m.SetFloat("_Smoothness", PersonPart.VillagersGloss);
+        foreach (var m in new[] { this.look, thingLook, plainSkin, plainCloth }) m.SetFloat("_Smoothness", PersonPart.VillagersGloss);
     }
-
-    readonly TurnsAhead turns = new();
-    int shapedIn = -1;
 
     public bool Waits => turns.Waiting > 0;
 
@@ -82,189 +59,60 @@ public sealed class VillageCrowd : System.IDisposable
         return true;
     }
 
-    static void Framed(Build b, string name)
-    {
-        b.frames = new Texture2D(b.bake.Width, b.bake.rows, TextureFormat.RGBAHalf, false, true) { name = name + " acts", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
-        b.frames.SetPixelData(b.bake.halves, 0);
-        b.frames.Apply(false, true);
-    }
-
-    static void Coloured(Build b, string name, Shader look)
-    {
-        b.colours = new Texture2D(b.packed.wide, b.packed.high, TextureFormat.RGBA32, false) { name = name + " colours", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
-        b.colours.SetPixels32(b.packed.colours);
-        b.colours.Apply(false, true);
-        b.look = new Material(look) { name = "Crowd " + name, enableInstancing = true };
-        b.look.SetTexture("_BaseMap", b.colours);
-        b.look.SetTexture("_CrowdBones", b.frames);
-        b.look.SetVector("_CrowdNeck", b.bake.frame.joints[PersonBones.Neck]);
-        b.look.SetFloat("_Smoothness", PersonPart.VillagersGloss);
-        b.packed = null;
-    }
-
-    static Mesh Meshed(CrowdPacked p)
-    {
-        var m = new Mesh { name = p.mesh.name + " in the crowd", vertices = p.mesh.points, normals = p.mesh.normals, uv = p.painted };
-        m.SetUVs(3, p.bones);
-        m.SetUVs(4, p.seated);
-        m.triangles = p.mesh.triangles;
-        m.bounds = new Bounds(Vector3.up, Vector3.one * 3f);
-        m.UploadMeshData(true);
-        return m;
-    }
-
-    public void Stool(LivePost post)
-    {
-        if (stool == null && !MayShape()) return;
-        stool ??= Meshed(PersonThings.StoolOf(post.seat), "Stool");
-        stools.Add(Matrix4x4.TRS(post.at, Quaternion.identity, Vector3.one));
-    }
-
     public void Begin()
     {
-        foreach (var b in builds.Values)
-        {
-            b.seen.Clear();
-            b.shadeless.Clear();
-            b.shadows.Clear();
-        }
-        foreach (var t in things.Values) t.at.Clear();
         plainAt.Clear();
-        stools.Clear();
+        var cam = Camera.main;
+        laid.Begin(cam != null ? cam.transform.position : Vector3.zero, cam != null ? CityFolkDrawn.Sight(cam) : default);
     }
 
-    public void Person(int i, LiveNow n, bool hat, bool shades = true)
-    {
-        var b = builds[people[i].row.model];
-        Put(i, n, hat, shades ? b.seen : b.shadeless);
-    }
+    public void Stool(LivePost post) => laid.Stool(post);
 
-    public void Shadow(int i, LiveNow n, bool hat) => Put(i, n, hat, builds[people[i].row.model].shadows);
+    public void Person(int i, LiveNow n, bool hat, float metres, bool shades = true) => laid.Person(i, n, hat, shades, metres);
 
-    void Put(int i, LiveNow n, bool hat, Batch to)
-    {
-        if (!Whole(i)) return;
-        var p = people[i];
-        var one = CrowdDrawn.Of(builds[p.row.model].bake, n, Vector3.up * p.frame.EyeHeight, hat);
-        to.at.Add(Matrix4x4.TRS(n.at, n.Turned, Vector3.one));
-        to.now.Add(new Vector4(one.now.from, one.now.to, one.now.share, one.share));
-        to.was.Add(new Vector4(one.was.from, one.was.to, one.was.share, one.seatUp));
-        to.who.Add(new Vector4(rowOf[i] + (wet && n.wet ? 0.5f : 0f), one.headTurn, hat ? 1f : 0f, 0f));
-    }
+    public void Shadow(int i, LiveNow n, bool hat) => laid.Shadow(i, n, hat);
 
     public void Plain(int i, LiveNow n)
     {
+        if (laid.Afar(i, n)) return;
         float tall = people[i].frame.height * (n.act.Seated ? 0.8f : n.act.posture is Posture.Floor or Posture.KneesUp or Posture.Squat or Posture.Kneel or Posture.Curled or Posture.Back ? 0.55f : 1f);
         plainAt.Add(Matrix4x4.TRS(n.at, n.Turned, new Vector3(tall, tall, tall)));
     }
 
-    public void Things(LiveNow n, PersonPose pose)
-    {
-        if (n.share < 0.5f && !n.KeepsHold) return;
-        for (int k = 0; k < 2; k++)
-        {
-            var t = k == 1 ? n.act.other : n.act.thing;
-            if (t == PersonThing.None) continue;
-            bool net = t == PersonThing.Net;
-            if (!things.TryGetValue(t, out var held) && !MayShape()) continue;
-            if (held.mesh == null) things[t] = held = (Meshed(net ? PersonThings.NetOver(pose) : PersonThings.Of(t), t.ToString()), new List<Matrix4x4>());
-            var by = n.Turned;
-            if (net)
-            {
-                held.at.Add(Matrix4x4.TRS(n.at, by, Vector3.one));
-                continue;
-            }
-            var (at, turn) = PersonThings.At(t, pose, n.act, k == 1);
-            held.at.Add(Matrix4x4.TRS(n.at + by * at, by * turn, Vector3.one * pose.frame.share));
-        }
-    }
+    public void Things(LiveNow n, PersonPose pose) => laid.Things(n, pose);
 
-    public void Lies(PersonThing t, Vector3 at, Quaternion turn, float size = 1f)
-    {
-        if (!things.TryGetValue(t, out var held) && !MayShape()) return;
-        if (held.mesh == null) things[t] = held = (Meshed(PersonThings.Of(t), t.ToString()), new List<Matrix4x4>());
-        held.at.Add(Matrix4x4.TRS(at, turn, Vector3.one * size));
-    }
+    public void Lies(PersonThing t, Vector3 at, Quaternion turn, float size = 1f) => laid.Lies(t, at, turn, size);
 
-    static Texture2D Squares(Color32[] colours)
+    static Texture2D Squares(Color32[] colours, int wide = 0, int high = 1)
     {
-        var t = new Texture2D(colours.Length, 1, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
+        var t = new Texture2D(wide > 0 ? wide : colours.Length, high, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
         t.SetPixels32(colours);
         t.Apply(false, true);
         return t;
     }
 
-    static Mesh Meshed(HeldShape s, string name)
-    {
-        var m = new Mesh { name = name };
-        m.SetVertices(s.points);
-        m.SetNormals(s.normals);
-        var uvs = new Vector2[s.points.Count];
-        for (int i = 0; i < uvs.Length; i++) uvs[i] = new Vector2((System.Array.IndexOf(PersonThings.Colours, s.colours[i]) + 0.5f) / PersonThings.Colours.Length, 0.5f);
-        m.uv = uvs;
-        var triangles = new int[s.points.Count];
-        for (int i = 0; i < triangles.Length; i++) triangles[i] = i;
-        m.triangles = triangles;
-        m.RecalculateBounds();
-        return m;
-    }
-
     public void Draw(int layer)
     {
-        foreach (var b in builds.Values)
-        {
-            Draw(b, b.seen, layer, ShadowCastingMode.On);
-            Draw(b, b.shadeless, layer, ShadowCastingMode.Off);
-            Draw(b, b.shadows, layer, ShadowCastingMode.ShadowsOnly);
-        }
-        foreach (var t in things.Values)
-            Many("what villagers hold", new RenderParams(thingLook) { layer = layer, receiveShadows = true, shadowCastingMode = ShadowCastingMode.Off }, t.mesh, 0, t.at);
-        Many("what villagers hold", new RenderParams(thingLook) { layer = layer, receiveShadows = true }, stool, 0, stools);
+        laid.End();
+        crowd.Hand();
+        crowd.Draw(CrowdSet.Picture, look, ShadowCastingMode.Off, layer);
+        crowd.Shades(look, layer);
+        things.Draw(thingLook, layer);
         if (plainAt.Count == 0) return;
         for (int part = 0; part < PeopleShapes.Parts; part++)
-            if (plain.GetIndexCount(part) > 0) Many("villagers afar", new RenderParams(part == PeopleShapes.Skin ? plainSkin : plainCloth) { layer = layer, receiveShadows = true, shadowCastingMode = ShadowCastingMode.Off }, plain, part, plainAt);
-    }
-
-    static void Many(string kind, RenderParams rp, Mesh mesh, int part, List<Matrix4x4> at)
-    {
-        if (at.Count == 0) return;
-        DrawsTold.Tell(kind, rp, mesh, part, at);
-        Graphics.RenderMeshInstanced(rp, mesh, part, at);
-    }
-
-    static void Draw(Build b, Batch all, int layer, ShadowCastingMode shadows)
-    {
-        if (all.at.Count == 0) return;
-        all.block.SetVectorArray(nowId, Room(all.now, b.wear));
-        all.block.SetVectorArray(wasId, Room(all.was, b.wear));
-        all.block.SetVectorArray(whoId, Room(all.who, b.wear));
-        Many("villagers", new RenderParams(b.look) { layer = layer, receiveShadows = true, shadowCastingMode = shadows, matProps = all.block }, b.mesh, 0, all.at);
-    }
-
-    static List<Vector4> Room(List<Vector4> of, int most)
-    {
-        while (of.Count < most) of.Add(Vector4.zero);
-        return of;
+        {
+            if (plain.GetIndexCount(part) == 0) continue;
+            var how = new RenderParams(part == PeopleShapes.Skin ? plainSkin : plainCloth) { layer = layer, receiveShadows = true, shadowCastingMode = ShadowCastingMode.Off };
+            DrawsTold.Tell("villagers afar", how, plain, part, plainAt);
+            Graphics.RenderMeshInstanced(how, plain, part, plainAt);
+        }
     }
 
     public void Dispose()
     {
-        foreach (var b in builds.Values)
-        {
-            Object.Destroy(b.mesh);
-            Object.Destroy(b.look);
-            Object.Destroy(b.frames);
-            Object.Destroy(b.colours);
-        }
-        foreach (var t in things.Values) Object.Destroy(t.mesh);
-        Object.Destroy(stool);
-        Object.Destroy(plain);
-        Object.Destroy(plainSkin);
-        Object.Destroy(thingColours);
-        Object.Destroy(skinColour);
-        Object.Destroy(clothColour);
-        Object.Destroy(plainCloth);
-        Object.Destroy(thingLook);
-        builds.Clear();
+        crowd.Dispose();
+        things.Dispose();
+        foreach (var o in new Object[] { look, thingLook, plainSkin, plainCloth, plain, colours, thingColours, skinColour, clothColour, acts })
+            if (o != null) Object.Destroy(o);
     }
 }

@@ -12,7 +12,7 @@ public sealed partial class GroundStep : RaisingStep
         public DrawnTile[][] drawn;
         public Mesh[] solids;
         public Mesh mesh, far, fine;
-        public Renderer farPart;
+        public Renderer farPart, finePart;
         public IJoinedDrawn joined;
         public System.Action letJoinedGo;
         public readonly List<Renderer> squareParts = new();
@@ -43,7 +43,7 @@ public sealed partial class GroundStep : RaisingStep
         new(VertexAttribute.TexCoord2, VertexAttributeFormat.Float32, 4),
     };
 
-    static partial void PackForTheMesh(RaisedIsland island, Made g, System.Func<int, int, bool> hole)
+    static partial void PackForTheMesh(RaisedIsland island, Made g)
     {
         Pack(island, g);
         g.drawn = Drawn(island, g);
@@ -257,6 +257,7 @@ public sealed partial class GroundStep : RaisingStep
             foreach (var _ in PackedInParts(g.fine, skin.Take(), turn)) yield return null;
             var fine = RaisedIsland.Part(island.root.transform, "Ground, fine", g.fine, material);
             island.near.Add(fine);
+            g.finePart = fine;
             UnderfootStep.Ground(island, fine, g.fine, g.skinCells);
             g.solids[^1] = g.fine;
         }

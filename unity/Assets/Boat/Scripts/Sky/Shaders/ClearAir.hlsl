@@ -1,7 +1,9 @@
 // The clear air the clouds' march strides through without asking for a cloud (#1647): over a place's highest cloud, between the low
 // clouds' tops and the thin sheet at 5,000 m, and between the heaps where the clouds' map says none can stand in air as damp as it is
 // there (CloudNeeds.cs, the ceilings' third and fourth channels). Every answer errs toward "there may be cloud", and the steps taken stay
-// where they were, so a ray meets the same cloud at the same places and only the asking is saved.
+// where they were, so a ray meets the same cloud at the same places and only the asking is saved. How far along the ray a piece of clear air reaches is worked out
+// once where it is met (ClearTill, 602): a square of the map between two heights, a little short of its sides and shorter by the world's bend; not where a
+// storm's body, a mountain or an island's own cloud may stand in it, which are asked for at every step (StillClear).
 #ifndef BOAT_CLEAR_AIR
 #define BOAT_CLEAR_AIR
 
@@ -214,6 +216,26 @@ bool StillClear(float3 p, ClearAir air)
 #endif
 }
 
+static const float ClearNotReckoned = -1.0, ClearShort = 1.0;
+
+float ClearTill(float3 p, float3 o, float3 d, float t, ClearAir air, float2 landAlong)
+{
+#if defined(SKY_MOUNTAIN) || defined(SKY_STORM_ALOFT)
+    return ClearNotReckoned;
+#else
+    if ((BodiesMarched && air.asked) || (t >= landAlong.x && t <= landAlong.y)) return ClearNotReckoned;
+    float high = p.y + Earth, rises = (o.y * d.y + t) / high, side = 1.0 / (_CloudRegionRect.z * (air.fine ? WildCells : CeilingCells));
+    float2 leans = _CloudWindDir * (2500.0 / (_CloudTop - _CloudBase)), column = d.xz - leans * rises, at = air.fine ? ColumnOf(p) : p.xz, way = air.fine ? column : d.xz;
+    float2 begins = _CloudRegionRect.xy + air.cell * side, left = way > 0.0 ? begins + side - at : at - begins;
+    float3 far = float3(left, rises > 0.0 ? air.to - p.y : p.y - air.from), pace = max(abs(float3(way, rises)), 1.0e-6), sooner = far / pace;
+    float across = max(max(abs(column.x), abs(column.y)), 1.0e-6), ahead = min(min(sooner.x, sooner.y), min(sooner.z, air.room / across));
+    float bends = 0.5 * ahead * ahead / high, strays = bends * max(abs(leans.x), abs(leans.y)) + ClearShort;
+    sooner = (far - float3(strays, strays, bends + ClearShort)) / pace;
+    ahead = min(min(sooner.x, sooner.y), min(sooner.z, (air.room - strays) / across));
+    return min(t + ahead, landAlong.x > t ? landAlong.x : AnyHeight);
+#endif
+}
+
 float RoofLeft(float3 o, float3 d)
 {
     if (_CloudRoof <= 0.0) return AnyHeight;
@@ -236,7 +258,9 @@ float StepAt(float t, float scale)
 
 float HurriedScale(float t, float till, float turnsLeft, float unhurried)
 {
-    float least = StepNear / StepGrows, needs = (pow(max(till + least, 1.0) / (t + least), 1.0 / turnsLeft) - 1.0) / StepGrows;
+    float least = StepNear / StepGrows, farther = max(till + least, 1.0) / (t + least);
+    [branch] if (farther - 1.0 <= HurryFrom * StepGrows * turnsLeft * unhurried) return 0.0;
+    float needs = (pow(farther, 1.0 / turnsLeft) - 1.0) / StepGrows;
     return needs * smoothstep(HurryFrom, HurryWhole, needs / unhurried);
 }
 

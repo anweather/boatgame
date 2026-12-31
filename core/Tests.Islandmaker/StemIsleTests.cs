@@ -32,6 +32,7 @@ public class StemIsleTests
         Assert.Greater(over, land / 2, "most of its land has no sea a mast goes under");
         Assert.That(isle.peak, Is.InRange(120f, 340f));
         Assert.LessOrEqual(isle.half, IslandRecipe.Square * 0.5f);
+        Assert.LessOrEqual(isle.half, StemIsle.WidestHalf);
     }
 
     [Test]
@@ -147,7 +148,7 @@ public class StemIsleTests
             else t = end;
         }
         Assert.Greater(stops, 0.0, "no shower in forty days");
-        float Wet(double t) => StemAirStep.WetAt(1, place, t, pace, 0f, Sky.DefaultLatitude);
+        float Wet(double t) => StemAirStep.WetAt(1, place, t, pace, 0f);
         float soon = Wet(stops + 0.05 * hour), later = Wet(stops + 0.6 * hour), dry = Wet(stops + 1.2 * hour);
         TestContext.Out?.WriteLine($"wet {soon:0.00} soon after, {later:0.00} later, {dry:0.00} after an hour and more");
         Assert.Greater(soon, later);

@@ -26,13 +26,13 @@ public sealed partial class StemAirStep : RaisingStep
         g.birds = CliffBirds.Laid(rock.Birds());
     }
 
-    public static float WetAt(int seed, Vector2 place, double now, PaceSettings pace, float hourShift, float latitude)
+    public static float WetAt(int seed, Vector2 place, double now, PaceSettings pace, float hourShift)
     {
         var systems = new WeatherCells.Systems();
         double hour = pace.dayMinutes * 60.0 / 24.0;
         return BrimWet.Of(ago =>
         {
-            var then = WeatherAhead.At(seed, World.Of(place), now - ago * hour, pace, hourShift, latitude, systems).local;
+            var then = WeatherAhead.LocalAt(seed, World.Of(place), now - ago * hour, pace, hourShift, systems);
             return Mathf.Max(then.Rain, then.rainSheet);
         });
     }

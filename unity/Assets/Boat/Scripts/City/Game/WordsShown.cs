@@ -116,7 +116,7 @@ public sealed class WordsShown
         if (b.ahead > 0.1f && b.In(view.aspect)) taken.Add(b);
     }
 
-    public void Draw(IEnumerable<(TalkShown.Spoken said, float shown)> all, float t, System.Func<int, Vector3?> mouth, Vector3 eyes, Vector3 looks)
+    public void Draw(IEnumerable<(TalkShown.Spoken said, float shown)> all, float t, System.Func<int, Vector3?> mouth)
     {
         turn++;
         var cam = Camera.main;
@@ -139,9 +139,10 @@ public sealed class WordsShown
             }
             d.shows = Mathf.MoveTowards(d.shows, d.walled ? 0f : 1f, GameClock.Step / Shuts);
             if (Settings.WordsUnder) WordsUnder.Says(said.line.who?.name, said.line.words, shown);
+            (viewNow, headNow) = (view, head);
             Taken(view, head, out var speaker);
             var letters = Of(d.people);
-            if (d.room.Place(said.line.words, letters.Advance, letters.high, view, speaker, taken, Settings.WordsSize, GameClock.Step, b => Busy(view, b, head)) is not { } box) continue;
+            if (d.room.Place(said.line.words, letters.Advance, letters.high, view, speaker, taken, Settings.WordsSize, GameClock.Step, busy ??= BusyNow) is not { } box) continue;
             laidNow.Add(box);
             if (d.shows * shown <= 0.003f) continue;
             float since = t - said.from;
@@ -157,6 +158,14 @@ public sealed class WordsShown
             drawn.Remove(s);
         }
     }
+
+    public int Standing => drawn.Count;
+
+    WordsView viewNow;
+    Vector3 headNow;
+    System.Func<WordsBox, float> busy;
+
+    float BusyNow(WordsBox b) => Busy(viewNow, b, headNow);
 
     static float Busy(in WordsView view, WordsBox b, Vector3 head)
     {

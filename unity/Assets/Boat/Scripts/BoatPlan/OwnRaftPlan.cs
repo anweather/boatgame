@@ -186,6 +186,7 @@ public static class OwnRaftPlan
 public sealed class OwnRaftBook
 {
     readonly string[] owners;
+    string said;
 
     public OwnRaftBook(int count) => owners = new string[count];
 
@@ -209,16 +210,37 @@ public sealed class OwnRaftBook
             for (int i = 0; i < owners.Length; i++)
                 if (owners[i] == null && (pass == 1 || rather(i)))
                 {
-                    owners[i] = owner;
+                    Set(i, owner);
                     return i;
                 }
         return -1;
     }
 
-    public void Set(int raft, string owner) => owners[raft] = string.IsNullOrEmpty(owner) ? null : owner;
+    public int BroughtTo(string who, Func<int, bool> stowed, Func<int, bool> left)
+    {
+        int theirs = Of(who);
+        if (theirs >= 0) return stowed(theirs) || left(theirs) ? theirs : -1;
+        for (int i = 0; i < owners.Length; i++)
+            if (owners[i] == null && stowed(i)) return i;
+        return -1;
+    }
+
+    public string Text => said ??= string.Join("\n", Array.ConvertAll(owners, o => o ?? ""));
+
+    public void Hears(string text)
+    {
+        var told = text.Split('\n');
+        for (int i = 0; i < owners.Length; i++) Set(i, i < told.Length ? told[i] : null);
+    }
+
+    public void Set(int raft, string owner)
+    {
+        owners[raft] = string.IsNullOrEmpty(owner) ? null : owner;
+        said = null;
+    }
 
     public void Clear()
     {
-        for (int i = 0; i < owners.Length; i++) owners[i] = null;
+        for (int i = 0; i < owners.Length; i++) Set(i, null);
     }
 }

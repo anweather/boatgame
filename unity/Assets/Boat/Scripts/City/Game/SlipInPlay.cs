@@ -591,11 +591,21 @@ public sealed class SlipInPlay : MonoBehaviour
 
     static readonly ShipDress Bare = new() { onSlip = true, unlaid = true, stage = ShipStage.Keel };
 
+    List<SlipHand> HandsAt(double now) => launching is { over: false } ? SlipFolk.Launching((float)(now - launching.began)) : SlipFolk.Of(launching != null ? Bare : dress, Hour);
+
+    void Dressed(double now)
+    {
+        if (!OthersDressed.On || dress == null || folk == null || CityWardrobe.Of(at.Plan.theme.kit) is not { } city) return;
+        OthersDressed.AtTheSlip(city, folk, HandsAt(now), said != null);
+    }
+
     void Folk(double now)
     {
+        Dressed(now);
         if (!GameClock.Reached(nextFolk) || dress == null) return;
         nextFolk = GameClock.Next(0.08f);
-        var hands = launching is { over: false } ? SlipFolk.Launching((float)(now - launching.began)) : SlipFolk.Of(launching != null ? Bare : dress, Hour);
+        var hands = HandsAt(now);
+        if (OthersDressed.On && CityWardrobe.Of(at.Plan.theme.kit) != null) return;
         looks ??= ShipLook.HandLooks();
         while (figures.Count < hands.Count)
         {
@@ -672,6 +682,6 @@ public sealed class SlipInPlay : MonoBehaviour
             if (people == null || people.talkLetters == null) return;
             words = new WordsShown(people.talkLetters);
         }
-        words.Draw(speaking, GameClock.Time, _ => Mouth(), cam != null ? cam.transform.position : Vector3.zero, cam != null ? cam.transform.forward : Vector3.forward);
+        words.Draw(speaking, GameClock.Time, _ => Mouth());
     }
 }

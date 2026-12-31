@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// The huts' hearths drawn from one sum of the moment (#1709, -soft-flames; the gathering fire stays the game's own; World/HearthFlames): each frame the cards every burning fire is now, laid in one mesh a layer (smoke, bodies, tongues, sparks) and drawn with the game's own flame and smoke, in place of the particles, whose renderers are then off; and how bright the same cards are, for the fire's light. Far off the sparks and the smoke are left out. Without the switch none of this runs.
+// The huts' hearths drawn from one sum of the moment (#1709, -soft-flames; the gathering fire stays the game's own; World/HearthFlames): each frame the cards every burning fire is now, laid in one mesh a layer (smoke, bodies, tongues, sparks) and drawn with the game's own flame and smoke, in place of the particles, whose renderers are then off; and how bright the same cards are, for the fire's light. Far off the sparks and the smoke are left out. Without the switch none of this runs. Whoever burns a small fire elsewhere asks for the same looks (HearthLook, #595).
 public partial class Village
 {
     public const float SoftHearth = 0.42f, SoftFineWithin = 60f, SoftWind = 0.12f, SoftHot = 0.76f, SoftTear = 0.35f, SoftTongueTear = 0.7f, SoftDay = 0.86f, SoftToward = 0.3f, SoftMiddle = 1.5f, SoftReach = 10f;
@@ -127,6 +127,8 @@ public partial class Village
         }
         foreach (int i in softCorners) into.triangles.Add(first + i);
     }
+
+    public static Material HearthLook(HearthFlames.Kind kind) => Instance == null || Instance.flameMaterial == null ? null : Instance.SoftLook(kind);
 
     Material SoftLook(HearthFlames.Kind kind)
     {

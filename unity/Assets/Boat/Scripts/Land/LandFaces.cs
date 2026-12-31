@@ -23,7 +23,7 @@ public static class LandFaces
 public interface ILandBoats
 {
     IReadOnlyList<ILandBoat> All { get; }
-    bool BellBrings();
+    bool BellBrings(int player);
     void DrawTheLamp(Transform lamp);
     Vector3? LampHangsAt(ILandBoat boat);
 }

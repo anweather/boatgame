@@ -223,7 +223,7 @@ public sealed class HeardShown : MonoBehaviour
         var way = World.Offset(here, city);
         var now = WeatherAhead.At(placed.seed, here, GameClock.World, Pace.Settings, 0f, Sky.DefaultLatitude, systems);
         float covered = now.local.overcast;
-        covered = Mathf.Max(covered, WeatherAhead.At(placed.seed, World.Wrap(here + way * 0.3f), GameClock.World, Pace.Settings, 0f, Sky.DefaultLatitude, systems).local.overcast);
+        covered = Mathf.Max(covered, WeatherAhead.LocalAt(placed.seed, World.Wrap(here + way * 0.3f), GameClock.World, Pace.Settings, 0f, systems).overcast);
         clear = covered > CloudHides || now.fog > 0.3f || now.storm > 0.2f ? 0f : 1f;
         share = clear * HeardStar.Share(way.magnitude, now.local.humidity);
         still = HeardStar.PathSeen(now.wind.magnitude);

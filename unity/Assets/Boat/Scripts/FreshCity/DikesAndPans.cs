@@ -4,12 +4,12 @@ using UnityEngine;
 // The ground of a city on dikes as it lies in the end (#1794): all its people levelled, streets, house plots and squares, is raised over the flats by a bank of Slope; what the dikes shut in on every side is a salt pan, its floor smooth and a hand under the tide's reach, and what is open to the sea is the flat as the tide left it. Dry land keeps its own height. Each pan is told as the widest oblong of level floor in it.
 public sealed class DikesAndPans
 {
-    public const float Floor = 0.42f, Slope = 1.1f, LeastPan = 6f, FromTheBank = 0.6f, Beside = 1.6f, Behind = 1.4f;
+    public const float Floor = 0.42f, Slope = 1.1f, LeastPan = 6f, FromTheBank = 0.6f, Beside = 1.6f, Behind = 1.4f, BehindAWall = 0.75f, Hollow = 0.5f;
 
     readonly Levelled level;
     readonly List<FreshPlot> kept;
     readonly LandField ground;
-    readonly float[] off;
+    readonly float[] off, top;
     readonly bool[] open;
     readonly int wide;
     public readonly List<SquareOblong> pans = new();
@@ -30,15 +30,16 @@ public sealed class DikesAndPans
             var box = new SquareOblong(p.at, p.front, p.wide, p.deep);
             Raised(p.at + p.front * 1.5f, (p.wide + p.deep) * 0.5f + 5f, q => box.Off(q) < Behind || new SquareOblong(p.at + p.front * 2f, p.front, p.wide, p.deep).Off(q) < Behind);
         }
+        top = Tops();
         Spread();
         Opened();
-        var top = Tops();
         for (int o = 0; o < off.Length; o++)
         {
             if (off[o] <= 0f) continue;
             float bed = open[o] ? level.read.land.bed[ground.At(o)] : Floor;
             ground.v[o] = Mathf.Max(bed, top[o] - off[o] / Slope);
         }
+        level.KeepWalls((on, outward) => on.y - ground[new Vector2(on.x, on.z) - outward * BehindAWall] < Hollow);
         Told();
     }
 
@@ -51,8 +52,25 @@ public sealed class DikesAndPans
     void Spread()
     {
         float one = ground.cell, slant = one * 1.4142f;
-        for (int o = wide + 1; o < off.Length - wide - 1; o++) off[o] = Mathf.Min(off[o], Mathf.Min(Mathf.Min(off[o - 1], off[o - wide]) + one, Mathf.Min(off[o - wide - 1], off[o - wide + 1]) + slant));
-        for (int o = off.Length - wide - 2; o > wide; o--) off[o] = Mathf.Min(off[o], Mathf.Min(Mathf.Min(off[o + 1], off[o + wide]) + one, Mathf.Min(off[o + wide + 1], off[o + wide - 1]) + slant));
+        for (int o = wide + 1; o < off.Length - wide - 1; o++)
+        {
+            From(o, o - 1, one);
+            From(o, o - wide, one);
+            From(o, o - wide - 1, slant);
+            From(o, o - wide + 1, slant);
+        }
+        for (int o = off.Length - wide - 2; o > wide; o--)
+        {
+            From(o, o + 1, one);
+            From(o, o + wide, one);
+            From(o, o + wide + 1, slant);
+            From(o, o + wide - 1, slant);
+        }
+    }
+
+    void From(int o, int beside, float far)
+    {
+        if (off[beside] + far < off[o]) (off[o], top[o]) = (off[beside] + far, top[beside]);
     }
 
     float[] Tops()
@@ -100,7 +118,7 @@ public sealed class DikesAndPans
             }
     }
 
-    bool Deep(Vector2 p) => ground.Holds(p) && ground.CellOf(p) is var c && !open[c] && off[c] > (BoardedGround.Level - Floor) * Slope + FromTheBank;
+    bool Deep(Vector2 p) => ground.Holds(p) && ground.CellOf(p) is var c && !open[c] && off[c] > (top[c] - Floor) * Slope + FromTheBank;
 
     void Widened(Vector2 mid, Vector2 up, Vector2 side)
     {

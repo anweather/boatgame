@@ -6,7 +6,7 @@ using UnityEngine;
 // Lays the starting village's plan on the island's own ground (C149): the game's pieces where play keeps them; each hut from HomeVillageData set on the ground it stands on (the walk-in hut on the village's level round as it stands today; a hut on ground that falls more than PadFrom across it on a pad cut into the slope and filled below, a stone platform on top; a house on the low slope to the bay on stilts, each post as long as its ground asks, a notched log for steps from its door); the pads worked by GroundWorks; worn ways from each door to the fire, from the fire to the landing, the bay and the canoe yard, and from the fishers' doors to their canoes, bent round every hut and piece; the canoes drawn up above the water with their bows to the sea, the net racks along the shore; every footprint, the fire's ground and the shelter cleared to bare trodden earth with a margin fading into the grass; and the households' things by HomeHouseholds.
 public static class HomeVillage
 {
-    public const float PadFrom = 0.2f, Apron = 0.9f, PlatformUp = 0.3f, FloorUp = 0.1f, StiltClear = 0.8f, StiltLowest = 0.5f, StiltApart = 1.7f, StepRise = 1.25f;
+    public const float PadFrom = 0.2f, Apron = 0.9f, ApronLeast = 0.45f, PlatformUp = 0.3f, FloorUp = 0.1f, StiltClear = 0.8f, StiltLowest = 0.5f, StiltApart = 1.7f, StepRise = 1.25f;
     public const float ShedDugIn = 0.3f, LowGround = 2.6f, Fringe = 1.8f, FireRing = 3.6f, FireClear = 6.6f, FireFringe = 2f, ShelterClear = 3.1f;
     public const float CanoeEndHigh = 1.3f, CanoeMiddleMost = 3.2f, WayRoom = 0.45f, WayStep = 0.6f, JoinGain = 0.5f, JoinAlong = 0.45f, Meander = 0.7f, Ragged = 0.3f, DoorSwing = 36f, WaterEdge = 0.3f, WashUpClear = 1.1f;
     public const float OwnStep = 1.6f;
@@ -138,6 +138,15 @@ public static class HomeVillage
         h.onTheRound = (h.at - plan.site.middle).magnitude + Mathf.Max(h.wide, h.deep) * 0.5f < plan.site.round - 0.5f;
     }
 
+    const float ThroughTheFloor = 0.02f;
+
+    static float GroundWithin(HomeHut h, Func<Vector2, float> ground)
+    {
+        float high = float.MinValue;
+        foreach (var p in h.Footprint(0.25f)) high = Mathf.Max(high, ground(p));
+        return high;
+    }
+
     static void Pads(HomeVillagePlan plan)
     {
         var site = plan.site;
@@ -145,6 +154,13 @@ public static class HomeVillage
         foreach (var h in plan.huts)
         {
             Measure(plan, h, site.Ground);
+            if (h.kept && plan.layout.made && GroundWithin(h, site.Ground) > site.level + HomeVillageSite.HutFloorUp + ThroughTheFloor)
+            {
+                float across = 2f * (h.Radius + Apron);
+                var cut = new EarthPad(h.at, across, across, h.doorTo, site.level, 1f);
+                plan.pads.Add(new HomePad { name = h.name, hut = h.index, pad = cut });
+                earth.Add(cut);
+            }
             if (h.kept || h.form == HomeForm.Shed) { h.raise = HomeRaise.Footing; continue; }
             bool low = h.groundLow < LowGround || h.groundHigh - h.groundLow > 0.6f && h.walls == HomeWalls.Woven;
             if ((low || plan.layout.handed) && h.walls == HomeWalls.Woven) { h.raise = HomeRaise.Stilts; continue; }
@@ -157,7 +173,8 @@ public static class HomeVillage
             plan.pads.Add(new HomePad { name = h.name, hut = h.index, pad = pad });
             earth.Add(pad);
         }
-        plan.works = new GroundWorks((x, z) => site.height(x, z), (x, z) => GroundWorks.EarthStands, earth);
+        plan.works = Worked(site, earth);
+        if (plan.layout.made && plan.huts.Find(h => h.kept) is { } hut && RisesInto(plan, hut)) plan.works = Worked(site, OffTheHut(plan, hut));
         foreach (var p in plan.pads)
         {
             for (float x = -0.5f; x <= 0.501f; x += 0.125f)
@@ -171,6 +188,39 @@ public static class HomeVillage
             foreach (var w in plan.works.walls)
                 if ((plan.works.Pads[w.pad].centre - p.pad.centre).sqrMagnitude < 1e-4f) p.wall = Mathf.Max(p.wall, w.Highest);
         }
+    }
+
+    static GroundWorks Worked(HomeVillageSite site, List<EarthPad> earth) => new((x, z) => site.height(x, z), (x, z) => GroundWorks.EarthStands, earth);
+
+    static bool RisesInto(HomeVillagePlan plan, HomeHut hut)
+    {
+        foreach (var p in hut.Footprint(0.25f))
+            if (plan.Ground(p) > plan.site.level + HomeVillageSite.HutFloorUp + ThroughTheFloor) return true;
+        return false;
+    }
+
+    static List<EarthPad> OffTheHut(HomeVillagePlan plan, HomeHut hut)
+    {
+        var site = plan.site;
+        var earth = new List<EarthPad>();
+        foreach (var p in plan.pads)
+        {
+            var h = plan.huts[p.hut];
+            for (float apron = Apron; h != hut && apron >= ApronLeast && Reaches(p.pad, hut); apron -= 0.1f)
+            {
+                float wide = h.wide + 2f * apron, deep = h.deep + 2f * apron;
+                p.pad = new EarthPad(h.at, wide, deep, h.doorTo, GroundWorks.Balanced((x, z) => site.height(x, z), h.at, h.Front, wide, deep), 1f);
+            }
+            earth.Add(p.pad);
+        }
+        return earth;
+    }
+
+    static bool Reaches(EarthPad pad, HomeHut hut)
+    {
+        foreach (var p in hut.Footprint(0.25f))
+            if (pad.Outside(p) < GroundWorks.WallBack + ThroughTheFloor) return true;
+        return false;
     }
 
     static void Raised(HomeVillagePlan plan, HomeHut h)
@@ -188,6 +238,8 @@ public static class HomeVillage
                 break;
             case HomeRaise.Footing:
                 h.floor = h.groundHigh + FloorUp;
+                float within = GroundWithin(h, plan.Ground);
+                if (plan.layout.made && within > h.floor + ThroughTheFloor) h.floor = within + FloorUp;
                 break;
             case HomeRaise.Platform:
                 h.floor = plan.pads[h.pad].pad.floor + PlatformUp;

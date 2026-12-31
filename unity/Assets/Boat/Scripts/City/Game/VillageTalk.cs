@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// A village's people talking in the sailing world (#1567, #1724, behind -talk; VillageTalking, WordsShown), one of these for each village whose people are about, home's and the second one's alike: the machine that decides asks a few times a second who a raised hand is meant for and what they say, and sends only that, with which village it is of; every machine shows its own village's from there: who stops and turns, the murmur from their mouth, and the words for its own player alone. An open talk is told again every few seconds, so whoever joins late sees it too. That machine keeps the one book of what was said (SpokenBook, in the save through WordsKept) and tells it what this village can see of the crew (CrewWatched): that they were gone two days, that the raft came in with no mast, that the ship is afloat; what came to one of them or went from them (VillageHands.Came); the great storm over home, seen from the other village's beach; what it still lacks for a canoe (CrewLacks, home's alone to say), which the first of them to meet a crew that has never talked says, their own hand raised first; the rest of what they could speak of the game does not say yet. Somebody may speak up to a player unasked (VillageHands.SpeaksUp: a stall's keeper at what is laid before them, whoever comes down to meet a boat), which is as if that player had raised a hand to them, and whoever knows more of the crew adds it (Also: the trade says a fish was sold). What somebody asks from their own hand they say here and hold out (VillageHands, #1567); the board's asks are the board's.
+// A village's people talking in the sailing world (#1567, #1724, behind -talk; VillageTalking, WordsShown), one of these for each village whose people are about, home's and the second one's alike: the machine that decides asks a few times a second who a raised hand is meant for and what they say, and sends only that, with which village it is of; every machine shows its own village's from there: who stops and turns, the murmur from their mouth, and the words for its own player alone. An open talk is told again every few seconds, so whoever joins late sees it too. That machine keeps the one book of what was said (SpokenBook, in the save through KeptText.Words) and tells it what this village can see of the crew (CrewWatched): that they were gone two days, that the raft came in with no mast, that the ship is afloat; what came to one of them or went from them (VillageHands.Came); the great storm over home, seen from the other village's beach; what it still lacks for a canoe (CrewLacks, home's alone to say), which the first of them to meet a crew that has never talked says, their own hand raised first; the rest of what they could speak of the game does not say yet. Somebody may speak up to a player unasked (VillageHands.SpeaksUp: a stall's keeper at what is laid before them, whoever comes down to meet a boat), which is as if that player had raised a hand to them, and whoever knows more of the crew adds it (Also: the trade says a fish was sold). What somebody asks from their own hand they say here and hold out (VillageHands, #1567); the board's asks are the board's.
 public sealed class VillageTalk
 {
     public const string Flag = "-talk";
@@ -26,6 +26,7 @@ public sealed class VillageTalk
     readonly List<Vector2> places = new();
     readonly List<bool> free = new();
     float next, nextSign, nextTell, seconds;
+    bool decided;
 
     bool AtHome => alive.Number == LiveVillage.HomeNumber;
 
@@ -86,6 +87,9 @@ public sealed class VillageTalk
     {
         double now = GameClock.World;
         seconds = t;
+        if (!Shared.Keeper && decided) talking.DecidesNoMore(t);
+        decided = Shared.Keeper;
+        looksNow = looks;
         if (Shared.Keeper && GameClock.Reached(next))
         {
             next = GameClock.Next(StepsEvery);
@@ -94,15 +98,23 @@ public sealed class VillageTalk
         if (first != null && !first.Met && !(Shared.Keeper && !round.NeverTalked)) First(t);
         while (arrived.Count > 0) Hear(arrived.Dequeue(), now, t);
         Hums.TalksTo(this, talking.TalksWith(Shared.Me) >= 0);
-        foreach (var v in shown.Begun())
-        {
-            int who = v.person;
-            Hums.Said(v.hum, () => mouths.TryGetValue(who, out var at) ? at : MouthOf(alive.life.Now(alive.life.people[who], t), who), t - v.from);
-        }
-        words.Draw(shown.Words(Shared.Me, t, who => mouths.TryGetValue(who, out var says) && (says - eyes).magnitude < OverhearsAt), t, who => mouths.TryGetValue(who, out var at) ? at : (Vector3?)null, eyes, looks);
+        foreach (var v in shown.Begun()) Hummed(v, t);
+        if (!shown.AnybodySpeaks && words.Standing == 0) return;
+        eyesNow = eyes;
+        words.Draw(shown.Words(Shared.Me, t, overhears ??= who => mouths.TryGetValue(who, out var says) && (says - eyesNow).magnitude < OverhearsAt), t, mouthNow ??= who => mouths.TryGetValue(who, out var at) ? at : (Vector3?)null);
     }
 
     public const float OverhearsAt = 9f;
+
+    Vector3 eyesNow;
+    System.Func<int, bool> overhears;
+    System.Func<int, Vector3?> mouthNow;
+
+    void Hummed(TalkShown.Voiced v, float t)
+    {
+        int who = v.person;
+        Hums.Said(v.hum, () => mouths.TryGetValue(who, out var at) ? at : MouthOf(alive.life.Now(alive.life.people[who], t), who), t - v.from);
+    }
 
     public LiveNow Now(int person, float t, Vector3 eyes)
     {
@@ -120,7 +132,7 @@ public sealed class VillageTalk
         if (me == null) return;
         places.Clear();
         free.Clear();
-        bool raised = me.HandRaised || me.HandHeldOut;
+        bool up = me.HandRaised || me.HandHeldOut, raised = !ToWhoAsks(Shared.Me, up, me.transform.position, looksNow) && up;
         int by = -1;
         for (int i = 0; i < alive.life.people.Count && by < 0; i++)
             if (shown.SpeaksTo(i, t) == Shared.Me) by = i;
@@ -167,6 +179,7 @@ public sealed class VillageTalk
     void Decide(double now, float t, Vector3 looks)
     {
         SpokenKept.TakeLoaded();
+        if (arrived.Count == 0) talking.LetsGoOfTheUndecided(t);
         Hearers(looks);
         talking.Sees(Seen(t), now);
         while (hands.Came.Count > 0)
@@ -180,6 +193,7 @@ public sealed class VillageTalk
             Stormed(now, round.WhenAt(now).evening);
         }
         else if (StormOverHome.On) talking.SeesTheStormOverHome(Pace.Settings, now);
+        if (AtHome && LastBoatKept.Now.said.TellsOf(round.WhenAt(now).evening)) Book.DoneFirst(CrewWatched.LastBoat, round.WhenAt(now).evening);
         if (LidLamps.On && alive.Number == LiveVillage.NearNumber) Book.DoneFirst(CrewWatched.Lids, round.WhenAt(now).evening);
         if (hearers.Count == 0 && talking.Open.Count == 0) return;
         var centre = World.Of(alive.middle);
@@ -187,7 +201,8 @@ public sealed class VillageTalk
         {
             nextSign = GameClock.Next(SignEvery);
             var pace = Pace.Settings;
-            reading = Task.Run(() => TalkTowns.SignAt(seed, centre, now, round.settings, pace));
+            float shift = SkyInScene.Handed.HourShift;
+            reading = Task.Run(() => TalkTowns.SignAt(seed, centre, now, round.settings, pace, shift));
         }
         if (reading is { IsCompletedSuccessfully: true })
         {
@@ -248,7 +263,10 @@ public sealed class VillageTalk
     static CrewLacks Lacks()
     {
         var yard = CanoeYard.Instance;
-        return yard == null ? CrewLacks.Nothing : yard.LogsIn < CanoeBuild.Logs ? CrewLacks.Wood : yard.LumpsIn < CanoeBuild.Lumps ? CrewLacks.Resin : CrewLacks.Nothing;
+        var forACanoe = yard == null ? CrewLacks.Nothing : yard.LogsIn < CanoeBuild.Logs ? CrewLacks.Wood : yard.LumpsIn < CanoeBuild.Lumps ? CrewLacks.Resin : CrewLacks.Nothing;
+        if (!FirstHour.On) return forACanoe;
+        var raft = CityBoats.Raft;
+        return FirstHour.AtTheDock(raft != null && raft.Rig.NeedsAMast, forACanoe, yard != null && yard.LogsIn > 0);
     }
 
     bool Here(Vector3 at) => (new Vector2(at.x, at.z) - alive.middle).magnitude <= Moored;
@@ -264,11 +282,26 @@ public sealed class VillageTalk
             if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) Add(c.Who, c.Feet, Quaternion.Euler(0f, c.LookYaw, 0f) * Vector3.forward, c.HandRaised, c.HandHeldOut);
     }
 
+    const float AtArmsLength = 1.6f;
+
+    static int FoundInHand(Vector3 feet)
+    {
+        if (KnownHere.Two.Found == null || LooseThings.Instance == null) return 0;
+        foreach (var x in LooseThings.Instance.All)
+            if (x != null && x.IsFound && x.State == LooseState.Held && (new Vector2(x.transform.position.x, x.transform.position.z) - new Vector2(feet.x, feet.z)).magnitude < AtArmsLength) return (int)FoundThings.FindOf(x.Kind);
+        return 0;
+    }
+
+    static bool ToWhoAsks(int id, bool up, Vector3 feet, Vector3 looks) => PassengersKept.Now.on && PassengersKept.Now.hands.For(id, up, new Vector2(feet.x, feet.z), Mathf.Atan2(looks.x, looks.z) * Mathf.Rad2Deg);
+
+    Vector3 looksNow;
+
     void Add(int id, Vector3 feet, Vector3 looks, bool raised, bool heldOut)
     {
         var at = new Vector2(feet.x, feet.z);
+        if (ToWhoAsks(id, raised || heldOut, feet, looks)) (raised, heldOut) = (false, false);
         if (!talking.Hears(id, at)) return;
         int called = hands.CalledBy(id);
-        hearers.Add(new Hearer { id = id, at = at, facing = new Vector2(looks.x, looks.z).normalized, waving = raised || called >= 0, called = called, handOut = heldOut });
+        hearers.Add(new Hearer { id = id, at = at, facing = new Vector2(looks.x, looks.z).normalized, waving = raised || called >= 0, called = called, handOut = heldOut, holds = AtHome ? FoundInHand(feet) : 0 });
     }
 }

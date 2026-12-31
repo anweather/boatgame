@@ -1,9 +1,9 @@
-// A skin with its flat faces made one piece (#1660): edges are closed up cheapest first (quadric error, Garland and Heckbert 1997), so a flat scar of a thousand little triangles becomes a few and only the edges of the rock keep theirs. Runs down to one error after another and hands out the skin as it stands at each, so every coarser skin is made from the finer one; where eased says so a region may stray that many times as far as the rest; a point marked held never moves, for two pieces made apart to meet, and a point in a cube's wall stays in that wall (Split puts points there), so neighbours of two finenesses part in one plane.
+// A skin with its flat faces made one piece (#1660): edges are closed up cheapest first (quadric error, Garland and Heckbert 1997), so a flat scar of a thousand little triangles becomes a few and only the edges of the rock keep theirs. Runs down to one error after another and hands out the skin as it stands at each, so every coarser skin is made from the finer one; where eased says so a region may stray that many times as far as the rest; a point marked held never moves, for two pieces made apart to meet, and a point in a cube's wall stays in that wall (Split puts points there), so neighbours of two finenesses part in one plane; where faces of two kinds meet (kinds), the line between them strays no farther than the skin does.
 using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class LightSkin
+public sealed partial class LightSkin
 {
     struct Edge
     {
@@ -23,8 +23,9 @@ public sealed class LightSkin
     Edge[] heap;
     int count;
     public int left;
+    public float turns = 0.25f;
 
-    public LightSkin(Vector3[] at, int[] tris, Func<int, bool> holds = null, float cube = 0f, float under = 0f, Func<Vector3, float> eased = null)
+    public LightSkin(Vector3[] at, int[] tris, Func<int, bool> holds = null, float cube = 0f, float under = 0f, Func<Vector3, float> eased = null, bool[] kinds = null)
     {
         int n = at.Length;
         this.eased = eased;
@@ -72,6 +73,7 @@ public sealed class LightSkin
                     Plane(a, m, at[a], along.sqrMagnitude);
                     Plane(b, m, at[a], along.sqrMagnitude);
                 }
+        if (kinds != null) Parted(kinds);
         heap = new Edge[Math.Max(16, tris.Length)];
         for (int t = 0; t < dead.Length; t++)
             if (!dead[t])
@@ -258,7 +260,7 @@ public sealed class LightSkin
             Vector3 before = Vector3.Cross(u, w), after = Vector3.Cross(u2, w2);
             float long2 = Mathf.Max(u2.sqrMagnitude, Mathf.Max(w2.sqrMagnitude, (at[o1] - at[o2]).sqrMagnitude)), area2 = after.sqrMagnitude;
             if (area2 < 0.0009f * long2 * long2 && area2 < before.sqrMagnitude * 0.5f) return true;
-            if (before.sqrMagnitude > 1e-9f && Vector3.Dot(before, after) < 0.25f * Mathf.Sqrt(before.sqrMagnitude * area2)) return true;
+            if (before.sqrMagnitude > 1e-9f && Vector3.Dot(before, after) < turns * Mathf.Sqrt(before.sqrMagnitude * area2)) return true;
         }
         return false;
     }
@@ -270,54 +272,60 @@ public sealed class LightSkin
             var e = Least();
             int a = e.a, b = e.b;
             if (head[a] < 0 || head[b] < 0 || ages[a] != e.agesA || ages[b] != e.agesB) continue;
-            Ring(a, ringA);
-            int both = 0;
-            Ring(b, ringB);
-            mark++;
-            foreach (int o in ringA) marked[o] = mark;
-            foreach (int o in ringB)
-                if (marked[o] == mark) both++;
-            int shared = Shared(a, b);
-            if (shared == 0 || both != shared) continue;
-            Cost(a, b, out var to);
-            if (Turns(a, b, to) || Turns(b, a, to)) continue;
-            if (held[b]) (a, b) = (b, a);
-            at[a] = to;
-            for (int k = 0; k < 11; k++) q[a * 11 + k] += q[b * 11 + k];
-            for (int c = head[b]; c >= 0; c = next[c])
-            {
-                int t = c / 3;
-                if (dead[t]) continue;
-                if (corner[3 * t] == a || corner[3 * t + 1] == a || corner[3 * t + 2] == a)
-                {
-                    dead[t] = true;
-                    left--;
-                }
-                else corner[c] = a;
-            }
-            next[tail[a]] = head[b];
-            tail[a] = tail[b];
-            head[b] = -1;
-            held[a] |= held[b];
-            walls[a] |= walls[b];
-            int before = -1;
-            for (int c = head[a]; c >= 0; c = next[c])
-            {
-                if (dead[c / 3]) continue;
-                if (before < 0) head[a] = c;
-                else next[before] = c;
-                before = c;
-            }
-            if (before < 0) head[a] = -1;
-            else
-            {
-                next[before] = -1;
-                tail[a] = before;
-            }
-            ages[a]++;
-            Ring(a, ringA);
-            foreach (int o in ringA) Offer(a, o);
+            Close(a, b);
         }
+    }
+
+    bool Close(int a, int b)
+    {
+        Ring(a, ringA);
+        int both = 0;
+        Ring(b, ringB);
+        mark++;
+        foreach (int o in ringA) marked[o] = mark;
+        foreach (int o in ringB)
+            if (marked[o] == mark) both++;
+        int shared = Shared(a, b);
+        if (shared == 0 || both != shared) return false;
+        Cost(a, b, out var to);
+        if (Turns(a, b, to) || Turns(b, a, to)) return false;
+        if (held[b] && !held[a]) (a, b) = (b, a);
+        at[a] = to;
+        for (int k = 0; k < 11; k++) q[a * 11 + k] += q[b * 11 + k];
+        for (int c = head[b]; c >= 0; c = next[c])
+        {
+            int t = c / 3;
+            if (dead[t]) continue;
+            if (corner[3 * t] == a || corner[3 * t + 1] == a || corner[3 * t + 2] == a)
+            {
+                dead[t] = true;
+                left--;
+            }
+            else corner[c] = a;
+        }
+        next[tail[a]] = head[b];
+        tail[a] = tail[b];
+        head[b] = -1;
+        held[a] |= held[b];
+        walls[a] |= walls[b];
+        int before = -1;
+        for (int c = head[a]; c >= 0; c = next[c])
+        {
+            if (dead[c / 3]) continue;
+            if (before < 0) head[a] = c;
+            else next[before] = c;
+            before = c;
+        }
+        if (before < 0) head[a] = -1;
+        else
+        {
+            next[before] = -1;
+            tail[a] = before;
+        }
+        ages[a]++;
+        Ring(a, ringA);
+        foreach (int o in ringA) Offer(a, o);
+        return true;
     }
 
     public void Crumbs(float least)

@@ -14,7 +14,7 @@ public sealed class SpokenAsk
     public string By(CityVoice v)
     {
         string f = v.by.TryGetValue(byKey, out var w) ? w : byKey;
-        return f.Replace("{n}", TalkWords.Number(days));
+        return days == 1 && f.StartsWith("within {n} ") ? $"within a {f.Substring("within {n} ".Length).TrimEnd('s')}" : f.Replace("{n}", TalkWords.Number(days));
     }
 
     public static SpokenAsk Of(Ask ask, TalkTown town, double now, TalkSettings s)

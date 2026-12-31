@@ -75,12 +75,12 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         SeamId = Shader.PropertyToID("_SeaSeam"), SeamTurnId = Shader.PropertyToID("_SeaWaveSeam"),
         FarWavesId = Shader.PropertyToID("_SeaFarWaves"), FarCapsId = Shader.PropertyToID("_SeaFarCaps"), FarPixelsId = Shader.PropertyToID("_SeaFarPixels"), FarAId = Shader.PropertyToID("_SeaFarA"), FarBId = Shader.PropertyToID("_SeaFarB");
     static float[] detailKept;
-    static readonly int LaceId = Shader.PropertyToID("_SeaLace");
+    static readonly int LaceId = Shader.PropertyToID("_SeaLace"), NoiseId = Shader.PropertyToID("_SeaNoise");
     static readonly int DetailKeptId = Shader.PropertyToID("_SeaDetailKept");
     static readonly int DetailId = Shader.PropertyToID("_SeaDetail"), WindId = Shader.PropertyToID("_SeaWind"),
         DriftAId = Shader.PropertyToID("_SeaDriftA"), DriftBId = Shader.PropertyToID("_SeaDriftB"),
         DriftCId = Shader.PropertyToID("_SeaDriftC"), MurkId = Shader.PropertyToID("_SeaMurk"), BlueId = Shader.PropertyToID("_SeaBlue"), LampId = Shader.PropertyToID("_SeaLamp"), GlowId = Shader.PropertyToID("_SeaGlow"), BeachId = Shader.PropertyToID("_BeachLook");
-    Texture2D detail, lace;
+    Texture2D detail, lace, noise;
     readonly SeaDrift drift = new();
     static readonly int GustId = Shader.PropertyToID("_SeaGust"), GustsId = Shader.PropertyToID("_SeaGusts");
     static readonly int StreakAId = Shader.PropertyToID("_SeaStreakA"), StreakBId = Shader.PropertyToID("_SeaStreakB");
@@ -116,6 +116,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
             double now = GameClock.Now;
             if (memory.settled && now == advancedTo && originX == advancedX && originZ == advancedZ && memory.mixedSeed == seed
                 && memory.mixedFlat == flat && SeaMemory.Same(memory.mixedWeather, weather)) return waves;
+            if (rememberedWithout && !PlansAway.Working) rememberedWithout = memory.remembered = false;
             using (Cost.Of("Sea.Mix")) memory.Mix(waves, seed, weather, past != null, now, advancedTo, Application.isPlaying, this);
             waves.Set(memory.energy, weather);
             if (flat) waves.LayFlat();
@@ -344,6 +345,12 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
             else DestroyImmediate(lace);
         }
         lace = null;
+        if (noise != null)
+        {
+            if (Application.isPlaying) Destroy(noise);
+            else DestroyImmediate(noise);
+        }
+        noise = null;
         if (surface != null)
         {
             if (Application.isPlaying) Destroy(surface);
@@ -368,10 +375,14 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
 
     double SeaMemory.IPasts.Ahead => GameClock.Ahead;
 
+    bool rememberedWithout;
+
     void SeaMemory.IPasts.Remember(long tick, float[] into)
     {
         using var cost = Cost.Of("Sea.Remember");
+        int missed = PlansAway.MissedWaitedFor;
         SeaPastsAtOnce.Fill(past, tick * SeaMemory.Tick, memory.pasts);
+        rememberedWithout |= PlansAway.MissedWaitedFor != missed;
         waves.Remembered(memory.pasts, into, memory.scratch);
     }
 
@@ -475,6 +486,8 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         Shader.SetGlobalTexture(DetailId, detail);
         if (lace == null) lace = Lace(seed);
         Shader.SetGlobalTexture(LaceId, lace);
+        if (noise == null) noise = Noise();
+        Shader.SetGlobalTexture(NoiseId, noise);
         if (detailKept != null) Shader.SetGlobalFloatArray(DetailKeptId, detailKept);
         Shader.SetGlobalVector(WindId, new Vector4(toward.x, toward.y, shown.windStrength, speed));
         SetRough();
@@ -521,6 +534,18 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
         };
         texture.SetPixels(pixels);
         texture.Apply(true);
+        return texture;
+    }
+
+    static Texture2D Noise()
+    {
+        const int n = SeaTextures.Side;
+        var texture = new Texture2D(n, n, TextureFormat.RHalf, false, true)
+        {
+            name = "Sea noise", wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear, anisoLevel = 0, hideFlags = HideFlags.DontSave,
+        };
+        texture.SetPixels(SeaTextures.NoisePixels());
+        texture.Apply(false, true);
         return texture;
     }
 

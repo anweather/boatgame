@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The sea's two textures as plain sums of the seed (Sea makes the textures from them): the lace, two layers of cells whose edges are the foam's lace, and the detail, 56 small waves' slopes and height on a tile, with how much of the slope each mip level keeps (_SeaDetailKept).
+// The sea's two textures as plain sums of the seed (Sea makes the textures from them): the lace, two layers of cells whose edges are the foam's lace, and the detail, 56 small waves' slopes and height on a tile, with how much of the slope each mip level keeps (_SeaDetailKept); and the noise, whatever the seed: a number a cell, the very ones Sea.shader's GustHash gives, which its GustNoise reads four at once between and so need not work out.
 public static class SeaTextures
 {
     public const int Side = 256;
@@ -110,6 +110,24 @@ public static class SeaTextures
             pixels[i] = new Color(sx[i] / usual, sz[i] / usual, (height[i] - low) / (high - low), 1f);
         return pixels;
     }
+
+    public static Color[] NoisePixels()
+    {
+        const int n = Side;
+        var pixels = new Color[n * n];
+        for (int y = 0; y < n; y++)
+            for (int x = 0; x < n; x++) pixels[y * n + x] = new Color(CellNumber(x, y), 0f, 0f, 1f);
+        return pixels;
+    }
+
+    public static float CellNumber(float x, float y)
+    {
+        float a = Fraction(x * 0.1031f), b = Fraction(y * 0.1030f), c = Fraction(x * 0.0973f);
+        float all = a * (b + 33.33f) + b * (c + 33.33f) + c * (a + 33.33f);
+        return Fraction((a + all + b + all) * (c + all));
+    }
+
+    static float Fraction(float x) => x - Mathf.Floor(x);
 
     static float Unit(int seed, int i) => Seeded.Unit(seed, unchecked(i + 7918));
 }

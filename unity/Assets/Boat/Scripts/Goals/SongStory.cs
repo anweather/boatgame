@@ -28,6 +28,12 @@ public sealed class SongStory
 
     public IReadOnlyDictionary<int, int> HomeOn => homeOn;
 
+    public int HomeTurns { get; private set; }
+
+    public IEnumerable<int> Came => homeOn.Keys;
+
+    public int CameOn(int place) => homeOn[place];
+
     public bool LivesAtHome(int place) => homeOn.ContainsKey(place);
 
     public bool SingsAt(int place) => Heard.Wanted(place) != null;
@@ -64,6 +70,7 @@ public sealed class SongStory
         foreach (int place in came)
         {
             homeOn[place] = day;
+            HomeTurns++;
             newAtTheFire.Add(place);
         }
         if (Heard.Whole) CallsWithItWhole++;
@@ -94,6 +101,7 @@ public sealed class SongStory
             Heard.Heard(k.place);
             Heard.CameHome();
             if (k.comesHome) homeOn[k.place] = 0;
+            HomeTurns++;
             return;
         }
     }

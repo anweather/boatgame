@@ -1,0 +1,23 @@
+{
+ "brief": 615,
+ "branch": "feature/somebody-comes-along-third",
+ "ready": true,
+ "page": null,
+ "look": [
+  "1-hands-reach-down.jpg",
+  "5-from-hand-to-hand.jpg",
+  "8-asleep-against-the-mast.jpg"
+ ],
+ "wrong": [
+  "never seen in Unity, and not by two machines; your own bend to the water is not seen through your own eyes",
+  "when the player whose machine decides is far away no ground is raised there, so whoever is with the friend stays aboard",
+  "a crew that fetches its flax from the near village leaves the weaver on the dock",
+  "from home's farther beaches the way home swims across the bay where one might walk round it",
+  "the child's hand only just reaches the water"
+ ],
+ "next": [
+  "the PC plays row 615 in docs/work/in-play-list.md, two players, a cliff and the haul first",
+  "take the fix in LandPlan/FineGround on its own: two workers could stop the making of an island"
+ ],
+ "ask": "When you fetch the flax from the near village's own people, should the weaver come along and choose it there, or is that somebody else's flax and they stay at home?"
+}

@@ -114,17 +114,43 @@ again every 10 s) and the host keeps it (`Shared.Places`).
   so one who joins late sees it. Two hands, one friend's or two friends' one each, and he rolls over.
 - **Called from their day:** the loose goat is fetched by Neth when his day has room (`Fetched` lays his stays again), else she walks home at dusk; a fish is taken away by the
   keeper of the loose things when it is eaten (`Eaten`).
+- **Thrown to the dog** (`VillageBeastsFetch`): from half past one he is old: only what lies within 14 m, late, at a walk, and not again until he has lain three quarters of a minute (his tail says he saw it). His errand may outlast his stay: it ends where his day has him by then (`TakesUpHisDay`).
 - **The signs:** hens under a house (`RainSoon`), goats down by day (`WindSoon`), the dog at the dock's end (`SailsWatched`). They must stay true: nothing else
   may put a hen under a house or a goat down by day (`VillageBeastsTests`).
-- **Sent:** a hand's taking and letting go, and how often somebody has visited the dog (`ISharedWorld.AnimalHand` with `BeastsDrawn.Place`, heard by `Shared.AnimalSaid`).
+- **Sent:** what he is to fetch (`Fetching`: the thing, where it lies, who threw it from where; told again by the host every 5 s with the moment it began while he is under way, `FetchNow`), a hand's taking and letting go, and how often somebody has visited the dog (`ISharedWorld.AnimalHand` with `BeastsDrawn.Place`, heard by `Shared.AnimalSaid`).
   Visits are kept a player and a world (`GameFolder`, `dog.visits.<seed>`).
 - **In every world** (#1784; `docs/research/every-world-starts/`): the village was drawn on world 1's shore. A place on the dock is `HomePosts.AlongTheDock`, a person's is `HomePosts.At(plan, post)` (up the beach
   when it is under water), a building in the sea is moved (`HomeVillage.Ashore`), and what goes with it asks `HomePosts.MovedBy`: never `site.At(u, v)` alone near the shore. Any animal may be null: what cannot be made is left out alone
-  (`World/MadeApart`), said once as `LEFT OUT in world ...`. Prove with `dotnet test core/Tests.Integration.Starts` (20 worlds; the long tests 200, `WORLDS=1-50` picks).
+  (`World/MadeApart`), said once as `LEFT OUT in world ...`. A house that moves
+  (`HomeGoodGround`) moves onto nobody's place: the places are `../../IslandMaker/City/HomeVillage/HomeLived`, held to `HomePosts` by `HomeLivedTests`, so a new post is a row in both. The old couple's bench is
+  `HomeLived.Bench(plan)`, never `OldBench` itself. Nobody walks over a terrace's stone face but by its steps (`HomeTerraces`, asked by `HomeVillageAlive.Laid`); on the made islands `HomesWalks` does the same for a raised yard's bank. The animals' two grids are of one ground (`YardGround.OfOneGround`), so the island is asked once a square: what a day costs is `DayCostTests`. In a city `TownGround.stands` says where somebody may stand, and feet are at `CityUnderfoot.Feet`: `CityFolkOverADayTests` (brief 589). A whole day of 300 worlds, counted by kind:
+  `VillageOverADayTests` (`WORLDS=1-50`, `PRINTS=<file>` a fingerprint a world, to see which a change touches). Prove with `dotnet test core/Tests.Integration.Starts` (20 worlds; the long tests 200, `WORLDS=1-50` picks).
 - **Drawn:** `BeastsDrawn`, one mesh a place on `LowWork`, `Look/AshoreShapesYard` and the wild animals' shader; the scene part must be laid again once for `VillagePeople.beastLook`.
 - **Seen without Unity:** the kit bench's `--beasts`; `docs/design/studies/99-village-animals/`.
 - **Heard:** `Crossed` says who is heard and when, `BeastSounds.Heard` how loud and how far, `Sound/BeastTakes` in which recording. Nothing is read before somebody is near, nor asked for beyond its reach. The cat mews once, at a fish.
-- **Prove a change:** `core/Tests.Integration.Islands/VillageBeastsTests`, `FarmBeastsTests`, `core/Tests.Sound/BeastVoicesTests`.
+- **The hens out in the dark (`-first-evening`, off; `docs/work/reviews/first-evening-for-two/`):** `HensOut` the plain rule (a hen stands in a lamp held still, goes from whoever comes near in the dark, from before her or running, and minds a
+  lamp in the arms), `HensOutSaid` what is told and saved, `VillageBeastsEvening` them among the others (their pole, their owner, how they look and sound), `HensInPlay` the thin half (who carries what light, the telling), `HensKept` the save's.
+  While it lasts the boatwrights' three hens are the rule's: their day and `Told` do not have them. Where they may land is `big.Free`: a place under a house can be reached by a hen and by nobody else.
+- **Prove a change:** `core/Tests.Integration.Islands/VillageBeastsTests`, `HensOutTests`, `FarmBeastsTests`, `core/Tests.Sound/BeastVoicesTests`; `first-hour <world> hens` (`core/Experiments/FirstHour`) plays seven kinds of crew.
+- **The last boat (`-last-boat`, off; `LastBoat/`, `docs/work/reviews/the-last-boat/`):** `LastBoat` the plain rule (what lamps he sees, the line, the reef), `LastBoatWater` the good way in, the reef and what hides a lamp (`BoatPalm`), `EveningWatch` whose evening it is, `LastBoatSaid` what is told and
+  saved, `LastBoatSigns` and `LastBoatVoice` his light, paddle and calls, `LastBoatHome` home that evening (Neth away, or at the fire as ever while the evening is another's: `NotTonight`; Zer's lamp and lantern, the walk home, his seat in the canoe), `LastBoatInPlay` the thin half, which also steps the night that waits
+  (`Sky/NightWaits`), the hens' too. Prove it: `core/Tests.Integration.Islands/LastBoatTests`, `core/Tests.Islandmaker/NightWaitsTests`, `DaysAfterTests` beside the first; `first-hour <world> boat`, `boats`, `slow`, `boat-seen`, `ways`, `after`; after changing the rule `node tools/last-boat-page/make.mjs`, whose test holds the page to it.
+
+## The crew's wall (`-our-shelf`, off; `docs/work/reviews/the-shelf-at-home/` and `-second/`; compiled, never seen in Unity)
+
+- **Plain:** `Land/WallRests` (where a thing goes and rests, in the wall's own frame), `Land/ShelfBook` (what is told and saved), `Land/ShelfReach` (a hand to the peg and back, second by second), `ShelfAtHome` (where it stands, `LightByDay`, its recipe in steps, its
+  solids), `ShelfVisits` (who stops, and the errands, laid into the day over any village's `ShelfWays`), `ShelfRules` (what the keeper decides), `ShelfWords`, `Talk/ShelfTalk`, `ShelfThings` (all of it as one mesh a look), `ShelfWear` (the ground before it).
+  Through the great storm and the move: `ShelfStorm` (the wreck, where each thing falls), `ShelfAfterTheStorm`, `ShelfKeeps` (the mats, the new home's wall and its steps). **Thin:** `OurShelfInPlay`, `OurShelfMoves`, `OurShelfShown`, `ShelfFindsInPlay` (stones, the hat,
+  `FarFinds`), `Land/LooseThingsOnTheWall`, `Land/Raising/WornMore`. They meet in `Land/ShelfKept`.
+- **A thing on it is an ordinary loose thing:** `LooseState.Stood` with `WallRests.Slot`; `Loose.OnTheWall` is where it rests (for each of the three slots below), also while somebody of home has it in the hand, so ask `LooseThings.RestsAt`, never its transform. Two more slots of the same kind say all the rest, so
+  that a save and a friend need nothing new: `WallRests.Lies` (as the storm laid it) and `WallRests.Saved` (home's people keep it, and hang it as soon as there is a wall).
+- **What stands is worked out, never told:** the wreck from `StormOverHome` and the clock, the new wall from the deeds (`ShelfKeeps.StepOf`). `OurShelfInPlay.Now` is the one wall there is now, or none.
+- **The day is laid again when the wall's `Stamp` changes** (an errand, the first thing there, the storm): what is laid must begin later than the moment that changed it, or somebody jumps. Errands of a day stay in the list till the day is over, for the same reason.
+- **A hand of home's people:** `VillagePeople.NowOf` asks `ShelfKept.Now.asks` (through `ShelfVisits.Reaches`); `LiveNow.reaches` and `reached` are laid by `People/PersonReach`. Any other rule may use the two.
+- **A new `LooseKind`** needs its size and way in `WallRests` (`WallRestsTests` fails without), a name in `ShelfWords`, and its parts in `ShelfThings` if it is to be drawn with the others. A thing of a far shore: a row in `LandPlan/FarFinds`, a shape in `FarFindPieces`, and
+  for a great city its name in `CityKind.lying`.
+- **Somebody of home back from a voyage:** `ShelfKept.Now.cameHome?.Invoke(<HomeCast index>, <the shore's place in the world>)` and they hang up one thing from there themselves. Nobody calls it yet (`-somebody-comes` is on its own branch).
+- **Prove a change:** `core/Tests.Land/WallRestsTests`, `core/Tests.Integration.Islands/ShelfAtHomeTests` and `ShelfInTheStormTests`, `core/Tests.Islandmaker/ShelfTalkTests`; `our-shelf where|map|day|new|words` (`core/Experiments/OurShelf`); pictures: `BENCH_WALL` on the kit bench.
 
 ## The village talks (#1567, `-talk` with `-people`; on since D66, not compiled by Unity yet)
 
@@ -138,10 +164,12 @@ again every 10 s) and the host keeps it (`Shared.Places`).
   (gone two days, no mast, a storm) is written under its own name (`CrewWatched.At`). A third village: a `Folk`, a number and a voice, and no new class.
 - **The near village's people** are the talk's by `TalkTowns.Near`; they live `NearDays`, handed to the talk by `Folk.lived`, a reason a place from `docs/design/cities/near/voice.json` (`days.work`).
   Their island is raised only round this machine's eye, so when a friend is there and the host is not, the host makes the people alone (`NearIsleInWorld.Unseen`).
-- **A raft leaves with the two gleaners:** `KeepsTheClock`: they are never held back by a talk, and answer over the shoulder.
+- **A raft leaves with the two gleaners:** `KeepsTheClock`: they are never held back by a talk, and answer over the shoulder. Nor by a shower: whoever is over the water stays there, and is by the raft when it leaves (`VillageLaying.OverTheWater`).
 - **Who raises the first hand:** the nearest grown one with free hands within 6 m of a crew that has never talked (`TalkRound.MeetsFirst`, by the host; `Talker.hails`): their hand goes up, they say
   their own `first-wood` or `first-resin` line (`CrewLacks`, from the canoe yard; a greeting when nothing is lacking) and wait 6 s for a hand in answer. Once in a save: a grown one talked to is in
   the `SpokenBook`. A crew that raises its hand first hears the same line after the greeting. It wants `-talk` as well as `-people`.
+- **The first hour (`-first-hour`, off; `Talk/FirstHour`, `docs/work/reviews/first-hour/`):** two stand at the dock as the first raft comes in (`HomeFirstLanding`), the first line is `first-mast` and not the canoe's,
+  home tells first of the village over the water (`KnownIsles.villageFirst`), and `first-sea` and `first-night` say, once a game each, that time goes by for who sits or lies down (`TalkRound.saysHowTimePasses`).
 - **Put down or not:** `TalkShown.KeepsAt`: a pot, fish on the fire, the loom and anything done sitting go on; the rest waits.
 - **Gotchas:** a leave-taking is still being said when the talk has ended, so ask `Speaking`, not `Talks`. A walker's own time is held, never their place.
 - **Left open:** asks and tokens (`Talker.ask`, `Hearer.tookToken`; their half in play is #1560), news of other places (`Talker.news`), thanks (said only for an ask done).
@@ -313,3 +341,23 @@ workers and laid once somebody is within 3 km, and given back once everybody has
 - The log says `HOLLOW let go`, `HOLLOW WAYS let go`, `DEEP let go`, `TOWN let go`, `WAY UP let go`; of the raft, `BOAT ... lies still` and `floats again`.
 
 Who wades too deep in the city in the cave is set back by `Hollow/HollowFooting.cs`, on the last of `HollowPlan.Ways` they stood on. Crowds of clumsy visitors walk the three cities without Unity (`core/Islands/Visitors/`, `VisitorsTests`; `docs/design/studies/a-thousand-visitors/`): run the test after changing what a body meets there.
+
+## Somebody along on the raft (behind `-somebody-comes`, off; compiled, never seen in Unity)
+
+- **The rule** is plain and in `../../Talk/`: `PassengerVoyage` (with `PassengerSpeaks`, `PassengerAsks`, `PassengerInWater`, `PassengerPasses` and `PassengerAshore`, parts of it) from what is seen (`PassengerSeen`) to what is told (`PassengerTold`); `PassengerWords` every line, by name, so an old save still knows it; `PassengerSeats` the free place on her logs; `SeaSight` what may be
+  pointed at, filled by `../../Crossing/SightsFromTheRaft`. Who asks, who waits: `PassengersKept` (own, kin, waits, by the two villages' numbers).
+- **In play:** `PassengerInPlay` looks five times a second on the deciding machine, tells (`Shared.Send.AlongText`, without the lines already spoken), gives their weight to the raft (`Boat.Passengers`) and works `Boat.steer` as the peg does while the child has the rudder alone, on the machine that moves her.
+  `PassengerShown` draws them (`PassengerAlive`) on every machine; whoever is away is drawn and spoken to in neither village (`PassengersKept.Away`).
+- **Which boat** (`PassengerBoats`): the crew's raft, a friend's own or the ship, whichever lies at the shore with somebody of the crew nearest her; not the canoe. The boat's name is told and saved. On the ship they sit on the main deck (`PassengerSeats.OnTheShip`), come by the gangway or
+  up her side (`PassengerWays`), and neither fall in nor take the wheel.
+- **Home's weaver** wants to see a shore home has told of (`SightsFromTheRaft.HeardOf` through `SeaSights.told`): every want with its three lines is a row in `../../Talk/PassengerWants`. What a glad fetch brings home goes from hand to hand (`PassengerMeets.Handed`) and from the day after lies by the loom (`FetchedThings`, `FetchedShown`), but for what a wall of the crew's own has taken:
+  whoever keeps such a wall answers `PassengersKept.Now.wall` (want, day).
+- **Whoever asked the board** for flax (the weaver) or resin (home's boatwright, the fourth who may come) wants to choose it: `AskedOfTheBoard` puts the shore it grows on among those told of while the crew has promised it, walked or not.
+- **Where they step ashore** is searched for on the deciding machine by a worker (`PassengerFindsAWay`: `../../Talk/StepsAshore` over `Land/RoomAshore`), told as points (`ShoreWay`: walks, wades, swims, jumps, climbs) and only followed by every other machine. With no way they stay aboard and say why (`ShoreNo`). Try every shore of a world:
+  `three-hours ashore /tmp <world> 6`, both villages `three-hours ashore /tmp <world> villages`. Where the deciding machine has no ground raised (its player is far off) nobody goes ashore.
+- **When the words are out** (`PassengerPasses`): they look where one of the crew looks, trail a hand, sing the village's line of the old song and hum it, or sleep; nothing twice running, and a longer silence after. Never the other lines of the song: those are for the crew to find.
+- **The haul:** whoever holds out both hands bends or kneels to the water by themselves while the other's hands come up (`Land/BentDown`, filled by `PassengerBoats.Bends`; read by `SailorAboard`, `RobotBodyLife` and `NetSailor`), and who is hauled slides over the log (`HaulOver`).
+- **A hand raised to whoever asks** is taken out of what the village's talk sees until it is let down (`HandsMeant`, in `VillageTalk.Add`). **A meeting** gives both bodies (`PassengerMeets`); whoever waited is drawn by their own village, which then needs two more moves baked (`VillagePeople.MeetsWhoSails`, only with the switch).
+- **Quiet is in the player's seconds,** not the hurried world's; bodies and ways are in the world's.
+- **How far she tilts** at each sea is measured (`three-hours tilt`, `core/Experiments/ThreeHours`): calm, sick and holding on are set by it. Measure again if the raft's hull or the sea changes.
+- **Tests:** `PassengerVoyageTests` (`core/Tests.Islandmaker`), `PassengerAliveTests` (`core/Tests.Integration.Islands`). Pictures: `node tools/kit-bench/raft.mjs docs/work/reviews/somebody-comes-along/views.json <folder>`. The walk: `three-hours walk <folder> <world> ctp`. Shores: `StepsAshoreTests` (`core/Tests.Islandmaker`), `PassengerOnIslesTests` (`core/Tests.Integration.Islands`).

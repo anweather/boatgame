@@ -11,13 +11,18 @@ public static class TreePictures
 
     public static readonly bool Off = CommandLine.Has(OffFlag);
 
-    static readonly int ColourId = Shader.PropertyToID("_TreeColour"), ShapeId = Shader.PropertyToID("_TreeShape"), OpenId = Shader.PropertyToID("_TreeOpen"), MiddleId = Shader.PropertyToID("_TreeMiddle"), SizeId = Shader.PropertyToID("_TreeSize"), ShapedId = Shader.PropertyToID("_TreeShaped"), TonesId = Shader.PropertyToID("_TreeTones"),
+    public const string WholeFlag = "-tree-cards-whole";
+    static readonly bool Whole = CommandLine.Has(WholeFlag);
+    static readonly int WholeId = Shader.PropertyToID("_TreeWhole");
+
+    static readonly int ColourId = Shader.PropertyToID("_TreeColour"), ShapeId = Shader.PropertyToID("_TreeShape"), OpenId = Shader.PropertyToID("_TreeOpen"), MiddleId = Shader.PropertyToID("_TreeMiddle"), SizeId = Shader.PropertyToID("_TreeSize"), ShapedId = Shader.PropertyToID("_TreeShaped"), TonesId = Shader.PropertyToID("_TreeTones"), OutlineId = Shader.PropertyToID("_TreeOutline"),
         ViewId = Shader.PropertyToID("_TakenView"), SheetId = Shader.PropertyToID("_CutSheet"), AloneId = Shader.PropertyToID("_CutAloneFrom");
 
     public sealed class One
     {
         public Sheeted colour, shape, open;
         public Vector4 middle, size;
+        public Vector4[] outline;
 
         public bool Here => colour.Here && shape.Here && open.Here;
 
@@ -52,8 +57,15 @@ public static class TreePictures
         {
             if (kept.card != null) return kept.card;
             var card = kept.card = new Mesh { name = "A far tree's card", hideFlags = HideFlags.DontSave };
-            card.SetVertices(new[] { new Vector3(-1f, -1f, 0f), new Vector3(-1f, 1f, 0f), new Vector3(1f, 1f, 0f), new Vector3(1f, -1f, 0f) });
-            card.SetTriangles(new[] { 0, 1, 2, 0, 2, 3 }, 0);
+            var corners = new Vector3[2 * TreeOutline.Levels];
+            var tris = new List<int>();
+            for (int k = 0; k < TreeOutline.Levels; k++)
+            {
+                (corners[2 * k], corners[2 * k + 1]) = (new Vector3(-1f, k, 0f), new Vector3(1f, k, 0f));
+                if (k > 0) tris.AddRange(new[] { 2 * k - 2, 2 * k, 2 * k + 1, 2 * k - 2, 2 * k + 1, 2 * k - 1 });
+            }
+            card.SetVertices(corners);
+            card.SetTriangles(tris, 0);
             return card;
         }
     }
@@ -86,8 +98,18 @@ public static class TreePictures
         block.SetTexture(OpenId, one.open.Now);
         block.SetVector(MiddleId, one.middle);
         block.SetVector(SizeId, one.size);
+        block.SetVectorArray(OutlineId, one.outline);
         block.SetFloat(ShapedId, Shaped);
         block.SetFloat(TonesId, tones);
+        block.SetFloat(WholeId, Whole ? 1f : 0f);
+    }
+
+    static Vector4[] Outlined(Vector3[] corners, float middle, float wide, float high)
+    {
+        var levels = Whole ? TreeOutline.Uncut : TreeOutline.Of(corners, middle, wide, high);
+        var packed = new Vector4[levels.Length / 2];
+        for (int k = 0; k < packed.Length; k++) packed[k] = new Vector4(levels[2 * k].x, levels[2 * k].y, levels[2 * k + 1].x, levels[2 * k + 1].y);
+        return packed;
     }
 
     static RenderTexture Sheet(string name, int dots, bool colour, bool kept, bool one = false) => new(Sides * dots / (kept && !colour ? 2 : 1), Heights * dots / (kept && !colour ? 2 : 1), 0, one ? RenderTextureFormat.R8 : RenderTextureFormat.ARGB32, colour ? RenderTextureReadWrite.sRGB : RenderTextureReadWrite.Linear)
@@ -99,7 +121,8 @@ public static class TreePictures
     {
         var box = near.bounds;
         float wide = 0f;
-        foreach (var v in near.vertices) wide = Mathf.Max(wide, new Vector2(v.x, v.z).magnitude);
+        var corners = near.vertices;
+        foreach (var v in corners) wide = Mathf.Max(wide, new Vector2(v.x, v.z).magnitude);
         wide *= Margin;
         float high = box.extents.y * Margin;
         int dots = box.size.y < SmallTo ? FewDots : Dots;
@@ -107,6 +130,7 @@ public static class TreePictures
         {
             colour = new Sheeted(Sheet(near.name + ", its picture", dots, true, true), true), shape = new Sheeted(Sheet(near.name + ", its picture's shape", dots, false, true), true), open = new Sheeted(Sheet(near.name + ", its picture's sky", dots, false, true, true), false),
             middle = new Vector4(0f, box.center.y, 0f, Finer), size = new Vector4(wide, high, Mathf.Sqrt(wide * wide + high * high), dots),
+            outline = Outlined(corners, box.center.y, wide, high),
         };
         var colour = Sheet("A tree's picture, taken", dots, true, false);
         var shape = Sheet("A tree's shape, taken", dots, false, false);

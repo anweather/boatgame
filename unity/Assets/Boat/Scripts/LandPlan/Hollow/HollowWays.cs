@@ -1,10 +1,10 @@
-// The two ways to the city in the cave as one rock joined to the city's own: the way in on foot and the black river (BlackRiver over HollowWayIn), worn away also where the hall is (HollowSolid), with rock laid round the crack where the hall's own hollow would lay it bare, so that where a way comes out neither stands in the other; which is whose, for round each mouth the ways' finer rock takes the city's place; and the turn between the ways' metres and the hall's.
+// The two ways to the city in the cave as one rock joined to the city's own: the way in on foot and the black river (BlackRiver over HollowWayIn), worn away also where the hall is (HollowSolid), with rock laid round the crack where the hall's own hollow would lay it bare (behind the ledge alone: before it one looks out over the town), so that where a way comes out neither stands in the other; which is whose, for round each mouth the ways' finer rock takes the city's place; and the turn between the ways' metres and the hall's.
 using System.Collections.Generic;
 using UnityEngine;
 
 public sealed class HollowWays
 {
-    public const float HallFrom = 282f, Diagonal = HollowWayIn.Diagonal, Cut = 0.05f, Thick = 1.7f, Lip = 0.5f, Buried = 0.6f, CitysOwn = 1.2f;
+    public const float HallFrom = 282f, Diagonal = HollowWayIn.Diagonal, Cut = 0.05f, Thick = 1.7f, Lip = 0.5f, Buried = 0.6f, CitysOwn = 1.2f, LooksOutFrom = 311.5f;
     public static readonly Vector3 Ledge = new(309.5f, HollowWayIn.LedgeHigh, 50f);
     public static readonly (Vector3 at, float reach)[] Mouths = { (new Vector3(303f, 31f, 47.6f), 6.5f), (new Vector3(326f, 1f, -38.6f), 13f) };
 
@@ -47,7 +47,7 @@ public sealed class HollowWays
 
     public float InTheCity(Vector3 p) => p.x < HallFrom ? -PassageRock.Beyond : -hall.Rock(ToHall(p));
 
-    static float Laid(Vector3 p) => p.y < 12f || p.x < HallFrom ? -9f : Mathf.Lerp(-9f, Thick, Mathf.Clamp01((Vector3.Distance(p, Ledge) - 5.5f) / 3f));
+    static float Laid(Vector3 p) => p.y < 12f || p.x < HallFrom ? -9f : Mathf.Lerp(-9f, Thick, Mathf.Clamp01(Mathf.Min((Vector3.Distance(p, Ledge) - 5.5f) / 3f, (LooksOutFrom - p.x) / 2f)));
 
     public float Air(Vector3 p) => Mathf.Max(rock.Air(p.x, p.y, p.z), Beside(p));
 

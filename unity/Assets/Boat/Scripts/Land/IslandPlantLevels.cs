@@ -15,7 +15,7 @@ public sealed partial class IslandPlantStand
         public IslandPlantShapes.Levels to;
         public bool pictured;
         public float line;
-        public readonly List<Matrix4x4>[] drawn = new List<Matrix4x4>[Lists];
+        public readonly List<Matrix4x4>[] drawn = System.Array.ConvertAll(new int[Lists], _ => new List<Matrix4x4>());
         public readonly List<(Block block, List<Held> held)> stands = new();
         public bool stale = true, uploads, nears, wasLow;
         public float wasFar = -1f;

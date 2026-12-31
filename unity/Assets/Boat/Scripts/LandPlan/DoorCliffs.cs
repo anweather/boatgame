@@ -5,7 +5,7 @@ using UnityEngine;
 
 public sealed class DoorCliffs : IBrokenRock
 {
-    public const float Tucked = 0.6f, LedgeWithin = 60f, LedgeBeside = 1.6f, Sill = 1.5f, Bin = 3f, ChangedBy = 0.15f, PlantSunk = 0.12f, SteepBeside = 0.6f;
+    public const float Tucked = 0.6f, LedgeWithin = 60f, Sill = 1.5f, Bin = 3f, ChangedBy = 0.15f, PlantSunk = 0.12f, SteepBeside = 0.6f;
     const int TopsFrom = 1;
 
     public readonly DoorRock rock;

@@ -7,6 +7,8 @@
 #define UNITY_SPACE_TRANSFORMS_INCLUDED
 
 #define TEXTURE2D(name) [[vk::binding(__COUNTER__ + 100)]] Texture2D name
+#define SAMPLE_TEXTURE2D_ARRAY_GRAD(name, smp, uv, slice, across, down) name.SampleGrad(smp, float3(uv, slice), across, down)
+#define TEXTURE2D_ARRAY(name) Texture2DArray name
 #define TEXTURE3D(name) [[vk::binding(__COUNTER__ + 100)]] Texture3D name
 #define TEXTURE2D_X(name) TEXTURE2D(name)
 #define SAMPLER(name) [[vk::binding(__COUNTER__ + 100)]] SamplerState name

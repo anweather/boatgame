@@ -86,6 +86,7 @@ The log: `HOLLOW read`, `HOLLOW laid in ... the longest step ... ms` (it must be
 
 | You see | Why | Where to mend it |
 |---|---|---|
+| Black from the ledge, and only there | A `hollow-ways.town` made before 29 December: its rock stood before the ledge | `node tools/make/three-cities.mjs --only cave --again` |
 | Everything one even brown, or too black to walk | How far the eye opens and what counts as black are three numbers judged on a bench | `City/Game/Hollow/HollowLaying.cs`: `EyeOpensTo` 3.6, `LampsWeigh` 0.6, `Blackness` 0.03; `Dark/DarkPlacesShown.cs`, `Sky/Shaders/ToneCurve.shader` |
 | The lake black or grey, or lamps in it as points | It reads the picture and the depth behind it, and draws the hall a second time upside down | `Dark/Shaders/StillWater.shader`; `HollowLaid.Lake`; the opaque and depth textures in both pipeline assets |
 | The city gone, or daylight, as you come out of a way, or no floor where the ledge begins | The city's rock is opened there and the way's own rock takes over; the city is hidden while nobody in the ways can see it | `City/Game/Hollow/CityOpened.cs`, `HollowLaid.Shown`, `WaysInWorld.CitySeen`. Without the ways: `-not hollow-ways` |

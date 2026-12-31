@@ -291,23 +291,6 @@ public sealed class GrownHome
         return least;
     }
 
-    public float LandClearance()
-    {
-        float least = float.MaxValue;
-        foreach (var piece in kept)
-        {
-            if (!piece.water) continue;
-            var way = piece.to - piece.from;
-            float span = way.magnitude;
-            for (float d = 0f; d <= span; d += 15f)
-            {
-                var at = piece.from + (span > 1e-3f ? way * (d / span) : Vector2.zero);
-                least = Mathf.Min(least, -AshoreNew(Warped(at)) - piece.round - Blend - ShoreClear);
-            }
-        }
-        return least;
-    }
-
     public static IEnumerable<Vector2> Around(KeptPiece piece, float beyond)
     {
         var way = piece.to - piece.from;
@@ -583,8 +566,6 @@ public sealed class GrownHome
         int i = (int)b % OldReefBearings, j = (i + 1) % OldReefBearings;
         return d.magnitude - Mathf.Lerp(oldReef[i], oldReef[j], b - Mathf.Floor(b));
     }
-
-    public float ReefDistance(Vector2 xz) => SMin(NewReefDistance(xz), OldReefDistance(xz), JoinRound);
 
     float RidgeRaw(float s)
     {

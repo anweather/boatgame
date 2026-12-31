@@ -1,0 +1,10 @@
+{
+ "brief": 563,
+ "branch": "feature/the-first-hour",
+ "ready": true,
+ "page": null,
+ "look": ["docs/work/reviews/first-hour/README.md", "docs/work/reviews/first-hour/minutes/world-1.txt"],
+ "wrong": ["nobody has seen it in Unity, so there are no pictures", "31 to 40 of the sixty minutes are still in stretches of three minutes and more with nothing new", "nothing in the hour needs two players", "the second day's job over the water has no way told either"],
+ "next": ["the PC lands once with -first-hour and looks at the dock at 17:30", "one thing for two on the first evening, from #1782", "a way told for every job over the water"],
+ "ask": "May somebody in the village say aloud that the sea goes by for a crew that sits down, or should players find that out themselves?"
+}

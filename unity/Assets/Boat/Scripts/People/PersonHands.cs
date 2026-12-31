@@ -27,7 +27,16 @@ public static class PersonHands
         HandJob.Steady => (0.1f, -0.04f),
         HandJob.Rail => (0.3f, -0.12f),
         HandJob.RailHard => (0.2f, -0.05f),
+        HandJob.OnTheRudder => (0.16f, 0f),
+        HandJob.Swims => (0.05f, -0.62f),
+        HandJob.HangsOn => (0.08f, -0.2f),
+        HandJob.Hauled => (0.1f, -0.35f),
+        HandJob.HaulsIn => (0.5f, -0.2f),
+        HandJob.ByTheArms => (0.1f, 0f),
+        HandJob.Swung => (0f, -0.2f),
+        HandJob.Pulls => (0.1f, 0.2f),
         HandJob.Asleep => (0.3f, 0.75f),
+        HandJob.LeansAsleep => (-0.42f, 0.7f),
         HandJob.Nods => (0.16f, 0.62f),
         HandJob.Bears => (0.36f, -0.24f),
         _ => (0f, 0f),
@@ -283,7 +292,12 @@ public static class PersonHands
                 break;
             }
             default:
-                HandsAboard.Lay(p, a, t);
+                if (HandsAtArms.Lays(a.hands)) HandsAtArms.Lay(p, a, t);
+                else if (HandsInTown.Lays(a.hands)) HandsInTown.Lay(p, a, t);
+                else if (HandsInRain.Lays(a.hands)) HandsInRain.Lay(p, a, t);
+                else if (HandsAtSupper.Lays(a.hands)) HandsAtSupper.Lay(p, a, t);
+                else if (PaddlingHands.Lays(a.hands)) PaddlingHands.Lay(p, a, t);
+                else HandsAboard.Lay(p, a, t);
                 break;
         }
         p.Solve();

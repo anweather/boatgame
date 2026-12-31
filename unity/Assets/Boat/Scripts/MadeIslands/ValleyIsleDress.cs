@@ -50,7 +50,11 @@ public sealed class ValleyIsleDress
     public readonly IslandNature nature;
     public readonly Color[] outside;
     public readonly List<ValleyPlace> places = new();
-    readonly IsleFileGround ground;
+    IsleFileGround ground;
+
+    public void Wear(string folder = null) => ground = folder != null && WornKept.Read(folder, ground) is { } kept ? kept : WornValley.Of(ground, places.ConvertAll(p => p.at));
+
+    public void Floor() => ground = ValleyFloor.Of(ground, RiverIn(ground));
 
     public static bool Dressed(MadeLook look) => look == MadeLook.Beach || look == MadeLook.Low || look == MadeLook.Mid || look == MadeLook.Field;
 
@@ -104,12 +108,29 @@ public sealed class ValleyIsleDress
 
     public static ValleyIsleDress Of(IsleFileGround ground) => new ValleyIsleDress(ground);
 
-    public static ValleyIsleDress HandIn(IslandWorld world, string folder)
+    public static ValleyIsleDress HandIn(IslandWorld world, string folder, bool river = false, bool worn = false, ValleyRock rock = ValleyRock.Broken)
     {
-        var dress = Of(IsleFileGround.Read(folder).AsItLies());
-        world.ValleyGround = dress.Ground;
+        var dress = Of(IsleFileGround.Read(folder).AsItLies(river));
+        if (worn) dress.Wear(river && !IsleFileGround.Coast ? folder : null);
+        if (worn && river) dress.Floor();
+        var under = dress.Ground;
+        if (!river)
+        {
+            world.ValleyGround = under;
+            return dress;
+        }
+        if (worn) (under.rock, under.rockFile) = (rock, rock == ValleyRock.Broken ? System.IO.Path.Combine(folder, WornRockKept.Name) : null);
+        var rivered = Rivered(under, worn && rock == ValleyRock.Broken);
+        if (worn)
+            WornValleyCliffs.ByTheRiver(rivered.land, under.Look(MadeLook.Cliff), rock);
+        world.ValleyPlanted = worn ? ValleyPlanted.Hand(rivered, under, dress) : null;
+        world.ValleyGround = rivered;
         return dress;
     }
+
+    static RiverLand RiverIn(IsleFileGround ground, bool broken = false) => ValleyRiver.Of(ground.HeightAt, p => ground.GroundAt(p) == MadeLook.Sea, broken);
+
+    public static RiverGround Rivered(IsleFileGround ground, bool broken = false) => new RiverGround(ground, RiverIn(ground, broken));
 
     ValleyPlace Lay(int c, HashSet<string> used)
     {

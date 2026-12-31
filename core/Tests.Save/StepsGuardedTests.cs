@@ -23,7 +23,7 @@ public class StepsGuardedTests
     static List<object> Run(bool breaks, List<string> told)
     {
         var given = new List<object>();
-        var steps = StepsGuarded.Of(Work(breaks), e => told.Add(e.Message));
+        var steps = StepsGuarded.Of(Work(breaks), e => told.Add(e.Message), () => false, () => told.Add("given up"));
         while (steps.MoveNext()) given.Add(steps.Current);
         return given;
     }
@@ -36,5 +36,21 @@ public class StepsGuardedTests
         Assert.IsEmpty(told);
         CollectionAssert.AreEqual(new object[] { 1, 2 }, Run(true, told));
         CollectionAssert.AreEqual(new[] { "the boats" }, told);
+    }
+
+    [Test]
+    public void ASaveStillLoadingWhenAFriendsWorldIsJoinedIsGivenUpInItsMiddle()
+    {
+        bool joined = false;
+        var told = new List<string>();
+        var given = new List<object>();
+        var steps = StepsGuarded.Of(Work(false), e => told.Add(e.Message), () => joined, () => told.Add("given up"));
+        while (steps.MoveNext())
+        {
+            given.Add(steps.Current);
+            joined = given.Count == 2;
+        }
+        CollectionAssert.AreEqual(new object[] { 1, 2 }, given, "nothing of it is laid in the friend's world");
+        CollectionAssert.AreEqual(new[] { "given up" }, told);
     }
 }

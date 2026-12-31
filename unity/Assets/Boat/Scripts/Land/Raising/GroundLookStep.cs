@@ -20,6 +20,13 @@ public sealed partial class GroundLookStep : RaisingStep
     static readonly int SandId = Shader.PropertyToID("_Sand"), GrassId = Shader.PropertyToID("_Grass"), LushId = Shader.PropertyToID("_Lush"), DryId = Shader.PropertyToID("_Dry");
     static readonly int EarthId = Shader.PropertyToID("_Earth"), RockId = Shader.PropertyToID("_Rock"), WornId = Shader.PropertyToID("_Worn"), WetId = Shader.PropertyToID("_Wet"), ColumnsId = Shader.PropertyToID("_Columns"), WaysWornId = Shader.PropertyToID("_WaysWorn"), GrassLookId = Shader.PropertyToID("_GrassLook"), MadeLookId = Shader.PropertyToID("_MadeLook");
 
+    readonly LandingSandShown landingSand = new();
+
+    public override void EveryFrame(Islands islands)
+    {
+        if (BeachLook.Shown > 0f) landingSand.Set();
+    }
+
     public override IEnumerable RaiseInParts(RaisedIsland island)
     {
         var turn = InParts.Turn();
@@ -94,6 +101,7 @@ public sealed partial class GroundLookStep : RaisingStep
             island.ground.SetPropertyBlock(made);
             foreach (var square in island.Of<GroundStep.Made>().squareParts) square.SetPropertyBlock(made);
             island.Of<GroundStep.Made>().farPart.SetPropertyBlock(made);
+            if (island.Of<GroundStep.Made>().finePart is { } fine) fine.SetPropertyBlock(made);
             var rocks = island.Of<RocksStep.Made>();
             foreach (var piece in rocks.near) piece.SetPropertyBlock(made);
             if (rocks.farPart != null) rocks.farPart.SetPropertyBlock(made);
@@ -106,6 +114,25 @@ public sealed partial class GroundLookStep : RaisingStep
         lod.size = SmallLevels.GroundGroupSizeOf(plan.half);
         SmallStandIns.CrossFades(lod);
         island.owner.Keep(island, new IslandLods { group = lod, near = near, far = far, size = lod.size, sized = true, nearAsSeen = true, nearTo = SmallLevels.GroundNearTo(plan.half), farTo = plan.tall != null ? float.MaxValue : Reach.NearDrawnTo });
+    }
+
+    public static void VillageAgain(RaisedIsland island, Made g, byte[] rgba, VillageGroundMap map)
+    {
+        var was = g.village;
+        g.village = RaisedIsland.Map("Village ground", map.width, map.height, TextureFormat.RGBA32);
+        g.village.SetPixelData(rgba, 0);
+        g.village.Apply(false, true);
+        island.Shading.SetTexture(VillageId, g.village);
+        var own = new MaterialPropertyBlock();
+        foreach (var parts in new[] { island.near, island.far })
+            foreach (var part in parts)
+            {
+                if (part == null) continue;
+                part.GetPropertyBlock(own);
+                own.SetTexture(VillageId, g.village);
+                part.SetPropertyBlock(own);
+            }
+        RaisedIsland.Destroy(was);
     }
 
     public static void Shade(MaterialPropertyBlock block, Made g)

@@ -330,6 +330,138 @@ public class TalkRoundTests
         }
     }
 
+    static readonly ShoreTold Second = new() { number = 8, from = ~1L, to = 3, at = Vector2.zero, toward = new Vector2(0f, -6000f), biome = "downs", sign = "the land" };
+
+    static void KnowsTwo()
+    {
+        KnownHere.From = _ => Told;
+        KnownHere.Two.Other = _ => Second;
+        KnownHere.Numbered = n => n == 7 ? Told : n == 8 ? Second : null;
+    }
+
+    int[] GrownPair()
+    {
+        var grown = folk.people.Where(p => p.age != AgeBand.Child).Select(p => p.index).ToArray();
+        return new[] { grown.First(i => i % 2 == 0), grown.First(i => i % 2 == 1) };
+    }
+
+    [Test, NonParallelizable]
+    public void TwoFriendsWhoSpeakWithTwoPeopleComeAwayWithTwoShores()
+    {
+        KnowsTwo();
+        try
+        {
+            var pair = GrownPair();
+            var heard = new List<int>();
+            foreach (int who in pair)
+            {
+                Stand(who, 0f, 3f);
+                heard.Add(Run(30.0, Me()).Single(s => s.kind == (int)TalkKind.Shore).about);
+                Run(8.0, Me(up: false));
+                Stand(who, 500f, 500f);
+            }
+            CollectionAssert.AreEqual(new[] { 7, 8 }, heard);
+        }
+        finally
+        {
+            KnownHere.Reset();
+        }
+    }
+
+    [Test, NonParallelizable]
+    public void ByTheFireTheOtherAnswersWithTheOtherShore()
+    {
+        KnowsTwo();
+        int overheard = -1;
+        KnownHere.Overheard = () => overheard;
+        KnownHere.Overhears = e => overheard = e;
+        try
+        {
+            now = S.TimeOf(3, 19f);
+            var pair = GrownPair();
+            stands[pair[0]] = new TalkStand { at = new Vector2(0f, 4f), mood = TalkMood.Free, part = -1, byFire = true };
+            stands[pair[1]] = new TalkStand { at = new Vector2(1.5f, 4.5f), mood = TalkMood.Free, part = -1, byFire = true };
+            var sent = Run(25.0, Me(up: false, toward: 180f));
+            CollectionAssert.AreEquivalent(new[] { 7, 8 }, sent.Where(s => s.kind == (int)TalkKind.Shore).Select(s => s.about));
+            Assert.IsEmpty(sent.Where(s => s.kind == (int)TalkKind.Echo));
+        }
+        finally
+        {
+            KnownHere.Reset();
+        }
+    }
+
+    [Test, NonParallelizable]
+    public void AShoreIsToldWithItsQuestionAndOnceTheyAreHomeItIsPutAgainAndAnsweredAWhileLater()
+    {
+        KnownHere.From = _ => Told;
+        KnownHere.Numbered = n => n == 7 ? Told : null;
+        KnownHere.Two.Question = n => n == 7 ? "So what do they sit under?" : null;
+        KnownHere.Two.Answer = _ => "Oaks.";
+        int open = 0;
+        KnownHere.Two.ToAnswer = _ => open;
+        KnownHere.Two.Answers = _ => open = 0;
+        try
+        {
+            Stand(4, 0f, 3f);
+            var told = Run(30.0, Me()).Where(s => s.kind is (int)TalkKind.Shore or (int)TalkKind.Wonders or (int)TalkKind.Settles).Select(s => s.kind).ToList();
+            CollectionAssert.AreEqual(new[] { (int)TalkKind.Shore, (int)TalkKind.Wonders }, told);
+            Run(8.0, Me(up: false));
+            open = 7;
+            var home = Run(40.0, Me(up: false)).Where(s => s.kind is (int)TalkKind.Wonders or (int)TalkKind.Settles).ToList();
+            CollectionAssert.AreEqual(new[] { "So what do they sit under?", "Oaks." }, home.Select(s => s.Said(folk, Vector2.zero, S).words));
+            Assert.Greater(home[1].at - home[0].at, ThreeHours.ThinksFor, "time for the two who have been to say it first");
+        }
+        finally
+        {
+            KnownHere.Reset();
+        }
+    }
+
+    [Test, NonParallelizable]
+    public void AnAnswerNobodyStayedForIsAskedForAgain()
+    {
+        KnownHere.Two.Question = _ => "What was there?";
+        KnownHere.Two.Answer = _ => "Goats.";
+        int open = 7;
+        KnownHere.Two.ToAnswer = _ => open;
+        KnownHere.Two.Answers = _ => open = 0;
+        try
+        {
+            Stand(4, 0f, 3f);
+            for (int k = 0; k < 100 && !Run(0.2, Me(up: false)).Exists(s => s.kind == (int)TalkKind.Wonders); k++) { }
+            Assert.IsEmpty(Run(30.0, Me(up: false, y: -80f)).Where(s => s.kind == (int)TalkKind.Settles));
+            Assert.AreEqual(7, open);
+            Assert.AreEqual(1, Run(60.0, Me(up: false)).Count(s => s.kind == (int)TalkKind.Settles));
+        }
+        finally
+        {
+            KnownHere.Reset();
+        }
+    }
+
+    [Test, NonParallelizable]
+    public void AThingFromAFarShoreIsKnownByWhoeverIsNearAndSpokenOfOnce()
+    {
+        round.book = new SpokenBook();
+        KnownHere.Two.Found = thing => thing == 9 ? "The red one last." : null;
+        try
+        {
+            Stand(4, 0f, 3f);
+            var with = Me(up: false);
+            with.holds = 9;
+            var said = Run(40.0, with).Where(s => s.kind == (int)TalkKind.Knows).ToList();
+            Assert.AreEqual(1, said.Count);
+            Assert.AreEqual("The red one last.", said[0].Said(folk, Vector2.zero, S).words);
+            with.holds = 5;
+            Assert.IsEmpty(Run(40.0, with).Where(s => s.kind == (int)TalkKind.Knows), "a thing nobody knows");
+        }
+        finally
+        {
+            KnownHere.Reset();
+        }
+    }
+
     [Test, NonParallelizable]
     public void ByTheFireOneTellsAnotherOnceAnEveningAndOnlyWhenSomebodyIsThereToOverhear()
     {

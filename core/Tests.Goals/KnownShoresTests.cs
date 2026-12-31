@@ -59,6 +59,38 @@ public class KnownShoresTests
     }
 
     [Test]
+    public void AQuestionToAShoreIsOpenUntilSomebodyHasStoodThereAndIsAnsweredOnce()
+    {
+        var b = Book();
+        StringAssert.StartsWith("shores 1", b.Text(), "without a question the text is what it was");
+        b.Asks(b.Numbered(2), "downs 1");
+        b.Asks(b.Numbered(2), "downs 2");
+        Assert.AreEqual("downs 1", b.AskedOf(2).wonder);
+        b.Been(new long[] { 5 });
+        Assert.IsNull(b.ToAnswer(), "nobody has been there");
+        b.Been(new long[] { 5, 9 });
+        var friends = new KnownShores();
+        Assert.AreEqual(KnownShores.ReadAs.Read, friends.Take(b.Text()));
+        Assert.AreEqual(b.Text(), friends.Text());
+        Assert.AreEqual((2, 9L, "downs 1"), (friends.ToAnswer().number, friends.ToAnswer().to, friends.ToAnswer().wonder));
+        friends.Answers(2);
+        friends.Been(new long[] { 9 });
+        Assert.IsNull(friends.ToAnswer());
+    }
+
+    [Test]
+    public void ASecondShoreFromTheSamePlaceIsKeptBesideTheFirst()
+    {
+        var b = new KnownShores();
+        b.Hears(Of(1, 2));
+        b.Hears(Of(KnownShores.OtherOf(1), 3));
+        Assert.AreEqual((2L, 3L), (b.From(1).to, b.Other(1).to));
+        var friends = new KnownShores();
+        friends.Take(b.Text());
+        Assert.AreEqual(3L, friends.Other(1).to);
+    }
+
+    [Test]
     public void AThingOnlyComesOn()
     {
         var b = Book();

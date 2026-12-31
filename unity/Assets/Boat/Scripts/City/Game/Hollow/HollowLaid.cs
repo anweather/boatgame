@@ -91,7 +91,7 @@ public sealed class HollowLaid : MonoBehaviour
             var shown = At(next.transform, "Folk", Vector3.zero).gameObject.AddComponent<TownFolkShown>();
             shown.shades = FolkShade;
             foreach (int _ in shown.Laying(part, ids)) yield return 0;
-            if (part.walkers.Count == 0) Levels(shown.transform, AtLow.GoneSooner, (shown.GetComponentsInChildren<Renderer>(true), HollowLaying.FolkTo));
+            if (part.walkers.Count == 0 && !part.dressed) Levels(shown.transform, AtLow.GoneSooner, (shown.GetComponentsInChildren<Renderer>(true), HollowLaying.FolkTo));
         }
         Destroy(folk);
         (folk, next) = (next, null);

@@ -99,7 +99,13 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     public float DayWaits { get; set; }
 
-    public double Days => Pace.Settings.Days(GameClock.World, Shift + DayWaits);
+    public float NightWaits { get; set; }
+
+    public float NightShift => Shift + NightWaits;
+
+    float Waits => DayWaits + NightWaits;
+
+    public double Days => Pace.Settings.Days(GameClock.World, Shift + Waits);
 
     public Vector2 PlaceHere => World.InScene(placeHere);
 
@@ -379,12 +385,18 @@ public partial class Sky : MonoBehaviour, IAirMaker
     Fog.Amounts FogNow(Vector2 at, double now)
     {
         var pace = Pace.Settings;
-        return FogKnown(at, now, pace, Fog.BankSeenFrom) ? Fog.At(seed, at, now, pace, Shift) : BankHere;
+        if (!FogKnown(at, now, pace, Fog.BankSeenFrom)) return BankHere;
+        int missed = PlansAway.Missed;
+        var bank = Fog.At(seed, at, now, pace, Shift);
+        return PlansAway.Missed == missed ? bank : BankHere;
     }
+
+    static bool PlansWait => Application.isPlaying && !GameClock.FramesFixed;
 
     void Update()
     {
         using var cost = Cost.Of("Sky.Update");
+        PlansAway.Here = pastsWait = PlansWait;
         if (material == null) return;
         CloudsNotFromPass();
         Shader.SetGlobalFloat(StepScaleId, 0.35f);
@@ -565,7 +577,11 @@ public partial class Sky : MonoBehaviour, IAirMaker
                 Here = AboveTheClouds.Left(force ?? WeatherCells.At(seed, at, unwrapped, systems), OverClouds());
                 highClouds.Weather(seed, at, Here, systems, force == null);
                 BreezeHere = LandAndSeaBreeze.At(seed, at, HourAt(GameClock.World, World.InScene(at)), Pace.Settings, Here.overcast);
-                OwnWindHere = WeatherCells.Wind(seed, at, systems, out still, out calm);
+                int missed = PlansAway.Missed;
+                var ownWind = WeatherCells.Wind(seed, at, systems, out still, out calm);
+                if (PlansAway.Missed != missed && (at - windAt).sqrMagnitude < WindStandsWithin * WindStandsWithin) (ownWind, still, calm) = (OwnWindHere, StillHere, CalmHere);
+                else windAt = at;
+                OwnWindHere = ownWind;
             }
             CalmHere = calm;
             StillHere = still;
@@ -593,7 +609,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         hereLookKnown = true;
         SetF(CirrusId, hereLook.x);
 
-        if (FirstDayWaiting && Application.isPlaying) SlowSun.Use(new SlowSun(Pace.Settings[SunPace.Slow], (Shift + DayWaits) / 24.0, Pace.Settings[SunPace.NightPace]));
+        if ((FirstDayWaiting || global::NightWaits.Wanted) && Application.isPlaying) SlowSun.Use(new SlowSun(Pace.Settings[SunPace.Slow], (Shift + Waits) / 24.0, Pace.Settings[SunPace.NightPace]));
         if (dayByClock && Application.isPlaying) hour = Warmth.LocalHour((float)(Days % 1.0 * 24.0), at.x);
         this.now.hourByHand = !(dayByClock && Application.isPlaying);
         float baseIntensity = sun != null ? (sunIntensity >= 0f ? sunIntensity : sun.intensity) : 1f;
@@ -607,6 +623,8 @@ public partial class Sky : MonoBehaviour, IAirMaker
         LooksDrawn(SkyLooks.For(LooksAsked, DuskSteady));
         highClouds.Set(SkyLooks.Shown);
         clearEvening.Set(SkyLooks.Shown, AfterglowStrength);
+        if (CloudsAtOnce.On) Shader.EnableKeyword(CloudsAtOnce.Keyword);
+        if (NoStripes.On) Shader.SetKeyword(UnityEngine.Rendering.GlobalKeyword.Create(NoStripes.Keyword), NoStripes.Drawn(SkyLooks.Shown, true));
         CloudsBaked();
         if (Mathf.Abs(Mathf.DeltaAngle(HourHere * 15f, airHour * 15f)) > 0.75f || float.IsNaN(airHour))
         {
@@ -870,10 +888,15 @@ public partial class Sky : MonoBehaviour, IAirMaker
         Framed?.Invoke(now);
     }
 
-    public SeaWeather PastAt(SeaWeather seaNow, double time) =>
-        WeatherHere.Past(seaNow, time, seed, placeHere, drift, force, held, pastSystems ??= new WeatherCells.Systems(), Pace.Settings, FirstBreezeNow);
+    public SeaWeather PastAt(SeaWeather seaNow, double time)
+    {
+        using var waited = PlansAway.WaitedFor(pastsWait);
+        return WeatherHere.Past(seaNow, time, seed, placeHere, drift, force, held, pastSystems ??= new WeatherCells.Systems(), Pace.Settings, FirstBreezeNow);
+    }
 
-    public float HourAt(double world) => dayByClock && Application.isPlaying ? Pace.Settings.HourAt(world, Shift + DayWaits) : SlowSun.Now.LocalHour(hour, -Warmth.HoursEast(placeHere.x));
+    bool pastsWait;
+
+    public float HourAt(double world) => dayByClock && Application.isPlaying ? Pace.Settings.HourAt(world, Shift + Waits) : SlowSun.Now.LocalHour(hour, -Warmth.HoursEast(placeHere.x));
 
     public float HourAt(double world, Vector2 place) => Warmth.LocalHour(HourAt(world), World.Of(place).x);
 
@@ -882,6 +905,9 @@ public partial class Sky : MonoBehaviour, IAirMaker
     public LandAndSeaBreeze.Here BreezeHere { get; private set; }
 
     public Vector2 OwnWindHere { get; private set; }
+
+    const float WindStandsWithin = 2000f;
+    Vector2 windAt = new(float.MaxValue, 0f);
 
     public float CalmHere { get; private set; }
 

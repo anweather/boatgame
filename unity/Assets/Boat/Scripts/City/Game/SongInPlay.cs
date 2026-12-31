@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The old song kept by people, in the sailing world (behind -song-in-pieces, off: without it nothing here is made, loaded or sent). The world's five cities are found on a worker; the machine that decides looks at the crew five times a second (SongSeen) and SongKeeping makes of it what it makes; what is told (SongTold) goes to the others whenever it changes and every few seconds besides, and what is saved of it is the crew's story (SongKept). Each machine then shows it by itself: the home village at its fire (VillagePeople, FireSung), the singers wherever they are (SingersShown). A number after the switch begins a new crew's story with those lines known, as if whoever has them had come: -song-in-pieces 34 (1 alone is none).
+// The old song kept by people, in the sailing world (behind -song-in-pieces, off: without it nothing here is made, loaded or sent). The world's five cities are found on a worker; the machine that decides looks at the crew five times a second (SongSeen) and SongKeeping makes of it what it makes; what is told (SongTold) goes to the others whenever it changes and every few seconds besides, and what is saved of it is the crew's story (KeptText.Song). Each machine then shows it by itself: the home village at its fire (VillagePeople, FireSung), the singers wherever they are (SingersShown). A number after the switch begins a new crew's story with those lines known, as if whoever has them had come: -song-in-pieces 34 (1 alone is none).
 public sealed class SongInPlay : MonoBehaviour
 {
     public const float LooksEvery = 0.2f, TellsEvery = 3f, NearTheFire = 90f, AshoreWithin = 260f, FarFrom = 1500f, EyesUp = 1.6f;
@@ -127,13 +127,7 @@ public sealed class SongInPlay : MonoBehaviour
         Shared.Send.SongText(Told.Text());
     }
 
-    public static IEnumerable<(int id, Vector3 feet, Vector3 eyes, bool ashore, bool raised)> Crew()
-    {
-        var me = Crews.Here;
-        if (me != null) yield return (Shared.Me, me.transform.position, me.transform.position + Vector3.up * EyesUp, !me.Aboard && !me.Swimming, me.HandRaised);
-        foreach (var c in Crews.Shared)
-            if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) yield return (c.Who, c.Feet, c.Eyes, !c.InWater && c.Deck == null, c.HandRaised);
-    }
+    public static CrewWalked Crew() => default;
 
     public static Vector3? NearestEyes(Vector3 to)
     {

@@ -31,6 +31,7 @@ public static partial class AshoreShapes
         AshoreKind.Duck => 0.16f,
         AshoreKind.Flamingo => 0.7f,
         AshoreKind.Snail => 0.4f,
+        AshoreKind.SeaLion => running ? 1.7f : 0.85f,
         _ => 1f,
     };
 
@@ -69,6 +70,7 @@ public static partial class AshoreShapes
             case AshoreKind.Duck: Bird(b, p, Duck, fine); break;
             case AshoreKind.Flamingo: Bird(b, p, Flamingo, fine); break;
             case AshoreKind.Snail: Snail(b, p, fine); break;
+            case AshoreKind.SeaLion: SeaLion(b, p, fine); break;
         }
         b.frame = AshoreBody.Frame.Still;
     }

@@ -47,6 +47,7 @@ public static partial class IslandPlantShapes
         IslandPlant.TideLily => Herb,
         IslandPlant.ColumnStumps => Stone,
         IslandPlant.CinderStones => Stone,
+        IslandPlant.MossBoulder => new Levels { whole = 40f, low = 160f, far = 900f, shadow = true },
         IslandPlant.Cairn => Stone,
         IslandPlant.StepLog => Herb,
         IslandPlant.LaidBranch => Herb,
@@ -57,6 +58,7 @@ public static partial class IslandPlantShapes
         IslandPlant.WhiteStones => Stone,
         IslandPlant.RedPine => Tree,
         IslandPlant.Birch => Tree,
+        IslandPlant.Alder or IslandPlant.Willow or IslandPlant.Ash => Tree,
         IslandPlant.MossLog => Shrub,
         IslandPlant.GreyStones => Stone,
         IslandPlant.Lampbell => Herb,
@@ -77,6 +79,7 @@ public static partial class IslandPlantShapes
         IslandPlant.Pandanus => new Levels { whole = 18f, low = 110f, far = 1400f, shadow = true },
         IslandPlant.Bamboo => new Levels { whole = 20f, low = 130f, far = 2600f, shadow = true },
         IslandPlant.HillBush => new Levels { whole = 12f, low = 70f, far = 420f, shadow = true },
+        IslandPlant.WaterLily => new Levels { whole = 14f, low = 60f, far = 300f },
         IslandPlant.SwordGrass => new Levels { whole = 10f, low = 50f, far = 240f },
         IslandPlant.WoodFern => new Levels { whole = 9f, low = 42f, far = 120f },
         IslandPlant.WallFern => new Levels { whole = 7f, low = 38f, far = 150f },
@@ -99,6 +102,9 @@ public static partial class IslandPlantShapes
         IslandPlant.DatePalm => Small,
         IslandPlant.IceWindow => Small,
         IslandPlant.BrushTree => Small,
+        IslandPlant.Ohia => CutLeaves.On ? CutTree : Tree,
+        IslandPlant.OldThicket => new Levels { whole = 26f, low = 130f, far = 1500f, shadow = true },
+        IslandPlant.ManeWeed => new Levels { whole = 18f, low = 90f, far = 1500f },
         IslandPlant.NailStone => Small,
         IslandPlant.JawGate => Small,
         IslandPlant.ShutEye => Small,
@@ -170,10 +176,12 @@ public static partial class IslandPlantShapes
     {
         IslandPlant.Oak or IslandPlant.Birch or IslandPlant.RedPine or IslandPlant.ButtressTree => 6,
         IslandPlant.Hawthorn => 4,
+        IslandPlant.Alder or IslandPlant.Willow or IslandPlant.Ash or IslandPlant.WaterLily or IslandPlant.MossBoulder => 3,
         IslandPlant.Sarsen => 3,
         IslandPlant.MeadowGrass => 3,
         IslandPlant.Breadfruit => 3,
         IslandPlant.Candlenut => 3,
+        IslandPlant.Ohia => 3,
         IslandPlant.HillTree => 5,
         IslandPlant.Ironwood => 3,
         IslandPlant.HillBush => 3,
@@ -189,7 +197,7 @@ public static partial class IslandPlantShapes
     };
 
     public static bool Barked(IslandPlant k) => k is IslandPlant.Oak or IslandPlant.Hawthorn or IslandPlant.FanTree or IslandPlant.ButtressTree or IslandPlant.BrowsedTree or IslandPlant.StiltTree or IslandPlant.TreeMallow or IslandPlant.RedPine
-        or IslandPlant.UmbrellaThorn or IslandPlant.JarTree or IslandPlant.DeadThorn or IslandPlant.Breadfruit or IslandPlant.TallBreadfruit or IslandPlant.Candlenut or IslandPlant.HillTree or IslandPlant.UncutTree or IslandPlant.Ironwood or IslandPlant.Pandanus or IslandPlant.Hibiscus;
+        or IslandPlant.UmbrellaThorn or IslandPlant.JarTree or IslandPlant.DeadThorn or IslandPlant.Breadfruit or IslandPlant.TallBreadfruit or IslandPlant.Candlenut or IslandPlant.HillTree or IslandPlant.UncutTree or IslandPlant.Ironwood or IslandPlant.Pandanus or IslandPlant.Hibiscus or IslandPlant.Ohia or IslandPlant.OldThicket;
 
     public static ForestShapes.Shape Make(IslandPlant k, int shape, Level level) => Trunkless(k, shape, Afar(k, WindCushion.Own(k, shape), level));
 
@@ -247,6 +255,11 @@ public static partial class IslandPlantShapes
         IslandPlant.WhiteStones => WhiteStones(shape, level),
         IslandPlant.RedPine => RedPine(shape, level),
         IslandPlant.Birch => Birch(shape, level),
+        IslandPlant.Alder => Alder(shape, level),
+        IslandPlant.Willow => Willow(shape, level),
+        IslandPlant.Ash => Oak(shape, level),
+        IslandPlant.WaterLily => WaterLily(shape, level),
+        IslandPlant.MossBoulder => MossBoulder(shape, level),
         IslandPlant.Heather => Heather(shape, level),
         IslandPlant.Bilberry => Bilberry(shape, level),
         IslandPlant.CottonGrass => CottonGrass(shape, level),
@@ -306,6 +319,9 @@ public static partial class IslandPlantShapes
         IslandPlant.Fireweed => Fireweed(shape, level),
         IslandPlant.SulphurVent => SulphurVent(shape, level),
         IslandPlant.BrushTree => BrushTree(shape, level),
+        IslandPlant.Ohia => Ohia(shape, level),
+        IslandPlant.OldThicket => OldThicket(shape, level),
+        IslandPlant.ManeWeed => Mane(shape, level),
         IslandPlant.WarmPools => WarmPools(level),
         IslandPlant.RustIronwood => RustIronwood(shape, level),
         IslandPlant.IronBeard => IronBeard(shape, level),

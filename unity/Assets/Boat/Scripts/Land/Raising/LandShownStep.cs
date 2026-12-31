@@ -21,6 +21,7 @@ public sealed partial class LandShownStep : RaisingStep
     {
         readonly List<Square> squares = new();
         readonly List<IJoinedDrawn> joins = new();
+        readonly List<(MeshRenderer drawn, Vector3 lo, Vector3 hi)> thrown = new();
         readonly HiddenBoxes hidden = new();
         Vector3 looked = Vector3.one * float.MaxValue;
         ShadeThrown shade;
@@ -33,6 +34,8 @@ public sealed partial class LandShownStep : RaisingStep
             {
                 foreach (var s in squares)
                     foreach (var mesh in s.meshes) yield return mesh;
+                foreach (var (drawn, _, _) in thrown)
+                    if (drawn != null) yield return drawn.GetComponent<MeshFilter>().sharedMesh;
             }
         }
 
@@ -40,6 +43,12 @@ public sealed partial class LandShownStep : RaisingStep
         {
             squares.Add(new Square { of = of, drawn = drawn, filter = drawn.GetComponent<MeshFilter>(), meshes = meshes, joined = joined, pieces = pieces, casts = drawn.shadowCastingMode != ShadowCastingMode.Off, castsFar = castsFar });
             if (joined != null && !joins.Contains(joined)) joins.Add(joined);
+        }
+
+        public void Throws(MeshRenderer drawn)
+        {
+            var box = drawn.GetComponent<MeshFilter>().sharedMesh.bounds;
+            thrown.Add((drawn, box.min, box.max));
         }
 
         public void Look(Vector3 eye, Vector3 centre)
@@ -51,6 +60,7 @@ public sealed partial class LandShownStep : RaisingStep
             looked = eye;
             shade = new ShadeThrown(eye - centre, light);
             for (int k = 0; k < squares.Count; k++) Show(squares[k], eye - centre, hidden[k]);
+            foreach (var (drawn, lo, hi) in thrown) drawn.enabled = shade.Falls(lo, hi);
             foreach (var j in joins) j.Hand();
         }
 
@@ -75,6 +85,9 @@ public sealed partial class LandShownStep : RaisingStep
         {
             foreach (var s in squares)
                 foreach (var mesh in s.meshes) RaisedIsland.Destroy(mesh);
+            foreach (var (drawn, _, _) in thrown)
+                if (drawn != null) RaisedIsland.Destroy(drawn.GetComponent<MeshFilter>().sharedMesh);
+            thrown.Clear();
             squares.Clear();
             joins.Clear();
         }

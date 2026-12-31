@@ -35,6 +35,7 @@ public static class CitiesTried
 
     static IEnumerator Stood(string theme, Vector2 middle, float seconds, System.Action<string> say)
     {
+        FormsRecorded.At("city-" + theme);
         BenchScene.Weather(WeathersNamed.All["fair"]);
         var off = (World.HomeCentre - middle).normalized * Off;
         CityStandMeasured.FlyTo(new Vector3(middle.x + off.x, Over, middle.y + off.y), new Vector3(middle.x, 0f, middle.y));

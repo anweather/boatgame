@@ -104,13 +104,22 @@ public sealed class RaftLamp : MonoBehaviour
         float shade = mine && LampLight.Shadowed(Settings.Detail) ? LampLight.ShadowAt(away) : 0f;
         light.shadows = shade > 0f ? LightShadows.Soft : LightShadows.None;
         light.shadowStrength = shade;
+        if (shade > 0f) FireShadow.Name(light);
         if (mine)
         {
             if (away < SeaLamp.Seen && LampLight.Shadowed(Settings.Detail)) SeaLamp.Hold(light.transform.position, light.intensity);
             else SeaLamp.Drop();
             FireLights.Dazzle(LampLight.Dazzles(eye, cam.transform.forward, light.transform.position));
         }
-        if (point != null) LampGlow.Afar(point, glow, eye, light.transform.position, boat.theSky.InScene);
+        if (point != null) Afar(point, glow, eye, light.transform.position, boat.theSky.InScene);
+    }
+
+    public static void Afar(ParticleSystem point, Renderer glow, Vector3 eye, Vector3 flame, Sky sky, float burns = 1f)
+    {
+        float away = (flame - eye).magnitude, bright = away < LampLight.PointFrom ? 1f : LampLight.Point(away, sky.ShapeThrough(away)) * LightsOverSea.Seen(eye, flame);
+        glow.enabled = bright > 0f;
+        point.transform.localScale = Vector3.one * (LampLight.PointSize(away, GlowWide) / GlowWide);
+        LampGlow.Tint(glow, bright * burns);
     }
 
     float Away(Vector3 eye) => (light.transform.position - eye).magnitude;

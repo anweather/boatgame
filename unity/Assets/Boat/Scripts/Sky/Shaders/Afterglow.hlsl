@@ -164,11 +164,16 @@ float3 GlowLean(float3 sun, float across, float rise)
 
 GlowRound GlowAllRound(float3 d, float3 sun)
 {
-    GlowRound g;
-    g.west = GlowSky(GlowLean(sun, 1.0, GlowWestRise), sun);
-    g.top = GlowSky(float3(0.0, 1.0, 0.0), sun);
-    g.east = GlowSky(GlowLean(sun, -1.0, GlowEastRise), sun);
-    g.edge = GlowSky(normalize(float3(d.x, GlowLineRise * length(d.xz), d.z)), sun);
+    float3 west = GlowLean(sun, 1.0, GlowWestRise), east = GlowLean(sun, -1.0, GlowEastRise), edge = normalize(float3(d.x, GlowLineRise * length(d.xz), d.z));
+    GlowRound g = (GlowRound)0;
+    [loop] for (int k = 0; k < 4; k++)
+    {
+        float3 seen = GlowSky(k == 0 ? west : k == 1 ? float3(0.0, 1.0, 0.0) : k == 2 ? east : edge, sun);
+        g.west = k == 0 ? seen : g.west;
+        g.top = k == 1 ? seen : g.top;
+        g.east = k == 2 ? seen : g.east;
+        g.edge = k == 3 ? seen : g.edge;
+    }
     return g;
 }
 

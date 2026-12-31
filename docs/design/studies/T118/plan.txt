@@ -6,6 +6,7 @@
 # The far field, the sky and the sea are one assembly here (Boat.SeaSky); plan-apart.txt keeps them three, for the comparison.
 assembly Boat.World       Scripts/World/        world
 assembly Boat.Faces      Scripts/Faces/        faces
+assembly Boat.Doors      Scripts/Doors/        doors
 assembly Boat.Climate    Scripts/Climate/      climate
 assembly Boat.Fire       Scripts/Fire/         fire
 assembly Boat.Wing       Scripts/Wing/         wing
@@ -50,6 +51,12 @@ assembly Boat.City        Scripts/City/Game/    city +Boat.CityLook +Boat.CityFa
 assembly Boat.LegendDrawn Scripts/Legend/Drawn/ dinosaurs +Boat.MadeIslands
 assembly Boat.BetweenShown Scripts/Between/Shown/ betweenshown
 assembly Boat.LegendShown Scripts/Legend/Shown/ legendshown +Boat.MadeIslands
+assembly Boat.CastleIsle Scripts/CastleIsle/   castleisle
+assembly Boat.CastleShown Scripts/CastleIsle/Shown/ castleshown +Boat.MadeIslands
+assembly Boat.CastleIsleLived Scripts/CastleIsle/Lived/ castleislelived
+assembly Boat.CastleTown Scripts/CastleTown/   castletown
+assembly Boat.CastleInWorld Scripts/CastleTown/InWorld/ castleinworld +Boat.MadeIslands
+assembly Boat.CastleLived Scripts/CastleTown/Lived/ castlelived
 assembly Boat.Trade      Scripts/Asks/Drawn/   trade
 assembly Boat.Meteor      Scripts/Meteor/       meteor
 assembly Boat.Player      Scripts/Play/         player planfaces

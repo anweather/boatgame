@@ -1,0 +1,23 @@
+{
+ "brief": 578,
+ "branch": "feature/people-in-rain",
+ "ready": true,
+ "page": null,
+ "look": [
+  "market-through-a-shower.jpg",
+  "cloaks-chalk.jpg",
+  "villages-1.jpg"
+ ],
+ "wrong": [
+  "nothing was opened or timed in Unity; when it rains the cloaks take about 1.6 MB an outfit",
+  "most who go under a roof in the streets wait alone: 16 of 66 had company, nearly all of them in the market",
+  "in the villages and the kept towns nobody runs for a roof",
+  "supper in the villages is a ring round bare ground, no pot and no fire",
+  "a wrist or sleeve still comes through a cloak now and then"
+ ],
+ "next": [
+  "the PC times one market with and without -city-clothes, dry and through a shower, and walks one village by day and at supper",
+  "a pot and a fire in the middle of supper; villagers under their own eaves in the rain"
+ ],
+ "ask": null
+}

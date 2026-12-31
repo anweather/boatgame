@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-// The hollow's own numbers in play (-hollow): where on the world it stands for whoever asks for it by its switch (the greatest sleeping hill's hall with -sleeping-hill, HillsHanded; else a place in the open sea 31 km north of home, where the noon sun stands as low as its Light needs), how high its lake lies over the sea there, how far each fineness of its rock and its town is drawn from, how its lamps burn by the hour, the beam through its one hole, how far the eye opens in it and how black its darks are (the page's own measures: its lamps in sight keep the eye from opening as in a cellar), and where one begins.
+// The hollow's own numbers in play (-hollow): where on the world it stands for whoever asks for it by its switch (the greatest sleeping hill's hall with -sleeping-hill, HillsHanded; else a place in the open sea 31 km north of home, where the noon sun stands as low as its Light needs), how high its lake lies over the sea there, how far each fineness of its rock and its town is drawn from, how its lamps burn by the hour, the beam through its one hole, how far the eye opens in it and how black its darks are (the page's own measures: its lamps in sight keep the eye from opening as in a cellar), how much the sun through that hole weighs more than the sun out of doors, for the shaft was judged under a sun of 3.4 and the game's has 1.25, and where one begins.
 public static class HollowLaying
 {
     public const float RockNearTo = 78f, NearTo = 66f, SmallTo = 34f, FarTo = 1200f, FolkTo = 130f, FolkCell = 32f;
@@ -27,7 +27,7 @@ public static class HollowLaying
 
     public static SunBeam Beam => new(HollowSun.Mouth, HollowSun.MouthRadius, System.Array.ConvertAll(Minutes, t => HollowSun.Toward(t)));
 
-    public const float EyeOpensTo = 3.6f, LampsWeigh = 0.6f, Blackness = 0.03f;
+    public const float EyeOpensTo = 3.6f, LampsWeigh = 0.6f, Blackness = 0.03f, SunWeighs = 2.72f;
 
     public const float LidsDown = 0.45f, InTheLight = 0.7f;
 

@@ -214,15 +214,22 @@ float4 StormsAfar(float3 d, float3 sun, float3 haze, float3 air, float deck)
         {
             float3 ray = float3(ahead.x, climbs + away / Earth, ahead.y) / straight, middle = float3(side.x * across, high, side.y * across), p = middle;
             float upTo = lerp(1.7 * s.radius, reaches, smoothstep(0.55, 0.65, rise)), t = -upTo, least = 1e6, best = t, before = t, stood = 1e6;
-            [loop] for (int j = 0; j < AfarBareSteps; j++)
+            bool bare = true;
+            int asked = 0;
+            [loop] for (int i = 0; i < AfarBareSteps + steps; i++)
             {
-                float bare = AfarBody(s, middle + ray * t) - AfarBareUpTo * AfarLumpy(s, high);
-                if (bare < 0.0 || t > upTo) break;
-                t += max(bare, AfarLeastStride);
-            }
-            [loop] for (int i = 0; i < steps; i++)
-            {
-                float out_ = AfarSkin(s, middle + ray * t);
+                asked += bare ? 0 : 1;
+                if (asked > steps) break;
+                float3 at_ = middle + ray * t;
+                float out_ = AfarBody(s, at_);
+                [branch] if (bare)
+                {
+                    float skin = out_ - AfarBareUpTo * AfarLumpy(s, high);
+                    bare = i < AfarBareSteps - 1 && skin >= 0.0 && t <= upTo;
+                    t += skin >= 0.0 && t <= upTo ? max(skin, AfarLeastStride) : 0.0;
+                    continue;
+                }
+                out_ = AfarSkinOf(s, at_, out_);
                 [branch] if (out_ < least)
                 {
                     least = out_;
@@ -248,8 +255,23 @@ float4 StormsAfar(float3 d, float3 sun, float3 haze, float3 air, float deck)
             inTower = cloud * (1.0 - 0.6 * iced * (1.0 - day));
             [branch] if (cloud > 0.004)
             {
-                float here = AfarSkin(s, p), stands = AfarBody(s, p) - here, near = (AfarSkin(s, p + sun * 450.0) - here) / 450.0, mid = (AfarSkin(s, p + sun * 1700.0) - here) / 1700.0;
-                float up = clamp((AfarBody(s, p + float3(0.0, 900.0, 0.0)) - stands - here) / 900.0 + stands / 1500.0, -1.0, 1.0), wide = AfarBody(s, p + sun * 4500.0) / 4500.0;
+                float here = 0.0, own = 0.0, near = 0.0, mid = 0.0, wide = 0.0, high_ = 0.0;
+                [loop] for (int b = 0; b < 5; b++)
+                {
+                    float3 asks = p + (b == 4 ? float3(0.0, 900.0, 0.0) : sun * (b == 0 ? 0.0 : b == 1 ? 450.0 : b == 2 ? 1700.0 : 4500.0));
+                    float body = AfarBody(s, asks), skin = 0.0;
+                    [branch] if (b < 3) skin = AfarSkinOf(s, asks, body);
+                    own = b == 0 ? body : own;
+                    here = b == 0 ? skin : here;
+                    near = b == 1 ? skin : near;
+                    mid = b == 2 ? skin : mid;
+                    wide = b == 3 ? body : wide;
+                    high_ = b == 4 ? body : high_;
+                }
+                float stands = own - here, up = clamp((high_ - stands - here) / 900.0 + stands / 1500.0, -1.0, 1.0);
+                near = (near - here) / 450.0;
+                mid = (mid - here) / 1700.0;
+                wide /= 4500.0;
                 float lit = lerp(lerp(lerp(AfarShadeLeast, 0.5, s.full), DayShadeTop, day * smoothstep(0.3, 0.85, rise)), 1.0, smoothstep(-900.0, 300.0,
                     stands) * smoothstep(-0.8, 1.0, near) * smoothstep(-0.7, 0.45, mid)) * lerp(smoothstep(-0.7, 0.25, wide), 1.0, day * DayUnderIce * smoothstep(0.3, 0.85, rise));
                 float foot = lerp(lerp(AfarBaseDark, DayBaseDark, day), 1.0, smoothstep(-0.05, lerp(AfarBaseTo, DayBaseTo, day), rise));

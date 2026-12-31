@@ -13,7 +13,7 @@ public sealed class WeatherThen
 
     public bool Holds(int seed, PaceSettings pace, float hourShift) => this.seed == seed && this.hourShift == hourShift && Equals(this.pace, pace);
 
-    public WeatherCells.Local At(Vector2 place, double then) => WeatherAhead.At(seed, World.Of(place), then, pace, hourShift, 0f, systems).local;
+    public WeatherCells.Local At(Vector2 place, double then) => WeatherAhead.LocalAt(seed, World.Of(place), then, pace, hourShift, systems);
 
     public Func<Vector2, double, float> RainRound(Vector2 centre) => (local, then) =>
     {

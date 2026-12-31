@@ -108,11 +108,13 @@ public sealed class StormOverHome
         return true;
     }
 
+    System.Func<Vector2, float> ground;
+
     public Vector2 Blows(Vector2 at, in RuiningStorm.Now now)
     {
         if (!now.on || now.since < 0f || now.since > now.shape.Over) return Vector2.zero;
         var here = RuiningStorm.HereAt(at, now);
-        float up = plan.Ground(at), hill = HomeVillageRuin.HillLee(plan.Ground, at, up + 1f, here.way), homes = 0f;
+        float up = plan.Ground(at), hill = HomeVillageRuin.HillLee(ground ??= plan.Ground, at, up + 1f, here.way), homes = 0f;
         foreach (var b in ruin.buildings)
         {
             if (b.At(now.since) >= HomeLeft.Bare) continue;
@@ -120,7 +122,7 @@ public sealed class StormOverHome
             float behind = Vector2.Dot(off, here.way), aside = Mathf.Abs(Vector2.Dot(off, new Vector2(here.way.y, -here.way.x))), half = Mathf.Max(b.hut.wide, b.hut.deep) * 0.5f;
             if (behind > 0f && behind < half + 7f && aside < half) homes = Mathf.Max(homes, HomeVillageRuin.HomesHide * (1f - behind / (half + 7f)));
         }
-        float crest = HomeVillageRuin.Crest(plan.Ground, at, here.way);
+        float crest = HomeVillageRuin.Crest(ground ??= plan.Ground, at, here.way);
         return here.way * (RuiningStorm.WindSpeed * here.blow * (1f - HomeVillageRuin.HillHides * hill) * (1f - homes) * crest);
     }
 

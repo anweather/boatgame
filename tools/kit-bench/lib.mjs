@@ -166,6 +166,15 @@ export function seenFromSun(way, lo, hi, size) {
   return { clip: columns([across, down, deep, [0, 0, 0, 1]]), map: columns([half(across), half(down), deep, [0, 0, 0, 1]]), texel: (2 * reach) / size };
 }
 
+export function sidesOf(at, near) {
+  const wide = Math.tan(rad(45.5));
+  return [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map((ahead) => {
+    const right = Math.abs(ahead[1]) > 0.5 ? [1, 0, 0] : [0, 1, 0], up = [ahead[1] * right[2] - ahead[2] * right[1], ahead[2] * right[0] - ahead[0] * right[2], ahead[0] * right[1] - ahead[1] * right[0]];
+    const row = (axis, k = 1) => [...axis.map((v) => v * k), -dot(axis, at) * k], across = row(right, 1 / wide), down = row(up, -1 / wide), w = row(ahead), half = (r) => r.map((v, i) => 0.5 * v + 0.5 * w[i]);
+    return { clip: columns([across, down, [0, 0, 0, near], w]), map: columns([half(across), half(down), [0, 0, 0, near], w]) };
+  });
+}
+
 function corners(lo, hi) {
   return [0, 1, 2, 3, 4, 5, 6, 7].map((i) => [i & 1 ? hi[0] : lo[0], i & 2 ? hi[1] : lo[1], i & 4 ? hi[2] : lo[2]]);
 }

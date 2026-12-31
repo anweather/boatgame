@@ -7,12 +7,14 @@ public sealed class PeopleRead
 {
     public readonly PeopleRows rows;
     public readonly PersonMoves moves = new();
+    public readonly LighterFolk lighter;
     public readonly Dictionary<string, PersonShape> far = new();
     readonly Dictionary<string, byte[]> near = new();
     readonly ConcurrentDictionary<string, PersonShape> painted = new();
 
-    public PeopleRead(string people, string parts, IEnumerable<(string name, byte[] data)> moves, IEnumerable<(string name, byte[] data)> crowd, IEnumerable<(string name, byte[] data)> whole)
+    public PeopleRead(string people, string parts, IEnumerable<(string name, byte[] data)> moves, IEnumerable<(string name, byte[] data)> crowd, IEnumerable<(string name, byte[] data)> whole, byte[] lighter = null)
     {
+        this.lighter = lighter != null ? new LighterFolk(lighter) : null;
         rows = new PeopleRows(people, parts);
         foreach (var (name, data) in moves) this.moves.Add(name, data);
         foreach (var (name, data) in crowd) far[name] = new PersonShape(name, data);

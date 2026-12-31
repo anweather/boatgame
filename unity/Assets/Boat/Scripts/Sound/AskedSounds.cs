@@ -47,7 +47,7 @@ public sealed class AskedSounds : Sounds.IAnswer
     static void EveryoneAhead()
     {
         foreach (var (name, made) in recipes)
-            if (made.group != WhalesGroup || WhalesSwitch.On) Noise.Ahead(name, made.make);
+            if ((made.group != WhalesGroup || WhalesSwitch.On) && !name.StartsWith(CastleRecipes.Mark)) Noise.Ahead(name, made.make);
     }
 
     static string TakeName(string name, int take) => take == 0 ? name : name + " #" + take;

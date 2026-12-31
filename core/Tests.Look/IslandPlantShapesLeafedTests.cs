@@ -89,6 +89,28 @@ public class IslandPlantShapesLeafedTests
             }
     }
 
+    [Test]
+    public void AFarCrownIsAsWideAndAsDeepAsItsTreesLeaves()
+    {
+        int asked = 0;
+        foreach (IslandPlant kind in Enum.GetValues(typeof(IslandPlant)))
+            for (int shape = 0; PlantedCrowns.Leaf(kind).a > 0f && shape < Mathf.Min(3, IslandPlantShapes.ShapesOf(kind)); shape++)
+                foreach (LeafSheet sheet in Enum.GetValues(typeof(LeafSheet)))
+                {
+                    if (IslandPlantShapes.Leafed(kind, shape, IslandPlantShapes.Level.Whole, sheet) is not { } tree || LeafedWood.Without(sheet, tree) is not { verts: { Count: > 0 } } crown) continue;
+                    var out_ = crown.verts.Select(v => new Vector2(v.x, v.z).magnitude).OrderBy(r => r).ToList();
+                    var up = crown.verts.Select(v => v.y).OrderBy(y => y).ToList();
+                    float wide = out_[out_.Count * 9 / 10], span = up[up.Count * 19 / 20] - up[up.Count / 20];
+                    var (half, deep) = PlantedCrowns.Spread(kind, shape);
+                    TestContext.Out?.WriteLine($"{kind} {shape} on {sheet}: {half:0.0} of {wide:0.0} m out, {deep:0.0} of {span:0.0} m deep");
+                    Assert.That(half / wide, Is.InRange(0.6f, 1.35f), $"{kind} {shape} on {sheet}, how wide");
+                    Assert.That(deep / span, Is.InRange(0.5f, 1.35f), $"{kind} {shape} on {sheet}, how deep");
+                    asked++;
+                    break;
+                }
+        Assert.That(asked, Is.GreaterThanOrEqualTo(20));
+    }
+
     [TestCase(IslandPlant.Oak, LeafSheet.Downs)]
     [TestCase(IslandPlant.ButtressTree, LeafSheet.Jungle)]
     [TestCase(IslandPlant.RedPine, LeafSheet.Fells)]

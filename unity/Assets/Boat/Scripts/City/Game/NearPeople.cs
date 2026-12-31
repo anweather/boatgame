@@ -19,6 +19,8 @@ public sealed class NearPeople : VillagePeople, IRemembersTime
     int clothSaid;
     double heardTo = double.NaN;
 
+    protected override bool MeetsWhoSails => true;
+
     protected override bool Away => false;
 
     protected override bool Wanted => plan != null;

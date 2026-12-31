@@ -91,7 +91,7 @@ public sealed class BrokenCliffsTests
         Assert.That(all, Is.EqualTo(KeptDigest), "made otherwise than on the machine the digest was taken on");
     }
 
-    const long KeptDigest = -3637207072278732679;
+    const long KeptDigest = 389664549843226745;
 
     [Test]
     public void ChunksJoinWithNoGap()
@@ -139,6 +139,7 @@ public sealed class BrokenCliffsTests
             while (up[k] != k) k = up[k] = up[up[k]];
             return k;
         }
+        var faces = new List<(int a, int b, int c)>();
         foreach (var (x, y, z) in BrokenSkin.Chunks(of, cell))
         {
             var s = BrokenSkin.Made(of, cell, x, y, z, false);
@@ -154,13 +155,16 @@ public sealed class BrokenCliffsTests
             }).ToArray();
             for (int t = 0; t < s.tris.Count; t += 3)
             {
+                faces.Add((own[s.tris[t]], own[s.tris[t + 1]], own[s.tris[t + 2]]));
                 up[Root(own[s.tris[t + 1]])] = Root(own[s.tris[t]]);
                 up[Root(own[s.tris[t + 2]])] = Root(own[s.tris[t]]);
             }
         }
-        var bodies = Enumerable.Range(0, at.Count).GroupBy(Root).Where(b => b.Count() >= 4).Select(b => (lo: b.Select(k => at[k]).Aggregate(Vector3.Min), hi: b.Select(k => at[k]).Aggregate(Vector3.Max), goesOn: b.Any(k => !of.InHole(at[k].x, at[k].z) && of.At(new Vector3(at[k].x, of.Drawn(at[k].x, at[k].z) - 0.5f, at[k].z), new BrokenCliffs.Seen(), out _) != RockSide.Air))).ToList();
-        var chips = bodies.Where(b => !b.goesOn && b.lo.y > 2f && (b.hi - b.lo).magnitude is var wide && wide > 1.5f * cell && wide < 5f * cell).ToList();
-        TestContext.Out.WriteLine($"{rock} at {cell} m: {bodies.Count} bodies, {chips.Count} chips in the air: {string.Join(" ", chips.Take(4).Select(b => $"{(b.lo + b.hi) * 0.5f} {(b.hi - b.lo).magnitude:0.0} m"))}");
+        var holds = new float[at.Count];
+        foreach (var (a, b, c) in faces) holds[Root(a)] += Vector3.Dot(at[a] - at[Root(a)], Vector3.Cross(at[b] - at[Root(a)], at[c] - at[Root(a)])) / 6f;
+        var bodies = Enumerable.Range(0, at.Count).GroupBy(Root).Where(b => b.Count() >= 4).Select(b => (rock: holds[b.Key], lo: b.Select(k => at[k]).Aggregate(Vector3.Min), hi: b.Select(k => at[k]).Aggregate(Vector3.Max), goesOn: b.Any(k => !of.InHole(at[k].x, at[k].z) && of.At(new Vector3(at[k].x, of.Drawn(at[k].x, at[k].z) - 0.5f, at[k].z), new BrokenCliffs.Seen(), out _) != RockSide.Air))).ToList();
+        var chips = bodies.Where(b => !b.goesOn && b.rock > 0f && b.lo.y > 2f && (b.hi - b.lo).magnitude is var wide && wide > 1.5f * cell && wide < 5f * cell).ToList();
+        TestContext.Out.WriteLine($"{rock} at {cell} m: {bodies.Count} bodies, {bodies.Count(b => !b.goesOn && b.rock < 0f)} hollows shut in, {chips.Count} chips in the air: {string.Join(" ", chips.Take(4).Select(b => $"{(b.lo + b.hi) * 0.5f} {(b.hi - b.lo).magnitude:0.0} m, {b.rock:0.0} m3"))}");
         Assert.That(chips, Is.Empty);
     }
 

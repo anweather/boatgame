@@ -124,6 +124,11 @@ public sealed class SpireIslesHanded : ISpiresStood
         return new List<SpireStood>(stood);
     }
 
+    public IEnumerable<Vector3> Circles(int worldSeed)
+    {
+        foreach (var isle in Of(worldSeed)) yield return new Vector3(isle.place.centre.x, isle.place.centre.y, SpireIsle.WidestHalf(isle.place.size));
+    }
+
     public void HandIn()
     {
         RockHanded.Beside(ground => Under(ground)?.Rock);

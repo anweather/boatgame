@@ -72,7 +72,7 @@ public static class HomePosts
     {
         if (h.place is "dock" or "dockhead") return plan.site.At(h.u, AlongTheDock(plan.site, h.v));
         if (h.up > 0f) return plan.site.At(h.u, h.v);
-        var off = h.place switch { "shed" => MovedBy(plan, HomeVillageData.Shed), "wright" => MovedBy(plan, HomeVillageData.Boatwright), _ => Vector2.zero };
+        var off = h.place switch { "shed" => MovedBy(plan, HomeVillageData.Shed), "wright" => MovedBy(plan, HomeVillageData.Boatwright), "elders" => HomeLived.Bench(plan) - HomeVillageWorks.OldBench, _ => Vector2.zero };
         return OnDryLand(plan, h.u + off.x, h.v + off.y);
     }
 

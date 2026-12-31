@@ -16,7 +16,8 @@ public static class LedgePlants
         {
             List<InlandPlants.Piece> row = null;
             for (int i = 0; i < wide; i++)
-                if (Grows(of, i, j) is { } piece) (row ??= new List<InlandPlants.Piece>()).Add(piece);
+                if ((of.feet ? AtTheFoot(of, i, j) : null) is { } low) (row ??= new List<InlandPlants.Piece>()).Add(low);
+                else if (Grows(of, i, j) is { } piece) (row ??= new List<InlandPlants.Piece>()).Add(piece);
             rows[j] = row;
         });
         var all = new List<InlandPlants.Piece>();
@@ -49,6 +50,22 @@ public static class LedgePlants
         var some = new List<InlandPlants.Piece>(Most);
         for (int k = 0; k < Most; k++) some.Add(all[(int)((long)k * all.Count / Most)]);
         return some;
+    }
+
+    const float FeetShare = 0.8f, FeetLowest = 1.8f;
+
+    static InlandPlants.Piece? AtTheFoot(BrokenCliffs of, int i, int j)
+    {
+        float U(int what) => Seeded.Unit(of.seed, i, j, Salt + 40 + what);
+        float x = (i + U(0)) * Square - of.half, z = (j + U(1)) * Square - of.half, share = of.HeapShare(x, z);
+        if (share <= 0f || share > 0.8f || !of.InHole(x, z) || of.Wall(x, z) || of.scars.Heaped(x, z) || of.Spare(x, z).Holds(of.Drawn(x, z)) > 0f) return null;
+        float thick = BrokenCliffs.Noise(x / 14f, z / 14f, 54);
+        if (U(2) > FeetShare * (1f - 0.7f * share) * Mathf.Clamp01(0.45f + 1.3f * thick)) return null;
+        float up = of.TopAt(x, z);
+        if (up < FeetLowest) return null;
+        bool fern = U(3) < 0.68f;
+        float size = (fern ? 0.6f : 0.75f) + 0.9f * U(4) * U(5);
+        return new InlandPlants.Piece { kind = fern ? InlandPlants.Kind.Fern : InlandPlants.Kind.Bush, at = new Vector3(x, up - Sunk, z), size = new Vector3(size * 1.2f, size, size * 1.2f), turn = 360f * U(6), dense = 1f, shape = (int)(U(7) * 3.99f) };
     }
 
     static InlandPlants.Piece? Grows(BrokenCliffs of, int i, int j)

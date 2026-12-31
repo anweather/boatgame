@@ -37,7 +37,7 @@ public static class CanoeHands
         tows.backward = true;
         pull.ends = tows.to;
         var stays = one.stays.GetRange(0, at);
-        if (t > stay.from + 0.01f) stays.Add(Cut(village, stay, t));
+        if (t > stay.from + 0.01f) stays.Add(Cut(stay, t));
         stays.Add(goes);
         stays.Add(tows);
         if (!Goes(village, one.stays, at, Flat(tows.path[^1]), tows.to, stays)) return false;
@@ -78,7 +78,7 @@ public static class CanoeHands
 
     static LivePost Rests(LiveVillage village, Vector2 at) => new() { at = On(village, at), heading = (village.middle - at).normalized, acts = new[] { "rubbing the hands", "hands on the hips", "shading the eyes" }, place = "resting " + Mathf.RoundToInt(at.x * 10f) + " " + Mathf.RoundToInt(at.y * 10f) };
 
-    static LiveStay Cut(LiveVillage village, LiveStay s, float t)
+    static LiveStay Cut(LiveStay s, float t)
     {
         if (!s.Walks) return new LiveStay { from = s.from, to = t, post = s.post };
         float gone = (t - s.from) * s.Pace;

@@ -68,7 +68,7 @@ public sealed class RunOffStep : RaisingStep
         foreach (var r in running.Values)
         {
             Works(r, sky);
-            if (r.runs) Drawn(r, eye, from);
+            if (r.runs) Drawn(r, eye);
         }
         GeometryUtility.CalculateFrustumPlanes(eye, seen);
         Fans(new Vector2(from.x, from.z), sky);
@@ -163,7 +163,7 @@ public sealed class RunOffStep : RaisingStep
         return mesh;
     }
 
-    void Drawn(Running r, Camera eye, Vector3 from)
+    void Drawn(Running r, Camera eye)
     {
         if (look == null) look = Resources.Load<Material>(Look);
         if (look == null) return;

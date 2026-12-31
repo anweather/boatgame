@@ -33,6 +33,18 @@ public sealed class SaidOfTheBoard
         return null;
     }
 
+    public int Beside(int who, IReadOnlyList<TalkStand> stands, float within)
+    {
+        int best = -1;
+        for (int i = 0; i < stands.Count; i++)
+        {
+            float far = (stands[i].at - stands[who].at).magnitude;
+            if (i == who || far >= within || !TalkRound.Sits(stands[i]) || folk.people[i].age == AgeBand.Child) continue;
+            (best, within) = (i, far);
+        }
+        return best;
+    }
+
     public int GrownNearest(Hearer h, IReadOnlyList<TalkStand> stands, float within)
     {
         int nearest = -1;

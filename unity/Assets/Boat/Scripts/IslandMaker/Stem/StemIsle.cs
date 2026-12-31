@@ -6,7 +6,7 @@ public enum StemKind { Bridge, One, Leaning, Crag }
 
 public sealed partial class StemIsle
 {
-    public const float Deep = 34f, NoRock = -40f, Edge = 12f, EdgeOver = 150f, Beyond = 5000f, SecondSpread = 30f, LedgeWide = 3.7f, LedgeHigh = 4.6f, ShaftIn = 8.6f, CrackHalf = 4.1f, CrackHigh = 34f, CrackDeep = -4.2f, BridgeUnder = 11.5f, ShoreHigh = 1.3f, BowlWide = 46f, HoleWide = 9f, Bed = 11f, Spread = 46f, Turn = 2f * Mathf.PI;
+    public const float Deep = 34f, NoRock = -40f, Edge = 12f, EdgeOver = 150f, WidestHalf = 1120f, Beyond = 5000f, SecondSpread = 30f, LedgeWide = 3.7f, LedgeHigh = 4.6f, ShaftIn = 8.6f, CrackHalf = 4.1f, CrackHigh = 34f, CrackDeep = -4.2f, BridgeUnder = 11.5f, ShoreHigh = 1.3f, BowlWide = 46f, HoleWide = 9f, Bed = 11f, Spread = 46f, Turn = 2f * Mathf.PI;
     public const int Falls = 3, KindKey = 65;
 
     public struct Block

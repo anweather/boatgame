@@ -5,6 +5,8 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <Compile Include="PeopleFiles.cs" />
+    <Compile Include="../PeoplePosed/CityFolkPosed.cs" Link="CityFolkPosed.cs" />
+    <Compile Include="../PeoplePosed/CrowdRead.cs" Link="CrowdRead.cs" />
     <BoatModule Include="people;world" />
     <BoatModule Include="faces" />
     <BoatModule Include="frame" />

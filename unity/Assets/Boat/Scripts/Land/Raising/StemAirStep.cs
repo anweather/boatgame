@@ -73,12 +73,17 @@ public sealed partial class StemAirStep : RaisingStep
         }
         if (g.asked != null || !sky.Here || GameClock.RealFrameTime < g.nextAsk) return g.wet;
         g.nextAsk = GameClock.RealFrameTime + AsksEvery;
+        Asks(g, sky, place);
+        return g.wet;
+    }
+
+    static void Asks(Made g, ISky sky, Vector2 place)
+    {
         int seed = sky.Seed;
         float shift = sky.HourShift, latitude = sky.Latitude;
         double now = GameClock.World;
         var pace = Pace.Settings;
-        g.asked = LowWork.Run(() => WetAt(seed, place, now, pace, shift, latitude));
-        return g.wet;
+        g.asked = LowWork.Run(() => WetAt(seed, place, now, pace, shift));
     }
 
     public override void Drop(RaisedIsland island)

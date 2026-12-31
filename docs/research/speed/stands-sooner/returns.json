@@ -11,10 +11,12 @@
   "the raising on the game's own thread, 2 ms a frame, is neither timed nor touched and may be the longest link on the PC",
   "the organ island's cliffs still take 6 s on every core",
   "a first visit to a city within minutes of the start is hardly sooner",
-  "never run in Unity: the second worker, the order of the raising, the early cooking of what one stands on"
+  "never run in Unity: the second worker, the order of the raising, the early cooking of what one stands on",
+  "the moor's beach: its grass asks a third less work a dot, counted and not timed; probably still under 120 frames"
  ],
  "next": [
   "the PC times six islands with the try file, this branch and 7b98f8ba4",
+  "the PC times the moor's beach with pc-moor.isle.txt, this branch, 04de52bf6 and once with -no-grass",
   "the ground raised before the plants, with a mark of its own for an island half raised",
   "more than 2 ms a frame of raising while one stands on ground that is not solid"
  ],

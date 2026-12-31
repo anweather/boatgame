@@ -80,12 +80,14 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
 - **A far tree is a picture of the near one** (#1766, `Land/TreePictures.cs`, `Look/Shaders/TreePicture.shader`): the near shape drawn once by the card from
   12 sides at 4 heights of the eye, the first time one is far off, one kind a frame; the old far shape stands until then. A card a tree, lit by the
   same sum as a leaf near by (`CutLight.hlsl`), so change the light there and both follow. It takes whatever the near tree is: mend a crown, never its picture.
+  - Its card is the tree's outline and not a rectangle (602, `LandPlan/TreeOutline`: six levels for each span of the eye's height), and past the reach of the shade in corners (`TreeSlopesTo`) its slopes are left out. `node tools/ashore-bench/tree-cards.mjs` draws and counts it against another checkout's.
   - The line is each tree's own (`TreeLevels.OwnFar`, `OwnLine`; `StandInBand` in `StandIn.hlsl`): 12.5 m off for a metre of height, 105 m at least,
     spread by 22%; the picture is there before the near tree goes. Used by `IslandPlantStand`, `ForestStandPictures.cs` (240 m at most) and `PalmStand` (its last level).
   - Past 80 m a tree throws no real shadow: `FarTreeShade` sets the soft shade within a crown and on the ground (`StandInShade.hlsl`, 80 to 115 m).
   - Memory: `Sheeted` reads each sheet back and packs it on a worker (`BlocksPacked`), about 1.4 MB a shape, a quarter of that for one under 6.5 m.
   - Prove a change: `-tree-measure <folder>` with `-views` at an open sea, then `python tools/look/trees-alike.py <folder> <sheet.jpg>`: how alike each kind's
     levels are at the same place, light and distance. For a whole wood, the same views with `-trees-held near` (every tree near) and `-trees-held none`; `-no-tree-pictures` is before.
+- **A far tree under 90 dots high is worked out more plainly** (614, `TreeFarther` in the same shader, no new form): where a dot lies in the sheets, the haze, the clouds' shade and whether a fire reaches the tree at the card's corners; between 90 and 70 dots its dots go over one by one. Prove a change by `tools/ashore-bench/tree-cards.mjs ... --whole <path> --sun x,y,z --off <metres> --aside <metres>`: every kind in one picture, before and now.
 - **The trees' and plants' stand-ins** (F49, D53, `Look/TreeLevels`, plain C# in the core;
   `../../docs/design/lod-standins.md` S4): nothing about trees, palms or plants changes level in one frame. A forest
   square crossing 240 m (`TreeLevels.ForestWholeTo`) cross-fades its trees from whole to plain, its bushes at 24 m,
@@ -177,6 +179,9 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   (`PathVerge`) stops after its first three noises where it is wholly grass or wholly earth; the grass's blades
   (`Grass.shader`) skip a root that cannot reach the shell before reading its verge, and a fragment where no grass grows
   at once. Each gives the same picture: only work whose result was thrown away is skipped.
+- **The grass asks the cheap questions first (brief 561):** standing in grass its eight layers are the dearest thing on an island (the moor's beach, 72 frames), so `Grass.shader`'s `Frag` goes from the tuft's height to the
+  kept ground, the tufts' shares and the floor (`FloorLetsGrass`), and only then looks for blades, each left out by its place before its path is read. A new term goes after what can throw the dot away without it. A dot leaves early
+  (`NothingRound`) only by the very value `clip` was just given, and a share of exactly nothing passes `clip`: ask `> 0.0` (`GrassLeavesEarlyTests`; else black patches). Prove it with `--count grassfoot` and pictures before and after.
 - **The near ground packed off the main thread (T79):** `GroundStep.Make` (on the island maker's worker) packs the near
   ground's vertices as the mesh holds them (position, normal, colour and the made island's look, one interleaved
   buffer, `GroundStep.Packed`, `PackedLooks`) and its bounds, so `GroundStep.Raise` on the main thread is one copy into
@@ -759,11 +764,12 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   `node tools/views/sky.mjs <folder> tools/views/near/sand-views.txt` (the home beach and the forest cove, at 11:00 and the low sun
   of 7:20).
 - **The beach's own look (`-beach`, on since D66).** `Land/Shaders/BeachSand.hlsl`, called once by `Land.shader`'s Frag inside
-  `_BeachLook.x > 0` (its strength, `Sea/BeachLook`, set by `Sea`), up to 6 m over the still sea and on the bed; no texture read of its own.
-  Dry sand dimpled and wind-rippled; the sand under the last high water firm, darker toward the sea, crossed by thin broken lines each wave
-  left (`BeachMarks`, in place of the wash lines); a broken scatter of weed, sticks, shells and husks (each piece its own, no mat, #1700) at `LandLook`'s high water and an older one 0.42 m
-  above (`BeachWrack`; the plants' own weed pieces are then left out, `PlantsStep`); crab holes with their balls (`BeachCrabs`); still
-  pools on a gentle beach (`pool` in `BeachAt`); the wet film mirroring the horizon's haze by bearing (`BeachMirror`). Under the water:
+  `_BeachLook.x > 0` (its strength, `Sea/BeachLook`, set by `Sea`), up to 6 m over the still sea and on the bed. Its shapes are read from one picture of six squares (`_LandingSand`, `Look/LandingSand`, drawn once on workers and
+  handed over by `LandingSandShown` from `GroundLookStep.EveryFrame`, 635), most of them twice, at unlike scales or turned the way the water runs (`BeachWaysAt`, `BeachRun`), never by sums of waves: those made even stripes.
+  Dry sand dented, with no ripples; the sand under the last high water firm, darker toward the sea, crossed by thin broken lines each wave
+  left (`BeachMarks`, in place of the wash lines); a broken scatter of weed, sticks, shells and husks (each piece its own, how soon it shows in the picture's fourth channel; farther off the same read larger) at `LandLook`'s high water and an older one 0.42 m
+  above (`BeachStrand`; the plants' own weed pieces are then left out, `PlantsStep`); crab holes with their pellets and a gull's prints; ripples in patches where the beach is gentle, small
+  gullies where it is steeper; shingle in place of it all where the sand's colour has no alpha (`Biome.stonyBeach`, `BeachShingle`); the wet film mirroring the horizon's haze by bearing (`BeachMirror`). Under the water:
   ripples, sea grass, coral heads with their shadow, the reef's colour broken into heads and sand (`BeachUnder`), and the sun's nets of light (one tile over and over, so with the eye over 6 to 18 m they give way to soft uneven light of the same mean, 457)
   (`BeachNets`, on the effects' clock). Prints: hollows in the soft sand darker, `Footprint.shader`'s lit on their far wall. The sand's colour is
   the island's rock's (`Look/BeachSands`: coral, one low island in five pink, gold, lava; a generated island's leans to its cliffs), set
@@ -1267,6 +1273,12 @@ six old huts (`HutPlan.Of`). Its pictures and moves: `docs/design/studies/home-v
 
 How a game begins (the start, the starting wind, the gust, the skip points,
 washing up): `../Assets/Boat/Scripts/Land/CLAUDE.md`.
+
+## Hills shaped by thousands of years of water (#1770, `-old-land`, off)
+
+- An island's hills, great ones too, are worn once by the long ages (`LandPlan/Erosion`), its shore cut into bays and headlands first, before anything is laid on them; what is laid, the near shape and the far one all follow. How, and the numbers to turn: `Assets/Boat/Scripts/IslandMaker/CLAUDE.md`, "Old land".
+- Two players must both have it or neither (`SameWorld`); an old save's islands are other islands under it.
+- Pictures of ten kinds, the counts and what is weak: `docs/research/looks/old-land/README.md`; joined with its rivers (give `-river-to-follow` too), `third/README.md` beside it.
 
 ## Trails that lead to a view (D35, D36, `-trails-to-views`, on since D66)
 

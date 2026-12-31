@@ -1,0 +1,10 @@
+{
+ "brief": 576,
+ "branch": "feature/the-last-boat",
+ "ready": true,
+ "page": { "name": "play", "slug": null, "url": null, "file": "docs/work/reviews/the-last-boat/play.html", "make": "node tools/last-boat-page/make.mjs", "says": "carry or drag two lamps on a dark shore until the old man's boat comes in through the reef" },
+ "look": ["docs/work/reviews/the-last-boat/3-coming-in.jpg", "docs/work/reviews/the-last-boat/2-the-line.jpg", "docs/work/reviews/the-last-boat/1-the-lost-light.jpg"],
+ "wrong": ["nobody has seen it in Unity: whether his light and the gap can be read from the beach on a night with no moon", "palms do not hide a lamp from him", "nothing begins when a friend is at home and the host is far off", "after a night that waited the sun, and the weather with it, is up to about seven hours behind", "no paddling move: he digs with a stick"],
+ "next": ["the PC plays it once with -last-boat -people -talk, two players, on the second evening", "the same with -leading-marks", "two friends play it, told nothing"],
+ "ask": "Zer never says what is wanted, she only shows it with her lantern. Should she say it in words too, for a crew that has not understood after some minutes, or is it better found or not found?"
+}

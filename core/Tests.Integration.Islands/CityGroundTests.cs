@@ -59,7 +59,7 @@ public sealed class CityGroundTests
         Assert.That(read.hollow.Count, Is.LessThanOrEqualTo(read.asked * HollowMost), read.Said());
     }
 
-    static readonly object[] Paved = { new object[] { "chalk", 1, 2 }, new object[] { "cone", 1, 2 }, new object[] { "cliff", 1, 0 }, new object[] { "bone", 26, 1 }, new object[] { "grid", 8, 0 }, new object[] { "caps", 12, 1 } };
+    static readonly object[] Paved = { new object[] { "chalk", 1, 2 }, new object[] { "cone", 1, 3 }, new object[] { "cliff", 1, 0 }, new object[] { "bone", 26, 0 }, new object[] { "grid", 8, 0 }, new object[] { "caps", 12, 1 } };
 
     [TestCaseSource(nameof(Paved))]
     public void AStreetGoesLevelOverItsStream(string kind, int world, int bridges)
@@ -75,7 +75,7 @@ public sealed class CityGroundTests
         Assert.That(read.sags, Is.Empty, read.Said());
     }
 
-    [TestCase("chalk", 1, 2), TestCase("cone", 1, 2), TestCase("bone", 26, 1)]
+    [TestCase("chalk", 1, 2), TestCase("cone", 1, 3), TestCase("caps", 12, 1)]
     public void ABridgeMeetsTheGroundAsItIsDrawn(string kind, int world, int bridges)
     {
         var s = new LandFirstStands(kind, world);
@@ -103,8 +103,30 @@ public sealed class CityGroundTests
         var read = new YardStream(s.plan, s.shape);
         TestContext.Out.WriteLine(read.Said());
         Assert.That(read.underTheYard, Is.Zero, read.Said());
-        if (kind is "chalk" or "cliff" or "bone" or "caps") Assert.That(read.comes, "a stream comes by the yard");
+        if (kind is "chalk" or "cliff") Assert.That(read.comes, "a stream comes by the yard");
         if (read.comes) Assert.That(read.reaches, read.Said());
+    }
+
+    [Test]
+    public void TheGravelsLineGoesRoundTheShipYardWithItsStream([Values("chalk", "cliff", "bone", "caps")] string kind)
+    {
+        var s = new LandFirstStands(kind, kind is "bone" ? 26 : kind is "caps" ? 12 : 1);
+        var yard = new SquareOblong(s.plan.shipyard.at, s.plan.shipyard.front, s.plan.shipyard.width, s.plan.shipyard.depth);
+        StreamRuns before = s.shape.worn.streams.runs, after = s.shape.Runs;
+        int moved = 0, wet = 0, under = 0, dryBefore = 0;
+        for (int k = 0; k < after.Many; k++)
+        {
+            Vector2 old = new(before.x[k], before.z[k]), at = new(after.x[k], after.z[k]);
+            if (yard.Off(at) < -0.5f && s.shape.worn.Height(at) > 0.05f) under++;
+            if ((old - at).sqrMagnitude < 0.01f) continue;
+            moved++;
+            if (!s.shape.worn.Wet(old) && s.shape.worn.Height(old) > 0.05f) dryBefore++;
+            if (s.shape.worn.Wet(at) || s.shape.worn.Height(at) < 0.05f) wet++;
+        }
+        TestContext.Out.WriteLine($"{kind}: {moved} stations of a stream moved, {dryBefore} of them lay on dry ground, {wet} lie on the water now");
+        Assert.That(under, Is.Zero);
+        Assert.That(wet, Is.GreaterThanOrEqualTo(moved * 0.85f));
+        if (kind is "cliff") Assert.That(moved, Is.GreaterThan(10));
     }
 
     [TestCaseSource(nameof(Nine))]

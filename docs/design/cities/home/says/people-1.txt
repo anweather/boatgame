@@ -42,6 +42,9 @@ once: Ask me to look up when {Kas} climbs. No, do not.
 ?fish: one fish, and no story with it
 ?torch: a torch to weed by
 paid: That grew on taro, all of it mine. Go and eat.
+first-mast: There is a mast standing in the sand where the dock begins. Take it, nobody planted it.
+first-sea: Sit down out there, all of you, and the water goes by faster. So I am told.
+first-night: Nothing grows quicker for being watched. Lie down by the fire, and it is morning.
 
 == 1 Kas
 @who: The breadfruit grower: long, quick, always up something. He wears the hat.
@@ -89,6 +92,9 @@ once: Up there is the only place I am quiet. Do not tell them.
 ?flax: one bundle of flax, the hat has lost its strap
 ?torch: a torch, something moved up there
 paid: Out of my own purse. I did not drop one.
+first-mast: I saw yours go, from the top! There is a new mast in the sand, where the dock begins.
+first-sea: Far, is it? Sit down, all of you, and the far comes to you.
+first-night: From the top at night I see nothing at all. Lie down by the fire, and it is morning.
 
 == 2 Ratasen
 @who: The cook, and grandmother to the growers' two. Smoke and salt and the last word.
@@ -134,6 +140,9 @@ evening +quiet since: Nobody came hungry. What now?
 ?fish*2: two fish, the pot is mostly water
 ?coconut*2: two coconuts {Zer} has not touched
 paid: My own coins, and a bowl. The bowl is not a question.
+first-mast: No mast, and thin. One stands in the sand where the dock begins, so take it, then eat.
+first-sea: Sit down on that raft, all of you, and the sea goes by. It is the same with soup.
+first-night: Not at night, and not hungry. Lie down by my fire, and it is morning.
 
 == 3 Pogok
 @who: Ten, the eldest of the children, and in charge of them, the swing and, in time, everything.
@@ -260,6 +269,9 @@ paid: That is the edge done, nearly. Here.
 +parcel: From my sister? She ties a thing as if it might leave.
 +parcel-wet: Salt, and now salt water. It will dry, and she never needs to know.
 +parcel-lost: Then the sea has it, and it has not got you. I can make another.
+first-mast: No sail, and I am not looking. A mast with one stands in the sand where the dock begins.
+first-sea: It is a long seam, that water. Sit down to it, all of you, and it runs through your hands.
+first-night: Nobody sews in the dark, or sails. Lie down by the fire, and it is morning.
 
 == 6 Riramu
 @who: Nek's mother, and Vaea's over the water. She plaits mats, and says kind things with an edge on them.
@@ -306,6 +318,9 @@ evening +quiet since: Nobody needs anything. How restful, dear.
 ?coconut: one coconut, a young one, like me
 ?flax: one bundle of flax, if your arms are not too tired
 paid: Mine, and counted. You were almost quick.
+first-mast: No mast, how tidy. They keep a new one in the sand where the dock begins.
+first-sea: You stand the whole way, how strong. We sit down, all of us, and are there sooner.
+first-night: Out at night, how brave. We lie down by the fire, and then it is morning.
 
 == 7 Famer
 @who: The old net-mender, alone in the hut with nets all round the wall. He tells the stories.
@@ -358,6 +373,9 @@ paid: Take it. The whale would have got the same.
 +parcel: That is his knot. Forty years, and he still ties it backward.
 +parcel-wet: Wet, is it? So was everything I ever had that was any good.
 +parcel-lost: The sea took one of mine once, this big. Sit, I will tell you how it got away.
+first-mast: It had mine too, and it was this big. A new mast is in the sand where the dock begins.
+first-sea: I stood the whole way once, and it took a year. Sit down, all of you, and it is short.
+first-night: I sailed at night once, and never found it. Lie down by the fire until it is morning.
 
 == 8 Moralik
 @who: The canoe fisher: Sano's husband, father of three, the loudest morning in the village.
@@ -401,6 +419,9 @@ once: When you are out, I say it will stay fine. I say it a lot.
 ?coconut*2: two coconuts, shouting is dry work
 ?flax: one bundle of flax, the line broke on one this big
 paid: There! And {Sano} need not hear how much.
+first-mast: Ha, it got you too! There is a new mast in the sand, right where the dock begins.
+first-sea: Sit down, the whole crew! Standing never made a sea any shorter.
+first-night: In the dark, not even me! Lie down by the fire, it is morning before you know.
 
 == 9 Sano
 @who: She dries and mends the nets, and has three children and Moralik.
@@ -448,3 +469,6 @@ once: He is a good man, and the weather is not his fault. I have never told him.
 ?flax*2: two bundles of flax, he tore it again
 ?torch: a torch, I count them in at dusk
 paid: I counted it twice. It is right.
+first-mast: I count your arms, and no mast. There is one in the sand where the dock begins.
+first-sea: Sit down out there, every one of you, and stay so. It goes quicker, and nobody falls in.
+first-night: Nobody goes out in the dark, I count them. Lie down by the fire, and it is morning.

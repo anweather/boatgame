@@ -32,6 +32,9 @@ export function compiled(t, passes = cityPasses) {
   return reflects;
 }
 
+const numberIn = (file, name) => Number(readFileSync(join(boat, 'Scripts', file), 'utf8').match(new RegExp(`${name} = ([0-9.]+)f`))[1]);
+export const gamesSun = (weighs = numberIn('City/Game/Hollow/HollowLaying.cs', 'SunWeighs')) => [1, 0.897, 0.735].map((c) => c * weighs * numberIn('Sky/Editor/SkyPart.cs', 'sun.intensity'));
+
 const ShadowSide = 3072, ShadowReach = 26;
 
 export const floats = (file) => { const b = readFileSync(file); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); };
@@ -130,7 +133,7 @@ export function draw(file, folder, lines, [width, height], given, black, low = f
       flat(`folk${v.name}`, `${v.name}-folk.f32`);
       if (v.town.some((d) => d.paint === 'chair')) flat(`chair${v.name}`, `${v.name}-chair.f32`);
       seq.lines.push(`mesh rock${v.name} ${v.name}-rock.bin ${v.name}-rock-tris.bin 3,4,4,4,4,4,4`, `mesh town${v.name} ${v.name}-town.bin ${v.name}-town-tris.bin 3,3,2,4,4,4,4`);
-      const seen = seenFrom({ eye: v.eye, at: v.at, fov: v.fov, width: W, height: H, near: 0.1 }), { forward, right, up } = basis(v.eye, v.at), sun = [3.4, 3.05, 2.5];
+      const seen = seenFrom({ eye: v.eye, at: v.at, fov: v.fov, width: W, height: H, near: 0.1 }), { forward, right, up } = basis(v.eye, v.at), sun = gamesSun();
       const g = {
         unity_MatrixVP: seen.clip, unity_MatrixV: [0, 1, 2].flatMap((c) => [right[c], up[c], -forward[c], 0]).concat([0, 0, 0, 1]), _WorldSpaceCameraPos: v.eye, _ScreenParams: [W, H, 1 + 1 / W, 1 + 1 / H],
         _BenchSunWay: [...v.toSun, 0], _BenchSunLight: [...sun, 1], _BenchHarmonics: [0.55, 0.75, 1, 0, ...Array(32).fill(0)], _BenchSkyMean: [0.55, 0.75, 1, 0], _BenchShadowTo: [0, 0, 0, 0], _Air: [1 / 5000, 0, 0, 0], _FarHaze: Array(1024).fill(0.6), unity_FogColor: [0.6, 0.7, 0.8, 1], _WorldShape: [0, 0, 1, 0],

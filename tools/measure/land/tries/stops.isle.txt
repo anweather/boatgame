@@ -1,0 +1,32 @@
+hour 9
+isle valley -8662 8962 122 12 -100
+see valley-meadow 122 12 -100 112 6 -45 60 10
+foot
+wait 4
+say walks valley
+go 116 -45
+go 112 -12
+go 118 18
+go 120 48
+go 134 98
+go 132 124
+wander 60 5
+go 134 98
+go 120 48
+go 112 -12
+go 122 -100
+wander 60 7
+say rests
+isle castle-town -12000 12000 192 80 6
+see castle-street 192 35.2 6 93.6 40.4 23.3 60 12
+foot
+wait 4
+say walks castle
+go 170 6
+go 150 6
+go 130 6
+wander 90 11
+go 170 6
+go 192 6
+wander 90 13
+say rests

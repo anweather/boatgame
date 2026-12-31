@@ -1,0 +1,19 @@
+{
+ "brief": 599,
+ "branch": "feature/somebody-comes-along-second",
+ "ready": true,
+ "page": null,
+ "look": ["2-two-hands-two-arms.jpg", "3-swung-round.jpg", "4-held-by-the-arms.jpg"],
+ "wrong": [
+  "never seen in Unity, and not by two machines",
+  "where the weaver steps ashore is tested on one even beach only, not on cliffs or among mangroves",
+  "the ship is tested as sums and not pictured",
+  "a player who hauls somebody in stands and holds a hand out; nothing bends them down to the water",
+  "the weaver's return home is plain, and so is the child's"
+ ],
+ "next": [
+  "the PC plays the new row in docs/work/in-play-list.md, two players",
+  "somebody for the board's trips for flax and resin, which stay empty"
+ ],
+ "ask": "When you sail off and forget the weaver on a shore, should they be home again after a while, as now, or wait there until you fetch them?"
+}

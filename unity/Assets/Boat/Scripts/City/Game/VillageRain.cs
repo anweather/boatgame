@@ -142,6 +142,7 @@ public sealed class VillageRain : VillageLaying
         var task = village.RainTasks.Find(x => x.who == p.index);
         var now = p.StayAt(sees);
         if (day.Exists(x => x.rides && x.to > s.drops - 5f && x.from < s.to + 20f)) return;
+        if (village.KeepsTheClock(p.index) && (OverTheWater(day, sees) || day.Exists(x => x.rides && x.from > sees && x.from < s.to + 2f + Lingers + LooksFor + NeedsToTheRaft(village.DoorOf(p.index), x)))) return;
         if (now == null && !day.Exists(x => x.from > sees && x.from < s.to + 2f) && (task == null || !village.Awake(p.index, sees))) return;
         bool dry = now is { Walks: false } && (now.post.roofed || Under(now.post.at));
         if (dry && task == null && now.to > s.to + 4f) return;
@@ -161,10 +162,10 @@ public sealed class VillageRain : VillageLaying
         var r = new Running { who = p, door = village.DoorOf(p.index), t = sees, indoors = now == null };
         r.at = stood;
         float home = now == null ? 0f : Metres(village.Line(r.at, r.door)), runs = home / PaceOf(p, "walking");
-        bool far = sees + LooksFor + 8f + runs > s.from + Within && !(Nearest(r.at, sees, s.to, p.index) is { } near && (near.at - r.at).magnitude < 60f);
+        bool far = sees + LooksFor + 8f + runs > s.from + Within && !(Nearest(r.at, sees, s.to) is { } near && (near.at - r.at).magnitude < 60f);
         float over = s.to + 2f + Lingers * U(p.index, spell, 4);
         if (now != null && !dry && !far) Looks(r, now, spell, odd);
-        if (odd) Splashes(r, now, s, spell);
+        if (odd) Splashes(r, s, spell);
         else
         {
             var does = task != null ? Does(r, task, s) : null;
@@ -217,7 +218,7 @@ public sealed class VillageRain : VillageLaying
         Wait(r, stands, r.t + lasts);
     }
 
-    void Splashes(Running r, LiveStay now, VillageSky.Spell s, int spell)
+    void Splashes(Running r, VillageSky.Spell s, int spell)
     {
         var at = r.at;
         for (int k = 0; k < 24 && (Under(new Vector3(at.x, village.High(at), at.y)) || ground != null && ground.Clear(at) < 0.45f); k++) at = r.at + new Vector2(Mathf.Sin(k * 2.4f), Mathf.Cos(k * 2.4f)) * (1.2f + 0.35f * k);
@@ -231,7 +232,7 @@ public sealed class VillageRain : VillageLaying
     {
         var line = village.Line(r.at, task.at);
         float pace = PaceOf(r.who, "walking"), comes = r.t + Metres(line) / pace, ends = comes + task.seconds;
-        var under = Nearest(task.at, ends, s.to, r.who.index);
+        var under = Nearest(task.at, ends, s.to);
         float home = Metres(village.Line(task.at, r.door)), away = under == null ? home : Mathf.Min(home, Metres(village.Line(task.at, under.at)));
         if (ends + away / PaceOf(r.who, task.carries) > s.from + Within) return null;
         Go(r, task.at, pace, "walking");
@@ -244,7 +245,7 @@ public sealed class VillageRain : VillageLaying
         return did;
     }
 
-    Spot Nearest(Vector2 from, float comes, float to, int who)
+    Spot Nearest(Vector2 from, float comes, float to)
     {
         Spot best = null;
         float least = float.MaxValue;
@@ -274,7 +275,7 @@ public sealed class VillageRain : VillageLaying
         float pace = PaceOf(r.who, carries);
         var door = village.Line(r.at, r.door);
         float home = Metres(door);
-        var spot = Nearest(r.at, r.t, over, r.who.index);
+        var spot = Nearest(r.at, r.t, over);
         if (spot == null || home < Doubles * (spot.at - r.at).magnitude || carries != "walking" && home < 34f)
         {
             Home(r, pace, carries);

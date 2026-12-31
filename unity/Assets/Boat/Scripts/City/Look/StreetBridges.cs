@@ -6,7 +6,7 @@ public static class StreetBridges
 {
     public const string Name = "slab bridge";
     public const float Thick = 0.32f, Ledge = 0.28f, Under = 0.03f, PierFrom = 0.45f, PierLong = 0.7f, PierIn = 0.25f, Sunk = 0.35f, Joint = 0.03f, Bears = 0.15f;
-    public const float Every = 0.3f, Bends = 0.05f, ShortestSlab = 1.2f, SillFrom = 0.1f, SillSlope = 0.3f, SillLongest = 3.6f, SillFoot = 0.02f;
+    public const float Every = 0.3f, Bends = 0.05f, ShortestSlab = 1.2f, SillFrom = 0.1f, SillSlope = 0.3f, SillLongest = 3.6f, SillFoot = 0.02f, CapLeast = 0.1f, CapUnder = 0.012f;
 
     public static bool Is(CityPlan plan, CityStreet s) => plan.wornEdges && s.kind == CityStreetKind.Bridge && s.way.points.Count > 1;
 
@@ -65,7 +65,9 @@ public static class StreetBridges
                 var (first, last) = Slabs(pts[k - 1], pts[k]);
                 if (!over[k - 1]) Sill(first, -Flat(pts[k] - pts[k - 1]).normalized);
                 if (!over[k + 1]) Sill(last, Flat(pts[k] - pts[k - 1]).normalized);
-                if (k < pts.Count - 1) Pier(last, Flat(pts[k] - pts[k - 1]));
+                if (k == pts.Count - 1) continue;
+                Pier(last, Flat(pts[k] - pts[k - 1]));
+                if (over[k + 1]) Cap(last, Flat(pts[k] - pts[k - 1]).normalized, Flat(pts[k + 1] - pts[k]).normalized);
             }
             made.Shut("a bridge of slabs: walked over");
             blocks.kits.Add(new CityBlocks.Laid(made, from, Turned, false));
@@ -141,6 +143,15 @@ public static class StreetBridges
             made.Add(SolidShape.Box, slab, mid, size - Vector3.forward * Joint, turn);
             solid.Add((mid, size, turn));
             underfoot.Add(Flat(a), Flat(b), way.halfWidth, a.y, b.y);
+        }
+
+        void Cap(Vector3 at, Vector2 came, Vector2 goes)
+        {
+            float far = Mathf.Tan(Mathf.Acos(Mathf.Clamp(Vector2.Dot(came, goes), 0f, 1f)) * 0.5f) * broad * 0.5f;
+            if (far < CapLeast) return;
+            var along = (came + goes).normalized * far;
+            var on = at + Vector3.down * CapUnder;
+            Slab(on - new Vector3(along.x, 0f, along.y), on + new Vector3(along.x, 0f, along.y));
         }
 
         void Pier(Vector3 at, Vector2 along)

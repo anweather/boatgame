@@ -12,6 +12,7 @@ public class LiveVillage
     public IReadOnlyList<bool> hats;
     public VillageDay weather;
     public int day;
+    public ShelfAtHome.Place? wallAt;
 
     public const int HomeNumber = 0, NearNumber = 1, NewHomeNumber = 2;
 

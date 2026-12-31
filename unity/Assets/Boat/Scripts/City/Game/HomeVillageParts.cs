@@ -147,7 +147,7 @@ public sealed class HomeVillageParts
         return said.ToString();
     }
 
-    public static (Vector3 at, Quaternion turn) Stood(HomeVillagePlan plan, HomeBoatNow now, float lng)
+    public static (Vector3 at, Quaternion turn) Stood(HomeVillagePlan plan, HomeBoatNow now)
     {
         var p = plan.site.At(now.at.x, now.at.y);
         return (new Vector3(p.x, Mathf.Max(-0.2f, plan.Ground(p)), p.y), Quaternion.Euler(0f, now.turn + plan.site.Facing, 0f));

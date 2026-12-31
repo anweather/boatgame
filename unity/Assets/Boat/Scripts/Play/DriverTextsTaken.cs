@@ -15,6 +15,7 @@ public sealed class DriverTextsTaken
     readonly Dictionary<string, DriverText> taken = new();
     readonly Dictionary<IntPtr, DriverText> byLibrary = new();
     readonly HashSet<string> met = new(), unlisted = new();
+    readonly List<string> unlistedNames = new();
     readonly DriverTexts all = new();
     HashSet<string> listed;
     MetalCalls.Made library, function, standsLibrary, standsFunction;
@@ -76,17 +77,26 @@ public sealed class DriverTextsTaken
         string key = KeyOf(text);
         lock (gate)
         {
-            if (!Takes) Counts(key, took);
+            if (!Takes) Counts(key, text, took);
             else if (Settles(settings)) Keeps(made, key, text);
         }
         return made;
     }
 
-    void Counts(string key, double took)
+    void Counts(string key, byte[] text, double took)
     {
         met.Add(key);
         if (listed.Contains(key) || !unlisted.Add(key)) return;
         unlistedMs += took;
+        unlistedNames.Add($"{took.ToString("0", System.Globalization.CultureInfo.InvariantCulture)} ms, {NameOf(System.Text.Encoding.UTF8.GetString(text))}");
+    }
+
+    static string NameOf(string text)
+    {
+        var names = new List<string>();
+        foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(text, @"\b_[A-Z]\w+"))
+            if (names.Count < 14 && !names.Contains(m.Value)) names.Add(m.Value);
+        return $"{(text.Contains("\nvertex ") ? "vertex" : "fragment")}, {text.Length} letters: {string.Join(" ", names)}";
     }
 
     bool Settles(IntPtr settings)
@@ -139,6 +149,10 @@ public sealed class DriverTextsTaken
 
     void SayUnlisted()
     {
-        lock (gate) Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "TEXTS UNLISTED {0} of {1} met, {2:0} ms", unlisted.Count, met.Count, unlistedMs));
+        lock (gate)
+        {
+            Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "TEXTS UNLISTED {0} of {1} met, {2:0} ms", unlisted.Count, met.Count, unlistedMs));
+            foreach (string name in unlistedNames) Debug.Log("TEXT UNLISTED " + name);
+        }
     }
 }

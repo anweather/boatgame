@@ -138,7 +138,15 @@ public static class WordsLaid
         return Come(beats, word, since) * (1f - PersonTurns.Soft((since - Mathf.Max(to, from + 0.22f)) / 0.2f));
     }
 
-    public static float Lasts(string words, float seconds) => seconds + words.Split(' ', System.StringSplitOptions.RemoveEmptyEntries).Length * AWord + AndASecond;
+    public static float Lasts(string words, float seconds) => seconds + Words(words) * AWord + AndASecond;
+
+    static int Words(string words)
+    {
+        int n = 0;
+        for (int i = 0; i < words.Length; i++)
+            if (words[i] != ' ' && (i == 0 || words[i - 1] == ' ')) n++;
+        return n;
+    }
 
     public static float CapitalAt(float metres, float tall, int size)
     {

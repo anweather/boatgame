@@ -7,6 +7,7 @@ public sealed class StreetSteps
     public const string Name = "street steps";
     public const float Riser = 0.16f, TallestRiser = 0.24f, LeastTread = 0.2f, Stretch = 3f, Shortest = 1.2f, Thick = 0.34f, Over = 0.04f, SlabWide = 1.3f, Inside = 0.06f, Under = 0.02f, Solid = 0.5f, Hangs = 0.12f, RampMost = 14f, RampTurns = 0.9995f, RampLaps = 0.15f;
     public const int SeedFrom = 492;
+    const float QuayAge = 0.5f;
 
     public int steps, flights;
     bool worn;
@@ -16,6 +17,7 @@ public sealed class StreetSteps
     public const float FootTread = 0.32f, FootRise = 0.2f, FootLooks = 0.3f, FootMost = 2f, LandingEvery = 1.5f, Landing = 1.1f, LandingRise = 0.95f, WideOnEarth = 0.66f, WideLeast = 2.2f, RailHigh = 0.85f, PostThick = 0.13f, PostEvery = 2.6f;
     public float metres, steepest;
     public readonly List<(Vector3 centre, Vector3 size, Quaternion turn)> ramps = new();
+    readonly List<(Vector3 low, Vector3 high, float half)> walked = new();
 
     public static StreetSteps Lay(CityPlan plan, CityBlocks blocks, System.Func<Vector2, float> stands = null)
     {
@@ -30,7 +32,34 @@ public sealed class StreetSteps
         if (laid.worn) looks = looks.OnEarth();
         foreach (var s in plan.streets)
             if (s.level && s.way.points.Count > 1 && s.kind != CityStreetKind.Bridge && s.kind != CityStreetKind.Walkway) laid.Along(s, blocks, city?.id, looks, upkeep);
+        if (laid.stands != null && (plan.wornEdges || plan.boarded)) laid.OffTheQuay(blocks, city?.id, looks);
         return laid;
+    }
+
+    void OffTheQuay(CityBlocks blocks, string kit, EarthworkLooks looks)
+    {
+        var (from, to) = CityPaving.QuayLine(plan);
+        var bare = stands;
+        if (plan.boarded) stands = p => Mathf.Max(bare(p), BoardsAt(p));
+        var up = (to - from).normalized;
+        float top = CityPaving.QuayDeck(0f);
+        Vector2 at = from, side = new(up.y, -up.x);
+        while ((to - at).magnitude > CityPaving.QuayWide && stands(at - up * FootLooks) > top) at += up * FootLooks;
+        Foot(blocks, kit, looks, new EarthworkWear(QuayAge, 1f), at, up, side, CityPaving.QuayWide, top, SeedFrom);
+        stands = bare;
+    }
+
+    float BoardsAt(Vector2 p)
+    {
+        float most = float.NegativeInfinity;
+        foreach (var s in plan.streets)
+            if (s.way.points.Count > 1 && s.way.Nearest(p, out float y) <= s.way.halfWidth) most = Mathf.Max(most, y);
+        return most;
+    }
+
+    public void Underfoot(CityUnderfoot under)
+    {
+        foreach (var (low, high, half) in walked) under.Add(new Vector2(low.x, low.z), new Vector2(high.x, high.z), half, low.y, high.y);
     }
 
     public void Ramps(CityPlan plan, System.Func<Vector2, float> ground)
@@ -134,6 +163,8 @@ public sealed class StreetSteps
             blocks.kits.Add(new CityBlocks.Laid(Made(kit, looks, wide, rise, treads, wear, seed, onEarth), new Vector3(corner.x, line[k - 1].y + (worn && !CityFloors.Flagged(plan, s) ? -StreetBeds.DrawnUnder - Over : CityPaving.Above - Over * 0.75f), corner.y), CityBlocks.Facing(-up), false));
             blocks.held[blocks.kits.Count - 1] = Underfoot(wide, rise, treads);
             steps += count;
+            float over = worn && !CityFloors.Flagged(plan, s) ? 0f : CityPaving.Above;
+            walked.Add((line[k - 1] + Vector3.up * over, line[k] + Vector3.up * over, wide * 0.5f));
             if (k == 1 && stands != null) Foot(blocks, kit, looks, wear, a, up, side, wide, line[0].y + (worn && !CityFloors.Flagged(plan, s) ? -StreetBeds.DrawnUnder - Over : CityPaving.Above) + rise / count + Over, seed);
         }
     }
@@ -157,6 +188,8 @@ public sealed class StreetSteps
         blocks.kits.Add(new CityBlocks.Laid(Made(kit, looks, wide, count * each, Even(run, count), wear, seed + 7, false), new Vector3(from.x, top - (count + 1) * each - Over, from.y), CityBlocks.Facing(-up), false));
         blocks.held[blocks.kits.Count - 1] = Underfoot(wide, count * each, Even(run, count));
         footSteps += count;
+        Vector2 low = at - up * run;
+        walked.Add((new Vector3(low.x, top - drop, low.y), new Vector3(at.x, top - each, at.y), wide * 0.5f));
     }
 
     static float[] Even(float run, int count)

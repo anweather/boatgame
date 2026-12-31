@@ -18,7 +18,7 @@ public sealed partial class IslandPlanting
     {
         foreach (var s in Stands(planted, stood))
         {
-            pieces.Add(new PlantedPiece { kind = s.kind, shape = s.shape, hedge = s.Hedge, at = new Vector3(s.at.x, Height(s.at) - s.sunk, s.at.y), size = s.size, high = s.high, turn = s.turn, stem = s.stem, up = Vector3.up });
+            pieces.Add(new PlantedPiece { kind = s.kind, shape = s.shape, hedge = s.Hedge, at = new Vector3(s.at.x, (s.footed ? s.foot : Height(s.at)) - s.sunk, s.at.y), size = s.size, high = s.high, turn = s.turn, stem = s.stem, up = Vector3.up });
             if (s.stem <= 0f) continue;
             Take(s.at, s.stem + Mathf.Min(s.crown * 0.4f, 3f));
             if (s.crown > 0f) shade.Add(new PalmPlan.Standing { foot = s.at, crown = s.at, footReach = s.stem * 2f, crownReach = s.crown });

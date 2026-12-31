@@ -2,5 +2,6 @@
 # --slow --accept is the curator's. A circle, a hard method, a copy, a shader number and what the history or GitHub's issues decide are said, not held.
 jobs 23
 garbage 0
+litter 1618
 lookups 1
 silent 0

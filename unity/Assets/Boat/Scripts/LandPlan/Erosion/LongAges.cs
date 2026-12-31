@@ -1,7 +1,7 @@
 using System;
 
 // An island worn by thousands of years of water (#1770): the rule of WaterCuts on a grid, solved from the sea upward (Braun and Willett 2013), so a step may be a thousand years long and a small nudge stays small. The ground is worn coarse first, then at half the cell, then at half again, what was worn laid each time under the island's own finer ground. The cells stand a little aside of their grid, or valleys would run along its lines. Whole numbers only (WaterCuts).
-public sealed class LongAges
+public sealed partial class LongAges
 {
     public const int Aside = 90, Links = 8;
     static readonly int[] StepX = { 1, 0, -1, 0, 1, -1, -1, 1 }, StepY = { 0, 1, 0, -1, 1, 1, -1, -1 };
@@ -51,6 +51,7 @@ public sealed class LongAges
             if (start[c] > 0) ground[c] = Math.Max(ground[c], Math.Min(start[c], AgesAsked.LeastLand));
             soil[c] = Between(soiled, had, c);
         }
+        if (asked.dirtStays) Finer(l, had);
         Lay(l);
         int steps = asked.StepsOf(l), years = asked.YearsOf(l);
         for (int s = 0; s < steps; s++) Step(years / steps);
@@ -111,8 +112,14 @@ public sealed class LongAges
         Drained();
         Gathered();
         Hardness();
+        if (asked.dirtStays)
+        {
+            Carried(years);
+            return;
+        }
         CutDown(years);
-        LaidDown(years);
+        if (asked.widens > 0) Widened(years);
+        LaidDown();
         Crept(years);
     }
 
@@ -237,7 +244,27 @@ public sealed class LongAges
         }
     }
 
-    void LaidDown(int years)
+    void Widened(int years)
+    {
+        double each = (double)cell * cell, from = Math.Floor(asked.widensFrom * 65536.0 * 256.0 / each);
+        for (int r = 0; r < reach; r++)
+        {
+            int c = order[r];
+            if (flow[c] < 0 || water[c] < from || pooled[c]) continue;
+            double root = Math.Floor(WaterCuts.Root(water[c] * each) / 256.0);
+            for (int k = 0; k < Links; k++)
+            {
+                int o = c + StepY[k] * wide + StepX[k];
+                if (ground[o] <= ground[c] || holds[o] == 0 || water[o] >= water[c]) continue;
+                double now = WaterCuts.Cut(ground[o], ground[c], WaterCuts.Force(Math.Floor(asked.widens * (double)holds[o] / 256.0), years, root, link[c * Links + k]));
+                load[c] += ground[o] - now;
+                soil[o] = (int)Math.Max(0.0, soil[o] - (ground[o] - now));
+                ground[o] = (int)now;
+            }
+        }
+    }
+
+    void LaidDown()
     {
         for (int r = reach - 1; r >= 0; r--)
         {

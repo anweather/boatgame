@@ -1,0 +1,4 @@
+@echo off
+cd /d "%~dp0"
+if not exist "save whole" mkdir "save whole"
+start "" "%~dp0Boat.exe" -land-first -life-first -gravel-streams -river-to-follow -worn-valley -old-land -castle-town -castle-isle -dark-places -city-clothes -leading-marks -between-two -find-the-way -asks-that-send -sea-lion -high-clouds -clear-evening -no-stripes -first-hour -save-folder "%~dp0save whole" -logFile "%~dp0save whole\walk.log"

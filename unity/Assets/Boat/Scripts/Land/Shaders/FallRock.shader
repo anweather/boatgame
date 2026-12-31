@@ -44,7 +44,7 @@ Shader "Boat/Fall Rock"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_fragment _ LOW_HAZE
-            #pragma multi_compile_local _ _BED
+            #pragma multi_compile_local_fragment _ _BED
 
             float _FallsClock, _FallFlow;
 

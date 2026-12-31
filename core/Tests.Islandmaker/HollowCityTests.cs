@@ -317,4 +317,13 @@ public class HollowCityTests
         Assert.IsTrue(seen.From(new Vector3(4f, 8f, 0f)));
         Assert.IsFalse(seen.From(new Vector3(50f, 8f, 0f)));
     }
+
+    [Test]
+    public void TheShaftIsLitByTheSunItWasJudgedUnder()
+    {
+        var text = System.IO.File.ReadAllText(System.IO.Path.Combine(TestContext.CurrentContext.TestDirectory, "../../../../../unity/Assets/Boat/Scripts/Sky/Editor/SkyPart.cs"));
+        var said = System.Text.RegularExpressions.Regex.Match(text, @"sun\.intensity = ([0-9.]+)f");
+        Assert.IsTrue(said.Success, "the scene's sun");
+        Assert.AreEqual(3.4f, float.Parse(said.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture) * HollowLaying.SunWeighs, 0.05f, "the bench and the page lit the hall by a sun of 3.4");
+    }
 }

@@ -43,21 +43,30 @@ public sealed class HomeSea : IAskWorld
             if (World.Distance(all[home].at, p.at) <= reachKm * 1000f) places.Add(p.key, p);
     }
 
-    bool moved;
+    List<AskPlace> before;
 
     public void Widens(IEnumerable<AskPlace> farther)
     {
-        if (moved) return;
         foreach (var p in farther)
-            if (p.key != Home) places[p.key] = p;
+            if (p.key == Home) continue;
+            else if (before == null) places[p.key] = p;
+            else before.Add(p);
     }
 
     public void MovesTo(Vector2 at)
     {
-        moved = true;
+        before ??= new List<AskPlace>(places.Values);
         var home = places[Home];
         places.Clear();
         places.Add(Home, new AskPlace(Home, at, home.goods, home.fish, home.island));
+    }
+
+    public void MovesBack()
+    {
+        if (before == null) return;
+        places.Clear();
+        foreach (var p in before) places[p.key] = p;
+        before = null;
     }
 
     public static HomeSea Of(IEnumerable<AskPlace> handed) => new(handed);

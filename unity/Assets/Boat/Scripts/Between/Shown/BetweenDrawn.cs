@@ -4,9 +4,9 @@ using UnityEngine;
 // The coal and the mast as one sees them (-between-two): a ring of stones with a small fire, the coal glowing in it and in the hand, a hand too hot to take it again glowing red, a bare cone of poles that burns once the coal is in it; the mast, its two crutches, the island's own palms shaking when it knocks them, and the nuts that have come down. Built from the kit's own posts and looks; nothing is written.
 public sealed class BetweenDrawn : MonoBehaviour
 {
-    public const float CoalWide = 0.13f, SoreWide = 0.07f, CoalReach = 4f, CoalBright = 1.4f, BeaconReach = 26f, BeaconBright = 3.5f, FireSize = 0.55f, BeaconSize = 1.8f, ShakesBy = 5f, PostWide = 0.1f, Glowing = 0.3f;
+    public const float CoalWide = 0.13f, SoreWide = 0.07f, CoalReach = 4f, CoalBright = 1.4f, BeaconReach = 26f, BeaconBright = 3.5f, FireSize = 0.55f, BeaconSize = 1.8f, ShakesBy = 5f, PostWide = 0.1f, Glowing = 0.3f, HaloWide = 0.5f, HaloSeen = 60f;
+    static readonly Color Halo = new(1f, 0.5f, 0.16f, 0.7f);
 
-    static readonly int EmissionId = Shader.PropertyToID("_EmissionColor"), BaseId = Shader.PropertyToID("_BaseColor");
     static readonly Color Cold = new(0.07f, 0.06f, 0.055f);
 
     readonly MeshRenderer[] sore = new MeshRenderer[2];
@@ -16,7 +16,7 @@ public sealed class BetweenDrawn : MonoBehaviour
     MeshRenderer ember;
     Transform mastPole, burning;
     Light glow, beaconLight;
-    MaterialPropertyBlock tint;
+    SmallGlow halo;
     Vector3 beacon;
 
     public Vector3 CoalSeen { get; private set; }
@@ -52,7 +52,7 @@ public sealed class BetweenDrawn : MonoBehaviour
 
     public void Lays(BetweenSites s, CoalByHand coal, MastByTwo mast)
     {
-        tint = new MaterialPropertyBlock();
+        halo = new SmallGlow(transform);
         if (coal != null) LaysTheBeach(s);
         if (mast != null) LaysTheGrove(s, mast);
     }
@@ -136,13 +136,6 @@ public sealed class BetweenDrawn : MonoBehaviour
         if (mast != null) ShowsTheMast(now, mast);
     }
 
-    void Glows(MeshRenderer what, Color colour, float bright)
-    {
-        tint.SetColor(BaseId, colour);
-        tint.SetColor(EmissionId, colour * bright);
-        what.SetPropertyBlock(tint);
-    }
-
     void ShowsTheCoal(double now, CoalByHand coal, in HandsOfOne own)
     {
         var x = coal.coal;
@@ -151,7 +144,8 @@ public sealed class BetweenDrawn : MonoBehaviour
         float share = x.Sunk ? 0f : Mathf.Clamp01(x.mark);
         ember.enabled = !coal.Lit;
         ember.transform.position = CoalSeen;
-        Glows(ember, Color.Lerp(Cold, FireHeat.Seen(Glowing), share), 0.2f + 2.4f * share);
+        KitGlows.Give(ember, Color.Lerp(Cold, FireHeat.Seen(Glowing), share), 0.2f + 2.4f * share);
+        halo.Shows(CoalSeen, HaloWide, Halo, coal.Lit ? 0f : share * SmallGlow.InTheHour(), HaloSeen);
         glow.enabled = !coal.Lit && share > 0.05f;
         glow.transform.position = CoalSeen + Vector3.up * 0.15f;
         glow.intensity = CoalBright * share;
@@ -161,7 +155,7 @@ public sealed class BetweenDrawn : MonoBehaviour
             sore[h].enabled = heat > CoalByHand.Sore && !(g.Held && g.who == Shared.Me && g.hand == h);
             if (!sore[h].enabled) continue;
             sore[h].transform.position = own.Palm(h) + coal.Trembles(Shared.Me, h, now);
-            Glows(sore[h], FireHeat.Seen(Glowing * heat), heat);
+            KitGlows.Give(sore[h], FireHeat.Seen(Glowing * heat), heat);
         }
         if (coal.Lit && burning == null) burning = Burns(beacon + Vector3.up * 0.5f, BeaconSize, 1783).transform;
         if (!coal.Lit && burning != null)

@@ -268,4 +268,30 @@ public class FineGroundTests
         }
         Assert.That(laid, Is.EqualTo(g.cells.Count * 16f).Within(0.01f));
     }
+
+    [Test]
+    public void ABanksSquaresArePartedAlongTheBank()
+    {
+        const int n = 9;
+        const float step = 3f, half = (n - 1) * step / 2f;
+        static float Bank(float x, float z) => (x - z) * 0.5f;
+        var heights = new float[n * n];
+        for (int k = 0; k < heights.Length; k++) heights[k] = Bank(-half + k % n * step, -half + k / n * step);
+        float Truth(Vector2 at, out float coral, out float rock)
+        {
+            coral = rock = 0f;
+            return Bank(at.x, at.y);
+        }
+        var g = FineGround.Of(new[] { new FineArea(Vector2.zero, 12f, 12f, 0f, alongBanks: true) }, heights, new Color[n * n], n, step, half, Vector2.zero, Truth);
+        int parted = 0;
+        for (int t = 0; t < g.tris.Length; t += 3)
+        {
+            var corners = new[] { g.verts[g.tris[t]], g.verts[g.tris[t + 1]], g.verts[g.tris[t + 2]] };
+            if (!System.Array.TrueForAll(corners, c => Mathf.Abs(c.x) < 5.9f && Mathf.Abs(c.z) < 5.9f)) continue;
+            float least = Mathf.Min(Mathf.Abs(corners[0].y - corners[1].y), Mathf.Min(Mathf.Abs(corners[1].y - corners[2].y), Mathf.Abs(corners[2].y - corners[0].y)));
+            Assert.That(least, Is.LessThan(0.001f), "a side of every triangle runs level along the bank");
+            parted++;
+        }
+        Assert.That(parted, Is.GreaterThan(50));
+    }
 }

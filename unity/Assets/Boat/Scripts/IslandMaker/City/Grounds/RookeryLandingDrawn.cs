@@ -8,7 +8,7 @@ public static class RookeryLandingDrawn
 {
     public static readonly MadePlace[] Places =
     {
-        new(RookeryLanding.Key, RookeryLanding.Settlement, Drawn, new PlaceKit(RookeryLandingKit.Kinds, RookeryLandingKit.Make, RookeryLandingKit.Said, RookeryLandingKit.Features)) { heights = () => RookeryLanding.Plan.ways.Select(w => (w.name, w.line, w.halves.Min())), glows = new PlaceGlow[] { new(CityLooks.LampFlame, 1.1f), new(CityLooks.OilPane, 0.55f), new(CityLooks.Ember, 0.1f, burns: true) } },
+        new MadePlace(RookeryLanding.Key, RookeryLanding.Settlement, Drawn, new PlaceKit(RookeryLandingKit.Kinds, RookeryLandingKit.Make, RookeryLandingKit.Said, RookeryLandingKit.Features)) { heights = () => RookeryLanding.Plan.ways.Select(w => (w.name, w.line, w.halves.Min())), glows = new PlaceGlow[] { new(CityLooks.LampFlame, 1.1f), new(CityLooks.OilPane, 0.55f), new(CityLooks.Ember, 0.1f, burns: true) } }.Peopled(true),
     };
 
     static readonly bool painted = RookeryFacePaint.Hand();

@@ -1,4 +1,4 @@
-// The pages of numbers by which a kind of rock is laid in layers (#1660, StoneLayers), one a rock: basalt flows, chalk with flint lines, sandstone ledges, jointed granite, organ pipes, geode crust.
+// The pages of numbers by which a kind of rock is laid in layers (#1660, StoneLayers), one a rock: basalt flows, chalk with flint lines, sandstone ledges, jointed granite, organ pipes, geode crust, and the valley isle's unlike flows (LayerFlows).
 using UnityEngine;
 
 public sealed class LayerPage
@@ -14,6 +14,7 @@ public sealed class LayerPage
     public float lineEvery, lineWide, lineDark, stripes, runs, threads, birds, plants;
     public Vector3 colour, softColour, growth;
     public float own;
+    public LayerFlows flows;
 
     public static readonly LayerPage BasaltFlows = new()
     {
@@ -24,6 +25,18 @@ public sealed class LayerPage
         upright = 0.5f, ledge = 2.6f, climbs = 0.5f, nose = 3f, noseWide = 27f, gully = 3.6f, gullyWide = 0.15f, worn = 1.5f, notch = 0.8f,
         lineEvery = 0f, lineWide = 0f, lineDark = 0f, stripes = 0.34f, runs = 0.8f, threads = 1f, birds = 0f, plants = 1f,
         colour = new Vector3(0.125f, 0.114f, 0.102f), softColour = new Vector3(0.165f, 0.07f, 0.043f), own = 0.8f,
+    };
+
+    public static readonly LayerPage UnlikeFlows = new()
+    {
+        name = "unlike flows", rock = "basalt", like = "Kilt Rock on Skye, the walls over Seydisfjord",
+        thick = 13f, uneven = 0f, dip = 0.085f, dipEast = 0.96f, dipNorth = -0.28f, swell = 3.5f,
+        softLeast = 0.5f, softMost = 1.3f, softBack = 0.6f, turfToTheRim = true,
+        breaks = LayerBreak.Columns, wide = 1.5f, standing = 0.82f, relief = 0.9f, stubs = 0f,
+        upright = 0.5f, ledge = 1.9f, climbs = 0f, nose = 4.5f, noseWide = 31f, gully = 10.5f, gullyWide = 0.2f, worn = 0.8f, notch = 0.8f, proud = 1.6f,
+        lineEvery = 0f, lineWide = 0f, lineDark = 0f, stripes = 0.34f, runs = 0.8f, threads = 1f, birds = 0f, plants = 1f,
+        colour = new Vector3(0.172f, 0.152f, 0.126f), softColour = new Vector3(0.16f, 0.085f, 0.055f), own = 0.8f,
+        flows = new LayerFlows(16f, 9f, 4f, 38f, 4f, 3f, 23f, 3f, 10f) { wanders = 4.5f, wandersWide = 88f, uprightMost = 4.5f, columnsFrom = 7f, fallen = 0.24f, fallenDeep = 2.4f, green = 0.45f },
     };
 
     public static readonly LayerPage ChalkWithFlints = new()
@@ -84,7 +97,7 @@ public sealed class LayerPage
         colour = new Vector3(0.115f, 0.107f, 0.104f), softColour = new Vector3(0.15f, 0.09f, 0.06f), growth = new Vector3(0.148f, 0.138f, 0.106f), own = 0.9f,
     };
 
-    public static readonly LayerPage[] All = { BasaltFlows, ChalkWithFlints, SandstoneLedges, JointedGranite, OrganPipes, GeodeCrust };
+    public static readonly LayerPage[] All = { BasaltFlows, ChalkWithFlints, SandstoneLedges, JointedGranite, OrganPipes, GeodeCrust, UnlikeFlows };
 
     public bool GrowsItsOwn => growth != Vector3.zero;
 

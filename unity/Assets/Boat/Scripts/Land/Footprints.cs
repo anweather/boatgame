@@ -88,7 +88,7 @@ public class Footprints : MonoBehaviour
         var soft = SandPatch.Instance;
         int softNow = soft != null ? soft.Version : -1;
         if (softNow != softSeen) { softSeen = softNow; dirty = true; }
-        if (dirty) Rebuild(now);
+        if (dirty) Rebuild();
         dirty = false;
         if (drawn && material != null && Book.prints.Count > 0)
         {
@@ -174,7 +174,7 @@ public class Footprints : MonoBehaviour
             }
     }
 
-    void Rebuild(float now)
+    void Rebuild()
     {
         quads.Clear();
         Rebuilt++;

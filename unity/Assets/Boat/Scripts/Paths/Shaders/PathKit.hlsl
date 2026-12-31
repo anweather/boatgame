@@ -96,8 +96,10 @@ float PathFaint(PathHere here)
 
 float PathGrownOver(PathHere here, float2 q)
 {
+    float faint = PathFaint(here);
+    [branch] if (faint <= 0.0) return 0.0;
     float tufts = PathNoise(q * 0.95 + 19.0) * 0.5 + PathNoise(q * 3.1 + 43.0) * 0.35 + PathNoise(q * 8.7 + 5.0) * 0.15;
-    return PathFaint(here) * smoothstep(0.5, 0.6, tufts + 0.12 * saturate(here.from / here.halfWide));
+    return faint * smoothstep(0.5, 0.6, tufts + 0.12 * saturate(here.from / here.halfWide));
 }
 
 float PathThinsOut(PathHere here, float2 q)

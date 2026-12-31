@@ -78,6 +78,8 @@ node tools/sky-bench/bench.mjs compare sky.png docs/golden/sky-overhead.jpg out/
 - The bench's driver filters a texture far more finely than a graphics card: a sample at a texel's middle may bring a hair of the next one. What must be one texel is read by `LOAD_TEXTURE2D` (`no-boxes.test.mjs`, `docs/research/looks/no-boxes-on-the-clouds/README.md`).
 - `--traces` with `--run` keeps every frame's trace (`traced<n>.f32`, and `raysTraced<n>.f32` with each dot's distance in km in its second number) in the run's folder: the gathering can then be tried again on them in seconds. `soft-edges.test.mjs` holds the gathering's edges (`docs/research/looks/soft-edges-on-far-clouds/README.md`).
 - `level-stripes.mjs [<a view as draw takes it>]` counts the dots in level and upright gaps, the user's view (#1795) with none given; `level-stripes.test.mjs` holds it (`docs/research/looks/no-stripes-in-the-far-cloud/README.md`).
+- `rows.mjs [<a view as draw takes it>]` counts the rows of the finished picture that stray from the same sky with the weather map asked every 300 m, as drawn and with `-no-stripes` (`--looks all,no-stripes`): what is really in a cloud is in both and not counted. `rows.test.mjs` holds it (`docs/research/looks/no-stripes/README.md`).
+- A picture with no sampler of its own leaves the others' alone, as in Unity (`samplers.test.mjs`): from 27 to 30 December 2026 one held the clouds' noise at its edge, and what the cloud pass drew then was wrong.
 - `--mask` is upside down and half the picture's size, as the clouds are kept. `no-scissor.test.mjs` holds by it how wide a shower's rim is (`docs/research/looks/no-scissor-clouds/README.md`).
 - `out-of-a-cloud.test.mjs` holds the sky's grain while the eye flies out of a cloud, into one, or is set down in thin mist (`docs/research/looks/out-of-a-cloud/README.md`).
 - `--sums` draws no picture: for each pass of the sky (the skybox over the line, the trace, the resolve, a low sun's rays, the clouds' shade, the haze's ring) the sums and texture reads of a dot by the branches truly taken (`tools/ashore-bench/counting.mjs`), the dots it draws for one dot of a 1920x1080 screen, and so what each costs a dot of the screen, as JSON. Give it `--frames 3`, so that there is a picture kept, and a small `--size`.
@@ -149,6 +151,17 @@ arguments parted by `|`) are all it takes: it draws on the machine's own graphic
 `node tools/sky-bench/photographs.mjs take <folder> [--only day,dusk-high-2] [--size 1600x900] [--frames 48] [--at-once 2] [anything draw takes]` draws the sky from the views of five real photographs (an afternoon's
 high thin cloud toward the sun, across and away; the sun 1, 2 and 3 degrees under, toward and away, with high cloud and with low heaps) and prints the colours at the places named in `photographs.json` beside theirs;
 `colours <folder>` prints them again. The photographs are private and never in the repository. About ten seconds a view.
+
+## What has just come into sight (`motion.mjs`, brief 579)
+
+`draw --at 120` draws as the game does at that many frames a second: over 72 one dot in nine a frame (`CloudsSpread.cs`), else one in four. `--shows 0,7,29` keeps those frames of a `--film` alone, `--moving <n>` with `--holds <n>` turns and then stands,
+and `--wall <degrees>,<degrees a second>` stands a wall over the right of the picture whose edge moves (the clouds behind it are left out, as `_CloudOpen` does; the wall itself is not painted).
+`node tools/sky-bench/motion.mjs take <folder> [--only broken,fair,low] [--cases quarter,slow,cliff] [--rates 60,120] [-- --define SKY_AT_ONCE]` draws a quarter turn in 0.25 s, a turn of 20 degrees a second and a wall's edge going by, and prints for the frames 1, 2, 4, 8, 16, 30 and 60 after a place came into sight,
+at the clouds' edges alone and against the same sky at rest: dots standing alone in a thousand, the share of the fine marks that is there, and how far a dot is off, of 255. All of it takes some ten minutes on 4 cores; one sky and one case about a minute. `motion.test.mjs` holds it.
+
+## Every kind of high cloud (`kinds.mjs`, #1814)
+
+`node tools/sky-bench/kinds.mjs take <folder> [--only sheet,threads-noon] [--size 1920x1080]` draws the five kinds at noon, with a low sun, at sunset and after it, toward the sun and away, and prints the photographs' colours beside ours; `colours <folder>` prints them again; `python3 tools/sky-bench/kinds-sheet.py <folder> <out>` lays the sheets.
 
 ## A dump from a running game (`dumper/`)
 

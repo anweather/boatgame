@@ -3,12 +3,12 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// A place's animals in play (#99, -village-animals), beside its people (VillagePeople): each frame told where the crew and the people are, posed and written as one mesh on a worker and drawn the frame it is done, one draw and its shadow. At home the hand's few deeds are done here with no new button and told to the crew, the fish that lie are handed over, the dog hears of the sails, is known by whom he knows, and has a body to be stepped over; and what they are heard to say is asked for by name.
+// A place's animals in play (#99, -village-animals), beside its people (VillagePeople): each frame told where the crew and the people are, posed and written as one mesh on a worker and drawn the frame it is done, one draw and its shadow. At home the hand's few deeds are done here with no new button and told to the crew, the fish that lie are handed over, the dog hears of the sails, is known by whom he knows, and has a body to be stepped over; and the hens' evening goes on for a friend who is at home while whoever keeps the world is not (Watches); and what they are heard to say is asked for by name.
 public sealed class BeastsDrawn
 {
     public const string Putting = "BeastsDrawn.Put", Asking = "BeastsDrawn.Ask", VisitsKept = "dog.visits.";
     public const long Place = -99;
-    public const int Taking = 101, Knowing = 102;
+    public const int Taking = 101, Knowing = 102, Fetching = 103, Loosed = 104;
     public const float SailsEvery = 1f, TellsEvery = 5f, TellsWithin = 40f, Reach = 220f, Settled = 0.25f, StrokeEvery = 1.2f;
 
     readonly Beasts herd;
@@ -25,7 +25,8 @@ public sealed class BeastsDrawn
     VillageBeasts.Touched touched, inReach;
     bool reaches;
     int holding = -1, saysTo = -1, hands;
-    float nextStroke, was = float.NaN, nextSails, nextTell, lastSails;
+    int mine = Shared.Me, voicesReady;
+    float nextStroke, nextHeld, nextLoose, was = float.NaN, nextSails, nextTell, lastSails;
     readonly SailsWatched sails = new();
     readonly DogKnows knows = new();
     readonly Dictionary<int, int> visits = new();
@@ -35,6 +36,7 @@ public sealed class BeastsDrawn
     readonly List<(int which, int hands, int deed, bool take, int who, Vector2 at, double clock)> told = new();
     readonly GameObject body;
     Vector3 ear;
+    readonly HensInPlay evening;
 
     public Beasts Herd => herd;
 
@@ -49,6 +51,7 @@ public sealed class BeastsDrawn
         kept = VisitsKept + seed;
         knows.visits = GameFolder.GetInt(kept, 0);
         Shared.AnimalSaid += Heard;
+        if (home.HensOut != null) evening = new HensInPlay(home);
         body = new GameObject("The old dog's body");
         body.transform.SetParent(under, false);
         var lies = body.AddComponent<CapsuleCollider>();
@@ -62,6 +65,7 @@ public sealed class BeastsDrawn
     public void Dispose()
     {
         drawing?.Wait();
+        evening?.Dispose();
         if (home != null) Shared.AnimalSaid -= Heard;
         if (pointed && Crews.Here is { } me) me.LooseAt = null;
         if (mesh != null) Object.Destroy(mesh);
@@ -96,6 +100,14 @@ public sealed class BeastsDrawn
         if ((new Vector2(eye.x, eye.z) - herd.middle).magnitude > Reach + herd.round)
         {
             Released();
+            if (home == null || drawing is { IsCompleted: false }) return;
+            Crew(cam, eye);
+            if (Shared.Keeper && home.SomebodyWithin(crew, Reach + herd.round)) Lives(world, t, eye);
+            else
+            {
+                Errands(world, t);
+                TheLoose(world, t);
+            }
             return;
         }
         if (drawing == null || drawing.IsCompleted)
@@ -121,14 +133,33 @@ public sealed class BeastsDrawn
         pointed = false;
     }
 
+    public void Watches(double world, float t, Camera cam, Vector3 eye)
+    {
+        if (evening == null || !Shared.Keeper || drawing is { IsCompleted: false }) return;
+        using var cost = Cost.Of(Asking);
+        Crew(cam, eye);
+        if (!EveningWatch.AnyAtHome(crew, herd.middle, Reach + herd.round)) return;
+        told.RemoveAll(d => d.deed == Taking && evening.Hand(d.which, d.who, d.take, d.at, world));
+        evening.Step(world, t, crew);
+    }
+
     void Moment(double world, float t, Camera cam, Vector3 eye)
     {
         using var cost = Cost.Of(Asking);
         Crew(cam, eye);
+        Lives(world, t, eye);
+        Draws(t, cam, eye);
+    }
+
+    void Lives(double world, float t, Vector3 eye)
+    {
+        if (home != null && mine != Shared.Me) home.Becomes(mine, mine = Shared.Me, t, world);
         if (home != null)
         {
+            Errands(world, t);
             foreach (var (which, hands, deed, take, who, at, clock) in told)
-                if (deed == Taking) home.Told(which, who, take, at, Mathf.Max(0f, t - (float)(world - clock)), Mathf.Max(1, hands));
+                if (deed == Taking && evening?.Hand(which, who, take, at, world) != true) home.Told(which, who, take, at, Mathf.Max(0f, t - (float)(world - clock)), Mathf.Max(1, hands));
+            TheLoose(world, t);
             told.Clear();
             Sails(world);
             Visits();
@@ -136,11 +167,16 @@ public sealed class BeastsDrawn
         herd.Step(world, t, crew, others);
         if (home != null)
         {
+            evening?.Step(world, t, crew);
             Fish(t);
             Voices(t, eye);
             Lies(t);
         }
         was = t;
+    }
+
+    void Draws(float t, Camera cam, Vector3 eye)
+    {
         var to = written;
         var looks = cam.transform.forward;
         float tall = Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad), wide = tall * cam.aspect, cos = 1f / Mathf.Sqrt(1f + tall * tall + wide * wide) - 0.05f, reach = Crews.Here?.ArmsReach ?? 1f;
@@ -252,12 +288,43 @@ public sealed class BeastsDrawn
         }
     }
 
+    void Errands(double world, float t)
+    {
+        if (LooseThings.Instance is not { Rule: not null } things) return;
+        if (things.CameToRest is { thing: var thrown, thrower: var by })
+        {
+            things.CameToRest = null;
+            if (thrown != null) Say(new VillageBeasts.Thrown(thrown.Id, new Vector2(thrown.transform.position.x, thrown.transform.position.z), new Vector2(by.x, by.z)), world);
+        }
+        foreach (var (east, north, deed, _, thing, at, clock) in told)
+            if (deed == Fetching) home.Fetches(new VillageBeasts.Thrown(thing, at, east, north), Mathf.Max(0f, t - (float)(world - clock)));
+        told.RemoveAll(one => one.deed == Fetching);
+        things.InAMouth = home.HasInHisMouth(t) is { } mouth ? (home.Fetching, mouth) : null;
+    }
+
+    void TheLoose(double world, float t)
+    {
+        foreach (var (faces, which, deed, _, _, at, clock) in told)
+            if (deed == Loosed && !Shared.Keeper) home.WasLetLoose(new VillageBeasts.LetLoose(which, at, faces * Mathf.Deg2Rad, Mathf.Max(0f, t - (float)(world - clock))), t);
+        told.RemoveAll(one => one.deed == Loosed);
+        if (!Shared.Keeper || !Shared.Together || !GameClock.Reached(nextLoose)) return;
+        nextLoose = GameClock.Next(TellsEvery);
+        if (home.FetchNow(t) is { } fetch) Say(fetch.one, world - (t - fetch.from));
+        foreach (var one in home.LooseNow(t)) Shared.Send.AnimalHand(Place, Mathf.RoundToInt(one.faces * Mathf.Rad2Deg), one.which, Loosed, false, Shared.Me, one.at, world - (t - one.t));
+    }
+
+    static void Say(in VillageBeasts.Thrown one, double world)
+    {
+        if (Shared.Joined) Shared.Send.AnimalHand(Place, one.East, one.North, Fetching, true, one.thing, one.at, world);
+        else Shared.AnimalSaid?.Invoke(Place, one.East, one.North, Fetching, true, one.thing, one.at, world);
+    }
+
     void Voices(float t, Vector3 eye)
     {
         ear = eye;
-        if (float.IsNaN(was))
-            foreach (string name in BeastSounds.All) Sounds.Ready(name);
+        if (voicesReady < BeastSounds.All.Length) Sounds.Ready(BeastSounds.All[voicesReady++]);
         if (!float.IsNaN(was)) home.Crossed(was, t, Asked);
+        home.EveningHeard(Asked);
         int to = home.TalksToHim(t);
         if (to == saysTo) return;
         saysTo = to;
@@ -299,6 +366,11 @@ public sealed class BeastsDrawn
                 nextStroke = GameClock.Next(StrokeEvery);
                 me.Touch(body.transform, new Vector3(0f, 0.2f, 0.1f), StrokeEvery);
                 Tell(holding, hands, Taking, true, default);
+            }
+            if (!dog && me.HandHeld && Shared.Together && GameClock.Reached(nextHeld) && home.HenOf(holding) < 0)
+            {
+                nextHeld = GameClock.Next(TellsEvery);
+                Tell(holding, 1, Taking, true, default);
             }
             if (!me.HandHeld || dog && (home.Pose(holding, t).at - me.transform.position).magnitude > 2.6f)
             {

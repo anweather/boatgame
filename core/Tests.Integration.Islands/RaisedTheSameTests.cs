@@ -1,4 +1,4 @@
-// Everything an island's making gives, over seeds 1 to 20, held to a digest each taken on code without the faster making (develop's at 9f81fbde, then the play stack's at d9bc4f16; the isles' and the cities' again when the plans took new fields, each island that moved named in that commit; all 60 on stack/1224-next as they stood at abf210f8d, where the plans had new fields and the cliffs fresh scars: taken as they were, not proved island by island): the home island, a made island and a great city, each planned, its ground's tiles worked out and raised by every raising step's made half (its grid, rocks, palms, plants, stones and looks), every number to the last bit (the sum itself is WorldPrint's, which a built game says too, -world-prints). A digest moves only where a change means to move an island, and is retaken in that change's own commit. All were taken once more on the play stack at 25a75dd0 when the drawing's own cuts were left out of them (#1647, OnlyHowItIsCut: how the ground, the rocks and the path's stones are parted into squares for drawing; the ground, the rocks and every face of the stones are still in). All 60 were taken again on stack/1224-evening: two merges of 24 December had moved them on purpose and kept no new ones, the ten more mends of the first three hours (50636c3e9: bushes with stems, split logs, landings, grass that thins out) and the last things on the ground (6437af6f3: the dry reef, landings, hillsides), found by making home and the near isle of seed 1 at each merge; the evening's own joins, the hanging stones' among them, moved neither of those two. The cities and the other seeds were taken as they stood, not traced one by one. The home island's twenty were taken again when the logs round its fire were laid across and its brooms and paddles leaned with their heads at the wall's face; with those two put back all but the seeds whose walk-in hut's broom moved were as before. The home island's twenty were taken once more where those two branches met (batch/faults-on-develop): both had moved home. On 27 December the home island's twenty were taken again for the cooking smoke (0a2fa6c06): the village's ground says where the great tree's crown is (VillageGroundMap.crown), and with that one field left out all twenty were as before. The cities' twenty were taken again for the cities' own colours (acfd9fce2): their materials name the ground they come from (CityMaterials.biome) and two roofs have looks of their own; with those put back all twenty were as before. The home island's twenty were taken once more on 27 December for the houses, sheds and racks that stood in the sea and now stand ashore (88facc1d9, HomeVillage.Ashore and Shore): sixteen moved, worlds 1, 2, 8 and 16 did not, and with those two moves put back all twenty were as before. The cities' twenty again when the cities' branches were joined (#1794): today's planner had been mended by briefs 495, 502 and 503 (streets in their hill, level squares, floors raised to a street, chalk's dug rib), so all moved; home and the near isles kept theirs to the bit, the fields a plan got since left out while empty. Eleven home islands' were taken again when the cities were joined (28 December): the fine ground's cells are listed an area at a time and no longer row by row, and with the cells put in one order all 20 homes and 20 near isles were the same to the bit as develop's. All twenty home islands' but world 11's were taken again when the fine ground lost the corners at its edge that the grid has not (ca3926a5c, #1804: FineGround's edge is joined by other triangles); with FineGround.cs alone put back all twenty were as before; and so with the great cities' twenty, 20 of which moved.
+// Everything an island's making gives, over seeds 1 to 20, held to a digest each taken on code without the faster making (develop's at 9f81fbde, then the play stack's at d9bc4f16; the isles' and the cities' again when the plans took new fields, each island that moved named in that commit; all 60 on stack/1224-next as they stood at abf210f8d, where the plans had new fields and the cliffs fresh scars: taken as they were, not proved island by island): the home island, a made island and a great city, each planned, its ground's tiles worked out and raised by every raising step's made half (its grid, rocks, palms, plants, stones and looks), every number to the last bit (the sum itself is WorldPrint's, which a built game says too, -world-prints). A digest moves only where a change means to move an island, and is retaken in that change's own commit. All were taken once more on the play stack at 25a75dd0 when the drawing's own cuts were left out of them (#1647, OnlyHowItIsCut: how the ground, the rocks and the path's stones are parted into squares for drawing; the ground, the rocks and every face of the stones are still in). All 60 were taken again on stack/1224-evening: two merges of 24 December had moved them on purpose and kept no new ones, the ten more mends of the first three hours (50636c3e9: bushes with stems, split logs, landings, grass that thins out) and the last things on the ground (6437af6f3: the dry reef, landings, hillsides), found by making home and the near isle of seed 1 at each merge; the evening's own joins, the hanging stones' among them, moved neither of those two. The cities and the other seeds were taken as they stood, not traced one by one. The home island's twenty were taken again when the logs round its fire were laid across and its brooms and paddles leaned with their heads at the wall's face; with those two put back all but the seeds whose walk-in hut's broom moved were as before. The home island's twenty were taken once more where those two branches met (batch/faults-on-develop): both had moved home. On 27 December the home island's twenty were taken again for the cooking smoke (0a2fa6c06): the village's ground says where the great tree's crown is (VillageGroundMap.crown), and with that one field left out all twenty were as before. The cities' twenty were taken again for the cities' own colours (acfd9fce2): their materials name the ground they come from (CityMaterials.biome) and two roofs have looks of their own; with those put back all twenty were as before. The home island's twenty were taken once more on 27 December for the houses, sheds and racks that stood in the sea and now stand ashore (88facc1d9, HomeVillage.Ashore and Shore): sixteen moved, worlds 1, 2, 8 and 16 did not, and with those two moves put back all twenty were as before. The cities' twenty again when the cities' branches were joined (#1794): today's planner had been mended by briefs 495, 502 and 503 (streets in their hill, level squares, floors raised to a street, chalk's dug rib), so all moved; home and the near isles kept theirs to the bit, the fields a plan got since left out while empty. Eleven home islands' were taken again when the cities were joined (28 December): the fine ground's cells are listed an area at a time and no longer row by row, and with the cells put in one order all 20 homes and 20 near isles were the same to the bit as develop's. The homes once more for 637: the village's ground map was laid wider, so that nothing on it touches a side; of all an island's parts only its ground's look moved. Where the fourth play build and the Mac's rounds met (round 35, 31 December) the home islands' were taken again, all but world 11's: the play build's had been taken before the fine ground lost those corners at its edge that the grid has not (ca3926a5c, #1804: other triangles join the edge), and with FineGround alone put back as the play build has it all 20 homes gave the play build's numbers. The cities' twenty were taken again for that edge in round 34 and hold here too; with it put back they gave those from before. None of the 60 moved for the stair of fallen stone in a gully (97460ae11) or for the parameters taken out in round 35. What had moved the play build's own homes before that was not traced here island by island.
 using System;
 using System.Collections.Generic;
 using NUnit.Framework;
@@ -8,26 +8,26 @@ public class RaisedTheSameTests
 {
     static readonly string[] Homes =
     {
-        "853a9d64fac2bf5e",
-        "f02f2f39cafd6acb",
-        "8ad5b6d756e8164e",
-        "d20d36827dc798f6",
-        "96e05575b17589ce",
-        "06649b89c7c9220f",
-        "f3d8343f2cfcf50a",
-        "2e225a07f3da5cb5",
-        "bee1adc781da7dfc",
-        "5e021673d09e60d4",
-        "0286635bf6959777",
-        "19ea9e945d781dde",
-        "1928e7b86d8aab4a",
-        "bc135c3884afffd2",
-        "57e4b88d834155f7",
-        "d99fe1d653575597",
-        "f1ca5f3fb1ae969a",
-        "827abcc970567775",
-        "6bb1e394f6a6fc85",
-        "55b430c275b2045e"
+        "04ea748e5f87dbb6",
+        "72051728d2c660ff",
+        "d2daa9774bc24012",
+        "c62126e4c2c86a9d",
+        "4fd5253df804cbee",
+        "385ca0f4e181aa5f",
+        "271c7bae0da7b7ca",
+        "2f41306e9e9abd37",
+        "90184d04954e1ab5",
+        "2d6907356ce25187",
+        "efd68d8debbb39f0",
+        "90ca275aa1e89ca3",
+        "dc78825ebf223fc0",
+        "3e5a3670cf27b4a7",
+        "34cabef9711a87c9",
+        "39de2d6e023f9dd0",
+        "81f16465f0a06f42",
+        "acecf9e0d719758d",
+        "a5c038ba1f1480ac",
+        "f00bfb4f8dddb254"
     };
 
     static readonly string[] Isles =
