@@ -240,6 +240,7 @@ public sealed partial class RiverRaisingStep
             if (g.arriving != null && !g.arriving.MoveNext()) g.arriving = null;
             var root = island.root.transform.position;
             if (eye != null && Off(island, eye.transform.position - root) < LooksFrom) Takes(island, g, eye.transform.position - root);
+            if (eye != null) OldFires(island, eye.transform.position - root);
             if (me != null && g.life != null && Off(island, me.transform.position - root) < 0f) near = island;
         }
         if (near != null) Lives(near, me.transform.position - near.root.transform.position);
@@ -324,6 +325,7 @@ public sealed partial class RiverRaisingStep
         if (near == island) near = null;
         g.life = null;
         if (g.land == null) return;
+        PutsAway(g);
         g.river.Stop();
         if (g.up) rivers--;
         (g.up, g.arriving) = (false, null);

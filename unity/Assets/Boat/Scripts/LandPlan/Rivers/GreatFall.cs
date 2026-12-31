@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class GreatFall
+public sealed partial class GreatFall
 {
     public const float High = 13.5f, Half = 7.5f, Hard = 4.6f, Ledge = 2.1f, LedgeWide = 2.5f, Sunk = 0.5f, StepBehind = 2.4f, FloorWide = 5.5f, PoolRound = 10.5f, PoolAhead = 10.2f, WayHalf = 0.8f, Talus = 0.68f, ClimbsFrom = 20f, ClimbsTo = 76f, Scree = 1.35f, CloseTo = 40f, OpenTo = 50f, WayClear = 1.9f, SheerTo = 82f, WallsOff = 18f, Ravine = 0.8f, StillAhead = 0.8f, OutUnder = 0.2f, BackedFrom = 0.5f, LeavesPast = 5f, OpensBefore = 17f, OpensLeft = 2f, DryLeast = 0.7f;
     const int WayFrom = 640;
@@ -15,6 +15,7 @@ public sealed class GreatFall
     public readonly Func<Vector2, float> natural;
     public readonly List<Vector2> way = new();
     public readonly Vector2 left;
+    public readonly OldFire old;
     public float shifts;
     static readonly Vector2[] Turns = { new(3.6f, 1.4f), new(6f, 5f), new(7.2f, 10f), new(7.6f, 16f), new(7f, 23f) };
     float[] tops, bases;
@@ -33,8 +34,10 @@ public sealed class GreatFall
         rim = new GreatFallRim(fall.half, Along(-1f, ClimbsTo), Along(1f, SheerTo));
         Ends();
         Heights();
+        FindsTheNook();
         Climb();
         Goes();
+        old = new OldFire(this);
     }
 
     List<Vector2> Along(float side, float to)
@@ -148,17 +151,21 @@ public sealed class GreatFall
         return Mathf.Clamp(over - Base(along) - 1.15f, 0f, Top(along) - OutUnder - Base(along) - 1.15f) * RiverNoise.Ease(climbsAt + 4f, climbsAt - 2f, along) * Trodden(along);
     }
 
-    public float Foot(float along) => -0.9f * rim.Under(along);
+    public float LedgeEnds(float along) => Foot(along) + Nook(along) + LedgeWide + Brink(along);
+
+    public float WayAt(float along) => Foot(along) + Nook(along) + LedgeWide * 0.52f;
+
+    public Vector2 Turned(Vector2 local) => left * local.x + fall.way * local.y;
 
     public float Floor(float along, float beyond)
     {
-        float ledge = LedgeAt(along), foot = Foot(along), past = beyond - foot - LedgeWide, wet = rim.Wet(along);
-        float tread = ledge - 0.03f * Mathf.Clamp(beyond - foot, 0f, LedgeWide);
+        float ledge = LedgeAt(along), foot = Foot(along), past = beyond - LedgeEnds(along), wet = rim.Wet(along);
+        float tread = ledge - 0.03f * Mathf.Clamp(beyond - foot - Nook(along), 0f, LedgeWide);
         if (past <= 0f) return tread;
         return Mathf.Max(tread - Falls(along) * past, Base(along) + Mathf.Lerp(0.35f, -1.6f, wet));
     }
 
-    public float FloorTo(float along) => Mathf.Max(Foot(along) + LedgeWide + Mathf.Lerp(4.2f, 6.6f, RiverNoise.Ease(3f, 8f, Climbed(along))), 3.2f);
+    public float FloorTo(float along) => Mathf.Max(Foot(along) + Nook(along) + LedgeWide + Mathf.Lerp(4.2f, 6.6f, RiverNoise.Ease(3f, 8f, Climbed(along))), 3.2f);
 
     public float Trodden(float along) => (corner == Vector2.zero ? 1f : RiverNoise.Ease(outAt - 6f, outAt - 2.5f, along)) * RiverNoise.Ease(joins + 8f, joins + 3f, along);
 
@@ -279,7 +286,7 @@ public sealed class GreatFall
             return true;
         }
         here.ground = Mathf.Min(Carved(p), here.ground);
-        here.level = here.ground < fall.foot + 0.3f ? fall.foot : -1000f;
+        here.level = here.ground < fall.foot + 0.3f || Laps(p, out _, out _) ? fall.foot : -1000f;
         (here.near, here.bare, here.face, here.still, here.quick) = (true, 1f, 1f, 1f, 0f);
         return true;
     }
@@ -349,7 +356,7 @@ public sealed class GreatFall
         int first = Mathf.Min(fall.lip + WayFrom, course.steps.Length - 6);
         while (first > fall.lip + 78 && natural(Bank(first, 1f)) < DryLeast) first -= 6;
         for (int k = first; k > fall.lip + 72; k -= 6) way.Add(Bank(k, 1f));
-        for (float along = joins; along > outAt - 1.5f; along -= 1f) way.Add(Out(rim.Point(along) + rim.Out(along) * (Foot(along) + LedgeWide * 0.52f)));
+        for (float along = joins; along > outAt - 1.5f; along -= 1f) way.Add(Out(rim.Point(along) + rim.Out(along) * WayAt(along)));
         Vector2 last = way[way.Count - 1], on = (last - way[way.Count - 4]).normalized;
         for (int k = 1; k <= 12; k++) way.Add(last += (on * (1f - k / 5f) - rim.Out(outAt).x * left - rim.Out(outAt).y * fall.way).normalized * 0.9f);
     }

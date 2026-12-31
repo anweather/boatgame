@@ -117,7 +117,8 @@ public sealed class RiverWater
     sealed class SquareLaid
     {
         public const int Side = (int)(Square / Fine), Row = Side + 3;
-        public readonly Piece piece = new();
+        public readonly Piece piece;
+        readonly bool under;
         readonly RiverWater water;
         readonly RiverLand land;
         readonly Vector2 from;
@@ -125,12 +126,12 @@ public sealed class RiverWater
         readonly bool[] asked = new bool[Row * Row];
         readonly Dictionary<int, int> index = new();
 
-        public SquareLaid(RiverWater water, Vector2 from) => (this.water, land, this.from) = (water, water.land, from);
+        public SquareLaid(RiverWater water, Vector2 from, Piece piece = null) => (this.water, land, this.from, this.piece, under) = (water, water.land, from, piece ?? new Piece(), piece != null);
 
         RiverHere At(int i, int j)
         {
             int k = (j + 1) * Row + i + 1;
-            if (!asked[k]) (here[k], asked[k]) = (land.At(from + new Vector2(i, j) * Fine), true);
+            if (!asked[k]) (here[k], asked[k]) = (under ? land.great.Beneath(from + new Vector2(i, j) * Fine, land) : land.At(from + new Vector2(i, j) * Fine), true);
             return here[k];
         }
 
@@ -142,11 +143,13 @@ public sealed class RiverWater
             var p = from + new Vector2(i, j) * Fine;
             bool ends = (h.level <= h.ground || h.sand > 0.05f || h.level < LowEnd && !water.ByAFall(p)) && !(Wet(i - 1, j - 1) && Wet(i, j - 1) && Wet(i - 1, j) && Wet(i, j));
             float level = h.level > -100f ? h.level : land.LevelBeside(p);
-            float over = h.ground - level;
+            bool laps = land.great != null && land.great.Laps(p, out _, out float beyond) && (under || beyond >= 0f);
+            ends &= !laps;
+            float over = laps ? -1f : h.ground - level;
             piece.at.Add(new Vector3(p.x, over > -Over && over < WetTo + 0.14f ? h.ground + Over : level, p.y));
             piece.run.Add(new Vector4(h.aside, h.along, Mathf.Clamp01(h.quick), h.still));
             piece.way.Add(new Vector4(h.way.x, h.way.y, ends ? 1f : h.level > h.ground ? water.Lee(p, h) : RiverNoise.Ease(WetReach(h) * 0.5f, WetReach(h) - 1.4f, h.beyond), water.Froth(h)));
-            piece.more.Add(new Vector4(ends ? Mathf.Min(level - h.ground, Gone) : level - h.ground, h.coarse, h.sand, IslandWorld.Current.TornFalls ? TornFall.Boils(land.Churned(p)) : land.Churned(p)));
+            piece.more.Add(new Vector4(laps ? Mathf.Max(level - h.ground, 0.06f) : ends ? Mathf.Min(level - h.ground, Gone) : level - h.ground, h.coarse, h.sand, IslandWorld.Current.TornFalls ? TornFall.Boils(land.Churned(p)) : land.Churned(p)));
             if (IslandWorld.Current.TornFalls) piece.pool.Add(TornFall.PoolAt(land, p));
             return index[k] = piece.at.Count - 1;
         }
@@ -164,6 +167,26 @@ public sealed class RiverWater
             if (IslandWorld.Current.TornFalls && TornFall.PastTheLip(land, from + new Vector2(i + 0.5f, j + 0.5f) * Fine, least, most, deepest)) return false;
             if (deepest <= -0.02f) return deepest > -WetTo && most - least < 0.3f && most > SeaLeast && Gentle(i, j);
             return most - least < (land.walled && !water.ByAFall(from + new Vector2(i + 0.5f, j + 0.5f) * Fine) ? Steepest : Drop) && most > SeaLeast;
+        }
+
+        bool Under(int i, int j) => land.great.Laps(from + new Vector2(i, j) * Fine, out _, out float beyond) && beyond < 0f;
+
+        bool AllUnder(int i, int j)
+        {
+            bool any = false;
+            for (int c = 0; c < 4; c++)
+            {
+                if (At(i + c % 2, j + c / 2).level != land.great.fall.foot) return false;
+                any |= Under(i + c % 2, j + c / 2);
+            }
+            return any;
+        }
+
+        public void UnderTheBed()
+        {
+            for (int j = 0; j < Side; j++)
+                for (int i = 0; i < Side; i++)
+                    if (AllUnder(i, j)) Lay(i, j, 1);
         }
 
         bool Gentle(int i, int j)
@@ -207,6 +230,7 @@ public sealed class RiverWater
         var square = new SquareLaid(this, from);
         for (int j = 0; j < SquareLaid.Side; j += LakeEvery)
             for (int i = 0; i < SquareLaid.Side; i += LakeEvery) square.Block(i, j);
+        if (land.great != null && land.great.LapsNear(from, SquareLaid.Side * Fine)) new SquareLaid(this, from, square.piece).UnderTheBed();
         return square.piece;
     }
 
