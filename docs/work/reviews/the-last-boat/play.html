@@ -173,7 +173,7 @@ this.Does(2, A);
 return true;
 }
 }
-  ComesHome(A, q) { let $1, $2, $3; { if ((this.said.does === 7)) { if (!($1 = this.said, ($f(Vector2_op_Subtraction($1.to, $1.from).magnitude - ($2 = $f($f(Math.max(0, (A - $1.leg))) * $1.pace), $3 = Vector2_op_Subtraction($1.to, $1.from).magnitude, (($2 < $3) ? $2 : $3))) < 0.05000000074505806))) { return false;
+  ComesHome(A) { let $1, $2, $3; { if ((this.said.does === 7)) { if (!($1 = this.said, ($f(Vector2_op_Subtraction($1.to, $1.from).magnitude - ($2 = $f($f(Math.max(0, (A - $1.leg))) * $1.pace), $3 = Vector2_op_Subtraction($1.to, $1.from).magnitude, (($2 < $3) ? $2 : $3))) < 0.05000000074505806))) { return false;
 }this.Stops(A, null);
 this.Does(8, A);
 (this.said.evening = 2);
@@ -251,7 +251,7 @@ return true;
 }
 }
   Paddling(A, B) { let $1, $2, $3; { let q = this.said.At(A);
-if (((this.said.does === 8) || (this.said.does === 7))) { return this.ComesHome(A, q);
+if (((this.said.does === 8) || (this.said.does === 7))) { return this.ComesHome(A);
 }if ((A >= this.said.until)) { return this.ByDaylight(A, q);
 }this.Looks(q, B);
 switch (this.said.does) { 
