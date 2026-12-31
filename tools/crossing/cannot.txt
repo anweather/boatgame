@@ -43,6 +43,7 @@ LandPlan/KnownTiles.cs is read by every worker at once through ConcurrentDiction
 LandPlan/NearSquares.cs hands each square's making to a worker and goes on, and a page has one thread
 LandPlan/PlantSquares.cs asks the island's planting, which reads the grown home's ground through Span<float>
 LandPlan/BrokenCliffsWedged.cs is the other half of BrokenCliffs.cs (not-yet.txt), and hands each look to a worker (LowWork), and a page has one thread
+LandPlan/BrokenCliffsRocky.cs is the part of BrokenCliffs.cs (not-yet.txt) that asks only whether a place is rock
 LandPlan/CliffHoldChanged.cs is the other half of CliffHold.cs (not-yet.txt)
 LandPlan/WalkedColumns.cs lays and walks a quarter of a metre everywhere, seconds of work for a page, and is asked by BrokenCliffs alone, which keeps what it finds
 LandPlan/WalkedColumnsGone.cs is the other half of WalkedColumns.cs

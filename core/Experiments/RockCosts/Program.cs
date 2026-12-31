@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 public static class Program
 {
     static readonly string[] Kinds = { "1:537460720", "5:535756800", "1:537460768", "1:538378352", "4:534577232" };
-    const int Times = 2;
+    static readonly int Times = int.TryParse(Environment.GetEnvironmentVariable("ROCK_TURNS"), out int turns) ? turns : 2;
     static readonly int[] Some = { 0, 0, 8, 10 };
 
     sealed class Rock

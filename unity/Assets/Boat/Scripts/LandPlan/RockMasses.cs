@@ -270,6 +270,12 @@ public sealed class SplitRock
         return Mathf.Min(back, StoneLayers.Farthest);
     }
 
+    public float SameUntil(in RockSplit of, MassesKept kept) => of.split ? Mathf.Min(kept.great.run.to, kept.lesser.run.to) : kept.great.run.to;
+
+    public float Slides(in RockSplit of) => Slides(of.great) + (of.split ? Slides(of.lesser) : 0f);
+
+    float Slides(in MassHere mass) => Mathf.Abs(mass.aside * page.lean) + Mathf.Abs(mass.across * page.leanAside) + Mathf.Abs(mass.tips);
+
     public Vector3 Crack(in RockSplit a, in RockSplit b, Vector3 way)
     {
         bool great = !a.great.Same(b.great);

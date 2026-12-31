@@ -3,7 +3,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class RockHold
+public sealed partial class RockHold
 {
     public const float Bends = 1.15f, Shears = 5f, Sideways = 1f, Under = 3f, Over = 0.3f, Heart = 3f;
     readonly int nx, nz, words, tall;
@@ -46,128 +46,6 @@ public sealed class RockHold
 
     public int Jutting => reached;
 
-    static ulong Filled(ulong seed, ulong within)
-    {
-        seed &= within;
-        ulong a = seed, m = within;
-        a |= m & (a << 1);
-        m &= m << 1;
-        a |= m & (a << 2);
-        m &= m << 2;
-        a |= m & (a << 4);
-        m &= m << 4;
-        a |= m & (a << 8);
-        m &= m << 8;
-        a |= m & (a << 16);
-        m &= m << 16;
-        a |= m & (a << 32);
-        ulong b = seed;
-        m = within;
-        b |= m & (b >> 1);
-        m &= m >> 1;
-        b |= m & (b >> 2);
-        m &= m >> 2;
-        b |= m & (b >> 4);
-        m &= m >> 4;
-        b |= m & (b >> 8);
-        m &= m >> 8;
-        b |= m & (b >> 16);
-        m &= m >> 16;
-        b |= m & (b >> 32);
-        return a | b;
-    }
-
-    void HoldOutright()
-    {
-        for (int c = 0; c < nx * nz; c++)
-        {
-            bool whole = hangs == null || !hangs[c];
-            for (int w = 0; w < words; w++)
-            {
-                ulong r = rock[c * words + w];
-                held[c * words + w] = !whole ? 0UL : r == ulong.MaxValue ? r : r & ~(r + 1UL);
-                whole &= r == ulong.MaxValue;
-            }
-        }
-        Deepened();
-        asked.Clear();
-        for (int k = 0; k < deep.Length; k++)
-        {
-            int c = k / words, x = c % nx, z = c / nx;
-            ulong sides = x == 0 || z == 0 || x == nx - 1 || z == nz - 1 ? ulong.MaxValue : k % words == words - 1 ? 1UL << 63 : 0UL;
-            if ((spare[k] = Filled(held[k] | sides, deep[k])) != 0UL) asked.Enqueue(k);
-        }
-        while (asked.Count > 0)
-        {
-            int k = asked.Dequeue(), c = k / words, w = k % words, x = c % nx;
-            ulong here = spare[k];
-            void To(int o, ulong seed)
-            {
-                ulong more = Filled(seed | spare[o], deep[o]);
-                if (more == spare[o]) return;
-                spare[o] = more;
-                asked.Enqueue(o);
-            }
-            if (x > 0) To(k - words, here);
-            if (x < nx - 1) To(k + words, here);
-            if (c >= nx) To(k - nx * words, here);
-            if (c < nx * (nz - 1)) To(k + nx * words, here);
-            if (w > 0) To(k - 1, here << 63);
-            if (w < words - 1) To(k + 1, here >> 63);
-        }
-        for (int c = 0; c < nx * nz; c++)
-        {
-            bool under = false;
-            for (int w = 0; w < words; w++)
-            {
-                int k = c * words + w;
-                ulong seed = held[k] | spare[k] | (under ? 1UL : 0UL), r = rock[k], a = seed & r;
-                a |= r & (a << 1);
-                ulong m = r & (r << 1);
-                a |= m & (a << 2);
-                m &= m << 2;
-                a |= m & (a << 4);
-                m &= m << 4;
-                a |= m & (a << 8);
-                m &= m << 8;
-                a |= m & (a << 16);
-                m &= m << 16;
-                a |= m & (a << 32);
-                held[k] = a;
-                under = a >> 63 != 0UL;
-            }
-        }
-    }
-
-    void Deepened()
-    {
-        for (int c = 0; c < nx * nz; c++)
-            for (int w = 0; w < words; w++)
-            {
-                int k = c * words + w;
-                ulong r = rock[k], above = w < words - 1 ? rock[k + 1] : ulong.MaxValue, below = w > 0 ? rock[k - 1] : ulong.MaxValue;
-                for (int by = 1; by <= heart; by++) r &= (rock[k] >> by | above << (64 - by)) & (rock[k] << by | below >> (64 - by));
-                spare[k] = r;
-            }
-        for (int c = 0; c < nx * nz; c++)
-            for (int w = 0; w < words; w++)
-            {
-                int k = c * words + w, x = c % nx;
-                ulong r = spare[k];
-                for (int by = 1; by <= heart && r != 0UL; by++) r &= (x >= by ? spare[k - by * words] : ulong.MaxValue) & (x < nx - by ? spare[k + by * words] : ulong.MaxValue);
-                deep[k] = r;
-            }
-        Array.Copy(deep, spare, deep.Length);
-        for (int c = 0; c < nx * nz; c++)
-            for (int w = 0; w < words; w++)
-            {
-                int k = c * words + w, z = c / nx;
-                ulong r = spare[k];
-                for (int by = 1; by <= heart && r != 0UL; by++) r &= (z >= by ? spare[k - by * nx * words] : ulong.MaxValue) & (z < nz - by ? spare[k + by * nx * words] : ulong.MaxValue);
-                deep[k] = r;
-            }
-    }
-
     ulong BesideHeld(int c, int w)
     {
         int k = c * words + w, x = c % nx, row = nx * words;
@@ -190,7 +68,7 @@ public sealed class RockHold
             for (int w = 0; w < words; w++)
             {
                 int o = c * words + w;
-                ulong juts = spare[o] = rock[o] & ~held[o];
+                ulong juts = spare[o];
                 if (juts == 0UL) continue;
                 ulong first = juts & BesideHeld(c, w);
                 spare[o] &= ~first;
@@ -239,7 +117,7 @@ public sealed class RockHold
         return k;
     }
 
-    public int Fall(ulong[] rock, float cell, float share = 1f, bool[] hangs = null)
+    public int Fall(ulong[] rock, float cell, float share = 1f, bool[] hangs = null, int margin = 0)
     {
         bears = share;
         this.hangs = hangs;
@@ -247,6 +125,8 @@ public sealed class RockHold
         fell.Clear();
         went.Clear();
         HoldOutright();
+        for (int k = 0; k < spare.Length; k++) spare[k] = rock[k] & ~held[k];
+        if (margin > 0 && !JoinedTo(margin)) return 0;
         Reach();
         int n = reached;
         if (n > up.Length)
