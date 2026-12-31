@@ -447,7 +447,8 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     if (e.ashore) seq.step('ashoreshadow', reflects, { globals: cast, images, depth: 'shadow', draw: { mesh: `${e.id}ashore`, count: e.ashore } });
     for (const b of beasts) seq.step('beastshadow', reflects, { globals: { ...cast, ...Beast, ...b.own }, images, places: b.places, depth: 'shadow', draw: b.draw });
     seq.step('sky', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', wipe: [['lit', [0, 0, 0, 1]], ['deep', [0, 0, 0, 0]]] });
-    if (process.env.BENCH_NO_SEA !== '1') seq.step('sea', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}sea`, count: e.sea } });
+    const sea = () => process.env.BENCH_NO_SEA !== '1' && seq.step('sea', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}sea`, count: e.sea } });
+    if (!scene.river || e.far) sea();
     if (e.far && !e.bare) seq.step('farisland', reflects, { globals: { ...eye, _FarLeft: 1 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'far', count: e.name.endsWith('~farground') ? farCount.ground : farCount.count } });
     const nearGround = o.underfoot ? scene.nearCount : 0;
     const byStreams = scene.streamCount ?? 0;
@@ -497,7 +498,10 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
         seq.target('beyond', w, h);
         seq.step('taken', reflects, { globals: wet, images: { _BlitTexture: 'lit' }, outputs: ['beyond'] });
       }
-      for (const [pass, name] of [[o.great ? 'riverbrown' : o.torn ? 'riverpool' : 'riverwater', 'water'], ...(scene.river.lake ? [['lakewater', 'lake']] : []), [o.great ? 'rivergreat' : o.torn ? 'rivertorn' : 'riverfall', 'falls']]) seq.step(pass, reflects, { globals: { ...wet, _ScaledScreenParams: [w, h, 1 + 1 / w, 1 + 1 / h] }, images: o.great ? { ...images, _CameraOpaqueTexture: 'beyond' } : images, outputs: ['lit'], depth: 'deep', mix: !o.count, over: !!o.count, wipe: o.count === pass ? [['lit', [0, 0, 0, 1]]] : [], draw: { mesh: `river-${name}`, count: scene.river[name] } });
+      const water = (pass, name) => seq.step(pass, reflects, { globals: { ...wet, _ScaledScreenParams: [w, h, 1 + 1 / w, 1 + 1 / h] }, images: o.great ? { ...images, _CameraOpaqueTexture: 'beyond' } : images, outputs: ['lit'], depth: 'deep', mix: !o.count, over: !!o.count, wipe: o.count === pass ? [['lit', [0, 0, 0, 1]]] : [], draw: { mesh: `river-${name}`, count: scene.river[name] } });
+      water(o.great ? 'riverbrown' : o.torn ? 'riverpool' : 'riverwater', 'water');
+      sea();
+      for (const [pass, name] of [...(scene.river.lake ? [['lakewater', 'lake']] : []), [o.great ? 'rivergreat' : o.torn ? 'rivertorn' : 'riverfall', 'falls']]) water(pass, name);
     }
     if (scene.gorge && !e.far) {
       const wet = { ...eye, ...scene.gorgeLook, _FallsClock: o.clock, _SunDirection: [...sky.sun, 0], unity_MatrixV: [0, 1, 2].flatMap((c) => [right[c], up[c], -forward[c], 0]).concat([0, 0, 0, 1]), _Night: [0, 1, 0, 0] };

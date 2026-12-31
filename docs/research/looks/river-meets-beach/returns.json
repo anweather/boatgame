@@ -1,0 +1,10 @@
+{
+ "brief": 650,
+ "branch": "look/river-meets-beach",
+ "ready": true,
+ "page": null,
+ "look": ["1-by-the-games-own-sea.jpg", "2-the-same-eyes-as-642.jpg", "4-an-ordinary-island.jpg"],
+ "wrong": ["not seen in Unity, nor timed; the river's water is now drawn before the sea, which wants a look there", "the glint at the river's edge still looks drawn in places and closes into small loops", "shallow water is close to the sand's colour, with flat blue patches looking upriver", "the river and the surf do not mix where they meet", "no river over black sand was drawn"],
+ "next": ["stand at the mouth in the game and wait for a few waves", "ripples and foam where river and surf meet", "the same drawing order for other water that reaches the sea"],
+ "ask": null
+}

@@ -24,12 +24,42 @@ public static class SheetEdges
 
     public static float Shown(Vector4 more, Vector4 way, float high)
     {
-        float deep = more.x, sandy = more.z, over = -deep, up = over - Uneven, shows = Step(-0.012f, 0.03f, deep);
-        float water = shows * Mathf.Max(1f - Mathf.Exp(-Mathf.Max(deep, 0f) * 2.5f), 0.3f * Step(0f, 0.06f, deep));
+        float deep = more.x, sandy = more.z, over = -deep, up = over - Uneven, shows = Step(-0.012f, 0.03f - 0.024f * sandy, deep);
+        float water = shows * Mathf.Max(1f - Mathf.Exp(-Mathf.Max(deep, 0f) * 2.5f), 0.3f * Step(0f, 0.06f - 0.045f * sandy, deep));
         float soaked = Step(Mathf.Lerp(0.12f, 0.23f, sandy), 0f, up), ends = Step(0.36f, 0.31f, over) * (1f - Mathf.Clamp01(way.z));
         float left = sandy > 0.35f && over > 0.06f ? Mathf.Max(Step(0.045f, 0f, Mathf.Abs(over - 0.245f) - Uneven), 0.45f * Step(0.025f, 0f, Mathf.Abs(over - 0.15f) - Uneven)) * Step(0.35f, 0.7f, sandy) : 0f;
         float film = deep > 0f ? 0f : Mathf.Max(0.56f * soaked, 0.8f * left) * ends;
         return Mathf.Max(water, film) * Step(-0.13f, 0.04f, high - Mathf.Max(deep, 0f) * sandy + Uneven);
+    }
+
+    public static (int through, int asked) Through(RiverLand land, List<RiverWater.Piece> pieces)
+    {
+        const float Fine = RiverWater.Fine, OnSand = 0.99f;
+        int through = 0, asked = 0;
+        foreach (var piece in pieces)
+        {
+            if (piece.falls) continue;
+            for (int t = 0; t < piece.tris.Count; t += 3)
+            {
+                int i = piece.tris[t], j = piece.tris[t + 1], k = piece.tris[t + 2];
+                if (piece.more[i].z < OnSand || piece.more[j].z < OnSand || piece.more[k].z < OnSand || piece.way[i].z > 0.5f || piece.way[j].z > 0.5f || piece.way[k].z > 0.5f) continue;
+                Vector3 a = piece.at[i], b = piece.at[j], c = piece.at[k];
+                float low = Mathf.Min(a.x, Mathf.Min(b.x, c.x)), near = Mathf.Min(a.z, Mathf.Min(b.z, c.z));
+                if (Mathf.Max(a.x, Mathf.Max(b.x, c.x)) - low > Fine * 1.01f) continue;
+                float Ground(int x, int z) => land.At(new Vector2(low + x * Fine, near + z * Fine)).ground;
+                float p = Ground(0, 0), q = Ground(1, 0), r = Ground(0, 1), d = Ground(1, 1), ground = Mathf.Abs(p - d) < Mathf.Abs(q - r) ? (p + d) * 0.5f : (q + r) * 0.5f;
+                asked++;
+                if (Halfway(a, b, c) < ground) through++;
+            }
+        }
+        return (through, asked);
+    }
+
+    static float Halfway(Vector3 a, Vector3 b, Vector3 c)
+    {
+        float Flat(Vector3 u, Vector3 v) => (u.x - v.x) * (u.x - v.x) + (u.z - v.z) * (u.z - v.z);
+        float ab = Flat(a, b), bc = Flat(b, c), ca = Flat(c, a);
+        return ab > bc && ab > ca ? (a.y + b.y) * 0.5f : bc > ca ? (b.y + c.y) * 0.5f : (c.y + a.y) * 0.5f;
     }
 
     static Vector4 Mix(Vector4 a, Vector4 b, float t) => a * (1f - t) + b * t;

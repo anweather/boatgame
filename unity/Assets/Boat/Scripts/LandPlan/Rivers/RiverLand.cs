@@ -125,7 +125,7 @@ public sealed partial class RiverLand
     public float Base(Vector2 p)
     {
         float was = before(p), filled = FillAt(p);
-        if (seaward != null && filled > was) filled -= 40f * seaward(p);
+        if (seaward != null && filled > was - 1.5f) filled -= 40f * seaward(p);
         if (filled > was - 1.5f && sea != null && sea(p)) filled = -1000f;
         if (filled > was - 1.5f)
         {

@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using UnityEngine;
 
-// A beach of the game's own islands for the sea bench (--beach home|coral|black): the island made as the game makes it (GroundStep, PalmsStep, RocksStep and PlantsStep in the core), its ground and rocks as the mesh Land.shader takes, its palms, beach plants and wrack, a raft afloat and a pole ashore as a mesh of plain colours, a walk of footprints as the soft sand's square (SandPatchPlan) near and as Footprints' quads beyond, the sea's bed by ShoreField, and the maps and colours the ground is shaded with; and the beach's frame: a place on the still water's line, the way inland and along. Usage: seainputs beach <folder> <home|coral|black> <seed>.
+// A beach of the game's own islands for the sea bench (--beach home|coral|black, or mouth: the Valley Island's river where it meets the sea): the island made as the game makes it (GroundStep, PalmsStep, RocksStep and PlantsStep in the core), its ground and rocks as the mesh Land.shader takes, its palms, beach plants and wrack, a raft afloat and a pole ashore as a mesh of plain colours, a walk of footprints as the soft sand's square (SandPatchPlan) near and as Footprints' quads beyond, the sea's bed by ShoreField, and the maps and colours the ground is shaded with; and the beach's frame: a place on the still water's line, the way inland and along. Usage: seainputs beach <folder> <home|coral|black> <seed>.
 public static class BeachLand
 {
     const float Reach = 700f;
@@ -76,16 +76,17 @@ public static class BeachLand
         "coral" => IslandPlan.Wreck(seed),
         "cay" => new IslandWorld(new IslandOptions(cayMade: true)).Wreck(seed),
         "black" => IslandPlan.Forest(seed),
-        "valley" => Valley(seed),
-        _ => throw new ArgumentException($"no beach {place}: home, village, coral, black, valley or cay"),
+        "valley" or "mouth" => Valley(seed, place == "mouth"),
+        _ => throw new ArgumentException($"no beach {place}: home, village, coral, black, valley, mouth or cay"),
     };
 
-    static IslandPlan Valley(int seed)
+    static IslandPlan Valley(int seed, bool rivered)
     {
         var world = new IslandWorld();
         string under = AppContext.BaseDirectory;
         while (!Directory.Exists(Path.Combine(under, "unity/Assets/StreamingAssets/ValleyIsle"))) under = Path.GetDirectoryName(under);
-        ValleyIsleDress.HandIn(world, Path.Combine(under, "unity/Assets/StreamingAssets/ValleyIsle"));
+        world.RiversToFollow = rivered;
+        ValleyIsleDress.HandIn(world, Path.Combine(under, "unity/Assets/StreamingAssets/ValleyIsle"), rivered);
         return world.Valley(seed);
     }
 
@@ -108,7 +109,7 @@ public static class BeachLand
         MadeWhole.Fill(island);
         int n = island.n;
         float grid = island.step;
-        float High(Vector2 local) => BeachPlants.GroundAt(island.heights, n, grid, plan.half, local);
+        float High(Vector2 local) => place == "mouth" ? plan.Height(plan.centre + local) : BeachPlants.GroundAt(island.heights, n, grid, plan.half, local);
 
         cay = plan.cay;
         var said = stage.Split('+');
@@ -120,7 +121,8 @@ public static class BeachLand
         var along = new Vector2(inland.y, -inland.x);
         Ground(island, plan, shore);
         Grown(island, plan, shore, inland, along, seed, High);
-        Prints(plan, shore, inland, along, High);
+        Prints(plan, shore, inland, along, High, place != "mouth");
+        River(plan, shore);
         Reefs(plan, shore, inland, High);
         Bed(island, plan);
         Maps(island, plan);
@@ -148,6 +150,12 @@ public static class BeachLand
     static (Vector2 shore, Vector2 inland) Frame(string place, IslandPlan plan, RaisedIsland island, Func<Vector2, float> high)
     {
         if (place == "village") return (plan.village - plan.centre, -plan.villageWay.normalized);
+        if (place == "mouth")
+        {
+            var steps = RiverGround.In(plan.made).land.courses.Find(c => c.name == "outlet").steps;
+            var last = steps.First(s => s.level < MouthAt);
+            return (last.at, -last.way);
+        }
         if (place == "valley")
         {
             var toSea = IslandPlan.Compass(273f);
@@ -182,12 +190,36 @@ public static class BeachLand
         return (best.shore, best.inland);
     }
 
+    const float MouthAt = 0.05f, RiverWithin = 120f;
+
+    static void River(IslandPlan plan, Vector2 shore)
+    {
+        var (corners, tris) = (new List<float>(), new List<int>());
+        if (RiverGround.In(plan.made)?.land is { } land)
+            foreach (var piece in RiverWater.Whole(land, new RiverThings(land, Color.black).stones))
+            {
+                if (piece.falls || (new Vector2(piece.at[0].x, piece.at[0].z) - shore).magnitude > RiverWithin) continue;
+                int first = corners.Count / 15;
+                for (int k = 0; k < piece.at.Count; k++)
+                {
+                    var p = piece.at[k];
+                    corners.AddRange(new[] { p.x, p.y, p.z });
+                    foreach (var v in new[] { piece.run[k], piece.more[k], piece.way[k] }) corners.AddRange(new[] { v.x, v.y, v.z, v.w });
+                }
+                tris.AddRange(piece.tris.Select(t => t + first));
+            }
+        Raw("river-vertices.bin", corners.ToArray());
+        File.WriteAllBytes(Path.Combine(folder, "river-triangles.bin"), tris.SelectMany(BitConverter.GetBytes).ToArray());
+        Global("_Bench_river", tris.Count);
+    }
+
     static void Ground(RaisedIsland island, IslandPlan plan, Vector2 shore)
     {
         var mesh = new Built();
         int n = island.n;
         var index = new int[n * n];
         Array.Fill(index, -1);
+        var skin = RiverGround.In(plan.made) != null ? island.Of<GroundStep.Made>().skin : null;
         int At(int k)
         {
             if (index[k] < 0) index[k] = mesh.Corner(island.verts[k], island.normals[k], island.colors[k].r, island.colors[k].g);
@@ -197,11 +229,18 @@ public static class BeachLand
             for (int i = 0; i + 1 < n; i++)
             {
                 int k = j * n + i;
+                if (skin != null && skin.Holds(i, j)) continue;
                 var v = island.verts[k];
                 if ((new Vector2(v.x, v.z) - shore).magnitude > Reach || v.y < -45f) continue;
                 mesh.Face(At(k), At(k + n), At(k + 1));
                 mesh.Face(At(k + 1), At(k + n), At(k + n + 1));
             }
+        if (skin != null)
+        {
+            int first = mesh.corners.Count / 8;
+            for (int k = 0; k < skin.verts.Length; k++) mesh.Corner(skin.verts[k], skin.normals[k], skin.colors[k].r, skin.colors[k].g);
+            foreach (int t in skin.tris) mesh.tris.Add(first + t);
+        }
         foreach (var cut in island.Of<RocksStep.Made>().cut?.ConvertAll(c => c.levels[0]) ?? new List<RocksStep.Level>())
         {
             if ((new Vector2(cut.verts[0].x, cut.verts[0].z) - shore).magnitude > Reach) continue;
@@ -355,7 +394,7 @@ public static class BeachLand
         mesh.Write("reef");
     }
 
-    static void Prints(IslandPlan plan, Vector2 shore, Vector2 inland, Vector2 along, Func<Vector2, float> high)
+    static void Prints(IslandPlan plan, Vector2 shore, Vector2 inland, Vector2 along, Func<Vector2, float> high, bool walked)
     {
         var steps = new List<(Vector2 at, Vector2 way, bool left)>();
         void Walk(Vector2 from, Vector2 to, float bend)
@@ -372,12 +411,12 @@ public static class BeachLand
                 if (high(at) > 0.33f) steps.Add((plan.centre + at, facing, k % 2 != 0));
             }
         }
-        if (cay == null)
+        if (cay == null && walked)
         {
             Walk(shore + along * 1.6f, shore + inland * 22f + along * 4f, 0.8f);
             Walk(shore + inland * 6.5f - along * 40f, shore + inland * 6.5f + along * 38f, 1.2f);
         }
-        else if (stage != "woken")
+        else if (cay != null && stage != "woken")
         {
             Vector2 At(float s, float a) => cay.Local(new Vector2(s, a));
             Walk(At(0f, 22f), At(7.4f, 25.8f), 0.4f);
