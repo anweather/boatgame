@@ -4,7 +4,7 @@ using UnityEngine;
 public static class SeaFromHigh
 {
     public const string Keyword = "SEA_FROM_HIGH";
-    public const float From = 9f, Full = 20f;
+    public const float From = 9f, Full = 20f, ClimbFrom = 12f, ClimbFull = 250f, AirFrom = 100f, AirWhole = 900f, ColouredBy = 27f;
     public const int CrossingWaves = 3;
     const float CrossingTag = 2f, LengthPerHeight = 24f, Shortest = 14f, Longest = 90f, Steepness = 0.028f, Gravity = 9.81f;
 
@@ -18,7 +18,21 @@ public static class SeaFromHigh
 
     public static bool Drawn(float look, float eyeOverSea) => Share(look, eyeOverSea) > 0f;
 
-    public static Vector4 Packed(float look, float eyeOverSea) => new(Share(look, eyeOverSea), 0f, 0f, 0f);
+    public static Vector4 Packed(float look, float eyeOverSea) => new(Share(look, eyeOverSea), Climbed(eyeOverSea), BlueAir(eyeOverSea), Coloured(look, eyeOverSea));
+
+    public static float Climbed(float eyeOverSea) => Mathf.Clamp01(Mathf.Log(Mathf.Max(eyeOverSea, ClimbFrom) / ClimbFrom) / Mathf.Log(ClimbFull / ClimbFrom));
+
+    public static float Coloured(float look, float eyeOverSea)
+    {
+        float t = Mathf.Clamp01(Mathf.Log(Mathf.Max(eyeOverSea, From) / From) / Mathf.Log(ColouredBy / From));
+        return Mathf.Clamp01(look) * t * t * (3f - 2f * t);
+    }
+
+    public static float BlueAir(float eyeOverSea)
+    {
+        float t = Mathf.Clamp01((eyeOverSea - AirFrom) / (AirWhole - AirFrom));
+        return t * t * (3f - 2f * t);
+    }
 
     public sealed class Crossing
     {
