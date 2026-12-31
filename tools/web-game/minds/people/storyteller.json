@@ -130,7 +130,7 @@
        "does": "walk",
        "with": "crutches",
        "at": "home",
-       "shows": "Lays his hat on it for a while."
+       "shows": "Stands by it a while, a hand on the bark."
       }
      ],
      "so": "mast-down"
@@ -325,7 +325,7 @@
     {
      "who": "pilot",
      "part": "afternoon",
-     "does": "point",
+     "does": "look",
      "with": "horizon",
      "at": "caps",
      "shows": "With his whole body, as they do there."
@@ -467,7 +467,7 @@
      "so": "a-new-lantern"
     }
    ],
-   "alone": "Rar stays and is good about it. He carves a peg above the basket. Loth and Kas carry the mast down together and he drops his hat."
+   "alone": "Rar stays and is good about it. He carves a peg above the basket. Loth and Kas carry the mast down together."
   },
   {
    "day": 6,

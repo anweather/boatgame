@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { foreign } from '../../site/cut.mjs';
-import { now, people, read, shape, stays, wordsIn, wrong } from './put.mjs';
+import { can, now, people, read, shape, stays, theyCan, wordsIn, wrong } from './put.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), all = people(), one = Object.values(all), places = read('places.json'), open = places.open, answer = read('answer.json'), week = read('storyteller.json');
 const minds = Object.keys(answer.deeds), theirs = answer.players;
@@ -29,6 +29,7 @@ test('each is less than a page, with six short lines of their own', () => {
       said.add(l);
     }
     for (const k of [...Object.keys(p.likes), ...Object.keys(p.avoids)]) assert.ok(all[k] && k !== p.key, `${p.key}: ${k}`);
+    assert.ok(/computer plays me/.test(p.honest) && wordsIn(p.honest) <= answer.bounds.line, `${p.key} is honest`);
     assert.equal(p.grows.five.length, 5, p.key);
     for (const k of ['stranger', 'known', 'relied', 'wrong', 'gone', 'mended']) assert.ok(p.grows[k], `${p.key}: ${k}`);
   }
@@ -38,6 +39,7 @@ test('every wish is shown, granted by what is there, leaves a mark, and does wit
   for (const p of one) for (const size of ['small', 'middling', 'large']) {
     const w = p.wants[size];
     for (const k of ['what', 'shows', 'mark', 'else']) assert.ok(w[k], `${p.key} ${size}: ${k}`);
+    assert.ok(Object.keys(open).some((at) => can(p, { at }).includes(w.then)), `${p.key} ${size}: ${w.then}`);
     for (const b of w.by) {
       assert.ok(theirs.includes(b.does) && open[b.at], `${p.key} ${size}: ${JSON.stringify(b)}`);
       assert.ok(all[b.with] || open[b.at].things[b.with]?.does.includes(b.does), `${p.key} ${size}: nobody can ${b.does} ${b.with} at ${b.at}`);
@@ -61,7 +63,7 @@ test('the week goes on by itself', () => {
     assert.ok(d.alone && d.moves.length > 2, `day ${d.day}`);
     for (const [who, size] of Object.entries(d.wants)) assert.ok(all[who].wants[size], `${d.day} ${who}`);
     for (const m of [...d.moves, ...d.turns.flatMap((t) => t.then)]) {
-      assert.ok(all[m.who] && week.parts.includes(m.part) && minds.includes(m.does) && open[m.at], JSON.stringify(m));
+      assert.ok(all[m.who] && week.parts.includes(m.part) && minds.includes(m.does) && !all[m.who].cannot?.includes(m.does) && open[m.at], JSON.stringify(m));
       assert.ok(there(m.at, m.with), JSON.stringify(m));
       assert.ok(all[m.who].home === m.at || all[m.who].aboard !== 'never', JSON.stringify(m));
     }
@@ -72,22 +74,27 @@ test('the week goes on by itself', () => {
 });
 
 test('a new place is an entry and nothing else', () => {
-  const more = { ...open, skerry: { name: 'the skerry', lives: [], things: { bell: { what: 'a bell', does: ['haul'] } } } }, wish = { by: [{ does: 'haul', with: 'bell', at: 'skerry' }] };
-  for (const b of wish.by) assert.ok(more[b.at].things[b.with].does.includes(b.does));
-  const m = { where: 'At home.', hour: 'Noon.', near: 'nobody', doing: 'sitting', wish: 'large', does: ['nothing', 'point'], with: ['skerry'], theirs: ['walk'], they: 'look at you.' }, someone = { ...all.zer, wants: { large: { what: 'To hear the bell on the skerry.', shows: 'She listens that way.', ...wish } } };
-  assert.match(now(someone, m), /bell on the skerry/);
+  const more = { ...open, skerry: { name: 'the skerry', lives: [], things: { bell: { what: 'a bell', does: ['haul'] } } } }, m = { at: 'home' };
+  assert.ok(theyCan(all.zer, m, more).includes('sail to skerry'));
+  assert.ok(theyCan(all.zer, { at: 'skerry' }, more).includes('haul bell'));
+  assert.ok(can(all.rar, { at: 'skerry' }, more).includes('haul bell'));
+  for (const k of Object.keys(places.far)) {
+    assert.ok(!open[k] && !theyCan(all.pilot, { at: 'caps' }).includes(`sail to ${k}`), k);
+    assert.match(now(all.pilot, { at: 'caps', far: k, where: '', hour: '', near: '', doing: '', they: '' }), /only heard/);
+  }
 });
 
 test('an answer is held to what is there', () => {
-  const m = { does: ['nothing', 'sit', 'say'], with: ['dock-end', 'raft'], theirs: ['sit', 'walk', 'say'] }, good = { does: 'sit', with: 'dock-end', says: '', ways: { one: { does: 'sit', with: 'dock-end', words: 'Sit down too' }, two: { does: 'say', with: 'dock-end', words: 'What is out there?' }, away: { does: 'walk', with: 'raft', words: 'Back to the raft' } } };
-  assert.deepEqual(wrong(good, m), []);
-  assert.ok(wrong({ ...good, does: 'fly' }, m).length);
-  assert.ok(wrong({ ...good, with: 'castle' }, m).length);
-  assert.ok(wrong({ ...good, says: 'Of course! I would be happy to help you with that today.' }, m).length);
-  assert.ok(wrong({ ...good, ways: { ...good.ways, one: { does: 'say', with: 'raft', words: 'Tell me' } } }, m).includes('no deed among the ways'));
-  const s = shape(m, 'main', all.zer.plan);
-  assert.deepEqual(s.required, ['does', 'with', 'says', 'ways', 'later']);
-  assert.deepEqual(s.properties.does.enum, m.does);
+  const m = { at: 'home', others: ['rar'] }, good = { does: 'sit dock-end', says: '', ways: { one: { does: 'sit dock-end', label: 'Sit down too' }, two: { does: 'say', label: 'Ask what is out there' }, away: { does: 'walk away', label: 'Go back up' } } }, not = (more, who = all.zer, when = m) => wrong(who, { ...good, ...more }, when);
+  assert.deepEqual(not({}), []);
+  for (const does of ['fly', 'sit castle', 'take fire', 'come aboard']) assert.ok(not({ does }).length, does);
+  assert.ok(not({ says: 'Of course! I would be happy to help you with that today.' }).length);
+  assert.ok(not({ ways: { ...good.ways, one: { does: 'say', label: 'Ask her name' } } }).includes('no deed among the ways'));
+  assert.ok(!can(all.widow, { at: 'caps' }).some((d) => d.startsWith('point') || d === 'take old-lantern'), 'at the caps nobody points, and the old lantern stays');
+  assert.ok(can(all.rar, { at: 'sea', swims: 'them' }).includes('haul them'));
+  const s = shape(all.zer, m);
+  assert.deepEqual(s.required, ['does', 'says', 'ways', 'later']);
+  assert.deepEqual(s.properties.does.enum, can(all.zer, m));
 });
 
 test('nothing of the story is in any file', () => {
