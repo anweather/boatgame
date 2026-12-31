@@ -162,16 +162,26 @@ public sealed partial class PassengerInPlay : MonoBehaviour
 
     static Vector2 Flat(Vector3 v) => new(v.x, v.z);
 
-    List<(Vector2, float)> Taken(Boat boat)
+    Vector2 Seat()
+    {
+        if (scene.railed) return PassengerSeats.FreeOnTheShip(Taken(raft));
+        int who = Told.Along;
+        if (who < 0 || Told.all[who].at != PassengerIs.Aboard || Told.railed) return PassengerSeats.Free(Taken(raft));
+        if (PassengerSeats.Stays(Told.seat, Taken(raft, false))) return Told.seat;
+        var to = PassengerSeats.Free(Taken(raft));
+        return PassengerSeats.Stays(to, Taken(raft, false)) ? to : Told.seat;
+    }
+
+    List<(Vector2, float)> Taken(Boat boat, bool crew = true)
     {
         taken.Clear();
         foreach (var h in boat.Handles)
             if (h != null && h.grip is Grip.Bucket or Grip.Horn or Grip.Spar or Grip.Anchor or Grip.Peg or Grip.RailPeg or Grip.Painter) taken.Add((Flat(h.Rest), 0.14f));
         foreach (var c in boat.Crew)
-            if (Crews.Alive(c)) taken.Add((Flat(c.Place), 0.3f));
+            if (crew && Crews.Alive(c)) taken.Add((Flat(c.Place), 0.3f));
         foreach (var x in boat.Cargo)
             if (x != null) taken.Add((Flat(boat.transform.InverseTransformPoint(x.transform.position)), 0.28f));
-        if (RaftSteps.On && boat.IsTheRaft) taken.AddRange(PassengerSeats.OfTheRaftMade);
+        if (RaftMadeShown.IsDressed(boat)) taken.AddRange(PassengerSeats.OfTheRaftMade(RaftMadeShown.Carries(boat, RaftStep.MatAndBox), RaftMadeShown.Carries(boat, RaftStep.CargoRack), RaftMadeShown.Carries(boat, RaftStep.Shelter)));
         return taken;
     }
 
@@ -262,7 +272,7 @@ public sealed partial class PassengerInPlay : MonoBehaviour
         seen.eveningTaken = seen.atShore == PassengerShores.Home && WhoseEvening.UnderWay;
         seen.storm = theSky.Here && theSky.HasStorms && theSky.StormAt(at) > StormFrom;
         seen.seesTo = theSky.Here ? theSky.InScene.SeeHere : float.PositiveInfinity;
-        seen.seat = scene.railed ? PassengerSeats.FreeOnTheShip(Taken(raft)) : PassengerSeats.Free(Taken(raft));
+        seen.seat = Seat();
     }
 
     void SeeTheCrew()

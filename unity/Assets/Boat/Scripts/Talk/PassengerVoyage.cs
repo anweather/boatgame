@@ -90,7 +90,25 @@ public sealed partial class PassengerVoyage
     bool Does(PassengerDoes does, double world)
     {
         if (told.does == does) return false;
+        var was = Place;
         (told.does, told.doesSince) = (does, world);
+        Leaves(was, world);
+        return true;
+    }
+
+    public const float MovesBeyond = 0.25f, MovesAgain = 20f, MovesPace = 0.7f;
+
+    void Leaves(Vector2 was, double world)
+    {
+        if (!told.railed && (Place - was).magnitude > MovesBeyond) (told.leftAt, told.leftSince) = (was, world);
+    }
+
+    bool SitsElsewhere(PassengerSeen s)
+    {
+        if (s.railed || told.railed || told.does is not (PassengerDoes.Sits or PassengerDoes.Stands) || (s.seat - told.seat).magnitude < MovesBeyond || s.world - told.leftSince < MovesAgain) return false;
+        var was = Place;
+        told.seat = s.seat;
+        Leaves(was, s.world);
         return true;
     }
 
@@ -129,7 +147,7 @@ public sealed partial class PassengerVoyage
         bool held = Beside(s) >= 0;
         if (!held && !s.railed && Up(s.world) && (s.heel > ThrownBy || s.knock > KnockedBy)) return FallsIn(who, one, s, PassengerSays.Fell);
         if (Lands(who, one, s)) return true;
-        bool did = Settles(who, one, s, held);
+        bool did = SitsElsewhere(s) | Settles(who, one, s, held);
         return Speaks(who, one, s, held) | did;
     }
 

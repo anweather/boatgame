@@ -1,16 +1,24 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Where somebody who sails along sits on the raft (-somebody-comes): never where an oar, the rudder, the mast or the sail as it swings needs room (UnderTheSail), nor on a cross beam or what lies there or in anybody's place, but the freest place left of her logs, first the port side between the oar and the aft beam; the child's place by the rudder is on that beam, across the rudder from whoever holds it. A friend's own raft is built as hers is. On the ship (Aboard) they sit on her main deck by the rail, on the first of a few places that is free. In the boat's own frame, x to starboard and z to the bow.
+// Where somebody who sails along sits on the raft (-somebody-comes): never where an oar, the rudder, the mast or the sail as it swings needs room (UnderTheSail), nor on a cross beam or what lies there or in anybody's place, nor before the eyes of whoever rows, who looks aft, or whoever steers, who looks ahead (InSight), but the freest place left at her side: the port side between the oar and the aft beam, or, once a shelter and a rack stand there, a corner of her bow. As she is built on, a place that is no longer free (Stays) is left for another; the child's place by the rudder is on that beam, across the rudder from whoever holds it. A friend's own raft is built as hers is. On the ship (Aboard) they sit on her main deck by the rail, on the first of a few places that is free. In the boat's own frame, x to starboard and z to the bow.
 public static class PassengerSeats
 {
-    public const float HalfWide = 1.2f, HalfLong = 2f, Edge = 0.22f, Room = 0.42f, Every = 0.1f, OarsFrom = 0.32f, OarsHalf = 0.42f, MastAt = 1.4f, MastRoom = 0.4f, TillerTo = -1.05f, TillerHalf = 0.4f, PassesOff = 26f, BeamAt = 1.28f, BeamRoom = 0.27f, BeamHigh = 0.15f, SailReaches = 1.85f, SailFrom = 30f, SailTill = 104f;
+    public const float HalfWide = 1.2f, HalfLong = 2f, Edge = 0.22f, Room = 0.42f, Every = 0.1f, OarsFrom = 0.32f, OarsHalf = 0.42f, MastAt = 1.4f, MastRoom = 0.4f, TillerTo = -1.05f, TillerHalf = 0.4f, PassesOff = 26f, BeamAt = 1.28f, BeamRoom = 0.27f, BeamHigh = 0.15f, SailReaches = 1.85f, SailFrom = 30f, SailTill = 104f, AftWide = 52f, AheadWide = 14f, Hidden = 10f, AtHerSide = 0.6f;
+    public static readonly Vector2 RowersEye = new(0f, -0.2f), HelmsEye = new(0f, -1.28f);
     public static readonly Vector2 ByTheRudder = new(-0.3f, -BeamAt - 0.03f), Rather = new(-0.8f, -0.72f);
 
-    public static readonly (Vector2 at, float round)[] OfTheRaftMade =
+    static readonly (Vector2 at, float round)[] Box = { (new(0.67f, 0.71f), 0.34f) }, Rack = { (new(1f, -1.55f), 0.42f), (new(1f, -0.85f), 0.42f) },
+        Shelter = { (new(-0.71f, 0.7f), 0.34f), (new(-1f, -1.55f), 0.42f), (new(-1f, -0.85f), 0.42f) }, Post = { (new(0f, 1.8f), 0.1f) };
+
+    public static List<(Vector2 at, float round)> OfTheRaftMade(bool box = true, bool rack = true, bool shelter = true)
     {
-        (new(0.67f, 0.71f), 0.34f), (new(-0.71f, 0.7f), 0.34f), (new(-1f, -1.55f), 0.42f), (new(-1f, -0.85f), 0.42f), (new(1f, -1.55f), 0.42f), (new(1f, -0.85f), 0.42f), (new(0f, 1.8f), 0.1f),
-    };
+        var all = new List<(Vector2, float)>(Post);
+        if (box) all.AddRange(Box);
+        if (rack) all.AddRange(Rack);
+        if (shelter) all.AddRange(Shelter);
+        return all;
+    }
 
     public const float ShipHalfWide = 3.4f, ShipHalfLong = 14f;
 
@@ -51,6 +59,19 @@ public static class PassengerSeats
         || UnderTheSail(p)
         || (p - new Vector2(0f, MastAt)).magnitude < MastRoom;
 
+    static float Aside(Vector2 p, Vector2 eye, float looks) => Mathf.Atan2(Mathf.Abs(p.x - eye.x), (p.y - eye.y) * looks) * Mathf.Rad2Deg;
+
+    public static bool InSight(Vector2 p) => Mathf.Abs(p.x) < AtHerSide || Aside(p, RowersEye, -1f) < AftWide || Aside(p, HelmsEye, 1f) < AheadWide;
+
+    static float Clear(Vector2 p, IReadOnlyList<(Vector2 at, float round)> taken)
+    {
+        float clear = Room;
+        foreach (var (at, round) in taken) clear = Mathf.Min(clear, (p - at).magnitude - round);
+        return clear;
+    }
+
+    public static bool Stays(Vector2 p, IReadOnlyList<(Vector2 at, float round)> taken) => !InTheWay(p) && !InSight(p) && Clear(p, taken) >= Room * 0.8f;
+
     public static bool UnderTheSail(Vector2 p)
     {
         float aft = MastAt - p.y;
@@ -59,13 +80,7 @@ public static class PassengerSeats
 
     public static Vector2 Free(IReadOnlyList<(Vector2 at, float round)> taken, Vector2? kept = null)
     {
-        float Clear(Vector2 p)
-        {
-            float clear = Room;
-            foreach (var (at, round) in taken) clear = Mathf.Min(clear, (p - at).magnitude - round);
-            return clear;
-        }
-        if (kept is { } same && !InTheWay(same) && Clear(same) >= Room * 0.8f) return same;
+        if (kept is { } same && Stays(same, taken)) return same;
         var best = Rather;
         float most = float.NegativeInfinity;
         for (float x = -HalfWide + Edge; x <= HalfWide - Edge + 1e-3f; x += Every)
@@ -73,7 +88,7 @@ public static class PassengerSeats
             {
                 var p = new Vector2(x, z);
                 if (InTheWay(p)) continue;
-                float score = Clear(p) - 0.03f * (p - Rather).magnitude;
+                float score = Clear(p, taken) - 0.03f * (p - Rather).magnitude - (InSight(p) ? Hidden : 0f);
                 if (score > most) (most, best) = (score, p);
             }
         return best;
