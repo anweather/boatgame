@@ -112,6 +112,25 @@ public class EverythingTests
     }
 
     [Test]
+    public void WhoeverStartsAgainLikeTheirFriendFindsTheIslandsTheyHaveMadeBefore()
+    {
+        static string[] Game(IEnumerable<string> words) => AllNew.Started(CitySwitches.Given(words.Prepend("Boat.exe").ToArray()), true);
+        var host = Game(EverythingOn.WordsOf(EverythingOn.Whole));
+        var made = WorkKept.Shaping(host);
+        Assert.That(made, Has.Count.GreaterThan(40));
+        int again = 0;
+        foreach (string file in EverythingOn.Files)
+        {
+            var mine = Game(EverythingOn.WordsOf(file));
+            if (SameWorld.Refusal(SameWorld.Started(host, true), SameWorld.Of(mine)) is not { } refused || EverythingOn.WordsOf(file).Contains(AllNew.Without)) continue;
+            var like = Game(SameWorld.StartedLike(mine, SameWorld.Told(refused).hosts, "BCD678", false));
+            Assert.That(WorkKept.Shaping(like), Is.EqualTo(made), $"{file}: every island is made anew at each joining");
+            again++;
+        }
+        Assert.That(again, Is.GreaterThanOrEqualTo(4));
+    }
+
+    [Test]
     public void WhateverASaveHandsOnToBeReadIsDroppedInAFriendsWorld()
     {
         string load = File.ReadAllText(Path.Combine(Scripts, "Menu/PauseMenuLoad.cs")), menu = File.ReadAllText(Path.Combine(Scripts, "Menu/PauseMenu.cs"));
