@@ -1,7 +1,7 @@
 import './files.ff138deaf8.js';
 import { besideWhom, cleaned, codeIn, freeWho, KeyOf, lineOf, linkTo, madeCode, membersOf, Places, whereOf, wordFor } from './party.72ec7a8095.js';
 import { hearing, leaves as tellsOf, told } from './told.c0f61b7755.js';
-import { stagesIn, Went } from './went.119c564993.js';
+import { stagesIn, Went } from './went.4dcc3e8848.js';
 import { fast, lacks, Lacks, measures } from './fast.f65b82ad27.js';
 
 const $ = (id) => document.getElementById(id), root = document.documentElement, base = root.dataset.base, touch = matchMedia('(pointer: coarse)').matches, shown = (id, on) => $(id).classList.toggle('on', on), wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -514,7 +514,7 @@ async function loads() {
   one.marks = Who.map((w) => w.mark);
   if (one.api) return void aims(true);
   const ready = new Promise((r) => (one.opened = r));
-  await import('./main.206c0158ed.js');
+  await import('./main.65ea873cc6.js');
   await ready;
 }
 

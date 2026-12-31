@@ -25,7 +25,7 @@ else {
   $('go').textContent = 'Begin';
   $('go').hidden = false;
   $('go').addEventListener('click', goes);
-  import('./main.206c0158ed.js').catch((e) => {
+  import('./main.65ea873cc6.js').catch((e) => {
     console.error(e);
     says('The test did not come. Look at your line, and load the page again.');
     $('go').hidden = true;
