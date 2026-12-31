@@ -43,3 +43,5 @@
 **Do them all:** a table of every sentence the page can show, before and now, in the write-up; the sentences in one file by themselves (`site/page/says.js` or the like), so that the next one who changes a word changes it once; a test that fails for the banned words of the rules and for a sentence shown from elsewhere. What must be said by law or for honesty (AI answers, what is sent to a company, what is counted) stays true and is not made smaller, only plainer.
 **The strangers get the words too:** each message by itself, "What happened? What would you do now?", right or not, before and now.
 If the words and the menu do not both fit by 18:30, the menu's own words first, and it goes live with those.
+
+31 December, 16:20. `origin/stack/web-game-next-live` has one commit more (c69451888, the checks name what failed, the walk's tests run alone, the two tabs' test may take seven minutes). **Merge it before you end**, or the version cannot go on from the live one.
