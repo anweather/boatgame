@@ -21,8 +21,7 @@ static const float GreyEdgeStep = 900.0, GreyEdgeSoft = 0.5, GreyEdgeUnlit = 0.0
 static float3 CastSpot = 0.0;
 static const float3 GreyDark = float3(0.42, 0.48, 0.58), GreyPale = float3(2.6, 2.8, 3.1);
 
-static float RagLow = 0.0, RagCotton = 1.0;
-static const float RagFrom = 0.36, RagWhole = 0.14, RagLeaves = -0.14, RagGone = -0.2, RagSlope = 0.4, RagDeck = 0.22, RagHeap = 0.5, RagToe = 3.0, RagLightLeast = 0.15, RagStride = 2.0, RagGreyFrom = 0.25, RagGreyWhole = 0.5;
+static const float RagFrom = 0.36, RagWhole = 0.14, RagLeaves = -0.03, RagGone = -0.17, RagFirm = 1.5, RagFirmFrom = 1.0, RagFirmWhole = 5.0, RagSlope = 0.4, RagDeck = 0.22, RagHeap = 0.5, RagScud = 1.6, RagBodyWide = 5.0, RagToe = 3.0, RagLightLeast = 0.3, RagStride = 2.6, RagGreyFrom = 0.25, RagGreyWhole = 0.5;
 
 float RagAt(float3 sun)
 {

@@ -514,6 +514,7 @@ static const float ScudFull = 0.8;
 static const float ScudCover = 0.55;
 static const float ScudDense = 1.2;
 static const float ScudFarthest = 30000.0;
+static float RagLow = 0.0, RagCotton = 1.0, ScudSlope = 5.0, RagBody = 1.0;
 
 float StormSize(float dark)
 {
@@ -553,7 +554,7 @@ float ScudAt(float3 q, float h, float amount, float dist)
     float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / float3(1500.0, 600.0, 1500.0) + 0.23, 0).r * 0.6
             + SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, q / 600.0 + 0.61, 0).r * 0.4;
     float fade = dist < 0.0 ? 1.0 : 1.0 - smoothstep(ScudFarthest * 0.5, ScudFarthest, dist);
-    return saturate((n * profile - (1.0 - amount * ScudCover)) * 5.0) * ScudDense * fade;
+    return saturate((n * profile - (1.0 - amount * ScudCover)) * ScudSlope) * ScudDense * fade;
 }
 
 static const float DeckFull = 0.3;
@@ -1076,6 +1077,8 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     if (!CloudLayerAlong(o, d, start, end)) return float4(0, 0, 0, 1);
     RagLow = RagAt(sun);
     RagCotton = lerp(1.0, RagHeap, RagLow);
+    RagBody = lerp(1.0, RagBodyWide, RagLow);
+    ScudSlope = lerp(5.0, RagScud, RagLow);
     float duskSoft = 0.0;
     [branch] if (RagLow > 0.0) duskSoft = RagLow * max(smoothstep(0.0, DuskWhole, _Afterglow.x), smoothstep(RagGreyFrom, RagGreyWhole, _SkyHere.z));
     float scale = lerp(1.0, RagStride, duskSoft) / max(_CloudStepScale, 0.1);
@@ -1589,6 +1592,12 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     [branch] if (airOnly > 0.0) light = lerp(light, airBefore * (1.0 - transmit), airOnly);
     [branch] if (Silver > 0.0) light = Silvered(light / max(1.0 - transmit, 1e-4)) * (1.0 - transmit);
     [branch] if (max(_CloudSea, _CloudFluff) > 0.0) transmit = saturate((transmit - MarchEnds) / (1.0 - MarchEnds));
+    [branch] if (RagLow > 0.0 && _Afterglow.y > RagFirmFrom && transmit < 1.0)
+    {
+        float firm = pow(max(transmit, 1e-5), 1.0 + RagFirm * smoothstep(RagFirmFrom, RagFirmWhole, _Afterglow.y));
+        light *= (1.0 - firm) / (1.0 - transmit);
+        transmit = transmit > 1e-5 ? firm : 0.0;
+    }
     [branch] if (_StormAfarWay.w > 0.0 && melted > 0.0)
     {
         light *= 1.0 - melted;

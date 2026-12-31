@@ -10,7 +10,7 @@ static const float EveningFrom = 0.36, EveningWhole = 0.14, EveningGone = -0.16,
 static const float EveningBarTill = 0.012, EveningDeckFrom = 0.055, EveningDeckFar = 22000.0, EveningLit = 0.17, EveningOverhead = 0.75;
 static const float EveningHolesTill = 0.6, EveningHolesShut = 0.8, EveningHolesLeft = 0.08, EveningEvenTone = 0.8, EveningHeldFrom = 0.75, EveningHeldWhole = 0.95,
     EveningEdgeHeld = 10.0, EveningFormHeld = 30.0, EveningFormShut = 1.2, EveningEdgeToward = 0.7;
-static const float EveningRoseFrom = 0.13, EveningRoseWhole = 0.02, EveningRoseLeaves = -0.03, EveningRoseGone = -0.1, EveningRoseLit = 0.4, EveningRoseFalls = 4.5;
+static const float EveningRoseFrom = 0.26, EveningRoseWhole = 0.02, EveningRoseLeaves = -0.03, EveningRoseGone = -0.1, EveningRoseLit = 0.4, EveningRoseFalls = 4.5;
 static const float EveningRollsWide = 14000.0, EveningRollsNarrow = 5200.0, EveningThinsFrom = 0.15, EveningThinsWhole = 0.5, EveningRollDark = 0.8, EveningRollPale = 1.25, EveningQuiet = 1.25, EveningDusk = 0.55;
 static const float3 EveningPale = float3(0.15, 0.19, 0.24);
 static const float3 EveningSlate = float3(0.9, 0.93, 1.14), EveningRose = float3(1.0, 0.4, 0.42);
