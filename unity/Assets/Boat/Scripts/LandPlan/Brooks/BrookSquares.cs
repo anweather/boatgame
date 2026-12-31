@@ -21,7 +21,7 @@ public sealed class BrookSquares
         foreach (int cell in asked) rocks.Add(cell);
         if (rock is not IGivesBack back) return;
         var close = new bool[asked.Count];
-        LowWork.For(0, asked.Count, k => close[k] = back.Off(asked[k] % n, asked[k] / n) < Hidden);
+        LowWork.For(0, asked.Count, k => close[k] = back.About(asked[k] % n, asked[k] / n, Hidden));
         var may = new HashSet<int>();
         for (int k = 0; k < asked.Count; k++)
             if (close[k]) may.Add(asked[k]);

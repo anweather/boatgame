@@ -1,10 +1,10 @@
-// The squares an island's broken cliffs give back to its ground (brief 694): beside a brook the ground's own fine skin, which has the brook's bed in it, has a square for itself wherever the rock in it stands about where the old turf does (Off) and the edge between it and the next square that stays the rock's is whole, on top but for what the skin can sink by there, and as deep as one could look in under it (WholeAlong). In the squares the rock keeps the brook has its bed cut into whatever lies on top (CutBed), turf or fallen stone, in every form fine enough to show it.
+// The squares an island's broken cliffs give back to its ground (brief 694): beside a brook the ground's own fine skin, which has the brook's bed in it, has a square for itself wherever the rock in it stands about where the old turf does (About) and the edge between it and the next square that stays the rock's is whole, on top but for what the skin can sink by there, and as deep as one could look in under it (WholeAlong). In the squares the rock keeps the brook has its bed cut into whatever lies on top (CutBed), turf or fallen stone, in every form fine enough to show it.
 using System.Collections.Generic;
 using UnityEngine;
 
 public interface IGivesBack
 {
-    float Off(int i, int j);
+    bool About(int i, int j, float within);
     bool WholeAlong(Vector2 from, Vector2 to);
     void CutBed(System.Func<Vector2, float, float> by);
     void GiveBack(IReadOnlyCollection<(int i, int j)> squares);
@@ -28,16 +28,15 @@ public sealed partial class BrokenCliffs
     const float SinksBy = 0.8f;
     static readonly float[] GivenDepths = { 0.5f, 1f, 1.7f, 2.6f, 3.8f, 5.2f, 7f, 9f, 12f };
 
-    public float Off(int i, int j)
+    public bool About(int i, int j, float within)
     {
         var seen = MySeen();
-        float most = 0f;
         for (int k = 0; k < GivenLooks * GivenLooks; k++)
         {
             float x = (i + (k % GivenLooks + 0.5f) / GivenLooks) * step - half, z = (j + (k / GivenLooks + 0.5f) / GivenLooks) * step - half;
-            most = Mathf.Max(most, Mathf.Abs(Top(x, z, seen) - Drawn(x, z)));
+            if (Mathf.Abs(Top(x, z, seen) - Drawn(x, z)) >= within) return false;
         }
-        return most;
+        return true;
     }
 
     public bool WholeAlong(Vector2 from, Vector2 to)

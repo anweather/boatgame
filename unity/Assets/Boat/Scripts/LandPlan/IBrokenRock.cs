@@ -62,7 +62,7 @@ public sealed class IslandCliffs : IBrokenRock, ILooksAgain, IGivesBack
 
     public IReadOnlyList<FreshScar> Scars => cliffs.scars.all;
 
-    public float Off(int i, int j) => cliffs.Off(i, j);
+    public bool About(int i, int j, float within) => cliffs.About(i, j, within);
 
     public bool WholeAlong(Vector2 from, Vector2 to) => cliffs.WholeAlong(from, to);
 

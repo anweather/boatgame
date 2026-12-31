@@ -66,7 +66,7 @@ public static class Hangs
             var falls = land.brooks[b].steps.Where(s => s.drop > 1f).Select(s => $"{s.drop:0.0}@{s.at.x:0.0},{s.at.y:0.0}");
             Console.WriteLine($"    brook {b}: {land.brooks[b].Length:0} m from ({first.at.x:0.0}, {first.level:0.0}, {first.at.y:0.0}) to ({last.at.x:0.0}, {last.level:0.0}, {last.at.y:0.0}), {land.brooks[b].steps.Count(s => land.OnRock(s.at)) * Brook.Every:0.0} m on rock, falls {string.Join(" ", falls)}");
         }
-        foreach (var s in by.Take(6)) Console.WriteLine($"    sheet {s.squares} squares {s.most:0.0} m over at ({s.at.x:0.0}, {s.at.y:0.0}, {s.at.z:0.0})");
+        foreach (var s in by.Take(6)) Console.WriteLine($"    sheet {s.squares} squares {s.most:0.0} m over at ({s.at.x:0.0}, {s.at.y:0.0}, {s.at.z:0.0}){(((BrookGround)plan.made).StreetWithin(new Vector2(s.at.x, s.at.z), 5f) ? ", by a floor or a street" : "")}");
         foreach (var (b, from, to, most) in air.OrderByDescending(a => a.most).Take(6)) Console.WriteLine($"    water {b}:{from * Brook.Every:0.0}-{to * Brook.Every:0.0} m {most:0.0} m over nothing at ({land.brooks[b].steps[from].at.x:0.0}, {land.brooks[b].steps[from].at.y:0.0})");
         Console.Out.Flush();
     }
