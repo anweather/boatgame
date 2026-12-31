@@ -245,7 +245,7 @@ async function mountain() {
     at(0.3);
     setTimeout(() => at(0.86), 1500);
   });
-  holds('he has a word for it when it stands before them', await until(p, () => window.walk.voyage.minds.log.some((l) => l[3] === 'nears' && l[5] === 'mountain' && l[6]), null, 30000), (await last(p))[6]);
+  holds('he has a word for it when it stands before them', await until(p, () => window.walk.voyage.minds.log.some((l) => l[3] === 'nears' && /breathes/.test(l[6])), null, 30000), (await last(p))[6]);
   await step('2-nears', p);
   holds('and lands her at the mole', await until(p, () => window.walk.key === 'cone-landing' && window.walk.voyage.minds.hand.job === null, null, 90000) && (await off()) < 12, `${await off()} m`);
   await stands(p, 450, 268, 450, 300);

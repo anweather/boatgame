@@ -624,7 +624,7 @@ export class Minds {
     this.counts.set(id, count + 1);
     return {
       who: id, me: v.page.state.who, place, afloat, seen: afloat ? [...new Set([...(place === 'home' ? [] : ['home']), ...places])] : places, near, held: this.held, holds: mine && v.drift.of(hand.me)?.is === 2 ? nameOf(v.drift.of(hand.me).k) : null, sits: mine ? hand.sits : ['sit', 'floor'].includes(one.v.kind), comes: mine && hand.comes, steers: this.steers, busy: one.busy(), together: !!seated, sail: v.bare ? 'none' : v.sailDown ? 'down' : 'up',
-      hour: v.morning?.light ? 'morning' : t < 0.35 ? 'day' : t < 1.2 ? 'evening' : 'night', rows: this.all.of(id), worn: this.all.worn[id] ?? 0, day: this.day, count, talk: this.meets?.id === id ? this.meets.talk.slice(-8) : [], topics: this.meets?.topics ?? [], hinted: !!this.hinted?.has(id), quiet: this.clock - this.saidAt > 55, laid: v.mast?.laid.length ?? 0, lit: (place === 'caps' && v.ways?.thing?.hung.length) || 0, to: mine && typeof hand.job?.to === 'string' ? hand.job.to : null, ...p,
+      hour: v.morning?.light ? 'morning' : t < 0.35 ? 'day' : t < 1.2 ? 'evening' : 'night', rows: this.all.of(id), worn: this.all.worn[id] ?? 0, day: this.day, count, talk: this.meets?.id === id ? this.meets.talk.slice(-8) : [], topics: this.meets?.topics ?? [], hinted: !!this.hinted?.has(id), quiet: this.clock - this.saidAt > 55, laid: v.mast?.laid.length ?? 0, lit: (place === 'caps' && v.ways?.thing?.hung.length) || 0, to: afloat ? this.heads() : null, ...p,
     };
   }
 

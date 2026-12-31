@@ -1134,7 +1134,7 @@ export class Voyage {
     if (this.askedOnce && this.waits) return;
     this.askedOnce = this.waits = true;
     const { crew } = this, follows = this.touched && crew.captain !== this.me && crew.captain !== 0, sailors = [this.on === 'raft' ? { x: this.local[0] + this.lean * 0.6, z: this.local[2], oar: this.mine.oar } : null], mates = this.mates().sort((a, b) => a.said.me - b.said.me);
-    for (const { said: s } of mates.slice(0, 3)) sailors.push({ x: s.at[0] + s.lean * 0.6, z: s.at[2], oar: crew.oar === s.me });
+    for (const { said: s } of mates.slice(0, 3)) sailors.push({ x: s.at[0] + s.lean * 0.6, z: s.at[2], oar: this.helper ? s.me === this.helper.me : crew.oar === s.me });
     const held = crew.sheet && crew.sheet !== this.me ? mates.find(({ said: s }) => s.me === crew.sheet)?.said.sheet : -1, spare = this.spare, wanted = [...(this.wanted ?? [])];
     this.spare = null;
     this.wanted = null;

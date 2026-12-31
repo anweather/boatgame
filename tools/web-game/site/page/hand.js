@@ -343,7 +343,7 @@ export class Hand {
     if (!job.there) {
       if (job.to) job.at = [job.to()[0], job.to()[2]];
       const to = this.via(job.at);
-      if ((w.walks(to, Pace, dt, to === job.at ? (job.near ?? 0.5) : 0.8) && to === job.at) || job.for > 40) {
+      if ((w.walks(to, Pace, dt, to === job.at ? (job.near ?? 0.5) : 0.4) && to === job.at) || job.for > 40) {
         Object.assign(job, { there: true, for: 0 });
         job.then?.();
       }
@@ -405,7 +405,8 @@ export class Hand {
   fires_(dt, job) {
     const { voyage: v, walker: w } = this, fire = v.key === this.key ? v.ways?.thing : null;
     if (!fire?.stones || job.for > HaulsFor || (job.round ??= fire.round) !== fire.round) return void (this.job = null);
-    if (!w.walks(AtBellows, Pace * 1.4, dt, 0.5)) return;
+    const to = this.via(AtBellows);
+    if (!w.walks(to, Pace * 1.4, dt, to === AtBellows ? 0.5 : 0.4) || to !== AtBellows) return;
     w.turns(this.toward(Bellows), dt, 6);
     job.rests = (job.rests ?? 0) + dt;
     if (!fire.has) return;
