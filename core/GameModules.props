@@ -75,13 +75,13 @@
     <GameModuleFile Include="$(Game)Chances/ChancesInPlay.cs"                             Module="chances" />
     <GameModuleFile Include="$(Game)Chances/FreakWaves.cs"                                Module="chances" />
     <GameModuleFile Include="$(Game)Chances/HeldGlow.cs"                                  Module="chances" />
+    <GameModuleFile Include="$(Game)Frame/CoresLeft.cs"                                   Module="frame" />
     <GameModuleFile Include="$(Game)Frame/DrawsByKind.cs"                                 Module="frame" />
     <GameModuleFile Include="$(Game)Frame/FrameTurn.cs"                                   Module="frame" />
-    <GameModuleFile Include="$(Game)Frame/PictureRoom.cs"                                      Module="frame" />
-    <GameModuleFile Include="$(Game)Frame/CoresLeft.cs"                                      Module="frame" />
     <GameModuleFile Include="$(Game)Frame/HandedOver.cs"                                  Module="frame" />
     <GameModuleFile Include="$(Game)Frame/LeavesWhenDone.cs"                              Module="frame" />
     <GameModuleFile Include="$(Game)Frame/MadeApart.cs"                                   Module="frame" />
+    <GameModuleFile Include="$(Game)Frame/PictureRoom.cs"                                 Module="frame" />
     <GameModuleFile Include="$(Game)Frame/SeenFrame.cs"                                   Module="frame" />
     <GameModuleFile Include="$(Game)Frame/ShadeThrown.cs"                                 Module="frame" />
     <GameModuleFile Include="$(Game)Frame/SmallLevels.cs"                                 Module="frame" />
@@ -2907,6 +2907,7 @@
     <GameModuleFile Include="$(Game)Life/BirdDoing.cs"                                    Module="life" />
     <GameModuleFile Include="$(Game)Life/BirdStartle.cs"                                  Module="life" />
     <GameModuleFile Include="$(Game)Life/BirdWings.cs"                                    Module="life" />
+    <GameModuleFile Include="$(Game)Life/BirdsAround.cs"                                  Module="life" />
     <GameModuleFile Include="$(Game)Life/BirdsMurmur.cs"                                  Module="life" />
     <GameModuleFile Include="$(Game)Life/CaughtFish.cs"                                   Module="life" />
     <GameModuleFile Include="$(Game)Life/Colony.cs"                                       Module="life" />
@@ -3448,8 +3449,8 @@
     <GameModuleFile Include="$(Game)Play/HurryWatch.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Play/KnockedDown.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/LongestFrame.cs"                                 Module="player" />
-    <GameModuleFile Include="$(Game)Play/MinutesTold.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/LowGrip.cs"                                      Module="player" />
+    <GameModuleFile Include="$(Game)Play/MinutesTold.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/OarsInHand.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Play/OneBody.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/OpenSheet.cs"                                    Module="player" />

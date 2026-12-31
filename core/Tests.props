@@ -990,6 +990,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/ColonySharedSumsTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/ColonyHushTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/ColonyKnownTests.cs" Project="life" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/BirdsLookTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/FrightsTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/AshoreLifeTests.cs" Project="life" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Life/ColonyCrowdTests.cs" Project="life" />

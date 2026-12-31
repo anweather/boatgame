@@ -467,6 +467,7 @@ Legend/RocIsland.cs
 Legend/Shown/Plain/LegendIsle.cs
 Legend/Shown/Plain/TreadSquare.cs
 Legend/UnicornIsland.cs
+Life/BirdsAround.cs
 Life/Colony.cs
 Life/ColonyCrowd.cs
 Life/ColonyHush.cs
