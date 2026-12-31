@@ -1,4 +1,4 @@
-// The parties of the web game with no socket in it: who sits in which party, in which of its rooms, and what each last said of themselves. It is told what happens and the time, and says through `tell(line, message)` (or `tell(line, null, seat, room)`: that seat's newest there, `wordOf`, when it suits) and `ends(line, why)` what the others must hear. A `line` is whatever carries words to one page; a seat outlives its line for a minute. Whoever made the party (`makes`) may put somebody out and shut the door: then only who has been there may come, and never who was put out. What two of them left in the village (`keeps`: the colours of who carried a mast to its crutches) and at the landing of the caps (the same with a 1 behind it: who hung a lantern, who hauled) and at the Smoking Mountain (with a 2: who blew a float of glass, who worked the bellows) and at the White Salt City (with a 3: who sawed a slab of salt, who had the other end) stays as long as the party does; so does what each did with the people of the game (`did`: rows of small words both sides know, the newest, stamped here). Nothing here is written down anywhere.
+// The parties of the web game with no socket in it: who sits in which party, in which of its rooms, and what each last said of themselves. It is told what happens and the time, and says through `tell(line, message)` (or `tell(line, null, seat, room)`: that seat's newest there, `wordOf`, when it suits) and `ends(line, why)` what the others must hear. A `line` is whatever carries words to one page; a seat outlives its line for a minute. Whoever made the party (`makes`) may put somebody out and shut the door: then only who has been there may come, and never who was put out. What two of them left in the village (`keeps`: the colours of who carried a mast to its crutches) and at the landing of the caps (the same with a 1 behind it: who hung a lantern, who hauled) and at the Smoking Mountain (with a 2: who blew a float of glass, who worked the bellows) and at the White Salt City (with a 3: who sawed a slab of salt, who had the other end) stays as long as the party does; so does what each did with the people of the game (`did`: rows of small words both sides know, the newest, stamped here, and only in one's own figure: one that somebody else there goes by is refused). A party nobody ever came into makes room for a new one when there are too many. Nothing here is written down anywhere.
 import { createHash, randomInt } from 'node:crypto';
 
 export const Signs = '34679CDFHJKMNPQRTVWXY', CodeLong = 6;
@@ -13,15 +13,21 @@ export const newCode = () => Array.from({ length: CodeLong }, () => Signs[random
 export const peerOf = (code, key) => createHash('sha256').update(`${code} ${key}`).digest('hex').slice(0, 20);
 
 export class Parties {
-  constructor({ limits, now, tell, ends, met = () => {} }) {
-    Object.assign(this, { limits, began: now, tell, ends, met, all: new Map() });
+  constructor({ limits, now, tell, ends, met = () => {}, believes = () => true }) {
+    Object.assign(this, { limits, began: now, tell, ends, met, believes, all: new Map() });
   }
 
   makes(now) {
-    if (this.all.size >= this.limits.parties) return null;
+    if (this.all.size >= this.limits.parties && !this.makesRoom(now)) return null;
     let code = newCode();
     while (this.all.has(code)) code = newCode();
     return this.opens(code, now);
+  }
+
+  makesRoom(now) {
+    const { unused } = this.limits;
+    for (const p of this.all.values()) if (!p.most && now - p.emptySince >= unused) return this.all.delete(p.code);
+    return false;
   }
 
   opens(code, now) {
@@ -103,9 +109,15 @@ export class Parties {
     return true;
   }
 
+  isWho(seat, who) {
+    for (const s of seat.party.seats.values()) if (s !== seat && s.who === who) return false;
+    seat.who = who;
+    return true;
+  }
+
   did(seat, row, at) {
     const { party } = seat;
-    if (at - party.didAt < this.limits.didEach) return false;
+    if (at - party.didAt < this.limits.didEach || !this.believes(row) || !this.isWho(seat, row[0])) return false;
     party.didAt = at;
     party.done = [...party.done, [...row, at]].slice(-this.limits.done);
     for (const s of party.seats.values()) if (s.line) this.tell(s.line, JSON.stringify({ t: 'did', all: party.done }));

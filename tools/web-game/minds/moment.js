@@ -18,7 +18,7 @@ export function sound(p, world, now = 0) {
     talk: (Array.isArray(p.talk) ? p.talk.slice(-8) : []).filter((t) => Array.isArray(t) && typeof t[1] === 'string').map(([who, text]) => [who === 1 ? 1 : 0, cleaned(text, Typed)]).filter((t) => t[1]),
   };
   if (m.why === 'given' && !m.held) return null;
-  if (m.why === 'happened') Object.assign(m, { what: p.what, ...(world.knows(String(p.thing ?? '')) && p.thing ? { thing: p.thing } : {}), ...(p.what === 'granted' && world.wantOf(person.id, p.done) ? { done: p.done } : {}) });
+  if (m.why === 'happened') Object.assign(m, { what: p.what, ...(typeof p.thing === 'string' && p.thing && world.knows(p.thing) ? { thing: p.thing } : {}), ...(p.what === 'granted' && world.wantOf(person.id, p.done) ? { done: p.done } : {}) });
   if (m.why === 'said') m.chose = { do: 'say', with: topics.includes(p.chose?.with) ? p.chose.with : '', say: cleaned(p.chose?.say, 48) };
   Object.assign(m, { topics: some(p.topics, topics, 8), askedWhy: Array.isArray(p.topics) && p.topics.includes('why') });
   if (m.why === 'words') m.words = cleaned(p.words, Typed);

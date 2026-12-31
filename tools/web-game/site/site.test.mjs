@@ -9,6 +9,7 @@ import { code, foreign, rules, talk, textOf } from './cut.mjs';
 import { Folk } from '../../walk-page/page/people.js';
 import { Does, plainOf } from './plainfolk.mjs';
 import { besideWhom, cleaned, codeIn, freeWho, lineOf, linkTo, membersOf, NameLong, wordFor } from './page/party.js';
+import { isFoul } from '../minds/deeds.js';
 
 const here = dirname(fileURLToPath(import.meta.url)), out = join(here, 'out'), made = existsSync(join(out, 'index.html')), skip = made ? false : 'make the site first: node tools/web-game/site/make.mjs', sails = join(here, '../../walk-sail/out/sails.js');
 const files = made ? readdirSync(out, { recursive: true, encoding: 'utf8' }).filter((f) => statSync(join(out, f)).isFile()) : [], plain = files.filter((f) => !/\.(br|gz)$/.test(f));
@@ -135,4 +136,10 @@ test('the plain figure is one of the people and moves as they do', async () => {
   for (const { name, row, rows } of plain.acts) assert.deepEqual(b.laid.subarray(row * plain.wide, (row + rows) * plain.wide), a.laid.subarray(all.act[name].row * all.wide, (all.act[name].row + rows) * all.wide), name);
   assert.equal(b.levels.length, 3);
   for (const l of b.levels) assert.deepEqual([l.at, l.tri], [a.levels[1].at, a.levels[1].tri]);
+});
+
+test('a foul name is nobody\'s: the others read Somebody', () => {
+  const named = (name) => membersOf([{ sameTab: false, peer: 'a', presence: { at: 'sea', name } }], isFoul)[0].name;
+  for (const bad of ['Fuck', 'F u c k', 'sh1thead', 'N\u0456gger']) assert.equal(named(bad), 'Somebody', bad);
+  for (const good of ['Mia', 'J\u00fcrgen', '\u674e', 'Cassandra', 'Tern', 'Hancock']) assert.equal(named(good), good);
 });

@@ -47,7 +47,7 @@ const Happened = {
 };
 
 const Granted = { taken: 'by sailing there together, on the player\'s raft', raised: 'by carrying the long mast to its crutches by the dock, better by two', hung: 'by hanging a lantern on the line at the landing of the caps, which one reaches by raft', company: 'by sitting down with you for a while', sea: 'by hauling it out of the sea from the raft, and holding it out to you' };
-const quoted = (text) => String(text).replace(/[<>]/g, ' ');
+const quoted = (text) => String(text).replace(/[<>]/g, ' ').replace(/["\u201c\u201d]/g, "'");
 
 export function now(m, world, tier) {
   const deals = m.deals ?? dealt(m, world), may = m.spoken ? mayDo(m, world) : [], want = m.want && world.wantOf(m.who, m.want.id), depth = Depth[tier] ?? Depth.simple, day = world.dayOf(m.day), out = [];

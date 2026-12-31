@@ -1,8 +1,8 @@
 // The scripted mind: rules and written lines alone, no network, the same answer for the same moment. The game is whole with it, and it stands behind every other mind: whatever comes late, wrong or not at all, this answers in its place. No browser, no server.
-import { after, dealt, mayDo } from './deeds.js';
+import { after, dealt, isFoul, mayDo } from './deeds.js';
 
 const Rude = /\b(fuck\w*|shit\w*|bitch\w*|asshole|cunt|bastard|idiot|stupid|shut up|dumb|kill (you|yourself)|hate you|ugly)\b/i, Machine = /\b(are|r) (you|u|ya)\b.*\b(bot|robot|ai|a\.i\.|computer|machine|program|real|human|npc|chat ?gpt)\b|\bis this (an? )?(ai|bot|computer)\b/i;
-export const isRude = (text) => Rude.test(text), asksMachine = (text) => Machine.test(text);
+export const isRude = (text) => Rude.test(text) || isFoul(text), asksMachine = (text) => Machine.test(text);
 const Topics = [['verse', /\b(verse|song|sing|rhyme)\b/i], ['who', /\b(who|name|you do|what are you|making|cooking|net)\b/i], ['missing', /\b(lost|missing|mallet|find|found)\b/i], ['why', /\b(why|want|need|help|do for)\b/i], ['hello', /^(hi|hey|hello|yo|hallo|good (morning|day|evening))\b/i], ['come', /\b(come|join|with me|let'?s go|follow)\b/i], ['stay', /\b(wait|stay)\b/i]];
 
 const picks = (list, n) => (Array.isArray(list) ? (list.length ? list[Math.abs(n) % list.length] : '') : (list ?? ''));

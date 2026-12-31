@@ -1,14 +1,16 @@
-// What somebody would do next, as they said it at the end of the crossing: a face and a few words. told() sends them to whoever makes the game when the room's server hears (hearing()), and says whether they arrived; where nobody hears they are kept on this device alone, as before. Which version of the game it was goes with them; no name, no party and no address do. leaves() sends a message that must arrive while the page goes away.
+// What somebody would do next, as they said it at the end of the crossing: a face and a few words. told() sends them to whoever makes the game when the room's server hears (asked() says so, and whether a mind stands behind the people there), and says whether they arrived; where nobody hears they are kept on this device alone, as before. Which version of the game it was goes with them; no name, no party and no address do. leaves() sends a message that must arrive while the page goes away.
 const Kept = 'told', Most = 20, Long = 300;
 
-export async function hearing(base) {
+export async function asked(base) {
   try {
-    const r = await fetch(`${base}heard`, { cache: 'no-store' });
-    return r.ok && (await r.json()).hears === true;
+    const r = await fetch(`${base}heard`, { cache: 'no-store' }), said = r.ok ? await r.json() : {};
+    return { hears: said.hears === true, minds: said.minds === true };
   } catch {
-    return false;
+    return { hears: false, minds: false };
   }
 }
+
+export const hearing = async (base) => (await asked(base)).hears;
 
 export async function told(said, base = null) {
   const own = { face: said.face?.toLowerCase() ?? null, words: Array.from(String(said.words ?? '')).slice(0, Long).join(''), where: said.where ?? null, after: said.after ?? null, minutes: said.minutes ?? null, people: said.people ?? 1, phone: said.phone === true, version: said.version || null };

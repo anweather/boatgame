@@ -13,7 +13,13 @@ services:
     pids_limit: 64
     stop_grace_period: 5s
     ports: ["127.0.0.1:${WEB_GAME_ROOM_PORT:-8092}:8090"]
-    environment: { HEARS: "${WEB_GAME_HEARS:-1}" }
+    environment:
+      HEARS: "${WEB_GAME_HEARS:-1}"
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
+      MINDS: "${WEB_GAME_MINDS:-1}"
+      MINDS_MONTH: "${WEB_GAME_MINDS_MONTH:-50}"
+      MINDS_DAY: "${WEB_GAME_MINDS_DAY:-4}"
+      MINDS_OWNER: "${WEB_GAME_MINDS_OWNER:-}"
     volumes: ["heard:/heard"]
     logging: &logs
       driver: json-file
