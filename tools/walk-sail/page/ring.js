@@ -9,6 +9,7 @@ const Marks = {
   sail: '<path d="M0 9V-9M-7 -8H7M-6 -8V4H6V-8"/>',
   lowers: '<path d="M-3 -11V9M-9 -9H4"/><path class="full" d="M-8 -8V1L3 3V-8Z"/><path class="pushes" d="M9 -7V7M6 4L9 7L12 4"/>',
   hoists: '<path d="M-3 -11V9M-9 5H4M-8 6L3 8"/><path class="pushes" d="M9 7V-7M6 -4L9 -7L12 -4"/>',
+  rests: '<path class="wide" d="M-12 -1L12 -1"/><path d="M-10 10L-4 -6M-4 10L-10 -6M4 10L10 -6M10 10L4 -6"/><path class="pushes" d="M0 -13V-5M-3 -8L0 -5L3 -8"/>',
   pole: '<path class="wide" d="M-10 5L10 -5"/><path d="M-9 9V3M9 -1V-9"/>',
   points: '<path d="M-9 5C-9 1 -5 1 -2 1H9M9 1L5 -3M9 1L5 5M-9 5C-7 9 -2 9 1 6"/>',
   oars: '<g class="strokes"><path d="M-2 -9L-6 2M2 -9L6 2"/><path class="wide" d="M-6 3L-8 9M6 3L8 9"/></g>',

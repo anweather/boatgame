@@ -477,6 +477,7 @@ export class Morning {
     if (voyage.sailed && Math.hypot(row[7], row[9]) > 0.8 && watched.did('off')) voyage.water.readies();
     this.signAt = this.signIs = null;
     const since = voyage.trip?.[0] ? voyage.trip[1] : -999, danger = this.aboard && !this.mastless && !voyage.sailDown && since > -Warns && since < Struck;
+    this.warned = danger;
     this.ring.warns(danger);
     if ((this.afoot || voyage.on === 'sea') && !this.home && !this.met) return void this.ring.on((this.signAt = this.boardsAt()), 'steps');
     const waits = voyage.castsAt ? voyage.ashore()[0] : null;

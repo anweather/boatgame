@@ -214,6 +214,14 @@ test('a page whose sea has run ahead of the one that sails her waits for it, in 
     apart = follows.she.boat.time - sails.she.boat.time;
   }
   assert.ok(Math.abs(apart) < 1, `after nine seconds it is still ${apart.toFixed(1)} s ahead`);
+  for (let i = 0; i < 16 * 20; i++) {
+    const now = 9 + 5 + i * 0.05;
+    sails.Pass(0.05, now);
+    if (i % 2) follows.Hears(sails.Word(), now);
+    follows.Pass(i ? 0.05 : 5.05, now);
+    apart = follows.she.boat.time - sails.she.boat.time;
+  }
+  assert.ok(Math.abs(apart) < 1, `after the other stood still for five seconds it is ${apart.toFixed(1)} s ahead`);
 });
 
 test('two pages have her alike over a line that is late, loses words and stops, and nobody sees the oar change hands', { skip }, () => {

@@ -5,7 +5,7 @@ import { Who } from './friends.js';
 import { Ring } from './ring.js';
 
 export const Lies = [[1305.4, 849.6], [1309.2, 847.4]], Crutch = [1317, 879.4], Lie = [-0.6, 0.8], Most = 10;
-const Shows = 34, Wide = 0.05, High = 0.86, Hand = 1.18, Wood = [0.24, 0.15, 0.077], Pole = [0.3, 0.2, 0.11], Rests = 1.1, Cheers = 7, xy = ([x, z]) => ({ x, y: z }), flat = ({ x, y }) => [x, y], far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const Shows = 34, Wide = 0.05, High = 0.86, Hand = 1.18, Wood = [0.24, 0.15, 0.077], Pole = [0.3, 0.2, 0.11], Rests = 0.7, Walks = 20, Cheers = 7, xy = ([x, z]) => ({ x, y: z }), flat = ({ x, y }) => [x, y], far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const Still = { axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 
 export const isMast = (v) => Array.isArray(v) && v.length === 7 && v.every((n) => Number.isInteger(n) && Math.abs(n) < 4e5) && v[0] >= 0 && v[1] >= 0 && v[1] <= 2 && v[2] >= 0;
@@ -76,6 +76,7 @@ export class LongMast {
   step(dt) {
     this.listens();
     this.hears();
+    this.goes(dt);
     const { state } = this.voyage.page, afoot = !this.voyage.on && this.place.body.stands !== undefined, mate = this.mates.find((m) => m.end !== this.end), other = this.end ? 2 - this.end : 0;
     if (this.held && (!afoot || this.place.body.swims)) this.lets();
     if (this.held) {
@@ -98,6 +99,25 @@ export class LongMast {
     this.was = this.held ? this.at : null;
     this.cheers(dt);
     this.signs(afoot);
+  }
+
+  goes(dt) {
+    const { voyage: v } = this;
+    if (this.cheer > Cheers - 2.4 && !v.ownWay && !v.on) {
+      v.facesBy(...Crutch, 3);
+      v.page.state.pitch += (-0.16 - v.page.state.pitch) * (1 - Math.exp(-dt * 3));
+    }
+    if (!this.walking) return;
+    this.walking -= dt;
+    const free = this.held ? null : this.free();
+    if (!free || this.walking <= 0 || v.on || v.ownWay || LongMast$.Reaches(xy(this.at), xy(this.ends[free.e - 1]))) {
+      v.walksOn(false);
+      if (free && this.walking > 0 && !v.on && !v.ownWay) this.takes(free.e);
+      this.walking = 0;
+      return;
+    }
+    v.facesBy(...this.ends[free.e - 1]);
+    v.walksOn();
   }
 
   get ready() {
@@ -147,7 +167,7 @@ export class LongMast {
     if (!afoot || (m && !beside && (m.greets >= 0 || (m.met && !m.done && m.met.t < 7)))) return;
     if (this.held) {
       const p = screen([Crutch[0], this.high(...Crutch, 1.1), Crutch[1]]);
-      return void this.ring.on(p[0] < 1e8 ? rim(p) : rim([this.turnsRight(Crutch) ? 1e4 : -1e4, innerHeight / 2]), touch ? 'puts' : 'plus');
+      return void this.ring.on(p[0] < 1e8 ? rim(p) : rim([this.turnsRight(Crutch) ? 1e4 : -1e4, innerHeight / 2]), 'rests');
     }
     if (!free || free.far > Shows || (this.done && free.far > 9)) {
       if (this.showing) this.ring.on(null);
@@ -155,9 +175,9 @@ export class LongMast {
       return;
     }
     const end = this.ends[free.e - 1], near = LongMast$.Reaches(xy(this.at), xy(end)), p = screen([end[0], this.high(...end, 0.15), end[1]]);
-    this.signAt = near ? rim(p, true) : null;
-    this.showing = true;
-    this.ring.on(near ? this.signAt : p[0] < 1e8 && p[0] > 0 && p[0] < innerWidth ? rim(p) : rim([this.turnsRight(end) ? 1e4 : -1e4, innerHeight / 2]), near ? (touch ? 'finger' : 'mouse') : 'pole');
+    const at = near ? rim(p, true) : p[0] < 1e8 && p[0] > 0 && p[0] < innerWidth ? rim(p) : rim([this.turnsRight(end) ? 1e4 : -1e4, innerHeight / 2]);
+    Object.assign(this, { signAt: at, showing: true });
+    this.ring.on(at, near ? (touch ? 'finger' : 'mouse') : 'pole');
   }
 
   turnsRight([x, z]) {
@@ -169,8 +189,12 @@ export class LongMast {
     if (this.voyage.on) return false;
     if (this.held) return mouse ? this.lets() : false;
     const at = globalThis.document?.pointerLockElement ? [innerWidth / 2, innerHeight / 2] : [t.x, t.y], free = this.signAt && this.free();
-    if (!free || Math.hypot(at[0] - this.signAt[0], at[1] - this.signAt[1]) > (mouse ? 200 : 70)) return false;
-    return this.takes(free.e);
+    if (!free) return false;
+    const near = LongMast$.Reaches(xy(this.at), xy(this.ends[free.e - 1])), off = Math.hypot(at[0] - this.signAt[0], at[1] - this.signAt[1]);
+    if (off > (near ? (mouse ? 200 : 70) : 46)) return false;
+    if (near) return this.takes(free.e);
+    this.walking = Walks;
+    return true;
   }
 
   cheers(dt) {

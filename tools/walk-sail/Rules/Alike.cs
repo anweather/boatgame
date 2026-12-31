@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class Alike
 {
     public const int Kept = 320;
-    public const float Leak = 0.004f, Hurries = 0.8f, MostHurry = 0.12f, MostAshore = 0.5f, FarBehind = 0.4f, MostFarBehind = 1f, FarAhead = 0.9f, MostFarAhead = 0.7f, Eases = 2.6f, TooFar = 8f, Pushes = 0.16f, Bobs = 0.07f, Yaws = 0.8f;
+    public const float Leak = 0.004f, Hurries = 0.8f, MostHurry = 0.12f, MostAshore = 0.5f, FarBehind = 0.4f, MostFarBehind = 1f, FarAhead = 0.9f, MostFarAhead = 0.7f, Slow = 0.4f, SlowFor = 1.6f, Eases = 2.6f, TooFar = 8f, Pushes = 0.16f, Bobs = 0.07f, Yaws = 0.8f;
     public const double Leaps = 6.0;
 
     struct Was
@@ -19,7 +19,7 @@ public sealed class Alike
     int last = -1, many;
     readonly List<int[]> waits = new List<int[]>();
     double settled = -1.0;
-    double ahead;
+    double ahead, slowSince = -1.0, slowBest;
     bool knows;
     public Vector3 off;
     public Quaternion turnedOff = Quaternion.identity;
@@ -39,6 +39,7 @@ public sealed class Alike
         knows = false;
         waits.Clear();
         settled = -1.0;
+        slowSince = -1.0;
     }
 
     public void Keeps(CoreBoat boat)
@@ -58,6 +59,7 @@ public sealed class Alike
         double time = word[HerWord.Clock] * 0.001, best = time - now;
         ahead = knows ? System.Math.Max(ahead, best) : best;
         knows = true;
+        FallsBehind(best, now);
         heard++;
         if (System.Math.Abs(now + ahead - she.boat.time) > Leaps)
         {
@@ -66,6 +68,20 @@ public sealed class Alike
         }
         waits.Add(word);
         Settles(she);
+    }
+
+    void FallsBehind(double best, double now)
+    {
+        if (best > ahead - Slow)
+        {
+            slowSince = -1.0;
+            return;
+        }
+        slowBest = slowSince < 0.0 ? best : System.Math.Max(slowBest, best);
+        if (slowSince < 0.0) slowSince = now;
+        if (now - slowSince < SlowFor) return;
+        ahead = slowBest;
+        slowSince = -1.0;
     }
 
     public double Hurry(double sea, double now, double seconds, bool ashore)
