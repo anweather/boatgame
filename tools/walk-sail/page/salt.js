@@ -11,7 +11,7 @@ import { boxed, heaped, moved as laidAt, rod, Shapes } from './shapes.js';
 import { frond, stoodAt } from './whitebough.js';
 
 export const Slab = 1, Frond = 2, Bough = 3, Handful = 4;
-const Most = 10, Across = 5, Shows = 26, Calls = 60, Near = 12, Aboard = 4.8, Seen = 85, Walks = 28, Cheers = 7, Flares = 2.4, Edge = [[195, 62, 286, 84.6], [236, 80, 245, 131]], High = 1.6, ClimbsFor = 0.9, Low = 0.6, EdgeStand = 62.9;
+const Most = 10, Across = 5, Shows = 26, Calls = 60, Near = 12, Aboard = 4.8, Seen = 85, Walks = 28, Cheers = 7, Flares = 2.4, Edge = [[195, 62, 286, 84.6], [236, 80, 245, 131]], High = 1.6, ClimbsFor = 0.9, Low = 0.6, Ledge = 1.4, EdgeStand = 62.9;
 const Hall = { x: 231, z: [63.6, 75.6], door: 69.8 };
 const Rose = [0.93, 0.55, 0.5], Deep = [0.82, 0.36, 0.33], Pale = [1, 0.98, 0.96], Palm = [0.36, 0.26, 0.16], Steel = [0.5, 0.52, 0.55], Stone = [0.8, 0.77, 0.72], Brine = [0.86, 0.45, 0.5], Iron = [0.1, 0.1, 0.11], Straw = [0.6, 0.46, 0.22], Ember = [1.8, 0.7, 0.16], Yellow = [3.4, 2.5, 0.3];
 const Still = { axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]), BlockHalf = [0.62, 0.45, 0.72], SlabHalf = [0.27, 0.22, 0.05];
@@ -197,7 +197,7 @@ export class Quay extends Furnace {
   }
 
   climbsOut(dt) {
-    const { voyage: v } = this, { body } = this.place, sea = v.on === 'sea', [x, z] = sea ? v.frame.here(...v.sea) : this.at, wet = sea || (!v.on && (body.swims || (body.at[1] < Low && z < 130))), to = wet ? Edge.map(([x0, z0, x1, z1]) => [inside(x, x0 + 1.4, x1 - 1.4), inside(z, z0 + 1.4, z1 - 1.4)]).find((p) => far(p, [x, z]) < 3) : null;
+    const { voyage: v } = this, { body } = this.place, sea = v.on === 'sea', [x, z] = sea ? v.frame.here(...v.sea) : this.at, wet = sea || (!v.on && (body.swims || (body.at[1] < (z < 62 ? Ledge : Low) && z < 130))), to = wet ? Edge.map(([x0, z0, x1, z1]) => [inside(x, x0 + 1.4, x1 - 1.4), inside(z, z0 + 1.4, z1 - 1.4)]).find((p) => far(p, [x, z]) < 3) : null;
     this.clings = to ? (this.clings ?? 0) + dt : 0;
     if (this.clings < ClimbsFor) return;
     this.clings = 0;

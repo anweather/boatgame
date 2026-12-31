@@ -43,8 +43,6 @@ async function sails() {
   await steers(ann, 0.03);
   await there(ann, ben);
   for (const p of [ann, ben]) await until(p, () => window.walk.voyage.ways.seen, null, 10000);
-  await stands(ann, 1337, 874.8, 1360, 880);
-  await aboard(ann, 0.3);
   const lies = await ann.evaluate(() => {
     const { voyage: v } = window.walk, at = v.feet(), all = v.ways.seen.lane.lane, near = [0, 1, 2, 3, 4].map((i) => all.at((v.time ?? 0) * 1.9 + (i * all.round) / 5)).map(({ at: [x, z] }) => Math.hypot(...v.frame.here(x, z).map((n, k) => n - at[k * 2])));
     const [x, z] = v.frame.here(...v.headOf('salt-quarter'));
@@ -66,7 +64,7 @@ async function sails() {
   await shots('2-rises', ann, ben);
   await steers(ann, 0.62, Salt);
   holds('and they sail on into it', await until(ann, () => window.walk.key === 'salt-quarter', null, 20000) && await until(ben, () => window.walk.key === 'salt-quarter', null, 20000));
-  holds('on one raft', (await facts(ann)).mates === 1 && (await facts(ben)).mates === 1);
+  holds('on one raft', (await facts(ann)).mates === 1 && (await facts(ben)).mates === 1, JSON.stringify([await facts(ann), await facts(ben)].map(({ key, on, raft, term, captain, others, her, mine }) => [key, on, raft, term, captain, others, her, mine])));
   await steers(ann, 0.93, Salt);
   await wait(3500);
   await shots('3-near', ann, ben);

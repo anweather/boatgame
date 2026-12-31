@@ -26,6 +26,8 @@ export function mole() {
   return all;
 }
 
+export const Moored = [[243.8, 259.6], [266.4, 283.4]];
+
 export function quay() {
   const all = [], [x0, x1] = [196, 285.6], [z0, z1] = [62.4, 84], gate = [236, 244];
   row(all, x0, x1, (x) => [x, z0]);
@@ -33,13 +35,17 @@ export function quay() {
   row(all, x0, gate[0], (x) => [x, z1]);
   row(all, gate[1], x1, (x) => [x, z1]);
   for (const x of gate) row(all, z1, 131, (z) => [x, z]);
+  for (const [a, b] of Moored) {
+    row(all, a, b, (x) => [x, 54.8]);
+    for (const x of [a, b]) row(all, 54.8, z0, (z) => [x, z]);
+  }
   return all;
 }
 
 export const Ports = {
   [Caps]: { head: [777.7, 159.4], ahead: [0.9659258, -0.2588190], middle: [300, 98.4], foot: [300, 134], shown: 'caps-far.json', lighter: 0.62, posts: piles, thing: () => import('./caps.js').then((m) => m.LampLine) },
   [Mountain]: { head: [325.1, -292.9], ahead: [0.2588190, -0.9659258], middle: [450, 258], foot: [450, 303], shown: 'cone-far.json', lighter: 0.62, posts: mole, thing: () => import('./cone.js').then((m) => m.Furnace) },
-  [Salt]: { head: [760.8, 544.1], ahead: [0.9396926, 0.3420201], middle: [238, 62.4], foot: [240, 84], shown: 'salt-far.json', lighter: 0.62, low: 46, light: true, posts: quay, thing: () => import('./salt.js').then((m) => m.Quay) },
+  [Salt]: { head: [760.8, 544.1], ahead: [0.9396926, 0.3420201], middle: [232, 62.4], foot: [240, 84], shown: 'salt-far.json', lighter: 0.62, low: 46, light: true, posts: quay, thing: () => import('./salt.js').then((m) => m.Quay) },
 };
 export const Towns = Object.keys(Ports), portOf = (key) => (Object.hasOwn(Ports, key) ? Ports[key] : null);
 

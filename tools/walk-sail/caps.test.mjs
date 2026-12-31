@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { Caps, frameOf, isFire, isLamp, isSalt, Mountain, piles, Ports, Salt } from './page/ports.js';
+import { Caps, frameOf, isFire, isLamp, isSalt, Moored, Mountain, piles, Ports, Salt } from './page/ports.js';
 
 const here = dirname(fileURLToPath(import.meta.url)), made = join(here, 'out/sails.js'), skip = existsSync(made) ? false : 'make the page first: node tools/walk-sail/make.mjs', told = JSON.parse(readFileSync(join(here, 'kept/crossing.json'), 'utf8')), dock = told.home.dockHead, cay = told.told.slice(10, 12);
 const Head = Ports[Caps].head, Hill = Ports[Mountain].head, White = Ports[Salt].head, capsFrame = () => frameOf(Caps);
@@ -268,7 +268,7 @@ test('its light is the crossing\'s far off and its own at the quay, whiter at no
 
 test('she never gets in under the quay of the White Salt City, from wherever and however fast she comes at it', { skip }, async (t) => {
   const f = frameOf(Salt), deepest = [];
-  for (const [x, z, turn] of [[238, 40, 0], [215, 38, 25], [262, 38, -30], [292, 48, -50], [190, 48, 50], [294, 74, -90], [250, 96, 200], [225, 110, 120]]) {
+  for (const [x, z, turn] of [[238, 40, 0], [215, 38, 25], [262, 38, -30], [292, 48, -50], [190, 48, 50], [294, 74, -90], [250, 96, 200], [225, 110, 120], [252, 42, 0], [240, 50, 60]]) {
     const a = await out(White, 1);
     for (const [u, v, r] of Ports[Salt].posts()) a.she.Post(...f.world(u, v).map(Math.fround), r);
     a.she.Put(...f.world(x, z), 70 + turn);
@@ -279,7 +279,7 @@ test('she never gets in under the quay of the White Salt City, from wherever and
       a.Pass(1 / 30, i / 30);
       a.Say(1 / 30);
       const [u, v] = f.here(a.said[0], a.said[2]);
-      most = Math.max(most, Math.min(u - 196, 285.6 - u, v - 62.4, 84 - v));
+      most = Math.max(most, Math.min(u - 196, 285.6 - u, v - 62.4, 84 - v), ...Moored.map(([l, r]) => Math.min(u - l, r - u, v - 54.8, 62.4 - v)));
     }
     deepest.push(most);
   }
