@@ -159,6 +159,12 @@ public sealed class ShipsLaid
         return up;
     }
 
+    public void LetMakingGo()
+    {
+        foreach (var b in made.bodies)
+            foreach (var part in b.parts) part.recipe.LetGrownGo();
+    }
+
     public float Off(Vector2 p)
     {
         float best = float.MaxValue;

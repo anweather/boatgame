@@ -96,6 +96,7 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors, IRemembersTime
         float began = GameClock.Time;
         var making = Task.Run(() => new CityIndoorShapes(kits, folk, ground));
         while (!making.IsCompleted) yield return null;
+        city.HasRead(CityScene.Reads.Rooms);
         if (making.Exception != null)
         {
             Said = "failed: " + making.Exception.InnerException?.Message;
