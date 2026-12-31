@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { turned } from '../walk-code/make.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), build = join(here, 'build');
-const Asked = ['StepsLaid:new5,Height,Under,Beneath,Blend,steps', 'StepsShapes:Of,verts,normals,told,grain,tris', 'WornPath:Along,halfWide', 'UnityEngine.Vector2:x,new2', 'UnityEngine.Color:r'];
+const Asked = ['StepsLaid:new5,Height,Under,Beneath,Blend,steps', 'StepsShapes:Of', 'StepsSkin:verts,normals,told,grain,tris', 'WornPath:Along,halfWide', 'UnityEngine.Vector2:x,new2', 'UnityEngine.Color:r'];
 const Handled = ['StepsLaid$', 'StepsShapes$', 'WornPath$', 'Vector2$'];
 
 export function kit() {

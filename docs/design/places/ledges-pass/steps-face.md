@@ -24,6 +24,6 @@ var seen  = StepsShapes.Of(steps);
 | `steps.steps`, `steps.stretches` | each step's place, foot, top, tread, width, turn, lean |
 | `seen.verts, normals, told, grain, tris` | one mesh in the same frame. `told`: r tone, g moss, b how trodden, a what it is (0 earth, 0.25 wood, 0.5 stone, 0.75 root or peg). `grain`: metres along and round |
 
-**What it promises** (`core/Tests.Paths/StepsKitTests.cs`): a step is 6 to 25 cm high, a tread at least 26 cm deep; steps come only where the ground climbs more than 17 in 100 for at least 30 cm; no two are alike; the same seed gives the same steps.
+**What it promises** (`core/Tests.Paths/StepsKitTests.cs`): a step is 6 to 25 cm high, a tread at least 25 cm deep; steps come only where the ground climbs more than 17 in 100 for at least 30 cm; no two are alike; the same seed gives the same steps.
 
 **What it does not do:** ground steeper than about 80 in 100. There the steps fall behind the slope; bend the path, or use a ladder. For the plank walk: hand in the cliff's own ledge as `groundAt`, `PathGround.Rock`, `StepStuff.Hewn`, and end the line where the first board lies.

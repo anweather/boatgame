@@ -1792,6 +1792,7 @@ LandPlan/Ledges/LedgesLeft.cs
 LandPlan/Ledges/LedgesPass.cs
 LandPlan/Ledges/LedgesRock.cs
 LandPlan/Ledges/LedgesSkin.cs
+LandPlan/Ledges/LedgesSpot.cs
 LandPlan/Ledges/LedgesWalk.cs
 LandPlan/LeftFine.cs
 LandPlan/LightSkin.cs

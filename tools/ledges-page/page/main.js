@@ -333,7 +333,7 @@ function step(dt) {
 
 const along = (s) => { let gone = -8; for (let i = 1; i < told.way.length; i++) { const [a, b] = [told.way[i - 1], told.way[i]], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (gone + l >= s) { const t = (s - gone) / l; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; } gone += l; } return told.way.at(-1); };
 const Places = [
-  { name: 'The mouth', s: -3.6, to: 9, up: 1.5 }, { name: 'By the pillar', s: 2.2, to: 11.5, up: 1.6 }, { name: 'On the steps', s: 6.5, to: 14.5, up: 1.3 }, { name: 'Under the lip', s: 12.8, to: 21, up: 1.9 },
+  { name: 'The mouth', s: 0.6, to: 9.5, up: 1.5 }, { name: 'By the pillar', s: 4.4, to: 12.5, up: 1.7 }, { name: 'On the steps', s: 6.5, to: 14.5, up: 1.3 }, { name: 'Under the lip', s: 12.8, to: 21, up: 1.9 },
   { name: 'The turn', s: 18.2, to: 25.5, up: 2.2 }, { name: 'The last climb', s: 30.5, to: 40, up: 1.9 }, { name: 'The high place', s: 45.2, look: 'sea' }, { name: 'The seat', look: 'seat' }, { name: 'What was left', look: 'left' }, { name: 'Back down', s: 24, to: 16, up: 0.2 },
 ];
 
@@ -342,7 +342,7 @@ function go(k) {
   const put = (x, z) => { const g = stands(x, z, read(bare, x, z) + 1, 0.3) ?? read(bare, x, z); state.at = [x, g, z]; state.feet = g; return [x, g + Eye, z]; }, o = told.out;
   state.sits = false;
   if (p.look === 'seat') { const e = told.seat; put(e[0] - o[0] * 2.6 - o[1] * 1.6, e[2] - o[1] * 2.6 + o[0] * 1.6); face([state.at[0], state.at[1] + Eye, state.at[2]], [e[0] + o[0] * 2, e[1] + 0.35, e[2] + o[1] * 2]); }
-  else if (p.look === 'left') { const e = told.left; put(e[0] - o[0] * 1.25 - o[1] * 0.5, e[2] - o[1] * 1.25 + o[0] * 0.5); state.at[1] -= 1.02; face([state.at[0], state.at[1] + Eye, state.at[2]], [e[0], e[1] + 0.1, e[2]]); }
+  else if (p.look === 'left') { const e = told.left; put(e[0] - o[0] * 0.95 - o[1] * 0.42, e[2] - o[1] * 0.95 + o[0] * 0.42); state.at[1] = e[1] + 0.42 - Eye; face([state.at[0], state.at[1] + Eye, state.at[2]], [e[0], e[1] + 0.13, e[2]]); }
   else {
     const a = p.eye ?? along(p.s), e = put(a[0] + (p.off ?? 0), a[1]);
     if (p.look === 'sea') face(e, [e[0] + o[0] * 30, e[1] - 2.2, e[2] + o[1] * 30]);

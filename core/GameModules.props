@@ -455,6 +455,7 @@
     <GameModuleFile Include="$(Game)LandPlan/Ledges/LedgesPass.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Ledges/LedgesRock.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Ledges/LedgesSkin.cs"                        Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/Ledges/LedgesSpot.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Ledges/LedgesWalk.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LeftFine.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LightKept.cs"                                Module="landplan" />

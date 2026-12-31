@@ -122,6 +122,13 @@ public sealed class LedgesPass
         return Mathf.Sqrt(best) * side;
     }
 
+    public float Off(Vector2 at)
+    {
+        float best = 1e9f;
+        foreach (var m in middle) best = Mathf.Min(best, (m - at).sqrMagnitude);
+        return Mathf.Sqrt(best);
+    }
+
     public Vector2 On(float along)
     {
         for (int i = 1; i < middle.Count; i++)
@@ -262,16 +269,20 @@ public sealed class LedgesPass
         }
         var sits = end - Out * 0.7f + side * 1.9f;
         float turned = Mathf.Atan2(Out.x, Out.y) * Mathf.Rad2Deg;
-        Lies(sits - side * 0.6f, 0.12f, new Vector3(0.17f, 0.24f, 0.2f), turned + 4f, 0f, 3f, 50, 0.07f);
-        Lies(sits + side * 0.62f, 0.1f, new Vector3(0.2f, 0.25f, 0.18f), turned - 9f, 2f, -3f, 51, 0.07f);
-        Lies(sits, 0.4f, new Vector3(0.98f, 0.075f, 0.25f), turned + 1.5f, 1.5f, 1f, 52, 0.05f);
-        Seat = new Vector3(sits.x, Bare(sits) + 0.475f, sits.y);
         var left = end + Out * 0.9f - side * 1.7f;
-        Lies(left, -0.02f, new Vector3(0.42f, 0.12f, 0.36f), turned, 0f, 0f, 60, 0.06f);
-        Lies(left + side * 0.33f, 0.25f, new Vector3(0.07f, 0.23f, 0.22f), turned + 5f, 0f, 2f, 61, 0.035f);
-        Lies(left - side * 0.32f, 0.24f, new Vector3(0.08f, 0.22f, 0.2f), turned - 4f, 0f, -3f, 62, 0.035f);
-        Lies(left - Out * 0.02f, 0.52f, new Vector3(0.5f, 0.05f, 0.29f), turned + 3f, 2f, -2f, 63, 0.04f);
-        Left = new Vector3(left.x, Bare(left) + 0.115f, left.y);
+        float under = Bare(sits), beneath = Bare(left);
+        float Of(Vector2 at, float level) => level - Bare(at);
+        Lies(sits - side * 0.6f, Of(sits - side * 0.6f, under) + 0.1f, new Vector3(0.17f, 0.27f, 0.2f), turned + 4f, 0f, 3f, 50, 0.07f);
+        Lies(sits + side * 0.62f, Of(sits + side * 0.62f, under) + 0.09f, new Vector3(0.2f, 0.27f, 0.18f), turned - 9f, 2f, -3f, 51, 0.07f);
+        Lies(sits, 0.41f, new Vector3(0.98f, 0.075f, 0.25f), turned + 1.5f, 1.5f, 1f, 52, 0.05f);
+        Seat = new Vector3(sits.x, under + 0.485f, sits.y);
+        Lies(left, 0f, new Vector3(0.46f, 0.14f, 0.36f), turned, 0f, 0f, 60, 0.06f);
+        Lies(left + side * 0.33f, Of(left + side * 0.33f, beneath) + 0.27f, new Vector3(0.07f, 0.24f, 0.22f), turned + 5f, 0f, 2f, 61, 0.035f);
+        Lies(left - side * 0.32f, Of(left - side * 0.32f, beneath) + 0.26f, new Vector3(0.08f, 0.23f, 0.2f), turned - 4f, 0f, -3f, 62, 0.035f);
+        Lies(left - Out * 0.02f, 0.54f, new Vector3(0.5f, 0.05f, 0.29f), turned + 3f, 2f, -2f, 63, 0.04f);
+        float lies = beneath + 0.4f;
+        while (lies > beneath && small.In(new Vector3(left.x, lies, left.y)) > 0f) lies -= 0.004f;
+        Left = new Vector3(left.x, lies, left.y);
     }
 
     public bool Free(Vector2 at) => at.y < -9f || at.x > 32f && at.y < 50f && Falls(at) < -2f;

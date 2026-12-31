@@ -2512,6 +2512,11 @@ and the sailing word follows once in brackets.
   alone it gives the near map, the **verge** (the grass brought to the earth's ragged edge), the earth by its ground,
   the stones, and the path's far look as one worn line. The hill path is the first made by it.
 
+**Kit of steps**, and the **pass through the ledges** (brief 699, proposed)
+: Where a worn path climbs, people take what lies there: logs held by pegs, squared timbers, slabs prised from the ledge, footholds hewn in the rock, driftwood held by stones (`StepsLaid`, `StepsShapes`; `StepStuff` names the five). It
+  has two dials, how old and how used. The **pass** (`LedgesPass`) is a cleft between two masses of tilted beds that climbs by such steps, turns once and comes out high over the sea; its **mouth** is the lower end, its **high place** the
+  upper, where a **seat** stands and a carved boat was left (`docs/design/places/ledges-pass/`).
+
 **Dry things** (a raft's)
 : What burns on a raft (#1592, `RaftFire`, `DryCargo`): her sail, her halyard and sheets, a mat, and dry cargo. Her logs and mast are wet: they
   blacken and never burn, and the black on the logs wears off. The **bailer** is the jar she carries to throw water with.

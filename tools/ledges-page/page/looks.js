@@ -33,7 +33,7 @@ vec3 aired(vec3 c, vec3 at) {
 }
 vec3 lit(vec3 colour, vec3 at, vec3 n, float sky, float rough) {
   float sun = max(dot(n, uSun), 0.0) * shade(at, n), up = n.y * 0.5 + 0.5;
-  vec3 dim = mix(uSoil, uSky, up) * (0.16 + 0.84 * sky) / (0.5 + 1.0 * sky);
+  vec3 dim = mix(uSoil, uSky, up) * (0.12 + 0.88 * sky) / (0.45 + 1.05 * sky);
   vec3 h = normalize(uSun + normalize(uEye - at));
   float shine = pow(max(dot(n, h), 0.0), 24.0) * (1.0 - rough) * sun;
   return colour * (uSunny * sun + dim + uSunny * 0.06 * sky * sky) + uSunny * shine * 0.25;
@@ -48,28 +48,29 @@ float strata(vec3 p, float v) {
   float bend = n3(p * 0.7).a * 0.25;
   float a = n3(vec3(p.x * 0.6, (v + bend) * 9.0, p.z * 0.6)).r, b = n3(vec3(p.x * 2.1 + 7.0, (v + bend) * 31.0, p.z * 2.1)).g, c = n3(p * 4.3 + 3.0).b, d = n3(p * 13.0).a, f = n3(p * 37.0).r, e = n3(p * vec3(1.9, 1.3, 1.9) + 11.0).r;
   float pits = smoothstep(0.2, 0.5, n3(p * vec3(8.0, 11.0, 8.0) + 21.0).g) * smoothstep(-0.1, 0.3, e), crack = smoothstep(0.09, 0.0, abs(n3(vec3(p.x * 0.9, v * 0.6, p.z * 0.9) + 50.0).b + 0.12 * c));
-  return a * 0.55 + b * 0.4 + c * 0.5 + d * 0.34 + f * 0.2 + e * 0.5 - pits * 0.9 - crack * 1.1 + n3(p * 83.0).g * 0.16;
+  float grit = abs(n3(p * 6.1 + 40.0).r), bite = 1.0 - abs(n3(p * vec3(2.7, 4.4, 2.7) + 70.0).g);
+  return a * 0.5 + b * 0.4 + c * 0.5 + d * 0.42 + f * 0.3 + e * 0.4 + grit * 0.9 - 0.3 - bite * bite * bite * 0.9 - pits * 0.9 - crack * 1.1 + n3(p * 83.0).g * 0.16;
 }
 vec3 stoneOf(vec3 at, inout vec3 n, float tone, float damp, float crease, float sky, float mossy, float near) {
   float v = dot(at, uBedUp), e = 0.007 + near * 0.0025;
   float h = strata(at, v);
   vec3 slope = vec3(strata(at + vec3(e, 0.0, 0.0), v + uBedUp.x * e), strata(at + vec3(0.0, e, 0.0), v + uBedUp.y * e), strata(at + vec3(0.0, 0.0, e), v + uBedUp.z * e)) - h;
   vec3 broad = n;
-  n = turnedBy(n, slope / e, 0.021 / (1.0 + near * 0.03));
+  n = turnedBy(n, slope / e, 0.027 / (1.0 + near * 0.03));
   vec4 wide = n3(at * 0.55 + 4.0), mid = n3(at * 1.7 + 9.0), fine = n3(at * 11.0);
-  vec3 c = mix(vec3(0.235, 0.215, 0.185), vec3(0.42, 0.385, 0.33), clamp(tone * 0.75 + 0.2 + wide.r * 0.3 + h * 0.14, 0.0, 1.0));
-  c = mix(c, vec3(0.40, 0.285, 0.18), smoothstep(0.15, 0.7, wide.g + mid.r * 0.4) * 0.45);
+  vec3 c = mix(vec3(0.115, 0.115, 0.1), vec3(0.3, 0.292, 0.25), clamp(tone * 0.75 + 0.2 + wide.r * 0.3 + h * 0.14, 0.0, 1.0));
+  c = mix(c, vec3(0.27, 0.2, 0.135), smoothstep(0.3, 0.8, wide.g + mid.r * 0.4) * 0.4);
   float run = n3(vec3(at.x * 2.2, at.y * 0.22, at.z * 2.2) + 15.0).r;
   c = mix(c, vec3(0.085, 0.08, 0.075), smoothstep(0.1, 0.65, run + 0.35 * wide.b) * 0.6 * step(-0.2, broad.y));
-  c *= mix(0.5, 1.0, smoothstep(0.0, 0.7, crease)) * clamp(1.0 + 0.42 * h, 0.35, 1.5);
+  c *= mix(0.2, 1.0, smoothstep(0.0, 0.62, crease)) * clamp(1.0 + 0.55 * h, 0.22, 1.6);
   float grey = smoothstep(0.16, 0.42, mid.g + fine.r * 0.3 + wide.a * 0.4) * smoothstep(0.3, 0.75, sky + crease * 0.4);
-  c = mix(c, vec3(0.44, 0.48, 0.39) * (0.85 + 0.3 * fine.g), grey * 0.55);
-  c = mix(c, c * vec3(0.72, 0.74, 0.78), opened(at));
+  c = mix(c, vec3(0.35, 0.385, 0.31) * (0.85 + 0.3 * fine.g), grey * 0.55);
+  c = mix(c, c * vec3(0.7, 0.71, 0.73), opened(at));
   c = mix(c, vec3(0.5, 0.33, 0.07), opened(at) * smoothstep(0.55, 0.68, mid.a + fine.b * 0.45) * 0.6);
   float lies = broad.y * 0.95 + n.y * 0.3 + wide.b * 0.42 + mid.b * 0.38 + fine.b * 0.16 + (damp - 0.45) * 0.7 + (mossy - 0.5) * 1.1 - opened(at) * 1.75 + n3(at * 27.0).g * 0.12 + (1.0 - crease) * 0.25;
-  float moss = smoothstep(0.42, 0.72, lies) * smoothstep(0.08, 0.32, sky), thin = smoothstep(0.12, 0.5, lies) * smoothstep(0.08, 0.35, sky);
-  vec3 green = mix(vec3(0.055, 0.085, 0.018), vec3(0.2, 0.245, 0.05), clamp(0.5 + mid.a * 0.45 + fine.a * 0.5 + n3(at * 33.0).b * 0.4, 0.0, 1.0));
-  c = mix(c, vec3(0.2, 0.25, 0.1) * (0.8 + 0.5 * fine.g), thin * 0.45);
+  float moss = smoothstep(0.4, 0.62, lies + n3(at * 9.0 + 3.0).r * 0.22 + h * 0.12) * smoothstep(0.08, 0.32, sky), thin = smoothstep(0.12, 0.5, lies) * smoothstep(0.08, 0.35, sky);
+  vec3 green = mix(vec3(0.04, 0.058, 0.014), vec3(0.185, 0.215, 0.045), clamp(0.5 + mid.a * 0.45 + fine.a * 0.5 + n3(at * 33.0).b * 0.4, 0.0, 1.0));
+  c = mix(c, vec3(0.17, 0.21, 0.085) * clamp(0.75 + 0.6 * fine.g + 0.4 * h, 0.3, 1.5), thin * 0.6);
   c = mix(c, green, moss);
   vec3 tuft = vec3(n3(at * 21.0).rg, n3(at * 21.0 + 5.0).b);
   n = normalize(mix(n, normalize(broad + tuft * 0.55), moss * 0.85));
@@ -79,11 +80,11 @@ vec3 stoneOf(vec3 at, inout vec3 n, float tone, float damp, float crease, float 
 const Earthy = `
 vec3 earthOf(vec3 at, inout vec3 n, float trod, float sky, out float damp) {
   vec4 a = n3(at * 1.4 + 2.0), b = n3(at * 6.0), d = n3(at * 19.0);
-  vec3 soil = mix(vec3(0.115, 0.078, 0.058), vec3(0.24, 0.165, 0.12), clamp(0.5 + a.r * 0.5 + b.r * 0.35 + d.r * 0.25, 0.0, 1.0));
-  vec3 worn = mix(vec3(0.19, 0.14, 0.11), vec3(0.32, 0.245, 0.19), clamp(0.5 + a.g * 0.6 + d.g * 0.3, 0.0, 1.0));
+  vec3 soil = mix(vec3(0.075, 0.05, 0.042), vec3(0.17, 0.115, 0.092), clamp(0.5 + a.r * 0.5 + b.r * 0.35 + d.r * 0.25, 0.0, 1.0));
+  vec3 worn = mix(vec3(0.115, 0.082, 0.07), vec3(0.215, 0.16, 0.13), clamp(0.5 + a.g * 0.6 + d.g * 0.3, 0.0, 1.0));
   vec3 one = texture(uLitter, at.xz * 0.42).rgb, two = texture(uLitter, at.zx * vec2(0.31, -0.31) + 0.37).rgb;
   float airy = opened(at), heap = smoothstep(-0.3, 0.45, -airy * 0.55 + a.b + b.g * 0.35 - trod * 1.15 + 0.12 - (1.0 - smoothstep(0.55, 0.85, n.y)) * 1.5);
-  vec3 c = mix(mix(soil, worn, trod), mix(one, two, step(0.0, a.a)), heap * 0.9);
+  vec3 c = mix(mix(soil, worn, trod), mix(one, two, step(0.0, a.a)) * vec3(0.6, 0.55, 0.55), heap * 0.9);
   damp = 1.0 - trod;
   n = turnedBy(n, vec3(b.r + d.r, 0.0, b.b + d.b), 0.12 + 0.16 * heap);
   return c * mix(0.75, 1.0, sky);
@@ -100,7 +101,7 @@ void main() {
   vec3 n = normalize(vUp);
   float near = length(uEye - vAt);
   float side = n3(vAt * 0.21).r;
-  float mossy = 0.36 + 0.34 * smoothstep(-0.5, 0.8, vUp.x * -0.7 + side * 0.6) + 0.12 * vTold.r;
+  float mossy = 0.36 + 0.62 * smoothstep(-0.2, 0.9, vUp.x * -0.8 + side * 0.5) + 0.12 * vTold.r;
   vec3 broad = n, c = stoneOf(vAt, n, vTold.r, vTold.g, vTold.b, vTold.a, mossy, near);
   float ledge = smoothstep(0.62, 0.9, broad.y) * smoothstep(0.1, 0.5, n3(vAt * 0.8 + 30.0).g + 0.2 * (1.0 - vTold.b)) * (1.0 - opened(vAt));
   float damp;
@@ -127,7 +128,7 @@ void main() {
   float open = smoothstep(-9.0, 1.0, dot(vAt.xz - vec2(27.5, 36.2), vec2(0.86, 0.51)) + n3(vAt * 0.3).g * 4.0);
   float moss = smoothstep(0.1, 0.5, n3(vAt * 0.9 + 8.0).r + n3(vAt * 3.0).g * 0.4 - 0.12) * smoothstep(0.9, 1.6, edge) * (1.0 - open);
   vec4 f = n3(vAt * 13.0);
-  c = mix(c, mix(vec3(0.07, 0.12, 0.028), vec3(0.2, 0.27, 0.055), 0.5 + 0.5 * f.r), moss * 0.85);
+  c = mix(c, mix(vec3(0.045, 0.07, 0.018), vec3(0.15, 0.185, 0.045), 0.5 + 0.5 * f.r), moss * 0.85);
   vec3 turf = mix(vec3(0.09, 0.11, 0.035), vec3(0.23, 0.22, 0.085), clamp(0.5 + n3(vAt * 0.9).b * 0.5 + f.g * 0.4 + n3(vAt * 41.0).a * 0.35, 0.0, 1.0));
   c = mix(c, turf, open * (1.0 - trod * 0.7) * smoothstep(-0.5, 0.0, n3(vAt * 0.7 + 3.0).a));
   float steep = smoothstep(0.86, 0.66, broad.y);
@@ -156,7 +157,7 @@ void main() {
   } else {
     bool root = what > 0.62;
     float g = grained(vGrain, vTold.r), e = 0.004, gx = grained(vGrain + vec2(0.0, e), vTold.r) - g;
-    vec3 fresh = mix(vec3(0.27, 0.18, 0.11), vec3(0.42, 0.3, 0.19), vTold.r), old = mix(vec3(0.15, 0.125, 0.11), vec3(0.3, 0.27, 0.24), vTold.r);
+    vec3 fresh = mix(vec3(0.22, 0.145, 0.09), vec3(0.34, 0.24, 0.15), vTold.r), old = mix(vec3(0.09, 0.07, 0.06), vec3(0.2, 0.165, 0.145), vTold.r);
     if (uStuff > 3.5) { fresh = vec3(0.4, 0.35, 0.28); old = mix(vec3(0.3, 0.285, 0.26), vec3(0.47, 0.45, 0.41), vTold.r); }
     if (root) { fresh = vec3(0.17, 0.12, 0.085); old = vec3(0.2, 0.15, 0.115); }
     if (vGrain.x < -0.5) {
@@ -174,9 +175,9 @@ void main() {
       n = turnedBy(n, vec3(0.0, gx, gx * 0.4) / e, 0.006);
     }
     float mud = smoothstep(0.0, 0.7, vTold.b + 0.4 * n3(vAt * 4.0).r - 0.2);
-    c = mix(c, vec3(0.25, 0.19, 0.145) * (0.9 + 0.3 * g), mud * 0.5 * float(!root));
+    c = mix(c, vec3(0.17, 0.125, 0.1) * (0.9 + 0.3 * g), mud * 0.5 * float(!root));
     float moss = smoothstep(0.32, 0.62, vTold.g + 0.35 * n3(vAt * 6.0).g + 0.2 * n3(vAt * 19.0).r);
-    c = mix(c, mix(vec3(0.09, 0.14, 0.03), vec3(0.25, 0.33, 0.06), 0.5 + 0.5 * n3(vAt * 15.0).b), moss);
+    c = mix(c, mix(vec3(0.05, 0.075, 0.018), vec3(0.18, 0.215, 0.045), 0.5 + 0.5 * n3(vAt * 15.0).b), moss);
   }
   float low = 1.0;
   oSeen = vec4(seen(aired(lit(c, vAt, n, l * low, 0.85), vAt)), 1.0);

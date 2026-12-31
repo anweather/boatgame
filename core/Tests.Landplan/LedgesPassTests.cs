@@ -64,4 +64,41 @@ public class LedgesPassTests
         Assert.That(a.tris.Count / 3, Is.GreaterThan(4000));
         Assert.That(a.verts.All(v => !float.IsNaN(v.x + v.y + v.z)) && a.told.All(c => c.a >= 0f && c.a <= 1f));
     }
+
+    static readonly LedgesSpot whole = new() { at = new Vector2(140f, -60f), turn = 1.1f, level = 31f };
+
+    static float Island(Vector2 at)
+    {
+        var p = whole.Local(at);
+        float far = Mathf.Clamp01((new Vector2(p.x - 4f, p.y - 16f).magnitude - 60f) / 160f);
+        return Mathf.Lerp(whole.level + pass.Bare(p), -20f, far * far * (3f - 2f * far)) + 0.6f * Mathf.Sin(at.x * 0.05f) * Mathf.Sin(at.y * 0.06f);
+    }
+
+    [Test]
+    public void AHillThatClimbsAsItDoesIsFoundAndAFlatOneIsNot()
+    {
+        var spot = LedgesSpot.Of(pass, Island, 420f, _ => true);
+        Assert.That(spot, Is.Not.Null);
+        Assert.That((spot.at - whole.at).magnitude, Is.LessThan(20f));
+        Assert.That(spot.off, Is.LessThan(LedgesSpot.MeanOff));
+        Assert.That(LedgesSpot.Of(pass, Island, 420f, _ => true).at, Is.EqualTo(spot.at));
+        Assert.That(LedgesSpot.Of(pass, _ => 20f, 300f, _ => true), Is.Null);
+        Assert.That(LedgesSpot.Of(pass, Island, 420f, _ => false), Is.Null);
+    }
+
+    [Test]
+    public void ItsGroundIsLedIntoTheIslandsWithNoStepAndLeavesTheRestAlone()
+    {
+        var there = whole.World(pass.On(10f));
+        Assert.That((whole.Local(there) - pass.On(10f)).magnitude, Is.LessThan(1e-3f));
+        Assert.That(whole.Meets(pass, there, -3f), Is.EqualTo(whole.level + pass.Ground(pass.On(10f))).Within(1e-3f));
+        Assert.That(whole.Meets(pass, whole.at + new Vector2(120f, 40f), 7f), Is.EqualTo(7f));
+        foreach (float s in new[] { -8f, 20f, 48f })
+            for (float turn = 0f; turn < 6.28f; turn += 0.4f)
+                for (float far = LedgesSpot.Within; far < LedgesSpot.Beyond + 3f; far += 0.5f)
+                {
+                    Vector2 p = pass.On(s) + new Vector2(Mathf.Cos(turn), Mathf.Sin(turn)) * far, q = p + new Vector2(0.1f, 0f);
+                    Assert.That(Mathf.Abs(whole.Share(pass, whole.World(p)) - whole.Share(pass, whole.World(q))), Is.LessThan(0.02f));
+                }
+    }
 }

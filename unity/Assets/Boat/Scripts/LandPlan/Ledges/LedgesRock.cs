@@ -48,7 +48,7 @@ public sealed class LedgesRock
         {
             beds.Add(at);
             float u = U(k, 3), thin = U(k / 3, 4);
-            at += thin < 0.45f ? Mathf.Lerp(0.2f, 0.5f, u) : Mathf.Lerp(0.6f, 1.6f, u * u * 0.6f + 0.4f * u);
+            at += thin < 0.5f ? Mathf.Lerp(0.2f, 0.48f, u) : Mathf.Lerp(0.55f, 1.4f, u * u * 0.6f + 0.4f * u);
             k++;
         }
         beds.Add(at);
@@ -150,7 +150,8 @@ public sealed class LedgesRock
         float up = Vector3.Dot(at, bedUp), a = Vector3.Dot(at, first), b = Vector3.Dot(at, second);
         float layer = up / 0.31f + 0.7f * Noise(a / 2.7f, up / 1.3f, b / 2.7f), within = layer - Mathf.Floor(layer), cut = Mathf.Abs(within - 0.5f) * 2f;
         float parted = Mathf.Clamp01(0.55f + 0.9f * Noise(a / 1.6f + 3f, up / 0.8f, b / 1.6f));
-        return 0.12f * Noise(a / 1.7f, up / 0.8f, b / 1.7f) + 0.1f * Noise(a / 0.75f + 5f, up / 0.34f, b / 0.75f) + 0.045f * Noise(a / 0.42f, up / 0.16f + 9f, b / 0.42f) + 0.1f * parted * cut * cut * cut;
+        float ridge = 1f - Mathf.Abs(Noise(a / 0.95f + 21f, up / 0.5f, b / 0.95f)), chipped = Mathf.Abs(Noise(a / 0.55f + 33f, up / 0.45f + 4f, b / 0.55f));
+        return 0.13f * ridge * ridge * ridge * ridge - 0.05f + 0.07f * chipped + 0.1f * Noise(a / 1.7f, up / 0.8f, b / 1.7f) + 0.1f * Noise(a / 0.75f + 5f, up / 0.34f, b / 0.75f) + 0.045f * Noise(a / 0.42f, up / 0.16f + 9f, b / 0.42f) + 0.1f * parted * cut * cut * cut;
     }
 
     public float Plain(Vector3 at) => Said(at, out _, out _);
