@@ -539,6 +539,7 @@ public sealed class HomeVillageWorks : VillageLayer
         {
             float u = Mathf.Lerp(-34f, 38f, U(k, 8511)), v = Mathf.Lerp(-47f, -29f, U(k, 8513)), pick = U(k, 8515), size = 0.6f + 0.7f * U(k, 8517);
             if (plan.site.keptWays.Exists(w => { for (int i = 1; i < w.Length; i++) if (HomeWay.Segment(site.At(u, v), w[i - 1], w[i]) < 1.8f) return true; return false; })) continue;
+            if (plan.huts.Exists(h => h.Outside(site.At(u, v)) < 0.6f)) continue;
             var foot = G(u, v, -0.04f);
             if (pick < 0.45f) HomeParts.Fern(r, foot, size, 440 + k);
             else if (pick < 0.62f) HomeParts.Taro(r, foot, size, 440 + k);
@@ -667,7 +668,7 @@ public sealed class HomeVillageWorks : VillageLayer
     void Rests()
     {
         var r = New("rests");
-        var bench = G(OldBench.x, OldBench.y);
+        var bench = G(HomeLived.Bench(plan).x, HomeLived.Bench(plan).y);
         StiltParts.Slat(r, CityLooks.Drift, bench + new Vector3(-1.2f, 0.42f, 0f), bench + new Vector3(1.2f, 0.42f, 0f), 0.42f, 0.08f, Vector3.up);
         r.Rest(bench + Vector3.up * 0.46f, 0f, RestPose.Seat, 2);
         foreach (float s in new[] { -0.9f, 0.9f }) HomeParts.Stone(r, bench + new Vector3(s, 0.1f, 0f), new Vector3(0.24f, 0.27f, 0.22f), 30f, 81, CityLooks.Coral);

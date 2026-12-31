@@ -118,6 +118,7 @@ public sealed partial class LongAges
             return;
         }
         CutDown(years);
+        if (asked.widens > 0) Widened(years);
         LaidDown(years);
         Crept(years);
     }
@@ -240,6 +241,26 @@ public sealed partial class LongAges
             load[c] = h - now;
             soil[c] = (int)Math.Max(0.0, soil[c] - load[c]);
             ground[c] = (int)now;
+        }
+    }
+
+    void Widened(int years)
+    {
+        double each = (double)cell * cell, from = Math.Floor(asked.widensFrom * 65536.0 * 256.0 / each);
+        for (int r = 0; r < reach; r++)
+        {
+            int c = order[r];
+            if (flow[c] < 0 || water[c] < from || pooled[c]) continue;
+            double root = Math.Floor(WaterCuts.Root(water[c] * each) / 256.0);
+            for (int k = 0; k < Links; k++)
+            {
+                int o = c + StepY[k] * wide + StepX[k];
+                if (ground[o] <= ground[c] || holds[o] == 0 || water[o] >= water[c]) continue;
+                double now = WaterCuts.Cut(ground[o], ground[c], WaterCuts.Force(Math.Floor(asked.widens * (double)holds[o] / 256.0), years, root, link[c * Links + k]));
+                load[c] += ground[o] - now;
+                soil[o] = (int)Math.Max(0.0, soil[o] - (ground[o] - now));
+                ground[o] = (int)now;
+            }
         }
     }
 

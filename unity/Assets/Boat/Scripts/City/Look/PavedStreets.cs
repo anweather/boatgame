@@ -28,7 +28,7 @@ public sealed partial class PavedStreets
     sealed class Piece
     {
         public int order;
-        public bool square, kerbed;
+        public bool square, kerbed, bridge, slabbed;
         public float half, top = float.NegativeInfinity;
         public Vector2[] line, way;
         public float[] along, level;
@@ -95,9 +95,9 @@ public sealed partial class PavedStreets
         foreach (var b in buildings) Walled(b);
         partly = CityFloors.Earthen(plan);
         foreach (var a in plan.areas)
-            if (!partly && a.radius > 0f && (a.kind == CityYard.Square || CityJoins.IsJoint(a))) Square(a);
+            if (CityFloors.Paved(plan, a) && a.radius > 0f && (a.kind == CityYard.Square || CityJoins.IsJoint(a))) Square(a);
         foreach (var s in plan.streets)
-            if (s.way.points.Count > 1 && (!partly || CityFloors.Flagged(plan, s))) Ribbon(s.way.points, Mathf.Max(0.6f, s.way.halfWidth), s.level, (s.main ? 2 : StreetUpkeep.Lane(s) ? 5 : s.rank == RoadRank.Major ? 3 : 4) * 100000, !StreetUpkeep.Lane(s), upkeep.Along(s));
+            if (s.way.points.Count > 1 && (!partly || CityFloors.Flagged(plan, s))) Ribbon(s.way.points, Mathf.Max(0.6f, s.way.halfWidth), s.level || StreetBridges.Is(plan, s), (s.main ? 2 : StreetUpkeep.Lane(s) ? 5 : s.rank == RoadRank.Major ? 3 : 4) * 100000, !StreetUpkeep.Lane(s), upkeep.Along(s), StreetBridges.Is(plan, s));
         foreach (var e in plan.waterfront)
             if (!partly && e.door && e.kind == CityEdgeKind.Quay && e.line.Count > 1) Ribbon(e.line.Select(p => new Vector3(p.x, 0f, p.y)).ToList(), Mathf.Max(0.6f, e.half), false, 600000, false, upkeep.Quay);
         if (!partly)
@@ -114,6 +114,7 @@ public sealed partial class PavedStreets
         LowWork.For(0, blocks.Count, i => blocks[i].sets = Sets(blocks[i]));
         foreach (var b in blocks)
         {
+            if (b.piece.slabbed) continue;
             Grid(b.sets);
             foreach (var ends in RunOut(b)) Grid(ends);
             if (b.kerb == null) drawnOn[b.piece] = b;
@@ -164,12 +165,12 @@ public sealed partial class PavedStreets
     void Square(CityArea a)
     {
         var front = a.front.sqrMagnitude > 1e-6f ? a.front.normalized : Vector2.up;
-        var p = new Piece { square = true, kerbed = true, half = a.radius, top = a.top, shelf = a.shelf ?? a.form?.Shelf(), form = a.form, order = Mathf.RoundToInt(99999f - a.radius * 100f), line = new[] { a.at }, way = new[] { front }, kept = at => upkeep.Square(a, at) };
+        var p = new Piece { square = true, slabbed = SquareFlights.Floors(a), kerbed = true, half = a.radius, top = a.top, shelf = a.shelf ?? a.form?.Shelf(), form = a.form, order = Mathf.RoundToInt(99999f - a.radius * 100f), line = new[] { a.at }, way = new[] { front }, kept = at => upkeep.Square(a, at) };
         all.Add(p);
         Put(near, a.at - Vector2.one * (a.radius + Reach), a.at + Vector2.one * (a.radius + Reach), (p, 0, 0));
     }
 
-    void Ribbon(IReadOnlyList<Vector3> points, float half, bool level, int order, bool kerbed, Func<Vector2, (float, float)> kept)
+    void Ribbon(IReadOnlyList<Vector3> points, float half, bool level, int order, bool kerbed, Func<Vector2, (float, float)> kept, bool bridge = false)
     {
         var line = new List<Vector2> { new(points[0].x, points[0].z) };
         var high = new List<float> { points[0].y };
@@ -203,7 +204,7 @@ public sealed partial class PavedStreets
             smooth[i] = sum / share;
             levels[i] = up / share;
         }
-        var p = new Piece { half = half, kerbed = kerbed, line = smooth, way = new Vector2[count], along = new float[count], level = level ? levels : null, kept = kept };
+        var p = new Piece { half = half, bridge = bridge, kerbed = kerbed, line = smooth, way = new Vector2[count], along = new float[count], level = level ? levels : null, kept = kept };
         for (int i = 1; i < count; i++) p.along[i] = p.along[i - 1] + (smooth[i] - smooth[i - 1]).magnitude;
         for (int i = 0; i < count; i++) p.way[i] = (smooth[Mathf.Min(i + 1, count - 1)] - smooth[Mathf.Max(i - 1, 0)]).normalized;
         p.order = order + 50000 - Mathf.Min(49000, Mathf.RoundToInt(p.Length * 20f));

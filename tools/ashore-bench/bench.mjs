@@ -10,6 +10,7 @@ import { basis, seenFrom, seenFromSun } from '../kit-bench/lib.mjs';
 import { torchIn } from '../sea-bench/bench.mjs';
 import { harmonicsOf, filmOptions, options, shadowBox } from './lib.mjs';
 import { countedShader, saidOf } from './counting.mjs';
+import { Lit, lightSaid, litText } from './lit.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
@@ -85,7 +86,7 @@ const passes = [
 
 export function compiled(t) {
   const out = join(build, 'spv'), stamp = join(out, 'reflects.json');
-  const since = Math.max(...shaderFolders.map(newest), newest(join(here, 'include')), statSync(join(here, 'around.hlsl')).mtimeMs, statSync(join(here, 'lamps.hlsl')).mtimeMs, statSync(fileURLToPath(import.meta.url)).mtimeMs);
+  const since = Math.max(...shaderFolders.map(newest), newest(join(here, 'include')), statSync(join(here, 'around.hlsl')).mtimeMs, statSync(join(here, 'lamps.hlsl')).mtimeMs, statSync(join(here, 'lit.mjs')).mtimeMs, statSync(fileURLToPath(import.meta.url)).mtimeMs);
   if (existsSync(stamp) && statSync(stamp).mtimeMs > since) return JSON.parse(readFileSync(stamp, 'utf8'));
   mkdirSync(out, { recursive: true });
   const reflects = {};
@@ -99,6 +100,9 @@ export function compiled(t) {
     writeFileSync(src, words.map((w) => `#define ${w}\n`).join('') + (['cut', 'palm'].includes(name) ? sampledCut(p.text) : p.text));
     const include = [/tone/.test(name) ? join(here, '../sky-bench/include') : join(here, 'include'), folder, join(here, '../sky-bench/include')];
     reflects[name] = { vert: dxc(src, 'vs', p.vertex, `${name}.vert.spv`, include), frag: dxc(src, 'ps', p.fragment, `${name}.frag.spv`, include) };
+    if (!Lit[name]) continue;
+    writeFileSync(join(out, `${name}-lit.hlsl`), litText(name, readFileSync(src, 'utf8')));
+    reflects[name].lit = { vert: dxc(join(out, `${name}-lit.hlsl`), 'vs', p.vertex, `${name}-lit.vert.spv`, include), frag: dxc(join(out, `${name}-lit.hlsl`), 'ps', p.fragment, `${name}-lit.frag.spv`, include) };
   }
   const around = join(here, 'around.hlsl'), include = [join(here, 'include'), join(scripts, 'Air/Shaders')];
   for (const [name, vert, frag] of [['sky', 'SkyVert', 'SkyFrag'], ['sea', 'SeaVert', 'SeaFrag'], ['thing', 'ThingVert', 'ThingFrag']])
@@ -115,7 +119,7 @@ const saidPlayed = (p) => {
 };
 
 const lights = new Map();
-function lightFrom(sky) {
+export function lightFrom(sky) {
   if (lights.has(sky.file)) return lights.get(sky.file);
   const bytes = readFileSync(sky.file), px = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.length / 4);
   const toward = ([x, y, z]) => {
@@ -147,14 +151,14 @@ function laidIsland(t, o, folder) {
     console.log(run(t.dotnet, [dll, 'far', folder, String(o.seed), String(o.key), '0', ...(o.plants ? ['--plants'] : [])], t.env).trim());
     return whole();
   }
-  const told = run(t.dotnet, [dll, o.shot ? 'film' : 'lay', folder, o.seed, o.key, o.shot ?? o.eyes.join(','), ...(o.shot ? ['--from', o.from, '--frames', o.frames, '--passing', o.passing] : []), '--fov', o.fov, '--aspect', o.size[0] / o.size[1], '--wind', o.wind, '--clock', o.clock, '--hour', o.hour, '--animals', o.animals || 'none', '--beasts', o.beasts || 'none', '--look', o.look || 'none', '--paving', o.paving || 'none', '--dials', o.dials || 'none', '--city', o.city || 'none', '--recipe', o.recipe || 'none', ...(o.city ? ['-town-nights'] : []), ...(['lived', 'paved'].includes(o.city) && !process.env.BENCH_RIBBONS ? ['-paved-streets'] : []), ...(o.houses ? ['-chalk-houses', '-city-houses-whole'] : []), ...(o.landFirst ? ['-land-first'] : []), ...(o.lifeFirst ? ['-life-first'] : []), ...(o.worn ? ['--worn'] : []), ...(o.layers ? ['--layers'] : []), ...(o.noColumns || o.somewhere ? ['-no-columns', ...(o.somewhere ? ['somewhere'] : [])] : []), ...(o.valleyRock ? [`-valley-rock-${o.valleyRock}`] : []), ...(o.gravelStreams ? ['-gravel-streams'] : []), '--day', o.day, '--rate', o.rate, '--leaf', o.leaf, ...(o.rained ? ['--rained', o.rained, '--rained-side', o.rainedSide] : []), '--sun-up', o.sun[1], '--sun-x', o.sun[0], '--sun-z', o.sun[2], '--film', o.film || '1', '--crew', o.crew || 'none', ...(o.plants ? ['--plants'] : []), ...(o.cut ? ['--cut-leaves'] : []), ...(o.fall ? ['--home-fall'] : []), ...(o.truly ? ['-true-size'] : []), ...(o.was ? ['--was'] : []), ...(o.whole ? ['--whole'] : []), ...(o.gorge ? ['--gorge'] : []), ...(o.river ? ['--river'] : []), ...(o.dark ? ['--dark'] : []), ...(o.cliffs ? ['--cliffs'] : []), ...(o.shown ? ['--shown'] : []), ...(o.trodden ? ['--trodden'] : []), ...(o.underfoot ? ['--underfoot'] : [])].map(String), t.env);
+  const told = run(t.dotnet, [dll, o.shot ? 'film' : 'lay', folder, o.seed, o.key, o.shot ?? o.eyes.join(','), ...(o.shot ? ['--from', o.from, '--frames', o.frames, '--passing', o.passing] : []), '--fov', o.fov, '--aspect', o.size[0] / o.size[1], '--wind', o.wind, '--clock', o.clock, '--hour', o.hour, '--animals', o.animals || 'none', '--beasts', o.beasts || 'none', '--look', o.look || 'none', '--paving', o.paving || 'none', '--dials', o.dials || 'none', '--city', o.city || 'none', '--recipe', o.recipe || 'none', ...(o.city ? ['-town-nights'] : []), ...(['lived', 'paved'].includes(o.city) && !process.env.BENCH_RIBBONS ? ['-paved-streets'] : []), ...(o.houses ? ['-chalk-houses', '-city-houses-whole'] : []), ...(o.clothes ? ['-city-clothes'] : []), ...(o.cityRains ? ['-city-rains'] : []), ...(o.landFirst ? ['-land-first'] : []), ...(o.oldLand ? ['-old-land'] : []), ...(o.lifeFirst ? ['-life-first'] : []), ...(o.noColumns || o.somewhere ? ['-no-columns', ...(o.somewhere ? ['somewhere'] : [])] : []), ...(o.valleyRock ? [`-valley-rock-${o.valleyRock}`] : []), ...(o.gravelStreams ? ['-gravel-streams'] : []), '--day', o.day, '--rate', o.rate, '--leaf', o.leaf, ...(o.rained ? ['--rained', o.rained, '--rained-side', o.rainedSide] : []), '--sun-up', o.sun[1], '--sun-x', o.sun[0], '--sun-z', o.sun[2], '--film', o.film || '1', '--crew', o.crew || 'none', ...(o.plants ? ['--plants'] : []), ...(o.cut ? ['--cut-leaves'] : []), ...(o.fall ? ['--home-fall'] : []), ...(o.truly ? ['-true-size'] : []), ...(o.was ? ['--was'] : []), ...(o.whole ? ['--whole'] : []), ...(o.gorge ? ['--gorge'] : []), ...(o.river ? ['--river'] : []), ...(o.worn ? ['--worn'] : []), ...(o.layers ? ['--layers'] : []), ...(o.dark ? ['--dark'] : []), ...(o.cliffs ? ['--cliffs'] : []), ...(o.shown ? ['--shown'] : []), ...(o.trodden ? ['--trodden'] : []), ...(o.underfoot ? ['--underfoot'] : [])].map(String), t.env);
   if (String(o.key).startsWith('dirt') || o.beasts || o.gorge || o.city || o.paving || String(o.key).startsWith('hulks')) console.log(told.trim());
   return JSON.parse(readFileSync(join(folder, 'scene.json'), 'utf8'));
 }
 
 export function skyOf(t, o) {
   const [x, z] = (o.spot ?? '0,0').split(','), when = o.world && o.world !== '2400' ? `w${o.world}-${x}_${z}-` : '';
-  const name = `${process.env.BENCH_AS_PLAYED === '1' ? 'played-' : ''}${nightSaid()}${when}h${o.hour}-${(o.weather || 'own').replace(/[^a-z0-9.]+/gi, '_')}${o.looks ? `-${o.looks.replace(/[^a-z0-9]+/gi, '_')}` : ''}`, kept = join(build, 'skies', name);
+  const name = `${process.env.BENCH_AS_PLAYED === '1' ? 'played-' : ''}${nightSaid()}${when}h${o.hour}-${(o.weather || 'own').replace(/[^a-z0-9.]+/gi, '_')}${o.looks ? `-${o.looks.replace(/[^a-z0-9]+/gi, '_')}` : ''}${o.month ? `-m${o.month}` : ''}`, kept = join(build, 'skies', name);
   if (existsSync(join(kept, 'light.json'))) return { file: join(kept, 'faces.f32'), ...JSON.parse(readFileSync(join(kept, 'light.json'), 'utf8')) };
   mkdirSync(kept, { recursive: true });
   const folder = inputs(t, { seed: String(o.seed ?? 1), world: o.world ?? '2400', hour: o.hour, x, z, eye: '1.7', weather: o.weather, looks: o.looks, month: o.month ?? '' });
@@ -192,15 +196,18 @@ class Pictures extends Sequence {
   step(name, reflects, { globals, images = {}, places, outputs = [], depth, wipe = [], draw, over, mix }) {
     const counted = this.countedPass === name;
     if (this.countedPass && !counted && outputs.includes('lit') && name !== 'sky') return null;
-    const from = counted ? `${name}-counted` : name, onto = (target) => (this.countedPass && target === 'lit' ? this.lit : target);
-    const r = reflects[name], seen = new Map(), textures = new Map(), samplers = new Map(), lists = new Map();
+    if (this.measured && (over || mix)) return null;
+    const measured = this.measured && reflects[name].lit;
+    if (measured) globals = { ...globals, _BenchKind: Lit[name].kind };
+    const from = counted ? `${name}-counted` : measured ? `${name}-lit` : name, onto = (target) => ((this.countedPass || this.measured) && target === 'lit' ? this.lit : target);
+    const r = measured || reflects[name], seen = new Map(), textures = new Map(), samplers = new Map(), lists = new Map();
     for (const stage of [r.vert, r.frag]) {
       for (const i of stage.separate_images ?? []) textures.set(i.binding, i);
       for (const s of stage.separate_samplers ?? []) samplers.set(s.binding, s);
       for (const s of stage.ssbos ?? []) lists.set(s.binding, s);
     }
     const holds = r.frag.ubos?.length ? r.frag : r.vert;
-    this.pass(from, { ...holds, separate_images: [] }, { vert: `${name}.vert.spv`, globals, outputs: outputs.length ? outputs.map(onto) : ['-'], images: {} });
+    this.pass(from, { ...holds, separate_images: [] }, { vert: `${measured ? from : name}.vert.spv`, globals, outputs: outputs.length ? outputs.map(onto) : ['-'], images: {} });
     for (const [at, i] of textures) this.lines.push(`image ${at} ${images[i.name] ?? (i.type === 'texture3D' ? 'black3d' : 'black')}`);
     for (const [at, s] of samplers) this.lines.push(`sampler ${at} ${s.name === 'sampler_BenchCompare' ? 'clamp linear compare' : s.name === 'sampler_BenchRepeat' ? 'repeat linear slanted' : s.name.toLowerCase().includes('point') ? 'clamp nearest' : 'clamp linear'}`);
     for (const at of lists.keys()) this.lines.push(`buffer ${at} ${places}`);
@@ -247,6 +254,7 @@ function placesCarried(folder, name, [east, north]) {
 
 function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   const seq = new Pictures(folder);
+  seq.measured = o.light;
   if (o.count) {
     countedShader(run, t, join(build, 'spv'), o.count);
     seq.countedPass = o.count;
@@ -295,7 +303,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     if (r.near) texture(`paving${r.id}near`, r.near[0], r.near[1], 'linear', { path: join(folder, `paving-${r.id}-near.map`) });
   }
   const shapes = Object.fromEntries(scene.shapes.map((s) => [s.id, s]));
-  const [w, h] = o.size.map((v) => v * (o.fine ?? (o.count ? 1 : Fine)));
+  const [w, h] = o.size.map((v) => v * (o.fine ?? (o.count || o.light ? 1 : Fine)));
   seq.target('lit', w, h);
   seq.lines.push(`depth deep ${w} ${h}`, `depth shadow ${ShadowSize} ${ShadowSize}`);
   const tone = toneNumbers(readFileSync(join(scripts, 'Sky/ToneCurve.cs'), 'utf8'));
@@ -318,14 +326,16 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     Object.assign(steady, { _DarkToBox: [over(0), 0, 0, 0, 0, over(1), 0, 0, 0, 0, over(2), 0, ...box.low.map((v, k) => -v * over(k)), 1], _DarkCell: [...box.size.map((v, k) => (0.8 * v) / box.cells[k]), 1], _DarkGroups: Array(128).fill(1), _DarkEye: [0.05, 0, 0, 0], _HandLampAt: lamp, _HandLampOf: of, _HandLamps: o.torch ? 1 : 0, ...o.sets });
   }
   const pass = (name) => (o.dark ? `dark${name}` : name);
+  if (o.dusk) scene.eyes = scene.eyes.flatMap((e) => Object.entries(o.dusk).map(([word, lit]) => ({ ...e, name: `${e.name}-${word}`, shown: `${e.id}${word}`, lit })));
   if (o.beside) scene.eyes = scene.eyes.flatMap((e) => [{ ...e, name: `${e.name}-was`, shown: `${e.id}was`, lit: { _LeafLight: [0, 0, 0, 0] } }, { ...e, name: `${e.name}-now`, shown: `${e.id}now` }]);
   if (o.rockTold) scene.eyes = scene.eyes.flatMap((e) => [e, { ...e, name: `${e.name}-rock`, shown: `${e.id}rock`, told: Object.fromEntries(['_RockOld', '_RockDark', '_RockFresh', '_RockSoft'].map((k) => [k, [4, 0, 4, 1]])) }]);
   const far = o.far ?? [0, 0], carried = ([x, y, z]) => [Math.fround(x + far[0]), y, Math.fround(z + far[1])];
   steady._BenchFar = [far[0], 0, far[1], 0];
+  const begun = new Set();
   for (const e of scene.eyes) {
     e.shown ??= e.id;
     if (o.far) Object.assign(e, { eye: carried(e.eye), at: carried(e.at) });
-    if (o.count) {
+    if (o.count || o.light) {
       seq.lit = `lit-${e.shown}`;
       seq.target(seq.lit, w, h);
     }
@@ -336,6 +346,10 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
       ...steady, ...e.lit, unity_MatrixVP: seen.clip, _WorldSpaceCameraPos: e.eye, _ScreenParams: [w, h, 1 + 1 / w, 1 + 1 / h], _BenchToShadow: sun.map, _BenchShadowTo: [o.shade * ShadowFrom / ShadowTo, o.shade, 1 / ShadowSize, 1.5 * sun.texel / (hi[0] - lo[0])],
       ...e.globals, _MarkEyeSpan: (2 * tall) / h, _BenchForward: [...forward, 0], _BenchRight: [...right.map((v) => v * wide), 0], _BenchUp: [...up.map((v) => v * tall), 0],
     };
+    if (o.lamp) {
+      const [ahead, aside, over] = o.lamp, at = e.eye.map((v, i) => v + forward[i] * ahead + right[i] * aside + (i === 1 ? over - forward[1] * ahead : 0));
+      Object.assign(eye, { _FireLightAt: [...at, 9.8, ...Array(28).fill(0)], _FireLightOf: [1.92, 0.79, 0.2, 0, ...Array(28).fill(0)], _FireLightSoft: Array(8).fill(1) });
+    }
     if (o.torch) {
       const held = torchIn({ forward, right }, e.eye, o.torch);
       Object.assign(eye, held.globals, { _EffectTime: 1.3, _BenchHarmonics: eye._BenchHarmonics.map((x) => x * held.dim), _BenchSkyMean: eye._BenchSkyMean.map((x) => x * held.dim) });
@@ -351,7 +365,8 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
       texture(`${e.id}-tread`, e.tread, e.tread, 'linear', { path: join(folder, `${e.id}.tread`) });
       images._TreadTex = `${e.id}-tread`;
     }
-    const first = !e.shown.endsWith('now');
+    const first = !begun.has(e.id);
+    begun.add(e.id);
     if (first) seq.lines.push(`mesh ${e.id}sea ${e.id}-sea.bin ${e.id}-sea-tris.bin 3,1,3`);
     if (first && e.ashore) seq.lines.push(`mesh ${e.id}ashore ${e.id}-ashore.bin ${e.id}-ashore-tris.bin 3,3,4`);
     if (first && e.grass) seq.lines.push(`mesh ${e.id}grass ${e.id}-grass.bin ${e.id}-grass-tris.bin 3,3,4,4`);
@@ -404,7 +419,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     if (scene.fall && !scene.fall.old && !e.far) seq.step('fallrock', reflects, { globals: wet, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `fall-${wall}`, count: scene.fall[wall] } });
     if (scene.fall?.steps && !e.far) seq.step('fallrock', reflects, { globals: wet, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'fall-steps', count: scene.fall.steps } });
     if (scene.fall?.bed && !e.far) seq.step('fallbed', reflects, { globals: wet, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'fall-bed', count: scene.fall.bed } });
-    for (const x of things) seq.step(x.s.cut ? (x.s.palm ? 'palm' : 'cut') : 'tree', reflects, { globals: { ...eye, _AlphaToMaskAvailable: (o.fine ?? Fine) > 1 ? 1 : 0, _BenchFine: o.fine ?? Fine, _BenchSamples: (o.fine ?? Fine) > 1 ? 1 : 0, _FootLight: x.s.foot, _Tint: x.s.tint, _Undersides: x.s.undersides, _LitAlike: x.s.alike, _Barked: x.s.barked, _LeafLets: x.s.lets, _LeafCrown: x.s.crown, _CutAloneFrom: x.s.aloneFrom, _PalmCrown: x.s.palm ?? [0, 0, 0, 0] }, images: { ...images, _CutSheet: `_CutSheet${x.s.sheet}` }, places: x.places, outputs: ['lit'], depth: 'deep', draw: x.draw });
+    for (const x of things) seq.step(x.s.cut ? (x.s.palm ? 'palm' : 'cut') : 'tree', reflects, { globals: { ...eye, _AlphaToMaskAvailable: (o.fine ?? (o.light ? 1 : Fine)) > 1 ? 1 : 0, _BenchFine: o.fine ?? Fine, _BenchSamples: (o.fine ?? (o.light ? 1 : Fine)) > 1 ? 1 : 0, _FootLight: x.s.foot, _Tint: x.s.tint, _Undersides: x.s.undersides, _LitAlike: x.s.alike, _Barked: x.s.barked, _LeafLets: x.s.lets, _LeafCrown: x.s.crown, _CutAloneFrom: x.s.aloneFrom, _PalmCrown: x.s.palm ?? [0, 0, 0, 0] }, images: { ...images, _CutSheet: `_CutSheet${x.s.sheet}` }, places: x.places, outputs: ['lit'], depth: 'deep', draw: x.draw });
     const lampsNear = scene.lamps ? scene.lamps.at.map((v) => ({ v, off: Math.hypot(...v.map((x, k) => x - e.eye[k])) })).filter((x) => x.off < scene.lamps.within).sort((a, b) => a.off - b.off).slice(0, 4).map((x) => [...x.v, scene.lamps.reach]) : [];
     const lamplit = { ...eye, _BenchLamps: [...lampsNear, ...Array(4 - lampsNear.length).fill([0, -9999, 0, 1])].flat(), _BenchLampLight: scene.lamps?.light ?? [0, 0, 0, 0], _BenchLampOn: [0.45, 0.41, 0.34, 1] };
     if (!e.far) for (const s of scene.stuffs ?? []) seq.step('stuff', reflects, { globals: lamplit, images: { ...images, _StuffMap: `stuff${s.id}` }, outputs: ['lit'], depth: 'deep', draw: { mesh: `stuff${s.id}`, count: s.count } });
@@ -416,7 +431,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     }
     if (e.ashore) seq.step('ashore', reflects, { globals: { ...eye, _Shines: 7 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}ashore`, count: e.ashore } });
     for (const b of beasts) seq.step('beast', reflects, { globals: { ...eye, ...Beast, ...b.own }, images, places: b.places, outputs: ['lit'], depth: 'deep', draw: b.draw });
-    if (e.grass && !e.far) for (let s = 1; s <= 8; s++) seq.step(scene.streams ? 'grassstream' : o.underfoot ? 'grassfoot' : 'grass', reflects, { globals: { ...eye, _GrassShell: s / 8, _GrassSlab: 1 / 8 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}grass`, count: e.grass } });
+    if (e.grass && !e.far) for (let s = 1; s <= 8; s++) seq.step(scene.streams ? 'grassstream' : o.underfoot ? 'grassfoot' : 'grass', reflects, { globals: { ...eye, _GrassShell: s / 8, _GrassSlab: 1 / 8 }, images, outputs: ['lit'], depth: 'deep', over: o.count, wipe: o.count && s === 1 ? [['lit', [0, 0, 0, 1]]] : [], draw: { mesh: `${e.id}grass`, count: e.grass } });
     if (e.things) seq.step('thing', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}things`, count: e.things } });
     if (scene.marksCount) seq.step('marks', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', over: true, draw: { mesh: 'marks', count: scene.marksCount } });
     if (scene.falls && !e.far) ['sheet', 'pool', 'stream'].forEach((name, kind) => {
@@ -439,7 +454,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
       const drops = scene.fall.old ? [['oldfall', 'stream', 4000, 2], ['oldfall', 'pool', 4000, 1], ['oldfall', 'sheet', 4000, 0], ['oldmist', 'mist', 4000]] : [['fallwater', 'stream', 1400], ['fallsheet', 'sheet', 6500], ['fallmist', 'mist', 1800]];
       for (const [pass, name, to, kind] of drops) if (fallOff < to && (!e.far || name === 'sheet' && !scene.fall.old)) seq.step(pass, reflects, { globals: { ...wet, _Kind: kind ?? 0, _FallsFoot: scene.fall.old ? [scene.fall.foot[0], scene.fall.foot[2], 2.2, scene.fall.foot[1]] : wet._FallsFoot }, images, outputs: ['lit'], depth: 'deep', mix: true, draw: { mesh: `fall-${name}`, count: scene.fall[name] } });
     }
-    if (o.count) {
+    if (o.count || o.light) {
       seq.lines.push(`save ${seq.lit} ${e.shown}.f32`);
       continue;
     }
@@ -449,6 +464,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   }
   seq.run(t);
   seq.unset.forEach((u) => unset.add(u));
+  if (o.light) return scene.eyes.map((e) => ({ eye: e.name, light: lightSaid(seq.read(`${e.shown}.f32`), harmonics) }));
   if (o.count) return scene.eyes.map((e) => {
     const px = seq.read(`${e.shown}.f32`);
     return { eye: e.name, count: saidOf(px, w), grouped: saidOf(px, w, 8) };
@@ -476,7 +492,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     }
     if (what !== 'draw') throw new Error('usage, from the repository\'s root: node tools/ashore-bench/bench.mjs draw <seed> <island key> <folder> [--eyes landing,in100,wood,top,far] [--plants] and more: tools/ashore-bench/README.md');
     const r = draw(options(args));
-    for (const p of r.pictures) if (p.count) console.log(`ashore-bench: counted at ${p.eye}: ${(p.count.share * 100).toFixed(0)}% of the picture, ${p.count.sums.toFixed(0)} sums and ${p.count.reads.toFixed(1)} reads a dot (99 in a hundred under ${p.count.worst.toFixed(0)}; the dearest dot of each 8 by 8, ${p.grouped.sums.toFixed(0)})`);
+    for (const p of r.pictures) if (p.light) console.log(`ashore-bench: light at ${p.eye}: ${JSON.stringify(p.light)}`);
+    else if (p.count) console.log(`ashore-bench: counted at ${p.eye}: ${(p.count.share * 100).toFixed(0)}% of the picture, ${p.count.sums.toFixed(0)} sums and ${p.count.reads.toFixed(1)} reads a dot (99 in a hundred under ${p.count.worst.toFixed(0)}; the dearest dot of each 8 by 8, ${p.grouped.sums.toFixed(0)})`);
     else if (process.argv.includes('--played')) console.log(saidPlayed(p));
     else console.log(`ashore-bench: ${p.file}; triangles near ${p.triangles.near}, middle ${p.triangles.middle}, far ${p.triangles.far}, ${p.draws} draws, ${(p.dots / 1000).toFixed(0)}k dots at 1080 lines: ${Object.entries(p.dear).map(([k, v]) => `${k} ${v.map((n) => (n / 1000).toFixed(1)).join('/')}`).join(', ')}`);
     console.log(`ashore-bench: ${r.pictures.length} pictures in ${r.seconds.all.toFixed(1)} s (the island laid ${r.seconds.laid.toFixed(1)})`);

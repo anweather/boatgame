@@ -467,6 +467,8 @@ public static class Taught
         int makes = 0;
         for (int i = 0; i < 2; i++) all.Add(weak.GetValue(many, k => new Skin { n = ++makes + k.Length }).n);
         all.Add((weak.TryGetValue(coins, out var none0) ? 1 : 0) + (none0 == null ? 10 : 0) + (weak.TryGetValue(many, out var some0) ? some0.n * 100 : 0));
+        var left = new WeakReference<int[]>(many);
+        all.Add(left.TryGetTarget(out var still) && still == many ? still.Length : -1f);
         var added = new Dictionary<string, float> { ["a"] = 1f };
         all.Add((added.TryAdd("a", 2f) ? 1 : 0) + (added.TryAdd("b", 3f) ? 10 : 0) + added["a"] * 100f + added["b"] * 1000f + added.GetValueOrDefault("c") + added.GetValueOrDefault("d", 0.5f));
         rest.TrimExcess();

@@ -142,7 +142,11 @@ public static class Program
 
 public sealed class YardGround
 {
-    public System.Collections.Generic.List<Vector2> Way(Vector2 from, Vector2 to) => new() { from, to };
+    public const float Hops = 0.6f;
+
+    public System.Collections.Generic.List<Vector2> Way(Vector2 from, Vector2 to, float hops = Hops) => new() { from, to };
+
+    public bool ThroughAStep(System.Collections.Generic.List<Vector2> line, float most) => false;
 
     public Vector3 On(Vector2 p) => new(p.x, 0f, p.y);
 

@@ -12,8 +12,7 @@ public sealed class NearVillageShown : MonoBehaviour
     int laid;
     Transform drawn, solids, raft;
     readonly Dictionary<string, Transform> canoes = new();
-    Light fireLight;
-    ParticleSystem flames, licks;
+    GatheringFire fire;
     NearPeople people;
     Transform lid, flax, covers;
     float nextHiss;
@@ -55,11 +54,12 @@ public sealed class NearVillageShown : MonoBehaviour
             var (lies, turned) = NearIsleTrail.SailLies(made.plan);
             FindsLying.Here?.Lay(this, FoundThings.IslandKey(IslandPlan.NearIsleCentre), Find.MarusSail, TrailFinds.ByTrail, transform.position + lies, turned);
         }
+        NearKeptShown.Begin(transform, made.plan, made.solids);
         if (bodies == null) return;
         people = NearPeople.Begin(transform, made.plan, new Vector2(at.x, at.z), bodies);
         if (!VillageDay.On) return;
         var (plan, off) = (made.plan, people.at);
-        VillageWetShown.Begin(transform, Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed, plan.site.middle + off, (x, z) => plan.Ground(new Vector2(x, z) - off), System.Array.Empty<(Vector3, float)>());
+        VillageWetShown.Begin(transform, GroundHere.Seed, plan.site.middle + off, (x, z) => plan.Ground(new Vector2(x, z) - off), System.Array.Empty<(Vector3, float)>());
     }
 
     void Posts()
@@ -128,30 +128,13 @@ public sealed class NearVillageShown : MonoBehaviour
     {
         var home = Village.Instance;
         if (home == null || home.FlameMaterial == null) return;
-        if (fireLight == null) (fireLight, flames, licks) = home.GatheringFire(transform, transform.position + made.fire + Vector3.up * 0.25f, FireSize);
+        fire ??= new GatheringFire(home, transform, transform.position + made.fire + Vector3.up * 0.25f, FireSize, 5);
         float covered = people != null && people.Now?.weather is { } sky ? sky.Put(HomeStorm.Fire, people.Time) : 0f;
         Lid(covered);
         bool lit = home.Lit;
-        fireLight.enabled = lit;
+        fire.Burns(lit, lit && covered < 0.5f);
         Afar(home, lit);
-        foreach (var ps in new[] { flames, licks })
-        {
-            bool open = lit && covered < 0.5f;
-            if (ps == null || open == ps.isEmitting) continue;
-            if (open) ps.Play();
-            else ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
-        }
-        Village.FireHeldElsewhere = drawn.gameObject.activeSelf;
-        if (!lit || !Village.FireHeldElsewhere)
-        {
-            if (Village.FireHeldElsewhere) FireLights.Drop(FireLights.VillageFire);
-            return;
-        }
-        var how = BonfireLight.WholeGathering;
-        float glow = Mathf.Lerp(1f, Village.LidGlow, covered);
-        fireLight.intensity = glow * FireSize * how.bright * VillageLights.Flicker((float)(GameClock.Now % 1000.0), 5);
-        FireLights.Hold(FireLights.VillageFire, fireLight.transform.position, how.reach * Mathf.Sqrt(FireSize), fireLight.color, glow * FireSize * how.bright, how.wide);
-        FireLights.ShadowFrom(FireLights.VillageFire, fireLight);
+        fire.Shines(drawn.gameObject.activeSelf, Mathf.Lerp(1f, Village.LidGlow, covered));
     }
 
     FireAfar afar;
@@ -159,9 +142,9 @@ public sealed class NearVillageShown : MonoBehaviour
     void Afar(Village home, bool lit)
     {
         if (!DarkNights.Switched || Camera.main == null || SkyInScene.Handed.InScene is not { } sky) return;
-        var fire = transform.position + made.fire;
-        if (afar == null) afar = FireAfar.Hang(transform, fire, home.FlameMaterial);
-        afar.Show(lit, fire, Camera.main.transform, sky, (float)(GameClock.Now % 1000.0));
+        var at = transform.position + made.fire;
+        if (afar == null) afar = FireAfar.Hang(transform, at, home.FlameMaterial);
+        afar.Show(lit, at, Camera.main.transform, sky, (float)(GameClock.Now % 1000.0));
     }
 
     void InTheRain()
@@ -207,7 +190,7 @@ public sealed class NearVillageShown : MonoBehaviour
     {
         SeatsLaid.Take(this);
         FindsLying.Here?.Take(this);
-        Village.FireHeldElsewhere = false;
+        fire?.LetsGo();
         foreach (var f in GetComponentsInChildren<MeshFilter>(true))
             if (f.sharedMesh != null) Destroy(f.sharedMesh);
     }

@@ -8,9 +8,10 @@ using System.Runtime.InteropServices;
 public sealed class RockWorked
 {
     public bool[] bare, hollow, left;
-    public int[] filled, grown;
-    public UnityEngine.Vector4[] choked;
-    public float[] fills;
+    public int[] filled, opened, fallen, choked, wedged;
+    public bool shut;
+    public float[] fills, chokes, wedges;
+    public UnityEngine.Vector4[] rounds;
     public int[] fellAt;
     public uint[] fell;
     public int[] blockAt;
@@ -19,7 +20,7 @@ public sealed class RockWorked
 
 public static class RockKept
 {
-    public const int Version = 1;
+    public const int Version = 6;
     public const long MostBytes = 200L << 20;
     public const string Extension = ".rock";
     const int Magic = 0x4b434f52;
@@ -44,9 +45,6 @@ public static class RockKept
         get => System.Threading.Volatile.Read(ref at).shipped;
         set => System.Threading.Volatile.Write(ref at, new Places(Folder, value));
     }
-
-    public static int Refused;
-    public static string LastRefusal;
 
     public struct Print
     {
@@ -104,9 +102,8 @@ public static class RockKept
             if (r.ReadInt32() != Magic) throw new InvalidDataException(path + " ends short");
             return true;
         }
-        catch (Exception e)
+        catch (Exception)
         {
-            Refuse(e);
             if (own) LetGo(path);
             return false;
         }
@@ -143,10 +140,9 @@ public static class RockKept
             else File.Move(part, path);
             LetTheOldestGo(at);
         }
-        catch (Exception e)
+        catch (Exception)
         {
             LetGo(part);
-            Refuse(e);
         }
     }
 
@@ -162,13 +158,7 @@ public static class RockKept
     static void LetGo(string path)
     {
         try { File.Delete(path); }
-        catch (Exception e) { Refuse(e); }
-    }
-
-    static void Refuse(Exception e)
-    {
-        System.Threading.Interlocked.Increment(ref Refused);
-        LastRefusal = e.Message;
+        catch (Exception) { }
     }
 
     public static void Put<T>(this BinaryWriter w, T[] all) where T : unmanaged
@@ -203,12 +193,18 @@ public static class RockKept
         w.Put(rock.blockAt);
         w.Put(rock.blocks);
         w.Put(rock.left);
-        w.Put(rock.grown);
+        w.Put(rock.opened);
+        w.Put(rock.fallen);
+        w.Write(rock.shut);
         w.Put(rock.choked);
+        w.Put(rock.chokes);
+        w.Put(rock.wedged);
+        w.Put(rock.wedges);
+        w.Put(rock.rounds);
     }
 
     public static RockWorked TakeWorked(this BinaryReader r) => new()
     {
-        bare = r.Take<bool>(), hollow = r.Take<bool>(), filled = r.Take<int>(), fills = r.Take<float>(), fellAt = r.Take<int>(), fell = r.Take<uint>(), blockAt = r.Take<int>(), blocks = r.Take<short>(), left = r.Take<bool>(), grown = r.Take<int>(), choked = r.Take<UnityEngine.Vector4>(),
+        bare = r.Take<bool>(), hollow = r.Take<bool>(), filled = r.Take<int>(), fills = r.Take<float>(), fellAt = r.Take<int>(), fell = r.Take<uint>(), blockAt = r.Take<int>(), blocks = r.Take<short>(), left = r.Take<bool>(), opened = r.Take<int>(), fallen = r.Take<int>(), shut = r.ReadBoolean(), choked = r.Take<int>(), chokes = r.Take<float>(), wedged = r.Take<int>(), wedges = r.Take<float>(), rounds = r.Take<UnityEngine.Vector4>(),
     };
 }

@@ -7,6 +7,7 @@ public sealed class FreshCourt
     public string kind, name;
     public Vector2 at;
     public float radius, y, ring;
+    public bool sunk;
     public SquareForm form;
 
     public float Off(Vector2 p) => form != null ? form.Off(p) : (p - at).magnitude - radius;
@@ -72,7 +73,7 @@ public sealed class Levelled
         Court("landing", Inland ? "where the road comes in" : "the landing", d.quay - d.seaward * 6f, Inland ? GateRadius : QuayRadius, 3f, Recipe.landing);
         Court("market", "the market", d.market, MarketRadius, 9f, Recipe.market.square);
         Court("great", Recipe.great.court, d.great, GreatRadius, 5f, Recipe.great.square);
-        if (main.under is { } old) courts.Add(new FreshCourt { kind = UnderATree, name = "the old oak", at = old.at, radius = LivingAsked.SquareRound, ring = 1.5f, y = Mathf.Max(OverSea, before[old.at]) });
+        if (main.under is { } old) courts.Add(new FreshCourt { kind = UnderATree, name = read.living.living.life.OldName, at = old.at, radius = read.living.living.life.SquareRound, ring = 1.5f, y = Mathf.Max(OverSea, Hill(old.at)) });
         if (read.caps.Count > 0) read.caps.RemoveAll(c => courts.Exists(o => o.Off(c.At) < c.Round + FelledBy) || BeforeTheShips(c.At) || main.all.Exists(w => w.Nearest(c.At, out _) < w.half + c.Round + FelledBy));
         hard = new FreshWay { name = Inland ? "Town's End" : "The Hard", why = Inland ? "where the road comes in" : "from the ships to the landing", main = true, rank = RoadRank.Major, half = Inland ? Recipe.streets.mainHalf : 4f };
         float low = Inland ? Mathf.Max(OverSea, before[d.read.harbour.shore]) : OverDeck;
@@ -81,7 +82,7 @@ public sealed class Levelled
         foreach (var w in main.all)
         {
             if (Recipe.ground.rock) Rimmed(w);
-            Graded(w, w.stair ? Recipe.ground.stairGrade : w.main ? CartGrade : SideGrade);
+            Graded(w, w.climbs > 0f ? w.climbs : w.stair ? Recipe.ground.stairGrade : w.main ? CartGrade : SideGrade);
             ways.Add(w);
         }
         ways.Add(hard);
@@ -198,6 +199,10 @@ public sealed class Levelled
             }
     }
 
+    public bool FarOff(FreshCourt c) => c.kind == UnderATree && !before.Holds(c.at);
+
+    float Hill(Vector2 p) => !read.living.Any || before.Holds(p) ? before[p] : read.land.worn[p];
+
     public void Graded(FreshWay w, float grade)
     {
         int n = w.line.Count;
@@ -207,7 +212,7 @@ public sealed class Levelled
         for (int k = 0; k < n; k++)
         {
             if (k > 0) along[k] = along[k - 1] + (w.Flat(k) - w.Flat(k - 1)).magnitude;
-            hill[k] = Mathf.Max(OverSea, before[w.Flat(k)]);
+            hill[k] = Mathf.Max(OverSea, Hill(w.Flat(k)));
             var c = CourtAt(w.Flat(k), 1.5f);
             if (c != null) pins.Add((k, c.YAt(w.Flat(k))));
             else if (k == 0 || k == n - 1)

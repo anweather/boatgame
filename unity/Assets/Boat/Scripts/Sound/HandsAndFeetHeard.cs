@@ -25,7 +25,7 @@ public sealed class HandsAndFeetHeard
     Vector3 feetWere;
     Boat stoodOn;
     bool known;
-    float fell, hauled, hauledAt, ran;
+    float hauled, hauledAt, ran;
     int count, ropes, blows, oars, wades;
 
     public void Begin() => HullTouched.Heard += Touched;
@@ -52,14 +52,13 @@ public sealed class HandsAndFeetHeard
             stoodOn = s.boat;
             feetWere = here;
             gait.Rested();
-            fell = 0f;
         }
         var moved = here - feetWere;
         feetWere = here;
         float up = moved.y;
         moved.y = 0f;
         bool climbs = s.OnALadder || s.OnATownLadder;
-        if (s.InAir) fell = Mathf.Max(0f, -up / dt);
+        if (s.InAir) gait.Falls = Mathf.Max(0f, -up / dt);
         else if (s.Swimming) gait.Rested();
         else if (climbs) Climbs(s, up);
         else if (s.HangingOn == null) Walks(s, moved.magnitude, up, dt);
@@ -80,9 +79,7 @@ public sealed class HandsAndFeetHeard
 
     void Walks(Sailor s, float way, float up, float dt)
     {
-        bool lands = fell > StepsHeard.LandsFrom;
-        float drop = fell;
-        fell = 0f;
+        bool lands = gait.Lands(out float drop);
         bool steps = gait.Goes(dt, way, up, s.Yaw, out float speed);
         if (!lands && !steps) return;
         var feet = s.transform.position;

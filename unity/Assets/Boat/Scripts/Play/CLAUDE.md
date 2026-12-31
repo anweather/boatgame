@@ -416,7 +416,8 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   is held in front within reach of the shoulder, the hand on its top. The robot's shoulders are where they were
   last laid, from the eyes (`RobotBody.Shoulder`: read before the figure is laid each frame, its bones are in
   its motion's pose, half a metre higher than crouched aboard). Another player's body does the same from its
-  shared hold (`NetSailor`), and carries a carried thing in its hands. `node tools/measure/play/hands.mjs [--film <folder>]`
+  shared hold (`NetSailor`), and carries a carried thing in its hands; drawn a tenth of a second late, it steps after a grip that
+  has gone out of its reach on the watcher's machine alone (`Grips.Followed`, #1741: a boom that swings over). `node tools/measure/play/hands.mjs [--film <folder>]`
   measures each hand's wrist against its grip (within 0.08 m, a hand's length) on the raft and seated in the
   canoe, and films each hold from one's own eyes and from beside; `make/net.mjs <folder> 160 local hands` with two
   players (the host watches the joiner work each hold and pictures it), once in the game of before and once as players
@@ -670,7 +671,7 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
     <file>` (the Editor's own save folder, never the player's); `ship-save.mjs load-old <file>` loads it and prints
     her metres from her berth and the gangway's length, `ship-save.mjs water` saves and loads 20 m3 and the cone.
   - 19: every boat (B335): the canoe laid, where and turned (`canoeLaid`, `canoeAt`, `canoeTurn`, laid again by
-    `CanoeYard.LaunchNow` and `OwnRafts.Lay`), each own raft's cloth, mast, sail, sheet, rudder and anchor (`OwnRaft.cloth`
+    `CanoeYard.LaunchNow` and `BoatAfloat.LayAt`), each own raft's cloth, mast, sail, sheet, rudder and anchor (`OwnRaft.cloth`
     to `anchorOnBed`; an older save leaves them as the session had them), the ship's anchor (`shipAnchorOut`,
     `shipAnchorStone`, `shipAnchorOnBed`), which boats are lashed to which and by how many beams (`lashings`, lashed again
     by `BoatLashing.Lash`), and which boat you (`aboardBoat`), each of the crew (`CrewPlace.boat`) and each loose thing
@@ -744,7 +745,7 @@ The save itself is `SaveGame`, in the core (`../Save/CLAUDE.md`); `PauseMenu` ma
 - **A loaded raft is laid on the sea as it is now** (B227, `PauseMenu.OnTheSeaNow`): a load puts the world's
   clock back but not the shared clock the waves run on, so the raft's saved height and tilt meet another
   wave. Over open water (the ground more than `OpenWaterUnder`, 1 m, below the sea) the raft is set afloat
-  and level on the sea where it was saved, as an own raft is (`OwnRafts.Lay`); over the shallows it keeps
+  and level on the sea where it was saved, as an own raft is (`BoatAfloat.LayAt`); over the shallows it keeps
   its saved place. Before, a raft saved on a crest could be dropped a metre onto a trough, and the
   host was in the water a second later (`make/net.mjs <folder> 700 local moored`).
 - The starting wind is saved as `SaveGame.Beginning.breeze`.

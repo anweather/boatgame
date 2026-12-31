@@ -313,6 +313,28 @@ public sealed class BoatAfloat
 
     internal bool laid;
 
+    public void LayAt(Vector3 at, Quaternion turned)
+    {
+        if (!boat.gameObject.activeSelf) boat.gameObject.SetActive(true);
+        boat.Stow(false);
+        Stir();
+        boat.Gear.TakeInAnchors();
+        ShowTie(null, 0f);
+        var sea = boat.theSea;
+        if (sea.Here && !CavesHere.Awaited(at))
+        {
+            at = Floating(sea, at);
+            turned = Level(sea, at, turned);
+        }
+        boat.Body.position = at;
+        boat.Body.rotation = turned;
+        boat.transform.SetPositionAndRotation(at, turned);
+        boat.Sharing.Jump(at, turned);
+        if (!boat.Body.isKinematic) boat.Body.linearVelocity = boat.Body.angularVelocity = Vector3.zero;
+        boat.SetSails(0f);
+        LayOnSeaAgain();
+    }
+
     public void LayOnSeaAgain()
     {
         laid = false;

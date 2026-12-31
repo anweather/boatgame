@@ -345,7 +345,7 @@ public static class Views
                 g.slope[c] = Mathf.Sqrt(dx * dx + dy * dy);
             }
         for (int c = 0; c < n * n; c++)
-            if ((d.grounds[c] == IslandGround.Low || d.grounds[c] == IslandGround.Mid) && g.slope[c] < SteepestWood) g.canopy[c] = shape.recipe.biome.canopy;
+            if ((d.grounds[c] == IslandGround.Low || d.grounds[c] == IslandGround.Mid) && g.slope[c] < Mathf.Max(SteepestWood, shape.CliffFrom)) g.canopy[c] = shape.recipe.biome.canopy;
         g.landings = new List<Vector2>();
         foreach (var l in IslandCheck.Landings(shape)) g.landings.Add(l.shore);
         Ways(g, shape);

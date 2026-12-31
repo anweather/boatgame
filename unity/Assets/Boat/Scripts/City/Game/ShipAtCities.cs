@@ -30,7 +30,7 @@ public class ShipAtCities : MonoBehaviour
 
     static CityScene Here => CitiesInWorld.Instance != null && CitiesInWorld.Instance.Laid != null && CitiesInWorld.Instance.Laid.Laid ? CitiesInWorld.Instance.Laid : null;
 
-    static ShipStory Story => OwnRafts.Instance != null ? OwnRafts.Instance.Story : null;
+    static ShipStory Story => OwnRafts.TheStory;
 
     float next;
     Transform slip;
@@ -97,7 +97,7 @@ public class ShipAtCities : MonoBehaviour
 
     static void Call(CityScene city)
     {
-        var ship = OwnRafts.Instance.ship;
+        var ship = OwnRafts.TheShip;
         if (ship.Stowed || ship.remote) return;
         var quay = city.World(new Vector3(city.Plan.quay.x, 0f, city.Plan.quay.y));
         var end = city.World(new Vector3(city.Plan.quayEnd.x, 0f, city.Plan.quayEnd.y));
@@ -110,7 +110,7 @@ public class ShipAtCities : MonoBehaviour
 
     void Clear()
     {
-        if (slip != null) Destroy(slip.gameObject);
+        KitDrawn.Gone(slip);
         slip = null;
         laid = "";
         at = null;

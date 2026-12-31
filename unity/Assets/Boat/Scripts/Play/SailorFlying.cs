@@ -79,8 +79,8 @@ public partial class Sailor
 
     float LandAhead(Vector2 heading, float up)
     {
-        var islands = Islands.Instance;
-        int seed = islands != null ? islands.seed : 1;
+        var islands = GroundHere.Now;
+        int seed = islands != null ? islands.Seed : 1;
         var here = new Vector2(at.x, at.z);
         float far = Flight.Top * Flight.ClearAhead;
         IslandPlan.Near(seed, here, far, flyNear);

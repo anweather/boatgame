@@ -34,6 +34,8 @@ public sealed partial class BrookRaisingStep : RaisingStep
         RiverHeard.Tell(GorgeRaisingStep.KeyOf(island) ^ HeardApart, g.heard, new Vector3(island.plan.centre.x, 0f, island.plan.centre.y));
     }
 
+    public override void TakeBack(RaisedIsland island) => RiverHeard.Forget(GorgeRaisingStep.KeyOf(island) ^ HeardApart, island.Of<Made>().heard);
+
     static Laid LaidAt(BrookLand land, Color rock, Color turf, Vector3 centre)
     {
         var brooks = new BrookMade(land, rock, turf);

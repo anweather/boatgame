@@ -119,7 +119,7 @@ public class HomeStormTests
     {
         Assert.AreEqual(1f, RuiningStorm.BirdsHome(PaceSettings.Default, 1e6));
         Assert.IsNull(RuinKept.Blows);
-        Assert.AreEqual("", RuinKept.Saved);
+        Assert.AreEqual("", KeptText.Ruin.Saved);
         for (int h = 0; h < 9; h++) Assert.AreEqual(0, storm.ShownOf(h, -5000f));
         Assert.AreEqual(1f, storm.Fire(-9000f, 3f, pace.DaySeconds, true));
         Assert.AreEqual(0f, storm.Fire(-9000f, 3f, pace.DaySeconds, false));

@@ -13,10 +13,11 @@ public static class AshoreHeard
         for (int h = 0; h < life.herds.Count; h++)
         {
             var herd = life.herds[h];
-            float reach = herd.kind == AshoreKind.Frog ? HeardHere.Of(HeardHere.Frog).far : herd.kind == AshoreKind.Seal ? HeardHere.Of(HeardHere.SealMoan).far : 0f;
+            float reach = herd.kind == AshoreKind.Frog ? HeardHere.Of(HeardHere.Frog).far : herd.kind == AshoreKind.Seal ? HeardHere.Of(HeardHere.SealMoan).far : herd.kind == AshoreKind.SeaLion ? HeardHere.Of(HeardHere.SeaLionBark).far : 0f;
             if (reach <= 0f || (new Vector2(ear.x, ear.z) - herd.home).magnitude > reach + herd.round) continue;
             for (int k = 0; k < herd.count; k++)
                 if (herd is FrogBank frogs) Frog(frogs, k, from, now, heard);
+                else if (herd is SeaLionRocks lions) Lion(lions, k, from, now, heard);
                 else Seal(herd, k, from, now, heard);
         }
     }
@@ -27,6 +28,12 @@ public static class AshoreHeard
         float small = frogs.Small(k);
         int own = frogs.seed + k;
         heard.Add(new HeardThing { name = HeardHere.Frog, at = frogs.Place(k, now.clock, now, 0f), loud = 0.55f + 0.45f * Uneven.Of(own, nth, 1), pitch = Mathf.Lerp(0.82f, 1.24f, small) * (0.98f + 0.04f * Uneven.Of(own, nth, 2)) });
+    }
+
+    static void Lion(SeaLionRocks lions, int k, double from, in AshoreNow now, List<HeardThing> heard)
+    {
+        if (!lions.Barked(k, from, now, lions.Alert(k, now.clock)) || lions.Gone(k, now.clock) > 0.05f) return;
+        heard.Add(new HeardThing { name = HeardHere.SeaLionBark, at = lions.Place(k, now.clock, now, 0f) + Vector3.up, loud = k == 0 ? 0.8f : 0.5f, pitch = k == 0 ? 1f : 1.35f + 0.05f * k });
     }
 
     static void Seal(AshoreHerd herd, int k, double from, in AshoreNow now, List<HeardThing> heard)

@@ -28,10 +28,10 @@ public sealed class HillInWorld : MonoBehaviour
         if (!On) return;
         double began = GameClock.WorkerSeconds;
         var lines = KindsApart.HillLines;
-        var handed = HillsHanded.HandIn(IslandWorld.Current, lines, MadeIslandsSwitch.On(CommandLine.Given, Settings.MadeIslandsKept), Islands.FirstSeed);
-        foreach (var stands in handed.In(Islands.FirstSeed))
+        var handed = HillsHanded.HandIn(IslandWorld.Current, lines, MadeIslandsSwitch.On(CommandLine.Given, Settings.MadeIslandsKept), GroundHere.FirstSeed);
+        foreach (var stands in handed.In(GroundHere.FirstSeed))
             Debug.Log(string.Format(CultureInfo.InvariantCulture, "SLEEPING HILL {0} at {1:0} {2:0}, {3:0.0} km from home", stands.key, stands.centre.x, stands.centre.y, World.Distance(stands.centre, World.HomeCentre) / 1000f));
-        Debug.Log(string.Format(CultureInfo.InvariantCulture, "SLEEPING HILL {0} hills placed in {1:0.00} s", handed.In(Islands.FirstSeed).Count, GameClock.WorkerSeconds - began));
+        Debug.Log(string.Format(CultureInfo.InvariantCulture, "SLEEPING HILL {0} hills placed in {1:0.00} s", handed.In(GroundHere.FirstSeed).Count, GameClock.WorkerSeconds - began));
         if (!Stands || !StartPlace.OnTheHillsBeach) return;
         StartPlace.Eye = isle.centre + SleepingHillStands.Beach(hill);
         StartPlace.FairHeld = true;
@@ -43,7 +43,7 @@ public sealed class HillInWorld : MonoBehaviour
         if (!Stands) return;
         MenuRows.Place(Rows, true, add =>
         {
-            if (Here is not { } here || LandCrew.Mine == null) return;
+            if (Here is not { } here || Crews.Here == null) return;
             void Row(string words, System.Func<SleepingHill, Vector2> where, float yaw) => add(words, () => here.StartCoroutine(here.Goes(where(hill), yaw)));
             Row("Go to the sleeping hill's beach", SleepingHillStands.Beach, SleepingHillStands.BeachYaw(hill));
             Row("Go to the sleeping hill's cove", _ => SleepingHillStands.Cove, SleepingHillStands.CoveYaw);
@@ -63,7 +63,7 @@ public sealed class HillInWorld : MonoBehaviour
 
     static void Loaded(Scene scene, LoadSceneMode mode)
     {
-        if (Here != null || Islands.Instance == null) return;
+        if (Here != null || GroundHere.Now == null) return;
         var go = new GameObject("The sleeping hill");
         SceneManager.MoveGameObjectToScene(go, scene);
         go.AddComponent<HillInWorld>();
@@ -75,7 +75,7 @@ public sealed class HillInWorld : MonoBehaviour
 
     IEnumerator Start()
     {
-        while (LandCrew.Mine == null) yield return null;
+        while (Crews.Here == null) yield return null;
         if (!StartPlace.OnTheHillsBeach) yield break;
         yield return Goes(SleepingHillStands.Beach(hill), SleepingHillStands.BeachYaw(hill));
         StartPlace.Eye = null;
@@ -87,7 +87,7 @@ public sealed class HillInWorld : MonoBehaviour
         float from = GameClock.RealFrameTime, stood = 0f;
         while (GameClock.RealFrameTime - from < WaitsFor && stood < StandsFor)
         {
-            LandCrew.Mine.Strand(stand, yaw);
+            Crews.Here.Strand(stand, yaw);
             stood = Physics.Raycast(stand + Vector3.up * 2f, Vector3.down, 6f) ? stood + GameClock.FrameTookSeconds : 0f;
             yield return null;
         }

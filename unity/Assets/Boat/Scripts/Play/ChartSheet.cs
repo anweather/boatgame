@@ -1,7 +1,7 @@
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The crew's chart as a sheet in the world (H11; the user: "an item on the ship and in the village, held up to read"): a bark-cloth sheet lying on a lectern beside the ship's wheel and another in the village, both showing the crew's chart; an empty hand closed looking at one takes it up and holds it before the eyes in both hands, 4 by 3, filling most of the view; a hand closed again stows it. The picture is ChartDrawing.Draw's, drawn on a worker from a copy of the chart's text when it changes (in a scripted run shown ScriptedShownAfter of the game's time after it began, waited for then if not done, so the run is the same every time, B400), at most every DrawsEvery and only while somebody here can see a sheet (held, or lying open in sight: OpenSheet.InSight) or the brush is due (the whole chart, Chart.Whole, when the debug row unlocks it); at a redraw the new drawing is inked over the last from the middle out over the chart's easing time, with a soft brush heard, and any other change is swapped in at once. The arrow is the way of whoever holds it (CrewChart.ArrowOf, asked every ArrowsEvery). Another player holding it is seen holding it (NetSailor's chart flag). With -no-arrow-at-sea it is drawn as its holder's company knows it (ChartCrewSaved.Seen), and when they know where they are again it is inked over as at a redraw, the brush heard where the sheet lies or is held.
+// The crew's chart as a sheet in the world (H11; the user: "an item on the ship and in the village, held up to read"): a bark-cloth sheet lying on a lectern beside the ship's wheel and another in the village, both showing the crew's chart; an empty hand closed looking at one takes it up and holds it before the eyes in both hands, 4 by 3, filling most of the view; a hand closed again stows it. The picture is ChartDrawing.Draw's, drawn on a worker from a copy of the chart's text when it changes (in a scripted run shown ScriptedShownAfter of the game's time after it began, waited for then if not done, so the run is the same every time, B400), at most every DrawsEvery and only while somebody here can see a sheet (held, or lying open in sight: OpenSheet.InSight) or the brush is due (the whole chart, Chart.Whole, when the debug row unlocks it); at a redraw the new drawing is inked over the last from the middle out over the chart's easing time, with a soft brush heard, and any other change is swapped in at once. The arrow is the way of whoever holds it (CrewChart.ArrowOf, asked every ArrowsEvery). The marks handed in to be drawn on it (ChartInPlay.Asked) are drawn as anything else that changes. Another player holding it is seen holding it (NetSailor's chart flag). With -no-arrow-at-sea it is drawn as its holder's company knows it (ChartCrewSaved.Seen), and when they know where they are again it is inked over as at a redraw, the brush heard where the sheet lies or is held.
 public class ChartSheet : MonoBehaviour
 {
     public const float DrawsEvery = 3f, ArrowsEvery = 1f, ScriptedShownAfter = 10f, Wide = 0.6f, High = 0.45f, HeldAt = 0.42f, HeldDown = 0.03f, Reach = 1.4f, LecternHigh = 1.05f, LecternTilt = 25f, VillageOut = 5f, VillageTurn = 120f;
@@ -22,6 +22,7 @@ public class ChartSheet : MonoBehaviour
     float nextDraw, nextArrow, shownAt;
     (string of, bool afoot) arrow, drawnArrow;
     string holder, drawnHolder;
+    System.Collections.Generic.IReadOnlyList<AskedMark> drawnAsked;
     long found, foundNow, drawnFound;
     float blend = 1f;
     Transform village, ship, held;
@@ -71,11 +72,12 @@ public class ChartSheet : MonoBehaviour
             foundNow = chart.FoundBy(holder);
             if (foundNow == 0L && task == null) drawnFound = 0L;
         }
-        if (task == null && (chart.Changes != drawnChange || arrow != drawnArrow || holder != drawnHolder) && (GameClock.Reached(nextDraw) || chart.Redraws != redrawsHeard) && Wanted(chart))
+        if (task == null && (chart.Changes != drawnChange || arrow != drawnArrow || holder != drawnHolder || ChartInPlay.Here.Asked != drawnAsked) && (GameClock.Reached(nextDraw) || chart.Redraws != redrawsHeard) && Wanted(chart))
         {
             nextDraw = GameClock.Next(DrawsEvery);
             drawnChange = chart.Changes;
             var way = drawnArrow = arrow;
+            var asked = drawnAsked = ChartInPlay.Here.Asked;
             string text = chart.Text, by = drawnHolder = holder;
             int seed = chart.Chart.worldSeed;
             var settings = chart.Chart.settings;
@@ -88,7 +90,7 @@ public class ChartSheet : MonoBehaviour
                 if (copy == null) return null;
                 var mark = by != null && !whole ? ChartCrewSaved.Seen(text, copy, by) : null;
                 found = mark?.found ?? 0L;
-                var drawn = ChartDrawing.Draw(copy, way.of, way.afoot, mark, room);
+                var drawn = ChartDrawing.Draw(copy, way.of, way.afoot, mark, room, asked);
                 flipped = ChartSheetPlan.Flipped(drawn.rgb, drawn.width, drawn.height, flipped);
                 return drawn;
             };
@@ -185,7 +187,7 @@ public class ChartSheet : MonoBehaviour
     {
         if (village == null && Village.Instance != null)
         {
-            var plan = IslandPlan.Home(Islands.Instance != null ? Islands.Instance.seed : 1);
+            var plan = IslandPlan.Home(GroundHere.Seed);
             var foot = ChartSheetPlan.VillageLectern(plan, VillageTurn, VillageOut, out var facing);
             village = Lectern("Village chart", Village.Instance.transform, Village.Instance.transform.InverseTransformPoint(foot), Quaternion.Inverse(Village.Instance.transform.rotation) * Quaternion.LookRotation(facing));
         }

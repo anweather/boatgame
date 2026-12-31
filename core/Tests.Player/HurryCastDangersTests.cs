@@ -63,6 +63,20 @@ public class HurryCastDangersTests
     }
 
     [TestCase(2.5f)]
+    [TestCase(9f)]
+    public void HurriedAtARockOnTheWayItIsBackAtPlainTimeBeforeIt(float speed)
+    {
+        const float reach = 10.8f;
+        SeaDangers.Put("a rock", new SeaDangers.Danger(SeaDangers.Kind.Rock, Open, reach, double.PositiveInfinity));
+        var start = Open - Vector2.up * (Hurry.Ahead(speed) + 2000f);
+        var (why, plain) = HurryDangersTests.Hurried(start, Vector2.up, speed, (d, p) => World.Distance(p, Open) <= reach);
+        Assert.IsTrue(plain, "it came to the rock at speed");
+        Assert.AreEqual(Hurry.Why.Land, why);
+        SeaDangers.Put("a rock", new SeaDangers.Danger(SeaDangers.Kind.Rock, Open + Vector2.right * 46f, reach, double.PositiveInfinity));
+        Assert.AreEqual(Hurry.Why.None, HurryDangersTests.Hurried(start, Vector2.up, speed, (d, p) => p.y > Open.y + 200f).why, "a rock beside the way stops nobody");
+    }
+
+    [TestCase(2.5f)]
     [TestCase(4.6f)]
     [TestCase(9f)]
     public void HurriedAtARogueWaveItIsBackAtPlainTimeBeforeItsReach(float speed)

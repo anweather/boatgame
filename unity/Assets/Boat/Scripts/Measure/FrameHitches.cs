@@ -33,8 +33,8 @@ public sealed class FrameHitches
 
     public void Add(float when, float ms, bool gc, string dearest, bool got, in FrameTiming timing)
     {
-        pieces.Add(new Piece { kind = Kind.Long, when = when, ms = ms, gc = gc, working = IslandPlan.Making > 0, dearest = dearest, said = FramePhases.Said, marked = FramePhases.Marked, got = got, timing = got ? timing : default });
-        if (FramePhases.Began > 0) unmatched.Add((FramePhases.Ms, when, 0));
+        pieces.Add(new Piece { kind = Kind.Long, when = when, ms = ms, gc = gc, working = IslandPlan.Making > 0, dearest = dearest, said = FramePhases.Now.Said, marked = FramePhases.Now.Marked, got = got, timing = got ? timing : default });
+        if (FramePhases.Now.Began > 0) unmatched.Add((FramePhases.Now.Ms, when, 0));
     }
 
     public void Match()

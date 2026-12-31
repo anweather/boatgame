@@ -89,6 +89,11 @@ public sealed class CutIslesHanded : ISpiresStood
 
     public static CutIslesHanded Current => IslandWorld.Current.Beside<CutIslesHanded>();
 
+    public IEnumerable<Vector3> Circles(int worldSeed)
+    {
+        foreach (var isle in Of(worldSeed)) yield return new Vector3(isle.place.centre.x, isle.place.centre.y, CutIsle.WidestHalf);
+    }
+
     public void HandIn()
     {
         RockHanded.AlsoBeside(ground => Under(ground)?.Rock);

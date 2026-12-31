@@ -19,6 +19,7 @@ public static class FittedOut
         Gardens(w);
         CityWords.Sign(w);
         if (plan.wall != null && plan.wall.Stands) CityWords.GateSigns(w);
+        shape.worn.round = StreamRound.Of(shape.worn, plan);
         shape.worn.bank = BankAndDitch.Of(shape, plan);
         plan.reach = CityShore.Reach(shape, plan);
         plan.places = new CityPlaces.Said { places = plan.areas.FindAll(a => a.kind == CityPlaces.Kind || a.kind == CityYard.Square).Count };

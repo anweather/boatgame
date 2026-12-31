@@ -78,11 +78,11 @@ public sealed partial class BrokenSkin
         faces.RemoveRange(kept, faces.Count - kept);
     }
 
-    const float AsDrawn = 0.12f, MostMoved = 0.6f, WholeCell = 1.1f;
+    const float AsDrawn = 0.12f, MostMoved = 0.6f, WholeCell = 1.1f, LowStep = 0.55f;
 
     bool OldGround(Span<Vector3> hits, int count)
     {
-        float off = (AsDrawn + cell / 16f) * 1.5f;
+        float off = Mathf.Max((AsDrawn + cell / 16f) * 1.5f, of.shut ? LowStep : 0f);
         for (int k = 0; k < count; k++)
             if (Mathf.Abs(hits[k].y - of.Drawn(hits[k].x, hits[k].z)) > off) return false;
         return true;
@@ -96,7 +96,7 @@ public sealed partial class BrokenSkin
         bool edge = Edge(corner, ref to);
         if (!edge && !BesideTheEdge(met)) return met;
         to.y = of.Drawn(to.x, to.z);
-        if (Mathf.Abs(to.y - met.y) > MostMoved * cell) return met;
+        if (Mathf.Abs(to.y - met.y) > Mathf.Max(MostMoved * cell, of.shut ? LowStep : 0f)) return met;
         rim = true;
         return to;
     }

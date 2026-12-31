@@ -44,12 +44,12 @@ try {
   console.log(`taken from the ship's lectern: ${await said()}`);
   await film(6);
   await ev('sheet.Hold(false); return 1;');
-  await ev(`Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) raft = b; var from = Castaway.CrossingFrom(seed); var at = new UnityEngine.Vector3(from.x, 0.2f, from.z); raft.Afloat.MakeFast(null, 0f); raft.Body.isKinematic = true; raft.Body.position = at; raft.transform.position = at; s.Board(raft, raft.transform.TransformPoint(new UnityEngine.Vector3(0f, 0f, 0.6f))); return 1;`);
+  await ev(`Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) raft = b; var from = CastawayPlaces.CrossingFrom(seed); var at = new UnityEngine.Vector3(from.x, 0.2f, from.z); raft.Afloat.MakeFast(null, 0f); raft.Body.isKinematic = true; raft.Body.position = at; raft.transform.position = at; s.Board(raft, raft.transform.TransformPoint(new UnityEngine.Vector3(0f, 0f, 0.6f))); return 1;`);
   await editor.frames(30);
   await ev('sheet.Hold(true); return 1;');
   console.log(`aboard the raft off the village, the chart held: ${await said()}`);
   for (let i = 1; i <= steps; i++) {
-    await ev(`Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) raft = b; var from = Castaway.CrossingFrom(seed); var to = Castaway.ForestOff(seed); var at = UnityEngine.Vector3.Lerp(from, to, ${i}f / ${steps}f); at.y = 0.2f; var face = to - from; face.y = 0f; raft.Body.position = at; raft.transform.SetPositionAndRotation(at, UnityEngine.Quaternion.LookRotation(face)); return 1;`);
+    await ev(`Boat raft = null; foreach (var b in UnityEngine.Object.FindObjectsByType<Boat>(UnityEngine.FindObjectsSortMode.None)) if (b.IsTheRaft && !b.Stowed) raft = b; var from = CastawayPlaces.CrossingFrom(seed); var to = CastawayPlaces.ForestOff(seed); var at = UnityEngine.Vector3.Lerp(from, to, ${i}f / ${steps}f); at.y = 0.2f; var face = to - from; face.y = 0f; raft.Body.position = at; raft.transform.SetPositionAndRotation(at, UnityEngine.Quaternion.LookRotation(face)); return 1;`);
     await editor.seconds(0.6);
     await shot();
     if (i % 15 === 0) console.log(`  step ${i}: ${await said()}`);

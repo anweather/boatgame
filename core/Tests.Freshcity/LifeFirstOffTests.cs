@@ -3,13 +3,13 @@ using System.Security.Cryptography;
 using NUnit.Framework;
 using UnityEngine;
 
-// With -life-first off every city made land first is the one it was before that switch came (#1807), to the bit: the sums below were taken at 38a62aa38, the commit it was cut from.
+// With -life-first off every city made land first is the one it was before that switch came (#1807), to the bit: the caps' sum was taken at 38a62aa38, the commit it was cut from; the others again when the ground's banks and walls were mended (#1794), which moved no way and no plot, and the chalk's two and the cone's once more when the last walls were kept to where people live, which moved nothing but those walls and the ground they hold.
 public class LifeFirstOffTests
 {
-    [TestCase("chalk", 18, "6606B20EDB69B527")]
-    [TestCase("chalk", 21, "DDA6A6F93425DD0A")]
-    [TestCase("cone", 0, "E109C34F8258AAC4")]
-    [TestCase("bone", 0, "EE6543DFE5D8B16F")]
+    [TestCase("chalk", 18, "BDFAE547E7980F1D")]
+    [TestCase("chalk", 21, "37886C9740B5629B")]
+    [TestCase("cone", 0, "12B3C32DECFDF6A3")]
+    [TestCase("bone", 0, "7594238900968F3B")]
     [TestCase("caps", 0, "FCCEF9073EA0FAB5")]
     public void TheCityIsTheOneItWas(string kind, int seed, string was)
     {

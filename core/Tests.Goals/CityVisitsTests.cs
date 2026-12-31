@@ -61,6 +61,35 @@ public class CityVisitsTests
     }
 
     [Test]
+    public void TheCityInTheCaveWondersAboutTheOneAboveTheCloudsUntilSomebodyHasBeenThere()
+    {
+        static List<string> Stays(CityBook b, FarTown town, double day)
+        {
+            b.There(town, day);
+            var said = new List<string>();
+            while (CityVisits.Says(b, town, day, true) is { } l) said.Add(l.id);
+            return said;
+        }
+        var b = new CityBook();
+        CollectionAssert.DoesNotContain(Stays(b, FarTown.Hollow, 2.0), "wash");
+        CollectionAssert.Contains(Stays(b, FarTown.Hollow, 9.0), "wash");
+        CollectionAssert.DoesNotContain(Stays(b, FarTown.Hollow, 15.0), "washed", "nobody has been up there");
+        Stays(b, FarTown.Peak, 22.0);
+        var text = CityBookText.Of(b);
+        var friend = new CityBook();
+        CityBookText.Into(friend, text);
+        CollectionAssert.Contains(Stays(b, FarTown.Hollow, 30.0), "washed");
+        CollectionAssert.Contains(Stays(friend, FarTown.Hollow, 30.0), "washed");
+        CollectionAssert.DoesNotContain(Stays(b, FarTown.Hollow, 40.0), "washed", "once");
+
+        var been = new CityBook();
+        Stays(been, FarTown.Peak, 2.0);
+        for (int v = 0; v < 6; v++) Assert.IsFalse(Stays(been, FarTown.Hollow, 9.0 + 6.0 * v).Exists(l => l.StartsWith("wash")), "who has been there is not asked");
+        var off = new CityBook();
+        for (int v = 0; v < 6; v++) Assert.IsFalse(Stay(off, FarTown.Hollow, 9.0 + 6.0 * v).Exists(l => l.StartsWith("wash")), "off, nothing is said that was not before");
+    }
+
+    [Test]
     public void EachLineIsShortAndNamesNoTask()
     {
         Assert.AreEqual(CityVisits.All.Length, CityVisits.All.Select(l => l.town + l.id).Distinct().Count());

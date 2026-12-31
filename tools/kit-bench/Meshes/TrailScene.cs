@@ -25,9 +25,22 @@ public static class TrailScene
 
     public static void LayTheSail(MadePlace place)
     {
-        if (place.key != NearVillageMade.Key || Environment.GetEnvironmentVariable("BENCH_TAKEN") == "1") return;
+        if (place.key != NearVillageMade.Key) return;
+        if (int.TryParse(Environment.GetEnvironmentVariable("BENCH_GIVEN"), out int given)) LayWhatWasGiven(place, given);
+        if (Environment.GetEnvironmentVariable("BENCH_TAKEN") == "1") return;
         var (at, turn) = NearIsleTrail.SailLies(NearVillageMade.Plan);
         Lay(place.Plan, Find.MarusSail, at, turn);
+    }
+
+    static void LayWhatWasGiven(MadePlace place, int times)
+    {
+        var solids = NearSolids.Of(NearVillageMade.Plan, place.Plan);
+        foreach (var find in NearKept.Given)
+        {
+            if (NearKept.Beside(NearVillageMade.Plan, solids, find) is not { } board) continue;
+            place.Plan.pieces.Add((NearKept.Of(find, times), board.at, board.turn));
+            Say(string.Format(System.Globalization.CultureInfo.InvariantCulture, "given back: {0} at {1:0.0},{2:0.00},{3:0.0} turned {4:0}, the front of the home {5:0}", find, board.at.x, board.at.y, board.at.z, board.turn, NearKept.HomeOf(NearVillageMade.Plan, find).doorTo));
+        }
     }
 
     public static MadePlace Of(string key)

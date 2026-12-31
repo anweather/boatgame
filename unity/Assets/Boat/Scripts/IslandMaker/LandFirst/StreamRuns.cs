@@ -9,6 +9,17 @@ public sealed class StreamRuns
 
     public int Many => x.Length;
 
+    public StreamRuns Moved(System.Func<Vector2, Vector2> to)
+    {
+        var moved = new StreamRuns { first = first, x = new float[Many], z = new float[Many], half = half, bed = bed, bank = bank, slope = slope, bend = bend };
+        for (int k = 0; k < Many; k++)
+        {
+            var at = to(new Vector2(x[k], z[k]));
+            (moved.x[k], moved.z[k]) = (at.x, at.y);
+        }
+        return moved;
+    }
+
     public static StreamRuns Of(StreamBeds beds, Vector2 from)
     {
         int many = 0;

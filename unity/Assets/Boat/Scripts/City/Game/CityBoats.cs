@@ -16,8 +16,6 @@ public static class CityBoats
         }
     }
 
-    public static Boat Ship => OwnRafts.Instance != null ? OwnRafts.Instance.ship : null;
-
     public static int LeftOut { get; private set; }
 
     public static float BerthOff(Boat b) => b.design.beam * 0.5f + QuayRoom;
@@ -25,14 +23,7 @@ public static class CityBoats
     public static void LayAtQuay(CityScene c, Boat b)
     {
         var at = c.Berth(BerthOff(b), out var turn);
-        if (OwnRafts.Instance != null) OwnRafts.Instance.Lay(b, at, turn);
-        else
-        {
-            b.Stow(false);
-            b.Body.position = at;
-            b.Body.rotation = turn;
-            b.transform.SetPositionAndRotation(at, turn);
-        }
+        b.Afloat.LayAt(at, turn);
         b.Afloat.MakeFast(null, 0f);
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY {0} laid alongside the quay, {1:0.0} m off its side", b.name, BerthOff(b)));
     }
@@ -63,7 +54,7 @@ public static class CityBoats
         }
         var at = c.World(new Vector3(mid.x, 0f, mid.y));
         var turn = Quaternion.LookRotation(new Vector3(dir.x, 0f, dir.y));
-        if (OwnRafts.Instance != null) OwnRafts.Instance.Lay(b, at, turn);
+        b.Afloat.LayAt(at, turn);
         b.Afloat.MakeFast(null, 0f);
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY {0} laid off the {1}'s ways, her stern at its foot, {2:0.0} m of water under her at the shallowest", b.name, slip.yard.type.name, shallowest));
         return true;
@@ -85,7 +76,7 @@ public static class CityBoats
     public static string LeaveOut()
     {
         var raft = Raft;
-        var ship = Ship;
+        var ship = OwnRafts.TheShip;
         var spare = new List<Boat>();
         foreach (var b in Every<Boat>.All)
             if (b != null && b != raft && b != ship && !b.ownRaft && !b.stowedAtStart && b.design.name != BoatDesign.Canoe.name && b.LashedTo == null) spare.Add(b);

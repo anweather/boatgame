@@ -6,7 +6,7 @@ using UnityEngine;
 public sealed class StormAtHomeInPlay : MonoBehaviour
 {
     public const int HourRow = 416;
-    public const float LooksEvery = 2f, LooksBack = 60f, JustBefore = 20f;
+    public const float LooksEvery = 2f, JustBefore = 20f;
 
     public static bool LiesLow { get; private set; }
 
@@ -17,7 +17,7 @@ public sealed class StormAtHomeInPlay : MonoBehaviour
     static void Begin()
     {
         LiesLow = false;
-        if (Islands.Instance == null || !StormsAtHome.Comes(Pace.Settings)) return;
+        if (GroundHere.Now == null || !StormsAtHome.Comes(Pace.Settings)) return;
         DontDestroyOnLoad(new GameObject("Ordinary storms over home").AddComponent<StormAtHomeInPlay>().gameObject);
         MenuRows.Place(HourRow, false, add =>
         {
@@ -31,7 +31,7 @@ public sealed class StormAtHomeInPlay : MonoBehaviour
     {
         var pace = Pace.Settings;
         double clock = Storms.Clock(pace.Weather(GameClock.World), pace) + lead + JustBefore;
-        foreach (var f in StormsAtHome.Until(Islands.Instance.seed, pace, clock + 20.0 * StormsAtHome.Apart))
+        foreach (var f in StormsAtHome.Until(GroundHere.Now.Seed, pace, clock + 20.0 * StormsAtHome.Apart))
             if (f.overheadAt > clock)
             {
                 GameClock.MoveWorldTo(StormsAtHome.WorldOf(f.overheadAt - lead - JustBefore, pace));
@@ -42,10 +42,10 @@ public sealed class StormAtHomeInPlay : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("StormAtHomeInPlay.Update");
-        if (!GameClock.Reached(next) || Islands.Instance == null || LooseThings.Instance == null) return;
+        if (!GameClock.Reached(next) || GroundHere.Now == null || LooseThings.Instance == null) return;
         next = GameClock.Next(LooksEvery);
         var pace = Pace.Settings;
-        int seed = Islands.Instance.seed;
+        int seed = GroundHere.Now.Seed;
         double clock = Storms.Clock(pace.Weather(GameClock.World), pace);
         if (!StormsAtHome.Nearest(seed, pace, clock, HomeStorm.Begins, HomeStorm.BackBy, out var front))
         {
@@ -54,10 +54,7 @@ public sealed class StormAtHomeInPlay : MonoBehaviour
         }
         var low = Low(IslandPlan.Home(seed));
         LiesLow = low.Count > 0;
-        double takes = StormTakes.At(front);
-        if (!LooseThings.Keeper || done == front.key || clock < takes) return;
-        done = front.key;
-        if (clock < takes + LooksBack) Take(seed, IslandPlan.Home(seed), low);
+        if (LooseThings.Keeper && StormTakes.Due(ref done, front, clock)) Take(seed, IslandPlan.Home(seed), low);
     }
 
     static List<Loose> Low(IslandPlan home)

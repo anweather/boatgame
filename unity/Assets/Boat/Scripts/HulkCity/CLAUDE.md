@@ -21,6 +21,7 @@ the hulk landing (`../IslandMaker/City/Villages/HulkLanding`), a quarter laid by
 | into the game's world | `HulkCitiesFirst` | the ships' kind behind the land cities' door (`ILandFirst`), the other kinds handed on |
 | told as a city | `HulkTold` | the `CityPlan` every reader asks: ways as streets, ships as plots; `ShipsAt` in it is all that is kept of the ships |
 | her bodies | `HulkBodies`, `HulkDock` | from `ShipsAt` again: each ship, deck's section, plank and boat a `ShipBody` with a place and a turn of its own; the breaking yard |
+| steps out of a nook | `../IslandMaker/City/HulkSteps` (`ShipsMade.stepped`) | hatch covers on casks where a deck between houses would hold whoever drops in from a roof (brief 619) |
 
 `HulkCity` runs them all. `node tools/cities/make-city.mjs hulks` makes its sheet.
 

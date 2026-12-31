@@ -1,4 +1,4 @@
-// A raft of one's own (B182) and the berth at the village dock's end (B255): spare rafts, rigged and stowed until wanted. Striking the dock's bell (DockBell) while the berth beside the dock's head is empty brings the first spare no one owns alongside it, tied to the berth's post and resting cheaply on the water (Boat.Settle) until someone boards it (Strike); cast off by a player who has none, it becomes theirs, and the berth is empty for the next stroke. What the berth brings is a list (Brings: the raft; the ship, B247, first once ShipUnlocked, which is off: the berth is made for a raft and too small for it). The ship is laid at her mooring off the dock's head (LayShip, the Debug page's "A ship by the dock"; B282): a pile in water deep enough under her keel at the lowest sea wherever she swings on a rope from it (OwnRaftPlan.ShipMooring), made when she is first laid; one reaches her from the dock by swimming out and climbing her side. A save names the pile as TiedToHerMooring; a ship loaded tied with no one aboard rests on the water where she was saved (Boat.Settle) until someone boards her or casts her off, as a raft at the berth does. For tests, the host (or a lone player) can still give a player the one that is theirs (Ask, Give; OwnRaftBook), laid beside them on deep enough water or at the nearest such water off the shore they stand on, clear of the dock and of every other boat (OwnRaftPlan, B246: laid on a moored raft, the two fought). Each is a raft as any other: floated by the host, sailed by whoever is aboard, kept in a save with its owner, if any, and the dock post it is tied to (B226).
+// A raft of one's own (B182) and the berth at the village dock's end (B255): spare rafts, rigged and stowed until wanted. Striking the dock's bell (DockBell) while the berth beside the dock's head is empty brings the first spare no one owns alongside it, tied to the berth's post and resting cheaply on the water (Boat.Settle) until someone boards it (Strike); cast off by a player who has none, it becomes theirs, and the berth is empty for the next stroke. The ship is laid at her mooring off the dock's head (LayShip, the Debug page's "A ship by the dock"; B282): a pile in water deep enough under her keel at the lowest sea wherever she swings on a rope from it (OwnRaftPlan.ShipMooring), made when she is first laid; one reaches her from the dock by swimming out and climbing her side. A save names the pile as TiedToHerMooring; a ship loaded tied with no one aboard rests on the water where she was saved (Boat.Settle) until someone boards her or casts her off, as a raft at the berth does. For tests, the host (or a lone player) can still give a player the one that is theirs (Ask, Give; OwnRaftBook), laid beside them on deep enough water or at the nearest such water off the shore they stand on, clear of the dock and of every other boat (OwnRaftPlan, B246: laid on a moored raft, the two fought). Each is a raft as any other: floated by the host, sailed by whoever is aboard, kept in a save with its owner, if any, and the dock post it is tied to (B226).
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -20,13 +20,17 @@ public class OwnRafts : MonoBehaviour
     public Boat[] rafts = new Boat[0];
     public Boat ship;
 
-    public static bool ShipUnlocked;
-
     public const int TiedToHerMooring = -2;
     Bollard mooring;
     public Bollard ShipMooring => mooring;
 
     public static OwnRafts Instance { get; private set; }
+
+    public static Boat TheShip => Instance != null ? Instance.ship : null;
+
+    public static Boat ShipAfloat => TheShip is { Stowed: false } ship ? ship : null;
+
+    public static ShipStory TheStory => Instance != null ? Instance.Story : null;
 
     OwnRaftBook book;
     readonly List<IslandPlan> near = new();
@@ -86,7 +90,7 @@ public class OwnRafts : MonoBehaviour
             }
         bool leftAlone = !afloat && !swims && raft.Afloat.TiedTo == null && !raft.Anchor.Holding && !raft.OnSand.Still && GroundAt(new Vector2(at.x, at.z)) < -RaftAshore.DeepUnder;
         if (!ashore.Step(leftAlone, nearest, GameClock.Step)) return;
-        int seed = Islands.Instance != null ? Islands.Instance.seed : 1;
+        int seed = GroundHere.Seed;
         IslandPlan.Near(seed, new Vector2(ear.x, ear.z), 50f, near);
         var island = IslandPlan.GroundUnder(near, p => p, new Vector2(ear.x, ear.z));
         if (island == null || RaftAshore.Where(island, new Vector2(at.x, at.z), raft.design.depth, TakenBy(raft)) is not { } lies) return;
@@ -111,8 +115,6 @@ public class OwnRafts : MonoBehaviour
 
     static string KeyOfCrew(ICrew c) => c is IShared n ? n.Key : MyKey;
 
-    public static string[] Brings => ShipUnlocked ? new[] { "ship", "raft" } : new[] { "raft" };
-
     public Boat LayShip()
     {
         var village = Village.Instance;
@@ -120,7 +122,7 @@ public class OwnRafts : MonoBehaviour
         var sea = theSea;
         float level = sea.Here ? sea.Level : 0f;
         var spot = ShipBerth(level);
-        Lay(ship, new Vector3(spot.at.x, level, spot.at.y), Quaternion.LookRotation(new Vector3(spot.facing.x, 0f, spot.facing.y), Vector3.up));
+        ship.Afloat.LayAt(new Vector3(spot.at.x, level, spot.at.y), Quaternion.LookRotation(new Vector3(spot.facing.x, 0f, spot.facing.y), Vector3.up));
         HoldAlongside();
         if (ship.GetComponent<PatchesShown>() == null) ship.gameObject.AddComponent<PatchesShown>();
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SHIP laid alongside the ship's pier at ({0:0.0}, {1:0.0}), her line to its post at ({2:0.0}, {3:0.0}), the gangway down", spot.at.x, spot.at.y, spot.post.x, spot.post.y));
@@ -216,15 +218,6 @@ public class OwnRafts : MonoBehaviour
         if (laid != null && s is IBoards b) b.Board(laid);
     }
 
-    Boat BringShip()
-    {
-        if (!Berth(ship, out var at, out var turned, out var post)) return null;
-        Lay(ship, at, turned);
-        if (post != null) ship.Afloat.ShowTie(post, (post.Top - ship.transform.TransformPoint(ship.Gear.PainterCleat)).magnitude + 0.3f);
-        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SHIP brought to the berth at ({0:0.0}, {1:0.0}): the berth is made for a raft, too small for it", at.x, at.z));
-        return ship;
-    }
-
     public bool Berth(Boat raft, out Vector3 at, out Quaternion turned, out Bollard post)
     {
         at = Vector3.zero;
@@ -263,7 +256,6 @@ public class OwnRafts : MonoBehaviour
     public Boat Strike()
     {
         if (AtBerth() != null) return null;
-        if (ShipUnlocked && ship != null && ship.Stowed && !ship.remote) return BringShip();
         int i = -1;
         for (int k = 0; k < rafts.Length && i < 0; k++)
             if (rafts[k] != null && rafts[k].Stowed && !rafts[k].remote && Book.OwnerOf(k) == null) i = k;
@@ -274,7 +266,7 @@ public class OwnRafts : MonoBehaviour
         }
         var raft = rafts[i];
         if (!Berth(raft, out var at, out var turned, out var post)) return null;
-        Lay(raft, at, turned);
+        raft.Afloat.LayAt(at, turned);
         if (post != null) raft.Afloat.ShowTie(post, (post.Top - raft.transform.TransformPoint(raft.Gear.PainterCleat)).magnitude + 0.3f);
         raft.Afloat.Settle();
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "OWN RAFT {0} brought to the berth at ({1:0.0}, {2:0.0}), tied to post {3}", i + 1, at.x, at.z, post != null ? post.Index : -1));
@@ -309,6 +301,8 @@ public class OwnRafts : MonoBehaviour
     public int IndexOf(Boat raft) => System.Array.IndexOf(rafts, raft);
 
     public Boat Laid(int i) => i >= 0 && i < rafts.Length && rafts[i] != null && !rafts[i].Stowed ? rafts[i] : null;
+
+    public static Boat LaidNow(int i) => Instance != null ? Instance.Laid(i) : null;
 
     public static int Aboard(Boat b) => b != null && b.ownRaft && Instance != null ? Instance.IndexOf(b) : -1;
 
@@ -349,7 +343,7 @@ public class OwnRafts : MonoBehaviour
             return null;
         }
         var way = OwnRaftPlan.Facing(from, at);
-        Lay(raft, new Vector3(at.x, level, at.y), Quaternion.LookRotation(new Vector3(way.x, 0f, way.y), Vector3.up));
+        raft.Afloat.LayAt(new Vector3(at.x, level, at.y), Quaternion.LookRotation(new Vector3(way.x, 0f, way.y), Vector3.up));
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "OWN RAFT {0} to {1} at ({2:0.0}, {3:0.0}), {4:0.0} m from them", i + 1, owner, at.x, at.y, (at - from).magnitude));
         return raft;
     }
@@ -376,33 +370,11 @@ public class OwnRafts : MonoBehaviour
 
     public float GroundAt(Vector2 at)
     {
-        int seed = Islands.Instance != null ? Islands.Instance.seed : 1;
+        int seed = GroundHere.Seed;
         IslandPlan.Near(seed, at, 50f, near);
         float ground = -100f;
         foreach (var p in near) ground = Mathf.Max(ground, p.Height(at));
         return ground;
-    }
-
-    public void Lay(Boat raft, Vector3 at, Quaternion turned)
-    {
-        if (!raft.gameObject.activeSelf) raft.gameObject.SetActive(true);
-        raft.Stow(false);
-        raft.Afloat.Stir();
-        raft.Gear.TakeInAnchors();
-        raft.Afloat.ShowTie(null, 0f);
-        var sea = theSea;
-        if (sea.Here && !CavesHere.Awaited(at))
-        {
-            at = raft.Afloat.Floating(sea, at);
-            turned = raft.Afloat.Level(sea, at, turned);
-        }
-        raft.Body.position = at;
-        raft.Body.rotation = turned;
-        raft.transform.SetPositionAndRotation(at, turned);
-        raft.Sharing.Jump(at, turned);
-        if (!raft.Body.isKinematic) raft.Body.linearVelocity = raft.Body.angularVelocity = Vector3.zero;
-        raft.SetSails(0f);
-        raft.Afloat.LayOnSeaAgain();
     }
 
     public List<SaveGame.OwnRaft> Saved()
@@ -474,7 +446,8 @@ public class OwnRafts : MonoBehaviour
                 turned = Quaternion.LookRotation(new Vector3(spot.facing.x, 0f, spot.facing.y), Vector3.up);
             }
         }
-        Lay(ship, at, turned);
+        ship.Afloat.LayAt(at, turned);
+        SplitMasts.Show(ship.Step?.Sails, SplitMasts.Of(ship.Step?.Sails), 0);
         for (int m = 0; m < ship.MastCount; m++)
         {
             if (m < save.shipSets.Count) ship.SailOf(m).set = save.shipSets[m];
@@ -513,7 +486,7 @@ public class OwnRafts : MonoBehaviour
                 string owner = CrewKeys.OwnerFromSave(o.owner, MyKey);
                 if (owner != o.owner) Debug.Log($"OWN RAFT {o.raft + 1} saved as {(string.IsNullOrEmpty(o.owner) ? "no one's" : o.owner + "'s")}: now {(owner == null ? "no one's, for the bell to bring" : owner + "'s")}");
                 Book.Set(o.raft, owner);
-                Lay(rafts[o.raft], o.at, o.turn);
+                rafts[o.raft].Afloat.LayAt(o.at, o.turn);
                 rafts[o.raft].OnSand.LayAsSaved(o.sand, o.at, o.turn);
                 var r = rafts[o.raft];
                 r.Afloat.Flood(o.water);

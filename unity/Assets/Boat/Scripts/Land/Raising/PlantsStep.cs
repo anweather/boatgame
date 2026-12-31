@@ -13,26 +13,11 @@ public sealed partial class PlantsStep : RaisingStep
     public override IEnumerable RaiseInParts(RaisedIsland island)
     {
         var g = island.Of<Made>();
-        if (g.flora == null) yield break;
         var plan = island.plan;
         var material = island.owner.forestTree;
-        if (material != null)
-        {
-            foreach (var _ in FloraStand.MeshesInParts(MeshesMsAFrame)) yield return null;
-            using (Cost.Of(Flora)) g.floraStand = new FloraStand(plan, g.flora, material);
-            yield return null;
-        }
         var centre = new Vector3(plan.centre.x, 0f, plan.centre.y);
-        using (Cost.Of(Trunks))
-        {
-            SolidTrunks.Drop(plan, SolidFloraTrees);
-            foreach (var f in g.flora)
-            {
-                if (f.trunk <= 0f) continue;
-                var foot = centre + f.at;
-                SolidTrunks.Add(plan, SolidFloraTrees, foot, foot + Vector3.up * Mathf.Min(f.size.y * 0.5f, SolidTrunks.High + 0.5f), f.trunk, f.kind.ToString());
-            }
-        }
+        if (g.flora != null)
+            foreach (var _ in FloraRaised(island, g, material, centre)) yield return null;
         if (g.beach == null || g.inland == null || g.fallen == null) yield break;
         if (material != null)
         {
@@ -66,6 +51,27 @@ public sealed partial class PlantsStep : RaisingStep
             c.direction = 2;
             c.radius = f.across * 0.5f;
             c.height = f.length;
+        }
+    }
+
+    static IEnumerable FloraRaised(RaisedIsland island, Made g, Material material, Vector3 centre)
+    {
+        var plan = island.plan;
+        if (material != null)
+        {
+            foreach (var _ in FloraStand.MeshesInParts(MeshesMsAFrame)) yield return null;
+            using (Cost.Of(Flora)) g.floraStand = new FloraStand(plan, g.flora, material);
+            yield return null;
+        }
+        using (Cost.Of(Trunks))
+        {
+            SolidTrunks.Drop(plan, SolidFloraTrees);
+            foreach (var f in g.flora)
+            {
+                if (f.trunk <= 0f) continue;
+                var foot = centre + f.at;
+                SolidTrunks.Add(plan, SolidFloraTrees, foot, foot + Vector3.up * Mathf.Min(f.size.y * 0.5f, SolidTrunks.High + 0.5f), f.trunk, f.kind.ToString());
+            }
         }
     }
 

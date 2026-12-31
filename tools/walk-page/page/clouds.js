@@ -1,5 +1,5 @@
 // The game's own clouds in the browser, live: the sky's shaders as clouds.mjs turned them, a part of a small picture marched each frame and kept as the eye turns, laid over any place's picture by its depth. Given where the eye is, the hour, the weather and the moon; a ladder of three steps keeps it as light as the machine needs.
-import { Behind, Coming, Curved, Far, Layer, Plain, Shown, Slices, Veil, Veiling } from './cloudlayer.js';
+import { Slices, shadersOf, turnedWith } from './cloudlayer.js';
 
 export const Ladder = [
   { name: 'fine', shown: 1, kept: 1 / 2, most: 56, scale: 0.7 },
@@ -54,8 +54,8 @@ export class Clouds {
     Object.assign(this, { shaders, light });
     const plain = ['fields', 'wander', 'warp', 'push', 'table', 'tone', 'sky', 'resolve', 'airs'];
     onStep('the shaders');
-    const own = { layer: [Plain, Layer], far: [Plain, Far], coming: [Plain, Coming], shown: [Plain, Shown], behind: [Behind, Shown], veil: [Veiling, Veil] };
-    for (const [name, [vert, frag]] of Object.entries(own)) this.programs[name] = this.linking(name, vert, frag);
+    const own = shadersOf();
+    for (const [name, both] of Object.entries(own)) this.programs[name] = this.linking(name, both);
     await Promise.all([this.taken(light.pictures), this.weather(weather, moon), ...plain.map((n) => this.program(n)), ...Object.keys(own).map((n) => this.ready(n))]);
     this.fieldsMade();
   }
@@ -73,7 +73,7 @@ export class Clouds {
     return near.find((n) => n === `${sky}-within`) ?? near.find((n) => n.startsWith(sky)) ?? near.find((n) => n === this.marched) ?? near[0] ?? null;
   }
 
-  linking(name, vert, frag) {
+  linking(name, { vert, frag }) {
     const gl = this.gl, p = gl.createProgram(), parts = [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]].map(([kind, text]) => {
       const s = gl.createShader(kind);
       gl.shaderSource(s, text);
@@ -90,7 +90,7 @@ export class Clouds {
     const place = (this.programs[name] = {});
     place.loading = (async () => {
       const text = await (await fetch(`${this.base}${name}.glsl`)).text();
-      Object.assign(place, this.linking(name, text.includes('vec3 in_var_TEXCOORD0') ? Curved : Plain, text));
+      Object.assign(place, this.linking(name, turnedWith(text)));
       await this.ready(name);
       place.loading = null;
       return place;

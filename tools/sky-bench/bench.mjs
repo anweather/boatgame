@@ -97,6 +97,8 @@ export const widths = (stage) => (process.env.SKY_BENCH_HALF === '1' ? ['-enable
 
 export const drawnWide = (text) => (process.env.SKY_BENCH_HALF === '1' ? text.replace(/\bhalf4(?= \w+\([^)]*\) : SV_Target)/g, 'float4') : text);
 
+const passAlone = { SKY_NO_STRIPES: 'trace', SKY_AT_ONCE: 'resolve' };
+
 export const asUnityReads = ['-HV', '2018'];
 
 export function compile(t, into = build, { defines = [], count = false, more = [] } = {}) {
@@ -109,7 +111,7 @@ export function compile(t, into = build, { defines = [], count = false, more = [
     writeFileSync(join(counting, 'SkyCommon.hlsl'), (count === 'ends' ? endedMarch : countedMarch)(readFileSync(join(shaders, 'SkyCommon.hlsl'), 'utf8')));
     writeFileSync(join(counting, 'CloudTraced.hlsl'), (count === 'ends' ? endedTrace : countedTrace)(readFileSync(join(shaders, 'CloudTraced.hlsl'), 'utf8')));
   }
-  const given = [...defines.flatMap((d) => ['-D', `${d}=1`]), ...(count ? ['-D', 'BENCH_COUNT=1', '-I', counting] : [])];
+  const given = [...defines.filter((d) => !passAlone[d]).flatMap((d) => ['-D', `${d}=1`]), ...(count ? ['-D', 'BENCH_COUNT=1', '-I', counting] : [])];
   const dxc = (src, stage, entry, out, more = []) =>
     run(t.dxc, [...more, ...asUnityReads, '-spirv', '-fspv-entrypoint-name=main', ...widths(stage), '-E', entry, ...given, '-I', include, '-I', shaders, src, '-Fo', out], t.env);
   const reflects = {};
@@ -118,7 +120,7 @@ export function compile(t, into = build, { defines = [], count = false, more = [
     const p = passProgram(readFileSync(join(shaders, file), 'utf8'), index);
     const src = join(into, `${name}-pass.hlsl`);
     writeFileSync(src, count && name.startsWith('trace') ? p.text : drawnWide(name.startsWith('cap') ? capInPixels(p.text) : p.text));
-    const own = parts.flatMap((d) => ['-D', `${d}=1`]);
+    const own = [...parts, ...defines.filter((d) => passAlone[d] && name.startsWith(passAlone[d]))].flatMap((d) => ['-D', `${d}=1`]);
     dxc(src, 'ps', p.fragment, join(into, `${name}.frag.spv`), own);
     if (name.startsWith('cap')) writeFileSync(src, capOnScreen(p.text));
     if (file !== 'Sky.shader' && name !== 'table') dxc(src, 'vs', p.vertex, join(into, `${name}.vert.spv`));
@@ -126,6 +128,8 @@ export function compile(t, into = build, { defines = [], count = false, more = [
   }
   dxc(join(here, 'camera.hlsl'), 'vs', 'BenchVert', join(into, 'camera.vert.spv'));
   dxc(join(here, 'over.hlsl'), 'ps', 'BenchOver', join(into, 'over.frag.spv'));
+  dxc(join(here, 'landlit.hlsl'), 'ps', 'BenchLandLit', join(into, 'landlit.frag.spv'));
+  reflects.landlit = JSON.parse(run(t.cross, [join(into, 'landlit.frag.spv'), '--reflect'], t.env));
   reflects.over = JSON.parse(run(t.cross, [join(into, 'over.frag.spv'), '--reflect'], t.env));
   dxc(join(here, 'watch.hlsl'), 'ps', 'BenchWatch', join(into, 'watch.frag.spv'));
   reflects.watch = JSON.parse(run(t.cross, [join(into, 'watch.frag.spv'), '--reflect'], t.env));
@@ -165,7 +169,7 @@ export function hostBuilt(t) {
 
 const newest = (folder) => Math.max(...readdirSync(folder).filter((f) => /\.(cs|csproj)$/.test(f)).map((f) => statSync(join(folder, f)).mtimeMs));
 
-export const nightSaid = () => ['BENCH_MOON_START', 'BENCH_CLOUD_GLOW', 'BENCH_USED_TO_THE_DARK', 'BENCH_NIGHT_EYE', 'BENCH_CLEAR_EVENING', 'BENCH_HIGH_CLOUDS'].map((n) => (process.env[n] ? `-${n.slice(6).toLowerCase()}${process.env[n]}` : '')).join('');
+export const nightSaid = () => ['BENCH_MOON_START', 'BENCH_CLOUD_GLOW', 'BENCH_USED_TO_THE_DARK', 'BENCH_NIGHT_EYE', 'BENCH_CLEAR_EVENING', 'BENCH_HIGH_CLOUDS', 'BENCH_FIND_THE_WAY'].map((n) => (process.env[n] ? `-${n.slice(6).toLowerCase()}${process.env[n]}` : '')).join('');
 
 export function inputs(t, view) {
   const key = `seed${view.seed}-w${view.world}-h${view.hour}-x${view.x}-z${view.z}-e${view.eye}${view.weather ? `-${view.weather.replace(/[^a-z0-9.]+/gi, '_')}` : ''}${view.looks ? `-${view.looks}` : ''}${process.env.SKY_BENCH_STARS ? `-s${process.env.SKY_BENCH_STARS.replace(/[^a-z0-9]+/gi, '_')}` : ''}${view.month ? `-m${view.month}` : ''}${process.env.SKY_BENCH_SADDLE ? `-saddle${process.env.SKY_BENCH_SADDLE.replace(/[^a-z0-9.]+/gi, '_')}` : ''}${process.env.SKY_BENCH_FAIR ? `-f${process.env.SKY_BENCH_FAIR}` : ''}` + nightSaid();
@@ -179,7 +183,6 @@ export function plainBuilt(t) {
   return dll;
 }
 
-const fieldsRead = ['_CloudWilds', '_CloudFields', '_CloudWander', '_CloudWarp', '_CloudPush', '_StarTable'];
 const nothing = { dims: 2, width: 1, height: 1, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'linear' };
 const blackOf = (image) => (image.type === 'texture3D' ? 'black3d' : image.type === 'texture2DArray' ? 'blackslices' : 'black');
 
@@ -201,6 +204,7 @@ export class Sequence {
     this.missing = new Set();
     this.files = 0;
     this.sizes = new Map();
+    this.ways = new Map();
     this.counts = new Set();
     this.counted = null;
     mkdirSync(folder, { recursive: true });
@@ -210,6 +214,7 @@ export class Sequence {
     const file = `${name.replace(/^_/, '')}.f32`;
     if (tex.data) writeFileSync(join(this.folder, file), Buffer.from(tex.data.buffer, tex.data.byteOffset, tex.data.byteLength));
     else laid(tex.path, join(this.folder, file));
+    this.ways.set(name, `${tex.wrap} ${tex.filter === 'aniso' ? 'linear slanted' : tex.filter}`);
     this.lines.push(`tex ${name} ${tex.dims} ${tex.width} ${tex.height} ${tex.depth} ${tex.mips} ${tex.channels} ${tex.wrap} ${tex.filter} ${file}`);
   }
 
@@ -236,18 +241,11 @@ export class Sequence {
       writeFileSync(join(this.folder, pushFile), push);
     }
     this.lines.push(`pass ${vert} ${program}.frag.spv ${block.binding} ubo${n}.bin ${pushFile} ${outputs.join(',')}`);
-    const foot = reflect.separate_samplers?.find((s) => s.name === 'sampler_CloudFoot');
-    if (foot && !reflect.separate_images.some((i) => i.name === '_CloudFoot')) this.lines.push(`sampler ${foot.binding} repeat linear`);
+    const samplers = reflect.separate_samplers ?? [], own = (image) => samplers.find((s) => s.name === `sampler${image.name}`);
+    for (const s of samplers.filter((s) => !reflect.separate_images.some((i) => own(i) === s))) this.lines.push(`sampler ${s.binding} ${this.ways.get(s.name.slice('sampler'.length)) ?? 'clamp linear'}`);
     for (const image of reflect.separate_images) {
-      if (fieldsRead.includes(image.name)) {
-        if (!this.known.has(image.name)) this.missing.add(image.name);
-        this.lines.push(`image ${image.binding} ${this.known.has(image.name) ? image.name : 'black'}`);
-        continue;
-      }
-      const sampler = (reflect.separate_samplers ?? []).find((s) => s.name === `sampler${image.name}`) ?? reflect.separate_samplers?.[0];
-      const name = images[image.name] ?? (this.known.has(image.name) ? image.name : null);
+      const name = images[image.name] ?? (this.known.has(image.name) ? image.name : null), sampler = own(image), seen = name ?? blackOf(image);
       if (!name) this.missing.add(image.name);
-      const seen = name ?? blackOf(image);
       this.lines.push(sampler ? `bind ${image.binding} ${sampler.binding} ${seen}` : `image ${image.binding} ${seen}`);
     }
     if (this.counted?.has(program)) this.countedToo(program, outputs, from);
@@ -317,6 +315,21 @@ export function lightClouds(cloudsLightCs) {
   return { sparse, turns: order.map((k) => [k % sparse, Math.floor(k / sparse)]), scale: number('StepScale'), most: number('StepsMost'), blend: number('Blend'), raysBlend: number('RaysBlend'), untraced: number('UntracedShare') };
 }
 const cloudScale = 0.5, cloudBlend = 0.15, blendKept = (g) => (g._CloudFluff?.[0] > 0 ? Number(/BlendKept = ([\d.]+)f/.exec(readFileSync(join(shaders, '..', 'CloudFluff.cs'), 'utf8'))[1]) : 1), raysBlend = 0.03, quarterRays = 2.5;
+
+export function quickClouds(cloudsSpreadCs) {
+  const side = Number(/Many = (\d+)/.exec(cloudsSpreadCs)[1]), order = /Order = \{([^}]+)\}/.exec(cloudsSpreadCs)[1].split(',').map(Number);
+  return { sparse: side, turns: order.map((k) => [k % side, Math.floor(k / side)]), scale: 1, most: 0, blend: cloudBlend, raysBlend: Math.min(1, raysBlend * 0.625 * side * side), untraced: -Number(/Between = ([\d.]+)f/.exec(cloudsSpreadCs)[1]) };
+}
+
+export const wallAt = (from, speed, { fov, width, height }, since, rate) => 0.5 + Math.tan(((from + (speed * since) / rate) * Math.PI) / 180) / (2 * Math.tan((fov * Math.PI) / 360) * (width / height));
+
+export function openTiles(share, dotsAcross, dotsDown) {
+  const wide = Math.ceil(dotsAcross / openTile), high = Math.ceil(dotsDown / openTile), data = new Float32Array(wide * high * 4);
+  for (let i = 0; i < wide * high; i++) data[i * 4] = (i % wide) * openTile < share * dotsAcross ? 1 : 0;
+  return { dims: 2, width: wide, height: high, depth: 1, mips: 1, channels: 4, wrap: 'clamp', filter: 'point', data };
+}
+
+const openTile = 4;
 
 const fromAbove = () => {
   const text = readFileSync(join(shaders, '..', 'CloudSea.cs'), 'utf8'), number = (name) => Number(new RegExp(`${name} = ([\\d.]+)f`).exec(text)?.[1]);
@@ -402,7 +415,7 @@ export function wayMoved({ yaw, pitch, fov, width, height }, eye, { turned = 0, 
 
 export const stormAloft = (globals) => globals._CloudSea?.[0] > 0 && globals._StormAfarWay?.[3] > 0 && globals._WorldSpaceCameraPos[1] > globals._CloudBase[0];
 
-export function skyPasses(seq, reflects, { base, sets, cam, width, height, frames, direct, light, count, moves, shown, stars = false, watch = false, whole = true, traces = false, each = () => ({}) }) {
+export function skyPasses(seq, reflects, { base, sets, cam, width, height, frames, direct, light, count, moves, shown, stars = false, watch = false, whole = true, traces = false, each = () => ({}), wall = null }) {
   const viewGlobals = lookOf(cam, base._WorldSpaceCameraPos, width, height);
   const g = (more) => ({ ...base, ...viewGlobals, ...more, ...sets });
   const how = light ?? { sparse: 2, turns, scale: 1, most: 0, blend: cloudBlend, raysBlend: Math.min(1, raysBlend * quarterRays), untraced: 0, ...(base._CloudSea?.[0] > 0 && base._WorldSpaceCameraPos[1] > base._CloudBase[0] ? fromAbove() : {}) };
@@ -427,9 +440,11 @@ export function skyPasses(seq, reflects, { base, sets, cam, width, height, frame
       const flickers = base._StarLook ? { _StarLook: [base._StarLook[0], base._StarLook[1], base._StarLook[2] + f / 60, 0] } : {};
       const seen = now ? { ...lookOf(now.cam, now.eye, width, height), _WorldSpaceCameraPos: now.eye, ...seenBefore(before, now.eye), ...flickers } : { _CloudMoved: [0, 0, 0], ...flickers };
       const { struck, ...told } = each(f), now_ = struck ? { ...how, untraced: 1, blend: how.struckBlend ?? cloudBlend } : how;
-      const frame = { ...seen, ...told, _CloudFrame: f % 1024, _CloudSparse: [turn[0], turn[1], how.sparse, now_.untraced], _CloudTexel: texel, _CloudStepScale: how.scale, _CloudStepsMost: how.most };
+      const behind = wall ? { _CloudOpen: `open${f}` } : {};
+      if (wall) seq.texture(behind._CloudOpen, openTiles(wall(f), tw, th));
+      const frame = { ...seen, ...told, ...(wall ? { _CloudOpenAsked: 1 } : {}), _CloudFrame: f % 1024, _CloudSparse: [turn[0], turn[1], how.sparse, now_.untraced], _CloudTexel: texel, _CloudStepScale: how.scale, _CloudStepsMost: how.most };
       const traceNow = told._FlashColor?.[0] > 0 && !parts.flash ? partsName(trace, { flash: true }) : trace;
-      seq.pass(traceNow, reflects[traceNow], { vert: 'trace.vert.spv', globals: g(frame), outputs: [traced, raysTraced], images: {} });
+      seq.pass(traceNow, reflects[traceNow], { vert: 'trace.vert.spv', globals: g(frame), outputs: [traced, raysTraced], images: behind });
       if (parts.rays && reflects.rays) {
         seq.pass('rays', reflects.rays, { vert: 'rays.vert.spv', globals: g(frame), outputs: [traced, raysTraced], images: {} });
         seq.lines.push('mask 0 0', 'mask 1 1');
@@ -439,7 +454,7 @@ export function skyPasses(seq, reflects, { base, sets, cam, width, height, frame
         vert: 'resolve.vert.spv',
         globals: g({ ...frame, _CloudBlend: now_.blend * blendKept(base), _CloudRaysBlend: how.raysBlend, _CloudHistoryValid: f > 0 ? 1 : 0, _CloudFreshSoft: base._CloudFluff?.[0] > 0 ? 1 : 0, _CloudStepScale: 1 }),
         outputs: [`kept${write}`, `raysKept${write}`],
-        images: { _CloudTraced: traced, _CloudHistory: `kept${1 - write}`, _CloudRaysTraced: raysTraced, _CloudRaysHistory: `raysKept${1 - write}` },
+        images: { ...behind, _CloudTraced: traced, _CloudHistory: `kept${1 - write}`, _CloudRaysTraced: raysTraced, _CloudRaysHistory: `raysKept${1 - write}` },
       });
       if (watch) {
         seq.target(`watched${f}`, 1, 1);
@@ -470,6 +485,13 @@ export function cloudsLaidOver(seq, reflects, { g, clouds }, cam, width, height,
   seq.target('laid', width, height);
   seq.pass('over', reflects.over, { vert: 'camera.vert.spv', globals: g({}), push: cameraPush(cam), outputs: ['laid'], images: { _BenchSky: under, _BenchClouds: clouds._CloudsTex } });
   return 'laid';
+}
+
+export function landLaidOver(seq, reflects, { g, clouds }, cam, width, height, under) {
+  if (!clouds._CloudsTex || !(g({})._LandLitHigh?.[0] > 0)) return under;
+  seq.target('landlit', width, height);
+  seq.pass('landlit', reflects.landlit, { vert: 'camera.vert.spv', globals: g({}), push: cameraPush(cam), outputs: ['landlit'], images: { _BenchSky: under, _BenchClouds: clouds._CloudsTex, _BenchSeen: 'raysTraced' } });
+  return 'landlit';
 }
 
 export function capLaidOver(seq, reflects, g, cam, width, height, under) {
@@ -546,23 +568,26 @@ function drawn(args) {
   const seq = skyBegun(new Sequence(join(build, runName), spv), given.textures, folder);
   const light = args.includes('--light') ? lightClouds(readFileSync(join(shaders, '..', 'CloudsLight.cs'), 'utf8')) : null;
   seq.counted = asked?.programs ?? null;
-  const film = Number(arg(args, 'film', '0')), every = Number(arg(args, 'every', '1')), of = (name) => Number(arg(args, name, '0'));
+  const rate = Number(arg(args, 'at', '60')), spreadCs = readFileSync(join(shaders, '..', 'CloudsSpread.cs'), 'utf8'), quick = !light && rate > Number(/Quick = 1f \/ (\d+)f/.exec(spreadCs)[1]) ? quickClouds(spreadCs) : null;
+  const film = Number(arg(args, 'film', '0')), only = arg(args, 'shows', '').split(',').filter(Boolean).map(Number), every = Number(arg(args, 'every', '1')), of = (name) => Number(arg(args, name, '0'));
   const moved = { turned: of('turned'), tipped: of('tipped'), turns: of('turns'), tips: of('tips'), flies: arg(args, 'flies', '0,0,0').split(',').map(Number), holds: of('holds') };
   report.moved = moved;
-  const moves = Object.values(moved).flat().some((v) => v !== 0) ? wayMoved({ yaw: view.yaw, pitch: view.pitch, fov: view.fov, width, height }, base._WorldSpaceCameraPos, moved, frames - moved.holds - Math.max(film, of('moving'), 1), 60, frames) : undefined;
+  const settled = frames - moved.holds - Math.max(of('moving') || film, 1);
+  const moves = Object.values(moved).flat().some((v) => v !== 0) ? wayMoved({ yaw: view.yaw, pitch: view.pitch, fov: view.fov, width, height }, base._WorldSpaceCameraPos, moved, settled, rate, frames) : undefined;
+  const wallSaid = arg(args, 'wall', ''), [wallFrom, wallSpeed] = wallSaid.split(',').map(Number), wall = wallSaid ? (f) => wallAt(wallFrom, wallSpeed, { fov: view.fov, width, height }, Math.max(Math.min(f, frames - moved.holds - 1) - settled + 1, 0), rate) : null;
   const toned = (made, camNow, into) => {
-    const seen = capLaidOver(seq, reflects, made.g, camNow, width, height, cloudsLaidOver(seq, reflects, made, camNow, width, height));
+    const seen = capLaidOver(seq, reflects, made.g, camNow, width, height, landLaidOver(seq, reflects, made, camNow, width, height, cloudsLaidOver(seq, reflects, made, camNow, width, height)));
     seq.target(into, width, height);
     seq.pass('tone', reflects.tone, { vert: 'tone.vert.spv', globals: made.g({}), outputs: [into], images: { _BlitTexture: seen } });
     seq.lines.push(`save ${into} ${into}.f32`);
   };
   const told = arg(args, 'each', ''), frameTold = told ? JSON.parse(readFileSync(resolve(told), 'utf8')) : [], each = (f) => frameTold[Math.max(f - frames + film, 0)] ?? {};
   const shown = film > 0 ? (f, made) => {
-    if (f < frames - film || (f - frames + film) % every) return;
+    if (f < frames - film || (only.length ? !only.includes(f - frames + film) : (f - frames + film) % every)) return;
     skyWithClouds(seq, reflects, made, made.cam, width, height, direct);
     toned(made, made.cam, `film${f - frames + film}`);
   } : undefined;
-  const drawnSky = skyPasses(seq, reflects, { base, sets, cam, width, height, frames, direct, light, count, moves, shown, stars: args.includes('--many-stars'), watch: args.includes('--watch'), whole: !args.includes('--as-kept'), traces: args.includes('--traces'), each });
+  const drawnSky = skyPasses(seq, reflects, { base, sets, cam, width, height, frames, direct, light: light ?? quick, count, moves, shown, stars: args.includes('--many-stars'), watch: args.includes('--watch'), whole: !args.includes('--as-kept'), traces: args.includes('--traces'), each, wall });
   if (count) {
     seq.lines.push('save traced counted.f32');
     seq.run(t);
@@ -586,7 +611,7 @@ function drawn(args) {
   report.texturesMissing = [...seq.missing].sort();
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, png(width, height, linearToRgb(seq.read('toned.f32'), width, height)));
-  for (let n = 0; n < film; n += every) {
+  for (const n of only.length ? only : Array.from({ length: Math.ceil(film / every) }, (_, k) => k * every)) {
     writeFileSync(out.replace(/\.png$/, `-${String(n).padStart(3, '0')}.png`), png(width, height, linearToRgb(seq.read(`film${n}.f32`), width, height)));
     rmSync(join(seq.folder, `film${n}.f32`));
   }

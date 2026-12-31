@@ -12,8 +12,6 @@ public class PolesHeld : MonoBehaviour
     static void Begin()
     {
         here = null;
-        Fends = Strikes = 0;
-        MostPush = LastBlow = 0f;
         _ = Here;
     }
 
@@ -26,11 +24,11 @@ public class PolesHeld : MonoBehaviour
         }
     }
 
-    public static int Fends { get; private set; }
-    public static int Strikes { get; private set; }
-    public static float MostPush { get; private set; }
-    public static float LastBlow { get; private set; }
-    public static Vector3 LastPush { get; private set; }
+    public int Fends { get; private set; }
+    public int Strikes { get; private set; }
+    public float MostPush { get; private set; }
+    public float LastBlow { get; private set; }
+    public Vector3 LastPush { get; private set; }
 
     readonly Dictionary<int, Vector3> lastTip = new();
     readonly Dictionary<int, Rigidbody> pressing = new();
@@ -42,7 +40,7 @@ public class PolesHeld : MonoBehaviour
         using var cost = Cost.Of("PolesHeld.FixedUpdate");
         var things = LooseThings.Instance;
         if (things == null) return;
-        var crew = LandCrew.Mine;
+        var crew = Crews.Here;
         var me = crew as Component;
         var holder = crew != null && crew.Deck != null ? crew.Deck.GetComponentInParent<Boat>() : null;
         foreach (var x in things.All)

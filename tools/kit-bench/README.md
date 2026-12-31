@@ -44,6 +44,7 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
   (`shower,-12` the first drops), its mats, washing and lid as they then are. The sky, the drops and the wetness stay `--rain`, `--rained` and the light's.
 - `--behind <picture.png>`: the sky bench's picture of the same eye, way and size, laid where nothing of the scene stands.
 - A place with rock of its own (the peak) has it drawn by the game's `BrokenCliff.shader`, lit by the town's lamps, in the finenesses that eye would be shown; its eyes are then given in the place's own height.
+- `BENCH_CLOTHES=1` before the command: a place's people in their wardrobe's own clothes, as with `-city-clothes` (#578).
 - `--rain now[,x,z]`, `--rained seconds,rain[,dry seconds[,sun,wind]]`, `--clock`, `--lamp-air`, `--wet-lamps`: rain falling and what it has wet
   (#1110, `docs/design/studies/towns-in-the-rain/`); `node tools/kit-bench/shower.mjs` films a shower coming on.
 - `--reach 400` how far things are drawn at all, in metres; `--whole 75` how far they are drawn whole; `--plain 520` how far plain, their far shapes past
@@ -61,7 +62,8 @@ is a key without its dashes (`"haze": "800,20"`, `"hovers": true`).
   is the places `home-village-eye` and `home-village-after`, whose people come down at first light unless told otherwise.
   `--film frames,a second,from` draws the real ones moving, so many pictures from so many seconds after the hour
   (`docs/design/studies/149-villages-alive/film.mjs` joins them).
-- `--beasts 1` with `--hour`: the home village's animals too (#99), with `sail`, `known`, `rain<hour>`, `wind<hour>`, `fish:u:v`, `hold`, `pet<hands>` or `alone` joined by `+`.
+- `--beasts 1` with `--hour`: the home village's animals too (#99), with `sail`, `known`, `rain<hour>`, `wind<hour>`, `fish:u:v`, `hold`, `pet<hands>`, `hens:<file>` or `alone` joined by `+`; `lamp:x:up:z` a lit lamp in the air there. The file is a moment of the first evening
+  (`-first-evening`), written by `first-hour <world> hens-at <kind> <words of the moment> <seconds after> <file>`, which prints where everybody is.
 - `--brought rack:156.8/4.04/93.1/180:3+hands:156.5/4.04/91.5/0:fish,fish` what a crew brought to a far town and a player's own two hands with a thing in each, at x/up/z/turn in the place's own height
   (`core/Islands/FarTowns/BroughtPictured.cs`; the dark bench takes the same words as a view's `brought`, the deep bench a file named by `BENCH_BROUGHT`).
 - `BENCH_COLD=1` lays a blanket over every sleeper of the home village (after 19:00 and before 6:00 its people go in to bed, as `HomeNights` has it).

@@ -155,5 +155,7 @@ public static class RockGround
         return true;
     }
 
-    internal static bool OffThePath(IslandPlan plan, Vector2 local, float wide) => plan.path == null || plan.path.From(plan.Anchor + local) >= HillPath.Worn + PathClear + wide * 0.55f;
+    internal static bool OffThePath(IslandPlan plan, Vector2 local, float wide) => OffTheFootpath(plan, local, wide) && (plan.path == null || plan.path.From(plan.Anchor + local) >= HillPath.Worn + PathClear + wide * 0.55f);
+
+    static bool OffTheFootpath(IslandPlan plan, Vector2 local, float wide) => plan.planted?.trodden.Count is null or 0 || !IslandWorld.Current.OldLand || plan.planted.FromAWayWithin(local, wide) >= wide * 0.55f;
 }

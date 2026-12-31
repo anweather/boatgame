@@ -1,4 +1,4 @@
-// Where the valley isle's clefts are choked with fallen rock when its mountains are asked for in flows (#1770, -valley-rock-flows, ChokedClefts), four numbers each: east, the height filled to, north, its round. Written by `dotnet run --project core/Experiments/E1770 -c Release -- worn-chokes unity/Assets flows`, never by hand.
+// Where the valley isle's clefts are choked with fallen rock when its mountains are asked for in flows (#1770, -valley-rock-flows, ChokedRounds), four numbers each: east, the height filled to, north, its round. Written by `dotnet run --project core/Experiments/E1770 -c Release -- worn-chokes unity/Assets flows`, never by hand.
 public static class ValleyChokesOfFlows
 {
     public static readonly float[] All = {

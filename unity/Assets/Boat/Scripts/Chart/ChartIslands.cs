@@ -4,7 +4,7 @@ using UnityEngine;
 // The chart's islands (H10): each side by side as it was charted, glimpsed sides faint and rough, sides seen from aloft firmer, landed and walked sides exact with hatching for heights, contours, reef stipple and a shore line; small ones drawn larger than true (Growth), never under the least size unless a neighbour's water forbids it, never overlapping; a peak for one far off the sheet.
 public static class ChartIslands
 {
-    static IslandPlan PlanOf(Chart chart, ChartedIsland island, List<IslandPlan> found)
+    internal static IslandPlan PlanOf(Chart chart, ChartedIsland island, List<IslandPlan> found)
     {
         IslandPlan.Near(chart.worldSeed, island.Centre, 10f, found);
         IslandPlan best = null;

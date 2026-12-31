@@ -192,6 +192,21 @@ public class HomeVillageTalksTests
     }
 
     [Test]
+    public void TheHostGoneInTheMiddleOfAFriendsTalkTheVillagerGoesOnWithTheirDay()
+    {
+        var (who, t0) = Walker();
+        var friends = new VillageTalking(alive, acting, new SpokenBook());
+        friends.Hear(Sent(who, TalkSent.Opens, 0.0, to: 1), 0.0, t0);
+        friends.LetsGoOfTheUndecided(t0 + 5f);
+        Assert.IsFalse(friends.shown.Talks(who), "nobody decides this talk any more");
+        Assert.Less((friends.shown.Now(who, t0 + 60f, null).at - alive.life.Now(alive.life.people[who], t0 + 60f).at).magnitude, 0.02f, "caught up with their day");
+        friends.Decide(100.0, t0 + 70f, new List<Hearer>());
+        friends.Hear(Sent(who, TalkSent.Opens, 100.0), 100.0, t0 + 70f);
+        friends.DecidesNoMore(t0 + 71f);
+        Assert.IsFalse(friends.shown.Talks(who), "joined in the middle of one's own talk");
+    }
+
+    [Test]
     public void TwoMachinesToldTheSameHaveThemInTheSamePlace()
     {
         var (who, t0) = Walker();

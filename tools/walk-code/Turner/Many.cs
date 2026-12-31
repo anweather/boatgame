@@ -1,4 +1,7 @@
+using System.Text.RegularExpressions;
 using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.CodeAnalysis.Operations;
 
 // Many things at once: rows, sequences that are worked out only as they are walked (Linq, yield), tables, sets, queues and stacks, each walked in .NET's own order. A sequence is walked afresh each time it is asked, as in C#.
@@ -34,16 +37,45 @@ public sealed partial class Writer
         return all.Length == 0 || all.Contains(null) ? null : string.Join(" && ", all);
     }
 
+    static string KeyParts(ITypeSymbol of, string at)
+    {
+        if (of is INamedTypeSymbol { IsTupleType: true } pair) return Together(pair.TupleElements.Select((e, k) => KeyParts(e.Type, $"{at}[{k}]")));
+        if (InPair(of) || Kind(of) is SpecialType.System_Single or SpecialType.System_Double) return at;
+        if (of is not INamedTypeSymbol { TypeKind: TypeKind.Struct, IsGenericType: false } own || !Reached.Ours(own)) return null;
+        var parts = own.GetMembers().OfType<IFieldSymbol>().Where(f => !f.IsStatic && !f.IsConst).ToArray();
+        if (parts.Length == 0 || parts.Any(f => f.AssociatedSymbol != null) || !SameByEveryPart(own, parts)) return null;
+        return Together(parts.Select(f => KeyParts(f.Type, $"{at}.{f.Name}")));
+    }
+
+    static string Together(IEnumerable<string> parts) => parts.ToArray() is var all && all.Contains(null) ? null : $"[{string.Join(", ", all)}]";
+
+    static bool SameByEveryPart(INamedTypeSymbol of, IFieldSymbol[] parts)
+    {
+        var own = of.GetMembers("Equals").OfType<IMethodSymbol>().ToArray();
+        if (own.Length == 0 || of.Name is "Vector2Int" or "Vector3Int") return true;
+        if (own.FirstOrDefault(m => m.Parameters.Length == 1 && Same(m.Parameters[0].Type, of))?.DeclaringSyntaxReferences[0].GetSyntax() is not MethodDeclarationSyntax said) return false;
+        string other = said.ParameterList.Parameters[0].Identifier.Text;
+        if (said.Body is { } walks) return Regex.IsMatch(Regex.Replace(walks.ToString(), @"\s+", " "), $@"^\{{ for \(int (\w+) = 0; \1 < Count; \1\+\+\) if \(this\[\1\] != {other}\[\1\]\) return false; return true; \}}$");
+        var asked = new HashSet<string>();
+        bool Each(ExpressionSyntax e)
+        {
+            if (e is BinaryExpressionSyntax and && and.IsKind(SyntaxKind.LogicalAndExpression)) return Each(and.Left) && Each(and.Right);
+            var found = Regex.Match(e.NormalizeWhitespace().ToString(), $@"^(?:(\w+) == {other}\.\1|(\w+)\.Equals\({other}\.\2\)|ReferenceEquals\((\w+), {other}\.\3\))$");
+            if (found.Success) asked.Add(found.Groups.Cast<Group>().Skip(1).First(g => g.Success).Value);
+            return found.Success;
+        }
+        return said.ExpressionBody is { } arrow && Each(arrow.Expression) && asked.SetEquals(parts.Select(f => f.Name));
+    }
+
     static string Keyer(ITypeSymbol of)
     {
         if (KeyFine(of)) return "";
-        if (of is INamedTypeSymbol { IsValueType: true, IsTupleType: false, IsGenericType: false } own && Reached.Ours(own) && (own.Name is "Vector2Int" or "Vector3Int" || !own.GetMembers("Equals").Any()))
+        if (of is INamedTypeSymbol { IsTupleType: true } pair)
         {
-            var parts = own.GetMembers().OfType<IFieldSymbol>().Where(f => !f.IsStatic).ToArray();
-            return parts.Length > 0 && parts.All(f => f.AssociatedSymbol == null && InPair(f.Type)) ? $"(k) => $together([{string.Join(", ", parts.Select(f => "k." + f.Name))}])" : null;
+            if (pair.TupleElements.All(e => e.Type.SpecialType is SpecialType.System_Int32 or SpecialType.System_String)) return "JSON.stringify";
+            if (InPair(pair)) return "$together";
         }
-        if (of is not INamedTypeSymbol { IsTupleType: true } pair) return null;
-        return pair.TupleElements.All(e => e.Type.SpecialType is SpecialType.System_Int32 or SpecialType.System_String) ? "JSON.stringify" : InPair(pair) ? "$together" : null;
+        return KeyParts(of, "k") is { } told ? $"(k) => $together({told})" : null;
     }
 
     string Shared(string row, ITypeSymbol of) => Plain(of) ? row : $"{row}.map($copy)";

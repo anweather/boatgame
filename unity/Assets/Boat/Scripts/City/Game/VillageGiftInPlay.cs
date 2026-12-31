@@ -75,7 +75,7 @@ public sealed class VillageGiftInPlay : MonoBehaviour
         Hand();
     }
 
-    static IslandPlan Home => IslandPlan.Home(Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed);
+    static IslandPlan Home => IslandPlan.Home(GroundHere.Seed);
 
     void Draw()
     {
@@ -83,7 +83,7 @@ public sealed class VillageGiftInPlay : MonoBehaviour
         var home = wants > 0 ? Home : null;
         if (home != null && !HomeVillageLaid.Ready(home)) wants = 0;
         if (wants == drawn) return;
-        if (cloth != null) Destroy(cloth.gameObject);
+        KitDrawn.Gone(cloth);
         cloth = null;
         drawn = wants;
         if (wants == 0) return;

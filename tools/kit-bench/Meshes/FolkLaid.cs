@@ -160,7 +160,7 @@ public sealed class FolkLaid
         else
         {
             var words = beasts?.Split('+') ?? Array.Empty<string>();
-            var with = beasts == null ? null : new VillageBeasts(alive);
+            var with = beasts == null ? null : new VillageBeasts(alive, words.Any(w => w.StartsWith("hens:", StringComparison.Ordinal)) ? true : null);
             float start = hour * alive.secondsAnHour;
             if (words.Contains("alone")) laid.Frames_(seconds.Length);
             else laid.Lay(alive.life, start, seconds, eye, i => HomeCast.All[i].hat && hour is > 6f and < 17f, null, null, with);
@@ -216,6 +216,18 @@ public sealed class FolkLaid
         for (int f = 0; f < many; f++) frames.Add(new Scene.Plain { look = "people", paint = "", painted = painted, frame = f, colour = Color.white, smoothness = 0.16f, twoSided = true });
     }
 
+    static void HensOut(VillageBeasts with, string[] words, float t)
+    {
+        if (words.FirstOrDefault(w => w.StartsWith("hens:", StringComparison.Ordinal)) is not { } hens) return;
+        var said = System.IO.File.ReadAllLines(hens[5..]);
+        double world = double.Parse(said[0], CultureInfo.InvariantCulture);
+        with.EveningTold(HensOutSaid.Read(said[1]));
+        var crew = said.Skip(2).Select(l => l.Split(' ')).Select(w => (who: int.Parse(w[0], CultureInfo.InvariantCulture), at: with.big.On(new Vector2(float.Parse(w[1], CultureInfo.InvariantCulture), float.Parse(w[2], CultureInfo.InvariantCulture))), turn: float.Parse(w[3], CultureInfo.InvariantCulture) * Mathf.Deg2Rad))
+            .Select(c => new BeastCrew { who = c.who, feet = c.at, hand = c.at + new Vector3(Mathf.Sin(c.turn), 0f, Mathf.Cos(c.turn)) * 0.42f + Vector3.up * 1.18f }).ToList();
+        with.Step(world, t, crew, null);
+        with.EveningSteps(world, t, crew, Array.Empty<HenLight>(), false);
+    }
+
     void Beasts(VillageBeasts with, string[] words, HomeVillagePlan plan, float start, float[] seconds, Vector3 eye, Vector3 at)
     {
         var body = new AshoreBody();
@@ -245,6 +257,7 @@ public sealed class FolkLaid
                 with.Step(5000.0 + t, t, crew, null);
             }
             with.Step(5000.0 + t, t, crew, null);
+            HensOut(with, words, t);
             body.Clear();
             var seen = with.Draw(body, Vector3.zero, eye, looks, -1f, t);
             if (f == 0) Console.WriteLine($"beasts: {seen.bodies} bodies, {seen.triangles} triangles all round");

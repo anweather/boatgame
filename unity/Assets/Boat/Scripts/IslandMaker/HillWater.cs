@@ -14,7 +14,9 @@ public sealed class HillWater
     float reach, step;
     List<Vector2> springs;
 
-    public static bool Wants(IslandRecipe recipe) => recipe.form != Landform.Valleys && recipe.wetness >= IslandMaker.RiverWetness && recipe.peak >= IslandMaker.RiverPeak;
+    public static bool Wants(IslandRecipe recipe) => OldLand.Holds(recipe) || recipe.form != Landform.Valleys && recipe.wetness >= IslandMaker.RiverWetness && recipe.peak >= IslandMaker.RiverPeak;
+
+    public static Flood Of(IslandShape shape, System.Func<Vector2, float> height) => new(shape.recipe.Reach, height, shape.Old is { Whole: true } ? Flood.WideOnAGreat : Flood.MostWide);
 
     public static void Lay(IslandShape shape, bool full)
     {
@@ -22,7 +24,7 @@ public sealed class HillWater
         var water = new HillWater();
         if (full && Wants(shape.recipe))
         {
-            var flood = new Flood(shape.recipe.Reach, shape.Natural);
+            var flood = Of(shape, shape.Natural);
             water.Fill(flood, shape);
             shape.Water = water;
             if (!IslandCheck.Fit(shape)) shape.Water = water = new HillWater();

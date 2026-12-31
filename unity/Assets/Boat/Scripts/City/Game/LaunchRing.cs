@@ -39,7 +39,7 @@ public sealed class LaunchRing : ISeaHeightSource
 
     static float Shallows(float ground, float level) => Mathf.Clamp01((level - ground) / ShallowTo);
 
-    float Shallows(Vector3 at) => Islands.Instance == null ? 1f : Shallows(Islands.Instance.HeightAt(new Vector2(at.x, at.z)), middle.y);
+    float Shallows(Vector3 at) => GroundHere.Now == null ? 1f : Shallows(GroundHere.Now.HeightAt(new Vector2(at.x, at.z)), middle.y);
 
     public float HeightAt(Vector3 at, double world)
     {
@@ -63,9 +63,9 @@ public sealed class LaunchRing : ISeaHeightSource
     {
         float h = Raised(Far(at), world, out _);
         if (h == 0f) return;
-        if (!sample.groundKnown && Islands.Instance != null)
+        if (!sample.groundKnown && GroundHere.Now != null)
         {
-            sample.ground = Islands.Instance.HeightAt(new Vector2(at.x, at.z));
+            sample.ground = GroundHere.Now.HeightAt(new Vector2(at.x, at.z));
             sample.groundKnown = true;
         }
         float kept = sample.groundKnown ? Shallows(sample.ground, middle.y) : 1f;

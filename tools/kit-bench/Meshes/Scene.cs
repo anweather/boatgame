@@ -1,6 +1,7 @@
 // A whole place on its worked test ground as one thing for the bench to picture from an eye in it: its buildings, walls, fences, racks and works by the game's own drawing (QuarterPieces.Village: whole near the eye, plain past it, its far shapes past that), the ground as the core works it (its heights, fine near the eye and coarser out, under a painting of its looks and palette a ring), its people at an hour (Place.folk) and those a view asks for, the grass blades and scattered stones round the eye, and the water as a plane, lifted by the place's swell. It names no place: what is a place's own comes from the list of them (PlaceList). Stand-ins, no game code: the ground's shading (a painting a ring, no ground shader), the stones (boxes), the trees (a trunk and cards of leaves; a palm on its own lean with its fronds, a breadfruit for the home island's forest; a mangrove on its prop roots, in the plant kit's own colours for it), the people (People.cs) and the water (a glossy face with a few standing ripples, how deep it lies under each point and how shut in it is beside it).
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using UnityEngine;
 
@@ -513,6 +514,13 @@ public sealed class Scene : IScene
                 lamps.Add((lantern, 0.34f, CityLooks.Glow, 1f));
                 Ball(Skin("lamp glow", "", new Color(1f, 0.66f, 0.27f), 0f, true), lantern, new Vector3(0.13f, 0.1f, 0.13f), 8);
             }
+        foreach (var held in (ask.beasts ?? "").Split('+').Where(w => w.StartsWith("lamp:", StringComparison.Ordinal)))
+        {
+            var n = held[5..].Split(':').Select(v => float.Parse(v, CultureInfo.InvariantCulture)).ToArray();
+            var lit = In(new Vector3(n[0], n[1], n[2]));
+            lamps.Add((lit, 0.34f, CityLooks.Glow, 1f));
+            Ball(Skin("lamp glow", "", new Color(1f, 0.66f, 0.27f), 0f, true), lit, new Vector3(0.09f, 0.13f, 0.09f), 8);
+        }
         if (folk != null || place.folk == null) return;
         var hour = ask.hour < NoonFrom ? PlaceHour.Dawn : ask.hour < NoonTo ? PlaceHour.Noon : PlaceHour.Dusk;
         People((rains ? InTheRain(place.folk(hour)) : place.folk(hour)).Where(p => (ask.rope == null || RopeGround.One(0, p.at, 0f).Off(0f, 0.6f) >= RopePictured.StandsClear) && Vector2.Distance(new Vector2(p.at.x, p.at.z), eye) is > 2.2f and var far && far < reach));
@@ -578,10 +586,50 @@ public sealed class Scene : IScene
         }
     }
 
+    void Clothed(List<PlacePerson> people, string city)
+    {
+        var w = new CityWardrobe(System.IO.File.ReadAllBytes(CityFolkPosed.Kept(city)));
+        var asked = people.Select(p => TownDress.Asked(p, place, p.pose is PlacePose.Walk or PlacePose.Carry, TownDress.Who(p, false))).ToList();
+        var cuts = TownDress.Cuts(w, new[] { asked });
+        for (int i = 0; i < asked.Count; i++)
+        {
+            var p = asked[i];
+            p.cut = cuts[p.who];
+            asked[i] = p;
+        }
+        var from = In(ask.eye);
+        var now = new List<FolkNow>();
+        new CityFolk(w) { weather = new FolkWeather { rain = ask.rain > 0.3f ? 0.7f : 0f } }.Now(asked, 3.0, from, now);
+        var posed = new CityFolkPosed(w, true) { wind = new Vector3(0.2f, 0f, 0.1f) };
+        var cloth = new Dictionary<int, Plain>();
+        var three = new List<(Vector3 at, Vector3 way)>();
+        int nearer = 0;
+        foreach (var f in now.OrderBy(f => (f.now.at - from).sqrMagnitude))
+        {
+            var level = CityFolk.LevelOf((f.now.at - from).magnitude, nearer, null);
+            if (level == FolkLevel.Near) nearer++;
+            posed.Lay(f, level, (at, way, c) =>
+            {
+                three.Add((at, way));
+                if (three.Count < 3) return;
+                int key = c.r << 16 | c.g << 8 | c.b;
+                if (!cloth.TryGetValue(key, out var k)) cloth[key] = k = Skin("folk " + key.ToString("x6"), "", c, 0.12f, true);
+                k.Face(three[0].at, three[1].at, three[2].at, three[0].way, three[1].way, three[2].way);
+                three.Clear();
+            });
+        }
+        Console.WriteLine($"{people.Count} people in {city}'s clothes, {posed.triangles} triangles");
+    }
+
     Cast cast;
 
     void People(IEnumerable<PlacePerson> people)
     {
+        if (Environment.GetEnvironmentVariable("BENCH_CLOTHES") is { Length: > 0 } && TownDress.Of(ask.key) is { } city)
+        {
+            Clothed(people.ToList(), city);
+            return;
+        }
         cast ??= Cast.For(ask.key);
         if (cast != null)
         {

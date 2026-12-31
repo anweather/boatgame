@@ -8,20 +8,20 @@ public static class CityBookText
     public enum ReadAs { Read, Empty, Newer, WillNotRead }
 
     public const string Head = "towns";
-    public const int Version = 1;
+    public const int Version = 2, WithoutDays = 1;
 
     static string N(double n) => n.ToString("0.###", CultureInfo.InvariantCulture);
 
     static string Row(params object[] words) => string.Join(" ", Array.ConvertAll(words, w => Convert.ToString(w, CultureInfo.InvariantCulture)));
 
-    public static string Of(CityBook book)
+    public static string Of(CityBook book, bool days = false)
     {
-        var sb = new StringBuilder(Row(Head, Version)).Append('\n');
+        var sb = new StringBuilder(Row(Head, days && book.days.Count > 0 ? Version : WithoutDays)).Append('\n');
         void Line(params object[] words) => sb.Append(Row(words)).Append('\n');
         for (int k = 0; k < CityBook.Towns; k++)
         {
             var t = book.Of((FarTown)k);
-            if (t.visits == 0) continue;
+            if (t.Untouched) continue;
             Line("came", k, t.visits, N(t.first), N(t.last), N(t.awayDays), t.spoken);
             foreach (var l in t.laid) Line("laid", k, (int)l.Key, l.Value.count, l.Value.onRack, N(l.Value.first), N(l.Value.last), l.Value.by);
             foreach (var g in t.given) Line("gave", k, (int)g.Key, g.Value);
@@ -29,6 +29,8 @@ public static class CityBookText
             foreach (string s in t.said) Line("said", k, s);
         }
         if (book.shown is { } w) Line("shown", w.key, N(w.x), N(w.z), w.own ? 1 : 0, N(w.day), w.reached ? 1 : 0);
+        if (days)
+            foreach (var d in book.days) Line("day", d.Key, d.Value);
         return sb.ToString();
     }
 
@@ -72,6 +74,11 @@ public static class CityBookText
         if (w[0] == "shown")
         {
             book.shown = new ShownWreck { key = long.Parse(w[1], CultureInfo.InvariantCulture), x = (float)D(w[2]), z = (float)D(w[3]), own = w[4] == "1", day = D(w[5]), reached = w[6] == "1" };
+            return;
+        }
+        if (w[0] == "day")
+        {
+            book.Keeps(w[1], string.Join(" ", w, 2, w.Length - 2));
             return;
         }
         var t = book.Of(Known<FarTown>(w[1]));

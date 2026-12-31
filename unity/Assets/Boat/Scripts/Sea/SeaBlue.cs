@@ -5,7 +5,7 @@ public static class SeaBlue
 {
     public const string Flag = "-sea-blue";
 
-    public static float Shown = Strength(CommandLine.Given);
+    public static readonly float Shown = Strength(CommandLine.Given);
 
     public static float Strength(string[] args) => AllLooks.Strength(args, Flag);
 }

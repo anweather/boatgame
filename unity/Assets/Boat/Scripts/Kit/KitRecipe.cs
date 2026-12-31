@@ -276,6 +276,7 @@ public sealed class KitRecipe
 
     public bool AllHung => choices.Count == 0;
     public string shut;
+    public float coarse;
 
     public const float Body = 0.3f, HeadRoom = 1.9f, AtTheDoor = 0.2f;
 

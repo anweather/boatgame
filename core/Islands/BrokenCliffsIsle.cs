@@ -70,13 +70,14 @@ public sealed class BrokenCliffsIsle
             kept = CliffsKept.OfHome(plan, trees, heights, n, step);
             return;
         }
-        foreach (var t in IslandGrowth.For(shape, sites, seed, WorldSites.WeatherFrom(seed), ground).Every())
+        var growth = IslandGrowth.For(shape, sites, seed, WorldSites.WeatherFrom(seed), ground);
+        foreach (var t in growth.Every())
         {
             trees.AddRange(t.trees);
             palms.AddRange(t.palms);
         }
         var bare = plan.bare;
-        kept = CliffsKept.Of(ground, sites, trees, palms, bare == null ? null : p => bare(p), n, step);
+        kept = CliffsKept.Of(ground, sites, trees, palms, bare == null ? null : p => bare(p), n, step, CliffsKept.TrailOver(growth, sites));
     }
 
     public IslandGround GroundAt(Vector2 local, float up, float level, out float sand)

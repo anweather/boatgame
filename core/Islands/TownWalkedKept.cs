@@ -494,12 +494,19 @@ public sealed class TownWalkedKept
 
     static bool Walking(PlacePose pose) => pose is PlacePose.Walk or PlacePose.Carry or PlacePose.Run or PlacePose.Pole;
 
+    PlacePerson? Settled(PlacePerson p)
+    {
+        if (!place.settles || !landed) return p;
+        var spot = feet.Near(p.at, 0.7f, 0.6f, 0.6f).Where(s => s.stands && Mine(s) && Room(s)).OrderBy(s => (s.at - p.at).sqrMagnitude).Select(s => (Vector3?)s.at).FirstOrDefault();
+        return spot is { } at ? new PlacePerson(at, p.turn, p.pose, p.number, p.tall, p.cloth, p.old, p.dress) : null;
+    }
+
     void Folk()
     {
         town.folk = new IReadOnlyList<TownPerson>[TownKept.Hours];
         for (int hour = 0; hour < TownKept.Hours; hour++)
         {
-            var asked = place.folk != null ? place.folk((PlaceHour)hour).ToList() : Everyday((PlaceHour)hour);
+            var asked = place.folk != null ? place.folk((PlaceHour)hour).Select(Settled).Where(p => p != null).Select(p => p.Value).ToList() : Everyday((PlaceHour)hour);
             var out_ = new List<TownPerson>();
             foreach (var p in asked)
             {

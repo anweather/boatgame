@@ -371,4 +371,23 @@ public class IslandPlantsTests
         source.In(1, city.i, city.j, into);
         Assert.IsNull(into[0].planted);
     }
+
+    [Test]
+    public void WhatLiesOnThePlantedIslandsLineAndLedgesIsRaisedThoughTheyHaveNoFlora()
+    {
+        int lies = 0;
+        foreach (var (seed, key) in quick.Take(3).Select(q => (q.seed, q.key)))
+        {
+            var island = Raised(seed, key, true);
+            var g = island.Of<PlantsStep.Made>();
+            Assert.IsNull(g.flora);
+            lies += g.beach.Count + g.inland.Count + g.fallen.Count;
+            foreach (var f in g.fallen) Assert.GreaterOrEqual(island.plan.planted.FromAWay(f.Middle), f.length * 0.5f, "a palm fallen over a way");
+            TestContext.Out?.WriteLine($"{island.plan.kind} {key}: {g.beach.Count} on the beach, {g.inland.Count} on ledges, {g.fallen.Count} fallen palms");
+        }
+        Assert.Greater(lies, 0);
+        StringAssert.DoesNotContain("flora == null) yield break", Text("PlantsStep.cs"), "what is raised hangs on the flora, which these islands have none of");
+    }
+
+    static string Text(string step, [System.Runtime.CompilerServices.CallerFilePath] string here = "") => System.IO.File.ReadAllText(System.IO.Path.Combine(System.IO.Path.GetDirectoryName(here), "../../unity/Assets/Boat/Scripts/Land/Raising", step));
 }

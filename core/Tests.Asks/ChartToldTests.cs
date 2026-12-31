@@ -1,4 +1,4 @@
-// The crew's chart told as deeds (#228): on a voyage past ten islands each is sighted once and its shore's hundredths come to what is drawn, a hundred when all of it is and never more, whatever order the eyes looked in; saved half way and read back the rest tells the same; a landing is reached each time, at home as anywhere; the chart held up is given once a holding; the places are numbered as home's asks number them; and a look costs next to nothing.
+// The crew's chart told as deeds (#228): on a voyage past ten islands each is sighted once and its shore's hundredths come to what is drawn, a hundred when all of it is and never more, whatever order the eyes looked in; saved half way and read back the rest tells the same; a landing is reached each time, at home as anywhere; the places are numbered as home's asks number them; and a look costs next to nothing.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -165,32 +165,6 @@ public class ChartToldTests
         Assert.AreEqual((true, false), (sea.Sighted(AskPlaces.Forest), sea.Charted(AskPlaces.Forest)));
         chart.Walked(forest.centre, forest.peak);
         Assert.AreEqual((true, true), (sea.Sighted(AskPlaces.Forest), sea.Charted(AskPlaces.Forest)));
-    }
-
-    [Test]
-    public void AChartAskIsDoneByItsShoreAndTheChartHeldUpOnce()
-    {
-        var chart = new Chart(Seed);
-        var deeds = new ChartDeeds(chart);
-        var asks = new CrewAsks(Seed, new HomeSea(AskPlaces.Of(Seed, null), 8f, chart));
-        asks.Advance(HomeBoardTests.At(0));
-        var ask = new Ask { id = "a chart ask", archetype = "chart", giver = HomeSea.Home };
-        ask.steps.Add(new AskStep { kind = DeedKind.Charted, where = AskPlaces.Forest, need = 100 });
-        ask.steps.Add(new AskStep { kind = DeedKind.Gave, what = ChartDeeds.ChartGood, where = HomeSea.Home });
-        ask.reward.coins = 20;
-        asks.board.Add(ask);
-        Assert.IsTrue(asks.Take(ask, "ann", HomeBoardTests.At(0)));
-        var forest = IslandPlan.Forest(Seed);
-        chart.Walked(forest.centre, forest.peak);
-        foreach (var d in deeds.Look(HomeBoardTests.At(0, 5))) asks.Tell(d);
-        Assert.AreEqual((100, AskState.Taken), (ask.steps[0].done, ask.state));
-        Assert.IsTrue(deeds.ChartShown(HomeSea.Home, HomeBoardTests.At(0, 6), out var gave));
-        Assert.AreEqual(1, asks.Tell(gave));
-        Assert.IsFalse(deeds.ChartShown(HomeSea.Home, HomeBoardTests.At(0, 6), out _), "once a holding");
-        Assert.AreEqual(20, asks.Collect(ask, "ann"));
-        Assert.AreEqual(0, asks.Home.Stock(ChartDeeds.ChartGood), "the chart stays the crew's");
-        deeds.ChartPutAway();
-        Assert.IsTrue(deeds.ChartShown(HomeSea.Home, HomeBoardTests.At(0, 7), out _));
     }
 
     [Test]

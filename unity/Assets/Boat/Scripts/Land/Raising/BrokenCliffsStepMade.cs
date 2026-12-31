@@ -57,6 +57,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     public static string Folder;
 
     public override int MakeOrder => 1;
+    public override bool MadeBeside => true;
     public override int RaiseOrder => 4;
 
     public static void Under(RaisedIsland island)
@@ -86,7 +87,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         {
             g.rock = new GorgeRock(gorge, island.heights, island.n, island.step, island.plan.half);
             var worn = (GorgeRock)g.rock;
-            if (On && Folder != null && Cliffs(island, g, worn.solid.Filled(island.heights, island.n, island.step, island.plan.half)) is { } beside) g.rock = new JoinedRock(worn, beside);
+            if (On && Folder != null && Cliffs(island, g, worn.solid.Filled(island.heights, island.n, island.step, island.plan.half), worn) is { } beside) g.rock = new JoinedRock(worn, beside);
             g.gorgeLook = new CliffLook(gorge.cliff, gorge.turf);
             if (JoinedRock.LayersIn(g.rock) == null) g.look = g.gorgeLook;
         }
@@ -135,7 +136,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         return Broken(island, g, StreetsOverRock.Heights(island), asked, worked);
     }
 
-    static IBrokenRock Cliffs(RaisedIsland island, Made g, float[] heights)
+    static IBrokenRock Cliffs(RaisedIsland island, Made g, float[] heights, GorgeRock beside = null)
     {
         if (g.reading?.Result is { } kept) return kept;
         var plan = island.plan;
@@ -148,6 +149,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         }
         foreach (var p in island.Of<PalmsStep.Made>().Placed(island)) palms.Add(p.Foot);
         g.asked = CliffsHanded.Of(plan, island.worldSeed, heights, island.n, island.step, standing, palms);
+        if (g.asked != null && beside != null) g.asked.leaves = beside.CloseBy;
         return g.asked == null ? null : Broken(island, g, heights, g.asked, null);
     }
 
@@ -155,7 +157,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     {
         var (page, aslant) = CliffLayersSwitch.On ? (asked.page, asked.aslant) : (null, null);
         if (page != null || aslant != null) worked ??= WornRockKept.Read(asked.workedFile, heights, asked.kept?.Count ?? 0);
-        var cliffs = new BrokenCliffs(heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, page, asked.wet, worked, asked.leaves, asked.closes, asked.choked, aslant);
+        var cliffs = new BrokenCliffs(heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, page, asked.wet, worked, asked.leaves, IslandWorld.Current.OldLand && asked.closes == null, asked.closes, asked.choked, aslant);
         if (!cliffs.Any) return null;
         g.look = CliffLook.Of(page, asked.cliff, asked.turf).InTheLee(asked.lee);
         return new IslandCliffs(cliffs);
@@ -259,13 +261,21 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         int q = island.n - 1;
         float step = island.step, half = island.plan.half;
         var bare = island.Of<Made>().noGrass ??= new bool[q * q];
-        if (!island.Of<Made>().read) LowWork.For(0, q, j =>
+        int wide = 2 * q + 1;
+        var known = island.Of<Made>().read ? null : new byte[wide * wide];
+        bool Changed(int a, int b)
+        {
+            ref byte here = ref known[b * wide + a];
+            if (here == 0) here = rock.Changed(a * 0.5f * step - half, b * 0.5f * step - half) ? (byte)2 : (byte)1;
+            return here == 2;
+        }
+        if (known != null) LowWork.For(0, q, j =>
         {
             for (int i = 0; i < q; i++)
             {
                 if (!rock.Hole(i, j)) continue;
                 bool any = false;
-                for (int c = 0; c < 9 && !any; c++) any = rock.Changed((i + 0.5f * (c % 3)) * step - half, (j + 0.5f * (c / 3)) * step - half);
+                for (int c = 0; c < 9 && !any; c++) any = Changed(2 * i + c % 3, 2 * j + c / 3);
                 bare[j * q + i] = any;
             }
         });
@@ -344,6 +354,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         g.cores = System.Array.ConvertAll(g.kept, k => k.core);
         g.feet = new List<(CliffKey, CliffSolid)>(rock.Standing()).ToArray();
         g.bare = NoGrass(island);
+        (rock as IslandCliffs)?.cliffs.ForgetColumns();
         foreach (var p in g.kept) g.stream.Standing(p.key);
         g.reading = null;
         var asked = g.asked;

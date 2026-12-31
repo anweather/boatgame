@@ -114,7 +114,7 @@ public class AshoreAnimals : MonoBehaviour
             closest = (at - ground.landing).magnitude;
             bait = at;
         }
-        return new AshoreLife(ground, hourSeconds, Tall, land, bait);
+        return new AshoreLife(ground, hourSeconds, Tall, land, bait, SeaLionSwitch.On);
     }
 
     void Look(Vector3 eye)
@@ -133,7 +133,7 @@ public class AshoreAnimals : MonoBehaviour
                 gone.Remove(key);
                 if (away > Within || isles.ContainsKey(key)) continue;
                 var made = new Isle { key = key, island = island };
-                int seed = Islands.Instance.seed, n = island.n;
+                int seed = GroundHere.Now.Seed, n = island.n;
                 float step = island.step, hour = Pace.HourSeconds;
                 var heights = island.heights;
                 var rock = island.Of<BrokenCliffsStep.Made>().rock;
@@ -263,7 +263,7 @@ public class AshoreAnimals : MonoBehaviour
         isle.comingAt = turn;
         var place = World.Of(isle.island.plan.centre);
         isle.storm = theSky.Here ? theSky.StormAt(isle.island.plan.centre) : 0f;
-        var ahead = WeatherAhead.At(Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed, place, turn * 5.0 + ComingLead, Pace.Settings, theSky.Here ? theSky.HourShift : 0f, theSky.Here ? theSky.Latitude : 15f, systems);
+        var ahead = WeatherAhead.At(GroundHere.Seed, place, turn * 5.0 + ComingLead, Pace.Settings, theSky.Here ? theSky.HourShift : 0f, theSky.Here ? theSky.Latitude : 15f, systems);
         isle.coming = Mathf.Max(ahead.storm, isle.storm);
     }
 
@@ -336,6 +336,32 @@ public class AshoreAnimals : MonoBehaviour
     }
 
     public Vector2 From(long island, Vector3 scene) => isles.TryGetValue(island, out var isle) ? new Vector2(scene.x, scene.z) - isle.island.plan.centre : Vector2.zero;
+
+    public static int WorldSeed => GroundHere.Seed;
+
+    public bool LionsOn(long island, out AshoreGround ground, out Vector2 centre)
+    {
+        ground = null;
+        centre = default;
+        if (!isles.TryGetValue(island, out var isle) || isle.life == null) return false;
+        ground = isle.life.ground;
+        centre = isle.island.plan.centre;
+        return true;
+    }
+
+    public bool LionsNear(Vector3 at, out long island, out AshoreGround ground, out Vector2 centre)
+    {
+        island = 0L;
+        foreach (var isle in isles.Values)
+        {
+            if (isle.life == null || (new Vector2(at.x, at.z) - isle.island.plan.centre).magnitude > isle.life.ground.half || !isle.life.herds.Exists(h => h is SeaLionRocks)) continue;
+            island = isle.key;
+            return LionsOn(island, out ground, out centre);
+        }
+        ground = null;
+        centre = default;
+        return false;
+    }
 
     public bool Near(long island) => isles.ContainsKey(island);
 

@@ -139,6 +139,17 @@ public class BoatsLeftAshoreTests
     }
 
     [Test]
+    public void TheCanoesLieAtHomeWhenASaveFromBeforeTheWaveIsOpened()
+    {
+        var (_, flood) = Great(Rules());
+        var rule = After(flood, 0.02f);
+        Assert.That(rule.Quiet, Is.False);
+        rule.ClockWentBack(flood.Ends + 1.0, At - 600.0);
+        Assert.That(rule.Quiet, Is.True);
+        foreach (var b in rule.boats) Assert.That(b.At, Is.EqualTo(b.home), b.name);
+    }
+
+    [Test]
     public void SmallSurfMovesNothing()
     {
         var line = Line(Boats().boats[0]);

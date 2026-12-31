@@ -19,7 +19,7 @@ public static class IslandRests
     }
 
     public const int CrownTries = 144;
-    public const float LookEvery = 10f, HearthRoom = 2.9f, SeatOff = 2.7f, NearLanding = 260f, FromTheSea = 14f;
+    public const float LookEvery = 10f, HearthRoom = 2.9f, SeatOff = 2.7f, InFront = 0.1f, NearLanding = 260f, FromTheSea = 14f;
 
     static Crown C(IslandPlant kind, float size, float off, float room, float stem, int shape = 0) => new Crown { kind = kind, shape = shape, size = size, off = off, room = room, stem = stem };
 
@@ -96,7 +96,9 @@ public static class IslandRests
         float flattest = 0.5f;
         for (int k = 0; k < 16; k++)
         {
-            var here = at(view + Way(ahead + 60f + k * 22.5f) * SeatOff);
+            var aside = Way(ahead + 60f + k * 22.5f);
+            if (Vector2.Dot(aside, planted.looksOver) > InFront) continue;
+            var here = at(view + aside * SeatOff);
             if (!here.Dry || here.slope >= flattest || here.way < 0.7f || !free(here.p, 0.7f) || !Clear(rests, here.p, 0.8f)) continue;
             flattest = here.slope;
             seat = Put(IslandPlant.Seat, SeatOf(planted.biome), here, 1f, Turn(here.p - view), 1.15f, 0f);

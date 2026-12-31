@@ -146,12 +146,11 @@ public sealed class LandFirstTests
         foreach (string found in At(false).Split('\n')) Assert.That(handed, Does.Contain(found));
     }
 
-    [TestCase(false)]
-    [TestCase(true)]
-    public void NoCityIsPlannedToChooseAnIslandHandedOut(bool dirtStays)
+    [Test]
+    public void NoCityIsPlannedToChooseAnIslandHandedOut()
     {
         var kept = new HashSet<string>(File.ReadAllLines(Path.Combine(Folder(), LandFirstCities.Chosen + ".txt")).Select(l => l.Split(' ')[0]));
-        var counted = new Counted(new LandFirstCities(Kinds.Select(k => (k + ".json", File.ReadAllText(Path.Combine(Folder(), k + ".json")))), File.ReadAllText(Path.Combine(Folder(), LandFirstCities.Chosen + ".txt")), CityRecipes.TownsKept(), dirtStays));
+        var counted = new Counted(new LandFirstCities(Kinds.Select(k => (k + ".json", File.ReadAllText(Path.Combine(Folder(), k + ".json")))), File.ReadAllText(Path.Combine(Folder(), LandFirstCities.Chosen + ".txt")), CityRecipes.TownsKept()));
         LandFirst.By = counted;
         foreach (int world in new[] { 1, 12, 26 })
         {

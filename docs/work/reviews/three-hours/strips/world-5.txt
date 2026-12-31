@@ -1,0 +1,1000 @@
+# world 5, two, curious
+strip 0: ########F# ###.FF.##~ ~~##~~~~~# F#..~~~~~# ~~~~~~F##. ~#~~#~~~~~
+strip 1: #.#...#~~~ ~~~~~~#.## ~~~~~~~~~# ~~~~~~~~~~ ..#...#.~~ ~~~~~~~~~~
+strip 2: ~~~~~~~.## ~~~~~~#~~~ ~~~##...#. ~~~~~~~~~~ ~~~~.#~~~~ ~~~~~#....
+ASHORE  14.3 23:30 asked: fish for the board; asked: coconut for the board; asked: torch for somebody; told: dark birds going home low, one behind the other, 7.2 km -> a job at home, new
+ASHORE  16.2 02:28 asked: fish for the board; asked: flax from over the water; asked: a parcel over the water; asked: torch for somebody; told: dark birds going home low, one behind the other, 7.2 km -> lies down
+ASHORE  46.8 01:19 asked: fish for the board; asked: flax from over the water; asked: a parcel over the water; asked: torch for somebody; told: dark birds going home low, one behind the other, 7.2 km -> over the water for the board, to the village told of
+ASHORE  46.8 01:19 asked again: flax from over the water; asked: fish for the board; asked again: coconut for the board; asked: torch for somebody; seen: an island passed by: red ground with nothing on it -> lies down
+ASHORE  47.9 05:40 asked again: flax from over the water; asked: fish for the board; asked again: coconut for the board; asked: torch for somebody; seen: an island passed by: red ground with nothing on it -> buys
+ASHORE  48.2 05:47 asked again: flax from over the water; asked: fish for the board; asked again: coconut for the board; asked: torch for somebody; seen: an island passed by: red ground with nothing on it -> buys
+ASHORE  48.9 06:03 asked again: flax from over the water; asked: fish for the board; asked again: coconut for the board; asked: torch for somebody; seen: an island passed by: red ground with nothing on it -> asks somebody what there is
+ASHORE  76.1 15:13 asked again: flax from over the water; asked: fish for the board; asked again: coconut for the board; asked: torch for somebody; told: a brown smear on the sky, all to one side, 5.3 km; seen: an island passed by: red ground with nothing on it -> the told shore
+ASHORE  78.0 17:36 asked: fish for the board; asked again: flax from over the water; asked again: coconut for the board; asked: torch for somebody -> a job at home, new
+ASHORE  79.2 18:04 asked: fish for the board; asked again: flax from over the water; asked again: coconut for the board -> asks somebody what there is
+ASHORE 127.7 01:57 asked: fish for the board; asked again: flax from over the water; asked again: coconut for the board; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> the told shore
+ASHORE 127.9 02:16 asked: fish for the board; asked again: flax from over the water; asked again: coconut for the board; asked: torch for somebody -> lies down
+ASHORE 129.3 05:49 asked: fish for the board; asked again: flax from over the water; asked again: coconut for the board; asked: torch for somebody -> asks somebody what there is
+ASHORE 164.6 04:36 asked: fish for the board; asked again: flax from over the water; asked again: coconut for the board; asked: torch for somebody; told: every bird going the same way, 7.3 km -> the told shore
+ASHORE 164.8 04:55 asked again: flax from over the water; asked: fish for the board; asked again: coconut for the board; asked: torch for somebody; in the hand again: a string of white shells, the last one red, and nobody says whose; seen: an island passed by: a black edge, toothed like a comb -> lies down
+ASHORE 180.0 05:47 asked again: flax from over the water; asked: fish for the board; asked again: coconut for the board; asked: torch for somebody; in the hand again: a string of white shells, the last one red, and nobody says whose; seen: an island passed by: a black edge, toothed like a comb -> over the water for the board, new
+  0.0 06:20 Sees    the waking island: a palm overhead, a crab, a thread of smoke over the water, the frame of a raft with gaps in it
+  0.2 06:24 Sees    the waking island: the wreck on the bar and its rag of sail
+  1.0 07:11 Does    the waking island: a log in the arms, and the gap it goes into
+  2.9 09:58 Does    the waking island: the mast stepped: a raft with a sail
+  3.1 10:18 Sees    the waking island: somebody's old camp: a cold fire, 47 days cut in a palm, a lamp on a stick
+  3.6 11:03 Given   the waking island: the camp's lamp
+  4.8 12:16 Does    the first crossing: under way: the steering oar, the sheet, the smoke ahead
+  5.9 14:01 Sees    the first crossing: huts and people under the smoke, a storm far off on the horizon
+  6.9 15:27 Sees    the first crossing: a small gust runs past: dark water, the light dips
+  7.4 16:22 Sees    the first crossing: the squall: dark water from behind, the mast creaks and goes
+  7.8 16:53 Does    the first crossing: rowing in, side by side
+  8.4 17:30 Does    the first crossing: crossed: 660 m at 3.4 m/s, rowed at 2.6
+  8.4 17:30 Does    home: ashore: 2 awake within 20 m, 10 in the village
+  8.4 17:30 Sees    home: the dock, a village on stilts, people
+  8.5 17:33 Told    home: Ner: "Mast gone, mast gone! But there is a new one in the sand, there, where the dock begins."
+  8.5 17:33 Friend  home: somebody speaks first, and a hand is raised back
+  8.6 17:36 Told    home: Ner: "Two hands left of where your shadow points at noon. You will see dark birds going home low, one behind the other."
+  8.7 17:39 Told    home: Ner: "For far water: sit down, sit down, all of you. It goes by before the chorus."
+  8.8 17:41 Told    home: Ner: "My brother left for the island over there. He said it was for the flax."
+  8.9 17:44 Told    home: Ner: "Yes, it rocks. Fish like that."
+  9.0 17:45 Told    home: Ner: "There. The young fishers' house."
+  9.2 17:50 Told    home: Ner: "Go well! I will sing you out."
+  9.4 17:54 Told    home: Ner: "Ril tells, I sing, and then everybody is so tired."
+  9.4 17:56 Told    home: Ner: "I will sing you out."
+  9.7 18:01 Again   home: Ner: "Go well! I will sing you out."
+  9.8 18:04 Sees    home: a new mast in the sand by the dock
+ 10.6 18:24 Does    home: the new mast stepped: she sails again
+ 10.8 18:29 Sees    home: the board with its tokens
+ 11.3 18:52 Does    home: a job from the board: coconuts
+ 11.4 18:59 Told    home: Per: "A torch, I want to see what I did, within a day. Four bronze."
+ 11.4 19:02 Sees    home: the hens' pole creaks and slips at one end
+ 11.5 19:07 Sees    home: three hens fly squawking out of the dark, past their legs
+ 11.5 19:07 Again   home: three hens fly squawking out of the dark, past their legs
+ 11.5 19:07 Again   home: three hens fly squawking out of the dark, past their legs
+ 12.3 20:23 Told    home: Fasese: "Go when you can see what you hit. Lie down by the fire, and it is morning."
+ 12.4 20:35 Told    home: Ril: "A torch, the whale is better by one, within a day. Four bronze."
+ 14.3 23:30 Given   home: the first coins
+ 14.3 23:30 Given   home: a woven mat for the raft
+ 14.3 23:30 Again   home: the board with its tokens
+ 14.3 23:30 Does    home: off after the hens, with a lamp
+ 14.3 23:31 Friend  home:  hen 2 takes fright, and somebody laughs
+ 14.5 23:51 Does    home:  hen 2 in somebody's arms, and no lamp near her
+ 14.7 00:04 Given   home:  hen 2 up on the pole, home
+ 14.9 00:25 Friend  home:  hen 1 takes fright, and somebody laughs
+ 15.1 00:47 Does    home:  hen 1 in somebody's arms, and no lamp near her
+ 15.3 01:05 Given   home:  hen 1 up on the pole, home
+ 15.7 01:42 Does    home:  hen 3 in somebody's arms, and no lamp near her
+ 15.9 02:01 Given   home:  hen 3 up on the pole, home
+ 15.9 02:01 Friend  home: all three on their pole
+ 15.9 02:01 Friend  home: the hens took 1.6 min, 3 by hand, 2 frights
+ 16.2 02:28 Again   home: the board with its tokens
+ 16.4 02:43 Waits   home: everybody lies down till it is light
+ 16.8 05:30 Sees    home: a new day
+ 17.0 05:34 Again   home: the board with its tokens
+ 17.2 05:40 Does    home: a job over the water: 6 flax, 1 parcel
+ 17.2 05:40 Given   home: a parcel for somebody on another island
+ 17.2 05:40 Waits   home: it lies 7.5 km off at 334 degrees; that is the way they were told
+ 18.4 06:09 Does    at sea: out on the open sea
+ 18.4 06:09 Does    at sea: 7.5 km: 42 min on one's feet, 10 if everybody sits
+ 22.3 03:04 Sees    at sea: the other island comes up
+ 23.3 06:29 Sees    at sea: half way: an empty canoe
+ 29.6 09:47 Sees    the near village: another village: somebody walks down to the landing
+ 30.8 11:38 Friend  the near village: the parcel in the hands of whoever it is for
+ 31.3 12:17 Sees    the near village: their board, their stall
+ 31.3 12:20 Given   the near village: a parcel for somebody at home
+ 31.3 12:20 Does    the near village: gathering flax
+ 35.0 17:34 Again   at sea: out on the open sea
+ 35.0 17:34 Does    at sea: 7.5 km: 47 min on one's feet, 12 if everybody sits
+ 39.6 15:51 Sees    at sea: home comes up
+ 46.8 01:16 Given   home: coins again
+ 46.8 01:19 Again   home: coins again
+ 46.8 01:19 Friend  home: a parcel brought home to whoever it is for
+ 46.8 01:19 Again   home: the board with its tokens
+ 47.0 01:34 Waits   home: everybody lies down till it is light
+ 47.5 05:31 Sees    home: a new day
+ 47.7 05:35 Again   home: the board with its tokens
+ 47.7 05:36 Sees    home: the stall and what lies on it
+ 47.9 05:40 Given   home: bought: the woven sail
+ 48.0 05:41 Again   home: the board with its tokens
+ 48.0 05:43 Again   home: the stall and what lies on it
+ 48.2 05:47 Given   home: bought: the cargo rack
+ 48.2 05:48 Again   home: the board with its tokens
+ 48.3 05:50 Told    home: Kalin: "Welcome, welcome! Look with your hands."
+ 48.4 05:51 Told    home: Kalin: "One hand right of where your shadow points at noon. You will see a brown smear on the sky, all to one side."
+ 48.5 05:54 Told    home: Kalin: "One of these is a real pearl. I did not mark which."
+ 48.6 05:56 Told    home: Kalin: "Look with your hands."
+ 48.6 05:57 Told    home: Kalin: "There. The reef fishers' hut."
+ 48.9 06:03 Told    home: Kalin: "Go well! Think about the shell!"
+ 48.9 06:05 Again   home: the board with its tokens
+ 48.9 06:05 Does    home: off to a shore somebody knows: a brown smear on the sky, all to one side, 5.3 km
+ 50.1 06:34 Again   at sea: out on the open sea
+ 50.1 06:34 Does    at sea: 5.0 km: 30 min on one's feet, 9 if everybody sits
+ 51.1 11:19 Sees    at sea: the shore they were told of comes up
+ 54.6 02:11 Sees    at sea: half way: seals on a rock
+ 60.6 20:47 Sees    a shore somebody knows: ashore: red ground with nothing on it
+ 62.1 23:06 Given   a shore somebody knows: by the landing: a board with the island's name cut in it
+ 66.1 05:16 Sees    a shore somebody knows: the view from the top of red ground with nothing on it
+ 67.7 06:02 Again   at sea: out on the open sea
+ 67.7 06:02 Does    at sea: 5.0 km: 27 min on one's feet, 8 if everybody sits
+ 68.6 08:47 Again   at sea: home comes up
+ 76.1 15:14 Told    home: Zeho: "The net dries before it rots."
+ 76.3 15:32 Again   home: the board with its tokens
+ 76.6 15:58 Told    home: Ravak: "A torch, something moved up there, within a day. Four bronze."
+ 76.7 16:11 Told    home: Ravak: "Breadfruit, before the birds."
+ 76.9 16:33 Does    home: a job out of somebody's own hand: a torch lit at the fire
+ 78.0 17:36 Again   home: coins again
+ 78.1 17:37 Told    home: Samun: "One bundle of flax, the line broke on one this big, within eight days. Eight bronze."
+ 78.4 17:45 Again   home: the board with its tokens
+ 78.6 17:50 Told    home: Tar: "Oh, it is you. How brave, that shirt."
+ 78.7 17:52 Told    home: Tar: "Straight at where the sun goes down. You will see a brown smear on the sky, all to one side."
+ 78.8 17:54 Told    home: Tar: "Woliser was the best-looking man here. There were four."
+ 78.8 17:56 Told    home: Tar: "Nego will run this place. I am teaching her to smile first."
+ 78.9 17:58 Told    home: Tar: "In the weaver's hut."
+ 79.1 18:03 Told    home: Tar: "Go well, dear. You nearly look rested."
+ 79.2 18:04 Told    home: Samun: "The fire. Everyone comes."
+ 79.3 18:07 Told    home: Ner: "The fire. Everyone comes."
+ 79.3 18:08 Again   home: the board with its tokens
+ 79.3 18:08 Does    home: off to a shore somebody knows: a brown smear on the sky, all to one side, 5.6 km
+ 80.5 18:43 Again   at sea: out on the open sea
+ 80.5 18:43 Does    at sea: 6.4 km: 37 min on one's feet, 19 if everybody sits
+ 86.2 08:35 Again   at sea: the shore they were told of comes up
+ 90.0 18:05 Sees    at sea: half way: a mast standing out of the water
+100.9 18:09 Again   a shore somebody knows: ashore: red ground with nothing on it, as before
+102.4 19:13 Given   a shore somebody knows: by the landing: a torch kept dry under a stone
+106.4 01:23 Sees    a shore somebody knows: the view from the top of red ground with nothing on it
+107.1 02:25 Waits   a shore somebody knows: everybody lies down till it is light
+107.5 05:30 Sees    a shore somebody knows: a new day
+108.5 05:54 Again   at sea: out on the open sea
+108.5 05:54 Does    at sea: 6.4 km: 37 min on one's feet, 19 if everybody sits
+114.3 18:17 Again   at sea: home comes up
+127.9 02:16 Again   home: the board with its tokens
+128.1 02:31 Waits   home: everybody lies down till it is light
+128.5 05:30 Sees    home: a new day
+128.7 05:34 Again   home: the board with its tokens
+128.8 05:36 Again   home: Kalin: "Welcome, welcome! Look with your hands."
+128.8 05:37 Told    home: Kalin: "One hand right of where the sun comes up. You will see every bird going the same way."
+128.9 05:40 Told    home: Kalin: "Tar says it is a brave little stall. That is good, is it not?"
+129.0 05:42 Told    home: Kalin: "Business is very good."
+129.1 05:43 Told    home: Kalin: "In the reef fishers' hut."
+129.3 05:48 Again   home: Kalin: "Go well! Think about the shell!"
+129.4 05:50 Again   home: the board with its tokens
+129.4 05:50 Does    home: off to a shore somebody knows: every bird going the same way, 7.3 km
+130.6 06:19 Again   at sea: out on the open sea
+130.6 06:19 Does    at sea: 6.4 km: 36 min on one's feet, 11 if everybody sits
+134.0 18:49 Again   at sea: the shore they were told of comes up
+136.2 05:29 Sees    at sea: half way: gulls over a shoal
+143.3 04:51 Sees    a shore somebody knows: ashore: a mountain painted white by its birds
+144.8 05:51 Given   a shore somebody knows: by the landing: a string of white shells, the last one red
+148.8 09:54 Sees    a shore somebody knows: the view from the top of a mountain painted white by its birds
+150.4 12:29 Again   at sea: out on the open sea
+150.4 12:29 Does    at sea: 6.4 km: 33 min on one's feet, 14 if everybody sits
+154.7 00:17 Again   at sea: home comes up
+164.8 04:55 Again   home: the board with its tokens
+165.0 05:10 Waits   home: everybody lies down till it is light
+165.1 05:30 Sees    home: a new day
+165.2 05:33 Again   home: the board with its tokens
+165.5 05:39 Does    home: a job over the water: 8 flax
+165.5 05:39 Waits   home: it lies 5.0 km off at 5 degrees; they were told of 223 degrees
+166.7 06:08 Again   at sea: out on the open sea
+166.7 06:08 Does    at sea: 5.0 km: 30 min on one's feet, 9 if everybody sits
+167.6 09:37 Again   at sea: the other island comes up
+175.5 18:00 Sees    another shore: a shore with nobody on it: thorn
+175.5 18:00 Again   another shore: gathering flax
+178.4 20:50 Waits   another shore: everybody lies down till it is light
+179.3 05:31 Sees    another shore: a new day
+180.0 05:47 Again   at sea: out on the open sea
+180.0 05:47 Does    at sea: 5.0 km: 28 min on one's feet, 9 if everybody sits
+180.0 05:47 Again   at sea: home comes up
+GAP 3.9 min, 18.4 to 22.3, at sea, after "out on the open sea", till "the other island comes up"
+GAP 6.3 min, 23.3 to 29.6, at sea, after "half way: an empty canoe", till "another village: somebody walks down to the landing"
+GAP 8.3 min, 31.3 to 39.6, the near village, after "gathering flax", till "home comes up"
+GAP 7.2 min, 39.6 to 46.8, at sea, after "home comes up", till "coins again"
+GAP 3.5 min, 51.1 to 54.6, at sea, after "the shore they were told of comes up", till "half way: seals on a rock"
+GAP 6.0 min, 54.6 to 60.6, at sea, after "half way: seals on a rock", till "ashore: red ground with nothing on it"
+GAP 4.0 min, 62.1 to 66.1, a shore somebody knows, after "by the landing: a board with the island's name cut in it", till "the view from the top of red ground with nothing on it"
+GAP 10.9 min, 66.1 to 76.9, a shore somebody knows, after "the view from the top of red ground with nothing on it", till "a job out of somebody's own hand: a torch lit at the fire"
+GAP 10.6 min, 79.3 to 90.0, home, after "off to a shore somebody knows: a brown smear on the sky, all to one side, 5.6 km", till "half way: a mast standing out of the water"
+GAP 12.4 min, 90.0 to 102.4, at sea, after "half way: a mast standing out of the water", till "by the landing: a torch kept dry under a stone"
+GAP 4.0 min, 102.4 to 106.4, a shore somebody knows, after "by the landing: a torch kept dry under a stone", till "the view from the top of red ground with nothing on it"
+GAP 22.4 min, 106.4 to 128.8, a shore somebody knows, after "the view from the top of red ground with nothing on it", till "Kalin: "One hand right of where the sun comes up. You will see every bird going the same way.""
+GAP 6.8 min, 129.4 to 136.2, home, after "off to a shore somebody knows: every bird going the same way, 7.3 km", till "half way: gulls over a shoal"
+GAP 7.1 min, 136.2 to 143.3, at sea, after "half way: gulls over a shoal", till "ashore: a mountain painted white by its birds"
+GAP 4.0 min, 144.8 to 148.8, a shore somebody knows, after "by the landing: a string of white shells, the last one red", till "the view from the top of a mountain painted white by its birds"
+GAP 16.7 min, 148.8 to 165.5, a shore somebody knows, after "the view from the top of a mountain painted white by its birds", till "a job over the water: 8 flax"
+GAP 10.0 min, 165.5 to 175.5, home, after "a job over the water: 8 flax", till "a shore with nobody on it: thorn"
+GAP 4.5 min, 175.5 to 180.0, another shore, after "a shore with nobody on it: thorn", till "the three hours are over"
+CHOSE the told shore x3; a job at home, new x2; buys x2; over the water for the board, to the village told of x1; over the water for the board, new x1
+
+# world 5, two, curious, with -three-hours
+strip 0: ########F# ###.FF.##~ ~~##~~~~~# F#..~~~~~# ~~~~~~F#F# ~~~#~#~~~~
+strip 1: ~~#.#...#. ~~~~~~~~~~ ~~F.F~~~~~ ~~~~~~F~~~ ~~~~~~~~#~ ~~~~~~~~#~
+strip 2: ~~~~~~~~~# #...#.~~~~ ~~~~~~~~~~ ~~~~~~#.~~ ~~#~~~~~#. ...~~~~~~~
+ASHORE  14.3 23:30 asked: fish for the board; asked: coconut for the board; asked: torch for somebody; told: dark birds going home low, one behind the other, 7.2 km -> a job at home, new
+ASHORE  16.2 02:28 asked: fish for the board; asked: flax from over the water; asked: a parcel over the water; asked: torch for somebody; told: dark birds going home low, one behind the other, 7.2 km -> lies down
+ASHORE  46.8 01:19 asked: fish for the board; asked: flax from over the water; asked: a parcel over the water; asked: torch for somebody; told: dark birds going home low, one behind the other, 7.2 km -> over the water for the board, to the village told of
+ASHORE  46.8 01:19 asked again: flax from over the water; asked: fish for the board; asked again: coconut for the board; asked: torch for somebody; seen: an island passed by: red ground with nothing on it -> lies down
+ASHORE  47.9 05:40 asked again: flax from over the water; asked: fish for the board; asked again: coconut for the board; asked: torch for somebody; seen: an island passed by: red ground with nothing on it -> buys
+ASHORE  48.2 05:47 asked again: flax from over the water; asked: fish for the board; asked again: coconut for the board; asked: torch for somebody; seen: an island passed by: red ground with nothing on it -> buys
+ASHORE  48.9 06:05 asked again: flax from over the water; asked: fish for the board; asked again: coconut for the board; asked: torch for somebody; seen: an island passed by: red ground with nothing on it -> asks somebody what there is
+ASHORE  82.2 13:31 asked again: flax from over the water; asked: fish for the board; asked again: coconut for the board; asked: torch for somebody; told: a mountain painted white by its birds, 7.3 km; to find out: Nobody could sleep near that one, they say. Who makes the noise?; seen: an island passed by: red ground with nothing on it -> the told shore
+ASHORE  83.6 15:37 asked: fish for the board; asked again: flax from over the water; asked again: coconut for the board; asked: torch for somebody; in the hand again: a string of white shells, the last one red, and nobody says whose; seen: an island passed by: red ground with nothing on it; seen: an island passed by: a black edge, toothed like a comb -> a job at home, new
+ASHORE  84.6 17:10 asked: fish for the board; asked again: flax from over the water; asked again: coconut for the board; in the hand: a string of white shells, the last one red: it belongs to somebody across the water; seen: an island passed by: red ground with nothing on it; seen: an island passed by: a black edge, toothed like a comb -> asks somebody what there is
+ASHORE 108.5 05:31 asked: fish for the board; asked again: flax from over the water; asked again: coconut for the board; told: a brown smear on the sky, all to one side, 5.6 km; to find out: That one is the colour of a burnt pot. Who left it on the fire?; in the hand: a string of white shells, the last one red: it belongs to somebody across the water; seen: an island passed by: red ground with nothing on it; seen: an island passed by: a black edge, toothed like a comb -> to whoever the found thing belongs to
+ASHORE 156.4 05:24 asked again: flax from over the water; asked: fish for the board; asked again: coconut for the board; asked: torch for somebody; told: a brown smear on the sky, all to one side, 5.6 km; to find out: That one is the colour of a burnt pot. Who left it on the fire?; seen: an island passed by: red ground with nothing on it; seen: an island passed by: a black edge, toothed like a comb -> the told shore
+ASHORE 180.0 09:40 asked again: flax from over the water; asked: fish for the board; asked again: coconut for the board; asked: torch for somebody; seen: an island passed by: red ground with nothing on it; seen: an island passed by: a black edge, toothed like a comb -> over the water for the board, new
+  0.0 06:20 Sees    the waking island: a palm overhead, a crab, a thread of smoke over the water, the frame of a raft with gaps in it
+  0.2 06:24 Sees    the waking island: the wreck on the bar and its rag of sail
+  1.0 07:11 Does    the waking island: a log in the arms, and the gap it goes into
+  2.9 09:58 Does    the waking island: the mast stepped: a raft with a sail
+  3.1 10:18 Sees    the waking island: somebody's old camp: a cold fire, 47 days cut in a palm, a lamp on a stick
+  3.6 11:03 Given   the waking island: the camp's lamp
+  4.8 12:16 Does    the first crossing: under way: the steering oar, the sheet, the smoke ahead
+  5.9 14:01 Sees    the first crossing: huts and people under the smoke, a storm far off on the horizon
+  6.9 15:27 Sees    the first crossing: a small gust runs past: dark water, the light dips
+  7.4 16:22 Sees    the first crossing: the squall: dark water from behind, the mast creaks and goes
+  7.8 16:53 Does    the first crossing: rowing in, side by side
+  8.4 17:30 Does    the first crossing: crossed: 660 m at 3.4 m/s, rowed at 2.6
+  8.4 17:30 Does    home: ashore: 2 awake within 20 m, 10 in the village
+  8.4 17:30 Sees    home: the dock, a village on stilts, people
+  8.5 17:33 Told    home: Ner: "Mast gone, mast gone! But there is a new one in the sand, there, where the dock begins."
+  8.5 17:33 Friend  home: somebody speaks first, and a hand is raised back
+  8.6 17:36 Told    home: Ner: "Two hands left of where your shadow points at noon. You will see dark birds going home low, one behind the other."
+  8.7 17:39 Told    home: Ner: "For far water: sit down, sit down, all of you. It goes by before the chorus."
+  8.8 17:41 Told    home: Ner: "My brother left for the island over there. He said it was for the flax."
+  8.9 17:44 Told    home: Ner: "Yes, it rocks. Fish like that."
+  9.0 17:45 Told    home: Ner: "There. The young fishers' house."
+  9.2 17:50 Told    home: Ner: "Go well! I will sing you out."
+  9.4 17:54 Told    home: Ner: "Ril tells, I sing, and then everybody is so tired."
+  9.4 17:56 Told    home: Ner: "I will sing you out."
+  9.7 18:01 Again   home: Ner: "Go well! I will sing you out."
+  9.8 18:04 Sees    home: a new mast in the sand by the dock
+ 10.6 18:24 Does    home: the new mast stepped: she sails again
+ 10.8 18:29 Sees    home: the board with its tokens
+ 11.3 18:52 Does    home: a job from the board: coconuts
+ 11.4 18:59 Told    home: Per: "A torch, I want to see what I did, within a day. Four bronze."
+ 11.4 19:02 Sees    home: the hens' pole creaks and slips at one end
+ 11.5 19:07 Sees    home: three hens fly squawking out of the dark, past their legs
+ 11.5 19:07 Again   home: three hens fly squawking out of the dark, past their legs
+ 11.5 19:07 Again   home: three hens fly squawking out of the dark, past their legs
+ 12.3 20:23 Told    home: Fasese: "Go when you can see what you hit. Lie down by the fire, and it is morning."
+ 12.4 20:35 Told    home: Ril: "A torch, the whale is better by one, within a day. Four bronze."
+ 14.3 23:30 Given   home: the first coins
+ 14.3 23:30 Given   home: a woven mat for the raft
+ 14.3 23:30 Again   home: the board with its tokens
+ 14.3 23:30 Does    home: off after the hens, with a lamp
+ 14.3 23:31 Friend  home:  hen 2 takes fright, and somebody laughs
+ 14.5 23:51 Does    home:  hen 2 in somebody's arms, and no lamp near her
+ 14.7 00:04 Given   home:  hen 2 up on the pole, home
+ 14.9 00:25 Friend  home:  hen 1 takes fright, and somebody laughs
+ 15.1 00:47 Does    home:  hen 1 in somebody's arms, and no lamp near her
+ 15.3 01:05 Given   home:  hen 1 up on the pole, home
+ 15.7 01:42 Does    home:  hen 3 in somebody's arms, and no lamp near her
+ 15.9 02:01 Given   home:  hen 3 up on the pole, home
+ 15.9 02:01 Friend  home: all three on their pole
+ 15.9 02:01 Friend  home: the hens took 1.6 min, 3 by hand, 2 frights
+ 16.2 02:28 Again   home: the board with its tokens
+ 16.4 02:43 Waits   home: everybody lies down till it is light
+ 16.8 05:30 Sees    home: a new day
+ 17.0 05:34 Again   home: the board with its tokens
+ 17.2 05:40 Does    home: a job over the water: 6 flax, 1 parcel
+ 17.2 05:40 Given   home: a parcel for somebody on another island
+ 17.2 05:40 Waits   home: it lies 7.5 km off at 334 degrees; that is the way they were told
+ 18.4 06:09 Does    at sea: out on the open sea
+ 18.4 06:09 Does    at sea: 7.5 km: 42 min on one's feet, 10 if everybody sits
+ 22.3 03:04 Sees    at sea: the other island comes up
+ 23.3 06:29 Sees    at sea: half way: an empty canoe
+ 29.6 09:47 Sees    the near village: another village: somebody walks down to the landing
+ 30.8 11:38 Friend  the near village: the parcel in the hands of whoever it is for
+ 31.3 12:17 Sees    the near village: their board, their stall
+ 31.3 12:20 Given   the near village: a parcel for somebody at home
+ 31.3 12:20 Does    the near village: gathering flax
+ 35.0 17:34 Again   at sea: out on the open sea
+ 35.0 17:34 Does    at sea: 7.5 km: 47 min on one's feet, 12 if everybody sits
+ 39.6 15:51 Sees    at sea: home comes up
+ 46.8 01:16 Given   home: coins again
+ 46.8 01:19 Again   home: coins again
+ 46.8 01:19 Friend  home: a parcel brought home to whoever it is for
+ 46.8 01:19 Again   home: the board with its tokens
+ 47.0 01:34 Waits   home: everybody lies down till it is light
+ 47.5 05:31 Sees    home: a new day
+ 47.7 05:35 Again   home: the board with its tokens
+ 47.7 05:36 Sees    home: the stall and what lies on it
+ 47.9 05:40 Given   home: bought: the woven sail
+ 48.0 05:41 Again   home: the board with its tokens
+ 48.0 05:43 Again   home: the stall and what lies on it
+ 48.2 05:47 Given   home: bought: the cargo rack
+ 48.2 05:48 Again   home: the board with its tokens
+ 48.3 05:50 Told    home: Kalin: "Welcome, welcome! Look with your hands."
+ 48.4 05:51 Told    home: Kalin: "One hand right of where the sun comes up. You will see a mountain painted white by its birds."
+ 48.5 05:54 Friend  home: Kalin: "Nobody could sleep near that one, they say. Who makes the noise?"
+ 48.6 05:56 Told    home: Kalin: "One of these is a real pearl. I did not mark which."
+ 48.6 05:58 Told    home: Kalin: "Look with your hands."
+ 48.7 05:59 Told    home: Kalin: "There. The reef fishers' hut."
+ 48.9 06:04 Told    home: Kalin: "Go well! Think about the shell!"
+ 49.0 06:06 Again   home: the board with its tokens
+ 49.0 06:06 Does    home: off to a shore somebody knows: a mountain painted white by its birds, 7.3 km
+ 50.2 06:37 Again   at sea: out on the open sea
+ 50.2 06:37 Does    at sea: 6.4 km: 37 min on one's feet, 11 if everybody sits
+ 53.6 20:10 Sees    at sea: the shore they were told of comes up
+ 55.8 05:53 Sees    at sea: half way: gulls over a shoal
+ 62.9 05:47 Sees    a shore somebody knows: ashore: a mountain painted white by its birds
+ 64.4 06:23 Given   a shore somebody knows: by the landing: a string of white shells, the last one red
+ 68.4 11:59 Sees    a shore somebody knows: the view from the top of a mountain painted white by its birds
+ 70.1 14:33 Again   at sea: out on the open sea
+ 70.1 14:33 Does    at sea: 6.4 km: 39 min on one's feet, 12 if everybody sits
+ 73.8 05:23 Again   at sea: home comes up
+ 82.4 13:50 Again   home: the board with its tokens
+ 82.5 13:52 Friend  home: Per: "The red one last. I have seen that done across the water, by hands with salt on them."
+ 82.7 14:17 Told    home: Zeho: "The net dries before it rots."
+ 82.9 14:29 Told    home: Zeva: "A sail, one thread at a time."
+ 82.9 14:34 Does    home: a job out of somebody's own hand: a torch lit at the fire
+ 83.0 14:42 Friend  home: Zeva: "Nobody could sleep near that one, they say. Who makes the noise?"
+ 83.3 15:10 Again   home: Zeva: "Nobody could sleep near that one, they say. Who makes the noise?"
+ 83.6 15:37 Again   home: coins again
+ 83.6 15:39 Again   home: Zeva: "Nobody could sleep near that one, they say. Who makes the noise?"
+ 83.8 15:55 Again   home: the board with its tokens
+ 84.0 16:12 Told    home: Per: "What did you hit?"
+ 84.0 16:16 Told    home: Per: "Straight at where the sun goes down. You will see a brown smear on the sky, all to one side."
+ 84.1 16:26 Friend  home: Per: "That one is the colour of a burnt pot. Who left it on the fire?"
+ 84.2 16:35 Told    home: Per: "Mar tells people soon, and I tell people no. Between us they get a boat."
+ 84.3 16:44 Told    home: Per: "One more shaving. That is what I said last month."
+ 84.4 16:50 Told    home: Per: "There. The boatwright's house."
+ 84.6 17:07 Told    home: Per: "Go well. She will leak."
+ 84.6 17:08 Friend  home: Per: "Nobody could sleep near that one, they say. Who makes the noise?"
+ 84.7 17:17 Again   home: the board with its tokens
+ 84.7 17:17 Does    home: off to whoever a string of white shells, the last one red belongs to
+ 85.9 17:51 Again   at sea: out on the open sea
+ 85.9 17:51 Does    at sea: 7.5 km: 40 min on one's feet, 9 if everybody sits
+ 89.4 12:52 Again   at sea: the other island comes up
+ 96.3 18:31 Friend  the near village: a string of white shells, the last one red, given to Vaea: "My sister strings them so, the red one last. She has been out farther than she told me." It stands by the door from now on
+ 97.3 19:51 Again   at sea: out on the open sea
+ 97.3 19:51 Does    at sea: 7.5 km: 47 min on one's feet, 11 if everybody sits
+101.7 18:19 Again   at sea: home comes up
+108.7 05:36 Again   home: the board with its tokens
+108.7 05:36 Does    home: off to a shore somebody knows: a brown smear on the sky, all to one side, 5.6 km
+109.9 06:05 Again   at sea: out on the open sea
+109.9 06:05 Does    at sea: 6.4 km: 31 min on one's feet, 18 if everybody sits
+115.2 17:50 Again   at sea: the shore they were told of comes up
+118.8 01:14 Sees    at sea: half way: a mast standing out of the water
+129.1 20:44 Sees    a shore somebody knows: ashore: red ground with nothing on it
+130.6 23:03 Given   a shore somebody knows: by the landing: a torch kept dry under a stone
+134.6 05:13 Sees    a shore somebody knows: the view from the top of red ground with nothing on it
+136.3 06:01 Again   at sea: out on the open sea
+136.3 06:01 Does    at sea: 6.4 km: 39 min on one's feet, 20 if everybody sits
+142.3 18:48 Again   at sea: home comes up
+156.6 05:30 Again   home: the board with its tokens
+156.8 05:35 Does    home: a job over the water: 8 flax
+156.8 05:35 Waits   home: it lies 5.0 km off at 5 degrees; that is the way they were told
+158.0 06:04 Again   at sea: out on the open sea
+158.0 06:04 Does    at sea: 5.0 km: 31 min on one's feet, 9 if everybody sits
+159.0 09:33 Again   at sea: the other island comes up
+162.5 00:49 Sees    at sea: half way: seals on a rock
+168.5 19:56 Sees    another shore: a shore with nobody on it: thorn
+168.5 19:56 Again   another shore: gathering flax
+171.5 00:27 Waits   another shore: everybody lies down till it is light
+172.1 05:30 Sees    another shore: a new day
+173.1 05:54 Again   at sea: out on the open sea
+173.1 05:54 Does    at sea: 5.0 km: 30 min on one's feet, 9 if everybody sits
+174.0 08:46 Again   at sea: home comes up
+GAP 3.9 min, 18.4 to 22.3, at sea, after "out on the open sea", till "the other island comes up"
+GAP 6.3 min, 23.3 to 29.6, at sea, after "half way: an empty canoe", till "another village: somebody walks down to the landing"
+GAP 8.3 min, 31.3 to 39.6, the near village, after "gathering flax", till "home comes up"
+GAP 7.2 min, 39.6 to 46.8, at sea, after "home comes up", till "coins again"
+GAP 4.6 min, 49.0 to 53.6, home, after "off to a shore somebody knows: a mountain painted white by its birds, 7.3 km", till "the shore they were told of comes up"
+GAP 7.1 min, 55.8 to 62.9, at sea, after "half way: gulls over a shoal", till "ashore: a mountain painted white by its birds"
+GAP 4.0 min, 64.4 to 68.4, a shore somebody knows, after "by the landing: a string of white shells, the last one red", till "the view from the top of a mountain painted white by its birds"
+GAP 14.0 min, 68.4 to 82.5, a shore somebody knows, after "the view from the top of a mountain painted white by its birds", till "Per: "The red one last. I have seen that done across the water, by hands with salt on them.""
+GAP 11.6 min, 84.7 to 96.3, home, after "off to whoever a string of white shells, the last one red belongs to", till "a string of white shells, the last one red, given to Vaea: "My sister strings them so, the red one last. She has been out farther than she told me." It stands by the door from now on"
+GAP 12.4 min, 96.3 to 108.7, the near village, after "a string of white shells, the last one red, given to Vaea: "My sister strings them so, the red one last. She has been out farther than she told me." It stands by the door from now on", till "off to a shore somebody knows: a brown smear on the sky, all to one side, 5.6 km"
+GAP 10.1 min, 108.7 to 118.8, home, after "off to a shore somebody knows: a brown smear on the sky, all to one side, 5.6 km", till "half way: a mast standing out of the water"
+GAP 10.4 min, 118.8 to 129.1, at sea, after "half way: a mast standing out of the water", till "ashore: red ground with nothing on it"
+GAP 4.0 min, 130.6 to 134.6, a shore somebody knows, after "by the landing: a torch kept dry under a stone", till "the view from the top of red ground with nothing on it"
+GAP 22.2 min, 134.6 to 156.8, a shore somebody knows, after "the view from the top of red ground with nothing on it", till "a job over the water: 8 flax"
+GAP 5.7 min, 156.8 to 162.5, home, after "a job over the water: 8 flax", till "half way: seals on a rock"
+GAP 6.0 min, 162.5 to 168.5, at sea, after "half way: seals on a rock", till "a shore with nobody on it: thorn"
+GAP 11.5 min, 168.5 to 180.0, another shore, after "a shore with nobody on it: thorn", till "the three hours are over"
+CHOSE a job at home, new x2; buys x2; the told shore x2; over the water for the board, to the village told of x1; to whoever the found thing belongs to x1; over the water for the board, new x1
+
+# world 5, two, easily bored
+strip 0: ########F# ###.FF.##~ ~~##~~~~~# F#..~~~~~# ~~~~~~F##. ~#~~#~~~~~
+strip 1: #.#~~~~~~~ ~~.###.... #.......#. ~~~~~~~~#. ...~~~~~~~ ~~#~~~~~~~
+strip 2: ~......~~~ ~~~~~~~~~~ ~~~~~...#. #....#.##. .......... ......#...
+ASHORE  14.3 23:30 asked: fish for the board; asked: coconut for the board; asked: torch for somebody; told: dark birds going home low, one behind the other, 7.2 km -> a job at home, new
+ASHORE  16.2 02:28 asked: fish for the board; asked: flax from over the water; asked: a parcel over the water; asked: torch for somebody; told: dark birds going home low, one behind the other, 7.2 km -> lies down
+ASHORE  46.8 01:19 asked: fish for the board; asked: flax from over the water; asked: a parcel over the water; asked: torch for somebody; told: dark birds going home low, one behind the other, 7.2 km -> over the water for the board, to the village told of
+ASHORE  46.8 01:19 asked again: flax from over the water; asked: fish for the board; asked again: coconut for the board; asked: torch for somebody; seen: an island passed by: red ground with nothing on it -> lies down
+ASHORE  47.9 05:40 asked again: flax from over the water; asked: fish for the board; asked again: coconut for the board; asked: torch for somebody; seen: an island passed by: red ground with nothing on it -> buys
+ASHORE  48.2 05:47 asked again: flax from over the water; asked: fish for the board; asked again: coconut for the board; asked: torch for somebody; seen: an island passed by: red ground with nothing on it -> buys
+ASHORE  48.9 06:03 asked again: flax from over the water; asked: fish for the board; asked again: coconut for the board; asked: torch for somebody; seen: an island passed by: red ground with nothing on it -> asks somebody what there is
+ASHORE  72.1 14:47 asked again: flax from over the water; asked: fish for the board; asked again: coconut for the board; asked: torch for somebody; told: a brown smear on the sky, all to one side, 5.3 km; seen: an island passed by: red ground with nothing on it -> the told shore
+ASHORE  74.1 17:29 asked: fish for the board; asked again: flax from over the water; asked again: coconut for the board; asked: torch for somebody -> a job at home, new
+ASHORE  75.0 17:52 asked: fish for the board; asked again: flax from over the water; asked again: coconut for the board -> asks somebody what there is
+ASHORE  88.8 09:34 asked: fish for the board; asked again: flax from over the water; asked again: coconut for the board; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> fishes, new
+ASHORE 112.0 18:11 asked again: fish for the board; asked again: flax from over the water; asked again: coconut for the board; asked: torch for somebody; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> over the water again
+ASHORE 145.4 03:38 asked again: a parcel over the water; asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> over the water again
+ASHORE 145.4 03:38 asked again: flax from over the water; asked: torch for somebody; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> lies down
+ASHORE 146.1 05:34 asked again: flax from over the water; asked: torch for somebody; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 146.7 05:48 asked again: flax from over the water; asked: torch for somebody; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 147.5 06:08 asked again: flax from over the water; asked: torch for somebody; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 149.3 07:33 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 150.1 08:49 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 151.1 10:21 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 151.9 11:38 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 153.0 13:17 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 153.8 14:33 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 154.4 15:27 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 155.2 16:43 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 155.9 17:31 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 156.8 17:50 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 157.8 18:17 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 158.7 18:40 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 159.5 19:57 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> lies down
+ASHORE 160.8 05:35 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 161.6 05:54 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 162.2 06:09 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 163.1 06:29 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 163.7 07:11 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 164.6 08:27 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 165.5 09:56 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 166.3 11:12 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 167.2 12:34 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 168.0 13:50 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 168.6 14:44 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 169.5 16:00 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 170.3 17:20 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 171.2 17:43 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 172.1 18:06 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 173.0 18:26 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 173.8 19:20 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> lies down
+ASHORE 175.2 05:35 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 176.0 05:54 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 176.7 06:10 asked again: flax from over the water; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 177.5 06:30 asked again: flax from over the water; asked: torch for somebody; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 178.0 07:01 asked again: flax from over the water; asked: torch for somebody; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 178.8 08:17 asked again: flax from over the water; asked: torch for somebody; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 179.3 09:05 asked again: flax from over the water; asked: torch for somebody; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+ASHORE 180.0 10:07 asked again: flax from over the water; asked: torch for somebody; told again: a brown smear on the sky, all to one side, 5.6 km, land they know -> nothing: walks about
+  0.0 06:20 Sees    the waking island: a palm overhead, a crab, a thread of smoke over the water, the frame of a raft with gaps in it
+  0.2 06:24 Sees    the waking island: the wreck on the bar and its rag of sail
+  1.0 07:11 Does    the waking island: a log in the arms, and the gap it goes into
+  2.9 09:58 Does    the waking island: the mast stepped: a raft with a sail
+  3.1 10:18 Sees    the waking island: somebody's old camp: a cold fire, 47 days cut in a palm, a lamp on a stick
+  3.6 11:03 Given   the waking island: the camp's lamp
+  4.8 12:16 Does    the first crossing: under way: the steering oar, the sheet, the smoke ahead
+  5.9 14:01 Sees    the first crossing: huts and people under the smoke, a storm far off on the horizon
+  6.9 15:27 Sees    the first crossing: a small gust runs past: dark water, the light dips
+  7.4 16:22 Sees    the first crossing: the squall: dark water from behind, the mast creaks and goes
+  7.8 16:53 Does    the first crossing: rowing in, side by side
+  8.4 17:30 Does    the first crossing: crossed: 660 m at 3.4 m/s, rowed at 2.6
+  8.4 17:30 Does    home: ashore: 2 awake within 20 m, 10 in the village
+  8.4 17:30 Sees    home: the dock, a village on stilts, people
+  8.5 17:33 Told    home: Ner: "Mast gone, mast gone! But there is a new one in the sand, there, where the dock begins."
+  8.5 17:33 Friend  home: somebody speaks first, and a hand is raised back
+  8.6 17:36 Told    home: Ner: "Two hands left of where your shadow points at noon. You will see dark birds going home low, one behind the other."
+  8.7 17:39 Told    home: Ner: "For far water: sit down, sit down, all of you. It goes by before the chorus."
+  8.8 17:41 Told    home: Ner: "My brother left for the island over there. He said it was for the flax."
+  8.9 17:44 Told    home: Ner: "Yes, it rocks. Fish like that."
+  9.0 17:45 Told    home: Ner: "There. The young fishers' house."
+  9.2 17:50 Told    home: Ner: "Go well! I will sing you out."
+  9.4 17:54 Told    home: Ner: "Ril tells, I sing, and then everybody is so tired."
+  9.4 17:56 Told    home: Ner: "I will sing you out."
+  9.7 18:01 Again   home: Ner: "Go well! I will sing you out."
+  9.8 18:04 Sees    home: a new mast in the sand by the dock
+ 10.6 18:24 Does    home: the new mast stepped: she sails again
+ 10.8 18:29 Sees    home: the board with its tokens
+ 11.3 18:52 Does    home: a job from the board: coconuts
+ 11.4 18:59 Told    home: Per: "A torch, I want to see what I did, within a day. Four bronze."
+ 11.4 19:02 Sees    home: the hens' pole creaks and slips at one end
+ 11.5 19:07 Sees    home: three hens fly squawking out of the dark, past their legs
+ 11.5 19:07 Again   home: three hens fly squawking out of the dark, past their legs
+ 11.5 19:07 Again   home: three hens fly squawking out of the dark, past their legs
+ 12.3 20:23 Told    home: Fasese: "Go when you can see what you hit. Lie down by the fire, and it is morning."
+ 12.4 20:35 Told    home: Ril: "A torch, the whale is better by one, within a day. Four bronze."
+ 14.3 23:30 Given   home: the first coins
+ 14.3 23:30 Given   home: a woven mat for the raft
+ 14.3 23:30 Again   home: the board with its tokens
+ 14.3 23:30 Does    home: off after the hens, with a lamp
+ 14.3 23:31 Friend  home:  hen 2 takes fright, and somebody laughs
+ 14.5 23:51 Does    home:  hen 2 in somebody's arms, and no lamp near her
+ 14.7 00:04 Given   home:  hen 2 up on the pole, home
+ 14.9 00:25 Friend  home:  hen 1 takes fright, and somebody laughs
+ 15.1 00:47 Does    home:  hen 1 in somebody's arms, and no lamp near her
+ 15.3 01:05 Given   home:  hen 1 up on the pole, home
+ 15.7 01:42 Does    home:  hen 3 in somebody's arms, and no lamp near her
+ 15.9 02:01 Given   home:  hen 3 up on the pole, home
+ 15.9 02:01 Friend  home: all three on their pole
+ 15.9 02:01 Friend  home: the hens took 1.6 min, 3 by hand, 2 frights
+ 16.2 02:28 Again   home: the board with its tokens
+ 16.4 02:43 Waits   home: everybody lies down till it is light
+ 16.8 05:30 Sees    home: a new day
+ 17.0 05:34 Again   home: the board with its tokens
+ 17.2 05:40 Does    home: a job over the water: 6 flax, 1 parcel
+ 17.2 05:40 Given   home: a parcel for somebody on another island
+ 17.2 05:40 Waits   home: it lies 7.5 km off at 334 degrees; that is the way they were told
+ 18.4 06:09 Does    at sea: out on the open sea
+ 18.4 06:09 Does    at sea: 7.5 km: 42 min on one's feet, 10 if everybody sits
+ 22.3 03:04 Sees    at sea: the other island comes up
+ 23.3 06:29 Sees    at sea: half way: an empty canoe
+ 29.6 09:47 Sees    the near village: another village: somebody walks down to the landing
+ 30.8 11:38 Friend  the near village: the parcel in the hands of whoever it is for
+ 31.3 12:17 Sees    the near village: their board, their stall
+ 31.3 12:20 Given   the near village: a parcel for somebody at home
+ 31.3 12:20 Does    the near village: gathering flax
+ 35.0 17:34 Again   at sea: out on the open sea
+ 35.0 17:34 Does    at sea: 7.5 km: 47 min on one's feet, 12 if everybody sits
+ 39.6 15:51 Sees    at sea: home comes up
+ 46.8 01:16 Given   home: coins again
+ 46.8 01:19 Again   home: coins again
+ 46.8 01:19 Friend  home: a parcel brought home to whoever it is for
+ 46.8 01:19 Again   home: the board with its tokens
+ 47.0 01:34 Waits   home: everybody lies down till it is light
+ 47.5 05:31 Sees    home: a new day
+ 47.7 05:35 Again   home: the board with its tokens
+ 47.7 05:36 Sees    home: the stall and what lies on it
+ 47.9 05:40 Given   home: bought: the woven sail
+ 48.0 05:41 Again   home: the board with its tokens
+ 48.0 05:43 Again   home: the stall and what lies on it
+ 48.2 05:47 Given   home: bought: the cargo rack
+ 48.2 05:48 Again   home: the board with its tokens
+ 48.3 05:50 Told    home: Kalin: "Welcome, welcome! Look with your hands."
+ 48.4 05:51 Told    home: Kalin: "One hand right of where your shadow points at noon. You will see a brown smear on the sky, all to one side."
+ 48.5 05:54 Told    home: Kalin: "One of these is a real pearl. I did not mark which."
+ 48.6 05:56 Told    home: Kalin: "Look with your hands."
+ 48.6 05:57 Told    home: Kalin: "There. The reef fishers' hut."
+ 48.9 06:03 Told    home: Kalin: "Go well! Think about the shell!"
+ 48.9 06:05 Again   home: the board with its tokens
+ 48.9 06:05 Does    home: off to a shore somebody knows: a brown smear on the sky, all to one side, 5.3 km
+ 50.1 06:34 Again   at sea: out on the open sea
+ 50.1 06:34 Does    at sea: 5.0 km: 30 min on one's feet, 9 if everybody sits
+ 51.1 11:19 Sees    at sea: the shore they were told of comes up
+ 54.6 02:11 Sees    at sea: half way: seals on a rock
+ 60.6 20:47 Sees    a shore somebody knows: ashore: red ground with nothing on it
+ 62.1 23:06 Given   a shore somebody knows: by the landing: a board with the island's name cut in it
+ 62.1 23:06 Waits   a shore somebody knows: everybody lies down till it is light
+ 62.8 05:31 Sees    a shore somebody knows: a new day
+ 63.8 05:55 Again   at sea: out on the open sea
+ 63.8 05:55 Does    at sea: 5.0 km: 27 min on one's feet, 8 if everybody sits
+ 64.7 08:21 Again   at sea: home comes up
+ 72.2 14:48 Told    home: Zeho: "The net dries before it rots."
+ 72.3 15:06 Again   home: the board with its tokens
+ 72.6 15:32 Told    home: Ravak: "A torch, something moved up there, within a day. Four bronze."
+ 72.8 15:45 Told    home: Ravak: "Breadfruit, before the birds."
+ 73.0 16:07 Does    home: a job out of somebody's own hand: a torch lit at the fire
+ 74.1 17:29 Again   home: coins again
+ 74.2 17:32 Told    home: Samun: "One bundle of flax, the line broke on one this big, within eight days. Eight bronze."
+ 74.4 17:38 Again   home: the board with its tokens
+ 74.5 17:38 Told    home: Zeho: "You smell of fish. It is not your fault."
+ 74.5 17:40 Told    home: Zeho: "Straight at where the sun goes down. You will see a brown smear on the sky, all to one side."
+ 74.6 17:42 Told    home: Zeho: "Something sour."
+ 74.7 17:44 Told    home: Zeho: "Kewas saw his island again, and I told him it was weather. It was very good weather."
+ 74.8 17:46 Told    home: Zeho: "In the young fishers' house."
+ 75.0 17:52 Told    home: Zeho: "Go well. Upwind, please."
+ 75.0 17:52 Again   home: the board with its tokens
+ 75.3 17:58 Does    home: fishing from the raft
+ 80.0 23:31 Does    off home's reef: a fish on the line
+ 83.8 05:17 Again   off home's reef: a fish on the line
+ 87.5 07:39 Again   off home's reef: a fish on the line
+ 88.8 09:34 Again   home: coins again
+ 88.8 09:34 Again   home: the board with its tokens
+ 89.0 09:55 Does    home: a job over the water: 6 flax
+ 89.0 09:55 Waits   home: it lies 5.0 km off at 5 degrees; they were told of 267 degrees
+ 90.2 11:47 Again   at sea: out on the open sea
+ 90.2 11:47 Does    at sea: 5.0 km: 28 min on one's feet, 9 if everybody sits
+ 91.1 16:19 Again   at sea: the other island comes up
+ 98.8 20:42 Sees    another shore: a shore with nobody on it: thorn
+ 98.8 20:42 Again   another shore: gathering flax
+101.5 00:52 Waits   another shore: everybody lies down till it is light
+102.1 05:30 Sees    another shore: a new day
+103.1 05:54 Again   at sea: out on the open sea
+103.1 05:54 Does    at sea: 5.0 km: 31 min on one's feet, 9 if everybody sits
+104.0 08:49 Again   at sea: home comes up
+112.0 18:11 Again   home: coins again
+112.0 18:11 Again   home: the board with its tokens
+112.3 18:18 Does    home: a job over the water: 1 parcel, 3 flax
+112.3 18:18 Again   home: a parcel for somebody on another island
+112.3 18:18 Waits   home: it lies 7.5 km off at 334 degrees; they were told of 267 degrees
+113.5 19:18 Again   at sea: out on the open sea
+113.5 19:18 Does    at sea: 7.5 km: 39 min on one's feet, 8 if everybody sits
+116.8 16:02 Again   at sea: the other island comes up
+121.7 18:31 Again   the near village: another village: somebody walks down to the landing
+122.9 20:08 Again   the near village: the parcel in the hands of whoever it is for
+123.3 20:46 Again   the near village: their board, their stall
+123.4 20:49 Again   the near village: a parcel for somebody at home
+123.4 20:49 Again   the near village: gathering flax
+125.7 00:27 Waits   the near village: everybody lies down till it is light
+126.3 05:30 Sees    the near village: a new day
+127.3 05:54 Again   at sea: out on the open sea
+127.3 05:54 Does    at sea: 7.5 km: 37 min on one's feet, 18 if everybody sits
+134.4 23:24 Again   at sea: home comes up
+145.4 03:35 Again   home: coins again
+145.4 03:38 Again   home: coins again
+145.4 03:38 Again   home: a parcel brought home to whoever it is for
+145.4 03:38 Again   home: the board with its tokens
+145.6 03:53 Waits   home: everybody lies down till it is light
+145.9 05:30 Sees    home: a new day
+146.1 05:34 Again   home: the board with its tokens
+146.1 05:34 Waits   home: an easily bored crew would put it down here
+146.1 05:35 Waits   home: nothing is asked, nobody is up: walking about
+146.7 05:48 Again   home: the board with its tokens
+146.8 05:52 Waits   home: nothing is asked, nobody is up: walking about
+147.5 06:08 Again   home: the board with its tokens
+148.4 06:29 Told    home: Ravak: "Up here! No, here."
+148.4 06:30 Told    home: Ravak: "Straight at where the sun goes down. You will see a brown smear on the sky, all to one side."
+148.5 06:33 Told    home: Ravak: "Before the birds. That is the whole trick."
+148.6 06:36 Told    home: Ravak: "Mind your head."
+148.6 06:38 Told    home: Ravak: "There. The growers' hut."
+148.9 06:56 Told    home: Ravak: "Go well! Look up now and then."
+148.9 06:57 Again   home: Ravak: "Breadfruit, before the birds."
+149.3 07:33 Again   home: the board with its tokens
+149.4 07:48 Waits   home: nothing is asked, nobody is up: walking about
+150.1 08:49 Again   home: the board with its tokens
+150.4 09:16 Told    home: Mar: "You have two hands? Good."
+150.4 09:20 Told    home: Mar: "Straight at where the sun goes down. You will see a brown smear on the sky, all to one side."
+150.5 09:30 Told    home: Mar: "Tamuneth asked me why boats are not round. I built one to show him, and we do not use it."
+150.6 09:41 Told    home: Mar: "You would do."
+150.7 09:46 Told    home: Mar: "There. The boatwright's house."
+150.9 10:07 Told    home: Mar: "Go well. Bring back the rope."
+151.1 10:21 Again   home: the board with its tokens
+151.2 10:36 Waits   home: nothing is asked, nobody is up: walking about
+151.9 11:38 Again   home: the board with its tokens
+152.3 12:18 Told    home: Per: "Too hot. Later."
+152.4 12:23 Told    home: Mar: "Hold, push. Stop."
+152.4 12:28 Told    home: Mar: "He told you no? Good, that means he has started thinking about it."
+152.7 12:49 Again   home: Mar: "Go well. Bring back the rope."
+153.0 13:17 Again   home: the board with its tokens
+153.1 13:32 Waits   home: nothing is asked, nobody is up: walking about
+153.3 13:43 Told    home: Zeho: "Too hot. Later."
+153.8 14:33 Again   home: the board with its tokens
+154.4 15:27 Again   home: the board with its tokens
+154.5 15:42 Waits   home: nothing is asked, nobody is up: walking about
+155.2 16:43 Again   home: the board with its tokens
+155.3 16:51 Told    home: Per: "What did you hit?"
+155.3 16:56 Told    home: Per: "Straight at where the sun goes down. You will see a brown smear on the sky, all to one side."
+155.4 17:06 Told    home: Per: "I take off what is not a boat. It is mostly not a boat."
+155.5 17:13 Told    home: Per: "Woliser says he built the one over the gate. He held the end."
+155.6 17:20 Told    home: Per: "There. The boatwright's house."
+155.8 17:28 Told    home: Per: "Go well. She will leak."
+155.9 17:29 Told    home: Per: "Home a while."
+155.9 17:31 Again   home: the board with its tokens
+156.1 17:35 Waits   home: nothing is asked, nobody is up: walking about
+156.3 17:41 Told    home: Tadupas: "The fire. Everyone comes."
+156.8 17:50 Again   home: the board with its tokens
+157.1 17:58 Told    home: Ner: "You! I have a verse about you."
+157.1 18:00 Told    home: Ner: "Straight at where the sun goes down. You will see a brown smear on the sky, all to one side."
+157.3 18:02 Told    home: Ner: "The drum is in our house. Zeho sat on it, by chance, she says."
+157.3 18:04 Told    home: Ner: "Zeho says my singing brings the fish. She says it from quite far off."
+157.4 18:07 Again   home: Ner: "There. The young fishers' house."
+157.7 18:12 Again   home: Ner: "Go well! I will sing you out."
+157.8 18:17 Again   home: the board with its tokens
+158.0 18:20 Waits   home: nothing is asked, nobody is up: walking about
+158.1 18:22 Told    home: Lorul: "The fire. Everyone comes."
+158.2 18:25 Told    home: Samun: "Straight at where the sun goes down. You will see a brown smear on the sky, all to one side."
+158.3 18:28 Told    home: Tadupas: "Somebody should go and look."
+158.7 18:40 Again   home: the board with its tokens
+159.0 19:14 Told    home: Ner: "It is a fish basket."
+159.1 19:19 Told    home: Ner: "That has a verse in it."
+159.3 19:39 Again   home: Ner: "Go well! I will sing you out."
+159.5 19:57 Again   home: the board with its tokens
+159.7 20:12 Waits   home: everybody lies down till it is light
+159.7 20:22 Told    home: Lorul: "Home a while."
+159.9 21:30 Told    home: Ril: "Sleep."
+160.7 05:31 Sees    home: a new day
+160.8 05:35 Again   home: the board with its tokens
+161.0 05:38 Waits   home: nothing is asked, nobody is up: walking about
+161.6 05:54 Again   home: the board with its tokens
+161.7 05:56 Waits   home: nothing is asked, nobody is up: walking about
+162.2 06:09 Again   home: the board with its tokens
+162.4 06:13 Waits   home: nothing is asked, nobody is up: walking about
+163.1 06:29 Again   home: the board with its tokens
+163.1 06:30 Again   home: Ner: "You! I have a verse about you."
+163.2 06:32 Again   home: Ner: "Straight at where the sun goes down. You will see a brown smear on the sky, all to one side."
+163.3 06:36 Told    home: Ner: "The birds start, and I join in, and then they go somewhere."
+163.4 06:40 Again   home: Ner: "I will sing you out."
+163.4 06:44 Again   home: Ner: "There. The young fishers' house."
+163.7 07:04 Again   home: Ner: "Go well! I will sing you out."
+163.7 07:11 Again   home: the board with its tokens
+163.7 07:11 Waits   home: an easily bored crew would put it down here
+163.9 07:26 Waits   home: nothing is asked, nobody is up: walking about
+164.6 08:27 Again   home: the board with its tokens
+164.8 08:54 Told    home: Mar: "Mind the adze."
+164.9 08:58 Again   home: Mar: "Straight at where the sun goes down. You will see a brown smear on the sky, all to one side."
+165.0 09:08 Told    home: Mar: "Chips go to Pok, bark to Woliser, noise to everybody."
+165.1 09:15 Told    home: Mar: "Soon."
+165.1 09:20 Told    home: Mar: "In the boatwright's house."
+165.4 09:41 Again   home: Mar: "Go well. Bring back the rope."
+165.5 09:56 Again   home: the board with its tokens
+165.7 10:11 Waits   home: nothing is asked, nobody is up: walking about
+166.3 11:12 Again   home: the board with its tokens
+166.7 11:45 Again   home: Ner: "My brother left for the island over there. He said it was for the flax."
+166.8 11:55 Again   home: Ner: "Yes, it rocks. Fish like that."
+167.0 12:15 Again   home: Ner: "Go well! I will sing you out."
+167.2 12:34 Again   home: the board with its tokens
+167.4 12:49 Waits   home: nothing is asked, nobody is up: walking about
+167.8 13:25 Told    home: Ner: "Too hot. Later."
+168.0 13:50 Again   home: the board with its tokens
+168.2 14:05 Told    home: Mar: "Ravak wants to know if it hurts them. I said only when he asks."
+168.3 14:14 Again   home: Mar: "Hold, push. Stop."
+168.5 14:35 Again   home: Mar: "Go well. Bring back the rope."
+168.6 14:44 Again   home: the board with its tokens
+168.8 14:59 Waits   home: nothing is asked, nobody is up: walking about
+169.5 16:00 Again   home: the board with its tokens
+169.7 16:21 Told    home: Per: "No. ...Oh, it is you."
+169.7 16:26 Again   home: Per: "Straight at where the sun goes down. You will see a brown smear on the sky, all to one side."
+169.8 16:36 Told    home: Per: "Mar tells people soon, and I tell people no. Between us they get a boat."
+169.9 16:45 Told    home: Per: "She will leak."
+170.0 16:50 Told    home: Per: "In the boatwright's house."
+170.2 17:11 Again   home: Per: "Go well. She will leak."
+170.3 17:20 Again   home: the board with its tokens
+170.5 17:27 Waits   home: nothing is asked, nobody is up: walking about
+171.2 17:43 Again   home: the board with its tokens
+171.4 17:49 Again   home: Zeho: "You smell of fish. It is not your fault."
+171.5 17:51 Again   home: Zeho: "Straight at where the sun goes down. You will see a brown smear on the sky, all to one side."
+171.6 17:53 Told    home: Zeho: "I listen to him sing. You get used to it, like tide."
+171.7 17:55 Told    home: Zeho: "Which fish?"
+171.7 17:56 Told    home: Zeho: "There. The young fishers' house."
+171.9 18:02 Again   home: Zeho: "Go well. Upwind, please."
+172.1 18:06 Again   home: the board with its tokens
+172.3 18:10 Waits   home: nothing is asked, nobody is up: walking about
+172.4 18:12 Told    home: Samun: "Two coconuts, shouting is dry work, within a day. Six bronze."
+172.5 18:15 Told    home: Samun: "The fire. Everyone comes."
+172.6 18:18 Again   home: Lorul: "The fire. Everyone comes."
+172.8 18:22 Again   home: Samun: "Straight at where the sun goes down. You will see a brown smear on the sky, all to one side."
+172.9 18:24 Again   home: Tadupas: "Somebody should go and look."
+173.0 18:26 Again   home: the board with its tokens
+173.3 18:37 Again   home: Ner: "Ril tells, I sing, and then everybody is so tired."
+173.4 18:42 Again   home: Ner: "That has a verse in it."
+173.6 19:02 Again   home: Ner: "Go well! I will sing you out."
+173.8 19:20 Again   home: the board with its tokens
+174.0 19:35 Waits   home: everybody lies down till it is light
+174.1 20:06 Told    home: Samun: "Home a while."
+174.1 20:19 Again   home: Lorul: "Home a while."
+174.2 20:31 Told    home: Zenen: "Too hot. Later."
+174.3 21:30 Again   home: Ril: "Sleep."
+175.0 05:31 Sees    home: a new day
+175.2 05:35 Again   home: the board with its tokens
+175.3 05:38 Waits   home: nothing is asked, nobody is up: walking about
+176.0 05:54 Again   home: the board with its tokens
+176.1 05:56 Again   home: Kalin: "Welcome, welcome! Look with your hands."
+176.1 05:58 Told    home: Kalin: "Straight at where the sun goes down. You will see a brown smear on the sky, all to one side."
+176.2 06:00 Told    home: Kalin: "That is the tax."
+176.3 06:01 Told    home: Kalin: "Business is very good."
+176.3 06:03 Told    home: Kalin: "In the reef fishers' hut."
+176.6 06:08 Again   home: Kalin: "Go well! Think about the shell!"
+176.7 06:10 Again   home: the board with its tokens
+176.8 06:14 Waits   home: nothing is asked, nobody is up: walking about
+177.5 06:30 Again   home: the board with its tokens
+177.6 06:33 Told    home: Kalin: "Tar says it is a brave little stall. That is good, is it not?"
+177.7 06:36 Told    home: Kalin: "Today is the day, I can feel it. I felt it yesterday, and that was close."
+177.9 06:53 Again   home: Kalin: "Go well! Think about the shell!"
+178.0 07:01 Again   home: the board with its tokens
+178.2 07:16 Waits   home: nothing is asked, nobody is up: walking about
+178.8 08:17 Again   home: the board with its tokens
+179.0 08:29 Told    home: Kalin: "For you, one coin. For anyone else, well, also one."
+179.0 08:36 Told    home: Kalin: "Here he comes, one leg, straight for the good fish. That is the tax."
+179.3 08:57 Again   home: Kalin: "Go well! Think about the shell!"
+179.3 09:05 Again   home: the board with its tokens
+179.5 09:20 Waits   home: nothing is asked, nobody is up: walking about
+180.0 10:07 Again   home: the board with its tokens
+GAP 3.9 min, 18.4 to 22.3, at sea, after "out on the open sea", till "the other island comes up"
+GAP 6.3 min, 23.3 to 29.6, at sea, after "half way: an empty canoe", till "another village: somebody walks down to the landing"
+GAP 8.3 min, 31.3 to 39.6, the near village, after "gathering flax", till "home comes up"
+GAP 7.2 min, 39.6 to 46.8, at sea, after "home comes up", till "coins again"
+GAP 3.5 min, 51.1 to 54.6, at sea, after "the shore they were told of comes up", till "half way: seals on a rock"
+GAP 6.0 min, 54.6 to 60.6, at sea, after "half way: seals on a rock", till "ashore: red ground with nothing on it"
+GAP 10.9 min, 62.1 to 73.0, a shore somebody knows, after "by the landing: a board with the island's name cut in it", till "a job out of somebody's own hand: a torch lit at the fire"
+GAP 4.8 min, 75.3 to 80.0, home, after "fishing from the raft", till "a fish on the line"
+GAP 9.0 min, 80.0 to 89.0, off home's reef, after "a fish on the line", till "a job over the water: 6 flax"
+GAP 9.8 min, 89.0 to 98.8, home, after "a job over the water: 6 flax", till "a shore with nobody on it: thorn"
+GAP 13.5 min, 98.8 to 112.3, another shore, after "a shore with nobody on it: thorn", till "a job over the water: 1 parcel, 3 flax"
+GAP 36.1 min, 112.3 to 148.4, home, after "a job over the water: 1 parcel, 3 flax", till "Ravak: "Straight at where the sun goes down. You will see a brown smear on the sky, all to one side.""
+GAP 4.9 min, 150.4 to 155.3, home, after "Mar: "Straight at where the sun goes down. You will see a brown smear on the sky, all to one side."", till "Per: "Straight at where the sun goes down. You will see a brown smear on the sky, all to one side.""
+GAP 17.9 min, 158.2 to 176.1, home, after "Samun: "Straight at where the sun goes down. You will see a brown smear on the sky, all to one side."", till "Kalin: "Straight at where the sun goes down. You will see a brown smear on the sky, all to one side.""
+GAP 3.9 min, 176.1 to 180.0, home, after "Kalin: "Straight at where the sun goes down. You will see a brown smear on the sky, all to one side."", till "the three hours are over"
+CHOSE nothing: walks about x39; a job at home, new x2; buys x2; over the water again x2; over the water for the board, to the village told of x1; the told shore x1; fishes, new x1
+
+# world 5, two, easily bored, with -three-hours
+strip 0: ########F# ###.FF.##~ ~~##~~~~~# F#..~~~~~# ~~~~~~F#F# ~~~#~#~~~~
+strip 1: ~~#.#~~~~~ ~~~~~~~FFF F~~~~~~~~~ ~~F~~~~~~~ ~~~~.#.~~~ ~#~~~~~##.
+strip 2: ~~~~~~~~~~ ~~~~~.#... #......... ....#~~~~~ #~~~~~#... ~~~~~~~~~.
+ASHORE  14.3 23:30 asked: fish for the board; asked: coconut for the board; asked: torch for somebody; told: dark birds going home low, one behind the other, 7.2 km -> a job at home, new
+ASHORE  16.2 02:28 asked: fish for the board; asked: flax from over the water; asked: a parcel over the water; asked: torch for somebody; told: dark birds going home low, one behind the other, 7.2 km -> lies down
+ASHORE  46.8 01:19 asked: fish for the board; asked: flax from over the water; asked: a parcel over the water; asked: torch for somebody; told: dark birds going home low, one behind the other, 7.2 km -> over the water for the board, to the village told of
+ASHORE  46.8 01:19 asked again: flax from over the water; asked: fish for the board; asked again: coconut for the board; asked: torch for somebody; seen: an island passed by: red ground with nothing on it -> lies down
+ASHORE  47.9 05:40 asked again: flax from over the water; asked: fish for the board; asked again: coconut for the board; asked: torch for somebody; seen: an island passed by: red ground with nothing on it -> buys
+ASHORE  48.2 05:47 asked again: flax from over the water; asked: fish for the board; asked again: coconut for the board; asked: torch for somebody; seen: an island passed by: red ground with nothing on it -> buys
+ASHORE  48.9 06:05 asked again: flax from over the water; asked: fish for the board; asked again: coconut for the board; asked: torch for somebody; seen: an island passed by: red ground with nothing on it -> asks somebody what there is
+ASHORE  77.7 07:36 asked again: flax from over the water; asked: fish for the board; asked again: coconut for the board; asked: torch for somebody; told: a mountain painted white by its birds, 7.3 km; to find out: Nobody could sleep near that one, they say. Who makes the noise?; seen: an island passed by: red ground with nothing on it -> the told shore
+ASHORE  79.5 10:16 asked: fish for the board; asked again: flax from over the water; asked again: coconut for the board; asked: torch for somebody; in the hand again: a string of white shells, the last one red, and nobody says whose; seen: an island passed by: red ground with nothing on it; seen: an island passed by: a black edge, toothed like a comb -> a job at home, new
+ASHORE  80.5 11:49 asked: fish for the board; asked again: flax from over the water; asked again: coconut for the board; in the hand: a string of white shells, the last one red: it belongs to somebody across the water; seen: an island passed by: red ground with nothing on it; seen: an island passed by: a black edge, toothed like a comb -> asks somebody what there is
+ASHORE 104.8 23:33 asked: fish for the board; asked again: flax from over the water; asked again: coconut for the board; told: a brown smear on the sky, all to one side, 5.3 km; to find out: Every dry day I sweep that island off my step. Is there any of it left?; in the hand: a string of white shells, the last one red: it belongs to somebody across the water; seen: an island passed by: red ground with nothing on it; seen: an island passed by: a black edge, toothed like a comb -> to whoever the found thing belongs to
+ASHORE 105.0 23:52 asked again: flax from over the water; asked: fish for the board; asked again: coconut for the board; asked: torch for somebody; told: a brown smear on the sky, all to one side, 5.3 km; to find out: Every dry day I sweep that island off my step. Is there any of it left?; seen: an island passed by: red ground with nothing on it; seen: an island passed by: a black edge, toothed like a comb -> lies down
+ASHORE 135.8 05:34 asked again: flax from over the water; asked: fish for the board; asked again: coconut for the board; asked: torch for somebody; told: a brown smear on the sky, all to one side, 5.3 km; to find out: Every dry day I sweep that island off my step. Is there any of it left?; seen: an island passed by: red ground with nothing on it; seen: an island passed by: a black edge, toothed like a comb -> the told shore
+ASHORE 153.5 02:31 asked again: flax from over the water; asked: fish for the board; asked again: coconut for the board; asked: torch for somebody; seen: an island passed by: a black edge, toothed like a comb -> fishes, new
+ASHORE 153.5 02:31 asked again: flax from over the water; asked again: fish for the board; asked again: coconut for the board; asked: torch for somebody; seen: an island passed by: a black edge, toothed like a comb -> lies down
+ASHORE 179.8 18:04 asked again: flax from over the water; asked again: fish for the board; asked again: coconut for the board; asked: torch for somebody; seen: an island passed by: a black edge, toothed like a comb -> over the water again
+ASHORE 180.0 18:10 asked again: fish for the board; asked: resin from over the water; asked again: coconut for the board; asked: torch for somebody; seen: an island passed by: a black edge, toothed like a comb -> asks somebody what there is
+  0.0 06:20 Sees    the waking island: a palm overhead, a crab, a thread of smoke over the water, the frame of a raft with gaps in it
+  0.2 06:24 Sees    the waking island: the wreck on the bar and its rag of sail
+  1.0 07:11 Does    the waking island: a log in the arms, and the gap it goes into
+  2.9 09:58 Does    the waking island: the mast stepped: a raft with a sail
+  3.1 10:18 Sees    the waking island: somebody's old camp: a cold fire, 47 days cut in a palm, a lamp on a stick
+  3.6 11:03 Given   the waking island: the camp's lamp
+  4.8 12:16 Does    the first crossing: under way: the steering oar, the sheet, the smoke ahead
+  5.9 14:01 Sees    the first crossing: huts and people under the smoke, a storm far off on the horizon
+  6.9 15:27 Sees    the first crossing: a small gust runs past: dark water, the light dips
+  7.4 16:22 Sees    the first crossing: the squall: dark water from behind, the mast creaks and goes
+  7.8 16:53 Does    the first crossing: rowing in, side by side
+  8.4 17:30 Does    the first crossing: crossed: 660 m at 3.4 m/s, rowed at 2.6
+  8.4 17:30 Does    home: ashore: 2 awake within 20 m, 10 in the village
+  8.4 17:30 Sees    home: the dock, a village on stilts, people
+  8.5 17:33 Told    home: Ner: "Mast gone, mast gone! But there is a new one in the sand, there, where the dock begins."
+  8.5 17:33 Friend  home: somebody speaks first, and a hand is raised back
+  8.6 17:36 Told    home: Ner: "Two hands left of where your shadow points at noon. You will see dark birds going home low, one behind the other."
+  8.7 17:39 Told    home: Ner: "For far water: sit down, sit down, all of you. It goes by before the chorus."
+  8.8 17:41 Told    home: Ner: "My brother left for the island over there. He said it was for the flax."
+  8.9 17:44 Told    home: Ner: "Yes, it rocks. Fish like that."
+  9.0 17:45 Told    home: Ner: "There. The young fishers' house."
+  9.2 17:50 Told    home: Ner: "Go well! I will sing you out."
+  9.4 17:54 Told    home: Ner: "Ril tells, I sing, and then everybody is so tired."
+  9.4 17:56 Told    home: Ner: "I will sing you out."
+  9.7 18:01 Again   home: Ner: "Go well! I will sing you out."
+  9.8 18:04 Sees    home: a new mast in the sand by the dock
+ 10.6 18:24 Does    home: the new mast stepped: she sails again
+ 10.8 18:29 Sees    home: the board with its tokens
+ 11.3 18:52 Does    home: a job from the board: coconuts
+ 11.4 18:59 Told    home: Per: "A torch, I want to see what I did, within a day. Four bronze."
+ 11.4 19:02 Sees    home: the hens' pole creaks and slips at one end
+ 11.5 19:07 Sees    home: three hens fly squawking out of the dark, past their legs
+ 11.5 19:07 Again   home: three hens fly squawking out of the dark, past their legs
+ 11.5 19:07 Again   home: three hens fly squawking out of the dark, past their legs
+ 12.3 20:23 Told    home: Fasese: "Go when you can see what you hit. Lie down by the fire, and it is morning."
+ 12.4 20:35 Told    home: Ril: "A torch, the whale is better by one, within a day. Four bronze."
+ 14.3 23:30 Given   home: the first coins
+ 14.3 23:30 Given   home: a woven mat for the raft
+ 14.3 23:30 Again   home: the board with its tokens
+ 14.3 23:30 Does    home: off after the hens, with a lamp
+ 14.3 23:31 Friend  home:  hen 2 takes fright, and somebody laughs
+ 14.5 23:51 Does    home:  hen 2 in somebody's arms, and no lamp near her
+ 14.7 00:04 Given   home:  hen 2 up on the pole, home
+ 14.9 00:25 Friend  home:  hen 1 takes fright, and somebody laughs
+ 15.1 00:47 Does    home:  hen 1 in somebody's arms, and no lamp near her
+ 15.3 01:05 Given   home:  hen 1 up on the pole, home
+ 15.7 01:42 Does    home:  hen 3 in somebody's arms, and no lamp near her
+ 15.9 02:01 Given   home:  hen 3 up on the pole, home
+ 15.9 02:01 Friend  home: all three on their pole
+ 15.9 02:01 Friend  home: the hens took 1.6 min, 3 by hand, 2 frights
+ 16.2 02:28 Again   home: the board with its tokens
+ 16.4 02:43 Waits   home: everybody lies down till it is light
+ 16.8 05:30 Sees    home: a new day
+ 17.0 05:34 Again   home: the board with its tokens
+ 17.2 05:40 Does    home: a job over the water: 6 flax, 1 parcel
+ 17.2 05:40 Given   home: a parcel for somebody on another island
+ 17.2 05:40 Waits   home: it lies 7.5 km off at 334 degrees; that is the way they were told
+ 18.4 06:09 Does    at sea: out on the open sea
+ 18.4 06:09 Does    at sea: 7.5 km: 42 min on one's feet, 10 if everybody sits
+ 22.3 03:04 Sees    at sea: the other island comes up
+ 23.3 06:29 Sees    at sea: half way: an empty canoe
+ 29.6 09:47 Sees    the near village: another village: somebody walks down to the landing
+ 30.8 11:38 Friend  the near village: the parcel in the hands of whoever it is for
+ 31.3 12:17 Sees    the near village: their board, their stall
+ 31.3 12:20 Given   the near village: a parcel for somebody at home
+ 31.3 12:20 Does    the near village: gathering flax
+ 35.0 17:34 Again   at sea: out on the open sea
+ 35.0 17:34 Does    at sea: 7.5 km: 47 min on one's feet, 12 if everybody sits
+ 39.6 15:51 Sees    at sea: home comes up
+ 46.8 01:16 Given   home: coins again
+ 46.8 01:19 Again   home: coins again
+ 46.8 01:19 Friend  home: a parcel brought home to whoever it is for
+ 46.8 01:19 Again   home: the board with its tokens
+ 47.0 01:34 Waits   home: everybody lies down till it is light
+ 47.5 05:31 Sees    home: a new day
+ 47.7 05:35 Again   home: the board with its tokens
+ 47.7 05:36 Sees    home: the stall and what lies on it
+ 47.9 05:40 Given   home: bought: the woven sail
+ 48.0 05:41 Again   home: the board with its tokens
+ 48.0 05:43 Again   home: the stall and what lies on it
+ 48.2 05:47 Given   home: bought: the cargo rack
+ 48.2 05:48 Again   home: the board with its tokens
+ 48.3 05:50 Told    home: Kalin: "Welcome, welcome! Look with your hands."
+ 48.4 05:51 Told    home: Kalin: "One hand right of where the sun comes up. You will see a mountain painted white by its birds."
+ 48.5 05:54 Friend  home: Kalin: "Nobody could sleep near that one, they say. Who makes the noise?"
+ 48.6 05:56 Told    home: Kalin: "One of these is a real pearl. I did not mark which."
+ 48.6 05:58 Told    home: Kalin: "Look with your hands."
+ 48.7 05:59 Told    home: Kalin: "There. The reef fishers' hut."
+ 48.9 06:04 Told    home: Kalin: "Go well! Think about the shell!"
+ 49.0 06:06 Again   home: the board with its tokens
+ 49.0 06:06 Does    home: off to a shore somebody knows: a mountain painted white by its birds, 7.3 km
+ 50.2 06:37 Again   at sea: out on the open sea
+ 50.2 06:37 Does    at sea: 6.4 km: 37 min on one's feet, 11 if everybody sits
+ 53.6 20:10 Sees    at sea: the shore they were told of comes up
+ 55.8 05:53 Sees    at sea: half way: gulls over a shoal
+ 62.9 05:47 Sees    a shore somebody knows: ashore: a mountain painted white by its birds
+ 64.4 06:23 Given   a shore somebody knows: by the landing: a string of white shells, the last one red
+ 65.4 07:21 Again   at sea: out on the open sea
+ 65.4 07:21 Does    at sea: 6.4 km: 40 min on one's feet, 12 if everybody sits
+ 69.2 22:39 Again   at sea: home comes up
+ 77.9 07:54 Friend  home: Kalin: "The red one last. I have seen that done across the water, by hands with salt on them."
+ 77.9 07:55 Again   home: the board with its tokens
+ 78.1 08:07 Friend  home: Zenen: "Nobody could sleep near that one, they say. Who makes the noise?"
+ 78.4 08:35 Told    home: Lorul: "Taro likes wet feet."
+ 78.5 08:48 Friend  home: Lorul: "Nobody could sleep near that one, they say. Who makes the noise?"
+ 78.5 08:51 Does    home: a job out of somebody's own hand: a torch lit at the fire
+ 79.0 09:29 Friend  home: Tar: "Nobody could sleep near that one, they say. Who makes the noise?"
+ 79.1 09:45 Friend  home: Tar: "Birds, all of them at once. So it is like us at supper."
+ 79.5 10:16 Again   home: coins again
+ 79.8 10:45 Again   home: the board with its tokens
+ 79.9 11:00 Told    home: Mar: "Mind the adze."
+ 80.0 11:05 Told    home: Mar: "One hand right of where your shadow points at noon. You will see a brown smear on the sky, all to one side."
+ 80.1 11:16 Friend  home: Mar: "Every dry day I sweep that island off my step. Is there any of it left?"
+ 80.2 11:26 Told    home: Mar: "Go well. Bring back the rope."
+ 80.6 12:00 Again   home: the board with its tokens
+ 80.6 12:00 Does    home: off to whoever a string of white shells, the last one red belongs to
+ 81.8 13:52 Again   at sea: out on the open sea
+ 81.8 13:52 Does    at sea: 7.5 km: 41 min on one's feet, 9 if everybody sits
+ 85.3 07:52 Again   at sea: the other island comes up
+ 92.4 17:12 Friend  the near village: a string of white shells, the last one red, given to Vaea: "My sister strings them so, the red one last. She has been out farther than she told me." It stands by the door from now on
+ 93.4 17:45 Again   at sea: out on the open sea
+ 93.4 17:45 Does    at sea: 7.5 km: 45 min on one's feet, 11 if everybody sits
+ 97.9 15:44 Again   at sea: home comes up
+105.0 23:52 Again   home: the board with its tokens
+105.1 00:07 Waits   home: everybody lies down till it is light
+105.8 05:31 Sees    home: a new day
+105.9 05:35 Again   home: the board with its tokens
+105.9 05:35 Does    home: off to a shore somebody knows: a brown smear on the sky, all to one side, 5.3 km
+107.2 06:03 Again   at sea: out on the open sea
+107.2 06:03 Does    at sea: 5.0 km: 29 min on one's feet, 9 if everybody sits
+108.1 09:08 Again   at sea: the shore they were told of comes up
+111.4 23:05 Sees    at sea: half way: seals on a rock
+117.2 18:03 Sees    a shore somebody knows: ashore: red ground with nothing on it
+118.7 18:51 Given   a shore somebody knows: by the landing: a board with the island's name cut in it
+118.7 18:51 Waits   a shore somebody knows: everybody lies down till it is light
+119.8 05:30 Sees    a shore somebody knows: a new day
+120.8 05:54 Again   at sea: out on the open sea
+120.8 05:54 Does    at sea: 5.0 km: 19 min on one's feet, 15 if everybody sits
+122.4 07:02 Again   at sea: home comes up
+136.0 05:39 Again   home: the board with its tokens
+136.2 05:45 Does    home: fishing from the raft
+141.0 10:40 Does    off home's reef: a fish on the line
+144.7 16:28 Again   off home's reef: a fish on the line
+148.5 18:49 Again   off home's reef: a fish on the line
+152.2 00:36 Again   off home's reef: a fish on the line
+153.5 02:31 Again   home: coins again
+153.5 02:31 Again   home: the board with its tokens
+153.6 02:46 Waits   home: everybody lies down till it is light
+154.1 05:31 Sees    home: a new day
+154.2 05:35 Again   home: the board with its tokens
+154.5 05:40 Does    home: a job over the water: 8 flax
+154.5 05:40 Waits   home: it lies 5.0 km off at 5 degrees; they were told of 223 degrees
+155.7 06:09 Again   at sea: out on the open sea
+155.7 06:09 Does    at sea: 5.0 km: 30 min on one's feet, 9 if everybody sits
+156.6 09:47 Again   at sea: the other island comes up
+160.2 00:45 Sees    at sea: half way: a cask with somebody's mark
+166.2 19:28 Sees    another shore: a shore with nobody on it: thorn
+166.2 19:28 Again   another shore: gathering flax
+169.1 00:00 Waits   another shore: everybody lies down till it is light
+169.8 05:31 Sees    another shore: a new day
+170.8 05:55 Again   at sea: out on the open sea
+170.8 05:55 Does    at sea: 5.0 km: 30 min on one's feet, 9 if everybody sits
+171.7 08:50 Again   at sea: home comes up
+179.8 18:04 Again   home: coins again
+179.8 18:04 Again   home: the board with its tokens
+179.9 18:07 Told    home: Ner: "One lump of resin, she weeps at the bow, within eight days. One silver and two bronze."
+GAP 3.9 min, 18.4 to 22.3, at sea, after "out on the open sea", till "the other island comes up"
+GAP 6.3 min, 23.3 to 29.6, at sea, after "half way: an empty canoe", till "another village: somebody walks down to the landing"
+GAP 8.3 min, 31.3 to 39.6, the near village, after "gathering flax", till "home comes up"
+GAP 7.2 min, 39.6 to 46.8, at sea, after "home comes up", till "coins again"
+GAP 4.6 min, 49.0 to 53.6, home, after "off to a shore somebody knows: a mountain painted white by its birds, 7.3 km", till "the shore they were told of comes up"
+GAP 7.1 min, 55.8 to 62.9, at sea, after "half way: gulls over a shoal", till "ashore: a mountain painted white by its birds"
+GAP 13.5 min, 64.4 to 77.9, a shore somebody knows, after "by the landing: a string of white shells, the last one red", till "Kalin: "The red one last. I have seen that done across the water, by hands with salt on them.""
+GAP 11.8 min, 80.6 to 92.4, home, after "off to whoever a string of white shells, the last one red belongs to", till "a string of white shells, the last one red, given to Vaea: "My sister strings them so, the red one last. She has been out farther than she told me." It stands by the door from now on"
+GAP 13.6 min, 92.4 to 105.9, the near village, after "a string of white shells, the last one red, given to Vaea: "My sister strings them so, the red one last. She has been out farther than she told me." It stands by the door from now on", till "off to a shore somebody knows: a brown smear on the sky, all to one side, 5.3 km"
+GAP 5.5 min, 105.9 to 111.4, home, after "off to a shore somebody knows: a brown smear on the sky, all to one side, 5.3 km", till "half way: seals on a rock"
+GAP 5.8 min, 111.4 to 117.2, at sea, after "half way: seals on a rock", till "ashore: red ground with nothing on it"
+GAP 17.5 min, 118.7 to 136.2, a shore somebody knows, after "by the landing: a board with the island's name cut in it", till "fishing from the raft"
+GAP 4.8 min, 136.2 to 141.0, home, after "fishing from the raft", till "a fish on the line"
+GAP 13.5 min, 141.0 to 154.5, off home's reef, after "a fish on the line", till "a job over the water: 8 flax"
+GAP 5.7 min, 154.5 to 160.2, home, after "a job over the water: 8 flax", till "half way: a cask with somebody's mark"
+GAP 6.0 min, 160.2 to 166.2, at sea, after "half way: a cask with somebody's mark", till "a shore with nobody on it: thorn"
+GAP 13.8 min, 166.2 to 180.0, another shore, after "a shore with nobody on it: thorn", till "the three hours are over"
+CHOSE a job at home, new x2; buys x2; the told shore x2; over the water for the board, to the village told of x1; to whoever the found thing belongs to x1; fishes, new x1; over the water again x1

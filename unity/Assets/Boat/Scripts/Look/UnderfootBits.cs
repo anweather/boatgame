@@ -34,6 +34,8 @@ public sealed class UnderfootBits
         LeafSheet.Mangrove => LeafPicture.Mangle,
         LeafSheet.Downs => LeafPicture.Oak,
         LeafSheet.Dry => LeafPicture.Thorn,
+        LeafSheet.Lava => LeafPicture.OhiaLeaf,
+        LeafSheet.Hide => LeafPicture.ThicketLeaf,
         _ => null,
     };
 

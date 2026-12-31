@@ -71,8 +71,8 @@ public sealed partial class ForestStand
     bool GatherPictured(int i, int k, List<Matrix4x4> places)
     {
         if (pictures[k] == null) return false;
-        if ((spans[i] >> (2 * k) & 1) != 0) near[k].AddRange(places);
-        if ((spans[i] >> (2 * k) & 2) != 0) far[k].AddRange(places);
+        if ((spans[i] >> (2 * k) & 1) != 0) near[k].places.AddRange(places);
+        if ((spans[i] >> (2 * k) & 2) != 0) far[k].places.AddRange(places);
         return true;
     }
 

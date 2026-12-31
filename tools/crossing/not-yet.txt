@@ -406,6 +406,8 @@ Land/Raising/WaterfallStepMade.cs
 Land/Strewn.cs
 Land/WashUpPlan.cs
 LandPlan/BrokenCliffs.cs
+LandPlan/BrokenCliffsChoked.cs
+LandPlan/BrokenCliffsOpened.cs
 LandPlan/BrokenSkin.cs
 LandPlan/CaveMesh.cs
 LandPlan/CliffHold.cs
@@ -530,6 +532,7 @@ Patches/PatchState.cs
 Patches/PatchThings.cs
 Patches/Patches.cs
 People/CrowdBake.cs
+People/FolkFace.cs
 People/LiveBody.cs
 People/LivePause.cs
 People/NoneThrough.cs
@@ -538,8 +541,6 @@ People/PeopleRows.cs
 People/PersonFrame.cs
 People/PersonLaying.cs
 People/PersonLife.cs
-People/PersonMove.cs
-People/PersonShape.cs
 People/WayGround.cs
 Play/BodyPose.cs
 Play/ChartSheetPlan.cs
@@ -572,11 +573,9 @@ Sea/StormSwell.cs
 Sea/WakeWaves.cs
 Sea/Whirlpools.cs
 Sky/AfternoonStorms.cs
-Sky/Calm.cs
 Sky/CloudsChoice.cs
 Sky/CloudsLight.cs
 Sky/FairStart.cs
-Sky/Fog.cs
 Sky/ForestCap.cs
 Sky/GustFront.cs
 Sky/LandAndSeaBreeze.cs

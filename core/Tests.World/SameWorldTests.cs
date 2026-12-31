@@ -46,6 +46,21 @@ public class SameWorldTests
         Assert.AreNotEqual(World("-town", "bone"), World("-town", "salt"), "another town is another world");
     }
 
+    [Test]
+    public void SquaresWithOtherStallsAndOtherPeopleAreAnotherWorld() => StringAssert.Contains("squares", SameWorld.Differs(World("-squares-lived-in"), World()) ?? "nothing differs");
+
+    [TestCase("-sleeping-hill", "near", "")]
+    [TestCase("-sleeping-hill", "near", "beach")]
+    [TestCase("-town-storm", "8@200:0.5", "3@90:1")]
+    [TestCase("-three-cities", "near", "far")]
+    public void AWordThatPutsAThingElsewhereIsComparedAndComesWithTheHostsWorld(string flag, string hosts, string mine)
+    {
+        string host = World(flag, hosts), own = mine.Length > 0 ? World(flag, mine) : World(flag);
+        StringAssert.Contains("(" + hosts + ")", SameWorld.Differs(host, own) ?? "nothing differs");
+        var like = SameWorld.Told(SameWorld.Refusal(host, own)).hosts;
+        Assert.AreEqual(host, SameWorld.Of(AllNew.Given(SameWorld.StartedLike(new[] { "Boat.exe", flag, mine }, like, "BCD678", false).Prepend("Boat.exe").ToArray())));
+    }
+
     [TestCase(new[] { "-all-new" }, "-all-new")]
     [TestCase(new[] { "-all-new", "-not", "talk", "animals-ashore" }, "-all-new -not talk animals-ashore")]
     [TestCase(new[] { "-all-new", "-not", "village-weather" }, "-all-new -not village-weather")]
@@ -109,6 +124,45 @@ public class SameWorldTests
         foreach (var hosts in new[] { every, Game("-all-new"), Game(), Game("-all-new", "-not", "people", "talk", "raft-made", "ship-made") })
             foreach (var mine in new[] { every, Game("-all-new"), Game() })
                 Assert.LessOrEqual(SameWorld.Refusal(SameWorld.Started(hosts, true), SameWorld.Of(mine))?.Length ?? 0, SameWorld.MostSaid);
+    }
+
+    static string[] StartFile(string file)
+    {
+        var at = new System.IO.DirectoryInfo(TestContext.CurrentContext.TestDirectory);
+        while (!System.IO.Directory.Exists(System.IO.Path.Combine(at.FullName, "unity", "Assets"))) at = at.Parent;
+        string start = System.IO.File.ReadAllLines(System.IO.Path.Combine(at.FullName, "docs/work/reviews/second-play-build/folder", file)).Single(l => l.StartsWith("start "));
+        return AllNew.Started(CitySwitches.Given(start.Split('"')[4].Split(' ', System.StringSplitOptions.RemoveEmptyEntries).TakeWhile(w => w != "-save-folder").Prepend("Boat.exe").ToArray()), true);
+    }
+
+    static readonly string[] StartFiles = { "1 The whole game.cmd", "2 The castle town.cmd", "3 The castle island.cmd", "4 The Valley Island river.cmd", "5 The city above the clouds.cmd", "6 The city in the cave.cmd", "7 The city under the sea.cmd", "8 The rocks at sea.cmd" };
+
+    [Test]
+    public void WhoeverStartedAnotherFileOfTheFolderOrTheGameItselfIsHandedTheHostsWorldAndMayStartAgainInIt()
+    {
+        var games = StartFiles.ToDictionary(f => f, StartFile);
+        games["Boat.exe alone"] = AllNew.Started(new[] { "Boat.exe" }, true);
+        games["the game of before"] = AllNew.Started(new[] { "Boat.exe", AllNew.Nothing }, true);
+        foreach (var (host, hosts) in games)
+            foreach (var (friend, mine) in games)
+            {
+                string started = SameWorld.Started(hosts, true), refused = SameWorld.Refusal(started, SameWorld.Of(mine));
+                if (SameWorld.Of(hosts) == SameWorld.Of(mine)) continue;
+                Assert.IsNotNull(refused, $"{friend} is let in by {host}");
+                var (said, like) = SameWorld.Told(refused);
+                Assert.IsNotNull(like, $"{friend} joining {host} has no way to start the same");
+                StringAssert.Contains(SameWorld.StartAgain, said);
+                Assert.LessOrEqual(System.Text.Encoding.Unicode.GetByteCount(refused), 1296);
+                var again = AllNew.Started(CitySwitches.Given(new[] { "Boat.exe" }.Concat(SameWorld.StartedLike(mine, like, "BCD678", false)).ToArray()), true);
+                Assert.AreEqual(SameWorld.Of(hosts), SameWorld.Of(again), $"{friend} started again as {host}");
+            }
+    }
+
+    [Test]
+    public void FilesOfOneFolderThatHaveAnotherCityAreAnotherWorld()
+    {
+        foreach (string one in StartFiles.Skip(4).Take(3))
+            foreach (string other in StartFiles.Skip(4).Take(3).Where(o => o != one))
+                Assert.IsNotNull(SameWorld.Differs(SameWorld.Of(StartFile(one)), SameWorld.Of(StartFile(other))), $"{one} and {other}");
     }
 
     [Test]

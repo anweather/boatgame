@@ -48,7 +48,7 @@ public class NetKnockTest : NetRun
         {
             if (ashore)
             {
-                if (Village.Instance == null || Islands.Instance == null) return;
+                if (Village.Instance == null || GroundHere.Now == null) return;
                 stood = true;
                 Strand(s, host);
             }
@@ -169,7 +169,7 @@ public class NetKnockTest : NetRun
         Debug.Log(string.Format(CultureInfo.InvariantCulture, "NET KNOCK {0} stands ashore at ({1:0.0},{2:0.0},{3:0.0}), the ground {4:0.00} m over the sea, aboard nothing", host ? "the host" : "the joiner", at.x, at.y, at.z, GroundAt(at)));
     }
 
-    static float GroundAt(Vector3 p) => Islands.Instance != null ? Islands.Instance.HeightAt(new Vector2(p.x, p.z)) : -100f;
+    static float GroundAt(Vector3 p) => GroundHere.HeightAt(p);
 
     static void Lay(Boat raft)
     {

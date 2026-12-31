@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The crickets of a warm night (-ears), many and none for long: one in most ten metres of ground, each at its own place and its own pitch (3.6 to 5.6 kHz, the warmer the night the higher), singing for four to twenty seconds and then still for longer, so no pitch goes on; the loudest eight that sing now are heard, no two at one pitch, and one stops as somebody walks up to it. Plain sums on the clock and the seed, the same on every machine.
-public sealed class NightSingers
+public sealed class NightSingers : IRemembersTime
 {
     public const string Clip = "crickets", One = "one cricket";
     public const int Most = 8, Round = 3;
@@ -12,6 +12,10 @@ public sealed class NightSingers
     readonly List<LivedBed> found = new();
     Vector3 was;
     double movedAt = double.NegativeInfinity, last;
+
+    public NightSingers() => WentBack.Tells(this);
+
+    public void ClockWentBack(double was, double now) => (movedAt, last) = (double.NegativeInfinity, now);
 
     static float U(int seed, int cell, int k, int salt) => Seeded.Unit(seed, cell, k, 23100 + salt);
 

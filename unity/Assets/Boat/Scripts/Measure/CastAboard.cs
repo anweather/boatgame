@@ -83,7 +83,7 @@ public class CastAboard : MonoBehaviour
         s.TestMove(Vector2.zero);
         s.TestHands(false, false);
         yield return GameClock.WaitReal(SettleSeconds);
-        FramePhases.Install();
+        FramePhases.Now.Install();
         var dock = Village.Instance != null ? Village.Instance.DockHead : Vector3.zero;
         var away = boat.transform.position - dock;
         away.y = 0f;
@@ -164,10 +164,10 @@ public class CastAboard : MonoBehaviour
             }
             if (t > GiveUpAfter) break;
             bool got = FrameTimingManager.GetLatestTimings(1, timing) > 0;
-            float frameMs = (float)FramePhases.Ms;
+            float frameMs = (float)FramePhases.Now.Ms;
             int f = GameClock.Frame - 1;
             events.TryGetValue(f, out var ev);
-            rows.AppendLine(string.Format(Inv, "{0},{1},{2:0.000},{3:0.00},{4:0.00},{5:0.00},{6:0.00},{7},{8:0.0},{9:0.00},{10:0.0},{11},{12}", round, f, t, frameMs, got ? timing[0].cpuMainThreadFrameTime : -1.0, got ? timing[0].cpuRenderThreadFrameTime : -1.0, got ? timing[0].gpuFrameTime : -1.0, gcThis, allocThis / 1024.0, LookDown(), AimMetres(charm), ev ?? "", FramePhases.Said.Replace(',', ' ')));
+            rows.AppendLine(string.Format(Inv, "{0},{1},{2:0.000},{3:0.00},{4:0.00},{5:0.00},{6:0.00},{7},{8:0.0},{9:0.00},{10:0.0},{11},{12}", round, f, t, frameMs, got ? timing[0].cpuMainThreadFrameTime : -1.0, got ? timing[0].cpuRenderThreadFrameTime : -1.0, got ? timing[0].gpuFrameTime : -1.0, gcThis, allocThis / 1024.0, LookDown(), AimMetres(charm), ev ?? "", FramePhases.Now.Said.Replace(',', ' ')));
             if (frameMs > 0f)
             {
                 ms.Add(frameMs);
@@ -175,7 +175,7 @@ public class CastAboard : MonoBehaviour
                 if (frameMs > worst)
                 {
                     worst = frameMs;
-                    worstSaid = string.Format(Inv, "frame {0} at {1:0.00} s{2} {3}", f, t, ev != null ? " (" + ev + ")" : "", FramePhases.Said);
+                    worstSaid = string.Format(Inv, "frame {0} at {1:0.00} s{2} {3}", f, t, ev != null ? " (" + ev + ")" : "", FramePhases.Now.Said);
                 }
             }
             int cNow = System.GC.CollectionCount(0);

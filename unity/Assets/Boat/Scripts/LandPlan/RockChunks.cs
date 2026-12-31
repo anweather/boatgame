@@ -68,13 +68,17 @@ public sealed class CliffChunks : RockChunks
 {
     public static readonly float[] DrawnWithin = { float.MaxValue, 420f, 130f, 34f };
     public static readonly float[] DrawnTill = { float.MaxValue, 470f, 155f, 44f };
+    public static readonly float[] WornWithin = { float.MaxValue, 240f, 64f, 24f };
+    public static readonly float[] WornTill = { float.MaxValue, 275f, 77f, 31f };
     public const float ColumnsFinest = 24f, ColumnsTill = 31f;
 
     readonly bool columns;
+    public readonly bool worn;
 
     public CliffChunks(BrokenCliffs of)
     {
         columns = of.Columned;
+        worn = of.shut;
         LowWork.For(0, CliffKey.Levels, level =>
         {
             var keys = new List<CliffKey>();
@@ -92,7 +96,7 @@ public sealed class CliffChunks : RockChunks
 
     public override float Away(CliffKey key, Vector3 eye) => key.Away(eye);
 
-    public override float Within(CliffKey key) => columns && key.level == CliffKey.Finest ? ColumnsFinest : DrawnWithin[key.level];
+    public override float Within(CliffKey key) => columns && key.level == CliffKey.Finest ? ColumnsFinest : (worn ? WornWithin : DrawnWithin)[key.level];
 
-    public override float Till(CliffKey key) => columns && key.level == CliffKey.Finest ? ColumnsTill : DrawnTill[key.level];
+    public override float Till(CliffKey key) => columns && key.level == CliffKey.Finest ? ColumnsTill : (worn ? WornTill : DrawnTill)[key.level];
 }

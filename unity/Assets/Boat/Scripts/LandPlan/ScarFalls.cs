@@ -160,3 +160,17 @@ public static class ScarFalls
 
     public static float Stirred(float rain, float wind) => Mathf.Clamp01(Mathf.Max(rain, (wind - 8f) / 12f));
 }
+
+public sealed class LainBlock
+{
+    double fell = double.NaN;
+
+    public bool Lies { get; private set; }
+
+    public bool Moves(in ScarFall fall, bool lies)
+    {
+        if (lies == Lies && (!lies || fell == fall.at)) return false;
+        (Lies, fell) = (lies, fall.at);
+        return true;
+    }
+}

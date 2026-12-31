@@ -51,4 +51,15 @@ public class PadPilotTests
         Assert.IsTrue(way.Done);
         for (int k = 0; k < nearest.Length - 1; k++) Assert.Less(nearest[k], 25f, $"point {k}");
     }
+
+    [Test]
+    public void WhatIsLedFarFromHomeComesToItsVeryEnd()
+    {
+        for (int k = 0; k < 200; k++)
+        {
+            Vector2 from = new(812.37f + k * 7.31f, -431.9f + k * 3.7f), to = new(-41822.63f + k * 211.17f, 18230.41f - k * 97.9f);
+            Assert.IsTrue(PadWay.Led(from, to, 5f, 1e5) == to, $"led from {from} to {to} it never comes there");
+            Assert.AreEqual(5f * 100f, (PadWay.Led(from, to, 5f, 100.0) - from).magnitude, 0.1f);
+        }
+    }
 }

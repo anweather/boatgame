@@ -349,6 +349,7 @@ Shader "Boat/Sea"
             #include "SeaFromHigh.hlsl"
             #include "SeaBlue.hlsl"
             #include "SeaStorm.hlsl"
+            #include "SeaStream.hlsl"
 
             float Bubbles(float2 at, float2 dx, float2 dy, float bigger)
             {
@@ -648,6 +649,10 @@ Shader "Boat/Sea"
                 #ifdef SEA_MET
                 [branch] if (!hidden) color = SeaOverFloor(color, _SeaLevel - bedHere.x, input.surf.z, absorbed, blueLight);
                 [branch] if (muddied > 0.0) color = lerp(color, muddy, muddied);
+                float2 streamPixel = fwidth(p.xz);
+                StreamSea stream = (StreamSea)0;
+                [branch] if (_SeaStreamRun.w > 0.0) stream = StreamSeaAt(p.xz, streamPixel, input.surf.z);
+                color = StreamWater(color, stream);
                 #endif
 
                 float faceSteep = length(input.normalWS.xz);
@@ -730,6 +735,7 @@ Shader "Boat/Sea"
                     sunward) * (1.0 - 0.4 * max(squall, ruffle)), blue);
                 #ifdef SEA_MET
                 [branch] if (_SeaFans[0].z > 0.0) mirrorShare *= FanDulls(fan);
+                mirrorShare *= 1.0 - StreamMirrors * stream.share;
                 #endif
                 [branch] if (blue > 0.0) color *= lerp(1.0, BlueUnderDark(sky, SampleSH(half3(0, 1, 0))), blueOpen);
                 [branch] if (blue > 0.0) sky = lerp(sky, BlueByNight(BlueSky(sky, blueLight, light.direction.y, sunward), p - _WorldSpaceCameraPos), blue * (1.0 - stormMet));
@@ -973,6 +979,8 @@ Shader "Boat/Sea"
                     float whiter = smoothstep(0.5, 0.8, saturate(a0.z * b1.z * 2.6 + (b0.z - 0.5) * 0.6));
                     foam = max(foam, warned * whiter * (1.0 - far * 0.4));
                 }
+                foam = max(foam, stream.foam * (1.0 - stream.weed));
+                color = lerp(color, StreamWeedLit * (SampleSH(half3(0, 1, 0)) * sqrt(shade) + sun * 0.5 + flash), stream.weed);
                 #endif
                 [branch] if (foam > 0.0)
                 {

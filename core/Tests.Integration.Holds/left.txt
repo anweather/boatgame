@@ -1,0 +1,20 @@
+# What still holds a player, the worst first (briefs 601 and 619): the place, how many places on it hold, the largest in square metres, and its shores more than 40 m from a way out of the water. A row may only shrink or go.
+# place many largest shores
+1/castle 1 12.0 0
+6/chalk 1 4.6 0
+6/caps 3 3.6 0
+4/cone 2 3.4 0
+1/cone 1 2.4 0
+4/chalk 1 2.3 0
+6/hulks 1 2.3 6
+5/cone 3 1.4 0
+1/chalk 1 0.9 0
+1/hulks 3 0.8 4
+1/536018800 2 0.6 0
+3/caps 1 0.5 0
+3/cone 1 0.6 0
+5/hulks 2 0.6 6
+1/cliff 1 0.4 0
+2/home 1 0.3 0
+1/sea-rocks 0 0.0 3
+2/hulks 1 0.4 5

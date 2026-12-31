@@ -11,7 +11,7 @@ public struct HeardThing
 
 public static class HeardHere
 {
-    public const string Tread = "Ground: under a tread", Pool = "Pool: shivers", Ferns = "Ferns: brushed", SealBreath = "Seal: breathes", SealMoan = "Seal: moans", Canoe = "Canoe: knocks", CaskBumps = "Cask: against the side", CaskRolls = "Cask: rolls over", Mast = "Mast: groans";
+    public const string Tread = "Ground: under a tread", Pool = "Pool: shivers", Ferns = "Ferns: brushed", SealBreath = "Seal: breathes", SealMoan = "Seal: moans", SeaLionBark = "Sea lion: barks", Canoe = "Canoe: knocks", CaskBumps = "Cask: against the side", CaskRolls = "Cask: rolls over", Mast = "Mast: groans", RockSurf = "Rock: the swell breaks on it", RockBird = "Rock: a bird calls", FisherCalls = "Fisher: answers a hail";
     public const string RoofLifts = "Roof: lifts", RoofTears = "Roof: tears", HouseFalls = "House: goes down", Drips = "Morning: drips", Settles = "Morning: a timber settles", Plank = "Plank: under a foot", Shallows = "Feet: in the shallows", Asleep = "Asleep: a breath", Cable = "Ship: at her cable", Mallet = "Mallet: on a post", OneCoin = "Palm: a coin", FewCoins = "Palm: coins", Frog = "Frog: calls";
     public const float SoundSpeed = 343f, RockSpeed = 1800f;
     public const int Usual = 5, AFew = 4;
@@ -40,10 +40,14 @@ public static class HeardHere
         new(Ferns, "Beast", 0.5f, 5f, 60f, 8),
         new(SealBreath, "Ashore", 0.62f, 9f, 90f, 3),
         new(SealMoan, "Ashore", 0.62f, 22f, 420f, 4),
+        new(SeaLionBark, "Ashore", 0.85f, 24f, 560f, 5),
         new(Canoe, "Afloat", 0.72f, 13f, 230f, 6),
         new(CaskBumps, "Afloat", 0.55f, 4f, 45f, 6),
         new(CaskRolls, "Afloat", 0.34f, 3f, 40f, 3),
         new(Mast, "Afloat", 0.75f, 16f, 420f, 6),
+        new(RockSurf, "Afloat", 1f, 40f, 900f, 6),
+        new(RockBird, "Afloat", 0.8f, 34f, 640f, 5),
+        new(FisherCalls, "Afloat", 0.85f, 24f, 420f, 7),
         new(RoofLifts, "Ruin", 1f, 125f, 520f, 9),
         new(RoofTears, "Ruin", 1f, 50f, 640f, 9),
         new(HouseFalls, "Ruin", 1f, 60f, 760f, 9),
@@ -99,4 +103,10 @@ public static class HeardHere
         }
         heard.Clear();
     }
+}
+
+public sealed class SeaLionTold
+{
+    public System.Action<string> told;
+    public System.Func<int, float> loud;
 }

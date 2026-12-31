@@ -451,4 +451,41 @@ public class RopePlayedTests
         k.Step(Dt, 0, Noon, new List<RopeOne> { new() { who = alone, back = 1.4f, yaw = Mathf.PI } });
         Assert.LessOrEqual(k.round.holders.Count, 1);
     }
+
+    [Test]
+    public void TheGutterHangsItsThreeDaysAndAThreadIsKnownAgainAfterTheGameWasClosed()
+    {
+        var k = new RopeKeeping(4) { hungOn = 4 };
+        k.threads.UnionWith(new[] { 0, 1 });
+        k.Knows(0, "host");
+        k.Knows(1, "player 77");
+        k.Knows(2, "player 12");
+        string saved = k.Saved();
+        var crew = new List<RopeOne>();
+        var again = new RopeKeeping(9);
+        again.Opens(saved, 5);
+        Assert.IsTrue(again.Hung && again.round.stage == RopeStage.Done);
+        again.Knows(0, "host");
+        again.Knows(6, "player 77");
+        again.Knows(3, "player 12");
+        CollectionAssert.AreEquivalent(new[] { 0, 6 }, again.threads, "a friend comes back under another number");
+        Assert.AreEqual(saved, again.Saved());
+        again.Step(Dt, 6, Noon, crew);
+        Assert.IsTrue(again.Hung);
+        again.Step(Dt, 4 + RopeKeeping.Runs, Noon, crew);
+        Assert.IsFalse(again.Hung);
+        var late = new RopeKeeping(0);
+        late.Opens(saved, 20);
+        Assert.IsFalse(late.Hung, "days went by");
+        late.Knows(1, "player 77");
+        CollectionAssert.AreEquivalent(new[] { 1 }, late.threads, "the thread stays");
+        late.Opens("", 20);
+        late.Knows(1, "player 77");
+        Assert.IsEmpty(late.threads, "an older save has none");
+        Assert.IsEmpty(late.Saved());
+        var goes = new RopeKeeping(20);
+        goes.GoesOnFrom(again);
+        goes.Knows(8, "player 77");
+        CollectionAssert.Contains(goes.threads, 8);
+    }
 }

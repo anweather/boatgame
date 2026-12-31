@@ -31,6 +31,7 @@ public sealed class CliffsLater
 
     void All()
     {
+        (rock as ILooksAgain)?.LookAgain();
         LowWork.For(0, keys.Count, Make);
         Afterwards?.Invoke();
         Afterwards = null;

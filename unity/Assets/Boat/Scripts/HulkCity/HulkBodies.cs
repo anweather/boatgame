@@ -21,7 +21,7 @@ public static class HulkBodies
 
     public static ShipsMade Of(HulkCity city, CityPlan plan)
     {
-        var made = new ShipsMade { met = HulkLandingGround.Met, glows = RigShapes.Lamp };
+        var made = new ShipsMade { met = HulkLandingGround.Met, stepped = HulkSteps.Lay, glows = RigShapes.Lamp };
         var plots = new Dictionary<string, CityPlot>();
         if (plan != null)
             foreach (var p in plan.plots)

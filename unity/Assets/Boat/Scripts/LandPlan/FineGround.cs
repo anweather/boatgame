@@ -94,6 +94,19 @@ public sealed class FineGround
         return g;
     }
 
+    public static System.Func<int, Color> AskedOnce(System.Func<int, Color> of)
+    {
+        var known = new Dictionary<int, Color>();
+        return k =>
+        {
+            lock (known)
+                if (known.TryGetValue(k, out var had)) return had;
+            var colour = of(k);
+            lock (known) known[k] = colour;
+            return colour;
+        };
+    }
+
     sealed class Sown
     {
         public readonly List<(int cell, int a, int b, (int, int, int, int) posts)> at = new();

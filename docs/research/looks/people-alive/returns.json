@@ -1,0 +1,19 @@
+{
+ "brief": 566,
+ "branch": "feature/people-alive",
+ "ready": true,
+ "page": null,
+ "look": ["town-peak-hanging.jpg", "alive-salt.jpg", "street-chalk.jpg"],
+ "wrong": [
+  "nothing was opened or timed in Unity",
+  "a whole view has up to 2.6 times today's triangles, nearly all within 13 m; at 30 m nobody costs more",
+  "a cloak appears from one frame to the next, and is stiff",
+  "shelter is going home: nobody waits under an awning, some still sit in the rain, and a short shower sends nobody in",
+  "in the kept towns a worker's hands may move over nothing"
+ ],
+ "next": [
+  "the PC times one market with and without -city-clothes, by day and in rain, and looks at -town peak-hanging",
+  "waiting under awnings, and a cloak that is put on"
+ ],
+ "ask": null
+}

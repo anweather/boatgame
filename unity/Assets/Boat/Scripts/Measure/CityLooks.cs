@@ -58,7 +58,7 @@ public static class CityLooks
         return c.Underfoot != null && c.Underfoot.On(at, out float boards) ? Mathf.Max(ground, boards) : ground;
     }
 
-    static List<(string name, Vector3 eye, Vector3 at)> Eyes(CityScene c)
+    public static List<(string name, Vector3 eye, Vector3 at)> Eyes(CityScene c)
     {
         var p = c.Plan;
         float sea = SeaInScene.Handed.Level;

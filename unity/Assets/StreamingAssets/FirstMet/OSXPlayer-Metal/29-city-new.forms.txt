@@ -1,0 +1,2 @@
+# 29-city-new: what the game has besides with the new switches on (forms.mjs)
+Boat/Paving | FORWARDLIT | LOW_HAZE _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _PAVING_COURSED _PAVING_DEEP _SCREEN_SPACE_OCCLUSION | kept

@@ -1,0 +1,21 @@
+{
+ "brief": 579,
+ "branch": "look/clouds-in-motion",
+ "ready": true,
+ "page": null,
+ "look": ["docs/research/looks/clouds-in-motion/every-kind.jpg", "docs/research/looks/clouds-in-motion/thin-cloud.jpg", "docs/research/looks/clouds-in-motion/square-steps.jpg"],
+ "wrong": [
+  "no milliseconds measured: about 3 % more sums for the whole sky with -clouds-at-once, and whether that is under 0.1 ms only the PC can say",
+  "nothing seen in the running game",
+  "low cloud toward the sunset is paler than in the photographs",
+  "for some 60 ms after a turn the mended edges against a low sun are a little rough",
+  "-clouds-at-once is not tried close to a storm, with lightning or with the light clouds",
+  "the shower's rim is still too sharp (red before)"
+ ],
+ "next": [
+  "the PC: the three places and the milliseconds, with and without -clouds-at-once; if yes, make it the only way and take the switch out",
+  "the user judges the five kinds and the clear evening on every-kind.jpg",
+  "flat solid bars of cloud low at sunset, which none of the five kinds is"
+ ],
+ "ask": "Are these five high clouds the ones you want in the sky, each by its weather?"
+}

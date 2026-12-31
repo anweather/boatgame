@@ -105,6 +105,7 @@ public static class IslandsKept
             o.Append("/kept ").Append(Said(land.radius));
             foreach (var m in land.middles) o.Append(' ').Append(Said(m.x)).Append(',').Append(Said(m.y));
         }
+        if (order != null && CityFloors.On) o.Append("/").Append(CityFloors.Flag);
         if (order != null && LandFirst.Takes(order.theme)) o.Append("/land first ").Append(LandFirst.By.PrintOf(order.theme));
         return $"w{worldSeed}-k{key}-{grant}-{order?.theme?.id ?? "none"}-{Short(o.ToString())}";
     }
@@ -121,6 +122,12 @@ public static class IslandsKept
     public static string PathOf(string at, string print, string name) => at == null ? null : Path.Combine(at, print, name + Extension);
 
     public static (IslandShape shape, IslandSites sites) Settled(int worldSeed, int key, IslandRecipe recipe, SiteGrant grant, CityOrder order) => SettledIn(Folder, Fingerprint, worldSeed, key, recipe, grant, order, out _);
+
+    public static bool Has(int worldSeed, int key, IslandRecipe recipe, SiteGrant grant, CityOrder order, KeptLand land)
+    {
+        string name = KeyOf(worldSeed, key, recipe, grant, order, land);
+        return File.Exists(PathOf(Folder, Fingerprint, name)) || File.Exists(PathOf(Shipped, Fingerprint, name));
+    }
 
     public static (IslandShape shape, IslandSites sites) SettledIn(string at, string print, int worldSeed, int key, IslandRecipe recipe, SiteGrant grant, CityOrder order, out bool wasKept, KeptLand land = null)
     {

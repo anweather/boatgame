@@ -3,7 +3,7 @@ public static class CirrusCombed
 {
     public const string Flag = "-cirrus-combed";
 
-    public static bool On = Strength(CommandLine.Given) > 0f;
+    public static readonly bool On = Strength(CommandLine.Given) > 0f;
 
     public static float Strength(string[] args) => AllLooks.Strength(args, Flag, most: 1f);
 }

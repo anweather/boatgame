@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 
 // The city's doors and furnished rooms in play (C64; the owner: "doors on the houses that opens if you interact and it's unlocked ... interior furniture"): once the city is laid and its people made, CityIndoors is made on a worker (each building's leaves settled, gathered by doorway and matched to its door in the people's town; each walled room furnished for its household), and its meshes with it; then, a few a frame, each leaf is hung as a body of its own on its hinge (its mesh, its latch cord and the doorway's bar, a box collider while it stands in its doorway and as it swings, no rigid body so the feet's wall check meets it), and each room's furnishing drawn a piece at a time with a box collider for each piece that stops a walker. Each leaf swings to where its doorway's state says (CityIndoors.Open: open to its opens, else shut), StepEvery of the game clock, at Swings degrees a second, and stops short of any player's body in its way (BodyRoom), so it pushes nobody through; the cord hangs out while it is shut and unlocked, the bar lies across a doorway locked with nobody in. No new button (D7): looked at within reach with both hands empty it shows the aim ring, and a hand closed on it reaches to it (Sailor.Touch, C66) and, once there (PushAfter, as Sailor.TouchIn), pushes it: an unlocked leaf swings open or shut, a locked one pushed from the street moves a finger's width and rattles; each with its stuff's sound. The host decides (Shared.Doors): a crew member's push is asked of it (Door) and every other machine is told (DoorSwung). A room's pieces (each its own mesh, in the indoor shade of its distance from the nearest doorway, KitMesh.IndoorLook) are drawn only when the view is inside the building, or, within RoomReach, sees the piece through one of its doorways whose leaf stands open (OpenEnough) or that has none: the line from the eye to the piece's middle or top passes through the doorway's opening (SeenThrough), so what the doorway's edges hide is not drawn and a shut door shows nothing inside (the owner, on C64); leaves within LeafReach; after dark (its city's night, CityNight.LampsLit, C111) an oil lamp burns by each door that is still unlocked, its light within LampLightWithin; the places at each piece go to the town's ground (TownGround.uses). Every SaysEvery of world time it logs its doorways' states and a hash of them (CITY DOORS), for two machines to compare.
-public class CityIndoorsShown : MonoBehaviour, ISharedDoors
+public class CityIndoorsShown : MonoBehaviour, ISharedDoors, IRemembersTime
 {
     public const float DoorwayBy = 0.6f, OpenEnough = 25f, LampBeside = 0.45f, LampOut = 0.35f, LampLightWithin = 30f, LeafReach = 70f, Swings = 140f, StepEvery = 0.2f, ReachOver = 0.6f, BodyRoom = 0.34f, TouchFor = 1.1f, PushAfter = 0.25f, RattleFor = 0.35f, Rattle = 1.5f, SaysEvery = 10f, StatesNear = 60f;
     public const int MadeAFrame = 12;
@@ -104,6 +104,7 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
         }
         var shapes = making.Result;
         Indoors = shapes.indoors;
+        if (face != null) Indoors.sky = () => face.SkyNow;
         float worked = (GameClock.Time - began) * 1000f;
         root = new GameObject("Doors and furnished rooms").transform;
         root.SetParent(city.transform, false);
@@ -133,8 +134,13 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors
         TakeKept();
         Ready = true;
         CityWindowsShown.Begin(this, city);
-        nextSay = System.Math.Ceiling(GameClock.World / SaysEvery) * SaysEvery;
+        SaysFrom(GameClock.World);
+        WentBack.Tells(this);
     }
+
+    void SaysFrom(double now) => nextSay = System.Math.Ceiling(now / SaysEvery) * SaysEvery;
+
+    public void ClockWentBack(double was, double now) => SaysFrom(now);
 
     Transform Building(int kit, string name)
     {

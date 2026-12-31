@@ -139,6 +139,7 @@ public sealed partial class VillageBeasts
     }
 
     const float Brushes = 0.2f;
+    const int CutOff = 6;
 
     bool Shut(Vector2 from, Vector2 to)
     {
@@ -154,8 +155,16 @@ public sealed partial class VillageBeasts
         var last = from;
         foreach (var p in path)
         {
-            if (!Shut(Flat(last), Flat(p)) || big.Way(Flat(last), Flat(p)) is not { } way) round.Add(p);
-            else round.AddRange(BeastDay.Laid(big, way));
+            bool shut = Shut(Flat(last), Flat(p));
+            var way = shut ? big.Way(Flat(last), Flat(p)) : null;
+            int kept = round.Count;
+            while (shut && way == null && kept > 1 && round.Count - kept < CutOff) way = big.Way(Flat(round[--kept - 1]), Flat(p));
+            if (way == null) round.Add(p);
+            else
+            {
+                round.RemoveRange(kept, round.Count - kept);
+                round.AddRange(BeastDay.Laid(big, way));
+            }
             last = p;
         }
         return round;
@@ -346,6 +355,7 @@ public sealed partial class VillageBeasts
 
     void Hens(Yard yard, int many, string whose, int child)
     {
+        henYards.Add((yard, hens.Count, many));
         for (int k = 0; k < many; k++)
         {
             int perch = k;
@@ -745,7 +755,7 @@ public sealed partial class VillageBeasts
     void Goats(Vector2 by)
     {
         const string whose = "Neth and Zer, the old couple";
-        Vector2 green = At(18.5f, -18f), bench = At(HomeVillageWorks.OldBench.x, HomeVillageWorks.OldBench.y), by_ = big.Nearest(bench + (At(5f, -24f) - bench).normalized * 0.9f, 1.4f);
+        Vector2 green = At(18.5f, -18f), bench = At(HomeLived.Bench(plan).x, HomeLived.Bench(plan).y), by_ = big.Nearest(bench + (At(5f, -24f) - bench).normalized * 0.9f, 1.4f);
         float most = float.MinValue;
         for (int k = 0; k < 300; k++)
         {
@@ -784,6 +794,7 @@ public sealed partial class VillageBeasts
             b.size = leans ? 0.92f : 1f;
             goats.Add(b);
             var d = b.day;
+            d.hops = GoatHops;
             d.Until(Clock(5.7f + 0.3f * g), BeastDoes.Lie, Level(night, d.Facing), "on her rope");
             var shaded = Shaded(stake, spots, bench);
             float climbs = leans ? float.NaN : OffTheBench(bench);
@@ -824,6 +835,7 @@ public sealed partial class VillageBeasts
         }
     }
 
+    public const float GoatHops = 0.95f;
     const float NoonFrom = 11.2f, NoonTo = 13.6f, BenchUp = 0.46f;
 
     float Level(Vector2 p, float faces)

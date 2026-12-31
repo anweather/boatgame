@@ -1,0 +1,31 @@
+{
+  "brief": 541,
+  "branch": "feature/1824-the-castle-town",
+  "ready": true,
+  "page": {
+    "name": "castle-town",
+    "slug": "0bae7900-27ac-411d-92d4-bc1f403ad652",
+    "url": "https://claude.ai/artifact/2SfXFVedxw9pG2CzCurmCV",
+    "version": "1798599478-283a",
+    "make": "node tools/castle-town/make.mjs",
+    "says": "Walk in the castle town among its people, by day, evening and night: from the quay to the castle's rooms, its library and its roof."
+  },
+  "look": [
+    "docs/research/looks/the-castle-town/07-the-high-street.jpg",
+    "docs/research/looks/the-castle-town/02-from-the-bay.jpg",
+    "docs/research/looks/the-castle-town/14-in-the-great-hall.jpg"
+  ],
+  "wrong": [
+    "The last pieces are not seen in Unity: the walls' new stone, the limes, the parapet, the shopkeepers, lamps lit by day, straight field edges; nor what 988 people cost there, where 734 were measured",
+    "One long frame of 70 to 166 ms in every view of the game, its cause not found",
+    "The far trees that keep their crowns, the bay's water and the floor of the wood are the page's only; the game has its own",
+    "Horses, cows, pigs and cats stand still",
+    "Nine people have no way home; the castle's people sleep in its towers"
+  ],
+  "next": [
+    "The PC's builder looks at the last pieces and times the market and the High Street",
+    "The page's far trees offered to the game's own forests: the crown kept for two triangles a tree",
+    "Horses that walk and are led; butts a thrown spear sticks in"
+  ],
+  "ask": null
+}

@@ -14,7 +14,7 @@ public sealed class SpokenAsk
     public string By(CityVoice v)
     {
         string f = v.by.TryGetValue(byKey, out var w) ? w : byKey;
-        return f.Replace("{n}", TalkWords.Number(days));
+        return days == 1 && f.StartsWith("within {n} ") ? $"within a {f.Substring("within {n} ".Length).TrimEnd('s')}" : f.Replace("{n}", TalkWords.Number(days));
     }
 
     public static SpokenAsk Of(Ask ask, TalkTown town, double now, TalkSettings s)
@@ -55,7 +55,7 @@ public sealed class SpokenAsk
             case "ferry":
                 return $"me taken across to {To(s1) ?? "the next island"}";
             case "find":
-                return $"where the birds go at dusk found, out past {Where(town, s0.where, a)}";
+                return "where the birds go at dusk found";
             case "chart":
                 return s0.need >= 100 ? $"the shore of {Where(town, s0.where, a)} drawn, every cove" : $"the shore of {Where(town, s0.where, a)} drawn as far as its landing";
             case "catch":

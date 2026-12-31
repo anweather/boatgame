@@ -3,7 +3,7 @@
 ## As a module (R25)
 
 - **Is:** `Boat.Land` (R20): the islands raised, the village, the start, loose things, flax, the loom, timber, the canoe's yard, sandcastles, soft sand. Not the islands' plan (`../LandPlan/`) or the boats (they meet it through `LandFaces`).
-- **Faces:** `LandFaces` (every boat, each wearing `ILandBoat`, and the dock's bell; filled in `Boats/LandFacesFilled.cs`), `LandCrew`. **Faces' rules (R31):** **Lifecycle (R31):** each play session begins with the faces reset (`Reset`, `SubsystemRegistration`) and the game fills them once its assemblies load (`Fill`, `AfterAssembliesLoaded`), before any scene or `BeforeSceneLoad` code; the Editor fills them as it loads (`InitializeOnLoadMethod`); `Filled` says whether they are. A test that fills them with its own resets them after and fills the game's again (`LandFacesFilled.Fill()`); `Play/Tests/FacesLifecycleTests` holds it. **Unfilled:** the boats throw, naming the filler: a land that saw no boats would lose the raft at the start and the bell's raft, not be empty. **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Frame`, `Boat.Leaves`, `Boat.Light`, `Boat.Fire`, `Boat.Climate`, `Materials`, `LandPlan`, `Paths`, `Air`, `Far`, `Sky`, `Sea`, `Look`, `Patches`, `Save`, `Games`, `BoatPlan`, `Kit` and `KitDrawn` (it draws the wreck's pieces and the carried things itself from the kit's parts, `WreckParts`, `CarriedParts`, `PartsDrawn`: R41; before, it asked the boats through 8 members of `ILandBoats`); Input System, Collections, Mathematics (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
+- **Faces:** `LandFaces` (every boat, each wearing `ILandBoat`, and the dock's bell; filled in `Boats/LandFacesFilled.cs`), `LandCrew`; and `LandPlan/GroundHere`, worn by `Islands`: which world, how high, whose island, is it raised. Another module names `Islands` only for the raised islands themselves. **Faces' rules (R31):** **Lifecycle (R31):** each play session begins with the faces reset (`Reset`, `SubsystemRegistration`) and the game fills them once its assemblies load (`Fill`, `AfterAssembliesLoaded`), before any scene or `BeforeSceneLoad` code; the Editor fills them as it loads (`InitializeOnLoadMethod`); `Filled` says whether they are. A test that fills them with its own resets them after and fills the game's again (`LandFacesFilled.Fill()`); `Play/Tests/FacesLifecycleTests` holds it. **Unfilled:** the boats throw, naming the filler: a land that saw no boats would lose the raft at the start and the bell's raft, not be empty. **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Frame`, `Boat.Leaves`, `Boat.Light`, `Boat.Fire`, `Boat.Climate`, `Materials`, `LandPlan`, `Paths`, `Air`, `Far`, `Sky`, `Sea`, `Look`, `Patches`, `Save`, `Games`, `BoatPlan`, `Kit` and `KitDrawn` (it draws the wreck's pieces and the carried things itself from the kit's parts, `WreckParts`, `CarriedParts`, `PartsDrawn`: R41; before, it asked the boats through 8 members of `ILandBoats`); Input System, Collections, Mathematics (its `.asmdef`, held to `tools/work/modules.txt` by the lint).
 - **Home's waterfall made again** (#1709, `-home-fall`): `LandPlan/HomeFallShape` (the water's way, its sheets, rock, pool, streams, stepping stones, spray), drawn by `Raising/WaterfallStepHome` with looks from `Resources/HomeFall`; `GorgeFalls`, `GorgeWater` and `FallsMist` under `_HOME_FALL`, `FallRock`. Tests: `core/Tests.Landplan/HomeFallShapeTests`.
 - **Shaders:** `Shaders/`: `Land.shader`, `CliffRock.shader`, `BrokenRock.hlsl` (#1660: broken rock painted, the islands' and the Evening Door's), `RockMiddle.hlsl` (#1661: its joints and steps from 10 cm to 1 m; left out at low detail by `_ROCK_PLAIN`), `PatchCells.compute`, `SandPatch.compute` and `.hlsl`, `Footprint`, `Flame`, `FireOptions.hlsl`, `Coals`, `Smoke` (the boats, the city and the meteor use them), `FallsWater`, `FallsMist`, `BlownFalls` and `CliffBirds` (#1660). **Tests:** `core/Tests.Land/` (`CanoeBuildTests`, `HaulTests` and `LooseGripsTests` among them, the Editor's too until #1548), its Unity tests in `Tests/`, its own test assembly `Boat.Land.Tests` (R26): `FootprintTests`, `GlassSkipTests`, `IslandEyesTests`, `KitPostTests`, `PathTests`, `PlantShapeTests`, `RockTests`, `SandcastleTests`, `TorchTests`, `WashUpTests`, `FlaxTests`, `SaveTests`, `HomeAheadTests`, `IslandsAfterPlayTests`, `PalmShadowTests`, `QuayPostByPlaceTests`. **Scene part:** `Editor/`: `IslandsPart`, `SandPart`, `BuildingKitPart` (the kit; its looks are the material library's, `MaterialLibraryPart`, M02), `VillagePart`, `CastawayPart`, in `Boat.Parts` by `Editor/Boat.Parts.asmref`.
 - **An island that runs with water after rain** (#1748, `-after-the-rain`, on in `-all-new`): `Raising/RunOffStep` draws it, near and far alike; the rule `LandPlan/RunOff*.cs`, the gullies `MadeIslands/Gullies`, the past rain `Sky/WeatherThen`, the sea's stain `Sea/SeaRunOff` (keyword `SEA_MET`, `LooksCompiled.RunOff`), the ear `Sound/StreamsHigh`. A river is seen in its whole bed; a stream with no bed of its own only as a rill on the sand (`GullyStream.bedless`, `seenFrom`), never among the trees. A forced weather makes none. `docs/design/studies/after-the-rain/`.
@@ -23,9 +23,11 @@
 - **The village behind the eye is not handed over (#1647):** `VillageInPicture` leaves out each merged mesh none of whose 12 m squares (`LandPlan/SquaresBoxed`, plain, `core/Tests.Landplan/SquaresBoxedTests.cs`) is in the picture, once `VillageShade` throws its shadow. A village merged again (the great storm at home) lets its old shade go first, laid or half laid (#1803, `VillageMergedAgainTests`).
 - **The sun's farthest ring of shadow only where something is that far (#1647):** `Menu/ShadeRings` asks `LandShownStep.Within` (`LandPlan/PictureEnds`, plain, `core/Tests.Landplan/PictureEndsTests.cs`: does every look meet the ground before a distance) right before a camera is drawn and lets the pipeline draw three of its four rings, the three at their own places.
 - **A wood's shade is thrown apart from what is seen of it (#1647):** `ForestStand` draws only the trees in the picture, with no shadow, and hands `LandPlan/ShadeSquares` (plain, `core/Tests.Landplan/ShadeSquaresTests.cs`) over for the shade alone, a draw a kind and 24 m square with a box of its own, as `PalmStand` does; one list with the whole island for its box goes whole into each of the sun's four squares of shadow.
-- **Plain parts in the core (R47, part A):** a scene class keeps thin forwarders to plain classes `core/World/World.csproj` compiles,
+- **Said once (#1789):** `StoodPlaces` (what a stand of plants has on the card, for all four stands), `GatheringFire` (a fire that burns as the village's does, elsewhere; `FireHeld` says whose, the nearest one's, has the
+  village fire's place on the ground's light), `VillageSaved` (the mast, the loom and the canoe's yard in a save), `Castaway.HasBegun` and `MaySkip`, `Village.FireLit` and `FlameLook` (answered when there is none).
+- **Plain parts in the core (R47, part A):** a scene class hands its sums to plain classes `core/World/World.csproj` compiles,
   so a sum is changed and tested there (`core/Tests.Land/`): `ShrineShape` and `ShrineShapes` (the shrine's stones, timber, carving and
-  shells, from `Shrine`), `CastawayPlaces` (the castaway start's crossing, storm, valley and glass places, from `Castaway`),
+  shells, from `Shrine`), `CastawayPlaces` (the castaway start's crossing, storm, valley and glass places; asked there, not of `Castaway`),
   `VillagePatchesPlan` (burnt thatch, scorches and charred wall panels, from `VillagePatches`), `GamePostHand` and `GamePostState`
   (a hand's strike, hold and let go, the round's state written and read, from `GamePost`), `WashUpPlan` (adrift, lost and the shores,
   from `WashUp`), `KitRoofs` (the kit's roofs, banded, taken off and put back, from `BuildingKit`), `HeapShared` (from `Sandcastles.cs`),
@@ -198,9 +200,9 @@ The forest island's cliffs (C185): `Raising/CliffsStep` (the model, `-no-cliffs`
 drawn and solid, streamed near the eye; `Shaders/CliffRock.shader`), checked by `node tools/measure/land/cliffs.mjs`
 (`../../../../docs/islands-and-land.md`, "The forest island's cliffs").
 
-The land asks for this machine's player through its own face, `ILandCrew` (`LandCrew.cs`, R16, D22): an `IHere` with
-the deck stood on (a `Component`), whether it can board, what it looks at, its hands, weariness, sinking and what it
-carries; `LandCrew.Mine` is `Crews.Here`. `Sailor` is one; no land file names `Sailor`.
+The land asks for this machine's player through its own face, `ILandCrew` (`LandCrew.cs`, R16, D22): an `IHere` (who stands
+where, their deck, hands and load, and how to put them somewhere: every module asks that by `Crews.Here`) with what only
+the land's own things ask: whether it can board, what it looks at, weariness, sinking, a haul, a shock; `LandCrew.Mine` is `Crews.Here`. `Sailor` is one; no land file names `Sailor`.
 
 The land is an assembly of its own, `Boat.Land` (R20), below the boats. It asks for the boats through its face,
 `LandFaces` (`LandFaces.cs`): `BoatsHere`, every boat as an `ILandBoat` (which `Boat` wears: its design, stowing, laying
@@ -235,7 +237,7 @@ mast, skip point, wash up, lost.
   points do, so a game begun after F8 has no storm overhead (`tools/measure/land/skip.mjs`'s
   last line).
 - The player is held, the picture dark, until the island's ground is there under them, however long that takes (`StartHold`, plain, `core/Tests.Land/StartHoldTests.cs`); then until what is seen from there is
-  raised (`Islands.SeenFrom`) or its far shape stands in for it, which for home is bare land made in a second or two, its woods put on once home stands; after 30 s nothing more is waited for (#1708). Home comes up unseen behind it (`RaisedIsland.comesUnseen`) and takes its place whole; nobody can be there before (`core/Tests.Integration.Islands/HomeIsFarTests`). Meanwhile the cay is made and raised before home (`CayAhead`,
+  raised (`Islands.SeenFrom`) or its far shape stands in for it, which for home is bare land made in a second or two, its woods put on once home stands; after 30 s nothing more is waited for (#1708), but for home's shaders while they are in hand, 5 s at most (`FormsInHand`, #1816). Home comes up unseen behind it (`RaisedIsland.comesUnseen`) and takes its place whole; nobody can be there before (`core/Tests.Integration.Islands/HomeIsFarTests`). Meanwhile the cay is made and raised before home (`CayAhead`,
   `LowWork.First`), a frame does 60 ms of raising and not 2 (`FrameShare.InTheDark`), and what lies out of sight (the ordinary islands' plans and homes, the near isle's village, who knows which shore, how low home's eaves hang) waits
   until home stands (`LowWork.OutOfSight`, `LowWork.InTheDark`): put new work for a far place there. One line at the foot says *The islands are being made.* (another past two minutes, another when the ground cannot be made) over a thin line that grows with
   the work done (`Islands.Work`: the steps made, raised and made solid), never with the clock. A game that opens elsewhere (`StartPlace.Eye`) keeps the 30 s: its ground is not the wreck's.
@@ -267,14 +269,14 @@ times each, the raft within 0.2 m of its floating height at the skip, under
 
 Shift F7 (`SkipToForest`, debug panel "forest island (Shift F7)", B155): aboard the village canoe (launched by
 the skip if the village has not built it yet, `CanoeYard.LaunchNow`; the raft if there is no canoe) in the forest
-island's cove, off its landing (`Castaway.ForestLanding`), facing it. Shift F8 (`SkipToCrossing`, "crossing
-(Shift F8)"): the same, halfway from 60 m off the village's dock (`Castaway.CrossingFrom`) to there, facing the
+island's cove, off its landing (`CastawayPlaces.ForestLanding`), facing it. Shift F8 (`SkipToCrossing`, "crossing
+(Shift F8)"): the same, halfway from 60 m off the village's dock (`CastawayPlaces.CrossingFrom`) to there, facing the
 forest island. Both as the other skip points: the storm and the starting wind gone, the boat laid on the sea.
 The raft may cross (D34, amended 2026-12-23): nothing holds her back since the canoe was shelved and a world begins fair.
 `node tools/measure/boats/crossing.mjs [--film <folder>] [--boat canoe|raft]` (Play mode) sails the crossing both ways in the
 village canoe, paddled and sailed (the player sitting aboard, the crew's stroke as `Boat.row`; out from 160 m off
-the dock, home from 60 m off the landing out along the cove, `Castaway.ForestOff`), or the raft under the woven sail,
-steered by the way round (`Castaway.CrossingWay`, `TallLand.Approach`, B155: the straight line to the cove crosses
+the dock, home from 60 m off the landing out along the cove, `CastawayPlaces.ForestOff`), or the raft under the woven sail,
+steered by the way round (`CastawayPlaces.CrossingWay`, `TallLand.Approach`, B155: the straight line to the cove crosses
 the island on every seed, so the way rounds it 200 m off its widest shore, turning at each mark within 80 m,
 `Probe.SteerBy`, and comes in from the cove's mouth, `TallLand.Mouth`, 250 m out along the cove), each leg from
 a whole mast (T22); its film moves the world's clock on to the first clear hour of the next two days
@@ -495,6 +497,9 @@ loom, woven sail.
 
 ### Loose things (B09)
 
+**With `-between-two` who has a thing is one rule's (`../Between/Shown/CLAUDE.md`, `LooseThingsByRule`):** handed over, thrown, caught. This then keeps only the
+places, and the asks and the shared list below are not used; a save is written and read as below either way.
+
 `LooseThings` (on the Castaway object, ticked by `Castaway.Update`) keeps
 every `Loose`. Each is drawn to a line set by its size (F51: `SmallLevels.LineOf`, 150 m a metre of its longest
 side, 30 to 600 m: a mould 40 to 50 m, a torch 120 m, a rolled sail 240 m, a log or timber 600 m) and dither
@@ -567,6 +572,20 @@ under the hand, else it falls from where the look goes (at most `TossedTo`,
 Shared as `NetWorld`'s `LooseShared` list and the pulls list (RPCs `TakeRpc`,
 `DropRpc`, `LayRpc`, `PutAboardRpc`, `HangRpc`, `PullRpc`). Saved (version 6:
 `SaveGame.loose`, `SaveGame.pulls`; held things as lying where they are).
+
+### Leading marks (#1782, `-leading-marks`, off; compiled, not seen in Unity)
+
+- Two loose things: `LooseKind.MarkPole`, 3.6 m with a red top, and `LooseKind.MarkStone`, white (`LooseThingsMarks`, numbers in
+  `LeadingMarks`). One a hand; the pole is carried upright so that who calls from the sea sees its top. Let go looking at dry ground
+  no steeper than a torch takes, each stands (`LooseState.Stood`, slot -1, `StandRpc`); taken up again as a torch is. Saved and
+  shared as every loose thing; a save with no mark in it leaves home's as they are made.
+- A lidded lamp or a torch let go looking at a standing pole's hook (1.9 m up) hangs there; taking the pole up drops it.
+- Home's old pair (ids 1020, 1021) and one that lies 7 m from its stone (1022, 1023): `LeadingPlace.Behind` the gap in the reef,
+  clear of the village's houses (`LeadingMarks.AtHome`, `Houses`). No line fits, none stands (world 17 of the first 20).
+- The rule for in line is `LandPlan/LeadingLine` (`Apart`, `InLine`, `Steer`, `Carry`, `Pairs`, `Known`); on the chart: `../Chart/CLAUDE.md`.
+- `SmallStandIns` draws them to 1,300 and 900 m, past where the eye makes them out (`LeadingMarks.MadeOut`).
+- Tools: `dotnet run --project core/Islands -c Release -- reef-gaps`, `reef-runs [worlds]`, `home-marks`, `marks-picture <folder> [seed]`;
+  the write-up: `docs/research/marks-to-plant/README.md`.
 
 ### Flax (`Flax`)
 
@@ -1000,3 +1019,7 @@ the game in a crew starts with the same switch. `Land.shader`'s `_WaysWorn` (0 b
   The land takes it a cell at a time from a material (`LAND_UNDERFOOT`, `UnderfootStep`, `Look/UnderfootCells.cs`), but for the bed and the low bare sand (`Look/UnderfootBare.cs`); a new mesh of ground says so by `UnderfootStep.Ground`, a copy of the land's material by `UnderfootStep.Lie`. An island whose dirt stays (`-dirt-stays`, #1819) wears `LAND_LEFT` there instead: the same, and `Shaders/WaterLeft.hlsl`, gravel and mud by the shares in `over.xy` where no way lies.
 - **A river** (#1756, `-river-to-follow`, off): the island stands without it; then `RiverNear` has the workers make it by squares of 48 m, the nearest first (`RiverMade`, `RiverPieces`, `RiverStoneShape`), and lets go what is far behind; `Raising/RiverStep` takes a square up, bakes the middle fineness to stand on, and draws it: the water by
   `Shaders/RiverWater.shader` (`_RIVER_FALL` for a fall's sheet), stones, wood and rock by `Shaders/RiverThings.shader` at three finenesses. The rules are `../LandPlan/Rivers/`. Not yet seen in Unity.
+- **Gravel by the streams** (#1819, `-gravel-streams`, off): the lines are kept with the island (`IslandMaker/LandFirst/StreamRuns`), told by `MadeIslands/MadeGroundStreams`, read by the metre in `LandPlan/GravelFine`, handed over by `UnderfootStep` and `Look/StreamsShown`, drawn by `Look/Shaders/StreamBanks.hlsl` and `Shaders/StreamWater.hlsl` in the cells a stream runs through alone (`GRAVEL_STREAMS`). It moves no height. Each ground has its own stones (`MadeGround.StreamStone`: black on a volcano, pale by the bones). With `-life-first`, with this switch or without, nothing takes root in a bed (`MadeGround.InABed`, `LandPlan/LivingByStreams`). `docs/research/looks/dirt-in-the-game/README.md`, `docs/work/reviews/life-and-gravel/README.md`.
+- **An island's making shared out** (brief 561): `RaisingStep.MakeAll` (`Raising/StepsSharedOut`) runs every step's made half; a step no later one reads (`MadeBeside`, the broken cliffs) is made beside those after it. An island let go is made no
+  further. What a step's `Make` tells anybody outside the island (`RiverHeard.Tell`, `GorgeHeard.Tell`) it must take back in `TakeBack`, asked also for an island dropped before it was raised: told and not taken back it holds the
+  whole island for good. The meshes one stands on are cooked as each step is raised, not after the last.

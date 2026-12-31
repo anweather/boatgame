@@ -3,8 +3,8 @@ using System.Globalization;
 using System.Linq;
 using UnityEngine;
 
-// A town's hands in play (-town-hands beside -town <place>; without it a town is drawn and walked as before): its door leaves and small goods, lifted out of its shapes as it was read (TownLeaves), each drawn by itself; the leaves swung by TownDoorsHeld for whoever pushes one with an empty hand or walks into it, the town's walkers too, agreed between players by the city doors' own messages; its ladders and seats said to the sailor (TownWalk); what sounds struck by an empty hand (TownStruck); a loaf or a cup in the hand while the hand is closed (TownGoodsTaken). Only what the ways hands have now can carry: no caption and no button.
-public sealed class TownHandsInWorld : MonoBehaviour, ISharedDoors
+// A town's hands in play (-town-hands beside -town <place>; without it a town is drawn and walked as before): its door leaves and small goods, lifted out of its shapes as it was read (TownLeaves), each drawn by itself; the leaves swung by TownDoorsHeld for whoever pushes one with an empty hand or walks into it, the town's walkers too, agreed between players by the city doors' own messages; its ladders and seats said to the sailor (TownWalk); what sounds struck by an empty hand (TownStruck); a loaf or a cup in the hand while the hand is closed (TownGoodsTaken), the same for every friend (TownHandsShared.cs). Only what the ways hands have now can carry: no caption and no button.
+public sealed partial class TownHandsInWorld : MonoBehaviour, ISharedDoors
 {
     public const string Flag = "-town-hands";
     public const float Near = 6f, GoodReach = 1.5f, GoodWithin = 14f, SoundReach = 1.6f, SoundRound = 0.3f, TellsEvery = 5f, Stormy = 0.35f;
@@ -42,8 +42,6 @@ public sealed class TownHandsInWorld : MonoBehaviour, ISharedDoors
         (this.town, this.laid) = (town, laid);
         doors = new TownDoorsHeld(town.hands);
         doors.At(Hour);
-        struck = new TownStruck(town.hands);
-        taken = new TownGoodsTaken(town.hands, new Settlement(0, SettlementKind.Village, Mathf.Max(12, town.folk.Max(f => f.Count)), HandWords.Goods, new[] { HandWords.Caught }) { barters = true });
         leaves = town.leaves.doors.Select((l, i) => Drawn(l, "Door, " + town.hands.doors[i].who)).ToArray();
         solids = new BoxCollider[leaves.Length];
         for (int i = 0; i < leaves.Length; i++)
@@ -57,10 +55,10 @@ public sealed class TownHandsInWorld : MonoBehaviour, ISharedDoors
             Swing(i);
         }
         goods = town.leaves.goods.Select((l, i) => Drawn(l, town.hands.goods[i].good + ", " + town.hands.goods[i].who)).ToArray();
-        for (int i = 0; i < goods.Length; i++) Lay(i);
         var to = transform.position;
         ladders = town.hands.ladders.Where(l => l.Climbed).Select(l => l.Line.Moved(Quaternion.identity, to)).ToArray();
         rests = town.hands.seats.Where(s => s.Free).Select(s => new TownWalk.Rest(s.at + to, s.facing, s.Lying, s.takes)).ToArray();
+        Remembers();
         all.Add(this);
         if (all.Count == 1) TownWalk.Ladders += LaddersBy;
         TownWalk.Rests = RestsBy;
@@ -135,9 +133,10 @@ public sealed class TownHandsInWorld : MonoBehaviour, ISharedDoors
         if (!Heard(Shared.Doors)) (before, Shared.Doors) = (Shared.Doors, this);
         doors.At(Hour);
         Bodies();
-        var s = LandCrew.Mine;
+        var s = Crews.Here;
         if (pointed && s != null) s.LooseAt = null;
         pointed = false;
+        InHands(s);
         if (s != null && TownWalk.At(s.transform.position)) Mine(s);
         Doors();
     }
@@ -149,7 +148,7 @@ public sealed class TownHandsInWorld : MonoBehaviour, ISharedDoors
         laid.Walkers(bodies, heading);
         foreach (var c in Crews.Shared)
             if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) bodies.Add(c.Feet);
-        if (LandCrew.Mine is { } me) bodies.Add(me.transform.position);
+        if (Crews.Here is { } me) bodies.Add(me.transform.position);
         for (int i = 0; i < bodies.Count; i++) bodies[i] -= transform.position;
     }
 
@@ -183,13 +182,12 @@ public sealed class TownHandsInWorld : MonoBehaviour, ISharedDoors
         else if (Shared.Together) Shared.Send.DoorSwung(Middle, door, open, doors.Part);
     }
 
-    void Mine(ILandCrew s)
+    void Mine(IHere s)
     {
         var feet = s.transform.position - transform.position;
         int walked = doors.WalkedInto(feet, feet - lastFeet);
         lastFeet = feet;
         if (walked >= 0) Push(walked, feet);
-        for (int h = 0; h < 2; h++) Carried(s, h);
         var cam = Camera.main;
         if (cam == null || s.Aboard || s.Hanging || s.Diving || s.LooseAt != null) return;
         Vector3 eye = cam.transform.position - transform.position, look = cam.transform.forward;
@@ -197,7 +195,7 @@ public sealed class TownHandsInWorld : MonoBehaviour, ISharedDoors
         int good = Pointed(eye, look);
         if (good >= 0)
         {
-            Point(s, town.hands.goods[good].at);
+            Point(s, goods[good].localPosition);
             if (hand >= 0) Take(s, good, hand);
             return;
         }
@@ -215,13 +213,13 @@ public sealed class TownHandsInWorld : MonoBehaviour, ISharedDoors
         if (hand >= 0) Push(door, feet);
     }
 
-    void Point(ILandCrew s, Vector3 at)
+    void Point(IHere s, Vector3 at)
     {
         s.LooseAt = transform.position + at;
         pointed = true;
     }
 
-    bool Free(ILandCrew s, int hand) => held[hand] < 0 && !s.Laden[hand] && !s.Holds(hand);
+    bool Free(IHere s, int hand) => held[hand] < 0 && !s.Laden[hand] && !s.Holds(hand);
 
     void Push(int door, Vector3 from)
     {
@@ -236,59 +234,13 @@ public sealed class TownHandsInWorld : MonoBehaviour, ISharedDoors
         for (int i = 0; i < goods.Length; i++)
         {
             if (goods[i] == null) continue;
-            var to = town.hands.goods[i].at - eye;
+            var to = goods[i].localPosition - eye;
             if (to.sqrMagnitude > GoodReach * GoodReach) continue;
             float angle = Vector3.Angle(look, to);
             if (angle >= least || !taken.Lies(i, Today)) continue;
             (best, least) = (i, angle);
         }
         return best;
-    }
-
-    string Crew => "the crew";
-
-    void Take(ILandCrew s, int good, int hand)
-    {
-        var at = town.hands.goods[good].at;
-        bool seen = town.folk[laid.Hour].Any(f => !f.Walks && TownGoodsTaken.Sees(at, f.who.at, f.who.turn));
-        var says = taken.Take(good, Crew, Shared.Me.ToString(CultureInfo.InvariantCulture), Today, seen);
-        held[hand] = good;
-        s.Laden[hand] = true;
-        Said(good, says);
-    }
-
-    void Carried(ILandCrew s, int hand)
-    {
-        int good = held[hand];
-        if (good < 0) return;
-        var palm = s.Palm(hand, out var facing);
-        if (s.Down(hand))
-        {
-            goods[good].position = palm;
-            goods[good].rotation = Quaternion.LookRotation(facing, Vector3.up);
-            var walks = taken.Walks(good, Crew, palm - transform.position);
-            if (walks != TownSays.Nods) Said(good, walks);
-            return;
-        }
-        held[hand] = -1;
-        s.Laden[hand] = false;
-        if (taken.PutBack(good, palm - transform.position)) Lay(good);
-        else if (Physics.Raycast(palm, Vector3.down, out var under, 3f)) goods[good].position = under.point + Vector3.up * (town.hands.goods[good].size.y * 0.5f);
-    }
-
-    void Said(int good, TownSays says) => Debug.Log($"TOWN HANDS {town.hands.goods[good].good} of {town.hands.goods[good].who}: {says}{(says is TownSays.HoldsOutAHand or TownSays.AsksWhatIsOwedFirst ? ", worth " + taken.Price(good, Crew) : "")}");
-
-    bool Danger => theSky.Here && theSky.StormAt(Middle) > Stormy;
-
-    void Strike(int i)
-    {
-        var s = struck.sounds[i];
-        var answer = struck.Strike(i, GameClock.Now, Danger);
-        float far = struck.HeardTo(i, answer);
-        string sound = answer == TownAnswer.OnlyKnocks || s.what is HandWords.Drum or HandWords.Rattle or HandWords.ShellString ? "Peg: knock" : s.what == HandWords.Gong ? "Gong" : "Bell: rung";
-        if (sound != "Peg: knock") ScarHeard.Struck(transform.position + s.at, GameClock.World);
-        Sounds.Once(sound, transform.position + s.at, 0.8f, s.what == HandWords.ShellBell ? 1.7f : s.what == HandWords.Drum ? 0.5f : 1f, 3f, far);
-        Debug.Log($"TOWN HANDS struck {s.what} of {s.who}: {answer}, {struck.LookUp(i, answer, bodies).Count()} on their feet look up");
     }
 
     public bool Holds(Vector2 at)

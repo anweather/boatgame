@@ -32,11 +32,11 @@ public sealed class HomesFarLamps : MonoBehaviour
     void Update()
     {
         using var cost = Cost.Of("HomesFarLamps.Update");
-        var raised = Islands.Instance;
+        var raised = GroundHere.Now;
         var cam = Camera.main;
         if (raised == null || cam == null) return;
         var eye = new Vector2(cam.transform.position.x, cam.transform.position.z);
-        Gather(raised.seed, eye);
+        Gather(raised.Seed, eye);
         if (GameClock.Reached(nextLay))
         {
             nextLay = GameClock.Next(LaysEvery);

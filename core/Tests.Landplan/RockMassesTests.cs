@@ -111,6 +111,24 @@ public sealed class RockMassesTests
         }
     }
 
+    [TestCaseSource(nameof(Pages))]
+    public void UpAColumnTheMassKeptIsTheMassAskedAnew(string page)
+    {
+        var masses = Of(page).masses;
+        for (int k = 0; k < 300; k++)
+            foreach (bool broad in new[] { false, true })
+            {
+                float x = Seeded.Unit(4, k, 1, 636) * 700f - 350f, z = Seeded.Unit(4, k, 2, 636) * 700f - 350f, by = Seeded.Unit(4, k, 3, 636) < 0.5f ? 0.5f : -0.37f;
+                var kept = new MassesKept(broad);
+                for (float y = by > 0f ? -4f : 80f; y > -5f && y < 81f; y += by)
+                {
+                    var once = masses.At(x, y, z, kept);
+                    var anew = masses.At(x, y, z, new MassesKept(broad));
+                    if (!once.Same(anew) || masses.StandsBack(once) != masses.StandsBack(anew) || masses.Over(once) != masses.Over(anew) || once.great.at != anew.great.at || once.great.edge != anew.great.edge) Assert.Fail($"({x}, {y}, {z})");
+                }
+            }
+    }
+
     static string Read(string file) => File.ReadAllText(Path.Combine(RepoRoot(), "unity/Assets/Boat/Scripts", file));
 
     static string RepoRoot()
@@ -201,6 +219,38 @@ public sealed class RockMassesTests
         }
         Assert.That(chunks, Is.Not.Empty);
         Assert.That(Digests(Laid(isle, true), true), Is.EqualTo(Digests(of, false)));
+    }
+
+    [TestCase(Cone, true)]
+    [TestCase(Birds, true)]
+    [TestCase(Pines, true)]
+    [TestCase(Pines, false)]
+    [TestCase(Geode, true)]
+    public void WhetherAPlaceIsRockIsTheSameAskedInShort(string which, bool masses)
+    {
+        var (isle, of) = Isle(which);
+        if (!masses) of = Laid(isle, false);
+        var foot = CliffFaces.Tallest(isle, of).foot;
+        int rock = 0, air = 0;
+        foreach (bool broad in new[] { false, true })
+        {
+            BrokenCliffs.Seen seen = new(broad), whole = new(broad);
+            for (int k = 0; k < 900; k++)
+            {
+                int x = Mathf.RoundToInt(foot.x) + k % 30 * 2 - 30, z = Mathf.RoundToInt(foot.z) + k / 30 * 2 - 30;
+                float ground = of.Ground(x, z), heap = of.Heap(x, z);
+                var spares = of.Spare(x, z);
+                for (int y = -8; y < Mathf.Max(ground, heap); y++)
+                {
+                    bool says = of.Rocky(x * BrokenCliffs.Unit, y * BrokenCliffs.Unit, z * BrokenCliffs.Unit, ground, heap, seen);
+                    if (says) rock++;
+                    else air++;
+                    if (says != (of.At(x * BrokenCliffs.Unit, y * BrokenCliffs.Unit, z * BrokenCliffs.Unit, ground, heap, spares, whole, out _) != RockSide.Air)) Assert.Fail($"({x}, {y}, {z})");
+                }
+            }
+        }
+        Assert.That(rock, Is.GreaterThan(1000));
+        Assert.That(air, Is.GreaterThan(100));
     }
 
     [TestCase(Cone)]

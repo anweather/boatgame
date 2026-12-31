@@ -74,8 +74,9 @@ public static class NetWords
 
     public static string Playing(int n) => n <= 1 ? "Only you so far." : $"{n} playing.";
 
-    public static string VersionRefusedHere(string theirs, string mine) =>
-        $"A friend on Boat {Version(theirs)} could not join: you have {Version(mine)}. Whoever has the older one should start Boat again to update.";
+    public static string VersionRefusedHere(string theirs, string mine) => NetNumber.SameVersion(mine, theirs)
+        ? $"A friend could not join: you both have Boat {Version(NetNumber.Plain(mine))}, but not the same copy of it. Play from the same copy, yours or theirs."
+        : $"A friend on Boat {Version(NetNumber.Plain(theirs))} could not join: you have {Version(NetNumber.Plain(mine))}. Whoever has the older one should start Boat again to update.";
 
     public static string WorldRefusedHere(string differs) =>
         $"A friend could not join: their game was started another way than yours. They were told: {differs}";

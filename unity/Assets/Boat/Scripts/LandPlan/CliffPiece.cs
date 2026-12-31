@@ -30,6 +30,7 @@ public sealed class CliffPiece
     const float OnAnEdge = 0.2f, NookLies = 0.82f, LipLies = 0.65f;
     const int Aged = 9;
     static readonly float[] Slack = { 0.45f, 0.16f, 0.06f, 0.025f };
+    static readonly float[] WornSlack = { 0.6f, 0.22f, 0.09f, 0.04f };
 
     public CliffKey key;
     public Part rock, ground, core;
@@ -44,9 +45,9 @@ public sealed class CliffPiece
 
     public int Bytes => Corners * CornerBytes + Triangles * 6;
 
-    public static (Vector3[] at, int[] tris, StoneFace[] faces) Skin(BrokenCliffs of, CliffKey key, out int raw)
+    public static (Vector3[] at, int[] tris, StoneFace[] faces) Skin(BrokenCliffs of, CliffKey key, out int raw, bool[] only = null)
     {
-        var skin = BrokenSkin.Made(of, key.Cell, key.x, key.y, key.z);
+        var skin = BrokenSkin.Made(of, key.Cell, key.x, key.y, key.z, only: only);
         raw = skin.faces.Count;
         var tris = skin.tris.ToArray();
         var at = skin.at.ToArray();
@@ -54,21 +55,24 @@ public sealed class CliffPiece
         if (of.layers != null && of.layers.page.turfToTheRim) RimTurf.EndAtTheRim(of, skin.at, skin.tris, skin.faces, 0.25f + 0.15f * key.Cell);
         for (int f = 0; f < skin.faces.Count; f++)
         {
-            if (!Turf(skin.faces[f], Way(at, tris, f).normalized)) continue;
+            if (!Turfed(of, skin.faces[f], Way(at, tris, f).normalized)) continue;
             for (int c = 0; c < 3; c++) edge[tris[3 * f + c]] = true;
         }
         var light = new LightSkin(at, tris, v => edge[v]);
-        light.Down(Slack[key.level] * (of.layers?.page.masses?.slack ?? 1f));
+        light.Down((of.shut ? WornSlack[key.level] : Slack[key.level]) * (of.layers?.page.masses?.slack ?? 1f));
         var (some, own) = light.Now(out var from);
         var faces = new StoneFace[from.Length];
         for (int k = 0; k < from.Length; k++) faces[k] = skin.faces[from[k]];
         if (of.layers != null && of.layers.page.turfToTheRim) RimTurf.EndAtTheRim(of, some, own, faces, 0.25f + 0.15f * key.Cell);
+        if (of.shut) RimTurf.LieOnTheOldGround(of, some, own, faces);
         return (some, own, faces);
     }
 
     public const float TurfFrom = 0.7f;
 
-    static bool Turf(in StoneFace face, Vector3 way) => face.side == RockSide.Ground && !face.fresh && way.y > TurfFrom;
+    public const float WornTurfFrom = 0.58f;
+
+    public static bool Turfed(BrokenCliffs of, in StoneFace face, Vector3 way) => face.side == RockSide.Ground && !face.fresh && way.y > (of.shut ? WornTurfFrom : TurfFrom);
 
     static Vector3 Way(Vector3[] at, int[] tris, int f) => Vector3.Cross(at[tris[3 * f + 1]] - at[tris[3 * f]], at[tris[3 * f + 2]] - at[tris[3 * f]]);
 
@@ -113,7 +117,7 @@ public sealed class CliffPiece
         for (int f = 0; f < faces.Length; f++)
         {
             ways[f] = Way(at, tris, f);
-            turfs[f] = Turf(faces[f], ways[f].normalized);
+            turfs[f] = Turfed(of, faces[f], ways[f].normalized);
         }
         var round = new List<int>[at.Length];
         for (int k = 0; k < tris.Length; k++) (round[tris[k]] ??= new List<int>(6)).Add(k);

@@ -93,7 +93,7 @@ export class Diver {
       this.eyeAt = [x, level + Head, z];
     }
     const pace = hastes ? Haste : Swim, turned = [aside * Math.cos(yaw) + ahead * Math.sin(yaw), ahead * Math.cos(yaw) - aside * Math.sin(yaw)], step = Vector3$.make_Single_Single_Single(turned[0] * pace * dt, 0, turned[1] * pace * dt);
-    const spent = !this.endless && this.breath <= 0, sinks = rising ? -Swim : SailorSums$.SwimDown(down, ahead, pace, this.deep, spent ? 0 : 1, false) * (!ahead && !aside && this.endless ? 0.35 : 1);
+    const spent = !this.endless && this.breath <= 0, sinks = rising ? -Swim : SailorSums$.SwimDown(down, ahead, pace, this.deep, spent ? 0 : 1, false, 0.3, 0.3) * (!ahead && !aside && this.endless ? 0.35 : 1);
     const back = this.deep > 0 ? SailorDeeds$.DivedBack(step, down, ahead) : { x: 0, z: 0 }, was = [...this.eyeAt], pocket = this.pocket(x, was[1], z), above = pocket ? pocket.level : level, to = Math.max(0, above + Head - was[1] + sinks * dt);
     let eye = [x + step.x - back.x, above + Head - to, z + step.z - back.z];
     const least = this.bed(eye[0], eye[2]) + 0.5;

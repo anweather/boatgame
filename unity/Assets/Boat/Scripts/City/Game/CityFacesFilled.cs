@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The game filling the city's faces (T114): before the first scene loads, CityFaces' sea (the Sea's level), islands (the island maker installed as the islands' plan with only the city's island, MadeIslands.Only and IslandPlan.SourceAlone, the world's seeds set to the city's, its plan from MadeIslands.SitesOf once made, its ground IslandPlan.Height and MadeGround's shape, raised when Islands holds it made and ready), crew (LandCrew.Mine stood or boarded on the raft), boats (CityBoats), people (CityPeopleFace, C57) and nights (C111: the catalog's CityKinds.NightOf, the city's night's look with its people's day's hours); and once the city is laid its doors and furnished rooms (CityIndoorsShown, C64). The city's scene names none of these classes; only this file and CityBoats, in the game's assembly, cross to them.
+// The game filling the city's faces (T114): before the first scene loads, CityFaces' sea (the Sea's level), islands (the island maker installed as the islands' plan with only the city's island, MadeIslands.Only and IslandPlan.SourceAlone, the world's seeds set to the city's, its plan from MadeIslands.SitesOf once made, its ground IslandPlan.Height and MadeGround's shape, raised when Islands holds it made and ready), crew (Crews.Here stood or boarded on the raft), boats (CityBoats), people (CityPeopleFace, C57) and nights (C111: the catalog's CityKinds.NightOf, the city's night's look with its people's day's hours); and once the city is laid its doors and furnished rooms (CityIndoorsShown, C64). The city's scene names none of these classes; only this file and CityBoats, in the game's assembly, cross to them.
 public static class CityFacesFilled
 {
     static readonly ISky theSky = SkyInScene.Handed;
@@ -125,12 +125,12 @@ public static class CityFacesFilled
 
     sealed class CrewFace : ICityCrew
     {
-        public void Stand(Vector3 feet, float yaw) => LandCrew.Mine?.Strand(feet, yaw);
+        public void Stand(Vector3 feet, float yaw) => Crews.Here?.Strand(feet, yaw);
 
         public void Aboard()
         {
             var raft = CityBoats.Raft;
-            if (LandCrew.Mine != null && raft != null) LandCrew.Mine.BoardAt(raft, raft.transform.position);
+            if (Crews.Here != null && raft != null) Crews.Here.BoardAt(raft, raft.transform.position);
         }
     }
 

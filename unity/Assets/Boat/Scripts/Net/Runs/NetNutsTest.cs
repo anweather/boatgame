@@ -26,7 +26,7 @@ public class NetNutsTest : MonoBehaviour
         var s = Sailor.Mine;
         var things = LooseThings.Instance;
         var v = Village.Instance;
-        if (Net == null || !Net.IsListening || s == null || things == null || v == null || Islands.Instance == null || (Net.IsServer && Net.ConnectedClientsIds.Count < 2)) return;
+        if (Net == null || !Net.IsListening || s == null || things == null || v == null || GroundHere.Now == null || (Net.IsServer && Net.ConnectedClientsIds.Count < 2)) return;
         if (!found && !Find(v)) return;
         bool host = Net.IsServer;
         if (GameClock.Now >= nextLog && GameClock.Time > 8f)

@@ -2,7 +2,7 @@
 
 The nine cities are planned in the core (`../IslandMaker/CLAUDE.md`: `CityLayouts.Lay` makes `IslandSites.city`, a
 `CityPlan`; C35 to C37). This folder draws one in play. The `city` module uses `world landplan paths save sky air far sea look land
-islandmaker boats talk goals boatplan citykindfaces citykind materials kit` (talk and goals for its people, C57); `menu` uses it (the Debug page's row); the player's code never names it (the curator's ruling): the city stands the player through `LandCrew`, the face the player fills for the land, and its walker (`CityWalk`) is in the `measure` module (`tools/work/modules.txt`).
+islandmaker boats talk goals boatplan citykindfaces citykind materials kit` (talk and goals for its people, C57); `menu` uses it (the Debug page's row); the player's code never names it (the curator's ruling): the city stands the player through `Crews.Here`, the face the player fills for everybody, and its walker (`CityWalk`) is in the `measure` module (`tools/work/modules.txt`).
 
 ## Its own scene first (C38; the user, 2026-11-26: "Let's get it in a dedicated scene first")
 
@@ -17,7 +17,7 @@ islandmaker boats talk goals boatplan citykindfaces citykind materials kit` (tal
   `IslandPlan.SourceAlone`: no home, wreck or forest island either) on its seed: the city of bone on seed 13 (`Seed`,
   `Theme`; the core's `CityPlanTests` use it), Mawas. The island maker makes only what lies near the view, so the raft
   and the player are put `OffshoreOff` (150 m) past the island's reach first; once its plan is made the raft is laid
-  alongside the quay's end and the player stood at the quay's middle facing the city (through `LandCrew`), so
+  alongside the quay's end and the player stood at the quay's middle facing the city (through `Crews.Here`), so
   the island is raised round them; then the city is laid (its sums on a worker and its meshes made a few a frame, C78,
   C79: "In the sailing world", "Laid with no long frame"), and the player stood on the quay again.
 - **The ground (`CityPaving`, plain; `CityGround` draws it):** every street a ribbon a few centimetres over the
@@ -700,6 +700,7 @@ islandmaker boats talk goals boatplan citykindfaces citykind materials kit` (tal
   white-haired, a carried thing at the right hand by its word (`PeopleShapes.ThingOf`: a pole for the whalers and
   watch, a pot for oil, a baleen plate, a bone, else a basket). Within `Clear` (0.9 m) of the view a figure stands aside;
   none is solid.
+- **In their city's own clothes** (`-city-clothes`, #562): `Scene/CityFolkDrawn` in place of `PeopleShapes`; `../People/CLAUDE.md` has it.
 - **Two machines:** nothing is sent; every `SaysEvery` (10 s) each logs one walking person's place at the last whole
   10 s of world time (`CITY CROWD`), which `make/net.mjs ... citywalk` compares.
 - **Seen:** `city.mjs` waits for the people and says how many each view draws; views `people-walking`, `people-work`,

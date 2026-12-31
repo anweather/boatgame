@@ -18,10 +18,11 @@ public sealed class HomeVillageLamps : MonoBehaviour
     bool[] lit;
     float nextAsk;
 
-    public float within = float.PositiveInfinity;
+    public float within = float.PositiveInfinity, bright = Bright;
     public System.Func<bool> litBy;
 
     public int Count => lamps.Count;
+    public bool Lit => Asked();
 
     public static HomeVillageLamps Hang(Transform root, IEnumerable<(Vector3 at, float wide)> lamps, System.Func<int, bool> burns = null)
     {
@@ -90,7 +91,7 @@ public sealed class HomeVillageLamps : MonoBehaviour
 
     void Afar(bool burns, Camera cam)
     {
-        if (!seenAfar || cam == null || Village.Instance is not { FlameMaterial: { } flame } || SkyInScene.Handed.InScene is not { } sky) return;
+        if (!seenAfar || cam == null || Village.FlameLook is not { } flame || SkyInScene.Handed.InScene is not { } sky) return;
         if (afar == null) afar = FireAfar.Hang(transform, highest, flame);
         afar.Show(burns, highest, cam.transform, sky, (float)(GameClock.Now % 1000.0));
     }
@@ -104,7 +105,7 @@ public sealed class HomeVillageLamps : MonoBehaviour
 
     bool Asked()
     {
-        if (burns == null) return litBy != null ? litBy() : Village.Instance != null && Village.Instance.Lit;
+        if (burns == null) return litBy != null ? litBy() : Village.FireLit;
         if (GameClock.Reached(nextAsk))
         {
             nextAsk = GameClock.Next(AsksEvery);
@@ -137,7 +138,7 @@ public sealed class HomeVillageLamps : MonoBehaviour
             if (!lights[i].enabled) continue;
             float t = (float)(GameClock.Now % 1000.0) + nearest[i] * 1.7f;
             lights[i].transform.position = lamps[nearest[i]].at + Vector3.down * 0.25f;
-            lights[i].intensity = Bright * Mathf.Min(1f, share * 3f) * (0.93f + 0.04f * Mathf.Sin(t * 5.3f) + 0.03f * Mathf.Sin(t * 13.1f));
+            lights[i].intensity = bright * Mathf.Min(1f, share * 3f) * (0.93f + 0.04f * Mathf.Sin(t * 5.3f) + 0.03f * Mathf.Sin(t * 13.1f));
         }
     }
 

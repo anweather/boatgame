@@ -48,3 +48,15 @@ tools/deep-bench/build/
 
 # made cities (tools/cities/make-city.mjs)
 tools/cities/build/
+tools/castle-page/out/
+tools/castle-page/build/
+
+# the castle bench's runs (tools/castle-bench)
+tools/castle-bench/build/
+
+# the weigher of a start
+tools/start-weight/build/
+tools/start-weight/[bo]*/
+
+# written for a build and taken away after it (Editor/BuiltFromKept)
+unity/Assets/StreamingAssets/built-from.txt*

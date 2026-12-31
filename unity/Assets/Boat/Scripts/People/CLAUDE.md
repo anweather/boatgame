@@ -2,7 +2,7 @@
 
 Code in `Assets/Boat/Scripts/People/`, plain C#; its files in `Assets/Boat/People/`: sixteen models (`.fbx`, `.png`), `Moves/*.bytes`,
 `bodies.txt`, `people.txt`, `parts.txt`, `Crowd/*.bytes` and `Whole/*.bytes` (the same bodies as plain numbers, far and near, by `crowd_shapes.py`). All are written by `docs/design/studies/149-figures/people/making/` (`unity.py`, `ingame.py`), never by
-hand. `Cities/` holds the nine cities' peoples and home's the same way (far shapes, `people.txt`, `bodies.txt`; `city_game.py`), read by nothing in the scene yet: `docs/design/studies/149-nine-peoples/README.md`. How to bring it up in Unity, step by step: `docs/design/studies/149-figures/people/in-the-game.md`.
+hand. `Cities/` holds the nine cities' peoples and home's the same way (far shapes, `people.txt`, `bodies.txt`; `city_game.py`), packed for the great cities (`Resources/CityFolk`, below): `docs/design/studies/149-nine-peoples/README.md`. How to bring it up in Unity, step by step: `docs/design/studies/149-figures/people/in-the-game.md`.
 
 ## As a module (R25)
 
@@ -43,6 +43,36 @@ How it lives, what it costs, and what a builder with Unity does next: `docs/desi
   `mood` and `feels` lay a feeling over the act's own look (near bodies only), `wet` draws them in dark clothes where the drawer has a wet row (`VillagePeople.GetsWet`).
   An act's `stride`, `stoops` and `leans` are its gait: whoever walks it divides the metres by `stride` too, or the feet slide.
   The crossing's acts are rows of their own (`ActsAboard`, hands `HandsAboard`), in `PersonActs.Of` but not in `All`.
+## The great cities' own people (`-city-clothes`, #562)
+
+- `CityWardrobe` reads one city's file; `CityActs.kits` is a row an outfit (its trades, what it carries, stands with and works at); `CityFolk` says where each is, turned to whom, and which of four figures by distance; `../City/Scene/CityFolkDrawn.cs` draws them with the crowd's shader.
+- **After a change to an act's move, a figure or `Cities/`**, pack again: `dotnet core/PeoplePosed/bin/Release/net8.0/peopleposed.dll city-kept <near shapes> <cities>` (near shapes: `making/city_game.py near`). A new thing in a hand is a case in `ThingsInTown`, at most `Most` triangles from 13 m on.
+- See it: `making/city_sheet.py`, and the ashore bench's `--city lived --clothes`. Held by `CityClothesTests`.
+- **Gotcha:** a build whose load is part of its head (`Build.loaded`) shows it only in a `TownHold.Head` act.
+
+## People alive, everywhere they are dressed (`-city-clothes`, #566)
+
+- **Who is drawn where:** great cities by `../City/Scene/CityPeople.cs`; every town kept in a file, the city in the cave, the one over the clouds, the caps' town, the yard round the ship on her slip and the ship's own hands by
+  `../City/Scene/TownDressed.cs` (one a city, each part says every frame who stands there; `TownDress` says which wardrobe a place wears and what a pose is as an act; `../City/Game/OthersDressed.cs` the yard and the ship). A new place with people: a row in `TownDress.wears`.
+- **A wardrobe** is `making/wardrobes.json`, `Cities/<city>-*.bytes`, a row in `Cities/stuffs.txt` (its cloaks' cloth, what it rakes and digs in) and `Resources/CityFolk/<city>.bytes`: `city_game.py far <city>`, `rows`, `near <folder> <city>`, then `peopleposed city-kept <folder> <city>`.
+- **Faces:** the nearest six carry three shapes a point (`FolkFace.Shapes`), read only by the look `Crowd person talking` (`CROWD_FACE`, a material kept as a file).
+- **Work:** `WorkStands` puts what a tool comes down on before whoever is at work, in their own measure; somebody at work keeps one act and one place. No room before them (`FolkAsked.cramped`): another act. In a kept town nothing is put, the town has its own things.
+- **Weather:** `FolkWeather` says who has a cloak on and whose hood is up; the cloak is a mesh of its own (`core/PeoplePosed/PersonCloak`), made on the card at the first drop. The day's rain sends the idle home and hurries who walks (`Talk/CityCrowd`, by `TalkTowns.SkyOf`).
+- **No two alike:** `FolkCut.Handed` hands out outfits from where everybody stands through the day; a cut is an outfit with or without its hat.
+- **Villages and castle:** `LighterFolk` (one file, `peopleposed less`) gives each a figure of 430 triangles past 13 m, one of 44 past 45 m, and says how far their soles sink; `VillageCrowd` draws them. Pack again after a change to `Crowd/` or `CastleFolk/Far`.
+- **Held by** `PeopleAliveTests`, `CityClothesTests`, `TownDressTests` (`core/Tests.Islandmaker`). **Seen by** `making/city_sheet.py` (`<city>:today,now,work,rain,wind,less`, `<town>:today,now`) and the ashore bench's `--city lived --clothes [--city-rains]`.
+- **Gotcha:** a new test file is not run until it has a row in `core/Tests.props`.
+
+## People in the rain (#578, `-city-clothes`)
+
+- **A cloak is cloth:** `CloakLaid` lets it fall over a body at an act, `CloakBake` keeps every fold of every act as numbers a shader reads (`CROWD_CLOAK`, a material kept as a file), an outfit at a time on a worker at the first drop; the wind moves the hem in the shader. What of the body lies under it is found at packing (`core/PeoplePosed/CloakUnder`).
+- **Rows:** the acts of rain are `ActsInRain`, their hands `HandsInRain`. Whoever has a cape of their own puts no cloak over it: the last column of `Cities/stuffs.txt` (pack again after a change).
+- **Who goes where:** `../City/Look/RainCover` finds what is dry from the shapes the city is drawn from, `../Talk/UnderCover` sends people there and back over the day without the day knowing; whoever sits with no roof near gets up. `RainSpell` says when it began and ended.
+- **A stall is covered:** `../City/Look/StallTops` reads the goods' tops and lays a sheet, `../City/Faces/StallCloth` throws it on and takes it off by the clock, `../City/Scene/StallClothsDrawn` draws it, for stalls somebody keeps as the rain begins.
+- **Fewer triangles near:** `core/PeoplePosed/PersonSeen` leaves out faces nobody can see, `PersonLess.Near` thins the rest and never the eyes and brows (`CityPacking.NearMost`, `MiddleMost`).
+- **The villages' own people:** `../IslandMaker/City/Grounds/OrdinaryDay` (dawn, noon, supper; one line in `PlaceList`: `Peopled()`), standing where `StandingRoom` says. Counted and looked at with `village-folk <key>`, `village-folk eyes <key>` of `core/Islands`.
+- **Seen by** `BENCH_SHOWER=<seconds since the first drop>` (`BENCH_SHOWER_ENDS`) of the ashore bench, `BENCH_CLOTHES=1` of the kit bench, `making/city_sheet.py`'s `act=<name>=<wind>=<build>`. **Held by** `PeopleInRainTests`, `UnderCoverTests`, `StallClothTests`, `OrdinaryDayTests`.
+
 ## Making way
 
 Behind `-people-make-way`; the study, its film and what a builder does next: `docs/design/studies/149-make-way/README.md`.

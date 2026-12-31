@@ -5,7 +5,6 @@ public static class CommandLine
     public static string[] Given => given ??= AllNew.Started(CitySwitches.Given(System.Environment.GetCommandLineArgs()));
 
     public static bool Has(string name) => System.Array.IndexOf(Given, name) >= 0;
-
     public static string After(string name)
     {
         int at = System.Array.IndexOf(Given, name);
@@ -16,10 +15,8 @@ public static class CommandLine
 
     public static float Strength(string[] args, string flag, float off, float most = float.MaxValue, float bare = 1f)
     {
-        int at = System.Array.IndexOf(args, flag);
-        if (at < 0) return off;
-        if (at + 1 >= args.Length || !float.TryParse(args[at + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float s)) return bare;
-        return System.Math.Min(System.Math.Max(0f, s), most);
+        if (System.Array.IndexOf(args, flag) is not (>= 0 and var at)) return off;
+        return at + 1 >= args.Length || !float.TryParse(args[at + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float s) ? bare : System.Math.Min(System.Math.Max(0f, s), most);
     }
 
     public static readonly CommandSwitch[] Switches =
@@ -27,13 +24,15 @@ public static class CommandLine
         new("-a-lamp-with-a-lid", "land", "off: no lidded lamp stands on the dock's piles, and none hangs in a window"),
         new("-a-ship-that-stops", "boats", "off: her crew hold the course the wheel was left on, against hands turning her from the oars", "#1693"),
         new("-aboard", "land", "off"),
+        new("-asks-that-send", "asks", "off: home's board asks only for things to be brought and parcels carried; on, for an island's shore drawn on the crew's chart too, and an island nobody has seen (it needs -trade and -home-village-made; the words need -talk, the questions -somebody-knows; #1569)"),
         new("-afterglow", "sky", "on (D65); -not afterglow: the sky and clouds after sunset as before (a number after it: its share)"),
         new("-all-looks", "world", "on (D65): every look of the sky and the sea at the strength it was judged at; -not all-looks: the sky and the sea of before"),
         new("-dinosaurs", "legend", "on (D66); -not dinosaurs: the island of dinosaurs is a jungle with nobody in it, and no tree there is stripped"),
-        new("-animals-ashore", "life", "on (D66); -not animals-ashore: nothing on an ordinary island moves but its leaves, the sea birds and the people"),
+        new("-animals-ashore", "life", "on (D66); -not animals-ashore: nothing on an ordinary island moves but its leaves, the sea birds and the people"), new("-sea-lion", "life", "off: no sea lions lie on the rocks and none lies down on a raft's oars (on, with -animals-ashore: on about half the islands with a shore; one comes to a raft left on the sand there on about every second day; #1782)"),
         new("-all-new", "world", "on (D66) in a player's build: each new part as if its switch had been typed (AllNew); -not and a name leaves one out; off in the Editor and in the core's tests"),
         new("-beach", "sea", "on (D66); -not beach: the sand, the shallows and the wash as before (a number after it: the strength from 0 to 1, 1 when none)"),
         new("-fire-in-a-pot", "land", "off: the villagers alone carry the village's fire over the sea, and the first fire on the new shore is whole at once; with -everybody-aboard and -new-home: the crew may hold it, breathe on it and hand it on, and the first fire takes its time", "#1744"),
+        new("-between-two", "betweenshown", "off: no loose thing is handed over, thrown or caught, no bucket, basket or egg lies by a hoop on home's beach, no coal lies ready to be carried by hand to a cold beacon, and no long mast in the palms", "#1782"),
         new("-beach-fire", "land", "off: no fire can be made on a beach", "#1662"),
         new("-bench", "measure", "off"),
         new("-bench-arrive", "measure", "unset: no arrival views"),
@@ -77,6 +76,7 @@ public static class CommandLine
         new("-city-above", "measure", "off"),
         new("-city-above-at", "measure", "unset: the market"),
         new("-city-above-the-clouds", "city", "off: that city stands nowhere; on, it and all of its own (CitySwitches), beginning in its lift"),
+        new("-city-clothes", "people", "off: the people of the cities, the kept towns, the slip and the ship's lines are plain figures (on: each in the clothes of their place and trade, at real work, cloaked in the rain; the villages' and the castle's lighter afar)", "#562"),
         new("-city-in-the-cave", "city", "off: that city stands nowhere; on, it and all of its own (CitySwitches), beginning at the end of the way in"),
         new("-city-under-the-sea", "city", "off: that city stands nowhere; on, it and all of its own (CitySwitches), beginning in the diving bell"),
         new("-city-at", "city", "unset: BOAT_CITY_AT, else the start's own"),
@@ -122,15 +122,17 @@ public static class CommandLine
         new("-evening-door-rock", "landplan", "on (D66); -not evening-door-rock: the Evening Door is not raised (its waters lie empty in every world)"),
         new("-pool-isles", "islandmaker", "off: no islands of pools in the sea (on: three a world, 22 to 60 km from home, each a white slope of hundreds of warm pools under a cleft in the rock)"),
         new("-pool-start", "city", "off: a new game begins wrecked on the small island (on, with -pool-isles: aboard the ship off the landing of the island of pools nearest home)"),
-        new("-spire-isles", "islandmaker", "off: no islands of spires in the sea (on: one of 2,600 m over 100 km from home, three of 700 to 1,200 m and six of 150 to 400 m; with -town peak-hanging the city stands on the great one)"),
+        new("-spire-isles", "islandmaker", "off: no islands of spires in the sea (on: one of 2,600 m over 100 km from home, three of 700 to 1,200 m and six of 150 to 400 m; with -town peak-hanging the city stands on the great one)"), new("-castle-isle", "islandmaker", "off: no island with the Japanese castle in the sea (on: one a world, 46 to 70 km from home, #1823)"), new("-castle-start", "city", "off: a new game begins wrecked on the small island (on, with -castle-isle: aboard the ship before the castle island's sea gate)"),
         new("-stem-isles", "islandmaker", "off: no islands on a stem in the sea (on: two a world, 32 to 78 km from home, each a wood in the air on one pillar of rock, with a way up inside it)"),
         new("-stem-start", "city", "off: a new game begins wrecked on the small island (on, with -stem-isles: aboard the raft under the brim of the nearest)"),
         new("-cut-isles", "islandmaker", "off: no islands cut in two in the sea (on: two, 28 to 58 km from home, each a red table split from top to sea by a street of water one can sail)"),
+        new("-castle-town", "castleinworld", "off: no castle town in the sea (on: one a world, 18 to 40 km from home: a pine island with a lord's castle over an ocean cliff, his road down to the ships and a walled town along it)", "#1824"), new("-castle-town-start", "castleinworld", "off: a new game begins wrecked on the small island (on, with -castle-town: aboard the ship in the bay before the castle town's quay)"),
         new("-spire-start", "city", "off: a new game begins wrecked on the small island (great, middle or small, with -spire-isles: aboard the ship off the landing of the nearest of that size)"),
         new("-evening-light", "world", "on (D65); -not evening-light: the land's light late in the day as before (a number after it: the strength)"),
         new("-far-sights", "far", "on (D66); -not far-sights: no smoke over a far village, city or smoking cone, no birds over a far bird mountain"),
         new("-fish-flick", "life", "off", "#1156"),
         new("-keeps-itself", "menu", "on (D66); -not keeps-itself: the game is saved only by Save and as one leaves, and a start after a crash says nothing"),
+        new("-leading-marks", "land", "off: no pole with a red top and no white stone to carry and plant; on, an old pair stands at home behind the gap in the reef, another lies by it, and a pair that stands goes on the crew's chart (the whole crew alike)", "#1782"),
         new("-left-safe", "boats", "on (D66); -not left-safe: a raft lost off an island is lost"),
         new("-pulled-up", "boats", "on (D66); -not pulled-up: a raft on the sand is held by nothing and cannot be heaved"),
         new("-raft-made", "boats", "on (D66); -not raft-made: the raft as she leaves the wreck"),
@@ -142,6 +144,7 @@ public static class CommandLine
         new("-glow-held", "world", "off: a glow on the mast in each lit spell of the clock, each its own sign", "#1343"),
         new("-gust-spares-lowered", "land", "1: on"),
         new("-sleeping-hill", "city", "off: no sleeping hill stands anywhere, and the city in the cave stands alone in the sea; on, three stand, the greatest over the city if that is on (near after it: at its near place; beach: one begins on its beach; near-beach: both)"),
+        new("-find-the-way", "boatplan", "off: no rail round the raft and no peg for it, no foam line, blue or combed weed at a stream, no green under an island's cloud, the swell as it was; on, the signs one finds a way by (#129)"),
         new("-first-lamp", "landplan", "on (D66); -not first-lamp: no lamp hangs at the camp somebody left on the island one wakes on (with -cay-made; hung on the raft's pole with -raft-made and -trade)"),
         new("-first-day-waits", "world", "on (D66); -not first-day-waits: in a new game the sun goes on while the raft is built, and the first crossing lies in the dark"),
         new("-hollow", "city", "off: the city in the cave stands nowhere"),
@@ -166,13 +169,14 @@ public static class CommandLine
         new("-in-the-air", "menu", "off: a game that goes on begins on its feet"),
         new("-join-address", "net", "unset: no join"),
         new("-join-code", "net", "unset: no join"),
-        new("-leaf-light", "world", "on (D65); -not leaf-light: a leaf lit only on its face, black against a low sun, as before (a number after it: the strength from 0 to 1)"),
+        new("-woods-at-dusk", "light", "off: a wood, a bush and the grass take up to twice the sky's light once the sun is down and stay green under a violet sky (on: all that grows darkens with the sky, near and far alike)"), new("-leaf-light", "world", "on (D65); -not leaf-light: a leaf lit only on its face, black against a low sun, as before (a number after it: the strength from 0 to 1)"),
         new("-legends", "islandmaker", "on (D66); -not legends: no giant bird's shadow and no tracks that glow (on, with -made-islands and -island-plants)"),
         new("-gravel-streams", "landplan", "off: a stream on an island is a blue stain in the grass (on: on an island made land first it runs clear over pale gravel; on every other it is a brook half a metre to two wide in a notch of its own, along the lowest line of the ground, with small falls, pools, stones and ferns)", "#1819"),
         new("-ground-underfoot", "world", "on (D66); -not ground-underfoot: the ground near the eye a smooth painted floor, as before (not at low detail)"),
         new("-loose-many", "measure", "off"),
+        new("-old-land", "islandmaker", "off: the ordinary islands' hills are the maker's own (on: thousands of years of water have shaped them before anything is laid on them)", "#1770"),
         new("-land-first", "freshcity", "off: every great city laid by today's planner on the island as rolled (on: a kind with a recipe gets an island made for it and is planned on it land first)", "#1794"),
-        new("-life-first", "freshcity", "off: a city made land first is planned on bare ground and nothing grows on its island but home's shore plants (on, with -land-first: what grows and lives on the chalk city's island comes first, and the city reads it as it reads the streams)", "#1807"),
+        new("-life-first", "freshcity", "off: a city made land first is planned on bare ground and nothing grows on its island but home's shore plants (on, with -land-first: what grows and lives on the island of every city made land first comes first, by its kind of ground, and the city and its towns read it as they read the streams)", "#1807"),
         new("-low-haze", "air", "off: the haze pales a mountain's head as much as its foot; on, it lies low over the sea and a high head stands clear (left out of a build made with --no-low-haze)", "#1746"),
         new("-made-islands", "islandmaker", "on (D66); -not made-islands: without it"),
         new("-many-stars", "sky", "on (D66); -not many-stars: the night's stars all much alike and no evening star"),
@@ -300,7 +304,7 @@ public static class CommandLine
         new("-no-rocks", "land", "off"),
         new("-no-shrine", "land", "off"),
         new("-no-skyline", "city", "off"),
-        new("-no-small-standins", "world", "off"),
+        new("-no-small-standins", "world", "off"), new("-clouds-at-once", "sky", "off: clouds are soft for up to half a second after a turn of the head, and dark upright lines can stand where land has just let go of them (on: each dot counts how often it was worked out, and the first times count for more)", "#1795"), new("-no-stripes", "sky", "off: faint level streaks can stand in far heaps under a big cloud's foot (on: each look at the clouds asks the weather map at places of its own, so nothing falls on the same rows)", "#1795"),
         new("-no-tree-standins", "look", "off"),
         new("-no-tree-pictures", "land", "off: a far tree is a picture of its near one; on: the old far shapes"),
         new("-trees-held", "land", "unset; near: every tree drawn at its near level however far, none: no tree at all, to hold the pictures against"),
@@ -310,7 +314,7 @@ public static class CommandLine
         new("-no-windows", "city", "off"),
         new("-not", "world", "unset: none left out (the names after it, beach talk: new parts and looks left out)"),
         new("-nothing-new", "world", "off (on, the game of before: no new part but those typed; what the tools that compare ask for)"),
-        new("-hand-first", "city", "on (D66); -not hand-first: nobody raises a hand before a newcomer has raised theirs (it needs -talk and -people too)"),
+        new("-hand-first", "city", "on (D66); -not hand-first: nobody raises a hand before a newcomer has raised theirs (it needs -talk and -people too)"), new("-three-hours", "city", "off: home tells of one shore at a time, nobody asks what was there, and a thing brought back from one means nothing to anybody at home; on, two people tell of two shores, each with a question that is answered when the crew is home again, a found thing is known at home and stays to be seen where it was given, and the board sends nobody to an empty shore a second time while a new one is told of (it needs -talk, -somebody-knows, -trade and -trails-to-views; docs/work/reviews/three-hours)"), new("-first-evening", "city", "off: as every game is; on, the first evening a crew is about at home the boatwrights' hen pole slips after dark and their three hens are out until somebody brings them home (it needs -people and -village-animals; docs/work/reviews/first-evening-for-two)"), new("-first-hour", "city", "off: as every game is; on, two of home's people stand at the dock as the first raft comes in, the first to speak says where the new mast stands and not what a canoe needs, home tells first of the village over the water, and somebody says that time goes by for a crew that sits, and at night that it is morning for who lies down by the fire (it needs -talk and -people; docs/work/reviews/first-hour)"),
         new("-first-squall-warns", "sky", "on (D66); -not first-squall-warns: the first trip's squall is told by the dark band behind, the creak and the wind's sound alone; on, a small gust passes first and runs on ahead, the light goes, the water is black with white crests, the sail hangs before the blow and a ribbon on the mast shows the wind"),
         new("-oars-where-to", "player", "on (D66); -not oars-where-to: at the oars a gamepad's left stick rows and turns her as W, A, S and D do; on, it says where to, as seen by the player, and the hands do the rest"),
         new("-sail-tucked", "boats", "on (D66); -not sail-tucked: the raft's sail hangs straight to its foot; on, its foot is tucked up at the middle, so that one sees where one sails"),
@@ -336,7 +340,7 @@ public static class CommandLine
         new("-pso-started-again", "player", "off"),
         new("-quit-by-menu", "measure", "unset: no quit"),
         new("-record-forms", "measure", "unset: no recording of the shaders' forms (the folder after it, then the chapters of FormChapters, all when none are named)"),
-        new("-river-to-follow", "landplan", "off: the valley isle's river is a stripe painted on its ground (on: a river from its spring to the sea with pools, riffles, falls, a lake, banks and a mouth, and the isle's beaches gentler; the longest streams of the ordinary islands rivers by the same rules, and from afar every stream a line of water and gravel)", "#1756"), new("-worn-valley", "landplan", "off: the valley isle's mountains are the file's, smooth (on: worn by thousands of years of water, with gullies, spurs and cliffs of broken rock; with -river-to-follow also the valley grown over: groves, meadow, reeds, a blue lake, green walls, tracks, a soft edge to the sand)", "#1770"), new("-valley-rock-flows", "landplan", "off: with -river-to-follow and -worn-valley the valley isle's mountains are great walls of an older rock, with columns at the fall and over the spring (on: columns in flows of unlike thickness everywhere)", "#1770"), new("-valley-rock-plain", "landplan", "off: the same (on: the older rock alone, no columns, the fall's walls broken blocks)", "#1770"),
+        new("-river-to-follow", "landplan", "off: the valley isle's river is a stripe painted on its ground (on: a river from its spring to the sea with pools, riffles, falls, a lake, banks and a mouth, and the isle's beaches gentler; the longest streams of the ordinary islands rivers by the same rules, and from afar every stream a line of water and gravel)", "#1756"), new("-worn-valley", "landplan", "off: the valley isle's mountains are the file's, smooth (on: worn by thousands of years of water, with gullies, spurs and cliffs of broken rock; with -river-to-follow also the valley grown over: groves, meadow, reeds, a blue lake, green walls, tracks, a soft edge to the sand)", "#1770"), new("-valley-rock-flows", "landplan", "off: with -river-to-follow and -worn-valley the valley isle's mountains are great walls of an older rock, with columns at the fall and over the spring (on: columns in flows of unlike thickness everywhere)", "#1770"), new("-valley-rock-plain", "landplan", "off: the same (on: the older rock alone, no columns, the fall's walls broken blocks)", "#1770"), new("-valley-start", "city", "off: a new game begins wrecked on the small island (on, with -river-to-follow or -worn-valley: aboard the ship before the mouth of the valley isle's river)"),
         new("-running-sand", "land", "on (D66); -not running-sand: the sand of a beach lies still in any wind"),
         new("-sail-in", "city", "off"),
         new("-sail-in-film", "measure", "off"),
@@ -380,10 +384,10 @@ public static class CommandLine
         new("-talk", "city", "on (D66); -not talk: the home village's people say nothing (it needs -people too; #1567)"),
         new("-three-cities", "city", "off: no world has the peak, the hollow or the deep (the word after it, near or far: how far from home the peak stands; near when none)"),
         new("-somebody-knows", "crossing", "on (D66); -not somebody-knows: nobody tells of a shore not walked and nothing lies half way (it needs -made-islands; the words need -talk, the homes of the islands -island-homes)"),
-        new("-hear-of-the-cities", "crossing", "off: nobody at home has a sign of the three far cities; on, each has a first sign in home's waters, one on the islands half way and one within sight, worked out from where it stands (it needs -made-islands and -somebody-knows; the words need -talk)"),
+        new("-sea-on-the-way", "crossing", "off: the open sea holds one small thing half way to a shore told of and else nothing; on, rocks, seals, gulls over a shoal and now and then a mast lie along the ways a raft takes, most of them round home, fixed by the world's seed (it needs -made-islands and -somebody-knows; docs/work/reviews/sea-on-the-way)"), new("-hear-of-the-cities", "crossing", "off: nobody at home has a sign of the three far cities; on, each has a first sign in home's waters, one on the islands half way and one within sight, worked out from where it stands (it needs -made-islands and -somebody-knows; the words need -talk)"),
         new("-torch-rain-out", "land", "60 s (Torches.RainOutDefault)"),
         new("-tour", "measure", "off"),
-        new("-trodden-ground", "paths", "on (D66); -not trodden-ground: a village's ground as before"),
+        new("-valley-coast", "landplan", "off: the valley isle nearly a square, as its file has it (on: its shore in bays and capes; the valley and its places stay where they are, #1720)"), new("-trodden-ground", "paths", "on (D66); -not trodden-ground: a village's ground as before"),
         new("-tour-from", "measure", "unset: 0"),
         new("-tour-lower-sail", "measure", "unset: the sail kept up"),
         new("-tour-post", "measure", "unset: the tour's own post"),

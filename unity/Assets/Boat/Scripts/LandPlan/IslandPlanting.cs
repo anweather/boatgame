@@ -4,7 +4,7 @@ using UnityEngine;
 // An ordinary island planted (#202), from its raised grid, its made ground and its kind's rules (PlantRules), as plain sums of its seed for the island's worker: first what each place is like on an 8 m grid (how sheltered from the weather, how far in a hollow, how near water), then rule by rule, the trees first: each try kept in its own slot across the cores and then taken in order where it has room, so the same island on every machine; the trees' shade is worked out before what grows under them. A bank too steep to call land but drawn green (GreenBank) takes only the kinds whose rule climbs that far, and a steeper one only what holds on banks (PlantBanks). Where a crew may sit and sleep is laid before the plants (IslandRests). Many a beach is a wide flat a hand's breadth over the sea (LowBeach), and it is planted from FlatShore in. Nothing stands on a way, a landing, a site, a bare cliff, a rock or in water. The home island's (HomePlanted) reads its place's shares, has its hand-laid things put first, and refuses what must stay clear there.
 public sealed partial class IslandPlanting
 {
-    public const float Coarse = 8f, ShadeCell = 4f, Lowest = 0.7f, Deepest = -1.2f, RoomCell = 6f, BeforeWay = 0.15f, PlainTree = 6f, CarpetWithin = 0.6f, GreenBank = 1.3f, HeartWithin = 0.75f, LowBeach = 0.22f, FlatShore = 4f, KeptBare = 0.35f;
+    public const float Coarse = 8f, ShadeCell = 4f, Lowest = 0.7f, Deepest = -1.2f, RoomCell = 6f, BeforeWay = 0.15f, PlainTree = 6f, CarpetWithin = 0.6f, GreenBank = 1.3f, HeartWithin = 0.75f, LowBeach = 0.22f, FlatShore = 4f;
 
     public readonly List<PlantedPiece> pieces = new();
     public readonly List<PalmPlan.Standing> shade = new();
@@ -86,7 +86,7 @@ public sealed partial class IslandPlanting
         var print = WorkKept.Print("planted " + planted.biome, plan);
         print.Add(planted.seed);
         print.Near(planted.peak);
-        foreach (int many in new[] { n, solid.Count, planted.lines.Count, planted.rounds.Count, planted.built.Count, planted.trodden.Count, planted.streets.Count }) print.Add(many);
+        foreach (int many in new[] { n, solid.Count, planted.lines.Count, planted.rounds.Count, planted.built.Count, planted.trodden.Count, planted.streets.Count, planted.tors.Count }) print.Add(many);
         print.Near(planted.view ?? Vector2.zero);
         print.Near(planted.landing ?? Vector2.zero);
         foreach (var round in planted.rounds) print.Near(round.at);
@@ -95,8 +95,9 @@ public sealed partial class IslandPlanting
 
     public static IslandPlanting Lay(PlantedIsland planted, IMadeGround made, float[] heights, int n, float step, float half, List<Vector3> solid, bool treesOnly = false)
     {
-        var rules = planted.rules ?? (planted.living != null ? PlantRules.Living(planted.biome, planted.living.Washed) : PlantRules.Of(planted.biome));
+        var rules = planted.rules ?? (planted.living != null ? PlantRules.Living(planted.biome) : PlantRules.Of(planted.biome));
         if (rules == null) return null;
+        if (planted.tors.Count > 0) rules = PlantRules.WithTops(rules, planted.biome);
         var g = new IslandPlanting(planted, made, heights, n, step, half);
         planted.home?.Ready();
         g.Look();
@@ -212,7 +213,7 @@ public sealed partial class IslandPlanting
 
     public PlantPlace At(Vector2 p)
     {
-        var at = new PlantPlace { seed = planted.seed, p = p, height = Height(p), way = planted.FromAWay(p), round = planted.FromARound(p), within = planted.InARound(p) };
+        var at = new PlantPlace { seed = planted.seed, p = p, height = Height(p), way = planted.FromAWay(p), round = planted.FromARound(p), within = planted.InARound(p), tor = planted.FromATor(p) };
         if (at.height < Deepest) return at;
         float dx = Height(p + new Vector2(1.5f, 0f)) - Height(p - new Vector2(1.5f, 0f)), dz = Height(p + new Vector2(0f, 1.5f)) - Height(p - new Vector2(0f, 1.5f));
         at.slope = Mathf.Sqrt(dx * dx + dz * dz) / 3f;
@@ -241,7 +242,7 @@ public sealed partial class IslandPlanting
         at.wide = PlantFields.At(planted.seed, 1, p, PlantFields.Wide);
         at.glade = PlantFields.At(planted.seed, 2, p, PlantFields.Glade);
         at.bed = PlantFields.At(planted.seed, 3, p, PlantFields.Bed);
-        if (planted.living != null) at.living = PlantRules.Lives(planted.living.At(p), at);
+        if (planted.living != null) at.living = PlantRules.Lives(planted.living.At(p), at, planted.biome);
         return at;
     }
 
@@ -335,7 +336,7 @@ public sealed partial class IslandPlanting
 
     bool Refused(PlantRule rule, PlantedPiece piece) => planted.home != null && planted.home.Refuses(piece.Local, rule.stem, Mathf.Max(rule.crown, rule.room) * piece.size, piece.at.y + rule.tall * piece.high, piece.at.y);
 
-    bool Suits(PlantRule rule, PlantPlace at) => at.height >= (planted.home == null && at.Beach && at.ashore > FlatShore ? Mathf.Min(rule.lowest, LowBeach) : rule.lowest) && at.slope <= rule.steepest && at.way > rule.fromAWay + BeforeWay && (rule.room > 0f ? at.round > rule.fromAWay : at.within < CarpetWithin) && (at.Dry || rule.inWater || rule.onBanks && at.Steep) && at.living.bare < KeptBare && !Kept(at.p);
+    bool Suits(PlantRule rule, PlantPlace at) => !(rule.crown > 0f && planted.InTheView(at.p, at.height)) && at.height >= (planted.home == null && at.Beach && at.ashore > FlatShore ? Mathf.Min(rule.lowest, LowBeach) : rule.lowest) && at.slope <= rule.steepest + planted.Clings && at.way > rule.fromAWay + BeforeWay && (rule.room > 0f ? at.round > rule.fromAWay : at.within < CarpetWithin) && (at.Dry || rule.inWater || rule.onBanks && at.Steep) && at.living.grows != Grows.Bed && !Kept(at.p);
 
     bool Kept(Vector2 p)
     {

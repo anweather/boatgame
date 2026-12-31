@@ -181,8 +181,9 @@ public sealed class PatchFire
         return any;
     }
 
-    public void Step(float rain, float sun, float wind)
+    public void Step(in PatchAir air)
     {
+        float rain = air.rain;
         for (int k = pools.Count - 1; k >= 0; k--)
         {
             var p = pools[k];
@@ -207,7 +208,7 @@ public sealed class PatchFire
                 rainOn[i] = 0;
             }
         }
-        weather.Step(rain, sun, wind);
+        weather.Step(air);
     }
 
     public int Pools => pools.Count;

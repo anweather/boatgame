@@ -161,17 +161,39 @@ public static class SleepingBody
         return BareFrom + 0.85f * broad + 0.2f * streak + 0.25f * broken - 1.3f * slope - OnTheFace * EasedShare.Smooth((Brow.x + 45f - b.x) / 20f) < 0f;
     }
 
+    public static bool OnTheMane(IslandRecipe asked, Vector2 p) => OnTheBody(asked, p) is var b && b.x > 60f && (b.x > ManeFrom + 9f * Mathf.Sin(b.y / 9f) || b.y > 272f);
+
+    public const float ManeFrom = 156f;
+
     public static float Warmth(IslandRecipe asked, Vector2 p) => PlantFields.At(asked.seed, PlantFields.BreathSalt, p, PlantFields.BreathWide);
 
     public static Color Painted(IslandRecipe asked, Vector2 p)
     {
         var b = OnTheBody(asked, p);
-        float patch = 0.5f + 0.5f * TestGround.Noise(b.x / 5.5f, b.y / 5.5f, 8536), fine = 0.5f + 0.5f * TestGround.Noise(b.x / 1.3f, b.y / 1.3f, 8534), dark = Mathf.Max(0.9f * Ridge(Mouth, b, 1.1f), Ridge(Lid, b, 0.9f));
+        float dark = Mathf.Max(0.9f * Ridge(Mouth, b, 1.1f), Ridge(Lid, b, 0.9f));
         foreach (var (line, _, half) in creases) dark = Mathf.Max(dark, 0.55f * Ridge(line, b, half * 0.7f));
-        float warm = EasedShare.Smooth((Warmth(asked, p) - WarmFrom) / WarmOver);
-        var hide = Color.Lerp(Color.Lerp(Deep, Pale, 0.65f * patch + 0.35f * fine), Warm, 0.4f * warm);
-        return Color.Lerp(hide, Crease, dark);
+        return Color.Lerp(Hide(asked, p, b), Crease, dark);
     }
+
+    static Color Hide(IslandRecipe asked, Vector2 p, Vector2 b)
+    {
+        float patch = 0.5f + 0.5f * TestGround.Noise(b.x / 5.5f, b.y / 5.5f, 8536), fine = 0.5f + 0.5f * TestGround.Noise(b.x / 1.3f, b.y / 1.3f, 8534);
+        float warm = EasedShare.Smooth((Warmth(asked, p) - WarmFrom) / WarmOver);
+        return Color.Lerp(Color.Lerp(Deep, Pale, 0.65f * patch + 0.35f * fine), Warm, 0.4f * warm);
+    }
+
+    public static Color Skin(IslandRecipe asked, Vector2 p, bool wet)
+    {
+        var b = OnTheBody(asked, p);
+        var c = Hide(asked, p, b);
+        c = new Color(c.r * SkinPale, c.g * SkinPale * 1.02f, c.b * SkinPale * 1.08f, 1f);
+        if (!wet) return c;
+        return Color.Lerp(c * 0.5f, Crust, EasedShare.Smooth(0.5f + TestGround.Noise(b.x / 2.1f, b.y / 2.1f, 8537)) * 0.55f);
+    }
+
+    public const float SkinPale = 1.3f;
+    public static readonly Color Waterline = new(0.4f, 0.4f, 0.385f);
+    static readonly Color Crust = new(0.6f, 0.58f, 0.52f);
 
     public const float BareFrom = 0.1f, OnTheFace = 0.75f, WarmFrom = 0.55f, WarmOver = 0.1f;
     static readonly Color Deep = new(0.35f, 0.355f, 0.36f), Pale = new(0.5f, 0.495f, 0.485f), Warm = new(0.53f, 0.47f, 0.445f), Crease = new(0.2f, 0.19f, 0.19f);

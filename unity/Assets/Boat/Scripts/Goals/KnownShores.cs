@@ -19,22 +19,34 @@ public sealed class ThingMet
 {
     public const int Lies = 0, Met = 1, Used = 2, Done = 3;
 
-    public int thing, stage;
+    public int thing, stage, laid;
+    public bool bare, arch, fisher, birds = true;
+    public float large = 1f;
     public long from, to;
     public Vector2 at;
     public float turn;
     public string boat = "";
 }
 
+public sealed class ShoreAsked
+{
+    public const int Open = 0, Been = 1, Answered = 2;
+
+    public int number, stage;
+    public long to;
+    public string wonder;
+}
+
 public sealed class KnownShores
 {
-    public const int Version = 1;
+    public const int Version = 2, WithNoQuestion = 1;
     public const string Head = "shores", None = "-";
 
     public enum ReadAs { Read, Empty, Newer, WillNotRead }
 
     readonly SortedDictionary<long, ShoreTold> told = new();
     readonly SortedDictionary<int, ThingMet> things = new();
+    readonly SortedDictionary<int, ShoreAsked> asked = new();
     int next;
 
     public int Overheard { get; set; } = -1;
@@ -46,6 +58,53 @@ public sealed class KnownShores
     public IEnumerable<ThingMet> Things => things.Values;
 
     public ShoreTold From(long shore) => told.TryGetValue(shore, out var t) ? t : null;
+
+    public static long OtherOf(long shore) => ~shore;
+
+    public ShoreTold Other(long shore) => From(OtherOf(shore));
+
+    public IEnumerable<ShoreAsked> Asked => asked.Values;
+
+    public ShoreAsked AskedOf(int number) => asked.TryGetValue(number, out var a) ? a : null;
+
+    public void Asks(ShoreTold t, string wonder)
+    {
+        if (wonder == null || asked.ContainsKey(t.number)) return;
+        asked[t.number] = new ShoreAsked { number = t.number, to = t.to, wonder = wonder };
+        Changes++;
+    }
+
+    public void Been(ICollection<long> walked)
+    {
+        foreach (var a in asked.Values)
+        {
+            if (a.stage != ShoreAsked.Open || !walked.Contains(a.to)) continue;
+            a.stage = ShoreAsked.Been;
+            Changes++;
+        }
+    }
+
+    public void NoLongerTellsOf(long shore, ICollection<long> walked)
+    {
+        if (Other(shore) is not { } other || !walked.Contains(other.to)) return;
+        if (other.thing >= 0 && things.TryGetValue(other.thing, out var unmet) && unmet.stage == ThingMet.Lies) things.Remove(other.thing);
+        told.Remove(other.from);
+        Changes++;
+    }
+
+    public ShoreAsked ToAnswer()
+    {
+        foreach (var a in asked.Values)
+            if (a.stage == ShoreAsked.Been) return a;
+        return null;
+    }
+
+    public void Answers(int number)
+    {
+        if (AskedOf(number) is not { stage: ShoreAsked.Been } a) return;
+        a.stage = ShoreAsked.Answered;
+        Changes++;
+    }
 
     public ShoreTold Numbered(int number)
     {
@@ -97,13 +156,14 @@ public sealed class KnownShores
 
     public string Text()
     {
-        var sb = new StringBuilder(Head).Append(' ').Append(Version).Append('\n');
+        var sb = new StringBuilder(Head).Append(' ').Append(asked.Count > 0 ? Version : WithNoQuestion).Append('\n');
         if (Overheard >= 0) sb.Append("overheard ").Append(Overheard).Append('\n');
         foreach (var t in told.Values)
             sb.Append("told ").Append(t.number).Append(' ').Append(t.from).Append(' ').Append(t.to).Append(' ').Append(N(t.at.x)).Append(' ').Append(N(t.at.y)).Append(' ').Append(N(t.toward.x)).Append(' ').Append(N(t.toward.y))
                 .Append(' ').Append(t.thing).Append(' ').Append(t.lived ? 1 : 0).Append(' ').Append(t.waits ? 1 : 0).Append(' ').Append(string.IsNullOrEmpty(t.biome) ? None : t.biome).Append(' ').Append(t.sign).Append('\n');
         foreach (var m in things.Values)
             sb.Append("thing ").Append(m.thing).Append(' ').Append(m.stage).Append(' ').Append(m.from).Append(' ').Append(m.to).Append(' ').Append(N(m.at.x)).Append(' ').Append(N(m.at.y)).Append(' ').Append(N(m.turn)).Append(' ').Append(m.boat).Append('\n');
+        foreach (var a in asked.Values) sb.Append("asked ").Append(a.number).Append(' ').Append(a.stage).Append(' ').Append(a.to).Append(' ').Append(a.wonder).Append('\n');
         return sb.ToString();
     }
 
@@ -111,6 +171,7 @@ public sealed class KnownShores
     {
         told.Clear();
         things.Clear();
+        asked.Clear();
         next = 0;
         Overheard = -1;
         Changes++;
@@ -149,6 +210,11 @@ public sealed class KnownShores
                         var m = new ThingMet { thing = I(w[1]), stage = I(w[2]), from = L(w[3]), to = L(w[4]), at = new Vector2(F(w[5]), F(w[6])), turn = F(w[7]), boat = string.Join(" ", w, 8, w.Length - 8) };
                         if (m.thing < 0 || m.thing >= HalfWay.Things.Length) throw new FormatException(lines[k]);
                         things[m.thing] = m;
+                        break;
+                    case "asked":
+                        var a = new ShoreAsked { number = I(w[1]), stage = I(w[2]), to = L(w[3]), wonder = string.Join(" ", w, 4, w.Length - 4) };
+                        asked[a.number] = a;
+                        next = Math.Max(next, a.number);
                         break;
                     default: throw new FormatException(w[0]);
                 }

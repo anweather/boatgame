@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// A forced stall and the frame after it (T85), in the open Editor's Play mode aboard the raft at sea: the main thread held for --ms (40) in one frame's update (FramePhases.StallMs), then the next frame's length and its physics steps (FramePhases.StepsAfterStall), against the most that Unity's catch-up cap allows (Maximum Allowed Timestep over the physics step); the raft's speed before and a second after; --cap <s> sets the cap for the run (0.333 was the old one); exits 1 when a frame after a stall ran more steps than the cap allows.
+// A forced stall and the frame after it (T85), in the open Editor's Play mode aboard the raft at sea: the main thread held for --ms (40) in one frame's update (FramePhases.Now.StallMs), then the next frame's length and its physics steps (FramePhases.Now.StepsAfterStall), against the most that Unity's catch-up cap allows (Maximum Allowed Timestep over the physics step); the raft's speed before and a second after; --cap <s> sets the cap for the run (0.333 was the old one); exits 1 when a frame after a stall ran more steps than the cap allows.
 import * as editor from '../../lib/editor.mjs';
 
 const usage = 'node tools/measure/play/stall.mjs [--ms 40] [--times 5] [--cap <seconds>]\n    a line a stall: the frame after it, its steps and the most the cap allows; the raft\'s speed before and after';
@@ -21,16 +21,16 @@ try {
   await r('if (!Castaway.Instance.CanSkip) Castaway.Instance.Begin(); return 1;');
   await editor.until('return Castaway.Instance.CanSkip;', { seconds: 60, what: 'the skip points open' });
   await r('Castaway.Instance.SkipToOpenSea(); return 1;');
-  await r(`FramePhases.Install(); ${cap > 0 ? `UnityEngine.Time.maximumDeltaTime = ${cap}f;` : ''} return 1;`);
+  await r(`FramePhases.Now.Install(); ${cap > 0 ? `UnityEngine.Time.maximumDeltaTime = ${cap}f;` : ''} return 1;`);
   await editor.seconds(6);
   const [most, step] = (await r(`${inv} return string.Format(inv, "{0}|{1}", UnityEngine.Time.maximumDeltaTime, UnityEngine.Time.fixedDeltaTime);`)).split('|').map(Number);
   const allowed = Math.ceil(most / step - 1e-6);
   console.log(`cap ${most.toFixed(3)} s, a physics step ${(step * 1000).toFixed(1)} ms: at most ${allowed} steps in a frame`);
   for (let i = 0; i < times; i++) {
     const before = await speed();
-    await r(`FramePhases.StallMs = ${ms}; return 1;`);
-    await editor.until('return FramePhases.StepsAfterStall >= 0;', { seconds: 30, what: 'the frame after the stall' });
-    const [steps, took] = (await r(`${inv} return string.Format(inv, "{0}|{1:0.0}", FramePhases.StepsAfterStall, FramePhases.MsAfterStall);`)).split('|').map(Number);
+    await r(`FramePhases.Now.StallMs = ${ms}; return 1;`);
+    await editor.until('return FramePhases.Now.StepsAfterStall >= 0;', { seconds: 30, what: 'the frame after the stall' });
+    const [steps, took] = (await r(`${inv} return string.Format(inv, "{0}|{1:0.0}", FramePhases.Now.StepsAfterStall, FramePhases.Now.MsAfterStall);`)).split('|').map(Number);
     await editor.seconds(1);
     const after = await speed();
     if (steps > allowed) over++;

@@ -1,37 +1,28 @@
-// Clefts of an island's broken cliffs choked with fallen rock (#1770): where one would drop in and not get out again the bottom is filled with loose stone, level as far as its round and falling away beyond it. Each is a place, the height it is filled to and its round, found by core/Experiments/E1770 (worn-chokes) and told to BrokenCliffs with what is spared.
+// Clefts and pockets of broken rock choked with fallen stone (brief 601): how high loose stone lies in each, told on a grid of a metre and handed to BrokenCliffs as a heap. Where one would drop in and not get out again by stepping and jumping (HollowsChoked finds them, under overhangs too) it lies against the lowest lip, high enough to step out over, and falls away from it no steeper than feet go.
 using System.Collections.Generic;
 using UnityEngine;
 
 public sealed class ChokedClefts
 {
-    public const float Lies = 1.5f, RunsOut = 0.7f, Square = 8f;
+    public const float Every = 1f, None = -1e6f;
 
-    public readonly Vector4[] all;
-    readonly Dictionary<(int, int), List<Vector4>> near = new();
+    public readonly int[] at;
+    public readonly float[] high;
+    readonly Dictionary<long, float> all = new();
 
-    public ChokedClefts(Vector4[] all)
+    public ChokedClefts(int[] at, float[] high)
     {
-        this.all = all;
-        foreach (var c in all) Lie(c, c.w + RunsOut);
+        (this.at, this.high) = (at, high);
+        for (int k = 0; k < high.Length; k++) all[Key(at[2 * k], at[2 * k + 1])] = high[k];
     }
 
-    void Lie(Vector4 c, float reach)
-    {
-        for (int j = Mathf.FloorToInt((c.z - reach) / Square); j <= Mathf.FloorToInt((c.z + reach) / Square); j++)
-            for (int i = Mathf.FloorToInt((c.x - reach) / Square); i <= Mathf.FloorToInt((c.x + reach) / Square); i++)
-                if (near.TryGetValue((i, j), out var some)) some.Add(c);
-                else near[(i, j)] = new List<Vector4> { c };
-    }
+    static long Key(int x, int z) => ((long)x << 32) ^ (uint)z;
 
     public float At(float x, float z)
     {
-        float most = BrokenCliffs.NoHeap;
-        if (!near.TryGetValue((Mathf.FloorToInt(x / Square), Mathf.FloorToInt(z / Square)), out var some)) return most;
-        foreach (var c in some)
-        {
-            float dx = x - c.x, dz = z - c.z, off = Mathf.Sqrt(dx * dx + dz * dz) - c.w;
-            if (off < RunsOut) most = Mathf.Max(most, c.y - Lies * Mathf.Max(0f, off));
-        }
-        return most;
+        int i = Mathf.FloorToInt(x / Every), j = Mathf.FloorToInt(z / Every);
+        if (!all.TryGetValue(Key(i, j), out float p) || !all.TryGetValue(Key(i + 1, j), out float q) || !all.TryGetValue(Key(i, j + 1), out float r) || !all.TryGetValue(Key(i + 1, j + 1), out float s)) return None;
+        float a = x / Every - i, b = z / Every - j;
+        return Mathf.Lerp(Mathf.Lerp(p, q, a), Mathf.Lerp(r, s, a), b);
     }
 }

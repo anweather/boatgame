@@ -3,7 +3,7 @@ public static class BeachLook
 {
     public const string Flag = "-beach";
 
-    public static float Shown = Strength(CommandLine.Given);
+    public static readonly float Shown = Strength(CommandLine.Given);
 
     public static float Strength(string[] args) => CommandLine.Strength(args, Flag, 0f, 1f);
 }

@@ -77,7 +77,7 @@ and the sailing word follows once in brackets.
   burning island's smoke by day and **glow** by night. Only ever over land; none proves nothing.
 
 **Long ages** (the)
-: The thousands of years of water that shape an island once, as it is made (`LongAges`, #1770): valleys, spurs, stream beds.
+: The thousands of years of water that shape an island once, as it is made (`LongAges`, #1770): valleys, spurs, stream beds. On the made islands, great ones too, behind `-old-land` (**old land**, `OldLand`), each kind of land in its own way, with lakes behind bars of rock and slides, and **tors**: low crags where the rock breaks through the tops (`OldTors`).
   A storm works by the same rule, in minutes and in the soil only (`StormGround`).
 
 **What the water left**
@@ -203,7 +203,13 @@ and the sailing word follows once in brackets.
   own in its `voice.json`): a hand that takes it takes the ask, walking off with it not taken refuses it, and given back
   with the ask done it is paid. On home's board (#1554, `AskToken`) it is a wooden slat that shows the thing wanted, a
   **token's notch** down its edge for each one asked, filled for each given, the pay as gold, silver and bronze discs, and
-  for an ask with a deadline a cord beside it, burning up from its foot, as long as the time left.
+  for an ask with a deadline a cord beside it, burning up from its foot, as long as the time left. One that sends a crew to an island (#1568) shows the island's
+  shore as the crew's chart has it, with a notch for each quarter to be drawn; one to an island nobody has seen, a bird flying from home.
+
+**Sent out to see**, **by the way home** and the **question**
+: What home's board asks a crew to look at and not to bring (#1568, `SendsOut`): a shore to draw, an island to find, done by holding the chart up at the board. An island **by the way
+  home** is a second one to sail past, so that a voyage goes out by one and home by another. The **question** (`WhyThere`) is why somebody wants to know of that island and no other,
+  put by the sign it shows over the sea or the kind of land it is (`Wonder`), another one for a kind of land the crew has stood on before; only going there answers it. While the ask is in hand its **mark** is on the chart in red.
 
 **Giving mat**
 : The woven mat before the ask board (#1560): what a taken ask wants, let go on it, is given: a notch fills on its token, and it is the
@@ -1370,7 +1376,7 @@ and the sailing word follows once in brackets.
   sheet of each frame's motion, which a flame's few big particles play (`tools/make/fire-bake.mjs`).
 
 **First hand** (raised)
-: The open hand the first grown villager raises to a crew that has never talked, before any of the crew has raised one (`TalkRound.MeetsFirst`), with the one line that says what the crew lacks for a canoe, once in a save; and, for each newcomer who has not raised theirs yet, the hand that same villager, or the nearest who is free within 5 m, then holds up until one is raised back (`-hand-first`, `Talk/HandFirst.cs`).
+: The open hand the first grown villager raises to a crew that has never talked, before any of the crew has raised one (`TalkRound.MeetsFirst`), with the one line that says what the crew lacks for a canoe (with `-first-hour`: where the new mast stands), once in a save; and, for each newcomer who has not raised theirs yet, the hand that same villager, or the nearest who is free within 5 m, then holds up until one is raised back (`-hand-first`, `Talk/HandFirst.cs`).
 
 **First trip's gust**
 : The one scripted event in the game (B39). The first time the raft comes
@@ -1875,10 +1881,18 @@ and the sailing word follows once in brackets.
 : A sight is a thing worth seeing; a vantage, the place it is seen from; the approach, how it is reached (a trail, a
   track, or wild); the tell, the sign that gives it away from further than it is seen (D36).
 
+**On the way**, **gate** and **row** (`-sea-on-the-way`; `docs/work/reviews/sea-on-the-way/`)
+: On the way is what stands along the ways a raft takes, fixed by the seed and never taken (`SeaOnTheWay`); half way is the one thing met once. A gate is two rocks to go between or round, a row three that shut one side.
+  A sea's **stone** is the one kind every rock of those waters is of (`SeaStones`). A **named rock** is a tall one home's people have a name for, said when they tell the way (`SeaRockOf`). A **fisher at anchor** is out by night with a lamp and answers a hail, a raised hand or a voice (`FisherAtNight`). A **breaking shelf** is the low rock that hardly shows: its sign is water that heaps up and breaks white, a pale patch, and birds that stand on what looks like water.
+
 **Tale**, **sign** and **half way** (`-somebody-knows`; `docs/research/second-evenings/`)
 : A tale is the one shore not walked yet that anybody you land among can tell you of: its way by the sun, in hands, and the sign it gives (`Tales`).
   A shore's sign is what is seen of it from the sea at that hour: a smoke, a still cloud, birds going home (`ShoreSigns`).
   Half way is the one of six small things a crew meets in the middle of the crossing there, each once (`HalfWay`).
+
+**Second shore**, a shore's **question** and **given back** (`-three-hours`; `docs/work/reviews/three-hours/`)
+: The second shore is the other one home tells of, by every second person (`ShoresHeard`). A shore's question is what somebody wonders about it when they tell of it (`WhyThere`); it is put again once the crew is home and answered a while later (`HomeAgain`).
+  Given back is a found thing in the hands of the one it was for, seen on a board by their door from then on (`NearKept`).
 
 **First sign**, **mark** (of a far city) and **low star** (`-hear-of-the-cities`; `docs/design/studies/how-one-hears-of-the-cities/`)
 : A first sign is the odd thing in home's waters that comes from a city nobody at home has seen: the **low star** (the fire on the mountain above the clouds, over the sea's edge until midnight),
@@ -2266,6 +2280,11 @@ and the sailing word follows once in brackets.
   bundles make a **woven sail**. While it has flax a small fire smokes beside
   the shelter.
 
+**Leading marks**, **in line**
+: Two marks one behind the other (#1782, behind `-leading-marks`): a low **white stone** near the water and a tall **red-topped pole**
+  behind it. Seen from the sea they are in line when the red top stands over the stone, and that line is the way in through the
+  reef. A crew carries and plants its own; a pair that stands goes on the **chart**. The near isle's tern and red fish are a pair nobody moves.
+
 **Loose thing**
 : Something lying about that a hand takes, carries and lets go: the raft's
   logs and mast while it is being built (both hands), a bundle of flax, a
@@ -2648,6 +2667,14 @@ and the sailing word follows once in brackets.
 **Roost**
 : Where a bird spends the night on its island, in trees or on open ground by
   its kind. Flying to it at dusk, a bird shows the way to land (D14).
+
+**Rail mark** (in the game behind `-find-the-way`, brief 536)
+: A peg set in a cut in the raft's rail, from the helm's own place, under whatever is steady while the bow is right: the low sun, the
+  **pole star**, home astern. Kept under it, the bow stays right; it says nothing once that thing is gone. Not the **notch** of the
+  **sun board**, which keeps for days.
+
+**Swell cord** (in the game behind `-find-the-way`, brief 536)
+: A shell on a short cord at the raft's port rail. It hangs plumb while the deck tips under it, so the swell's long slow swing is seen on board.
 
 **Rudder** and **steering oar**
 : What steers a moving boat: a blade in the water at the back, turned by the
@@ -3193,6 +3220,14 @@ and the sailing word follows once in brackets.
   the harpoon, pulling both, so a big thing tows the ship and she heels toward it. The other hand closed again
   cuts the line; held while empty, the gun is wound and loaded again in about 10 s.
 
+**A thing between two** (`-between-two`, off), its **keeper**, **handing over**, **catching**
+: A thing two players may both have their hands on (#1782, `Between/`): taken out of a friend's hand at arm's length by a hand that closes on it, thrown
+  by the hand that holds it (held longer than a tap, farther the longer, as a charm is) and caught by an open hand that closes as it comes; a long one
+  is carried by an end each. The keeper is the machine that answers who has it. The first two are the **hot coal** (from a fire to the cold **beacon**, a
+  cone of poles that burns once it is there) and the **long mast** (through a grove to its two **crutches**; a palm knocked drops a nut).
+  With the same switch every loose thing goes by it. The **hoop** on home's beach is a mark to throw at; the **bucket**, the **basket** and the **egg** lie by it.
+  A fish **slips** out of the hand until it has been caught three times.
+
 **Throw**
 : A thing in one hand thrown along the look (G10, `BoatPlan/Throwing`, shared with the harpoon of D24 and the
   harpoon gun's flight): the other, empty hand closed winds it up while the aim ring fills over a second, and
@@ -3533,11 +3568,16 @@ and the sailing word follows once in brackets.
 - **Animals ashore:** the twelve that move on a planted island (#246, `-animals-ashore`, off by default): crab, gull, goat, goose,
   rabbit, puffin, fruit bat, frog, firefly, lark, deer and seal. Each tells a crew something (its **sign**), has one way to
   safety it flees by, and lives in a **company** (a herd, a warren, a tree of bats) at one place by the hour.
+- **Sea lion:** a bull and his company lie at the water's edge of about half the islands with a shore (#1782, `-sea-lion`, off by default); on its
+  **days**, told by a head in the water off the landing, one comes to a raft left on the sand and lies on her two oars. It **minds** noise and
+  nearness and follows the loudest; it **blows** when it is out of breath.
 - **Hush:** all at once nothing sings: a hunter is moving near. Built, and made by nothing until the hunters come.
 - **Village animals:** the ones people keep (#99, `-village-animals`, off by default): at home the old yellow dog, hens and a cock, two
   goats on ropes, the growers' pig and nobody's cat; on the farms of the nine peoples one kind each.
 - **Errand:** what calls one of them from its day a while (a fish laid down, a hand letting it go) and brings it back to it.
 - **The dog's visits:** how often somebody of the crew has come near the old dog after being right away; from the fourth he gets up for them.
+- **Hens out in the dark:** the three hens of the boatwrights, once, on the first evening a crew is about at home (`-first-evening`, off): their pole slips and they run into the night. A hen **stares** at a lamp
+  that is held still, takes **fright** at everything else that comes near, and **minds** a lamp close by while somebody has her in their arms (`HensOut`).
 - **Roped goat:** the one goat of a herd with a rope's end round its neck, which a hand can take and lead.
 - **Home planted:** the home island's hill and woods as **six places** (#202, `-home-planted`, off by default): the shore, the
   **grove** (breadfruit behind the huts), the **gardens** (two beds, forty-two rows of taro), the **old wood** (where the stream

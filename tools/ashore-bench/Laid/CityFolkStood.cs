@@ -1,4 +1,4 @@
-// The people of a great city at one hour for the ashore bench (#1790): the city's own town and crowd (TalkTowns, CityCrowd), told of its squares as play tells them, each person within Reach of an eye drawn as play draws one near (PeopleShapes) in the kit's own plain colours (a city whose clothes are not drawn yet, magenta in play, in a dun stand-in). Somebody at work stands with their arms down: in play they swing them, and one moment of the swing held still is a person holding both arms out (508).
+// The people of a great city at one hour for the ashore bench (#1790): the city's own town and crowd (TalkTowns, CityCrowd), told of its squares as play tells them, each person within Reach of an eye asked for as play asks (CityPeople) and drawn by CityFolkDressed.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -7,8 +7,6 @@ using UnityEngine;
 public static class CityFolkStood
 {
     public const float Reach = 120f;
-    static readonly Color Undrawn = new(0.62f, 0.58f, 0.5f);
-
     public static CityCrowd Crowd(int seed, int key, CityPlan plan, IslandShape shape, SquaresLaid squares, CityBlocks blocks)
     {
         var town = TalkTowns.From(seed, key, plan, Vector2.zero);
@@ -37,73 +35,82 @@ public static class CityFolkStood
         return $"people out at {hour:0.0}: {all.Count}; {string.Join("; ", said)}";
     }
 
+    static float Drawn(float a, float b, float u) => Mathf.Lerp(a, b, u);
+
     public static Stand StoodAbove(CityPlan plan, float hour, List<Vector3> eyes, KitPeople looks)
     {
         if (plan.above == null) return null;
-        var s = new ForestShapes.Shape();
-        var all = new AboveFolk(plan.above).At(hour, 400.0);
-        foreach (var f in all)
+        var all = new List<FolkAsked>();
+        foreach (var f in new AboveFolk(plan.above).At(hour, 400.0))
         {
             if (eyes.All(e => (e - f.at).magnitude > Reach)) continue;
-            float u = Seeded.Unit(1861, f.who, 20);
-            var mesh = PeopleShapes.Figure(f.pace <= 0f ? PeopleShapes.Frame.Stand : f.carries ? PeopleShapes.Frame.Carry : PeopleShapes.Frame.Walk, u, false, "person above");
-            var at = Matrix4x4.TRS(f.at + Vector3.up * 0.02f, Quaternion.LookRotation(new Vector3(f.heading.x, 0f, f.heading.y)), Vector3.one * Mathf.Lerp(1.55f, 1.84f, u));
-            var cloth = looks.clothes[looks.ClothOf(Seeded.Unit(1861, f.who, 21))];
-            Color[] colours = { Swatches.Of(Substance.Skin).colour, cloth.dyed ?? (cloth.look == CityLooks.Missing ? Undrawn : KitMesh.ColourOf(cloth.look) * cloth.shade), Swatches.Of(Substance.Hair).colour, Swatches.Of(Substance.Bone).colour };
-            foreach (var part in mesh.triangles) Drawn(s, mesh, part.Value, at, colours[Mathf.Clamp(part.Key, 0, 3)].linear, Vector3.zero);
+            all.Add(new FolkAsked { who = 1000000 + f.who, at = f.at + Vector3.up * 0.015f, heading = f.heading, pace = f.pace, tall = Drawn(1.55f, 1.84f, Seeded.Unit(1861, f.who, 20)), age = PersonAge.Grown, stance = f.pace <= 0f ? CityStance.Standing : f.carries ? CityStance.Carrying : CityStance.Walking, thing = f.carries ? hour is < 6f or > 18.5f ? CityActs.Lamp : "basket" : null });
         }
-        return AsAStand(s, "People above");
+        return CityFolkDressed.Stood("People above", all, plan.theme.kit, looks, 400.0, eyes, new List<Vector3>());
     }
 
-    public static Stand Stood(CityCrowd crowd, int day, float hour, List<Vector3> eyes, Func<Vector2, float> ground, KitPeople looks, List<Vector3> lamps)
+    public static Stand Stood(CityCrowd crowd, int day, float hour, List<Vector3> eyes, Func<Vector2, float> ground, KitPeople looks, List<Vector3> lamps, Func<IReadOnlyList<(Vector2 at, Vector2 facing)>, RainFound> covers = null)
     {
-        var s = new ForestShapes.Shape();
-        foreach (var f in crowd.Everyone(day, hour))
+        var sky = CityFolkDressed.Rains ? Rainy(hour) : null;
+        List<FolkAsked> Asked(float at, bool still, Func<Vector2, float> foot) => crowd.Everyone(day, at, sky).Where(f => f.Shown && (!still || f.pose is not (CrowdPose.Walking or CrowdPose.Carrying))).Select(f => One(crowd, f, foot)).ToList();
+        var cuts = CommandLine.Has(CityFolkDressed.Flag) ? CityFolkDressed.Cut(crowd.town.voice, Enumerable.Range(0, 31).Select(k => Asked(6f + k * 0.5f, true, _ => 0f))) : null;
+        Console.WriteLine($"{(sky != null ? "in the rain" : "in fair weather")}: {crowd.Everyone(day, hour, sky).Count(f => f.Shown)} out, {crowd.Everyone(day, hour).Count(f => f.Shown)} on a fair day; walking at {crowd.Everyone(day, hour, sky).Where(f => f.Shown && f.pace > 0.05f).Select(f => f.pace).DefaultIfEmpty(0f).Average():0.00} m/s, {crowd.Everyone(day, hour).Where(f => f.Shown && f.pace > 0.05f).Select(f => f.pace).DefaultIfEmpty(0f).Average():0.00} on a fair day");
+        double world = 400.0 + hour * 50.0;
+        float HourAt(double w) => hour + (float)(w - world) / crowd.SecondsAnHour;
+        UnderCover under = null;
+        RainFound shower = null;
+        double from = world - (CityFolkDressed.Shower ?? 0f), until = CityFolkDressed.ShowerEnds is { } ends ? from + ends : double.PositiveInfinity;
+        if (CityFolkDressed.Shower is >= 0f && covers != null)
         {
-            if (!f.Shown || eyes.All(e => (new Vector2(e.x, e.z) - f.at).magnitude > Reach)) continue;
-            var p = f.who;
-            float u = p.U(900), tall = p.age == AgeBand.Child ? Mathf.Lerp(0.95f, 1.35f, u) : p.age == AgeBand.Old ? Mathf.Lerp(1.5f, 1.72f, u) : Mathf.Lerp(1.55f, 1.84f, u), broad = Mathf.Lerp(0.85f, 1.2f, p.U(901));
-            bool old = p.age == AgeBand.Old, bench = crowd.town.ground.benches.Any(b => (b.at - f.at).magnitude < 1.2f);
-            var frame = f.pose switch
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            var found = covers(UnderCover.Stalls(crowd));
+            var dry = found.spots;
+            shower = found.Where(UnderCover.Kept(crowd, crowd.Everyone(day, HourAt(from), sky)));
+            Console.WriteLine($"cloths: {found.cloths.Count} of {UnderCover.Stalls(crowd).Count} stalls have goods to cover, {shower.cloths.Count} are kept");
+            double looked = clock.Elapsed.TotalSeconds;
+            under = UnderCover.Settle(crowd, dry, from, (p, w) => crowd.Of(p, day, HourAt(w), sky));
+            Console.WriteLine($"a shower: {dry.Count} dry places in {dry.Select(d => d.bay).Distinct().Count()} bays, found in {looked:0.0} s; {under.Count} of {under.idle} idle people go under ({under.soonGone} soon on their way, {under.noneNear} with nothing free near, {under.noWay} with no way, {under.risen} get up from their seats), settled in {clock.Elapsed.TotalSeconds - looked:0.0} s");
+            Console.WriteLine("waiting by: " + string.Join(", ", under.Ways.Values.Where(v => !v.open).GroupBy(v => dry.First(d => d.at == v.path[^1]).bay).GroupBy(b => b.Count()).OrderBy(g => g.Key).Select(g => $"{g.Count()} times {g.Key}")));
+            Console.WriteLine("eyes on them: " + string.Join(", ", under.Ways.Values.Where(v => !v.open).GroupBy(v => dry.First(d => d.at == v.path[^1]).bay).OrderByDescending(b => b.Count()).Take(8).Select(b => (n: b.Count(), at: b.Aggregate(Vector2.zero, (t, v) => t + v.path[^1]) / b.Count(), b.First().facing)).Select(b => FormattableString.Invariant($"{b.at.x + b.facing.x * 4.6f + b.facing.y:0.0}:{b.at.y + b.facing.y * 4.6f - b.facing.x:0.0}:1.6>{b.at.x:0.0}:{b.at.y:0.0}:1.15 ({b.n})"))));
+            if (eyes.Count > 0) Console.WriteLine("where they wait: " + string.Join(", ", under.Ways.Values.Select(w => w.path[w.path.Count - 1]).OrderBy(p => eyes.Min(e => (new Vector2(e.x, e.z) - p).magnitude)).Take(12).Select(p => FormattableString.Invariant($"{p.x:0.0}:{p.y:0.0}"))));
+        }
+        List<FolkAsked> Moment(double w)
+        {
+            var all = new List<FolkAsked>();
+            foreach (var g in crowd.Everyone(day, HourAt(w), sky))
             {
-                CrowdPose.Walking => PeopleShapes.Frame.Walk, CrowdPose.Carrying => PeopleShapes.Frame.Carry, CrowdPose.Crafting => PeopleShapes.Frame.Work, CrowdPose.Buying => PeopleShapes.Frame.Buy,
-                CrowdPose.Keeping => PeopleShapes.Frame.Keep, CrowdPose.Playing => PeopleShapes.Frame.Play, CrowdPose.Sitting => bench ? PeopleShapes.Frame.SitBench : PeopleShapes.Frame.SitGround, _ => PeopleShapes.Frame.Stand,
-            };
-            var mesh = PeopleShapes.Figure(frame, p.U(902), old, "person");
-            var heading = f.heading.sqrMagnitude > 1e-6f ? f.heading : Vector2.up;
-            var at = Matrix4x4.TRS(new Vector3(f.at.x, ground(f.at) + 0.04f, f.at.y), Quaternion.LookRotation(new Vector3(heading.x, 0f, heading.y)), new Vector3(tall * broad, tall, tall * broad));
-            var cloth = looks.clothes[looks.ClothOf(p.U(904))];
-            Color[] colours = { Swatches.Of(p.U(903) < 0.5f ? Substance.Skin : Substance.Skin).colour, cloth.dyed ?? (cloth.look == CityLooks.Missing ? Undrawn : KitMesh.ColourOf(cloth.look) * cloth.shade), Swatches.Of(Substance.Hair).colour, Swatches.Of(Substance.Bone).colour };
-            var held = f.pose == CrowdPose.Carrying && f.thing == TownCalls.CarriedLamp ? PeopleShapes.HandOf(frame, p.U(902), old) : (Vector3?)null;
-            if (held is { } hand) lamps.Add(at.MultiplyPoint3x4(hand + PeopleShapes.LampFlame));
-            foreach (var (shape, moved) in held is { } h ? new[] { (mesh, Vector3.zero), (PeopleShapes.ThingMesh(PeopleShapes.Thing.Lamp), h) } : new[] { (mesh, Vector3.zero) })
-            foreach (var part in shape.triangles)
-            {
-                var c = colours[Mathf.Clamp(part.Key, 0, 3)].linear;
-                Drawn(s, shape, part.Value, at, c, moved);
+                var f = g;
+                if (!f.Shown || eyes.All(e => (new Vector2(e.x, e.z) - f.at).magnitude > Reach)) continue;
+                var stage = under?.Now(ref f, w, until) ?? RainStage.None;
+                var one = One(crowd, f, ground);
+                (one.under, one.dashes) = (stage == RainStage.Waits, stage == RainStage.Runs);
+                if (stage != RainStage.None) one.bench = false;
+                if (one.stance == CityStance.Keeping && shower?.Before(f.at) is { } cloth && StallCloth.Moves(cloth.Share(w, from, until))) (one.keeps, one.act) = (true, ActsInRain.On(RainDeed.Spreads));
+                if (cuts != null && cuts.TryGetValue(one.who, out var cut)) one.cut = cut;
+                all.Add(one);
             }
+            return all;
         }
-        return AsAStand(s, "People");
+        return CityFolkDressed.Stood("People", Moment(world), crowd.town.voice, looks, world, eyes, lamps, Moment, shower?.cloths.Select(c => (c, c.Share(world, from, until))));
     }
 
-    static void Drawn(ForestShapes.Shape s, Mesh shape, List<int> triangles, Matrix4x4 at, Color c, Vector3 moved)
+    static DaySky Rainy(float hour)
     {
-        c.a = 0f;
-        foreach (int k in triangles)
+        var sky = DaySky.Fair();
+        for (int h = Mathf.Max(0, (int)hour - 1); h <= (int)hour + 1; h++) sky.signs[h] = TalkSign.Rain;
+        return sky;
+    }
+
+    static FolkAsked One(CityCrowd crowd, CrowdFigure f, Func<Vector2, float> ground)
+    {
+        var p = f.who;
+        float u = p.U(900);
+        var heading = f.heading.sqrMagnitude > 1e-6f ? f.heading : Vector2.up;
+        return new FolkAsked
         {
-            s.tris.Add(s.verts.Count);
-            s.verts.Add(at.MultiplyPoint3x4(shape.vertices[k] + moved));
-            s.normals.Add(at.MultiplyVector(shape.normals[k]).normalized);
-            s.colors.Add(c);
-            s.sway.Add(Vector4.zero);
-        }
-    }
-
-    static Stand AsAStand(ForestShapes.Shape s, string name)
-    {
-        if (s.verts.Count == 0) return null;
-        var stand = new Stand(name, (s, 1e9f)) { foot = 1f, tint = new Vector4(0f, 0f, 1f, 1f), by = StandBy.Own, shadow = true };
-        stand.places.Add(Matrix4x4.TRS(Vector3.zero, Quaternion.identity, Vector3.one));
-        return stand;
+            who = p.index, at = new Vector3(f.at.x, ground(f.at) + 0.015f, f.at.y), heading = heading, pace = f.pace, stance = (CityStance)(int)f.pose, thing = f.thing, trade = p.trade, poor = p.home != null && p.home.poor,
+            age = p.age == AgeBand.Child ? PersonAge.Child : p.age == AgeBand.Old ? PersonAge.Old : PersonAge.Grown, tall = p.age == AgeBand.Child ? Drawn(0.95f, 1.35f, u) : p.age == AgeBand.Old ? Drawn(1.5f, 1.72f, u) : Drawn(1.55f, 1.84f, u),
+            bench = crowd.town.ground.benches.Concat(crowd.town.ground.tableBenches).Any(b => (b.at - f.at).magnitude < 1.2f), cramped = f.pose == CrowdPose.AtWork && !crowd.Free(f.at + heading.normalized * 0.8f),
+        };
     }
 }

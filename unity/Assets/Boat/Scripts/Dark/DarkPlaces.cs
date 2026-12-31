@@ -8,10 +8,13 @@ public sealed class DarkPlace
 {
     public object key;
     public Task<DarkBox> laying;
+    public Func<DarkBox> lay;
+    public const double AgainAfter = 10.0;
+    double again = double.NaN;
     public Func<Vector3, Vector3> into;
     public SunBeam beam;
     public Func<SunThrown?> thrown;
-    public float opensTo = EyeOpens.Most, lampsWeigh = 1f, blackness;
+    public float opensTo = EyeOpens.Most, lampsWeigh = 1f, sunWeighs = 1f, blackness;
     public Func<Vector3, bool> owns;
     public float handShare = DarkPlaces.HandShare;
     public readonly float[] groups = new float[LaidCorner.Groups];
@@ -21,6 +24,16 @@ public sealed class DarkPlace
     public DarkBox Box => laying.Status == TaskStatus.RanToCompletion ? laying.Result : null;
 
     public int Changed { get; private set; }
+
+    public Exception LaysAgain(double seconds)
+    {
+        if (laying is not { IsFaulted: true, Exception: var why }) return null;
+        bool says = double.IsNaN(again);
+        if (!says && seconds < again) return null;
+        if (!says) laying = LowWork.OutOfSight(lay);
+        again = seconds + AgainAfter;
+        return says ? why : null;
+    }
 
     public void Burns(int group, float much)
     {
@@ -65,7 +78,7 @@ public static class DarkPlaces
     {
         if (!On) return null;
         Take(key);
-        var place = new DarkPlace { key = key, into = into, beam = beam, laying = LowWork.OutOfSight(lay) };
+        var place = new DarkPlace { key = key, into = into, beam = beam, lay = lay, laying = LowWork.OutOfSight(lay) };
         Array.Fill(place.groups, 1f);
         places.Add(place);
         return place;

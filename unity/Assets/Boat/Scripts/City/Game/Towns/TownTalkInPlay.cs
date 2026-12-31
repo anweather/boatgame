@@ -128,6 +128,7 @@ public sealed class TownTalkInPlay : MonoBehaviour
     void Decide(double world, Vector3 looks)
     {
         SpokenKept.TakeLoaded();
+        if (arrived.Count == 0) LetsGoOfTheUndecided();
         hearers.Clear();
         if (Crews.Here is { } me) Add(Shared.Me, me.transform.position, looks, me.HandRaised, me.HandHeldOut);
         foreach (var c in Crews.Shared)
@@ -143,6 +144,12 @@ public sealed class TownTalkInPlay : MonoBehaviour
         if (talking.Open.Count == 0 || !Shared.Together || !GameClock.Reached(nextTell)) return;
         nextTell = GameClock.Next(TellsEvery);
         foreach (var s in talking.Open) Send(s);
+    }
+
+    void LetsGoOfTheUndecided()
+    {
+        foreach (int who in turned.Keys)
+            if (!talking.Opened(who) && talking.Held?.who != who) goes.Add(who);
     }
 
     TownStoodOne[] Reached()

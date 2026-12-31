@@ -5,7 +5,7 @@ using System.IO;
 using System.Text;
 using UnityEngine;
 
-// A scripted player at home and over the islands (-home-try <file>), ScriptedPlayer's with places named as the village's plan has them: s:<across>,<to sea>[,<up>] from the village's middle, h<hut>:<across>,<to the door>[,<up>] over a hut's floor, d:<across>,<out>[,<up>] from the dock's head, v:<east>,<north>[,<up>] over the valley isle's ground, w:<x>,<y>,<z>. at, go, run and look take such a place; stare keeps the look on one, head looks a way (yaw, pitch); folk says where everybody is and what they do; by <who> <metres> <degrees> stands before one of them and looks at their face; takes <kind> <hand> puts the nearest such thing in a hand; arm, hands, bed, jumps, oars, cast <charm> <place>, under, raft and led (RaftLed), knock, fly and film are deeds, move keeps going till the next move; homes <people> lists the island homes as far as a village of that people, down <x> <z> raises an island and stands on it, among <NearPeople|HomesPeople|home> says whose folk are meant; trace on <name> writes the feet, the eyes, the head's room and the flight's pace of every frame until trace off.
+// A scripted player at home and over the islands (-home-try <file>), ScriptedPlayer's with places named as the village's plan has them: s:<across>,<to sea>[,<up>] from the village's middle, h<hut>:<across>,<to the door>[,<up>] over a hut's floor, d:<across>,<out>[,<up>] from the dock's head, v:<east>,<north>[,<up>] over the valley isle's ground, w:<x>,<y>,<z>. at, go, run and look take such a place; stare keeps the look on one, head looks a way (yaw, pitch); folk says where everybody is and what they do; by <who> <metres> <degrees> stands before one of them and looks at their face; takes <kind> <hand> puts the nearest such thing in a hand; arm, hands, bed, jumps, oars, cast <charm> <place>, under, raft and led (RaftLed), cities (CitiesTried), knock, fly and film are deeds, move keeps going till the next move; homes <people> lists the island homes as far as a village of that people, down <x> <z> raises an island and stands on it, among <NearPeople|HomesPeople|home> says whose folk are meant; trace on <name> writes the feet, the eyes, the head's room and the flight's pace of every frame until trace off.
 public sealed class HomeTried : ScriptedPlayer
 {
     public const string AtHome = "-home-try";
@@ -20,7 +20,7 @@ public sealed class HomeTried : ScriptedPlayer
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void BeginAtHome()
     {
-        if (SwitchValue.After(AtHome) is { } file) new GameObject("Home tried").AddComponent<HomeTried>().file = file;
+        if (SwitchValue.After(AtHome) is { } file && !IsleTried.Follows(file)) new GameObject("Home tried").AddComponent<HomeTried>().file = file;
     }
 
     protected override Vector3 Corner => Vector3.zero;
@@ -37,7 +37,7 @@ public sealed class HomeTried : ScriptedPlayer
         return amongst == null ? VillagePeople.Home : default;
     }
 
-    static HomeVillagePlan Plan => HomeVillageLaid.PlanOf(IslandPlan.Home(Islands.Instance.seed));
+    static HomeVillagePlan Plan => HomeVillageLaid.PlanOf(IslandPlan.Home(GroundHere.Now.Seed));
 
     static Vector3 Over(Vector2 p, float ground, float up) => new(p.x, ground + up, p.y);
 
@@ -58,7 +58,7 @@ public sealed class HomeTried : ScriptedPlayer
             case 'd':
                 return Over(plan.site.DockHead + plan.site.Side * n[0] + plan.site.toSea * n[1], Deck, up);
             case 'v':
-                var isle = IslandPlan.Valley(Islands.Instance.seed);
+                var isle = IslandPlan.Valley(GroundHere.Now.Seed);
                 var there = isle.centre + new Vector2(n[0], n[1]);
                 return Over(there, Mathf.Max(isle.Height(there), 0f), up);
             default:
@@ -118,7 +118,7 @@ public sealed class HomeTried : ScriptedPlayer
             case "down":
                 return Down(s, new Vector2(N(w[1]), N(w[2])));
             default:
-                return Told(line, w) ?? RaftLed.Deed(line, w, Say) ?? base.Done(line, w);
+                return Told(line, w) ?? RaftLed.Deed(line, w, Say) ?? CitiesTried.Deed(w, Say) ?? base.Done(line, w);
         }
     }
 
@@ -206,7 +206,7 @@ public sealed class HomeTried : ScriptedPlayer
     {
         var here = new Vector2(s.transform.position.x, s.transform.position.z);
         var near = new List<IslandPlan>();
-        IslandPlan.Near(Islands.Instance.seed, here, within, near);
+        IslandPlan.Near(GroundHere.Now.Seed, here, within, near);
         foreach (var i in near) Say(string.Format(CultureInfo.InvariantCulture, "ISLE {0} at {1:0} {2:0}, {3:0} m round, {4:0} m high, {5:0} m off{6}", i.kind, i.centre.x, i.centre.y, i.radius, i.peak, (i.centre - here).magnitude, i.Broken ? ", broken cliffs" : ""));
     }
 
@@ -255,7 +255,7 @@ public sealed class HomeTried : ScriptedPlayer
 
     void HomesOf(string people)
     {
-        int seed = Islands.Instance.seed;
+        int seed = GroundHere.Now.Seed;
         var all = new List<PlacedIsland>(IslandHomes.World(seed).placed);
         all.Sort((a, b) => a.centre.sqrMagnitude.CompareTo(b.centre.sqrMagnitude));
         for (int k = 0; k < Mathf.Min(all.Count, 150); k++)

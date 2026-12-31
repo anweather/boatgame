@@ -26,11 +26,15 @@ export function photographOf(name) {
   return name.endsWith('away') ? 'dusk-away' : 'dusk-toward';
 }
 
-export function coloursOf(folder, names) {
-  const asked = names.map((name) => ({ name, file: join(folder, `${name}.png`), pitch: views().find((v) => v.name === name).pitch, fov: 70, places: seen[photographOf(name)], sun: name.startsWith('day') ? sunUp : 0, aside: sunAside[name.split('-').at(-1)] }));
+export function measured(pictures) {
+  const asked = pictures.map(({ name, file, pitch, fov, by, sun, way }) => ({ name, file, pitch, fov, places: seen[by], sun, aside: sunAside[way] }));
   const r = spawnSync('python3', ['-I', join(here, 'photographs.py')], { input: JSON.stringify(asked), encoding: 'utf8' });
   if (r.status !== 0) throw new Error(r.stderr);
   return JSON.parse(r.stdout);
+}
+
+export function coloursOf(folder, names) {
+  return measured(names.map((name) => ({ name, file: join(folder, `${name}.png`), pitch: views().find((v) => v.name === name).pitch, fov: 70, by: photographOf(name), sun: name.startsWith('day') ? sunUp : 0, way: name.split('-').at(-1) })));
 }
 
 export function table(rows) {

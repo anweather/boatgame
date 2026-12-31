@@ -8,8 +8,6 @@ public partial class Sailor
     PassageBody inCave;
     ICaveRock caveOf;
 
-    public PassageBody InCave => boat == null && DarkWalk.At(at) ? inCave : null;
-
     void ThroughTheCave(Vector2 move, bool took, bool[] hand)
     {
         OffBoat();

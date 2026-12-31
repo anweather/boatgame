@@ -35,13 +35,13 @@ public static class VillageFaults
         return bad;
     }
 
-    static bool StepsOffTheDock(HomeVillageSite site, Vector2 p)
+    public static bool StepsOffTheDock(HomeVillageSite site, Vector2 p)
     {
         var l = site.Local(p) - site.Local(site.dockFrom);
         return l.y > -WalkedStep && l.y < site.dockLength + HomeVillageSite.HeadLong + WalkedStep && Mathf.Abs(l.x) < HomeVillageSite.HeadHalfWide + WalkedStep;
     }
 
-    static bool AtATerraceWall(HomeVillagePlan plan, Vector2 p)
+    public static bool AtATerraceWall(HomeVillagePlan plan, Vector2 p)
     {
         foreach (var pad in plan.pads)
         {

@@ -117,6 +117,7 @@ public sealed class CityCrowd
     readonly Dictionary<string, CrowdDay> days = new();
     readonly object guard = new();
     readonly float secondsAnHour;
+    public float SecondsAnHour => secondsAnHour;
     Dictionary<int, List<(float from, float to)>> claims;
     Dictionary<int, List<(float from, float to)>> seats;
 
@@ -595,6 +596,19 @@ public sealed class CityCrowd
         return pulled;
     }
 
+    public List<Vector2> WayTo(Vector2 from, Vector2 to)
+    {
+        int c = NearestFree(to);
+        if (c < 0 || (Centre(c) - to).magnitude > NearlyThere) return null;
+        var last = Centre(c);
+        var way = Clear(from, last) ? new List<Vector2> { from, last } : Around(from, last);
+        if (way == null) return null;
+        if ((last - to).sqrMagnitude > 1e-4f) way.Add(to);
+        return way;
+    }
+
+    const float NearlyThere = 1.4f;
+
     Vector2 DoorStep(Person p, TalkHome home, Vector2 fallback, int salt)
     {
         if (home == null) return Snap(fallback);
@@ -1026,9 +1040,12 @@ public sealed class CityCrowd
             {
                 days.Clear();
                 lastFair = null;
+                lastSky = null;
                 sunOfDays = WalkedTime.Sun;
             }
         if (fair && lastFair is { } was && was.day == day) return was.cd;
+        if (!fair && stock == null && lastSky is { } seen && seen.day == day && ReferenceEquals(seen.sky, sky)) return seen.cd;
+        var given = sky;
         sky ??= DaySky.Fair();
         string key = Key(day, sky, stock);
         lock (guard)
@@ -1038,24 +1055,27 @@ public sealed class CityCrowd
                 cd = Prepare(day, sky, stock);
                 days[key] = cd;
             }
-            if (fair) lastFair = new FairDay(day, cd);
+            if (fair) lastFair = new HeldDay(day, null, cd);
+            else if (stock == null) lastSky = new HeldDay(day, given, cd);
             return cd;
         }
     }
 
-    sealed class FairDay
+    sealed class HeldDay
     {
         public readonly int day;
+        public readonly DaySky sky;
         public readonly CrowdDay cd;
 
-        public FairDay(int day, CrowdDay cd)
+        public HeldDay(int day, DaySky sky, CrowdDay cd)
         {
+            this.sky = sky;
             this.day = day;
             this.cd = cd;
         }
     }
 
-    volatile FairDay lastFair;
+    volatile HeldDay lastFair, lastSky;
     float sunOfDays = float.NaN;
 
     void HeldWhileAway(Piece[] pieces, PersonDay d)
@@ -1105,6 +1125,7 @@ public sealed class CityCrowd
                 pieces[k] = Walk(p, d.parts[k], start, end, before, cd);
             }
             Borrow(pieces, cd);
+            Hurries(pieces, sky);
             cd.tracks[p.index] = pieces;
         }
         foreach (var l in seats.Values) cd.benchSeats += l.Count;
@@ -1112,6 +1133,31 @@ public sealed class CityCrowd
         seats = null;
         Index(cd);
         return cd;
+    }
+
+    public const float HurriesBy = 1.4f;
+
+    static float WetShare(DaySky sky, float from, float to)
+    {
+        float wet = 0f;
+        for (int h = Mathf.FloorToInt(from); h <= Mathf.FloorToInt(Mathf.Min(to, 23.99f)); h++)
+            if (sky.At(h) is TalkSign.Rain or TalkSign.Storm) wet += Mathf.Min(to, h + 1f) - Mathf.Max(from, h);
+        return to > from ? Mathf.Clamp01(wet / (to - from)) : 0f;
+    }
+
+    static void Hurries(Piece[] pieces, DaySky sky)
+    {
+        for (int k = 0; k + 1 < pieces.Length; k++)
+        {
+            if (pieces[k] is not { path: not null } walk || pieces[k + 1] == null) continue;
+            float by = Mathf.Lerp(1f, HurriesBy, WetShare(sky, walk.from, walk.to)), lasts = walk.to - walk.from;
+            if (by == 1f) continue;
+            walk.to = walk.from + lasts / by;
+            walk.pace *= by;
+            if (pieces[k + 1].path != null) pieces[k + 1].to -= pieces[k + 1].from - walk.to;
+            pieces[k + 1].from = walk.to;
+            if (pieces[k + 1].path != null && k + 2 < pieces.Length && pieces[k + 2] != null) pieces[k + 2].from = pieces[k + 1].to;
+        }
     }
 
     void Index(CrowdDay cd)

@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Text;
 using UnityEngine;
 
 // A person's body as plain numbers, read from a small file (People/Crowd/<name>.bytes, the far figure, written by making/crowd_shapes.py; the near figure in the same form for pictures only): points in the arms-out stance each on up to four bones, faces with their colour, the part of a person it is a colour of and the flat plane they lie in, and the shapes that move the points before the bones do (Seated, the face). Laid on a pose here for pictures and tests; the crowd's own mesh is CrowdMesh.
@@ -34,44 +33,58 @@ public sealed class PersonShape
 
     public PersonShape Bare() => new(this);
 
+    public PersonShape(string name, Vector3[] points, byte[] bones, byte[] weights, int[] corners, int[] planes, Color32[] colours, PersonPiece[] parts, Vector3[] seated)
+    {
+        (this.name, this.points, this.bones, this.weights, this.corners, this.planes, this.colours, this.parts) = (name, points, bones, weights, corners, planes, colours, parts);
+        squares = new int[parts.Length];
+        Paint();
+        var of = new List<int>();
+        for (int i = 0; i < seated.Length; i++)
+            if (seated[i].sqrMagnitude > 2e-8f) of.Add(i);
+        if (of.Count > 0) shapes[Seated] = (of.ToArray(), of.ConvertAll(i => seated[i]).ToArray());
+    }
+
+    void Paint()
+    {
+        var known = new Dictionary<(int, PersonPiece), int>();
+        for (int i = 0; i < squares.Length; i++)
+        {
+            var key = (colours[i].r << 16 | colours[i].g << 8 | colours[i].b, parts[i]);
+            if (known.TryGetValue(key, out squares[i])) continue;
+            known[key] = squares[i] = painted.Count;
+            painted.Add((colours[i], parts[i]));
+        }
+    }
+
     public PersonShape(string name, byte[] d)
     {
         this.name = name;
-        if (d.Length < 9 || Encoding.ASCII.GetString(d, 0, 4) != Stamp) throw new System.FormatException(name + " is not a person's shape");
-        int count = System.BitConverter.ToUInt16(d, 4), faces = System.BitConverter.ToUInt16(d, 6), moved = d[8], at = 9;
+        if (d.Length < 9 || PersonBytes.Letters(d, 0, 4) != Stamp) throw new System.FormatException(name + " is not a person's shape");
+        int count = PersonBytes.UShort(d, 4), faces = PersonBytes.UShort(d, 6), moved = d[8], at = 9;
         points = new Vector3[count];
         for (int i = 0; i < count; i++) points[i] = Read(d, ref at, Grain);
         bones = Bytes(d, ref at, count * 4);
         weights = Bytes(d, ref at, count * 4);
         corners = new int[faces * 3];
-        for (int i = 0; i < corners.Length; i++, at += 2) corners[i] = System.BitConverter.ToUInt16(d, at);
+        for (int i = 0; i < corners.Length; i++, at += 2) corners[i] = PersonBytes.UShort(d, at);
         colours = new Color32[faces];
         for (int i = 0; i < faces; i++, at += 3) colours[i] = new Color32(d[at], d[at + 1], d[at + 2], 255);
         parts = new PersonPiece[faces];
         for (int i = 0; i < faces; i++) parts[i] = (PersonPiece)d[at++];
         planes = new int[faces];
-        for (int i = 0; i < faces; i++, at += 2) planes[i] = System.BitConverter.ToUInt16(d, at);
+        for (int i = 0; i < faces; i++, at += 2) planes[i] = PersonBytes.UShort(d, at);
         squares = new int[faces];
-        var known = new Dictionary<(int, PersonPiece), int>();
-        for (int i = 0; i < faces; i++)
-        {
-            var key = (colours[i].r << 16 | colours[i].g << 8 | colours[i].b, parts[i]);
-            if (!known.TryGetValue(key, out squares[i]))
-            {
-                known[key] = squares[i] = painted.Count;
-                painted.Add((colours[i], parts[i]));
-            }
-        }
+        Paint();
         for (int m = 0; m < moved; m++)
         {
             int letters = d[at++];
-            string title = Encoding.ASCII.GetString(d, at, letters);
+            string title = PersonBytes.Letters(d, at, letters);
             at += letters;
-            int n = System.BitConverter.ToUInt16(d, at);
+            int n = PersonBytes.UShort(d, at);
             at += 2;
             var of = new int[n];
             var by = new Vector3[n];
-            for (int i = 0; i < n; i++, at += 2) of[i] = System.BitConverter.ToUInt16(d, at);
+            for (int i = 0; i < n; i++, at += 2) of[i] = PersonBytes.UShort(d, at);
             for (int i = 0; i < n; i++) by[i] = Read(d, ref at, MoveGrain);
             shapes[title] = (of, by);
         }
@@ -80,7 +93,7 @@ public sealed class PersonShape
 
     static Vector3 Read(byte[] d, ref int at, float grain)
     {
-        var v = new Vector3(System.BitConverter.ToInt16(d, at), System.BitConverter.ToInt16(d, at + 2), System.BitConverter.ToInt16(d, at + 4)) / grain;
+        var v = new Vector3(PersonBytes.Short(d, at), PersonBytes.Short(d, at + 2), PersonBytes.Short(d, at + 4)) / grain;
         at += 6;
         return v;
     }

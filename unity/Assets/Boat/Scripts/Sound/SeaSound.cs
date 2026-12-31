@@ -133,7 +133,7 @@ public class SeaSound : MonoBehaviour
         else Set(wind, SeaRecipes.WindLoud(air) * shelter * HumsHeard.Room * Sounds.Stirring, RecordedParts.Pitch(SeaRecipes.WindPitch(air)), dt);
         EarsHeard.Air = air * Sounds.Stirring;
         float hs = sea.Waves.SignificantHeight, breaking = SeaRecipes.Breaking(sea.weather.windStrength);
-        var isles = Islands.Instance;
+        var isles = GroundHere.Now;
         float deep = isles != null ? sea.level - isles.HeightAt(new Vector2(eye.x, eye.z)) : 100f;
         float ashore = SeaRecipes.Ashore(deep);
         Set(wash, SeaRecipes.WashLoud(hs, breaking, ashore) * SeaRecipes.GustShare(gust) * HumsHeard.Room, RecordedParts.Pitch(SeaRecipes.WashPitch(breaking)), dt);

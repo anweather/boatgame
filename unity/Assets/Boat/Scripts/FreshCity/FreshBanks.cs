@@ -4,8 +4,11 @@ using UnityEngine;
 // The last work on a fresh city's ground (#1792): where a levelled strip ends or grows narrower and no wall stands, the step is spread into a bank of turf no steeper than people leave it, as far as the ways, the squares, the houses and the walls beside it give room. A hillside that was steep before anybody dug stays as it was.
 public sealed class FreshBanks
 {
-    public const float Steepest = 0.8f, ByASquare = 0.42f, SquareKeeps = 6f, WallKeeps = 1.1f, HouseKeeps = 0.7f, Enough = 0.02f;
+    public const float Steepest = 0.8f, ByASquare = 0.42f, SquareKeeps = 6f, WallKeeps = 1.1f, EndFree = 1f, HouseKeeps = 0.7f, Enough = 0.02f;
     public const int MostTurns = 3000000;
+    const int Sides = 4, Corners = 8;
+    const float Diagonal = 1.41421356f, Bare = 1.2f;
+    int round = Sides;
 
     readonly Levelled level;
     readonly LandField ground;
@@ -27,8 +30,19 @@ public sealed class FreshBanks
         Keep(plots);
         for (int o = 0; o < kept.Length; o++)
             if (Mathf.Abs(ground.v[o] - level.before.v[o]) > Enough) Asked(o);
+        Settled();
+        round = Corners;
+        for (int o = 0; o < kept.Length; o++)
+            if (!kept[o] && Mathf.Abs(ground.v[o] - level.before.v[o]) > Enough && Across(o) > Bare) Asked(o);
+        Settled();
+    }
+
+    void Settled()
+    {
         for (int turn = 0; turn < MostTurns && next.Count > 0; turn++) Spread(next.Dequeue());
     }
+
+    float Across(int o) => new Vector2(ground.v[o + 1] - ground.v[o - 1], ground.v[o + ground.wide] - ground.v[o - ground.wide]).magnitude / (ground.cell * 2f);
 
     void Keep(List<FreshPlot> plots)
     {
@@ -40,7 +54,16 @@ public sealed class FreshBanks
         foreach (var w in level.ways)
             for (int k = 1; k < w.line.Count; k++) Along(w.Flat(k - 1), w.Flat(k), w.half + Levelled.Shoulder * 0.6f);
         foreach (var r in level.runs)
-            for (int k = 1; k < r.line.Count; k++) Along(new Vector2(r.line[k - 1].x, r.line[k - 1].z), new Vector2(r.line[k].x, r.line[k].z), WallKeeps);
+        {
+            float along = 0f, whole = r.Length;
+            for (int k = 1; k < r.line.Count; k++)
+            {
+                Vector2 a = new(r.line[k - 1].x, r.line[k - 1].z), b = new(r.line[k].x, r.line[k].z);
+                float far = (b - a).magnitude;
+                along += far;
+                if (along - far >= EndFree && along <= whole - EndFree) Along(a, b, WallKeeps);
+            }
+        }
         foreach (var p in plots)
         {
             var box = new SquareOblong(p.at, p.front, p.wide, p.deep);
@@ -66,18 +89,18 @@ public sealed class FreshBanks
     {
         waits[o] = false;
         float low = float.MaxValue, high = float.MinValue;
-        for (int side = 0; side < 4; side++)
+        for (int side = 0; side < round; side++)
         {
             int by = Beside(o, side);
-            float natural = Mathf.Max(gentle[o] ? rise * ByASquare / Steepest : rise, Mathf.Abs(level.before.v[o] - level.before.v[by]));
+            float natural = Mathf.Max((gentle[o] ? rise * ByASquare / Steepest : rise) * (side < Sides ? 1f : Diagonal), Mathf.Abs(level.before.v[o] - level.before.v[by]));
             low = Mathf.Min(low, ground.v[by] + natural);
             high = Mathf.Max(high, ground.v[by] - natural);
         }
         float at = ground.v[o], to = low < high ? (low + high) * 0.5f : Mathf.Clamp(at, high, low);
         if (Mathf.Abs(to - at) < Enough) return;
         ground.v[o] = to;
-        for (int side = 0; side < 4; side++) Asked(Beside(o, side));
+        for (int side = 0; side < round; side++) Asked(Beside(o, side));
     }
 
-    int Beside(int o, int side) => side switch { 0 => o - 1, 1 => o + 1, 2 => o - ground.wide, _ => o + ground.wide };
+    int Beside(int o, int side) => side switch { 0 => o - 1, 1 => o + 1, 2 => o - ground.wide, 3 => o + ground.wide, 4 => o - 1 - ground.wide, 5 => o + 1 - ground.wide, 6 => o - 1 + ground.wide, _ => o + 1 + ground.wide };
 }

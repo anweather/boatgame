@@ -48,11 +48,17 @@ public sealed class SplitRock
     public SplitRock(StoneLayers layers)
     {
         (this.layers, whole, page, seed) = (layers, layers.page, layers.page.masses, layers.seed);
+        Great = new Vector3(page.wide, page.tall, page.deep);
+        Lesser = Great * page.lesser;
     }
 
     Vector3 Frame(float x, float y, float z, MassesKept kept)
     {
-        if (!kept.known || kept.x != x || kept.z != z) (kept.known, kept.x, kept.z, kept.lies) = (true, x, z, layers.Level(x, 0f, z));
+        if (!kept.known || kept.x != x || kept.z != z)
+        {
+            (kept.known, kept.x, kept.z, kept.lies) = (true, x, z, layers.Level(x, 0f, z));
+            kept.great.run.to = kept.lesser.run.to = float.MinValue;
+        }
         return new Vector3(East * x + North * z + page.lean * y, y + kept.lies, East * z - North * x + page.leanAside * y);
     }
 
@@ -62,8 +68,8 @@ public sealed class SplitRock
         return new Vector3(East * u - North * v - layers.dipEast * w, page.lean * u + page.leanAside * v + w, North * u + East * v - layers.dipNorth * w);
     }
 
-    public Vector3 Great => new(page.wide, page.tall, page.deep);
-    public Vector3 Lesser => Great * page.lesser;
+    public Vector3 Great { get; }
+    public Vector3 Lesser { get; }
 
     void Fill(MassesKept.Square into, int k, int i0, int j0, Vector3 size, int salt, bool strict)
     {
@@ -94,12 +100,47 @@ public sealed class SplitRock
         mass.nose = whole.nose * Mathf.Clamp01(0.5f + 0.45f * nose) + layers.Gullied(u, v);
     }
 
-    MassHere Nearest(Vector3 f, Vector3 size, int salt, bool strict, bool great, MassesKept.Level kept)
+    void Nearest(Vector3 f, float y, float risesBy, Vector3 size, int salt, bool strict, bool great, MassesKept.Level kept, ref MassHere found)
     {
-        float up = f.y / size.y, u0 = f.x / size.x, v0 = f.z / size.z, best = 99f, next = 99f, bestU = 0f, bestV = 0f;
-        int low = Mathf.FloorToInt(strict ? up : up - 0.5f), high = strict ? low : low + 1, pick = 0;
-        MassesKept.Square from = null;
-        Vector3 off = default, other = default;
+        float up = f.y / size.y, u0 = f.x / size.x, v0 = f.z / size.z;
+        ref var run = ref kept.run;
+        if (!(y > run.from && y < run.to)) Look(up, u0, v0, y, new Vector3(page.lean / size.x, risesBy, page.leanAside / size.z), size, salt, strict, great, kept);
+        float a = run.best.x - (u0 + run.bestU), b = run.best.z - (v0 + run.bestV);
+        found = run.square.of[run.pick];
+        if (page.round > 0f)
+        {
+            var off = new Vector3(a, strict ? run.best.y * (up - run.low - 0.5f) : run.best.y - up, b);
+            var other = new Vector3(run.next.x - (u0 + run.nextU), strict ? run.next.y * (up - run.low - 0.5f) : run.next.y - up, run.next.z - (v0 + run.nextV));
+            float best = Far(off, strict) - run.bestStrong, next = Far(other, strict) - run.nextStrong;
+            found.edge = 0.5f * (next - best) / Mathf.Max(Across(other - off, size).magnitude, 1e-4f);
+        }
+        found.at = new Vector3(a, strict ? run.low + 0.5f - up : run.best.y - up, b);
+    }
+
+    static float Far(Vector3 off, bool strict) => off.x * off.x + off.z * off.z + (strict ? off.y : off.y * off.y);
+
+    const float Sure = 1e-3f;
+
+    void Look(float up, float u0, float v0, float y, Vector3 rises, Vector3 size, int salt, bool strict, bool great, MassesKept.Level kept)
+    {
+        int low = Mathf.FloorToInt(strict ? up : up - 0.5f), high = strict ? low : low + 1, many = 0;
+        float down = 1e3f, on = 1e3f;
+        void Until(float at, float slope)
+        {
+            if (slope == 0f) return;
+            float by = at / slope;
+            if (by >= 0f) on = Mathf.Min(on, by);
+            else down = Mathf.Min(down, -by);
+        }
+        void Floors(float at, float slope)
+        {
+            float into = at - Mathf.Floor(at);
+            if (slope > 0f) (on, down) = (Mathf.Min(on, (1f - into) / slope), Mathf.Min(down, into / slope));
+            else if (slope < 0f) (on, down) = (Mathf.Min(on, -into / slope), Mathf.Min(down, -(1f - into) / slope));
+        }
+        Floors(strict ? up : up - 0.5f, rises.y);
+        System.Span<float> far = stackalloc float[8], leans = stackalloc float[8];
+        int best = -1, next = -1;
         for (int k = low; k <= high; k++)
         {
             ref var row = ref kept.rows[k & 1];
@@ -109,50 +150,72 @@ public sealed class SplitRock
                 row = (true, k, StoneLayers.Low(h), StoneLayers.High(h));
             }
             float u = u0 + row.u, v = v0 + row.v;
+            Floors(u - 0.5f, rises.x);
+            Floors(v - 0.5f, rises.z);
             int i0 = Mathf.FloorToInt(u - 0.5f), j0 = Mathf.FloorToInt(v - 0.5f);
             var square = kept.squares[(k & 1) * 4 + (i0 & 1) * 2 + (j0 & 1)];
             if (!square.known || square.k != k || square.i != i0 || square.j != j0) Fill(square, k, i0, j0, size, salt, strict);
-            for (int c = 0; c < 4; c++)
+            for (int c = 0; c < 4; c++, many++)
             {
                 var at = square.at[c];
-                float a = at.x - u, b = at.z - v, t = strict ? at.y * (up - k - 0.5f) : at.y - up, d = a * a + b * b + (strict ? t : t * t) - square.strong[c];
-                if (d < best)
-                {
-                    (next, other) = (best, off);
-                    (best, off) = (d, new Vector3(a, t, b));
-                    (from, pick, bestU, bestV) = (square, c, row.u, row.v);
-                }
-                else if (d < next) (next, other) = (d, new Vector3(a, t, b));
+                float a = at.x - u, b = at.z - v, t = strict ? at.y * (up - k - 0.5f) : at.y - up;
+                far[many] = a * a + b * b + (strict ? t : t * t) - square.strong[c];
+                leans[many] = -2f * (a * rises.x + b * rises.z) + (strict ? at.y : -2f * t) * rises.y;
+                if (best < 0 || far[many] < far[best]) (next, best) = (best, many);
+                else if (next < 0 || far[many] < far[next]) next = many;
             }
         }
-        if (!from.faced[pick])
+        for (int c = 0; c < many; c++)
         {
-            Faces(ref from.of[pick], (from.at[pick].x - bestU) * size.x, (from.at[pick].z - bestV) * size.z, great);
-            from.faced[pick] = true;
+            if (c != best) Until(far[c] - far[best], leans[best] - leans[c]);
+            if (page.round > 0f && c != best && c != next) Until(far[c] - far[next], leans[next] - leans[c]);
         }
-        var found = from.of[pick];
-        found.at = off;
-        if (page.round > 0f) found.edge = 0.5f * (next - best) / Mathf.Max(Across(other - off, size).magnitude, 1e-4f);
-        if (strict) found.at.y = low + 0.5f - up;
-        return found;
+        ref var run = ref kept.run;
+        (run.from, run.to, run.low) = (y - Mathf.Max(0f, down - Sure), y + Mathf.Max(0f, on - Sure), low);
+        MassesKept.Square Of(int c, out int pick, out float rowU, out float rowV)
+        {
+            int k = low + (c >> 2);
+            ref var row = ref kept.rows[k & 1];
+            (pick, rowU, rowV) = (c & 3, row.u, row.v);
+            return kept.squares[(k & 1) * 4 + (Mathf.FloorToInt(u0 + row.u - 0.5f) & 1) * 2 + (Mathf.FloorToInt(v0 + row.v - 0.5f) & 1)];
+        }
+        var second = Of(next, out int other, out run.nextU, out run.nextV);
+        (run.next, run.nextStrong) = (second.at[other], second.strong[other]);
+        run.square = Of(best, out run.pick, out run.bestU, out run.bestV);
+        (run.best, run.bestStrong) = (run.square.at[run.pick], run.square.strong[run.pick]);
+        if (run.square.faced[run.pick]) return;
+        Faces(ref run.square.of[run.pick], (run.best.x - run.bestU) * size.x, (run.best.z - run.bestV) * size.z, great);
+        run.square.faced[run.pick] = true;
     }
 
     public RockSplit At(float x, float y, float z, MassesKept kept)
     {
-        var f = Frame(x, y, z, kept);
-        bool broad = kept.broad;
-        var of = new RockSplit { frame = f, great = Nearest(f, broad ? page.broadly * Great : Great, RockMasses.GreatSalt, false, true, kept.great) };
-        of.split = !broad && of.great.split;
-        if (page.bedded)
-        {
-            of.bed = layers.Lying(f.y, ref kept.bed);
-            of.frame.y = (of.bed.layer + of.bed.up / of.bed.thick) * Lesser.y;
-        }
-        if (of.split) of.lesser = Nearest(of.frame, Lesser, RockMasses.LesserSalt, page.bedded, false, kept.lesser);
+        var of = new RockSplit();
+        At(x, y, z, kept, ref of);
         return of;
     }
 
-    public float MiddleOver(float x, float y, float z, MassesKept kept) => Nearest(Frame(x, y, z, kept), kept.broad ? page.broadly * Great : Great, RockMasses.GreatSalt, false, true, kept.great).at.y * page.tall;
+    public void At(float x, float y, float z, MassesKept kept, ref RockSplit of)
+    {
+        of.frame = Frame(x, y, z, kept);
+        bool broad = kept.broad;
+        Nearest(of.frame, y, 1f / (broad ? page.broadly * page.tall : page.tall), broad ? page.broadly * Great : Great, RockMasses.GreatSalt, false, true, kept.great, ref of.great);
+        of.split = !broad && of.great.split;
+        if (page.bedded)
+        {
+            of.bed = layers.Lying(of.frame.y, ref kept.bed);
+            if (kept.lesser.bed != of.bed.layer) (kept.lesser.bed, kept.lesser.run.to) = (of.bed.layer, float.MinValue);
+            of.frame.y = (of.bed.layer + of.bed.up / of.bed.thick) * Lesser.y;
+        }
+        if (of.split) Nearest(of.frame, y, 1f / (page.bedded ? of.bed.thick : Lesser.y), Lesser, RockMasses.LesserSalt, page.bedded, false, kept.lesser, ref of.lesser);
+        else of.lesser = default;
+    }
+
+    public float MiddleOver(float x, float y, float z, MassesKept kept)
+    {
+        Nearest(Frame(x, y, z, kept), y, 1f / (kept.broad ? page.broadly * page.tall : page.tall), kept.broad ? page.broadly * Great : Great, RockMasses.GreatSalt, false, true, kept.great, ref kept.over);
+        return kept.over.at.y * page.tall;
+    }
 
     public float Over(in RockSplit of) => page.upright * (of.split ? Mathf.Max(0f, of.lesser.at.y + 0.5f) * (page.bedded ? of.bed.thick : Lesser.y) : Mathf.Max(0f, of.great.at.y + 0.5f) * page.tall);
 
@@ -211,8 +274,18 @@ public sealed class MassesKept
         public readonly bool[] faced = new bool[4];
     }
 
+    internal struct Run
+    {
+        public float from, to, bestU, bestV, nextU, nextV, bestStrong, nextStrong;
+        public int low, pick;
+        public Square square;
+        public Vector3 best, next;
+    }
+
     internal sealed class Level
     {
+        public Run run;
+        public int bed;
         public readonly (bool known, int k, float u, float v)[] rows = new (bool, int, float, float)[2];
         public readonly Square[] squares = { new(), new(), new(), new(), new(), new(), new(), new() };
     }
@@ -221,6 +294,8 @@ public sealed class MassesKept
     internal (bool known, float from, float to, LayerHere here) bed;
     internal bool known;
     internal float x, z, lies;
+    internal MassHere over;
+    internal RockSplit here;
     public readonly bool broad;
 
     public MassesKept(bool broad = false) => this.broad = broad;

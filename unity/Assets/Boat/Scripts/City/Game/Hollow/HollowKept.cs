@@ -33,7 +33,7 @@ public sealed class HollowCell
 
 public sealed class HollowKept
 {
-    public const int Format = 3, Hours = TownKept.Hours;
+    public const int Format = 4, Hours = TownKept.Hours;
     const string Says = "boat hollow";
     const int Head = 0, Folk = 1, Box = 2, First = 3, PerRock = 5, PerCell = TownCellKept.Splits + 1;
 
@@ -146,7 +146,7 @@ public sealed class HollowKept
     {
         double began = clock();
         var (all, from, long_) = TownFile.Parts(file, Says, Format);
-        TownPacked.Read Open(int part) => new(all, from[part], long_[part]);
+        TownPacked.Read Open(int part) => new(all, from[part]);
         double opened = clock();
         var kept = new HollowKept();
         var h = Open(Head);

@@ -110,8 +110,8 @@ public sealed class ValleyIsleDress
 
     public static ValleyIsleDress HandIn(IslandWorld world, string folder, bool river = false, bool worn = false, ValleyRock rock = ValleyRock.Broken)
     {
-        var dress = Of(IsleFileGround.Read(folder).Eased(river));
-        if (worn) dress.Wear(river ? folder : null);
+        var dress = Of(IsleFileGround.Read(folder).AsItLies(river));
+        if (worn) dress.Wear(river && !IsleFileGround.Coast ? folder : null);
         if (worn && river) dress.Floor();
         var under = dress.Ground;
         if (!river)

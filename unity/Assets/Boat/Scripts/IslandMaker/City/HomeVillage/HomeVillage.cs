@@ -14,16 +14,20 @@ public static class HomeVillage
 
     public static HomeVillagePlan Lay(HomeVillageSite site) => Lay(site, HomeVillageLayout.Home);
 
-    public static HomeVillagePlan Lay(HomeVillageSite site, HomeVillageLayout layout)
+    public static HomeVillagePlan Lay(HomeVillageSite site, HomeVillageLayout layout) => Lay(site, layout, HomeGoodGround.OffAWay);
+
+    static HomeVillagePlan Lay(HomeVillageSite site, HomeVillageLayout layout, float offAWay)
     {
         var plan = new HomeVillagePlan { site = site, layout = layout, hearth = site.middle };
         plan.pieces.AddRange(layout.pieces(site));
         for (int i = 0; i < layout.huts.Length; i++) plan.huts.Add(Hut(site, layout.huts[i], i, layout.kept));
         if (layout.kept >= 0) Ashore(plan);
+        if (layout.made) HomeGoodGround.Moved(plan, offAWay);
         Pads(plan);
         foreach (var h in plan.huts) Raised(plan, h);
         foreach (var s in layout.shore) plan.shore.Add(Shore(plan, s));
         Ways(plan);
+        if (layout.made && offAWay < HomeGoodGround.OffAWayMost && HomeGoodGround.ShedInAWay(plan)) return Lay(site, layout, offAWay + 1.5f);
         Clearings(plan);
         HomeHouseholds.Furnish(plan);
         return plan;
@@ -107,7 +111,7 @@ public static class HomeVillage
         return true;
     }
 
-    static bool HasRoom(HomeVillagePlan plan, HomeHut h, float room)
+    public static bool HasRoom(HomeVillagePlan plan, HomeHut h, float room)
     {
         foreach (var p in h.Footprint())
         {
@@ -134,6 +138,15 @@ public static class HomeVillage
         h.onTheRound = (h.at - plan.site.middle).magnitude + Mathf.Max(h.wide, h.deep) * 0.5f < plan.site.round - 0.5f;
     }
 
+    const float ThroughTheFloor = 0.02f;
+
+    static float GroundWithin(HomeVillageSite site, HomeHut h)
+    {
+        float high = float.MinValue;
+        foreach (var p in h.Footprint(0.25f)) high = Mathf.Max(high, site.Ground(p));
+        return high;
+    }
+
     static void Pads(HomeVillagePlan plan)
     {
         var site = plan.site;
@@ -141,6 +154,13 @@ public static class HomeVillage
         foreach (var h in plan.huts)
         {
             Measure(plan, h, site.Ground);
+            if (h.kept && plan.layout.made && GroundWithin(site, h) > site.level + HomeVillageSite.HutFloorUp + ThroughTheFloor)
+            {
+                float across = 2f * (h.Radius + Apron);
+                var cut = new EarthPad(h.at, across, across, h.doorTo, site.level, 1f);
+                plan.pads.Add(new HomePad { name = h.name, hut = h.index, pad = cut });
+                earth.Add(cut);
+            }
             if (h.kept || h.form == HomeForm.Shed) { h.raise = HomeRaise.Footing; continue; }
             bool low = h.groundLow < LowGround || h.groundHigh - h.groundLow > 0.6f && h.walls == HomeWalls.Woven;
             if ((low || plan.layout.handed) && h.walls == HomeWalls.Woven) { h.raise = HomeRaise.Stilts; continue; }
@@ -254,6 +274,7 @@ public static class HomeVillage
         {
             for (int k = 0; k < 60 && (k < 24 && !OffWashUp(site, s) || plan.layout.kept >= 0 && plan.Ground(s.at) < DryFoot); k++) s.at -= down * 0.25f;
         }
+        if (plan.layout.made) HomeGoodGround.OffTheHouses(plan, s);
         s.ground = plan.Ground(s.at);
         return s;
     }
@@ -308,7 +329,7 @@ public static class HomeVillage
         {
             var wright = plan.huts[plan.layout.boatwright];
             var shed = plan.huts[plan.layout.shed];
-            Lead(plan, HomeWayKind.Shed, "from the boatwright's door to the canoe shed", wright.index, 0.8f, wright.DoorOut, shed.at - shed.Front * (shed.deep * 0.5f + 0.6f), plan.layout.made ? plan.site.At(15.6f, 30.8f) : null);
+            Lead(plan, HomeWayKind.Shed, "from the boatwright's door to the canoe shed", wright.index, 0.8f, wright.DoorOut, shed.at - shed.Front * (shed.deep * 0.5f + 0.6f), plan.layout.made && HomeGoodGround.AsDrawn(plan, shed) ? plan.site.At(15.6f, 30.8f) : null);
         }
         if (plan.layout.made) Lanes(plan);
         foreach (var s in plan.shore)

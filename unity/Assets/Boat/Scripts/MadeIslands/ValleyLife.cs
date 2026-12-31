@@ -20,8 +20,6 @@ public sealed partial class ValleyLife : ILivingGround
 
     public List<LivingStood> Stood => grown.stood;
 
-    public bool Washed => false;
-
     public ValleyLife(RiverGround made, IsleFileGround under, float half)
     {
         this.under = under;

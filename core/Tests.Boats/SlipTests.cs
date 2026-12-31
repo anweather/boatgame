@@ -312,4 +312,14 @@ public class SlipTests
         Assert.Greater(Of(2, 0.5f), Of(2, 0f), "the knife");
         for (int k = 0; k < 5; k++) Assert.Less(Mathf.Abs(SlipTallies.At(k).x - SlipYard.Bench.x), 1f, "a tally off the bench");
     }
+
+    [Test]
+    public void TheShipOnTheSlipIsLaidAsTheEarlierDayHasHer()
+    {
+        var seen = new SlipSeen();
+        seen.Look(ShipStage.SailsAndName, 4, true, 5000.0, false);
+        Assert.IsTrue(seen.Look(ShipStage.Keel, 1, true, 4000.0, true), "even while somebody looks: it is another day");
+        Assert.AreEqual(ShipStage.Keel, seen.stage);
+        Assert.AreEqual(1, seen.done);
+    }
 }

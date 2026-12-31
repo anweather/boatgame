@@ -102,6 +102,9 @@ public static partial class IslandPlantShapes
         IslandPlant.DatePalm => Small,
         IslandPlant.IceWindow => Small,
         IslandPlant.BrushTree => Small,
+        IslandPlant.Ohia => CutLeaves.On ? CutTree : Tree,
+        IslandPlant.OldThicket => new Levels { whole = 26f, low = 130f, far = 1500f, shadow = true },
+        IslandPlant.ManeWeed => new Levels { whole = 18f, low = 90f, far = 1500f },
         IslandPlant.NailStone => Small,
         IslandPlant.JawGate => Small,
         IslandPlant.ShutEye => Small,
@@ -178,6 +181,7 @@ public static partial class IslandPlantShapes
         IslandPlant.MeadowGrass => 3,
         IslandPlant.Breadfruit => 3,
         IslandPlant.Candlenut => 3,
+        IslandPlant.Ohia => 3,
         IslandPlant.HillTree => 5,
         IslandPlant.Ironwood => 3,
         IslandPlant.HillBush => 3,
@@ -193,7 +197,7 @@ public static partial class IslandPlantShapes
     };
 
     public static bool Barked(IslandPlant k) => k is IslandPlant.Oak or IslandPlant.Hawthorn or IslandPlant.FanTree or IslandPlant.ButtressTree or IslandPlant.BrowsedTree or IslandPlant.StiltTree or IslandPlant.TreeMallow or IslandPlant.RedPine
-        or IslandPlant.UmbrellaThorn or IslandPlant.JarTree or IslandPlant.DeadThorn or IslandPlant.Breadfruit or IslandPlant.TallBreadfruit or IslandPlant.Candlenut or IslandPlant.HillTree or IslandPlant.UncutTree or IslandPlant.Ironwood or IslandPlant.Pandanus or IslandPlant.Hibiscus;
+        or IslandPlant.UmbrellaThorn or IslandPlant.JarTree or IslandPlant.DeadThorn or IslandPlant.Breadfruit or IslandPlant.TallBreadfruit or IslandPlant.Candlenut or IslandPlant.HillTree or IslandPlant.UncutTree or IslandPlant.Ironwood or IslandPlant.Pandanus or IslandPlant.Hibiscus or IslandPlant.Ohia or IslandPlant.OldThicket;
 
     public static ForestShapes.Shape Make(IslandPlant k, int shape, Level level) => Trunkless(k, shape, Afar(k, WindCushion.Own(k, shape), level));
 
@@ -315,6 +319,9 @@ public static partial class IslandPlantShapes
         IslandPlant.Fireweed => Fireweed(shape, level),
         IslandPlant.SulphurVent => SulphurVent(shape, level),
         IslandPlant.BrushTree => BrushTree(shape, level),
+        IslandPlant.Ohia => Ohia(shape, level),
+        IslandPlant.OldThicket => OldThicket(shape, level),
+        IslandPlant.ManeWeed => Mane(shape, level),
         IslandPlant.WarmPools => WarmPools(level),
         IslandPlant.RustIronwood => RustIronwood(shape, level),
         IslandPlant.IronBeard => IronBeard(shape, level),

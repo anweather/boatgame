@@ -14,6 +14,8 @@ public sealed class Brook
 {
     public const float Every = 0.25f, Narrowest = 0.5f, Widest = 1.55f, WholeArea = 160000f, DeepestCut = 0.95f, LeastLong = 30f, LeastToTheSea = 14f, Bridged = 12f, Perched = 0.22f, Steeply = 0.9f, ToASide = 3.5f, EasySlope = 0.03f, SeaLevel = 0.03f, Spreads = 3.4f, Sheet = 0.05f;
 
+    const int ByALake = 3;
+
     public readonly int seed;
     public readonly BrookStep[] steps;
     public readonly bool fromUnder, goesUnder;
@@ -27,7 +29,7 @@ public sealed class Brook
     public sealed class Land
     {
         public Func<Vector2, float> ground, sand;
-        public Func<Vector2, bool> way, shut;
+        public Func<Vector2, bool> way, shut, lake;
     }
 
     public static List<Brook> Of(int seed, List<BrookDot> line, Land land)
@@ -47,7 +49,7 @@ public sealed class Brook
             if (!open[k]) held = Mathf.Min(wants, held + 0.02f);
             level[k] = held;
         }
-        return Parted(seed, steps, level, Joined(Lasting(open), steps, land), steps.Length > 0 && ground[^1] > BrookFlow.Sea * 0.25f);
+        return Parted(seed, steps, level, Joined(Lasting(open), steps, land), steps.Length > 0 && ground[^1] > BrookFlow.Sea * 0.25f, k => k >= 0 && k < steps.Length && land.lake != null && land.lake(steps[k].at));
     }
 
     static BrookStep[] Stationed(int seed, List<BrookDot> line, Land land)
@@ -145,7 +147,7 @@ public sealed class Brook
         return open;
     }
 
-    static List<Brook> Parted(int seed, BrookStep[] steps, float[] level, bool[] open, bool dry)
+    static List<Brook> Parted(int seed, BrookStep[] steps, float[] level, bool[] open, bool dry, Func<int, bool> lake)
     {
         var all = new List<Brook>();
         for (int from = 0; from < steps.Length;)
@@ -157,31 +159,31 @@ public sealed class Brook
             }
             int to = from;
             while (to < steps.Length && open[to]) to++;
-            bool ends = to == steps.Length && !dry && level[from] > 0.3f;
-            if ((to - from) * Every >= (ends ? LeastToTheSea : LeastLong)) all.Add(Made(seed + from * 7, steps, level, from, to, dry));
+            bool ends = to == steps.Length && !dry && level[from] > 0.3f, given = lake(from - ByALake), gives = lake(to + ByALake);
+            if ((to - from) * Every >= (ends || given || gives ? LeastToTheSea : LeastLong)) all.Add(Made(seed + from * 7, steps, level, from, to, dry, given, gives));
             from = to;
         }
         return all;
     }
 
-    static Brook Made(int seed, BrookStep[] whole, float[] level, int from, int to, bool dry)
+    static Brook Made(int seed, BrookStep[] whole, float[] level, int from, int to, bool dry, bool given, bool gives)
     {
         var s = new BrookStep[to - from];
         Array.Copy(whole, from, s, 0, s.Length);
         var wants = new float[s.Length];
         Array.Copy(level, from, wants, 0, s.Length);
-        bool goesUnder = to < whole.Length || dry;
+        bool goesUnder = !gives && (to < whole.Length || dry);
         Stepped(seed, s, wants);
         for (int k = 0; k < s.Length; k++)
         {
-            float begins = Mathf.Clamp01(k * Every / 2.5f), ends = goesUnder ? Mathf.Clamp01((s.Length - 1 - k) * Every / 1.5f) : 1f;
+            float begins = given ? 1f : Mathf.Clamp01(k * Every / 2.5f), ends = goesUnder ? Mathf.Clamp01((s.Length - 1 - k) * Every / 1.5f) : 1f;
             s[k].half *= Mathf.Lerp(0.35f, 1f, begins * ends);
             s[k].half *= Mathf.Lerp(1f, Spreads, s[k].sand);
             s[k].deep = Mathf.Lerp(s[k].deep, Sheet * 1.4f, s[k].sand);
             s[k].quick *= 1f - 0.72f * s[k].sand;
             s[k].still *= 1f - 0.7f * s[k].sand;
         }
-        return new Brook(seed, s, true, goesUnder);
+        return new Brook(seed, s, !given, goesUnder);
     }
 
     static void Stepped(int seed, BrookStep[] s, float[] wants)

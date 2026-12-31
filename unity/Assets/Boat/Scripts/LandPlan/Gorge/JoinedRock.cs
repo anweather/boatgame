@@ -2,10 +2,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class JoinedRock : IBrokenRock
+public sealed class JoinedRock : IBrokenRock, ILooksAgain
 {
     public readonly GorgeRock gorge;
-    readonly IBrokenRock cliffs;
+    public readonly IBrokenRock cliffs;
 
     public JoinedRock(GorgeRock gorge, IBrokenRock cliffs)
     {
@@ -19,6 +19,8 @@ public sealed class JoinedRock : IBrokenRock
     public static StoneLayers LayersIn(IBrokenRock rock) => ((rock as JoinedRock)?.cliffs ?? rock) is IslandCliffs island ? island.cliffs.layers : null;
 
     public RockChunks Chunks { get; }
+
+    public void LookAgain() => (cliffs as ILooksAgain)?.LookAgain();
 
     public LooseStones Stones => null;
 
@@ -77,9 +79,15 @@ public sealed class JoinedRock : IBrokenRock
     static CliffPiece.Part Together(CliffPiece.Part a, CliffPiece.Part b)
     {
         var corners = new List<CliffPiece.Corner>(a.corners);
-        var tris = new List<int>(a.tris);
-        foreach (int t in b.tris) tris.Add(a.corners.Length + t);
         corners.AddRange(b.corners);
+        var tris = new List<int>(a.tris.Length + b.tris.Length);
+        Add(0, a.curtain, 0, b.curtain);
+        Add(a.curtain, a.tris.Length, b.curtain, b.tris.Length);
+        void Add(int from, int to, int first, int last)
+        {
+            for (int k = from; k < to; k++) tris.Add(a.tris[k]);
+            for (int k = first; k < last; k++) tris.Add(a.corners.Length + b.tris[k]);
+        }
         return new CliffPiece.Part { corners = corners.ToArray(), tris = tris.ToArray(), curtain = a.curtain + b.curtain };
     }
 
@@ -94,6 +102,8 @@ public sealed class JoinedRock : IBrokenRock
         return new CliffSolid { key = a.key, at = at.ToArray(), tris = tris.ToArray(), stones = stones, lo = Vector3.Min(a.lo, b.lo), hi = Vector3.Max(a.hi, b.hi) };
     }
 
+    public bool CliffHole(int i, int j) => cliffs.Hole(i, j);
+
     public bool Hole(int i, int j) => gorge.Hole(i, j) || cliffs.Hole(i, j);
     public bool InHole(float x, float z) => gorge.InHole(x, z) || cliffs.InHole(x, z);
     public bool Changed(float x, float z) => gorge.InHole(x, z) ? gorge.Changed(x, z) : cliffs.Changed(x, z);
@@ -104,11 +114,12 @@ public sealed class JoinedRock : IBrokenRock
 
     sealed class Both : RockChunks
     {
-        readonly RockChunks one;
+        readonly RockChunks one, worn;
 
         public Both(RockChunks one, RockChunks other)
         {
             this.one = one;
+            worn = other is CliffChunks { worn: true } ? other : one;
             for (int level = 0; level < CliffKey.Levels; level++)
             {
                 var keys = new HashSet<CliffKey>(one.At(level));
@@ -121,7 +132,7 @@ public sealed class JoinedRock : IBrokenRock
         public override bool Solids => true;
         public override CliffKey Over(CliffKey key) => key.Coarser;
         public override float Away(CliffKey key, Vector3 eye) => key.Away(eye);
-        public override float Within(CliffKey key) => one.Within(key);
-        public override float Till(CliffKey key) => one.Till(key);
+        public override float Within(CliffKey key) => Mathf.Min(one.Within(key), worn.Within(key));
+        public override float Till(CliffKey key) => Mathf.Min(one.Till(key), worn.Till(key));
     }
 }

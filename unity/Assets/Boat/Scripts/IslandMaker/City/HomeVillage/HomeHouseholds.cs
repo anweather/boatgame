@@ -304,6 +304,7 @@ public static class HomeHouseholds
                 plan.things.Add(t);
                 return;
             }
+        if (Spins(t, w) && HomeMats.Laid(plan, h, t, w.at, w.turn)) return;
         plan.missed.Add((h.index, w.kind, w.why));
     }
 

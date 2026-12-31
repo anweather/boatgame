@@ -1,0 +1,10 @@
+{
+ "brief": 569,
+ "branch": "feature/the-sea-on-the-way",
+ "ready": true,
+ "page": null,
+ "look": ["docs/work/reviews/sea-on-the-way/1-seen.jpg", "docs/work/reviews/sea-on-the-way/2-map.png", "docs/work/reviews/sea-on-the-way/strips/world-2.txt"],
+ "wrong": ["nobody has seen it in Unity and no frame is measured", "on one's feet at night there are still up to 8 minutes with nothing near", "the way home of world 2 in strong wind is hardly better: storm signs hold the crew at plain time", "most of what is laid is rock, in four shapes"],
+ "next": ["the PC sails home from the other village once with -sea-on-the-way and measures a frame at the fullest place", "something to steer by at night, from things the game has"],
+ "ask": "Should the same rocks stand on the same way every time, as marks a crew learns, or would you rather have a barer sea with fewer of them?"
+}

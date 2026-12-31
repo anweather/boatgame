@@ -71,7 +71,7 @@ public class NetHaulTest : NetSteps
                 Next(14f, "at the forest island");
                 break;
             case 1:
-                if (Islands.Instance == null || !Islands.Instance.Ready || ResinTree.All.Count == 0) return;
+                if (GroundHere.Now == null || !GroundHere.Now.Ready || ResinTree.All.Count == 0) return;
                 {
                     Ends(x, out var low, out var high);
                     var d = Flat(low - high);

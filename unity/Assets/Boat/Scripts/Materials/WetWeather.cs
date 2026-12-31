@@ -11,11 +11,11 @@ public readonly struct WetWeather
     {
         public readonly float rain, sun, wind;
 
-        public Air(float rain, float sun, float wind)
+        public Air(float rain, float sun, Vector2 wind)
         {
             this.rain = rain;
             this.sun = sun;
-            this.wind = wind;
+            this.wind = wind.magnitude;
         }
     }
 

@@ -37,6 +37,7 @@ public sealed partial class WaterfallStep
         g.green = Ferns(g.home.green);
         g.bed = g.home.bed.ToMesh("Home's stream's bed", 1f);
         g.steps = g.home.steps.ToMesh("Home's stepping stones", 1f);
+        g.home.LetGo();
     }
 
     static Mesh Ferns(CutPieces of)

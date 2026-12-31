@@ -5,7 +5,8 @@ using UnityEngine;
 // Hold the rope in the played world (-hold-the-rope with -town peak-hanging; off, and then nothing here is made, loaded or sent): at the head of the plank street, by day, a woman of the Tied ties a rope round herself and holds its end out to whoever comes; what comes of it the rule says (RopeKeeping over RopeRound). The rule decides on the host's machine; a friend's hands are told to it and it tells everybody; each machine steps its own feet and a fall under way between two tellings, and shows what comes of it: her and three children (RopeFolk), the ropes as a boat's sheets are drawn, a line renderer each in the kit's rope (RopeLines), the loose gutter, the nets and the kite (RopeShapes), and in one's own arms, eyes and ears what the rope does (RopeFelt). Nothing is written on the screen but what she says.
 public sealed partial class RopeInPlay : MonoBehaviour
 {
-    public const string Flag = "-hold-the-rope", Folder = "PeakFolk/";
+    public const string Flag = "-hold-the-rope", Folder = "PeakFolk/", Kept = "rope";
+    const string TheHost = "host";
     public const int Rows = 164;
     public const float TellsOut = 0.1f, TellsNear = 0.4f, TellsFar = 3f, NearTo = 60f, Mouth = 1.35f, HoldsUpFrom = 2.4f, HoldsUpTo = 1.6f, SeesNets = 160f;
 
@@ -42,7 +43,7 @@ public sealed partial class RopeInPlay : MonoBehaviour
     LineRenderer kiteLine;
     float[] arrived;
     RopeHands sent;
-    float nextTell, clock, thread;
+    float nextTell, nextKnown, clock, thread;
     Vector3 tiedFrom;
     RopeStage said = (RopeStage)(-1);
     bool pointed, tells, wasOut, palm;
@@ -56,12 +57,13 @@ public sealed partial class RopeInPlay : MonoBehaviour
 
     float Hour => theSky.Here ? theSky.Hour : 12f;
 
-    public static RopeInPlay Begin(Transform town, float[] kept)
+    public static RopeInPlay Begin(Transform town, RopeKeeping before, string saved)
     {
         var go = new GameObject("Hold the rope");
         go.transform.SetParent(town, false);
         var rope = go.AddComponent<RopeInPlay>();
-        if (kept != null) rope.keeping.Hears(kept);
+        if (before != null) rope.keeping.GoesOnFrom(before);
+        else if (saved != null) rope.keeping.Opens(saved, Today);
         return rope;
     }
 
@@ -76,7 +78,7 @@ public sealed partial class RopeInPlay : MonoBehaviour
         (carried.Steps, carried.Wears) = (Steps, Wears);
         MenuRows.Place(Rows, true, add =>
         {
-            if (this == null || LandCrew.Mine is not { } me) return;
+            if (this == null || Crews.Here is not { } me) return;
             add("The rope: to the one who ties herself on", () => me.Strand(Corner + Stand, StandYaw));
             if (Shared.Keeper && theSky.Here) add("The rope: on to the next noon", () => theSky.ShiftHour(Mathf.Repeat(12f - Hour, 24f) + 24f));
         });
@@ -87,7 +89,7 @@ public sealed partial class RopeInPlay : MonoBehaviour
         Shared.RopeAsked = null;
         Shared.RopeTold = null;
         FairPlace.Forgets(Fair);
-        if (palm && LandCrew.Mine is { } me) me.PurseHand = -1;
+        if (palm && Crews.Here is { } me) me.PurseHand = -1;
         CarriedElse.Now.Lets(Grip);
         CarriedElse.Now.Unties();
         people?.Dispose();
@@ -147,8 +149,19 @@ public sealed partial class RopeInPlay : MonoBehaviour
 
     RopeOne? Mine()
     {
-        var s = LandCrew.Mine;
+        var s = Crews.Here;
         return s == null || s.Aboard || s.Swimming || s.Diving || s.Hanging ? null : RopeGround.One(Shared.Me, s.transform.position - Corner, s.Yaw * Mathf.Deg2Rad);
+    }
+
+    public void Opens(string saved) => keeping.Opens(saved, Today);
+
+    void Knows()
+    {
+        if (!Shared.Keeper || !GameClock.Reached(nextKnown)) return;
+        nextKnown = GameClock.Next(1f);
+        keeping.Knows(Shared.Me, TheHost);
+        foreach (var c in Crews.Shared)
+            if (Crews.Alive(c) && c.IsSpawned && !c.IsOwner) keeping.Knows(c.Who, c.Key);
     }
 
     static bool Level(in RopeOne o) => o.high > -7f && o.high < 3f;
@@ -167,7 +180,7 @@ public sealed partial class RopeInPlay : MonoBehaviour
 
     void Hands()
     {
-        var s = LandCrew.Mine;
+        var s = Crews.Here;
         if (s == null) return;
         if (pointed) s.LooseAt = null;
         int me = Shared.Me;
@@ -207,7 +220,7 @@ public sealed partial class RopeInPlay : MonoBehaviour
 
     Vector3? Fair(int who, Vector3 feet) => keeping.Out(who) ? Corner + RopeGround.Inside : null;
 
-    void Out(ILandCrew s, bool outThere)
+    void Out(IHere s, bool outThere)
     {
         if (outThere && !wasOut) tiedFrom = s.transform.position - Corner;
         if (outThere)
@@ -224,7 +237,7 @@ public sealed partial class RopeInPlay : MonoBehaviour
         wasOut = outThere;
     }
 
-    void ShowsTheWrist(ILandCrew s)
+    void ShowsTheWrist(IHere s)
     {
         var r = keeping.round;
         bool shows = keeping.Has(Shared.Me) && (r.stage == RopeStage.Thread && r.since > HoldsUpFrom || r.stage == RopeStage.Done && r.since < HoldsUpTo);
@@ -249,7 +262,7 @@ public sealed partial class RopeInPlay : MonoBehaviour
     Vector3 Steps(Vector3 step, float dt)
     {
         if (dt <= 0f || Mine() is not { } me) return step;
-        var by = keeping.Walks(me, new Vector2(step.x, step.z) / dt, LandCrew.Mine is { } s && s.Sits, dt, out leaned) * dt;
+        var by = keeping.Walks(me, new Vector2(step.x, step.z) / dt, Crews.Here is { } s && s.Sits, dt, out leaned) * dt;
         return new Vector3(by.x, step.y, by.y);
     }
 
@@ -269,7 +282,7 @@ public sealed partial class RopeInPlay : MonoBehaviour
         if (!keeping.Holds(who) || keeping.round.Holder(who) is not { } h || !(hand == 0 ? h.left : h.right)) return null;
         var feet = RopeGround.Town(h.aside, 0f, h.back);
         bool sits = h.sits;
-        if (mine && Mine() is { } me) (feet, sits) = (RopeGround.Town(me.aside, me.high, me.back), LandCrew.Mine is { } s && s.Sits);
+        if (mine && Mine() is { } me) (feet, sits) = (RopeGround.Town(me.aside, me.high, me.back), Crews.Here is { } s && s.Sits);
         return RopeLines.Grip(feet, sits, mine ? felt.leans : h.leans ? 1f : 0f, hand, true, RopeLines.Toward(keeping, made.folk, Friend()), mine ? felt.reach : RopeFelt.Drawn * Mathf.Clamp01(h.pull / RopeFelt.Full));
     }
 
@@ -293,7 +306,8 @@ public sealed partial class RopeInPlay : MonoBehaviour
         Hands();
         if (Shared.Crew) keeping.Follows(dt, Shared.Me);
         else keeping.Step(dt, Today, Hour, crew);
-        felt.Step(dt, keeping, Shared.Me, LandCrew.Mine is { } s && s.Sits);
+        Knows();
+        felt.Step(dt, keeping, Shared.Me, Crews.Here is { } s && s.Sits);
         CarriedElse.Now.eyes = keeping.Tied(Shared.Me) ? felt.eyes : Vector3.zero;
         Tell();
         Show(dt);

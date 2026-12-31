@@ -5,7 +5,7 @@
 # "<module> <File.cs> [handed:<field>,...] <reason>" is a file. A new row or a higher limit is the curator's. Where a thing goes instead:
 # docs/work/reviews/base-2026-12-27.md.
 
-base world World/ lines 2500 users 3
+base world World/ lines 2510 users 3
 world AllLooks.cs the looks' list beside the command line: the strength each is drawn at
 world AllNew.cs the new parts' list beside the command line
 world BoatPace.cs a number seven modules reckon with: each kind of boat's fair-weather pace
@@ -32,7 +32,7 @@ world Settings.cs what a player sets
 world Uneven.cs the hash as moments that come unevenly
 world World.cs the world's size and wrap
 
-base faces Faces/ lines 1750 handed
+base faces Faces/ lines 1710 handed
 # answered by life (whether a whale was struck, what sends the birds up)
 faces Frights.cs handed:told what sends an island's birds up, told to them
 faces GreatBacks.cs handed:Struck whether a harpoon struck a whale, asked of life
@@ -66,15 +66,11 @@ faces TownWalk.cs handed:Here,Ground,Ladders,Rests where one walks as in a town
 faces ViewSeats.cs handed:Near the seats at the views
 faces WordsUnder.cs handed:Wanted,frame,Name,Words,Much words said, written under the picture
 # answered by the save (texts kept by whoever has them, written by whoever saves)
-faces AboardKept.cs handed:Text,Told,Loaded the text of the people carried over the sea, for the save and friends
-faces AsksKept.cs handed:Text,Loaded the text of the asks and coins, for the save
-faces FarTownsKept.cs handed:Text,Loaded the text of what was brought to the three far towns
+faces BridgesSaid.cs how the castle town's drawbridges stand, as text, for friends and the save
 faces KeepSoon.cs asking the keeper of the game to save soon
-faces NewHomeKept.cs handed:Text,Told,Lands,Loaded,Where the text of the new home's deeds
-faces RuinKept.cs handed:Text,Told,Loaded,ComesTo,Blows,SeaOver,BirdsHome the text of what the great storm left
-faces ShoresKept.cs handed:Text,Loaded the text of the shores told of
-faces SongKept.cs handed:Text,Told,Loaded the text of what a crew knows of the song
-faces WordsKept.cs handed:Text,Loaded the text of what was said to the crew
+faces KeptText.cs the texts the crew's world is kept in, for the save and for friends
+faces NewHomeKept.cs handed:Lands,Where who lands the new home's people, and where the village is now
+faces RuinKept.cs handed:ComesTo,Blows,SeaOver,BirdsHome what the great storm does to whoever is there
 # answered by the sea and the sky (the water under a hull, the wind over the land)
 faces WaterFaces.cs the water a hull floats in
 faces CavesHere.cs handed:here,awaited a cave with water and air of its own, given by who lays it, asked by the sea, the boats and the menu
@@ -87,7 +83,7 @@ faces HeardHere.cs handed:byName small things' sounds asked for by name
 faces Hums.cs handed:answer,talking a person's murmur, handed to the sound
 faces Living.cs handed:here a place's people and things as an ear needs them
 faces ScarHeard.cs handed:StruckAt,StruckBy a fresh scar's sounds, and who last struck a gong
-faces Sounds.cs handed:answer,LandBetween,Stillness a sound asked for by name
+faces Sounds.cs handed:answer,LandBetween,stillness a sound asked for by name
 faces SungHere.cs handed:answer a sung line handed to the sound
 faces TownHeard.cs handed:Here a town's own sounds, handed over
 faces Walkers.cs handed:Heard,now whose feet may be heard

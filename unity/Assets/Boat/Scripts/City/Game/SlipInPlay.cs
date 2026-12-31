@@ -71,9 +71,9 @@ public sealed class SlipInPlay : MonoBehaviour
 
     static CityScene Here => CitiesInWorld.Instance != null && CitiesInWorld.Instance.Laid != null && CitiesInWorld.Instance.Laid.Laid ? CitiesInWorld.Instance.Laid : null;
 
-    static Boat Ship => OwnRafts.Instance != null ? OwnRafts.Instance.ship : null;
+    static Boat Ship => OwnRafts.TheShip;
 
-    static ShipStory Story => OwnRafts.Instance != null ? OwnRafts.Instance.Story : null;
+    static ShipStory Story => OwnRafts.TheStory;
 
     static float Hour => CityFaces.Hour;
 
@@ -128,7 +128,7 @@ public sealed class SlipInPlay : MonoBehaviour
         if (launching is { over: false, carrying: true } && Ship is { } ship && !ship.remote && Story is { } story)
         {
             ship.Afloat.Carried = null;
-            OwnRafts.Instance.Lay(ship, story.RestsAt, Quaternion.Euler(0f, story.RestsTurn, 0f));
+            ship.Afloat.LayAt(story.RestsAt, Quaternion.Euler(0f, story.RestsTurn, 0f));
         }
         EndLaunch();
         if (root != null) Destroy(root.gameObject);
@@ -279,10 +279,10 @@ public sealed class SlipInPlay : MonoBehaviour
     {
         if (coming == null) return;
         coming.gameObject.SetActive(true);
-        if (shown != null) Destroy(shown.gameObject);
+        KitDrawn.Gone(shown);
         shown = coming;
         coming = null;
-        if (goesOn != null) Destroy(goesOn.gameObject);
+        KitDrawn.Gone(goesOn);
         goesOn = null;
     }
 
@@ -349,7 +349,7 @@ public sealed class SlipInPlay : MonoBehaviour
         float wanted = paidShown + Mathf.Round(cutting * 12f) / 12f * 0.99f;
         if (tallies != null && Mathf.Approximately(wanted, tallyShown)) return;
         tallyShown = wanted;
-        if (tallies != null) Destroy(tallies.gameObject);
+        KitDrawn.Gone(tallies);
         var w = new ShipWright("the tallies");
         SlipTallies.Lay(w, paidShown, cutting, Prices);
         if (coinsShown > 0) SlipTallies.Coins(w, coinsShown / Coins.Gold, coinsShown % Coins.Gold / Coins.Silver, coinsShown % Coins.Silver);
@@ -360,7 +360,7 @@ public sealed class SlipInPlay : MonoBehaviour
 
     static readonly (int, int, int, int, int)[] Prices = SlipTallies.Of(System.Array.ConvertAll(ShipPieces.Of(ShipPrice.Default), p => (p.coins, p.timber, p.resin, p.sails)));
 
-    static int Seed => Islands.Instance != null ? Islands.Instance.seed : Islands.FirstSeed;
+    static int Seed => GroundHere.Seed;
 
     public static SlipTold Lies() => SlipTold.Heard(Shared.Places, Seed);
 
@@ -403,7 +403,7 @@ public sealed class SlipInPlay : MonoBehaviour
         if (ship.Stowed)
         {
             var (from, turned) = slip.Pose((float)t);
-            OwnRafts.Instance.Lay(ship, from, turned);
+            ship.Afloat.LayAt(from, turned);
         }
         Carry(ship, slip, story.LaunchedAt);
     }
@@ -436,7 +436,7 @@ public sealed class SlipInPlay : MonoBehaviour
     {
         if (launching == null) return;
         Calm();
-        if (launching.root != null) Destroy(launching.root.gameObject);
+        KitDrawn.Gone(launching.root);
         launching = null;
         seen = default;
         paidShown = -1;
@@ -455,7 +455,7 @@ public sealed class SlipInPlay : MonoBehaviour
         var pose = launching.way.At(t);
         if (!launching.carrying && ship != null)
         {
-            if (Shared.Keeper && !ship.remote && ship.Stowed) OwnRafts.Instance.Lay(ship, root.TransformPoint(pose.at), root.rotation * pose.Turn);
+            if (Shared.Keeper && !ship.remote && ship.Stowed) ship.Afloat.LayAt(root.TransformPoint(pose.at), root.rotation * pose.Turn);
             launching.carrying = !ship.Stowed;
         }
         if (ship != null) Carry(ship, told, launching.began);
@@ -518,7 +518,7 @@ public sealed class SlipInPlay : MonoBehaviour
     {
         var ship = Ship;
         if (ship == null || ship.remote || post == null || !Mine) return;
-        if (Shared.Keeper && ship.Stowed && !spoken.Contains("laid")) OwnRafts.Instance.Lay(ship, story.RestsAt, Quaternion.Euler(0f, story.RestsTurn, 0f));
+        if (Shared.Keeper && ship.Stowed && !spoken.Contains("laid")) ship.Afloat.LayAt(story.RestsAt, Quaternion.Euler(0f, story.RestsTurn, 0f));
         if (!spoken.Add("laid")) return;
         if (!launched && ship.Crew.Count > 0) return;
         if (ship.Afloat.TiedTo != null && ship.Afloat.TiedTo != post || (ship.transform.position - story.RestsAt).magnitude > 4f) return;
@@ -572,7 +572,7 @@ public sealed class SlipInPlay : MonoBehaviour
         if (held == (wedge != null)) return;
         if (!held)
         {
-            Destroy(wedge.gameObject);
+            KitDrawn.Gone(wedge);
             wedge = null;
             return;
         }
@@ -591,11 +591,21 @@ public sealed class SlipInPlay : MonoBehaviour
 
     static readonly ShipDress Bare = new() { onSlip = true, unlaid = true, stage = ShipStage.Keel };
 
+    List<SlipHand> HandsAt(double now) => launching is { over: false } ? SlipFolk.Launching((float)(now - launching.began)) : SlipFolk.Of(launching != null ? Bare : dress, Hour);
+
+    void Dressed(double now)
+    {
+        if (!OthersDressed.On || dress == null || folk == null || CityWardrobe.Of(at.Plan.theme.kit) is not { } city) return;
+        OthersDressed.AtTheSlip(city, folk, HandsAt(now), said != null);
+    }
+
     void Folk(double now)
     {
+        Dressed(now);
         if (!GameClock.Reached(nextFolk) || dress == null) return;
         nextFolk = GameClock.Next(0.08f);
-        var hands = launching is { over: false } ? SlipFolk.Launching((float)(now - launching.began)) : SlipFolk.Of(launching != null ? Bare : dress, Hour);
+        var hands = HandsAt(now);
+        if (OthersDressed.On && CityWardrobe.Of(at.Plan.theme.kit) != null) return;
         looks ??= ShipLook.HandLooks();
         while (figures.Count < hands.Count)
         {

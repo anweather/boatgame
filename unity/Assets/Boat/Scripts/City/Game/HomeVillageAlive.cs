@@ -126,7 +126,7 @@ public sealed class HomeVillageAlive : LiveVillage
         return HomePosts.Of(who, w) ?? (w == HomeWhen.Shade ? HomePosts.Of(who, HomeWhen.Noon) : null);
     }
 
-    public static HomeVillageAlive Of(HomeVillagePlan plan, CityCrowd crowd, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky = null, HomeStormDue due = null)
+    public static HomeVillageAlive Of(HomeVillagePlan plan, CityCrowd crowd, PeopleRows rows, IReadOnlyDictionary<string, PersonFrame> frames, int day, DaySky sky = null, HomeStormDue due = null, bool? firstLanding = null)
     {
         var folk = due == null ? null : new HomeStormFolk(plan, crowd.folk.routes, due);
         float hour = (float)(crowd.folk.settings.daySeconds / 24.0);
@@ -166,6 +166,7 @@ public sealed class HomeVillageAlive : LiveVillage
             people.Add(one);
             Alone(one, () => Days(p, one));
         }
+        if (firstLanding ?? FirstHour.On) apart.Try("who stands at the dock as the first raft comes in", () => HomeFirstLanding.Lay(plan, crowd.folk, people, day, hour));
         apart.Try("who stays out late", () => HomeEvenings.Late(plan, crowd.folk, people, day, sky, hour));
         foreach (var one in people)
         {
@@ -268,14 +269,15 @@ public sealed class HomeVillageAlive : LiveVillage
         return cut;
     }
 
-    public static LiveStay Way(HomeVillagePlan plan, IReadOnlyList<Vector2> way, float from, float pace)
+    public static LiveStay Way(HomeVillagePlan plan, IReadOnlyList<Vector2> way, float from, float pace, bool straight = false)
     {
-        var (path, along) = Laid(plan, way);
+        var (path, along) = Laid(plan, way, false, straight);
         return new LiveStay { from = from, to = from + Mathf.Max(0.5f, along[along.Length - 1] / pace), path = path, along = along };
     }
 
-    public static (Vector3[] path, float[] along) Laid(HomeVillagePlan plan, IReadOnlyList<Vector2> way, bool dryShod = false)
+    public static (Vector3[] path, float[] along) Laid(HomeVillagePlan plan, IReadOnlyList<Vector2> way, bool dryShod = false, bool straight = false)
     {
+        if (!straight) way = HomeTerraces.Round(plan, way);
         var path = new List<Vector3>();
         void Step(Vector2 p) => path.Add(On(plan, dryShod ? OnTheBoards(plan, p) : p));
         for (int i = 0; i < way.Count; i++)

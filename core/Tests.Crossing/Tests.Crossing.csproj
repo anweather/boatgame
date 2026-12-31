@@ -6,6 +6,9 @@
   <ItemGroup>
     <BoatModule Include="crossing;world;landplan;far;sky;air;sea;look;land;islandmaker;life;talk;chart;boatplan;goals;materials;kit" />
     <BoatModule Include="faces" />
+    <BoatModule Include="boats" />
+    <BoatModule Include="save" Why="boats's ChafedLines.cs uses ChafeSaved.cs" />
+    <BoatModule Include="people" Why="boats's FisherBody.cs uses PersonActs.cs" />
     <BoatModule Include="frame" />
     <BoatModule Include="chances" Why="life's FishFight.cs uses ChanceMoment.cs" />
     <BoatModule Include="leaves" Why="life's AshoreHeld.cs uses PlantFields.cs" />
@@ -16,7 +19,6 @@
     <BoatModule Include="paths" Why="the islands' plan hands its worn paths to the path kit (C172)" />
     <BoatModule Include="patches" Why="land's BuildingPatches.cs uses Patches.cs" />
     <BoatModule Include="planfaces" Why="the islands' plan handed to the far view's and the sky's faces as the game loads (PlanFacesFilled.cs, R40)" />
-    <BoatModule Include="wing" Why="islandmaker's WingMade.cs uses WingSeen.cs" />
     <BoatModule Include="dark" Why="landplan's GorgeDark.cs uses LaidLight.cs" />
   </ItemGroup>
 </Project>

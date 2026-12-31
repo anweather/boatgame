@@ -17,7 +17,7 @@ public static class VillageStormWatch
     {
         if (village is not HomeVillageAlive home) return false;
         var head = home.plan.site.DockHead;
-        foreach (var b in new Component[] { CityBoats.Raft, CityBoats.Ship })
+        foreach (var b in new Component[] { CityBoats.Raft, OwnRafts.TheShip })
             if (b != null && b is not Boat { Stowed: true } && new Vector2(b.transform.position.x - head.x, b.transform.position.z - head.y).magnitude is > Out and < OutMost) return true;
         return false;
     }

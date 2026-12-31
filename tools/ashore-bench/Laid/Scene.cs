@@ -37,7 +37,7 @@ public static class Scene
         WildWoods.Settles = DinosaurIsle.Settle;
         var source = MadeIslands.Use();
         source.Only = placed.key;
-        source.rivered = PlaceScene.River;
+        source.rivered = IslandWorld.Current.RiversToFollow = PlaceScene.River;
         MadeIslands.Planted = film != null ? LegendIsle.KeepTheLedge : null;
         var into = new List<IslandPlan>();
         source.In(seed, placed.i, placed.j, into);
@@ -104,7 +104,7 @@ public static class Scene
             Console.WriteLine($"the ground's fine skin: {skin.tris.Length / 3} triangles");
         }
         int groundTris = tris.Count / 3;
-        int nearCount = NearFirst(tris, island, asked.Select(a => FarScene.Eye(a, plan, of.eyes).Item1).ToList());
+        int nearCount = NearFirst(tris, island, asked.Select(a => FarScene.Eye(view.animals == "lion" || view.animals != null && a.StartsWith("see", StringComparison.Ordinal) ? "landing" : a, plan, of.eyes).Item1).ToList());
         Shadeless(corners, tris, island.Of<RocksStep.Made>().cut?.Where(p => At(p.square) >= 0).Select(p => p.levels[At(p.square)]).Select(c => (c.verts, c.normals, c.colors, c.looks, c.lichens, c.tris)), out int rocks);
         int stonesFrom = tris.Count;
         Shadeless(corners, tris, island.Of<PathStonesStep.Made>().pieces?.Where(p => At(p.square) >= 0).Select(p => p.levels[At(p.square)]).Select(c => (c.verts, c.normals, c.colors, (Vector4[])null, (Vector4[])null, c.tris)), out int stones);
@@ -229,8 +229,10 @@ public static class Scene
         var grown = GrownGroundLook.Of(plan);
         Global("_GrownLook", grown.x, grown.y, grown.z, grown.w);
         Global("_MadeLook", plan.made != null ? 1f : 0f);
-        var leaf = LeafLight.Shown(view.leaf, view.sunUp);
+        var leaf = LeafLight.Shown(view.leaf, view.sunUp, WoodsAtDusk.On);
         Global("_LeafLight", leaf.x, leaf.y, leaf.z, leaf.w);
+        var dusk = LeafLight.Dusked(view.leaf, view.sunUp, WoodsAtDusk.On);
+        Global("_LeafDusk", dusk.x, dusk.y, dusk.z, dusk.w);
         var sway = SwayPlan.At(view.clock, view.wind);
         Global("_SwayBend", sway.Bend.x, sway.Bend.y, sway.Bend.z, 0f);
         Global("_SwayFlap", sway.Flap.x, sway.Flap.y, 0f, 0f);

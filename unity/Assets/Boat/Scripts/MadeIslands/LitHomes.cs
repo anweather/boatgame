@@ -21,12 +21,13 @@ public sealed class LitHomes
     {
         var least = new float[Bearings];
         float reach = 2f * shape.recipe.Reach;
-        for (int k = 0; k < Bearings; k++)
+        GridRows.Each(Bearings, k =>
         {
             var way = IslandShape.Compass(360f * k / Bearings);
-            least[k] = float.MinValue;
-            for (float t = StepsFrom; t < reach; t += Step) least[k] = Mathf.Max(least[k], (shape.Height(new Vector2(lamp.x, lamp.z) + way * t) - lamp.y) / t);
-        }
+            float most = float.MinValue;
+            for (float t = StepsFrom; t < reach; t += Step) most = Mathf.Max(most, (shape.Height(new Vector2(lamp.x, lamp.z) + way * t) - lamp.y) / t);
+            least[k] = most;
+        });
         return least;
     }
 

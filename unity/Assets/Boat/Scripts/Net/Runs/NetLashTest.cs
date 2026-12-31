@@ -226,7 +226,7 @@ public class NetLashTest : NetRun
     {
         raft.Body.linearVelocity = Vector3.zero;
         raft.Body.angularVelocity = Vector3.zero;
-        OwnRafts.Instance.Lay(own, raft.transform.position + raft.transform.right * (raft.design.beam + 1.2f), raft.transform.rotation);
+        own.Afloat.LayAt(raft.transform.position + raft.transform.right * (raft.design.beam + 1.2f), raft.transform.rotation);
     }
 
     void Say(bool host, Boat raft, Boat own, string when)

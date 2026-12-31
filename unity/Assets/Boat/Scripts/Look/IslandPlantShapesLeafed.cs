@@ -34,7 +34,10 @@ public static partial class IslandPlantShapes
         IslandPlant.Thornbush or IslandPlant.Saltbush or IslandPlant.RustScrub => LeafPicture.Scrub,
         IslandPlant.SeaFan => LeafPicture.SeaLace,
         IslandPlant.BrushTree => LeafPicture.Pompom,
+        IslandPlant.Ohia => LeafPicture.OhiaLeaf,
         IslandPlant.RingFlower => LeafPicture.Flower,
+        IslandPlant.BackThicket or IslandPlant.OldThicket => LeafPicture.ThicketLeaf,
+        IslandPlant.ManeWeed => LeafPicture.ManeLock,
         _ => null,
     };
 
@@ -79,7 +82,11 @@ public static partial class IslandPlantShapes
         IslandPlant.UmbrellaThorn => LeafedUmbrella(shape, level, sheet),
         IslandPlant.SeaFan => LacedFan(shape, level, sheet),
         IslandPlant.BrushTree => LeafedBrushTree(shape, level, sheet),
+        IslandPlant.Ohia => LeafedOhia(shape, level, sheet),
         IslandPlant.RingFlower => LeafedRing(shape, level, sheet),
+        IslandPlant.BackThicket => LeafedBackThicket(shape, level, sheet),
+        IslandPlant.OldThicket => LeafedOldThicket(shape, level, sheet),
+        IslandPlant.ManeWeed => LeafedMane(shape, level, sheet),
         _ => Tuffet((int)k * 311 + shape * 47, level, sheet, k == IslandPlant.Saltbush ? LeafPicture.ScrubGrey : LeafPicture.Scrub, 0.95f, 0.95f, 8, 5, 3),
     };
 

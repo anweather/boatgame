@@ -84,7 +84,7 @@ public sealed class HollowInWorld : MonoBehaviour
         }
         MenuRows.Place(Rows, true, add =>
         {
-            if (Instance != null && LandCrew.Mine != null) add("Go to the city in the cave", () => Instance.StartCoroutine(Instance.Standing()));
+            if (Instance != null && Crews.Here != null) add("Go to the city in the cave", () => Instance.StartCoroutine(Instance.Standing()));
         });
     }
 
@@ -115,7 +115,7 @@ public sealed class HollowInWorld : MonoBehaviour
 
     static void Loaded(Scene scene, LoadSceneMode mode)
     {
-        if (Instance != null || Islands.Instance == null) return;
+        if (Instance != null || GroundHere.Now == null) return;
         var go = new GameObject("The city in the cave");
         SceneManager.MoveGameObjectToScene(go, scene);
         go.AddComponent<HollowInWorld>();
@@ -158,7 +158,24 @@ public sealed class HollowInWorld : MonoBehaviour
         Debug.Log("HOLLOW let go: everybody is far from it");
     }
 
-    static bool Within(Vector3 at) => Instance != null && Instance.laid != null && (at - Middle).sqrMagnitude < HollowLaying.Reach * HollowLaying.Reach;
+    public string ChairSaved
+    {
+        get
+        {
+            if (chair != null) return chair.Keeping.Saved();
+            if (chairTold == null) return null;
+            var left = new ChairKeeping(0);
+            return left.Read(chairTold) ? left.Saved() : null;
+        }
+    }
+
+    public void ChairOpens(string saved)
+    {
+        chairTold = null;
+        if (chair != null) chair.Opens(saved);
+    }
+
+    public static bool Within(Vector3 at) => Instance != null && Instance.laid != null && (at - Middle).sqrMagnitude < HollowLaying.Reach * HollowLaying.Reach;
 
     static float Under(Vector3 at) => Physics.Raycast(at + Vector3.up * 0.5f, Vector3.down, out var hit, Falls) ? hit.point.y : at.y - Falls;
 
@@ -176,7 +193,7 @@ public sealed class HollowInWorld : MonoBehaviour
 
     IEnumerator Start()
     {
-        while (LandCrew.Mine == null) yield return null;
+        while (Crews.Here == null) yield return null;
         if (StartPlace.OnTheHillsBeach) yield break;
         if (!WaysInWorld.BeginsThere) yield return Standing();
         else while (WaysInWorld.Going) yield return null;
@@ -188,7 +205,7 @@ public sealed class HollowInWorld : MonoBehaviour
     {
         Arriving = true;
         var stand = Middle + Begins;
-        var s = LandCrew.Mine;
+        var s = Crews.Here;
         float from = GameClock.RealFrameTime, stood = 0f;
         while (GameClock.RealFrameTime - from < WaitsFor && stood < StandsFor)
         {
@@ -204,7 +221,7 @@ public sealed class HollowInWorld : MonoBehaviour
 
     void Footing()
     {
-        var s = LandCrew.Mine;
+        var s = Crews.Here;
         if (s == null || !Laid || Arriving || !Within(s.transform.position) || DarkWalk.At(s.transform.position) || HillInWorld.OutOfDoors(s.transform.position) || s.Deck != null) return;
         var at = s.transform.position - Middle;
         if (!footing.SetsBack(at, Physics.Raycast(s.transform.position + Vector3.up * 0.3f, Vector3.down, OnIt))) return;
@@ -242,7 +259,7 @@ public sealed class HollowInWorld : MonoBehaviour
         ladders = city.ladders.ConvertAll(l => new ClimbLine(l.foot + Middle, l.head + Middle, l.faces, l.wide, l.before + Middle, l.past + Middle));
         var box = city.box;
         dark = DarkPlaces.Give(this, () => box, p => p - Middle, HollowLaying.Beam);
-        if (dark != null) (dark.opensTo, dark.lampsWeigh, dark.blackness) = (HollowLaying.EyeOpensTo, HollowLaying.LampsWeigh, HollowLaying.Blackness);
+        if (dark != null) (dark.opensTo, dark.lampsWeigh, dark.sunWeighs, dark.blackness) = (HollowLaying.EyeOpensTo, HollowLaying.LampsWeigh, HollowLaying.SunWeighs, HollowLaying.Blackness);
         if (dark != null && WaysInWorld.On) dark.owns = p => !DarkWalk.At(p);
         laid = new GameObject("Laid").AddComponent<HollowLaid>();
         laid.transform.SetParent(transform, false);
@@ -253,7 +270,7 @@ public sealed class HollowInWorld : MonoBehaviour
 
     void Chair()
     {
-        chair = ChairInPlay.Begin(transform, chairTold);
+        chair = ChairInPlay.Begin(transform, chairTold, BroughtInPlay.Kept(ChairInPlay.Kept));
         dark.thrown = () => ChairHour.Thrown(chair.Seconds);
     }
 

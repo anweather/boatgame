@@ -15,7 +15,9 @@ public sealed class PlayedSea
 
     static readonly ConcurrentDictionary<(IslandWorld, int), Lazy<List<AskPlace>>> places = new();
 
-    public static List<AskPlace> PlacesOf(int seed) => places.GetOrAdd((IslandWorld.Current, seed), k => new Lazy<List<AskPlace>>(() => AskPlaces.Of(k.Item2, p => Flax.Stands(p).Count > 0))).Value;
+    public static List<AskPlace> PlacesOf(int seed) => places.GetOrAdd((IslandWorld.Current, seed), k => new Lazy<List<AskPlace>>(() => AskPlaces.Of(k.Item2, FlaxGrows(k.Item2)))).Value;
+
+    public static Func<int, Func<IslandPlan, bool>> FlaxGrows = _ => p => Flax.Stands(p).Count > 0;
 
     public readonly int seed;
     public readonly List<PlacedIsland> placed;
@@ -95,9 +97,9 @@ public sealed class PlayedSea
         return signs[key] = HurryWatch.Signs(seed, new Vector2(key.Item1, key.Item2) * 1000f, key.Item3 * 60.0, pace, 0f);
     }
 
-    public Passage.Sailed Sail(IEnumerable<Vector2> way, AskBoat boat, double from, PaceSettings pace)
+    public Passage.Sailed Sail(IEnumerable<Vector2> way, AskBoat boat, double from, PaceSettings pace, Action<Passage.Moment> each = null)
     {
-        var p = new Passage { seed = seed, ground = Ground };
+        var p = new Passage { seed = seed, ground = Ground, each = each };
         p.way.AddRange(way);
         return p.Sail(boat.ToString(), boat == AskBoat.Ship ? Ship : Raft, (at, t) => Wind(at, t, pace), (at, t) => Signs(at, t, pace), pace, from);
     }

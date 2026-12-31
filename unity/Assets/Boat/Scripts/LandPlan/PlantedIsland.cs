@@ -32,7 +32,9 @@ public sealed class PlantedIsland
     public Vector2? view, landing;
     public readonly List<Round> built = new();
     public HomePlanted home;
+    public float Clings { get; set; }
     public bool bySquares;
+    public List<Round> tors { get; } = new();
     public IMadeGround over;
     public ILivingGround living;
     public PlantRule[] rules;
@@ -186,6 +188,27 @@ public sealed class PlantedIsland
             float t = Mathf.Clamp01(Vector2.Dot(p - l.a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-6f));
             best = Mathf.Min(best, (l.a + ab * t - p).magnitude - l.half);
         }
+        return best;
+    }
+
+    public Vector2 overlook { get; set; }
+    public Vector2? stoodAt { get; set; }
+    public Vector2 looksOver { get; set; }
+    public float viewStands { get; set; }
+    public const float LaneReach = 70f, LaneWide = 0.78f, LaneTall = 10f;
+
+    public bool InTheView(Vector2 p, float height)
+    {
+        if (overlook == Vector2.zero || !view.HasValue || height < viewStands - LaneTall) return false;
+        var to = p - view.Value;
+        float far = to.magnitude;
+        return far < LaneReach && Vector2.Dot(to, overlook) > far * LaneWide;
+    }
+
+    public float FromATor(Vector2 p)
+    {
+        float best = PlantRules.TorReach;
+        foreach (var t in tors) best = Mathf.Min(best, (t.at - p).magnitude - t.reach);
         return best;
     }
 

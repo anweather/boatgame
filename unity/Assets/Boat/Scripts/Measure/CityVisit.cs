@@ -38,14 +38,14 @@ public class CityVisit : MonoBehaviour
         if (s != null) s.Fly(false);
         float sea = SeaInScene.Handed.Level;
         CityBoats.LayRaft(new Vector3(at.x, sea, at.z), Quaternion.LookRotation(new Vector3(facing.x, 0f, facing.z)));
-        LandCrew.Mine?.BoardAt(raft, raft.transform.position);
+        Crews.Here?.BoardAt(raft, raft.transform.position);
     }
 
     IEnumerator Start()
     {
         Directory.CreateDirectory(folder);
         float wait = GameClock.Time + StartsWithin;
-        while (GameClock.Time < wait && (Sailor.Mine == null || CityBoats.Raft == null || Islands.Instance == null || CitiesInWorld.Instance == null)) yield return null;
+        while (GameClock.Time < wait && (Sailor.Mine == null || CityBoats.Raft == null || GroundHere.Now == null || CitiesInWorld.Instance == null)) yield return null;
         yield return MeasurerWait.Game(3f);
         string failed = null;
         for (var visit = Visit(why => failed = why); visit.MoveNext();) yield return visit.Current;
@@ -56,7 +56,7 @@ public class CityVisit : MonoBehaviour
     IEnumerator Visit(System.Action<string> failed)
     {
         made = IslandPlan.Source as MadeIslands;
-        if (made == null || Islands.Instance == null || CitiesInWorld.Instance == null || !CitiesInWorld.Instance.enabled)
+        if (made == null || GroundHere.Now == null || CitiesInWorld.Instance == null || !CitiesInWorld.Instance.enabled)
         {
             failed("the island maker's islands are not on (start with -made-islands)");
             yield break;
@@ -105,7 +105,7 @@ public class CityVisit : MonoBehaviour
 
     bool FindTheCity()
     {
-        seed = Islands.Instance.seed;
+        seed = GroundHere.Now.Seed;
         var asked = SwitchValue.After(AtFlag)?.Split(':');
         if (asked != null && asked.Length == 2 && int.TryParse(asked[1], out int askedSeed))
         {
@@ -186,7 +186,7 @@ public class CityVisit : MonoBehaviour
     static IEnumerator Walk(CityScene city)
     {
         if (Sailor.Mine == null) yield break;
-        LandCrew.Mine?.Strand(city.QuayMiddle(), city.FacingInland);
+        Crews.Here?.Strand(city.QuayMiddle(), city.FacingInland);
         yield return MeasurerWait.Game(2f);
         var walk = CityWalk.Logged(CityWalk.RouteOf(city));
         float wait = GameClock.Time + WalkWithin;

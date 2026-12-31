@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class PoolDrip
 {
     public const int Pegs = 5, Free = 4;
-    public const float Apart = 0.52f, High = 1.62f, Off = 0.5f, LeastWall = 2.4f, FromTheWay = 9f, Long = Apart * (Pegs - 1) + 0.7f;
+    public const float Apart = 0.52f, High = 1.62f, Off = 0.5f, LeastWall = 2.4f, WallAt = 1.7f, WallHolds = 1.3f, FromTheWay = 9f, Long = Apart * (Pegs - 1) + 0.7f;
     static readonly (HungThing thing, float days)[] Hung = { (HungThing.Sandal, 900f), (HungThing.SmallBoat, 900f), (HungThing.Doll, 900f), (HungThing.Glove, 3f) };
 
     public readonly Vector2 at, along, faces;
@@ -50,6 +50,7 @@ public sealed class PoolDrip
 
     static bool Stands(PoolIsle isle, Vector2 p, Vector2 faces, float ground)
     {
+        if (isle.Top(p - faces * WallAt) < ground + WallHolds) return false;
         var along = new Vector2(faces.y, -faces.x);
         for (int k = -1; k <= 1; k++)
             for (float off = 0f; off < 1.3f; off += 0.6f)

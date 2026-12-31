@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 
 // The whales in play (#1502; -whales, off): the groups near the view on their roads (WhaleRoads, looked for on a worker), each whale posed from the seed and the world's clock alone (WhalePose), drawn whole near and plain far, with her breath, her tail's water and what keeps with her; her water handed to the sea's shader and the hulls (WhaleWater, WhaleWave); her sounds asked for as late as they would come. The machine that keeps the world (Shared.Keeper) decides which boat she turns aside to and tells every other the sightings she steers by (WhaleVisit), and hears a harpoon strike her: it is shaken off, she sounds, and she and her group do not come near a boat again. WHALE lines in the log.
-public class Whales : MonoBehaviour
+public class Whales : MonoBehaviour, IRemembersTime
 {
     public const float Within = 2600f, DrawnTo = 1500f, WholeTo = 130f, DrawnDown = 24f, LooksEvery = 2f, KeepsWith = 160f, FishTo = 45f, HearsLogs = 4.5f, StrikeReach = 1.5f;
 
@@ -23,7 +23,7 @@ public class Whales : MonoBehaviour
     }
 
     static readonly Dictionary<long, WhaleVisit> visits = new();
-    static readonly Dictionary<long, double> struck = new();
+    static readonly WhalesStruck struck = new();
 
     WhaleRoads roads;
     double daySeconds;
@@ -49,7 +49,7 @@ public class Whales : MonoBehaviour
     static void Forget()
     {
         visits.Clear();
-        struck.Clear();
+        struck.Forget();
         GreatBacks.Struck = null;
         Shared.WhaleTurnedTold = Told;
         Shared.WhaleStruckTold = ToldStruck;
@@ -62,6 +62,7 @@ public class Whales : MonoBehaviour
             enabled = false;
             return;
         }
+        WentBack.Tells(this);
         skin = new Material(whale) { hideFlags = HideFlags.DontSave };
         drops = new Material(spout) { hideFlags = HideFlags.DontSave };
         block = new MaterialPropertyBlock();
@@ -120,6 +121,9 @@ public class Whales : MonoBehaviour
         var eye = cam.transform.position;
         double world = GameClock.World;
         Look(World.Of(new Vector2(eye.x, eye.z)), world);
+        if (struck.Joins(Shared.Keeper)) visits.Clear();
+        if (Shared.Keeper && Shared.Together && struck.ToTellAgain(GameClock.RealSeconds))
+            foreach (var (group, at) in struck.All) Shared.Send.WhaleStruck(group, at);
         if (Shared.Keeper) Turn(world);
         Pose(eye, world);
         Wet(eye, world);
@@ -154,9 +158,22 @@ public class Whales : MonoBehaviour
                 if (!seen.Exists(s => s.group.Key == g.Key && s.member == m)) seen.Add(new Seen { group = g, member = m });
     }
 
+    public void ClockWentBack(double was, double now)
+    {
+        visits.Clear();
+        with.Clear();
+        boats.Clear();
+        gone.Clear();
+        struck.WentBack(now);
+        foreach (var s in seen) s.heard = s.drew = s.dripped = double.NegativeInfinity;
+        sungLast = -1;
+    }
+
     static WhaleVisit VisitOf(long group) => visits.TryGetValue(group, out var v) ? v : null;
 
-    static double StruckAt(long group) => struck.TryGetValue(group, out double at) ? at : double.PositiveInfinity;
+    public static void Unstruck() => struck.Forget();
+
+    static double StruckAt(long group) => struck.At(group);
 
     readonly Dictionary<ISeaHull, (Vector3 at, double when, Vector2 going)> boats = new();
     readonly List<ISeaHull> gone = new();
@@ -195,7 +212,7 @@ public class Whales : MonoBehaviour
                 Tell(visit, s);
                 continue;
             }
-            if (struck.ContainsKey(g.Key)) continue;
+            if (struck.Has(g.Key)) continue;
             foreach (var (hull, b) in boats)
             {
                 var place = World.Of(new Vector2(b.at.x, b.at.z));
@@ -232,15 +249,15 @@ public class Whales : MonoBehaviour
         else visits[group] = new WhaleVisit(group, begins, new Vector2(wayAndSide.x, wayAndSide.y), wayAndSide.z, draught, s);
     }
 
-    static void ToldStruck(long group, double at) => struck[group] = at;
+    static void ToldStruck(long group, double at) => struck.Strikes(group, at);
 
     bool StruckHere(Vector3 from, Vector3 to)
     {
         foreach (var s in near)
         {
-            if (struck.ContainsKey(s.group.Key) || !s.pose.Hit(Placed(from, s.level), Placed(to, s.level), StrikeReach)) continue;
+            if (struck.Has(s.group.Key) || !s.pose.Hit(Placed(from, s.level), Placed(to, s.level), StrikeReach)) continue;
             double world = GameClock.World;
-            struck[s.group.Key] = world;
+            struck.Strikes(s.group.Key, world);
             if (Shared.Together && Shared.Joined) Shared.Send.WhaleStruck(s.group.Key, world);
             Debug.Log($"WHALE {s.group.Key} struck: the point is shaken off and she sounds");
             return true;

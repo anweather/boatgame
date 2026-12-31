@@ -56,6 +56,28 @@ public class PackToldTests
     }
 
     [Test]
+    public void TheHuntIsToldAgainWhenAnEarlierSaveIsOpened()
+    {
+        var isle = Isle;
+        var at = Beside(isle, 4);
+        var hunt = new PackHunt(isle);
+        double from = isle.range.WorldAt(4 + 17.05 / 24.0);
+        List<PackTold> late = new(), early = new();
+        double t = from;
+        while (late.Count < 20) hunt.Go(t += 1.0 / 60.0, 0f, One(at), late);
+        hunt.ClockWentBack(t, t - 600.0);
+        for (double e = t - 600.0; e < t - 598.0; e += 1.0 / 60.0) hunt.Go(e, 0f, One(at), early);
+        for (int k = 1; k < early.Count; k++) Assert.Less(early[k].clock - early[k - 1].clock, PackWatch.Every + 2f * PackHunt.Step, "a few times a second, and not only at the turns it takes");
+        Assert.Greater(early.Count, 5);
+        var watch = new PackWatch();
+        foreach (var one in late) watch.Told(one);
+        watch.Forget();
+        Assert.IsFalse(watch.Has(t - 600.0));
+        foreach (var one in early) watch.Told(one);
+        Assert.IsTrue(watch.Has(early.Last().clock));
+    }
+
+    [Test]
     public void TwoMachinesDrawTheSameRush()
     {
         var at = Beside(Isle, 4);

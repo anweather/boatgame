@@ -18,6 +18,7 @@ public sealed class LivingCity : ILivingPlace
     Vector2 indoorsOf;
 
     public int day;
+    public DaySky sky;
 
     public string Town { get; }
     public int Seed => crowd.town.seed;
@@ -85,7 +86,7 @@ public sealed class LivingCity : ILivingPlace
     {
         into.Clear();
         var eye = new Vector2(ear.x, ear.z);
-        crowd.Seen(day, Hour, eye, metres, seen, null, null, Most);
+        crowd.Seen(day, Hour, eye, metres, seen, sky, null, Most);
         chats.Clear();
         for (int i = 0; i < seen.Count; i++) chats.Add(Chats(i));
         for (int i = 0; i < seen.Count; i++)
@@ -133,8 +134,8 @@ public sealed class LivingCity : ILivingPlace
         {
             bool works = p.work != null && (p.work.at - eye).sqrMagnitude < Indoor * Indoor, lives = p.home != null && p.home.dwellers > 1 && (p.home.at - eye).sqrMagnitude < Indoor * Indoor;
             if (!works && !lives) continue;
-            if (crowd.Of(p, day, Hour).pose != CrowdPose.Indoors) continue;
-            var doing = crowd.folk.Day(p, day).PartAt(Hour)?.doing;
+            if (crowd.Of(p, day, Hour, sky).pose != CrowdPose.Indoors) continue;
+            var doing = crowd.folk.Day(p, day, sky).PartAt(Hour)?.doing;
             if (works && doing == Doing.Work) within.Add((p, p.work.door == default ? p.work.at : p.work.door, false));
             else if (lives && doing is Doing.Home or Doing.Visit) within.Add((p, p.home.at, true));
         }

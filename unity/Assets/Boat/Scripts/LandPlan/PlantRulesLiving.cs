@@ -1,29 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The rules of an island that had its life before its city (#1807): the same plants as its kind's own, laid where the land is said to grow them (LivingHere) and not by drifts alone. On green downs: oaks where the wood is, with bluebells and boughs in its shade and bracken at its edge, none in the open; hawthorn and gorse in the scrub that closes its edge; a tall meadow where few graze and short turf with daisies and anthills where many do; plumed grass for reeds; flints and stones where the chalk is bare. Where the water's dirt stays (#1819, washed) the flowers and the tall grass are thin on gravel, thorns stand along a gravelly bed, and mud bears a rich wet meadow.
+// The rules of an island that had its life before its city (#1807), the green downs' here and the other grounds' in PlantRulesLivingKinds: the same plants as its kind's own, laid where the land is said to grow them (LivingHere) and not by drifts alone. On green downs: oaks where the wood is, with bluebells and boughs in its shade and bracken at its edge, none in the open; hawthorn and gorse in the scrub that closes its edge; a tall meadow where few graze and short turf with daisies and anthills where many do; plumed grass for reeds; flints and stones where the chalk is bare.
 public static partial class PlantRules
 {
-    const string LivingBiome = "downs";
+    public const string LivingBiome = "downs";
 
     static readonly PlantRule[] living = Whole(LivingDowns(), LivingBiome);
 
-    static readonly PlantRule[] washed = Washed();
-
-    public static PlantRule[] Living(string biome, bool onWhatWaterLeft = false) => biome != LivingBiome ? Of(biome) : onWhatWaterLeft ? washed : living;
-
-    static PlantRule[] Washed()
-    {
-        var all = new List<PlantRule>(living);
-        all.AddRange(new[]
-        {
-            new PlantRule { kind = IslandPlant.Hawthorn, shapes = 2, every = 5.5f, share = 0.55f, room = 1.2f, crown = 2f, stem = 0.16f, size = new Vector2(0.6f, 1.3f), combed = true, steepest = 0.7f, fromAWay = 0.5f, sunk = 0.08f, group = 1, groupReach = 3f, where = at => at.living.bedside * S(1.6f, 2.4f, at.height) * S(0.36f, 0.5f, at.glade) },
-            new PlantRule { kind = IslandPlant.SwordGrass, shapes = 3, every = 0.95f, share = 0.95f, room = 0.2f, size = new Vector2(0.75f, 1.3f), combed = true, inWater = true, lowest = -0.12f, fromAWay = 0.5f, steepest = 0.5f, where = at => at.living.Of(Grows.Reed) * at.living.muddy * S(0.3f, 0.5f, at.bed) * S(0.3f, 0.46f, at.glade) },
-            new PlantRule { kind = IslandPlant.MeadowGrass, shapes = 3, every = 1.3f, share = 0.9f, size = new Vector2(0.95f, 1.5f), withSlope = 0.6f, fromAWay = 0.25f, where = at => InMeadow(at) * at.living.muddy * S(0.3f, 0.5f, at.bed) },
-            new PlantRule { kind = IslandPlant.SwordGrass, shapes = 3, every = 2.6f, share = 0.8f, room = 0.2f, size = new Vector2(0.5f, 0.9f), combed = true, fromAWay = 0.5f, group = 2, groupReach = 0.8f, where = at => InMeadow(at) * at.living.muddy * S(0.45f, 0.62f, at.glade) },
-        });
-        return all.ToArray();
-    }
+    public static PlantRule[] Living(string biome) => biome == LivingBiome ? living : livingKinds.TryGetValue(biome ?? "", out var kind) ? kind : Of(biome);
 
     static float OnGravel(PlantPlace at) => 1f - 0.85f * at.living.stony;
 
@@ -35,8 +20,9 @@ public static partial class PlantRules
         return all.ToArray();
     }
 
-    public static LivingHere Lives(LivingHere said, PlantPlace at)
+    public static LivingHere Lives(LivingHere said, PlantPlace at, string biome = LivingBiome)
     {
+        if (biome != LivingBiome) return said.any ? said : Beyond(biome, at);
         if (said.any && (said.grows != Grows.Strand || at.Beach || !at.Dry)) return said;
         var kind = Hanger(at) > 0.5f ? Grows.Wood : S(0.35f, 0.6f, at.glade) * at.exposed > 0.3f ? Grows.Scrub : Grows.Meadow;
         return new LivingHere { any = true, grows = kind, left = 1f, grazed = S(0.4f, 0.7f, at.wide) };
