@@ -123,7 +123,7 @@ async function outPart() {
   await shots('2-sure', ann);
   holds('one touch puts nobody out', (await facts(ben)).walking === true);
   await his.click();
-  holds('the one put out reads one plain line', await reads(ben, 'You were put out of this party. You can begin one of your own.'), await line(ben));
+  holds('the one put out reads one plain line', await reads(ben, 'You were put out of this world. You can begin one of your own.'), await line(ben));
   holds('and the link is gone from the address', !/\/p\//.test(ben.url()));
   await ready(ben);
   await shots('3-out', ben);
@@ -131,13 +131,13 @@ async function outPart() {
   await wait(1000);
   await shots('4-after', ann, cat);
   await ben.goto(b.at + path);
-  holds('the same link gives the same line', await reads(ben, 'You were put out of this party. You can begin one of your own.'));
+  holds('the same link gives the same line', await reads(ben, 'You were put out of this world. You can begin one of your own.'));
   await ben.evaluate(() => {
     localStorage.clear();
     sessionStorage.clear();
   });
   await ben.goto(b.at + path);
-  holds('as somebody new he finds it shut', await reads(ben, 'This link is shut. You can begin a party of your own.'), await line(ben));
+  holds('as somebody new he finds it shut', await reads(ben, 'This link is shut. You can begin a world of your own.'), await line(ben));
   await cat.reload();
   await ready(cat);
   holds('who was there reads the page anew and may come back', /Join|Carry/.test((await facts(cat)).go), await line(cat));
