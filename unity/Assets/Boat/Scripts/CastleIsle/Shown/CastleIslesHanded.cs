@@ -28,7 +28,7 @@ public sealed class CastleIslesHanded : ISpiresStood
         public CastleSpared Spared => spared.Value;
         public RockHanded Far => new(Ground, (_, _, _, _) => null, Granite) { far = () => CastleFarWoods.With(FarOf(Whole.far), Whole.woods) };
 
-        public SpireStood Stood() => new() { seed = CastleIsleRock.Seed % 1000, ground = Ground, centre = place.centre, half = CastleIsleRock.Half, reach = Reach, step = CastleIsleGround.Step, peak = CastleIsleGround.Peak, seenTo = SeenTo, planted = IslandPlantsSwitch.On ? spared.Value.Wood(place) : null, bare = spared.Value.bare, spared = () => spared.Value.Rounds() };
+        public SpireStood Stood() => new() { seed = CastleIsleRock.Seed % 1000, ground = Ground, centre = place.centre, half = CastleIsleRock.Half, reach = Reach, step = CastleIsleGround.Step, peak = CastleIsleGround.Peak, seenTo = SeenTo, planted = IslandPlantsSwitch.On ? spared.Value.Wood() : null, bare = spared.Value.bare, spared = () => spared.Value.Rounds() };
     }
 
     readonly IslandWorld world;

@@ -60,7 +60,7 @@ public static class CastleSites
 
     public static readonly Vector2 West = new Vector2(-1f, -0.24f).normalized, East = new Vector2(1f, -0.2f).normalized, North = new Vector2(0.22f, 1f).normalized;
 
-    public static void Pond(CastleShape s, CastleIsleRaised land, List<(Vector3, float)> lamps)
+    public static void Pond(CastleShape s, List<(Vector3, float)> lamps)
     {
         float y = CastlePond.High;
         Vector3 At(Vector2 p, float high) => new(p.x, high, p.y);

@@ -52,8 +52,8 @@ public static class CastlePlants
             case CastleIsleTree.CherryBud: Spreading(p, level, Cell.Bud, high, wide, Color.white); break;
             case CastleIsleTree.OldCherry: Weeping(p, level, high, wide); break;
             case CastleIsleTree.Bamboo: Canes(p, level, high, wide); break;
-            case CastleIsleTree.Azalea: Low(p, level, form == 0 ? Cell.Azalea : Cell.Scrub, 1, 0.72f, By(level, 58, 22, 8, 0, 0), By(level, 46, 72, 105, 0, 0) * 0.01f); break;
-            case CastleIsleTree.Scrub: Low(p, level, form == 1 ? Cell.Oak : Cell.Scrub, 3 + form, 0.8f, By(level, 17, 7, 2, 0, 0), By(level, 78, 115, 190, 0, 0) * 0.01f); break;
+            case CastleIsleTree.Azalea: Low(p, form == 0 ? Cell.Azalea : Cell.Scrub, 1, 0.72f, By(level, 58, 22, 8, 0, 0), By(level, 46, 72, 105, 0, 0) * 0.01f); break;
+            case CastleIsleTree.Scrub: Low(p, form == 1 ? Cell.Oak : Cell.Scrub, 3 + form, 0.8f, By(level, 17, 7, 2, 0, 0), By(level, 78, 115, 190, 0, 0) * 0.01f); break;
             case CastleIsleTree.Reed: Standing(p, Cell.Grass, By(level, 9, 5, 2, 0, 0), 1.5f, 0.24f, new Color(1.2f, 1.12f, 0.8f), level == 0); break;
             case CastleIsleTree.Rice: Rows(p, level); break;
             case CastleIsleTree.Tuft: Standing(p, Cell.Grass, By(level, 4, 2, 0, 0, 0), 0.42f, 0.12f, form == 0 ? new Color(0.74f, 0.78f, 0.72f) : new Color(0.92f, 0.80f, 0.62f), level == 0); break;
@@ -162,7 +162,7 @@ public static class CastlePlants
         if (level >= 2) p.Puffs(Cell.Bamboo, clouds, By(level, 0, 0, 4, 1, 1), By(level, 0, 0, 230, 340, 420) * 0.01f, -0.6f, whole, Color.white, 0.6f);
     }
 
-    static void Low(CastlePlant p, int level, Cell cell, int many, float wide, int each, float card)
+    static void Low(CastlePlant p, Cell cell, int many, float wide, int each, float card)
     {
         var whole = new Cloud(V(0f, 0.1f, 0f), V(wide, 0.62f, wide) * (many > 1 ? 1.5f : 1f));
         var clouds = new List<Cloud>();

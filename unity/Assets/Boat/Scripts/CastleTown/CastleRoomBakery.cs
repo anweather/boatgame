@@ -33,7 +33,7 @@ public static class CastleRoomBakery
         });
         Oven(f, u - 1.75f);
         Kneaded(f);
-        Bread(f, u, v);
+        Bread(f, v);
         Counter(f, v);
         f.Is(2.2f, 3.35f, 0f, CastleRole.Smith, "packing a basket, standing", 3.6f, 22.6f);
         f.Is(3.9f, 3.1f, 200f, CastleRole.Child, "listening, standing", 5f, 22f);
@@ -112,7 +112,7 @@ public static class CastleRoomBakery
         f.Lantern(2.4f, 2.1f, 4.3f, f.H - 0.15f);
     }
 
-    static void Bread(CastleFit f, float u, float v)
+    static void Bread(CastleFit f, float v)
     {
         f.Before(1, wide => f.In(v * 0.53f, 0f, 0.02f, 0f, () => f.Shelves(3.6f, 0.35f, 2.55f, 0.42f, 5, (y, _, r) =>
         {

@@ -46,8 +46,8 @@ public sealed partial class CastleHouse
         for (int q = 0; q < 4; q++)
         {
             Turned(q);
-            Foot(q);
-            RoofQuarter(q);
+            Foot();
+            RoofQuarter();
             m.Set(middle);
         }
         Lantern();
@@ -145,7 +145,7 @@ public sealed partial class CastleHouse
         if (open) Rooms(y, h, use);
         Arches(y, h);
         Within(false);
-        Outside(storey, quarter);
+        Outside(storey);
         if (storey < Storeys - 1) Arcade(storey);
         Within(true);
         Hanging(storey, quarter, y);
@@ -200,7 +200,7 @@ public sealed partial class CastleHouse
         Vector2 OnArch(int k) => V(-Mathf.Cos(Mathf.PI * k / 10f) * (Hall - 0.5f), y + 4.4f + Mathf.Sin(Mathf.PI * k / 10f) * 2.6f);
     }
 
-    void Outside(int storey, int quarter)
+    void Outside(int storey)
     {
         float y = storey * Storey, top = y + Storey;
         const float edge = 28.4f;

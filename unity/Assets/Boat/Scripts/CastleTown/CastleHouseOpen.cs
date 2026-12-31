@@ -111,7 +111,7 @@ public sealed partial class CastleHouse
             case CastleUse.Arms: CastleRoomArms.Lay(f); break;
             case CastleUse.Maps:
                 CastleRoomMaps.Lay(f);
-                TownInSmall(f);
+                TownInSmall();
                 break;
             case CastleUse.Books: CastleRoomBooks.Lay(f); break;
             case CastleUse.Lord: CastleRoomLord.Lay(f); break;

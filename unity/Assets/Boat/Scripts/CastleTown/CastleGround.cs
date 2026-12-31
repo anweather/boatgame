@@ -53,7 +53,7 @@ public sealed class CastleGround
 
     public static float Ease(float from, float to, float x) => Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((x - from) / (to - from)));
 
-    public static bool WetSide(CastleRecipe recipe, Vector2 at) => at.x > 300f;
+    public static bool WetSide(Vector2 at) => at.x > 300f;
 
     float Worked(Vector2 p)
     {
@@ -194,7 +194,7 @@ public sealed class CastleGround
         if (town < 0f || town > wide + 26f) return h;
         plan.townWall.Off(p, out float metres, out _);
         Vector2 at = plan.townWall.At(metres);
-        if (WetSide(recipe, at))
+        if (WetSide(at))
         {
             float bank = recipe.town.water + 1.1f;
             if (town > near && town < near + wide) return recipe.town.water - 2.2f;
@@ -228,7 +228,7 @@ public sealed class CastleGround
             {
                 Vector2 at = line.At(k * 4f);
                 float top = Asked2(at) - (plan.InTown(at) ? 1.5f : 0.9f);
-                if (DitchOut(at, false) is > 0f and < 14f && WetSide(recipe, at)) top = recipe.town.water;
+                if (DitchOut(at, false) is > 0f and < 14f && WetSide(at)) top = recipe.town.water;
                 last = made[k] = Mathf.Max(-0.05f, Mathf.Min(last - 0.01f, top));
             }
             tops = made;

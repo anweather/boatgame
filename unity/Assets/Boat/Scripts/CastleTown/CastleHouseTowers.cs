@@ -131,7 +131,7 @@ public sealed partial class CastleHouse
         m.Drum(half + 0.1f, 0.9f, 0.2f, 0.03f, high, high + half * 1.6f, 4, 45f, false);
     }
 
-    void Foot(int quarter)
+    void Foot()
     {
         Body();
         m.Box(Octagon, Half + 0.25f, -Base - 3f, -Floor, -29f, 29f, CastleMason.Side.Under | CastleMason.Side.Top | CastleMason.Side.Left | CastleMason.Side.Back | CastleMason.Side.Front);

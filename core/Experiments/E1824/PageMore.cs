@@ -100,7 +100,7 @@ static class PageMore
         for (float t = 0f; t < wall.Length; t += 2f)
         {
             Vector2 at = wall.At(t);
-            if (!CastleGround.WetSide(plan.recipe, at)) continue;
+            if (!CastleGround.WetSide(at)) continue;
             Vector2 outward = CastleLine.Left(wall.WayAbout(t, 9f));
             if (plan.InTown(at + outward * 4f)) outward = -outward;
             moat.Add(new[] { new[] { at.x + outward.x * near, at.y + outward.y * near, plan.recipe.town.water, 1f }, new[] { at.x + outward.x * far, at.y + outward.y * far, plan.recipe.town.water, 1f } });

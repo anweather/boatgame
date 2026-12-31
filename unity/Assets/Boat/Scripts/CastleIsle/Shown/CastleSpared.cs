@@ -63,7 +63,7 @@ public sealed class CastleSpared : IWildWood
         return all;
     }
 
-    public PlantedIsland Wood(CastleIslePlace place) => new() { biome = BiomeId, seed = CastleIsleRock.Seed, weatherFrom = Vector2.up, peak = CastleIsleGround.Peak, bySquares = true, wild = (_, _) => this };
+    public PlantedIsland Wood() => new() { biome = BiomeId, seed = CastleIsleRock.Seed, weatherFrom = Vector2.up, peak = CastleIsleGround.Peak, bySquares = true, wild = (_, _) => this };
 
     public void Clear(PlantedIsland planted)
     {

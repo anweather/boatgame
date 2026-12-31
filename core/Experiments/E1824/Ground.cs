@@ -31,7 +31,7 @@ static class Ground
                     if (s.paving == "flags") flags = Mathf.Max(flags, off);
                     else setts = Mathf.Max(setts, off);
                 }
-                (setts, flags, earth, field) = CastleGrounds.Laid(plan, p, setts, flags, earth, field);
+                (setts, flags, earth, field) = CastleGrounds.Laid(plan, p, setts, flags, earth);
                 bytes[k] = Told(setts);
                 bytes[k + 1] = Told(flags);
                 bytes[k + 2] = Told(earth);

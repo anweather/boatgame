@@ -13,7 +13,7 @@ public static class CastleGrounds
         new(new[] { new Vector2(-316f, 0f), new Vector2(-312f, -66f), new Vector2(-346f, -116f), new Vector2(-300f, -99f), new Vector2(-240f, -106f), new Vector2(-166f, -98f) }),
     };
 
-    public static (float setts, float flags, float earth, float field) Laid(CastlePlan plan, Vector2 p, float setts, float flags, float earth, float field)
+    public static (float setts, float flags, float earth, float field) Laid(CastlePlan plan, Vector2 p, float setts, float flags, float earth)
     {
         if (plan.InHold(p))
         {

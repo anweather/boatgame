@@ -51,7 +51,7 @@ public sealed partial class CastleHomes
         Gablet(0.95f, 1.7f, 2.2f, stone, Timbers[0], SlateRoof);
         m.Set(gablet);
         if (Dice(13) < 0.6f) StairTurret(right ? -w + 0.5f : w - 0.5f, front, low, high + 2.6f, stone);
-        Court(w, d, front, low, right ? -w : wx1, right ? wx0 : w, stone);
+        Court(d, front, low, right ? -w : wx1, right ? wx0 : w, stone);
     }
 
     CastlePlan.Plot shown;
@@ -102,7 +102,7 @@ public sealed partial class CastleHomes
         m.solid = true;
     }
 
-    void Court(float w, float d, float front, float low, float x0, float x1, Color32 stone)
+    void Court(float d, float front, float low, float x0, float x1, Color32 stone)
     {
         float mid = (x0 + x1) * 0.5f, z = d - 0.35f;
         const float gate = 1.15f, high = 2.5f;

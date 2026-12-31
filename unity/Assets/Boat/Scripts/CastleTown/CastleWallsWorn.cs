@@ -114,7 +114,7 @@ public sealed partial class CastleWalls
         m.solid = true;
     }
 
-    void Ivy(Func<float, float, float, Vector3> p, bool turned, float mid, Func<float, float> foot, Func<float, float> top, float half)
+    void Ivy(Func<float, float, float, Vector3> p, float mid, Func<float, float> foot, Func<float, float> top, float half)
     {
         float wide = 1.8f + 2.2f * Seeded.Unit(67, (int)(mid * 7f)), climbs = Mathf.Min(top(mid) - foot(mid) - 0.6f, 3.5f + 4f * Seeded.Unit(68, (int)(mid * 7f)));
         Leaves(1100, (int)(mid * 13f), (x, y) =>

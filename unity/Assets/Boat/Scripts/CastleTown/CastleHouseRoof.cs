@@ -6,7 +6,7 @@ public sealed partial class CastleHouse
 {
     const float Taller = 1.45f;
 
-    void RoofQuarter(int quarter)
+    void RoofQuarter()
     {
         const float y = Terrace, low = 9.6f, high = 26.4f, attics = 5.2f;
         Body();

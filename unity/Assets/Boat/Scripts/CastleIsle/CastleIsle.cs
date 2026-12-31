@@ -85,7 +85,7 @@ public sealed class CastleIsle : ICastleBuilt
         CastleSpout.Stands(Of("tea"), spout.at, spout.degrees);
         far = CastleIsleFar.Make(land);
         CastleIsleFar.Holy(far, CastleSites.Foot(plan, "the shrine", toWest, 8.2f), CastleSites.Faces(-toWest), CastleSites.Foot(plan, "the temple", up, 7.4f), CastleSites.Faces(-up), CastleSites.Foot(plan, "the temple", (aside * 0.95f + up * 0.35f).normalized, 11.5f));
-        CastleSites.Pond(Of("pond"), land, lamps);
+        CastleSites.Pond(Of("pond"), lamps);
         CastleSites.Landing(Of("landing"), land, lamps);
         CastleSites.Lights(Of("lanterns"), this);
         CastleSites.Rocks(Of("rocks"), land, Taken);

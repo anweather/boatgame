@@ -47,7 +47,7 @@ public sealed partial class CastleHouse
 
     Vector3 Small(Vector2 at, float high) => new(CastleRoomMaps.Middle.x + (at.x - 40f) * InSmall, 0.86f + Mathf.Max(0f, high) * InSmall * 1.25f, CastleRoomMaps.Middle.z + at.y * InSmall);
 
-    void TownInSmall(CastleFit f)
+    void TownInSmall()
     {
         Vector3 c = CastleRoomMaps.Middle;
         m.solid = false;

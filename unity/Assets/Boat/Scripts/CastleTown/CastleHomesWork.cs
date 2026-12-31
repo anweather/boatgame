@@ -138,7 +138,7 @@ public sealed partial class CastleHomes
             }
             end.Window(d, high + 0.7f, high + 1.9f, 0.9f, paint, true, false);
         }
-        Hoist(d, high, rise, tile, paint);
+        Hoist(d, high, tile, paint);
         if (loft) Nets(w, d);
         else
         {
@@ -147,7 +147,7 @@ public sealed partial class CastleHomes
         }
     }
 
-    void Hoist(float d, float high, float rise, Color32 tile, Color32 paint)
+    void Hoist(float d, float high, Color32 tile, Color32 paint)
     {
         m.Use(CastleStuff.Planks, new Color32(140, 114, 84, 255), CastleSeen.Wide);
         m.Box(-1.3f, 1.3f, high - 0.3f, high + 2.6f, d * 0.2f, d + 0.12f, CastleMason.Side.Under | CastleMason.Side.Top | CastleMason.Side.Back);

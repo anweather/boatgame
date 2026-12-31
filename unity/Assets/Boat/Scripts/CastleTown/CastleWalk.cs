@@ -126,7 +126,7 @@ public sealed class CastleWalk
     bool Dry(Vector2 at, float ground)
     {
         if (ground < 0.35f || plan.land.stream.Off(at) < CastleGround.StreamHalf + 0.3f) return false;
-        if (CastleGround.WetSide(plan.recipe, at) && plan.ground.DitchOut(at, false) is > 0f and < 14f && ground < plan.recipe.town.water + 0.1f) return false;
+        if (CastleGround.WetSide(at) && plan.ground.DitchOut(at, false) is > 0f and < 14f && ground < plan.recipe.town.water + 0.1f) return false;
         float x = plan.ground.High(at + new Vector2(0.5f, 0f)) - plan.ground.High(at - new Vector2(0.5f, 0f)), y = plan.ground.High(at + new Vector2(0f, 0.5f)) - plan.ground.High(at - new Vector2(0f, 0.5f));
         return x * x + y * y < 0.85f;
     }

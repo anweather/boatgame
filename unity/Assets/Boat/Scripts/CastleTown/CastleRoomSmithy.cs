@@ -20,7 +20,7 @@ public static class CastleRoomSmithy
         Fire(f);
         Anvil(f);
         Tools(f, u, v);
-        Stock(f, u, v);
+        Stock(f, u);
         Bench(f, u, v);
         f.Lantern(u * 0.62f, 2.15f, 2.3f, 3.3f);
         f.Lantern(u - 1.6f, 2.15f, v - 1f, 3.3f);
@@ -154,7 +154,7 @@ public static class CastleRoomSmithy
             for (int n = 0; n < 7; n++) f.m.Beam(CastleFit.P(0.025f * (n % 2 * 2 - 1), -0.08f * n, 0.05f), CastleFit.P(-0.025f * (n % 2 * 2 - 1), -0.08f * n - 0.08f, 0.05f), 0.022f, 0.022f);
     }
 
-    static void Stock(CastleFit f, float u, float v)
+    static void Stock(CastleFit f, float u)
     {
         f.Before(3, _ =>
         {

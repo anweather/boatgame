@@ -24,9 +24,9 @@ public sealed partial class CastleWalls
         var town = plan.recipe.town;
         var hold = plan.recipe.castle;
         m.step = 1;
-        Round(plan.holdWall, hold.high, hold.thick, 5.2f, hold.ditch, true);
+        Round(plan.holdWall, hold.thick, 5.2f, hold.ditch, true);
         m.step = 4;
-        Round(plan.townWall, town.high, town.thick, 4.4f, town.ditch, false);
+        Round(plan.townWall, town.thick, 4.4f, town.ditch, false);
         for (int k = 0; k < 2; k++) WalkDoor(plan.WalkDoors[k], k == 0 ? plan.townWall.points[1] : plan.townWall.points[^2]);
         foreach (var gate in plan.gates)
         {
@@ -70,7 +70,7 @@ public sealed partial class CastleWalls
         return plan.ground.High(p + (heart - p).normalized * 6f);
     }
 
-    void Round(CastleLine wall, float high, float thick, float tower, float ditch, bool ofCastle)
+    void Round(CastleLine wall, float thick, float tower, float ditch, bool ofCastle)
     {
         for (int side = 0; side + 1 < wall.points.Length; side++)
         {
@@ -86,7 +86,7 @@ public sealed partial class CastleWalls
         }
     }
 
-    CastlePlan.Gate GateOn(CastleLine wall, int side, bool ofCastle)
+    CastlePlan.Gate GateOn(int side, bool ofCastle)
     {
         foreach (var g in plan.gates)
             if (g.ofCastle == ofCastle && (ofCastle ? g.side == side || g.side == side + 1 : g.side == side)) return g;
@@ -97,7 +97,7 @@ public sealed partial class CastleWalls
     {
         Vector2 a = wall.points[side], b = wall.points[side + 1], way = (b - a).normalized, outward = CastlePlan.Outward(wall, side);
         float length = (b - a).magnitude, from = tower * 0.72f, to = length - tower * 0.72f;
-        var gate = GateOn(wall, side, ofCastle);
+        var gate = GateOn(side, ofCastle);
         if (!ofCastle && side == 0 || ofCastle && gate != null && gate.side == side) from = ofCastle ? CastleGatehouse.HalfBody : 0f;
         if (!ofCastle && side == wall.points.Length - 2 || ofCastle && gate != null && gate.side == side + 1) to = length - (ofCastle ? CastleGatehouse.HalfBody : 0f);
         if (gate == null || ofCastle)
@@ -163,7 +163,7 @@ public sealed partial class CastleWalls
             if (k % 3 != 1) continue;
             Slit(P, turned, u, y - 4.6f, half);
         }
-        if (Seeded.Unit(61, Mathf.RoundToInt(a.x), Mathf.RoundToInt(a.y)) < 0.45f) Ivy(P, turned, Mathf.Lerp(from, to, 0.25f + 0.5f * Seeded.Unit(62, Mathf.RoundToInt(a.x), Mathf.RoundToInt(a.y))), u => plan.ground.High(a + way * u + outward * (half + 1.3f)), Y, half);
+        if (Seeded.Unit(61, Mathf.RoundToInt(a.x), Mathf.RoundToInt(a.y)) < 0.45f) Ivy(P, Mathf.Lerp(from, to, 0.25f + 0.5f * Seeded.Unit(62, Mathf.RoundToInt(a.x), Mathf.RoundToInt(a.y))), u => plan.ground.High(a + way * u + outward * (half + 1.3f)), Y, half);
         if (Seeded.Unit(63, Mathf.RoundToInt(a.x), Mathf.RoundToInt(a.y)) < 0.16f && open1 - open0 > 14f) Brattice(P, turned, Mathf.Lerp(open0, open1, 0.3f), Mathf.Lerp(open0, open1, 0.7f), Y, half);
     }
 

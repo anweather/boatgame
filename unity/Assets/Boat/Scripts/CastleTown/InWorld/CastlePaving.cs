@@ -130,7 +130,7 @@ public sealed class CastlePaving
             if (s.paving == "flags") flags = Mathf.Max(flags, off);
             else setts = Mathf.Max(setts, off);
         }
-        (setts, flags, earth, field) = CastleGrounds.Laid(plan, p, setts, flags, earth, -4f);
+        (setts, flags, earth, field) = CastleGrounds.Laid(plan, p, setts, flags, earth);
         if (high < 0.1f) return new Spot(new Vector3(p.x, high, p.y), -4f, -4f, -4f, -4f);
         var strip = field > -4f ? CastleFields.At(plan, p) : default;
         return new Spot(new Vector3(p.x, high, p.y), flags, setts, earth, field, strip.strips, strip.furlong);
@@ -260,7 +260,7 @@ public sealed class CastlePaving
         for (float t = 0f; t < wall.Length; t += 2f)
         {
             Vector2 at = wall.At(t);
-            if (!CastleGround.WetSide(plan.recipe, at)) continue;
+            if (!CastleGround.WetSide(at)) continue;
             Vector2 outward = CastleLine.Left(wall.WayAbout(t, 9f));
             if (plan.InTown(at + outward * 4f)) outward = -outward;
             line.Add((new Vector3(at.x + outward.x * near, high, at.y + outward.y * near), new Vector3(at.x + outward.x * far, high, at.y + outward.y * far)));
