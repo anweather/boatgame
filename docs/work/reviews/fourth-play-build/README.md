@@ -1,8 +1,8 @@
 # The fourth play build, on one branch
 
-Brief 613, 30 December 2026, branch `stack/play-full-speed-4`, on `stack/play-full-speed-3` as it was judged ready. **No Unity was here: nobody has seen this build, and no frame was timed.**
+Brief 613, 30 December 2026, branch `stack/play-full-speed-4`, on `stack/play-full-speed-3` as it was judged ready. **No Unity was here: nobody has walked this build, and no frame was timed.** The PC compiled its shaders in Unity at 20:35; one was refused and is mended.
 
-**In short.** Nineteen pieces are in, each a merge of its own with its tests, and what refused the third build is mended. Counted on the bench, home's village by day costs a quarter of the grass's sums and throws two fifths of its shade, and the sea costs a third less, with no person, flame or plant fewer. One command times each speed piece by itself from the one build.
+**In short.** Twenty-three branches are in, each a merge of its own with its tests, and what refused the third build is mended. Counted on the bench, home's village by day costs a quarter of the grass's sums and throws two fifths of its shade, and the sea costs a third less, with no person, flame or plant fewer. One command times each speed piece by itself from the one build.
 **618 (rock without columns on every island) is left out:** its join was not clean. It clashes in the very rule that says what is stone, which the lighter rock and the second look have changed since.
 
 ## What is in
@@ -24,12 +24,16 @@ Brief 613, 30 December 2026, branch `stack/play-full-speed-4`, on `stack/play-fu
 | Rivers and brooks end in no sawtooth at the sea | `bugfix/river-mouth` (628) | none |
 | No picture waits for the plan of a fog or a calm | `perf/no-stops` (627) | none |
 | Fewer forms of the dear shaders: a build for its start files alone | `perf/fewer-forms` (621) | `build.mjs --played` |
-| Mends found by reading this branch | `bugfix/fourth-build-read` (633) | none |
+| Small faults of the third build: nobody of home jumps forty metres, old Neth is at the fire on another's evening, the near village's gleaners stay out of the sea | `bugfix/third-build-faults` (623) | none |
+| The straight lane by the near village gone; an island wears its woods from its first far shape on | `bugfix/lane-and-bare-hill` (637) | none |
+| The sand one lands on: forking ripples, a weed line, tracks, shingle | `look/landing-sand` (635) | none: it takes the old sand's place |
+| The castle town's rooms lit from the first moment; what burns glows; whoever comes along sits out of everybody's eyes | `bugfix/third-build-last` (640) | none |
+| Nine mends found by reading this branch | `bugfix/fourth-build-read` (633), [its report](../fourth-build-read/README.md) | none |
 | The third build's own mends: shaders, the late boat's lamp | `stack/play-full-speed-3` again | none |
 | An island is seen once its leaves are painted; nobody is dropped as the crossing begins | two mends of `develop` (357eb0bec, 1cfeb7eed) | none |
 | The dry island's red stones, mended | from `look/cliff-feet-second` (612), nothing else of it | none |
 
-`-cliff-feet` is in no start file; its code stays, off. **One line of numbers for all: the save is 54, the network 26,** above every branch's own. The kept rock on the disk is version 6, so the first start makes it anew. The made islands kept on the disk are laid anew once too, for the cities' ground changed. Not in, because not judged by then: 623.
+`-cliff-feet` is in no start file; its code stays, off. **One line of numbers for all: the save is 54, the network 26,** above every branch's own. The kept rock on the disk is version 6, so the first start makes it anew. The made islands kept on the disk are laid anew once too, for the cities' ground changed. Home's start may hold 320 MB in its test where 310 were allowed, for the second look at the rock.
 
 ## Home's frame, counted again
 
@@ -96,7 +100,7 @@ node tools/measure/land/speed-pieces.mjs out/pieces --build unity/Builds/play-fu
 
 **The stops, in one command:** `node tools/measure/play/stops.mjs out/stops --before <the third build's Boat.exe> --after unity/Builds/play-full-speed-4/Boat.exe` names every picture over 25 ms in the valley and the castle town.
 
-**Ten minutes to look at, the likeliest fault first:**
+**Ten minutes to look at, the likeliest fault first.** 633 has [ten more](../fourth-build-read/README.md), at the joins no test here can see.
 
 | Min | Start | Do | Right | Wrong |
 |---|---|---|---|---|
@@ -124,10 +128,11 @@ The full run is still going; its result comes here.
 6. Two machines have not tried any of it: raft, bell, doors, eggs, dog, the wall, somebody helped out of the water.
 7. The bell moves a raft in one moment; a friend beside it sees it vanish.
 8. Whoever comes along stays aboard under cliffs and says so (89 of 1,971 places tried). When the player whose machine decides is far away, whoever is with the friend stays aboard anywhere.
-9. The storm's part of the wall needs `-storm-over-home`, which no start file has: nobody meets it in this build.
+9. The first start of files 5, 6, 7 and 9 is slow: each makes its own rock on the disk once.
 10. The path's stones are more draws in the shade than before.
 11. In the great cities 229 steps over 25 cm are left on the roads of forty of them (1,079 before). The bird cliff cities still have drops of up to 9 m in their galleries, and in two places 606 made it worse: [its write-up](../city-ground/README.md).
-12. What the PC found walking the third build and this one does not mend: [its list](../play-build-three/in-unity.md), the castle hall that turns from grey to warm first.
+12. The new sand's wet ripples split the strangers who judged it: some see wood grain. Until its picture is made, some seconds after a start, a beach is smooth.
+13. What the PC found walking the third build and this one does not mend: [its list](../play-build-three/in-unity.md), the litter of about 7 KB a frame first.
 
 ![The Valley Island from this branch: two falls from 5 m, and the river](the-valley.jpg)
 
@@ -138,5 +143,5 @@ The full run is still going; its result comes here.
 - The PC: scene, recording, build, the ten minutes and the timing above.
 - The ground close by at home, the dearest thing there now, once the timing says the card is what is slow.
 - Rock behind the Valley Island's falls in place of the gravel.
-- 618, the rock without columns, joined with time and walked before anybody gets it; 623 as it is judged; then the whole of `develop`.
+- 618, the rock without columns, joined with time and walked before anybody gets it; 630 for the bird cliff's stairs; then the whole of `develop`.
 - The user and a friend play it: the six questions in `read me.txt`.

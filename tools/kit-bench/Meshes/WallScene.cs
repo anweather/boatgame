@@ -9,6 +9,8 @@ public static class WallScene
 {
     public static readonly string Asked = Environment.GetEnvironmentVariable("BENCH_WALL");
 
+    public static bool StandsIn(string key) => key is HomeVillageMade.Key or HomeVillageAfter.Key;
+
     static readonly LooseKind[] some =
     {
         LooseKind.ShoreStone, LooseKind.CarvedTern, LooseKind.Hat, LooseKind.ShellString, LooseKind.Coconut, LooseKind.BrokenMast, LooseKind.ShoreStone, LooseKind.NameBoard, LooseKind.SaltCake, LooseKind.RopeFid, LooseKind.CountCord, LooseKind.MarkedBark,

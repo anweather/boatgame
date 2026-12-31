@@ -55,7 +55,7 @@ until you saw the world, and a minute and a half the very first time. The
 window is plain grey for up to 45 seconds first; that is as it should be. The
 city above the clouds stays black, with its name on it, for about two minutes.
 The first start of this build makes all the rock anew and is slower than the
-ones after.
+ones after, and so is the first start of 5, 6, 7 and 9.
 
 From inside any of them: Esc, Debug, and then "Sail to the castle town", "Sail
 to the castle island", "Sail to the Valley Island" or "Sail to the nearest worn
@@ -94,6 +94,10 @@ WHAT IS NEW SINCE THE THIRD PLAY BUILD
     the third build are gone, and so are the fallen blocks in green heaps.
   - The great cities' streets have far fewer steps and bumps, and people there
     walk by the stairs.
+  - Beaches have ripples that fork and end, a line of weed, tracks, and shingle
+    where an island has it.
+  - The castle town's great hall is lit from the first moment, and an island far
+    off wears its woods at once.
   - Falling water hangs in ropes that break into drops, with foam where it
     lands. Rivers and brooks no longer end in a sawtooth at the sea.
 
@@ -152,8 +156,6 @@ WHAT IS NOT RIGHT YET
   - Ring the bell and your raft is at the berth at once. It does not sail there.
   - You can still get stuck between rocks in a few small places. Tell us where,
     please.
-  - The castle town's great hall is grey for a minute and a half after a start,
-    then turns warm at once.
   - In start 8 you can still go four or five minutes at sea without seeing
     anything. In the other starts the open sea is as empty as it was.
   - On the ordinary islands about one valley in eight has no brook where you
