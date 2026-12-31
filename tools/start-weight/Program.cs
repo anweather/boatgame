@@ -53,7 +53,7 @@ public static class Program
 #endif
         bool walked = args.Contains("walk") || args.Contains("deep");
         if (args.Contains("deep")) deep = 4;
-        var switches = args.Skip(1).Where((a, k) => a != "walk" && a != "deep" && a != "castle" && a != "voyage" && a != "island" && args[k] != "island").ToArray();
+        var switches = args.Skip(1).Where((a, k) => a != "walk" && a != "deep" && a != "castle" && a != "voyage" && a != "near" && a != "island" && args[k] != "island").ToArray();
         typeof(CommandLine).GetField("given", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, AllNew.Started(new[] { "Boat", AllNew.Flag }.Concat(switches).ToArray()));
         PlanFacesFilled.Fill();
         BrokenCliffsStep.Folder = Path.Combine(Root(), "unity/Assets/StreamingAssets", WallSets.FolderName);
@@ -90,10 +90,21 @@ public static class Program
                 Said("the seas laid out");
                 var into = new List<IslandPlan>();
                 alone.In(seed, placed.i, placed.j, into);
-                Said($"{key} {placed.recipe.biome.id} planned");
+                Said($"{key} {placed.recipe.biome.id} planned, at {placed.centre.x:0} {placed.centre.y:0}");
                 Stand(key, into[0]);
             }
             if (walked) Walked(stood, null);
+            return 0;
+        }
+        if (args.Contains("near"))
+        {
+            var isle = world.NearIsle(seed);
+            Said($"the near village's island planned, at {isle.centre.x:0} {isle.centre.y:0}");
+            Stand("the near village's island", isle);
+            var laid = NearIsleHanded.HandInLaid(world);
+            var made = new NearIsleMade(laid);
+            Said("the near village laid, as its island's scene asks for it");
+            if (walked) Walked(stood, new Dictionary<string, object> { ["the near village as laid"] = laid, ["the near village as made"] = made });
             return 0;
         }
         if (args.Contains("castle"))
