@@ -115,6 +115,7 @@ export class Hand {
       this.walker = new Walker(place, [at[0], at.at(-1)], yaw);
       this.lands = null;
     }
+    if (['steer', 'row'].includes(this.job?.does) || (this.comes && v.on === 'raft' && this.job?.does === 'walk')) this.lets();
     const { walker: w, job } = this;
     if (job && this[`${job.does}s_`]) return this[`${job.does}s_`](dt, job);
     if (this.comes && (v.on !== 'sea')) return this.follows(dt);
@@ -205,8 +206,15 @@ export class Hand {
     if (job?.does === 'steer') return this.steers_(dt, job);
     if (job?.does === 'row') return this.rows_(dt, job);
     this.catches();
-    for (const f of [v]) if (!v.works && Math.hypot(f.local[0] - this.local[0], f.local[2] - this.local[2]) < 0.5) this.local = [Math.max(-0.95, Math.min(0.95, this.local[0] - Math.sign(f.local[0] - this.local[0] || 1) * dt)), Level, this.local[2]];
+    this.givesRoom(dt);
     this.yaw += around((this.looks ? this.looks.yaw - v.pose.yaw : this.minds_().talks ? this.towardPlayer() : this.sits ? 0.5 : 0) - this.yaw) * (1 - Math.exp(-dt * 3));
+  }
+
+  givesRoom(dt) {
+    const { voyage: v } = this, near = Math.hypot(v.local[0] - this.local[0], v.local[2] - this.local[2]) < 0.7, aft = this.local[2] < 0.1;
+    if (v.on !== 'raft' || !(near || aft)) return;
+    const to = Deck$.StepsTo(xy([this.local[0], this.local[2]]), xy(v.works || v.local[0] > 0 ? [-0.85, 0.7] : [0.85, 0.55]), dt * 0.4);
+    this.local = [to.x, Level, to.y];
   }
 
   minds_() {
@@ -292,15 +300,22 @@ export class Hand {
     if (!v.bare && !v.sailDown && job.for > 4) return this.sit();
     this.local = [this.local[0] * (1 - k), Level, this.local[2] + (-0.45 - this.local[2]) * k];
     this.yaw += around(-this.yaw) * k;
-    const heading = (Math.atan2(goal[0] - v.row[0], goal[1] - v.row[2]) * 180) / Math.PI, close = Math.hypot(goal[0] - v.row[0], goal[1] - v.row[2]) < 3;
+    const heading = (Math.atan2(goal[0] - v.row[0], goal[1] - v.row[2]) * 180) / Math.PI, far = Math.hypot(goal[0] - v.row[0], goal[1] - v.row[2]), close = far < 3 || (far < 9 && job.for - job.gained > 4);
+    if (!(far > job.least - 0.3)) Object.assign(job, { least: far, gained: job.for });
     this.rows = !v.tied && !close ? [1, Math.round(heading * 10), 100] : false;
     job.rests = (close || v.aground()) && job.for > 3 ? (job.rests ?? 0) + dt : 0;
     if (job.rests > 1.5) this.sit(), v.moors(), this.happens('there');
   }
 
   via(to) {
-    const { at } = this.walker, d = Docks[this.voyage.minds.keyOf(this.key)], z = to.at(-1);
-    return d && d.within(to[0], z) && !(d.within(at[0], at[2]) && at[1] > d.high) && flatFar(at, d.foot) > 1.4 ? d.foot : to;
+    const { at } = this.walker, { voyage: v } = this, d = Docks[v.minds.keyOf(this.key)], z = to.at(-1);
+    if (!d) return to;
+    const out = d.within(to[0], z), on = d.within(at[0], at[2]) && at[1] > d.high;
+    if (!on) return out && flatFar(at, d.foot) > 1.4 ? d.foot : to;
+    const head = v.frames[this.key].here(...v.headOf(this.key)), [a, b] = [head[0] - d.foot[0], head[1] - d.foot[1]], l = Math.hypot(a, b), along = (p) => ((p[0] - d.foot[0]) * a + (p.at(-1) - d.foot[1]) * b) / l, off = Math.abs((at[0] - d.foot[0]) * b - (at[2] - d.foot[1]) * a) / l, own = along(at), left = (out ? Math.min(l, along(to)) : 0) - own;
+    if (Math.abs(left) < 1.6) return to;
+    const next = own + Math.sign(left) * Math.min(Math.abs(left), off > 0.35 ? 0.5 : 2.5);
+    return [d.foot[0] + (a / l) * next, d.foot[1] + (b / l) * next];
   }
 
   walks_(dt, job) {

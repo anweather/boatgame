@@ -23,7 +23,7 @@ test('a good answer comes through with three things to do, and costs what its to
 });
 
 test('what is wrong, late, broken or impossible lets the rules answer', async () => {
-  for (const [door, count] of [[saying('not json'), 'refused'], [saying({ ...Good, with: 'castle' }), 'refused'], [saying({ ...Good, say: 'Certainly! Happy to help.' }), 'refused'], [async () => { throw new Error('503'); }, 'failed'], [({ signal }) => new Promise((_, no) => signal.addEventListener('abort', () => no(signal.reason))), 'late']]) {
+  for (const [door, count] of [[saying('not json'), 'refused'], [saying({ ...Good, deed: 'give', with: 'gold' }), 'refused'], [saying({ ...Good, say: 'Certainly! Happy to help.' }), 'refused'], [async () => { throw new Error('503'); }, 'failed'], [({ signal }) => new Promise((_, no) => signal.addEventListener('abort', () => no(signal.reason))), 'late']]) {
     const m = minds(door, { within: 80 });
     assert.equal(await m.thinks(told(), who), null);
     assert.equal(m.purse.says()[count], 1, count);

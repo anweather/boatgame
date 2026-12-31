@@ -43,7 +43,7 @@ export class Walker {
 
   walks([x, z], pace, dt, near = 0.35) {
     const [a, , b] = this.at, far = Math.hypot(x - a, z - b);
-    if (far < near) return this.stands(dt), true;
+    if (far < near || (far < 4 && this.stuck > 2.5)) return this.stands(dt), true;
     if (this.stuck > 0.35) this.tries += dt;
     else if (this.stuck <= 0) this.tries = 0;
     const aside = this.stuck > 0.35 ? 1.3 * (Math.floor(this.tries / 1.6) % 2 ? -1 : 1) : 0, on = Math.atan2(x - a, z - b) + aside, by = Math.min(pace * dt, far);

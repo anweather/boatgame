@@ -77,6 +77,7 @@ export class Scripted {
     if (what === 'asked stay') return does('stay', '', picks(l.stays, n));
     if (what === 'asked steer') return does('row', 'oar', l.oar);
     if (what === 'asked back') return does('sit', '', l.back);
+    if (what === 'nears') return does('point', m.thing, l.nears ?? '');
     if (what === 'asked board') return does('look', 'raft', picks(l.boards, n));
     if (what === 'asked mast' && m.is !== 'crew') return does('point', 'mast', want?.asks ?? '');
     if (what === 'asked mast' || what === 'has mast') return does('haul', 'mast', can('haul', 'mast') ? (n % 2 ? l.lifts : l.mast) : '');
@@ -94,7 +95,7 @@ export class Scripted {
   }
 
   idles(m, p, l, n, can, does, want) {
-    if (m.afloat) return n % 5 === 2 ? does('say', '', picks(l.sea, Math.floor(n / 5))) : n % 5 === 4 && want ? this.shows(want, does, '') : m.sits ? does('nothing') : does('sit');
+    if (m.afloat) return m.quiet && l.sea ? does('say', '', picks(l.sea, n)) : n % 5 === 4 && want ? this.shows(want, does, '') : m.sits ? does('nothing') : does('sit');
     if (want && n % 4 === 1) return this.shows(want, does, m.comes && want.kind === 'taken' ? want.asks : '');
     if (want?.kind === 'taken' && n % 4 === 3) return does('look', 'raft');
     return does('nothing');

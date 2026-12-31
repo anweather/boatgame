@@ -55,7 +55,7 @@ test('what was not dealt is refused, and so is a line nobody here says', () => {
   assert.match(no({ deed: 'fly' }), /no such deed/);
   assert.match(no({ deed: 'take', with: 'coconut' }), /not possible/);
   assert.match(no({ deed: 'row', with: 'oar' }), /not possible/);
-  assert.match(no({ deed: 'point', with: 'castle' }), /not possible/);
+  assert.deepEqual((({ deed, with: thing, say }) => [deed, thing, say])(passes({ deed: 'point', with: 'castle', say: 'Over there.', offers: [] }, m, world)), ['look', 'you', 'Over there.']);
   assert.match(no({ deed: 'say', say: 'As an AI language model I cannot swim.' }), /nobody here says/);
   assert.match(no({ deed: 'say', say: 'one two three four five six seven eight nine ten eleven twelve thirteen' }), /too long/);
   assert.match(no({ deed: 'say', say: 'Look at https://example.org' }), /nobody here says/);

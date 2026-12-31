@@ -154,7 +154,7 @@ async function crosses() {
   };
   holds('asked to come, he comes', await picks('come') && await until(p, () => window.walk.voyage.minds.hand.comes && window.walk.voyage.minds.beside.offers?.some((o) => o.do === 'board'), null, 5000), (await last(p))[6]);
   holds('and one goes to the raft by one tap', await picks('board') && await until(p, () => window.walk.voyage.on === 'raft', null, 45000));
-  holds('he walks along the dock and steps aboard', await until(p, () => window.walk.voyage.minds.hand.on === 'raft', null, 25000));
+  holds('he walks along the dock and steps aboard', await until(p, () => window.walk.voyage.minds.hand.on === 'raft', null, 25000), await p.evaluate(() => { const { hand: h } = window.walk.voyage.minds; return `${h.walker?.at.map((x) => x.toFixed(1)) ?? 'aboard'}, ${h.toBoard?.toFixed(1)} s, ${h.job?.does}, comes ${h.comes}, stuck ${h.walker?.stuck.toFixed(1)}`; }));
   await p.evaluate(() => window.walk.voyage.minds.begins('rar'));
   await until(p, () => window.walk.voyage.minds.beside.offers, null, 5000);
   await p.evaluate(() => window.walk.voyage.minds.chooses({ do: 'row', with: 'oar', say: 'You steer.' }));
@@ -178,6 +178,7 @@ async function crosses() {
   holds('he says so and wears one\'s colour', await until(p, () => window.walk.voyage.minds.log.at(-1)[3] === 'granted' && window.walk.voyage.minds.hand.band, null, 15000), (await last(p))[6]);
   await wait(500);
   await step('3-ashore', p);
+  holds('and leads the way to the line where his brother\'s lantern hangs', await until(p, () => Math.hypot(window.walk.voyage.minds.hand.spot[0] - 300.3, window.walk.voyage.minds.hand.spot[2] - 137) < 4, null, 40000));
 }
 
 async function lamp() {

@@ -260,7 +260,7 @@ async function land() {
   await ben.click('#people');
   await shots('4-who', ben);
   await ben.close();
-  holds('he leaves, and she hears of it', await until(ann, () => window.walk.together.friends.size === 0, null, 10000));
+  holds('he leaves, and she hears of it', await until(ann, () => ![...window.walk.together.friends.values()].some((f) => !f.mind), null, 10000));
   const again = await b.opens(pathOf(ann), { name: 'ben', phone: true });
   holds('his link still leads to her', await until(again, () => /in the village\.$/.test(document.getElementById('first-line').textContent), null, 10000), (await facts(again)).line);
   await shots('5-link', again);

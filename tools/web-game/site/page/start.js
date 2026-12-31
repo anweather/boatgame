@@ -7,6 +7,7 @@ import { fast, lacks, Lacks, measures } from './fast.js';
 
 const $ = (id) => document.getElementById(id), root = document.documentElement, base = root.dataset.base, touch = matchMedia('(pointer: coarse)').matches, shown = (id, on) => $(id).classList.toggle('on', on), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 globalThis.oarStays = /[?&]oar=stays/.test(location.search);
+const Unpeopled = /[?&]minds=0/.test(location.search);
 const Looks = 2600, Tries = 25000, Back = 2 * 3600e3, Leg = 20, AsksAfter = 45, MastFor = 150, AtLast = 200, MindsFor = 240, Faces = [['Good', 'M10 24Q19 33 28 24'], ['So so', 'M11 26H27'], ['Not good', 'M10 28Q19 19 28 28']];
 const one = { code: codeIn(location.pathname), members: [], room: null, me: '', api: null, going: null, inside: false, opened: null, began: 0, village: 0, asked: false, aim: null, left: new Map(), sent: new Set(), asksOut: '', hears: false, went: null, again: null };
 const Ended = { full: 'This party is full: eight can be in it.', gone: 'That party is over. Begin one of your own.', refused: 'This link leads to nobody. Ask for it again, or begin one of your own.', shut: 'This link is shut. You can begin a party of your own.', out: 'You were put out of this party. You can begin one of your own.' };
@@ -305,7 +306,7 @@ function peopled() {
   if (one.peopled?.voyage === voyage) return;
   one.peopled?.gone();
   one.peopled = null;
-  if (!voyage?.here || /[?&]minds=0/.test(location.search)) return;
+  if (!voyage?.here || Unpeopled) return;
   if (one.Minds) one.peopled = voyage.minds = new one.Minds(voyage);
   else one.mindsCome ??= import('./minds.js').then((m) => (one.Minds = m.Minds)).catch(() => (one.mindsCome = null));
 }

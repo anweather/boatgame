@@ -72,3 +72,19 @@ he comes over from the front; they point at the person they send one to; what on
 
 **Changed after it:** who has carried the mast with one stays with one from then on; "To the raft" is one of the three things and one tap goes aboard; a tap on the person is as good as on the mark; the mind is told what lies on the crutches and hangs on the line, and that somebody who is offered
 what they want takes it; "the red caps", never "the caps".
+
+## Round five: to sea with Rar
+
+**First.** Heard of the brother, carried the mast, sailed to the red caps with Rar in turns at the oar, landed, and heard the unfinished verse hummed.
+- "I tapped 'Point at the red caps' and he said 'Yes. That one. Keep her steady.' That felt like two people in a boat."
+- "'Somebody sat down and did not get up. Unfinished.' then 'It is not finished. I hum the rest.' This was the best writing I saw."
+- "Bad: ... 'Is this where your brother is? Shall we look for him together?' He answered 'Ask Ratasen. She has an answer for that.' That is a brush-off to the biggest question." (The mind had answered "This is the town. I do not know which house."; the gate had refused it for a look at a place that was not on the list, and the rules spoke instead.)
+- "Some use, and also in the way ... his body filled the top right of my view." "The arrival had no payoff."
+
+**Second.** The same way, steering alone, and never got ashore.
+- "'Never been. I look for my brother.' ... turned a ride into a reason." "Would I go back: yes, but for the brother, not for his company."
+- "He answered the why and ignored 'together', which was the part I cared about."
+- "He didn't do too much; if anything he did too little. I wanted him to say something on seeing the mushrooms without being asked." "Boring: the crossing ... and silence."
+
+**Changed after it, and tried by no stranger since:** he sits forward where one sees him; after a minute's silence, and when the caps stand near, he may say something; ashore he leads the way to the line where his brother's lantern hangs; a look or a point at something that is not there keeps its line and becomes a look at the player.
+- **Mended since the strangers:** he walked off the dock's edge and circled at a step instead of coming aboard (two runs of three on a busy machine); he now keeps to the middle of the planks. A tap that hit nothing on the first beach threw an error.
