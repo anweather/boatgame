@@ -447,6 +447,7 @@
     <Compile Include="$(Game)LandPlan/HomeLane.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/HillPath.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/HillPathFound.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/HillPathKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/HillPathSearch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Paths/WornPath.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Paths/Trodden/*.cs" Link="Game/Trodden/%(Filename)%(Extension)" />

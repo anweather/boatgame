@@ -258,7 +258,7 @@ public sealed class IslandPlan
             };
             p.Finish();
             p.Settle();
-            p.path = HillPath.Find(p);
+            p.path = HillPathKept.Of(worldSeed, HillPathKept.Today, () => HillPath.Find(p));
             p.Finished = true;
             return p;
         }
@@ -274,7 +274,7 @@ public sealed class IslandPlan
         p.half = g.half;
         p.AnchorShift = g.origin - g.centre;
         p.GridStep = GrownHome.Step;
-        p.path = HillPath.FoundAgain(p, p.path, g.old) ?? p.path;
+        p.path = HillPathKept.Of(worldSeed, HillPathKept.Again, () => HillPath.FoundAgain(p, p.path, g.old) ?? p.path);
         if (places) p.Places = HomePlaces.Of(g);
         if (planted) p.planted = HomePlanted.For(p);
         p.Finished = true;

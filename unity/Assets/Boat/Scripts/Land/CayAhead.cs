@@ -11,6 +11,8 @@ public sealed class CayAhead
     {
         seed = worldSeed;
         with = IslandWorld.Current.Options;
+        LowWork.First(PlantStand.Prepare);
+        LowWork.First(FloraStand.Prepare);
         begun = LowWork.First(() =>
         {
             var b = new RaisedIsland(IslandPlan.Wreck(worldSeed), worldSeed);

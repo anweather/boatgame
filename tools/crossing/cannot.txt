@@ -127,6 +127,7 @@ LandPlan/SunStretchesKept.cs keeps what the sun meets first of a village in file
 Land/Raising/CliffsLaterKept.cs keeps home's rock from near in files (RockKept), which a page has not
 Look/LandingSandKept.cs keeps the picture of the sand in files (RockKept), which a page has not
 City/Game/CrowdBakesKept.cs keeps the people's moves in files (RockKept), which a page has not
+LandPlan/HillPathKept.cs keeps home's hill path in files (RockKept), which a page has not
 LandPlan/LightKept.cs keeps a room's light in files (RockKept), which a page has not
 CastleTown/InWorld/CastleLightKept.cs reads the light of the rooms by LaidKept, that is by .NET's own DeflateStream, which a page has not
 City/Scene/TownFile.cs writes and reads a town's file on the disk, which a page has not
