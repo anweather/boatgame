@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using UnityEngine;
 
 // What makes an island fit to play (D26): at least one landing, a beach a boat can come in to straight from the open sea, with nothing shoaler than a boat's draft on the way until the last stretch; some land; no land running off its own grid. The island maker rolls again until a recipe passes, so every island in the world has its beach. The landings found last are held as long as what shapes the ground is the same; an island whose streets are laid is always asked anew, but while it is settled round a city that stands there already (WhileItsStreetsStand), when only works, rivers and ways change.
@@ -26,7 +27,7 @@ public static class IslandCheck
     public static List<Landing> Landings(IslandShape shape)
     {
         if (held != null && held.Holds(shape)) return new List<Landing>(held.found);
-        var found = Landings(shape.Height, p => shape.GroundAt(p), shape.recipe.Reach);
+        var found = Landings(shape.Height, p => shape.GroundAt(p), shape.recipe.Reach, GridRows.Each);
         held = LandingsHeld.Of(shape, found, held?.stands);
         return new List<Landing>(found);
     }
@@ -71,17 +72,20 @@ public static class IslandCheck
         }
     }
 
-    public static List<Landing> Landings(Func<Vector2, float> height, Func<Vector2, IslandGround> ground, float from)
+    static void InTurn(int many, Action<int> one)
+    {
+        for (int k = 0; k < many; k++) one(k);
+    }
+
+    public static List<Landing> Landings(Func<Vector2, float> height, Func<Vector2, IslandGround> ground, float from) => Landings(height, ground, from, InTurn);
+
+    static List<Landing> Landings(Func<Vector2, float> height, Func<Vector2, IslandGround> ground, float from, Action<int, Action<int>> each)
     {
         var found = new List<Landing>();
         int n = Mathf.RoundToInt(360f / BearingStep);
         var good = new bool[n];
         var shores = new Vector2[n];
-        for (int k = 0; k < n; k++)
-        {
-            var way = IslandShape.Compass(k * BearingStep);
-            good[k] = Landable(height, ground, way, from, out shores[k]);
-        }
+        each(n, k => good[k] = Landable(height, ground, IslandShape.Compass(k * BearingStep), from, out shores[k]));
         int start = 0;
         while (start < n && good[start]) start++;
         if (start == n)
@@ -149,15 +153,19 @@ public static class IslandCheck
     static bool LandEnough(IslandShape shape, int cells)
     {
         float reach = shape.recipe.Reach, step = 2f * reach / (cells - 1);
-        int land = 0;
-        for (int j = 0; j < cells; j++)
-            for (int i = 0; i < cells; i++)
+        int land = 0, atTheEdge = 0;
+        GridRows.Each(cells, j =>
+        {
+            int here = 0;
+            for (int i = 0; i < cells && Volatile.Read(ref atTheEdge) == 0; i++)
             {
                 float h = shape.Height(new Vector2(-reach + i * step, -reach + j * step), out float inland, out _);
-                if (h > 0f && (i == 0 || j == 0 || i == cells - 1 || j == cells - 1)) return false;
-                if (h >= 0f || inland > 0f) land++;
+                if (h > 0f && (i == 0 || j == 0 || i == cells - 1 || j == cells - 1)) Volatile.Write(ref atTheEdge, 1);
+                if (h >= 0f || inland > 0f) here++;
             }
-        return land * (step * step) >= MostlyRock;
+            Interlocked.Add(ref land, here);
+        });
+        return atTheEdge == 0 && land * (step * step) >= MostlyRock;
     }
 
     public static bool Fit(IslandShape shape, out List<string> faults)

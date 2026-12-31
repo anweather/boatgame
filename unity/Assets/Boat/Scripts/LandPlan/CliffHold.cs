@@ -15,7 +15,7 @@ public sealed class CliffHold
     readonly int one;
     readonly CliffHold first;
 
-    [System.ThreadStatic] static Asking asking;
+    static readonly Stack<Asking> resting = new();
     [System.ThreadStatic] static uint[] mine;
 
     sealed class Asking
@@ -36,6 +36,27 @@ public sealed class CliffHold
         }
 
         public uint Left(int c) => (uint)(box[2 * ((c / Side + Side) * Wide + c % Side + Side)] >> 32);
+    }
+
+    static Asking Taken()
+    {
+        lock (resting)
+            if (resting.Count > 0) return resting.Pop();
+        return new Asking();
+    }
+
+    static void Rests(Asking one)
+    {
+        lock (resting) resting.Push(one);
+    }
+
+    public static void LetRestingGo()
+    {
+        lock (resting)
+        {
+            resting.Clear();
+            resting.TrimExcess();
+        }
     }
 
     public CliffHold(BrokenCliffs of, float cell, CliffHold first = null)
@@ -290,14 +311,23 @@ public sealed class CliffHold
         for (int t = 0; t < near.Length; t++) near[t] = Rock(x + t % 3 - 1, y + t / 9 - 1, z + t / 3 % 3 - 1, seen);
         var foot = new uint[9][];
         for (int t = 0; t < foot.Length; t++) foot[t] = Footed(x + t % 3 - 1, y - 1, z + t / 3 - 1, seen);
-        var on = asking ??= new Asking();
-        uint[] Lost(int t) => gone?[t] ?? None;
-        for (int t = 0; t < 9; t++) on.Fill(t % 3, t / 3, foot[t], near[t], near[t + 9], near[t + 18], Lost(t), Lost(t + 9), Lost(t + 18));
-        if (on.hold.Fall(on.box, cell, cell < 1f ? TrustedFine : Trusted, on.hangs) == 0) return None;
+        var on = Taken();
+        try
+        {
+            uint[] Lost(int t) => gone?[t] ?? None;
+            for (int t = 0; t < 9; t++) on.Fill(t % 3, t / 3, foot[t], near[t], near[t + 9], near[t + 18], Lost(t), Lost(t + 9), Lost(t + 18));
+            if (on.hold.Fall(on.box, cell, cell < 1f ? TrustedFine : Trusted, on.hangs) == 0) return None;
+            return Went(x, y, z, own, gone?[13] ?? None, on);
+        }
+        finally { Rests(on); }
+    }
+
+    uint[] Went(int x, int y, int z, uint[] own, uint[] lost, Asking on)
+    {
         uint[] went = null;
         for (int c = 0; c < Side * Side; c++)
         {
-            uint lets = Column(own, c) & ~Column(Lost(13), c) & ~on.Left(c);
+            uint lets = Column(own, c) & ~Column(lost, c) & ~on.Left(c);
             if (lets != 0u && (lets = NotPropped(lets, x * Side + c % Side, y * Side, z * Side + c / Side)) != 0u) (went ??= new uint[Side * Side])[c] = lets;
         }
         return went ?? None;
@@ -313,17 +343,11 @@ public sealed class CliffHold
 
     public static bool Stands(BrokenCliffs of, Vector3 at, BrokenCliffs.Seen seen)
     {
-        const float Cell = 0.5f;
-        int one = Mathf.RoundToInt(Cell * BrokenCliffs.Unit), x0 = Mathf.RoundToInt(at.x / Cell) - Near / 2, y0 = Mathf.RoundToInt(at.y / Cell) - Below, z0 = Mathf.RoundToInt(at.z / Cell) - Near / 2;
+        const float Cell = RockCubes.Cell;
+        int x0 = Mathf.RoundToInt(at.x / Cell) - Near / 2, y0 = Mathf.RoundToInt(at.y / Cell) - Below, z0 = Mathf.RoundToInt(at.z / Cell) - Near / 2;
         var bits = new ulong[Near * Near];
-        for (int c = 0; c < bits.Length; c++)
-        {
-            int x = x0 + c % Near, z = z0 + c / Near;
-            float ground = of.Ground(x * Cell, z * Cell), heap = of.Heap(x * Cell, z * Cell), top = Mathf.Max(ground, heap);
-            var spares = of.Spare(x * Cell, z * Cell);
-            for (int k = 0; k < Below + Above && (y0 + k) * Cell < top; k++)
-                if (of.At(x * one, (y0 + k) * one, z * one, ground, heap, spares, seen, out _) != RockSide.Air) bits[c] |= 1UL << k;
-        }
+        var columns = of.Columns(seen);
+        for (int c = 0; c < bits.Length; c++) bits[c] = columns.From(x0 + c % Near, y0, z0 + c / Near, Below + Above, seen);
         asksNear ??= new RockHold(Near, 64, Near);
         asksNear.Fall(bits, Cell, TrustedFine);
         return (bits[Near / 2 * Near + Near / 2] >> Below & 1UL) != 0UL;

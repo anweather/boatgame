@@ -50,6 +50,7 @@ Ice/IceWallMake.cs now sum
 IslandMaker/City/NewVillage/VillageRising.cs now sum
 Land/GamePostPlan.cs closedAt own time: the session's
 Land/Loom.cs since saved
+Land/Raising/LandComing.cs waitsFrom own time: how long an island has waited for its leaves, by the machine's clock
 Land/SandcastleBook.cs stampedAt saved: a save opened takes the castles away
 LandPlan/FlowPast.cs last looks
 LandPlan/Gorge/RopeBridge.cs tick looks
@@ -68,6 +69,7 @@ Life/BirdStartle.cs since looks
 Life/FishingLine.cs lookedTo looks: at most one look is lost
 Life/Whales/WhalePose.cs world sum
 Life/Whales/WhaleVisit.cs world,begins,meets sum: let go of by Whales, which is told
+MadeIslands/MadeIslands.cs all,from own time: how long each stage of making an island took
 Meteor/IceCalvings.cs lookedAt looks
 Meteor/MastLightningInPlay.cs steppedAt looks
 Meteor/ScarWatch.cs seenTo looks

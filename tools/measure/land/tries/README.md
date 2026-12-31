@@ -16,6 +16,8 @@ Try files for `../home-try.mjs`, one a place: `node tools/measure/land/home-try.
 | `near`, `homes` | 23, 19.6 | the near village and a village 50 km off, at night there |
 | `storm0` | 10 | the storm a new world begins with |
 | `swim` | 12 | a current |
+| `four-slow-home.isle` | its own | home's village, one of the four places that were under 120 frames (`docs/research/speed/four-slow-places/`): frames, the card's time and a picture of each eye |
+| `faster-islands.isle`, `faster-moor.isle` | its own | how long three islands take to stand, a first time and again, and the frames at the moor's beach and in home's village, for two builds side by side (`docs/research/speed/faster-islands/`) |
 | `band` | 9 | the tan band in the sea off the first island |
 | `afar2` | 12 | home from 2.7 to 1.2 km, from two sides |
 | `high` | 12 | the bed of the shallows from 40 to 1 m, the sea from 1,000 and 3,000 m |

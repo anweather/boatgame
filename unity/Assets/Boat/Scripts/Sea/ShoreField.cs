@@ -94,11 +94,12 @@ public static class ShoreField
         return total;
     }
 
-    static float2[] Ways(float4[] cells, int n)
+    public static float2[] Ways(float4[] cells, int n)
     {
         int count = n * n;
         var raw = new float2[count];
-        for (int j = 0; j < n; j++)
+        LowWork.For(0, n, j =>
+        {
             for (int i = 0; i < n; i++)
             {
                 int l = math.max(i - 1, 0), r = math.min(i + 1, n - 1), d = math.max(j - 1, 0), u = math.min(j + 1, n - 1);
@@ -106,9 +107,11 @@ public static class ShoreField
                 float length = math.length(g);
                 raw[j * n + i] = length > 1e-6f ? -g / length : 0f;
             }
+        });
         const int Blur = 2;
         var ways = new float2[count];
-        for (int j = 0; j < n; j++)
+        LowWork.For(0, n, j =>
+        {
             for (int i = 0; i < n; i++)
             {
                 float2 sum = 0f;
@@ -117,6 +120,7 @@ public static class ShoreField
                 float length = math.length(sum);
                 ways[j * n + i] = length > 1e-6f ? sum / length : 0f;
             }
+        });
         return ways;
     }
 

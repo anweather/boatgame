@@ -47,7 +47,7 @@ public sealed partial class BrokenSkin
             for (int c = 0; c < 4; c++)
             {
                 int o = (j + c / 2) * of.n + i + c % 2;
-                hi = Mathf.Max(hi, Mathf.Max(of.heights[o], of.heap[o]));
+                hi = Mathf.Max(hi, Mathf.Max(of.heights[o], of.HeapAt(o)));
             }
             hi = Mathf.Max(hi, of.FanOver(i, j));
             int x0 = Mathf.FloorToInt((i * of.step - of.half - cell) / size), x1 = Mathf.FloorToInt(((i + 1) * of.step - of.half + cell) / size), z0 = Mathf.FloorToInt((j * of.step - of.half - cell) / size), z1 = Mathf.FloorToInt(((j + 1) * of.step - of.half + cell) / size);

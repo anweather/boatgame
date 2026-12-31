@@ -12,6 +12,16 @@ public sealed class HomeFallShape
         public readonly List<Vector4> more = new();
         public readonly List<Color> tint = new();
         public readonly List<int> tris = new();
+
+        internal void LetGo()
+        {
+            HomeFallShape.LetGo(at);
+            HomeFallShape.LetGo(normal);
+            HomeFallShape.LetGo(uv);
+            HomeFallShape.LetGo(more);
+            HomeFallShape.LetGo(tint);
+            HomeFallShape.LetGo(tris);
+        }
     }
 
     public struct Stop
@@ -72,6 +82,21 @@ public sealed class HomeFallShape
         Mist();
         Green();
         GreenBeyond();
+    }
+
+    static void LetGo<T>(List<T> of)
+    {
+        of.Clear();
+        of.TrimExcess();
+    }
+
+    public void LetGo()
+    {
+        foreach (var piece in new[] { sheet, stream, mist, wall, wallFar, steps, bed }) piece.LetGo();
+        LetGo(green.at);
+        LetGo(green.normals);
+        LetGo(green.cut);
+        LetGo(green.triangles);
     }
 
     public static float Flow(float humidity, float rain) => Mathf.Clamp01(0.25f + 0.5f * Mathf.InverseLerp(0.35f, 0.75f, humidity) + 0.6f * rain);

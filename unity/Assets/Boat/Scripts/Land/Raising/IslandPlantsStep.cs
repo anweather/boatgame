@@ -67,7 +67,7 @@ public sealed partial class IslandPlantsStep : RaisingStep
         foreach (var island in islands.Raised)
         {
             var g = island.Of<Made>();
-            if (g.lowNear == null || island.root == null || island.raising != null) continue;
+            if (g.lowNear == null || !island.Stands) continue;
             var eye = eyes[0] - island.plan.centre;
             TrunksRound(island, g, eye);
             if (g.stand == null) continue;
@@ -136,6 +136,8 @@ public sealed partial class IslandPlantsStep : RaisingStep
         stand.hills = island.Of<LandShownStep.Made>().hills;
         stand.Draw(eye);
     }
+
+    public override bool LeavesPainting(RaisedIsland island, float away) => Plants(island.plan) && IslandLeaves.Of(island.plan.planted.biome) is { } sheet && IslandLeavesDrawn.Painting(sheet, away);
 
     public override void Drop(RaisedIsland island)
     {

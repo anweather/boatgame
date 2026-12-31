@@ -133,7 +133,8 @@ public class VillageStandIns : MonoBehaviour
     void Shaded()
     {
         shade = VillageShade.Make(gameObject, whole);
-        seen = VillageInPicture.Make(gameObject, whole);
+        var throws = shade;
+        seen = VillageInPicture.Make(gameObject, whole, () => throws == null || throws.HasRead);
     }
 
     VillageShade shade;

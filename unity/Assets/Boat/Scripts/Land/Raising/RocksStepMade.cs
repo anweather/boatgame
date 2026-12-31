@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// An island's rocks made off the main thread, the half the core holds: the island's rocks built from its plan and ground, and cut into squares, each with the rocks still wider than a dot from farther and farther off (LandLevels), their vertices, normals, colours, looks and lichens copied out; raising and drawing them is RocksStep.cs.
+// An island's rocks made off the main thread, the half the core holds: the island's rocks built from its plan and ground, and cut into squares, each with the rocks still wider than a dot from farther and farther off (LandLevels), their vertices, normals, colours, looks and lichens copied out a square at a time as each is raised (Levelled), or all at once for whoever wants the whole (Whole); raising and drawing them is RocksStep.cs.
 public sealed partial class RocksStep : RaisingStep
 {
     public sealed partial class Made
@@ -37,7 +37,7 @@ public sealed partial class RocksStep : RaisingStep
         var g = island.Of<Made>();
         g.rocks = IslandRocks.Build(IslandWorld.Current.Options, island.plan, island.heights, island.n, island.step, island.standing, GroundLayers.WeatherFrom(island.worldSeed), BrokenCliffsStep.Changed(island));
         if (g.rocks.rocks.Count > 0) g.sheltered = GrassPlan.Sheltered(g.rocks.rocks, island.n, island.step, island.plan.half);
-        if (g.rocks.verts != null && g.rocks.tris != null) g.cut = GroundStep.Big(island.plan) ? SquaresOf(g.rocks) : CutOf(g.rocks);
+        if (g.rocks.verts != null && g.rocks.tris != null) g.cut = SquaresOf(g.rocks);
     }
 
     static List<Cut> SquaresOf(IslandRocks.Made rocks) => LandLevels.BySize(rocks.verts, rocks.tris, Square, From, Least).ConvertAll(square => new Cut { square = square });
@@ -45,12 +45,12 @@ public sealed partial class RocksStep : RaisingStep
     public static void Whole(RaisedIsland island)
     {
         var g = island.Of<Made>();
-        if (GroundStep.Big(island.plan) && g.cut != null) g.cut = CutOf(g.rocks);
+        if (g.cut != null) g.cut = CutOf(g.rocks);
     }
 
-    static List<Cut> CutOf(IslandRocks.Made rocks) => SquaresOf(rocks).ConvertAll(one => Levelled(one, rocks));
+    static List<Cut> CutOf(IslandRocks.Made rocks) => SquaresOf(rocks).ConvertAll(one => WithLevels(one, rocks));
 
-    static Cut Levelled(Cut one, IslandRocks.Made rocks)
+    static Cut WithLevels(Cut one, IslandRocks.Made rocks)
     {
         if (one.levels.Count > 0) return one;
         foreach (var level in one.square.levels)

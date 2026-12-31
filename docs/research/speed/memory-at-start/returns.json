@@ -1,0 +1,21 @@
+{
+ "brief": 567,
+ "branch": "perf/memory-at-start",
+ "ready": true,
+ "page": null,
+ "look": [],
+ "wrong": [
+  "about 13 of the 17 GB are not explained by anything the code makes; the likeliest is the graphics driver's cache, as on 16 December, and that is not proved for tonight",
+  "nothing here has run in Unity: meshes that let their second copy go want a walk over home's rocks, paths and fall",
+  "whether a friend's PC stays under 8 GB is still open",
+  "the village's merged meshes, its people and the cities' were not weighed",
+  "home's broken rock, 45 MB, stays in memory for the whole game"
+ ],
+ "next": [
+  "the PC's two lines of PowerShell: private bytes beside the working set, and the size of the driver's cache",
+  "the bench's own report at home (-bench-memory -bench-heap) if the private bytes are large",
+  "the vastest island's test on the PC and the Mac (#1763)",
+  "rock corners in a third of the room, about 90 MB on the card, if the user allows a colour's last bit to change"
+ ],
+ "ask": null
+}

@@ -30,6 +30,7 @@ Shader "Boat/Forest Tree"
         #define PEAK_CLOUD
         #include "../../Air/Shaders/Air.hlsl"
         #include "Sway.hlsl"
+        #include "PlantsTogether.hlsl"
         #include "StandIn.hlsl"
         #include "../../Light/Shaders/KitIndoors.hlsl"
         #include "../../Light/Shaders/LowSun.hlsl"
@@ -42,8 +43,6 @@ Shader "Boat/Forest Tree"
         float4 _LeafFlash;
         float _Porous;
         float _LitAlike;
-        float _Barked;
-        float4 _LeafCrown, _LeafLets;
 
         half3 HueTurned(half3 c, float degrees)
         {
@@ -123,6 +122,7 @@ Shader "Boat/Forest Tree"
             #pragma fragment Frag
             #pragma multi_compile_fragment _ LOW_HAZE
             #pragma multi_compile_local_fragment _ STAND_IN_FADES
+            #pragma multi_compile_local _ PLANTS_TOGETHER
             #include "../../Light/Shaders/FireLight.hlsl"
 
             struct Attributes
@@ -146,10 +146,14 @@ Shader "Boat/Forest Tree"
                 float flash : TEXCOORD5;
                 float3 leaf : TEXCOORD6;
                 float4 bark : TEXCOORD7;
+                #if defined(PLANTS_TOGETHER)
+                nointerpolation float2 lets : TEXCOORD8;
+                #endif
             };
 
-            Varyings Vert(Attributes input, uint id : SV_InstanceID)
+            Varyings Vert(Attributes input, uint instance : SV_InstanceID)
             {
+                uint id = PlantAt(instance);
                 Varyings o;
                 o.positionWS = SwayedTreePoint(input.positionOS.xyz, input.sway, id);
                 o.positionCS = TransformWorldToHClip(WorldBent(o.positionWS));
@@ -171,11 +175,17 @@ Shader "Boat/Forest Tree"
                 o.bark = float4(fromFoot, max(_Undersides, _Barked) * step(input.sway.y, 0.0));
                 bool leafy = LeafLit() && _LeafLets.x > 0.0 && input.sway.y > 0.0;
                 o.leaf = leafy ? float3(1.0, LeafCrownAt(o.positionWS, id), LeafOwnShade(_LeafLets.w, LeafWide(id))) : float3(0.0, 1.0, 0.0);
+                #if defined(PLANTS_TOGETHER)
+                o.lets = _LeafLets.xy;
+                #endif
                 return o;
             }
 
             half4 Frag(Varyings input, bool front : SV_IsFrontFace) : SV_Target
             {
+                #if defined(PLANTS_TOGETHER)
+                _LeafLets.xy = input.lets;
+                #endif
                 StandInClip(input.positionCS.xy, input.band);
                 float3 p = input.positionWS;
                 float3 n = normalize(input.normalWS) * (front || _LitAlike > 0.5 ? 1.0 : -1.0);
@@ -237,8 +247,9 @@ Shader "Boat/Forest Tree"
                 float4 fromFoot : TEXCOORD3;
             };
 
-            Varyings Vert(Attributes input, uint id : SV_InstanceID)
+            Varyings Vert(Attributes input, uint instance : SV_InstanceID)
             {
+                uint id = PlantAt(instance);
                 Varyings o;
                 float3 positionWS = SwayedTreePoint(input.positionOS.xyz, input.sway, id);
                 float3 normalWS = TreeNormal(input.normalOS, id);
@@ -278,6 +289,7 @@ Shader "Boat/Forest Tree"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_local_fragment _ STAND_IN_FADES
+            #pragma multi_compile_local_vertex _ PLANTS_TOGETHER
             
             struct Attributes
             {
@@ -291,8 +303,9 @@ Shader "Boat/Forest Tree"
                 nointerpolation float2 band : TEXCOORD0;
             };
 
-            Varyings Vert(Attributes input, uint id : SV_InstanceID)
+            Varyings Vert(Attributes input, uint instance : SV_InstanceID)
             {
+                uint id = PlantAt(instance);
                 Varyings o;
                 o.positionCS = TransformWorldToHClip(WorldBent(SwayedTreePoint(input.positionOS.xyz, input.sway, id)));
                 o.band = StandInBand(_Trees[id]);
@@ -317,6 +330,7 @@ Shader "Boat/Forest Tree"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_local_fragment _ STAND_IN_FADES
+            #pragma multi_compile_local_vertex _ PLANTS_TOGETHER
             
             struct Attributes
             {
@@ -332,8 +346,9 @@ Shader "Boat/Forest Tree"
                 nointerpolation float2 band : TEXCOORD1;
             };
 
-            Varyings Vert(Attributes input, uint id : SV_InstanceID)
+            Varyings Vert(Attributes input, uint instance : SV_InstanceID)
             {
+                uint id = PlantAt(instance);
                 Varyings o;
                 o.positionCS = TransformWorldToHClip(WorldBent(SwayedTreePoint(input.positionOS.xyz, input.sway, id)));
                 o.normalWS = TreeNormal(input.normalOS, id);

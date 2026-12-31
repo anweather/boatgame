@@ -35,7 +35,7 @@ public static class MeshCopies
         public int Let { get; private set; }
         public bool Done => next >= meshes.Count;
 
-        public Letting(Transform under, ICollection<Mesh> kept = null)
+        public Letting(Transform under, ICollection<Mesh> kept = null, IEnumerable<Mesh> apart = null)
         {
             if (under == null) return;
             rewritten.RemoveWhere(m => m == null);
@@ -43,12 +43,12 @@ public static class MeshCopies
             foreach (var c in under.GetComponentsInChildren<MeshCollider>(true))
                 if (c.sharedMesh != null) solid.Add(c.sharedMesh);
             var seen = new HashSet<Mesh>();
-            foreach (var f in under.GetComponentsInChildren<MeshFilter>(true))
+            void Take(Mesh m)
             {
-                var m = f.sharedMesh;
-                if (m == null || solid.Contains(m) || (kept != null && kept.Contains(m)) || !seen.Add(m)) continue;
-                meshes.Add(m);
+                if (m != null && !solid.Contains(m) && (kept == null || !kept.Contains(m)) && seen.Add(m)) meshes.Add(m);
             }
+            foreach (var f in under.GetComponentsInChildren<MeshFilter>(true)) Take(f.sharedMesh);
+            foreach (var m in apart ?? System.Array.Empty<Mesh>()) Take(m);
         }
 
         public void Step(double ms)

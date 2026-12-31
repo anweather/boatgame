@@ -40,35 +40,7 @@ public sealed partial class IslandPlanting
         shades = new float[sm * sm];
     }
 
-    public static IslandPlanting Kept(IslandPlan plan, float[] heights, int n, float step, List<Vector3> solid)
-    {
-        var planted = plan.planted;
-        if (planted.over is { } over) return Lay(planted, over, Heights(over, n, step, plan.half), n, step, plan.half, solid);
-        if (!WorkKept.On || planted.bySquares || planted.living != null) return Lay(planted, plan.made, heights, n, step, plan.half, solid);
-        planted.home?.Ready();
-        string print = PrintOf(plan, n, solid);
-        IslandPlanting kept = null;
-        if (WorkKept.Read(print, r =>
-            {
-                var g = new IslandPlanting(planted, plan.made, heights, n, step, plan.half);
-                g.pieces.AddRange(r.Take<PlantedPiece>());
-                g.shade.AddRange(r.Take<PalmPlan.Standing>());
-                kept = g;
-            }))
-        {
-            planted.home?.Crowned(kept.pieces);
-            return kept;
-        }
-        var made = Lay(planted, plan.made, heights, n, step, plan.half, solid);
-        if (made == null) return null;
-        var (pieces, shade) = (made.pieces.ToArray(), made.shade.ToArray());
-        WorkKept.Write(print, w =>
-        {
-            w.Put(pieces);
-            w.Put(shade);
-        });
-        return made;
-    }
+    static PlantRule[] RulesOf(PlantedIsland planted) => planted.living != null ? PlantRules.Living(planted.biome) : PlantRules.Of(planted.biome);
 
     static float[] Heights(IMadeGround of, int n, float step, float half)
     {
@@ -80,35 +52,11 @@ public sealed partial class IslandPlanting
         return heights;
     }
 
-    static string PrintOf(IslandPlan plan, int n, List<Vector3> solid)
-    {
-        var planted = plan.planted;
-        var print = WorkKept.Print("planted " + planted.biome, plan);
-        print.Add(planted.seed);
-        print.Near(planted.peak);
-        foreach (int many in new[] { n, solid.Count, planted.lines.Count, planted.rounds.Count, planted.built.Count, planted.trodden.Count, planted.streets.Count }) print.Add(many);
-        print.Near(planted.view ?? Vector2.zero);
-        print.Near(planted.landing ?? Vector2.zero);
-        foreach (var round in planted.rounds) print.Near(round.at);
-        return print.Said();
-    }
-
     public static IslandPlanting Lay(PlantedIsland planted, IMadeGround made, float[] heights, int n, float step, float half, List<Vector3> solid, bool treesOnly = false)
     {
-        var rules = planted.living != null ? PlantRules.Living(planted.biome) : PlantRules.Of(planted.biome);
-        if (rules == null) return null;
-        var g = new IslandPlanting(planted, made, heights, n, step, half);
-        planted.home?.Ready();
-        g.Look();
-        foreach (var s in solid) g.Take(new Vector2(s.x, s.y), s.z);
-        g.HandLaid();
-        if (planted.bySquares)
-        {
-            foreach (var rule in rules) g.Roomiest = Mathf.Max(g.Roomiest, rule.room * rule.size.y);
-            g.squares = new PlantSquares(g, rules, half);
-            g.squares.Standing(g.pieces, g.shade);
-            return g;
-        }
+        if (RulesOf(planted) is not { } rules) return null;
+        var g = Begun(planted, made, heights, n, step, half, solid);
+        if (planted.bySquares) return g.BySquares(rules, null, LandKept.None);
         if (g.blown != null) g.roof = new WindRoof(half);
         bool shaded = false;
         for (int r = 0; r < rules.Length; r++)
@@ -125,6 +73,16 @@ public sealed partial class IslandPlanting
         planted.home?.Crowned(g.pieces);
         g.taken.Clear();
         g.taken.TrimExcess();
+        return g;
+    }
+
+    static IslandPlanting Begun(PlantedIsland planted, IMadeGround made, float[] heights, int n, float step, float half, List<Vector3> solid)
+    {
+        var g = new IslandPlanting(planted, made, heights, n, step, half);
+        planted.home?.Ready();
+        g.Look();
+        foreach (var s in solid) g.Take(new Vector2(s.x, s.y), s.z);
+        g.HandLaid();
         return g;
     }
 

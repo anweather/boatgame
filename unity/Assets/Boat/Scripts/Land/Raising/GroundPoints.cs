@@ -17,15 +17,17 @@ public sealed class GroundPoints
     }
 
     readonly RaisedIsland island;
+    readonly IThinnedSquares known;
     readonly System.Func<int, int, bool> hole;
     readonly int n, across, tilesAcross;
 
     public readonly float low = float.MaxValue, high = float.MinValue;
 
-    public GroundPoints(RaisedIsland island, System.Func<int, int, bool> hole)
+    public GroundPoints(RaisedIsland island, System.Func<int, int, bool> hole, IThinnedSquares known = null)
     {
         this.island = island;
         this.hole = hole;
+        this.known = known;
         n = island.n;
         across = DrawnGround.Across(n);
         tilesAcross = GroundTiles.Across(n);
@@ -64,15 +66,25 @@ public sealed class GroundPoints
         int w = i1 - i0 + 1, h = j1 - j0 + 1;
         System.Func<int, int, bool> here = hole == null ? null : (i, j) => hole(i0 + i, j0 + j);
         var whole = GroundTiles.Grid(w, h, here);
-        if (whole.Length == 0) return null;
+        if (whole.Length == 0)
+        {
+            known?.Told(k, null);
+            return null;
+        }
         var points = new Point[w * h];
         for (int c = 0; c < points.Length; c++) points[c] = At((j0 + c / w) * n + i0 + c % w);
         var at = System.Array.ConvertAll(points, p => p.position);
         var of = new LandLevels(ThinGround.From);
+        var tris = known?.Of(k);
         of.levels.Add(LandLevels.Own(whole, points.Length));
         of.Bound(at);
-        var thin = new ThinGround(w, h, at, System.Array.ConvertAll(points, p => p.normal), System.Array.ConvertAll(points, p => p.color), here);
-        foreach (var slack in ThinGround.Slacks) of.levels.Add(LandLevels.Own(thin.At(slack), points.Length));
+        if (tris == null)
+        {
+            var thin = new ThinGround(w, h, at, System.Array.ConvertAll(points, p => p.normal), System.Array.ConvertAll(points, p => p.color), here);
+            tris = System.Array.ConvertAll(ThinGround.Slacks, thin.At);
+            known?.Told(k, tris);
+        }
+        foreach (var level in tris) of.levels.Add(LandLevels.Own(level, points.Length));
         return new Square { of = of, points = points };
     }
 
