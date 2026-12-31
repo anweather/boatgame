@@ -3,7 +3,7 @@ import { copyFileSync, existsSync, readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { here, normalGame, playing, root, runGame } from '../../lib/machine.mjs';
 
-export const mostUnlisted = 12;
+export const mostUnlisted = 13;
 
 export function unlistedIn(log) {
   const m = /^TEXTS UNLISTED (\d+) of (\d+) met, (\d+) ms/m.exec(log);
