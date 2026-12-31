@@ -404,7 +404,7 @@ export class Voyage {
     if (s.on) return s;
     if (s.place && s.place !== this.key) return { hidden: true, ...s };
     const b = believed(p, this.page.together.within);
-    return b ? Object.assign(b, { me: s.me, raft: s.raft, term: s.term, her: s.her, dawn: s.dawn, mast: s.mast, lamp: s.lamp, fire: s.fire, salt: s.salt, red: s.red, folk: s.folk, glass: s.glass, bears: s.bears, white: s.white, knees: s.knees, pulls: 0, on: null, frame: 'land' }) : null;
+    return b ? Object.assign(b, { place: s.place, me: s.me, raft: s.raft, term: s.term, her: s.her, dawn: s.dawn, mast: s.mast, lamp: s.lamp, fire: s.fire, salt: s.salt, red: s.red, folk: s.folk, glass: s.glass, bears: s.bears, white: s.white, knees: s.knees, pulls: 0, on: null, frame: 'land' }) : null;
   }
 
   joins() {
@@ -831,6 +831,7 @@ export class Voyage {
     if (this.clock < (this.soughtAt ?? 0) + 0.4) return;
     this.soughtAt = this.clock;
     this.shore = this.shoreBy();
+    if (this.shore && l.only) return this.landsSoon = null, this.moors();
     if (this.shore) return void this.stepsAshore();
     const post = [...(this.posts ?? [])].sort((a, b) => off(a) - off(b))[0];
     if (!post || off(post) > LineLong || (this.crew.captain && this.crew.captain !== this.me)) return;
@@ -838,8 +839,9 @@ export class Voyage {
     this.ties(post[0], post[1], l.line, false);
   }
 
-  comesIn() {
-    if (!this.landsSoon) this.landsSoon = { till: this.clock + 45, line: 0 };
+  comesIn(only = false) {
+    if (!this.landsSoon) this.landsSoon = { till: this.clock + 45, line: 0, only };
+    else if (!only) this.landsSoon.only = false;
     this.ways?.wish.sets(this.key);
     return true;
   }
@@ -1407,6 +1409,8 @@ export class Voyage {
         also.push(other.shaped(this.hers.gl, eye), ...(other === this.mast ? [this.mast.raft().drawn] : []));
       }
     }
+    const held = this.minds?.hold.draws(this.hers.gl, eye);
+    if (held) also.push(held);
     const reds = this.redLamps(), cargos = this.cargos();
     if (reds.length || cargos.length) also.push((this.reds ??= new RedLamps(this.hers.gl)).shaped(this, reds, eye, cargos));
     if (this.ways?.seen && this.key !== 'the-cay') also.push(...this.ways.seen.in(this.key, eye));

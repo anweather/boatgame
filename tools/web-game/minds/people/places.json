@@ -194,6 +194,53 @@
         }
       }
     },
+    "mountain": {
+      "name": "the Smoking Mountain",
+      "page": "cone-landing",
+      "shape": "One steep dark mountain with a great smoke.",
+      "way": "From home the wind blows for it when one points that way. A short sail, the other way from the caps.",
+      "lives": [
+        "blower"
+      ],
+      "things": {
+        "raft": {
+          "what": "the raft at the mole",
+          "does": [
+            "take",
+            "come",
+            "sit",
+            "wait",
+            "sail",
+            "haul",
+            "look"
+          ]
+        },
+        "pipe": {
+          "what": "the pipes by the small furnace, and its mouth",
+          "does": [
+            "take",
+            "look",
+            "walk"
+          ]
+        },
+        "bellows": {
+          "what": "the bellows, and the warm step beside them",
+          "does": [
+            "haul",
+            "sit",
+            "look",
+            "wait"
+          ]
+        },
+        "horizon": {
+          "what": "the sea, and home's hill far out on it",
+          "does": [
+            "look",
+            "point"
+          ]
+        }
+      }
+    },
     "sea": {
       "name": "the sea between",
       "page": null,

@@ -9,8 +9,8 @@ export const Within = 2400, Patient = 6000, Day = 86400e3, AtOnce = { all: 24, a
 const Busy = [429, 529], NotPaid = (e) => (e?.status >= 400 && e.status < 500 && ![408, 499].includes(e.status)) || e?.status === 529, wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export function worldIn() {
-  const { people, words } = read('people.json');
-  return new World({ places: read('places.json'), people, words, story: read('story.json'), sheets: Object.fromEntries(people.map(({ id }) => [id, read(`people/${id}.json`)])) });
+  const { people, words, overheard } = read('people.json');
+  return new World({ places: read('places.json'), people, words, story: read('story.json'), overheard, sheets: Object.fromEntries(people.map(({ id }) => [id, read(`people/${id}.json`)])) });
 }
 
 export class Minds {

@@ -67,7 +67,7 @@ export class LampLine extends LongMast {
     const { voyage: v } = this;
     this.glance -= dt;
     if (this.cheer > Cheers - 4) this.looksAt(dt, this.lineHigh(0.5) - 0.3);
-    else if (this.glance > 0 && !this.walking) this.looksAt(dt, this.hauls ? this.lineHigh(0.5) - 0.8 : this.ground(Hook) + 1.6);
+    else if (this.glance > 0 && !this.walking) this.looksAt(dt, this.hauls ? this.lineHigh(0.5) - 0.8 : this.up ? this.lineHigh(0.5) - 0.3 : this.ground(Hook) + 1.6);
     if (!this.walking) return;
     this.walking -= dt;
     const { wants } = this, to = wants.at, there = this.near(wants) && far(this.at, to) < 1.7;
@@ -88,7 +88,7 @@ export class LampLine extends LongMast {
   }
 
   get wants() {
-    if (!this.has) return (this.mates.some((m) => m.has) && !this.hauler) || this.forHer > 0 ? { at: Posts[0], does: 'hauls_', mark: 'hauls' } : { at: Heap, does: 'takes', mark: 'lamp' };
+    if (!this.has) return (this.mates.some((m) => m.has) && !this.hauler) || this.forHer > 0 || this.beckons ? { at: Posts[0], does: 'hauls_', mark: 'hauls' } : { at: Heap, does: 'takes', mark: 'lamp' };
     if (this.down >= LampLine$.Holds) return { at: Hook, does: 'hangs', mark: 'hangs' };
     return { at: Posts[0], does: 'hauls_', mark: 'hauls' };
   }
@@ -100,7 +100,7 @@ export class LampLine extends LongMast {
   signs(afoot) {
     const { voyage: v } = this, wants = this.wants, { at, does, mark } = wants, near = this.near(wants), away = far(this.at, at);
     this.signAt = null;
-    if (!afoot || this.hauls && !this.has || away > Shows || (this.done && !this.has && away > 7)) {
+    if (!afoot || this.hauls && !this.has || away > Shows || (this.done && !this.has && !this.beckons && away > 7)) {
       if (this.showing) this.ring.on(null);
       this.showing = false;
       return;

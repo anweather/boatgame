@@ -1,11 +1,16 @@
 // The scripted mind: rules and written lines alone, no network, the same answer for the same moment. The game is whole with it, and it stands behind every other mind: whatever comes late, wrong or not at all, this answers in its place. A line may say when it is so (`if`, `not`: factsOf), and none is said again while another is left. No browser, no server.
 import { after, dealt, grantsIt, isFoul, mayDo } from './deeds.js';
+import { kindOf, thoughtsIn } from './hears.js';
 
 const Rude = /\b(fuck\w*|shit\w*|bitch\w*|asshole|cunt|bastard|idiot|stupid|shut up|dumb|kill (you|yourself)|hate you|ugly)\b/i, Machine = /\b(are|r) (you|u|ya)\b.*\b(bot|robot|ai|a\.i\.|computer|machine|program|real|human|npc|chat ?gpt)\b|\bis this (an? )?(ai|bot|computer)\b/i;
 export const isRude = (text) => Rude.test(text) || isFoul(text), asksMachine = (text) => Machine.test(text);
 const Hello = /^(hi|hey|hello|yo|hallo|good (morning|day|evening))\b/i, Takes = /\b(take|bring|sail|go|get|steer|head|row|travel|visit)\b/i, Stay = /\b(wait|stay) (here|there|for me)\b|^(wait|stay)\b/i, Come = /\b(come (with|along|on)|join me|with me|let'?s go|follow me|get in|hop on|sail with|(go|sail|leave) (out |over |there |home )?together)\b/i;
-const Offer = /\b(together|shall we|let'?s|we (could|can|should)|can i|may i|could i|i('?ll| will| can| could)|want me to|(?<!what )(do|would) you (want|like)|both of us|you and (i|me)|with you|help)\b/i, Shared = /\b(together|we|us|both|let'?s|with you|you and (i|me)|join)\b/i, Asks = /\?|^(who|what|where|why|how|when|is|are|do|does|did|can|could)\b/i;
+const Carries = /\b(anything|something|what|a (word|message)|news)\b.*\b(tell|carry|bring|say|take|give|pass)\b.*\b(her|him|them|back|home|over|there|zer|loth|pilot|widow)\b/i, Points = /\b(it|that|this|them|her|him|she|he|they|one)\b/i;
+const Way = /\b(right|wrong) (way|direction|course)\b|\bwhich way\b|\bwhere are we\b|\bare we (there|lost|close|near|going)\b|\bhow (far|long|much (further|longer))\b|\bbehind us\b/i;
+const Self = /\bwho (are|r) (you|u|ya)\b|\bwhat are you( called)?\s*\?|\byour name\b|\bdo you do\b|\bare you called\b|\byour (job|work)\b/i;
+const Offer = /\b(together|shall we|let'?s|we (could|can|should)|can i|may i|could i|i('?ll| will| can| could)|want me to|(?<!what )(would you like|do you want)|both of us|you and (i|me)|with you|help|needs? doing|useful|of use|good with my hands|lend a hand|give (you|them) a hand)\b/i, Shared = /\b(together|we|us|both|let'?s|with you|you and (i|me)|join)\b/i, Asks = /\?|^(who|what|where|why|how|when|is|are|do|does|did|can|could)\b/i;
 
+const Matters = { come: 8, stay: 8, offered: 7.2, word: 7.5, way: 8, hello: 1, 'small thanks': 2, 'small praise': 2, 'small name': 3, 'small sorry': 3, 'small how': 5.2, 'small sad': 4.5 };
 const Small = [['sorry', /\b(sorry|excuse me|my fault|pardon)\b/i], ['thanks', /\b(thanks|thank you|cheers)\b/i], ['how', /\bhow (are|do) you\b|\bhow'?s it going\b|\bare you (ok|okay|well|happy)\b/i], ['name', /\b([Mm]y name is|[Ii] am called|[Cc]all me|I'?m [A-Z][a-z]+)\b/], ['sad', /\b(sad|lonely|tired|lost|afraid|scared|cry|miss (him|her|them|my))\b/i], ['praise', /\b(beautiful|lovely|nice|pretty|great|wonderful|like (it|this|that|your|you)|love)\b/i]];
 
 export function factsOf(m) {
@@ -58,7 +63,7 @@ export class Scripted {
     const { m, l, n, says, want } = s, kept = m.after && this.world.wantOf(m.who, m.after)?.after;
     if (m.fresh) return want ? this.shows(s, want, 'shown') : says(l.hello);
     if (this.bears(m)) return says([...l.again, ...l.hello]);
-    if (want && !s.lately.includes(want.shown)) return this.shows(s, want, 'shown');
+    if (want && !m.hinted && !s.lately.includes([want.shown].flat()[0])) return this.shows(s, want, 'shown');
     if (kept && !s.lately.includes(kept)) return says(kept);
     return n % 2 && want && !s.lately.includes(want.asks) ? this.shows(s, want, 'asks') : says([...l.again, ...l.hello]);
   }
@@ -74,28 +79,38 @@ export class Scripted {
 
   about(text, s) {
     if (s.m.is !== 'crew' && /\b(come|sail|go|join|take you|bring you)\b.*\b(sea|raft|boat|aboard|with me|over there|caps|mountain|across)\b/i.test(text) && /\b(you|we|us|let'?s|come)\b/i.test(text) && text.split(/(?<=[.?!])\s+/).some((t) => /\?|^(come|let'?s|join)\b/i.test(t))) return 'invited';
-    for (const part of text.split(/(?<=[.?!])\s+/).reverse()) {
-      const topic = this.aboutOne(part, s);
-      if (topic) return topic;
-    }
-    return '';
+    return thoughtsIn(text).map((part, i) => ({ i, part, topic: this.aboutOne(part, s), asks: Asks.test(part) })).map((t) => ({ ...t, much: this.weighs(t, s) })).sort((a, b) => b.much - a.much || b.i - a.i)[0]?.topic ?? '';
+  }
+
+  weighs({ topic, asks, part: text }, { p }) {
+    if (!topic) return 0;
+    if (Matters[topic]) return Matters[topic];
+    if (/^clever (yes|what|who|how|think)$/.test(topic) && Points.test(text)) return 4;
+    if (topic.startsWith('clever')) return topic === 'clever next' ? 5.4 : 5;
+    if (['why', 'who'].includes(topic)) return 5.5;
+    return asks ? (p.topics[topic] ? 7 : 6.5) : 5;
   }
 
   aboutOne(text, { p, facts, can, m }) {
-    const place = this.placeIn(text), tells = Object.entries(p.topics).filter(([k, t]) => k !== 'who' && k !== 'why' && holds(t, facts)).find(([, t]) => new RegExp(`\\b(${t.hears})\\b`, 'i').test(text))?.[0], asks = Asks.test(text);
+    const place = this.placeIn(text), tells = Object.entries(p.topics).filter(([k, t]) => k !== 'who' && k !== 'why' && holds(t, facts)).map(([k, t]) => [k, new RegExp(`\\b(?:${t.hears})\\b`, 'i').exec(text)?.[0].length ?? 0]).sort((a, b) => b[1] - a[1]).find(([, n]) => n)?.[0], asks = Asks.test(text);
     if (Come.test(text) && (can('come') || m.comes)) return 'come';
     if (Stay.test(text) && can('stay')) return 'stay';
+    if (m.afloat && Way.test(text)) return 'way';
     if (place?.reach === 'told') return place.key;
+    if (Carries.test(text) && asks) return 'word';
     if (Offer.test(text) && !/^(who|what|where|why|how)\b/i.test(text)) return 'offered';
     if (tells) return tells;
-    const other = [...this.world.people.keys()].find((id) => id !== p.id && new RegExp(`\\b${id}\\b`, 'i').test(text));
+    const other = [...this.world.people.values()].find((o) => o.id !== p.id && new RegExp(`\\b(?:${o.id}|${o.called ?? o.id})\\b`, 'i').test(text))?.id;
     if (other) return other;
     if (place) return place.key;
-    const small = !asks || /^(how|are you)\b/i.test(text) ? Small.find(([, t]) => t.test(text))?.[0] : null;
+    const small = !asks || /^(how|are you)\b/i.test(text) ? Small.find(([k, t]) => (k !== 'sad' || !asks) && t.test(text))?.[0] : null;
     if (small) return `small ${small}`;
     if (Hello.test(text)) return 'hello';
-    if (asks) for (const k of ['why', 'who']) if (new RegExp(`\\b(${p.topics[k].hears})\\b`, 'i').test(text)) return k;
-    return '';
+    const kind = kindOf(text);
+    if (['next', 'me'].includes(kind)) return `clever ${kind}`;
+    if (asks && Self.test(text)) return 'who';
+    if (asks && new RegExp(`\\b(${p.topics.why.hears})\\b`, 'i').test(text)) return 'why';
+    return kind ? `clever ${kind}` : '';
   }
 
   hears(s) {
@@ -111,7 +126,10 @@ export class Scripted {
     if (place && m.is === 'crew' && m.words && Takes.test(m.words) && !/^(who|what|where|why)\b/i.test(m.words.trim()) && this.world.sails(place.key) && place.key !== m.place) return m.comes || m.afloat ? does('point', place.key, l.heads[place.key]) : can('come') ? does('come', '', l.heads[place.key]) : says(l.no);
     if (topic === 'offered') return this.offered(s);
     if (topic.startsWith('small ')) return says(l.small[topic.slice(6)]);
-    if (topic === 'why' && m.words && want && [want.shown, want.asks].includes(s.lately.at(-1)) && !s.lately.includes(want.why)) return this.shows(s, want, 'why');
+    if (topic === 'why' && m.words && want && !s.lately.includes(want.why) && ([want.shown, want.asks].includes(s.lately.at(-1)) || !own || !holds(own, facts) || /\bwhy\b.*\b(want|need|wish|like to)\b/i.test(m.words))) return this.shows(s, want, 'why');
+    if (topic === 'word') return this.wordFor(s);
+    if (topic === 'way') return this.wayOf(s);
+    if (topic.startsWith('clever ')) return this.clever(s, topic.slice(7));
     if (topic === 'invited') return says(l.invited);
     if (own && holds(own, facts)) {
       const answer = says(own.say, ...(own.shows ?? 'look you').split(' '), false, true);
@@ -121,14 +139,39 @@ export class Scripted {
     if (topic === 'asks' && want) return this.shows(s, want, 'asks');
     if (topic === 'come') return can('come') ? does('come', '', s.pick(l.comes).say) : m.comes ? says(l.offered) : says(l.no);
     if (topic === 'stay' && can('stay')) return does('stay', '', s.pick(l.stays).say);
-    if (this.world.people.has(topic) && topic !== p.id) return can('point', topic) ? says(l.sends, 'point', topic) : says(l.shrug);
-    if (this.world.places.has(topic)) return does('point', place.key, place.reach === 'told' ? place.told : place.key === m.place ? 'You are standing on it.' : (l.places?.[place.key] ?? place.way.split('. ')[0].replace(/\.?$/, '.')));
+    if (this.world.people.has(topic) && topic !== p.id) {
+      const deed = ['point', 'look'].find((d) => can(d, topic)), known = s.pick(l.of?.[topic], true).say;
+      if (deed) return /\bwhere\b/i.test(m.words ?? '') || !known ? says(l.sends, deed, topic) : does(deed, topic, known);
+      return known ? does('look', 'you', known) : this.clever(s, kindOf(m.words ?? '') ?? 'yes');
+    }
+    if (this.world.places.has(topic)) return does('point', place.key, place.reach === 'told' ? place.told : place.key === m.place ? (m.afloat ? (l.nears?.[place.key] ?? l.heads?.[place.key] ?? '') : 'You are standing on it.') : (l.places?.[place.key] ?? place.way.split('. ')[0].replace(/\.?$/, '.')));
     if (!Asks.test(m.words ?? m.chose?.say ?? '')) return says(l.heard);
-    return want && m.words && Asks.test(m.words) && !s.lately.includes(want.asks) && s.n % 2 ? this.shows(s, want, 'asks') : says(l.shrug);
+    return this.clever(s, kindOf(m.words ?? m.chose?.say ?? ''));
+  }
+
+  wayOf(s) {
+    const { m, l, says, can } = s, to = m.to ?? m.want?.at ?? null, place = to && this.world.sails(to) ? to : null;
+    return { ...says(l.way, ...(place && can('point', place) ? ['point', place] : ['look', 'you'])), ...(place ? { faces: place } : {}) };
+  }
+
+  wordFor(s) {
+    const { p, facts, says } = s, [, t] = Object.entries(p.topics).find(([, o]) => o.learns && holds(o, facts)) ?? [];
+    if (!t) return this.clever(s, 'next');
+    const { say } = s.pick(t.say);
+    return { ...says([say], ...(t.shows ?? 'look you').split(' ')), learns: t.learns };
+  }
+
+  clever(s, kind) {
+    const { l, want, says, m } = s;
+    if (kind === 'next' && want) return this.shows(s, want, s.lately.includes(want.asks) ? 'why' : m.hinted || s.lately.includes(want.shown) ? 'asks' : 'shown');
+    const { say } = s.pick(l.clever?.[kind], true);
+    return say ? says(l.clever[kind], 'look', 'you', true) : says(l.shrug);
   }
 
   offered(s) {
-    const { m, want, says, l } = s, deed = want && mayDo(m, this.world).some((o) => grantsIt(want, o.do));
+    const { m, want, says, l } = s, sent = m.words && !Shared.test(m.words) && [l.helped].flat().find((e) => e.deed && holds(e, s.facts) && !s.lately.includes(e.say) && s.can(...e.deed.split(' ')));
+    if (sent && want?.kind !== 'held' && want?.kind !== 'blown') return s.does(...sent.deed.split(' '), sent.say);
+    const deed = want && mayDo(m, this.world).some((o) => grantsIt(want, o.do));
     if (deed && want.kind === 'company' && m.is !== 'crew' && !s.lately.includes(want.asks)) return this.shows(s, want, 'asks');
     return m.words && !Shared.test(m.words) ? (want && !s.lately.includes(want.asks) ? this.shows(s, want, 'asks') : says(l.helped)) : says(l.offered);
   }
@@ -146,9 +189,12 @@ export class Scripted {
     if (what === 'asked back') return does('sit', '', pick(l.back).say);
     if (what === 'nears') return does('point', m.thing, l.nears?.[m.thing] ?? '');
     if (what === 'asked board') return does('look', 'raft', pick(l.boards).say);
+    if (what === 'asked mast' && m.is !== 'crew' && !can('haul', 'mast')) return says(l.offered, 'look', 'mast');
     if (what === 'asked mast' || what === 'has mast') return does('haul', 'mast', can('haul', 'mast') ? pick(what === 'asked mast' ? l.lifts : l.mast).say : '');
     if (what === 'asked line' && want?.kind === 'held') return says(l.offered, 'look', 'line');
     if (what === 'asked line' || what === 'has lantern') return does('haul', 'line', what === 'asked line' ? pick(l.lifts).say : '');
+    if (['asked hold', 'asked fire'].includes(what) && m.is !== 'crew') return says(l.holding, 'look', want?.kind === 'held' ? (want.thing ?? 'line') : 'fire');
+    if (what === 'let go') return says(l.letgo ?? '', 'look', 'you', true);
     if (what === 'asked fire' || what === 'has pipe') return does('haul', 'fire', pick(l.bellows).say);
     if (what === 'asked saw' || what === 'has saw') return does('haul', 'saw', pick(l.saw).say);
     if (what === 'mast lies') return says(l.laid, 'look', 'you', true);
@@ -169,7 +215,7 @@ export class Scripted {
 
   told(s) {
     const { m, l, says } = s, word = this.world.words.get(m.thing);
-    return says(l.told?.[word.id] || this.world.wantOf(m.who, word.grants).thanks, 'look', m.who === 'zer' ? 'caps' : 'amber');
+    return says(l.told?.[word.id] || this.world.wantOf(m.who, word.grants).thanks, ...this.world.wantOf(m.who, word.grants).shows.split(' '));
   }
 
   idles(s) {
@@ -185,7 +231,7 @@ export class Scripted {
   offers(m, p) {
     const facts = factsOf(m), want = m.want && this.world.wantOf(p.id, m.want.id), asked = new Set([...(m.topics ?? []), m.chose?.with]), may = mayDo(m, this.world), deeds = may.filter((x) => x.do !== 'leave');
     const far = (t) => (m.comes && this.world.sails(t) && t !== m.place ? 0 : p.topics[t].learns ? 1 : t === 'who' ? 3 : 2), says = Object.entries(p.topics).filter(([t, o]) => !asked.has(t) && t !== m.to && holds(o, facts) && (t !== 'why' || want)).map(([t, o]) => ({ do: 'say', with: t, say: o.ask })).sort((a, b) => far(a.with) - far(b.with));
-    const order = (x) => (x.do === 'tell' ? 0 : x.do === 'haul' && x.with === 'mast' && m.granted?.includes('carry') ? 4.5 : x.do === 'give' ? 0.2 : x.do === 'board' ? 0.4 : want && grantsIt(want, x.do) && !(x.do === 'haul' && x.with === 'mast' && want.kind !== 'raised') && (want.place === m.place || x.do !== 'haul') ? 0.5 : { haul: 1, row: 2, come: 3, board: 3, sit: 4, look: 5, stay: 6 }[x.do] ?? 7), deed = [...deeds].sort((a, b) => order(a) - order(b))[0];
+    const order = (x) => (x.do === 'tell' ? 0 : p.helps?.includes(x.with) && want?.kind !== 'blown' ? 4.2 : x.do === 'haul' && x.with === 'mast' && m.granted?.includes('carry') ? 4.5 : x.do === 'give' ? 0.2 : x.do === 'board' ? 0.4 : want && grantsIt(want, x.do) && !(x.do === 'haul' && x.with === 'mast' && want.kind !== 'raised') && (want.place === m.place || x.do !== 'haul') ? 0.5 : { haul: 1, row: 2, come: 3, board: 3, sit: 4, look: 5, stay: 6 }[x.do] ?? 7), deed = [...deeds].sort((a, b) => order(a) - order(b))[0];
     const to = m.is === 'crew' && m.comes && m.why !== 'happened' && m.place === 'home' && may.find((x) => x.do === 'point' && x.with === (m.chose?.with || this.placeIn(m.words ?? '')?.key)), turns = to || (m.afloat && m.place === 'home' && m.steers && may.find((x) => x.do === 'point' && x.with !== m.to && !['home', 'cay'].includes(x.with)));
     if (turns) return [{ do: 'point', with: turns.with }, ...(deed ? [{ do: deed.do, with: deed.with }] : []), { do: 'leave', with: '' }];
     const along = m.is === 'crew' && want?.kind === 'company' && deed?.do === 'sit' && may.some((x) => x.do === 'come');

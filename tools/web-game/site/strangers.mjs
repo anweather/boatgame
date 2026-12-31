@@ -1,4 +1,4 @@
-// Two phones for two people who cannot hold one: each sees its screen as a picture and does what a file of deeds says, together over the real room server, from the first screen to the question in the village. Time stands still for both while either of them thinks, and passes for both alike; the seconds in between are passed step by step and only the last is drawn. The second phone opens when the first has sent its link, by whatever way it found. Usage: node tools/web-game/site/strangers.mjs <folder> [--site <a made site kept aside, in place of out/>] [--oar stays (the oar that stays where it is left)] [--whole (both begin on their feet beside the whole raft)] [--alone (each plays a game of their own, and the other's time is their own too)] [--minds <folder> (the people with minds are asked there: ../minds/answers.mjs; time stands still for whoever waits longer than a second)] [--home (both begin on home's dock beside the raft with her new mast, somebody there greeted, the long mast laid)] [--been (with it: come home from the town in the caps, so that the wind blows for the mountain)] [--twice (with --home: come home from the mountain, so that it blows out along the salt barges' lane)] [--off (with it: both aboard, half way to the Smoking Mountain)] [--ashore (with --off: both on its mole)] [--salt (with --off: the White Salt City in the mountain's place)] [--caps (with --off: to the town in the caps instead, with Rar aboard, and Zer has told whose the amber lantern is)] (it stays open two hours; an empty file <folder>/stop ends it). Each hand asks by: node tools/web-game/site/strangers.mjs <folder> <1 or 2> '<deed>' and is answered when the time it asked for has passed; see.png in its own folder is its screen. A deed: { "tap": [x, y], "times": 2, "type": "words", "down": { "1": [x, y] }, "move": { "1": [x, y] }, "up": [1], "ms": 1500 }. What was done when is kept in <folder>/story.jsonl.
+// Two phones for two people who cannot hold one: each sees its screen as a picture and does what a file of deeds says, together over the real room server, from the first screen to the question in the village. Time stands still for both while either of them thinks, and passes for both alike; the seconds in between are passed step by step and only the last is drawn. The second phone opens when the first has sent its link, by whatever way it found. Usage: node tools/web-game/site/strangers.mjs <folder> [--site <a made site kept aside, in place of out/>] [--oar stays (the oar that stays where it is left)] [--whole (both begin on their feet beside the whole raft)] [--alone (each plays a game of their own, and the other's time is their own too)] [--minds <folder> (the people with minds are asked there: ../minds/answers.mjs; time stands still for whoever waits longer than a second)] [--home (both begin on home's dock beside the raft with her new mast, somebody there greeted, the long mast laid)] [--been (with it: come home from the town in the caps, so that the wind blows for the mountain)] [--twice (with --home: come home from the mountain, so that it blows out along the salt barges' lane)] [--off (with it: both aboard, half way to the Smoking Mountain)] [--ashore (with --off: both on its mole)] [--salt (with --off: the White Salt City in the mountain's place)] [--caps (with --off: to the town in the caps instead, with Rar aboard, and Zer has told whose the amber lantern is)] [--knows <who>:<what>:<thing>,... (what one has done with whom before, as rows of minds/memory.js: loth:heard:foot)] (it stays open two hours; an empty file <folder>/stop ends it). Each hand asks by: node tools/web-game/site/strangers.mjs <folder> <1 or 2> '<deed>' and is answered when the time it asked for has passed; see.png in its own folder is its screen. A deed: { "tap": [x, y], "times": 2, "type": "words", "down": { "1": [x, y] }, "move": { "1": [x, y] }, "up": [1], "ms": 1500 }. What was done when is kept in <folder>/story.jsonl.
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join, resolve } from 'node:path';
@@ -185,7 +185,7 @@ class Phone {
         for (const row of [['zer', 'met', ''], ['zer', 'granted', 'company'], ['zer', 'heard', 'zers'], ['rar', 'met', ''], ['rar', 'granted', 'verse']]) v.minds.adds(...row);
         v.minds.hand.keeps(3, v.me);
         v.minds.hand.boards();
-      }, [Far, args.includes('--caps') && first]);
+      }, [Far, args.includes('--caps') && (first || alone)]);
       for (let i = 0; i < 80 && (await this.page.evaluate((key) => window.walk.key !== key || !window.walk.life, Far.key)); i++) await steps(6), await wait(250);
       if (args.includes('--ashore')) await this.page.evaluate(([first, { key, yaw, stands }]) => {
         const { voyage: v, state } = window.walk, h = v.crossing.home.dockHead, m = v.headOf(key), { body } = v.here;
@@ -196,6 +196,7 @@ class Phone {
         Object.assign(state, { high: body.at[1], yaw: 0, pitch: 0.03, climb: null });
       }, [first, Far]);
       if (args.includes('--ashore')) await steps(6), await this.page.evaluate(() => window.walk.voyage.moors());
+      await this.knows();
       this.stood = true;
       return void (await this.step(true));
     }
@@ -208,9 +209,15 @@ class Phone {
       v.mast.done = !alone;
       Object.assign(state, { high: body.at[1], yaw: alone ? -1.7 : Math.PI / 2, pitch: 0, climb: null });
     }, [first, alone]);
+    await this.knows();
     this.stood = true;
     await steps(4);
     await this.step(true);
+  }
+
+  async knows() {
+    const rows = args.includes('--knows') ? args[args.indexOf('--knows') + 1].split(',').map((r) => r.split(':')) : [];
+    await this.page.evaluate((rows) => rows.forEach(([who, what, thing = '']) => window.walk.voyage.minds?.adds(who, what, thing)), rows);
   }
 
   async stands() {
