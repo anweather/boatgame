@@ -140,7 +140,7 @@ Shader "Boat/Broken Cliff"
         BrokenRock GritHere(float3 at, float3 n, float fresh, float lies, float footprint)
         {
             BrokenStone s = StoneHere();
-            half3 cool = s.old, warm = s.old * half3(1.15, 1.0, 0.84);
+            half3 plain = lerp(dot(s.old, 0.333), s.old, 0.55), cool = plain, warm = plain * half3(1.15, 1.0, 0.84);
             #ifdef _ROCK_MASSES
             [branch] if (_RockLined.y > 1.5)
             {

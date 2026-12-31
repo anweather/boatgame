@@ -8,10 +8,12 @@ public sealed partial class BrokenCliffs
 
     KnownTiles<float[]> rested;
 
+    public bool Tumbled(float x, float z) => stoned && !Faced && scars.Heaped(x, z);
+
     void GiveWay(float[] floors) => LowWork.For(0, n, j =>
     {
         for (int k = j * n; k < (j + 1) * n; k++)
-            if (floors[k] > NoHeap) floors[k] = Clear(k % n * step - half, j * step - half, floors[k], SlumpSteep);
+            if (floors[k] > NoHeap && floors[k] <= heights[k] - 0.5f) floors[k] = Clear(k % n * step - half, j * step - half, floors[k], SlumpSteep);
     });
 
     float Rested(float x, float z)

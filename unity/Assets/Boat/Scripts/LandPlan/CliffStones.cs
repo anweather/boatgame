@@ -66,7 +66,7 @@ public static class CliffStones
     static ConvexRock Broken(int k, int cuts)
     {
         float U(int j) => Seeded.Unit(Salt, k, j);
-        var half = new Vector3(0.78f + 0.22f * U(1), 0.34f + 0.3f * U(2) * U(3), 0.52f + 0.32f * U(4));
+        var half = new Vector3(0.78f + 0.22f * U(1), 0.24f + 0.48f * U(2) * U(3), 0.4f + 0.45f * U(4));
         var rock = ConvexRock.Box(-half, half);
         float leans = 0.5f * U(5) - 0.25f, side = U(6) < 0.5f ? 1f : -1f;
         rock = rock.Under(RockCut.Through(new Vector3(side, 0.35f + 0.5f * U(7), leans).normalized, new Vector3(side * half.x * (0.55f + 0.2f * U(8)), half.y, 0f))) ?? rock;
@@ -83,7 +83,7 @@ public static class CliffStones
     static ConvexRock Rolled(int k)
     {
         float U(int j) => Seeded.Unit(Salt, k, j);
-        var half = new Vector3(0.8f + 0.15f * U(1), 0.46f + 0.18f * U(2), 0.62f + 0.2f * U(3));
+        var half = new Vector3(0.8f + 0.2f * U(1), 0.32f + 0.22f * U(2), 0.5f + 0.3f * U(3));
         var rock = ConvexRock.Box(-half, half);
         for (int c = 0; c < 8; c++)
         {
@@ -295,7 +295,7 @@ public static class CliffStones
         (at, size) = (default, 0f);
         if (!small && pick > HeapBlocks.MostGreat || !HeapBlocks.Lies(of, x, z, out float y, out bool fan)) return false;
         float outward = fan ? HeapBlocks.Outward(of, x, z, y) : 1f;
-        if (!small && of.scars.StrewnBy(x, z, out _) != null) pick *= 0.4f;
+        if (!small && (of.Tumbled(x, z) || of.scars.StrewnBy(x, z, out _) != null)) pick *= 0.4f;
         if (small ? !fan || !HeapBlocks.Small(of, x, z, outward, pick, big, out size) : !HeapBlocks.Great(outward, fan, pick, big, out size)) return false;
         at = new Vector3(x, y + 0.1f * size, z);
         return true;

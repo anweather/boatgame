@@ -61,6 +61,7 @@ const passes = [
   ['clifflayersgrit', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_LAYERS', '_HEAP_GRIT']],
   ['cliffmassesgrit', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_MASSES', '_HEAP_GRIT']],
   ['cliffflowsgrit', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_FLOWS', '_HEAP_GRIT']],
+  ['cliffcalmgrit', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_CALM', '_HEAP_GRIT']],
   ['cliffgrit', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_HEAP_GRIT']],
   ['gorgemasses', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_GORGE_MASSES']],
   ['cliffflows', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_FLOWS']],
@@ -420,7 +421,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     if (scene.gorge && !e.far) seq.step(pass('things'), reflects, { globals: { ...eye, ...scene.gorgeLook }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'gorge-things', count: scene.gorge.things } });
     if (scene.river && !e.far) seq.step('riverthings', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'river-things', count: scene.river.things } });
     for (const g of rocks) {
-      if (g.rock) seq.step(pass(scene.gorge ? (scene.gorgeLook._BenchMasses ? 'gorgemasses' : 'gorge') : scene.gorgeLook._BenchGrit ? (scene.gorgeLook._BenchMasses ? 'cliffmassesgrit' : scene.gorgeLook._RockFlowsLow ? 'cliffflowsgrit' : scene.gorgeLook._RockLaid ? 'clifflayersgrit' : 'cliffgrit') : scene.gorgeLook._BenchMasses ? 'cliffmasses' : scene.gorgeLook._RockFlowsLow ? 'cliffflows' : scene.gorgeLook._BenchCalm ? 'cliffcalm' : scene.gorgeLook._RockLaid ? 'clifflayers' : 'cliff'), reflects, { globals: { ...eye, ...scene.gorgeLook, ...e.told }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: g.id, count: g.rock } });
+      if (g.rock) seq.step(pass(scene.gorge ? (scene.gorgeLook._BenchMasses ? 'gorgemasses' : 'gorge') : scene.gorgeLook._BenchGrit ? (scene.gorgeLook._BenchMasses ? 'cliffmassesgrit' : scene.gorgeLook._RockFlowsLow ? 'cliffflowsgrit' : scene.gorgeLook._BenchCalm ? 'cliffcalmgrit' : scene.gorgeLook._RockLaid ? 'clifflayersgrit' : 'cliffgrit') : scene.gorgeLook._BenchMasses ? 'cliffmasses' : scene.gorgeLook._RockFlowsLow ? 'cliffflows' : scene.gorgeLook._BenchCalm ? 'cliffcalm' : scene.gorgeLook._RockLaid ? 'clifflayers' : 'cliff'), reflects, { globals: { ...eye, ...scene.gorgeLook, ...e.told }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: g.id, count: g.rock } });
       if (g.turf) seq.step(faced ? 'landfaced' : 'land', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${g.id}t`, count: g.turf } });
     }
     if (scene.stonesCount && !e.far) seq.step('land', reflects, { globals: { ...eye, _MadeLook: 0, _PathStonesHere: 1 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', first: scene.groundCount, count: scene.stonesCount } });

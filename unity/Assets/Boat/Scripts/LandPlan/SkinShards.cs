@@ -1,10 +1,10 @@
-// A drawn skin's lone small facets that stand against all round them (692): in the roof of a hollow one such catches the sun and hangs there as a bright shard. Each corner of one is laid back onto the middle plane of what surrounds it, a few times over; corners at an open edge are held, so neighbours join.
+// A drawn skin's lone small facets that stand against all round them (692): in the roof of a hollow one such catches the sun and hangs there as a bright shard. Each corner of one is laid back onto the middle plane of what surrounds it, a few times over; corners at an open edge are held, so neighbours join. Upright rock and floors are left alone.
 using UnityEngine;
 
 public static class SkinShards
 {
     const int Passes = 4;
-    const float Against = 0.3f, AgainstSmall = 0.85f, Farthest = 2.5f, Own = 9f, Counts = 4f;
+    const float Against = 0.3f, AgainstSmall = 0.85f, Farthest = 2.5f, Own = 9f, Counts = 4f, Roofs = -0.2f;
 
     public static int Flatten(Vector3[] at, int[] tris, bool[] held, float widest)
     {
@@ -46,7 +46,7 @@ public static class SkinShards
     {
         var way = Way(at, tris, t);
         round = (ways[tris[t]] + ways[tris[t + 1]] + ways[tris[t + 2]] - way * Own).normalized;
-        return way.magnitude <= 2f * widest && way.sqrMagnitude > 1e-12f && Vector3.Dot(way.normalized, round) <= Turned(way, widest);
+        return round.y < Roofs && way.magnitude <= 2f * widest && way.sqrMagnitude > 1e-12f && Vector3.Dot(way.normalized, round) <= Turned(way, widest);
     }
 
     static void Round(Vector3[] at, int[] tris, out Vector3[] ways, out Vector3[] middles, out float[] shares)

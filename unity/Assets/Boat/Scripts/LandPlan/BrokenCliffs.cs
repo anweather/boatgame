@@ -1206,7 +1206,7 @@ public sealed partial class BrokenCliffs
 
     HeapStone StoneOf(float x, float z, float toe)
     {
-        if (!Faced && !stoned) return HeapStone.At(x, z, toe);
+        if (!Faced && (!stoned || Tumbled(x, z))) return HeapStone.At(x, z, toe);
         var on = HeapStone.Blunt(x, z);
         if (stoned) return new HeapStone { up = (Faced ? GritUneven : GritUnevenInBlocks) * on.up };
         on.up *= RubbleLeast + RubbleMore * Mathf.Clamp01(0.45f + 1.3f * Noise(x / 9f, z / 9f, 17));
@@ -1235,7 +1235,7 @@ public sealed partial class BrokenCliffs
     {
         old = Grown(x, z);
         float toe = Mathf.Clamp01(1f - (Heaped(x, z) - Drawn(x, z)) / 4.5f);
-        if (Faced || stoned)
+        if (Faced || stoned && !Tumbled(x, z))
         {
             float High(float dx, float dz) => Heaped(x + dx, z + dz) + StoneOf(x + dx, z + dz, toe).up;
             a = StoneOf(x, z, toe);

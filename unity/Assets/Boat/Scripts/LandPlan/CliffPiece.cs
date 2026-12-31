@@ -220,7 +220,7 @@ public sealed partial class CliffPiece
     }
 
     public static readonly float[] StonesFrom = { 1.6f, 0.9f, 0f, 0.22f };
-    public static readonly float[] HeapStonesFrom = { 2f, 1.5f, 0.76f, 0.24f };
+    public static readonly float[] HeapStonesFrom = { 2f, 1.5f, 0.67f, 0.23f };
 
     public static List<CliffStone> StonesDrawn(BrokenCliffs of, CliffKey key, Vector3[] at, int[] tris)
     {

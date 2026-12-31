@@ -4,8 +4,8 @@ using UnityEngine;
 
 public static class HeapBlocks
 {
-    public const float Square = 1.08f, GreatFrom = 0.95f, MostGreat = 0.46f, LeastSize = 0.28f, MostSize = 0.92f, RoundUnder = 2.1f;
-    const float WallSteep = 1.15f, Flush = 0.6f, WallNear = 1.2f, Apart = 0.5f, Sunk = 0.27f, TipsLeast = 0.16f, ShoreWide = 12f, BesideWays = 0.4f, BodyWide = 0.7f, TooHigh = 1.2f, SlopeOver = 0.5f;
+    public const float Square = 0.98f, GreatFrom = 0.95f, MostGreat = 0.46f, LeastSize = 0.27f, MostSize = 0.92f, RoundUnder = 2.1f;
+    const float WallSteep = 1.15f, Flush = 0.6f, WallNear = 1.2f, Apart = 0.36f, SunkLeast = 0.18f, SunkMore = 0.22f, TipsLeast = 0.1f, TipsMore = 0.6f, ShoreWide = 12f, BesideWays = 0.4f, BodyWide = 0.7f, TooHigh = 1.2f, SlopeOver = 0.5f;
     const int Salt = 16920;
 
     static readonly Vector2[] ways = { new(1f, 0f), new(0.7f, 0.7f), new(0f, 1f), new(-0.7f, 0.7f), new(-1f, 0f), new(-0.7f, -0.7f), new(0f, -1f), new(0.7f, -0.7f) };
@@ -34,7 +34,7 @@ public static class HeapBlocks
     {
         if (of.scars.Heaped(x, z)) return 1f;
         float patch = BrokenCliffs.Noise(x / 11f, z / 11f, 61) + 0.6f * BrokenCliffs.Noise(x / 4.3f, z / 4.3f, 62);
-        return Mathf.Clamp01(0.68f + 0.6f * patch) * (of.Grown(x, z) ? 0.72f : 1f);
+        return Mathf.Clamp01(0.85f + 1.1f * patch) * (of.Grown(x, z) ? 0.8f : 1f);
     }
 
     public static bool Great(float outward, bool fan, float pick, float big, out float size)
@@ -56,9 +56,9 @@ public static class HeapBlocks
         (x, z) = ((i + U(1)) * Square, (j + U(2)) * Square);
         size = 0f;
         if (!of.InHole(x, z) && (of.Drawn(x, z) > 0.6f || !of.HoleWithin(x - ShoreWide, z - ShoreWide, x + ShoreWide, z + ShoreWide))) return false;
-        float pick = U(3), crowd = Crowd(of, x, z), big = U(4);
+        float pick = U(3), crowd = of.Drawn(x, z) < RoundUnder ? 1f : Crowd(of, x, z), big = U(4);
         if (pick > 0.95f * crowd || !Lies(of, x, z, out y, out bool fan) || !fan && pick > 0.4f * crowd) return false;
-        size = Mathf.Min(MostSize, LeastSize + (0.3f + 0.42f * (fan ? Outward(of, x, z, y) : 1f)) * Mathf.Lerp(big * big, big, 0.4f));
+        size = Mathf.Min(MostSize, LeastSize + (0.3f + 0.42f * (fan ? Outward(of, x, z, y) : 1f)) * Mathf.Lerp(big * big * big, big, of.Tumbled(x, z) ? 0.7f : 0.45f));
         return true;
     }
 
@@ -95,11 +95,12 @@ public static class HeapBlocks
     {
         float U(int k) => Seeded.Unit(seed, i, j, Salt + 20 + k);
         int shape = ShapeOf(at.y, size, U(1), U(6));
-        var up = new Vector3(TipsLeast * (2f * U(2) - 1f) - alongX, 1f, TipsLeast * (2f * U(3) - 1f) - alongZ).normalized;
+        float tips = (TipsLeast + TipsMore * U(8) * U(8)) * (fresh ? 1.6f : 1f), sunk = SunkLeast + SunkMore * U(7);
+        var up = new Vector3(tips * (2f * U(2) - 1f) - alongX, 1f, tips * (2f * U(3) - 1f) - alongZ).normalized;
         float a = U(4) * 2f - 1f, b = U(5) * 2f - 1f;
         var right = Vector3.Cross(up, new Vector3(a, 0f, Mathf.Abs(b) < 0.05f ? 0.05f : b)).normalized;
         float half = CliffStones.HalfHigh(shape) * size;
-        return new CliffStone(at + up * (half * (1f - 2f * Sunk)), right, up, Vector3.Cross(right, up), size, shape, fresh);
+        return new CliffStone(at + up * (half * (1f - 2f * sunk)), right, up, Vector3.Cross(right, up), size, shape, fresh);
     }
 
     public static int ShapeOf(float y, float size, float pick, float round) => y < RoundUnder + 0.5f * (round - 0.5f) ? CliffStones.RoundFrom + (int)(pick * (CliffStones.Rounds - 0.001f)) : size < 0.4f ? CliffStones.ChipFrom + (int)(pick * (CliffStones.Chips - 0.001f)) : CliffStones.BlockFrom + (int)(pick * (CliffStones.Blocks - 0.001f));

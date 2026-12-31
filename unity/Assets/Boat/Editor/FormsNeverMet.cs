@@ -13,7 +13,7 @@ public static class FormsNeverMet
 
     public const string Grit = "_HEAP_GRIT";
 
-    static readonly string[] WithoutHeaps = { "_ROCK_COLUMNS", "_ROCK_GORGE", "_ROCK_GORGE_LAYERS", "_ROCK_GORGE_MASSES", "_ROCK_PEAK", "_ROCK_STEM", "_ROCK_POOLS", "_ROCK_CALM", Paved };
+    static readonly string[] WithoutHeaps = { "_ROCK_COLUMNS", "_ROCK_GORGE", "_ROCK_GORGE_LAYERS", "_ROCK_GORGE_MASSES", "_ROCK_PEAK", "_ROCK_STEM", "_ROCK_POOLS", Paved };
 
     static readonly string[] OfTheWholeSky = { "SKY_HIGH_CLOUDS", "SKY_CLEAR_EVENING", "SKY_NO_STRIPES" }, WholeSkies = { "SKY_ALL", "SKY_MIXED" };
 

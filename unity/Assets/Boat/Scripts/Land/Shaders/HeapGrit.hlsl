@@ -33,7 +33,7 @@ GritBit GritAt(float2 q)
     return g;
 }
 
-static const float GritBig = 0.19, GritSmall = 0.066, GritTips = 1.3;
+static const float GritBig = 0.19, GritSmall = 0.066, GritTips = 1.3, GritApart = 0.62;
 
 BrokenRock HeapGritOf(BrokenStone stone, half3 cool, half3 warm, float3 p, float3 n, float fresh, float lies, float footprint)
 {
@@ -50,14 +50,14 @@ BrokenRock HeapGritOf(BrokenStone stone, half3 cool, half3 warm, float3 p, float
     {
         GritBit bit = GritAt(q / GritSmall);
         laid = smoothstep(0.0, 0.06, bit.stands) * step(0.8 * soil - 0.1, frac(5.0 * bit.own)) * seenSmall;
-        c = lerp(c * (1.0 - 0.3 * seenSmall * smoothstep(-0.16, 0.0, bit.stands) * (1.0 - laid)), lerp(cool, warm, frac(5.0 * bit.own)) * (0.66 + 0.3 * bit.own + 0.12 * dust), laid);
+        c = lerp(c * (1.0 - 0.3 * seenSmall * smoothstep(-0.16, 0.0, bit.stands) * (1.0 - laid)), lerp(c, lerp(cool, warm, frac(5.0 * bit.own)) * (0.66 + 0.3 * bit.own + 0.12 * dust), GritApart), laid);
         lean = bit.tips * laid;
     }
     [branch] if (seenBig > 0.0)
     {
         GritBit bit = GritAt(q / GritBig + 0.2 * patch);
         float lain = step(0.25 + 0.5 * soil, frac(9.0 * bit.own)) * seenBig, big = smoothstep(0.0, 0.035, bit.stands) * lain;
-        c = lerp(c * (1.0 - 0.28 * lain * smoothstep(-0.12, 0.0, bit.stands)), lerp(cool, warm, frac(9.0 * bit.own)) * (0.74 + 0.24 * bit.own + 0.14 * grain + 0.12 * dust), big);
+        c = lerp(c * (1.0 - 0.28 * lain * smoothstep(-0.12, 0.0, bit.stands)), lerp(c, lerp(cool, warm, frac(9.0 * bit.own)) * (0.72 + 0.22 * bit.own + 0.14 * grain + 0.12 * dust), GritApart), big);
         lean = lerp(lean, bit.tips, big);
         laid = max(laid, big);
     }
@@ -67,7 +67,7 @@ BrokenRock HeapGritOf(BrokenStone stone, half3 cool, half3 warm, float3 p, float
     c = lerp(c, stone.pale, 0.35 * fresh);
     c *= lerp(0.5, 1.05, lies);
     r.wet = (1.0 - smoothstep(1.4, 2.6, p.y + 0.7 * patch)) * (1.0 - stone.lee);
-    r.colour = max(lerp(c, stone.dark * 0.28, 0.75 * r.wet), 0.004);
+    r.colour = max(lerp(c, stone.dark * (0.28 + 0.06 * laid), 0.88 * r.wet), 0.004);
     return r;
 }
 
