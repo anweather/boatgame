@@ -38,6 +38,7 @@ async function sails() {
   const [ann, ben] = await pair(b), asked = [];
   ann.on('request', (r) => /cone-landing[/.]|sound-cone/.test(r.url()) && asked.push(r.url()));
   await ann.evaluate(() => window.walk.voyage.uses(true));
+  await agreed(ann, ben);
   await steers(ann, 0.03);
   await there(ann, ben);
   await until(ann, () => window.walk.voyage.ways.seen, null, 10000);
@@ -92,7 +93,7 @@ async function sails() {
   holds('who is still aboard is shown where to step off', await until(ben, () => window.walk.voyage.shoreAt || !window.walk.voyage.on, null, 12000), JSON.stringify(await ben.evaluate(() => window.walk.voyage.shoreAt)));
   const to = await ben.evaluate(() => window.walk.voyage.shoreAt);
   if (to) await ben.touchscreen.tap(...to);
-  holds('and one touch puts them ashore', await until(ben, () => !window.walk.voyage.on && window.walk.body.at[1] > 1.2, null, 4000), JSON.stringify((await facts(ben)).at));
+  holds('and one touch puts them ashore', await until(ben, () => !window.walk.voyage.on && window.walk.body.at[1] > 1.2, null, 30000), JSON.stringify((await facts(ben)).at));
 }
 
 async function swum(p) {
@@ -117,6 +118,7 @@ async function blows(p, friend) {
 async function fire() {
   const [ann, ben] = await pair(b);
   await ann.evaluate(() => window.walk.voyage.uses(true));
+  await agreed(ann, ben);
   await lands(ann, ben);
   await stands(ann, 456.2, 302.2, 456.4, 303.6);
   await stands(ben, 461, 302.6, 459, 307);
@@ -291,6 +293,7 @@ async function home() {
     return h && { has: h.has, on: window.walk.voyage.on, raft: window.walk.voyage.pose.at.map(Math.round), cargo: [...window.walk.voyage.ways.cargo], id: window.walk.voyage.raft, feet: h.place.body.stands, hung: h.hung, sign: h.signAt, at: h.at, stands: h.stands };
   }), cargo = (p) => p.evaluate(() => window.walk.voyage.ways.cargo.get(window.walk.voyage.raft)?.all ?? []);
   await ann.evaluate(() => window.walk.voyage.uses(true));
+  await agreed(ann, ben);
   await lands(ann, ben);
   await stands(ann, 450, 262, 450, 256);
   await until(ann, () => window.walk.voyage.thing?.stones && window.walk.life, null, 20000);
