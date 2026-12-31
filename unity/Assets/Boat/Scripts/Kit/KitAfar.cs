@@ -137,11 +137,21 @@ public static class KitAfar
         return tones;
     }
 
-    public static KitMesh.Skin Toned(AfarShape shape, Toning[] tones)
+    public static KitMesh.Skin Bare(AfarShape shape, string look, Predicate<int> which)
+    {
+        var skin = new KitMesh.Skin(look);
+        for (int f = 0; f < shape.faces.Count; f++)
+            if (which(f)) Lay(skin, shape.faces[f], Array.ConvertAll(shape.faces[f].at, _ => shape.faces[f].Way), _ => Vector2.zero);
+        skin.uvs.Clear();
+        return skin;
+    }
+
+    public static KitMesh.Skin Toned(AfarShape shape, Toning[] tones, Predicate<int> but = null)
     {
         var skin = new KitMesh.Skin(Look);
         for (int f = 0; f < tones.Length; f++)
         {
+            if (but != null && but(f)) continue;
             var at = tones[f].At;
             Lay(skin, shape.faces[f], AfarTold.Bent(shape.faces[f], tones[f].bend, out _), _ => at);
         }

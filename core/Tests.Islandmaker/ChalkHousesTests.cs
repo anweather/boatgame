@@ -103,4 +103,49 @@ public class ChalkHousesTests
         Assert.Greater(doors, 200);
         TestContext.Out?.WriteLine($"{doors} doors, {steps} steps, {blocks.kits.Where(k => k.recipe.dressed && k.plot != null).Average(k => k.corner.y - k.plot.floor):0.00} m the floors are raised on the mean, {blocks.kits.Where(k => k.recipe.dressed && k.plot != null).Max(k => k.corner.y - k.plot.floor):0.00} at most");
     }
+
+    const float Tile = 64f;
+
+    [Test]
+    public void TheWallsOfAFarHouseWearTheirFlint()
+    {
+        var kits = city.Value.blocks.kits.Where(k => k.plot != null).ToList();
+        var afar = new CityAfar(kits.ConvertAll(k => new CityAfar.Asked(k.recipe, true))).Toned();
+        float walls = 0f, painted = 0f;
+        int tiles = 0, draws = 0, triangles = 0, before = 0;
+        foreach (var tile in Enumerable.Range(0, kits.Count).GroupBy(i => (Mathf.FloorToInt(kits[i].corner.x / Tile), Mathf.FloorToInt(kits[i].corner.z / Tile))))
+        {
+            KitMesh now = new() { plain = true }, flat = new() { plain = true };
+            var pictured = afar.WidestWalls(tile);
+            foreach (int i in tile)
+            {
+                afar.Plain(i, now, kits[i].corner, kits[i].turn, kits[i].mirrored, pictured);
+                afar.Plain(i, flat, kits[i].corner, kits[i].turn, kits[i].mirrored);
+            }
+            CityAfar.WallsPainted(now, pictured);
+            foreach (var k in now.skins.Where(k => k.look != KitAfar.Look)) Assert.IsTrue(k.grain != null && k.uvs.Count == k.vertices.Count, $"{k.look} is laid with no picture");
+            walls += flat.skins.Sum(Upright);
+            painted += now.skins.Where(k => k.grain != null).Sum(Upright);
+            tiles++;
+            draws += now.skins.Count(k => k.grain != null);
+            triangles += now.Triangles;
+            before += flat.Triangles;
+        }
+        TestContext.Out?.WriteLine($"{tiles} tiles, {draws} draws more were all of them in sight, {painted / walls:0.00} of the upright faces wear a picture");
+        Assert.AreEqual(before, triangles, "a picture asks for no triangle");
+        Assert.LessOrEqual(draws, tiles * 2);
+        Assert.Greater(painted / walls, 0.5f, "the walls past the near line are flat");
+    }
+
+    static float Upright(KitMesh.Skin k)
+    {
+        float sum = 0f;
+        for (int t = 0; t < k.triangles.Count; t += 3)
+        {
+            var a = k.vertices[k.triangles[t]];
+            var n = Vector3.Cross(k.vertices[k.triangles[t + 1]] - a, k.vertices[k.triangles[t + 2]] - a);
+            if (Mathf.Abs(n.normalized.y) < 0.3f) sum += n.magnitude * 0.5f;
+        }
+        return sum;
+    }
 }

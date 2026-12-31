@@ -40,7 +40,7 @@ kinds, with the starting village laid from `City/HomeVillage/` (`HomeVillageLaid
   to the land through `VillageHomes`); its ways and the trodden ground at its doors handed to the path kit as worn paths (`HomeVillageGround.Paths`, `IslandPlan.WornPaths`, C172); the study's rounds in
   `docs/design/studies/home-village-new/README.md` and `unity/Builds/pictures/home-village/`.
 - **The chalk city's houses dressed** (#1785, `-chalk-houses`, off): `ChalkCityDress` gives a recipe its town looks and closes every opening (`KitCity.dress`; another city gives its own), `CityHouses.TilesOf` then lays
-  the paintings (`KitBuildings.Grained`), `CityDoorSteps` the ways to the doors. A new black opening in a recipe needs nothing: it is closed by its size. `docs/research/looks/chalk-houses/`.
+  the paintings (`KitBuildings.Grained`) near by, and past the near line on a tile's two widest walls (`CityAfar.WidestWalls`, #1821: two draws a tile at most; roofs stay one tone), `CityDoorSteps` the ways to the doors. A new black opening in a recipe needs nothing: it is closed by its size. `docs/research/looks/chalk-houses/`.
 - **The seven cities' houses dressed** (#1785, `-city-houses-whole`, off): a `CityDress` a city in `SevenCitiesDress` (its looks, its doors and windows, what it adds: `CityDressParts`, `HulkCityRigs`); an opening is read by `KitHole`. A new
   look of theirs is a shared one in `CityLooks` with its painting in `TownStuffPaint`, named in `KitGrain`'s table, or a wall is drawn in one even colour.
 - **The chalk city's harbour quarter** (2026-12-23, not yet drawn in the game): `City/ChalkQuarter/`, `ChalkQuarter.Settlement(state)` (ground keys
