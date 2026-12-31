@@ -553,7 +553,7 @@ Shader "Boat/Land"
                 #if defined(_SAND_OVERLAY)
                 softSand = SandPatchAt(p.xz).r;
                 #endif
-                float2 qStep = fwidth(q);
+                float2 beachAcross = ddx(q), beachDown = ddy(q), qStep = abs(beachAcross) + abs(beachDown);
                 float overSea = p.y - _SeaLevel, sandAbove = p.y - softSand - _SeaLevel, sandAboveStep = fwidth(sandAbove);
                 float deep = -overSea;
                 bool under = _SeaUnder > 0.5, clearWater = false;
@@ -968,15 +968,18 @@ Shader "Boat/Land"
                     [branch] if (_MadeLook > 0.0) bareSand = lerp(bareSand, MadeOver(input.made.rgb, input.over, q), saturate(input.made.a));
                     float beachPixel = max(qStep.x, qStep.y), above = overSea;
                     float3 toSun = light.direction;
-                    BeachGround beach = BeachAt(bareSand, q, above, n0, coral, wet, shine * saturate(since * 4.0), softSand, beachPixel, toSun, _EffectTime);
+                    BeachStep beachStep;
+                    beachStep.x = beachAcross;
+                    beachStep.y = beachDown;
+                    BeachGround beach = BeachAt(bareSand, q, beachStep, above, n0, coral, wet, shine * saturate(since * 4.0), softSand, beachPixel, toSun, _EffectTime);
                     float beachShare = saturate(sandy + coral) * (clearWater ? 1.0 : saturate(_BeachLook.x));
                     #if defined(GROUND_UNDERFOOT)
                     beachShare *= 1.0 - floorSandy;
                     #endif
                     color = lerp(color, SandGrain(beach.color, q, qStep) * (1.0 - palmShade.r), beachShare);
                     float3 beachN = normalize(float3(n0.xz / max(n0.y, 0.3) - beach.rise, 1.0).xzy);
-                    n = normalize(lerp(n, lerp(beachN, float3(0.0, 1.0, 0.0), beach.still), beachShare));
-                    shine = lerp(shine, max(beach.film, beach.still), beachShare);
+                    n = normalize(lerp(n, beachN, beachShare));
+                    shine = lerp(shine, beach.film, beachShare);
                     beachStill = beachShare;
                     #ifdef SAND_RUNS
                     [branch] if (beach.dry > 0.0)

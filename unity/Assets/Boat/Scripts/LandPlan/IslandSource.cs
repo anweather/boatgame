@@ -95,6 +95,11 @@ public interface ILeftByWater
     void OpenLooks(out Color gravel, out Color mud, out Color water);
 }
 
+public interface IStonyBeach
+{
+    bool StonyBeach { get; }
+}
+
 public interface IBareRock
 {
     bool Bare(MadeLook look);

@@ -764,11 +764,12 @@ village: D6, `docs/design/adr/0006-the-village-works-while-you-sail.md`.
   `node tools/views/sky.mjs <folder> tools/views/near/sand-views.txt` (the home beach and the forest cove, at 11:00 and the low sun
   of 7:20).
 - **The beach's own look (`-beach`, on since D66).** `Land/Shaders/BeachSand.hlsl`, called once by `Land.shader`'s Frag inside
-  `_BeachLook.x > 0` (its strength, `Sea/BeachLook`, set by `Sea`), up to 6 m over the still sea and on the bed; no texture read of its own.
-  Dry sand dimpled and wind-rippled; the sand under the last high water firm, darker toward the sea, crossed by thin broken lines each wave
-  left (`BeachMarks`, in place of the wash lines); a broken scatter of weed, sticks, shells and husks (each piece its own, no mat, #1700) at `LandLook`'s high water and an older one 0.42 m
-  above (`BeachWrack`; the plants' own weed pieces are then left out, `PlantsStep`); crab holes with their balls (`BeachCrabs`); still
-  pools on a gentle beach (`pool` in `BeachAt`); the wet film mirroring the horizon's haze by bearing (`BeachMirror`). Under the water:
+  `_BeachLook.x > 0` (its strength, `Sea/BeachLook`, set by `Sea`), up to 6 m over the still sea and on the bed. Its shapes are read from one picture of six squares (`_LandingSand`, `Look/LandingSand`, drawn once on workers and
+  handed over by `LandingSandShown` from `GroundLookStep.EveryFrame`, 635), most of them twice, at unlike scales or turned the way the water runs (`BeachWaysAt`, `BeachRun`), never by sums of waves: those made even stripes.
+  Dry sand dented, with no ripples; the sand under the last high water firm, darker toward the sea, crossed by thin broken lines each wave
+  left (`BeachMarks`, in place of the wash lines); a broken scatter of weed, sticks, shells and husks (each piece its own, how soon it shows in the picture's fourth channel; farther off the same read larger) at `LandLook`'s high water and an older one 0.42 m
+  above (`BeachStrand`; the plants' own weed pieces are then left out, `PlantsStep`); crab holes with their pellets and a gull's prints; ripples in patches where the beach is gentle, small
+  gullies where it is steeper; shingle in place of it all where the sand's colour has no alpha (`Biome.stonyBeach`, `BeachShingle`); the wet film mirroring the horizon's haze by bearing (`BeachMirror`). Under the water:
   ripples, sea grass, coral heads with their shadow, the reef's colour broken into heads and sand (`BeachUnder`), and the sun's nets of light (one tile over and over, so with the eye over 6 to 18 m they give way to soft uneven light of the same mean, 457)
   (`BeachNets`, on the effects' clock). Prints: hollows in the soft sand darker, `Footprint.shader`'s lit on their far wall. The sand's colour is
   the island's rock's (`Look/BeachSands`: coral, one low island in five pink, gold, lava; a generated island's leans to its cliffs), set

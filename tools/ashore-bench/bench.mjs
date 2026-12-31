@@ -8,6 +8,7 @@ import { Sequence, compile as compileSky, inputs, nightSaid, run, skyBegun, skyP
 import { camera, linearToRgb, passProgram, png, toneNumbers } from '../sky-bench/lib.mjs';
 import { basis, seenFrom, seenFromSun } from '../kit-bench/lib.mjs';
 import { torchIn } from '../sea-bench/bench.mjs';
+import { landingSand } from '../sea-bench/landing-sand.mjs';
 import { harmonicsOf, filmOptions, options, shadowBox } from './lib.mjs';
 import { countedShader, saidOf, wholeOf, talliedOf, tallySaid } from './counting.mjs';
 import { Lit, lightSaid, litText } from './lit.mjs';
@@ -227,7 +228,7 @@ class Pictures extends Sequence {
     const holds = r.frag.ubos?.length ? r.frag : r.vert;
     this.pass(from, { ...holds, separate_images: [] }, { vert: `${measured ? from : name}.vert.spv`, globals, outputs: outputs.length ? outputs.map(onto) : ['-'], images: {} });
     for (const [at, i] of textures) this.lines.push(`image ${at} ${images[i.name] ?? (i.type === 'texture3D' ? 'black3d' : 'black')}`);
-    for (const [at, s] of samplers) this.lines.push(`sampler ${at} ${s.name === 'sampler_BenchCompare' ? 'clamp linear compare' : s.name === 'sampler_TornPicture' ? 'repeat linear' : s.name === 'sampler_BenchRepeat' ? 'repeat linear slanted' : s.name.toLowerCase().includes('point') ? 'clamp nearest' : 'clamp linear'}`);
+    for (const [at, s] of samplers) this.lines.push(`sampler ${at} ${s.name === 'sampler_BenchCompare' ? 'clamp linear compare' : s.name === 'sampler_TornPicture' ? 'repeat linear' : ['sampler_BenchRepeat', 'sampler_LandingSand'].includes(s.name) ? 'repeat linear slanted' : s.name.toLowerCase().includes('point') ? 'clamp nearest' : 'clamp linear'}`);
     for (const at of lists.keys()) this.lines.push(`buffer ${at} ${places}`);
     if (depth) this.lines.push(`into ${depth}`);
     if (over) this.lines.push('over');
@@ -307,7 +308,8 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   const sheets = o.cut ? [...new Set(scene.shapes.filter((s) => s.cut).map((s) => s.sheet))] : [];
   for (const k of sheets) seq.texture(`_CutSheet${k}`, { dims: 2, width: 2048, height: 1024, depth: 1, mips: 8, channels: 4, wrap: 'clamp', filter: 'linear', path: join(folder, `sprays${k}.f32`) });
   for (const m of scene.maps) texture(m.name, m.width, m.height, m.filter, { path: join(folder, `${m.name}.map`) });
-  const maps = { ...Object.fromEntries(scene.maps.map((m) => [m.name, m.name])), _BenchSky: '_BenchSky', _CloudShadowTex: 'white', _SkyOpen: 'white' };
+  seq.texture('_LandingSand', landingSand(run, t, dllOf(t), build));
+  const maps = { ...Object.fromEntries(scene.maps.map((m) => [m.name, m.name])), _LandingSand: '_LandingSand', _BenchSky: '_BenchSky', _CloudShadowTex: 'white', _SkyOpen: 'white' };
   if (existsSync(join(folder, 'torn.f32'))) {
     seq.texture('_TornPicture', { dims: 2, width: 256, height: 256, depth: 1, mips: 9, channels: 4, wrap: 'repeat', filter: 'linear', path: join(folder, 'torn.f32') });
     maps._TornPicture = '_TornPicture';
@@ -355,7 +357,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   if (sky.nightEye) tone._NightEye = sky.nightEye;
   const steady = {
     ...scene.globals, _Air: [1 / 40000, 0, 0, 0], _FarHaze: sky.haze, unity_FogColor: sky.fog, _WorldShape: [0, 0, 0, 0], _GroundShade: 0, _SeaLevel: 0, _SeaUnder: 0, _SeaGusts: 0,
-    _WetSandLook: [1, 1, 0, 0], _BenchSunWay: [...sky.sun, 0], _BenchSunLight: [...sky.landSun, 1], _BenchHarmonics: harmonics.flat(), _BenchSkyMean: harmonics[0], _LowSun: sky.lowSun, _Porous: 1, ...o.sets,
+    _WetSandLook: [1, 1, 0, 0], _BenchSunWay: [...sky.sun, 0], _BenchSunLight: [...sky.landSun, 1], _BenchHarmonics: harmonics.flat(), _BenchSkyMean: harmonics[0], _LowSun: sky.lowSun, _Porous: 1, _BeachLook: [1, 0, 0, 0], ...o.sets,
   };
   if (o.dark) {
     const box = JSON.parse(readFileSync(join(folder, 'dark.json'), 'utf8')), over = (k) => 1 / box.size[k], [width, height, depth] = box.cells;
