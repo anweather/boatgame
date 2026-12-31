@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T12:17:44-07:00",
+ "at": "2026-12-31T12:20:24-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -76,13 +76,19 @@
   "open": 59,
   "all": 294
  },
- "workers": 14,
+ "workers": 15,
  "ask": {
   "title": "Approve: web with saves",
   "line": "When tests pass",
-  "url": "https://github.com/anweather/boatgame/actions/workflows/web-game.yml"
+  "url": "https://github.com/anweather/boatgame/actions/runs/53023731111"
  },
  "log": [
+  {
+   "title": "Nowhere to get stuck in rock",
+   "line": "For build six",
+   "at": "2026-12-31T11:56:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/bugfix/new-rock-holds-nobody/docs/work/reviews/new-rock-holds-nobody"
+  },
   {
    "title": "Web game: save and load",
    "line": "To approve",
@@ -148,12 +154,6 @@
    "line": "On the PC",
    "at": "2026-12-31T09:09:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-5-unity/docs/work/reviews/fifth-build"
-  },
-  {
-   "title": "Web game: volcano is live",
-   "line": "Open for players",
-   "at": "2026-12-31T09:05:00-07:00",
-   "url": "https://github.com/anweather/boatgame/actions/runs/52973189377"
   }
  ]
 }
