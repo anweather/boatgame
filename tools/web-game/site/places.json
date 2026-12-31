@@ -5,7 +5,7 @@
     "home-hill": { "name": "The Hill behind Home", "line": "Nobody lives up here. Everybody has sat on the stone." },
     "near-village": { "name": "The Near Village", "line": "Salters, flax growers and a rope maker live here, twelve people on a low green isle." },
     "cap-landing": { "name": "The Town in the Caps", "line": "Mushroom gatherers live here, under caps as broad as a village green." },
-    "cone-landing": { "name": "The Smoking Mountain", "line": "Glass-blowers and fire-keepers live here, on the terraces under a burning crater." }
+    "cone-landing": { "name": "The Smoking Mountain", "sound": true, "line": "Glass-blowers and fire-keepers live here, on the terraces under a burning crater." }
   },
   "said": {
     "They say there is a song with a place in it. My mother sang it. It goes...": "I built that.",

@@ -38,6 +38,8 @@ export function turned([x, y, z, w], frame) {
   });
 }
 
+export const turnedTo = (yaw, was, now) => Math.atan2(...now.way(...was.wayOut(Math.sin(yaw), Math.cos(yaw))));
+
 export class Pose {
   constructor(place, turn, frame) {
     const [x, z] = frame.here(place[0], place[2]);

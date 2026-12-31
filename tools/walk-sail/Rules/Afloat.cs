@@ -19,7 +19,7 @@ public sealed class Afloat
 
     public const float Step = CoreBody.PhysicsStep * 2f, SheetRate = 30f, Gathered = 0.14f, Lowers = 0.55f, Hoists = 0.35f;
     const int Disagrees = 20;
-    const float LogsLow = -0.3f, GroundStiff = 14f, GroundEase = 5f, GroundRub = 0.9f, ShoveFast = 0.9f, BowOff = 0.5f, PostStiff = 22f, PostEase = 6f;
+    const float LogsLow = -0.3f, GroundStiff = 14f, GroundEase = 5f, GroundRub = 0.9f, ShoveFast = 0.9f, BowOff = 0.5f, PostStiff = 22f, PostEase = 6f, Beside = 4f;
 
     public readonly CoreBoat boat;
     public readonly SeaWaves waves = new SeaWaves();
@@ -143,13 +143,31 @@ public sealed class Afloat
     const int TheCay = -1;
 
     const float Touched = 6f, Leaves = 15f;
-    bool steered;
+    public const float Faced = 0.9f;
+    bool steered, chosen;
 
     bool GoesFurther => further.Count > 0;
 
     public static bool IsOut(int way) => way == Out || way >= OutAnew;
 
     static int Aims(int way) => way == Out ? 0 : way - OutAnew + 1;
+
+    public bool Chooses(int side)
+    {
+        if (side < 0 || side >= further.Count || (At - home).magnitude > Lull.Near) return false;
+        leg = OutTo(side);
+        turnsFrom = -1.0;
+        Blows(leg);
+        chosen = true;
+        return true;
+    }
+
+    void Faces()
+    {
+        var to = (Ends - At).normalized;
+        var bow = boat.body.Forward;
+        if (Vector2.Dot(new Vector2(bow.x, bow.z), to) > Faced || (At - home).magnitude > Lull.Near) chosen = false;
+    }
 
     static int OutTo(int side) => side == 0 ? Out : OutAnew + side - 1;
 
@@ -244,7 +262,7 @@ public sealed class Afloat
     void Blows(int way)
     {
         legLaid = way;
-        steered = false;
+        steered = chosen = false;
         weather = first;
         if (way != ToHome) weather.windToward = WindOf(way);
         waves.Build(seed, weather);
@@ -309,7 +327,8 @@ public sealed class Afloat
         aground = touching = false;
         Parts();
         Weathers();
-        steered |= !boat.step.tied && Mathf.Abs(boat.step.Rudder.angle) > Touched;
+        if (chosen) Faces();
+        steered |= !chosen && !boat.step.tied && Mathf.Abs(boat.step.Rudder.angle) > Touched;
         DrawsRound(dt);
         Hands(dt);
         if (bedAt != null) Ground(dt);
@@ -353,7 +372,7 @@ public sealed class Afloat
             var rub = speed > 1e-4f ? along * (-Mathf.Min((shoves ? 0.1f : 1f) * GroundRub * up, share * speed / dt * 0.5f) / speed) : Vector3.zero;
             body.AddForceAtPosition(new Vector3(rub.x, up, rub.z), at);
         }
-        if (shoves && (aground || touching || Vector3.Dot(body.Forward, new Vector3(weather.windToward.x, 0f, weather.windToward.y).normalized) < BowOff)) ShovesOff();
+        if (shoves && (chosen || aground || touching || Vector3.Dot(body.Forward, new Vector3(weather.windToward.x, 0f, weather.windToward.y).normalized) < BowOff)) ShovesOff();
     }
 
     void Posts()
@@ -362,6 +381,7 @@ public sealed class Afloat
         float wide = boat.design.beam * 0.5f, length = boat.design.length * 0.5f;
         foreach (var post in posts)
         {
+            if (Mathf.Abs(post.x - body.position.x) > Beside || Mathf.Abs(post.y - body.position.z) > Beside) continue;
             var from = body.InverseTransformPoint(new Vector3(post.x, body.position.y, post.y));
             float x = Mathf.Abs(from.x) - wide - post.z, z = Mathf.Abs(from.z) - length - post.z;
             if (x >= 0f || z >= 0f) continue;

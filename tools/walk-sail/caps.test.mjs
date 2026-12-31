@@ -5,6 +5,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { Caps, frameOf, isFire, isLamp, Mountain, piles, Ports } from './page/ports.js';
+import { Frame, turnedTo } from './page/frames.js';
+import { Thumbs } from './page/thumbs.js';
+import { Wish } from './page/wish.js';
 
 const here = dirname(fileURLToPath(import.meta.url)), made = join(here, 'out/sails.js'), skip = existsSync(made) ? false : 'make the page first: node tools/walk-sail/make.mjs', told = JSON.parse(readFileSync(join(here, 'kept/crossing.json'), 'utf8')), dock = told.home.dockHead, cay = told.told.slice(10, 12);
 const Head = Ports[Caps].head, Hill = Ports[Mountain].head, capsFrame = () => frameOf(Caps);
@@ -69,6 +72,55 @@ test('whoever holds the oar a little over, as a thumb does, turns her to the mou
   }
   t.diagnostic(`the bow on the mountain after ${took.toFixed(0)} s with the oar at 20 degrees`);
   assert.ok(took < 14, `${took} s`);
+});
+
+test('whoever has looked at the mountain and takes the oar is pushed off towards it, and comes there with no hand on the oar', { skip }, async (t) => {
+  const a = await out(), { she } = a, off = () => {
+    const q = a.said.slice(3, 7), bow = Math.atan2(2 * (q[0] * q[2] + q[1] * q[3]), 1 - 2 * (q[0] * q[0] + q[1] * q[1]));
+    return around(Math.atan2(Hill[0] - a.said[0], Hill[1] - a.said[2]) - bow);
+  };
+  she.bedAt = () => -30;
+  she.Put(dock[0] + told.home.seaWay[0] * 3.4, dock[1] + told.home.seaWay[1] * 3.4, 81);
+  assert.ok(she.Chooses(1));
+  a.Say(0);
+  let took = 0;
+  for (; took < 40 && Math.abs(off()) > 0.35; took += 1 / 30) {
+    a.Pass(1 / 30, took);
+    a.Say(1 / 30);
+  }
+  t.diagnostic(`the bow on the mountain after ${took.toFixed(1)} s, ${far(a, dock).toFixed(0)} m from the dock`);
+  assert.ok(took < 12, `${took} s`);
+  const s = sails(a, Hill, 330, 330, 30);
+  t.diagnostic(`there after ${s.toFixed(0)} s`);
+  assert.ok(s < 300, `${s} s`);
+});
+
+test('the way the oar holds is the same way in the world when the page goes over to the next island', () => {
+  const was = Frame.ofHome(), now = frameOf(Caps), t = new Thumbs(false, () => 0, () => 0), out = (f, yaw) => f.wayOut(Math.sin(yaw), Math.cos(yaw));
+  t.heads(1.8);
+  t.turns((yaw) => turnedTo(yaw, was, now));
+  out(now, t.way).forEach((v, i) => assert.ok(Math.abs(v - out(was, 1.8)[i]) < 1e-6));
+  assert.ok(Math.abs(around(t.way - 1.8)) > 0.5, 'the two are not laid alike');
+});
+
+test('a place is wished for by a long look or by pointing, not by a glance, and one hand on the oar ends it', () => {
+  const places = [{ key: 'near', way: 0.4 }, { key: 'far', way: 1.5 }], w = new Wish(), looks = (yaw, s) => {
+    for (let i = 0; i < s * 30; i++) w.looks(1 / 30, yaw, places);
+  };
+  looks(1.5, 0.2);
+  assert.equal(w.key, null);
+  looks(1.55, 1.5);
+  assert.equal(w.key, 'far');
+  looks(0.4, 6);
+  assert.equal(w.key, 'near');
+  assert.equal(w.points(2.6, places), null);
+  assert.equal(w.points(1.3, places), 'far');
+  assert.equal(w.key, 'far');
+  w.sets('far');
+  assert.equal(w.heads([0, 0], [100, 0], true, false), Math.PI / 2);
+  assert.ok(w.heads([0, 0], [100, 0], true, false, [2, 0.4]) > Math.PI / 2, 'she points up against what sets her aside');
+  assert.equal(w.heads([0, 0], [100, 0], true, true), null);
+  assert.equal(w.heads([0, 0], [100, 0], true, false), null);
 });
 
 test('back from the caps the wind brings her to the mountain, with nobody steering for a while', { skip }, async (t) => {

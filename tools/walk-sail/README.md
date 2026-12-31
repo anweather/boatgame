@@ -48,6 +48,8 @@ carried to its crutches (`Rules/LongMast.cs`, `page/longmast.js`), and the party
 `page/ports.js`: a row a town). One wind out of home serves for them and for the cay, and draws round to the one she is nearest the bearing of (`Rules/Afloat.cs`, `Further`, `DrawsRound`). Their shapes on the horizon come
 when home is reached (`kept/caps-far.json`, `kept/cone-far.json`, made by `node tools/walk-sail/far.mjs`; `page/horizon.js`, with the ship that is never reached), a town itself once she is on her way there, and the other
 is then let go of. At the landings are the lamp line (`Rules/LampLine.cs`, `page/caps.js`) and the small furnace, the stones that float and the red lamps (`Rules/SmallFurnace.cs`, `page/cone.js`, `page/redlamp.js`).
-`node --test tools/walk-sail/caps.test.mjs`; `node tools/web-game/site/try-caps.mjs <folder>` and `try-mountain.mjs <folder>` play them.
+Whoever has looked or pointed at a place is pushed off towards it, and the oar holds the course (`page/wish.js`, `Afloat.Chooses`); the ground of all places is asked, the highest counts (`page/bed.js`). The glass goes home with the raft and
+hangs at the dock (`page/homeline.js`), the two shops have lamps (`page/vaultlamps.js`), and the mountain's sound is `tools/walk-page/heard/cone-landing.json` with the clips of `tools/walk-page/Heard`.
+`node --test tools/walk-sail/caps.test.mjs tools/walk-sail/mole.test.mjs`; `node tools/web-game/site/try-caps.mjs <folder>` and `try-mountain.mjs <folder>` play them.
 
 Keys: click (or E) takes hold and lets go; A D the oar, W S the sheet; C sits, F points.

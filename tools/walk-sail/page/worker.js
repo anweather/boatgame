@@ -1,21 +1,11 @@
 // Sails the raft beside the page, on another of the machine's cores: the game's own C# (sails.js, turned by tools/walk-code), told each frame how long has passed, who stands where and what the hands push, or what the page that sails her said, and answering with one row of numbers to draw by and her word for the others. The ground under the two places' water comes once, as the heights the page draws.
+import { bedOf } from './bed.js';
 import { Aboard$ } from './sails.js';
 
-const Deep = -30, Told = 32;
+const Told = 32;
 let aboard = null, grounds = new Map(), spent = 0;
 
-function bedAt({ x, y }) {
-  for (const { frame: f, grids } of grounds.values()) {
-    const dx = x - f.at[0], dz = y - f.at[1], u = f.side[0] * dx + f.side[1] * dz + f.middle[0], v = f.ahead[0] * dx + f.ahead[1] * dz + f.middle[1];
-    for (const g of grids) {
-      const a = (u - g.x) / g.step, b = (v - g.z) / g.step;
-      if (!(a >= 0 && b >= 0 && a < g.wide - 1 && b < g.deep - 1)) continue;
-      const i = a | 0, j = b | 0, s = a - i, t = b - j, k = j * g.wide + i, h = g.heights;
-      return (h[k] * (1 - s) + h[k + 1] * s) * (1 - t) + (h[k + g.wide] * (1 - s) + h[k + g.wide + 1] * s) * t;
-    }
-  }
-  return Deep;
-}
+const bedAt = ({ x, y }) => bedOf(grounds.values(), x, y);
 
 const bank = ({ waves }) => Array.from({ length: waves.count }, (_, i) => {
   const w = waves.waves.a[i];
@@ -59,6 +49,7 @@ onmessage = ({ data }) => {
   if (data.castOff) aboard.she.CastOff();
   if (data.puts) aboard.she.Put(...data.puts);
   if (data.leg !== undefined) aboard.she.Begins(data.leg);
+  if (data.chooses !== undefined) aboard.she.Chooses(data.chooses);
   if (data.squalls) aboard.Squalls(...data.squalls.map(Math.fround));
   if (data.noSquall) aboard.squall = null;
   if (data.mends) aboard.she.Whole();

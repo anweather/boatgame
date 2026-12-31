@@ -1,10 +1,12 @@
 // Where one can sail from home besides the cay: each town's landing in the raft's world, the way its street runs from there, and what its page parts are; laid so that the wind out of home serves for all of them. And when the page asks for a town, which is once somebody is on the way there, never before (the shapes of them on the horizon alone come at home); of two such towns only the one that is sailed to is held. Only the web game goes there: the walking page has the towns in its list.
 import { dayAt } from './day.js';
 import { Frame } from './frames.js';
+import { lightsVaults } from './vaultlamps.js';
+import { Wish } from './wish.js';
 
-export const Caps = 'cap-landing', Mountain = 'cone-landing', Off = 34, Beside = 90;
+export const Caps = 'cap-landing', Mountain = 'cone-landing', Off = 34, Beside = 90, Carries = 3;
 
-const Apart = 0.85, row = (all, from, to, put) => {
+const Apart = 0.85, Quay = [[424, 446], [454, 476]], row = (all, from, to, put) => {
   for (let v = from; v <= to + 0.01; v += Apart) all.push([...put(v), 0.16]);
 };
 
@@ -19,28 +21,31 @@ export function piles() {
 }
 
 export function mole() {
-  const all = [], [x0, x1] = [446.6, 453.4], [z0, z1] = [258, 300];
+  const all = [], [x0, x1] = [446.4, 453.6], [z0, z1] = [257.8, 300];
   row(all, x0, x1, (x) => [x, z0]);
   for (const x of [x0, x1]) row(all, z0, z1, (z) => [x, z]);
+  for (const [from, to] of Quay) row(all, from, to, (x) => [x, 299.6]);
   return all;
 }
 
 export const Ports = {
   [Caps]: { head: [777.7, 159.4], ahead: [0.9659258, -0.2588190], middle: [300, 98.4], foot: [300, 134], shown: 'caps-far.json', lighter: 0.62, posts: piles, thing: () => import('./caps.js').then((m) => m.LampLine) },
-  [Mountain]: { head: [325.1, -292.9], ahead: [0.2588190, -0.9659258], middle: [450, 258], foot: [450, 303], shown: 'cone-far.json', lighter: 0.62, posts: mole, thing: () => import('./cone.js').then((m) => m.Furnace) },
+  [Mountain]: { head: [325.1, -292.9], ahead: [0.2588190, -0.9659258], middle: [450, 258], foot: [450, 303], shown: 'cone-far.json', lighter: 0.62, posts: mole, minds: 1.25, harbour: 34, lights: lightsVaults, thing: () => import('./cone.js').then((m) => m.Furnace) },
 };
 export const Towns = Object.keys(Ports), portOf = (key) => (Object.hasOwn(Ports, key) ? Ports[key] : null);
 
 export const furtherOf = (list) => (globalThis.walkSite || globalThis.sailsFurther ? Towns.filter((key) => list.some((p) => p.key === key)) : []);
 export const frameOf = (key) => new Frame(Ports[key].head, Ports[key].ahead, Ports[key].middle);
 export const isLamp = (v) => Array.isArray(v) && v.length === 2 && v.every((n) => n === 0 || n === 1);
+export const isPair = (v) => Array.isArray(v) && v.length === 2 && v.every((n) => Number.isInteger(n) && n >= -1 && n < 8) && v[0] >= 0;
+export const isCargo = (v) => Array.isArray(v) && Number.isInteger(v[0]) && v[0] > 0 && v[0] < 1e6 && v.length % 2 === 1 && v.length <= 1 + 2 * Carries && Array.from({ length: (v.length - 1) / 2 }, (_, i) => v.slice(1 + 2 * i, 3 + 2 * i)).every(isPair);
 export const isFire = (v) => Array.isArray(v) && v.length === 6 && v.every((n) => Number.isInteger(n) && Math.abs(n) < 1e6) && v[0] >= 0 && v[0] <= 4 && v[1] >= 0 && v[2] >= 0 && v[2] <= 100 && v[3] >= 0;
 
 const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
 export class Ways {
   constructor(voyage, towns) {
-    Object.assign(this, { voyage, towns, other: 'the-cay', things: new Map(), red: new Set() });
+    Object.assign(this, { voyage, towns, other: 'the-cay', things: new Map(), red: new Set(), cargo: new Map(), home: null, wish: new Wish() });
   }
 
   get at() {
@@ -58,8 +63,113 @@ export class Ways {
     return to;
   }
 
-  step() {
+  get worldYaw() {
     const { voyage: v } = this;
+    return this.wayOut(v.page.state.yaw);
+  }
+
+  wayOut(yaw) {
+    return Math.atan2(...this.voyage.frame.wayOut(Math.sin(yaw), Math.cos(yaw)));
+  }
+
+  get here() {
+    const { voyage: v } = this, { at } = v.page.body();
+    return v.on ? this.at : v.frame.world(at[0], at[2]);
+  }
+
+  get places() {
+    const { voyage: v } = this, [x, z] = this.here, { told, home: { dockHead: home } } = v.crossing;
+    return [['the-cay', told.slice(10, 12)], ['home-village', home], ...this.towns.map((key) => [key, Ports[key].head])].map(([key, to]) => ({ key, to, far: far([x, z], to), way: Math.atan2(to[0] - x, to[1] - z) })).filter((p) => p.far > Off * 2);
+  }
+
+  wishes(dt) {
+    const { voyage: v, wish } = this, { mine } = v;
+    if (v.key === 'home-village' && !v.works) wish.looks(dt, this.worldYaw, this.places);
+    if (!v.works) wish.goes = null;
+    this.settles();
+    if (!wish.goes) return;
+    const to = this.places.find((p) => p.key === wish.goes)?.to ?? v.headOf(wish.goes), yaw = v.tied ? null : wish.heads(this.at, to, mine.oar || v.crew.oar === 0, !!v.thumbs.oar || ['KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight'].some((k) => v.keys.has(k)), [v.row[7], v.row[9]]);
+    if (yaw !== null) v.thumbs.heads(Math.atan2(...v.frame.way(Math.sin(yaw), Math.cos(yaw))));
+  }
+
+  settles() {
+    const { voyage: v, wish } = this, { way, oar } = v.thumbs;
+    if (oar || way === null || !v.mine.oar || v.tied) return void (this.held = null);
+    if (this.held !== null) return;
+    this.held = way;
+    if (!wish.goes) wish.goes = wish.near(this.wayOut(way), this.places);
+  }
+
+  leavesFor(key = this.wish.key) {
+    const { voyage: v, wish } = this;
+    if (!key || v.key !== 'home-village' || key === 'home-village') return;
+    if (this.towns.includes(key)) v.worker.postMessage({ chooses: this.towns.indexOf(key) });
+    wish.sets(key);
+  }
+
+  points(yaw) {
+    const { voyage: v, wish } = this, key = wish.points(this.wayOut(yaw), this.places);
+    if (!key || !v.mine.oar) return;
+    if (v.key === 'home-village' && far(this.at, v.crossing.home.dockHead) < Beside && !v.tied) this.leavesFor(key);
+    else wish.sets(key);
+  }
+
+  renames(was, id) {
+    if (this.red.has(was)) this.red.add(id);
+    if (this.cargo.has(was)) this.cargo.set(id, { ...this.cargo.get(was) });
+  }
+
+  full(raft) {
+    return (this.cargo.get(raft)?.all.length ?? 0) >= Carries;
+  }
+
+  puts(raft, all) {
+    this.cargo.set(raft, { n: (this.cargo.get(raft)?.n ?? 0) + 1, all });
+    this.voyage.told_ = -9;
+  }
+
+  loads(raft, glass) {
+    if (this.full(raft)) return false;
+    this.puts(raft, [...(this.cargo.get(raft)?.all ?? []), glass]);
+    return true;
+  }
+
+  unloads(raft) {
+    const all = this.cargo.get(raft)?.all ?? [];
+    if (!all.length) return null;
+    this.puts(raft, all.slice(1));
+    return all[0];
+  }
+
+  tellsCargo(raft) {
+    const c = this.cargo.get(raft);
+    return c ? [c.n, ...c.all.flat()] : null;
+  }
+
+  hearsCargo(raft, [n, ...flat]) {
+    if (n <= (this.cargo.get(raft)?.n ?? 0)) return;
+    this.cargo.set(raft, { n, all: Array.from({ length: flat.length / 2 }, (_, i) => flat.slice(2 * i, 2 * i + 2)) });
+  }
+
+  async atHome(dt) {
+    const { voyage: v } = this, p = v.places['home-village'];
+    if (v.key !== 'home-village' || !p?.body) return;
+    if (this.home) return Object.assign(this.home, { place: p }).step(dt);
+    if (this.asksHome) return;
+    this.asksHome = true;
+    try {
+      const { GlassLine } = await import('./homeline.js');
+      this.home = new GlassLine(v, p);
+    } catch (e) {
+      console.error(e);
+      setTimeout(() => (this.asksHome = false), 5000);
+    }
+  }
+
+  step(dt = 0) {
+    const { voyage: v } = this;
+    if (v.row && v.frame) this.wishes(dt);
+    this.atHome(dt);
     if (v.key !== 'the-cay') this.shows();
     if (portOf(v.key)) this.lays(v.key);
     if (!v.morning && !this.turned && v.page.state.hourTurn > 0) this.turns();

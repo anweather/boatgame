@@ -714,7 +714,7 @@ canvas.addEventListener('pointerdown', (e) => {
       try {
         canvas.requestPointerLock?.()?.catch?.(() => {});
       } catch {}
-  } else if (fingers.down(e) && walksFrom(e.clientX, e.clientY) && !state.stick) state.stick = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY };
+  } else if (fingers.down(e) && walksFrom(e.clientX, e.clientY) && !(state.stick?.id >= 0)) state.stick = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY };
   else if (!state.look) state.look = { id: e.pointerId, x: e.clientX, y: e.clientY, from: performance.now(), far: 0 };
   try {
     canvas.setPointerCapture(e.pointerId);
