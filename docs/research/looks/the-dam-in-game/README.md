@@ -51,13 +51,16 @@ For that the two mouths are larger (4.2 m wide, 4 m high), and the spring runs h
 ## What is not right, worst first
 
 1. Never run in Unity: speed, colliders, the hands on the wheel and two players are untried.
-2. Whether the game's broken rock holds a player somewhere on this island is not asked. The walk of 190,000 places uses the island's own ground, without that rock.
-3. One patch of turf pokes through the road at the landing.
-4. The flooded stream has blotches of foam like camouflage.
-5. The lake mirrors only what is in the picture; toward its sides the mirror fades into sky.
-6. The small boat rises with the lake but cannot be rowed. One cannot dive to the street with the sea's underwater look.
-7. The horn's sound was heard by nobody. The path is plain earth.
-8. The mist is the bench's air made thick by hand, under a clear sky. It is not the game's fog.
+2. One patch of turf pokes through the road at the landing.
+3. The flooded stream has blotches of foam like camouflage.
+4. The lake mirrors only what is in the picture; toward its sides the mirror fades into sky.
+5. The small boat rises with the lake but cannot be rowed. One cannot dive to the street with the sea's underwater look.
+6. The horn's sound was heard by nobody. The path is plain earth.
+7. The mist is the bench's air made thick by hand, under a clear sky. It is not the game's fog.
+
+## Does it hold anybody
+
+No, by two ways of asking. The island's own walker tried 190,000 places with the lake full, half way and down. The game's check, with its broken rock standing, walked 342,000 square metres of world 1's dam island: no place holds, and no shore is far from a way out (`noplaceholds.dll ask 1/dam-isle --cell 0.35`). That check knows the sea but not the lake, so it walked the basin dry.
 
 ## What it costs
 
