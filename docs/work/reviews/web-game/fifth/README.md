@@ -1,6 +1,6 @@
 # The web game's fifth version, and its hand on a phone (brief 689)
 
-**One finds people now.** Pushed towards somebody, one thumb brings one face to face with them and stops there. The raft stays at the dock, an evening stays an evening, and four branches are one game: three more people (682), signs and pointing (685), the fourth version's last word (677) and the kept worlds (690).
+**One finds people now.** Pushed towards somebody, one thumb brings one face to face with them and stops there. The raft stays at the dock, an evening stays an evening, and five branches are one game: three more people (682), signs and pointing (685), the fourth version's last word (677), the kept worlds (690) and **the next live version (705: one world for everybody, with 693's logs, heads and answers)**.
 **No person, no real phone and no sound has been tried.** Everything below was programs with a phone's picture and touches. No key was used and no real call made.
 
 ![From the beach towards the village; face to face with Loth, her talk sign over her; the dots on the water where the oar will turn the raft](walks-up.jpg)
@@ -52,17 +52,28 @@ So it is quicker and nobody is lost; **that there are fewer wrong turns I cannot
 
 ![Evening before the caps, the mountain and the salt city, on the second player's phone](evening.jpg)
 
+## Joined with the next live version (705)
+
+- **Two ways of hearing what somebody types are one.** 682 and 693 had each made their own. Of a long sentence the thought that matters is answered: first the person's own matter, then 693's kinds (a joke, where am I, bye), and 682's lines stand where there used to be a shrug.
+- **Loth, the pilot and the glass-blower answer all sixty sentences too:** about 190 short lines, written here in their own voices. **Nobody but their writer has read them:** `node tools/web-game/minds/hears.mjs loth` shows them.
+- **In the common world the hour is the server's.** The party's own day, which keeps an evening an evening, holds in the worlds of one's own.
+- **Mended on the way:** whoever was led to Kas from the dock could circle at its foot for twenty seconds. The rack of pennants, new in the village, showed an old fault. One of four had failed; four of four since.
+- The word about an older page is said only of people one can see. 705's own page beside this one was played too: all yes.
+
 ## What was run
+
+The checks, the images, the played scenes and the updater were run again after the join with 705, and the wider scenes in a row of their own; what else stands here is from before it.
 
 | | |
 |---|---|
-| The pipeline's own checks | all yes: walk 144 (206 skip themselves, as before), crossing 69 (the caps' among them), site, phone and pipeline 86, room, minds, worlds and server 159, over the real room 2; lint: no errors |
+| The pipeline's own checks | all yes: walk 204, crossing 69 (the caps' among them), site, phone and pipeline 97, room, minds, worlds and server 185, over the real room 2; lint: no errors. In one run `live.test` failed with all four cores busy; alone three of three, and yes in the last run |
 | The two images | built with this machine's proxy handed in from outside; healthy in 1.3 s; two players meet |
-| The pipeline's played scenes against them, fourteen now (`tied`, `evening` and `asleep` are new) | all yes at the first try; `land` and `phone` were mended here, for 677 and the kept worlds had them red |
-| Everybody's older scenes: the people 22, the salt city 5, the mountain 5, the caps 4, the signs 5, the kept worlds 5, and the evening's 2 | all yes but two: `try-view`, whose helper kept a key pressed (mended, 6 of 6 since), and `worlds lashed`, which began in the very second the containers were taken down, which cuts every browser's line; three of three after it |
+| The pipeline's played scenes against them, nineteen now: 705's sixteen with `tied`, `evening` and `asleep` | all yes at the first try, twice over; `land` and `phone` were mended here |
+| The wider scenes after the join: the people 18, the kept worlds 5, the signs 5, the common world's full and next day, the view, the caps 2, the mountain 2, the salt city 2, the evening's towns | all yes, Kas's walk after its mend |
+| Before the join, everybody's older scenes: the people 22, the salt city 5, the mountain 5, the caps 4, the signs 5, the kept worlds 5, and the evening's 2 | all yes but two: `try-view`, whose helper kept a key pressed (mended, 6 of 6 since), and `worlds lashed`, which began in the very second the containers were taken down, which cuts every browser's line; three of three after it |
 | New scenes | `try-view` 6 of 6, `try-tied` 6 of 6, `try-asleep` 12 of 12, `try-evening`, `try-pages` with the real fourth version |
 | The people's evening of ten minutes | all yes, 28 things asked, from Zer on the dock over the caps and home again; before that it stopped at a rack of leaves, for the scene talked through it |
-| The updater (`proof.mjs --quick`) | fourteen steps, all yes |
+| The updater (`proof.mjs --quick`) | fourteen steps, all yes, also after the join |
 | Windows | not asked: no shader was changed |
 | Unity | nothing under `unity/` was touched |
 
@@ -78,6 +89,7 @@ So it is quicker and nobody is lost; **that there are fewer wrong turns I cannot
 | Sent before one can move | 0.90 MB | **0.93 MB** |
 
 **The first screen is no worse to draw, but up to a tenth of a second later:** 30 KB more, most of it the kept worlds and the signs. The brief asked for no worse.
+**Beside 705, after the join, measured once each:** one can move after 1.9 s (705: 1.8) at 10 Mbit/s and 4.0 (3.9) at 3, with 0.94 MB (0.93). Cay and dock draw the same; at sea 73 draws and 82,361 triangles beside 65 and 79,091, and I did not look into whether that is only where the raft was at that moment. The sums for each dot are the same where I compared them, cay and sea.
 
 ## What is not right, worst first
 
@@ -88,12 +100,13 @@ So it is quicker and nobody is lost; **that there are fewer wrong turns I cannot
 5. The mast's sign, two people with a pole, is taken for the way to Loth.
 6. A post and a man on the dock still have to be walked round.
 7. **The first step is up to a tenth of a second later** than in the fourth version (above).
-8. `squall` once needed its second try ("and holds it", what drifts by); 675 and 685 saw the same. Not found.
-9. What 677, 682, 685 and 690 name as not right in their own write-ups and is not in the table above, still is.
+8. The common world was played with the new view, the three people and the evening only by scenes, never by sixteen at once with this version.
+9. `squall` once needed its second try ("and holds it", what drifts by); 675 and 685 saw the same. Not found.
+10. What 677, 682, 685, 690 and 705 name as not right in their own write-ups and is not in the table above, still is.
 
 ## What comes next
 
 1. **An evening of the user's own on a phone:** walk up to Loth, and say whether turning is too quick. It is two numbers at the top of `tools/walk-sail/page/gaze.js`.
-2. The common world with 693 in it (`feature/web-game-one-world`) goes live first; it joins here once it says READY live.
+2. 705 goes live first; this branch holds it whole, so it can follow at once.
 3. A raft one can see from: a sail that lets one look through, or a better place for whoever sails along.
 4. The mast's sign only when the mast is meant.
