@@ -251,4 +251,20 @@ public class HomeVillageAfterTests
             for (int k = 0; k < one.skins.Count; k++) CollectionAssert.AreEqual(one.skins[k].vertices, two.skins[k].vertices);
         }
     }
+
+    [Test]
+    public void ItsShapesLetGoAreLaidAgainTheSame()
+    {
+        static long Print(HomeVillageAfter of) => of.stood.Select(s => KitPrint.Of(s.recipe)).Concat(of.Between.Select(b => KitPrint.Of(b.recipe))).Aggregate(17L, KitPrint.With);
+        var one = HomeVillageAfter.Of(plan, after.ruin);
+        long was = Print(one);
+        var place = one.lain[0].a;
+        bool open = one.Walkable(plan.site.At(place.x, place.y));
+        Assert.AreSame(one, one.Shaped());
+        one.LetShapesGo();
+        Assert.IsEmpty(one.stood);
+        Assert.IsEmpty(one.Between);
+        Assert.AreEqual(open, one.Walkable(plan.site.At(place.x, place.y)));
+        Assert.AreEqual(was, Print(one.Shaped()));
+    }
 }
