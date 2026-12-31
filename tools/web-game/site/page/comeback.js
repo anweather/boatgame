@@ -73,8 +73,7 @@ export class Comeback {
 
   boards(mine) {
     const { voyage: v } = this, [x, z] = mine.local ?? [0, -0.6];
-    v.boards(v.pose.out([x, 0.02, z]), [x, 0.02, z]);
-    v.climb = null;
+    v.boards(null, [x, 0.02, z]);
     Object.assign(window.walk.state, { yaw: v.pose.yaw, pitch: -0.02 });
     v.yawWas = null;
   }

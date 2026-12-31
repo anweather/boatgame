@@ -25,13 +25,6 @@ public static class Deck
         return to;
     }
 
-    public static Vector2 Aside(Vector2 at, Vector2 other)
-    {
-        var off = at - other;
-        float far = off.magnitude;
-        return far >= Elbow || far < 1e-4f ? at : other + off * (Elbow / far);
-    }
-
     public static Vector2 Over(Vector2 at)
     {
         float x = Mathf.Abs(at.x) - HalfWide, z = Mathf.Abs(at.y) - HalfLong;

@@ -601,6 +601,7 @@ export class Morning {
     const { voyage, state } = this;
     if (this.rows) return this.lets(), true;
     if (!this.mastless && !voyage.sailDown) return false;
+    if (voyage.rower) return voyage.says('Somebody has the oars.', 4), true;
     this.rows = true;
     voyage.stops();
     Object.assign(state, { yaw: voyage.pose.yaw, pitch: -0.02, stick: null });
