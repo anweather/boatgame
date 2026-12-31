@@ -72,7 +72,7 @@ public static class CommandLine
         new("-cirrus-combed", "sky", "on (D66); -not cirrus-combed: the cirrus as a sheet"),
         new("-high-clouds", "sky", "off: the high thin cloud always as combed threads (on: in five kinds by the weather, threads, sheet, veil, ripples, plume; a kind's name after it holds that one)", "#1814"),
         new("-city", "city", "off"),
-        new("-city-houses-whole", "city", "off: in the stilt, cap, cone, cliff, giant, hulk and salt cities most buildings are plain blocks (on, as in the normal game: every kind in its own shape, KitBuildings.Waits; the chalk city has -chalk-houses)", "#1785"),
+        new("-city-houses-whole", "islandmaker", "off: in the stilt, cap, cone, cliff, giant, hulk and salt cities most buildings are plain blocks (on, as in the normal game: every kind in its own shape, KitBuildings.Waits; the chalk city has -chalk-houses)", "#1785"),
         new("-city-above", "measure", "off"),
         new("-city-above-at", "measure", "unset: the market"),
         new("-city-above-the-clouds", "city", "off: that city stands nowhere; on, it and all of its own (CitySwitches), beginning in its lift"),
