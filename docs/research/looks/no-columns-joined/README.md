@@ -70,7 +70,7 @@ The others: [the sandstone from the sea](2-sandstone-from-the-sea.jpg), [dolerit
 3. **From afar the thin bands of the sandstone are missing, and granite stacks by the shore look grooved** where they are round close by. A net of heights cannot hold an overhang.
 4. **The lava's outline is still just over the limit**, 1.7 dots.
 5. **With the word off, today's cliffs differ a little from the fourth build** at some cleft edges on sandstone, granite and geode rock. It is one line, 636's mend of an accident of 618; I kept it, and showed it is the only difference.
-6. Some metres of shore lie over 40 m from a way out of the water: 1 to 4 single metres on seven of the 15 islands asked last.
+6. Some metres of shore lie over 40 m from a way out of the water: 1 to 4 single metres on eight of the 15 islands asked last.
 7. A few small torn edges are left on granite.
 
 ## Three tests fail, and failed before
