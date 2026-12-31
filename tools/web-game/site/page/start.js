@@ -4,13 +4,15 @@ import { besideWhom, cleaned, codeIn, freeWho, KeyOf, lineOf, linkTo, madeCode, 
 import { isFoul } from './deeds.js';
 import { asked, leaves as tellsOf, told } from './told.js';
 import { stagesIn, Went } from './went.js';
+import { clears } from './desk.js';
+import { hand } from './screen.js';
 import { fast, lacks, Lacks, measures } from './fast.js';
 import * as worlds from './worldlist.js';
 
 const $ = (id) => document.getElementById(id), root = document.documentElement, base = root.dataset.base, touch = matchMedia('(pointer: coarse)').matches, shown = (id, on) => $(id).classList.toggle('on', on), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 globalThis.oarStays = /[?&]oar=stays/.test(location.search);
 const Unpeopled = /[?&]minds=0/.test(location.search);
-const Polls = 10000, Lasts = 40000, Joins = 9000, Looks = 2600, Tries = 25000, Back = 2 * 3600e3, Leg = 20, AsksAfter = 45, MastFor = 150, AtLast = 200, MindsFor = 240, Faces = [['Good', 'M10 24Q19 33 28 24'], ['So so', 'M11 26H27'], ['Not good', 'M10 28Q19 19 28 28']];
+const Polls = 10000, Lasts = 40000, Joins = 9000, Looks = 2600, Tries = 25000, Back = 2 * 3600e3, Leg = 20, AsksAfter = 45, TellsPoint = 6000, MastFor = 150, AtLast = 200, MindsFor = 240, Faces = [['Good', 'M10 24Q19 33 28 24'], ['So so', 'M11 26H27'], ['Not good', 'M10 28Q19 19 28 28']];
 const one = { code: codeIn(location.pathname), members: [], room: null, me: '', api: null, going: null, inside: false, opened: null, began: 0, village: 0, asked: false, aim: null, left: new Map(), sent: new Set(), asksOut: '', hears: false, went: null, again: null, picked: null, fresh: false, world: null, back: null, keeps: null, open: null, sure: null, waits: !!root.dataset.room && worlds.listed().length > 0 };
 const Ended = { full: 'This party is full: eight can be in it.', gone: 'That world is over. Begin one of your own.', refused: 'This link leads nowhere. Ask for it again, or begin a world of your own.', shut: 'This link is shut. You can begin a world of your own.', out: 'You were put out of this world. You can begin one of your own.' };
 
@@ -612,6 +614,22 @@ function lists() {
   $('say').addEventListener('click', () => asks(true));
 }
 
+function lefts(on) {
+  hand.left = $('left-hand').checked = on;
+  document.body.classList.toggle('lefty', on);
+}
+
+function teaches() {
+  const { walk } = window, { voyage: v, state, together } = walk, now = performance.now();
+  if (one.pointTaught || !v?.looks || !state.walking) return;
+  if (v.pointed) return void (one.pointTaught = true);
+  const near = [...together.friends.values()].some((f) => f.at && (!f.said?.own || v.minds?.hand?.comes)), quiet = !$('hint').classList.contains('on') && !v.climb && !state.wakes && !state.rises && !v.morning?.warned && (!v.morning || v.morning.whole) && !v.minds?.busy && !v.minds?.meets;
+  if (!near || !quiet) return void (one.pointFrom = now);
+  if (now - (one.pointFrom ??= now) < TellsPoint) return;
+  one.pointTaught = true;
+  one.api.hints(touch ? 'Rest a finger on anything: <b>you point</b>, and whoever is with you sees where.' : 'Hold the mouse on anything: <b>you point</b>, and whoever is with you sees where.', 7);
+}
+
 const sounds = [];
 function hearsAgain() {
   for (const s of sounds) if (s.state !== 'running' && s.state !== 'closed' && !document.hidden) s.resume().catch(() => {});
@@ -675,6 +693,7 @@ window.walkSite = {
     for (const [peer, f] of together.friends) {
       const m = one.members.find((o) => o.peer === peer), e = marks?.all.get(f);
       if (e && m) e.dataset.name = m.name;
+      if (m) f.name = m.name;
     }
   },
 };
@@ -850,6 +869,17 @@ $('called').addEventListener('submit', async (e) => {
 });
 $('door').addEventListener('click', () => window.partyLine.shuts(!window.partyLine.shut) || news('The line is lost just now. Try again in a moment.'));
 setInterval(() => window.walkSite.company(), 500);
+setInterval(() => {
+  if (!one.inside) return;
+  clears();
+  teaches();
+}, 100);
+lefts(stored(localStorage, 'left hand') === '1');
+$('left-hand').addEventListener('change', (e) => {
+  stored(localStorage, 'left hand', e.target.checked ? '1' : '0');
+  lefts(e.target.checked);
+  e.target.blur();
+});
 if (one.code && outOf().includes(one.code)) isOver('out');
 $('first-been').addEventListener('click', (e) => {
   e.preventDefault();

@@ -551,7 +551,7 @@ async function squall() {
   await ben.touchscreen.tap(200, 200);
   holds('and throws it', await until(ben, () => !window.walk.voyage.drift.of(window.walk.voyage.me), null, 5000));
   await ben.touchscreen.tap(300, 330);
-  holds('a tap on nothing points, and the other sees where', await until(ann, () => document.getElementById('pointing').classList.contains('on'), null, 4000));
+  holds('a tap on nothing points, and the other sees where', await until(ann, () => !!document.querySelector('.looks.on'), null, 4000));
   await shots('3-points', ann, ben);
   await ann.evaluate((off) => {
     const { voyage: v } = window.walk, { crossing: { home: { dockHead: [hx, hz] }, told } } = v, k = off / Math.hypot(told[10] - hx, told[11] - hz);
