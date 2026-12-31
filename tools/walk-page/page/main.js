@@ -644,7 +644,7 @@ function waves() {
 
 together.hourSaid = (hour, before) => {
   if (!hour || !state.same || !state.walking || (site && voyage?.morning?.light && hour[1] === state.hourTurn)) return;
-  if (hour[1] < state.hourTurn || (hour[1] === state.hourTurn && (!before || Math.abs(hour[0] - state.want) < 1e-4))) return;
+  if (hour[1] < state.hourTurn || (hour[1] === state.hourTurn && (!(before || (site && voyage && !voyage.morning)) || Math.abs(hour[0] - state.want) < 1e-4))) return;
   [state.want, state.hourTurn] = hour;
   $('hour').value = state.want;
 };

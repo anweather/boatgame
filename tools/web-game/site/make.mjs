@@ -32,7 +32,7 @@ async function data(only) {
   const all = placesOf(JSON.parse(text(from, 'places.json')), only);
   for (const p of all.places) p.hangs = hangsOf(await wholeTown(p));
   const files = new Map([['places.json', JSON.stringify(all)]]), take = (f, change = (v) => v) => files.set(f, change(readFileSync(join(from, f))));
-  for (const f of ['crossing.json', 'raft.json', 'begins.json', 'letters-home.json', ...(all.places.some((p) => p.key === 'cap-landing') ? ['caps-far.json', 'letters-cap.json'] : [])]) take(f);
+  for (const f of ['crossing.json', 'raft.json', 'begins.json', 'letters-home.json', ...(all.places.some((p) => p.key === 'cap-landing') ? ['caps-far.json', 'day.json', 'letters-cap.json'] : [])]) take(f);
   for (let i = 0; i < all.people; i++) take(`people/${i}.json`);
   files.set('people/plain.json', plainOf(Array.from({ length: all.people }, (_, i) => text(from, `people/${i}.json`))));
   for (const own of new Set(all.places.flatMap((p) => (p.folk ? [p.folk] : [])))) for (const f of readdirSync(join(from, 'people', own))) take(`people/${own}/${f}`);

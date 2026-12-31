@@ -178,6 +178,10 @@ export class LongMast {
     };
     this.signAt = null;
     const touch = this.voyage.page.touch, free = this.held ? null : this.free(), beside = this.held || (free && LongMast$.Reaches(xy(this.at), xy(this.ends[free.e - 1])));
+    if (!afoot && this.showing) {
+      this.showing = false;
+      this.ring.on(null);
+    }
     if (!afoot || (m && !beside && (m.greets >= 0 || (m.met && !m.done && m.met.t < 7)))) return;
     if (this.held) {
       const p = screen([Crutch[0], this.high(...Crutch, 1.1), Crutch[1]]);

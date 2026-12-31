@@ -1,4 +1,4 @@
-// Lays how the town in the caps looks from far off into kept/caps-far.json, for the horizon while the town itself has not come (page/caps.js): its ground and every far shape of it, drawn together on a coarse lattice so that only what a phone can show from 300 m is left, and its lanterns as some thirty glows. Usage: node tools/walk-sail/capsfar.mjs [lattice in metres, 4] (after make.mjs has laid out/; again when the town has changed)
+// Lays how the town in the caps looks from far off into kept/caps-far.json, for the horizon while the town itself has not come (page/caps.js): its ground and every far shape of it, drawn together on a coarse lattice so that only what a phone can show from 300 m is left, and its lanterns as some hundred glows; and the hours of the crossing's day into kept/day.json, for whoever begins elsewhere than on the cay. Usage: node tools/walk-sail/capsfar.mjs [lattice in metres, 4] (after make.mjs has laid out/; again when the town has changed)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,6 +29,7 @@ for (const { at: [x, y, z], size } of town.facts.lamps) {
   [x, y, z].forEach((v, k) => (s[k] += v * size));
   s[3] += size;
 }
+writeFileSync(join(here, 'kept/day.json'), JSON.stringify((await opened(Array.from({ length: JSON.parse(readFileSync(join(out, 'places.json'), 'utf8')).places.find((p) => p.key === 'the-cay').parts }, (_, i) => JSON.parse(readFileSync(join(out, 'the-cay', `${i}.json`), 'utf8'))))).facts.hours));
 const said = { corners: used.length, grain: Grain, from, at: text(Uint16Array.from(corners.flatMap((c) => c.at.map((v, k) => Math.round((v / c.n - from[k]) / Grain))))), tint: text(Uint8Array.from(corners.flatMap((c) => c.tint.map((v) => Math.round(v / c.n))))), faces: text(Uint16Array.from([...faces.values()].flatMap((f) => f.map((v) => named.get(v))))), lamps: [...lamps.values()].map(([x, y, z, n]) => [x / n, y / n, z / n, Math.min(6, Math.sqrt(n))].map((v) => Math.round(v * 100) / 100)) }, file = join(here, 'kept/caps-far.json');
 writeFileSync(file, JSON.stringify(said));
 console.log(`kept/caps-far.json: ${faces.size} triangles, ${used.length} corners, ${said.lamps.length} glows, ${JSON.stringify(said).length} bytes`);

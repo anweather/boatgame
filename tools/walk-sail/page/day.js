@@ -18,3 +18,9 @@ export function dayOf(facts) {
     after: [{ ...low, sunHigh: 10, sunFrom: 258, at: 1.5, lit: 0.6 }, { ...dusk, sunHigh: 2.5, sunFrom: 268, at: 2 }],
   };
 }
+
+export async function dayAt(frames, key) {
+  const facts = { hours: await fetch('day.json').then((r) => r.json()) }, turn = ((frames[key].turn - frames['the-cay'].turn) * 180) / Math.PI, turned = (h) => ({ ...h, clouds: [0.4, 0.5, 2, 1], sunFrom: h.sunFrom - turn });
+  dayOf(facts);
+  return Object.fromEntries(Object.entries(facts.hours).map(([k, h]) => [k, Array.isArray(h) ? h.map(turned) : turned(h)]));
+}

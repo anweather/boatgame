@@ -147,10 +147,10 @@ public sealed class Afloat
         if (way == ToHome) return first.windToward;
         if (!goesFurther) return -first.windToward;
         var there = (further - home).normalized;
-        return way == HomeFromFurther ? -there : ((cay - home).normalized + there).normalized;
+        return way == HomeFromFurther ? -there : there;
     }
 
-    public const float Clear = 60f, Draws = 1.5f;
+    public const float Clear = 40f, Points = 240f, Draws = 1.5f;
 
     void DrawsRound(float dt)
     {
@@ -162,7 +162,17 @@ public sealed class Afloat
     }
 
     Vector2 At => new Vector2(boat.body.position.x, boat.body.position.z);
-    bool OnTheFurtherSide => goesFurther && Vector2.Dot(At - home, (further - home).normalized - (cay - home).normalized) > 0f;
+    bool OnTheFurtherSide
+    {
+        get
+        {
+            if (!goesFurther) return false;
+            var off = At - home;
+            var bow = boat.body.Forward;
+            return Vector2.Dot(off.magnitude < Points ? new Vector2(bow.x, bow.z) : off, (further - home).normalized - (cay - home).normalized) > 0f;
+        }
+    }
+
 
     Vector2 Ends => leg != Out ? home : OnTheFurtherSide ? further : cay;
 

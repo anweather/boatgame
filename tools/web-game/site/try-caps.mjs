@@ -170,6 +170,7 @@ async function lands() {
   const loads = Date.now();
   holds('and arrives beside them', await goes(eve, 'Eve') && (await facts(eve)).key === Caps, `${((Date.now() - loads) / 1000).toFixed(1)} s here`);
   holds('with their raft at the pier', await until(eve, () => window.walk.voyage?.touched && window.walk.voyage.pose, null, 12000), JSON.stringify(await facts(eve)));
+  holds('and their hour', await until(eve, (want) => Math.abs(window.walk.state.want - want) < 0.03, await ann.evaluate(() => window.walk.state.want), 8000), JSON.stringify(await eve.evaluate(() => window.walk.state.want)));
   await stands(eve, 300, 116, 300, 137);
   await wait(3000);
   await shots('4-eve', eve);
@@ -194,6 +195,7 @@ async function village() {
   await until(ben, () => /in the village/.test(document.getElementById('first-line').textContent), null, 12000);
   await goes(ben, 'Ben');
   holds('who comes while a friend is in the village sees it, and the caps from there', await until(ben, () => !!window.walk.drawn.seen && window.walk.voyage.ways.seen, null, 12000), JSON.stringify(await facts(ben)).slice(0, 200));
+  holds('under the same sun', await until(ben, (want) => Math.abs(window.walk.state.want - want) < 0.03, await ann.evaluate(() => window.walk.state.want), 8000) && (await Promise.all([ann, ben].map((p) => p.evaluate(() => window.walk.drawn.town.facts.hours.low.sunFrom)))).every((v, i, all) => Math.abs(v - all[0]) < 0.01), JSON.stringify(await Promise.all([ann, ben].map((p) => p.evaluate(() => window.walk.state.want)))));
   await ben.evaluate(() => Object.assign(window.walk.state, { yaw: 1.8, pitch: 0 }));
   await wait(800);
   await shots('1', ben);

@@ -39,11 +39,17 @@ function sails(a, to, most = 600, late = 0) {
   return t;
 }
 
-test('one wind out of home brings her to the caps in three to five minutes, and to the cay as well', { skip }, async (t) => {
+test('the wind out of home brings her to the caps in three to five minutes, and to the cay whoever steers for it', { skip }, async (t) => {
   const there = sails(await out(), Head), back = sails(await out(Head, 2), dock), other = sails(await out(), cay);
   t.diagnostic(`to the caps ${there.toFixed(0)} s, home from there ${back.toFixed(0)} s, to the cay ${other.toFixed(0)} s`);
   for (const s of [there, back]) assert.ok(s > 170 && s < 310, `${s} s`);
   assert.ok(other < 420, `${other} s`);
+});
+
+test('she heads for the caps by herself when nobody has steered yet', { skip }, async () => {
+  const a = await out(), t = sails(a, Head, 100, 100), at = [a.said[0] - dock[0], a.said[2] - dock[1]], to = [Head[0] - dock[0], Head[1] - dock[1]];
+  assert.ok(t > 99 && Math.hypot(...at) > 80);
+  assert.ok((at[0] * to[0] + at[1] * to[1]) / Math.hypot(...at) / Math.hypot(...to) > 0.94, `${at}`);
 });
 
 test('whoever lets her run off for a minute and a half, or is blown past, is still brought to an island', { skip }, async (t) => {
@@ -56,14 +62,14 @@ test('whoever lets her run off for a minute and a half, or is blown past, is sti
   assert.ok(back < 240, `${back} s`);
 });
 
-test('the wind turns for home at the caps, for the caps and the cay at home', { skip }, async () => {
+test('the wind turns for home at the caps and at the cay, and for the caps at home', { skip }, async () => {
   for (const [from, leg, next] of [[Head, 1, 2], [cay, 1, 0], [dock, 0, 1], [dock, 2, 1]]) {
     const a = await out(from, leg), { she } = a;
     a.Stands(0, false);
     she.TiedAt(she.boat.body.position.x, she.boat.body.position.z, 1, false);
     for (let i = 0; i < 60 * 30 && she.leg === leg; i++) a.Pass(1 / 30, i / 30);
     assert.equal(she.leg, next, `from leg ${leg}`);
-    const { x, y } = she.weather.windToward, to = next === 1 ? [Head[0] - dock[0] + cay[0] - dock[0], Head[1] - dock[1] + cay[1] - dock[1]] : [dock[0] - from[0], dock[1] - from[1]];
+    const { x, y } = she.weather.windToward, to = next === 1 ? [Head[0] - dock[0], Head[1] - dock[1]] : [dock[0] - from[0], dock[1] - from[1]];
     assert.ok((x * to[0] + y * to[1]) / Math.hypot(...to) / Math.hypot(x, y) > 0.9, `${x} ${y}`);
   }
 });

@@ -19,6 +19,7 @@ import { Veil } from './veil.js';
 import { Who } from './friends.js';
 import { AtTheOar, believedAtSea, Mate, Other, Rooms, said, Sits, Stands } from './mates.js';
 import { Morning } from './morning.js';
+import { dayAt } from './day.js';
 import { Crew$, Deck$, HerWord$, OarInHand$, Which$ } from './crew.js';
 
 const Told = 32, Points = 475 * 3, Between = 330, Level = 0.02, Leans = 0.38, SeaDeep = 1.25, SeatHigh = 1.02, BeamHigh = 0.98, Tells = 0.08, PullsFor = 8, WaitsFor = 45, WaitsNear = 60, LeftBehind = 240, Mast = [0.5, 0.95], LowSail = 0.5, PointsFor = 1.8, Deep = 1.7, GoesFor = 25, DropsFor = 0.6, OwnThumb = -5, Beckons = 5, Berth = [160, 191.2], Beach = [161.2, 183.4], Most = 4, NoMast = 8, Spots = [[0.5, 0.2], [-0.5, 0.2], [0, -0.7], [-0.55, 1], [0.55, -0.6]];
@@ -52,6 +53,7 @@ export class Voyage {
     share(0.4);
     Object.assign(v, { crossing, told, frames: { 'the-cay': Frame.ofCay(crossing.cay), 'home-village': Frame.ofHome(), ...(goesFurther(page.list()) ? { [Caps]: capsFrame() } : {}) } });
     v.ways = v.frames[Caps] ? new Ways(v) : null;
+    if (v.ways && first.key !== 'the-cay') first.town.facts.hours = await dayAt(v.frames, first.key);
     await v.begins(first);
     v.morning = skips === true ? null : await Morning.of(v, first, !!skips);
     share(1);
