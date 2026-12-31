@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.TestTools;
 
 // The ground's triangles drawn in runs, near the eye and past it: cutting them another way keeps every one of them, and a mesh whose main-memory copy was let go is never cut, for the game stops there without a word (#1801).
 public class UnderfootRunsTests
@@ -45,8 +44,13 @@ public class UnderfootRunsTests
     {
         var mesh = Ground();
         Assert.IsTrue(MeshCopies.LetGo(mesh));
-        LogAssert.Expect(LogType.Error, UnderfootStep.LetGoAlready + " Ground tried");
-        Assert.IsFalse(UnderfootStep.InRuns(mesh, new[] { Run(0, 12), Run(12, 18, true) }));
+        var said = new List<string>();
+        Application.LogCallback hear = (text, _, kind) => { if (kind == LogType.Error) said.Add(text); };
+        Application.logMessageReceived += hear;
+        var cut = UnderfootStep.InRuns(mesh, new[] { Run(0, 12), Run(12, 18, true) });
+        Application.logMessageReceived -= hear;
+        Assert.IsFalse(cut);
+        CollectionAssert.Contains(said, UnderfootStep.LetGoAlready + " Ground tried");
         Assert.AreEqual(1, mesh.subMeshCount);
         Object.DestroyImmediate(mesh);
     }
