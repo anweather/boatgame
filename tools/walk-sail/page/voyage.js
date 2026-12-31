@@ -9,7 +9,8 @@ import { Water } from './water.js';
 import { Raft } from './raft.js';
 import { Heard } from './heard.js';
 import { LongMast } from './longmast.js';
-import { Caps, capsFrame, Foot, goesFurther, Head, Ways } from './ports.js';
+import { Caps, capsFrame, Foot, goesFurther, Head, Lighter, Ways } from './ports.js';
+import { boxed } from './airbox.js';
 import { Arms } from './arms.js';
 import { Drift, landing } from './drift.js';
 import { Guest } from './guest.js';
@@ -115,6 +116,7 @@ export class Voyage {
   }
 
   takes(place) {
+    place.drawn.lightens(place.key === Caps ? Lighter : 1);
     const p = (this.places[place.key] = { ...this.places[place.key], ...place, frame: this.frames[place.key] });
     this.key = this.first = place.key;
     this.water.crossed();
@@ -159,9 +161,12 @@ export class Voyage {
       (facts.smokes ??= []).push([smoke[0], 4.6, smoke[1], ...cay.facts.smokes.at(-1).slice(3)]);
     }
     facts.flocks ??= [];
+    town.box = await boxed(town, page.small);
     const drawn = new Drawn(page.canvas, page.small, first.drawn), solid = new Solid(town);
     await wait();
+    drawn.lightens(key === Caps ? Lighter : 1);
     drawn.take(town, key);
+    town.box = null;
     drawn.sunWas = null;
     first.drawn.sunWas = first.drawn.nearWas = null;
     await wait();

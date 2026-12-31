@@ -166,3 +166,16 @@ export function roomsOf(town) {
   }
   return roomed;
 }
+
+export function halved({ n, way }) {
+  const m = n.map((v) => Math.max(1, v >> 1)), data = new Uint8Array(m[0] * m[1] * m[2] * 4);
+  for (let k = 0, o = 0; k < m[2]; k++)
+    for (let j = 0; j < m[1]; j++)
+      for (let i = 0; i < m[0]; i++, o += 4)
+        for (let c = 0; c < 4; c++) {
+          let sum = 0;
+          for (let q = 0; q < 8; q++) sum += way[((k * 2 + (q >> 2)) * n[0] * n[1] + (j * 2 + ((q >> 1) & 1)) * n[0] + i * 2 + (q & 1)) * 4 + c];
+          data[o + c] = sum / 8;
+        }
+  return { wide: m[0], deep: m[1], high: m[2], data };
+}

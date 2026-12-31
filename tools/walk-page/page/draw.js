@@ -18,12 +18,13 @@ import { Terns } from './terns.js';
 import { Ropes } from './ropes.js';
 import { Peak } from './peak.js';
 import * as shaders from './shaders.js';
-import { airBox, hourAt, linear, rekindled, roomsOf } from './light.js';
+import { airBox, hourAt, linear, rekindled, roomsOf, halved } from './light.js';
 import { kindledIn } from './evening.js';
 import { Stride } from './town.js';
 
 const Masonry = /^kit\.(rubble|pumicewarm|cob|dulled|smoked|ashstone)$/;
 const PhoneMost = [245e3, 92], PaintsIn = 0.7;
+const Lighter = { allMost: 1, nearMost: 1, plainMost: 1, folkMost: 1, folkTo: 1, grass: 1 };
 const Eased = { allMost: [70e3, 130e3], nearMost: [30e3, 56e3], plainMost: [26e3, 40e3], folkMost: [3, 5], folkTo: [50, 80], grass: [0.2, 0.45], floraMost: [6e4, 112e3], sea: [0, 1], near: [512, 1024] };
 const Comes = 0.05;
 const NearHalf = 34, FolkHalf = 20;
@@ -41,7 +42,7 @@ export class Drawn {
     if (!gl) throw new Error('This browser cannot draw the town (it has no WebGL2).');
     this.canvas = canvas;
     this.small = small;
-    this.tight = 1;
+    this.tight = this.light = 1;
     this.can = { nearTo: small ? 26 : 44, plainTo: small ? 95 : 190, roomsTo: small ? 9 : 24, nearMost: small ? 56e3 : 520e3, plainMost: small ? 40e3 : 340e3, allMost: small ? 130e3 : Infinity, patch: small ? 64 : 32, tile: small ? 11 : 6, grassTo: small ? 21 : 36, deep: small ? 16 : 24, shade: small ? 1280 : 4096, near: small ? 1024 : 2048, grass: small ? 0.45 : 1, folk: small ? 512 : 1024, folkNear: small ? 9 : 20, folkWhole: small ? 4.5 : 12, wholeMost: small ? 1 : 10, folkMost: small ? 4 : 30, folkTo: small ? 80 : 120, mirror: small ? 0.35 : 0.5, flora: small ? 0.5 : 1, floraTo: small ? 130 : 420, floraAll: small ? 17 : 48, floraFew: small, floraDraws: small ? 19 : 200, floraMost: small ? 112e3 : 2.9e5 };
     this.measure = beside?.measure ?? new Measure(small, globalThis.devicePixelRatio || 1);
     this.names = ['town', 'room', 'shade', 'ground', 'grass', 'sky', 'water', 'halo', 'smoke', 'shine'];
@@ -94,7 +95,15 @@ export class Drawn {
     const to = this.measure.much, was = this.muchWas ?? to;
     if (!this.small || to === this.muchWas) return;
     const much = (this.muchWas = Math.min(to, was + (this.measure.held ? 1 : Comes)));
-    for (const [k, [least, most]] of Object.entries(Eased)) this.can[k] = k === 'near' ? (much < 0.5 ? least : most) : k === 'folkMost' ? Math.round(least + (most - least) * much) : least + (most - least) * much;
+    for (const [k, [least, most]] of Object.entries(Eased)) {
+      const own = k in Lighter ? this.light : 1;
+      this.can[k] = k === 'near' ? (much < 0.5 ? least : most) : k === 'folkMost' ? Math.round((least + (most - least) * much) * own) : (least + (most - least) * much) * own;
+    }
+  }
+
+  lightens(light) {
+    if (this.light === light) return;
+    Object.assign(this, { light, muchWas: undefined, pickedAt: null });
   }
 
   sharpened(name) {
@@ -137,8 +146,8 @@ export class Drawn {
     }
     const kept = (t) => (this.own.push(t), t);
     this.looks = kept(texture(gl, { wide: Wide, deep: painted.length, inside: gl.RGBA32F, format: gl.RGBA, type: gl.FLOAT, data, filter: gl.NEAREST }));
-    const box = airBox(town), solid = { wide: box.n[0], deep: box.n[1], high: box.n[2], inside: gl.RGBA8, format: gl.RGBA, type: gl.UNSIGNED_BYTE, filter: gl.LINEAR };
-    this.air = { bytes: box.light.length * (this.small ? 1.13 : 2), boxFrom: box.from, boxSize: box.size, lampLight: kept(texture(gl, { ...solid, data: box.light })), lampWay: kept(texture(gl, { ...solid, ...(this.small ? halved(box) : { data: box.way }) })) };
+    const box = town.box ?? airBox(town), solid = { wide: box.n[0], deep: box.n[1], high: box.n[2], inside: gl.RGBA8, format: gl.RGBA, type: gl.UNSIGNED_BYTE, filter: gl.LINEAR };
+    this.air = { bytes: box.light.length * (this.small ? 1.13 : 2), boxFrom: box.from, boxSize: box.size, lampLight: kept(texture(gl, { ...solid, data: box.light })), lampWay: kept(texture(gl, { ...solid, ...(this.small ? (box.half ?? halved(box)) : { data: box.way }) })) };
     this.box = box.houses ? box : null;
     this.grids = town.grids.map((g) => {
       const slopes = new Float32Array(g.wide * g.deep * 2), h = g.heights;
@@ -1009,19 +1018,6 @@ export class Drawn {
         this.counted.draws++;
       }
   }
-}
-
-function halved({ n, way }) {
-  const m = n.map((v) => Math.max(1, v >> 1)), data = new Uint8Array(m[0] * m[1] * m[2] * 4);
-  for (let k = 0, o = 0; k < m[2]; k++)
-    for (let j = 0; j < m[1]; j++)
-      for (let i = 0; i < m[0]; i++, o += 4)
-        for (let c = 0; c < 4; c++) {
-          let sum = 0;
-          for (let q = 0; q < 8; q++) sum += way[((k * 2 + (q >> 2)) * n[0] * n[1] + (j * 2 + ((q >> 1) & 1)) * n[0] + i * 2 + (q & 1)) * 4 + c];
-          data[o + c] = sum / 8;
-        }
-  return { wide: m[0], deep: m[1], high: m[2], data };
 }
 
 function roomTold(rooms) {

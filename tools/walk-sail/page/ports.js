@@ -1,7 +1,7 @@
 // Where one can sail from home besides the cay: the town in the caps, its landing's head in the raft's world and the way its street runs from there, laid so that one wind out of home serves for both; and when the page asks for it, which is once somebody is on the way, never before (the shape of it on the horizon alone comes at home). Only the web game goes there: the walking page has the town in its list.
 import { Frame } from './frames.js';
 
-export const Caps = 'cap-landing', Head = [777.7, 159.4], Ahead = [0.9659258, -0.2588190], Middle = [300, 98.4], Foot = [300, 134], Off = 34, Shown = 'caps-far.json';
+export const Caps = 'cap-landing', Head = [777.7, 159.4], Ahead = [0.9659258, -0.2588190], Middle = [300, 98.4], Foot = [300, 134], Off = 34, Shown = 'caps-far.json', Lighter = 0.62;
 
 export const goesFurther = (list) => !!(globalThis.walkSite || globalThis.sailsFurther) && list.some((p) => p.key === Caps);
 export const capsFrame = () => new Frame(Head, Ahead, Middle);
