@@ -205,4 +205,45 @@ public class FineGroundTests
             Assert.AreEqual(-2f, pad.Outside(Centre), 1e-3f, $"its middle, turned {turn}");
         }
     }
+
+    const float Edge = 101.3f, Drops = 8f;
+
+    static float Ledged(Vector2 xz, out float coral, out float rock)
+    {
+        coral = rock = 0f;
+        return xz.x - (xz.y - 200f) * 0.37f <= Edge + 0.25f ? 10f : 10f - Drops;
+    }
+
+    static Vector2 OntoTheEdge(Vector2 local, float cell)
+    {
+        var way = new Vector2(1f, -0.37f).normalized;
+        float off = Vector2.Dot(local + Centre - new Vector2(Edge, 200f), way);
+        return Mathf.Abs(off) <= 0.5f * cell * way.x ? way * -off : Vector2.zero;
+    }
+
+    static FineGround Skin(System.Func<Vector2, float, Vector2> edges)
+    {
+        var heights = new float[N * N];
+        for (int k = 0; k < heights.Length; k++) heights[k] = Ledged(Centre + new Vector2(-Half + k % N * GridStep, -Half + k / N * GridStep), out _, out _);
+        return FineGround.Of(new List<FineArea> { new(Centre, 24f, 24f, 0f) }, heights, k => default, N, GridStep, Half, Centre, Ledged, edges);
+    }
+
+    [Test]
+    public void TheEdgeOfALedgeIsOneLineAndCostsNoTriangle()
+    {
+        FineGround was = Skin(null), now = Skin(OntoTheEdge);
+        Assert.That(now.tris.Length, Is.EqualTo(was.tris.Length));
+        int rims = 0, creased = 0;
+        for (int m = 0; m < now.tris.Length; m += 3)
+            for (int t = 0; t < 3; t++)
+            {
+                Vector3 a = now.verts[now.tris[m + t]], b = now.verts[now.tris[m + (t + 1) % 3]];
+                if (a.y < 9.9f || b.y < 9.9f || new Vector2(a.x, a.z).magnitude > 9f || now.verts[now.tris[m + (t + 2) % 3]].y > 9.9f) continue;
+                rims++;
+                foreach (var p in new[] { a, b }) Assert.That(Mathf.Abs(OntoTheEdge(new Vector2(p.x, p.z), 10f).magnitude), Is.LessThan(0.01f), $"{p}");
+                if (now.normals[now.tris[m + t]].y < 0.5f) creased++;
+            }
+        Assert.That(rims, Is.GreaterThan(10));
+        Assert.That(creased, Is.EqualTo(rims), "the face under an edge has the edge's corners for itself, so it is drawn as rock right up to it");
+    }
 }

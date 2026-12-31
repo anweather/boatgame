@@ -35,7 +35,7 @@ public static class StairRooms
             if (way.cost > dearest) return null;
             if (may != null && !may((Flat(way.line[0]) + Flat(way.line[^1])) * 0.5f)) continue;
             if (tried++ > Tried) return null;
-            if (Free(streets, way, half)) return streets.Stair(Stretched(way.line), "a stair in the rock beside the gallery");
+            if (Free(streets, way, half)) return streets.Stair(Stretched(StairBends.Rested(way.line, line => Free(streets, new Way { from = way.from, to = way.to, line = line }, half))), "a stair in the rock beside the gallery");
         }
         return null;
     }

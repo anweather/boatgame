@@ -1,0 +1,10 @@
+{
+ "brief": 644,
+ "branch": "feature/city-ground-third",
+ "ready": true,
+ "page": null,
+ "look": ["02b-gallery-along-after.jpg", "00-face-after.jpg", "11-stair-from-the-landing-after.jpg"],
+ "wrong": ["the black cone keeps 66 steps of 119, one over a metre at a bridge's foot, the rest 0.9 m or less", "in world 3's cone four people walk through a house where three did, and nine are lifted where five were; that test's known limit was raised from 3 to 4", "PageOfStarts B is red, as it was before this branch", "the planner's time and the cost of a frame were not measured"],
+ "next": ["see it in Unity: world 1's cliff city on foot", "end the cone's terraces further from the great stair, so their lanes have length to climb", "measure the planner's time in a cone city"],
+ "ask": null
+}

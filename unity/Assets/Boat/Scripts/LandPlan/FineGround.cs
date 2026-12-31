@@ -31,7 +31,7 @@ public readonly struct FineArea
     }
 }
 
-public sealed class FineGround
+public sealed partial class FineGround
 {
     public const float Step = 0.5f, Margin = 3f, Blend = 1.5f, EarthFrom = 0.86f, EarthAll = 0.74f, BankGrass = 0.1f, LipShare = 0.5f, LipGrass = 0.6f, StonesAVertex = 1.1f, RootShare = 0.45f, RootLongest = 0.45f, RootThickest = 0.025f, SheerFrom = 0.78f, SheerWithin = 0.1f, FloorSquare = 12f;
     const int Salt = 7411;
@@ -76,9 +76,9 @@ public sealed class FineGround
 
     public static FineGround Of(IReadOnlyList<FineArea> areas, float[] heights, Color[] coarse, int n, float step, float half, Vector2 centre, Truth truth) => Of(areas, heights, k => coarse[k], n, step, half, centre, truth);
 
-    public static FineGround Of(IReadOnlyList<FineArea> areas, float[] heights, System.Func<int, Color> coarse, int n, float step, float half, Vector2 centre, Truth truth)
+    public static FineGround Of(IReadOnlyList<FineArea> areas, float[] heights, System.Func<int, Color> coarse, int n, float step, float half, Vector2 centre, Truth truth, System.Func<Vector2, float, Vector2> edges = null)
     {
-        var g = new FineGround(n, step, half);
+        var g = new FineGround(n, step, half) { edges = edges };
         if (areas == null || areas.Count == 0) return g;
         float corner = step * 0.70711f;
         foreach (var a in areas)
@@ -166,6 +166,7 @@ public sealed class FineGround
         var c = new Color[at.Count];
         var w = new float[at.Count];
         var cn = new Vector3[at.Count];
+        onAnEdge = edges == null ? null : new bool[at.Count];
         void Corner(int id)
         {
             var (cell, a, b, (pa, pb, pc, pd)) = at[id];
@@ -183,6 +184,7 @@ public sealed class FineGround
                 h = turfed ? th : Mathf.Lerp(drawn, th, into);
                 cc = Color.Lerp(cc, new Color(coral, rock, cc.b, cc.a), into);
             }
+            if (edges != null && into >= 1f && edges(local, s * Every(cell)) is var moved && moved != Vector2.zero) (local, onAnEdge[id]) = (local + moved, true);
             (v[id], c[id], w[id]) = (new Vector3(local.x, h, local.y), cc, into);
         }
         GridRows.Each(at.Count, Corner);
@@ -190,12 +192,13 @@ public sealed class FineGround
         for (int m = 0; m < t.Count; m++)
         {
             var (p, q, r, d) = t[m];
-            bool level = alongBanks && Mathf.Abs(v[p].y - v[d].y) < Mathf.Abs(v[q].y - v[r].y);
+            bool level = (alongBanks || edges != null) && Mathf.Abs(v[p].y - v[d].y) < Mathf.Abs(v[q].y - v[r].y);
             (corners[m * 6], corners[m * 6 + 1], corners[m * 6 + 2]) = (p, r, level ? d : q);
             (corners[m * 6 + 3], corners[m * 6 + 4], corners[m * 6 + 5]) = (level ? p : q, level ? d : r, level ? q : d);
         }
         Joined(v);
         (verts, colors, worked, tris) = (v, c, w, corners);
+        if (edges != null) Creased(ref cn);
         Leaning(cn);
     }
 
@@ -232,9 +235,10 @@ public sealed class FineGround
                 long At(int t) => (long)(j * k + z + dz * t) * side + (i * k + x + dx * t);
                 for (int a = 0; a < k; a += every)
                 {
-                    float from = v[index[At(a)]].y, to = v[index[At(a + every)]].y;
+                    Vector3 low = v[index[At(a)]], high = v[index[At(a + every)]];
+                    float from = low.y, to = high.y;
                     for (int t = 1; t < every; t++)
-                        if (index.TryGetValue(At(a + t), out int id)) v[id] = new Vector3(v[id].x, Mathf.Lerp(from, to, t / (float)every), v[id].z);
+                        if (index.TryGetValue(At(a + t), out int id)) v[id] = edges != null ? Vector3.Lerp(low, high, t / (float)every) : new Vector3(v[id].x, Mathf.Lerp(from, to, t / (float)every), v[id].z);
                 }
             }
             Side(i - 1, j, 0, 0, 0, 1);

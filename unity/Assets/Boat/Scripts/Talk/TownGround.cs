@@ -94,6 +94,7 @@ public sealed class TownGround
     public int across, up;
     public bool[] dry;
     public System.Predicate<Vector2> boards, stands;
+    public System.Func<Vector2, float?> laid;
 
     public void Lattice(Vector2 lo, Vector2 hi)
     {

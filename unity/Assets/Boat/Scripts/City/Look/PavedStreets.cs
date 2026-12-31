@@ -6,7 +6,7 @@ using UnityEngine;
 // A great city's streets laid with the material library's paving (#1769; -paved-streets), as plain sums: every street, square, quay's way and path from a door one piece of it, its flags in rows across the way that go round a bend with it, a square's in its own rows. Where pieces meet, one lies through (Wins: a square before a street, a greater street before a lesser, and never a street's end over the side of the one it runs into) and a kerb of long flags runs along its edge over the other's cut stones; the great and the side streets have that kerb on both sides, a lane only across what comes into it. Where two at different heights meet, the lesser is brought to the greater's (Meets). How old and how kept a place is comes from StreetUpkeep and passes from one piece into the next over Mingles metres. No flag lies half under a wall: a building's foot ends the paving as a street's edge does. All the stones are one map (PavingLaid) of the pieces laid side by side in the stones' own metres (Packed), so the whole city is one material; the mesh is cut into square tiles, its corners carrying the place, the light's way, the distance to the paving's edge with the far look's mean, and the place in the stones' metres with the way a row runs (Corner's fields in the order Unity lays them). Growths are the weeds in it.
 public sealed partial class PavedStreets
 {
-    public const float Tile = 64f, Mingles = 5f, Over = CityPaving.Above, KerbWide = 0.44f, KerbOver = 0.018f, SquareOver = 0.035f, Ledge = 0.24f, Skirt = 0.62f, Sunk = -0.07f, Hidden = 0.12f, Fine = 0.5f, FineWithin = 0.8f, Coarse = 2f, WallClear = 0.27f, WallUnder = 0.16f, DoorHalf = 0.55f, Reach = 7f, EarthUnderFrom = 1.5f, ShelfEdge = 0.15f, Rooted = 0.012f, Eases = 8f, EasesLeast = 3f, Passes = 1.2f, Mouths = 1.6f;
+    public const float Tile = 64f, Mingles = 5f, Over = CityPaving.Above, KerbWide = 0.44f, KerbOver = 0.018f, SquareOver = 0.035f, Ledge = 0.24f, Skirt = 0.62f, Sunk = -0.07f, Hidden = 0.12f, Fine = 0.5f, FineWithin = 0.8f, Coarse = 2f, WallClear = 0.27f, WallUnder = 0.16f, DoorHalf = 0.55f, Reach = 7f, EarthUnderFrom = 1.5f, ShelfEdge = 0.15f, Rooted = 0.012f, Eases = 8f, EasesLeast = 3f, Passes = 1.2f, Mouths = 1.6f, TurnsBy = 0.06f;
     public const string Flag = "-paved-streets";
     public const int KerbStones = 200, Seed = 488;
     const float Cell = 8f, EndsWithin = 1.6f;
@@ -194,15 +194,17 @@ public sealed partial class PavedStreets
             int w = Mathf.Min(most, Mathf.Min(i, count - 1 - i));
             var sum = Vector2.zero;
             float up = 0f, share = 0f;
+            bool steps = false;
             for (int j = -w; j <= w; j++)
             {
                 float by = w + 1 - Mathf.Abs(j);
                 sum += line[i + j] * by;
                 up += high[i + j] * by;
                 share += by;
+                steps |= j > -w && Mathf.Abs(high[i + j] - high[i + j - 1]) > StreetGrades.StepsFrom * (line[i + j] - line[i + j - 1]).magnitude;
             }
             smooth[i] = sum / share;
-            levels[i] = up / share;
+            levels[i] = steps ? high[i] : up / share;
         }
         var p = new Piece { half = half, bridge = bridge, kerbed = kerbed, line = smooth, way = new Vector2[count], along = new float[count], level = level ? levels : null, kept = kept };
         for (int i = 1; i < count; i++) p.along[i] = p.along[i - 1] + (smooth[i] - smooth[i - 1]).magnitude;

@@ -67,4 +67,50 @@ public class WornStreetsTests
                 Assert.That(all.Min(v => v.y), Is.LessThanOrEqualTo(0.01f), $"{kind} in {city.id} stands on the ground");
             }
     }
+
+    static (CityBlocks blocks, StreetSteps steps) StairsInARock(float half, params float[] east)
+    {
+        var plan = new CityPlan { theme = CityThemes.Find("cliff"), rock = true, market = new Vector2(900f, 900f) };
+        foreach (float x in east)
+        {
+            var s = new CityStreet { name = "a stair", kind = CityStreetKind.Lane, rank = RoadRank.Lane, level = true, way = new Way { halfWidth = half } };
+            for (int k = 0; k <= 4; k++) s.way.points.Add(new Vector3(x, 10f + k * 1.9f, k * 3f));
+           
+            plan.streets.Add(s);
+        }
+        var blocks = new CityBlocks();
+        return (blocks, StreetSteps.Lay(plan, blocks));
+    }
+
+    static string[] Stones(CityBlocks blocks) => blocks.kits.SelectMany(k => k.recipe.near.Concat(k.recipe.plain).Concat(k.recipe.block)).Select(s => s.look).Distinct().ToArray();
+
+    [Test]
+    public void InAFaceOfRockASmallStairIsHewnOutOfItAndAGreatOneIsOfTheCitysDarkStone()
+    {
+        var small = Stones(StairsInARock(1f, 0f).blocks);
+        Assert.That(small, Has.Member(CityLooks.LedgeRock).And.No.Member(CityLooks.BasaltBlocks));
+        var great = Stones(StairsInARock(1.9f, 0f).blocks);
+        Assert.That(great, Has.Member(CityLooks.BasaltBlocks).And.No.Member(CityLooks.LedgeRock));
+    }
+
+    [Test]
+    public void AHewnTreadLiesAFootsDepthRoundWhatTheFeetStandOn()
+    {
+        var (blocks, _) = StairsInARock(1f, 0f, 7f, 31f);
+        foreach (var (at, boxes) in blocks.held)
+        {
+            var middles = blocks.kits[at].recipe.near.Where(n => n.look == CityLooks.LedgeRock).ToArray();
+            Assert.That(middles.Length, Is.EqualTo(boxes.Count));
+            for (int k = 0; k < boxes.Count; k++) Assert.That(middles[k].at.y + middles[k].size.y * 0.5f, Is.EqualTo(boxes[k].centre.y + boxes[k].size.y * 0.5f).Within(0.036f));
+        }
+    }
+
+    [Test]
+    public void NoTwoStairsInARockAreAlike()
+    {
+        var (blocks, _) = StairsInARock(1f, Enumerable.Range(0, 12).Select(k => k * 11.3f).ToArray());
+        var stairs = blocks.kits.GroupBy(k => Mathf.RoundToInt(k.corner.x / 11.3f)).Select(g => string.Join(";", g.SelectMany(k => k.recipe.near).Select(s => $"{s.look} {s.size.x:0.00} {s.size.y:0.00}"))).ToArray();
+        Assert.That(stairs.Length, Is.EqualTo(12));
+        Assert.That(stairs.Distinct().Count(), Is.EqualTo(12));
+    }
 }
