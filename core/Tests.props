@@ -27,6 +27,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Kit/EmbersGlowTests.cs" Project="kit" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Dark/DarkBoxKeptTests.cs" Project="dark" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/HomeLightKeptTests.cs" Project="land" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Look/LandingSandKeptTests.cs" Project="look" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/SunStretchesKeptTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Starts/HomeNearRockKeptTests.cs" Project="integration.starts" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Betweenshown/CoalAndMastTests.cs" Project="betweenshown" />
