@@ -11,7 +11,6 @@ public sealed class LastBoatInPlay
     static NightWaits night => NightWaits.Kept;
     readonly List<BoatLamp> lamps = new();
     readonly List<Vector2> feet = new(), feetWere = new();
-    readonly MaterialPropertyBlock tint = new();
     readonly System.Action<string> hears;
     LastBoatHome home;
     Transform canoe, stake, pole, hisLamp, herLamp;
@@ -23,7 +22,6 @@ public sealed class LastBoatInPlay
     double last = double.NaN, tick = double.NaN, heardTo = double.NaN;
     int calls;
     PaddleStroke.Answer shown;
-    static readonly int EmissionId = Shader.PropertyToID("_EmissionColor"), BaseId = Shader.PropertyToID("_BaseColor");
 
     public bool Again { get; private set; }
 
@@ -256,9 +254,7 @@ public sealed class LastBoatInPlay
         lamp.position = light.transform.position = at;
         lamp.localScale = Vector3.one * Mathf.Max(LampGlows * 2f, metres * SmallestSeen);
         light.intensity = HisBright * bright;
-        tint.SetColor(BaseId, LidLamp.Light);
-        tint.SetColor(EmissionId, LidLamp.Light * (LidLamp.PaneGlows * bright));
-        lamp.GetComponent<MeshRenderer>().SetPropertyBlock(tint);
+        KitGlows.Give(lamp.GetComponent<MeshRenderer>(), LidLamp.Light, LidLamp.PaneGlows * bright);
     }
 
     void Glows(ref ParticleSystem glow, Vector3 at, bool lit, float bright)
@@ -276,7 +272,7 @@ public sealed class LastBoatInPlay
         drawn.enabled = lit;
         if (!lit || Camera.main is not { } cam || SkyInScene.Handed.InScene is not { } sky) return;
         glow.transform.position = at;
-        LampGlow.Afar(glow, drawn, cam.transform.position, at, sky, bright);
+        RaftLamp.Afar(glow, drawn, cam.transform.position, at, sky, bright);
     }
 
     void Heard(double world)

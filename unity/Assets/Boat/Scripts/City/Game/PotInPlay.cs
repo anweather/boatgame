@@ -4,7 +4,7 @@ using UnityEngine;
 // The village's fire in its pot in the sailing world (#1744, -fire-in-a-pot with -everybody-aboard, off: nothing here is made). What the machine that decides sees of the crew for PotAboard: who holds both arms out, how near to their eyes, how still on her deck, under which roof, over which water, by which hearth, and the rain and the sea there. And what every machine draws of it: the clay pot between a player's two hands or on the planks, its coals and a small light that comes up with a breath, a villager's pot lit the same, and the few words somebody says about it, once each. Compiled, never seen in Unity.
 public sealed class PotInPlay : MonoBehaviour
 {
-    public const float Ahead = 0.46f, Below = 0.16f, CloseTo = 0.42f, HearthWithin = 1.4f, SeenTo = 45f, HeardTo = 7f, LivelySpray = 0.35f, SeaOverAt = 19f, Reach = 3.4f, Bright = 1.5f, OnDeck = 0.12f, RainEvery = 1f;
+    public const float Ahead = 0.46f, Below = 0.16f, CloseTo = 0.42f, HearthWithin = 1.4f, SeenTo = 45f, HeardTo = 7f, LivelySpray = 0.35f, SeaOverAt = 19f, Reach = 3.4f, Bright = 1.5f, OnDeck = 0.12f, RainEvery = 1f, HaloWide = 0.42f, CoalsUp = 0.095f;
 
     static PotInPlay instance;
     readonly Dictionary<int, (Vector3 at, float yaw, double when)> were = new();
@@ -13,12 +13,12 @@ public sealed class PotInPlay : MonoBehaviour
     Transform pot;
     MeshRenderer coals;
     Light glow;
-    MaterialPropertyBlock tint;
+    SmallGlow halo;
     TalkShown.Spoken said;
     WordsShown words;
     double saidOf = double.NegativeInfinity;
     float flare;
-    static readonly int EmissionId = Shader.PropertyToID("_EmissionColor"), BaseId = Shader.PropertyToID("_BaseColor");
+    static readonly Color Halo = new(1f, 0.5f, 0.16f, 0.6f);
 
     static IEnumerable<(int id, Vector3 eyes, Vector3 looks, float yaw, bool both, bool aboard)> Crew()
     {
@@ -109,6 +109,7 @@ public sealed class PotInPlay : MonoBehaviour
         {
             if (pot != null && pot.gameObject.activeSelf) pot.gameObject.SetActive(false);
             if (glow != null) glow.enabled = false;
+            halo?.Shows(default, HaloWide, Halo, 0f, SeenTo);
         }
         else Draw(p, here, ours, cam.transform);
         if (p != null) Says(told, p);
@@ -129,10 +130,8 @@ public sealed class PotInPlay : MonoBehaviour
         glow.transform.position = at + Vector3.up * 0.12f;
         glow.color = colour;
         glow.intensity = Bright * bright;
-        if (!ours) return;
-        tint.SetColor(BaseId, colour);
-        tint.SetColor(EmissionId, colour * (2.2f * bright));
-        coals.SetPropertyBlock(tint);
+        halo.Shows(at + Vector3.up * CoalsUp, HaloWide, Halo, ours ? bright * SmallGlow.InTheHour() : 0f, SeenTo);
+        if (ours) KitGlows.Give(coals, colour, 2.2f * bright);
     }
 
     void Make()
@@ -147,12 +146,12 @@ public sealed class PotInPlay : MonoBehaviour
         bed.name = "Its coals";
         Destroy(bed.GetComponent<Collider>());
         bed.transform.SetParent(pot, false);
-        bed.transform.localPosition = Vector3.up * 0.095f;
+        bed.transform.localPosition = Vector3.up * CoalsUp;
         bed.transform.localScale = new Vector3(0.15f, 0.045f, 0.15f);
         coals = bed.GetComponent<MeshRenderer>();
         coals.sharedMaterial = KitDrawn.Material(CityLooks.LampGlass);
         coals.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        tint = new MaterialPropertyBlock();
+        halo = new SmallGlow(transform);
         glow = new GameObject("Its light").AddComponent<Light>();
         glow.transform.SetParent(transform, false);
         glow.type = LightType.Point;

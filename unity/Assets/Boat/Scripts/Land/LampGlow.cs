@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The soft glow drawn round a lamp's glass (RaftLamp, ShipLampsShown): still particles that never die, facing the eye, painted with the fires' own flame made round and drawn a little before the glass.
+// The soft glow drawn round a lamp's glass (RaftLamp, ShipLampsShown) or a coal (SmallGlow): still particles that never die, facing the eye, painted with the fires' own flame made round and drawn a little before the glass.
 public static class LampGlow
 {
     public static Material Paint(string name, float beforeTheGlass)
@@ -12,20 +12,13 @@ public static class LampGlow
     }
 
     static readonly int TintId = Shader.PropertyToID("_Tint");
+    static MaterialPropertyBlock block;
 
     public static void Tint(Renderer glow, float bright)
     {
-        var block = new MaterialPropertyBlock();
+        block ??= new MaterialPropertyBlock();
         block.SetColor(TintId, new Color(1f, 1f, 1f, bright));
         glow.SetPropertyBlock(block);
-    }
-
-    public static void Afar(ParticleSystem point, Renderer glow, Vector3 eye, Vector3 flame, Sky sky, float burns = 1f)
-    {
-        float away = (flame - eye).magnitude, bright = away < LampLight.PointFrom ? 1f : LampLight.Point(away, sky.ShapeThrough(away)) * LightsOverSea.Seen(eye, flame);
-        glow.enabled = bright > 0f;
-        point.transform.localScale = Vector3.one * (LampLight.PointSize(away, RaftLamp.GlowWide) / RaftLamp.GlowWide);
-        Tint(glow, bright * burns);
     }
 
     public static ParticleSystem Made(Transform root, string name, Material paint, int most)
