@@ -1,0 +1,30 @@
+# The evening sea as one climbs, 9 to 500 m, away from the sun, toward it and after it is down (brief 678): node tools/sea-bench/line.mjs <folder> --views climb-views.txt
+# name  set  hour  eye  yaw  weather  month  (- is none said: the seed's own)
+sunset-009m-away         sunset  17.9    9     sun+180   -  -
+sunset-015m-away         sunset  17.9    14.9  sun+180   -  -
+sunset-030m-away         sunset  17.9    30    sun+180   -  -
+sunset-060m-away         sunset  17.9    60    sun+180   -  -
+sunset-120m-away         sunset  17.9    120   sun+180   -  -
+sunset-250m-away         sunset  17.9    250   sun+180   -  -
+sunset-500m-away         sunset  17.9    500   sun+180   -  -
+dusk-009m-toward         dusk    18.207  9     sun       -  -
+dusk-015m-toward         dusk    18.207  14.9  sun       -  -
+dusk-030m-toward         dusk    18.207  30    sun       -  -
+dusk-060m-toward         dusk    18.207  60    sun       -  -
+dusk-120m-toward         dusk    18.207  120   sun       -  -
+dusk-250m-toward         dusk    18.207  250   sun       -  -
+dusk-500m-toward         dusk    18.207  500   sun       -  -
+dusk-009m-away           dusk    18.207  9     sun+180   -  -
+dusk-015m-away           dusk    18.207  14.9  sun+180   -  -
+dusk-030m-away           dusk    18.207  30    sun+180   -  -
+dusk-060m-away           dusk    18.207  60    sun+180   -  -
+dusk-120m-away           dusk    18.207  120   sun+180   -  -
+dusk-250m-away           dusk    18.207  250   sun+180   -  -
+dusk-500m-away           dusk    18.207  500   sun+180   -  -
+sunset-009m-toward       sunset  17.9    9     sun       -  -
+sunset-015m-toward       sunset  17.9    14.9  sun       -  -
+sunset-030m-toward       sunset  17.9    30    sun       -  -
+sunset-060m-toward       sunset  17.9    60    sun       -  -
+sunset-120m-toward       sunset  17.9    120   sun       -  -
+sunset-250m-toward       sunset  17.9    250   sun       -  -
+sunset-500m-toward       sunset  17.9    500   sun       -  -
