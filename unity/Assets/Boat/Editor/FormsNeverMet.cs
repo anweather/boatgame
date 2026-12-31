@@ -13,6 +13,10 @@ public static class FormsNeverMet
 
     static readonly string[] OtherThanPaved = { "_ROCK_COLUMNS", "_ROCK_LAYERS", "_ROCK_GORGE", "_ROCK_GORGE_LAYERS", "_ROCK_PEAK", "_ROCK_STEM", "_ROCK_POOLS", "_ROCK_FLOWS", "_ROCK_CALM", "_ROCK_FEET", "_ROCK_FEET_LAYERS", "_ROCK_MASSES", "_ROCK_GMASSES", Fades };
 
+    public const string Grit = "_HEAP_GRIT";
+
+    static readonly string[] WithoutHeaps = { "_ROCK_COLUMNS", "_ROCK_FEET", "_ROCK_FEET_LAYERS", "_ROCK_GORGE", "_ROCK_GORGE_LAYERS", "_ROCK_GMASSES", "_ROCK_PEAK", "_ROCK_STEM", "_ROCK_POOLS", Paved };
+
     static readonly string[] OfTheWholeSky = { "SKY_HIGH_CLOUDS", "SKY_CLEAR_EVENING", "SKY_NO_STRIPES" }, WholeSkies = { "SKY_ALL", "SKY_MIXED" };
 
     static readonly string[] NearTheEye = { "LAND_UNDERFOOT", "LAND_LEFT" };
@@ -37,6 +41,7 @@ public static class FormsNeverMet
         new() { name = "many in one draw with no sky in them", why = "one look has the sky taken out of it, the water below a ship's deck, and it is never drawn many at once", never = f => f.Contains(NoSky) && f.Contains(ManyInOneDraw), off = new[] { ManyInOneDraw } },
         new() { name = "a paved floor in rock of another kind", why = "one material asks for a paved floor in rock, the city in the cave's, whose rock is of no other kind and never drawn half seen", never = f => f.Contains(Paved) && f.Any(OtherThanPaved.Contains), off = OtherThanPaved },
         new() { name = "a mountain's cloud in front of one the sky passes behind", why = "the sky is laid round the coast of a mountain only while no cloud goes round it (CloudFeature: over.coast asks that it is not round)", never = f => f.Contains(Coast) && f.Contains(Mountain), off = new[] { Coast } },
+        new() { name = "a heap's grit in rock that has no such heap", why = "only an island's own broken cliffs have heaps of blocks; the shader reads the word in no other kind of rock", never = f => f.Contains(Grit) && f.Any(WithoutHeaps.Contains), off = new[] { Grit } },
         new() { name = "a new high cloud, evening or march in a sky without its looks", why = "all are drawn only in the sky with every look, or in the mix of them (HighClouds.Drawn, ClearEvening.Drawn, NoStripes.Drawn)", never = f => f.Any(OfTheWholeSky.Contains) && !f.Any(WholeSkies.Contains), off = OfTheWholeSky },
         new() { name = "a broken cliff many in one draw while it fades", why = "only its loose stones are drawn many at once, and they never fade: a chunk that does is a mesh of its own (BrokenCliffsStep.Fades, StandInFades)", shader = Cliff, never = f => f.Contains(ManyInOneDraw) && f.Contains(Fades), off = new[] { ManyInOneDraw } },
         new() { name = "a broken cliff many in one draw in rock with no loose stones", why = "the Evening Door's cliffs alone have loose stones, and theirs is the rock in columns (DoorCliffs.Stones, BrokenCliffsStep.Painted)", shader = Cliff, where = DoorsRock, never = f => f.Contains(ManyInOneDraw) && !f.Contains(DoorsRock), off = new[] { ManyInOneDraw } },
