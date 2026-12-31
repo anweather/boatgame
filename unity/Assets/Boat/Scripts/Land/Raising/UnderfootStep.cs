@@ -38,9 +38,9 @@ public sealed partial class UnderfootStep : RaisingStep
     const string Word = "LAND_UNDERFOOT", WordLeft = "LAND_LEFT";
     static readonly Dictionary<Material, Material> nears = new(), nearsLeft = new();
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     public static Material Grass(RaisedIsland island, Material grass) => grass != null && island.Of<Made>().streams ? StreamsShown.On(grass) : grass;
 
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void Begins()
     {
         nears.Clear();
