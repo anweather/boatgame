@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// What stands in the castle town's rooms, in the game (#1824): hung once one comes to where a room may be looked into, a skin or two a frame, shown only from there and let go when one has been away a while; the panes' light and the colours they throw only by day, the candles' flames only after it. With -dark-places each room gives its own light too, as it was laid beforehand (CastleLightKept), its candles out by day.
+// What stands in the castle town's rooms, in the game (#1824): cut on a worker once one comes to where a room may be looked into and hung a skin or two a frame, shown only from there and let go when one has been away a while; the panes' light and the colours they throw only by day, the candles' flames only after it. With -dark-places each room gives its own light too, as it was laid beforehand (CastleLightKept), its candles out by day.
 public sealed class CastleRoomsShown
 {
     public const float KeptSeconds = 60f, HungMsAFrame = 1.5f;
@@ -13,6 +13,7 @@ public sealed class CastleRoomsShown
         public Transform on;
         public readonly Transform[] parts = new Transform[3];
         public int hung;
+        public System.Threading.Tasks.Task<List<CastlePieces.Skin>[]> cutting;
         public System.Threading.Tasks.Task<CastlePieces.Skin> joining;
         public bool laid;
         public float seenAt;
@@ -21,11 +22,12 @@ public sealed class CastleRoomsShown
 
     readonly Transform root;
     readonly CastleDrawn drawn;
+    readonly CastlePieces pieces;
     readonly List<One> all = new();
 
     public CastleRoomsShown(Transform root, CastlePieces pieces, IReadOnlyList<CastleRoom> rooms, CastleLightKept light)
     {
-        this.root = root;
+        (this.root, this.pieces) = (root, pieces);
         drawn = new CastleDrawn(pieces.roomLooks);
         foreach (var cut in pieces.within)
         {
@@ -45,6 +47,7 @@ public sealed class CastleRoomsShown
             one.dark?.Burns(CastleRoomLight.FromDusk, byDay ? 0f : 1f);
             if (seen) one.seenAt = GameClock.Time;
             if (seen && (GameClock.RealSeconds - from) * 1000.0 < HungMsAFrame) Hang(one, from);
+            if (one.on == null && !seen && GameClock.Time - one.seenAt > KeptSeconds) one.cutting = null;
             if (one.on == null) continue;
             if (one.on.gameObject.activeSelf != seen) one.on.gameObject.SetActive(seen);
             if (one.parts[1].gameObject.activeSelf != byDay) one.parts[1].gameObject.SetActive(byDay);
@@ -55,6 +58,15 @@ public sealed class CastleRoomsShown
 
     void Hang(One one, double from)
     {
+        if (one.laid) return;
+        one.cutting ??= LowWork.First(() => pieces.CutRoom(one.cut));
+        if (!one.cutting.IsCompleted) return;
+        if (one.cutting.IsFaulted)
+        {
+            one.laid = true;
+            Debug.LogException(one.cutting.Exception);
+            return;
+        }
         if (one.on == null)
         {
             one.on = new GameObject(one.room.name).transform;
@@ -66,9 +78,9 @@ public sealed class CastleRoomsShown
             }
         }
         int at = 0, part = 0;
-        foreach (var square in one.cut.All)
+        foreach (var skins in one.cutting.Result)
         {
-            foreach (var skin in square.skins[CastlePieces.Near])
+            foreach (var skin in skins)
             {
                 if (at++ < one.hung) continue;
                 drawn.Hung(one.parts[part], skin, false);
@@ -77,7 +89,8 @@ public sealed class CastleRoomsShown
             }
             part++;
         }
-        if (!one.laid) LaidFirst(one);
+        LaidFirst(one);
+        if (one.laid) one.cutting = null;
     }
 
     void LaidFirst(One one)
@@ -89,7 +102,7 @@ public sealed class CastleRoomsShown
         }
         if (one.joining == null)
         {
-            var hiding = one.cut.always.skins[CastlePieces.Near].FindAll(drawn.Hides);
+            var hiding = one.cutting.Result[CastlePieces.Always].FindAll(drawn.Hides);
             one.joining = LowWork.First(() => CastlePieces.Together(hiding));
         }
         if (!one.joining.IsCompleted) return;
@@ -103,7 +116,7 @@ public sealed class CastleRoomsShown
     {
         foreach (var filter in one.on.GetComponentsInChildren<MeshFilter>(true)) drawn.Drop(filter.sharedMesh);
         Object.Destroy(one.on.gameObject);
-        (one.on, one.hung, one.laid, one.joining) = (null, 0, false, null);
+        (one.on, one.hung, one.laid, one.cutting, one.joining) = (null, 0, false, null, null);
     }
 
     public void Drop()
