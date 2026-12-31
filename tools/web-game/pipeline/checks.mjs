@@ -19,7 +19,7 @@ const base = baseOf(said('--base')), all = {
   'the walk': ['--test', 'tools/walk-page/*.test.mjs'],
   'the crossing': ['--test', 'tools/walk-sail/*.test.mjs'],
   'the site and the phone': ['--test', 'tools/web-game/site/*.test.mjs', 'tools/web-game/phone/*.test.mjs', 'tools/web-game/pipeline/*.test.mjs'],
-  'the room': ['--test', 'tools/web-game/server/*.test.mjs', 'tools/web-game/room/*.test.mjs'],
+  'the room': ['--test', 'tools/web-game/server/*.test.mjs', 'tools/web-game/room/*.test.mjs', 'tools/web-game/minds/*.test.mjs'],
   'the crossing over the real room': ['--import', './tools/web-game/room/over.mjs', 'tools/walk-sail/pair.test.mjs'],
   ...(process.argv.includes('--no-lint') ? {} : { lint: ['tools/work/lint.mjs', ...(base ? ['--base', base] : [])] }),
 };
