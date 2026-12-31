@@ -90,6 +90,8 @@ WHAT IS NEW SINCE THE THIRD PLAY BUILD
   - Far fewer places where you get in between rocks and cannot get out.
   - The Valley Island's rock is broken blocks and ledges. The dark columns of
     the third build are gone, and so are the fallen blocks in green heaps.
+  - The great cities' streets have far fewer steps and bumps, and people there
+    walk by the stairs.
   - Falling water breaks into lumps, threads and drops.
 
 NEW IN THE THIRD, IF YOU HAVE NOT PLAYED THAT ONE

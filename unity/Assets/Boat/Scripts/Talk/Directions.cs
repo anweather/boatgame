@@ -75,16 +75,21 @@ public sealed class StreetGraph
     readonly List<List<(int to, float cost)>> edges = new();
     readonly TalkSettings s;
     readonly float meet, endMeet;
+    readonly List<float> heights = new();
+    readonly List<(Vector2 at, float y)> floors;
+    public const float StepsAcross = 0.9f, ALedgeApart = 6f, FloorWithin = 7f;
 
     public StreetGraph(TalkTown town, TalkSettings settings)
     {
         s = settings;
+        floors = town.floors;
         meet = town.waysMeetWithin > 0f ? town.waysMeetWithin : s.joinMetres;
         endMeet = town.waysMeetWithin > 0f ? town.waysMeetWithin : s.endJoinMetres;
         var ends = new List<int>();
         foreach (var st in town.streets)
         {
             int first = nodes.Count;
+            float High(int k, float t) => st.heights.Count == st.points.Count ? k + 1 < st.points.Count ? Mathf.Lerp(st.heights[k], st.heights[k + 1], t) : st.heights[k] : float.NaN;
             for (int k = 0; k < st.points.Count; k++)
             {
                 if (k > 0)
@@ -92,9 +97,9 @@ public sealed class StreetGraph
                     var a = st.points[k - 1];
                     var b = st.points[k];
                     int steps = Mathf.Max(1, Mathf.CeilToInt((b - a).magnitude / s.nodeEvery));
-                    for (int j = 1; j < steps; j++) Add(Vector2.Lerp(a, b, j / (float)steps), st);
+                    for (int j = 1; j < steps; j++) Add(Vector2.Lerp(a, b, j / (float)steps), st, High(k - 1, j / (float)steps));
                 }
-                Add(st.points[k], st);
+                Add(st.points[k], st, High(k, 0f));
             }
             for (int k = first + 1; k < nodes.Count; k++) Link(k - 1, k, CostOf(st));
             if (nodes.Count > first)
@@ -119,7 +124,7 @@ public sealed class StreetGraph
                 {
                     if (!cells.TryGetValue((ci + di, cj + dj), out var l)) continue;
                     foreach (int m in l)
-                        if (m > k && streetOf[m] != streetOf[k] && (nodes[m] - nodes[k]).magnitude <= meet) Link(k, m, Mathf.Max(CostOf(streetOf[k]), CostOf(streetOf[m])));
+                        if (m > k && streetOf[m] != streetOf[k] && (nodes[m] - nodes[k]).magnitude <= meet && Up(k, m) <= StepsAcross) Link(k, m, Mathf.Max(CostOf(streetOf[k]), CostOf(streetOf[m])));
                 }
         }
         foreach (int e in ends)
@@ -132,7 +137,7 @@ public sealed class StreetGraph
             float d = endMeet;
             for (int m = 0; m < nodes.Count; m++)
             {
-                if (streetOf[m] == streetOf[e]) continue;
+                if (streetOf[m] == streetOf[e] || Up(e, m) > StepsAcross) continue;
                 float f = (nodes[m] - nodes[e]).magnitude;
                 if (f < d)
                 {
@@ -186,7 +191,7 @@ public sealed class StreetGraph
         {
             var part = Parts(out int main);
             int bestA = -1, bestB = -1;
-            float d = s.apartJoinMetres;
+            float d = s.apartJoinMetres * (floors.Count > 0 ? ALedgeApart : 1f);
             bool any = false;
             for (int a = 0; a < nodes.Count; a++)
             {
@@ -196,6 +201,7 @@ public sealed class StreetGraph
                 {
                     if (part[b] != main) continue;
                     float e = (nodes[a] - nodes[b]).magnitude;
+                    if (e < s.apartJoinMetres && Up(a, b) is var up && up > StepsAcross) e += up * ALedgeApart;
                     if (e < d)
                     {
                         d = e;
@@ -220,8 +226,19 @@ public sealed class StreetGraph
 
     float CostOf(TalkStreet st) => st.rank <= 0 ? 1f : st.rank == 1 ? s.minorCost : s.laneCost;
 
-    void Add(Vector2 p, TalkStreet st)
+    float Up(int a, int b) => float.IsNaN(heights[a]) || float.IsNaN(heights[b]) ? 0f : Mathf.Abs(heights[a] - heights[b]);
+
+    float FloorAt(Vector2 p)
     {
+        float y = float.NaN, least = FloorWithin * FloorWithin;
+        foreach (var f in floors)
+            if ((f.at - p).sqrMagnitude is var off && off < least) (least, y) = (off, f.y);
+        return y;
+    }
+
+    void Add(Vector2 p, TalkStreet st, float y)
+    {
+        heights.Add(y);
         nodes.Add(p);
         streetOf.Add(st);
         edges.Add(new List<(int, float)>());
@@ -237,10 +254,11 @@ public sealed class StreetGraph
     public int Nearest(Vector2 p)
     {
         int best = -1;
-        float d = float.PositiveInfinity;
+        float d = float.PositiveInfinity, floor = FloorAt(p);
         for (int k = 0; k < nodes.Count; k++)
         {
             float e = (nodes[k] - p).sqrMagnitude;
+            if (!float.IsNaN(floor) && !float.IsNaN(heights[k]) && Mathf.Abs(heights[k] - floor) is var up && up > StepsAcross) e = Mathf.Pow(Mathf.Sqrt(e) + up * ALedgeApart, 2f);
             if (e < d)
             {
                 d = e;

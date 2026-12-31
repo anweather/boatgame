@@ -11,7 +11,7 @@
  "wrong": [
   "Nobody has seen the joined build: no Unity was here, no frame was timed, no two machines tried it",
   "The stops of up to three seconds stay until the PC has recorded its shaders from this branch, about three hours",
-  "Rock still holds a player in some places: 14 spots in the castle town's sea cliff, the largest 39 m2, and 12 small ones at home, 15 m2 together",
+  "Rock still holds a player in some places: 14 spots in the castle town's sea cliff, the largest 39 m2, and 8 at home, one of them a pit of 21 m2 on the hill",
   "Behind the Valley Island's falls the river's gravel stands upright where rock should be, and a grey patch of mist hangs before one stone",
   "The ground close by is the dearest thing at home now, about 3,270 sums for each dot of the picture; whether home reaches 120 is open",
   "The bell moves a raft to the berth in one moment, and a friend beside it sees it vanish"
@@ -20,7 +20,7 @@
   "The PC: lay the scene, node tools/measure/play/forms-tour.mjs from this branch, commit the lists, build with --mountain, folder/ beside Boat.exe, the three cities' files made anew, then the README's ten minutes",
   "The PC times each speed piece by itself: node tools/measure/land/speed-pieces.mjs, the whole line is in the README",
   "The user and a friend play it and answer the six questions in read me.txt",
-  "The ground close by at home; rock behind the valley's falls; 606, 615, 619, 621 and 623 as they are judged"
+  "The ground close by at home; rock behind the valley's falls; 615, 619, 621, 623, 627 and 628 as they are judged"
  ],
  "ask": null
 }

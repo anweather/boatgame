@@ -20,6 +20,8 @@ const Handed = `
 #define float2x2 mat2
 #define mul(v, m) ((m) * (v))
 #define _WorldSpaceCameraPos eye
+#define ddx dFdx
+#define ddy dFdy
 #define SampleSH(n) skyLight(normalize(n))
 #define TransformWorldToShadowCoord(p) vec4(p, 1.0)
 #define AiredByAt(c, w) hazed(c, w)
@@ -60,13 +62,14 @@ out vec3 p; out vec4 run_; out vec4 more_; out vec4 way_; out float near_;
 #define mul(v, m) ((m) * (v))
 ${constants}
 ${functionOf(own, 'TornNear')}
+${functionOf(own, 'TornBulges') && `${functionOf(own, 'TornCell')}\n${functionOf(own, 'TornStrand')}\n${functionOf(own, 'TornBulges')}`}
 ${functionOf(own, 'TornPuff')}
 void main() {
   p = at; run_ = run; more_ = more; way_ = way; near_ = 1.0;
-  ${torn ? 'float age = 0.0; if (run.w > 1.5) { p = TornPuff(p, run, way, age); more_.w = age; } near_ = TornNear(p); if (run.w < 1.5) run_.x *= might; if (peaty) run_.w = run.w < 1.5 ? peat : 2.0 + peat;' : ''}
+  ${torn ? `float age = 0.0; ${functionOf(own, 'TornBulges') && 'if (run.w < 1.5) p += vec3(way.x, 0.0, way.y) * TornBulges(run, more, way); else '}if (run.w > 1.5 && run.w < 3.5) { p = TornPuff(p, run, way, age); more_.w = age; } near_ = TornNear(p); if (run.w < 1.5) run_.x *= might; if (peaty) run_.w = run.w < 1.5 ? peat : run.w < 3.5 ? 2.0 + peat : 4.0 + peat;` : ''}
   gl_Position = seen * vec4(p, 1.0);
 }`,
-    frag: `${Light_}${Handed}${picture}${torn ? own.replace(functionOf(own, 'TornPuff'), '') : own}
+    frag: `${Light_}${Handed}${picture}${torn ? own.replace(functionOf(own, 'TornPuff'), '').replace(functionOf(own, 'TornBulges'), '') : own}
 in vec3 p; in vec4 run_; in vec4 more_; in vec4 way_; in float near_; out vec4 colour;
 void main() {
   Varyings i; i.positionCS = gl_FragCoord; i.run = run_; i.more = more_; i.world = p; i.place = vec4(p.xz, way_.xy); i.froth = way_.zw;
@@ -75,6 +78,14 @@ void main() {
 }`,
   };
 };
+
+const poolLooks = (own) => ({
+  vert: `layout(location=0) in vec3 at; layout(location=1) in vec4 run; layout(location=2) in vec4 more; layout(location=3) in vec4 way; layout(location=4) in vec4 pool; uniform mat4 seen; uniform float clock; out vec3 p; out vec4 run_; out vec4 more_; out vec4 way_; out vec4 pool_;
+void main() { p = at; p.y += more.w * more.w * 0.05 * sin(clock * 5.0 + at.x * 3.0) * sin(clock * 3.7 + at.z * 2.6); run_ = run; more_ = more; way_ = way; pool_ = pool; gl_Position = seen * vec4(p, 1.0); }`,
+  frag: `${Light_}${Handed}uniform sampler2D _TornPicture;\n${own.replaceAll('i.world.y', '(i.world.y + 5.0)')}
+in vec3 p; in vec4 run_; in vec4 more_; in vec4 way_; in vec4 pool_; uniform float peat; out vec4 colour;
+void main() { Varyings i; i.positionCS = gl_FragCoord; i.run = run_; i.more = more_; i.world = p; i.place = vec4(p.xz, way_.xy); i.froth = way_.zw; i.pool = pool_;${own.includes('TornPeatStep') ? ' i.pool.w += TornPeatStep * floor(peat * 10.0 + 0.5);' : ''} colour = Frag(i); }`,
+});
 
 const looks = {
   sky: {

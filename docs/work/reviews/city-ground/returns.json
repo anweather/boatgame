@@ -1,0 +1,10 @@
+{
+ "brief": 606,
+ "branch": "bugfix/city-ground",
+ "ready": true,
+ "page": null,
+ "look": ["02-road-walled-off-after.jpg", "07-pier-after.jpg", "11-worse-gallery-blocked-after.jpg"],
+ "wrong": ["bird cliff cities: 57 steps left, the worst 9 m at Ledge Gallery in world 4, and Fowler Gallery in world 1 is newly crossed by a stair", "black cone, world 4: a stair newly ends 2 to 3 m over Gannet Terrace", "the giant's landing is too crowded for its test; it came red with bugfix/yards-and-banks", "people walk straight over the levels of the cone's market"],
+ "next": ["see it in Unity: the caps' landing, the great stair, one cliff city on foot", "room for the stairs beside the galleries when the cliff city is laid", "the cone's market walked by its stairs"],
+ "ask": null
+}

@@ -30,6 +30,7 @@ Shader "Boat/River Things"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_fragment _ LOW_HAZE
+            #pragma multi_compile_local_fragment _ _RIVER_SPRAYED
 
             struct Varyings { float4 positionCS : SV_POSITION; float3 normal : NORMAL; float4 tint : TEXCOORD0; float4 more : TEXCOORD1; float3 world : TEXCOORD2; float3 place : TEXCOORD3; };
 
@@ -264,6 +265,11 @@ Shader "Boat/River Things"
                     n = Roughened(n, p * 23.0, 0.3 * middling * dry);
                     [branch] if (i.tint.w > 0.35 && i.tint.w < 0.5) n = Roughened(normalize(n + bump), p * 6.5, 0.6 * saturate(1.6 - footprint * 7.0));
                     gloss = (i.tint.w > 0.35 ? 0.2 : 0.5) * wet * smoothstep(-0.02, 0.01, over);
+                    #ifdef _RIVER_SPRAYED
+                    float soak = smoothstep(0.1, 0.6, saturate(-i.more.w) + 0.35 * (broad - 0.5) + 0.2 * (grit - 0.5)) * step(0.1, i.tint.w);
+                    c *= lerp(1.0, 0.42, soak * (1.0 - 0.8 * wet));
+                    gloss = max(gloss, 0.7 * soak);
+                    #endif
                 }
                 else
                 {

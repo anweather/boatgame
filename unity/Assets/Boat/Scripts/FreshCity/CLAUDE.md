@@ -14,6 +14,7 @@ anything that lays today's plan.
 | 4 main ways | `MainWays` | the easiest ways between them, bridges |
 | 5 the ground levelled | `Levelled`, `FreshTerraces` | courts, terraces for rows of houses, a level strip beside each way as far as it is worth it, the walls |
 | 6 side streets | `SideStreets` | loose ends led on, lanes between rows, one piece, a reason at every corner and end |
+| 6b where ways meet | `MeetingHeights`, `StairLandings`, `Aslant` | two ways that lie over each other at one height, the greater keeping its own (a town is handed its city's ways and ground, `TownSite.AsLeft`); a landing where a street comes to a climbing way; in a face of rock no lane that lies half inside the way it joins. Walk it: `E1794 walk <world>` |
 | 7 plots | `FreshPlots` | the works on the best front, greens, homes round the squares and along the streets at their height, no more in a district than `FreshTerraces.Homes`; then `FreshBanks`: walls too low to matter taken out, steps without a wall spread into banks |
 | 8 life | `FreshLife` | the whole told as a `CityPlan` for the paving, squares, houses and people; lamps, wells, goods; `Give` lays it on an `IslandShape` |
 | the recipe | `CityRecipe`, `RecipeRead`, `RecipeText`, `CityRecipes` | every value with its default, what it is (`Held`) and its bounds; a mistake told with its line |

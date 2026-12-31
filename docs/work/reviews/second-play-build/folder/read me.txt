@@ -38,16 +38,14 @@ it, so nothing here touches the saved game you already have.
   6 The city in the cave
   7 The city under the sea
   8 The rocks at sea          Aboard the ship at home, late in the afternoon. The
-                              newest thing here: nobody has seen it in the game.
+                              newest thing here.
 
 2 to 8 begin afresh each time. 5, 6 and 7 are there only if their city's files
 were laid beside the game.
 
-HOW LONG IT TAKES: the first build took about a minute from the click until you
-saw the world, and a minute and a half the very first time. The window is plain
-grey for up to 45 seconds first; that is as it should be. The city above the
-clouds stays black, with its name on it, for about two minutes. We hope this one
-is a little faster. Its very first start makes all the rock anew.
+HOW LONG IT TAKES: about a minute from the click until you see the world. The
+window is plain grey first; that is as it should be. The city above the clouds
+stays black, with its name on it, for well over a minute and a half.
 
 From inside any of them: Esc, Debug, and then "Sail to the castle town", "Sail
 to the castle island", "Sail to the Valley Island" or "Sail to the nearest worn
@@ -125,19 +123,23 @@ STILL WORTH TRYING FROM THE FIRST ONE
 
 WHAT IS NOT RIGHT YET
 
-  - The first build was started and looked at. What is new in this one was
-    looked at piece by piece, most of it only in pictures. Expect something odd
-    in the first minutes, and tell us what you were doing.
-  - Pictures a second in the first build, on the PC here at 2560x1440, where 120
-    is what we want: home in the middle of the village 55, the castle town's
-    market 78, its great hall 66, most other places over 110. This one may be
-    slower in the Valley Island's meadow, in a jungle with high cliffs, and in a
-    market with many people. Home's village is slow because of its grass, which
-    is being worked on.
-  - In the first minute or two the picture can stop for up to three seconds,
-    most of all in 4 and 6.
-  - In start 8 the spray at a rock may look like flat cards from close by, and
-    you can still go four or five minutes at sea without seeing anything.
+  - All eight were started and walked through by a script on the PC here, and two
+    copies were joined on it. Nobody has played it by hand yet: talking to
+    people from close by, and the raft after you quit and load, were not tried.
+  - Pictures a second in this build, on that PC at 2560x1440, where 120 is what
+    we want: home in the middle of the village 82 to 94, the castle town's
+    market 65, its great hall 79, its bay 79, the castle island's gate in the
+    sea 98. The Valley Island: river mouth 84 to 92, lake 90 to 97, fall 95 to
+    104, meadow 120. Most other places are over 120. Home's village is slow
+    because of its grass, which is being worked on.
+  - Now and then the picture hangs for a tenth of a second or two, and in the
+    first minute or two for up to three seconds, most of all in 4.
+  - On the Valley Island the river's water ends in a sawtooth where it meets the
+    sea, and its waterfall looks like a flat, noisy sheet.
+  - The Valley Island's high walls still show upright ribs.
+  - The castle island is very quiet: surf and wind, hardly a voice.
+  - In start 8 you can still go four or five minutes at sea without seeing
+    anything.
     In the other starts the open sea is as empty as it was.
   - On the first evening the night may be too short for you to finish. Nothing
     is lost if it is.

@@ -1,0 +1,31 @@
+{
+ "brief": 631,
+ "branch": "look/falling-water-third",
+ "ready": true,
+ "page": {
+  "name": "falling-water",
+  "slug": "45d3e1f0-9d96-4772-a74a-d7b86a036450",
+  "url": "https://claude.ai/artifact/9d7VEJCvuiE5p2g1zFanSj",
+  "version": "1798679249-945f",
+  "make": "node tools/falling-water/make.mjs",
+  "says": "Watch three falls and the pools they land in move beside a photograph, and switch between twenty rounds."
+ },
+ "look": [
+  "1-beside-the-photograph.jpg",
+  "2-small-falls-and-near.jpg",
+  "3-in-the-games-own-valley.jpg"
+ ],
+ "wrong": [
+  "No frame rate, never opened in Unity; a wide fall reads its picture 15% more often than round 16 at 5 m and 31% more at 10 m, where less was asked (its sums are fewer).",
+  "The dense stream of the wide fall is still too wide and flat, with little light and shade.",
+  "The lip is a thin pleated edge with a small zigzag at one end, not a thick white roll.",
+  "Soft smears beside sharp specks, some hard black edges, a smooth mist, a nearly calm pool under the wide fall.",
+  "No fall on the valley isle is wide or high enough to show the new water."
+ ],
+ "next": [
+  "On the PC with -river-to-follow -worn-valley -torn-falls: the frame rate 5 m from the falls at 112:158 and 0:-1018.",
+  "A place in the game with a wide or high fall.",
+  "A thicker roll at the lip, and lumps with shade in the dense stream."
+ ],
+ "ask": null
+}

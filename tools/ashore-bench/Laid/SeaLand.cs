@@ -42,20 +42,24 @@ public static class SeaLand
         foreach (var (k, high) in GravelFine.OverTheSea(made, bed, cells, side / cells, half - 0.5f * side / cells)) ShoreField.EndsAt(shore, k, high);
         for (int e = 0; e < eyes.Count; e++)
         {
-            string own = Path.Combine(folder, e.ToString());
-            Directory.CreateDirectory(own);
-            Raw(Path.Combine(own, "land-vertices.bin"), vertices);
-            Raw(Path.Combine(own, "land-triangles.bin"), triangles.ToArray());
-            Halved(Path.Combine(own, "soft.f32"), soft, cells);
-            Halved(Path.Combine(own, "cover.f32"), cover, cells);
-            Raw(Path.Combine(own, "bed.f32"), Laid(shore));
-            Raw(Path.Combine(own, "ways.f32"), Laid(ways));
             var (eye, at) = eyes[e];
             var to = at - eye;
             string N(float v) => v.ToString("R", CultureInfo.InvariantCulture);
-            string flat = "[0.3, 0.28, 0.25, 1]";
-            File.WriteAllText(Path.Combine(own, "land.json"), $"{{ \"triangles\": {triangles.Count}, \"cells\": {cells}, \"mips\": {Mips}, \"bed\": {cells}, \"corner\": [{N(Middle - half)}, {N(Middle - half)}], \"side\": {N(side)}, \"x\": {N(Middle + eye.x)}, \"z\": {N(Middle + eye.z)}, \"eye\": {N(eye.y)}, \"yaw\": {N(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg)}, \"pitch\": {N(Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg)}, \"stone\": {flat}, \"stoneDark\": {flat}, \"top\": 200 }}");
+            Files(Path.Combine(folder, e.ToString()), vertices, triangles, soft, cover, shore, ways, cells, $"\"corner\": [{N(Middle - half)}, {N(Middle - half)}], \"side\": {N(side)}, \"x\": {N(Middle + eye.x)}, \"z\": {N(Middle + eye.z)}, \"eye\": {N(eye.y)}, \"yaw\": {N(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg)}, \"pitch\": {N(Mathf.Atan2(to.y, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg)}");
         }
+    }
+
+    public static void Files(string own, float[] vertices, List<int> triangles, float[] soft, float[] cover, Unity.Mathematics.float4[] shore, Unity.Mathematics.float4[] ways, int cells, string where)
+    {
+        const string flat = "[0.3, 0.28, 0.25, 1]";
+        Directory.CreateDirectory(own);
+        Raw(Path.Combine(own, "land-vertices.bin"), vertices);
+        Raw(Path.Combine(own, "land-triangles.bin"), triangles.ToArray());
+        Halved(Path.Combine(own, "soft.f32"), soft, cells);
+        Halved(Path.Combine(own, "cover.f32"), cover, cells);
+        Raw(Path.Combine(own, "bed.f32"), Laid(shore));
+        Raw(Path.Combine(own, "ways.f32"), Laid(ways));
+        File.WriteAllText(Path.Combine(own, "land.json"), $"{{ \"triangles\": {triangles.Count}, \"cells\": {cells}, \"mips\": {Mips}, \"bed\": {cells}, {where}, \"stone\": {flat}, \"stoneDark\": {flat}, \"top\": 200 }}");
     }
 
     public static float[] Told(RaisedIsland island, IMadeGround made)

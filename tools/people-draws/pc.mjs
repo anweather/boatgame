@@ -31,7 +31,7 @@ async function main(args) {
       const into = path.join(folder, `${name}-${which}`), said = path.join(into, 'said.txt');
       mkdirSync(into, { recursive: true });
       rmSync(said, { force: true });
-      await runGame([...playing(oldGame, [...places[name].flags, '-city-clothes', '-people-try', `${into}@${places[name].at}`], []), '-screen-width', width, '-screen-height', height, '-logFile', path.join(into, 'game.log')], { timeoutSeconds: 420, game });
+      await runGame(playing(oldGame, [...places[name].flags, '-city-clothes', '-people-try', `${into}@${places[name].at}`, '-screen-width', width, '-screen-height', height, '-logFile', path.join(into, 'game.log')], []), { timeoutSeconds: 420, game });
       const text = existsSync(said) ? readFileSync(said, 'utf8') : 'nothing said';
       rows.push([name, which, readSaid(text)]);
       if (!/middle/.test(text)) console.log(`${name}, ${which}: ${text.trim()} (${path.join(into, 'game.log')})`);

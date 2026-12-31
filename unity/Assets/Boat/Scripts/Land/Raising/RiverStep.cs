@@ -51,6 +51,8 @@ public sealed partial class RiverRaisingStep
         falls = Resources.Load<Material>("River fall");
         if (IslandWorld.Current.TornFalls && falls != null)
         {
+            water = new Material(water) { hideFlags = HideFlags.DontSave };
+            water.EnableKeyword("_RIVER_POOL");
             falls = new Material(falls) { hideFlags = HideFlags.DontSave };
             falls.DisableKeyword("_RIVER_FALL");
             falls.EnableKeyword("_RIVER_TORN");
@@ -59,6 +61,9 @@ public sealed partial class RiverRaisingStep
             if (AtOnce) Torn();
         }
         things = Resources.Load<Material>("River things");
+        if (!IslandWorld.Current.TornFalls || things == null) return;
+        things = new Material(things) { hideFlags = HideFlags.DontSave };
+        things.EnableKeyword("_RIVER_SPRAYED");
     }
 
     void Torn()
@@ -79,6 +84,7 @@ public sealed partial class RiverRaisingStep
         mesh.SetUVs(0, p.run);
         mesh.SetUVs(1, p.more);
         mesh.SetUVs(2, p.way);
+        if (p.pool.Count > 0) mesh.SetUVs(3, p.pool);
         mesh.SetTriangles(p.tris, 0);
         return mesh;
     }

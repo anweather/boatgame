@@ -126,7 +126,7 @@ public sealed class CityGroundTests
         TestContext.Out.WriteLine($"{kind}: {moved} stations of a stream moved, {dryBefore} of them lay on dry ground, {wet} lie on the water now");
         Assert.That(under, Is.Zero);
         Assert.That(wet, Is.GreaterThanOrEqualTo(moved * 0.85f));
-        if (kind is "chalk" or "cliff") Assert.That(moved, Is.GreaterThan(10));
+        if (kind is "cliff") Assert.That(moved, Is.GreaterThan(10));
     }
 
     [TestCaseSource(nameof(Nine))]

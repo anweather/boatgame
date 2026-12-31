@@ -14,9 +14,11 @@ float FoamLowSun(float sunY)
 
 half3 FoamLitLow(half3 lit, half3 skyUp, half3 sun, float faces, float sunY)
 {
+    float low = FoamLowSun(sunY);
+    [branch] if (low <= 0.0) return lit;
     half3 gold = lerp(sun, dot(sun, FoamLum) * FoamGold, FoamGilded);
     half3 shade = lerp(skyUp, dot(skyUp, FoamLum) * FoamShade, 0.6) * FoamSkyMore;
-    return lerp(lit, shade + gold * lerp(FoamSunLeast, FoamSunMost, smoothstep(FoamFacesFrom, FoamFacesWhole, faces)), FoamLowSun(sunY));
+    return lerp(lit, shade + gold * lerp(FoamSunLeast, FoamSunMost, smoothstep(FoamFacesFrom, FoamFacesWhole, faces)), low);
 }
 
 #endif

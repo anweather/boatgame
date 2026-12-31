@@ -430,6 +430,7 @@ public static class SeaInputs
         const int n = SeaTextures.Side;
         Mipped("_SeaLace", SeaTextures.LacePixels(seed), n);
         Mipped("_SeaDetail", SeaTextures.DetailPixels(seed, out var kept), n);
+        Mipped("_SeaNoise", SeaTextures.NoisePixels(), n);
         return kept;
     }
 

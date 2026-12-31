@@ -5,7 +5,7 @@ using UnityEngine;
 public static class BrookWater
 {
     public const int PieceSteps = 96, Falls = 5;
-    public const float Past = 0.16f, PastOnSand = 1.7f, Over = 0.035f, Folds = 0.9f;
+    public const float Past = 0.16f, PastOnSand = 1.7f, Over = 0.035f, Folds = 0.9f, DeepestOnSand = 1.6f, EndsOver = 2f, LowEnd = RiverWater.LowEnd, Gone = RiverWater.Gone;
     static readonly float[] narrow = { -1f, -0.8f, -0.45f, 0f, 0.45f, 0.8f, 1f };
     static readonly float[] wide = { -1f, -0.86f, -0.74f, -0.63f, -0.52f, -0.42f, -0.31f, -0.21f, -0.1f, 0f, 0.1f, 0.21f, 0.31f, 0.42f, 0.52f, 0.63f, 0.74f, 0.86f, 1f };
 
@@ -56,20 +56,33 @@ public static class BrookWater
         return most;
     }
 
+    static bool Open(in BrookStep s) => s.sand > 0.3f || s.level < LowEnd;
+
+    static float Stays(Brook brook, int k)
+    {
+        int last = brook.steps.Length - 1;
+        float from = Open(brook.steps[0]) ? k * Brook.Every / EndsOver : 1f, to = Open(brook.steps[last]) ? (last - k) * Brook.Every / EndsOver : 1f;
+        return Mathf.Clamp01(Mathf.Min(from, to));
+    }
+
     static void Row(RiverWater.Piece piece, BrookLand land, Brook brook, float[] across, int k, float froth)
     {
         var s = brook.steps[k];
         var left = new Vector2(-s.way.y, s.way.x);
         float bends = s.sand > 0f ? Bends(brook, k) : 0f;
+        float stays = Stays(brook, k);
         foreach (float a in across)
         {
             float reach = s.half + Mathf.Lerp(Past, PastOnSand, s.sand), aside = a * (a * bends * reach > Folds ? Folds / Mathf.Abs(bends) : reach);
             var p = s.at + left * aside;
-            float deep = s.level - (BrookLand.OnBareSand(s) ? land.At(p).ground : land.Bed(s, aside));
-            piece.at.Add(new Vector3(p.x, s.level + (Mathf.Max(-deep, 0f) + Over) * s.sand, p.y));
+            bool bare = BrookLand.OnBareSand(s);
+            float bed = bare ? land.At(p).ground : land.Bed(s, aside), deep = s.level - bed, most = s.deep * DeepestOnSand;
+            float level = bare && deep > most ? bed + most : s.level;
+            deep = level - bed;
+            piece.at.Add(new Vector3(p.x, level + (Mathf.Max(-deep, 0f) + Over) * s.sand, p.y));
             piece.run.Add(new Vector4(aside, k * Brook.Every, s.quick, s.still));
-            piece.more.Add(new Vector4(deep, 0.6f * (1f - s.sand), s.sand, s.churn * 0.8f * (1f - Mathf.Abs(a) * 0.5f)));
-            piece.way.Add(new Vector4(s.way.x, s.way.y, Mathf.Abs(a) == 1f ? s.sand : 0f, froth * (1f - s.sand)));
+            piece.more.Add(new Vector4(Mathf.Lerp(Mathf.Min(deep, Gone), deep, Mathf.Abs(a) == 1f ? 0f : stays), 0.6f * (1f - s.sand), s.sand, s.churn * 0.8f * (1f - Mathf.Abs(a) * 0.5f)));
+            piece.way.Add(new Vector4(s.way.x, s.way.y, Mathf.Abs(a) == 1f ? 1f : 1f - stays, froth * (1f - s.sand)));
         }
     }
 
@@ -86,8 +99,8 @@ public static class BrookWater
                 var p = s.at + left * aside + s.way * (0.05f + 0.2f * Mathf.Sqrt(t) * Brook.Every * 4f * 0.9f + rag + 0.1f * a * (s.tongueAt > 0f ? 1f : -1f));
                 piece.at.Add(new Vector3(p.x, s.level + 0.015f - s.drop * t * t, p.y));
                 piece.run.Add(new Vector4(aside, k * Brook.Every + t * (0.25f + s.drop), 1f, 0f));
-                piece.more.Add(new Vector4(0.13f * (1f - a * a) - 0.012f, 1f, 0f, 0.55f * t));
-                piece.way.Add(new Vector4(s.way.x, s.way.y, 0.2f, 1f));
+                piece.more.Add(new Vector4(Mathf.Lerp(Gone, 0.118f, 1f - a * a), 1f, 0f, 0.55f * t));
+                piece.way.Add(new Vector4(s.way.x, s.way.y, Mathf.Abs(a) == 1f ? 1f : 0.2f, 1f));
             }
         }
     }

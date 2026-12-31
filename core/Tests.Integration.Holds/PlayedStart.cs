@@ -15,9 +15,9 @@ public static class PlayedStart
         return d.FullName;
     }
 
-    const string StartFile = "docs/work/reviews/fourth-play-build/folder/1 The whole game.cmd";
+    const string StartFolder = "docs/work/reviews/fourth-play-build/folder", StartFile = "1 The whole game.cmd";
 
-    static string[] Words() => File.ReadAllLines(Path.Combine(Root(), StartFile)).Single(l => l.StartsWith("start ")).Split('"')[4].Split(' ', StringSplitOptions.RemoveEmptyEntries).TakeWhile(w => w != "-save-folder").ToArray();
+    static string[] Words() => File.ReadAllLines(Path.Combine(Root(), StartFolder, StartFile)).Single(l => l.StartsWith("start ")).Split('"')[4].Split(' ', StringSplitOptions.RemoveEmptyEntries).TakeWhile(w => w != "-save-folder").ToArray();
 
     static List<(string, string)> Texts(string folder) => Directory.GetFiles(folder, "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(f => (Path.GetFileName(f), File.ReadAllText(f))).ToList();
 

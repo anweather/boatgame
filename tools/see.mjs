@@ -36,6 +36,7 @@ const studies = [
   ['hollow', 'tools/hollow-page/make.mjs', 'the city in the cave to walk in, on a page', Made],
   ['hollow-way', 'tools/hollow-way-page/make.mjs', 'the way in to the city in the cave, on a page', Made],
   ['kite', 'tools/kite-page/make.mjs', 'the kite that tells tomorrow\'s weather, on a page', Made, true],
+  ['last-boat', 'tools/last-boat-page/make.mjs', 'the last boat of an evening and what brings her in, on a page', Made],
   ['peak', 'tools/peak-bench/draw.mjs', 'the mountain and its cloud from far and near, by the game\'s own clouds', 'its people and houses, anything moving', true],
   ['stem', 'tools/stem-page/make.mjs', 'an island on a stem to sail to and walk on, on a page', Made],
   ['way', 'tools/way-page/make.mjs', 'finding the way by sun, star, swell, foam, birds and cloud, for one or two on a raft, on a page', Made],
