@@ -1,0 +1,20 @@
+{
+ "brief": 661,
+ "branch": "perf/saved-game-start",
+ "ready": true,
+ "page": null,
+ "look": ["docs/research/speed/saved-game-start/README.md"],
+ "wrong": [
+  "nothing of it ran in Unity: the order is tested in plain C#, the components only compile",
+  "the first commit alone (1091226b7) breaks the build of Tests.Menu; the next mends it",
+  "at home little is won: home itself is what one waits for, 4.9 s where it was 5.2",
+  "an island other than home and the wake-up one is begun only when the scene is there",
+  "joining a friend with other switches still starts the game twice; the report says why"
+ ],
+ "next": [
+  "the PC runs node tools/measure/play/two-starts.mjs <old build> <new build> --from-save <a copy of a save folder>, and tries the ten lines by hand",
+  "the forest island takes 7 s at a second start too",
+  "a start straight to a friend need not make the wake-up island"
+ ],
+ "ask": null
+}

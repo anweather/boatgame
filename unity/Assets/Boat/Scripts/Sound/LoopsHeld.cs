@@ -16,7 +16,7 @@ public static class LoopsHeld
         BankReader.Ask(folder + plan.name, bank =>
         {
             if (bank == null) asked.Remove(plan.name);
-            else BankReader.Made(() => Finished(plan.name, after != null ? after(bank.Unpacked()) : PartsMixer.Loop(plan, bank.Unpacked(), Noise.Rate)), made => Ready(plan.name, made));
+            else BankReader.Made(() => LoopKept.Made(plan.name, after != null ? after(bank.Unpacked()) : PartsMixer.Loop(plan, bank.Unpacked(), Noise.Rate)), made => Ready(plan.name, made));
         });
     }
 
@@ -25,7 +25,7 @@ public static class LoopsHeld
     public static void Into(Voice voice, string name, Func<float[]> make, int seed)
     {
         users[voice] = (name, () => Into(voice, name, make, seed));
-        if (Waits(voice, name, seed)) BankReader.Made(() => Finished(name, make()), made => Ready(name, made));
+        if (Waits(voice, name, seed)) BankReader.Made(() => LoopKept.Made(name, make()), made => Ready(name, made));
     }
 
     static bool Waits(Voice voice, string name, int seed)
@@ -41,10 +41,10 @@ public static class LoopsHeld
         return first;
     }
 
-    static (HeldSamples loop, float lufs) Finished(string name, float[] loop)
+    public static void IntoKept(Voice voice, SoundRecipe recipe, int seed)
     {
-        loop = Truly.Evened(name, loop);
-        return (HeldSamples.Of(loop), Loudness.Of(loop, Noise.Rate));
+        users[voice] = (recipe.name, () => IntoKept(voice, recipe, seed));
+        if (Waits(voice, recipe.name, seed)) BankReader.Made(() => LoopKept.Of(recipe), made => Ready(recipe.name, made));
     }
 
     static void Ready(string name, (HeldSamples loop, float lufs) made)

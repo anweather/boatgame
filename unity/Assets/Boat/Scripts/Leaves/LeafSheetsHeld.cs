@@ -3,6 +3,8 @@ using System.Collections.Generic;
 // Which of the islands' leaf sheets are held on the graphics card (#1709, IslandLeaves): at most two, the two whose islands are nearest; one held gives way only to an island a good deal nearer than its own, or to any once its island has not been drawn for a while, so a boat between three islands does not paint them turn about. An island whose sheet is not held is drawn by its plants' plain shapes.
 public sealed class LeafSheetsHeld
 {
+    public System.Func<LeafSheet, System.Func<byte[]>, byte[]> Keeper { get; set; }
+
     public const int Most = 2;
     public const float Nearer = 0.7f, Forgotten = 5f;
 

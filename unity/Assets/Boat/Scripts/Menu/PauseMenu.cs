@@ -23,7 +23,7 @@ public partial class PauseMenu : MonoBehaviour
         private set => MenuRows.Open = value;
     }
 
-    public const string SaveName = "save.json";
+    public const string SaveName = KeptSaves.Own;
     public static string SaveFile => Path.Combine(GameFolder.Path, SaveName);
     public static ISaveStore Store => new FileSaveStore(GameFolder.Path);
     public static readonly ISaveFormat Format = new UnitySaveJson();

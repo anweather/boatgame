@@ -124,6 +124,11 @@ City/Game/Hollow/HollowKept.cs the city in the cave's file, read as parts on sev
 City/Game/Hollow/WaysKept.cs the two ways' file, written and read as HollowKept's is: parts on several workers at once (LowWork), packed by .NET's own deflate, and a page has one thread and no such file
 Dark/LaidKept.cs unpacks laid light with .NET's own DeflateStream, whose bytes a page unpacks by its own means
 Dark/DarkBoxKept.cs packs a room's light by LaidKept, that is by .NET's own DeflateStream, which a page has not
+LandPlan/SunStretchesKept.cs keeps what the sun meets first of a village in files (RockKept), which a page has not
+Land/Raising/CliffsLaterKept.cs keeps home's rock from near in files (RockKept), which a page has not
+Look/LandingSandKept.cs keeps the picture of the sand in files (RockKept), which a page has not
+City/Game/CrowdBakesKept.cs keeps the people's moves in files (RockKept), which a page has not
+LandPlan/HillPathKept.cs keeps home's hill path in files (RockKept), which a page has not
 LandPlan/LightKept.cs keeps a room's light in files (RockKept), which a page has not
 CastleTown/InWorld/CastleLightKept.cs reads the light of the rooms by LaidKept, that is by .NET's own DeflateStream, which a page has not
 City/Scene/TownFile.cs writes and reads a town's file on the disk, which a page has not
@@ -288,3 +293,5 @@ MadeIslands/GreatFallSite.cs chooses among a world's settled islands (MadeIsland
 City/Game/PassengerDecks.cs is the half of PassengerWays that asks the ship's own decks (DeckWays, ShipWalk), whose whole hull and rooms the turner falls over and no page has; PassengerWays crosses and walks straight without it
 Land/RockAfar.cs asks the broken cliffs where their rock stands, a row of points a worker (LowWork), and BrokenCliffs has not crossed
 LandPlan/BouldersAfar.cs lays the island's stones by its rocks' own rules (IslandRocks, RockLump), whose shapes come from System.Random, which the turner does not take
+LandPlan/MadeKept.cs reads and writes files (WorkKept, RockKept), and a page has none of its own
+Sound/LoopKept.cs reads and writes files by MadeKept, and a page has none of its own; the recipes and their evening cross

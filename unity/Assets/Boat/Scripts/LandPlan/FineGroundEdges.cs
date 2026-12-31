@@ -8,11 +8,13 @@ public sealed partial class FineGround
 
     System.Func<Vector2, float, Vector2> edges;
     bool[] onAnEdge;
+    Dictionary<int, int> twinOf;
 
     void Creased(ref Vector3[] coarse)
     {
         var (v, c, w, n) = (new List<Vector3>(verts), new List<Color>(colors), new List<float>(worked), new List<Vector3>(coarse));
         var twins = new Dictionary<int, int>();
+        twinOf = new Dictionary<int, int>();
         for (int m = 0; m < tris.Length; m += 3)
         {
             if (!onAnEdge[tris[m]] && !onAnEdge[tris[m + 1]] && !onAnEdge[tris[m + 2]]) continue;
@@ -25,6 +27,7 @@ public sealed partial class FineGround
                 if (!twins.TryGetValue(from, out int twin))
                 {
                     twins[from] = twin = v.Count;
+                    twinOf[twin] = from;
                     v.Add(v[from]);
                     c.Add(c[from]);
                     w.Add(w[from]);

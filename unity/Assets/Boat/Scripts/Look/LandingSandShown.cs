@@ -15,7 +15,7 @@ public sealed class LandingSandShown
         if (drawing == null)
         {
             Shader.SetGlobalTexture(Id, Bare());
-            drawing = Task.Run(LandingSand.Levels);
+            drawing = Task.Run(LandingSandKept.Levels);
         }
         if (!drawing.IsCompleted) return;
         sand = new Texture2DArray(LandingSand.Side, LandingSand.Side, LandingSand.Pictures, TextureFormat.RGBA32, LandingSand.Sizes, true)

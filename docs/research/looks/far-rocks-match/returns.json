@@ -1,0 +1,24 @@
+{
+ "brief": 657,
+ "branch": "look/far-rocks-match",
+ "ready": true,
+ "page": null,
+ "look": [
+  "pictures/tower-ten-stills.jpg",
+  "pictures/jungle.jpg",
+  "pictures/tower-change-over.mp4"
+ ],
+ "wrong": [
+  "not seen in Unity, frames not measured",
+  "the tower's edge is see-through for about 100 m of sailing at 2.42 km",
+  "triangles are up to 1 in 100 more on some islands with much rock (pines 36,054, were 35,776)",
+  "the worker takes 13 to 17 ms more on two islands with little rock, and less on the others measured",
+  "by a low sun thorn (6.8) and mangrove (6.6) are still past 4 from one side",
+  "all three strangers kept the old downs by a hair"
+ ],
+ "next": [
+  "the PC sails to the jungle island from 3 km to 1.8 km, noon and low sun, with its frames",
+  "if the grey edge is still noticed, ask the far rock at 4 m as the island's coarse net does"
+ ],
+ "ask": null
+}

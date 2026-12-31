@@ -1,4 +1,4 @@
-// The broken rock of a wide island in its far shape, on a net some times finer than the rest of it (656): one far point in 22 m makes smooth cones of cliffs that stand in ledges. Each cell of the far net with broken rock at a corner is parted Finer times each way, its points as high as the rock stands and in the rock's own colour; along a cell that is not parted the points lie on its straight edge, so no gap opens. The corners are laid after the net's own and before what stands on it (ForestFar.Shape.finerCorners), and a shape growing from another (FarGrown) keeps them.
+// The broken rock of a wide island in its far shape, on a net some times finer than the rest of it (656): one far point in 22 m makes smooth cones of cliffs that stand in ledges. Each cell of the far net with broken rock at a corner is parted Finer times each way, its points as high as the rock stands, moved to its rims as the net's own are (657), and in the rock's own colour; along a cell that is not parted the points lie on its straight edge, so no gap opens. The corners are laid after the net's own and before what stands on it (ForestFar.Shape.finerCorners), and a shape growing from another (FarGrown) keeps them.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -23,7 +23,11 @@ public static class FarRockFiner
             parted = new bool[n * n];
         }
 
-        bool Rock(int k) => plan.RockShare(new Vector2(on.verts[k].x, on.verts[k].z)) > 0f;
+        Vector2 Local(int i, int j) => new(i * every - plan.half, j * every - plan.half);
+
+        Vector2 Local(int k) => k < n * n ? Local(k % n * finer, k / n * finer) : Local(at[k - n * n] % wide, at[k - n * n] / wide);
+
+        bool Rock(int k) => plan.RockShare(Local(k)) > 0f;
 
         bool Parted(int i, int j) => i >= 0 && j >= 0 && i < n - 1 && j < n - 1 && parted[j * n + i];
 
@@ -42,11 +46,11 @@ public static class FarRockFiner
         {
             var tris = new List<int>();
             kept = new List<int>();
-            for (int t = 0; t < on.tris.Length; t += 6)
+            for (int t = 0; t < on.tris.Length; t += 3)
             {
-                int a = on.tris[t];
+                int a = on.tris[t + 1] - n;
                 if (parted[a] = Rock(a) || Rock(a + 1) || Rock(a + n) || Rock(a + n + 1)) continue;
-                for (int c = 0; c < 6; c++) kept.Add(on.tris[t + c]);
+                for (int c = 0; c < 3; c++) kept.Add(on.tris[t + c]);
             }
             for (int a = 0; a < parted.Length; a++)
                 for (int c = 0; parted[a] && c < finer * finer; c++)
@@ -135,9 +139,9 @@ public static class FarRockFiner
                 (on.verts[k], on.colors[k]) = (Vector3.Lerp(on.verts[a], on.verts[b], u), Color.Lerp(on.colors[a], on.colors[b], u));
                 return;
             }
-            var local = new Vector2(i * every - plan.half, j * every - plan.half);
+            Vector2 local = Local(i, j), aside = plan.RockAside(local);
             float high = Mathf.Max(plan.Shape(plan.centre + local, out _, out _, out _), ForestFar.Under);
-            on.verts[k] = new Vector3(local.x, high, local.y);
+            on.verts[k] = new Vector3(local.x + aside.x, high, local.y + aside.y);
             on.colors[k] = plan.RockFar(local, plan.MadeFar(local, 0.92f + 0.16f * ForestFar.Mottle(plan.seed, local.x, local.y)));
         }
 
@@ -152,7 +156,7 @@ public static class FarRockFiner
             for (int k = 0; k < sum.Length; k++)
             {
                 if (sum[k] == Vector3.zero || k < grid && on.normals[k].y > 0.95f) continue;
-                float wall = 1f + IslandFar.WallsUpright * plan.RockShare(new Vector2(on.verts[k].x, on.verts[k].z));
+                float wall = 1f + IslandFar.WallsUpright * plan.RockShare(Local(k));
                 on.normals[k] = new Vector3(sum[k].x * wall, sum[k].y, sum[k].z * wall).normalized;
             }
         }

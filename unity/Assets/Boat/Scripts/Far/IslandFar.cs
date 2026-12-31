@@ -54,7 +54,10 @@ public static class IslandFar
         for (int k = 0; k < on.normals.Length; k++)
         {
             var n = on.normals[k];
-            float wall = 1f + WallsUpright * plan.RockShare(new Vector2(on.verts[k].x, on.verts[k].z));
+            var local = new Vector2(on.verts[k].x, on.verts[k].z);
+            var aside = plan.RockAside(local);
+            on.verts[k] += new Vector3(aside.x, 0f, aside.y);
+            float wall = 1f + WallsUpright * plan.RockShare(local);
             if (wall > 1f) on.normals[k] = new Vector3(n.x * wall, n.y, n.z * wall).normalized;
         }
         if (plan.RockFiner > 1) FarRockFiner.Lay(plan, on, plan.RockFiner);
@@ -62,7 +65,7 @@ public static class IslandFar
     }
 
     public const float PlantedStep = 8f;
-    public static readonly Color Woods = new(0.066f, 0.105f, 0.035f), Slopes = new(0.075f, 0.055f, 0.03f), Fronds = new(0.12f, 0.16f, 0.045f, 1f);
+    public static readonly Color Woods = new(0.066f, 0.105f, 0.035f), Slopes = new(0.075f, 0.055f, 0.03f), Fronds = new(0.094f, 0.138f, 0.046f, 1f);
 
     static List<ForestFar.Top> Fronded(List<IslandSeen.Palm> palms)
     {
@@ -70,7 +73,7 @@ public static class IslandFar
         for (int k = 0; k < tops.Count; k++)
         {
             var t = tops[k];
-            if (t.leaf.a <= 0f) (t.leaf, t.dip) = (Fronds, FarWoods.PalmDip);
+            if (t.leaf.a <= 0f) (t.leaf, t.dip, t.palm) = (Fronds, FarWoods.PalmDip, true);
             tops[k] = t;
         }
         return tops;

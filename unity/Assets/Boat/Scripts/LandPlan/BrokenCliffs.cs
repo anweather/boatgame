@@ -691,6 +691,15 @@ public sealed partial class BrokenCliffs
             }
     }
 
+    public float SparesTo(in KeptRound r) => Reached(r);
+
+    public void SpareToo(List<KeptRound> rounds)
+    {
+        foreach (var r in rounds)
+            if (!Left(r)) Keep(On(r));
+        ForgetColumns();
+    }
+
     List<int> KeptBy(long key) => sparing.TryGetValue(key, out var some) ? some : null;
 
     public KeptHere Spare(float x, float z) => Spare(x, z, KeptBy(Key(Mathf.FloorToInt(x / KeptWide), 0, Mathf.FloorToInt(z / KeptWide))));
@@ -1202,7 +1211,8 @@ public sealed partial class BrokenCliffs
 
     static int Down(int v, int by) => v >= 0 ? v / by : -((by - 1 - v) / by);
 
-    const float BlockWide = Block * Lattice, Reaches = Lattice + Far;
+    public const float BlockWide = Block * Lattice;
+    const float Reaches = Lattice + Far;
     const int Gates = 64, CellsOver = 3;
 
     short[][] blocks;
@@ -2114,12 +2124,13 @@ public sealed partial class BrokenCliffs
 
     public float TopFromAfar(float x, float z, Seen seen)
     {
-        const float Every = 1.5f, Deepest = 60f;
+        const float Every = 1.5f, Stride = 3f, Deepest = 60f;
         float ground = Ground(x, z), heaped = Heap(x, z), y = Mathf.Max(ground, heaped), least = y - Deepest;
         var spares = Spare(x, z);
         bool Rock(float at) => At(new Vector3(x, at, z), ground, heaped, spares, seen, out _) != RockSide.Air;
         if (Rock(y - 0.02f)) return y;
-        while (y > least && !Rock(y)) y -= Every;
+        while (y > least && !Rock(y)) y -= Stride;
+        if (Rock(y + Every)) y += Every;
         return Rock(y + Every * 0.5f) ? y + Every * 0.75f : y + Every * 0.25f;
     }
 

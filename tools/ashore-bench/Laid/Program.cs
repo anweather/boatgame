@@ -291,6 +291,12 @@ public static class Program
             FarWoodsSaid.Said(int.Parse(args[2]), args[3].Split(',').Select(int.Parse), args.Contains("--where"));
             return 0;
         }
+        if (args[0] == "far-rocks")
+        {
+            if (args[3] == "list") FarRocksSaid.List(seed);
+            else FarRocksSaid.Said(folder, seed, args[3].Split(',').Select(int.Parse), args.Contains("--each"));
+            return 0;
+        }
         if (args[0] == "far")
         {
             FarScene.Again(folder, seed, args[3], args.Contains("--plants"));

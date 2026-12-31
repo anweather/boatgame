@@ -27,6 +27,14 @@ public sealed class HillPath
     public Vector2 CalmStone => Top - Vector2.right * ShrineAside;
     public float Winds => straight > 0f ? length / straight : 0f;
 
+    internal static HillPath Told(Vector3[] points, float[] sizes, int turns)
+    {
+        var p = new HillPath { top = new Vector3(sizes[0], sizes[1], sizes[2]), grade = sizes[3], length = sizes[4], straight = sizes[5], turns = turns };
+        p.points.AddRange(points);
+        p.Index();
+        return p;
+    }
+
     public HillPath Moved(Vector2 by)
     {
         var flat = new Vector3(by.x, 0f, by.y);

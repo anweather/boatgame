@@ -42,6 +42,7 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
   It counts work, not time, and only that pass alone, what stands before it left out. `ASHORE_BENCH_SCRIPTS=<another checkout's Scripts> ASHORE_BENCH_BUILD=<its own folder>` does it for another version's shaders.
 - `--light` draws no picture: how much light each thing (cut and solid leaves, fronds, grass, ground, rock, far shape) gives back for its colour, over what level open ground takes from that sky (`lit.mjs`). `--lamp <ahead>,<aside>,<up>` stands a lamp before the eye.
   `node tools/ashore-bench/dusk.mjs <folder> [--places jungle,home] [--hours 18.2,0] [--light]` does eight places at seven hours, today and with `-woods-at-dusk` (565).
+- `--holes` (#1804) draws the land alone, its backs left out as in the game, with nothing behind it, and counts the dots one sees through it and the dots that are no number (`holes.mjs`; `<eye>-holes.png` has them in black). Give it `--far` too: a joint that is whole at home gapes a hundred kilometres out. In the ship city an eye's third number is its height over the sea.
 - `--far <east>,<north>` draws the same scene with it and the eye carried so many metres off (`docs/research/far-from-the-middle/`); beasts and gorges stay at home.
 - `--shown`: the ground, rocks and stones in the shapes the game shows the first eye, without what a hill hides (one eye at a time).
 - The grass is drawn as the game draws it, by its map (brief 605); `--no-grass-map` as before, `--few` as at low detail. `--tally` draws the picture and counts the grass over all its layers, each dot as often as it is truly worked out:
@@ -124,6 +125,8 @@ from above, with `--set _BeachLook=1,0,0,0`, for the sea here is laid too coarse
 <key>,<key> - --cliffs --layers --old-land` counts the trees, triangles and milliseconds of each far shape beside the raised island; `ashorelaid.dll far-heaps
 unity/Assets/Boat/Scripts/LandPlan/PlantedHeaps.cs` finds the far crowns' heaps anew after a tree's shape changed. Since 643 `~far` draws none of the island's own broken rock; before, it did.
 
+`ashorelaid.dll far-rocks <folder> <seed> <key>,<key> - --cliffs --layers -old-land [--each]` holds an island's lone rocks alone to its far shape: their outline in dots at 2.2 km from eight sides, how wide three quarters up,
+the worker's milliseconds; `list` for the keys lists the world's islands (657). The switch is `-old-land`, one dash; what the island itself has is kept in the folder.
 `node tools/ashore-bench/far-near.mjs <folder> [--island <key>] [--sides 0,180] [--judge]` draws both from 2.2 km in three lights and fails when 21 patches' colours or the outline part (`far_near.py`; its limits are home's;
 `--judge` measures what is drawn already). The largest made islands cannot be drawn: the game lets their grid go.
 

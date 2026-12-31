@@ -52,9 +52,10 @@ public static class FarGrown
             for (int i = 0; i < n - 1; i++)
             {
                 int a = j * n + i, b = a + 1, c = a + n, e = c + 1;
-                if (!Dry(a) && !Dry(b) && !Dry(c) && !Dry(e) || to.finerCells != null && to.finerCells[a]) continue;
-                tris.Add(a); tris.Add(c); tris.Add(b);
-                tris.Add(b); tris.Add(c); tris.Add(e);
+                if (to.finerCells != null && to.finerCells[a]) continue;
+                bool across = Dry(b) || Dry(c);
+                if (across || Dry(a)) { tris.Add(a); tris.Add(c); tris.Add(b); }
+                if (across || Dry(e)) { tris.Add(b); tris.Add(c); tris.Add(e); }
             }
         if (to.finer != null) tris.AddRange(to.finer);
         if (to.things != null) tris.AddRange(to.things);
