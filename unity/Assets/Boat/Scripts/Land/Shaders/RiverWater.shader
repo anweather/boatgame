@@ -124,6 +124,9 @@ Shader "Boat/River Water"
                 #ifdef _RIVER_TORN
                 float age = 0.0;
                 [branch] if (v.run.w < 1.5) o.world += float3(v.way.x, 0.0, v.way.y) * TornBulges(v.run, v.more, v.way);
+                #ifdef _RIVER_GREAT
+                else if (v.run.w < 3.5 && v.way.w > GreatPlumeFrom) o.world = GreatPlume(o.world, v.run, v.way, age);
+                #endif
                 else if (v.run.w < 3.5) o.world = TornPuff(o.world, v.run, v.way, age);
                 #endif
                 o.positionCS = TransformWorldToHClip(WorldBent(o.world));

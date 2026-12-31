@@ -6,14 +6,16 @@ public sealed class GreatFallRim
 {
     public const float Every = 0.5f, Reach = 14f, DeepUnder = 5.4f, LeastUnder = 0.5f;
 
-    static readonly Vector2[] Right = { new(-28f, 26f), new(-22.5f, 23.5f), new(-18.4f, 18f), new(-17.8f, 11f), new(-15.6f, 5f), new(-11.6f, 1.2f) };
-    static readonly Vector2[] Left = { new(11.4f, -3.4f), new(15.8f, -0.4f), new(18.4f, 6f), new(18.6f, 14f), new(17f, 23f), new(17.6f, 31f), new(21.5f, 38f), new(27f, 41f) };
+    static readonly Vector2[] Right = { new(-18.2f, 24f), new(-18.9f, 17f), new(-17.8f, 11f), new(-15.6f, 5f), new(-11.6f, 1.2f) };
+    static readonly Vector2[] Left = { new(11.4f, -3.4f), new(15.8f, -0.4f), new(18.4f, 6f), new(18.6f, 14f), new(17f, 23f), new(18.4f, 31f) };
 
     public readonly List<Vector2> at = new(), outs = new();
     public readonly float[] under;
     readonly float half;
 
-    public static float EndsAt(float x) => x < 0f ? 16f : 29f;
+    public readonly float rightEnds, leftEnds, wide, tall;
+
+    public float EndsAt(float x) => x < 0f ? rightEnds : leftEnds;
 
     public float Long => (at.Count - 1) * Every;
 
@@ -23,14 +25,19 @@ public sealed class GreatFallRim
         return 1.3f - 0.052f * right * right - 0.03f * left * left + 0.28f * RiverNoise.Along(3301, x / 2.3f);
     }
 
-    public GreatFallRim(float half)
+    public GreatFallRim(float half, IReadOnlyList<Vector2> onRight, IReadOnlyList<Vector2> onLeft)
     {
         this.half = half;
-        var line = new List<Vector2>(Right);
+        var line = new List<Vector2>(onRight);
+        line.Reverse();
+        line.AddRange(Right);
         for (float x = -half; x <= half + 0.01f; x += half / 8f) line.Add(new Vector2(x, Bow(x)));
         line.AddRange(Left);
+        line.AddRange(onLeft);
         for (int round = 0; round < 2; round++) line = Rounded(line);
         Evened(line);
+        (rightEnds, leftEnds) = (at[0].y - 4f, at[at.Count - 1].y - 4f);
+        foreach (var p in at) (wide, tall) = (Mathf.Max(wide, Mathf.Abs(p.x) + 14f), Mathf.Max(tall, p.y + 2f));
         for (int k = 0; k < at.Count; k++)
         {
             var way = (at[Mathf.Min(k + 2, at.Count - 1)] - at[Mathf.Max(k - 2, 0)]).normalized;
@@ -76,7 +83,7 @@ public sealed class GreatFallRim
     public bool Near(Vector2 local, out float along, out float beyond)
     {
         (along, beyond) = (0f, 1000f);
-        if (Mathf.Abs(local.x) > 32f || local.y < -Reach || local.y > 46f) return false;
+        if (Mathf.Abs(local.x) > wide || local.y < -Reach || local.y > tall) return false;
         float best = float.MaxValue;
         int found = 0;
         for (int k = 0; k < at.Count; k++)
@@ -91,6 +98,7 @@ public sealed class GreatFallRim
             if (d > best + 1e-6f) continue;
             (best, along) = (d, (k + t) * Every);
         }
+        if (along <= 0f || along >= Long - 1e-3f) return false;
         beyond = Mathf.Sqrt(best) * (Vector2.Dot(local - Point(along), Out(along)) < 0f ? -1f : 1f);
         return true;
     }

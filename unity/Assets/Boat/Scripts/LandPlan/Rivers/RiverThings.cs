@@ -48,14 +48,14 @@ public sealed class RiverThings
         Round();
         Broken();
         Stranded();
-        if (land.great != null) ByTheGreatFall(land.great);
+        land.great?.Settles(this);
         life = RiverLifeLaid.Of(land, this);
         tracks = RiverLifeLaid.Tracks(land, life);
     }
 
     float U(int a, int b, int what) => RiverNoise.Hash(land.seed + 60 + what, a, b);
 
-    void Put(Vector2 p, float size, int salt, bool stepping = false, float raised = 0f, bool broken = false)
+    internal void Put(Vector2 p, float size, int salt, bool stepping = false, float raised = 0f, bool broken = false)
     {
         var here = land.At(p);
         if (!stepping && OverAFall(p, size)) return;
@@ -63,18 +63,6 @@ public sealed class RiverThings
         var wide = new Vector3(size * (1f + 0.35f * a), size * (stepping ? 0.75f : 0.55f + 0.25f * b), size * (0.8f + 0.25f * b));
         float y = stepping ? here.level + raised - wide.y * 0.42f : here.ground + wide.y * (0.5f - sunk);
         stones.Add(new RiverLies { at = new Vector3(p.x, y, p.y), size = wide, turn = U(salt, 4, 1), tip = stepping ? 0f : (U(salt, 5, 1) - 0.5f) * 0.5f, level = Mathf.Min(here.level > -100f ? here.level : land.LevelBeside(p), here.ground + 1.3f), salt = salt, stepping = stepping, broken = broken });
-    }
-
-    void ByTheGreatFall(GreatFall great)
-    {
-        stones.RemoveAll(s => great.UnderTheBed(new Vector2(s.at.x, s.at.z), out _, out _) || great.OffTheWay(new Vector2(s.at.x, s.at.z)) < s.size.x * 0.6f + GreatFall.WayHalf);
-        foreach (var (at, size, salt) in great.Blocks())
-        {
-            Put(at, size, salt, broken: true);
-            var s = stones[stones.Count - 1];
-            (s.great, s.at.y) = (true, land.At(at).ground + s.size.y * 0.24f);
-            stones[stones.Count - 1] = s;
-        }
     }
 
     public bool OverAFall(Vector2 p, float size)

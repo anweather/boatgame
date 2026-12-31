@@ -22,12 +22,15 @@ GreatStone GreatRock(float4 tint, float4 more, float3 p, inout float3 n, float m
     half3 c = lerp(hard, shale, soft) * (0.72 + 0.34 * grit + 0.22 * speck);
     float seeps = smoothstep(0.55, 0.8, Noise(p * float3(1.1, 0.17, 1.1) + 13.0)) * (1.0 - saturate(n.y));
     c = lerp(c, half3(0.21, 0.1, 0.04) * (0.5 + 0.7 * grit), 0.55 * seeps * (1.0 - 0.5 * soft));
-    c *= 1.0 - 0.36 * crack;
+    c *= 1.0 - 0.5 * crack;
     c = lerp(c, half3(0.21, 0.185, 0.145) * (0.7 + 0.35 * broad + 0.3 * grit), 0.8 * tread);
     float soak = smoothstep(0.15, 0.75, more.w + 0.4 * (broad - 0.5) + 0.2 * (grit - 0.5));
     float grows = 0.6 * Noise(p * float3(2.1, 1.2, 2.1) + 4.0) + 0.4 * grit + 0.3 * n.y;
     float moss = smoothstep(0.72, 0.42, 1.02 - grows + 0.6 * (1.0 - more.z)) * smoothstep(0.05, 0.35, more.z) * (1.0 - tread);
     half3 green = lerp(half3(0.022, 0.046, 0.009), half3(0.085, 0.15, 0.022), saturate(grit * grit + 0.5 * (broad - 0.3)));
+    float turf = saturate(more.z * 2.0 - 2.0);
+    green = lerp(green, lerp(half3(0.05, 0.06, 0.018), half3(0.16, 0.15, 0.055), saturate(0.5 * grit + 0.8 * broad - 0.1)), turf);
+    moss = max(moss, turf);
     float puddle = tread * smoothstep(0.52, 0.66, Noise(float3(p.x * 1.3, 2.0, p.z * 1.3))) * smoothstep(0.1, 0.5, more.w + 0.35);
     float wet = max(max(soak * (1.0 - 0.7 * moss), 0.55 * seeps), puddle);
     c *= lerp(1.0, 0.45, wet);

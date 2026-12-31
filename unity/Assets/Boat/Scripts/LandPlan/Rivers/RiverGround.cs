@@ -180,7 +180,7 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
             }
         }
         if (land.great is { } great)
-            foreach (var (at, wide, along) in new[] { (new Vector2(0f, 9f), 44f, 34f), (new Vector2(9f, 30f), 28f, 14f) }) areas.Add(new FineArea(centre + great.Out(at), wide, along, Turn(great.fall.way), true));
+            foreach (var (at, wide, along, way) in great.Fine()) areas.Add(new FineArea(centre + at, wide, along, Turn(way), true));
         foreach (var still in land.stills)
         {
             if (still.kind == RiverStill.Kind.Lake)

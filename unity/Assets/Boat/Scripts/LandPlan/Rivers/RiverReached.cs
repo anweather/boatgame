@@ -3,6 +3,8 @@ using UnityEngine;
 
 public sealed partial class RiverLand
 {
+    public GreatFall great;
+
     public bool Reached(Vector2 p) => reaches.At(p);
 
     static float StillRound(RiverStill still) => Mathf.Max(still.half.x, still.half.y) + 24f;

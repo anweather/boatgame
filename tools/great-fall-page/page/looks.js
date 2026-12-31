@@ -132,6 +132,7 @@ void main() {
   vec3 c = mix(grass, earth, bare * (1.0 - rocky));
   float side = noise(vec2((p.x + p.z) * 0.35, p.y * 0.12)) * 0.6 + noise(vec2((p.x - p.z) * 1.3, p.y * 0.5)) * 0.4;
   vec3 rock = vec3(0.19, 0.18, 0.155) * (0.5 + 0.95 * side);
+  rock *= 0.62 + 0.55 * noise(vec2((p.x + p.z) * 0.13, p.y * 1.7 + 1.5 * noise(p.xz * 0.11))) + 0.25 * noise(vec2((p.x - p.z) * 0.5, p.y * 5.3));
   float cliff = max(rocky * smoothstep(0.12, 0.42, steep + 0.25 * (side - 0.5)), smoothstep(0.42, 0.56, steep) * (1.0 - kind.w));
   if (close > 0.0 && cliff > 0.0) {
     vec2 face = vec2((p.x + p.z) * 0.7, p.y);
@@ -219,23 +220,24 @@ void main() { Varyings i; i.positionCS = gl_FragCoord; i.run = run_; i.more = mo
   },
   falls: {
     vert: `layout(location=0) in vec3 at; layout(location=1) in vec4 run; layout(location=2) in vec4 more; layout(location=3) in vec4 way;
-uniform mat4 seen, turnedView; uniform vec3 eye; uniform float clock;
+uniform mat4 seen, turnedView; uniform vec3 eye; uniform float clock; uniform vec4 _SeaWind;
 out vec3 p; out vec4 run_; out vec4 more_; out vec4 way_; out float near_;
 #define UNITY_MATRIX_V turnedView
 #define _RiverClock clock
 #define _WorldSpaceCameraPos eye
 #define saturate(x) clamp(x, 0.0, 1.0)
-${(paint.falls.match(/^const float Torn[^;]*;/gm) ?? []).join('\n')}
-${['TornNear', 'TornCell', 'TornStrand', 'TornBulges', 'TornPuff'].map((n) => functionOf(paint.falls, n)).join('\n')}
+${(paint.falls.match(/^const float (?:Torn|GreatPlume)[^;]*;/gm) ?? []).join('\n')}
+${['TornNear', 'TornCell', 'TornStrand', 'TornBulges', 'TornPuff', 'GreatPlumeSeen', 'GreatPlume'].map((n) => functionOf(paint.falls, n)).join('\n')}
 void main() {
   p = at; run_ = run; more_ = more; way_ = way;
   float age = 0.0;
   if (run.w < 1.5) p += vec3(way.x, 0.0, way.y) * TornBulges(run, more, way);
+  else if (run.w < 3.5 && way.w > GreatPlumeFrom) { p = GreatPlume(p, run, way, age); more_.w = age; }
   else if (run.w < 3.5) { p = TornPuff(p, run, way, age); more_.w = age; }
   near_ = TornNear(p);
   gl_Position = seen * vec4(p, 1.0);
 }`,
-    frag: `${Light_}${Handed}${paint.falls.replace(functionOf(paint.falls, 'TornPuff'), '').replace(functionOf(paint.falls, 'TornBulges'), '')}
+    frag: `${Light_}${Handed}${paint.falls.replace(functionOf(paint.falls, 'TornPuff'), '').replace(functionOf(paint.falls, 'TornBulges'), '').replace(functionOf(paint.falls, 'GreatPlume'), '')}
 in vec3 p; in vec4 run_; in vec4 more_; in vec4 way_; in float near_; out vec4 colour;
 void main() {
   Varyings i; i.positionCS = gl_FragCoord; i.run = run_; i.more = more_; i.world = p; i.place = vec4(p.xz, way_.xy); i.froth = way_.zw;
@@ -269,7 +271,7 @@ void main() {
 };
 
 const lights = {
-  day: { said: 'Morning', sunWay: [0.72, 0.66, 0.2], sunLight: [1.95, 1.75, 1.42], skyLow: [0.36, 0.44, 0.52], skyHigh: [0.13, 0.24, 0.46], skyUnder: [0.09, 0.095, 0.06], hazeLight: [0.62, 0.74, 0.84], zenith: [0.09, 0.2, 0.5], hazeFar: 2600, bright: 0.98, lampLight: [0, 0, 0], night: 0 },
-  low: { said: 'Low sun', sunWay: [0.74, 0.27, 0.6], sunLight: [2.15, 1.28, 0.62], skyLow: [0.38, 0.34, 0.34], skyHigh: [0.13, 0.19, 0.33], skyUnder: [0.07, 0.06, 0.04], hazeLight: [0.72, 0.6, 0.5], zenith: [0.12, 0.2, 0.42], hazeFar: 1500, bright: 1.0, lampLight: [0, 0, 0], night: 0 },
-  night: { said: 'Night, with a lamp', sunWay: [0.35, 0.6, 0.72], sunLight: [0.05, 0.062, 0.085], skyLow: [0.012, 0.017, 0.028], skyHigh: [0.008, 0.012, 0.024], skyUnder: [0.002, 0.003, 0.003], hazeLight: [0.014, 0.02, 0.034], zenith: [0.004, 0.007, 0.017], hazeFar: 2600, bright: 2.2, lampLight: [15, 8.4, 3.2], night: 1 },
+  day: { said: 'Morning', sunWay: [0.72, 0.66, 0.2], sunLight: [1.95, 1.75, 1.42], skyLow: [0.36, 0.44, 0.52], skyHigh: [0.13, 0.24, 0.46], skyUnder: [0.09, 0.095, 0.06], hazeLight: [0.62, 0.74, 0.84], zenith: [0.09, 0.2, 0.5], hazeFar: 2600, bright: 0.98, _SeaWind: [0.93, 0.37, 0, 4], lampLight: [0, 0, 0], night: 0 },
+  low: { said: 'Low sun', sunWay: [0.74, 0.27, 0.6], sunLight: [2.15, 1.28, 0.62], skyLow: [0.38, 0.34, 0.34], skyHigh: [0.13, 0.19, 0.33], skyUnder: [0.07, 0.06, 0.04], hazeLight: [0.72, 0.6, 0.5], zenith: [0.12, 0.2, 0.42], hazeFar: 1500, bright: 1.0, _SeaWind: [0.5, 0.87, 0, 3], lampLight: [0, 0, 0], night: 0 },
+  night: { said: 'Night, with a lamp', sunWay: [0.35, 0.6, 0.72], sunLight: [0.05, 0.062, 0.085], skyLow: [0.012, 0.017, 0.028], skyHigh: [0.008, 0.012, 0.024], skyUnder: [0.002, 0.003, 0.003], hazeLight: [0.014, 0.02, 0.034], zenith: [0.004, 0.007, 0.017], hazeFar: 2600, bright: 2.2, _SeaWind: [0.83, -0.55, 0, 3], lampLight: [7.5, 4.7, 2.3], night: 1 },
 };

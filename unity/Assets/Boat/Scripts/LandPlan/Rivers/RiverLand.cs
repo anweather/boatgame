@@ -26,7 +26,6 @@ public sealed partial class RiverLand
     public Func<Vector2, bool> sea;
     public RiverClad clad;
     public string biome;
-    public GreatFall great;
 
     public RiverLand(int seed, Func<Vector2, float> before, List<RiverCourse> courses, List<RiverStill> stills, List<RiverSource> more = null, Func<Vector2, float, float> worked = null)
     {
@@ -293,8 +292,7 @@ public sealed partial class RiverLand
             for (int c = 0; c < courses.Count; c++)
                 if (Beside(p, c, beside, out var place)) Run(p, place, top, ref here);
         foreach (var still in stills) Stand(p, still, top, ref here);
-        great?.Above(p, ref here);
-        return here;
+        return great == null ? here : great.Round(p, here);
     }
 
     void Run(Vector2 p, in RiverSpot place, float top, ref RiverHere here)

@@ -3,7 +3,7 @@ using UnityEngine;
 
 public static class GreatFallShape
 {
-    static readonly float[] every = { 0.3f, 0.48f, 1.1f };
+    static readonly float[] every = { 0.27f, 0.48f, 1.1f };
 
     public static void Into(RiverPieces.Piece piece, GreatFall fall, RiverLand land, int level)
     {
@@ -16,7 +16,7 @@ public static class GreatFallShape
             for (int n = 0; n + 1 < across; n++)
             {
                 int k = c * across + n, over = k + across;
-                foreach (var (x, y, z) in new[] { (k, k + 1, over), (over, k + 1, over + 1) })
+                foreach (var (x, y, z) in new[] { (k, over, k + 1), (over, over + 1, k + 1) })
                 {
                     var turned = Vector3.Cross(at[y] - at[x], at[z] - at[x]);
                     (normal[x], normal[y], normal[z]) = (normal[x] + turned, normal[y] + turned, normal[z] + turned);
@@ -84,6 +84,8 @@ public static class GreatFallShape
         float spray = RiverNoise.Ease(9f, 1.5f, off + 0.25f * Mathf.Max(up - 4f, 0f)), strikes = RiverNoise.Ease(2.5f, 0f, aside) * RiverNoise.Ease(-1f, 0.6f, local.y) * RiverNoise.Ease(3f, 1.2f, up);
         float soaks = Mathf.Clamp01(Mathf.Max(strikes, 0.75f * RiverNoise.Ease(5f, 0.5f, off) * (0.5f + 0.5f * place.soft)));
         float moss = spray * (1f - strikes) * (1f - place.tread) * RiverNoise.Ease(0.02f, 0.3f, place.sky);
+        moss = Mathf.Max(moss, 1.6f * place.turf);
+        soaks *= 1f - place.turf;
         piece.at.Add(at);
         piece.normal.Add(normal);
         piece.tint.Add(new Vector4(place.tone, place.tread, place.crack, RiverThings.Great));

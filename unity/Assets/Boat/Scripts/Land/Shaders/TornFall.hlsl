@@ -52,11 +52,16 @@ half4 TornMist(Varyings i, half3 sky, half3 sunlight)
     float a = round_ * round_ * (0.35 + 0.9 * clump) * saturate(4.0 * age * (1.0 - age)) * lerp(0.24, 0.52, i.froth.x) * (1.0 + 0.1 * i.more.z);
     #ifdef _RIVER_GREAT
     float3 off = i.world - _WorldSpaceCameraPos;
-    half3 bow = GreatBow(off / max(length(off), 0.001), normalize(_SunDirection.xyz), sunlight) * (0.55 * saturate(round_ * 3.0) * saturate(4.0 * age * (1.0 - age)));
-    a = max(a, 0.5 * max(bow.r, max(bow.g, bow.b)));
-    sky += bow / max(a, 0.05);
+    [branch] if (i.froth.y > GreatPlumeFrom) a = round_ * round_ * (0.25 + 0.9 * clump) * saturate(6.0 * age) * (1.0 - age) * (1.0 - age) * 0.24 * smoothstep(9.0, 26.0, length(off.xz));
+    half3 bow = GreatBow(off / max(length(off), 0.001), normalize(_SunDirection.xyz), sunlight) * saturate(round_ * 2.0) * saturate(5.0 * age * (1.0 - age));
+    float shone = saturate(0.3 * dot(bow, half3(1.0, 1.0, 1.0)));
     #endif
+    #ifdef _RIVER_GREAT
+    half3 misty = (dot(sky, half3(0.35, 0.45, 0.2)) * half3(1.1, 1.06, 0.97) + sunlight * 0.16) * a;
+    return half4(misty + bow * (0.12 * (0.4 + 0.6 * saturate(a * 6.0))), max(a, 0.12 * shone));
+    #else
     return half4((dot(sky, half3(0.35, 0.45, 0.2)) * lerp(half3(1.1, 1.08, 1.02), half3(1.12, 1.0, 0.76), i.run.w - 2.0) + sunlight * 0.16) * a, a);
+    #endif
 }
 
 void TornLumps(float2 at, float2 off, float2 other, float share, float even, float dots, float fine, float finer, inout half4 big, inout half4 small_, inout float drops)
@@ -73,13 +78,19 @@ void TornLumps(float2 at, float2 off, float2 other, float share, float even, flo
     drops = max(drops, drop * saturate(share * even * 1.6));
 }
 
+#ifdef _RIVER_GREAT
+#define TORN_LEANS(up) (0.09 * (up) + 0.06 * sin((up) * 2.3 + _RiverClock * 1.7))
+#else
+#define TORN_LEANS(up) 0.0
+#endif
+
 half4 TornSplash(Varyings i, half3 sky, half3 sunlight)
 {
     float x = i.more.x, up = i.run.z, high = i.more.w, cell = TornCell(i.more.y);
     float3 one = TornStrand(x, cell, i.run.y, 0.13), two = TornStrand(x + 0.37 * cell, cell * 0.71, i.run.y, 0.61);
     float under = max(saturate(1.25 - 0.4 * one.x * one.x), saturate(1.25 - 0.4 * two.x * two.x) * 0.9) * smoothstep(0.0, 0.35, i.run.x);
     float great = i.froth.y, falls = saturate(i.run.x * 1.5 - 0.15), heaves = 0.0;
-    [branch] if (great > 0.0) heaves = SAMPLE_TEXTURE2D_LOD(_TornPicture, sampler_TornPicture, float2(x * 0.13, _RiverClock * 0.11), 3.5).r;
+    [branch] if (great > 0.0) heaves = SAMPLE_TEXTURE2D_LOD(_TornPicture, sampler_TornPicture, float2(x * 0.13 + TORN_LEANS(up), _RiverClock * 0.11), 3.5).r;
     under = lerp(under, falls * (0.25 + 0.75 * falls) * (0.15 + 1.9 * heaves * heaves + 0.3 * heaves), great) * smoothstep(-0.15, 0.05, i.more.z);
     float share = up / high, thins = 1.0 - share, amount = under * thins * lerp(thins, 1.0, great) * 1.35;
     [branch] if (amount < 0.03) return 0.0;

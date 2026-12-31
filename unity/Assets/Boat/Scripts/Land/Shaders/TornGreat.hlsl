@@ -8,6 +8,21 @@
 
 TEXTURE2D_X(_CameraOpaqueTexture);
 
+float4 _SeaWind;
+
+static const float GreatPlumeFrom = 4.0, GreatPlumeRises = 27.0, GreatPlumeTurns = 0.045;
+
+float GreatPlumeSeen(float3 centre) { return smoothstep(11.0, 24.0, distance(centre.xz, _WorldSpaceCameraPos.xz)); }
+
+float3 GreatPlume(float3 centre, float4 run, float4 way, out float age)
+{
+    age = frac(_RiverClock * GreatPlumeTurns + run.z);
+    float shows = GreatPlumeSeen(centre), size = way.w * (0.55 + 1.5 * age) * (shows > 0.01 ? 1.0 : 0.0);
+    float sways = sin(_RiverClock * 0.21 + run.z * 40.0);
+    centre += float3(way.x, 0.0, way.y) * (1.5 * age + sways * age) + float3(_SeaWind.x, 0.0, _SeaWind.y) * (min(_SeaWind.w, 14.0) * 1.5 * age * age) + float3(0.0, GreatPlumeRises * age * (1.0 - 0.3 * age), 0.0);
+    return centre + UNITY_MATRIX_V[0].xyz * (run.x * size * 1.25) + UNITY_MATRIX_V[1].xyz * (run.y * size);
+}
+
 half3 GreatBow(float3 view, float3 sun, half3 light)
 {
     float across = dot(view, -sun);
@@ -24,7 +39,7 @@ half4 GreatBehind(half4 fallen, float4 spot, float3 view, float2 way, float2 lea
     float2 at = clamp(spot.xy / _ScaledScreenParams.xy + leans * float2(0.055, 0.09), float2(0.002, 0.002), float2(0.998, 0.998));
     half3 beyond = SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, at, 0.0).rgb;
     half3 through = beyond * lerp(half3(0.86, 0.93, 0.9), half3(0.9, 0.7, 0.42), peat);
-    half3 glows = (sky * 0.75 + light * 0.3) * (0.1 + 1.25 * lit * lit) * lerp(half3(0.95, 0.98, 1.0), half3(1.0, 0.82, 0.5), 0.75 * peat);
+    half3 glows = (sky * 0.62 + light * 0.2) * (0.1 + 1.25 * lit * lit) * lerp(half3(0.95, 0.98, 1.0), half3(1.0, 0.82, 0.5), 0.75 * peat);
     half3 seen = lerp(through, glows, saturate(fallen.a * (0.45 + 0.75 * lit) - 0.12));
     return half4(lerp(fallen.rgb, seen * fallen.a, behind), fallen.a);
 }

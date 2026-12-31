@@ -192,6 +192,9 @@ Shader "Boat/River Things"
             #ifdef _RIVER_HOLLOWED
             float _RiverClock;
             #include "GreatRock.hlsl"
+            #define RIVER_FACETS(kind) ((kind) > GreatRockFrom ? 0.08 + 0.42 * smoothstep(5.0, 14.0, length(off)) : 0.72)
+            #else
+            #define RIVER_FACETS(kind) 0.72
             #endif
 
             half4 Frag(Varyings i) : SV_Target
@@ -204,7 +207,7 @@ Shader "Boat/River Things"
                 {
                     float3 flat_ = cross(ddy(p), ddx(p));
                     flat_ *= dot(flat_, view) > 0.0 ? -1.0 : 1.0;
-                    n = normalize(lerp(n, flat_ / max(length(flat_), 1e-6), i.tint.w < 0.35 ? 0.72 : 0.0));
+                    n = normalize(lerp(n, flat_ / max(length(flat_), 1e-6), i.tint.w < 0.35 ? RIVER_FACETS(i.tint.w) : 0.0));
                 }
                 #ifdef _RIVER_HOLLOWED
                 [branch] if (i.tint.w > GreatRockFrom && i.tint.w < GreatRockTo)

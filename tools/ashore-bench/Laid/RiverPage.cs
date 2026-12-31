@@ -47,7 +47,7 @@ public static class RiverPage
     static readonly (string name, Vector3 eye, Vector3 at)[] ByTheFall =
     {
         ("Before the fall", new(2f, 27f, 2.4f), new(0f, 0f, 6.2f)), ("The way in", new(16.6f, 13f, 3f), new(1f, -2f, 5f)), ("Behind the water", new(1.5f, -3.7f, 3.8f), new(-3f, 14f, 4.4f)), ("The dense stream", new(5.4f, -3.4f, 3.7f), new(-9f, -2f, 4.6f)), ("Out on the other side", new(-14.5f, 6f, 3.3f), new(3f, -1f, 5.5f)),
-        ("From the rim", new(-18.5f, 4f, 18.4f), new(4f, 4f, 3f)), ("Over the lip", new(9.5f, -9f, 15.4f), new(-1f, 22f, 6f)), ("Down the gorge", new(3f, 62f, 3.5f), new(0f, 0f, 7f)), ("The landing", new(6f, 205f, -24f), new(0f, 120f, -9f)),
+        ("From the rim", new(-18.5f, 4f, 18.4f), new(4f, 4f, 3f)), ("Over the lip", new(9.5f, -9f, 15.4f), new(-1f, 22f, 6f)),
     };
 
     static string PlacesByTheFall(GreatFall great)
@@ -57,7 +57,18 @@ public static class RiverPage
             var p = great.Out(new Vector2(v.x, v.y));
             return new Vector3(p.x, great.fall.foot + v.z, p.y);
         }
-        return string.Join(",", ByTheFall.Select(p => $"{{\"name\":\"{p.name}\",\"eye\":{V(At(p.eye))},\"at\":{V(At(p.at))}}}"));
+        string Told(string name, Vector3 eye, Vector3 at) => $",{{\"name\":\"{name}\",\"eye\":{V(eye)},\"at\":{V(at)}}}";
+        Vector3 Bank(float gone, float off, float up)
+        {
+            var s = great.course.At(great.fall.lip * RiverCourse.Every + gone);
+            var p = s.at + new Vector2(-s.way.y, s.way.x) * (s.half * Mathf.Sign(off) + off);
+            return new Vector3(p.x, Mathf.Max(great.Carved(p), s.level) + up, p.y);
+        }
+        float climbs = 0f, sea = great.course.Length - great.fall.lip * RiverCourse.Every;
+        while (great.rim.Point(climbs).y > 40f) climbs += 0.5f;
+        var ledge = great.Out(great.rim.Point(climbs) + great.rim.Out(climbs) * (great.Foot(climbs) + 1.6f));
+        string landing = Told("The climb", new Vector3(ledge.x, great.LedgeAt(climbs) + 1.7f, ledge.y), At(new Vector3(3f, 2f, 7f))) + Told("Down the gorge", Bank(60f, 1.5f, 1.8f), At(new Vector3(0f, 0f, 7f))) + Told("The landing", Bank(sea - 34f, 2.5f, 1.9f), Bank(sea - 120f, 0.1f, 8f));
+        return string.Join(",", ByTheFall.Select(p => $"{{\"name\":\"{p.name}\",\"eye\":{V(At(p.eye))},\"at\":{V(At(p.at))}}}")) + landing;
     }
 
     public static void Write(string folder, string[] other)

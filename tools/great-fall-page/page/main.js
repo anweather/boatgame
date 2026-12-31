@@ -307,6 +307,7 @@ async function begin(which) {
       else if (k === 'leaves') gl.uniform1i(where, 0);
       else if (v === undefined) throw new Error(`nobody says ${k}`);
       else if (v.length === 16) gl.uniformMatrix4fv(where, false, v);
+      else if (v.length === 4) gl.uniform4fv(where, v);
       else if (v.length === 3) gl.uniform3fv(where, v);
       else if (v.length === 2) gl.uniform2fv(where, v);
       else gl.uniform1f(where, v);

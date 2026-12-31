@@ -187,6 +187,7 @@ public static class TornFall
             }
         Splashes(piece, fall, seed, side, seconds, power, great, peat, body, across, ledges, curtains);
         Puffs(piece, fall, seed, side, seconds, power, great, peat, curtains);
+        if (fall.bent) Plume(piece, fall, seed, side, peat);
         return piece;
     }
 
@@ -205,11 +206,31 @@ public static class TornFall
                 float thrown = Thrown(fall, ledges, seed, x, 1f, seconds, 0.5f, ref struck);
                 var p = fall.at + side * (x + Splays(fall, x) * thrown) + fall.way * (thrown + fall.Bow(x) - 0.12f + 0.3f * high * up);
                 piece.at.Add(new Vector3(p.x, fall.foot - 0.03f + high * up, p.y));
-                piece.run.Add(new Vector4(curtains.Hangs(x, 1f), seconds, high * up, Splash + peat));
+                piece.run.Add(new Vector4(fall.bent ? 0.2f * (curtains.Hangs(x - 1f, 1f) + curtains.Hangs(x - 0.5f, 1f) + curtains.Hangs(x, 1f) + curtains.Hangs(x + 0.5f, 1f) + curtains.Hangs(x + 1f, 1f)) : curtains.Hangs(x, 1f), seconds, high * up, Splash + peat));
                 piece.more.Add(new Vector4(x + From(fall, seed), fall.High, body - Mathf.Abs(x), high));
                 piece.way.Add(new Vector4(fall.way.x, fall.way.y, power, great));
             }
         for (int k = from; k < from + 2 * across; k += 2) piece.tris.AddRange(new[] { k, k + 2, k + 1, k + 1, k + 2, k + 3 });
+    }
+
+    public const int PlumePuffs = 12;
+    public const float PlumeWide = 4.5f;
+
+    static void Plume(RiverWater.Piece piece, RiverFall fall, int seed, Vector2 side, float peat)
+    {
+        for (int n = 0; n < PlumePuffs; n++)
+        {
+            var p = fall.at + side * ((RiverNoise.Hash(seed, n, 101) - 0.5f) * 1.7f * fall.half) + fall.way * (4f + 3f * RiverNoise.Hash(seed, n, 102));
+            int from = piece.at.Count;
+            for (int c = 0; c < 4; c++)
+            {
+                piece.at.Add(new Vector3(p.x, fall.foot + 1.5f, p.y));
+                piece.run.Add(new Vector4((c & 1) * 2f - 1f, (c >> 1) * 2f - 1f, (n + 0.6f * RiverNoise.Hash(seed, n, 103)) / PlumePuffs, Mist + peat));
+                piece.more.Add(new Vector4(0f, fall.High, 1f, 0f));
+                piece.way.Add(new Vector4(fall.way.x, fall.way.y, 1f, PlumeWide + 1.5f * RiverNoise.Hash(seed, n, 104)));
+            }
+            piece.tris.AddRange(new[] { from, from + 2, from + 1, from + 1, from + 2, from + 3 });
+        }
     }
 
     static void Puffs(RiverWater.Piece piece, RiverFall fall, int seed, Vector2 side, float seconds, float power, float great, float peat, Curtains curtains)
