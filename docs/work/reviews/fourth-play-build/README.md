@@ -116,7 +116,28 @@ node tools/measure/land/speed-pieces.mjs out/pieces --build unity/Builds/play-fu
 
 ## Proved
 
-The full run is still going; its result comes here.
+With no Unity. **Never all at once on the last code:** pieces came in until 22:00, so each was tested as it came, and the wide run is older than the last ten.
+
+| | |
+|---|---|
+| All 88 assemblies as Unity compiles them, and every shader a piece touched | compile, on the last code |
+| The lint; the whole solution builds | no errors, on the last code |
+| 59 of the test projects whole | about 7,600 green, after 606. Two tests of time were over their limit on a busy worker and green alone |
+| The island maker | some 2,500 green after 619 and 621, one red and mended (a bench named a village). Of the parts not reached then, all are green on tonight's code but one that did not end in its time: six classes about towns' work, dress and light |
+| The islands | 1,770 green after 606 before the worker's memory ran out, four red and mended by 619. On tonight's code only a fifth was run again whole, and every class a merge touches |
+| With every switch of the start files on, in one world | 27 green, after 633's first mends |
+| Every form of the dear shaders the start files ask for is in the build | green, on the last shaders |
+| Saves of 0.0.14 and the three play builds, the network's number | green |
+| The kept file of an island gives the same island | green, after 619 |
+
+**Red and left so:**
+
+- One plant of the jungle island 537591792 lies inside the rock, for the second look fills the hollow it stood in. Nobody sees it.
+- The vastest island holds 240 MB where 200 are allowed, until the second look has run (a long test).
+- A shower's rim in the clouds is narrower than its test asks, 4.4 dots for 5.7, with the third build's shaders too. The clouds' test of flight did not end in 25 minutes.
+- One long test of the near village, as in the third build, was not run again after 623.
+
+**Let the PC run the island maker and the islands whole before a release.**
 
 ## What is not right, worst first
 
