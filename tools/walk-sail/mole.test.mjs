@@ -67,3 +67,24 @@ test('its own sound weighs under 0.4 MB as sent, and every sound has its clip', 
   for (const s of town.sounds) assert.ok(town.clips[s.clip] && parts[s.clip], s.name);
   assert.ok(files.reduce((n, f) => n + brotliCompressSync(f, { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } }).length, 0) < 4e5);
 });
+
+test('a raft that misses the mole is stopped by the quay and the beach, though home\'s wide ground lies under them too', { skip }, async () => {
+  const { town, Port } = await landing(), [{ Aboard$ }, { bedOf }, { frameOf, Mountain }, { Frame }] = await Promise.all(['sails', 'bed', 'ports', 'frames'].map((f) => import(`./out/${f}.js`))), told = JSON.parse(readFileSync(join(out, 'crossing.json'), 'utf8')), f = frameOf(Mountain), plain = ({ at, side, ahead, middle }) => ({ at, side, ahead, middle }), wide = { frame: plain(Frame.ofHome()), grids: [{ x: 0, z: 0, step: 200, wide: 20, deep: 20, heights: new Float32Array(400).fill(-9) }] }, grounds = [wide, { frame: plain(f), grids: town.grids }];
+  assert.equal(bedOf(grounds, ...f.world(450, 200)) < -2, true);
+  assert.ok(bedOf(grounds, ...f.world(485, 303)) > 1);
+  for (const [x, z] of [[464, 285], [479, 280], [436, 285]]) {
+    const a = Aboard$.make(Float32Array.from(told.told)), { she } = a;
+    she.Lies(...told.told.slice(10, 12).map(Math.fround), ...told.home.dockHead.map(Math.fround));
+    she.Further(...Port.head.map(Math.fround));
+    she.Begins(1);
+    she.bedAt = ({ x: p, y: q }) => bedOf(grounds, p, q);
+    for (const [p, q, r] of Port.posts()) she.Post(...f.world(p, q).map(Math.fround), r);
+    she.Put(...f.world(x, z).map(Math.fround), 165);
+    a.Stands(0, true, 0.3, -1.3, true);
+    a.Holds(true);
+    for (let i = 0; i < 60 * 30; i++) a.Pass(1 / 30, i / 30);
+    a.Say(0);
+    const there = f.here(a.said[0], a.said[2]);
+    assert.ok(there[1] < 306, `from ${x}, ${z} she came to ${there}`);
+  }
+});

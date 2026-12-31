@@ -68,7 +68,10 @@ async function sails() {
   await steers(ann, 0.93, Hill);
   await wait(4000);
   await shots('3-near', ann, ben);
-  holds('she comes to the mole', await until(ann, () => window.walk.voyage.tied || Math.hypot(...window.walk.voyage.headOf('cone-landing').map((v, i) => v - window.walk.voyage.row[i * 2])) < 7, null, 50000), JSON.stringify((await facts(ann)).at));
+  holds('she comes to the mole', await until(ann, () => {
+    const { voyage: v } = window.walk, [x, z] = v.frame.here(v.row[0], v.row[2]);
+    return v.tied || (Math.abs(x - 450) < 8 && z > 250 && z < 300);
+  }, null, 50000), JSON.stringify((await facts(ann)).at));
   await lets(ann);
   await ann.evaluate(() => {
     const { voyage: v, state } = window.walk, turns = () => {
@@ -86,6 +89,10 @@ async function sails() {
   await looks(ann, 0, 0.08);
   await wait(500);
   await shots('4-mole', ann, ben);
+  holds('who is still aboard is shown where to step off', await until(ben, () => window.walk.voyage.shoreAt || !window.walk.voyage.on, null, 12000), JSON.stringify(await ben.evaluate(() => window.walk.voyage.shoreAt)));
+  const to = await ben.evaluate(() => window.walk.voyage.shoreAt);
+  if (to) await ben.touchscreen.tap(...to);
+  holds('and one touch puts them ashore', await until(ben, () => !window.walk.voyage.on && window.walk.body.at[1] > 1.2, null, 4000), JSON.stringify((await facts(ben)).at));
 }
 
 async function swum(p) {

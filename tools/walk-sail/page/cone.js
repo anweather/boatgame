@@ -179,7 +179,7 @@ export class Furnace extends LongMast {
     const raft = this.rafts;
     if (this.has === Pipe) return this.blows ? { at: Mouth, does: 'blown', mark: 'blows', up: 1.1 } : { at: Bellows, does: 'pumps', mark: 'pumps', up: 1.1 };
     if (this.has === Glass) return { at: Hook, does: 'hangs', mark: 'hangs', up: 2.3 };
-    if (this.has === Lamp) return raft ? { at: raft, does: 'hangsAboard', mark: 'hangs', up: 1.8 } : null;
+    if (this.has === Lamp) return raft ? { at: raft, does: 'hangsAboard', mark: 'boards', up: 1.8 } : null;
     if (this.has === Stone) return { at: this.aims(), does: 'throws', mark: 'throws', up: -1.2 };
     const { at } = this, waits = this.mates.some((m) => m.has === Pipe), pumped = this.mates.some((m) => m.pumps), all = [{ at: waits && !pumped ? Bellows : Pipes, does: waits && !pumped ? 'pumps' : 'takesPipe', mark: waits && !pumped ? 'pumps' : 'pipe', up: 1.05, shows: Shows }, { at: Heap, does: 'takesStone', mark: 'stone', up: 0.5, shows: Near }];
     if (raft) all.push({ at: Stand, does: 'takesLamp', mark: 'lamp', up: 1.1, shows: Near });

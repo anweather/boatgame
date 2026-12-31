@@ -6,7 +6,7 @@ import { Wish } from './wish.js';
 
 export const Caps = 'cap-landing', Mountain = 'cone-landing', Off = 34, Beside = 90, Carries = 3;
 
-const Apart = 0.85, row = (all, from, to, put) => {
+const Apart = 0.85, Quay = [[424, 446], [454, 476]], row = (all, from, to, put) => {
   for (let v = from; v <= to + 0.01; v += Apart) all.push([...put(v), 0.16]);
 };
 
@@ -24,12 +24,13 @@ export function mole() {
   const all = [], [x0, x1] = [446.6, 453.4], [z0, z1] = [258, 300];
   row(all, x0, x1, (x) => [x, z0]);
   for (const x of [x0, x1]) row(all, z0, z1, (z) => [x, z]);
+  for (const [from, to] of Quay) row(all, from, to, (x) => [x, 300.3]);
   return all;
 }
 
 export const Ports = {
   [Caps]: { head: [777.7, 159.4], ahead: [0.9659258, -0.2588190], middle: [300, 98.4], foot: [300, 134], shown: 'caps-far.json', lighter: 0.62, posts: piles, thing: () => import('./caps.js').then((m) => m.LampLine) },
-  [Mountain]: { head: [325.1, -292.9], ahead: [0.2588190, -0.9659258], middle: [450, 258], foot: [450, 303], shown: 'cone-far.json', lighter: 0.62, posts: mole, minds: 1.25, lights: lightsVaults, thing: () => import('./cone.js').then((m) => m.Furnace) },
+  [Mountain]: { head: [325.1, -292.9], ahead: [0.2588190, -0.9659258], middle: [450, 258], foot: [450, 303], shown: 'cone-far.json', lighter: 0.62, posts: mole, minds: 1.25, harbour: 34, lights: lightsVaults, thing: () => import('./cone.js').then((m) => m.Furnace) },
 };
 export const Towns = Object.keys(Ports), portOf = (key) => (Object.hasOwn(Ports, key) ? Ports[key] : null);
 
@@ -85,9 +86,18 @@ export class Ways {
     const { voyage: v, wish } = this, { mine } = v;
     if (v.key === 'home-village' && !v.works) wish.looks(dt, this.worldYaw, this.places);
     if (!v.works) wish.goes = null;
+    this.settles();
     if (!wish.goes) return;
     const to = this.places.find((p) => p.key === wish.goes)?.to ?? v.headOf(wish.goes), yaw = v.tied ? null : wish.heads(this.at, to, mine.oar || v.crew.oar === 0, !!v.thumbs.oar || ['KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight'].some((k) => v.keys.has(k)));
     if (yaw !== null) v.thumbs.heads(Math.atan2(...v.frame.way(Math.sin(yaw), Math.cos(yaw))));
+  }
+
+  settles() {
+    const { voyage: v, wish } = this, { way, oar } = v.thumbs;
+    if (oar || way === null || !v.mine.oar || v.tied) return void (this.held = null);
+    if (this.held !== null) return;
+    this.held = way;
+    if (!wish.goes) wish.goes = wish.near(this.wayOut(way), this.places);
   }
 
   leavesFor(key = this.wish.key) {

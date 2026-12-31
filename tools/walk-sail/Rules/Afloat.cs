@@ -19,7 +19,7 @@ public sealed class Afloat
 
     public const float Step = CoreBody.PhysicsStep * 2f, SheetRate = 30f, Gathered = 0.14f, Lowers = 0.55f, Hoists = 0.35f;
     const int Disagrees = 20;
-    const float LogsLow = -0.3f, GroundStiff = 14f, GroundEase = 5f, GroundRub = 0.9f, ShoveFast = 0.9f, BowOff = 0.5f, PostStiff = 22f, PostEase = 6f;
+    const float LogsLow = -0.3f, GroundStiff = 14f, GroundEase = 5f, GroundRub = 0.9f, ShoveFast = 0.9f, BowOff = 0.5f, PostStiff = 22f, PostEase = 6f, Beside = 4f;
 
     public readonly CoreBoat boat;
     public readonly SeaWaves waves = new SeaWaves();
@@ -381,6 +381,7 @@ public sealed class Afloat
         float wide = boat.design.beam * 0.5f, length = boat.design.length * 0.5f;
         foreach (var post in posts)
         {
+            if (Mathf.Abs(post.x - body.position.x) > Beside || Mathf.Abs(post.y - body.position.z) > Beside) continue;
             var from = body.InverseTransformPoint(new Vector3(post.x, body.position.y, post.y));
             float x = Mathf.Abs(from.x) - wide - post.z, z = Mathf.Abs(from.z) - length - post.z;
             if (x >= 0f || z >= 0f) continue;

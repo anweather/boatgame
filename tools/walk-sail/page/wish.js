@@ -1,5 +1,5 @@
-// Where one would like to go, told by nobody and asked of nobody: the place out at sea one last looked at for a while, or pointed to. Whoever then takes the oar at home is pushed off that way and has the wind for it, and the oar keeps her on it until a hand moves the oar itself. Pure sums but for what `Ways` (ports.js) hands in.
-export const Near = 0.2, Points = 0.3, Fades = 30, Least = 0.5, Kept = 120, Beyond = 1.5, There = 14;
+// Where one would like to go, told by nobody and asked of nobody: the place out at sea one last looked at for a while, or pointed to. Whoever then takes the oar at home is pushed off that way and has the wind for it, and the oar keeps her on it until a hand moves the oar itself; left pointing nearly at a place, it settles on its landing. Pure sums but for what `Ways` (ports.js) hands in.
+export const Near = 0.2, Points = 0.3, Fades = 30, Least = 0.5, Kept = 120, Beyond = 1.5, There = 9, Settles = 0.2;
 
 const around = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -23,6 +23,10 @@ export class Wish {
     if (!near || near.off > Points) return null;
     this.pointed = { key: near.key, for: 0 };
     return near.key;
+  }
+
+  near(yaw, places) {
+    return places.map(({ key, way }) => ({ key, off: Math.abs(around(way - yaw)) })).filter((p) => p.off < Settles).sort((a, b) => a.off - b.off)[0]?.key ?? null;
   }
 
   get key() {
