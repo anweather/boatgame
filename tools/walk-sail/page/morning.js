@@ -6,7 +6,7 @@ import { Ring } from './ring.js';
 import { Watched } from './watched.js';
 import { Who } from './friends.js';
 
-const said_ = location.hash, was = said_.includes('was'), watches = said_.includes('watched'), Wakes = 7, Rests = 1.4, SeenFrom = 14, Warns = 27, Struck = 3.4, Past = 7, Shows = 3.2, Answers = 5, Seeks = 14, StrokeLong = 2.4;
+const said_ = location.hash, was = said_.includes('was'), watches = said_.includes('watched'), Wakes = 7, Rests = 1.4, SeenFrom = 14, Warns = 27, Struck = 3.4, Past = 7, Shows = 3.2, Answers = 5, Seeks = 14, Treks = 16, StrokeLong = 2.4;
 const soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), Mended = !was, RowSeat = [0, -0.45], Oars = [[-1.05, 0.25, -0.5], [1.05, 0.25, -0.5]], Grip = [0.12, 0.45, -1.5], AtMast = [0, 1.15, 1.4];
 const RowSigns = [{ mark: 'oars', ways: 'side up' }, { mark: 'eye', ways: 'side' }];
 const around = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -219,6 +219,10 @@ export class Morning {
     }
     if ((this.touch || ['mast', 'back', 'drift'].includes(this.signIs)) && Mended && this.signAt && Math.hypot(at[0] - this.signAt[0], at[1] - this.signAt[1]) < (this.touch ? 44 : 60)) return this.signed() ? 'hand' : null;
     if (this.whole || this.voyage.on) return null;
+    if (this.touch && this.markAt && Math.hypot(at[0] - this.markAt.at[0], at[1] - this.markAt.at[1]) < 44) {
+      this.trek = { ...this.markAt, for: Treks };
+      return 'hand';
+    }
     if (this.hand?.stays) {
       if (!this.onTheLog(at) && !(this.beach.lays && this.placeAt && Math.hypot(at[0] - this.placeAt[0], at[1] - this.placeAt[1]) < 80)) return null;
       this.letting = { id: t.id, x: t.x, y: t.y, far: 0 };
@@ -402,7 +406,23 @@ export class Morning {
     return this.whole ? 'on the beach beside the whole raft' : this.carries ? `with ${beach.things[beach.held].kind === 1 ? 'a log' : 'the mast'} in their hands` : beach.looked >= 0 ? 'looking at a part of the raft' : 'on the cay';
   }
 
+  treks(dt) {
+    const { trek: t, voyage: v } = this, [x, , z] = this.body.at;
+    if (!t) return;
+    t.for -= dt;
+    if (t.for < 0 || v.ownWay || v.on || this.carries !== t.carries || Math.hypot(x - t.x, z - t.z) < t.near) {
+      v.walksOn(false);
+      if (!v.ownWay && t.for > 0) this.state.pitch = Math.min(this.state.pitch, -0.3);
+      this.trek = null;
+      return;
+    }
+    v.facesBy(t.x, t.z);
+    v.walksOn();
+  }
+
   hands(dt, down) {
+    this.treks(dt);
+    this.markAt = null;
     const { beach, watched, state, voyage } = this, afoot = !voyage.on && !down, { eye, way } = this.ray(this.carries ? [innerWidth / 2, innerHeight / 2] : this.aims()), level = Math.max(-0.12, voyage.pose.at[1] - 0.05), logs = beach.raft.LogsPlaced, early = beach.tooEarly, held = beach.held;
     beach.Step(...eye, ...way, (state.yaw * 180) / Math.PI, this.closes, !!this.hand, afoot, level, dt);
     this.closes = false;
@@ -445,12 +465,16 @@ export class Morning {
     const placed = beach.raft.LogsPlaced * 2 + (this.carries ? 1 : 0);
     if (placed !== this.placed || down) Object.assign(this, { placed, seeksFrom: this.gone });
     if (wanted && beach.looked < 0) {
-      if (this.answers > this.gone || this.gone - this.seeksFrom > Seeks) this.ring.on(this.kept(wanted), this.touch ? 'finger' : 'mouse');
+      if (this.answers > this.gone || this.gone - this.seeksFrom > Seeks) {
+        this.markAt = { at: this.kept(wanted), x: next.x.at.x, z: next.x.at.z, near: 1.5, carries: false };
+        this.ring.on(this.markAt.at, this.touch ? 'finger' : 'mouse');
+      }
       else if (wanted[0] > 0 && wanted[0] < innerWidth) gaps.push(wanted);
     }
     if (Mended && this.carries && !beach.lays) {
       const { site: [sx, sz] } = this.told;
-      this.ring.on(this.kept(this.screen([sx, 0.6, sz], true)), this.touch ? 'puts' : 'plus');
+      this.markAt = { at: this.kept(this.screen([sx, 0.6, sz], true)), x: sx, z: sz, near: 2.6, carries: true };
+      this.ring.on(this.markAt.at, this.touch ? 'puts' : 'plus');
     }
     this.ring.gaps(gaps);
     if (Mended && !down) this.keepsOut();
