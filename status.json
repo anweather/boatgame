@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T23:13:02-07:00",
+ "at": "2026-12-30T23:18:53-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -76,13 +76,31 @@
   "open": 59,
   "all": 294
  },
- "workers": 13,
+ "workers": 11,
  "ask": {
   "title": "Restart PC after the build?",
   "line": "When it suits",
   "url": "https://claude.ai/artifact/Burr9A8dRMKmMBPWja12Rc"
  },
  "log": [
+  {
+   "title": "Your new build is made",
+   "line": "Being checked",
+   "at": "2026-12-30T23:00:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-4"
+  },
+  {
+   "title": "Every fire's coals glow",
+   "line": "In build five",
+   "at": "2026-12-30T23:17:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/embers-and-rooms/docs/work/reviews/embers-and-rooms"
+  },
+  {
+   "title": "Web game: better steering",
+   "line": "And a squall",
+   "at": "2026-12-30T23:07:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/stack/web-game-second/docs/work/reviews/web-game/second"
+  },
   {
    "title": "Web game on your server",
    "line": "Not public yet",
@@ -136,24 +154,6 @@
    "line": "Real shingle too",
    "at": "2026-12-30T20:47:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/look/landing-sand/docs/research/looks/landing-sand"
-  },
-  {
-   "title": "No more bare islands",
-   "line": "Trees from afar",
-   "at": "2026-12-30T20:37:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/bugfix/lane-and-bare-hill/docs/work/reviews/lane-and-bare-hill"
-  },
-  {
-   "title": "Villagers no longer jump",
-   "line": "300 worlds clean",
-   "at": "2026-12-30T20:15:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/bugfix/third-build-faults/docs/work/reviews/third-build-faults"
-  },
-  {
-   "title": "Web game tried on the PC",
-   "line": "Works for four",
-   "at": "2026-12-30T20:10:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/stack/web-game/docs/work/reviews/web-game/whole"
   }
  ]
 }
