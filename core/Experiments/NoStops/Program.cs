@@ -36,6 +36,7 @@ public static class NoStopsProgram
     {
         Cost.CountThisThread();
         if (args.Length > 0 && args[0] == "sleep") return Sleep();
+        if (args.Length > 0 && args[0] == "plants") return PlantsLaid.Say();
         if (args.Length > 0 && args[0] == "trade") return TradeStands.Say();
         double minutes = args.Length > 1 ? double.Parse(args[1], CultureInfo.InvariantCulture) : 30.0;
         float shift = args.Length > 2 ? float.Parse(args[2], CultureInfo.InvariantCulture) : 0f;

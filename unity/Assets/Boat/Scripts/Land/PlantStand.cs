@@ -11,6 +11,7 @@ public sealed partial class PlantStand
     {
         public Bounds bounds;
         public readonly List<Matrix4x4>[] kinds = new List<Matrix4x4>[Kinds];
+        public readonly List<byte>[] lots = new List<byte>[Kinds];
     }
 
     static Mesh[] meshes;
@@ -39,12 +40,14 @@ public sealed partial class PlantStand
             if (!bySquare.TryGetValue(key, out var p))
             {
                 p = new Patch { bounds = new Bounds(at, Vector3.zero) };
-                for (int k = 0; k < Kinds; k++) p.kinds[k] = new List<Matrix4x4>();
+                for (int k = 0; k < Kinds; k++) (p.kinds[k], p.lots[k]) = (new List<Matrix4x4>(), new List<byte>());
                 bySquare[key] = p;
                 patches.Add(p);
             }
             p.bounds.Encapsulate(new Bounds(at + Vector3.up * size.y * 0.5f, new Vector3(Mathf.Max(size.x, size.z), size.y, Mathf.Max(size.x, size.z)) * 1.5f + Vector3.one));
-            p.kinds[(int)kind].Add(Matrix4x4.TRS(at, turn, size));
+            var stands = Matrix4x4.TRS(at, turn, size);
+            p.kinds[(int)kind].Add(stands);
+            p.lots[(int)kind].Add((byte)TreeLevels.LotOf(stands));
             extent.Encapsulate(p.bounds);
             Counts[(int)kind]++;
         }
@@ -85,18 +88,23 @@ public sealed partial class PlantStand
         if (gloryClosed == null) gloryClosed = Make(gloryClosedShape, "Vine closed");
     }
 
-    internal static Mesh Make(ForestShapes.Shape s, string name)
+    internal static Mesh Make(ForestShapes.Shape s, string name) => Make(new ShapeReady(s, Glossiest), name);
+
+    internal static Mesh Make(ShapeReady ready, string name)
     {
+        var s = ready.shape;
         var m = new Mesh { name = name, hideFlags = HideFlags.DontSave };
         m.SetVertices(s.verts);
         m.SetNormals(s.normals);
-        m.SetColors(s.colors.ConvertAll(c => new Color(c.r, c.g, c.b, Mathf.Min(c.a, Glossiest))));
-        m.SetUVs(2, s.Second());
+        m.SetColors(ready.colours);
+        m.SetUVs(2, ready.second);
         m.SetUVs(3, s.sway);
         if (s.Cut) m.subMeshCount = 2;
         m.SetTriangles(s.tris, 0, s.CutFrom, 0);
         if (s.Cut) m.SetTriangles(s.tris, s.CutFrom, s.tris.Count - s.CutFrom, 1);
-        m.RecalculateBounds();
+        var box = new Bounds();
+        box.SetMinMax(ready.low, ready.high);
+        m.bounds = box;
         return m;
     }
 
@@ -152,9 +160,17 @@ public sealed partial class PlantStand
             distant[i] = d;
         }
         bool upload = stale;
-        if (stale) Gather();
-        for (int k = 0; k < near.Length; k++) Drawn(k, near[k], upload);
+        if (stale)
+            using (Cost.Of("PlantStand.Gather")) Gather();
+        using (Cost.Of("PlantStand.Send"))
+        {
+            coming.Begins(GameClock.Scripted || GameClock.FramesFixed);
+            for (int k = 0; k < near.Length; k++)
+                if (near[k].places.Count > 0 && coming.May(k % Kinds, near[k % Kinds].Known || near[Kinds + k % Kinds].Known || near[2 * Kinds + k % Kinds].Known)) Drawn(k, near[k], upload);
+        }
     }
+
+    readonly KindsComing coming = new();
 
     void Gather()
     {
@@ -167,13 +183,13 @@ public sealed partial class PlantStand
             {
                 if (shapes[Kinds + k] == null)
                 {
-                    TreeLevels.Add(near[k].places, patches[i].kinds[k], TreeLevels.Form.Whole, Small((Kind)k) ? low[i] : high[i], 1f);
+                    TreeLevels.Add(near[k].places, patches[i].kinds[k], TreeLevels.Form.Whole, Small((Kind)k) ? low[i] : high[i], 1f, 0f, patches[i].lots[k]);
                     continue;
                 }
-                TreeLevels.Add(near[k].places, patches[i].kinds[k], TreeLevels.Form.Whole, beyond[i], whole[i]);
+                TreeLevels.Add(near[k].places, patches[i].kinds[k], TreeLevels.Form.Whole, beyond[i], whole[i], 0f, patches[i].lots[k]);
                 float last = shapes[2 * Kinds + k] == null ? 0f : distant[i];
-                TreeLevels.Add(near[Kinds + k].places, patches[i].kinds[k], TreeLevels.Form.Plain, beyond[i], whole[i], last);
-                if (last > 0f) TreeLevels.Add(near[2 * Kinds + k].places, patches[i].kinds[k], TreeLevels.Form.Distant, beyond[i], whole[i], last);
+                TreeLevels.Add(near[Kinds + k].places, patches[i].kinds[k], TreeLevels.Form.Plain, beyond[i], whole[i], last, patches[i].lots[k]);
+                if (last > 0f) TreeLevels.Add(near[2 * Kinds + k].places, patches[i].kinds[k], TreeLevels.Form.Distant, beyond[i], whole[i], last, patches[i].lots[k]);
             }
         }
     }
