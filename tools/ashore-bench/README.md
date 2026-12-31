@@ -8,7 +8,7 @@ on a software Vulkan driver (Mesa's lavapipe), through the sky bench's host (`..
 Set up the machine as `tools/sky-bench/README.md` says (lavapipe, the Vulkan headers, dxc, spirv-cross, .NET 8), then:
 
 ```sh
-dotnet tools/ashore-bench/build/laid/ashorelaid.dll find 1 2 3        # seed, key, kind, form, radius, peak, km from home
+dotnet tools/ashore-bench/build/laid/ashorelaid.dll find 1 2 3        # world, key, kind, form, radius, peak, km from home, its own seed
 node tools/ashore-bench/bench.mjs draw 1 536936480 out/ --name downs   # five eyes, about 10 s
 node tools/ashore-bench/bench.mjs draw 1 536936480 out/ --eyes in40,in200 --size 1600x900 --plants
 node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.png="Green downs|the landing" ...
@@ -85,6 +85,8 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
   `BENCH_SEA_HIGH=<metres>` raises or lowers the stand-in sea; `mouth-sea <folder> x:y:z>x:y:z ...` writes the valley's mouth for `sea-bench/bench.mjs draw --land <folder>/0`.
 - `--worn` (#1770): with `-worn-valley`, on the island `valley`; with `--cliffs` its rock too, as a player has it: `draw 1 valley out --river --worn --cliffs --eyes "60:-40:1.7>105:250:45"`. `ashorelaid.dll worn-wait` times what it adds (`-valley-rock-flows` or `-valley-rock-plain` after it for either older rock), `ashorelaid.dll valley-map <file.ppm> [half the width, 440]` draws what grows where from above in five seconds. With `--river --worn` the bench wants `--plants --underfoot` too, as a player has them.
 - `--layers` with `--cliffs` (#1770): the cliffs in the layers of their own rock, **as a player has them** (`-cliffs-in-layers` is on in a build); without it, blocks of no order. `--valley-rock plain` or `flows` draws the valley's rock in either of its two older ways. `--played`: beside each picture the triangles and draws of the plants with far trees as the game's pictures, and the cliffs' (`Laid/Played.cs`; nothing left out behind a hill).
+- `--no-columns` (618): with `-no-columns`; `--columns-somewhere` with the word `somewhere` after it. The eyes `cliff<nth>:<metres>` (off the shore under the nth greatest wall over the sea) and `crag<nth>:<metres>` (before the foot of the nth anywhere), the same with a switch and without; `--again` with the second look for hollows (619) done; `--rock-told` draws each eye again saying which dots are rock, for `edges.py --told`; `--fine 1` draws each dot once.
+- `node tools/ashore-bench/plumb.mjs <folder> [--worlds 1,2] [--kinds jungle] [--by 3] [--no-columns]` (618): how upright the rock's edges are on each kind's highest island, from the sea at 80 and 300 m and from 20 m before a wall.
 - `python3 edges.py <picture>[=name][@x0,y0,x1,y1+...] ... [--draw <folder>]` (#1770; needs opencv): the share of a picture's long edges within 5 degrees of plumb and how even the steep ones' spacing is, inside boxes in shares of the picture that hold rock alone; photographs of rock have 0 to 13%.
 - `--animals life` (#246): the island's animals too, stepped by the clock with the eye for its crew; add `fish`, `hush`, `coming` (weather),
   `egg`, `lead` or `crabheld` to the word (`lifefish`, `lead`) for what the hand and the sky do. The eye `see<metres>-<Kind>[-<which>]` stands so far from a
@@ -121,7 +123,7 @@ from above, with `--set _BeachLook=1,0,0,0`, for the sea here is laid too coarse
 
 ## The far shape against the island
 
-`--as-played` draws both with the cliffs in broken layers and the old land, as a build has them; `--away`, `--fov` and `--lights noon,low` choose the view (643). `ashorelaid.dll far-woods - <seed>
+`--as-played` draws both with the cliffs in broken layers and the old land, as a build has them, with `--no-columns` in the rock without columns (656); `--away`, `--fov` and `--lights noon,low` choose the view (643). `ashorelaid.dll far-woods - <seed>
 <key>,<key> - --cliffs --layers --old-land` counts the trees, triangles and milliseconds of each far shape beside the raised island; `ashorelaid.dll far-heaps
 unity/Assets/Boat/Scripts/LandPlan/PlantedHeaps.cs` finds the far crowns' heaps anew after a tree's shape changed. Since 643 `~far` draws none of the island's own broken rock; before, it did.
 

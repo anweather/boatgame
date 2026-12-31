@@ -182,6 +182,7 @@
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffs.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsChoked.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsOpened.cs"                       Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsRocky.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsSwitch.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsWedged.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenSkin.cs"                               Module="landplan" />
@@ -438,6 +439,7 @@
     <GameModuleFile Include="$(Game)LandPlan/LandLook.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LavaFlows.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LayerFlows.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/LayerHere.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LayerPage.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/Laying.cs"                                   Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LeadingLine.cs"                              Module="landplan" />
@@ -458,6 +460,7 @@
     <GameModuleFile Include="$(Game)LandPlan/MilkyFall.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/MudRunnels.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/NearSquares.cs"                              Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/NoColumnsSwitch.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/NumbersPacked.cs"                            Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/OffAShore.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/OldShrine.cs"                                Module="landplan" />
@@ -545,10 +548,12 @@
     <GameModuleFile Include="$(Game)LandPlan/RockGround.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockHanded.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockHold.cs"                                 Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/RockHoldFloods.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockKept.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockKind.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockKnown.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockLump.cs"                                 Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/RockMasses.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockNoise.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockParts.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockSettling.cs"                             Module="landplan" />
@@ -2410,6 +2415,7 @@
     <GameModuleFile Include="$(Game)Air/RocOutline.cs"                                    Module="air" />
     <GameModuleFile Include="$(Game)Air/RocSquare.cs"                                     Module="air" />
     <GameModuleFile Include="$(Game)Far/FarGrown.cs"                                      Module="far" />
+    <GameModuleFile Include="$(Game)Far/FarRockFiner.cs"                                  Module="far" />
     <GameModuleFile Include="$(Game)Far/FarKeys.cs"                                       Module="far" />
     <GameModuleFile Include="$(Game)Far/FarSightRules.cs"                                 Module="far" />
     <GameModuleFile Include="$(Game)Far/FarSights.cs"                                     Module="far" />

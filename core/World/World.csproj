@@ -261,6 +261,7 @@
     <Compile Include="$(Game)Far/ViewSums.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/FarKeys.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/FarSkyline.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Far/FarRockFiner.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/FarWoods.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Far/FarSights.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Fire/SmokeOrder.cs" Link="Game/%(Filename)%(Extension)" />
@@ -587,6 +588,7 @@
     <Compile Include="$(Game)LandPlan/RockTree.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/RockFalls.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/RockHold.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/RockHoldFloods.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/StoneRest.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/SkinBed.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/CliffHold.cs" Link="Game/%(Filename)%(Extension)" />
@@ -599,9 +601,11 @@
     <Compile Include="$(Game)LandPlan/LavaFlows.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/LayerPage.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/LayerFlows.cs" Link="Game/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)LandPlan/ChokedClefts.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/RockAslant.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/StoneLayers.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/LayerHere.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/RockMasses.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/NoColumnsSwitch.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/MilkyFall.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/MudRunnels.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/LeftFine.cs" Link="Game/%(Filename)%(Extension)" />
@@ -626,6 +630,7 @@
     <Compile Include="$(Game)LandPlan/HoleEdges.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/BrokenCliffsChoked.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/BrokenCliffsOpened.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/BrokenCliffsRocky.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/CliffLook.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/CliffsHanded.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/FarGround.cs" Link="Game/%(Filename)%(Extension)" />
@@ -680,6 +685,7 @@
     <Compile Include="$(Game)LandPlan/RockNoise.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/ForestRock.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/CavePlan.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)LandPlan/ChokedClefts.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/ChokedPockets.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/CaveField.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)LandPlan/CaveMesh.cs" Link="Game/%(Filename)%(Extension)" />

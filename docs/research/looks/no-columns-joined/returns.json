@@ -1,0 +1,27 @@
+{
+ "brief": 656,
+ "branch": "stack/no-columns-on-five",
+ "ready": true,
+ "page": null,
+ "look": [
+  "1-sandstone.jpg",
+  "3-granite.jpg",
+  "7-from-2200-m.jpg"
+ ],
+ "wrong": [
+  "Three small places (0.3 to 0.6 m2) still hold a player, on 3 of 42 islands asked: 6/539426912, 6/536281136, 1/537591888; 27 of the 42 were asked just before the last change to the rock's skin",
+  "Dolerite is still 73% (1 m) and 182% (half a metre) slower to make than today's pipes, which became quicker by the same work; against the pipes as they were 46% and 60%, from 92% and 143%",
+  "From 2.2 km the sandstone's thin bands and all overhangs are missing, and granite stacks by the shore look grooved",
+  "The lava's far outline is 1.7 dots off, the limit is 1.5",
+  "With the word off today's cliffs differ a little from the fourth build at some cleft edges (one line of 636's, kept)",
+  "Three tests fail, as they do on 648's own last commit: AStartStandsWhereThePageSays(B), AnIslandReadFromItsFilesIsTheSame (both)",
+  "Not opened in Unity, no frame rate measured, the Long tests not run"
+ ],
+ "next": [
+  "Start the build in Unity: the frame rate at a bird mountain",
+  "648 settles its three failing tests",
+  "Mend the three places, and ask the other islands with noplaceholds",
+  "The rock's own coarsest skin as the far shape, if bands and overhangs should show from afar"
+ ],
+ "ask": "Seen from the boat and then from the foot: is this the rock the ordinary islands should have from now on, also outside the play builds?"
+}

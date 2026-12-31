@@ -49,6 +49,7 @@ public static class CliffsAnswered
     {
         var asked = Asked(CliffsKept.RockOf(r.biome.id), r.seed, r.biome, kept);
         (asked.page, asked.wet) = (CliffsKept.PageOf(r.biome.id), r.biome.wetness > CliffsKept.WetFrom);
+        asked.page = NoColumnsSwitch.PageFor(asked.page, asked.seed, CommandLine.Given);
         return asked;
     }
 

@@ -551,6 +551,7 @@ Far/FarKeys.cs
 Far/FarSightRules.cs
 Far/FarSights.cs
 Far/FarSkyline.cs
+Far/FarRockFiner.cs
 Far/FarWoods.cs
 Far/FlatWorld.cs
 Far/ForestFar.cs
@@ -1791,6 +1792,7 @@ LandPlan/LakeSheet.cs
 LandPlan/LandLook.cs
 LandPlan/LavaFlows.cs
 LandPlan/LayerFlows.cs
+LandPlan/LayerHere.cs
 LandPlan/LayerPage.cs
 LandPlan/Laying.cs
 LandPlan/LeadingLine.cs
@@ -1806,6 +1808,7 @@ LandPlan/LooseStones.cs
 LandPlan/MadeAhead.cs
 LandPlan/MilkyFall.cs
 LandPlan/MudRunnels.cs
+LandPlan/NoColumnsSwitch.cs
 LandPlan/OffAShore.cs
 LandPlan/OldShrine.cs
 LandPlan/PalmPlan.cs
@@ -1881,9 +1884,11 @@ LandPlan/RockFalls.cs
 LandPlan/RockForm.cs
 LandPlan/RockGround.cs
 LandPlan/RockHold.cs
+LandPlan/RockHoldFloods.cs
 LandPlan/RockKind.cs
 LandPlan/RockKnown.cs
 LandPlan/RockLump.cs
+LandPlan/RockMasses.cs
 LandPlan/RockNoise.cs
 LandPlan/RockSettling.cs
 LandPlan/RockShoals.cs

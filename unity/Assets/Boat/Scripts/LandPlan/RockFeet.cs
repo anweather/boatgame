@@ -45,7 +45,7 @@ public sealed partial class BrokenCliffs
     {
         int q = n - 1;
         var near = Feet();
-        crest = new RareGrid(Crests(near), 0f);
+        crest = new RareGrid(layers?.masses != null ? NoLoneSpires(Crests(near)) : Crests(near), 0f);
         if (ownBrow) brow = new RareGrid(near, 99f);
         foreach (var s in scars.all) s.Rests = RestsAt(s);
         for (int j = 0; j < q; j++)

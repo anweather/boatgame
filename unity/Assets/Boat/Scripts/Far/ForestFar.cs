@@ -16,7 +16,9 @@ public static class ForestFar
         public Vector2[] lets;
         public float[] ground, rock;
         public int[] tris, things;
-        public int standing;
+        public int standing, finerCorners;
+        public int[] finer;
+        public bool[] finerCells;
         public int[] crownOf;
         public float[] goesAt;
         public float highest;

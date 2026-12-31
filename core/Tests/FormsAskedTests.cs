@@ -144,7 +144,7 @@ public class FormsAskedTests
             yield return new[] { SeaLooks.For(asked, beach, steady, false, args.Contains(ManyStars.Flag), lamp, low), out_ ? "SEA_KEPT_OUT" : "", high ? "SEA_FROM_HIGH" : "", met ? "SEA_MET" : "", args.Contains(LowHaze.Flag) ? LowHaze.Keyword : "" };
     }
 
-    static readonly string[] Rocks = { "", "_ROCK_COLUMNS", "_ROCK_LAYERS", "_ROCK_GORGE", "_ROCK_GORGE_LAYERS", "_ROCK_PEAK", "_ROCK_STEM", "_ROCK_FLOWS", "_ROCK_CALM", "_ROCK_FEET", "_ROCK_FEET_LAYERS", "_ROCK_POOLS" };
+    static readonly string[] Rocks = { "", "_ROCK_COLUMNS", "_ROCK_LAYERS", "_ROCK_GORGE", "_ROCK_GORGE_LAYERS", "_ROCK_PEAK", "_ROCK_STEM", "_ROCK_FLOWS", "_ROCK_CALM", "_ROCK_FEET", "_ROCK_FEET_LAYERS", "_ROCK_MASSES", "_ROCK_GMASSES", "_ROCK_POOLS" };
 
     static IEnumerable<string[]> CliffsWords(string[] args)
     {
@@ -225,7 +225,7 @@ public class FormsAskedTests
         }
     }
 
-    [TestCase(Cliff, "ForwardLit", 208, 104)]
+    [TestCase(Cliff, "ForwardLit", 240, 120)]
     [TestCase("Hidden/Boat/Cloud Pass", "Trace", 80, 16)]
     [TestCase("Hidden/Boat/Cloud Pass", "Line", 12, 4)]
     [TestCase("Boat/Sky", "the one pass", 60, 6)]

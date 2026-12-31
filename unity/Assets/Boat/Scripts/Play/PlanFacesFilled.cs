@@ -131,6 +131,12 @@ public static class PlanFacesFilled
 
         public float RockShare(IslandSeen island, Vector2 local) => Rock(Of(island))?.Share(local) ?? 0f;
 
+        public int RockFiner(IslandSeen island) => Rock(Of(island))?.Finer ?? 1;
+
+        public Color RockLedge(IslandSeen island) => Rock(Of(island))?.Ledge ?? default;
+
+        public System.Func<Vector3, uint> RockMasses(IslandSeen island) => Rock(Of(island))?.Masses() ?? (_ => 0u);
+
         public Vector2 RockAside(IslandSeen island, Vector2 local) => Rock(Of(island))?.Aside(local) ?? Vector2.zero;
 
         public Color RockFar(IslandSeen island, Vector2 local, Color ground) => Rock(Of(island))?.Over(local, ground) ?? ground;
