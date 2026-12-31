@@ -303,7 +303,7 @@ public static class ChalkParts
                 foreach (int side in new[] { 0, rows })
                     g.Sheet(cols, 1, (i, j) => At(AA(side), LL(i), j == 0 ? 0f : Fat(AA(side), LL(i))), (i, _) => U(seed, i, 8413) < 0.5f ? OldStraw : DeepStraw, false, side == 0 == alongZ);
                 foreach (int end in new[] { 0, cols })
-                    g.Sheet(rows, 1, (i, j) => At(AA(i), LL(end), j == 0 ? 0f : Fat(AA(i), LL(end)) * (1f + 0.55f * Mathf.Pow(Mathf.Max(0f, 1f - Mathf.Abs(Across(i, rows)) * 3f), 2f))), (i, _) => U(seed, i, 8414) < 0.5f ? OldStraw : DeepStraw, false, end == 0 != alongZ);
+                    Butt(g, end == 0 ? -1f : 1f, rows, (i, top) => At(AA(i), LL(end), top ? Fat(AA(i), LL(end)) * (1f + 0.55f * Mathf.Pow(Mathf.Max(0f, 1f - Mathf.Abs(Across(i, rows)) * 3f), 2f)) : 0f), i => U(seed, i, 8414) < 0.5f ? OldStraw : DeepStraw);
             }
             Lay(GrownShown.Whole, n, m);
             Lay(GrownShown.Plain, Mathf.Max(3, n / 3), 8);
@@ -320,6 +320,23 @@ public static class ChalkParts
             var g2 = new Grown(r) { shown = GrownShown.Whole, within = true };
             float in0 = l0 + 0.05f, in1 = l1 - 0.05f;
             g2.Sheet(Mathf.Max(3, n / 2), 8, (i, j) => At(Mid + (Half - 0.02f) * Across(j, 8), Mathf.Lerp(in0, in1, i / (float)Mathf.Max(3, n / 2)), -0.03f), (i, j) => (i + j) % 3 == 0 ? OldStraw : DeepStraw, false, alongZ);
+        }
+
+        void Butt(Grown g, float outward, int rows, Func<int, bool, Vector3> at, Func<int, string> look)
+        {
+            var way = (alongZ ? Vector3.forward : Vector3.right) * outward;
+            void Facing(Vector3 a, Vector3 b, Vector3 c, string l)
+            {
+                if (Vector3.Dot(Vector3.Cross(b - a, c - a), way) < 0f) (b, c) = (c, b);
+                g.Facet(a, b, c, l);
+            }
+            for (int i = 0; i + 1 < rows; i += 2)
+            {
+                Vector3 from = at(i, false), to = at(i + 2, false), over = at(i + 1, true);
+                Facing(from, at(i, true), over, look(i));
+                Facing(from, over, to, look(i));
+                Facing(to, over, at(i + 2, true), look(i + 1));
+            }
         }
 
         static float Across(int j, int m)
