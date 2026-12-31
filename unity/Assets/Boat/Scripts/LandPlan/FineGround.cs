@@ -42,8 +42,7 @@ public sealed partial class FineGround
     public readonly float step, half;
     public readonly HashSet<int> cells = new();
     readonly Dictionary<int, int> wider = new();
-    public Vector3[] verts, normals, sunk;
-    public Vector3[] Drawn => sunk ?? verts;
+    public Vector3[] verts, normals;
     public Color[] colors;
     public float[] worked, earth, grassless;
     public int[] tris;
@@ -95,13 +94,6 @@ public sealed partial class FineGround
         g.Make(heights, coarse, centre, truth);
         g.Grassless(areas, centre);
         return g;
-    }
-
-    public void Sink(System.Func<Vector2, float> by)
-    {
-        var drawn = new Vector3[verts.Length];
-        GridRows.Each(verts.Length, k => drawn[k] = verts[k] - Vector3.up * by(new Vector2(verts[k].x, verts[k].z)));
-        sunk = drawn;
     }
 
     public static System.Func<int, Color> AskedOnce(System.Func<int, Color> of)

@@ -35,7 +35,7 @@ public class UnderfootBareLaidTests
             var g = island.Of<GroundStep.Made>();
             var tris = (int[])g.tris.Clone();
             var at = eye - new Vector3(plan.centre.x, 0f, plan.centre.y);
-            var cells = UnderfootCells.Sort(island.verts, tris, UnderfootBare.Of(plan, GroundLookStep.Worked(plan, island.Of<GroundLookStep.Made>()).Any).Among(island.verts, island.normals, island.colors));
+            var cells = UnderfootCells.Sort(island.verts, tris, UnderfootBare.Of(plan, GroundLookStep.Worked(island).Any).Among(island.verts, island.normals, island.colors));
             var (all, near) = Within(at, island.verts, tris, cells);
             if (g.skin != null)
             {

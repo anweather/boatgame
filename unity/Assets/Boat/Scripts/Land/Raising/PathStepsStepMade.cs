@@ -16,6 +16,7 @@ public sealed partial class PathStepsStep : RaisingStep
         public StepsLaid laid;
         public Vector2 low, high;
         public float leaves;
+        public bool onRock;
 
         public bool Near(Vector2 local, float past) => local.x > low.x - past && local.y > low.y - past && local.x < high.x + past && local.y < high.y + past;
     }
@@ -67,6 +68,16 @@ public sealed partial class PathStepsStep : RaisingStep
         return paths;
     }
 
+    public static List<Vector2> KeptClear(RaisedIsland island)
+    {
+        var flights = island.Of<Made>().flights;
+        if (flights.Count == 0) return island.standing;
+        var clear = new List<Vector2>(island.standing);
+        foreach (var f in flights)
+            for (int k = 0; k < f.of.path.line.Count; k += 4) clear.Add(f.of.path.line[k]);
+        return clear;
+    }
+
     static float Under(List<Flight> flights, Vector2 local)
     {
         float most = 0f;
@@ -77,7 +88,7 @@ public sealed partial class PathStepsStep : RaisingStep
 
     public static List<FineArea> Plan(RaisedIsland island, List<FineArea> areas)
     {
-        if (!StepsLook.Shown) return areas;
+        if (!IslandWorld.Current.PathSteps) return areas;
         var (plan, g) = (island.plan, island.Of<Made>());
         var paths = plan.WornPaths();
         if (paths.Count == 0) return areas;
@@ -101,6 +112,8 @@ public sealed partial class PathStepsStep : RaisingStep
             foreach (var flight in PathFlights.Of(own, ground, Free))
                 if (Of(island, flight, ground) is { } laid) g.flights.Add(laid);
         }
+        if (RiverGround.In(plan.made)?.land.great is { } great)
+            for (int k = 0; k < great.Laid.Count; k++) g.flights.Add(Bounded(new Flight { of = great.Flights[k], onRock = true, stuff = StepStuff.Slabs, laid = great.Laid[k], leaves = 0.1f, place = new StepsPlace { ground = PathGround.Rock, bareRock = 1f, ledges = 1f, fromBeach = 100f } }));
         if (g.flights.Count == 0) return areas;
         areas ??= new List<FineArea>();
         g.kept = Cells(island, g.flights, areas);
@@ -129,11 +142,16 @@ public sealed partial class PathStepsStep : RaisingStep
         var place = PlaceOf(island, flight, ground);
         var stuff = place.Chosen();
         float age = Mathf.Lerp(0.35f, 0.85f, Seeded.Unit(flight.path.seed, 7041, 1)), used = Mathf.Clamp01(flight.path.wear * 0.85f);
-        var laid = new StepsLaid(flight.path, ground, stuff, age, used, PathFlights.Steep * 0.8f);
+        var laid = new StepsLaid(flight.path, ground, stuff, age, used, PathFlights.Steep * 0.8f, PathFlights.LedIn);
         if (laid.steps.Count < 3) return null;
-        var (low, high) = (Vector2.one * float.MaxValue, Vector2.one * float.MinValue);
-        flight.path.Bounds(ref low, ref high, Reach);
-        return new Flight { of = flight, place = place, stuff = stuff, laid = laid, low = low, high = high, leaves = Mathf.Clamp01(0.15f + place.wood) * (stuff == StepStuff.Drift ? 0.2f : 1f) };
+        return Bounded(new Flight { of = flight, place = place, stuff = stuff, laid = laid, leaves = Mathf.Clamp01(0.15f + place.wood) * (stuff == StepStuff.Drift ? 0.2f : 1f) });
+    }
+
+    static Flight Bounded(Flight f)
+    {
+        (f.low, f.high) = (Vector2.one * float.MaxValue, Vector2.one * float.MinValue);
+        f.of.path.Bounds(ref f.low, ref f.high, Reach);
+        return f;
     }
 
     static Func<int, int, bool> Cells(RaisedIsland island, List<Flight> flights, List<FineArea> into)
@@ -143,6 +161,7 @@ public sealed partial class PathStepsStep : RaisingStep
         int across = Mathf.Max(2, Mathf.CeilToInt(step / 0.6f));
         foreach (var f in flights)
         {
+            if (f.onRock) continue;
             int i0 = Mathf.Max(0, Mathf.FloorToInt((f.low.x + half) / step)), i1 = Mathf.Min(n - 2, Mathf.FloorToInt((f.high.x + half) / step));
             int j0 = Mathf.Max(0, Mathf.FloorToInt((f.low.y + half) / step)), j1 = Mathf.Min(n - 2, Mathf.FloorToInt((f.high.y + half) / step));
             for (int j = j0; j <= j1; j++)

@@ -1545,6 +1545,7 @@ Land/RaftBuilding.cs
 Land/Raising/GroundPoints.cs
 Land/Raising/LandComing.cs
 Land/Raising/RockCorner.cs
+Land/Raising/StepsPaint.cs
 Land/Raising/StepsSharedOut.cs
 Land/Raising/StreetsOverRock.cs
 Land/RiverBankShape.cs
@@ -1693,6 +1694,7 @@ LandPlan/Finds.cs
 LandPlan/FineGround.cs
 LandPlan/FineGroundEdges.cs
 LandPlan/FineGroundOutline.cs
+LandPlan/FineGroundSunk.cs
 LandPlan/FireMeets.cs
 LandPlan/FlatFaces.cs
 LandPlan/FlowPast.cs
@@ -1826,6 +1828,7 @@ LandPlan/OffAShore.cs
 LandPlan/OldShrine.cs
 LandPlan/PalmPlan.cs
 LandPlan/PathMarks.cs
+LandPlan/PathStepsSwitch.cs
 LandPlan/PictureEnds.cs
 LandPlan/PiecesBySquare.cs
 LandPlan/PlantBanks.cs
@@ -2233,6 +2236,7 @@ Paths/PathGround.cs
 Paths/PathNear.cs
 Paths/PathStones.cs
 Paths/PathVerge.cs
+Paths/Steps/PathFlights.cs
 Paths/Steps/StepStuff.cs
 Paths/Steps/StepsLaid.cs
 Paths/Steps/StepsShapes.cs

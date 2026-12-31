@@ -114,7 +114,8 @@ public sealed class StepsShapes : StepsSkin
         float t = rows[r], edge = laid.SideAt(s, t, x < 0f ? -1 : 1), shifted = t + Shift(s, t, behind[r], x);
         var at = Where(s, shifted, x, out _);
         float share = laid.Blend(s, t, x), own = laid.ground(at), high = Mathf.Lerp(own + Laps, laid.Earth(s, shifted + (risen ? 0.002f : 0f), x), share);
-        if (hem) high = own - Tucked;
+        float others = share <= 0f ? laid.Under(at) : 0f;
+        if (hem || others > 0f) high = own - others - Tucked;
         if (behind[r] >= 0) high += laid.Spilt(s, laid.steps[s.first + behind[r]], shifted, x) * share;
         float bumps = Rough(new Vector3(at.x, high * 0.6f, at.y), rock ? 0.35f : 0.22f) * (rock ? 0.03f : 0.014f) * share;
         float trodden = Mathf.Clamp01(1.15f - Mathf.Abs(x) / edge) * share * Mathf.Lerp(0.55f, 1f, laid.used);
@@ -164,7 +165,7 @@ public sealed class StepsShapes : StepsSkin
         for (int i = 0; i <= Many; i++)
         {
             float u = i / (float)Many * 2f - 1f, x = u * half, girth = thick * (1f + taper * u);
-            line.Add(Lies(s, step, x, girth * 0.9f, girth + (step.slipped ? 0.02f : 0f)) + Vector3.up * (0.02f * Wavers(step.k * 3.1f, u * 1.6f, 2f)));
+            line.Add(Lies(s, step, x, girth * 0.9f - 0.05f, girth + (step.slipped ? 0.02f : 0f)) + Vector3.up * (0.02f * Wavers(step.k * 3.1f, u * 1.6f, 2f)));
             wide.Add(girth);
         }
         Rounded(laid, line, wide, 12, 2f, step, OfWood, 0.4f + 0.45f * U(step.k, 24), 0.09f);
@@ -214,7 +215,7 @@ public sealed class StepsShapes : StepsSkin
         for (int i = 0; i <= many; i++)
         {
             float x = Mathf.Lerp(from, to, i / (float)many), u = i / (float)many * 2f - 1f;
-            line.Add(Lies(s, step, x, high * 0.95f + back + skews * (x - middle), high + sinks - tips * (x - middle) + 0.014f * u * u));
+            line.Add(Lies(s, step, x, high * 0.95f - 0.055f + back + skews * (x - middle), high + sinks - tips * (x - middle) + 0.014f * u * u));
             wide.Add(high);
         }
         Rounded(laid, line, wide, 14, Mathf.Lerp(4.5f, 8f, U(k, 463)), new PathStep { k = k, own = U(k, 464), half = step.half }, OfWood, 0.15f + 0.7f * U(k, 471), 0.06f);
@@ -247,7 +248,7 @@ public sealed class StepsShapes : StepsSkin
     void Fallen(StepsStretch s, float leaves)
     {
         float long_ = s.to - s.from;
-        int many = Mathf.RoundToInt(long_ * 16f * leaves);
+        int many = Mathf.RoundToInt(long_ * 24f * leaves);
         for (int k = 0; k < many; k++)
         {
             float t = U(k, 201) * long_, side = U(k, 202) * 2f - 1f, x = side * Mathf.Lerp(Mathf.Abs(side), 1f, 0.45f) * laid.HalfAt(s.up > 0 ? s.from + t : s.to - t) * 1.2f;
@@ -258,7 +259,7 @@ public sealed class StepsShapes : StepsSkin
                 t = AlongOf(s, step) + StepsLaid.Front(step, x) + Mathf.Lerp(0.55f, 0.93f, U(k, 204)) * step.tread;
             }
             if (t > long_ - 0.05f) continue;
-            Leaf(s, t, x, Mathf.Lerp(0.026f, 0.055f, U(k, 205)), k);
+            Leaf(s, t, x, Mathf.Lerp(0.016f, 0.036f, U(k, 205)), k);
         }
     }
 
@@ -267,7 +268,7 @@ public sealed class StepsShapes : StepsSkin
         float turn = U(k, 206) * Mathf.PI * 2f, lifts = Mathf.Lerp(0.004f, 0.022f, U(k, 207)), c = Mathf.Cos(turn), n = Mathf.Sin(turn), stands = laid.Top(s, t, x) + laid.SpiltAt(s, t, x);
         int first = verts.Count;
         var told = new Color(U(k, 208), 0f, 0f, OfLeaf);
-        foreach (var (a, b, up) in new[] { (-1.25f, 0f, 0.3f), (-0.1f, 0.62f, 1f), (-0.1f, -0.62f, 0.8f), (1.1f, 0f, 0.2f) })
+        foreach (var (a, b, up) in new[] { (-1.25f, 0f, 0.3f), (-0.1f, 0.5f, 1f), (-0.15f, -0.46f, 0.8f), (1.1f, 0f, 0.2f) })
         {
             float along = t + (a * c - b * n) * size, across = x + (a * n + b * c) * size;
             var on = Where(s, along, across, out _);

@@ -164,7 +164,7 @@ public sealed partial class MadeGround : IMadeGround, IStoneWears, IDarkFromAfar
             var under = UnderAt(middle, out float sand);
             var ground = sand > 0.5f ? PathGround.Sand : under == MadeLook.High || under == MadeLook.Cliff ? PathGround.Rock : PathGround.Lawn;
             var path = WornPath.Along(IslandPlantsHanded.Rounded(line, BendMoves), Mathf.Min(w.halfWidth, PathNear.MostHalfWide), w.kind == WayKind.Path ? 0.85f : 0.55f, ground, seed * 131 + n);
-            path.steps = true;
+            path.steps = !IslandWorld.Current.PathSteps;
             Hillsides(path);
             paths.Add(path);
         }

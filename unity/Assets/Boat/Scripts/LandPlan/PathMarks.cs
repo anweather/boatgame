@@ -65,7 +65,7 @@ public static class PathMarks
                 {
                     if (sinceStep < StepEvery || AtTheOverlook(planted, p)) continue;
                     sinceStep = 0f;
-                    if (!StepsLook.Shown) Put(pieces, IslandPlant.StepLog, roll < 0.5f ? 0 : 1, here, Mathf.Lerp(0.92f, 1.1f, roll), (climb > 0f ? turn : turn + 180f) + (roll - 0.5f) * 10f, Vector3.up);
+                    if (!IslandWorld.Current.PathSteps) Put(pieces, IslandPlant.StepLog, roll < 0.5f ? 0 : 1, here, Mathf.Lerp(0.92f, 1.1f, roll), (climb > 0f ? turn : turn + 180f) + (roll - 0.5f) * 10f, Vector3.up);
                 }
                 if (sinceCairn < CairnEvery || here.shade > OpenShade) continue;
                 sinceCairn = (roll - 0.5f) * 12f;

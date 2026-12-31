@@ -47,7 +47,8 @@ public static class PathStepsLaid
         {
             MadeIslands.Stop();
             var source = MadeIslands.Use();
-            source.Only = int.Parse(place);
+            source.rivered = IslandWorld.Current.RiversToFollow;
+            source.Only = place == "great" ? GreatFallSite.KeyOf(source, seed) : int.Parse(place);
             var placed = IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == source.Only);
             var into = new List<IslandPlan>();
             source.In(seed, placed.i, placed.j, into);
@@ -63,20 +64,27 @@ public static class PathStepsLaid
 
     public static int Said(int seed, string[] places)
     {
+        GorgesAnswered.Fill();
+        CliffsAnswered.Fill();
+        CliffsHanded.SeenBy(BrokenCliffsStep.FromAfar);
+        BrokenCliffsStep.Folder = Path.Combine("unity/Assets/StreamingAssets", WallSets.FolderName);
+        BrokenCliffsStep.On = CliffLayersSwitch.On = !Environment.GetCommandLineArgs().Contains("--no-cliffs");
+        if (places.Contains("great")) IslandWorld.Current.GreatFalls = IslandWorld.Current.TornFalls = IslandWorld.Current.RiversToFollow = true;
         bool plants = Environment.GetCommandLineArgs().Contains("--plants");
         foreach (string place in places)
         {
-            StepsLook.Shown = false;
+            IslandWorld.Current.PathSteps = false;
             Raised(seed, place, plants, out _);
             int before = Raised(seed, place, plants, out double without).Of<GroundStep.Made>().skin?.tris.Length / 3 ?? 0;
-            StepsLook.Shown = true;
+            IslandWorld.Current.PathSteps = true;
             var island = Raised(seed, place, plants, out double with);
             var g = island.Of<PathStepsStep.Made>();
             var paths = island.plan.WornPaths().Where(p => !p.Area).ToList();
             float whole = paths.Sum(p => Enumerable.Range(1, p.line.Count - 1).Sum(i => (p.line[i] - p.line[i - 1]).magnitude));
             int Tris(Func<PathStepsStep.Piece, PathStepsStep.Form> of) => g.pieces?.Sum(p => of(p).tris.Length / 3) ?? 0;
-            Console.WriteLine($"{seed} {place} {StepsPaint.BiomeOf(island.plan)}: {paths.Count} paths, {whole:0} m; {g.flights.Count} flights, {g.flights.Sum(f => f.laid.steps.Count)} steps, {g.flights.Sum(f => f.of.to - f.of.from):0} m, {string.Join(", ", g.flights.GroupBy(f => f.stuff).Select(k => $"{k.Count()} {k.Key}"))}");
+            Console.WriteLine($"{seed} {place} {MadeIslands.Use().Only} {StepsPaint.BiomeOf(island.plan)}: {paths.Count} paths, {whole:0} m; {g.flights.Count} flights, {g.flights.Sum(f => f.laid.steps.Count)} steps, {g.flights.Sum(f => f.of.to - f.of.from):0} m, {string.Join(", ", g.flights.GroupBy(f => f.stuff).Select(k => $"{k.Count()} {k.Key}"))}");
             Console.WriteLine($"  triangles: near earth {Tris(p => p.earth[0])}, things {Tris(p => p.things[0])}; afar {Tris(p => p.earth[1])}, {Tris(p => p.things[1])}; fine skin {before} to {island.Of<GroundStep.Made>().skin?.tris.Length / 3 ?? 0}; ground made in {without:0.00} s, with steps {with:0.00} s");
+            Seams(island, g);
             foreach (var f in g.flights.OrderByDescending(f => f.of.climbs).Take(12))
             {
                 var laid = f.laid;
@@ -86,5 +94,42 @@ public static class PathStepsLaid
             }
         }
         return 0;
+    }
+
+    static void Seams(RaisedIsland island, PathStepsStep.Made g)
+    {
+        var skin = island.Of<GroundStep.Made>().skin;
+        if (skin == null) return;
+        var at = new Dictionary<(int, int), float>();
+        (int, int) Key(Vector3 v) => (Mathf.RoundToInt(v.x * 50f), Mathf.RoundToInt(v.z * 50f));
+        foreach (var v in skin.Drawn) at[Key(v)] = v.y;
+        float Grid(Vector2 p) => IslandRocks.GroundAt(island.heights, island.n, island.step, island.plan.half, p);
+        int off = 0, rim = 0;
+        float most = 0f, mostUp = 0f;
+        Vector3 worst = default, upmost = default;
+        foreach (var v in skin.Drawn)
+        {
+            float apart = Mathf.Abs(v.y - Grid(new Vector2(v.x, v.z)));
+            if (skin.Inside(new Vector2(v.x, v.z)) < 0.01f)
+            {
+                rim++;
+                if (apart > 0.02f) off++;
+                if (apart > most) (most, worst) = (apart, v);
+            }
+        }
+        if (Environment.GetEnvironmentVariable("STEPS_AT") is { } near)
+        {
+            var w = near.Split(':').Select(float.Parse).ToArray();
+            foreach (var f in g.flights)
+                foreach (var (v, k) in StepsShapes.Earth(f.laid, false).verts.Select((v, k) => (v, k)))
+                    if ((new Vector2(v.x - w[0], v.z - w[1])).magnitude < w[2]) Console.WriteLine($"    {k / 19}:{k % 19} {v} ground {f.laid.ground(new Vector2(v.x, v.z)):0.00} over {v.y - f.laid.ground(new Vector2(v.x, v.z)):0.00} skin {(at.TryGetValue(Key(new Vector3(Mathf.Round(v.x * 2f) / 2f, 0f, Mathf.Round(v.z * 2f) / 2f)), out float y) ? y : -1f):0.00}");
+        }
+        foreach (var f in g.flights)
+            foreach (var v in StepsShapes.Earth(f.laid, false).verts)
+            {
+                float over = v.y - f.laid.ground(new Vector2(v.x, v.z));
+                if (over > mostUp) (mostUp, upmost) = (over, v);
+            }
+        Console.WriteLine($"  the skin's rim: {off} of {rim} corners off the grid by over 2 cm, the most {most:0.00} m at {worst}; the trodden earth over the ground by {mostUp:0.00} m at most, at {upmost}");
     }
 }

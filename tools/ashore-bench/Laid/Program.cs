@@ -326,7 +326,7 @@ public static class Program
         HomeFall.On = args.Contains("--home-fall");
         CutLeaves.On = args.Contains("--cut-leaves");
         TroddenLook.Shown = args.Contains("--trodden");
-        StepsLook.Shown = args.Contains("--path-steps");
+        IslandWorld.Current.PathSteps = args.Contains("--path-steps");
         UnderfootLook.On = args.Contains("--underfoot");
         if (CutLeaves.On)
         {

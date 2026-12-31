@@ -1,4 +1,6 @@
-// What the steps in a path are made of (704, StepsShapes): slabs of the island's own stone, timbers, logs and drift wood, roots, pegs and the leaves that lie on them, told apart by a number at each corner. Dark where feet and rain keep them, earth rubbed into the tread and splashed on the front, moss at the ends where nobody steps, split along the grain. Lit by the sun with its shadows and by the sky.
+// What the steps in a path are made of (704, StepsShapes): slabs of the island's own stone, timbers, logs and drift wood, roots,
+// pegs and the leaves that lie on them, told apart by a number at each corner. Dark where feet and rain keep them, earth rubbed
+// into the tread and splashed on the front, moss at the ends where nobody steps, split along the grain. Lit by sun and sky.
 Shader "Boat/Path Steps"
 {
     SubShader
@@ -32,7 +34,16 @@ Shader "Boat/Path Steps"
 
             float4 _TroddenWet;
 
-            struct Varyings { float4 positionCS : SV_POSITION; float3 normal : NORMAL; float4 tint : TEXCOORD0; float4 told : TEXCOORD1; float3 world : TEXCOORD2; float3 place : TEXCOORD3; float2 grain : TEXCOORD4; };
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 normal : NORMAL;
+                float4 tint : TEXCOORD0;
+                float4 told : TEXCOORD1;
+                float3 world : TEXCOORD2;
+                float3 place : TEXCOORD3;
+                float2 grain : TEXCOORD4;
+            };
 
             float Hash(float3 p) { p = frac(p * float3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yzx + 33.33); return frac((p.x + p.y) * p.z); }
 
@@ -86,13 +97,14 @@ Shader "Boat/Path Steps"
                 return c * (1.0 - 0.6 * parted * upright * middling);
             }
 
-            half3 Wood(half3 own, float tone, float2 grain, float3 p, float broad, float grit, float middling, float fine, bool cut, inout float3 bent)
+            half3 Wood(half3 own, float tone, float2 grain, float3 p, float broad, float grit,
+                float middling, float fine, bool cut, inout float3 bent)
             {
                 float3 along = float3(grain.x * 2.1, grain.y * 31.0, tone * 57.0);
                 float lines = lerp(0.5, Noise(along) * 0.6 + Noise(along * float3(2.3, 2.7, 1.0) + 7.0) * 0.4, middling);
                 float split = smoothstep(0.64, 0.76, Noise(float3(grain.x * 1.1, grain.y * 15.0, tone * 31.0 + 3.0))) * middling;
-                half3 grey = dot(own, half3(0.34, 0.4, 0.26)) * half3(1.5, 1.46, 1.38);
-                half3 c = lerp(own, grey, saturate(0.25 + 0.75 * broad)) * (0.7 + 0.6 * tone) * (0.45 + 1.0 * lines) * (0.8 + 0.4 * grit);
+                half3 grey = dot(own, half3(0.34, 0.4, 0.26)) * half3(1.62, 1.46, 1.26);
+                half3 c = lerp(own, grey, saturate(0.25 + 0.75 * broad)) * (0.9 + 0.75 * tone) * (0.5 + 1.0 * lines) * (0.8 + 0.4 * grit);
                 c *= 1.0 - 0.72 * split;
                 float rings = cut ? 0.5 + 0.5 * sin(length(p.xz * 0.7 + p.y) * 160.0) : 0.5;
                 c *= cut ? lerp(1.0, 0.75 + 0.35 * rings, fine) : 1.0;
@@ -119,19 +131,21 @@ Shader "Boat/Path Steps"
                     bool stone = kind > 0.4 && kind < 0.6;
                     if (stone) c = Stone(i.tint.rgb, i.told.x, p, n, broad, grit, middling, fine, n);
                     else c = Wood(i.tint.rgb, i.told.x, i.grain, p, broad, grit, middling, fine, i.grain.x < -0.5 && kind < 0.4, n);
-                    float rubbed = saturate(0.62 * i.told.z + 0.5 * (Noise(p * 4.7 + 5.0) - 0.42)) * smoothstep(0.35, 0.8, level) + 0.42 * (1.0 - level) * smoothstep(0.35, 0.75, Noise(p * float3(3.0, 1.2, 3.0) + 31.0));
+                    float trodden = saturate(0.62 * i.told.z + 0.5 * (Noise(p * 4.7 + 5.0) - 0.42)) * smoothstep(0.35, 0.8, level);
+                    float rubbed = trodden + 0.42 * (1.0 - level) * smoothstep(0.35, 0.75, Noise(p * float3(3.0, 1.2, 3.0) + 31.0));
                     c = lerp(c, half3(0.092, 0.066, 0.044) * (0.6 + 0.6 * grit) * (0.8 + 0.4 * broad), saturate(rubbed) * 0.72);
                     float moss = smoothstep(0.22, 0.5, i.told.y * (0.55 + 0.8 * broad) + 0.16 * (grit - 0.5)) * lerp(0.35, 1.0, level) * i.told.w;
                     c = lerp(c, lerp(half3(0.022, 0.042, 0.01), half3(0.085, 0.125, 0.025), grit * grit + 0.35 * broad), 0.85 * moss);
                     damp = saturate(smoothstep(0.35, 0.72, Noise(p * 1.35 + 13.0)) + _TroddenWet.x) * i.told.w * (1.0 - 0.8 * moss);
                     c *= lerp(1.0, 0.58, damp);
-                    gloss = 0.4 * damp * (0.5 + 0.7 * grit);
+                    gloss = 0.22 * damp * level * (0.5 + 0.7 * grit);
                 }
                 Light light = GetMainLight(TransformWorldToShadowCoord(i.world));
                 float sun = saturate(dot(n, light.direction)) * light.shadowAttenuation * CloudShadow(i.world.xz);
                 half3 lit = c * (light.color * sun + SampleSH(n) * saturate(0.55 + 0.45 * n.y));
                 float3 half_ = normalize(light.direction - view);
-                lit += gloss * (light.color * (pow(saturate(dot(n, half_)), 40.0) * light.shadowAttenuation * 0.35) + SampleSH(reflect(view, n)) * (0.03 + 0.4 * pow(1.0 - saturate(dot(-view, n)), 5.0)));
+                float glint = pow(saturate(dot(n, half_)), 40.0) * light.shadowAttenuation * 0.35;
+                lit += gloss * (light.color * glint + SampleSH(reflect(view, n)) * (0.03 + 0.4 * pow(1.0 - saturate(dot(-view, n)), 5.0)));
                 return half4(Aired(lit, i.world), 1.0);
             }
             ENDHLSL

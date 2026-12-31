@@ -31,11 +31,12 @@ public sealed class StepsLaid
     public readonly Func<Vector2, float> ground;
     readonly List<Vector2> fine;
     readonly List<float> smooth = new();
-    readonly float every, fromSlope;
+    readonly float every, fromSlope, ledIn;
 
-    public StepsLaid(WornPath path, Func<Vector2, float> ground, StepStuff stuff, float age, float used, float fromSlope = LeastSlope)
+    public StepsLaid(WornPath path, Func<Vector2, float> ground, StepStuff stuff, float age, float used, float fromSlope = LeastSlope, float ledIn = 0f)
     {
         this.fromSlope = fromSlope;
+        this.ledIn = ledIn;
         this.path = path;
         this.ground = ground;
         this.stuff = stuff;
@@ -102,8 +103,8 @@ public sealed class StepsLaid
 
     void Stretched()
     {
-        int i = 0;
-        while (i < fine.Count)
+        int i = Mathf.CeilToInt(ledIn / every), end = fine.Count - i;
+        while (i < end)
         {
             float slope = SlopeAt(i);
             if (Mathf.Abs(slope) < fromSlope)
@@ -112,7 +113,7 @@ public sealed class StepsLaid
                 continue;
             }
             int up = slope > 0f ? 1 : -1, j = i, flat = 0;
-            while (j + 1 < fine.Count && flat < 12)
+            while (j + 1 < end && flat < 12)
             {
                 j++;
                 flat = SlopeAt(j) * up < fromSlope ? flat + 1 : 0;
@@ -174,7 +175,11 @@ public sealed class StepsLaid
 
     static float Tread(float level, float gone) => level + TreadClimbs * Mathf.Min(gone, 1.2f);
 
-    public static float Front(PathStep s, float across) => s.turned * across + s.bow * (1f - 2f * Mathf.Abs(across) / Mathf.Max(s.half, 0.1f));
+    public static float Front(PathStep s, float across)
+    {
+        float within = Mathf.Clamp(across, -s.half, s.half);
+        return s.turned * within + s.bow * (1f - 2f * Mathf.Abs(within) / Mathf.Max(s.half, 0.1f));
+    }
 
     float Along(StepsStretch s, PathStep step) => s.up > 0 ? step.along - s.from : s.to - step.along;
 
@@ -200,12 +205,12 @@ public sealed class StepsLaid
     public float Earth(StepsStretch s, float t, float across)
     {
         int k = StepAt(s, t, across);
-        if (k < 0) return Uphill(s, Mathf.Max(t, 0f)) - 0.02f;
+        if (k < 0) return Uphill(s, t) - 0.02f;
         var step = steps[k];
         float gone = Mathf.Max(t - Along(s, step) - Front(step, across), 0f), level = Tread(step.top, gone), lean = step.leans * across;
         float hollow = Hollow(step, across), scoop = Mathf.Clamp01(gone / 0.1f) * Mathf.Clamp01(1.25f - gone / Mathf.Max(step.tread, 0.3f));
         float bed = sizes.deep > 0f ? 0.05f * Mathf.Clamp01((sizes.deep * 0.92f - gone) / 0.05f) : 0f, eased = k == s.first + s.count - 1 ? Mathf.Clamp01((t - Along(s, step) - 0.5f) / 0.8f) : 0f;
-        return Mathf.Lerp(level + lean - sizes.proud - sizes.dips * hollow * scoop - bed, Uphill(s, Mathf.Min(t, s.to - s.from)), eased);
+        return Mathf.Lerp(level + lean - sizes.proud - sizes.dips * hollow * scoop - bed, Uphill(s, t), eased);
     }
 
     public float Spilt(StepsStretch s, PathStep step, float t, float across)
@@ -264,7 +269,7 @@ public sealed class StepsLaid
         int i = Mathf.FloorToInt(n);
         float f = n - i;
         f = f * f * (3f - 2f * f);
-        return half * (1.02f + 0.24f * Mathf.Lerp(U(i + 500, 11), U(i + 501, 11), f));
+        return half * (0.9f + 0.2f * Mathf.Lerp(U(i + 500, 11), U(i + 501, 11), f));
     }
 
     public float Ends(StepsStretch s, float t)

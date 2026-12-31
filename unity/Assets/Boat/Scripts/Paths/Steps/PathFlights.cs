@@ -13,7 +13,7 @@ public struct PathFlight
 
 public static class PathFlights
 {
-    public const float Every = 0.5f, Steep = 0.21f, Sheer = 0.95f, LeastClimb = 0.55f, Shortest = 1.6f, LongestLeast = 6f, LongestMost = 13f, LandingLeast = 1.6f, LandingMost = 3.4f, TurnsWithin = 1.2f, SharpFrom = 0.86f, LedIn = 1.8f;
+    public const float Every = 0.5f, Steep = 0.21f, Sheer = 0.95f, LeastClimb = 0.55f, Shortest = 1.6f, LongestLeast = 6f, LongestMost = 13f, LandingLeast = 3.1f, LandingMost = 4.8f, TurnsWithin = 1.2f, SharpFrom = 0.86f, LedIn = 1.8f;
     const int Salt = 7040;
 
     public static List<PathFlight> Of(WornPath path, Func<Vector2, float> ground, Func<Vector2, bool> free)
@@ -29,9 +29,9 @@ public static class PathFlights
             float longest = Mathf.Lerp(LongestLeast, LongestMost, Seeded.Unit(path.seed + Salt, i, 1)) / Every;
             int to = i;
             while (to + 1 < line.Count && up[to + 1] == up[i] && to + 1 - i <= longest) to++;
-            bool cut = to + 1 < line.Count && up[to + 1] == up[i];
+            int before = flights.Count;
             Laid(path, line, i, to, up[i], ground, flights);
-            i = cut ? to + Mathf.CeilToInt(Mathf.Lerp(LandingLeast, LandingMost, Seeded.Unit(path.seed + Salt, i, 2)) / Every) : to;
+            i = flights.Count > before ? to + Mathf.CeilToInt(Mathf.Lerp(LandingLeast, LandingMost, Seeded.Unit(path.seed + Salt, i, 2)) / Every) : to;
         }
         return flights;
     }
