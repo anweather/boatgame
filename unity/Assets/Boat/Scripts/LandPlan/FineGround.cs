@@ -63,7 +63,7 @@ public sealed class FineGround
 
     public bool Any => cells.Count > 0;
 
-    public void LetEarthGo() => earth = null;
+    public void LetEarthGo() => earth = worked = null;
 
     public int Every(int cell) => wider.TryGetValue(cell, out int every) ? every : 1;
 
@@ -219,7 +219,6 @@ public sealed class FineGround
             normals[m] = Vector3.Lerp(coarse[m], own, worked[m]).normalized;
             colors[m].b = Mathf.Max(colors[m].b, earth[m]);
         }
-        worked = null;
     }
 
     void Joined(Vector3[] v)

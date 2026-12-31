@@ -78,6 +78,7 @@ public class LetGoOnceItStandsTests
         Assert.That(made.skinOvers, Is.Null);
         Assert.That(made.skinCells, Is.Null);
         Assert.That(g.earth, Is.Null);
+        Assert.That(g.worked, Is.Null);
         Assert.That(asked.ConvertAll(High), Is.EqualTo(high));
         Assert.That(g.grassless.Length, Is.EqualTo(g.verts.Length));
         Assert.That(g.normals.Length, Is.EqualTo(g.verts.Length));
