@@ -1,0 +1,57 @@
+fair
+isle great-fall 29420.4 36450.2 355.1 2.3 -40.7
+see start 355.1 2.3 -40.7 302.4 10.7 -56.5 60 8.5
+fps 01 5
+fps 02 5
+fps 03 5
+fps 04 5
+fps 05 5
+fps 06 5
+fps 07 5
+fps 08 5
+fps 09 5
+fps 10 5
+fps 11 5
+fps 12 5
+fps 13 5
+fps 14 5
+fps 15 5
+fps 16 5
+fps 17 5
+fps 18 5
+fps 19 5
+fps 20 5
+fps 21 5
+fps 22 5
+fps 23 5
+fps 24 5
+fps 25 5
+fps 26 5
+fps 27 5
+fps 28 5
+fps 29 5
+fps 30 5
+fps 31 5
+fps 32 5
+fps 33 5
+fps 34 5
+fps 35 5
+fps 36 5
+fps 37 5
+fps 38 5
+fps 39 5
+fps 40 5
+fps 41 5
+fps 42 5
+fps 43 5
+fps 44 5
+fps 45 5
+fps 46 5
+fps 47 5
+fps 48 5
+fps 49 5
+fps 50 5
+fps 51 5
+fps 52 5
+see end 355.1 2.3 -40.7 302.4 10.7 -56.5 60 8.5
+say done
