@@ -193,8 +193,8 @@ export class Ways {
     if (v.key !== 'the-cay') this.shows();
     if (portOf(v.key)) this.lays(v.key);
     if (this.towns.includes(Salt)) this.glare.step(), this.whitens();
-    if (!v.morning && !this.turned && v.page.state.hourTurn > 0) this.turns();
-    if (!v.morning && !v.touched && !v.on && v.row) this.theirs();
+    if ((!v.morning || v.morning.after) && !this.turned && v.page.state.hourTurn > 0) this.turns();
+    if ((!v.morning || v.morning.after) && !v.touched && !v.on && v.row) this.theirs();
     if (!v.on || !v.row) return;
     const { at } = this, home = v.crossing.home.dockHead, to = this.toward(at), port = portOf(to);
     this.other = to;

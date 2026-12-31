@@ -46,6 +46,10 @@ onmessage = ({ data }) => {
   if (data.posts) for (const [x, z, r] of data.posts) aboard.she.Post(x, z, r);
   if (data.ground) return void grounds.set(data.ground.key, data.ground);
   if (data.ties) aboard.she.TiedAt(...data.ties);
+  if (data.lays) {
+    aboard.alike.Takes(aboard.she, data.lays);
+    aboard.alike.Forgets();
+  }
   if (data.castOff) aboard.she.CastOff();
   if (data.puts) aboard.she.Put(...data.puts);
   if (data.leg !== undefined) aboard.she.Begins(data.leg);

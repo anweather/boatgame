@@ -1,0 +1,93 @@
+// The browser's own list of worlds and the way back into one, with no browser: twelve at the most, a key of its own for each, names and signs that tell worlds apart, what is said of one that is played, old, near its end or gone, where one goes in again, and that what is remembered here and on the server becomes one. Run: node --test tools/web-game/site/worldlist.test.mjs
+import assert from 'node:assert/strict';
+import { copyFileSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import test from 'node:test';
+
+const kept = new Map(), laid = mkdtempSync(join(tmpdir(), 'worldlist-')), at = (f) => fileURLToPath(new URL(f, import.meta.url));
+globalThis.localStorage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v), removeItem: (k) => kept.delete(k) };
+writeFileSync(join(laid, 'package.json'), '{"type":"module"}');
+for (const f of ['page/worldlist.js', 'page/comeback.js', '../../walk-sail/page/folk.js']) copyFileSync(at(f), join(laid, f.split('/').at(-1)));
+writeFileSync(join(laid, 'ports.js'), "export const portOf = (key) => ({ 'cap-landing': { head: [777.7, 159.4] }, 'salt-quarter': { head: [760.8, 544.1] } })[key] ?? null;\n");
+const list = await import(pathToFileURL(join(laid, 'worldlist.js')).href), { folkBack, isWhole, wayBack } = await import(pathToFileURL(join(laid, 'comeback.js')).href), { packed } = await import(pathToFileURL(join(laid, 'folk.js')).href);
+const Day = 86400e3, Now = new Date(2026, 11, 31, 15).getTime(), told = (more = {}) => ({ sea: 1, name: '', played: Now - Day, seen: Now - Day, days: 89, hour: 500, gone: 100, mine: { place: 'home-village', on: 0 }, crew: [], more: 0, ...more }), Signs = '34679CDFHJKMNPQRTVWXY', code = (n) => Array.from({ length: 6 }, (_, i) => Signs[Math.floor(n / 21 ** i) % 21]).join('');
+
+test('twelve at the most, each with a key of its own, the last played first, and one that is known keeps its key', () => {
+  kept.clear();
+  const all = Array.from({ length: 12 }, (_, i) => list.takes(code(i), null, i));
+  assert.equal(new Set(all.map((w) => w.key)).size, 12);
+  assert.equal(list.takes(code(12)), null);
+  assert.equal(list.takes(code(3), null, 99).key, all[3].key);
+  assert.equal(list.listed()[0].code, code(3));
+  list.forgets(code(3));
+  assert.ok(list.takes(code(12)));
+  kept.set('worlds', '{"no":1}');
+  assert.deepEqual(list.listed(), []);
+  kept.set('worlds', JSON.stringify([{ code: '../..x', key: 'x' }, { code: code(1), key: '0'.repeat(32) }]));
+  assert.equal(list.listed().length, 1);
+});
+
+test('a memory that keeps nothing gives no list and no error', () => {
+  const real = globalThis.localStorage, no = () => {
+    throw new Error('no');
+  };
+  globalThis.localStorage = { getItem: no, setItem: no, removeItem: no };
+  assert.deepEqual([list.listed(), list.takes(code(1))], [[], null]);
+  globalThis.localStorage = real;
+});
+
+test('worlds of one list hardly ever look or sound alike', () => {
+  const some = Array.from({ length: 2000 }, (_, i) => code(i * 7919));
+  assert.ok(new Set(some.map(list.ownName)).size > 500);
+  assert.ok(new Set(some.map((c) => /<path d="M34 7[^>]*>.*?<path d="M33 5/.exec(list.signOf({ code: c }))[0])).size > 120);
+  assert.equal(list.nameOf({ code: code(1), told: { name: 'Two Gulls' } }), 'Two Gulls');
+  assert.equal(list.nameOf({ code: code(1), told: { name: 'foul' } }, () => true), list.ownName(code(1)));
+});
+
+test('what is said of a world: who is there now, who else, when, and its end when it is near', () => {
+  const say = (more, w = {}) => list.linesOf({ code: code(1), told: told(more), ...w }, { now: Now });
+  assert.deepEqual([say().who, say().when, say().mine], ['Nobody else yet', 'Last played yesterday', 'You were in the village']);
+  assert.equal(say({ crew: [{ name: 'Ann', who: 1, here: { place: 'cap-landing', on: 0 } }, { name: 'Bo', who: 2 }] }).here, 'Ann is there now, in the town in the caps');
+  assert.equal(say({ crew: [{ name: 'Ann', here: {} }, { name: 'Bo', here: { place: 'the-cay', on: 1 } }] }).here, 'Ann and Bo are there now');
+  assert.equal(say({ crew: ['Ann', 'Bo', 'Cy', 'Di'].map((name) => ({ name })), more: 2 }).who, 'With Ann, Bo, Cy and 3 more');
+  assert.match(say({ played: Now - 80 * Day, days: 10 }).when, /Gone in 10 days if nobody plays$/);
+  assert.match(say({ days: 1 }).when, /1 day if/);
+  assert.equal(say({}, { gone: true }).who, 'It is no longer there.');
+  for (const [ago, is] of [[60e3, 'just now'], [5 * 3600e3, 'earlier today'], [Day, 'yesterday'], [6 * Day, '6 days ago'], [21 * Day, '3 weeks ago'], [75 * Day, '3 months ago']]) assert.equal(list.whenOf(Now - ago, Now), is);
+});
+
+test('the word for another phone is read however it is typed, and nothing else is one', () => {
+  for (const w of ['#N64T9XWX', '#n64t9xwx', '#N64T-9XWX', 'n64t 9xwx']) assert.equal(list.wordIn(w), 'N64T9XWX');
+  for (const w of ['', '#speed', '#home-village', '#N64T9XW', '#N64T9XWO']) assert.equal(list.wordIn(w), null);
+});
+
+const her = (x, z, is = 1) => Object.assign(Array(26).fill(0), { 1: x * 1000, 3: z * 1000, 19: is });
+
+test('one goes in again where one stood, or aboard where she lies, and by the town if she is tied there', () => {
+  const back = (mine, rafts = [{ id: 1, her: her(400, 260) }]) => {
+    const w = wayBack({ mine: { spot: [1, 2, 3, 4], raft: 1, on: 0, ...mine }, rafts });
+    return w && [w.key, w.on, w.spot];
+  };
+  assert.deepEqual(back({ place: 'cap-landing' }), ['cap-landing', false, [1, 2, 3, 4]]);
+  assert.deepEqual(back({ place: 'home-village', on: 1 }), ['the-cay', true, null]);
+  assert.deepEqual(back({ place: 'home-village', on: 1 }, [{ id: 1, her: her(165, 331, 3) }]), ['home-village', true, null]);
+  assert.deepEqual(back({ place: 'home-village', on: 1 }, [{ id: 1, her: her(775, 150) }]), ['cap-landing', true, null]);
+  assert.deepEqual(back({ place: 'home-village', on: 1 }, []), ['the-cay', false, null]);
+  assert.deepEqual([back({ place: 'nowhere' }), wayBack(null), wayBack({ mine: null, rafts: [] })], [null, null, null]);
+  assert.deepEqual([isWhole(null), isWhole({ morning: [3, 0, 0, 0, 0] }), isWhole({ morning: [127, 1, 0, 0, 0] })], [true, false, true]);
+});
+
+test('the game\u2019s own people are found by the names of places, whatever number a later version gives them', () => {
+  const h = packed({ is: 0, term: 3, age: 1, s: 1, place: 2, home: 2, raft: 0, at: [300, 1, 134], yaw: 1, sits: true, with: 1, who: 4, band: -1, waves: 0, pulls: 0, job: null, to: 0, strokes: 0, lamp: 0, points: [0, 0], act: [0, 0], mast: null, saw: null }), later = ['new', 'home', 'cay', 'caps'];
+  const f = folkBack([{ h, home: 'caps', place: 'caps', to: 'home' }], (k) => later.indexOf(k), 0);
+  assert.deepEqual([f.home, f.state.place, f.state.home, f.state.to, f.state.at], ['caps', 3, 3, 1, [300, 1, 134]]);
+  assert.equal(folkBack([], () => 0, 0), null);
+});
+
+test('what is remembered here and on the server becomes one, and nothing counts twice', () => {
+  const text = readFileSync(at('page/minds.js'), 'utf8'), together = new Function(`const keyed = (r) => r.slice(1, 4).join(); ${/export (function together[\s\S]*?\n})/.exec(text)[1]}; return together;`)(), a = [1, 'rar', 'met', '', 5], c = [1, 'rar', 'carried', 'mast', 7], d = [1, 'zer', 'sat', '', 6];
+  assert.deepEqual(together([a, c], [[1, 'rar', 'met', '', 4], c, c, d]), [a, d, c, c]);
+  assert.deepEqual(together([], [a]), [a]);
+});

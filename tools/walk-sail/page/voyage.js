@@ -132,6 +132,16 @@ export class Voyage {
     this.asks(0.0125, 0, 0, performance.now() / 1000);
   }
 
+  lays(raft) {
+    const { ways } = this, her = raft.her.map((v, i) => ((i >= HerWord$.Goes && i < HerWord$.Goes + 6) || i === HerWord$.Boom + 1 || i === HerWord$.Boom + 2 ? 0 : v));
+    this.worker.postMessage({ lays: her });
+    this.touches(raft.id);
+    if (raft.red) ways?.red.add(raft.id);
+    if (raft.white) ways?.white.add(raft.id);
+    if (raft.glass) ways?.cargo.set(raft.id, { n: 1, all: raft.glass });
+    this.told_ = -9;
+  }
+
   lies(key) {
     const [x, z] = this.headOf(key), [a, b] = portOf(key) ? this.frames[key].wayOut(0, -1) : this.crossing.home.seaWay, at = [x + a * 3.4, z + b * 3.4];
     this.worker.postMessage({ leg: portOf(key) ? 1 : 0, puts: [...at, (Math.atan2(-a, -b) * 180) / Math.PI] });
@@ -624,7 +634,7 @@ export class Voyage {
   }
 
   free() {
-    const taken = new Set([...this.others.values()].map((o) => o.said.raft));
+    const taken = new Set([...[...this.others.values()].map((o) => o.said.raft), ...(this.keptRafts ?? [])]);
     let id = 1;
     while (taken.has(id)) id++;
     return id;

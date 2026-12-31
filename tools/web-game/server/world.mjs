@@ -104,5 +104,5 @@ export function told(world, own, { now, days, there = new Map() }) {
   const me = world.crew.find((c) => c.id === own);
   if (!me) return null;
   const others = world.crew.filter((c) => c !== me && (c.name || there.has(c.id))).sort((a, b) => there.has(b.id) - there.has(a.id) || b.seen - a.seen).slice(0, 8);
-  return { sea: world.sea, name: world.name, played: world.played, seen: me.seen, days: daysLeft(world.played, now, days), hour: world.hour?.[0] ?? null, gone: world.gone, mine: me.mine && { place: me.mine.place, on: me.mine.on }, crew: others.map((c) => ({ name: c.name, who: c.who, ...(there.has(c.id) ? { here: there.get(c.id) } : {}) })), more: Math.max(0, world.crew.length - 1 - others.length) };
+  return { sea: world.sea, name: world.name, played: world.played, seen: me.seen, days: daysLeft(world.played, now, days), hour: world.hour?.[0] ?? null, gone: world.gone, whole: !world.morning || world.morning[1] === 1, mine: me.mine && { place: me.mine.place, on: me.mine.on }, crew: others.map((c) => ({ name: c.name, who: c.who, ...(there.has(c.id) ? { here: there.get(c.id) } : {}) })), more: Math.max(0, world.crew.length - 1 - others.length) };
 }

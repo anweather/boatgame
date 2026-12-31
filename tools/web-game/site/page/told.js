@@ -1,12 +1,12 @@
-// What somebody would do next, as they said it at the end of the crossing: a face and a few words. told() sends them to whoever makes the game when the room's server hears (asked() says so, and whether a mind stands behind the people there), and says whether they arrived; where nobody hears they are kept on this device alone, as before. Which version of the game it was goes with them; no name, no party and no address do. leaves() sends a message that must arrive while the page goes away.
+// What somebody would do next, as they said it at the end of the crossing: a face and a few words. told() sends them to whoever makes the game when the room's server hears (asked() says so, whether a mind stands behind the people there, and whether worlds are kept, null if it could not be asked), and says whether they arrived; where nobody hears they are kept on this device alone, as before. Which version of the game it was goes with them; no name, no party and no address do. leaves() sends a message that must arrive while the page goes away.
 const Kept = 'told', Most = 20, Long = 300;
 
 export async function asked(base) {
   try {
     const r = await fetch(`${base}heard`, { cache: 'no-store' }), said = r.ok ? await r.json() : {};
-    return { hears: said.hears === true, minds: said.minds === true };
+    return { hears: said.hears === true, minds: said.minds === true, worlds: said.worlds === true };
   } catch {
-    return { hears: false, minds: false };
+    return { hears: false, minds: false, worlds: null };
   }
 }
 

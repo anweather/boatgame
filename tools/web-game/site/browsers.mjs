@@ -1,4 +1,4 @@
-// Unseen browsers for trying the site: each somebody of their own (a context: nothing shared but the server), a computer or a phone of 390 by 844, with a line as slow or lossy as one likes, and what the tries ask of them. Used by try.mjs, times.mjs and pictures.mjs. With WEB_GAME_AT=<port> they play what listens there on this machine (the images just built: web-game/pipeline/played.mjs), over the same bad line, and not the files and the server of this folder.
+// Unseen browsers for trying the site: each somebody of their own (a context: nothing shared but the server), a computer or a phone of 390 by 844, with a line as slow or lossy as one likes, and what the tries ask of them. Used by try.mjs, times.mjs and pictures.mjs. A page opened `as` another is the same browser later: it has that one's memory. `again()` ends the server and begins it anew. With WEB_GAME_AT=<port> they play what listens there on this machine (the images just built: web-game/pipeline/played.mjs), over the same bad line, and not the files and the server of this folder.
 import { createRequire } from 'node:module';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -7,11 +7,19 @@ import { served } from './serve.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), { chromium } = createRequire(import.meta.url)('playwright');
 
-async function roomed({ late = 5, more = 10, limits, heard = null, minds = null } = {}) {
+async function roomed({ late = 5, more = 10, limits, heard = null, minds = null, worlds = null } = {}) {
   const found = [join(here, '..'), join(here, 'build/tools/web-game')].map((d) => join(d, 'server')).find((d) => existsSync(join(d, 'node_modules/ws')));
   if (!found) throw new Error('no room server: put web-game/server here (or its branch into build/) and run npm ci in it');
-  const [{ RoomServer }, { laid }] = await Promise.all(['room-server.mjs', 'badline.mjs'].map((f) => import(pathToFileURL(join(found, f)).href))), room = new RoomServer({ limits, heard, minds }), port = await room.opens(0), road = await laid(port, { late, more });
-  return { room, port, road };
+  const [{ RoomServer }, { laid }] = await Promise.all(['room-server.mjs', 'badline.mjs'].map((f) => import(pathToFileURL(join(found, f)).href))), { Worlds } = worlds ? await import(pathToFileURL(join(found, 'worlds.mjs')).href) : {}, { remembers } = await import(pathToFileURL(join(found, 'minds.mjs')).href), begins = async (at) => {
+    const kept = worlds ? await new Worlds(worlds, { room: { writes: 1000 } }).begins() : null, room = new RoomServer({ limits: { ...(worlds ? { born: 3000 } : {}), ...limits }, heard, minds, worlds: kept, remembers, secret: Buffer.alloc(32, 7) });
+    return { room, kept, port: await room.opens(at) };
+  }, own = await begins(0), road = await laid(own.port, { late, more });
+  own.again = async () => {
+    await own.room.closes();
+    await own.kept?.ends();
+    Object.assign(own, await begins(own.port));
+  };
+  return Object.assign(own, { road });
 }
 
 async function builtAt(port, { late = 5, more = 10 } = {}) {
@@ -21,8 +29,8 @@ async function builtAt(port, { late = 5, more = 10 } = {}) {
 
 export async function browsed({ line, folder, server = null } = {}) {
   const built = server && Number(process.env.WEB_GAME_AT), own = built ? await builtAt(built, server) : server ? await roomed(server) : null, site = own?.site ?? await served(folder, 0, line, own?.port, own?.road.port), browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] }), said = [];
-  const opens = async (path = '', { name = '', phone = false, size = phone ? [390, 844] : [800, 450], scale = 1, share = 0.4, mbit = 0, before = null } = {}) => {
-    const context = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: phone, isMobile: phone, deviceScaleFactor: scale }), page = await context.newPage();
+  const opens = async (path = '', { name = '', phone = false, size = phone ? [390, 844] : [800, 450], scale = 1, share = 0.4, mbit = 0, before = null, as = null } = {}) => {
+    const context = as?.context() ?? await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: phone, isMobile: phone, deviceScaleFactor: scale }), page = await context.newPage();
     await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
     await page.addInitScript((s) => {
       window.share_ = s;
@@ -53,7 +61,7 @@ export async function browsed({ line, folder, server = null } = {}) {
     if (path !== 'about:blank') await page.goto(site.at + path);
     return page;
   };
-  return { opens, said, at: site.at, browser, ...own, close: async () => (await browser.close(), site.close(), own?.road.close(), await own?.room?.closes()) };
+  return { opens, said, at: site.at, browser, ...own, again: () => own.again(), close: async () => (await browser.close(), site.close(), own?.road.close(), await own?.room?.closes(), await own?.kept?.ends()) };
 }
 
 export const until = (page, test, arg = null, timeout = 40000) => page.waitForFunction(test, arg, { timeout, polling: 60 }).then(() => true, () => false);
