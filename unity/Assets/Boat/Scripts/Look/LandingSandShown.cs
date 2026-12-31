@@ -18,7 +18,7 @@ public sealed class LandingSandShown
         {
             Shader.SetGlobalTexture(Id, Bare(LandingSandPacked.Pictures));
             Shader.SetGlobalTexture(WholeId, Bare(LandingSandPacked.Kept));
-            drawing = packs ? Task.Run(LandingSandPacked.Levels) : Task.Run(LandingSand.Levels);
+            drawing = LowWork.Run(packs ? LandingSandPacked.Levels : (System.Func<byte[][]>)LandingSand.Levels);
         }
         if (!drawing.IsCompleted) return;
         var levels = drawing.Result;

@@ -1,8 +1,7 @@
 using System;
 using System.IO;
-using System.Threading.Tasks;
 
-// The picture of the sand one lands on (LandingSand) as the graphics card holds it: four of its six pictures packed to a byte a dot (FineBlocks), and the last two whole, for strangers saw the gulls' toes smudged and the pebbles rougher when those were packed: 17 MB where it was 34 (660). Every size is packed by itself, on workers, once a build, and read from the disk at every later start. Seen says what the card reads out of it, for the benches and the tests.
+// The picture of the sand one lands on (LandingSand) as the graphics card holds it: four of its six pictures packed to a byte a dot (FineBlocks), and the last two whole, for strangers saw the gulls' toes smudged and the pebbles rougher when those were packed: 17 MB where it was 34 (660). Every size is packed by itself, on the workers that give way to the game (LowWork), once a build, and read from the disk at every later start. Seen says what the card reads out of it, for the benches and the tests.
 public static class LandingSandPacked
 {
     public const int Pictures = LandingSand.Shingle, Kept = LandingSand.Pictures - Pictures;
@@ -46,7 +45,7 @@ public static class LandingSandPacked
             int level = n, side = LandingSand.Side >> n, rows = (side + 3) / 4, all = side * side * LandingSand.Channels;
             var to = levels[n] = new byte[Bytes(n) * Pictures + all * Kept];
             Array.Copy(whole[n], Pictures * all, to, Bytes(n) * Pictures, all * Kept);
-            Parallel.For(0, rows * Pictures, k => FineBlocks.Row(whole[level], k / rows * all, side, side, k % rows, to, k / rows * Bytes(level)));
+            LowWork.For(0, rows * Pictures, k => FineBlocks.Row(whole[level], k / rows * all, side, side, k % rows, to, k / rows * Bytes(level)));
         }
         return levels;
     }
