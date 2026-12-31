@@ -1,0 +1,25 @@
+{
+ "brief": 668,
+ "branch": "feature/web-game-second-town-second",
+ "ready": true,
+ "page": null,
+ "look": [
+  "way.jpg",
+  "glass.jpg",
+  "strangers.jpg"
+ ],
+ "wrong": [
+  "no person, no real phone and no ear has tried it",
+  "no two strangers have blown a float together, and none has sailed one home; only scenes with two browsers have",
+  "seven of 25 strangers expected a swipe to turn the view the other way",
+  "people, fish and shards in the town do not answer a tap",
+  "the images and the scenes against them were not run: no Docker service here"
+ ],
+ "next": [
+  "a real phone and two people, from home's dock, with the sound on",
+  "page and server go up together: the server keeps what hangs at home's dock",
+  "something for hands at the top of the stair",
+  "the White Salt City as the next place, 2.6 MB"
+ ],
+ "ask": "Should a swipe turn the view the other way, so that one drags the world and not the eyes? Seven of 25 strangers expected that."
+}

@@ -6,7 +6,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The sounds of the walk page's three places of the voyage, from the game's own recipes and no recording: `walkheard <folder> [only=<part of a name>]` writes a WAV a clip (the reef, the falls, water along a hull, a rope wheel, terns, a hen, a bell under stone) and the old song as the bay hears it: sixteen of the village, twice through, the first time ending in the air, so that the low home note is sung once, on the last word; song.json holds when each note is sung, for the mouths. Built against a clone that holds the song (feature/1628-song-and-storm-heard until it is merged): -p:Song=<the clone>.
+// The sounds of the walk page's three places of the voyage, from the game's own recipes and no recording: `walkheard <folder> [only=<part of a name>]` writes a WAV a clip (the reef, the falls, water along a hull, a rope wheel, terns, a hen, a bell under stone; for the Smoking Mountain the crater's breath, a great bellows, a furnace, and glass that rings) and the old song as the bay hears it: sixteen of the village, twice through, the first time ending in the air, so that the low home note is sung once, on the last word; song.json holds when each note is sung, for the mouths. Built against a clone that holds the song (feature/1628-song-and-storm-heard until it is merged): -p:Song=<the clone>.
 public static class Program
 {
     const float Peak = 0.84f, SongSeconds = 93f, Joined = 1.6f, Before = 0.15f, After = 0.25f;
@@ -32,6 +32,10 @@ public static class Program
             ["wind"] = () => Laid(16f, t => t.Loop(SeaRecipes.Wind2.Looped(), 1f, 1f)),
             ["fire"] = () => Laid(12f, t => t.Loop(WorldRecipes.Fire2.Looped(), 1f, 1f)),
             ["wheel"] = Wheel,
+            ["crater"] = Crater,
+            ["furnace"] = () => Laid(8f, t => t.Loop(WorldRecipes.Fire2.Looped(), 0.8f, 0.85f).Loop(Roar(9.6f), 0.6f, 1f)),
+            ["bellows"] = () => Strokes(1.5f, 4, (t, k) => t.Once(Bellows(k), 0.02, 1f)),
+            ["glass"] = () => Strokes(1.3f, 8, (t, k) => t.Once(Glass(k), 0.02, 1f)),
             ["tern"] = () => Strokes(1.1f, 6, (t, k) => t.Once(WorldRecipes.Tern2.Once(), 0.02, 1f, 0.94f + 0.03f * k).Once(WorldRecipes.Tern2.Once(), 0.3 + 0.03 * k, k % 2 == 0 ? 0.6f : 0f, 0.98f + 0.02f * k)),
             ["hen"] = () => Strokes(1.5f, 6, (t, k) => t.Once(Hen(k), 0.02, 1f)),
         };
@@ -163,6 +167,93 @@ public static class Program
             track.data[i] += (low - high * 0.7f) * swell * 0.5f + creak[(int)(i * 1.3f) % creak.Length] * 0.25f;
         }
         return Round(track.data, turn * 7f);
+    }
+
+    static Func<float> Whites(uint seed) => () => ((seed = seed * 1664525u + 1013904223u) >> 8) / 8388608f - 1f;
+
+    static float Swells(float u) => Mathf.Max(0f, Mathf.Sin(Mathf.Clamp01(u) * Mathf.PI));
+
+    static float[] Roar(float seconds)
+    {
+        var white = Whites(31u);
+        var made = new float[(int)(seconds * Noise.Rate)];
+        float low = 0f, lower = 0f, flutter = 0f;
+        for (int i = 0; i < made.Length; i++)
+        {
+            flutter += (white() - flutter) * Noise.Pass(7f);
+            float x = Noise.Low(ref low, white(), Noise.Pass(620f));
+            made[i] = (x - Noise.Low(ref lower, x, Noise.Pass(110f))) * (1f + 9f * flutter);
+        }
+        return made;
+    }
+
+    static float[] Crater()
+    {
+        const float breath = 7.5f;
+        var white = Whites(17u);
+        var made = new float[(int)((breath * 2f + Joined) * Noise.Rate)];
+        float a = 0f, b = 0f, c = 0f, d = 0f, deep = 0f, deeper = 0f, stones = 0f, grit = 0f, falls = 0f;
+        for (int i = 0; i < made.Length; i++)
+        {
+            float t = i / (float)Noise.Rate, u = t / breath % 1f, second = (int)(t / breath) % 2 == 1 ? 0.86f : 1f;
+            float draws = Mathf.Pow(Swells(u / 0.36f), 1.6f) * 0.34f, gives = Mathf.Pow(Swells((u - 0.4f) / 0.6f), 1.3f) * second;
+            float wide = 230f + 300f * draws + 520f * gives, x = Noise.Low(ref b, Noise.Low(ref a, white(), Noise.Pass(wide)), Noise.Pass(wide));
+            x -= Noise.Low(ref c, x, Noise.Pass(95f));
+            float under = Noise.Low(ref deeper, Noise.Low(ref deep, white(), Noise.Pass(78f)), Noise.Pass(78f));
+            if (white() > 0.9996f - 0.0006f * gives) falls = 0.5f + 0.5f * Mathf.Abs(white());
+            falls *= 0.9985f;
+            float rolls = white() * falls;
+            stones = Noise.Low(ref d, rolls, Noise.Pass(1500f)) - Noise.Low(ref grit, rolls, Noise.Pass(420f));
+            made[i] = x * (0.16f + 1.6f * draws + 2.1f * gives) + under * (1.1f + 2.4f * gives) + stones * 0.1f;
+        }
+        return Round(made, breath * 2f);
+    }
+
+    static float[] Bellows(int k)
+    {
+        float U(int part) => Seeded.Unit(1207, k, part);
+        var white = Whites(101u + (uint)k);
+        var made = new float[(int)(1.45f * Noise.Rate)];
+        float a = 0f, b = 0f, c = 0f, d = 0f, phase = 0f, creak = 0f, wet = 0f;
+        float lasts = 0.62f + 0.1f * U(0), high = 900f + 260f * U(1);
+        for (int i = 0; i < made.Length; i++)
+        {
+            float t = i / (float)Noise.Rate, u = Mathf.Clamp01(t / lasts), push = Mathf.Pow(Swells(u), 0.8f), after = Mathf.Clamp01((t - 0.12f) / 0.3f) * Mathf.Exp(-Mathf.Max(0f, t - lasts) * 4.2f);
+            float jet = Noise.Low(ref a, white(), Noise.Pass(high * (0.7f + 0.7f * push))), breath = jet - Noise.Low(ref b, jet, Noise.Pass(380f));
+            float roar = Noise.Low(ref c, white(), Noise.Pass(420f)), fire = roar - Noise.Low(ref d, roar, Noise.Pass(120f));
+            phase += (38f + 50f * u + 9f * Mathf.Sin(t * 31f)) / Noise.Rate;
+            if (phase >= 1f)
+            {
+                phase -= 1f;
+                creak = 1f;
+            }
+            creak *= 0.93f;
+            wet += (creak - wet) * 0.35f;
+            made[i] = breath * push * 1.5f + fire * after * 1.9f + (creak - wet) * push * 0.22f + 0.3f * Noise.Knock(t, 172f + 22f * U(2), 0.05f) + (t > lasts ? 0.22f * Noise.Knock(t - lasts, 128f + 14f * U(3), 0.07f) : 0f);
+            made[i] *= Mathf.Clamp01((made.Length - i) / (0.12f * Noise.Rate));
+        }
+        return made;
+    }
+
+    static readonly float[] Rings = { 1046.5f, 1174.7f, 1396.9f, 1568f, 1760f, 2093f, 1318.5f, 2349.3f };
+
+    static float[] Glass(int k)
+    {
+        float U(int part) => Seeded.Unit(2203, k, part);
+        var made = new float[(int)(1.27f * Noise.Rate)];
+        void Rung(float at, float hz, float loud)
+        {
+            for (int i = (int)(at * Noise.Rate); i < made.Length; i++)
+            {
+                float t = i / (float)Noise.Rate - at;
+                made[i] += loud * (Noise.Knock(t, hz, 0.42f) + 0.55f * Noise.Knock(t, hz * 1.0031f, 0.36f) + 0.34f * Noise.Knock(t, hz * 2.32f, 0.16f) + 0.16f * Noise.Knock(t, hz * 4.25f, 0.06f));
+            }
+        }
+        Rung(0f, Rings[k], 0.8f);
+        if (k % 2 == 1) Rung(0.11f + 0.09f * U(0), Rings[(k + 3) % Rings.Length] * 1.004f, 0.5f);
+        if (k % 4 == 3) Rung(0.31f + 0.12f * U(1), Rings[(k + 6) % Rings.Length], 0.35f);
+        for (int i = 0; i < made.Length; i++) made[i] *= Mathf.Clamp01((made.Length - i) / (0.2f * Noise.Rate));
+        return made;
     }
 
     static float[] Hen(int k)

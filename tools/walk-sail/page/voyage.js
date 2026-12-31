@@ -3,7 +3,7 @@ import { fetched } from './town.js';
 import { Drawn } from './draw.js';
 import { Body, Eye, Solid } from './body.js';
 import { believed } from './friends.js';
-import { Frame, Pose } from './frames.js';
+import { Frame, Pose, turnedTo } from './frames.js';
 import { FarIsle, isleOf } from './farisle.js';
 import { Water } from './water.js';
 import { Raft } from './raft.js';
@@ -24,7 +24,7 @@ import { Morning } from './morning.js';
 import { dayAt } from './day.js';
 import { Crew$, Deck$, HerWord$, OarInHand$, Which$ } from './crew.js';
 
-const Told = 32, Points = 475 * 3, Between = 330, Level = 0.02, Leans = 0.38, SeaDeep = 1.25, SeatHigh = 1.02, BeamHigh = 0.98, Tells = 0.08, PullsFor = 8, TapLong = 700, TapSlips = 24, TapWaits = 1.5, CalledFor = 3, WaitsFor = 45, WaitsNear = 60, LeftBehind = 240, Mast = [0.5, 0.95], LowSail = 0.5, PointsFor = 1.8, Deep = 1.7, GoesFor = 25, DropsFor = 0.6, OwnThumb = -5, Beckons = 5, Berth = [160, 191.2], Beach = [161.2, 183.4], Most = 4, NoMast = 8, Spots = [[0.5, 0.2], [-0.5, 0.2], [0, -0.7], [-0.55, 1], [0.55, -0.6]];
+const Told = 32, Points = 475 * 3, Between = 330, Level = 0.02, Leans = 0.38, SeaDeep = 1.25, SeatHigh = 1.02, BeamHigh = 0.98, Tells = 0.08, PullsFor = 8, TapLong = 700, TapSlips = 24, TapWaits = 1.5, CalledFor = 3, WaitsFor = 45, WaitsNear = 60, LeftBehind = 240, Mast = [0.5, 0.95], LowSail = 0.5, PointsFor = 1.8, Deep = 1.7, GoesFor = 25, DropsFor = 0.6, OwnThumb = -5, Beckons = 5, PushedOff = 14, Slow = 0.8, Nears = 32, RopeRests = 8, LineLong = 14, Berth = [160, 191.2], Beach = [161.2, 183.4], Most = 4, NoMast = 8, Spots = [[0.5, 0.2], [-0.5, 0.2], [0, -0.7], [-0.55, 1], [0.55, -0.6]];
 const Under = 0.34, Plume = [8.5, 150, 0.42], Veers = 0.6, Tour = 31, Day = 86400, soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), flat = ([x, , z]) => ({ x, y: z }), wait = () => new Promise((r) => setTimeout(r, 0));
 const around = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -62,6 +62,8 @@ async function eased(steps) {
   }
 }
 
+const trims = (row) => (Math.abs(row[29] - row[17]) > 4 ? Math.sign(row[29] - row[17]) : 0);
+
 export class Voyage {
   static room = (key) => Rooms[key];
 
@@ -98,7 +100,7 @@ export class Voyage {
   }
 
   get thing() {
-    return this.key === 'home-village' ? this.mast : (this.ways?.thing ?? null);
+    return this.key !== 'home-village' ? (this.ways?.thing ?? null) : this.ways?.home?.held ? this.ways.home : this.mast;
   }
 
   headOf(key) {
@@ -137,6 +139,7 @@ export class Voyage {
 
   takes(place) {
     place.drawn.lightens(portOf(place.key)?.lighter ?? 1);
+    this.suits(place);
     const p = (this.places[place.key] = { ...this.places[place.key], ...place, frame: this.frames[place.key] });
     this.key = this.first = place.key;
     this.water.crossed();
@@ -145,6 +148,12 @@ export class Voyage {
     if (p.key !== 'the-cay') this.stands(p);
     this.leans(p);
     this.sees();
+  }
+
+  suits({ key, town, body }) {
+    const port = portOf(key);
+    port?.lights?.(town);
+    if (port?.minds) (body ?? this.page.body()).minds = port.minds;
   }
 
   leans(p) {
@@ -185,6 +194,12 @@ export class Voyage {
     return [...(this.touched && ways.red.has(this.raft) && !this.bare ? [this.pose] : []), ...[...this.fleet].filter(([id, o]) => ways.red.has(id) && !(o.word[HerWord$.Is] & NoMast)).map(([, o]) => o.pose)];
   }
 
+  cargos() {
+    const cargo = this.ways?.cargo;
+    if (!cargo?.size) return [];
+    return [...(this.touched && !this.bare ? [[this.raft, this.pose]] : []), ...[...this.fleet].filter(([, o]) => !(o.word[HerWord$.Is] & NoMast)).map(([id, o]) => [id, o.pose])].map(([id, pose]) => ({ pose, all: cargo.get(id)?.all ?? [] })).filter((c) => c.all.length);
+  }
+
   async second(key) {
     const first = this.here, { page } = this, place = page.list().find((p) => p.key === key), town = await fetched(key, place.parts, () => {}, page.small ? 36 : 0, place.later);
     town.hangs = place.hangs;
@@ -207,6 +222,7 @@ export class Voyage {
     first.drawn.sunWas = first.drawn.nearWas = null;
     await wait();
     const p = { key, place, town, drawn, solid, body: new Body(solid, town.facts.water), skyTurn: [Math.cos(over) - 1, Math.sin(over)] };
+    this.suits(p);
     this.places[key] = p;
     p.frame = this.frames[key];
     this.leans(p);
@@ -240,17 +256,17 @@ export class Voyage {
   }
 
   async stands(p) {
-    const port = portOf(p.key), { solid, drawn, town, frame } = p, dock = this.crossing.home, all = port ? port.posts().map(([x, z, r]) => [...frame.world(x, z), r]) : posts(dock), [mx, mz] = frame.here(...this.headOf(p.key));
+    const port = portOf(p.key), { solid, drawn, town, frame } = p, dock = this.crossing.home, all = port ? port.posts().map(([x, z, r]) => [...frame.world(x, z), r]) : posts(dock), [mx, mz] = frame.here(...this.headOf(p.key)), wide = port?.harbour ?? 26;
     if (!port) {
       this.mast ??= new LongMast(this, p);
       this.mast.place = p;
     }
     const breathes = breathing();
-    for (const c of solid.near(mx, mz, 26)) {
+    for (const c of solid.near(mx, mz, wide)) {
       for (const _ of drawn.nearing(c, solid)) await breathes();
     }
-    for (let x = mx - 26; x <= mx + 26; x += 0.6) {
-      for (let z = mz - 26; z <= mz + 26; z += 0.6) if (town.heightAt(x, z) <= 0.15 && solid.over(x, z, -0.25, 0.75) !== -Infinity) all.push([...frame.world(x, z), 0.3]);
+    for (let x = mx - wide; x <= mx + wide; x += 0.6) {
+      for (let z = mz - wide; z <= mz + wide; z += 0.6) if (town.heightAt(x, z) <= 0.15 && solid.over(x, z, -0.25, 0.75) !== -Infinity) all.push([...frame.world(x, z), 0.3]);
       await breathes();
     }
     this.standing ??= new Set();
@@ -268,6 +284,18 @@ export class Voyage {
     if (this.morning?.quiet || (once && this.taught.has(once))) return;
     if (once) this.taught.add(once);
     this.page.hint(html, seconds);
+    this.saying = { html, on: this.on, works: this.works, until: this.clock + seconds, shown: document.getElementById('hint')?.innerHTML };
+  }
+
+  rings(clip, at, loud, other) {
+    if (!globalThis.townSound?.rings?.(clip, at, loud)) this.morning?.noise(other);
+  }
+
+  unsays() {
+    const { saying: s } = this;
+    if (!s || (s.on === this.on && s.works === this.works && this.clock < s.until)) return;
+    this.saying = null;
+    if (this.clock < s.until && document.getElementById('hint')?.innerHTML === s.shown) this.page.hint(s.html, 0);
   }
 
   answered(d) {
@@ -336,21 +364,24 @@ export class Voyage {
     this.counts();
     if (this.seeks) this.finds();
     this.waitsForThem();
+    this.unsays();
     this.drifts(this.real);
     if (this.on === 'raft' && this.clock - this.boarded < 4 && this.mates().length >= Most) this.falls(1, 0);
     this.goes_();
     this.floats();
     this.morning?.step(this.real);
-    this.ways?.step();
-    this.thing?.step(this.real);
+    this.ways?.step(this.real);
+    if (this.thing !== this.ways?.home) this.thing?.step(this.real);
     this.minds?.step(this.real);
+    this.offersLand();
   }
 
   chosen() {
     const { dockHead } = this.crossing.home, [x, z] = this.on === 'sea' ? this.sea : [this.row[0], this.row[2]], far = Math.hypot(x - dockHead[0], z - dockHead[1]), to = far < Between - (this.key === 'home-village' ? 0 : 15) ? 'home-village' : (this.ways?.toward([x, z]) ?? 'the-cay');
     if (to === this.key || !this.places[to]?.drawn) return;
-    const { state } = this.page, was = this.frame, now = this.frames[to], [a, b] = now.way(...was.wayOut(Math.sin(state.yaw), Math.cos(state.yaw)));
-    state.yaw = Math.atan2(a, b);
+    const { state } = this.page, was = this.frame, now = this.frames[to];
+    state.yaw = turnedTo(state.yaw, was, now);
+    this.thumbs.turns((yaw) => turnedTo(yaw, was, now));
     this.yawWas = null;
     if (this.stood) this.stood = null;
     this.key = to;
@@ -366,7 +397,7 @@ export class Voyage {
     if (s.on) return s;
     if (s.place && s.place !== this.key) return { hidden: true, ...s };
     const b = believed(p, this.page.together.within);
-    return b ? Object.assign(b, { me: s.me, raft: s.raft, term: s.term, her: s.her, dawn: s.dawn, mast: s.mast, lamp: s.lamp, fire: s.fire, red: s.red, folk: s.folk, pulls: 0, on: null, frame: 'land' }) : null;
+    return b ? Object.assign(b, { me: s.me, raft: s.raft, term: s.term, her: s.her, dawn: s.dawn, mast: s.mast, lamp: s.lamp, fire: s.fire, red: s.red, folk: s.folk, glass: s.glass, bears: s.bears, pulls: 0, on: null, frame: 'land' }) : null;
   }
 
   joins() {
@@ -516,6 +547,7 @@ export class Voyage {
   pointsAlong(yaw, up = 0) {
     this.pointed = { n: (this.pointed?.n ?? 0) + 1, at: this.clock, yaw, up };
     this.told_ = -9;
+    this.ways?.points(yaw);
     this.morning?.calls(1);
     return true;
   }
@@ -563,8 +595,13 @@ export class Voyage {
     if (!this.touched) return;
     for (const { said: s, at: when } of this.others.values()) {
       if (s.raft !== this.raft || !s.her || now - when > 3 || !this.on || this.crew.captain !== this.me || s.me > this.me) continue;
-      if (Which$.Another(Math.hypot(s.her[HerWord$.At] / 1000 - row[0], s.her[HerWord$.At + 2] / 1000 - row[2]))) this.raft = this.free();
+      if (Which$.Another(Math.hypot(s.her[HerWord$.At] / 1000 - row[0], s.her[HerWord$.At + 2] / 1000 - row[2]))) this.numbered(this.free());
     }
+  }
+
+  numbered(id) {
+    this.ways?.renames(this.raft, id);
+    this.raft = id;
   }
 
   looksAt([x, z]) {
@@ -680,7 +717,7 @@ export class Voyage {
   boards(from, local) {
     const on = Deck$.BoardsAt(flat(local));
     if (!this.touched) this.touches();
-    Object.assign(this, { on: 'raft', boarded: this.clock, climb: { from, u: 0 }, local: [on.x, Level, on.y], yawWas: null, how: Stands, works: false, leant: 0, held: 0, sea: null, told_: -9 });
+    Object.assign(this, { on: 'raft', boarded: this.clock, sailedIn: false, climb: { from, u: 0 }, local: [on.x, Level, on.y], yawWas: null, how: Stands, works: false, leant: 0, held: 0, sea: null, told_: -9 });
     this.bringsAfter();
   }
 
@@ -718,10 +755,11 @@ export class Voyage {
     for (const { said: s } of this.mates()) to = Deck$.Aside(to, flat(s.at));
     const over = Deck$.Over(to), on = Deck$.Kept(to);
     this.local = [on.x, Level, on.y];
-    if ((over.x || over.y) && moving && this.lands(vx, vz)) return;
-    this.leant = moving ? Deck$.Leaning(this.leant, over, dt) : 0;
+    const sails = !this.tied && Math.hypot(this.row[7], this.row[9]) > Slow;
+    if ((over.x || over.y) && moving && this.lands(vx, vz, sails)) return;
+    this.leant = moving ? Deck$.Leaning(this.leant, over, sails ? dt * 0.4 : dt) : 0;
     if (Deck$.FallsIn(this.leant)) return this.falls(vx, vz);
-    if (Deck$.NearTheOar(flat(this.local))) this.says(page.touch ? 'The oar is here. <b>Touch it</b> to take hold.' : 'The oar is here. <b>Click</b> to take hold.', 8, 'near');
+    if (Deck$.NearTheOar(flat(this.local)) && this.oarSeen) this.says(page.touch ? 'The oar is here. <b>Touch it</b> to take hold.' : 'The oar is here. <b>Click</b> to take hold.', 8, 'near');
   }
 
   footing(vx, vz) {
@@ -742,12 +780,90 @@ export class Voyage {
     return wet;
   }
 
-  lands(vx, vz) {
-    const { body, key } = this.here, l = Math.hypot(vx, vz) || 1, at = this.pose.out(this.local), on = this.ledge(at, vx / l, vz / l);
-    if (!on) return false;
+  offersLand() {
+    if (this.on === 'raft' && !this.tied && this.clock > Math.max(this.offAt ?? 0, this.boarded) + PushedOff) this.sailedIn = true;
+    const ring = this.morning?.ring, ways = this.on === 'raft' && !this.climb && (!this.tied || this.sailedIn) && !this.goesTo && this.key !== 'the-cay' && this.clock > (this.offAt ?? 0) + PushedOff, slow = Math.hypot(this.row[7], this.row[9]) < Slow, nears = ways && !slow && this.nearsHead();
+    if (!ring || (!ways && !this.shoreAt && !this.landsSoon)) return;
+    if (ways && this.landsSoon) return this.hauledIn(ring);
+    if (!ways || (!slow && !nears)) return Object.assign(this, { shore: null, shoreAt: null, landsSoon: null }), ring.offers(null);
+    if (slow && this.clock > (this.soughtAt ?? 0) + 0.4) Object.assign(this, { soughtAt: this.clock, shore: this.shoreBy() });
+    if (nears) this.shore = null;
+    const to = this.shore ?? nears, p = to && this.shownAt([to[0], to[1] + 0.9, to[2]]), seen = p && p[0] < 1e8 && p[0] > -40 && p[0] < innerWidth + 40;
+    this.shoreAt = !to ? null : [seen ? Math.max(46, Math.min(innerWidth - 46, p[0])) : this.landLies(to) > 0 ? innerWidth - 46 : 46, seen ? Math.max(130, Math.min(innerHeight * 0.68, p[1])) : innerHeight * 0.45];
+    ring.offers(this.shoreAt, 'steps');
+  }
+
+  nearsHead() {
+    const { row, key } = this, [x, z] = this.headOf(key), [dx, dz] = [x - row[0], z - row[2]], far = Math.hypot(dx, dz);
+    if (!this.mine.oar || far > Nears || row[7] * dx + row[9] * dz <= 0.3 * far) return null;
+    const [a, b] = this.frame.here(x, z);
+    return [a, this.here.town.facts.water + 1.6, b];
+  }
+
+  hauledIn(ring) {
+    const { landsSoon: l, row } = this, off = ([x, z]) => Math.hypot(x - row[0], z - row[2]);
+    if (this.thumbs.oar || this.clock > l.till) {
+      if (l.line) this.worker.postMessage({ castOff: true });
+      return void (this.landsSoon = null);
+    }
+    ring.offers(this.shoreAt, 'steps');
+    if (this.clock < (this.soughtAt ?? 0) + 0.4) return;
+    this.soughtAt = this.clock;
+    this.shore = this.shoreBy();
+    if (this.shore) return void this.stepsAshore();
+    const post = [...(this.posts ?? [])].sort((a, b) => off(a) - off(b))[0];
+    if (!post || off(post) > LineLong || (this.crew.captain && this.crew.captain !== this.me)) return;
+    l.line = l.line ? Math.max(0.6, l.line - 0.45) : off(post);
+    this.ties(post[0], post[1], l.line, false);
+  }
+
+  comesIn() {
+    if (!this.landsSoon) this.landsSoon = { till: this.clock + 45, line: 0 };
+    this.ways?.wish.sets(this.key);
+    return true;
+  }
+
+  landLies([x, , z]) {
+    const [a, , b] = this.feet();
+    return Math.sin(Math.atan2(x - a, z - b) - this.page.state.yaw);
+  }
+
+  shoreBy() {
+    const { water } = this.here.town.facts, all = Array.from({ length: 12 }, (_, i) => this.footing(...[Math.sin, Math.cos].map((f) => f(this.pose.yaw + (i * Math.PI) / 6)))), firm = all.filter((on) => on && on[1] > water + 0.3).map((on) => this.upOn(on)).map((on) => ({ on, room: this.roomAt(on) })).sort((a, b) => b.room - a.room).map(({ on }) => on);
+    return firm.find((on) => this.shore && Math.hypot(on[0] - this.shore[0], on[2] - this.shore[2]) < 1) ?? firm[0] ?? null;
+  }
+
+  roomAt([x, y, z]) {
+    return [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2]].filter(([a, b]) => Math.abs(this.here.body.floor(x + a, z + b, y + 0.6) - y) < 0.35).length;
+  }
+
+  upOn([x, y, z]) {
+    const { body } = this.here, [dx, dz] = [x - this.pose.at[0], z - this.pose.at[2]], l = Math.hypot(dx, dz) || 1, on = [0.4, 0.8, 1.2].map((k) => [x + (dx / l) * k, z + (dz / l) * k]).map(([a, b]) => [a, body.floor(a, b, y + 1.7), b]).find(([a, h, b]) => h > y + 0.3 && body.held(a, h, b).deep < 0.03);
+    return on ?? [x, y, z];
+  }
+
+  stepsAshore() {
+    const from = this.pose.out(this.local), on = this.shore;
+    if (!on) return this.comesIn();
+    this.landsSoon = null;
+    this.stops();
+    this.stepsTo(on, from);
+    this.page.state.stick = null;
+    return true;
+  }
+
+  lands(vx, vz, dry = false) {
+    const l = Math.hypot(vx, vz) || 1, at = this.pose.out(this.local), on = this.ledge(at, vx / l, vz / l);
+    if (!on || (dry && on[1] < this.here.town.facts.water)) return false;
+    return this.stepsTo(on, at);
+  }
+
+  stepsTo(on, at) {
+    const { body, key } = this.here;
     body.set(on[0], on[1] + 0.05, on[2]);
     this.leaves(at);
-    if (!this.mates().some(({ said: s }) => !s.own)) this.moors();
+    const mates = this.mates().filter(({ said: s }) => !s.own);
+    if (!mates.length || (key !== 'the-cay' && Math.hypot(this.row[7], this.row[9]) < Slow && !mates.some(({ said: s }) => s.works))) this.moors();
     if (key === 'home-village' && !this.arrived) {
       this.arrived = true;
       this.says('You are at the smoke.', 9);
@@ -981,9 +1097,10 @@ export class Voyage {
   }
 
   casts() {
-    this.castsAt = 0;
+    Object.assign(this, { castsAt: 0, offAt: this.clock });
     if (this.tied) this.worker.postMessage({ castOff: true });
     this.sheeted = this.sailed = !this.morning?.mastless;
+    if (this.works && this.sheeted) this.ways?.leavesFor();
   }
 
   waitsForThem() {
@@ -1032,6 +1149,7 @@ export class Voyage {
   }
 
   touched_(t, mouse) {
+    if (this.shoreAt && Math.hypot(t.x - this.shoreAt[0], t.y - this.shoreAt[1]) < 44) return this.stepsAshore(), 'hand';
     if (this.minds?.pressed(t)) return 'hand';
     if (this.thing?.pressed(t, mouse)) return 'hand';
     const hand = this.morning?.pressed(t, mouse);
@@ -1090,7 +1208,7 @@ export class Voyage {
     if (!this.on && this.thing?.held) return this.thing.tapped(x, y);
     if (!this.works && this.minds?.tappedOn(x, y)) return true;
     if (!this.on && !this.morning?.carries && this.wavesTo(x, y)) return true;
-    if (!this.on) return this.morning?.asked(), false;
+    if (!this.on) return this.thing?.touched?.(), this.morning?.asked(), false;
     if (this.on !== 'raft') return false;
     const was = this.tapAt ?? -1e9;
     this.tapAt = at;
@@ -1134,6 +1252,11 @@ export class Voyage {
 
   pointsAt(x, y) {
     return Math.min(...[-2.5, -2, -1.75, -1.5, -1.3].map((z) => Math.hypot(...this.onScreen([0, 0.12, z]).map((v, k) => v - [x, y][k])))) < 74;
+  }
+
+  get oarSeen() {
+    const [x, y] = this.onScreen([0, 0.12, -2]);
+    return x > 0 && x < innerWidth && y > 0 && y < innerHeight;
   }
 
   onScreen(p) {
@@ -1194,7 +1317,7 @@ export class Voyage {
   after(dt, now, eye, way) {
     const { row, pose, water, here } = this, { oar, sheet } = this.mine, pushed = this.on === 'raft' && this.works ? this.thumbs.pushed(this.keys, row[16], row[28], pose.yaw) : { steer: 0, haul: 0 };
     if (!row || !here) return null;
-    const by = this.helper?.steering(row) ?? { steer: oar ? pushed.steer : 0, haul: sheet ? pushed.haul : 0 };
+    const by = this.helper?.steering(row) ?? { steer: oar ? pushed.steer : 0, haul: !sheet ? 0 : this.ropeRests(oar, pushed.haul) ? trims(row) : pushed.haul };
     this.asks(Math.min(0.3, (now - (this.last ?? now)) / 1000), by.steer, by.haul, performance.now() / 1000);
     this.last = now;
     this.dropping = this.morning?.warned && sheet && this.thumbs.sheet && pushed.haul < -0.8 ? (this.dropping ?? 0) + this.real : 0;
@@ -1232,10 +1355,15 @@ export class Voyage {
     if (thing) {
       thing.hands();
       also.push(thing.shaped(this.hers.gl, eye), ...(thing === this.mast ? [this.mast.raft().drawn] : []));
+      if (this.key === 'home-village' && this.ways?.home?.seen) {
+        const other = thing === this.mast ? this.ways.home : this.mast;
+        other?.hands();
+        also.push(other.shaped(this.hers.gl, eye), ...(other === this.mast ? [this.mast.raft().drawn] : []));
+      }
     }
     if (this.ways?.seen && this.key !== 'the-cay') also.push(...this.ways.seen.in(this.key));
-    const reds = this.redLamps();
-    if (reds.length) also.push((this.reds ??= new RedLamps(this.hers.gl)).shaped(this, reds, eye));
+    const reds = this.redLamps(), cargos = this.cargos();
+    if (reds.length || cargos.length) also.push((this.reds ??= new RedLamps(this.hers.gl)).shaped(this, reds, eye, cargos));
     const farOk = here.far && (this.key !== 'the-cay' || !here.drawn.vista || this.swaps(eye, way));
     if (farOk) also.push(here.far);
     water.told({ phases: row.subarray(at, at + 64), gusts: row.subarray(at + 64, at + 84), wind: [row[10], 0, row[12]], frame: this.frame, pose, speed, now: this.clock, share: row[31] });
@@ -1243,6 +1371,11 @@ export class Voyage {
     if (this.on) this.coaches(speed);
     this.marks(pushed);
     return { deep: water, also, skyTurn: here.skyTurn ?? [0, 0] };
+  }
+
+  ropeRests(oar, haul) {
+    if (this.thumbs.sheet || haul || !this.works) this.hauledTo = this.clock;
+    return !this.thumbs.sheet && !haul && (oar ? !!this.ways?.wish.goes : this.clock - (this.hauledTo ?? this.clock) > RopeRests && !!this.ways);
   }
 
   gripOf(helm) {
@@ -1327,6 +1460,7 @@ export class Voyage {
     if (state.dawn && this.morning?.quiet) this.morning.hears(state);
     if (state.furls) this.hearsFurl(state);
     if (state.red && state.raft) this.ways?.red.add(state.raft);
+    if (state.glass && state.raft) this.ways?.hearsCargo(state.raft, state.glass);
     if (state.drift && state.raft === this.raft) this.drift.hears(state.drift);
     if (state.raft === this.raft && this.touched && state.her && this.crew.captain === state.me && state.her[0] !== this.wordWas) {
       this.wordWas = state.her[0];
@@ -1348,7 +1482,7 @@ export class Voyage {
     if (now - this.told_ < Tells) return null;
     this.told_ = now;
     if (!this.here) return common;
-    const { state } = this.page, sails = this.touched && this.crew.captain === this.me && this.word && this.pose, own = { me: this.me, place: this.key, raft: this.touched ? this.raft : null, term: this.touched ? this.crew.term : null, her: sails ? this.word : null, pulls: this.pulls || null, furls: this.asksFurl ?? null, drift: this.touched ? this.drift.tells(this.crew.captain === this.me) : null, points: this.pointed ? [this.pointed.n, Math.round(around(this.pointed.yaw - (this.pose?.yaw ?? 0)) * 1000), Math.round(this.pointed.up * 1000)] : null, dawn: this.morning?.quiet ? this.morning.tells() : null, mast: this.key === 'home-village' && !this.on ? (this.mast?.tells() ?? null) : null, lamp: this.key === 'cap-landing' && !this.on ? (this.thing?.tells() ?? null) : null, fire: this.key === 'cone-landing' && !this.on ? (this.thing?.tells() ?? null) : null, red: this.touched && this.ways?.red.has(this.raft) ? 1 : null, folk: this.minds?.tells() ?? null, rows: this.rowing ? (this.rowing.how === 'RowsTo' ? [1, Math.round(this.rowing.by[0] * 10), Math.round(this.rowing.by[1] * 100)] : [0, ...this.rowing.by.map((v) => Math.round(v * 100))]) : null };
+    const { state } = this.page, sails = this.touched && this.crew.captain === this.me && this.word && this.pose, own = { me: this.me, place: this.key, raft: this.touched ? this.raft : null, term: this.touched ? this.crew.term : null, her: sails ? this.word : null, pulls: this.pulls || null, furls: this.asksFurl ?? null, drift: this.touched ? this.drift.tells(this.crew.captain === this.me) : null, points: this.pointed ? [this.pointed.n, Math.round(around(this.pointed.yaw - (this.pose?.yaw ?? 0)) * 1000), Math.round(this.pointed.up * 1000)] : null, dawn: this.morning?.quiet ? this.morning.tells() : null, mast: this.key === 'home-village' && !this.on ? (this.mast?.tells() ?? null) : null, lamp: this.key === 'cap-landing' && !this.on ? (this.thing?.tells() ?? null) : null, fire: this.key === 'cone-landing' && !this.on ? (this.thing?.tells() ?? null) : null, red: this.touched && this.ways?.red.has(this.raft) ? 1 : null, folk: this.minds?.tells() ?? null, glass: this.touched ? (this.ways?.tellsCargo(this.raft) ?? null) : null, bears: this.key === 'home-village' && !this.on ? (this.ways?.home?.has ?? null) : null, rows: this.rowing ? (this.rowing.how === 'RowsTo' ? [1, Math.round(this.rowing.by[0] * 10), Math.round(this.rowing.by[1] * 100)] : [0, ...this.rowing.by.map((v) => Math.round(v * 100))]) : null };
     if (!this.on) return { ...common, ...own, aboard: null, swims: null, by: null };
     const yaw = this.on === 'raft' ? around(state.yaw - this.pose.yaw) : Math.atan2(...this.frame.wayOut(Math.sin(state.yaw), Math.cos(state.yaw)));
     return { ...common, ...own, ...said({ on: this.on, local: this.local, yaw, pitch: state.pitch, how: this.how, works: this.works || !!this.helper, sheet: this.mine.sheet ? this.row[17] : -1, lean: this.lean, sea: this.sea, by: this.besideHer() }) };
