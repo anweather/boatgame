@@ -1,6 +1,6 @@
 // Six on one raft: how many she carries, who of those that got on in the same moment has the last place, and room on her deck for all of them, with somebody at the oar who can be got past.
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -91,4 +91,38 @@ test('whoever sits where the one at the oar has to be moves over, and moves for 
   assert.ok(far(Object.values(crew([[1, 1, 0.6, -1.42, true], sits], true).MakesRoom(2, { x: 0.5, y: -1.2 }, true, 1)), [0.6, -1.42]) >= 0.42);
   const { x, y } = crew([[1, 1, 0.6, 0.4], [2, 2, 0.5, 0.5]]).MakesRoom(2, { x: 0.5, y: 0.5 }, true, 1);
   assert.deepEqual([x, y], [0.5, 0.5]);
+});
+
+const sails = join(here, 'out/sails.js'), unmade = existsSync(sails) ? false : 'the page is not made: node tools/walk-sail/make.mjs';
+
+async function sailed(crew, blows, seconds) {
+  const { Aboard$ } = await import(pathToFileURL(sails)), { told, home } = JSON.parse(readFileSync(join(here, 'kept/crossing.json'), 'utf8')), rough = told.map((v, i) => (i === 1 || i === 5 ? v * blows : v)), a = Aboard$.make(Float32Array.from(rough)), { she } = a, { body } = she.boat, around = (x) => Math.atan2(Math.sin(x), Math.cos(x)), deg = 180 / Math.PI;
+  let way = 0, many = 0, wet = 0;
+  a.Holds(true);
+  for (let i = 0; i < seconds * 20; i++) {
+    const { said } = a, { x, z } = body.position, going = Math.hypot(said[7], said[9]) > 0.6 ? Math.atan2(said[7], said[9]) : she.boat.Yaw / deg, off = around(Math.atan2(home.dockHead[0] - x, home.dockHead[1] - z) - going) * deg;
+    a.steer = Math.max(-1, Math.min(1, (Math.max(-30, Math.min(30, off * 0.9 - said[28] * 45)) - said[16]) / 3));
+    a.sheetWanted = said[29] || -1;
+    crew.forEach(([p, q], k) => a.Stands(k, true, p, q, k === 0));
+    a.Pass(0.05, i * 0.05);
+    a.Say(0.05);
+    if (i < 20 * 20) continue;
+    const q = body.rotation, p = body.position;
+    way += Math.hypot(a.said[7], a.said[9]);
+    many++;
+    for (const s of [-Deck$.HalfWide, Deck$.HalfWide]) for (const l of [-Deck$.HalfLong, 0, Deck$.HalfLong]) {
+      const at = [s * (1 - 2 * (q.y * q.y + q.z * q.z)) + l * 2 * (q.x * q.z + q.w * q.y), s * 2 * (q.x * q.y + q.w * q.z) + l * 2 * (q.y * q.z - q.w * q.x), s * 2 * (q.x * q.z - q.w * q.y) + l * (1 - 2 * (q.x * q.x + q.y * q.y))];
+      if (she.SeaAt(Math.fround(p.x + at[0]), Math.fround(p.z + at[2])) > p.y + at[1]) wet++;
+    }
+  }
+  return { speed: way / many, wet: wet / many / 6 };
+}
+
+test('with six she sails nearly as she does with four, and in rough water her deck stays as dry', { skip: skip || unmade }, async () => {
+  const four = [[Deck$.SeatX, Deck$.SeatZ], [Deck$.MateX, Deck$.SeatZ], [-0.75, 0.65], [0.75, 0.65]], six = [...four, [-0.75, -0.05], [0.75, 1.35]];
+  for (const [blows, least] of [[1, 0.88], [1.9, 0.95]]) {
+    const [a, b] = [await sailed(four, blows, 50), await sailed(six, blows, 50)];
+    assert.ok(b.speed > a.speed * least, `with four ${a.speed.toFixed(2)} m/s, with six ${b.speed.toFixed(2)}`);
+    assert.ok(b.wet <= a.wet + 0.01, `the edge is under for ${b.wet} of the time, with four ${a.wet}`);
+  }
 });
