@@ -10,8 +10,8 @@ hasWires();
 const { WebSocket } = createRequire(join(web, 'server/package.json'))('ws'), seconds = Number(said('--seconds', 60)), Many = 16, Most = 120, Beats = 1000 / 12, name = `web-game-sixteen-${process.pid}`, { room: image } = named(commitOf(said('--commit') ?? 'HEAD').commit), People = JSON.parse(readFileSync(join(web, 'minds/people.json'), 'utf8')).people, Asked = JSON.parse(readFileSync(join(web, 'minds/typed.json'), 'utf8'));
 const docker = (...a) => asks('docker', a), MB = 1024 * 1024, key = (n) => n.toString(16).padStart(32, '0');
 const memory = () => {
-  const [now, peak, stat] = docker('exec', name, 'sh', '-c', 'cat /sys/fs/cgroup/memory.current; cat /sys/fs/cgroup/memory.peak; grep -E "^anon " /sys/fs/cgroup/memory.stat').split('\n');
-  return { now: Number(now) / MB, peak: Number(peak) / MB, own: Number(stat.split(' ')[1]) / MB };
+  const [now, peak, own] = docker('exec', name, 'sh', '-c', 'cd /sys/fs/cgroup; if [ -f memory.current ]; then cat memory.current memory.peak; grep -E "^anon " memory.stat; else cat memory/memory.usage_in_bytes memory/memory.max_usage_in_bytes; grep -E "^rss " memory/memory.stat; fi').split('\n').map((l) => Number(l.split(' ').at(-1)) / MB);
+  return { now, peak, own };
 };
 const wrong = [], holds = (what, fine, more = '') => {
   console.log(`${fine ? 'yes' : 'NO '} ${what}${more ? ` (${more})` : ''}`);
