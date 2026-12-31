@@ -12,9 +12,16 @@ public class BeachSandsTests
             float coral = GroundPalette.Brightness(BeachSands.For(IslandKind.Cay, seed)), gold = GroundPalette.Brightness(BeachSands.For(IslandKind.High, seed));
             Assert.That(coral, Is.GreaterThan(gold - 0.05f));
             Assert.That(gold, Is.GreaterThan(0.6f));
-            Assert.That(GroundPalette.Brightness(BeachSands.For(IslandKind.Tall, seed)), Is.InRange(0.25f, 0.35f));
+            Assert.That(GroundPalette.Brightness(BeachSands.For(IslandKind.Tall, seed)), Is.InRange(0.33f, 0.4f));
             Assert.That(BeachSands.For(IslandKind.Atoll, seed), Is.EqualTo(BeachSands.For(IslandKind.Atoll, seed)));
         }
+    }
+
+    [Test]
+    public void BlackSandIsBrownAndNotBlue()
+    {
+        Assert.That(BeachSands.Lava.r, Is.GreaterThan(BeachSands.Lava.g + 0.02f));
+        Assert.That(BeachSands.Lava.g, Is.GreaterThan(BeachSands.Lava.b + 0.02f));
     }
 
     [Test]

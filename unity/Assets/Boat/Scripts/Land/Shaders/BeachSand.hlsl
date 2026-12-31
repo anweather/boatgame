@@ -12,7 +12,8 @@ TEXTURE2D_ARRAY(_LandingSand);
 SAMPLER(sampler_LandingSand);
 
 static const float LaidRipples = 0.0, LaidDry = 1.0, LaidStrand = 2.0, LaidRunnels = 3.0, LaidLife = 4.0, LaidShingle = 5.0, LaidLeanMost = 1.2;
-static const float RipplesAcross = 3.2, DryAcross = 3.7, StrandAcross = 2.1, StrandAfar = 3.4, RunnelsAcross = 3.4, LifeAcross = 4.6, ShingleAcross = 2.6;
+static const float RipplesAcross = 3.2, RipplesWide = 1.3, DryAcross = 3.7, StrandAcross = 2.1, StrandAfar = 3.4, RunnelsAcross = 3.4, LifeAcross = 4.6, ShingleAcross = 2.6;
+static const float GrainAcross = 0.15, GrainRareAcross = 0.31, GrainGone = 0.0026;
 static const float WaterWays = 36.0, WaysStray = 2.4;
 
 struct BeachGround
@@ -60,6 +61,21 @@ float2 LaidLean(float2 kept)
 float4 BeachLaid(float2 q, BeachStep s, float picture, float across)
 {
     return SAMPLE_TEXTURE2D_ARRAY_GRAD(_LandingSand, sampler_LandingSand, q / across, picture, s.x / across, s.y / across);
+}
+
+half3 SandGrained(half3 color, float2 q, BeachStep s, float pixel, float strong, inout float2 rise)
+{
+    float seen = strong * saturate(1.0 - pixel / GrainGone);
+    [branch] if (seen <= 0.0) return color;
+    BeachStep t;
+    t.x = s.x.yx;
+    t.y = s.y.yx;
+    float4 small = BeachLaid(q, s, LaidShingle, GrainAcross), rare = BeachLaid(q.yx + 0.13, t, LaidShingle, GrainRareAcross);
+    float light = dot(color, half3(0.3, 0.59, 0.11)), shown = seen * smoothstep(0.35, 0.7, rare.w);
+    rise += LaidLean(small.xy) * (0.3 * seen);
+    color *= 1.0 + seen * (0.5 * (small.z - 0.44) + 0.3 * (small.w - 0.72));
+    color = lerp(color, half3(0.8, 0.74, 0.63) * (0.35 + 0.65 * light), 0.6 * shown * smoothstep(0.93, 0.97, rare.z));
+    return color * (1.0 - 0.5 * shown * smoothstep(0.07, 0.03, rare.z));
 }
 
 BeachWays BeachWaysAt(float2 fall, float stray)
@@ -186,10 +202,11 @@ BeachGround BeachAt(half3 sand, float2 q, BeachStep s, float above, float3 n, fl
 {
     BeachGround g;
     float2 fall = -n.xz / max(n.y, 0.3), toSun = -light.xz / max(light.y, 0.25);
-    float black = 1.0 - smoothstep(0.09, 0.2, dot(sand, half3(0.3, 0.59, 0.11))), steep = length(fall);
+    float black = 1.0 - smoothstep(0.118, 0.2, dot(sand, half3(0.3, 0.59, 0.11))), steep = length(fall);
     float broad = BeachLaid(q, s, LaidRipples, 43.0).w, close = BeachLaid(q.yx + 3.1, s, LaidRipples, 9.7).w;
     g.color = sand * (0.86 + 0.18 * broad + 0.12 * close);
-    half3 soaked = lerp(sand, dot(sand, half3(0.3, 0.59, 0.11)).xxx, 0.3) * half3(0.5, 0.5, 0.52) * (0.9 + 0.16 * broad), drenched = soaked * lerp(1.0, 0.42, black);
+    [branch] if (black > 0.0) g.color *= 1.0 - 0.09 * black + half3(0.39, 0.3, 0.15) * (black * saturate(0.8 * broad + 0.7 * close - 0.25));
+    half3 soaked = lerp(sand, dot(sand, half3(0.3, 0.59, 0.11)).xxx, 0.3) * half3(0.5, 0.5, 0.52) * (0.9 + 0.16 * broad), drenched = soaked * lerp(1.0, 0.6, black);
     g.rise = 0.0;
     g.film = film;
     #ifdef SAND_RUNS
@@ -232,33 +249,41 @@ BeachGround BeachAt(half3 sand, float2 q, BeachStep s, float above, float3 n, fl
         g.color = lerp(g.color, lerp(half3(0.62, 0.57, 0.48), half3(0.5, 0.48, 0.42), black), marks * lerp(0.55, 0.8, black));
         g.color *= 1.0 - 0.1 * beads * firm;
     }
-    float low = smoothstep(0.17, 0.09, steep) * firm, ran = saturate(1.6 * film);
-    float ribbed = low * smoothstep(0.03, 0.008, pixel) * (1.0 - ran) * smoothstep(0.38, 0.2, above) * smoothstep(0.3, 0.75, 0.3 * close + 0.7 * broad);
-    [branch] if (ribbed > 0.0)
+    float ribbed = 0.0;
+    [branch] if (firm > 0.0 && above < 0.62)
     {
-        float4 ribs = BeachRun(q, s, ways, LaidRipples, RipplesAcross);
-        g.rise += ribs.xy * (ribbed * lerp(0.6, 0.45, wet));
-        g.color *= lerp(1.0, 0.8 + 0.36 * ribs.z, ribbed);
-        g.film = max(g.film, 0.15 * ribbed * wet * smoothstep(0.42, 0.2, ribs.z));
+        float low = smoothstep(0.17, 0.09, steep) * saturate(40.0 * steep - 0.6) * firm, ran = saturate(1.6 * film);
+        ribbed = low * smoothstep(0.03, 0.008, pixel) * (1.0 - ran) * smoothstep(0.38, 0.2, above) * smoothstep(0.48, 0.78, 0.3 * close + 0.7 * broad);
+        [branch] if (ribbed > 0.0)
+        {
+            float4 ribs = BeachRun(q, s, ways, LaidRipples, RipplesAcross * RipplesWide);
+            ribbed *= lerp(0.35, 1.0, smoothstep(0.2, 0.7, ribs.w));
+            g.rise += ribs.xy * (ribbed * 0.36);
+            g.color *= lerp(1.0, 0.9 + 0.18 * ribs.z, ribbed);
+        }
+        float runs = firm * (1.0 - ran) * (1.0 - ribbed) * smoothstep(0.08, 0.12, steep) * smoothstep(0.05, 0.14, above) * smoothstep(0.62, 0.4, above) * smoothstep(0.42, 0.28, broad);
+        [branch] if (runs * seen > 0.0)
+        {
+            float4 gully = BeachRun(q, s, ways, LaidRunnels, RunnelsAcross);
+            g.rise += gully.xy * runs;
+            g.color *= 1.0 - 0.24 * runs * gully.z;
+        }
     }
-    float runs = firm * (1.0 - ran) * (1.0 - ribbed) * smoothstep(0.08, 0.12, steep) * smoothstep(0.05, 0.14, above) * smoothstep(0.62, 0.4, above) * smoothstep(0.42, 0.28, broad);
-    [branch] if (runs * seen > 0.0)
+    [branch] if (seen > 0.0 && close > 0.42 && above < line_ + 0.9)
     {
-        float4 gully = BeachRun(q, s, ways, LaidRunnels, RunnelsAcross);
-        g.rise += gully.xy * runs;
-        g.color *= 1.0 - 0.24 * runs * gully.z;
+        float lived = seen * smoothstep(line_ - 0.62, line_ - 0.45, above) * smoothstep(line_ + 0.9, line_ + 0.4, above) * smoothstep(0.42, 0.58, close);
+        [branch] if (lived > 0.0)
+        {
+            float4 life = BeachLaid(q, s, LaidLife, LifeAcross);
+            g.rise = lerp(g.rise, g.rise * 0.4 + LaidLean(life.xy) * 1.3, lived * life.w);
+            g.color *= 1.0 - lived * saturate(1.15 * life.z) * 0.85;
+        }
     }
-    float lived = seen * smoothstep(line_ - 0.62, line_ - 0.45, above) * smoothstep(line_ + 0.9, line_ + 0.4, above) * smoothstep(0.42, 0.58, close);
-    [branch] if (lived > 0.0)
-    {
-        float4 life = BeachLaid(q, s, LaidLife, LifeAcross);
-        g.rise = lerp(g.rise, g.rise * 0.4 + LaidLean(life.xy) * 1.3, lived * life.w);
-        g.color *= 1.0 - lived * saturate(1.15 * life.z) * 0.85;
-    }
+    g.color = SandGrained(g.color, q, s, pixel, 1.0 - 0.6 * wet, g.rise);
     BeachStrand(g, q, s, ways, above, max(steep, 0.03), line_, pixel, toSun, 1.0, 0.0, broad, close);
     BeachStrand(g, q, s, ways, above, max(steep, 0.03), line_ + 0.42, pixel, toSun, 0.5, 1.0, close, broad);
     g.rise *= lerp(1.0, 0.12, max(wet * wet * (1.0 - ribbed), film)) * (1.0 - 0.8 * saturate(-pressed / 0.016));
-    [branch] if (g.film > 0.0) g.film *= 0.6 + 0.4 * smoothstep(0.3, 0.7, close);
+    g.film = max(0.8 * g.film, wet * lerp(0.35, 0.7, black));
     g.color *= 1.0 - 0.42 * saturate(-pressed / 0.016) + 0.1 * saturate(pressed / 0.006);
     return g;
 }

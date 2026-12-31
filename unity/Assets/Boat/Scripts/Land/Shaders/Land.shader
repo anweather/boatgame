@@ -231,18 +231,6 @@ Shader "Boat/Land"
             return normalize(float3(slope.x, 1.0, slope.y));
         }
 
-        half3 SandGrain(half3 color, float2 q, float2 pixel)
-        {
-            float2 fine = q * 260.0;
-            float seen = saturate(1.0 - length(pixel) * 208.0);
-            [branch] if (seen <= 0.0) return color;
-            float g = Hash(floor(fine));
-            float kind = frac(g * 61.7);
-            color *= 1.0 + (g - 0.5) * 0.42 * seen;
-            color = lerp(color, half3(0.92, 0.89, 0.82), step(0.94, kind) * 0.35 * seen);
-            return lerp(color, color * half3(0.35, 0.32, 0.3), step(kind, 0.05) * 0.5 * seen);
-        }
-
         half CliffGrain(float2 q, float y)
         {
             float streaks = 0.5 * Noise(float2((q.x - q.y) * 0.45, y * 0.05)) + 0.5 * Noise(float2((q.x + q.y) * 0.45, y * 0.05 + 17.0));
@@ -663,7 +651,11 @@ Shader "Boat/Land"
                     float softFade = saturate(1.0 - abs(softSand) / 0.02);
                     sandShape.steepen *= softFade;
                     sandShape.washLine *= softFade;
-                    color = SandGrain(color, q, qStep);
+                    float2 grainLean = 0.0;
+                    BeachStep grainStep;
+                    grainStep.x = beachAcross;
+                    grainStep.y = beachDown;
+                    color = SandGrained(color, q, grainStep, max(qStep.x, qStep.y), 1.0, grainLean);
                     float sandBright = dot(_Sand.rgb, half3(0.3, 0.59, 0.11));
                     color = lerp(color, color * 0.86 + half3(0.05, 0.047, 0.042) * saturate(1.0 - 4.0 * sandBright), 0.65 * sandShape.washLine);
                     float wetting = step(0.5, _WetSandRect.w);
@@ -976,7 +968,7 @@ Shader "Boat/Land"
                     #if defined(GROUND_UNDERFOOT)
                     beachShare *= 1.0 - floorSandy;
                     #endif
-                    color = lerp(color, SandGrain(beach.color, q, qStep) * (1.0 - palmShade.r), beachShare);
+                    color = lerp(color, beach.color * (1.0 - palmShade.r), beachShare);
                     float3 beachN = normalize(float3(n0.xz / max(n0.y, 0.3) - beach.rise, 1.0).xzy);
                     n = normalize(lerp(n, beachN, beachShare));
                     shine = lerp(shine, beach.film, beachShare);
