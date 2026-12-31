@@ -98,6 +98,6 @@ export class Drift {
     const turn = k * 1.3 + 0.15 * Math.sin(clock * 0.9 + k), [s, c] = [Math.sin(turn), Math.cos(turn)], put = (half, wide, tint) => [at.map((v, i) => v - [s, 0.12, c][i] * half), at.map((v, i) => v + [s, 0.12, c][i] * half), wide, tint];
     if (k % 3 === 1) return [put(0.24, 0.036, Wood), [at, at.map((v, i) => v + [c * 0.12, 0.09, -s * 0.12][i]), 0.02, Wood]];
     const tint = k % 3 ? Husk : Shell;
-    return [put(0.045, 0.098, tint), put(0.08, 0.076, tint), put(0.105, 0.042, tint)];
+    return [[...put(0.115, 0.098, tint), 0.45, true]];
   }
 }

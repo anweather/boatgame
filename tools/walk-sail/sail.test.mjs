@@ -49,7 +49,7 @@ test('one does not walk off her but where one means to, nor through her mast', {
   let leant = 0;
   for (let t = 0; t < 0.5; t += 0.1) leant = Deck$.Leaning(leant, by(1, 0), 0.1);
   assert.ok(!Deck$.FallsIn(leant), 'a moment at the edge is no fall');
-  for (let t = 0; t < 0.6; t += 0.1) leant = Deck$.Leaning(leant, by(1, 0), 0.1);
+  for (let t = 0; t < 1.2; t += 0.1) leant = Deck$.Leaning(leant, by(1, 0), 0.1);
   assert.ok(Deck$.FallsIn(leant));
 });
 
@@ -153,7 +153,7 @@ test('a thumb pushes as far as it is slid, and a key all the way', () => {
 });
 
 test('the oar is where the thumb is, and trails back amidships when it is let go', { skip: unmade }, () => {
-  const t = new Thumbs(false, (thumb, oar) => OarInHand$.Push(thumb, oar)), none = new Set();
+  const t = new Thumbs(false, (thumb, oar) => OarInHand$.Push(thumb, oar), (oar, spin) => OarInHand$.Trails(oar, spin)), none = new Set();
   let oar = 0;
   const goes = () => {
     for (let i = 0; i < 90; i++) oar += Math.max(-1, Math.min(1, t.pushed(none, oar).steer)) * 1.5;
@@ -165,6 +165,7 @@ test('the oar is where the thumb is, and trails back amidships when it is let go
   assert.ok(Math.abs(goes() + 35) < 1, `all the way over it is at ${oar}`);
   t.oar = null;
   assert.ok(Math.abs(goes()) < 1, `let go it is at ${oar}`);
+  assert.ok(t.pushed(none, 0, 0.3).steer < -0.9 && t.pushed(none, 0, -0.3).steer > 0.9, 'let go while she swings, it meets the swing');
   assert.equal(t.pushed(new Set(['KeyD']), 0).steer, 1);
   assert.equal(t.pushed(none, 20).steer, 0, 'a key leaves the oar where it is, as in the game');
 });

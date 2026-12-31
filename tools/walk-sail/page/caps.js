@@ -155,8 +155,7 @@ export class LampLine extends LongMast {
       if (there && wants.does === this.walksFor && !v.on && !v.ownWay) this[wants.does]();
       return;
     }
-    v.facesBy(...to);
-    v.walksOn();
+    this.walksRound(dt, to);
   }
 
   get wants() {

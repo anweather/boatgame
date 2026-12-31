@@ -615,9 +615,11 @@ async function mast() {
     Object.assign(state, { high: body.at[1], yaw, pitch: -0.12, climb: null });
     v.morning.done = true;
   }, [x, z, yaw]), walks = (p) => p.evaluate(() => {
-    const to = [[1312, 856], [1317.5, 862], [1318.6, 874], [1317.3, 878]];
+    const to = [[1318.2, 865], [1317.3, 878]];
     window.goes = setInterval(() => {
-      const { state, voyage: { mast: m } } = window.walk, off = Math.hypot(to[0][0] - m.at[0], to[0][1] - m.at[1]);
+      const { state, voyage: { mast: m } } = window.walk;
+      if (m.cheer > 0) return state.keys.clear();
+      const off = Math.hypot(to[0][0] - m.at[0], to[0][1] - m.at[1]);
       if (off < 0.8 && to.length > 1) to.shift();
       state.yaw = Math.atan2(to[0][0] - m.at[0], to[0][1] - m.at[1]);
       off > 0.5 ? state.keys.add('KeyW') : state.keys.delete('KeyW');
@@ -628,9 +630,12 @@ async function mast() {
     await p.touchscreen.tap(...(await p.evaluate(() => window.walk.voyage.mast.signAt)));
     return until(p, () => window.walk.voyage.mast.held, null, 3000);
   };
-  await sets(ann, 1310.2, 848.4, -2.6);
+  await sets(ann, 1318.4, 869, 2.9);
   await sets(ben, 1330, 874.8, -1.6);
-  holds('an end of the long mast is taken by one tap', await takes(ann));
+  await wait(700);
+  await shots('0-far', ann);
+  await ann.touchscreen.tap(...(await ann.evaluate(() => window.walk.voyage.mast.signAt)));
+  holds('one tap on its mark, from afar, walks one there and takes an end', await until(ann, () => window.walk.voyage.mast.held, null, 21000));
   await walks(ann);
   await wait(3500);
   await shots('1-alone', ann);
@@ -639,8 +644,8 @@ async function mast() {
   await sets(ann, 1321.6, 876, -0.9);
   await wait(900);
   await shots('2-lies', ann);
-  await sets(ann, 1310.2, 848.4, -2.6);
-  await sets(ben, 1304, 850.6, 1.8);
+  await sets(ann, 1321.8, 855.4, 2.4);
+  await sets(ben, 1327, 851.4, -1.8);
   holds('each takes an end of the next', await takes(ann) && await until(ben, () => window.walk.voyage.mast.mates.length === 1, null, 4000) && (await wait(500), await sets(ben, ...(await ben.evaluate(() => window.walk.voyage.mast.ends[2 - window.walk.voyage.mast.mates[0].end])), 1.8), await takes(ben)));
   await walks(ann);
   await wait(600);
