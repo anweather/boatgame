@@ -37,7 +37,7 @@ With no key everybody goes by rules, and nothing leaves this machine. Only a ver
 5. `./update.sh again`, then `docker compose logs room | grep '"minds":true'` shows a line.
 6. `curl -s -H "Authorization: Bearer $(sed -n 's/^WEB_GAME_MINDS_OWNER=//p' .env)" http://127.0.0.1:8092/minds` says what was spent today and this month, and why a thought failed (`why door 401`: the key is refused).
 
-**Where a server is set by a playbook** (Ansible or the like), put these values into its template, not into `.env` by hand: what is written there by hand is lost at the playbook's next run. A new setting in `compose.yaml` wants a line in that template too.
+**Where a playbook sets the server up,** these values belong in its template of `.env`, the key in its vault: what is written into `.env` by hand is lost at its next run, and a new setting in `compose.yaml` wants a line there too.
 
 **Away again:** `cd ~/web-game && sed -i '/^ANTHROPIC_API_KEY=/d' .env && ./update.sh again`, and delete the key at the company. Whoever is playing sees simpler people and no error.
 
