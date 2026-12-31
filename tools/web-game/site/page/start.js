@@ -389,7 +389,7 @@ async function comesBack(way) {
     if (dry[0] !== window.walk.key || isOut) await travels(dry[0], null, dry[1]);
     else beside(dry[1], [[0, 0]]);
     news(isFull ? 'There is no room on the raft just now. You are where you last stood ashore.' : 'They are out of reach. You are where you last stood ashore.');
-  } else if (how === 'full') news('There is no room on their raft just now. Another is here.');
+  } else if (how === 'full') news('Their raft is full. Another one is here.');
   else if (how === 'late') news('They are out of reach. Your own raft is here.');
   if (how === 'ashore' && way.spot && !(await standsOn(way.spot))) beside(way.spot);
   if (how === 'ashore' && way.spot) window.walk.state.yaw = way.spot[3];

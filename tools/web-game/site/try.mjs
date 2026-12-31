@@ -147,19 +147,19 @@ async function sea() {
   await wait(1500);
   await shots('2-aboard', ann, ben);
   const others = [];
-  for (const name of ['cat', 'dee']) {
+  for (const name of ['cat', 'dee', 'fay', 'gus']) {
     const p = await b.opens(pathOf(ann), { name, size: [400, 260], share: 0.3 });
     await goes(p, name);
     others.push(p);
   }
-  holds('four are aboard', await until(ann, () => window.walk.voyage.mates().length === 3), `she counts ${(await facts(ann)).mates} beside her`);
+  holds('six are aboard', await until(ann, () => window.walk.voyage.mates().length === 5), `she counts ${(await facts(ann)).mates} beside her`);
   await wait(1200);
-  await shots('3-four', ann, ben);
+  await shots('3-six', ann, ben);
   const eve = await b.opens(pathOf(ann), { name: 'eve', size: [400, 260], share: 0.3 });
   await goes(eve, 'Eve');
   const e = await facts(eve);
-  holds('the fifth is in the water beside her, and is told why', e.on === 'sea' && /carries four/.test(e.hint), e.hint);
-  await shots('4-fifth', eve, ann);
+  holds('the seventh is in the water beside her, and is told why', e.on === 'sea' && /carries six/.test(e.hint), e.hint);
+  await shots('4-seventh', eve, ann);
   await wait(3000);
   const near = await eve.evaluate(() => {
     const { voyage: v } = window.walk, p = v.pose.in(v.feet());

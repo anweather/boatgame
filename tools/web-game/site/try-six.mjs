@@ -84,19 +84,23 @@ await mia.evaluate(() => {
   v.worker.postMessage({ castOff: true, puts: [v.crossing.told[10] + 90, v.crossing.told[11] + 90, 40] });
 });
 await wait(2500);
-const swims = (p) => p.evaluate(() => {
-  const { voyage: v } = window.walk, [x, , z] = v.pose.out([1.5, 0, 0.2]);
-  Object.assign(v, { on: 'sea', sea: v.frame.world(x, z), goes: [0, 0], held: 0, climb: null, fullSaid: -1 });
-  clearInterval(window.climbing);
-  window.climbing = setInterval(() => {
-    const [a, , c] = v.on === 'sea' ? v.feet() : [0, 0, 0];
-    if (v.on !== 'sea') return void clearInterval(window.climbing);
-    window.walk.state.yaw = Math.atan2(v.pose.at[0] - a, v.pose.at[2] - c);
-    window.walk.state.keys.add('KeyW');
-  }, 50);
-});
+const hers = await mia.evaluate(() => window.walk.voyage.raft), swims = async (p) => {
+  await until(p, (id) => window.walk.voyage.raft === id || window.walk.voyage.fleet.has(id), hers, 8000);
+  await p.evaluate((id) => {
+    const { voyage: v } = window.walk, o = v.fleet.get(id), at = o ? [o.at[0] + 1.6, o.at[2]] : v.frame.world(...v.pose.out([1.5, 0, 0.2]).filter((_, i) => i !== 1));
+    if (o) v.goesWith(id);
+    Object.assign(v, { on: 'sea', sea: at, goes: [0, 0], held: 0, climb: null, fullSaid: -1, towed: v.clock + 2 });
+    clearInterval(window.climbing);
+    window.climbing = setInterval(() => {
+      if (v.on !== 'sea') return void clearInterval(window.climbing);
+      const [a, , c] = v.feet();
+      window.walk.state.yaw = Math.atan2(v.pose.at[0] - a, v.pose.at[2] - c);
+      window.walk.state.keys.add('KeyW');
+    }, 50);
+  }, hers);
+};
 await swims(out);
-await wait(5000);
+await wait(7000);
 const wet = await seen(out);
 holds('out of the water nobody climbs onto a full raft, and is told what to do', wet.on === 'sea' && /^The raft is full: it carries six\. Hold on/.test(wet.hint), JSON.stringify([wet.on, wet.hint]));
 await last.evaluate(() => {
