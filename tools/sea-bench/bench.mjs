@@ -605,6 +605,7 @@ export function draw(v) {
       backdrop('solid');
       drawnLand('solid', 'solidDeep');
       for (const [into, deep] of [['solid', 'solidDeep'], ['lit', 'deep']]) shore.draw(reflects, g, into, deep, solid, sand?.runs);
+      if (!process.env.BENCH_RIVER_LAST) for (const [into, deep] of [['solid', 'solidDeep'], ['lit', 'deep']]) shore.river(reflects, g, into, deep, solid, cam);
       if (sand?.frames.length > 1) sandFilmed({ seq, reflects, shore, sand, g, images: solid, wide, high });
       shore.prints(reflects, g, 'lit', 'deep', 'solid');
       shore.smoke(reflects, g, 'lit', 'deep', 'solid');
@@ -629,6 +630,7 @@ export function draw(v) {
       globals: { ...there, ...fansLaid() }, outputs: [into], depth: deep, draw: { mesh: 'sea', count: sea.globals._BenchTriangles[0] },
       images: { _BenchProbe: 'probe', _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _SeaSmall2: 'small2', _SeaFoamTex: now, _CameraOpaqueTexture: land || shore || v.under || craft || met ? 'solid' : 'behind', ...wakes, ...craft?.images, ...(shore && shore.shadows), ...(v.landShades && land && { _BenchShadowNear: 'landcastNear', _BenchShadowFar: 'landcastFar' }), ...((land || shore || v.under || craft) && { _CameraDepthTexture: 'solidDeep' }) },
     });
+    if (process.env.BENCH_RIVER_LAST) shore?.river(reflects, g, 'lit', 'deep', { _CloudShadowTex: 'shadows' }, cam);
     if (!craft) beside('lit', 'deep');
     land?.falls(reflects, g, 'lit', 'deep');
     runOffOver(seq, reflects, g, v, (2 * Math.tan((v.fov * Math.PI) / 360)) / high);
