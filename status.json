@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T13:56:12-07:00",
+ "at": "2026-12-31T14:19:16-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -76,9 +76,15 @@
   "open": 59,
   "all": 294
  },
- "workers": 13,
+ "workers": 12,
  "ask": null,
  "log": [
+  {
+   "title": "Build six: on the PC",
+   "line": "About 18:30",
+   "at": "2026-12-31T14:12:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-6/docs/work/reviews/sixth-build"
+  },
   {
    "title": "The dam and its lake",
    "line": "Walk it",
@@ -144,12 +150,6 @@
    "line": "For build six",
    "at": "2026-12-31T11:31:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/look/clouds-at-low-sun/docs/research/looks/clouds-at-low-sun"
-  },
-  {
-   "title": "Sea line even and calm",
-   "line": "For build six",
-   "at": "2026-12-31T11:16:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/look/the-seas-line/docs/research/looks/the-seas-line"
   }
  ]
 }
