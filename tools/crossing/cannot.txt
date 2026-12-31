@@ -267,3 +267,4 @@ CastleTown/CastleKept.cs reads and writes a file of bytes (BinaryReader, BinaryW
 Life/Ashore/AshoreKept.cs writes and reads its numbers by the invariant culture (as Wing/WingText.cs), which a page has none of
 City/Game/ShelfStorm.cs asks the village after the great storm where there is room (HomeVillageAfter), which does not cross
 City/Game/ShelfAfterTheStorm.cs lays a day of the village after the great storm (HomeStormLife, HomeVillageAfter), which do not cross
+Sky/HoursHad.cs writes its numbers so that they read back to the bit (the format R), which a page has none of

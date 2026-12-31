@@ -84,7 +84,7 @@ public static class NoStopsProgram
             if (now >= nextSea)
             {
                 nextSea = now + 1.0;
-                Asked("the sea remembers", () => { foreach (float lag in SeaWaves.Lags) WeatherHere.Past(default, Math.Max(0.0, now + 1.0 - lag), Seed, at, 1f, null, null, past, pace, default); });
+                Asked("the sea remembers", () => { foreach (float lag in SeaWaves.Lags) WeatherHere.Past(default, Math.Max(0.0, now + 1.0 - lag), Seed, at, 1f, null, null, past, pace, default, shift); });
             }
             if (now >= nextCalm && !double.IsNaN(sky.weatherTime) && sky.siteNi > 0)
             {

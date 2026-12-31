@@ -89,6 +89,39 @@ public partial class Sky : MonoBehaviour, IAirMaker
 
     public (float to, double at) NextShift => (shiftTo, shiftAt);
 
+    HoursHad had;
+    float hadTill = float.NaN;
+
+    public int HoursMoved { get; private set; }
+
+    public HoursHad HoursHad
+    {
+        get
+        {
+            FollowHours();
+            return had;
+        }
+    }
+
+    public void HadHours(HoursHad heard)
+    {
+        if (!had.Equals(heard)) HoursMoved++;
+        had = heard;
+        hadTill = Shift;
+    }
+
+    void FollowHours()
+    {
+        if (!Application.isPlaying) return;
+        double world = GameClock.World;
+        var kept = had.Before(world);
+        if (!float.IsNaN(hadTill) && hadTill != Shift) kept = kept.Moved(world, hadTill);
+        hadTill = Shift;
+        if (kept.Equals(had)) return;
+        had = kept;
+        HoursMoved++;
+    }
+
     public void ShiftTo(float to, double at)
     {
         shiftTo = to;
@@ -397,6 +430,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     {
         using var cost = Cost.Of("Sky.Update");
         PlansAway.Here = pastsWait = PlansWait;
+        FollowHours();
         if (material == null) return;
         CloudsNotFromPass();
         Shader.SetGlobalFloat(StepScaleId, 0.35f);
@@ -891,7 +925,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
     public SeaWeather PastAt(SeaWeather seaNow, double time)
     {
         using var waited = PlansAway.WaitedFor(pastsWait);
-        return WeatherHere.Past(seaNow, time, seed, placeHere, drift, force, held, pastSystems ??= new WeatherCells.Systems(), Pace.Settings, FirstBreezeNow);
+        return WeatherHere.Past(seaNow, time, seed, placeHere, drift, force, held, pastSystems ??= new WeatherCells.Systems(), Pace.Settings, FirstBreezeNow, had.At(time, Shift));
     }
 
     bool pastsWait;

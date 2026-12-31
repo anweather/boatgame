@@ -472,6 +472,10 @@ Its numbers; how it looks (B66) is in `sky-and-light.md`, "Fog as it looks"; ste
   PlansAway.AtOnce()` (`WeatherKinds`, `RocIsland`, `TableCloth`), and belongs on a worker. **Who wants the storm, the rain or the cloud of another hour asks
   `WeatherAhead.LocalAt`**, which plans no fog and no calm; `WeatherAhead.At` does. The scripted clock and the Editor out of play work all out at once as before.
   `core/Tests.Sky/NoStopsTests` counts the looks at the weather on that thread: none.
+- **One weather for sky and sea (638, `HoursHad`):** a moment that is past had the afternoon storms, showers, fogs and calms of the hour's shift the sky had
+  then, not of today's and not of none. `Sky.HoursHad` keeps the last four moves of the hour with the world's time of each (600 s, longer than the sea
+  remembers); `Sky.PastAt` asks it, a move makes the sea work its memory out anew, the host's own goes to every friend (`NetWorld`) and into the save
+  (`hoursHad`, version 55). Whoever asks for the weather now or to come passes `Sky.HourShift`. `core/Tests.Sky/HoursHadTests`: the same to the bit, no plan twice.
 - How far you can see (`Fog.SeeFar`, for B66): from 30 km in clear air
   through the haze's 3 km to `fogSee` at the thickest, along a log scale of
   the larger of the fog and the haze. `Sky.FogHere` and `Sky.SeeHere` are the

@@ -71,8 +71,8 @@ public sealed class BlueKites
             k.next = GameClock.Next(AsksEvery);
             var at = new Vector2(from.x, from.z);
             double world = GameClock.World;
-            var (pace, cells) = (Pace.Settings, k.cells);
-            k.asking = LowWork.OutOfSight(() => TomorrowsKite.Tomorrow(seed, at, world, pace, cells));
+            var (pace, cells, shift) = (Pace.Settings, k.cells, SkyInScene.Handed.HourShift);
+            k.asking = LowWork.OutOfSight(() => TomorrowsKite.Tomorrow(seed, at, world, pace, cells, shift));
         }
         if (!k.told) return;
         var sea = SeaInScene.Handed;

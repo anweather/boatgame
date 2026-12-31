@@ -361,7 +361,7 @@ public class WeatherHereTests
                     for (double t = 0.0; t < 36000.0; t += 2900.0)
                     {
                         var old = sky.Past(t);
-                        var now = WeatherHere.Past(Before, t, Seed, place, sky.drift, sky.force, sky.held, ours, Pace.Settings, sky.FirstBreezeNow);
+                        var now = WeatherHere.Past(Before, t, Seed, place, sky.drift, sky.force, sky.held, ours, Pace.Settings, sky.FirstBreezeNow, 0f);
                         Same(old, now, $"the past at {place} {t}");
                         n++;
                     }

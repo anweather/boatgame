@@ -2538,8 +2538,6 @@ Talk/PersonDay.cs
 Talk/SeaSight.cs
 Talk/ShelfTalk.cs
 Talk/ShoreOwed.cs
-Talk/ShoreOwed.cs
-Talk/ShelfTalk.cs
 Talk/SomebodyComesSwitch.cs
 Talk/SpokenAsk.cs
 Talk/TaleWords.cs
