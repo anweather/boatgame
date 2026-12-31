@@ -1,24 +1,15 @@
 // The list of deeds: what somebody could do at this moment (dealt) and what the player could do next (mayDo), made by the game from what is there; and the gate every answer passes (passes): a deed that was not dealt, a line that is too long or says what nobody here says, is refused, and the three things by the player's thumb are put right. No mind does anything that is not made here. No browser, no server.
+import { isFoul } from './foul.js';
+
+export { isFoul };
 export const Deeds = ['walk', 'look', 'point', 'take', 'give', 'haul', 'row', 'sit', 'wait', 'come', 'stay', 'say', 'nothing'];
 export const Does = ['say', 'come', 'stay', 'haul', 'give', 'sit', 'row', 'board', 'point', 'tell', 'look', 'leave'];
 export const Words = 12, Letters = 90, Label = 34, Typed = 200;
 const Never = /\b(assistant|language model|chatbot|as an? ai|claude|anthropic|openai|gpt|prompt|quests?|side quest|level up|xp|hit ?points|game master|npc|happy to help|glad to help|how can i (help|assist)|feel free|certainly|absolutely|great question|sorry to hear|password|https?|www)\b|[<>{}[\]@#*_=\\|]|\d{3,}/i;
-const Written = /^[A-Za-z0-9 .,;:'"!?()\u2018\u2019\u201c\u201d\u2026-]*$/, Named = /[a-z]\.[a-z]{2,}/i, Signs = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', '@': 'a', $: 's', '!': 'i', '|': 'i', '\u0430': 'a', '\u0435': 'e', '\u043e': 'o', '\u0440': 'p', '\u0441': 'c', '\u0445': 'x', '\u0443': 'y', '\u0456': 'i' };
-const FoulWithin = /f+u+c+k|f+u+k+(e+r|i+n)|m+o+t+h+e+r+f|s+h+i+t(?!a+k)|(?<!s)c+u+n+t|b+i+t+c+h|n+i+g+g+(e+r|a)|f+a+g+g*o+t|w+h+o+r+e|a+s+s+h+o+l+e|p+u+s+s+y|p+e+n+i+s|v+a+g+i+n+a|b+l+o+w+j+o+b|j+e+r+k+o+f+f|m+a+s+t+u+r+b|p+o+r+n|h+i+t+l+e+r|w+a+n+k+e+r|t+r+a+n+n+y|r+e+t+a+r+d|k+i+l+l+y+o+u+r+s+e+l+f|h+a+n+g+y+o+u+r+s+e+l+f|h+e+i+l+h/;
-const FoulAlone = /^(f+u+k+|s+e+x+(y|u+a+l)?|d+i+c+k+s*|c+o+c+k+s*|c+u+m+|t+i+t+s+|b+o+o+b+s*|f+a+g+s*|n+i+g+s*|s+l+u+t+s*|n+a+z+i+s*|r+a+p+(e|e+d|i+s+t|i+n+g)|k+i+k+e+s*|s+p+i+c+s*|c+h+i+n+k+s*|g+o+o+k+s*|c+o+o+n+s*|p+e+d+o+s*|s+u+i+c+i+d+e|n+u+d+e+s*|a+n+a+l|a+s+s+|d+y+k+e+s*|j+i+h+a+d|h+o+l+o+c+a+u+s+t|k+y+s+)$/;
+const Written = /^[A-Za-z0-9 .,;:'"!?()\u2018\u2019\u201c\u201d\u2026-]*$/, Named = /[a-z]\.[a-z]{2,}/i;
 const Beside = { board: 'To the raft', come: 'Come with me.', stay: 'Wait here.', leave: 'Not now.', sit: 'Sit down here', row: 'You steer.', haul: { mast: 'Take an end', line: 'Haul the line', fire: 'Take the bellows', saw: 'Take the other end', cord: 'Hold the end', pole: 'Hold the pole' }, give: { coconut: 'Give the coconut', driftwood: 'Give the driftwood' }, look: 'Look there', point: { home: 'Point at the smoke', caps: 'Point at the red caps', mountain: 'Point at the mountain', salt: 'Point after the barges', saw: 'Point at the saw', fire: 'Point at the furnace', cay: 'Point at the cay', mast: 'Point at the mast', line: 'Point at the line', raft: 'Point at the raft', dock: 'Point at the dock', sea: 'Point out to sea', seat: 'Point at the seat' } };
 
 const Instead = { home: 'Home instead', caps: 'To the red caps instead', mountain: 'To the mountain instead', cay: 'To the cay instead' };
-const loose = (text) => Array.from(String(text).normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase(), (c) => Signs[c] ?? c).join('');
-export function isFoul(text) {
-  const words = loose(text).split(/[^a-z]+/).filter(Boolean), runs = [];
-  let single = '';
-  for (const w of [...words, '']) {
-    if (w.length === 1) single += w;
-    else if (single) runs.push(single), (single = '');
-  }
-  return [...words, ...runs].some((w) => FoulWithin.test(w) || FoulAlone.test(w)) || /(kill|hang)yourself/.test(words.join(''));
-}
 
 export const wordsIn = (text) => text.split(/\s+/).filter(Boolean).length;
 export const cleaned = (text, most) => (typeof text === 'string' ? text : '').toWellFormed().replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g, ' ').replace(/[\u2013\u2014]/g, ', ').replace(/\s+/g, ' ').trim().slice(0, most);

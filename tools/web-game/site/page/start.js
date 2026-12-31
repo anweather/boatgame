@@ -2,7 +2,7 @@
 import './files.js';
 import { isDry, Stood } from './stood.js';
 import { Edition, ofAnotherPage, besideWhom, cleaned, codeIn, freeWho, KeyOf, lineOf, linkTo, madeCode, membersOf, Places, whereOf, wordFor } from './party.js';
-import { isFoul } from './deeds.js';
+import { isFoul } from './foul.js';
 import { asked, leaves as tellsOf, told } from './told.js';
 import { stagesIn, Went } from './went.js';
 import { clears } from './desk.js';

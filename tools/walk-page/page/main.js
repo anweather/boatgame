@@ -17,7 +17,6 @@ import { cardOf } from './speed.js';
 import { Sits } from './sits.js';
 import { follows, hand, thumbs, walkingSide } from './screen.js';
 import './sound.js';
-import './talk.js';
 
 const site = window.walkSite ?? null, $ = (id) => document.getElementById(id), touch = matchMedia('(pointer: coarse)').matches;
 const small = touch || Math.min(screen.width, screen.height) < 600, debug = location.hash.endsWith('debug');
@@ -178,6 +177,7 @@ async function enter(place, from = null, skips = false, holds = null) {
     drawn.measure.starts = startsAt(cardOf(drawn.gl), Number(kept('dots')));
     drawn.measure.begins();
     state.walking = true;
+    import('./talk.js').catch(() => {});
     state.ready = performance.now() - began;
     state.bytes = place.bytes;
     shown('wait', false);
