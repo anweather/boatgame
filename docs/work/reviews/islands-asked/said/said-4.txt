@@ -1,0 +1,461 @@
+world 4, 539033570: 126 x 128 m, 64668 floors, 16114 m2 come to, 16114 m2 in all, 1 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538509344: 318 x 326 m, 414720 floors, 103655 m2 come to, 103655 m2 in all, 4 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538116000: 166 x 164 m, 108908 floors, 27221 m2 come to, 27221 m2 in all, 1 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534577264: 284 x 270 m, 306978 floors, 76553 m2 come to, 76602 m2 in all, 4 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539033569: 350 x 254 m, 356914 floors, 88735 m2 come to, 88753 m2 in all, 4 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 537329536: 355 x 438 m, 620479 floors, 155022 m2 come to, 155057 m2 in all, 6 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539426864: 353 x 433 m, 620329 floors, 153007 m2 come to, 153173 m2 in all, 6 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 537460736: 266 x 278 m, 296505 floors, 73830 m2 come to, 73834 m2 in all, 4 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539426928: 220 x 240 m, 213741 floors, 52786 m2 come to, 52817 m2 in all, 4 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 537067520: 321 x 392 m, 503663 floors, 125652 m2 come to, 125702 m2 in all, 4 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539295746: 389 x 312 m, 486765 floors, 121097 m2 come to, 121200 m2 in all, 6 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534970288: 381 x 291 m, 443716 floors, 110760 m2 come to, 110786 m2 in all, 6 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 537329520: 381 x 354 m, 539910 floors, 134715 m2 come to, 134740 m2 in all, 6 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539426912: 307 x 399 m, 492910 floors, 121912 m2 come to, 121992 m2 in all, 6 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 537067392: 544 x 284 m, 622212 floors, 154728 m2 come to, 154795 m2 in all, 6 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538640288: 620 x 576 m, 1428613 floors, 357075 m2 come to, 357075 m2 in all, 9 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534839152: 484 x 260 m, 527271 floors, 94913 m2 come to, 128438 m2 in all, 8 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534708160: 756 x 784 m, 2371092 floors, 592540 m2 come to, 592591 m2 in all, 16 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534315104: 596 x 632 m, 1510318 floors, 375949 m2 come to, 376157 m2 in all, 16 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534577024: 616 x 440 m, 1090834 floors, 270731 m2 come to, 270793 m2 in all, 12 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 537984928: 464 x 704 m, 1307187 floors, 326435 m2 come to, 326452 m2 in all, 12 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 535887872: 484 x 644 m, 1247814 floors, 311187 m2 come to, 311311 m2 in all, 12 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539295712: 752 x 620 m, 1873894 floors, 464621 m2 come to, 465068 m2 in all, 18 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539033568: 728 x 556 m, 1629137 floors, 403389 m2 come to, 403711 m2 in all, 20 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534314944: 768 x 740 m, 2275859 floors, 567421 m2 come to, 567596 m2 in all, 15 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 537198544: 1048 x 748 m, 3136712 floors, 783415 m2 come to, 783515 m2 in all, 20 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 537067536: 692 x 684 m, 1896890 floors, 473116 m2 come to, 473166 m2 in all, 25 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 537984960: 676 x 740 m, 2003692 floors, 499366 m2 come to, 499544 m2 in all, 17 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538902515: 652 x 868 m, 2274835 floors, 563459 m2 come to, 563855 m2 in all, 24 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538902464: 840 x 576 m, 1940148 floors, 483157 m2 come to, 483416 m2 in all, 24 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539295584: 860 x 1032 m, 3557042 floors, 886535 m2 come to, 886911 m2 in all, 32 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539295824: 856 x 740 m, 2543239 floors, 632263 m2 come to, 632569 m2 in all, 30 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 537460624: 900 x 1208 m, 4350647 floors, 1086184 m2 come to, 1086546 m2 in all, 35 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 537984992: 640 x 1280 m, 3278244 floors, 818707 m2 come to, 818784 m2 in all, 32 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538247136: 1184 x 764 m, 3619164 floors, 904324 m2 come to, 904377 m2 in all, 40 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 537460656: 1380 x 828 m, 4585156 floors, 1142834 m2 come to, 1143452 m2 in all, 33 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538771360: 1068 x 832 m, 3573035 floors, 887691 m2 come to, 888113 m2 in all, 34 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534446160: 1160 x 1184 m, 5501892 floors, 1372588 m2 come to, 1372855 m2 in all, 54 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534708272: 1276 x 856 m, 4370892 floors, 1091006 m2 come to, 1091427 m2 in all, 24 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534577200: 1092 x 1224 m, 5365231 floors, 1335246 m2 come to, 1335482 m2 in all, 36 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534970256: 952 x 1184 m, 4519132 floors, 1126811 m2 come to, 1127234 m2 in all, 42 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534315056: 1172 x 1152 m, 5407683 floors, 1349901 m2 come to, 1350003 m2 in all, 25 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534839216: 1248 x 928 m, 4646493 floors, 1156698 m2 come to, 1157169 m2 in all, 48 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538509312: 1644 x 1176 m, 7738527 floors, 1933296 m2 come to, 1933316 m2 in all, 68 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538771584: 748 x 1416 m, 4253907 floors, 1058528 m2 come to, 1058760 m2 in all, 40 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  1 shores more than 40 m from a way out of the water
+    (-259.8, -0.1, 374.3) none, 23 m of shore
+world 4, 537591744: 1236 x 1716 m, 8486415 floors, 2120056 m2 come to, 2120283 m2 in all, 66 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539033632: 1556 x 1608 m, 10044161 floors, 2499373 m2 come to, 2499892 m2 in all, 73 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538378240: 1340 x 1388 m, 7500991 floors, 1862584 m2 come to, 1863315 m2 in all, 63 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  1 shores more than 40 m from a way out of the water
+    (-319.8, -0.1, -579.8) none, 29 m of shore
+world 4, 537722912: 1576 x 1296 m, 8173951 floors, 2041506 m2 come to, 2041780 m2 in all, 48 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538902560: 1876 x 1964 m, 14744997 floors, 3684175 m2 come to, 3684338 m2 in all, 56 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538902576: 1884 x 1584 m, 11940126 floors, 2984033 m2 come to, 2984046 m2 in all, 31 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539033520: 2332 x 2228 m, 20793108 floors, 5195294 m2 come to, 5195538 m2 in all, 118 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538378208: 2096 x 1972 m, 16534404 floors, 4132986 m2 come to, 4133034 m2 in all, 49 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538640256: 2036 x 1152 m, 9400676 floors, 2346458 m2 come to, 2346850 m2 in all, 71 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539295760: 2276 x 2288 m, 20833773 floors, 5207126 m2 come to, 5207258 m2 in all, 110 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539426880: 2604 x 2604 m, 27172332 floors, 6782511 m2 come to, 6782744 m2 in all, 165 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539033680: 1808 x 2580 m, 18758028 floors, 4663951 m2 come to, 4667563 m2 in all, 140 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538771344: 3608 x 3936 m, 56820429 floors, 14201740 m2 come to, 14201820 m2 in all, 142 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538771392: 3948 x 3592 m, 56730785 floors, 14181040 m2 come to, 14181070 m2 in all, 152 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 537329584: 3916 x 3588 m, 56215567 floors, 14047880 m2 come to, 14048490 m2 in all, 119 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534446032: 3968 x 3352 m, 53209612 floors, 13300170 m2 come to, 13300270 m2 in all, 170 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539426754: 132 x 86 m, 46011 floors, 11341 m2 come to, 11363 m2 in all, 1 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534446084: 198 x 148 m, 117235 floors, 29296 m2 come to, 29296 m2 in all, 1 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534446085: 202 x 168 m, 136477 floors, 33878 m2 come to, 33886 m2 in all, 4 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539426755: 148 x 196 m, 116794 floors, 28992 m2 come to, 29011 m2 in all, 2 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539295698: 168 x 226 m, 152977 floors, 37967 m2 come to, 37978 m2 in all, 2 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539295745: 154 x 204 m, 126033 floors, 31343 m2 come to, 31359 m2 in all, 2 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534446116: 188 x 198 m, 153239 floors, 37309 m2 come to, 37370 m2 in all, 3 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534446086: 160 x 156 m, 101860 floors, 24160 m2 come to, 24528 m2 in all, 1 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534446117: 132 x 214 m, 117671 floors, 27937 m2 come to, 28108 m2 in all, 2 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534446081: 381 x 381 m, 581962 floors, 144939 m2 come to, 144942 m2 in all, 4 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534446083: 172 x 186 m, 135509 floors, 32107 m2 come to, 32342 m2 in all, 3 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539295697: 212 x 140 m, 119972 floors, 28991 m2 come to, 29254 m2 in all, 2 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538902513: 196 x 202 m, 159917 floors, 39208 m2 come to, 39276 m2 in all, 4 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534446113: 260 x 226 m, 238414 floors, 58636 m2 come to, 58661 m2 in all, 4 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539426785: 322 x 258 m, 333141 floors, 82865 m2 come to, 82875 m2 in all, 4 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534446115: 268 x 206 m, 229232 floors, 55447 m2 come to, 55584 m2 in all, 4 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539426786: 528 x 354 m, 838443 floors, 181166 m2 come to, 191770 m2 in all, 13 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  2 shores more than 40 m from a way out of the water
+    (-21.8, -0.1, -52.8) none, 1419 m of shore
+    (-15.8, -0.1, 52.3) none, 7 m of shore
+world 4, 534839360: 224 x 176 m, 164327 floors, 39038 m2 come to, 39264 m2 in all, 4 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534446100: 164 x 170 m, 113746 floors, 27566 m2 come to, 27697 m2 in all, 2 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534446099: 200 x 214 m, 174831 floors, 42697 m2 come to, 42765 m2 in all, 4 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539426787: 753 x 564 m, 1699885 floors, 424372 m2 come to, 424397 m2 in all, 6 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534446098: 332 x 246 m, 330914 floors, 81307 m2 come to, 81354 m2 in all, 4 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538902514: 260 x 218 m, 232762 floors, 56507 m2 come to, 56828 m2 in all, 4 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539426837: 280 x 298 m, 345228 floors, 83690 m2 come to, 83981 m2 in all, 4 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 537591648: 377 x 226 m, 342426 floors, 85150 m2 come to, 85151 m2 in all, 4 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538640272: 224 x 224 m, 210757 floors, 49909 m2 come to, 50419 m2 in all, 4 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538902498: 276 x 332 m, 372239 floors, 90431 m2 come to, 91135 m2 in all, 4 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534446114: 268 x 204 m, 228375 floors, 54309 m2 come to, 54579 m2 in all, 4 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534314995: 248 x 286 m, 292981 floors, 70186 m2 come to, 70603 m2 in all, 4 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539164691: 324 x 282 m, 378316 floors, 90313 m2 come to, 90459 m2 in all, 4 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534446097: 305 x 248 m, 314193 floors, 75113 m2 come to, 75501 m2 in all, 4 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539426836: 388 x 302 m, 486092 floors, 116520 m2 come to, 116943 m2 in all, 6 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539164692: 287 x 335 m, 399147 floors, 94670 m2 come to, 95917 m2 in all, 7 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  2 shores more than 40 m from a way out of the water
+    (-35.5, -0.1, -40.4) none, 63 m of shore
+    (71.0, -0.1, 73.6) none, 28 m of shore
+world 4, 539295700: 276 x 375 m, 421474 floors, 102787 m2 come to, 103076 m2 in all, 6 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538640432: 363 x 405 m, 591431 floors, 146752 m2 come to, 146793 m2 in all, 9 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539295699: 426 x 303 m, 529076 floors, 129727 m2 come to, 129889 m2 in all, 6 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538247200: 426 x 327 m, 621840 floors, 138336 m2 come to, 141936 m2 in all, 10 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  1 shores more than 40 m from a way out of the water
+    (30.3, -0.1, -45.3) none, 997 m of shore
+world 4, 538378112: 417 x 438 m, 735258 floors, 182454 m2 come to, 182510 m2 in all, 9 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 536936432: 401 x 374 m, 599830 floors, 149117 m2 come to, 149335 m2 in all, 9 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538640448: 438 x 429 m, 775882 floors, 187660 m2 come to, 188091 m2 in all, 9 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  1 shores more than 40 m from a way out of the water
+    (-89.8, -0.1, 118.8) none, 4 m of shore
+world 4, 537329776: 228 x 200 m, 186789 floors, 45471 m2 come to, 45551 m2 in all, 4 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539426834: 462 x 354 m, 676391 floors, 163320 m2 come to, 163509 m2 in all, 9 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534314976: 471 x 468 m, 901735 floors, 219465 m2 come to, 219638 m2 in all, 9 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534314994: 509 x 331 m, 691648 floors, 169332 m2 come to, 169674 m2 in all, 11 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538771456: 446 x 532 m, 954363 floors, 236661 m2 come to, 236762 m2 in all, 10 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534446096: 410 x 589 m, 994079 floors, 240961 m2 come to, 241871 m2 in all, 12 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 535101440: 456 x 528 m, 1028612 floors, 245131 m2 come to, 245838 m2 in all, 12 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  1 shores more than 40 m from a way out of the water
+    (-145.3, -0.1, -149.3) none, 1 m of shore
+world 4, 539426833: 496 x 364 m, 733121 floors, 179318 m2 come to, 179476 m2 in all, 10 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534314896: 484 x 496 m, 1160362 floors, 249599 m2 come to, 253580 m2 in all, 15 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  3 shores more than 40 m from a way out of the water
+    (43.8, -0.1, -79.3) none, 1829 m of shore
+    (-2.8, -0.1, -63.3) none, 53 m of shore
+    (61.8, -0.1, -39.3) none, 11 m of shore
+world 4, 538509216: 548 x 408 m, 906588 floors, 224008 m2 come to, 224116 m2 in all, 12 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534446080: 524 x 376 m, 796363 floors, 196379 m2 come to, 196480 m2 in all, 12 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534314880: 540 x 480 m, 1056893 floors, 258036 m2 come to, 258508 m2 in all, 11 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534446112: 676 x 384 m, 1072488 floors, 259552 m2 come to, 259973 m2 in all, 12 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  1 shores more than 40 m from a way out of the water
+    (-141.8, -0.1, 119.3) none, 12 m of shore
+world 4, 534577104: 596 x 452 m, 1092002 floors, 267831 m2 come to, 268406 m2 in all, 12 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539033712: 476 x 716 m, 1385585 floors, 340851 m2 come to, 341247 m2 in all, 15 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534970400: 592 x 744 m, 1784151 floors, 439944 m2 come to, 441019 m2 in all, 20 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  2 shores more than 40 m from a way out of the water
+    (150.3, -0.1, -107.8) none, 1 m of shore
+    (91.3, -0.1, -63.3) none, 28 m of shore
+world 4, 538902512: 720 x 788 m, 2303209 floors, 566608 m2 come to, 567160 m2 in all, 23 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 535625856: 524 x 700 m, 1494856 floors, 366003 m2 come to, 367226 m2 in all, 19 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 537067488: 636 x 472 m, 1203868 floors, 297923 m2 come to, 298851 m2 in all, 12 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538116208: 656 x 420 m, 1119695 floors, 274940 m2 come to, 275314 m2 in all, 15 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 536805360: 608 x 696 m, 1728310 floors, 425604 m2 come to, 425853 m2 in all, 21 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  2 shores more than 40 m from a way out of the water
+    (-141.3, -0.1, -174.3) none, 172 m of shore
+    (-253.8, -0.1, 180.8) none, 1 m of shore
+world 4, 534708288: 708 x 736 m, 2159820 floors, 520455 m2 come to, 521183 m2 in all, 23 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 536412288: 576 x 756 m, 1752995 floors, 435002 m2 come to, 435104 m2 in all, 20 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 537591808: 556 x 636 m, 1456912 floors, 354388 m2 come to, 354780 m2 in all, 16 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  1 shores more than 40 m from a way out of the water
+    (-17.3, -0.1, 48.8) none, 5 m of shore
+world 4, 535756944: 816 x 668 m, 2206546 floors, 544572 m2 come to, 544768 m2 in all, 26 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538378304: 696 x 620 m, 1771447 floors, 429802 m2 come to, 430382 m2 in all, 20 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 537591840: 972 x 876 m, 3411336 floors, 849403 m2 come to, 850032 m2 in all, 38 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538902500: 780 x 596 m, 1931690 floors, 471276 m2 come to, 472098 m2 in all, 18 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534315024: 840 x 960 m, 3301277 floors, 807417 m2 come to, 808282 m2 in all, 33 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  1 shores more than 40 m from a way out of the water
+    (111.8, -0.1, 299.3) none, 19 m of shore
+world 4, 539295696: 748 x 724 m, 2234247 floors, 540833 m2 come to, 542339 m2 in all, 23 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539426816: 800 x 648 m, 2136609 floors, 520333 m2 come to, 520945 m2 in all, 22 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 536018896: 556 x 860 m, 1948942 floors, 478179 m2 come to, 478796 m2 in all, 22 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 536936320: 916 x 1260 m, 4731350 floors, 1153709 m2 come to, 1160351 m2 in all, 31 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  1 shores more than 40 m from a way out of the water
+    (7.8, -0.1, -122.3) none, 119 m of shore
+world 4, 539033536: 864 x 824 m, 2901193 floors, 712701 m2 come to, 713395 m2 in all, 30 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 535101584: 848 x 1036 m, 3594035 floors, 882107 m2 come to, 883803 m2 in all, 38 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538378224: 972 x 916 m, 3680538 floors, 897415 m2 come to, 899869 m2 in all, 34 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538378272: 1024 x 904 m, 3842497 floors, 937173 m2 come to, 939878 m2 in all, 41 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  2 shores more than 40 m from a way out of the water
+    (42.8, -0.1, 25.3) none, 3 m of shore
+    (453.3, -0.1, 111.3) none, 111 m of shore
+world 4, 539426784: 880 x 1040 m, 3728961 floors, 914907 m2 come to, 915792 m2 in all, 38 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 538116224: 1292 x 816 m, 4291671 floors, 1057674 m2 come to, 1058724 m2 in all, 45 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  2 shores more than 40 m from a way out of the water
+    (93.3, -0.1, -368.3) none, 1 m of shore
+    (-647.3, -0.1, -124.8) none, 4 m of shore
+world 4, 538116176: 1260 x 1068 m, 5456562 floors, 1344262 m2 come to, 1347002 m2 in all, 48 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 537984944: 1100 x 1440 m, 6732689 floors, 1600664 m2 come to, 1603126 m2 in all, 58 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 535101488: 832 x 1272 m, 4334136 floors, 1066382 m2 come to, 1067622 m2 in all, 47 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 539033440: 1088 x 1368 m, 5959107 floors, 1486752 m2 come to, 1487231 m2 in all, 32 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  0 shores more than 40 m from a way out of the water
+world 4, 534839312: 1440 x 1128 m, 6584466 floors, 1626450 m2 come to, 1629712 m2 in all, 48 blocks close up
+  0 places hold, 0.0 m2; 0 spots over nothing
+  2 shores more than 40 m from a way out of the water
+    (269.3, -0.1, -438.3) none, 1 m of shore
+    (522.3, -0.1, -9.3) none, 35 m of shore
