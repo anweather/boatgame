@@ -29,6 +29,7 @@ const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((
   return Math.max(most, f.isDirectory() ? newest(p) : statSync(p).mtimeMs);
 }, 0);
 
+const CornerShade = { strength: 0.4, reach: 0.8 }, cornersShown = (o) => process.env.BENCH_NO_CORNERS !== '1' && !o.count && !o.light && !o.tally;
 const farOf = '\nfloat4 FarFrag(Varyings input) : SV_Target { return float4(distance(input.positionWS, _WorldSpaceCameraPos), 0.0, 0.0, 1.0); }\n';
 const passes = [
   ['land', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
@@ -36,6 +37,7 @@ const passes = [
   ['landstream', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'GROUND_UNDERFOOT', 'GRAVEL_STREAMS']],
   ['landstreamwas', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'GROUND_UNDERFOOT']],
   ['landleft', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'GROUND_UNDERFOOT', 'LAND_LEFT']],
+  ['landaway', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS'], farOf],
   ['landshadow', 'Land/Shaders/Land.shader', 1, []],
   ['tree', 'Look/Shaders/ForestTree.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
   ['treeshadow', 'Look/Shaders/ForestTree.shader', 1, []],
@@ -114,7 +116,7 @@ export function compiled(t) {
   for (const [name, file, index, words, more = ''] of passes.filter((p) => !only || only.test(p[0]))) {
     const folder = dirname(join(scripts, file)), src = join(out, `${name}.hlsl`);
     const p = passProgram(readFileSync(join(scripts, file), 'utf8'), index);
-    writeFileSync(src, words.map((w) => `#define ${w}\n`).join('') + (['cut', 'palm'].includes(name) ? sampledCut(p.text) : p.text) + more);
+    writeFileSync(src, [...words, ...(/^(land|grass)/.test(name) && !more && words.includes('_MAIN_LIGHT_SHADOWS') ? ['_SCREEN_SPACE_OCCLUSION'] : [])].map((w) => `#define ${w}\n`).join('') + (['cut', 'palm'].includes(name) ? sampledCut(p.text) : p.text) + more);
     const include = [/tone/.test(name) ? join(here, '../sky-bench/include') : join(here, 'include'), folder, join(here, '../sky-bench/include')];
     reflects[name] = { vert: dxc(src, 'vs', p.vertex, `${name}.vert.spv`, include), frag: dxc(src, 'ps', more ? 'FarFrag' : p.fragment, `${name}.frag.spv`, include) };
     if (!Lit[name]) continue;
@@ -354,7 +356,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   const shapes = Object.fromEntries(scene.shapes.map((s) => [s.id, s]));
   const [w, h] = o.size.map((v) => v * (o.fine ?? (o.count || o.light || o.tally ? 1 : Fine)));
   seq.target('lit', w, h);
-  seq.lines.push(`depth deep ${w} ${h}`, `depth shadow ${ShadowSize} ${ShadowSize}`);
+  seq.lines.push(`depth deep ${w} ${h}`, `depth deepaway ${w} ${h}`, `depth shadow ${ShadowSize} ${ShadowSize}`);
   const tone = toneNumbers(readFileSync(join(scripts, 'Sky/ToneCurve.cs'), 'utf8'));
   const nightly = sky.nightEye?.[0] > 0 ? 'tone-night' : 'tone', harmonics = lightFrom(sky).map((c) => c.map((x) => x * (sky.nightKept ?? 1)));
   if (sky.nightEye) tone._NightEye = sky.nightEye;
@@ -403,7 +405,9 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
       Object.assign(eye, held.globals, { _EffectTime: 1.3, _BenchHarmonics: eye._BenchHarmonics.map((x) => x * held.dim), _BenchSkyMean: eye._BenchSkyMean.map((x) => x * held.dim) });
     }
     const cast = { ...eye, unity_MatrixVP: sun.clip, _LightDirection: sky.sun };
-    const images = { ...maps, _BenchShadow: 'shadow' };
+    const footed = e.feet && process.env.BENCH_NO_FEET !== '1';
+    const images = { ...maps, _BenchShadow: 'shadow', ...(footed && { _StoneFeet: e.feet.map }) };
+    eye._StoneFeetRect = footed ? e.feet.rect : [0, 0, 0, 0];
     const road = scene.paving?.[Number(e.id.slice(3)) % scene.paving.length];
     if (road) {
       Object.assign(images, { _PavingStones: `paving${road.id}` }, road.near && { _PathNear: `paving${road.id}near` });
@@ -450,6 +454,12 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     const sea = () => process.env.BENCH_NO_SEA !== '1' && seq.step('sea', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}sea`, count: e.sea } });
     if (!scene.river || e.far) sea();
     if (e.far && !e.bare) seq.step('farisland', reflects, { globals: { ...eye, _FarLeft: 1 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'far', count: e.name.endsWith('~farground') ? farCount.ground : farCount.count } });
+    if (cornersShown(o) && !e.far) {
+      seq.target(`away-${e.shown}`, w, h);
+      seq.step('landaway', reflects, { globals: eye, images, outputs: [`away-${e.shown}`], depth: 'deepaway', wipe: [[`away-${e.shown}`, [0, 0, 0, 0]], ['deepaway', [0, 0, 0, 0]]], draw: { mesh: 'ground', count: scene.groundCount } });
+      Object.assign(images, { _BenchAway: `away-${e.shown}` });
+      Object.assign(eye, { _BenchCorners: [CornerShade.strength, CornerShade.reach, 0, 0], _GroundShade: 1 });
+    }
     const nearGround = o.underfoot ? scene.nearCount : 0;
     const byStreams = scene.streamCount ?? 0;
     if (byStreams && !e.far) seq.step(o.count === 'landstreamwas' ? o.count : 'landstream', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', count: byStreams } });

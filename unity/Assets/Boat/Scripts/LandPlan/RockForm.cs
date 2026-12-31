@@ -1,4 +1,4 @@
-// The four shapes weather leaves a loose rock in (667): worn round, split in two along a joint, lying in slabs, or crumbling in steps with its own pieces at its foot. Which one, the island's stone says (StoneWear) and the seed. Each is cut within the kind's old triangles by leaving out what lies in the ground: its sides go straight down past the grass, so it comes out of the ground and does not lie on it.
+// The four shapes weather leaves a loose rock in (667): worn round, split in two along a joint, lying in slabs, or crumbling in steps with its own pieces at its foot. Which one, the island's stone says (StoneWear) and the seed. Each is cut within the kind's old triangles (a great outcrop and a column are RockCrag's, 676) by leaving out what lies in the ground: its sides go straight down past the grass, so it comes out of the ground and does not lie on it.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -23,6 +23,8 @@ public static class RockForm
         IslandRocks.Kind.Block => 20,
         _ => 36,
     };
+
+    public static int Budget(IslandRocks.Kind kind, Vector3 size) => !RockCrag.Is(kind, size) ? Budget(kind) : kind == IslandRocks.Kind.Column ? RockCrag.StandingBudget : RockCrag.GreatBudget;
 
     static readonly float[][] Shares =
     {
@@ -53,10 +55,13 @@ public static class RockForm
 
     public static void Lay(int seed, IslandRocks.Kind kind, RockShape shape, Vector3 at, Vector3 size, Quaternion turn, System.Func<Vector2, float> ground, List<Vector3> verts, List<int> tris)
     {
+        var given = size;
+        bool great = RockCrag.Is(kind, size);
+        if (great) size = RockCrag.Drawn(kind, size);
         int thrown = 0;
         float R(float from, float to) => from + (to - from) * Seeded.Unit(seed, 667, ++thrown);
         float x = size.x * 0.5f, z = size.z * 0.5f, high = size.y * Crown, deep = Mathf.Clamp(size.y * FootShare, FootLeast, FootMost);
-        int budget = Budget(kind);
+        int budget = Budget(kind, given);
         bool small = budget < 60;
         float Down(Vector3 p) => ground(new Vector2(p.x, p.z)) - deep;
         Vector3 Placed(Vector3 p)
@@ -64,7 +69,7 @@ public static class RockForm
             var q = at + turn * p;
             return p.y <= 1e-3f ? new Vector3(q.x, Down(q), q.z) : q;
         }
-        var faces = shape switch
+        var faces = great ? RockCrag.Faces(R, kind, shape, x, z, high) : shape switch
         {
             RockShape.Split => Split(R, x, z, high, small, kind == IslandRocks.Kind.Block),
             RockShape.Slabs => Slabs(R, x, z, high, small ? 2 : 3, small ? 5 : 6),
@@ -73,9 +78,9 @@ public static class RockForm
         };
         foreach (var f in faces)
             for (int k = 0; k < f.rim.Count; k++) f.rim[k] = Placed(f.rim[k]);
-        if (shape == RockShape.Crumbled && kind != IslandRocks.Kind.Block) Fallen(R, faces, at, size, ground, small ? 1 : 2);
+        if (shape == RockShape.Crumbled && kind != IslandRocks.Kind.Block && !great) Fallen(R, faces, at, size, ground, small ? 1 : 2);
         Welded(faces);
-        Laid(faces, budget, size.x * NotFlat, R, verts, tris);
+        Laid(faces, great && small ? RockCrag.StandingBulges : budget, size.x * NotFlat, R, verts, tris);
     }
 
     static void Welded(List<HewnFace> faces)

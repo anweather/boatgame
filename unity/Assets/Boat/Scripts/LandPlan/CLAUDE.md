@@ -223,6 +223,10 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   numbers the land's and the plants' drawing read.
 - `WeatherSteering`: the way the world's weather drifts (`WeatherCells.Steering` calls it), so an island's weather side
   is the sky's.
+- **Where a stone meets the ground** (676): `StoneFeet` is the line round every loose rock's foot, cut once from the rock as drawn (`IslandRocks.Made.feet`); `FootMap` lays what the ground near the eye knows of stones and trunks, a square of
+  96 m of 19 cm dots (soil banked above, bare hollow below, leaves caught, how close), again every 6 m walked. Handed over by `Land/Raising/UnderfootStepFeet` and `Look/FeetShown`, read by `Look/Shaders/StoneFeet.hlsl` in the land's near ground and in the grass's own map.
+  `RockCrag` breaks great outcrops (4.7 m and wider) and what stood as basalt columns into leaning blocks; its budgets hold the forest island under its triangles before 667 (`RockFormTests`). **Gotcha:** a column is drawn no higher than 1.75 times its width, though `Rock.size` keeps the old height.
+  Rocks are made after the ground, so `GroundStep.StonesStand` sorts home's cells again: bare sand has a near look only beside a stone. `docs/research/looks/stone-meets-ground/README.md`.
 - `HomeLane`: the calmer lane from home to the nearest great city (K17). The city is found by an `INearestCity` (the
   world's face, `Faces/LaneFaces.cs`, R35) handed to `HomeLane.FoundBy` as the game and the Editor load
   (`MadeIslands/HomeLaneFilled.cs`, which hands `NearestCity`); with none handed there is no lane. Nothing here names the

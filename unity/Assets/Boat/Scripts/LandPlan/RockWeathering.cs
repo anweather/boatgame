@@ -70,11 +70,6 @@ public static class RockWeathering
         var corners = new Dictionary<Vector3, Vector3>();
         foreach (var r in made.rocks)
         {
-            if (r.kind == IslandRocks.Kind.Column)
-            {
-                System.Array.Copy(faces, r.first, worn, r.first, r.count);
-                continue;
-            }
             corners.Clear();
             for (int k = r.first; k < r.first + r.count; k++)
             {
@@ -92,10 +87,27 @@ public static class RockWeathering
         for (int i = 0; i < made.rocks.Count; i++)
         {
             var r = made.rocks[i];
+            bool great = RockCrag.Is(r.kind, r.size);
             for (int k = 0; k < r.count; k++)
-                lichens[r.first + k] = new Vector4(LichenOnFace(made.lichen[i], made.normals[r.first + k], from), made.bright[i], r.kind == IslandRocks.Kind.Column ? 0f : RockKnown.Told(r.shape, r.own), made.verts[r.first + k].y - ground(new Vector2(made.verts[r.first + k].x, made.verts[r.first + k].z)));
+                lichens[r.first + k] = new Vector4(LichenOnFace(made.lichen[i], made.normals[r.first + k], from) * (great ? RockCrag.LichenIn(made.verts[r.first + k]) : 1f), made.bright[i], RockKnown.Told(r.shape, r.own), made.verts[r.first + k].y - ground(new Vector2(made.verts[r.first + k].x, made.verts[r.first + k].z)));
         }
         return lichens;
+    }
+
+    public const float BankFrom = 0.05f, BankShare = 0.07f, BankMost = 0.24f, BankSteep = 0.4f;
+
+    internal static void Banked(IslandRocks.Made made, System.Func<Vector2, float> ground)
+    {
+        foreach (var r in made.rocks)
+        {
+            var at = new Vector2(r.at.x, r.at.z);
+            float d = Mathf.Max(0.5f, r.size.x * 0.5f);
+            var rise = new Vector2(ground(at + new Vector2(d, 0f)) - ground(at - new Vector2(d, 0f)), ground(at + new Vector2(0f, d)) - ground(at - new Vector2(0f, d))) / (2f * d);
+            float high = Mathf.Min(BankMost, BankFrom + BankShare * r.size.y) * Mathf.Clamp01(rise.magnitude / BankSteep);
+            if (high < 0.01f) continue;
+            var uphill = rise.normalized;
+            for (int k = r.first; k < r.first + r.count; k++) made.lichens[k].w -= high * Mathf.Max(0f, Vector2.Dot((new Vector2(made.verts[k].x, made.verts[k].z) - at).normalized, uphill));
+        }
     }
 
     internal static Color[] Colours(IslandPlan plan, IslandRocks.Made made, Vector3[] faces)
@@ -105,11 +117,14 @@ public static class RockWeathering
         for (int i = 0; i < made.rocks.Count; i++)
         {
             var r = made.rocks[i];
-            bool column = r.kind == IslandRocks.Kind.Column;
-            float bare = column || r.kind == IslandRocks.Kind.Block ? 0.97f : r.kind == IslandRocks.Kind.Outcrop ? 0.88f : r.kind == IslandRocks.Kind.Boulder ? 0.8f : r.kind == IslandRocks.Kind.Scree ? 0.92f : 0.82f;
-            float dry = !column && StandsInWater(plan, r) ? 0f : 1f;
+            float bare = r.kind == IslandRocks.Kind.Column || r.kind == IslandRocks.Kind.Block ? 0.97f : r.kind == IslandRocks.Kind.Outcrop ? 0.88f : r.kind == IslandRocks.Kind.Boulder ? 0.8f : r.kind == IslandRocks.Kind.Scree ? 0.92f : 0.82f;
+            float dry = StandsInWater(plan, r) ? 0f : 1f;
+            bool great = RockCrag.Is(r.kind, r.size);
             for (int k = r.first; k < r.first + r.count; k++)
-                colors[k] = column ? new Color(0f, bare, 0f, 1f) : new Color(RockKnown.MossAt(made.moss[i], made.normals[k], made.lichens[k].w, r.size.y), bare, edges[k], dry);
+            {
+                float moss = RockKnown.MossAt(made.moss[i], made.normals[k], made.lichens[k].w, r.size.y);
+                colors[k] = new Color(great ? Mathf.Max(moss, RockCrag.MossOnALedge(made.moss[i], made.normals[k])) : moss, bare, edges[k], dry);
+            }
         }
         return colors;
     }

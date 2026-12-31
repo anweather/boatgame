@@ -7,11 +7,11 @@ public sealed class UnderfootBits
 {
     public const float Square = 2f, Reach = 14f, MovedBy = 3f, WayRoom = 0.1f, Lowest = 0.35f, Steepest = 0.75f;
     public const int Each = 6;
-    public const float Shaded = 0.05f, SprayWide = 0.34f;
+    public const float Caught = 0.75f, Shaded = 0.05f, SprayWide = 0.34f;
 
     public enum Bit { None, Cone, Twig, Stone, Shell, Leaf, Spray }
 
-    public Func<Vector2, float> ground, crown;
+    public Func<Vector2, float> ground, crown, caught;
     public Func<Vector2, bool> sand, closed;
     public UnderfootFloor floor;
     public LeafSheet? sheet;
@@ -49,6 +49,7 @@ public sealed class UnderfootBits
             if (roll < 0.1f + 0.3f * floor.shells) return pick < 0.7f ? Bit.Shell : Bit.Twig;
             return roll > 1f - 0.4f * wood ? pick < 0.6f ? Bit.Leaf : Bit.Twig : roll > 0.9f && pick < floor.stones ? Bit.Stone : Bit.None;
         }
+        if (caught != null) wood = Mathf.Max(wood, Caught * caught(at));
         if (roll < wood)
         {
             if (floor.needles > 0.5f) return pick < 0.42f ? Bit.Cone : pick < 0.8f ? Bit.Twig : pick < 0.88f ? Bit.Spray : Bit.Stone;
