@@ -145,6 +145,7 @@
     <GameModuleFile Include="$(Game)Dark/EyeOpens.cs"                                     Module="dark" />
     <GameModuleFile Include="$(Game)Dark/HandLamps.cs"                                    Module="dark" />
     <GameModuleFile Include="$(Game)Dark/LaidCorner.cs"                                   Module="dark" />
+    <GameModuleFile Include="$(Game)Dark/LaidKept.cs"                                     Module="dark" />
     <GameModuleFile Include="$(Game)Dark/LaidLight.cs"                                    Module="dark" />
     <GameModuleFile Include="$(Game)Dark/LaidSoft.cs"                                     Module="dark" />
     <GameModuleFile Include="$(Game)Dark/LaidSum.cs"                                      Module="dark" />
@@ -2224,6 +2225,7 @@
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleFar.cs"                      Module="castleinworld" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleHanded.cs"                   Module="castleinworld" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleIsleLand.cs"                 Module="castleinworld" />
+    <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleLightKept.cs"                Module="castleinworld" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastleLooks.cs"                    Module="castleinworld" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastlePaving.cs"                   Module="castleinworld" />
     <GameModuleFile Include="$(Game)CastleTown/InWorld/CastlePieces.cs"                   Module="castleinworld" />
@@ -3266,7 +3268,6 @@
     <GameModuleFile Include="$(Game)City/Scene/CapTownMade.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/CapTownNear.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/CitySigns.cs"                              Module="city" />
-    <GameModuleFile Include="$(Game)City/Scene/LaidKept.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/LayingPace.cs"                             Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/ShipSigns.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Scene/ShipsLaid.cs"                              Module="city" />

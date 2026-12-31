@@ -42,6 +42,7 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
     CastlePieces pieces;
     CastleDrawn drawn;
     CastleRoomsShown rooms;
+    CastleLightKept light;
     RaisedIsland raised;
     Transform root;
     readonly List<Hung> hung = new();
@@ -126,7 +127,9 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
         if (away < WholeWithin && pieces == null && making == null)
         {
             makingFrom = GameClock.WorkerSeconds;
-            making = LowWork.First(Whole);
+            var file = DarkPlaces.On ? Resources.Load<TextAsset>(CastleLightKept.Folder + "/" + CastleLightKept.File) : null;
+            byte[] lit = file != null ? file.bytes : null;
+            making = LowWork.First(() => Whole(lit));
         }
         if (pieces == null || raised != null) return;
         foreach (var b in isles.Raised)
@@ -137,12 +140,15 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
             }
     }
 
-    CastlePieces Whole()
+    CastlePieces Whole(byte[] lit)
     {
         far ??= isle.Far;
         var town = new CastleTown(isle.Plan);
         new CastlePaving(isle.Plan, town.mason).Lay();
-        return new CastlePieces(town.Faces, isle.Plan, DarkPlaces.On);
+        light = lit != null ? CastleLightKept.Read(lit) : null;
+        if (light != null && !light.Fits(isle.Plan.rooms)) light = null;
+        if (light == null && DarkPlaces.On) Debug.LogWarning("CASTLE the light kept for its rooms is not theirs: it is laid anew, which takes minutes (core/Experiments/E1824, light)");
+        return new CastlePieces(town.Faces, isle.Plan, DarkPlaces.On && light == null);
     }
 
     void Taken()
@@ -183,7 +189,7 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
             on.SetParent(root, false);
             hung.Add(new Hung { square = square, on = on });
         }
-        rooms = new CastleRoomsShown(root, pieces, isle.Plan.rooms);
+        rooms = new CastleRoomsShown(root, pieces, isle.Plan.rooms, light);
         foreach (var m in pieces.moving)
         {
             var on = new GameObject("What moves, " + m.of.part).transform;

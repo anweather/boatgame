@@ -39,6 +39,7 @@
     <Compile Include="$(Game)CastleTown/InWorld/CastleAtRest.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
     <Compile Include="$(Game)CastleTown/InWorld/CastleFacesKept.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
     <Compile Include="$(Game)CastleTown/InWorld/CastleRoomLight.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)CastleTown/InWorld/CastleLightKept.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
     <Compile Include="$(Game)CastleTown/InWorld/CastlePaving.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
     <Compile Include="$(Game)CastleTown/InWorld/CastleFar.cs" Link="Game/CastleTown/InWorld/%(Filename)%(Extension)" />
     <Compile Include="$(Game)HulkCity/*.cs" Link="Game/HulkCity/%(Filename)%(Extension)" />
@@ -906,6 +907,7 @@
     <Compile Include="$(Game)Dark/LaidSoft.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Dark/LaidSum.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Dark/LaidCorner.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Dark/LaidKept.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Dark/DarkBox.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Dark/DarkRoom.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Dark/DarkPlaces.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1608,7 +1610,6 @@
     <Compile Include="$(Game)City/Scene/CapTownKept.cs" Link="Game/City/Scene/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Scene/CapTownMade.cs" Link="Game/City/Scene/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Scene/TownFile.cs" Link="Game/City/Scene/%(Filename)%(Extension)" />
-    <Compile Include="$(Game)City/Scene/LaidKept.cs" Link="Game/City/Scene/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Hollow/ChairBody.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Hollow/ChairFolk.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
     <Compile Include="$(Game)City/Game/Hollow/ChairShapes.cs" Link="Game/City/Game/Hollow/%(Filename)%(Extension)" />
