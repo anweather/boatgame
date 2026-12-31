@@ -1,4 +1,4 @@
-// What a start of the game does between the click and the beach, and after it, with no Unity: every long sum the game begins by itself, one after another in the game's own code, with what each takes. `clicktobeach <folder> [world]` is a first start with an empty folder and a second one with the folder the first has filled; docs/research/speed/from-click-to-beach/README.md.
+// What a start of the game does between the click and the beach, and after it, with no Unity: every long sum the game begins by itself, one after another in the game's own code, with what each takes. `clicktobeach <folder> [world] [only <words of one row|of another>]` is a first start with an empty folder and a second one with the folder the first has filled; docs/research/speed/from-click-to-beach/README.md.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -93,13 +93,14 @@ public static class Program
         Took("how low home's eaves hang", () => System.Threading.SpinWait.SpinUntil(() => shapes.room.Made));
         Took("the light in home's rooms", () => Lights(laid));
         var ship = ShipStory.Asked(CommandLine.Given).Dress();
+        Took("the raft's shapes", () => { var dressed = RaftDressed.After(0); var skins = RaftMade.Logs(dressed); skins.Take(RaftMade.Over(dressed)); return skins; });
         Took("the ship's shapes", () => ShipLaid.Of(ship));
         Took("the ship's painted sails", () => Array.ConvertAll(ShipPlan.Masts, m => ShipSailPaint.Picture(ship, m)));
 
         var cells = Took("the village's shade in squares", () => new ShadeCells(Skins(shapes)).cells);
         Took("what the village's fire meets first", () => FireMeets.First(ShadeCells.Whole(cells), new Vector3(laid.site.middle.x, laid.Ground(laid.site.middle) + 1f, laid.site.middle.y), 30f));
         Took("what the sun meets first, its whole path", () => Sunned(cells));
-        var drawn = Drawn(shapes);
+        var drawn = shapes == null ? null : Drawn(shapes);
         Took("the village's squares in the picture", () => new SquaresBoxed(drawn, Vector3.zero));
         Took("the village's solid faces, joined", () => new SolidSquares(drawn.Select(d => ((IReadOnlyList<Vector3>)d.at, (IReadOnlyList<int>)d.tris))));
 
@@ -118,6 +119,7 @@ public static class Program
         Took("the people gone through once", () => PeopleReady.GoneThrough(alive, new PersonActing(read.moves), seed));
         Took("the village's animals", () => new VillageBeasts(alive, true));
 
+        Took("the loops of sound made from numbers", () => LowWork.For(0, Loops.Length, k => HeldSamples.Of(Truly.Evened(Loops[k].name, Loops[k].Looped()))));
         Took("a meteor's rules read and played once", () => MeteorRules.Warmed(MeteorRules.Read(Path.Combine(root, "unity/Assets/StreamingAssets/Chemistry"))));
         Took("home's lane to its city", () => HomeLane.Of(seed));
         MadeIslands.Use(true);
@@ -135,6 +137,8 @@ public static class Program
         Console.WriteLine(string.Format(Plain, "all, one after another: {0:0.0} s, {1:0.0} s of one core; {2:0.0} MB on the disk, {3} not taken ({4})", whole.Elapsed.TotalSeconds, Core - core, Weighs(folder) / 1048576.0, RockKept.Refused, RockKept.LastRefusal));
         return 0;
     }
+
+    static readonly SoundRecipe[] Loops = { SeaRecipes.Motor, SeaRecipes.Whirlpool, SeaRecipes.HullPlayed, SeaRecipes.CreakPlayed, DeedRecipes.Under, DeedRecipes.Line, DeedRecipes.StoneDrags, HereRecipes.Rookery, WoodRecipes.Needles };
 
     static long Weighs(string folder) => new DirectoryInfo(folder).GetFiles("*", SearchOption.AllDirectories).Sum(f => f.Length);
 
