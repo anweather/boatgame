@@ -44,7 +44,7 @@ export const Marks = {
   eye: '<path d="M-10 0Q0 -9 10 0Q0 9 -10 0Z"/><circle r="3" class="full"/>',
   hand: '<circle cx="-2" cy="-7" r="2.8" class="full"/><path d="M-2 -4V3M-2 3L-5 11M-2 3L1 11M-2 -2L-6 2M-2 -2L3 -6L4.5 -11"/><path class="pushes sways" d="M8 -12Q10.5 -9.5 9.5 -6M12 -13.5Q15 -9 13 -4"/>',
 };
-export const Says = { drops: 'let go', storms: 'a squall! sail down', fetches: 'row back for them', pipe: 'blow glass', blows: 'blow', aboard: 'fix it on the raft', lowers: 'sail down', hoists: 'sail up', bow: 'to the bow', look: 'stand and see further', tends: 'tend the sail', askrow: '"you row!"', letsgo: 'let go of the oar', hooks: 'haul it in' };
+export const Says = { drops: 'let go', storms: 'a squall! sail down', fetches: 'row back for them', pipe: 'blow glass', blows: 'blow', aboard: 'fix it on the raft', lowers: 'sail down', hoists: 'sail up', bow: 'to the bow', look: 'stand and see further', tends: 'tend the sail', askrow: '"you row!"', letsgo: 'let go of the oar', hooks: 'haul in what floats by' };
 export const Ways = { side: '<path d="M-30 0L-23 -6M-30 0L-23 6M30 0L23 -6M30 0L23 6"/>', up: '<path d="M0 -30L-6 -23M0 -30L6 -23M0 30L-6 23M0 30L6 23"/>' };
 export const Rope = '<path class="rail" d="M16 -24V24"/><path class="best" d="M16 -7V7"/><circle class="full out" cx="16" r="4"/><text x="-5" y="-14">let out</text><text x="-5" y="22">pull in</text>';
 const svg = (inner, half) => `<svg viewBox="${-half} ${-half} ${2 * half} ${2 * half}">${inner}</svg>`;

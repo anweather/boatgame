@@ -887,7 +887,7 @@ export class Voyage {
     if (slow && this.clock > (this.soughtAt ?? 0) + 0.4) Object.assign(this, { soughtAt: this.clock, shore: this.shoreBy() });
     if (nears) this.shore = null;
     const to = this.shore ?? nears ?? (slow ? this.liesOff() : null), p = to && this.shownAt([to[0], to[1] + 0.9, to[2]]), seen = p && p[0] < 1e8 && p[0] > -40 && p[0] < innerWidth + 40;
-    this.shoreAt = !to ? null : seen ? kept([p[0], Math.min(innerHeight * 0.68, p[1])]) : rimmed(this.landLies(to) > 0, innerHeight * 0.45);
+    this.shoreAt = !to ? null : this.along.clearOf(this.morning.signAt, seen ? kept([p[0], Math.min(innerHeight * 0.68, p[1])]) : rimmed(this.landLies(to) > 0, innerHeight * 0.45));
     ring.offers(this.shoreAt, 'steps');
   }
 
@@ -1147,7 +1147,7 @@ export class Voyage {
     this.coached = this.clock + 14;
     Object.assign(this.page.state, { yaw: this.pose.yaw, pitch: 0.02, stick: null });
     const { touch } = this.page;
-    if (other) this.says(touch ? 'You have the rope: <b>right thumb</b> up lets the sail out, down hauls it in.<br>Two quick taps let go.' : 'You have the rope: <b>W</b> lets the sail out, <b>S</b> hauls it in. Click to let go.', 9);
+    if (other) this.says(touch ? 'You have the rope: <b>right thumb</b> up or down.<br>Keep the dot in the <b>green</b>, and she runs faster.' : 'You have the rope: <b>W</b> lets the sail out, <b>S</b> hauls it in. Keep the dot in the <b>green</b>, and she runs faster.', 9);
     else this.says(touch ? '<b>Left thumb</b> pushes the oar, <b>right thumb</b> has the sail\'s rope.<br>Two quick taps let go.' : '<b>A</b> and <b>D</b> push the oar. <b>W</b> lets the sail out, <b>S</b> hauls it in. Click to let go.', 11, 'hands');
     return true;
   }

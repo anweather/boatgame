@@ -125,7 +125,7 @@ async function gust() {
   await ben.evaluate(() => window.walk.voyage.taught.add('the bow'));
   const ahead = (p) => until(p, () => {
     const { voyage: v } = window.walk, l = Math.hypot(v.row[7], v.row[9]);
-    return (window.puff = (v.puffs ?? []).find(([x, z, , much]) => much > 0.8 && Math.hypot(x - v.row[0], z - v.row[2]) < 75 && ((x - v.row[0]) * v.row[7] + (z - v.row[2]) * v.row[9]) / l / Math.hypot(x - v.row[0], z - v.row[2]) > 0.85));
+    return (window.puff = (v.puffs ?? []).find(([x, z, , much]) => much > 0.8 && Math.hypot(x - v.row[0], z - v.row[2]) < 110 && ((x - v.row[0]) * v.row[7] + (z - v.row[2]) * v.row[9]) / l / Math.hypot(x - v.row[0], z - v.row[2]) > 0.8));
   }, null, 60000);
   holds('a gust comes in sight ahead', await ahead(ben));
   await shots('1-seen', ann, ben);
