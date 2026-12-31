@@ -81,7 +81,7 @@ public static class GreatFallShape
     {
         var local = fall.In(new Vector2(at.x, at.z));
         float up = at.y - fall.fall.foot, aside = Mathf.Max(Mathf.Abs(local.x) - fall.fall.half, 0f), off = new Vector2(aside, Mathf.Max(local.y - 3f, 0f)).magnitude;
-        float spray = RiverNoise.Ease(9f, 1.5f, off + 0.25f * Mathf.Max(up - 4f, 0f)), strikes = RiverNoise.Ease(2.5f, 0f, aside) * RiverNoise.Ease(-1f, 0.6f, local.y) * RiverNoise.Ease(3f, 1.2f, up);
+        float spray = RiverNoise.Ease(9f, 1.5f, off + 0.25f * Mathf.Max(up - 4f, 0f)), strikes = RiverNoise.Ease(2.5f, 0f, aside) * RiverNoise.Ease(-1f, 0.6f, local.y) * RiverNoise.Ease(8f, 4f, local.y) * RiverNoise.Ease(3f, 1.2f, up);
         float soaks = Mathf.Clamp01(Mathf.Max(strikes, 0.75f * RiverNoise.Ease(5f, 0.5f, off) * (0.5f + 0.5f * place.soft)));
         float moss = spray * (1f - strikes) * (1f - place.tread) * RiverNoise.Ease(0.02f, 0.3f, place.sky);
         moss = Mathf.Max(moss, 1.6f * place.turf);

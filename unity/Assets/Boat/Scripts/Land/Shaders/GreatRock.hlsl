@@ -31,7 +31,7 @@ GreatStone GreatRock(float4 tint, float4 more, float3 p, inout float3 n, float m
     float turf = saturate(more.z * 2.0 - 2.0);
     green = lerp(green, lerp(half3(0.05, 0.06, 0.018), half3(0.16, 0.15, 0.055), saturate(0.5 * grit + 0.8 * broad - 0.1)), turf);
     moss = max(moss, turf);
-    float puddle = tread * smoothstep(0.52, 0.66, Noise(float3(p.x * 1.3, 2.0, p.z * 1.3))) * smoothstep(0.1, 0.5, more.w + 0.35);
+    float puddle = tread * smoothstep(0.93, 0.985, n.y) * smoothstep(0.52, 0.66, Noise(float3(p.x * 1.3, 2.0, p.z * 1.3))) * smoothstep(0.1, 0.5, more.w + 0.35);
     float wet = max(max(soak * (1.0 - 0.7 * moss), 0.55 * seeps), puddle);
     c *= lerp(1.0, 0.45, wet);
     c = lerp(c, green * (0.6 + 0.5 * speck), 0.92 * moss);

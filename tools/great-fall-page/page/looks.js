@@ -227,7 +227,7 @@ out vec3 p; out vec4 run_; out vec4 more_; out vec4 way_; out float near_;
 #define _WorldSpaceCameraPos eye
 #define saturate(x) clamp(x, 0.0, 1.0)
 ${(paint.falls.match(/^const float (?:Torn|GreatPlume)[^;]*;/gm) ?? []).join('\n')}
-${['TornNear', 'TornCell', 'TornStrand', 'TornBulges', 'TornPuff', 'GreatPlumeSeen', 'GreatPlume'].map((n) => functionOf(paint.falls, n)).join('\n')}
+${['TornNear', 'TornCell', 'TornStrand', 'TornBulges', 'TornPuff', 'GreatPlumeHigh', 'GreatPlumeFar', 'GreatPlumeSeen', 'GreatPlume'].map((n) => functionOf(paint.falls, n)).join('\n')}
 void main() {
   p = at; run_ = run; more_ = more; way_ = way;
   float age = 0.0;

@@ -52,12 +52,19 @@ half4 TornMist(Varyings i, half3 sky, half3 sunlight)
     float a = round_ * round_ * (0.35 + 0.9 * clump) * saturate(4.0 * age * (1.0 - age)) * lerp(0.24, 0.52, i.froth.x) * (1.0 + 0.1 * i.more.z);
     #ifdef _RIVER_GREAT
     float3 off = i.world - _WorldSpaceCameraPos;
-    [branch] if (i.froth.y > GreatPlumeFrom) a = round_ * round_ * (0.25 + 0.9 * clump) * saturate(6.0 * age) * (1.0 - age) * (1.0 - age) * 0.24 * smoothstep(9.0, 26.0, length(off.xz));
+    float bows = 1.0, shines = 0.1;
+    [branch] if (i.froth.y > GreatPlumeFrom)
+    {
+        float far = GreatPlumeFar(off), thins = lerp((1.0 - age) * (1.0 - age), 1.0 - age, far);
+        a = round_ * round_ * (0.25 + 0.9 * clump) * saturate(6.0 * age) * thins * lerp(0.24, 0.95, far) * smoothstep(9.0, 26.0, length(off.xz));
+        bows = smoothstep(17.0, 12.0, GreatPlumeHigh(age));
+        shines = lerp(0.1, 0.5, far);
+    }
     half3 bow = GreatBow(off / max(length(off), 0.001), normalize(_SunDirection.xyz), sunlight) * saturate(round_ * 2.0) * saturate(5.0 * age * (1.0 - age));
-    bow *= i.shone.a;
+    bow *= i.shone.a * bows;
     float shone = saturate(0.3 * dot(bow, half3(1.0, 1.0, 1.0)));
-    half3 misty = (dot(sky, half3(0.35, 0.45, 0.2)) * half3(1.1, 1.06, 0.97) + sunlight * 0.1) * a;
-    return half4(misty + bow * (0.12 * (0.4 + 0.6 * saturate(a * 6.0))), max(a, 0.12 * shone));
+    half3 misty = (dot(sky, half3(0.35, 0.45, 0.2)) * half3(1.1, 1.06, 0.97) + sunlight * shines) * a;
+    return half4(misty + bow * (0.18 * (0.4 + 0.6 * saturate(a * 6.0))), max(a, 0.2 * shone));
     #else
     return half4((dot(sky, half3(0.35, 0.45, 0.2)) * lerp(half3(1.1, 1.08, 1.02), half3(1.12, 1.0, 0.76), i.run.w - 2.0) + sunlight * 0.16) * a, a);
     #endif

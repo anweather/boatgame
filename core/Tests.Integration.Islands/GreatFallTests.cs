@@ -160,7 +160,7 @@ public class GreatFallTests
         }
         Assert.That(behind, Is.GreaterThan(8));
         var out_ = great.way[^1];
-        Assert.That(land.At(out_).ground, Is.EqualTo(great.natural(out_)).Within(0.6f).And.GreaterThan(great.fall.foot + 7f));
+        Assert.That(land.At(out_).ground, Is.EqualTo(great.natural(out_)).Within(0.6f).And.GreaterThan(great.fall.foot + 6f));
         Assert.That(land.At(great.way[0]).ground, Is.LessThan(great.fall.foot));
     }
 

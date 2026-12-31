@@ -132,6 +132,7 @@ public sealed class GreatFallRock
         var skies = Skies(line);
         Vector2 rim = of.rim.Point(along), outs = of.rim.Out(along);
         float under = of.rim.Under(along), top = of.Top(along), foot = of.Foot(along), ledge = of.LedgeAt(along), roof = top - Mathf.Min(GreatFall.Hard, (top - ledge) * 0.45f);
+        float steep = RiverNoise.Ease(0.8f, 1.5f, of.Falls(along));
         var to = new Place[many];
         for (int n = 0; n < many; n++)
         {
@@ -140,16 +141,17 @@ public sealed class GreatFallRock
             var normal = new Vector2(-way.y, way.x);
             float over = q.x < 0.1f && q.y > roof ? RiverNoise.Ease(top - 1.7f, top - 0.35f, q.y) : 0f;
             bool floor = q.x > foot - 0.05f && q.y < ledge + 0.2f && normal.y > 0.3f;
-            float soft = RiverNoise.Ease(roof + 0.35f, roof - 0.5f, q.y), crack = 0f, tone = 0.5f, tread = floor ? RiverNoise.Ease(GreatFall.LedgeWide * 0.62f, GreatFall.LedgeWide * 0.3f, Mathf.Abs(q.x - foot - GreatFall.LedgeWide * 0.52f)) : 0f;
-            float off = over >= 1f ? 0f : (1f - over) * (1f - over) * Broken(along, q.y, soft, out crack, out tone);
+            float soft = RiverNoise.Ease(roof + 0.35f, roof - 0.5f, q.y), crack = 0f, tone = 0.5f, tread = floor ? of.Trodden(along) * RiverNoise.Ease(GreatFall.LedgeWide * 0.62f, GreatFall.LedgeWide * 0.3f, Mathf.Abs(q.x - foot - GreatFall.LedgeWide * 0.52f)) : 0f;
+            float off = over >= 1f ? 0f : (1f - over) * (1f - over) * Broken(along + of.shifts, q.y, soft, out crack, out tone);
             if (floor) (off, crack) = (0.02f + (1f - tread) * RiverNoise.Ease(GreatFall.LedgeWide * 0.5f, GreatFall.LedgeWide + 1f, q.x - foot) * (0.3f * RiverNoise.At(seed + 12, along / 1.9f, q.x / 1.4f) + 0.13f * RiverNoise.At(seed + 14, along / 0.8f, q.x / 0.7f)), 0f);
+            if (floor && steep > 0f && q.x > foot + GreatFall.LedgeWide) off += steep * RiverNoise.Ease(foot + GreatFall.LedgeWide, foot + GreatFall.LedgeWide + 1.6f, q.x) * 0.75f * Broken(along + of.shifts, q.y, 0.35f, out crack, out tone);
             else if (over <= 0f) off = Mathf.Lerp(off, Mathf.Min(off, 0.1f), RiverNoise.Ease(ledge + 3.4f, ledge + 2.3f, q.y));
             q += (over > 0f ? Vector2.right : normal) * (normal.y < -0.4f ? 0.6f * off : off);
             var p = of.Out(rim + outs * (q.x - 1.5f * RiverNoise.Ease(1.2f, 0f, Mathf.Min(along, of.rim.Long - along))));
             float y = q.y;
             if (over > 0f) y = Mathf.Lerp(q.y, upper(q.x < -0.3f ? p : of.Out(rim - outs * 0.3f)) + Mathf.Lerp(-0.3f, 0.03f, RiverNoise.Ease(-under - TopFrom + 1.5f, -under - TopFrom + 4f, q.x)) - 0.5f * RiverNoise.Ease(-0.5f, 0.05f, q.x), over);
             to[n] = new Place { at = new Vector3(p.x, y, p.y), sky = Mathf.Lerp(skies[n] * (1f - 0.4f * crack), 1f, over), soft = soft * (1f - over), tread = tread, crack = crack * (1f - over), tone = tone, turf = over * RiverNoise.Ease(-0.9f, -2.6f, q.x + 0.7f * RiverNoise.Along(seed + 15, along / 1.7f)) * RiverNoise.Ease(0.8f, 2.6f, Mathf.Abs(rim.x) - of.fall.half) };
-            if (floor) to[n].turf = RiverNoise.Ease(0.3f, 2.5f, of.Climbed(along)) * RiverNoise.Ease(GreatFall.LedgeWide * 0.8f, GreatFall.LedgeWide + 1f, q.x - foot + 0.6f * RiverNoise.Along(seed + 18, along / 1.3f));
+            if (floor) to[n].turf = (1f - 0.75f * steep * RiverNoise.Ease(-0.1f, 0.35f, 0.5f * RiverNoise.At(seed + 19, along / 2.7f, q.y / 1.3f) + 0.2f)) * RiverNoise.Ease(0.3f, 2.5f, of.Climbed(along)) * RiverNoise.Ease(GreatFall.LedgeWide * 0.8f, GreatFall.LedgeWide + 1f, q.x - foot + 0.6f * RiverNoise.Along(seed + 18, along / 1.3f));
         }
         return to;
     }

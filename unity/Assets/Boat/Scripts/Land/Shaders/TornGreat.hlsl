@@ -10,17 +10,21 @@ TEXTURE2D_X(_CameraOpaqueTexture);
 
 float4 _SeaWind;
 
-static const float GreatPlumeFrom = 4.0, GreatPlumeRises = 27.0, GreatPlumeTurns = 0.045;
+static const float GreatPlumeFrom = 4.0, GreatPlumeRises = 46.0, GreatPlumeTurns = 0.045;
+
+float GreatPlumeHigh(float age) { return GreatPlumeRises * age * (0.2 + 0.8 * age); }
+
+float GreatPlumeFar(float3 off) { return smoothstep(70.0, 260.0, length(off.xz)); }
 
 float GreatPlumeSeen(float3 centre) { return smoothstep(11.0, 24.0, distance(centre.xz, _WorldSpaceCameraPos.xz)); }
 
 float3 GreatPlume(float3 centre, float4 run, float4 way, out float age)
 {
     age = frac(_RiverClock * GreatPlumeTurns + run.z);
-    float shows = GreatPlumeSeen(centre), size = way.w * (0.55 + 1.5 * age) * (shows > 0.01 ? 1.0 : 0.0);
+    float shows = GreatPlumeSeen(centre), size = way.w * (0.55 + 1.5 * age) * (1.0 + 1.1 * GreatPlumeFar(centre - _WorldSpaceCameraPos)) * (shows > 0.01 ? 1.0 : 0.0);
     float sways = sin(_RiverClock * 0.21 + run.z * 40.0);
     centre += float3(way.x, 0.0, way.y) * (1.5 * age + sways * age);
-    centre += float3(_SeaWind.x, 0.0, _SeaWind.y) * (min(_SeaWind.w, 14.0) * 1.5 * age * age) + float3(0.0, GreatPlumeRises * age * (1.0 - 0.3 * age), 0.0);
+    centre += float3(_SeaWind.x, 0.0, _SeaWind.y) * (min(_SeaWind.w, 14.0) * 1.5 * age * age) + float3(0.0, GreatPlumeHigh(age), 0.0);
     return centre + UNITY_MATRIX_V[0].xyz * (run.x * size * 1.25) + UNITY_MATRIX_V[1].xyz * (run.y * size);
 }
 

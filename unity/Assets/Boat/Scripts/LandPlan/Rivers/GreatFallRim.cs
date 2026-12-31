@@ -127,5 +127,5 @@ public sealed class GreatFallRim
         return Mathf.Lerp(under[k], under[k + 1], t);
     }
 
-    public float Wet(float along) => RiverNoise.Ease(half + 7f, half, Mathf.Abs(Point(along).x));
+    public float Wet(float along) => RiverNoise.Ease(half + 7f, half, Mathf.Abs(Point(along).x)) * RiverNoise.Ease(24f, 14f, Point(along).y);
 }

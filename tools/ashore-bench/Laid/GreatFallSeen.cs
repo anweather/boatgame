@@ -65,6 +65,9 @@ public static class GreatFallSeen
                 Console.Write($"{along,5:0} lvl {s.level,5:0.0} half {s.half:0.0} |");
                 for (float x = -36f; x <= 36f; x += 6f) Console.Write($"{land.At(s.at + new Vector2(-s.way.y, s.way.x) * x).ground,6:0.0}");
                 Console.WriteLine();
+                Console.Write("     carved            |");
+                for (float x = -36f; x <= 36f; x += 6f) Console.Write($"{great.Carved(s.at + new Vector2(-s.way.y, s.way.x) * x),6:0.0}");
+                Console.WriteLine();
             }
         }
     }
