@@ -1,0 +1,25 @@
+{
+ "brief": 673,
+ "branch": "look/sea-from-high",
+ "ready": true,
+ "page": null,
+ "look": [
+  "2-sunset-250m-away.jpg",
+  "4-dusk-250m-toward.jpg",
+  "5-beside-a-photograph.jpg"
+ ],
+ "wrong": [
+  "Not seen in the running game; the frame rate is not measured, only the sums a dot, which are slightly fewer.",
+  "From 250 and 500 m the lit marks look too large for the height and some near ones are flat patches; no stranger has seen the last mend of them.",
+  "From the crow's nest the near water is still rather teal, with even, combed ripples.",
+  "No brighter path toward the glow at dusk.",
+  "Noon from 500 m still has too much flat water, as before; the day was left alone.",
+  "No photograph from a cliff or a plane could be used; only one from a ship."
+ ],
+ "next": [
+  "On the Mac or the PC: node tools/check/guards.mjs horizon-flat horizon-haze horizon-block, and frames from 250 and 500 m at sunset.",
+  "Smaller marks from higher up, and a path under the glow at dusk.",
+  "Noon from 500 m, if the day may be touched."
+ ],
+ "ask": null
+}
