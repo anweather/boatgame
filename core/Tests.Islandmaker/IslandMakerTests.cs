@@ -7,6 +7,13 @@ using UnityEngine;
 public class IslandMakerTests
 {
     [Test]
+    public void TheIslandsWhoseBeachesAreCalledShingleOrPebblesHaveStones()
+    {
+        foreach (var biome in Biomes.All)
+            Assert.That(biome.stonyBeach, Is.EqualTo(biome.beach.name.Contains("shingle") || biome.beach.name.Contains("pebbles")), biome.id);
+    }
+
+    [Test]
     public void TheSameSquareMakesTheSameIsland()
     {
         var a = IslandMaker.For(1, 3, -2);

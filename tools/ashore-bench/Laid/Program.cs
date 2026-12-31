@@ -21,6 +21,7 @@ public static class Program
         if (args.Contains(LandFirst.Flag)) LandFirst.By = CitiesFirst();
         if (args.Length > 2 && args[0] == "brooks-wait") return BrooksSeen.Wait(int.Parse(args[1]), args.Skip(2).Where(a => a[0] != '-').ToArray());
         if (args.Length > 2 && args[0] == "brooks") return BrooksSeen.Say(int.Parse(args[1]), args.Skip(2).Where(a => a[0] != '-').ToArray());
+        if (args[0] == "landing-sand") return LandingSandLaid.Write(args[1]);
         if (args[0] == "stand-list") return StandWait.List(int.Parse(args[1]));
         if (args[0] == "stand-print") return StandWait.Print(int.Parse(args[1]), args[2].Split(','), args.Contains("--played"), args.Contains("--kept"));
         if (args[0] == "stand-held") return StandWait.Left(int.Parse(args[1]), args[2].Split(','), args.Contains("--wait"), args.Contains("--kept"));

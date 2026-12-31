@@ -6,7 +6,7 @@ public static class FarWoods
 {
     public const int Sides = 5, FewSides = 4;
     public const float FewUnder = 3f, PalmDip = 1.9f, Lean = 1.3f;
-    public const float StemsFrom = 8.5f, StemHalf = 0.65f, StemWide = 3f, Fuller = 1.16f;
+    public const float StemsFrom = 8.5f, StemHalf = 0.65f, StemWide = 3f, Fuller = 1.16f, ShoulderWide = 0.8f, ShoulderDown = 0.3f;
     public static readonly Color Bark = new(0.11f, 0.075f, 0.05f);
     public const float TopLit = 1.16f, RimLit = 0.86f, OwnTone = 0.16f, WallTone = 0.55f;
 
@@ -82,7 +82,27 @@ public static class FarWoods
             var out_ = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
             into.Put(t.tip + out_ * wide + Vector3.down * dip, (out_ * Lean + Vector3.up).normalized, t.leaf * (RimLit * own));
         }
-        for (int k = 0; k < sides; k++) into.tris.AddRange(new[] { top, top + 1 + k, top + 1 + (k + 1) % sides });
+        if (!t.round)
+        {
+            for (int k = 0; k < sides; k++) into.tris.AddRange(new[] { top, top + 1 + k, top + 1 + (k + 1) % sides });
+            return;
+        }
+        int under = top + 1 + sides;
+        for (int k = 0; k < sides; k++)
+        {
+            var rim = into.verts[top + 1 + k];
+            var over = into.normals[top + 1 + k];
+            var middle = t.tip + Vector3.down * t.dip;
+            into.verts[top + 1 + k] = Vector3.Lerp(middle, rim, ShoulderWide) + Vector3.up * (t.dip * (1f - ShoulderDown));
+            into.normals[top + 1 + k] = (over + Vector3.up).normalized;
+            into.colors[top + 1 + k] = Color.Lerp(into.colors[top], into.colors[top + 1 + k], 0.5f);
+            into.Put(rim, over, t.leaf * (RimLit * own));
+        }
+        for (int k = 0; k < sides; k++)
+        {
+            int next = (k + 1) % sides;
+            into.tris.AddRange(new[] { top, top + 1 + k, top + 1 + next, top + 1 + k, under + k, under + next, top + 1 + k, under + next, top + 1 + next });
+        }
     }
 
     static void Stem(Made into, Vector3 tip, float dip, float tall, float half)

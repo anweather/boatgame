@@ -19,6 +19,22 @@ public class RiverMouthTests
     }
 
     [Test]
+    public void NoBeachGrassStandsInTheSandARiverWets()
+    {
+        var made = ValleyIsleDress.Rivered(ValleyIsleDress.Of(IsleFileGroundTests.Isle().Eased(true)).Ground);
+        IslandPlan Plan(IMadeGround ground) => new() { half = IslandPlan.ValleyHalf, radius = IslandPlan.ValleyHalf, made = ground, seed = 1, kind = IslandKind.High };
+        int Wet(IMadeGround ground)
+        {
+            var plan = Plan(ground);
+            var pieces = BeachPlants.Build(plan, BeachPlants.Heights(Plan(made), out int n, out float step), n, step, new());
+            Assert.That(pieces.Count(p => p.kind == BeachPlants.Kind.SeaGrass), Is.GreaterThan(200));
+            return pieces.Count(p => p.kind is BeachPlants.Kind.SeaGrass or BeachPlants.Kind.Vine && RiverGround.WetsDaily(made, p.Local));
+        }
+        Assert.That(Wet(made), Is.Zero);
+        Assert.That(Wet(made.before), Is.Positive, "nothing to keep off");
+    }
+
+    [Test]
     public void ASheetCutOffIsFound()
     {
         var piece = new RiverWater.Piece();

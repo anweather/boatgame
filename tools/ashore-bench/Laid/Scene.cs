@@ -206,7 +206,9 @@ public static class Scene
             Global("_GrassOffRagged", plan.built == null || plan.cityGround != null ? 1f : 0f);
         }
         var p = plan.made != null ? GroundPalette.Of(plan.made) : plan.cay != null ? GroundPalette.Cay : HomeScene.Palette(plan);
-        foreach (var (name, c) in new[] { ("_Sand", p.sand), ("_Grass", p.grass), ("_Lush", p.lush), ("_Dry", p.dry), ("_Earth", p.earth), ("_Rock", p.rock), ("_Worn", p.worn), ("_Litter", p.litter) }) Paint(name, c);
+        foreach (var (name, c) in new[] { ("_Grass", p.grass), ("_Lush", p.lush), ("_Dry", p.dry), ("_Earth", p.earth), ("_Rock", p.rock), ("_Worn", p.worn), ("_Litter", p.litter) }) Paint(name, c);
+        var sand = BeachSands.For(plan);
+        Global("_Sand", sand.linear.r, sand.linear.g, sand.linear.b, sand.a);
         var floor = UnderfootFloor.Of(plan);
         Global("_FloorStrewn", floor.needles, floor.leaves, floor.moss, floor.roots);
         Global("_FloorOpen", floor.stones, floor.mud, floor.shells, floor.dust);

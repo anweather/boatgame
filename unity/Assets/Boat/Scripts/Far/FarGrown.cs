@@ -10,6 +10,10 @@ public static class FarGrown
 
     public static float Next(float grown, float seconds, float step, bool seen) => !seen ? 1f : Mathf.MoveTowards(grown, 1f, step / Mathf.Max(seconds, 1e-3f));
 
+    public const float LingersFor = 1.5f;
+
+    public static float Lingers(float lingering, bool handing, bool stood, bool seen, float step) => !handing ? (stood ? 1f : 0f) : seen ? Mathf.MoveTowards(lingering, 0f, step / LingersFor) : 0f;
+
     public static bool MaySee(Vector3 forward, Vector3 toIsland, float half, float fieldOfView, float wideByTall)
     {
         float away = toIsland.magnitude;
@@ -24,9 +28,16 @@ public static class FarGrown
         int n = to.n;
         var was = new Vector4[to.verts.Length];
         var wasNormals = new Vector3[to.verts.Length];
+        bool woodsStood = old.things is { Length: > 0 };
         for (int k = 0; k < was.Length; k++)
         {
             var v = to.verts[k];
+            if (woodsStood && k >= n * n)
+            {
+                was[k] = new Vector4(v.y, to.colors[k].r, to.colors[k].g, to.colors[k].b);
+                wasNormals[k] = to.normals[k];
+                continue;
+            }
             float x = Mathf.Clamp((v.x + half) / old.step, 0f, old.n - 1.001f), z = Mathf.Clamp((v.z + half) / old.step, 0f, old.n - 1.001f);
             int i = (int)x, j = (int)z, a = j * old.n + i;
             float u = x - i, w = z - j;

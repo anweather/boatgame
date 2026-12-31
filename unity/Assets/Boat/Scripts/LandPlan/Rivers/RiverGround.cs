@@ -6,6 +6,8 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
 {
     public static RiverGround In(IMadeGround made) => made is BrookGround brook ? In(brook.before) : made as RiverGround;
 
+    public static bool WetsDaily(IMadeGround made, Vector2 local) => In(made) is { } river && river.land.WaterNear(local, SandBeyond, 0.5f) || made is BrookGround brook && brook.InWater(local);
+
     public StreamsFromAfar Streams => (before as IStreamsSeen)?.Streams;
 
     public const float FineEvery = 9f, FineBeyond = 5.5f, SandBeyond = 4f, Off = 60f;

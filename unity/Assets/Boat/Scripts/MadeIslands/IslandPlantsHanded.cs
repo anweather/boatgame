@@ -6,14 +6,32 @@ public static class IslandPlantsHanded
 {
     public const float LandingRound = 9f, ViewRound = 5f, Wander = 1.1f, WalkedEvery = 5f, ShortestRun = 14f, BesideAWay = 2.4f, SiteShare = 0.9f, PavedRim = 3f, BalkIn = 1.2f, BalkHalf = 0.42f, BalkWear = 0.62f;
 
+    static int SeedOf(IslandShape shape, int worldSeed) => unchecked(shape.recipe.seed * 31 + worldSeed * 7919);
+
+    static PlantedIsland Begun(IslandPlan plan, IslandShape shape, int worldSeed, MadeGround ground)
+    {
+        var from = GroundLayers.WeatherFrom(worldSeed);
+        return new PlantedIsland { biome = shape.recipe.biome.id, seed = SeedOf(shape, worldSeed), weatherFrom = from.sqrMagnitude > 1e-6f ? from.normalized : Vector2.up, wind = PrevailingWind.From(worldSeed, plan.centre), peak = ground.Peak, bySquares = shape.recipe.radius >= PlantSquares.From || shape.lived != null, Clings = shape.Clothed ? IslandShape.GreenSlope - IslandShape.CliffSlope : 0f };
+    }
+
+    public static void FillFromAfar(IslandPlan plan, IslandShape shape, int worldSeed, MadeGround ground)
+    {
+        string biome = shape.recipe.biome.id;
+        if (!IslandPlantsSwitch.On || PlantRules.Of(biome) == null) return;
+        int seed = SeedOf(shape, worldSeed);
+        plan.woodsAfar = Begun(plan, shape, worldSeed, ground);
+        ground.covers = (look, at, colour) => IslandGroundCovers.Cover(biome, seed, MadeGround.GroundOf(look), colour, at);
+        ground.trodden = IslandGroundCovers.Trodden(biome);
+    }
+
     public static IslandGrowth Fill(IslandPlan plan, IslandShape shape, IslandSites sites, int worldSeed, MadeGround ground, LandKept land = null)
     {
         string biome = shape.recipe.biome.id;
         if (!IslandPlantsSwitch.On || sites?.city != null && !SleepingBody.Is(shape.recipe) && shape.lived == null || PlantRules.Of(biome) == null) return null;
-        int seed = unchecked(shape.recipe.seed * 31 + worldSeed * 7919);
+        int seed = SeedOf(shape, worldSeed);
         var from = GroundLayers.WeatherFrom(worldSeed);
         var growth = IslandGrowth.For(shape, sites, worldSeed, from, ground, PrevailingWind.From(worldSeed, plan.centre), land);
-        var planted = new PlantedIsland { biome = biome, seed = seed, weatherFrom = growth.weatherFrom, wind = PrevailingWind.From(worldSeed, plan.centre), peak = ground.Peak, bySquares = shape.recipe.radius >= PlantSquares.From || shape.lived != null, Clings = shape.Clothed ? IslandShape.GreenSlope - IslandShape.CliffSlope : 0f };
+        var planted = Begun(plan, shape, worldSeed, ground);
         if (shape.Old is { } old)
             foreach (var tor in old.Tors()) planted.tors.Add(new PlantedIsland.Round { at = new Vector2(tor.x, tor.y), reach = tor.z });
         if (DinosaurSwitch.On && sites != null && sites.grant == SiteGrant.Wild && WildWoods.Settles is { } settles) planted.wild = (solids, gone) => settles(worldSeed, plan.centre, shape, solids, gone);

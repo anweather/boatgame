@@ -3,8 +3,10 @@ using System.Threading.Tasks;
 using UnityEngine;
 
 // The island maker's islands handed to the islands' plan (K02): installed as IslandPlan.Source, it lays a world's islands out once a seed (the seascapes, D33; the great sites and the five cities, D29), makes each island the first time it is asked for (from as far as it can be seen its own shape on FarPoints points a side, for the far view alone, #1672: IslandPlan.own; then shaped, its sites planned and its ground worked, D28 to D30, D34; a great city's island shaped and its city planned with its coarse shape, within MakeWithin, and the two kept until it is let go, so its skyline is drawn from far off, F46) and gives it as an IslandPlan whose ground is the made island's own (MadeGround: worked out once, on the ground mesh's own grid, in tiles as they are first asked for, and read between its points as the mesh is drawn), wrapped east to west with the world. Home, the wreck cay and the forest island stay the plan's own. Safe to ask from any thread.
-public sealed partial class MadeGround : IMadeGround, IDarkFromAfar, IBareRock, ILeftByWater, IStreamsSeen, IValleyLines
+public sealed partial class MadeGround : IMadeGround, IDarkFromAfar, IBareRock, ILeftByWater, IStreamsSeen, IValleyLines, IStonyBeach
 {
+    public bool StonyBeach => shape.recipe.biome.stonyBeach && !SkinShows;
+
     public IReadOnlyList<List<Vector3>> ValleyLines => shape.Old?.streams ?? (IReadOnlyList<List<Vector3>>)System.Array.Empty<List<Vector3>>();
 
     public StreamsFromAfar Streams { get; set; }
@@ -1241,10 +1243,16 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         return plan;
     }
 
+    static void Wooded(Laid w, PlacedIsland p, IslandPlan plan)
+    {
+        if (plan.made is MadeGround ground && w.sites.GrantOf(p) != SiteGrant.City) IslandPlantsHanded.FillFromAfar(plan, ground.shape, w.seed, ground);
+    }
+
     void FromAfar(Laid w, PlacedIsland p)
     {
         Making?.Invoke(p.key);
         var own = OwnFarOf(p, IslandMaker.Fitted(p.recipe, out _));
+        Wooded(w, p, own);
         if ((rivered || brooked) && !w.sites.cityKeys.Contains(p.key)) IslandRivers.Seen(own);
         own.smoke = SmokeAsked(w, p);
         lock (w)
@@ -1266,6 +1274,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         lock (w) w.outlines.TryGetValue(p.key, out seen);
         var plan = CoarseOf(p, city.shape ?? (seen?.own?.made as MadeGround)?.shape ?? IslandMaker.Fitted(p.recipe, out _));
         plan.taken = ShipsTaken.Of(city.sites?.city);
+        Wooded(w, p, plan);
         if ((rivered || brooked) && city.sites?.city == null) IslandRivers.Seen(plan);
         plan.smoke = seen?.own != null ? seen.own.smoke : SmokeAsked(w, p, OffOf(p) < WholeWithin);
         lock (w)

@@ -107,10 +107,14 @@ node tools/ashore-bench/bench.mjs sheet out.jpg "Title" 5 560 out/downs-landing.
 - `ashorelaid.dll grounded <from world> <to world> [--made 2]`: every palm, plant, log, hut, bench, fire and boat on home, the cay, the near isle and the nearest made islands
   against the ground under it: a table of what floats, hangs at an end or is sunk by over 15 cm, by kind, and the worst place. Half a minute a world.
 - `--world <seconds> --spot x,z --weather ''`: the sky the seed gives at that second and place. `draw <seed> forest <folder>`: the high forest island, its eyes `x:z:up>x:z:up`; its cave is not drawn; its falls, pool and stream are, by `FallsWater.shader`, without their mist. More eyes there: `forestfalls`; `one:<Kind>:<metres>:<bearing>[:<nth>[:<how high to look, of its height>]]` the tree that stands most alone, `stand:` the one in the thickest of its kind, `under:` the same, looking so many metres up (2.5).
+- The beach is drawn by `-beach`'s own look, as every player has it (until 635 this bench left it out unless told `--set _BeachLook=1`: what brief 628 showed of the sand no player sees); `--set _BeachLook=0` is `-not beach`. The sand's picture (`LandingSand`) is kept in `build/landing-sand` by `../sea-bench/landing-sand.mjs`.
 - `--size`, `--fov`, `--hour`, `--weather` (as the sky bench's), `--wind` (m/s), `--clock` (s), `--set _Name=a,b,c`, `--keep`.
 - Beside the pictures a `.json` says what stands on the island, each picture's triangles of plants near (30 m), middle (300 m) and far,
   and every number the shaders read that nothing set.
 - The sky of an hour and a weather is drawn once (about a minute) and kept in `build/skies/`.
+
+`BENCH_FAR_FIRST=1` draws `~far` as the island is first seen, by its coarse shape made before it is settled (637). `BENCH_NO_SEA=1` draws no water: the bed of a lagoon
+from above, with `--set _BeachLook=1,0,0,0`, for the sea here is laid too coarsely to look down through.
 
 ## The far shape against the island
 

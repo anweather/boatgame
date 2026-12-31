@@ -1,0 +1,10 @@
+{
+ "brief": 637,
+ "branch": "bugfix/lane-and-bare-hill",
+ "ready": true,
+ "page": null,
+ "look": ["pictures/lane-bed.jpg", "pictures/hill-jungle.jpg", "pictures/hill-at-the-pcs-eye.jpg"],
+ "wrong": ["not seen in Unity", "the far slopes' colour still drifts past the check's limit, by a low sun a little more than before", "worn cliffs carry far trees where the island has bare rock", "far shapes have two to three times the triangles, frames not measured", "RaisedTheSameTests was red for 19 isles and 20 cities before this and still is"],
+ "next": ["the PC looks at the near village from above, at the nearest worn island from 1 km, and at a wooded island from 6 to 2 km with its frames", "the colour of far rock"],
+ "ask": null
+}

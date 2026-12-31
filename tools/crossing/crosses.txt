@@ -2035,6 +2035,7 @@ Look/IslandPlantShapesStone.cs
 Look/IslandPlantShapesStrand.cs
 Look/IslandPlantShapesThorn.cs
 Look/IslandPlantShapesWarm.cs
+Look/LandingSand.cs
 Look/LeafBrush.cs
 Look/LeafGrowth.cs
 Look/LeafedWood.cs
@@ -2051,6 +2052,7 @@ Look/PlantKit.cs
 Look/PlantRecipe.cs
 Look/PlantShapes.cs
 Look/ReefShape.cs
+Look/SandWaves.cs
 Look/ShoreShapes.cs
 Look/SwayPlan.cs
 Look/TreeLevels.cs
