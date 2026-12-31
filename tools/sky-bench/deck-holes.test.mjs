@@ -46,7 +46,7 @@ export function holeEdges(picture, mask) {
 test('a hole in the deck at first light has no pale outline', { skip: without }, () => {
   const folder = mkdtempSync(join(tmpdir(), 'deck-holes-'));
   try {
-    const drawn = spawnSync(process.execPath, [join(here, 'bench.mjs'), 'draw', ...look, '--mask', '--out', join(folder, 'dawn.png')], { encoding: 'utf8' });
+    const drawn = spawnSync(process.execPath, [join(here, 'bench.mjs'), 'draw', ...look, '--mask', '--out', join(folder, 'dawn.png')], { encoding: 'utf8', env: { ...process.env, SKY_BENCH_FAIR: '30' } });
     assert.equal(drawn.status, 0, drawn.stdout + drawn.stderr);
     const read = (name) => pngRead(readFileSync(join(folder, name))), { edges, outlined, holeOverDeck } = holeEdges(read('dawn.png'), read('dawn.mask.png'));
     console.log(`# ${(outlined * 100).toFixed(0)}% of ${edges} dots along the holes' edges are paler than deck and hole; the hole is ${holeOverDeck.toFixed(0)} of 255 paler than the deck`);
