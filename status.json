@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T09:00:33-07:00",
+ "at": "2026-12-31T09:10:39-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -76,9 +76,15 @@
   "open": 59,
   "all": 294
  },
- "workers": 11,
+ "workers": 12,
  "ask": null,
  "log": [
+  {
+   "title": "Play build five is ready",
+   "line": "On the PC",
+   "at": "2026-12-31T09:09:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-5-unity/docs/work/reviews/fifth-build"
+  },
   {
    "title": "Web game: volcano is live",
    "line": "Open for players",
@@ -144,12 +150,6 @@
    "line": "For build six",
    "at": "2026-12-31T05:58:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/look/loose-rock-close/docs/research/looks/loose-rock-close"
-  },
-  {
-   "title": "Web server made safer",
-   "line": "Waits for you",
-   "at": "2026-12-31T06:08:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/release/web-game/docs/work/reviews/web-game/before-the-key"
   }
  ]
 }
