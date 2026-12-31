@@ -252,7 +252,7 @@ public sealed class SplitRock
     float Hollowed(in LayerHere bed, float u, float v)
     {
         float up = bed.up / bed.thick, below = Belly(bed.layer - 1, u, v);
-        return below + (Belly(bed.layer + 1, u, v) - below) * up + BrowEaten + page.hollow * HollowOpen(bed.layer >> 1, u, v) * up * (2f - up);
+        return below + (Belly(bed.layer + 1, u, v) - below) * up + BrowEaten * (1f - up) + page.hollow * HollowOpen(bed.layer >> 1, u, v) * up * (2f - up);
     }
 
     float Faced(in LayerHere bed, float u, float v)

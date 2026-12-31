@@ -427,6 +427,7 @@
     <GameModuleFile Include="$(Game)LandPlan/LeadingLine.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LeadingPlace.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LedgePlants.cs"                              Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/FaceGrowth.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LeftFine.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LightSkin.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/LineRuns.cs"                                 Module="landplan" />

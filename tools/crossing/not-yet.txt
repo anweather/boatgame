@@ -421,6 +421,7 @@ LandPlan/CliffTrees.cs
 LandPlan/DoorChunks.cs
 LandPlan/DoorCliffs.cs
 LandPlan/DoorRock.cs
+LandPlan/FaceGrowth.cs
 LandPlan/FallingWater.cs
 LandPlan/ForestRock.cs
 LandPlan/Gorge/GorgeRock.cs

@@ -82,6 +82,13 @@ public struct KeptHere
 
     public bool Any => count > 0;
 
+    public bool Within(float share)
+    {
+        for (int k = 0; k < count; k++)
+            if (this[k].smooth < (this[k].tree ? 0.25f * share : share)) return true;
+        return false;
+    }
+
     public bool Propped(float ground, float y)
     {
         if (y > ground) return false;
