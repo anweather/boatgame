@@ -12,6 +12,7 @@ What one of the game's own people does next, for the web game (briefs 651 and 66
 | `moment.js` | what a page may tell, and what is believed of it |
 | `deeds.js` | what can be done now (`dealt`, `mayDo`), and the gate every answer passes |
 | `scripted.js` | the rules: an answer for every moment, with no network |
+| `typed.js`, `typed.json`, `hears.mjs` | what kind of thing somebody typed (a joke, where am I, can you hear me, another tongue...), each with lines of everybody's in `people.json` (`lines.typed`); sixty sentences people type first; and what each gets for an answer: `node tools/web-game/minds/hears.mjs zer` |
 | `prompt.js` | the words put to a mind, and the shape of its answer |
 | `../site/page/keeping.js` | which page moves them when several play; the others show them (`tools/walk-sail/page/folk.js` packs what is told) |
 | `memory.js`, `tiers.js` | rows of who did what; how deep somebody thinks |
@@ -26,6 +27,7 @@ node tools/web-game/minds/costs.mjs <folder> [<folder>...]
 
 **A new place:** an entry in `places.json`. Somebody can then want to go there, point at it and speak of it. For the page it needs a `town` that can be sailed to (`tools/walk-sail/page/ports.js`), and for a thing to do there a word in `does` and in `Works` (`world.js`), the
 deed behind it in `hand.js`, and its spot in `spotOf` (`minds.js`).
-**A new person:** an entry in `people.json` with a villager's number `n` in the town's `facts.who`, their file in `people/`, and a place to stand in `Spots` (`minds.js`). A new deed is code: `deeds.js`, then whoever's body does it.
+**Whoever is asked something in words gets words:** an empty line to what was typed or chosen is refused at the gate (`silent`); a mind is asked once more, then the rules speak. What is typed breaks off a thought that is under way, has six seconds and thinks as the crew does (`tierOf`, `typed`). A new kind of sentence is a row in `typed.js` and a line for each person.
+**A new person:** an entry in `people.json` with a villager's number `n` in the town's `facts.who`, their file in `people/`, a line for every kind in `lines.typed`, and a place to stand in `Spots` (`minds.js`). A new deed is code: `deeds.js`, then whoever's body does it.
 **A line that is not always so** says when: `{ "if": "lit", "say": "..." }`, `not` likewise; `factsOf` in `scripted.js` lists what can be asked (`did light`, `knows zers`, `at caps`, `night`, `friend`...). A line about a lantern or the mast that is not so is refused at the gate (`untrue`), whoever wrote it.
 **A word to carry:** an entry in `words` (`to`, `button`, `is`, the want it `grants`), and `learns` at the topic or the want of whoever tells it.

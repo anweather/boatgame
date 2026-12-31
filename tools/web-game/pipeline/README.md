@@ -4,7 +4,7 @@ From a merge to the players: `.github/workflows/web-game.yml` calls these, and e
 clicks, and what is not proved: `docs/work/reviews/web-game/pipeline/README.md`. The server's side: [`../server/live/`](../server/live/README.md).
 
 ```sh
-node tools/web-game/pipeline/made.mjs              # the site from source, for the commit checked out (2 min; the four places come from pages/walk)
+node tools/web-game/pipeline/made.mjs              # the site from source, for the commit checked out (6 min; the seven places too, from the game's code)
 node tools/web-game/pipeline/browser.mjs           # a hidden browser, where there is none
 node tools/web-game/pipeline/checks.mjs            # the tests and the lint (1 min)
 node tools/web-game/pipeline/images.mjs build      # web-game-room and web-game-pages, tagged by commit

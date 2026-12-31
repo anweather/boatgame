@@ -839,7 +839,7 @@
           "trust": ["Ask them. I only pass on what they show."],
           "wet": ["Stand near one. It takes a night, but it dries."],
           "look": ["I see it. It is not one of mine."],
-          "of zer": ["I only know there is a home over the water."],
+          "of zer": [{"if": "did name", "say": "Zer. The old amber one is hers. I say it every dusk."}, "I only know there is a home over the water."],
           "of rar": ["I hear him over the water. A very brave bird, I thought."],
           "of kas": ["He is over the water, I think. I do not know him."],
           "of niloth": ["She is over at the smoke. I never saw her close."]

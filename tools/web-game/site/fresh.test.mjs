@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { piecesOf } from '../../walk-page/page/hangs.js';
 import { opened, placed } from '../../walk-page/page/town.js';
-import { madeFrom, Places, printOf } from '../../walk-page/towns.mjs';
+import { madeFrom, Places, printOf, Words } from '../../walk-page/towns.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), out = join(here, 'out'), towns = join(here, '../../walk-page/out'), skip = existsSync(join(out, 'index.html')) ? false : 'make the site first: node tools/web-game/site/make.mjs';
 const partsOf = (key) => readdirSync(join(towns, key)).filter((f) => /^\d+\.json$/.test(f)).sort((a, b) => parseInt(a) - parseInt(b));
@@ -14,6 +14,7 @@ const partsOf = (key) => readdirSync(join(towns, key)).filter((f) => /^\d+\.json
 test('every place was made from the game\'s code as it is now', { skip }, () => {
   const now = printOf(), was = madeFrom();
   for (const key of Places) assert.equal(was[key], now, `${key} is older than the code it comes from: node tools/web-game/site/make.mjs`);
+  assert.equal(was.words, printOf(undefined, Words), 'what the people say is older than the compendium it is taken from');
 });
 
 test('the site holds those very places', { skip }, () => {

@@ -431,11 +431,20 @@
    "It's yesterday's soup, and some of it's the day before's. That's the good part.",
    "Here it comes. Hold this end, and don't talk to me till the sheet's dry.",
    "Those two don't speak, and there they sit in one patch of sun. It'll be over by the wall.",
-   "That chair's always first. He carries it out before breakfast, to be fair to the others."
+   "That chair's always first. He carries it out before breakfast, to be fair to the others.",
+   "You're nice and early for the Light.",
+   "A bright one coming down. Fetch your sheets.",
+   "Watch the third stud. That's where it'll be when you've counted sixty.",
+   "It's green up there today. You can see it on the edges.",
+   "Dust in the Light. That's the only gold we've got, and it's free.",
+   "It's warm just here. Put your hand in it."
   ],
   "sayDusk": [
    "There, it's gone up the wall. Lids up, everybody.",
-   "I count the lamps in the lake as well. It makes us a bigger town."
+   "I count the lamps in the lake as well. It makes us a bigger town.",
+   "Lids are up. Come where I can see you.",
+   "The Light's gone up the wall. It always looks back once.",
+   "Lamps on the water. I never know which half to look at."
   ],
   "say": [
    "The smith's the only one who's let make a noise. At home she whispers to the cat.",
@@ -447,11 +456,18 @@
    "She has a green ribbon, and won't say how she got it. It's all we talk about.",
    "Burn what you need.",
    "Low and near.",
-   "The flame knows the way. Walk behind it."
+   "The flame knows the way. Walk behind it.",
+   "I'm listening. No, not to you, dear, to the drip.",
+   "I'm waiting for the Light. It's never once been late.",
+   "I'm only standing where it was. It's still a bit warm.",
+   "Walk where it's worn. Four hundred of us can't be wrong.",
+   "I go by the wall. It remembers things for me.",
+   "Count the steps. There's one we don't talk about."
   ],
   "old": [
    "I've sat in the Light eleven thousand times. I could do with one more.",
-   "I was born with the lids down. They say I was very polite about it."
+   "I was born with the lids down. They say I was very polite about it.",
+   "My lamp's been my mother's and her mother's. The dents are all ours."
   ],
   "child": [
    "No. I'm whispering, are you deaf?",
@@ -466,6 +482,24 @@
    "Look at the lamp, not back at the hole. Nothing ever followed anybody in.",
    "Are you all here? Count again, I'll wait.",
    "I'm going to put this round you and say nothing. I'm good at it."
+  ],
+  "stranger": [
+   "May I see your light? There, now you've a face.",
+   "Light first, and then names. It's only manners.",
+   "Hold it lower. We like to see who it is, not the roof.",
+   "Your light, dear. So I know whom I'm whispering to.",
+   "Come under mine till yours has settled.",
+   "Whose light is that, yours? Good, keep it by you.",
+   "Show me your light a moment. We count them, at lids down."
+  ],
+  "bye": [
+   "Mind the last step, it isn't there."
+  ],
+  "dry": [
+   "The drip's slower. That's a dry month coming."
+  ],
+  "work": [
+   "Water, a week of it, one drop at a time."
   ]
  }
 }

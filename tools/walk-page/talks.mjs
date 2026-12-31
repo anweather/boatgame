@@ -1,9 +1,8 @@
 // The words of many talks, as sums with nothing drawn: in every made town where somebody lives somebody is spoken to from 1 to 5 metres, all round them, standing, sitting and walking, by day and by night, on a wide screen and on a phone's, and the page's own rules (page/words.js) say where each line stands while people move. Told: how much of any face within 12 m the words cover, how many letters leave the picture, the least capital, the least light of a letter against what is behind it over every light a picture can have, and how often a line changed its side. Usage: node tools/walk-page/talks.mjs [--many 400] [--only key,key] [--json].
 import { spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { existsSync } from 'node:fs';
 import { lived, peopled } from './arm.mjs';
 import { beatsOf } from './page/talk.js';
 import { Faces, against, faceIn, faceOf, lastsFor, lightOf, needs, placed, viewOf } from './page/words.js';
