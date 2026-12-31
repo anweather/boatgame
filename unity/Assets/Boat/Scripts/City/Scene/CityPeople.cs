@@ -388,8 +388,8 @@ public class CityPeople : MonoBehaviour
         if (scene.Plan.ships != null) return foot;
         var (from, to) = CityPaving.QuayLine(scene.Plan);
         var along = to - from;
-        float t = Mathf.Clamp01(Vector2.Dot(at - from, along) / Mathf.Max(1e-4f, along.sqrMagnitude));
-        if ((from + along * t - at).sqrMagnitude > CityPaving.QuayWide * CityPaving.QuayWide * 0.25f) return foot;
+        float t = Vector2.Dot(at - from, along) / Mathf.Max(1e-4f, along.sqrMagnitude);
+        if (t < 0f || t > 1f || (from + along * t - at).sqrMagnitude > CityPaving.QuayWide * CityPaving.QuayWide * 0.25f) return foot;
         return Mathf.Max(foot, CityPaving.QuayDeck(CityFaces.SeaLevel));
     }
 

@@ -24,9 +24,16 @@ public sealed class FirstGround
 
     float Bended(Vector2 p) => round == null ? Bare(p) : round.Height(p, Bare);
 
+    LevelledTiles LastTown(Vector2 p)
+    {
+        for (int k = towns.Count - 1; k >= 0; k--)
+            if (towns[k].Moved(p)) return towns[k];
+        return null;
+    }
+
     float Bare(Vector2 p)
     {
-        var by = towns.Find(t => t.Moved(p)) ?? levelled;
+        var by = LastTown(p) ?? levelled;
         if (by == null || !by.Holds(p)) return land[p];
         float h = by[p];
         var off = p - quay;

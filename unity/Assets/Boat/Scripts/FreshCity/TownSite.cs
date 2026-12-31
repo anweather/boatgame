@@ -14,6 +14,8 @@ public sealed class TownSite
     public LandField quarried;
     public readonly LandField under;
 
+    public readonly List<Levelled> laidBefore = new();
+
     readonly FreshCity city;
     readonly TownRecipe asked;
     readonly LandRead read;
@@ -31,6 +33,15 @@ public sealed class TownSite
     {
         var site = new TownSite(city, recipe.town);
         return site.Placed(others) && site.Joined() ? site : null;
+    }
+
+    public IEnumerable<FreshWay> WaysBefore => laidBefore.SelectMany(l => l.ways);
+
+    public void AsLeft(LandField ground)
+    {
+        foreach (var l in laidBefore)
+            for (int c = 0; c < ground.v.Length; c++)
+                if (ground.At(c) is var p && l.ground.Holds(p) && Mathf.Abs(l.ground[p] - l.before[p]) > LevelledTiles.Touch) ground.v[c] = l.ground[p];
     }
 
     bool Placed(IReadOnlyList<Vector2> others)
@@ -133,7 +144,7 @@ public sealed class TownSite
         for (int c = 0; c < land.v.Length; c++)
         {
             float off = (land.At(c) - thing).magnitude, bench = Mathf.Floor(Mathf.Max(0f, off - PitRound * 0.55f) / BenchWide) * BenchHigh;
-            quarried.v[c] = off > PitRound + BenchWide ? land.v[c] : Mathf.Min(land.v[c], floor + bench);
+            quarried.v[c] = off > PitRound + BenchWide && taken[c] ? land.v[c] : Mathf.Min(land.v[c], floor + bench);
         }
         thing += out_ * (PitRound * 0.3f);
     }

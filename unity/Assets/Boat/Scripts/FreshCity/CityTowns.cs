@@ -21,6 +21,7 @@ public static class CityTowns
         foreach (var r in recipes)
         {
             var site = TownSite.Found(city, r, towns.ConvertAll(t => t.site.at));
+            site?.laidBefore.AddRange(towns.ConvertAll(t => t.laid.level).Prepend(city.level));
             var laid = site == null ? null : new FreshCity(city, site, r, seed);
             if (laid == null || laid.plots.Houses < r.Homes * CityPromises.HomesLeast)
             {

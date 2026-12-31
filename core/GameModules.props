@@ -2000,6 +2000,7 @@
     <GameModuleFile Include="$(Game)MadeIslands/WildWoods.cs"                             Module="islandmaker" />
     <GameModuleFile Include="$(Game)MadeIslands/WornValleyCliffs.cs"                      Module="islandmaker" />
     <GameModuleFile Include="$(Game)FreshCity/AboveWalked.cs"                             Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/Aslant.cs"                                  Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/BoardedGround.cs"                           Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/BoatHard.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/CityPromises.cs"                            Module="freshcity" />
@@ -2050,6 +2051,7 @@
     <GameModuleFile Include="$(Game)FreshCity/LivingTold.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/MainWays.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/MarketStood.cs"                             Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/MeetingHeights.cs"                          Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/PanWork.cs"                                 Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/PierLamps.cs"                               Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/RecipeFields.cs"                            Module="freshcity" />
@@ -2058,6 +2060,7 @@
     <GameModuleFile Include="$(Game)FreshCity/RecipeText.cs"                              Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/RibRows.cs"                                 Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/SideStreets.cs"                             Module="freshcity" />
+    <GameModuleFile Include="$(Game)FreshCity/StairLandings.cs"                           Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/Stairways.cs"                               Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/StemRows.cs"                                Module="freshcity" />
     <GameModuleFile Include="$(Game)FreshCity/StemsAbove.cs"                              Module="freshcity" />
