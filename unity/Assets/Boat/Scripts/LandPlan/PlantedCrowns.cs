@@ -15,7 +15,7 @@ public static class PlantedCrowns
         IslandPlant.Alder => new Color(0.08f, 0.137f, 0.03f, 1f),
         IslandPlant.Willow => new Color(0.144f, 0.202f, 0.05f, 1f),
         IslandPlant.ButtressTree or IslandPlant.BrowsedTree => new Color(0.095f, 0.152f, 0.039f, 1f),
-        IslandPlant.StiltTree => new Color(0.2f, 0.272f, 0.1f, 1f),
+        IslandPlant.StiltTree => new Color(0.184f, 0.25f, 0.091f, 1f),
         IslandPlant.UmbrellaThorn => new Color(0.162f, 0.18f, 0.06f, 1f),
         IslandPlant.Ohia => new Color(0.112f, 0.132f, 0.046f, 1f),
         IslandPlant.OldThicket => new Color(0.085f, 0.1f, 0.036f, 1f),
@@ -80,6 +80,8 @@ public static class PlantedCrowns
 
     public static int Heaps(IslandPlant kind) => kind == IslandPlant.Birch ? 1 : Round(kind) && kind is not (IslandPlant.UmbrellaThorn or IslandPlant.StiltTree) ? 3 : 2;
 
+    public static bool Peaked(IslandPlant kind, int heap) => !Round(kind) || heap > 0 && heap == Heaps(kind) - 1;
+
     public static bool Round(IslandPlant kind) => kind is not (IslandPlant.RedPine or IslandPlant.Birch or IslandPlant.Alder);
 
     static PlantedHeaps.Heap[] HeapsOn(PlantedPiece p)
@@ -87,7 +89,7 @@ public static class PlantedCrowns
         if (PlantedHeaps.Of(p.kind, WindCushion.Own(p.kind, p.shape)) is not { } own) return null;
         var placed = WindPruned.Placed(p.at + Vector3.down * p.sunk, p.turn, p.up == default ? Vector3.up : p.up, p.size, p.high, p.blown, p.tilt);
         var heaps = new PlantedHeaps.Heap[own.Length];
-        for (int k = 0; k < own.Length; k++) heaps[k] = new PlantedHeaps.Heap(placed.MultiplyPoint3x4(own[k].top), own[k].half * p.size, own[k].deep * p.high);
+        for (int k = 0; k < own.Length; k++) heaps[k] = own[k].Placed(placed, p.size, p.high);
         return heaps;
     }
 

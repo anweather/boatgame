@@ -49,7 +49,7 @@ public sealed class RockAfar : IRockAfar
 
     void Topped(BrokenCliffs cliffs, int tileX, int tileZ, bool[] anew)
     {
-        var mine = new BrokenCliffs.Seen();
+        var mine = new BrokenCliffs.Seen(true);
         var (left, right) = Of(tileX);
         var (low, high) = Of(tileZ);
         for (int j = low; j < high; j++)
@@ -66,7 +66,7 @@ public sealed class RockAfar : IRockAfar
 
     void Headed(BrokenCliffs cliffs, float[] middles, int j, bool[] anew)
     {
-        var mine = new BrokenCliffs.Seen();
+        var mine = new BrokenCliffs.Seen(true);
         for (int i = 1; i < Points - 1; i++)
         {
             int k = j * Points + i;
@@ -82,7 +82,7 @@ public sealed class RockAfar : IRockAfar
 
     void Rimmed(BrokenCliffs cliffs, int j, bool[] anew)
     {
-        var mine = new BrokenCliffs.Seen();
+        var mine = new BrokenCliffs.Seen(true);
         for (int i = 0; i < Points - 1; i++)
         {
             int k = j * Points + i;

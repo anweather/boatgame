@@ -18,6 +18,7 @@ public static class ForestFar
         public int[] tris, things;
         public int standing;
         public int[] crownOf;
+        public float[] goesAt;
         public float highest;
         public Vector4[] was;
         public Vector3[] wasNormals;
@@ -69,7 +70,7 @@ public static class ForestFar
     {
         public Vector3 tip;
         public float crown, dip, stem;
-        public bool round, stone;
+        public bool round, stone, palm;
         public IslandSeen.Heap[] heaps;
         public Color leaf, bark;
     }

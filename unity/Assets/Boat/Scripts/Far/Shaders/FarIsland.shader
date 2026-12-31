@@ -1,4 +1,4 @@
-// The forest island seen from far off (B148, ForestBeacon): its coarse shape with the canopy on it, coloured by what it is (the dark forest, grey rock, black sand), lit by the sun and the sky, shaded by the clouds, sunk by the curve of the world and thinned by the air (Air.hlsl); past the camera's reach it is drawn nearer and smaller, so it looks the same from tens of kilometres. Across an island's hand-over (F40, FarShapes' handing-over material) it is drawn after the sea, blended, pulled toward the eye by _Pull of its distance so it lies over the island itself, its part under the sea left out, and faded by _FarLeft, over a great city laid there as over the rest of the island (F44). A great city's skyline beside it (FarShapes.Beside, F46) is drawn with it, from both sides (_Cull off: its crossed walls are single quads), and faded in by _FarLeft too, unpulled. A far shape taking another's place (#1672, FarGrown) carries the old one's height and colour (TEXCOORD0) and slope (TEXCOORD1), and is drawn between the two by _StillWas, how much of the old one is left, 0 for every other. A boat's block (BoatStandIns, F48) is drawn in it from 600 m in its LODGroup, cross-faded by the LoD dither (LOD_FADE_CROSSFADE), and past its LODGroup's last line by FarShapes as a far thing.
+// The forest island seen from far off (B148, ForestBeacon): its coarse shape with the canopy on it, coloured by what it is (the dark forest, grey rock, black sand), lit by the sun and the sky, shaded by the clouds, sunk by the curve of the world and thinned by the air (Air.hlsl); past the camera's reach it is drawn nearer and smaller, so it looks the same from tens of kilometres. Across an island's hand-over (F40, FarShapes' handing-over material) it is drawn after the sea, blended, pulled toward the eye by _Pull of its distance so it lies over the island itself, its part under the sea left out, and faded by _FarLeft, its ground first, for it hides the near trees, then each tree in a short while at a moment of its own (TEXCOORD2.y, FarWoods), over a great city laid there as over the rest of the island (F44). A great city's skyline beside it (FarShapes.Beside, F46) is drawn with it, from both sides (_Cull off: its crossed walls are single quads), and faded in by _FarLeft too, unpulled. A far shape taking another's place (#1672, FarGrown) carries the old one's height and colour (TEXCOORD0) and slope (TEXCOORD1), and is drawn between the two by _StillWas, how much of the old one is left, 0 for every other. A boat's block (BoatStandIns, F48) is drawn in it from 600 m in its LODGroup, cross-faded by the LoD dither (LOD_FADE_CROSSFADE), and past its LODGroup's last line by FarShapes as a far thing.
 Shader "Boat/Far Island"
 {
     Properties
@@ -82,10 +82,16 @@ Shader "Boat/Far Island"
                 float3 normalWS : TEXCOORD0;
                 half4 color : COLOR;
                 float3 trueWS : TEXCOORD1;
-                half3 through : TEXCOORD2;
+                half4 through : TEXCOORD2;
             };
 
-            static const float GrassLets = 0.5;
+            static const float GrassLets = 0.5, GoesOver = 0.06, GroundGoneAt = 0.7;
+
+            half Left(float goesAt)
+            {
+                float ground = _Pull > 0.0 ? saturate((_FarLeft - GroundGoneAt) / (1.0 - GroundGoneAt)) : _FarLeft;
+                return goesAt > 0.0 ? saturate((_FarLeft - goesAt * (1.0 - GoesOver)) / GoesOver) : ground;
+            }
 
             half3 LetThrough(float3 trueWS, half3 color, float lets)
             {
@@ -104,8 +110,8 @@ Shader "Boat/Far Island"
                 o.positionCS = PulledClip(w);
                 o.normalWS = TransformObjectToWorldNormal(lerp(input.normalOS, input.wasNormal, _StillWas));
                 o.color = half4(lerp(input.color.rgb, input.was.yzw, _StillWas), input.color.a);
-                o.through = half3(0.0, 0.0, 0.0);
-                if (input.lets.x > 0.0) o.through = LetThrough(w, o.color.rgb, input.lets.x);
+                o.through = half4(0.0, 0.0, 0.0, Left(input.lets.y));
+                if (input.lets.x > 0.0) o.through.rgb = LetThrough(w, o.color.rgb, input.lets.x);
                 return o;
             }
 
@@ -120,7 +126,7 @@ Shader "Boat/Far Island"
                 Light light = GetMainLight();
                 float sunHere = CloudShadow(input.trueWS.xz);
                 half3 lit = light.color * ((saturate(dot(n, light.direction)) + LowSunGrazing(n, light.direction)) * sunHere) + SampleSH(n);
-                return half4(AiredToward(DulledFar(input.color.rgb * lit + input.through * sunHere, input.trueWS, 1.0 - input.color.a), input.trueWS), _FarLeft);
+                return half4(AiredToward(DulledFar(input.color.rgb * lit + input.through.rgb * sunHere, input.trueWS, 1.0 - input.color.a), input.trueWS), input.through.a);
             }
             ENDHLSL
         }

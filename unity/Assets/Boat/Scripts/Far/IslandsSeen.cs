@@ -24,8 +24,9 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
     {
         public readonly Vector3 top;
         public readonly float half, deep;
+        public readonly Vector3[] corners;
 
-        public Heap(Vector3 top, float half, float deep) => (this.top, this.half, this.deep) = (top, half, deep);
+        public Heap(Vector3 top, float half, float deep, Vector3[] corners = null) => (this.top, this.half, this.deep, this.corners) = (top, half, deep, corners);
     }
 
     public struct Palm

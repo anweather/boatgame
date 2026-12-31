@@ -123,6 +123,7 @@ public class IslandPlantShapesLeafedTests
                     var heaps = PlantedHeaps.Of(kind, shape);
                     Assert.That(heaps, Has.Length.EqualTo(PlantedCrowns.Heaps(kind)), $"{kind} {shape}: node tools/ashore-bench/README.md, far-heaps");
                     float high = crown.verts.Max(v => v.y), low = crown.verts.Min(v => v.y);
+                    for (int k = 0; k < heaps.Length; k++) Assert.That(heaps[k].corners, Has.Length.EqualTo(PlantedCrowns.Peaked(kind, k) ? 4 : 6), $"{kind} {shape}: far-heaps");
                     foreach (var h in heaps)
                     {
                         Assert.That(h.top.y, Is.InRange(low, high + 0.01f), $"{kind} {shape}");

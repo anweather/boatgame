@@ -11,10 +11,11 @@ public static class FarHeapsFound
 {
     const int Turns = 30;
 
-    static ForestShapes.Shape CrownOf(IslandPlant kind, int shape)
+    static ForestShapes.Shape CrownOf(IslandPlant kind, int shape, IslandPlantShapes.Level level, out LeafSheet sheet)
     {
-        foreach (LeafSheet sheet in Enum.GetValues(typeof(LeafSheet)))
-            if (IslandPlantShapes.Leafed(kind, shape, IslandPlantShapes.Level.Whole, sheet) is { } tree && LeafedWood.Without(sheet, tree) is { verts: { Count: > 0 } } crown) return crown;
+        foreach (LeafSheet one in Enum.GetValues(typeof(LeafSheet)))
+            if (IslandPlantShapes.Leafed(kind, shape, level, sheet = one) is { } tree && LeafedWood.Without(one, tree) is { verts: { Count: > 0 } } crown) return crown;
+        sheet = default;
         return null;
     }
 
@@ -78,17 +79,204 @@ public static class FarHeapsFound
 
     public static void Write(string file)
     {
-        var text = new StringBuilder("using System.Collections.Generic;\nusing UnityEngine;\n\n// Where the leaves of each tall tree gather, as its crown from far off holds them (PlantedCrowns): for each kind and shape its heaps of leaves in the tree's own metres, the largest first, each the middle of its top, how far out it reaches and how deep it is. Found from the plants themselves and written by the ashore bench: `ashorelaid.dll far-heaps <this file>`.\npublic static class PlantedHeaps\n{\n    public readonly struct Heap\n    {\n        public readonly Vector3 top;\n        public readonly float half, deep;\n\n        public Heap(float x, float y, float z, float half, float deep) : this(new Vector3(x, y, z), half, deep) { }\n\n        public Heap(Vector3 top, float half, float deep) => (this.top, this.half, this.deep) = (top, half, deep);\n    }\n\n    static readonly Dictionary<(IslandPlant, int), Heap[]> found = new()\n    {\n");
+        const string Opens = "found = new()\n    {\n", Shuts = "    };\n";
+        string was = File.ReadAllText(file);
+        int from = was.IndexOf(Opens, StringComparison.Ordinal) + Opens.Length;
+        var text = new StringBuilder(was.Substring(0, from));
         string N(float v) => v.ToString("0.##", CultureInfo.InvariantCulture) + "f";
         foreach (IslandPlant kind in Enum.GetValues(typeof(IslandPlant)))
             for (int shape = 0; PlantedCrowns.Leaf(kind).a > 0f && shape < Mathf.Min(3, IslandPlantShapes.ShapesOf(kind)); shape++)
             {
-                if (CrownOf(kind, shape) is not { } crown) continue;
+                if (CrownOf(kind, shape, IslandPlantShapes.Level.Whole, out _) is not { } crown) continue;
                 var heaps = Of(Leaves(crown), PlantedCrowns.Heaps(kind), !PlantedCrowns.Round(kind));
-                text.Append($"        [(IslandPlant.{kind}, {shape})] = new Heap[] {{ {string.Join(", ", heaps.Select(h => $"new({N(h.top.x)}, {N(h.top.y)}, {N(h.top.z)}, {N(h.half)}, {N(h.deep)})"))} }},\n");
+                var (corners, before, now) = Fit(kind, CrownOf(kind, shape, IslandPlantShapes.Level.Far, out var sheet) ?? crown, sheet, heaps);
+                text.Append($"        [(IslandPlant.{kind}, {shape})] = new Heap[] {{ {string.Join(", ", heaps.Select((h, k) => $"new({N(h.top.x)}, {N(h.top.y)}, {N(h.top.z)}, {N(h.half)}, {N(h.deep)}, {string.Join(", ", corners[k].Select(c => $"{N(c.x)}, {N(c.y)}, {N(c.z)}"))})"))} }},\n");
+                Console.WriteLine($"{kind} {shape}: its outline {before:0.00} off with a heap's own corners, {now:0.00} with its leaves'");
             }
-        text.Append("    };\n\n    public static Heap[] Of(IslandPlant kind, int shape) => found.TryGetValue((kind, shape), out var heaps) ? heaps : null;\n}\n");
+        text.Append(was.Substring(was.IndexOf(Shuts, from, StringComparison.Ordinal)));
         File.WriteAllText(file, text.ToString());
-        Console.WriteLine(text);
+    }
+
+    const int Looks = 12;
+    const float Cell = 0.5f, Blurs = 0.9f, Closes = 0.5f, WorstCounts = 0.2f, OpenTo = 0.22f, ShutFrom = 0.55f, NeedlesOpenTo = 0.26f, NeedlesShutFrom = 0.62f, Dense = 0.9f, FirstStep = 0.8f, LastStep = 0.08f;
+
+    sealed class Look
+    {
+        public Vector2 across, toward;
+        public float[] leaves;
+    }
+
+    sealed class Fitted
+    {
+        public int wide, tall;
+        public float left, low;
+        public Look[] looks;
+        public readonly List<(int, int, int)> faces;
+        readonly float open, shut;
+        float[] seen, soft;
+
+        public Fitted(ForestShapes.Shape crown, Color[] sheet, List<(int, int, int)> faces, (float, float) closes)
+        {
+            (open, shut) = closes;
+            this.faces = faces;
+            var leaves = Leaves(crown);
+            float reach = leaves.Max(l => new Vector2(l.at.x, l.at.z).magnitude) + 2f;
+            (left, low) = (-reach, leaves.Min(l => l.at.y) - 2f);
+            (wide, tall) = (Mathf.CeilToInt(2f * reach / Cell), Mathf.CeilToInt((leaves.Max(l => l.at.y) + 2f - low) / Cell));
+            (seen, soft) = (new float[wide * tall], new float[wide * tall]);
+            looks = Enumerable.Range(0, Looks).Select(k =>
+            {
+                float a = 2f * Mathf.PI * k / Looks;
+                var look = new Look { across = new Vector2(Mathf.Cos(a), Mathf.Sin(a)), toward = new Vector2(-Mathf.Sin(a), Mathf.Cos(a)), leaves = new float[wide * tall] };
+                var much = Leafed(look, crown, sheet);
+                Soften(much, look.leaves, Blurs);
+                return look;
+            }).ToArray();
+        }
+
+        float[] Leafed(Look look, ForestShapes.Shape crown, Color[] sheet)
+        {
+            const int Fine = 4;
+            int across = wide * Fine, up = tall * Fine, side = Mathf.RoundToInt(Mathf.Sqrt(sheet.Length));
+            var leaf = new bool[across * up];
+            for (int t = 0; t < crown.tris.Count; t += 3)
+            {
+                int a = crown.tris[t], b = crown.tris[t + 1], c = crown.tris[t + 2];
+                Vector2 A = On(crown.verts[a]), B = On(crown.verts[b]), C = On(crown.verts[c]);
+                float d = (B.x - A.x) * (C.y - A.y) - (B.y - A.y) * (C.x - A.x);
+                if (Mathf.Abs(d) < 1e-4f) continue;
+                int i0 = Mathf.Max(0, (int)Mathf.Min(A.x, Mathf.Min(B.x, C.x))), i1 = Mathf.Min(across - 1, (int)Mathf.Max(A.x, Mathf.Max(B.x, C.x))), j0 = Mathf.Max(0, (int)Mathf.Min(A.y, Mathf.Min(B.y, C.y))), j1 = Mathf.Min(up - 1, (int)Mathf.Max(A.y, Mathf.Max(B.y, C.y)));
+                for (int j = j0; j <= j1; j++)
+                    for (int i = i0; i <= i1; i++)
+                    {
+                        float x = i + 0.5f, y = j + 0.5f, u = ((B.x - x) * (C.y - y) - (B.y - y) * (C.x - x)) / d, v = ((C.x - x) * (A.y - y) - (C.y - y) * (A.x - x)) / d;
+                        if (u < 0f || v < 0f || u + v > 1f || leaf[j * across + i]) continue;
+                        var at = Spot(a) * u + Spot(b) * v + Spot(c) * (1f - u - v);
+                        leaf[j * across + i] = !crown.Cut || sheet[Mathf.Clamp((int)(at.y * side), 0, side - 1) * side + Mathf.Clamp((int)(at.x * side), 0, side - 1)].a > 0.5f;
+                    }
+            }
+            var much = new float[wide * tall];
+            for (int k = 0; k < leaf.Length; k++)
+                if (leaf[k]) much[k / across / Fine * wide + k % across / Fine] += 1f / (Fine * Fine);
+            var full = new float[much.Length];
+            Soften(much, full, Closes);
+            float thin = Mathf.Min(1f, full.Max() / Dense);
+            for (int k = 0; k < full.Length; k++) full[k] = Mathf.InverseLerp(open * thin, shut * thin, full[k]);
+            return full;
+
+            Vector2 Spot(int k) => crown.Cut ? new Vector2(crown.cut[k].x - Mathf.Floor(crown.cut[k].x), crown.cut[k].y - Mathf.Floor(crown.cut[k].y)) : Vector2.zero;
+            Vector2 On(Vector3 p) => new Vector2(p.x * look.across.x + p.z * look.across.y - left, p.y - low) * (Fine / Cell);
+        }
+
+        void Soften(float[] of, float[] into, float by)
+        {
+            int round = Mathf.CeilToInt(2f * by / Cell);
+            var aside = new float[of.Length];
+            var share = Enumerable.Range(-round, 2 * round + 1).Select(k => Mathf.Exp(-0.5f * k * k * Cell * Cell / (by * by))).ToArray();
+            float whole = share.Sum();
+            for (int j = 0; j < tall; j++)
+                for (int i = 0; i < wide; i++)
+                {
+                    float sum = 0f;
+                    for (int k = Mathf.Max(-round, -i); k <= Mathf.Min(round, wide - 1 - i); k++) sum += share[k + round] * of[j * wide + i + k];
+                    aside[j * wide + i] = sum / whole;
+                }
+            for (int j = 0; j < tall; j++)
+                for (int i = 0; i < wide; i++)
+                {
+                    float sum = 0f;
+                    for (int k = Mathf.Max(-round, -j); k <= Mathf.Min(round, tall - 1 - j); k++) sum += share[k + round] * aside[(j + k) * wide + i];
+                    into[j * wide + i] = sum / whole;
+                }
+        }
+
+        public float Off(Vector3[] corners)
+        {
+            float mean = 0f, worst = 0f;
+            foreach (var look in looks)
+            {
+                Array.Clear(seen, 0, seen.Length);
+                foreach (var (a, b, c) in faces) Paint(look, corners[a], corners[b], corners[c]);
+                Soften(seen, soft, Blurs);
+                float off = 0f, all = 0f;
+                for (int k = 0; k < soft.Length; k++)
+                {
+                    off += (soft[k] - look.leaves[k]) * (soft[k] - look.leaves[k]);
+                    all += look.leaves[k] * look.leaves[k];
+                }
+                mean += off / all / looks.Length;
+                worst = Mathf.Max(worst, off / all);
+            }
+            return Mathf.Sqrt(Mathf.Lerp(mean, worst, WorstCounts));
+        }
+
+        void Paint(Look look, Vector3 a, Vector3 b, Vector3 c)
+        {
+            Vector2 A = On(a), B = On(b), C = On(c);
+            float d = (B.x - A.x) * (C.y - A.y) - (B.y - A.y) * (C.x - A.x);
+            if (d >= -1e-4f) return;
+            int i0 = Mathf.Max(0, (int)Mathf.Min(A.x, Mathf.Min(B.x, C.x))), i1 = Mathf.Min(wide - 1, (int)Mathf.Max(A.x, Mathf.Max(B.x, C.x))), j0 = Mathf.Max(0, (int)Mathf.Min(A.y, Mathf.Min(B.y, C.y))), j1 = Mathf.Min(tall - 1, (int)Mathf.Max(A.y, Mathf.Max(B.y, C.y)));
+            for (int j = j0; j <= j1; j++)
+                for (int i = i0; i <= i1; i++)
+                {
+                    float x = i + 0.5f, y = j + 0.5f;
+                    float u = ((B.x - x) * (C.y - y) - (B.y - y) * (C.x - x)) / d, v = ((C.x - x) * (A.y - y) - (C.y - y) * (A.x - x)) / d;
+                    if (u >= 0f && v >= 0f && u + v <= 1f) seen[j * wide + i] = 1f;
+                }
+
+            Vector2 On(Vector3 p) => new((p.x * look.across.x + p.z * look.across.y - left) / Cell, (p.y - low) / Cell);
+        }
+    }
+
+    static IEnumerable<(int, int, int)> Faces(int first, bool peaked)
+    {
+        int rim = first + (peaked ? 1 : 3);
+        if (!peaked) yield return (first, first + 1, first + 2);
+        for (int k = 0; k < 3; k++)
+        {
+            int next = (k + 1) % 3;
+            yield return peaked ? (first, rim + k, rim + next) : (first + k, rim + k, first + next);
+            if (!peaked) yield return (first + next, rim + k, rim + next);
+        }
+    }
+
+    static IEnumerable<Vector3> Corners(PlantedHeaps.Heap h, bool peaked)
+    {
+        int over = peaked ? 1 : 3;
+        for (int k = 0; k < over + 3; k++)
+        {
+            bool top = k < over;
+            float a = -Mathf.PI * (top ? 2f * k : 2f * (k - over) + 1f) / 3f, wide = peaked ? top ? 0.2f : 1.45f : top ? 0.62f : 1.2f, dip = !top ? 0.85f : peaked ? 0f : 0.15f;
+            yield return h.top + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (h.half * wide) + Vector3.down * (h.deep * dip);
+        }
+    }
+
+    static (List<Vector3[]> corners, float before, float now) Fit(IslandPlant kind, ForestShapes.Shape crown, LeafSheet sheet, List<PlantedHeaps.Heap> heaps)
+    {
+        var of = new List<int>();
+        var faces = new List<(int, int, int)>();
+        for (int h = 0; h < heaps.Count; h++)
+        {
+            faces.AddRange(Faces(of.Count, PlantedCrowns.Peaked(kind, h)));
+            of.AddRange(Enumerable.Repeat(h, PlantedCrowns.Peaked(kind, h) ? 4 : 6));
+        }
+        var fitted = new Fitted(crown, IslandSprayPaint.Sheet(sheet)[0], faces, PlantedCrowns.Round(kind) ? (OpenTo, ShutFrom) : (NeedlesOpenTo, NeedlesShutFrom));
+        var corners = heaps.SelectMany((h, k) => Corners(h, PlantedCrowns.Peaked(kind, k))).ToArray();
+        float before = fitted.Off(corners), best = before;
+        for (float step = FirstStep; step > LastStep; step *= 0.6f)
+            for (int turn = 0; turn < 12; turn++)
+            {
+                float had = best;
+                for (int k = 0; k < corners.Length * 6; k++)
+                {
+                    var was = corners[k / 6];
+                    corners[k / 6][k % 6 / 2] += k % 2 == 0 ? step : -step;
+                    float off = fitted.Off(corners);
+                    if (off < best) best = off;
+                    else corners[k / 6] = was;
+                }
+                if (best > had - 1e-4f) break;
+            }
+        return (Enumerable.Range(0, heaps.Count).Select(h => corners.Where((_, k) => of[k] == h).ToArray()).ToList(), before, best);
     }
 }

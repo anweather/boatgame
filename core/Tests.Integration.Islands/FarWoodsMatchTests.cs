@@ -1,4 +1,4 @@
-// An island's far shape against the island it stands for (643): no more trees than the raised island has where the count can be known, and those where the island's are; no crown far taller than its tree; the broken rock's own heights from the start; the great stones of a ridge there from afar; a tower as broad at its head from afar as it is (657).
+// An island's far shape against the island it stands for (643): no more trees than the raised island has where the count can be known, and those where the island's are; no crown far taller than its tree; the broken rock's own heights from the start; the great stones of a ridge there from afar; a tower as broad at its head from afar as it is, and no tree see-through for long while the island takes its far shape's place (657).
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -31,6 +31,7 @@ public class FarWoodsMatchTests
         CliffsAnswered.Fill();
         CliffsHanded.SeenBy(BrokenCliffsStep.FromAfar);
         PlanFacesFilled.Fill();
+        IslandFar.Own = HomeFar.OrTheDoors;
         source = MadeIslands.Use();
         foreach (int key in new[] { Jungle, Pines, Thorn })
         {
@@ -50,6 +51,7 @@ public class FarWoodsMatchTests
     [OneTimeTearDown]
     public void AsItWas()
     {
+        IslandFar.Own = null;
         MadeIslands.Stop();
         CliffsHanded.AnsweredBy(null);
         CliffsHanded.SeenBy(null);
@@ -122,5 +124,24 @@ public class FarWoodsMatchTests
         Assert.That(rocks, Is.GreaterThan(5));
         Assert.That(outline, Is.LessThan(1.15f));
         Assert.That(farWide, Is.EqualTo(wide).Within(0.1f * wide));
+    }
+
+    [Test]
+    public void ATreeGoesWithItsTrunkAtAMomentOfItsOwnAfterTheGround()
+    {
+        var shape = IslandFar.For(new IslandSeen(all[Jungle].raised.plan), Seed);
+        int grid = shape.n * shape.n;
+        for (int k = 0; k < grid; k++) Assert.That(shape.lets[k].y, Is.EqualTo(0f));
+        var moments = new HashSet<float>();
+        for (int k = 0; k < shape.things.Length; k += 3)
+        {
+            float goes = shape.lets[shape.things[k]].y;
+            Assert.That(goes, Is.InRange(FarWoods.GoesLast, FarWoods.GoesFirst));
+            Assert.That((shape.lets[shape.things[k + 1]].y, shape.lets[shape.things[k + 2]].y), Is.EqualTo((goes, goes)));
+            moments.Add(goes);
+        }
+        Assert.That(moments.Count, Is.GreaterThan(50));
+        for (int k = 1; k < shape.crownOf.Length; k++)
+            if (shape.crownOf[k - 1] >= 0 && shape.crownOf[k] == shape.crownOf[k - 1]) Assert.That(shape.lets[grid + k].y, Is.EqualTo(shape.lets[grid + k - 1].y));
     }
 }

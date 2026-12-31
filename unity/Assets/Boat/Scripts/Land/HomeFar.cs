@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// The islands from far off as they are from near (457). Beside the colour of each point of a far shape: how much of the light behind it comes through, as FarIsland.shader lays it on, so that a slope before a low sun glows as its grass and leaves do near by and does not stand black: grass by its slope, on a made island (Made) and on the grown home (Home), and on home's shape, where every tree stands by itself (FarWoods), its crowns too, but no trunk and no roof. Where the fall itself is not drawn from the sea (HomeFall) it lies on home as white points. No point or triangle more.
+// The islands from far off as they are from near (457). Beside the colour of each point of a far shape: how much of the light behind it comes through, as FarIsland.shader lays it on, so that a slope before a low sun glows as its grass and leaves do near by and does not stand black: grass by its slope, on a made island (Made) and on the grown home (Home), and on home's shape, where every tree stands by itself (FarWoods), its crowns too, but no trunk and no roof. Where the fall itself is not drawn from the sea (HomeFall) it lies on home as white points. With it goes the moment at which each tree goes when the island itself takes its place (FarWoods). No point or triangle more.
 public static class HomeFar
 {
     public const float BareBelow = 0.42f, GrassyFrom = 0.58f, SteepFrom = 0.68f, LevelFrom = 0.86f, EarthOnSteep = 0.85f, CrownLets = 0.77f, WildCrownLets = 0.95f, SandTo = 1.7f, GrassFrom = 3.6f;
@@ -48,7 +48,7 @@ public static class HomeFar
     static void Crowns(ForestFar.Shape s, float lets)
     {
         for (int k = 0; s.crownOf != null && k < s.crownOf.Length; k++)
-            if (s.crownOf[k] >= 0) s.lets[s.n * s.n + k].x = lets;
+            s.lets[s.n * s.n + k] = new Vector2(s.crownOf[k] >= 0 ? lets : 0f, s.goesAt[k]);
     }
 
     static void Fall(IslandPlan plan, ForestFar.Shape s)
