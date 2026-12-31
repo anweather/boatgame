@@ -41,7 +41,7 @@ public sealed partial class BrokenCliffs
             if (one) holes++;
     }
 
-    void FindFeet(bool ownBrow)
+    void FindFeet(bool ownBrow, bool[] covered)
     {
         int q = n - 1;
         var near = Feet();
@@ -52,6 +52,7 @@ public sealed partial class BrokenCliffs
             for (int i = 0; i < q; i++)
             {
                 int k = j * n + i;
+                if (covered != null && covered[j * q + i]) continue;
                 hole[j * q + i] = Mathf.Min(Mathf.Min(near[k], near[k + 1]), Mathf.Min(near[k + n], near[k + n + 1])) < 1f || Heaped(k) || Heaped(k + 1) || Heaped(k + n) || Heaped(k + n + 1) || fallen.Over(i * step - half, j * step - half, step);
                 if (hole[j * q + i]) holes++;
             }

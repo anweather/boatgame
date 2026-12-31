@@ -204,6 +204,7 @@
     <GameModuleFile Include="$(Game)LandPlan/CaySwitch.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ChokedClefts.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/ChokedPockets.cs"                            Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/CityRockSwitch.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffBeds.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffBirds.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/CliffBlocks.cs"                              Module="landplan" />
@@ -2415,8 +2416,8 @@
     <GameModuleFile Include="$(Game)Air/RocOutline.cs"                                    Module="air" />
     <GameModuleFile Include="$(Game)Air/RocSquare.cs"                                     Module="air" />
     <GameModuleFile Include="$(Game)Far/FarGrown.cs"                                      Module="far" />
-    <GameModuleFile Include="$(Game)Far/FarRockFiner.cs"                                  Module="far" />
     <GameModuleFile Include="$(Game)Far/FarKeys.cs"                                       Module="far" />
+    <GameModuleFile Include="$(Game)Far/FarRockFiner.cs"                                  Module="far" />
     <GameModuleFile Include="$(Game)Far/FarSightRules.cs"                                 Module="far" />
     <GameModuleFile Include="$(Game)Far/FarSights.cs"                                     Module="far" />
     <GameModuleFile Include="$(Game)Far/FarSkyline.cs"                                    Module="far" />

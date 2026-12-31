@@ -205,7 +205,7 @@ public sealed partial class BrokenCliffs
         public int pick, wide, lift, mirror, scale, large, shift, shear, slant;
     }
 
-    public BrokenCliffs(float[] heights, int n, float step, float half, int seed, WallPiece[] pieces, List<KeptRound> keeps = null, Vector2 weatherFrom = default, LayerPage page = null, bool wet = false, RockWorked from = null, Func<Vector2, bool> leaves = null, bool shut = false, Func<Vector2, bool> closes = null, Vector4[] choked = null, RockAslant aslant = null, bool feet = false, bool fromAfar = false)
+    public BrokenCliffs(float[] heights, int n, float step, float half, int seed, WallPiece[] pieces, List<KeptRound> keeps = null, Vector2 weatherFrom = default, LayerPage page = null, bool wet = false, RockWorked from = null, Func<Vector2, bool> leaves = null, bool shut = false, Func<Vector2, bool> closes = null, Vector4[] choked = null, RockAslant aslant = null, bool feet = false, bool fromAfar = false, bool[] covered = null)
     {
         (this.n, this.step, this.half, this.seed, this.shut, this.feet) = (n, step, half, seed, from?.shut ?? shut, feet);
         (back, folds) = (0.3f + 0.5f * step, Mathf.Max(0f, step - 2f) * 0.6f);
@@ -236,10 +236,10 @@ public sealed partial class BrokenCliffs
         foreach (var s in scars.all) s.Smooth = page != null && page.smoothScars;
         hole = new bool[q * q];
         if (from?.feet != null) Take(from.feet);
-        else FindFeet(page != null && page.GrowsItsOwn);
+        else FindFeet(page != null && page.GrowsItsOwn, covered);
         if (holes == 0) HeapsKept();
         if (holes == 0) return;
-        if (this.shut) rim = new RareGrid(FootRims(), 0f);
+        if (this.shut || page is { heldEdges: true }) rim = new RareGrid(Rims(this.shut), 0f);
         if (fromAfar && EnoughFromAfar()) return;
         if (from != null)
         {

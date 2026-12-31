@@ -107,6 +107,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `research/looks/people-in-rain/` | The people when it rains (#578, `-city-clothes`): cloaks that hang and blow and are put on, people waiting under roofs, stalls covered, round boots; people in the six villages and three landings; what it costs, what is not right |
 | `research/looks/hands-one-can-see/` | What one sees of one's own hands: every gesture and carried thing before and after with its share of the picture, the hands at the sand, a swimmer in a current (453) |
 | `research/looks/no-columns/` | The islands' cliffs without columns, broken in leaning masses, a kind of rock at a time (618, `-no-columns`): beside photographs and today's, how upright every kind is in six worlds, what two strangers said, the cost |
+| `research/looks/cliff-city-rock/` | The cliff city's face in broken pale rock (662): the islands' thin beds, how it stops at the galleries, what it costs, and what is still wrong |
 | `research/looks/no-columns-second/` | The same rock made ready (636): quicker to make, nobody held in it, sandstone in thin beds with sea caves, fewer draws, and what is still wrong |
 | `design/studies/1153-before-the-storm/` | The home village's hour before a storm: who does what, the sail that calls a crew home, what is left when all is shut, and the mending after; a film |
 | `design/studies/what-gives-it-away/` | Eight things on the first two islands that gave the game away (#1700): why each looked so, the mend at its root, before and after |

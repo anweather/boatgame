@@ -1609,6 +1609,7 @@ LandPlan/CayPlan.cs
 LandPlan/CaySwitch.cs
 LandPlan/ChokedClefts.cs
 LandPlan/ChokedPockets.cs
+LandPlan/CityRockSwitch.cs
 LandPlan/CliffBeds.cs
 LandPlan/CliffBirds.cs
 LandPlan/CliffBlocks.cs

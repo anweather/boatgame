@@ -20,7 +20,9 @@ public static class CliffsAnswered
         if (plan.tall != null || heights == null && (plan.Grown != null || WornValleyCliffs.Is(plan.made))) return null;
         if (plan.Grown != null) return Asked(HomeRock, HomeRockSeed, System.Array.Find(Biomes.All, b => b.id == HomeBiome), CliffsKept.OfHome(plan, trees, palms, heights, n, step));
         if (WornValleyCliffs.Is(plan.made)) return WornValleyCliffs.For(plan, trees, palms, heights, n, step);
-        if (HomesLand.Under(plan.made) is not { } ground || SeaFace.Is(ground.shape.recipe)) return null;
+        if (HomesLand.Under(plan.made) is not { } ground) return null;
+        bool face = SeaFace.Is(ground.shape.recipe);
+        if (face && (!CityRockSwitch.On || heights == null)) return null;
         if (heights == null) return FromAfar(plan, ground.shape);
         var bare = plan.bare;
         var sites = (IslandWorld.Current.Source as MadeIslands)?.SitesOn(worldSeed, plan.made);
@@ -31,7 +33,9 @@ public static class CliffsAnswered
         var kept = CliffsKept.Of(ground, plan.made, sites, trees, palms, bare == null ? null : p => bare(p), n, step, trail);
         if (planted != null) CliffsKept.Footpath(kept, planted, plan.made);
         if (plan.spared != null) kept.AddRange(plan.spared());
-        return OfItsOwnRock(ground.shape.recipe, kept);
+        var its = OfItsOwnRock(ground.shape.recipe, kept);
+        if (face) its.page = LayerPage.PaleBeds;
+        return its;
     }
 
     static CliffsAsked FromAfar(IslandPlan plan, IslandShape shape)

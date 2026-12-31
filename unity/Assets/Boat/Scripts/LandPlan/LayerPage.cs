@@ -10,9 +10,9 @@ public sealed class LayerPage
     public float wide, standing, relief, stubs;
     public float upright, ledge, climbs, nose, noseWide, gully, gullyWide, worn, notch;
     public float softOneIn = 1f, steps, proud, cleft, cleftDeep, geo, geoDeep, runsOn, brow, round, roundFrom;
-    public bool turfToTheRim, smoothScars, hollows;
+    public bool turfToTheRim, smoothScars, hollows, heldEdges;
     public float lineEvery, lineWide, lineDark, stripes, runs, threads, birds, plants;
-    public Vector3 colour, softColour, growth;
+    public Vector3 colour, softColour, growth, floor;
     public float own;
     public LayerFlows flows;
     public RockMasses masses;
@@ -119,6 +119,17 @@ public sealed class LayerPage
         masses = new RockMasses { bedded = true, wide = 24f, deep = 19f, tall = 21f, lean = 0.3f, leanAside = -0.34f, lesser = 0.8f, split = 1f, unlike = 0.4f, slack = 1.9f, stands = 3f, standsLess = 0.55f, turned = 0.1f, tipped = 0.06f, eaten = 1.7f, caves = 11f, upright = 0.85f },
     };
 
+    public static readonly LayerPage PaleBeds = new()
+    {
+        name = "pale beds", rock = "sandstone", like = "the limestone over the Vezere, the chalk at Etretat",
+        thick = 2.9f, uneven = 0.95f, dip = 0.055f, dipEast = -0.6f, dipNorth = 0.8f, swell = 1f, turfToTheRim = true,
+        softLeast = 0f, softMost = 0f, softBack = 0f, brow = 5f,
+        breaks = LayerBreak.Masses, wide = 13f, standing = 1f, nose = 4f, noseWide = 29f, gully = 4f, gullyWide = 0.14f, notch = 1f,
+        lineWide = 1f, stripes = 0.3f, runs = 0.95f, threads = 0f, birds = 0.7f, plants = 2.2f,
+        colour = new Vector3(1f, 0.94f, 0.8f), softColour = new Vector3(0.7f, 0.63f, 0.48f), floor = new Vector3(0.56f, 0.51f, 0.37f), heldEdges = true, own = 0.9f,
+        masses = new RockMasses { bedded = true, wide = 42f, deep = 33f, tall = 27f, lean = 0.3f, leanAside = -0.34f, lesser = 0.8f, split = 1f, unlike = 0.4f, slack = 1.9f, stands = 2.2f, standsLess = 0.55f, turned = 0.06f, tipped = 0.06f, eaten = 1.7f, caves = 11f, upright = 0.2f, red = 0.82f, blue = 0.82f, crack = 0.02f },
+    };
+
     public static readonly LayerPage GraniteLumps = new()
     {
         name = "granite lumps", rock = "granite", like = "Joshua Tree, the Seychelles, Ploumanac'h",
@@ -161,7 +172,7 @@ public sealed class LayerPage
 
     public static readonly LayerPage[] All = { BasaltFlows, ChalkWithFlints, SandstoneLedges, JointedGranite, OrganPipes, GeodeCrust, UnlikeFlows };
 
-    public static readonly LayerPage[] InMasses = { BrokenLava, SandstoneBeds, GraniteLumps, DoleriteMasses, GeodeMasses, LeaningPipes };
+    public static readonly LayerPage[] InMasses = { BrokenLava, SandstoneBeds, PaleBeds, GraniteLumps, DoleriteMasses, GeodeMasses, LeaningPipes };
 
     public LayerPage WithoutColumns => this == BasaltFlows ? BrokenLava : this == SandstoneLedges ? SandstoneBeds : this == JointedGranite ? GraniteLumps : this == OrganPipes ? DoleriteMasses : this == GeodeCrust ? GeodeMasses : this;
 

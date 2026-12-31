@@ -22,7 +22,7 @@ public sealed partial class GroundOpeningsStep : RaisingStep
             mesh.SetUVs(1, g.looks[k]);
             mesh.SetUVs(2, g.overs[k]);
             mesh.RecalculateBounds();
-            island.near.Add(RaisedIsland.Part(island.root.transform, "Ground, " + p.name, mesh, island.owner.material));
+            island.near.Add(RaisedIsland.Part(island.root.transform, "Ground, " + p.name, mesh, FaceShown.Land(island)));
             yield return null;
         }
         g.looks = g.overs = null;
