@@ -1,9 +1,13 @@
-// What two thumbs or the keys push while one has hold: the left the steering oar, side to side, which follows the thumb and holds her on the way she was left pointing when it is let go (OarInHand); the right the sheet, out to ease and in to haul. `stays` is the other way that was tried, and the game's own: the thumb only pushes, and the oar stays where it is left. No button is added.
+// What two thumbs or the keys push while one has hold: the left the steering oar, side to side, which follows the thumb and holds her on the way she was left pointing when it is let go, or on the way to a place one has looked at or pointed to (OarInHand, wish.js); the right the sheet, out to ease and in to haul. `stays` is the other way that was tried, and the game's own: the thumb only pushes, and the oar stays where it is left. No button is added.
 const Steady = 0.04, Rests = 9, Whole = 52, Across = 74;
 
 export class Thumbs {
   constructor(stays = false, push = null, trail = () => 0) {
     Object.assign(this, { oar: null, sheet: null, way: null, stays: stays || !push, push, trail });
+  }
+
+  heads(yaw) {
+    if (yaw !== null && !this.oar) Object.assign(this, { way: yaw, trails: true });
   }
 
   off(spin, yaw) {

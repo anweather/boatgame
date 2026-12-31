@@ -1,6 +1,7 @@
 // Where one can sail from home besides the cay: each town's landing in the raft's world, the way its street runs from there, and what its page parts are; laid so that the wind out of home serves for all of them. And when the page asks for a town, which is once somebody is on the way there, never before (the shapes of them on the horizon alone come at home); of two such towns only the one that is sailed to is held. Only the web game goes there: the walking page has the towns in its list.
 import { dayAt } from './day.js';
 import { Frame } from './frames.js';
+import { Wish } from './wish.js';
 
 export const Caps = 'cap-landing', Mountain = 'cone-landing', Off = 34, Beside = 90;
 
@@ -40,7 +41,7 @@ const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
 export class Ways {
   constructor(voyage, towns) {
-    Object.assign(this, { voyage, towns, other: 'the-cay', things: new Map(), red: new Set() });
+    Object.assign(this, { voyage, towns, other: 'the-cay', things: new Map(), red: new Set(), wish: new Wish() });
   }
 
   get at() {
@@ -58,8 +59,51 @@ export class Ways {
     return to;
   }
 
-  step() {
+  get worldYaw() {
     const { voyage: v } = this;
+    return this.wayOut(v.page.state.yaw);
+  }
+
+  wayOut(yaw) {
+    return Math.atan2(...this.voyage.frame.wayOut(Math.sin(yaw), Math.cos(yaw)));
+  }
+
+  get here() {
+    const { voyage: v } = this, { at } = v.page.body();
+    return v.on ? this.at : v.frame.world(at[0], at[2]);
+  }
+
+  get places() {
+    const { voyage: v } = this, [x, z] = this.here, { told, home: { dockHead: home } } = v.crossing;
+    return [['the-cay', told.slice(10, 12)], ['home-village', home], ...this.towns.map((key) => [key, Ports[key].head])].map(([key, to]) => ({ key, to, far: far([x, z], to), way: Math.atan2(to[0] - x, to[1] - z) })).filter((p) => p.far > Off * 2);
+  }
+
+  wishes(dt) {
+    const { voyage: v, wish } = this, { mine } = v;
+    if (v.key === 'home-village' && !v.works) wish.looks(dt, this.worldYaw, this.places);
+    if (!v.works) wish.goes = null;
+    if (!wish.goes) return;
+    const to = this.places.find((p) => p.key === wish.goes)?.to ?? v.headOf(wish.goes), yaw = v.tied ? null : wish.heads(this.at, to, mine.oar || v.crew.oar === 0, !!v.thumbs.oar || ['KeyA', 'KeyD', 'ArrowLeft', 'ArrowRight'].some((k) => v.keys.has(k)));
+    if (yaw !== null) v.thumbs.heads(Math.atan2(...v.frame.way(Math.sin(yaw), Math.cos(yaw))));
+  }
+
+  leavesFor(key = this.wish.key) {
+    const { voyage: v, wish } = this;
+    if (!key || v.key !== 'home-village' || key === 'home-village') return;
+    if (this.towns.includes(key)) v.worker.postMessage({ chooses: this.towns.indexOf(key) });
+    wish.sets(key);
+  }
+
+  points(yaw) {
+    const { voyage: v, wish } = this, key = wish.points(this.wayOut(yaw), this.places);
+    if (!key || !v.mine.oar) return;
+    if (v.key === 'home-village' && far(this.at, v.crossing.home.dockHead) < Beside && !v.tied) this.leavesFor(key);
+    else wish.sets(key);
+  }
+
+  step(dt = 0) {
+    const { voyage: v } = this;
+    if (v.row && v.frame) this.wishes(dt);
     if (v.key !== 'the-cay') this.shows();
     if (portOf(v.key)) this.lays(v.key);
     if (!v.morning && !this.turned && v.page.state.hourTurn > 0) this.turns();

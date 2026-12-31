@@ -267,6 +267,14 @@ export class Voyage {
     if (this.morning?.quiet || (once && this.taught.has(once))) return;
     if (once) this.taught.add(once);
     this.page.hint(html, seconds);
+    this.saying = { html, on: this.on, works: this.works, until: this.clock + seconds, shown: document.getElementById('hint')?.innerHTML };
+  }
+
+  unsays() {
+    const { saying: s } = this;
+    if (!s || (s.on === this.on && s.works === this.works && this.clock < s.until)) return;
+    this.saying = null;
+    if (this.clock < s.until && document.getElementById('hint')?.innerHTML === s.shown) this.page.hint(s.html, 0);
   }
 
   answered(d) {
@@ -334,12 +342,13 @@ export class Voyage {
     this.counts();
     if (this.seeks) this.finds();
     this.waitsForThem();
+    this.unsays();
     this.drifts(this.real);
     if (this.on === 'raft' && this.clock - this.boarded < 4 && this.mates().length >= Most) this.falls(1, 0);
     this.goes_();
     this.floats();
     this.morning?.step(this.real);
-    this.ways?.step();
+    this.ways?.step(this.real);
     this.thing?.step(this.real);
     this.minds?.step(this.real);
   }
@@ -514,6 +523,7 @@ export class Voyage {
   pointsAlong(yaw, up = 0) {
     this.pointed = { n: (this.pointed?.n ?? 0) + 1, at: this.clock, yaw, up };
     this.told_ = -9;
+    this.ways?.points(yaw);
     this.morning?.calls(1);
     return true;
   }
@@ -713,7 +723,7 @@ export class Voyage {
     if ((over.x || over.y) && moving && this.lands(vx, vz)) return;
     this.leant = moving ? Deck$.Leaning(this.leant, over, dt) : 0;
     if (Deck$.FallsIn(this.leant)) return this.falls(vx, vz);
-    if (Deck$.NearTheOar(flat(this.local))) this.says(page.touch ? 'The oar is here. <b>Touch it</b> to take hold.' : 'The oar is here. <b>Click</b> to take hold.', 8, 'near');
+    if (Deck$.NearTheOar(flat(this.local)) && this.oarSeen) this.says(page.touch ? 'The oar is here. <b>Touch it</b> to take hold.' : 'The oar is here. <b>Click</b> to take hold.', 8, 'near');
   }
 
   footing(vx, vz) {
@@ -966,6 +976,7 @@ export class Voyage {
     this.castsAt = 0;
     if (this.tied) this.worker.postMessage({ castOff: true });
     this.sheeted = this.sailed = !this.morning?.mastless;
+    if (this.works && this.sheeted) this.ways?.leavesFor();
   }
 
   waitsForThem() {
@@ -1091,6 +1102,11 @@ export class Voyage {
 
   pointsAt(x, y) {
     return Math.min(...[-2.5, -2, -1.75, -1.5, -1.3].map((z) => Math.hypot(...this.onScreen([0, 0.12, z]).map((v, k) => v - [x, y][k])))) < 74;
+  }
+
+  get oarSeen() {
+    const [x, y] = this.onScreen([0, 0.12, -2]);
+    return x > 0 && x < innerWidth && y > 0 && y < innerHeight;
   }
 
   onScreen(p) {
