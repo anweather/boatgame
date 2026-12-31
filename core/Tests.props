@@ -933,6 +933,10 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/FlotsamFloatTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/HaulTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/StartHoldTests.cs" Project="land" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/OpensAtTheSaveTests.cs" Project="land" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Save/WhereOneWasTests.cs" Project="save" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Starts/ArrivingSaidTests.cs" Project="integration.starts" Why="what the dark says (menu) while the land (land) of a save (save) is made" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Starts/OpenedWhereOneWasTests.cs" Project="integration.starts" Why="where a save opens (land, save) on the first world's own islands (landplan), with every part a player has" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/HutTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/VillageLevelsTests.cs" Project="land" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Land/KitTests.cs" Project="land" />

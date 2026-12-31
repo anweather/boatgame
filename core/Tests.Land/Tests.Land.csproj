@@ -7,6 +7,8 @@
     <BoatModule Include="boatplan" />
     <BoatModule Include="land;world;landplan;far;sky;look;air" />
     <BoatModule Include="faces" />
+    <BoatModule Include="save" />
+    <BoatModule Include="chances" />
     <BoatModule Include="frame" />
     <BoatModule Include="leaves" />
     <BoatModule Include="light" />

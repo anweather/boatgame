@@ -17,6 +17,7 @@ public partial class PauseMenu
         if (start.Update != null) Debug.Log("UPDATE the launcher's line at the start: " + start.Update);
         if (System.Array.IndexOf(args, StartedNew) >= 0) keeping = true;
         continuing = !start.SaveRefused && ContinuesOnLaunch(args);
+        if (!continuing) SavedStart.Over();
         if (continuing) StartCoroutine(Continuing());
         if (start.OpensTheMenu(args))
         {
@@ -68,7 +69,7 @@ public partial class PauseMenu
 
     static bool Crew => Peers.Session != null && Peers.Net.Together && !Peers.Net.Hosting;
 
-    public const string NewGame = "-new-game", StartedNew = "-started-new";
+    public const string NewGame = OpensAtTheSave.NewGame, StartedNew = OpensAtTheSave.StartedNew;
 
     public static bool SavesHere => Castaway.Instance != null;
 
@@ -76,8 +77,11 @@ public partial class PauseMenu
 
     IEnumerator Continuing()
     {
+        bool there = SavedStart.Now != null;
+        if (there) DarkUntilThere();
+        while (there && (Sailor.Mine == null || Castaway.Instance is { Waiting: true })) yield return null;
         float waited = 0f;
-        while (waited < 60f && (waited < 1f || Sailor.Mine == null || GroundHere.Now != null && !GroundHere.Now.Standing))
+        while (!there && waited < 60f && (waited < 1f || Sailor.Mine == null || GroundHere.Now != null && !GroundHere.Now.Standing))
         {
             waited += GameClock.FrameTookSeconds;
             yield return null;
@@ -86,10 +90,12 @@ public partial class PauseMenu
         if (Crew)
         {
             Debug.Log("SAVE not continued: in a friend's game by now");
+            if (there) NotThereAfterAll();
             yield break;
         }
         Debug.Log("SAVE continued on launch");
         LoadNow();
+        if (there && !loading) NotThereAfterAll();
     }
 
     float newAsked = -10f;

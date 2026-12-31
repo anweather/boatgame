@@ -1516,9 +1516,10 @@ Land/LidLampShape.cs
 Land/LooseGrips.cs
 Land/LooseSizes.cs
 Land/Moulds.cs
-Land/OurShelf.cs
 Land/OldFireBurns.cs
 Land/OldFireShape.cs
+Land/OpensAtTheSave.cs
+Land/OurShelf.cs
 Land/Pails.cs
 Land/PalmStandLevels.cs
 Land/PartInHands.cs
@@ -1671,8 +1672,6 @@ LandPlan/FallsShape.cs
 LandPlan/FarFinds.cs
 LandPlan/FarGround.cs
 LandPlan/Finds.cs
-LandPlan/IRockAfar.cs
-LandPlan/PlantedHeaps.cs
 LandPlan/FineGround.cs
 LandPlan/FireMeets.cs
 LandPlan/FlatFaces.cs
@@ -1758,6 +1757,7 @@ LandPlan/HomeLane.cs
 LandPlan/HomePlantedSwitch.cs
 LandPlan/HomeWalk.cs
 LandPlan/ILandKept.cs
+LandPlan/IRockAfar.cs
 LandPlan/IThinnedSquares.cs
 LandPlan/IWildWood.cs
 LandPlan/InlandPlants.cs
@@ -1815,6 +1815,7 @@ LandPlan/PlantRulesTops.cs
 LandPlan/PlantRulesValley.cs
 LandPlan/PlantRulesWarm.cs
 LandPlan/PlantRulesWhite.cs
+LandPlan/PlantedHeaps.cs
 LandPlan/PooledRock.cs
 LandPlan/RareGrid.cs
 LandPlan/Rivers/BrokenCrag.cs
@@ -2056,8 +2057,8 @@ Look/IslandPlantShapesStone.cs
 Look/IslandPlantShapesStrand.cs
 Look/IslandPlantShapesThorn.cs
 Look/IslandPlantShapesWarm.cs
-Look/LandingSand.cs
 Look/KindsComing.cs
+Look/LandingSand.cs
 Look/LeafBrush.cs
 Look/LeafGrowth.cs
 Look/LeafedWood.cs
@@ -2148,6 +2149,7 @@ Measure/PadWay.cs
 Measure/PassageHelm.cs
 Measure/WalkerReach.cs
 Measure/WorkersQuiet.cs
+Menu/ArrivingSaid.cs
 Menu/HandsLearnt.cs
 Menu/HelmShown.cs
 Menu/MicShell.cs
@@ -2342,6 +2344,7 @@ Save/KeepingTime.cs
 Save/LooseSaved.cs
 Save/MemorySaveStore.cs
 Save/UpdateLine.cs
+Save/WhereOneWas.cs
 Save/WorldToSave.cs
 Sea/AirLooks.cs
 Sea/BeachLook.cs

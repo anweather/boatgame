@@ -2388,6 +2388,7 @@
     <GameModuleFile Include="$(Game)Save/StartNotice.cs"                                  Module="save" />
     <GameModuleFile Include="$(Game)Save/StepsGuarded.cs"                                 Module="save" />
     <GameModuleFile Include="$(Game)Save/UpdateLine.cs"                                   Module="save" />
+    <GameModuleFile Include="$(Game)Save/WhereOneWas.cs"                                  Module="save" />
     <GameModuleFile Include="$(Game)Save/WorldToSave.cs"                                  Module="save" />
     <GameModuleFile Include="$(Game)Air/Air.cs"                                           Module="air" />
     <GameModuleFile Include="$(Game)Air/Atmosphere.cs"                                    Module="air" />
@@ -2759,6 +2760,7 @@
     <GameModuleFile Include="$(Game)Land/Moulds.cs"                                       Module="land" />
     <GameModuleFile Include="$(Game)Land/OldFireBurns.cs"                                 Module="land" />
     <GameModuleFile Include="$(Game)Land/OldFireShape.cs"                                 Module="land" />
+    <GameModuleFile Include="$(Game)Land/OpensAtTheSave.cs"                               Module="land" />
     <GameModuleFile Include="$(Game)Land/OurShelf.cs"                                     Module="land" />
     <GameModuleFile Include="$(Game)Land/Pails.cs"                                        Module="land" />
     <GameModuleFile Include="$(Game)Land/PalmStandLevels.cs"                              Module="land" />
@@ -3544,6 +3546,7 @@
     <GameModuleFile Include="$(Game)Net/TalkPacked.cs"                                    Module="net" />
     <GameModuleFile Include="$(Game)Net/TextPacked.cs"                                    Module="net" />
     <GameModuleFile Include="$(Game)Net/ToldOnce.cs"                                      Module="net" />
+    <GameModuleFile Include="$(Game)Menu/ArrivingSaid.cs"                                 Module="menu" />
     <GameModuleFile Include="$(Game)Menu/HandsLearnt.cs"                                  Module="menu" />
     <GameModuleFile Include="$(Game)Menu/HelmShown.cs"                                    Module="menu" />
     <GameModuleFile Include="$(Game)Menu/HelmWords.cs"                                    Module="menu" />
