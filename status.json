@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T15:16:44-07:00",
+ "at": "2026-12-31T15:19:04-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -76,9 +76,15 @@
   "open": 59,
   "all": 294
  },
- "workers": 13,
+ "workers": 14,
  "ask": null,
  "log": [
+  {
+   "title": "Rockfalls under the cliffs",
+   "line": "For build seven",
+   "at": "2026-12-31T14:57:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/look/heap-at-the-foot/docs/research/looks/the-heap-at-the-foot"
+  },
   {
    "title": "Rocks with worn edges",
    "line": "For build seven",
@@ -144,12 +150,6 @@
    "line": "For build six",
    "at": "2026-12-31T12:48:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/perf/town-draws/docs/research/speed/town-draws"
-  },
-  {
-   "title": "Web: one world for all",
-   "line": "Next web version",
-   "at": "2026-12-31T12:47:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-one-world"
   }
  ]
 }
