@@ -68,8 +68,16 @@ test('what is said of a world: who is there now, who else, when, and its end whe
   assert.equal(say({ crew: ['Ann', 'Bo', 'Cy', 'Di'].map((name) => ({ name })), more: 2 }).who, 'With Ann, Bo, Cy and 3 more');
   assert.match(say({ played: Now - 80 * Day, days: 10 }).when, /Gone in 10 days if nobody plays$/);
   assert.match(say({ days: 1 }).when, /1 day if/);
+  assert.equal(say({ mine: { place: 'home-village', on: 1, with: 'rar' } }).mine, 'You were on the raft with Rar');
   assert.equal(say({}, { gone: true }).who, 'It is no longer there.');
   for (const [ago, is] of [[60e3, 'just now'], [5 * 3600e3, 'earlier today'], [Day, 'yesterday'], [6 * Day, '6 days ago'], [21 * Day, '3 weeks ago'], [75 * Day, '3 months ago']]) assert.equal(list.whenOf(Now - ago, Now), is);
+});
+
+test('friends who are not here now are named, and nobody twice', () => {
+  const w = { told: told({ crew: ['Ann', 'Bo', 'Bo', '', 'Cy'].map((name) => ({ name })) }) };
+  assert.equal(list.awayOf(w, ['Cy']), 'Ann and Bo are not here now.');
+  assert.equal(list.awayOf(w, ['Ann', 'Bo', 'Cy']), '');
+  assert.equal(list.awayOf(null), '');
 });
 
 test('the word for another phone is read however it is typed, and nothing else is one', () => {

@@ -2,7 +2,7 @@
 import { packed, unpacked } from './folk.js';
 import { portOf } from './ports.js';
 
-const Each = 4000, Settles = 3000, Within = 250, Lies = 60, Pipe = 1, Past = 7, wait = (ms) => new Promise((r) => setTimeout(r, ms)), whole = (v) => Math.round(v), Keys = ['the-cay', 'home-village', 'cap-landing', 'cone-landing', 'salt-quarter'];
+const Each = 4000, Settles = 3000, Within = 250, Lies = 60, Pipe = 1, Past = 7, wait = (ms) => new Promise((r) => setTimeout(r, ms)), whole = (v) => Math.round(v), Keys = ['the-cay', 'home-village', 'cap-landing', 'cone-landing', 'salt-quarter'], Inland = ['near-village', 'home-hill'];
 const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), atOf = (raft) => [raft.her[1] / 1000, raft.her[3] / 1000];
 
 async function until(f, ms = 4000) {
@@ -10,7 +10,7 @@ async function until(f, ms = 4000) {
   return false;
 }
 
-export const isPlace = (key) => Keys.includes(key);
+export const isPlace = (key) => Keys.includes(key) || Inland.includes(key);
 
 export function wayBack(world) {
   const mine = world?.mine;
@@ -26,12 +26,12 @@ export const isWhole = (world) => !world?.morning || world.morning[1] === 1;
 
 export class Comeback {
   constructor(line) {
-    Object.assign(this, { line, world: null, ready: false, said: '', at: -1e9, past: false, gone: 0 });
+    Object.assign(this, { line, world: null, ready: false, said: '', at: -1e9, past: false, gone: 0, raft: 0 });
   }
 
   begins(world = null) {
     this.world = world;
-    Object.assign(this, { past: world?.morning?.[4] === 1, gone: world?.gone ?? 0 });
+    Object.assign(this, { past: world?.morning?.[4] === 1, gone: world?.gone ?? 0, raft: world?.mine?.raft ?? 0 });
     setTimeout(() => (this.ready = true), Settles);
   }
 
@@ -45,6 +45,7 @@ export class Comeback {
 
   async lays(back, world, friends) {
     const { voyage: v } = this, { state, body } = window.walk;
+    if (Inland.includes(back.key)) return Object.assign(state, { wakes: null, rises: null, low: 1.6, ...(world.hour && !friends ? { t: world.hour[0] / 1000, want: world.hour[0] / 1000, hourTurn: world.hour[1] } : {}) }), 'ashore';
     await until(() => v.pose && v.row);
     v.keptRafts = world.rafts.map((r) => r.id);
     state.waves = 0;
@@ -112,22 +113,26 @@ export class Comeback {
   }
 
   own() {
-    const { voyage: v } = this, { state, body, key } = window.walk, aboard = v.on === 'raft' || (v.on === 'sea' && v.touched), thing = v.on ? null : v.thing, row = v.row, held = v.drift.of(v.me);
+    const { voyage: v } = this, { state, body, key } = window.walk;
+    if (Inland.includes(key)) return state.wakes || !body.stands || body.swims ? null : { place: key, on: 0, spot: [...body.at, state.yaw].map((n) => Math.round(n * 100) / 100), raft: this.raft, who: state.who };
+    const aboard = v.on === 'raft' || (v.on === 'sea' && v.touched), thing = v.on ? null : v.thing, row = v.row, held = v.drift.of(v.me);
     if (!row || v.on === 'sea' && !v.touched || state.wakes || (!v.on && (!body.stands || body.swims))) return null;
-    const glass = v.ways?.home?.has, birds = {};
+    const along = v.minds?.hands.find((h) => h.comes)?.person.id, glass = v.ways?.home?.has, birds = {};
     for (const k of Keys) {
       try {
         const n = Number(localStorage.getItem(`birds ${k}`)) & 31;
         if (n) birds[k] = n;
       } catch {}
     }
+    this.raft = v.touched ? v.raft : 0;
     return {
       place: key, on: aboard ? 1 : 0, spot: (aboard ? [row[0], row[1], row[2], 0] : [...body.at, state.yaw]).map((n) => Math.round(n * 100) / 100), raft: v.touched ? v.raft : 0, who: state.who, ...(aboard ? { local: v.on === 'raft' ? [v.local[0], v.local[2]].map((n) => Math.round(n * 100) / 100) : [0, -0.6] } : {}),
-      ...(held?.is === 2 ? { holds: held.k } : {}), ...(thing?.sets && thing.has > 0 && !(key === 'cone-landing' && thing.has === Pipe) ? { has: [key, thing.has, thing.made ?? -1] } : {}), ...(glass ? { glass } : {}), ...(v.ways?.knees ? { knees: 1 } : {}), birds,
+      ...(held?.is === 2 ? { holds: held.k } : {}), ...(thing?.sets && thing.has > 0 && !(key === 'cone-landing' && thing.has === Pipe) ? { has: [key, thing.has, thing.made ?? -1] } : {}), ...(glass ? { glass } : {}), ...(v.ways?.knees ? { knees: 1 } : {}), ...(along ? { with: along } : {}), birds,
     };
   }
 
   common() {
+    if (!this.voyage) return null;
     const { voyage: v } = this, { state } = window.walk, { morning: m, ways, minds } = v, squall = v.trip, captain = v.touched && v.crew.captain === v.me && v.word;
     this.past ||= !!m?.lost || (squall?.[0] > 0 && squall[1] > Past) || !!m?.after || !!m?.done;
     const out = captain ? { raft: { id: v.raft, her: Array.from(v.word), glass: ways?.cargo.get(v.raft)?.all ?? [], ...(ways?.red.has(v.raft) ? { red: 1 } : {}), ...(ways?.white.has(v.raft) ? { white: 1 } : {}) } } : {};
@@ -142,7 +147,7 @@ export class Comeback {
 
   tells(name, now = false) {
     const { line } = this;
-    if (!this.ready || !line?.keepsWorlds || !this.voyage?.here || !window.walk.body || (!now && performance.now() - this.at < Each)) return;
+    if (!this.ready || !line?.keepsWorlds || !(this.voyage?.here || Inland.includes(window.walk.key)) || !window.walk.body || !window.walk.state.walking || (!now && performance.now() - this.at < Each)) return;
     let part;
     try {
       part = { name, own: this.own(), all: this.common() };

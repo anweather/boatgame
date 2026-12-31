@@ -367,7 +367,10 @@ async function carriesOn(saved) {
 function enters() {
   shown('bar', true);
   $('first').classList.add('gone');
-  setTimeout(() => ($('first').hidden = true), 800);
+  setTimeout(() => {
+    $('first').hidden = $('picked').hidden = true;
+    shown('first-name', false);
+  }, 800);
   says();
   setInterval(says, 300);
   setInterval(tellsWorld, 1000);
@@ -454,7 +457,7 @@ function counts() {
 
 function listed() {
   const { walk } = window, own = { peer: one.me, name: `${named()} (you)`, who: walk.state.who, at: whereOf(walk.key, walk.voyage?.on) }, list = $('party-list'), marks = one.marks, line = window.partyLine, makes = !!one.room && !!line?.makes, shut = !!one.room && !!line?.shut;
-  const drawn = JSON.stringify([own, one.members.map(({ peer, name, who, at }) => [peer, name, who, at]), walk.key, walk.voyage?.on, !!one.room, makes, shut, one.asksOut]);
+  const away = one.room ? worlds.awayOf(worlds.isKept(one.code), [named(), ...one.members.map((m) => m.name)], isFoul) : '', drawn = JSON.stringify([own, one.members.map(({ peer, name, who, at }) => [peer, name, who, at]), walk.key, walk.voyage?.on, !!one.room, makes, shut, one.asksOut, away]);
   if (drawn === one.drawn) return;
   one.drawn = drawn;
   const world = one.room && worlds.isKept(one.code);
@@ -474,7 +477,7 @@ function listed() {
     if (m !== own && makes) li.append(Object.assign(document.createElement('button'), { textContent: one.asksOut === m.peer ? 'Yes, put out' : 'Put out', onclick: () => putsOut(m) }));
     return li;
   }));
-  $('party-line').textContent = !root.dataset.room || !one.room ? 'You are alone: friends cannot be reached just now.' : one.members.some((m) => m.peer === one.asksOut) ? `Put ${one.members.find((m) => m.peer === one.asksOut).name} out? They cannot come back by this link, and it is shut for others too.` : shut ? 'The link is shut: nobody new can come by it.' : one.members.length ? '' : 'Nobody else is here yet.';
+  $('party-line').textContent = !root.dataset.room || !one.room ? 'You are alone: friends cannot be reached just now.' : one.members.some((m) => m.peer === one.asksOut) ? `Put ${one.members.find((m) => m.peer === one.asksOut).name} out? They cannot come back by this link, and it is shut for others too.` : shut ? 'The link is shut: nobody new can come by it.' : away || (one.members.length ? '' : 'Nobody else is here yet.');
   const row = $('places-row'), at = walk.key, to = at === 'the-cay' || walk.voyage?.on ? [] : ['home-village', 'near-village'].filter((k) => k !== at);
   row.replaceChildren(...to.map((k) => Object.assign(document.createElement('button'), { textContent: k === 'near-village' ? 'Sail on, a day and a night' : 'Back to the Home Village', onclick: () => travels(k) })));
 }
@@ -684,7 +687,7 @@ function toldOf(w) {
   put('span', here, 'now');
   put('span', who);
   put('span', when);
-  if (one.picked === w) put('span', mine);
+  put('span', mine);
   return told;
 }
 
@@ -699,7 +702,7 @@ function moreOf(w) {
 
 function doesOf(w) {
   const does = Object.assign(document.createElement('div'), { className: 'does' }), put = (text, onclick) => does.append(Object.assign(document.createElement('button'), { type: 'button', textContent: text, onclick })), others = (w.told?.crew.length ?? 0) + (w.told?.more ?? 0) > 0;
-  if (one.sure === w.code) does.append(Object.assign(document.createElement('p'), { textContent: w.gone ? 'It is gone already.' : others ? 'You will not find it here again. Your friends still have it.' : 'Nobody else has it: it will be gone for good.' }));
+  if (one.sure === w.code) does.append(Object.assign(document.createElement('p'), { textContent: w.gone ? 'It is gone already.' : others ? 'You will not find it here again. Your friends still have it, and their link would bring you back.' : 'Nobody else has it: it will be gone for good.' }));
   if (one.sure !== w.code && !w.gone) {
     put('Bring it to another phone', () => lendsWord(w));
     put('Call it something else', () => {
@@ -710,7 +713,7 @@ function doesOf(w) {
       $('called-name').select();
     });
   }
-  put(one.sure === w.code ? 'Yes, take it off' : 'Take it off this list', async () => {
+  put(one.sure === w.code ? (others || w.gone ? 'Yes, take it off' : 'Yes, throw it away') : others || w.gone ? 'Take it off this list' : 'Throw this world away', async () => {
     if (one.sure !== w.code) return (one.sure = w.code), drawsWorlds();
     if (w.gone) worlds.forgets(w.code);
     else if (!(await worlds.takesOff(base, w))) return void ($('first-line').textContent = 'That did not work. Try again in a minute.');
@@ -809,6 +812,7 @@ $('people').addEventListener('click', () => {
   if (document.pointerLockElement) document.exitPointerLock();
   one.asksOut = '';
   listed();
+  if (one.keeps) worlds.asks(base).then(() => one.inside && listed());
   shown('panel', false);
   shown('ask', false);
   shown('party', !$('party').classList.contains('on'));

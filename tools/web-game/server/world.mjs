@@ -42,7 +42,7 @@ export function ownOf(v) {
   const birds = isPlain(v.birds) ? Object.fromEntries(Object.entries(v.birds).filter(([k, n]) => place(k) && whole(n, 31, 1)).slice(0, 8)) : {};
   return {
     place: v.place, on: v.on === 1 ? 1 : 0, spot, raft: whole(v.raft, 1e6, 0) ? v.raft : 0, ...(whole(v.who, Figures - 1, 0) ? { who: v.who } : {}), ...(local ? { local } : {}), ...(whole(v.holds, 5, 0) ? { holds: v.holds } : {}),
-    ...(Array.isArray(v.has) && v.has.length === 3 && place(v.has[0]) && whole(v.has[1], 9, 1) && whole(v.has[2], Figures - 1, -1) ? { has: [...v.has] } : {}), ...(pair(v.glass) ? { glass: v.glass } : {}), ...(v.knees === 1 ? { knees: 1 } : {}), ...(Object.keys(birds).length ? { birds } : {}),
+    ...(Array.isArray(v.has) && v.has.length === 3 && place(v.has[0]) && whole(v.has[1], 9, 1) && whole(v.has[2], Figures - 1, -1) ? { has: [...v.has] } : {}), ...(pair(v.glass) ? { glass: v.glass } : {}), ...(v.knees === 1 ? { knees: 1 } : {}), ...(typeof v.with === 'string' && /^[a-z]{1,15}$/.test(v.with) ? { with: v.with } : {}), ...(Object.keys(birds).length ? { birds } : {}),
   };
 }
 
@@ -104,5 +104,5 @@ export function told(world, own, { now, days, there = new Map() }) {
   const me = world.crew.find((c) => c.id === own);
   if (!me) return null;
   const others = world.crew.filter((c) => c !== me && (c.name || there.has(c.id))).sort((a, b) => there.has(b.id) - there.has(a.id) || b.seen - a.seen).slice(0, 8);
-  return { sea: world.sea, name: world.name, played: world.played, seen: me.seen, days: daysLeft(world.played, now, days), hour: world.hour?.[0] ?? null, gone: world.gone, whole: !world.morning || world.morning[1] === 1, mine: me.mine && { place: me.mine.place, on: me.mine.on }, crew: others.map((c) => ({ name: c.name, who: c.who, ...(there.has(c.id) ? { here: there.get(c.id) } : {}) })), more: Math.max(0, world.crew.length - 1 - others.length) };
+  return { sea: world.sea, name: world.name, played: world.played, seen: me.seen, days: daysLeft(world.played, now, days), hour: world.hour?.[0] ?? null, gone: world.gone, whole: !world.morning || world.morning[1] === 1, mine: me.mine && { place: me.mine.place, on: me.mine.on, ...(me.mine.with ? { with: me.mine.with } : {}) }, crew: others.map((c) => ({ name: c.name, who: c.who, ...(there.has(c.id) ? { here: there.get(c.id) } : {}) })), more: Math.max(0, world.crew.length - 1 - others.length) };
 }

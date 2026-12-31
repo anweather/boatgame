@@ -86,6 +86,14 @@ async function ashore() {
   holds('one is the same figure', now.who === was.who);
   holds('and has all the signs of a morning that is past', now.done && now.whole);
   await shot(back, join(folder, 'ashore-back.png'));
+  await back.click('#people');
+  await back.click('#places-row button:has-text("Sail on")');
+  await until(back, () => window.walk.key === 'near-village' && window.walk.state.walking, null, 40000);
+  await wait(6500);
+  const at = await back.evaluate(() => window.walk.body.at);
+  await back.close();
+  const third = await nextDay(back, { size: [640, 400] });
+  holds('from the near village too one comes back to where one stood', await goes(third) && (await wait(800), true) && await third.evaluate(([x, , z]) => window.walk.key === 'near-village' && Math.hypot(window.walk.body.at[0] - x, window.walk.body.at[2] - z) < 0.7, at), JSON.stringify(at));
 }
 
 async function sea() {
@@ -231,7 +239,7 @@ async function list() {
   await leaves(three);
   const four = await nextDay(three, { phone: true, scale: 2 });
   await four.click('#picked .more');
-  await four.click('#picked .does button:has-text("Take it off")');
+  await four.click('#picked .does button:has-text("Throw this")');
   await shot(four, join(folder, 'take-off.png'));
   await four.click('#picked .does button:has-text("Yes")');
   await until(four, () => document.querySelectorAll('#worlds > li').length === 0 && !document.getElementById('picked').hidden, null, 15000);
