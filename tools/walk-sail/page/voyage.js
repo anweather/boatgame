@@ -920,7 +920,7 @@ export class Voyage {
   }
 
   leaves(from) {
-    this.stops();
+    this.letsGo();
     if (this.key === 'home-village') this.arrived = true;
     Object.assign(this, { on: null, climb: null, goesTo: null, sea: null, yawWas: null, told_: -9, lean: 0 });
     this.page.lands(from);
@@ -937,7 +937,7 @@ export class Voyage {
 
   falls(vx, vz) {
     const at = this.pose.out(this.local), l = Math.hypot(vx, vz) || 1, to = [at[0] + (vx / l) * 0.9, at[2] + (vz / l) * 0.9];
-    this.stops();
+    this.letsGo();
     Object.assign(this, { on: 'sea', goesTo: null, sea: this.frame.world(...to), goes: [this.row[7], this.row[9]], climb: { from: at, u: 0 }, leant: 0, held: 0, told_: -9 });
     this.says(this.mates().length ? 'In the water! Swim to her side: <b>a friend can pull you out</b>' : 'In the water! Swim to her side and hold on to climb out', 6);
   }

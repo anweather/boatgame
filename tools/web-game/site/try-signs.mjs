@@ -202,6 +202,12 @@ async function screens() {
     await until(ann, () => [...window.walk.voyage.looks.all.values()].some((m) => !m.own), null, 4000);
     await checked(`${own}: and a friend points aside`, safe);
     await shots(`${file}-points`, ann);
+    const words = await ann.evaluate(() => [0, innerWidth].map((x) => {
+      const { ring } = window.walk.voyage.morning;
+      ring.on([Math.max(46, Math.min(innerWidth - 46, x)), innerHeight / 2], 'storms');
+      return (({ left, right }) => [left, right])(ring.ring.querySelector('span').getBoundingClientRect());
+    }));
+    holds(`${own}: a sign's own words are whole at either edge`, words.every(([a, z]) => a >= 0 && z <= width), JSON.stringify(words));
     await gone(ann);
     await lets(ann);
     await ann.evaluate(() => Object.assign(window.walk.state, { pitch: -0.2, yaw: window.walk.voyage.pose.yaw + Math.PI }));

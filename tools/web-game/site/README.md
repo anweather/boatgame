@@ -16,6 +16,8 @@ node tools/web-game/site/try-caps.mjs <folder>    # from home to the town in the
 node tools/web-game/site/try-minds.mjs <folder>   # the people with minds, by rules and by a mind behind a folder (--part talks|mast|crosses|beached|mountain|lamp|word|widow|sea|comes|gift|two|again|mind, and evening, ten minutes, by its name alone)
 node tools/web-game/site/try-mountain.mjs <folder> # to the Smoking Mountain: the way, the furnace by two and by one, the stone, the red lamp, who comes later, the glass hung at home (--part sails|fire|small|later|home)
 node tools/web-game/site/try-salt.mjs <folder>   # to the White Salt City: the barges, the saw by two and by one, the bough, the fire, Rar (--part sails|saw|small|later|rar)
+node tools/web-game/site/try-signs.mjs <folder>  # pointing, how many things stand on the screen, seven screens with a notch and the left hand, words on white and pink (--part points|counts|screens|words)
+node tools/web-game/site/signs.mjs <folder>      # every sign alone, as sheets to ask strangers by (--only points,rests), or all in one picture (--all)
 node tools/web-game/site/pulls.mjs <folder>       # ten friends in the water, each got out by one press, line 150 ms late (a minute)
 node tools/web-game/site/taps.mjs stands          # ten taps as thumbs really tap, for a friend in the water (rows: the helper rows her)
 node tools/web-game/site/strangers.mjs <folder>   # two phones played by a file of deeds, the clock standing still while either thinks: for a trial by somebody who knows nothing (--oar stays: with the oar that stays where it is left)
@@ -37,6 +39,7 @@ node tools/web-game/site/beach.mjs                # the picture behind the first
 | `plainfolk.mjs` | the plain figure that stands for a friend until the people are here |
 | `page/party.js` | codes, names, who is where, beside whom one wakes |
 | `page/minds.js`, `keeping.js`, `hand.js`, `soul.js`, `walker.js`, `beside.js` | the people with minds: what happens and whom it concerns; which page moves them when several play; Rar and Kas as pairs of hands more; the villagers; their legs; the mark and the three things by the thumb (`?minds=0` leaves them all out) |
+| `page/desk.js` | never more than three things on the screen besides the thumbs': which stay and which wait. Where they may stand, and which hand walks: `screen.js` in the walk; the mark of who points: `looks.js` in the crossing |
 | `page/told.js` | `told()`: what somebody would do next, sent to the server if it hears, else kept on their own device |
 | `page/went.js` | how far a visit came, and the seconds under 30 frames, for the server's sums |
 | `page/without.js` | stands in for the parts only other places need |

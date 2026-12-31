@@ -3,7 +3,7 @@ import { Marks as Signs, Ring } from './ring.js';
 import { Who } from './friends.js';
 import { edges, kept, walkingSide } from './screen.js';
 
-export const Holds = 0.45, Lingers = 0.75, Begins = 0.14, Slips = 11, Lasts = 11, Looked = 0.7, After = 2.6, Within = 0.2, Far = 900, Sky = 300, Wall = 60, Low = 0.62;
+export const Holds = 0.45, Lingers = 0.75, Begins = 0.14, Slips = 11, Lasts = 11, Looked = 0.7, After = 4, Answered = 6, Within = 0.2, Far = 900, Sky = 300, Wall = 60, Low = 0.62;
 const around = (a) => Math.atan2(Math.sin(a), Math.cos(a)), svg = `<svg viewBox="-15 -15 30 39">${Signs.points}</svg><em><svg viewBox="-12 -12 24 24"><path d="M-6 0L-2 5L6 -5"/></svg></em>`;
 
 export const holdsFor = (x, y, wide, high, walks) => (y > high * Low || y > high - 130 ? (walks ? null : Lingers) : Holds);
@@ -77,7 +77,7 @@ export class Looks {
     if (!m) return false;
     m.turns = 1;
     if (!m.seen) this.isSeen(m);
-    m.till = this.clock + After;
+    Object.assign(m, { till: this.clock + Answered, holds: true });
     return true;
   }
 
@@ -121,6 +121,7 @@ export class Looks {
         continue;
       }
       const [x, z] = v.frame.here(m.world[0], m.world[1]), at = [x, m.world[2], z], { eye, f } = basis, to = at.map((a, k) => a - eye[k]), l = Math.hypot(...to) || 1, ahead = to.reduce((s, a, k) => s + (a / l) * f[k], 0);
+      if (m.holds) v.lookedAt = this.clock;
       if (m.turns > 0) this.turnsTo(m, at);
       m.looked = ahead > 0.96 ? m.looked + v.real : 0;
       if (!m.own && !m.seen && m.looked > Looked) this.isSeen(m);

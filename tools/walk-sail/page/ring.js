@@ -71,6 +71,8 @@ export class Ring {
     e.classList.toggle('on', on);
     e.at = on ? at : null;
     if (on && (e === this.ring || e === this.offer)) for (const [k, is] of [['to-left', at[0] <= edges().left + Rim], ['to-right', at[0] >= innerWidth - edges().right - Rim]]) e.classList.toggle(k, is);
+    const words = on && e.querySelector(':scope > span'), half = words ? words.offsetWidth / 2 + 8 : 0;
+    if (words) words.style.translate = `${Math.max(edges().left + half - at[0], Math.min(0, innerWidth - edges().right - half - at[0])).toFixed(0)}px 0`;
     if (on) e.style.transform = `translate(${at[0].toFixed(1)}px, ${at[1].toFixed(1)}px)`;
   }
 
