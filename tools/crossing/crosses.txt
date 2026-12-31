@@ -1694,6 +1694,7 @@ LandPlan/FineGroundOutline.cs
 LandPlan/FireMeets.cs
 LandPlan/FlatFaces.cs
 LandPlan/FlowPast.cs
+LandPlan/FootMap.cs
 LandPlan/ForestCliffs.cs
 LandPlan/ForestHeaps.cs
 LandPlan/ForestLaying.cs
@@ -1883,6 +1884,7 @@ LandPlan/RockBody.cs
 LandPlan/RockBreaking.cs
 LandPlan/RockClearance.cs
 LandPlan/RockColumns.cs
+LandPlan/RockCrag.cs
 LandPlan/RockFalls.cs
 LandPlan/RockForm.cs
 LandPlan/RockGround.cs
@@ -1916,6 +1918,7 @@ LandPlan/SortedLevels.cs
 LandPlan/SpireStood.cs
 LandPlan/SquaresBoxed.cs
 LandPlan/StandingIsle.cs
+LandPlan/StoneFeet.cs
 LandPlan/StoneLayers.cs
 LandPlan/StoneRest.cs
 LandPlan/SunMeets.cs

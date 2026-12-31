@@ -5,7 +5,7 @@
 #ifndef BOAT_ROCK_CLOSE
 #define BOAT_ROCK_CLOSE
 
-static const float RockEdgeReach = 0.5;
+static const float RockEdgeReach = 0.5, RockDull = 0.22;
 
 struct LooseRock
 {
@@ -85,7 +85,8 @@ half3 RockCrusted(half3 rock, float3 p, float2 crust, RockGrit g, float pixel)
     younger *= shown;
     float at = l.x * 0.62 + g.middle.x * 0.38 + (g.broad.x - 0.5) * 0.3 + torn + (g.specks - 0.5) * 0.16, from = lerp(0.8, 0.49, sqrt(rain));
     float old_ = smoothstep(from, from + soft, at), hollow = smoothstep(from + 0.13, from + 0.3, at + 0.3 * (g.small.x - 0.5));
-    half3 c = lerp(rock, oldest, old_ * (0.84 - 0.6 * hollow) * lerp(0.78, 1.0, crumbs));
+    float thick = saturate(1.5 - pixel / 0.003), rim = saturate(1.0 - abs(at - from - 0.6 * soft) / (0.035 + soft));
+    half3 c = lerp(rock * (1.0 - 0.45 * thick * rim * (1.0 - old_)), oldest * (1.0 + 0.3 * thick * rim), old_ * (0.84 - 0.6 * hollow) * lerp(0.78, 1.0, crumbs));
     float mid = (1.0 - l.x) * 0.5 + g.broad.x * 0.2 + (1.0 - g.middle.x) * 0.3 + torn * 1.2, midFrom = lerp(0.82, 0.58, sqrt(rain));
     c = lerp(c, younger, 0.7 * smoothstep(midFrom, midFrom + soft, mid + (g.specks - 0.5) * 0.18));
     float young = g.middle.x * 0.45 + g.broad.x * 0.35 + (g.small.x - 0.5) * 0.6 + (g.fine.x - 0.5) * 0.3 + 0.1, youngFrom = 1.02 - 0.42 * crust.y - 0.08 * rain;
@@ -113,9 +114,10 @@ LooseRock RockClose(half3 rock, float3 p, float3 n, float3 faceN, float4 crust, 
     float3 lean = g.broad.yzw * 0.1 + g.middle.yzw * 0.17 + g.small.yzw * 0.24 + g.fine.yzw * 0.22;
 
     rock *= lerp(half3(0.84, 0.85, 0.88), half3(1.2, 1.14, 1.05), frac(own * 7.7));
-    half3 c = rock * (0.84 + 0.4 * g.broad.x + 0.34 * g.middle.x) * (0.78 + 0.44 * g.small.x) * (0.7 + 0.6 * g.fine.x) * (0.76 + 0.48 * g.specks);
+    float patchy = smoothstep(0.32, 0.68, g.broad.x * 0.45 + g.middle.x * 0.55);
+    half3 c = rock * (0.84 + 0.4 * g.broad.x + 0.34 * g.middle.x) * (0.78 + 0.44 * g.small.x) * (0.7 + 0.6 * g.fine.x) * (1.0 + (g.specks - 0.5) * lerp(0.2, 0.85, patchy));
     float holed = smoothstep(0.38, 0.68, g.middle.x * 0.6 + g.broad.x * 0.4);
-    c *= 1.0 - (0.12 + 0.5 * holed) * smoothstep(0.27, 0.13, g.fine.x) + (0.8 - 0.5 * holed) * smoothstep(0.76, 0.86, g.specks);
+    c *= 1.0 - (0.12 + 0.5 * holed) * smoothstep(0.27, 0.13, g.fine.x) + (0.75 - 0.5 * holed) * patchy * patchy * smoothstep(0.76, 0.86, g.specks);
     c = lerp(c, c * half3(1.2, 0.98, 0.74), 0.75 * smoothstep(0.5, 0.78, g.broad.x * 0.6 + g.middle.x * 0.25 + g.small.x * 0.15));
     c = lerp(c, dot(c, half3(0.3, 0.59, 0.11)) * half3(1.3, 1.28, 1.24), 0.55 * knocked * (0.4 + 0.6 * g.small.x));
     float beside = 0.0, crack = 0.0;
@@ -154,8 +156,8 @@ LooseRock RockClose(half3 rock, float3 p, float3 n, float3 faceN, float4 crust, 
     {
         c *= lerp(0.45, 1.0, smoothstep(-0.02, 0.4, above + (g.middle.x - 0.5) * 0.12));
         float inland = smoothstep(1.7, 2.6, seaAbove);
-        banked = smoothstep(0.03, -0.03 - pixel, above - lerp(0.12, 0.24, inland) * g.middle.x * g.broad.x - lerp(0.03, 0.09, inland) * (g.small.x - 0.4) - 0.04 * (g.fine.x - 0.5));
-        c = lerp(c, ground * (0.72 + 0.16 * g.small.x) * (0.85 + 0.3 * g.specks), banked);
+        banked = smoothstep(0.03, -0.03 - pixel, above - lerp(0.12, 0.24, inland) * (g.middle.x * g.broad.x + 0.5 * inland * (g.middle.x - 0.45)) - lerp(0.03, 0.12, inland) * (g.small.x - 0.4) - 0.07 * (g.fine.x - 0.5));
+        c = lerp(c, ground * lerp((0.72 + 0.16 * g.small.x) * lerp(0.74, 1.0, smoothstep(-0.02, 0.14, above)), (0.2 + 0.7 * g.small.x + 0.5 * g.fine.x) * lerp(0.6, 1.0, saturate(above * 6.0)), inland) * (0.85 + 0.3 * g.specks), banked);
     }
     m = normalize(lerp(m, float3(0.0, 1.0, 0.0), 0.8 * banked));
     lean *= 1.0 - 0.7 * banked;

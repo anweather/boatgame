@@ -241,6 +241,7 @@ public sealed partial class UnderfootStep : RaisingStep
         bool shows = UnderfootLook.Drawn(Settings.Detail);
         Streams(island, g, eye.transform.position, shows);
         if (g.pieces.Count > 0 && island.solid) Look(island, g, eye.transform.position, shows);
+        Feet(island, g, eye.transform.position, shows);
         if (g.bits == null || material == null || !shows) return;
         var origin = island.root.transform.position;
         var at = eye.transform.position - origin;
@@ -288,7 +289,7 @@ public sealed partial class UnderfootStep : RaisingStep
         g.block.SetFloat(FootLightId, 1f);
     }
 
-    public override bool InHand(RaisedIsland island) => island.Of<Made>().laying is { IsCompleted: false };
+    public override bool InHand(RaisedIsland island) => island.Of<Made>().laying is { IsCompleted: false } || island.Of<Made>().footing is { IsCompleted: false };
 
     public override void Drop(RaisedIsland island)
     {
@@ -305,6 +306,7 @@ public sealed partial class UnderfootStep : RaisingStep
         RaisedIsland.Destroy(g.fine);
         RaisedIsland.Destroy(g.fineAt);
         g.runs = g.runsAt = g.fine = g.fineAt = null;
+        FeetGone(island, g);
         g.pieces.Clear();
         g.known.Clear();
         g.laying?.Wait();

@@ -33,6 +33,7 @@ public static class IslandRocks
         public Vector4[] looks, farLooks, lichens, farLichens;
         public float[] lichen, bright, moss;
         public int[] tris, farTris;
+        public StoneFeet feet;
         internal readonly Dictionary<long, List<int>> near = new();
         internal int indexed;
         internal float widest;
@@ -95,11 +96,18 @@ public static class IslandRocks
         var faces = RockWeathering.FlatNormals(made.verts);
         made.normals = faces;
         made.looks = plan.made != null ? RockWeathering.Looks(plan.made, made.rocks, made.verts.Length) : null;
-        made.lichens = RockWeathering.Lichens(made, weatherFrom.normalized, l => GroundAt(heights, n, step, plan.half, l));
+        MeetsTheGround(made, weatherFrom.normalized, l => GroundAt(heights, n, step, plan.half, l));
         made.normals = RockWeathering.WornNormals(made, faces);
         made.colors = RockWeathering.Colours(plan, made, faces);
         Far(made);
         return made;
+    }
+
+    static void MeetsTheGround(Made made, Vector2 weatherFrom, System.Func<Vector2, float> ground)
+    {
+        made.lichens = RockWeathering.Lichens(made, weatherFrom, ground);
+        made.feet = StoneFeet.Of(made);
+        RockWeathering.Banked(made, ground);
     }
 
     public static List<Rock> OnOpenGround(IslandPlan plan, float[] heights, int n, float step, List<Vector2> clearOf)
@@ -252,7 +260,7 @@ public static class IslandRocks
             var local = new Vector2(first.at.x, first.at.z) + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (first.size.x + size.x) * 0.47f;
             if (!RockGround.Clear(plan, local, clearOf) || !RockGround.OffThePath(plan, local, size.x)) continue;
             var turn = Quaternion.Euler(0f, U(plan, sub, 14) * 60f, 0f);
-            if (RockLump.Lay(plan.seed * 7919 + 500000 + sub, Kind.Column, local, size, turn, ground, verts, tris, out var rock)) made.rocks.Add(rock);
+            if (RockLump.Lay(plan.seed * 7919 + 500000 + sub, Kind.Column, local, size, turn, ground, verts, tris, out var rock, 0f, ShapeOf(plan, Kind.Column, sub))) made.rocks.Add(rock);
         }
     }
 

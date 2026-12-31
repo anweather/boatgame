@@ -31,7 +31,7 @@ public static class RockKnown
         GridRows.Each(made.rocks.Count, i =>
         {
             var r = made.rocks[i];
-            if (r.kind == IslandRocks.Kind.Column || r.shape == RockShape.Round)
+            if (r.shape == RockShape.Round && !RockCrag.Is(r.kind, r.size))
             {
                 for (int k = 0; k < r.count; k++) edges[r.first + k] = 1f;
                 return;

@@ -157,6 +157,19 @@ public sealed partial class GroundStep : RaisingStep
         Far(island, g, new GroundPoints(island, null), brokenHole);
     }
 
+    public static void StonesStand(RaisedIsland island, StoneFeet stones)
+    {
+        var g = island.Of<Made>();
+        if (g.bare == null || stones == null || stones.feet.Count == 0) return;
+        g.bare = g.bare.ButBeside(FootMap.Beside(stones));
+        var streamed = GravelFine.CellsOf(island.Of<UnderfootStep.Made>().gravel);
+        if (g.skinCells != null) g.skinCells = UnderfootCells.Sort(g.skin.verts, g.skin.tris, g.bare.Among(g.skin.verts, g.skin.normals, g.skin.colors), streamed);
+        if (g.cells != null) g.cells = UnderfootCells.Sort(island.verts, g.tris, g.bare.Among(island.verts, island.normals, island.colors), streamed);
+        TilesAgain(island, g);
+    }
+
+    static partial void TilesAgain(RaisedIsland island, Made g);
+
     static IWorkedLand WorkedOf(IslandPlan plan) => plan.made as BrookGround ?? plan.made as RiverGround as IWorkedLand ?? plan.laid as IWorkedLand ?? plan.made as IWorkedLand;
 
     public static bool Big(IslandPlan plan) => plan.planted is { bySquares: true };
