@@ -480,7 +480,7 @@ public class SandPatch : MonoBehaviour
                 at.y = keel;
                 float g = isles.HeightAt(new Vector2(at.x, at.z));
                 if (at.y > g + 0.05f) continue;
-                float river = RiverStep.Water(new Vector3(at.x, g, at.z), out float stands, out _) ? stands : float.MinValue;
+                float river = RiverRaisingStep.Water(new Vector3(at.x, g, at.z), out float stands, out _) ? stands : float.MinValue;
                 if (!SandPatchPlan.FurrowSeen(g, theSea.Level, river)) continue;
                 at.y = SandPatchPlan.FurrowTo(keel, g, theSea.Level);
                 var s = SandPatchPlan.Furrow(at, forward, b.design.beam);
