@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T22:58:15-07:00",
+ "at": "2026-12-30T23:09:04-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -78,11 +78,17 @@
  },
  "workers": 12,
  "ask": {
-  "title": "Restart PC after the build?",
-  "line": "When it suits",
+  "title": "Open the web game's address?",
+  "line": "One command",
   "url": "https://claude.ai/artifact/Burr9A8dRMKmMBPWja12Rc"
  },
  "log": [
+  {
+   "title": "Web game on your server",
+   "line": "Not public yet",
+   "at": "2026-12-30T23:08:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-caps/docs/work/reviews/web-game/caps"
+  },
   {
    "title": "Sand looks right up close",
    "line": "In build five",
@@ -148,12 +154,6 @@
    "line": "Works for four",
    "at": "2026-12-30T20:10:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/stack/web-game/docs/work/reviews/web-game/whole"
-  },
-  {
-   "title": "Fewer hangs while walking",
-   "line": "In next build",
-   "at": "2026-12-30T18:54:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/perf/no-stops/docs/research/speed/no-stops"
   }
  ]
 }
