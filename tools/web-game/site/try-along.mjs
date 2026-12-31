@@ -1,4 +1,4 @@
-// Whoever sails along, tried by two unseen phones on the real room server with a bad line. `bow`: who comes aboard second is set down at the bow looking ahead, one touch leads to the mast, to the sail and back, and the sail lets that one's own eye through and nobody else's. `reef`: the row of pale water is seen from the bow, a finger rested on its gap is a mark at the oar, and over it she scrapes and is slow. `gap`: steered for the gap she goes through. `gust`: a dark patch is seen, pointed to and sailed into, and she runs. `sail`: how much faster she goes with a second hand at the rope. `mast`: when it falls each can ask the other by one touch, and both row. `minutes`, by its name alone: one crossing, a picture of both screens every twenty seconds, on this site or an older one. Usage: node tools/web-game/site/try-along.mjs <folder> [--part bow | reef | gap | gust | sail | mast | minutes] [--site <a made site>]
+// Whoever sails along, tried by two unseen phones on the real room server with a bad line. `bow`: who comes aboard second is set down at the bow looking ahead, one touch leads to the mast, to the sail and back, and the sail lets that one's own eye through and nobody else's. `reef`: the row of pale water is seen from the bow, a finger rested on its gap is a mark at the oar, and over it she scrapes and is slow. `gap`: steered for the gap she goes through. `gust`: a dark patch is seen, pointed to and sailed into, and she runs. `sail`: how much faster she goes with a second hand at the rope. `mast`: when it falls each can ask the other by one touch, and both row. `minutes`, by its name alone: one crossing, a picture of both screens every twenty seconds, on this site or an older one. The reef and the mast are played as on the first crossing, where the page is otherwise silent. Usage: node tools/web-game/site/try-along.mjs <folder> [--part bow | reef | gap | gust | sail | mast | minutes] [--site <a made site>]
 import { spawn } from 'node:child_process';
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -38,7 +38,7 @@ const steers = (p, far) => p.evaluate(([h, far]) => {
   window.steering = setInterval(() => by(home), 50);
 }, [helm.toString(), far]);
 
-async function two(far) {
+async function two(far, first = false) {
   const ann = await b.opens('', { name: 'ann', phone: true });
   await goes(ann);
   const ben = await b.opens(ann.url().slice(b.at.length), { name: 'ben', phone: true });
@@ -50,6 +50,9 @@ async function two(far) {
   await until(ann, () => window.walk.voyage.mates().length === 1, null, 8000);
   for (const p of [ann, ben]) await p.evaluate(() => (window.walk.voyage.morning.met = { v: null, t: 60 }));
   await steers(ann, far);
+  await until(ben, () => Math.abs(window.walk.voyage.dockFar - 660) > 40, null, 8000);
+  await until(ann, () => window.walk.voyage.mates().length === 1, null, 8000);
+  if (first) for (const p of [ann, ben]) await p.evaluate(() => Object.assign(window.walk.voyage.morning, { done: false, met: null }));
   return [ann, ben];
 }
 
@@ -82,7 +85,7 @@ async function bow() {
 }
 
 async function reef() {
-  const [ann, ben] = await two(530), off = () => {
+  const [ann, ben] = await two(530, true), off = () => {
     const { voyage: v } = window.walk, r = v.reefs[0];
     return Math.hypot(r.at[0] - v.row[0], r.at[1] - v.row[2]);
   };
@@ -92,14 +95,21 @@ async function reef() {
     await until(ann, `(${off})() < ${far}`, null, 60000);
     await shots(`1-at-${far}`, ann, ben);
   }
+  holds('and is named to whoever sits there', await until(ben, () => window.walk.voyage.taught.has('the-cay'), null, 4000));
   await ben.evaluate(() => {
     const { voyage: v } = window.walk, [x, z] = v.frame.here(...v.reefs[0].gap), p = v.shownAt([x, 0, z]);
     v.pointsTo(...p);
   });
   holds('the gap pointed to from the bow is a mark at the oar', await until(ann, () => [...window.walk.voyage.looks.all.values()].some((m) => !m.own && Math.hypot(m.world[0] - window.walk.voyage.reefs[0].gap[0], m.world[1] - window.walk.voyage.reefs[0].gap[1]) < 6), null, 6000));
   await shots('2-pointed', ann, ben);
+  await ann.evaluate((h) => {
+    const { voyage: v } = window.walk, by = new Function(`return (${h})`)();
+    clearInterval(window.steering);
+    window.steering = setInterval(() => by(!window.met ? v.reefs[0].at : v.crossing.home.dockHead), 50);
+    setInterval(() => (window.met ||= v.scrapes), 50);
+  }, helm.toString());
   const before = (await says(ann)).pace, met = await until(ann, () => window.walk.voyage.scrapes, null, 60000);
-  holds('sailed straight on she scrapes over it', met);
+  holds('sailed at the white water she scrapes over it', met);
   await wait(2500);
   const slow = await says(ann);
   holds('and is slow, and both read why', slow.pace < before * 0.65 && /scrapes/.test((await says(ben)).hint), `${before.toFixed(1)} to ${slow.pace.toFixed(1)} m/s`);
@@ -178,7 +188,7 @@ async function sail() {
 }
 
 async function mast() {
-  const [ann, ben] = await two(390);
+  const [ann, ben] = await two(390, true);
   await until(ben, () => window.walk.voyage.along.place === 'bow', null, 8000);
   await ann.evaluate(() => {
     clearInterval(window.steering);
@@ -186,6 +196,7 @@ async function mast() {
     window.walk.voyage.worker.postMessage({ breaks: true });
   });
   for (const p of [ann, ben]) holds(`${p.name} sees that the mast is gone`, await until(p, () => window.walk.voyage.morning.mastless, null, 8000));
+  for (const p of [ann, ben]) holds(`${p.name} reads what to do, on the first crossing too`, await until(p, () => /mast is gone/.test(document.getElementById('hint').textContent), null, 4000));
   await wait(1500);
   await shots('1-gone', ann, ben);
   holds('one touch asks the other to row', await until(ben, () => window.walk.voyage.along.offered === 2, null, 6000));

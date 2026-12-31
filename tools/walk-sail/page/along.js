@@ -91,7 +91,7 @@ export class Along {
   }
 
   says(v) {
-    if (v.letGo || v.oarHeld) v.says(`${v.nameOf(v.present().find((f) => f.said.me === v.crew.oar))} has the oar now.`, 4);
+    if (v.letGo || v.oarHeld) v.tells_(`${v.nameOf(v.present().find((f) => f.said.me === v.crew.oar))} has the oar now.`, 4);
   }
 
   leaves() {
@@ -108,7 +108,7 @@ export class Along {
     const { voyage: v } = this;
     if (this.place !== Bow || v.clock - this.sat < Tells || Math.hypot(v.row[7], v.row[9]) < 1 || v.morning?.warned) return;
     v.pointsTaught = true;
-    v.says(v.page.touch ? 'You see the way, the oar cannot. <b>Rest a finger</b> on what lies ahead: your friend sees where.' : 'You see the way, the oar cannot. <b>Hold the mouse</b> on what lies ahead: your friend sees where.', 8, 'the bow');
+    v.tells_(v.page.touch ? 'You see the way, the oar cannot. <b>Rest a finger</b> on what lies ahead: your friend sees where.' : 'You see the way, the oar cannot. <b>Hold the mouse</b> on what lies ahead: your friend sees where.', 8, 'the bow');
   }
 
   askable() {

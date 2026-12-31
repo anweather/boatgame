@@ -654,7 +654,7 @@ export class Morning {
       voyage.sheeted = false;
       watched.did('broke');
       this.noise('breaks');
-      if (voyage.on === 'raft' && voyage.mates().length) voyage.says('The mast is gone. <b>Take the oars</b>: two row faster than one.', 9);
+      if (voyage.on === 'raft' && voyage.mates().length) voyage.tells_('The mast is gone. <b>Take the oars</b>: two row faster than one.', 9);
       this.leans = row[13] * pose.axes[0][0] + row[15] * pose.axes[0][2] > 0 ? 1 : -1;
     }
     if (this.mended && this.afoot && Math.hypot(this.body.at[0] - pose.at[0], this.body.at[2] - pose.at[2]) < 14) {
