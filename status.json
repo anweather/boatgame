@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T18:55:42-07:00",
+ "at": "2026-12-30T19:12:55-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -78,11 +78,17 @@
  },
  "workers": 11,
  "ask": {
-  "title": "Run the phone speed test",
-  "line": "One minute",
-  "url": "https://claude.ai/artifact/Yazb43PXK8rWGovhL2SDCJ"
+  "title": "Play your build when free",
+  "line": "Tell me what's off",
+  "url": "https://claude.ai/artifact/Burr9A8dRMKmMBPWja12Rc"
  },
  "log": [
+  {
+   "title": "Web game runs on iPhone",
+   "line": "Near 60 frames",
+   "at": "2026-12-30T19:10:00-07:00",
+   "url": "https://claude.ai/artifact/Yazb43PXK8rWGovhL2SDCJ"
+  },
   {
    "title": "Castle town runs faster",
    "line": "Market 80 frames",
@@ -148,12 +154,6 @@
    "line": "In a later build",
    "at": "2026-12-30T15:03:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/perf/fire-and-far-wood/docs/research/speed/fire-and-far-wood"
-  },
-  {
-   "title": "Waterfalls, no more streaks",
-   "line": "See it move",
-   "at": "2026-12-30T15:23:00-07:00",
-   "url": "https://claude.ai/artifact/9d7VEJCvuiE5p2g1zFanSj"
   }
  ]
 }
