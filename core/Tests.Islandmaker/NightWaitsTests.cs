@@ -85,6 +85,30 @@ public class NightWaitsTests
     }
 
     [Test]
+    public void WhoeverKeepsTheWorldNextGoesOnFromTheNightTheSkyShows()
+    {
+        var night = new NightWaits();
+        night.Follows(-3f);
+        Assert.AreEqual(-3f, night.Behind, "the host is gone, and the sun stays where it stood");
+        night.Step(1f, 1f, false, 1200.0);
+        Assert.That(night.Behind, Is.GreaterThan(-3f).And.LessThan(-2.9f), "and is given back from there");
+        float pace = night.Pace;
+        night.Follows(night.Behind);
+        Assert.AreEqual(pace, night.Pace, "one's own night goes on as it was");
+        night.Follows(5f);
+        Assert.AreEqual(0f, night.Behind);
+    }
+
+    [Test]
+    public void TheNightIsTakenFromTheSkyBeforeItIsWrittenThere()
+    {
+        string play = System.IO.File.ReadAllText(System.IO.Path.Combine(IslandsKeptInTheCore.Root(), "unity/Assets/Boat/Scripts/City/Game/LastBoat/LastBoatInPlay.cs"));
+        int follows = play.IndexOf("night.Follows(sky.NightWaits);"), writes = play.IndexOf("sky.NightWaits = night.Behind;");
+        Assert.That(follows, Is.Positive.And.LessThan(writes));
+        Assert.That(follows, Is.LessThan(play.IndexOf("night.Step(")));
+    }
+
+    [Test]
     public void ItIsToldAndKeptAsOneNumber()
     {
         Assert.AreEqual("", new NightWaits().Text);
