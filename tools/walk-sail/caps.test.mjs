@@ -254,13 +254,15 @@ test('nothing but six small numbers in their bounds is believed of the saw', () 
 });
 
 test('its light is the crossing\'s far off and its own at the quay, whiter at noon and pink at dusk, with the sun where the crossing has it', async () => {
-  const { lighted, nearly } = await import('./out/saltlight.js'), day = JSON.parse(readFileSync(join(here, 'kept/day.json'), 'utf8'));
+  const { dikedOf } = await import('./out/saltlane.js'), { lighted, nearly } = await import('./out/saltlight.js'), day = JSON.parse(readFileSync(join(here, 'kept/day.json'), 'utf8'));
   assert.deepEqual([nearly(640), nearly(100)], [0, 1]);
   assert.deepEqual(lighted(day, 0), day);
   const { noon, dusk } = lighted(day, 1);
   assert.equal(noon.sunHigh, day.noon.sunHigh);
   assert.ok(Math.min(...noon.mean) > 2 * Math.max(...day.noon.mean), 'the shade is white too');
   assert.ok(dusk.low[0] > dusk.low[2] && dusk.low[2] > dusk.low[1], 'pink');
+  const diked = dikedOf({ x: 0, z: 0, step: 120, wide: 4, heights: Float32Array.from({ length: 16 }, (_, i) => (i < 4 ? -3 : -0.2)) });
+  assert.ok(diked[0] === -3 && diked[9] > 1, 'the sea runs before the quay and not over the pans');
 });
 
 test('she never gets in under the quay of the White Salt City, from wherever and however fast she comes at it', { skip }, async (t) => {

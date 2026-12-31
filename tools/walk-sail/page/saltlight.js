@@ -31,7 +31,8 @@ export class Glare {
   }
 
   step() {
-    const { voyage: v } = this, facts = v.places[Key]?.town?.facts;
+    const { voyage: v } = this, town = v.places[Key]?.town, facts = town?.facts;
+    v.water.diked = v.key === Key && town ? (v.ways.seen?.lane?.dikes(town.grids[1]) ?? null) : null;
     if (!facts || v.key !== Key || !v.row || !(v.frames[Key] instanceof Frame)) return;
     const [x, z] = v.on ? (v.on === 'sea' ? v.sea : [v.row[0], v.row[2]]) : v.headOf(Key), [a, b] = v.headOf(Key), much = nearly(Math.hypot(x - a, z - b));
     if (facts.hours !== this.laid) this.base = facts.hours;

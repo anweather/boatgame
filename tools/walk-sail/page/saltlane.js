@@ -1,4 +1,5 @@
-// How one learns of the White Salt City, which lies too low to be seen from home: a lane of slow salt barges that runs from home's dock out over the edge of the sea and back, five of them, always one near enough to follow, and each comes in as near as twenty metres off the dock before it goes out again; those that come in are heaped with white and those that go out are empty. They are where the sea's own clock has them, the same for everybody. And over the place they come from a white glare low in the sky by day, which goes as the towers rise out of it (horizon.js sinks them). Nobody sails into a barge: it keeps aside.
+// How one learns of the White Salt City, which lies too low to be seen from home: a lane of slow salt barges that runs from home's dock out over the edge of the sea and back, five of them, always one near enough to follow, and each comes in as near as twenty metres off the dock before it goes out again; those that come in are heaped with white and those that go out are empty. They are where the sea's own clock has them, the same for everybody. And over the place they come from a white glare low in the sky by day, which goes as the towers rise out of it (horizon.js sinks them). Nobody sails into a barge: it keeps aside. And the city's brine: inside its dike no open sea runs, so that the pans lie still and pink.
+import { again, texture } from './gl.js';
 import { Glows, shapeOf } from './horizon.js';
 import { nearly } from './saltlight.js';
 import { boxed, heaped, rod, Shapes } from './shapes.js';
@@ -44,9 +45,35 @@ function barge(loaded) {
   return all;
 }
 
+const Pans = [60, 143, 383, 440], Shallow = -0.6, Lifted = 3;
+export function dikedOf({ x, z, step, wide, heights }) {
+  const [x0, z0, x1, z1] = Pans;
+  return heights.map((h, i) => {
+    const [a, b] = [x + (i % wide) * step, z + Math.floor(i / wide) * step];
+    return h > Shallow && a > x0 && a < x1 && b > z0 && b < z1 ? h + Lifted : h;
+  });
+}
+
+class Diked {
+  constructor(gl, grid) {
+    Object.assign(this, { gl, grid, data: Float32Array.from(dikedOf(grid)) });
+    this.again();
+    again(gl, this);
+  }
+
+  again() {
+    const { gl, grid: g, data } = this;
+    this.picture = texture(gl, { wide: g.wide, deep: g.deep, inside: gl.R32F, format: gl.RED, type: gl.FLOAT, data, filter: gl.NEAREST });
+  }
+}
+
 export class Lane {
   constructor(voyage) {
     Object.assign(this, { voyage, lane: laneOf(voyage.crossing.home.dockHead, voyage.headOf(Key)), glares: new Map() });
+  }
+
+  dikes(grid) {
+    return (this.diked ??= new Diked(this.voyage.hers.gl, grid)).picture;
   }
 
   glareIn(key, gl) {
