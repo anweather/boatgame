@@ -6,7 +6,7 @@
 #ifndef BOAT_WORN_ROCK
 #define BOAT_WORN_ROCK
 
-static const float EdgeReaches = 3.4, PlaneFarthest = 16.0, PlaneWidest = 0.25, PlaneSteepest = 0.25, EdgeWidest = 0.14, Broken = 0.7, BlockWithin = 0.8, BlockBeside = 0.3;
+static const float EdgeReaches = 3.4, PlaneFarthest = 16.0, PlaneWidest = 0.25, PlaneSteepest = 0.25, EdgeWidest = 0.14, EdgeLeast = 0.35, Broken = 0.7, BlockWithin = 0.8, BlockBeside = 0.3;
 
 struct WornAt
 {
@@ -41,7 +41,7 @@ WornAt WornEdges(float4 a, float4 b, float4 c, float4 d, float4 wides, float4 gr
     w.n = faceN;
     w.block = 99.0;
     w.into = w.turned = w.bitten = w.over = w.near = 0.0;
-    float seen = saturate((till.x - away) / (till.x - till.y));
+    float seen = saturate((till.x - away) / (till.x - till.y)) * saturate((away - EdgeLeast) / EdgeLeast);
     float4 high4 = float4(dot(a.xyz, p) - a.w, dot(b.xyz, p) - b.w, dot(c.xyz, p) - c.w, dot(d.xyz, p) - d.w);
     float3 off = p - anchor;
     wides = clamp(float4(WornAlong(a.xyz, faceN, off, wides.x, grows.x), WornAlong(b.xyz, faceN, off, wides.y, grows.y), WornAlong(c.xyz, faceN, off, wides.z, grows.z), WornAlong(d.xyz, faceN, off, wides.w, grows.w)), 0.0, EdgeWidest);

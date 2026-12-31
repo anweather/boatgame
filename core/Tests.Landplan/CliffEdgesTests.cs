@@ -56,6 +56,13 @@ public sealed class CliffEdgesTests
     }
 
     [Test]
+    public void ASliverFoldedFlatOntoItsFaceIsNoEdge()
+    {
+        var corners = new[] { new Vector3(0f, 0f, 0f), new Vector3(0f, 0f, 2f), new Vector3(2f, 0f, 0f), new Vector3(1.4f, -0.01f, 0.3f) }.Select(p => new CliffPiece.Corner { at = p }).ToArray();
+        Assert.That(CliffEdges.Of(corners, new[] { 0, 1, 2, 2, 1, 3 }, 6).corners.SelectMany(PlanesOf).All(p => p.wide == 0));
+    }
+
+    [Test]
     public void TheTrianglesStayAsTheyWereAndEachHasItsPlanesOnACornerOfItsOwn()
     {
         var (corners, tris) = Block(new Vector3(2f, 1.5f, 2.5f));

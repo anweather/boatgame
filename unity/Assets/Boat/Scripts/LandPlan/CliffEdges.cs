@@ -5,10 +5,10 @@ using UnityEngine;
 public sealed partial class CliffEdges
 {
     public const int Planes = 4;
-    public const float Wide = 0.14f, Reaches = 3.4f, SharpFrom = 0.42f, Beneath = 0.012f, WearsOf = 0.3f, WideLeast = 0.006f;
+    public const float Wide = 0.14f, Reaches = 3.4f, SharpFrom = 0.42f, Beneath = 0.012f, WearsOf = 0.15f, WideLeast = 0.006f;
     const int Rounds = 12, Spots = 4, Most = 24;
     public const float Broken = 0.7f;
-    const float Lessens = 0.72f, Agrees = 0.05f, Alike = 0.985f, AlikeOff = 0.03f, SamePatch = 0.8f, AcrossMost = 1.2f, NookFrom = 0.94f, ChipMost = 0.18f, InNook = 0.02f, NookReach = 0.35f;
+    const float Lessens = 0.72f, Agrees = 0.05f, Alike = 0.985f, AlikeOff = 0.03f, SamePatch = 0.8f, AcrossMost = 1.2f, Folded = -0.88f, NookFrom = 0.94f, ChipMost = 0.18f, InNook = 0.02f, NookReach = 0.35f;
     static readonly float Sharp = Mathf.Cos(SharpFrom);
 
     struct Edge
@@ -99,7 +99,7 @@ public sealed partial class CliffEdges
 
     int PlaneOf(int code) => (code & 1) == 0 ? edges[code >> 1].there : edges[code >> 1].here;
 
-    bool IsSharp(int k) => beside[k] is >= 0 and var o && Vector3.Dot(ways[k / 3], ways[o / 3]) < Sharp && ways[k / 3] != Vector3.zero && ways[o / 3] != Vector3.zero;
+    bool IsSharp(int k) => beside[k] is >= 0 and var o && Vector3.Dot(ways[k / 3], ways[o / 3]) is > Folded and var alike && alike < Sharp && ways[k / 3] != Vector3.zero && ways[o / 3] != Vector3.zero;
 
     void Told()
     {
@@ -224,7 +224,7 @@ public sealed partial class CliffEdges
     bool Offer(int t, int code)
     {
         int plane = PlaneOf(code);
-        if (plane == t || ways[t] == Vector3.zero || Vector3.Dot(ways[plane], ways[t]) > Sharp) return false;
+        if (plane == t || ways[t] == Vector3.zero || !(Vector3.Dot(ways[plane], ways[t]) is > Folded and var alike && alike < Sharp)) return false;
         if (!Bounds(plane, t)) return false;
         float sum = Reaches * edges[code >> 1].Widest - Near(t, edges[code >> 1]);
         if (sum <= 0f) return false;
