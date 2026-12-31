@@ -136,6 +136,7 @@ public class CityScene : MonoBehaviour
         Watch();
         KitLevels.FollowTheView();
         LetCopiesGo();
+        LetMakingGo();
         if (!begun) return;
         if (!InWorld && !offshore && GameClock.Time > ReadyAfter)
         {
@@ -172,6 +173,27 @@ public class CityScene : MonoBehaviour
             if (InWorld) Ready?.Invoke(this);
             else Arrive();
         }
+    }
+
+    [System.Flags]
+    public enum Reads { Rain = 1, Rooms = 2, All = Rain | Rooms }
+
+    int read;
+    bool said, makingGone;
+
+    public void HasRead(Reads who)
+    {
+        int was;
+        do was = read;
+        while (System.Threading.Interlocked.CompareExchange(ref read, was | (int)who, was) != was);
+    }
+
+    void LetMakingGo()
+    {
+        if (makingGone || !said || (System.Threading.Volatile.Read(ref read) | (CityWardrobe.On ? 0 : (int)Reads.Rain)) != (int)Reads.All) return;
+        makingGone = true;
+        Ships?.LetMakingGo();
+        Furniture?.tiles.Clear();
     }
 
     public string Phase => Plan == null ? "waiting for its plan" : RaisedAt < 0f ? "raising its island" : !Laid ? "laying its streets" : "arrived";
@@ -389,6 +411,7 @@ public class CityScene : MonoBehaviour
 
     void Said()
     {
+        said = true;
         jobs.Part(LaySaid);
         Debug.Log("CITY hulls stepping: " + (CityFaces.Boats != null ? CityFaces.Boats.Stepping() : "none"));
         if (Weighs) Debug.Log("CITY WEIGHED laid, " + Plan.name + "'s meshes: " + CityWeighed.Of(transform) + "; " + CityWeighed.Memory());

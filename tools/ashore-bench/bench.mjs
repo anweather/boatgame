@@ -8,7 +8,7 @@ import { Sequence, compile as compileSky, inputs, nightSaid, run, skyBegun, skyP
 import { camera, linearToRgb, passProgram, png, toneNumbers } from '../sky-bench/lib.mjs';
 import { basis, seenFrom, seenFromSun } from '../kit-bench/lib.mjs';
 import { torchIn } from '../sea-bench/bench.mjs';
-import { landingSand } from '../sea-bench/landing-sand.mjs';
+import { landingWhole, landingSand } from '../sea-bench/landing-sand.mjs';
 import { harmonicsOf, filmOptions, options, shadowBox } from './lib.mjs';
 import { countedShader, saidOf, wholeOf, talliedOf, tallySaid } from './counting.mjs';
 import { Empty, blackened, holesIn } from './holes.mjs';
@@ -313,8 +313,10 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   const sheets = o.cut ? [...new Set(scene.shapes.filter((s) => s.cut).map((s) => s.sheet))] : [];
   for (const k of sheets) seq.texture(`_CutSheet${k}`, { dims: 2, width: 2048, height: 1024, depth: 1, mips: 8, channels: 4, wrap: 'clamp', filter: 'linear', path: join(folder, `sprays${k}.f32`) });
   for (const m of scene.maps) texture(m.name, m.width, m.height, m.filter, { path: join(folder, `${m.name}.map`) });
-  seq.texture('_LandingSand', landingSand(run, t, dllOf(t), build));
-  const maps = { ...Object.fromEntries(scene.maps.map((m) => [m.name, m.name])), _LandingSand: '_LandingSand', _BenchSky: '_BenchSky', _CloudShadowTex: 'white', _SkyOpen: 'white' };
+  const sand = landingSand(run, t, dllOf(t), build);
+  seq.texture('_LandingSand', sand);
+  seq.texture('_LandingWhole', landingWhole(sand));
+  const maps = { ...Object.fromEntries(scene.maps.map((m) => [m.name, m.name])), _LandingSand: '_LandingSand', _LandingWhole: '_LandingWhole', _BenchSky: '_BenchSky', _CloudShadowTex: 'white', _SkyOpen: 'white' };
   if (existsSync(join(folder, 'torn.f32'))) {
     seq.texture('_TornPicture', { dims: 2, width: 256, height: 256, depth: 1, mips: 9, channels: 4, wrap: 'repeat', filter: 'linear', path: join(folder, 'torn.f32') });
     maps._TornPicture = '_TornPicture';

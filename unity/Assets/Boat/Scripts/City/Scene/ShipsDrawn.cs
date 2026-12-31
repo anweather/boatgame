@@ -59,7 +59,7 @@ public sealed class ShipsDrawn
             Bodies.Add((l.body, at));
             plain = CityHouses.One(KitDrawn.Paletted(at, CityHouses.PlainLevel, l.plain));
             Levelled(at, l, null, null, plain);
-            l.plain.skins.Clear();
+            l.plain.LetGo();
         }, "a ship's plain shape");
         jobs.Add(1, l.Middle, CityScene.LayBuildings, () =>
         {
@@ -71,8 +71,9 @@ public sealed class ShipsDrawn
             foreach (var skins in KitTogether.Shared(l.rooms.skins))
                 if (EvenDrawn.Skins(root, "Rooms", skins) is { } r) all.Add(r);
             Levelled(at, l, all.ToArray(), whole.ToArray(), plain);
-            l.whole.skins.Clear();
-            l.rooms.skins.Clear();
+            l.whole.LetGo();
+            l.rooms.LetGo();
+            l.lit.LetGo();
         }, "a ship whole");
         if (l.solidTriangles.Length > 0) jobs.Add(2, l.Middle, CityScene.LayBuildings, () => Solid(at, l), "a ship's solid");
     }

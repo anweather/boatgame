@@ -2650,7 +2650,9 @@
     <GameModuleFile Include="$(Game)Look/IslandPlantShapesWarm.cs"                        Module="look" />
     <GameModuleFile Include="$(Game)Look/KindsComing.cs"                                  Module="look" />
     <GameModuleFile Include="$(Game)Look/LandingSand.cs"                                  Module="look" />
-    <GameModuleFile Include="$(Game)Look/LandingSandKept.cs"                              Module="look" />
+    <GameModuleFile Include="$(Game)Look/LandingSandPacked.cs"                            Module="look" />
+    <GameModuleFile Include="$(Game)Look/FineBlocks.cs"                                   Module="look" />
+    <GameModuleFile Include="$(Game)Look/FineBlocksRead.cs"                               Module="look" />
     <GameModuleFile Include="$(Game)Look/LeafBrush.cs"                                    Module="look" />
     <GameModuleFile Include="$(Game)Look/LeafGrowth.cs"                                   Module="look" />
     <GameModuleFile Include="$(Game)Look/LeafedWood.cs"                                   Module="look" />
@@ -2806,6 +2808,7 @@
     <GameModuleFile Include="$(Game)Land/Raising/RaisingStepMade.cs"                      Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/RiverStepMade.cs"                        Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/RocksStepMade.cs"                        Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/RockCorner.cs"                           Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/RunningSandStepMade.cs"                  Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/SkyOpenStepMade.cs"                      Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/StemAirStepMade.cs"                      Module="land" />
@@ -2965,6 +2968,7 @@
     <GameModuleFile Include="$(Game)Boats/RaftAshore.cs"                                  Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftCrossBeams.cs"                              Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftFire.cs"                                    Module="boats" />
+    <GameModuleFile Include="$(Game)Boats/SeaUnder.cs"                                    Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftFireMarks.cs"                               Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftHem.cs"                                     Module="boats" />
     <GameModuleFile Include="$(Game)Boats/RaftKeeps.cs"                                   Module="boats" />

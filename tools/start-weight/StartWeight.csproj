@@ -16,6 +16,22 @@
   <ItemGroup>
     <Compile Include="../../core/Tests.Integration.Starts/HeapWalk.cs" Link="HeapWalk.cs" />
     <Compile Include="../../core/Tests.Integration.Starts/VoyageHeld.cs" Link="VoyageHeld.cs" />
+    <Compile Include="../../unity/Assets/Boat/Scripts/City/Look/CityFronts.cs" Link="Game/CityFronts.cs" />
+    <Compile Include="../../unity/Assets/Boat/Scripts/City/Look/CityWaysClear.cs" Link="Game/CityWaysClear.cs" />
+    <Compile Include="../../unity/Assets/Boat/Scripts/City/Look/CityVillages.cs" Link="Game/CityVillages.cs" />
+    <Compile Include="../../unity/Assets/Boat/Scripts/City/Look/CityHamlets.cs" Link="Game/CityHamlets.cs" />
+    <Compile Include="../../unity/Assets/Boat/Scripts/City/Look/CityFieldWalls.cs" Link="Game/CityFieldWalls.cs" />
+    <Compile Include="../../unity/Assets/Boat/Scripts/City/Look/CityFarmsteads.cs" Link="Game/CityFarmsteads.cs" />
+    <Compile Include="../../unity/Assets/Boat/Scripts/City/Look/BoneCobbles.cs" Link="Game/BoneCobbles.cs" />
+    <Compile Include="../../unity/Assets/Boat/Scripts/City/Look/CityTaken.cs" Link="Game/CityTaken.cs" />
+    <Compile Include="../../unity/Assets/Boat/Scripts/City/Look/CityStairs.cs" Link="Game/CityStairs.cs" />
+    <Compile Include="../../unity/Assets/Boat/Scripts/City/Look/CityPieces.cs" Link="Game/CityPieces.cs" />
+    <Compile Include="../../unity/Assets/Boat/Scripts/City/Look/CityOpenGround.cs" Link="Game/CityOpenGround.cs" />
+    <Compile Include="../../unity/Assets/Boat/Scripts/City/Look/CityStreetSides.cs" Link="Game/CityStreetSides.cs" />
+    <Compile Include="../../unity/Assets/Boat/Scripts/City/Look/CityPlants.cs" Link="Game/CityPlants.cs" />
+    <Compile Include="../../unity/Assets/Boat/Scripts/City/Look/CityFurniture.cs" Link="Game/CityFurniture.cs" />
+    <Compile Include="../../unity/Assets/Boat/Scripts/City/Scene/CitySums.cs" Link="Game/CitySums.cs" />
+    <Compile Include="../../unity/Assets/Boat/Scripts/City/Game/CityIndoorShapes.cs" Link="Game/CityIndoorShapes.cs" />
     <ProjectReference Include="../../core/World/World.csproj" />
   </ItemGroup>
 </Project>

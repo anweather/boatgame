@@ -130,6 +130,7 @@ Boats/SailShape.cs
 Boats/SailTrim.cs
 Boats/SeaAnchor.cs
 Boats/SeaOverHoles.cs
+Boats/SeaUnder.cs
 Boats/Seated/FisherBody.cs
 Boats/Seated/SeatedNow.cs
 Boats/ShipCalls.cs
@@ -1534,6 +1535,7 @@ Land/PrintQuads.cs
 Land/RaftBuilding.cs
 Land/Raising/GroundPoints.cs
 Land/Raising/LandComing.cs
+Land/Raising/RockCorner.cs
 Land/Raising/StepsSharedOut.cs
 Land/Raising/StreetsOverRock.cs
 Land/RiverBankShape.cs
@@ -2022,6 +2024,8 @@ Look/BlocksPacked.cs
 Look/CalmBand.cs
 Look/DriftwoodShape.cs
 Look/FallenPalms.cs
+Look/FineBlocks.cs
+Look/FineBlocksRead.cs
 Look/FireFlow.cs
 Look/FireFrames.cs
 Look/FireRecipe.cs

@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The castle town cut into what the game draws and stands on (#1824): squares of ground of 40 m, each at four finenesses and a fifth of what is only seen from close by, every fineness in as few draws as its looks allow; and what a body meets in each square. Its faces are kept once and small (CastleFacesKept), and a square is cut at a fineness when it is to be hung (Cut), not all the town at all of them (582). What moves (CastleTurning) is cut apart, each about its own middle, and so is what stands in a room (CastleRoom), with what is there only by day or only by candle by itself. Plain arrays, made on a worker.
+// The castle town cut into what the game draws and stands on (#1824): squares of ground of 40 m, each at four finenesses and a fifth of what is only seen from close by, every fineness in as few draws as its looks allow; and what a body meets in each square. Its faces are kept once and small (CastleFacesKept), and a square is cut at a fineness when it is to be hung (Cut), not all the town at all of them (582). What moves (CastleTurning) is cut apart, each about its own middle, and so is what stands in a room (CastleRoom), with what is there only by day or only by candle by itself, kept small too and cut when one comes to where it may be seen (CutRoom, 660). Plain arrays, made on a worker.
 public sealed class CastlePieces
 {
     public const float Wide = 40f;
@@ -54,11 +54,10 @@ public sealed class CastlePieces
     public sealed class Within
     {
         public byte room;
-        public readonly Square always = new(0, 0), day = new(0, 0), night = new(0, 0);
-        public readonly Square[] All;
-
-        public Within() => All = new[] { always, day, night };
+        internal readonly CastleFacesKept[] faces = new CastleFacesKept[RoomParts];
     }
+
+    public const int Always = 0, ByDay = 1, ByCandle = 2, RoomParts = 3;
 
     public readonly List<Moving> moving = new();
     public readonly List<Within> within = new();
@@ -78,10 +77,11 @@ public sealed class CastlePieces
         looks = new CastleLooks(faces, false);
         roomLooks = new CastleLooks(faces, true);
         var held = new Dictionary<Square, List<int>>();
+        var inRooms = new List<List<int>[]>();
         for (int k = 0; k < faces.Count; k++)
         {
             if (apart != null && apart(k)) continue;
-            if (faces[k].room > 0) Room(faces[k]);
+            if (faces[k].room > 0) Room(inRooms, faces[k], k);
             var s = At((faces[k].a + faces[k].c) * 0.5f);
             if (!held.TryGetValue(s, out var its)) held[s] = its = new List<int>();
             its.Add(k);
@@ -89,6 +89,7 @@ public sealed class CastlePieces
         var order = new List<(Square square, List<int> its)>();
         foreach (var s in squares) order.Add((s, held[s]));
         foreach (var f in faces) Known(f);
+        LowWork.For(0, within.Count * RoomParts, k => within[k / RoomParts].faces[k % RoomParts] = new CastleFacesKept(faces, inRooms[k / RoomParts][k % RoomParts]));
         LowWork.For(0, order.Count, k =>
         {
             var (square, its) = order[k];
@@ -107,6 +108,8 @@ public sealed class CastlePieces
         {
             long sum = 0;
             foreach (var s in squares) sum += s.faces.Bytes;
+            foreach (var w in within)
+                foreach (var part in w.faces) sum += part.Bytes;
             return sum;
         }
     }
@@ -182,10 +185,10 @@ public sealed class CastlePieces
 
     void Known(in CastleFace f)
     {
-        if (f.room > 0) return;
         var colour = CastleLooks.Worn(f);
-        looks.InPalette(colour);
-        if (CastleLooks.Of(f.stuff) is var look && look != CastleLooks.Plain) looks.ToneOf(look, colour);
+        var its = f.room > 0 ? roomLooks : looks;
+        its.InPalette(colour);
+        if (CastleLooks.Of(f.stuff) is var look && look != CastleLooks.Plain) its.ToneOf(look, colour);
     }
 
     (string, int) Key(in CastleFace f) => (CastleLooks.Of(f.stuff), looks.ToneOf(CastleLooks.Of(f.stuff), CastleLooks.Worn(f)));
@@ -199,13 +202,34 @@ public sealed class CastlePieces
         return made;
     }
 
-    void Room(CastleFace f)
+    void Room(List<List<int>[]> inRooms, in CastleFace f, int k)
     {
-        var one = within.Find(w => w.room == f.room);
-        if (one == null) within.Add(one = new Within { room = f.room });
-        var into = f.seen == CastleSeen.Day ? one.day : f.seen == CastleSeen.Night ? one.night : one.always;
-        (f.seen, f.solid) = (CastleSeen.Near, false);
-        Lay(into, f, roomLooks, none);
+        byte room = f.room;
+        int one = within.FindIndex(w => w.room == room);
+        if (one < 0)
+        {
+            one = within.Count;
+            within.Add(new Within { room = room });
+            inRooms.Add(new[] { new List<int>(), new List<int>(), new List<int>() });
+        }
+        inRooms[one][f.seen == CastleSeen.Day ? ByDay : f.seen == CastleSeen.Night ? ByCandle : Always].Add(k);
+    }
+
+    public List<Skin>[] CutRoom(Within of)
+    {
+        var cut = new List<Skin>[RoomParts];
+        for (int part = 0; part < RoomParts; part++)
+        {
+            var into = new Square(0, 0);
+            foreach (var kept in of.faces[part].All())
+            {
+                var f = kept;
+                (f.seen, f.solid) = (CastleSeen.Near, false);
+                Lay(into, f, roomLooks, none);
+            }
+            cut[part] = into.skins[Near];
+        }
+        return cut;
     }
 
     static void Reach(Square s, in CastleFace f)

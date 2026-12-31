@@ -32,6 +32,15 @@ public class KitMesh
             triangles.TrimExcess();
         }
 
+        public void LetGo()
+        {
+            vertices.Clear();
+            normals.Clear();
+            uvs.Clear();
+            triangles.Clear();
+            TrimExcess();
+        }
+
         public bool Painted => uvs.Count > 0;
 
         public Vector2 UvOf(int vertex) => vertex < uvs.Count ? uvs[vertex] : Vector2.zero;
@@ -58,6 +67,13 @@ public class KitMesh
     public readonly Dictionary<string, (int outdoors, int indoors, int thatch)> parts = new();
     string marking;
     (int outdoors, int indoors, int thatch) marked;
+
+    public void LetGo()
+    {
+        skins.Clear();
+        byLook.Clear();
+        thatchByCell.Clear();
+    }
 
     public (int outdoors, int indoors, int thatch) Counted()
     {

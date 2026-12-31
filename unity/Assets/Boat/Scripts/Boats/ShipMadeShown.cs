@@ -171,6 +171,7 @@ public sealed class ShipMadeShown
             pictures[m].Apply(true);
             marked[m] = null;
         }
+        foreach (var p in laying.laid.parts) p.LetGo();
         laying = null;
         boat.HideWhileStowed();
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SHIP MADE {0}, {1}: {2} triangles whole in {3} draws, keepsakes: {4}", story.Name, story.Age, Triangles, Draws, string.Join(", ", story.Gifts)));

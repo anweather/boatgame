@@ -4,7 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The home village as the great storm finds, breaks and leaves it, drawn (S10): from the moment its people set out for the hill, in place of the village's own homes and of its weather's parts (HomeVillageWeatherShown), which have shut it for the storm till then; each house as a body of its own in its three states (shut as it was, in the eye, in the morning), changed at the second the ruin says it goes; what stands and lies between the houses in the same three; the dock's deck with its boards gone; the palms about it down. Every mesh is made on a worker and handed to the graphics card one a frame, before it is wanted. Posts, decks and trunks are walked against as they are drawn, and the old houses' unseen walls and floors are let go with the houses. From far off, blocks.
+// The home village as the great storm finds, breaks and leaves it, drawn (S10): from the moment its people set out for the hill, in place of the village's own homes and of its weather's parts (HomeVillageWeatherShown), which have shut it for the storm till then; each house as a body of its own in its three states (shut as it was, in the eye, in the morning), changed at the second the ruin says it goes; what stands and lies between the houses in the same three; the dock's deck with its boards gone; the palms about it down. Every mesh is made on a worker and handed to the graphics card one a frame, before it is wanted; the shapes the storm was worked out with are let go once these are made of them, and laid again if the village is ever drawn again (660). Posts, decks and trunks are walked against as they are drawn, and the old houses' unseen walls and floors are let go with the houses. From far off, blocks.
 public sealed class HomeStormShown : MonoBehaviour
 {
     public const float FarFrom = 0.035f, FellsEvery = 5f, FootprintPast = 0.75f, PalmFoot = 0.35f;
@@ -54,6 +54,7 @@ public sealed class HomeStormShown : MonoBehaviour
     void Make()
     {
         var plan = storm.plan;
+        HomeVillageAfter eye = storm.eye.Shaped(), morning = storm.morning.Shaped();
         far = new KitMesh();
         foreach (var b in HomeVillageMade.Settlement(plan).buildings)
         {
@@ -65,7 +66,7 @@ public sealed class HomeStormShown : MonoBehaviour
             {
                 if (!changes && state == 1) continue;
                 KitRecipe Whole() => HomeVillageKit.Make(b, plan, CottageDress.Below(b, (x, z) => plan.Ground(new Vector2(x, z))), null);
-                var recipe = state == 0 ? HomeVillageMade.In(Shut, Whole) : !changes ? Whole() : (state == 1 ? storm.eye : storm.morning).stood.Find(s => s.building.seed == b.seed).recipe;
+                var recipe = state == 0 ? HomeVillageMade.In(Shut, Whole) : !changes ? Whole() : (state == 1 ? eye : morning).stood.Find(s => s.building.seed == b.seed).recipe;
                 var set = houses[(b.seed, state)] = new Set();
                 Add(set, recipe, corner, way, b.mirrored);
                 if (state == 2) far.AddBlock(recipe, corner, way, b.mirrored);
@@ -77,12 +78,14 @@ public sealed class HomeStormShown : MonoBehaviour
         for (int k = 1; k < 3; k++)
         {
             between[k] = new Set();
-            foreach (var (recipe, corner, turn) in (k == 1 ? storm.eye : storm.morning).Between)
+            foreach (var (recipe, corner, turn) in (k == 1 ? eye : morning).Between)
                 if (!HomeVillageMadeShown.KeptByTheVillage.Contains(recipe.type)) Add(between[k], recipe, corner, Quaternion.Euler(0f, turn, 0f));
             if (k == 2)
-                foreach (var (recipe, corner, turn) in storm.morning.Between)
+                foreach (var (recipe, corner, turn) in morning.Between)
                     if (recipe.block.Count > 0) far.AddBlock(recipe, corner, Quaternion.Euler(0f, turn, 0f));
         }
+        storm.eye.LetShapesGo();
+        storm.morning.LetShapesGo();
     }
 
     IEnumerable<(Set set, string name)> Sets()
@@ -95,7 +98,7 @@ public sealed class HomeStormShown : MonoBehaviour
     {
         var making = Task.Run(() => HomeVillageMade.In(HomeStorm.Calm, () =>
         {
-            Make();
+            lock (storm) Make();
             return true;
         }));
         while (!making.IsCompleted) yield return null;

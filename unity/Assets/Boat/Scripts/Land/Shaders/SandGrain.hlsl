@@ -11,7 +11,7 @@ half3 SandGrained(half3 color, float2 q, BeachStep s, float pixel, float strong,
     BeachStep t;
     t.x = s.x.yx;
     t.y = s.y.yx;
-    float4 small = BeachLaid(q, s, LaidShingle, GrainAcross), rare = BeachLaid(q.yx + 0.13, t, LaidShingle, GrainRareAcross);
+    float4 small = BeachWhole(q, s, LaidShingle, GrainAcross), rare = BeachWhole(q.yx + 0.13, t, LaidShingle, GrainRareAcross);
     float light = dot(color, half3(0.3, 0.59, 0.11)), shown = seen * smoothstep(0.35, 0.7, rare.w);
     rise += LaidLean(small.xy) * (0.3 * seen);
     color *= 1.0 + seen * (0.5 * (small.z - 0.44) + 0.3 * (small.w - 0.72) + 0.42 * (rare.z - 0.44));

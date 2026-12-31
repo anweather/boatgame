@@ -64,7 +64,7 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
 - **Long sums kept in files** (#1708): `WorkKept` (what a file is of: the game's code, the switches that shape a world, the world's options, what the
   sum was given) over `RockKept` (reading and writing them, 512 MB at most, the one longest not visited out first): the broken rock, the grown home's ground, palms and shares
   (`HomePlanted`), an island's planting (`IslandPlanting.Kept`); since brief 655 what the sun meets first of the village (`SunStretchesKept`), home's hill path (`HillPathKept`), home's rock from
-  near (`Land/Raising/CliffsLaterKept`), the picture of the sand (`Look/LandingSandKept`) and the people's moves for the crowd (`City/Game/CrowdBakesKept`). In play in `IslandCache/rock` beside the game (the Editor's in `Builds/island-cache/rock`),
+  near (`Land/Raising/CliffsLaterKept`), the picture of the sand (`Look/LandingSandPacked`) and the people's moves for the crowd (`City/Game/CrowdBakesKept`). In play in `IslandCache/rock` beside the game (the Editor's in `Builds/island-cache/rock`),
   written once the island stands; `-no-island-cache` leaves them out; none in the tests. **Gotcha:** a sum kept so must be given everything it reads
   that is not code: add it to its print. **With a build:** the first start of a new version makes them all, so ship them: start the build itself once with
   the switches its players get, wait half a minute after the islands stand, and put what is then in `IslandCache/rock` into the build's own

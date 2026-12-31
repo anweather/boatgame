@@ -94,7 +94,12 @@ public class CityPeople : MonoBehaviour
         var plan = city.Plan;
         above = AboveFigures.Of(plan);
         CityFaces.People?.Prepare(plan, city.seed, city.Isles != null ? city.Isles.Key : 0, city.Blocks?.stallsDrawn, city.Blocks?.floors, city.Isles?.Shape, city.Centre, city.Squares?.known);
-        if (CityWardrobe.On && city.Blocks != null) CityFaces.People?.Covers(kept => new RainFound(RainCover.Of(city.Blocks, city.Furniture?.tiles.Values, city.Squares, city.GroundLocal, kept)));
+        if (CityWardrobe.On && city.Blocks != null) CityFaces.People?.Covers(kept =>
+        {
+            var found = new RainFound(RainCover.Of(city.Blocks, city.Furniture?.tiles.Values, city.Squares, city.GroundLocal, kept));
+            city.HasRead(CityScene.Reads.Rain);
+            return found;
+        });
         Materials(KitBuildings.People(plan?.theme?.kit));
         if (lamps == null && city.glow != null) lamps = new LampsCarried(transform, city.glow, city.Night.look.light);
         farMesh = PeopleShapes.Far("Person far");
