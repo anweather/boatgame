@@ -1019,6 +1019,9 @@
     <Compile Include="$(Game)Sea/BeachLook.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/BeachSands.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/LandingSand.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/LandingSandPacked.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/FineBlocks.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Look/FineBlocksRead.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Look/SandWaves.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaBlue.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Sea/SeaFromHigh.cs" Link="Game/%(Filename)%(Extension)" />
@@ -1168,6 +1171,7 @@
     <Compile Include="$(Game)Land/Raising/BrookStepMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/RiverStepMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/RocksStepMade.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/Raising/RockCorner.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/RoomAshore.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/BentDown.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/LandShownStepMade.cs" Link="Game/%(Filename)%(Extension)" />
