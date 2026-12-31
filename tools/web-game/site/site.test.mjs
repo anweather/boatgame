@@ -151,9 +151,9 @@ test('the plain figure is one of the people and moves as they do', async () => {
   for (const l of b.levels) assert.deepEqual([l.at, l.tri], [a.levels[1].at, a.levels[1].tri]);
 });
 
-test('a foul name is nobody\'s: the others read Somebody', () => {
+test('a foul name is nobody\'s: the others read Someone', () => {
   const named = (name) => membersOf([{ sameTab: false, peer: 'a', presence: { at: 'sea', name } }], isFoul)[0].name;
-  for (const bad of ['Fuck', 'F u c k', 'sh1thead', 'N\u0456gger']) assert.equal(named(bad), 'Somebody', bad);
+  for (const bad of ['Fuck', 'F u c k', 'sh1thead', 'N\u0456gger']) assert.equal(named(bad), 'Someone', bad);
   for (const good of ['Mia', 'J\u00fcrgen', '\u674e', 'Cassandra', 'Tern', 'Hancock']) assert.equal(named(good), good);
 });
 
@@ -163,16 +163,16 @@ test('a friend with an older page is said plainly, and how to come together; a p
   assert.equal(ofAnotherPage([]), null);
   assert.equal(ofAnotherPage([m('Mia', Edition)]), null);
   const old = ofAnotherPage([m('Mia', 0), m('Tom', Edition)]);
-  assert.ok(!old.renews && /^Mia still has an older page/.test(old.line) && /Mia closes it and opens your link again/.test(old.line), old.line);
-  assert.match(ofAnotherPage([m('Mia', 0), m('Tom', 3)]).line, /^Mia and Tom still have .* They close it and open/);
+  assert.ok(!old.renews && /^Mia has an older version/.test(old.line) && /reload the page/.test(old.line), old.line);
+  assert.match(ofAnotherPage([m('Mia', 0), m('Tom', 3)]).line, /^Mia and Tom have an older version/);
   const newer = ofAnotherPage([m('Mia', 0), m('Tom', Edition + 1)]);
-  assert.ok(newer.renews && /^Tom has a newer page/.test(newer.line));
+  assert.ok(newer.renews && /^Tom has a newer version/.test(newer.line));
 });
 
 test('in the common world an older page is said only of whoever is on one\'s own raft, and nobody is told to open a link they never had', () => {
   const all = [{ peer: 'a', name: 'Mia', edition: 0 }, { peer: 'b', name: 'Tom', edition: 0 }], said = (sails) => ofAnotherPage(all, { common: true, sails });
   assert.equal(said(() => false), null);
   const { line, renews } = said((peer) => peer === 'b');
-  assert.ok(!renews && /^Tom still has an older page/.test(line) && !/Mia|link/.test(line), line);
+  assert.ok(!renews && /^Tom has an older version/.test(line) && !/Mia|link/.test(line), line);
   assert.ok(ofAnotherPage([{ peer: 'c', name: 'Ann', edition: Edition + 1 }], { common: true, sails: () => false }).renews);
 });

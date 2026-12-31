@@ -250,11 +250,11 @@ async function screens() {
     await lets(ann);
     await ann.evaluate(() => Object.assign(window.walk.state, { pitch: -0.2, yaw: window.walk.voyage.pose.yaw + Math.PI }));
     await checked(`${own}: free on the raft`, safe);
-    await ann.locator('#people').evaluate((e) => e.click());
+    await ann.locator('#menu').evaluate((e) => e.click());
     await wait(300);
-    const box = await ann.locator('#party').boundingBox();
+    const box = await ann.locator('#panel').boundingBox();
     holds(`${own}: who is here fits`, box.x >= (safe?.left ?? 0) && box.x + box.width <= width - (safe?.right ?? 0) && box.y + box.height <= height, JSON.stringify(box));
-    await ann.locator('#people').evaluate((e) => e.click());
+    await ann.locator('#menu').evaluate((e) => e.click());
   }
 }
 

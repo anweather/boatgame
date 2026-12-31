@@ -9,7 +9,7 @@ import test from 'node:test';
 const kept = new Map(), laid = mkdtempSync(join(tmpdir(), 'worldlist-')), at = (f) => fileURLToPath(new URL(f, import.meta.url));
 globalThis.localStorage = { getItem: (k) => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v), removeItem: (k) => kept.delete(k) };
 writeFileSync(join(laid, 'package.json'), '{"type":"module"}');
-for (const f of ['page/worldlist.js', 'page/comeback.js', 'page/stood.js', '../../walk-sail/page/folk.js']) copyFileSync(at(f), join(laid, f.split('/').at(-1)));
+for (const f of ['page/worldlist.js', 'page/comeback.js', 'page/stood.js', '../../walk-page/page/says.js', '../../walk-sail/page/folk.js']) copyFileSync(at(f), join(laid, f.split('/').at(-1)));
 writeFileSync(join(laid, 'ports.js'), "export const portOf = (key) => ({ 'cap-landing': { head: [777.7, 159.4] }, 'salt-quarter': { head: [760.8, 544.1] } })[key] ?? null;\n");
 const list = await import(pathToFileURL(join(laid, 'worldlist.js')).href), { folkBack, isWhole, wayBack } = await import(pathToFileURL(join(laid, 'comeback.js')).href), { packed } = await import(pathToFileURL(join(laid, 'folk.js')).href);
 const Day = 86400e3, Now = new Date(2026, 11, 31, 15).getTime(), told = (more = {}) => ({ sea: 1, name: '', played: Now - Day, seen: Now - Day, days: 89, hour: 500, gone: 100, mine: { place: 'home-village', on: 0 }, crew: [], more: 0, ...more }), Signs = '34679CDFHJKMNPQRTVWXY', code = (n) => Array.from({ length: 6 }, (_, i) => Signs[Math.floor(n / 21 ** i) % 21]).join('');
@@ -62,20 +62,20 @@ test('worlds of one list hardly ever look or sound alike', () => {
 
 test('what is said of a world: who is there now, who else, when, and its end when it is near', () => {
   const say = (more, w = {}) => list.linesOf({ code: code(1), told: told(more), ...w }, { now: Now });
-  assert.deepEqual([say().who, say().when, say().mine], ['Nobody else yet', 'Last played yesterday', 'You were in the village']);
-  assert.equal(say({ crew: [{ name: 'Ann', who: 1, here: { place: 'cap-landing', on: 0 } }, { name: 'Bo', who: 2 }] }).here, 'Ann is there now, in the town in the caps');
-  assert.equal(say({ crew: [{ name: 'Ann', here: {} }, { name: 'Bo', here: { place: 'the-cay', on: 1 } }] }).here, 'Ann and Bo are there now');
+  assert.deepEqual([say().who, say().when, say().mine], ['No one else has joined yet', 'Last played yesterday', 'You were in the home village']);
+  assert.equal(say({ crew: [{ name: 'Ann', who: 1, here: { place: 'cap-landing', on: 0 } }, { name: 'Bo', who: 2 }] }).here, 'Ann is playing now, in the mushroom town');
+  assert.equal(say({ crew: [{ name: 'Ann', here: {} }, { name: 'Bo', here: { place: 'the-cay', on: 1 } }] }).here, 'Ann and Bo are playing now');
   assert.equal(say({ crew: ['Ann', 'Bo', 'Cy', 'Di'].map((name) => ({ name })), more: 2 }).who, 'With Ann, Bo, Cy and 3 more');
-  assert.match(say({ played: Now - 80 * Day, days: 10 }).when, /Gone in 10 days if nobody plays$/);
+  assert.match(say({ played: Now - 80 * Day, days: 10 }).when, /Deleted in 10 days if no one plays$/);
   assert.match(say({ days: 1 }).when, /1 day if/);
   assert.equal(say({ mine: { place: 'home-village', on: 1, with: 'rar' } }).mine, 'You were on the raft with Rar');
-  assert.equal(say({}, { gone: true }).who, 'It is no longer there.');
-  for (const [ago, is] of [[60e3, 'just now'], [5 * 3600e3, 'earlier today'], [Day, 'yesterday'], [6 * Day, '6 days ago'], [21 * Day, '3 weeks ago'], [75 * Day, '3 months ago']]) assert.equal(list.whenOf(Now - ago, Now), is);
+  assert.equal(say({}, { gone: true }).who, 'This world no longer exists.');
+  for (const [ago, is] of [[60e3, 'less than an hour ago'], [5 * 3600e3, 'earlier today'], [Day, 'yesterday'], [6 * Day, '6 days ago'], [21 * Day, '3 weeks ago'], [75 * Day, '3 months ago']]) assert.equal(list.whenOf(Now - ago, Now), is);
 });
 
 test('friends who are not here now are named, and nobody twice', () => {
   const w = { told: told({ crew: ['Ann', 'Bo', 'Bo', '', 'Cy'].map((name) => ({ name })) }) };
-  assert.equal(list.awayOf(w, ['Cy']), 'Ann and Bo are not here now.');
+  assert.equal(list.awayOf(w, ['Cy']), 'Ann and Bo are offline.');
   assert.equal(list.awayOf(w, ['Ann', 'Bo', 'Cy']), '');
   assert.equal(list.awayOf(null), '');
 });

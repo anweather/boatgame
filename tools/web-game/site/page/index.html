@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <base href="{base}">
-<title>A boat game, still being made</title>
+<title>{says.title}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="description" content="Wake on a beach, make a raft, and sail for the smoke. Send the link, and your friend is on your raft.">
+<meta name="description" content="{says.about}">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#1c2a33">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta property="og:title" content="Come aboard">
-<meta property="og:description" content="A boat game, still being made. Open the link and you are on the raft.">
+<meta property="og:title" content="{says.cardTitle}">
+<meta property="og:description" content="{says.cardAbout}">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="page.css">
 {preloads}
@@ -28,84 +28,90 @@
 <p id="house"></p>
 <p id="sits"></p>
 <p id="under"><b></b><span></span></p>
-<div id="bar"><button id="people" aria-label="Who is here, the hour, the words, your hand"></button></div>
-<div id="panel">
-<label for="hour" id="hour-said"><span>Noon</span><span>Low sun</span><span>Dusk</span></label>
-<input id="hour" type="range" min="0" max="1" step="0.001" value="0.5" aria-label="The hour">
-<p id="company" hidden></p>
-<p id="hour-all">The hour goes by itself here, the same for everybody.</p>
-<label id="same-row"><input id="same" type="checkbox" checked> The same hour for all of us</label>
-<div id="words"><p>Words</p>
-<label for="words-size"><span>Small</span><span>Large</span></label>
-<input id="words-size" type="range" min="0" max="3" step="1" value="0" aria-label="How large words are">
-<label for="words-glow"><span>Soft glow</span><span>Strong glow</span></label>
-<input id="words-glow" type="range" min="0" max="2" step="1" value="0" aria-label="How strong the glow behind words is">
-<label id="under-row"><input id="words-under" type="checkbox"> What people say, at the top too</label></div>
-<label id="left-row"><input id="left-hand" type="checkbox"> I play with my left hand</label>
-<label id="drag-row"><input id="drag-other" type="checkbox"> Dragging turns the view the other way</label>
-<div class="row"><button id="wave">Wave</button><button id="sit">Sit down</button></div>
-<div class="row"><button id="back">Back to the landing</button></div>
+<div id="bar"><button id="people" hidden></button><button id="menu" aria-label="{says.menu}" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5H20M4 12H20M4 17.5H20"/></svg></button></div>
+<section id="panel" role="dialog" aria-label="{says.menu}">
+<div id="menu-first" class="page">
+<button id="menu-keep" class="main">{says.keepPlaying}</button>
+<button id="bring">{says.invite}</button>
+<button id="menu-who" class="leads" hidden>{says.whoIsHere} <b></b></button>
+<button id="menu-settings" class="leads">{says.settings}</button>
+<button id="back"><span></span><small>{says.backToNote}</small></button>
+<button id="leave"><span></span><small>{says.leaveNote}</small></button>
+<div id="menu-foot"><span id="places-row"></span><button id="phone" hidden>{says.menuDevice}</button><button id="say">{says.feedback}</button></div>
 </div>
-<section id="party" aria-label="Who is here">
+<div id="party" class="page" hidden>
+<h2><button class="turns-back" aria-label="{says.back}"></button>{says.whoIsHere}</h2>
 <p id="world-name" hidden></p>
 <ul id="party-list"></ul>
 <p id="party-line"></p>
 <p id="page-line"></p>
-<div class="row"><button id="renew" class="main" hidden>Open the newer page</button></div>
-<div class="row"><button id="bring" class="main">Bring a friend</button><button id="door" hidden></button></div>
-<div class="row" id="places-row"></div>
-<div class="row" id="sound-here"></div>
-<div class="row"><button id="button">Settings: the hour, the words, your hand</button></div>
-<div class="row"><button id="phone" hidden>Bring this world to another phone</button></div>
-<div class="row"><button id="say">Say what you think</button><button id="leave">Leave</button></div>
+<button id="renew" hidden>{says.renew}</button>
+<button id="door" hidden></button>
+</div>
+<div id="settings" class="page" hidden>
+<h2><button class="turns-back" aria-label="{says.back}"></button>{says.settings}</h2>
+<label class="switch"><span>{says.sound}</span><input id="sound" type="checkbox" role="switch" checked></label>
+<label class="switch"><span>{says.subtitles}</span><input id="words-under" type="checkbox" role="switch"></label>
+<div class="slides"><label for="words-size">{says.textSize}</label><div><i class="small">A</i><input id="words-size" type="range" min="0" max="3" step="1" value="0"><i>A</i></div></div>
+<div class="slides"><label for="words-glow">{says.textShadow}</label><div><em>{says.softer}</em><input id="words-glow" type="range" min="0" max="2" step="1" value="0"><em>{says.stronger}</em></div></div>
+<label class="switch" id="left-row"><span>{says.leftHanded}</span><input id="left-hand" type="checkbox" role="switch"></label>
+<label class="switch" id="drag-row"><span>{says.dragsOther}</span><input id="drag-other" type="checkbox" role="switch"></label>
+<div class="slides" id="hour-row"><label for="hour">{says.timeOfDay}</label><input id="hour" type="range" min="0" max="1" step="0.001" value="0.5"><p id="hour-said"></p>
+<label id="same-row" class="switch"><span>{says.sameTime}</span><input id="same" type="checkbox" role="switch" checked></label></div>
+</div>
 </section>
 <form id="ask">
-<p>What would you do next?</p>
-<textarea id="ask-words" rows="2" maxlength="300" aria-label="What would you do next?"></textarea>
+<p id="ask-title">{says.askTitle}</p>
+<textarea id="ask-words" rows="2" maxlength="300" aria-label="{says.askTitle}"></textarea>
 <div id="faces"></div>
 <p id="ask-note"></p>
-<div class="row"><button type="button" id="ask-later">Not now</button><button type="submit" class="main" id="ask-send">Keep it</button></div>
+<div class="row"><button type="button" id="ask-later">{says.later}</button><button type="submit" class="main" id="ask-send">{says.send}</button></div>
 <p id="ask-version">{said}</p>
 </form>
 <form id="naming">
-<label for="naming-name">What shall they call you?</label>
+<label for="naming-name">{says.yourName}</label>
 <input id="naming-name" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">
 <p id="naming-link"></p>
-<div class="row"><button type="button" id="naming-shut">Close</button><button type="submit" class="main" id="naming-go">Send the link</button></div>
+<div class="row"><button type="button" id="naming-shut">{says.close}</button><button type="submit" class="main" id="naming-go">{says.sendInvite}</button></div>
 </form>
 <p id="news" role="status"></p>
 <form id="lent">
+<p id="lent-title">{says.otherDevice}</p>
 <p id="lent-said"></p>
 <p id="lent-word"></p>
 <p id="lent-link"></p>
-<div class="row"><button type="button" id="lent-shut">Close</button><button type="submit" class="main" id="lent-send">Send it to myself</button></div>
+<p id="lent-yours">{says.otherDeviceYours}</p>
+<div class="row"><button type="button" id="lent-shut">{says.close}</button><button type="submit" class="main" id="lent-send">{says.otherDeviceSend}</button></div>
 </form>
 <form id="called">
-<label for="called-name">What do you call this world?</label>
+<label for="called-name">{says.worldName}</label>
 <input id="called-name" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done">
-<div class="row"><button type="button" id="called-shut">Close</button><button type="submit" class="main">That is it</button></div>
+<div class="row"><button type="button" id="called-shut">{says.cancel}</button><button type="submit" class="main">{says.save}</button></div>
 </form>
 <main id="first">
 <div id="first-in">
-<h1>A boat game, <br>still being made</h1>
-<section id="picked" aria-label="Your last world" hidden></section>
+<h1>{says.title}<small>{says.early}</small></h1>
+<section id="picked" aria-label="{says.ownWorlds}" hidden></section>
 <p id="first-line" role="status"></p>
-<label id="first-name" for="name"><span>What shall they call you?</span><input id="name" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"></label>
+<label id="first-name" for="name"><span>{says.yourName}</span><input id="name" maxlength="24" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"></label>
 <button id="go" class="main" hidden></button>
-<button id="beside" hidden></button>
 <div id="first-share"><i></i></div>
-<ul id="worlds" aria-label="Your own worlds" hidden></ul>
-<button id="fresh" hidden>A world of my own<small>only who has its link comes there</small></button>
-<p id="worlds-note" hidden>This browser holds the way back to your worlds. If its memory is emptied they are lost to you, unless another phone of yours has them too.</p>
-<p id="first-minds">Some people here are played by a computer.<span id="first-company" hidden> What you type to them may be sent to a company that answers for them: no names or addresses, please.</span></p>
-<a id="first-been" href="#been" hidden>Begin with the raft already made</a>
-<a id="first-fast" href="#speed">How fast is this phone?</a>
+<p id="first-minds">{says.computer}</p>
+<button id="more" aria-expanded="false" aria-controls="first-more">{says.more}</button>
+<div id="first-more" hidden>
+<button id="beside" hidden></button>
+<ul id="worlds" aria-label="{says.ownWorlds}" hidden></ul>
+<p id="worlds-note" hidden>{says.worldsNote}</p>
+<button id="fresh" hidden>{says.ownWorld}<small>{says.ownWorldNote}</small></button>
+<a id="first-been" href="#been" hidden>{says.skipIntro}</a>
+<a id="first-fast" href="#speed">{says.speedTest}</a>
+</div>
 </div>
 </main>
-<div hidden><main id="places"></main><h1 id="title"></h1><p id="said"></p><div id="who"></div><ol id="list"></ol><p id="wait"></p><p id="wait-name"></p><p id="wait-line"></p><i id="wait-share"></i><button id="others"></button><button id="been"></button><label id="breath-row"><input id="breath" type="checkbox" checked></label></div>
-<section id="trouble"><h2>That did not work</h2><p id="trouble-said"></p><button id="again">Try again</button></section>
+<div hidden><button id="button"></button><p id="company"></p><button id="wave"></button><button id="sit"></button><main id="places"></main><h1 id="title"></h1><p id="said"></p><div id="who"></div><ol id="list"></ol><p id="wait"></p><p id="wait-name"></p><p id="wait-line"></p><i id="wait-share"></i><button id="others"></button><button id="been"></button><label id="breath-row"><input id="breath" type="checkbox" checked></label></div>
+<section id="trouble"><h2>{says.trouble}</h2><p id="trouble-said"></p><button id="again">{says.again}</button></section>
 <pre id="debug"></pre>
-<noscript><p style="position:fixed;inset:0;padding:30vh 24px;background:#1c1a26;z-index:20">This is a game that runs in the page: it needs JavaScript.</p></noscript>
+<noscript><p style="position:fixed;inset:0;padding:30vh 24px;background:#1c1a26;z-index:20">{says.needsScript}</p></noscript>
 <script type="module" src="start.js"></script>
 </body>
 </html>

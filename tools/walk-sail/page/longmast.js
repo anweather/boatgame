@@ -1,4 +1,5 @@
 // The long mast at home, for whoever has come over the sea (the game's own thing between two): it lies above the beach, and whoever takes an end drags it to its two crutches by the dock, alone or with a friend at the other end. There it stays with a ribbon round it in the colour of each who carried it, the next raft's mast, beside a raft that has none yet, and whoever comes by the same link finds it there; another lies where the first did. What may be done is the rules' (LongMast.cs); who has which end is told by each page for itself, and where it lies by whoever had it last.
+import { Says } from './says.js';
 import { kept } from './screen.js';
 import { Arms } from './arms.js';
 import { LongMast$ } from './crew.js';
@@ -116,7 +117,7 @@ export class LongMast {
     this.caughtFor += dt;
     if (this.caughtFor < Caught) return;
     Object.assign(this, { caughtAt: null, caughtFor: 0 });
-    this.voyage.says('The mast is caught on something. Go round, or <b>let go</b> and take it again.', 6);
+    this.voyage.says(Says.sails.mastCaught, 6);
   }
 
   returns(dt) {

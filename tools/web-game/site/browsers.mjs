@@ -82,6 +82,22 @@ export async function shot(page, file) {
 
 export const ready = (page) => until(page, () => !document.getElementById('go').hidden && !document.getElementById('go').disabled);
 
+export async function atMenu(page, on = 'menu-first') {
+  if (!(await page.evaluate(() => document.getElementById('panel').classList.contains('on')))) await page.click('#menu');
+  await page.waitForFunction(() => document.getElementById('panel').classList.contains('on'));
+  if (on === 'menu-first') return;
+  if (await page.locator(`#${on}`).isHidden()) await page.evaluate((id) => document.getElementById({ party: 'menu-who', settings: 'menu-settings' }[id]).click(), on);
+  await page.locator(`#${on}`).waitFor();
+}
+
+export const shutsMenu = async (page) => {
+  if (await page.evaluate(() => document.getElementById('panel').classList.contains('on'))) await page.click('#menu');
+};
+
+export async function moreOf(page) {
+  if (await page.locator('#first-more').isHidden()) await page.click('#more');
+}
+
 export async function goes(page, name) {
   await ready(page);
   if (name && await page.locator('#name').waitFor({ timeout: 1500 }).then(() => true, () => false)) await page.fill('#name', name);

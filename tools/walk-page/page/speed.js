@@ -1,8 +1,9 @@
 // The speed test anybody can run: an address that ends in #speed walks and sails by itself through the four places (the cay, the sea with the village coming in, the dock, the fire at dusk), fifteen seconds each, and then shows one short line to copy: frames a second at each, the size drawn, the card's name, what was sent. Nothing leaves the page. The counting tools of tools/web-game/phone stand in the very same places.
 import { cardOf } from './measure.js';
 
+import { Says } from './says.js';
 const Settles = 3, Lasts = 12, Fire = [1286.3, 866.8], Off = 130, Deck = [0.3, 0.02, -1.3];
-export const Places = ['cay', 'sea', 'dock', 'fire'], Shown = { cay: 'On the beach', sea: 'At sea', dock: 'On the dock', fire: 'By the fire' };
+export const Places = ['cay', 'sea', 'dock', 'fire'], Shown = Says.speedPlaces;
 const wait = (s) => new Promise((r) => setTimeout(r, s * 1000)), around = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
 async function until(test, seconds) {
@@ -133,9 +134,9 @@ function shows(line) {
   box.style.cssText = css;
   said.textContent = line;
   said.style.cssText = 'margin:0 0 12px;user-select:all;-webkit-user-select:all;overflow-wrap:anywhere';
-  copy.textContent = 'Copy this line';
+  copy.textContent = Says.speedCopy;
   copy.style.cssText = 'font:inherit;padding:10px 16px;background:#2b241b;color:#f4ead6;border:0;border-radius:8px';
-  copy.addEventListener('click', () => navigator.clipboard?.writeText(line).then(() => (copy.textContent = 'Copied'), () => getSelection().selectAllChildren(said)));
+  copy.addEventListener('click', () => navigator.clipboard?.writeText(line).then(() => (copy.textContent = Says.speedCopied), () => getSelection().selectAllChildren(said)));
   box.append(said, copy);
   return box;
 }
@@ -143,7 +144,7 @@ function shows(line) {
 function tells(place, k) {
   const said = document.getElementById('speed-at') ?? document.body.appendChild(Object.assign(document.createElement('p'), { id: 'speed-at' }));
   said.style.cssText = 'position:fixed;left:0;right:0;top:calc(14px + env(safe-area-inset-top));z-index:98;margin:0;text-align:center;color:#fff;text-shadow:0 1px 4px #000c;font:17px/1.4 Georgia,serif;pointer-events:none';
-  said.textContent = `${Shown[place]}: ${k + 1} of ${Places.length}. It goes by itself.`;
+  said.textContent = Says.speedStep(Shown[place], k + 1, Places.length);
 }
 
 export async function runs(seconds = Lasts, settles = Settles) {

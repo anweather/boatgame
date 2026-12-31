@@ -1,5 +1,6 @@
 // Whoever sails along while another has the oar: three places on her, each one touch away. At the bow, on the side the wind comes from, one sits and sees the way; that is where one is set down by coming aboard second, or when the other takes the oar. At the mast one stands and sees further; beside the oar one tends the sail, and she goes faster for it. It says too how far the sail lets one's own eye through, which nobody else sees, and has whoever is idle under a fallen mast ask the other for the oars by one touch.
 import { Cries } from './looks.js';
+import { Says } from './says.js';
 import { kept, rimmed } from './screen.js';
 
 export const Bow = 'bow', Mast = 'look', Rope = 'tends', MastZ = 1.4, Full = 2.2, None = 3.1, Lets = 0.82, Half = 0.55, Tells = 4, Free = 3, Room = 98;
@@ -91,7 +92,7 @@ export class Along {
   }
 
   says(v) {
-    if (v.letGo || v.oarHeld) v.tells_(`${v.nameOf(v.present().find((f) => f.said.me === v.crew.oar))} has the oar now.`, 4);
+    if (v.letGo || v.oarHeld) v.tells_(Says.sails.steers(v.nameOf(v.present().find((f) => f.said.me === v.crew.oar))), 4);
   }
 
   leaves() {
@@ -108,7 +109,7 @@ export class Along {
     const { voyage: v } = this;
     if (this.place !== Bow || v.clock - this.sat < Tells || Math.hypot(v.row[7], v.row[9]) < 1 || v.morning?.warned) return;
     v.pointsTaught = true;
-    v.tells_(v.page.touch ? 'You see the way, the oar cannot. <b>Rest a finger</b> on what lies ahead: your friend sees where.' : 'You see the way, the oar cannot. <b>Hold the mouse</b> on what lies ahead: your friend sees where.', 8, 'the bow');
+    v.tells_(Says.sails.bow(v.page.touch), 8, 'the bow');
   }
 
   askable() {

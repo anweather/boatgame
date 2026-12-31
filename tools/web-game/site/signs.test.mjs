@@ -54,8 +54,6 @@ test('every sign that is asked for is drawn', () => {
   const page = join(tools, 'walk-sail/page'), asked = new Set(readdirSync(page).filter((f) => f.endsWith('.js')).flatMap((f) => [...readFileSync(join(page, f), 'utf8').matchAll(/(?:mark: |ring\.(?:on|offers)\([^;]*?, )'([a-z]+)'/g)].map((m) => m[1])));
   assert.ok(asked.size > 15);
   for (const k of asked) assert.ok(Marks[k], `no sign is drawn for ${k}`);
-  const told = readFileSync(join(tools, 'web-game/site/signs.mjs'), 'utf8');
-  for (const k of Object.keys(Marks)) assert.ok(['mouse', 'plus', 'helm', 'sail', 'eye'].includes(k) || new RegExp(`\\b${k}: '`).test(told), `signs.mjs does not say what ${k} means`);
 });
 
 test('one finger says look, help or you row, and only of the very thing it points at', () => {

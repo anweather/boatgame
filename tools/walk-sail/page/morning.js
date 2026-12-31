@@ -4,6 +4,7 @@ import { Beach$, Greeter$ } from './begins.js';
 import { BeachSeen } from './beachseen.js';
 import { dayOf } from './day.js';
 import { Ring } from './ring.js';
+import { Says } from './says.js';
 import { Turning, turnedBy } from './turning.js';
 import { Watched } from './watched.js';
 import { Who } from './friends.js';
@@ -242,7 +243,7 @@ export class Morning {
     }
     if (this.greets >= 0 && this.handAt && Math.hypot(at[0] - this.handAt[0], at[1] - this.handAt[1]) < (this.touch ? 90 : 320)) {
       this.hand = { id: t.id, at, x: t.x, y: t.y, raises: true };
-      this.voyage.page.hint('You raise your hand', 1.6);
+      this.voyage.page.hint(Says.hints.wave, 1.6);
       return 'hand';
     }
     if ((this.touch || ['mast', 'back', 'drift', 'bow', 'look', 'tends'].includes(this.signIs)) && Mended && this.signAt && [this.signAt, ...(this.stoodAt ?? []).filter((o) => o.is === this.signIs).map((o) => o.at)].some(([x, y]) => Math.hypot(at[0] - x, at[1] - y) < (this.touch ? 44 : 60))) return this.signed() ? 'hand' : null;
@@ -532,7 +533,7 @@ export class Morning {
     const since = voyage.trip?.[0] ? voyage.trip[1] : -999, danger = this.aboard && !this.mastless && !voyage.sailDown && since > -Warns && since < Struck;
     this.warned = danger;
     this.ring.warns(danger);
-    if ((this.afoot || voyage.on === 'sea') && !this.home && !this.met) return void this.ring.on((this.signAt = this.boardsAt()), 'steps');
+    if ((this.afoot || voyage.on === 'sea') && !this.home && !this.met) return void this.ring.on((this.signAt = this.boardsAt()), 'getson');
     const waits = voyage.castsAt ? voyage.ashore()[0] : null;
     if (waits) return void this.ring.on(this.screen([waits.at[0], waits.at[1] + 1.95, waits.at[2]], Mended) && this.kept(this.screen([waits.at[0], waits.at[1] + 1.95, waits.at[2]], Mended)), 'hand');
     const calls = voyage.pulls ? null : voyage.calling(), over = calls && this.screen([calls.at[0], calls.at[1] + 1.75, calls.at[2]], Mended);
@@ -667,12 +668,12 @@ export class Morning {
       voyage.sheeted = false;
       watched.did('broke');
       this.noise('breaks');
-      if (voyage.on === 'raft' && voyage.mates().length) voyage.tells_('The mast is gone. <b>Take the oars</b>: two row faster than one.', 9);
+      if (voyage.on === 'raft' && voyage.mates().length) voyage.tells_(Says.sails.mastGone, 9);
       this.leans = row[13] * pose.axes[0][0] + row[15] * pose.axes[0][2] > 0 ? 1 : -1;
     }
     if (this.mended && this.afoot && Math.hypot(this.body.at[0] - pose.at[0], this.body.at[2] - pose.at[2]) < 14) {
       this.mended = false;
-      voyage.page.hint(row[31] > 0.9 && voyage.fair('the-cay') ? 'They have given her a new mast, and the wind blows for the cay now.' : 'They have given her a new mast.', 8);
+      voyage.page.hint(row[31] > 0.9 && voyage.fair('the-cay') ? Says.sails.newMastWind : Says.sails.newMast, 8);
     }
     if (!this.mastless) return;
     if (!broken) return void Object.assign(this, { broke: null, rows: false, stands: 0, mended: true });

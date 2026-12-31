@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { aboard, quiet, stands, wait } from './asea.mjs';
-import { goes, shot, until } from './browsers.mjs';
+import { goes, moreOf, shot, until } from './browsers.mjs';
 import { served } from './serve.mjs';
 
 const [folder, older] = process.argv.slice(2).map((f) => resolve(f)), { chromium } = createRequire(import.meta.url)('playwright'), kept = mkdtempSync(join(tmpdir(), 'try-older-')), wrong = [], said = [];
@@ -57,10 +57,11 @@ try {
   await stood.ends();
   stood = await up(resolve(import.meta.dirname, '../../..'), port);
   p = await opens(stood.at);
-  await until(p, () => document.querySelectorAll('#worlds > li').length === 1 && document.getElementById('go').textContent === 'Come in', null, 20000);
+  await until(p, () => document.querySelectorAll('#worlds > li').length === 1 && document.getElementById('go').textContent === 'Play', null, 20000);
   const seen = await p.evaluate(() => [document.getElementById('first-line').innerText, document.querySelector('#worlds > li')?.innerText ?? '']);
   await shot(p, join(folder, 'older-first.png'));
-  holds('the world of the older version stands in the list, below the one everybody lands in', /You were in the village/.test(seen[1]), JSON.stringify(seen));
+  holds('the world of the older version stands in the list, below the one everybody lands in', /You were in the home village/.test(seen[1]), JSON.stringify(seen));
+  await moreOf(p);
   await p.click('#worlds > li .opens');
   await until(p, (c) => location.pathname.endsWith(c), was.code, 15000);
   if (!(await until(p, () => window.walk?.state?.walking && document.getElementById('first').classList.contains('gone'), null, 12000))) await goes(p);

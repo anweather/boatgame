@@ -1,5 +1,6 @@
 // What hands find on the quay of the White Salt City (ports.js asks for this once somebody is on the way). The long saw, the thing between two there: one at each grip, a pull each, and a slab of rose salt comes off the block; carried to the palm-wood frame by the causeway and set before its flame it glows there in the colours of both, and stays for whoever comes by the same link; one alone pushes the blade back between two pulls. A tub of brine: a dry palm frond stood in it comes out white with grown salt, and stands at the raft's bow on every sea after. A handful of salt: thrown into the fire it makes the flame leap up yellow. And whoever has waded in the brine is white to the knee, and stays so. What may be done is the rules' (SaltSaw.cs); how one is shown a thing and walks to it is the small furnace's (cone.js).
 import { rimmed } from './screen.js';
+import { Says } from './says.js';
 import { Furnace } from './cone.js';
 import { SaltSaw$ } from './crew.js';
 import { dyeOf } from './dyes.js';
@@ -172,7 +173,7 @@ export class Quay extends Furnace {
     this.dip = 0;
     this.sets({ has: Bough });
     this.voyage.morning?.noise('goes in');
-    this.voyage.says('Salt grew on it.', 5, 'bough');
+    this.voyage.says(Says.sails.boughSalted, 5, 'bough');
   }
 
   wades(afoot, body) {
@@ -180,7 +181,7 @@ export class Quay extends Furnace {
     if (ways.knees || !afoot || z < 132 || y > SaltSaw$.KneeDeep || ground > SaltSaw$.KneeDeep) return;
     ways.knees = true;
     this.voyage.told_ = -9;
-    this.voyage.says('You are white to the knee.', 6, 'knees');
+    this.voyage.says(Says.sails.saltKnees, 6, 'knees');
   }
 
   high(x, z, up = 0) {
@@ -310,7 +311,7 @@ export class Quay extends Furnace {
     this.white.add(this.voyage.raft);
     this.sets({ has: 0 });
     this.fastened = this.clock;
-    this.voyage.says('It stands at her bow now.', 6, 'bow');
+    this.voyage.says(Says.sails.boughAboard, 6, 'bow');
     this.voyage.morning?.noise('goes in');
     return true;
   }

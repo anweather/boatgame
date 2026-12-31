@@ -1,10 +1,11 @@
 // "Look, there!": one touch for it. A finger that rests on something out there for half a moment, or a tap on it from the raft, and one's figure points at it; a mark in one's own colour stands on that very spot of the world, for oneself and for every friend near, with a call from where one stands; at the screen's edge it leans the way to turn. Whoever has looked there is seen to have looked. A ring that fills round the resting finger is all that teaches it. In the common world a stranger's "look!" goes as far as a voice and "help!" as far as one can still come; "you row!" is read by those on the same raft alone (heardAs). Where the spot is, is found by the sea's plane, the ground and the walls; the voyage carries it to the others.
 import { Marks as Signs, Ring } from './ring.js';
+import { Says as Words } from './says.js';
 import { Who } from './friends.js';
 import { edges, kept, walkingSide } from './screen.js';
 
 export const Holds = 0.45, Lingers = 0.75, Begins = 0.14, Slips = 11, Lasts = 11, Looked = 0.7, After = 4, Answered = 6, Within = 0.2, Far = 900, Sky = 300, Wall = 60, Low = 0.62, HelpWithin = 90, LooksWithin = 40;
-export const Cries = { None: 0, Help: 1, Row: 2 }, Says = ['look!', 'help!', 'you row!'];
+export const Cries = { None: 0, Help: 1, Row: 2 }, Says = Words.calls;
 const around = (a) => Math.atan2(Math.sin(a), Math.cos(a)), svg = `<svg viewBox="-15 -15 30 39">${Signs.points}</svg><em><svg viewBox="-12 -12 24 24"><path d="M-6 0L-2 5L6 -5"/></svg></em>`;
 
 export const holdsFor = (x, y, wide, high, walks) => (y > high * Low || y > high - 130 ? (walks ? null : Lingers) : Holds);

@@ -29,7 +29,7 @@ try {
   const code = new URL(ann.url()).pathname.slice(1), ben = await b.opens(code, { name: 'new', phone: true });
   ben.phone = true;
   await goes(ben, 'Ben');
-  holds('the new page says how to come together', await until(ben, () => document.getElementById('news').classList.contains('on') && /older page/.test(document.getElementById('news').textContent), null, 15000), await ben.evaluate(() => document.getElementById('news').textContent));
+  holds('the new page says how to come together', await until(ben, () => document.getElementById('news').classList.contains('on') && /older version/.test(document.getElementById('news').textContent), null, 15000), await ben.evaluate(() => document.getElementById('news').textContent));
   await shot(ben, join(folder, 'older-says.png'));
   await Promise.all([ann, ben].map(quiet));
   await aboard(ann, 0.3);

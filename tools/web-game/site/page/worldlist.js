@@ -1,9 +1,11 @@
 // The worlds this browser has the keys of, twelve at the most, and the common ones (common.js) beside them: kept in its memory with a secret for each (32 signs, told to the server alone), what the server last said of them, what each is called and its sign (a sail in colours of its own over the place and the hour one left), and the asking: how they stand, off the list, another name, a word for another phone. No game in it, and nothing drawn but the sign.
+import { listing, Places as Where, Says } from './says.js';
+
 export const Most = 12, Commons = 6, Near = 14, WordLong = 8, Shelf = 'worlds';
 const Signs = '34679CDFHJKMNPQRTVWXY', Code = /^[A-Z0-9]{6}$/, Key = /^[0-9a-f]{32}$/, Day = 86400e3;
 const Firsts = ['Long', 'Quiet', 'Red', 'Early', 'Salt', 'Low', 'Bright', 'Slow', 'High', 'Warm', 'Grey', 'Far', 'Small', 'Late', 'Blue', 'Windy', 'Old', 'Still', 'White', 'Green', 'Round', 'Steady', 'Wide', 'Golden'];
 const Seconds = ['Swell', 'Tern', 'Reef', 'Lantern', 'Cay', 'Rope', 'Heron', 'Tide', 'Kelp', 'Oar', 'Cowrie', 'Smoke', 'Palm', 'Gull', 'Shoal', 'Raft', 'Current', 'Mast', 'Lagoon', 'Driftwood', 'Breaker', 'Harbour', 'Conch', 'Sail'];
-const Places = { 'the-cay': 'on the beach', 'home-village': 'in the village', 'cap-landing': 'in the town in the caps', 'cone-landing': 'at the smoking mountain', 'salt-quarter': 'in the white salt city', 'near-village': 'in the near village', 'home-hill': 'on the hill behind the village' };
+const Places = { 'the-cay': Where.beach, 'home-village': Where.village, 'cap-landing': Where.caps, 'cone-landing': Where.mountain, 'salt-quarter': Where.salt, 'near-village': Where.near, 'home-hill': Where.hill };
 const With = { rar: 'Rar', kas: 'Kas' };
 const Sails = ['#c9503c', '#e0a13a', '#3f7f8c', '#7a9a4a', '#d8c9a4', '#8a5a86', '#d77f5b', '#4b6ea8'];
 const Lands = { 'the-cay': 'M4 41Q16 34 30 41Z', 'home-village': 'M2 41Q10 27 20 33T38 41Z', 'cap-landing': 'M5 41V33Q9 25 14 33V41ZM15 41V30Q21 19 28 30V41Z', 'cone-landing': 'M2 41L17 18L21 18L36 41Z', 'salt-quarter': 'M3 41V31H12V26H22V31H32V41Z' };
@@ -11,7 +13,7 @@ const Lands = { 'the-cay': 'M4 41Q16 34 30 41Z', 'home-village': 'M2 41Q10 27 20
 const mixed = (n) => ((n = Math.imul(n ^ (n >>> 15), 2246822519)), (n = Math.imul(n ^ (n >>> 13), 3266489917)), (n ^ (n >>> 16)) >>> 0);
 export const hashOf = (code) => mixed([...code].reduce((n, c) => Math.imul(n ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261));
 export const ownName = (code) => `The ${Firsts[hashOf(code) % 24]} ${Seconds[Math.floor(hashOf(`${code}.`) / 24) % 24]}`;
-export const nameOf = ({ code, told, common }, isFoul = () => false) => (common ? 'The world everybody comes to' : told?.name && !isFoul(told.name) ? told.name : ownName(code));
+export const nameOf = ({ code, told, common }, isFoul = () => false) => (common ? Says.sharedWorld : told?.name && !isFoul(told.name) ? told.name : ownName(code));
 export const wordIn = (hash) => {
   const word = hash.replace(/^#/, '').replace(/[\s-]/g, '').toUpperCase();
   return word.length === WordLong && [...word].every((c) => Signs.includes(c)) ? word : null;
@@ -93,25 +95,26 @@ export async function brings(base, word) {
 
 export function whenOf(at, now = Date.now()) {
   const gone = Math.max(0, now - at), days = Math.round((new Date(now).setHours(0, 0, 0, 0) - new Date(at).setHours(0, 0, 0, 0)) / Day);
-  if (gone < 3600e3) return 'just now';
-  if (days <= 0) return 'earlier today';
-  if (days === 1) return 'yesterday';
-  return days < 14 ? `${days} days ago` : days < 60 ? `${Math.round(days / 7)} weeks ago` : `${Math.round(days / 30)} months ago`;
+  const { when } = Says;
+  if (gone < 3600e3) return when.now;
+  if (days <= 0) return when.today;
+  if (days === 1) return when.yesterday;
+  return days < 14 ? when.days(days) : days < 60 ? when.weeks(Math.round(days / 7)) : when.months(Math.round(days / 30));
 }
 
-const joined = (names) => (names.length < 2 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`), placed = (at) => (!at?.place ? '' : at.on ? ' on the raft' : ` ${Places[at.place] ?? ''}`);
+const placed = (at) => (!at?.place ? '' : at.on ? Says.onRaft : (Places[at.place] ?? ''));
 
 export function awayOf(w, there = [], isFoul = () => false) {
   const names = [...new Set((w?.told?.crew ?? []).filter((c) => c.name && !isFoul(c.name) && !there.includes(c.name)).map((c) => c.name))], some = names.slice(0, 3), more = names.length - some.length;
-  return names.length ? `${joined(more > 0 ? [...some, `${more} more`] : some)} ${names.length > 1 ? 'are' : 'is'} not here now.` : '';
+  return names.length ? Says.offlineNow(more > 0 ? [...some, Says.andMore(more)] : some) : '';
 }
 
 export function linesOf({ told, gone }, { isFoul = () => false, now = Date.now() } = {}) {
-  if (gone) return { who: 'It is no longer there.', here: '', when: '' };
+  if (gone) return { who: Says.worldGone, here: '', when: '' };
   if (!told) return { who: '', here: '', when: '' };
-  const called = (c) => (!c.name || isFoul(c.name) ? 'Somebody' : c.name), there = told.crew.filter((c) => c.here), rest = told.crew.filter((c) => !c.here).map(called), many = rest.slice(0, 3), more = rest.length - many.length + told.more;
-  const here = there.length ? `${joined(there.slice(0, 3).map(called))} ${there.length > 1 ? 'are' : 'is'} there now${there.length === 1 ? `,${placed(there[0].here)}`.replace(/,$/, '') : ''}` : '';
-  return { here, who: many.length ? `With ${joined(more > 0 ? [...many, `${more} more`] : many)}` : there.length ? '' : 'Nobody else yet', when: `${there.length ? '' : `Last played ${whenOf(told.played, now)}`}${told.days <= Near ? `${there.length ? '' : '. '}Gone in ${told.days} ${told.days === 1 ? 'day' : 'days'} if nobody plays` : ''}`, mine: told.mine ? `You were${placed(told.mine)}${With[told.mine.with] ? ` with ${With[told.mine.with]}` : ''}` : '' };
+  const called = (c) => (!c.name || isFoul(c.name) ? Says.someone : c.name), there = told.crew.filter((c) => c.here), rest = told.crew.filter((c) => !c.here).map(called), many = rest.slice(0, 3), more = rest.length - many.length + told.more;
+  const here = there.length ? Says.areHere(there.slice(0, 3).map(called), there.length === 1 ? placed(there[0].here) : '') : '';
+  return { here, who: many.length ? Says.playedWith(more > 0 ? [...many, Says.andMore(more)] : many) : there.length ? '' : Says.noOneYet, when: [there.length ? '' : Says.lastPlayed(whenOf(told.played, now)), told.days <= Near ? Says.goneIn(told.days) : ''].filter(Boolean).join('. '), mine: told.mine ? Says.youWere(placed(told.mine), With[told.mine.with]) : '' };
 }
 
 export function signOf({ code, told }) {

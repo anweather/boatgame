@@ -78,7 +78,7 @@ async function bow() {
   holds('she reads how to let the oar go once her thumbs rest', await until(ann, () => window.walk.voyage.along.offered === 'letsgo', null, 1) || await ann.evaluate(() => (clearInterval(window.steering), window.walk.voyage.keys.clear())) || await until(ann, () => window.walk.voyage.along.offered === 'letsgo', null, 6000));
   await shots('4-lets-go', ann);
   await ann.touchscreen.tap(...(await says(ann)).at);
-  holds('both read that nobody has it, and the wheel is there to take', await until(ben, () => /Nobody has the oar/.test(document.getElementById('hint').textContent) || window.walk.voyage.mine.oar, null, 6000));
+  holds('both read that nobody has it, and the wheel is there to take', await until(ben, () => /No one is steering/.test(document.getElementById('hint').textContent) || window.walk.voyage.mine.oar, null, 6000));
   await ben.evaluate(() => !window.walk.voyage.mine.oar && window.walk.voyage.uses(true));
   holds('he steers, and she is set down at the bow', await until(ann, () => window.walk.voyage.along.place === 'bow', null, 8000) && await ben.evaluate(() => window.walk.voyage.mine.oar));
   await shots('5-changed', ann, ben);
@@ -112,7 +112,7 @@ async function reef() {
   holds('sailed at the white water she scrapes over it', met);
   await wait(2500);
   const slow = await says(ann);
-  holds('and is slow, and both read why', slow.pace < before * 0.65 && /scrapes/.test((await says(ben)).hint), `${before.toFixed(1)} to ${slow.pace.toFixed(1)} m/s, ${(await says(ben)).hint}`);
+  holds('and is slow, and both read why', slow.pace < before * 0.65 && /on the rocks/.test((await says(ben)).hint), `${before.toFixed(1)} to ${slow.pace.toFixed(1)} m/s, ${(await says(ben)).hint}`);
   await shots('3-over', ann, ben);
   const from = Date.now();
   holds('and comes off by herself', await until(ann, () => !window.walk.voyage.scrapes, null, 60000), `${((Date.now() - from) / 1000 + 2.5).toFixed(0)} s`);
@@ -153,7 +153,7 @@ async function gust() {
   });
   holds('and is a mark at the oar', await until(ann, () => [...window.walk.voyage.looks.all.values()].some((m) => !m.own), null, 6000));
   await shots('2-pointed', ann, ben);
-  holds('steered for it she runs, and both read why', await until(ann, () => window.walk.voyage.puffed > 0.5, null, 60000) && await until(ben, () => /gust has her/.test(document.getElementById('hint').textContent), null, 5000), `${(await says(ann)).pace.toFixed(1)} m/s, ${(await says(ben)).hint}`);
+  holds('steered for it she runs, and both read why', await until(ann, () => window.walk.voyage.puffed > 0.5, null, 60000) && await until(ben, () => /Strong wind!/.test(document.getElementById('hint').textContent), null, 5000), `${(await says(ann)).pace.toFixed(1)} m/s, ${(await says(ben)).hint}`);
   await shots('3-in-it', ann, ben);
 }
 

@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { aboard, quiet, stands, wait } from './asea.mjs';
-import { blind, browsed, goes, ready, shot, until } from './browsers.mjs';
+import { atMenu, blind, browsed, goes, moreOf, ready, shot, until } from './browsers.mjs';
 
 const args = process.argv.slice(2), folder = args[0], part = args.includes('--part') ? args[args.indexOf('--part') + 1] : null, Parts = ['lands', 'rafts', 'full', 'back', 'talks', 'water', 'beside', 'calls', 'waits'];
 mkdirSync(folder, { recursive: true });
@@ -30,16 +30,18 @@ const first = (p) => p.evaluate(() => {
 
 async function lands() {
   const mia = await b.opens('', { name: 'mia', ...small });
-  await until(mia, () => document.getElementById('go').textContent === 'Come in');
+  await until(mia, () => /No one/.test(document.getElementById('first-line').textContent), null, 20000);
+  const plain = await first(mia);
+  await moreOf(mia);
   const alone = await first(mia);
-  holds('the plain address: nobody is there, one button, one name to give, and a world of my own below', alone.go === 'Come in' && alone.name && !alone.beside && /world of my own/.test(alone.fresh) && /Nobody/.test(alone.line), JSON.stringify(alone));
+  holds('the plain address: nobody is there, one button, one name to give, and a world of my own below', !plain.fresh && alone.go === 'Play' && alone.name && !alone.beside && /Private world/.test(alone.fresh) && /No one/.test(alone.line), JSON.stringify(alone));
   holds('one touch and one is in', await goes(mia, 'Mia'));
   await wait(3000);
   const joe = await b.opens('', { name: 'joe', phone: true, scale: 2 });
   joe.phone = true;
   await until(joe, () => /Mia/.test(document.getElementById('first-line').textContent), null, 20000);
   const seen = await first(joe);
-  holds('the next is told who is there', seen.line === 'Mia is there now.' && seen.go === 'Come in', JSON.stringify(seen));
+  holds('the next is told who is there', seen.line === 'Mia is playing now.' && seen.go === 'Play', JSON.stringify(seen));
   await shot(joe, join(folder, 'lands-first.png'));
   await goes(joe, 'Joe');
   await until(joe, () => window.walk.together.friends.size > 0, null, 15000);
@@ -63,13 +65,13 @@ async function lands() {
   await wait(1200);
   holds('nobody turns it, for others or themselves', Math.abs((await state(joe)).want - e.want) < 0.02 && Math.abs((await state(mia)).want - e.want) < 0.02);
   await blind(joe, false);
-  await joe.click('#people');
+  await atMenu(joe, 'party');
   await wait(500);
-  holds('the list says where one is and who is here', /Mia/.test(await names(joe)) && await joe.evaluate(() => /everybody/.test(document.getElementById('world-name').textContent) && document.getElementById('door').hidden));
+  holds('the list says where one is and who is here', /Mia/.test(await names(joe)) && await joe.evaluate(() => /Shared world/.test(document.getElementById('world-name').textContent) && document.getElementById('door').hidden));
   await joe.click('#party-list li:nth-child(2) .more');
   await wait(300);
   await shot(joe, join(folder, 'lands-list.png'));
-  await joe.click('#party-list li:nth-child(2) button:has-text("Do not show")');
+  await joe.click('#party-list li:nth-child(2) button:has-text("Hide player")');
   await wait(800);
   holds('one can leave somebody unseen, for oneself alone', (await state(joe)).friends === 0 && (await state(mia)).friends === 1);
 }
@@ -86,7 +88,8 @@ async function rafts() {
   await wait(4500);
   const joe = await b.opens('', { name: 'joe', ...small });
   await until(joe, () => !document.getElementById('beside').hidden, null, 20000);
-  holds('one may go straight to them, or begin at the beach', /Straight to Mia, at sea/.test((await first(joe)).beside), JSON.stringify(await first(joe)));
+  await moreOf(joe);
+  holds('one may go straight to them, or begin at the beach', /Join Mia at sea/.test((await first(joe)).beside), JSON.stringify(await first(joe)));
   await goes(joe, 'Joe');
   await until(joe, () => window.walk.voyage.fleet.size > 0, null, 10000);
   await wait(1500);
@@ -103,6 +106,7 @@ async function rafts() {
   const ann = await b.opens('', { name: 'ann', ...small });
   await until(ann, () => !document.getElementById('beside').hidden, null, 20000);
   await ann.fill('#name', 'Ann');
+  await moreOf(ann);
   await ann.click('#beside');
   await blind(ann);
   await until(ann, () => window.walk?.state.walking && document.getElementById('first').classList.contains('gone'), null, 60000);
@@ -147,7 +151,7 @@ async function full() {
   const ann = await b.opens('', { name: 'ann', phone: true, scale: 2 });
   await until(ann, () => /full/.test(document.getElementById('first-line').textContent), null, 20000);
   const seen = await first(ann);
-  holds('a full world says so, and the next is open', /first world is full/.test(seen.line) && seen.go === 'Come in', JSON.stringify(seen));
+  holds('a full world says so, and the next is open', /first world is full/.test(seen.line) && seen.go === 'Play', JSON.stringify(seen));
   await shot(ann, join(folder, 'full-first.png'));
   await goes(ann, 'Ann');
   await wait(1500);
@@ -176,10 +180,10 @@ async function back() {
   await b.again();
   const again = await b.opens('', { name: 'mia', as: mia, size: [390, 844], scale: 1 });
   await again.setViewportSize({ width: 390, height: 844 });
-  await until(again, () => document.getElementById('go').textContent === 'Go on', null, 20000);
+  await until(again, () => document.getElementById('go').textContent === 'Continue', null, 20000);
   await until(again, () => /Joe/.test(document.getElementById('first-line').textContent), null, 20000);
   const seen = await first(again);
-  holds('the next day the common world is first, and says where one was and who is there', seen.go === 'Go on' && /in the village/.test(seen.picked) && /Joe is there now/.test(seen.line), JSON.stringify(seen));
+  holds('the next day the common world is first, and says where one was and who is there', seen.go === 'Continue' && /in the home village/.test(seen.picked) && /Joe is playing now/.test(seen.line), JSON.stringify(seen));
   await shot(again, join(folder, 'back-first.png'));
   await goes(again);
   await wait(1500);
@@ -189,6 +193,7 @@ async function back() {
   const own = await b.opens('', { name: 'own', as: again, ...small });
   await ready(own);
   await until(own, () => !document.getElementById('fresh').hidden);
+  await moreOf(own);
   await own.click('#fresh');
   await blind(own);
   await until(own, () => window.walk?.state.walking && document.getElementById('first').classList.contains('gone'), null, 60000);
@@ -199,7 +204,7 @@ async function back() {
   const last = await b.opens('', { name: 'last', as: again, size: [390, 844] });
   await last.setViewportSize({ width: 390, height: 844 });
   await until(last, () => document.querySelectorAll('#worlds > li').length === 1, null, 20000);
-  holds('it stands below afterwards, the common one first', (await first(last)).worlds === 1 && (await first(last)).go === 'Go on', JSON.stringify(await first(last)));
+  holds('it stands below afterwards, the common one first', (await first(last)).worlds === 1 && (await first(last)).go === 'Continue', JSON.stringify(await first(last)));
   await shot(last, join(folder, 'back-own.png'));
 }
 
@@ -243,9 +248,9 @@ async function talks() {
   await stands(mia, 1323.4, 872.6, 1320.9, 871.6);
   await wait(2500);
   holds('all come to the village', isThere && (await Promise.all([joe, ann].map(async (p) => {
-    await p.click('#people');
+    await atMenu(p, 'party');
     await wait(500);
-    await p.click('#party-list li:has-text("Mia") button:has-text("Go to them")', { timeout: 5000 });
+    await p.click('#party-list li:has-text("Mia") button:has-text("Join")', { timeout: 5000 });
     return until(p, () => window.walk.key === 'home-village' && window.walk.state.walking && window.walk.voyage?.minds?.hand?.heard, null, 40000);
   }))).every(Boolean));
   for (const [i, [x, z]] of [[1323.4, 872.6], [1322.9, 873.9], [1323.2, 870.6]].entries()) await stands(all[i], x, z, 1320.9, 871.6);
@@ -282,7 +287,7 @@ async function comesAgain(p, more = {}) {
   await p.close({ runBeforeUnload: false });
   await wait(1200);
   const next = await b.opens('', { name: p.name, as: p, ...small, ...more });
-  holds('one touch goes on', await until(next, () => document.getElementById('go').textContent === 'Go on', null, 20000) && await goes(next));
+  holds('one touch goes on', await until(next, () => document.getElementById('go').textContent === 'Continue', null, 20000) && await goes(next));
   await wait(2500);
   return next;
 }
@@ -365,8 +370,8 @@ async function beside() {
   await goes(joe, 'Joe');
   await quiet(joe);
   await wait(500);
-  await joe.click('#people');
-  await joe.click('#party-list li:has-text("Mia") button:has-text("Go to them")', { timeout: 10000 });
+  await atMenu(joe, 'party');
+  await joe.click('#party-list li:has-text("Mia") button:has-text("Join")', { timeout: 10000 });
   await until(joe, () => window.walk.key === 'home-village' && window.walk.state.walking && window.walk.voyage?.pose, null, 40000);
   await wait(2500);
   await mia.evaluate(() => {
@@ -381,7 +386,7 @@ async function beside() {
   await aboard(joe, 0.3);
   await wait(800);
   await joe.evaluate(() => window.walk.voyage.uses(true));
-  holds('who stands beside the raft is told that somebody has her oar and waits', await until(mia, () => /has the oar and waits/.test(document.getElementById('news').textContent) && document.getElementById('news').classList.contains('on'), null, 9000), await mia.evaluate(() => document.getElementById('news').textContent));
+  holds('who stands beside the raft is told that somebody has her oar and waits', await until(mia, () => /is about to sail/.test(document.getElementById('news').textContent) && document.getElementById('news').classList.contains('on'), null, 9000), await mia.evaluate(() => document.getElementById('news').textContent));
   const waits = await joe.evaluate(() => [!!window.walk.voyage.castsAt, window.walk.voyage.tied]);
   holds('and the raft does wait', waits[0] && waits[1], JSON.stringify(waits));
   await shot(mia, join(folder, 'beside-told.png'));
@@ -441,8 +446,8 @@ async function waits() {
   await toTheVillage(mia);
   await stands(mia, 1326, 866, 1322, 854);
   await until(mia, () => window.walk.voyage.minds.hand.mine, null, 9000);
-  await joe.click('#people');
-  await joe.click('#party-list li:has-text("Mia") button:has-text("Go to them")', { timeout: 10000 });
+  await atMenu(joe, 'party');
+  await joe.click('#party-list li:has-text("Mia") button.joins', { timeout: 10000 });
   await until(joe, () => window.walk.key === 'home-village' && window.walk.state.walking && window.walk.voyage?.minds?.hand?.heard, null, 40000);
   await stands(joe, 1323.4, 872.6, 1320.9, 871.6);
   await wait(1500);

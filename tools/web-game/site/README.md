@@ -19,9 +19,11 @@ node tools/web-game/site/try-tied.mjs             # the raft stays at the dock w
 node tools/web-game/site/try-asleep.mjs           # one of two at sea sleeps at the oar (a locked phone) while the friend sails on: awake, they are still on one raft
 node tools/web-game/site/try-evening.mjs <folder> # an evening stays one for both: in every town, sitting together, coming by the link, opening the page again (--part towns|ashore)
 node tools/web-game/site/try-signs.mjs <folder>  # pointing, how many things stand on the screen, seven screens with a notch and the left hand, words on white and pink (--part points|cries|counts|screens|words)
-node tools/web-game/site/signs.mjs <folder>      # every sign alone, as sheets to ask strangers by (--only points,rests), or all in one picture (--all)
 node tools/web-game/site/try-worlds.mjs <folder> # play, close, the server begun again, back "the next day": ashore, at sea, half lashed, two friends, the list and another phone (--part ashore|sea|lashed|friends|list)
 node tools/web-game/site/try-common.mjs <folder> # the common world: who is told of whom, a morning and a raft each, a full one and the next, back the next day (--part lands|rafts|full|back|talks|water|beside|calls|waits)
+node tools/web-game/site/try-menu.mjs <folder>   # the menu on a phone and a computer: Esc, the way back, the sound, the rows, the signs' words and the long press
+node tools/web-game/site/menus.mjs <folder>      # pictures of the first screen and every page of the menu, as a phone, a phone on its side and a laptop see them
+node tools/web-game/site/signsheet.mjs <picture> # every round sign with its word (--bare: without, for a stranger to guess)
 node tools/web-game/site/crowded.mjs <folder>    # a phone's page among 1 to 50 on one dock: triangles, draws, milliseconds of script
 node tools/web-game/site/try-along.mjs <folder>  # whoever sails along: the bow, the mast and the sail by one touch, the reef and its gap, a gust, how much faster two are, the mast gone (--part bow|reef|gap|gust|sail|mast, and minutes, a picture every 20 s, by its name alone)
 node tools/web-game/site/pulls.mjs <folder>       # ten friends in the water, each got out by one press, line 150 ms late (a minute)
@@ -41,6 +43,10 @@ node tools/web-game/site/beach.mjs                # the picture behind the first
 | `make.mjs`, `cut.mjs` | what goes into `out/` and what is left out; a made file that names another place stops it |
 | `places.json` | our seven places in their own words, and three lines of the villagers that hinted at the story, said otherwise |
 | `page/start.js` | the first screen, joining, sending the link, who is here, the phone's ways, the question at the end |
+| `page/menu.js` | the one menu behind the three lines: its three pages, how it opens and shuts, the sound on or off; a new row is a button in `index.html` and its word in `says.js` |
+| `page/nearby.js` | "wave" over a friend and "sit down", which stand in the world and not in the menu |
+| `../../walk-page/page/says.js` | every sentence the page shows, and the word under each sign: change a word here, once (`says.test.mjs` holds the rules) |
+| `../../walk-sail/page/signs.js` | how long a sign keeps its word: until used three times, then a long press says it |
 | `page/fast.js`, `page/alone.js` | the speed test: in the site at `#speed`, and as a page of its own |
 | `plainfolk.mjs` | the plain figure that stands for a friend until the people are here |
 | `page/common.js` | the common world: who is there in words, its hour, which raft has room, whose morning one shares |

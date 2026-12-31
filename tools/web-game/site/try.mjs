@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { helm } from '../../walk-sail/see.mjs';
-import { browsed, facts, goes, ready, shot, until } from './browsers.mjs';
+import { atMenu, browsed, facts, goes, moreOf, ready, shot, shutsMenu, until } from './browsers.mjs';
 
 const args = process.argv.slice(2), folder = args[0], part = args.includes('--part') ? args[args.indexOf('--part') + 1] : null, standin = args.includes('--standin');
 mkdirSync(folder, { recursive: true });
@@ -53,13 +53,13 @@ const lets = (p) => p.evaluate(() => (clearInterval(window.steering), window.wal
 async function beach() {
   const ann = await b.opens('', { name: 'ann', size: [640, 400] });
   await ready(ann);
-  holds('the first screen has one button, Begin', (await facts(ann)).go === 'Begin');
+  holds('the first screen has one button, Play', (await facts(ann)).go === 'Play');
   await shots('1-first', ann);
   holds('she wakes on the beach', await goes(ann) && (await facts(ann)).key === 'the-cay');
   holds('the address is the party\'s own', /\/p\/[A-Z0-9]{6}$/.test(ann.url()));
   await up(ann);
-  await ann.click('#people');
-  await shots('2-who', ann);
+  await atMenu(ann);
+  await shots('2-menu', ann);
   await ann.click('#bring');
   await ann.fill('#naming-name', 'Ann');
   await shots('3-bring', ann);
@@ -158,7 +158,7 @@ async function sea() {
   const eve = await b.opens(pathOf(ann), { name: 'eve', size: [400, 260], share: 0.3 });
   await goes(eve, 'Eve');
   const e = await facts(eve);
-  holds('the fifth is in the water beside her, and is told why', e.on === 'sea' && /carries four/.test(e.hint), e.hint);
+  holds('the fifth is in the water beside her, and is told why', e.on === 'sea' && /holds four/.test(e.hint), e.hint);
   await shots('4-fifth', eve, ann);
   await wait(3000);
   const near = await eve.evaluate(() => {
@@ -285,12 +285,12 @@ async function land() {
   holds('both are ashore in the village', await until(ann, () => window.walk.key === 'home-village' && !window.walk.voyage.on && [...window.walk.together.friends.values()].some((f) => f.at)));
   await wait(1500);
   await shots('3-ashore', ann, ben);
-  await ben.click('#people');
+  await atMenu(ben, 'party');
   await shots('4-who', ben);
   await ben.close();
   holds('he leaves, and she hears of it', await until(ann, () => ![...window.walk.together.friends.values()].some((f) => !f.mind), null, 10000));
   const again = await b.opens(pathOf(ann), { name: 'ben', phone: true });
-  holds('his link still leads to her', await until(again, () => /in the village\.$/.test(document.getElementById('first-line').textContent), null, 10000), (await facts(again)).line);
+  holds('his link still leads to her', await until(again, () => /in the home village\.$/.test(document.getElementById('first-line').textContent), null, 10000), (await facts(again)).line);
   await shots('5-link', again);
   await goes(again, 'Ben');
   const [his, hers] = await Promise.all([again, ann].map(async (p) => (await facts(p)).at)), off = Math.hypot(...his.map((v, i) => v - hers[i]));
@@ -303,7 +303,7 @@ async function land() {
   await again.click('#faces button');
   await shots('7-asked', again);
   await again.click('#ask .main');
-  holds('what he would do next is sent where somebody hears, and kept where nobody does', await until(again, () => document.getElementById('news').textContent === 'It is sent. Thank you.' || JSON.parse(localStorage.getItem('told') ?? '[]')[0]?.words === 'Sail to the next smoke', null, 9000));
+  holds('what he would do next is sent where somebody hears, and kept where nobody does', await until(again, () => document.getElementById('news').textContent === 'Sent. Thank you!' || JSON.parse(localStorage.getItem('told') ?? '[]')[0]?.words === 'Sail to the next smoke', null, 9000));
 }
 
 async function phone() {
@@ -313,7 +313,7 @@ async function phone() {
   await goes(ann);
   await up(ann);
   await wait(800);
-  await ann.click('#people');
+  await atMenu(ann);
   await ann.click('#bring');
   await shots('1-name', ann);
   await ann.click('#naming-go');
@@ -331,9 +331,10 @@ async function phone() {
   await wait(700);
   holds('turned sideways the picture fills it', await ann.evaluate(() => Math.abs(document.getElementById('view').clientWidth - innerWidth) < 1 && document.getElementById('view').width > document.getElementById('view').height));
   await shots('2-sideways', ann);
-  await ann.click('#people');
-  await shots('3-who-sideways', ann);
-  await ann.click('#people');
+  await atMenu(ann);
+  holds('the whole menu can be reached sideways', await ann.evaluate(() => { const r = document.getElementById('panel').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }));
+  await shots('3-menu-sideways', ann);
+  await shutsMenu(ann);
   const line = await b.opens(pathOf(ann), { name: 'ben', phone: true, size: [844, 390] });
   await until(line, () => document.getElementById('go').textContent === 'Join');
   holds('the first screen fits sideways', await line.evaluate(() => ['go', 'name', 'first-line'].every((id) => {
@@ -348,7 +349,7 @@ async function phone() {
   await wait(3000);
   const was = (await facts(ann)).her;
   await ann.reload();
-  holds('after the page was thrown away at sea, she can carry on', await until(ann, () => ['Go on', 'Carry on'].includes(document.getElementById('go').textContent), null, 9000));
+  holds('after the page was thrown away at sea, she can carry on', await until(ann, () => document.getElementById('go').textContent === 'Continue', null, 9000));
   await shots('5-again', ann);
   await goes(ann);
   await wait(1200);
@@ -361,7 +362,7 @@ async function phone() {
     };
   } });
   await wait(500);
-  holds('with no WebGL2 there is one plain sentence', /WebGL2/.test((await facts(poor)).line) && (await facts(poor)).go === null);
+  holds('with no WebGL2 there is one plain sentence', /can't run the game/.test((await facts(poor)).line) && (await facts(poor)).go === null);
   await poor.screenshot({ path: join(folder, 'phone-6-poor.png') });
 }
 
@@ -413,7 +414,7 @@ async function hands() {
   await wait(400);
   await shots('2-carried', ann);
   holds('who carries a part sees where it goes, also behind them', await ann.evaluate(() => window.walk.voyage.morning.carries && document.getElementById('ring').classList.contains('on')));
-  await ann.click('#people');
+  await atMenu(ann);
   await ann.click('#say');
   await ann.click('#ask-words');
   await ann.keyboard.type('Find two friends');
@@ -423,7 +424,7 @@ async function hands() {
 async function been() {
   const again = () => localStorage.setItem('been', '1'), ann = await b.opens('', { name: 'ann', phone: true, before: again });
   await ready(ann);
-  holds('who has played before finds a small word for it', await ann.locator('#first-been').isVisible());
+  holds('who has played before finds it behind More', await moreOf(ann).then(() => ann.locator('#first-been').isVisible()));
   await shots('1-first', ann);
   await ann.click('#first-been');
   holds('and stands beside the whole raft at once', await until(ann, () => document.getElementById('first').classList.contains('gone') && window.walk.voyage.morning.whole && !window.walk.state.wakes));
@@ -438,6 +439,7 @@ async function been() {
   holds('no squall comes a second time', await ann.evaluate(() => !window.walk.voyage.trip && !window.walk.voyage.morning.mastless));
   const cat = await b.opens('', { name: 'cat', size: [400, 260], share: 0.3 });
   await ready(cat);
+  await moreOf(cat);
   holds('who is new does not see it', !(await cat.locator('#first-been').isVisible()));
   await goes(cat);
   await up(cat);
@@ -450,6 +452,7 @@ async function been() {
   const ben = await b.opens(pathOf(cat), { name: 'ben', phone: true, before: again });
   await until(ben, () => document.getElementById('go').textContent === 'Join');
   await shots('3-join', ben);
+  await moreOf(ben);
   await ben.click('#first-been');
   await until(ben, () => document.getElementById('first').classList.contains('gone'));
   await wait(1200);
@@ -488,7 +491,7 @@ async function ends() {
     v.leaves([...v.here.body.at]);
   });
   await wait(1200);
-  await ann.click('#people');
+  await atMenu(ann);
   await ann.click('#places-row button');
   holds('from the village one sails on to the near village', await until(ann, () => window.walk.key === 'near-village' && window.walk.state.walking && document.getElementById('first').classList.contains('gone'), null, 30000));
   await wait(2000);
@@ -498,11 +501,11 @@ async function ends() {
   holds('a friend comes to her there', await until(ben, () => window.walk.key === 'near-village' && [...window.walk.together.friends.values()].some((f) => f.at), null, 20000));
   await wait(1200);
   await shots('2-near', ben);
-  await ben.click('#people');
+  await atMenu(ben);
   await ben.click('#places-row button');
   await until(ben, () => window.walk.key === 'home-village' && window.walk.state.walking && document.getElementById('first').hidden, null, 30000);
   await wait(1200);
-  await ann.click('#people');
+  await atMenu(ann, 'party');
   await until(ann, () => document.querySelector('#party-list button'), null, 8000);
   await shots('3-apart', ann);
   await ann.click('#party-list button');
@@ -516,13 +519,13 @@ async function ends() {
   holds('the way up the hill leads there on foot', await until(ben, () => window.walk.key === 'home-hill' && window.walk.state.walking, null, 30000));
   await wait(1500);
   await shots('4-hill', ben);
-  await Promise.all([ann, ben].map((p) => p.click('#people').then(() => p.click('#leave'))));
-  await until(ann, () => document.getElementById('go')?.textContent === 'Begin');
+  await Promise.all([ann, ben].map((p) => atMenu(p).then(() => p.click('#leave'))));
+  await until(ann, () => document.getElementById('go')?.textContent === 'Play');
   holds('leaving leads to the first screen', !/\/p\//.test(ann.url()));
   await wait(8500);
   const late = await b.opens(link, { name: 'late', phone: true });
-  const over = await until(late, () => /over/.test(document.getElementById('first-line').textContent), null, 8000);
-  holds('a party that is over says so, and one can begin', over && (await facts(late)).go === 'Begin', (await facts(late)).line);
+  const over = await until(late, () => /ended/.test(document.getElementById('first-line').textContent), null, 8000);
+  holds('a party that is over says so, and one can begin', over && (await facts(late)).go === 'Play', (await facts(late)).line);
 }
 
 async function pair(off) {
@@ -710,7 +713,7 @@ async function mast() {
   await ben.close();
   await wait(1500);
   const eve = await b.opens(link, { name: 'eve', phone: true });
-  await until(eve, () => document.getElementById('go').textContent === 'Begin' && !document.getElementById('go').hidden, null, 12000);
+  await until(eve, () => document.getElementById('go').textContent === 'Play' && !document.getElementById('go').hidden, null, 12000);
   await goes(eve);
   await eve.evaluate(() => window.walk.voyage.morning.stood_());
   await up(eve);

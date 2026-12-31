@@ -65,7 +65,7 @@ async function ashore([ann, ben]) {
   await wait(14000);
   await evening('after sitting side by side both have it', ann, ben);
   const eve = await b.opens(ann.url().slice(b.at.length), { name: 'eve' });
-  await until(eve, () => /in the village/.test(document.getElementById('first-line').textContent), null, 12000);
+  await until(eve, () => /in the home village/.test(document.getElementById('first-line').textContent), null, 12000);
   await goes(eve, 'Eve');
   await wait(1500);
   await evening('whoever comes by the link has it too', eve, ann, ben);
