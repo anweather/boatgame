@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T07:18:57-07:00",
+ "at": "2026-12-31T07:55:45-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -76,13 +76,25 @@
   "open": 59,
   "all": 294
  },
- "workers": 11,
+ "workers": 12,
  "ask": {
   "title": "Put the new web game live?",
   "line": "Tap to approve",
   "url": "https://github.com/anweather/boatgame/actions/runs/52973189377"
  },
  "log": [
+  {
+   "title": "Web: five villagers talk",
+   "line": "Next web version",
+   "at": "2026-12-31T07:23:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-minds-second/docs/work/reviews/web-game/minds-second"
+  },
+  {
+   "title": "Web: volcano has sound",
+   "line": "Next web version",
+   "at": "2026-12-31T07:35:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-second-town-second/docs/work/reviews/web-game/second-town-second"
+  },
   {
    "title": "Forest island from far away",
    "line": "For build six",
@@ -142,18 +154,6 @@
    "line": "In build five",
    "at": "2026-12-31T04:41:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-5/docs/work/reviews/far-land-dashes"
-  },
-  {
-   "title": "Web game: smoking mountain",
-   "line": "Second island",
-   "at": "2026-12-31T04:04:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-second-town/docs/work/reviews/web-game/second-town"
-  },
-  {
-   "title": "City of ships: less memory",
-   "line": "39 MB, was 560",
-   "at": "2026-12-31T03:36:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/perf/what-is-held-second/docs/research/speed/what-is-held-second"
   }
  ]
 }
