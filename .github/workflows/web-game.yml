@@ -1,4 +1,4 @@
-# The web game's way from a merge to its players (653): made from source, tested, put into two images, played in hidden browsers against those very images, then tagged `next`; after the owner's tap (the environment web-game-live) the same images are tagged `live`, and the server fetches them by itself. Nothing here knows the server. To go back: run it by hand with an older commit. What each step does: tools/web-game/pipeline/README.md.
+# The web game's way from a merge to its players (653): made from source, tested, put into two images, played in hidden browsers against those very images, then tagged `next`; after the owner's tap (the environment web-game-live) the same images are tagged `live`, and the server fetches them by itself. Nothing here knows the server. To go back: in the older version's run, run its job Live again (its page says so), or run this by hand with an older commit. What each step does: tools/web-game/pipeline/README.md.
 name: web game
 
 on:
@@ -185,6 +185,7 @@ jobs:
     timeout-minutes: 10
     environment: web-game-live
     permissions:
+      actions: read
       contents: read
       packages: write
     concurrency:
@@ -203,4 +204,5 @@ jobs:
           OWNER: ${{ github.actor }}
         run: |
           printf '%s' "$TOKEN" | docker login ghcr.io --username "$OWNER" --password-stdin
+          node tools/web-game/pipeline/back.mjs --commit "$COMMIT"
           node tools/web-game/pipeline/images.mjs moves live --commit "$COMMIT"

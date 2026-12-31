@@ -1,11 +1,15 @@
 # The web game that keeps itself up to date
 
-This machine asks the registry each two minutes whether the tag `live` has moved. If so it fetches the two images, starts them, and asks
-for a minute whether they are healthy; if they are not, the last good version runs again by itself. Nobody reaches in from outside: no port is
+This machine asks the registry each two minutes whether the tag `live` has moved. If so it fetches the two images and
+starts them **beside the running game**, on ports of their own and with an empty folder for what players say, and asks for a minute whether they are healthy. Only then do they
+take the old ones' place; a sick version is never seen by a player. Should it be sick in that place after all, the last good one runs again by itself. Nobody reaches in from outside: no port is
 opened, no key is given to anybody. It was proved in containers (`../../pipeline/proof.mjs`), and has run on no real server yet.
 
 Needed: Docker with compose, `curl`, `flock`, a systemd, and a user who may use Docker (who may is as good as root on that machine; a rootless Docker is
 not, and should do as well, but was not tried). The front (`../nginx-front.conf.example`) stays as it is.
+
+**Memory:** one version may take 200 MB (the room 160, the pages 40), and for the seconds of a trial there are two, so 400 MB at the very most. With less than
+250 MB free there is no trial: the new version takes the old one's place at once, as before, and the log says so.
 
 ## In, five lines
 
@@ -24,7 +28,7 @@ The third line says `... is up after 5 s`; the last lets it run while nobody is 
 
 The same five lines, with the old `.env` in place of an empty one: after the first line `cp <old folder>/.env .`. **Leave the old version running, and never
 say `down -v`:** both are the same compose project (`boatgame-web`), so the first `./update.sh` takes the old containers' place and finds the same volume with what
-players said. Whoever is playing loses sight of their friends for a second or two and has them back.
+players said. The new version is tried beside the old one here too. Whoever is playing loses sight of their friends for a second or two and has them back.
 
 Keep the old folder until the new version has run for a day. The first time there is no good version to go back to, so if it is not healthy: in the old folder
 `docker compose up -d --build`, and the old one runs again.
@@ -49,4 +53,16 @@ What players said stays (the volume `boatgame-web_heard`); `docker volume rm boa
 | `docker compose exec room node heard.mjs /heard` | what players said, now with the version they said it of |
 
 `docker compose up -d` by hand starts what was fetched last, which may be a sick version: use `./update.sh again`. `before/` holds the files of the version before, for pages
-that are still open in somebody's browser. These four files do not renew themselves: when they change, the second line above brings them again.
+that are still open in somebody's browser.
+
+## The updater's own files
+
+They do not renew themselves. Each version carries a print of the four files it was made with, and when one here is another, `update.log` names it, once. The game goes on being
+renewed all the same. Look at what changed, then this brings all four:
+
+```
+cd ~/web-game && curl -fsSL --remote-name-all "https://raw.githubusercontent.com/anweather/boatgame/develop/tools/web-game/server/live/{compose.yaml,update.sh,web-game-update.service,web-game-update.timer}" && mv web-game-update.* ~/.config/systemd/user/ && systemctl --user daemon-reload
+```
+
+Why not by themselves: this script may use Docker, so it is as good as root here. As it is, whoever could put a bad image into the registry gets no further than a container without rights; if the
+script came with the image, they would have the machine. And a new script that is broken could not mend itself, while a new game that is broken is put back.

@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto';
 import { appendFileSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { asks, commitOf, Images, isMain, runs, said, web } from './lib.mjs';
+import { asks, commitOf, Images, isMain, live, runs, said, web } from './lib.mjs';
 
 export const to = said('--to', process.env.WEB_GAME_TO || 'ghcr.io/anweather').toLowerCase(), Tags = ['next', 'live'], Source = 'https://github.com/anweather/boatgame';
 export const named = (commit) => Object.fromEntries(Images.map((i) => [i.replace('web-game-', ''), `${to}/${i}:${commit}`]));
@@ -19,17 +19,21 @@ export function printOf(site, server) {
   return sum.digest('hex').slice(0, 16);
 }
 
+export const at = (tag, what) => `${to}/web-game-${what}:${tag}`;
+export const Updater = ['compose.yaml', 'update.sh', 'web-game-update.service', 'web-game-update.timer'];
+export const updaterOf = (folder = live) => Updater.map((f) => `${f}=${createHash('sha256').update(readFileSync(join(folder, f))).digest('hex').slice(0, 12)}`).join(' ');
+
 export function builds({ commit, date }, print = printOf(join(web, 'site/out'), join(web, 'server'))) {
   const its = JSON.parse(readFileSync(join(web, 'site/out/version'), 'utf8'));
   if (its.commit !== commit) throw new Error(`the made site is of ${its.commit}, not of ${commit}: make it again`);
-  const labels = Object.entries({ 'org.opencontainers.image.revision': commit, 'org.opencontainers.image.created': date, 'org.opencontainers.image.source': Source, 'web-game.print': print }).flatMap(([k, v]) => ['--label', `${k}=${v}`]), { room, pages } = named(commit);
+  const labels = Object.entries({ 'org.opencontainers.image.revision': commit, 'org.opencontainers.image.created': date, 'org.opencontainers.image.source': Source, 'web-game.print': print, 'web-game.updater': updaterOf() }).flatMap(([k, v]) => ['--label', `${k}=${v}`]), { room, pages } = named(commit);
   const more = (process.env.WEB_GAME_BUILD ?? '').split(' ').filter(Boolean);
   runs('docker', ['build', '-q', '--provenance=false', ...more, ...labels, '--build-arg', `WEB_GAME_COMMIT=${commit}`, '--build-arg', `WEB_GAME_DATE=${date}`, '-t', room, join(web, 'server')]);
   runs('docker', ['build', '-q', '--provenance=false', ...more, ...labels, '-f', join(web, 'server/pages.Dockerfile'), '-t', pages, web]);
   return { room, pages, print };
 }
 
-function labelsAt(name) {
+export function labelsAt(name) {
   try {
     return JSON.parse(asks('docker', ['buildx', 'imagetools', 'inspect', name, '--format', '{{json .Image}}'])).config.Labels;
   } catch (e) {
