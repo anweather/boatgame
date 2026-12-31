@@ -554,4 +554,18 @@ public class TalkRoundTests
             foreach (var pity in new[] { "long", "late", "slow", "behind", "poor", "help", "day", "week", "coin", "silver", "bronze", "last" })
                 Assert.IsFalse(words.ToLowerInvariant().Split(' ', '.', ',', '?').Contains(pity), $"{pity}: {words}");
     }
+
+    [Test]
+    public void WithNobodyTalkingARoundMakesOnlyTheListItHandsOver()
+    {
+        for (int i = 0; i < stands.Length; i++) Stand(i, 2f + 0.4f * (i * 5 % stands.Length), 6f);
+        var hearers = new List<Hearer> { Me(up: false), Me(1, up: false, x: 1f) };
+        Run(30.0, hearers.ToArray());
+        const int Times = 500;
+        long was = System.GC.GetAllocatedBytesForCurrentThread();
+        for (int k = 0; k < Times; k++) round.Step(now, stands, hearers);
+        long each = (System.GC.GetAllocatedBytesForCurrentThread() - was) / Times;
+        TestContext.Out?.WriteLine($"{each} bytes a round");
+        Assert.Less(each, 200);
+    }
 }

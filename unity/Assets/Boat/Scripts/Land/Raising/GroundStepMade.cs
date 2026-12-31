@@ -20,6 +20,12 @@ public sealed partial class GroundStep : RaisingStep
         internal UnderfootBare bare;
         public GroundPoints points { get; set; }
         public Vector4[] skinLooks, skinOvers;
+
+        public void SkinHandedOver()
+        {
+            (skinLooks, skinOvers, skinCells) = (null, null, null);
+            skin?.LetEarthGo();
+        }
     }
 
     [StructLayout(LayoutKind.Sequential)]

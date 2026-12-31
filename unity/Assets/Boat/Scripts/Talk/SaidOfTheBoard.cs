@@ -18,11 +18,13 @@ public sealed class SaidOfTheBoard
 
     public TalkLine Says(double now, IReadOnlyList<TalkStand> stands, IReadOnlyList<Hearer> hearers, List<TalkSent> sent)
     {
-        waiting.RemoveAll(b => now > b.until);
+        for (int k = waiting.Count - 1; k >= 0; k--)
+            if (now > waiting[k].until) waiting.RemoveAt(k);
         if (waiting.Count == 0) return null;
         var (to, kind, about, _) = waiting[0];
-        foreach (var h in hearers)
+        for (int nth = 0; nth < hearers.Count; nth++)
         {
+            var h = hearers[nth];
             if (h.id != to || GrownNearest(h, stands, settings.greetMetres) is not (>= 0 and var says)) continue;
             var one = new TalkSent(says, to, (int)kind, about, true, now);
             waiting.RemoveAt(0);

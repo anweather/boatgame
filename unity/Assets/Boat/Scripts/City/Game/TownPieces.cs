@@ -163,6 +163,8 @@ public sealed class TownPieces
             k.vertices.TrimExcess();
             k.normals.Clear();
             k.normals.TrimExcess();
+            k.uvs.Clear();
+            k.uvs.TrimExcess();
         }
     }
 }
