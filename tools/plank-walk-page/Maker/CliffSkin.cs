@@ -36,7 +36,7 @@ public sealed class CliffSkin
 
     void Wall()
     {
-        var along = Rungs(SeaCliff.From, SeaCliff.To, s => s < -36f || s > 100f ? 1.1f : s < -8f || s > walk.length + 5f ? 0.4f : 0.14f);
+        var along = Rungs(SeaCliff.From, SeaCliff.To, s => s < -36f || s > 100f ? 0.9f : s < -8f || s > walk.length + 5f ? 0.4f : 0.14f);
         var ups = Rungs(-34f, 40f, v => Mathf.Abs(v - 0.6f) < 3f ? 0.13f : Mathf.Abs(v - 0.6f) < 8f ? 0.26f : 0.42f);
         int n = along.Count, m = ups.Count, back = 6;
         var place = new Vector3[n * (m + back)];
@@ -209,14 +209,14 @@ public sealed class CliffSkin
         {
             float turn = 6.2831853f * (k % round) / round, x = Mathf.Cos(turn) * wide, z = Mathf.Sin(turn) * wide, high = Mathf.Clamp01((y + 3f) / (tall + 3f));
             float slabs = rock.Face(60f + 9f * salt + (k % round < round / 2 ? k % round : round - k % round) * 6.28f * wide / round, y + 20f * salt) * 0.55f;
-            return wide * (1.12f - 0.5f * high * high - 0.1f * high) * (1f + 0.34f * SeaCliff.Noise(x / wide * 1.4f + salt * 7f + y * 0.03f, z / wide * 1.4f + y * 0.05f, 30)) + 1.7f * slabs * Mathf.Min(1f, wide / 7f) * Mathf.Min(1f, tall / 12f) - 0.9f * Mathf.Exp(-(y - 1f) * (y - 1f) / 4f) * Mathf.Min(1f, tall / 12f);
+            return wide * (1.12f - (tall < 5f ? 0.75f : 0.5f) * high * high - 0.1f * high) * (1f + 0.34f * SeaCliff.Noise(x / wide * 1.4f + salt * 7f + y * 0.03f, z / wide * 1.4f + y * 0.05f, 30)) + 1.7f * slabs * Mathf.Min(1f, wide / 5f) * (tall < 5f ? 1f : Mathf.Min(1f, tall / 12f)) - 0.9f * Mathf.Exp(-(y - 1f) * (y - 1f) / 4f) * Mathf.Min(1f, tall / 12f);
         }
         for (int j = 0; j <= rows + 3; j++)
         {
             float t = Mathf.Min(1f, (float)j / rows), shut = j > rows ? 1f - (j - rows) / 3f : 1f;
             for (int k = 0; k <= round; k++)
             {
-                float turn = 6.2831853f * k / round, slant = tall * (1f + 0.1f * Mathf.Sin(turn + salt)), y = Mathf.Lerp(-6f, slant, t), r = R(k, y) * shut;
+                float turn = 6.2831853f * k / round, slant = tall * (1f + (tall < 5f ? 0.45f : 0.1f) * Mathf.Sin(turn + salt)), y = Mathf.Lerp(-6f, slant, t), r = R(k, y) * shut;
                 at.Add(new Vector3(middle.x + 0.09f * y * Mathf.Sin(salt * 2.1f) + Mathf.Cos(turn) * r, j > rows ? Mathf.Lerp(tall * 1.03f + 0.4f, y, shut) : y, middle.y + Mathf.Sin(turn) * r));
                 normal.Add(Vector3.zero);
                 look.Add(new Vector4(0.9f, 0.6f + 0.4f * SeaCliff.Noise(turn * wide, y, 78), j > rows && tall > 8f ? 0.8f : 0f, 0f));

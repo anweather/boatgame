@@ -3683,3 +3683,7 @@ and the sailing word follows once in brackets.
   A **shore stone**, the **straw hat** and the **broken-off mast** (`HomeFinds`) are good for nothing but to be kept.
   Its **wreck** is what the great storm leaves of it (`ShelfStorm`); the **mat** is where home's people keep the two or three things they took out of the wreck until there is a wall again (`ShelfKeeps`). A **far find** is a small thing that
   lies on one far shore and no other (`FarFinds`: the holed flint, the glass tear, the scratched tooth, the long feather, the block, the horse's shoe, the roof tile's end, the tusk).
+
+**Plank walk**, its **footholds**, its **niche** and the **fog bell** (brief 700, proposed)
+: A **plank walk** is a way of boards on beams let into holes in a sheer sea cliff, with a chain at hand's height (`PlankWalk`). It looks as if it would break and never does. Its **footholds** are the few steps hewn where the rock stands out,
+  its **niche** the hollow halfway with a bench for two. The **fog bell** hangs at its end, for ships that cannot see the headland; no boat and no other path reaches it.

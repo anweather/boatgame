@@ -1828,6 +1828,8 @@ LandPlan/PlankWalk/PlankFeet.cs
 LandPlan/PlankWalk/PlankLine.cs
 LandPlan/PlankWalk/PlankPieces.cs
 LandPlan/PlankWalk/PlankShape.cs
+LandPlan/PlankWalk/PlankSites.cs
+LandPlan/PlankWalk/PlankSolid.cs
 LandPlan/PlankWalk/PlankTread.cs
 LandPlan/PlankWalk/PlankWalk.cs
 LandPlan/PlankWalk/PlankWalkBoards.cs

@@ -108,7 +108,7 @@ void main() {
 void main() {
   vec3 N = normalize(n), v = normalize(eye - p), c = tint_.rgb;
   float kind = floor(more_.x + 0.5), u = more_.y, w = more_.z, own = more_.w, far = distance(p, eye), gloss = 0.05, sharp = 20.0, open = 1.0;
-  if (!gl_FrontFacing) N = -N;
+  if (dot(N, v) < 0.0 && (kind == 4.0 || kind == 7.0)) N = -N;
   if (kind == 0.0) {
     c *= c;
     float end = step(20.0, w), close = smoothstep(16.0, 3.0, far);
@@ -125,7 +125,7 @@ void main() {
     if (N.y > 0.6) c *= mix(1.0, 1.18, smoothstep(0.35, 0.7, noise3(p * vec3(2.0, 0.0, 2.0))));
     gloss = 0.03 + 0.5 * wet; c *= 1.0 - 0.5 * wet;
   } else if (kind == 1.0) { c *= 0.75; c = mix(c, vec3(0.2, 0.075, 0.025), noise3(p * 60.0) * 0.6); gloss = 0.3; sharp = 40.0; c = mix(c, vec3(0.11), smoothstep(0.62, 0.8, noise3(p * 23.0))); }
-  else if (kind == 2.0) { c *= c * 1.6; c *= 0.55 + 0.4 * noise3(p * 3.0) + 0.4 * noise3(p * 13.0) + 0.25 * noise3(p * 41.0); float worn = N.y > 0.7 ? 1.0 : 0.0; c = mix(c, c * 1.22, worn); N = normalize(N + 0.35 * (vec3(noise3(p * 9.0), noise3(p * 9.0 + 5.0), noise3(p * 9.0 + 9.0)) - 0.5)); c = mix(c, vec3(0.09, 0.1, 0.03), (1.0 - worn) * 0.6 * smoothstep(0.5, 0.75, noise3(p * 2.0))); }
+  else if (kind == 2.0) { c *= c * 1.6; c *= 0.55 + 0.4 * noise3(p * 3.0) + 0.4 * noise3(p * 13.0) + 0.25 * noise3(p * 41.0); float worn = N.y > 0.7 ? 1.0 : 0.0; c *= 0.75 + 0.6 * own; c = mix(c, c * vec3(1.42, 1.34, 1.18), worn); N = normalize(N + 0.35 * (vec3(noise3(p * 9.0), noise3(p * 9.0 + 5.0), noise3(p * 9.0 + 9.0)) - 0.5)); c = mix(c, vec3(0.09, 0.1, 0.03), (1.0 - worn) * 0.6 * smoothstep(0.5, 0.75, noise3(p * 2.0))); }
   else if (kind == 3.0) { c *= c; float ply = abs(fract(w * 3.0) - 0.5) * 2.0; c *= 0.4 + 0.75 * smoothstep(0.0, 0.7, ply); c *= 0.75 + 0.5 * noise3(p * 90.0); }
   else if (kind == 4.0) { c *= c * 1.4; c *= 0.75 + 0.4 * noise(vec2(u * 9.0, own * 40.0)); c = mix(c, vec3(0.5, 0.25, 0.2), 0.25 * u); }
   else if (kind == 5.0) {
@@ -135,9 +135,9 @@ void main() {
     vec2 wall = (sign(d.xy) - q) * size * 0.5 / d.xy;
     float go = min(wall.x, wall.y), deep = -d.z * go; float back = min(deep / 0.28, 1.0);
     c = vec3(0.3, 0.265, 0.21) * (0.7 + 0.5 * noise3((p - v * go) * 30.0)) * exp(-deep * 13.0) * (wall.y < wall.x ? (d.y < 0.0 ? 1.15 : 0.35) : 0.7);
-    open = 1.0; gloss = 0.0; N = normalize(N + vec3(0.0, 0.5, 0.0)); if (back >= 1.0) c *= 0.4;
+    open = 1.0; gloss = 0.0; N = normalize(N + vec3(0.0, 0.5, 0.0)); if (back >= 1.0) c *= 0.4; c *= 0.55;
   } else if (kind == 7.0) { c *= c; float weave = noise(p.xy * 260.0 + p.z * 90.0); c *= 0.8 + 0.4 * noise3(p * 7.0); gloss = 0.02; }
-  else { c = mix(c * c * 1.5, vec3(0.16, 0.09, 0.035), 0.55 * smoothstep(0.4, 0.75, noise3(p * vec3(9.0, 3.0, 9.0)))); gloss = 0.5; sharp = 50.0; }
+  else { c = mix(c * c * 2.2, vec3(0.1, 0.24, 0.18), 0.75 * smoothstep(0.42, 0.7, noise3(p * vec3(8.0, 2.2, 8.0)))); gloss = 0.5; sharp = 50.0; }
   float lit = max(dot(N, sunWay), 0.0); if (kind == 4.0) lit = max(lit, 0.6 * max(-dot(N, sunWay), 0.0));
   if (lit > 0.0) lit *= sunned(p + N * 0.015);
   float under = N.y < -0.3 ? 0.55 : 0.85;

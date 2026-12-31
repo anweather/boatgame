@@ -483,6 +483,8 @@
     <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankLine.cs"                      Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankPieces.cs"                    Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankShape.cs"                     Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankSites.cs"                     Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankSolid.cs"                     Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankTread.cs"                     Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankWalk.cs"                      Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/PlankWalk/PlankWalkBoards.cs"                Module="landplan" />

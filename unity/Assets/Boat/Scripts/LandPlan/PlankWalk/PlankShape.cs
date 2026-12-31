@@ -7,7 +7,7 @@ public static class PlankShape
     public const float Stretch = 13f, NearTo = 26f, MiddleTo = 110f;
     const float LinkEvery = 0.125f, LinkTall = 0.17f, LinkWide = 0.07f, LinkThick = 0.018f, ClothTall = 0.5f;
 
-    static readonly Color Old = new(0.6f, 0.56f, 0.5f), Dark = new(0.42f, 0.36f, 0.3f), Pale = new(0.82f, 0.66f, 0.44f), Rust = new(0.19f, 0.13f, 0.1f), Hemp = new(0.5f, 0.41f, 0.27f), Red = new(0.62f, 0.07f, 0.05f), Hewn = new(0.5f, 0.47f, 0.42f), Green = new(0.2f, 0.33f, 0.28f);
+    static readonly Color Old = new(0.47f, 0.43f, 0.375f), Dark = new(0.33f, 0.28f, 0.23f), Pale = new(0.63f, 0.48f, 0.31f), Rust = new(0.19f, 0.13f, 0.1f), Hemp = new(0.5f, 0.41f, 0.27f), Red = new(0.62f, 0.07f, 0.05f), Hewn = new(0.5f, 0.47f, 0.42f), Green = new(0.36f, 0.37f, 0.27f);
 
     static float U(PlankWalk walk, int a, int what) => Seeded.Unit(walk.seed, a, 900 + what);
 
@@ -84,19 +84,22 @@ public static class PlankShape
         if (near)
         {
             float face = walk.rock.Face(beam.along, beam.up - beam.thick * 0.5f);
-            Socket(p, walk, beam.along, beam.up - beam.thick * 0.5f, beam.thick * 1.45f, U(walk, k, 3));
-            if (U(walk, k, 4) < 0.5f)
+            Socket(p, walk, beam.along, beam.up - beam.thick * 0.5f, beam.thick * 1.95f, U(walk, k, 3));
+            (p.stuff, p.paint) = (PlankStuff.Wood, Pale * 0.8f);
+            Vector3 on = walk.line.Onward(beam.along), out_ = walk.line.Out(beam.along);
+            for (int n = 0; n < 3; n++)
             {
-                (p.stuff, p.paint) = (PlankStuff.Wood, Pale * 0.75f);
-                Vector3 wedge = walk.line.Place(beam.along, beam.up + 0.012f, face - 0.03f);
-                p.Log(wedge, wedge + walk.line.Out(beam.along) * 0.13f, 0.035f, 0.05f, 4, 1, 0.1f, k, still, still);
+                if (n > 0 && U(walk, k * 3 + n, 4) < 0.45f) continue;
+                float side = n == 0 ? 0f : n == 1 ? -1f : 1f, half = beam.thick * 0.5f + 0.012f;
+                Vector3 wedge = walk.line.Place(beam.along, beam.up - beam.thick * 0.5f, face) + on * (side * half) + Vector3.up * (n == 0 ? half : 0.01f);
+                p.Log(wedge - out_ * 0.06f, wedge + out_ * (0.07f + 0.06f * U(walk, k * 3 + n, 24)), 0.03f, 0.052f, 4, 1, 0.1f, k + n, still, still);
             }
         }
         if (!beam.Propped) return;
         (p.stuff, p.paint) = (PlankStuff.Wood, Color.Lerp(Dark, Old, 0.7f * U(walk, k, 5)));
         float low = beam.up - beam.propDown, foot = walk.rock.Face(beam.along, low);
         p.Log(walk.line.Place(beam.along + 0.02f, low - 0.06f, foot - 0.15f), Turned(walk, beam, beam.propFrom, beam.thick * 0.82f), beam.propThick * 1.1f, beam.propThick, near ? 7 : 3, near ? 3 : 1, near ? 0.1f : 0f, walk.seed + k * 11, still, new PlankSinks(0f, 0f, k, 0.8f), false, false);
-        if (near) Socket(p, walk, beam.along + 0.02f, low - 0.03f, beam.propThick * 1.7f, U(walk, k, 6));
+        if (near) Socket(p, walk, beam.along + 0.02f, low - 0.03f, beam.propThick * 2.2f, U(walk, k, 6));
     }
 
     static void Socket(PlankPieces p, PlankWalk walk, float along, float up, float size, float own)
@@ -123,7 +126,7 @@ public static class PlankShape
         p.Log(walk.line.Place(hole.along, hole.up, face - 0.1f), walk.line.Place(hole.along + 0.03f, hole.up - 0.1f * hole.stub, face + hole.stub), hole.size * 0.72f, hole.size * 0.36f, 6, 3, 0.35f, walk.seed + k * 13, PlankSinks.Still, PlankSinks.Still);
     }
 
-    static Color BoardPaint(PlankWalk walk, in PlankBoard b, int k) => b.kind == BoardKind.Newer ? Pale : Color.Lerp(Color.Lerp(Old, Dark, U(walk, k, 9)), new Color(0.7f, 0.68f, 0.63f), 0.6f * U(walk, k, 10));
+    static Color BoardPaint(PlankWalk walk, in PlankBoard b, int k) => b.kind == BoardKind.Newer ? Pale : Color.Lerp(Color.Lerp(Old, Dark, U(walk, k, 9)), new Color(0.56f, 0.54f, 0.49f), 0.6f * U(walk, k, 10));
 
     static void Board(PlankPieces p, PlankWalk walk, int k, bool near)
     {
@@ -286,7 +289,7 @@ public static class PlankShape
         foreach (float d in new[] { 1f, 2.35f })
             p.Block(new[] { q(-0.8f, -0.1f, d - 0.16f), q(-0.44f, -0.1f, d - 0.14f), q(-0.45f, -0.1f, d + 0.15f), q(-0.8f, -0.1f, d + 0.15f) }, new[] { q(-0.8f, 0.4f, d - 0.13f), q(-0.47f, 0.4f, d - 0.12f), q(-0.47f, 0.4f, d + 0.13f), q(-0.8f, 0.4f, d + 0.13f) });
         (p.stuff, p.paint) = (PlankStuff.Bronze, new Color(0.45f, 0.3f, 0.13f));
-        p.Turned(q(-0.68f, 0.455f, 0.98f), new[] { 0.045f, 0.05f, 0.03f, 0.03f, 0.055f, 0.055f, 0.02f, 0.012f }, new[] { 0f, 0.02f, 0.04f, 0.16f, 0.18f, 0.2f, 0.25f, 0.27f }, 10);
+        p.Turned(q(-0.68f, 0.455f, 0.98f), new[] { 0.04f, 0.07f, 0.078f, 0.066f, 0.03f, 0.014f, 0.012f }, new[] { 0f, 0.022f, 0.05f, 0.052f, 0.045f, 0.06f, 0.085f }, 10);
         (p.stuff, p.paint) = (PlankStuff.Wood, new Color(0.35f, 0.25f, 0.16f));
         p.Turned(q(-0.6f, 0.455f, 2.2f), new[] { 0.035f, 0.045f, 0.047f, 0.04f, 0.036f }, new[] { 0f, 0.02f, 0.08f, 0.085f, 0.02f }, 9);
         for (int n = 0; n < 3; n++) p.Log(q(0.82f, 1.42f + 0.02f * n, 1f + 0.32f * n), q(0.6f, 1.47f + 0.02f * n, 1f + 0.32f * n), 0.028f, 0.024f, 5, 1, 0.1f, n, PlankSinks.Still, PlankSinks.Still);
@@ -307,13 +310,13 @@ public static class PlankShape
         (p.stuff, p.paint, p.own) = (PlankStuff.Iron, Rust, 0.4f);
         for (int n = 0; n < 2; n++) p.Link(bell + Vector3.up * 0.15f + on * (0.07f * (2 * n - 1)), Vector3.up, out_, 0.32f, 0.24f, 0.022f, 12, 5);
         (p.stuff, p.paint, p.own) = (PlankStuff.Bronze, Green, 0.8f);
-        Vector3 foot = bell - Vector3.up * 0.62f;
-        p.Turned(foot, new[] { 0.27f, 0.3f, 0.292f, 0.25f, 0.215f, 0.198f, 0.19f, 0.17f, 0.11f, 0.03f }, new[] { 0.03f, 0f, 0.05f, 0.13f, 0.26f, 0.4f, 0.5f, 0.57f, 0.62f, 0.635f }, 20);
+        Vector3 foot = bell - Vector3.up * 0.78f;
+        p.Turned(foot, new[] { 0.37f, 0.415f, 0.405f, 0.345f, 0.29f, 0.262f, 0.25f, 0.255f, 0.245f, 0.2f, 0.12f, 0.03f }, new[] { 0.03f, 0f, 0.045f, 0.13f, 0.28f, 0.44f, 0.58f, 0.6f, 0.62f, 0.7f, 0.765f, 0.785f }, 26);
         p.paint = Green * 0.35f;
-        p.Turned(foot, new[] { 0.03f, 0.16f, 0.18f, 0.24f, 0.27f }, new[] { 0.56f, 0.5f, 0.3f, 0.12f, 0.03f }, 16);
+        p.Turned(foot, new[] { 0.03f, 0.2f, 0.25f, 0.33f, 0.37f }, new[] { 0.72f, 0.64f, 0.38f, 0.14f, 0.03f }, 20);
         (p.stuff, p.paint) = (PlankStuff.Iron, Rust);
         p.Log(foot + Vector3.up * 0.45f, foot - Vector3.up * 0.03f, 0.025f, 0.03f, 5, 1, 0f, 1, PlankSinks.Still, PlankSinks.Still);
-        p.Log(foot - Vector3.up * 0.02f, foot - Vector3.up * 0.12f, 0.085f, 0.07f, 8, 1, 0f, 1, PlankSinks.Still, PlankSinks.Still, true);
+        p.Log(foot - Vector3.up * 0.02f, foot - Vector3.up * 0.12f, 0.12f, 0.1f, 9, 1, 0f, 1, PlankSinks.Still, PlankSinks.Still, true);
         (p.stuff, p.paint) = (PlankStuff.Rope, Hemp);
         Vector3 hangs = foot - Vector3.up * 0.1f, to = walk.line.Place(walk.length - 0.35f, foot.y - 0.35f, reach - 0.2f);
         p.Rod(new[] { hangs, Vector3.Lerp(hangs, to, 0.3f) - Vector3.up * 0.1f, Vector3.Lerp(hangs, to, 0.65f) - Vector3.up * 0.13f, to, to - Vector3.up * 0.18f, to - Vector3.up * 0.4f }, 0.024f, 6, 14f);

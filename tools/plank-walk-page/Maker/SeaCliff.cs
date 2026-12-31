@@ -74,7 +74,7 @@ public sealed class SeaCliff : IPlankRock
         o += Slabs(bent, up, 3.4f, 9f, 0.8f * (0.5f + 0.5f * calm), 0.16f, 50, out float c2);
         o += Slabs(bent, up, 1.2f, 2.6f, 0.2f, 0.2f, 60, out float c3) * 0.7f;
         o += 0.06f * Noise(s / 0.7f, y / 0.5f, 2) + 0.025f * Noise(s / 0.23f, y / 0.19f, 3);
-        float broken = Mathf.Clamp01(0.5f + 1.6f * Noise(s / 13f, y / 11f, 33));
+        float broken = Mathf.Clamp01(0.5f + 1.6f * Noise(s / 13f, y / 11f, 33)) * Mathf.Clamp01((s + 60f) / 25f);
         crack = Mathf.Min(c1, Mathf.Min(c2 * Mathf.Lerp(5f, 1.4f, broken), c3 * Mathf.Lerp(9f, 2.6f, broken * calm)));
         o -= 0.1f * Mathf.Clamp01(1f - crack / 0.12f);
         o += 0.035f * Mathf.Max(0f, y - High - 5f) - 0.05f * Mathf.Max(0f, High - 4f - y);

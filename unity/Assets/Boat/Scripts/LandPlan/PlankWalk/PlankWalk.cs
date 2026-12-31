@@ -43,7 +43,7 @@ public struct PlankRoom
 
 public sealed partial class PlankWalk
 {
-    public const float Width = 1.12f, EndWidth = 2f, HandHigh = 1.04f, GapLeast = 0.022f, GapMost = 0.078f, Clear = 0.05f, BodyHigh = 1.85f, Rise = 0.21f, Run = 0.36f, Step = 0.25f, EndRuns = 5f, CornerTurns = 0.09f, OldDown = 1.45f, RunnerThick = 0.06f, FootMost = 1.1f, LaneWide = 0.33f, Narrowest = 0.09f;
+    public const float Width = 1.12f, EndWidth = 2f, HandHigh = 1.04f, GapLeast = 0.022f, GapMost = 0.078f, Clear = 0.05f, BodyHigh = 1.85f, Rise = 0.21f, Run = 0.36f, Step = 0.25f, EndRuns = 5f, CornerTurns = 0.09f, OldDown = 1.45f, RunnerThick = 0.06f, FootMost = 1.1f, LaneWide = 0.33f, Narrowest = 0.09f, Steepest = 0.7f;
 
     public readonly PlankLine line;
     public readonly IPlankRock rock;
@@ -174,6 +174,8 @@ public sealed partial class PlankWalk
         }
         var held = new float[n];
         for (int k = 0; k < n; k++) held[k] = Most(most, k, wide) + Clear;
+        for (int k = 1; k < n; k++) held[k] = Mathf.Max(held[k], held[k - 1] - Steepest * Step);
+        for (int k = n - 2; k >= 0; k--) held[k] = Mathf.Max(held[k], held[k + 1] - Steepest * Step);
         for (int k = 0; k < n; k++)
         {
             inner[k] = Even(held, k, wide);
@@ -226,7 +228,7 @@ public sealed partial class PlankWalk
         }
         niche = new PlankRoom { along = best, half = 1.05f, deep = 1.25f, high = 1.75f, up = Read(up, best) };
         hollow = new PlankRoom { along = length - 1.7f, half = 0.72f, deep = 3.3f, high = 1.95f, up = Read(up, length - 1.7f) };
-        bell = line.Place(length + 0.55f, Read(up, length) + 2.05f, Inner(length) + 1.15f);
+        bell = line.Place(length + 0.55f, Read(up, length) + 2.35f, Inner(length) + 1.2f);
     }
 
     void Beams()

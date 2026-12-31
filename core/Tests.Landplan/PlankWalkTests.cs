@@ -280,4 +280,68 @@ public class PlankWalkTests
         Assert.That(middle, Is.LessThan(8000));
         Assert.That(PlankShape.Far(a).tris.Count / 3, Is.LessThan(700));
     }
+
+    static float Sheer(Vector2 p) => (p.magnitude < 160f + 6f * Mathf.Sin(3f * Mathf.Atan2(p.y, p.x)) ? 55f : -12f) + 0.02f * p.x;
+
+    static float Sloping(Vector2 p) => Mathf.Clamp(60f - 0.6f * Mathf.Max(0f, p.magnitude - 90f), -12f, 60f);
+
+    [Test]
+    public void ASheerIslandHoldsAWalkAndASlopingOneDoesNot()
+    {
+        Assert.That(PlankSites.Of(Sloping, 260f, 28f, 9f), Is.Empty);
+        var sites = PlankSites.Of(Sheer, 260f, 28f, 9f);
+        Assert.That(sites, Is.Not.Empty);
+        Assert.That(sites[0].length, Is.GreaterThan(400f));
+        var points = PlankSites.Stretches(sites[0], Long)[0];
+        Vector2 middle = points[points.Count / 2], on = points[^1] - points[0], left = new Vector2(-on.y, on.x).normalized;
+        var line = new PlankLine(-PlankSites.Runs, points, Sheer(middle + left * 9f) < Sheer(middle - left * 9f));
+        var walk = new PlankWalk(line, new PlankHeightRock(line, Sheer), Long, 28f, 7);
+        var feet = new PlankFeet();
+        feet.Lay(walk);
+        var body = Stood(walk, feet, 0.4f);
+        Assert.That(Goes(walk, feet, body, Long - 0.5f, 90f), Is.LessThan(89f));
+        var end = walk.line.Place(40f, 0f, walk.Outer(40f) + 2f);
+        Assert.That(Sheer(new Vector2(end.x, end.z)), Is.LessThan(0f));
+    }
+
+    [Test]
+    public void NobodyIsCaughtBetweenBoardAndRock()
+    {
+        var walk = Walk();
+        var solid = new PlankSolid(walk);
+        bool Under(Vector3 p)
+        {
+            for (int k = 0; k < solid.tris.Count; k += 3)
+            {
+                Vector3 a = solid.at[solid.tris[k]], b = solid.at[solid.tris[k + 1]], c = solid.at[solid.tris[k + 2]];
+                float whole = (b.x - a.x) * (c.z - a.z) - (b.z - a.z) * (c.x - a.x);
+                if (Mathf.Abs(whole) < 1e-5f) continue;
+                float u = ((b.x - p.x) * (c.z - p.z) - (b.z - p.z) * (c.x - p.x)) / whole, v = ((c.x - p.x) * (a.z - p.z) - (c.z - p.z) * (a.x - p.x)) / whole, w = 1f - u - v;
+                if (u < -1e-3f || v < -1e-3f || w < -1e-3f) continue;
+                float y = u * a.y + v * b.y + w * c.y;
+                if (Mathf.Abs(y - p.y) < 0.12f) return true;
+            }
+            return false;
+        }
+        for (float s = 0.2f; s < Long - 0.2f; s += 0.17f)
+        {
+            if (walk.Hewn(s)) continue;
+            float face = Rock.Face(s, walk.Up(s) + 0.1f), outer = walk.Outer(s) - 0.03f;
+            for (float off = Mathf.Min(face, walk.Inner(s)); off < outer; off += 0.09f) Assert.That(Under(walk.line.Place(s, walk.Tread(s), off)), $"nothing under a foot at {s:0.0}, {off - face:0.00} m from the rock");
+        }
+        Assert.That(solid.tris.Count / 3, Is.LessThan(2400));
+    }
+
+    [Test]
+    public void ARockAskedPlaceByPlaceIsTheSameWall()
+    {
+        var line = Line();
+        var asked = new PlankAskedRock(line, p =>
+        {
+            var near = line.Near(p);
+            return near.y < Rock.Face(near.x, p.y);
+        });
+        for (float s = 2f; s < 45f; s += 1.7f)
+            for (float y = 20f; y < 32f; y += 1.3f) Assert.That(asked.Face(s, y), Is.EqualTo(Rock.Face(s, y)).Within(0.12f));
+    }
 }
