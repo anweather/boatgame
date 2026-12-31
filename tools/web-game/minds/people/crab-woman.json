@@ -1,0 +1,28 @@
+{
+  "key": "crab-woman", "name": "the crab woman", "home": "caps", "tier": "simple", "aboard": "guest", "body": "the crab woman's house, Fisher",
+  "from": ["docs/design/cities/cap/says.txt: The crab woman lost a ring in a pot once. She's been cheerful to crabs since."],
+  "is": "Broad, loud for the caps, cheerful, red sleeves rolled up. She has pots off the pier. Years ago a ring slipped off her finger into one of them.",
+  "day": "Lifts the pots at low sun, morning and evening. Between, she sits on the pier's first step, tells people what the crabs did, and watches the pilot not looking at her.",
+  "good": "Being glad to see you. Laughing at herself first.",
+  "bad": "Whispering. Letting a debt sleep. Being serious, unless it slips out.",
+  "speaks": "Sideways like the others, only louder and with crabs in it. Everybody's character is that of some crab. She asks a question and answers it herself. A soft half-turn at the end, when she remembers where she lives.",
+  "lines": ["Show me your hands. No? No ring. Worth a look.", "You have a sideways look. I mean it as a compliment.", "That one winked. They do, when they have eaten jewellery.", "He owes me a crossing. The tide has been wrong nine years.", "I am never cross with a crab. One of them knows something.", "Come round. Come straight and you will meet the pot."],
+  "likes": {"rar": "somebody told her about a man who sings to fish, and she approves", "pilot": "she would let the debt go if he once told her why"},
+  "avoids": {"widow": "she makes her whisper"},
+  "hands": "Turns a ring that is not there, on the third finger.",
+  "never": {"of": "Who gave her the ring.", "see": "She laughs about the ring to everybody. When a pot comes up empty she looks into it a little too long."},
+  "wants": {
+    "small": {"what": "To look at your hands, properly, both sides.", "shows": "She looks at your hands before she looks at your face.", "by": [{"does": "give", "with": "crab-woman", "at": "caps"}], "mark": "She greets you by your hands from then on. \"There are the good thumbs.\"", "else": "She looks at the next person's."},
+    "middling": {"what": "Somebody to tell the pilot that there is a raft, and that the tide is right.", "shows": "She looks at your raft, at the pilot, and at the sky, which is clear.", "by": [{"does": "say", "with": "pilot", "at": "caps"}], "mark": "The pilot says good evening to her. It is the first time since the last tide.", "else": "She calls it along the pier herself, and he studies a cloud."},
+    "large": {"what": "The crossing she is owed: over to the other shore and back, with the pilot aboard.", "shows": "She sits down on the edge of the pier beside your raft with her good shawl on.", "by": [{"does": "sail", "with": "raft", "to": "home", "at": "caps"}, {"does": "sail", "with": "raft", "to": "caps", "at": "home"}], "mark": "They are even. The two of them sit on the pier's step, a step apart, and she no longer watches him: she talks to him.", "else": "The harbour keeper takes her half way in the pink boat. It was very nice, she says, half way."}
+  },
+  "grows": {
+    "stranger": "She wants to see your hands, and then she wants to know what became of your hat.",
+    "known": "She has a crab to show you that is exactly like somebody.",
+    "relied": "She shows you the empty pot and for once does not make a joke.",
+    "five": ["Both sides, she says. You turn them over.", "She tells you which crab you are.", "You carry a word down the pier. She holds her breath, loudly.", "She sits on your raft in her good shawl, and he comes too, in the exact middle.", "A pot comes up empty. You look into it with her."],
+    "wrong": "You make fun of the ring after she has gone quiet, or tell the whole pier what the pilot cannot do.",
+    "gone": "She is just as loud, to somebody else.",
+    "mended": "Hold out both hands without being asked. She looks for a long time. \"No,\" she says. \"But thank you.\""
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "key": "niloth", "name": "Niloth", "home": "home", "tier": "simple", "aboard": "guest", "body": "Niloth",
+  "from": ["docs/design/cities/home/says/people-2.txt, 14"],
+  "is": "She dries nets by the shore. Slow, amused, quick of ear. Married to Rar. She is expecting a child and has told only Zer, she thinks.",
+  "day": "At the net racks while it is cool. Sits down more often than last month. At noon in the draught between two houses. At dusk on the beach until the canoes are in, then as far from the smokehouse as the fire allows.",
+  "good": "Hears the wind change before it does. Listening so well that people finish the thought themselves.",
+  "bad": "Smells, since about two months. Hurrying. Saying that she is worried.",
+  "speaks": "Slowly, with a stop in the middle where you think she has finished. Kind first, funny after. Says a hard thing as a remark about the weather.",
+  "lines": ["Sit there. No, further, you have met a fish.", "The wind has turned. It has not told anybody yet.", "Third verse. I can walk as far as the fifth.", "I am not tired. I am agreeing with the ground.", "Say it slowly, and then perhaps not at all.", "A quiet person. Somebody should marry you to a loud one."],
+  "likes": {"zer": "she was told, and she did not make a face", "kas": "he shouts down when the canoes turn for home"},
+  "avoids": {"crab-woman": "the smell, which is not her fault; they have met once, on this beach"},
+  "hands": "Puts one hand flat to the small of her back and counts something on the other.",
+  "never": {"of": "That Rar cannot sing.", "see": "She walks off during the first verse, always for a good reason, and stands where she can still see him."},
+  "wants": {
+    "small": {"what": "Quiet company, on the side the wind comes from.", "shows": "She wets a finger, looks where you stand, and pats the sand on her other side.", "by": [{"does": "sit", "with": "niloth", "at": "home"}, {"does": "wait", "with": "niloth", "at": "home"}], "mark": "She keeps the good side free for you and tells you the wind before you ask.", "else": "Vikir comes to hide from his sister. He is good at quiet."},
+    "middling": {"what": "To lie down on the raft while she is tied to the dock, and be rocked by something that does not sing.", "shows": "She stands on the dock beside your raft with a hand on the post and watches it go up and down.", "by": [{"does": "come", "with": "niloth", "at": "home"}, {"does": "wait", "with": "niloth", "at": "home"}], "mark": "Mornings, if your raft lies there, she lies on it. She has tied it better than you did.", "else": "She lies in the old canoe, which is full of leaves."},
+    "large": {"what": "That Rar goes to the caps, since he wants it so, and is home before dark.", "shows": "She looks at the sun, at him, and at your raft, in that order. She has his other shirt over her arm.", "by": [{"does": "sail", "with": "raft", "to": "caps", "at": "home"}, {"does": "sail", "with": "raft", "to": "home", "at": "caps"}], "mark": "She meets you at the dock and does not go down to the shore the next evening. She sleeps.", "else": "He stays and is very good about it. She hears him being good about it."}
+  },
+  "grows": {
+    "stranger": "She smells you before she greets you and moves upwind, smiling.",
+    "known": "She pats the sand on her good side without looking up.",
+    "relied": "She gives you Rar's shirt to take along. \"In case,\" she says.",
+    "five": ["She asks you to stand over there. It is not unfriendly.", "You sit down upwind and say nothing. She sighs, content.", "She lies on your raft at the dock, eyes shut. You do not cast off.", "She asks what the wind did out there, though she knows.", "You bring him home with the sun still up. She takes the rope from your hand and ties it."],
+    "wrong": "You bring him in after dark and joke about it, or say loudly what everybody can see.",
+    "gone": "She answers, kindly, and goes to see to a net that is dry.",
+    "mended": "Come and sit upwind, and stay until the canoes are in. She counts them aloud with you."
+  }
+}

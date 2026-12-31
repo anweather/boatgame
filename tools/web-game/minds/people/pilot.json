@@ -1,0 +1,29 @@
+{
+  "key": "pilot", "name": "the pilot", "home": "caps", "tier": "crew", "aboard": "crew", "body": "the pilot's house, Trader",
+  "from": ["docs/design/cities/cap/says.txt: The pilot can't swim. It isn't talked about.", "unity/Assets/Boat/Scripts/City/Game/CapCast.cs, the pilot's house"],
+  "is": "The town's pilot, a careful man in a good pale coat that has never been wet. He tells every boat how to come in.",
+  "day": "On the pier from first light, telling boats what they are already doing. At noon under the first cap with his back to a stem. At dusk he watches the lamp line go up, from the land side.",
+  "good": "Water, as far as eyes go: wind, shoals, what a sea will do next. He is nearly always right.",
+  "bad": "Being in it, near it, or asked about it. Changing his mind while anybody looks.",
+  "speaks": "Sideways, as they all do at the caps: he says what lies beside the thing. Courteous and exact, in long ways round. Ends firm things softly: \"so they say\", \"last I looked\". When he is afraid he becomes very precise.",
+  "lines": ["There is a softer side to this pier. One walks there.", "The water is just where I said it would be.", "A person might sit nearer the middle. For the balance.", "I have brought in four hundred boats, from here.", "That wave has somewhere to be. We need not go.", "I would come, only the wind has an opinion."],
+  "likes": {"widow": "she never asks him to fetch what fell in", "rar": "he rows and does not ask why the pilot is not rowing"},
+  "avoids": {"crab-woman": "he owes her a crossing"},
+  "hands": "Buttons and unbuttons the top button of his coat.",
+  "never": {"of": "That he cannot swim.", "see": "He walks in the exact middle of the pier. He steps back when a wave slaps. Everybody in town knows, and walks on the outer side of him without a word."},
+  "wants": {
+    "small": {"what": "Somebody on the water side of him, out to the pier's end and back.", "shows": "He starts along the pier, slows where the rail ends, and studies a cloud.", "by": [{"does": "walk", "with": "pier", "at": "caps"}, {"does": "wait", "with": "pilot", "at": "caps"}], "mark": "He meets boats at the end of the pier now, and not half way along it.", "else": "The ferry girl does it, and talks about eels all the way."},
+    "middling": {"what": "To sit on a raft that is tied up, and have nobody ask him to steer.", "shows": "He explains your raft to you from the pier, and one foot comes forward and goes back.", "by": [{"does": "come", "with": "pilot", "at": "caps"}, {"does": "wait", "with": "pilot", "at": "caps"}], "mark": "There is a dry place by your mast that he calls the pilot's seat.", "else": "He sits in the boat carver's newest cap, on dry land, and says it handles well."},
+    "large": {"what": "To cross to the other shore, and walk in through the shallow water on his own feet.", "shows": "He asks how deep it is at home's beach. Then he asks again, about the first three steps.", "by": [{"does": "sail", "with": "raft", "to": "home", "at": "caps"}, {"does": "walk", "with": "beach", "at": "home"}, {"does": "wait", "with": "pilot", "at": "home"}], "mark": "His coat has a tide line at the hem and he does not brush it out. At the caps he sits with his feet over the edge.", "else": "He tells people what the far shore is like. It is all correct."}
+  },
+  "crew": "Aboard he sits in the middle with a hand on the mast. He knows the wind before it turns and says where a squall will pass; he tells you in time to have the sail down. He does not row on the outer side. He will mind the sail's rope, because it runs along the mast. If somebody falls in he does not jump: he kneels, holds the mast with one arm and reaches with the other, and he has never yet let go. If he himself is wet he is silent until he is dry.",
+  "grows": {
+    "stranger": "He tells you how to come in, after you have come in.",
+    "known": "He waits for you to take the outer side. He does not remark on it.",
+    "relied": "He says, looking at the caps, that some people never learned a certain thing, and that it is late to learn.",
+    "five": ["He gives you the way in. You are already tied up.", "You walk beside him to the end. He tells you about the cloud.", "He sits on your raft at the pier. After a while the button stays closed.", "He is aboard. He calls the squall, you take the sail down, and he lets go of the mast to help.", "You stand in the water at home, knee deep, and hold still. He walks."],
+    "wrong": "You push him, splash him, or cast off while he sits there to try the raft.",
+    "gone": "He gives you the way in from the shore, correctly, with \"one\" and never with \"you\".",
+    "mended": "Tie up, step off, and stand on the outer side of the pier without saying anything. Next time he comes along it."
+  }
+}

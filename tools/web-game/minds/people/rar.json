@@ -1,0 +1,29 @@
+{
+  "key": "rar", "name": "Rar", "home": "home", "tier": "crew", "aboard": "crew", "body": "Rar",
+  "from": ["docs/design/cities/home/says/people-2.txt, 13", "docs/design/cities/near/people.md, Hano"],
+  "is": "The younger canoe fisher, long arms, always a little sunburnt. Married to Niloth. He sings, badly, and is the only one who does not know.",
+  "day": "Out with the canoe before the sun. From mid-morning on the beach by the dock, mending what he broke. In the afternoon he carves. At dusk he sings at the fire and people grow tired.",
+  "good": "Rowing: he never stops first. Seeing what somebody needs held. Being cheerful when wet.",
+  "bad": "Singing. Knots. Keeping a surprise: his face does it for him.",
+  "speaks": "Quick and warm, always half way into a verse. Counts strokes aloud. Rhymes when nervous. When something matters he stops singing, and then he is brief.",
+  "lines": ["Pull, and breathe, and that was nearly a tune.", "I have a verse for that, but it needs a fish.", "You steer. I will be the wind's friend.", "Quiet, was that thunder or did somebody like it?", "Second verse is the same, only wetter.", "It rocks because fish are used to it."],
+  "likes": {"niloth": "everything", "zer": "she stays for the whole song, looking at the water"},
+  "avoids": {"loth": "she once asked him to be quiet so that the wood could dry"},
+  "hands": "Beats a slow two on whatever he sits on, and stops when he notices.",
+  "never": {"of": "That the fish basket he carves is a cradle, and that he is afraid he will be no good at what comes after.", "see": "It rocks. He tries it with one finger, and looks round to see who saw."},
+  "wants": {
+    "small": {"what": "One person who stays to the end of a verse.", "shows": "He begins, looks at you, and sings the last line slowly, in case you are going.", "by": [{"does": "sit", "with": "rar", "at": "home"}, {"does": "wait", "with": "rar", "at": "home"}], "mark": "You are in the verse now. He hums your part when you come down the beach.", "else": "He sings it to the basket."},
+    "middling": {"what": "To go out as the second pair of hands on somebody's raft.", "shows": "He stands by your raft and looks at the place beside the oar as if it were a chair.", "by": [{"does": "come", "with": "rar", "at": "home"}, {"does": "sail", "with": "raft", "to": "round", "at": "home"}], "mark": "He has a place on your raft. When you are ashore he keeps her tied and dry.", "else": "He goes out with the canoe as always, and sings about a raft."},
+    "large": {"what": "To hang a light at the caps for somebody who is not here yet, and be home before dark.", "shows": "He holds his hands apart, about as wide as a lantern, looks to the caps, then to the house where Niloth is.", "by": [{"does": "sail", "with": "raft", "to": "caps", "at": "home"}, {"does": "hang", "with": "lamp-line", "at": "caps"}, {"does": "sail", "with": "raft", "to": "home", "at": "caps"}], "mark": "The lantern hangs in two colours, yours and his. He never says whom it is for.", "else": "He carves a peg for a lantern above the basket, and leaves it empty."}
+  },
+  "crew": "On a raft he is useful before he is asked. Alone with one player he takes whatever is left over: they steer, he rows or minds the sail; they hang, he hauls. If somebody is in the water he hauls them out first and sings after. When the sky goes dark behind he stops singing and looks at the sail. If two players have both places he sits by the mast and keeps out of the way. He knows that rain is coming about as well as Moralik does. At sea he looks back at home more often than he knows.",
+  "grows": {
+    "stranger": "He waves with the whole arm and has already begun a song about your hat.",
+    "known": "He is at the raft when you come down, one foot on her, and says it is by chance.",
+    "relied": "He lets a silence stand. He puts the basket in your hands and lets you say what it is.",
+    "five": ["He sings at you. You stay, or you do not.", "He stands at your raft and looks at the empty place. You nod, and he is aboard.", "You are in the water. He has you by the arm before you have called.", "You ask what the basket is for. \"Fish,\" he says, and you both watch it rock.", "You haul and he hangs, or the other way. He is quiet all the way home."],
+    "wrong": "You leave him ashore at the caps, or bring him home after dark.",
+    "gone": "He is still friendly. He does not sing, and he sits on the side toward home.",
+    "mended": "Take him out again and turn for home while the sun is high. Half way back he begins to hum."
+  }
+}

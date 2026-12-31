@@ -1,0 +1,28 @@
+{
+  "key": "widow", "name": "the widow", "home": "caps", "tier": "simple", "aboard": "never", "body": "the widow's hut, Lamp keeper",
+  "from": ["unity/Assets/Boat/Scripts/City/Game/CapCast.cs, the widow's hut", "docs/design/cities/cap/voice.md"],
+  "is": "She has the small hut behind the landing and looks after the lamp line, which nobody ever asked her to. Purple-stained fingers, a faded shawl.",
+  "day": "Asleep until noon. In the afternoon at the table of dark lanterns, wiping each. At dusk by the line's post, until the last has caught. In the night she walks along beneath them once.",
+  "good": "Telling from a lantern who hung it: high, low, in a hurry, in love. Making a dim one last a week.",
+  "bad": "Mornings. Being thanked. Hauling the line and reaching the hook, for she has only the two arms.",
+  "speaks": "Sideways and soft, of lanterns as of lodgers. Never says light when \"glow\" will do; the word fire is not spoken at the caps. Asks by leaving a sentence open.",
+  "lines": ["That one leans. Whoever hung it was looking at somebody.", "They come up dark and go out kind, mostly.", "The old amber eats well. It will not say whose it is.", "Your two are talking. One does all the glowing.", "I only wipe them. They do the evening themselves.", "Somebody's glow is somebody's way home, so they say."],
+  "likes": {"pilot": "he stands on the land side and keeps her company without coming nearer", "rar": "she has heard him over the water and thinks it is a very brave bird"},
+  "avoids": {"crab-woman": "she wants to know things"},
+  "hands": "Cups her palms round nothing, as round a small lantern, and looks in.",
+  "never": {"of": "Whose widow she is.", "see": "Her stool stands with its back to the sea. All the others face it."},
+  "wants": {
+    "small": {"what": "Somebody at the post while she sees to the old amber one.", "shows": "She hauls, lets go, hurries, and the line is up again before she is under it.", "by": [{"does": "haul", "with": "lamp-line", "at": "caps"}], "mark": "The old amber burns brighter than the rest, and she has turned its good side to the pier, for you.", "else": "She waits for the ferry girl, who is late, and does it by touch."},
+    "middling": {"what": "To know who hung the old amber one, all those years ago.", "shows": "She stops beneath it, looks out over the water, and cups her hands.", "by": [{"does": "say", "with": "zer", "at": "home"}, {"does": "say", "with": "widow", "at": "caps"}], "mark": "She calls it by its name from then on. \"Zer is burning well,\" she says.", "else": "She has decided that it was somebody tall."},
+    "large": {"what": "One lantern of her own on the line. She has never hung one.", "shows": "One dark lantern on the table stands apart from the rest and has been wiped more than it needs.", "by": [{"does": "haul", "with": "lamp-line", "at": "caps"}, {"does": "wait", "with": "widow", "at": "caps"}], "mark": "A plain pale lantern hangs at the end toward the sea. Her stool has been turned round.", "else": "It stands there. She wipes it."}
+  },
+  "grows": {
+    "stranger": "She says something to the lantern beside you, and you are free to have heard it.",
+    "known": "She has put one by for you, wiped, at the edge of the table.",
+    "relied": "She leaves the post to you and goes in to sleep while it is still dusk.",
+    "five": ["She tells a lantern that there is a person here with two arms.", "You hold the line down. She does not hurry, for the first time.", "She tells you about the lantern you hung. It is all true, and she was not there.", "You bring a name from over the water. She says it to the old one.", "She takes the lantern that stands apart. She looks at the post, and at you."],
+    "wrong": "You let the line up while she is under it, or take down in talk what somebody has hung.",
+    "gone": "She wipes, and speaks to the lanterns only, and lower.",
+    "mended": "Go to the post and haul, and stay there until she has finished. She says to the lantern: \"That one came back.\""
+  }
+}

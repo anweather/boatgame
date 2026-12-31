@@ -1,0 +1,22 @@
+{
+  "deeds": {
+    "walk": "go to it, or away", "look": "turn your eyes to it", "point": "show it with an arm", "take": "pick it up, or take one end", "give": "hold out what is in your hand, or the hand itself", "haul": "pull on it, or pull somebody out of the water", "row": "take the oars", "sit": "sit down at it or beside them", "wait": "stay as you are, near them", "come": "go aboard with them", "stay": "remain behind", "say": "only speak", "nothing": "go on with what you were doing"
+  },
+  "players": ["walk", "look", "point", "take", "give", "haul", "row", "sit", "wait", "come", "say", "sail", "hang", "carry"],
+  "bounds": {"line": 12, "way": 5, "sentences": 2},
+  "schema": {
+    "type": "object", "additionalProperties": false, "required": ["does", "with", "says", "ways"],
+    "properties": {
+      "does": {"type": "string", "enum": []},
+      "with": {"type": "string", "enum": []},
+      "says": {"type": "string"},
+      "ways": {
+        "type": "object", "additionalProperties": false, "required": ["one", "two", "away"],
+        "properties": {
+          "one": {"$ref": "#/$defs/way"}, "two": {"$ref": "#/$defs/way"}, "away": {"$ref": "#/$defs/way"}
+        }
+      }
+    },
+    "$defs": {"way": {"type": "object", "additionalProperties": false, "required": ["does", "with", "words"], "properties": {"does": {"type": "string", "enum": []}, "with": {"type": "string", "enum": []}, "words": {"type": "string"}}}}
+  }
+}
