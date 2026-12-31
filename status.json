@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T01:18:54-07:00",
+ "at": "2026-12-31T01:55:37-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -84,6 +84,18 @@
  },
  "log": [
   {
+   "title": "The game starts quicker",
+   "line": "One fifth of work",
+   "at": "2026-12-31T01:24:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/perf/click-to-beach/docs/research/speed/from-click-to-beach"
+  },
+  {
+   "title": "Cliff city: stone stairs",
+   "line": "In build five",
+   "at": "2026-12-31T01:18:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/city-ground-third/docs/work/reviews/city-ground-third"
+  },
+  {
    "title": "The game needs less memory",
    "line": "In build five",
    "at": "2026-12-31T01:08:00-07:00",
@@ -142,18 +154,6 @@
    "line": "In build five",
    "at": "2026-12-30T23:17:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/feature/embers-and-rooms/docs/work/reviews/embers-and-rooms"
-  },
-  {
-   "title": "Web game: better steering",
-   "line": "And a squall",
-   "at": "2026-12-30T23:07:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/stack/web-game-second/docs/work/reviews/web-game/second"
-  },
-  {
-   "title": "Your new build is made",
-   "line": "Being checked",
-   "at": "2026-12-30T23:00:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-4"
   }
  ]
 }
