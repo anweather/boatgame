@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T20:55:41-07:00",
+ "at": "2026-12-30T21:19:42-07:00",
  "days": [
   {
    "d": "2026-12-17",
@@ -69,7 +69,7 @@
   {
    "d": "2026-12-30",
    "made": 0,
-   "done": 0
+   "done": 1
   }
  ],
  "asked": {
@@ -83,6 +83,18 @@
   "url": "https://claude.ai/artifact/Burr9A8dRMKmMBPWja12Rc"
  },
  "log": [
+  {
+   "title": "Nine faults out of the build",
+   "line": "Found by reading",
+   "at": "2026-12-30T21:12:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/bugfix/fourth-build-read/docs/work/reviews/fourth-build-read"
+  },
+  {
+   "title": "Cliff city's stairs mended",
+   "line": "Posts and a rope",
+   "at": "2026-12-30T21:04:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/bugfix/city-ground-second/docs/work/reviews/city-ground-second"
+  },
   {
    "title": "Beach sand, no more stripes",
    "line": "Real shingle too",
@@ -142,18 +154,6 @@
    "line": "Near your photo",
    "at": "2026-12-30T18:10:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/look/falling-water-third/docs/research/looks/falling-water-third"
-  },
-  {
-   "title": "River mouths look right",
-   "line": "No more sawtooth",
-   "at": "2026-12-30T18:00:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/bugfix/river-mouth/docs/research/looks/river-mouth"
-  },
-  {
-   "title": "Passengers get ashore",
-   "line": "In a later build",
-   "at": "2026-12-30T17:41:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/somebody-comes-along-third/docs/work/reviews/somebody-comes-along-third"
   }
  ]
 }
