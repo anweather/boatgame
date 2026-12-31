@@ -8,7 +8,7 @@ import { halo } from './shaders.js';
 import { Who } from './friends.js';
 
 export const Posts = [[295.6, 137], [305, 137]], Hook = [300.3, 137], Heap = [303.6, 166], Most = 10;
-const Shows = 46, Walks = 28, Cheers = 7, Dark = [0.05, 0.06, 0.05], Cap = [0.4, 0.07, 0.035], Wood = [0.3, 0.2, 0.12], Rope = [0.42, 0.33, 0.2], Seen = 90, Lit = 0.45, Still = { axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+const Shows = 46, Walks = 28, Cheers = 7, Dark = [0.34, 0.36, 0.28], Own = -2, Amber = [0.95, 0.62, 0.2], Cap = [0.4, 0.07, 0.035], Wood = [0.3, 0.2, 0.12], Rope = [0.42, 0.33, 0.2], Seen = 90, Lit = 0.45, Still = { axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const xy = ([x, z]) => ({ x, y: z }), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), colour = (c) => c.map((x) => (x / 255) ** 2.2);
 
 export const dyeOf = (who) => {
@@ -246,12 +246,14 @@ export class LampLine extends LongMast {
   shaped(gl, eye) {
     const limbs = [], glows = [], put = (a, b, wide, tint, even = 0) => limbs.push([a, b, wide, tint, even]), close = far([eye[0], eye[2]], Hook) < Seen;
     const lantern = ([x, y, z], [one, two], lights, k = 1) => {
-      const own = one >= 0 ? dyeOf(one) : null, tint = own ? own.map((v) => 0.12 + v * (0.6 + 2.2 * lights)) : Dark;
+      const own = one === Own ? Amber : one >= 0 ? dyeOf(one) : null, tint = own ? own.map((v) => 0.06 + v * (0.55 + 0.6 * lights)) : Dark;
       if (own && lights > 0) glows.push([x, y - 0.36, z, 0.5, ...own.map((v) => (0.3 + v) * 3 * lights)]);
       if (!close) return;
       put([x, y - 0.36 * k, z], [x, y - 0.1 * k, z], 0.115 * k, tint, 1);
+      for (const q of [-1, 1]) put([x + 0.07 * k * q, y - 0.05 * k, z], [x, y + 0.05 * k, z], 0.008 * k, Rope, 1);
+      for (const [a, c] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) put([x + a * 0.112 * k, y - 0.37 * k, z + c * 0.112 * k], [x + a * 0.112 * k, y - 0.08 * k, z + c * 0.112 * k], 0.013 * k, Wood, 1);
       put([x, y - 0.12 * k, z], [x, y - 0.03 * k, z], 0.15 * k, Cap, 0.6);
-      if (two >= 0) put([x, y - 0.46 * k, z], [x, y - 0.37 * k, z], 0.07 * k, dyeOf(two).map((v) => 0.1 + v * (0.6 + 2 * lights)), 1);
+      if (two >= 0) put([x, y - 0.46 * k, z], [x, y - 0.37 * k, z], 0.07 * k, dyeOf(two).map((v) => 0.1 + v * (0.55 + 0.6 * lights)), 1);
     };
     const [a, b] = Posts, along = (u) => [a[0] + (b[0] - a[0]) * u, this.lineHigh(u), a[1] + (b[1] - a[1]) * u], lights = 1 - this.down * 0.85;
     if (close) {
@@ -261,17 +263,15 @@ export class LampLine extends LongMast {
       put([a[0] - 0.1, this.ground(a) + 0.9 - this.down * 0.5, a[1] - 0.1], [a[0] - 0.02, this.ground(a) + 4.5, a[1] - 0.08], 0.017, Rope);
       put([a[0] - 0.12, this.ground(a) + 1.15, a[1] - 0.12], [a[0] - 0.08, this.ground(a) + 1.6, a[1] - 0.1], 0.04, Rope, 0.4);
     }
-    this.hung.forEach((who, i) => {
-      const k = Math.ceil(i / 2) * (i % 2 ? 1 : -1), [x, y, z] = along(0.5 + k * 0.083);
+    [[Own, -1], ...this.hung].forEach((who, i) => {
+      const k = Math.ceil(i / 2) * (i % 2 ? 1 : -1), [x, y, z] = along(0.5 + k * 0.078);
       lantern([x + 0.03 * Math.sin(this.sway * 1.1 + i), y, z + 0.04 * Math.sin(this.sway * 0.9 + i * 2)], who, lights, 1.7);
     });
     if (far([eye[0], eye[2]], Heap) < Seen * 0.6) {
       const y = this.ground(Heap);
-      put([Heap[0], y - 0.05, Heap[1]], [Heap[0], y + 0.34, Heap[1]], 0.5, Wood, 0.2);
-      for (const [x, z, h] of [[-0.2, -0.16, 0.7], [0.22, -0.1, 0.72], [0.02, 0.24, 0.7], [0.02, 0, 0.95]]) {
-        put([Heap[0] + x, y + h - 0.34, Heap[1] + z], [Heap[0] + x, y + h - 0.08, Heap[1] + z], 0.115, [0.32, 0.38, 0.3], 0.8);
-        put([Heap[0] + x, y + h - 0.08, Heap[1] + z], [Heap[0] + x, y + h, Heap[1] + z], 0.18, Cap, 0.6);
-      }
+      put([Heap[0], y - 0.05, Heap[1]], [Heap[0], y + 0.3, Heap[1]], 0.16, Wood, 0.2);
+      put([Heap[0], y + 0.3, Heap[1]], [Heap[0], y + 0.36, Heap[1]], 0.62, Wood, 0.2);
+      for (const [x, z] of [[-0.3, -0.2], [0.3, -0.16], [0.02, 0.3]]) lantern([Heap[0] + x, y + 0.86, Heap[1] + z], [-1, -1], 0, 1.35);
     }
     for (const m of this.mates) if (m.has) {
       const { yaw } = m.f.figure;

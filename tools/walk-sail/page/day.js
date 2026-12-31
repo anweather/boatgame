@@ -19,8 +19,8 @@ export function dayOf(facts) {
   };
 }
 
-export async function dayAt(frames, key) {
-  const facts = { hours: await fetch('day.json').then((r) => r.json()) }, turn = ((frames[key].turn - frames['the-cay'].turn) * 180) / Math.PI, turned = (h) => ({ ...h, clouds: [0.4, 0.5, 2, 1], sunFrom: h.sunFrom - turn });
-  dayOf(facts);
+export async function dayAt(frames, key, turnedBy = false) {
+  const facts = { hours: await fetch('day.json').then((r) => r.json()) }, turn = ((frames[key].turn - frames['the-cay'].turn) * 180) / Math.PI, turned = (h) => ({ ...h, ...(turnedBy ? {} : { clouds: [0.4, 0.5, 2, 1] }), sunFrom: h.sunFrom - turn });
+  if (!turnedBy) dayOf(facts);
   return Object.fromEntries(Object.entries(facts.hours).map(([k, h]) => [k, Array.isArray(h) ? h.map(turned) : turned(h)]));
 }

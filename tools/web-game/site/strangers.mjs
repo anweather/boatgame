@@ -122,24 +122,28 @@ class Phone {
   }
 
   async atHome() {
-    if (this.stood) return;
-    const there = () => {
+    const first = this.name === '1', inside = () => {
       const w = window.walk;
       return !!w?.state.walking && !!w.voyage?.pose && document.getElementById('first').classList.contains('gone');
     };
-    if (!(await this.page.evaluate(there))) return;
-    if (await this.page.evaluate(() => window.walk.key === 'home-village')) return void (this.stood = true);
-    const first = this.name === '1', steps = async (n) => {
-      for (let i = 0; i < n; i++) await this.step(false);
-    };
-    await this.page.evaluate((first) => {
-      const { voyage: v, state } = window.walk, { morning: m, crossing: { home: { dockHead: h, seaWay: s } } } = v;
+    if (this.stood || !(await this.page.evaluate(inside))) return;
+    await this.page.evaluate(() => {
+      const { state, voyage: { morning: m } } = window.walk;
       Object.assign(state, { wakes: null, rises: null, low: 1.6 });
       m.up = true;
       m.stood_();
       m.done = true;
       m.met = { v: null, t: 60 };
-      v.worker.postMessage({ noSquall: true, ...(first ? { puts: [h[0] + s[0] * 3.4, h[1] + s[1] * 3.4, 80] } : {}) });
+    });
+    if (first ? !two.page || !(await two.page.evaluate(inside)) : !one.stood) return;
+    const steps = async (n) => {
+      for (let i = 0; i < n; i++) await Promise.all([this.step(false), first ? null : one.step(false)]);
+    };
+    for (let i = 0; !first && i < 40 && !(await this.page.evaluate(() => window.walk.voyage.touched || window.walk.voyage.fleet.size)); i++) await steps(4), await wait(100);
+    await this.page.evaluate((first) => {
+      const { voyage: v } = window.walk, { crossing: { home: { dockHead: h, seaWay: s } } } = v;
+      if (!first && !v.touched) v.goesWith([...v.fleet.keys()][0]);
+      v.worker.postMessage({ noSquall: true, ...(first ? { leg: 1, puts: [h[0] + s[0] * 3.4, h[1] + s[1] * 3.4, 80] } : {}) });
       v.boards(v.pose.out([first ? 0.4 : -0.4, 0.02, 0]), [first ? 0.4 : -0.4, 0.02, 0]);
       v.climb = null;
     }, first);

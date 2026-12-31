@@ -175,7 +175,7 @@ async function lands() {
   await wait(3000);
   await shots('4-eve', eve);
   await ann.evaluate(() => Object.assign(window.walk.state, { t: 1, want: 1, hourTurn: window.walk.state.hourTurn + 1 }));
-  holds('they have one hour', await until(eve, () => window.walk.state.want === 1, null, 5000));
+  holds('they have one hour, and one sun', await until(eve, () => window.walk.state.want === 1, null, 5000) && (await wait(600), (await Promise.all([ann, eve].map((p) => p.evaluate(() => window.walk.drawn.town.facts.hours.dusk.sunHigh)))).every((v, i, all) => v === all[0])));
   await stands(ann, 300, 122, 300.2, 137);
   await ann.evaluate(() => (window.walk.state.pitch = 0.12));
   await wait(2500);

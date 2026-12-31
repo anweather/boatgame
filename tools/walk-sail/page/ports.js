@@ -1,7 +1,8 @@
 // Where one can sail from home besides the cay: the town in the caps, its landing's head in the raft's world and the way its street runs from there, laid so that one wind out of home serves for both; and when the page asks for it, which is once somebody is on the way, never before (the shape of it on the horizon alone comes at home). Only the web game goes there: the walking page has the town in its list.
+import { dayAt } from './day.js';
 import { Frame } from './frames.js';
 
-export const Caps = 'cap-landing', Head = [777.7, 159.4], Ahead = [0.9659258, -0.2588190], Middle = [300, 98.4], Foot = [300, 134], Off = 34, Shown = 'caps-far.json', Lighter = 0.62;
+export const Caps = 'cap-landing', Head = [777.7, 159.4], Ahead = [0.9659258, -0.2588190], Middle = [300, 98.4], Foot = [300, 134], Off = 34, Beside = 90, Shown = 'caps-far.json', Lighter = 0.62;
 
 export const goesFurther = (list) => !!(globalThis.walkSite || globalThis.sailsFurther) && list.some((p) => p.key === Caps);
 export const capsFrame = () => new Frame(Head, Ahead, Middle);
@@ -27,11 +28,24 @@ export class Ways {
   step() {
     const { voyage: v } = this;
     if (v.key !== 'the-cay') this.shows();
+    if (!v.morning && !this.turned && v.page.state.hourTurn > 0) this.turns();
+    if (!v.morning && !v.touched && !v.on && v.row) this.theirs();
     if (!v.on || !v.row) return;
     const { at } = this, home = v.crossing.home.dockHead;
     if (v.key !== Caps) this.other = this.toward(at);
     if (this.other === Caps && v.key !== Caps && far(at, home) > Off && far(at, Head) < far(home, Head) - Off / 2) v.brings(Caps);
     if (v.key === Caps) v.brings('home-village');
+  }
+
+  theirs() {
+    const { voyage: v } = this, here = [v.row[0], v.row[2]], near = [...v.fleet].find(([, o]) => far([o.at[0], o.at[2]], here) < Beside);
+    if (near) v.goesWith(near[0]);
+  }
+
+  async turns() {
+    this.turned = true;
+    const { voyage: v } = this;
+    for (const p of Object.values(v.places)) if (p.town) p.town.facts.hours = await dayAt(v.frames, p.key, true);
   }
 
   async shows() {
