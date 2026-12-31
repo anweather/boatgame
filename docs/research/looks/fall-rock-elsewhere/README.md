@@ -102,7 +102,10 @@ Sums for each dot of the whole pass, lighting included, so they are not to be se
 
 ## Checks
 
-The last slow tests are still running as this is pushed.
+- Passed: the new rock 39, no way into the rock 15, broken cliffs 21, pieces, stream, knot and layers 119, no stone in the air and the cliffs' feet 17, cliffs raised and by a gorge 22. This rock itself is asked in the first two and in "no stone in the air": nothing hangs, and no kept place moved.
+- All 87 assemblies compile as Unity would, and the cliffs' shader for Windows and the Mac in 158 forms. Lint: no errors.
+- One tools test, `tool-paths`, fails for a line in `docs/research/speed/kept-on-disk/README.md` that this branch did not touch; 646 named it too.
+- Not run to the end: the long tests over 20 worlds (I stopped them after some seven worlds, no failure). They ask today's rocks, not this one. No body was walked over it.
 
 ## The photographs
 
