@@ -91,9 +91,9 @@ public class LandingSandTests
         Assert.That(Said("LaidLeanMost"), Is.EqualTo(LandingSand.LeanMost));
     }
 
-    static string Beach() => File.ReadAllText(Path.Combine(Folder(), "unity/Assets/Boat/Scripts/Land/Shaders/BeachSand.hlsl"));
+    static string Grain() => File.ReadAllText(Path.Combine(Folder(), "unity/Assets/Boat/Scripts/Land/Shaders/SandGrain.hlsl"));
 
-    static float Number(string pattern) => float.Parse(Regex.Match(Beach(), pattern).Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
+    static float Number(string pattern) => float.Parse(Regex.Match(Grain(), pattern).Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture);
 
     [Test]
     public void TheGrainGoesOverIntoThePlainColour()
@@ -111,6 +111,6 @@ public class LandingSandTests
         Assert.That(Math.Abs(times - Math.Round(times)), Is.GreaterThan(0.05));
         string land = File.ReadAllText(Path.Combine(Folder(), "unity/Assets/Boat/Scripts/Land/Shaders/Land.shader"));
         Assert.That(land, Does.Not.Contain("SandGrain("));
-        Assert.That(Regex.Match(Beach(), @"half3 SandGrained\([^}]*?\n}", RegexOptions.Singleline).Value, Does.Not.Contain("floor(").And.Not.Contain("Hash("));
+        Assert.That(Regex.Match(Grain(), @"half3 SandGrained\([^}]*?\n}", RegexOptions.Singleline).Value, Does.Not.Contain("floor(").And.Not.Contain("Hash("));
     }
 }

@@ -1006,7 +1006,7 @@ Shader "Boat/Land"
                 half3 glint = half3(0.0, 0.0, 0.0);
                 [branch] if (sheen > 0.0 && beachStill < 1.0) glint = light.color * (pow(saturate(dot(n, normalize(light.direction + view))), 90.0) * light.shadowAttenuation * sunHere * 0.6)
                     + SampleSH(reflect(-view, n)) * (0.04 + 0.5 * pow(1.0 - saturate(dot(n, view)), 5.0));
-                [branch] if (sheen > 0.0 && beachStill > 0.0) glint = lerp(glint, BeachMirror(n, view, light.direction, light.color * (light.shadowAttenuation * sunHere)), beachStill);
+                [branch] if (sheen > 0.0 && beachStill > 0.0) glint = lerp(glint, BeachMirror(n, view, light.direction, light.color * (light.shadowAttenuation * sunHere), SampleSH(n)), beachStill);
                 if (under)
                 {
                     [branch] if (clearWater) return half4(UnderSeen(UnderLitThing(lerp(color, dot(color, half3(0.3, 0.59, 0.11)) * half3(1.12, 1.08, 1.0), 0.55 * sandy), p, n,
