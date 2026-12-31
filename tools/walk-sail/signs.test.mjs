@@ -56,5 +56,5 @@ test('every picture has a word, and a word of its own unless the thing is the sa
   for (const [word, ks] of by) if (ks.length > 1) assert.ok(ks.some((k) => ks.includes(Same[k])), `${word}: ${ks}`);
   const drawn = new Map();
   for (const [k, picture] of Object.entries(Marks)) drawn.set(picture, [...(drawn.get(picture) ?? []), k]);
-  assert.deepEqual([...drawn.values()].filter((ks) => ks.length > 1).map((ks) => ks.join(' ')), ['finger hooks', 'lowers storms', 'hand wave'], 'the same thing done, said more closely');
+  assert.deepEqual([...drawn.values()].filter((ks) => ks.length > 1).map((ks) => ks.join(' ')), []);
 });

@@ -4,7 +4,7 @@ import { shown, worded } from './signs.js';
 
 export const Icons = {
   meets: '<path d="M-11 -8.5H11V5H1L-5 11V5H-11Z"/><circle cx="-5" cy="-1.7" r="1.3" class="full"/><circle cx="0" cy="-1.7" r="1.3" class="full"/><circle cx="5" cy="-1.7" r="1.3" class="full"/>',
-  gives: '<circle cx="8" cy="-6" r="2.8"/><path d="M8 -3V4M8 4L5 11M8 4L11 11M8 -1L4 1"/><rect x="-13" y="-4" width="7" height="7" rx="1.5" class="full"/><path class="pushes" d="M-4 -0.5H2M-0.5 -3L2 -0.5L-0.5 2"/>',
+  gives: '<path d="M-14 6H-9L-5 8.5H2Q4.5 8.5 4 6H-2M4 6L9 2.5Q11.5 2 11 4.5L4 11.5H-6L-9 10H-14"/><rect x="-7" y="-6" width="8" height="8" rx="1.5" class="full"/><path class="pushes sways" d="M4 -6H12M9 -9L12 -6L9 -3"/>',
   do: '<path d="M-6 9V-1M-6 -1L-8 -5M-3 -1V-9M0 -1V-10M3 -1V-9M6 1V-6M-6 9H6V1"/>',
   say: '<path d="M-9 -7H9V4H-1L-5 9V4H-9Z"/>',
   leave: '<path d="M-9 0H7M2 -5L7 0L2 5"/>',

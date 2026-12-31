@@ -60,7 +60,7 @@ try {
   await until(p, () => document.querySelectorAll('#worlds > li').length === 1 && document.getElementById('go').textContent === 'Play', null, 20000);
   const seen = await p.evaluate(() => [document.getElementById('first-line').innerText, document.querySelector('#worlds > li')?.innerText ?? '']);
   await shot(p, join(folder, 'older-first.png'));
-  holds('the world of the older version stands in the list, below the one everybody lands in', /You were in the village/.test(seen[1]), JSON.stringify(seen));
+  holds('the world of the older version stands in the list, below the one everybody lands in', /You were in the home village/.test(seen[1]), JSON.stringify(seen));
   await moreOf(p);
   await p.click('#worlds > li .opens');
   await until(p, (c) => location.pathname.endsWith(c), was.code, 15000);

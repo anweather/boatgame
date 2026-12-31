@@ -70,7 +70,7 @@ async function ashore() {
   holds('the world is on the disk', readdirSync(worlds).some((f) => /\.json$/.test(f)));
   const back = await nextDay(ann), seen = await cards(back);
   await shot(back, join(folder, 'ashore-first.png'));
-  holds('the plain address offers the last world, large', seen.picked && seen.go === 'Go on' && seen.fresh, JSON.stringify(seen));
+  holds('the plain address offers the last world, large', seen.picked && seen.go === 'Continue' && seen.fresh, JSON.stringify(seen));
   const from = Date.now();
   holds('one touch goes on', await goes(back), `${((Date.now() - from) / 1000).toFixed(1)} s`);
   await wait(3500);
@@ -173,7 +173,7 @@ async function friends() {
   await wait(9000);
   const bens = await leaves(ben), anns = await leaves(ann), benBack = await nextDay(ben, { phone: true }), seen = await cards(benBack);
   await shot(benBack, join(folder, 'friends-first.png'));
-  holds('the friend finds the world in the list, by the plain address, with who else is in it', /With|there now/.test(seen.picked ?? ''), JSON.stringify(seen));
+  holds('the friend finds the world in the list, by the plain address, with who else is in it', /With|playing now/.test(seen.picked ?? ''), JSON.stringify(seen));
   holds('and goes on', await goes(benBack));
   await wait(2500);
   const benNow = await stood(benBack);

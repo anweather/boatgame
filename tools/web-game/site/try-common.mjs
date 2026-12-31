@@ -179,10 +179,10 @@ async function back() {
   await b.again();
   const again = await b.opens('', { name: 'mia', as: mia, size: [390, 844], scale: 1 });
   await again.setViewportSize({ width: 390, height: 844 });
-  await until(again, () => document.getElementById('go').textContent === 'Go on', null, 20000);
+  await until(again, () => document.getElementById('go').textContent === 'Continue', null, 20000);
   await until(again, () => /Joe/.test(document.getElementById('first-line').textContent), null, 20000);
   const seen = await first(again);
-  holds('the next day the common world is first, and says where one was and who is there', seen.go === 'Go on' && /in the village/.test(seen.picked) && /Joe is there now/.test(seen.line), JSON.stringify(seen));
+  holds('the next day the common world is first, and says where one was and who is there', seen.go === 'Continue' && /in the home village/.test(seen.picked) && /Joe is playing now/.test(seen.line), JSON.stringify(seen));
   await shot(again, join(folder, 'back-first.png'));
   await goes(again);
   await wait(1500);
@@ -203,7 +203,7 @@ async function back() {
   const last = await b.opens('', { name: 'last', as: again, size: [390, 844] });
   await last.setViewportSize({ width: 390, height: 844 });
   await until(last, () => document.querySelectorAll('#worlds > li').length === 1, null, 20000);
-  holds('it stands below afterwards, the common one first', (await first(last)).worlds === 1 && (await first(last)).go === 'Go on', JSON.stringify(await first(last)));
+  holds('it stands below afterwards, the common one first', (await first(last)).worlds === 1 && (await first(last)).go === 'Continue', JSON.stringify(await first(last)));
   await shot(last, join(folder, 'back-own.png'));
 }
 
@@ -286,7 +286,7 @@ async function comesAgain(p, more = {}) {
   await p.close({ runBeforeUnload: false });
   await wait(1200);
   const next = await b.opens('', { name: p.name, as: p, ...small, ...more });
-  holds('one touch goes on', await until(next, () => document.getElementById('go').textContent === 'Go on', null, 20000) && await goes(next));
+  holds('one touch goes on', await until(next, () => document.getElementById('go').textContent === 'Continue', null, 20000) && await goes(next));
   await wait(2500);
   return next;
 }
