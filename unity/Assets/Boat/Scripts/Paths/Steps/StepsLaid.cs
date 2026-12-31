@@ -31,10 +31,11 @@ public sealed class StepsLaid
     public readonly Func<Vector2, float> ground;
     readonly List<Vector2> fine;
     readonly List<float> smooth = new();
-    readonly float every;
+    readonly float every, fromSlope;
 
-    public StepsLaid(WornPath path, Func<Vector2, float> ground, StepStuff stuff, float age, float used)
+    public StepsLaid(WornPath path, Func<Vector2, float> ground, StepStuff stuff, float age, float used, float fromSlope = LeastSlope)
     {
+        this.fromSlope = fromSlope;
         this.path = path;
         this.ground = ground;
         this.stuff = stuff;
@@ -105,7 +106,7 @@ public sealed class StepsLaid
         while (i < fine.Count)
         {
             float slope = SlopeAt(i);
-            if (Mathf.Abs(slope) < LeastSlope)
+            if (Mathf.Abs(slope) < fromSlope)
             {
                 i++;
                 continue;
@@ -114,7 +115,7 @@ public sealed class StepsLaid
             while (j + 1 < fine.Count && flat < 12)
             {
                 j++;
-                flat = SlopeAt(j) * up < LeastSlope ? flat + 1 : 0;
+                flat = SlopeAt(j) * up < fromSlope ? flat + 1 : 0;
             }
             j -= flat;
             if (Mathf.Abs(smooth[j] - smooth[i]) >= LeastClimb) Climbs(i * every, j * every, up);
@@ -207,6 +208,20 @@ public sealed class StepsLaid
         return Mathf.Lerp(level + lean - sizes.proud - sizes.dips * hollow * scoop - bed, Uphill(s, Mathf.Min(t, s.to - s.from)), eased);
     }
 
+    public float Spilt(StepsStretch s, PathStep step, float t, float across)
+    {
+        if (sizes.deep <= 0f) return 0f;
+        float gone = t - Along(s, step) - Front(step, across), side = Mathf.Abs(across) / Mathf.Max(step.half, 0.2f), kept = 0.5f + 0.5f * StepsSkin.Wavers(step.k * 3.7f + across * 2.3f, gone * 3f, step.own * 40f);
+        float lies = Mathf.Clamp01((kept + 0.55f * side * side - 0.62f - 0.25f * used * (1f - side)) * 4f) * Mathf.Clamp01((gone / Mathf.Max(sizes.deep, 0.1f) - 0.3f) * 4f);
+        return lies * (sizes.proud + 0.05f + 0.012f * kept) * Mathf.Clamp01((sizes.deep + 0.1f - gone) / 0.1f);
+    }
+
+    public float SpiltAt(StepsStretch s, float t, float across)
+    {
+        int k = StepAt(s, t, across);
+        return k < 0 ? 0f : Mathf.Max(0f, Earth(s, t, across) + Spilt(s, steps[k], t, across) - Top(s, t, across));
+    }
+
     public float Top(StepsStretch s, float t, float across)
     {
         int k = StepAt(s, t, across);
@@ -229,7 +244,7 @@ public sealed class StepsLaid
             for (int i = a; i < b; i++)
             {
                 var way = fine[i + 1] - fine[i];
-                float u = Mathf.Clamp01(Vector2.Dot(at - fine[i], way) / Mathf.Max(way.sqrMagnitude, 1e-8f));
+                float u = Mathf.Clamp(Vector2.Dot(at - fine[i], way) / Mathf.Max(way.sqrMagnitude, 1e-8f), i == 0 ? -40f : 0f, i == fine.Count - 2 ? 41f : 1f);
                 var off = at - (fine[i] + way * u);
                 float far = off.magnitude;
                 if (far >= best) continue;
@@ -262,6 +277,13 @@ public sealed class StepsLaid
     {
         float edge = SideAt(s, t, across < 0f ? -1 : 1), out_ = Mathf.Clamp01((Mathf.Abs(across) - edge) / Beside);
         return (1f - out_ * out_ * (3f - 2f * out_)) * Ends(s, t);
+    }
+
+    public float Bared(Vector2 at)
+    {
+        if (!Beneath(at, out var s, out float t, out float across)) return 0f;
+        float worn = Blend(s, t, across) + 0.3f * StepsSkin.Wavers(at.x * 2.7f, 11f, at.y * 2.7f);
+        return Mathf.Clamp01((worn - 0.02f) * 4f);
     }
 
     public float Height(Vector2 at)

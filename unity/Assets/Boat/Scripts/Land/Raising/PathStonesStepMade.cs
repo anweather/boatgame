@@ -54,7 +54,9 @@ public sealed partial class PathStonesStep : RaisingStep
     static System.Func<Vector2, float> GroundOf(RaisedIsland island)
     {
         var (fine, heights, n, step, half) = (island.fine, island.heights, island.n, island.step, island.plan.half);
-        return local => fine != null && fine.HeightAt(local, out float h) ? h : IslandRocks.GroundAt(heights, n, step, half, local);
+        var under = PathStepsStep.UnderOf(island);
+        float Stands(Vector2 local) => fine != null && fine.HeightAt(local, out float h) ? h : IslandRocks.GroundAt(heights, n, step, half, local);
+        return under == null ? Stands : local => Stands(local) - under(local);
     }
 
     public static void Whole(RaisedIsland island)

@@ -135,13 +135,13 @@ public sealed partial class GroundStep : RaisingStep
 
     static DrawnTile SkinPacked(FineGround skin, Vector4[] looks, Vector4[] overs)
     {
-        var tile = new DrawnTile { tris = skin.tris, bounds = Round(skin.verts) };
+        var tile = new DrawnTile { tris = skin.tris, bounds = Round(skin.Drawn) };
         if (looks == null) tile.packed = new Packed[skin.verts.Length];
         else tile.packedLooks = new PackedLooks[skin.verts.Length];
         for (int k = 0; k < skin.verts.Length; k++)
         {
-            if (looks == null) tile.packed[k] = new Packed { position = skin.verts[k], normal = skin.normals[k], color = skin.colors[k] };
-            else tile.packedLooks[k] = new PackedLooks { position = skin.verts[k], normal = skin.normals[k], color = skin.colors[k], look = looks[k], over = overs[k] };
+            if (looks == null) tile.packed[k] = new Packed { position = skin.Drawn[k], normal = skin.normals[k], color = skin.colors[k] };
+            else tile.packedLooks[k] = new PackedLooks { position = skin.Drawn[k], normal = skin.normals[k], color = skin.colors[k], look = looks[k], over = overs[k] };
         }
         return tile;
     }

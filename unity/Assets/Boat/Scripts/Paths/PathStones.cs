@@ -35,7 +35,7 @@ public sealed class PathStones
             else
             {
                 made.Along(path, groundAt, frame);
-                if (path.steps) made.Steps(path, groundAt, frame);
+                if (path.steps && !StepsLook.Shown) made.Steps(path, groundAt, frame);
             }
         made.Set();
         return made;

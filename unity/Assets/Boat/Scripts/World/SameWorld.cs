@@ -36,7 +36,7 @@ public static class SameWorld
         new("island-plants", "the other islands' own woods"),
         new("old-land", "the other islands' hills worn by thousands of years of water"),
         new("trails-to-views", "the trails to a view, their seats and the wrecks on the reefs"), new("animals-ashore", "the animals"), new("sea-lion", "the sea lions, and the one that lies on your oars"),
-        new("broken-cliffs", "the broken cliffs"),
+        new("broken-cliffs", "the broken cliffs"), new("steps-of-what-lies", "the steps in the steep paths"),
         new("cliffs-in-layers", "the cliffs in the layers of their own rock"), new("cliff-feet", "the blocks at the cliffs' feet"), new("no-columns", "the cliffs without columns", true), new("city-rock", "the cliff city's own rock", true),
         new("evening-door-rock", "the Evening Door"),
         new("pool-isles", "the islands of pools"),

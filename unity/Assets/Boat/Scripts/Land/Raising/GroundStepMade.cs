@@ -133,9 +133,11 @@ public sealed partial class GroundStep : RaisingStep
         var g = island.Of<Made>();
         var areas = laying?.Result;
         if (!BrokenCliffsStep.On && IsleFileGround.WornUnder(made) is { } worn) (areas ??= new List<FineArea>()).AddRange(worn.Scarps(plan.centre, step));
-        g.skin = areas != null && areas.Count > 0 ? FineGround.Of(areas, island.heights, k => island.colors[k], n, step, plan.half, plan.centre, plan.DrawnFine, WorkedOf(plan)?.Edges) : null;
+        areas = PathStepsStep.Plan(island, areas);
+        g.skin = areas != null && areas.Count > 0 ? FineGround.Of(areas, island.heights, k => island.colors[k], n, step, plan.half, plan.centre, PathStepsStep.Truth(island), WorkedOf(plan)?.Edges) : null;
         if (g.skin != null && !g.skin.Any) g.skin = null;
-        if (UnderfootLook.On && made == null) g.bare = UnderfootBare.Of(plan, GroundLookStep.Worked(plan, island.Of<GroundLookStep.Made>()).Any);
+        PathStepsStep.Sink(island, g.skin);
+        if (UnderfootLook.On && made == null) g.bare = UnderfootBare.Of(plan, GroundLookStep.Worked(island).Any);
         var streamed = GravelFine.CellsOf(island.Of<UnderfootStep.Made>().gravel = UnderfootLook.On ? GravelFine.On(made, island.heights, n, step, plan.half) : null);
         if (UnderfootLook.On && g.skin != null) g.skinCells = UnderfootCells.Sort(g.skin.verts, g.skin.tris, g.bare?.Among(g.skin.verts, g.skin.normals, g.skin.colors), streamed);
         if (made != null) SkinLooked(g, made);
@@ -197,8 +199,10 @@ public sealed partial class GroundStep : RaisingStep
         var layers = LowWork.Run(() => GroundKept.Layers(island.Kept, () => GroundLayers.Make(island.heights, n, step, plan.half, GroundLayers.WeatherFrom(island.worldSeed), plan.seed, plan.AnchorShift, GrownGroundLook.WetOf(plan))));
         var g = island.Of<Made>();
         var bare = new GroundPoints(island, null);
-        g.skin = laying != null && laying.Count > 0 ? FineGround.Of(laying, island.heights, FineGround.AskedOnce(bare.ColourAt), n, step, plan.half, plan.centre, plan.DrawnFine, WorkedOf(plan)?.Edges) : null;
+        laying = PathStepsStep.Plan(island, laying);
+        g.skin = laying != null && laying.Count > 0 ? FineGround.Of(laying, island.heights, FineGround.AskedOnce(bare.ColourAt), n, step, plan.half, plan.centre, PathStepsStep.Truth(island), WorkedOf(plan)?.Edges) : null;
         if (g.skin != null && !g.skin.Any) g.skin = null;
+        PathStepsStep.Sink(island, g.skin);
         var streamed = GravelFine.CellsOf(island.Of<UnderfootStep.Made>().gravel = UnderfootLook.On ? GravelFine.On(plan.made, island.heights, n, step, plan.half) : null);
         var sorting = UnderfootLook.On && g.skin != null ? LowWork.Run(() => UnderfootCells.Sort(g.skin.verts, g.skin.tris, null, streamed)) : null;
         if (plan.made != null) SkinLooked(g, plan.made);
