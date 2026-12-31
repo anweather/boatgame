@@ -48,32 +48,18 @@ public class FarShapes : MonoBehaviour
 
     public static float LightsLit;
 
-    sealed class FarThing
-    {
-        public Transform at;
-        public Mesh shape;
-        public float from;
-    }
+    readonly FarThings things = new();
 
-    readonly List<FarThing> things = new();
-
-    public int DrawnThings { get; private set; }
+    public int DrawnThings => things.Drawn;
 
     public static bool Thing(Transform at, Mesh shape, float from)
     {
         if (Instance == null || at == null) return false;
-        foreach (var t in Instance.things)
-            if (t.at == at)
-            {
-                t.shape = shape;
-                t.from = from;
-                return true;
-            }
-        Instance.things.Add(new FarThing { at = at, shape = shape, from = from });
+        Instance.things.Put(at, shape, from);
         return true;
     }
 
-    public static void LetGoThing(Transform at) => Instance?.things.RemoveAll(t => t.at == at);
+    public static void LetGoThing(Transform at) => Instance?.things.LetGo(at);
 
     public int DrawnBeside { get; private set; }
     readonly List<IslandSeen> near = new(), wanted = new();
@@ -237,7 +223,7 @@ public class FarShapes : MonoBehaviour
         using var cost = Cost.Of("FarShapes.Update");
         Drawn = 0;
         DrawnBeside = 0;
-        DrawnThings = 0;
+        things.Begin();
         round++;
         var islands = FarFaces.Islands;
         int seed = islands.Here ? islands.Seed : 1;
@@ -283,7 +269,7 @@ public class FarShapes : MonoBehaviour
             if (b != null) DrawBeside(b, at, away, handing, left, cam.transform.position, f.plan.half, Mathf.Max(f.highest, b.highest));
         }
         if (FarSights.SmokeShown) sights.End();
-        DrawThings(cam.transform.position, air);
+        things.Draw(island, cam.transform.position, air);
     }
 
     void DrawFar(Far f, Vector3 at, bool handing, float left, Camera cam)
@@ -301,25 +287,6 @@ public class FarShapes : MonoBehaviour
         Graphics.RenderMesh(rp, f.mesh, 0, Matrix4x4.Translate(at));
         f.drawnAt = round;
         Drawn++;
-    }
-
-    void DrawThings(Vector3 eye, Air air)
-    {
-        things.RemoveAll(t => t.at == null);
-        foreach (var t in things)
-        {
-            if (t.shape == null || !t.at.gameObject.activeInHierarchy) continue;
-            var shape = t.shape.bounds;
-            var middle = t.at.TransformPoint(shape.center);
-            float away = (middle - eye).magnitude;
-            if (away < t.from) continue;
-            float half = shape.extents.magnitude, top = middle.y + shape.extents.y, bottom = middle.y - shape.extents.y;
-            if (away - half > Mathf.Min(Reach.OverHorizon(eye.y, top), Reach.AirSeenTo(LowHaze.Toward(air, eye.y, top)))) continue;
-            var rp = new RenderParams(island) { worldBounds = Bounds(eye, new Vector3(middle.x, bottom, middle.z), half, top - bottom), shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off, receiveShadows = false };
-            DrawsTold.Tell("far things", rp, t.shape, 0, 1);
-            Graphics.RenderMesh(rp, t.shape, 0, t.at.localToWorldMatrix);
-            DrawnThings++;
-        }
     }
 
     void DrawBeside(Besides b, Vector3 at, float away, bool handing, float left, Vector3 eye, float half, float high)

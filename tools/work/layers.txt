@@ -165,6 +165,7 @@ Scripts/Far/FarKeys.cs           far
 Scripts/Far/FarSkyline.cs        far
 Scripts/Far/FarSights.cs         far
 Scripts/Far/FarSightsDrawn.cs    far
+Scripts/Far/FarThings.cs         far
 Scripts/Far/Shaders/FarSpecks.shader far
 Scripts/Far/FarGrown.cs          far
 Scripts/Far/BesideStays.cs       far
