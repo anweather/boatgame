@@ -11,7 +11,7 @@ public sealed class DeepInWorld : MonoBehaviour
 {
     public const string Flag = StartPlace.Deep, StartFlag = StartPlace.DeepFlag, Kept = "the-deep.town";
     public const int Rows = 152;
-    public const float LaysMs = 3f, HurriesMs = 20f, WaitsFor = 90f, EyeHigh = 1.62f, StormMoves = 0.35f;
+    public const float HurriesMs = 20f, WaitsFor = 90f, EyeHigh = 1.62f, StormMoves = 0.35f;
     public static readonly Vector3 Seat = new(0f, 0.72f, 0f);
 
     public static DeepInWorld Instance { get; private set; }
@@ -219,9 +219,10 @@ public sealed class DeepInWorld : MonoBehaviour
         if (laying != null) Lay();
     }
 
-    void Lay()
+    void Lay() => InTurn.Lay("DeepInWorld.Lay", awaited ? HurriesMs : 0.0, LayTill);
+
+    void LayTill(double until)
     {
-        double until = GameClock.WorkerSeconds + (awaited ? HurriesMs : LaysMs) * 0.001;
         while (GameClock.WorkerSeconds < until)
         {
             if (laying.MoveNext()) continue;

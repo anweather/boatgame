@@ -573,6 +573,7 @@ Fire/SmokeOrder.cs
 Frame/FrameTurn.cs
 Frame/HandedOver.cs
 Frame/LeavesWhenDone.cs
+Frame/PictureRoom.cs
 Frame/SeenFrame.cs
 Frame/ShadeThrown.cs
 Frame/SmallLevels.cs

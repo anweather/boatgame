@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using UnityEngine;
 
 // What the castle town's people laid on their ground, as shapes for the game (#1824): setts, flags, trodden earth and ploughed strips lying a finger's breadth over the island's own ground on its own grid, cut along their edges; and the stream's and the moat's water. The game's ground knows nothing of them.
@@ -47,11 +46,11 @@ public sealed class CastlePaving
     {
         var spots = new Spot[CastleGround.Wide * CastleGround.Deep];
         var cut = new Spot[spots.Length][];
-        Parallel.For(0, CastleGround.Deep, j =>
+        LowWork.For(0, CastleGround.Deep, j =>
         {
             for (int i = 0; i < CastleGround.Wide; i++) spots[j * CastleGround.Wide + i] = Asked(plan, new Vector2(CastleGround.West + i * CastleGround.Cell, CastleGround.South + j * CastleGround.Cell), plan.ground.At(i, j));
         });
-        Parallel.For(0, CastleGround.Deep - 1, j =>
+        LowWork.For(0, CastleGround.Deep - 1, j =>
         {
             for (int i = 0; i + 1 < CastleGround.Wide; i++)
                 if (Edged(Corners(spots, i, j, 1))) cut[j * CastleGround.Wide + i] = Parted(plan, Corners(spots, i, j, 1));
@@ -96,7 +95,7 @@ public sealed class CastlePaving
         var (spots, cut) = Spots(plan);
         const float cell = CastleGround.Cell / Finer;
         var kept = new KeptGround(new Vector2(CastleGround.West, CastleGround.South), new Vector2(CastleGround.East, CastleGround.North), cell);
-        Parallel.For(0, CastleGround.Deep - 1, j =>
+        LowWork.For(0, CastleGround.Deep - 1, j =>
         {
             for (int i = 0; i + 1 < CastleGround.Wide; i++)
             {

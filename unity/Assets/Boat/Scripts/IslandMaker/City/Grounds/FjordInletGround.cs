@@ -1,5 +1,4 @@
 using System;
-using System.Threading.Tasks;
 using UnityEngine;
 
 // The head of a fjord island's second inlet (FjordIsland, C168) as a ground a settlement's maker is handed (#1595): ground no hand ever placed a village on, a square of it round the inlet's delta in the island's site frame, its heights held on a one-metre grid and its cover on a two-metre one, with the island's own prevailing weather. DrawnSettlementGround is any ground a maker is handed as the ground worked under a plan (WorkedGround), so a plan laid on a made island is cut, walled and stepped as one on a test ground is.
@@ -23,11 +22,11 @@ public sealed class FjordInletGround : ISettlementGround
         coversAcross = Mathf.RoundToInt(2f * Half / CoverStep) + 2;
         heights = new float[heightsAcross * heightsAcross];
         covers = new FjordCover[coversAcross * coversAcross];
-        Parallel.For(0, heightsAcross, j =>
+        LowWork.For(0, heightsAcross, j =>
         {
             for (int i = 0; i < heightsAcross; i++) heights[j * heightsAcross + i] = island.Height(island.site.ToIsland(from + new Vector2(i, j) * HeightStep));
         });
-        Parallel.For(0, coversAcross, j =>
+        LowWork.For(0, coversAcross, j =>
         {
             for (int i = 0; i < coversAcross; i++) covers[j * coversAcross + i] = island.Cover(island.site.ToIsland(from + new Vector2(i, j) * CoverStep));
         });

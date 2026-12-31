@@ -46,7 +46,13 @@ public class CityScene : MonoBehaviour
     void LetCopiesGo()
     {
         if (letting == null) return;
-        letting.Step(Quickly ? double.MaxValue : LetGoMsAFrame);
+        if (Quickly) letting.Step(double.MaxValue);
+        else
+        {
+            if (!FrameShare.Now.Begin("CityScene.LetsGo", GameClock.Frame, GameClock.WorkerSeconds)) return;
+            letting.Step(System.Math.Min(LetGoMsAFrame, FrameShare.Now.LeftMs(GameClock.WorkerSeconds)));
+            FrameShare.Now.End(GameClock.WorkerSeconds);
+        }
         CopiesLetGo = letting.Let;
         if (letting.Done) letting = null;
     }
@@ -249,7 +255,14 @@ public class CityScene : MonoBehaviour
     public float MadeSeconds { get; private set; }
     public float Budget => LayingPace.Ms(Quickly, InWorld, Laid) / 1000f;
     public bool Quickly { get; set; }
-    const float GivenMs = 0.5f;
+    const string LaysTurn = "CityScene.Lays", HardensTurn = "CityScene.Hardens";
+    System.Action<double> stepped, given;
+
+    double Hurries => LayingPace.Awaited(Quickly, InWorld, Laid) ? Budget * 1000.0 : 0.0;
+
+    void Stepped(double until) => jobs.Round.Step(EyeLocal(), Forward(), System.Math.Max(0.0, until - GameClock.WorkerSeconds));
+
+    void Given(double until) => jobs.GiveColliders((float)System.Math.Max(0.0, until - GameClock.WorkerSeconds), LayingPace.Colliders(Quickly, InWorld, Laid));
 
     readonly CityJobs jobs = new();
 
@@ -300,7 +313,7 @@ public class CityScene : MonoBehaviour
         float began = GameClock.RealSeconds;
         jobs.Part(LaySums);
         var sums = Ahead ?? SumsOf(Plan, GroundLocal, Isles?.Shape);
-        var work = Summing ?? System.Threading.Tasks.Task.Run(sums.Sum);
+        var work = Summing ?? LowWork.Run(sums.Sum);
         (Ahead, Summing) = (null, null);
         jobs.PartDone();
         while (!work.IsCompleted)
@@ -361,8 +374,8 @@ public class CityScene : MonoBehaviour
         began = GameClock.RealSeconds;
         while (jobs.Left)
         {
-            jobs.Round.Step(EyeLocal(), Forward(), Budget);
-            jobs.GiveColliders(GivenMs / 1000f, LayingPace.Colliders(Quickly, InWorld, Laid));
+            InTurn.Lay(LaysTurn, Hurries, stepped ??= Stepped);
+            InTurn.Lay(HardensTurn, Hurries, given ??= Given);
             Seen();
             LaidFrames++;
             MadeFrames++;
@@ -373,7 +386,7 @@ public class CityScene : MonoBehaviour
         jobs.Part(LayColliders);
         while (jobs.Baking)
         {
-            jobs.GiveColliders(Budget, LayingPace.Colliders(Quickly, InWorld, Laid));
+            InTurn.Lay(HardensTurn, Hurries, given ??= Given);
             jobs.PartDone();
             if (jobs.Baking)
             {
@@ -415,7 +428,7 @@ public class CityScene : MonoBehaviour
         laying.QueueLater();
         while (jobs.Left)
         {
-            jobs.Round.Step(EyeLocal(), Forward(), Budget);
+            InTurn.Lay(LaysTurn, Hurries, stepped ??= Stepped);
             yield return null;
         }
         jobs.Clear();
@@ -440,7 +453,7 @@ public class CityScene : MonoBehaviour
         Debug.Log("CITY street furniture: " + Furniture.Said());
         var plan = Plan;
         var counted = Blocks;
-        OnStreets = System.Threading.Tasks.Task.Run(() =>
+        OnStreets = LowWork.Run(() =>
         {
             counted.CountOnStreets(plan);
             return counted.onStreets;

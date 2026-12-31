@@ -153,6 +153,14 @@ public sealed class RiverNear
         finally { System.Threading.Interlocked.Decrement(ref working); }
     }
 
+    public bool Ready
+    {
+        get
+        {
+            lock (gate) return ready.Count > 0;
+        }
+    }
+
     public bool Take(out Laid laid)
     {
         lock (gate)

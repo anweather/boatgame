@@ -96,7 +96,7 @@ public sealed class HomeStormShown : MonoBehaviour
 
     IEnumerator Drawn()
     {
-        var making = Task.Run(() => HomeVillageMade.In(HomeStorm.Calm, () =>
+        var making = LowWork.Run(() => HomeVillageMade.In(HomeStorm.Calm, () =>
         {
             lock (storm) Make();
             return true;

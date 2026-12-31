@@ -77,6 +77,8 @@
     <GameModuleFile Include="$(Game)Chances/HeldGlow.cs"                                  Module="chances" />
     <GameModuleFile Include="$(Game)Frame/DrawsByKind.cs"                                 Module="frame" />
     <GameModuleFile Include="$(Game)Frame/FrameTurn.cs"                                   Module="frame" />
+    <GameModuleFile Include="$(Game)Frame/PictureRoom.cs"                                      Module="frame" />
+    <GameModuleFile Include="$(Game)Frame/CoresLeft.cs"                                      Module="frame" />
     <GameModuleFile Include="$(Game)Frame/HandedOver.cs"                                  Module="frame" />
     <GameModuleFile Include="$(Game)Frame/LeavesWhenDone.cs"                              Module="frame" />
     <GameModuleFile Include="$(Game)Frame/MadeApart.cs"                                   Module="frame" />
@@ -3459,6 +3461,7 @@
     <GameModuleFile Include="$(Game)Play/HurryWatch.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Play/KnockedDown.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/LongestFrame.cs"                                 Module="player" />
+    <GameModuleFile Include="$(Game)Play/MinutesTold.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/LowGrip.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/OarsInHand.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Play/OneBody.cs"                                      Module="player" />

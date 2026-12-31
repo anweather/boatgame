@@ -17,7 +17,7 @@ public sealed class SandHeard
         if (voice == null)
         {
             if (want <= 0f) return;
-            made ??= Task.Run(() => WoodRecipes.Grass.Looped());
+            made ??= LowWork.Run(() => WoodRecipes.Grass.Looped());
             if (!made.IsCompletedSuccessfully) return;
             voice = Voices.Loop("Wind", Noise.Clip("Sand running", made.Result), under, true, Near, Far);
             voice.source.volume = 0f;

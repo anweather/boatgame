@@ -169,11 +169,22 @@ public sealed partial class RiverRaisingStep
             if (p.stem > 0f) SolidTrunks.Add(g.land, IslandPlantsStep.SolidIslandTrees, island.Centre + p.at, island.Centre + p.at + Vector3.up * (SolidTrunks.High + 0.5f), p.stem, p.kind.ToString());
     }
 
+    static void Arrives(Made g)
+    {
+        if (!FrameShare.Now.Begin("RiverStep.Arriving", GameClock.Frame, GameClock.WorkerSeconds)) return;
+        if (!g.arriving.MoveNext()) g.arriving = null;
+        FrameShare.Now.End(GameClock.WorkerSeconds);
+    }
+
+    static bool Hardens(RaisedIsland island, Made g)
+    {
+        int k = g.hardening.FindIndex(static s => s.baking.IsCompleted);
+        if (k >= 0) Harden(island, g, k);
+        return k >= 0;
+    }
+
     static void Takes(RaisedIsland island, Made g, Vector3 eye)
     {
-        double from = GameClock.WorkerSeconds;
-        for (int k = g.hardening.Count - 1; k >= 0; k--)
-            if (g.hardening[k].baking.IsCompleted) Harden(island, g, k);
         if ((eye - g.looked).sqrMagnitude > LooksPast * LooksPast || g.river.Working < RiverNear.AtOnce)
         {
             g.looked = eye;
@@ -181,7 +192,15 @@ public sealed partial class RiverRaisingStep
             if (g.river.ToSay(GameClock.RealSeconds) is { } why) Debug.LogException(why);
         }
         while (g.river.LetGo(out var gone)) Lets(island, g, gone);
-        while ((GameClock.WorkerSeconds - from) * 1000.0 < TakesMsAFrame && g.river.Take(out var laid)) Take(g, laid);
+        if (g.hardening.Count == 0 && !g.river.Ready || !FrameShare.Now.Begin("RiverStep.Takes", GameClock.Frame, GameClock.WorkerSeconds)) return;
+        double from = GameClock.WorkerSeconds;
+        while ((GameClock.WorkerSeconds - from) * 1000.0 < TakesMsAFrame && FrameShare.Now.Left(GameClock.WorkerSeconds))
+        {
+            if (Hardens(island, g)) continue;
+            if (!g.river.Take(out var laid)) break;
+            Take(g, laid);
+        }
+        FrameShare.Now.End(GameClock.WorkerSeconds);
     }
 
     static void Take(Made g, RiverNear.Laid laid)
@@ -240,7 +259,7 @@ public sealed partial class RiverRaisingStep
         {
             var g = island.Of<Made>();
             if (!g.up || island.root == null) continue;
-            if (g.arriving != null && !g.arriving.MoveNext()) g.arriving = null;
+            if (g.arriving != null) Arrives(g);
             var root = island.root.transform.position;
             if (eye != null && Off(island, eye.transform.position - root) < LooksFrom) Takes(island, g, eye.transform.position - root);
             if (eye != null) OldFires(island, eye.transform.position - root);

@@ -111,7 +111,11 @@ public sealed partial class BrookRaisingStep
         if (raised == 0) return;
         RiverClock.Tick();
         foreach (var island in islands.Raised)
-            if (island.root != null && island.Of<Made>() is { arriving: { } arriving } g && !arriving.MoveNext()) g.arriving = null;
+        {
+            if (island.root == null || island.Of<Made>() is not { arriving: { } arriving } g || !FrameShare.Now.Begin("BrookStep.Arriving", GameClock.Frame, GameClock.WorkerSeconds)) continue;
+            if (!arriving.MoveNext()) g.arriving = null;
+            FrameShare.Now.End(GameClock.WorkerSeconds);
+        }
     }
 
     public override void Draw(RaisedIsland island, Camera eye)

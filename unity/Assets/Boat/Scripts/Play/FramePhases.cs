@@ -22,6 +22,10 @@ public sealed partial class FramePhases
 
     public double Phase(int i) => last[i];
 
+    const int Present = 8, Wait = 10;
+
+    public double Worked => Ms - last[Present] - last[Wait];
+
     public double StallMs;
     public int StepsAfterStall { get; private set; } = -1;
     public double MsAfterStall { get; private set; } = -1.0;

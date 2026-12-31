@@ -315,3 +315,5 @@ City/Scene/LayingPiece.cs is made on a worker, whose fault it catches for the dr
 City/Scene/LayingRound.cs hands LayingPiece to workers and lays what they have made, and a page has one thread; its order, LayingOrder.cs, crosses
 City/Scene/LayingAhead.cs works a city out on workers before its island is raised (Task, CitySums), and a page has one thread
 City/Scene/KitPacked.cs asks which skins are drawn as one (KitTogether.cs, not-yet.txt)
+Frame/CoresLeft.cs says how many of the workers' threads may work (LowWork) by the machine's cores, and a page has one thread
+Play/MinutesTold.cs writes its line for the log by the machine's plain number writing (string.Format with a culture), which the turner does not know, and is told by Unity's own frames, which a page has not

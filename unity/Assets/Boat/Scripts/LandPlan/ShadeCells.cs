@@ -65,10 +65,14 @@ public sealed class ShadeCells
         }
 
         readonly List<Vector3> sheetAt = new(), sheetWays = new();
+        readonly Dictionary<int, Vector3> turns;
+
+        public Laying(Dictionary<int, Vector3> turns) => this.turns = turns;
 
         public void Sheet(IReadOnlyList<Vector3> from, int[] own, float drawnIn, bool bothSides)
         {
-            var ways = new Dictionary<int, Vector3>();
+            var ways = turns;
+            ways.Clear();
             var faces = new Vector3[own.Length / 3];
             for (int t = 0; t < own.Length; t += 3)
             {
@@ -105,13 +109,15 @@ public sealed class ShadeCells
                 ways[k] = ways[k].sqrMagnitude > 0f ? ways[k].normalized : Vector3.up;
                 stood[k] -= ways[k] * Mathf.Min(drawnIn, thick[k] * MostDrawnIn);
             }
-            var all = new List<Vector3>(stood);
-            var facing = new List<Vector3>(ways);
+            var all = new Vector3[stood.Length + sheetAt.Count];
+            var facing = new Vector3[all.Length];
+            stood.CopyTo(all, 0);
+            ways.CopyTo(facing, 0);
+            sheetAt.CopyTo(all, stood.Length);
+            sheetWays.CopyTo(facing, stood.Length);
             var sheets = new int[sheetAt.Count];
             for (int k = 0; k < sheets.Length; k++) sheets[k] = stood.Length + k;
-            all.AddRange(sheetAt);
-            facing.AddRange(sheetWays);
-            return new Shape { at = all.ToArray(), ways = facing.ToArray(), tris = tris.ToArray(), sheets = sheets };
+            return new Shape { at = all, ways = facing, tris = tris.ToArray(), sheets = sheets };
         }
     }
 
@@ -119,13 +125,14 @@ public sealed class ShadeCells
     {
         var laid = new Dictionary<(int, int), Laying[]>();
         var order = new List<(int, int)>();
+        var turns = new Dictionary<int, Vector3>();
         Laying[] In(Vector3 middle)
         {
             var key = (Mathf.FloorToInt(middle.x / Square), Mathf.FloorToInt(middle.z / Square));
             if (laid.TryGetValue(key, out var all)) return all;
             order.Add(key);
             all = laid[key] = new Laying[From.Length + 1];
-            for (int l = 0; l < all.Length; l++) all[l] = new Laying();
+            for (int l = 0; l < all.Length; l++) all[l] = new Laying(turns);
             return all;
         }
         var made = new (int[] whole, List<Vector3> points, (Vector3[] at, int[] tris)[] light)[skins.Count][];
@@ -136,6 +143,7 @@ public sealed class ShadeCells
             var of = LooseParts.Joined(skin.at, out var points);
             var parts = LooseParts.Of(points, OneSided(of, skin.tris, backed[s] = new()));
             made[s] = new (int[], List<Vector3>, (Vector3[], int[])[])[parts.Count];
+            int[] place = null;
             for (int p = 0; p < parts.Count; p++)
             {
                 var part = parts[p];
@@ -152,7 +160,7 @@ public sealed class ShadeCells
                     }
                     if (thin == null)
                     {
-                        var own = LandLevels.Own(whole, points.Count);
+                        var own = LandLevels.Own(whole, place ??= LandLevels.NoPlaces(points.Count));
                         thin = new LightSkin(CornerPiece.Taken(points, own.corners), own.tris);
                     }
                     thin.Down(Slack[l]);

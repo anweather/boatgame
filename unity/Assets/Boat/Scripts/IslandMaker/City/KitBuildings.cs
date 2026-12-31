@@ -249,8 +249,6 @@ public static class KitBuildings
 
     public const string WaitingFlag = "-chalk-houses", WholeFlag = "-city-houses-whole";
 
-    public static bool WaitingLaid => CommandLine.Has(WaitingFlag);
-
     public static string FlagOf(string city) => City(city) == ChalkKit.City ? WaitingFlag : WholeFlag;
 
     public static bool Waits(string city, string kind) => kind != null && System.Array.IndexOf(City(city)?.waiting ?? System.Array.Empty<string>(), kind) >= 0;

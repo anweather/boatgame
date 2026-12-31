@@ -6,6 +6,8 @@ dotnet tools/start-weight/build/startweight.dll 1                       # world 
 dotnet tools/start-weight/build/startweight.dll 1 walk -river-to-follow # and who holds it; any of the game's switches
 dotnet tools/start-weight/build/startweight.dll 1 deep island 534577152 # one made island by its key, four names deep
 dotnet tools/start-weight/build/startweight.dll 1 walk castle -castle-town  # the castle town's island and what it holds, its houses, rooms, people and beasts too
+dotnet tools/start-weight/build/startweight.dll 1 valley -river-to-follow -torn-falls -worn-valley -land-first  # the Valley Island
+dotnet tools/start-weight/build/startweight.dll 1 island fall -great-fall -torn-falls -river-to-follow  # the island of the great fall
 dotnet tools/start-weight/build/startweight.dll 1 walk near             # the near village's island and its village
 dotnet tools/start-weight/build/startweight.dll 1 walk stands island 534577152  # what is left of it once Unity has its meshes; with castle, near and home too
 dotnet tools/start-weight/build/startweight.dll 1 walk stands city      # every great city of world 1 in turn, laid and peopled, and what is left once it stands; `city 537853872` for one

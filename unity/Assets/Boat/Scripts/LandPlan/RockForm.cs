@@ -93,8 +93,9 @@ public static class RockForm
             for (int k = 0; k < f.rim.Count; k++)
             {
                 var p = f.rim[k];
-                int at = known.FindIndex(q => (q - p).sqrMagnitude < Alike * Alike);
-                if (at < 0) known.Add(p);
+                int at = 0;
+                while (at < known.Count && !((known[at] - p).sqrMagnitude < Alike * Alike)) at++;
+                if (at == known.Count) known.Add(p);
                 else f.rim[k] = known[at];
             }
             HewnStone.Close(f.rim);

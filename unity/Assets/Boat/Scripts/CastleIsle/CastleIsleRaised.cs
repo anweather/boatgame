@@ -1,4 +1,3 @@
-using System.Threading.Tasks;
 using UnityEngine;
 
 // The castle island's ground as people left it (#1823), a height each metre: the worn land, then each place levelled, each way cut into its slope or carried on a bank, the pond dug, the tidal flat before the landing. Cut and fill run out at the slope earth keeps. CastleIsleFields lowers what lies under the terraces, CastleWaters cuts the streams; `feet` is the ground as feet find it, the terraces' levels in it.
@@ -17,7 +16,7 @@ public sealed class CastleIsleRaised
     {
         worn = new CastleIsleWorn();
         plan = new CastleIslePlan(worn);
-        Parallel.For(0, Wide, j =>
+        LowWork.For(0, Wide, j =>
         {
             for (int i = 0; i < Wide; i++) before[j * Wide + i] = Broken(At(i, j), Flat(At(i, j), worn.Height(At(i, j))));
         });

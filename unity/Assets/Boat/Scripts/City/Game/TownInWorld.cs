@@ -12,7 +12,7 @@ public sealed partial class TownInWorld : MonoBehaviour
 {
     public const string Flag = StartPlace.Town, StartFlag = StartPlace.TownFlag, StormFlag = "-town-storm", KeptIn = "Towns", Kind = ".town";
     public const int Rows = 151;
-    public const float LaysMs = 3.5f, HurriesMs = 28f, LitEvery = 0.12f;
+    public const float HurriesMs = 28f, LitEvery = 0.12f;
 
     public static TownInWorld Instance { get; private set; }
 
@@ -282,7 +282,7 @@ public sealed partial class TownInWorld : MonoBehaviour
             if (wayUp != null) wayUp.Stands(laid);
         }
         if (laying != null) Lay();
-        else TownUpon.Lay(at, GameClock.WorkerSeconds + (Arriving ? HurriesMs : LaysMs) * 0.001);
+        else InTurn.Lay("TownUpon.Lay", Arriving ? HurriesMs : 0.0, until => TownUpon.Lay(at, until));
         laid.Cooked();
         laid.Round(at);
         if (talk != null && lift != null && lift.Rides) talk.Rode();
@@ -343,9 +343,10 @@ public sealed partial class TownInWorld : MonoBehaviour
         return true;
     }
 
-    void Lay()
+    void Lay() => InTurn.Lay("TownInWorld.Lay", Arriving ? HurriesMs : 0.0, LayTill);
+
+    void LayTill(double until)
     {
-        double until = GameClock.WorkerSeconds + (Arriving ? HurriesMs : LaysMs) * 0.001;
         while (GameClock.WorkerSeconds < until)
         {
             if (laying.MoveNext())

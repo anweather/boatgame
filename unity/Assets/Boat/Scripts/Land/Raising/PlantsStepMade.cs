@@ -151,7 +151,7 @@ public sealed partial class PlantsStep : RaisingStep
         HomePlaces.OffThePlaces(plan, g.fallen, f => f.Middle, f => f.length * 0.5f);
     }
 
-    public const double MeshesMsAFrame = 4.0;
+    public const double MeshesMsAFrame = 1.0;
     public const string Flora = "PlantsStep.Flora", Plants = "PlantsStep.Plants", Kept = "PlantsStep.Kept", Trunks = "PlantsStep.Trunks";
 
     public const int SolidScrewpines = 2, SolidFloraTrees = 3;

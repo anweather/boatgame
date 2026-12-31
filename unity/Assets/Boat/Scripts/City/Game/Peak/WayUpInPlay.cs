@@ -9,7 +9,7 @@ public sealed class WayUpInPlay : MonoBehaviour
 {
     public const string Flag = "-the-way-up";
     public const int Rows = 156;
-    public const float LaysMs = 2.5f, HurriesMs = 14f, LaidFrom = 520f, StairFrom = 260f, Goes = 1.35f, LitEvery = 0.12f, LooksEvery = 0.25f, AirEvery = 0.2f, Under = 1.2f, DeepUnder = 60f, OverItsGround = 25f, UnderItsGround = 5f;
+    public const float HurriesMs = 14f, LaidFrom = 520f, StairFrom = 260f, Goes = 1.35f, LitEvery = 0.12f, LooksEvery = 0.25f, AirEvery = 0.2f, Under = 1.2f, DeepUnder = 60f, OverItsGround = 25f, UnderItsGround = 5f;
 
     public static bool On => TownInWorld.Asked == PeakHanging.Key && CommandLine.Has(Flag);
 
@@ -243,9 +243,10 @@ public sealed class WayUpInPlay : MonoBehaviour
         shown = null;
     }
 
-    void Lay(Stop s)
+    void Lay(Stop s) => InTurn.Lay("WayUpInPlay.Lay", TownInWorld.Instance.Arriving ? HurriesMs : 0.0, until => LayTill(s, until));
+
+    void LayTill(Stop s, double until)
     {
-        double until = GameClock.WorkerSeconds + (TownInWorld.Instance.Arriving ? HurriesMs : LaysMs) * 0.001;
         while (GameClock.WorkerSeconds < until)
         {
             if (s.laying.MoveNext())

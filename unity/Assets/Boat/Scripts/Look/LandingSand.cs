@@ -1,5 +1,4 @@
 using System;
-using System.Threading.Tasks;
 
 // The sand one lands on, drawn once into six square pictures that repeat without a seam (brief 635): ripples left by waves, with crests that fork, end and begin again; the dry sand's dents; what the highest wave leaves (weed, sticks, shells); the small gullies of water running back; crabs' holes with their pellets and a gull's prints; and shingle. Each keeps the ground's lean in its first two channels, a tone in the third and how soon a thing shows in the fourth. From fixed seeds, so every player sees the same; LandingSandShown makes the texture and BeachSand.hlsl lays it on the beaches.
 public static class LandingSand
@@ -50,7 +49,7 @@ public static class LandingSand
     {
         var made = new Func<Sheet>[] { Rippled, Dented, Stranded, Gullied, Stony, Lived };
         var whole = new byte[Pictures * Side * Side * Channels];
-        Parallel.For(0, Pictures, p => made[p]().Bytes().CopyTo(whole, p * Side * Side * Channels));
+        LowWork.For(0, Pictures, p => made[p]().Bytes().CopyTo(whole, p * Side * Side * Channels));
         return whole;
     }
 
@@ -68,7 +67,7 @@ public static class LandingSand
     {
         int row = 2 * side * Channels;
         var to = new byte[Pictures * side * side * Channels];
-        Parallel.For(0, Pictures * side, j =>
+        LowWork.For(0, Pictures * side, j =>
         {
             for (int k = 0; k < side * Channels; k++)
             {
