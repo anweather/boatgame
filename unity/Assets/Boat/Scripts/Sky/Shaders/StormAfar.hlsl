@@ -6,6 +6,7 @@
 // pixels a frame, kept with theirs, so it is as soft as they are and costs a part of what it would in the skybox. The march draws the same body near by (StormBody.hlsl), on a dark base with its
 // rain under it, and comes in before this from 31 to 26 km; this goes from 26 to 24. (Until 25 December 2026 from 22 and 17: the first storm a new world shows stands 22 km off, and had no foot.)
 // By day (AfarDay; the Day numbers) it is a white top over a slate foot with its rain down to the line, seen to 90 km; under a low sun and by night none of that is in it.
+// Under a low sun what is low of a storm past 30 km is lost in the thick air there and its foot's ends are soft (the LowFoot numbers, brief 687): behind a nearer heap only the foot is seen, and it stood on the line like a red box.
 #ifndef BOAT_STORM_AFAR
 #define BOAT_STORM_AFAR
 
@@ -53,7 +54,7 @@ static const float DaySoftLow = 110.0, DaySoftIced = 90.0, DaySoftLeast = 20.0, 
     DayRainFoot = 0.85, DayBaseDark = 0.16, DayBaseTo = 0.62, DayCrease = 0.62;
 static const float DayAnvilOut = 0.85, DayAnvilLong = 1.3, DayAnvilThin = 0.9, DayDeckRain = 0.5;
 static const float3 DayFootSlate = float3(0.8, 0.95, 1.18);
-static const float LowFootLost = 3.2, LowFootLostFrom = 30000.0, LowFootLostWhole = 58000.0, LowFootLostHigh = 4000.0, LowFootEnds = 0.25, LowFootEndsGone = 1.0, LowFootEndsTo = 0.3;
+static const float LowFootLost = 5.0, LowFootLostFrom = 30000.0, LowFootLostWhole = 58000.0, LowFootLostHigh = 4000.0, LowFootEnds = 0.25, LowFootEndsGone = 1.0, LowFootEndsTo = 0.5;
 static const float DayRainSides = 0.15, DayRainRags = 0.45, DayRainWide = 1.2, DayPinch = 0.45, DayHeadsTill = 900.0, DayShoulders = 0.1, DayFullLeast = 0.3,
     DayLumps = 1.0, DayAnvilJoins = 2.2, DayShadeTop = 0.36, DayCorners = 800.0, DayUnderIce = 0.55, DayIce = 1.5, DayFootLostFrom = 48000.0, DayFootLost = 84000.0,
         DayFootLostBy = 1.1, DayUnderDeck = 200.0;

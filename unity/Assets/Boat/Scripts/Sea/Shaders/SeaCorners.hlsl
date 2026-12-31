@@ -93,10 +93,10 @@ float SeaRoughHere(float corners, float spacing, float2 xz)
     return corners;
 }
 
-half3 SeaAired(half3 color, float3 trueWS, float seenFrom)
+half3 SeaAired(half3 color, float3 trueWS, float seenFrom, float clear)
 {
-    [branch] if (AirSeen(seenFrom) > AirHardlyAny) color = AiredBy(color, seenFrom);
-    else color = AiredToward(color, trueWS);
+    [branch] if (clear >= 1.0 && AirSeen(seenFrom) > AirHardlyAny) color = AiredBy(color, seenFrom);
+    else color = lerp(HazeBehind(trueWS - _WorldSpaceCameraPos), color, AirSeenAt(trueWS) * clear);
     return color;
 }
 

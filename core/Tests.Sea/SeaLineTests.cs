@@ -96,16 +96,17 @@ public class SeaLineTests
             worst = Mathf.Max(worst, Mathf.Abs(highest + dip) / dot);
         }
         TestContext.Out?.WriteLine($"{eye} m: {worst:0.000} dots off at the most");
-        Assert.That(worst, Is.LessThan(0.2f));
+        Assert.That(worst * dot, Is.LessThan(Said("LineLift")), "the farthest water is drawn high enough that no dot under the line is missed");
     }
 
     [Test]
     public void OnlyWaterByTheLineAsksTheScreen()
     {
         string line = Shader("SeaLine.hlsl"), sea = Shader("Sea.shader");
-        Assert.That(line, Does.Contain("[branch] if (down > asks) return drawn;"));
-        Assert.That(line, Does.Contain("(EyeOver(_SeaLevel) + WorldDrop(seenFrom)) / seenFrom - dip"), "a crest close by that stands over the line is not taken for the line");
-        Assert.That(line, Does.Contain("[branch] if (sea >= 1.0) return drawn;"));
-        Assert.That(sea, Does.Contain("drawn = SeaMeetsTheSky(drawn, p, v.y, input.water.w, input.skyUp.w, screen);"));
+        Assert.That(line, Does.Contain("[branch] if (down < asks)"));
+        Assert.That(line, Does.Contain("(eye + WorldDrop(seenFrom)) / seenFrom - dip"), "a crest close by that stands over the line is not taken for the line");
+        Assert.That(sea, Does.Contain("float3 byTheLine = SeaByTheLine(p, v.y, input.water.w, input.skyUp.w);"));
+        Assert.That(line, Does.Not.Contain("HazeBehind("), "a second asking of the haze doubled the older compiler's time");
+        Assert.That(sea, Does.Contain("drawn = SeaMeetsTheSky(drawn, byTheLine, v.y, screen);"));
     }
 }

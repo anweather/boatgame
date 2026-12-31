@@ -33,6 +33,7 @@ sound (`Scripts/Sound/`, laid by `SeaSoundPart`).
 - **What a dot is spared (624):** what changes slowly over the water (gusts, breeze, lee, the weather over a place, the clouds' shade, a storm's reach) is worked out at the mesh's corners and read between
   them while the corners stand close enough, else at the dot as before (`Shaders/SeaCorners.hlsl`); `GustNoise` reads a picture of 256 by 256 numbers (`SeaTextures.NoisePixels`, `_SeaNoise`) and begins again after 256 cells;
   a look the hour does not show is behind a `[branch]` (sunset's colours at noon); a corner leaves out the waves the mesh does not draw there. Hold it: `core/Tests.Sea/SeaCornersTests.cs`; counts and pairs: `docs/research/speed/the-sea/`.
+- **The line where the sea meets the sky** (`SeaLine.hlsl`, 687, `SeaLineTests`): never cut at a dot, paler before it as the air is damp; `docs/sea-and-waves.md` "The line where the sea meets the sky".
 - **From over a deck** (`SeaFromHigh`, plain, in the core; `SeaFromHigh.hlsl`, compiled in by `SEA_FROM_HIGH` from 9 m up with `-sea-blue`): broken crests, a second train, gusts lying dark; `docs/sea-and-waves.md` "The far sea keeps its waves".
 - **Before and under a storm** (`Shaders/SeaStorm.hlsl`, `-storm-on-the-sea`, on by D66; compiled in by `SEA_MET` while one is about): the shade, the
   storm in the water's mirror, the wind's dark line where `GustFront.Share` begins, the rain's veil and drops; `../Sky/CLAUDE.md` "The sea knows of the storm".

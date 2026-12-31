@@ -120,7 +120,7 @@ half3 HighByLowSun(half3 color, half3 sky, half3 atTheLine, float towardEye, flo
     return lerp(water, shine, lerp(HighShine, HighGlintShine, glints) * lerp(1.0, HighShineAtDusk, dusk) * lit * level * exp2(-HighShineFalls * up));
 }
 
-half3 HighAired(half3 color, float3 trueWS, float down, float shut, float sunUp)
+half3 HighAired(half3 color, float3 trueWS, float down, float shut, float sunUp, float lineClear)
 {
     float3 toward = trueWS - _WorldSpaceCameraPos;
     half3 air = HazeBehind(toward);
@@ -129,7 +129,7 @@ half3 HighAired(half3 color, float3 trueWS, float down, float shut, float sunUp)
         float clear = (1.0 - shut) * (1.0 - saturate(_FogLook.x)) * lerp(HighAirLowSun, 1.0, smoothstep(0.1, 0.6, sunUp));
         air *= lerp(half3(1.0, 1.0, 1.0), HighAirBlue, clear * _SeaFromHigh.z * sqrt(smoothstep(HighAirLine, HighAirDown, down)));
     }
-    return lerp(air, color, AirSeen(length(toward)));
+    return lerp(air, color, AirSeen(length(toward)) * lineClear);
 }
 #endif
 

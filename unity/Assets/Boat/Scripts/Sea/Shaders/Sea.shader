@@ -412,6 +412,8 @@ Shader "Boat/Sea"
                 p = WorldBent(p);
                 float seenFrom = length(p - _WorldSpaceCameraPos);
                 o.positionWS = p;
+                float dip = HorizonDip(EyeOver(_SeaLevel));
+                p.y += SeaLineLifted(seenFrom, dip);
                 o.positionCS = TransformWorldToHClip(p);
                 o.normalWS = n;
                 o.swell.xyz = SeaLongSlope(input.positionOS.xz, StarSwellShortest, o.swell.w);
@@ -425,7 +427,7 @@ Shader "Boat/Sea"
                 o.weather = float4(weathered.over, weathered.sunOver);
                 o.calmed = float4(blown.breeze, SeaCloudedAt(p.xz, toSun), o.positionCS.w, SeaRough(p.xz));
                 float lineHair = SeaLineHair(toSun.y);
-                o.water = float4(log2(_SeaSmallSize.xyz), SeaLineAsks(HorizonDip(EyeOver(_SeaLevel)), lineHair));
+                o.water = float4(log2(_SeaSmallSize.xyz), SeaLineAsks(dip, lineHair));
                 o.skyUp = float4(SampleSH(half3(0, 1, 0)), lineHair);
                 #ifdef SEA_MET
                 StormSea met = StormAtCorner(p, toSun);
@@ -1069,12 +1071,13 @@ Shader "Boat/Sea"
                 [branch] if (_IceWall.y > 0.0)
                     color = lerp(color, dot(color, half3(0.3, 0.5, 0.2)) * half3(0.8, 0.96, 1.02), 0.6 * smoothstep(_IceWall.x - _IceWall.y, _IceWall.x - _IceWall.z, p.z));
                 color = StormFoot(color, p, storm, skyUp, 1.0 - nv);
+                float3 byTheLine = SeaByTheLine(p, v.y, input.water.w, input.skyUp.w);
                 #if defined(SEA_FROM_HIGH)
-                half3 drawn = HighAired(color, p, v.y, BlueShut, light.direction.y);
+                half3 drawn = HighAired(color, p, v.y, BlueShut, light.direction.y, byTheLine.x);
                 #else
-                half3 drawn = SeaAired(color, p, input.surf.z);
+                half3 drawn = SeaAired(color, p, input.surf.z, byTheLine.x);
                 #endif
-                drawn = SeaMeetsTheSky(drawn, p, v.y, input.water.w, input.skyUp.w, screen);
+                drawn = SeaMeetsTheSky(drawn, byTheLine, v.y, screen);
                 return half4(WetEdge(screen, drawn, wetShown, nearWater), 1.0);
             }
             ENDHLSL
