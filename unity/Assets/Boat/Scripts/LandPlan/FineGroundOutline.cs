@@ -39,10 +39,11 @@ public sealed partial class FineGround
             Side(OfNeighbour(i, j - 1), 0, 0, 1, 0);
             Side(OfNeighbour(i, j + 1), 0, k, 1, 0);
         }
-        int Met(int corner) => leftOut.TryGetValue(twinOf != null && twinOf.TryGetValue(corner, out int one) ? one : corner, out int kept) ? kept : corner;
+        int Untwinned(int corner) => twinOf != null && twinOf.TryGetValue(corner, out int one) ? one : corner;
+        int Met(int corner) => leftOut.TryGetValue(Untwinned(corner), out int kept) ? kept : corner;
         for (int m = 0; m < tris.Length; m += 6)
         {
-            bool acrossTheCorner = Met(tris[m]) == tris[m] && Met(tris[m + 1]) != tris[m + 1] && Met(tris[m + 2]) != tris[m + 2] && Met(tris[m + 5]) == tris[m + 5];
+            bool splitFromSideToSide = Untwinned(tris[m + 2]) == Untwinned(tris[m + 3]), acrossTheCorner = splitFromSideToSide && Met(tris[m]) == tris[m] && Met(tris[m + 1]) != tris[m + 1] && Met(tris[m + 2]) != tris[m + 2] && Met(tris[m + 5]) == tris[m + 5];
             if (acrossTheCorner) (tris[m + 2], tris[m + 3], tris[m + 4], tris[m + 5]) = (tris[m + 5], tris[m], tris[m + 5], tris[m + 2]);
         }
         for (int m = 0; m < tris.Length; m++) tris[m] = Met(tris[m]);
