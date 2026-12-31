@@ -230,7 +230,7 @@ export class Morning {
       this.voyage.page.hint('You raise your hand', 1.6);
       return 'hand';
     }
-    if ((this.touch || ['mast', 'back', 'drift'].includes(this.signIs)) && Mended && this.signAt && [this.signAt, ...(this.stoodAt ?? []).filter((o) => o.is === this.signIs).map((o) => o.at)].some(([x, y]) => Math.hypot(at[0] - x, at[1] - y) < (this.touch ? 44 : 60))) return this.signed() ? 'hand' : null;
+    if ((this.touch || ['mast', 'back', 'drift', 'bow', 'look', 'tends'].includes(this.signIs)) && Mended && this.signAt && [this.signAt, ...(this.stoodAt ?? []).filter((o) => o.is === this.signIs).map((o) => o.at)].some(([x, y]) => Math.hypot(at[0] - x, at[1] - y) < (this.touch ? 44 : 60))) return this.signed() ? 'hand' : null;
     if (this.whole || this.voyage.on) return null;
     if (this.touch && this.markAt && Math.hypot(at[0] - this.markAt.at[0], at[1] - this.markAt.at[1]) < 44) {
       this.trek = { ...this.markAt, for: Treks };
@@ -254,6 +254,7 @@ export class Morning {
 
   signed() {
     const { voyage } = this;
+    if (['bow', 'look', 'tends'].includes(this.signIs)) return voyage.along.takes(this.signIs);
     if (this.signIs === 'drift') return voyage.ropesIn();
     if (this.signIs === 'mast') return voyage.toTheMast();
     if (this.signIs === 'back') return voyage.turnsBack(this.backFor);
@@ -558,7 +559,7 @@ export class Morning {
     if (this.rows && this.risesAt) return void this.ring.on(this.risesAt, 'rises');
     if (!this.aboard || voyage.works || this.rows || voyage.climb || voyage.goesTo) return void this.ring.on(null);
     const down = voyage.sailDown, atMast = down ? (since === -999 || since > Past || since < -Warns ? 'hoists' : null) : !this.mastless && voyage.local[2] > 0.6 && voyage.sailed ? 'lowers' : null, middle = [innerWidth / 2, innerHeight / 2];
-    const spots = [...(this.mastless || down ? Oars.map((p) => [p, 'oars', null]) : [[Grip, 'tiller', null]]), ...(atMast ? [[AtMast, atMast, 'mast']] : [])], near = spots.map(([p, mark, is]) => ({ at: this.screen(pose.out(p), Mended), mark, is })).filter((o) => o.at).map((o) => ({ ...o, far: Math.hypot(o.at[0] - middle[0], o.at[1] - middle[1]) * (o.mark === 'hoists' ? 0.4 : 1) })).sort((a, b) => a.far - b.far)[0];
+    const along = voyage.along.spots(), spots = along ? [...along.map(([is, p]) => [p, is, is]), ...(voyage.along.place === 'look' && atMast ? [[AtMast, atMast, 'mast']] : [])] : [...(this.mastless || down ? Oars.map((p) => [p, 'oars', null]) : [[Grip, 'tiller', null]]), ...(atMast ? [[AtMast, atMast, 'mast']] : [])], near = spots.map(([p, mark, is]) => ({ at: this.screen(pose.out(p), Mended), mark, is })).filter((o) => o.at).map((o) => ({ ...o, far: Math.hypot(o.at[0] - middle[0], o.at[1] - middle[1]) * (o.mark === 'hoists' ? 0.4 : 1) })).sort((a, b) => a.far - b.far)[0];
     Object.assign(this, { signAt: near && Mended ? this.kept(near.at) : (near?.at ?? null), signIs: near?.is ?? null });
     this.ring.on(this.signAt, near?.mark ?? 'tiller');
   }
@@ -645,6 +646,7 @@ export class Morning {
       voyage.sheeted = false;
       watched.did('broke');
       this.noise('breaks');
+      if (voyage.on === 'raft' && voyage.mates().length) voyage.says('The mast is gone. <b>Take the oars</b>: two row faster than one.', 9);
       this.leans = row[13] * pose.axes[0][0] + row[15] * pose.axes[0][2] > 0 ? 1 : -1;
     }
     if (this.mended && this.afoot && Math.hypot(this.body.at[0] - pose.at[0], this.body.at[2] - pose.at[2]) < 14) {
@@ -761,7 +763,7 @@ export class Morning {
 
   taught() {
     const { voyage, touch, rows } = this, { row, works, mine } = voyage, over = Mended ? row[16] / 35 : null, out = Mended ? (row[17] / 80) * 2 - 1 : null;
-    this.ring.holds(...(rows ? (touch ? RowSigns : [{ mark: 'oars', ways: 'side up', keys: 'WASD' }, null]) : !works ? [null, null] : [mine.oar ? { mark: 'helm', ways: 'side', at: over, asks: touch && !voyage.thumbs.trails && !voyage.thumbs.oar, ...(touch ? {} : { keys: 'AD' }) } : null, mine.sheet ? { mark: 'sail', ways: '', up: out, ...(touch ? {} : { keys: 'WS' }) } : null]));
+    this.ring.holds(...(rows ? (touch ? RowSigns : [{ mark: 'oars', ways: 'side up', keys: 'WASD' }, null]) : !works ? [null, null] : [mine.oar ? { mark: 'helm', ways: 'side', at: over, asks: touch && !voyage.thumbs.trails && !voyage.thumbs.oar, ...(touch ? {} : { keys: 'AD' }) } : null, mine.sheet ? { mark: 'sail', ways: '', up: out, ...(voyage.tended ? { best: (row[29] / 80) * 2 - 1, well: voyage.drawn > 0.6 } : {}), ...(touch ? {} : { keys: 'WS' }) } : null]));
     const stood = this.afoot || (this.aboard && this.mastless && !rows && !works && voyage.footing(Math.sin(this.state.yaw), Math.cos(this.state.yaw))), lands = this.home && this.afoot && this.landed === undefined;
     if (lands) this.landed = this.walked;
     const new_ = !this.whole ? this.walked < 2.5 && this.gone > Wakes : this.home && this.walked < (this.landed ?? 0) + 4;

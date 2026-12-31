@@ -25,7 +25,7 @@ function answer(asked, began) {
   if (asked.wantsWord && !aboard.follows) more.word = [...aboard.Word()];
   if (asked.heights) more.heights = asked.heights.map(([x, z]) => she.SeaAt(Math.fround(x), Math.fround(z)));
   spent = spent * 0.95 + (performance.now() - began) * 0.05;
-  postMessage({ said: out, spent, time: she.boat.time + left, tied: she.boat.step.tied, late: aboard.late, wrong: aboard.alike.wrong, heard: aboard.alike.heard, leapt: aboard.alike.leapt, trip: aboard.squall ? Array.from((aboard.squall.Say(she), aboard.squall.said)) : null, ...more }, [out.buffer]);
+  postMessage({ said: out, spent, time: she.boat.time + left, tied: she.boat.step.tied, late: aboard.late, wrong: aboard.alike.wrong, heard: aboard.alike.heard, leapt: aboard.alike.leapt, scrapes: she.scrapes, drawn: she.drawn, trip: aboard.squall ? Array.from((aboard.squall.Say(she), aboard.squall.said)) : null, ...more }, [out.buffer]);
 }
 
 onmessage = ({ data }) => {
@@ -43,6 +43,7 @@ onmessage = ({ data }) => {
     return void postMessage({ ready: true, fold: she.Fold, waves: bank(she) });
   }
   if (!aboard) return;
+  if (data.reefs) for (const r of data.reefs) aboard.she.Reef(...r.map(Math.fround));
   if (data.posts) for (const [x, z, r] of data.posts) aboard.she.Post(x, z, r);
   if (data.ground) return void grounds.set(data.ground.key, data.ground);
   if (data.ties) aboard.she.TiedAt(...data.ties);
@@ -56,10 +57,11 @@ onmessage = ({ data }) => {
   if (data.chooses !== undefined) aboard.she.Chooses(data.chooses);
   if (data.squalls) aboard.Squalls(...data.squalls.map(Math.fround));
   if (data.noSquall) aboard.squall = null;
+  if (data.breaks) aboard.she.boat.step.BreakMast();
   if (data.mends) aboard.she.Whole();
   if (data.furls !== undefined) aboard.she.furled = data.furls;
   if (data.seconds === undefined) return;
-  const began = performance.now(), { seconds, now, sailors, steer, haul, sheeted, mateSheet, follows, ashore, ownSheet, words, oars } = data;
+  const began = performance.now(), { seconds, now, sailors, steer, haul, sheeted, mateSheet, follows, ashore, ownSheet, tended, rowsToo, words, oars } = data;
   aboard.Follows(follows);
   for (const w of words ?? []) aboard.Hears(w, now);
   for (let i = 0; i < aboard.sailors.length; i++) {
@@ -67,7 +69,7 @@ onmessage = ({ data }) => {
     aboard.Stands(i, !!s, s?.x ?? 0, s?.z ?? 0, !!s?.oar);
   }
   if (!follows) aboard.Holds(sheeted);
-  Object.assign(aboard, { steer, haul, sheetWanted: mateSheet ?? -1, ashore, ownSheet });
+  Object.assign(aboard, { steer, haul, sheetWanted: mateSheet ?? -1, ashore, ownSheet, tended: !!tended, rowsToo: rowsToo ?? -1 });
   aboard[oars?.how ?? 'Rows'](...(oars?.by ?? [0, 0]).map(Math.fround));
   aboard.Pass(seconds, now);
   answer(data, began);

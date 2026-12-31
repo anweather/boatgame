@@ -72,3 +72,4 @@ body.rowing #rings .strokes { animation: strokes 2.4s infinite ease-in-out; }
 #ring.to-right::before, #offer.to-right::before { right: -17px; border-left: 9px solid #ffd27d; border-right: 0; }
 #rings u svg { border-radius: 18px; background: #14121c8c; }
 #rings.warns #ring span { background: #7a2a1ce6; font-size: 17px; }
+#rings svg .best { stroke: #8fe0a8; stroke-width: 11; stroke-linecap: butt; opacity: 0; transform: translateY(var(--best, 0)); } #rings .two .best { opacity: 0.45; } #rings .two.well .best { opacity: 0.95; }

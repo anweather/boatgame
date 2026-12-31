@@ -4,6 +4,7 @@ import { Who } from './friends.js';
 import { edges, kept, walkingSide } from './screen.js';
 
 export const Holds = 0.45, Lingers = 0.75, Begins = 0.14, Slips = 11, Lasts = 11, Looked = 0.7, After = 4, Answered = 6, Within = 0.2, Far = 900, Sky = 300, Wall = 60, Low = 0.62;
+export const Cries = { None: 0, Help: 1, Row: 2 }, Says = ['look!', 'help!', 'you row!'];
 const around = (a) => Math.atan2(Math.sin(a), Math.cos(a)), svg = `<svg viewBox="-15 -15 30 39">${Signs.points}</svg><em><svg viewBox="-12 -12 24 24"><path d="M-6 0L-2 5L6 -5"/></svg></em>`;
 
 export const holdsFor = (x, y, wide, high, walks) => (y > high * Low || y > high - 130 ? (walks ? null : Lingers) : Holds);
@@ -25,6 +26,8 @@ export function spotOn(eye, way, { water = 0, ground = () => -Infinity, walled =
   const place = places.map((p) => ({ ...p, off: Math.abs(around(p.way - yaw)) })).sort((a, b) => a.off - b.off)[0];
   return at((place && place.off < Within ? place.far : Sky) / flat);
 }
+
+export const saysOf = ({ cry, there }) => (cry && cry[0] === there?.[0] ? (Says[cry[1]] ?? Says[0]) : Says[0]);
 
 export class Looks {
   constructor(voyage) {
@@ -97,7 +100,7 @@ export class Looks {
   }
 
   hears(mate, at) {
-    this.marks(mate, { at, who: mate.who, n: mate.said.there?.[0] ?? 0, mate });
+    this.marks(mate, { at, who: mate.who, n: mate.said.there?.[0] ?? 0, mate, cry: saysOf(mate.said) });
     this.calls(2 + mate.who, mate.at);
   }
 
@@ -147,7 +150,7 @@ export class Looks {
   puts(m, p, ahead, to) {
     const { e } = m, safe = edges(), within = ahead > 0 && p[0] > safe.left + 24 && p[0] < innerWidth - safe.right - 24 && p[1] > Math.max(safe.top + 124, safe.words + 104) && p[1] < innerHeight - 20;
     const { yaw } = this.voyage.page.state, off = around(Math.atan2(to[0], to[2]) - yaw), right = off > 0, aside = !within && (ahead <= 0 || p[0] < 24 || p[0] > innerWidth - 24), up = aside ? null : p[1] < innerHeight / 2 ? -1 : 1;
-    const at = within ? p : aside ? kept([right ? innerWidth : 0, innerHeight * 0.4]) : kept([p[0], up < 0 ? 0 : innerHeight]), says = m.own ? '' : `${m.mate?.name ? `${m.mate.name}: ` : ''}look!`;
+    const at = within ? p : aside ? kept([right ? innerWidth : 0, innerHeight * 0.4]) : kept([p[0], up < 0 ? 0 : innerHeight]), says = m.own ? '' : `${m.mate?.name ? `${m.mate.name}: ` : ''}${m.cry ?? Says[0]}`;
     m.on = within ? [at[0], at[1] - 46] : at;
     e.classList.toggle('aside', !within);
     e.classList.add('on');

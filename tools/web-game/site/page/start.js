@@ -622,7 +622,7 @@ function lefts(on) {
 function teaches() {
   const { walk } = window, { voyage: v, state, together } = walk, now = performance.now();
   if (one.pointTaught || !v?.looks || !state.walking) return;
-  if (v.pointed) return void (one.pointTaught = true);
+  if (v.pointed || v.pointsTaught) return void (one.pointTaught = true);
   const near = [...together.friends.values()].some((f) => f.at && (!f.said?.own || v.minds?.hand?.comes)), quiet = !$('hint').classList.contains('on') && !v.climb && !state.wakes && !state.rises && !v.morning?.warned && (!v.morning || v.morning.whole) && !v.minds?.busy && !v.minds?.meets;
   if (!near || !quiet) return void (one.pointFrom = now);
   if (now - (one.pointFrom ??= now) < TellsPoint) return;
