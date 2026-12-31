@@ -1,10 +1,20 @@
 {
  "brief": 663,
  "branch": "stack/web-game-third",
- "ready": "first part",
+ "ready": true,
  "page": null,
- "look": ["with-rar.jpg"],
- "wrong": ["No person and no real phone has tried it", "The landing for two is unsteady, with and without the minds: tried twice by the pipeline as before"],
- "next": ["One whole evening in a phone's size, frames and memory, and 659's newest commit if it says READY"],
+ "look": ["evening.jpg", "with-rar.jpg"],
+ "wrong": [
+  "No person, no real phone and no sound tried; frames on a phone not measured",
+  "The tap that gets a swimmer out fails now and then, in today's version too",
+  "The evening with a second player, the caps and the way home were played by scenes, not by hand",
+  "The first screen says that what one types may go to a company, though without a key nothing does",
+  "Rar is in one's own page alone and steps back when a friend comes"
+ ],
+ "next": [
+  "The user's own evening on a phone",
+  "The minds' and the mountain's scenes in the pipeline",
+  "The key's lines in server/live/compose.yaml, once there is a key"
+ ],
  "ask": null
 }

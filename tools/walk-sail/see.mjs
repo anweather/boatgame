@@ -61,7 +61,7 @@ const answered = () => new Promise((done) => {
 
 async function steps(context) {
   const pages = () => context.pages().filter((p) => !p.isClosed());
-  await context.clock.pauseAt(await pages()[0].evaluate(() => Date.now() + 100));
+  await context.clock.pauseAt(await pages()[0].evaluate(() => Date.now() + 500));
   return async (seconds, page = null, test = null) => {
     for (let ms = 0; ms < seconds * 1000; ms += Frame) {
       await context.clock.runFor(Frame);

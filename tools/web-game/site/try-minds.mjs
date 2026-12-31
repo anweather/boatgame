@@ -250,7 +250,7 @@ async function mountain() {
     v.minds.hand.boards();
     v.minds.chooses({ do: 'leave', with: '', say: '' });
   });
-  await until(p, () => window.walk.voyage.minds.hand.on === 'raft', null, 5000);
+  await until(p, () => window.walk.voyage.minds.hand.on === 'raft' && window.walk.voyage.minds.hand.far() < 3, null, 9000);
   await p.evaluate(() => window.walk.voyage.minds.begins('rar'));
   await until(p, () => window.walk.voyage.minds.beside.offers, null, 5000);
   await p.evaluate(() => window.walk.voyage.minds.chooses({ do: 'row', with: 'oar', say: 'You steer.' }));
