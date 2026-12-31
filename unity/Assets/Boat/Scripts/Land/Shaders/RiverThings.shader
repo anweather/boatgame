@@ -30,7 +30,7 @@ Shader "Boat/River Things"
             #pragma vertex Vert
             #pragma fragment Frag
             #pragma multi_compile_fragment _ LOW_HAZE
-            #pragma multi_compile_local_fragment _ _RIVER_SPRAYED
+            #pragma multi_compile_local_fragment _ _RIVER_SPRAYED _RIVER_HOLLOWED
 
             struct Varyings { float4 positionCS : SV_POSITION; float3 normal : NORMAL; float4 tint : TEXCOORD0; float4 more : TEXCOORD1; float3 world : TEXCOORD2; float3 place : TEXCOORD3; };
 
@@ -189,6 +189,11 @@ Shader "Boat/River Things"
                 return float3(max(max(parted * 0.7, leaved * 0.45), joint * 0.6) * upright * far, layer, rough);
             }
 
+            #ifdef _RIVER_HOLLOWED
+            float _RiverClock;
+            #include "GreatRock.hlsl"
+            #endif
+
             half4 Frag(Varyings i) : SV_Target
             {
                 float3 n = normalize(i.normal), p = i.place, off = i.world - _WorldSpaceCameraPos, view = off / max(length(off), 1e-3);
@@ -201,6 +206,14 @@ Shader "Boat/River Things"
                     flat_ *= dot(flat_, view) > 0.0 ? -1.0 : 1.0;
                     n = normalize(lerp(n, flat_ / max(length(flat_), 1e-6), i.tint.w < 0.35 ? 0.72 : 0.0));
                 }
+                #ifdef _RIVER_HOLLOWED
+                [branch] if (i.tint.w > GreatRockFrom && i.tint.w < GreatRockTo)
+                {
+                    GreatStone stone = GreatRock(i.tint, i.more, p, n, middling, fine);
+                    half3 stood = GreatLit(stone, n, view, i.world, GetMainLight(TransformWorldToShadowCoord(i.world)), CloudShadow(i.world.xz));
+                    return half4(Aired(stood, i.world), 1.0);
+                }
+                #endif
                 half3 c;
                 float gloss = 0.0;
                 if (i.tint.w > 3.5)
@@ -251,7 +264,7 @@ Shader "Boat/River Things"
                     c *= lerp(1.0, lerp(half3(0.42, 0.42, 0.40), half3(0.46, 0.45, 0.33), smoothstep(0.0, -0.3, over)), wet);
                     n = Roughened(n, p * 23.0, 0.3 * middling * dry);
                     gloss = (i.tint.w > 0.35 ? 0.2 : 0.5) * wet * smoothstep(-0.02, 0.01, over);
-                    #ifdef _RIVER_SPRAYED
+                    #if defined(_RIVER_SPRAYED) || defined(_RIVER_HOLLOWED)
                     float soak = smoothstep(0.1, 0.6, saturate(-i.more.w) + 0.35 * (broad - 0.5) + 0.2 * (grit - 0.5)) * step(0.1, i.tint.w);
                     c *= lerp(1.0, 0.42, soak * (1.0 - 0.8 * wet));
                     gloss = max(gloss, 0.7 * soak);
@@ -276,6 +289,9 @@ Shader "Boat/River Things"
                 float sun = saturate(dot(n, light.direction)) * light.shadowAttenuation * CloudShadow(i.world.xz);
                 float open = saturate(0.62 + 0.38 * n.y);
                 half3 lit = c * (light.color * sun + SampleSH(n) * open);
+                #ifdef _RIVER_HOLLOWED
+                lit += c * FireLightOn(i.world, n, 0.25, _RiverClock);
+                #endif
                 float3 half_ = normalize(light.direction - view);
                 lit += gloss * (light.color * (pow(saturate(dot(n, half_)), 60.0) * light.shadowAttenuation * 0.9) + SampleSH(reflect(view, n)) *
                     (0.04 + 0.5 * pow(1.0 - saturate(dot(-view, n)), 5.0)));

@@ -13,7 +13,7 @@ public static class IslandRivers
 
     static readonly string[] north = { "downs", "moor", "pines", "thorn" }, warm = { "jungle", "palms", "bamboo", "mangrove", "birdmount", "organ" };
 
-    public static RiverGround Of(IslandShape shape, IslandSites sites, IMadeGround ground, List<(GorgePlan line, Left why)> said = null)
+    public static RiverGround Of(IslandShape shape, IslandSites sites, IMadeGround ground, List<(GorgePlan line, Left why)> said = null, bool great = false)
     {
         if (sites?.city != null || shape.rivers.Count == 0) return null;
         if (CladOf(shape.recipe.biome.id) == RiverClad.Bare)
@@ -21,22 +21,34 @@ public static class IslandRivers
             foreach (var r in shape.rivers) Tell(said, r.plan, Left.Lifeless);
             return null;
         }
-        float Height(Vector2 p) => ground.Shape(p, out _, out _, out _);
+        float Natural(Vector2 p) => ground.Shape(p, out _, out _, out _);
+        var site = great ? GreatFallSite.Of(shape, sites, ground) : null;
+        var fall = site?.Laid(shape.recipe.seed * 31 + 634, Natural);
+        System.Func<Vector2, float> Height = fall != null ? fall.Carved : Natural;
         var lines = new List<Line>();
         foreach (var r in shape.rivers)
         {
-            if (r.plan.HasGorge) Tell(said, r.plan, Left.Gorge);
+            if (r.plan == site?.plan) Tell(said, r.plan, Left.No);
+            else if (r.plan.HasGorge) Tell(said, r.plan, Left.Gorge);
             else if (Under(r.plan, said) is { } under) lines.Add(new Line { plan = under, way = Way(under), least = WhyNot(sites, ground, under) });
         }
         lines.Sort((x, y) => Long(y.plan).CompareTo(Long(x.plan)));
         while (true)
         {
             var taken = Taken(lines, shape.recipe.seed, Height);
-            if (taken.Count == 0) break;
+            if (taken.Count == 0 && fall == null) break;
             var stills = new List<RiverStill>();
             foreach (var line in taken) stills.Add(RiverRules.Head(line.course));
-            var land = new RiverLand(shape.recipe.seed, Height, taken.ConvertAll(l => l.course), stills) { sea = p => ground.GroundAt(p) == MadeLook.Sea, clad = CladOf(shape.recipe.biome.id), biome = shape.recipe.biome.id };
+            var courses = taken.ConvertAll(l => l.course);
+            if (fall != null)
+            {
+                courses.Insert(0, fall.course);
+                stills.Insert(0, RiverRules.Head(fall.course));
+                stills.Add(fall.Pool());
+            }
+            var land = new RiverLand(shape.recipe.seed, Height, courses, stills) { great = fall, sea = p => ground.GroundAt(p) == MadeLook.Sea, clad = CladOf(shape.recipe.biome.id), biome = shape.recipe.biome.id };
             foreach (var line in taken) RiverRules.WithFalls(land, line.course);
+            if (fall != null) land.walls.Add(fall.Wall());
             bool sound = true;
             foreach (var line in taken) sound &= !Begins(line, RiverJudge.Sound(land, line.course));
             if (!sound) continue;
@@ -134,14 +146,19 @@ public static class IslandRivers
         ground.Streams = streams;
     }
 
-    public static void Give(IslandPlan plan, IslandShape shape, IslandSites sites)
+    public static void Give(IslandPlan plan, IslandShape shape, IslandSites sites, bool great = false)
     {
-        if (Of(shape, sites, plan.made) is not { } rivered) return;
+        if (Of(shape, sites, plan.made, null, great) is not { } rivered) return;
         plan.made = rivered;
         if (plan.planted == null) return;
         foreach (var course in rivered.land.courses)
             for (int k = Every; k < course.steps.Length; k += Every)
                 plan.planted.Add(course.steps[k - Every].at, course.steps[k].at, course.steps[k].half + ClearOf);
+        if (rivered.land.great is { } fall)
+        {
+            plan.planted.rounds.Add(new PlantedIsland.Round { at = fall.Out(new Vector2(0f, 8f)), reach = 25f });
+            for (int k = 1; k < fall.way.Count; k++) plan.planted.Add(fall.way[k - 1], fall.way[k], GreatFall.WayHalf + 0.5f);
+        }
         foreach (var still in rivered.land.stills) plan.planted.rounds.Add(new PlantedIsland.Round { at = still.at, reach = Mathf.Max(still.half.x, still.half.y) + ClearOf });
     }
 
@@ -192,7 +209,7 @@ public static class IslandRivers
         return null;
     }
 
-    static bool Lived(IslandSites sites, IMadeGround ground, GorgePlan line)
+    public static bool Lived(IslandSites sites, IMadeGround ground, GorgePlan line)
     {
         foreach (var p in line.river)
         {

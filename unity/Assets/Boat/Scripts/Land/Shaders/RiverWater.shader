@@ -19,7 +19,13 @@ Shader "Boat/River Water"
             #pragma multi_compile_fragment _ LOW_HAZE
             #define AIR_LOOKS
             #define _MAIN_LIGHT_SHADOWS_CASCADE 1
-            #pragma multi_compile_local _ _RIVER_FALL _RIVER_TORN _RIVER_POOL
+            #pragma multi_compile_local _ _RIVER_FALL _RIVER_TORN _RIVER_GREAT _RIVER_POOL _RIVER_BROWN
+            #ifdef _RIVER_GREAT
+            #define _RIVER_TORN
+            #endif
+            #ifdef _RIVER_BROWN
+            #define _RIVER_POOL
+            #endif
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #define PEAK_CLOUD
@@ -98,6 +104,9 @@ Shader "Boat/River Water"
                 return smoothstep(0.0, 0.7, t) * smoothstep(1.0, 0.72, t);
             }
 
+            #ifdef _RIVER_GREAT
+            #include "TornGreat.hlsl"
+            #endif
             #if defined(_RIVER_TORN) || defined(_RIVER_POOL)
             #include "TornFall.hlsl"
             #endif
@@ -215,8 +224,15 @@ Shader "Boat/River Water"
 
                 float down = max(-view.y, 0.18), through = max(deep, 0.0) * (1.0 + 0.55 * (1.0 / down - 1.0));
                 half3 pool = lerp(half3(0.034, 0.05, 0.024), half3(0.012, 0.03, 0.022), saturate(deep * 0.75)), blue = lerp(half3(0.09, 0.21, 0.2), half3(0.008, 0.075, 0.12), saturate(deep * 0.3));
+                #ifdef _RIVER_BROWN
+                pool = lerp(half3(0.105, 0.05, 0.014), half3(0.02, 0.01, 0.005), saturate(deep * 0.8));
+                blue = lerp(half3(0.16, 0.09, 0.035), half3(0.03, 0.022, 0.014), saturate(deep * 0.5));
+                #endif
                 half3 body = lerp(pool, blue, saturate(sandy * 1.2)) * day;
                 float above = smoothstep(10.0, 55.0, far), hides = 1.0 - exp(-through * lerp(1.05, 0.55, sandy) * (1.0 + 1.6 * above));
+                #ifdef _RIVER_BROWN
+                hides = 1.0 - (1.0 - hides) * exp(-through * 0.8);
+                #endif
                 hides = max(hides, 0.42 * above * smoothstep(0.0, 0.12, deep));
                 float bent = (h - 0.5) * 1.5 * middling * (1.0 - 0.6 * slack);
                 float wet = (0.5 + 0.55 * bent) * smoothstep(0.0, 0.05, deep) * (1.0 - 0.6 * sandy);

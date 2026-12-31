@@ -49,7 +49,7 @@ public static class TornFall
         foreach (var fall in land.EveryFall)
         {
             var off = p - fall.at;
-            float ahead = Vector2.Dot(off, fall.way), aside = Mathf.Abs(off.x * fall.way.y - off.y * fall.way.x);
+            float across = off.y * fall.way.x - off.x * fall.way.y, ahead = Vector2.Dot(off, fall.way) - fall.Bow(across), aside = Mathf.Abs(across);
             if (ahead < -1f || ahead > 2.5f || aside > fall.half * 1.8f + 0.5f) continue;
             if (most - least > 0.35f || least > fall.top - 0.4f * fall.High && (ahead > -0.35f || deepest > 0.4f * fall.High)) return true;
         }
@@ -92,7 +92,7 @@ public static class TornFall
         seed += fall.lip * 17;
         var off = p - fall.at;
         float x = off.y * fall.way.x - off.x * fall.way.y, struck = 0f;
-        return new Vector4(Vector2.Dot(off, fall.way) + 0.2f - Thrown(fall, LedgesOf(fall, seed), seed, x, 1f, Mathf.Sqrt(2f * fall.High / Gravity), 0.5f, ref struck), x + From(fall, seed), fall.half * 0.93f - Mathf.Abs(x), fall.High + PeatStep * Mathf.Round(peat * 10f));
+        return new Vector4(Vector2.Dot(off, fall.way) + 0.2f - fall.Bow(x) - Thrown(fall, LedgesOf(fall, seed), seed, x, 1f, Mathf.Sqrt(2f * fall.High / Gravity), 0.5f, ref struck), x + From(fall, seed), fall.half * 0.93f - Mathf.Abs(x), fall.High + PeatStep * Mathf.Round(peat * 10f));
     }
 
     public static Vector4 PoolAt(RiverLand land, Vector2 p)
@@ -173,7 +173,7 @@ public static class TornFall
                 float thrown = Thrown(fall, ledges, seed, x, t, seconds, hangs, ref struck);
                 float back = r < 0 ? Upstream * -r / Before : 0f, thin = Mathf.Clamp01(1f - (body - Mathf.Abs(u) * (body + beyond * 0.15f)) / 0.5f), shallow = 0.07f * thin * thin * (1f - t);
                 float crest = great <= 0f ? 0f : great * Mathf.Exp(-5f * t) * Mathf.Clamp01(1f + (r - 1) / 3f) * Mathf.Clamp01(0.7f * edge) * (0.1f + 0.45f * Mathf.Min((curtains.Hangs(x - 0.45f, t) + curtains.Hangs(x, t) + curtains.Hangs(x + 0.45f, t)) / 3f, 0.9f) * (0.55f + 0.5f * RiverNoise.Along(seed + 56, x * 1.1f) + 0.2f * RiverNoise.Along(seed + 57, x * 2.3f)));
-                var p = fall.at - fall.way * (0.2f + back) + side * x + fall.way * (thrown + 1.3f * crest);
+                var p = fall.at - fall.way * (0.2f + back - fall.Bow(x)) + side * (x + Splays(fall, x) * thrown) + fall.way * (thrown + 1.3f * crest);
                 piece.at.Add(new Vector3(p.x, fall.top + 0.035f + 0.9f * crest - shallow - (fall.High + 0.08f) * t * t, p.y));
                 piece.run.Add(new Vector4(hangs, time - back / Speed, thicker, Water + peat));
                 piece.more.Add(new Vector4(x + From(fall, seed), down, edge, great));
@@ -190,6 +190,8 @@ public static class TornFall
         return piece;
     }
 
+    static float Splays(RiverFall fall, float x) => fall.bent ? 0.5f * (fall.Bow(x - 0.6f) - fall.Bow(x + 0.6f)) : 0f;
+
     public static float SplashesTo(RiverFall fall) => Mathf.Min(0.35f + (0.13f + 0.09f * Great(fall)) * fall.High, Mathf.Lerp(2f, 3.4f, Great(fall)));
 
     static void Splashes(RiverWater.Piece piece, RiverFall fall, int seed, Vector2 side, float seconds, float power, float great, float peat, float body, int across, Ledge[] ledges, Curtains curtains)
@@ -200,7 +202,8 @@ public static class TornFall
             for (int up = 0; up < 2; up++)
             {
                 float x = (a / (float)across * 2f - 1f) * (body + 0.15f);
-                var p = fall.at + side * x + fall.way * (Thrown(fall, ledges, seed, x, 1f, seconds, 0.5f, ref struck) - 0.12f + 0.3f * high * up);
+                float thrown = Thrown(fall, ledges, seed, x, 1f, seconds, 0.5f, ref struck);
+                var p = fall.at + side * (x + Splays(fall, x) * thrown) + fall.way * (thrown + fall.Bow(x) - 0.12f + 0.3f * high * up);
                 piece.at.Add(new Vector3(p.x, fall.foot - 0.03f + high * up, p.y));
                 piece.run.Add(new Vector4(curtains.Hangs(x, 1f), seconds, high * up, Splash + peat));
                 piece.more.Add(new Vector4(x + From(fall, seed), fall.High, body - Mathf.Abs(x), high));
@@ -220,7 +223,7 @@ public static class TornFall
                 float other = (RiverNoise.Hash(seed, 8 * n + k, 93) * 1.8f - 0.9f) * fall.half;
                 if (curtains.Hangs(other, 1f) > curtains.Hangs(across, 1f)) across = other;
             }
-            var p = fall.at + side * across + fall.way * (Speed * seconds + 0.15f + 0.5f * RiverNoise.Hash(seed, n, 96));
+            var p = fall.at + side * across + fall.way * (fall.Bow(across) + Speed * seconds + 0.15f + 0.5f * RiverNoise.Hash(seed, n, 96));
             int from = piece.at.Count;
             for (int c = 0; c < 4; c++)
             {

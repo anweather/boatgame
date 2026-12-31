@@ -69,7 +69,9 @@ public static class RiverPieces
             int cut = level == 0 ? wide > 0.75f ? 2 : 1 : level == 1 && wide > 1f ? 1 : 0;
             RiverStoneShape.Into(piece, s, cut, of.rock);
         }
-        foreach (var wall in lot.walls) RiverWallShape.Into(piece, wall, of.rock, level);
+        foreach (var wall in lot.walls)
+            if (wall.great != null) GreatFallShape.Into(piece, wall.great, of.land, level);
+            else RiverWallShape.Into(piece, wall, of.rock, level);
         foreach (var (face, first, last) in lot.faces) RiverBankShape.Into(piece, face, first, last, level, of.land.seed + RiverBanks.FaceSeed);
         foreach (var s in lot.turves)
             if (level < 2) RiverBankShape.Turf(piece, s, level == 0 ? 2 : 1);

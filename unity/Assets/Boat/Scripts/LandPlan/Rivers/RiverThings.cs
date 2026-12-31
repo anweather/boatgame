@@ -21,7 +21,7 @@ public struct RiverTrunk
 public sealed class RiverThings
 {
     public const float Square = 48f, Each = 0.8f, Least = 0.2f, NearTo = 46f, MiddleTo = 170f, FarTo = 700f, MiddleLeast = 0.36f, FarLeast = 0.95f, StepEvery = 86f, WoodEvery = 74f, TipLies = 0.2f, LipLeast = 0.3f, LipBefore = 3f, LipAfter = 1.2f;
-    public const float Stone = 0f, Wall = 0.25f, Column = 0.45f, Wood = 1f, Earth = 2f;
+    public const float Stone = 0f, Wall = 0.25f, Great = 0.3f, Column = 0.45f, Wood = 1f, Earth = 2f;
 
     public readonly List<RiverLies> stones = new();
     public readonly List<RiverTrunk> trunks = new();
@@ -48,6 +48,7 @@ public sealed class RiverThings
         Round();
         Broken();
         Stranded();
+        if (land.great != null) ByTheGreatFall(land.great);
         life = RiverLifeLaid.Of(land, this);
         tracks = RiverLifeLaid.Tracks(land, life);
     }
@@ -62,6 +63,12 @@ public sealed class RiverThings
         var wide = new Vector3(size * (1f + 0.35f * a), size * (stepping ? 0.75f : 0.55f + 0.25f * b), size * (0.8f + 0.25f * b));
         float y = stepping ? here.level + raised - wide.y * 0.42f : here.ground + wide.y * (0.5f - sunk);
         stones.Add(new RiverLies { at = new Vector3(p.x, y, p.y), size = wide, turn = U(salt, 4, 1), tip = stepping ? 0f : (U(salt, 5, 1) - 0.5f) * 0.5f, level = Mathf.Min(here.level > -100f ? here.level : land.LevelBeside(p), here.ground + 1.3f), salt = salt, stepping = stepping, broken = broken });
+    }
+
+    void ByTheGreatFall(GreatFall great)
+    {
+        stones.RemoveAll(s => great.UnderTheBed(new Vector2(s.at.x, s.at.z), out _, out _) || great.OffTheWay(new Vector2(s.at.x, s.at.z)) < s.size.x * 0.6f + GreatFall.WayHalf);
+        foreach (var (at, size, salt) in great.Blocks()) Put(at, size, salt, broken: true);
     }
 
     public bool OverAFall(Vector2 p, float size)
@@ -220,6 +227,7 @@ public sealed class RiverThings
     {
         for (int w = 0; w < land.walls.Count; w++)
         {
+            if (land.walls[w].great != null) continue;
             float gone = 0f;
             for (int k = 1; k < land.walls[w].line.Count; k++)
             {

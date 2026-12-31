@@ -50,6 +50,12 @@ half4 TornMist(Varyings i, half3 sky, half3 sunlight)
     [branch] if (round_ <= 0.0) return 0.0;
     float clump = SAMPLE_TEXTURE2D_LOD(_TornPicture, sampler_TornPicture, q * 0.13 + i.run.z * 5.3 + float2(0.0, -_RiverClock * 0.03), 4.0).r;
     float a = round_ * round_ * (0.35 + 0.9 * clump) * saturate(4.0 * age * (1.0 - age)) * lerp(0.24, 0.52, i.froth.x) * (1.0 + 0.1 * i.more.z);
+    #ifdef _RIVER_GREAT
+    float3 off = i.world - _WorldSpaceCameraPos;
+    half3 bow = GreatBow(off / max(length(off), 0.001), normalize(_SunDirection.xyz), sunlight) * (0.55 * saturate(round_ * 3.0) * saturate(4.0 * age * (1.0 - age)));
+    a = max(a, 0.5 * max(bow.r, max(bow.g, bow.b)));
+    sky += bow / max(a, 0.05);
+    #endif
     return half4((dot(sky, half3(0.35, 0.45, 0.2)) * lerp(half3(1.1, 1.08, 1.02), half3(1.12, 1.0, 0.76), i.run.w - 2.0) + sunlight * 0.16) * a, a);
 }
 
@@ -86,6 +92,10 @@ half4 TornSplash(Varyings i, half3 sky, half3 sunlight)
     float slow = SAMPLE_TEXTURE2D_LOD(_TornPicture, sampler_TornPicture, float2(x * 0.21, up * 0.17 - _RiverClock * 0.21), 4.0).r;
     float haze = saturate(under * 1.4) * thins * lerp(thins, 1.0, great) * saturate(up * 9.0) * saturate(lerp(slow * 2.2 - 0.45, slow * 1.5 + 0.5 * lumps - 0.3, great));
     covers = 1.0 - (1.0 - covers) * (1.0 - lerp(0.72, 0.9, great) * haze);
+    #ifdef _RIVER_GREAT
+    float3 seen = i.world - _WorldSpaceCameraPos;
+    covers *= smoothstep(0.12, 0.5, abs(dot(seen, normalize(float3(i.place.z, -0.3, i.place.w)))) / max(length(seen), 0.01));
+    #endif
     return half4((0.55 + 0.5 * lumps) * lerp(half3(0.96, 0.95, 0.92), half3(0.96, 0.9, 0.76), i.run.w - 4.0) * (sky * 0.85 + sunlight * 0.4) * covers, covers);
 }
 
@@ -161,7 +171,14 @@ half4 TornWater(Varyings i)
     half3 sky = i.sky.rgb;
     Light light = GetMainLight();
     [branch] if (i.run.w > 3.5) return TornSplash(i, sky, light.color * GetMainLight(TransformWorldToShadowCoord(i.world)).shadowAttenuation);
-    [branch] if (i.run.w > 1.5) return TornMist(i, sky, light.color);
+    [branch] if (i.run.w > 1.5) {
+        #ifdef _RIVER_GREAT
+        light = GetMainLight(TransformWorldToShadowCoord(i.world));
+        return TornMist(i, sky, light.color * light.shadowAttenuation);
+        #else
+        return TornMist(i, sky, light.color);
+        #endif
+    }
     float since = i.run.y, x = i.more.x, down = i.more.y, edge = i.more.z, great = i.more.w, peat = i.run.w, foot = i.froth.y, thicker = clamp(i.run.z, -2.5, 2.5);
     [branch] if (edge < -0.6) return 0.0;
     half4 slow = SAMPLE_TEXTURE2D_LOD(_TornPicture, sampler_TornPicture, float2(x * 0.19, (_RiverClock - since) * 0.74), 4.0);
@@ -238,7 +255,12 @@ half4 TornWater(Varyings i)
         float shine = pow(saturate(dot(mirrored, sun)), 16.0);
         c = lerp(white, glass + sunlight * shine * 0.9, clear_);
     }
+    #ifdef _RIVER_GREAT
+    c += tint * GreatLamp(i.world, view);
+    return GreatBehind(half4(c * a_, a_), i.positionCS, view, i.place.zw, leans + float2(stirs.x * 0.2, 0.0), lit, sunlight, sky, peat);
+    #else
     return half4(c * a_, a_);
+    #endif
 }
 
 #endif

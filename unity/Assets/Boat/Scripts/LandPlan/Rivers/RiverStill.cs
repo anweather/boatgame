@@ -46,6 +46,7 @@ public sealed class RiverWall
     public float sprayTo, sprayWide, gateHalf;
     public Vector2 gateWay;
     public int seed;
+    public GreatFall great;
     public bool crag, inTheCliffs, columned;
     public Vector3 stone = LayerPage.UnlikeFlows.colour;
 }
