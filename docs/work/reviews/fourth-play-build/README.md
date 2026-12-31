@@ -2,7 +2,7 @@
 
 Brief 613, 30 December 2026, branch `stack/play-full-speed-4`, on `stack/play-full-speed-3` as it was judged ready. **No Unity was here: nobody has seen this build, and no frame was timed.**
 
-**In short.** All eleven pieces the brief and its later notes name are in, each a merge of its own. Counted on the bench, home's village by day costs a quarter of the grass's sums and throws two fifths of its shade, with no person, flame or plant fewer. One command times each speed piece by itself from the one build.
+**In short.** All twelve pieces the brief and its later notes name are in, each a merge of its own. Counted on the bench, home's village by day costs a quarter of the grass's sums and throws two fifths of its shade, with no person, flame or plant fewer. One command times each speed piece by itself from the one build.
 The PC has to lay the scene and record its shaders from this branch before it builds.
 
 ## What is in
@@ -19,9 +19,10 @@ The PC has to lay the scene and record its shaders from this branch before it bu
 | The crew's own wall at home, both rounds | `feature/the-shelf-at-home-second` (608) | **`-our-shelf`**, new in start files 1 and 9 |
 | The fire's and the moon's shade, the castle's far wood | `perf/fire-and-far-wood` (614) | `-shade-all-day` and `-tree-cards-whole` turn it off |
 | Water that falls in lumps, threads and drops | `look/falling-water` (620) | **`-torn-falls`**, in all nine start files |
+| The great cities' ground: roads at one height where they meet, people by the stairs | `bugfix/city-ground` (606) | none |
 | The dry island's red stones, mended | from `look/cliff-feet-second` (612), nothing else of it | none |
 
-`-cliff-feet` is in no start file; its code stays, off. **One line of numbers for all: the save is 54, the network 26,** above every branch's own. The kept rock on the disk is version 5, so the first start makes it anew. Not in, because not judged by then: 606, 615, 619, 621, 623.
+`-cliff-feet` is in no start file; its code stays, off. **One line of numbers for all: the save is 54, the network 26,** above every branch's own. The kept rock on the disk is version 5, so the first start makes it anew. The made islands kept on the disk are laid anew once too, for the cities' ground changed. Not in, because not judged by then: 615, 619, 621, 623, 627, 628.
 
 ## Home's frame, counted again
 
@@ -66,7 +67,7 @@ Whether home reaches 120 is open: 602 could not explain its 16 to 17 ms by what 
 2. **Record the shaders' forms from this branch:** `node tools/measure/play/forms-tour.mjs`, about three hours, then commit the lists. An older recording lacks the new grass, the falls and the people's one mesh.
 3. `node tools/make/build.mjs --mountain`. Copy the build to `unity/Builds/play-full-speed-4`.
 4. Put everything in [`folder/`](folder/) beside `Boat.exe`: nine start files, `read me.txt`, `for two people.txt`.
-5. `node tools/make/three-cities.mjs files unity/Builds/play-full-speed-4`. Make them anew, do not copy the third build's.
+5. `node tools/make/three-cities.mjs files unity/Builds/play-full-speed-4`. **Make them anew from this branch, not an earlier copy:** the cities' ground is another since 606.
 
 **Time each speed piece by itself,** eleven runs of two to three minutes, all from the one build:
 
@@ -88,6 +89,7 @@ node tools/measure/land/speed-pieces.mjs out/pieces --build unity/Builds/play-fu
 | 2 | 4 | From the beach up the river to the fall; close, start again, look at the same rock | broken blocks and ledges, no columns; water in lumps and drops; the same both times | a hole, pink rock, another rock the second time |
 | 1½ | 1 | Put a thing on the wall by the way from the dock; watch who comes | it lies where you looked, turned as you stood | it falls through, or pops as they are drawn together |
 | 1 | 1 | Ask the weaver along; fall in and be hauled out | a hand takes a hand | arms that miss, somebody in the air |
+| ½ | 5 | Walk a road down to the water and off the pier | no step one cannot walk up, steps at the pier's end | a hump at a bridge, a bank with no wall, somebody on a stair in the air |
 | 1 | 9, two PCs | Both ring the bell, each with a raft of their own | each gets their own | a second raft, or the friend's |
 
 ## Proved
@@ -98,14 +100,15 @@ The full run is still going; its result comes here.
 
 1. **Nobody has seen it, and nothing was timed.** The grass's ground map, the shade by the hour, the shadow layers and the people's one mesh have never run in Unity, alone or together.
 2. **The stops of up to three seconds stay** until the PC has made its recording from this branch.
-3. **Rock still holds a player in some places.** Of the 25 places asked, the castle town's sea cliff is the worst: 14 spots, the largest 39 m². Home has 12, together 15 m², where there were about 50; 601 alone had 4. The rock of the two branches together opens some again, and a second look cost three times the wait. Counted before 604's rock came in.
+3. **Rock still holds a player in some places.** Of the 25 places asked, the castle town's sea cliff is the worst: 14 spots, the largest 39 m². Home has 12; 601 alone had 4. The rock of the two branches together opens some again, and a second look cost three times the wait. Counted before 604's rock came in.
 4. **Behind the Valley Island's falls river gravel stands upright,** where rock should be, seen through the gaps in the water. A grey patch of mist hangs before one stone. Both are in the picture below, both came with the branches.
 5. Two machines have not tried any of it: raft, bell, doors, eggs, dog, the wall, somebody helped out of the water.
 6. The bell moves a raft in one moment; a friend beside it sees it vanish.
 7. Where somebody who comes along steps ashore was tried on one even beach. On cliffs or among mangroves they may stand oddly or stay aboard.
 8. The storm's part of the wall needs `-storm-over-home`, which no start file has: nobody meets it in this build.
 9. The path's stones are more draws in the shade than before.
-10. What the third build's list had and this one does not mend: [its write-up](../play-build-three/README.md), "What is not right".
+10. In the great cities 229 steps over 25 cm are left on the roads of forty of them (1,079 before). The bird cliff cities still have drops of up to 9 m in their galleries, and in two places 606 made it worse: [its write-up](../city-ground/README.md).
+11. What the third build's list had and this one does not mend: [its write-up](../play-build-three/README.md), "What is not right".
 
 ![The Valley Island from this branch: two falls from 5 m, and the river](the-valley.jpg)
 
@@ -116,5 +119,5 @@ The full run is still going; its result comes here.
 - The PC: scene, recording, build, the ten minutes and the timing above.
 - The ground close by at home, the dearest thing there now, once the timing says the card is what is slow.
 - Rock behind the Valley Island's falls in place of the gravel.
-- 606 for the cities' ground, then 615, 619, 621 and 623 as they are judged.
+- 615, 619, 621, 623, 627 and 628 as they are judged.
 - The user and a friend play it: the six questions in `read me.txt`.
