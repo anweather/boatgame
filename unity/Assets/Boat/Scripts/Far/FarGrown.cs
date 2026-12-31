@@ -52,9 +52,9 @@ public static class FarGrown
             for (int i = 0; i < n - 1; i++)
             {
                 int a = j * n + i, b = a + 1, c = a + n, e = c + 1;
-                if (!Dry(a) && !Dry(b) && !Dry(c) && !Dry(e)) continue;
-                tris.Add(a); tris.Add(c); tris.Add(b);
-                tris.Add(b); tris.Add(c); tris.Add(e);
+                bool across = Dry(b) || Dry(c);
+                if (across || Dry(a)) { tris.Add(a); tris.Add(c); tris.Add(b); }
+                if (across || Dry(e)) { tris.Add(b); tris.Add(c); tris.Add(e); }
             }
         if (to.things != null) tris.AddRange(to.things);
         return new ForestFar.Shape { n = n, step = to.step, verts = to.verts, normals = to.normals, colors = to.colors, things = to.things, tris = tris.ToArray(), highest = Mathf.Max(to.highest, old.highest), smoke = to.smoke, birds = to.birds, lets = to.lets, was = was, wasNormals = wasNormals };

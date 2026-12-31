@@ -54,7 +54,10 @@ public static class IslandFar
         for (int k = 0; k < on.normals.Length; k++)
         {
             var n = on.normals[k];
-            float wall = 1f + WallsUpright * plan.RockShare(new Vector2(on.verts[k].x, on.verts[k].z));
+            var local = new Vector2(on.verts[k].x, on.verts[k].z);
+            var aside = plan.RockAside(local);
+            on.verts[k] += new Vector3(aside.x, 0f, aside.y);
+            float wall = 1f + WallsUpright * plan.RockShare(local);
             if (wall > 1f) on.normals[k] = new Vector3(n.x * wall, n.y, n.z * wall).normalized;
         }
         return on;

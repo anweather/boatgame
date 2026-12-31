@@ -1,4 +1,4 @@
-// An island's far shape against the island it stands for (643): no more trees than the raised island has where the count can be known, and those where the island's are; no crown far taller than its tree; the broken rock's own heights from the start; the great stones of a ridge there from afar.
+// An island's far shape against the island it stands for (643): no more trees than the raised island has where the count can be known, and those where the island's are; no crown far taller than its tree; the broken rock's own heights from the start; the great stones of a ridge there from afar; a tower as broad at its head from afar as it is (657).
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -106,5 +106,21 @@ public class FarWoodsMatchTests
         int same = near.Count(r => far.Any(s => new Vector2(s.heap.top.x - r.at.x, s.heap.top.z - r.at.z).magnitude < 1f));
         TestContext.Out?.WriteLine($"{far.Count} great stones from afar, {near.Count} on the island, {same} the same");
         Assert.That(same, Is.GreaterThan(0.75f * near.Count));
+    }
+
+    [TestCase(Jungle)]
+    [TestCase(Pines)]
+    public void ATowerKeepsItsBroadHeadFromAfar(int key)
+    {
+        var placed = source.PlacedIn(Seed).Find(p => p.key == key);
+        var whole = source.WholeOf(Seed, placed);
+        var raised = new RaisedIsland(whole, Seed);
+        CliffsHanded.LookedAtFromAfar(whole, Seed);
+        foreach (var step in RaisingStep.ByMake) step.Make(raised);
+        var (rocks, outline, wide, farWide) = FarRocksSaid.Told(raised, whole, Seed);
+        TestContext.Out?.WriteLine($"{key}: {rocks} lone rocks, their outline {outline:0.00} dots off at 2.2 km, {wide:0.0} m wide three quarters up and {farWide:0.0} m from afar");
+        Assert.That(rocks, Is.GreaterThan(5));
+        Assert.That(outline, Is.LessThan(1.15f));
+        Assert.That(farWide, Is.EqualTo(wide).Within(0.1f * wide));
     }
 }

@@ -98,6 +98,8 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
 
     public float RockShare(Vector2 local) => Plan.RockShare(this, local);
 
+    public Vector2 RockAside(Vector2 local) => Plan.RockAside(this, local);
+
     public Color RockFar(Vector2 local, Color ground) => Plan.RockFar(this, local, ground);
 
     public bool OwnGround => Plan.OwnGround(this);
@@ -203,6 +205,7 @@ public interface IIslandsSeen
     IslandSeen Moved(IslandSeen island, Vector2 by);
     Color MadeFar(IslandSeen island, Vector2 local, float mottle);
     float RockShare(IslandSeen island, Vector2 local) => 0f;
+    Vector2 RockAside(IslandSeen island, Vector2 local) => Vector2.zero;
     Color RockFar(IslandSeen island, Vector2 local, Color ground) => ground;
     bool OwnGround(IslandSeen island);
     Color[] GroundColours(IslandSeen island, int worldSeed, float[] heights, float[] rock, float[] cover, int n, float step);
