@@ -24,7 +24,7 @@ It is not the city's plan (`../../IslandMaker/City/`), its scene (`../Scene/`) o
   `StreetSteps` lays steps down a street where it is steeper than 1 in 4, and the same steps as plain solids (`Underfoot`), so the feet step on them; in a face of rock the small stairs are `HewnStairs`, cut out of the rock and trodden pale, and only the great ones wear the city's own steps. Both run in `CitySums`; they have tiles of 16 m of their own, whole to
   40 m, their courses only painted to 150 m, a plain ribbon past it (`CityHouses`).
 - **Where two paved ways meet** (`PavedStreets.Meets`): the lesser is brought to the greater's height along its line and at its mouth; `Meetings` lists what is still apart, for the tests. A weed stands on the paving as it is drawn (`Drawn`).
-- **Seven cities' houses (`-city-houses-whole`, off; #1785):** `KitCity.waiting` names the kinds a kit has but a city does not lay without its switch (`KitBuildings.FlagOf`:
+- **Seven cities' houses (`-city-houses-whole`, on for everybody in the sixth play build, `-not city-houses-whole` leaves it out; #1785):** `KitCity.waiting` names the kinds a kit has but a city does not lay without its switch (`KitBuildings.FlagOf`:
   chalk has its own). With it `CityBlocks` lays them by three rules bone and chalk do not have: `KitDoorstep` (the floor clear of the ground, a house under its own raised
   street lifted to it on a causeway, steps down from a door), `CityAfloat` (hulls at their waterline, jetties at their bank, the hulks' walkways) and what stands in an open
   building drawn (`SeenInto`). A kit with `braced` has its loose parts held (`../../IslandMaker/City/KitBraces`). Count what stands wrong:

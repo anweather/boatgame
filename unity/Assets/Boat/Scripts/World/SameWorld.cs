@@ -128,7 +128,7 @@ public static class SameWorld
 
     public static readonly string[] MyOwn =
     {
-        "hand-shown", "helm-shown", "oars-where-to", "sail-tucked", "one-body", "cap-town-start", "door-start", "sail-in", "sail-in-at-once", "sail-in-ship", "new-game", "in-the-air", "started-new", "save-folder", "detail", "screen-fullscreen", "screen-width", "settings-window",
+        "hand-shown", "helm-shown", "oars-where-to", "sail-tucked", "one-body", "cap-town-start", "door-start", "sail-in", "sail-in-at-once", "sail-in-ship", "sail-in-bay", "new-game", "in-the-air", "started-new", "save-folder", "detail", "screen-fullscreen", "screen-width", "settings-window",
         "gc-slice", "pso-started-again", "no-depth-first", "no-island-cache", "keep-first-islands", "paint-files", "notice-picture", "picture-grows", "update-line", "keeps-itself", "city-heap", "city-weigh", "warm-ahead", "take-texts", "nobody-set-back", "the-deep-start", "city-above-the-clouds", "city-in-the-cave", "city-under-the-sea", "town-stand", "spire-start", "stem-start", "castle-start", "castle-town-start", "valley-start", "great-fall-start", "pool-start",
     };
 
