@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The animals of one place where people live (#99): each with its day (BeastDay), whose it is, and what has called it from its day a while (an errand: a fish laid down, a hand that let it go); how the few steps it takes out of a body's way are learnt, four times a second of the world's clock from where everybody is, so two machines hold the same animals; and all of them written as one mesh.
+// The animals of one place where people live (#99): each with its day (BeastDay), whose it is, and what has called it from its day a while (an errand: a fish laid down, a hand that let it go); how the few steps it takes out of a body's way are learnt, four times a second of the world's clock from where everybody is, so two machines hold the same animals; and all of them written as one mesh. A herd whose step only its drawing reads Hears where everybody is on the picture's own thread and takes the step (StepAsHeard) on the worker that draws it: the castle town's herd was 7 ms of a picture four times a second (710).
 public sealed class Beast
 {
     public AshoreKind kind;
@@ -53,6 +53,22 @@ public class Beasts
         stepped = tick;
         for (int k = 0; k < times; k++) Once(t - (times - 1 - k) / (float)PerSecond, others, first);
     }
+
+    readonly List<BeastCrew> heardCrew = new();
+    readonly List<Vector3> heardOthers = new();
+    double heardAt;
+    float heardT;
+
+    public void Hears(double clock, float t, IReadOnlyList<BeastCrew> with, IReadOnlyList<Vector3> others)
+    {
+        (heardAt, heardT) = (clock, t);
+        heardCrew.Clear();
+        heardCrew.AddRange(with);
+        heardOthers.Clear();
+        heardOthers.AddRange(others);
+    }
+
+    public void StepAsHeard() => Step(heardAt, heardT, heardCrew, heardOthers);
 
     protected virtual void Once(float t, IReadOnlyList<Vector3> others, bool first)
     {

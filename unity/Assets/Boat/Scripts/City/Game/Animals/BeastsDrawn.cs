@@ -162,9 +162,10 @@ public sealed partial class BeastsDrawn
             Sails(world);
             Visits();
         }
-        herd.Step(world, t, crew, others);
-        if (home != null)
+        if (home == null) herd.Hears(world, t, crew, others);
+        else
         {
+            herd.Step(world, t, crew, others);
             evening?.Step(world, t, crew);
             Fish(t);
             Voices(t, eye);
@@ -181,6 +182,7 @@ public sealed partial class BeastsDrawn
         drawing = LowWork.Run(() =>
         {
             to.Clear();
+            if (home == null) herd.StepAsHeard();
             seen = herd.Draw(to, origin, eye, looks, cos, t);
             touches = home != null && home.Within(eye, looks, reach, t, out touched);
         });
