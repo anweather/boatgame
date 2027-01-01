@@ -524,7 +524,7 @@ export class Drawn {
         this.drop(c.made[0]);
         c.made[0] = undefined;
       }
-      if (this.waitsFor(c)) waits.push([c.near ? far + 40 : far, c, Slight]);
+      if (this.waitsFor(c)) waits.push([far - Treads / 2, c, Slight]);
       else if (!c.close && c.made?.[Slight]) {
         this.drop(c.made[Slight]);
         c.made[Slight] = undefined;

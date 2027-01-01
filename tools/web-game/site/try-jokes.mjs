@@ -102,7 +102,11 @@ async function stones() {
   await atTheVillage(p);
   for (const [i, [x, z, tx, tz]] of [[1317.5, 874.5, 1314.6, 869.5], [1322.5, 872, 1317.5, 870.8], [1323.5, 866, 1320.5, 863.3]].entries()) {
     await standsBy(p, x, z, tx, tz, -0.2);
-    const rows = [];
+    const rows = [], came = Date.now();
+    holds(`place ${i + 1}: what lies near by has come`, await until(p, () => {
+      const { drawn: d } = window.walk, { eye } = d.basis;
+      return d.pickedAt && Math.hypot(...d.pickedAt.map((v, k) => v - eye[k])) < 1.5 && d.town.cells.every((c) => c.hour || c.moves || !c.close || c.made?.[3]);
+    }), `${Math.round((Date.now() - came) / 1000)} s`);
     for (const load of [4, 1, 2, 0, 3]) {
       await p.evaluate((load) => window.walk.drawn.measure.holds({ side: 1.5, load, slower: 0 }), load);
       const at = await p.evaluate(async () => {
@@ -123,7 +127,7 @@ async function stones() {
       rows.push(at);
       if (i < 2 && [4, 1].includes(load)) await p.evaluate(() => (window.share_ = 1)), await passes(p, 0.4), await picture(p, `${i + 1}-${load}-of-4`), await p.evaluate(() => (window.share_ = 0.4));
     }
-    holds(`place ${i + 1}: no small thing near by goes, slower or quicker`, rows.every((r, n) => r.near > 0 && (n === 0 || !r.gone)), JSON.stringify(rows));
+    holds(`place ${i + 1}: no small thing near by goes, slower or quicker`, rows.every((r) => r.near > 0 && !r.gone), JSON.stringify(rows));
     holds(`place ${i + 1}: the shadow is that of what is drawn`, rows.every((r) => r.shadow <= 2));
   }
 }
