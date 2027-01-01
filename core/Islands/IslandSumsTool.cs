@@ -147,7 +147,7 @@ public static class IslandSumsTool
     {
         var inv = CultureInfo.InvariantCulture;
         int rounds = args.Length > 2 && int.TryParse(args[2], out int asked) ? asked : 7;
-        IslandWorld.Use(new IslandWorld());
+        IslandWorld.Use(new IslandWorld { Assets = Path.Combine(Walls(), "..") });
         if (!CommandLine.Given.Contains(AllNew.Flag)) IslandPlantsSwitch.On = true;
         CliffsAnswered.Fill();
         BrokenCliffsStep.Folder = Walls();

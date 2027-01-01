@@ -23,6 +23,7 @@ const studies = [
   ['black-river', 'tools/black-river-page/make.mjs', 'the black river on the raft, on a page', Made],
   ['castle-pictures', 'tools/castle-bench/bench.mjs', 'the island with the Japanese castle from its places at any hour, by its own shaders and the game\'s leaf shader', 'its people, its real waters, the game\'s grass and loose rock beside the ways'],
   ['castle-isle', 'tools/castle-page/make.mjs', 'the island with the Japanese castle to walk on, on a page', Made],
+  ['dam', 'tools/dam-page/make.mjs', 'the island with the old stone dam and the lake behind it, on a page', Made],
   ['ledges', 'tools/ledges-page/make.mjs', 'the pass through broken ledges, with its kit of steps, on a page', Made],
   ['plank-walk', 'tools/plank-walk-page/make.mjs', 'the plank walk along a sea cliff, on a page', Made],
   ['river', 'tools/river-page/make.mjs', 'the valley isle\'s river to follow from the sea to its spring, on a page', Made],

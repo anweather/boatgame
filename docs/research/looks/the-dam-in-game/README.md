@@ -28,7 +28,7 @@ Left the page of 701, right the game's shaders. The rock, the lake and the jets 
 - **One lake for the crew.** The host steps it on the world's clock and tells the others: five times a second while somebody turns, else every two to five seconds. So whoever joins later has it within five seconds. The save keeps level, gate, flood and barge (save version 56).
 - **The wheel:** look at its rim and hold it. The side one holds comes down: right lifts the gate, left lets it down. One takes 60 s, two together 30 s, two against each other nothing.
 - **Swimming:** the player's feet ask for this water as they do for a river's. The flood carries a swimmer to the beach.
-- **Debug menu:** "Sail to the dam and its lake". A start file: `docs/work/reviews/dam-in-game/folder/12 The dam and its lake.cmd`.
+- **Debug menu:** "Sail to the dam and its lake". A start file, "12 The dam and its lake" in `docs/work/reviews/dam-in-game/folder/`.
 
 | After the gate is wholly open | |
 |---|---|

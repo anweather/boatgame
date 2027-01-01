@@ -107,9 +107,9 @@ WHAT IS NEW SINCE THE SIXTH PLAY BUILD
     or logs in the woods, slabs where there is rock. At home, on the other
     islands, and on the way out of the great fall's gorge, which is easy now
     where you had to help each other up before.
-  - Two islands in most worlds have a narrow way up between broken, mossy
-    ledges, to a seat high over the sea. No path leads to it. They lie 43 km
-    from home and farther; whoever finds one, tell us how.
+  - Two islands in each world have a narrow way up between broken, mossy
+    ledges, to a seat high over the sea. No path leads to it, and they lie 30 km
+    from home and farther. Whoever finds one, tell us how.
   - A closed crater has a ledge of fallen slabs from its lake over the rim, and
     three more places by rivers, where you could not get out, are open now.
   - Fine rock near you comes before the rock on the far side of the island.

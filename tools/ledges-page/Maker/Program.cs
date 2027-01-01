@@ -21,9 +21,9 @@ public static class LedgesMade
         for (int n = 0; n < kept.bare.Length; n++) kept.bare[n] = pass.Bare(LedgesPass.GridLow + new Vector2(n % LedgesPass.GridWide, n / LedgesPass.GridWide) * LedgesPass.GridStep);
         kept.levels = Finenesses.Select(l =>
         {
-            var skin = LedgesSkin.Of(pass.rock, new Vector3(-29f, -1.6f, -6f), new Vector3(36f, 16f, 45f), l.cell, pass.Bare, _ => true).Lit();
+            var skin = LedgesSkin.Of(pass.rock, new Vector3(-29f, -1.6f, -6f), new Vector3(36f, 16f, 45f), l.cell, pass.Bare, _ => true).Lighted();
             if (l.small > 0f)
-                foreach (var at in new[] { pass.Seat, pass.Left }) skin.Takes(LedgesSkin.Of(pass.small, at - new Vector3(1.3f, 0.75f, 1.3f), at + new Vector3(1.3f, 0.85f, 1.3f), l.small, pass.Bare, _ => true).Lit());
+                foreach (var at in new[] { pass.Seat, pass.Left }) skin.Takes(LedgesSkin.Of(pass.small, at - new Vector3(1.3f, 0.75f, 1.3f), at + new Vector3(1.3f, 0.85f, 1.3f), l.small, pass.Bare, _ => true).Lighted());
             Console.WriteLine($"{l.cell} m: {skin.tris.Count / 3} triangles");
             return LedgesKept.Quartered(skin, new Vector2(4f, 17f));
         }).ToArray();

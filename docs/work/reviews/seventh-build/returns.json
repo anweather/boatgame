@@ -1,5 +1,5 @@
 {
- "brief": 709,
+ "brief": 718,
  "branch": "stack/play-full-speed-7",
  "ready": true,
  "page": null,
@@ -9,17 +9,17 @@
   "docs/work/reviews/seventh-build/the-chalk-city.jpg"
  ],
  "wrong": [
-  "Never seen in Unity, no frame timed: likeliest to cost are the cliff city's shadows at the quay (59% more triangles) and the heaps in the valley",
-  "Not taken: the steps of what lies there (704) and the island with the dam (702); both have a yes",
+  "Never seen in Unity, no frame timed: first the dam, the steps, the pass and the plank walk; likeliest to cost are the cliff city's shadows at the quay (59% more triangles), the heaps in the valley and the pass",
+  "Great cities can still hold a player, the worst a pit of 363 m2 in world 4's cone city: 719 on the PC is mending them, take it in before this goes to players",
+  "The dam: its small boat cannot be rowed, turf pokes through the road at the landing",
+  "The pass's rock is coarse close by, no path leads to it and no row of the Debug page",
   "The log still fills with one warning, some 270 MB an hour",
   "A swimmer can be lifted through a thin wall: the honey seller's house in world 5's stilt city",
-  "The stop of 2.8 s at the cliff city, the brown strip at the great fall and the slow first ten seconds at home are as they were",
-  "The ground and the cliffs have more forms of their shaders to record",
-  "21 m of the cliff city's shore has no way out of the water near by"
+  "The ground and the cliffs have more forms of their shaders to record, and two new shaders"
  ],
  "next": [
-  "A worker joins 704, then 702",
-  "The PC: record the forms, build, then the table in README.md from the top",
+  "The PC: 719 into this branch when it is ready, then record the forms, build, and the table in README.md from the top",
+  "The 549 islands nobody has asked",
   "Make the sixty prints again where this meets the Mac's round 36",
   "The haul out of the water asks whether a wall stands between, tried in Unity"
  ],

@@ -1,4 +1,4 @@
-// The pass through broken ledges walked by the player's own body (704): on the first island of a world that has it, as the game raises it, with all that is solid there and nothing to stand on but a strip along the way, from the hillside below its mouth up every step to the high place with the seat, and back down.
+// The pass through broken ledges walked by the player's own body (704): on both islands of a world that have it, as the game raises it, with all that is solid there and nothing to stand on but a strip along the way, from the hillside below its mouth up every step to the high place with the seat, and back down.
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -19,6 +19,7 @@ public class LedgesWalkTests
     public void NobodyIsHeldAmongTheLedges()
     {
         var now = IslandWorld.Current;
+        bool was = now.LedgesPasses;
         (now.LedgesPasses, now.Assets) = (true, Assets());
         try
         {
@@ -37,20 +38,23 @@ public class LedgesWalkTests
         }
         finally
         {
-            now.LedgesPasses = false;
+            now.LedgesPasses = was;
         }
     }
 
-    [TestCase(1)]
-    [TestCase(2)]
-    public void ABodyGoesUpToTheSeatAndBack(int world)
+    [TestCase(1, 0)]
+    [TestCase(1, 1)]
+    [TestCase(2, 0)]
+    [TestCase(2, 1)]
+    public void ABodyGoesUpToTheSeatAndBack(int world, int which)
     {
         var now = IslandWorld.Current;
+        bool was = now.LedgesPasses;
         (now.LedgesPasses, now.Assets) = (true, Assets());
         try
         {
             var source = MadeIslands.Use(now);
-            int key = LedgesSites.In(source, world).Keys.First();
+            int key = LedgesSites.In(source, world).Keys.ElementAt(which);
             var raised = HeldIsland.Raised(HeldAsked.Plan(world, key.ToString()), world);
             var land = LedgesGround.In(raised.plan.made);
             Assert.That(land, Is.Not.Null);
@@ -72,7 +76,7 @@ public class LedgesWalkTests
         }
         finally
         {
-            now.LedgesPasses = false;
+            now.LedgesPasses = was;
         }
     }
 }
