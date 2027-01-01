@@ -1,5 +1,5 @@
 {
- "at": "2027-01-01T11:34:21-07:00",
+ "at": "2027-01-01T12:32:06-07:00",
  "days": [
   {
    "d": "2026-12-19",
@@ -80,6 +80,12 @@
  "ask": null,
  "log": [
   {
+   "title": "Build 7 memory mended",
+   "line": "15 GB is now 6",
+   "at": "2027-01-01T12:32:06-07:00",
+   "url": "https://github.com/anweather/boatgame/commit/6c12b41d6"
+  },
+  {
    "title": "Better jokes for Rar",
    "line": "A worker starts",
    "at": "2027-01-01T11:34:21-07:00",
@@ -144,12 +150,6 @@
    "line": "Live now",
    "at": "2026-12-31T21:05:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/feature/web-game-one-menu/docs/work/reviews/web-game/one-menu"
-  },
-  {
-   "title": "Islands made faster",
-   "line": "In build seven",
-   "at": "2026-12-31T20:50:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-7/docs/research/speed/islands-made-faster"
   }
  ]
 }
