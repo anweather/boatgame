@@ -1,5 +1,5 @@
 {
- "at": "2027-01-01T03:56:54-07:00",
+ "at": "2027-01-01T05:04:41-07:00",
  "days": [
   {
    "d": "2026-12-19",
@@ -76,7 +76,7 @@
   "open": 59,
   "all": 294
  },
- "workers": 5,
+ "workers": 4,
  "ask": {
   "title": "Approve web update",
   "line": "Six on a raft",
