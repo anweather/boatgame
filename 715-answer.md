@@ -4,3 +4,5 @@
 - 714 and 713 change the same lines in six files. 714's sentences become 713's kind: "The raft is full (6 people)." or the like.
 - 714's hang in the room's night test: cause not found. Run that test twenty times on two cores; if it hangs, mend it.
 - 714 found that four of six stand idle. Do not build a job for them here.
+
+31 December, 18:40. `origin/stack/web-game-sixth` (706) is READY since 18:06 and has 713 in it already. Take it if it joins without a fight; if you are nearly done, end without it and say so.
