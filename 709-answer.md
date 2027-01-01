@@ -18,3 +18,10 @@
 If you are nearly done without them, end with what you have and write "not taken: ..." in the last commit: nobody restarts you for these.
 
 31 December, 18:30. **Take `origin/stack/play-full-speed-6-unity` (583a81a0b) again**: the surf that is nowhere (52 to 152 frames in the giant's bay), stone streets in the start files, the birds. Its `docs/work/reviews/sixth-build/README.md` has the seventh's list. **With 707 in: the scripted walk stuck near the top of the cliff city's great stair, 3 of 3, in the sixth.** 707 builds that stair anew: ask whether a walker gets from its foot to its top and past it. As before: nearly done without it, then end and say "not taken".
+
+31 December, 18:40. Four more, all looked at full size, all a **yes**. In this order, each with the files it meets the seventh in:
+8. `origin/perf/birds-and-the-first-stop` (710, whole now): the castle's animals off the picture, the sky's first look. No file meets.
+9. `origin/look/heaps-on-seven` (712, whole now), on for everybody. Four files.
+10. `origin/feature/steps-in-game` (704), `-steps-of-what-lies` and `-ledges-pass`, both on in the start files. Twelve files.
+11. `origin/feature/the-dam-in-game` (702), `-dam-isle` on in the start files, with its own start file. Six files.
+**If these are too much for you, end with a seventh that passes its checks and name what is left: a new worker joins the rest.** A whole build sooner is worth more than all of it later.
