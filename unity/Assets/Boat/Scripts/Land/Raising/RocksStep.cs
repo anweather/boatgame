@@ -128,7 +128,7 @@ public sealed partial class RocksStep : RaisingStep
             g.farPart.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             island.far.Add(g.farPart);
         }
-        rocks.verts = rocks.normals = rocks.farVerts = rocks.farNormals = null;
+        rocks.verts = rocks.normals = rocks.farVerts = rocks.farNormals = rocks.worn = null;
         rocks.colors = rocks.farColors = null;
         rocks.looks = rocks.farLooks = rocks.lichens = rocks.farLichens = rocks.edges = null;
         (rocks.inner, rocks.turns) = (null, null);

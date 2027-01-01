@@ -16,13 +16,16 @@ public class RockEdgesTests
 
     static (Vector4[] off, Vector2[] turns) Told(List<Vector3> verts) => Told(verts, out _);
 
-    static (Vector4[] off, Vector2[] turns) Told(List<Vector3> verts, out float[] inner)
+    static (Vector4[] off, Vector2[] turns) Told(List<Vector3> verts, out float[] inner) => Told(verts, out inner, out _);
+
+    static (Vector4[] off, Vector2[] turns) Told(List<Vector3> verts, out float[] inner, out Vector3[] near)
     {
         var all = verts.ToArray();
         var told = new Vector4[all.Length];
         var turns = new Vector2[all.Length];
         inner = new float[all.Length];
-        RockEdges.OfOne(all, RockWeathering.FlatNormals(all), 0, all.Length, told, turns, inner);
+        near = new Vector3[all.Length];
+        RockEdges.OfOne(all, RockWeathering.FlatNormals(all), 0, all.Length, told, turns, inner, near);
         return (told, turns);
     }
 
@@ -100,7 +103,7 @@ public class RockEdgesTests
                 if (RockEdges.TurnIn(code, e) == 0) continue;
                 near++;
                 for (int c = 0; c < 3; c++)
-                    if (made.edges[t + c][e] < -0.13f) beyond++;
+                    if (made.edges[t + c][e] < -0.13f - (made.worn[t + c] - made.verts[t + c]).magnitude) beyond++;
             }
         }
         Assert.That(near, Is.GreaterThan(made.edges.Length / 6));
@@ -118,7 +121,7 @@ public class RockEdgesTests
             float wide = Mathf.Lerp(RockCrag.GreatFrom, 7f, Seeded.Unit(seed, 1));
             var v = new List<Vector3>();
             CragBlocks.Lay(new IslandRocks.Rock { kind = IslandRocks.Kind.Outcrop, at = new Vector3(0f, 19.9f, 0f), size = new Vector3(wide, wide * 0.9f, wide * 0.8f), turn = Quaternion.identity, own = Seeded.Unit(seed, 667), seed = seed }, new List<IslandRocks.Rock>(), new[] { new CragFeet(), new CragFeet() }, RockCrag.GreatBudget, Slope, v, new List<int>());
-            var (told, turns) = Told(v);
+            var (told, turns) = Told(v, out _, out var drawn);
             var n = RockWeathering.FlatNormals(v.ToArray());
             var edges = new Dictionary<(Vector3, Vector3), int>();
             for (int k = 0; k < v.Count; k++) edges[(v[k], v[k / 3 * 3 + (k + 1) % 3])] = k / 3;
@@ -134,7 +137,7 @@ public class RockEdgesTests
                         {
                             var share = new Vector3(8 - i - j, i, j) / 8f;
                             var p = v[u] * share.x + v[u + 1] * share.y + v[u + 2] * share.z;
-                            float on = Mathf.Clamp01(Vector3.Dot(p - a, b - a) / (b - a).sqrMagnitude), off = Vector3.Dot(inward, p - a);
+                            float on = Mathf.Clamp01(Vector3.Dot(p - a, b - a) / (b - a).sqrMagnitude), off = Vector3.Dot(inward, drawn[u] * share.x + drawn[u + 1] * share.y + drawn[u + 2] * share.z - a);
                             if ((p - a - (b - a) * on).magnitude > 0.12f) continue;
                             near++;
                             bool found = false;
@@ -191,5 +194,25 @@ public class RockEdgesTests
         }
         TestContext.Out?.WriteLine($"{part} of {seams} places on a seam part by more than 3 cm");
         Assert.That(part, Is.LessThan(seams / 100));
+    }
+
+    [Test]
+    public void APeakIsDrawnInButNeverFarAndNoFlatCornerMoves()
+    {
+        int moved = 0;
+        for (int seed = 0; seed < 40; seed++)
+        {
+            float wide = Mathf.Lerp(RockCrag.GreatFrom, 7f, Seeded.Unit(seed, 1));
+            var v = new List<Vector3>();
+            CragBlocks.Lay(new IslandRocks.Rock { kind = IslandRocks.Kind.Outcrop, at = new Vector3(0f, 19.9f, 0f), size = new Vector3(wide, wide * 0.9f, wide * 0.8f), turn = Quaternion.identity, own = Seeded.Unit(seed, 667), seed = seed }, new List<IslandRocks.Rock>(), new[] { new CragFeet(), new CragFeet() }, RockCrag.GreatBudget, Slope, v, new List<int>());
+            Told(v, out _, out var drawn);
+            for (int k = 0; k < v.Count; k++)
+            {
+                float by = (drawn[k] - v[k]).magnitude;
+                Assert.That(by, Is.LessThan(0.25f));
+                if (by > 0f) moved++;
+            }
+        }
+        Assert.That(moved, Is.GreaterThan(0));
     }
 }

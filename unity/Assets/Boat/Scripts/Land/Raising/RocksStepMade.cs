@@ -62,7 +62,7 @@ public sealed partial class RocksStep : RaisingStep
                 edges = one.levels.Count < OwnShapes ? CornerPiece.Taken(rocks.edges, level.corners) : null,
                 inner = one.levels.Count < OwnShapes ? CornerPiece.Taken(rocks.inner, level.corners) : null,
                 turns = one.levels.Count < OwnShapes ? CornerPiece.Taken(rocks.turns, level.corners) : null,
-                verts = CornerPiece.Taken(rocks.verts, level.corners),
+                verts = CornerPiece.Taken(one.levels.Count < OwnShapes ? rocks.worn : rocks.verts, level.corners),
                 normals = CornerPiece.Taken(rocks.normals, level.corners),
                 colors = CornerPiece.Taken(rocks.colors, level.corners),
                 looks = rocks.looks != null ? CornerPiece.Taken(rocks.looks, level.corners) : null,

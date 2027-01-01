@@ -558,6 +558,7 @@
     <GameModuleFile Include="$(Game)LandPlan/RockCrag.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockCubes.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockEdges.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/RockEdgesAgreed.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockEdgesOfOne.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockFade.cs"                                 Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/RockFalls.cs"                                Module="landplan" />

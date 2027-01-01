@@ -30,7 +30,7 @@ public static class IslandRocks
     public sealed class Made
     {
         public readonly List<Rock> rocks = new();
-        public Vector3[] verts, normals, farVerts, farNormals;
+        public Vector3[] verts, normals, farVerts, farNormals, worn;
         public Color[] colors, farColors;
         public Vector4[] looks, farLooks, lichens, farLichens, edges;
         public float[] lichen, bright, moss, inner;
@@ -102,7 +102,7 @@ public static class IslandRocks
         MeetsTheGround(made, weatherFrom.normalized, l => GroundAt(heights, n, step, plan.half, l));
         made.normals = RockWeathering.WornNormals(made, faces);
         made.colors = RockWeathering.Colours(plan, made, faces);
-        (made.edges, made.turns, made.inner) = RockEdges.Of(made, faces);
+        (made.edges, made.turns, made.inner, made.worn) = RockEdges.Of(made, faces);
         Far(made);
         return made;
     }

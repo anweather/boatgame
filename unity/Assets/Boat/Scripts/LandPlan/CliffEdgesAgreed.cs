@@ -3,6 +3,9 @@ using UnityEngine;
 
 public sealed partial class CliffEdges
 {
+    int[] narrowed;
+    int changes;
+
     float Gone(int t, Vector3 p, int beside, bool less)
     {
         float own = Over(t, p), most = own, more = 0f, chipped = own;
@@ -26,16 +29,34 @@ public sealed partial class CliffEdges
         edge.first *= Mathf.Lerp(Lessens, 1f, along);
         edge.last *= Mathf.Lerp(1f, Lessens, along);
         edges[e] = edge;
+        narrowed[e] = ++changes;
     }
 
     void Agreed()
     {
+        narrowed = new int[edges.Count];
+        var asked = new int[tris.Length];
+        System.Array.Fill(asked, -1);
         for (int round = 0; round < Rounds; round++)
         {
             bool all = true;
-            for (int k = 0; k < tris.Length; k++) all &= Side(k);
+            for (int k = 0; k < tris.Length; k++)
+            {
+                if (asked[k] >= 0 && !Lately(k / 3, asked[k]) && (beside[k] < k || !Lately(beside[k] / 3, asked[k]))) continue;
+                asked[k] = changes;
+                if (Side(k)) continue;
+                asked[k] = -1;
+                all = false;
+            }
             if (all) return;
         }
+    }
+
+    bool Lately(int t, int since)
+    {
+        for (int k = t * Planes; k < (t + 1) * Planes && told[k] >= 0; k++)
+            if (narrowed[told[k] >> 1] > since) return true;
+        return false;
     }
 
     bool Side(int k)

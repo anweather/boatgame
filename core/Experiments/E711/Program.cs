@@ -32,8 +32,9 @@ public static class Program
             var pieces = keys.Select(k => CliffPiece.Made(of, open, k).rock).ToArray();
             double piece = Least(() => { foreach (var k in keys) CliffPiece.Made(of, open, k); }), edges = Least(() => { foreach (var p in pieces) CliffEdges.Of(p.corners, p.tris, p.curtain); });
             var worn = pieces.Select(p => CliffEdges.Of(p.corners, p.tris, p.curtain).corners).ToArray();
+            ulong print = worn.SelectMany(w => w).Aggregate(14695981039346656037ul, (h, c) => (h ^ (ulong)(ushort)c.first.wide ^ (ulong)(ushort)c.second.off << 16 ^ (ulong)(ushort)c.third.wide << 32 ^ (ulong)(ushort)c.fourth.x << 48) * 1099511628211);
             int told = worn.Sum(w => w.Count(c => c.first.wide != 0)), full = worn.Sum(w => w.Count(c => c.fourth.wide != 0));
-            Console.WriteLine($"{which} {isle.Page.WithoutColumns.name}: pieces {piece / Some:0.0} ms each, edges {edges / Some:0.0} ms; triangles {pieces.Sum(p => p.tris.Length / 3)}, corners {pieces.Sum(p => p.corners.Length)} to {worn.Sum(w => w.Length)}, {pieces.Sum(p => p.corners.Length) * CliffPiece.CornerBytes / 1024} to {worn.Sum(w => w.Length) * CliffWornCorner.Bytes / 1024} KB; {told} triangles by an edge, {full} by four");
+            Console.WriteLine($"{which} {isle.Page.WithoutColumns.name} {print:x}: pieces {piece / Some:0.0} ms each, edges {edges / Some:0.0} ms; triangles {pieces.Sum(p => p.tris.Length / 3)}, corners {pieces.Sum(p => p.corners.Length)} to {worn.Sum(w => w.Length)}, {pieces.Sum(p => p.corners.Length) * CliffPiece.CornerBytes / 1024} to {worn.Sum(w => w.Length) * CliffWornCorner.Bytes / 1024} KB; {told} triangles by an edge, {full} by four");
         }
     }
 
@@ -44,26 +45,15 @@ public static class Program
         var made = IslandRocks.Build(plan, heights, n, step, null);
         var faces = Enumerable.Range(0, made.verts.Length).Select(k => Vector3.Cross(made.verts[k / 3 * 3 + 1] - made.verts[k / 3 * 3], made.verts[k / 3 * 3 + 2] - made.verts[k / 3 * 3]).normalized).ToArray();
         var clock = new double[2];
-        for (int k = 0; k < 2; k++) clock[k] = double.MaxValue;
-        for (int k = 0; k < Turns; k++)
-        {
-            clock[0] = Math.Min(clock[0], Whole(() => RockEdges.Of(made, faces)));
-            clock[1] = Math.Min(clock[1], Whole(() => IslandRocks.Build(plan, heights, n, step, null)));
-        }
+        clock[0] = Least(() => RockEdges.Of(made, faces));
+        clock[1] = Least(() => IslandRocks.Build(plan, heights, n, step, null));
         ulong print = 14695981039346656037;
         void Add(float v) => print = (print ^ (uint)BitConverter.SingleToInt32Bits(v)) * 1099511628211;
         for (int k = 0; k < made.edges.Length; k++)
             foreach (float v in new[] { made.edges[k].x, made.edges[k].y, made.edges[k].z, made.edges[k].w, made.turns[k].x, made.turns[k].y, made.inner[k] }) Add(v);
         Console.WriteLine($"print {print:x}");
         var hard = made.rocks.Where(r => !RockEdges.Lump(r)).ToArray();
-        Console.WriteLine($"home: edges {clock[0]:0} ms of {clock[1]:0} ms for all the rocks; {made.rocks.Count} rocks, {hard.Length} with edges, {hard.Sum(r => r.count / 3)} of {made.verts.Length / 3} triangles, the biggest {hard.Max(r => r.count / 3)}, squares summed {hard.Sum(r => (long)(r.count / 3) * (r.count / 3)) / 1000000} million");
-    }
-
-    static double Whole(Action does)
-    {
-        long began = Environment.TickCount64;
-        does();
-        return Environment.TickCount64 - began;
+        Console.WriteLine($"home: edges {clock[0]:0} ms of work, all cores, of {clock[1]:0} ms for all the rocks; {made.rocks.Count} rocks, {hard.Length} with edges, {hard.Sum(r => r.count / 3)} of {made.verts.Length / 3} triangles, the biggest {hard.Max(r => r.count / 3)}, squares summed {hard.Sum(r => (long)(r.count / 3) * (r.count / 3)) / 1000000} million");
     }
 
     const int Looked = 60, Apart = 9;
