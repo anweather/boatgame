@@ -240,6 +240,7 @@ Shader "Boat/Broken Cliff"
                 float edge : TEXCOORD10;
                 #endif
                 #ifdef ROCK_WORN
+                float3 fromEye : TEXCOORD18;
                 WORN_CARRIED(TEXCOORD11, TEXCOORD12, TEXCOORD13, TEXCOORD14, TEXCOORD15, TEXCOORD16, TEXCOORD17)
                 #endif
             };
@@ -255,7 +256,8 @@ Shader "Boat/Broken Cliff"
                 o.kind = input.look.rgb;
                 o.open = input.look.a;
                 #ifdef ROCK_WORN
-                WORN_CARRY(o, input)
+                o.fromEye = o.positionWS - _WorldSpaceCameraPos;
+                WORN_CARRY(o, input, o.fromEye)
                 #endif
                 #ifdef _CLIFF_FEET
                 o.share = input.way.w;
@@ -281,9 +283,8 @@ Shader "Boat/Broken Cliff"
                 float3 p = input.positionWS;
                 float3 n = normalize(input.normalWS);
                 #ifdef ROCK_WORN
-                float3 fromEye = p - _WorldSpaceCameraPos;
-                WornAt worn = WORN_CUT(input, fromEye, front);
-                float3 deeper = fromEye * (worn.into / length(fromEye));
+                WornAt worn = WORN_CUT(input, _RockEdged.xy, input.local, input.open, front);
+                float3 deeper = input.fromEye * (worn.into / length(input.fromEye));
                 bool turned = !front && worn.near > 0.5;
                 n = turned ? worn.n : normalize(n + worn.n);
                 front = front || turned;
@@ -298,13 +299,15 @@ Shader "Boat/Broken Cliff"
                 #endif
                 float footprint = max(length(ddx(input.local)), length(ddy(input.local)));
                 #ifdef ROCK_WORN
-                p += deeper;
                 input.local += deeper;
                 #endif
                 float lies = input.open * input.open;
                 float bed = input.kind.b;
                 float4 look = float4(input.kind.r, input.kind.g, bed > 0.375 && bed < 0.75 ? 1.0 : 0.0, bed > 0.75 ? 1.0 : bed > 0.125 && bed < 0.375 ? 0.5 : 0.0);
                 float3 at = float3(input.local.x, p.y - _SeaLevel, input.local.z);
+                #ifdef ROCK_WORN
+                at.y += deeper.y;
+                #endif
                 #ifdef DARK_PLACES
                 RockGrows = input.darkFrom.w < -0.5 ? 1.0 : smoothstep(0.12, 0.4, input.darkLight.a);
                 #endif
@@ -518,6 +521,7 @@ Shader "Boat/Broken Cliff"
             {
                 float4 positionOS : POSITION;
                 #ifdef ROCK_WORN
+                half4 look : COLOR;
                 WORN_CORNER
                 #endif
                 UNITY_VERTEX_INPUT_INSTANCE_ID
@@ -528,6 +532,7 @@ Shader "Boat/Broken Cliff"
                 float4 positionCS : SV_POSITION;
                 #ifdef ROCK_WORN
                 float3 local : TEXCOORD0;
+                half open : TEXCOORD9;
                 float3 fromEye : TEXCOORD1;
                 WORN_CARRIED(TEXCOORD2, TEXCOORD3, TEXCOORD4, TEXCOORD5, TEXCOORD6, TEXCOORD7, TEXCOORD8)
                 #endif
@@ -541,8 +546,9 @@ Shader "Boat/Broken Cliff"
                 o.positionCS = TransformWorldToHClip(WorldBent(positionWS));
                 #ifdef ROCK_WORN
                 o.local = input.positionOS.xyz;
+                o.open = input.look.a;
                 o.fromEye = positionWS - _WorldSpaceCameraPos;
-                WORN_CARRY(o, input)
+                WORN_CARRY(o, input, o.fromEye)
                 #endif
                 return o;
             }
@@ -551,7 +557,7 @@ Shader "Boat/Broken Cliff"
             {
                 StandInClip(input.positionCS.xy, _RockBand.xy);
                 #ifdef ROCK_WORN
-                WORN_CUT(input, input.fromEye, front);
+                WORN_CUT(input, _RockEdged.xy, input.local, input.open, front);
                 #endif
                 return 0;
             }
@@ -576,6 +582,7 @@ Shader "Boat/Broken Cliff"
                 float4 positionOS : POSITION;
                 float4 way : TEXCOORD0;
                 #ifdef ROCK_WORN
+                half4 look : COLOR;
                 WORN_CORNER
                 #endif
                 UNITY_VERTEX_INPUT_INSTANCE_ID
@@ -587,6 +594,7 @@ Shader "Boat/Broken Cliff"
                 float3 normalWS : TEXCOORD0;
                 #ifdef ROCK_WORN
                 float3 local : TEXCOORD1;
+                half open : TEXCOORD10;
                 float3 fromEye : TEXCOORD2;
                 WORN_CARRIED(TEXCOORD3, TEXCOORD4, TEXCOORD5, TEXCOORD6, TEXCOORD7, TEXCOORD8, TEXCOORD9)
                 #endif
@@ -601,8 +609,9 @@ Shader "Boat/Broken Cliff"
                 o.normalWS = TransformObjectToWorldNormal(WayOf(input.way));
                 #ifdef ROCK_WORN
                 o.local = input.positionOS.xyz;
+                o.open = input.look.a;
                 o.fromEye = positionWS - _WorldSpaceCameraPos;
-                WORN_CARRY(o, input)
+                WORN_CARRY(o, input, o.fromEye)
                 #endif
                 return o;
             }
@@ -612,7 +621,7 @@ Shader "Boat/Broken Cliff"
                 StandInClip(input.positionCS.xy, _RockBand.xy);
                 float3 n = normalize(input.normalWS);
                 #ifdef ROCK_WORN
-                WornAt worn = WORN_CUT(input, input.fromEye, front);
+                WornAt worn = WORN_CUT(input, _RockEdged.xy, input.local, input.open, front);
                 n = !front && worn.near > 0.5 ? worn.n : normalize(n + worn.n);
                 #endif
                 return half4(n, 0.0);

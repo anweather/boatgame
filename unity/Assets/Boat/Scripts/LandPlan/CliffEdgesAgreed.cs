@@ -69,7 +69,7 @@ public sealed partial class CliffEdges
         for (int s = 0; s <= Spots; s++)
         {
             var p = Vector3.Lerp(from, to, s / (float)Spots);
-            if (Gone(t, p, t, false) < InNook) continue;
+            if (Gone(t, p, t, false) < (beside[k] < 0 ? AtASide : InNook)) continue;
             Gone(t, p, t, true);
             all = false;
         }
