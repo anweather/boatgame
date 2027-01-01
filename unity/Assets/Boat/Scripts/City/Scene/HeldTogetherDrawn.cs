@@ -38,6 +38,7 @@ public sealed class HeldTogetherDrawn
             for (int i = 0; i < twice.Length; i++) twice[i] = i % room;
             mesh.SetIndexBufferParams(twice.Length, IndexFormat.UInt32);
             mesh.SetIndexBufferData(twice, 0, 0, twice.Length, Quick);
+            mesh.subMeshCount = 0;
             mesh.subMeshCount = 2;
         }
         int first = wider ? 0 : held.DirtyFrom, to = wider ? held.Count : held.DirtyTo;
