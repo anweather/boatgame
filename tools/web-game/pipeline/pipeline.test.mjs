@@ -97,7 +97,7 @@ test('a job that takes only some folders of the repository has every file its sc
 });
 
 test('a slow machine is asked for in words, and only what the command began is held up', () => {
-  assert.deepEqual(asked(['--pages', '6', '--', 'node', 'x.mjs', '--pages', '2']), { cores: '0,1', busy: 1, pages: '6', drawing: [600, 900], command: ['node', 'x.mjs', '--pages', '2'] });
+  assert.deepEqual(asked(['--pages', '6', '--', 'node', 'x.mjs', '--pages', '2']), { cores: '0,1', busy: 1, pages: '6', drawing: [450, 1350], command: ['node', 'x.mjs', '--pages', '2'] });
   assert.throws(() => asked(['--pages', '6']), /which command/);
   const all = [[9, 5], [5, 2], [2, 1], [3, 1], [4, 3]].map(([pid, parent]) => ({ pid, parent }));
   assert.deepEqual(under(all, 2).map((p) => p.pid), [9, 5, 2]);

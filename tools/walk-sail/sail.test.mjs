@@ -237,6 +237,21 @@ test('whoever is walked by a tap gets there on a slow phone too: the walk is ove
   assert.ok(walks(0.05) > 29, 'five pictures a second are a quarter of the way');
 });
 
+test('whoever holds the rope still has it after the page stood still while she sailed on', { skip: unmade }, async () => {
+  const nobody = { append: () => {}, appendChild: (e) => e, addEventListener: () => {}, getElementById: () => null, querySelector: () => null };
+  Object.assign(globalThis, { innerWidth: 390, innerHeight: 844, location: { hash: '', pathname: '/' }, document: { ...nobody, body: nobody, createElement: () => ({ ...nobody, style: {}, classList: {} }) }, matchMedia: () => ({ matches: false }) });
+  const { Voyage } = await import('./out/voyage.js'), lies = (z) => ({ at: [0, 0, z], in: ([x, y, w]) => [x, y, w - z], out: ([x, y, w]) => [x, y, w + z] }), has = (k, value) => ({ [k]: { value, writable: true } });
+  const swimmer = Object.create(Voyage.prototype, { ...has('on', 'sea'), ...has('raft', 1), ...has('touched', true), ...has('sea', [0.3, -4.6]), ...has('goes', [0, 2]), ...has('held', 0), ...has('clock', 9), ...has('towed', 0), ...has('key', 'the-cay'), ...has('others', new Map()), ...has('row', new Float32Array(40)), ...has('pose', lies(0)), ...has('isFull', true), ...has('crowded', () => {}), ...has('says', () => {}), ...has('rope', null), ...has('washes', () => assert.fail('washed up')), ...has('headOf', () => [500, 500]), ...has('here', { key: 'the-cay', town: { heightAt: () => -20, facts: { water: 0 } } }), ...has('frame', { here: (x, z) => [x, z], world: (x, z) => [x, z], wayOut: (x, z) => [x, z] }) });
+  swimmer.swims(0.05, 0, 0);
+  assert.ok(swimmer.rope, 'she has hold of it');
+  swimmer.pose = lies(12);
+  swimmer.swims(0.2, 0, 0);
+  assert.ok(Deck$.HoldsTheRope({ x: swimmer.sea[0], y: swimmer.sea[1] - 12 }), `${swimmer.sea[1] - 12} m along her`);
+  swimmer.pose = lies(12.1);
+  for (let i = 0; i < 60; i++) swimmer.swims(0.05, 1, 0);
+  assert.equal(swimmer.rope, null, 'and lets go of it by swimming away');
+});
+
 test('a page whose sea has run ahead of the one that sails her waits for it, in seconds', { skip }, async () => {
   const file = join(build, 'ahead-tested.js');
   rules(file);
