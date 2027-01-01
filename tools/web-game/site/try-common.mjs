@@ -271,15 +271,24 @@ async function talks() {
   holds('nobody is left without an answer', said.every((s) => s.length === 2 && s.every(Boolean)), JSON.stringify(said));
   holds('he goes along with nobody while three talk with him', (await Promise.all(all.map((p) => p.evaluate(() => window.walk.voyage.minds.hand.comes || !!window.walk.voyage.minds.hand.with)))).every((c) => !c), said[2][0]);
   await joe.evaluate(() => window.walk.voyage.minds.ends());
-  for (const p of all) await until(p, () => !window.walk.voyage.minds.lines.length && !window.walk.voyage.minds.asking);
+  for (const p of all) await until(p, () => window.walk.voyage.minds.clock > Math.max(window.walk.voyage.minds.ownTill ?? 0, window.walk.voyage.minds.readTill ?? 0) && !window.walk.voyage.minds.asking);
+  await Promise.all([joe, ann].map((p) => p.evaluate(() => {
+    window.overhead = [];
+    window.looking = setInterval(() => {
+      const text = window.walk.voyage.minds.lines[0]?.text;
+      if (text && window.overhead.at(-1) !== text) window.overhead.push(text);
+    }, 50);
+  })));
   await types(mia, 'Do you like fish?');
-  holds('who only listens reads for whom it was', await until(joe, () => /^To Mia: /.test(window.walk.voyage.minds.lines[0]?.text ?? '')), await over(joe));
-  await shot(joe, join(folder, 'talks-to-mia.png'));
-  holds('and so does who talks with him but has asked nothing just now', /^To Mia: /.test(await once(() => over(ann), (t) => /^To Mia: /.test(t))), await over(ann));
+  await until(mia, () => window.walk.voyage.minds.log.filter((l) => l[2] === 'words').length > 2);
+  const toMia = `To Mia: ${(await lines(mia)).at(-1)}`, hears = (p) => until(p, (t) => window.overhead.includes(t), toMia);
+  const [listens, talking] = await Promise.all([joe, ann].map(hears)), turned = (o) => Math.abs(Math.atan2(Math.sin(o[0] - o[1]), Math.cos(o[0] - o[1]))) < 0.5, off = await once(() => mia.evaluate(() => { const { hand, keeping } = window.walk.voyage.minds, at = window.walk.body.at, h = keeping.hands[0], yaw = h.friend.said.yaw ?? h.friend.yaw; return [Math.atan2(at[0] - hand.spot[0], at[2] - hand.spot[2]), yaw]; }), turned);
   const mixed = await ann.evaluate((others) => window.walk.voyage.minds.meets?.talk.filter(([who, text]) => who && others.includes(text)).length, [...said[0], ...await lines(mia)]);
+  holds('who only listens reads for whom it was', listens, toMia);
+  holds('and so does who talks with him but has asked nothing just now', talking, toMia);
   holds('what he said to others is not taken for part of one\u2019s own talk', mixed === 0, String(mixed));
-  const turned = (o) => Math.abs(Math.atan2(Math.sin(o[0] - o[1]), Math.cos(o[0] - o[1]))) < 0.5, off = await once(() => mia.evaluate(() => { const { hand, keeping } = window.walk.voyage.minds, at = window.walk.body.at, h = keeping.hands[0], yaw = h.friend.said.yaw ?? h.friend.yaw; return [Math.atan2(at[0] - hand.spot[0], at[2] - hand.spot[2]), yaw]; }), turned);
   holds('he has turned to whom he answered last', turned(off), JSON.stringify(off));
+  await shot(joe, join(folder, 'talks-to-mia.png'));
 }
 
 async function comesAgain(p, more = {}) {
