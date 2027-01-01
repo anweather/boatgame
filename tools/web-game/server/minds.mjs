@@ -91,7 +91,7 @@ export class Minds {
       const asked = { m, tier, whose, on, within, now }, text = nowOf(m, this.world, tier), first = await this.once(asked, text);
       if (!first.why || !typed || first.ends || till - performance.now() < this.patience) return first.why ?? first;
       this.purse.count('asked once more');
-      const second = await this.once({ ...asked, within: Math.ceil(till - performance.now()) }, onceMore(text, first.why));
+      const second = await this.once({ ...asked, within: Math.ceil(till - performance.now()) }, onceMore(text, first.why, m));
       return second.why ?? second;
     } finally {
       clearTimeout(late);
@@ -115,7 +115,10 @@ export class Minds {
       this.failed = 0;
       this.purse.took(performance.now() - began, `${m.who}, ${tier}`);
       const answer = passes(JSON.parse(said), m, this.world);
-      if (!answer.why) return { ...answer, tier };
+      const { cut, ...does } = answer, how = Hows[m.why] ?? 'by itself';
+      if (cut) this.purse.count(`${how}: cut short`);
+      if (!answer.why) return { ...does, tier };
+      if (answer.why === 'too long') this.purse.count(`${how}: thrown away, too long`);
       this.purse.count('refused');
       this.purse.count(`why ${answer.why.split(':')[0]}`);
       return { why: answer.why.split(':')[0] };

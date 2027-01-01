@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { foreign } from '../../site/cut.mjs';
+import { Short } from '../deeds.js';
 import { can, now, people, read, shape, stays, theyCan, wordsIn, wrong } from './put.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url)), all = people(), one = Object.values(all), places = read('places.json'), open = places.open, answer = read('answer.json'), week = read('storyteller.json');
@@ -24,12 +25,12 @@ test('each is less than a page, with six short lines of their own', () => {
     assert.ok(wordsIn(JSON.stringify([p.is, p.day, p.good, p.bad, p.speaks, p.lines, p.likes, p.avoids, p.hands, p.never])) < 400, p.key);
     assert.equal(p.lines.length, 6, p.key);
     for (const l of p.lines) {
-      assert.ok(wordsIn(l) <= answer.bounds.line, l);
+      assert.ok(wordsIn(l) <= Short.told, l);
       assert.ok(!said.has(l), l);
       said.add(l);
     }
     for (const k of [...Object.keys(p.likes), ...Object.keys(p.avoids)]) assert.ok(all[k] && k !== p.key, `${p.key}: ${k}`);
-    assert.ok(/computer plays me/.test(p.honest) && wordsIn(p.honest) <= answer.bounds.line, `${p.key} is honest`);
+    assert.ok(/computer plays me/.test(p.honest) && wordsIn(p.honest) <= Short.told, `${p.key} is honest`);
     assert.equal(p.grows.five.length, 5, p.key);
     for (const k of ['stranger', 'known', 'relied', 'wrong', 'gone', 'mended']) assert.ok(p.grows[k], `${p.key}: ${k}`);
   }

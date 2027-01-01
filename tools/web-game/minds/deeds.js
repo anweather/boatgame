@@ -1,7 +1,10 @@
-// The list of deeds: what somebody could do at this moment (dealt) and what the player could do next (mayDo), made by the game from what is there; and the gate every answer passes (passes): a deed that was not dealt, a line that is too long or says what nobody here says, is refused, and the three things by the player's thumb are put right. No mind does anything that is not made here. No browser, no server.
+// The list of deeds: what somebody could do at this moment (dealt) and what the player could do next (mayDo), made by the game from what is there; and the gate every answer passes (passes): a deed that was not dealt, a line that says what nobody here says is refused, one that is too long is cut after its last whole sentence if that stands alone and else refused, and the three things by the player's thumb are put right. No mind does anything that is not made here. How long a line may be stands here once, as the prompt tells it (`told`) and as the gate holds to it, a quarter more, for a mind counts badly: Short, and Long for who was asked for a joke, a story or an answer. No browser, no server.
+import { wantsMore } from './typed.js';
+
 export const Deeds = ['walk', 'look', 'point', 'take', 'give', 'haul', 'row', 'sit', 'wait', 'come', 'stay', 'say', 'nothing'];
 export const Does = ['say', 'come', 'stay', 'haul', 'give', 'sit', 'row', 'board', 'point', 'tell', 'look', 'leave'];
-export const Words = 12, Letters = 90, Label = 34, Typed = 200;
+const Room = 1.25, upTo = (told, sentences, letters) => ({ told, sentences, letters, words: Math.floor(told * Room) });
+export const Short = upTo(12, 1, 90), Long = upTo(30, 2, 220), Words = Short.told, Letters = Short.letters, Label = 34, Typed = 200;
 const Never = /\b(assistant|language model|chatbot|as an? ai|claude|anthropic|openai|gpt|prompt|quests?|side quest|level up|xp|hit ?points|game master|npc|happy to help|glad to help|how can i (help|assist)|feel free|certainly|absolutely|great question|sorry to hear|password|https?|www)\b|[<>{}[\]@#*_=\\|]|\d{3,}/i;
 const Written = /^[A-Za-z0-9 .,;:'"!?()\u2018\u2019\u201c\u201d\u2026-]*$/, Named = /[a-z]\.[a-z]{2,}/i, Signs = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', '@': 'a', $: 's', '!': 'i', '|': 'i', '\u0430': 'a', '\u0435': 'e', '\u043e': 'o', '\u0440': 'p', '\u0441': 'c', '\u0445': 'x', '\u0443': 'y', '\u0456': 'i' };
 const FoulWithin = /f+u+c+k|f+u+k+(e+r|i+n)|m+o+t+h+e+r+f|s+h+i+t(?!a+k)|(?<!s)c+u+n+t|b+i+t+c+h|n+i+g+g+(e+r|a)|f+a+g+g*o+t|w+h+o+r+e|a+s+s+h+o+l+e|p+u+s+s+y|p+e+n+i+s|v+a+g+i+n+a|b+l+o+w+j+o+b|j+e+r+k+o+f+f|m+a+s+t+u+r+b|p+o+r+n|h+i+t+l+e+r|w+a+n+k+e+r|t+r+a+n+n+y|r+e+t+a+r+d|k+i+l+l+y+o+u+r+s+e+l+f|h+a+n+g+y+o+u+r+s+e+l+f|h+e+i+l+h/;
@@ -124,6 +127,19 @@ export const untrue = (say, m) => (!m.lit && !m.knows?.includes('second') && !m.
 
 export const isAsked = (m) => ['words', 'said'].includes(m.why);
 
+export function roomOf(m) {
+  if (!isAsked(m)) return Short;
+  const text = m.words ?? m.chose?.say ?? '', before = (m.talk ?? []).filter(([who]) => !who).map(([, t]) => t);
+  return wantsMore(text, before.at(-1) === text ? before.slice(0, -1) : before) ? Long : Short;
+}
+
+const within = (text, room) => text.length <= room.letters && wordsIn(text) <= room.words, isOpen = (text) => /[?:,]["'\u201d\u2019)]*$/.test(text) || (text.match(/"/g) ?? []).length % 2 > 0 || (text.match(/\u201c/g) ?? []).length !== (text.match(/\u201d/g) ?? []).length;
+export function cutTo(text, room) {
+  if (within(text, room)) return text;
+  const ends = [...text.matchAll(/[.!?\u2026]["'\u201d\u2019)]*(?=\s)/g)].map((e) => text.slice(0, e.index + e[0].length)).filter((t) => within(t, room) && !isOpen(t) && wordsIn(t) * 2 >= wordsIn(text));
+  return ends.at(-1) ?? '';
+}
+
 export function passes(answer, m, world) {
   if (!answer || typeof answer !== 'object') return { why: 'no answer' };
   const deals = m.deals ?? dealt(m, world), thing = String(answer.with ?? '');
@@ -135,12 +151,13 @@ export function passes(answer, m, world) {
     if (alike.length !== 1) return { why: `not possible now: ${deed} ${thing.slice(0, 24)}` };
     return passes({ ...answer, with: alike[0].with }, m, world);
   }
-  const say = cleaned(answer.say, 400), asked = isAsked(m);
-  if (asked && !say) return { why: 'silent' };
+  const whole = cleaned(answer.say, 400), say = cutTo(whole, roomOf(m)), asked = isAsked(m);
+  if (asked && !whole) return { why: 'silent' };
+  if (whole && !say) return { why: 'too long' };
   if (answer.by !== 'rules' && m.spoken && m.why !== 'spoken' && say && (m.talk ?? []).some(([who, text]) => who && text === say)) return asked ? { why: 'said before' } : passes({ ...answer, say: '' }, m, world);
-  if (say && !fits(say)) return { why: say.length <= Letters && wordsIn(say) <= Words ? 'a word nobody here says' : 'too long' };
+  if (say && !fits(say, Long.letters, Long.words)) return { why: 'a word nobody here says' };
   if (say && untrue(say, m)) return { why: 'not so' };
   if (deed === 'say' && !say) deed = 'nothing';
   const offers = m.spoken ? threeOf(answer.offers, mayDo(after(m, { deed, with: thing }), world)) : [];
-  return { deed, with: thing, say, offers, ...(answer.learns && world.words.has(answer.learns) ? { learns: answer.learns } : {}) };
+  return { deed, with: thing, say, offers, ...(say && say !== whole ? { cut: true } : {}), ...(answer.learns && world.words.has(answer.learns) ? { learns: answer.learns } : {}) };
 }

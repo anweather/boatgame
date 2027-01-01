@@ -1,4 +1,4 @@
-// What kind of thing somebody typed: some fifty kinds of what people say first to a person in a game (a joke, where am I, what do I do, can you hear me, another tongue, no word at all), known by its words alone, each with its lines in people.json (`lines.typed`). What is asked goes before what is only said beside it (Beside), and of several sentences the last one counts. No browser, no server.
+// What kind of thing somebody typed: some fifty kinds of what people say first to a person in a game (a joke, where am I, what do I do, can you hear me, another tongue, no word at all), known by its words alone, each with its lines in people.json (`lines.typed`). What is asked goes before what is only said beside it (Beside), and of several sentences the last one counts. It also says whether a sentence asks for something that may take more words: a joke, a story, an answer, or more of what was asked for before (wantsMore). No browser, no server.
 const Kinds = [
   ['missed', /\b(did(n'?t| not)|not) answer(ing)?\b|\bnot what i (asked|said|meant)\b|\bwrong answer\b|\banswer (my|the) question\b/i],
   ['again', /\b(say (that|it) again|repeat (that|it)|what did you (just )?say|come again|once more please)\b/i],
@@ -83,5 +83,8 @@ export const partsOf = (text) => text.split(/(?<=[.?!])\s+/).filter((p) => /\S/.
 const of = (list, text) => list.find(([, how]) => how.test(text))?.[0] ?? '';
 const Named = /\b(speak|talk|understand|know|say)\b.*\b(english|german|deutsch|french|francais|spanish|espa[nñ]ol|italian|chinese|japanese|russian|language|languages)\b|\b(deutsch|fran[cç]ais|espa[nñ]ol)\b/i;
 export const kindOf = (text) => (ofAnotherTongue(text) || Named.test(text) ? 'tongue' : of(Kinds, text.trim()) || (isNoise(text) ? 'noise' : ''));
+export const Asks = /\?|^(who|whose|what|which|where|why|how|when|is|are|do|does|did|can|could|will|would|should|have|has|any|tell|show|explain|describe)\b/i;
+const Shortened = /^(who|what|where|when|how)s\b/i, Tales = ['joke', 'story'], Onward = /\b(another|one more|more|again|go on|continue|keep going|next|then|about|different|better|longer)\b/i, isTale = (text) => partsOf(text).some((p) => Tales.includes(kindOf(p)));
+export const wantsMore = (text, before = []) => isTale(text) || partsOf(text).some((p) => Asks.test(p.trim()) || Shortened.test(p.trim())) || (Onward.test(text) && before.some(isTale));
 export const besideOf = (text) => of(Beside, text.trim());
 export const All = [...Kinds, ...Beside].map(([k]) => k).concat('tongue');

@@ -1,25 +1,32 @@
-// The people with minds, played by unseen phones over the real room server: `talks` (the mark, the three things by the thumb, one's own words, what is offered gets an answer, a machine that says so, rudeness), `mast` (Kas takes the other end and stays by it), `crosses` (Rar comes aboard, rows out, steers, takes the sail down and lands her), `lamp` (one hangs while Rar hauls, and he hangs while one hauls), `word` (whose the amber lantern is, carried from the dock to the widow and back), `widow` (she tries alone, one holds the line, she sees to the lantern), `sea` (what Rar does on the crossing, and how seldom he speaks), `comes` (whoever comes ashore and meets nobody is met), `beached` (the raft lies on the beach and not at the dock), `mountain` (he steers there when told, and works the bellows), `gift` (something from the sea, handed over), `two` (a friend sees Rar where he is and what he does, may ask him too, and he goes on when either leaves), `evening` (by --part alone, ten minutes: one whole evening by taps and real sailing, written down line by line in evening.json), `again` (loaded anew, he is where one left him), `mind` (a mind behind a folder is asked, answered, and too late). A picture of each step. Usage: node tools/web-game/site/try-minds.mjs <folder> [--part <one>] (all with none, two at once; four minutes)
+// The people with minds, played by unseen phones over the real room server: `talks` (the mark, the three things by the thumb, one's own words, what is offered gets an answer, a machine that says so, rudeness), `mast` (Kas takes the other end and stays by it), `crosses` (Rar comes aboard, rows out, steers, takes the sail down and lands her), `lamp` (one hangs while Rar hauls, and he hangs while one hauls), `word` (whose the amber lantern is, carried from the dock to the widow and back), `widow` (she tries alone, one holds the line, she sees to the lantern), `sea` (what Rar does on the crossing, and how seldom he speaks), `comes` (whoever comes ashore and meets nobody is met), `beached` (the raft lies on the beach and not at the dock), `mountain` (he steers there when told, and works the bellows), `gift` (something from the sea, handed over), `two` (a friend sees Rar where he is and what he does, may ask him too, and he goes on when either leaves), `evening` (by --part alone, ten minutes: one whole evening by taps and real sailing, written down line by line in evening.json), `again` (loaded anew, he is where one left him), `mind` (a mind behind a folder is asked, answered, and too late), `jokes` (a stand-in mind tells the ten jokes of minds/jokes.mjs, typed for by one and heard by a friend, in the village and at sea: each stands whole in an upright phone's picture, over no button, long enough to be read; and what such answers cost by the price list). A picture of each step. Usage: node tools/web-game/site/try-minds.mjs <folder> [--part <one>] (all with none, two at once; four minutes)
 import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { Long, wordsIn } from '../minds/deeds.js';
+import { Jokes } from '../minds/jokes.mjs';
 import { fromFolder } from '../server/doors.mjs';
 import { Minds } from '../server/minds.mjs';
-import { Purse } from '../server/purse.mjs';
+import { Purse, tokensOf } from '../server/purse.mjs';
 import { browsed, goes, shot, until } from './browsers.mjs';
 
 const args = process.argv.slice(2), folder = args[0], part = args.includes('--part') ? args[args.indexOf('--part') + 1] : null, wait = (ms) => new Promise((r) => setTimeout(r, ms));
 mkdirSync(folder, { recursive: true });
 if (!part) {
-  const left = ['crosses', 'two', 'mountain', 'word', 'lamp', 'beached', 'widow', 'mast', 'sea', 'talks', 'gift', 'again', 'mind', 'comes'], codes = [], one = async () => {
+  const left = ['crosses', 'two', 'mountain', 'word', 'lamp', 'beached', 'widow', 'mast', 'sea', 'talks', 'gift', 'again', 'mind', 'jokes', 'comes'], codes = [], one = async () => {
     for (let p; (p = left.shift()); ) codes.push(await new Promise((r) => spawn(process.execPath, [fileURLToPath(import.meta.url), folder, '--part', p], { stdio: 'inherit' }).on('exit', r)));
   };
   await Promise.all([one(), one()]);
   process.exit(codes.some(Boolean) ? 1 : 0);
 }
 
-const purse = new Purse(), asks = part === 'mind' ? mkdtempSync(join(tmpdir(), 'minds-')) : null, b = await browsed({ server: { late: 30, more: 20, minds: asks ? new Minds({ door: fromFolder(asks), purse }) : null } }), wrong = [];
+const told = [], tells = async ({ stays, now, model }) => {
+  await wait(900);
+  const typed = /up to \d+ words/.test(now), say = typed ? Jokes[told.length % Jokes.length].say : 'Quiet today.', text = JSON.stringify({ deed: 'look', with: 'you', say, offers: [{ do: 'say', with: '', say: 'Another one, please.' }, { do: 'sit', with: '', say: '' }, { do: 'leave', with: '', say: 'Good day, then.' }] }), used = { fresh: tokensOf(now.length), read: tokensOf(stays.join('').length), kept: 0, out: tokensOf(text.length) };
+  if (typed) told.push({ say, model, used });
+  return { text, used };
+}, purse = new Purse(), asks = part === 'mind' ? mkdtempSync(join(tmpdir(), 'minds-')) : null, b = await browsed({ server: { late: 30, more: 20, minds: asks || part === 'jokes' ? new Minds({ door: asks ? fromFolder(asks) : tells, purse }) : null } }), wrong = [];
 const holds = (what, fine, more = '') => {
   console.log(`${fine ? 'yes' : 'NO '} ${part}: ${what}${more ? ` (${more})` : ''}`);
   if (!fine) wrong.push(what);
@@ -28,8 +35,9 @@ const step = (name, p) => shot(p, join(folder, `${part}-${name}.png`)), last = (
 
 async function begins(at = 'home', name = 'ann') {
   const p = await b.opens('', { name, phone: true, share: 0.6 });
-  holds('the first screen says that a computer plays some of them', /played by a computer/.test(await p.evaluate(() => document.getElementById('first-minds').innerText)));
-  holds(`and that a company answers ${asks ? 'when one does' : 'only when one does'}`, asks ? await until(p, () => /sent to a company/.test(document.getElementById('first-minds').innerText), null, 5000) : !/company/.test(await p.evaluate(() => document.getElementById('first-minds').innerText)));
+  holds('the first screen says what plays some of them', /played by a computer|use AI/.test(await p.evaluate(() => document.getElementById('first-minds').innerText)));
+  const isAsked = asks || part === 'jokes';
+  holds(`and that a company answers ${isAsked ? 'when one does' : 'only when one does'}`, isAsked ? await until(p, () => /sent to an AI company/.test(document.getElementById('first-minds').innerText), null, 5000) : !/company/.test(await p.evaluate(() => document.getElementById('first-minds').innerText)));
   await goes(p);
   await until(p, () => window.walk.voyage?.pose && window.walk.voyage.morning, null, 10000);
   await p.evaluate((at) => {
@@ -777,11 +785,78 @@ async function mind() {
   const over = await answered({ ...none, deed: 'look', with: 'you', say: 'My raft leaks. I call it a well.' });
   holds('typed while he still thinks about being walked up to: that is broken off, and this is answered', /<said>Tell me a joke/.test(over?.now ?? '') && await spoken('My raft leaks. I call it a well.'));
   const { typed, 'walked up': up } = purse.says();
-  holds('the owner\'s numbers say so, and no word of it', typed.asked === 5 && typed.answered === 3 && typed['by the rules, silent'] === 1 && typed['by the rules, late'] === 1 && up['by the rules, broken off'] === 1 && !/joke/.test(JSON.stringify(purse.counts)), JSON.stringify({ typed, up }));
+  holds('the owner\'s numbers say so, and no word of it', typed.asked === 5 && !typed['thrown away, too long'] && typed.answered === 3 && typed['by the rules, silent'] === 1 && typed['by the rules, late'] === 1 && up['by the rules, broken off'] === 1 && !/joke/.test(JSON.stringify(purse.counts)), JSON.stringify({ typed, up }));
+}
+
+const laidOut = (p) => p.evaluate(() => {
+  const words = window.townTalk?.now?.words, at = words?.boxes?.find((o) => o.l.v === window.walk.voyage.minds.hand.friend), plain = document.getElementById('said'), list = document.getElementById('offers').getBoundingClientRect(), [W, H] = [innerWidth, innerHeight];
+  const box = plain.classList.contains('on') ? plain.getBoundingClientRect() : at && { left: W / 2 + (at.x - at.w) * H, right: W / 2 + (at.x + at.w) * H, top: H / 2 - (at.y + at.h) * H, bottom: H / 2 - (at.y - at.h) * H };
+  return box && { text: plain.classList.contains('on') ? plain.textContent : at.l.words.map((w) => w.text).join(' '), box: [box.left, box.top, box.right, box.bottom].map(Math.round), high: at ? Math.round(at.em * H) : 20, drawn: !at || at.l.words.every((w) => w.uv[3] <= 1.0001 && w.uv[2] <= 1.0001), isIn: box.left >= 0 && box.top >= 0 && box.right <= W && box.bottom <= H, clear: !list.width || box.bottom <= list.top + 1 || box.right <= list.left + 1 };
+});
+
+async function jokes() {
+  const p = await begins();
+  await stands(p, 1323.4, 872.6, 1320.9, 871.6);
+  const q = await b.opens(p.url().slice(b.at.length), { name: 'ben', phone: true, share: 0.4 });
+  await goes(q, 'Ben');
+  await until(q, () => window.walk.key === 'home-village' && window.walk.life && window.walk.voyage?.minds?.hand?.heard, null, 40000);
+  await stands(q, 1322.6, 869, 1320.9, 871.6);
+  await wait(1500);
+  holds('he is met', await taps(p), (await last(p))[6]);
+  const line = (o) => o.evaluate(() => window.walk.voyage.minds.lines[0]?.text ?? ''), asksFor = async (words) => {
+    await until(p, () => window.walk.voyage.minds.beside.offers && !window.walk.voyage.minds.asking, null, 8000);
+    const n = await p.evaluate(() => window.walk.voyage.minds.log.length);
+    await p.click('#offers button.own');
+    await p.fill('#own-words', words);
+    await p.keyboard.press('Enter');
+    await until(p, (n) => window.walk.voyage.minds.log.slice(n).some((l) => l[2] === 'words'), n, 8000);
+    return last(p);
+  }, goesOn = [];
+  const plays = async (where, i, words) => {
+    const from = told.length, a = await asksFor(words), { is, say } = Jokes[from % Jokes.length], whole = is === 'whole' ? a[6] === say : is === 'cut' ? say.startsWith(a[6]) && a[6].length > 40 : a[1] === 'crew' ? Jokes.some((j) => j.say === a[6]) : a[1] === 'scripted';
+    await wait(700);
+    const at = await laidOut(p), late = a[6].split(' ').length / 3.3;
+    holds(`${where}, joke ${i}, ${wordsIn(say)} words, ${is}: ${is === 'refused' ? 'another or his own line stands in' : 'he tells it'}, in the picture and over no button`, whole && at?.text.replace(/^To you: /, '') === a[6] && at.isIn && at.clear && at.drawn, JSON.stringify(at));
+    return { a, at, late };
+  };
+  for (let i = 1; i <= 10 && told.length < 10; i++) {
+    const { a, late } = await plays('in the village', i, i % 2 ? 'tell me a joke' : 'another one, about a fish');
+    if (i === 1) holds('a friend near by hears it whole, and Rar is still there', await until(q, (t) => window.walk.voyage.minds.lines[0]?.text.endsWith(t) && window.walk.voyage.minds.hand.heard, a[6], 4000), await line(q));
+    if (i === 7) {
+      await step('0-longest', p);
+      await step('0-longest-friend', q);
+      await wait(Math.max(0, late * 1000 - 700));
+      holds('the longest stands as long as it takes to read', !!(await laidOut(p)), `${late.toFixed(0)} s`);
+    }
+  }
+  await p.evaluate(() => {
+    const { voyage: v } = window.walk, { minds: m } = v, d = v.crossing.home.dockHead;
+    m.ends();
+    v.boards(v.pose.out([0.4, 0.02, 0.2]), [0.4, 0.02, 0.2]);
+    v.climb = null;
+    Object.assign(m.hand, { comes: true, sits: true, on: 'raft', local: [-0.6, 0.02, 1.1], job: null, yaw: Math.PI });
+    v.worker.postMessage({ noSquall: true, castOff: true, puts: [d[0] + 320, d[1] - 60, 90] });
+  });
+  await until(p, () => window.walk.voyage.dockFar > 200 && !window.townTalk?.now, null, 15000);
+  await wait(2500);
+  await p.evaluate(() => {
+    const { voyage: v, state } = window.walk, h = v.minds.hand.friend.at, [x, , z] = v.feet();
+    Object.assign(state, { yaw: Math.atan2(h[0] - x, h[2] - z), pitch: -0.1 });
+    v.minds.begins('rar');
+  });
+  await until(p, () => window.walk.voyage.minds.beside.offers, null, 6000);
+  told.length = 6;
+  const sea = await plays('at sea', 7, 'tell me a joke');
+  await step('1-at-sea', p);
+  await wait(Math.max(0, sea.late * 1000 - 700));
+  holds('and it stands there as long as it takes to read', (await laidOut(p))?.text === sea.a[6], `${sea.late.toFixed(0)} s`);
+  const { typed } = purse.says();
+  holds('the owner\u2019s numbers say what was thrown away and cut', typed['cut short'] >= 1 && typed['thrown away, too long'] >= 1 && typed.answered >= 8, JSON.stringify(typed));
+  console.log(`     estimated tokens of a typed answer: ${JSON.stringify(told[0].used)} by ${told[0].model}; longest allowed ${Long.letters} letters`);
 }
 
 try {
-  await { talks, mast, crosses, beached, mountain, lamp, word, widow, sea, gift, two, again, evening, mind, comes }[part]();
+  await { jokes, talks, mast, crosses, beached, mountain, lamp, word, widow, sea, gift, two, again, evening, mind, comes }[part]();
 } catch (e) {
   holds('played to its end', false, e.message.split('\n')[0]);
 }

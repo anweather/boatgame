@@ -1,5 +1,6 @@
 // Who keeps the game's own people when several play: one page moves each of them for all, and the others show them where it says they are. Whoever takes one along keeps them; one who is left where nobody of their page is goes to a page that is there; and when a keeper is not heard of, the next takes them up as they stood, by the same rule on every page. Besides that it carries what one of them says to a player to the others near by, whom it was said to if somebody was talking with them, and what a player asks of one whom another keeps. It knows nothing of what they want.
-import { packed, Told, unpacked } from './folk.js';
+import { cutTo, Short } from './deeds.js';
+import { LineLong, packed, Told, unpacked } from './folk.js';
 
 export const Quiet = 3.6, Listens = 3, Apart = 1;
 export const beats = (a, b) => a.term - b.term || a.age - b.age || b.me - a.me;
@@ -63,11 +64,14 @@ export class Keeping {
 
   tells(meets) {
     const h = this.hands.filter((o) => o.mine && o.ready).map((o) => packed(o.state()));
-    return { h, ...(meets ? { m: meets } : {}), ...(this.events.length ? { e: this.events } : {}), ...(this.asks ? { o: this.asks } : {}) };
+    return { h, ...(meets ? { m: meets } : {}), ...(this.events.length ? { e: this.events } : {}), ...(this.long ? { l: this.long } : {}), ...(this.asks ? { o: this.asks } : {}) };
   }
 
   says(id, deed, thing, yaw, text) {
-    this.events = [...this.events, [++this.n, id, deed, thing, Math.round((yaw ?? 0) * 1000), text]].slice(-Told);
+    const isLong = text.length > LineLong;
+    this.events = [...this.events, [++this.n, id, deed, thing, Math.round((yaw ?? 0) * 1000), isLong ? cutTo(text, Short) : text]].slice(-Told);
+    if (isLong) this.long = [this.n, text];
+    else if (this.long && !this.events.some(([n]) => n === this.long[0])) this.long = null;
     this.voyage.told_ = -9;
   }
 
@@ -84,7 +88,7 @@ export class Keeping {
     const e = folk.e ?? [], was = this.heardAs.get(me);
     this.heardAs.set(me, { said: Math.max(was?.said ?? 0, ...e.map((x) => x[0]), 0), asked: folk.o?.[0] ?? was?.asked ?? 0 });
     if (!was) return;
-    for (const x of e) if (x[0] > was.said) this.onSaid(me, { id: x[1], deed: x[2], with: x[3], yaw: x[4] / 1000, say: x[5], to: folk.m === x[1] ? peer : null });
+    for (const x of e) if (x[0] > was.said) this.onSaid(me, { id: x[1], deed: x[2], with: x[3], yaw: x[4] / 1000, say: folk.l?.[0] === x[0] ? folk.l[1] : x[5], to: folk.m === x[1] ? peer : null });
     if (folk.o && folk.o[0] !== was.asked) this.onAsked(me, { id: folk.o[1], deed: folk.o[2], with: folk.o[3] });
   }
 }

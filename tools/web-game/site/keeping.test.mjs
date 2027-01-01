@@ -8,8 +8,8 @@ import test from 'node:test';
 
 const laid = mkdtempSync(join(tmpdir(), 'keeping-'));
 writeFileSync(join(laid, 'package.json'), '{"type":"module"}');
-for (const f of ['../../walk-sail/page/folk.js', 'page/keeping.js']) copyFileSync(fileURLToPath(new URL(f, import.meta.url)), join(laid, f.split('/').at(-1)));
-const { isFolk, packed, unpacked } = await import(pathToFileURL(join(laid, 'folk.js')).href), { heirOf, Keeping } = await import(pathToFileURL(join(laid, 'keeping.js')).href), Towns = ['home-village', 'the-cay', 'cap-landing'];
+for (const f of ['../../walk-sail/page/folk.js', 'page/keeping.js', '../minds/deeds.js', '../minds/typed.js']) copyFileSync(fileURLToPath(new URL(f, import.meta.url)), join(laid, f.split('/').at(-1)));
+const { isFolk, LineLong, LongLine, packed, unpacked } = await import(pathToFileURL(join(laid, 'folk.js')).href), { heirOf, Keeping } = await import(pathToFileURL(join(laid, 'keeping.js')).href), Towns = ['home-village', 'the-cay', 'cap-landing'];
 
 const stood = (more = {}) => ({ is: 0, term: 1, age: 5, s: 12.345, place: 0, home: 0, raft: 0, at: [1320.91, 1.02, 871.6], yaw: 1.234, sits: true, with: 0, who: 4, band: -1, waves: 0, pulls: 0, job: null, to: 0, hauls: false, lamp: 0, strokes: 0, ducks: false, steers: false, rows: null, points: [2, -1.5], act: [3, 2], mast: null, ...more });
 
@@ -168,4 +168,22 @@ test('three talk with him at once: each hears for whom a line of his was, and wh
 test('every page finds the same heir', () => {
   const all = [{ me: 9, on: null, place: 'home-village' }, { me: 4, on: null, place: 'cap-landing' }, { me: 7, on: 'raft', raft: 2, place: 'home-village' }];
   for (const [s, me] of [[{ raft: 2, place: 'home-village' }, 7], [{ raft: 0, place: 'home-village' }, 9], [{ raft: 0, place: 'cap-landing' }, 4], [{ raft: 5, place: 'home-village' }, 4]]) for (const list of [all, [...all].reverse()]) assert.equal(heirOf(s, list).me, me);
+});
+
+test('a long line reaches the friends whole, and an older page, which knows no such thing, gets what it can show', async () => {
+  const { Long } = await import(pathToFileURL(join(laid, 'deeds.js')).href), voyage = { me: 1 }, one = new Keeping(voyage, [], (i) => Towns[i]), two = new Keeping({ me: 2 }, [], (i) => Towns[i]), heard = [], hears = () => two.hears({ me: 1, peer: 'p', folk: one.tells('rar') }), long = 'Two gulls watch me row in circles all morning. One says I must be lost. The other says no, nobody gets lost that carefully.';
+  two.onSaid = (_, e) => heard.push(e.say);
+  assert.equal(LongLine, Long.letters);
+  one.says('rar', 'look', 'you', 0, 'Quiet today.');
+  hears();
+  one.says('rar', 'look', 'you', 0, long);
+  hears();
+  const { e, l } = one.tells('rar');
+  assert.deepEqual(heard, [long]);
+  assert.ok(e.every((row) => row[5].length <= LineLong) && l[1] === long && isFolk(one.tells('rar')));
+  assert.ok(!isFolk({ ...one.tells('rar'), l: [1, 'x'.repeat(LongLine + 1)] }));
+  for (let i = 0; i < 4; i++) one.says('rar', 'look', 'you', 0, `Line ${i}.`);
+  hears();
+  assert.equal(one.tells('rar').l, undefined);
+  assert.deepEqual(heard.slice(1), ['Line 0.', 'Line 1.', 'Line 2.', 'Line 3.']);
 });

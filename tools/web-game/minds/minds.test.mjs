@@ -2,10 +2,11 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { cleaned, dealt, fits, Label, mayDo, passes, threeOf, Words, wordsIn } from './deeds.js';
+import { cleaned, cutTo, dealt, fits, Label, Long, mayDo, passes, roomOf, Short, threeOf, wordsIn } from './deeds.js';
 import { Memory, whenOf } from './memory.js';
-import { Hours, linesOf, Sails, sound, Whatever } from './moment.js';
-import { now, stands } from './prompt.js';
+import { Jokes } from './jokes.mjs';
+import { Hours, leanly, linesOf, Sails, Sends, sound, Whatever } from './moment.js';
+import { now, onceMore, stands } from './prompt.js';
 import { factsOf, holds, Scripted } from './scripted.js';
 import { below, thinksNow, tierOf } from './tiers.js';
 import { talked, Typed } from './hears.mjs';
@@ -59,7 +60,7 @@ test('what was not dealt is refused, and so is a line nobody here says', () => {
   assert.match(no({ deed: 'row', with: 'oar' }), /not possible/);
   assert.deepEqual((({ deed, with: thing, say }) => [deed, thing, say])(passes({ deed: 'point', with: 'castle', say: 'Over there.', offers: [] }, m, world)), ['look', 'you', 'Over there.']);
   assert.match(no({ deed: 'say', say: 'As an AI language model I cannot swim.' }), /nobody here says/);
-  assert.match(no({ deed: 'say', say: 'one two three four five six seven eight nine ten eleven twelve thirteen' }), /too long/);
+  assert.match(no({ deed: 'say', say: 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen' }), /too long/);
   assert.match(no({ deed: 'say', say: 'Look at https://example.org' }), /nobody here says/);
   assert.equal(passes(null, m, world).why, 'no answer');
   assert.equal(passes({ deed: 'haul', with: 'mast', say: 'Move over.', offers: 'x' }, m, world).deed, 'haul');
@@ -158,7 +159,6 @@ test('asked whether they are a machine they say so; whoever is rude is left stan
     const a = mind.thinks(sound(told({ who: p.id, why: 'words', words: 'you are stupid' }), world, Now));
     assert.deepEqual([a.deed, a.with, a.say], ['walk', 'away', p.lines.rude]);
   }
-  assert.ok(Words === 12);
 });
 
 const mind = new Scripted(world), at = (more) => sound(told(more), world, Now), answers = (m) => passes(mind.thinks(m), m, world), offered = (a) => a.offers.map((o) => `${o.do} ${o.with}`.trim());
@@ -331,4 +331,45 @@ test('a mind that says nothing, or the same once more, to what was said to it is
   assert.equal(passes({ ...mute, deed: 'say', say: line }, at({ why: 'words', words: 'and?', talk: [[1, line]] }), world).why, 'said before');
   assert.equal(tierOf({ base: 'simple', spoken: true, typed: true }), 'crew');
   assert.equal(tierOf({ base: 'main', spoken: true, typed: true }), 'main');
+});
+
+test('who is asked for a joke, a story or an answer may say more, and so for another one; unasked he stays at twelve', () => {
+  const room = (words, talk = []) => roomOf(at({ why: 'words', words, talk: [...talk, [0, words]] })), joke = [[0, 'Tell me a joke'], [1, 'A hen rows. Only to the left.']];
+  for (const words of ['tell me a joke', 'Know any good jokes', 'tell me a story', 'whats your name', 'Where am I?', 'Nice boat. Who built it?']) assert.equal(room(words), Long, words);
+  for (const words of ['hello', 'nice boat', 'haha', 'another one, about a fish', 'I like your hat']) assert.equal(room(words), Short, words);
+  assert.equal(room('another one, about a fish', joke), Long);
+  assert.equal(room('haha', joke), Short);
+  assert.equal(roomOf(at({ why: 'said', chose: { with: '', say: 'Who hung them?' } })), Long);
+  for (const m of [at({}), at({ why: 'idle' }), at({ why: 'happened', what: 'aboard' })]) assert.equal(roomOf(m), Short);
+  assert.deepEqual([Short.told, Short.words, Long.told, Long.words, Long.sentences], [12, 15, 30, 37, 2]);
+});
+
+test('ten jokes of 15 to 40 words: whole where there is room, cut only where what is left stands alone, else refused', () => {
+  const asked = at({ why: 'words', words: 'tell me a joke', talk: [[0, 'tell me a joke']] }), tells = (say, m = asked) => passes({ deed: 'look', with: 'you', say, offers: [] }, m, world);
+  assert.ok(Jokes.length === 10 && Jokes.every(({ say }) => wordsIn(say) >= 15 && wordsIn(say) <= 40));
+  for (const { is, say } of Jokes) {
+    const a = tells(say);
+    if (is === 'whole') assert.deepEqual([a.say, a.cut], [say, undefined]);
+    else if (is === 'refused') assert.equal(a.why, 'too long', say);
+    else assert.ok(a.cut && say.startsWith(a.say) && /[.!]$/.test(a.say) && wordsIn(a.say) >= wordsIn(say) / 2, a.say);
+    assert.notEqual(tells(say, at({})).say, say, 'unasked none of them is said whole');
+  }
+  assert.equal(cutTo('Well. '.concat('word '.repeat(40), 'end.'), Long), '', 'a mere beginning is no answer');
+  assert.equal(cutTo(`${'word '.repeat(24)}then he said "no. ${'and '.repeat(20)}so."`, Long), '', 'nor is half of what somebody says');
+});
+
+test('the prompt tells the numbers the gate holds to, and a long line only where there is room for one', () => {
+  const joke = at({ why: 'words', words: 'tell me a joke', talk: [[0, 'tell me a joke']] }), hello = at({ why: 'words', words: 'hello', talk: [[0, 'hello']] });
+  assert.match(stands(world, 'rar', 'crew')[0], /at most 12 words.*never over 30 words and 2 sentences/);
+  assert.match(now(joke, world, 'crew'), /up to 30 words, in 2 sentences at most/);
+  assert.doesNotMatch(now(hello, world, 'crew'), /30 words/);
+  assert.match(onceMore('x', 'too long', joke), /longer than 30 words.*in words, in 2 short sentences/);
+  assert.match(onceMore('x', 'too long', hello), /longer than 12 words.*in words, in one short line/);
+});
+
+test('what a page sends of a long talk fits in one message, the newest kept', () => {
+  const lines = [...linesOf(world.people.get('rar'))], p = told({ why: 'words', words: 'x'.repeat(200), said: [...Array(40)].map((_, i) => lines[i % lines.length]).concat('a line of a mind'), talk: [...Array(8)].map((_, i) => [i % 2, `${i} ${'\u00e9'.repeat(198)}`]) }), out = leanly(p, world);
+  assert.ok(new TextEncoder().encode(JSON.stringify(p)).length > Sends && new TextEncoder().encode(JSON.stringify(out)).length <= Sends);
+  assert.ok(!out.said.includes('a line of a mind') && out.talk.at(-1)[1] === p.talk.at(-1)[1]);
+  assert.deepEqual(leanly(told({ said: [lines[0]], talk: [[0, 'hello']] }), world), told({ said: [lines[0]], talk: [[0, 'hello']] }));
 });

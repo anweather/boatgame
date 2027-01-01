@@ -1,9 +1,9 @@
 // People with minds in the page: sees what the player does and what happens (a mast taken up, a lantern hung, somebody in the water, a coconut held out), tells it to the one it concerns as a moment (minds/moment.js), has it thought about by the server if a mind stands behind it and by the rules if not or if it takes too long, and lets the deed that comes back be done by Rar's hands (hand.js) or a villager (soul.js). It keeps what they remember of this player on this device, tells the party what was done, and draws the mark, the three things by the thumb and nothing else (beside.js). With several players one page keeps each of the pairs of hands and the others show them (keeping.js); what is for two is left to the two. When several talk with one of them, each sees over them whom a line was for, one's own answer first, and they turn to whom they answered last.
 import { Says } from './says.js';
 import { Said } from './cast.js';
-import { Deeds, defaultLabel, fits, passes } from './deeds.js';
+import { Deeds, defaultLabel, fits, Long, passes, Short } from './deeds.js';
 import { Memory } from './memory.js';
-import { sound } from './moment.js';
+import { leanly, sound } from './moment.js';
 import { Scripted } from './scripted.js';
 import { thinksNow, tierOf } from './tiers.js';
 import { World } from './world.js';
@@ -41,7 +41,7 @@ export function together(kept, own) {
 export class Minds {
   constructor(voyage) {
     const kept = stored() ?? {}, me = voyage.page.state.who, sound_ = (rows) => (Array.isArray(rows) ? rows : []).filter((r) => Array.isArray(r) && r.length === 5 && world.people.has(r[1])).map((r) => [me, ...r.slice(1)]), theirs = globalThis.partyLine?.world, known = sound_(theirs?.rows), rows = together(known, sound_(kept.rows)), worn = { ...kept.worn, ...theirs?.worn };
-    Object.assign(this, { keeping: null, voyage, world, lately: new Map(), own: new Memory(rows, worn), all: new Memory(rows, worn), souls: new Map(), hand: null, meets: null, asking: null, next: null, owes: new Map(), counts: new Map(), turned: new Map(), ownTill: 0, farOff: new Set(), lines: [], saidAt: -99, idleAt: 0, clock: 0, sat: 0, satFor: new Set(), seen: {}, tellsAt: 0, queue: theirs?.crew ? rows.filter((r) => !known.some((k) => keyed(k) === keyed(r))).map((r) => r.slice(0, 4)) : [], sent: rows.map(keyed), log: [] });
+    Object.assign(this, { keeping: null, voyage, world, lately: new Map(), own: new Memory(rows, worn), all: new Memory(rows, worn), souls: new Map(), hand: null, meets: null, asking: null, next: null, owes: new Map(), counts: new Map(), turned: new Map(), ownTill: 0, farOff: new Set(), lines: [], saidAt: -99, readTill: -99, idleAt: 0, clock: 0, sat: 0, satFor: new Set(), seen: {}, tellsAt: 0, queue: theirs?.crew ? rows.filter((r) => !known.some((k) => keyed(k) === keyed(r))).map((r) => r.slice(0, 4)) : [], sent: rows.map(keyed), log: [] });
     this.beside = new Beside({ touch: voyage.page.touch, chosen: (o) => this.chooses(o), typed: (text) => this.typed(text), note: () => (this.line?.minds ? Says.aiNote : Says.computerNote) });
     this.listens();
   }
@@ -975,7 +975,7 @@ export class Minds {
       if (m.spoken && own.mine !== false) own.acts?.(own.sits || own.on ? 'chin in hand, on a seat' : 'chin in hand, standing');
       const { unasked = 0 } = this;
       this.unasked = 0;
-      const said = await this.line.thinks(told, m.why === 'idle' || typed ? WithinTyped : Within, unasked);
+      const said = await this.line.thinks(leanly(told, world), m.why === 'idle' || typed ? WithinTyped : Within, unasked);
       answer = said && passes(said, { ...m, deals: undefined }, world);
       if (answer?.why) answer = null;
       if (answer) answer.by = said.tier;
@@ -1039,7 +1039,7 @@ export class Minds {
     if (!(one instanceof Hand) && thing !== 'you') deed === 'point' ? one.pointsAt(yaw) : deed === 'look' && one.looksAlong(yaw);
     if (say && to) this.turned.set(id, to);
     const ownFirst = to && this.meets?.id === id && (this.asking?.spoken || this.asking?.typed || this.clock < this.ownTill);
-    if (say && !ownFirst && !(this.meets && this.meets.id !== id) && one.far(this.player) < Overhears && fits(say) && !/[<>]/.test(say)) this.speaks(id, one, say, false, true, to && (this.voyage.page.together.friends.get(to)?.called ?? 'somebody else'));
+    if (say && !ownFirst && !(this.meets && this.meets.id !== id) && one.far(this.player) < Overhears && fits(say, Long.letters, Long.words) && !/[<>]/.test(say)) this.speaks(id, one, say, false, true, to && (this.voyage.page.together.friends.get(to)?.called ?? 'somebody else'));
   }
 
   says(one, list) {
@@ -1087,7 +1087,7 @@ export class Minds {
 
   speaks(id, own, text, spoken, echo = false, to = null) {
     const now = this.clock, far = own.far(this.player), seen = far < Hears, hand = own instanceof Hand, waits = hand && own.on && !spoken && !echo && text !== own.person.lines.pulls && now - this.saidAt < SeaRests;
-    if (!spoken && !echo && now - this.saidAt < 6 && this.lines.length) return;
+    if (!spoken && !echo && now < this.readTill && this.lines.length) return;
     if (waits || (!spoken && !own.friend?.figure.inView)) return void (this.unseen = { id, own, text, echo, to, till: this.unseen?.text === text ? this.unseen.till : now + (waits ? SeaRests : 14) });
     this.unseen = null;
     this.saidAt = now;
@@ -1095,6 +1095,7 @@ export class Minds {
     if (this.meets?.id === id && !to) this.meets.talk.push([1, text]);
     const shown = to ? Says.toOther(to, text) : spoken && this.keeping.talkersTo(id).length ? Says.toYou(text) : text, v = own.friend, talk = window.townTalk?.now, lasts = 1.8 + shown.length * 0.07, stays = this.meets?.id === id ? 14 : 7;
     own.speaksFor = lasts;
+    this.readTill = now + Math.max(6, text.length > Short.letters ? lasts : 0);
     if (spoken) this.ownTill = now + lasts;
     if (hand && own.mine) own.acts(own.sits || own.on ? 'nodding, standing' : 'talking, standing');
     if (!v || far > 16) return;

@@ -2,11 +2,14 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { Long, Short } from '../deeds.js';
+import { wantsMore } from '../typed.js';
 
 const here = dirname(fileURLToPath(import.meta.url)), Apart = ['places.json', 'storyteller.json', 'answer.json', 'words.json'];
 export const read = (name) => JSON.parse(readFileSync(join(here, name), 'utf8'));
 export const people = () => Object.fromEntries(readdirSync(here).filter((f) => f.endsWith('.json') && !Apart.includes(f)).map((f) => read(f)).map((p) => [p.key, p]));
 
+const told = (text) => text.replace('{short}', Short.told).replace('{long}', Long.told).replace('{sentences}', Long.sentences);
 const list = (all) => Object.entries(all).map(([k, why]) => `${k}: ${why}`).join('; ');
 const named = (all) => list(Object.fromEntries(Object.entries(all).map(([k, why]) => [read(`${k}.json`).name, why])));
 export const Tiers = ['simple', 'crew', 'main'];
@@ -21,7 +24,7 @@ export function stays(person, tier = person.tier, words = read('words.json')) {
     ...(tier === 'crew' && p.crew ? [p.crew] : []),
     ...(tier === 'main' && p.main ? [p.main, `Your plans: ${list(p.plan)}`, `How you are with somebody: a stranger: ${p.grows.stranger} Somebody known: ${p.grows.known} Somebody you rely on: ${p.grows.relied} If they wronged you: ${p.grows.gone}`] : []),
   ];
-  return [...rules, ...who].join('\n\n');
+  return [...rules.map(told), ...who].join('\n\n');
 }
 
 const Minds = Object.keys(read('answer.json').deeds), Look = ['look', 'point'], Beside = ['look', 'walk to', 'sit by', 'wait by'];
@@ -77,7 +80,7 @@ export function wrong(person, answer, m, bounds = read('answer.json').bounds) {
   const out = [], { ways = {} } = answer, all = [ways.one, ways.two, ways.away], theirs = theyCan(person, m), says = answer.says ?? '';
   if (!can(person, m).includes(answer.does)) out.push(`cannot ${answer.does}`);
   if (answer.does === 'say' && !says) out.push('says nothing');
-  if (wordsIn(says) > bounds.line) out.push('too long');
+  if (wordsIn(says) > (wantsMore(/\u00ab(.*)\u00bb/.exec(m.they ?? '')?.[1] ?? '') ? Long : Short).words) out.push('too long');
   if (all.some((w) => !w?.label || !theirs.includes(w.does))) out.push('a way that is not there');
   else {
     if (all.some((w) => wordsIn(w.label) > bounds.way)) out.push('a way too long');

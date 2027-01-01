@@ -1,4 +1,4 @@
-// The drawing of words in the air (words.js has the sums): each people's own letters (letters-<people>.json, open fonts), a line written word by word into one sheet with its glow, and laid over the finished picture, so that nothing in the world can stand before it. The glow is worked out against what is really behind it: that piece of the picture is copied first, and only as much of its light is taken away as the letters need. Nothing is drawn, copied or asked while nobody speaks to whoever looks.
+// The drawing of words in the air (words.js has the sums): each people's own letters (letters-<people>.json, open fonts), a line written word by word into one sheet with its glow, as deep as its words need, and laid over the finished picture, so that nothing in the world can stand before it. The glow is worked out against what is really behind it: that piece of the picture is copied first, and only as much of its light is taken away as the letters need. Nothing is drawn, copied or asked while nobody speaks to whoever looks.
 import { again, linked, program, told } from './gl.js';
 import { WordsLaid$ } from './rules.js';
 import { Faces, darkest, faceIn, faceOf, lightOf, placed, soft, viewOf } from './words.js';
@@ -6,6 +6,16 @@ import { Faces, darkest, faceIn, faceOf, lightOf, placed, soft, viewOf } from '.
 const Colours = { cap: '#e4ffe9', bone: '#fbf3df', chalk: '#ffffff', cone: '#ffecd2', fjord: '#ffefdf', giant: '#e6f4ff', hollow: '#ffe9c4', home: '#fff6e0', hulks: '#fff0d6', peak: '#f2f7ff', rookery: '#ffffff', salt: '#fff0f2', stilt: '#fff3cf' };
 const Said = 0.955, Pad = 0.85, Fades = 0.45, Comes = 0.16, Larger = 0.09, Far = 8;
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+
+export function rowsOf(boxes, wide) {
+  let x = 0, row = 0;
+  return boxes.map((box) => {
+    if (x && x + box > wide) [x, row] = [0, row + 1];
+    const at = [x, row];
+    x += box;
+    return at;
+  });
+}
 
 export const Laid = {
   vert: `layout(location=0) in vec4 at; layout(location=1) in vec2 how; uniform vec2 wide; out vec2 uv; out vec2 is;
@@ -71,17 +81,17 @@ export class Lettering {
 
   *written(words) {
     while (!this.face.ready) yield;
-    const c = (this.pen ??= this.canvas.getContext('2d', { willReadFrequently: true })), { gl, em: Em, wide: Wide, deep: Deep } = this, tall = Em * (0.98 + 0.36 + Pad * 2);
+    const c = (this.pen ??= this.canvas.getContext('2d', { willReadFrequently: true })), { gl, em: Em, wide: Wide } = this, tall = Em * (0.98 + 0.36 + Pad * 2), font = `${Em}px ${this.face.name}, Georgia, serif`;
+    c.font = font;
+    const at = rowsOf(words.map((w) => c.measureText(w.text).width + Pad * 2 * Em), Wide), Deep = Math.max(this.deep, Math.ceil(((at.at(-1)?.[1] ?? 0) + 1) * tall));
+    if (this.canvas.height !== Deep) this.canvas.height = Deep;
     c.globalCompositeOperation = 'source-over';
     c.fillStyle = '#000';
     c.fillRect(0, 0, Wide, Deep);
-    Object.assign(c, { font: `${Em}px ${this.face.name}, Georgia, serif`, textBaseline: 'alphabetic', lineJoin: 'round', lineCap: 'round', globalCompositeOperation: 'lighten' });
+    Object.assign(c, { font, textBaseline: 'alphabetic', lineJoin: 'round', lineCap: 'round', globalCompositeOperation: 'lighten' });
     const space = (c.measureText(' ').width * 1.1) / Em, out = [];
-    let x = 0, y = 0;
-    for (const w of words) {
-      const wide = c.measureText(w.text).width, box = wide + Pad * 2 * Em;
-      if (x + box > Wide) [x, y] = [0, y + tall];
-      const left = x + Pad * Em, base = y + (Pad + 0.98) * Em;
+    for (const [i, w] of words.entries()) {
+      const wide = c.measureText(w.text).width, box = wide + Pad * 2 * Em, x = at[i][0], y = at[i][1] * tall, left = x + Pad * Em, base = y + (Pad + 0.98) * Em;
       for (let k = 0; k <= 12; k++) {
         const u = k / 12;
         Object.assign(c, { strokeStyle: `rgb(0,${Math.round(255 * u)},0)`, lineWidth: 2 * Em * (Pad * 0.94 + (0.31 - Pad * 0.94) * u) });
@@ -90,7 +100,6 @@ export class Lettering {
       c.fillStyle = 'rgb(255,255,0)';
       c.fillText(w.text, left, base);
       out.push({ at: w.at, text: w.text, wide: wide / Em, uv: [x / Wide, y / Deep, (x + box) / Wide, (y + tall) / Deep] });
-      x += box;
       yield;
     }
     yield 'whole';

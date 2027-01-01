@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import Anthropic from '@anthropic-ai/sdk';
 import { paged } from '../room/pages.mjs';
+import { Jokes } from '../minds/jokes.mjs';
 import { doorIn, fromFolder, toClaude } from './doors.mjs';
 import { Minds, worldIn } from './minds.mjs';
 import { priceOf, Prices, Purse } from './purse.mjs';
@@ -196,4 +197,15 @@ test('each silent way out is counted by its reason, and no typed word is in the 
   assert.deepEqual(m.purse.says().typed, { asked: 4, 'by the rules, asks a machine': 1, 'by the rules, rude': 1, answered: 1, 'by the rules, the page never asked': 1 });
   assert.deepEqual(empty.purse.says().typed, { asked: 1, 'by the rules, the purse is low': 1 });
   assert.ok(!/xyzzy/.test(JSON.stringify([m.purse.says(), m.purse.counts])));
+});
+
+test('asked for a joke by the stand-in mind: the long ones come through, what was thrown away or cut is counted by how it was asked, and no word of it', async () => {
+  let n = 0;
+  const m = minds(async () => ({ text: JSON.stringify({ ...Good, deed: 'look', with: 'you', say: Jokes[n++].say }), used: null })), heard = [];
+  for (const { is } of Jokes.slice(0, 8)) heard.push([is, (await m.thinks(typed('tell me a joke'), who)).say]);
+  for (const [i, [is, say]] of heard.entries()) assert.ok(is === 'whole' ? say === Jokes[i].say : Jokes[i].say.startsWith(say), say);
+  assert.equal(await m.thinks(typed('tell me a joke'), who), null);
+  const { typed: t } = m.purse.says();
+  assert.deepEqual(t, { asked: 9, answered: 8, 'cut short': 1, 'thrown away, too long': 2, 'by the rules, too long': 1 });
+  assert.ok(!/hen|crab|gull/.test(JSON.stringify(m.purse.counts)));
 });
