@@ -59,7 +59,14 @@ What a real phone's graphics chip needs for two more people is not measured. Thi
 
 ## What was run
 
-CHECKS
+| | |
+|---|---|
+| Tests | the walk 204, the crossing 74, the site, the phone and the pipeline 87, the room and the people 179, the crossing over the real room 2: all pass. 153 of the walk's and one of the room's are left out on this machine |
+| **One hang** | in the last run the room's night test stood still for eight minutes, and I ended it. Before and after it passed, each time within 20 seconds. I changed nothing on the server. I thought of midnight, set the clock to just before it four times, and it passed. **Cause not found** |
+| Scenes against the real images | all 17 yes, each at the first try. In the run before, two failed. `sea` still asked for the old four. In my own scene the swimmer was beside the wrong raft. Both scenes are put right. After the good run only tests, words and pictures changed |
+| Lint | no errors |
+| The live version's mended checks (c69451888) | merged |
+| Not run | the workflow on GitHub, `try-older`, and the older scenes outside the pipeline. No shader was touched, nor anything under `unity/` |
 
 `tools/web-game/site/try-six.mjs` is the new scene, the seventeenth of the pipeline; `six-seen.mjs` took these pictures; the rule is `tools/walk-sail/Rules/Places.cs` with `places.test.mjs`.
 
