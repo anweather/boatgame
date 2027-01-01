@@ -89,7 +89,7 @@ test('one the player tells is played along, at once and by everybody, and its en
     assert.match(now(third, world, 'deeper'), /told you a knock-knock to its end: the name was "Lettuce"/);
     assert.ok(new Scripted(world).thinks(third).say.length > 1);
     for (const l of [...person.lines.knock.begins, ...person.lines.waits]) assert.ok(l.length < 60);
-    assert.ok(person.lines.knock.begins.every((l) => /knock\W+knock/i.test(l)) && person.lines.waits.length >= 3 && !/\b(yes|no)\b[^.,]*$/i.test(person.lines.waits[0]));
+    assert.ok(person.lines.knock.begins.every((l) => /knock\W+knock/i.test(l)) && person.lines.waits.length >= 3 && person.lines.waits.every((l) => !/\b(yes|no|never|always|good|bad)\b/i.test(l)));
   }
 });
 

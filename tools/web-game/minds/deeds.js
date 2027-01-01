@@ -139,6 +139,25 @@ const isEnd = (then, name) => {
 };
 const keepsTurn = (at, say) => !at || ({ begins: isKnock(say), who: /\bwho\b/i.test(say), asks: /\bwho\W*$/i.test(say), name: isName(say) && !isKnock(say) }[at.part] ?? true);
 
+const Ends = /^[\s\S]*?[.!\u2026]["'\u201d\u2019)]*(?=\s)/;
+export function sayIn(json) {
+  const [, from, quoted, end] = /^\s*(\{\s*"say"\s*:\s*")((?:[^"\\]|\\u[0-9a-fA-F]{4}|\\[^u])*)("?)/.exec(json) ?? [];
+  if (from === undefined) return null;
+  return { say: JSON.parse(`"${quoted}"`), whole: end === '"' };
+}
+
+export function soFar({ say, whole }, m, world) {
+  const at = partOf(m), look = { say, deed: 'look', with: 'you', offers: [] };
+  if (whole) return passes(look, m, world).say ?? '';
+  const first = Ends.exec(say)?.[0] ?? '';
+  return !first || at || isOpen(first) || !within(first, roomOf(m)) ? '' : (passes({ ...look, say: first }, m, world).say ?? '');
+}
+
+export function keepsTo(said, answer, m, world) {
+  if (!answer.why && (answer.say ?? '').startsWith(said)) return answer;
+  return { ...passes({ say: said, deed: 'look', with: 'you', offers: answer.offers ?? [] }, m, world), cut: true };
+}
+
 export function passes(answer, m, world) {
   if (!answer || typeof answer !== 'object') return { why: 'no answer' };
   const deals = m.deals ?? dealt(m, world), thing = String(answer.with ?? '');

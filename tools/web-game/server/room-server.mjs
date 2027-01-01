@@ -29,7 +29,7 @@ export function listed(origins) {
 class Line {
   constructor(socket, address, limits, now) {
     Object.assign(this, { socket, address, limits, seat: null, heard: now, asked: 0, beaten: now, came: now, owed: new Map(), sent: new Map(), waits: new Map(), timer: null, done: false });
-    for (const k of ['states', 'bytes', 'asks', 'excess', 'thoughts']) this[k] = new Bucket(limits[k], now);
+    for (const k of ['states', 'bytes', 'asks', 'excess', 'thoughts', 'aheads']) this[k] = new Bucket(limits[k], now);
   }
 }
 
@@ -337,11 +337,13 @@ export class RoomServer {
   async thinks(line, word, now) {
     const answers = (a) => this.tell(line, JSON.stringify({ t: 'thought', n: word.n, a }));
     if (!this.minds?.on || !plain(word.p)) return answers(null);
-    const kept = word.p.why === 'words' ? 0 : this.limits.keptForWords;
+    const kept = word.p.why === 'words' ? 0 : this.limits.keptForWords, { party } = line.seat, ahead = word.a === 1;
     if (Number.isInteger(word.u) && word.u > 0) this.minds.notAsked(Math.min(word.u, 5));
-    if (line.thoughts.filled(now) < kept + 1 || !line.thoughts.takes(1, now) || !line.address.thoughts.takes(1, now)) return answers(this.minds.counts(word.p, 'too many'));
-    const { party } = line.seat;
-    answers(await this.minds.thinks(word.p, { party: party.code, address: areaOf(line.address.name), seat: line.seat, common: party.common, person: line.seat.crew?.id ?? line.seat.peer }));
+    if (Number.isInteger(word.h) && word.h > 0) this.minds.hadReady(Math.min(word.h, 5));
+    const mayAsk = ahead ? line.aheads.takes(1, now) : line.thoughts.filled(now) >= kept + 1 && line.thoughts.takes(1, now);
+    if (!mayAsk || !line.address.thoughts.takes(1, now)) return answers(ahead ? null : this.minds.counts(word.p, 'too many'));
+    const says = word.s === 1 ? (say, whole) => this.tell(line, JSON.stringify({ t: 'says', n: word.n, say, whole })) : null;
+    answers(await this.minds.thinks(word.p, { party: party.code, address: areaOf(line.address.name), seat: line.seat, common: party.common, person: line.seat.crew?.id ?? line.seat.peer }, { says, ahead }));
   }
 
   leaves(line, now) {

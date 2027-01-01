@@ -14,14 +14,17 @@ What one of the game's own people does next, for the web game (briefs 651, 666 a
 | `scripted.js` | the rules: an answer for every moment, with no network |
 | `hears.js` | a typed sentence taken apart into its thoughts, what kind a clever question is, and a word said in one's own way |
 | `overheard.js` | which talk of two fits what has been done |
-| `jokes.js` | who asks for a joke, which of somebody's own `jokes` comes next, and what stands under it |
+| `knock.js` | a knock-knock over its turns, begun by either: which part comes next, what is answered at once, what stands on the button |
+| `today.js` | what a page saw of a player's day (fell in, lost the mast, six on one raft), and how a mind is told of it |
 | `typed.js`, `typed.json`, `hears.mjs` | what kind of thing somebody typed (a joke, where am I, can you hear me, another tongue...), each with lines of everybody's in `people.json` (`lines.typed`); sixty sentences people type first; and what each gets for an answer: `node tools/web-game/minds/hears.mjs zer` |
 | `prompt.js` | the words put to a mind, and the shape of its answer |
 | `../site/page/hold.js` | the cord, the pole and the glass-blower's fire: tried alone, held by two, the mark after |
 | `../site/page/overhears.js` | lets the two of a talk walk together and speak |
 | `../site/page/keeping.js` | which page moves them when several play; the others show them (`tools/walk-sail/page/folk.js` packs what is told) |
-| `memory.js`, `tiers.js` | rows of who did what; how deep somebody thinks |
+| `memory.js`, `tiers.js` | rows of who did what; how deep somebody thinks: `talkOf` says what kind of talk a moment is, the table `Goes` where that kind goes, `Depth` which model that is, its effort and its time |
 | `answers.mjs`, `costs.mjs` | play the mind by hand; what an hour costs, counted from asked questions |
+| `talk-costs.mjs` | what a talk of ten turns costs by that table, thinking ahead included |
+| `asks.mjs` | forty moments as they are put to a mind, for trying the models; `--hears <folder>` says what the gate makes of their answers |
 | `evening-costs.mjs` | what one evening costs alone and for two, by tier, from the moments of an evening really played |
 
 ```
@@ -34,9 +37,12 @@ node tools/web-game/minds/evening-costs.mjs <folder>/moments.json    # written b
 
 **A new place:** an entry in `places.json`. Somebody can then want to go there, point at it and speak of it. For the page it needs a `town` that can be sailed to (`tools/walk-sail/page/ports.js`), and for a thing to do there a word in `does` and in `Works` (`world.js`), the
 deed behind it in `hand.js`, and its spot in `spotOf` (`minds.js`).
-**Whoever is asked something in words gets words:** an empty line to what was typed or chosen is refused at the gate (`silent`); a mind is asked once more, then the rules speak. What is typed breaks off a thought that is under way, has six seconds and thinks as the crew does (`tierOf`, `typed`). A new kind of sentence is a row in `typed.js` and a line for each person.
-**A joke** is a row in somebody's `jokes` in `people.json`, told word for word with no mind asked: `id` (never used again for another, for a player's page keeps the ids of those told), `about` (words of `Themes` in `jokes.js`), `say` (30 words at most, the surprise in the last of them), `turn` (one sentence: what one expects and what comes; a mind reads it when the player says "I don't get it") and `reply` (what a player may say to it, the first thing by the thumb). `jokeleads` are what they say first when they have none on what was asked, and when those are all told. How one is judged: `docs/work/reviews/web-game/jokes/README.md`.
-**A new person:** an entry in `people.json` with a villager's number `n` in the town's `facts.who`, their file in `people/`, a line for every kind in `lines.typed`, eight `jokes`, and a place to stand in `Spots` (`minds.js`); one the town does not have is made: `town` and `look` in the entry, and `Made` in `minds.js` with a height of its own where they stand on planks (the ground under a pier is the sea's). A new deed is code: `deeds.js`, then whoever's body does it.
+**Whoever is asked something in words gets words:** an empty line to what was typed or chosen is refused at the gate (`silent`); a mind is asked once more, then the rules speak. What is typed breaks off a thought that is under way, goes to the large model when it is more than a greeting, which has seven to nine seconds to the first word (`Depth`); a greeting has six. A new kind of sentence is a row in `typed.js` and a line for each person.
+**Nothing funny is written beforehand.** What a mind is told is what makes a line good (`Rules` in `prompt.js`), how this person is funny (`funny` in `people/<id>.json`: `kinds`, each with how it works for them, and `asked`, how they take being asked for a joke), and what the player did today. No sample joke stands in any of it: a sample is told again. The lines in `lines.typed` are for when no mind answers.
+**Which talk goes where** is one line in `Goes` (`tiers.js`): `own` is the person's own depth (the small model for most), `deep` and `deeper` are the large one with thinking. As the day, or what a party or a person may spend, runs low, all of it goes back to `own`.
+**What is said while a mind thinks:** `thinks` in `people.json` (two things their hands do, the first at once, the second after two seconds) and `lines.waits` (words that fit whatever comes: no yes, no no).
+**A new thing seen of the day** is a row in `Told` in `today.js` (`odd`, how strange it is; `of`, whether it names a place or a person) and a `saw(...)` in the page's `minds.js`. Only what the game itself saw, never what was typed.
+**A new person:** an entry in `people.json` with a villager's number `n` in the town's `facts.who`, their file in `people/`, a line for every kind in `lines.typed`, `lines.knock`, `lines.waits`, `thinks` and a `funny` in their file, and a place to stand in `Spots` (`minds.js`); one the town does not have is made: `town` and `look` in the entry, and `Made` in `minds.js` with a height of its own where they stand on planks (the ground under a pier is the sea's). A new deed is code: `deeds.js`, then whoever's body does it.
 **A line that is not always so** says when: `{ "if": "lit", "say": "..." }`, `not` likewise; `factsOf` in `scripted.js` lists what can be asked (`did light`, `knows zers`, `at caps`, `night`, `friend`...). A line about a lantern or the mast that is not so is refused at the gate (`untrue`), whoever wrote it.
 **A word to carry:** an entry in `words` (`to`, `button`, `is`, the want it `grants`), and `learns` at the topic or the want of whoever tells it.
 **What is typed** goes by weight (`weighs`, `Matters` in `scripted.js`): an offer of help before a question, a question before praise, thanks and a name. `clever` in the lines holds each one's answers by the kind of question (`me`, `think`, `when`, `where`, `how`, `why`, `which`, `yes`, `fear`, `love`, `what`); `next` is always what they want.

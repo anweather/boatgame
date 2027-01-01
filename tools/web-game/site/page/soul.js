@@ -2,7 +2,7 @@
 import { Who } from './friends.js';
 import { flatFar, Walker } from './walker.js';
 
-const Postures = { sit: 'on a seat', floor: 'on the ground' }, Pace = 1.15;
+const Postures = { sit: 'on a seat', floor: 'on the ground' }, Pace = 1.15, Ponders = 2;
 const soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v);
 
 export class Soul {
@@ -87,7 +87,12 @@ export class Soul {
     if (!seated && v.kind !== 'stand' && v.kind !== 'keep') v.kind = 'stand';
     if (!seated) v.turn = aside;
     v.eyes = this.looks ? [this.at[0] + Math.sin(aside) * 20, this.at[1] + 2.4, this.at[2] + Math.cos(aside) * 20] : eyes;
-    this.puts(this.speaksFor > 0 ? `talking, ${seated ?? 'standing'}` : this.thinks > 0.1 ? `chin in hand, ${v.kind === 'floor' ? 'on the ground' : (seated ?? 'standing')}` : seated ? `hands in the lap, ${seated}` : 'listening, standing');
+    this.puts(this.speaksFor > 0 ? `talking, ${seated ?? 'standing'}` : this.thinks > 0 ? this.ponders(seated ?? 'standing') : seated ? `hands in the lap, ${seated}` : 'listening, standing');
+  }
+
+  ponders(how) {
+    const { act } = this.v.figure.folk, name = this.person.thinks[this.thinks < Ponders ? 0 : 1];
+    return [`${name}, ${how}`, `chin in hand, ${how}`, 'listening, standing'].find((n) => act[n]);
   }
 
   waves(dt) {

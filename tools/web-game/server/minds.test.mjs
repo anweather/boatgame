@@ -85,14 +85,29 @@ test('a folder answers what stands in it, for trials', async () => {
   assert.deepEqual(readdirSync(folder).sort(), ['answer-1.json', 'ask-1.json']);
 });
 
-test('the API is asked by its own package: the unchanging first and kept, no thinking, a shape, one try more, and a refusal is a nothing', async () => {
+const streams = (r, { text, stop_reason, thinks = 0 }, pieces = 12) => {
+  const tells = (type, more) => r.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...more })}\n\n`);
+  r.writeHead(200, { 'content-type': 'text/event-stream' });
+  tells('message_start', { message: { id: 'msg_1', type: 'message', role: 'assistant', model: 'm', content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 500, output_tokens: 1, cache_read_input_tokens: 900, cache_creation_input_tokens: 0 } } });
+  return new Promise((done) => setTimeout(() => {
+    tells('content_block_start', { index: 0, content_block: { type: 'text', text: '' } });
+    for (let i = 0; i < text.length; i += pieces) tells('content_block_delta', { index: 0, delta: { type: 'text_delta', text: text.slice(i, i + pieces) } });
+    tells('content_block_stop', { index: 0 });
+    tells('message_delta', { delta: { stop_reason, stop_sequence: null }, usage: { output_tokens: 80 } });
+    tells('message_stop', {});
+    r.end(done);
+  }, thinks));
+};
+
+test('the API is asked by its own package: the unchanging first and kept, the small one with no thinking and the large one with some, a shape, one try more, a refusal is a nothing, and what is broken off is paid as far as it came', async () => {
   const asked = [], replies = [[529, { type: 'error', error: { type: 'overloaded_error', message: 'busy' } }], [200, { stop_reason: 'end_turn', text: JSON.stringify(Good) }], [200, { stop_reason: 'refusal', text: '' }], [200, { stop_reason: 'max_tokens', text: '{"deed":' }]];
   const api = createServer((q, r) => {
     let body = '';
     q.on('data', (d) => (body += d)).on('end', () => {
       asked.push({ path: q.url, key: q.headers['x-api-key'], body: JSON.parse(body) });
-      const [code, said] = replies.shift(), message = code === 200 ? { id: 'msg_1', type: 'message', role: 'assistant', model: 'm', content: said.text ? [{ type: 'text', text: said.text }] : [], stop_reason: said.stop_reason, stop_sequence: null, usage: { input_tokens: 500, output_tokens: 80, cache_read_input_tokens: 900, cache_creation_input_tokens: 0 } } : said;
-      r.writeHead(code, { 'content-type': 'application/json', 'retry-after-ms': '10' }).end(JSON.stringify(message));
+      const [code, said] = replies.shift();
+      if (code === 200) return streams(r, said);
+      r.writeHead(code, { 'content-type': 'application/json', 'retry-after-ms': '10' }).end(JSON.stringify(said));
     });
   });
   await new Promise((r) => api.listen(0, '127.0.0.1', r));
@@ -104,7 +119,16 @@ test('the API is asked by its own package: the unchanging first and kept, no thi
   assert.deepEqual([body.model, body.thinking, body.output_config.effort, body.output_config.format.type, body.system.length, body.system[0].cache_control.type, body.messages.length], ['claude-haiku-5-5', { type: 'disabled' }, 'low', 'json_schema', 2, 'ephemeral', 1]);
   assert.ok(!JSON.stringify(body).includes('K7QM4X') && !JSON.stringify(body).includes('1.2.3.4'));
   assert.equal(await m.thinks(told(), who), null);
+  replies.push([200, { stop_reason: 'end_turn', text: JSON.stringify({ say: 'A hen rows. Only to the left.', deed: 'look', with: 'you', offers: [] }) }], [200, { stop_reason: 'end_turn', text: JSON.stringify(Good), thinks: 400 }]);
   assert.equal(await m.thinks(told(), who), null);
+  const parts = [], joke = await m.thinks(typed('tell me a joke'), who, { says: (say, whole) => parts.push([say, whole]) });
+  assert.deepEqual([asked.at(-1).body.model, asked.at(-1).body.thinking, asked.at(-1).body.output_config.effort, asked.at(-1).body.stream], ['claude-opus-5-5', { type: 'adaptive' }, 'medium', true]);
+  assert.deepEqual([parts, joke.say, joke.tier], [[['A hen rows.', false], ['A hen rows. Only to the left.', true]], 'A hen rows. Only to the left.', 'deeper']);
+  const before = m.purse.spent.day, stop = new AbortController(), cut = toClaude(new Anthropic({ apiKey: 'sk-made-up-for-a-test', baseURL: `http://127.0.0.1:${api.address().port}` }))({ model: 'claude-opus-5-5', stays: ['a'], now: 'b', shape: {}, out: 900, within: 3000, signal: stop.signal });
+  setTimeout(() => stop.abort(new Error('late')), 120);
+  const thrown = await cut.then(() => null, (e) => e);
+  assert.ok(thrown.used.fresh === 500 && thrown.used.out > 10 && thrown.used.out < 120, JSON.stringify(thrown.used));
+  assert.ok(before > 0);
   api.closeAllConnections();
   api.close();
   assert.equal(await doorIn({}), null);
@@ -153,7 +177,7 @@ const slowly = (answers, ms = 5) => {
 test('a typed sentence breaks off the thought for walking up and is answered; it is never lost', async () => {
   const door = slowly([Good, Joke], [500, 5]), m = minds(door), first = m.thinks(told(), who);
   await wait(10);
-  assert.equal((await m.thinks(typed('Tell me a joke'), who)).say, Joke.say);
+  assert.equal((await m.thinks(typed('hello'), who)).say, Joke.say);
   assert.equal(await first, null);
   const said = m.purse.says();
   assert.deepEqual([said['broken off'], said.late, said.failed], [1, 0, 0]);
@@ -168,15 +192,15 @@ test('a second typed sentence waits for the one under way; a third is one too ma
 
 test('silence is no answer to what was typed: it is asked once more, told why, and then the rules speak', async () => {
   const door = slowly([Nothing, Joke]), m = minds(door);
-  assert.equal((await m.thinks(typed('Tell me a joke'), who)).say, Joke.say);
+  assert.equal((await m.thinks(typed('hello'), who)).say, Joke.say);
   assert.match(door.asked[1].now, /answer what they said, in words/);
   assert.ok(door.asked[1].now.startsWith(door.asked[0].now));
   const mute = minds(slowly(Nothing));
-  assert.equal(await mute.thinks(typed('Tell me a joke'), who), null);
+  assert.equal(await mute.thinks(typed('hello'), who), null);
   assert.deepEqual([mute.purse.says().calls, mute.purse.says().typed], [2, { asked: 1, 'by the rules, silent': 1 }]);
   assert.equal(await minds(slowly(Nothing)).thinks(told(), who), null, 'and who walks up is not left in silence either');
   const late = minds(slowly(Nothing, 60), { heard: 100, patience: 80 });
-  await late.thinks(typed('Tell me a joke'), who);
+  await late.thinks(typed('hello'), who);
   assert.equal(late.purse.says().calls, 1, 'no second try when no time is left for it');
 });
 

@@ -465,13 +465,15 @@ class Talking {
     }, m);
   }
 
-  freely(v, text, wait = 0.2, name = nameOf(v), seen = true, stays = 0) {
-    this.makes(v, text, wait, (made) => {
+  freely(v, text, wait = 0.2, name = nameOf(v), seen = true, stays = 0, before = '') {
+    const stood = before && text.startsWith(before) && !this.making.some((x) => x.v === v) ? before : '', now = performance.now();
+    this.makes(v, text.slice(stood.length).trim(), stood ? Math.max(wait, ((v.saysTill ?? 0) - now) / 1000) : wait, (made) => {
+      v.saysTill = performance.now() + made.seconds * 1000;
       if (!made.page) return;
       const lasts = Math.max(stays, lastsFor(text, made.seconds));
       this.words.says(v, made.page, lasts);
       this.under = { text, name, until: performance.now() + lasts * 1000, free: true };
-    }, seen ? { free: true } : null);
+    }, seen ? { free: true } : null, 1, stood);
   }
 
   begins(v, seconds, way) {
@@ -480,10 +482,10 @@ class Talking {
     v.beat = -1;
   }
 
-  makes(v, text, wait, then, mine = null, softly = 1) {
+  makes(v, text, wait, then, mine = null, softly = 1, stood = '') {
     this.making = this.making.filter((x) => x.v !== v);
     const p = this.own(v), sleepy = /^(Mm|\.\.\.)/.test(text) && v.kind === 'sit', m = sleepy ? { ...this.data.murmur, syllable: this.data.murmur.syllable * 1.35, loud: this.data.murmur.loud * 0.7 } : this.data.murmur, made = beatsOf(text, m, p?.[1] ?? 0, v.n * 31 + text.length);
-    this.making.push({ v, made, pen: mine ? this.words.written(made.words) : null, then, mine, softly: softly * (sleepy ? 0.55 : 1), at: performance.now() + wait * 1000, sound: new Hummed(made.beats, { build: v.figure.build, seed: v.n + 11, sleepy }) });
+    this.making.push({ v, made, pen: mine ? this.words.written([...stood.split(' ').filter(Boolean).map((word) => ({ text: word, at: -9 })), ...made.words]) : null, then, mine, softly: softly * (sleepy ? 0.55 : 1), at: performance.now() + wait * 1000, sound: new Hummed(made.beats, { build: v.figure.build, seed: v.n + 11, sleepy }) });
   }
 
   step(dt, clock) {

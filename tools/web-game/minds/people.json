@@ -12,6 +12,7 @@
   "people": [
     {
       "id": "rar",
+      "thinks": ["clapping", "chin in hand"],
       "called": "singer|man who sings|fisherman",
       "about": "Rar, who fishes and sings, by the water at the dock with a basket (he)",
       "n": 14,
@@ -114,7 +115,7 @@
       },
       "lines": {
         "knock": {"begins": ["Knock, knock. On the pull.", "Knock, knock! No, wait, I am to be calm. Knock, knock."], "who": ["Who's there? And does he row?", "Who's there? Come in, mind the basket."], "gone": ["I had one. I laughed, and it fell in.", "Gone. It had such a good end, too."]},
-        "waits": ["Wait, wait.", "Oh! Hold on.", "No, let me. Let me.", "Hm! Wait."],
+        "waits": ["Wait, wait.", "Oh! Hold on.", "Let me. Let me.", "Hm! Wait."],
         "hello": ["You! I have a verse about you.", "There you are. I was at the second line."],
         "again": [{"if": "did verse", "say": "I kept your line warm."}, "Back again. So is the tide.", "Good, you. I had run out of rhymes."],
         "comes": ["Pull, and breathe. I am coming.", "Good. My legs were asleep, they had heard the verse."],
@@ -254,6 +255,7 @@
     },
     {
       "id": "zer",
+      "thinks": ["nodding", "chin in hand"],
       "called": "old (woman|lady)( on the dock| at home)?",
       "about": "Zer, old, sharp of hearing, sits on the last plank of the dock (she)",
       "n": 20,
@@ -431,6 +433,7 @@
     },
     {
       "id": "kas",
+      "thinks": ["hands on the hips", "chin in hand"],
       "called": "man (in|up) the tree|man with the hat",
       "about": "Kas, who grows breadfruit and climbs, by the long mast above the beach (he)",
       "n": 2,
@@ -483,7 +486,7 @@
       },
       "lines": {
         "knock": {"begins": ["Knock, knock. That was the trunk.", "Knock, knock. From above, nearly."], "who": ["Who's there? Louder, I am high up.", "Who's there? Mind the ladder."], "gone": ["I had it up there. It did not come down.", "Nearly. It was nearly there."]},
-        "waits": ["Wait. I can nearly see it.", "Hold on.", "Ah. No. Ah!", "One moment, up here."],
+        "waits": ["Wait. I can nearly see it.", "Hold on.", "Ah! Ah. Wait.", "One moment, up here."],
         "hello": ["Up here! No, down here. I came down.", "I saw you land. Tidy. Nearly tidy."],
         "again": [{"if": "did carry", "say": "He has not moved since we laid him. I looked."}, "I saw you coming. You were a nut, then a person.", "You again. I had you down as a gull."],
         "offered": [{"if": "near mast", "deed": "haul mast", "say": "You there, I here. Nearly ready. Ready."}, {"say": "Together? Yes. But from the ground this time."}],
@@ -592,6 +595,7 @@
     },
     {
       "id": "niloth",
+      "thinks": ["nodding", "chin in hand"],
       "called": "woman with the nets?|rar.s wife",
       "about": "Niloth, who dries nets, on the dock; married to Rar (she)",
       "n": 15,
@@ -638,7 +642,7 @@
       },
       "lines": {
         "knock": {"begins": ["Knock, knock. ...I do not hurry.", "Knock. ...Knock."], "who": ["Who's there? ...Not Rar, I would have heard.", "Who's there? ...Come in slowly."], "gone": ["I stopped in the middle. ...And now it is gone.", "It walked off. ...They do that here."]},
-        "waits": ["Mm. ...Wait.", "Let me sit with that.", "Hm. ...Yes.", "One moment. ...One more."],
+        "waits": ["Mm. ...Wait.", "Let me sit with that.", "Hm. ...Hm.", "One moment. ...One more."],
         "hello": ["Say it slowly. And then perhaps not at all.", "You smell of far away. And of fish."],
         "again": [{"if": "did quiet", "say": "The good side is free."}, "You are back. The wind said so.", "Stand there. No, there. Good."],
         "offered": [{"say": "Together? Sit, then. That is already together."}],
@@ -746,6 +750,7 @@
     },
     {
       "id": "widow",
+      "thinks": ["chin in hand", "listening"],
       "called": "(old )?(woman|lady) (with|by|under|at) the (lanterns?|line|lamps?)|lantern (woman|lady)",
       "about": "the widow, who looks after the lantern line at the landing of the caps (she)",
       "town": "cap-landing",
@@ -941,6 +946,7 @@
     },
     {
       "id": "loth",
+      "thinks": ["hands on the hips", "chin in hand"],
       "called": "boat ?(builder|wright)|woman (with|at) the (cord|crutches|boats?)",
       "about": "Loth, who builds the boats, at the two crutches by the dock (she)",
       "n": 17,
@@ -1115,6 +1121,7 @@
     },
     {
       "id": "pilot",
+      "thinks": ["shading the eyes", "chin in hand"],
       "called": "man (on|at) the (pier|dock)|man (in|with) the (pale |white )?coat",
       "about": "the pilot, in a pale coat, on the pier of the caps (he)",
       "town": "cap-landing",
@@ -1280,6 +1287,7 @@
     },
     {
       "id": "blower",
+      "thinks": ["chin in hand", "hands on the hips"],
       "called": "glass( ?-?blower| woman| lady| maker)|woman (at|by) the (fire|furnace)",
       "about": "the glass-blower, at the small furnace by the mole of the Smoking Mountain (he)",
       "town": "cone-landing",

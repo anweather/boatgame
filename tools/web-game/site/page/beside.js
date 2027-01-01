@@ -1,4 +1,4 @@
-// What stands over the picture when one is beside somebody with a mind: the game's round mark on them, three short things to do or say by one's thumb and one's own words under them, and, where the town has no lettering of its own (at sea), their line by their head; and three small dots over whoever is thinking of an answer. Plain buttons, no window, nothing that stays when nobody is near. It is told what to show and says what was pressed.
+// What stands over the picture when one is beside somebody with a mind: the game's round mark on them, three short things to do or say by one's thumb and one's own words under them, and, where the town has no lettering of its own (at sea), their line by their head. Plain buttons, no window, nothing that stays when nobody is near. It is told what to show and says what was pressed.
 import { Says } from './says.js';
 import { shown, worded } from './signs.js';
 
@@ -17,7 +17,6 @@ export class Beside {
     Object.assign(this, { touch, chosen, typed, note, at: null, offers: null });
     this.mark = make('b', { id: 'meets' });
     this.said = make('q', { id: 'said' });
-    this.thought = make('i', { id: 'thinks', innerHTML: '<b></b><b></b><b></b>' });
     this.list = make('div', { id: 'offers' });
     this.form = make('form', { id: 'own' });
     this.form.innerHTML = `<input id="own-words" maxlength="200" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" aria-label="${Says.ownWords}" placeholder="${Says.ownWords}"><button type="submit">${Says.send}</button><p></p>`;
@@ -40,7 +39,7 @@ export class Beside {
     };
     addEventListener('keydown', this.keys);
     shown.add((this.stands = () => (this.at ? [{ mark: this.kind, at: this.at }] : [])));
-    document.body.append(this.mark, this.said, this.thought, this.list, this.form);
+    document.body.append(this.mark, this.said, this.list, this.form);
   }
 
   get words() {
@@ -55,11 +54,6 @@ export class Beside {
     this.kind = kind;
     this.mark.classList.toggle('on', !!at);
     if (at) this.mark.style.transform = `translate(${at[0].toFixed(1)}px, ${at[1].toFixed(1)}px)`;
-  }
-
-  thinks(at) {
-    this.thought.classList.toggle('on', !!at);
-    if (at) this.thought.style.transform = `translate(${Math.max(40, Math.min(innerWidth - 40, at[0])).toFixed(1)}px, ${Math.max(70, at[1]).toFixed(1)}px)`;
   }
 
   says(at, text) {
@@ -139,6 +133,6 @@ export class Beside {
     removeEventListener('keydown', this.keys);
     shown.delete(this.stands);
     document.body.classList.remove('beside');
-    for (const e of [this.mark, this.said, this.thought, this.list, this.form]) e.remove();
+    for (const e of [this.mark, this.said, this.list, this.form]) e.remove();
   }
 }

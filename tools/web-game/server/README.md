@@ -27,7 +27,7 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
 | `asks.mjs` | what a browser asks of the worlds it has the keys of |
 | `room-server.mjs` | HTTP and WebSockets, the counting, the letting go |
 | `server.mjs` | starts it from PORT, HOST, ORIGINS, BEHIND_PROXY, HEARD, HEARS, WORLDS (`HEARD/worlds` if not said, 0: none are kept), and for the minds ANTHROPIC_API_KEY, MINDS, MINDS_FOLDER, MINDS_MONTH, MINDS_DAY, MINDS_HOUR, MINDS_PARTY, MINDS_ADDRESS, MINDS_COMMON, MINDS_PERSON, MINDS_OWNER; COMMON=0: no common world |
-| `minds.mjs`, `doors.mjs`, `purse.mjs`, `prices.json` | what a page of somebody seated asks about the game's own people (`think`), who answers it, what it may cost; the rules they go by are in [`../minds`](../minds/README.md) |
+| `minds.mjs`, `doors.mjs`, `purse.mjs`, `prices.json` | what a page of somebody seated asks about the game's own people (`think`), who answers it, and sentence by sentence as it comes (`says`), what it may cost; the rules they go by are in [`../minds`](../minds/README.md) |
 | `pages.Dockerfile`, `live/` | the made site as an image; the install that keeps itself up to date |
 | `badline.mjs`, `trial.mjs`, `trial-server.mjs` | a bad line, a crowd |
 
@@ -133,9 +133,10 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
 | pages telling how far they came, one address; in all | 60, then 6 a minute; 600, then 10 a second | nothing: they are missing in the sums |
 | one message told | 4 KB, 300 letters | the box takes no more |
 | thoughts asked for, each | 8, then 0.4 a second; one at a time | the rules answer |
+| thoughts asked ahead, each | 6, then 0.25 a second; one at a time, and none when the purse runs low | the tap asks itself |
 | thoughts from one address; in all | 40, then 2 a second, 8 at once; 24 at once | the rules answer |
 | a company that fails four times running; that refuses the key | left alone a minute; five minutes | the rules answer |
-| money for the minds | 50 dollars a month, 4 a day, a quarter of the day an hour, 0.50 a party a day, 2 an address a day; in the common worlds 3.20 a day for all of them together and 0.65 a person | nothing: people think a tier less deep, at the end all go by rules |
+| money for the minds | 50 dollars a month, 4 a day, a quarter of the day an hour, 0.50 a party a day, 2 an address a day; in the common worlds 3.20 a day for all of them together and 0.65 a person | nothing: with a quarter left of a party's, a person's, an address's or the hour's the large model is no longer asked, with a quarter left of the day's or the month's people think a tier less deep, at the end all go by rules |
 | wrong secrets at `/minds` | 5, then 1 a minute | nothing |
 | what was done with the game's people | 48 rows a party, one each 0.4 s | nothing |
 | what is kept | 256 KB of words a day, 16 MB in all, 60 days | as for answers; a full disk too |

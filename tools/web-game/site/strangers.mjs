@@ -21,10 +21,10 @@ const alone = args.includes('--alone'), asked = new Map();
 async function mindsIn() {
   if (!args.includes('--minds')) return null;
   const [{ Minds }, { fromFolder }, { Purse }] = await Promise.all(['minds', 'doors', 'purse'].map((f) => import(`../server/${f}.mjs`))), minds = new Minds({ door: fromFolder(resolve(args[args.indexOf('--minds') + 1])), purse: new Purse({ limits: { party: 9, address: 99, day: 99 } }), within: 6e5, patient: 6e5 }), thinks = minds.thinks.bind(minds);
-  minds.thinks = async (p, who) => {
+  minds.thinks = async (p, who, more) => {
     asked.set(who.party, null);
     try {
-      return await thinks(p, who);
+      return await thinks(p, who, more);
     } finally {
       asked.delete(who.party);
     }

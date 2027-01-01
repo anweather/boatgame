@@ -1,11 +1,11 @@
-// The minds on the server: a page of somebody who sits in a party asks what one person does now, in small words both know (minds/moment.js); here it is checked, the tier worked out, the purse asked for the most it can cost, the words put together (minds/prompt.js), the door asked, and the answer let through the gate (minds/deeds.js) or not at all. `null` means: let the rules answer; it never throws, whatever it is told. One thought at a time for a seat, but a sentence somebody typed breaks off the one under way or waits for it, has more time, and is asked once more when nothing or nothing that can be said came back; a few for an address, so many for all, and none without a player there. A door that fails again and again, or refuses the key, is left alone for a while. Why the rules had to answer is counted by its reason, for what was typed, chosen and walking up each by itself, and never kept in words.
+// The minds on the server: a page of somebody who sits in a party asks what one person does now, in small words both know (minds/moment.js); here it is checked, the tier worked out, the purse asked for the most it can cost, the words put together (minds/prompt.js), the door asked, and the answer let through the gate (minds/deeds.js) or not at all. `null` means: let the rules answer; it never throws, whatever it is told. One thought at a time for a seat, but a sentence somebody typed breaks off the one under way or waits for it, has more time, and is asked once more when nothing or nothing that can be said came back; a few for an address, so many for all, and none without a player there. Small talk goes to the person's own model, what counts to the large one, which thinks first (minds/tiers.js): its line is told sentence by sentence as it comes, each through the gate before it is said, and what was said is never taken back; while nothing has come of it for a while the small model is asked too, and its answer stands in when the large one is late, refused or too dear. A page may also ask ahead, for the one thing to say that stands under the thumb: that is thought in a lane of its own, dropped when something else is said, and not done at all when the purse runs low. The end a mind made with the name of a knock-knock is kept for that seat until it is asked for. A door that fails again and again, or refuses the key, is left alone for a while. How long each kind of talk took is kept (purse.timed). Why the rules had to answer is counted by its reason, for what was typed, chosen and walking up each by itself, and never kept in words.
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { mostOf, paidFor } from './purse.mjs';
 
 const home = ['./minds/', '../minds/'].map((d) => new URL(d, import.meta.url)).find((d) => existsSync(fileURLToPath(new URL('world.js', d)))), read = (f) => JSON.parse(readFileSync(new URL(f, home), 'utf8')), part = (f) => import(new URL(f, home).href);
-const [{ World }, { passes }, { sound }, { Shape, now: nowOf, onceMore, stands }, { asksMachine, isRude }, { Depth, thinksNow, tierOf }, { isRow, Memory }] = await Promise.all(['world.js', 'deeds.js', 'moment.js', 'prompt.js', 'scripted.js', 'tiers.js', 'memory.js'].map(part));
-export const Within = 2400, Heard = 5700, Patient = 6000, Patience = 1300, Day = 86400e3, AtOnce = { all: 24, address: 8 }, Fails = 4, Rests = 60e3, RestsLong = 300e3;
+const [{ World }, { keepsTo, passes, sayIn, soFar }, { sound }, { Shape, now: nowOf, onceMore, stands }, { asksMachine, isRude }, { Depth, isDeep, talkOf, thinksNow, tierOf }, { isRow, Memory }, { atOnce, nameIn, partOf }] = await Promise.all(['world.js', 'deeds.js', 'moment.js', 'prompt.js', 'scripted.js', 'tiers.js', 'memory.js', 'knock.js'].map(part));
+export const Within = 2400, Heard = 5700, Patient = 6000, Patience = 1300, Spare = 2500, Rest = 4000, Plans = 600e3, Day = 86400e3, AtOnce = { all: 24, address: 8 }, Fails = 4, Rests = 60e3, RestsLong = 300e3;
 const BrokenOff = 'broken off', Hows = { words: 'typed', said: 'chosen', spoken: 'walked up' }, Busy = [429, 529], NotPaid = (e) => (e?.status >= 400 && e.status < 500 && ![408, 499].includes(e.status)) || e?.status === 529, wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export function remembers({ rows, worn }, row) {
@@ -20,8 +20,8 @@ export function worldIn() {
 }
 
 export class Minds {
-  constructor({ door, purse, world = worldIn(), clock = () => Date.now(), within = Within, heard = Heard, patient = Patient, patience = Patience, atOnce = AtOnce, again = 150 }) {
-    Object.assign(this, { door, purse, world, clock, within, heard, patient, patience, atOnce, again, asking: new Map(), failed: 0, restsTill: 0 });
+  constructor({ door, purse, world = worldIn(), clock = () => Date.now(), within = Within, heard = Heard, patient = Patient, patience = Patience, most = AtOnce, again = 150, spare = Spare, slower = 1 }) {
+    Object.assign(this, { door, purse, world, clock, within, heard, patient, patience, most, again, spare, slower, asking: new Map(), aheads: new Map(), planned: new Map(), failed: 0, restsTill: 0 });
   }
 
   get on() {
@@ -32,16 +32,44 @@ export class Minds {
     return isRow([...row, 0], this.world);
   }
 
-  async thinks(p, whose) {
+  async thinks(p, whose, { says = null, ahead = false } = {}) {
+    const began = performance.now(), times = { talk: null, first: null };
     let said;
     try {
-      said = await this.thought(p, whose);
+      said = await this.thought(p, whose, { ahead, times, says: (say, whole) => {
+        times.first ??= performance.now() - began;
+        says?.(say, whole);
+      } });
     } catch {
       this.purse.count('broke');
       said = 'broke';
     }
     if (said === 'no door') return null;
-    return this.counts(p, said);
+    if (typeof said !== 'string') this.plans(whose.seat, p, said);
+    if (typeof said !== 'string' && times.talk) this.purse.timed(`${times.talk}${ahead ? ', ahead' : ''}`, times.first, performance.now() - began);
+    return ahead ? this.countsAhead(said) : this.counts(p, said);
+  }
+
+  countsAhead(said) {
+    this.purse.count('thought ahead: asked');
+    if (typeof said === 'string') return this.purse.count(`thought ahead: not, ${said}`), null;
+    return said;
+  }
+
+  hadReady(many) {
+    this.purse.count('thought ahead: taken', many);
+  }
+
+  plans(seat, p, { say, then }) {
+    if (then) this.planned.set(seat, { who: p.who, name: nameIn(say), then, till: this.clock() + Plans });
+    for (const [k, plan] of this.planned) if (plan.till < this.clock()) this.planned.delete(k);
+  }
+
+  endFor(seat, m) {
+    const plan = this.planned.get(seat), at = partOf(m);
+    if (at?.part !== 'end' || plan?.who !== m.who || plan.name !== at.name) return null;
+    const a = passes({ say: plan.then, deed: 'look', with: 'you', offers: [{ do: 'say', with: '', say: 'Another one!' }] }, m, this.world);
+    return a.why ? null : a;
   }
 
   counts(p, said) {
@@ -58,7 +86,7 @@ export class Minds {
 
   isFull(address) {
     const all = [...this.asking.values()];
-    return all.length >= this.atOnce.all || all.filter((a) => a.address === address).length >= this.atOnce.address;
+    return all.length >= this.most.all || all.filter((a) => a.address === address).length >= this.most.address;
   }
 
   async comesFirst(seat, typed) {
@@ -71,63 +99,109 @@ export class Minds {
     return this.asking.has(seat) ? 'too many' : '';
   }
 
-  async thought(p, { seat, ...whose }) {
+  async thought(p, { seat, ...whose }, { says, ahead, times }) {
     if (!this.door) return 'no door';
     const now = this.clock(), m = sound({ ...p, day: Math.floor(now / Day) }, this.world, now);
     if (!m) return this.purse.count('unsound'), 'unsound';
     if (m.why === 'words' && asksMachine(m.words)) return 'asks a machine';
     if ([m.words, m.chose?.say].some((text) => text && isRude(text))) return 'rude';
+    if (ahead && m.why !== 'said') return 'nothing to say';
     m.talk = m.talk.filter(([, text]) => !isRude(text));
-    const typed = m.why === 'words', person = this.world.people.get(m.who), tier = tierOf({ base: person.tier, spoken: m.spoken, typed, aboard: m.comes || m.afloat, sinks: this.purse.sinks() });
+    const person = this.world.people.get(m.who), typed = m.why === 'words', sinks = this.purse.sinks(), ready = sinks < 3 ? atOnce(m, person, { minds: true }) : null, known = ready ? passes(ready, m, this.world) : this.endFor(seat, m);
+    if (known && !known.why) return { ...known, tier: 'at once' };
+    const lows = this.purse.lows(whose), talk = talkOf(m), of = { base: person.tier, spoken: m.spoken, typed, aboard: m.comes || m.afloat, sinks }, small = tierOf(of), tier = tierOf({ ...of, talk, lows });
+    if (ahead && (sinks || lows)) return 'the purse is low';
     if (!thinksNow(tier, { why: m.why, spoken: m.spoken })) return tier === 'scripted' ? 'the purse is low' : 'not worth a thought';
     if (now < this.restsTill && this.restsTill - now <= RestsLong) return this.purse.count('rests'), 'the door rests';
-    const waits = this.asking.has(seat) && await this.comesFirst(seat, typed);
+    const lane = ahead ? this.aheads : this.asking;
+    this.aheads.get(seat)?.stop.abort(new Error(BrokenOff));
+    const waits = !ahead && lane.has(seat) && await this.comesFirst(seat, typed);
     if (waits) return waits;
-    if (this.isFull(whose.address)) return this.purse.count('crowded'), 'crowded';
+    if (ahead ? this.aheads.size >= this.most.all / 2 : this.isFull(whose.address)) return this.purse.count('crowded'), 'crowded';
+    times.talk = talk;
     let over;
-    const on = { address: whose.address, typed, stop: new AbortController(), over: new Promise((r) => (over = r)) }, within = typed ? this.heard : m.spoken || m.why === 'happened' ? this.within : this.patient, till = performance.now() + within, late = setTimeout(() => on.stop.abort(new Error('late')), within);
-    this.asking.set(seat, on);
+    const on = { address: whose.address, typed, stop: new AbortController(), over: new Promise((r) => (over = r)) }, asked = { m, whose, on, now, says };
+    lane.set(seat, on);
     try {
-      const asked = { m, tier, whose, on, within, now }, text = nowOf(m, this.world, tier), first = await this.once(asked, text);
-      if (!first.why || !typed || first.ends || till - performance.now() < this.patience) return first.why ?? first;
-      this.purse.count('asked once more');
-      const second = await this.once({ ...asked, within: Math.ceil(till - performance.now()) }, onceMore(text, first.why, m));
-      return second.why ?? second;
+      return await (isDeep(tier) ? this.deeply({ ...asked, tier, small: small === 'scripted' ? 'simple' : small }) : this.quickly({ ...asked, tier, within: typed ? this.heard : m.spoken || m.why === 'happened' ? this.within : this.patient }));
     } finally {
-      clearTimeout(late);
-      this.asking.delete(seat);
+      if (lane.get(seat) === on) lane.delete(seat);
       over();
     }
   }
 
-  async once({ m, tier, whose, on, within, now }, text) {
-    const { model, out } = Depth[tier], stays = stands(this.world, m.who, tier), pays = this.purse.takes(mostOf(model, { stays, now: text, out }), whose), { signal } = on.stop;
+  async quickly({ tier, within, ...asked }) {
+    const { m, on } = asked, typed = m.why === 'words', till = performance.now() + within, late = setTimeout(() => on.stop.abort(new Error('late')), within), text = nowOf(m, this.world, tier), { signal } = on.stop;
+    try {
+      const first = await this.once({ ...asked, tier, within, signal }, text);
+      if (!first.why || !typed || first.ends || till - performance.now() < this.patience) return first.why ?? first;
+      this.purse.count('asked once more');
+      const second = await this.once({ ...asked, tier, within: Math.ceil(till - performance.now()), signal }, onceMore(text, first.why, m));
+      return second.why ?? second;
+    } finally {
+      clearTimeout(late);
+    }
+  }
+
+  async deeply({ tier, small, says, ...asked }) {
+    const { m, on } = asked, limit = Depth[tier].within * this.slower, deep = new AbortController(), other = new AbortController(), gives = (c) => () => c.abort(on.stop.signal.reason), all = [deep, other].map(gives);
+    let said = '', late = setTimeout(() => deep.abort(new Error('late')), limit), spare = null;
+    const hears = (say, whole) => {
+      if (!said) clearTimeout(late), clearTimeout(waits), (late = setTimeout(() => deep.abort(new Error('late')), Rest)), other.abort(new Error(BrokenOff));
+      said = say;
+      says(say, whole);
+    }, asksSmall = (why = null) => (spare ??= this.once({ ...asked, tier: small, within: this.heard, signal: other.signal }, why ? onceMore(nowOf(m, this.world, small), why, m) : nowOf(m, this.world, small))), waits = setTimeout(asksSmall, this.spare);
+    for (const f of all) on.stop.signal.addEventListener('abort', f);
+    try {
+      const first = await this.once({ ...asked, tier, within: limit + Rest, signal: deep.signal, says: hears }, nowOf(m, this.world, tier));
+      if (!first.why) return first;
+      if (first.why === BrokenOff || on.stop.signal.aborted) return BrokenOff;
+      clearTimeout(waits);
+      this.purse.count('the small model stood in');
+      const second = await Promise.race([asksSmall(first.ends ? null : first.why), wait(first.why === 'late' ? this.patience : this.heard).then(() => ({ why: 'late' }))]);
+      if (!second.why) says(second.say, true);
+      return second.why ? first.why : second;
+    } finally {
+      clearTimeout(late);
+      clearTimeout(waits);
+      other.abort(new Error(BrokenOff));
+      for (const f of all) on.stop.signal.removeEventListener('abort', f);
+    }
+  }
+
+  async once({ m, tier, whose, within, now, signal, says = null }, text) {
+    const { model, out, effort } = Depth[tier], stays = stands(this.world, m.who, tier), pays = this.purse.takes(mostOf(model, { stays, now: text, out }), whose);
     if (!pays) return { why: 'the purse is empty', ends: true };
-    const began = performance.now();
-    let paid = 0;
+    const began = performance.now(), how = Hows[m.why] ?? 'by itself', hears = says && ((json) => {
+      const so = signal.aborted ? null : sayIn(json), say = so && (so.whole || !said) ? soFar(so, m, this.world) : '';
+      if (say.length > said.length && say.startsWith(said)) says((said = say), so.whole);
+    });
+    let paid = 0, said = '';
     try {
       await this.purse.sure();
       signal.throwIfAborted();
       this.purse.count('calls');
       paid = null;
-      const { text: said, used } = await this.asks({ model, stays, now: text, shape: Shape, out, within, signal });
+      const { text: json, used } = await this.asks({ model, effort, stays, now: text, shape: Shape, out, within, signal, hears });
       paid = paidFor(model, used);
       this.failed = 0;
       this.purse.took(performance.now() - began, `${m.who}, ${tier}`);
-      const answer = passes(JSON.parse(said), m, this.world);
-      const { cut, ...does } = answer, how = Hows[m.why] ?? 'by itself';
+      const answer = passes(JSON.parse(json), m, this.world), { cut, ...does } = said ? keepsTo(said, answer, m, this.world) : answer;
       if (cut) this.purse.count(`${how}: cut short`);
-      if (!answer.why) return { ...does, tier };
       if (answer.why === 'too long') this.purse.count(`${how}: thrown away, too long`);
+      if (!does.why) return { ...does, tier };
       this.purse.count('refused');
       this.purse.count(`why ${answer.why.split(':')[0]}`);
       return { why: answer.why.split(':')[0] };
     } catch (e) {
       if (NotPaid(e)) paid = 0;
-      if (e instanceof SyntaxError) return this.purse.count('refused'), { why: 'no sense' };
-      if (signal.aborted && signal.reason?.message === BrokenOff) return this.purse.count('broken off'), { why: 'broken off', ends: true };
-      this.fails(e, signal.aborted, now);
-      return { why: signal.aborted ? 'late' : 'failed', ends: true };
+      if (e?.used) paid = paidFor(model, e.used);
+      const broken = signal.aborted && signal.reason?.message === BrokenOff;
+      if (broken) this.purse.count('broken off');
+      else if (e instanceof SyntaxError) this.purse.count('refused');
+      else this.fails(e, signal.aborted, now);
+      if (said && !broken) return { ...keepsTo(said, { why: 'late' }, m, this.world), tier, cut: undefined };
+      return broken ? { why: BrokenOff, ends: true } : e instanceof SyntaxError ? { why: 'no sense' } : { why: signal.aborted ? 'late' : 'failed', ends: true };
     } finally {
       pays(paid);
     }

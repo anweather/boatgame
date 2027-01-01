@@ -23,10 +23,10 @@ if (!part) {
 
 const told = [], tells = async ({ stays, now, model }) => {
   await wait(900);
-  const typed = /up to \d+ words/.test(now), say = typed ? Jokes[told.length % Jokes.length].say : 'Quiet today.', text = JSON.stringify({ deed: 'look', with: 'you', say, offers: [{ do: 'say', with: '', say: 'Another one, please.' }, { do: 'sit', with: '', say: '' }, { do: 'leave', with: '', say: 'Good day, then.' }] }), used = { fresh: tokensOf(now.length), read: tokensOf(stays.join('').length), kept: 0, out: tokensOf(text.length) };
+  const typed = /up to 30 words/.test(now), say = typed ? Jokes[told.length % Jokes.length].say : 'Quiet today.', text = JSON.stringify({ deed: 'look', with: 'you', say, offers: [{ do: 'say', with: '', say: 'Another one, please.' }, { do: 'sit', with: '', say: '' }, { do: 'leave', with: '', say: 'Good day, then.' }] }), used = { fresh: tokensOf(now.length), read: tokensOf(stays.join('').length), kept: 0, out: tokensOf(text.length) };
   if (typed) told.push({ say, model, used });
   return { text, used };
-}, purse = new Purse(), asks = part === 'mind' ? mkdtempSync(join(tmpdir(), 'minds-')) : null, b = await browsed({ server: { late: 30, more: 20, minds: asks || part === 'jokes' ? new Minds({ door: asks ? fromFolder(asks) : tells, purse }) : null } }), wrong = [];
+}, purse = new Purse(), asks = part === 'mind' ? mkdtempSync(join(tmpdir(), 'minds-')) : null, b = await browsed({ server: { late: 30, more: 20, minds: asks || part === 'jokes' ? new Minds({ door: asks ? fromFolder(asks) : tells, purse, spare: 1e6 }) : null } }), wrong = [];
 const holds = (what, fine, more = '') => {
   console.log(`${fine ? 'yes' : 'NO '} ${part}: ${what}${more ? ` (${more})` : ''}`);
   if (!fine) wrong.push(what);
@@ -54,7 +54,10 @@ async function begins(at = 'home', name = 'ann') {
     v.worker.postMessage(c ? { leg: 1, castOff: true, puts: [...d.map((x, i) => x + (c[i] - x) * 0.93), (Math.atan2(c[0] - d[0], c[1] - d[1]) * 180) / Math.PI] } : { leg: 1, castOff: true, puts: [d[0] + s[0] * 5, d[1] + s[1] * 5, (Math.atan2(-s[0], -s[1]) * 180) / Math.PI] });
   }, at);
   holds('somebody with a mind is there', await until(p, (key) => window.walk.key === key && window.walk.life && window.walk.voyage.minds?.hand, { caps: 'cap-landing', mountain: 'cone-landing' }[at] ?? 'home-village', 40000));
-  await p.evaluate(() => (window.walk.voyage.minds.soon = []));
+  await p.evaluate((isAsked) => {
+    window.walk.voyage.minds.soon = [];
+    if (isAsked) window.walk.voyage.minds.thinksAhead = () => {};
+  }, isAsked);
   return p;
 }
 
@@ -1049,24 +1052,24 @@ async function mind() {
     await p.fill('#own-words', words);
     await p.keyboard.press('Enter');
     return Date.now();
-  }, spoken = (say, ms = 7000) => until(p, (say) => window.walk.voyage.minds.log.at(-1)?.[2] === 'words' && (!say || window.walk.voyage.minds.log.at(-1)[6] === say), say, ms), none = { deed: 'nothing', with: '', say: '', offers: [] }, thinks = () => p.evaluate(() => [document.getElementById('thinks').classList.contains('on'), window.walk.voyage.minds.hand.friend.figure.folk.acts[window.walk.voyage.minds.hand.friend.figure.over]?.name ?? '']);
+  }, spoken = (say, ms = 7000) => until(p, (say) => window.walk.voyage.minds.log.at(-1)?.[2] === 'words' && (!say || window.walk.voyage.minds.log.at(-1)[6] === say), say, ms), none = { deed: 'nothing', with: '', say: '', offers: [] }, thinks = () => p.evaluate(() => [window.walk.voyage.minds.log.some((l) => l[0] === 'waits'), window.walk.voyage.minds.hand.friend.figure.folk.acts[window.walk.voyage.minds.hand.friend.figure.over]?.name ?? '']);
   let from = await types('Tell me a story');
   const heard = await answered(null), its = [...seen].at(-1);
   holds('what was typed stands apart', /<said>Tell me a story<\/said>$/.test(heard?.now ?? ''));
   await wait(450);
   const at = await thinks();
-  holds('half a second after it he shows that he thinks: three dots, a hand to the chin', at[0] && /^chin in hand/.test(at[1]), at.join(', '));
+  holds('half a second after it he shows with his hands that he thinks', !at[0] && /^(clapping|nodding|chin in hand)/.test(at[1]), at.join(', '));
   await step('1-thinks', p);
   await wait(Math.max(0, 4300 - (Date.now() - from)));
   writeFileSync(join(asks, its.replace('ask', 'answer')), JSON.stringify({ ...none, deed: 'look', with: 'you', say: 'A hen rows better. She only goes left.' }));
   holds('a line that comes after more than four seconds is still said', await spoken('A hen rows better. She only goes left.'), `${((Date.now() - from) / 1000).toFixed(1)} s`);
   await wait(300);
-  holds('and the dots are gone', !(await thinks())[0]);
+  holds('and he had said a word of his own meanwhile', (await thinks())[0]);
   await step('2-late', p);
   await types('Another one please');
   await answered(none);
   const again = await answered({ ...none, deed: 'say', say: 'She sold the oar and kept the hole.' });
-  holds('a mind that says nothing is asked once more', /in words, in (one|2) short/.test(again?.now ?? '') && await spoken('She sold the oar and kept the hole.'));
+  holds('a mind that says nothing is asked once more', /in words, in (one|\d) short/.test(again?.now ?? '') && await spoken('She sold the oar and kept the hole.'));
   from = await types('Where am I?');
   await answered(none);
   await answered(none);
@@ -1074,7 +1077,8 @@ async function mind() {
   holds('and when it is silent twice the rules say something that fits', /Home/.test((await last(p))[6]), (await last(p))[6]);
   from = await types('how old are you');
   await answered(null);
-  holds('six seconds, and the rules answer', await spoken('', 7500) && Date.now() - from < 7000 && /Old enough/.test((await last(p))[6]), `${((Date.now() - from) / 1000).toFixed(1)} s, ${(await last(p))[6]}`);
+  holds('at the limit, with no small mind to stand in, the rules answer', await spoken('', 11000) && Date.now() - from < 10500 && /Old enough/.test((await last(p))[6]), `${((Date.now() - from) / 1000).toFixed(1)} s, ${(await last(p))[6]}`);
+  await answered(null);
   await p.evaluate(() => window.walk.voyage.minds.ends());
   await until(p, () => window.walk.voyage.minds.markFor, null, 5000);
   await tap();
