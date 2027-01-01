@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { opened } from './look.mjs';
+import { Drawn } from './page/draw.js';
 
 const here = dirname(fileURLToPath(import.meta.url)), out = resolve(process.env.PAGE || join(here, 'out')), alone = !existsSync(join(out, 'voyage.js')), crossing = (said) => /voyage\.js|status of 404/.test(said), only = (process.env.ONLY || undefined)?.split(','), places = JSON.parse(readFileSync(join(here, 'places.json'), 'utf8')).places.filter((p) => !only || only.includes(p.key));
 
@@ -36,4 +37,11 @@ test('every place opens and nothing goes wrong', { concurrency: 3 }, async (t) =
       await close();
     }
   })));
+});
+
+test('what comes for a place one has left already is let go without a word', async () => {
+  const left = Object.assign(Object.create(Drawn.prototype), { town: null });
+  await left.paintedFrom('home-village');
+  left.comes(new Uint8Array(4));
+  assert.equal(left.town, null);
 });

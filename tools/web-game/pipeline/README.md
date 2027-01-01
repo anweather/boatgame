@@ -44,7 +44,7 @@ only once this workflow is on `develop`.
 
 ## Writing a scene that holds on a slow machine
 
-- **Wait for what is asked**, never for a time: `until` (in the page), `once` (several pages together), `isTold` (a line that stood there, though it has gone again), `isKept` (the server was told). Each waits up to a minute.
+- **Wait for what is asked**, never for a time: `until` (in the page), `once` (several pages together), `isTold` (a line that stood there, though it has gone again), `isKept` (the server was told). Each waits up to three minutes.
 - **What must not happen** is looked at after the thing that would bring it, and then some of the game's own seconds later (`passes`: a slow page counts fewer of them).
 - **A touch** is sent down and up without waiting for the page between: else a slow page makes a long press of it.
 - **A scene that needed its second try** is named `shaky` at the end of the log and on the run's page. It is a fault to look for, not a yes.

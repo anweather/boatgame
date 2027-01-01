@@ -6,14 +6,14 @@ import { fileURLToPath } from 'node:url';
 import { helm } from '../../walk-sail/see.mjs';
 import { atMenu, browsed, facts, goes, isTold, moreOf, once, passes, ready, shot, shutsMenu, until } from './browsers.mjs';
 
-const args = process.argv.slice(2), folder = args[0], part = args.includes('--part') ? args[args.indexOf('--part') + 1] : null, standin = args.includes('--standin');
+const Forgets = 15000, args = process.argv.slice(2), folder = args[0], part = args.includes('--part') ? args[args.indexOf('--part') + 1] : null, standin = args.includes('--standin');
 mkdirSync(folder, { recursive: true });
 if (!part) {
   const all = await Promise.all(['beach', 'sea', 'land', 'phone', 'hands', 'been', 'ends', 'squall', 'back', 'mast'].map((p) => new Promise((r) => spawn(process.execPath, [fileURLToPath(import.meta.url), ...args, '--part', p], { stdio: 'inherit' }).on('exit', r))));
   process.exit(all.some(Boolean) ? 1 : 0);
 }
 
-const b = await browsed(standin ? { line: { rate: 30, lost: 0.1, least: 0.15, late: 0.05 } } : { server: { late: 75, more: 25, limits: part === 'ends' ? { empty: 2500, held: 5000 } : {} } }), wrong = [], done = [], dumps = [];
+const b = await browsed(standin ? { line: { rate: 30, lost: 0.1, least: 0.15, late: 0.05 } } : { server: { late: 75, more: 25, limits: part === 'ends' ? { empty: Forgets, held: Forgets } : {} } }), wrong = [], done = [], dumps = [];
 const holds = (what, fine, more = '') => {
   if (!fine) for (const c of b.browser.contexts()) for (const p of c.pages()) dumps.push(facts(p).then((f) => console.log('   ', p.name, JSON.stringify(f)), () => {}));
   done.push(`${fine ? 'yes' : 'NO '} ${part}: ${what}${more ? ` (${more})` : ''}`);
@@ -33,6 +33,7 @@ const lays = (p, kind) => p.evaluate((k) => {
   return beach.raft.Lay(k) && (beach.things[i].laid = true);
 }, kind);
 const takesHer = async (p, off = null) => {
+  await until(p, () => window.walk.voyage?.pose);
   await p.evaluate((h) => {
     const { voyage: v } = window.walk;
     if (v.on !== 'raft') v.boards(v.pose.out([0.3, 0.02, -1.3]), [0.3, 0.02, -1.3]);
@@ -44,10 +45,14 @@ const takesHer = async (p, off = null) => {
   }, helm.toString());
   if (off) await putsOff(p, off);
 };
-const putsOff = (p, off) => p.evaluate((off) => {
-  const { voyage: v } = window.walk, { crossing: { home: { dockHead: [hx, hz] }, told } } = v, k = off / Math.hypot(told[10] - hx, told[11] - hz);
-  v.worker.postMessage({ puts: [hx + (told[10] - hx) * k, hz + (told[11] - hz) * k, told[12]] });
-}, off);
+const putsOff = (p, off, friend = p) => once(async () => {
+  for (const q of new Set([p, friend])) await q.evaluate((off) => {
+    const { voyage: v } = window.walk, { crossing: { home: { dockHead: [hx, hz] }, told } } = v, k = off / Math.hypot(told[10] - hx, told[11] - hz);
+    if (v.crew.captain === v.me || !v.crew.captain) v.worker.postMessage({ puts: [hx + (told[10] - hx) * k, hz + (told[11] - hz) * k, told[12]] });
+  }, off);
+  await passes(p, 0.5);
+  return p.evaluate(() => Math.hypot(window.walk.voyage.row[0] - window.walk.voyage.crossing.home.dockHead[0], window.walk.voyage.row[2] - window.walk.voyage.crossing.home.dockHead[1]));
+}, (far) => Math.abs(far - off) < 20);
 const lets = (p) => p.evaluate(() => (clearInterval(window.steering), window.walk.voyage.keys.clear(), window.walk.voyage.works && window.walk.voyage.uses()));
 
 async function beach() {
@@ -224,7 +229,7 @@ async function land() {
   await looks(ben, 0, -0.1);
   await shots('1-mast', ann, ben);
   await lets(ann);
-  await putsOff(ann, 110);
+  await putsOff(ann, 110, ben);
   await Promise.all([ann, ben].map((p) => passes(p, 1.5)));
   holds('with the mast gone both are still aboard', (await facts(ann)).on === 'raft' && (await facts(ben)).on === 'raft');
   const was = (await facts(ann)).her;
@@ -256,7 +261,7 @@ async function land() {
     const { voyage: v } = window.walk;
     v.falls(-1, 0);
   });
-  const fell = await ben.evaluate(() => Promise.race([window.fell, new Promise((r) => setTimeout(r, 60000, 99))]));
+  const fell = await ben.evaluate(() => Promise.race([window.fell, new Promise((r) => setTimeout(r, 180000, 99))]));
   await ben.evaluate(() => (clearInterval(window.steering), (window.walk.voyage.morning.pulls = null)));
   await ben.touchscreen.tap(195, 380);
   await passes(ben, 0.3);
@@ -488,7 +493,7 @@ async function ends() {
     await p.goto(b.at + link);
     return p;
   }));
-  await until(ann, () => window.partyLine.state === 'in' && document.getElementById('people').textContent.trim() === '8');
+  for (const p of [ann, ...crowd]) await until(p, () => window.partyLine?.state === 'in');
   const ninth = await b.opens(link, { name: 'ninth', phone: true });
   holds('the ninth reads that the party is full', await until(ninth, () => /full/.test(document.getElementById('first-line').textContent)), (await facts(ninth)).line);
   await ninth.close();
@@ -537,7 +542,7 @@ async function ends() {
   await Promise.all([ann, ben].map((p) => atMenu(p).then(() => p.click('#leave'))));
   await Promise.all([ann, ben].map((p) => until(p, () => document.getElementById('go')?.textContent === 'Play')));
   holds('leaving leads to the first screen', !/\/p\//.test(ann.url()));
-  await wait(8500);
+  await wait(2 * Forgets + 3000);
   const late = await b.opens(link, { name: 'late', phone: true });
   const over = await until(late, () => /ended/.test(document.getElementById('first-line').textContent));
   holds('a party that is over says so, and one can begin', over && (await facts(late)).go === 'Play', (await facts(late)).line);
@@ -555,6 +560,11 @@ async function pair(off) {
   await goes(ben, 'Ben');
   return [ann, ben];
 }
+
+const tapsOn = async (p, which) => {
+  const at = await once(() => p.evaluate((w) => window.walk.voyage.mast[w], which), Boolean);
+  await p.touchscreen.tap(...at);
+};
 
 const signOf = (p) => p.evaluate(() => {
   const { signIs, signAt } = window.walk.voyage.morning;
@@ -581,10 +591,7 @@ async function squall() {
   await ben.touchscreen.tap(300, 330);
   holds('a tap on nothing points, and the other sees where', await until(ann, () => document.getElementById('pointing').classList.contains('on')));
   await shots('3-points', ann, ben);
-  await ann.evaluate((off) => {
-    const { voyage: v } = window.walk, { crossing: { home: { dockHead: [hx, hz] }, told } } = v, k = off / Math.hypot(told[10] - hx, told[11] - hz);
-    v.worker.postMessage({ puts: [hx + (told[10] - hx) * k, hz + (told[11] - hz) * k, told[12]] });
-  }, 175);
+  await putsOff(ann, 175, ben);
   holds('the squall is seen by both, half a minute before', await until(ben, () => window.walk.voyage.trip?.[1] > -29 && window.walk.voyage.trip[1] < -20));
   await looks(ben, Math.PI, 0.02);
   await passes(ben, 4.5);
@@ -599,7 +606,7 @@ async function squall() {
   await until(ann, () => window.walk.voyage.trip?.[1] > 8);
   const [hers, his] = await Promise.all([ann, ben].map((p) => p.evaluate(() => [window.walk.voyage.morning.mastless, window.walk.voyage.on])));
   holds('and the mast stands when it has gone over, and nobody is in the water', !hers[0] && !his[0] && hers[1] === 'raft' && his[1] === 'raft', JSON.stringify([hers, his]));
-  await until(ben, () => window.walk.voyage.morning.signIs === 'mast');
+  await until(ben, () => window.walk.voyage.morning.signIs === 'mast' && window.walk.voyage.morning.signAt);
   await ben.touchscreen.tap(...(await signOf(ben)).at);
   holds('and the sail goes up again', await until(ann, () => !window.walk.voyage.sailDown));
 }
@@ -645,7 +652,7 @@ async function back() {
   holds('she is back at the beach, and he steps on', await until(ben, () => window.walk.voyage.on === 'raft'), `${((Date.now() - from) / 1000 + 3).toFixed(0)} s`);
   await ben.evaluate(() => (clearInterval(window.goes), window.walk.state.keys.clear()));
   await ann.evaluate(() => (window.walk.voyage.morning.pulls = null));
-  await until(ann, () => window.walk.voyage.morning.signIs === 'mast');
+  await until(ann, () => window.walk.voyage.morning.signIs === 'mast' && window.walk.voyage.morning.signAt);
   await shots('3-both', ann, ben);
   await ann.touchscreen.tap(...(await signOf(ann)).at);
   await until(ann, () => !window.walk.voyage.sailDown);
@@ -693,17 +700,17 @@ async function mast() {
     }, 50);
   }), takes = async (p) => {
     await standsStill(p);
-    await p.touchscreen.tap(...(await p.evaluate(() => window.walk.voyage.mast.signAt)));
+    await tapsOn(p, 'signAt');
     return within(p, () => window.walk.voyage.mast.held, 3);
   };
   await sets(ann, 1318.4, 869, 2.9);
   await sets(ben, 1330, 874.8, -1.6);
   await passes(ann, 0.7);
   await shots('0-far', ann);
-  await ann.touchscreen.tap(...(await ann.evaluate(() => window.walk.voyage.mast.signAt)));
+  await tapsOn(ann, 'signAt');
   holds('one tap on its mark, from afar, walks one there and takes an end', await until(ann, () => window.walk.voyage.mast.held));
   await passes(ann, 0.9);
-  await ann.touchscreen.tap(...(await ann.evaluate(() => window.walk.voyage.mast.restAt)));
+  await tapsOn(ann, 'restAt');
   await passes(ann, 2.6);
   await shots('1-alone', ann);
   let from = Date.now();

@@ -249,7 +249,7 @@ async function talks() {
   await passes(mia, 1);
   holds('all come to the village', isThere && (await Promise.all([joe, ann].map(async (p) => {
     await atMenu(p, 'party');
-    await p.click('#party-list li:has-text("Mia") button:has-text("Join")', { timeout: 60000 });
+    await p.click('#party-list li:has-text("Mia") button:has-text("Join")');
     return until(p, () => window.walk.key === 'home-village' && window.walk.state.walking && window.walk.voyage?.minds?.hand?.heard);
   }))).every(Boolean));
   for (const [i, [x, z]] of [[1323.4, 872.6], [1322.9, 873.9], [1323.2, 870.6]].entries()) await stands(all[i], x, z, 1320.9, 871.6);
@@ -373,7 +373,7 @@ async function beside() {
   await goes(joe, 'Joe');
   await quiet(joe);
   await atMenu(joe, 'party');
-  await joe.click('#party-list li:has-text("Mia") button:has-text("Join")', { timeout: 60000 });
+  await joe.click('#party-list li:has-text("Mia") button:has-text("Join")');
   await until(joe, () => window.walk.key === 'home-village' && window.walk.state.walking && window.walk.voyage?.pose);
   await passes(joe, 2.5);
   await mia.evaluate(() => {

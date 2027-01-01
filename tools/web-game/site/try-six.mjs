@@ -15,6 +15,7 @@ const b = await browsed({ server: { late: 40, more: 15, worlds: mkdtempSync(join
 const comes = async (name) => {
   const p = await b.opens('', { name, ...(name === 'Eve' ? { phone: true, scale: 2 } : small) });
   await goes(p, name);
+  await until(p, () => window.walk.voyage?.pose);
   await quiet(p);
   return p;
 }, stands = (p, i) => p.evaluate((i) => {
@@ -83,10 +84,14 @@ for (let time = 0; time < 3; time++) {
 holds('two board for the last place at the same moment, three times: one gets it, the same on all seven screens, and the other is back ashore and told', won.every(Boolean), `${won} ${all.map((s) => `${s.on}:${s.crew.length}`).join(' ')}`);
 
 const [out, last] = all[5].on === 'raft' ? [eve, dan] : [dan, eve];
-await mia.evaluate(() => {
-  const { voyage: v } = window.walk;
-  v.worker.postMessage({ castOff: true, puts: [v.crossing.told[10] + 90, v.crossing.told[11] + 90, 40] });
-});
+await once(async () => {
+  await Promise.all(pages.slice(0, 5).map((p) => p.evaluate(() => {
+    const { voyage: v } = window.walk;
+    if (v.crew.captain === v.me) v.worker.postMessage({ castOff: true, puts: [v.crossing.told[10] + 90, v.crossing.told[11] + 90, 40] });
+  })));
+  await passes(mia, 0.5);
+  return mia.evaluate(() => Math.hypot(window.walk.voyage.row[0] - window.walk.voyage.crossing.told[10], window.walk.voyage.row[2] - window.walk.voyage.crossing.told[11]));
+}, (far) => far > 100);
 const hers = await mia.evaluate(() => window.walk.voyage.raft), swims = async (p) => {
   await until(p, (id) => {
     const { voyage: v } = window.walk, [x, z] = v.raft === id ? [v.row[0], v.row[2]] : [v.fleet.get(id)?.at[0], v.fleet.get(id)?.at[2]];

@@ -216,7 +216,7 @@ export class Drawn {
 
   async paintedFrom(folder) {
     const { town } = this;
-    if (!town.facts.paint) return;
+    if (!town?.facts.paint) return;
     const r = await fetch(`${folder}/paint.webp`);
     if (!r.ok) throw new Error(`the paint did not come: ${r.status}`);
     const picture = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
@@ -546,6 +546,7 @@ export class Drawn {
   }
 
   comes(bytes) {
+    if (!this.town) return;
     const { cells, parts } = this.town.more(bytes), far = new Set(this.town.facts.far ?? []);
     if (this.town.facts.coarse && !this.small) {
       this.drop(this.vista);

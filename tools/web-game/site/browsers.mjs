@@ -31,6 +31,7 @@ export async function browsed({ line, folder, server = null } = {}) {
   const built = server && Number(process.env.WEB_GAME_AT), own = built ? await builtAt(built, server) : server ? await roomed(server) : null, site = own?.site ?? await served(folder, 0, line, own?.port, own?.road.port), browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] }), said = [];
   const opens = async (path = '', { name = '', phone = false, size = phone ? [390, 844] : [800, 450], scale = 1, share = 0.4, mbit = 0, before = null, as = null } = {}) => {
     const context = as?.context() ?? await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: phone, isMobile: phone, deviceScaleFactor: scale }), page = await context.newPage();
+    context.setDefaultTimeout(Patience);
     await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
     await page.addInitScript((s) => {
       window.share_ = s;
@@ -53,10 +54,11 @@ export async function browsed({ line, folder, server = null } = {}) {
       const runs = () => {
         const now = performance.now();
         window.ran_ += Math.min(0.2, (now - was) / 1000);
+        if (window.walk?.state.walking) window.gaps_.push(now - was);
         was = now;
         requestAnimationFrame(runs);
       };
-      Object.assign(window, { told_: [], ran_: 0 });
+      Object.assign(window, { told_: [], ran_: 0, gaps_: [] });
       runs();
       for (const id of ['hint', 'news']) {
         const e = document.getElementById(id), reads = () => e.textContent.trim() && window.told_.at(-1) !== e.textContent && window.told_.push(e.textContent);
@@ -77,10 +79,15 @@ export async function browsed({ line, folder, server = null } = {}) {
     if (path !== 'about:blank') await page.goto(site.at + path);
     return page;
   };
-  return { opens, said, at: site.at, browser, ...own, again: () => own.again(), close: async () => (await browser.close(), site.close(), own?.road.close(), await own?.room?.closes(), await own?.kept?.ends()) };
+  return { opens, said, at: site.at, browser, ...own, again: () => own.again(), close: async () => (await pace(browser), await browser.close(), site.close(), own?.road.close(), await own?.room?.closes(), await own?.kept?.ends()) };
 }
 
-export const Patience = 60000;
+async function pace(browser) {
+  const all = await Promise.all(browser.contexts().flatMap((c) => c.pages()).map((p) => p.evaluate(() => (window.gaps_ ?? []).sort((a, b) => a - b)).catch(() => []))), of = all.filter((g) => g.length);
+  if (of.length) console.log(`a picture came every ${Math.round(Math.max(...of.map((g) => g[g.length >> 1])))} ms on the slowest page, ${Math.round(Math.max(...of.map((g) => g[Math.floor(g.length * 0.99)])))} ms the slowest one in a hundred, ${Math.round(Math.max(...of.map((g) => g.at(-1))))} ms the longest`);
+}
+
+export const Patience = 180000;
 export const until = (page, test, arg = null, timeout = Patience) => page.waitForFunction(test, arg, { timeout, polling: 60 }).then(() => true, () => false);
 
 export async function once(looks, fine, patience = Patience) {
@@ -119,7 +126,7 @@ export async function shot(page, file) {
   await blind(page, false);
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
   await blind(page);
-  await page.screenshot({ path: file, timeout: 2 * Patience });
+  await page.screenshot({ path: file, timeout: Patience });
 }
 
 export const ready = (page) => until(page, () => !document.getElementById('go').hidden && !document.getElementById('go').disabled);
@@ -141,14 +148,14 @@ export async function moreOf(page) {
 }
 
 export async function begins(page) {
-  const is = await until(page, () => window.walk?.state.walking && document.getElementById('first').classList.contains('gone'), null, 120000);
+  const is = await until(page, () => window.walk?.state.walking && document.getElementById('first').classList.contains('gone'), null);
   await keeps(page);
   return is;
 }
 
 export async function goes(page, name) {
   await ready(page);
-  if (name && await page.locator('#name').waitFor({ timeout: 1500 }).then(() => true, () => false)) await page.fill('#name', name);
+  if (name && await page.locator('#name').waitFor({ timeout: 5000 }).then(() => true, () => false)) await page.fill('#name', name);
   await page.click('#go');
   await blind(page);
   return begins(page);
