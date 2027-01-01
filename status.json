@@ -1,5 +1,5 @@
 {
- "at": "2027-01-01T09:56:37-07:00",
+ "at": "2027-01-01T10:23:03-07:00",
  "days": [
   {
    "d": "2026-12-19",
@@ -76,9 +76,21 @@
   "open": 59,
   "all": 294
  },
- "workers": 3,
+ "workers": 1,
  "ask": null,
  "log": [
+  {
+   "title": "Next web update tested",
+   "line": "Room for all six",
+   "at": "2027-01-01T10:23:03-07:00",
+   "url": "https://github.com/anweather/boatgame/actions/workflows/web-game.yml"
+  },
+  {
+   "title": "Build 7 uses much memory",
+   "line": "Cause looked for",
+   "at": "2027-01-01T10:23:03-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-7-unity"
+  },
   {
    "title": "Web update is out",
    "line": "Six on a raft",
@@ -138,18 +150,6 @@
    "line": "For build seven",
    "at": "2026-12-31T17:59:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/feature/the-dam-in-game/docs/research/looks/the-dam-in-game"
-  },
-  {
-   "title": "Build six, mended",
-   "line": "Ready to play",
-   "at": "2026-12-31T17:47:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-6-unity/docs/work/reviews/sixth-build"
-  },
-  {
-   "title": "Six on one raft",
-   "line": "Next web update",
-   "at": "2026-12-31T17:10:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-six-aboard/docs/work/reviews/web-game/six-aboard"
   }
  ]
 }
