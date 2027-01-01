@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkFromAfar, IBareRock, IStreamsSeen
+public sealed class RiverGround : IMadeGround, IStoneWears, ILeftByWater, IWorkedLand, IDarkFromAfar, IBareRock, IStreamsSeen
 {
     public static RiverGround In(IMadeGround made) => made is BrookGround brook ? In(brook.before) : made as RiverGround;
 
@@ -10,7 +10,8 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
 
     public StreamsFromAfar Streams => (before as IStreamsSeen)?.Streams;
 
-    public const float FineEvery = 9f, FineBeyond = 5.5f, SandBeyond = 4f, Off = 60f;
+    public const float FineEvery = 9f, FineBeyond = 5.5f, SandBeyond = 4f, Off = 60f, WallBeside = 4.5f;
+    const int WallPart = 5;
     static readonly IReadOnlyList<Vector3> None = new List<Vector3>();
     public static readonly Color Shingle = new(0.60f, 0.56f, 0.49f);
     static readonly Color Silt = new(0.36f, 0.32f, 0.25f), Loam = new(0.40f, 0.33f, 0.25f);
@@ -113,6 +114,8 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
 
     public Color Stone(IslandRocks.Kind kind) => before.Stone(kind);
 
+    public StoneWear Wears(IslandRocks.Kind kind) => RockForm.WearOf(before, kind);
+
     public float Peak => before.Peak;
 
     public IReadOnlyList<WornPath> WornPaths(int seed) => before.WornPaths(seed);
@@ -183,6 +186,7 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
         }
         if (land.great is { } great)
             foreach (var (at, wide, along, way) in great.Fine()) areas.Add(new FineArea(centre + at, wide, along, Turn(way), true));
+        if (amongOthers) UnderTheWalls(centre, areas);
         foreach (var still in land.stills)
         {
             if (still.kind == RiverStill.Kind.Lake)
@@ -198,6 +202,16 @@ public sealed class RiverGround : IMadeGround, ILeftByWater, IWorkedLand, IDarkF
             areas.Add(new FineArea(centre + still.at, still.half.x * 2f + 9f, still.half.y * 2f + 9f, 0f, true));
         }
         return areas;
+    }
+
+    void UnderTheWalls(Vector2 centre, List<FineArea> areas)
+    {
+        foreach (var wall in land.walls)
+            for (int k = 0; wall.great == null && k + 1 < wall.line.Count; k += WallPart)
+            {
+                Vector2 from = wall.line[k], to = wall.line[Mathf.Min(k + WallPart, wall.line.Count - 1)];
+                areas.Add(new FineArea(centre + (from + to) * 0.5f, 2f * WallBeside, (to - from).magnitude + 2f, Turn(to - from), true, 2));
+            }
     }
 
     static float Turn(Vector2 ahead) => Mathf.Atan2(ahead.x, ahead.y) * Mathf.Rad2Deg;

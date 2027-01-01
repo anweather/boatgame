@@ -2,7 +2,7 @@
 // centimetres. Red how tall its tuft
 // is, green how much of the grass grows (none where the ground is kept clear or a stream's gravel lies, the edge ragged),
 // blue how far outside a worn path's edge it lies (1: no path near), alpha how much of that a
-// root there may.
+// root there may. Beside a stone or a trunk it stands long, for nobody treads there, and there is none in the hollow under one (676, StoneFeet.hlsl).
 // All that neither the wind, the hour nor the eye changes, so none of it is worked out again at a dot of the picture.
 #ifndef BOAT_GRASS_GROUND
 #define BOAT_GRASS_GROUND
@@ -51,6 +51,12 @@ half4 GroundFrag(GroundVaryings input) : SV_Target
         from = min((verge.x + GrassVergeFrom) / GrassVergeSpan, 0.98);
         root = max(verge.z, PathGrownOver(path, q) * 0.8);
     }
+    #if defined(GROUND_UNDERFOOT)
+    half4 feet = StoneFeetAt(q);
+    float ringed = smoothstep(0.02, 0.35, feet.a) * (1.0 - smoothstep(0.3, 0.6, feet.g + rags * 0.5)) * step(0.98, from);
+    grown = lerp(grown, max(grown, 0.8 * saturate(grown * 3.0)), ringed) * (1.0 - smoothstep(0.46, 0.82, feet.g + rags * 0.8));
+    tuft = lerp(tuft, 1.0, 0.85 * ringed);
+    #endif
     return half4(tuft, grown, from, root);
 }
 

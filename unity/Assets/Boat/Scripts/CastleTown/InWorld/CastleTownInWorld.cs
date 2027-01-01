@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The castle town in play (#1824), only with -castle-town: made on a worker as its island comes near, seen over the sea as one coarse shape beside the island's own, and once the island is raised hung square by square, the nearest first and a little each frame, each square at the fineness its distance asks for and solid to a body. Let go when the island is far behind.
+// The castle town in play (#1824), only with -castle-town: made on a worker as its island comes near, seen over the sea as one coarse shape beside the island's own, and once the island is raised hung a piece at a time, the nearest first and a little each frame, each square at the fineness its distance asks for and as many squares in one piece as stand at the same (CastleGathered; a block of ground changes from one set of pieces to the next in one frame, CastleBlock), and solid to a body. Let go when the island is far behind.
 public interface ICastleStands
 {
     CastleHanded.Isle Isle { get; }
@@ -21,15 +21,27 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
     {
         public CastlePieces.Square square;
         public Transform on;
-        public readonly Transform[] levels = new Transform[CastlePieces.Levels];
-        public readonly int[] skins = new int[CastlePieces.Levels];
-        public readonly bool[] whole = new bool[CastlePieces.Levels];
-        public readonly Task<List<CastlePieces.Skin>>[] cutting = new Task<List<CastlePieces.Skin>>[CastlePieces.Levels];
-        public Task<CastlePieces.Skin> joining;
         public Task<(List<Vector3>, List<int>)> standing;
         public Mesh solid;
         public Task cooked;
         public bool stands;
+        public float away;
+    }
+
+    sealed class Drawn
+    {
+        public CastleGathered.Piece piece;
+        public List<CastlePieces.Square> squares;
+        public Task<CastlePacked> packing;
+        public MeshRenderer hung;
+        public bool whole;
+    }
+
+    sealed class Block
+    {
+        public readonly List<Hung> squares = new();
+        public readonly CastleBlock turn = new();
+        public readonly Dictionary<CastleGathered.Piece, Drawn> pieces = new();
         public float away;
     }
 
@@ -46,9 +58,12 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
     RaisedIsland raised;
     Transform root;
     readonly List<Hung> hung = new();
+    readonly List<Block> blocks = new();
+    readonly List<CastleGathered.Piece> gone = new();
+    readonly List<(CastlePieces.Square square, float away)> asked = new();
+    Transform laid;
     readonly CastleAtRest rest = new();
     double hangsFrom;
-    System.Func<bool> late;
     System.Func<IslandPlan, bool> unlaidBefore;
     float nextLook;
     bool beside, broken;
@@ -186,11 +201,18 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
         root = new GameObject("The castle town, laid").transform;
         root.SetParent(transform, false);
         root.position = new Vector3(b.plan.centre.x, 0f, b.plan.centre.y);
+        laid = new GameObject("Its pieces").transform;
+        laid.SetParent(root, false);
+        var blockOf = new Dictionary<(int, int), Block>();
         foreach (var square in pieces.squares)
         {
             var on = new GameObject($"Square {square.x} {square.z}").transform;
             on.SetParent(root, false);
-            hung.Add(new Hung { square = square, on = on });
+            var h = new Hung { square = square, on = on };
+            hung.Add(h);
+            var at = (CastleGathered.Block(square.x), CastleGathered.Block(square.z));
+            if (!blockOf.TryGetValue(at, out var block)) blocks.Add(blockOf[at] = block = new Block());
+            block.squares.Add(h);
         }
         rooms = new CastleRoomsShown(root, pieces, isle.Plan.rooms, light);
         foreach (var m in pieces.moving)
@@ -198,7 +220,7 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
             var on = new GameObject("What moves, " + m.of.part).transform;
             on.SetParent(root, false);
             on.localPosition = m.of.at;
-            foreach (var skin in m.cut.skins[CastlePieces.Near]) drawn.Hung(on, skin, m.of.part is CastlePart.Turns or CastlePart.Leaf);
+            drawn.Hung(on, CastlePacked.Of(m.cut.skins[CastlePieces.Near]), m.of.part is CastlePart.Turns or CastlePart.Leaf, false);
             if (m.of.part == CastlePart.Flies) on.gameObject.SetActive(false);
             moves.Add(new Moves { of = m.of, on = on, reach = m.reach });
         }
@@ -228,25 +250,26 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
     void Hang(Vector3 eye)
     {
         if (rest.Rests(eye)) return;
-        foreach (var h in hung) h.away = h.square.Away(eye);
-        hung.Sort(static (a, b) => a.away.CompareTo(b.away));
+        foreach (var b in blocks)
+        {
+            b.away = float.MaxValue;
+            foreach (var h in b.squares) b.away = Mathf.Min(b.away, h.away = h.square.Away(eye));
+            b.squares.Sort(static (a, c) => a.away.CompareTo(c.away));
+        }
+        blocks.Sort(static (a, b) => a.away.CompareTo(b.away));
         hangsFrom = GameClock.RealSeconds;
-        late ??= Late;
         rest.Begin(eye);
         bool whole = true;
-        foreach (var h in hung)
+        foreach (var b in blocks)
         {
-            bool shown = true;
-            foreach (int level in CastlePieces.Shown(h.away))
-            {
-                if (!Late()) Level(h, level, late);
-                shown &= IsHung(h, level);
-            }
+            bool shown = Gathered(b);
             whole &= shown;
-            if (shown) Show(h);
-            if (!Late() && !h.stands) Stand(h);
-            if (h.away < SolidWithin) whole &= h.stands;
-            rest.Saw(h.away, shown && h.stands);
+            foreach (var h in b.squares)
+            {
+                if (!Late() && !h.stands) Stand(h);
+                if (h.away < SolidWithin) whole &= h.stands;
+                rest.Saw(h.away, shown && h.stands);
+            }
         }
         if (!whole || Ready) return;
         Ready = true;
@@ -255,75 +278,64 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
 
     bool Late() => (GameClock.RealSeconds - hangsFrom) * 1000.0 > HungMsAFrame;
 
-    static bool IsHung(Hung h, int level) => h.whole[level];
-
-    void Level(Hung h, int level, System.Func<bool> late)
+    bool Gathered(Block b)
     {
-        if (h.whole[level]) return;
-        if (h.levels[level] == null)
+        asked.Clear();
+        foreach (var h in b.squares) asked.Add((h.square, h.away));
+        bool settled = b.turn.Asks(asked);
+        bool ready = true;
+        foreach (var piece in b.turn.Next)
         {
-            h.levels[level] = new GameObject("Fineness " + level).transform;
-            h.levels[level].SetParent(h.on, false);
-            h.levels[level].gameObject.SetActive(false);
+            if (!b.pieces.TryGetValue(piece, out var d)) b.pieces[piece] = d = new Drawn { piece = piece, squares = Within(b, piece) };
+            if (!d.whole && !Late()) Made(d);
+            ready &= d.whole;
         }
+        if (ready && b.turn.Turns())
+            foreach (var d in b.pieces.Values)
+                if (d.hung != null) d.hung.gameObject.SetActive(b.turn.Shows(d.piece));
+        gone.Clear();
+        foreach (var d in b.pieces.Values)
+            if (b.turn.LetsGo(d.piece, Away(b, d.piece))) gone.Add(d.piece);
+        foreach (var piece in gone) Dropped(b, piece);
+        return ready && settled;
+    }
+
+    static List<CastlePieces.Square> Within(Block b, CastleGathered.Piece piece)
+    {
+        var its = new List<CastlePieces.Square>();
+        foreach (var h in b.squares)
+            if (piece.Holds(h.square.x, h.square.z)) its.Add(h.square);
+        return its;
+    }
+
+    static float Away(Block b, CastleGathered.Piece piece)
+    {
+        float least = float.MaxValue;
+        foreach (var h in b.squares)
+            if (piece.Holds(h.square.x, h.square.z)) least = Mathf.Min(least, h.away);
+        return least;
+    }
+
+    void Made(Drawn d)
+    {
         var from = pieces;
-        h.cutting[level] ??= LowWork.First(() => from.Cut(h.square, level));
-        if (!Come(h.cutting[level], out var skins)) return;
-        bool shades = level is not (CastlePieces.Hand or CastlePieces.Sky), together = level == CastlePieces.Near;
-        while (h.skins[level] < skins.Count)
+        d.packing ??= LowWork.First(() => CastlePacked.Of(from.Cut(d.squares, d.piece.level)));
+        if (!d.packing.IsCompleted) return;
+        if (d.packing.IsFaulted) Debug.LogException(d.packing.Exception);
+        else d.hung = drawn.Hung(laid, d.packing.Result, d.piece.level is not (CastlePieces.Hand or CastlePieces.Sky), d.piece.level == CastlePieces.Near);
+        if (d.hung != null) d.hung.gameObject.SetActive(false);
+        d.packing = null;
+        d.whole = true;
+    }
+
+    void Dropped(Block b, CastleGathered.Piece piece)
+    {
+        if (b.pieces[piece].hung is { } was && was != null)
         {
-            var skin = skins[h.skins[level]++];
-            drawn.Hung(h.levels[level], skin, shades && !(together && drawn.Hides(skin)));
-            if (late()) return;
+            drawn.Drop(was.GetComponent<MeshFilter>().sharedMesh);
+            Destroy(was.gameObject);
         }
-        if (together && !Joined(h, skins)) return;
-        h.whole[level] = true;
-        h.cutting[level] = null;
-    }
-
-    bool Joined(Hung h, List<CastlePieces.Skin> skins)
-    {
-        if (h.joining == null)
-        {
-            var hiding = skins.FindAll(drawn.Hides);
-            h.joining = LowWork.First(() => CastlePieces.Together(hiding));
-        }
-        if (!Come(h.joining, out var all)) return false;
-        if (all.tris.Count > 0) drawn.Together(h.levels[CastlePieces.Near], all, true);
-        h.joining = null;
-        return true;
-    }
-
-    static bool Come<T>(Task<T> asked, out T made) where T : new()
-    {
-        made = default;
-        if (!asked.IsCompleted) return false;
-        if (asked.IsFaulted) Debug.LogException(asked.Exception);
-        made = asked.IsFaulted ? new T() : asked.Result;
-        return true;
-    }
-
-    void Show(Hung h)
-    {
-        var shown = CastlePieces.Shown(h.away);
-        for (int level = 0; level < CastlePieces.Levels; level++)
-        {
-            if (h.levels[level] == null) continue;
-            bool on = System.Array.IndexOf(shown, level) >= 0;
-            if (h.levels[level].gameObject.activeSelf != on) h.levels[level].gameObject.SetActive(on);
-            if (!on && h.away > CastleAtRest.KeptTimes * CastleAtRest.Till(level)) Dropped(h, level);
-        }
-    }
-
-    void Dropped(Hung h, int level)
-    {
-        foreach (var filter in h.levels[level].GetComponentsInChildren<MeshFilter>(true)) drawn.Drop(filter.sharedMesh);
-        Destroy(h.levels[level].gameObject);
-        h.levels[level] = null;
-        h.skins[level] = 0;
-        h.whole[level] = false;
-        h.cutting[level] = null;
-        if (level == CastlePieces.Near) h.joining = null;
+        b.pieces.Remove(piece);
     }
 
     void Stand(Hung h)
@@ -359,6 +371,7 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
     {
         foreach (var h in hung) h.cooked?.Wait();
         hung.Clear();
+        blocks.Clear();
         rest.Stir();
         moves.Clear();
         if (root != null) Destroy(root.gameObject);

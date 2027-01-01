@@ -75,13 +75,14 @@ public sealed class CityFolk
         frame++;
         stood.Clear();
         whose.Clear();
-        foreach (var p in all)
+        for (int k = 0; k < all.Count; k++)
         {
+            var p = all[k];
             if (Goes(p)) continue;
             stood.Add(p.at);
             whose.Add(p.who);
         }
-        foreach (var p in all) into.Add(One(p, world, eye));
+        for (int k = 0; k < all.Count; k++) into.Add(One(all[k], world, eye));
         gone.Clear();
         foreach (var (who, s) in seen)
             if (s.frame != frame) gone.Add(who);

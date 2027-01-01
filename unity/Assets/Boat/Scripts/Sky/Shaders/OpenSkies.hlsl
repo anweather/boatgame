@@ -1,6 +1,6 @@
 // The skies seen most, opened (under -cloud-fluff): where the air is commonly damp the gathered heaps stand apart with blue between them in
 // place of a lid (HeapsAir, HeapsSplit), from the damp averaged over 7.5 km round a place (DampRound, OpensHere, GreyRound; RoundIs sets the
-// three), and the open sky, the heaps and their thin edges are brighter at a low sun (OpenHere, LowSunHere, BurningEdge). More damp is still
+// three), and the open sky and the heaps are brighter at a low sun (OpenHere, LowSunHere). More damp is still
 // more cloud. Not under an overcast, nor in damp air seen from above. ClearAir.hlsl asks HeapsAir too, so the march strides over the gaps.
 #ifndef BOAT_OPEN_SKIES
 #define BOAT_OPEN_SKIES
@@ -13,7 +13,6 @@ static const float FairVeilsReach = 20000.0, FairHighKept = 0.3, FairMidKept = 0
 static const float MidThinsFrom = 40000.0, MidThinsTo = 60000.0, FairMidThinsFrom = 18000.0, FairMidThinsTo = 30000.0;
 static const float SplitShift = 15000.0, OpenGlowFrom = 0.02, OpenGlowTo = 0.2, GreyFrom = 0.4, GreyFull = 0.52;
 static const float OpenLow = 1.0, OpenGlow = 2.6, HeapsLow = 1.2, LowFrom = 0.3, LowWhole = 0.08, LowLeaves = -0.07, LowGone = -0.13;
-static const float EdgeBurns = 1.1, EdgeThin = 1.1, EdgeRound = 2.0, EdgeNear = 15000.0, EdgeFar = 45000.0;
 
 float4 RegionAt(float2 xz, float mip);
 
@@ -73,12 +72,6 @@ float OpenHere(float up)
     if (_CloudFluff <= 0.0 || SeaOfCloudSeen()) return 0.0;
     RoundIs(RoundOf(RegionAt(_WorldSpaceCameraPos.xz, RoundMip)));
     return HeapsSplit() * smoothstep(OpenGlowFrom, OpenGlowTo, up);
-}
-
-float3 BurningEdge(float3 d, float3 sun, float3 p, float dist, float od)
-{
-    float toward = GlowToward(d, sun) * (1.0 - smoothstep(EdgeNear, EdgeFar, dist));
-    return GlowTint(EdgeBurns * pow(toward, EdgeRound) * exp(-EdgeThin * od) * GlowReaches(p.y, dist, toward)) * (_Afterglow.x * VioletShare() * _Afterglow.z * HeapsSplit());
 }
 
 #endif

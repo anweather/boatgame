@@ -167,11 +167,24 @@ public sealed partial class Colony
 
     public static void Near(int worldSeed, Vector2 xz, float range, List<Colony> into, List<IslandPlan> islands)
     {
+        LetFarBehindGo(xz, (range + FurthestRange) * 2f);
+        Gather(worldSeed, xz, range, into, islands);
+    }
+
+    static float FurthestRange
+    {
+        get
+        {
+            float furthest = 0f;
+            foreach (var kind in BirdKind.All) furthest = Mathf.Max(furthest, kind.range);
+            return furthest;
+        }
+    }
+
+    static void Gather(int worldSeed, Vector2 xz, float range, List<Colony> into, List<IslandPlan> islands)
+    {
         into.Clear();
-        float furthest = 0f;
-        foreach (var kind in BirdKind.All) furthest = Mathf.Max(furthest, kind.range);
-        LetFarBehindGo(xz, range + furthest);
-        IslandPlan.Near(worldSeed, xz, range + furthest, islands);
+        IslandPlan.Near(worldSeed, xz, range + FurthestRange, islands);
         foreach (var island in islands)
         {
             int from = into.Count;
@@ -184,7 +197,7 @@ public sealed partial class Colony
     public static Colony Robbed(int worldSeed, Colony pirate, float hour, double clock, System.Func<Vector2, float> storm, List<Colony> scratch, List<IslandPlan> islands)
     {
         var home = new Vector2(pirate.roost.x, pirate.roost.z);
-        Near(worldSeed, home, pirate.Far, scratch, islands);
+        Gather(worldSeed, home, pirate.Far, scratch, islands);
         Colony best = null;
         float nearest = float.MaxValue, reach = pirate.Far + pirate.kind.wheel * 1.5f;
         foreach (var c in scratch)

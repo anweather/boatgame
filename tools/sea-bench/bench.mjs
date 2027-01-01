@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { Sequence, bearing, cloudsLaidOver, compile as compileSky, hazeLine, inputs as skyInputs, lookOf, meanOfLooks, run, skyBegun, skyPasses, skyReady, tools, widths, drawnWide } from '../sky-bench/bench.mjs';
 import { camera, cameraPush, horizonRow, linearToRgb, looksOf, madeWhole, oneAtATime, passProgram, png, seaKeyword, skyForm, toneNumbers } from '../sky-bench/lib.mjs';
 import { seenFromSun } from '../kit-bench/lib.mjs';
-import { landingSand } from './landing-sand.mjs';
+import { landingWhole, landingSand } from './landing-sand.mjs';
 import { beachIn, beachMade, benchStands, compileBeach, keptIn, standing } from './beach.mjs';
 import { sandFilmed, sandIn, sandKept } from './sand.mjs';
 import { clothOver } from './cloth.mjs';
@@ -485,8 +485,11 @@ export function draw(v) {
     const wide = v.width * v.fine, high = v.height * v.fine;
     const land = v.land && landOf(seq, v, sea.globals._MainLightPosition.slice(0, 3), sea.globals._WorldSpaceCameraPos, cam.forward, !beach);
     if (beach) {
-      seq.texture('_LandingSand', landingSand(run, t, seaPlainBuilt(t), build));
+      const sand = landingSand(run, t, seaPlainBuilt(t), build);
+      seq.texture('_LandingSand', sand);
+      seq.texture('_LandingWhole', landingWhole(sand));
       seq.known.add('_LandingSand');
+      seq.known.add('_LandingWhole');
     }
     const shore = beach && beachIn(seq, beach, { sun: sea.globals._MainLightPosition, eye: sea.globals._WorldSpaceCameraPos, forward: cam.forward, afloat: sea.globals._BenchAfloatHigh?.[0] ?? 0, look: v.sets._BeachLook?.[0] > 0, under: v.under });
     const g = { ...sky.globals, ...v.mountain?.globals, ...sea.globals, ...behind.globals, ...land?.globals, ...(v.landShades && land?.shades), ...shore?.globals, _MainLightColor: sun, ...lookOf(cam, sea.globals._WorldSpaceCameraPos, wide, high), ...eyeGlobals(cam, sea.globals._WorldSpaceCameraPos, wide, high), ...toneNumbers(readFileSync(join(scripts, 'Sky/ToneCurve.cs'), 'utf8')), ...(v.under && underGlobals(sea.globals, behind.globals)), ...v.sets };

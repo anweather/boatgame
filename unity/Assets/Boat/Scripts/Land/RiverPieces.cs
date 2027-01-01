@@ -11,6 +11,8 @@ public static class RiverPieces
         public readonly List<Vector4> tint = new(), more = new();
         public readonly List<int> tris = new();
 
+        public int burnsFrom, burnsTo;
+
         public void Empty()
         {
             at.Clear();
@@ -18,6 +20,7 @@ public static class RiverPieces
             tint.Clear();
             more.Clear();
             tris.Clear();
+            burnsFrom = burnsTo = 0;
         }
     }
 

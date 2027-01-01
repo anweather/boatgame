@@ -64,6 +64,7 @@ public sealed class PathStones
 
     void Set()
     {
+        lying.RemoveAll(l => float.IsNaN(l.at.y));
         int corners = 0;
         foreach (var l in lying) corners += l.Corners;
         verts.Capacity = normals.Capacity = colors.Capacity = tris.Capacity = corners;

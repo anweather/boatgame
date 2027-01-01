@@ -1,16 +1,17 @@
-// An island as the game raises it, asked whether any place on it holds a player (brief 601): its drawn ground, its broken rock as hard as it is close by, its loose rocks, the stones, wood and planks of its rivers and brooks, a gorge's bridge, the farmsteads and small villages on it, and the water of each.
+// An island as the game raises it, asked whether any place on it holds a player (brief 601): its drawn ground (where people worked it the fine skin the game stands one on, for the grid is cut away there), its broken rock as hard as it is close by, its loose rocks, the stones, wood and planks of its rivers and brooks, a gorge's bridge, the farmsteads and small villages on it, and the water of each.
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
 public static class HeldIsland
 {
-    public static RaisedIsland Raised(IslandPlan plan, int world)
+    public static RaisedIsland Raised(IslandPlan plan, int world, bool looksAgain = true)
     {
         var island = new RaisedIsland(plan, world);
         IslandPlan.MakingBegins();
         try { RaisingStep.MakeAll(island, () => 0.0); }
         finally { IslandPlan.MakingEnds(); }
+        if (!looksAgain) return island;
         (island.Of<BrokenCliffsStep.Made>().rock as ILooksAgain)?.LookAgain();
         MadeWhole.Fill(island);
         return island;
@@ -24,12 +25,8 @@ public static class HeldIsland
         var rock = island.Of<BrokenCliffsStep.Made>().rock;
         var patches = island.Of<GroundOpeningsStep.Made>().patches;
         var a = new HeldPlaces.Asked { name = name, cell = cell, lo = Vector2.one * -half, hi = Vector2.one * half };
-        a.ground = (x, z) =>
-        {
-            int i = Mathf.Clamp(Mathf.FloorToInt((x + half) / step), 0, n - 2), j = Mathf.Clamp(Mathf.FloorToInt((z + half) / step), 0, n - 2);
-            if (rock != null && rock.Hole(i, j) || patches != null && patches.Exists(p => p.Holds(i, j))) return float.NaN;
-            return BeachPlants.GroundAt(island.heights, n, step, half, new Vector2(x, z));
-        };
+        a.ground = Ground(island.fine, island.heights, n, step, half, (i, j) => rock != null && rock.Hole(i, j) || patches != null && patches.Exists(p => p.Holds(i, j)));
+        a.solids.AddRange(Skin(island.fine));
         Land(a, island);
         if (patches != null) foreach (var p in patches) a.solids.Add(Of("opening " + p.name, p.verts, p.tris));
         if (rock != null) Rock(a, rock);
@@ -67,17 +64,42 @@ public static class HeldIsland
                 Box(a, "rope bridge", middle, new Vector3(0.9f, 0.06f, RopeBridge.PlankEvery * 1.2f), Quaternion.LookRotation(ahead, up));
             }
         }
+        var bed = Bed(a.ground, island.fine);
         a.water = (x, z) =>
         {
             float most = 0f, high = float.NaN;
             foreach (var w in waters)
             {
-                if (float.IsNaN(high)) high = rock != null && rock.InHole(x, z) ? rock.TopAt(x, z) : a.ground(x, z);
+                if (float.IsNaN(high)) high = rock != null && rock.InHole(x, z) ? rock.TopAt(x, z) : bed(x, z);
                 most = Mathf.Max(most, w(new Vector3(x, high, z)));
             }
             return most;
         };
         return a;
+    }
+
+    public static System.Func<float, float, float> Ground(FineGround fine, float[] heights, int n, float step, float half, System.Func<int, int, bool> hole) => (x, z) =>
+    {
+        int i = Mathf.Clamp(Mathf.FloorToInt((x + half) / step), 0, n - 2), j = Mathf.Clamp(Mathf.FloorToInt((z + half) / step), 0, n - 2);
+        return fine != null && fine.Holds(i, j) || hole(i, j) ? float.NaN : BeachPlants.GroundAt(heights, n, step, half, new Vector2(x, z));
+    };
+
+    public static System.Func<float, float, float> Bed(System.Func<float, float, float> ground, FineGround fine) => (x, z) =>
+        ground(x, z) is var high && float.IsNaN(high) && fine != null && fine.HeightAt(new Vector2(x, z), out float skin) ? skin : high;
+
+    const float SkinSquare = 32f;
+
+    public static IEnumerable<HeldPlaces.Solid> Skin(FineGround fine)
+    {
+        var squares = new Dictionary<(int, int), HeldPlaces.Solid>();
+        for (int t = 0; fine != null && t < fine.tris.Length; t += 3)
+        {
+            Vector3 a = fine.verts[fine.tris[t]], b = fine.verts[fine.tris[t + 1]], c = fine.verts[fine.tris[t + 2]];
+            var key = (Mathf.FloorToInt(a.x / SkinSquare), Mathf.FloorToInt(a.z / SkinSquare));
+            if (!squares.TryGetValue(key, out var square)) squares[key] = square = new HeldPlaces.Solid("worked ground");
+            square.Face(a, b, c);
+        }
+        return squares.Values;
     }
 
     static HomesLand Homes(IMadeGround made) => made switch { HomesLand homes => homes, RiverGround river => Homes(river.before), BrookGround brook => Homes(brook.before), _ => null };

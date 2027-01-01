@@ -37,6 +37,7 @@ public class RaftFires : MonoBehaviour
         public RaftFire fire;
         public string kept;
         public HostPatchShare share;
+        public readonly SeaUnder under = new();
         public bool awake, asked, sheetTold, burnt, ropeTold;
         public float heardAt = -100f;
         public bool[] burned;
@@ -91,7 +92,12 @@ public class RaftFires : MonoBehaviour
 
     public static string KeptAs(Boat b) => "the fire on " + b.name;
 
-    public OnRaft Of(Boat b) => rafts.Find(r => r.boat == b);
+    public OnRaft Of(Boat b)
+    {
+        foreach (var r in rafts)
+            if (r.boat == b) return r;
+        return null;
+    }
 
     public OnRaft Nearest()
     {
@@ -297,11 +303,7 @@ public class RaftFires : MonoBehaviour
         var fore = t.forward;
         float half = r.boat.design.length * 0.5f;
         float bow = theSea.HeightAt(at + fore * half), middle = theSea.HeightAt(at), stern = theSea.HeightAt(at - fore * half);
-        return new RaftAir(rain, sun, theSea.WindAt(at), p =>
-        {
-            float along = Mathf.Clamp(Vector3.Dot(p - at, fore) / half, -1f, 1f);
-            return along >= 0f ? Mathf.Lerp(middle, bow, along) : Mathf.Lerp(middle, stern, -along);
-        });
+        return new RaftAir(rain, sun, theSea.WindAt(at), r.under.Along(at, fore, half, stern, middle, bow));
     }
 
     void PlaceAll()
@@ -395,7 +397,9 @@ public class RaftFires : MonoBehaviour
         }
     }
 
-    static RaftAir OnItsOwn(float rain, float sea, Vector3 wind) => new(rain, 0f, wind, _ => sea);
+    readonly SeaUnder underALooseThing = new();
+
+    RaftAir OnItsOwn(float rain, float sea, Vector3 wind) => new(rain, 0f, wind, underALooseThing.Level(sea));
 
     void Aboard(OnRaft r)
     {
@@ -405,9 +409,9 @@ public class RaftFires : MonoBehaviour
             if (l.thing != null && (ReferenceEquals(l.thing.On, r.boat) || l.thing.State == LooseState.Held && (l.thing.transform.position - r.boat.transform.position).sqrMagnitude < 9f)) near.Add(l.fire);
     }
 
-    void Warm(PatchesShown ship, BurningThing to, Vector3 wind) => Warm(ship.Set, i => ship.transform.TransformPoint(ship.Set.PlaceOf(i)), to, wind, FireAcross.Alongside);
+    void Warm(PatchesShown ship, BurningThing to, Vector3 wind) => Warm(ship.Set, ship.PatchAt, to, wind, FireAcross.Alongside);
 
-    void Warm(VillagePatches.Building b, BurningThing to, Vector3 wind) => Warm(b.set, i => b.World(b.set.PlaceOf(i)), to, wind, FireAcross.Alongside);
+    void Warm(VillagePatches.Building b, BurningThing to, Vector3 wind) => Warm(b.set, b.PatchAt, to, wind, FireAcross.Alongside);
 
     void Warm(BurningThing from, BurningThing to, Vector3 wind, float reach)
     {
@@ -517,7 +521,7 @@ public class RaftFires : MonoBehaviour
             float share = r.fire.SailBurnt;
             if (share < boat.Sail.Burnt || share > 0f && boat.Rig.ClothIsNew) boat.Sail.NewCloth(boat.Rig.ClothArea, !boat.Rig.MastBroken);
             boat.Sail.Burn(share);
-            int gone = r.fire.set.CountOf(r.fire.set.BurntThrough, r.fire.sail);
+            int gone = r.fire.set.CountBurnt(r.fire.sail);
             if (gone != r.cut || boat.Rig.ClothIsNew && gone > 0)
             {
                 r.cut = gone;

@@ -4,7 +4,6 @@
 
 float4 _FogLook;
 #include "FogDrifts.hlsl"
-float4 _SkyHere;
 float3 _CloudGlow;
 #include "OvercastEvening.hlsl"
 static const float GloomDims = 0.55, DryDeckHaze = 0.12, MurkDepth = 0.4, LowestRise = 0.02;
@@ -82,11 +81,14 @@ float3 CloudGlows(float3 seen, float covered)
 
 half3 SkySeen(SkyAir a, float3 d, float3 sun, float3 night, float4 clouds, float bands, half3 haze, float curtains = 1.0)
 {
-    clouds = OvercastAtEvening(clouds, d, sun);
+    float quiet, seeps;
+    clouds = OvercastAtEvening(clouds, d, sun, quiet, seeps);
     float3 seen = clouds.rgb;
     [branch] if (clouds.a > 0.0)
     {
+        VeilsQuiet = quiet;
         float3 sky = Veils(d, sun, Cirrus(d, sun, night)) * lerp(1.0, GloomDims, _SkyHere.x * a.shut);
+        sky += EveningPale * (quiet * dot(_HorizonColor, Luminance709));
         [branch] if (a.deck > 0.0) sky = lerp(sky, DeckGrey(a.atmos), a.deck * a.shut);
         seen += lerp(sky, haze, smoothstep(0.0, MurkShieldFull, _StormMurk)) * clouds.a;
     }
@@ -96,7 +98,7 @@ half3 SkySeen(SkyAir a, float3 d, float3 sun, float3 night, float4 clouds, float
         seen = HazeUnderDeck(seen, d, a.atmos, near) * lerp(1.0, curtains, 1.0 - exp(-deep * deep));
     }
     [branch] if (a.breaks > 0.0)
-        seen += SunAt(0.0, sun) * (BreakHazeInFront * a.breaks * saturate(1.0 - clouds.a) * bands * Phase(dot(d, sun), BreakHazePhase) / Phase(1.0, BreakHazePhase));
+        seen += SunAt(0.0, sun) * (BreakHazeInFront * seeps * a.breaks * saturate(1.0 - clouds.a) * bands * Phase(dot(d, sun), BreakHazePhase) / Phase(1.0, BreakHazePhase));
     if (_FogLook.z > 0.0)
         seen = lerp(haze, seen, exp(-_FogLook.z / max(d.y, LowestRise)));
     if (_StormMurk > 0.0)

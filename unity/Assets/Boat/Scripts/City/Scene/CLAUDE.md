@@ -6,6 +6,7 @@ and the test grounds drawn (C143: `TestGroundDrawn`, `TestGroundGrass`, `TestGro
 shapes are laid by `TestGroundStones`, `TestGroundTufts`, `TestGroundTrees` and `TestGroundCrowns`, all into a `TestGroundShape`; `StrawPicture` colours every thatch.
 Sealed: only `Scripts/City/` and the Editor may name it (the lint).
 
+- **Fewer draws (brief 691):** `PackedDrawn` draws a mesh's looks with one shade and depth for all (`ShadeTogether`). `GatheredSets` says which small tiles, four of furniture or the walls of 64 m, are joined from far off, and where that pays; `GatheredAfar` joins them once the city stands and shows either the tiles or the joined, by `enabled` (`forceRenderingOff` is `CitiesInWorld`'s). `GatheredSetsTests`; count with `ashorelaid.dll city-draws`.
 - **Faces:** it reads the city's (`../Faces/`).
 - **May reference:** `Boat.World`, `Boat.Faces`, `Boat.Frame`, `Boat.People`, `Boat.Light`, `Boat.IslandMaker`, `Boat.CityLook`, `Boat.CityFaces`, `Boat.CityKindFaces`, the building kit (`Boat.Kit`, `Boat.KitDrawn`), `Boat.Materials` (M03: people's skin and bone, `Swatches`; M04: people's hair and darker skin, the kit's paints and the city's walls and roofs through `MaterialFaces`).
 - **Shaders:** none of its own (the city's, the test ground's too, are in `../Game/Shaders/`, R21). **Tests:** the island maker's

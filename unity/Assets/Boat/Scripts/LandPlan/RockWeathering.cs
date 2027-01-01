@@ -17,14 +17,16 @@ public static class RockWeathering
         return normals;
     }
 
-    internal static Vector4[] Looks(IMadeGround ground, List<IslandRocks.Rock> rocks, int count)
+    internal static Vector4[] Looks(IslandPlan plan, List<IslandRocks.Rock> rocks, int count)
     {
+        if (plan.made == null && !rocks.Exists(r => r.told != null)) return null;
         var looks = new Vector4[count];
         foreach (var r in rocks)
         {
-            var c = ground.Stone(r.kind).linear;
+            if (plan.made == null && r.told == null) continue;
+            var c = (plan.made != null ? plan.made.Stone(r.kind) : GroundPalette.For(plan.kind).rock).linear;
             var look = new Vector4(c.r, c.g, c.b, 1f);
-            for (int k = 0; k < r.count; k++) looks[r.first + k] = look;
+            for (int k = 0; k < r.count; k++) looks[r.first + k] = r.told == null ? look : RockCrag.Toned(look, r.told.tone[k]);
         }
         return looks;
     }
@@ -33,6 +35,7 @@ public static class RockWeathering
     {
         made.lichen = new float[made.rocks.Count];
         made.bright = new float[made.rocks.Count];
+        made.moss = new float[made.rocks.Count];
         for (int k = 0; k < made.rocks.Count; k++)
         {
             var r = made.rocks[k];
@@ -41,6 +44,7 @@ public static class RockWeathering
             bool seaUpwind = from != Vector2.zero && (ground(at + from * (ShoreLooks / 3f)) < 0f || ground(at + from * (ShoreLooks * 2f / 3f)) < 0f || ground(at + from * ShoreLooks) < 0f);
             float shelter = from == Vector2.zero ? 0f : Mathf.Max(ground(at + from * 6f), ground(at + from * 14f)) - h;
             made.lichen[k] = LichenOfPlace(h, peak, seaUpwind, shelter);
+            made.moss[k] = RockKnown.MossOfPlace(h, seaUpwind, shelter, RockKnown.DampOf(plan.made, at));
             made.bright[k] = BrightOfPlace(h, peak, seaUpwind, IslandRocks.U(plan, k, 41));
         }
     }
@@ -68,11 +72,6 @@ public static class RockWeathering
         var corners = new Dictionary<Vector3, Vector3>();
         foreach (var r in made.rocks)
         {
-            if (r.kind == IslandRocks.Kind.Column)
-            {
-                System.Array.Copy(faces, r.first, worn, r.first, r.count);
-                continue;
-            }
             corners.Clear();
             for (int k = r.first; k < r.first + r.count; k++)
             {
@@ -90,20 +89,56 @@ public static class RockWeathering
         for (int i = 0; i < made.rocks.Count; i++)
         {
             var r = made.rocks[i];
+            bool great = RockCrag.Is(r.kind, r.size);
             for (int k = 0; k < r.count; k++)
-                lichens[r.first + k] = new Vector4(LichenOnFace(made.lichen[i], made.normals[r.first + k], from), made.bright[i], r.kind == IslandRocks.Kind.Column ? 0f : 1f, made.verts[r.first + k].y - ground(new Vector2(made.verts[r.first + k].x, made.verts[r.first + k].z)));
+                lichens[r.first + k] = new Vector4(LichenOnFace(made.lichen[i], made.normals[r.first + k], from) * (great ? RockCrag.LichenIn(made.verts[r.first + k]) : 1f), made.bright[i], RockKnown.Told(r.shape, r.own), made.verts[r.first + k].y - ground(new Vector2(made.verts[r.first + k].x, made.verts[r.first + k].z)));
         }
         return lichens;
     }
 
-    internal static Color[] Colours(List<IslandRocks.Rock> rocks, int count)
+    public const float BankFrom = 0.05f, BankShare = 0.07f, BankMost = 0.24f, BankSteep = 0.4f;
+
+    internal static void Banked(IslandRocks.Made made, System.Func<Vector2, float> ground)
     {
-        var colors = new Color[count];
-        foreach (var r in rocks)
+        foreach (var r in made.rocks)
         {
+            var at = new Vector2(r.at.x, r.at.z);
+            float d = Mathf.Max(0.5f, r.size.x * 0.5f);
+            var rise = new Vector2(ground(at + new Vector2(d, 0f)) - ground(at - new Vector2(d, 0f)), ground(at + new Vector2(0f, d)) - ground(at - new Vector2(0f, d))) / (2f * d);
+            float high = Mathf.Min(BankMost, BankFrom + BankShare * r.size.y) * Mathf.Clamp01(rise.magnitude / BankSteep);
+            if (r.told != null) for (int k = r.first; k < r.first + r.count; k++) made.lichens[k].w -= RockCrag.SoilRound;
+            if (r.told != null) high *= RockCrag.SoilAbove;
+            if (high < 0.01f) continue;
+            var uphill = rise.normalized;
+            for (int k = r.first; k < r.first + r.count; k++) made.lichens[k].w -= high * Mathf.Max(0f, Vector2.Dot((new Vector2(made.verts[k].x, made.verts[k].z) - at).normalized, uphill));
+        }
+    }
+
+    internal static Color[] Colours(IslandPlan plan, IslandRocks.Made made, Vector3[] faces)
+    {
+        var colors = new Color[faces.Length];
+        var edges = RockKnown.Edges(made, faces);
+        for (int i = 0; i < made.rocks.Count; i++)
+        {
+            var r = made.rocks[i];
             float bare = r.kind == IslandRocks.Kind.Column || r.kind == IslandRocks.Kind.Block ? 0.97f : r.kind == IslandRocks.Kind.Outcrop ? 0.88f : r.kind == IslandRocks.Kind.Boulder ? 0.8f : r.kind == IslandRocks.Kind.Scree ? 0.92f : 0.82f;
-            for (int k = 0; k < r.count; k++) colors[r.first + k] = new Color(0f, bare, 0f, 1f);
+            float dry = StandsInWater(plan, r) ? 0f : 1f;
+            bool great = RockCrag.Is(r.kind, r.size);
+            for (int k = r.first; k < r.first + r.count; k++)
+            {
+                float moss = RockKnown.MossAt(made.moss[i], made.normals[k], made.lichens[k].w, r.size.y);
+                colors[k] = new Color(r.told != null ? Mathf.Max(0.55f * moss, RockCrag.MossTold(made.moss[i], r.told.moss[k - r.first])) : great ? Mathf.Max(moss, RockCrag.MossOnALedge(made.moss[i], made.normals[k])) : moss, bare, edges[k], dry);
+            }
         }
         return colors;
+    }
+
+    static bool StandsInWater(IslandPlan plan, IslandRocks.Rock r)
+    {
+        if (plan.made is not ILeftByWater { Left: true } left) return false;
+        float reach = r.size.x * 0.6f;
+        for (int k = 0; k < 4; k++)
+            if (left.InWater(new Vector2(r.at.x + (k == 0 ? reach : k == 1 ? -reach : 0f), r.at.z + (k == 2 ? reach : k == 3 ? -reach : 0f)))) return true;
+        return false;
     }
 }

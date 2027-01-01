@@ -54,7 +54,7 @@ public class WhatGivesItAwayTests
             for (int k = r.first; k < r.first + r.count; k++)
             {
                 Assert.AreEqual(1f, g.rocks.normals[k].magnitude, 0.001f);
-                Assert.AreEqual(r.kind == IslandRocks.Kind.Column ? 0f : 1f, g.rocks.lichens[k].z);
+                Assert.AreEqual(RockKnown.Told(r.shape, r.own), g.rocks.lichens[k].z);
                 least = Mathf.Min(least, g.rocks.lichens[k].w);
             }
             Assert.Less(least, 0.05f, "a stone's foot is in the ground");

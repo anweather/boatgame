@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-// Flying about, a debug way of getting places (B243, B317): the move goes where you look, jump held rises, rest held sinks, the run goes faster; nothing is in the way, not the sea and not the land. High enough over the sea or the ground, whichever is under one (HighOver, 25 m), the longer the move is held the faster it goes, up to Top (B317, the user: "at least 3 to 5 times faster" over the open ocean; over land too since 24 December, the islands having grown), never so fast that ground that stands in the flight's own way (within ClearOf under it) is nearer than ClearAhead seconds, and easing back to the plain pace low down. The right hand boosts up to BoostBy times that pace, near land and low over the sea too, the view widening; the left brakes to a hover; the view banks a little into a turn (#1530, for fun). Plain C#, built in the core.
+// Flying about, a debug way of getting places (B243, B317): the move goes where you look, jump held rises, rest held sinks, the run goes faster; nothing is in the way, not the sea and not the land. High enough over the sea or the ground, whichever is under one (HighOver, 25 m), the longer the move is held the faster it goes, up to Top (B317, the user: "at least 3 to 5 times faster" over the open ocean; over land too since 24 December, the islands having grown), never so fast that ground that stands in the flight's own way (within ClearOf under it) is nearer than ClearAhead seconds, and easing back to the plain pace low down. The right hand boosts up to BoostBy times that pace, near land and low over the sea too, the view widening; the left brakes to a hover; the view banks a little into a turn (#1530, for fun). An island that is not raised yet is only its far shape, and that is hollow: over one the flight is carried up its slope (OverUnraised), never into it (#1762). Plain C#, built in the core.
 public static class Flight
 {
     public const float Speed = 12f, Fast = 60f;
@@ -71,6 +71,26 @@ public static class Flight
         for (float d = AheadStep; d <= far; d += AheadStep)
             if (InTheWay(height(at + heading * d), flies + climbs * d)) return d;
         return far;
+    }
+
+    public const float OverBareLand = 4f, StepOver = 6f, ClimbsAtLeast = 120f;
+
+    public static float ClearsUnraised(float ground) => ground > Shallow ? ground + OverBareLand : float.NegativeInfinity;
+
+    public static Vector3 OverUnraised(Vector3 from, Vector3 to, Func<Vector2, float> clears, float dt)
+    {
+        var way = to - from;
+        float climbs = Mathf.Max(ClimbsAtLeast * dt, way.magnitude), most = from.y + Mathf.Max(way.y, 0f) + climbs;
+        int steps = Mathf.Max(1, Mathf.CeilToInt(new Vector2(way.x, way.z).magnitude / StepOver));
+        var at = from;
+        for (int k = 0; k <= steps; k++)
+        {
+            var next = k == 0 ? from : at + way / steps;
+            next.y = Mathf.Max(next.y, clears(new Vector2(next.x, next.z)));
+            if (next.y > most) return new Vector3(at.x, most, at.z);
+            at = next;
+        }
+        return at;
     }
 
     public static float Wind(float speed) => Mathf.Clamp01(speed / Top);

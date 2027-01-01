@@ -58,7 +58,7 @@ public static class Scene
         var stands = Stands.Today(island);
         var eyes = new Eyes(plan, growth, island, stands, view.sunWay) { also = name => StreamsSeen.Eye(ground.shape, p => plan.Height(plan.centre + p), name) };
         film?.Begin(seed, placed, ground.shape, sites, island, view);
-        Written(folder, seed, new Subject { plan = plan, island = island, stands = stands, eyes = name => FeetEyes.Is(name) ? FeetEyes.Eye(name, island) : name[0] == '@' ? RiverLaid.Told(name) : plan.made is BrookGround brook && name[0] == 'k' && char.IsDigit(name[1]) ? RiverLaid.Eye(name, brook.land) : RiverGround.In(plan.made) is { } river && RiverLaid.Is(name) ? RiverLaid.Eye(name, river.land) : eyes.Of(name), own = eyes, kind = ground.shape.recipe.biome.id, shape = ground.shape, sites = sites }, asked, view, clock, made, film);
+        Written(folder, seed, new Subject { plan = plan, island = island, stands = stands, eyes = name => StoneEyes.Is(name) ? StoneEyes.Eye(name, island) : FeetEyes.Is(name) ? FeetEyes.Eye(name, island) : name[0] == '@' ? RiverLaid.Told(name) : plan.made is BrookGround brook && name[0] == 'k' && char.IsDigit(name[1]) ? RiverLaid.Eye(name, brook.land) : RiverGround.In(plan.made) is { } river && RiverLaid.Is(name) ? RiverLaid.Eye(name, river.land) : eyes.Of(name), own = eyes, kind = ground.shape.recipe.biome.id, shape = ground.shape, sites = sites }, asked, view, clock, made, film);
     }
 
     public static void Written(string folder, int seed, Subject of, string[] asked, View view, System.Diagnostics.Stopwatch clock, double made, Film film = null)
@@ -81,6 +81,7 @@ public static class Scene
         void Field(string name, string value) => json.Append(json.Length > 1 ? "," : "").Append('"').Append(name).Append("\":").Append(value);
         string N(params float[] v) => "[" + string.Join(",", v.Select(x => x.ToString("G9", Inv))) + "]";
 
+        StoneEyes.Listed(island);
         int n = island.n;
         var corners = new List<float>(n * n * 22);
         for (int k = 0; k < n * n; k++) Corner(corners, island.verts[k], island.normals[k], island.colors[k], island.looks != null ? island.looks[k] : Vector4.zero, island.overs != null ? island.overs[k] : Vector4.zero, Vector4.zero);
@@ -105,7 +106,7 @@ public static class Scene
         }
         int groundTris = tris.Count / 3;
         int nearCount = NearFirst(tris, island, asked.Select(a => FarScene.Eye(view.animals == "lion" || view.animals != null && a.StartsWith("see", StringComparison.Ordinal) ? "landing" : a, plan, of.eyes).Item1).ToList());
-        Shadeless(corners, tris, island.Of<RocksStep.Made>().cut?.Where(p => At(p.square) >= 0).Select(p => p.levels[At(p.square)]).Select(c => (c.verts, c.normals, c.colors, c.looks, c.lichens, c.tris)), out int rocks);
+        Shadeless(corners, tris, island.Of<RocksStep.Made>().cut?.Where(p => At(p.square) >= 0).Select(p => AsTheCardReads(p.levels[At(p.square)])).Select(c => (c.verts, c.normals, c.colors, c.looks, c.lichens, c.tris)), out int rocks);
         int stonesFrom = tris.Count;
         Shadeless(corners, tris, island.Of<PathStonesStep.Made>().pieces?.Where(p => At(p.square) >= 0).Select(p => p.levels[At(p.square)]).Select(c => (c.verts, c.normals, c.colors, (Vector4[])null, (Vector4[])null, c.tris)), out int stones);
         Console.WriteLine($"ground {groundTris}, rocks {rocks}, stones {stones} triangles{(behind != null ? ", as the game shows them to the first eye" : "")}");
@@ -347,7 +348,9 @@ public static class Scene
             Bytes.Write(Path.Combine(folder, id + "-grass-tris.bin"), patch.tris);
             int sea = Sea(folder, id, island, eye);
             int ashore = animals?.Write(folder, id, eye, at) ?? 0;
-            seen.Add($"{{\"name\":\"{(view.film > 1 ? $"{name}{seen.Count / view.film}-{frame:000}" : asked.Count(x => x == name) > 1 ? name + seen.Count : name)}\",\"id\":\"{id}\",\"far\":{(far ? "true" : "false")},\"bare\":{(bare ? "true" : "false")},\"left\":{left.ToString("0.000", Inv)},\"eye\":{N(eye.x, eye.y, eye.z)},\"at\":{N(at.x, at.y, at.z)},\"gorge\":{gorge?.Before(eye) ?? "[]"},\"played\":{played.Json()},\"grass\":{patch.tris.Length},\"sea\":{sea},\"ashore\":{ashore},\"beasts\":{beasts?.Write(id) ?? "[]"},\"said\":\"{animals?.said}\",\"triangles\":{N(triangles)},{film?.Fields(folder, id, seen.Count, eye)}\"dear\":{{{string.Join(",", byKind.OrderByDescending(x => x.Value.Sum()).Take(9).Select(x => $"\"{x.Key}\":{N(x.Value)}"))}}},\"draws\":{drawn.Count},\"dots\":{dots.ToString("0", Inv)},\"drawn\":[{string.Join(",", drawn)}]}}");
+            var feet = island.Of<UnderfootStep.Made>().feet?.Round(new Vector2(eye.x, eye.z));
+            if (feet != null) Map($"_StoneFeet{seen.Count}", FootMap.Wide, FootMap.Wide, feet.rgba, 4);
+            seen.Add($"{{\"name\":\"{(view.film > 1 ? $"{name}{seen.Count / view.film}-{frame:000}" : asked.Count(x => x == name) > 1 ? name + seen.Count : name)}\",\"id\":\"{id}\",\"far\":{(far ? "true" : "false")},\"bare\":{(bare ? "true" : "false")},\"left\":{left.ToString("0.000", Inv)},\"feet\":{(feet == null ? "null" : $"{{\"map\":\"_StoneFeet{seen.Count}\",\"rect\":{N(feet.Rect.x, feet.Rect.y, feet.Rect.z, feet.Rect.w)}}}")},\"eye\":{N(eye.x, eye.y, eye.z)},\"at\":{N(at.x, at.y, at.z)},\"gorge\":{gorge?.Before(eye) ?? "[]"},\"played\":{played.Json()},\"grass\":{patch.tris.Length},\"sea\":{sea},\"ashore\":{ashore},\"beasts\":{beasts?.Write(id) ?? "[]"},\"said\":\"{animals?.said}\",\"triangles\":{N(triangles)},{film?.Fields(folder, id, seen.Count, eye)}\"dear\":{{{string.Join(",", byKind.OrderByDescending(x => x.Value.Sum()).Take(9).Select(x => $"\"{x.Key}\":{N(x.Value)}"))}}},\"draws\":{drawn.Count},\"dots\":{dots.ToString("0", Inv)},\"drawn\":[{string.Join(",", drawn)}]}}");
         }
         if (farAsked) FarScene.Write(folder, plan, seed);
         if (film != null)
@@ -442,6 +445,13 @@ public static class Scene
         into.Add(look.x); into.Add(look.y); into.Add(look.z); into.Add(look.w);
         into.Add(over.x); into.Add(over.y); into.Add(over.z); into.Add(over.w);
         into.Add(lichen.x); into.Add(lichen.y); into.Add(lichen.z); into.Add(lichen.w);
+    }
+
+    static RocksStep.Level AsTheCardReads(RocksStep.Level l)
+    {
+        if (Environment.GetEnvironmentVariable("BENCH_ROCKS_WHOLE") == "1") return l;
+        var c = RocksStep.Corners(l);
+        return new RocksStep.Level { verts = Array.ConvertAll(c, k => k.position), normals = Array.ConvertAll(c, k => k.WaySeen), colors = Array.ConvertAll(c, k => k.ColourSeen), looks = l.looks == null ? null : Array.ConvertAll(RocksStep.LookedCorners(l), k => k.LookSeen), lichens = Array.ConvertAll(c, k => k.LichenSeen), tris = l.tris };
     }
 
     static void Shadeless(List<float> corners, List<int> tris, IEnumerable<(Vector3[] v, Vector3[] n, Color[] c, Vector4[] looks, Vector4[] lichens, int[] tris)> pieces, out int count)

@@ -118,14 +118,14 @@ export function glsl(hlsl) {
   return [...widened.flatMap(([, own]) => own), ...t.split('\n').map((l) => l.trim()).filter(Boolean)].join('\n');
 }
 
-const Handed = ['Core.hlsl', 'Lighting.hlsl', 'CloudShadow.hlsl', 'LowSun.hlsl', 'Underwater.hlsl', 'Air.hlsl', 'FireLight.hlsl', 'StandIn.hlsl', 'GroundShade.hlsl'];
+const Handed = ['Core.hlsl', 'Lighting.hlsl', 'CloudShadow.hlsl', 'LowSun.hlsl', 'Underwater.hlsl', 'Air.hlsl', 'FireLight.hlsl', 'StandIn.hlsl', 'GroundShade.hlsl', 'UnderClear.hlsl'];
 const Rock = { handed: Handed, has: ['_ROCK_GORGE'], hasNot: ['_ROCK_COLUMNS', '_ROCK_LAYERS', '_ROCK_GORGE_LAYERS'] };
 const between = (file, from, to, n = 0) => ({ from: file, text: read(file).split(from)[n + 1].split(to)[0] });
 const passOf = (file, asks) => without(without(brought(between(file, 'HLSLPROGRAM', 'ENDHLSL'), asks), /struct Attributes/), /Varyings Vert\(/);
 
 export function made() {
-  const shared = brought(between('BrokenCliff.shader', 'HLSLINCLUDE', 'ENDHLSL'), Rock).replace(/CBUFFER_START[^]*?CBUFFER_END/, '').replace(/float _SeaLevel, _SeaUnder;/, '');
-  const rock = `${without(without(shared, /float3 WayOf\(/), /float3 PlaceOf\(/)}\n${passOf('BrokenCliff.shader', Rock)}`;
+  const shared = brought(between('BrokenCliff.shader', 'HLSLINCLUDE', 'ENDHLSL'), Rock).replace(/CBUFFER_START[^]*?CBUFFER_END/, '').replace(/float _SeaLevel, _SeaUnder;\s*TEXTURE2D\(_SeaSmall0\); SAMPLER\(sampler_SeaSmall0\);/, '');
+  const rock = `${without(without(shared, /float3 WayOf\(/), /float3 PlaceOf\(/)}\n${without(passOf('BrokenCliff.shader', Rock), /if \(drowned && _UnderClear\.x > 0\.0\)/)}`;
   return { rock: glsl(rock), ...Object.fromEntries(Object.entries({ water: 'GorgeWater', falls: 'GorgeFalls', mist: 'FallsMist', things: 'GorgeThings' }).map(([k, f]) => [k, glsl(passOf(`${f}.shader`, { handed: Handed }))])) };
 }
 

@@ -1,0 +1,22 @@
+{
+ "brief": 691,
+ "branch": "perf/town-draws",
+ "ready": true,
+ "page": null,
+ "look": [
+  "draws.png",
+  "same-shapes.jpg"
+ ],
+ "wrong": [
+  "never seen in Unity and no frame was timed; what a draw costs on the PC is not known",
+  "shadows and depth hang on switching single passes of a material off: see first that shadows are there",
+  "a block of 160 m of the castle town waits until all its new pieces hang, so a square can become fine a moment later than before",
+  "only the castle was compared dot by dot, without light or pictures; the cities by their triangles"
+ ],
+ "next": [
+  "the PC's three lines in README.md, the castle's market, hall and bay first",
+  "if the game's own thread is still slow in the hall: from inside a room draw only what its doors and windows open on (217 of 363 draws are hidden there)",
+  "then the four tones of one stuff in one draw, which needs a new form of the kit's shader and a recording"
+ ],
+ "ask": null
+}

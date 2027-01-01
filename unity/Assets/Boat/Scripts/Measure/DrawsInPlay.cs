@@ -73,7 +73,7 @@ public sealed class DrawsInPlay : MonoBehaviour
                 if (looks[k] == null) continue;
                 long triangles = mesh != null ? mesh.GetIndexCount(Mathf.Min(k, mesh.subMeshCount - 1)) / 3 : 0;
                 if (mesh != null && triangles == 0) continue;
-                DrawsByKind.Tell(kind, box.min, box.max, r.shadowCastingMode != ShadowCastingMode.ShadowsOnly, r.shadowCastingMode != ShadowCastingMode.Off, triangles, DrawsTold.Passes(looks[k]));
+                DrawsByKind.Tell(kind, box.min, box.max, r.shadowCastingMode != ShadowCastingMode.ShadowsOnly, r.shadowCastingMode != ShadowCastingMode.Off && DrawsTold.Shades(looks[k]), triangles, DrawsTold.Passes(looks[k]));
             }
         }
     }

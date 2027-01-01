@@ -59,6 +59,22 @@ public class StormsAfarTests
         Assert.That(Said("DayGone"), Is.EqualTo(StormsAfar.GoneByDay));
     }
 
+    [Test]
+    public void OnlyUnderALowSunIsAFarStormsFootLostInTheAir()
+    {
+        string shader = System.IO.File.ReadAllText(System.IO.Path.Combine(Shaders(), "StormAfar.hlsl"));
+        Assert.That(shader, Does.Contain("footSinks = (1.0 - day) * _SunDisc * (1.0 - saturate(_Night.x));"), "none of it by day nor by night");
+        Assert.That(shader, Does.Contain("+ footSinks * LowFootLost * smoothstep(LowFootLostFrom, LowFootLostWhole, away)"), "a storm near by keeps its foot");
+    }
+
+    [Test]
+    public void TheCloudsOnTheLineAreTracedJustUnderItAndNoFurther()
+    {
+        string traced = System.IO.File.ReadAllText(System.IO.Path.Combine(Shaders(), "CloudTraced.hlsl"));
+        Assert.That(traced, Does.Contain("if (underTheLine > SkyPixelSpread * (LineCloudsUnder * _CloudSparse.z + 1.0)) return float4(0.0, 0.0, 0.0, 1.0);"));
+        Assert.That(traced, Does.Contain("d.y = SkyPixelSpread * 0.5 - SeaDip();"));
+    }
+
     static string Shaders([System.Runtime.CompilerServices.CallerFilePath] string here = "") =>
         System.IO.Path.Combine(System.IO.Path.GetDirectoryName(here), "../../unity/Assets/Boat/Scripts/Sky/Shaders");
 

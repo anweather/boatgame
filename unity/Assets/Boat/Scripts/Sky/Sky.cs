@@ -1165,7 +1165,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
             shadowMaterial.SetFloat(CloudsLeastId, EveningLight.CloudsLeast(SunDirection(HourHere, Latitude).y));
             if (SkyLooks.Shown != SkyLooks.None) SunsDiscThroughClouds();
             Graphics.Blit(null, shadows, shadowMaterial, ShadowPass);
-            CloudShadowsShown.Picture(shadows, OverClouds() < 0.5f ? rect : new Vector4(rect.x, rect.y, rect.z, 0f));
+            CloudShadowsShown.Picture(shadows, AboveTheClouds.ShadowsLaid(rect, OverClouds()));
             if (!readingShadow && SystemInfo.supportsAsyncGPUReadback)
             {
                 readingShadow = true;
@@ -1175,6 +1175,7 @@ public partial class Sky : MonoBehaviour, IAirMaker
         }
         shadowHere = Mathf.Lerp(shadowHere, AboveTheClouds.SunLeft(shadowWanted, OverClouds()), 1f - Mathf.Exp(-GameClock.Step / 0.4f));
         CloudShadowsShown.Here(shadowHere);
+        CloudShadowsShown.Over(OverClouds());
     }
 
     const int ShadowPass = 2, DiscPass = 10, DiscDots = 32;

@@ -22,6 +22,12 @@ public sealed class ShipLaid
             }
         }
 
+        public void LetGo()
+        {
+            skins.Clear();
+            skins.TrimExcess();
+        }
+
         public KitMesh.Skin Of(string look)
         {
             foreach (var k in skins) if (k.look == look) return k;

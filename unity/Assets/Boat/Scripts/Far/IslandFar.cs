@@ -19,9 +19,9 @@ public static class IslandFar
 
     static ForestFar.Shape Worked(IslandSeen plan, int worldSeed, bool woods = true)
     {
-        var shape = plan.Tall ? ForestFar.Make(plan, plan.Trees()) : Make(plan, plan.Palms(worldSeed, woods), worldSeed);
+        var shape = plan.Tall ? ForestFar.Make(plan, plan.Trees(), worldSeed) : Make(plan, plan.Palms(worldSeed, woods), worldSeed);
         if (!woods)
-            for (int k = 0; k < shape.n * shape.n; k++) shape.colors[k] = plan.WoodsFar(new Vector2(shape.verts[k].x, shape.verts[k].z), shape.colors[k]);
+            for (int k = 0; k < shape.verts.Length - shape.standing; k++) shape.colors[k] = plan.WoodsFar(new Vector2(shape.verts[k].x, shape.verts[k].z), shape.colors[k]);
         if (Dulls(plan))
             for (int i = 0; i < shape.colors.Length; i++) shape.colors[i].a = DullsFar;
         shape.smoke = FarSights.Smoke(plan.Smoke, shape, plan.half, plan.seed);
@@ -62,6 +62,7 @@ public static class IslandFar
             float wall = 1f + WallsUpright * plan.RockShare(local);
             if (wall > 1f) on.normals[k] = new Vector3(n.x * wall, n.y, n.z * wall).normalized;
         }
+        if (plan.RockFiner > 1) FarRockFiner.Lay(plan, on, plan.RockFiner);
         return on;
     }
 

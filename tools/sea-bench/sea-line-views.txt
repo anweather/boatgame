@@ -1,0 +1,17 @@
+# The line where the sea meets the sky, from 1.6 to 1000 m, at every hour and in clear and thick air (brief 687): node tools/sea-bench/line.mjs <folder> --views sea-line-views.txt
+# name  set  hour  eye  yaw  weather  month  (- is none said: the seed's own)
+sunset-250m-away       sunset  17.9    250   sun+180   -  -
+sunset-deck-away       sunset  17.9    1.6   sun+180   -  -
+sunset-nest-away       sunset  17.9    14.9  sun+180   -  -
+sunset-1000m-away      sunset  17.9    1000  sun+180   -  -
+sunset-60m-toward      sunset  17.9    60    sun       -  -
+dusk-nest-toward       dusk    18.207  14.9  sun       -  -
+dusk-250m-toward       dusk    18.207  250   sun       -  -
+noon-deck              noon    12      1.6   81        -  -
+noon-nest              noon    12      14.9  81        -  -
+noon-250m              noon    12      250   81        -  -
+noon-1000m             noon    12      1000  81        -  -
+dawn-60m-away          dawn    6.1     60    sun+180   -  -
+grey-60m               grey    14      60    81        humidity=0.8,overcast=0.8,mid=0.6  -
+damp-nest              damp    15      14.9  81        humidity=0.95,overcast=0.2,mid=0  -
+moon-250m              night   20      250   moon+180  -  0

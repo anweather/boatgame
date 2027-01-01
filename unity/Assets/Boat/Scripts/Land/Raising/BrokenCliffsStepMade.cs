@@ -146,9 +146,10 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     static IBrokenRock Broken(RaisedIsland island, Made g, float[] heights, CliffsAsked asked, RockWorked worked, int[] chunks, bool byAGorge = false)
     {
         var (page, aslant) = CliffLayersSwitch.On ? (asked.page, asked.aslant) : (null, null);
-        bool feet = IslandWorld.Current.CliffFeet && !byAGorge && page?.flows == null && aslant == null;
+        bool held = page is { heldEdges: true };
+        bool feet = IslandWorld.Current.CliffFeet && !byAGorge && page?.flows == null && page?.masses == null && aslant == null;
         if (!feet && (page != null || aslant != null)) worked ??= WornRockKept.Read(asked.workedFile, heights, asked.kept?.Count ?? 0);
-        var cliffs = new BrokenCliffs(heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, page, asked.wet, worked, asked.leaves, IslandWorld.Current.OldLand && asked.closes == null, asked.closes, asked.choked, aslant, feet);
+        var cliffs = new BrokenCliffs(held ? island.heights : heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, page, asked.wet, worked, asked.leaves, IslandWorld.Current.OldLand && asked.closes == null, asked.closes, asked.choked, aslant, feet, covered: held ? StreetsOverRock.Covered(island) : null);
         island.plan.rockAfar?.Found?.LetGo();
         if (!cliffs.Any) return null;
         g.look = CliffLook.Of(page, asked.cliff, asked.turf).InTheLee(asked.lee);
@@ -279,7 +280,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
 
     static void Seat(List<PlantedPiece> pieces, IBrokenRock rock)
     {
-        pieces.RemoveAll(p => PlantBanks.Is(p.kind) && BankGone(rock, p.at));
+        pieces.RemoveAll(p => PlantBanks.Is(p.kind) && (p.kind == IslandPlant.BankMoss && rock is IslandCliffs { cliffs: { Faced: true } } || BankGone(rock, p.at)));
         Seat(pieces, rock, p => p.at, (p, at) => { p.at = at; return p; });
     }
 

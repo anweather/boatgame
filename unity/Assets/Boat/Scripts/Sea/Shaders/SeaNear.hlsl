@@ -247,6 +247,11 @@ float SeaEndsAtAStream(float4 bed)
     return saturate(1.5 + bed.z / 5e4);
 }
 
+half3 OnScreenAt(float2 at)
+{
+    return SAMPLE_TEXTURE2D_X_LOD(_CameraOpaqueTexture, sampler_LinearClamp, at, 0).rgb;
+}
+
 half3 WetEdge(float2 screen, half3 drawn, float wetShown, float nearWater)
 {
     if (nearWater <= 0.0 || wetShown >= 1.0) return drawn;

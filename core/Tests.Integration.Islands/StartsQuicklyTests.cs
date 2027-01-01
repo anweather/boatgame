@@ -127,7 +127,7 @@ public class StartsQuicklyTests
         Assert.AreEqual(!inLayers, made == Rock);
         Assert.AreEqual(inLayers, ((IslandCliffs)first.Of<BrokenCliffsStep.Made>().rock).cliffs.layers != null);
         var files = Directory.GetFiles(folder, "*" + RockKept.Extension);
-        Assert.AreEqual(2, files.Length, "the land with its rock, and the woods; only an island of 400 m or more makes its woods anew");
+        Assert.AreEqual(4, files.Length, "the land with its rock, the woods, and the two ways up home's hill, which every island's plan asks for (655); only an island of 400 m or more makes its woods anew");
         TestContext.Out.WriteLine($"{files.Sum(f => new FileInfo(f).Length) / 1e6:0.0} MB kept");
         var second = Raised(plan);
         Assert.IsTrue(second.Of<BrokenCliffsStep.Made>().read);

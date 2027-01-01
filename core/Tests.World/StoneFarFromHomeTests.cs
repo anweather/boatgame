@@ -3,7 +3,7 @@ using System.IO;
 using NUnit.Framework;
 using UnityEngine;
 
-// A rock close to the eye keeps its bumps far from home (#1819), by the shaders' own 32-bit sums: the slope of its grain worked out from its place in the world comes to no number past some 12 km, where that place is the same from one dot of the picture to the next, and a dot with no number is drawn black (Land.shader, StoneWorn); from where it lies to the eye, and its grain from its own island, it is what it is at home. The leaves cut from their sheet and the drifting ice take their faces the same way.
+// A rock close to the eye keeps its bumps far from home (#1819), by the shaders' own 32-bit sums: the slope of its grain worked out from its place in the world comes to no number past some 12 km, where that place is the same from one dot of the picture to the next, and a dot with no number is drawn black (Land.shader had it so until 667); from where it lies to the eye, and its grain from its own island, it is what it is at home. The leaves cut from their sheet and the drifting ice take their faces the same way.
 public class StoneFarFromHomeTests
 {
     const float Dot = 0.0007f;
@@ -91,9 +91,10 @@ public class StoneFarFromHomeTests
     public void TheShadersTakeASlopeFromTheEye()
     {
         string land = Shader("Land/Shaders/Land.shader");
-        StringAssert.Contains("StoneWorn(color, float3(qm.x, p.y, qm.y), input.fromEye, n)", land);
-        StringAssert.Contains("float3 across = ddx(fromEye), up = ddy(fromEye)", land);
-        StringAssert.Contains("n = area != 0.0 ? normalize(bent) : n;", land);
+        StringAssert.Contains("RockClose(lerp(_Rock.rgb, input.made.rgb, saturate(input.made.a)), float3(qm.x, p.y, qm.y),", land, "a loose rock's grain is not from its own island");
+        StringAssert.Contains("float rockPixel = max(length(ddx(input.fromEye)), length(ddy(input.fromEye)))", land);
+        string loose = Shader("Land/Shaders/RockClose.hlsl");
+        foreach (string of in new[] { "ddx", "ddy", "fwidth" }) StringAssert.DoesNotContain(of, loose, "a loose rock's bumps are leant by its noise's own slope (667), not by the dots beside it");
         foreach (string file in new[] { "Land/Shaders/Land.shader", "Look/Shaders/CutLeaf.shader", "Ice/Shaders/IceDrift.shader", "Land/Shaders/BrokenCliff.shader", "Land/Shaders/CliffRock.shader", "Look/Shaders/ForestTree.shader" })
         {
             string said = Shader(file);

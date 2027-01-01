@@ -13,9 +13,18 @@ public sealed class GreatFallRim
     public readonly float[] under;
     readonly float half;
 
-    public readonly float wide, tall;
+    public const float Before = 16f;
+
+    public readonly float wide, tallRight, tallLeft;
 
     public bool Inside(float along) => along > Ends && along < Long - Ends;
+
+    public static Vector2 EndOf(float side, out Vector2 on)
+    {
+        var (last, before) = side < 0f ? (Right[0], Right[1]) : (Left[^1], Left[^2]);
+        on = (last - before).normalized;
+        return last;
+    }
 
     public float Long => (at.Count - 1) * Every;
 
@@ -25,7 +34,7 @@ public sealed class GreatFallRim
         return 1.3f - 0.052f * right * right - 0.03f * left * left + 0.28f * RiverNoise.Along(3301, x / 2.3f);
     }
 
-    public GreatFallRim(float half, IReadOnlyList<Vector2> onRight, IReadOnlyList<Vector2> onLeft)
+    public GreatFallRim(float half, IReadOnlyList<Vector2> onRight, IReadOnlyList<Vector2> onLeft, bool shortLeft)
     {
         this.half = half;
         var line = new List<Vector2>(onRight);
@@ -36,7 +45,9 @@ public sealed class GreatFallRim
         line.AddRange(onLeft);
         for (int round = 0; round < 2; round++) line = Rounded(line);
         Evened(line);
-        foreach (var p in at) (wide, tall) = (Mathf.Max(wide, Mathf.Abs(p.x) + 14f), Mathf.Max(tall, p.y + 2f));
+        foreach (var p in at) wide = Mathf.Max(wide, Mathf.Abs(p.x) + 14f);
+        foreach (var p in onRight) tallRight = Mathf.Max(tallRight, p.y + Before);
+        foreach (var p in onLeft) tallLeft = Mathf.Max(tallLeft, p.y + (shortLeft ? Before : 2f));
         for (int k = 0; k < at.Count; k++)
         {
             var way = (at[Mathf.Min(k + 2, at.Count - 1)] - at[Mathf.Max(k - 2, 0)]).normalized;
@@ -82,7 +93,7 @@ public sealed class GreatFallRim
     public bool Near(Vector2 local, out float along, out float beyond)
     {
         (along, beyond) = (0f, 1000f);
-        if (Mathf.Abs(local.x) > wide || local.y < -Reach || local.y > tall) return false;
+        if (Mathf.Abs(local.x) > wide || local.y < -Reach || local.y > (local.x < 0f ? tallRight : tallLeft)) return false;
         float best = float.MaxValue;
         int found = 0;
         for (int k = 0; k < at.Count; k++)

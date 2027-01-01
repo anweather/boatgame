@@ -93,19 +93,8 @@ public static class FarScene
         return FarWoodsSaid.FirstSeen(MadeIslands.Use(), placed, seed);
     }
 
-    public static void Write(string folder, IslandPlan plan, int seed)
+    public static void Put(string folder, ForestFar.Shape far, double took)
     {
-        if (Environment.GetEnvironmentVariable("BENCH_FAR_FIRST") == "1") plan = AsFirstSeen(plan, seed);
-        IslandFar.Own = Environment.GetEnvironmentVariable("BENCH_FAR_PLAIN") == "1" ? null : HomeFar.OrTheDoors;
-        var clock = System.Diagnostics.Stopwatch.StartNew();
-        var seen = new IslandSeen(plan);
-        seen.Palms(seed);
-        double standing = clock.Elapsed.TotalSeconds;
-        IslandFar.For(seen, seed);
-        clock.Restart();
-        bool bare = Environment.GetEnvironmentVariable("BENCH_FAR_BARE") == "1";
-        var far = (bare ? IslandFar.Make(seen, new List<IslandSeen.Palm>(), seed) : IslandFar.For(seen, seed)).Packed();
-        double took = clock.Elapsed.TotalSeconds;
         var v = new List<float>(far.verts.Length * 19);
         for (int k = 0; k < far.verts.Length; k++)
         {
@@ -117,6 +106,27 @@ public static class FarScene
         Bytes.Write(Path.Combine(folder, "far.bin"), v);
         Bytes.Write(Path.Combine(folder, "far-tris.bin"), new List<int>(far.tris));
         File.WriteAllText(Path.Combine(folder, "far.json"), string.Format(CultureInfo.InvariantCulture, "{{\"count\":{0},\"ground\":{4},\"corners\":{1},\"highest\":{2:0.0},\"seconds\":{3:0.00}}}", far.tris.Length, far.verts.Length, far.highest, took, far.tris.Length - (far.things?.Length ?? 0)));
+    }
+
+    public static void Write(string folder, IslandPlan plan, int seed)
+    {
+        if (Environment.GetEnvironmentVariable("BENCH_FAR_SHAPE") is { } kept)
+        {
+            foreach (string file in new[] { "far.bin", "far-tris.bin", "far.json" }) File.Copy(Path.Combine(kept, file), Path.Combine(folder, file), true);
+            return;
+        }
+        if (Environment.GetEnvironmentVariable("BENCH_FAR_FIRST") == "1") plan = AsFirstSeen(plan, seed);
+        IslandFar.Own = Environment.GetEnvironmentVariable("BENCH_FAR_PLAIN") == "1" ? null : HomeFar.OrTheDoors;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var seen = new IslandSeen(plan);
+        seen.Palms(seed);
+        double standing = clock.Elapsed.TotalSeconds;
+        IslandFar.For(seen, seed);
+        clock.Restart();
+        bool bare = Environment.GetEnvironmentVariable("BENCH_FAR_BARE") == "1";
+        var far = (bare ? IslandFar.Make(seen, new List<IslandSeen.Palm>(), seed) : IslandFar.For(seen, seed)).Packed();
+        double took = clock.Elapsed.TotalSeconds;
+        Put(folder, far, took);
         Console.WriteLine($"far shape: {far.tris.Length / 3} triangles, {far.verts.Length} corners, {took:0.00} s, and {standing:0.00} s before it for what stands there");
     }
 }

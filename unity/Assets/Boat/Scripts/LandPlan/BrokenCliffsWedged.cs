@@ -7,7 +7,7 @@ using UnityEngine;
 public sealed partial class BrokenCliffs
 {
     const float LookRound = 5f, WalksBy = 0.25f, UnderTheLip = 0.55f, StonesFall = 0.9f, LieLevel = 1f, UnderFloor = 0.7f, Beside = 0.75f, WholeRound = 2.2f, GullyFrom = 150f, StairMost = 6f;
-    const int LooksAgain = 10, WholeFrom = 3, Widest = 3;
+    const int LooksAgain = 10, LooksInMasses = 30, WholeFrom = 3, Widest = 3, WidestForSmall = 1;
     volatile WedgedStones wedged;
     WedgedStones found;
     Func<(List<Look> looks, Func<Vector3, bool> surely)> doubted;
@@ -23,7 +23,23 @@ public sealed partial class BrokenCliffs
             var round = Vector2.one * (LookRound * (1 << grown));
             (this.lo, this.hi, this.tries, this.grown) = (lo - round, hi + round, tries, grown);
         }
+
+        public void OnWholeMetres()
+        {
+            (lo.x, lo.y) = (Mathf.Floor(lo.x), Mathf.Floor(lo.y));
+            (hi.x, hi.y) = (Mathf.Ceil(hi.x), Mathf.Ceil(hi.y));
+        }
     }
+
+    internal bool StonesLaid(float x, float z, out float under)
+    {
+        under = NoHeap;
+        if (layers?.masses == null || pockets == null && wedged == null) return false;
+        if (pockets != null) under = pockets.At(x, z);
+        return wedged != null || under > NoHeap;
+    }
+
+    internal bool Wedged(float x, float y, float z) => wedged != null && wedged.Holds(x, y, z);
 
     public void LookAgain()
     {
@@ -36,34 +52,96 @@ public sealed partial class BrokenCliffs
         }
         if (doubted == null) return;
         var (looks, surely) = doubted();
-        WedgeHollows(Joined(looks), surely);
+        if (layers?.masses != null) WedgeInMasses(Joined(looks), surely);
+        else WedgeHollows(Joined(looks), surely, new());
         doubted = null;
         ForgetLowest();
         LetNearGo();
     }
 
-    void WedgeHollows(List<Look> looks, Func<Vector3, bool> surely)
+    const int EveryWay = 4, WholePasses = 3 * EveryWay;
+
+    static Vector2 Beginning(int pass) => new Vector2(pass & 1, (pass & 1) ^ (pass >> 1 & 1)) * (0.5f * WalksBy);
+
+    void WedgeInMasses(List<Look> looks, Func<Vector3, bool> surely)
     {
-        for (int round = 0; round < LooksAgain && looks.Count > 0; round++)
+        var kept = new Dictionary<(int x, int z), List<WalkedColumns.Solid>>();
+        var since = new HashSet<(int x, int z)>[EveryWay];
+        for (int pass = 0; pass < WholePasses; pass++)
         {
-            var skins = SkinsOver(looks);
-            LowWork.For(0, looks.Count, k => looks[k].held = Walked(looks[k], skins, surely).Places());
+            var had = since[pass % EveryWay];
+            var again = (had == null ? looks : looks.FindAll(l => ChunksUnder(l.lo, l.hi, 1f).Any(had.Contains))).ConvertAll(l => new Look(l.lo + Vector2.one * LookRound, l.hi - Vector2.one * LookRound, 0, 0));
+            since[pass % EveryWay] = new HashSet<(int x, int z)>();
+            var changed = WedgeHollows(again, surely, kept, Beginning(pass % EveryWay));
+            for (int way = 0; way < EveryWay; way++) since[way]?.UnionWith(changed);
+            if (pass >= EveryWay - 1 && since.All(s => s.Count == 0)) return;
+        }
+    }
+
+    HashSet<(int x, int z)> WedgeHollows(List<Look> looks, Func<Vector3, bool> surely, Dictionary<(int x, int z), List<WalkedColumns.Solid>> kept, Vector2 begins = default)
+    {
+        var all = new HashSet<(int x, int z)>();
+        for (int round = 0; round < (layers?.masses != null ? LooksInMasses : LooksAgain) && looks.Count > 0; round++)
+        {
+            if (layers?.masses != null) foreach (var l in looks) l.OnWholeMetres();
+            var skins = layers?.masses != null ? WholeSkinsOver(looks, kept) : SkinsOver(looks);
+            LowWork.For(0, looks.Count, k => looks[k].held = Walked(looks[k], skins, surely, begins, WalksBy).Places());
+            if (begins != default) LetFalseAlarmsGo(looks, surely, kept);
             var touched = new HashSet<(int x, int z)>();
             var more = new WedgedStones(wedged);
-            looks = Joined(looks.SelectMany(l => l.held.Select(h => Mended(l, h, more, touched))).ToList());
+            var held = looks.SelectMany(l => l.held.Select(h => (l, h))).ToList();
+            looks = Joined((layers?.masses != null ? EachOnce(held) : held).Select(f => Mended(f.l, f.h, more, touched)).Where(l => l != null).ToList());
             if (touched.Count == 0) continue;
             wedged = more;
             Changed(touched);
+            foreach (var (x, z) in touched)
+                for (int c = 0; c < 9; c++)
+                {
+                    kept.Remove((x + c % 3 - 1, z + c / 3 - 1));
+                    all.Add((x + c % 3 - 1, z + c / 3 - 1));
+                }
         }
+        return all;
+    }
+
+    const float CloserRound = 6f, CloserLeast = 0.25f, HoldsTwice = 0.3f;
+
+    void LetFalseAlarmsGo(List<Look> looks, Func<Vector3, bool> surely, Dictionary<(int x, int z), List<WalkedColumns.Solid>> kept)
+    {
+        foreach (var l in looks) l.held.RemoveAll(h => h.area > GullyFrom || l.grown >= WidestForSmall && CutOff(l, h));
+        var asked = looks.SelectMany(l => l.held.Where(h => !CutOff(l, h)).Select(h => (l, h, close: Close(h)))).ToList();
+        var skins = WholeSkinsOver(asked.ConvertAll(a => a.close), kept);
+        const float Cell = 0.5f * WalksBy;
+        LowWork.For(0, asked.Count, k => asked[k].close.held = Walked(asked[k].close, skins, surely, default, Cell).Places(Mathf.RoundToInt(CloserLeast / (Cell * Cell))));
+        foreach (var (l, h, close) in asked)
+            if (!close.held.Exists(o => Meet(o, h, HoldsTwice))) l.held.Remove(h);
+    }
+
+    static Look Close(WalkedColumns.Held h)
+    {
+        var round = Vector2.one * (CloserRound - LookRound);
+        return new Look(new Vector2(h.lo.x, h.lo.z) - round, new Vector2(h.hi.x, h.hi.z) + round, 0, 0);
+    }
+
+    static bool CutOff(Look l, WalkedColumns.Held h) => h.lo.x < l.lo.x + 1f || h.lo.z < l.lo.y + 1f || h.hi.x > l.hi.x - 1f || h.hi.z > l.hi.y - 1f;
+
+    static bool Meet(WalkedColumns.Held a, WalkedColumns.Held b, float by = 0f) => a.lo.x <= b.hi.x + by && b.lo.x <= a.hi.x + by && a.lo.z <= b.hi.z + by && b.lo.z <= a.hi.z + by && a.lo.y <= b.hi.y + by && b.lo.y <= a.hi.y + by;
+
+    static List<(Look l, WalkedColumns.Held h)> EachOnce(List<(Look l, WalkedColumns.Held h)> found)
+    {
+        var once = new List<(Look l, WalkedColumns.Held h)>();
+        foreach (var f in found.OrderBy(f => CutOff(f.l, f.h) ? 1 : 0).ThenByDescending(f => f.h.area).ThenBy(f => f.h.at.x).ThenBy(f => f.h.at.z).ThenByDescending(f => f.l.tries))
+            if (!once.Exists(o => Meet(o.h, f.h))) once.Add(f);
+        return once;
     }
 
     Look Mended(Look l, WalkedColumns.Held h, WedgedStones more, HashSet<(int x, int z)> touched)
     {
         Vector2 lo = new(h.lo.x, h.lo.z), hi = new(h.hi.x, h.hi.z);
-        bool cutOff = l.grown < Widest && (lo.x < l.lo.x + 1f || lo.y < l.lo.y + 1f || hi.x > l.hi.x - 1f || hi.y > l.hi.y - 1f);
+        bool cutOff = l.grown < Widest && CutOff(l, h);
         if (cutOff) return new Look(lo, hi, l.tries, l.grown + 1);
-        Wedge(h, l.tries >= WholeFrom, more, touched);
-        return new Look(lo, hi, l.tries + 1, 0);
+        bool laid = Wedge(h, l.tries >= WholeFrom, more, touched);
+        return !laid && layers?.masses != null && l.tries > WholeFrom ? null : new Look(lo, hi, l.tries + 1, 0);
     }
 
     const float JoinedWastes = 1.2f, JoinedMost = 1600f;
@@ -94,10 +172,29 @@ public sealed partial class BrokenCliffs
 
     static int ChunkOf(float v) => Mathf.FloorToInt(v / BrokenSkin.Size(1f));
 
-    static IEnumerable<(int x, int z)> ChunksUnder(Look l, float round)
+    static IEnumerable<(int x, int z)> ChunksUnder(Look l, float round) => ChunksUnder(l.lo, l.hi, round);
+
+    static IEnumerable<(int x, int z)> ChunksUnder(Vector2 lo, Vector2 hi, float round)
     {
-        for (int z = ChunkOf(l.lo.y - round); z <= ChunkOf(l.hi.y + round); z++)
-            for (int x = ChunkOf(l.lo.x - round); x <= ChunkOf(l.hi.x + round); x++) yield return (x, z);
+        for (int z = ChunkOf(lo.y - round); z <= ChunkOf(hi.y + round); z++)
+            for (int x = ChunkOf(lo.x - round); x <= ChunkOf(hi.x + round); x++) yield return (x, z);
+    }
+
+    Dictionary<(int x, int z), List<WalkedColumns.Solid>> WholeSkinsOver(List<Look> looks, Dictionary<(int x, int z), List<WalkedColumns.Solid>> kept)
+    {
+        var wanted = new HashSet<(int x, int z)>(looks.SelectMany(l => ChunksUnder(l, 1f)).Where(at => !kept.ContainsKey(at)));
+        if (wanted.Count == 0) return kept;
+        foreach (var at in wanted) kept[at] = new List<WalkedColumns.Solid>();
+        var asked = BrokenSkin.Chunks(this, 1f).Where(c => wanted.Contains((c.x, c.z))).ToList();
+        var made = new WalkedColumns.Solid[asked.Count];
+        LowWork.For(0, made.Length, k =>
+        {
+            var (at, tris) = CliffPiece.Underfoot(this, new CliffKey(CliffKey.Near, asked[k].x, asked[k].y, asked[k].z));
+            made[k] = new WalkedColumns.Solid("rock", tris.Length);
+            made[k].Mesh(at, tris);
+        });
+        for (int k = 0; k < made.Length; k++) kept[(asked[k].x, asked[k].z)].Add(made[k]);
+        return kept;
     }
 
     static void Asks(Look l, (int x, int z) at, bool[] cells)
@@ -138,9 +235,9 @@ public sealed partial class BrokenCliffs
         return all;
     }
 
-    WalkedColumns Walked(Look l, Dictionary<(int x, int z), List<WalkedColumns.Solid>> skins, Func<Vector3, bool> surely)
+    WalkedColumns Walked(Look l, Dictionary<(int x, int z), List<WalkedColumns.Solid>> skins, Func<Vector3, bool> surely, Vector2 begins, float cell)
     {
-        var a = new WalkedColumns.Asked { cell = WalksBy, leaves = surely, lo = l.lo, hi = l.hi, ground = (x, z) => InHole(x, z) ? float.NaN : Drawn(x, z) };
+        var a = new WalkedColumns.Asked { cell = cell, leaves = surely, lo = l.lo - begins, hi = l.hi, ground = (x, z) => InHole(x, z) ? float.NaN : Drawn(x, z) };
         foreach (var at in ChunksUnder(l, 0f))
             if (skins.TryGetValue(at, out var column)) a.solids.AddRange(column);
         return new WalkedColumns(a);
@@ -153,22 +250,28 @@ public sealed partial class BrokenCliffs
                 if ((i - p.x) * (i - p.x) + (j - p.z) * (j - p.z) <= Beside * Beside) yield return (j, i);
     }
 
-    static void Wedge(WalkedColumns.Held h, bool whole, WedgedStones more, HashSet<(int x, int z)> touched)
+    bool Wedge(WalkedColumns.Held h, bool whole, WedgedStones more, HashSet<(int x, int z)> touched)
     {
+        var over = h.lip is { } lip ? (at: lip.from, high: lip.to.y) : h.enters is { } enters ? (at: enters.to, high: enters.from.y) : (at: h.at, high: h.at.y + WholeRound);
+        bool gully = h.area > GullyFrom, terraced = gully && layers?.masses != null, laid = false;
+        float To(int j, int i)
+        {
+            float dx = i - over.at.x, dz = j - over.at.z;
+            return over.high - UnderTheLip - StonesFall * Mathf.Max(0f, Mathf.Sqrt(dx * dx + dz * dz) - LieLevel);
+        }
         var lowest = new SortedDictionary<(int z, int x), float>();
         foreach (var p in h.cells)
             foreach (var at in PostsBeside(p))
-                if (!lowest.TryGetValue(at, out float had) || p.y < had) lowest[at] = p.y;
-        var over = h.lip is { } lip ? (at: lip.from, high: lip.to.y) : h.enters is { } enters ? (at: enters.to, high: enters.from.y) : (at: h.at, high: h.at.y + WholeRound);
-        bool gully = h.area > GullyFrom;
+                if (!(terraced && To(at.z, at.x) > p.y + StairMost) && (!lowest.TryGetValue(at, out float had) || p.y < had)) lowest[at] = p.y;
         foreach (var ((j, i), low) in lowest)
         {
-            float dx = i - over.at.x, dz = j - over.at.z, to = over.high - UnderTheLip - StonesFall * Mathf.Max(0f, Mathf.Sqrt(dx * dx + dz * dz) - LieLevel);
+            float to = To(j, i);
             if (whole && !gully) to = Mathf.Max(to, low + WholeRound);
-            if (to <= low + 0.1f || gully && to > low + StairMost) continue;
-            more.Wedge(i, j, low - UnderFloor, to);
+            if (to <= low + 0.1f || gully && to > low + StairMost || !more.Wedge(i, j, low - UnderFloor, to)) continue;
             touched.Add((i >> 5, j >> 5));
+            laid = true;
         }
+        return laid;
     }
 
     void Changed(HashSet<(int x, int z)> tiles)

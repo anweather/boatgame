@@ -1,4 +1,4 @@
-// What of an island's broken cliffs has fallen for want of a hold (#1660), at one fineness of its skin: the rock as the broken walls leave it, kept as bits a tile of 32 cubes at a time, and what of each tile falls, asked by RockHold of the tile with the 26 round it, for a shelf may hang on a neck two dozen metres from its tip, and told which columns have rock under them all the way to the ground (Footed), for a wall may be undercut by the sea far below the tile, and twice more where something in any of the 26 has fallen since, for a stone lies across tiles and what one lets go another's stone may have hung on; the 2 m rock is asked for the whole island at once, over and over until nothing moves (Settle), so that a sheet of rock wider than a tile falls as one. A coarser rock is asked first, the 2 m for all and the 1 m for the finest: a great piece that falls there is gone in the finer too, and it trusts its broad cubes with less, for a neck of stone looks thicker in them than it is. The ground of a way or a site, and the prop under it, never fall. A tile is worked out when it is first asked for, on any thread, and always the same.
+// What of an island's broken cliffs has fallen for want of a hold (#1660), at one fineness of its skin: the rock as the broken walls leave it, kept as bits a tile of 32 cubes at a time, and what of each tile falls, asked by RockHold of the tile with the 26 round it, for a shelf may hang on a neck two dozen metres from its tip, and told which columns have rock under them all the way to the ground (Footed), for a wall may be undercut by the sea far below the tile, and twice more where something in any of the 26 has fallen since, for a stone lies across tiles and what one lets go another's stone may have hung on (once alone at the finest of the rock without columns, which is only drawn: the metre rock has let all that go before it, 679); the 2 m rock is asked for the whole island at once, over and over until nothing moves (Settle), so that a sheet of rock wider than a tile falls as one. A coarser rock is asked first, the 2 m for all and the 1 m for the finest: a great piece that falls there is gone in the finer too, and it trusts its broad cubes with less, for a neck of stone looks thicker in them than it is. The ground of a way or a site, and the prop under it, never fall. A tile is worked out when it is first asked for, on any thread, and always the same.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -9,7 +9,7 @@ public sealed partial class CliffHold
     static readonly uint[] None = new uint[0], Full = new uint[0];
 
     readonly BrokenCliffs of;
-    readonly KnownTiles<uint[]> rock = new(), footings = new(), fell = new();
+    readonly KnownTiles<uint[]> rock = new(), footings = new(), fell = new(), jutting = new();
     readonly KnownTiles<uint[]>[] after;
     public readonly float cell;
     readonly int one;
@@ -71,8 +71,10 @@ public sealed partial class CliffHold
     {
         (this.of, this.cell, this.first) = (of, cell, first);
         one = Mathf.RoundToInt(cell * BrokenCliffs.Unit);
-        after = new[] { new KnownTiles<uint[]>(), new KnownTiles<uint[]>(), fell };
+        after = OnceIsEnough ? new[] { fell } : new[] { new KnownTiles<uint[]>(), new KnownTiles<uint[]>(), fell };
     }
+
+    bool OnceIsEnough => cell < 1f && of.layers?.masses != null;
 
     int asked;
 
@@ -87,30 +89,42 @@ public sealed partial class CliffHold
         return rock.Has(x, y, z, out var known) ? known : rock.Put(x, y, z, (y + 1) * Side * cell < of.WholeBelow(x * Side * cell, z * Side * cell, Side * cell) ? Full : Asked(x, y, z, seen));
     }
 
+    internal sealed class Topped
+    {
+        public CliffHold hold;
+        public int x, z;
+        public readonly float[] of = new float[2 * Side * Side];
+    }
+
+    internal const int ToppedSide = 4;
+
+    float[] Tops(int x, int z, BrokenCliffs.Seen seen)
+    {
+        var here = seen.Tops[(z & ToppedSide - 1) * ToppedSide + (x & ToppedSide - 1)] ??= new Topped();
+        if (first != null && here.hold == this && here.x == x && here.z == z) return here.of;
+        (here.hold, here.x, here.z) = (this, x, z);
+        for (int c = 0; c < Side * Side; c++)
+        {
+            float px = (x * Side + c % Side) * cell, pz = (z * Side + c / Side) * cell;
+            (here.of[2 * c], here.of[2 * c + 1]) = (of.Ground(px, pz), of.Heap(px, pz));
+        }
+        return here.of;
+    }
+
     uint[] Asked(int x, int y, int z, BrokenCliffs.Seen seen)
     {
         System.Threading.Interlocked.Increment(ref asked);
         var tile = mine ?? new uint[Side * Side];
         mine = null;
         uint any = 0u, all = uint.MaxValue;
+        float low = y * Side * cell;
+        var tops = Tops(x, z, seen);
         for (int c = 0; c < tile.Length; c++)
         {
             int gx = x * Side + c % Side, gz = z * Side + c / Side;
-            float px = gx * cell, pz = gz * cell, ground = of.Ground(px, pz), top = ground;
+            float ground = tops[2 * c], heap = tops[2 * c + 1];
             uint bits = 0u;
-            float low = y * Side * cell;
-            float heap = of.Heap(px, pz);
-            top = Mathf.Max(ground, heap);
-            if (low < top)
-            {
-                var spares = of.Spare(px, pz);
-                for (int k = 0; k < Side; k++)
-                {
-                    int gy = y * Side + k;
-                    if (gy * cell >= top) break;
-                    if (of.At(gx * one, gy * one, gz * one, ground, heap, spares, seen, out _) != RockSide.Air) bits |= 1u << k;
-                }
-            }
+            if (low < Mathf.Max(ground, heap)) bits = of.RockyUp(gx * one, y * Side * one, gz * one, one, ground, heap, seen);
             tile[c] = bits;
             any |= bits;
             all &= bits;
@@ -130,18 +144,22 @@ public sealed partial class CliffHold
         return any == 0u ? None : Full;
     }
 
+    const int MostBeside = 2;
+
     bool LetGo(uint[] tile, int x, int y, int z, BrokenCliffs.Seen seen)
     {
         float by = cell / first.cell;
         bool any = false;
-        int from = Mathf.RoundToInt(y * Side * by), to = Mathf.RoundToInt((y * Side + Side - 1) * by);
+        int from = Mathf.RoundToInt(y * Side * by), to = Mathf.RoundToInt((y * Side + Side - 1) * by), high = (to >> 5) - (from >> 5) + 1;
+        var known = new uint[MostBeside * MostBeside * high][];
+        int x0 = Mathf.RoundToInt(x * Side * by) >> 5, z0 = Mathf.RoundToInt(z * Side * by) >> 5;
         for (int c = 0; c < tile.Length; c++)
         {
             if (tile[c] == 0u) continue;
             int gx = Mathf.RoundToInt((x * Side + c % Side) * by), gz = Mathf.RoundToInt((z * Side + c / Side) * by);
             for (int ty = from >> 5; ty <= to >> 5; ty++)
             {
-                uint went = Column(first.Fell(gx >> 5, ty, gz >> 5, seen), (gz & 31) * Side + (gx & 31));
+                uint went = Column(known[(((gz >> 5) - z0) * MostBeside + (gx >> 5) - x0) * high + ty - (from >> 5)] ??= first.Fell(gx >> 5, ty, gz >> 5, seen), (gz & 31) * Side + (gx & 31));
                 if (went == 0u) continue;
                 uint lets = 0u;
                 for (int k = 0; k < Side; k++)
@@ -242,12 +260,15 @@ public sealed partial class CliffHold
         return gone;
     }
 
+    bool Juts(int x, int y, int z, BrokenCliffs.Seen seen) => (jutting.Has(x, y, z, out var known) ? known : jutting.Put(x, y, z, Juts(x, y, z, 0, Side, 0, Side, uint.MaxValue, seen) ? Full : None)) == Full;
+
     bool Juts(int x, int y, int z, int x0, int x1, int z0, int z1, uint asked, BrokenCliffs.Seen seen)
     {
         var own = Rock(x, y, z, seen);
         if (own == None) return false;
         if (own == Full && Rock(x, y - 1, z, seen) == Full) return false;
         var footed = Footed(x, y, z, seen);
+        if (footed == Full && own == Full) return false;
         for (int k = z0; k < z1; k++)
             for (int i = x0; i < x1; i++)
             {
@@ -276,7 +297,7 @@ public sealed partial class CliffHold
     {
         if (turn < 0) return None;
         if (after[turn].Has(x, y, z, out var known)) return known;
-        return after[turn].Put(x, y, z, !Juts(x, y, z, 0, Side, 0, Side, uint.MaxValue, seen) ? None : turn == 0 ? Falls(x, y, z, null, seen) : Again(turn, x, y, z, seen));
+        return after[turn].Put(x, y, z, !Juts(x, y, z, seen) ? None : turn == 0 ? Falls(x, y, z, null, seen) : Again(turn, x, y, z, seen));
     }
 
     uint[] Again(int turn, int x, int y, int z, BrokenCliffs.Seen seen)
@@ -303,11 +324,21 @@ public sealed partial class CliffHold
     uint NotPropped(uint lets, int gx, int gy, int gz)
     {
         float px = gx * cell, pz = gz * cell;
+        lets = NotLaidSince(lets, px, gy, pz);
+        if (lets == 0u) return lets;
         var spares = of.Spare(px, pz);
         if (!spares.Any) return lets;
         float ground = of.Drawn(px, pz);
         for (int k = 0; k < Side; k++)
-            if ((lets >> k & 1u) != 0u && spares.Propped(ground, (gy + k) * cell)) lets &= ~(1u << k);
+            if ((lets >> k & 1u) != 0u && of.Propped(spares, ground, (gy + k) * cell)) lets &= ~(1u << k);
+        return lets;
+    }
+
+    uint NotLaidSince(uint lets, float x, int gy, float z)
+    {
+        if (!of.StonesLaid(x, z, out float under)) return lets;
+        for (int k = 0; k < Side; k++)
+            if ((lets >> k & 1u) != 0u && ((gy + k) * cell < under || of.Wedged(x, (gy + k) * cell, z))) lets &= ~(1u << k);
         return lets;
     }
 
@@ -324,7 +355,7 @@ public sealed partial class CliffHold
         {
             uint[] Lost(int t) => gone?[t] ?? None;
             for (int t = 0; t < 9; t++) on.Fill(t % 3, t / 3, foot[t], near[t], near[t + 9], near[t + 18], Lost(t), Lost(t + 9), Lost(t + 18));
-            if (on.hold.Fall(on.box, cell, cell < 1f ? TrustedFine : Trusted, on.hangs) == 0) return None;
+            if (on.hold.Fall(on.box, cell, cell < 1f ? TrustedFine : Trusted, on.hangs, Side) == 0) return None;
             return Went(x, y, z, own, gone?[13] ?? None, on);
         }
         finally { Rests(on); }

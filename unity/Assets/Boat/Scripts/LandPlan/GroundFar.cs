@@ -13,11 +13,18 @@ public static class GroundFar
 
     static Color Scaled(Color c, float r, float g, float b) => new(c.r * r, c.g * g, c.b * b, 1f);
 
-    public static Color[] Home(IslandPlan plan, int worldSeed, float[] heights, float[] rock, float[] cover, int n, float step)
+    public const float CliffFrom = 0.12f, CliffWhole = 0.4f;
+    public static readonly Color ForestCliff = new(0.125f, 0.132f, 0.142f);
+
+    public static Color[] Forest(IslandPlan plan, int worldSeed, float[] heights, float[] rock, float[] cover, int n, float step) => Of(plan, worldSeed, GroundPalette.Forest, ForestCliff, heights, System.Array.ConvertAll(rock, r => Smooth(CliffFrom, CliffWhole, r)), cover, n, step);
+
+    public static Color[] Home(IslandPlan plan, int worldSeed, float[] heights, float[] rock, float[] cover, int n, float step) => Of(plan, worldSeed, GroundPalette.HomePlanted, null, heights, rock, cover, n, step);
+
+    static Color[] Of(IslandPlan plan, int worldSeed, GroundPalette worn, Color? cliff, float[] heights, float[] rock, float[] cover, int n, float step)
     {
         var layers = GroundLayers.Make(heights, n, step, plan.half, GroundLayers.WeatherFrom(worldSeed), plan.seed, plan.AnchorShift, GrownGroundLook.WetOf(plan));
-        plan.planted.home.Coloured(layers, p => plan.Height(plan.centre + p));
-        var palette = new Linear(GroundPalette.HomePlanted);
+        plan.planted?.home?.Coloured(layers, p => plan.Height(plan.centre + p));
+        var palette = new Linear(worn, cliff);
         var grown = GrownGroundLook.Of(plan);
         var all = new Color[n * n];
         LowWork.For(0, n, j =>
@@ -43,12 +50,12 @@ public static class GroundFar
     readonly struct Linear
     {
         public readonly Color sand, grass, lush, dry, earth, rock, litter;
-        public readonly float litterShare;
+        public readonly float litterShare, litterUnder;
 
-        public Linear(GroundPalette p)
+        public Linear(GroundPalette p, Color? cliff)
         {
-            (sand, grass, lush, dry, earth, rock, litter) = (p.sand.linear, p.grass.linear, p.lush.linear, p.dry.linear, p.earth.linear, p.rock.linear, p.litter.linear);
-            litterShare = p.litterShare;
+            (sand, grass, lush, dry, earth, rock, litter) = (p.sand.linear, p.grass.linear, p.lush.linear, p.dry.linear, p.earth.linear, cliff ?? p.rock.linear, p.litter.linear);
+            (litterShare, litterUnder) = (p.litterShare, p.litterUnder);
         }
     }
 
@@ -68,7 +75,7 @@ public static class GroundFar
         turf = Color.Lerp(turf, Scaled(p.lush, 0.8f, 0.85f, 0.8f), Smooth(0.58f, 0.72f, LandLook.Noise(q * 0.16f)) * 0.55f * (1f - dry) * (1f - earth));
         var c = Color.Lerp(p.sand * SandMean, p.earth * 0.95f, grown.y * Smooth(4f, 9f, y));
         c = Color.Lerp(c, turf, green);
-        c = Color.Lerp(c, Scaled(p.litter, 0.97f, 0.95f, 0.92f), p.litterShare * (1f - dry) * Fallen * cover * green);
+        c = Color.Lerp(c, Scaled(p.litter, 0.97f, 0.95f, 0.92f), p.litterShare * (1f - dry) * Mathf.Lerp(1f, Fallen * cover, p.litterUnder) * green);
         c = Color.Lerp(c, p.rock, Mathf.Max(rockMark, (1f - Smooth(0.42f, 0.58f, upright + steeper)) * Smooth(0.3f, 1.2f, y)));
         c *= 1f - under * SkyShare;
         c.a = 1f;

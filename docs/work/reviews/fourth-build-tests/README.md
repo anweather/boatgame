@@ -50,5 +50,5 @@ Brief 645, 31 December 2026, branch `bugfix/fourth-build-tests`, from `stack/pla
 ## What comes next
 
 - **The Mac takes this branch with the build.** Rock kept on a player's disk is made anew once, as after any new build.
-- **The rest above on the Mac or the PC before a release:** `node tools/check/slow.mjs --only <classes>` from `chore/slow-checks`, the ships overnight. **`slow.mjs` stops a class after two hours at most here:** the worn hills and the village over a day need longer beside others, so run those alone.
+- **The rest above on the Mac or the PC before a release:** `slow.mjs --only <classes>`, one of the checks on `chore/slow-checks`, the ships overnight. **`slow.mjs` stops a class after two hours at most here:** the worn hills and the village over a day need longer beside others, so run those alone.
 - **To look at in the game:** a rocky island in the first minute after it stands. Right: a stone or two in a cleft. Wrong: a slope of rubble that comes while one looks.

@@ -25,6 +25,11 @@ public class PatchesShown : MonoBehaviour
     public static PatchesShown Instance { get; private set; }
 
     public Patches Set { get; private set; }
+
+    System.Func<int, Vector3> patchAt;
+
+    public System.Func<int, Vector3> PatchAt => patchAt ??= i => transform.TransformPoint(Set.PlaceOf(i));
+
     public IPatchShare Share { get; private set; }
     public long BytesTaken { get; private set; }
     bool keeper, asked;

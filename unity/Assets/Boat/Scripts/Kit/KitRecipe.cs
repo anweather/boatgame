@@ -236,6 +236,13 @@ public sealed class KitRecipe
     int fineFrom, fineDeep;
     public readonly List<GabledThatch.Laid> thatches = new();
     public readonly List<GrownSkin> grown = new();
+
+    public void LetGrownGo()
+    {
+        grown.Clear();
+        grown.TrimExcess();
+    }
+
     public readonly List<KitCanopy> canopies = new();
     public readonly List<KitStorey> storeys = new();
     public readonly List<(Vector3 foot, Vector3 head, float wide)> ladders = new();

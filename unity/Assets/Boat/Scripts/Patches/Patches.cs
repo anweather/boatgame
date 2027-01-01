@@ -458,6 +458,19 @@ public sealed class Patches
         return c;
     }
 
+    int Counted(bool[] which, Skin skin)
+    {
+        int from = skin?.first ?? 0, to = skin?.End ?? Count, c = 0;
+        for (int i = from; i < to; i++) if (which[i]) c++;
+        return c;
+    }
+
+    public int CountBurning(Skin skin = null) => Counted(burning, skin);
+
+    public int CountBurnt(Skin skin = null) => Counted(burnt, skin);
+
+    public int CountScorched(Skin skin = null) => Counted(scorched, skin);
+
     public PatchState StateOf(int i) => new(heat[i], (Wetness)wet[i], burning[i], burnt[i], scorched[i], pitch[i], burnStep[i], dryMs[i], broken[i]);
 
     public Patches Still()

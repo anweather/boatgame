@@ -221,4 +221,17 @@ public class CityClothesTests
         Assert.AreEqual(FolkLevel.Less, CityFolk.LevelOf(CityFolk.MiddleTo + 0.3f, 0, FolkLevel.Less));
         Assert.AreEqual(FolkLevel.Far, CityFolk.LevelOf(100f, 0, null));
     }
+
+    [Test]
+    public void EverybodyIsDressedAndMovedWithNothingThrownAway()
+    {
+        var folk = new CityFolk(new CityWardrobe(System.IO.File.ReadAllBytes(CityFolkPosed.Kept("chalk"))));
+        var asked = Enumerable.Range(0, 60).Select(k => new FolkAsked { who = k, at = new Vector3(k % 8, 0f, k / 8), heading = Vector2.up, tall = 1.7f, age = PersonAge.Grown, stance = k % 3 == 0 ? CityStance.Walking : CityStance.Standing, pace = k % 3 == 0 ? 1.2f : 0f }).ToList();
+        var now = new List<FolkNow>();
+        for (int k = 0; k < 100; k++) folk.Now(asked, 100.0 + k / 60.0, Vector3.zero, now);
+        long was = System.GC.GetAllocatedBytesForCurrentThread();
+        for (int k = 100; k < 400; k++) folk.Now(asked, 100.0 + k / 60.0, Vector3.zero, now);
+        Assert.AreEqual(asked.Count, now.Count);
+        Assert.Less(System.GC.GetAllocatedBytesForCurrentThread() - was, 2000);
+    }
 }

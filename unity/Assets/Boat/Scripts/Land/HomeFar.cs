@@ -48,7 +48,7 @@ public static class HomeFar
     static void Crowns(ForestFar.Shape s, float lets)
     {
         for (int k = 0; s.crownOf != null && k < s.crownOf.Length; k++)
-            s.lets[s.n * s.n + k] = new Vector2(s.crownOf[k] >= 0 ? lets : 0f, s.goesAt[k]);
+            s.lets[s.n * s.n + s.finerCorners + k] = new Vector2(s.crownOf[k] >= 0 ? lets : 0f, s.goesAt[k]);
     }
 
     static void Fall(IslandPlan plan, ForestFar.Shape s)

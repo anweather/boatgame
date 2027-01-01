@@ -8,8 +8,9 @@ import { Sequence, compile as compileSky, inputs, nightSaid, run, skyBegun, skyP
 import { camera, linearToRgb, passProgram, png, toneNumbers } from '../sky-bench/lib.mjs';
 import { basis, seenFrom, seenFromSun } from '../kit-bench/lib.mjs';
 import { torchIn } from '../sea-bench/bench.mjs';
-import { landingSand } from '../sea-bench/landing-sand.mjs';
+import { landingWhole, landingSand } from '../sea-bench/landing-sand.mjs';
 import { harmonicsOf, filmOptions, options, shadowBox } from './lib.mjs';
+import { blocksOf, byLine, hitsIn, marked, roundsOf } from './lines.mjs';
 import { countedShader, saidOf, wholeOf, talliedOf, tallySaid } from './counting.mjs';
 import { Empty, blackened, holesIn } from './holes.mjs';
 import { Lit, lightSaid, litText } from './lit.mjs';
@@ -22,6 +23,7 @@ const GrassLayers = process.env.BENCH_GRASS_LAYERS?.split(',').map(Number);
 const layersOf = (o) => (GrassLayers ?? Array.from({ length: o.few ? 4 : 8 }, (_, k) => k + 1)).filter((s) => !o.grassMap || s % 2 === 0);
 const Fine = 2, ShadowSize = 4096, ShadowFrom = 42, ShadowTo = 50, FaceSize = 1280, EyesAtOnce = 10;
 const Beast = { _BonesEach: 41, _BarColour: [0.3, 0.29, 0.27, 1], _FleckColour: [1.75, 1.65, 1.35, 1] };
+const FacedFrom = { ...Object.fromEntries(['Old', 'Dark', 'Fresh', 'Soft', 'Turf', 'Laid', 'Bedded', 'Parted', 'Lined', 'Watered'].map((k) => [`_Faced${k}`, `_Rock${k}`])), _FacedLow: '_RockFlowsLow', _FacedHigh: '_RockFlowsHigh', _FacedWay: '_RockFlowsWay' };
 const shaderFolders = ['Look', 'Land', 'Far', 'Air', 'World', 'Light', 'Faces', 'Paths', 'Sea', 'Sky', 'Legend/Drawn', 'Legend/Shown', 'Materials'].map((m) => join(scripts, m, 'Shaders'));
 
 const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((most, f) => {
@@ -30,6 +32,7 @@ const newest = (folder) => readdirSync(folder, { withFileTypes: true }).reduce((
   return Math.max(most, f.isDirectory() ? newest(p) : statSync(p).mtimeMs);
 }, 0);
 
+const CornerShade = { strength: 0.4, reach: 0.8 }, cornersShown = (o) => process.env.BENCH_NO_CORNERS !== '1' && !o.count && !o.light && !o.tally;
 const farOf = '\nfloat4 FarFrag(Varyings input) : SV_Target { return float4(distance(input.positionWS, _WorldSpaceCameraPos), 0.0, 0.0, 1.0); }\n';
 const passes = [
   ['land', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
@@ -37,6 +40,9 @@ const passes = [
   ['landstream', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'GROUND_UNDERFOOT', 'GRAVEL_STREAMS']],
   ['landstreamwas', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'GROUND_UNDERFOOT']],
   ['landleft', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'GROUND_UNDERFOOT', 'LAND_LEFT']],
+  ['landfaced', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'LAND_FACED']],
+  ['landfacedfoot', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'GROUND_UNDERFOOT', 'LAND_FACED']],
+  ['landaway', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS'], farOf],
   ['landshadow', 'Land/Shaders/Land.shader', 1, []],
   ['tree', 'Look/Shaders/ForestTree.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
   ['treeshadow', 'Look/Shaders/ForestTree.shader', 1, []],
@@ -65,6 +71,8 @@ const passes = [
   ['cliff', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
   ['clifflayers', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_LAYERS']],
   ['cliffcalm', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_CALM']],
+  ['cliffmasses', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_MASSES']],
+  ['gorgemasses', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_GMASSES']],
   ['cliffflows', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_FLOWS']],
   ['clifffeet', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_FEET']],
   ['clifflayersfeet', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_FEET_LAYERS']],
@@ -115,7 +123,7 @@ export function compiled(t) {
   for (const [name, file, index, words, more = ''] of passes.filter((p) => !only || only.test(p[0]))) {
     const folder = dirname(join(scripts, file)), src = join(out, `${name}.hlsl`);
     const p = passProgram(readFileSync(join(scripts, file), 'utf8'), index);
-    writeFileSync(src, words.map((w) => `#define ${w}\n`).join('') + (['cut', 'palm'].includes(name) ? sampledCut(p.text) : p.text) + more);
+    writeFileSync(src, [...words, ...(/^(land|grass)/.test(name) && !more && words.includes('_MAIN_LIGHT_SHADOWS') ? ['_SCREEN_SPACE_OCCLUSION'] : [])].map((w) => `#define ${w}\n`).join('') + (['cut', 'palm'].includes(name) ? sampledCut(p.text) : p.text) + more);
     const include = [/tone/.test(name) ? join(here, '../sky-bench/include') : join(here, 'include'), folder, join(here, '../sky-bench/include')];
     reflects[name] = { vert: dxc(src, 'vs', p.vertex, `${name}.vert.spv`, include), frag: dxc(src, 'ps', more ? 'FarFrag' : p.fragment, `${name}.frag.spv`, include) };
     if (!Lit[name]) continue;
@@ -165,6 +173,23 @@ export function dllOf(t) {
   return dll;
 }
 
+function linesSaid(seq, t, name, e, px) {
+  const spv = join(build, 'spv'), [, file, , words] = passes.find((p) => p[0] === name), include = [join(here, 'include'), dirname(join(scripts, file)), join(here, '../sky-bench/include')], lined = join(spv, `${name}-lined.frag.spv`);
+  const entry = passProgram(readFileSync(join(scripts, file), 'utf8'), passes.find((p) => p[0] === name)[2]).fragment;
+  run(t.dxc, ['-HV', '2018', '-spirv', '-fspv-debug=line', '-fspv-entrypoint-name=main', '-fvk-bind-globals', '60', '0', '-fvk-auto-shift-bindings', '-T', 'ps_6_0', '-E', entry, ...include.flatMap((i) => ['-I', i]), join(spv, `${name}.hlsl`), '-Fo', lined], t.env);
+  const { text, blocks } = blocksOf(run('spirv-dis', ['--raw-id', lined], t.env)), rounds = roundsOf(blocks), isDot = (i) => px[i * 4 + 3] === 1 && px[i * 4 + 2] === 0 && px[i * 4] >= 16, all = new Map();
+  let dots = 0;
+  for (const round of rounds) {
+    writeFileSync(join(spv, `${name}-round.txt`), marked(text, round).replace(/^\s*OpDemoteToHelperInvocation\w*$/gm, ''));
+    run('spirv-as', ['--target-env', 'vulkan1.0', join(spv, `${name}-round.txt`), '-o', join(spv, `${name}-counted.frag.spv`)], t.env);
+    seq.run(t);
+    const seen = hitsIn(seq.read(`${e.shown}.f32`), round, isDot);
+    dots = seen.dots;
+    for (const [id, n] of seen.hits) all.set(id, n);
+  }
+  return byLine(blocks, all, dots).slice(0, 400).map((l) => `LINE ${l.at} ${l.sums.toFixed(1)} ${l.reads.toFixed(2)} ${l.run.toFixed(2)} ${words.length}`).join('\n');
+}
+
 function laidIsland(t, o, folder) {
   const kept = o.laid && existsSync(join(folder, 'scene.json')), whole = () => JSON.parse(readFileSync(join(folder, 'scene.json'), 'utf8'));
   if (kept && !o.refar) return whole();
@@ -173,7 +198,7 @@ function laidIsland(t, o, folder) {
     console.log(run(t.dotnet, [dll, 'far', folder, String(o.seed), String(o.key), '0', ...(o.plants ? ['--plants'] : [])], t.env).trim());
     return whole();
   }
-  const told = run(t.dotnet, [dll, o.shot ? 'film' : 'lay', folder, o.seed, o.key, o.shot ?? o.eyes.join(','), ...(o.shot ? ['--from', o.from, '--frames', o.frames, '--passing', o.passing] : []), '--fov', o.fov, '--aspect', o.size[0] / o.size[1], '--wind', o.wind, '--clock', o.clock, '--hour', o.hour, '--animals', o.animals || 'none', '--beasts', o.beasts || 'none', '--look', o.look || 'none', '--paving', o.paving || 'none', '--dials', o.dials || 'none', '--city', o.city || 'none', '--recipe', o.recipe || 'none', ...(o.city ? ['-town-nights'] : []), ...(['lived', 'paved'].includes(o.city) && !process.env.BENCH_RIBBONS ? ['-paved-streets'] : []), ...(o.houses ? ['-chalk-houses', '-city-houses-whole'] : []), ...(o.clothes ? ['-city-clothes'] : []), ...(o.cityRains ? ['-city-rains'] : []), ...(o.landFirst ? ['-land-first'] : []), ...(o.oldLand ? ['-old-land'] : []), ...(o.layers ? ['--layers'] : []), ...(o.feet ? ['-cliff-feet'] : []), ...(o.torn ? ['-torn-falls'] : []), ...(o.great ? ['-great-fall'] : []), ...(o.lifeFirst ? ['-life-first'] : []), ...(o.valleyRock ? [`-valley-rock-${o.valleyRock}`] : []), ...(o.gravelStreams ? ['-gravel-streams'] : []), '--day', o.day, '--rate', o.rate, '--leaf', o.leaf, ...(o.rained ? ['--rained', o.rained, '--rained-side', o.rainedSide] : []), '--sun-up', o.sun[1], '--sun-x', o.sun[0], '--sun-z', o.sun[2], '--film', o.film || '1', '--crew', o.crew || 'none', ...(o.plants ? ['--plants'] : []), ...(o.cut ? ['--cut-leaves'] : []), ...(o.fall ? ['--home-fall'] : []), ...(o.truly ? ['-true-size'] : []), ...(o.was ? ['--was'] : []), ...(o.whole ? ['--whole'] : []), ...(o.gorge ? ['--gorge'] : []), ...(o.river ? ['--river'] : []), ...(o.worn ? ['--worn'] : []), ...(o.layers ? ['--layers'] : []), ...(o.dark ? ['--dark'] : []), ...(o.cliffs ? ['--cliffs'] : []), ...(o.shown ? ['--shown'] : []), ...(o.trodden ? ['--trodden'] : []), ...(o.underfoot ? ['--underfoot'] : [])].map(String), t.env);
+  const told = run(t.dotnet, [dll, o.shot ? 'film' : 'lay', folder, o.seed, o.key, o.shot ?? o.eyes.join(','), ...(o.shot ? ['--from', o.from, '--frames', o.frames, '--passing', o.passing] : []), '--fov', o.fov, '--aspect', o.size[0] / o.size[1], '--wind', o.wind, '--clock', o.clock, '--hour', o.hour, '--animals', o.animals || 'none', '--beasts', o.beasts || 'none', '--look', o.look || 'none', '--paving', o.paving || 'none', '--dials', o.dials || 'none', '--city', o.city || 'none', '--recipe', o.recipe || 'none', ...(o.city ? ['-town-nights'] : []), ...(['lived', 'paved'].includes(o.city) && !process.env.BENCH_RIBBONS ? ['-paved-streets'] : []), ...(o.houses ? ['-chalk-houses', '-city-houses-whole'] : []), ...(o.clothes ? ['-city-clothes'] : []), ...(o.cityRains ? ['-city-rains'] : []), ...(o.landFirst ? ['-land-first'] : []), ...(o.oldLand ? ['-old-land'] : []), ...(o.layers ? ['--layers'] : []), ...(o.feet ? ['-cliff-feet'] : []), ...(o.torn ? ['-torn-falls'] : []), ...(o.great ? ['-great-fall'] : []), ...(o.cityRock ? ['-city-rock'] : []), ...(o.noColumns || o.somewhere ? ['-no-columns', ...(o.somewhere ? ['somewhere'] : [])] : []), ...(o.again ? ['--again'] : []), ...(o.lifeFirst ? ['-life-first'] : []), ...(o.valleyRock ? [`-valley-rock-${o.valleyRock}`] : []), ...(o.gravelStreams ? ['-gravel-streams'] : []), '--day', o.day, '--rate', o.rate, '--leaf', o.leaf, ...(o.rained ? ['--rained', o.rained, '--rained-side', o.rainedSide] : []), '--sun-up', o.sun[1], '--sun-x', o.sun[0], '--sun-z', o.sun[2], '--film', o.film || '1', '--crew', o.crew || 'none', ...(o.plants ? ['--plants'] : []), ...(o.cut ? ['--cut-leaves'] : []), ...(o.fall ? ['--home-fall'] : []), ...(o.truly ? ['-true-size'] : []), ...(o.was ? ['--was'] : []), ...(o.whole ? ['--whole'] : []), ...(o.gorge ? ['--gorge'] : []), ...(o.river ? ['--river'] : []), ...(o.worn ? ['--worn'] : []), ...(o.layers ? ['--layers'] : []), ...(o.dark ? ['--dark'] : []), ...(o.cliffs ? ['--cliffs'] : []), ...(o.shown ? ['--shown'] : []), ...(o.trodden ? ['--trodden'] : []), ...(o.underfoot ? ['--underfoot'] : [])].map(String), t.env);
   if (process.env.BENCH_FEET_COUNT === '1') console.log(told.split('\n').filter((l) => /^(feet|foot|surf|fall)/.test(l)).join('\n'));
   if (String(o.key).startsWith('dirt') || o.beasts || o.gorge || o.city || o.paving || String(o.key).startsWith('hulks')) console.log(told.trim());
   return JSON.parse(readFileSync(join(folder, 'scene.json'), 'utf8'));
@@ -313,8 +338,10 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   const sheets = o.cut ? [...new Set(scene.shapes.filter((s) => s.cut).map((s) => s.sheet))] : [];
   for (const k of sheets) seq.texture(`_CutSheet${k}`, { dims: 2, width: 2048, height: 1024, depth: 1, mips: 8, channels: 4, wrap: 'clamp', filter: 'linear', path: join(folder, `sprays${k}.f32`) });
   for (const m of scene.maps) texture(m.name, m.width, m.height, m.filter, { path: join(folder, `${m.name}.map`) });
-  seq.texture('_LandingSand', landingSand(run, t, dllOf(t), build));
-  const maps = { ...Object.fromEntries(scene.maps.map((m) => [m.name, m.name])), _LandingSand: '_LandingSand', _BenchSky: '_BenchSky', _CloudShadowTex: 'white', _SkyOpen: 'white' };
+  const sand = landingSand(run, t, dllOf(t), build);
+  seq.texture('_LandingSand', sand);
+  seq.texture('_LandingWhole', landingWhole(sand));
+  const maps = { ...Object.fromEntries(scene.maps.map((m) => [m.name, m.name])), _LandingSand: '_LandingSand', _LandingWhole: '_LandingWhole', _BenchSky: '_BenchSky', _CloudShadowTex: 'white', _SkyOpen: 'white' };
   if (existsSync(join(folder, 'torn.f32'))) {
     seq.texture('_TornPicture', { dims: 2, width: 256, height: 256, depth: 1, mips: 9, channels: 4, wrap: 'repeat', filter: 'linear', path: join(folder, 'torn.f32') });
     maps._TornPicture = '_TornPicture';
@@ -356,7 +383,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   const shapes = Object.fromEntries(scene.shapes.map((s) => [s.id, s]));
   const [w, h] = o.size.map((v) => v * (o.fine ?? (o.holes || o.count || o.light || o.tally ? 1 : Fine)));
   seq.target('lit', w, h);
-  seq.lines.push(`depth deep ${w} ${h}`, `depth shadow ${ShadowSize} ${ShadowSize}`);
+  seq.lines.push(`depth deep ${w} ${h}`, `depth deepaway ${w} ${h}`, `depth shadow ${ShadowSize} ${ShadowSize}`);
   const tone = toneNumbers(readFileSync(join(scripts, 'Sky/ToneCurve.cs'), 'utf8'));
   const nightly = sky.nightEye?.[0] > 0 ? 'tone-night' : 'tone', harmonics = lightFrom(sky).map((c) => c.map((x) => x * (sky.nightKept ?? 1)));
   if (sky.nightEye) tone._NightEye = sky.nightEye;
@@ -379,6 +406,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   const pass = (name) => (o.dark ? `dark${name}` : name);
   if (o.dusk) scene.eyes = scene.eyes.flatMap((e) => Object.entries(o.dusk).map(([word, lit]) => ({ ...e, name: `${e.name}-${word}`, shown: `${e.id}${word}`, lit })));
   if (o.beside) scene.eyes = scene.eyes.flatMap((e) => [{ ...e, name: `${e.name}-was`, shown: `${e.id}was`, lit: { _LeafLight: [0, 0, 0, 0] } }, { ...e, name: `${e.name}-now`, shown: `${e.id}now` }]);
+  if (o.rockTold) scene.eyes = scene.eyes.flatMap((e) => [e, { ...e, name: `${e.name}-rock`, shown: `${e.id}rock`, told: Object.fromEntries(['_RockOld', '_RockDark', '_RockFresh', '_RockSoft'].map((k) => [k, [4, 0, 4, 1]])) }]);
   const far = o.far ?? [0, 0], carried = ([x, y, z]) => [Math.fround(x + far[0]), y, Math.fround(z + far[1])];
   steady._BenchFar = [far[0], 0, far[1], 0];
   const begun = new Set();
@@ -407,7 +435,9 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
       Object.assign(eye, held.globals, { _EffectTime: 1.3, _BenchHarmonics: eye._BenchHarmonics.map((x) => x * held.dim), _BenchSkyMean: eye._BenchSkyMean.map((x) => x * held.dim) });
     }
     const cast = { ...eye, unity_MatrixVP: sun.clip, _LightDirection: sky.sun };
-    const images = { ...maps, _BenchShadow: 'shadow' };
+    const footed = e.feet && process.env.BENCH_NO_FEET !== '1';
+    const images = { ...maps, _BenchShadow: 'shadow', ...(footed && { _StoneFeet: e.feet.map }) };
+    eye._StoneFeetRect = footed ? e.feet.rect : [0, 0, 0, 0];
     const road = scene.paving?.[Number(e.id.slice(3)) % scene.paving.length];
     if (road) {
       Object.assign(images, { _PavingStones: `paving${road.id}` }, road.near && { _PathNear: `paving${road.id}near` });
@@ -454,17 +484,26 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     const sea = () => process.env.BENCH_NO_SEA !== '1' && !o.holes && seq.step('sea', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}sea`, count: e.sea } });
     if (!scene.river || e.far) sea();
     if (e.far && !e.bare) seq.step('farisland', reflects, { globals: { ...eye, _FarLeft: 1 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'far', count: e.name.endsWith('~farground') ? farCount.ground : farCount.count } });
+    const faced = o.cityRock && scene.gorgeLook;
+    if (faced) for (const [name, from] of Object.entries(FacedFrom)) eye[name] = scene.gorgeLook[from];
+    if (cornersShown(o) && !e.far) {
+      seq.target(`away-${e.shown}`, w, h);
+      seq.step('landaway', reflects, { globals: eye, images, outputs: [`away-${e.shown}`], depth: 'deepaway', wipe: [[`away-${e.shown}`, [0, 0, 0, 0]], ['deepaway', [0, 0, 0, 0]]], draw: { mesh: 'ground', cull: true, count: scene.groundCount } });
+      Object.assign(images, { _BenchAway: `away-${e.shown}` });
+      Object.assign(eye, { _BenchCorners: [CornerShade.strength, CornerShade.reach, 0, 0], _GroundShade: 1 });
+    }
     const nearGround = o.underfoot ? scene.nearCount : 0;
     const byStreams = scene.streamCount ?? 0;
     if (byStreams && !e.far) seq.step(o.count === 'landstreamwas' ? o.count : 'landstream', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', cull: true, count: byStreams } });
-    if (nearGround > byStreams && !e.far) seq.step(scene.left ? 'landleft' : 'landfoot', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', cull: true, first: byStreams, count: nearGround - byStreams } });
-    if (nearGround < scene.groundCount && !e.far) seq.step('land', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', cull: true, first: nearGround, count: scene.groundCount - nearGround } });
+    if (nearGround > byStreams && !e.far) seq.step(scene.left ? 'landleft' : faced ? 'landfacedfoot' : 'landfoot', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', cull: true, first: byStreams, count: nearGround - byStreams } });
+    const landFrom = process.env.BENCH_ONLY_ROCKS === '1' ? scene.groundCount - scene.rocks * 3 : nearGround;
+    if (landFrom < scene.groundCount && !e.far) seq.step(faced ? 'landfaced' : 'land', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', cull: true, first: landFrom, count: scene.groundCount - landFrom } });
     if (road && !e.far) seq.step(o.shallow ? 'pavingflat' : road.cut ? 'pavingcut' : 'paving', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `paving${road.id}`, count: road.count } });
     if (scene.gorge && !e.far) seq.step(pass('things'), reflects, { globals: { ...eye, ...scene.gorgeLook }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'gorge-things', count: scene.gorge.things } });
     if (scene.river && !e.far) seq.step(o.great ? 'riverhollowed' : o.torn ? 'riversprayed' : 'riverthings', reflects, { globals: { ...eye, _RiverClock: o.clock }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'river-things', count: scene.river.things } });
     for (const g of rocks) {
-      if (g.rock) seq.step(pass(scene.gorge ? 'gorge' : scene.gorgeLook._RockFlowsLow ? 'cliffflows' : scene.gorgeLook._BenchCalm ? 'cliffcalm' : `cliff${scene.gorgeLook._RockLaid ? 'layers' : ''}${o.feet ? 'feet' : ''}`), reflects, { globals: { ...eye, ...scene.gorgeLook }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: g.id, count: g.rock } });
-      if (g.turf) seq.step('land', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${g.id}t`, count: g.turf } });
+      if (g.rock) seq.step(pass(scene.gorge ? (scene.gorgeLook._BenchMasses ? 'gorgemasses' : 'gorge') : scene.gorgeLook._BenchMasses ? 'cliffmasses' : scene.gorgeLook._RockFlowsLow ? 'cliffflows' : scene.gorgeLook._BenchCalm ? 'cliffcalm' : `cliff${scene.gorgeLook._RockLaid ? 'layers' : ''}${o.feet ? 'feet' : ''}`), reflects, { globals: { ...eye, ...scene.gorgeLook, ...e.told }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: g.id, count: g.rock } });
+      if (g.turf) seq.step(faced ? 'landfaced' : 'land', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${g.id}t`, count: g.turf } });
     }
     if (scene.stonesCount && !e.far) seq.step('land', reflects, { globals: { ...eye, _MadeLook: 0, _PathStonesHere: 1 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', cull: true, first: scene.groundCount, count: scene.stonesCount } });
     const wet = scene.fall && { ...eye, _FallsClock: o.clock, _FallFlow: o.flow, _FallsFoot: [scene.fall.foot[0], scene.fall.foot[2], 0, scene.fall.foot[1]], _SunDirection: [...sky.sun, 0], unity_MatrixV: [0, 1, 2].flatMap((c) => [right[c], up[c], -forward[c], 0]).concat([0, 0, 0, 1]), _Night: [0, 1, 0, 0] };
@@ -541,12 +580,13 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
   if (o.light) return scene.eyes.map((e) => ({ eye: e.name, light: lightSaid(seq.read(`${e.shown}.f32`), harmonics) }));
   if (o.count) return scene.eyes.map((e) => {
     const px = seq.read(`${e.shown}.f32`);
+    if (process.env.BENCH_LINES === '1') console.log(linesSaid(seq, t, o.count, e, px));
     return { eye: e.name, count: saidOf(px, w), grouped: saidOf(px, w, 8), whole: wholeOf(px) };
   });
   return scene.eyes.map((e) => {
     const file = join(o.out, `${o.name ?? scene.biome}-${e.name.replace(/[^a-z0-9.]+/gi, '_')}.png`);
     writeFileSync(file, png(...o.size, linearToRgb(seq.read(`${e.shown}.f32`), ...o.size)));
-    return { eye: e.name, file, ...(o.tally && e.grass && { tally: talliedOf(layersOf(o).map((s) => ({ layer: s, counts: seq.read(`tally-${e.shown}-${s}.f32`), off: seq.read(`off-${e.shown}-${s}.f32`) })), w) }), stands: e.eye.map((v) => Number(v.toFixed(1))), triangles: { near: e.triangles[0], middle: e.triangles[1], far: e.triangles[2] }, dear: e.dear, draws: e.draws, dots: e.dots, played: e.played, rock: (e.gorge ?? []).reduce((all, g) => [all[0] + (g.rock + g.turf) / 3, all[1] + (g.rock ? 1 : 0) + (g.turf ? 1 : 0)], [0, 0]) };
+    return { eye: e.name, file, ...(o.tally && e.grass && { tally: talliedOf(layersOf(o).map((s) => ({ layer: s, counts: seq.read(`tally-${e.shown}-${s}.f32`), off: seq.read(`off-${e.shown}-${s}.f32`) })), w) }), stands: e.eye.map((v) => Number(v.toFixed(1))), pitch: Number(((Math.atan2(e.at[1] - e.eye[1], Math.hypot(e.at[0] - e.eye[0], e.at[2] - e.eye[2])) * 180) / Math.PI).toFixed(2)), triangles: { near: e.triangles[0], middle: e.triangles[1], far: e.triangles[2] }, dear: e.dear, draws: e.draws, dots: e.dots, played: e.played, rock: (e.gorge ?? []).reduce((all, g) => [all[0] + (g.rock + g.turf) / 3, all[1] + (g.rock ? 1 : 0) + (g.turf ? 1 : 0)], [0, 0]) };
   });
 }
 

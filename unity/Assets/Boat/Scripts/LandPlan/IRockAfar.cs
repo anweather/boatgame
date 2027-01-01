@@ -8,6 +8,10 @@ public interface IRockAfar
     Vector2 Aside(Vector2 local);
     Color Over(Vector2 local, Color ground);
     bool Refuses(Vector2 local);
+    int Finer { get; }
+    Color Ledge { get; }
+    float Evened { get; }
+    System.Func<Vector3, uint> Masses();
     void Spares(IslandPlan finished, int worldSeed);
     void LetGo();
 }

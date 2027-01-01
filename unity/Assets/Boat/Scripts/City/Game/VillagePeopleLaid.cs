@@ -34,7 +34,7 @@ public partial class VillagePeople
         if (drawn == null)
             steps.Add(() =>
             {
-                using (Cost.Of("VillagePeople.Crowd")) drawn = new VillageCrowd(crowdLook, WholeLook, o.packed, o.bakes, o.alive.life.people, GetsWet);
+                using (Cost.Of("VillagePeople.Crowd")) drawn = new VillageCrowd(crowdLook, WholeLook, o.packed, o.bakes, o.alive.life.people, GetsWet, !Shares);
                 o.packed = null;
             });
         steps.Add(() =>

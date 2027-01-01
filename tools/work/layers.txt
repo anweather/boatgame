@@ -171,7 +171,6 @@ Scripts/Far/FarSightsDrawn.cs    far
 Scripts/Far/FarThings.cs         far
 Scripts/Far/Shaders/FarSpecks.shader far
 Scripts/Far/FarGrown.cs          far
-Scripts/Far/BesideStays.cs       far
 Scripts/Far/FlatWorld.cs         far
 Scripts/Sky/Fog.cs               far
 Scripts/Sky/ForestBeacon.cs      far

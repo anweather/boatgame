@@ -51,7 +51,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     public const int StonesAFrame = 10;
     public const float LooksFrom = 900f, FreedWithin = 3f;
 
-    const string ColumnsKeyword = "_ROCK_COLUMNS", CalmKeyword = "_ROCK_CALM", LayersKeyword = "_ROCK_LAYERS", GorgeKeyword = "_ROCK_GORGE", GorgeAndLayersKeyword = "_ROCK_GORGE_LAYERS", PeakKeyword = "_ROCK_PEAK", StemKeyword = "_ROCK_STEM", PoolsKeyword = "_ROCK_POOLS", FlowsKeyword = "_ROCK_FLOWS", FeetKeyword = "_ROCK_FEET", FeetAndLayersKeyword = "_ROCK_FEET_LAYERS";
+    const string ColumnsKeyword = "_ROCK_COLUMNS", CalmKeyword = "_ROCK_CALM", LayersKeyword = "_ROCK_LAYERS", GorgeKeyword = "_ROCK_GORGE", GorgeAndLayersKeyword = "_ROCK_GORGE_LAYERS", PeakKeyword = "_ROCK_PEAK", StemKeyword = "_ROCK_STEM", PoolsKeyword = "_ROCK_POOLS", FlowsKeyword = "_ROCK_FLOWS", FeetKeyword = "_ROCK_FEET", FeetAndLayersKeyword = "_ROCK_FEET_LAYERS", MassesKeyword = "_ROCK_MASSES", GorgeAndMassesKeyword = "_ROCK_GMASSES";
     const MeshUpdateFlags Quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontRecalculateBounds;
 
     static readonly int OldId = Shader.PropertyToID("_RockOld"), DarkId = Shader.PropertyToID("_RockDark"), FreshId = Shader.PropertyToID("_RockFresh"), SoftId = Shader.PropertyToID("_RockSoft"), TurfId = Shader.PropertyToID("_RockTurf"), LawnId = Shader.PropertyToID("_RockLawn"), PlaceId = Shader.PropertyToID("_RockPlace"), BandId = Shader.PropertyToID("_RockBand");
@@ -151,7 +151,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         if (from.Turfed)
         {
             shown.turfMesh = TurfOf("Broken cliff's top", from);
-            shown.turf = RaisedIsland.Part(g.root.transform, "Cliff top " + from.key, shown.turfMesh, island.owner.material);
+            shown.turf = RaisedIsland.Part(g.root.transform, "Cliff top " + from.key, shown.turfMesh, FaceShown.Land(island));
             if (g.turfBlock != null) shown.turf.SetPropertyBlock(g.turfBlock);
             shown.turf.enabled = false;
             shown.turf.forceRenderingOff = !island.shown;
@@ -194,14 +194,14 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     {
         g.turfJoined = turf;
         g.letJoinedGo += turf.Drop;
-        foreach (var part in turf.Raise(g.root.transform, "Broken cliffs' tops, joined", island.owner.material))
+        foreach (var part in turf.Raise(g.root.transform, "Broken cliffs' tops, joined", FaceShown.Land(island)))
         {
             if (part != null) g.turfParts.Add(part);
             yield return null;
         }
     }
 
-    static string Painted(IBrokenRock rock, StoneLayers layers) => rock is DoorCliffs ? ColumnsKeyword : rock is IPooledRock ? PoolsKeyword : rock is ISeaLitRock ? StemKeyword : rock is IBeddedRock ? PeakKeyword : rock is IslandCliffs { cliffs: { feet: true } } ? layers != null ? FeetAndLayersKeyword : FeetKeyword : JoinedRock.GorgeIn(rock) == null ? layers == null ? rock is IslandCliffs { cliffs: { aslant: not null } } ? CalmKeyword : null : layers.page.flows != null ? FlowsKeyword : LayersKeyword : layers == null ? GorgeKeyword : GorgeAndLayersKeyword;
+    static string Painted(IBrokenRock rock, StoneLayers layers) => rock is DoorCliffs ? ColumnsKeyword : rock is IPooledRock ? PoolsKeyword : rock is ISeaLitRock ? StemKeyword : rock is IBeddedRock ? PeakKeyword : rock is IslandCliffs { cliffs: { feet: true } } ? layers == null ? FeetKeyword : FeetAndLayersKeyword : JoinedRock.GorgeIn(rock) == null ? layers == null ? rock is IslandCliffs { cliffs: { aslant: not null } } ? CalmKeyword : null : layers.page.masses != null ? MassesKeyword : layers.page.flows != null ? FlowsKeyword : LayersKeyword : layers == null ? GorgeKeyword : layers.page.masses != null ? GorgeAndMassesKeyword : GorgeAndLayersKeyword;
 
     static Material LookOf(Material from, Made g, bool manyInOneDraw = false)
     {
@@ -223,6 +223,12 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         made.SetVector(PartedId, layers.Parted);
         made.SetVector(LinedId, layers.Lined);
         made.SetVector(WateredId, layers.Watered);
+        if (layers.page.masses is { } masses)
+        {
+            made.SetVector(FlowsLowId, masses.Sizes);
+            made.SetVector(FlowsHighId, masses.Leaning);
+            made.SetVector(FlowsWayId, masses.Rounding);
+        }
         if (layers.page.flows is not { } flows) return made;
         made.SetVector(FlowsLowId, flows.Lower);
         made.SetVector(FlowsHighId, flows.Upper);

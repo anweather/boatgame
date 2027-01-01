@@ -17,7 +17,7 @@ public sealed class VillageCrowd : System.IDisposable
     readonly TurnsAhead turns = new();
     int shapedIn = -1;
 
-    public VillageCrowd(Shader look, Material things, IReadOnlyDictionary<string, CrowdPacked> packed, IReadOnlyDictionary<string, CrowdBake> bakes, List<LivePerson> people, bool wet = false)
+    public VillageCrowd(Shader look, Material things, IReadOnlyDictionary<string, CrowdPacked> packed, IReadOnlyDictionary<string, CrowdBake> bakes, List<LivePerson> people, bool wet = false, bool letsMovesGo = false)
     {
         this.people = people;
         laid = new VillageCrowdLaid(packed, bakes, people, wet, MayShape);
@@ -33,7 +33,7 @@ public sealed class VillageCrowd : System.IDisposable
             int page = k;
             string name = laid.names[k];
             var bake = laid.BakeOf(name);
-            turns.Put(name, new System.Action[] { () => CityFolkDrawn.Page(acts, page, bake.halves, bake.Width, bake.rows), () => laid.Ready(name) });
+            turns.Put(name, new System.Action[] { () => Page(page, bake, letsMovesGo), () => laid.Ready(name) });
         }
         thingLook = new Material(things) { name = "What villagers hold" };
         thingLook.SetTexture("_BaseMap", thingColours = Squares(PersonThings.Colours));
@@ -43,6 +43,12 @@ public sealed class VillageCrowd : System.IDisposable
         plainSkin.SetTexture("_BaseMap", skinColour = Squares(new Color32[] { Swatches.Of(Substance.Skin).colour }));
         plainCloth.SetTexture("_BaseMap", clothColour = Squares(new Color32[] { Swatches.Of(Substance.Cloth).colour }));
         foreach (var m in new[] { this.look, thingLook, plainSkin, plainCloth }) m.SetFloat("_Smoothness", PersonPart.VillagersGloss);
+    }
+
+    void Page(int page, CrowdBake bake, bool letsGo)
+    {
+        CityFolkDrawn.Page(acts, page, bake.halves, bake.Width, bake.rows);
+        if (letsGo) bake.Handed();
     }
 
     public bool Waits => turns.Waiting > 0;

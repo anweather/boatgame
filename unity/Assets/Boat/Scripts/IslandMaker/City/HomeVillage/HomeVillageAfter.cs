@@ -89,6 +89,19 @@ public sealed class HomeVillageAfter : VillageLayer
 
     public IReadOnlyList<(KitRecipe recipe, Vector3 corner, float turn)> Between => all;
 
+    bool shapesGone;
+
+    public HomeVillageAfter Shaped() => shapesGone ? Of(plan, ruin, inTheEye, standing) : this;
+
+    public void LetShapesGo()
+    {
+        shapesGone = true;
+        all.Clear();
+        all.TrimExcess();
+        stood.Clear();
+        stood.TrimExcess();
+    }
+
     public SettlementPlan Settlement(string key)
     {
         var made = HomeVillageMade.Settlement(plan);

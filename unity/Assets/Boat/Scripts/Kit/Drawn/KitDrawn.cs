@@ -20,12 +20,12 @@ public static class KitDrawn
 
     static readonly Dictionary<KitTogether.Key, ColourTable> tables = new();
 
-    static ColourTable Coloured(KitTogether.Key key)
+    public static ColourTable Coloured(KitTogether.Key key)
     {
         if (tables.TryGetValue(key, out var known) && known.look != null) return known;
         if (Paint(key.paint) is not { } from) return null;
         if (materials.Count == 0) Indoors();
-        var table = new ColourTable(from, $"{from.name} (many colours{(key.indoors ? KitMesh.Indoors : "")})");
+        var table = new ColourTable(from, $"{from.name} (many colours{(key.indoors ? KitMesh.Indoors : "")})", KitTints.Of(key));
         KitGlows.Embers(table.look);
         if (key.lets > 0f) table.look.SetFloat(LeafLetsId, 1f + key.lets);
         if (RainyTowns.On) TownRain.Stuff(table.look, key.porous, key.shine);
@@ -114,7 +114,7 @@ public static class KitDrawn
     static readonly int GlowId = Shader.PropertyToID("_KitGlow");
     static MaterialPropertyBlock burning;
 
-    static void Burning(MeshRenderer drawn)
+    public static void Burning(MeshRenderer drawn)
     {
         burning ??= new MaterialPropertyBlock();
         burning.SetVector(GlowId, new Vector4(0f, FlamePaint.Burns, 0f, 0f));
@@ -123,23 +123,8 @@ public static class KitDrawn
 
     public static Material LookOf(KitMesh.Skin k) => k.Painted && k.grain is { } grain ? Grained(k.look, grain) : Material(KitTogether.DrawnIn(k.look));
 
-    public static List<Vector2> UvsOf(KitMesh.Skin k)
-    {
-        if (k.look == CityLooks.Missing) return Checked(k);
-        if (Plaited(k.look)) return Metred(k, PlaitMetres);
-        var uvs = new List<Vector2>();
-        for (int i = 0; k.Painted && i < k.vertices.Count; i++) uvs.Add(k.UvOf(i));
-        return uvs;
-    }
+    public static void Layered(MeshRenderer drawn, string look) => drawn.renderingLayerMask = KitPlaces.Layers(look, drawn.renderingLayerMask);
 
-    public static void Layered(MeshRenderer drawn, string look)
-    {
-        if (look.EndsWith(KitMesh.Indoors)) drawn.renderingLayerMask = IndoorLayer(look);
-        else if (IsWashed(look)) drawn.renderingLayerMask |= Washed;
-        else if (look == CityLooks.Lining || KitMesh.IsSheltered(look)) drawn.renderingLayerMask |= Sheltered;
-    }
-
-    public const float PlaitMetres = 0.6f;
     static Texture2D plait;
 
     public static void WarmLooks()
@@ -164,78 +149,28 @@ public static class KitDrawn
         return paintings[p.name] = PaintingKept.Of(p, MeanSide);
     }
 
-    public static bool Plaited(string look) => KitMesh.Outdoors(look) is CityLooks.Plait or CityLooks.OldPlait;
+    public const uint IndoorNear = KitPlaces.IndoorNear, IndoorFar = KitPlaces.IndoorFar, IndoorFarthest = KitPlaces.IndoorFarthest, UnlitByLamps = KitPlaces.UnlitByLamps, Washed = KitPlaces.Washed, Sheltered = KitPlaces.Sheltered;
 
-    public static List<Vector2> Metred(KitMesh.Skin k, float metres)
-    {
-        var uvs = new List<Vector2>(k.vertices.Count);
-        if (k.vertices.Count == 0) return uvs;
-        var first = k.vertices[0];
-        var origin = new Vector3(Mathf.Floor(first.x / metres), Mathf.Floor(first.y / metres), Mathf.Floor(first.z / metres)) * metres;
-        for (int i = 0; i < k.vertices.Count; i++)
-        {
-            var p = k.vertices[i] - origin;
-            var n = k.normals[i];
-            var along = new Vector3(-n.z, 0f, n.x);
-            uvs.Add(Mathf.Abs(n.y) > 0.7f || along.sqrMagnitude < 1e-6f ? new Vector2(p.x, p.z) / metres : new Vector2(Vector3.Dot(p, along.normalized), p.y) / metres);
-        }
-        return uvs;
-    }
+    public static List<Vector2> UvsOf(KitMesh.Skin k) => KitPlaces.Of(k);
 
-    public static List<Vector2> Checked(KitMesh.Skin k)
-    {
-        int n = k.vertices.Count;
-        var face = new int[n];
-        for (int i = 0; i < n; i++) face[i] = i;
-        int Root(int i)
-        {
-            while (face[i] != i) i = face[i] = face[face[i]];
-            return i;
-        }
-        for (int t = 0; t + 2 < k.triangles.Count; t += 3)
-        {
-            int a = Root(k.triangles[t]);
-            face[Root(k.triangles[t + 1])] = a;
-            face[Root(k.triangles[t + 2])] = a;
-        }
-        var flat = new Vector2[n];
-        var least = new Dictionary<int, Vector2>();
-        for (int i = 0; i < n; i++)
-        {
-            var p = k.vertices[i];
-            var d = k.normals[i];
-            float x = Mathf.Abs(d.x), y = Mathf.Abs(d.y), z = Mathf.Abs(d.z);
-            flat[i] = y >= x && y >= z ? new Vector2(p.x, p.z) : x >= z ? new Vector2(p.z, p.y) : new Vector2(p.x, p.y);
-            int r = Root(i);
-            least[r] = least.TryGetValue(r, out var l) ? Vector2.Min(l, flat[i]) : flat[i];
-        }
-        var uvs = new List<Vector2>(n);
-        float period = Swatches.MissingCheck * 2f;
-        for (int i = 0; i < n; i++) uvs.Add((flat[i] - least[Root(i)]) / period + new Vector2(0.75f, 0.75f));
-        return uvs;
-    }
+    public static bool Plaited(string look) => KitPlaces.Plaited(look);
 
-    public const uint IndoorNear = 1u << 8, IndoorFar = 1u << 9, IndoorFarthest = 1u << 10, UnlitByLamps = 1u << 1, Washed = 1u << 11, Sheltered = 1u << 12;
+    public static bool IsWashed(string look) => KitPlaces.IsWashed(look);
 
-    public static bool IsWashed(string look) => look is CityLooks.Limewash or CityLooks.OldLimewash or CityLooks.Cob;
+    public static uint IndoorLayer(string look) => KitPlaces.IndoorLayer(look);
+
     public const float DeepestSky = 0.025f, DoorReach = 1.4f, FireReach = 0.85f, LampReach = 0.75f, DoorLight = 1.8f, GlowReach = 4.5f, GlowShare = 0.6f, GlowMost = 1f;
-
-    public static uint IndoorLayer(string look)
-    {
-        float shade = KitMesh.ShadeOf(look);
-        return UnlitByLamps | (shade >= KitMesh.NearShade ? IndoorNear : shade >= KitMesh.FarShade ? IndoorFar : IndoorFarthest);
-    }
 
     internal static void Indoors()
     {
         IndoorLight.Reaches(new Vector4(KitMesh.NearShade, KitMesh.FarShade, KitMesh.FarthestShade, DeepestSky), new Vector4(DoorReach, FireReach, LampReach, DoorLight), new Vector4(GlowReach, GlowShare, GlowMost, 0f));
     }
 
-    public const int PaletteSize = 256, MeanSide = 32;
-    public const float PaletteV = 0.5f / Tones.High;
+    public const int PaletteSize = KitTints.PaletteSize, MeanSide = 32;
+    public const float PaletteV = KitTints.PaletteV;
     static Texture2D palette;
     static Material paletted;
-    static readonly Dictionary<string, int> inPalette = new();
+    static readonly HashSet<string> inPalette = new();
 
     public static Material Paletted()
     {
@@ -250,17 +185,25 @@ public static class KitDrawn
         return paletted;
     }
 
+    static bool Painted(string look, bool asSeen)
+    {
+        if (Paletted() == null || !inPalette.Add(KitTints.InPalette(look, asSeen))) return false;
+        palette.SetPixel(KitTints.PaletteAt(look, asSeen), 0, KitEmbers.In(look, asSeen ? KitPaintings.Seen(look) : KitMesh.ColourOf(KitMesh.Outdoors(look))));
+        return true;
+    }
+
+    public static Material Paletted(IEnumerable<string> looks)
+    {
+        bool any = false;
+        foreach (string look in looks) any |= Painted(look, false);
+        if (any) palette.Apply(false);
+        return paletted;
+    }
+
     public static float PaletteU(string look, bool asSeen = false)
     {
-        string place = asSeen ? look + ", as seen" : look;
-        if (!inPalette.TryGetValue(place, out int i))
-        {
-            i = Mathf.Min(inPalette.Count, PaletteSize - 1);
-            inPalette[place] = i;
-            palette.SetPixel(i, 0, KitEmbers.In(look, asSeen ? KitPaintings.Seen(look) : KitMesh.ColourOf(KitMesh.Outdoors(look))));
-            palette.Apply(false);
-        }
-        return (i + 0.5f) / Tones.Wide;
+        if (Painted(look, asSeen)) palette.Apply(false);
+        return KitTints.PaletteU(look, asSeen);
     }
 
     static bool Apart(string look) => KitPaintings.Of(look) != null || CutLeavesDrawn.Is(look);
@@ -370,7 +313,7 @@ public static class KitDrawn
 
     public static Material Stuffed(string look) => Grained(look, KitGrain.Of(look));
 
-    static Material Grained(string look, KitPainting grain)
+    public static Material Grained(string look, KitPainting grain)
     {
         look = KitMesh.Outdoors(look);
         string key = grain.name + " " + look;

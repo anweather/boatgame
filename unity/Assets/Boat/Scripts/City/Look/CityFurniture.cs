@@ -373,21 +373,6 @@ public sealed class CityFurniture
         return false;
     }
 
-    public void DrawTile(Transform all, KitMesh mesh, int size)
-    {
-        var t = KitDrawn.Draw(all, SmallLevels.Fades(size) ? "Tile, to " + SmallLevels.SizeClasses[size] + " m" : "Tile", mesh, false);
-        var renderers = t.GetComponentsInChildren<Renderer>();
-        if (renderers.Length == 0) return;
-        tilesDrawn++;
-        if (SmallLevels.Fades(size))
-        {
-            SmallStandIns.Fade(t.gameObject, renderers, SmallLevels.SizeClasses[size], SmallLevels.ClassLine(size));
-            return;
-        }
-        var lod = t.gameObject.AddComponent<LODGroup>();
-        KitLevels.Set(lod, new[] { renderers }, new[] { StandIns.CityPlain });
-    }
-
     public string Said()
     {
         var parts = new List<string>();

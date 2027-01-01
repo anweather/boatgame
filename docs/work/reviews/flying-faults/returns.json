@@ -1,0 +1,10 @@
+{
+ "brief": 674,
+ "branch": "bugfix/1762-flying-faults",
+ "ready": true,
+ "page": null,
+ "look": ["forest-350m-before.jpg", "forest-350m-after.jpg", "home-streams-from-the-air.jpg"],
+ "wrong": ["nobody has flown it in Unity, and the forest island from afar has six times the triangles it had, in sight from home: not timed", "a cloud with pale upright rims in a broken overcast at first light (15) is still there", "faint whorls where a calm mirrors a bright cloud (9)", "faults 3, 8, 13 and 18 cannot be told without Unity; 2 waits for the PC's recording", "the change from the far wood to the raised island was not seen"],
+ "next": ["frames at home toward the forest island", "a flight there right after a start", "the shaders' forms recorded on Windows", "the film taken again"],
+ "ask": null
+}

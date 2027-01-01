@@ -21,6 +21,25 @@ public struct HeapStone
         return big.up > small.up ? big : small;
     }
 
+    const float Domed = 0.62f, FewStand = 0.62f, StandsUp = 0.62f, LiesUp = 0.12f, TipsLess = 0.3f;
+
+    public static HeapStone Blunt(float x, float z)
+    {
+        int i = Mathf.FloorToInt(x / Coarse), j = Mathf.FloorToInt(z / Coarse), bi = 0, bj = 0;
+        float best = float.MaxValue, next = float.MaxValue;
+        for (int b = j - 1; b <= j + 1; b++)
+            for (int a = i - 1; a <= i + 1; a++)
+            {
+                ref var s = ref Known(a, b, 2);
+                float d = Mathf.Sqrt((s.x - x) * (s.x - x) + (s.z - z) * (s.z - z));
+                if (d < best) (next, best, bi, bj) = (best, d, a, b);
+                else next = Mathf.Min(next, d);
+            }
+        ref var on = ref Known(bi, bj, 2);
+        float within = Mathf.Clamp01((next - best) / (Domed * Coarse)), dome = within * (2f - within), stands = Mathf.Max(0f, on.up - FewStand) / (1f - FewStand);
+        return new HeapStone { tone = (byte)(on.up * 7.99f), stone = (bi * 7919 + bj * 104729) * 2048 + 1024 + on.share, up = dome * (LiesUp + StandsUp * stands + TipsLess * (on.tipX * (x - on.x) + on.tipZ * (z - on.z))) };
+    }
+
     struct Stone
     {
         public int i, j, size, share;

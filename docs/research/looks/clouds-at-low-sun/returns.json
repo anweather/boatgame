@@ -1,0 +1,25 @@
+{
+ "brief": 686,
+ "branch": "look/clouds-at-low-sun",
+ "ready": true,
+ "page": null,
+ "look": [
+  "docs/research/looks/clouds-at-low-sun/1-heaps.jpg",
+  "docs/research/looks/clouds-at-low-sun/2-hole-and-deck.jpg",
+  "docs/research/looks/clouds-at-low-sun/5-two-hundred.jpg"
+ ],
+ "wrong": [
+  "at half cover the gaps between the clouds close from 10 to 30 minutes after sunset: 71 % and then 93 % of the sky hidden toward the glow",
+  "at the moment of sunset the heaps near the glow keep pale, waxy lumps, and minutes earlier the old gold rims are all there",
+  "the hole's edge is four times as wide, not the 5 to 10 asked, and a dark spike hangs in it",
+  "noon costs 0.3 % more sums; every low sun view counted costs 2 to 25 % less",
+  "not seen in motion: the longer steps through the cloud may show as grain"
+ ],
+ "next": [
+  "fly from 17:45 to 18:45 at half cover in Unity, looking for closing gaps and grain",
+  "keep the clouds' size while their edges soften",
+  "the gold rims of the last hour before sunset",
+  "no-scissor.test.mjs fails on this machine before and after this work (4.4 dots of 5.7)"
+ ],
+ "ask": "The heaps after sunset are now grey-blue and dusty rose where they were strong magenta. Is that the evening you want, or should some of the strong colour come back?"
+}

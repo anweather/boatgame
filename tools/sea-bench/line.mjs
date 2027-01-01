@@ -1,4 +1,4 @@
-// What the horizon's guards ask of the sea (never one flat patch, no block on the line, by night no brighter than the sky it mirrors), asked of the sea bench's own pictures by the guards' own sums, so that it can be held with no Unity: node tools/sea-bench/line.mjs <folder> [--only sunset,moon-0000] [--set-of evening,night] [--part 0/2] [--size 1280x720] [--at-once 3] [--foam-seconds 20] [--judge] (line-views.txt; --judge measures what is drawn already). SEA_BENCH_SHADERS and SEA_BENCH_BUILD draw another checkout's sea.
+// What the horizon's guards ask of the sea (never one flat patch, no block on the line, by night no brighter than the sky it mirrors), asked of the sea bench's own pictures by the guards' own sums, so that it can be held with no Unity: node tools/sea-bench/line.mjs <folder> [--only sunset,moon-0000] [--set-of evening,night] [--part 0/2] [--size 1280x720] [--at-once 3] [--foam-seconds 20] [--judge] [--views aloft-views.txt] (line-views.txt; --judge measures what is drawn already). SEA_BENCH_SHADERS and SEA_BENCH_BUILD draw another checkout's sea.
 import { execFile, execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { cpus } from 'node:os';
@@ -52,7 +52,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const own = process.argv.slice(2), value = (n, otherwise) => (own.includes(`--${n}`) ? own[own.indexOf(`--${n}`) + 1] : otherwise);
   const folder = resolve(own[0]), only = value('only')?.split(','), sets = value('set-of')?.split(','), dark = value('dark-nights'), atOnce = Number(value('at-once', String(Math.max(1, cpus().length - 1))));
   mkdirSync(folder, { recursive: true });
-  const views = viewsOf(readFileSync(join(here, 'line-views.txt'), 'utf8')).filter((v) => (!only || only.some((o) => v.name.startsWith(o))) && (!sets || sets.includes(v.set)));
+  const views = viewsOf(readFileSync(join(here, value('views', 'line-views.txt')), 'utf8')).filter((v) => (!only || only.some((o) => v.name.startsWith(o))) && (!sets || sets.includes(v.set)));
   const picture = (v) => join(folder, `${v.name}.png`), jobs = own.includes('--judge') ? [] : [...views];
   let failed = 0;
   const next = () => {

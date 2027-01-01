@@ -30,7 +30,7 @@ public sealed class DryCargo : BurningThing
 
     public override Vector3 LocalNow(int i) => set.PlaceOf(i);
 
-    public bool Gone => set.CountOf(set.BurntThrough) == set.Count;
+    public bool Gone => set.CountBurnt() == set.Count;
 
     public void Step(in RaftAir air)
     {

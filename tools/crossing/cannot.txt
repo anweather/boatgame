@@ -43,6 +43,7 @@ LandPlan/KnownTiles.cs is read by every worker at once through ConcurrentDiction
 LandPlan/NearSquares.cs hands each square's making to a worker and goes on, and a page has one thread
 LandPlan/PlantSquares.cs asks the island's planting, which reads the grown home's ground through Span<float>
 LandPlan/BrokenCliffsWedged.cs is the other half of BrokenCliffs.cs (not-yet.txt), and hands each look to a worker (LowWork), and a page has one thread
+LandPlan/BrokenCliffsRocky.cs is the part of BrokenCliffs.cs (not-yet.txt) that asks only whether a place is rock
 LandPlan/CliffHoldChanged.cs is the other half of CliffHold.cs (not-yet.txt)
 LandPlan/WalkedColumns.cs lays and walks a quarter of a metre everywhere, seconds of work for a page, and is asked by BrokenCliffs alone, which keeps what it finds
 LandPlan/WalkedColumnsGone.cs is the other half of WalkedColumns.cs
@@ -92,6 +93,7 @@ City/Game/HomeEvenings.cs lays into those people's day (HomeVillageAlive) by the
 City/Game/HomeFirstLanding.cs lays into those people's day by the same ways, as HomeEvenings does
 City/Game/HomeIndoors.cs asks the village's plan for a home's things (HomeVillagePlan), which it finds with predicates over its lists
 City/Game/HomeHeadRoom.cs reads the meshes a village is drawn by (KitMesh), kept by thread, on which the turner falls over
+LandPlan/BrokenSkinBlunt.cs half of BrokenSkin, which asks BrokenCliffs: it hands back a ref (BrokenCliffs.cs, CellAt)
 LandPlan/BrokenSkinRim.cs half of BrokenSkin, which asks BrokenCliffs: it hands back a ref (BrokenCliffs.cs, CellAt)
 LandPlan/WallGrowth.cs asks BrokenCliffs where its ledges lie: it hands back a ref (BrokenCliffs.cs, CellAt)
 City/Game/HomesNights.cs lays the ordinary islands' people to bed by their houses' recipes (KitRecipe, KitMesh), kept by thread, on which the turner falls over
@@ -125,7 +127,6 @@ Dark/LaidKept.cs unpacks laid light with .NET's own DeflateStream, whose bytes a
 Dark/DarkBoxKept.cs packs a room's light by LaidKept, that is by .NET's own DeflateStream, which a page has not
 LandPlan/SunStretchesKept.cs keeps what the sun meets first of a village in files (RockKept), which a page has not
 Land/Raising/CliffsLaterKept.cs keeps home's rock from near in files (RockKept), which a page has not
-Look/LandingSandKept.cs keeps the picture of the sand in files (RockKept), which a page has not
 City/Game/CrowdBakesKept.cs keeps the people's moves in files (RockKept), which a page has not
 LandPlan/HillPathKept.cs keeps home's hill path in files (RockKept), which a page has not
 LandPlan/LightKept.cs keeps a room's light in files (RockKept), which a page has not
@@ -294,3 +295,23 @@ Land/RockAfar.cs asks the broken cliffs where their rock stands, a row of points
 LandPlan/BouldersAfar.cs lays the island's stones by its rocks' own rules (IslandRocks, RockLump), whose shapes come from System.Random, which the turner does not take
 LandPlan/MadeKept.cs reads and writes files (WorkKept, RockKept), and a page has none of its own
 Sound/LoopKept.cs reads and writes files by MadeKept, and a page has none of its own; the recipes and their evening cross
+Look/LandingSandPacked.cs keeps the packed picture of the sand in files (RockKept), which a page has not
+City/Look/CityFarmsteads.cs asks a city's kit, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as CityBoardwalks)
+City/Look/CityFieldWalls.cs asks a city's kit, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as CityBoardwalks)
+City/Look/CityFronts.cs asks a city's kit, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as CityBoardwalks)
+City/Look/CityFurniture.cs asks a city's kit, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as CityBoardwalks)
+City/Look/CityHamlets.cs asks a city's kit, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as CityBoardwalks)
+City/Look/CityOpenGround.cs asks a city's kit, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as CityBoardwalks)
+City/Look/CityPieces.cs asks a city's kit, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as CityBoardwalks)
+City/Look/CityPlants.cs asks a city's kit, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as CityBoardwalks)
+City/Look/CityStairs.cs asks a city's kit, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as CityBoardwalks)
+City/Look/CityStreetSides.cs asks a city's kit, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as CityBoardwalks)
+City/Look/CityVillages.cs asks a city's kit, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as CityBoardwalks)
+City/Scene/CityGroundCut.cs asks a city's kit, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as CityBoardwalks)
+City/Scene/CityHousesTiled.cs shares its tiles out to every worker (LowWork) and reads the houses kept from afar from files (CityAfarKept), and a page has one thread and no files
+City/Scene/CitySums.cs works a whole city's sums on workers, side by side (Parallel, Task), and a page has one thread
+City/Scene/LayingPieces.cs is made from a whole city's sums (CitySums) and makes each piece on a worker under a lock, and a page has one thread
+City/Scene/LayingPiece.cs is made on a worker, whose fault it catches for the drawing thread to tell, and a page has one thread; its order, LayingOrder.cs, crosses
+City/Scene/LayingRound.cs hands LayingPiece to workers and lays what they have made, and a page has one thread; its order, LayingOrder.cs, crosses
+City/Scene/LayingAhead.cs works a city out on workers before its island is raised (Task, CitySums), and a page has one thread
+City/Scene/KitPacked.cs asks which skins are drawn as one (KitTogether.cs, not-yet.txt)

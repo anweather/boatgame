@@ -120,7 +120,7 @@ StormHere StormBodyAt(float3 p, float dist)
         }
         else
         {
-            whole = saturate(BodyRimOut - loose / min(BodyRimWide + dist * BodyRimAway, BodyRimWidest));
+            whole = saturate(BodyRimOut - loose / (min(BodyRimWide + dist * BodyRimAway, BodyRimWidest) * RagBody));
             whole *= whole;
             whole *= 1.0 + BodyHeart * whole * whole;
             thick = max(BodyThick * whole, scraps);

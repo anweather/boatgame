@@ -284,10 +284,11 @@ float HeapsOfMap(float3 p, float dist, float thin, float marched, out float loca
     [branch] if (seaForm > 0.0 && dist >= 0.0) edge = lerp(edge, edge * SeaEdgeSoft * lerp(1.0, SeaTowerSoft, saturate(mountain))
         * lerp(SeaNearSoft, 1.0, smoothstep(SeaNearFrom, SeaNearTo, dist)), seaForm * (1.0 - deck));
     float shaped = saturate(v * edge);
+    [branch] if (RagLow > 0.0 && dist >= 0.0) shaped = lerp(shaped, pow(saturate(v * edge * RagDeck), RagToe), RagLow);
     [branch] if (cotton > 0.0 && dist < 0.0) shaped = lerp(shaped, pow(saturate(v * CottonEdge), CottonToe) * CottonLightDense, cotton);
     [branch] if (cotton > 0.0 && dist >= 0.0)
     {
-        float toe = pow(saturate(v * CottonEdge), CottonToe);
+        float toe = pow(saturate(v * CottonEdge * RagCotton), CottonToe);
         float wisps = CottonWisps * (1.0 - wispy) * saturate(1.0 - v * CottonWispsWithin);
         shaped = lerp(shaped, toe * (1.0 - saturate(wisps)), cotton);
     }

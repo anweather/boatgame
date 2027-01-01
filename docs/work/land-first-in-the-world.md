@@ -47,7 +47,7 @@ How the places are told: metres straight from where you stand at the start, on a
 | A | **Whitepit**, 516 m at 9 o'clock, 3 m up | a town before a white pit cut into the hill; **Face Street's end**, 586 m at 9 o'clock, 1 m up, is under the face | |
 | B | **market**, 99 m at 11 o'clock, 2 m up | stalls on the steps; nobody and nothing hangs in the air | the frame, looking up |
 | B | **great house**, 314 m at 12 o'clock, 76 m up | climb the whole stair: can the feet take every first step, does every stair end on something? | |
-| B | **slip**, 56 m at 8 o'clock | people wait at its gate | |
+| B | **slip**, 60 m at 8 o'clock | people wait at its gate | |
 | B | **Blacksand**, 615 m at 10 o'clock, 2 m up | a town on a second beach, its own boats drawn up | |
 | B | **Glassface**, 390 m at 1 o'clock, 12 m up | a town under a face of black glass, its market a flight of steps | |
 | C | **Kittiwake Gallery**, 138 m at 2 o'clock, 38 m up | a gallery: look over the rail. Is the rock white and bare, are the stairs from ledge to ledge easy to walk? | the frame here, and from the quay's end |

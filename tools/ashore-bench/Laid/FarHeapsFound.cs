@@ -1,4 +1,4 @@
-// Where each tall tree's leaves gather, for its crown from far off (LandPlan/PlantedHeaps.cs): `ashorelaid.dll far-heaps <file>` parts the leaves of every shape of every kind that has a far crown into its heaps and writes the file anew.
+// Where each tall tree's leaves gather, for its crown from far off (LandPlan/PlantedHeaps.cs): `ashorelaid.dll far-heaps <file>` parts the leaves of every shape of every kind that has a far crown into its heaps and writes the file anew; `ashorelaid.dll far-heaps-forest <file>` does it for the high forest island's (LandPlan/ForestHeaps.cs).
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -83,19 +83,41 @@ public static class FarHeapsFound
         string was = File.ReadAllText(file);
         int from = was.IndexOf(Opens, StringComparison.Ordinal) + Opens.Length;
         var text = new StringBuilder(was.Substring(0, from));
-        string N(float v) => v.ToString("0.##", CultureInfo.InvariantCulture) + "f";
         foreach (IslandPlant kind in Enum.GetValues(typeof(IslandPlant)))
             for (int shape = 0; PlantedCrowns.Leaf(kind).a > 0f && shape < Mathf.Min(3, IslandPlantShapes.ShapesOf(kind)); shape++)
             {
                 if (CrownOf(kind, shape, IslandPlantShapes.Level.Whole, out _) is not { } crown) continue;
                 var heaps = Of(Leaves(crown), PlantedCrowns.Heaps(kind), !PlantedCrowns.Round(kind));
-                var (corners, before, now) = Fit(kind, CrownOf(kind, shape, IslandPlantShapes.Level.Far, out var sheet) ?? crown, sheet, heaps);
-                text.Append($"        [(IslandPlant.{kind}, {shape})] = new Heap[] {{ {string.Join(", ", heaps.Select((h, k) => $"new({N(h.top.x)}, {N(h.top.y)}, {N(h.top.z)}, {N(h.half)}, {N(h.deep)}, {string.Join(", ", corners[k].Select(c => $"{N(c.x)}, {N(c.y)}, {N(c.z)}"))})"))} }},\n");
+                var (corners, before, now) = Fit(PlantedCrowns.Round(kind), k => PlantedCrowns.Peaked(kind, k), CrownOf(kind, shape, IslandPlantShapes.Level.Far, out var sheet) ?? crown, sheet, heaps);
+                text.Append($"        [(IslandPlant.{kind}, {shape})] = new Heap[] {{ {string.Join(", ", heaps.Select((h, k) => Said(h, corners[k])))} }},\n");
                 Console.WriteLine($"{kind} {shape}: its outline {before:0.00} off with a heap's own corners, {now:0.00} with its leaves'");
             }
         text.Append(was.Substring(was.IndexOf(Shuts, from, StringComparison.Ordinal)));
         File.WriteAllText(file, text.ToString());
     }
+
+    public static void WriteForest(string file)
+    {
+        const string Opens = "found = new()\n    {\n", Shuts = "    };\n";
+        string was = File.ReadAllText(file);
+        int from = was.IndexOf(Opens, StringComparison.Ordinal) + Opens.Length;
+        var text = new StringBuilder(was.Substring(0, from));
+        foreach (ForestTrees.Kind kind in Enum.GetValues(typeof(ForestTrees.Kind)))
+        {
+            if (!ForestTrees.Standing(kind)) continue;
+            var crown = LeafedWood.Without(LeafSheet.Forest, ForestLeafed.Of(kind));
+            var heaps = Of(Leaves(crown), ForestHeaps.Many(kind), !ForestHeaps.Round(kind));
+            var (corners, before, now) = Fit(ForestHeaps.Round(kind), k => ForestHeaps.Peaked(kind, k), crown, LeafSheet.Forest, heaps);
+            text.Append($"        [ForestTrees.Kind.{kind}] = new PlantedHeaps.Heap[] {{ {string.Join(", ", heaps.Select((h, k) => Said(h, corners[k])))} }},\n");
+            Console.WriteLine($"{kind}: its outline {before:0.00} off with a heap's own corners, {now:0.00} with its leaves'");
+        }
+        text.Append(was.Substring(was.IndexOf(Shuts, from, StringComparison.Ordinal)));
+        File.WriteAllText(file, text.ToString());
+    }
+
+    static string N(float v) => v.ToString("0.##", CultureInfo.InvariantCulture) + "f";
+
+    static string Said(PlantedHeaps.Heap h, Vector3[] corners) => $"new({N(h.top.x)}, {N(h.top.y)}, {N(h.top.z)}, {N(h.half)}, {N(h.deep)}, {string.Join(", ", corners.Select(c => $"{N(c.x)}, {N(c.y)}, {N(c.z)}"))})";
 
     const int Looks = 12;
     const float Cell = 0.5f, Blurs = 0.9f, Closes = 0.5f, WorstCounts = 0.2f, OpenTo = 0.22f, ShutFrom = 0.55f, NeedlesOpenTo = 0.26f, NeedlesShutFrom = 0.62f, Dense = 0.9f, FirstStep = 0.8f, LastStep = 0.08f;
@@ -251,17 +273,17 @@ public static class FarHeapsFound
         }
     }
 
-    static (List<Vector3[]> corners, float before, float now) Fit(IslandPlant kind, ForestShapes.Shape crown, LeafSheet sheet, List<PlantedHeaps.Heap> heaps)
+    static (List<Vector3[]> corners, float before, float now) Fit(bool round, Func<int, bool> peaked, ForestShapes.Shape crown, LeafSheet sheet, List<PlantedHeaps.Heap> heaps)
     {
         var of = new List<int>();
         var faces = new List<(int, int, int)>();
         for (int h = 0; h < heaps.Count; h++)
         {
-            faces.AddRange(Faces(of.Count, PlantedCrowns.Peaked(kind, h)));
-            of.AddRange(Enumerable.Repeat(h, PlantedCrowns.Peaked(kind, h) ? 4 : 6));
+            faces.AddRange(Faces(of.Count, peaked(h)));
+            of.AddRange(Enumerable.Repeat(h, peaked(h) ? 4 : 6));
         }
-        var fitted = new Fitted(crown, IslandSprayPaint.Sheet(sheet)[0], faces, PlantedCrowns.Round(kind) ? (OpenTo, ShutFrom) : (NeedlesOpenTo, NeedlesShutFrom));
-        var corners = heaps.SelectMany((h, k) => Corners(h, PlantedCrowns.Peaked(kind, k))).ToArray();
+        var fitted = new Fitted(crown, IslandSprayPaint.Sheet(sheet)[0], faces, round ? (OpenTo, ShutFrom) : (NeedlesOpenTo, NeedlesShutFrom));
+        var corners = heaps.SelectMany((h, k) => Corners(h, peaked(k))).ToArray();
         float before = fitted.Off(corners), best = before;
         for (float step = FirstStep; step > LastStep; step *= 0.6f)
             for (int turn = 0; turn < 12; turn++)

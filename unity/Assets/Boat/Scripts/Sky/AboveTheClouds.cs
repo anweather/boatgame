@@ -22,5 +22,7 @@ public static class AboveTheClouds
         return l;
     }
 
+    public static Vector4 ShadowsLaid(Vector4 rect, float share) => share < 1f ? rect : new Vector4(rect.x, rect.y, rect.z, 0f);
+
     public static float SunLeft(float through, float share) => Mathf.Lerp(through, 1f, share);
 }

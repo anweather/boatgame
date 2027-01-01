@@ -10,6 +10,7 @@ loads, R35); the valley isle's dress (`ValleyIsleDress`, I23: its biome, nature,
   the isle's drawn grid (`GridStep`, 4 m), so its cut is one cell wide. Not in play yet (#1570).
 
 - **What broken cliffs leave alone** (#1660): `CliffsKept.Of` (a made island) and `OfHome`, and `RockOf(biome)`, for `../LandPlan/BrokenCliffs`; `CliffsAnswered` hands them, the rock and the colours over as the game loads.
+  A later river's water and a metre beside it are left too (679): the ground under it still tells only the streams the island was made with.
 - **The ordinary islands' homes** (`HomesLand`, behind `-island-homes`): an island's places laid on its own drawn grid as it is made whole
   (`MadeIslands.Make`), their pads worked into its ground, handed to its plan as its `made`, `laid` and `bare`. `HomesLandTests`.
 - **The own shape from afar (#1672):** the worker's first step for an island: its recipe's ground on `FarPoints` (96) a

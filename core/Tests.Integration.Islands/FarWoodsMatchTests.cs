@@ -110,6 +110,60 @@ public class FarWoodsMatchTests
         Assert.That(same, Is.GreaterThan(0.75f * near.Count));
     }
 
+    const int Birds = 539164656, Dolerite = 538378352, Granite = 537460768;
+
+    static ForestFar.Shape FromAfar(MadeIslands source, int key, bool withoutColumns)
+    {
+        var field = typeof(CommandLine).GetField("given", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+        var before = field.GetValue(null);
+        field.SetValue(null, withoutColumns ? new[] { "Boat", NoColumnsSwitch.Asked } : new[] { "Boat" });
+        try
+        {
+            var p = IslandLayout.All(Seed, IslandWorld.Current.HandMade(Seed)).First(i => i.key == key);
+            var plan = MadeIslands.CoarseOf(p, source.SettledOf(Seed, p).shape);
+            plan.rockAfar = new RockAsked();
+            CliffsHanded.LookedAtFromAfar(plan, Seed);
+            return IslandFar.Make(new IslandSeen(plan), new List<IslandSeen.Palm>(), Seed);
+        }
+        finally { field.SetValue(null, before); }
+    }
+
+    static HashSet<(Vector3, Vector3)> Open(Vector3[] at, IEnumerable<int> tris)
+    {
+        var open = new HashSet<(Vector3, Vector3)>();
+        var t = tris.ToArray();
+        for (int k = 0; k < t.Length; k++)
+        {
+            Vector3 a = at[t[k]], b = at[t[k - k % 3 + (k + 1) % 3]];
+            if (!open.Remove((b, a))) open.Add((a, b));
+        }
+        return open;
+    }
+
+    static float Off(Vector3 p, Vector3 a, Vector3 b) => (a + (b - a) * Mathf.Clamp01(Vector3.Dot(p - a, b - a) / (b - a).sqrMagnitude) - p).magnitude;
+
+    [TestCase(Birds)]
+    [TestCase(Dolerite)]
+    [TestCase(Granite)]
+    public void TheFinerNetOfTheBrokenRockLeavesNoGap(int key)
+    {
+        var plain = FromAfar(source, key, false);
+        var shape = FromAfar(source, key, true);
+        TestContext.Out?.WriteLine($"{key}: {plain.tris.Length / 3} triangles with columns, {shape.tris.Length / 3} without, {shape.verts.Length - shape.n * shape.n} corners more");
+        Assert.That(plain.finer, Is.Null);
+        Assert.That(shape.finer, Is.Not.Null);
+        var net = Open(shape.verts, shape.tris.Take(shape.tris.Length - shape.finer.Length)).GroupBy(e => (Mathf.FloorToInt(e.Item1.x / 40f), Mathf.FloorToInt(e.Item1.z / 40f))).ToDictionary(g => g.Key, g => g.ToList());
+        int gaps = 0;
+        foreach (var (a, b) in Open(shape.verts, shape.finer))
+        {
+            var middle = (a + b) * 0.5f;
+            if (Mathf.Max(a.y, b.y) <= IslandFar.DryFrom) continue;
+            int i = Mathf.FloorToInt(middle.x / 40f), j = Mathf.FloorToInt(middle.z / 40f);
+            if (!Enumerable.Range(0, 9).Any(c => net.TryGetValue((i + c % 3 - 1, j + c / 3 - 1), out var some) && some.Any(e => Off(middle, e.Item1, e.Item2) < 0.02f))) gaps++;
+        }
+        Assert.That(gaps, Is.Zero);
+    }
+
     [TestCase(Jungle)]
     [TestCase(Pines)]
     public void ATowerKeepsItsBroadHeadFromAfar(int key)

@@ -20,5 +20,9 @@ public static class DrawsTold
         Tell(kind, rp, mesh, part, places.Count, box);
     }
 
-    public static int Passes(Material look) => look != null && look.renderQueue <= (int)RenderQueue.GeometryLast && look.FindPass("DepthNormals") >= 0 ? 2 : 1;
+    public static int Passes(Material look) => (Asked(look, "UniversalForward") ? 1 : 0) + (look != null && look.renderQueue <= (int)RenderQueue.GeometryLast && look.FindPass("DepthNormals") >= 0 && Asked(look, "DepthNormals") ? 1 : 0);
+
+    public static bool Shades(Material look) => Asked(look, "ShadowCaster");
+
+    static bool Asked(Material look, string pass) => look == null || look.GetShaderPassEnabled(pass);
 }

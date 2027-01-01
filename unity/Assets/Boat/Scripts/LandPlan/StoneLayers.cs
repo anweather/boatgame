@@ -1,53 +1,16 @@
 // A cliff built as its rock was laid (#1660), the Evening Door's way (LavaFlows) made one rule for any island: layers one on the other, each of its own thickness, all dipping one way; in each a soft foot eaten back, the stone over it parted into columns, blocks or plates that stand whole or are gone, a worn top; each layer standing back from the one beneath. A page of numbers (LayerPage) says how for one kind of rock: basalt flows, chalk with flint lines, sandstone ledges. Sums of whole-number hashes, + - x / and square roots alone, so every machine has the same rock. Shaders/RockLayers.hlsl counts by the same functions (StoneLayersTests). Metres round the island's middle, height over the sea.
 using UnityEngine;
 
-public enum LayerBreak { Columns, Blocks, Plates, Buttresses }
-
-public enum LayerPart { Soft, Stone, Mass, Top }
-
-public readonly struct LayerHere
-{
-    public readonly int layer;
-    public readonly float up, thick, soft, stone, top;
-
-    public LayerHere(int layer, float up, float thick, float soft, float stone, float top)
-    {
-        this.layer = layer;
-        this.up = up;
-        this.thick = thick;
-        this.soft = soft;
-        this.stone = stone;
-        this.top = top;
-    }
-
-    public LayerPart Part => up < soft ? LayerPart.Soft : up < stone ? LayerPart.Stone : up < top ? LayerPart.Mass : LayerPart.Top;
-
-    public LayerHere Unsoftened => new(layer, up, thick, 0f, stone, top);
-
-    public LayerHere Higher(float by) => new(layer, up + by, thick, soft, stone, top);
-}
-
-public struct LayerJoint
-{
-    public int i, j, layer, made;
-    public float x, z;
-
-    public const int Stone = 1, CleftEast = 2, CleftNorth = 3;
-
-    public bool Any => made != 0;
-    public bool Cleft => made > Stone;
-    public bool Same(in LayerJoint o) => i == o.i && j == o.j && layer == o.layer && made == o.made;
-}
-
 public sealed class StoneLayers
 {
     public const float RowApart = 0.866f, Strays = 0.5f, LineStrays = 0.85f, SwellWide = 90f, East = 0.8f, North = 0.6f, BlockLong = 1.35f, SoftMost = 0.3f, TopShare = 0.16f;
-    public const int EdgeSalt = 501, SwellSalt = 502, ColumnSalt = 503, BlockSalt = 504, ReliefSalt = 505, NoseSalt = 506, GullySalt = 507, LedgeSalt = 508, MassSalt = 509, SoftSalt = 510, ProudSalt = 511, CleftSalt = 512, StepSalt = 513;
+    public const int EdgeSalt = 501, SwellSalt = 502, ColumnSalt = 503, BlockSalt = 504, ReliefSalt = 505, NoseSalt = 506, GullySalt = 507, LedgeSalt = 508, MassSalt = 509, SoftSalt = 510, ProudSalt = 511, CleftSalt = 512, StepSalt = 513, NotchSalt = 516;
     public const float Flush = 0.45f, BrowBack = 4.5f;
     public const float GeoShare = 0.17f, CleftShare = 0.38f, TwiceWide = 0.62f, TwiceHigh = 0.3f;
 
     public readonly LayerPage page;
     readonly LayerFlows flows;
+    public readonly SplitRock masses;
     public readonly int seed;
     public readonly float thick, size, dipEast, dipNorth, threads;
 
@@ -61,6 +24,7 @@ public sealed class StoneLayers
         thick = page.thick * size;
         dipEast = page.dip * page.dipEast;
         dipNorth = page.dip * page.dipNorth;
+        if (page.masses != null) masses = new SplitRock(this);
     }
 
     public Vector4 Laid => new(thick, page.uneven, dipEast, dipNorth);
@@ -99,8 +63,14 @@ public sealed class StoneLayers
     public Vector3 Slants(float x, float z) => new(dipEast * x, dipNorth * z, page.swell * Noise(x / SwellWide, z / SwellWide, SwellSalt + 16 * seed));
 
     public LayerHere At(float y, in Vector3 slants) => Lying(y - slants.x - slants.y - slants.z);
+    internal float Thick(int k) => Edge(k + 1) - Edge(k);
 
-    float Edge(int k) => (k + page.uneven * (Low(Hash(k, seed, EdgeSalt)) - 0.5f)) * thick;
+    float Edge(int k)
+    {
+        if (page.masses is not { Faced: true }) return (k + page.uneven * (Low(Hash(k, seed, EdgeSalt)) - 0.5f)) * thick;
+        uint own = Hash(k & ~1, seed, EdgeSalt);
+        return ((k & ~1) + page.uneven * (Low(own) - 0.5f) + ((k & 1) == 0 ? 0f : RockMasses.HollowLeast + RockMasses.HollowMore * High(own))) * thick;
+    }
 
     public LayerHere At(float x, float y, float z) => flows == null ? Lying(Level(x, y, z)) : Flowing(Level(x, y, z), x, z);
 
@@ -174,10 +144,24 @@ public sealed class StoneLayers
         return new LayerHere(lower, up, to - from, here.soft, tall, tall);
     }
 
-    LayerHere Lying(float level)
+    internal LayerHere Lying(float level, ref (bool known, float from, float to, LayerHere here) last)
+    {
+        if (!last.known || level < last.from || level >= last.to)
+        {
+            var here = Lying(level, out float from, out float to);
+            last = (true, from, to, here);
+            return here;
+        }
+        var bed = last.here;
+        return new LayerHere(bed.layer, level - last.from, bed.thick, bed.soft, bed.stone, bed.top);
+    }
+
+    LayerHere Lying(float level) => Lying(level, out _, out _);
+
+    LayerHere Lying(float level, out float from, out float to)
     {
         int k = Mathf.FloorToInt(level / thick);
-        float from = Edge(k), to = Edge(k + 1);
+        (from, to) = (Edge(k), Edge(k + 1));
         if (level < from) (k, from, to) = (k - 1, Edge(k - 1), from);
         else if (level >= to) (k, from, to) = (k + 1, to, Edge(k + 2));
         float tall = to - from, soft = Mathf.Min(SoftMost * tall, (page.softLeast + (page.softMost - page.softLeast) * High(Hash(k, seed, EdgeSalt))) * size);
@@ -355,7 +339,7 @@ public sealed class StoneLayers
 
     public float Brow(float x, float z, float under)
     {
-        if (page.brow <= 0f) return 0f;
+        if (page.brow <= 0f || under >= page.brow + 0.01f) return 0f;
         float tall = page.brow * Mathf.Clamp01(0.45f + 0.6f * Noise(x / 26f, z / 26f, ProudSalt + 1) + 0.35f * Noise(x / 7f, z / 7f, ProudSalt + 2)) + 0.01f, near = Mathf.Clamp01(1f - under / tall);
         return BrowBack * tall / page.brow * near * near;
     }

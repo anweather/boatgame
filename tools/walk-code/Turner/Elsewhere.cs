@@ -18,7 +18,7 @@ public sealed partial class Writer
 
     public static bool ByHeart(IMethodSymbol m) => heart.ContainsKey(m.ToDisplayString());
 
-    public static bool NeverSaid(IMethodSymbol m) => m.IsPartialDefinition && m.PartialImplementationPart == null;
+    public static bool NeverSaid(IMethodSymbol m) => m.IsPartialDefinition && (m.PartialImplementationPart is not { } said || said.DeclaringSyntaxReferences[0].SyntaxTree.FilePath.Replace('\\', '/').Contains("/core/World/"));
 
     public static bool IsSpan(ITypeSymbol t) => t?.OriginalDefinition.ToDisplayString() == "System.ReadOnlySpan<T>";
 

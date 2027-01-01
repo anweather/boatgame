@@ -1,0 +1,29 @@
+{
+ "brief": 669,
+ "branch": "stack/play-full-speed-6",
+ "ready": true,
+ "page": null,
+ "look": [
+  "docs/work/reviews/sixth-build/start-11-the-cliff-city.jpg",
+  "docs/work/reviews/sixth-build/the-cliff-city-from-its-quay.jpg",
+  "docs/work/reviews/sixth-build/the-new-rock.jpg"
+ ],
+ "wrong": [
+  "Never seen in Unity, no frame timed: likeliest to cost are the cliff city's wall, the map laid anew every 6 m in home's wood, and the ships' city with its houses whole",
+  "The chalk city, the great city nearest home, is still plain blocks: -chalk-houses is off",
+  "The recording of the shaders' forms is longer: the ground has 1,069 forms for 987",
+  "The cliff city, where start 11 begins, has a slot of 1.8 m2 by a street's wall, 80 m from the quay, that holds whoever falls in",
+  "In world 5's stilt city one can climb into the honey seller's house and not get out, since the houses are whole",
+  "Start 11 itself has never been run",
+  "The great fall's gorge can still be taken for laid stone, and from inside nobody sees the way up",
+  "A few other small places hold a player, and 899 of 1,134 islands with the new rock were not asked",
+  "The long tests, and the islands and the island maker whole on the last code, were not run"
+ ],
+ "next": [
+  "The PC: record the shaders' forms, build, then the table in README.md from the top",
+  "Make the homes' twenty prints again where this meets the Mac's round 35",
+  "Fill the cliff city's slot, and give the honey seller's door steps",
+  "The islands, the island maker and the long tests whole before a release"
+ ],
+ "ask": "May the chalk city have its whole houses too (-chalk-houses), as the other seven now do? It is one line, and the nearest great city to home is plain blocks without it."
+}
