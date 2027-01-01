@@ -11,6 +11,6 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../../core/UnityMath/*.cs" LinkBase="UnityMath" />
-    <Compile Include="$(Game)World/Seeded.cs;$(Game)Paths/WornPath.cs;$(Game)Paths/PathGround.cs;$(Game)Paths/Steps/*.cs;$(Game)LandPlan/Rivers/RiverNoise.cs;$(Game)LandPlan/Ledges/*.cs" LinkBase="Game" />
+    <Compile Include="$(Game)World/Seeded.cs;$(Game)Paths/WornPath.cs;$(Game)Paths/PathGround.cs;$(Game)Paths/Steps/*.cs;$(Game)LandPlan/Rivers/RiverNoise.cs;$(Game)LandPlan/Ledges/*.cs" Exclude="../../../unity/Assets/Boat/Scripts/LandPlan/Ledges/LedgesGround.cs" LinkBase="Game" />
   </ItemGroup>
 </Project>

@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class StepsSkin
 {
-    public const float OfEarth = 0f, OfWood = 0.25f, OfStone = 0.5f, OfRoot = 0.75f;
+    public const float OfEarth = 0f, OfWood = 0.25f, OfStone = 0.5f, OfRoot = 0.75f, OfLeaf = 1f;
 
     public readonly List<Vector3> verts = new(), normals = new();
     public readonly List<Color> told = new();

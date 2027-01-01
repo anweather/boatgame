@@ -2040,6 +2040,10 @@ and the sailing word follows once in brackets.
   drains through it. A stream head is where 1% of the island's land has first drained together. A made island's **spring**
   rises at its highest lake's outlet, or at its highest stream head, never on a crest.
 
+**Flight (of steps)**, a **landing**
+: A stretch of a path that climbs by steps of what lies there (`-steps-of-what-lies`, 704), 13 m long at most; the bare path between two is a
+  landing, and so is a hairpin.
+
 **Hill path**
 : The worn earth path from the home village up the island's hill to the **shrine** at its top (B81): it
   winds, across the slope in long legs with hairpin bends, never straight up, with rocks beside it.

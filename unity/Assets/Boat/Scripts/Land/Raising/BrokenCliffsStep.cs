@@ -74,6 +74,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     static void Known()
     {
         Folder = System.IO.Path.Combine(Application.streamingAssetsPath, WallSets.FolderName);
+        IslandWorld.Current.Assets = Application.streamingAssetsPath;
         CliffsHanded.SeenBy(FromAfar);
         RockKept.Folder = On ? CacheFolder() : null;
         RockKept.Now = () => GameClock.WallNow;

@@ -9,7 +9,7 @@ export const where = {
   'Boat/City Windows': 'cities', 'Boat/DoorwayDark': 'cities', 'Boat/Paving': 'cities', 'Boat/PersonFade': 'cities',
   'Boat/Gorge Falls': 'gorge', 'Boat/Gorge Things': 'gorge', 'Boat/Gorge Water': 'gorge',
   'Boat/River Things': 'valley', 'Boat/River Water': 'valley', 'Boat/Lake Water': 'valley',
-  'Boat/Plank Things': 'plank-walk',
+  'Boat/Plank Things': 'plank-walk', 'Boat/Path Steps': 'home',
   'Boat/Sea Rock': 'rocks-at-sea', 'Boat/Sea Rock Foam': 'rocks-at-sea', 'Boat/Sea Gull': 'rocks-at-sea',
   'Boat/Castle Built': 'castle-isle', 'Boat/Castle Ground': 'castle-isle', 'Boat/Castle Lively': 'castle-isle', 'Boat/Castle Water': 'castle-isle',
   'Boat/Test ground': 'clouds', 'Boat/Peak Cap': 'clouds', 'Boat/LampInTheGrey': 'clouds', 'Boat/Wing White': 'clouds', 'Hidden/Boat/Clouds Before': 'clouds',

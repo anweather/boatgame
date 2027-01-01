@@ -66,6 +66,8 @@ public static class Scene
         var plan = of.plan;
         var island = of.island;
         var stands = of.stands;
+        var named = of.eyes;
+        of.eyes = name => name[0] == '@' ? RiverLaid.Told(name) : named(name);
         var roads = view.paving != null ? PavingScene.Laid(folder, of, view, asked) : null;
         if (roads != null) of.eyes = roads.Eye;
         var ships = view.city != null && of.sites?.city?.ships != null ? new ShipsStood(folder, of, view, asked) : null;
@@ -100,19 +102,23 @@ public static class Scene
         {
             int began = corners.Count / 22;
             var g = island.Of<GroundStep.Made>();
-            for (int k = 0; k < skin.verts.Length; k++) Corner(corners, skin.verts[k], skin.normals[k], skin.colors[k], g.skinLooks != null ? g.skinLooks[k] : Vector4.zero, g.skinOvers != null ? g.skinOvers[k] : Vector4.zero, Vector4.zero);
+            for (int k = 0; k < skin.verts.Length; k++) Corner(corners, skin.Drawn[k], skin.normals[k], skin.colors[k], g.skinLooks != null ? g.skinLooks[k] : Vector4.zero, g.skinOvers != null ? g.skinOvers[k] : Vector4.zero, Vector4.zero);
             foreach (int t in skin.tris) tris.Add(began + t);
             Console.WriteLine($"the ground's fine skin: {skin.tris.Length / 3} triangles");
         }
+        var steps = PathStepsLaid.Written(folder, island, asked.Select(a => FarScene.Eye(a, plan, of.eyes).Item1).ToList(), corners, tris);
         int groundTris = tris.Count / 3;
-        int nearCount = NearFirst(tris, island, asked.Select(a => FarScene.Eye(view.animals == "lion" || view.animals != null && a.StartsWith("see", StringComparison.Ordinal) ? "landing" : a, plan, of.eyes).Item1).ToList());
+        int nearCount = NearFirst(tris, corners, island, asked.Select(a => FarScene.Eye(view.animals == "lion" || view.animals != null && a.StartsWith("see", StringComparison.Ordinal) ? "landing" : a, plan, of.eyes).Item1).ToList());
         Shadeless(corners, tris, island.Of<RocksStep.Made>().cut?.Where(p => At(p.square) >= 0).Select(p => AsTheCardReads(p.levels[At(p.square)])).Select(c => (c.verts, c.normals, c.colors, c.looks, c.lichens, c.tris)), out int rocks, island.Of<RocksStep.Made>().cut?.Where(p => At(p.square) >= 0).Select(p => (p.levels[At(p.square)].edges, p.levels[At(p.square)].turns, p.levels[At(p.square)].inner)));
+        Shadeless(corners, tris, island.Of<LedgesStep.Made>().quarters?.Select(q => q.levels[asked.Min(a => q.square.At(q.square.Away(FarScene.Eye(a, plan, of.eyes).Item1), 0))]).Select(c => (c.verts, c.normals, c.colors, c.looks, c.lichens, c.tris)), out int ledges);
+        rocks += ledges;
         int stonesFrom = tris.Count;
         Shadeless(corners, tris, island.Of<PathStonesStep.Made>().pieces?.Where(p => At(p.square) >= 0).Select(p => p.levels[At(p.square)]).Select(c => (c.verts, c.normals, c.colors, (Vector4[])null, (Vector4[])null, c.tris)), out int stones);
         Console.WriteLine($"ground {groundTris}, rocks {rocks}, stones {stones} triangles{(behind != null ? ", as the game shows them to the first eye" : "")}");
         Bytes.Write(Path.Combine(folder, "ground.bin"), corners);
         Bytes.Write(Path.Combine(folder, "ground-tris.bin"), tris);
         Field("groundCount", stonesFrom.ToString());
+        Field("pathSteps", steps.ToString());
         Field("nearCount", nearCount.ToString());
         Field("streamCount", byStreams.ToString());
         Field("streams", island.Of<UnderfootStep.Made>().gravel != null ? "true" : "false");
@@ -403,14 +409,13 @@ public static class Scene
 
     static int byStreams;
 
-    static int NearFirst(List<int> tris, RaisedIsland island, List<Vector3> eyes)
+    static int NearFirst(List<int> tris, List<float> corners, RaisedIsland island, List<Vector3> eyes)
     {
         if (!UnderfootLook.On) return 0;
         if (Environment.GetEnvironmentVariable("BENCH_ALL_NEAR") == "1") return tris.Count;
         var all = tris.ToArray();
-        var skin = island.Of<GroundStep.Made>().skin;
         var gravel = island.Of<UnderfootStep.Made>().gravel;
-        var cells = UnderfootCells.Sort(skin == null ? island.verts : island.verts.Concat(skin.verts).ToArray(), all, null, gravel == null ? null : gravel.Near);
+        var cells = UnderfootCells.Sort(Enumerable.Range(0, corners.Count / 22).Select(k => new Vector3(corners[k * 22], corners[k * 22 + 1], corners[k * 22 + 2])).ToArray(), all, null, gravel == null ? null : gravel.Near);
         var near = new int[all.Length / 3];
         foreach (var eye in eyes)
         {
@@ -437,7 +442,7 @@ public static class Scene
 
     static string Nth(string words, int n) => words?.Split('+') is { } all ? all[n % all.Length] : null;
 
-    static void Corner(List<float> into, Vector3 p, Vector3 n, Color c, Vector4 look, Vector4 over, Vector4 lichen)
+    internal static void Corner(List<float> into, Vector3 p, Vector3 n, Color c, Vector4 look, Vector4 over, Vector4 lichen)
     {
         into.Add(p.x); into.Add(p.y); into.Add(p.z);
         into.Add(n.x); into.Add(n.y); into.Add(n.z);

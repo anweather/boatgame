@@ -35,7 +35,7 @@ public sealed class LedgesPass
     readonly float[] bare = new float[GridWide * GridLong];
     readonly float[] cut = new float[GridWide * GridLong];
 
-    public LedgesPass(int seed)
+    LedgesPass(int seed, bool _)
     {
         this.seed = seed;
         round.Add(new Vector3(1.35f, 7.4f, 0.95f));
@@ -50,6 +50,12 @@ public sealed class LedgesPass
         Out = (middle[middle.Count - 1] - middle[middle.Count - 9]).normalized;
         path = WornPath.Along(middle, HalfWide, 1f, PathGround.ForestFloor, seed);
         for (int i = 0; i < path.halfWide.Count; i++) path.halfWide[i] = HalfWide * Mathf.Lerp(0.88f, 1.3f, Seeded.Unit(seed, i / 6, 77));
+    }
+
+    public LedgesPass(LedgesKept kept) : this(kept.seed, true) => (bare, Seat, Left) = (kept.bare, kept.seat, kept.left);
+
+    public LedgesPass(int seed) : this(seed, true)
+    {
         for (int k = 0; k < GridLong; k++)
             for (int i = 0; i < GridWide; i++) bare[k * GridWide + i] = Shaped(new Vector2(GridLow.x + i * GridStep, GridLow.y + k * GridStep));
         Array.Copy(bare, cut, bare.Length);
@@ -120,6 +126,12 @@ public sealed class LedgesPass
             along = gone[i] + way.magnitude * t;
         }
         return Mathf.Sqrt(best) * side;
+    }
+
+    public float AlongAt(Vector2 at)
+    {
+        Beside(at, out float along);
+        return along;
     }
 
     public float Off(Vector2 at)

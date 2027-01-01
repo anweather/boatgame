@@ -15,7 +15,7 @@ public class GreatFallWalkTests
         return way.Any(p => p.x > lo.x - Strip && p.x < hi.x + Strip && p.y > lo.z - Strip && p.y < hi.z + Strip);
     }
 
-    static List<Vector2> Evenly(List<Vector2> way)
+    internal static List<Vector2> Evenly(List<Vector2> way)
     {
         var to = new List<Vector2> { way[0] };
         for (int k = 1; k < way.Count; k++)
@@ -26,7 +26,7 @@ public class GreatFallWalkTests
         return to;
     }
 
-    static HeldPlaces Walked(HeldPlaces.Asked island, List<Vector2> way, Vector3 from)
+    internal static HeldPlaces Walked(HeldPlaces.Asked island, List<Vector2> way, Vector3 from)
     {
         bool Off(float x, float z) => way.All(p => (p - new Vector2(x, z)).sqrMagnitude > Strip * Strip);
         var a = new HeldPlaces.Asked { name = "the path", cell = Cell, edgeIsFree = false, water = island.water, ground = (x, z) => Off(x, z) ? float.NaN : island.ground(x, z) };
@@ -45,7 +45,20 @@ public class GreatFallWalkTests
     [TestCase(1)]
     [TestCase(2)]
     [TestCase(8)]
-    public void ABodyGoesTheWholeWayAndBack(int world)
+    public void ABodyGoesTheWholeWayAndBack(int world) => Goes(world);
+
+    [TestCase(1)]
+    [TestCase(2)]
+    [TestCase(8)]
+    public void ABodyGoesTheWholeWayAndBackBySlabs(int world)
+    {
+        bool was = IslandWorld.Current.PathSteps;
+        IslandWorld.Current.PathSteps = true;
+        try { Goes(world); }
+        finally { IslandWorld.Current.PathSteps = was; }
+    }
+
+    static void Goes(int world)
     {
         var source = MadeIslands.Use(IslandWorld.Current);
         int key = GreatFallSite.KeyOf(source, world);
@@ -70,7 +83,7 @@ public class GreatFallWalkTests
         Assert.That(all, "the whole way there and back");
     }
 
-    static string Stands(HeldPlaces walked, Vector3 at)
+    internal static string Stands(HeldPlaces walked, Vector3 at)
     {
         var said = new List<string>();
         foreach (var solid in walked.asked.solids)
@@ -84,7 +97,7 @@ public class GreatFallWalkTests
         return string.Join(", ", said);
     }
 
-    static bool Comes(HeldPlaces walked, Vector3 at)
+    internal static bool Comes(HeldPlaces walked, Vector3 at)
     {
         for (int k = 0; k < 9; k++)
             if (walked.ComeTo(at + new Vector3((k % 3 - 1) * Near, 0f, (k / 3 - 1) * Near))) return true;

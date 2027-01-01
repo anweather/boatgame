@@ -1,0 +1,25 @@
+{
+ "brief": 704,
+ "branch": "feature/steps-in-game",
+ "ready": true,
+ "page": null,
+ "look": [
+  "1-beside-the-photograph.jpg",
+  "2-home-before-and-now.jpg",
+  "5-the-pass-on-two-islands.jpg"
+ ],
+ "wrong": [
+  "nobody has opened it in Unity and no frame rate is measured",
+  "the pass's rock is coarse: sharp corners on its lips and a thin loop of stone after the turn",
+  "from the hill below the pass looks like a rubble wall",
+  "no path leads to the pass",
+  "people walking the paths still ask the old ground, so a foot can be some centimetres in or over a step"
+ ],
+ "next": [
+  "the PC: home's hill path and the pass with -steps-of-what-lies -ledges-pass, for the look and the frames",
+  "a trail from the landing to the pass's mouth",
+  "a finer skin of the pass's rock close to the eye",
+  "people's feet on the steps"
+ ],
+ "ask": "The great fall's way out is now an easy stair of slabs, where two could help each other up high ledges before: keep the stair, or leave a few high ledges in it?"
+}

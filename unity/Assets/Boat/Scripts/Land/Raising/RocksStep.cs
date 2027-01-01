@@ -42,6 +42,8 @@ public sealed partial class RocksStep : RaisingStep
         return far;
     }
 
+    public static Mesh LaidWithLooks(string name, Level of) => Laid(name, LookedCorners(of), of.tris, LayoutWithLooks);
+
     static Mesh Laid<T>(string name, T[] corners, int[] tris, VertexAttributeDescriptor[] layout) where T : struct
     {
         const MeshUpdateFlags quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers;

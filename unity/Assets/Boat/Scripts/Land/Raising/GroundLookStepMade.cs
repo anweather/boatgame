@@ -11,11 +11,12 @@ public sealed partial class GroundLookStep : RaisingStep
     public override int MakeOrder => 70;
     public override int RaiseOrder => 30;
 
-    public override void Make(RaisedIsland island) => Worked(island.plan, island.Of<Made>());
+    public override void Make(RaisedIsland island) => Worked(island);
 
-    public static WornGround Worked(IslandPlan plan, Made g)
+    public static WornGround Worked(RaisedIsland island)
     {
-        if (!g.worked) (g.villageMap, g.pathNear, g.worked) = (plan.VillageGround, PathNear.Of(plan.WornPaths(), plan.centre), true);
+        var (plan, g) = (island.plan, island.Of<Made>());
+        if (!g.worked) (g.villageMap, g.pathNear, g.worked) = (plan.VillageGround, PathNear.Of(PathStepsStep.Worn(island, plan.WornPaths()), plan.centre), true);
         return new WornGround(g.pathNear, g.villageMap);
     }
 }

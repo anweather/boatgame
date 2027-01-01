@@ -330,3 +330,7 @@ City/Look/HillTies.cs asks a city's kit what it is made of, and the kits' static
 City/Look/HillYards.cs asks a city's kit what it is made of, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as VillageSeats)
 IslandMaker/City/HillLooks.cs asks a city's kit what it is made of, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as VillageSeats)
 IslandMaker/City/QuayTrodden.cs asks a city's kit what it is made of, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as VillageSeats)
+Land/Raising/PathStepsStepMade.cs reads and fills a raised island (RaisedIsland), whose steps are found by their type, and a page raises none; where the flights are and what they are made of (PathFlights, FlightsLaid, StepsLaid, StepsShapes, StepsPaint) crosses
+Land/Raising/LedgesStepMade.cs reads and fills a raised island (RaisedIsland), as PathStepsStepMade; the pass's ground and how its rock is told (LedgesGround, LedgesTold) are its plain half
+LandPlan/Ledges/LedgesKept.cs reads and unpacks a file of the disk (File, GZipStream), which a page has not; LedgesPass works the same place out without it
+MadeIslands/LedgesSites.cs chooses among a world's settled islands (MadeIslands), which keep and read files, as GreatFallSite; the search on one island (LedgesSpot) crosses

@@ -66,6 +66,19 @@ public sealed class IslandWorld
     public bool CliffFeet { get; set; } = CliffFeetSwitch.OnIn(CommandLine.Given);
 
     public bool GreatFalls { get; set; } = GreatFallSwitch.OnIn(CommandLine.Given);
+    public bool PathSteps { get; set; } = PathStepsSwitch.OnIn(CommandLine.Given);
+    public bool LedgesPasses { get; set; } = LedgesSwitch.OnIn(CommandLine.Given);
+    LedgesKept ledges;
+    public string Assets { get; set; }
+
+    public LedgesKept Ledges
+    {
+        get
+        {
+            if (!LedgesPasses) return null;
+            lock (keptLock) return ledges ??= LedgesKept.Read(Assets);
+        }
+    }
 
     public bool TornFalls { get; set; } = TornFallsSwitch.OnIn(CommandLine.Given);
 

@@ -164,7 +164,7 @@ public sealed partial class MadeGround : IMadeGround, IStoneWears, IDarkFromAfar
             var under = UnderAt(middle, out float sand);
             var ground = sand > 0.5f ? PathGround.Sand : under == MadeLook.High || under == MadeLook.Cliff ? PathGround.Rock : PathGround.Lawn;
             var path = WornPath.Along(IslandPlantsHanded.Rounded(line, BendMoves), Mathf.Min(w.halfWidth, PathNear.MostHalfWide), w.kind == WayKind.Path ? 0.85f : 0.55f, ground, seed * 131 + n);
-            path.steps = true;
+            path.steps = !IslandWorld.Current.PathSteps;
             Hillsides(path);
             paths.Add(path);
         }
@@ -1410,7 +1410,8 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         }
         staged.Done("who lives there");
         var ground = new MadeGround(shape, plan.half, step);
-        var land = LandKept.Of(IslandsKept.KeyOf(w.seed, p.key, p.recipe, w.sites.GrantOf(p), w.sites.OrderOf(p), KeptLandOf(w.seed, p)) + (rivered ? " rivered" : "") + (rivered && GreatFallSite.Is(this, w.seed, p) ? " great fall" : "") + (brooked ? " brooked" : ""));
+        var ledges = sites.city == null ? LedgesSites.SpotOf(this, w.seed, p) : null;
+        var land = LandKept.Of(IslandsKept.KeyOf(w.seed, p.key, p.recipe, w.sites.GrantOf(p), w.sites.OrderOf(p), KeptLandOf(w.seed, p)) + (rivered ? " rivered" : "") + (rivered && GreatFallSite.Is(this, w.seed, p) ? " great fall" : "") + (brooked ? " brooked" : "") + (ledges != null ? " ledges" : ""));
         plan.kept = land;
         if (Warms) GroundTilesKept.Warm(ground, land);
         staged.Done("ground");
@@ -1423,6 +1424,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         staged.Done("growth");
         if (HomesLand.On) HomesLand.Of(w.seed, p, w.sites, shape, sites, ground, plan)?.GiveTo(plan);
         staged.Done("homes");
+        LedgesSites.Give(plan, ledges);
         if (rivered) IslandRivers.Give(plan, shape, sites, GreatFallSite.Is(this, w.seed, p));
         staged.Done("rivers");
         if (brooked) IslandBrooks.Give(plan, shape, flowing?.Result);
