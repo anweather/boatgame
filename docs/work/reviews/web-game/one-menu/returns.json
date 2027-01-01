@@ -1,0 +1,10 @@
+{
+ "brief": 713,
+ "branch": "feature/web-game-one-menu",
+ "ready": true,
+ "page": null,
+ "look": ["before-and-now.jpg", "signs.jpg", "in-the-world.jpg"],
+ "wrong": ["the strangers were played by a computer: no person and no real phone has tried it, and the way back not on an iPhone", "the first screen's line for friends, four signs and three messages were changed after the strangers", "the squall scene failed once and passed since, as in 705, cause not found", "on a computer with the mouse caught the first Esc only frees the mouse, the second opens the menu"],
+ "next": ["706 joins it: voyage.js, morning.js, ring.js and start.js meet, and its new sentences go into says.js", "an evening with two real phones", "show the first screen to somebody who wants to play with a friend"],
+ "ask": null
+}

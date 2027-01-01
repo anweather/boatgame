@@ -13,9 +13,11 @@
 | **2. One menu** | *Keep playing*, *Invite a friend*, *Who's here*, *Settings*, *Go back to the beach* (or *dock*), *Save and leave*; small at the foot *Use another device* and *Send feedback*. Alone there are five rows, for there is nobody to list. Esc, a touch beside it and the phone's way back shut it; the game goes on behind it. On a phone it lies at the bottom, by the thumb |
 | **3. Wave, Sit down** | are signs in the world: *wave* over a friend near by, *sit down* where there is a seat, or after standing still for six seconds |
 | **4. The signs** | each has its word until it was used three times; then a long press says it again and does nothing else. All 38 are below: 17 drawn anew, 7 new |
-| **5. The first screen** | the name, *Play*, and the rest behind *Play with friends and more* |
+| **5. The first screen** | the name, *Play*, and the rest behind *Play with friends and more*. Whoever has worlds of their own reads *Your worlds and more* |
 | **6. A file of its own** | `site/page/menu.js`. A new row is one button in `index.html` and one word in `says.js` |
-| **The words** | 232 sentences, 192 of them changed, all in [words.md](words.md), before and now. They stand in one file, `tools/walk-page/page/says.js`. A test fails for the old way of speaking, for long sentences, and for a sentence written anywhere else |
+| **The words** | 233 sentences, 192 of them changed, all in [words.md](words.md), before and now. They stand in one file, `tools/walk-page/page/says.js`. A test fails for the old way of speaking, for long sentences, and for a sentence written anywhere else |
+
+![On a laptop](laptop.jpg)
 
 ## The strangers
 
@@ -48,6 +50,8 @@ Two rounds, on pictures of a phone. In round one six saw the old menu and six th
 
 Three more left them asking what to do (the wind changes, the vote, the world that is not saved). I reworded those after round two, untried.
 
+![On the raft: steer, and both hands full](in-the-world.jpg)
+
 ## The signs
 
 ![Every sign with its word](signs.jpg)
@@ -58,14 +62,23 @@ Three more left them asking what to do (the wind changes, the vote, the world th
 
 ## What I found on the way
 
-1. **Sound off was not off.** With the old way of muting, only the village went quiet and not the sea; and the first touch after it would have woken everything. Now all of it is quiet, and stays so the next time.
+1. **Sound off was not off.** The old loudspeaker muted only the sounds of the place one stands in, not the raft's own and the sea's round it. Now all of it is quiet, and stays so the next time.
 2. **"Turn the link on again" was a riddle:** the friend with the dead link was told to ask, and the other did not know where. *Invite a friend* turns it on by itself.
 3. **The rule for removing a player** says how many votes it really takes. Your sentence ("if two or more vote") is wrong when it takes three.
 4. **"Some characters use AI"** stands there only when an AI answers. When it is our own rules, it says "Some characters are played by a computer."
 
 ## Checked
 
-CHECKED
+| | |
+|---|---|
+| All seventeen played scenes against the two real images | yes, each at the first try. After that came one change, the line *Your worlds and more*; the seven scenes that touch the first screen were played again with it, all yes |
+| The menu, as a scene of its own | 27 things asked: Esc, the way back, the rows, sound off and staying off, the signs' three uses and the long press, wave, sit |
+| The pipeline's tests and lint | all yes; after the last change the site's tests and the lint again |
+| A world from the version before the shared world (9177cc470) | is found again, and one stands where one stood |
+| The speed test, in the site and alone | both to the end |
+| The code and style sent before one sees the first screen | 339 KB, 9 KB more than 705 |
+
+**Two scenes failed on the way.** `land` once, while much else ran, and never again. `squall` once: a thing that should drift by was not seen within 40 seconds. 705 saw the same and did not find why; neither did I.
 
 ## Not right, worst first
 
