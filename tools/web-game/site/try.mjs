@@ -591,7 +591,7 @@ const signOf = (p) => p.evaluate(() => {
 
 async function squall() {
   const [ann, ben] = await pair(330);
-  await Promise.all([ann, ben].map((p) => keepsOff(p, 310, 330)));
+  await Promise.all([ann, ben].map((p) => keepsOff(p, 240, 330)));
   holds('something drifts by, and who has no oar hauls it in', await until(ben, () => window.walk.voyage.morning.signIs === 'drift'));
   await looks(ben, 0.2, -0.2);
   await passes(ben, 0.4);
