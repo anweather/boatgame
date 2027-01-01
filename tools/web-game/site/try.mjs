@@ -706,6 +706,7 @@ async function mast() {
     if (v.on) v.leaves([...body.at]);
     Object.assign(state, { high: body.at[1], yaw, pitch: -0.12, climb: null });
     v.morning.done = true;
+    Object.assign(v.morning, { met: v.morning.met ?? { v: null, t: 99 }, greets: -1, handAt: null });
   }, [x, z, yaw]), walks = (p) => p.evaluate(() => {
     const to = [[1318.2, 865], [1318.6, 870], [1320.6, 876.8], [1317.3, 879.2]];
     window.goes = setInterval(() => {

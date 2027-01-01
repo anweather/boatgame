@@ -157,6 +157,7 @@ export async function moreOf(page) {
 export async function begins(page) {
   const is = await until(page, () => window.walk?.state.walking && document.getElementById('first').classList.contains('gone'), null);
   await keeps(page);
+  if (!is) console.log(`${page.name} is not in after ${Patience / 1000} s: ${await page.evaluate(() => JSON.stringify({ first: document.getElementById('first').className, line: document.getElementById('first-line').textContent, go: document.getElementById('go').textContent, trouble: document.getElementById('trouble-said')?.textContent, walking: window.walk?.state.walking, key: window.walk?.key, line_: window.partyLine?.state, pictures: window.gaps_.length, ran: window.ran_, seen: document.visibilityState }))}`);
   return is;
 }
 
