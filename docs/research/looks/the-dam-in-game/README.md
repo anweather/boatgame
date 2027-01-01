@@ -71,3 +71,12 @@ Counted, not timed: 80,000 triangles built, 27,000 for the ground close by, 8,20
     node tools/ashore-bench/bench.mjs draw 1 dam <folder> --laid <kept> --eyes foot,landing,street --cliffs --layers --plants --underfoot --dam 24.3,1,0.8
 
 `--dam` is the level, the gate and the flood. After a change to the dam alone it takes seconds with `--laid`.
+
+## Checks
+
+- All 90 assemblies and every shader touched compile for Unity, for Windows and the Mac. The lint ends "no errors"; the sky's five long lines are mended with the sixth build's own line breaks.
+- The core's 67 test projects were run. `Tests.Islandmaker` needs up to 9 GB here and was run in parts.
+- **Red on the starting branch too, and not touched here:** `TheLibrarysNoiseIsTheBrokenRocksOwn`, `PlacedSplitIsPlacedOnOneThread(False)`, `NothingOnTheFirstCrossingsAndCitiesIsDrawnWithoutItsLook`, and `MakingAnIslandAsksForNoMoreMemoryThanATenthMore`, which stands at its limit (419.4 MB of 419.1).
+- **Not finished:** two of four parts of `Tests.Integration.Islands` stopped early, one for want of memory and one at 40 minutes. Ten more tests about home's plants and reef failed in them; run without the rest, they pass.
+- Of the tools' tests three fail as they did before: two name files the starting branch does not have, and `Sea/Breakers.cs` does not cross to the browser.
+- The save is version 56 and the network speaks 29. Another branch that raised either will meet this one there.
