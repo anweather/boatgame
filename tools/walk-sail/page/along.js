@@ -146,7 +146,7 @@ export class Along {
   }
 
   stands(what, mark, at) {
-    Object.assign(this, { offered: what, at });
+    Object.assign(this, { offered: what, at: (at = this.clearOf(this.voyage.morning.signAt, this.voyage.offTheFaces(at))) });
     this.voyage.morning.ring.offers(at, mark);
   }
 
@@ -156,9 +156,9 @@ export class Along {
     if (asked) return this.stands(Cries.Row, 'askrow', this.asksAt(asked));
     if (this.letsGoSoon()) return this.stands(LetsGo, LetsGo, [innerWidth / 2, innerHeight - 96]);
     const next = (this.spots() ?? []).filter(([what]) => what !== main && (this.idle || (what === Bow && v.mine.sheet)));
-    if (!next.length) return main || !this.idle || !this.place ? this.shuts() : this.stands(Shows, Shows, [innerWidth / 2, innerHeight - 96]);
+    if (!next.length) return v.morning.signAt || !this.idle || !v.mates().some(({ said: s }) => !s.own) ? this.shuts() : this.stands(Shows, Shows, [innerWidth / 2, innerHeight - 96]);
     const [what, local] = next[0];
-    this.stands(what, what, this.clearOf(v.morning.signAt, this.signAt(what, local)));
+    this.stands(what, what, this.signAt(what, local));
   }
 
   asksAt({ at: [x, y, z] }) {

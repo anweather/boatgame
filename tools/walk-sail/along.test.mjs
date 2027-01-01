@@ -7,7 +7,7 @@ import { here } from './make.mjs';
 import { blowsAt, puffsNear, Round, Shore } from './page/puffs.js';
 import { over, reefsOf } from './page/reefs.js';
 
-const made = existsSync(join(here, 'out/sails.js')), skip = made ? false : 'the page is not made: node tools/walk-sail/make.mjs', { Aboard$ } = made ? await import('./out/sails.js') : {}, { Along, Bow, Mast, placesOf, seen, Shows } = made ? await import('./out/along.js') : {}, { Cries, saysOf } = made ? await import('./out/looks.js') : {}, { atTheOars, secondAtTheOars } = made ? await import('./out/mates.js') : {}, { Deck$ } = made ? await import('./out/crew.js') : {};
+const made = existsSync(join(here, 'out/sails.js')), skip = made ? false : 'the page is not made: node tools/walk-sail/make.mjs', { Aboard$ } = made ? await import('./out/sails.js') : {}, { Along, Bow, Mast, placesOf, seen, Shows } = made ? await import('./out/along.js') : {}, { Cries, saysOf } = made ? await import('./out/looks.js') : {}, { atTheOars, secondAtTheOars } = made ? await import('./out/mates.js') : {}, { clearOfFaces } = made ? await import('./out/screen.js') : {}, { Deck$ } = made ? await import('./out/crew.js') : {};
 const crossing = JSON.parse(readFileSync(join(here, 'kept/crossing.json'), 'utf8')), home = crossing.home.dockHead, cay = crossing.told.slice(10, 12), ends = { 'the-cay': cay, 'cap-landing': [777.7, 159.4], 'cone-landing': [325.1, -292.9], 'salt-quarter': [760.8, 544.1] }, reefs = reefsOf(ends, home);
 
 test('each place is on her deck, clear of her mast, on the side it is asked for first', { skip }, () => {
@@ -29,7 +29,7 @@ test('with one at the oar and one at the rope there is a place for each of the o
 function crew(many) {
   Object.assign(globalThis, { innerWidth: 390, innerHeight: 844 });
   const all = Array.from({ length: many }, (_, i) => {
-    const v = { me: i + 1, on: 'raft', touched: true, crew: { oar: 1, sheet: 2 }, clock: 0, works: i < 2, how: i < 2 ? 1 : 0, local: [i < 2 ? 0.6 : 0, 0.02, i < 2 ? -1.42 : 0.3], row: new Float32Array(32), pose: { yaw: 0, axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], out: (p) => p }, mine: { oar: i === 0, sheet: i === 1 }, frame: { way: (x, z) => [x, z] }, page: { state: { yaw: 0, pitch: 0, stick: null } }, thumbs: {}, keys: new Set(), present: () => [], tells_: () => {}, shownAt: () => [200, 400], letsGo: () => {} };
+    const v = { me: i + 1, on: 'raft', touched: true, crew: { oar: 1, sheet: 2 }, clock: 0, works: i < 2, how: i < 2 ? 1 : 0, local: [i < 2 ? 0.6 : 0, 0.02, i < 2 ? -1.42 : 0.3], row: new Float32Array(32), pose: { yaw: 0, axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], out: (p) => p }, mine: { oar: i === 0, sheet: i === 1 }, frame: { way: (x, z) => [x, z] }, page: { state: { yaw: 0, pitch: 0, stick: null } }, thumbs: {}, keys: new Set(), present: () => [], tells_: () => {}, shownAt: () => [200, 400], offTheFaces: (at) => at, letsGo: () => {} };
     return Object.assign(v, { along: new Along(v), mates: () => all.filter((o) => o !== v).map((o) => ({ said: { me: o.me, how: o.how, at: o.local } })) });
   });
   return all;
@@ -69,6 +69,12 @@ test('two who sat down in one place at the same moment part again, and only one 
   arrives(b);
   assert.ok(Math.hypot(a.local[0] - b.local[0], a.local[2] - b.local[2]) >= Deck$.Elbow);
   assert.deepEqual([a.along.place, b.along.place], [Bow, Bow]);
+});
+
+test('a sign goes above whoever\u2019s face it would cover, or below where there is no room above', { skip }, () => {
+  const face = { x: 200, y: 400, r: 30 }, covers = ([x, y], f) => Math.abs(f.x - x) < f.r + 30 && y + 62 > f.y - f.r && y - 30 < f.y + f.r;
+  for (const faces of [[face], [face, { x: 220, y: 300, r: 24 }], [{ x: 200, y: 130, r: 30 }]]) for (let y = 90; y < 700; y += 10) assert.ok(faces.every((f) => !covers(clearOfFaces([210, y], faces), f)), `${y}`);
+  assert.deepEqual(clearOfFaces([300, 400], [face]), [300, 400]);
 });
 
 test('a rower who rests still has the oars, and who steers or stands has not', { skip }, () => {

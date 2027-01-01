@@ -1,5 +1,5 @@
 // The crossing inside the walk: the raft that lies off the cay, the sea she is sailed on by the game's own sums (worker.js), the two places it lies between, of which the second comes in piece by piece while one sails, and whoever is aboard with one. The walk (walk-page's main.js) asks it each frame where one stands when that is not on land, and what is to be drawn besides the town. What is allowed, who has the oar and which raft is one's own is worked out by the rules (crew.js, made from Rules/).
-import { follows, hand, kept, rimmed, thumbs, walkingSide } from './screen.js';
+import { clearOfFaces, follows, kept, rimmed, thumbs, walkingSide } from './screen.js';
 import { Says } from './says.js';
 import { fetched } from './town.js';
 import { Drawn } from './draw.js';
@@ -30,7 +30,7 @@ import { Morning } from './morning.js';
 import { Day, dayAt, Dusk, secondsAt } from './day.js';
 import { Crew$, Deck$, HerWord$, OarInHand$, Places$, Which$ } from './crew.js';
 
-const TwoRafts = 1.2, WaitsForRaft = 12, SharesFor = 12, NearDock = 45, HerDock = 60, Told = 32, TurnsFor = 1.6, DockMinds = 0.9, Clambers = 0.7, LiesOff = 14, Roomy = 6, Crosses = 6.4, Points = 475 * 3, Between = 330, Level = 0.02, Leans = 0.38, SeaDeep = 1.25, SeatHigh = 1.02, BeamHigh = 0.98, Tells = 0.08, PullsFor = 8, TapLong = 700, TapSlips = 24, TapWaits = 1.5, CalledFor = 3, WaitsFor = 45, WaitsNear = 60, StillThere = 10, LeftBehind = 240, Mast = [0.5, 0.95], LowSail = 0.5, PointsFor = 1.8, Deep = 1.7, GoesFor = 25, DropsFor = 0.6, OwnThumb = -5, Beckons = 5, PushedOff = 14, TiesWithin = 6, AfterSleep = 1, Sleeps = 3000, Catches = 25, Slow = 0.8, Nears = 32, RopeRests = 8, FurlsWithin = 6, TendsAnew = 22, Two = 0.44, WarnedFrom = 100, PuffsFrom = 260, LooksOut = 0.02, LineLong = 14, Berth = [160, 191.2], Beach = [161.2, 183.4], NoMast = 8, FullSaid = 20, JustNow = 4, OverFor = 3, Oars = 2, BackWithin = 5;
+const TwoRafts = 1.2, WaitsForRaft = 12, SharesFor = 12, NearDock = 45, HerDock = 60, Told = 32, TurnsFor = 1.6, DockMinds = 0.9, Clambers = 0.7, LiesOff = 14, Roomy = 6, Crosses = 6.4, Points = 475 * 3, Between = 330, Level = 0.02, Leans = 0.38, SeaDeep = 1.25, SeatHigh = 1.02, BeamHigh = 0.98, Tells = 0.08, PullsFor = 8, TapLong = 700, TapSlips = 24, TapWaits = 1.5, CalledFor = 3, WaitsFor = 45, WaitsNear = 60, StillThere = 10, LeftBehind = 240, Mast = [0.5, 0.95], LowSail = 0.5, PointsFor = 1.8, Deep = 1.7, GoesFor = 25, DropsFor = 0.6, OwnThumb = -5, Beckons = 5, PushedOff = 14, TiesWithin = 6, AfterSleep = 1, Sleeps = 3000, Catches = 25, Slow = 0.8, Nears = 32, RopeRests = 8, FurlsWithin = 6, TendsAnew = 22, Two = 0.44, WarnedFrom = 100, PuffsFrom = 260, LooksOut = 0.02, LineLong = 14, Berth = [160, 191.2], Beach = [161.2, 183.4], NoMast = 8, FullSaid = 20, JustNow = 4, OverFor = 3, Oars = 2, FaceRound = 0.14, BackWithin = 5;
 const LooksAbove = 0.46, Hull = 3.4, Under = 0.34, Plume = [8.5, 150, 0.42], Veers = 0.6, Tour = 31, DayLong = 86400, soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), flat = ([x, , z]) => ({ x, y: z }), wait = () => new Promise((r) => setTimeout(r, 0));
 const dot = ([a, b], [c, d]) => a * c + b * d, around = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
@@ -741,6 +741,14 @@ export class Voyage {
 
   get rowedBy() {
     return this.rowers.find((s) => s.rows)?.rows ?? null;
+  }
+
+  offTheFaces(at) {
+    const { eye } = this.here.drawn.basis, tall = innerHeight / 2 / Math.tan((this.fov * Math.PI) / 360);
+    return at && clearOfFaces(at, this.present().filter((f) => f.figure?.head).map(({ figure: { head } }) => {
+      const [x, y] = this.shownAt(head);
+      return { x, y, r: (FaceRound / Math.max(0.2, Math.hypot(...head.map((a, k) => a - eye[k])))) * tall };
+    }));
   }
 
   get rowers() {

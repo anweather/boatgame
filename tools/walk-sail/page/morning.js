@@ -575,14 +575,14 @@ export class Morning {
     const down = voyage.sailDown, atMast = down ? (since === -999 || since > Past || since < -Warns ? 'hoists' : null) : !this.mastless && voyage.local[2] > 0.6 && voyage.sailed ? 'lowers' : null, middle = [innerWidth / 2, innerHeight / 2];
     const along = voyage.along.spots();
     if (along) return this.alongs(along, atMast);
-    const spots = [...(this.mastless || down ? Oars.map((p) => [p, 'oars', null]) : [[Grip, 'tiller', null]]), ...(atMast ? [[AtMast, atMast, 'mast']] : [])], near = spots.map(([p, mark, is]) => ({ at: this.screen(pose.out(p), Mended), mark, is })).filter((o) => o.at).map((o) => ({ ...o, far: Math.hypot(o.at[0] - middle[0], o.at[1] - middle[1]) * (o.mark === 'hoists' ? 0.4 : 1) })).sort((a, b) => a.far - b.far)[0];
-    Object.assign(this, { signAt: near && Mended ? this.kept(near.at) : (near?.at ?? null), signIs: near?.is ?? null });
+    const spots = [...(this.mastless || down ? (voyage.oarsTaken ? [] : Oars).map((p) => [p, 'oars', null]) : [[Grip, 'tiller', null]]), ...(atMast ? [[AtMast, atMast, 'mast']] : [])], near = spots.map(([p, mark, is]) => ({ at: this.screen(pose.out(p), Mended), mark, is })).filter((o) => o.at).map((o) => ({ ...o, far: Math.hypot(o.at[0] - middle[0], o.at[1] - middle[1]) * (o.mark === 'hoists' ? 0.4 : 1) })).sort((a, b) => a.far - b.far)[0];
+    Object.assign(this, { signAt: near && Mended ? voyage.offTheFaces(this.kept(near.at)) : (near?.at ?? null), signIs: near?.is ?? null });
     this.ring.on(this.signAt, near?.mark ?? 'tiller');
   }
 
   alongs(along, atMast) {
     const { voyage } = this, mast = voyage.along.place === 'look' && atMast && this.screen(voyage.pose.out(AtMast)), seen = mast && mast[0] > 40 && mast[0] < innerWidth - 40 && mast[1] > 0 && mast[1] < innerHeight, [what, local] = along[0] ?? [];
-    Object.assign(this, seen ? { signIs: 'mast', signAt: this.kept(mast) } : { signIs: what ?? null, signAt: what ? voyage.along.signAt(what, local) : null });
+    Object.assign(this, seen ? { signIs: 'mast', signAt: this.kept(mast) } : { signIs: what ?? null, signAt: what ? voyage.offTheFaces(voyage.along.signAt(what, local)) : null });
     this.ring.on(this.signAt, seen ? atMast : what);
   }
 

@@ -28,6 +28,20 @@ export function kept([x, y], low = 0) {
   return [Math.max(e.left + Side, Math.min(innerWidth - e.right - Side, x)), Math.max(top, Math.min(Math.max(top, bottom), y))];
 }
 
+const SignHalf = 30, UnderASign = 62;
+
+export function clearOfFaces([x, y], faces, top = Top) {
+  let at = y;
+  for (const f of [...faces].sort((a, b) => b.y - a.y)) {
+    if (Math.abs(f.x - x) >= f.r + SignHalf || at + UnderASign <= f.y - f.r || at - SignHalf >= f.y + f.r) continue;
+    at = f.y - f.r - UnderASign;
+  }
+  if (at >= top) return [x, at];
+  at = y;
+  for (const f of [...faces].sort((a, b) => a.y - b.y)) if (Math.abs(f.x - x) < f.r + SignHalf && at + UnderASign > f.y - f.r && at - SignHalf < f.y + f.r) at = f.y + f.r + SignHalf;
+  return [x, at];
+}
+
 export const rimmed = (right, y) => kept([right ? innerWidth : 0, y]);
 
 export const walkingSide = (x) => (hand.left ? x >= innerWidth / 2 : x < innerWidth / 2);
