@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { setTimeout as rest } from 'node:timers/promises';
 import { WebSocket } from 'ws';
+import './closing.testing.mjs';
 import { Limits } from './limits.mjs';
 import { remembers } from './minds.mjs';
 import { RoomServer } from './room-server.mjs';

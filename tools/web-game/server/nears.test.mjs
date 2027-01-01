@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { setTimeout as rest } from 'node:timers/promises';
 import { WebSocket } from 'ws';
+import './closing.testing.mjs';
 import { farOf, gapsFor, movedOn, Nearest, Often, whereIn } from './nears.mjs';
 import { RoomServer } from './room-server.mjs';
 

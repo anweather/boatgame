@@ -6,7 +6,7 @@ import { createServer } from 'node:http';
 import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import test, { afterEach } from 'node:test';
+import test from 'node:test';
 import { setTimeout as rest } from 'node:timers/promises';
 import Anthropic from '@anthropic-ai/sdk';
 import { WebSocket } from 'ws';
@@ -14,6 +14,7 @@ import { fits, passes } from '../minds/deeds.js';
 import { sound } from '../minds/moment.js';
 import { now as wordsOf } from '../minds/prompt.js';
 import { isRude } from '../minds/scripted.js';
+import './closing.testing.mjs';
 import * as doors from './doors.mjs';
 import * as limits from './limits.mjs';
 import { Minds, worldIn } from './minds.mjs';
@@ -196,16 +197,8 @@ test('nothing says who paid: no party and no address in the file or in what the 
   assert.doesNotMatch(all, /K7QM4X|203\.0/);
 });
 
-const standing = new Set();
-afterEach(async () => {
-  for (const server of standing) await server.closes();
-  standing.clear();
-});
-
 const key = (n) => n.toString(16).padStart(32, '0'), begun = async (more = {}, limits = {}) => {
-  const server = new RoomServer({ mayCome: () => true, limits, ...more });
-  standing.add(server);
-  const port = await server.opens(0), at = `127.0.0.1:${port}`, open = [];
+  const server = new RoomServer({ mayCome: () => true, limits, ...more }), port = await server.opens(0), at = `127.0.0.1:${port}`, open = [];
   const comes = (headers = {}) => new Promise((done) => {
     const s = new WebSocket(`ws://${at}/room`, { headers }), words = [], one = { s, words, says: (w) => s.send(typeof w === 'string' ? w : JSON.stringify(w)), of: (t) => words.filter((w) => w.t === t) };
     one.closed = new Promise((r) => s.on('close', r));

@@ -8,6 +8,7 @@ import test from 'node:test';
 import Anthropic from '@anthropic-ai/sdk';
 import { paged } from '../room/pages.mjs';
 import { Jokes } from '../minds/jokes.mjs';
+import './closing.testing.mjs';
 import { doorIn, fromFolder, toClaude } from './doors.mjs';
 import { Minds, worldIn } from './minds.mjs';
 import { priceOf, Prices, Purse } from './purse.mjs';
