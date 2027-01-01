@@ -535,9 +535,8 @@ function opensMore() {
 
 function drawsMore() {
   $('first-more').hidden = !one.wide;
-  $('more').textContent = one.wide ? Says.less : Says.more;
+  $('more').textContent = one.wide ? Says.less : worlds.ownOf().length ? Says.moreWorlds : Says.more;
   $('more').setAttribute('aria-expanded', String(!!one.wide));
-  if (one.wide) $('first-more').scrollIntoView({ block: 'end', behavior: 'smooth' });
 }
 
 function counts() {
@@ -903,6 +902,7 @@ function drawsWorlds() {
   const { all, picked } = picks(), rest = picked ? all.filter((w) => w !== picked) : [], key = JSON.stringify([all, one.lands, picked?.code, one.open, one.sure, one.full, one.over, all.map(linesFor)]);
   if (key === one.drawnWorlds) return;
   one.drawnWorlds = key;
+  drawsMore();
   const moved = one.picked?.code !== picked?.code;
   one.picked = picked;
   document.body.classList.toggle('kept', !!picked && !one.lands);
@@ -1004,6 +1004,7 @@ $('view').addEventListener('pointerdown', () => shown('naming', false));
 $('more').addEventListener('click', () => {
   one.wide = !one.wide;
   drawsMore();
+  if (one.wide) $('first-more').scrollIntoView({ block: 'end', behavior: 'smooth' });
 });
 $('bring').addEventListener('click', sends);
 $('naming').addEventListener('submit', (e) => {

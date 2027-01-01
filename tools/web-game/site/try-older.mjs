@@ -61,6 +61,7 @@ try {
   const seen = await p.evaluate(() => [document.getElementById('first-line').innerText, document.querySelector('#worlds > li')?.innerText ?? '']);
   await shot(p, join(folder, 'older-first.png'));
   holds('the world of the older version stands in the list, below the one everybody lands in', /You were in the home village/.test(seen[1]), JSON.stringify(seen));
+  holds('the first screen says that there are worlds of one\'s own', await p.evaluate(() => document.getElementById('more').textContent === 'Your worlds and more'));
   await moreOf(p);
   await p.click('#worlds > li .opens');
   await until(p, (c) => location.pathname.endsWith(c), was.code, 15000);

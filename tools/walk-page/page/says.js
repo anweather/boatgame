@@ -20,6 +20,7 @@ export const Says = {
   loading: 'Loading\u2026',
   again: 'Try again',
   more: 'Play with friends and more',
+  moreWorlds: 'Your worlds and more',
   less: 'Less',
   close: 'Close',
   cancel: 'Cancel',

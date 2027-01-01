@@ -17,6 +17,7 @@ Made by `table.mjs` beside it from `tools/walk-page/page/says.js`. A dash: new. 
 | loading | Coming… | Loading… |
 | again | Try again | Try again |
 | more | – | Play with friends and more |
+| moreWorlds | – | Your worlds and more |
 | less | – | Less |
 | close | Close | Close |
 | cancel | No, keep it | Cancel |
