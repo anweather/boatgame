@@ -66,6 +66,7 @@ public sealed partial class BrokenCliffs
     void WedgeInMasses(List<Look> looks, Func<Vector3, bool> surely)
     {
         var kept = new Dictionary<(int x, int z), List<WalkedColumns.Solid>>();
+        LayWaysOutOfCraters(surely, kept);
         var since = new HashSet<(int x, int z)>[EveryWay];
         for (int pass = 0; pass < WholePasses; pass++)
         {
@@ -235,9 +236,9 @@ public sealed partial class BrokenCliffs
         return all;
     }
 
-    WalkedColumns Walked(Look l, Dictionary<(int x, int z), List<WalkedColumns.Solid>> skins, Func<Vector3, bool> surely, Vector2 begins, float cell)
+    WalkedColumns Walked(Look l, Dictionary<(int x, int z), List<WalkedColumns.Solid>> skins, Func<Vector3, bool> surely, Vector2 begins, float cell, float jumps = WalkedColumns.Jumps)
     {
-        var a = new WalkedColumns.Asked { cell = cell, leaves = surely, lo = l.lo - begins, hi = l.hi, ground = (x, z) => InHole(x, z) ? float.NaN : Drawn(x, z) };
+        var a = new WalkedColumns.Asked { cell = cell, jumps = jumps, leaves = surely, lo = l.lo - begins, hi = l.hi, ground = (x, z) => InHole(x, z) ? float.NaN : Drawn(x, z) };
         foreach (var at in ChunksUnder(l, 0f))
             if (skins.TryGetValue(at, out var column)) a.solids.AddRange(column);
         return new WalkedColumns(a);
@@ -267,6 +268,7 @@ public sealed partial class BrokenCliffs
         {
             float to = To(j, i);
             if (whole && !gully) to = Mathf.Max(to, low + WholeRound);
+            if (shelved.TryGetValue((i, j), out float shelf)) to = Mathf.Min(to, shelf);
             if (to <= low + 0.1f || gully && to > low + StairMost || !more.Wedge(i, j, low - UnderFloor, to)) continue;
             touched.Add((i >> 5, j >> 5));
             laid = true;

@@ -84,4 +84,13 @@ public class HollowsChokedTests
         for (int c = 0; c < Wide * Wide; c++)
             for (float y = 0f; y < 9f; y += 0.5f) Assert.That(again.Surely(c % Wide, c / Wide, y), Is.EqualTo(kept.Surely(c % Wide, c / Wide, y)));
     }
+
+    [Test]
+    public void AWayOutUnderARoofOfRockIsDoubtedAndOneUnderTheSkyIsNot()
+    {
+        Func<int, int, (float, float)[]> shaft = (x, z) => In(x, z, 9, 12, 9, 12) ? Open(0f) : In(x, z, 9, 12, 13, 23) ? new[] { (0f, 6f), (12f, float.MaxValue) } : In(x, z, 0, 23, 0, 23) && z < 23 ? Open(12f) : Open(0f);
+        Assert.That(Of(shaft).Doubts(0.4f, 2.5f, 1), Is.Empty, "by the metre cubes one walks out through the tunnel");
+        Assert.That(Of(shaft).Doubts(0.4f, 2.5f, 1, true), Is.Not.Empty);
+        Assert.That(Of((_, _) => Open(3f)).Doubts(0.4f, 2.5f, 1, true), Is.Empty);
+    }
 }

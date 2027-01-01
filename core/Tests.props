@@ -242,6 +242,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/RockFadeTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/RockHoldTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/NoStoneInTheAirTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/CraterWayTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/DoorCliffsTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/DoorWholeTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/RockColumnsTests.cs" Project="landplan" />
@@ -744,6 +745,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Holds/HeldPlacesTests.cs" Project="integration.holds" Why="the program that asks every place, asked of made-up ones by the player's body (player)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Holds/GreatFallWalkTests.cs" Project="integration.holds" Why="the great fall's path (landplan) on its made island (madeislands) as it is raised (land), walked by the player's body" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Holds/NoPlaceHoldsTests.cs" Project="integration.holds" Why="every kind of place of the whole game (landplan, islandmaker, city, castles) laid in one world and walked by the player's measures" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Holds/VolcanoesHoldNobodyTests.cs" Project="integration.holds" Why="volcanoes as they are raised (land, landplan, islandmaker) asked by the player's measures" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Starts/VillageOverADayTests.cs" Project="integration.starts" Why="home's village looked at over a day in three hundred worlds, with every new part on as a player has it (islands, village, people, animals)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Starts/EveryWorldStartsTests.cs" Project="integration.starts" Why="everything made at a start, world after world, with every new part on as a player has it (islands, village, people, animals, boats, asks)" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Integration.Starts/DayCostTests.cs" Project="integration.starts" Why="the home village (city, talk) laid for a day on the islands of whole worlds (islandmaker), timed" />

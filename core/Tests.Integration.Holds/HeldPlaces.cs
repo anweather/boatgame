@@ -25,7 +25,7 @@ public sealed class HeldPlaces : WalkedColumns
         {
             if (!into[k] || swims[k]) continue;
             int c = cellOf[k], x = c % wide, z = c / wide;
-            if (x < 2 || z < 2 || x > wide - 3 || z > deep - 3) continue;
+            if (x < 2 || z < 2 || x > wide - 3 || z > deep - 3 || WalledIn(c, floor[k] + WallFrom, floor[k] + Head)) continue;
             foreach (int o in new[] { c - 1, c + 1, c - wide, c + wide })
             {
                 int beyond = o + o - c, across = Mathf.Abs(o - c) == 1 ? wide : 1;
@@ -45,6 +45,13 @@ public sealed class HeldPlaces : WalkedColumns
             if (c < 0) continue;
             for (int k = first[c]; k < first[c + 1]; k++) if (into[k] && Mathf.Abs(High(k) - p.y) < 1f) return true;
         }
+        return false;
+    }
+
+    public bool LeftNear(Vector3 p, float within)
+    {
+        foreach (int c in CellsRound(p, within))
+            for (int k = first[c]; k < first[c + 1]; k++) if (outOf[k] && fits[k] && Mathf.Abs(High(k) - p.y) < within) return true;
         return false;
     }
 

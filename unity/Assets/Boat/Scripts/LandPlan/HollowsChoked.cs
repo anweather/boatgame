@@ -105,11 +105,11 @@ public sealed class HollowsChoked
         return first[c] == first[c + 1];
     }
 
-    public List<(int column, int wide, int deep)> Doubts(float surelyJumps, float surelyFits, int least)
+    public List<(int column, int wide, int deep)> Doubts(float surelyJumps, float surelyFits, int least, bool roofsDoubted = false)
     {
         (jump, room) = (surelyJumps, surelyFits);
         narrow = new bool[floor.Length];
-        for (int k = 0; k < narrow.Length; k++) narrow[k] = !Opens(k, 3) && !Opens(k, 5) || !Opens(k, 1) && !Opens(k, 7);
+        for (int k = 0; k < narrow.Length; k++) narrow[k] = !Opens(k, 3) && !Opens(k, 5) || !Opens(k, 1) && !Opens(k, 7) || roofsDoubted && roof[k] < float.MaxValue;
         var seen = new bool[floor.Length];
         var leaves = surely = Leaves();
         var all = new List<(int, int, int)>();

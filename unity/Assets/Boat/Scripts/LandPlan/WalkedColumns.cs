@@ -49,7 +49,7 @@ public partial class WalkedColumns
     {
         public string name;
         public Vector2 lo, hi;
-        public float cell = 0.25f;
+        public float cell = 0.25f, jumps = Jumps;
         public Func<float, float, float> ground = (_, _) => float.NaN, water = (_, _) => 0f;
         public Func<float, float, bool> town = (_, _) => false;
         public List<Solid> solids = new();
