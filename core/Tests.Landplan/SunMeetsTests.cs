@@ -1,10 +1,11 @@
-// What the sun meets first of what throws a shade (602): the near side of a box and the floor beside a table, never the far side or what lies under the board; a leaf from both sides, a thing smaller than the dots it is looked for with too; and the stretches of the sun's path hand out just that, by day and never by a moon off its way.
+// What the sun meets first of what throws a shade (602): the near side of a box and the floor beside a table, never the far side or what lies under the board; a leaf from both sides, a thing smaller than the dots it is looked for with too; and the stretches of the sun's path hand out just that, by day and never by a moon off its way. It counts the sheets every look shares, so no other fixture may look beside it.
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 
+[NonParallelizable]
 public class SunMeetsTests
 {
     static readonly int[] Sides = { 0, 1, 3, 0, 3, 2, 4, 6, 7, 4, 7, 5, 0, 4, 5, 0, 5, 1, 2, 3, 7, 2, 7, 6, 0, 2, 6, 0, 6, 4, 1, 5, 7, 1, 7, 3 };
@@ -119,5 +120,29 @@ public class SunMeetsTests
         }
         Assert.LessOrEqual(whole, 1, "all is thrown only until the first hour of it is found");
         Assert.AreEqual(-1, stretches.Ahead(new Vector3(0.9f, -0.2f, 0f)), "nothing is looked for under the horizon");
+    }
+
+    static int SheetsAfter(int looks, int atOnce)
+    {
+        SunMeets.LetGo();
+        System.Threading.Tasks.Parallel.For(0, atOnce, _ =>
+        {
+            for (int k = 1; k <= looks; k++) SunMeets.First(Parts(Box(Vector3.zero, new Vector3(0.1f * k, 0.1f, 0.1f))), new[] { Vector3.up });
+        });
+        return SunMeets.Kept;
+    }
+
+    [Test]
+    public void AWiderLookReplacesTheNarrowerSheetInsteadOfPilingOnIt() => Assert.That(SheetsAfter(60, 1), Is.EqualTo(1));
+
+    [Test]
+    public void ManyLookingAtOnceKeepNoMoreSheetsThanLookers() => Assert.That(SheetsAfter(60, 8), Is.LessThanOrEqualTo(8));
+
+    [Test]
+    public void NoSheetIsKeptOnceTheyAreLetGo()
+    {
+        SheetsAfter(5, 1);
+        SunMeets.LetGo();
+        Assert.That(SunMeets.Kept, Is.Zero);
     }
 }

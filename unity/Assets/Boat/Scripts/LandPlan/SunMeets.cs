@@ -124,11 +124,19 @@ public static class SunMeets
 
     static readonly Stack<Depth> kept = new();
 
+    public static int Kept
+    {
+        get
+        {
+            lock (kept) return kept.Count;
+        }
+    }
+
     static Depth Taken(int dots)
     {
-        lock (kept)
-            if (kept.Count > 0 && kept.Peek().near.Length >= dots) return kept.Pop();
-        return new Depth(dots);
+        Depth one;
+        lock (kept) one = kept.Count > 0 ? kept.Pop() : null;
+        return one != null && one.near.Length >= dots ? one : new Depth(dots);
     }
 
     static void Back(Depth one)
