@@ -789,9 +789,9 @@ async function mind() {
 }
 
 const laidOut = (p) => p.evaluate(() => {
-  const words = window.townTalk?.now?.words, at = words?.boxes?.find((o) => o.l.v === window.walk.voyage.minds.hand.friend), plain = document.getElementById('said'), list = document.getElementById('offers').getBoundingClientRect(), [W, H] = [innerWidth, innerHeight];
+  const words = window.townTalk?.now?.words, at = words?.boxes?.find((o) => o.l.v === window.walk.voyage.minds.hand.friend), plain = document.getElementById('said'), [list, bar] = ['offers', 'bar'].map((id) => document.getElementById(id).getBoundingClientRect()), [W, H] = [innerWidth, innerHeight];
   const box = plain.classList.contains('on') ? plain.getBoundingClientRect() : at && { left: W / 2 + (at.x - at.w) * H, right: W / 2 + (at.x + at.w) * H, top: H / 2 - (at.y + at.h) * H, bottom: H / 2 - (at.y - at.h) * H };
-  return box && { text: plain.classList.contains('on') ? plain.textContent : at.l.words.map((w) => w.text).join(' '), box: [box.left, box.top, box.right, box.bottom].map(Math.round), high: at ? Math.round(at.em * H) : 20, drawn: !at || at.l.words.every((w) => w.uv[3] <= 1.0001 && w.uv[2] <= 1.0001), isIn: box.left >= 0 && box.top >= 0 && box.right <= W && box.bottom <= H, clear: !list.width || box.bottom <= list.top + 1 || box.right <= list.left + 1 };
+  return box && { text: plain.classList.contains('on') ? plain.textContent : at.l.words.map((w) => w.text).join(' '), box: [box.left, box.top, box.right, box.bottom].map(Math.round), high: at ? Math.round(at.em * H) : 20, drawn: !at || at.l.words.every((w) => w.uv[3] <= 1.0001 && w.uv[2] <= 1.0001), isIn: box.left >= 0 && box.top >= 0 && box.right <= W && box.bottom <= H, clear: [list, bar].every((o) => !o.width || box.bottom <= o.top + 1 || box.top >= o.bottom - 1 || box.right <= o.left + 1) };
 });
 
 async function jokes() {
@@ -814,7 +814,8 @@ async function jokes() {
   }, goesOn = [];
   const plays = async (where, i, words) => {
     const from = told.length, a = await asksFor(words), { is, say } = Jokes[from % Jokes.length], whole = is === 'whole' ? a[6] === say : is === 'cut' ? say.startsWith(a[6]) && a[6].length > 40 : a[1] === 'crew' ? Jokes.some((j) => j.say === a[6]) : a[1] === 'scripted';
-    await wait(700);
+    await until(p, (t) => !window.townTalk?.now || window.townTalk.now.words.boxes?.some((o) => o.l.over === null && o.l.words.map((w) => w.text).join(' ').endsWith(t)), a[6], 12000);
+    await wait(1500);
     const at = await laidOut(p), late = a[6].split(' ').length / 3.3;
     holds(`${where}, joke ${i}, ${wordsIn(say)} words, ${is}: ${is === 'refused' ? 'another or his own line stands in' : 'he tells it'}, in the picture and over no button`, whole && at?.text.replace(/^To you: /, '') === a[6] && at.isIn && at.clear && at.drawn, JSON.stringify(at));
     return { a, at, late };
@@ -823,9 +824,8 @@ async function jokes() {
     const { a, late } = await plays('in the village', i, i % 2 ? 'tell me a joke' : 'another one, about a fish');
     if (i === 1) holds('a friend near by hears it whole, and Rar is still there', await until(q, (t) => window.walk.voyage.minds.lines[0]?.text.endsWith(t) && window.walk.voyage.minds.hand.heard, a[6], 4000), await line(q));
     if (i === 7) {
-      await step('0-longest', p);
-      await step('0-longest-friend', q);
-      await wait(Math.max(0, late * 1000 - 700));
+      await wait(Math.max(0, late * 1000 - 1500));
+      await Promise.all([step('0-longest', p), step('0-longest-friend', q)]);
       holds('the longest stands as long as it takes to read', !!(await laidOut(p)), `${late.toFixed(0)} s`);
     }
   }
@@ -847,9 +847,18 @@ async function jokes() {
   await until(p, () => window.walk.voyage.minds.beside.offers, null, 6000);
   told.length = 6;
   const sea = await plays('at sea', 7, 'tell me a joke');
+  await wait(Math.max(0, sea.late * 1000 - 1500));
   await step('1-at-sea', p);
-  await wait(Math.max(0, sea.late * 1000 - 700));
   holds('and it stands there as long as it takes to read', (await laidOut(p))?.text === sea.a[6], `${sea.late.toFixed(0)} s`);
+  await p.evaluate((text) => {
+    const { minds: m } = window.walk.voyage, { words } = window.townTalk.now ?? {};
+    words?.clear();
+    m.lines = [{ one: m.hand, text, till: m.clock + 20, plain: true }];
+  }, sea.a[6]);
+  await wait(700);
+  const plain = await laidOut(p);
+  holds('where no town\u2019s letters are, the plain line holds it too', plain?.text === sea.a[6] && plain.isIn && plain.clear, JSON.stringify(plain));
+  await step('2-plain', p);
   const { typed } = purse.says();
   holds('the owner\u2019s numbers say what was thrown away and cut', typed['cut short'] >= 1 && typed['thrown away, too long'] >= 1 && typed.answered >= 8, JSON.stringify(typed));
   console.log(`     estimated tokens of a typed answer: ${JSON.stringify(told[0].used)} by ${told[0].model}; longest allowed ${Long.letters} letters`);

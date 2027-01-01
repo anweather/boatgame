@@ -165,8 +165,8 @@ export class Lettering {
       this.sheets.push(l.sheet);
       return false;
     });
-    const others = this.more ? [this.more] : [], now = performance.now(), taken = window.walk.voyage?.minds?.beside.taken();
-    let hold = !!taken;
+    const others = this.more ? [this.more] : [], now = performance.now(), kept = window.walk.voyage?.minds?.beside.kept() ?? [];
+    let hold = true;
     this.boxes = [];
     for (const l of this.all) {
       if (!l.v.figure.head) continue;
@@ -174,7 +174,7 @@ export class Lettering {
       const hidden = l.behind ? 0 : 1;
       l.shows += Math.max(-dt / 0.12, Math.min(dt / 0.12, hidden - l.shows));
       this.facesNow = this.faces(l.v, view, eye);
-      if (hold) others.push(Object.assign(faceIn(view, l.v.figure), { x: (taken.left + taken.width / 2 - innerWidth / 2) / innerHeight, y: (innerHeight / 2 - taken.top - taken.height / 2) / innerHeight, w: taken.width / 2 / innerHeight, h: taken.height / 2 / innerHeight, much: 3 }));
+      if (hold) for (const t of kept) others.push(Object.assign(faceIn(view, l.v.figure), { x: (t.left + t.width / 2 - innerWidth / 2) / innerHeight, y: (innerHeight / 2 - t.top - t.height / 2) / innerHeight, w: t.width / 2 / innerHeight, h: t.height / 2 / innerHeight, much: 3 }));
       hold = false;
       const at = placed(l, { view, figure: l.v.figure, faces: this.facesNow, others, high: this.face.high, step: this.size, busy: (b) => this.busy(b, view, eye) }, dt);
       if (!at) continue;

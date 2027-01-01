@@ -82,6 +82,12 @@ export class Beside {
     return this.offers ? (this.box ??= this.list.getBoundingClientRect()) : null;
   }
 
+  kept() {
+    const bar = document.getElementById('bar');
+    if (!(performance.now() - this.barAt < 1000)) Object.assign(this, { barAt: performance.now(), bar: bar?.getBoundingClientRect() });
+    return [this.taken(), this.bar].filter((b) => b?.width);
+  }
+
   waits(on) {
     this.list.classList.toggle('waits', on);
   }
