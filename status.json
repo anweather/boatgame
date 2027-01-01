@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T20:48:21-07:00",
+ "at": "2026-12-31T23:01:53-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -77,12 +77,14 @@
   "all": 294
  },
  "workers": 3,
- "ask": {
-  "title": "New web menu is ready",
-  "line": "Approve it on GitHub",
-  "url": "https://github.com/anweather/boatgame/actions/runs/53060304799"
- },
+ "ask": null,
  "log": [
+  {
+   "title": "New web menu",
+   "line": "Live now",
+   "at": "2026-12-31T21:05:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-one-menu/docs/work/reviews/web-game/one-menu"
+  },
   {
    "title": "Islands made faster",
    "line": "In build seven",
@@ -108,22 +110,10 @@
    "url": "https://github.com/anweather/boatgame/tree/feature/the-dam-in-game/docs/research/looks/the-dam-in-game"
   },
   {
-   "title": "Natural steps, in game",
-   "line": "For build seven",
-   "at": "2026-12-31T16:32:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/steps-in-game/docs/research/looks/steps-in-game"
-  },
-  {
    "title": "Build six, mended",
    "line": "Ready to play",
    "at": "2026-12-31T17:47:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-6-unity/docs/work/reviews/sixth-build"
-  },
-  {
-   "title": "New web menu",
-   "line": "Ready to approve",
-   "at": "2026-12-31T17:20:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-one-menu/docs/work/reviews/web-game/one-menu"
   },
   {
    "title": "Six on one raft",
@@ -136,6 +126,12 @@
    "line": "Approved by you",
    "at": "2026-12-31T17:01:00-07:00",
    "url": "https://github.com/anweather/boatgame/actions/runs/53053625252"
+  },
+  {
+   "title": "Natural steps, in game",
+   "line": "For build seven",
+   "at": "2026-12-31T16:32:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/feature/steps-in-game/docs/research/looks/steps-in-game"
   },
   {
    "title": "Bird stutter fixed",
