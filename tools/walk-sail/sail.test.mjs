@@ -243,6 +243,17 @@ const voyages = async () => {
   return import('./out/voyage.js');
 };
 
+test('the raft waits for a friend ashore whose page stands still for some seconds, and leaves once the friend is aboard or has been silent for long', { skip: unmade }, async () => {
+  const { Voyage } = await voyages(), joe = { said: { me: 5 } }, raft = (now, ashore, aboard = []) => Object.assign(now, { ashore: () => ashore, mates: () => aboard }), v = { clock: 100 }, awaits = () => Voyage.prototype.awaits.call(v);
+  assert.equal((raft(v, []), awaits()), false, 'nobody was there');
+  assert.equal((raft(v, [joe]), awaits()), true);
+  v.clock = 106;
+  assert.equal((raft(v, []), awaits()), true, 'silent for six seconds');
+  assert.equal((raft(v, [], [joe]), awaits()), false, 'aboard');
+  v.clock = 111;
+  assert.equal((raft(v, []), awaits()), false, 'gone');
+});
+
 test('whoever has no place on a raft that sails is at the rope behind her, and not in the water beside her', { skip: unmade }, async () => {
   const { Voyage } = await voyages(), put = (cameFrom) => {
     const does = [];

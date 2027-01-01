@@ -116,6 +116,7 @@ async function beach() {
   holds('the log and the mast he puts in make her raft whole', await until(ann, () => window.walk.voyage.morning.whole));
   await passes(ann, 1.8);
   await shots('6-whole', ann, ben);
+  await until(ann, () => window.walk.voyage.ashore().length === 1);
   await takesHer(ann);
   await until(ben, () => window.walk.voyage.touched);
   await passes(ann, 1);
@@ -153,7 +154,7 @@ async function sea() {
   await up(ann);
   await noSquall(ann);
   await takesHer(ann, 520);
-  await keepsOff(ann, 480, 520);
+  await keepsOff(ann, 505, 520);
   await passes(ann, 2);
   const ben = await b.opens(pathOf(ann), { name: 'ben', phone: true });
   holds('a friend who comes half way reads that she is at sea', await until(ben, () => /is at sea\.$/.test(document.getElementById('first-line').textContent)), (await facts(ben)).line);
@@ -161,7 +162,7 @@ async function sea() {
   const from = Date.now(), came = await goes(ben, 'Ben'), f = await once(() => facts(ben), (s) => s.on === 'raft' && s.mates === 1);
   holds('and wakes on the raft', came && f.on === 'raft' && f.mates === 1, `${((Date.now() - from) / 1000).toFixed(1)} s here`);
   await noSquall(ben);
-  await keepsOff(ben, 480, 520);
+  await keepsOff(ben, 505, 520);
   await looks(ann, 0.2, -0.1);
   await passes(ben, 1.5);
   await shots('2-aboard', ann, ben);
@@ -170,7 +171,7 @@ async function sea() {
     const p = await b.opens(pathOf(ann), { name, size: [400, 260], share: 0.3 });
     await goes(p, name);
     await noSquall(p);
-    await keepsOff(p, 480, 520);
+    await keepsOff(p, 505, 520);
     others.push(p);
   }
   holds('six are aboard', await until(ann, () => window.walk.voyage.mates().length === 5), `she counts ${(await facts(ann)).mates} beside her`);
@@ -590,7 +591,7 @@ const signOf = (p) => p.evaluate(() => {
 
 async function squall() {
   const [ann, ben] = await pair(330);
-  await Promise.all([ann, ben].map((p) => keepsOff(p, 240, 330)));
+  await Promise.all([ann, ben].map((p) => keepsOff(p, 310, 330)));
   holds('something drifts by, and who has no oar hauls it in', await until(ben, () => window.walk.voyage.morning.signIs === 'drift'));
   await looks(ben, 0.2, -0.2);
   await passes(ben, 0.4);
