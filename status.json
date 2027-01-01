@@ -1,5 +1,5 @@
 {
- "at": "2027-01-01T07:49:00-07:00",
+ "at": "2027-01-01T09:56:37-07:00",
  "days": [
   {
    "d": "2026-12-19",
@@ -77,12 +77,14 @@
   "all": 294
  },
  "workers": 3,
- "ask": {
-  "title": "Approve web update",
-  "line": "Six on a raft",
-  "url": "https://github.com/anweather/boatgame/actions/runs/53126580911"
- },
+ "ask": null,
  "log": [
+  {
+   "title": "Web update is out",
+   "line": "Six on a raft",
+   "at": "2027-01-01T09:56:37-07:00",
+   "url": "https://github.com/anweather/boatgame/actions/runs/53126580911"
+  },
   {
    "title": "Ways out of city pits",
    "line": "Into build 7 now",
@@ -148,12 +150,6 @@
    "line": "Next web update",
    "at": "2026-12-31T17:10:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/feature/web-game-six-aboard/docs/work/reviews/web-game/six-aboard"
-  },
-  {
-   "title": "One shared web world",
-   "line": "Approved by you",
-   "at": "2026-12-31T17:01:00-07:00",
-   "url": "https://github.com/anweather/boatgame/actions/runs/53053625252"
   }
  ]
 }
