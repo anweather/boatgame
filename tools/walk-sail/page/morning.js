@@ -9,7 +9,7 @@ import { Turning, turnedBy } from './turning.js';
 import { Watched } from './watched.js';
 import { Who } from './friends.js';
 
-const said_ = location.hash, was = said_.includes('was'), watches = said_.includes('watched'), Wakes = 7, Rests = 1.4, SeenFrom = 14, Settled = 20000, Lamplit = 'salt-quarter', Warns = 27, Struck = 3.4, Past = 7, Shows = 3.2, Answers = 5, Seeks = 14, Treks = 16, StrokeLong = 2.4;
+const said_ = location.hash, was = said_.includes('was'), watches = said_.includes('watched'), Wakes = 7, Rests = 1.4, SeenFrom = 14, Settled = 20000, Lamplit = 'salt-quarter', Warns = 27, Struck = 3.4, Past = 7, Shows = 3.2, Answers = 5, Seeks = 14, Treks = 16, StrokeLong = 2.4, TakesHold = 6;
 const soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v)), Mended = !was, RowSeat = [0, -0.45], Oars = [[-1.05, 0.25, -0.5], [1.05, 0.25, -0.5]], Grip = [0.12, 0.45, -1.5], AtMast = [0, 1.15, 1.4];
 const RowSigns = [{ mark: 'oars', ways: 'side up' }, { mark: 'eye', ways: 'side' }];
 const around = (a) => Math.atan2(Math.sin(a), Math.cos(a));
@@ -625,7 +625,7 @@ export class Morning {
   }
 
   rowsBack() {
-    Object.assign(this, { rows: true, idle: 0 });
+    Object.assign(this, { rows: true, idle: -TakesHold });
   }
 
   get seat() {
