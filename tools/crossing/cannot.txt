@@ -204,6 +204,7 @@ MadeIslands/PoolIslesHanded.cs hands them on to the workers that raise the islan
 City/Game/ReadWhileNear.cs reads a place's file on a worker in the background (LowWork, Task) and looks every frame whether it is done, and a page has one thread and no such file
 City/Look/PavedStreets.cs asks the city's own kit for its paving, and the kits' catalog (KitBuildings) holds statics that wait for each other
 City/Look/EarthworksLaid.cs asks the city's own kit what its walls are made of, and the kits' catalog (KitBuildings) holds statics that wait for each other
+City/Look/CityStands.cs lays what the city itself lays from its own kit, and the kits' catalog (KitBuildings) holds statics that wait for each other
 City/Look/StreetSteps.cs asks the city's own kit what its steps are made of, and the kits' catalog (KitBuildings) holds statics that wait for each other
 City/Look/SquareFlights.cs asks the city's own kit what its steps are made of, and the kits' catalog (KitBuildings) holds statics that wait for each other
 City/Look/BrinePans.cs asks the city's own kit what its brine looks like, and the kits' catalog (KitBuildings) holds statics that wait for each other

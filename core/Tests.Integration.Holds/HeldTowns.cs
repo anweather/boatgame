@@ -18,6 +18,7 @@ public static class HeldTowns
         source.In(world, placed.i, placed.j, found);
         var island = HeldIsland.Raised(found[0], world);
         var a = HeldIsland.Asked(island, $"world {world}, the city {kind}", cell);
+        a.roofsStop = true;
         var shape = ((MadeGround)found[0].made).shape;
         var plan = IslandMaker.Settle(shape, sites.GrantOf(placed), sites.OrderOf(placed)).city;
         float Ground(Vector2 p) => Mathf.Max(found[0].Height(found[0].centre + p), shape.banks.Masonry(p));

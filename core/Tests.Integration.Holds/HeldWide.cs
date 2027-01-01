@@ -93,5 +93,5 @@ public sealed class HeldWide
         return (lo, hi);
     }
 
-    static HeldPlaces.Asked As(HeldPlaces.Asked a, Vector2 lo, Vector2 hi, float cell, List<HeldPlaces.Solid> solids, bool edge) => new() { name = a.name, lo = lo, hi = hi, cell = cell, ground = a.ground, water = a.water, town = a.town, solids = solids, climbs = a.climbs, from = a.from, free = a.free, edgeIsFree = edge };
+    static HeldPlaces.Asked As(HeldPlaces.Asked a, Vector2 lo, Vector2 hi, float cell, List<HeldPlaces.Solid> solids, bool edge) => new() { name = a.name, lo = lo, hi = hi, cell = cell, ground = a.ground, water = a.water, town = a.town, roofsStop = a.roofsStop, solids = solids, climbs = a.climbs, from = a.from, free = a.free, edgeIsFree = edge };
 }

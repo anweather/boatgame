@@ -6,11 +6,11 @@ using UnityEngine;
 
 public sealed partial class BrokenCliffs
 {
-    const float LookRound = 5f, WalksBy = 0.25f, UnderTheLip = 0.55f, StonesFall = 0.9f, LieLevel = 1f, UnderFloor = 0.7f, Beside = 0.75f, WholeRound = 2.2f, GullyFrom = 150f, StairMost = 6f;
+    const float LookRound = 5f, WalksBy = 0.25f, UnderTheLip = 0.55f, StonesFall = 0.9f, LieLevel = 1f, UnderFloor = 0.7f, Beside = 0.75f, WholeRound = 2.2f, GullyFrom = 150f, StairMost = 6f, UnderAStreet = 0.35f;
     const int LooksAgain = 10, LooksInMasses = 30, WholeFrom = 3, Widest = 3, WidestForSmall = 1;
     volatile WedgedStones wedged;
     WedgedStones found;
-    Func<(List<Look> looks, Func<Vector3, bool> surely)> doubted;
+    Func<StandsOnRock, (List<Look> looks, Func<Vector3, bool> surely)> doubted;
 
     sealed class Look
     {
@@ -41,7 +41,9 @@ public sealed partial class BrokenCliffs
 
     internal bool Wedged(float x, float y, float z) => wedged != null && wedged.Holds(x, y, z);
 
-    public void LookAgain()
+    StandsOnRock standing;
+
+    public void LookAgain(Func<StandsOnRock> stands = null)
     {
         if (found != null)
         {
@@ -51,11 +53,13 @@ public sealed partial class BrokenCliffs
             LetNearGo();
         }
         if (doubted == null) return;
-        var (looks, surely) = doubted();
+        standing = stands?.Invoke();
+        var (looks, surely) = doubted(standing);
         if (layers?.masses != null) WedgeInMasses(Joined(looks), surely);
         else WedgeHollows(Joined(looks), surely, new());
         WalkedColumns.LetGo();
         doubted = null;
+        standing = null;
         ForgetLowest();
         LetNearGo();
     }
@@ -239,7 +243,8 @@ public sealed partial class BrokenCliffs
 
     WalkedColumns Walked(Look l, Dictionary<(int x, int z), List<WalkedColumns.Solid>> skins, Func<Vector3, bool> surely, Vector2 begins, float cell, float jumps = WalkedColumns.Jumps)
     {
-        var a = new WalkedColumns.Asked { cell = cell, jumps = jumps, leaves = surely, lo = l.lo - begins, hi = l.hi, ground = (x, z) => InHole(x, z) ? float.NaN : Drawn(x, z) };
+        var a = new WalkedColumns.Asked { cell = cell, jumps = jumps, leaves = surely, lo = l.lo - begins, hi = l.hi, ground = standing?.ground ?? ((x, z) => InHole(x, z) ? float.NaN : Drawn(x, z)) };
+        standing?.Into(a.solids, a.lo, a.hi);
         foreach (var at in ChunksUnder(l, 0f))
             if (skins.TryGetValue(at, out var column)) a.solids.AddRange(column);
         return new WalkedColumns(a);
@@ -270,6 +275,7 @@ public sealed partial class BrokenCliffs
             float to = To(j, i);
             if (whole && !gully) to = Mathf.Max(to, low + WholeRound);
             if (shelved.TryGetValue((i, j), out float shelf)) to = Mathf.Min(to, shelf);
+            if (standing != null && standing.Over(i, j, out float street) && street > low) to = Mathf.Min(to, street - UnderAStreet);
             if (to <= low + 0.1f || gully && to > low + StairMost || !more.Wedge(i, j, low - UnderFloor, to)) continue;
             touched.Add((i >> 5, j >> 5));
             laid = true;

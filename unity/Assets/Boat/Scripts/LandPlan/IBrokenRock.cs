@@ -41,9 +41,12 @@ public sealed class IslandCliffs : IBrokenRock, ILooksAgain, IGivesBack
 
     public RockChunks Chunks { get; }
 
+    public System.Func<StandsOnRock> Stands { private get; set; }
+
     public void LookAgain()
     {
-        cliffs.LookAgain();
+        cliffs.LookAgain(Stands);
+        Stands = null;
         Chunks.Add(cliffs.BlocksSinceStonesFell(Chunks));
         open = new CliffOpen(cliffs);
     }
