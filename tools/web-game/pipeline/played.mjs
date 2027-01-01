@@ -1,12 +1,12 @@
-// The played scenes (tools/web-game/site/try.mjs; `salt`, a slab sawn by two on the quay of the White Salt City, is try-salt.mjs's; `lands`, `rafts`, `talks`, `water` and `beside`, and the menu, try-menu.mjs's, and `six`, try-six.mjs's, play the world everybody lands in, try-common.mjs's, on a server set as the live one is, while the others have it turned off and make parties of their own) in hidden browsers against the images of a commit: each scene has containers of its own, so that one address may ask for as many parties as it likes, all put up before the first browser opens and taken away after the last (a network that comes or goes on the machine cuts a browser's lines, and its last address comes seconds after its containers: so the first browser waits until nothing has changed for three seconds), and two scenes go side by side. `ends` needs a server that lets an empty party go after seconds, so it plays the same made files with the room of this folder. A scene that fails is played once more, and that is said. After `land`, where a player says what they think, the server is asked whether it heard that and from which version. Usage: node tools/web-game/pipeline/played.mjs <folder for the pictures> [--only beach,sea] [--commit <commit>] [--to <registry/owner>]
+// The played scenes (tools/web-game/site/try.mjs; `salt`, a slab sawn by two on the quay of the White Salt City, is try-salt.mjs's; `lands`, `rafts`, `talks`, `water` and `beside`, and the menu, try-menu.mjs's, and `six`, try-six.mjs's, play the world everybody lands in, try-common.mjs's, on a server set as the live one is, while the others have it turned off and make parties of their own) in hidden browsers against the images of a commit: each scene has containers of its own, so that one address may ask for as many parties as it likes, all put up before the first browser opens and taken away after the last (a network that comes or goes on the machine cuts a browser's lines, and its last address comes seconds after its containers: so the first browser waits until nothing has changed for three seconds), and two scenes go side by side. `ends` needs a server that lets an empty party go after seconds, so it plays the same made files with the room of this folder. A scene that fails is played once more; one that needed it is named as shaky, with what went wrong the first time, at the end of the log, on the run's page and in a warning of GitHub's: it is no clean yes. WEB_GAME_SLOW=<times> makes every page's processor that many times slower (README.md says how to play them as on a slow machine). After `land`, where a player says what they think, the server is asked whether it heard that and from which version. Usage: node tools/web-game/pipeline/played.mjs <folder for the pictures> [--only beach,sea] [--commit <commit>] [--to <registry/owner>]
 import { spawn } from 'node:child_process';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { named } from './images.mjs';
 import { commitOf, hasWires, networkIsStill, said, stands, web } from './lib.mjs';
 
-const Scenes = ['mast', 'land', 'ends', 'sea', 'beach', 'squall', 'back', 'hands', 'been', 'phone', 'salt', 'lands', 'rafts', 'talks', 'water', 'beside', 'menu', 'six'], Common = ['menu', 'lands', 'rafts', 'talks', 'water', 'beside', 'six'], Else = { salt: ['try-salt.mjs', 'saw'], ...Object.fromEntries(Common.map((s) => [s, [{ menu: 'try-menu.mjs', six: 'try-six.mjs' }[s] ?? 'try-common.mjs', s]])) }, Own = ['ends'], Longest = 240000;
-const folder = resolve(process.argv[2]), only = said('--only')?.split(',') ?? Scenes, { commit } = commitOf(said('--commit') ?? 'HEAD'), images = named(commit), rows = [], up = new Map();
+const Scenes = ['mast', 'land', 'ends', 'sea', 'beach', 'squall', 'back', 'hands', 'been', 'phone', 'salt', 'lands', 'rafts', 'talks', 'water', 'beside', 'menu', 'six'], Common = ['menu', 'lands', 'rafts', 'talks', 'water', 'beside', 'six'], Else = { salt: ['try-salt.mjs', 'saw'], ...Object.fromEntries(Common.map((s) => [s, [{ menu: 'try-menu.mjs', six: 'try-six.mjs' }[s] ?? 'try-common.mjs', s]])) }, Own = ['ends'], Longest = 480000;
+const folder = resolve(process.argv[2]), only = said('--only')?.split(',') ?? Scenes, { commit } = commitOf(said('--commit') ?? 'HEAD'), images = named(commit), rows = [], up = new Map(), firsts = new Map();
 mkdirSync(folder, { recursive: true });
 hasWires();
 
@@ -31,6 +31,7 @@ async function scene(name) {
   for (let time = 1; time <= 2; time++) {
     const s = up.get(name), { fine: played, text } = await plays(name, s?.port), fine = played && (name !== 'land' || heardIn(s));
     if (!fine) console.log(text);
+    if (!fine && time === 1) firsts.set(name, text.split('\n').filter((l) => /^NO /.test(l)));
     if (!fine && s) console.log(s.compose('logs', '--no-color', '--tail', '20', 'room'));
     writeFileSync(join(folder, `${name}-${time}.log`), text);
     if (fine || time === 2) return rows.push({ name, fine, time, long: Math.round((Date.now() - from) / 1000), asked: text.split('\n').filter((l) => /^(yes|NO )/.test(l)).length });
@@ -45,11 +46,14 @@ try {
     for (let one; (one = todo.shift()); ) {
       await scene(one);
       const { name, fine, time, long, asked } = rows.find((r) => r.name === one);
-      console.log(`${fine ? 'yes' : 'NO '} ${name}: ${asked} things asked, ${long} s${time > 1 ? ', at the second try' : ''}`);
+      console.log(`${fine ? 'yes' : 'NO '} ${name}: ${asked} things asked, ${long} s${time > 1 ? fine ? ', SHAKY: at the second try' : ', twice' : ''}`);
     }
   }));
 } finally {
   for (const s of up.values()) s.away();
 }
-if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `| Scene | | Seconds |\n| --- | --- | --- |\n${rows.map((r) => `| ${r.name} | ${r.fine ? 'yes' : '**no**'}${r.time > 1 ? ', at the second try' : ''} | ${r.long} |`).join('\n')}\n`);
+const shaky = rows.filter((r) => r.fine && r.time > 1).map((r) => r.name);
+for (const name of shaky) console.log(`shaky: ${name}\n${firsts.get(name).join('\n')}`);
+if (shaky.length && process.env.GITHUB_ACTIONS) console.log(`::warning title=Shaky scenes::${shaky.join(', ')} passed only at the second try`);
+if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `| Scene | | Seconds |\n| --- | --- | --- |\n${rows.map((r) => `| ${r.name} | ${r.fine ? 'yes' : '**no**'}${r.time > 1 ? r.fine ? ', **shaky**: at the second try' : ', twice' : ''} | ${r.long} |`).join('\n')}\n`);
 process.exit(rows.length && rows.every((r) => r.fine) ? 0 : 1);
