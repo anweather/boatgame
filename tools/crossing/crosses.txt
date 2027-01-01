@@ -437,6 +437,8 @@ City/Look/CityTaken.cs
 City/Look/CityUnderfoot.cs
 City/Look/CityWaysClear.cs
 City/Look/HewnStairs.cs
+City/Look/HillShore.cs
+City/Look/HillTreads.cs
 City/Look/KitDoorstep.cs
 City/Look/KitOnGround.cs
 City/Look/RainCover.cs
@@ -553,11 +555,11 @@ Faces/WhaleHeard.cs
 Far/FarCoarse.cs
 Far/FarGrown.cs
 Far/FarKeys.cs
+Far/FarRockEvened.cs
 Far/FarRockFiner.cs
 Far/FarSightRules.cs
 Far/FarSights.cs
 Far/FarSkyline.cs
-Far/FarRockEvened.cs
 Far/FarWoods.cs
 Far/FlatWorld.cs
 Far/ForestFar.cs
@@ -952,6 +954,7 @@ IslandMaker/City/Grounds/WorkedGroundLooks.cs
 IslandMaker/City/Grounds/WorkedGroundStones.cs
 IslandMaker/City/Grounds/WorkedGroundTended.cs
 IslandMaker/City/HeapMarket.cs
+IslandMaker/City/HillHouses.cs
 IslandMaker/City/HomeVillage/HomeAfar.cs
 IslandMaker/City/HomeVillage/HomeBroken.cs
 IslandMaker/City/HomeVillage/HomeClear.cs
@@ -1052,6 +1055,7 @@ IslandMaker/City/RookeryFace.cs
 IslandMaker/City/RookeryFacePaint.cs
 IslandMaker/City/RookeryFurniture.cs
 IslandMaker/City/RookeryHallKit.cs
+IslandMaker/City/RookeryHill.cs
 IslandMaker/City/RookeryHutKit.cs
 IslandMaker/City/RookeryLandingKit.cs
 IslandMaker/City/RookeryLandingWorks.cs

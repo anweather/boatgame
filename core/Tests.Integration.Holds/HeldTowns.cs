@@ -99,8 +99,20 @@ public static class HeldTowns
         Quays(a, plan, ground, sea);
     }
 
+    static readonly float[] BeforeADoor = { 0.4f, 0.8f, 1.2f, 1.8f };
+    static readonly System.Collections.Concurrent.ConcurrentDictionary<string, List<(string of, Vector3[] before)>> doors = new();
+
+    public static List<(string of, Vector3[] before)> DoorsOf(HeldPlaces.Asked a) => doors[a.name];
+
     static void Shells(HeldPlaces.Asked a, CityBlocks blocks)
     {
+        doors[a.name] = blocks.kits.Where(k => k.plot != null).SelectMany(k => k.recipe.doors.Select(d =>
+        {
+            var fwd = k.turn * Vector3.forward;
+            var front = new Vector2(-fwd.x, -fwd.z);
+            var at = KitOnGround.Placed(k.recipe, k.corner, front, k.mirrored, d.at.x, d.at.z);
+            return ($"{k.recipe.type} on {k.plot.street?.name}", BeforeADoor.Select(ahead => new Vector3(at.x + front.x * ahead, k.corner.y + d.at.y, at.y + front.y * ahead)).ToArray());
+        })).ToList();
         foreach (var (k, boxes) in blocks.held)
         {
             var laid = blocks.kits[k];

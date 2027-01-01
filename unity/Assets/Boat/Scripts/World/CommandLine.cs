@@ -89,7 +89,7 @@ public static class CommandLine
         new("-city-heap", "city", "off", "C40"),
         new("-city-hour", "measure", "unset: the rounds at CityDoorsTwo.StartsAt, whatever the city's hour"),
         new("-real-heaps", "landplan", "off (on, with -broken-cliffs: the heap under every broken cliff is blocks of many sizes on a slope of grit and soil)", "#1660"),
-        new("-city-rock", "landplan", "off (on, with -broken-cliffs and -cliffs-in-layers: the cliff city's own face broken in thin pale beds)", "#1794"), new("-city-sail", "measure", "off"), new("-city-stands", "measure", "off: no pictures of a city coming to stand at 0, 5, 10, 20 and 45 s"),
+        new("-city-on-its-hill", "islandmaker", "off (on: the cliff city's great stair between walls, its terraces held by walls, yards between its houses, things on its roofs and long walls, and a trodden quay)", "#1785"), new("-city-rock", "landplan", "off (on, with -broken-cliffs and -cliffs-in-layers: the cliff city's own face broken in thin pale beds)", "#1794"), new("-city-sail", "measure", "off"), new("-city-stands", "measure", "off: no pictures of a city coming to stand at 0, 5, 10, 20 and 45 s"),
         new("-city-looks", "measure", "none (a folder: the whole city at eye height at noon, some of it at dusk)"),
         new("-city-stand", "measure", "off"),
         new("-city-stand-hour", "measure", "12 (CityWalk.StandHour)"),

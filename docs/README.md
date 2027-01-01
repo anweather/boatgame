@@ -126,6 +126,7 @@ project's own topic files are in `unity/docs/`, mapped by `unity/CLAUDE.md`; the
 | `research/looks/cliff-city-rock-second/` | The same wall, second round (670): great plain faces over deep hollows, no pillars, streaks of water, trees and bushes, what it costs, and what is still wrong |
 | `research/looks/cliff-city-rock-third/` | The same wall, third round (681): no saw teeth, streaks each their own, the heap in the wall's paint, what it costs, and what is still wrong |
 | `research/looks/the-heap-at-the-foot/` | The heap under every broken cliff as real blocks on grit and soil (692, `-real-heaps`): three places before and now, what six strangers said, nobody held, what it costs, and what is still wrong |
+| `research/looks/cliff-city-on-its-hill/` | The same city tied to its hill (707): its great stair between walls, terraces and yards, roof lines, long walls, a trodden quay, what it costs, and what is still wrong |
 | `research/looks/no-columns-second/` | The same rock made ready (636): quicker to make, nobody held in it, sandstone in thin beds with sea caves, fewer draws, and what is still wrong |
 | `design/studies/1153-before-the-storm/` | The home village's hour before a storm: who does what, the sail that calls a crew home, what is left when all is shut, and the mending after; a film |
 | `design/studies/what-gives-it-away/` | Eight things on the first two islands that gave the game away (#1700): why each looked so, the mend at its root, before and after |

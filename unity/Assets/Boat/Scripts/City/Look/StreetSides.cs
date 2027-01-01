@@ -70,6 +70,7 @@ public sealed class StreetSides
         foreach (var s in plan.streets) made.Along(s);
         foreach (var d in blocks.Doors()) made.AtADoor(d.door, d.front);
         foreach (var p in plan.planted) made.OnALedge(p);
+        foreach (var p in QuayTrodden.Tufts(plan)) made.Growth(p, NearDoor, 1f);
         return made;
     }
 

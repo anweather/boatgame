@@ -156,12 +156,13 @@ public sealed class StreetSteps
             bool onEarth = worn && !CityFloors.Flagged(plan, s);
             if (onEarth) wide = Mathf.Min(wide, Mathf.Max(WideLeast, wide * WideOnEarth));
             climbed += rise;
-            var treads = Treads(run, rise, ref count, onEarth && climbed > LandingEvery);
+            var trod = hewn || s.rank != RoadRank.Major ? null : HillLooks.Of(plan);
+            var treads = Treads(run, rise, ref count, onEarth && climbed > LandingEvery || trod != null && climbed > HillTreads.LandingEvery);
             if (treads[^1] > LeastTread * 3f) climbed = 0f;
             int seed = Mathf.FloorToInt(Seeded.Unit(SeedFrom, Mathf.RoundToInt(a.x * 4f), Mathf.RoundToInt(a.y * 4f)) * 1e6f);
             var side = new Vector2(up.y, -up.x);
             var corner = a - side * (wide * 0.5f);
-            var made = hewn ? Hewn(kit, looks, wide, rise, treads, HewnStairs.Of(s), seed, onEarth, a, b) : Made(kit, looks, wide, rise, treads, wear, seed, onEarth);
+            var made = hewn ? Hewn(kit, looks, wide, rise, treads, HewnStairs.Of(s), seed, onEarth, a, b) : trod != null ? Trodden(kit, looks, trod, wide, rise, treads, seed, a) : Made(kit, looks, wide, rise, treads, wear, seed, onEarth);
             blocks.kits.Add(new CityBlocks.Laid(made, new Vector3(corner.x, line[k - 1].y + (worn && !CityFloors.Flagged(plan, s) ? -StreetBeds.DrawnUnder - Over : CityPaving.Above - Over * 0.75f), corner.y), CityBlocks.Facing(-up), false));
             blocks.held[blocks.kits.Count - 1] = Underfoot(wide, rise, treads);
             steps += count;
@@ -286,6 +287,16 @@ public sealed class StreetSteps
         var r = Begun(kit, looks.hewn, wide, run, rise, seed);
         HewnStairs.Treads(r, looks, wide, rise, treads, stair, seed);
         if (sided && looks.roped != null) HewnStairs.Roped(r, looks, wide, run, rise, stair, foot, head);
+        r.Shut("steps up a street: walked on, not entered");
+        return r;
+    }
+
+    static KitRecipe Trodden(string kit, EarthworkLooks looks, HillLooks hill, float wide, float rise, float[] treads, int seed, Vector2 foot)
+    {
+        float run = 0f;
+        foreach (float t in treads) run += t;
+        var r = Begun(kit, hill.worn, wide, run, rise, seed);
+        HillTreads.Lay(r, hill, wide, rise, treads, seed, foot);
         r.Shut("steps up a street: walked on, not entered");
         return r;
     }
