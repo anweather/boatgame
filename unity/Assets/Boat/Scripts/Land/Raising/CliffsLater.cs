@@ -3,7 +3,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 
-// An island's broken cliffs at 2 m, drawn within some hundred metres and what is solid everywhere (#1708): not made with the island, which stands and is seen from afar in its 4 m rock first, but on the workers once it is raised (Begin), and taken up a chunk at a time in the order they are listed (Take). Blocks of rock there are only since the second look laid stone higher than any had been (brief 716) are made last; till that look is over something is always Left, for nobody may ask which blocks there are while it adds to them. Stopped, what is not begun is never made. Afterwards is done last (the rock kept in its file, RockKept).
+// An island's broken cliffs at 2 m, drawn within some hundred metres and what is solid everywhere (#1708): not made with the island, which stands and is seen from afar in its 4 m rock first, but on the workers once it is raised (Begin), and taken up a chunk at a time in the order they are listed (Take). Blocks of rock there are only since the second look laid stone higher than any had been (brief 716) are made last; till that look is over it is not Done, however much was taken, for nobody may ask which blocks there are while it adds to them. Stopped, what is not begun is never made. Afterwards is done last (the rock kept in its file, RockKept).
 public sealed class CliffsLater
 {
     readonly IslandPlan plan;
@@ -22,7 +22,9 @@ public sealed class CliffsLater
         made = new BrokenCliffsStep.Handed[keys.Count];
     }
 
-    public int Left => since is { } more ? keys.Count + more.Length - taken : keys.Count - taken + 1;
+    public int Left => keys.Count + (since?.Length ?? 0) - taken;
+
+    public bool Done => since != null && Left == 0;
 
     public Task Begin()
     {

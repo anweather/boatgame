@@ -1,4 +1,4 @@
-// What an island's near rock is made of once it has looked again (CliffsLater, brief 716): a block of rock there is only since stone fell higher than any had been is made and handed over with the others, and till the second look is over there is always something left, so that nobody asks for the blocks while it still adds to them.
+// What an island's near rock is made of once it has looked again (CliffsLater, brief 716): a block of rock there is only since stone fell higher than any had been is made and handed over with the others, and till the second look is over it is not done, so that nobody asks for the blocks while it still adds to them.
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
@@ -67,7 +67,7 @@ public class CliffsLaterTests
         rock.may.Set();
         later.Begin().Wait();
         var had = new List<CliffKey>();
-        while (later.Left > 0)
+        while (!later.Done)
         {
             Assert.That(later.Take(out var one));
             had.Add(one.key);
@@ -77,13 +77,15 @@ public class CliffsLaterTests
     }
 
     [Test]
-    public void TillItHasLookedSomethingIsLeft()
+    public void TillItHasLookedItIsNotDone()
     {
         var (rock, later) = Begun();
         var making = later.Begin();
-        Assert.That(later.Left, Is.GreaterThan(1));
+        Assert.That(later.Done, Is.False);
+        Assert.That(later.Left, Is.EqualTo(1), "what it knows of");
         rock.may.Set();
         making.Wait();
+        Assert.That((later.Done, later.Left), Is.EqualTo((false, 2)));
         Assert.That(later.Whole().Select(h => h.key), Is.EqualTo(new[] { low, high }));
     }
 }
