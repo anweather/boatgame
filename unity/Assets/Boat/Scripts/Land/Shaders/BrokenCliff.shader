@@ -187,13 +187,13 @@ Shader "Boat/Broken Cliff"
             return HeapGritOf(s, cool, warm, at, n, fresh, lies, footprint);
         }
 
-        BrokenRock BlockHere(float3 at, float3 kind, float edge, inout float3 n, float lies, float footprint)
+        BrokenRock BlockHere(float3 at, float3 fromEye, float3 kind, float edge, inout float3 n, float lies, float footprint)
         {
             half3 cool, warm;
             BrokenStone s = StoneHere();
             HeapKinds(s, cool, warm);
-            float3 flat_ = normalize(cross(ddy(at), ddx(at)));
-            return HeapBlockOf(s, cool, warm, BlockOf(kind, edge), at, dot(flat_, n) < 0.0 ? -flat_ : flat_, n, lies, footprint);
+            float3 flat_ = normalize(cross(ddy(fromEye), ddx(fromEye)));
+            return HeapBlockOf(s, cool, warm, BlockOf(kind, edge), at, dot(flat_, fromEye) > 0.0 ? -flat_ : flat_, n, lies, footprint);
         }
         #endif
         ENDHLSL
@@ -358,7 +358,7 @@ Shader "Boat/Broken Cliff"
                 else rock = GorgeRockOf(GorgeStone(), input.local, at, n, input.damp.r, input.damp.g, input.shares, lies, footprint);
                 #elif defined(_HEAP_GRIT)
                 BrokenRock rock;
-                [branch] if (BlockIs(bed)) rock = BlockHere(at, input.kind, input.inward, n, lies, footprint);
+                [branch] if (BlockIs(bed)) rock = BlockHere(at, p - _WorldSpaceCameraPos, input.kind, input.inward, n, lies, footprint);
                 else [branch] if (bed > 0.88 && bed < 0.95) rock = GritHere(at, n, look.x, lies, footprint);
                 #if defined(_ROCK_MASSES)
                 else rock = MassedRockOf(StoneHere(), PageHere(), at, n, look, lies, footprint);

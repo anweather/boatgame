@@ -229,7 +229,7 @@ public sealed partial class CliffPiece
     }
 
     public static readonly float[] StonesFrom = { 1.6f, 0.9f, 0f, 0.22f };
-    public static readonly float[] HeapStonesFrom = { 2f, 1.5f, 0.67f, 0.17f };
+    public static readonly float[] HeapStonesFrom = { 2f, 1.5f, 0.67f, 0.17f }, BrokenHeapStonesFrom = { 2f, 1.35f, 0.56f, 0.19f };
 
     static readonly float[] FeetFrom = { 2.45f, 1.3f, 0.6f, 0.22f };
 
@@ -239,7 +239,7 @@ public sealed partial class CliffPiece
     {
         var laid = StonesOf(of, key, StonesShown(of, key.level));
         if (key.level == CliffKey.Finest) laid.AddRange(GravelOf(of, key, at, tris));
-        float least = of.stoned ? HeapStonesFrom[key.level] : of.shut && !of.feet && key.level == CliffKey.Coarsest ? WornStonesAfar : StonesShown(of, key.level);
+        float least = of.stoned ? (of.Faced ? HeapStonesFrom : BrokenHeapStonesFrom)[key.level] : of.shut && !of.feet && key.level == CliffKey.Coarsest ? WornStonesAfar : StonesShown(of, key.level);
         laid.RemoveAll(s => s.size < least);
         return laid;
     }

@@ -43,24 +43,25 @@ BrokenRock HeapBlockOf(BrokenStone stone, half3 cool, half3 warm, BlockTold b, f
     RockGrit g = RockGritAt(q + 11.0 * own, footprint);
     float3x3 back = float3x3(side, b.up, ahead);
 
-    float wide = lerp(0.055, 0.02, b.fresh), torn = (g.middle.x - 0.5) * 0.075 + (g.small.x - 0.5) * 0.03;
+    float wide = lerp(0.055, 0.02, b.fresh), torn = (g.middle.x - 0.5) * 0.11 + (g.small.x - 0.5) * 0.03;
     float worn = 1.0 - smoothstep(0.25 * wide, wide + 0.6 * footprint, b.edge + lerp(1.0, 0.6, b.fresh) * torn), knocked = worn * smoothstep(0.42, 0.62, g.middle.x);
+    float turned = saturate(5.0 * (1.0 - dot(flat_, normalize(n))));
     n = normalize(lerp(flat_, n, max(worn, b.edge > 0.99 ? 0.3 : 0.0)));
 
     float across = sqrt(max(1.0 - dot(flat_, b.up) * dot(flat_, b.up), 0.0)), wander = 0.05 * (g.broad.x - 0.5) + 0.02 * (g.middle.x - 0.5), level = q.y + wander;
     float bed = floor(level / BlockBeds + 9.0 * own), in_ = frac(level / BlockBeds + 9.0 * own), hue = RockHash(float3(bed, 3.0, 17.0 * own + 1.0)), next = RockHash(float3(bed + 1.0, 3.0, 17.0 * own + 1.0));
     float seenBed = RockSeen(BlockBeds, footprint), seenThin = RockSeen(BlockThin, footprint), thin = RockValue(float3(q.x * 0.35, level / BlockThin, q.z * 0.35)).x - 0.5;
-    float layer = lerp(hue, next, smoothstep(0.88, 1.0, in_)) - 0.5, parted = across * step(0.52, next) * (1.0 - smoothstep(0.0, 0.012 + footprint, (1.0 - in_) * BlockBeds)) * seenBed;
+    float layer = lerp(hue, next, smoothstep(0.88, 1.0, in_)) - 0.5, parted = across * step(0.42, next) * (1.0 - smoothstep(0.0, 0.012 + footprint, (1.0 - in_) * BlockBeds)) * seenBed;
 
     half3 body = lerp(cool, warm, saturate(0.35 + 0.8 * (b.tone - 0.5) + 0.5 * layer * seenBed + 0.7 * (g.broad.x - 0.5)));
-    half3 c = body * (0.86 + 0.2 * b.tone) * (0.72 + 0.28 * g.broad.x + 0.28 * g.middle.x);
+    half3 c = body * (0.86 + 0.2 * b.tone) * (0.82 + 0.2 * g.broad.x + 0.16 * g.middle.x);
     c *= 1.0 + across * (0.46 * layer * seenBed + 0.42 * thin * seenThin);
-    half3 bare = lerp(stone.pale, dot(stone.pale, 0.333), 0.4) * (0.72 + 0.22 * b.tone + 0.2 * g.middle.x) * (1.0 + across * (0.34 * layer * seenBed + 0.32 * thin * seenThin));
+    half3 bare = lerp(stone.pale, dot(stone.pale, 0.333), 0.4) * (0.72 + 0.22 * b.tone + 0.12 * g.middle.x + 0.08 * g.broad.x) * (1.0 + across * (0.34 * layer * seenBed + 0.32 * thin * seenThin));
     c = lerp(c, bare, 0.72 * b.fresh);
-    c *= (0.76 + 0.48 * g.small.x) * (0.76 + 0.48 * g.fine.x) * (1.0 + 0.3 * (g.specks - 0.5));
+    c *= (0.72 + 0.56 * g.small.x) * (0.7 + 0.6 * g.fine.x) * (1.0 + 0.3 * (g.specks - 0.5));
     float holed = smoothstep(0.45, 0.7, g.middle.x * 0.6 + g.broad.x * 0.4);
     c *= 1.0 - (0.1 + 0.45 * holed) * (1.0 - 0.6 * b.fresh) * smoothstep(0.28, 0.14, g.fine.x) * g.fineSeen;
-    c = lerp(c, lerp(c, dot(c, 0.333), 0.35) * 1.26, 0.7 * worn * (0.4 + 0.6 * g.small.x) * (1.0 - 0.5 * b.fresh));
+    c = lerp(c, lerp(c, dot(c, 0.333), 0.35) * 1.26, 0.7 * worn * turned * (0.4 + 0.6 * g.small.x) * (1.0 - 0.5 * b.fresh));
 
     float crack = 0.0;
     #ifndef _ROCK_PLAIN
@@ -84,11 +85,11 @@ BrokenRock HeapBlockOf(BrokenStone stone, half3 cool, half3 warm, BlockTold b, f
         c = lerp(c, lerp(stone.turfDeep, stone.turfPale, g.small.x) * (0.6 + 0.6 * g.fine.x), 0.6 * old_ * grown);
     }
     c *= (1.0 - 0.55 * parted) * (1.0 - 0.72 * crack) * lerp(0.45, 1.06, lies);
-    r.wet = RockWetAt(p, g.broad.x - 0.5, stone.lee, 0.0);
-    c = lerp(c, stone.dark * (0.26 + 0.2 * g.middle.x + 0.12 * layer), 0.85 * r.wet);
+    r.wet = HeapWet(p.y, 2.0 * g.broad.x - 1.0, stone.lee);
+    c = lerp(c, stone.dark * (0.3 + 0.3 * g.small.x + 0.12 * layer), 0.85 * r.wet);
     r.colour = max(c, 0.004);
 
-    float3 lean = g.broad.yzw * 0.05 + g.middle.yzw * lerp(0.1, 0.14, b.fresh) + g.small.yzw * 0.19 + g.fine.yzw * 0.2;
+    float3 lean = g.broad.yzw * 0.05 + g.middle.yzw * lerp(0.07, 0.09, b.fresh) + g.small.yzw * 0.19 + g.fine.yzw * 0.2;
     lean += g.middle.yzw * (0.3 * knocked) - float3(0.0, 0.5 * parted, 0.0);
     r.bump = mul(lean, back);
     return r;

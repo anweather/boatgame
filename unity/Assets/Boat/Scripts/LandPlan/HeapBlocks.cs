@@ -6,7 +6,7 @@ public static class HeapBlocks
 {
     public const float Square = 0.98f, GreatFrom = 0.95f, MostGreat = 0.46f, LeastSize = 0.27f, MostSize = 0.92f, RoundUnder = 2.1f;
     const float WallSteep = 1.15f, Flush = 0.6f, WallNear = 1.2f, Apart = 0.29f, SunkLeast = 0.18f, SunkMore = 0.22f, TipsLeast = 0.1f, TipsMore = 0.6f, ShoreWide = 12f, BesideWays = 0.4f, BodyWide = 0.7f, TooHigh = 1.2f, SlopeOver = 0.5f;
-    const float NestsFrom = 0.5f, NestsBy = 2.6f, Nest = 2.7f, Gathers = 0.36f, LeastFall = 0.12f, StopsWithin = 1.7f, LeeOf = 1.2f;
+    const float NestsFrom = 0.85f, NestsFromInFaced = 0.6f, NestsBy = 2.6f, Nest = 2.7f, Gathers = 0.36f, LeastFall = 0.12f, StopsWithin = 1.7f, LeeOf = 1.2f;
     const int Salt = 16920, Strays = 2;
 
     static readonly Vector2[] ways = { new(1f, 0f), new(0.7f, 0.7f), new(0f, 1f), new(-0.7f, 0.7f), new(-1f, 0f), new(-0.7f, -0.7f), new(0f, -1f), new(0.7f, -0.7f) };
@@ -35,7 +35,7 @@ public static class HeapBlocks
     {
         if (of.scars.Heaped(x, z)) return 1f;
         float nest = 0.7f * BrokenCliffs.Noise(x / 11f, z / 11f, 61) + 0.8f * BrokenCliffs.Noise(x / 3.1f, z / 3.1f, 62);
-        return Mathf.Clamp01(NestsFrom + NestsBy * nest + Stopped(of, x, z)) * (of.Grown(x, z) ? 0.8f : 1f);
+        return Mathf.Clamp01((of.Faced ? NestsFromInFaced : NestsFrom) + NestsBy * nest + Stopped(of, x, z)) * (of.Grown(x, z) ? 0.8f : 1f);
     }
 
     static float Stopped(BrokenCliffs of, float x, float z)
