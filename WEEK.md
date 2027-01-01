@@ -303,6 +303,7 @@ The user, after the evening of play: **"start focusing on some more performance 
 - **717 judged yes (1 Jan, 03:40)**: six on a raft, longer jokes, seven faults of slow phones mended; 0f5caf8e7 pushed to release/web-game. After GitHub's checks it waits for the user's approval. Once live: the Mac asks the real Rar for five jokes and looks at /minds; six on a raft. 706 (sailing along) is the next web version.
 - **721 started (1 Jan, 03:52)**: sailing along (706) joined onto 0f5caf8e7, branch stack/web-game-sailing-along. Cloud: 720 and 721, no more. Next brief number 722.
 - **The web game's next version passed GitHub's checks (1 Jan, 03:56)**, no scene shaky, run 53126580911; waits for the user's approval.
+- **720 judged yes (1 Jan, 05:05)**: 16a5b6fc7 goes into the Mac's round 37; the 799 rocks are outcrops in their own stone, the test asks the game's rule now; the page's clouds came out the same to the byte. Cloud: 721 alone.
 - **The user's next build** = `bugfix/broken-clouds` + `bugfix/the-village-by-night` (+ the hole if READY by then). Next brief after that for a cloud worker: three ways of showing speech on one web page, for the user to choose.
 - `look/1745-true-to-size` is in `stack/after-the-evening`, behind `-true-size`, off.
 
