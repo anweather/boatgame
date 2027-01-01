@@ -20,6 +20,8 @@ node tools/web-game/site/try-common.mjs <folder> # the common world: who is told
 node tools/web-game/site/try-menu.mjs <folder>   # the menu on a phone and a computer: Esc, the way back, the sound, the rows, the signs' words and the long press
 node tools/web-game/site/menus.mjs <folder>      # pictures of the first screen and every page of the menu, as a phone, a phone on its side and a laptop see them
 node tools/web-game/site/signsheet.mjs <picture> # every round sign with its word (--bare: without, for a stranger to guess)
+node tools/web-game/site/try-six.mjs <folder>    # seven browsers and one raft: six get on, the seventh does not, the last place, the way back (a minute)
+node tools/web-game/site/six-seen.mjs <folder>   # six on deck in pictures (--phone), or what they cost a frame (--costs)
 node tools/web-game/site/crowded.mjs <folder>    # a phone's page among 1 to 50 on one dock: triangles, draws, milliseconds of script
 node tools/web-game/site/pulls.mjs <folder>       # ten friends in the water, each got out by one press, line 150 ms late (a minute)
 node tools/web-game/site/taps.mjs stands          # ten taps as thumbs really tap, for a friend in the water (rows: the helper rows her)

@@ -386,12 +386,13 @@ async function standsOn(spot, most = 10) {
 }
 
 async function comesBack(way) {
-  const how = await one.keeps.lays(way, one.world, one.members.length > 0), isOut = way.on && window.walk.voyage?.on === 'sea', dry = (how === 'late' || isOut) && one.back.isPlace(way.mine.dry?.[0]) ? way.mine.dry : null;
+  const how = await one.keeps.lays(way, one.world, one.members.length > 0), isOut = way.on && window.walk.voyage?.on === 'sea', isFull = isOut || how === 'full', dry = (how === 'late' || isFull) && one.back.isPlace(way.mine.dry?.[0]) ? way.mine.dry : null;
   if (dry) {
     if (dry[0] !== window.walk.key || isOut) await travels(dry[0], null, dry[1]);
     else beside(dry[1], [[0, 0]]);
-    news(isOut ? Says.raftFullAshore : Says.ashoreAgain);
-  } else if (how === 'late') news(Says.raftAway);
+    news(isFull ? Says.raftFullAshore : Says.ashoreAgain);
+  } else if (how === 'full') news(Says.raftFull);
+  else if (how === 'late') news(Says.raftAway);
   if (how === 'ashore' && way.spot && !(await standsOn(way.spot))) beside(way.spot);
   if (how === 'ashore' && way.spot) window.walk.state.yaw = way.spot[3];
   const other = !one.world?.common && one.members.find((m) => m.at !== whereOf(window.walk.key, window.walk.voyage?.on));

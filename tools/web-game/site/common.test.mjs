@@ -32,11 +32,12 @@ test('the hour goes from morning to dusk and back by the clock, slowly, and is t
 });
 
 test('a raft with room is found: one\u2019s own first, then the one with most of them aboard, never a full one', () => {
-  const full = [aboard(1, 11, true), aboard(1, 12), aboard(1, 13), aboard(1, 14)];
-  assert.equal(roomyIn(full), null);
-  assert.equal(roomyIn([...full, aboard(2, 21, true)]).said.raft, 2);
-  assert.equal(roomyIn([aboard(2, 21, true), aboard(3, 31, true), aboard(3, 32)]).said.raft, 3);
-  assert.equal(roomyIn([aboard(2, 21, true), aboard(3, 31, true), aboard(3, 32)], 2).said.raft, 2);
+  const full = [aboard(1, 11, true), ...[12, 13, 14, 15, 16].map((me) => aboard(1, me))];
+  assert.equal(roomyIn(full, 0, 6), null);
+  assert.equal(roomyIn(full.slice(0, 5), 0, 6).said.raft, 1, 'five aboard leave room for one');
+  assert.equal(roomyIn([...full, aboard(2, 21, true)], 0, 6).said.raft, 2);
+  assert.equal(roomyIn([aboard(2, 21, true), aboard(3, 31, true), aboard(3, 32)], 0, 6).said.raft, 3);
+  assert.equal(roomyIn([aboard(2, 21, true), aboard(3, 31, true), aboard(3, 32)], 2, 6).said.raft, 2);
 });
 
 test('a first morning is shared with whoever lashes beside one, and not taken away by one who has sailed', () => {

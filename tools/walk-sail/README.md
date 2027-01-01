@@ -32,7 +32,7 @@ place's data is at most 960,000 bytes, and its text a multiple of four long, as 
 
 | | |
 |---|---|
-| `Rules/` | C# run by .NET and the page alike: `Afloat` (boat, wind, ground, posts, painter), `Alike` (keeping two pages the same), `HerWord` (what is told of her), `Crew` (who has oar and rope), `Which` (which raft is one's own), `Deck` (feet, hands, water, looking past the sail), `OarInHand`, `LongMast`, `Lull` (the wind that turns), `SailSeen`, `Aboard`; `Trial`, `TwoTrial` |
+| `Rules/` | C# run by .NET and the page alike: `Afloat` (boat, wind, ground, posts, painter), `Alike` (keeping two pages the same), `HerWord` (what is told of her), `Crew` (who has oar and rope), `Which` (which raft is one's own), `Deck` (feet, hands, water, looking past the sail), `Places` (six on her and no more, who has the last place, room past each other), `OarInHand`, `LongMast`, `Lull` (the wind that turns), `SailSeen`, `Aboard`; `Trial`, `TwoTrial` |
 | `Rules/FirstSquall.cs`, `Begins/` | the squall that takes the first mast; the beach's parts in one's hands and the first hand raised, turned into `begins.js` |
 | `Told/`, `kept/` | .NET tells the crossing, the raft's faces and the beach's parts; what it told, kept, kept; the cay without the raft's parts is made with the other places by `walk-page/towns.mjs` |
 | `page/` | `voyage.js` joins it to the walk (`walk-page/page/main.js` asks for it at the cay, or when a raft is heard of at home); `mates.js` the others aboard; `worker.js` sails her; `water.js`, `veil.js`, `raft.js`, `arms.js` (one's own arms, and loose things), `farisle.js` draw; `morning.js` is the first ten minutes, with `ring.js` (the marks), `day.js` (the light), `beachseen.js` (the parts, the ghosts), `watched.js` (the strip) |

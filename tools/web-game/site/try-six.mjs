@@ -1,0 +1,144 @@
+// Six on one raft, played by unseen browsers on the real room server in the world everybody lands in: six step aboard one after another by the same touch a player has, none stands in another, and the seventh stays ashore and reads why; two who board for the last place at the same moment, and one gets it, the same on every screen; out of the water nobody climbs onto a full raft, and the first place that is free is taken; six sail and stay aboard, and one of them goes to the oar past the rest; whoever shut the page and comes back to a full raft is ashore and is told. Usage: node tools/web-game/site/try-six.mjs <folder for pictures>
+import { mkdirSync, mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { quiet, wait } from './asea.mjs';
+import { blind, browsed, goes, shot, until } from './browsers.mjs';
+
+const folder = process.argv[2], Names = ['Mia', 'Joe', 'Ann', 'Bob', 'Cat', 'Dan', 'Eve'], Full = 'The raft is full (6 people).', small = { size: [320, 200], share: 0.3 };
+mkdirSync(folder, { recursive: true });
+const b = await browsed({ server: { late: 40, more: 15, worlds: mkdtempSync(join(tmpdir(), 'try-six-')), common: 16, limits: { fromOne: 16 } } }), wrong = [], holds = (what, fine, more = '') => {
+  console.log(`${fine ? 'yes' : 'NO '} six: ${what}${more ? ` (${more})` : ''}`);
+  if (!fine) wrong.push(what);
+};
+
+const comes = async (name) => {
+  const p = await b.opens('', { name, ...(name === 'Eve' ? { phone: true, scale: 2 } : small) });
+  await goes(p, name);
+  await quiet(p);
+  return p;
+}, stands = (p, i) => p.evaluate((i) => {
+  const { voyage: v, body, state } = window.walk, [x, , z] = v.pose.out([(i % 2 ? 1 : -1) * 1.75, 0, -1 + (i % 4) * 0.6]);
+  body.set(x, undefined, z);
+  Object.assign(state, { yaw: Math.atan2(v.pose.at[0] - x, v.pose.at[2] - z), pitch: -0.1 });
+}, i), touches = (p) => p.evaluate(() => {
+  window.walk.voyage.uses(true);
+}), seen = (p) => p.evaluate(() => {
+  const { voyage: v } = window.walk, all = [...v.mates().map(({ said: s }) => [s.me, s.at[0], s.at[2]]), ...(v.on === 'raft' ? [[v.me, v.local[0], v.local[2]]] : [])].sort((a, c) => a[0] - c[0]);
+  return { me: v.me, on: v.on, raft: v.raft, crew: all.map((a) => a[0]), at: all.map((a) => a.slice(1)), hint: document.getElementById('hint').textContent, said: document.getElementById('hint').classList.contains('on') };
+}), nearest = (at) => Math.min(...at.flatMap((a, i) => at.slice(i + 1).map((c) => Math.hypot(a[0] - c[0], a[1] - c[1])))), sees = (pages, n) => Promise.all(pages.map((p) => until(p, (n) => {
+  const { voyage: v } = window.walk;
+  return v.mates().length + (v.on === 'raft' ? 1 : 0) === n;
+}, n, 8000)));
+
+const pages = [];
+for (const two of [Names.slice(0, 1), Names.slice(1, 3), Names.slice(3, 5), Names.slice(5)]) pages.push(...await Promise.all(two.map(comes)));
+const [mia, , , , , dan, eve] = pages, six = pages.slice(0, 6);
+for (const [i, p] of six.entries()) {
+  await stands(p, i);
+  await wait(300);
+  await touches(p);
+  await until(p, () => window.walk.voyage.on === 'raft', null, 5000);
+  await wait(500);
+}
+await sees(pages, 6);
+await wait(2500);
+let all = await Promise.all(pages.map(seen));
+holds('six are aboard, and all seven screens have the same six', all.every((s) => s.crew.length === 6 && `${s.crew}` === `${all[0].crew}`) && all.slice(0, 6).every((s) => s.on === 'raft'), all.map((s) => s.crew.length).join(' '));
+holds('nobody stands in another, on any screen', all.every((s) => nearest(s.at) > 0.4), all.map((s) => nearest(s.at).toFixed(2)).join(' '));
+await stands(eve, 6);
+await wait(500);
+await touches(eve);
+await wait(1200);
+all = await Promise.all(pages.map(seen));
+holds('the seventh touches her, stays ashore and reads why', !all[6].on && all[6].said && all[6].hint === Full && all.every((s) => s.crew.length === 6), all[6].hint);
+await shot(eve, join(folder, 'the-seventh.png'));
+const steps = await eve.evaluate(() => {
+  const { voyage: v, body, state } = window.walk, way = [Math.sin(state.yaw), Math.cos(state.yaw)];
+  return [v.steps(way[0], way[1], body, body.at[1]), v.stepsOn(), v.on];
+});
+holds('nor does walking onto her help', steps.every((s) => !s), JSON.stringify(steps));
+
+const ashore = (p, i) => p.evaluate((i) => {
+  const { voyage: v, body } = window.walk, [x, , z] = v.pose.out([(i % 2 ? 1 : -1) * 1.75, 0, -1 + (i % 4) * 0.6]);
+  v.leaves(v.pose.out(v.local));
+  body.set(x, undefined, z);
+}, i);
+const won = [];
+for (let time = 0; time < 3; time++) {
+  for (const [p, i] of [[dan, 5], [eve, 6]]) if ((await seen(p)).on) await ashore(p, i);
+  await sees(pages, 5);
+  await Promise.all([stands(dan, 5), stands(eve, 6)]);
+  await wait(400);
+  await Promise.all([touches(dan), touches(eve)]);
+  await wait(1800);
+  all = await Promise.all(pages.map(seen));
+  const on = all.slice(5).filter((s) => s.on === 'raft');
+  won.push(on.length === 1 && all.every((s) => s.crew.length === 6 && `${s.crew}` === `${all[0].crew}`) && all.slice(5).find((s) => s.on !== 'raft')?.hint === Full && !all.slice(5).find((s) => s.on !== 'raft')?.on);
+}
+holds('two board for the last place at the same moment, three times: one gets it, the same on all seven screens, and the other is back ashore and told', won.every(Boolean), `${won} ${all.map((s) => `${s.on}:${s.crew.length}`).join(' ')}`);
+
+const [out, last] = all[5].on === 'raft' ? [eve, dan] : [dan, eve];
+await mia.evaluate(() => {
+  const { voyage: v } = window.walk;
+  v.worker.postMessage({ castOff: true, puts: [v.crossing.told[10] + 90, v.crossing.told[11] + 90, 40] });
+});
+await wait(2500);
+const hers = await mia.evaluate(() => window.walk.voyage.raft), swims = async (p) => {
+  await until(p, (id) => window.walk.voyage.raft === id || window.walk.voyage.fleet.has(id), hers, 8000);
+  await p.evaluate((id) => {
+    const { voyage: v } = window.walk, o = v.fleet.get(id), at = o ? [o.at[0] + 1.6, o.at[2]] : v.frame.world(...v.pose.out([1.5, 0, 0.2]).filter((_, i) => i !== 1));
+    if (o) v.goesWith(id);
+    Object.assign(v, { on: 'sea', sea: at, goes: [0, 0], held: 0, climb: null, fullSaid: -1, towed: v.clock + 2 });
+    clearInterval(window.climbing);
+    window.climbing = setInterval(() => {
+      if (v.on !== 'sea') return void clearInterval(window.climbing);
+      const [a, , c] = v.feet();
+      window.walk.state.yaw = Math.atan2(v.pose.at[0] - a, v.pose.at[2] - c);
+      window.walk.state.keys.add('KeyW');
+    }, 50);
+  }, hers);
+};
+await swims(out);
+await wait(7000);
+const wet = await seen(out);
+holds('out of the water nobody climbs onto a full raft, and is told what to do', wet.on === 'sea' && /^The raft is full \(6 people\)\. Hold the rope/.test(wet.hint), JSON.stringify([wet.on, wet.hint]));
+await last.evaluate(() => {
+  const { voyage: v } = window.walk;
+  v.falls(-1, 0);
+  Object.assign(v, { sea: v.frame.world(...v.pose.out([-30, 0, -40]).filter((_, i) => i !== 1)) });
+});
+holds('when one goes, whoever swims beside her gets on', await until(out, () => window.walk.voyage.on === 'raft', null, 9000));
+await out.evaluate(() => (clearInterval(window.climbing), window.walk.state.keys.clear()));
+
+const crew = [...pages.slice(0, 5), out];
+await sees(crew, 6);
+await mia.evaluate(() => {
+  const { voyage: v } = window.walk;
+  v.uses(true);
+  v.casts();
+});
+await until(crew[1], () => window.walk.voyage.crew.oar, null, 5000);
+await crew[1].evaluate(() => window.walk.voyage.uses(true));
+await wait(9000);
+all = await Promise.all(crew.map(seen));
+const hands = await Promise.all(crew.slice(0, 2).map((p) => p.evaluate(() => [window.walk.voyage.mine, Math.hypot(window.walk.voyage.row[7], window.walk.voyage.row[9])])));
+holds('six sail, one at the oar and one at the rope, and all stay aboard and apart', all.every((s) => s.on === 'raft' && s.crew.length === 6 && nearest(s.at) > 0.4) && hands[0][0].oar && hands[1][0].sheet && hands[0][1] > 0.8, `${JSON.stringify(hands)} ${all.map((s) => `${s.on}:${s.crew.length}:${nearest(s.at).toFixed(2)}`).join(' ')}`);
+
+await wait(4500);
+const gone = crew[4], name = Names[4];
+await gone.goto('about:blank');
+await sees(crew.filter((p) => p !== gone), 5);
+await swims(last);
+holds('whoever swims beside her takes the place of one who has gone', await until(last, () => window.walk.voyage.on === 'raft', null, 9000));
+await last.evaluate(() => (clearInterval(window.climbing), window.walk.state.keys.clear()));
+const again = await b.opens('', { name, ...small, as: gone });
+await goes(again);
+await until(again, () => window.walk.voyage?.pose && document.getElementById('hint').classList.contains('on'), null, 20000);
+await wait(2500);
+const back = await seen(again), now = await seen(mia), news = await again.evaluate(() => document.body.innerText);
+holds('whoever comes back to a full raft is not on her, and she still carries six', !back.on && now.crew.length === 6 && /Your raft is full\. You're back where you last stood/.test(news), `${back.on} ${now.crew.length} ${news.replace(/\s+/g, ' ').slice(0, 300)}`);
+const rude = b.said.filter((s) => !/favicon|WebSocket/.test(s));
+holds('no page complains', !rude.length, rude.slice(0, 3).join(' | '));
+await b.close();
+process.exit(wrong.length ? 1 : 0);

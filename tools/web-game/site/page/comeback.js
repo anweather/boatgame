@@ -57,7 +57,7 @@ export class Comeback {
     const near = back.raft ?? [...world.rafts].sort((a, b) => b.at - a.at)[0], here = v.frame.world(...(back.spot ? [back.spot[0], back.spot[2]] : [body.at[0], body.at[2]]));
     if (friends) await until(() => v.others.size > 0, 1500);
     if (near && this.heardRaft(near.id)) {
-      if (back.on) return (await Promise.race([v.joins(near.id), wait(12000).then(() => null)])) ?? 'late';
+      if (back.on) return Promise.race([v.joins(near.id).then((on) => on ?? 'full'), wait(12000).then(() => 'late')]);
     } else if (near && (back.on || far(atOf(near), here) < Within)) {
       v.comesBack = true;
       v.lays(near);
@@ -73,8 +73,7 @@ export class Comeback {
 
   boards(mine) {
     const { voyage: v } = this, [x, z] = mine.local ?? [0, -0.6];
-    v.boards(v.pose.out([x, 0.02, z]), [x, 0.02, z]);
-    v.climb = null;
+    v.boards(null, [x, 0.02, z]);
     Object.assign(window.walk.state, { yaw: v.pose.yaw, pitch: -0.02 });
     v.yawWas = null;
   }

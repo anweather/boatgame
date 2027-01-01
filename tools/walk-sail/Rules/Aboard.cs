@@ -3,7 +3,7 @@ using UnityEngine;
 // The raft as the page's worker works her: it says who stands where and what the hands push, asks for time to pass, and gets one row of numbers to draw by. A page either sails her, and tells the others in whole numbers, or follows the one that does and is drawn to its words. Nothing here is a rule of the sea's or hers; those are Afloat's.
 public sealed class Aboard
 {
-    public const int Told = 32, MostBehind = 24, Most = 4;
+    public const int Told = 32, MostBehind = 24, Most = Places.Carries;
     public readonly Afloat she;
     public readonly SailSeen sail;
     public readonly Alike alike = new Alike();
