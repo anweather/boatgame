@@ -1,0 +1,4 @@
+@echo off
+cd /d "%~dp0"
+if not exist "save plank walk" mkdir "save plank walk"
+start "" "%~dp0Boat.exe" -new-game -start-hour 12 -plank-walks -plank-walk-start -land-first -life-first -gravel-streams -river-to-follow -torn-falls -great-fall -worn-valley -old-land -no-columns -castle-town -castle-isle -dark-places -city-clothes -leading-marks -between-two -find-the-way -asks-that-send -sea-lion -high-clouds -clouds-at-once -clear-evening -no-stripes -woods-at-dusk -first-evening -save-folder "%~dp0save plank walk" -logFile "%~dp0save plank walk\walk.log"

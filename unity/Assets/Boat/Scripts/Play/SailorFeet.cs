@@ -138,6 +138,7 @@ public partial class Sailor
         var step = OwnWalk.Strides(Numbers, own, new OwnWalk.Seen { heading = heading, pushed = InAir ? Vector3.zero : Staggered(dt) + Blown, runs = Running, laden = CarriesLoose, strokesHard = Running && Carrying == 0, hauls = Hauls * CarriedElse.Now.Share(landSpeed * RunsBy), going = Going, crouches = Rest.Pace(Pose), depth = depth, weary = Weary, wearySlows = WashUp.Slowest }, dt);
         step = CarriedElse.Now.Stepped(step, dt);
         if (SolidFolk.Any && !Swimming) step = SolidFolk.Step(at, step, dt, standHeight, way => !Walled(at + Vector3.up * standHeight, way * SolidFolk.Arm, AfootRound));
+        if (PlankPlaces.On && !Swimming && !InAir) step = OnPlanks(step, heading, dt);
         if (UpALadder(move, step, dt)) return;
         bool inTheWater = Swimming ? town || Under <= 0.05f : !InAir && depth >= OwnWalk.TooDeep;
         if (inTheWater && HaulsOutOfTheWater(heading, water, dt)) OwnWalk.Moves(Numbers, own, step, move, dt);
@@ -278,7 +279,7 @@ public partial class Sailor
     void PlaceAfoot(Vector3 headBack)
     {
         bool dived = Under > 0.05f;
-        float sway = Swimming ? SailorSums.Afloat(dived, stroke) + own.eyesOff : OwnWalk.Eyes(Numbers, own) + own.eyesOff;
+        float sway = Swimming ? SailorSums.Afloat(dived, stroke) + own.eyesOff : OwnWalk.Eyes(Numbers, own) + own.eyesOff + PlanksGive;
         var head = ClearOfHulls(transform.position + Vector3.up * (standHeight - lowered + sway) + headBack + CarriedElse.Now.eyes);
         var facing = LooksOffBoats();
         view.transform.SetPositionAndRotation(head, facing);
@@ -317,7 +318,7 @@ public partial class Sailor
 
     Vector3? GripAfoot(int i, Vector3 head, Quaternion turned) => WingHand(i, head, turned) ?? HeaveHand(i) ?? (Digging ? DigsAt(i, head) : HangingOn != null && held[i]
         ? SailorDeeds.HangHand(HangingOn.transform.TransformPoint(HangAt), turned, i)
-        : Swimming ? HeldElse(i, head, turned) : PurseHeld(i, head, Quaternion.Euler(0f, Body, 0f)) ?? HeldAfoot(i, head, turned) ?? Touching(i, head, Quaternion.Euler(0f, Body, 0f)) ?? FreeHand(i, head, Quaternion.Euler(0f, Body, 0f), Quaternion.Euler(pitch, yaw, 0f)));
+        : Swimming ? HeldElse(i, head, turned) : HandOnChain(i) ?? PurseHeld(i, head, Quaternion.Euler(0f, Body, 0f)) ?? HeldAfoot(i, head, turned) ?? Touching(i, head, Quaternion.Euler(0f, Body, 0f)) ?? FreeHand(i, head, Quaternion.Euler(0f, Body, 0f), Quaternion.Euler(pitch, yaw, 0f)));
 
     sealed class OnItsFeet : WayOfBeing
     {

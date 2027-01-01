@@ -112,6 +112,7 @@ public sealed class HandsAndFeetHeard
         var isles = Islands.Instance;
         var flat = new Vector2(feet.x, feet.z);
         if (Said(feet) is { } said) return said;
+        if (PlankPlaces.On && PlankWalkStep.Here is { } planks && planks.OnBoards(feet)) return FootOn.Deck;
         float ground = TownWalk.GroundOr(feet, isles != null ? isles.HeightAt(flat) : -100f);
         if (feet.y > ground + 0.2f) return ground < sea.Level ? FootOn.Deck : FootOn.Floor;
         if (TownWalk.At(feet) || isles == null || isles.PlanAt(flat) is not { } plan) return FootOn.Earth;

@@ -86,7 +86,7 @@ public sealed partial class CliffHold
 
     public uint[] Rock(int x, int y, int z, BrokenCliffs.Seen seen)
     {
-        return rock.Has(x, y, z, out var known) ? known : rock.Put(x, y, z, (y + 1) * Side * cell < of.WholeBelow(x * Side * cell, z * Side * cell, Side * cell) ? Full : Asked(x, y, z, seen));
+        return rock.Has(x, y, z, out var known) ? known : rock.Put(x, y, z, (y + 1) * Side * cell < of.WholeBelow(x * Side * cell, z * Side * cell, Side * cell) && !of.HewnWithin(new Vector3(x, y, z) * (Side * cell), Side * cell) ? Full : Asked(x, y, z, seen));
     }
 
     internal sealed class Topped

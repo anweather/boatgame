@@ -17,7 +17,7 @@ public static class PlayedStart
 
     public const string With = "HELD_WITH", Without = "HELD_WITHOUT";
     const string StartFolder = "docs/work/reviews/seventh-build/folder", WholeGame = "1 The whole game.cmd";
-    static readonly string[] WhereOneStarts = { "-aboard", "-new-game", "-start-hour", "-day-minutes", "-castle-start", "-castle-town-start", "-valley-start", "-great-fall-start", "-city-above-the-clouds", "-city-in-the-cave", "-city-under-the-sea", "-sail-in", "-sail-in-ship", "-sail-in-bay" };
+    static readonly string[] WhereOneStarts = { "-aboard", "-new-game", "-start-hour", "-day-minutes", "-castle-start", "-castle-town-start", "-valley-start", "-great-fall-start", "-plank-walk-start", "-city-above-the-clouds", "-city-in-the-cave", "-city-under-the-sea", "-sail-in", "-sail-in-ship", "-sail-in-bay" };
 
     static List<List<string>> Switches(string file)
     {

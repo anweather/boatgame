@@ -396,6 +396,7 @@ Land/Raising/LandShownStepMade.cs
 Land/Raising/OldShrineStepMade.cs
 Land/Raising/PalmsStepMade.cs
 Land/Raising/PathStonesStepMade.cs
+Land/Raising/PlankWalkStepMade.cs
 Land/Raising/PlantsStepMade.cs
 Land/Raising/RaisedIslandMade.cs
 Land/Raising/RaisingStepMade.cs
@@ -445,9 +446,13 @@ LandPlan/LedgePlants.cs
 LandPlan/LooseParts.cs
 LandPlan/OldWorld.cs
 LandPlan/PalmGroves.cs
+LandPlan/PlankWalk/PlankBell.cs
+LandPlan/PlankWalk/PlankHewn.cs
+LandPlan/PlankWalk/PlankPlaces.cs
 LandPlan/PlantedCrowns.cs
 LandPlan/PlantedIsland.cs
 LandPlan/RockChunks.cs
+LandPlan/RockCuts.cs
 LandPlan/RockFade.cs
 LandPlan/RockSkin.cs
 LandPlan/ShadeCells.cs

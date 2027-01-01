@@ -2512,6 +2512,11 @@ and the sailing word follows once in brackets.
   alone it gives the near map, the **verge** (the grass brought to the earth's ragged edge), the earth by its ground,
   the stones, and the path's far look as one worn line. The hill path is the first made by it.
 
+**Kit of steps**, and the **pass through the ledges** (brief 699, proposed)
+: Where a worn path climbs, people take what lies there: logs held by pegs, squared timbers, slabs prised from the ledge, footholds hewn in the rock, driftwood held by stones (`StepsLaid`, `StepsShapes`; `StepStuff` names the five). It
+  has two dials, how old and how used. The **pass** (`LedgesPass`) is a cleft between two masses of tilted beds that climbs by such steps, turns once and comes out high over the sea; its **mouth** is the lower end, its **high place** the
+  upper, where a **seat** stands and a carved boat was left (`docs/design/places/ledges-pass/`).
+
 **Dry things** (a raft's)
 : What burns on a raft (#1592, `RaftFire`, `DryCargo`): her sail, her halyard and sheets, a mat, and dry cargo. Her logs and mast are wet: they
   blacken and never burn, and the black on the logs wears off. The **bailer** is the jar she carries to throw water with.
@@ -3683,3 +3688,7 @@ and the sailing word follows once in brackets.
   A **shore stone**, the **straw hat** and the **broken-off mast** (`HomeFinds`) are good for nothing but to be kept.
   Its **wreck** is what the great storm leaves of it (`ShelfStorm`); the **mat** is where home's people keep the two or three things they took out of the wreck until there is a wall again (`ShelfKeeps`). A **far find** is a small thing that
   lies on one far shore and no other (`FarFinds`: the holed flint, the glass tear, the scratched tooth, the long feather, the block, the horse's shoe, the roof tile's end, the tusk).
+
+**Plank walk**, its **footholds**, its **niche** and the **fog bell** (brief 700, proposed)
+: A **plank walk** is a way of boards on beams let into holes in a sheer sea cliff, with a chain at hand's height (`PlankWalk`). It looks as if it would break and never does. Its **footholds** are the few steps hewn where the rock stands out,
+  its **niche** the hollow halfway with a bench for two. The **fog bell** hangs at its end, for ships that cannot see the headland; no boat and no other path reaches it.

@@ -53,7 +53,10 @@ it, so nothing here touches the saved game you already have.
                               lie on the open sea before it while the city is
                               made; then you are in the bay. 20 minutes.
 
-2 to 11 begin afresh each time. 5, 6 and 7 are there only if their city's files
+  12 The plank walk          On the landing at the foot of a stair cut into a
+                              sea cliff, at noon. 15 minutes.
+
+2 to 12 begin afresh each time. 5, 6 and 7 are there only if their city's files
 were laid beside the game.
 
 HOW LONG IT TAKES TO START: the fifth build took about 35 seconds from the click
@@ -87,6 +90,12 @@ WHAT IS NEW SINCE THE SIXTH PLAY BUILD
     nearest great city".
   - The first minutes after a start should run more evenly. What is still being
     brought in takes less of each picture, so it comes a little later.
+  - A plank walk (start 12): a narrow way of old boards along a sheer cliff over
+    the sea, with a chain to hold, and a fog bell at its end that the whole crew
+    hears. Close an empty hand near the chain to hold it. One or two islands in
+    each world have one.
+  - No sheets of old hillside hang before the cliffs beside a brook, and the
+    brooks run down over the bare rock to the sea.
   - Loose rocks close by have chipped, worn edges, in their outline too.
   - The short stop every two seconds near many birds should be gone, at the
     river's mouth and in the castle town most of all.

@@ -4,6 +4,7 @@ const kinds = ['_ROCK_COLUMNS', '_ROCK_LAYERS', '_ROCK_GORGE', '_ROCK_GORGE_LAYE
 const wholeSky = ['SKY_HIGH_CLOUDS', 'SKY_CLEAR_EVENING', 'SKY_NO_STRIPES'], skies = ['SKY_FLUFF', 'SKY_LOW_SUN', 'SKY_SEA', 'SKY_COMBED', 'SKY_GLOW', 'SKY_HEAPS', 'SKY_ALL', 'SKY_MIXED'];
 const boxes = ['SKY_KEPT', 'SKY_KEPT_RAYS', 'SKY_KEPT_STARS', 'SKY_KEPT_RAYS_STARS', 'SKY_STARS_HELD'], starred = ['SEA_ALL_STARS', 'SEA_ALL_STARS_LAMP', 'SEA_ALL_LOW'], seas = ['SEA_BLUE', 'SEA_TORN', 'SEA_GLOW', 'SEA_SILVER', 'SEA_ALL', ...starred];
 
+const withoutHeaps = ['_ROCK_COLUMNS', '_ROCK_FEET', '_ROCK_FEET_LAYERS', '_ROCK_GORGE', '_ROCK_GORGE_LAYERS', '_ROCK_GMASSES', '_ROCK_PEAK', '_ROCK_STEM', '_ROCK_POOLS', '_ROCK_PAVED'];
 export const rules = [
   { name: 'fog of another kind', never: (f) => !f.has('FOG_EXP2'), off: ['FOG_LINEAR', 'FOG_EXP'], on: ['FOG_EXP2'] },
   { name: "the sun's rings with a hard edge", never: (f) => f.has('_MAIN_LIGHT_SHADOWS_CASCADE') && ![...f].some((w) => w.startsWith('_SHADOWS_SOFT')), on: ['_SHADOWS_SOFT'] },
@@ -14,6 +15,7 @@ export const rules = [
   { name: 'a broken cliff many in one draw while it fades', shader: cliff, never: (f) => f.has(many) && f.has(fades), off: [many] },
   { name: 'a broken cliff many in one draw in rock with no loose stones', shader: cliff, where: '_ROCK_COLUMNS', never: (f) => f.has(many) && !f.has('_ROCK_COLUMNS'), off: [many] },
   { name: 'gravel by a stream where nothing lies near the eye', shader: 'Boat/Land', never: (f) => f.has('GRAVEL_STREAMS') && !any(f, ['LAND_UNDERFOOT', 'LAND_LEFT']), off: ['GRAVEL_STREAMS'] },
+  { name: "a heap's grit in rock that has no such heap", shader: cliff, never: (f) => f.has('_HEAP_GRIT') && any(f, withoutHeaps), off: ['_HEAP_GRIT'] },
 ];
 
 const always = (word) => ({ name: `a play build without ${word}`, never: (f) => !f.has(word), on: [word] }), instead = (word, by) => ({ name: `a play build with ${word}`, never: (f) => f.has(word), off: [word], on: [by] });

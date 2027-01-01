@@ -213,7 +213,7 @@ public sealed partial class BrokenCliffs
         public int pick, wide, lift, mirror, scale, large, shift, shear, slant;
     }
 
-    public BrokenCliffs(float[] heights, int n, float step, float half, int seed, WallPiece[] pieces, List<KeptRound> keeps = null, Vector2 weatherFrom = default, LayerPage page = null, bool wet = false, RockWorked from = null, Func<Vector2, bool> leaves = null, bool shut = false, Func<Vector2, bool> closes = null, Vector4[] choked = null, RockAslant aslant = null, bool feet = false, bool fromAfar = false, bool[] covered = null)
+    public BrokenCliffs(float[] heights, int n, float step, float half, int seed, WallPiece[] pieces, List<KeptRound> keeps = null, Vector2 weatherFrom = default, LayerPage page = null, bool wet = false, RockWorked from = null, Func<Vector2, bool> leaves = null, bool shut = false, Func<Vector2, bool> closes = null, Vector4[] choked = null, RockAslant aslant = null, bool feet = false, bool fromAfar = false, bool[] covered = null, IRockHewn hewn = null)
     {
         (this.n, this.step, this.half, this.seed, this.shut, this.feet) = (n, step, half, seed, from?.shut ?? shut, feet && !stoned);
         (back, folds) = (0.3f + 0.5f * step, Mathf.Max(0f, step - 2f) * 0.6f);
@@ -253,6 +253,7 @@ public sealed partial class BrokenCliffs
         if (from != null)
         {
             Take(from, keeps);
+            CutAgain(hewn);
             return;
         }
         FathomAll();
@@ -265,6 +266,7 @@ public sealed partial class BrokenCliffs
         FillPits();
         TellFilled(bare);
         HeapsKept();
+        if (hewn != null) Hew(hewn);
         Hold(CliffKey.CellOf(CliffKey.Feet)).Settle(BrokenSkin.Chunks(this, CliffKey.CellOf(CliffKey.Feet)));
         if (shut) OpenWhereFallen();
         cubes = new RockCubes(this);
@@ -1594,6 +1596,7 @@ public sealed partial class BrokenCliffs
         long cellKey = long.MinValue;
         readonly Cell[] nine = new Cell[9];
         public readonly bool broad;
+        public bool Unhewn { get; set; }
         internal long keptKey = long.MinValue;
         (int, int) scarBin = (int.MinValue, 0);
         FreshScar[] scarsHere;
@@ -1868,7 +1871,7 @@ public sealed partial class BrokenCliffs
         public int cx, cz, bite, block;
         public FreshScar scar;
         public Drum drum;
-        public bool layered;
+        public bool layered, hewn;
         public LayerHere here;
         public LayerJoint joint;
         public RockSplit split;
@@ -1877,7 +1880,7 @@ public sealed partial class BrokenCliffs
     public RockSide At(Vector3 p, Seen seen, out Place place)
     {
         ref var on = ref seen.column;
-        if (on.of != this || on.x != p.x || on.z != p.z) on = new Column { of = this, x = p.x, z = p.z, ground = Ground(p.x, p.z, seen.broad) };
+        if (on.of != this || on.x != p.x || on.z != p.z) on = new Column { of = this, x = p.x, z = p.z, ground = seen.Unhewn ? Drawn(p.x, p.z) : Ground(p.x, p.z, seen.broad) };
         if (p.y >= on.ground + 14f)
         {
             place = default;
@@ -1903,6 +1906,13 @@ public sealed partial class BrokenCliffs
     public float Ground(float x, float z, bool broad = false) => !InHole(x, z) ? Drawn(x, z) - Sunk : broad ? Drawn(x, z) : Notched(x, z, Drawn(x, z));
 
     public RockSide At(int x, int y, int z, float ground, float heaped, in KeptHere spares, Seen seen, out Place place)
+    {
+        if (cuts == null || seen.Unhewn || !cuts.Takes(x / (float)Unit, y / (float)Unit, z / (float)Unit)) return Unhewn(x, y, z, ground, heaped, spares, seen, out place);
+        if (Unhewn(x, y, z, ground, heaped, spares, seen, out place) != RockSide.Air) place.hewn = true;
+        return place.side = RockSide.Air;
+    }
+
+    RockSide Unhewn(int x, int y, int z, float ground, float heaped, in KeptHere spares, Seen seen, out Place place)
     {
         var side = Unscarred(x, y, z, ground, heaped, spares, seen, out place);
         bool pocket = side == RockSide.Air && (place.piece != null || place.layered);

@@ -372,6 +372,12 @@ public sealed partial class BrokenSkin
         At(air, out var outside);
         hit = (rock + air) * 0.5f;
         face = new StoneFace { side = inside.side };
+        if (outside.hewn && !broke)
+        {
+            n = of.cuts.Slope(hit);
+            face = new StoneFace { side = RockSide.Wall, scar = true, young = 2, fresh = n.y > TroddenBare };
+            return;
+        }
         if (inside.piece != null)
         {
             ref readonly var l = ref inside.piece.Leaf(inside.leaf);
@@ -493,6 +499,8 @@ public sealed partial class BrokenSkin
     }
 
     const float RimDeep = 1.8f, GritLies = 0.62f, GritBanks = 0.36f;
+
+    const float TroddenBare = 0.6f;
 
     static bool Parted(in BrokenCliffs.Place a, in BrokenCliffs.Place b)
     {

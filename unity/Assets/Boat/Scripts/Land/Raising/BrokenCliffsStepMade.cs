@@ -149,7 +149,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         bool held = page is { heldEdges: true };
         bool feet = IslandWorld.Current.CliffFeet && !HeapsSwitch.On && !byAGorge && page?.flows == null && page?.masses == null && aslant == null;
         if (!feet && (page != null || aslant != null)) worked ??= WornRockKept.Read(asked.workedFile, heights, asked.kept?.Count ?? 0);
-        var cliffs = new BrokenCliffs(held ? island.heights : heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, page, asked.wet, worked, asked.leaves, IslandWorld.Current.OldLand && asked.closes == null, asked.closes, asked.choked, aslant, feet, covered: held ? StreetsOverRock.Covered(island) : null);
+        var cliffs = new BrokenCliffs(held ? island.heights : heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, page, asked.wet, worked, asked.leaves, IslandWorld.Current.OldLand && asked.closes == null, asked.closes, asked.choked, aslant, feet, covered: held ? StreetsOverRock.Covered(island) : null, hewn: byAGorge ? null : PlankWalkStep.Hewn(island));
         island.plan.rockAfar?.Found?.LetGo();
         if (!cliffs.Any) return null;
         g.look = CliffLook.Of(page, asked.cliff, asked.turf).InTheLee(asked.lee);

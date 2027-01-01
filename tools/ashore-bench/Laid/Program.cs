@@ -291,6 +291,7 @@ public static class Program
         CliffsAnswered.Fill();
         CliffsHanded.SeenBy(BrokenCliffsStep.FromAfar);
         BrokenCliffsStep.On = args.Contains("--cliffs");
+        IslandWorld.Current.PlankWalks = args.Contains("--planks");
         CliffLayersSwitch.On = args.Contains("--layers");
         PlaceScene.Rock = ValleyRockSwitch.In(args);
         IslandWorld.Current.CliffFeet = args.Contains(CliffFeetSwitch.Asked);
