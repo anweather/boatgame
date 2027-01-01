@@ -22,7 +22,7 @@ From the lake itself it is hard to pick out as *the* way; it reads as one more s
 |---|---|---|
 | 1 | the two known places, by the rule | done, each had another cause |
 | 2 | a way out made on purpose in every crater and shaft, seen from within | craters: done, a ledge. Shafts: no new thing is made, they get the fallen stones of the second look, which now finds them |
-| 3 | the 238, and every island with a river or brook again | **39 of 238; 54 river islands again; 99 more found dry; 733 not looked at.** Three hold |
+| 3 | the 238, and every island with a river or brook again | **39 of 238; 54 river islands again; 98 more found dry; 733 not looked at.** Three hold |
 | 4 | a test for the two and for twenty volcanoes; the check's time | test written, **5 of its 20 run as the test, and 1/538116115 would fail it**, the others asked by the sweep (below); some 35 hours of one core for all islands |
 
 ## 1. Why the two held
@@ -53,13 +53,13 @@ From the lake itself it is hard to pick out as *the* way; it reads as one more s
 
   Cities have a rule for this (`SkinOffTheRock`), but it drops ground laid in single squares and a river's comes in long strips. It was too big a change for the time left. The three are in `left.txt`, so they may not get worse.
 - Every answer: [`answers.txt`](answers.txt). **Not all are on the final code:** I changed the crater's rule while the sweep ran. 16 volcanoes were asked on the last form, the others before the ledge was made of slabs. An island with no crater is not touched by that.
-- Left: [`not-asked.txt`](not-asked.txt) (199), [`river-or-dry-not-known.txt`](river-or-dry-not-known.txt) (733); known dry, [`dry.txt`](dry.txt) (99).
+- Left: [`not-asked.txt`](not-asked.txt) (199), [`river-or-dry-not-known.txt`](river-or-dry-not-known.txt) (733); known dry, [`dry.txt`](dry.txt) (98).
 
 ## 4. The test and the time
 
 - `CraterWayTests`: a made-up volcano, 12 s, in every run. `VolcanoesHoldNobodyTests`: twenty volcanoes, slow (category Long): nobody held, a ledge where the crater is closed, no step over half a metre, a quarter of it seen from below. As the test itself I ran five, and they pass: 4/539426786, 2/537591667, 6/536543282, 6/536543219, 6/535887889 on its last or last but one form. Of the twenty, 1/538116115 would fail, and 3/536150048 and 6/536543216 were never asked with the ledge.
 - **For all islands:** `noplaceholds sweep all <answers> --part 1/4 --most 3`. A line an island, it goes on where it was stopped, and ends after a few islands to give its memory back (run it again while it ends with code 3).
-- **An island costs about 110 s of one core, a large volcano up to 750.** That is some 35 hours of one core for 1,134, or two to three hours on the PC's 16 threads: fine for once a week. My sample leans to large volcanoes, so it may be less.
+- **An island costs about 115 s of one core, a large volcano up to 750.** That is some 35 hours of one core for 1,134, or two to three hours on the PC's 16 threads: fine for once a week. My sample leans to large volcanoes, so it may be less.
 
 ## What is not right, worst first
 
