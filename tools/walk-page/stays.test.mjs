@@ -1,4 +1,4 @@
-// What lies near stays: a phone that grows slower draws fewer of the fine shapes, but small things that have no plainer shape of their own (stones in a row, a ring round a post, a pot) are never let go beside whoever stands still, and what is not drawn casts no shadow. Asked of the page's own picking, with a pretended graphics card, for every place that is made.
+// What lies near stays: a phone that grows slower draws fewer of the fine shapes, but small things that all but go from a shape's plain form (stones in a row, a ring round a post, a pot) are never let go beside whoever stands still, and what is not drawn casts no shadow. Asked of the page's own picking, with a pretended graphics card, for every place that is made.
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { Drawn } from './page/draw.js';
 import { Flora } from './page/flora.js';
+import { slighting } from './page/slight.js';
 import { opened, unzipped } from './page/town.js';
 
 const out = join(dirname(fileURLToPath(import.meta.url)), 'out'), listed = existsSync(join(out, 'places.json')) ? JSON.parse(readFileSync(join(out, 'places.json'), 'utf8')).places.filter((p) => existsSync(join(out, p.key, '0.json'))) : [], skip = listed.length ? false : 'the page is not made', Near = 14;
@@ -82,4 +83,22 @@ test('a plant that is not drawn casts no shadow, from wherever one stands until 
     }
   }
   assert.ok(many > 20, `${many} shadows asked`);
+});
+
+test('a row of stones and the ring round a post have a form in between, every stone of it, for a third of the faces or so', { skip }, async () => {
+  const town = await townOf(listed.find((p) => p.key === 'home-village') ?? listed[0]), name = (g) => town.facts.lookNames[g.look], rows = [];
+  for (const shape of new Set(town.facts.parts.map((p) => town.shapes[p[0]]))) {
+    const fine = shape.levels[0].filter((g) => name(g) === 'kit.coral'), faces = (groups) => groups.reduce((n, g) => n + g.tri.length / 3, 0);
+    if (faces(fine) < 1500) continue;
+    const plain = shape.levels[1].filter((g) => name(g) === 'kit.coral');
+    if (faces(plain) > faces(fine) * 0.08) continue;
+    const steps = slighting(shape);
+    let made;
+    do made = steps.next();
+    while (!made.done);
+    const own = made.value.levels[0].filter((g) => name(g) === 'kit.coral'), wide = (groups) => [0, 1, 2].map((c) => groups.flatMap((g) => Array.from(g.tri, (v) => g.at[v * 3 + c])).reduce(([a, b], v) => [Math.min(a, v), Math.max(b, v)], [1e9, -1e9]));
+    wide(own).flat().forEach((v, i) => assert.ok(Math.abs(v - wide(fine).flat()[i]) * shape.step < 1.5));
+    rows.push(faces(own) / faces(fine));
+  }
+  assert.ok(rows.length >= 2 && rows.every((r) => r > 0.15 && r < 0.8), rows.map((r) => r.toFixed(2)).join());
 });

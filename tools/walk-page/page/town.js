@@ -1,6 +1,7 @@
 // A town as it was sent, read back: fetches its files, opens the gzip, and gives its facts and its shapes; then lays the shapes that stand in one square of the town into corners ready to be drawn, with their normals worked out here (soft over a curved skin, hard at an edge) and each corner's place on its painting, sent or laid by the metre. No drawing here: the page and its tests both use it.
 import { Plants } from './flora.js';
 import { GorgeKept } from './gorge.js';
+import { goneFrom, slighting } from './slight.js';
 
 const Curved = 1, Indoors = 2, Painted = 4, Ghost = 8, Rails = 3, Lately = 150000;
 const Band = 50, Large = 17, Small = 2.6, Bulges = 0.75, Bends = 0.985;
@@ -237,18 +238,27 @@ export class Town {
     return atOnce(this.laying(...asked));
   }
 
-  triangles(i, level = 0) {
-    return this.shapes[this.facts.parts[i][0]].levels[level]?.reduce((n, g) => n + g.tri.length / 3, 0) ?? 0;
-  }
-
   slightOf(cell) {
-    return (cell.parts ?? []).filter((i) => !this.stirs.has(i) && this.triangles(i) && !this.triangles(i, 1));
+    return (cell.parts ?? []).filter((i) => {
+      const shape = this.shapes[this.facts.parts[i][0]];
+      return !this.stirs.has(i) && shape.levels[0]?.length > 0 && (shape.gone ??= goneFrom(shape).looks.size > 0);
+    });
   }
 
-  *laying(cell, level, within = false, rounds = false, parts = cell.parts) {
-    if (cell.flora || cell.rock) return null;
+  *layingSlight(cell, parts) {
     const out = new Laid(cell.from);
     for (const i of parts) {
+      const p = this.facts.parts[i], shape = this.shapes[p[0]], slight = (shape.slight ??= yield* slighting(shape));
+      if (!slight.levels[0].length) continue;
+      yield* out.parting(p, (slight.cut ??= yield* cutOf(slight, 0, this.lays)), 0, i >= this.facts.names.length);
+    }
+    return out.done();
+  }
+
+  *laying(cell, level, within = false, rounds = false) {
+    if (cell.flora || cell.rock) return null;
+    const out = new Laid(cell.from);
+    for (const i of cell.parts) {
       const roomed = i < this.facts.names.length, p = this.facts.parts[i];
       if ((within && !roomed) || this.stirs.has(i)) continue;
       const shape = this.shapes[p[0]], cut = yield* this.cutting(shape, level), round = rounds && !roomed ? this.rounded(shape, cut) : cut;

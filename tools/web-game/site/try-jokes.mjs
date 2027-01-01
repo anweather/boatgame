@@ -100,10 +100,10 @@ async function stones() {
   const p = await b.opens('', { name: 'ann', phone: true, scale: 2, share: 0.4 });
   await goes(p);
   await atTheVillage(p);
-  for (const [i, [x, z, tx, tz]] of [[1323.5, 866, 1320.5, 863.3], [1324, 873, 1320.2, 874.2], [1322.5, 872, 1318, 871]].entries()) {
-    await standsBy(p, x, z, tx, tz, -0.35);
+  for (const [i, [x, z, tx, tz]] of [[1317.5, 874.5, 1314.6, 869.5], [1322.5, 872, 1317.5, 870.8], [1323.5, 866, 1320.5, 863.3]].entries()) {
+    await standsBy(p, x, z, tx, tz, -0.2);
     const rows = [];
-    for (const load of [1, 2, 0, 4, 3]) {
+    for (const load of [4, 1, 2, 0, 3]) {
       await p.evaluate((load) => window.walk.drawn.measure.holds({ side: 1.5, load, slower: 0 }), load);
       const at = await p.evaluate(async () => {
         const { drawn: d } = window.walk, turn = () => new Promise((r) => requestAnimationFrame(r)), gone = new Set(), near = new Set(), away = (c, eye) => Math.hypot(...[0, 1, 2].map((k) => Math.max(c.lo[k] - eye[k], 0, eye[k] - c.hi[k])));
@@ -121,7 +121,7 @@ async function stones() {
         return { near: near.size, gone: gone.size, shadow };
       });
       rows.push(at);
-      if (i < 2 && [1, 2].includes(load)) await p.evaluate(() => (window.share_ = 1)), await passes(p, 0.4), await picture(p, `${i + 1}-${load}-of-4`), await p.evaluate(() => (window.share_ = 0.4));
+      if (i < 2 && [4, 1].includes(load)) await p.evaluate(() => (window.share_ = 1)), await passes(p, 0.4), await picture(p, `${i + 1}-${load}-of-4`), await p.evaluate(() => (window.share_ = 0.4));
     }
     holds(`place ${i + 1}: no small thing near by goes, slower or quicker`, rows.every((r, n) => r.near > 0 && (n === 0 || !r.gone)), JSON.stringify(rows));
     holds(`place ${i + 1}: the shadow is that of what is drawn`, rows.every((r) => r.shadow <= 2));
