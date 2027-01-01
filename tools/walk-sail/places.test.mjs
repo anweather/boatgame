@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { hasNet } from '../walk-code/make.mjs';
+import { Says } from '../walk-page/page/says.js';
 import { Crew, here, rules } from './make.mjs';
 
 const out = join(here, 'out/crew.js'), skip = existsSync(out) || hasNet() ? false : 'the page is not made: node tools/walk-sail/make.mjs';
@@ -125,4 +126,10 @@ test('with six she sails nearly as she does with four, and in rough water her de
     assert.ok(b.speed > a.speed * least, `with four ${a.speed.toFixed(2)} m/s, with six ${b.speed.toFixed(2)}`);
     assert.ok(b.wet <= a.wet + 0.01, `the edge is under for ${b.wet} of the time, with four ${a.wet}`);
   }
+});
+
+test('whoever reads that she is full reads the rule\u2019s own number', { skip }, () => {
+  const asked = [...readFileSync(join(here, 'page/voyage.js'), 'utf8').matchAll(/([\w$.]+)\.Carries\b/g)].map((m) => m[1]);
+  assert.ok(asked.length > 2 && asked.every((of) => of === 'Places$'), `${asked}`);
+  for (const k of ['full', 'fullInWater']) assert.match(Says.sails[k](6), /is full \(6 people\)/);
 });

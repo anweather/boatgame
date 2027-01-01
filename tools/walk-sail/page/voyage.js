@@ -461,7 +461,7 @@ export class Voyage {
   crowded(asked = false) {
     if (!asked && this.clock < (this.fullSaid ?? -1)) return;
     this.fullSaid = this.clock + FullSaid;
-    this.page.hint(Says.sails[this.on === 'sea' ? 'fullInWater' : 'full'](this.places_.Carries), 6);
+    this.page.hint(Says.sails[this.on === 'sea' ? 'fullInWater' : 'full'](Places$.Carries), 6);
   }
 
   get aboard() {
