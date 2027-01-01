@@ -22,7 +22,7 @@ From the lake itself it is hard to pick out as *the* way; it reads as one more s
 |---|---|---|
 | 1 | the two known places, by the rule | done, each had another cause |
 | 2 | a way out made on purpose in every crater and shaft, seen from within | craters: done, a ledge. Shafts: no new thing is made, they get the fallen stones of the second look, which now finds them |
-| 3 | the 238, and every island with a river or brook again | **39 of 238; 54 river islands again; 98 more found dry; 733 not looked at.** Three hold |
+| 3 | the 238, and every island with a river or brook again | **39 of 238; 54 river islands again; 98 more found dry; 731 not looked at.** Three hold |
 | 4 | a test for the two and for twenty volcanoes; the check's time | test written, **5 of its 20 run as the test, and 1/538116115 would fail it**, the others asked by the sweep (below); some 35 hours of one core for all islands |
 
 ## 1. Why the two held
@@ -53,7 +53,7 @@ From the lake itself it is hard to pick out as *the* way; it reads as one more s
 
   Cities have a rule for this (`SkinOffTheRock`), but it drops ground laid in single squares and a river's comes in long strips. It was too big a change for the time left. The three are in `left.txt`, so they may not get worse.
 - Every answer: [`answers.txt`](answers.txt). **Not all are on the final code:** I changed the crater's rule while the sweep ran. 16 volcanoes were asked on the last form, the others before the ledge was made of slabs. An island with no crater is not touched by that.
-- Left: [`not-asked.txt`](not-asked.txt) (199), [`river-or-dry-not-known.txt`](river-or-dry-not-known.txt) (733); known dry, [`dry.txt`](dry.txt) (98).
+- Left: [`not-asked.txt`](not-asked.txt) (199), [`river-or-dry-not-known.txt`](river-or-dry-not-known.txt) (731); known dry, [`dry.txt`](dry.txt) (98).
 
 ## 4. The test and the time
 
@@ -65,7 +65,7 @@ From the lake itself it is hard to pick out as *the* way; it reads as one more s
 
 1. **1/538116115: 104 spots over nothing by the new ledge.** I tried two causes, and neither was it: stone at the edge of the rock's opening, and the ceiling of the next block of rock. Neither try is in the code. `noplaceholds wayall 1/538116115 <x:y:z>` shows the ledge.
 1. **4/539295632 is a volcano and still holds**, and so do two more islands by rivers. With three in 69 islands with water, more are likely.
-2. 199 islands were never asked, and for 733 it is not even known whether they have a river.
+2. 199 islands were never asked, and for 731 it is not even known whether they have a river.
 3. The ledge is hard to recognise from the water. It has no sign of its own, such as paler stone or growth.
 4. Some craters get two or three ledges where one would do (2/537591670 has three).
 5. The second look costs about a fifth more on 3/535887856 (60 to 72 s of work). On small volcanoes it is as slow as it was: 6/536150050 still takes minutes, in the background, once.
