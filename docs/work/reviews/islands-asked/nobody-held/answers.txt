@@ -12,7 +12,7 @@
 1/537460770 pines free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, brook, 61 s of work
 1/537460880 moor free 0 0.0 m2, over nothing 0, far shores 0, ways out 1 (1 walked), river, 130 s of work
 1/537591680 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 56 s of work
-1/537591792 jungle free 0 0.0 m2, over nothing 0, far shores 1, ways out 1 (1 walked), river, 782 s of work
+1/537591792 jungle free 0 0.0 m2, over nothing 0, far shores 1, ways out 1 (1 walked), river, 758 s of work
 1/537591808 jungle free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 400 s of work
 1/537591840 palms free 0 0.0 m2, over nothing 0, far shores 2, ways out 0, river, 113 s of work
 1/537591888 organ free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 132 s of work
@@ -32,38 +32,59 @@
 1/538116192 glowmoss free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 101 s of work
 1/538247280 moor free 0 0.0 m2, over nothing 0, far shores 0, ways out 2 (2 walked), river, 163 s of work
 1/538378304 glowmoss free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 97 s of work
+1/539033648 rust free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 159 s of work
+1/539164656 birdmount free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 207 s of work
 1/539295696 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 57 s of work
+1/539426768 rust free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 85 s of work
 2/536281024 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 52 s of work
 2/536412096 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 167 s of work
+2/536543120 cone free 0 0.0 m2, over nothing 0, far shores 0, ways out 1 (1 walked), brook, 197 s of work
 2/536543136 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 28 s of work
 2/536674192 cone free 0 0.0 m2, over nothing 0, far shores 0, ways out 1 (1 walked), dry, 213 s of work
 2/536674336 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 17 s of work
 2/536805296 jungle free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 112 s of work
 2/536805344 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 172 s of work
 2/536805488 moor free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 34 s of work
+2/536936304 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, brook, 17 s of work
 2/536936352 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 33 s of work
 2/536936400 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 101 s of work
 2/536936544 pines free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, brook, 19 s of work
+2/537067396 bamboo free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, brook, 6 s of work
 2/537067408 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 74 s of work
 2/537067412 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 60 s of work
 2/537067413 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 14 s of work
 2/537067440 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 50 s of work
 2/537067472 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 33 s of work
 2/537067584 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 78 s of work
+2/537198480 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 81 s of work
 2/537198496 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 66 s of work
 2/537198528 jungle free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, brook, 8 s of work
 2/537198560 jungle free 0 0.0 m2, over nothing 0, far shores 1, ways out 0, river, 177 s of work
+2/537198704 moor free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 252 s of work
+2/537329536 jungle free 0 0.0 m2, over nothing 0, far shores 1, ways out 0, river, 74 s of work
 2/537329568 jungle free 0 0.0 m2, over nothing 0, far shores 2, ways out 0, river, 113 s of work
 2/537329584 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 99 s of work
 2/537329600 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 67 s of work
 2/537329616 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 19 s of work
 2/537329760 glowmoss free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 168 s of work
+2/537329792 moor free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 123 s of work
+2/537460608 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, brook, 49 s of work
+2/537460624 jungle free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 107 s of work
 2/537460707 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, brook, 43 s of work
 2/537591667 cone free 0 0.0 m2, over nothing 0, far shores 0, ways out 1 (1 walked), dry, 57 s of work
 2/537591670 cone free 0 0.0 m2, over nothing 0, far shores 1, ways out 1 (1 walked), dry, 386 s of work
+2/537591712 jungle free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 313 s of work
 2/537591872 organ free 0 0.0 m2, over nothing 0, far shores 3, ways out 1 (1 walked), dry, 192 s of work
+2/537591904 moor free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 67 s of work
+2/537722784 jungle free 0 0.0 m2, over nothing 0, far shores 1, ways out 0, river, 397 s of work
 2/537722832 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 35 s of work
+2/537853872 thorn free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 26 s of work
+2/537853904 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 64 s of work
+2/537853968 birdmount free 0 0.0 m2, over nothing 0, far shores 2, ways out 0, dry, 131 s of work
+2/537854016 pines free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 141 s of work
+2/537984992 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 103 s of work
 2/538116032 cone free 0 0.0 m2, over nothing 0, far shores 0, ways out 1 (1 walked), dry, 456 s of work
+3/535101328 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 66 s of work
 3/535232464 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 42 s of work
 3/535363712 moor free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, brook, 8 s of work
 3/535494608 cone free 0 0.0 m2, over nothing 0, far shores 0, ways out 1 (1 walked), dry, 243 s of work
@@ -82,7 +103,11 @@
 3/537329648 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 56 s of work
 3/538116144 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, brook, 53 s of work
 3/538247264 moor free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 30 s of work
+3/538509456 moor free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 239 s of work
+3/538771568 moor free 0 0.0 m2, over nothing 0, far shores 1, ways out 0, river, 234 s of work
 4/534314896 cone free 0 0.0 m2, over nothing 0, far shores 0, ways out 1 (1 walked), dry, 381 s of work
+4/535232608 organ free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 241 s of work
+4/535756944 moor free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 48 s of work
 4/536018896 jungle free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, brook, 31 s of work
 4/536412288 moor free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 30 s of work
 4/536543344 moor free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 93 s of work
@@ -98,20 +123,29 @@
 4/537722864 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 91 s of work
 4/537722912 ashgarden free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, brook, 71 s of work
 4/537723008 pines free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 223 s of work
+4/537854032 organ free 0 0.0 m2, over nothing 0, far shores 1, ways out 0, dry, 169 s of work
 4/537984928 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, brook, 5 s of work
 4/537984992 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, brook, 61 s of work
 4/538116176 pines free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 133 s of work
+4/538116208 pines free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 85 s of work
+4/538116224 moor free 0 0.0 m2, over nothing 0, far shores 2, ways out 1 (1 walked), river, 100 s of work
 4/538247184 pines free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 432 s of work
 4/538247200 cone free 0 0.0 m2, over nothing 0, far shores 2, ways out 1 (1 walked), dry, 253 s of work
+4/538640256 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 59 s of work
 4/539295632 cone free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 226 s of work
 4/539426786 cone free 0 0.0 m2, over nothing 0, far shores 0, ways out 1 (1 walked), dry, 137 s of work
+5/535887824 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 109 s of work
+5/535887888 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 35 s of work
+5/536018864 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 88 s of work
 5/536018928 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 190 s of work
 5/536018944 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 50 s of work
+5/536018976 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 112 s of work
 5/536149952 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 46 s of work
 5/536150000 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 45 s of work
 5/536150016 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 67 s of work
 5/536150032 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 20 s of work
 5/536150048 organ free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 159 s of work
+5/536280992 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 49 s of work
 5/536281024 birdmount free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 66 s of work
 5/536281040 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 41 s of work
 5/536281088 bamboo free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 132 s of work
@@ -128,19 +162,27 @@
 5/536936544 moor free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 69 s of work
 5/537067584 pines free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, brook, 11 s of work
 5/537198528 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, brook, 40 s of work
+5/537198704 pines free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 123 s of work
+5/537198720 moor free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 75 s of work
+5/537722816 jungle free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 75 s of work
 6/535887888 cone free 0 0.0 m2, over nothing 0, far shores 0, ways out 1 (1 walked), dry, 232 s of work
 6/535887889 cone free 0 0.0 m2, over nothing 0, far shores 0, ways out 1 (1 walked), dry, 49 s of work
 6/536150049 cone free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 49 s of work
 6/536150050 cone free 0 0.0 m2, over nothing 0, far shores 0, ways out 1 (1 walked), dry, 349 s of work
 6/536412176 cone free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 92 s of work
 6/536412192 cone free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 90 s of work
+6/536543168 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 57 s of work
 6/536543184 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, brook, 49 s of work
 6/536543200 cone free 0 0.0 m2, over nothing 0, far shores 0, ways out 1 (1 walked), dry, 385 s of work
 6/536543248 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 57 s of work
 6/536543280 cone free 0 0.0 m2, over nothing 0, far shores 1, ways out 0, dry, 85 s of work
 6/536543281 cone free 0 0.0 m2, over nothing 0, far shores 1, ways out 1 (1 walked), dry, 320 s of work
+6/536674240 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 123 s of work
 6/536674304 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 30 s of work
+6/536674384 moor free 0 0.0 m2, over nothing 0, far shores 1, ways out 0, river, 43 s of work
 6/536805376 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 60 s of work
 6/536936400 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 79 s of work
 6/536936432 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, brook, 12 s of work
+6/537067600 pines free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 370 s of work
 6/537198560 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 21 s of work
+6/537460704 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 21 s of work
