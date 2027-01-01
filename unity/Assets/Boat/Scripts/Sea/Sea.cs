@@ -398,6 +398,7 @@ public partial class Sea : MonoBehaviour, IWaterSurface, IBreakingWater, ISteady
     {
         using var cost = Cost.Of("Sea.Remember");
         int missed = PlansAway.MissedWaitedFor;
+        if (pastFrom != null) pastFrom.PastsToBeAsked();
         SeaPastsAtOnce.Fill(past, tick * SeaMemory.Tick, memory.pasts);
         rememberedWithout |= PlansAway.MissedWaitedFor != missed;
         waves.Remembered(memory.pasts, into, memory.scratch);

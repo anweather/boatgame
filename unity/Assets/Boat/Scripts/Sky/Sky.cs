@@ -949,10 +949,14 @@ public partial class Sky : MonoBehaviour, IAirMaker
         Framed?.Invoke(now);
     }
 
+    float pastsShift;
+
+    public void PastsToBeAsked() => pastsShift = Shift;
+
     public SeaWeather PastAt(SeaWeather seaNow, double time)
     {
         using var waited = PlansAway.WaitedFor(pastsWait);
-        return WeatherHere.Past(seaNow, time, seed, placeHere, drift, force, held, pastSystems ??= new WeatherCells.Systems(), Pace.Settings, FirstBreezeNow, had.At(time, Shift));
+        return WeatherHere.Past(seaNow, time, seed, placeHere, drift, force, held, pastSystems ??= new WeatherCells.Systems(), Pace.Settings, FirstBreezeNow, had.At(time, pastsShift));
     }
 
     bool pastsWait;
