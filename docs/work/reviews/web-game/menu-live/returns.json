@@ -1,10 +1,29 @@
 {
- "brief": 715,
+ "brief": 717,
  "branch": "stack/web-game-menu-live",
  "ready": true,
  "page": null,
- "look": ["jokes.jpg", "the-seventh.jpg"],
- "wrong": ["no real mind was asked: whether one keeps to 30 words is not known", "706 is not in it: READY while this was being finished, it clashes in 17 files, with the six on a raft and with the jokes", "a long line sometimes stands as a narrow column on an upright phone", "the night test did not hang in twenty runs: two places where it could wait for ever are mended, the cause is not proved", "the scene with six needs a machine that keeps up", "GitHub's own run has not been tried with this branch"],
- "next": ["it goes onto release/web-game", "five jokes asked of the real Rar, then a look at /minds: typed, thrown away, too long", "706 on top of this"],
+ "look": [
+  "jokes.jpg",
+  "the-seventh.jpg"
+ ],
+ "wrong": [
+  "GitHub's own run is not tried",
+  "no person and no real phone has tried the changes in the game",
+  "whoever is silent for about four seconds still counts as gone, as before",
+  "two of the mends are from reading the code alone",
+  "the scenes outside the pipeline still wait for fixed times",
+  "no real mind was asked: whether one keeps to 30 words is not known",
+  "706 is not in it: READY while this was being finished, it clashes in 17 files, with the six on a raft and with the jokes",
+  "a long line sometimes stands as a narrow column on an upright phone",
+  "the scene with six needs a machine that keeps up",
+  "GitHub's own run has not been tried with this branch"
+ ],
+ "next": [
+  "it goes onto release/web-game, and GitHub plays it",
+  "a few minutes with it on the slowest phone at hand",
+  "five jokes asked of the real Rar, then a look at /minds: typed, thrown away, too long",
+  "706 on top of this"
+ ],
  "ask": null
 }

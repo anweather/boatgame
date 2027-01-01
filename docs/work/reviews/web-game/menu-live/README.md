@@ -1,3 +1,74 @@
+# The played scenes hold on a slow machine (brief 717)
+
+**All 18 scenes passed three times in a row on a machine slowed until the version that fell on GitHub fell here too, each at the first try. So did all the tests, three times.** GitHub itself has not run it yet.
+What GitHub said NO to was the scenes' fault each time. On the way I found faults in the game itself that a player with a slow phone would meet; they are mended.
+
+## What is not right, worst first
+
+1. **GitHub's own run is not tried.** It starts when this goes onto `release/web-game`. At full speed on two cores the scenes take 10 minutes here.
+2. **No person and no real phone has tried the changes in the game.** The ones to try: tapping, walking by a tap, the rope behind the raft.
+3. **Whoever is silent for about four seconds still counts as gone**, as before: the oar passes on, and the place on the raft may too. With seven pages on two slowed cores that happened often. I changed only what it did to the others (below).
+4. **Two of the mends are from reading the code alone** (marked below); I never saw those faults happen.
+5. **The scenes that are not in the pipeline are as they were**: the caps, the mountain, the people with minds, one's own worlds, what was told, older versions. They still wait for fixed times.
+6. All rounds of scenes played the same two images of the game as it is now. After them only tests and the tools round them changed.
+
+## 1. What said NO, and whose fault it was
+
+| | Whose | What it was |
+|---|---|---|
+| "a touch waves, and the sign goes" | the scene | The sign goes with the next picture. The scene looked 0.3 s after the click, and there the next picture came later |
+| "used three times it is the picture alone", "a long press says it again", "for a moment only" | the scene | Its finger was lifted only when the page had answered. On a slow page that is over half a second: a long press, which counts as no use |
+| "out of the water nobody climbs onto a full raft" | the scene | As far as the code tells: it put the swimmer in the water before her own page had the raft there, so she came ashore at the beach |
+| "six sail, one at the oar and one at the rope" | the scene | All was right but the speed: nine seconds of a slow machine are fewer of the game's |
+| The two tabs of the walk's tests | the test | See 4 |
+
+**How slow:** slowing the processor alone, even ten times, never brought the first line about. Holding up the drawing for half a second again and again did. That is a tool now: `node tools/web-game/pipeline/slow.mjs -- <command>` (two cores, a busy loop beside them, pages half as quick, the drawing held up). You asked for four to six times slower pages; with the drawing held up as well, twice was enough, and the scenes took two to three times as long as on GitHub.
+
+## 2. What was wrong in the game
+
+| On a slow phone | Before | Now |
+|---|---|---|
+| **A quick tap did nothing** if the picture stood still just then: no wave, no jump, no part shown | 0 of 6 taps, the page standing still for 0.4 s | 6 of 6. A scene asks it |
+| **Walking by a tap stopped half way**, with the long mast too: the walk ended after 45 seconds, however slowly one got on | the mast never arrived | it ends after as many steps |
+| **Stepping on just after a friend gave you a raft of your own** in the same place. The last report saw this once and had no cause | seen here | you are on the friend's |
+| **The raft sailed off without a friend** whose phone stood still for four seconds | seen here | it waits ten seconds more |
+| **Whoever held the rope lost it** when the page stood still, and was left behind | seen here; that it was the rope I read in the code | keeps it |
+| **Whoever found no place on a sailing raft fell in beside her** and was left behind | read in the code | is at the rope behind her |
+| **Somebody new could push off one who was there first**, if that one was silent just then | read in the code | the last to come has the last turn |
+| An error in the page when one left a place before all of it had come | seen here; nothing to notice | none |
+
+## 3. The scenes
+
+- **They wait for what they ask**, up to three minutes, and never for a fixed time. What must not happen is looked at after the thing that would bring it, and some of the game's own seconds later.
+- **Each player has a browser of their own.** In one browser, a page that loads held up the picture of all others.
+- **Nothing is hidden by a second try:** a scene that needed one stands as `shaky` at the end of the log, on the run's page and in a warning, with what went wrong the first time. Each scene also says how slowly its pictures came.
+- How to write one that holds: `tools/web-game/pipeline/README.md`.
+
+## 4. The tests
+
+- **The two tabs' test is out of the pipeline's run.** The scenes ask the same of the real room: two see each other and part (`land`), one waves and the other sees it (`menu`, new), one turns the hour for both (`land`, new). By hand it still runs.
+- **The night test's hang is found.** The server had 4 seconds to hang up on a flood of pings. On a slow machine it needed longer, the test failed and left its server open, so the run never ended and never said so. It has a minute now, and every test of the server closes what it opened.
+- **The salt city "drawn too often"** was one picture over the limit before the page answers to it. The test looks once the page has answered.
+
+## 5. What was run
+
+| | |
+|---|---|
+| The 18 scenes, slowed | three rounds, 54 of 54 at the first try |
+| The 18 scenes at full speed, two cores | all at the first try, 10 minutes |
+| All tests and the lint, slowed | three times, no failure |
+| How many tests | the walk 204 (153 left out, as on GitHub), the crossing 88, the site, the phone and the pipeline 94, the room and the people 184, the crossing over the real room 2 |
+
+The images were built here with the packages already in their base; the two Dockerfiles are unchanged.
+
+## What comes next
+
+1. Your yes, then this goes onto `release/web-game`, and GitHub plays it.
+2. A few minutes with it on the slowest phone at hand.
+
+---
+
+
 # The web game's next live version: one menu, six on a raft, and jokes that get through (brief 715)
 
 **The one menu and the six on a raft are joined onto the live version, and Rar may now tell a whole joke.** All tests, the lint and all 18 played scenes pass against the two real images.
