@@ -12,9 +12,9 @@ const here = dirname(fileURLToPath(import.meta.url)), all = people(), one = Obje
 const minds = Object.keys(answer.deeds), theirs = answer.players;
 const there = (at, thing) => open[at].things[thing] || all[thing];
 
-test('eight people: two main, two who come aboard, four simple', () => {
-  assert.equal(one.length, 8);
-  for (const [tier, n] of [['main', 2], ['crew', 2], ['simple', 4]]) assert.equal(one.filter((p) => p.tier === tier).length, n, tier);
+test('nine people: two main, two who come aboard, five simple', () => {
+  assert.equal(one.length, 9);
+  for (const [tier, n] of [['main', 2], ['crew', 2], ['simple', 5]]) assert.equal(one.filter((p) => p.tier === tier).length, n, tier);
   for (const p of one) assert.ok(open[p.home].lives.includes(p.key), p.key);
   for (const [k, p] of Object.entries(open)) for (const who of p.lives) assert.equal(all[who]?.home, k, who);
 });

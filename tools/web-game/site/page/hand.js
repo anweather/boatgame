@@ -10,7 +10,7 @@ import { Motion, Who } from './friends.js';
 import { around, flatFar, Walker } from './walker.js';
 
 export const Key = 'of the game', KeyKas = 'of the game, kas', isOwn = (k) => String(k).startsWith(Key), Seats = { home: { at: [1320.9, 871.6], yaw: 1.9 }, caps: { at: [300.6, 131.4], yaw: 0.3 }, mountain: { at: [448.4, 296], yaw: 2.4 }, salt: { at: [236.8, 69.4], yaw: 2.2 } }, AtTheMast = { home: { at: [1324.6, 853.9], yaw: 1.1 } }, SeaSteps = ['back', 'beats', 'ducks', 'ahead', 'trims'];
-const Pace = 1.35, Runs = 3.4, Follows = 2.6, Beside = 1.7, Tells = 0.06, HoldsFor = 9, HaulsFor = 40, ComesHome = 240, Boards = 2.5, Shoves = 0.95, Glowing = 0.92, AtBellows = [Bellows[0] - 0.1, Bellows[1] - 1.2], LandsFrom = 21, PassedAt = 60, Low = -0.3, Docks = { home: { foot: [1322.4, 872.6], within: (x) => x > 1323.4, high: 0.7 }, caps: { foot: [299.8, 134.4], within: (_, z) => z < 131, high: 1.2 }, mountain: { foot: [450, 303.4], within: (_, z) => z < 300, high: 1.2 }, salt: { foot: [238, 70], within: (_, z) => z < 66, high: 1.2 } }, Whole = LongMast$.Long + LongMast$.InHand * 2, Level = 0.02, xy = ([x, z]) => ({ x, y: z }), flat = ({ x, y }) => [x, y], ends = (e) => e.flat().map((v) => Math.round((v - 1000) * 100));
+const Pace = 1.35, Runs = 3.4, Follows = 2.6, Turns = 6, Beside = 1.7, Tells = 0.06, HoldsFor = 9, HaulsFor = 40, ComesHome = 240, Boards = 2.5, Shoves = 0.95, Glowing = 0.92, AtBellows = [Bellows[0] - 0.1, Bellows[1] - 1.2], LandsFrom = 21, PassedAt = 60, Low = -0.3, Docks = { home: { foot: [1322.4, 872.6], within: (x) => x > 1323.4, high: 0.7 }, caps: { foot: [299.8, 134.4], within: (_, z) => z < 131, high: 1.2 }, mountain: { foot: [450, 303.4], within: (_, z) => z < 300, high: 1.2 }, salt: { foot: [238, 70], within: (_, z) => z < 66, high: 1.2 } }, Whole = LongMast$.Long + LongMast$.InHand * 2, Level = 0.02, xy = ([x, z]) => ({ x, y: z }), flat = ({ x, y }) => [x, y], ends = (e) => e.flat().map((v) => Math.round((v - 1000) * 100));
 
 export class Hand {
   constructor(voyage, person, said, happens, { is = 0, key = Key, seats = Seats, colours = [4, 6] } = {}) {
@@ -107,8 +107,8 @@ export class Hand {
   }
 
   get talker() {
-    const m = this.voyage.minds, by = m.talkerTo(this.person.id);
-    return by && Math.hypot(by[0] - (this.spot?.[0] ?? 1e9), by.at(-1) - this.spot.at(-1)) < 6 ? by : null;
+    const m = this.voyage.minds, by = m.talkerTo(this.person.id) ?? m.comerTo(this.person.id);
+    return by && Math.hypot(by[0] - (this.spot?.[0] ?? 1e9), by.at(-1) - this.spot.at(-1)) < Turns ? by : null;
   }
 
   keeps(term, by) {
@@ -401,7 +401,11 @@ export class Hand {
     if (!(far > job.least - 0.3)) Object.assign(job, { least: far, gained: job.for });
     this.rows = !v.tied && !close ? [1, Math.round(heading * 10), 100] : false;
     job.rests = (close || v.aground()) && job.for > 3 ? (job.rests ?? 0) + dt : 0;
-    if (job.rests > 1.5) this.sit(), v.moors(), this.happens('there');
+    if (job.rests <= 1.5) return;
+    this.sit();
+    if (far > 4.6 && job.to !== 'cay') v.comesIn(true);
+    else v.moors();
+    this.happens('there');
   }
 
   planks(at) {

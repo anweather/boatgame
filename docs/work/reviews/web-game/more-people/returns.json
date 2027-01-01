@@ -1,0 +1,20 @@
+{
+ "brief": 682,
+ "branch": "feature/web-game-more-people",
+ "ready": true,
+ "page": null,
+ "look": ["hands.jpg", "words.jpg", "strangers.md"],
+ "wrong": [
+  "No person and no real phone has tried it; the nine strangers were programs, and those who carried a word had been told it beforehand",
+  "What was mended after the last round no stranger has tried: the mark for whoever lands far from the pier, the answer to 'are we going the right way', the mast led past the racks",
+  "No stranger has met the pilot: in round one he stood under his pier by a fault of mine, in round two the stranger landed 50 metres away",
+  "Clever questions are answered by their kind and in the person's voice, not by what they are about",
+  "The older troubles stay and were named by nearly all: signs without words, a clumsy view, words over faces, evening that turns to noon"
+ ],
+ "next": [
+  "An evening of the user's own: Loth's cord first, then the caps with her word",
+  "The key for one evening, with Rar and Zer alone on it, beside one without",
+  "The view and the walk on a phone, before any more people"
+ ],
+ "ask": "The glass-blower on the mountain is a man now, because the strong body I gave him read as one. Shall it stay so, or shall I look for a woman's body among the town's?"
+}

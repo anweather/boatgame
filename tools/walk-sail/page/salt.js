@@ -1,4 +1,5 @@
 // What hands find on the quay of the White Salt City (ports.js asks for this once somebody is on the way). The long saw, the thing between two there: one at each grip, a pull each, and a slab of rose salt comes off the block; carried to the palm-wood frame by the causeway and set before its flame it glows there in the colours of both, and stays for whoever comes by the same link; one alone pushes the blade back between two pulls. A tub of brine: a dry palm frond stood in it comes out white with grown salt, and stands at the raft's bow on every sea after. A handful of salt: thrown into the fire it makes the flame leap up yellow. And whoever has waded in the brine is white to the knee, and stays so. What may be done is the rules' (SaltSaw.cs); how one is shown a thing and walks to it is the small furnace's (cone.js).
+import { rimmed } from './screen.js';
 import { Says } from './says.js';
 import { Furnace } from './cone.js';
 import { SaltSaw$ } from './crew.js';
@@ -261,7 +262,7 @@ export class Quay extends Furnace {
     super.signs(afoot);
     const { wants } = this;
     if (!afoot || this.signAt || wants?.mark !== 'saws' || this.end || !this.mates.some((m) => m.end)) return;
-    this.signAt = [this.turnsRight(wants.at) ? innerWidth - 46 : 46, innerHeight * 0.58];
+    this.signAt = rimmed(this.turnsRight(wants.at), innerHeight * 0.58);
     this.showing = true;
     this.ring.on(this.signAt, 'saws');
   }

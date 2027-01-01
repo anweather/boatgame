@@ -11,8 +11,8 @@ public sealed class Aboard
     public readonly float[] said;
     public float steer, haul, sheetWanted = -1f, oarPort, oarStarboard, rowsTo, rowsHard;
     public FirstSquall squall;
-    public int late;
-    public bool follows, ashore = true, ownSheet;
+    public int late, rowsToo = -1;
+    public bool follows, ashore = true, ownSheet, tended;
     double owed;
 
     public Aboard(float[] told)
@@ -91,6 +91,8 @@ public sealed class Aboard
         owed += follows ? alike.Hurry(she.boat.time, now, seconds, ashore) : seconds;
         int n = 0;
         she.ownSheet = follows && ownSheet;
+        she.tended = tended;
+        she.rowedByTwo = rowsToo > 0 && sailors[rowsToo] != null && Mathf.Max(rowsHard, Mathf.Abs(oarPort + oarStarboard) * 0.5f) > 0.1f;
         while (owed >= Afloat.Step && n < MostBehind)
         {
             float still = alike.Fresh(she.boat.time) ? 1f : 0f, push = follows ? she.steerHeard * still : steer, hauls = follows && !ownSheet ? she.haulHeard * still : haul;
@@ -99,8 +101,9 @@ public sealed class Aboard
             {
                 if (s == null) continue;
                 s.Steer = s.HasTiller ? push : 0f;
-                s.OarPort = s == sailors[0] ? oarPort : 0f;
-                s.OarStarboard = s == sailors[0] ? oarStarboard : 0f;
+                bool rows = s == sailors[0] || rowsToo > 0 && s == sailors[rowsToo];
+                s.OarPort = rows ? oarPort : 0f;
+                s.OarStarboard = rows ? oarStarboard : 0f;
             }
             squall?.Step(she, follows);
             if (!follows && sheetWanted >= 0f) she.SheetTo(sheetWanted, Afloat.Step);

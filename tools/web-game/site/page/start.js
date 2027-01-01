@@ -1,10 +1,12 @@
 // The web game's site round the walk (walk-page's main.js finds it as window.walkSite): the first screen with its one button, the common world everybody lands in (common.js), the worlds of one's own (worldlist.js) and the way back into one of them (comeback.js), the way in beside whoever sent the link, sending it on, who is here and how to leave, the phone's own ways (a locked screen, a call, sound, no zoom), the question at the end of the crossing, and what is told of a visit to whoever makes the game (told.js, went.js). The picture of the place comes in behind the first screen and waits for the tap.
 import './files.js';
 import { isDry, Stood } from './stood.js';
-import { besideWhom, cleaned, codeIn, freeWho, KeyOf, lineOf, linkTo, madeCode, membersOf, Places, whereOf, wordFor } from './party.js';
-import { isFoul } from './deeds.js';
+import { Edition, ofAnotherPage, besideWhom, cleaned, codeIn, freeWho, KeyOf, lineOf, linkTo, madeCode, membersOf, Places, whereOf, wordFor } from './party.js';
+import { isFoul } from './foul.js';
 import { asked, leaves as tellsOf, told } from './told.js';
 import { stagesIn, Went } from './went.js';
+import { clears } from './desk.js';
+import { hand } from './screen.js';
 import { fast, lacks, Lacks, measures } from './fast.js';
 import * as worlds from './worldlist.js';
 import { Menu } from './menu.js';
@@ -14,7 +16,7 @@ import { hourAt, lineOf as commonLine, roomyIn, sharesMorning, whoOf } from './c
 const $ = (id) => document.getElementById(id), root = document.documentElement, base = root.dataset.base, touch = matchMedia('(pointer: coarse)').matches, shown = (id, on) => $(id).classList.toggle('on', on), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 globalThis.oarStays = /[?&]oar=stays/.test(location.search);
 const Unpeopled = /[?&]minds=0/.test(location.search);
-const Polls = 10000, Lasts = 40000, Joins = 9000, Looks = 2600, Tries = 25000, HerSide = 25, Back = 2 * 3600e3, Leg = 20, AsksAfter = 45, MastFor = 150, AtLast = 200, MindsFor = 240, Faces = [['Good', 'M10 24Q19 33 28 24'], ['So so', 'M11 26H27'], ['Not good', 'M10 28Q19 19 28 28']];
+const GrabsFirst = false, Polls = 10000, Lasts = 40000, Joins = 9000, Looks = 2600, Tries = 25000, HerSide = 25, Back = 2 * 3600e3, Leg = 20, AsksAfter = 45, TellsPoint = 6000, MastFor = 150, AtLast = 200, MindsFor = 240, Faces = [['Good', 'M10 24Q19 33 28 24'], ['So so', 'M11 26H27'], ['Not good', 'M10 28Q19 19 28 28']];
 const one = { stood: new Stood(), code: codeIn(location.pathname), members: [], room: null, me: '', api: null, going: null, inside: false, opened: null, began: 0, village: 0, asked: false, aim: null, left: new Map(), sent: new Set(), asksOut: '', hears: false, went: null, again: null, picked: null, fresh: false, world: null, back: null, keeps: null, open: null, sure: null, common: null, lands: false, straight: false, ahead: 0, unseen: new Set(), waits: !!root.dataset.room && worlds.listed().length > 0 };
 const { full, gone, refused: nowhere, shut, out } = Says, Ended = { full, gone, refused: nowhere, shut, out };
 const isCommonCode = (code) => !!code && ((one.bound === code && !!window.partyLine?.world?.common) || !!worlds.isKept(code)?.common || !!one.common?.codes?.includes(code)), company = () => one.members.filter((m) => !one.unseen.has(m.peer)), friendOf = () => (one.lands && !one.straight ? null : besideWhom(company()));
@@ -78,7 +80,7 @@ async function connects() {
     const own = worlds.isKept(one.code);
     if (own) window.partyLine?.joinsCrew?.(own.key, Joins).then((w) => (worldCame(w), one.inside || aims()));
     one.room.onPeers(({ peers }) => hears(peers), (e) => refused(e));
-    if (askedName()) await one.room.presence({ name: named() });
+    if (askedName()) await one.room.presence({ name: named(), v: Edition });
     if (one.api) window.walk.together.start();
     return true;
   } catch (e) {
@@ -415,6 +417,7 @@ async function carriesOn(saved) {
   for (let i = 0; i < 40 && !window.walk.voyage?.pose; i++) await wait(50);
   const { voyage, state } = window.walk;
   state.waves = 0;
+  if (saved.day > voyage?.day.gone) voyage.day.begins(saved.day);
   if (saved.key !== 'the-cay' || !saved.on) {
     if (saved.key === 'the-cay' && saved.dawn) voyage?.morning?.hears({ me: 0, dawn: [saved.dawn[0], saved.dawn[1], -1] });
     Object.assign(state, { wakes: null, rises: null });
@@ -509,7 +512,7 @@ function says() {
   const { walk } = window, { key, voyage, body, state } = walk, at = whereOf(key, voyage?.on), spot = voyage?.on ? voyage.feet() : body.at, place = [...spot.map((v) => Math.round(v * 100) / 100), Math.round(state.yaw * 100) / 100], told_ = JSON.stringify([at, place, state.who]);
   if (at !== 'beach') stored(localStorage, 'been', '1');
   if (key === 'home-village' && !voyage?.on) one.village ||= performance.now();
-  if (told_ !== one.said) one.room?.presence({ name: named(), who: state.who, at, spot: place }).catch(() => {});
+  if (told_ !== one.said) one.room?.presence({ name: named(), who: state.who, at, spot: place, v: Edition }).catch(() => {});
   Object.assign(one, { said: told_, saidAt: performance.now(), saidOf: at });
   asks();
   keeps();
@@ -526,7 +529,7 @@ function keeps() {
   const { key, voyage, body, state } = window.walk;
   if (!one.inside || !state.walking || !body) return;
   const row = voyage?.row, is = one.stood.is, on = is?.on === 1, { morning } = voyage ?? {};
-  stored(sessionStorage, 'was', JSON.stringify({ at: Date.now(), code: one.code, key: on ? 'the-cay' : (is?.place ?? key), on, spot: on || !is ? [...body.at, state.yaw] : is.spot, went: one.went?.kept() ?? one.again, whole: morning ? morning.whole : true, dawn: morning?.quiet ? morning.tells() : null, her: row ? [row[0], row[2], (Math.atan2(2 * (row[3] * row[5] + row[4] * row[6]), 1 - 2 * (row[3] ** 2 + row[4] ** 2)) * 180) / Math.PI] : null, leg: voyage?.word?.[Leg] ?? 0 }));
+  stored(sessionStorage, 'was', JSON.stringify({ at: Date.now(), code: one.code, key: on ? 'the-cay' : (is?.place ?? key), on, spot: on || !is ? [...body.at, state.yaw] : is.spot, went: one.went?.kept() ?? one.again, whole: morning ? morning.whole : true, dawn: morning?.quiet ? morning.tells() : null, day: voyage && !state.hourTurn ? Math.round(voyage.day.gone) : null, her: row ? [row[0], row[2], (Math.atan2(2 * (row[3] * row[5] + row[4] * row[6]), 1 - 2 * (row[3] ** 2 + row[4] ** 2)) * 180) / Math.PI] : null, leg: voyage?.word?.[Leg] ?? 0 }));
 }
 
 function opensMore() {
@@ -657,6 +660,15 @@ async function travels(key, friend = null, stood = null) {
 
 const follows = (m) => travels(KeyOf[m.at], m);
 
+function comparesPages() {
+  const { voyage: v } = window.walk, other = ofAnotherPage(company(), { common: !!one.world?.common, sails: (peer) => v?.on === 'raft' && v.others.get(peer)?.said.on === 'raft' && v.others.get(peer).said.raft === v.raft }), key = other ? `${other.renews} ${other.line}` : '';
+  $('page-line').textContent = other?.line ?? '';
+  $('renew').hidden = !other?.renews;
+  if (!other || one.compared === key || document.getElementById('news').classList.contains('on') || window.walk.voyage?.minds?.meets) return;
+  one.compared = key;
+  news(`${other.line}${other.renews ? ` ${Says.renewHow}` : ''}`, 12000);
+}
+
 function news(text, ms = 4000) {
   $('news').textContent = text;
   shown('news', true);
@@ -755,6 +767,27 @@ function lists() {
   $('say').addEventListener('click', () => asks(true));
 }
 
+function lefts(on) {
+  hand.left = $('left-hand').checked = on;
+  document.body.classList.toggle('lefty', on);
+}
+
+function drags(other) {
+  $('drag-other').checked = other;
+  hand.grabs = other !== GrabsFirst;
+}
+
+function teaches() {
+  const { walk } = window, { voyage: v, state, together } = walk, now = performance.now();
+  if (one.pointTaught || !v?.looks || !state.walking) return;
+  if (v.pointed || v.pointsTaught) return void (one.pointTaught = true);
+  const near = [...together.friends.values()].some((f) => f.at && (!f.said?.own || v.minds?.hand?.comes)), quiet = !$('hint').classList.contains('on') && !v.climb && !state.wakes && !state.rises && !v.morning?.warned && (!v.morning || v.morning.whole) && !v.minds?.busy && !v.minds?.meets;
+  if (!near || !quiet) return void (one.pointFrom = now);
+  if (now - (one.pointFrom ??= now) < TellsPoint) return;
+  one.pointTaught = true;
+  one.api.hints(Says.hints.points(touch), 7);
+}
+
 const sounds = [];
 function hearsAgain() {
   if (!one.menu?.quiet) for (const s of sounds) if (s.state !== 'running' && s.state !== 'closed' && !document.hidden) s.resume().catch(() => {});
@@ -839,6 +872,7 @@ window.walkSite = {
       const m = one.members.find((o) => o.peer === peer), e = marks?.all.get(f);
       f.called = m?.name;
       if (e && m) e.dataset.name = m.name;
+      if (m) f.name = m.name;
     }
   },
 };
@@ -1038,6 +1072,25 @@ $('called').addEventListener('submit', async (e) => {
 });
 $('door').addEventListener('click', () => window.partyLine.shuts(!window.partyLine.shut) || news(Says.lostTry));
 setInterval(() => window.walkSite.company(), 500);
+setInterval(() => {
+  if (!one.inside) return;
+  clears();
+  teaches();
+  if (one.said) comparesPages();
+}, 100);
+$('renew').addEventListener('click', () => (keeps(), stored(sessionStorage, 'goes', one.code), location.reload()));
+lefts(stored(localStorage, 'left hand') === '1');
+drags(stored(localStorage, 'drag other') === '1');
+$('drag-other').addEventListener('change', (e) => {
+  stored(localStorage, 'drag other', e.target.checked ? '1' : '0');
+  drags(e.target.checked);
+  e.target.blur();
+});
+$('left-hand').addEventListener('change', (e) => {
+  stored(localStorage, 'left hand', e.target.checked ? '1' : '0');
+  lefts(e.target.checked);
+  e.target.blur();
+});
 if (one.code && outOf().includes(one.code)) isOver('out');
 $('first-been').addEventListener('click', (e) => {
   e.preventDefault();

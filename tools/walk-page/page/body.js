@@ -4,7 +4,7 @@ import { atOnce } from './town.js';
 import { at3 } from './words.js';
 
 export const Wide = 0.3, Tall = 1.7, Eye = 1.6, Knee = 0.46, SwimFigure = 0.19;
-const Bin = 0.75, Part = 0.05, Steep = Math.tan((TownStride$.Slope * Math.PI) / 180), Dares = 2.2, Ahead = 0.24, Edge = 0.45;
+const Bin = 0.75, Part = 0.05, Steep = Math.tan((TownStride$.Slope * Math.PI) / 180), Dares = 2.2, Ahead = 0.24, Edge = 0.45, Dry = 0.25;
 
 export class Solid {
   constructor(town) {
@@ -307,7 +307,7 @@ export class Body {
 
   drops(to, oy, over, sx, sz) {
     const far = Math.hypot(sx, sz) || 1, floor = this.floor(to.x + (sx / far) * Edge, to.z + (sz / far) * Edge, oy + over);
-    return oy - Math.max(floor, floor < this.water - 0.2 ? this.water - 0.6 : floor) > this.minds;
+    return floor < this.water + Dry && oy - Math.max(floor, floor < this.water - 0.2 ? this.water - 0.6 : floor) > this.minds;
   }
 
   tried(x, z, over, sx, sz) {

@@ -102,6 +102,7 @@ export class Beside {
     const key = (i) => (this.touch ? '' : `<kbd>${i + 1}</kbd>`), rows = offers.map((o, i) => {
       const b = make('button', { type: 'button', innerHTML: `${svg(o.do === 'leave' ? 'leave' : o.do === 'say' ? 'say' : 'do')}<span></span>${key(i)}` });
       b.querySelector('span').textContent = o.say;
+      if (o.do === 'leave') b.classList.add('leave'), b.setAttribute('aria-label', o.say);
       b.classList.toggle('deed', o.do !== 'say' && o.do !== 'leave');
       b.addEventListener('click', () => this.picks(i));
       return b;

@@ -110,7 +110,7 @@ async function lands() {
   }
   holds('one alone hauls, runs under it and hangs the next', (await line(ann)).hung.length === 2, `${((Date.now() - from) / 1000).toFixed(0)} s; ${JSON.stringify(await line(ann))}`);
   const link = ann.url().slice(b.at.length), eve = await b.opens(link, { name: 'eve', phone: true });
-  holds('who comes by the link reads where they are', await until(eve, () => /in the town in the caps/.test(document.getElementById('first-line').textContent), null, 12000), (await facts(eve)).line);
+  holds('who comes by the link reads where they are', await until(eve, () => /in the mushroom town/.test(document.getElementById('first-line').textContent), null, 12000), (await facts(eve)).line);
   const loads = Date.now();
   holds('and arrives beside them', await goes(eve, 'Eve') && (await facts(eve)).key === Caps, `${((Date.now() - loads) / 1000).toFixed(1)} s here`);
   holds('with their raft at the pier', await until(eve, () => window.walk.voyage?.touched && window.walk.voyage.pose, null, 12000), JSON.stringify(await facts(eve)));
@@ -136,7 +136,7 @@ async function village() {
   await stands(ann, 1332, 875, 1339, 875);
   await until(ann, () => window.walk.voyage.posts, null, 8000);
   const ben = await b.opens(ann.url().slice(b.at.length), { name: 'ben', phone: true });
-  await until(ben, () => /in the village/.test(document.getElementById('first-line').textContent), null, 12000);
+  await until(ben, () => /in the home village/.test(document.getElementById('first-line').textContent), null, 12000);
   await goes(ben, 'Ben');
   holds('who comes while a friend is in the village sees it, and the caps from there', await until(ben, () => !!window.walk.drawn.seen && window.walk.voyage.ways.seen, null, 12000), JSON.stringify(await facts(ben)).slice(0, 200));
   holds('under the same sun', await until(ben, (want) => Math.abs(window.walk.state.want - want) < 0.03, await ann.evaluate(() => window.walk.state.want), 8000) && (await Promise.all([ann, ben].map((p) => p.evaluate(() => window.walk.drawn.town.facts.hours.low.sunFrom)))).every((v, i, all) => Math.abs(v - all[0]) < 0.01), JSON.stringify(await Promise.all([ann, ben].map((p) => p.evaluate(() => window.walk.state.want)))));

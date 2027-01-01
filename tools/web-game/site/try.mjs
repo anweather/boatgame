@@ -243,12 +243,21 @@ async function land() {
   await until(ann, () => window.walk.voyage.places['home-village']?.drawn && window.walk.key === 'home-village');
   await until(ben, () => window.walk.key === 'home-village');
   await passes(ben, 1.5);
+  if ((await facts(ben)).on === 'sea') {
+    console.log('  the squall threw him in, for he held on to nothing: he is helped back aboard');
+    await ben.evaluate(() => {
+      const { voyage: v } = window.walk;
+      v.boards(v.pose.out([0.46, 0.02, 0.19]), [0.46, 0.02, 0.19]);
+      v.climb = null;
+    });
+    await until(ann, () => window.walk.voyage.mates().length === 1, null, 5000);
+  }
   await looks(ben, 0, -0.1);
   await shots('1-mast', ann, ben);
   await lets(ann);
   await putsOff(ann, 110, ben);
   await Promise.all([ann, ben].map((p) => passes(p, 1.5)));
-  holds('with the mast gone both are still aboard', (await facts(ann)).on === 'raft' && (await facts(ben)).on === 'raft');
+  holds('with the mast gone both are still aboard', (await facts(ann)).on === 'raft' && (await facts(ben)).on === 'raft', JSON.stringify(await Promise.all([ann, ben].map(facts)).then((all) => all.map((f) => [f.on, f.raft, f.key, f.at, f.her, f.hint]))));
   const was = (await facts(ann)).her;
   await ben.evaluate(() => {
     const { voyage: v, state } = window.walk, [hx, hz] = v.crossing.home.dockHead;
@@ -607,7 +616,7 @@ async function squall() {
   await ben.touchscreen.tap(200, 200);
   holds('and throws it', await until(ben, () => !window.walk.voyage.drift.of(window.walk.voyage.me)));
   await ben.touchscreen.tap(300, 330);
-  holds('a tap on nothing points, and the other sees where', await until(ann, () => document.getElementById('pointing').classList.contains('on')));
+  holds('a tap on nothing points, and the other sees where', await until(ann, () => !!document.querySelector('.looks.on')));
   await shots('3-points', ann, ben);
   await Promise.all([ann, ben].map(goesOn));
   await putsOff(ann, 175, ben);

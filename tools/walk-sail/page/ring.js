@@ -1,7 +1,9 @@
 // The marks over the picture: the game's ring on what a hand can take, with what is inside it (a mouse with one button down, a finger that stays, a plus where a thing goes in), the small rings along the empty places of the raft, and the sign of what the hands have hold of with the ways it moves. The word under a sign is signs.js's, which also says how long it stays. It is told each frame where they are; it decides nothing.
+import { Says } from './says.js';
+import { edges } from './screen.js';
 import { learnt, shown, worded } from './signs.js';
 
-const Grabs = 'M-6 9V-1M-6 -1L-8 -5M-3 -1V-9M0 -1V-10M3 -1V-9M6 1V-6M-6 9H6V1', takes = `<g class="takes"><circle cx="8.5" cy="8" r="7.5" class="under"/><path transform="translate(8.6 8) scale(0.56)" d="${Grabs}"/></g>`, Flame = 'M8 12Q2 10 5 4Q6 6 7 5Q6 1 9 -1Q9 3 11.5 5.5Q14 10 8 12Z';
+const Rim = 47, Grabs = 'M-6 9V-1M-6 -1L-8 -5M-3 -1V-9M0 -1V-10M3 -1V-9M6 1V-6M-6 9H6V1', takes = `<g class="takes"><circle cx="8.5" cy="8" r="7.5" class="under"/><path transform="translate(8.6 8) scale(0.56)" d="${Grabs}"/></g>`, Flame = 'M8 12Q2 10 5 4Q6 6 7 5Q6 1 9 -1Q9 3 11.5 5.5Q14 10 8 12Z';
 export const Marks = {
   mouse: '<path class="stays" d="M-7 13.5H7"/><path class="pushes" d="M-3.5 -20V-13M-6.5 -16L-3.5 -13L-0.5 -16"/><g><rect x="-7" y="-10" width="14" height="20" rx="7"/><path d="M-7 -2H7M0 -10V-2"/><path class="full" d="M-7 -2V-3A7 7 0 0 1 0 -10V-2Z"/></g>',
   finger: `<path d="${Grabs}"/>`,
@@ -27,7 +29,7 @@ export const Marks = {
   aboard: '<path class="full" d="M-12 5H12L9 10H-9Z"/><path d="M-13 13Q-10 11 -7 13T-1 13T5 13T11 13"/><path d="M-7 1Q-5 -6 1 -13M-6 -3L-12 -5M-4 -7L-9 -11M-6 -3L0 -3.5M-3 -8L3 -8"/><path class="pushes" d="M8 -9V1M5 -2L8 1.5L11 -2"/>',
   dips: '<path d="M-9 1Q-9 11 0 11T9 1M-11 1H11"/><path d="M1 5Q1 -4 5 -11M2 -3L-3 -7M3 -6L8 -5"/><path class="pushes" d="M-7 -12V-4M-10 -7L-7 -4L-4 -7"/>',
   throws: '<circle cx="-7" cy="-4" r="2.8"/><path d="M-7 -1V5M-7 5L-10 12M-7 5L-3.5 11.5M-7 0.5L-2 -4.5M-7 0.5L-11 3"/><circle cx="1.5" cy="-8" r="2.6" class="full"/><path class="flies" stroke-dasharray="2 2.6" d="M5 -9Q11 -8 12 3"/><path class="flies" d="M9 1L12 4L14 0.5"/>',
-  points: '<path d="M0 -11V4M-6 -2L0 5L6 -2M-7 11H7"/>',
+  points: '<path class="pin" d="M0 21L-7 11.5A13 13 0 1 1 7 11.5Z"/><path d="M-8.5 0Q0 -8.5 8.5 0Q0 8.5 -8.5 0Z"/><circle r="2.9" class="dot"/>',
   oars: '<g class="strokes"><path d="M-2 -9L-6 2M2 -9L6 2"/><path class="wide" d="M-6 3L-8 9M6 3L8 9"/></g>',
   rises: '<circle cx="0" cy="-7" r="2.6" class="full"/><path d="M0 -4V4M0 4L-3 11M0 4L3 11M-4 0L0 -2L4 0"/><path class="pushes" d="M9 6V-8M6 -5L9 -8L12 -5"/>',
   steps: '<circle cx="0" cy="-8" r="2.6" class="full"/><path d="M0 -5V2M0 2L-3 8M0 2L3 8M-4 -1L0 -3L4 -1"/><path d="M-10 11H10"/>',
@@ -40,19 +42,33 @@ export const Marks = {
   wave: '<circle cx="-2" cy="-7" r="2.8" class="full"/><path d="M-2 -4V3M-2 3L-5 11M-2 3L1 11M-2 -2L-6 2M-2 -2L3 -6L4.5 -11"/><path class="pushes sways" d="M8 -12Q10.5 -9.5 9.5 -6M12 -13.5Q15 -9 13 -4"/>',
   sit: '<circle cx="-3" cy="-8" r="2.8" class="full"/><path d="M-3 -5V3H4V11M-3 -2L3 0"/><path class="wide" d="M-8 6H0M-7 6V12"/><path class="pushes" d="M9 -10V0M6 -3L9 0L12 -3"/>',
   getson: '<circle cx="-7" cy="-9" r="2.6" class="full"/><path d="M-7 -6V1M-7 1L-10 7M-7 1L-4 7M-7 -4L-3 -2"/><path class="full" d="M-1 8H13L10 12H1Z"/><path class="pushes sways" d="M-1 -5Q6 -9 7.5 2M4 -1L7.5 3L11 -1"/>',
+  letsgo: '<circle cx="-3" cy="3" r="6"/><path d="M-3 0V-7M-3 6V13M-6 3H-13M0 3H7M-5 1L-10 -4M-1 5L4 10M-5 5L-10 10"/><circle cx="-3" cy="3" r="2.2" class="full"/><path class="pushes" d="M5 -5L12 -12M7 -12H12V-7"/>',
+  bow: '<path d="M-13 13Q-10 11 -7 13T-1 13T5 13T11 13"/><path class="full" d="M-12 6H7L13 3L8 10H-9Z"/><circle cx="3" cy="-8" r="2.6"/><path d="M3 -5V1H9V5M3 -3L8 -4"/><path class="pushes sways" d="M9 -12L14 -9.5L9 -7"/>',
+  look: '<path class="wide" d="M-7 -14V13"/><circle cx="1" cy="-8" r="2.6" class="full"/><path d="M1 -5V3M1 3L-2 11M1 3L4 11M1 -3L-6 -4M1 -4L5 -9"/><path class="pushes sways" d="M9 -11L14 -8.5L9 -6"/>',
+  tends: '<path d="M-3 -12V9M-9 -10H5"/><path class="full" d="M-8 -9V0L4 3V-9Z"/><path d="M4 3L11 9"/><path class="pushes" d="M12 -7V5M9 -4L12 -7L15 -4M9 2L12 5L15 2"/>',
+  shows: '<path d="M-13 3Q-4 -6 5 3Q-4 12 -13 3Z"/><circle cx="-4" cy="3" r="2.8" class="full"/><path class="pushes sways" d="M3 -9H13M9 -13L13 -9L9 -5"/>',
+  askrow: '<circle cx="-7" cy="-5" r="2.8" class="full"/><path d="M-7 -2V6M-7 6L-10 12M-7 6L-4 12M-7 0L-1 -3"/><path d="M2 -12H14V-3H8L5 0V-3H2Z"/><path class="wide" d="M4 10L13 3"/>',
+  drops: `<path d="${Grabs}"/><path class="pushes" d="M11 -4V8M8 5L11 8L14 5"/>`,
 };
 export const Ways = { side: '<path d="M-30 0L-23 -6M-30 0L-23 6M30 0L23 -6M30 0L23 6"/>', up: '<path d="M0 -30L-6 -23M0 -30L6 -23M0 30L-6 23M0 30L6 23"/>' };
+export const Rope = `<path class="rail" d="M16 -24V24"/><path class="best" d="M16 -7V7"/><circle class="full out" cx="16" r="4"/><text x="-5" y="-14">${Says.ropeOut}</text><text x="-5" y="22">${Says.ropeIn}</text>`;
 const svg = (inner, half) => `<svg viewBox="${-half} ${-half} ${2 * half} ${2 * half}">${inner}</svg>`;
 
 export class Ring {
+  static all = new Set();
+
+  static near(x, y, far = 50) {
+    return [...Ring.all].some((r) => [r.ring, r.offer].some((e) => e.at && Math.hypot(e.at[0] - x, e.at[1] - y) < far));
+  }
+
   constructor() {
+    Ring.all.add(this);
     this.over = document.createElement('div');
     this.over.id = 'rings';
-    this.over.innerHTML = `<b id="ring"></b><b id="offer"></b>${'<i></i>'.repeat(15)}<u id="has-left"></u><u id="has-right"></u><s id="legs"></s><q id="heard"></q><b id="pointing">${svg(Marks.points, 14)}</b>`;
+    this.over.innerHTML = `<b id="ring"></b><b id="offer"></b>${`<i>${svg(Marks.finger, 14)}</i>`.repeat(2)}<u id="has-left"></u><u id="has-right"></u><s id="legs"></s><q id="heard"></q>`;
     document.body.append(this.over);
     this.ring = this.over.querySelector('#ring');
     this.offer = this.over.querySelector('#offer');
-    this.pointing = this.over.querySelector('#pointing');
     this.small = [...this.over.querySelectorAll('i')];
     this.has = [this.over.querySelector('#has-left'), this.over.querySelector('#has-right')];
     this.legs = this.over.querySelector('#legs');
@@ -75,8 +91,9 @@ export class Ring {
     if (!on) return;
     e.style.transform = `translate(${at[0].toFixed(1)}px, ${at[1].toFixed(1)}px)`;
     e.classList.toggle('low', at[1] > innerHeight - 74);
-    const word = e.querySelector(':scope > span'), half = word ? (e.half ??= word.offsetWidth / 2 + 6) : 0;
-    if (word) word.style.translate = `${Math.max(half - at[0], Math.min(0, innerWidth - half - at[0])).toFixed(0)}px 0`;
+    const word = e.querySelector(':scope > span'), half = word ? (e.half ??= word.offsetWidth / 2 + 6) : 0, safe = edges();
+    if (e === this.ring || e === this.offer) for (const [k, is] of [['to-left', at[0] <= safe.left + Rim], ['to-right', at[0] >= innerWidth - safe.right - Rim]]) e.classList.toggle(k, is);
+    if (word) word.style.translate = `${Math.max(safe.left + half - at[0], Math.min(0, innerWidth - safe.right - half - at[0])).toFixed(0)}px 0`;
   }
 
   lays(e, mark) {
@@ -99,11 +116,6 @@ export class Ring {
     this.put(this.offer, at);
   }
 
-  points(at, mark) {
-    if (mark) this.pointing.style.setProperty('--mark', mark);
-    this.put(this.pointing, at);
-  }
-
   warns(on) {
     this.over.classList.toggle('warns', on);
   }
@@ -118,6 +130,9 @@ export class Ring {
       if (!said && e.classList.contains('on')) learnt.used(e.mark);
       e.classList.toggle('on', !!said);
       e.classList.toggle('asks', !!said?.asks);
+      e.classList.toggle('two', said?.best !== undefined);
+      e.classList.toggle('well', !!said?.well);
+      if (said?.best !== undefined) e.style.setProperty('--best', `${(-said.best * 24).toFixed(1)}px`);
       if (!said) return;
       const slides = said.at ?? said.up;
       if (slides !== undefined && slides !== null) {
@@ -127,7 +142,7 @@ export class Ring {
       }
       if (e.key === key) return;
       e.key = key;
-      e.innerHTML = `${svg(`${slides === undefined || slides === null ? '' : said.mark === 'helm' ? '' : said.ways === 'side' ? '<path class="rail" d="M-24 14H24M0 10V18"/><circle class="full over" cy="14" r="4"/>' : '<path class="rail" d="M16 -24V24"/><circle class="full out" cx="16" r="4"/>'}${Marks[said.mark] ?? ''}${said.ways.split(' ').map((w) => Ways[w]).join('')}`, 32)}${said.keys ? `<span>${said.keys.split('').map((k) => `<kbd>${k}</kbd>`).join('')}</span>` : ''}${word.replace(/span>/g, 'em>')}`;
+      e.innerHTML = `${svg(`${slides === undefined || slides === null ? '' : said.mark === 'helm' ? '' : said.ways === 'side' ? '<path class="rail" d="M-24 14H24M0 10V18"/><circle class="full over" cy="14" r="4"/>' : Rope}${Marks[said.mark] ?? ''}${said.ways.split(' ').map((w) => Ways[w]).join('')}`, 32)}${said.keys ? `<span>${said.keys.split('').map((k) => `<kbd>${k}</kbd>`).join('')}</span>` : ''}${word.replace(/span>/g, 'em>')}`;
       e.mark = said.mark;
     });
   }

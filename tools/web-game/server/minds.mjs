@@ -15,8 +15,8 @@ export function remembers({ rows, worn }, row) {
 }
 
 export function worldIn() {
-  const { people, words } = read('people.json');
-  return new World({ places: read('places.json'), people, words, story: read('story.json'), sheets: Object.fromEntries(people.map(({ id }) => [id, read(`people/${id}.json`)])) });
+  const { people, words, overheard } = read('people.json');
+  return new World({ places: read('places.json'), people, words, story: read('story.json'), overheard, sheets: Object.fromEntries(people.map(({ id }) => [id, read(`people/${id}.json`)])) });
 }
 
 export class Minds {

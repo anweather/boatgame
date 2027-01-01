@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { pathToFileURL } from 'node:url';
 import { Again, runOf, saysHowBack } from './back.mjs';
 import { isGuarded, Named } from './guarded.mjs';
 import { laysRoom } from '../pages/lay.mjs';
@@ -15,6 +16,14 @@ test('the front that is given as an example is the one the images are tried behi
   const front = frontOf(readFileSync(join(web, 'server/nginx-front.conf.example'), 'utf8'));
   for (const way of ['location = /room', 'location = /party', 'location = /heard', 'location / {']) assert.ok(front.includes(way), way);
   assert.throws(() => frontOf('server { listen 443 ssl; proxy_pass http://<other>; }'));
+});
+
+test('what goes into the room\'s image is whole: the people come up from it alone, each with their sheet', async () => {
+  const at = mkdtempSync(join(tmpdir(), 'room-'));
+  laysRoom(at);
+  const { worldIn } = await import(pathToFileURL(join(at, 'minds.mjs')).href), world = worldIn(), { people } = JSON.parse(readFileSync(join(web, 'minds/people.json'), 'utf8'));
+  assert.deepEqual([...world.people.keys()].sort(), people.map((p) => p.id).sort());
+  await import(pathToFileURL(join(at, 'minds/scripted.js')).href);
 });
 
 test('the same game made twice has one print, another has another', () => {

@@ -1,7 +1,8 @@
 // The first ten minutes on the page, from waking to the hand raised on the dock, laid round the crossing (voyage.js calls it and knows nothing more of it): lying under the palm, the raft's parts in one's hands, the squall that takes the mast, the oars, and somebody at the dock. What a hand finds, what the frame takes, when the squall comes and who raises a hand are the game's own rules (begins.js, sails.js); here they are asked, drawn, heard and counted. #was leaves out the mends that the strangers brought, as the game is without them; #watched shows whoever watches what was done when.
+import { follows, kept as onScreen, thumbs, walkingSide } from './screen.js';
 import { Beach$, Greeter$ } from './begins.js';
 import { BeachSeen } from './beachseen.js';
-import { atHour, dayOf, hourOf } from './day.js';
+import { dayOf } from './day.js';
 import { Ring } from './ring.js';
 import { Says } from './says.js';
 import { Turning, turnedBy } from './turning.js';
@@ -25,7 +26,7 @@ export class Morning {
 
   constructor(voyage, cay, told, joins) {
     const { crossing, worker, hers } = voyage;
-    Object.assign(this, { voyage, state: voyage.page.state, touch: voyage.page.touch, cay, told, raft: hers, ring: new Ring(), watched: new Watched(), hand: null, closes: false, whole: false, stands: null, broke: null, rows: false, greets: -1, met: null, walked: 0, gone: 0, up: false, wavesWas: voyage.page.state.waves });
+    Object.assign(this, { voyage, state: voyage.page.state, touch: voyage.page.touch, cay, told, raft: hers, ring: new Ring(), watched: new Watched(), hand: null, closes: false, whole: false, stands: null, broke: null, rows: false, greets: -1, met: null, walked: 0, up: false, wavesWas: voyage.page.state.waves });
     this.beach = Beach$.make(told.laid, told.site[0], told.site[1], told.thick, told.length, told.mastForward, Float32Array.from(told.lie));
     this.beach.groundAt = (x, z) => cay.town.heightAt(x, z);
     this.beach.mended = Mended;
@@ -109,6 +110,14 @@ export class Morning {
     return !this.done;
   }
 
+  get gone() {
+    return this.voyage.day.gone;
+  }
+
+  set gone(to) {
+    this.voyage.day.begins(to);
+  }
+
   get sees() {
     return Mended;
   }
@@ -161,7 +170,7 @@ export class Morning {
       for (const { key, facts, turn } of this.placesLit(false)) if (!slowly || key === Lamplit) facts.hours = turnedBy(this.hoursWere, -turn);
       return void (slowly && this.turning.step(0, this.placesLit(true), state.want));
     }
-    state.t = state.want = this.sunAt = atHour(hourOf(this.gone));
+    state.t = state.want = this.sunAt = this.voyage.day.at;
   }
 
   placesLit(turning) {
@@ -228,7 +237,7 @@ export class Morning {
     if (this.rows && this.touch) {
       if (this.signAt && Math.hypot(at[0] - this.signAt[0], at[1] - this.signAt[1]) < 44) return this.signed() ? 'hand' : null;
       if (this.risesAt && Math.hypot(at[0] - this.risesAt[0], at[1] - this.risesAt[1]) < 44) return this.lets(), 'hand';
-      const side = t.x < innerWidth / 2 ? 'oar' : 'sheet';
+      const side = walkingSide(t.x) ? 'oar' : 'sheet';
       if (!this.pulls?.[side]) this.pulls = { ...this.pulls, [side]: { ...t, x0: t.x, y0: t.y, far: 0 } };
       return 'hand';
     }
@@ -237,7 +246,7 @@ export class Morning {
       this.voyage.page.hint(Says.hints.wave, 1.6);
       return 'hand';
     }
-    if ((this.touch || ['mast', 'back', 'drift'].includes(this.signIs)) && Mended && this.signAt && [this.signAt, ...(this.stoodAt ?? []).filter((o) => o.is === this.signIs).map((o) => o.at)].some(([x, y]) => Math.hypot(at[0] - x, at[1] - y) < (this.touch ? 44 : 60))) return this.signed() ? 'hand' : null;
+    if ((this.touch || ['mast', 'back', 'drift', 'bow', 'look', 'tends'].includes(this.signIs)) && Mended && this.signAt && [this.signAt, ...(this.stoodAt ?? []).filter((o) => o.is === this.signIs).map((o) => o.at)].some(([x, y]) => Math.hypot(at[0] - x, at[1] - y) < (this.touch ? 44 : 60))) return this.signed() ? 'hand' : null;
     if (this.whole || this.voyage.on) return null;
     if (this.touch && this.markAt && Math.hypot(at[0] - this.markAt.at[0], at[1] - this.markAt.at[1]) < 44) {
       this.trek = { ...this.markAt, for: Treks };
@@ -261,6 +270,7 @@ export class Morning {
 
   signed() {
     const { voyage } = this;
+    if (['bow', 'look', 'tends'].includes(this.signIs)) return voyage.along.takes(this.signIs);
     if (this.signIs === 'drift') return voyage.ropesIn();
     if (this.signIs === 'mast') return voyage.toTheMast();
     if (this.signIs === 'back') return voyage.turnsBack(this.backFor);
@@ -268,7 +278,7 @@ export class Morning {
   }
 
   walksFrom(x, y) {
-    return x < innerWidth / 2 && (!this.voyage.page.tall() || y > innerHeight / 2);
+    return walkingSide(x) && (!this.voyage.page.tall() || y > innerHeight / 2);
   }
 
   asked() {
@@ -303,8 +313,8 @@ export class Morning {
     for (const t of Object.values(this.pulls ?? {})) if (t?.id === id) {
       t.far += Math.abs(x - t.x) + Math.abs(y - t.y);
       if (t === this.pulls.sheet) {
-        this.state.yaw += (x - t.x) * 0.0062;
-        this.state.pitch = Math.max(-1.2, Math.min(1.2, this.state.pitch - (y - t.y) * 0.0062));
+        this.state.yaw += (x - t.x) * follows() * 0.0062;
+        this.state.pitch = Math.max(-1.2, Math.min(1.2, this.state.pitch - (y - t.y) * follows() * 0.0062));
       }
       Object.assign(t, { x, y });
       return true;
@@ -320,8 +330,7 @@ export class Morning {
     }
     if (this.hand?.id !== id || !this.touch) return false;
     if (this.carries) {
-      this.state.yaw += (x - this.hand.x) * 0.0062;
-      this.state.pitch = Math.max(-1.45, Math.min(1.45, this.state.pitch - (y - this.hand.y) * 0.0062));
+      this.voyage.gaze.turns(x - this.hand.x, y - this.hand.y, 16, x, this.hand.x0 ?? x);
     } else if (!this.hand.raises && Math.hypot(x - this.hand.x0, y - this.hand.y0) > 14) {
       const { x0, y0 } = this.hand;
       this.hand = null;
@@ -387,7 +396,6 @@ export class Morning {
   step(dt) {
     const { voyage, watched } = this;
     if (!this.state.walking) return;
-    this.gone += dt;
     this.sun(dt);
     if (voyage.touched && !this.whole) this.stood_();
     if (this.asks && voyage.on && (voyage.word || voyage.others.size)) {
@@ -402,7 +410,6 @@ export class Morning {
     if (!this.whole) this.hands(dt, down);
     else this.aboards(dt);
     this.squall(dt);
-    this.shownPoints();
     this.dock(dt);
     this.taught();
     if (this.done) return;
@@ -469,7 +476,8 @@ export class Morning {
     }) });
     const v = beach.on, shown = beach.looked >= 0 || (this.carries && beach.lays), gaps = [];
     this.placeAt = shown && this.carries ? this.kept(this.screen([v.x, v.y, v.z], true)) : null;
-    this.ring.on(this.placeAt ?? (shown ? this.screen([v.x, v.y, v.z]) : null), this.carries ? (Mended && this.touch ? 'puts' : 'plus') : Mended && !beach.hand.Knows ? (this.touch ? 'finger' : 'mouse') : null);
+    const lies = shown && !this.placeAt ? this.screen([v.x, v.y, v.z]) : null;
+    this.ring.on(this.placeAt ?? (lies && this.kept(lies)), this.carries ? (Mended && this.touch ? 'puts' : 'plus') : Mended && !beach.hand.Knows ? (this.touch ? 'finger' : 'mouse') : null);
     const missing = beach.ShowsGaps(this.body.at[0], this.body.at[2]);
     Object.assign(this.seen, { ghosts: Mended && missing, now: this.gone });
     if (missing && !Mended)
@@ -496,7 +504,7 @@ export class Morning {
       this.markAt = { at: this.kept(this.screen([sx, 0.6, sz], true)), x: sx, z: sz, near: 2.6, carries: true };
       this.ring.on(this.markAt.at, this.touch ? 'puts' : 'plus');
     }
-    this.ring.gaps(gaps);
+    this.ring.gaps(gaps.filter((at) => at && this.kept(at).every((v, k) => v === at[k])));
     if (Mended && !down) this.keepsOut();
   }
 
@@ -543,7 +551,7 @@ export class Morning {
       Object.assign(this, { signIs: 'back', backFor: left, signAt: this.kept(behind) });
       return void this.ring.on(this.signAt, 'fetches');
     }
-    const loose = this.rows ? null : voyage.looseNear();
+    const loose = this.rows || this.mastless ? null : voyage.looseNear();
     if (loose?.shown && !calls) {
       const at = this.screen(loose.shown, Mended);
       if (at) {
@@ -565,9 +573,17 @@ export class Morning {
     if (this.rows && this.risesAt) return void this.ring.on(this.risesAt, 'rises');
     if (!this.aboard || voyage.works || this.rows || voyage.climb || voyage.goesTo) return void this.ring.on(null);
     const down = voyage.sailDown, atMast = down ? (since === -999 || since > Past || since < -Warns ? 'hoists' : null) : !this.mastless && voyage.local[2] > 0.6 && voyage.sailed ? 'lowers' : null, middle = [innerWidth / 2, innerHeight / 2];
+    const along = voyage.along.spots();
+    if (along) return this.alongs(along, atMast);
     const spots = [...(this.mastless || down ? Oars.map((p) => [p, 'oars', null]) : [[Grip, 'tiller', null]]), ...(atMast ? [[AtMast, atMast, 'mast']] : [])], near = spots.map(([p, mark, is]) => ({ at: this.screen(pose.out(p), Mended), mark, is })).filter((o) => o.at).map((o) => ({ ...o, far: Math.hypot(o.at[0] - middle[0], o.at[1] - middle[1]) * (o.mark === 'hoists' ? 0.4 : 1) })).sort((a, b) => a.far - b.far)[0];
     Object.assign(this, { signAt: near && Mended ? this.kept(near.at) : (near?.at ?? null), signIs: near?.is ?? null });
     this.ring.on(this.signAt, near?.mark ?? 'tiller');
+  }
+
+  alongs(along, atMast) {
+    const { voyage } = this, mast = voyage.along.place === 'look' && atMast && this.screen(voyage.pose.out(AtMast)), seen = mast && mast[0] > 40 && mast[0] < innerWidth - 40 && mast[1] > 0 && mast[1] < innerHeight, [what, local] = along[0] ?? [];
+    Object.assign(this, seen ? { signIs: 'mast', signAt: this.kept(mast) } : { signIs: what ?? null, signAt: what ? voyage.along.signAt(what, local) : null });
+    this.ring.on(this.signAt, seen ? atMast : what);
   }
 
   boardsAt() {
@@ -593,16 +609,15 @@ export class Morning {
     this.lets();
   }
 
-  kept([x, y]) {
-    const rim = 46;
-    return [Math.max(rim, Math.min(innerWidth - rim, x)), Math.max(rim + 38, Math.min(innerHeight - rim, y))];
+  kept(at) {
+    return onScreen(at);
   }
 
   takes() {
     const { voyage, state } = this;
     if (this.rows) return this.lets(), true;
     if (!this.mastless && !voyage.sailDown) return false;
-    if (voyage.rower) return voyage.says(Says.sails.oarsTaken, 4), true;
+    if (voyage.oarsTaken) return voyage.says(Says.sails.oarsTaken, 4), true;
     this.rows = true;
     voyage.stops();
     Object.assign(state, { yaw: voyage.pose.yaw, pitch: -0.02, stick: null });
@@ -639,7 +654,7 @@ export class Morning {
       water.squall = s[5] > 0 ? { at: [s[2], s[3], s[4], Math.min(1, s[5]) * much], way: [s[6], s[7], s[8], s[9]] } : null;
       watched.did(small ? 'patch' : 'band');
       this.creaks(small && s[13] > 0 && s[13] < 3 ? Math.max(0.4, s[11]) : s[11], s[1], dt);
-      if (s[10] && this.aboard && !voyage.works && !this.rows && !this.thrown) {
+      if (s[10] && this.aboard && !voyage.works && !this.rows && !voyage.along.place && !this.thrown) {
         this.thrown = true;
         voyage.falls(...voyage.frame.way(s[6], s[7]));
         watched.did('sea');
@@ -654,6 +669,7 @@ export class Morning {
       voyage.sheeted = false;
       watched.did('broke');
       this.noise('breaks');
+      if (voyage.on === 'raft' && voyage.mates().length) voyage.tells_(Says.sails.mastGone, 9);
       this.leans = row[13] * pose.axes[0][0] + row[15] * pose.axes[0][2] > 0 ? 1 : -1;
     }
     if (this.mended && this.afoot && Math.hypot(this.body.at[0] - pose.at[0], this.body.at[2] - pose.at[2]) < 14) {
@@ -732,30 +748,6 @@ export class Morning {
     v.beat = -1;
   }
 
-  calls(who) {
-    const on = this.voyage.heard.on;
-    if (!on || on.state === 'suspended') return;
-    const now = on.currentTime, o = on.createOscillator(), g = on.createGain(), high = 210 + 34 * (who % 5);
-    o.type = 'sawtooth';
-    o.frequency.setValueAtTime(high, now);
-    o.frequency.linearRampToValueAtTime(high * 1.28, now + 0.12);
-    o.frequency.linearRampToValueAtTime(high * 0.9, now + 0.42);
-    g.gain.setValueAtTime(0, now);
-    g.gain.linearRampToValueAtTime(0.5, now + 0.05);
-    g.gain.linearRampToValueAtTime(0, now + 0.46);
-    for (const [at, q] of [[620, 7], [1080, 9]]) {
-      const f = on.createBiquadFilter();
-      Object.assign(f, { type: 'bandpass' });
-      f.frequency.setValueAtTime(at * 0.8, now);
-      f.frequency.linearRampToValueAtTime(at, now + 0.15);
-      f.Q.value = q;
-      o.connect(f).connect(g);
-    }
-    g.connect(on.destination);
-    o.start(now);
-    o.stop(now + 0.5);
-  }
-
   cry() {
     const on = this.voyage.heard.on;
     if (!on || on.state === 'suspended') return;
@@ -773,23 +765,8 @@ export class Morning {
     }
   }
 
-  hearsCall(mate, waves = false) {
-    if (!waves) this.pointedBy = { mate, at: this.gone };
-    this.calls(2 + mate.who);
-  }
-
-  shownPoints() {
-    const p = this.pointedBy, own = this.voyage.pointed;
-    if (p && this.gone - p.at < Shows && p.mate.pointAt && p.mate.at) {
-      const pose = this.voyage.poseOf(p.mate.said.raft), yaw = p.mate.pointAt[0] + (pose?.yaw ?? 0), up = p.mate.pointAt[1], { at } = p.mate, far = 40;
-      const seen = this.screen([at[0] + Math.sin(yaw) * Math.cos(up) * far, at[1] + 1.4 + Math.sin(up) * far, at[2] + Math.cos(yaw) * Math.cos(up) * far], true);
-      return this.ring.points(seen && this.kept(seen), Who[p.mate.who].mark);
-    }
-    if (own && this.voyage.clock - own.at < 1.6 && this.voyage.on === 'raft') {
-      const { eye } = this.here().drawn.basis;
-      return this.ring.points(this.screen([eye[0] + Math.sin(own.yaw) * Math.cos(own.up) * 40, eye[1] + Math.sin(own.up) * 40, eye[2] + Math.cos(own.yaw) * Math.cos(own.up) * 40]), '#fff0c7');
-    }
-    this.ring.points(null);
+  hearsCall(mate) {
+    this.voyage.looks.calls(2 + mate.who, mate.at);
   }
 
   nods(dt) {
@@ -809,7 +786,7 @@ export class Morning {
 
   taught() {
     const { voyage, touch, rows } = this, { row, works, mine } = voyage, over = Mended ? row[16] / 35 : null, out = Mended ? (row[17] / 80) * 2 - 1 : null;
-    this.ring.holds(...(rows ? (touch ? RowSigns : [{ mark: 'oars', ways: 'side up', keys: 'WASD' }, null]) : !works ? [null, null] : [mine.oar ? { mark: 'helm', ways: 'side', at: over, asks: touch && !voyage.thumbs.trails && !voyage.thumbs.oar, ...(touch ? {} : { keys: 'AD' }) } : null, mine.sheet ? { mark: 'sail', ways: 'up', up: out, ...(touch ? {} : { keys: 'WS' }) } : null]));
+    this.ring.holds(...(rows ? (touch ? RowSigns : [{ mark: 'oars', ways: 'side up', keys: 'WASD' }, null]) : !works ? [null, null] : [mine.oar ? { mark: 'helm', ways: 'side', at: over, asks: touch && !voyage.thumbs.trails && !voyage.thumbs.oar, ...(touch ? {} : { keys: 'AD' }) } : null, mine.sheet ? { mark: 'sail', ways: '', up: out, ...(voyage.tended ? { best: (row[29] / 80) * 2 - 1, well: voyage.drawn > 0.6 } : {}), ...(touch ? {} : { keys: 'WS' }) } : null]));
     const stood = this.afoot || (this.aboard && this.mastless && !rows && !works && voyage.footing(Math.sin(this.state.yaw), Math.cos(this.state.yaw))), lands = this.home && this.afoot && this.landed === undefined;
     if (lands) this.landed = this.walked;
     const new_ = !this.whole ? this.walked < 2.5 && this.gone > Wakes : this.home && this.walked < (this.landed ?? 0) + 4;

@@ -42,7 +42,7 @@ function party(...mes) {
   });
   return { pages, goes(seconds, dt = 0.1) {
     for (let t = 0; t < seconds; t += dt) for (const p of pages.filter((o) => o.there)) {
-      const told = JSON.parse(JSON.stringify(p.keeping.tells(p.talks ?? null)));
+      const told = JSON.parse(JSON.stringify(p.keeping.tells(p.talks ?? null, p.comes ?? null)));
       assert.ok(isFolk(told), JSON.stringify(told));
       for (const o of pages) if (o !== p) p.there && o.voyage.others.set(p.me, { said: { me: p.me, on: p.voyage.on, raft: p.voyage.raft, place: p.voyage.key, folk: told }, at: performance.now() / 1000 });
       p.keeping.step(dt);
@@ -64,7 +64,7 @@ test('a row says where somebody is and what their hands do, and comes back as it
 
 test('what is not sound is refused whole', () => {
   const row = packed(stood()), no = (v) => assert.ok(!isFolk(v), JSON.stringify(v)?.slice(0, 80));
-  for (const v of [null, 5, {}, { h: 'x' }, { h: [row, row, row] }, { h: [row.slice(1)] }, { h: [row.map(() => 1e12)] }, { h: [], m: '<b>' }, { h: [], e: [[1, 'rar', 'say', '', 0, 'x'.repeat(91)]] }, { h: [], e: [[1, 'rar', 'say']] }, { h: [], o: [1, 'rar', 'Haul!', 'mast'] }]) no(v);
+  for (const v of [null, 5, {}, { h: 'x' }, { h: [row, row, row] }, { h: [row.slice(1)] }, { h: [row.map(() => 1e12)] }, { h: [], m: '<b>' }, { h: [], c: '<b>' }, { h: [], e: [[1, 'rar', 'say', '', 0, 'x'.repeat(91)]] }, { h: [], e: [[1, 'rar', 'say']] }, { h: [], o: [1, 'rar', 'Haul!', 'mast'] }]) no(v);
   assert.ok(isFolk({ h: [], m: 'rar', e: [[1, 'rar', 'point', 'caps', -400, 'There.']], o: [4, 'rar', 'haul', 'mast'] }));
 });
 
@@ -186,4 +186,23 @@ test('a long line reaches the friends whole, and an older page, which knows no s
   hears();
   assert.equal(one.tells('rar').l, undefined);
   assert.deepEqual(heard.slice(1), ['Line 0.', 'Line 1.', 'Line 2.', 'Line 3.']);
+});
+
+test('whoever keeps him knows who else is walking up to him, and lets nobody hold him for good', () => {
+  const p = party(50, 20, 30), [a, b, c] = p.pages;
+  p.goes(5);
+  const keeper = p.pages.find((o) => o.hand.mine), others = p.pages.filter((o) => o !== keeper);
+  assert.deepEqual(keeper.keeping.comersTo('rar'), []);
+  others[0].comes = 'rar';
+  others[1].comes = 'zer';
+  p.goes(2);
+  assert.deepEqual(keeper.keeping.comersTo('rar'), [others[0].me]);
+  p.goes(12);
+  assert.deepEqual(keeper.keeping.comersTo('rar'), []);
+  others[0].comes = null;
+  p.goes(1);
+  others[0].comes = 'rar';
+  p.goes(1);
+  assert.deepEqual(keeper.keeping.comersTo('rar'), [others[0].me]);
+  assert.ok([a, b, c].filter((o) => o.hand.mine).length === 1);
 });

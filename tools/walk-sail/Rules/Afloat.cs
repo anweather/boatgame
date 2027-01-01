@@ -34,7 +34,9 @@ public sealed class Afloat
     public int leg;
     public double turnsFrom = -1.0;
     public float share = 1f, lain, shoal = 1f;
-    public bool turned, ownSheet, furled;
+    public bool turned, ownSheet, furled, tended, rowedByTwo, scrapes;
+    public readonly List<Vector3> reefs = new List<Vector3>();
+    public const float Lends = 0.35f, TrimmedWell = 16f, Scrapes = 2.6f, Dragged = 0.8f;
     public float beats;
     int stands;
     public float steerHeard, haulHeard;
@@ -44,6 +46,7 @@ public sealed class Afloat
     readonly int seed;
     readonly SeaWeather first;
     int legLaid;
+    public float drawn, blown, puffed;
 
     public Afloat(int seed, SeaWeather weather, double clock, Vector3 at, float yaw)
     {
@@ -98,6 +101,32 @@ public sealed class Afloat
     }
 
     public void TiedAt(float x, float z, float slack, bool byTheStern) => Tied(new Vector3(x, 1f, z), slack, byTheStern);
+
+    public void Reef(float x, float z, float round) => reefs.Add(new Vector3(x, z, round));
+
+    void Tends(float dt)
+    {
+        var sail = boat.step.Sail;
+        bool well = tended && !boat.step.tied && !boat.step.MastBroken && !Low && !sail.SheetParted && Mathf.Abs(sail.sheet - sail.BestSheet()) < TrimmedWell;
+        drawn = Mathf.MoveTowards(drawn, well || rowedByTwo ? 1f : 0f, dt * 0.4f);
+        puffed = Mathf.MoveTowards(puffed, boat.step.tied || boat.step.MastBroken || Low || sail.SheetParted ? 0f : blown, dt * 0.5f);
+        if (drawn + puffed > 0f) boat.body.AddForce(boat.body.Forward * (boat.body.Mass * Lends * (drawn + puffed) * share));
+    }
+
+    void OverReefs()
+    {
+        scrapes = false;
+        var body = boat.body;
+        foreach (var r in reefs)
+        {
+            float x = body.position.x - r.x, z = body.position.z - r.y;
+            if (x * x + z * z < r.z * r.z) scrapes = true;
+        }
+        if (!scrapes) return;
+        var v = body.velocity;
+        float speed = Mathf.Sqrt(v.x * v.x + v.z * v.z);
+        if (speed > Dragged) body.AddForce(new Vector3(v.x, 0f, v.z) * (-body.Mass * Scrapes * (speed - Dragged) / speed));
+    }
 
     public void Post(float x, float z, float round) => posts.Add(new Vector3(x, z, round));
 
@@ -333,6 +362,8 @@ public sealed class Afloat
         Hands(dt);
         if (bedAt != null) Ground(dt);
         if (posts.Count > 0) Posts();
+        Tends(dt);
+        if (reefs.Count > 0) OverReefs();
         boat.Tick(dt);
     }
 

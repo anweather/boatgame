@@ -65,7 +65,7 @@ function scripts(first, entry) {
   const texts = new Map(first), seen = (name) => {
     if (texts.has(name)) return;
     const mine = [page, minds].find((d) => name !== 'says' && existsSync(join(d, `${name}.js`))), own = !!mine, all = text(mine ?? from, `${name}.js`);
-    texts.set(name, own ? all.replace(/^(\/\/[^\n]*\n)+/, '') : ['sails', 'crew', 'begins', 'rules'].includes(name) ? rules(all) : code(all));
+    texts.set(name, (own ? all.replace(/^(\/\/[^\n]*\n)+/, '') : ['sails', 'crew', 'begins', 'rules'].includes(name) ? rules(all) : code(all)).replace(/^[ \t]+/gm, '').replace(/^import '\.\/speed\.js';\n/m, ''));
   };
   seen(entry);
   for (const [name] of texts) {

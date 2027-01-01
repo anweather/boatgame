@@ -8,7 +8,7 @@ import { test } from 'node:test';
 import { code, foreign, rules, talk, textOf } from './cut.mjs';
 import { Folk } from '../../walk-page/page/people.js';
 import { Does, plainOf } from './plainfolk.mjs';
-import { besideWhom, cleaned, codeIn, freeWho, lineOf, linkTo, membersOf, NameLong, wordFor } from './page/party.js';
+import { Edition, ofAnotherPage, besideWhom, cleaned, codeIn, freeWho, lineOf, linkTo, membersOf, NameLong, wordFor } from './page/party.js';
 import { isFoul } from '../minds/deeds.js';
 
 const here = dirname(fileURLToPath(import.meta.url)), out = join(here, 'out'), made = existsSync(join(out, 'index.html')), skip = made ? false : 'make the site first: node tools/web-game/site/make.mjs', sails = join(here, '../../walk-sail/out/sails.js');
@@ -111,7 +111,7 @@ const peer = (id, presence) => ({ peer: id, sameTab: false, presence });
 
 test('only whole people are believed, and never oneself', () => {
   const all = membersOf([{ peer: 'me', sameTab: true, presence: { at: 'sea' } }, peer('a', { at: 'sea', name: 'Mia', who: 3, spot: [1, 2, 3, 0] }), peer('b', { at: 'moon' }), peer('c', {}), peer('d', { at: 'beach', name: 7, who: 99, spot: [1, 2, NaN, 0] }), peer('e', { at: 'constructor' })]);
-  assert.deepEqual(all, [{ peer: 'a', name: 'Mia', who: 3, at: 'sea', spot: [1, 2, 3, 0] }, { peer: 'd', name: '7', who: 0, at: 'beach', spot: null }]);
+  assert.deepEqual(all, [{ peer: 'a', edition: 0, name: 'Mia', who: 3, at: 'sea', spot: [1, 2, 3, 0] }, { peer: 'd', edition: 0, name: '7', who: 0, at: 'beach', spot: null }]);
 });
 
 test('the first screen says who is where, and one comes to the raft before anything else', () => {
@@ -155,4 +155,24 @@ test('a foul name is nobody\'s: the others read Someone', () => {
   const named = (name) => membersOf([{ sameTab: false, peer: 'a', presence: { at: 'sea', name } }], isFoul)[0].name;
   for (const bad of ['Fuck', 'F u c k', 'sh1thead', 'N\u0456gger']) assert.equal(named(bad), 'Someone', bad);
   for (const good of ['Mia', 'J\u00fcrgen', '\u674e', 'Cassandra', 'Tern', 'Hancock']) assert.equal(named(good), good);
+});
+
+test('a friend with an older page is said plainly, and how to come together; a page that is itself the older one offers the newer', () => {
+  const m = (name, edition) => ({ name, edition }), of = (v) => membersOf([{ peer: 'a', presence: { at: 'sea', name: 'Mia', v } }])[0].edition;
+  assert.deepEqual([of(undefined), of(4), of('5'), of(-1), of(1e9)], [0, 4, 0, 0, 0]);
+  assert.equal(ofAnotherPage([]), null);
+  assert.equal(ofAnotherPage([m('Mia', Edition)]), null);
+  const old = ofAnotherPage([m('Mia', 0), m('Tom', Edition)]);
+  assert.ok(!old.renews && /^Mia has an older version/.test(old.line) && /reload the page/.test(old.line), old.line);
+  assert.match(ofAnotherPage([m('Mia', 0), m('Tom', 3)]).line, /^Mia and Tom have an older version/);
+  const newer = ofAnotherPage([m('Mia', 0), m('Tom', Edition + 1)]);
+  assert.ok(newer.renews && /^Tom has a newer version/.test(newer.line));
+});
+
+test('in the common world an older page is said only of whoever is on one\'s own raft, and nobody is told to open a link they never had', () => {
+  const all = [{ peer: 'a', name: 'Mia', edition: 0 }, { peer: 'b', name: 'Tom', edition: 0 }], said = (sails) => ofAnotherPage(all, { common: true, sails });
+  assert.equal(said(() => false), null);
+  const { line, renews } = said((peer) => peer === 'b');
+  assert.ok(!renews && /^Tom has an older version/.test(line) && !/Mia|link/.test(line), line);
+  assert.ok(ofAnotherPage([{ peer: 'c', name: 'Ann', edition: Edition + 1 }], { common: true, sails: () => false }).renews);
 });

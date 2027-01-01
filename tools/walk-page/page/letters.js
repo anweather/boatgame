@@ -166,7 +166,8 @@ export class Lettering {
       return false;
     });
     const others = this.more ? [this.more] : [], now = performance.now(), kept = window.walk.voyage?.minds?.beside.kept() ?? [];
-    let hold = true;
+    const plates = [...kept, ...['people', 'hint', 'news', 'ring', 'offer', 'meets'].map((id) => document.getElementById(id)).filter((e) => e && !e.classList.contains('waits') && (e.id === 'people' || e.classList.contains('on')) && (e.textContent || e.firstElementChild)).map((e) => e.getBoundingClientRect())].filter((box) => box?.width);
+    let hold = plates.length > 0;
     this.boxes = [];
     for (const l of this.all) {
       if (!l.v.figure.head) continue;
@@ -174,7 +175,7 @@ export class Lettering {
       const hidden = l.behind ? 0 : 1;
       l.shows += Math.max(-dt / 0.12, Math.min(dt / 0.12, hidden - l.shows));
       this.facesNow = this.faces(l.v, view, eye);
-      if (hold) for (const t of kept) others.push(Object.assign(faceIn(view, l.v.figure), { x: (t.left + t.width / 2 - innerWidth / 2) / innerHeight, y: (innerHeight / 2 - t.top - t.height / 2) / innerHeight, w: t.width / 2 / innerHeight, h: t.height / 2 / innerHeight, much: 3 }));
+      if (hold) for (const p of plates) others.push(Object.assign(faceIn(view, l.v.figure), { x: (p.left + p.width / 2 - innerWidth / 2) / innerHeight, y: (innerHeight / 2 - p.top - p.height / 2) / innerHeight, w: p.width / 2 / innerHeight, h: p.height / 2 / innerHeight, much: 3 }));
       hold = false;
       const at = placed(l, { view, figure: l.v.figure, faces: this.facesNow, others, high: this.face.high / (l.isLong && view.aspect < 1 ? LongSize : 1), step: this.size, busy: (b) => this.busy(b, view, eye) }, dt);
       if (!at) continue;

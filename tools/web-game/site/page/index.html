@@ -44,6 +44,8 @@
 <p id="world-name" hidden></p>
 <ul id="party-list"></ul>
 <p id="party-line"></p>
+<p id="page-line"></p>
+<button id="renew" hidden>{says.renew}</button>
 <button id="door" hidden></button>
 </div>
 <div id="settings" class="page" hidden>
@@ -52,6 +54,8 @@
 <label class="switch"><span>{says.subtitles}</span><input id="words-under" type="checkbox" role="switch"></label>
 <div class="slides"><label for="words-size">{says.textSize}</label><div><i class="small">A</i><input id="words-size" type="range" min="0" max="3" step="1" value="0"><i>A</i></div></div>
 <div class="slides"><label for="words-glow">{says.textShadow}</label><div><em>{says.softer}</em><input id="words-glow" type="range" min="0" max="2" step="1" value="0"><em>{says.stronger}</em></div></div>
+<label class="switch" id="left-row"><span>{says.leftHanded}</span><input id="left-hand" type="checkbox" role="switch"></label>
+<label class="switch" id="drag-row"><span>{says.dragsOther}</span><input id="drag-other" type="checkbox" role="switch"></label>
 <div class="slides" id="hour-row"><label for="hour">{says.timeOfDay}</label><input id="hour" type="range" min="0" max="1" step="0.001" value="0.5"><p id="hour-said"></p>
 <label id="same-row" class="switch"><span>{says.sameTime}</span><input id="same" type="checkbox" role="switch" checked></label></div>
 </div>

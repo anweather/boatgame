@@ -7,7 +7,7 @@ globalThis.innerWidth = 390;
 const { readFileSync, mkdtempSync, writeFileSync, copyFileSync } = await import('node:fs'), { join } = await import('node:path'), { tmpdir } = await import('node:os'), { pathToFileURL, fileURLToPath } = await import('node:url');
 const here = fileURLToPath(new URL('.', import.meta.url)), folder = mkdtempSync(join(tmpdir(), 'signs-'));
 for (const f of ['signs.js', 'ring.js']) copyFileSync(join(here, 'page', f), join(folder, f));
-copyFileSync(join(here, '../walk-page/page/says.js'), join(folder, 'says.js'));
+for (const f of ['says.js', 'screen.js']) copyFileSync(join(here, '../walk-page/page', f), join(folder, f));
 writeFileSync(join(folder, 'package.json'), '{"type":"module"}');
 const { Enough, Learnt, learnt, listens, Long, Press, shown, signAt, Stays } = await import(pathToFileURL(join(folder, 'signs.js')).href), { Marks } = await import(pathToFileURL(join(folder, 'ring.js')).href);
 

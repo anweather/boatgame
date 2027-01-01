@@ -52,7 +52,7 @@ test('one name for one thing, whatever sentence it stands in', () => {
 const Speaks = /(['"`])((?:(?!\1)[^\\\n]|\\.)*)\1/g;
 
 test('no sentence that is shown is written anywhere else', () => {
-  const page = join(here, 'page'), files = [...readdirSync(page).filter((f) => f.endsWith('.js')).map((f) => join(page, f)), ...['main.js', 'speed.js'].map((f) => join(tools, 'walk-page/page', f)), ...['voyage.js', 'morning.js', 'cone.js', 'salt.js', 'caps.js', 'ring.js', 'signs.js', 'longmast.js'].map((f) => join(tools, 'walk-sail/page', f))], wrong = [];
+  const page = join(here, 'page'), files = [...readdirSync(page).filter((f) => f.endsWith('.js')).map((f) => join(page, f)), ...['main.js', 'speed.js'].map((f) => join(tools, 'walk-page/page', f)), ...['voyage.js', 'morning.js', 'cone.js', 'salt.js', 'caps.js', 'ring.js', 'signs.js', 'longmast.js', 'along.js', 'looks.js', 'homeline.js'].map((f) => join(tools, 'walk-sail/page', f))], wrong = [];
   for (const f of files.filter((f) => !f.endsWith('says.js'))) for (const row of readFileSync(f, 'utf8').split('\n')) {
     if (row.startsWith('//')) continue;
     if (!/textContent|innerHTML|news\(|plain\(|says\(|hints?\(|hint\(|waits|placeholder|ariaLabel|aria-label|put\(/.test(row)) continue;

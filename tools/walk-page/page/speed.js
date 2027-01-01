@@ -1,4 +1,6 @@
 // The speed test anybody can run: an address that ends in #speed walks and sails by itself through the four places (the cay, the sea with the village coming in, the dock, the fire at dusk), fifteen seconds each, and then shows one short line to copy: frames a second at each, the size drawn, the card's name, what was sent. Nothing leaves the page. The counting tools of tools/web-game/phone stand in the very same places.
+import { cardOf } from './measure.js';
+
 import { Says } from './says.js';
 const Settles = 3, Lasts = 12, Fire = [1286.3, 866.8], Off = 130, Deck = [0.3, 0.02, -1.3];
 export const Places = ['cay', 'sea', 'dock', 'fire'], Shown = Says.speedPlaces;
@@ -119,11 +121,6 @@ export function rateOf(took) {
   const all = took.reduce((a, b) => a + b, 0), sorted = [...took].sort((a, b) => b - a), slow = sorted.slice(0, Math.max(1, Math.round(took.length / 20)));
   return [(took.length * 1000) / all, (slow.length * 1000) / slow.reduce((a, b) => a + b, 0)];
 }
-
-export const cardOf = (gl) => {
-  const more = gl.getExtension('WEBGL_debug_renderer_info');
-  return String(gl.getParameter(more ? more.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
-};
 
 const asked = globalThis.window?.walkSite ? '' : (globalThis.location?.hash ?? '');
 if (asked.endsWith('#speed') && !asked.includes(',')) history.replaceState(null, '', '#the-cay,crossing,speed');

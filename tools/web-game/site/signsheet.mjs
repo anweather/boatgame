@@ -8,7 +8,7 @@ import { Says } from '../../walk-page/page/says.js';
 
 const args = process.argv.slice(2), tools = args.includes('--from') ? resolve(args[args.indexOf('--from') + 1]) : fileURLToPath(new URL('../..', import.meta.url)), bare = args.includes('--bare'), folder = mkdtempSync(join(tmpdir(), 'signsheet-'));
 writeFileSync(join(folder, 'package.json'), '{"type":"module"}');
-for (const f of ['walk-sail/page/ring.js', 'walk-sail/page/signs.js', 'walk-page/page/says.js', 'web-game/site/page/beside.js']) if (existsSync(join(tools, f))) copyFileSync(join(tools, f), join(folder, f.split('/').at(-1)));
+for (const f of ['walk-sail/page/ring.js', 'walk-sail/page/signs.js', 'walk-page/page/says.js', 'walk-page/page/screen.js', 'web-game/site/page/beside.js']) if (existsSync(join(tools, f))) copyFileSync(join(tools, f), join(folder, f.split('/').at(-1)));
 for (const [f, name] of [['ring.js', 'Marks'], ['beside.js', 'Icons']]) writeFileSync(join(folder, f), readFileSync(join(folder, f), 'utf8').replace(`\nconst ${name} = {`, `\nexport const ${name} = {`));
 globalThis.innerWidth = 390;
 const { Marks } = await import(pathToFileURL(join(folder, 'ring.js')).href), { Icons } = await import(pathToFileURL(join(folder, 'beside.js')).href), css = ['walk-page/page/page.css', 'walk-sail/page/morning.css', 'web-game/site/page/site.css'].map((f) => readFileSync(join(tools, f), 'utf8')).join('\n');
