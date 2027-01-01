@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T18:23:54-07:00",
+ "at": "2026-12-31T19:02:58-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -76,9 +76,15 @@
   "open": 59,
   "all": 294
  },
- "workers": 3,
+ "workers": 4,
  "ask": null,
  "log": [
+  {
+   "title": "Six on a raft, Rar's jokes",
+   "line": "In final tests",
+   "at": "2026-12-31T19:03:00-07:00",
+   "url": "https://github.com/anweather/boatgame/actions/runs/53073053559"
+  },
   {
    "title": "Dam and its lake, in game",
    "line": "For build seven",
@@ -144,12 +150,6 @@
    "line": "For build seven",
    "at": "2026-12-31T14:34:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/perf/first-three-minutes/docs/research/speed/the-first-three-minutes"
-  },
-  {
-   "title": "Web: a job for the second",
-   "line": "Later web version",
-   "at": "2026-12-31T14:28:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-sailing-along/docs/work/reviews/web-game/sailing-along"
   }
  ]
 }
