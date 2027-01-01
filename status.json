@@ -1,5 +1,5 @@
 {
- "at": "2027-01-01T03:37:46-07:00",
+ "at": "2027-01-01T03:56:54-07:00",
  "days": [
   {
    "d": "2026-12-19",
@@ -77,11 +77,15 @@
   "all": 294
  },
  "workers": 5,
- "ask": null,
+ "ask": {
+  "title": "Approve web update",
+  "line": "Six on a raft",
+  "url": "https://github.com/anweather/boatgame/actions/runs/53126580911"
+ },
  "log": [
   {
    "title": "Web: six on a raft",
-   "line": "GitHub checks it",
+   "line": "Checks passed",
    "at": "2027-01-01T03:40:00-07:00",
    "url": "https://github.com/anweather/boatgame/actions/runs/53126580911"
   },
