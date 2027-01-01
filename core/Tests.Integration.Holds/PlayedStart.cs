@@ -47,6 +47,7 @@ public static class PlayedStart
         PlanFacesFilled.Fill();
         BrokenCliffsStep.Folder = Path.Combine(Root(), "unity/Assets/StreamingAssets", WallSets.FolderName);
         HomeVillageLaid.Fill();
+        MadeIslands.TownStands = CityStands.Of;
         CliffsAnswered.Fill();
         Tell(IslandWorld.Current);
     }

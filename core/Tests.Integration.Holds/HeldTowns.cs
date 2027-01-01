@@ -20,6 +20,7 @@ public static class HeldTowns
         var a = HeldIsland.Asked(island, $"world {world}, the city {kind}", cell);
         var shape = ((MadeGround)found[0].made).shape;
         var plan = IslandMaker.Settle(shape, sites.GrantOf(placed), sites.OrderOf(placed)).city;
+        a.roofsStop = plan.ships == null;
         float Ground(Vector2 p) => Mathf.Max(found[0].Height(found[0].centre + p), shape.banks.Masonry(p));
         Lay(a, plan, shape, Ground);
         Vector2 lo = plan.quayEnd, hi = plan.quayEnd;

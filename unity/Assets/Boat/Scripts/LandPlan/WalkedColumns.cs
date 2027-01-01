@@ -55,7 +55,7 @@ public partial class WalkedColumns
         public List<Solid> solids = new();
         public List<(Vector3 foot, Vector3 head)> climbs = new();
         public List<Vector3> from = new(), comes = new();
-        public bool edgeIsFree = true, comesAnywhere;
+        public bool edgeIsFree = true, comesAnywhere, roofsStop, slitsToo;
         public Func<Vector3, bool> free, comeTo, leaves;
         public Action<int, Action<int>> each = (many, one) =>
         {

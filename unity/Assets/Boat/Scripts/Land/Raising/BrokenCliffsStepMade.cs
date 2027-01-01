@@ -154,7 +154,21 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         if (!cliffs.Any) return null;
         g.look = CliffLook.Of(page, asked.cliff, asked.turf).InTheLee(asked.lee);
         if (cliffs.feet && CliffLook.LawnBy(cliffs, island.plan.made) is { } lawn) g.look = g.look.OnLawn(lawn);
-        return new IslandCliffs(cliffs, chunks);
+        return new IslandCliffs(cliffs, chunks) { Stands = island.plan.town == null ? null : () => TownOn(island, cliffs) };
+    }
+
+    static StandsOnRock TownOn(RaisedIsland island, BrokenCliffs cliffs)
+    {
+        var plan = island.plan;
+        var (fine, heights) = (island.fine, island.heights);
+        int n = island.n;
+        float step = island.step;
+        float Ground(float x, float z)
+        {
+            int i = Mathf.Clamp(Mathf.FloorToInt((x + plan.half) / step), 0, n - 2), j = Mathf.Clamp(Mathf.FloorToInt((z + plan.half) / step), 0, n - 2);
+            return fine != null && fine.Holds(i, j) || cliffs.InHole(x, z) ? float.NaN : BeachPlants.GroundAt(heights, n, step, plan.half, new Vector2(x, z));
+        }
+        return plan.town((at, round) => cliffs.HoleWithin(at.x - round, at.y - round, at.x + round, at.y + round)) is { } town ? new StandsOnRock(fine, Ground, town) : null;
     }
 
     public static IRockAfar FromAfar(IslandPlan plan, int worldSeed)

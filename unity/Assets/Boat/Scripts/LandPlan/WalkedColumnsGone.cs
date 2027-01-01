@@ -62,6 +62,7 @@ public partial class WalkedColumns
         if (!fits[b]) return false;
         float from = High(a), to = High(b);
         if (from - to > Drops && !Wide(cellOf[b], to, from)) return false;
+        if (asked.roofsStop && roof[a] < to) return false;
         if (swims[a] && swims[b]) return to - from < Hauls;
         if (swims[b] && water[cellOf[b]] - from <= Swims + 0.5f) return roof[b] >= Mathf.Max(from, to) + (from > water[cellOf[b]] ? HeadOf(cellOf[b]) : Afloat);
         if (to - from > (inTown[cellOf[b]] && (steep[a] || steep[b]) && !swims[a] ? TownSteps : Rises(a))) return false;
@@ -249,7 +250,7 @@ public partial class WalkedColumns
         {
             if (seen[s] || !into[s] || outOf[s]) continue;
             var hollow = Together(s, seen);
-            if (hollow.all.Count >= least && Broad(hollow.all)) all.Add(Told(hollow));
+            if (hollow.all.Count >= least && (asked.slitsToo || Broad(hollow.all))) all.Add(Told(hollow));
         }
         return all.OrderByDescending(h => h.area).ToList();
     }

@@ -648,6 +648,7 @@
     <GameModuleFile Include="$(Game)LandPlan/SpireStood.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SquaresBoxed.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/StandingIsle.cs"                             Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/StandsOnRock.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/StoneFeet.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/StoneLayers.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/StoneRest.cs"                                Module="landplan" />
@@ -3223,6 +3224,7 @@
     <GameModuleFile Include="$(Game)City/Game/CapWayGround.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/CarryPlan.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/CityIndoors.cs"                             Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/CityStands.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/ClothOnTheBoard.cs"                         Module="city" />
     <GameModuleFile Include="$(Game)City/Game/ComesAndGoes.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/CrewToldAtHome.cs"                          Module="city" />

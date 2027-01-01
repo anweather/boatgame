@@ -1,18 +1,11 @@
-# What still holds a player, the worst first (briefs 601 and 619, joined by 613): the place, how many places on it hold, the largest in square metres, and its shores more than 40 m from a way out of the water. A row may only shrink or go. Counted anew for 671 on the ground the game stands on: 3/bone and the second of 4/cone were there before and not seen, each a gap a metre wide between a street's edge and the wall that holds it. The two islands by whose brooks the old bank hung over cut rock hold nobody since brief 694 (BrookSquares). The three 708 found by rivers and brooks (4/539295632, 1/537460770, 1/536543104) hold nobody since 694's rule was merged in (716).
+# What still holds a player, the worst first (briefs 601 and 619, joined by 613): the place, how many places on it hold, the largest in square metres, and its shores more than 40 m from a way out of the water. A row may only shrink or go. Counted anew for 671 on the ground the game stands on: 3/bone and the second of 4/cone were there before and not seen, each a gap a metre wide between a street's edge and the wall that holds it. The two islands by whose brooks the old bank hung over cut rock hold nobody since brief 694 (BrookSquares). The three 708 found by rivers and brooks (4/539295632, 1/537460770, 1/536543104) hold nobody since 694's rule was merged in (716). Seven rows gone and 4/cone's cut by 719: with the city's own walls and streets told to the rock's second look, and the rock of the seventh build, they hold nobody.
 # place many largest shores
-1/castle 1 12.3 0
 6/caps 3 3.6 0
-1/chalk 4 2.5 0
 6/hulks 1 2.3 6
-3/bone 1 1.6 0
-4/cone 2 1.1 0
-1/539426768 2 1.0 0
 1/hulks 3 0.8 4
 5/hulks 2 0.6 6
-1/536018800 2 0.6 0
 3/caps 1 0.5 0
-1/home 1 0.4 0
+4/cone 1 0.4 0
 2/hulks 1 0.4 5
-1/538115952 3 0.3 0
 2/home 1 0.3 0
 1/sea-rocks 0 0.0 3

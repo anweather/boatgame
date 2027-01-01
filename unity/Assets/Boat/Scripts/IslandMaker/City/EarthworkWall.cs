@@ -64,6 +64,8 @@ public static class EarthworkWall
     public const float BedHigh = 2.6f, DarkBeds = 0.1f, BedLeans = 26f;
     public const int MostBeds = 5;
 
+    const float HidesBehind = 0.45f, BackedFrom = 1.2f;
+
     static KitRecipe Faced(string kit, EarthworkLooks looks, float length, IReadOnlyList<float> drops, float climbs, bool parapet, EarthworkWear wear, int seed, Vector2 ends)
     {
         var r = new KitRecipe(kit, Name, BuildingRole.Street, true, length, WallThick, seed) { Bones = BoneForm.Plain, dressed = true };
@@ -80,6 +82,7 @@ public static class EarthworkWall
             r.Plain(SolidShape.Box, look, at, size, turn);
         }
         Both(looks.face, new Vector3(mid, top - deepest * 0.5f, 0.35f - WallLean * deepest * 0.5f), new Vector3(slant, deepest, 0.7f), leans);
+        if (WallLean * deepest > HidesBehind) Both(looks.face, new Vector3(mid, top - (deepest + BackedFrom) * 0.5f, 0.5f), new Vector3(slant, deepest - BackedFrom, 0.4f), climbing);
         if (parapet) Both(looks.face, new Vector3(mid, top + over * 0.5f - 0.02f, thick * 0.5f + 0.01f), new Vector3(slant, over + 0.04f, thick - 0.02f), climbing);
         float least = Mathf.Min(0f, climbs * length), most = Mathf.Max(0f, climbs * length) + over;
         int beds = looks.living ? Mathf.Clamp(Mathf.RoundToInt((most - least + deepest) / BedHigh), 1, MostBeds) : 1;

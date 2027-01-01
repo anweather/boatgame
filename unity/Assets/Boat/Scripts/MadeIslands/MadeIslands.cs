@@ -502,6 +502,10 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
 
     public static System.Action<MadeIslands, int, PlacedIsland, IslandPlan, IslandShape> Planted;
 
+    public static System.Func<IslandPlan, CityPlan, IslandShape, System.Func<Vector2, float, bool>, List<WalkedColumns.Solid>> TownStands;
+
+    static void Stands(IslandPlan plan, CityPlan city, IslandShape shape) => plan.town = wanted => TownStands?.Invoke(plan, city, shape, wanted);
+
     public static System.Func<double> Clock = () => 0.0;
 
     readonly Dictionary<(int, int), (double asked, double coarseFrom, double coarseTo, double wholeFrom, double wholeTo)> took = new();
@@ -1418,6 +1422,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         plan.made = ground;
         if ((rivered || brooked) && sites.city == null) IslandRivers.Seen(plan);
         plan.streetsByTheMetre = sites.city != null && CityFloors.On;
+        if (plan.streetsByTheMetre) Stands(plan, sites.city, shape);
         if (CityFloors.Earthen(sites.city)) plan.cityGround = TroddenGiven.City(sites.city, ground);
         var flowing = brooked && IslandBrooks.Runs(shape) ? LowWork.Run(() => IslandBrooks.FlowOf(ground, plan.GridPoints(out float apart), apart, plan.half)) : null;
         var growth = IslandPlantsHanded.Fill(plan, shape, sites, w.seed, ground, land);

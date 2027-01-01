@@ -85,17 +85,18 @@ public sealed partial class BrokenCliffs
         doubted = Waiting(new HollowsChoked.Packed(hollows), x0, z0, tiles.wide, layers?.masses != null);
     }
 
-    static Func<(List<Look> looks, Func<Vector3, bool> surely)> Waiting(HollowsChoked.Packed hollows, int x0, int z0, int across, bool leaning) => () => Doubts(hollows.Whole(), x0, z0, across, leaning);
+    static Func<StandsOnRock, (List<Look> looks, Func<Vector3, bool> surely)> Waiting(HollowsChoked.Packed hollows, int x0, int z0, int across, bool leaning) => town => Doubts(hollows.Whole(), x0, z0, across, leaning, town);
 
-    static (List<Look> looks, Func<Vector3, bool> surely) Doubts(HollowsChoked hollows, int x0, int z0, int across, bool leaning)
+    static (List<Look> looks, Func<Vector3, bool> surely) Doubts(HollowsChoked hollows, int x0, int z0, int across, bool leaning, StandsOnRock town)
     {
         var looks = new List<Look>();
-        foreach (var (c, wide, deep) in hollows.Doubts(leaning ? SurelyJumpsLeaning : SurelyJumps, SurelyFits, leaning ? 1 : DoubtLeast, leaning))
+        foreach (var (c, wide, deep) in hollows.Doubts(leaning ? SurelyJumpsLeaning : SurelyJumps, SurelyFits, leaning ? 1 : DoubtLeast, leaning, town == null ? null : (i, j, floor) => town.Bars(x0 + i, z0 + j, floor)))
         {
             var lo = new Vector2(x0 + c % across, z0 + c / across);
             looks.Add(new Look(lo, lo + new Vector2(wide, deep), 0, 0));
         }
-        return (looks, p => hollows.Surely(Mathf.RoundToInt(p.x) - x0, Mathf.RoundToInt(p.z) - z0, p.y));
+        bool Surely(Vector3 p, int x, int z) => hollows.Surely(x - x0, z - z0, p.y) && !(town?.Bars(x, z, p.y) ?? false);
+        return (looks, p => Surely(p, Mathf.RoundToInt(p.x), Mathf.RoundToInt(p.z)));
     }
 
     void Kept(HollowsChoked hollows, CliffHold hold, int x0, int z0, int wide, int deep)

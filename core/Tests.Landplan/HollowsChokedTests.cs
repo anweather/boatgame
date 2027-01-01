@@ -48,6 +48,15 @@ public class HollowsChokedTests
         Assert.That(Of((x, z) => Open(z > 12 ? 9f : 0f)).heaped, Is.Empty, "a cliff's foot");
     }
 
+    [TestCase(false)]
+    [TestCase(true)]
+    public void AWayOutATownHasWalledUpIsNotCalledSure(bool walled)
+    {
+        var of = Of((x, z) => Open(In(x, z, 8, 14, 8, 14) ? 0f : In(x, z, 1, 7, 8, 14) ? (8 - x) * 0.3f : 2.4f));
+        Assert.That(of.Doubts(0.4f, 2.5f, 1, false, walled ? (x, z, _) => x == 5 : null), walled ? Is.Not.Empty : Is.Empty);
+        Assert.That(of.Surely(11, 11, 0f), Is.EqualTo(!walled));
+    }
+
     [Test]
     public void APocketUnderAnOverhangIsFoundToo()
     {

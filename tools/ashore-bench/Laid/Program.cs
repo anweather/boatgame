@@ -293,6 +293,7 @@ public static class Program
         GorgeLaid.Again = args.Contains("--again");
         GorgesAnswered.Fill();
         CliffsAnswered.Fill();
+        MadeIslands.TownStands = CityStands.Of;
         CliffsHanded.SeenBy(BrokenCliffsStep.FromAfar);
         BrokenCliffsStep.On = args.Contains("--cliffs");
         IslandWorld.Current.PlankWalks = args.Contains("--planks");

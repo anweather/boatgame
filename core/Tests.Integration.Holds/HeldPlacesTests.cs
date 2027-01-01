@@ -105,6 +105,20 @@ public class HeldPlacesTests
         }).Places().Count, Is.LessThanOrEqualTo(1));
     }
 
+    [TestCase(false, 1)]
+    [TestCase(true, 0)]
+    public void NobodyHaulsHimselfUpThroughTheFloorOverHim(bool roofsStop, int held) => Assert.That(Of((_, _) => -0.6f, a =>
+    {
+        a.roofsStop = roofsStop;
+        Box(a, 0f, 1.45f, 0f, 6f, 0.1f, 6f);
+        foreach (int s in new[] { -1, 1 })
+        {
+            Box(a, s * 3f, 2.6f, 0f, 0.3f, 2.4f, 6.3f);
+            Box(a, 0f, 2.6f, s * 3f, 6.3f, 2.4f, 0.3f);
+        }
+        Box(a, 1f, 1.47f, 1f, 1f, 0.1f, 1f);
+    }, 0f).Places().Count, Is.EqualTo(held));
+
     static float Harbour(float x, float z) => Mathf.Abs(x) < 15f && Mathf.Abs(z) < 15f ? -4f : 3f;
 
     [Test]
