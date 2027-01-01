@@ -22,6 +22,8 @@ public static class PassengerWordsOfTheWright
         add(Wright, PassengerSays.TooFar, "I float badly, I am mostly bone. A little nearer.");
         add(Wright, PassengerSays.GrownShut, "They stand like planks, and I have brought no saw. I wait.");
         add(Wright, PassengerSays.NoWayToHer, "I cannot get to her from here. Bring her about?");
+        add(Wright, PassengerSays.SheDrifts, "Nobody made her fast. Catch her first, I will be up at the slip.");
+        add(Wright, PassengerSays.CanoeComes, "They bring the canoe out. I made her, she will know me.");
         add(Wright, PassengerSays.Waits, "I have mine. Take your time, I am talking to her.");
         add(Wright, PassengerSays.CallsAfter, "She is leaving! One of us is still ashore, and it is me!");
         add(Wright, PassengerSays.LandsAgain, "Home. She came in like somebody who has eaten well.");

@@ -96,6 +96,21 @@ public sealed class Patches
 
     public PatchDials DialsOf(Skin skin) => skinDials[skin.index];
 
+    public bool HasDials(PatchDials thing, List<PatchDials> bySkin)
+    {
+        if (!dials.Equals(thing) || skinDials.Count != bySkin.Count) return false;
+        for (int s = 0; s < skinDials.Count; s++)
+            if (!skinDials[s].Equals(bySkin[s])) return false;
+        return true;
+    }
+
+    public PatchDials CopyDials(List<PatchDials> bySkin)
+    {
+        bySkin.Clear();
+        bySkin.AddRange(skinDials);
+        return dials;
+    }
+
     public void SetDials(Skin skin, PatchDials to)
     {
         if (skinDials[skin.index].Equals(to)) return;
@@ -457,6 +472,19 @@ public sealed class Patches
         for (int i = from; i < to; i++) if (which(i)) c++;
         return c;
     }
+
+    int Counted(bool[] which, Skin skin)
+    {
+        int from = skin?.first ?? 0, to = skin?.End ?? Count, c = 0;
+        for (int i = from; i < to; i++) if (which[i]) c++;
+        return c;
+    }
+
+    public int CountBurning(Skin skin = null) => Counted(burning, skin);
+
+    public int CountBurnt(Skin skin = null) => Counted(burnt, skin);
+
+    public int CountScorched(Skin skin = null) => Counted(scorched, skin);
 
     public PatchState StateOf(int i) => new(heat[i], (Wetness)wet[i], burning[i], burnt[i], scorched[i], pitch[i], burnStep[i], dryMs[i], broken[i]);
 

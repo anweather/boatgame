@@ -45,6 +45,7 @@ public sealed class SmallPlace
         }
         solids = PlaceSolids.Of(plan, ground);
         town = new TownLight(plan, ground, sightMost);
+        town.LetMakingGo();
         foreach (var k in town.block)
         {
             int first = vertices.Count;

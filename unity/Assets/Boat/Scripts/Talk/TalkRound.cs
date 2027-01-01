@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // The talks of a whole place, on the machine that decides (#1567): given where each of its people stands and how they are (TalkStand), and the players with their hands (Hearer), which one a raised hand is meant for (the nearest, and the nearer to the middle of the look: one within reach and look, never one talking to somebody else; a sleeper only when nobody else is meant), what they say (a Talker each), who calls out unasked (one at a time in the whole place, never over a talk), and what all that comes to as a few numbers (TalkSent) every machine makes the same words, murmur and turning from. A crew that has done its first job in the place is owed the shore they know of (Tells with nobody named), and the first grown one near enough says it with nobody asking. Whoever takes an ask from the board to go and see an island, or holds the chart up to it, is told what they wonder about it, or what they say to it, by the grown one nearest them in hail (SaysOfTheBoard), unless nobody is, soon. At the fire of an evening one tells another, unasked, the shore they all know of (KnownHere), once an evening and only when a player is near enough to overhear it, and the other answers. The first grown one with free hands within TalkSettings.firstMetres of a crew that has never talked raises their own hand to the nearest of them (MeetsFirst), once. A raised hand is a greeting and somebody always sees it (24 December): nobody near enough to talk, the nearest within TalkSettings.greetMetres hails back and the hand, still up, opens the talk once one is near; those who cannot stop, running from the rain or in somebody else's talk, look up and nod. A talk is broken off when its villager starts to run from the rain. When the village has left the crew a cloth on the board (VillageGift), whoever sits there nearest to one of them says why, once. What somebody asks from their own hand (asked, #1567) they say themselves, unless their hands cannot leave what they do; what then comes of it, a token taken or given back, a thing laid in their hand, their pay taken, a gift, is told here (Tells), and they say their line to it, and hold out their pay when all is done. When the world's clock has gone back, an earlier save opened in the same sitting, the talks still open end and all that was timed is forgotten, or nobody would call out or go on before the clock is where it was.
-public sealed class TalkRound : IRemembersTime
+public sealed partial class TalkRound : IRemembersTime
 {
     public const float StirsEvery = 20f;
 
@@ -28,7 +28,9 @@ public sealed class TalkRound : IRemembersTime
     readonly Dictionary<(int to, TalkSign sign), double> warned = new();
     readonly Dictionary<int, double> stirred = new();
     readonly List<int> order = new();
-    readonly List<Hearer> near = new();
+    readonly List<float> aways = new();
+    readonly List<Hearer> near = new(), ears = new();
+    readonly List<TalkSaid> saidNow = new();
     double lastCall = double.NegativeInfinity;
     (int who, int to, double at) echo = (-1, -1, double.PositiveInfinity);
     ShoreTold shore, other;
@@ -99,8 +101,9 @@ public sealed class TalkRound : IRemembersTime
     void TellsWhoIsOwed(double now, IReadOnlyList<TalkStand> stands, IReadOnlyList<Hearer> hearers, List<TalkSent> sent)
     {
         if (shore == null || now - lastCall < settings.callGapSeconds) return;
-        foreach (var h in hearers)
+        for (int nth = 0; nth < hearers.Count; nth++)
         {
+            var h = hearers[nth];
             if (!passes.owed.Waits(h.id, book)) continue;
             int says = aboutTheBoard.GrownNearest(h, stands, settings.firstMetres);
             if (says < 0) continue;
@@ -121,7 +124,7 @@ public sealed class TalkRound : IRemembersTime
             if (kind is TalkKind.Taken or TalkKind.Refused) t.TokenGone();
             if (!Answers(stands[i].mood)) continue;
             bool near = false;
-            foreach (var h in hearers) near |= h.id == to && Apart(stands[i], h) <= settings.leaveMetres;
+            for (int nth = 0; nth < hearers.Count; nth++) near |= hearers[nth].id == to && Apart(stands[i], hearers[nth]) <= settings.leaveMetres;
             if (!near) continue;
             t.ask = asked?.Invoke(i);
             if (t.ask is { state: AskState.Done })
@@ -185,8 +188,9 @@ public sealed class TalkRound : IRemembersTime
         wentBack = false;
         when = WhenAt(now);
         if (sign == TalkSign.Storm) book?.Done(CrewWatched.At(folk.town.cast, SpokenBook.StormHere), when.evening);
-        foreach (var h in hearers)
+        for (int nth = 0; nth < hearers.Count; nth++)
         {
+            var h = hearers[nth];
             if (!h.waving)
             {
                 up.Remove(h.id);
@@ -225,18 +229,27 @@ public sealed class TalkRound : IRemembersTime
         if (never) MeetsFirst(stands, hearers);
         bool anyTalk = false;
         order.Clear();
+        aways.Clear();
         for (int i = 0; i < talkers.Length; i++)
         {
             anyTalk |= talkers[i].talkingTo >= 0;
-            if (stands[i].Nearest(hearers) <= settings.callMetres + settings.passMetres || talkers[i].talkingTo >= 0) order.Add(i);
+            float here = stands[i].Nearest(hearers);
+            if (here <= settings.callMetres + settings.passMetres || talkers[i].talkingTo >= 0) InTurn(i, here);
         }
-        order.Sort((a, b) => stands[a].Nearest(hearers) is var x && stands[b].Nearest(hearers) is var y && x != y ? x.CompareTo(y) : a.CompareTo(b));
         foreach (int i in order) One(i, now, stands[i], hearers, ref anyTalk, sent);
         if (!anyTalk && aboutTheBoard.Says(now, stands, hearers, sent) is { } spoken) lastCall = now + Murmur.Seconds(Murmur.Said(spoken));
         if (!anyTalk) TellsWhoIsOwed(now, stands, hearers, sent);
-        if (!anyTalk && saysHowTimePasses && !NeverTalked && now - lastCall >= settings.callGapSeconds && passes.Says(now, hearers, h => aboutTheBoard.GrownNearest(h, stands, settings.callMetres), talkers, book, when, sent)) lastCall = now;
+        if (!anyTalk && saysHowTimePasses && !NeverTalked && now - lastCall >= settings.callGapSeconds && passes.Says(now, hearers, aboutTheBoard, stands, settings.callMetres, talkers, book, when, sent)) lastCall = now;
         if (!anyTalk && !homeAgain.Says(now, stands, hearers, book, when, ref lastCall, sent) && !(echo.who < 0 && ofTheWall.Says(now, stands, hearers, ref lastCall, sent)) && !SaysWhy(now, stands, hearers, sent)) ByTheFire(now, stands, hearers, sent);
         return sent;
+    }
+
+    void InTurn(int who, float away)
+    {
+        int at = aways.Count;
+        while (at > 0 && aways[at - 1] > away) at--;
+        order.Insert(at, who);
+        aways.Insert(at, away);
     }
 
     void WavesBack(Hearer h, double now, IReadOnlyList<TalkStand> stands, List<TalkSent> sent)
@@ -260,8 +273,9 @@ public sealed class TalkRound : IRemembersTime
         int who = -1;
         Hearer to = null;
         float least = settings.firstMetres;
-        foreach (var h in hearers)
+        for (int nth = 0; nth < hearers.Count; nth++)
         {
+            var h = hearers[nth];
             if (h.waving || meant.TryGetValue(h.id, out int whom) && talkers[whom].talkingTo == h.id) return;
             for (int i = 0; i < stands.Count; i++)
             {
@@ -275,56 +289,6 @@ public sealed class TalkRound : IRemembersTime
         if (to == null) return;
         talkers[who].hails = to.id;
         meant[to.id] = who;
-    }
-
-    void ByTheFire(double now, IReadOnlyList<TalkStand> stands, IReadOnlyList<Hearer> hearers, List<TalkSent> sent)
-    {
-        if (echo.who >= 0)
-        {
-            if (now < echo.at) return;
-            if (Sits(stands[echo.who])) sent.Add(ThreeHours.FromBeside(echo.who, echo.to, shore, other, now));
-            echo = (-1, -1, double.PositiveInfinity);
-            return;
-        }
-        float hour = settings.HourAt(now, World.Of(folk.town.centre));
-        if (shore == null || KnownHere.Overheard == null || KnownHere.Overheard() >= when.evening || hour < OverhearsFrom || hour > OverhearsTo || now - lastCall < settings.callGapSeconds) return;
-        int says = -1, hears = -1;
-        float least = OverhearsWithin;
-        for (int i = 0; i < stands.Count; i++)
-        {
-            float far = stands[i].Nearest(hearers);
-            if (far >= least || !Sits(stands[i]) || folk.people[i].age == AgeBand.Child) continue;
-            int beside = aboutTheBoard.Beside(i, stands, SitsBeside);
-            if (beside < 0) continue;
-            least = far;
-            says = i;
-            hears = beside;
-        }
-        if (says < 0) return;
-        KnownHere.Overhears?.Invoke(when.evening);
-        lastCall = now;
-        var tale = ThreeHours.TaleOf(says, shore, other);
-        sent.Add(new TalkSent(says, KnownHere.Neighbour + hears, (int)TalkKind.Shore, tale.number, true, now));
-        echo = (hears, says, now + Murmur.Seconds(Murmur.Said(Speech.Shore(folk.people[says], tale, now, settings))) + 1.6);
-    }
-
-    bool SaysWhy(double now, IReadOnlyList<TalkStand> stands, IReadOnlyList<Hearer> hearers, List<TalkSent> sent)
-    {
-        int gift = folk.town.voice == TaleWords.Home && KnownHere.WhyUnsaid != null && echo.who < 0 ? KnownHere.WhyUnsaid() : KnownHere.NoCloth;
-        float hour = settings.HourAt(now, World.Of(folk.town.centre)), least = OverhearsWithin;
-        if (gift == KnownHere.NoCloth || hour < OverhearsFrom || hour > OverhearsTo || now - lastCall < settings.callGapSeconds) return false;
-        int says = -1, to = -1;
-        for (int i = 0; i < stands.Count; i++)
-        {
-            if (!Sits(stands[i]) || folk.people[i].age == AgeBand.Child) continue;
-            foreach (var h in hearers)
-                if (Apart(stands[i], h) is var far && far < least) (least, says, to) = (far, i, h.id);
-        }
-        if (says < 0) return false;
-        lastCall = now;
-        sent.Add(new TalkSent(says, to, (int)TalkKind.Why, gift, true, now));
-        KnownHere.SaysWhy?.Invoke(gift);
-        return true;
     }
 
     public static bool Sits(TalkStand s) => s.byFire && Answers(s.mood);
@@ -355,10 +319,12 @@ public sealed class TalkRound : IRemembersTime
             return;
         }
         near.Clear();
-        foreach (var h in hearers)
+        for (int nth = 0; nth < hearers.Count; nth++)
         {
+            var h = hearers[nth];
             bool mine = meant.TryGetValue(h.id, out int whom) && whom == i;
-            near.Add(new Hearer { id = h.id, at = h.at, high = h.high, facing = h.facing, waving = h.waving && mine, handOut = h.handOut && mine });
+            if (ears.Count == nth) ears.Add(new Hearer());
+            near.Add(ears[nth].As(h, mine));
         }
         t.reason = stand.reason;
         t.shore = stand.mood == TalkMood.Child ? null : ThreeHours.TaleOf(i, shore, other);
@@ -372,7 +338,9 @@ public sealed class TalkRound : IRemembersTime
         t.how = saysHowTimePasses && t.talkingTo >= 0 && stand.mood != TalkMood.Child && !NeverTalked ? passes.For(t.talkingTo, now, book) : CrewLacks.Nothing;
         t.sign = Unwarned(near, now) ? sign : Speech.Danger(sign) ? TalkSign.Fair : sign;
         t.mayCall = was < 0 && !anyTalk && stand.mood != TalkMood.Child && now - lastCall >= settings.callGapSeconds;
-        foreach (var said in t.Step(now, near, settings))
+        saidNow.Clear();
+        t.Step(now, near, settings, saidNow);
+        foreach (var said in saidNow)
         {
             var kind = said.line.kind;
             if (was < 0 && t.talkingTo >= 0) sent.Add(new TalkSent(i, t.talkingTo, TalkSent.Opens, -1, false, now));

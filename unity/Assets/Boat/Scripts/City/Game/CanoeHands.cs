@@ -24,9 +24,16 @@ public static class CanoeHands
 
     static Vector3 On(LiveVillage village, Vector2 p) => new(p.x, Mathf.Max(village.High(p), -0.5f), p.y);
 
+    static int StayAt(List<LiveStay> stays, float t)
+    {
+        for (int k = 0; k < stays.Count; k++)
+            if (t >= stays[k].from && t < stays[k].to) return k;
+        return -1;
+    }
+
     public static bool Pulls(LiveVillage village, LivePerson one, float t, BoatPull pull)
     {
-        int at = one.stays.FindIndex(s => t >= s.from && t < s.to);
+        int at = StayAt(one.stays, t);
         if (at < 0 || one.stays[at].post is { abed: true } || one.stays[at].rides || at + 1 < one.stays.Count && one.stays[at].Walks && one.stays[at + 1].post is { abed: true }) return false;
         var stay = one.stays[at];
         var here = stay.Walks ? Flat(village.life.Where(one, t).at) : HomeVillageAlive.Foot(stay.post);

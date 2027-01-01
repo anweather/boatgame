@@ -116,7 +116,7 @@ public class WorldSound : MonoBehaviour
         Fires();
         if (!NewSounds.Ears) Surfing(ear);
         Falls(ear);
-        river.Hear(ear, transform);
+        river.Hear(ear, transform, theSea.InScene is { } around ? around.weather.Wind : default);
         Birds(ear);
         Rookery(ear);
         if (!NewSounds.Ears) Wood(ear);
@@ -264,7 +264,7 @@ public class WorldSound : MonoBehaviour
         if (NewSounds.Ears && rookery == null)
         {
             rookery = Voices.Loop("Birds", null, transform, true, BirdsMurmur.Near, BirdsMurmur.Far);
-            LoopsHeld.Into(rookery, HereRecipes.Rookery, 27);
+            LoopsHeld.IntoKept(rookery, HereRecipes.Rookery, 27);
         }
         if (!NewSounds.Ears) rookeryMade ??= System.Threading.Tasks.Task.Run(() => HereRecipes.Rookery.Looped());
         if (rookery == null)

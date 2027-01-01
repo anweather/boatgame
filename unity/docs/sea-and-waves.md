@@ -387,9 +387,9 @@ knows the shape is a ball: a world of another shape is a new `IWorldShape` and i
 boats, the waves' sums, the foam and the physics stay flat. The same drop bends the islands' ground, their trees,
 grass, reef, footprints and palms (their forward and depth passes; not their shadows), so the land meets the bent sea;
 since F27 the huts, the boats and the players bend by it too (`KitBent.hlsl`; `sky-and-light.md`, "The air"). `SeaRings` (plain C#, in the core, `SeaRingsTests`) plans the mesh: it reaches 5%
-past the horizon of an eye 500 m up (`SeaRings.ReachFor`: 25.7 km at 600 km, 47.0 km at 2,000, 83.8 km at 6,371) or,
+past the horizon of an eye 2 km up (`SeaRings.ReachFor`, `FarthestEye`: 51.4 km at 600 km, 93.9 km at 2,000, 167.6 km at 6,371; until brief 687 of one 500 m up, and from 1,000 m the line had corners where the mesh ended) or,
 on a flat world, 350 km (where an eye 500 m up sees its edge within a pixel of level); its rows are the old ones to
-5.8 km from the deck, to the bit, and grow 15% a row past `Reach.SeaReach` (6 km), where no wave is drawn; an eye 64 m
+5.8 km from the deck, to the bit, and grow 20% a row past `Reach.SeaReach` (6 km), where no wave is drawn; an eye 64 m
 or more over the sea (kept in steps of 64, 128 and 256 m) gets rows that thin with the distance in three dimensions
 (no fine middle under a high eye), and `SeaSpacing` (the shader, `_SeaFine.w`, `_SeaFar`), `Sea.MeshSpacingAt` and the
 foam's kernel take the same spacing. The mesh is made again when the eye crosses a step (by 10% of the step, `SeaRings.HeightSlack`, so an eye bobbing about a step does not make it again each crossing, T62) or the world's radius changes.
@@ -404,6 +404,17 @@ nearer and smaller past `Reach.DrawnAt`. Lint (`tools/work/rules/far.mjs`): the 
 copies before: `EarthBent`, the far island's clip and the sky's deck), no other shader asks `WorldBend()`, and in C# the
 drop is written only in the world's shapes. The sea's drawn edge against the horizon: `tools/views/far/sea-edge-views.txt` (the sea
 alone on magenta, `layer=sea`, at four radii and five heights) and `python tools/views/sea_edge.py <take>`.
+
+## The line where the sea meets the sky (687)
+
+The mesh stands within an eighth of a dot of the bent world's line, but a line so nearly level cut off at whole dots (or at quarters, with four samples) is drawn in steps hundreds of dots long. So `SeaLine.hlsl` does not cut it: over
+its last dot and a half the sea goes over into what the screen shows a dot and a half over the line (`SeaMeetsTheSky`, read through `SeaNear.hlsl`'s `OnScreenAt`), and the farthest water is drawn a fifth of a dot high (`SeaLineLifted`) so
+that none is missed. **Waves lower than the eye** stand less than a dot over the line and go with it; where the sea is tall beside the eye (`LineTallFrom`, its significant height over the eye's) nearness to the line is told by how far off the
+water lies, so a crest close by stays whole. Do not soften a crest by how edge-on it is: it was tried and frayed a gale's waves. Which way is up on the screen comes from the ray's own change from dot to dot: comparing heights on the screen
+(`ScreenFlipped`) cannot tell at the middle of the picture, which is where the line is.
+**The hair of haze** (`SeaLineHair`, once a corner): a clear evening 0.06 and a clear night 0 (a sharp line), a fair noon 0.43, damp air and thick weather 0.85, over 0.6 to 3 thousandths of a radian. It follows the air's reach (`Air.ReachIn`)
+and its thickness, and the sun's height by day. Only water within `SeaLineAsks` of the line is asked. `SeaLineTests` holds the numbers and the mesh's outline; how even a drawn line is: `python3 tools/sea-bench/line-steps.py <folder> [another]`
+over `node tools/sea-bench/line.mjs <folder> --views sea-line-views.txt`. Why and what else was tried: `docs/research/looks/the-seas-line/`.
 
 ## The far sea keeps its waves from height (F23)
 
@@ -439,7 +450,7 @@ gusts as long dark patches; all of it is gone by 4.5 km. Under 9 m the keyword i
 `python3 tools/sea-bench/corduroy.py <picture.png>` lays its water flat and says how much of the pattern one wave and one way make.
 **The air under a high eye is blue** (`HighAired`, 455): the haze's colour is the line's, a hundred kilometres of air and so pale; laid before water
 straight below it made the sea a flat grey from 1 km up. From `HighAirFrom` (100 m) to `HighAirWhole` (900 m) up it is turned blue (`HighAirBlue`) the more
-steeply one looks down; at the line, in fog and under a shut sky it stays as it was, and under a low sun a third is left. Nothing of it is compiled in at sea level.
+steeply one looks down; at the line, in fog and under a shut sky it stays as it was, and under a low sun four fifths are left. Nothing of it is compiled in at sea level.
 
 The far sea at midnight is not black: from 250 and 500 m it reads as the near sea does (27 to 30 of 255 at the guard's
 size). What the `black` rule caught there is a far island (13 to 14 km off) against it: clear air (`ClearReach` 60 km)

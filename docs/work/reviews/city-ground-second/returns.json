@@ -1,0 +1,10 @@
+{
+ "brief": 630,
+ "branch": "bugfix/city-ground-second",
+ "ready": true,
+ "page": null,
+ "look": ["00-face-after.jpg", "02-after.jpg", "11-stair-with-a-rope.jpg"],
+ "wrong": ["the black cone keeps 119 steps in seven cities, the worst 3.6 m, where short streets meet the great stair", "from straight below a gallery's edge still shows points of the ground's 1 m grid", "16 steps of 0.25 to 1.0 m are left in the cliff cities, most where a stair meets an old main stair", "15 people stand half over an edge where 12 did", "the ships' gangways were not touched; the bridge was changed and not looked at again"],
+ "next": ["see it in Unity: world 1's cliff city on foot", "the cone's great stair laid with resting places where the terraces meet it", "measure the planner's time in a cliff city"],
+ "ask": null
+}

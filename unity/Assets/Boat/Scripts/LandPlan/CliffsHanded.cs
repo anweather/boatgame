@@ -6,6 +6,7 @@ public sealed class CliffsAsked
 {
     public string rock;
     public LayerPage page;
+    public IMadeGround fine;
     public RockAslant aslant;
     public bool wet;
     public int seed;
@@ -21,9 +22,26 @@ public static class CliffsHanded
 {
     public delegate CliffsAsked Answer(IslandPlan plan, int worldSeed, float[] heights, int n, float step, List<Vector2> trees, List<Vector2> palms);
 
-    static Answer answer;
+    public delegate IRockAfar FromAfar(IslandPlan plan, int worldSeed);
 
-    public static void AnsweredBy(Answer by) => System.Threading.Volatile.Write(ref answer, by);
+    sealed class Answers
+    {
+        public Answer asked;
+        public FromAfar seen;
+    }
 
-    public static CliffsAsked Of(IslandPlan plan, int worldSeed, float[] heights, int n, float step, List<Vector2> trees, List<Vector2> palms) => System.Threading.Volatile.Read(ref answer)?.Invoke(plan, worldSeed, heights, n, step, trees, palms);
+    static Answers answers = new();
+
+    public static void AnsweredBy(Answer by) => System.Threading.Volatile.Write(ref answers, new Answers { asked = by, seen = answers.seen });
+
+    public static void SeenBy(FromAfar by) => System.Threading.Volatile.Write(ref answers, new Answers { asked = answers.asked, seen = by });
+
+    public static void LookedAtFromAfar(IslandPlan plan, int worldSeed)
+    {
+        if (plan.rockAfar is not { } rock) return;
+        rock.Look(() => System.Threading.Volatile.Read(ref answers).seen?.Invoke(plan, worldSeed));
+        if (!plan.coarse && !plan.outline) rock.Tell(plan, worldSeed);
+    }
+
+    public static CliffsAsked Of(IslandPlan plan, int worldSeed, float[] heights, int n, float step, List<Vector2> trees, List<Vector2> palms) => System.Threading.Volatile.Read(ref answers).asked?.Invoke(plan, worldSeed, heights, n, step, trees, palms);
 }

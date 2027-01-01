@@ -79,6 +79,7 @@ node tools/sea-bench/bench.mjs compare sea.png docs/golden/whitecaps.jpg beside.
   beach plants and a raft in plain colours, two shadow maps, the sea seen through to it all. The eye stands by the beach: `--inland` metres from the
   still water's line, `--along` it, `--up` over the ground or sea, `--face` degrees from inland. `--set _BeachLook=1` is `-beach`; `--dry` leaves the
   sea out; `--fine 2` draws twice as fine and halves. `beach-views.mjs <folder>` draws `beach-views.txt`'s views before and after in each light;
+  `--beach mouth` (brief 650) is the Valley Island's river where it meets the sea, with the game's own sea, sand and river water in one picture: `--inland` runs up the river, `--along` across it; `--weather humidity=0.45` for a fair day;
   `--beach cay` is the made starting cay (`-cay-made`; `Inputs/CayLand.cs`): `--along` and `--inland` are then its own side and ahead, `--stage woken|building|afloat|halfway|gone`
   how far the raft is; `cay-views.mjs <folder> [--dusk] [--sheet a.jpg]` draws its storyboard, `cay-views.txt`, 30 s to a minute a picture.
   `reads.mjs <a.spv>` counts a compiled shader's texture reads and sums. The reef's coral is `ReefGrowing`'s, drawn by `Reef.shader`. Not drawn: the shell grass, the forest's trees.
@@ -132,6 +133,7 @@ lists the skies a seed gives at its first dusks and dawns, to choose others. `fi
 
 ## The guards' own sums on our pictures (`line.mjs`, #1712)
 
+`--views sea-line-views.txt` draws the line from 1.6 to 1,000 m in every light (brief 687), and `python3 tools/sea-bench/line-steps.py <folder> [another]` says how even each is: how far its columns stray from the bent world's line and its largest jump, in dots. `--views climb-views.txt` draws the evening as one climbs, 9 to 500 m (brief 678). `--views aloft-views.txt` draws five lights from five heights, away from the light and toward it, instead (brief 673).
 `node tools/sea-bench/line.mjs <folder> [--only sunset,own-] [--set-of evening,night]` draws `line-views.txt` (sunset, dusk, dawn, nights and grey hours from a deck, the crow's nest,
 60, 250 and 500 m) and judges each picture by `tools/check/guards/horizon_rules.py` and `horizon-rules.mjs` as they stand: the square degrees of flat sea, how much brighter the sea is than the sky at
 the line, a block on it. `--judge` measures what is drawn already. The first run is 30 to 40 minutes (each sky and its foam, then kept), the next 5. On the sea the Mac measured it gave 10.5 and 11.2 levels at night where the

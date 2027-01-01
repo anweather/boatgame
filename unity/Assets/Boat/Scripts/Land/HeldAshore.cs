@@ -12,6 +12,21 @@ public static class HeldAshore
         return islands != null && !islands.CannotBeMadeAt(xz) && CrewToCome.WaitsForTheLand(islands.SolidAt(xz), Strewn.LandAt(islands.seed, xz), waited, most);
     }
 
+    public static bool BoatWaits(Transform boat)
+    {
+        var islands = Islands.Instance;
+        if (islands == null) return false;
+        var at = new Vector2(boat.position.x, boat.position.z);
+        return OpensAtTheSave.BoatWaits(islands.PlanAt(at) != null, islands.SolidAt(at), islands.HeightAt(at), islands.CannotBeMadeAt(at));
+    }
+
+    public static float LandUnder(Vector3 at)
+    {
+        var xz = new Vector2(at.x, at.z);
+        var islands = Islands.Instance;
+        return islands == null ? float.NegativeInfinity : islands.PlanAt(xz) != null ? islands.HeightAt(xz) : Strewn.LandAt(islands.seed, xz);
+    }
+
     public static IEnumerator Until(Vector3 at, float yaw, string why, float most, System.Func<bool> still)
     {
         float waited = 0f;

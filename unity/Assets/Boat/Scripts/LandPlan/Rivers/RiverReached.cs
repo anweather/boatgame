@@ -1,12 +1,19 @@
-// Where a river's land reaches at all (#1756): a map of squares round its courses and still waters, asked before anything else of a place, so that the rest of an island costs next to nothing.
+// Where a river's land reaches at all (#1756): a map of squares round its courses and still waters, asked before anything else of a place, so that the rest of an island costs next to nothing. And what a fall washes off the rock it comes down: no gravel lies on a face (688).
 using System.Collections.Generic;
 using UnityEngine;
 
 public sealed partial class RiverLand
 {
     public readonly List<RiverStrike> strikes = new();
+    public GreatFall great;
 
     public bool Reached(Vector2 p) => reaches.At(p);
+
+    static RiverHere WashedOff(RiverHere here)
+    {
+        if (here.face > 0f && here.beyond < 0f) here.gravel *= 1f - here.face;
+        return here;
+    }
 
     static float StillRound(RiverStill still) => Mathf.Max(still.half.x, still.half.y) + 24f;
 

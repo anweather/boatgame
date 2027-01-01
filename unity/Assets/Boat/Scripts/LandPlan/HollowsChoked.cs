@@ -22,9 +22,66 @@ public sealed class HollowsChoked
         column = new int[floor.Length];
         free = new bool[floor.Length];
         shut = new bool[floor.Length];
+        Columns(freeColumn);
+        for (int round = 0; round < Rounds && Choke() > 0; round++) { }
+    }
+
+    public sealed class Packed
+    {
+        const int Run = 64;
+        readonly int wide, deep;
+        readonly ushort[][] many;
+        readonly int[] free, shut;
+        readonly float[] floor;
+        readonly RareGrid roof;
+
+        public Packed(HollowsChoked of)
+        {
+            (wide, deep, floor) = (of.wide, of.deep, of.floor);
+            roof = new RareGrid(of.roof, float.MaxValue);
+            many = new ushort[(wide * deep + Run - 1) / Run][];
+            var open = new List<int>();
+            for (int c = 0; c < wide * deep; c++)
+            {
+                int here = of.first[c + 1] - of.first[c];
+                if (here == 0) continue;
+                (many[c / Run] ??= new ushort[Run])[c % Run] = checked((ushort)here);
+                if (of.free[of.first[c]]) open.Add(c);
+            }
+            free = open.ToArray();
+            var closed = new List<int>();
+            for (int k = 0; k < of.shut.Length; k++)
+                if (of.shut[k]) closed.Add(k);
+            shut = closed.ToArray();
+        }
+
+        public HollowsChoked Whole() => new(this);
+
+        internal void Into(out int wide, out int deep, out int[] first, out float[] floor, out float[] roof, out bool[] free, out int[] shut)
+        {
+            (wide, deep, floor, shut) = (this.wide, this.deep, this.floor, this.shut);
+            first = new int[wide * deep + 1];
+            for (int c = 0; c < wide * deep; c++) first[c + 1] = first[c] + (many[c / Run] is { } run ? run[c % Run] : 0);
+            free = new bool[wide * deep];
+            foreach (int c in this.free) free[c] = true;
+            roof = this.roof.Whole(floor.Length);
+        }
+    }
+
+    HollowsChoked(Packed from)
+    {
+        from.Into(out wide, out deep, out first, out floor, out roof, out var freeColumn, out int[] closed);
+        column = new int[floor.Length];
+        free = new bool[floor.Length];
+        shut = new bool[floor.Length];
+        Columns(freeColumn);
+        foreach (int k in closed) shut[k] = true;
+    }
+
+    void Columns(bool[] freeColumn)
+    {
         for (int c = 0; c < wide * deep; c++)
             for (int k = first[c]; k < first[c + 1]; k++) (column[k], free[k]) = (c, freeColumn[c]);
-        for (int round = 0; round < Rounds && Choke() > 0; round++) { }
     }
 
     float jump = Jump, room = Head;

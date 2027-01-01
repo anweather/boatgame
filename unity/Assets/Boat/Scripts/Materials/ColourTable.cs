@@ -10,12 +10,14 @@ public sealed class ColourTable
 
     readonly Texture2D colours;
     readonly Color dot;
-    readonly Dictionary<string, int> places = new();
+    readonly TintPlaces places;
+    readonly HashSet<int> painted = new();
 
     public readonly Material look;
 
-    public ColourTable(Material from, string name)
+    public ColourTable(Material from, string name, TintPlaces places = null)
     {
+        this.places = places ?? new TintPlaces(Most);
         dot = StandInLooks.FirstDot(from.GetTexture(MapId), from.GetTextureOffset(MapId));
         colours = new Texture2D(Most, 1, TextureFormat.RGBAFloat, false, true) { name = "Colours over " + from.name, filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
         look = new Material(from) { name = name, hideFlags = HideFlags.DontSave };
@@ -25,16 +27,20 @@ public sealed class ColourTable
         look.SetColor(TintId, Color.white);
     }
 
+    public const float V = 0.5f;
+
+    public static float U(int place) => (place + 0.5f) / Most;
+
     public Vector2 At(string tint, Material tinted)
     {
-        if (!places.TryGetValue(tint, out int i))
+        int i = places.Of(tint);
+        if (painted.Add(i))
         {
-            i = places[tint] = places.Count;
             if (i >= Most) throw new System.InvalidOperationException($"more than {Most} tints over {look.name}");
             var c = tinted.GetColor(TintId).linear;
             colours.SetPixel(i, 0, new Color(c.r * dot.r, c.g * dot.g, c.b * dot.b, c.a * dot.a));
             colours.Apply(false);
         }
-        return new Vector2((i + 0.5f) / Most, 0.5f);
+        return new Vector2(U(i), V);
     }
 }

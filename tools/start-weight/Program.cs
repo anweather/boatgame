@@ -8,7 +8,7 @@ using System.Reflection;
 using System.Threading;
 using UnityEngine;
 
-public static class Program
+public static partial class Program
 {
     const double MB = 1048576.0;
     static readonly Stopwatch clock = Stopwatch.StartNew();
@@ -53,7 +53,8 @@ public static class Program
 #endif
         bool walked = args.Contains("walk") || args.Contains("deep");
         if (args.Contains("deep")) deep = 4;
-        var switches = args.Skip(1).Where((a, k) => a != "walk" && a != "deep" && a != "castle" && a != "island" && args[k] != "island").ToArray();
+        stands = args.Contains("stands");
+        var switches = args.Skip(1).Where((a, k) => a != "walk" && a != "deep" && a != "castle" && a != "voyage" && a != "near" && a != "city" && a != "ship" && a != "storm" && a != "stands" && a != "island" && args[k] != "island" && args[k] != "city").ToArray();
         typeof(CommandLine).GetField("given", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, AllNew.Started(new[] { "Boat", AllNew.Flag }.Concat(switches).ToArray()));
         PlanFacesFilled.Fill();
         BrokenCliffsStep.Folder = Path.Combine(Root(), "unity/Assets/StreamingAssets", WallSets.FolderName);
@@ -73,6 +74,14 @@ public static class Program
             foreach (var step in RaisingStep.ByMake) step.Make(island);
             stood.Add((name, island));
             Said(name + $" made, {island.n} across");
+            if (!stands) return;
+            VoyageHeld.HandedOver(island);
+            Said(name + " once it stands");
+        }
+        if (args.Contains("voyage"))
+        {
+            Voyage(world, seed);
+            return 0;
         }
         int only = Array.IndexOf(args, "island");
         if (only >= 0)
@@ -85,10 +94,36 @@ public static class Program
                 Said("the seas laid out");
                 var into = new List<IslandPlan>();
                 alone.In(seed, placed.i, placed.j, into);
-                Said($"{key} {placed.recipe.biome.id} planned");
+                Said($"{key} {placed.recipe.biome.id} planned, at {placed.centre.x:0} {placed.centre.y:0}");
                 Stand(key, into[0]);
             }
             if (walked) Walked(stood, null);
+            return 0;
+        }
+        if (args.Contains("city"))
+        {
+            City(world, seed, args.SkipWhile(a => a != "city").Skip(1).FirstOrDefault(a => a[0] != '-'), walked);
+            return 0;
+        }
+        if (args.Contains("ship"))
+        {
+            Ship(walked);
+            return 0;
+        }
+        if (args.Contains("storm"))
+        {
+            Storm(world, seed, walked);
+            return 0;
+        }
+        if (args.Contains("near"))
+        {
+            var isle = world.NearIsle(seed);
+            Said($"the near village's island planned, at {isle.centre.x:0} {isle.centre.y:0}");
+            Stand("the near village's island", isle);
+            var laid = NearIsleHanded.HandInLaid(world);
+            var made = new NearIsleMade(laid);
+            Said("the near village laid, as its island's scene asks for it");
+            if (walked) Walked(stood, new Dictionary<string, object> { ["the near village as laid"] = laid, ["the near village as made"] = made });
             return 0;
         }
         if (args.Contains("castle"))
@@ -110,6 +145,8 @@ public static class Program
             var paved = isle.Paved;
             var far = isle.Far;
             Said("its paving and how it looks from far off");
+            var held = TownHeld(isle);
+            if (walked) Walked(stood, held);
             if (walked) Walked(stood, new Dictionary<string, object> { ["the town's plan"] = isle.Plan, ["from far off"] = far, ["the paving"] = paved, ["the isle"] = isle });
             return 0;
         }
@@ -157,7 +194,32 @@ public static class Program
         return 0;
     }
 
+    static void Voyage(IslandWorld world, int seed)
+    {
+        const double Hours = 3.0, Each = 0.5;
+        const float OutOfReach = 9000f;
+        var voyage = new VoyageHeld(world, seed);
+        var way = voyage.Way(12);
+        Console.WriteLine($"{way.Count - 2} islands, {VoyageHeld.Long(way) / 1000f:0} km there and back in {Hours} hours");
+        void Weighed(string when)
+        {
+            Console.WriteLine($"{when}: kept {VoyageHeld.KeptMB():0} MB, {voyage.Standing} islands standing of {voyage.Made} raised so far, {clock.Elapsed.TotalSeconds:0} s; {voyage.Source}");
+            Console.WriteLine("  " + string.Join(", ", voyage.WhoHolds(12).Select(w => $"{w.who} {w.mb:0.0}")));
+        }
+        double next = 0.0;
+        voyage.Sail(way, Hours, 9.0 * 3600.0, hour =>
+        {
+            if (hour < next - 1e-6) return;
+            next += Each;
+            Weighed($"hour {hour:0.0}");
+        });
+        var andBack = new List<Vector2> { way[0], way[0] + new Vector2(0f, -OutOfReach), way[0] };
+        voyage.Sail(andBack, 0.3, (9.0 + Hours) * 3600.0, _ => { });
+        Weighed("home's shore again, with all that stood beyond it let go");
+    }
+
     static int deep = 1;
+    static bool stands;
 
     static void Meshes(string name, RaisedIsland island)
     {
@@ -170,7 +232,8 @@ public static class Program
         foreach (var tile in g.tiles ?? Array.Empty<GroundTiles.Tile>()) tiles += tile.verts.Length * 12.0 + tile.tris.Length * 4.0;
         rows.Add(("ground", ground, tiles));
         var r = island.Of<RocksStep.Made>();
-        if (r.cut != null) rows.Add(("rocks", r.cut.SelectMany(c => c.levels).Sum(l => l.verts.Length * 72.0 + l.tris.Length * 4.0) + r.rocks.farVerts.Length * 72.0 + r.rocks.farTris.Length * 4.0, r.rocks.verts.Length * 12.0 + r.rocks.tris.Length * 4.0));
+        double rock = r.rocks?.looks != null ? 36.0 : 28.0;
+        if (r.cut != null) rows.Add(("rocks", r.cut.SelectMany(c => c.levels).Sum(l => l.verts.Length * rock + l.tris.Length * 4.0) + r.rocks.farVerts.Length * rock + r.rocks.farTris.Length * 4.0, r.rocks.verts.Length * 12.0 + r.rocks.tris.Length * 4.0));
         foreach (var piece in (island.Of<PathStonesStep.Made>().pieces ?? new List<PathStonesStep.Piece>()).SelectMany(p => p.levels)) stones += piece.verts.Length * 40.0 + piece.tris.Length * 4.0;
         rows.Add(("the paths' stones", stones, 0.0));
         foreach (var (what, drawn, solid) in rows) Console.WriteLine($"  {name}, its {what}'s meshes: {drawn / MB:0.0} MB drawn on the card, as much again in memory while readable; {solid / MB:0.0} MB for what feet touch");
@@ -205,6 +268,7 @@ public static class Program
             foreach (var t in a.GetTypes().Where(t => !t.ContainsGenericParameters))
                 foreach (var f in t.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly).Where(f => !f.IsLiteral && !f.FieldType.IsPrimitive && !f.IsDefined(typeof(ThreadStaticAttribute), false)))
                     Weighed(t.FullName + "." + f.Name, f.GetValue(null));
+        if (stands) return;
         foreach (var (name, island) in stood) Meshes(name, island);
     }
 }

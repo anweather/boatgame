@@ -7,6 +7,8 @@ public sealed class HandsAndPurses : MonoBehaviour
 {
     public const float SeenTo = 30f, HipRound = 0.17f, PalmRound = 0.13f, LidRound = 0.3f, PersonRound = 0.26f, PersonWithin = 1.9f, RunsFrom = 2.6f, StepsEvery = 0.36f;
 
+    static readonly KitComing.Pictures oneAPicture = new();
+
     sealed class Drawn
     {
         public string key;
@@ -24,14 +26,15 @@ public sealed class HandsAndPurses : MonoBehaviour
         public void Be(string wanted, Transform under, System.Action<KitRecipe> make)
         {
             if (wanted == key) return;
+            if (wanted != null && !oneAPicture.Turn(GameClock.Frame))
+            {
+                (count, id) = (int.MinValue, null);
+                return;
+            }
             Gone();
             key = wanted;
             if (wanted == null) return;
-            var r = TradeThings.New(wanted);
-            make(r);
-            var mesh = KitMesh.Made();
-            mesh.Add(r, Vector3.zero, Quaternion.identity);
-            at = KitDrawn.Draw(under, wanted, mesh, false);
+            using (Cost.Of("HandsAndPurses.Make")) at = KitDrawn.Draw(under, wanted, TradeShapes.One(wanted, make), false);
         }
 
         public void Gone()

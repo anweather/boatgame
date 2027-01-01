@@ -122,11 +122,18 @@ public sealed partial class Where
                 return hides ? Cast(b) : b;
             }).ToArray(), own, square, hides));
         }
-        if (g.squares == null) ground.Add(Batch.Of("the ground", island.verts, g.tris, true, true));
+        if (g.points != null)
+            for (int k = 0; k < g.points.Squares; k++)
+            {
+                if (g.points.SquareOf(k) is not { } square) continue;
+                var at = Array.ConvertAll(square.points, p => p.position);
+                Levels(square.of, l => l == 0 ? "the ground, whole" : "the ground, thin " + l, square.of.levels.Select(l => (Array.ConvertAll(l.corners, c => at[c]), l.tris)), true, 2, 768f);
+            }
+        else if (g.squares == null) ground.Add(Batch.Of("the ground", island.verts, g.tris, true, true));
         else foreach (var of in g.squares) Levels(of, l => l == 0 ? "the ground, whole" : "the ground, thin " + l, of.levels.Select(l => (CornerPiece.Taken(island.verts, l.corners), l.tris)), true, 2, 768f);
         if (g.squares != null) Console.WriteLine($"the ground in {g.squares.Count} squares, at each level {string.Join(", ", Enumerable.Range(0, 4).Select(l => g.squares.Sum(q => q.Triangles(l))))}");
-        if (g.skin != null) ground.Add(Batch.Of("the ground, fine skin", g.skin.verts, g.skin.tris, true, true));
-        farGround.Add(Batch.Of("the ground, far", g.farVerts, g.farTris, true, true));
+        foreach (var square in g.skinSquares ?? Array.Empty<FineSquare>()) ground.Add(Batch.Of("the ground, fine skin", CornerPiece.Taken(g.skin.verts, square.corners), square.tris, true, true));
+        if (g.farVerts != null) farGround.Add(Batch.Of("the ground, far", g.farVerts, g.farTris, true, true));
         foreach (var c in island.Of<RocksStep.Made>().cut ?? new()) Levels(c.square, l => l == 0 ? "loose rocks" : "loose rocks, joined", c.levels.Select(l => (l.verts, l.tris)), false, 1, 1024f);
         if (island.Of<RocksStep.Made>().rocks is { } rocks && rocks.farVerts is { Length: > 0 }) farGround.Add(Batch.Of("loose rocks, far", rocks.farVerts, rocks.farTris, false));
         foreach (var c in island.Of<PathStonesStep.Made>().pieces ?? new()) Levels(c.square, _ => "path stones", c.levels.Select(l => (l.verts, l.tris)), false, 9, 1024f, false);
@@ -271,7 +278,8 @@ public sealed partial class Where
         if (away < Reach.GroundNear)
             foreach (var (of, shapes, own, square, castsFar) in levelled)
             {
-                int level = of.At(of.Away(eye), 0);
+                if (shapes.Length == 0) continue;
+                int level = Mathf.Min(of.At(of.Away(eye), 0), shapes.Length - 1);
                 if (Before)
                 {
                     if (shapes[0] is { } whole) Join(castsFar ? "the ground, whole" : whole.part, castsFar ? 384f : whole.part == "path stones" ? 1e6f : 256f, whole);
@@ -284,7 +292,7 @@ public sealed partial class Where
                     continue;
                 }
                 if (!Hid(shape.lo, shape.hi)) Join(castsFar ? "the ground, thin, joined" : shape.part, square, shape);
-                if (castsFar) all.Add(ShadeOnly(shapes[own - 1]));
+                if (castsFar) all.Add(ShadeOnly(shapes[Mathf.Min(own, shapes.Length) - 1]));
             }
         if (Before) Joined(all, true, false);
         Cliffs(all, eye);

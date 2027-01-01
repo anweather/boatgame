@@ -1,0 +1,22 @@
+{
+ "brief": 649,
+ "branch": "perf/what-is-held",
+ "ready": true,
+ "page": null,
+ "look": [],
+ "wrong": [
+  "never run in Unity: a thing let go too soon would be missing or have no colour, on worked ground, in the near village or at home",
+  "the card holds as much as before; only what is in plain memory fell",
+  "the castle town's houses and people, the sounds and the great cities were not weighed",
+  "three tests of seed 1's kept print and one plant in the rock are red, as they are on the fourth play build",
+  "the PC command's five places were never flown to"
+ ],
+ "next": [
+  "node tools/measure/held.mjs with the fourth build before and this branch after, both development builds, then three minutes' walk",
+  "the great storm's shapes let go once drawn, 49 MB",
+  "the castle town weighed as the near village was",
+  "the landing sand packed and a rock's corner in a third of the room, about 155 MB on the card, if the user allows a look to change by a hair",
+  "say whether the fourth build's other print of seed 1 is meant, and keep it anew"
+ ],
+ "ask": "May the sand one lands on and the rocks' corners be packed smaller on the card (about 155 MB at home), though a colour may change by a hair?"
+}

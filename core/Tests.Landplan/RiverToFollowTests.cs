@@ -271,7 +271,8 @@ public class RiverToFollowTests
         }
         TestContext.Out?.WriteLine($"{before} riffles come into sight that were heard before; loudest riffle {most[0]:0.00}, fall {most[1]:0.00}, slack {most[2]:0.00}, spring {most[3]:0.00}");
         Assert.That(before, Is.GreaterThan(1));
-        Assert.That(most.Min(), Is.GreaterThan(0.08f));
+        Assert.That(most.Take(RiverHeard.Roar).Min(), Is.GreaterThan(0.08f));
+        Assert.That(most[RiverHeard.Roar], Is.Zero, "a great fall roars where there is none");
     }
 
     [Test]

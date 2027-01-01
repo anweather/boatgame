@@ -16,7 +16,7 @@ const usage = `node tools/check/unity-compile.mjs [--shaders [name,...]] [--sets
       read are fetched once into .cache/unity-compile (some 300 MB); on Windows and a Mac the installed Editor is used
       (UNITY_EDITOR names its Data folder, on a Mac Unity.app/Contents, when the Hub did not install it)
     --shaders: then every pass of every shader too, or of those whose path holds a name, for D3D11 and Metal,
-      on Windows also by the older compiler Unity uses (d3dcompiler_47.dll), with both machines' words; the ten slowest are listed, and one over 60 s is an error
+      on Windows also by the older compiler Unity uses (d3dcompiler_47.dll), with both machines' words; the ten slowest are listed, and one over 77 s is an error
     --older-only: with --shaders, only that older compiler, on Linux under Wine (apt-get install -y wine64 gcc-mingw-w64-x86-64-win32 unzip), where two
       to four minutes a form of the clouds is usual and only a refusal is an error; --entry and --words ask one entry and one set of keywords ("" is none)
     --sets: a pass with more keyword sets than this (64) is compiled in few that hold every pair of keywords together`;

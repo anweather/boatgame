@@ -15,5 +15,7 @@ public static class StartPlace
 
     public static Vector2? Eye { get; set; }
 
+    public static void Opens(Vector2? at) => Eye = at;
+
     public static bool FairHeld { get; set; }
 }

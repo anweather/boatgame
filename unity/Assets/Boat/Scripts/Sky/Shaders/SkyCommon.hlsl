@@ -63,6 +63,7 @@ TEXTURE2D(_CloudCeilings); SAMPLER(sampler_CloudCeilings);
 float _SeaLevel;
 float3 _SunDirection, _SunColor;
 float _SunDisc;
+float4 _SkyHere;
 float4 _MoonDir;
 float3 _HorizonColor, _AmbientTop, _AmbientBottom;
 
@@ -513,6 +514,7 @@ static const float ScudFull = 0.8;
 static const float ScudCover = 0.55;
 static const float ScudDense = 1.2;
 static const float ScudFarthest = 30000.0;
+static float RagLow = 0.0, RagCotton = 1.0, ScudSlope = 5.0, RagBody = 1.0;
 
 float StormSize(float dark)
 {
@@ -552,7 +554,7 @@ float ScudAt(float3 q, float h, float amount, float dist)
     float n = SAMPLE_TEXTURE3D_LOD(_CloudShape, sampler_CloudShape, q / float3(1500.0, 600.0, 1500.0) + 0.23, 0).r * 0.6
             + SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, q / 600.0 + 0.61, 0).r * 0.4;
     float fade = dist < 0.0 ? 1.0 : 1.0 - smoothstep(ScudFarthest * 0.5, ScudFarthest, dist);
-    return saturate((n * profile - (1.0 - amount * ScudCover)) * 5.0) * ScudDense * fade;
+    return saturate((n * profile - (1.0 - amount * ScudCover)) * ScudSlope) * ScudDense * fade;
 }
 
 static const float DeckFull = 0.3;
@@ -1073,7 +1075,13 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     float3 o = float3(0.0, Earth + camera.y, 0.0);
     float start, end;
     if (!CloudLayerAlong(o, d, start, end)) return float4(0, 0, 0, 1);
-    float scale = 1.0 / max(_CloudStepScale, 0.1);
+    RagLow = RagAt(sun);
+    RagCotton = lerp(1.0, RagHeap, RagLow);
+    RagBody = lerp(1.0, RagBodyWide, RagLow);
+    ScudSlope = lerp(5.0, RagScud, RagLow);
+    float duskSoft = 0.0;
+    [branch] if (RagLow > 0.0) duskSoft = RagLow * max(smoothstep(0.0, DuskWhole, _Afterglow.x), smoothstep(RagGreyFrom, RagGreyWhole, _SkyHere.z));
+    float scale = lerp(1.0, RagStride, duskSoft) / max(_CloudStepScale, 0.1);
     float ds = clamp(25.0 + start * 0.006, 25.0, 400.0) * scale;
     float farFrom = max(start, FarBandFrom);
     float farStride = max(end - farFrom, 0.0) / FarBandStrides;
@@ -1092,7 +1100,8 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     float3 underGlow = breaks > 0.0 ? SunAt(0.0, sun) * BreakUnderGlow * breaks * lerp(1.0, phase, 0.5) : 0.0;
     float3 lightFrom = sun;
     float lightLeast = _CloudFluff > 0.0 ? LightLeastSoft : LightLeast;
-    [branch] if (_Afterglow.x > 0.0) lightFrom = GlowWay(sun, SeaOfCloudSeen());
+    lightLeast = lerp(lightLeast, RagLightLeast, duskSoft);
+    [branch] if (_Afterglow.x > 0.0) lightFrom = GlowWay(sun);
     GlowRound around = (GlowRound)0;
     [branch] if (_Afterglow.x > 0.0 && SeaOfCloudSeen())
     {
@@ -1346,7 +1355,7 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
             castSpot = CastSpot;
             farHeap = FarHeapShare(t) * (1.0 - front) * (1.0 - storm) > frac(jitter + i * 0.618034);
             floorHere = SeaOfCloudSeen() ? CastHere * FloorShare() : 0.0;
-            toward = LightAsked(inFarBand ? FarBandSunSamples : t < 20000.0 ? 6 : 3, t > FarOffTheMap, farHeap, d, lightFrom, mu);
+            toward = LightAsked(inFarBand ? FarBandSunSamples : t < 20000.0 && duskSoft < 0.5 ? 6 : 3, t > FarOffTheMap, farHeap, d, lightFrom, mu);
 #if defined(SKY_MOUNTAIN) || defined(SKY_STORM_ALOFT)
             TuftsShade = false;
 #else
@@ -1488,7 +1497,6 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
                 else glowing = GlowOnCloud(d, sun, p, t, shaded, highIn, storm) + flash;
                 l = GlowComesIn(l, glowing);
             }
-            [branch] if (_Afterglow.x > 0.0 && _CloudFluff > 0.0 && !SeaOfCloudSeen()) l += BurningEdge(d, sun, p, t, castOd) * (1.0 - storm);
             [branch] if (Silver > 0.0)
             {
                 float3 moonlight = sunAtIt * _CloudLight * (1.0 - StormShadeDepth * storm * StormShadeBelow(p.y));
@@ -1584,6 +1592,12 @@ float4 Clouds(float3 d, float3 sun, float2 pixel, float jitter, float3 behind, f
     [branch] if (airOnly > 0.0) light = lerp(light, airBefore * (1.0 - transmit), airOnly);
     [branch] if (Silver > 0.0) light = Silvered(light / max(1.0 - transmit, 1e-4)) * (1.0 - transmit);
     [branch] if (max(_CloudSea, _CloudFluff) > 0.0) transmit = saturate((transmit - MarchEnds) / (1.0 - MarchEnds));
+    [branch] if (RagLow > 0.0 && _Afterglow.y > RagFirmFrom && transmit < 1.0)
+    {
+        float firm = pow(max(transmit, 1e-5), 1.0 + RagFirm * smoothstep(RagFirmFrom, RagFirmWhole, _Afterglow.y));
+        light *= (1.0 - firm) / (1.0 - transmit);
+        transmit = transmit > 1e-5 ? firm : 0.0;
+    }
     [branch] if (_StormAfarWay.w > 0.0 && melted > 0.0)
     {
         light *= 1.0 - melted;
@@ -1717,12 +1731,16 @@ float3 CirrusSunlight(float3 d, float3 sun)
     return SunAt(CirrusHeight, sun) * 0.75 * (0.6 + 0.4 * Phase(dot(d, sun), 0.5));
 }
 
+#include "VeilsTorn.hlsl"
+
 float3 Cirrus(float3 d, float3 sun, float3 sky)
 {
+    [branch] if (VeilsQuiet >= 1.0) return sky;
 #ifdef SKY_HIGH_CLOUDS
     return HighSeen(d, sun, sky);
 #endif
     float cover = CirrusCover(d);
+    cover *= 1.0 - VeilsQuiet;
     if (cover <= 0.0) return sky;
     float3 lit = CirrusSunlight(d, sun) + _AmbientTop * 0.5;
     [branch] if (_CirrusCombed > 0.0) lit = CombedLight(d, sun);
@@ -1731,7 +1749,6 @@ float3 Cirrus(float3 d, float3 sun, float3 sky)
 }
 
 #include "LowSunRays.hlsl"
-#include "VeilsTorn.hlsl"
 
 float3 Veils(float3 d, float3 sun, float3 sky)
 {
@@ -1759,12 +1776,15 @@ float3 Veils(float3 d, float3 sun, float3 sky)
 #endif
         float3 white = lit * 0.75 * (0.6 + 0.4 * Phase(mu, 0.5)) + _AmbientTop * 0.5;
         [branch] if (_Afterglow.x > 0.0) white = lerp(white, GlowOnHigh(d, sun, 9000.0), _Afterglow.x);
-        float streak = Noise2Lod(dr / float2(40000.0, 15000.0), 0.52, SheetLod(9000.0, d, 15000.0 / 64.0));
-        sky = lerp(sky, white, saturate(w.r * (0.7 + 0.3 * streak) * 0.5) * fade);
+        float streak = 0.5;
+        [branch] if (VeilsQuiet < 1.0) streak = Noise2Lod(dr / float2(40000.0, 15000.0), 0.52, SheetLod(9000.0, d, 15000.0 / 64.0));
+        sky = lerp(sky, white, saturate(w.r * (0.7 + 0.3 * streak) * 0.5) * fade * (1.0 - QuietThins * VeilsQuiet));
         float angle = acos(clamp(mu, -1.0, 1.0)) * 57.29578;
-        float ring = exp(-pow((angle - 22.5) / 1.1, 2.0)) + 0.3 * exp(-pow(max(angle - 22.5, 0.0) / 3.0, 2.0)) * step(22.5, angle);
+        float offTheRing = (angle - 22.5) / 1.1, ring = exp(-offTheRing * offTheRing) + 0.3 * exp(-pow(max(angle - 22.5, 0.0) / 3.0, 2.0)) * step(22.5, angle);
         sky += lit * float3(1.0, 0.94, 0.88) * ring * w.r * (1.0 - w.g) * 0.2 * fade * GlowLeaves();
-        float thin = saturate(w.r * 5.0) * saturate((0.5 - w.r) * 5.0) * saturate((Noise2Lod(dr / 20000.0, 0.9, SheetLod(9000.0, d, 20000.0 / 64.0)) - 0.4) * 4.0);
+        float thin = 0.0;
+        [branch] if (VeilsQuiet < 1.0) thin = saturate(w.r * 5.0) * saturate((0.5 - w.r) * 5.0) * saturate((Noise2Lod(dr / 20000.0, 0.9, SheetLod(9000.0, d, 20000.0 / 64.0)) - 0.4) * 4.0);
+        thin *= 1.0 - VeilsQuiet;
         if (thin > 0.0)
         {
             float n = SAMPLE_TEXTURE3D_LOD(_CloudDetail, sampler_CloudDetail, float3(dr.x / 2400.0, 0.3, dr.y / 2400.0), SheetLod(9000.0, d, 2400.0 / 32.0)).r;

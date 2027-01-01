@@ -38,6 +38,10 @@ public sealed class CastleLooks
         _ => 1f,
     };
 
+    public const float LampsTake = 6f;
+
+    public static float Burns(float was, bool byDay, float seconds) => was < 0f ? byDay ? 0f : 1f : Mathf.MoveTowards(was, byDay ? 0f : 1f, seconds / LampsTake);
+
     public static bool AtEveryDistance(string look) => look is Water or Lamp;
 
     public static bool SeenWell(CastleStuff stuff) => stuff is CastleStuff.Ashlar or CastleStuff.Slate or CastleStuff.Rubble or CastleStuff.Tile or CastleStuff.Setts;

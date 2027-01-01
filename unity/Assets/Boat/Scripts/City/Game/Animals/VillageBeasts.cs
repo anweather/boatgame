@@ -193,7 +193,7 @@ public sealed partial class VillageBeasts : Beasts
         float least = 99f;
         foreach (var c in crew) least = Mathf.Min(least, (c.feet - at).magnitude);
         if (others != null)
-            foreach (var o in others) least = Mathf.Min(least, (o - at).magnitude);
+            for (int k = 0; k < others.Count; k++) least = Mathf.Min(least, (others[k] - at).magnitude);
         heardWas = heard;
         heard = Mathf.MoveTowards(heard, least < 5f && Mathf.Abs(least - near) > 0.07f ? 1f : 0f, 2.4f / PerSecond);
         bool now = least < 2.6f;

@@ -338,15 +338,21 @@ public sealed class AboardAlive : LiveVillage
     int[] order;
     (DeckHours, DeckHours) ordered = (DeckHours.Day, DeckHours.Day);
 
+    int[] OrderFor(DeckHours was, DeckHours now)
+    {
+        var by = new List<int>();
+        for (int i = 0; i < CarryPlan.Everybody; i++) by.Add(i);
+        by.Sort((a, b) => DeckWays.Length(Between(a, was, now)) is var la && DeckWays.Length(Between(b, was, now)) is var lb && la != lb ? la.CompareTo(lb) : a.CompareTo(b));
+        var turns = new int[CarryPlan.Everybody];
+        for (int k = 0; k < by.Count; k++) turns[by[k]] = k;
+        return turns;
+    }
+
     int TurnOf(int who, PeopleCarried c)
     {
         if (order == null || ordered != (c.was, c.now))
         {
-            var by = new List<int>();
-            for (int i = 0; i < CarryPlan.Everybody; i++) by.Add(i);
-            by.Sort((a, b) => DeckWays.Length(Between(a, c.was, c.now)) is var la && DeckWays.Length(Between(b, c.was, c.now)) is var lb && la != lb ? la.CompareTo(lb) : a.CompareTo(b));
-            order = new int[CarryPlan.Everybody];
-            for (int k = 0; k < by.Count; k++) order[by[k]] = k;
+            order = OrderFor(c.was, c.now);
             ordered = (c.was, c.now);
         }
         return order[who];
@@ -598,9 +604,11 @@ public sealed class AboardAlive : LiveVillage
         return true;
     }
 
+    Vector3[] ahead = System.Array.Empty<Vector3>();
+
     public void MakeRoom(PeopleCarried c, IReadOnlyList<Vector3> crew, IReadOnlyList<Vector3> where, float dt, int carries = -1)
     {
-        var ahead = new Vector3[crew.Count];
+        if (ahead.Length != crew.Count) ahead = new Vector3[crew.Count];
         for (int k = 0; k < ahead.Length; k++)
         {
             var goes = stood.TryGetValue(k, out var was) && dt > 1e-4f ? (crew[k] - was) / dt : Vector3.zero;

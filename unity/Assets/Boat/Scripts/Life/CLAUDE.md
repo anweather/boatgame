@@ -34,6 +34,7 @@ from its needs and is fixed by the seed, the hour and the clock.
     frigatebird robs the nearest colony whose fishing is in its reach.
 - **An island's colonies are kept once worked out (`Colony.Of`):** finding a roost walks the island's ground, and asked
   for every island in reach every two seconds it was an 85 ms hitch; an island's colonies never change.
+  Each remembers its whole island, so those more than `Colony.FarBehind` (15 km) away are forgotten as `Near` is asked (649), and no more than 64 are ever known.
 - `Colony.roost` is in the world, its y the ground's height.
 - **A flock's frame is cheap (B489):** the colony's shared sums (its fishing ground and its hunter's alarm) are worked
   out once a flock a frame (`Colony.Now`) and handed to `At`, every bird where it was (`core/Tests.Life/ColonySharedSumsTests.cs`

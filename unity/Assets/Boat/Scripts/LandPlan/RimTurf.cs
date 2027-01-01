@@ -92,4 +92,15 @@ public static class RimTurf
             faces[f] = face;
         }
     }
+
+    public const float SmallTurf = 60f;
+
+    public static float FewTurfs(Vector3[] ways, bool[] turfs)
+    {
+        float turf = 0f, rock = 0f;
+        for (int f = 0; f < turfs.Length; f++)
+            if (turfs[f]) turf += 0.5f * ways[f].magnitude;
+            else rock += 0.5f * ways[f].magnitude;
+        return rock > turf ? turf : float.MaxValue;
+    }
 }

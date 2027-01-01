@@ -23,6 +23,7 @@ public static class RiverGrowth
         foreach (var still in land.stills)
             if (still.kind == RiverStill.Kind.Lake)
                 for (int k = 0; k < 90; k++) Round(land, things, trees, still.at + new Vector2(RiverNoise.Wave(k / 90f + 0.25f) * still.half.x, RiverNoise.Wave(k / 90f) * still.half.y), 9f, known, into);
+        if (land.great != null) into.AddRange(GreatFallGrowth.Grow(land));
         if (land.clad == RiverClad.Warm) into.RemoveAll(p => p.kind is not (IslandPlant.SwordGrass or IslandPlant.WoodFern));
         return into;
     }

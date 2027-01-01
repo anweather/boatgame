@@ -71,7 +71,7 @@ public sealed class ShelfRules
     {
         foreach (var p in alive.life.people)
         {
-            if (PassengersKept.Now.Away(alive, p.index) || p.StayAt(t) is not { } s || !ShelfVisits.Is(s, ShelfVisits.InHand) || s.to - t < ShelfReach.Takes * 4f || t - s.from > ShelfReach.Takes || !had.Add((alive.day * 64 + p.index, s.from))) continue;
+            if (PassengersKept.Now.Elsewhere(alive, p.index) || p.StayAt(t) is not { } s || !ShelfVisits.Is(s, ShelfVisits.InHand) || s.to - t < ShelfReach.Takes * 4f || t - s.from > ShelfReach.Takes || !had.Add((alive.day * 64 + p.index, s.from))) continue;
             bool child = HomeCast.All[p.index].mother >= 0;
             if (Picked(alive, wall, p.index, s, there, child) is not { } thing) continue;
             var others = new List<ShelfRest>();
@@ -106,7 +106,7 @@ public sealed class ShelfRules
         var one = alive.life.people[errand.who];
         if (one.StayAt(t) is not { } s || !ShelfVisits.Is(s, ShelfVisits.Picks + " " + errand.thing) || t - s.from > ShelfReach.Takes || !had.Add((alive.day * 64 + errand.who, s.from))) return;
         var last = one.stays.Find(o => o.from > t && (ShelfVisits.Is(o, ShelfVisits.Hangs) || ShelfVisits.Is(o, ShelfVisits.Puts)));
-        if (PassengersKept.Now.Away(alive, errand.who) || last == null || lying(errand.thing) is not { } thing || (new Vector2(thing.rest.at.x, thing.rest.at.z) - errand.lies).magnitude > TakenWithin || errand.job == ShelfJob.HangsTheFirst && book.Any)
+        if (PassengersKept.Now.Elsewhere(alive, errand.who) || last == null || lying(errand.thing) is not { } thing || (new Vector2(thing.rest.at.x, thing.rest.at.z) - errand.lies).magnitude > TakenWithin || errand.job == ShelfJob.HangsTheFirst && book.Any)
         {
             if (errand.job == ShelfJob.HangsTheFirst) book.helped = false;
             return;
@@ -147,7 +147,7 @@ public sealed class ShelfRules
         float least = float.MaxValue;
         foreach (var p in alive.life.people)
         {
-            if (only >= 0 && p.index != only || PassengersKept.Now.Away(alive, p.index) || !ShelfVisits.MayGo(p, t + LeavesIn) || book.errands.Exists(e => e.day == alive.day && e.who == p.index)) continue;
+            if (only >= 0 && p.index != only || PassengersKept.Now.Elsewhere(alive, p.index) || !ShelfVisits.MayGo(p, t + LeavesIn) || book.errands.Exists(e => e.day == alive.day && e.who == p.index)) continue;
             float far = nethFirst && p.index == HomeCast.Neth ? -1f : (HomeVillageAlive.Foot(p.StayAt(t + LeavesIn).post) - lies).magnitude;
             if (far < least) (who, least) = (p.index, far);
         }

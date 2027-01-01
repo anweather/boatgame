@@ -143,10 +143,11 @@ public class PavingTests
     [Test]
     public void TheLibrarysNoiseIsTheBrokenRocksOwn()
     {
-        string paving = Text("Boat", "Scripts", "Materials", "Shaders", "Paving.hlsl"), rock = Text("Boat", "Scripts", "Land", "Shaders", "BrokenRock.hlsl");
+        string paving = Text("Boat", "Scripts", "Materials", "Shaders", "Paving.hlsl"), rock = Text("Boat", "Scripts", "Land", "Shaders", "RockNoises.hlsl");
         foreach (string name in new[] { "Hash", "Noise", "Seen" })
         {
             string Of(string text, string kind) => Regex.Match(text, $@"float {kind}{name}\(.*?\n}}", RegexOptions.Singleline).Value.Replace("Paving", "Rock");
+            Assert.IsNotEmpty(Of(rock, "Rock"), name);
             Assert.AreEqual(Of(rock, "Rock"), Of(paving, "Paving"));
         }
     }

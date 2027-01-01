@@ -12,7 +12,7 @@ public readonly struct CliffLook
         Vector3 At(Vector4 v) => new(v.x, v.y, v.z);
         var old = Vector3.Lerp(At(plain.old), page.colour, page.own);
         float bright = (old.x + old.y + old.z) / 3f;
-        return new CliffLook(plain.lawn, old, old * 0.4f, Vector3.Lerp(old * 1.6f, new Vector3(1f, 0.96f, 0.88f) * (bright * 1.7f), 0.35f), page.softColour, page.GrowsItsOwn ? page.growth : page.turfToTheRim ? Growing(At(plain.turf)) : At(plain.turf));
+        return new CliffLook(plain.lawn, old, old * 0.4f, Vector3.Lerp(old * 1.6f, new Vector3(1f, 0.96f, 0.88f) * (bright * 1.7f), 0.35f), page.softColour, page.floor != Vector3.zero ? page.floor : page.GrowsItsOwn ? page.growth : page.turfToTheRim ? Growing(At(plain.turf)) : At(plain.turf));
     }
 
     public static Vector3? LawnBy(BrokenCliffs of, IMadeGround made)
@@ -58,6 +58,14 @@ public readonly struct CliffLook
     }
 
     CliffLook(Vector3 old, Vector3 dark, Vector3 fresh, Vector3 soft, Vector3 turf) => (this.old, this.dark, this.fresh, this.soft, this.turf, lawn) = (Whole(old), Whole(dark), Whole(fresh), Whole(soft), Whole(turf), Whole(turf));
+
+    const float WornShare = 0.45f, DarkShare = 0.45f, FreshShare = 0.05f;
+
+    public Color StoneAfar => At(old * WornShare + dark * DarkShare + fresh * FreshShare);
+
+    public Color TurfAfar => At((turf + lawn) * 0.5f);
+
+    static Color At(Vector4 c) => new(c.x, c.y, c.z, 1f);
 
     public static readonly CliffLook Door = new(new Vector3(0.215f, 0.18f, 0.14f), new Vector3(0.07f, 0.061f, 0.052f), new Vector3(0.4f, 0.352f, 0.285f), new Vector3(0.235f, 0.125f, 0.075f), new Vector3(0.097f, 0.122f, 0.037f));
 

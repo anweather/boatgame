@@ -379,6 +379,7 @@ Kit/PartsMesh.cs
 Land/CastawayPlaces.cs
 Land/Coconuts.cs
 Land/Flax.cs
+Land/OldFireKept.cs
 Land/Raising/BrokenCliffsStepMade.cs
 Land/Raising/CayStepMade.cs
 Land/Raising/CliffAirStepMade.cs
@@ -414,6 +415,7 @@ LandPlan/CliffHold.cs
 LandPlan/CliffMesh.cs
 LandPlan/CliffOpen.cs
 LandPlan/CliffPiece.cs
+LandPlan/CliffPieceCore.cs
 LandPlan/CliffSolid.cs
 LandPlan/CliffStones.cs
 LandPlan/CliffStream.cs
@@ -421,6 +423,7 @@ LandPlan/CliffTrees.cs
 LandPlan/DoorChunks.cs
 LandPlan/DoorCliffs.cs
 LandPlan/DoorRock.cs
+LandPlan/FaceGrowth.cs
 LandPlan/FallingWater.cs
 LandPlan/ForestRock.cs
 LandPlan/Gorge/GorgeRock.cs
@@ -637,6 +640,7 @@ Talk/SpokenBook.cs
 Talk/SpokenLine.cs
 Talk/Tales.cs
 Talk/TalkRound.cs
+Talk/TalkRoundByTheFire.cs
 Talk/TalkSent.cs
 Talk/TalkWords.cs
 Talk/Talker.cs

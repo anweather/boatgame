@@ -8,7 +8,7 @@ using NUnit.Framework;
 
 public class FormsAskedTests
 {
-    const string Cliff = FormsNeverMet.Cliff, Land = FormsNeverMet.Land, Many = FormsNeverMet.ManyInOneDraw;
+    const string Cliff = FormsNeverMet.Cliff, Land = FormsNeverMet.Land, Many = FormsNeverMet.ManyInOneDraw, CitysFace = "LAND_FACED";
 
     static readonly (string name, string file)[] Shaders =
     {
@@ -89,7 +89,7 @@ public class FormsAskedTests
         return Regex.Matches(line.Substring(line.IndexOf("Boat.exe", StringComparison.Ordinal) + 9), @"""[^""]*""|\S+").Select(m => m.Value).ToArray();
     }
 
-    static IEnumerable<string[]> StartFiles() => Directory.GetFiles(Path.Combine(Root, "docs/work/reviews/fourth-play-build/folder"), "*.cmd").Select(StartFile);
+    static IEnumerable<string[]> StartFiles() => Directory.GetFiles(Path.Combine(Root, "docs/work/reviews/sixth-build/folder"), "*.cmd").Select(StartFile);
 
     static IEnumerable<string[]> Typed()
     {
@@ -144,7 +144,7 @@ public class FormsAskedTests
             yield return new[] { SeaLooks.For(asked, beach, steady, false, args.Contains(ManyStars.Flag), lamp, low), out_ ? "SEA_KEPT_OUT" : "", high ? "SEA_FROM_HIGH" : "", met ? "SEA_MET" : "", args.Contains(LowHaze.Flag) ? LowHaze.Keyword : "" };
     }
 
-    static readonly string[] Rocks = { "", "_ROCK_COLUMNS", "_ROCK_LAYERS", "_ROCK_GORGE", "_ROCK_GORGE_LAYERS", "_ROCK_PEAK", "_ROCK_STEM", "_ROCK_FLOWS", "_ROCK_CALM", "_ROCK_FEET", "_ROCK_FEET_LAYERS", "_ROCK_POOLS" };
+    static readonly string[] Rocks = { "", "_ROCK_COLUMNS", "_ROCK_LAYERS", "_ROCK_GORGE", "_ROCK_GORGE_LAYERS", "_ROCK_PEAK", "_ROCK_STEM", "_ROCK_FLOWS", "_ROCK_CALM", "_ROCK_FEET", "_ROCK_FEET_LAYERS", "_ROCK_MASSES", "_ROCK_GMASSES", "_ROCK_POOLS" };
 
     static IEnumerable<string[]> CliffsWords(string[] args)
     {
@@ -164,6 +164,7 @@ public class FormsAskedTests
         string haze = args.Contains(LowHaze.Flag) ? LowHaze.Keyword : "";
         var grounds = new List<string[]> { new[] { "" } };
         foreach (string near in new[] { "LAND_UNDERFOOT", "LAND_LEFT" }) foreach (bool stream in Both) grounds.Add(new[] { near, stream ? FormsNeverMet.Streams : "" });
+        if (args.Contains(CityRockSwitch.Asked)) grounds.AddRange(grounds.Select(g => g.Append(CitysFace).ToArray()).ToArray());
         foreach (bool runs in Both) foreach (bool live in Both) foreach (var ground in grounds) foreach (bool fades in Both)
             yield return ground.Append(haze).Append(runs ? "SAND_RUNS" : "").Append(live ? SandPatchPlan.PatchKeyword : "").Append(fades ? "LOD_FADE_CROSSFADE" : "").ToArray();
         foreach (bool runs in Both) foreach (var ground in grounds)
@@ -225,11 +226,11 @@ public class FormsAskedTests
         }
     }
 
-    [TestCase(Cliff, "ForwardLit", 208, 104)]
+    [TestCase(Cliff, "ForwardLit", 240, 120)]
     [TestCase("Hidden/Boat/Cloud Pass", "Trace", 80, 16)]
     [TestCase("Hidden/Boat/Cloud Pass", "Line", 12, 4)]
     [TestCase("Boat/Sky", "the one pass", 60, 6)]
-    [TestCase(Land, "ForwardLit", 100, 50)]
+    [TestCase(Land, "ForwardLit", 200, 100)]
     [TestCase("Boat/Sea", "ForwardLit", 80, 24)]
     public void SoManyFormsOfADearPassAreCompiled(string shader, string pass, int plain, int played)
     {
@@ -256,7 +257,7 @@ public class FormsAskedTests
     public void EveryStartFileTypesWhatAPlayBuildAlwaysHas()
     {
         var files = StartFiles().ToArray();
-        Assert.That(files, Has.Length.EqualTo(9));
+        Assert.That(files, Has.Length.EqualTo(11));
         foreach (var file in files)
             foreach (string flag in new[] { NoStripes.Flag, ClearEvening.Flag, HighClouds.Flag }) Assert.That(file, Does.Contain(flag));
     }

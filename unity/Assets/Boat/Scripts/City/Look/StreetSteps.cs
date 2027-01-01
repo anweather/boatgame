@@ -14,7 +14,7 @@ public sealed class StreetSteps
     CityPlan plan;
     System.Func<Vector2, float> stands;
     public int footSteps;
-    public const float FootTread = 0.32f, FootRise = 0.2f, FootLooks = 0.3f, FootMost = 2f, LandingEvery = 1.5f, Landing = 1.1f, LandingRise = 0.95f, WideOnEarth = 0.66f, WideLeast = 2.2f, RailHigh = 0.85f, PostThick = 0.13f, PostEvery = 2.6f;
+    public const float FootTread = 0.32f, FootRise = 0.2f, FootLooks = 0.3f, FootMost = 2f, LandingEvery = 1.5f, Landing = 1.1f, LandingRise = 0.95f, WideOnEarth = 0.66f, WideLeast = 2.2f, RailHigh = 0.85f, PostThick = 0.13f, PostEvery = 2.6f, RopeHangs = 0.12f, RopeThick = 0.04f;
     public float metres, steepest;
     public readonly List<(Vector3 centre, Vector3 size, Quaternion turn)> ramps = new();
     readonly List<(Vector3 low, Vector3 high, float half)> walked = new();
@@ -151,7 +151,8 @@ public sealed class StreetSteps
             var up = (b - a) / run;
             var (age, keep) = upkeep.At(s, (a + b) * 0.5f);
             var wear = new EarthworkWear(age, keep);
-            float wide = s.way.halfWidth * 2f - Inside * 2f;
+            bool hewn = HewnStairs.Is(plan, looks, s);
+            float wide = s.way.halfWidth * 2f - (hewn ? 0f : Inside * 2f);
             bool onEarth = worn && !CityFloors.Flagged(plan, s);
             if (onEarth) wide = Mathf.Min(wide, Mathf.Max(WideLeast, wide * WideOnEarth));
             climbed += rise;
@@ -160,12 +161,13 @@ public sealed class StreetSteps
             int seed = Mathf.FloorToInt(Seeded.Unit(SeedFrom, Mathf.RoundToInt(a.x * 4f), Mathf.RoundToInt(a.y * 4f)) * 1e6f);
             var side = new Vector2(up.y, -up.x);
             var corner = a - side * (wide * 0.5f);
-            blocks.kits.Add(new CityBlocks.Laid(Made(kit, looks, wide, rise, treads, wear, seed, onEarth), new Vector3(corner.x, line[k - 1].y + (worn && !CityFloors.Flagged(plan, s) ? -StreetBeds.DrawnUnder - Over : CityPaving.Above - Over * 0.75f), corner.y), CityBlocks.Facing(-up), false));
+            var made = hewn ? Hewn(kit, looks, wide, rise, treads, HewnStairs.Of(s), seed, onEarth, a, b) : Made(kit, looks, wide, rise, treads, wear, seed, onEarth);
+            blocks.kits.Add(new CityBlocks.Laid(made, new Vector3(corner.x, line[k - 1].y + (worn && !CityFloors.Flagged(plan, s) ? -StreetBeds.DrawnUnder - Over : CityPaving.Above - Over * 0.75f), corner.y), CityBlocks.Facing(-up), false));
             blocks.held[blocks.kits.Count - 1] = Underfoot(wide, rise, treads);
             steps += count;
             float over = worn && !CityFloors.Flagged(plan, s) ? 0f : CityPaving.Above;
             walked.Add((line[k - 1] + Vector3.up * over, line[k] + Vector3.up * over, wide * 0.5f));
-            if (k == 1 && stands != null) Foot(blocks, kit, looks, wear, a, up, side, wide, line[0].y + (worn && !CityFloors.Flagged(plan, s) ? -StreetBeds.DrawnUnder - Over : CityPaving.Above) + rise / count + Over, seed);
+            if (k == 1 && stands != null) Foot(blocks, kit, hewn ? looks.AllHewn() : looks, wear, a, up, side, wide, line[0].y + (worn && !CityFloors.Flagged(plan, s) ? -StreetBeds.DrawnUnder - Over : CityPaving.Above) + rise / count + Over, seed);
         }
     }
 
@@ -213,6 +215,11 @@ public sealed class StreetSteps
 
     static void Railed(KitRecipe r, EarthworkLooks looks, float wide, float run, float rise, int seed)
     {
+        if (looks.roped != null)
+        {
+            Roped(r, looks, wide, run, rise, seed);
+            return;
+        }
         if (looks.boarded == null)
         {
             r.Begin(KitPart.Footing, looks.stone);
@@ -240,16 +247,57 @@ public sealed class StreetSteps
         }
     }
 
+    static void Roped(KitRecipe r, EarthworkLooks looks, float wide, float run, float rise, int seed)
+    {
+        r.Begin(KitPart.Post, looks.post);
+        int bays = Mathf.Max(1, Mathf.RoundToInt(run / PostEvery));
+        foreach (float x in new[] { 0.05f, wide - 0.05f })
+        {
+            var was = Vector3.zero;
+            for (int k = 0; k <= bays; k++)
+            {
+                float z = Mathf.Clamp(run * k / bays, 0.08f, run - 0.08f), y = rise * z / run, tall = RailHigh + 0.1f + 0.12f * Seeded.Unit(seed, k, x > 0.5f ? 5 : 6);
+                var lean = new Vector3(0.06f * (Seeded.Unit(seed, k, x > 0.5f ? 7 : 8) - 0.5f), 0f, 0f);
+                KitParts.Beam(r, looks.post, new Vector3(x, y - 0.2f, z), new Vector3(x, y + tall, z) + lean, 0.09f);
+                var tied = new Vector3(x, y + tall - 0.08f, z) + lean;
+                if (k > 0)
+                {
+                    var hangs = (was + tied) * 0.5f - Vector3.up * RopeHangs;
+                    KitParts.Beam(r, looks.roped, was, hangs, RopeThick);
+                    KitParts.Beam(r, looks.roped, hangs, tied, RopeThick);
+                }
+                was = tied;
+            }
+        }
+    }
+
+    static KitRecipe Begun(string kit, string trodden, float wide, float run, float rise, int seed)
+    {
+        var r = new KitRecipe(kit, Name, BuildingRole.Street, false, wide, run, seed) { Bones = BoneForm.Plain };
+        r.Begin(KitPart.Stair, trodden);
+        r.block.Add(new KitSolid(SolidShape.Box, trodden, -1, new Vector3(wide * 0.5f, rise * 0.5f - 0.1f, run * 0.5f), new Vector3(wide, 0.2f, Mathf.Sqrt(run * run + rise * rise)), Quaternion.Euler(-Mathf.Atan2(rise, run) * Mathf.Rad2Deg, 0f, 0f), 0, 0f, BoneForm.Plain));
+        return r;
+    }
+
+    static KitRecipe Hewn(string kit, EarthworkLooks looks, float wide, float rise, float[] treads, int stair, int seed, bool sided, Vector2 foot, Vector2 head)
+    {
+        float run = 0f;
+        foreach (float t in treads) run += t;
+        var r = Begun(kit, looks.hewn, wide, run, rise, seed);
+        HewnStairs.Treads(r, looks, wide, rise, treads, stair, seed);
+        if (sided && looks.roped != null) HewnStairs.Roped(r, looks, wide, run, rise, stair, foot, head);
+        r.Shut("steps up a street: walked on, not entered");
+        return r;
+    }
+
     static KitRecipe Made(string kit, EarthworkLooks looks, float wide, float rise, float[] treads, EarthworkWear wear, int seed, bool sided)
     {
         int count = treads.Length;
         float run = 0f, longest = 0f;
         foreach (float t in treads) (run, longest) = (run + t, Mathf.Max(longest, t));
-        var r = new KitRecipe(kit, Name, BuildingRole.Street, false, wide, run, seed) { Bones = BoneForm.Plain };
         string trodden = looks.tread ?? looks.coping;
-        r.Begin(KitPart.Stair, trodden);
+        var r = Begun(kit, trodden, wide, run, rise, seed);
         float up = rise / count, skirt = Thick + (longest > LeastTread * 3f ? longest * rise / run : 0f), front = 0f;
-        r.block.Add(new KitSolid(SolidShape.Box, trodden, -1, new Vector3(wide * 0.5f, rise * 0.5f - 0.1f, run * 0.5f), new Vector3(wide, 0.2f, Mathf.Sqrt(run * run + rise * rise)), Quaternion.Euler(-Mathf.Atan2(rise, run) * Mathf.Rad2Deg, 0f, 0f), 0, 0f, BoneForm.Plain));
         var skins = new Dictionary<string, GrownSkin>();
         GrownSkin Skin(string look, GrownShown shown)
         {

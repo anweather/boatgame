@@ -106,7 +106,7 @@ public sealed class ValleyIslePlaces
     }
 }
 
-public sealed class PlacedGround : IMadeGround
+public sealed class PlacedGround : IMadeGround, IStoneWears
 {
     readonly IsleFileGround natural;
     readonly List<PlacedSite> sites;
@@ -142,6 +142,8 @@ public sealed class PlacedGround : IMadeGround
     public MadeLook GroundAt(Vector2 local) => natural.GroundAt(local);
 
     public Color Stone(IslandRocks.Kind kind) => natural.Stone(kind);
+
+    public StoneWear Wears(IslandRocks.Kind kind) => RockForm.WearOf(natural, kind);
 
     public float Peak => natural.Peak;
 

@@ -36,6 +36,7 @@ public sealed partial class RocksStep : RaisingStep
     {
         var g = island.Of<Made>();
         g.rocks = IslandRocks.Build(IslandWorld.Current.Options, island.plan, island.heights, island.n, island.step, island.standing, GroundLayers.WeatherFrom(island.worldSeed), BrokenCliffsStep.Changed(island));
+        GroundStep.StonesStand(island, g.rocks.feet);
         if (g.rocks.rocks.Count > 0) g.sheltered = GrassPlan.Sheltered(g.rocks.rocks, island.n, island.step, island.plan.half);
         if (g.rocks.verts != null && g.rocks.tris != null) g.cut = SquaresOf(g.rocks);
     }
@@ -64,5 +65,19 @@ public sealed partial class RocksStep : RaisingStep
                 tris = level.tris,
             });
         return one;
+    }
+
+    public static RockCorner[] Corners(Level of)
+    {
+        var made = new RockCorner[of.verts.Length];
+        for (int k = 0; k < made.Length; k++) made[k] = RockCorner.Of(of.verts[k], of.normals[k], of.colors[k], of.lichens[k]);
+        return made;
+    }
+
+    public static RockCornerLooked[] LookedCorners(Level of)
+    {
+        var made = new RockCornerLooked[of.verts.Length];
+        for (int k = 0; k < made.Length; k++) made[k] = RockCornerLooked.Of(RockCorner.Of(of.verts[k], of.normals[k], of.colors[k], of.lichens[k]), of.looks[k]);
+        return made;
     }
 }

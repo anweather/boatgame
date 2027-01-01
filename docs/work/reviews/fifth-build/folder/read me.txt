@@ -1,0 +1,218 @@
+THE FIFTH PLAY BUILD, 31 DECEMBER
+
+Everything of the first four, and what was finished since.
+
+THE ONE THING TO KNOW: a long way at sea need not take long. Sit down (Rest,
+the C key), all of you, and the sea goes by in minutes.
+
+
+LOOK AT THESE THREE FIRST
+
+  1. THE GREAT FALL (start 10). Aboard the ship off a moor, in the morning. Land
+     and follow the path up the left bank of the brown river. It goes behind the
+     water. On the far side it ends at a wall for now: come back the way you
+     went. Look about while you are in there, and come back with a lit torch if
+     you like. For up to a minute after the start the island is a smooth green
+     hill; wait for its cliffs before you land. 20 minutes.
+  2. SOMEBODY ALONG, WITH ANY BOAT (start 9, which begins aboard the ship, or
+     start 1 once you have her). Sail to the village over the water, anchor off
+     it, go ashore, and wait on its beach to be asked. Raise a hand, go back
+     aboard, and watch the beach. 20 minutes.
+  3. A RIVER'S MOUTH, FROM THE SAND (start 4). Land beside it, stand at the
+     water's edge and let a few waves come in. Then look down at the sand before
+     your feet. 5 minutes.
+
+
+HOW TO START
+
+Double-click one of these. Each keeps its own saved game in a folder beside
+it, so nothing here touches the saved game you already have.
+
+  1 The whole game            From the beginning, on the small island, with
+                              everything on. Start it again and it goes on
+                              where you stopped. As long as you like.
+  2 The castle town           Aboard the ship in the bay, 300 m off the quay,
+                              in the morning. 30 minutes.
+  3 The castle island         Aboard the ship before the red gate in the sea,
+                              in the morning. 30 minutes.
+  4 The Valley Island river   Aboard the ship before the river's mouth.
+                              20 minutes.
+  5 The city above the clouds 20 minutes.
+  6 The city in the cave      20 minutes.
+  7 The city under the sea    15 minutes.
+  8 The rocks at sea          Aboard the ship at home, late in the afternoon.
+                              20 minutes.
+  9 Two evenings at home      For two players: both start it, one hosts. Aboard
+                              the ship at home, an hour and a half before dark.
+                              Go ashore and stay. Sleep by the fire when the
+                              first evening is over, and stay for the second.
+                              35 minutes.
+  10 The great fall           Aboard the ship before the shore its path starts
+                              from, in the morning. 20 minutes.
+
+2 to 10 begin afresh each time. 5, 6 and 7 are there only if their city's files
+were laid beside the game.
+
+HOW LONG IT TAKES TO START: from the click until you can move, about 35 seconds
+the first time and about 20 after that, on the PC here. The fourth build took
+47. The window is plain grey first; that is as it should be. The
+city above the clouds stays black, with its name on it, for about two minutes.
+The first start of this build makes all the rock anew and is slower than the
+ones after, and so is the first start of 5, 6, 7 and 9.
+
+From inside any of them: Esc, Debug, and then "Sail to the castle town", "Sail
+to the castle island", "Sail to the Valley Island", "Sail to the nearest worn
+island" or "Sail to the great fall". You need this for the castle island, which
+lies 72 km from home, and for the fall, which lies 47.
+
+WITH A FRIEND: you both need this very build, the same copy. An older one is
+turned away and told why. If your friend started another number than you, the
+game says so and has a button to start again like yours. "for two
+people.txt" has twenty minutes to play together, step by step.
+
+A SAVED GAME OF AN EARLIER BUILD opens here, also one of the four play builds
+and one of the game as it was given out (0.0.14). The hills and the shores have
+changed since, so a new game is the better way to see what is new. An earlier
+build will not open a game saved here, and says so.
+
+
+WHAT IS NEW SINCE THE FOURTH PLAY BUILD
+
+  - A waterfall 15 metres wide that you can walk behind, on one far island.
+  - Whoever comes along goes with the ship too. When she lies too far out, the
+    village's own canoe brings them to her. If you come with a canoe that has no
+    room, they say so, and go home by the village's next morning.
+  - In the cities on the bird cliffs every stair has room of its own, with posts
+    and a rope, cut from the pale rock. The galleries' edges are broken rock.
+  - The coals of every fire glow, and die down as the fire does.
+  - Sand close up has round grains, black sand shines when it is wet, and the
+    sea runs over a river's mouth instead of under it.
+  - The woods of an island far off have the colours and the shapes of the woods
+    you find there.
+  - A saved game opens where you were, without making the first island before.
+    The second start of the game is quicker too.
+  - If the raft drifts off while somebody asks to come along, they tell you.
+    Bring it back and they come down again.
+  - Fewer stops: a village's new day, the stall and the board come bit by bit.
+    After you have slept, the sea has the weather the sky had.
+  - The game needs less memory, and does not need more the longer you sail.
+
+NEW IN THE FOURTH, IF YOU HAVE NOT PLAYED THAT ONE
+
+  - The sea should be faster everywhere, and home's village most of all: its
+    grass, its shadows by day, by the moon and by the fire, and its people are
+    drawn with far less work. The castle town's market, bay and far woods too.
+  - The crew has a wall of its own at home. What you put there stays, also in
+    the saved game. Old Neth hangs up the first thing for you.
+  - The weaver at home may ask to come along, for something they want from a
+    shore you were told of. Raise a hand to say yes, as with the others. They go
+    ashore when you do, on nearly any shore, and sit by the boat until you are
+    back. What they bring home goes from hand to hand.
+  - Whoever comes along is helped aboard and out of the water by hand. Hold out
+    both hands and you go down to the water by yourself. They may sail on a
+    friend's raft now, and on the ship.
+  - What belongs to whom is right for two friends: whose raft it is, a city's
+    doors, an egg somebody took, the dog in the middle of a fetch. Ring the bell
+    and your own raft comes, not a second one.
+  - Far fewer places where you get in between rocks and cannot get out.
+  - The Valley Island's rock is broken blocks and ledges. The dark columns of
+    the third build are gone, and so are the fallen blocks in green heaps.
+  - The great cities' streets have far fewer steps and bumps, and people there
+    walk by the stairs.
+  - Beaches have ripples that fork and end, a line of weed, tracks, and shingle
+    where an island has it.
+  - The castle town's great hall is lit from the first moment, and an island far
+    off wears its woods at once.
+  - Falling water hangs in ropes that break into drops, with foam where it
+    lands. Rivers and brooks no longer end in a sawtooth at the sea.
+
+NEW IN THE THIRD, IF YOU HAVE NOT PLAYED THAT ONE
+
+  - The evenings at home (start 9 with a friend, or start 1). Every one of the
+    first evenings has something of its own. Be on the beach or by the fire once
+    it is dark, with a lamp, and listen. About 15 minutes for the first evening,
+    20 for the second.
+  - Somebody sails with you (start 1). Land at the village over the water by day
+    and stay on its beach for a moment. If somebody asks you something, raise
+    your hand towards them. About 30 minutes, there and back.
+  - Villages have their supper together outside, round a fire with a pot. Sit
+    down with them. When it rains they run for a roof, stand there and talk.
+  - An island is seen whole or not at all, and stands there sooner when you come
+    back to it.
+
+
+STILL WORTH TRYING FROM THE FIRST TWO
+
+  1. The hills of the ordinary islands: start 1, then Esc, Debug, "Sail to the
+     nearest worn island". Climb to the view.
+  2. Throw a coconut to a friend, and back. Close an empty hand to catch.
+     Hold the button longer to throw farther, tap it to put the thing down.
+     Alone: Debug, "Between two: to where things are thrown", and try the hoop.
+  3. Castle town: land at the quay, walk up through the market to the castle,
+     and look at the bookcases in the library closely.
+  4. Castle town: stand inside a gate, take hold of the bars and turn them.
+     The drawbridge goes up. See who has to wait.
+  5. Castle island: from the landing up through the village to the top floor of
+     the castle. Then stay for the lanterns at dusk.
+  6. Leave the raft on the sand of another island and walk off. On some days
+     you come back to a sea lion asleep on your oars. One of you runs, the
+     other takes an oar.
+  7. Home: carry the glowing coal to the cold beacon, handing it to each other
+     before it burns. Debug, "Between two: to the coal", puts you there.
+  8. Home: carry the pole with the red top along the beach, plant it, plant the
+     white stone in front of it, and sail in with one over the other.
+
+
+WHAT IS NOT RIGHT YET
+
+  - Behind the great fall you cannot climb out on the far side: the way ends at
+    a wall as high as a house. A fire you light there burns for you alone: your
+    friend does not see it, and it is not saved. The page under the stone cannot
+    be picked up.
+  - The black cone's city still has steps too high for a street, up to a metre,
+    where short lanes meet its great stair.
+  - What is new in this build was looked at in pictures out of the game and by
+    programs that walk and sail. Nobody has played it. Expect
+    something odd in the first minutes, and tell us what you were doing.
+  - Pictures a second in this build, on the PC here at 2560x1440, where 120 is
+    what we want: home in the middle of the village 136, the Valley Island 127
+    to 148, the castle town 121 to 159, the great fall 136 to 221 and behind
+    its water 166. In the first two or three minutes after a start it is
+    slower, down to about 80.
+  - In the first minutes the picture can still stop for up to three seconds,
+    most of all in 4 and 6, until the PC here has recorded what it draws there.
+  - Behind the Valley Island's falls the river's gravel stands upright like a
+    wall where there should be rock, and a grey patch of mist hangs before one
+    of the stones.
+  - Ring the bell and your raft is at the berth at once. It does not sail there.
+  - You can still get stuck between rocks in a few small places. Tell us where,
+    please.
+  - In start 8 you can still go four or five minutes at sea without seeing
+    anything. In the other starts the open sea is as empty as it was.
+  - On the ordinary islands about one valley in eight has no brook where you
+    would look for one, and log steps on steep grass hang a little above it.
+  - The castle town's horses, cows, pigs and cats stand still.
+  - The three cities (5, 6, 7) are one to a game: you cannot sail from one to
+    the next.
+
+
+IF SOMETHING BREAKS
+
+Each folder "save ..." has a file walk.log in it. Send that, and say which
+number you started.
+
+
+SIX QUESTIONS, FOR AFTERWARDS
+
+  1. The great fall: did you find the way behind it by yourself? What did you
+     find in there, and what did you do with it?
+  2. The wall at home: did you find out by yourself what it is for? What did you
+     put there, and did you want to bring more?
+  3. What home's people did with your things: did you notice, and was it funny,
+     nice, or in the way?
+  4. Somebody asked to come along: did you understand that it was a question?
+     Was it good company, or too much talk, or too little?
+  5. The river's mouth and the sand: does it look like a real beach? Which spot
+     did you like least?
+  6. When you stopped: what would you have done next, and would you have wanted
+     a friend there?

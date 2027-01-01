@@ -108,7 +108,7 @@ float HeapStuff(float envelope, float local, float3 q, float dist)
         rough = v;
         [branch] if (detail > 0.0) v -= Fluff(dq, v, 1.0, dist, felt, nothing) * felt;
     }
-    float toe = pow(saturate(v * CottonEdge), CottonToe) * 2.0, wispy = 0.5;
+    float toe = pow(saturate(v * CottonEdge * (light ? 1.0 : RagCotton)), CottonToe) * 2.0, wispy = 0.5;
     [branch] if (light) return toe * CottonLightDense;
     [branch] if (v <= CottonNothing) return 0.0;
     [branch] if (detail > 0.0 && rough > -0.15 && max(rough, v) < 1.0 / CottonWispsWithin)

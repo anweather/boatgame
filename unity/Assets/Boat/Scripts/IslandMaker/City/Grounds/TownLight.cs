@@ -204,6 +204,13 @@ public sealed class TownLight
         }
     }
 
+    public void LetMakingGo()
+    {
+        for (int l = 0; l < shapes.Length; l++) shapes[l] = new List<KitShapes>();
+        var all = groups.Concat(wider).SelectMany(g => g.levels.Append(g.alone)).Concat(homes.SelectMany(h => new[] { h.rooms, h.shut })).Append(block);
+        foreach (var k in all.SelectMany(skins => skins)) k.TrimExcess();
+    }
+
     readonly Dictionary<string, float> looks = new();
     KitSheet sheet;
 

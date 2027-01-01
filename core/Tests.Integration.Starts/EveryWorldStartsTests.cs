@@ -1,4 +1,4 @@
-// Every world starts whole (#1784): what a game makes as it starts is made for world after world with every new part on, some twenty worlds always and two hundred with the long tests; each world that fails is named with why. The long tests that ask all two hundred raise each world once and ask it everything, each its own answers of it (#625).
+// Every world starts whole (#1784): what a game makes as it starts is made for world after world with every new part on, some twenty worlds always and two hundred with the long tests; each world that fails is named with why. The two hundred are raised once and asked everything in one test: as three they were raised three times, side by side, wherever a runner cut the class into parts (671).
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -10,6 +10,9 @@ using NUnit.Framework;
 public class EveryWorldStartsTests
 {
     public const int Worlds = 200, Day = 3;
+
+    [OneTimeSetUp]
+    public void TheIslandsAreReadFromTheDisk() => IslandsKeptInTheCore.Use();
 
     static readonly ParallelOptions fewerThanTheSharedWorldKeeps = new() { MaxDegreeOfParallelism = Math.Min(Environment.ProcessorCount, IslandWorld.SeedsKept / 2) };
 
@@ -46,8 +49,6 @@ public class EveryWorldStartsTests
 
     static void EachIsWhole(IEnumerable<int> worlds, Func<StartedWorld, IEnumerable<string>> faults) => NoneIsBad(Asked(worlds, faults)[0]);
 
-    static readonly Lazy<ConcurrentDictionary<int, List<string>>[]> ofEvery = new(() => Asked(Every, Village, Standing, LaidFaults.Of));
-
     static IEnumerable<int> Every => Environment.GetEnvironmentVariable("WORLDS") is { } some ? some.Split('-') is { Length: 2 } ends ? Enumerable.Range(int.Parse(ends[0]), int.Parse(ends[1]) - int.Parse(ends[0]) + 1) : some.Split(',').Select(int.Parse) : Enumerable.Range(1, Worlds);
 
     static bool Picked => Environment.GetEnvironmentVariable("WORLDS") != null;
@@ -59,9 +60,6 @@ public class EveryWorldStartsTests
     [Test]
     public void TheHomeVillageHasItsPeopleAndItsAnimals() => EachIsWhole(few, Village);
 
-    [Test, Category("Long")]
-    public void TheHomeVillageHasItsPeopleAndItsAnimalsInTwoHundredWorlds() => NoneIsBad(ofEvery.Value[0]);
-
     static readonly Dictionary<int, (string fault, string why)> known = new()
     {
         [89] = ("is in the sea", "the shore path runs beside the dock, 30 m long there, and is nearer a fisher's place on it than the dock's own way: they wade to it"),
@@ -72,14 +70,15 @@ public class EveryWorldStartsTests
     [Test]
     public void NobodyOfTheHomeVillageStandsInTheSeaOrAWall() => EachIsWhole(few.Take(10), Standing);
 
-    [Test, Category("Long")]
-    public void NobodyOfTheHomeVillageStandsInTheSeaOrAWallInTwoHundredWorlds() => NoneIsBad(ofEvery.Value[1]);
-
     [Test]
     public void TheRestOfAStartIsLaid() => EachIsWhole(few.Take(6), LaidFaults.Of);
 
     [Test, Category("Long")]
-    public void TheRestOfAStartIsLaidInTwoHundredWorlds() => NoneIsBad(ofEvery.Value[2]);
+    public void TwoHundredWorldsHaveTheirVillageNobodyInAWallAndTheRestOfAStart()
+    {
+        var bad = Asked(Every, Village, Standing, LaidFaults.Of);
+        Assert.Multiple(() => { foreach (var of in bad) NoneIsBad(of); });
+    }
 
     static IEnumerable<string> Friends(StartedWorld w)
     {

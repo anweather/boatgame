@@ -11,15 +11,17 @@ public static class IslandFar
 
     public static Remade Own;
 
-    public static ForestFar.Shape For(IslandSeen plan, int worldSeed)
+    public static ForestFar.Shape For(IslandSeen plan, int worldSeed, bool woods = true)
     {
         plan = plan.AsSeenFromAfar;
-        return plan.OwnGround ? plan.Kept(worldSeed, () => Worked(plan, worldSeed)) : Worked(plan, worldSeed);
+        return plan.OwnGround ? plan.Kept(worldSeed, () => Worked(plan, worldSeed)) : Worked(plan, worldSeed, woods);
     }
 
-    static ForestFar.Shape Worked(IslandSeen plan, int worldSeed)
+    static ForestFar.Shape Worked(IslandSeen plan, int worldSeed, bool woods = true)
     {
-        var shape = plan.Tall ? ForestFar.Make(plan, plan.Trees()) : Make(plan, plan.Palms(worldSeed), worldSeed);
+        var shape = plan.Tall ? ForestFar.Make(plan, plan.Trees(), worldSeed) : Make(plan, plan.Palms(worldSeed, woods), worldSeed);
+        if (!woods)
+            for (int k = 0; k < shape.verts.Length - shape.standing; k++) shape.colors[k] = plan.WoodsFar(new Vector2(shape.verts[k].x, shape.verts[k].z), shape.colors[k]);
         if (Dulls(plan))
             for (int i = 0; i < shape.colors.Length; i++) shape.colors[i].a = DullsFar;
         shape.smoke = FarSights.Smoke(plan.Smoke, shape, plan.half, plan.seed);
@@ -33,7 +35,7 @@ public static class IslandFar
         foreach (var p in palms)
         {
             var c = p.Crown;
-            tops.Add(new ForestFar.Top { tip = new Vector3(c.x, p.at.y + p.height, c.y), crown = Mathf.Max(LowestCrown, p.crown), dip = p.dip > 0f ? p.dip : CrownDip, leaf = p.leaf, stem = p.height, round = p.round });
+            tops.Add(new ForestFar.Top { tip = new Vector3(c.x, p.at.y + p.height, c.y), crown = Mathf.Max(LowestCrown, p.crown), dip = p.dip > 0f ? p.dip : CrownDip, leaf = p.leaf, stem = p.height, round = p.round, stone = p.stone, heaps = p.heaps, bark = p.bark });
         }
         return tops;
     }
@@ -44,10 +46,28 @@ public static class IslandFar
 
     public static float StepFor(IslandSeen plan) => plan.FarPoints > 1 ? plan.half * 2f / (plan.FarPoints - 1) * OnItsOwnPoints : plan.Made || plan.outline ? Mathf.Max(Step, plan.half * 2f / MadeMostPoints) : Step;
 
-    public static ForestFar.Shape Make(IslandSeen plan, List<IslandSeen.Palm> palms, int worldSeed = 1) => plan.OwnGround ? Planted(plan, palms, worldSeed) : plan.Grown ? ForestFar.Lay(plan, StepFor(plan), Fronded(palms), ColourAt, DryFrom) : Standing(ForestFar.Lay(plan, StepFor(plan), new List<ForestFar.Top>(), ColourAt, DryFrom), Fronded(palms));
+    public static ForestFar.Shape Make(IslandSeen plan, List<IslandSeen.Palm> palms, int worldSeed = 1) => plan.OwnGround ? Planted(plan, palms, worldSeed) : plan.Grown ? ForestFar.Lay(plan, StepFor(plan), Fronded(palms), ColourAt, DryFrom) : Standing(Walled(plan, ForestFar.Lay(plan, StepFor(plan), new List<ForestFar.Top>(), ColourAt, DryFrom)), Fronded(palms));
+
+    public const float WallsUpright = 1.6f;
+
+    static ForestFar.Shape Walled(IslandSeen plan, ForestFar.Shape on)
+    {
+        if (!plan.Made) return on;
+        for (int k = 0; k < on.normals.Length; k++)
+        {
+            var n = on.normals[k];
+            var local = new Vector2(on.verts[k].x, on.verts[k].z);
+            var aside = plan.RockAside(local);
+            on.verts[k] += new Vector3(aside.x, 0f, aside.y);
+            float wall = 1f + WallsUpright * plan.RockShare(local);
+            if (wall > 1f) on.normals[k] = new Vector3(n.x * wall, n.y, n.z * wall).normalized;
+        }
+        if (plan.RockFiner > 1) FarRockFiner.Lay(plan, on, plan.RockFiner);
+        return on;
+    }
 
     public const float PlantedStep = 8f;
-    public static readonly Color Woods = new(0.066f, 0.105f, 0.035f), Slopes = new(0.075f, 0.055f, 0.03f), Fronds = new(0.12f, 0.16f, 0.045f, 1f);
+    public static readonly Color Woods = new(0.066f, 0.105f, 0.035f), Slopes = new(0.075f, 0.055f, 0.03f), Fronds = new(0.094f, 0.138f, 0.046f, 1f);
 
     static List<ForestFar.Top> Fronded(List<IslandSeen.Palm> palms)
     {
@@ -55,7 +75,7 @@ public static class IslandFar
         for (int k = 0; k < tops.Count; k++)
         {
             var t = tops[k];
-            if (t.leaf.a <= 0f) (t.leaf, t.dip) = (Fronds, FarWoods.PalmDip);
+            if (t.leaf.a <= 0f) (t.leaf, t.dip, t.palm) = (Fronds, FarWoods.PalmDip, true);
             tops[k] = t;
         }
         return tops;
@@ -95,7 +115,7 @@ public static class IslandFar
     static Color ColourAt(IslandSeen plan, Vector3 local, float ground, float top, float rock, float ashore, float up)
     {
         float mottle = ForestFar.Mottle(plan.seed, local.x, local.z);
-        if (plan.Made) return plan.MadeFar(new Vector2(local.x, local.z), 0.92f + 0.16f * mottle);
+        if (plan.Made) return plan.RockFar(new Vector2(local.x, local.z), plan.MadeFar(new Vector2(local.x, local.z), 0.92f + 0.16f * mottle));
         if (rock > 0.3f) return Rock;
         if (ground < 1.6f || ashore < 6f) return Sand;
         float dry = Mathf.Clamp01((ground - 6f) / 18f + (1f - up) * 1.5f);

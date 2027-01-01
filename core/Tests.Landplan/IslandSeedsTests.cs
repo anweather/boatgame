@@ -1,4 +1,4 @@
-// The islands of seeds 1 to 20 as one fingerprint each (R30): the plan's own islands (home, the wreck cay, the forest island, the squares round home and what Near hands out), home's and the wreck cay's ground, rocks, beach plants and inland plants, the island maker's layout, and with the made islands installed the islands Near hands out round home with their ground; the same seed always makes the same bytes, whoever holds the islands' world. Retaken for the Evening Door (#1625), which takes islands near it away: 1, 2, 3, 8, 11, 12, 13, 15, 16, 17, 19, 20; the other seeds' are as they were. All retaken for the shore's grass standing in companies (#1709, BeachPlants.Company); nothing else in them moved. Seeds 4 and 9 retaken for the cities joined (#1794): they alone have a great city within 8 km of home, and briefs 495, 502 and 503 changed how one is laid. A field a plan got later (Later) counts only where it holds something, so an island without it keeps its print.
+// The islands of seeds 1 to 20 as one fingerprint each (R30): the plan's own islands (home, the wreck cay, the forest island, the squares round home and what Near hands out), home's and the wreck cay's ground, rocks, beach plants and inland plants, the island maker's layout, and with the made islands installed the islands Near hands out round home with their ground; the same seed always makes the same bytes, whoever holds the islands' world. Retaken for the Evening Door (#1625), which takes islands near it away: 1, 2, 3, 8, 11, 12, 13, 15, 16, 17, 19, 20; the other seeds' are as they were. All retaken for the shore's grass standing in companies (#1709, BeachPlants.Company); nothing else in them moved. Seeds 4 and 9 retaken for the cities joined (#1794): they alone have a great city within 8 km of home, and briefs 495, 502 and 503 changed how one is laid. A field a plan got later (Later) counts only where it holds something, so an island without it keeps its print. What a plan only tells of itself again (Told: woodsAfar, its biome, seed and weather as its far shape wants them) is no part of its print.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -13,26 +13,26 @@ public class IslandSeedsTests
     static readonly string[] Kept =
     {
         "",
-        "5eb51b2a4fc36365",
-        "a2b55c2a8efcc8cc",
-        "3ffdad2a4c6f7d21",
-        "ca30276a9dd7e75c",
-        "7d5afe339b8d9f47",
-        "a0717e033ee73277",
-        "a9a3306db59a7693",
-        "94841bb0e5022871",
-        "cb3951b0ae11ec0c",
-        "c4116bd866029dc5",
-        "0ffdc0dc900d4ef8",
-        "9a3b8ab1a1656e9a",
-        "a7c66c890d52e74f",
-        "4ac467ed4d8ae32b",
-        "ba7173718f07d00b",
-        "86d5270d87cb03c7",
-        "99d082142c60f247",
-        "de9a0324ca171c7e",
-        "708410bf8950421f",
-        "0fa556a2d4afe50e"
+        "626d05a5a366fbd5",
+        "7ed41986a12e0a2c",
+        "dbcdbea54d3ddc8e",
+        "acfe0270ba615ce2",
+        "34e01856f3775266",
+        "0e38bc400ba7145e",
+        "ee01d30e53bf98c0",
+        "fd750f036460cb4c",
+        "7e837ce65e15f713",
+        "011f42c02ba5b982",
+        "2a4585f2c95b50b8",
+        "42cdf6bacfa71526",
+        "89006b201ef98323",
+        "1a10f9f035d6d92d",
+        "b28319b3085470e0",
+        "e4ab48d06f31bc41",
+        "a44fec1a3be2736c",
+        "f1504792214f2460",
+        "732c7f690783a919",
+        "8d47e307246d4519"
     };
 
     public static string KeptPrint(int seed) => Kept[seed];
@@ -151,7 +151,8 @@ public class IslandSeedsTests
     {
         readonly IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         readonly byte[] four = new byte[4];
-        static readonly HashSet<string> Later = new() { "spared", "cityGround", "streetsByTheMetre", "living", "taken", "woodsAfar" };
+        static readonly HashSet<string> Later = new() { "spared", "cityGround", "streetsByTheMetre", "living", "taken", "rockAfar" };
+        static readonly HashSet<string> Told = new() { "woodsAfar" };
         readonly HashSet<object> seen = new(ReferenceEqualityComparer.Instance);
 
         public void Int(int v)
@@ -187,7 +188,7 @@ public class IslandSeedsTests
             if (type.Namespace != null && type.Namespace.StartsWith("System")) return;
             foreach (var field in type.GetFields(BindingFlags.Public | BindingFlags.Instance))
             {
-                if (field.FieldType.IsInterface) continue;
+                if (field.FieldType.IsInterface || Told.Contains(field.Name)) continue;
                 var held = field.GetValue(o);
                 if (Later.Contains(field.Name) && (held is null or false)) continue;
                 Object(held);

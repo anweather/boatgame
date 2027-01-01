@@ -141,7 +141,13 @@ public static class CarryPlan
 
     public static bool Guest(int who) => who >= People;
 
-    public static int HouseholdOf(int who) => Guest(who) ? HouseholdOf(Sings) : System.Array.FindIndex(Households, h => System.Array.IndexOf(h, who) >= 0);
+    public static int HouseholdOf(int who)
+    {
+        if (Guest(who)) return HouseholdOf(Sings);
+        for (int k = 0; k < Households.Length; k++)
+            if (System.Array.IndexOf(Households[k], who) >= 0) return k;
+        return -1;
+    }
 
     public static DeckSeat SeatOf(int who, DeckHours g) => Guest(who) ? (g switch { DeckHours.Night => GuestsNight, DeckHours.Below => GuestsBelow, _ => GuestsDay })[who - People] : (g switch { DeckHours.Night => Night, DeckHours.Below => Below, _ => Day })[who];
 

@@ -10,6 +10,7 @@ public static class LedgePlants
 
     public static List<InlandPlants.Piece> On(BrokenCliffs of)
     {
+        if (of.Faced) return FaceGrowth.Bushes(of);
         int wide = Mathf.FloorToInt(2f * of.half / Square);
         var rows = new List<InlandPlants.Piece>[wide];
         LowWork.For(0, wide, j =>

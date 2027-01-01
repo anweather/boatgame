@@ -1,8 +1,9 @@
 // The slow checks' plan and page (tools/lib/slowrun.mjs): no test is lost when a class is cut into parts, a changed file makes a class run anew, the likeliest to fail goes first, and the page says what is red.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
 import { hasher } from './longpass.mjs';
-import { inOrder, lasting, nextFor, pageOf, partsOf, readTimes, redOf, toRun, week, whereOf, workByGroup, writeTimes } from './slowrun.mjs';
+import { inOrder, lasting, nextFor, pageOf, partsOf, readTimes, redOf, timesFile, toRun, week, whereOf, workByGroup, writeTimes } from './slowrun.mjs';
 
 const timed = (wall, methods, more = {}) => ({ wall, work: wall, found: 0, together: false, why: '', methods: new Map(Object.entries(methods)), ...more });
 const day = 24 * 3600 * 1000;
@@ -77,4 +78,13 @@ test('the page names each red test with what it said and how to run it, and one 
 
 test('the work of a group of processes is summed, as Linux and as the Mac write it', () => {
   assert.deepEqual([...workByGroup('  12 00:01:05\n  12 00:00:05\n  13 1-00:00:01\n  14   2:03.50\n')], [[12, 70], [13, 86401], [14, 123.5]]);
+});
+
+test('every test the kept times name is there, so no part asks for an old name and runs nothing', () => {
+  const core = new URL('../../core/', import.meta.url);
+  const text = readdirSync(core, { recursive: true }).filter((f) => /^Tests[^\\/]*[\\/](?!bin|obj).*\.cs$/.test(f)).map((f) => readFileSync(new URL(f.replaceAll('\\', '/'), core), 'utf8')).join('\n');
+  const there = new Set([...text.matchAll(/public (?:static |async |override )*[\w<>.]+ (\w+)\(|SetName\(\$?"(\w+)/g)].map((m) => m[1] ?? m[2]));
+  const times = readTimes(readFileSync(new URL(`../../${timesFile}`, import.meta.url), 'utf8'));
+  assert.ok(times.size > 10);
+  assert.deepEqual([...times].flatMap(([c, t]) => [...t.methods.keys()].filter((m) => !there.has(m)).map((m) => `${c}.${m}`)), []);
 });

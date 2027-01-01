@@ -320,7 +320,7 @@ public sealed class Levelled
         foreach (var c in courts)
             foreach (int o in Round(c.at, c.radius + c.ring + 6f))
             {
-                float off = c.Off(before.At(o)), h = before.v[o], level = c.YAt(before.At(o));
+                float off = c.Off(before.At(o)), h = before.v[o], level = c.form != null ? c.form.RoundIt(before.At(o), off) : c.y;
                 bool within = off <= 1.2f || off <= c.ring && Mathf.Abs(h - level) < WallHigh && Kept(before.At(o), true);
                 if (within && (off < nearest[o] - 3f || off <= 1.2f))
                 {

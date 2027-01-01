@@ -1,0 +1,146 @@
+{
+ "size": "1280x720",
+ "lights": {
+  "noon": {
+   "sun": "52,215",
+   "sun-strength": 1.75,
+   "sun-colour": "1,0.95,0.86",
+   "high": "0.3,0.5,0.76",
+   "low": "0.72,0.82,0.88",
+   "glow": "0.35,0.3,0.2",
+   "haze": "1500,150",
+   "bias": 3,
+   "ripple": 1,
+   "sea": "0.1,0.2,0.215,0.1,0.2,0.215,1"
+  },
+  "low": {
+   "sun": "13,250",
+   "sun-colour": "1,0.7,0.43",
+   "sun-strength": 2,
+   "high": "0.31,0.42,0.63",
+   "low": "0.95,0.74,0.56",
+   "glow": "0.95,0.52,0.25",
+   "haze": "1100,120",
+   "lit": 0.6,
+   "bias": 3,
+   "ripple": 1,
+   "sea": "0.1,0.2,0.215,0.1,0.2,0.215,1"
+  }
+ },
+ "views": [
+  {
+   "name": "1-they-sit-on-her-deck",
+   "key": "ship-way-played-new-along-sits",
+   "eye": [
+    -0.2,
+    0.8,
+    5.0
+   ],
+   "at": [
+    1.9,
+    -0.35,
+    1.2
+   ],
+   "fov": 60,
+   "light": "noon",
+   "hour": 12,
+   "time": 0,
+   "title": "Their places on her deck"
+  },
+  {
+   "name": "2-from-the-wheel",
+   "key": "ship-way-played-new-along-rail",
+   "eye": [
+    0,
+    3.82,
+    -11.65
+   ],
+   "at": [
+    0,
+    1.6,
+    10
+   ],
+   "fov": 62,
+   "light": "noon",
+   "hour": 12,
+   "time": 0,
+   "title": "What whoever has the wheel sees of them"
+  },
+  {
+   "name": "3-at-the-rail",
+   "key": "ship-way-played-new-along-rail",
+   "eye": [
+    1.45,
+    0.85,
+    -0.6
+   ],
+   "at": [
+    3.1,
+    -0.05,
+    1.8
+   ],
+   "fov": 50,
+   "light": "low",
+   "hour": 12,
+   "time": 0,
+   "title": "At the rail when it is calm"
+  },
+  {
+   "name": "4-holds-the-rail",
+   "key": "ship-way-played-new-along-holds",
+   "eye": [
+    1.4,
+    0.7,
+    3.0
+   ],
+   "at": [
+    3.1,
+    -0.1,
+    0.7
+   ],
+   "fov": 54,
+   "light": "noon",
+   "hour": 12,
+   "time": 0,
+   "title": "Holding on"
+  },
+  {
+   "name": "5-the-canoe-comes-out",
+   "key": "ship-played-new-furled-along-canoe",
+   "eye": [
+    7.2,
+    0.8,
+    -6.5
+   ],
+   "at": [
+    9.2,
+    -2.2,
+    1.2
+   ],
+   "fov": 60,
+   "light": "low",
+   "hour": 12,
+   "time": 0,
+   "title": "The salters' canoe brings the child out to her"
+  },
+  {
+   "name": "6-up-her-side",
+   "key": "ship-played-new-furled-along-climbs",
+   "eye": [
+    9.6,
+    -0.6,
+    -1.4
+   ],
+   "at": [
+    4.0,
+    -1.5,
+    2.8
+   ],
+   "fov": 56,
+   "light": "low",
+   "hour": 12,
+   "time": 0,
+   "title": "Up her side"
+  }
+ ]
+}

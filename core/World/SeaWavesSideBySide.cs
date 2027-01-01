@@ -17,6 +17,11 @@ public sealed partial class SeaWaves
         sampled = true;
         var waves = new ReadOnlySpan<FlatWave>(flat, 0, count);
         var phase = new ReadOnlySpan<float>(seam <= 0f ? phaseHere : phaseAcross, 0, count);
+        if (SixteenAtOnce && n > Vector<float>.Count)
+        {
+            SampleSixteen(places, n, height, velocity, level, waves, phase);
+            return;
+        }
         int wide = Vector<float>.Count;
         Span<float> x = stackalloc float[wide], z = stackalloc float[wide];
         for (int from = 0; from < n; from += wide)

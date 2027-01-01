@@ -1,0 +1,10 @@
+{
+ "brief": 667,
+ "branch": "look/loose-rock-close",
+ "ready": true,
+ "page": null,
+ "look": ["1-one-metre.jpg", "2-three-metres.jpg", "6-the-four-shapes.jpg"],
+ "wrong": ["the ground does not answer a stone: no hollow, no soil banked uphill, little shade at its foot", "outlines are straight close by, and the second half of a split stone looks melted in deep shade", "never run in Unity, never timed on a card, nobody has walked round one"],
+ "next": ["the PC walks home's slope and beach and times a frame with rocks near", "the ground's answer to a stone: shade, longer grass, soil uphill", "join 660's packed corner: it meets the play build in seven files, and this branch adds none"],
+ "ask": null
+}

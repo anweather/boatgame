@@ -147,6 +147,111 @@ public static class ShoresTried
 
     const float SameLand = 450f;
 
+    static StepsAshore OffTheShip(Isle isle, Vector2 at, Vector2 heading, Vector2 ask, Vector2 inland, float tall, bool toHer)
+    {
+        var g = new PassengerScene { railed = true, raft = new ShipNow { there = true, at = new Vector3(at.x, -ShipPlan.Waterline, at.y), turn = Quaternion.LookRotation(new Vector3(heading.x, 0f, heading.y), Vector3.up) } };
+        foreach (float side in new[] { -1f, 1f })
+        {
+            var seat = Array.Find(PassengerSeats.OnTheShip, p => p.x * side > 0f);
+            var steps = PassengerWays.Searched(isle.High, isle.Room, 0f, tall, g, seat, inland, toHer ? ask : null);
+            if (steps.Up != null || side > 0f) return steps;
+        }
+        return null;
+    }
+
+    public static void Ships(int seed)
+    {
+        foreach (var (name, isle, plan, asks, toSea) in BothMade(seed))
+        {
+            var ask = new Vector2(asks.x, asks.z);
+            var lies = new List<(string what, Vector2 at, Vector2 heading)>();
+            int shore = name == "home" ? PassengerShores.Home : PassengerShores.Near;
+            var own = CanoeFinds.Canoe(plan, shore);
+            var beach = CanoeFinds.On(plan, shore, shore == PassengerShores.Near ? isle.plan.centre : Vector2.zero, isle.High, isle.Room, 0f);
+            Console.WriteLine($"CANOE {seed} {name} home over the water: {(CanoeFinds.OverTheWater(beach, own, shore, 0, 60f) is { } far_ ? $"{far_.Sand:0} m of sand, {far_.Reaches:0} s till she is out of sight" : "NO WAY")}");
+            if (name == "home")
+            {
+                var site = plan.site;
+                var m = OwnRaftPlan.ShipMooring(site.dockFrom, site.toSea, site.dockLength, ShipPlan.Length, ShipPlan.Breadth, ShipPlan.Draft, isle.High, 0f);
+                lies.Add(("at her mooring", m.at, m.facing));
+            }
+            for (int a = -75; a <= 75; a += 15)
+            {
+                var way = (Vector2)(Quaternion.Euler(0f, 0f, a) * toSea);
+                for (float d = 8f; d < 260f; d += 2f)
+                    if (OwnRaftPlan.DeepAlongside(ask + way * d, new Vector2(way.y, -way.x), way, ShipPlan.Length, ShipPlan.Breadth, isle.High, -OwnRaftPlan.ShipDeep(ShipPlan.Draft)))
+                    {
+                        lies.Add(($"off the shore at {a}", ask + way * d, new Vector2(way.y, -way.x)));
+                        break;
+                    }
+            }
+            foreach (var (what, at, heading) in lies)
+            {
+                float far = (at - ask).magnitude;
+                var off = OffTheShip(isle, at, heading, ask, -toSea, Tall, false);
+                var back = OffTheShip(isle, at, heading, ask, -toSea, Tall, true);
+                Console.WriteLine($"SHIP {seed} {name} {what}: {far:0} m from where one asks, {(far < PassengerPlaces.ShipWithin ? "lies there" : "TOO FAR to be there")}; ashore {(off.Up == null ? $"no: {off.Why}" : $"{off.Up.Lasts(1.1f):0} s {string.Join(" ", off.Up.points.Select(p => p.how).Distinct())}")}; aboard {(back.Up == null ? $"no: {back.Why}" : $"{back.Up.Lasts(1.1f):0} s")}; by the canoe {(CanoeFinds.ToTheShip(beach, own, shore, 0, 60f, new ShipNow { there = true, at = new Vector3(at.x, -ShipPlan.Waterline, at.y), turn = Quaternion.LookRotation(new Vector3(heading.x, 0f, heading.y), Vector3.up) }) is { } c ? $"{c.Reaches:0} s" : "NO WAY")}");
+            }
+        }
+    }
+
+    public static void ShipsAtIsles(int seed, int nearest)
+    {
+        Begins();
+        var isles = new KnownIsles(seed, PaceSettings.Default);
+        var home = IslandPlan.Home(seed).centre;
+        var byFar = isles.isles.Where(i => i.placed != null).OrderBy(i => World.Distance(home, i.centre)).ToList();
+        var counts = new Dictionary<string, int>();
+        foreach (var known in byFar.Take(nearest).Concat(byFar.GroupBy(i => i.biome).Select(g => g.First()).Where(i => World.Distance(home, i.centre) < 60000f)).Distinct())
+        {
+            var isle = Made(seed, known);
+            string line = "";
+            foreach (float bearing in Landings(isle))
+            {
+                var way = Compass(bearing);
+                float shore = isle.plan.half * 1.45f;
+                while (shore > 5f && isle.High(isle.plan.centre + way * shore) < 0f) shore -= 1f;
+                float d = shore + 6f;
+                while (d < shore + 400f && !OwnRaftPlan.DeepAlongside(isle.plan.centre + way * d, new Vector2(way.y, -way.x), way, ShipPlan.Length, ShipPlan.Breadth, isle.High, -(ShipPlan.Draft + OwnRaftPlan.ShipUnderKeel))) d += 2f;
+                var steps = OffTheShip(isle, isle.plan.centre + way * d, new Vector2(way.y, -way.x), default, -way, Tall, false);
+                string how = steps.Up != null ? "ashore" : steps.Why.ToString();
+                counts[how] = counts.GetValueOrDefault(how) + 1;
+                line += $" {d - shore:0} m {how};";
+            }
+            Console.WriteLine($"SHIPISLE {seed} {known.biome}:{line}");
+        }
+        Console.WriteLine($"SHIPISLES {seed}: {string.Join(", ", counts.Select(c => $"{c.Key} {c.Value}"))}");
+    }
+
+    public static void Canoes(int seed)
+    {
+        foreach (var (name, isle, plan, asks, toSea) in BothMade(seed))
+        {
+            var off = name == "near" ? isle.plan.centre : Vector2.zero;
+            foreach (var s in plan.shore) Console.WriteLine($"{seed} {name} {s.kind} '{s.name}' hut {s.hut} at {(s.at + off - new Vector2(asks.x, asks.z)).magnitude:0} m, ground {isle.High(s.at + off):0.0}, turn {s.turn:0} long {s.lng:0.0} up {s.upturned} side {Vector2.Dot(s.at + off - new Vector2(asks.x, asks.z), new Vector2(toSea.y, -toSea.x)):0} sea {Vector2.Dot(s.at + off - new Vector2(asks.x, asks.z), toSea):0}");
+        }
+    }
+
+    static IEnumerable<(string name, Isle isle, HomeVillagePlan plan, Vector3 asks, Vector2 toSea)> BothMade(int seed)
+    {
+        Begins();
+        HomeVillageLaid.Made = true;
+        HomeVillageLaid.Fill();
+        NearIsleHanded.HandInLaid(IslandWorld.Current);
+        var (home, near) = new Walk(seed, 2, false, false, true).BothVillages();
+        foreach (var (name, village, land, plan, asks) in new[]
+        {
+            ("home", (LiveVillage)home, IslandPlan.Home(seed), home.plan, PassengerPlaces.AsksAt(PassengerShores.Home, home.plan, null, default)),
+            ("near", near, IslandPlan.NearIsle(seed), near.Plan, PassengerPlaces.AsksAt(PassengerShores.Near, null, near.Plan, near.Isle)),
+        })
+        {
+            var raised = new RaisedIsland(land, seed);
+            foreach (var step in RaisingStep.ByMake)
+                if (step is GroundStep or BrokenCliffsStep or PalmsStep or FlaxStep or RocksStep or IslandPlantsStep) step.Make(raised);
+            yield return (name, new Isle { land = name, plan = land, raised = raised, room = new RoomAshore(raised), village = village }, plan, asks, plan.site.toSea);
+        }
+    }
+
     static string Walks(LiveVillage village, Vector2 from, Vector2 to)
     {
         var way = PassengerAlive.WayUp(village, new Vector3(from.x, village.High(from), from.y), new Vector3(to.x, village.High(to), to.y));

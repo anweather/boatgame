@@ -1,4 +1,5 @@
 // The broken cliffs of a made island written for bench.mjs (--cliffs): their rock at the finenesses the eye would be shown, or no finer than BENCH_CLIFFS_AT, and their turf; and with --gorge the worn gorge's (#203), with its water, its spray and its bridge.
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -7,7 +8,7 @@ using UnityEngine;
 
 public sealed class GorgeLaid
 {
-    public static bool Dark;
+    public static bool Dark, Again;
 
     readonly string folder;
     readonly RaisedIsland island;
@@ -39,14 +40,20 @@ public sealed class GorgeLaid
 
     public bool Any => rock != null;
 
-    public static GorgeLaid Of(string folder, RaisedIsland island) => island.Of<BrokenCliffsStep.Made>().rock is { } rock ? new GorgeLaid(folder, island, rock) : null;
+    public static GorgeLaid Of(string folder, RaisedIsland island)
+    {
+        if (island.Of<BrokenCliffsStep.Made>().rock is not { } rock) return null;
+        if (Again) (rock as ILooksAgain)?.LookAgain();
+        return new GorgeLaid(folder, island, rock);
+    }
 
     public string Globals()
     {
         var look = island.Of<BrokenCliffsStep.Made>().look;
         string V(Vector4 v) => $"[{v.x},{v.y},{v.z},{v.w}]";
-        string Layers() => JoinedRock.LayersIn(island.Of<BrokenCliffsStep.Made>().rock) is { } l ? $"\"_RockLaid\":{V(l.Laid)},\"_RockBedded\":{V(l.Bedded)},\"_RockParted\":{V(l.Parted)},\"_RockLined\":{V(l.Lined)},\"_RockWatered\":{V(l.Watered)},{Flows(l.page.flows)}" : "";
+        string Layers() => JoinedRock.LayersIn(island.Of<BrokenCliffsStep.Made>().rock) is { } l ? $"\"_RockLaid\":{V(l.Laid)},\"_RockBedded\":{V(l.Bedded)},\"_RockParted\":{V(l.Parted)},\"_RockLined\":{V(l.Lined)},\"_RockWatered\":{V(l.Watered)},{Flows(l.page.flows)}{Masses(l.page.masses)}" : "";
         string Flows(LayerFlows f) => f == null ? "" : $"\"_RockFlowsLow\":{V(f.Lower)},\"_RockFlowsHigh\":{V(f.Upper)},\"_RockFlowsWay\":{V(f.Way)},\"_RockFlowsWorn\":{V(f.Worn)},";
+        string Masses(RockMasses m) => m == null ? "" : $"\"_BenchMasses\":[1,0,0,0],\"_RockFlowsLow\":{V(m.Sizes)},\"_RockFlowsHigh\":{V(m.Leaning)},\"_RockFlowsWay\":{V(m.Rounding)},";
         string calm = island.Of<BrokenCliffsStep.Made>().rock is IslandCliffs { cliffs: { aslant: not null } } ? "\"_BenchCalm\":[1,0,0,0]," : "";
         return $"{{{calm}{Layers()}\"_RockOld\":{V(look.old)},\"_RockDark\":{V(look.dark)},\"_RockFresh\":{V(look.fresh)},\"_RockSoft\":{V(look.soft)},\"_RockTurf\":{V(look.turf)},\"_RockLawn\":{V(look.lawn)},{(rock == null ? "" : Hung() + ",")}\"_RockBand\":[0,1,0,0],\"_RockPlace\":[0,0,0,0],\"_FallsFoot\":[{(rock == null ? "0,0,0,0" : $"{water.foot.x},{water.foot.z},2.2,{water.foot.y}")}]}}";
     }
@@ -186,9 +193,10 @@ public sealed class GorgeLaid
     {
         var piece = BrokenCliffsStep.Work(island.plan, whole, key, out var c);
         Rock(Name(key), c.rock);
-        if (!piece.Turfed || piece.madeTurf == null) return (c.rock.tris.Length, 0);
+        if (!piece.Turfed) return (c.rock.tris.Length, 0);
         var t = new List<float>();
-        foreach (var k in piece.madeTurf) t.AddRange(new[] { k.position.x, k.position.y, k.position.z, k.normal.x, k.normal.y, k.normal.z, k.color.r, k.color.g, k.color.b, k.color.a, k.look.x, k.look.y, k.look.z, k.look.w, k.over.x, k.over.y, k.over.z, k.over.w, 0f, 0f, 0f, 0f });
+        foreach (var k in piece.turf ?? Array.Empty<GroundStep.Packed>()) t.AddRange(new[] { k.position.x, k.position.y, k.position.z, k.normal.x, k.normal.y, k.normal.z, k.color.r, k.color.g, k.color.b, k.color.a }.Concat(new float[12]));
+        foreach (var k in piece.madeTurf ?? Array.Empty<GroundStep.PackedLooks>()) t.AddRange(new[] { k.position.x, k.position.y, k.position.z, k.normal.x, k.normal.y, k.normal.z, k.color.r, k.color.g, k.color.b, k.color.a, k.look.x, k.look.y, k.look.z, k.look.w, k.over.x, k.over.y, k.over.z, k.over.w, 0f, 0f, 0f, 0f });
         Bytes.Write(Path.Combine(folder, Name(key) + "t.bin"), t);
         Bytes.Write(Path.Combine(folder, Name(key) + "t-tris.bin"), System.Array.ConvertAll(piece.turfTris, x => (int)x));
         return (c.rock.tris.Length, piece.turfTris.Length);

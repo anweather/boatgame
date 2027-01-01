@@ -139,19 +139,36 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         foreach (var p in island.Of<PalmsStep.Made>().Placed(island)) palms.Add(p.Foot);
         g.asked = CliffsHanded.Of(plan, island.worldSeed, heights, island.n, island.step, standing, palms);
         if (g.asked != null && beside != null) g.asked.leaves = beside.CloseBy;
+        if (g.asked != null && RiverGround.In(plan.made)?.land.great is { } great) g.asked.leaves = great.CloseBy;
         return g.asked == null ? null : Broken(island, g, heights, g.asked, null, null, beside != null);
     }
 
     static IBrokenRock Broken(RaisedIsland island, Made g, float[] heights, CliffsAsked asked, RockWorked worked, int[] chunks, bool byAGorge = false)
     {
         var (page, aslant) = CliffLayersSwitch.On ? (asked.page, asked.aslant) : (null, null);
-        bool feet = IslandWorld.Current.CliffFeet && !byAGorge && page?.flows == null && aslant == null;
+        bool held = page is { heldEdges: true };
+        bool feet = IslandWorld.Current.CliffFeet && !byAGorge && page?.flows == null && page?.masses == null && aslant == null;
         if (!feet && (page != null || aslant != null)) worked ??= WornRockKept.Read(asked.workedFile, heights, asked.kept?.Count ?? 0);
-        var cliffs = new BrokenCliffs(heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, page, asked.wet, worked, asked.leaves, IslandWorld.Current.OldLand && asked.closes == null, asked.closes, asked.choked, aslant, feet);
+        var cliffs = new BrokenCliffs(held ? island.heights : heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, page, asked.wet, worked, asked.leaves, IslandWorld.Current.OldLand && asked.closes == null, asked.closes, asked.choked, aslant, feet, covered: held ? StreetsOverRock.Covered(island) : null);
+        island.plan.rockAfar?.Found?.LetGo();
         if (!cliffs.Any) return null;
         g.look = CliffLook.Of(page, asked.cliff, asked.turf).InTheLee(asked.lee);
         if (cliffs.feet && CliffLook.LawnBy(cliffs, island.plan.made) is { } lawn) g.look = g.look.OnLawn(lawn);
         return new IslandCliffs(cliffs, chunks);
+    }
+
+    public static IRockAfar FromAfar(IslandPlan plan, int worldSeed)
+    {
+        if (!On || Folder == null || CliffsHanded.Of(plan, worldSeed, null, 0, 0f, null, null) is not { } asked) return null;
+        var page = CliffLayersSwitch.On ? asked.page : null;
+        int n = plan.GridPoints(out float step);
+        var heights = new float[n * n];
+        LowWork.For(0, n, j =>
+        {
+            for (int i = 0; i < n; i++) heights[j * n + i] = asked.fine.Shape(new Vector2(i * step - plan.half, j * step - plan.half), out _, out _, out _);
+        });
+        var cliffs = new BrokenCliffs(heights, n, step, plan.half, asked.seed, WallSets.Of(Folder, asked.rock), page: page, wet: asked.wet, shut: IslandWorld.Current.OldLand, fromAfar: true);
+        return cliffs.Any ? new RockAfar(cliffs, plan.half, CliffLook.Of(page, asked.cliff, asked.turf), asked.rock) : null;
     }
 
     public static List<ForestTrees.Tree> TreesNow(BrokenCliffs cliffs, List<ForestTrees.Tree> trees)
@@ -193,17 +210,24 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     {
         if (island.Of<Made>().rock is not { } rock) return null;
         int q = island.n - 1;
-        float step = island.step, half = island.plan.half;
         var bare = island.Of<Made>().noGrass ??= new bool[q * q];
+        if (!island.Of<Made>().read) FindBare(rock, bare, q, island.step, island.plan.half);
+        return BareAt(bare, q);
+    }
+
+    static System.Func<int, int, bool> BareAt(bool[] bare, int q) => (i, j) => bare[j * q + i];
+
+    static void FindBare(IBrokenRock rock, bool[] bare, int q, float step, float half)
+    {
         int wide = 2 * q + 1;
-        var known = island.Of<Made>().read ? null : new byte[wide * wide];
+        var known = new byte[wide * wide];
         bool Changed(int a, int b)
         {
             ref byte here = ref known[b * wide + a];
             if (here == 0) here = rock.Changed(a * 0.5f * step - half, b * 0.5f * step - half) ? (byte)2 : (byte)1;
             return here == 2;
         }
-        if (known != null) LowWork.For(0, q, j =>
+        LowWork.For(0, q, j =>
         {
             for (int i = 0; i < q; i++)
             {
@@ -213,7 +237,6 @@ public sealed partial class BrokenCliffsStep : RaisingStep
                 bare[j * q + i] = any;
             }
         });
-        return (i, j) => bare[j * q + i];
     }
 
     public static void Seat(RaisedIsland island, PlantsStep.Made plants)
@@ -257,7 +280,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
 
     static void Seat(List<PlantedPiece> pieces, IBrokenRock rock)
     {
-        pieces.RemoveAll(p => PlantBanks.Is(p.kind) && BankGone(rock, p.at));
+        pieces.RemoveAll(p => PlantBanks.Is(p.kind) && (p.kind == IslandPlant.BankMoss && rock is IslandCliffs { cliffs: { Faced: true } } || BankGone(rock, p.at)));
         Seat(pieces, rock, p => p.at, (p, at) => { p.at = at; return p; });
     }
 

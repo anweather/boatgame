@@ -1,4 +1,4 @@
-// The parts of URP's lighting the land's, the grass's and the trees' passes call, written small: the sun with its shadow map (one map round the eye, faded out where the game's shadows end) and the sky's light from the nine numbers a colour the game gathers from its sky (SkyAmbient.cs), worked out by lib.mjs from the sky's own picture.
+// The parts of URP's lighting the land's, the grass's and the trees' passes call, written small: the sun with its shadow map (one map round the eye, faded out where the game's shadows end) and the sky's light from the nine numbers a colour the game gathers from its sky (SkyAmbient.cs), worked out by lib.mjs from the sky's own picture; and the corner shade (URP's screen-space ambient occlusion by its own sums and the game's radius and strength, more looks a dot in place of its blur) from a picture of how far the land and its rocks are.
 #ifndef ASHORE_BENCH_LIGHTING
 #define ASHORE_BENCH_LIGHTING
 
@@ -18,6 +18,46 @@ float4 _BenchHarmonics[9];
 float4x4 _BenchToShadow;
 TEXTURE2D(_BenchShadow);
 [[vk::binding(__COUNTER__ + 100)]] SamplerComparisonState sampler_BenchCompare;
+
+#if defined(_SCREEN_SPACE_OCCLUSION)
+struct AmbientOcclusionFactor { half indirectAmbientOcclusion, directAmbientOcclusion; };
+TEXTURE2D(_BenchAway);
+float4 _BenchCorners, _BenchForward, _BenchRight, _BenchUp;
+static const int BenchLooks = 24;
+
+float3 BenchSeenAt(float2 uv)
+{
+    float3 way = _BenchForward.xyz + (2.0 * uv.x - 1.0) * _BenchRight.xyz + (1.0 - 2.0 * uv.y) * _BenchUp.xyz;
+    float away = SAMPLE_TEXTURE2D_LOD(_BenchAway, sampler_PointClamp, uv, 0).r;
+    return normalize(way) * (away > 0.0 ? away : 1e5);
+}
+
+AmbientOcclusionFactor GetScreenSpaceAmbientOcclusion(float2 uv)
+{
+    AmbientOcclusionFactor f;
+    f.indirectAmbientOcclusion = f.directAmbientOcclusion = 1.0;
+    if (_BenchCorners.x <= 0.0) return f;
+    float2 dot1 = 1.0 / _ScreenParams.xy;
+    float3 p = BenchSeenAt(uv), across = BenchSeenAt(uv + float2(dot1.x, 0.0)) - p, across2 = p - BenchSeenAt(uv - float2(dot1.x, 0.0)), down = BenchSeenAt(uv + float2(0.0, dot1.y)) - p, down2 = p - BenchSeenAt(uv - float2(0.0, dot1.y));
+    float3 n = normalize(cross(dot(down, down) < dot(down2, down2) ? down : down2, dot(across, across) < dot(across2, across2) ? across : across2));
+    if (dot(n, p) > 0.0) n = -n;
+    float deep = dot(p, _BenchForward.xyz), shut = 0.0, spun = frac(52.9829189 * frac(dot(uv * _ScreenParams.xy, float2(0.06711056, 0.00583715))));
+    for (int k = 0; k < BenchLooks; k++)
+    {
+        float u = 2.0 * frac((k + spun) * 0.7548777) - 1.0, turn = 6.2831853 * frac((k + spun) * 0.5698403);
+        float3 v = float3(sqrt(1.0 - u * u) * float2(cos(turn), sin(turn)), u) * sqrt((k + 1.0) / BenchLooks) * _BenchCorners.y;
+        v = dot(v, n) < 0.0 ? -v : v;
+        float4 at = mul(unity_MatrixVP, float4(p + v + _WorldSpaceCameraPos, 1.0));
+        float2 on = at.xy / at.w * 0.5 + 0.5;
+        if (any(abs(on - 0.5) > 0.5)) continue;
+        float3 met = BenchSeenAt(on), to = met - p;
+        if (abs(dot(p + v, _BenchForward.xyz) - dot(met, _BenchForward.xyz)) >= _BenchCorners.y) continue;
+        shut += max(dot(to, n) - 0.004 * deep, 0.0) / (dot(to, to) + 1e-4);
+    }
+    f.indirectAmbientOcclusion = saturate(1.0 - pow(max(shut * _BenchCorners.y * _BenchCorners.x / BenchLooks, 0.0), 0.6));
+    return f;
+}
+#endif
 
 float _AlphaToMaskAvailable;
 

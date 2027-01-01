@@ -43,6 +43,8 @@ public sealed partial class Where
         _ => stand.name.Split(' ')[0],
     };
 
+    static readonly bool InCells = System.Environment.GetEnvironmentVariable("BENCH_PLANTS_IN_CELLS") == "1";
+
     readonly Dictionary<Stand, int[]> oneSided = new();
 
     void Shade(List<Batch> into, Stand stand, List<Matrix4x4> places)
@@ -98,6 +100,25 @@ public sealed partial class Where
             }
         }
         if (shaded.Count > 0) Shade(into, stand, shaded);
+        if (InCells)
+            for (int l = 0; l < levels.Count; l++)
+            {
+                var shape = levels[l].shape;
+                float reach = shape.verts.Count == 0 ? 0f : shape.verts.Max(v => v.magnitude);
+                foreach (var cell in loud[l].GroupBy(m => (Mathf.FloorToInt(m.m03 / PalmStand.ShadeSquare), Mathf.FloorToInt(m.m23 / PalmStand.ShadeSquare))))
+                {
+                    Vector3 from = Vector3.one * float.MaxValue, to = Vector3.one * float.MinValue;
+                    foreach (var m in cell)
+                    {
+                        var at = new Vector3(m.m03, m.m13, m.m23);
+                        float r = reach * new Vector3(m.m01, m.m11, m.m21).magnitude;
+                        (from, to) = (Vector3.Min(from, at - Vector3.one * r), Vector3.Max(to, at + Vector3.one * r));
+                    }
+                    into.Add(new Batch { part = Named(stand) + "'s shade", corners = shape.verts, tris = shape.tris, places = cell.ToList(), lo = from, hi = to, casts = true, shadowOnly = true });
+                }
+                quiet[l].AddRange(loud[l]);
+                loud[l].Clear();
+            }
         var lo = stand.places.Count > 0 ? Squares(stand).Aggregate(Vector3.one * float.MaxValue, (a, s) => Vector3.Min(a, s.lo)) : Vector3.zero;
         var hi = Squares(stand).Aggregate(Vector3.one * float.MinValue, (a, s) => Vector3.Max(a, s.hi));
         int parts = stand.by == StandBy.Palms ? 2 : 1;

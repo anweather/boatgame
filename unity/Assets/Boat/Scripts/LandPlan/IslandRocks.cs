@@ -3,8 +3,8 @@ using UnityEngine;
 
 // The rocks on an island's land (B82): outcrops on the high ground, boulders on the steep slopes and a few
 // lone ones on the grass, scree at the foot of steep ground and stones on the beaches; none on a cay. Where
-// each lies, its size and its shape are the island's seed's (D2). Each is a jagged faceted lump made from
-// numbers (the 5e game's RockSpire, reworked), set on the island's own ground as drawn, every point of its
+// each lies, its size and its shape are the island's seed's (D2). Each is a shape of its own made from
+// numbers (RockLump, RockForm: round, split, in slabs or crumbled, as the island's stone wears), set on the island's own ground as drawn, every point of its
 // foot just under it. All of an island's rocks are one mesh, worked out with its ground on another thread;
 // far off only the big ones are drawn.
 public static class IslandRocks
@@ -20,7 +20,11 @@ public static class IslandRocks
         public Kind kind;
         public Vector3 at, size;
         public Quaternion turn;
+        public RockShape shape;
+        public float own;
         public int first, count;
+        internal int seed;
+        internal CragTold told;
     }
 
     public sealed class Made
@@ -29,8 +33,9 @@ public static class IslandRocks
         public Vector3[] verts, normals, farVerts, farNormals;
         public Color[] colors, farColors;
         public Vector4[] looks, farLooks, lichens, farLichens;
-        public float[] lichen, bright;
+        public float[] lichen, bright, moss;
         public int[] tris, farTris;
+        public StoneFeet feet;
         internal readonly Dictionary<long, List<int>> near = new();
         internal int indexed;
         internal float widest;
@@ -75,6 +80,7 @@ public static class IslandRocks
             if (plan.kind == IslandKind.Tall && plan.tall != null) InTheStream(plan, made, Ground, verts, tris);
             if (plan.villageRound > 0f) OnTheHeadlands(plan, made, stems, Ground, verts, tris);
             if (plan.made is ILeftByWater { Left: true } left) LeftByWater(plan, made, left.StonesLeft, stems, Ground, verts, tris);
+            GreatRocks.Lay(made, r => broken == null && plan.Places == null || GreatRocks.Stays(plan, laid.moved ? laid.ToPlan(r.at) : r.at, r.size, broken), Ground, verts, tris);
             RockWeathering.Weathered(plan, made, Ground, peak, weatherFrom.normalized);
             if (laid.moved)
             {
@@ -92,12 +98,37 @@ public static class IslandRocks
         made.tris = tris.ToArray();
         var faces = RockWeathering.FlatNormals(made.verts);
         made.normals = faces;
-        made.colors = RockWeathering.Colours(made.rocks, made.verts.Length);
-        made.looks = plan.made != null ? RockWeathering.Looks(plan.made, made.rocks, made.verts.Length) : null;
-        made.lichens = RockWeathering.Lichens(made, weatherFrom.normalized, l => GroundAt(heights, n, step, plan.half, l));
+        made.looks = RockWeathering.Looks(plan, made.rocks, made.verts.Length);
+        MeetsTheGround(made, weatherFrom.normalized, l => GroundAt(heights, n, step, plan.half, l));
         made.normals = RockWeathering.WornNormals(made, faces);
+        made.colors = RockWeathering.Colours(plan, made, faces);
         Far(made);
         return made;
+    }
+
+    static void MeetsTheGround(Made made, Vector2 weatherFrom, System.Func<Vector2, float> ground)
+    {
+        made.lichens = RockWeathering.Lichens(made, weatherFrom, ground);
+        made.feet = StoneFeet.Of(made);
+        RockWeathering.Banked(made, ground);
+    }
+
+    public static List<Rock> OnOpenGround(IslandPlan plan, float[] heights, int n, float step, List<Vector2> clearOf)
+    {
+        var made = new Made();
+        if (plan.kind == IslandKind.Cay || plan.living || IslandWorld.Current.Options.rocksHidden) return made.rocks;
+        var laid = new Laying(plan, heights, n, step);
+        float peak = 0f;
+        foreach (float h in heights) peak = Mathf.Max(peak, h);
+        OnTheGround(plan, made, laid.half, WithinReach.Of(laid.FromPlan(clearOf), RockGround.ClearOfStem), laid.Ground, peak, new List<Vector3>(), new List<int>());
+        if (laid.moved)
+            for (int k = 0; k < made.rocks.Count; k++)
+            {
+                var r = made.rocks[k];
+                r.at = laid.ToPlan(r.at);
+                made.rocks[k] = r;
+            }
+        return made.rocks;
     }
 
     static void OnTheGround(IslandPlan plan, Made made, float half, WithinReach<Vector2> stems, System.Func<Vector2, float> ground, float peak, List<Vector3> verts, List<int> tris)
@@ -132,7 +163,7 @@ public static class IslandRocks
             if (!Apart(made, local, size.x)) continue;
             var up = Vector3.Lerp(Vector3.up, normal, RockLump.TiltOf(kind)).normalized;
             var turn = Quaternion.FromToRotation(Vector3.up, up) * Quaternion.Euler(0f, U(plan, index, 7) * 360f, 0f);
-            if (!RockLump.Lay(plan.seed * 7919 + index, kind, local, size, turn, ground, verts, tris, out var rock)) continue;
+            if (!RockLump.Lay(plan.seed * 7919 + index, kind, local, size, turn, ground, verts, tris, out var rock, 0f, ShapeOf(plan, kind, index))) continue;
             made.rocks.Add(rock);
             if (kind == Kind.Column) Beside(plan, index, rock, made, stems, ground, verts, tris);
         }
@@ -151,9 +182,11 @@ public static class IslandRocks
             if (wet && wide < InTheStreamLeast || !RockGround.Clear(plan, local, stems, wet) || !RockGround.OffThePath(plan, local, wide) || !Apart(made, local, wide)) continue;
             var size = new Vector3(wide, wide * Mathf.Lerp(0.55f, 0.85f, U(plan, index, 5)), wide * Mathf.Lerp(0.7f, 1f, U(plan, index, 6)));
             var turn = Quaternion.FromToRotation(Vector3.up, Vector3.Lerp(Vector3.up, NormalAt(ground, local), 0.6f).normalized) * Quaternion.Euler(0f, U(plan, index, 7) * 360f, 0f);
-            if (RockLump.Lay(plan.seed * 7919 + index, Kind.Boulder, local, size, turn, ground, verts, tris, out var rock, Mathf.Lerp(SunkLeast, SunkMost, U(plan, index, 8)) + (wet ? StreamDeep / size.y : 0f))) made.rocks.Add(rock);
+            if (RockLump.Lay(plan.seed * 7919 + index, Kind.Boulder, local, size, turn, ground, verts, tris, out var rock, Mathf.Lerp(SunkLeast, SunkMost, U(plan, index, 8)) + (wet ? StreamDeep / size.y : 0f), ShapeOf(plan, Kind.Boulder, index, true))) made.rocks.Add(rock);
         }
     }
+
+    static RockShape ShapeOf(IslandPlan plan, Kind kind, int index, bool rolled = false) => RockForm.Chosen(RockForm.WearOf(plan.made, kind), kind, rolled || kind == Kind.Stone, U(plan, index, 667));
 
     static bool Ploughed(IslandPlan plan, Vector2 local) => plan.planted?.living != null && plan.made != null && plan.made.UnderAt(local, out _) == MadeLook.Field;
 
@@ -187,12 +220,13 @@ public static class IslandRocks
         var rocks = new List<Rock>();
         var lichen = new List<float>();
         var bright = new List<float>();
+        var moss = new List<float>();
         var kept = new List<Vector3>(verts.Count);
         var tris = new List<int>(verts.Count);
         for (int k = 0; k < made.rocks.Count; k++)
         {
             var r = made.rocks[k];
-            if (broken != null && broken(new Vector2(r.at.x, r.at.z)) || plan.Places != null && plan.Places.Clears(new Vector2(r.at.x, r.at.z), Mathf.Max(r.size.x, r.size.z) * 0.5f)) continue;
+            if (!GreatRocks.Stays(plan, r.at, r.size, broken)) continue;
             int first = kept.Count;
             for (int v = 0; v < r.count; v++)
             {
@@ -203,11 +237,13 @@ public static class IslandRocks
             rocks.Add(r);
             lichen.Add(made.lichen[k]);
             bright.Add(made.bright[k]);
+            moss.Add(made.moss[k]);
         }
         made.rocks.Clear();
         made.rocks.AddRange(rocks);
         made.lichen = lichen.ToArray();
         made.bright = bright.ToArray();
+        made.moss = moss.ToArray();
         return (kept, tris);
     }
 
@@ -227,7 +263,7 @@ public static class IslandRocks
             var local = new Vector2(first.at.x, first.at.z) + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (first.size.x + size.x) * 0.47f;
             if (!RockGround.Clear(plan, local, clearOf) || !RockGround.OffThePath(plan, local, size.x)) continue;
             var turn = Quaternion.Euler(0f, U(plan, sub, 14) * 60f, 0f);
-            if (RockLump.Lay(plan.seed * 7919 + 500000 + sub, Kind.Column, local, size, turn, ground, verts, tris, out var rock)) made.rocks.Add(rock);
+            if (RockLump.Lay(plan.seed * 7919 + 500000 + sub, Kind.Column, local, size, turn, ground, verts, tris, out var rock, 0f, ShapeOf(plan, Kind.Column, sub))) made.rocks.Add(rock);
         }
     }
 
@@ -262,7 +298,7 @@ public static class IslandRocks
                 var size = RockLump.SizeOf(Kind.Stone, U(plan, index, 3), U(plan, index, 4), U(plan, index, 5));
                 if (!Apart(made, local, size.x)) continue;
                 var turn = Quaternion.Euler(0f, U(plan, index, 6) * 360f, 0f);
-                if (RockLump.Lay(plan.seed * 7919 + index, Kind.Stone, local, size, turn, ground, verts, tris, out var rock))
+                if (RockLump.Lay(plan.seed * 7919 + index, Kind.Stone, local, size, turn, ground, verts, tris, out var rock, 0f, ShapeOf(plan, Kind.Stone, index, true)))
                 {
                     made.rocks.Add(rock);
                     placed++;
@@ -287,7 +323,7 @@ public static class IslandRocks
             var size = RockLump.SizeOf(Kind.Boulder, U(plan, index, 4), U(plan, index, 5), U(plan, index, 6));
             if (!RockGround.OffThePath(plan, local, size.x) || !Apart(made, local, size.x)) continue;
             var turn = Quaternion.Euler(0f, U(plan, index, 7) * 360f, 0f);
-            if (RockLump.Lay(plan.seed * 7919 + index, Kind.Boulder, local, size, turn, ground, verts, tris, out var rock))
+            if (RockLump.Lay(plan.seed * 7919 + index, Kind.Boulder, local, size, turn, ground, verts, tris, out var rock, 0f, ShapeOf(plan, Kind.Boulder, index)))
             {
                 made.rocks.Add(rock);
                 placed++;
@@ -316,7 +352,7 @@ public static class IslandRocks
             var normal = NormalAt(ground, local);
             var up = Vector3.Lerp(Vector3.up, normal, RockLump.TiltOf(kind)).normalized;
             var turn = Quaternion.FromToRotation(Vector3.up, up) * Quaternion.Euler(0f, U(plan, index, 7) * 360f, 0f);
-            if (RockLump.Lay(plan.seed * 7919 + index, kind, local, size, turn, ground, verts, tris, out var rock)) made.rocks.Add(rock);
+            if (RockLump.Lay(plan.seed * 7919 + index, kind, local, size, turn, ground, verts, tris, out var rock, 0f, ShapeOf(plan, kind, index))) made.rocks.Add(rock);
         }
     }
 

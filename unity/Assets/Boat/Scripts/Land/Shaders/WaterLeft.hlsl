@@ -52,7 +52,10 @@ struct LeftHere
 float LeftNoise(float2 p)
 {
     float2 i = floor(p), f = p - i, u = f * f * (3.0 - 2.0 * f);
-    return lerp(lerp(TroddenHash(i), TroddenHash(i + float2(1.0, 0.0)), u.x), lerp(TroddenHash(i + float2(0.0, 1.0)), TroddenHash(i + 1.0), u.x), u.y);
+    i = i - 512.0 * floor(i / 512.0);
+    float2 j = i + 1.0;
+    j = j - 512.0 * step(512.0, j);
+    return lerp(lerp(TroddenHashWithin(i), TroddenHashWithin(float2(j.x, i.y)), u.x), lerp(TroddenHashWithin(float2(i.x, j.y)), TroddenHashWithin(j), u.x), u.y);
 }
 
 LeftHere LeftAt(float2 q, float pixel)

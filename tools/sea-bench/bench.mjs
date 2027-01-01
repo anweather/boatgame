@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { Sequence, bearing, cloudsLaidOver, compile as compileSky, hazeLine, inputs as skyInputs, lookOf, meanOfLooks, run, skyBegun, skyPasses, skyReady, tools, widths, drawnWide } from '../sky-bench/bench.mjs';
 import { camera, cameraPush, horizonRow, linearToRgb, looksOf, madeWhole, oneAtATime, passProgram, png, seaKeyword, skyForm, toneNumbers } from '../sky-bench/lib.mjs';
 import { seenFromSun } from '../kit-bench/lib.mjs';
-import { landingSand } from './landing-sand.mjs';
+import { landingWhole, landingSand } from './landing-sand.mjs';
 import { beachIn, beachMade, benchStands, compileBeach, keptIn, standing } from './beach.mjs';
 import { sandFilmed, sandIn, sandKept } from './sand.mjs';
 import { clothOver } from './cloth.mjs';
@@ -485,8 +485,11 @@ export function draw(v) {
     const wide = v.width * v.fine, high = v.height * v.fine;
     const land = v.land && landOf(seq, v, sea.globals._MainLightPosition.slice(0, 3), sea.globals._WorldSpaceCameraPos, cam.forward, !beach);
     if (beach) {
-      seq.texture('_LandingSand', landingSand(run, t, seaPlainBuilt(t), build));
+      const sand = landingSand(run, t, seaPlainBuilt(t), build);
+      seq.texture('_LandingSand', sand);
+      seq.texture('_LandingWhole', landingWhole(sand));
       seq.known.add('_LandingSand');
+      seq.known.add('_LandingWhole');
     }
     const shore = beach && beachIn(seq, beach, { sun: sea.globals._MainLightPosition, eye: sea.globals._WorldSpaceCameraPos, forward: cam.forward, afloat: sea.globals._BenchAfloatHigh?.[0] ?? 0, look: v.sets._BeachLook?.[0] > 0, under: v.under });
     const g = { ...sky.globals, ...v.mountain?.globals, ...sea.globals, ...behind.globals, ...land?.globals, ...(v.landShades && land?.shades), ...shore?.globals, _MainLightColor: sun, ...lookOf(cam, sea.globals._WorldSpaceCameraPos, wide, high), ...eyeGlobals(cam, sea.globals._WorldSpaceCameraPos, wide, high), ...toneNumbers(readFileSync(join(scripts, 'Sky/ToneCurve.cs'), 'utf8')), ...(v.under && underGlobals(sea.globals, behind.globals)), ...v.sets };
@@ -607,6 +610,7 @@ export function draw(v) {
       backdrop('solid');
       drawnLand('solid', 'solidDeep');
       for (const [into, deep] of [['solid', 'solidDeep'], ['lit', 'deep']]) shore.draw(reflects, g, into, deep, solid, sand?.runs);
+      if (!process.env.BENCH_RIVER_LAST) for (const [into, deep] of [['solid', 'solidDeep'], ['lit', 'deep']]) shore.river(reflects, g, into, deep, solid, cam);
       if (sand?.frames.length > 1) sandFilmed({ seq, reflects, shore, sand, g, images: solid, wide, high });
       shore.prints(reflects, g, 'lit', 'deep', 'solid');
       shore.smoke(reflects, g, 'lit', 'deep', 'solid');
@@ -631,6 +635,7 @@ export function draw(v) {
       globals: { ...there, ...fansLaid() }, outputs: [into], depth: deep, draw: { mesh: 'sea', count: sea.globals._BenchTriangles[0] },
       images: { _BenchProbe: 'probe', _CloudShadowTex: 'shadows', _SeaSmall0: 'small0', _SeaSmall1: 'small1', _SeaSmall2: 'small2', _SeaFoamTex: now, _CameraOpaqueTexture: land || shore || v.under || craft || met ? 'solid' : 'behind', ...wakes, ...craft?.images, ...(shore && shore.shadows), ...(v.landShades && land && { _BenchShadowNear: 'landcastNear', _BenchShadowFar: 'landcastFar' }), ...((land || shore || v.under || craft) && { _CameraDepthTexture: 'solidDeep' }) },
     });
+    if (process.env.BENCH_RIVER_LAST) shore?.river(reflects, g, 'lit', 'deep', { _CloudShadowTex: 'shadows' }, cam);
     if (!craft) beside('lit', 'deep');
     land?.falls(reflects, g, 'lit', 'deep');
     runOffOver(seq, reflects, g, v, (2 * Math.tan((v.fov * Math.PI) / 360)) / high);

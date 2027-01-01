@@ -25,6 +25,8 @@ public class CastleInWorldTests
         return cut;
     });
 
+    static readonly Lazy<Dictionary<byte, List<(int triangles, int draws)>>> rooms = new(() => pieces.Value.within.ToDictionary(w => w.room, w => pieces.Value.CutRoom(w).Select(part => (part.Sum(s => s.tris.Count / 3), part.Count)).ToList()));
+
     static readonly Lazy<(CastleHanded.Isle isle, float[] high, int n, float step, float half, CastleShore rock)> raised = new(() =>
     {
         var isle = new CastleHanded.Isle(1, Vector2.zero, () => plan.Value);
@@ -166,7 +168,7 @@ public class CastleInWorldTests
             if (f.solid && (f.seen & CastleWeight.Solid) != 0) solid += f.triangle ? 1 : 2;
         }
         for (int k = 0; k < asked.Length; k++) Assert.That(pieces.Value.squares.Sum(s => s.Triangles(k)), Is.EqualTo(asked[k]), $"at fineness {k}");
-        foreach (var w in pieces.Value.within) Assert.That(w.All.Sum(s => s.Triangles(CastlePieces.Near)), Is.EqualTo(within[w.room]), $"in room {w.room}");
+        foreach (var w in pieces.Value.within) Assert.That(pieces.Value.CutRoom(w).Sum(part => part.Sum(s => s.tris.Count / 3)), Is.EqualTo(within[w.room]), $"in room {w.room}");
         Assert.That(pieces.Value.within.Count, Is.EqualTo(plan.Value.rooms.Count));
         Assert.That(pieces.Value.squares.Sum(s => CastlePieces.SolidOf(s).tris.Count / 3), Is.EqualTo(solid));
     }
@@ -190,6 +192,28 @@ public class CastleInWorldTests
     }
 
     [Test]
+    public void TheWholeTownIsKeptInHalfTheRoomItsFacesTookOneByOne()
+    {
+        float each = pieces.Value.Kept / (float)town.Value.Faces.Count;
+        TestContext.Out.WriteLine($"{pieces.Value.Kept / 1048576f:0} MB, {each:0} bytes a face");
+        Assert.That(each, Is.LessThan(50f));
+    }
+
+    [Test]
+    public void ARoomIsTheSameCutAgainByAnotherWorker()
+    {
+        foreach (var w in pieces.Value.within)
+        {
+            var (one, other) = (pieces.Value.CutRoom(w), System.Threading.Tasks.Task.Run(() => pieces.Value.CutRoom(w)).Result);
+            for (int part = 0; part < CastlePieces.RoomParts; part++)
+            {
+                Assert.That(other[part].Select(s => (s.look, s.tone)), Is.EqualTo(one[part].Select(s => (s.look, s.tone))));
+                Assert.That(other[part].Zip(one[part], (a, b) => a.at.SequenceEqual(b.at) && a.ways.SequenceEqual(b.ways) && a.uvs.SequenceEqual(b.uvs) && a.tris.SequenceEqual(b.tris)).All(same => same), $"room {w.room}");
+            }
+        }
+    }
+
+    [Test]
     public void TogetherASquaresLooksAreTheSameTrianglesInOneShape()
     {
         var skins = pieces.Value.squares.OrderByDescending(s => s.Triangles(CastlePieces.Near)).First().skins[CastlePieces.Near];
@@ -201,8 +225,8 @@ public class CastleInWorldTests
     public void EveryTriangleIsSeenFromItsOwnSide()
     {
         int wrong = 0, all = 0;
-        foreach (var s in pieces.Value.squares.Concat(pieces.Value.within.SelectMany(w => w.All)))
-            foreach (var skin in s.skins.SelectMany(l => l))
+        foreach (var skins in pieces.Value.squares.SelectMany(s => s.skins).Concat(pieces.Value.within.SelectMany(w => pieces.Value.CutRoom(w))))
+            foreach (var skin in skins)
                 for (int t = 0; t < skin.tris.Count; t += 3)
                 {
                     Vector3 a = skin.at[skin.tris[t]], faces = Vector3.Cross(skin.at[skin.tris[t + 1]] - a, skin.at[skin.tris[t + 2]] - a), way = skin.ways[skin.tris[t]] + skin.ways[skin.tris[t + 1]] + skin.ways[skin.tris[t + 2]];
@@ -226,10 +250,10 @@ public class CastleInWorldTests
             }
         }
         foreach (var w in pieces.Value.within.Where(w => plan.Value.rooms[w.room - 1].Seen(eye)))
-            foreach (var s in w.All)
+            foreach (var (faces, looks) in rooms.Value[w.room])
             {
-                triangles += s.Triangles(CastlePieces.Near);
-                draws += s.skins[CastlePieces.Near].Count;
+                triangles += faces;
+                draws += looks;
             }
         return (triangles, draws);
     }
@@ -404,5 +428,19 @@ public class CastleInWorldTests
         {
             RockHanded.Beside(null);
         }
+    }
+
+    [Test]
+    public void ALanternsGlassIsOnlyGlassByDayAndComesUpAtDusk()
+    {
+        Assert.That(CastleLooks.Burns(-1f, true, 0.02f), Is.Zero);
+        Assert.That(CastleLooks.Burns(-1f, false, 0.02f), Is.EqualTo(1f));
+        float burns = 0f;
+        for (int k = 0; k < 100; k++) burns = CastleLooks.Burns(burns, false, 0.02f);
+        Assert.That(burns, Is.InRange(0.2f, 0.5f), "not in one picture");
+        for (int k = 0; k < 400; k++) burns = CastleLooks.Burns(burns, false, 0.02f);
+        Assert.That(burns, Is.EqualTo(1f));
+        for (int k = 0; k < 400; k++) burns = CastleLooks.Burns(burns, true, 0.02f);
+        Assert.That(burns, Is.Zero);
     }
 }

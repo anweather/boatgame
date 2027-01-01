@@ -15,7 +15,7 @@ static class EverythingOn
         return d.FullName;
     }
 
-    static string Folder => Path.Combine(Root(), "docs/work/reviews/fourth-play-build/folder");
+    static string Folder => Path.Combine(Root(), "docs/work/reviews/sixth-build/folder");
 
     public static string[] WordsOf(string file)
     {

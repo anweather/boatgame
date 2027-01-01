@@ -221,9 +221,9 @@ public sealed class HeardShown : MonoBehaviour
         if (placed.cities.Length == 0 || placed.cities[0].atHome is not { thing: HeardAs.LowStar } star || !star.Shows(Hour) || !Lit) return;
         var city = placed.cities[0].at;
         var way = World.Offset(here, city);
-        var now = WeatherAhead.At(placed.seed, here, GameClock.World, Pace.Settings, 0f, Sky.DefaultLatitude, systems);
+        var now = WeatherAhead.At(placed.seed, here, GameClock.World, Pace.Settings, theSky.HourShift, Sky.DefaultLatitude, systems);
         float covered = now.local.overcast;
-        covered = Mathf.Max(covered, WeatherAhead.LocalAt(placed.seed, World.Wrap(here + way * 0.3f), GameClock.World, Pace.Settings, 0f, systems).overcast);
+        covered = Mathf.Max(covered, WeatherAhead.LocalAt(placed.seed, World.Wrap(here + way * 0.3f), GameClock.World, Pace.Settings, theSky.HourShift, systems).overcast);
         clear = covered > CloudHides || now.fog > 0.3f || now.storm > 0.2f ? 0f : 1f;
         share = clear * HeardStar.Share(way.magnitude, now.local.humidity);
         still = HeardStar.PathSeen(now.wind.magnitude);

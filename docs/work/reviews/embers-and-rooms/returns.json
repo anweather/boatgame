@@ -1,0 +1,10 @@
+{
+ "brief": 647,
+ "branch": "feature/embers-and-rooms",
+ "ready": true,
+ "page": null,
+ "look": ["pictures/five-fires-before-now.jpg", "pictures/two-rooms-before-now.jpg", "pictures/by-day-before-now.jpg"],
+ "wrong": ["nobody has seen it in Unity: the coals' brightness was set on the bench alone", "the older compiler refuses one form of the kit's shader with every kind of picture at once; it did before this change too", "the first start in a new world, and each new gift to the ship, still works out the light once", "the ship's, the shipyard's and the small islands' fires never die down: the game does not know how far they have burnt"],
+ "next": ["on the PC: the ship's stove and a city's hearth by night and at noon, a second start's log, the hold in the first seconds of a new game", "the cave behind the falls could keep its light in the same kind of file"],
+ "ask": null
+}

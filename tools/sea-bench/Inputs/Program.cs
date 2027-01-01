@@ -45,7 +45,7 @@ public static class SeaInputs
             Console.Error.WriteLine("usage: seainputs <folder> sky=<folder> [name=value ...]");
             return 2;
         }
-        if (args[0] == "landing-sand") return LandingSandLaid.Write(args[1]);
+        if (args[0] == "landing-sand") return LandingSandLaid.Write(args[1], args.Length > 2);
         if (args[0] == "sand") return SandLaid.Frames(args);
         if (args[0] == "beach") return BeachLand.Make(args[1], args[2], int.Parse(args[3], CultureInfo.InvariantCulture), args.Length > 4 ? args[4] : "woken", args.Length > 5 ? float.Parse(args[5], CultureInfo.InvariantCulture) : 0f, args.Length > 6 ? float.Parse(args[6], CultureInfo.InvariantCulture) : 0f);
         folder = args[0];
@@ -107,7 +107,7 @@ public static class SeaInputs
             var scratch = new float[SeaWaves.BankSize];
             var pastSystems = new WeatherCells.Systems();
             var over = held.StormOver(seed, at2);
-            waves.Remembered(t => WeatherHere.Past(weather, t, seed, at2, 1f, held.Everywhere, over, pastSystems, pace, first), Math.Floor(world), energy, scratch);
+            waves.Remembered(t => WeatherHere.Past(weather, t, seed, at2, 1f, held.Everywhere, over, pastSystems, pace, first, 0f), Math.Floor(world), energy, scratch);
         }
         else waves.WindSea(weather, energy);
         waves.Set(energy, weather);
@@ -513,9 +513,12 @@ public static class SeaInputs
                 any |= f != 1f;
             }
         }
-        Global("_SeaCalmBy", by);
+        float highUp = any ? CalmShown.FromHigh(Number("eye", 1.7f)) : 0f;
+        var softened = new Vector4[samples];
+        if (highUp > 0f) CalmShown.Soften(by, softened, highUp * CalmShown.SoftestSeconds / step);
+        Global("_SeaCalmBy", highUp > 0f ? softened : by);
         Global("_SeaCalm", since, 1f / step, 1f / frontSpeed, any ? 1f : 0f);
-        Global("_SeaCalmWay", way.x, way.y, 0f, 0f);
+        Global("_SeaCalmWay", way.x, way.y, by[Mathf.Clamp((int)(since / step), 0, samples - 1)].x, highUp);
         int at = Mathf.Clamp((int)(since / step), 0, samples - 2);
         return (any ? Mathf.Lerp(by[at].y, by[at + 1].y, since / step - at) : 0f, any);
     }

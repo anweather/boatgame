@@ -9,7 +9,7 @@ public static class CastleAround
 {
     const float Square = 32f, PicturedFrom = 900f, CardMargin = 1.04f;
 
-    static RaisedIsland Raised(int seed, out CastlePlan plan)
+    public static RaisedIsland Raised(int seed, out CastlePlan plan)
     {
         IslandPlantsSwitch.On = CutLeaves.On = true;
         PlanFacesFilled.Fill();

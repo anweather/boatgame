@@ -110,7 +110,7 @@ public static partial class TalkTowns
 
     public static TownGround GroundOf(CityPlan plan)
     {
-        var g = new TownGround { marketRadius = plan.marketRadius, boards = plan.ships != null ? OnHerWays(plan) : plan.boarded ? OnTheWalks(plan) : null, stands = plan.ships != null ? OnHerPlanks(plan) : null };
+        var g = new TownGround { marketRadius = plan.marketRadius, boards = plan.ships != null ? OnHerWays(plan) : plan.boarded ? OnTheWalks(plan) : null, stands = plan.ships != null ? OnHerPlanks(plan) : null, laid = plan.ships == null ? OnTheQuays(plan) : null };
         foreach (var p in plan.plots)
             if (!p.Open) g.buildings.Add(new TalkBox { at = p.Building, front = p.front, width = p.BuildingWidth, depth = p.BuildingDepth, what = p.type.name });
         foreach (var p in plan.open) g.open.Add(new TalkBox { at = p.at, front = p.front, width = p.width, depth = p.depth, what = p.use ?? "open plot" });
@@ -186,22 +186,34 @@ public static partial class TalkTowns
             }
         WallsStand(g, shape);
         var planks = g.stands;
-        g.stands = p => planks != null ? planks(p) : g.boards != null && g.boards(p) || LevelRound(shape, p);
+        g.stands = p => planks != null ? planks(p) : g.boards != null && g.boards(p) || LevelRound(shape, g.laid, p);
         DecksDry(g);
         if (g.boards == null) StreetsDry(t, g);
     }
 
     public const float WallStands = 0.9f, FeetRound = 0.55f, LevelWithin = 0.4f;
 
-    static bool LevelRound(IslandShape shape, Vector2 p)
+    static bool LevelRound(IslandShape shape, System.Func<Vector2, float?> laid, Vector2 p)
     {
         float low = float.MaxValue, high = float.MinValue;
         for (int k = 0; k < 8; k++)
         {
-            float h = shape.Height(p + IslandShape.Compass(k * 45f) * FeetRound);
+            var q = p + IslandShape.Compass(k * 45f) * FeetRound;
+            float h = Mathf.Max(Mathf.Max(shape.Height(q), shape.banks.Masonry(q)), laid?.Invoke(q) ?? float.MinValue);
             (low, high) = (Mathf.Min(low, h), Mathf.Max(high, h));
         }
         return high - low <= LevelWithin;
+    }
+
+    static System.Func<Vector2, float?> OnTheQuays(CityPlan plan)
+    {
+        var quays = new CityUnderfoot(null);
+        foreach (var e in plan.waterfront)
+            if (e.kind == CityEdgeKind.Quay)
+                for (int k = 1; k < e.line.Count; k++) quays.Add(e.line[k - 1], e.line[k], e.half + CityShore.FillPad, e.top);
+        var (from, to) = CityPaving.QuayLine(plan);
+        quays.Add(from, to, CityPaving.QuayWide * 0.5f, CityPaving.QuayDeck(0f));
+        return p => quays.OnBoards(p);
     }
 
     static void WallsStand(TownGround g, IslandShape shape)

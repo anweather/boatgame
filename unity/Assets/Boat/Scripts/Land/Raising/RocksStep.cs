@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -13,43 +12,53 @@ public sealed partial class RocksStep : RaisingStep
         public GameObject part;
         public MeshRenderer farPart;
         public readonly List<MeshRenderer> near = new();
-        public JoinedDrawn<Corner> joined;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    public struct Corner
-    {
-        public Vector3 position, normal;
-        public Color color;
-        public Vector4 look, lichen;
+        public IJoinedDrawn joined;
+        public System.Action dropJoined;
     }
 
     static readonly VertexAttributeDescriptor[] Layout =
     {
         new(VertexAttribute.Position, VertexAttributeFormat.Float32, 3),
-        new(VertexAttribute.Normal, VertexAttributeFormat.Float32, 3),
-        new(VertexAttribute.Color, VertexAttributeFormat.Float32, 4),
-        new(VertexAttribute.TexCoord1, VertexAttributeFormat.Float32, 4),
-        new(VertexAttribute.TexCoord3, VertexAttributeFormat.Float32, 4),
+        new(VertexAttribute.Normal, VertexAttributeFormat.SNorm8, 4),
+        new(VertexAttribute.Color, VertexAttributeFormat.UNorm8, 4),
+        new(VertexAttribute.TexCoord3, VertexAttributeFormat.Float16, 4),
+    };
+
+    static readonly VertexAttributeDescriptor[] LayoutWithLooks =
+    {
+        new(VertexAttribute.Position, VertexAttributeFormat.Float32, 3),
+        new(VertexAttribute.Normal, VertexAttributeFormat.SNorm8, 4),
+        new(VertexAttribute.Color, VertexAttributeFormat.UNorm8, 4),
+        new(VertexAttribute.TexCoord1, VertexAttributeFormat.Float16, 4),
+        new(VertexAttribute.TexCoord3, VertexAttributeFormat.Float16, 4),
     };
 
     public const int SquaresAhead = 8;
 
-    static Corner[] Corners(Level of)
+    static T[][] FarCorners<T>(Cut piece, System.Func<Level, T[]> cornersOf)
     {
-        var made = new Corner[of.verts.Length];
-        for (int k = 0; k < made.Length; k++) made[k] = new Corner { position = of.verts[k], normal = of.normals[k], color = of.colors[k], look = of.looks != null ? of.looks[k] : default, lichen = of.lichens[k] };
-        return made;
-    }
-
-    static Corner[][] FarCorners(Cut piece)
-    {
-        var far = new Corner[piece.levels.Count][];
-        for (int l = OwnShapes; l < far.Length; l++) far[l] = Corners(piece.levels[l]);
+        var far = new T[piece.levels.Count][];
+        for (int l = OwnShapes; l < far.Length; l++) far[l] = cornersOf(piece.levels[l]);
         return far;
     }
 
-    public override IEnumerable RaiseInParts(RaisedIsland island)
+    static Mesh Laid<T>(string name, T[] corners, int[] tris, VertexAttributeDescriptor[] layout) where T : struct
+    {
+        const MeshUpdateFlags quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers;
+        var mesh = new Mesh { name = name, indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.DontSave };
+        mesh.SetVertexBufferParams(corners.Length, layout);
+        mesh.SetVertexBufferData(corners, 0, 0, corners.Length, 0, quick | MeshUpdateFlags.DontRecalculateBounds);
+        mesh.SetIndexBufferParams(tris.Length, IndexFormat.UInt32);
+        mesh.SetIndexBufferData(tris, 0, 0, tris.Length, quick | MeshUpdateFlags.DontRecalculateBounds);
+        mesh.subMeshCount = 1;
+        mesh.SetSubMesh(0, new SubMeshDescriptor(0, tris.Length, MeshTopology.Triangles), quick);
+        mesh.RecalculateBounds();
+        return mesh;
+    }
+
+    public override IEnumerable RaiseInParts(RaisedIsland island) => island.Of<Made>().rocks.looks != null ? InPartsOf(island, LookedCorners, LayoutWithLooks) : InPartsOf(island, Corners, Layout);
+
+    static IEnumerable InPartsOf<T>(RaisedIsland island, System.Func<Level, T[]> cornersOf, VertexAttributeDescriptor[] layout) where T : struct
     {
         var g = island.Of<Made>();
         var rocks = g.rocks;
@@ -63,12 +72,13 @@ public sealed partial class RocksStep : RaisingStep
         g.part = new GameObject("Rocks") { hideFlags = HideFlags.DontSave | HideFlags.NotEditable };
         g.part.transform.SetParent(island.root.transform, false);
         var shown = island.Of<LandShownStep.Made>();
-        g.joined = new JoinedDrawn<Corner>(JoinedSquare, Layout);
+        var joined = new JoinedDrawn<T>(JoinedSquare, layout);
+        (g.joined, g.dropJoined) = (joined, joined.Drop);
         var cuts = g.cut;
-        var ahead = new MadeAhead<(Cut piece, Corner[][] far)>(cuts.Count, SquaresAhead, k =>
+        var ahead = new MadeAhead<(Cut piece, T[] near, T[][] far)>(cuts.Count, SquaresAhead, k =>
         {
             var piece = WithLevels(cuts[k], rocks);
-            return (piece, FarCorners(piece));
+            return (piece, cornersOf(piece.levels[0]), FarCorners(piece, cornersOf));
         });
         while (!ahead.Done)
         {
@@ -78,7 +88,7 @@ public sealed partial class RocksStep : RaisingStep
                 turn.Again();
             }
             while (!ahead.Ready) yield return null;
-            var (cut, farther) = ahead.Take();
+            var (cut, own, farther) = ahead.Take();
             var meshes = new Mesh[Mathf.Min(OwnShapes, cut.levels.Count)];
             var pieces = new int[cut.levels.Count];
             for (int l = 0; l < pieces.Length; l++)
@@ -88,11 +98,10 @@ public sealed partial class RocksStep : RaisingStep
                 if (level.tris.Length == 0) continue;
                 if (l >= meshes.Length)
                 {
-                    pieces[l] = g.joined.Add(cut.square.lo, cut.square.hi, farther[l], level.tris);
+                    pieces[l] = joined.Add(cut.square.lo, cut.square.hi, farther[l], level.tris);
                     continue;
                 }
-                meshes[l] = RaisedIsland.MakeMesh("Rocks", level.verts, level.normals, level.colors, level.tris, level.looks, null, level.lichens);
-                meshes[l].RecalculateBounds();
+                meshes[l] = Laid("Rocks", l == 0 ? own : cornersOf(level), level.tris, layout);
             }
             var near = RaisedIsland.Part(g.part.transform, "Rocks " + (g.near.Count + 1), meshes[0], material);
             g.near.Add(near);
@@ -101,7 +110,7 @@ public sealed partial class RocksStep : RaisingStep
             cut.square.levels.Clear();
             cut.levels.Clear();
         }
-        foreach (var part in g.joined.Raise(g.part.transform, "Rocks, joined", material))
+        foreach (var part in joined.Raise(g.part.transform, "Rocks, joined", material))
         {
             if (part != null)
             {
@@ -113,7 +122,7 @@ public sealed partial class RocksStep : RaisingStep
         if (rocks.farVerts.Length > 0)
         {
             yield return null;
-            g.far = RaisedIsland.MakeMesh("Rocks, far", rocks.farVerts, rocks.farNormals, rocks.farColors, rocks.farTris, rocks.farLooks, null, rocks.farLichens);
+            g.far = Laid("Rocks, far", cornersOf(new Level { verts = rocks.farVerts, normals = rocks.farNormals, colors = rocks.farColors, looks = rocks.farLooks, lichens = rocks.farLichens }), rocks.farTris, layout);
             g.farPart = RaisedIsland.Part(island.root.transform, "Rocks, far", g.far, material);
             g.farPart.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             island.far.Add(g.farPart);
@@ -140,7 +149,7 @@ public sealed partial class RocksStep : RaisingStep
         var g = island.Of<Made>();
         RaisedIsland.Destroy(g.mesh);
         RaisedIsland.Destroy(g.far);
-        g.joined?.Drop();
+        g.dropJoined?.Invoke();
     }
 }
 

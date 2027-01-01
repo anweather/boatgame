@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// Where somebody who sails along sits on the raft (-somebody-comes): never where an oar, the rudder, the mast or the sail as it swings needs room (UnderTheSail), nor on a cross beam or what lies there or in anybody's place, nor before the eyes of whoever rows, who looks aft, or whoever steers, who looks ahead (InSight), but the freest place left at her side: the port side between the oar and the aft beam, or, once a shelter and a rack stand there, a corner of her bow. As she is built on, a place that is no longer free (Stays) is left for another; the child's place by the rudder is on that beam, across the rudder from whoever holds it. A friend's own raft is built as hers is. On the ship (Aboard) they sit on her main deck by the rail, on the first of a few places that is free. In the boat's own frame, x to starboard and z to the bow.
+// Where somebody who sails along sits on the raft (-somebody-comes): never where an oar, the rudder, the mast or the sail as it swings needs room (UnderTheSail), nor on a cross beam or what lies there or in anybody's place, nor before the eyes of whoever rows, who looks aft, or whoever steers, who looks ahead (InSight), but the freest place left at her side: the port side between the oar and the aft beam, or, once a shelter and a rack stand there, a corner of her bow. As she is built on, a place that is no longer free (Stays) is left for another; the child's place by the rudder is on that beam, across the rudder from whoever holds it. A friend's own raft is built as hers is. On the ship (OnTheShip) they sit on her main deck, on the first of a few places that is free, each clear of her ropes and rope ladders, the hatch, the gangway and all that lies there, and far under the eyes of whoever is at the wheel; where the raft has them get up she has them walk to her rail (RailOf) and stand there, to starboard amidships, where it is no higher than hands lie and no ladder or gangway is. In the boat's own frame, x to starboard and z to the bow.
 public static class PassengerSeats
 {
     public const float HalfWide = 1.2f, HalfLong = 2f, Edge = 0.22f, Room = 0.42f, Every = 0.1f, OarsFrom = 0.32f, OarsHalf = 0.42f, MastAt = 1.4f, MastRoom = 0.4f, TillerTo = -1.05f, TillerHalf = 0.4f, PassesOff = 26f, BeamAt = 1.28f, BeamRoom = 0.27f, BeamHigh = 0.15f, SailReaches = 1.85f, SailFrom = 30f, SailTill = 104f, AftWide = 52f, AheadWide = 14f, Hidden = 10f, AtHerSide = 0.6f;
@@ -22,13 +22,17 @@ public static class PassengerSeats
 
     public const float ShipHalfWide = 3.4f, ShipHalfLong = 14f;
 
-    public static readonly Vector2[] OnTheShip = { new(-2.1f, 4.4f), new(2.1f, 4.4f), new(2.1f, 3.3f), new(2.1f, -0.9f), new(2.1f, -1.75f) };
+    public static readonly Vector2[] OnTheShip = { new(2.1f, -0.9f), new(2.1f, 3.3f), new(-2.1f, -0.9f), new(-1.6f, 3.4f), new(-2.1f, -3f) };
+    public static readonly Vector2[] AtTheRail = { new(3f, 1.5f), new(3.02f, 0.1f) };
+
+    public static Vector2 RailOf(Vector2 seat) => (AtTheRail[0] - seat).magnitude < (AtTheRail[1] - seat).magnitude ? AtTheRail[0] : AtTheRail[1];
 
     public const float ByTheEdge = 1.18f, MastWants = 0.62f;
     public static readonly Vector2 ByTheMast = new(0f, MastAt - 0.3f);
 
     public static Vector2 PlaceOf(PassengerTold told) => told.does switch
     {
+        _ when told.atTheRail => RailOf(told.seat),
         PassengerDoes.AtTheRudder or PassengerDoes.Steers => ByTheRudder,
         PassengerDoes.Trails => new Vector2(told.seat.x < 0f ? -ByTheEdge : ByTheEdge, told.seat.y),
         PassengerDoes.Naps when told.atTheMast => ByTheMast,

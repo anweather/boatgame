@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// A fine skin of an island's ground where worked ground (a levelled pad, a building's platform) is sharper than the island's grid can draw (C149, the review's point 3: at the old folk's platform the 3 m grid rose 0.8 m over the floor at its uphill corner and sank 0.5 m under it downhill). The grid's cells within Margin of an area are left out of the grid's mesh and collider (Holds) and drawn again here every Step: at the hole's outline the skin is the grid's own surface to the bit, and has corners only where the grid has (Stitched), so the two share one edge and no slit opens between them (#1804; the same between a wider cell and a finer one), and Blend in from it the skin is the true worked ground (its cut bank, its floor, its low fill). Where the worked ground stands steeper than EarthFrom (a cut face) it is bare earth (the colour's worn channel, earth) and grows no grass, nor does an area's own floor (grassless), but for a ragged lip of grass hanging over a cut face's top (Lip, about LipShare of its top row); the face is set with the path kit's stones, sized and sunk as a path's, and roots hang from under its lip (Bank, laid by the land with the paths' stones); HeightAt is the skin's drawn height, which the paths' stones stand on where it holds. Plain sums: the land draws the skin and its collider, the grass grows on it.
+// A fine skin of an island's ground where worked ground (a levelled pad, a building's platform) is sharper than the island's grid can draw (C149, the review's point 3: at the old folk's platform the 3 m grid rose 0.8 m over the floor at its uphill corner and sank 0.5 m under it downhill). The grid's cells within Margin of an area are left out of the grid's mesh and collider (Holds) and drawn again here every Step: at the hole's outline the skin is the grid's own surface to the bit, and has corners only where the grid has (FineGroundOutline), so the two share one edge and no slit opens between them (#1804; the same between a wider cell and a finer one), and Blend in from it the skin is the true worked ground (its cut bank, its floor, its low fill). Where the worked ground stands steeper than EarthFrom (a cut face) it is bare earth (the colour's worn channel, earth) and grows no grass, nor does an area's own floor (grassless), but for a ragged lip of grass hanging over a cut face's top (Lip, about LipShare of its top row); the face is set with the path kit's stones, sized and sunk as a path's, and roots hang from under its lip (Bank, laid by the land with the paths' stones); HeightAt is the skin's drawn height, which the paths' stones stand on where it holds. Plain sums: the land draws the skin and its collider, the grass grows on it.
 public readonly struct FineArea
 {
     public readonly Vector2 centre;
@@ -63,6 +63,8 @@ public sealed partial class FineGround
 
     public bool Any => cells.Count > 0;
 
+    public void LetEarthGo() => earth = worked = null;
+
     public int Every(int cell) => wider.TryGetValue(cell, out int every) ? every : 1;
 
     void Take(int cell, int every)
@@ -74,9 +76,9 @@ public sealed partial class FineGround
 
     public static FineGround Of(IReadOnlyList<FineArea> areas, float[] heights, Color[] coarse, int n, float step, float half, Vector2 centre, Truth truth) => Of(areas, heights, k => coarse[k], n, step, half, centre, truth);
 
-    public static FineGround Of(IReadOnlyList<FineArea> areas, float[] heights, System.Func<int, Color> coarse, int n, float step, float half, Vector2 centre, Truth truth)
+    public static FineGround Of(IReadOnlyList<FineArea> areas, float[] heights, System.Func<int, Color> coarse, int n, float step, float half, Vector2 centre, Truth truth, System.Func<Vector2, float, Vector2> edges = null)
     {
-        var g = new FineGround(n, step, half);
+        var g = new FineGround(n, step, half) { edges = edges };
         if (areas == null || areas.Count == 0) return g;
         float corner = step * 0.70711f;
         foreach (var a in areas)
@@ -164,13 +166,15 @@ public sealed partial class FineGround
         var c = new Color[at.Count];
         var w = new float[at.Count];
         var cn = new Vector3[at.Count];
+        onAnEdge = edges == null ? null : new bool[at.Count];
         void Corner(int id)
         {
             var (cell, a, b, (pa, pb, pc, pd)) = at[id];
             int i = cell % n, j = cell / n;
             float u = a / (float)k, vv = b / (float)k;
-            var local = new Vector2(Along(i, a), Along(j, b));
-            float drawn = Drawn(heights, i, j, a, b);
+            var local = new Vector2(-half + i * step + a * s, -half + j * step + b * s);
+            float drawn = IslandPlan.Between(heights[j * n + i], heights[j * n + i + 1], heights[(j + 1) * n + i], heights[(j + 1) * n + i + 1], u, vv);
+            if (a % k == 0 && b % k == 0) (local, drawn) = (new Vector2(-half + (i + a / k) * step, -half + (j + b / k) * step), heights[(j + b / k) * n + i + a / k]);
             var cc = Color.Lerp(Color.Lerp(shown[pa], shown[pb], u), Color.Lerp(shown[pc], shown[pd], u), vv);
             cn[id] = Vector3.Lerp(Vector3.Lerp(stands[pa], stands[pb], u), Vector3.Lerp(stands[pc], stands[pd], u), vv);
             float into = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(Inside(local) / Blend));
@@ -181,6 +185,7 @@ public sealed partial class FineGround
                 h = turfed ? th : Mathf.Lerp(drawn, th, into);
                 cc = Color.Lerp(cc, new Color(coral, rock, cc.b, cc.a), into);
             }
+            if (edges != null && into >= 1f && edges(local, s * Every(cell)) is var moved && moved != Vector2.zero) (local, onAnEdge[id]) = (local + moved, true);
             (v[id], c[id], w[id]) = (new Vector3(local.x, h, local.y), cc, into);
         }
         GridRows.Each(at.Count, Corner);
@@ -188,13 +193,15 @@ public sealed partial class FineGround
         for (int m = 0; m < t.Count; m++)
         {
             var (p, q, r, d) = t[m];
-            bool level = AlongTheBank(v, p, q, r, d);
+            bool level = (alongBanks || edges != null) && Mathf.Abs(v[p].y - v[d].y) < Mathf.Abs(v[q].y - v[r].y);
             (corners[m * 6], corners[m * 6 + 1], corners[m * 6 + 2]) = (p, r, level ? d : q);
             (corners[m * 6 + 3], corners[m * 6 + 4], corners[m * 6 + 5]) = (level ? p : q, level ? d : r, level ? q : d);
         }
         Joined(v);
         (verts, colors, worked, tris) = (v, c, w, corners);
+        if (edges != null) Creased(ref cn);
         Leaning(cn);
+        MeetsTheCoarser();
     }
 
     void Leaning(Vector3[] coarse)
@@ -217,17 +224,30 @@ public sealed partial class FineGround
             normals[m] = Vector3.Lerp(coarse[m], own, worked[m]).normalized;
             colors[m].b = Mathf.Max(colors[m].b, earth[m]);
         }
-        tris = Stitched();
     }
 
-    bool AlongTheBank(Vector3[] v, int p, int q, int r, int d) => alongBanks && Mathf.Abs(v[p].y - v[d].y) < Mathf.Abs(v[q].y - v[r].y);
-
-    float Along(int cell, int part) => part == k ? -half + (cell + 1) * step : -half + cell * step + part * s;
-
-    float Drawn(float[] heights, int i, int j, int a, int b)
+    void Joined(Vector3[] v)
     {
-        if (a % k == 0 && b % k == 0) return heights[(j + b / k) * n + i + a / k];
-        return IslandPlan.Between(heights[j * n + i], heights[j * n + i + 1], heights[(j + 1) * n + i], heights[(j + 1) * n + i + 1], a / (float)k, b / (float)k);
+        foreach (int cell in wider.Keys)
+        {
+            int i = cell % n, j = cell / n, every = wider[cell];
+            void Side(int ni, int nj, int x, int z, int dx, int dz)
+            {
+                if (ni < 0 || nj < 0 || !Holds(ni, nj) || Every(nj * n + ni) >= every) return;
+                long At(int t) => (long)(j * k + z + dz * t) * side + (i * k + x + dx * t);
+                for (int a = 0; a < k; a += every)
+                {
+                    Vector3 low = v[index[At(a)]], high = v[index[At(a + every)]];
+                    float from = low.y, to = high.y;
+                    for (int t = 1; t < every; t++)
+                        if (index.TryGetValue(At(a + t), out int id)) v[id] = edges != null ? Vector3.Lerp(low, high, t / (float)every) : new Vector3(v[id].x, Mathf.Lerp(from, to, t / (float)every), v[id].z);
+                }
+            }
+            Side(i - 1, j, 0, 0, 0, 1);
+            Side(i + 1, j, k, 0, 0, 1);
+            Side(i, j - 1, 0, 0, 1, 0);
+            Side(i, j + 1, 0, k, 1, 0);
+        }
     }
 
     static Dictionary<(int, int), List<FineArea>> FloorsBySquare(IReadOnlyList<FineArea> areas)
@@ -308,7 +328,7 @@ public sealed partial class FineGround
         return true;
     }
 
-    public void Bank(PathStones stones)
+    public void Bank(PathStones stones, System.Func<Vector2, bool> gone = null)
     {
         int laid = 0;
         for (int m = 0; m < verts.Length; m++)
@@ -320,7 +340,7 @@ public sealed partial class FineGround
             {
                 if (Seeded.Unit(Salt + 1, seed, j) > StonesAVertex / 3f * (1f + earth[m])) continue;
                 var at = new Vector2(verts[m].x, verts[m].z) + new Vector2(Seeded.Unit(Salt + 2, seed, j) - 0.5f, Seeded.Unit(Salt + 3, seed, j) - 0.5f) * s;
-                if (!HeightAt(at, out float h)) continue;
+                if (!HeightAt(at, out float h) || gone != null && gone(at)) continue;
                 float size = Mathf.Lerp(PathStones.Smallest, PathStones.Largest * 1.4f, Mathf.Pow(Seeded.Unit(Salt + 4, seed, j), 1.8f));
                 stones.Bedded(new Vector3(at.x, h, at.y), size, Salt, laid++);
             }

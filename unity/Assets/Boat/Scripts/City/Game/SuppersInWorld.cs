@@ -63,6 +63,7 @@ public sealed class SuppersInWorld : MonoBehaviour
         bool served = SupperFire.Served(hour);
         var burns = SupperFire.At(hour, world, rain);
         flames.Begin();
+        EmberBook.Here.Begin(this, GameClock.Now);
         foreach (var one in laid) Shown(one, eye, served, burns, world);
         flames.Draw(gameObject.layer);
         Bowls(cam, hour, rain.At(world));
@@ -83,6 +84,7 @@ public sealed class SuppersInWorld : MonoBehaviour
         if (far > Within) return;
         town.Lies(served ? one.served : one.before, at, transform.rotation * Quaternion.Euler(0f, one.supper.turn, 0f), far < LitWithin);
         if (one.supper.kind != SupperKind.Fire) return;
+        EmberBook.Here.Say(this, at, burns.glow);
         var wind = theSea.Here ? Vector3.ClampMagnitude(theSea.WindAt(at) * WindLeans, 1f) : Vector3.zero;
         flames.Burn(at + Vector3.up * SupperThings.LogsHigh, burns, world, one.supper.number, new Vector2(wind.x, wind.z), eye);
         one.light.intensity = Bright * burns.glow * (0.9f + 0.1f * Mathf.PerlinNoise((float)(world % 3600.0) * 5f, one.supper.number));

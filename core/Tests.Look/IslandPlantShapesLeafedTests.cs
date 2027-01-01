@@ -111,6 +111,31 @@ public class IslandPlantShapesLeafedTests
         Assert.That(asked, Is.GreaterThanOrEqualTo(20));
     }
 
+    [Test]
+    public void AFarCrownsHeapsLieWhereItsTreesLeavesAre()
+    {
+        int asked = 0;
+        foreach (IslandPlant kind in Enum.GetValues(typeof(IslandPlant)))
+            for (int shape = 0; PlantedCrowns.Leaf(kind).a > 0f && shape < Mathf.Min(3, IslandPlantShapes.ShapesOf(kind)); shape++)
+                foreach (LeafSheet sheet in Enum.GetValues(typeof(LeafSheet)))
+                {
+                    if (IslandPlantShapes.Leafed(kind, shape, IslandPlantShapes.Level.Whole, sheet) is not { } tree || LeafedWood.Without(sheet, tree) is not { verts: { Count: > 0 } } crown) continue;
+                    var heaps = PlantedHeaps.Of(kind, shape);
+                    Assert.That(heaps, Has.Length.EqualTo(PlantedCrowns.Heaps(kind)), $"{kind} {shape}: node tools/ashore-bench/README.md, far-heaps");
+                    float high = crown.verts.Max(v => v.y), low = crown.verts.Min(v => v.y);
+                    for (int k = 0; k < heaps.Length; k++) Assert.That(heaps[k].corners, Has.Length.EqualTo(PlantedCrowns.Peaked(kind, k) ? 4 : 6), $"{kind} {shape}: far-heaps");
+                    foreach (var h in heaps)
+                    {
+                        Assert.That(h.top.y, Is.InRange(low, high + 0.01f), $"{kind} {shape}");
+                        Assert.That(crown.verts.Min(v => (v - h.top + Vector3.up * (h.deep * 0.4f)).magnitude), Is.LessThan(0.6f * h.half + 0.5f * h.deep), $"{kind} {shape}: no leaf near a heap");
+                    }
+                    Assert.That(heaps.Max(h => h.top.y), Is.GreaterThan(0.85f * high), $"{kind} {shape}");
+                    asked++;
+                    break;
+                }
+        Assert.That(asked, Is.GreaterThanOrEqualTo(20));
+    }
+
     [TestCase(IslandPlant.Oak, LeafSheet.Downs)]
     [TestCase(IslandPlant.ButtressTree, LeafSheet.Jungle)]
     [TestCase(IslandPlant.RedPine, LeafSheet.Fells)]

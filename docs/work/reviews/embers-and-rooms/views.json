@@ -1,0 +1,268 @@
+{
+ "size": "1280x720",
+ "lights": {
+  "ship-lamps": {
+   "sun": "34,140",
+   "sun-colour": "0.5,0.62,0.9",
+   "sun-strength": 0.2,
+   "sky": "0.42,0.4,0.42",
+   "side": "0.36,0.33,0.36",
+   "ground": "0.19,0.17,0.17",
+   "high": "0.03,0.045,0.1",
+   "low": "0.09,0.12,0.2",
+   "glow": "0.05,0.06,0.1",
+   "lit": 0.15,
+   "bias": 3,
+   "ripple": 1,
+   "sea": "0.1,0.2,0.215,0.1,0.2,0.215,1"
+  },
+  "ship-dusk": {
+   "sun": "4,290",
+   "sun-colour": "1,0.58,0.4",
+   "sun-strength": 0.35,
+   "sky": "0.27,0.33,0.44",
+   "side": "0.25,0.27,0.33",
+   "ground": "0.12,0.12,0.15",
+   "high": "0.12,0.22,0.38",
+   "low": "0.6,0.48,0.44",
+   "glow": "0.7,0.34,0.16",
+   "haze": "1100,150",
+   "lit": 0.5,
+   "bias": 3,
+   "ripple": 1,
+   "sea": "0.1,0.2,0.215,0.1,0.2,0.215,1"
+  },
+  "cap-night": {
+   "sun": "30,120",
+   "sun-colour": "0.6,0.72,1",
+   "sun-strength": 0.05,
+   "sky": "0.1,0.13,0.22",
+   "side": "0.08,0.1,0.17",
+   "ground": "0.05,0.06,0.08",
+   "high": "0.02,0.03,0.08",
+   "low": "0.1,0.12,0.22",
+   "lit": 1,
+   "indoors": "2.4,3.6,0,0.27",
+   "sun-in": true
+  },
+  "giant-night": {
+   "sun": "30,120",
+   "sun-colour": "0.6,0.72,1",
+   "sun-strength": 0.05,
+   "sky": "0.1,0.13,0.22",
+   "side": "0.08,0.1,0.17",
+   "ground": "0.05,0.06,0.08",
+   "high": "0.02,0.03,0.08",
+   "low": "0.1,0.12,0.22",
+   "lit": 1,
+   "indoors": "2.4,3.6,0,1",
+   "sun-in": true
+  },
+  "ship-noon": {
+   "sun": "52,215",
+   "sun-strength": 1.75,
+   "sun-colour": "1,0.95,0.86",
+   "high": "0.3,0.5,0.76",
+   "low": "0.72,0.82,0.88",
+   "glow": "0.35,0.3,0.2",
+   "haze": "1500,150",
+   "bias": 3,
+   "ripple": 1,
+   "sea": "0.1,0.2,0.215,0.1,0.2,0.215,1",
+   "lit": 0
+  },
+  "stilt-night": {
+   "sun": "6,250",
+   "sun-strength": 0.02,
+   "sun-colour": "0.6,0.7,1",
+   "low": "0.1,0.13,0.22",
+   "high": "0.04,0.06,0.13",
+   "haze": 900,
+   "sky": "0.16,0.19,0.3",
+   "side": "0.12,0.14,0.21",
+   "ground": "0.07,0.07,0.09",
+   "lit": 5.7,
+   "indoors": "2.4,3.6,1,1",
+   "lamps": 9
+  },
+  "ship-inside": {
+   "sun": "40,205",
+   "sun-strength": 2.1,
+   "sun-colour": "1,0.93,0.82",
+   "sky": "0.92,0.96,1",
+   "side": "0.9,0.88,0.84",
+   "ground": "0.68,0.62,0.55",
+   "high": "0.42,0.6,0.82",
+   "low": "0.85,0.9,0.92",
+   "glow": "0.35,0.3,0.2",
+   "haze": "1500,150",
+   "lit": 0,
+   "bias": 3,
+   "ripple": 1,
+   "sea": "0.1,0.2,0.215,0.1,0.2,0.215,1"
+  },
+  "home-in": {
+   "sun": "60,150",
+   "sun-strength": 1.75,
+   "low": "0.70,0.82,0.90",
+   "high": "0.20,0.44,0.75",
+   "haze": 3200,
+   "shade": 0.85,
+   "sea": "0.30,0.78,0.72,0.03,0.24,0.36,3.4",
+   "lit": 0
+  }
+ },
+ "views": [
+  {
+   "name": "1-ship-stove",
+   "key": "ship-furled",
+   "light": "ship-lamps",
+   "eye": [
+    -0.4,
+    0.9,
+    9.15
+   ],
+   "at": [
+    2.2,
+    0.0,
+    8.85
+   ],
+   "fov": 45
+  },
+  {
+   "name": "2-ship-galley",
+   "key": "ship-furled",
+   "light": "ship-lamps",
+   "eye": [
+    0.1,
+    -1.2,
+    -6.6
+   ],
+   "at": [
+    1.95,
+    -2.2,
+    -8.1
+   ],
+   "fov": 60
+  },
+  {
+   "name": "3-shipyard-hearth",
+   "key": "slip-planks-0-inher-alone",
+   "light": "ship-dusk",
+   "eye": [
+    2.6,
+    -5.1,
+    14.6
+   ],
+   "at": [
+    5.1,
+    -6.5,
+    13.4
+   ],
+   "fov": 60
+  },
+  {
+   "name": "4-cap-baker",
+   "in": "the baker's house",
+   "light": "cap-night",
+   "eye": [
+    3.2,
+    1.6,
+    1.7
+   ],
+   "at": [
+    3.3,
+    1.05,
+    4.6
+   ],
+   "fov": 80,
+   "key": "cap-landing"
+  },
+  {
+   "name": "5-stilt-hearth",
+   "key": "stilt-quarter",
+   "in": "the stilt driver's",
+   "eye": [
+    2.65,
+    1.62,
+    1.95
+   ],
+   "at": [
+    2.2,
+    1.15,
+    6.5
+   ],
+   "fov": 74,
+   "light": "stilt-night",
+   "whole": 26,
+   "reach": 90
+  },
+  {
+   "name": "6-giant-hearth",
+   "in": "the oldest rider's house",
+   "light": "giant-night",
+   "eye": [
+    3.5,
+    1.45,
+    5.0
+   ],
+   "at": [
+    1.5,
+    1.0,
+    2.6
+   ],
+   "fov": 82,
+   "key": "giant-landing"
+  },
+  {
+   "name": "7-shipyard-hearth-noon",
+   "key": "slip-planks-0-inher-alone",
+   "light": "ship-noon",
+   "eye": [
+    2.6,
+    -5.1,
+    14.6
+   ],
+   "at": [
+    5.1,
+    -6.5,
+    13.4
+   ],
+   "fov": 60
+  },
+  {
+   "name": "8-home-growers",
+   "key": "home-village",
+   "light": "home-in",
+   "eye": [
+    1272.73,
+    1.35,
+    857.09
+   ],
+   "at": [
+    1278.34,
+    1.0,
+    861.93
+   ],
+   "fov": 74,
+   "dark": "home"
+  },
+  {
+   "name": "9-ship-below",
+   "key": "ship-new-oars-below",
+   "light": "ship-inside",
+   "eye": [
+    1.1,
+    -1.2,
+    4.35
+   ],
+   "at": [
+    -0.45,
+    -1.8,
+    -4
+   ],
+   "fov": 80,
+   "dark": "ship"
+  }
+ ]
+}

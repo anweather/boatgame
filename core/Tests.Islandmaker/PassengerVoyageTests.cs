@@ -165,6 +165,54 @@ public class PassengerVoyageTests
         Assert.AreEqual(PassengerIs.Asks, sea.Keo.at);
         sea.s.atShore = PassengerShores.Nowhere;
         sea.Passes(1.0);
+        Assert.AreEqual(PassengerSays.SheDrifts, sea.Said.Last());
+        sea.Passes(PassengerVoyage.GoesAfter + 1.0);
+        Assert.AreEqual(PassengerIs.Home, sea.Keo.at);
+    }
+
+    static void Drifts(Sea sea) => (sea.s.atShore, sea.s.at) = (PassengerShores.Nowhere, AtNear + Vector2.right * 60f);
+
+    [Test]
+    public void WhoeverAskedSaysSoWhenTheRaftDriftsOffLooksAfterItAndComesAgainOnceItIsBack()
+    {
+        var sea = new Sea();
+        sea.Passes(20.0);
+        CollectionAssert.AreEqual(new[] { PassengerSays.Asks }, sea.Said.ToArray());
+        Drifts(sea);
+        sea.Passes(2.0);
+        CollectionAssert.AreEqual(new[] { PassengerSays.Asks, PassengerSays.SheDrifts }, sea.Said.ToArray());
+        Assert.AreEqual(PassengerIs.Asks, sea.Keo.at, "they stand and look after it");
+        sea.Passes(30.0);
+        Assert.AreEqual(PassengerIs.Home, sea.Keo.at);
+        Assert.AreEqual(2, sea.heard.Count, "said once");
+        sea.LiesAt(PassengerShores.Near);
+        sea.Passes(5.0);
+        Assert.AreEqual(PassengerIs.Asks, sea.Keo.at, "the same day");
+        sea.Boards();
+    }
+
+    [Test]
+    public void ARaftFetchedBackAtOnceFindsThemStillThere()
+    {
+        var sea = new Sea();
+        sea.Passes(20.0);
+        Drifts(sea);
+        sea.Passes(3.0);
+        sea.LiesAt(PassengerShores.Near);
+        sea.Passes(1.0);
+        Assert.AreEqual(PassengerIs.Asks, sea.Keo.at);
+        sea.Boards();
+    }
+
+    [Test]
+    public void ACrewThatSailsOffIsToldNothingOfDrifting()
+    {
+        var sea = new Sea();
+        sea.Passes(20.0);
+        sea.Crew(new PassengerCrew { id = 0, aboard = true, on = new Vector2(0f, -1.3f), steers = true }, new PassengerCrew { id = 1, aboard = true, on = new Vector2(0.8f, 0.9f) });
+        Drifts(sea);
+        sea.Passes(30.0);
+        CollectionAssert.DoesNotContain(sea.Said.ToArray(), PassengerSays.SheDrifts);
         Assert.AreEqual(PassengerIs.Home, sea.Keo.at);
     }
 
@@ -648,8 +696,8 @@ public class PassengerVoyageTests
             for (int who = 0; who < PassengerWords.Many; who++)
             {
                 bool childs = when is PassengerSays.Rudder or PassengerSays.Alone or PassengerSays.GivesBack or PassengerSays.StaysSteered;
-                bool visits = when is PassengerSays.Asks or PassengerSays.AsksHome or PassengerSays.Stays or PassengerSays.Met or PassengerSays.MetAgain;
-                bool wants = when is PassengerSays.ThisWillDo or PassengerSays.Waits or PassengerSays.CallsAfter or PassengerSays.WasLeft or PassengerSays.MetGlad or PassengerSays.MetNot;
+                bool visits = when is PassengerSays.Asks or PassengerSays.AsksHome or PassengerSays.Stays or PassengerSays.Met or PassengerSays.MetAgain or PassengerSays.TooSmall;
+                bool wants = when is PassengerSays.ThisWillDo or PassengerSays.Waits or PassengerSays.CallsAfter or PassengerSays.MetGlad or PassengerSays.MetNot;
                 if (when is PassengerSays.There or PassengerSays.After || when is PassengerSays.ThisWillDo && who == PassengerWords.Wright || childs && who != PassengerWords.Keo || visits && PassengerTold.GoesToAShore(who) || wants && !PassengerTold.GoesToAShore(who)) continue;
                 Assert.Greater(PassengerWords.Of(who, when).Count, 0, $"{PassengerWords.Names[who]} {when}");
             }

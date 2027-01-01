@@ -9,9 +9,9 @@ import { againstPlayed, playedFolder, startFilesOf } from './played.mjs';
 const code = (f) => readFileSync(path.join(root, 'unity/Assets/Boat/Scripts/World', f), 'utf8'), against = (files) => againstPlayed(files, code('AllNew.cs'), code('AllLooks.cs'));
 const right = ['-no-stripes', '-clear-evening', '-high-clouds'], file = (...switches) => [{ name: 'one', switches }];
 
-test("today's nine start files ask for nothing a play build has not", () => {
+test("today's eleven start files ask for nothing a play build has not", () => {
   const files = startFilesOf(path.join(root, playedFolder));
-  assert.equal(files.length, 9);
+  assert.equal(files.length, 11);
   assert.deepEqual(against(files), []);
 });
 

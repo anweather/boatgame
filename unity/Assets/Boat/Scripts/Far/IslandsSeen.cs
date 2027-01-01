@@ -16,8 +16,19 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
     public struct Tree
     {
         public Vector3 tip;
-        public bool standing, resin;
-        public float blown, kept, broad;
+        public bool standing, round;
+        public float height;
+        public Color leaf, bark;
+        public Heap[] heaps;
+    }
+
+    public readonly struct Heap
+    {
+        public readonly Vector3 top;
+        public readonly float half, deep;
+        public readonly Vector3[] corners;
+
+        public Heap(Vector3 top, float half, float deep, Vector3[] corners = null) => (this.top, this.half, this.deep, this.corners) = (top, half, deep, corners);
     }
 
     public struct Palm
@@ -25,8 +36,9 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
         public Vector2 Crown;
         public Vector3 at;
         public float height, crown, dip;
-        public bool round;
-        public Color leaf;
+        public bool round, stone;
+        public Heap[] heaps;
+        public Color leaf, bark;
     }
 
     public struct Roof
@@ -69,6 +81,7 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
     public Vector2 GrownHighestAt => Plan.GrownHighestAt(this);
     public float GrownHighest => Plan.GrownHighest(this);
     public bool WoodsKnown => Plan.WoodsKnown(this);
+    public bool WoodsGo => Plan.WoodsGo(this);
     public float CapBase => Plan.CapBase(this);
     public Vector2 DockHead => Plan.DockHead(this);
     public Vector2 Anchor => Plan.Anchor(this);
@@ -87,6 +100,20 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
 
     public Color MadeFar(Vector2 local, float mottle) => Plan.MadeFar(this, local, mottle);
 
+    public float RockShare(Vector2 local) => Plan.RockShare(this, local);
+
+    public int RockFiner => Plan.RockFiner(this);
+
+    public Color RockLedge => Plan.RockLedge(this);
+
+    public float RockEvened => Plan.RockEvened(this);
+
+    public System.Func<Vector3, uint> RockMasses() => Plan.RockMasses(this);
+
+    public Vector2 RockAside(Vector2 local) => Plan.RockAside(this, local);
+
+    public Color RockFar(Vector2 local, Color ground) => Plan.RockFar(this, local, ground);
+
     public bool OwnGround => Plan.OwnGround(this);
 
     public Color[] GroundColours(int worldSeed, float[] heights, float[] rock, float[] cover, int n, float step) => Plan.GroundColours(this, worldSeed, heights, rock, cover, n, step);
@@ -97,7 +124,9 @@ public readonly struct IslandSeen : System.IEquatable<IslandSeen>
 
     public List<Tree> Trees() => Plan.Trees(this);
 
-    public List<Palm> Palms(int worldSeed) => Plan.Palms(this, worldSeed);
+    public List<Palm> Palms(int worldSeed, bool woods = true) => Plan.Palms(this, worldSeed, woods);
+
+    public Color WoodsFar(Vector2 local, Color ground) => Plan.WoodsFar(this, local, ground);
 
     public bool Equals(IslandSeen other) => ReferenceEquals(plan, other.plan);
 
@@ -178,6 +207,7 @@ public interface IIslandsSeen
     Vector2 GrownHighestAt(IslandSeen island);
     float GrownHighest(IslandSeen island);
     bool WoodsKnown(IslandSeen island);
+    bool WoodsGo(IslandSeen island) => false;
     float CapBase(IslandSeen island);
     Vector2 DockHead(IslandSeen island);
     Vector2 Anchor(IslandSeen island);
@@ -189,12 +219,20 @@ public interface IIslandsSeen
     float Shape(IslandSeen island, Vector2 xz, out float coral, out float rock, out float ashore);
     IslandSeen Moved(IslandSeen island, Vector2 by);
     Color MadeFar(IslandSeen island, Vector2 local, float mottle);
+    float RockShare(IslandSeen island, Vector2 local) => 0f;
+    int RockFiner(IslandSeen island) => 1;
+    Color RockLedge(IslandSeen island) => default;
+    float RockEvened(IslandSeen island) => 0f;
+    System.Func<Vector3, uint> RockMasses(IslandSeen island) => _ => 0u;
+    Vector2 RockAside(IslandSeen island, Vector2 local) => Vector2.zero;
+    Color RockFar(IslandSeen island, Vector2 local, Color ground) => ground;
     bool OwnGround(IslandSeen island);
     Color[] GroundColours(IslandSeen island, int worldSeed, float[] heights, float[] rock, float[] cover, int n, float step);
     List<IslandSeen.Roof> Roofs(IslandSeen island);
     ForestFar.Shape Kept(IslandSeen island, int worldSeed, System.Func<ForestFar.Shape> worked);
     List<IslandSeen.Tree> Trees(IslandSeen island);
-    List<IslandSeen.Palm> Palms(IslandSeen island, int worldSeed);
+    List<IslandSeen.Palm> Palms(IslandSeen island, int worldSeed, bool woods = true);
+    Color WoodsFar(IslandSeen island, Vector2 local, Color ground) => ground;
 }
 
 public static class IslandsSeen

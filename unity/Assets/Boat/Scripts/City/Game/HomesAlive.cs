@@ -80,7 +80,9 @@ public sealed class HomesAlive : LiveVillage
     public override IReadOnlyList<Vector2> Line(Vector2 a, Vector2 b)
     {
         if ((b - a).magnitude < 1.5f) return new[] { a, b };
-        return new List<Vector2>(walks.Line(a - at, b - at)).ConvertAll(p => p + at);
+        var line = new List<Vector2>(walks.Line(a - at, b - at));
+        for (int k = 0; k < line.Count; k++) line[k] += at;
+        return line;
     }
 
     public override float High(Vector2 p) => laid.level(p - at) + Lifted;

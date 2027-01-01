@@ -101,7 +101,8 @@ public sealed class ShipMadeShown
             wanted = false;
             var dress = story.Dress();
             worked = Task.Run(() => Worked(dress));
-            DarkPlaces.Give(this, () => ShipMadeDark.Laid(dress), p => root != null ? root.InverseTransformPoint(p) : p);
+            byte[] lit = DarkPlaces.On && ShipMadeDark.SameInEveryGame(dress) && Resources.Load<TextAsset>(ShipMadeDark.Folder + "/" + ShipMadeDark.File) is { } file ? file.bytes : null;
+            DarkPlaces.Give(this, () => ShipMadeDark.Box(dress, lit), p => root != null ? root.InverseTransformPoint(p) : p);
         }
         if (worked != null && (worked.IsCompleted || atOnce))
         {
@@ -170,6 +171,7 @@ public sealed class ShipMadeShown
             pictures[m].Apply(true);
             marked[m] = null;
         }
+        foreach (var p in laying.laid.parts) p.LetGo();
         laying = null;
         boat.HideWhileStowed();
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "SHIP MADE {0}, {1}: {2} triangles whole in {3} draws, keepsakes: {4}", story.Name, story.Age, Triangles, Draws, string.Join(", ", story.Gifts)));

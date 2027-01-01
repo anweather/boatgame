@@ -48,6 +48,16 @@ public sealed class HeldPlaces : WalkedColumns
         return false;
     }
 
+    const float SameSpot = 0.2f, SameHeight = 0.3f;
+
+    public bool LetsOut(Held h) => h.cells.Exists(p =>
+    {
+        foreach (int c in CellsRound(p, SameSpot))
+            for (int k = first[c]; k < first[c + 1]; k++)
+                if (into[k] && outOf[k] && fits[k] && Mathf.Abs(High(k) - p.y) < SameHeight && new Vector2(X(c) - p.x, Z(c) - p.z).magnitude < SameSpot) return true;
+        return false;
+    });
+
     public List<(Vector3 at, float away, int cells)> NoWayUp(float most = FarFromOut)
     {
         var far = new float[floor.Length];

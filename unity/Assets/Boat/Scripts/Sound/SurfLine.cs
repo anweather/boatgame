@@ -12,6 +12,8 @@ public sealed class SurfLine
         public bool breaks;
         public Vector2 at, wanted;
         public float loud, share;
+
+        public readonly bool Sounds => breaks || share > 0f;
     }
 
     public readonly Point[] points = new Point[Parts];

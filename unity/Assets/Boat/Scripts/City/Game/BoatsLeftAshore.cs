@@ -197,16 +197,23 @@ public sealed class BoatsLeftAshore : IRemembersTime
             foreach (var b in boats)
             {
                 bool was = b.Afloat;
-                if (pulls.Exists(p => p.boat == b)) continue;
+                if (Pulled(b)) continue;
                 b.Float(beach, floods, now, BoatLeftAshore.Step);
                 if (b.Afloat && !was) Lifted++;
             }
-            if (floods.TrueForAll(f => f.Over(now))) break;
+            if (AllOver()) break;
         }
-        if (!floods.TrueForAll(f => f.Over(now))) return;
+        if (!AllOver()) return;
         floods.Clear();
         stilled = now;
         now = double.NaN;
+    }
+
+    bool AllOver()
+    {
+        foreach (var f in floods)
+            if (!f.Over(now)) return false;
+        return true;
     }
 
     bool Pulled(BoatLeftAshore b)

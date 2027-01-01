@@ -24,22 +24,22 @@ public sealed class CitySquaresDrawn
 
     public void Queue()
     {
-        jobs.First(CityScene.LayFurniture, () =>
+        jobs.Add(new LayingPiece(LayingKind.Root, Vector3.zero, 0f, 0f, LayingPieces.Everywhere, "the squares' roots"), CityScene.LayFurniture, () =>
         {
             all = CityHouses.Child(root, "Squares lived in");
             solid = CityHouses.Child(all, "Squares, solid");
             Water();
-        }, "the squares' roots");
+        });
         foreach (var q in squares.squares)
         {
             Levels(q, "Houses", q.houses, q.housesPlain, q.housesBlock, StandIns.CityPlain);
             Levels(q, "Things", q.things, q.thingsPlain, null, SquaresLaid.ThingsTo);
-            jobs.Add(2, q.Middle, CityScene.LayFurniture, () => Wet(q), "a square's water");
+            jobs.Add(new LayingPiece(LayingKind.Small, q.Middle, q.Whole * 0.25f, 0f, SquaresLaid.ThingsTo, "a square's water"), CityScene.LayFurniture, () => Wet(q));
         }
         for (int from = 0; from < squares.solid.Count; from += BoxesAJob)
         {
             int at = from;
-            jobs.Add(2, squares.solid[at].centre, CityScene.LayFurniture, () => CityHouses.Ramps(solid, squares.solid, at, BoxesAJob), BoxesAJob + " of the squares' boxes");
+            jobs.Add(new LayingPiece(LayingKind.Box, squares.solid[at].centre, 0f, 0f, LayingOrder.AtHand, "the squares' boxes"), CityScene.LayFurniture, () => CityHouses.Ramps(solid, squares.solid, at, BoxesAJob));
         }
     }
 
@@ -47,25 +47,55 @@ public sealed class CitySquaresDrawn
     {
         if (whole.Triangles == 0) return;
         Transform tile = null;
-        Renderer[] plainly = null, far = null;
-        jobs.Add(1, q.Middle, CityScene.LayFurniture, () =>
+        Renderer[] nearly = null, plainly = null, far = null;
+        int id = SquaresFrom + squaresAsked++;
+        void Set()
         {
-            tile = CityHouses.Child(all, name + " of " + q.laid.site.name);
-            plainly = Drawn(tile, CityHouses.PlainLevel, plain);
-            far = block == null ? null : Drawn(tile, CityHouses.BlockLevel, block);
-            KitLevels.Set(tile.gameObject.AddComponent<LODGroup>(), new[] { null, plainly, far }, new[] { q.Whole, plainTo, StandIns.CityBlockTo });
-        }, "a square's " + name + ", plain");
-        jobs.Add(1, q.Middle, CityScene.LayFurniture, () =>
+            var lod = tile.GetComponent<LODGroup>();
+            if (lod == null) lod = tile.gameObject.AddComponent<LODGroup>();
+            KitLevels.Set(lod, new[] { nearly, plainly, far }, new[] { q.Whole, plainTo, StandIns.CityBlockTo });
+        }
+        void Root()
         {
-            KitLevels.Set(tile.GetComponent<LODGroup>(), new[] { Drawn(tile, CityHouses.WholeLevel, whole), plainly, far }, new[] { q.Whole, plainTo, StandIns.CityBlockTo });
-        }, "a square's " + name + ", whole");
+            if (tile == null) tile = CityHouses.Child(all, name + " of " + q.laid.site.name);
+        }
+        LayingPiece Level(LayingKind kind, float from, float to, string what) => new(kind, q.Middle, q.Whole * 0.25f, from, to, "a square's " + name.ToLowerInvariant() + ", " + what) { tile = id };
+        List<PackedMesh> blocks = null;
+        var plains = Level(LayingKind.Plain, q.Whole, LayingPieces.Everywhere, "plain");
+        plains.make = () =>
+        {
+            plains.packed = Packed(CityHouses.PlainLevel, plain);
+            if (block != null) blocks = Packed(CityHouses.BlockLevel, block);
+        };
+        jobs.Add(plains, CityScene.LayFurniture, () =>
+        {
+            Root();
+            plainly = Drawn(tile, CityHouses.PlainLevel, plains.packed);
+            far = blocks == null ? null : Drawn(tile, CityHouses.BlockLevel, blocks);
+            blocks = null;
+            Set();
+        });
+        var wholes = Level(LayingKind.Whole, 0f, q.Whole, "whole");
+        wholes.make = () => wholes.packed = Packed(CityHouses.WholeLevel, whole);
+        jobs.Add(wholes, CityScene.LayFurniture, () =>
+        {
+            Root();
+            nearly = Drawn(tile, CityHouses.WholeLevel, wholes.packed);
+            Set();
+        });
     }
 
-    static Renderer[] Drawn(Transform tile, string level, KitMesh mesh)
+    static List<PackedMesh> Packed(string level, KitMesh mesh) => KitPacked.Meshes(level, KitPacked.Paletted(mesh, true));
+
+    const int SquaresFrom = 1 << 21;
+    int squaresAsked;
+
+    Renderer[] Drawn(Transform tile, string level, List<PackedMesh> packed)
     {
         var root = CityHouses.Child(tile, level);
-        KitDrawn.Paletted(root, level, mesh, false, true);
-        return root.GetComponentsInChildren<Renderer>();
+        var drawn = packed.ConvertAll(m => (Renderer)PackedDrawn.Raise(root, m)).ToArray();
+        jobs.Fresh.AddRange(drawn);
+        return drawn;
     }
 
     void Water()
@@ -112,6 +142,7 @@ public sealed class CitySquaresDrawn
             r.sharedMaterial = material;
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderers.Add(r);
+            jobs.Fresh.Add(r);
         }
         KitLevels.Set(here.gameObject.AddComponent<LODGroup>(), new[] { renderers.ToArray() }, new[] { SquaresLaid.ThingsTo });
     }

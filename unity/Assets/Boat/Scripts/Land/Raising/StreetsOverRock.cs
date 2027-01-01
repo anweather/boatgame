@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The heights broken rock is laid by on a great city's island whose streets are worn ground (#1790, brief 503): the island's own, but let down under every street by as much as the wide grid stands over the street's own finer ground, and Under more, at those corners only that no wide cell shares; so where rock and a street meet it is the street that shows, and the rock ends under its edge.
+// The heights broken rock is laid by on a great city's island whose streets are worn ground (#1790, brief 503): the island's own, but let down under every street by as much as the wide grid stands over the street's own finer ground, and Under more, at those corners only that no wide cell shares; so where rock and a street meet it is the street that shows, and the rock ends under its edge. A rock that is held along the edge of its hole (LayerPage.heldEdges) is laid by the island's own heights instead and leaves out every square of a street's finer ground (Covered).
 public static class StreetsOverRock
 {
     public const float Under = 0.12f;
@@ -13,12 +13,7 @@ public static class StreetsOverRock
         if (!plan.streetsByTheMetre || plan.made is not IWorkedLand worked) return island.heights;
         int n = island.n;
         float step = island.step;
-        var fine = new bool[n * n];
-        foreach (var a in worked.Fine(plan.centre))
-        {
-            var local = a.centre - plan.centre + Vector2.one * plan.half;
-            fine[Mathf.FloorToInt(local.y / step) * n + Mathf.FloorToInt(local.x / step)] = true;
-        }
+        var fine = Fine(plan, worked, n, step, n);
         var over = new float[n * n];
         GridRows.Each(n - 1, j =>
         {
@@ -33,6 +28,19 @@ public static class StreetsOverRock
                 if (fine[k] && fine[k - 1] && fine[k - n] && fine[k - n - 1]) laid[k] -= Under + Mathf.Max(Mathf.Max(over[k], over[k - 1]), Mathf.Max(over[k - n], over[k - n - 1]));
             }
         return laid;
+    }
+
+    public static bool[] Covered(RaisedIsland island) => island.plan.streetsByTheMetre && island.plan.made is IWorkedLand worked ? Fine(island.plan, worked, island.n - 1, island.step, island.n - 1) : null;
+
+    static bool[] Fine(IslandPlan plan, IWorkedLand worked, int rows, float step, int wide)
+    {
+        var fine = new bool[rows * wide];
+        foreach (var a in worked.Fine(plan.centre))
+        {
+            var local = a.centre - plan.centre + Vector2.one * plan.half;
+            fine[Mathf.FloorToInt(local.y / step) * wide + Mathf.FloorToInt(local.x / step)] = true;
+        }
+        return fine;
     }
 
     static float Stands(RaisedIsland island, int i, int j)

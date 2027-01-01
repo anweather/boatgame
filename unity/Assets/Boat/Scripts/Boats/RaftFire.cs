@@ -103,7 +103,7 @@ public sealed class RaftFire : BurningThing
     Vector3 OnSail(float u, float v) =>
         sailTurn * new Vector3((u - 0.5f) * RaftKeeps.Wide, RaftKeeps.SailFoot + v * RaftKeeps.Tall * Mathf.Max(Hoisted, LeastSet), Boom < 0f ? -Clear : Clear) + new Vector3(0f, 0f, D.mastForward);
 
-    public bool SailBurns => set.CountOf(set.Burning, sail) > 0;
+    public bool SailBurns => set.CountBurning(sail) > 0;
 
     public bool Trim(float hoisted, float boom)
     {
@@ -267,13 +267,13 @@ public sealed class RaftFire : BurningThing
         return any;
     }
 
-    public int Black => set.CountOf(set.Scorched, deck);
+    public int Black => set.CountScorched(deck);
 
-    public float SailBurnt => set.CountOf(set.BurntThrough, sail) / (float)sail.Count;
+    public float SailBurnt => set.CountBurnt(sail) / (float)sail.Count;
 
-    public bool HalyardBurnt => set.CountOf(set.BurntThrough, halyard) > 0;
+    public bool HalyardBurnt => set.CountBurnt(halyard) > 0;
 
-    public bool SheetBurnt => set.CountOf(set.BurntThrough, port) + set.CountOf(set.BurntThrough, starboard) > 0;
+    public bool SheetBurnt => set.CountBurnt(port) + set.CountBurnt(starboard) > 0;
 
     public bool Harmed => SailBurnt > 0f || HalyardBurnt || SheetBurnt;
 

@@ -37,7 +37,7 @@ public static class SameWorld
         new("old-land", "the other islands' hills worn by thousands of years of water"),
         new("trails-to-views", "the trails to a view, their seats and the wrecks on the reefs"), new("animals-ashore", "the animals"), new("sea-lion", "the sea lions, and the one that lies on your oars"),
         new("broken-cliffs", "the broken cliffs"),
-        new("cliffs-in-layers", "the cliffs in the layers of their own rock"), new("cliff-feet", "the blocks at the cliffs' feet"),
+        new("cliffs-in-layers", "the cliffs in the layers of their own rock"), new("cliff-feet", "the blocks at the cliffs' feet"), new("no-columns", "the cliffs without columns", true), new("city-rock", "the cliff city's own rock", true),
         new("evening-door-rock", "the Evening Door"),
         new("pool-isles", "the islands of pools"),
         new("spire-isles", "the islands of spires"), new("castle-isle", "the island with the Japanese castle"),
@@ -46,7 +46,7 @@ public static class SameWorld
         new("raft-made", "the raft as a home"),
         new("ship-made", "the ship as a home"),
         new("ship-on-the-slip", "the ship growing on the slip"),
-        new("river-to-follow", "the valley isle's river and its beaches"), new("worn-valley", "the valley isle's mountains and what grows there"), new("valley-rock-flows", "the valley isle's rock in flows"), new("valley-rock-plain", "the valley isle's rock without columns"),
+        new("river-to-follow", "the valley isle's river and its beaches"), new("great-fall", "a great fall on one far island"), new("worn-valley", "the valley isle's mountains and what grows there"), new("valley-rock-flows", "the valley isle's rock in flows"), new("valley-rock-plain", "the valley isle's rock without columns"),
         new("worn-gorges", "the gorges and their rope bridges"),
         new("village-animals", "the villages' animals"),
         new("new-home", "the new home on the Evening Door"),
@@ -120,15 +120,15 @@ public static class SameWorld
     public static readonly string[] Picture =
     {
         "torn-falls", "all-looks", "afterglow", "beach", "bolt-forked", "cirrus-combed", "city-clothes", "high-clouds", "clear-evening", "cloud-fluff", "cloud-gold", "cloud-rim", "cloud-sea", "clouds-light", "cut-leaves", "dark-nights", "dark-places", "evening-light", "far-sights", "fish-flick",
-        "after-the-rain", "foam-torn", "fog-drifts", "ground-underfoot", "home-fall", "leaf-light", "woods-at-dusk", "low-haze", "many-stars", "moon-silver", "running-sand", "sea-blue", "sea-glow", "shade-kept", "shade-light", "sky-deep", "sky-flat", "sky-openness", "skyline-stays", "soft-flames", "song", "sound-2", "sound-3", "ears", "ears-voices", "storm-on-the-sea", "sunset-blue", "town-nights",
-        "trodden-ground", "under-clear", "under-teal", "towns-in-the-rain", "town-sound", "no-boat-standins", "no-cliff-birds", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-grass-map", "people-shade-whole", "shade-all-day", "tree-cards-whole", "village-whole", "no-green-flash", "no-ground-shade", "no-hills-hide", "no-night-lights", "no-skyline",
+        "after-the-rain", "foam-torn", "fog-drifts", "ground-underfoot", "home-fall", "leaf-light", "woods-at-dusk", "low-haze", "many-stars", "moon-silver", "running-sand", "sea-blue", "sea-glow", "shade-kept", "shade-light", "sky-deep", "sky-flat", "sky-openness", "soft-flames", "song", "sound-2", "sound-3", "ears", "ears-voices", "storm-on-the-sea", "sunset-blue", "town-nights",
+        "trodden-ground", "under-clear", "city-all-at-once", "under-teal", "towns-in-the-rain", "town-sound", "no-boat-standins", "no-cliff-birds", "no-falls", "no-fire-shadows", "no-glow", "no-grass", "no-grass-map", "people-shade-whole", "shade-all-day", "tree-cards-whole", "village-whole", "no-green-flash", "no-ground-shade", "no-hills-hide", "no-night-lights", "no-skyline",
         "no-small-standins", "plants-apart", "no-stripes", "clouds-at-once", "trees-held", "no-tree-pictures", "no-tree-standins", "no-village-standins", "no-windows",
     };
 
     public static readonly string[] MyOwn =
     {
-        "hand-shown", "helm-shown", "oars-where-to", "sail-tucked", "one-body", "cap-town-start", "door-start", "sail-in", "sail-in-ship", "new-game", "in-the-air", "started-new", "save-folder", "detail", "screen-fullscreen", "screen-width", "settings-window",
-        "gc-slice", "pso-started-again", "no-depth-first", "no-island-cache", "keep-first-islands", "paint-files", "notice-picture", "picture-grows", "update-line", "keeps-itself", "city-heap", "city-weigh", "warm-ahead", "take-texts", "nobody-set-back", "the-deep-start", "city-above-the-clouds", "city-in-the-cave", "city-under-the-sea", "town-stand", "spire-start", "stem-start", "castle-start", "castle-town-start", "valley-start", "pool-start",
+        "hand-shown", "helm-shown", "oars-where-to", "sail-tucked", "one-body", "cap-town-start", "door-start", "sail-in", "sail-in-at-once", "sail-in-ship", "sail-in-bay", "new-game", "in-the-air", "started-new", "save-folder", "detail", "screen-fullscreen", "screen-width", "settings-window",
+        "gc-slice", "pso-started-again", "no-depth-first", "no-island-cache", "keep-first-islands", "paint-files", "notice-picture", "picture-grows", "update-line", "keeps-itself", "city-heap", "city-weigh", "warm-ahead", "take-texts", "nobody-set-back", "the-deep-start", "city-above-the-clouds", "city-in-the-cave", "city-under-the-sea", "town-stand", "spire-start", "stem-start", "castle-start", "castle-town-start", "valley-start", "great-fall-start", "pool-start",
     };
 
     public static readonly string[] Shorthand = { "all-new", "not", "nothing-new" }, ToolOwners = { "measure", "net" };

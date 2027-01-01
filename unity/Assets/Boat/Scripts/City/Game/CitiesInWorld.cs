@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-// The great cities standing in the sailing world (C68, the study's way A, docs/design/studies/C65/): with the island maker's islands on (MadeIslandsInPlay.On) and outside the city's own scene, every LookEvery it looks among the islands raised (Islands.Raised) for a great city's island (MadeIslands.CityAt) and lays that city round it, a CityScene of its own laid in the world (InTheWorld: nothing seeded, installed, moved or left out, and the player never moved) with this object's letters, smoke, fading, doorways' dark and lamp glow, as the city's own scene does with its part's; the city is drawn only once laid and only while its island itself is shown (DrawnAsItsIsland, F44: every renderer under it but the smoke kept from drawing otherwise, as Islands hides an island's parts), so across the island's hand-over it comes in under the far shape fading out over the island (F40) and no house appears in a frame on the way in, and Islands.Ready waits for a shown city island's city to be laid (Unlaid); beyond the hand-over, from CitySkyline.From in, the nearest great city whose plan is made (MadeIslands.CityPlanOf: planned with its island's coarse shape) is drawn as its skyline beside its island's far shape (Skyline, F46, D53: made on a worker and handed to FarShapes.Beside, let go past SkylineLetGoPast; -no-skyline leaves it out, for a measure before and after; with -skyline-stays it stays over the shown island until the city there is drawn whole, Standing, #1820), its lamps and fires lit by the hour as the near city's are (its city's night, C111: NightOf, the hours of its people's day and its night's colours); once the island is dropped (no longer among the islands raised, Reach.DropBeyond off it) it lets the city go: its meshes destroyed (CityScene.LetGo) and its object with its people, doors and furnished rooms. The sailing in (SailIn, the Debug page's row, which begins the start first in a game begun aboard, or -sail-in <theme>:<seed> at the start, the world's islands and sky put on that seed at once on every machine started so (a joiner's too, as the host does not send it) and the host jumping: the user's testing jump, never the game's way there): the crew and the boat the host is aboard (the raft when aboard none; -sail-in-ship boards the ship first, for a measure) jumped as the start's other jumps (Castaway.SkipTo; every crew machine follows the host's jump aboard the host's boat), first off the city's island, inside the line it is shown from (SailInWait.Off), until the whole city is drawn there (SailInWait, #1820: SailInWords on the screen meanwhile, PauseMenu; given up after SailInWait.Longest), then SailInSeconds of the boat's pace off its quay's end (BoatPace's fair-weather pace; the ship's as measured sailing in on the fair wind, ShipInTheFairWind, C71: 3.0 m/s where BoatPace says 4.8) on its open-water way in (CityApproach.Fair), heading at the quay, the sail set, with a fair wind on the quarter for Castaway.FairWindFor (C71, the user: "teleport sets a fair wind"), the world's own weather after it. One city at a time (the great cities lie 30 km apart and more, WorldSites.CitiesApartKm; an island is raised within Reach.BuildWithin). Off (or with -no-cities, the generated islands without their cities, for a measure before and after), it does nothing: a run a tool drives ignores the kept switch (MadeIslandsSwitch), so the scripted run, the bench and the views never lay a city. Once its island is shown the city's parts are turned on ShownAFrame a frame, nearest the eye first (B529), so the graphics card never draws the whole city new in one frame.
+// The great cities standing in the sailing world (C68, the study's way A, docs/design/studies/C65/): with the island maker's islands on (MadeIslandsInPlay.On) and outside the city's own scene, every LookEvery it looks among the islands raised (Islands.Raised) for a great city's island (MadeIslands.CityAt) and lays that city round it, a CityScene of its own laid in the world (InTheWorld: nothing seeded, installed, moved or left out, and the player never moved) with this object's letters, smoke, fading, doorways' dark and lamp glow, as the city's own scene does with its part's; the city is drawn only once laid and only while its island itself is shown (DrawnAsItsIsland, F44: every renderer under it but the smoke kept from drawing otherwise, as Islands hides an island's parts), so across the island's hand-over it comes in under the far shape fading out over the island (F40) and no house appears in a frame on the way in, and Islands.Ready waits for a shown city island's city to be laid (Unlaid); beyond the hand-over, from CitySkyline.From in, the nearest great city whose plan is made (MadeIslands.CityPlanOf: planned with its island's coarse shape) is drawn as its skyline beside its island's far shape (Skyline, F46, D53: made on a worker and handed to FarShapes.Beside, let go past SkylineLetGoPast; -no-skyline leaves it out, for a measure before and after; it stays over the shown island until the city there is seen whole, SkylineHeld, #1820), its lamps and fires lit by the hour as the near city's are (its city's night, C111: NightOf, the hours of its people's day and its night's colours); once the island is dropped (no longer among the islands raised, Reach.DropBeyond off it) it lets the city go: its meshes destroyed (CityScene.LetGo) and its object with its people, doors and furnished rooms. The sailing in (SailIn, the Debug page's row, which begins the start first in a game begun aboard, or -sail-in <theme>:<seed> at the start, the world's islands and sky put on that seed at once on every machine started so (a joiner's too, as the host does not send it) and the host jumping: the user's testing jump, never the game's way there): the crew and the boat the host is aboard (the raft when aboard none; -sail-in-ship boards the ship first, for a measure) jumped as the start's other jumps (Castaway.SkipTo; every crew machine follows the host's jump aboard the host's boat), first off the city's island, inside the line it is shown from (SailInWait.Off), until the whole city is drawn there (SailInWait, #1820: SailInWords on the screen meanwhile, PauseMenu; given up after SailInWait.Longest), then SailInSeconds of the boat's pace off its quay's end (BoatPace's fair-weather pace; the ship's as measured sailing in on the fair wind, ShipInTheFairWind, C71: 3.0 m/s where BoatPace says 4.8) on its open-water way in (CityApproach.Fair), heading at the quay, the sail set, with a fair wind on the quarter for Castaway.FairWindFor (C71, the user: "teleport sets a fair wind"), the world's own weather after it. One city at a time (the great cities lie 30 km apart and more, WorldSites.CitiesApartKm; an island is raised within Reach.BuildWithin). Off (or with -no-cities, the generated islands without their cities, for a measure before and after), it does nothing: a run a tool drives ignores the kept switch (MadeIslandsSwitch), so the scripted run, the bench and the views never lay a city. Once its island is shown the city's parts are turned on ShownAFrame a frame, nearest the eye first (B529), so the graphics card never draws the whole city new in one frame.
 public class CitiesInWorld : MonoBehaviour
 {
     public const int SailInRows = 200;
@@ -11,8 +11,14 @@ public class CitiesInWorld : MonoBehaviour
     {
         var cast = Castaway.Instance;
         var cities = Instance;
-        if (cast != null && cities != null && cities.isActiveAndEnabled && !cities.SailingIn && GameClock.SourceKind != GameClock.Kind.Host && (cast.CanSkip || !cast.Begun)) add(cities.SailInLabel(), cities.SailIn);
+        if (cast != null && cities != null && cities.isActiveAndEnabled && !cities.SailingIn && GameClock.SourceKind != GameClock.Kind.Host && (cast.CanSkip || !cast.Begun))
+        {
+            add(cities.SailInLabel(), () => cities.SailIn());
+            foreach (var (theme, says) in NamedOnTheDebugPage) add("Sail in to " + says, () => cities.SailIn(theme));
+        }
     });
+
+    public static readonly (string theme, string says)[] NamedOnTheDebugPage = { ("cliff", "the cliff city"), ("giant", "the giant's city") };
 
     [System.NonSerialized] public ISky theSky = SkyInScene.Handed;
 
@@ -37,7 +43,7 @@ public class CitiesInWorld : MonoBehaviour
 
     RaisedIsland raised;
     float nextLook;
-    bool drawn = true, whole;
+    bool drawn = true;
     int drawnCount = -1;
     readonly System.Collections.Generic.List<Renderer> parts = new();
 
@@ -58,29 +64,94 @@ public class CitiesInWorld : MonoBehaviour
     bool Unlaid(IslandPlan plan)
     {
         if (!enabled || !(IslandPlan.Source is MadeIslands made) || GroundHere.Now == null) return false;
-        if (Laid != null && raised != null && raised.plan == plan) return !Laid.Laid || showing.Count > 0;
+        if (Laid != null && raised != null && raised.plan == plan) return !Laid.Laid || showing.Count > 0 || hidden.Count > 0;
         return made.CityAt(GroundHere.Now.Seed, plan.centre, out _) != null;
     }
 
     public static bool Drawn(bool laid, bool islandShown) => laid && islandShown;
 
-    public bool DrawnWhole => Laid != null && drawn && whole;
+    public bool DrawnWhole => Laid != null && Laid.Laid && drawn && drawnCount >= 0 && showing.Count == 0 && hidden.Count == 0;
 
     bool StandsAt(Vector2 centre) => Laid != null && raised != null && World.Distance(raised.plan.centre, centre) < 1f;
 
-    float Standing(Vector2 centre)
+    public const string AllAtOnceFlag = "-city-all-at-once";
+    static readonly bool allAtOnce = CommandLine.Has(AllAtOnceFlag);
+    readonly System.Collections.Generic.List<Renderer> hidden = new();
+    bool among;
+    float nextAmong;
+
+    void WhileLaid(Islands isles)
     {
-        if (!isActiveAndEnabled || Camera.main == null) return 1f;
-        var eye = Camera.main.transform.position;
-        if (BesideStays.TooClose(skylineBuildings, World.Offset(centre, new Vector2(eye.x, eye.z)))) return 1f;
-        if (!StandsAt(centre)) return 0f;
-        return BesideStays.Standing(Laid.Laid && drawn, whole, showingNext, showing.Count);
+        bool shown = isles != null && raised != null && isles.ShowsNear(raised.plan);
+        if (GameClock.Reached(nextAmong) && Camera.main != null)
+        {
+            nextAmong = GameClock.Next(LookEvery);
+            var eye = Camera.main.transform.position - new Vector3(Laid.Centre.x, 0f, Laid.Centre.y);
+            among = !allAtOnce && Laid.Pieces != null && SkylineHeld.Among(Laid.Pieces, eye);
+        }
+        bool draw = !allAtOnce && SkylineHeld.Shows(shown, among, Laid.SeenWhole);
+        foreach (var r in Laid.Fresh)
+        {
+            if (r == null || r is ParticleSystemRenderer) continue;
+            if (draw) continue;
+            r.forceRenderingOff = true;
+            hidden.Add(r);
+        }
+        Laid.Fresh.Clear();
+        if (!draw && drawn)
+        {
+            Laid.GetComponentsInChildren(true, parts);
+            hidden.Clear();
+            showing.Clear();
+            showingNext = 0;
+            foreach (var r in parts)
+                if (!(r is ParticleSystemRenderer))
+                {
+                    r.forceRenderingOff = true;
+                    hidden.Add(r);
+                }
+            parts.Clear();
+        }
+        else if (draw && hidden.Count > 0)
+        {
+            showing.AddRange(hidden);
+            hidden.Clear();
+            showingNext = 0;
+            NearestFirst(Camera.main);
+        }
+        drawn = draw;
+        drawnCount = -1;
+        ShowSome();
+        if (among) HousesForTheSkyline();
+    }
+
+    CitySkyline skylineMade;
+    SkylineHeld held;
+
+    void HousesForTheSkyline()
+    {
+        if (skylineMade == null || Laid.Pieces == null || !OfTheLaid) return;
+        held ??= new SkylineHeld(skylineMade.mids, Laid.Pieces);
+        if (held.Again(Laid.Stands, Laid.PlainStand)) FarShapes.BesideLeft(skylineAt, skylineMade.Without(held.Stands));
+    }
+
+    bool OfTheLaid => StandsAt(skylineAt);
+
+    bool SkylineHolds() => !allAtOnce && SkylineHeld.Holds(true, true, OfTheLaid && Laid.SeenWhole, showing.Count > 0 || hidden.Count > 0);
+
+    void LateUpdate()
+    {
+        using var cost = Cost.Of("CitiesInWorld.LateUpdate");
+        if (Laid == null) return;
+        if (!Laid.Laid) WhileLaid(Islands.Instance);
+        else Laid.Fresh.Clear();
     }
 
     void DrawnAsItsIsland(Islands isles)
     {
+        if (!Laid.Laid) return;
+        hidden.Clear();
         bool draw = Drawn(Laid.Laid, isles != null && raised != null && isles.ShowsNear(raised.plan));
-        if (!draw) whole = false;
         int count = Laid.transform.hierarchyCount;
         if (draw != drawn || count != drawnCount)
         {
@@ -130,7 +201,6 @@ public class CitiesInWorld : MonoBehaviour
             shown++;
         }
         if (showingNext < showing.Count) return;
-        whole = drawn;
         showing.Clear();
         showingNext = 0;
     }
@@ -148,7 +218,6 @@ public class CitiesInWorld : MonoBehaviour
     int skylineKey = -1, skylineSeed;
     Vector2 skylineAt;
     string skylineOf;
-    Vector2[] skylineBuildings = System.Array.Empty<Vector2>();
     System.Threading.Tasks.Task<CitySkyline> skylineMaking;
     double skylineFrom;
     float nextSkylineLook;
@@ -183,7 +252,6 @@ public class CitiesInWorld : MonoBehaviour
         skylineSeed = seed;
         skylineAt = made.CentreOf(seed, key);
         skylineOf = plan.name;
-        skylineBuildings = plan.plots.ConvertAll(p => p.Building).ToArray();
         skylineFrom = GameClock.WorkerSeconds;
         float sea = theSea.Level;
         var night = skylineNight = CityNights.In(plan, NightOf(plan.theme));
@@ -229,8 +297,7 @@ public class CitiesInWorld : MonoBehaviour
             lights.SetTriangles(tris, 0);
         }
         if (farLightsMaterial == null && farLights != null) farLightsMaterial = new Material(farLights) { name = "City lights, far", hideFlags = HideFlags.DontSave };
-        var middle = skylineAt;
-        if (!FarShapes.Beside(middle, shape, lights, farLightsMaterial, CitySkyline.From, CitySkyline.FadesOver, s.highest, standing: BesideStays.On ? () => Standing(middle) : null))
+        if (!FarShapes.Beside(skylineAt, shape, lights, farLightsMaterial, CitySkyline.From, CitySkyline.FadesOver, s.highest, null, SkylineHolds))
         {
             Destroy(shape);
             if (lights != null) Destroy(lights);
@@ -238,6 +305,8 @@ public class CitiesInWorld : MonoBehaviour
             return;
         }
         Skylines++;
+        skylineMade = s;
+        held = null;
         long bytes = (long)s.vertices.Count * (12 + 12 + 16) + s.triangles.Count * 2L + (lights != null ? lights.vertexCount * (12L + 16 + 8 + (s.lightMoves.Count > 0 ? 16 : 0)) + s.lights.Count * 12L : 0);
         SkylineSaid = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0}: {1} buildings ({2} with walls, {3} landmarks as blocks), {4} triangles, {5} lights ({9} of them homes' windows), about {6:0.0} KB, {7} draws at night, made in {8:0} ms on a worker",
             skylineOf, s.buildings, s.crossed, s.landmarks, s.Triangles, s.lights.Count, bytes / 1024.0, lights != null ? 2 : 1, took * 1000.0, s.windows);
@@ -297,6 +366,31 @@ public class CitiesInWorld : MonoBehaviour
             Lay(b, made, placed, theme, isles.seed);
             return;
         }
+        LookAhead(made, isles.seed);
+    }
+
+    LayingAhead ahead;
+
+    void LookAhead(MadeIslands made, int seed)
+    {
+        if (allAtOnce || Camera.main == null) return;
+        var eye = new Vector2(Camera.main.transform.position.x, Camera.main.transform.position.z);
+        if (ahead != null && (ahead.seed != seed || World.Distance(made.CentreOf(ahead.seed, ahead.key), eye) > MadeIslands.WholeLetGoPast)) LetAheadGo();
+        if (ahead != null) return;
+        made.CityNameNear(seed, eye, MadeIslands.WholeWithin + NamedWithin, out int key);
+        if (key < 0 || made.WholeOf(seed, key) is not { made: MadeGround ground } island || made.SitesOf(seed, key)?.city is not { } plan) return;
+        if (World.Distance(island.centre, eye) > MadeIslands.WholeLetGoPast) return;
+        var shape = ground.shape;
+        var centre = World.InScene(island.centre);
+        var from = new Vector2(World.Near(centre.x, eye.x), centre.y);
+        ahead = new LayingAhead(seed, key, CityScene.SumsOf(plan, p => Mathf.Max(island.Height(p + island.centre), shape.banks.Masonry(p)), shape), new Vector3(eye.x - from.x, Camera.main.transform.position.y, eye.y - from.y), w => LowWork.Run(w));
+        Debug.Log("CITY its sums begun before its island is raised: " + plan.name);
+    }
+
+    void LetAheadGo()
+    {
+        ahead?.Take();
+        ahead = null;
     }
 
     void Lay(RaisedIsland b, MadeIslands made, PlacedIsland placed, string theme, int worldSeed)
@@ -317,9 +411,15 @@ public class CitiesInWorld : MonoBehaviour
         city.glow = glow;
         city.InTheWorld(new IslandFace(made, placed, b, worldSeed));
         Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "CITY plan of {0} ({1}, seed {2}, island {3}): hash {4}", made.SitesOf(worldSeed, placed.key)?.city?.name, theme, worldSeed, placed.key, PlanHash(made.SitesOf(worldSeed, placed.key)?.city)));
+        if (ahead != null && ahead.seed == worldSeed && ahead.key == placed.key)
+        {
+            Debug.Log("CITY worked out ahead: its sums " + (ahead.summing.IsCompleted ? "done" : "under way") + ", " + ahead.Made + " pieces made ready");
+            (city.Ahead, city.Summing) = ahead.Take();
+            ahead = null;
+        }
+        else LetAheadGo();
         Laid = city;
         drawn = true;
-        whole = false;
         drawnCount = -1;
         Lays++;
         go.SetActive(true);
@@ -415,14 +515,18 @@ public class CitiesInWorld : MonoBehaviour
         Destroy(Laid.gameObject);
         Laid = null;
         showing.Clear();
+        hidden.Clear();
         showingNext = 0;
-        whole = false;
         raised = null;
+        among = false;
+        if (held != null && skylineMade != null) FarShapes.BesideLeft(skylineAt, skylineMade.triangles);
+        held = null;
         LetGoes++;
     }
 
-    public const string SailInFlag = "-sail-in", ShipFlag = "-sail-in-ship";
+    public const string SailInFlag = "-sail-in", ShipFlag = "-sail-in-ship", BayFlag = "-sail-in-bay";
     public const float SailInSeconds = 300f;
+    public const string AtOnceFlag = "-sail-in-at-once";
 
     public bool SailingIn { get; private set; }
     public string SailInSaid { get; private set; } = "";
@@ -467,6 +571,7 @@ public class CitiesInWorld : MonoBehaviour
         var isles = Islands.Instance;
         if (isles == null || isles.seed == seed) return;
         LetGo();
+        LetAheadGo();
         isles.seed = seed;
         if (theSky.Here) theSky.InScene.seed = seed;
         IslandPlan.Changed();
@@ -478,10 +583,10 @@ public class CitiesInWorld : MonoBehaviour
         return Asked(out string theme, out int seed) ? "Sail in to the " + theme + " city of seed " + seed : "Sail in to the nearest great city";
     }
 
-    public void SailIn()
+    public void SailIn(string to = null)
     {
         if (!enabled || SailingIn) return;
-        StartCoroutine(SailingInTo());
+        StartCoroutine(SailingInTo(to));
     }
 
     public static Boat Aboard(IHere s)
@@ -516,7 +621,7 @@ public class CitiesInWorld : MonoBehaviour
 
     public static float PaceOf(Boat b) => b != null && b.design.levels ? ShipInTheFairWind : BoatPace.MetresASecond(b == null || b.design.awash ? AskBoat.Raft : AskBoat.Canoe);
 
-    IEnumerator SailingInTo()
+    IEnumerator SailingInTo(string to)
     {
         SailingIn = true;
         var isles = Islands.Instance;
@@ -538,7 +643,12 @@ public class CitiesInWorld : MonoBehaviour
         }
         PlacedIsland placed = null;
         string theme = null;
-        if (Asked(out string askedTheme, out int askedSeed))
+        if (to != null)
+        {
+            placed = made.CityOf(isles.seed, to);
+            theme = to;
+        }
+        else if (Asked(out string askedTheme, out int askedSeed))
         {
             OnSeed(askedSeed);
             placed = made.CityOf(askedSeed, askedTheme);
@@ -565,7 +675,7 @@ public class CitiesInWorld : MonoBehaviour
         while (true)
         {
             sites = made.SitesOf(worldSeed, placed.key);
-            now = SailInWait.After(LaidHere && DrawnWhole && StandsAt(centre), boat == null || isles.seed != worldSeed || sites != null && sites.city == null, waited);
+            now = SailInWait.After(CommandLine.Has(AtOnceFlag) ? sites?.city != null : LaidHere && DrawnWhole && StandsAt(centre), boat == null || isles.seed != worldSeed || sites != null && sites.city == null, waited);
             if (now != SailInWait.Now.Waits) break;
             waited += GameClock.FrameTookSeconds;
             yield return null;
@@ -588,15 +698,17 @@ public class CitiesInWorld : MonoBehaviour
         var shape = island != null ? ((MadeGround)island.made).shape : null;
         var quayEnd = centre + plan.quayEnd;
         System.Func<Vector2, float> height = p => shape == null ? 0f : island.Taken(p) ? IslandPlan.ShipsOver : shape.Height(p - centre);
-        float metres = PaceOf(boat) * SailInSeconds;
+        bool inTheBay = to == null && CommandLine.Has(BayFlag);
+        float metres = inTheBay ? CityApproach.Bay : PaceOf(boat) * SailInSeconds;
         bool deep = CityApproach.Fair(quayEnd, plan.seaward, metres, height, out var at, out var heading, out var wind);
         QuayEnd = new Vector3(quayEnd.x, 0f, quayEnd.y);
         SailInMetres = metres;
-        boat = Jump(cast, boat, new Vector3(at.x, 0f, at.y), Quaternion.LookRotation(new Vector3(heading.x, 0f, heading.y)), true);
+        boat = Jump(cast, boat, new Vector3(at.x, 0f, at.y), Quaternion.LookRotation(new Vector3(heading.x, 0f, heading.y)), !inTheBay);
         SailInBoat = boat;
-        cast.FairWind(wind);
+        if (!inTheBay) cast.FairWind(wind);
         SailInWords = "";
-        SailInSaid = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} ({1}, seed {2}): the {3} {4:0} m off its quay's end at ({5:0}, {6:0}){7}, heading at it, the sail set; a fair wind toward {8:0} degrees on the quarter for {9:0} s",
+        SailInSaid = inTheBay ? string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} ({1}, seed {2}): the {3} {4:0} m off its quay's end at ({5:0}, {6:0}){7}, her sails tucked up",
+            plan.name, theme, worldSeed, boat != null ? boat.design.name : "boat", metres, at.x, at.y, deep ? "" : " (no deep way in found: straight off its mouth)") : string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} ({1}, seed {2}): the {3} {4:0} m off its quay's end at ({5:0}, {6:0}){7}, heading at it, the sail set; a fair wind toward {8:0} degrees on the quarter for {9:0} s",
             plan.name, theme, worldSeed, boat != null ? boat.design.name : "boat", metres, at.x, at.y, deep ? "" : " (no deep way in found: straight off its mouth)",
             Mathf.Repeat(Mathf.Atan2(wind.x, wind.y) * Mathf.Rad2Deg, 360f), Castaway.FairWindFor);
         Debug.Log("CITY SAIL IN " + SailInSaid);

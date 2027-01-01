@@ -1,5 +1,7 @@
 # Before you press release: what only you can answer, and what only you do
 
+**No release from develop before #1830 is closed** (1 January 2027): six great cities hold a player, the worst a pit of 369 square metres in world 4's cone city.
+
 For 0.0.14, 24 December. The long version: `the-papers.md`, `next-release-steps.md`. No lawyer has read this.
 
 ## One answer

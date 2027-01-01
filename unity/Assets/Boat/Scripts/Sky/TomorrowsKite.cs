@@ -15,14 +15,14 @@ public static class TomorrowsKite
     public const float SeenTurn = 40f, SeenRise = 18f;
     public const float DriesFrom = 0.92f, DriesBy = 1f, LostInto = 0.25f, FreeOut = 0.5f;
 
-    public static Air Now(int seed, Vector2 place, double world, PaceSettings pace, WeatherCells.Systems systems)
+    public static Air Now(int seed, Vector2 place, double world, PaceSettings pace, WeatherCells.Systems systems, float hourShift = 0f)
     {
-        var m = WeatherAhead.At(seed, place, world, pace, 0f, Latitude, systems);
+        var m = WeatherAhead.At(seed, place, world, pace, hourShift, Latitude, systems);
         var w = WeatherHere.Felt(SeaWeather.Default, m.wind, m.local, m.still, seed, m.weather, pace);
         return new Air { toward = w.windToward.normalized, speed = w.FeltSpeed, gusts = w.gusts, storm = m.storm, rain = m.local.Rain };
     }
 
-    public static Air Tomorrow(int seed, Vector2 place, double world, PaceSettings pace, WeatherCells.Systems systems) => Now(seed, place, world + DaysAhead * pace.DaySeconds, pace, systems);
+    public static Air Tomorrow(int seed, Vector2 place, double world, PaceSettings pace, WeatherCells.Systems systems, float hourShift = 0f) => Now(seed, place, world + DaysAhead * pace.DaySeconds, pace, systems, hourShift);
 
     public static int StormsSeen(int seed, Vector2 place, double world, PaceSettings pace, WeatherCells.Systems systems, Vector4[] into, Vector4[] life)
     {

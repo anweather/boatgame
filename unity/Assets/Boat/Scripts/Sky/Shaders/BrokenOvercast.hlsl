@@ -1,6 +1,6 @@
 // The broken overcast (#1518, under -cloud-fluff): where the overcast averaged over 30 km is thick (CastShare) the heaps give way to one torn
 // sheet, its edges now a wall and now a wedge, its underside in dark rolls (CastRolls). With the eye above the clouds (-cloud-sea) the sheet
-// gives way in turn to the floor of billows (OvercastFloor.hlsl).
+// gives way in turn to the floor of billows (OvercastFloor.hlsl). At a low sun every cloud's edge goes over into a wide thin rag (RagAt, Rag*, 686), marched in longer steps.
 #ifndef BOAT_BROKEN_OVERCAST
 #define BOAT_BROKEN_OVERCAST
 
@@ -20,6 +20,16 @@ static const float CastStormFrom = 0.02, CastStormGone = 0.1, CastRoundFrom = 0.
 static const float GreyEdgeStep = 900.0, GreyEdgeSoft = 0.5, GreyEdgeUnlit = 0.06, GreyThinAsThick = 7.0, GreyOpensKept = 0.15, GreyEdgeBurns = 0.45, GreyFraysFrom = -0.5, GreyFraysTo = 2.2;
 static float3 CastSpot = 0.0;
 static const float3 GreyDark = float3(0.42, 0.48, 0.58), GreyPale = float3(2.6, 2.8, 3.1);
+
+static const float RagFrom = 0.36, RagWhole = 0.14, RagLeaves = -0.03, RagGone = -0.17, RagFirm = 1.5, RagFirmFrom = 1.0, RagFirmWhole = 5.0,
+    RagSlope = 0.4, RagDeck = 0.22, RagHeap = 0.5, RagScud = 1.6, RagBodyWide = 5.0, RagToe = 3.0,
+    RagLightLeast = 0.3, RagStride = 2.6, RagGreyFrom = 0.25, RagGreyWhole = 0.5;
+
+float RagAt(float3 sun)
+{
+    [branch] if (sun.y >= RagFrom || _SunDisc <= 0.0) return 0.0;
+    return _SunDisc * saturate(_CloudFluff) * smoothstep(RagFrom, RagWhole, sun.y) * smoothstep(RagGone, RagLeaves, sun.y);
+}
 
 static bool MapBare = false;
 
@@ -150,10 +160,12 @@ float CastDensity(float3 p, float3 q, float dist, float whole, out float local)
     rag *= CastRough;
     float top = bottom + deep * (1.0 + 0.8 * rag * frays);
     bottom = min(bottom + frays * max(rag + 0.1, 0.0) * CastFrays, top - 0.35 * deep);
-    float v = saturate(cover * 1.5 + 0.2 - rag * CastRagged * (1.0 - saturate(cover * 0.6)));
+    float v = saturate((cover * 1.5 + 0.2 - rag * CastRagged * (1.0 - saturate(cover * 0.6))) * lerp(1.0, RagSlope, RagLow));
     v *= smoothstep(bottom - 40.0, bottom + 160.0, up) * (1.0 - smoothstep(top - 0.5 * deep, top, up));
     v *= greyed;
-    return lerp(v * v * CastDense, ground, floorSeen);
+    float thin = v * v;
+    [branch] if (RagLow > 0.0 && dist >= 0.0) thin *= lerp(1.0, v * v * v, RagLow);
+    return lerp(thin * CastDense, ground, floorSeen);
 }
 
 #endif

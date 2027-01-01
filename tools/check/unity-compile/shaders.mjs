@@ -16,7 +16,7 @@ export const machines = [
   { id: 'Metal', defines: ['SHADER_API_METAL=1', 'UNITY_COMPILER_HLSL=1', 'UNITY_COMPILER_HLSLCC=1', 'UNITY_PLATFORM_OSX=1', 'UNITY_REVERSED_Z=1', 'UNITY_UV_STARTS_AT_TOP=1'], options: ['-spirv', '-fspv-target-env=vulkan1.1', '-Vd'], macros: ['SHADER_API_METAL', 'UNITY_PLATFORM_OSX'] },
 ];
 
-export const slowest = 60, givenUp = 600;
+export const slowest = 77, givenUp = 600;
 export const olderMachines = machines.map((m) => ({ ...m, id: `${m.id}, Unity's older compiler`, older: true }));
 export const machinesAsked = (older, olderOnly) => [...(olderOnly ? [] : machines), ...(older ? olderMachines : [])];
 

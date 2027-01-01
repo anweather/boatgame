@@ -1,4 +1,4 @@
-// The island tool's `litter [home] [city] [castle] [sea]`: what the game's plain code throws away while it is played, counted: a minute of each of four places (home by day with a crew that stands among its people, the main street of a great city at noon, the castle town by day, the open sea under a sail), each rule called as often a second as the game calls it, in bytes a frame and kilobytes a second, the most first, and a sum a place; a row marked "was" is the old way of the one after it and is not in the sum. What only Unity can call is not here: tools/work/health.mjs --slow litter reads that.
+// The island tool's `litter [home] [city] [cities] [castle] [fire] [sea]`: what the game's plain code throws away while it is played, counted: a minute of each of four places (home by day with a crew that stands among its people, the main street of a great city at noon, the castle town by day, the open sea under a sail), each rule called as often a second as the game calls it, in bytes a frame and kilobytes a second, the most first, and a sum a place; a row marked "was" is the old way of the one after it and is not in the sum. What only Unity can call is not here: tools/work/health.mjs --slow litter reads that.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -173,24 +173,109 @@ public static class LitterTool
     {
         public SeaWaves waves;
         public double Ahead => 0.0;
+        public float Runs { get; set; } = 1f;
         public void Remember(long tick, float[] into) => waves.WindSea(SeaWeather.OfWind(3f), into);
     }
 
-    static void City()
+    static void Cities()
     {
-        var p = new Place("a great city, its main street at noon");
-        var made = CrowdTool.Make(13, "bone");
-        var eye = made.plan.centre;
+        List<(string, string)> Recipes(string of) => Directory.GetFiles(Boat("Resources", of), "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(f => (Path.GetFileName(f), File.ReadAllText(f))).ToList();
+        LandFirst.By = new HulkCitiesFirst(new LandFirstCities(Recipes(CityRecipes.Folder), File.ReadAllText(Boat("Resources", CityRecipes.Folder, LandFirstCities.Chosen + ".txt")), CityRecipes.TownsKept()), Recipes(HulkRecipe.Folder));
+        foreach (string which in new[] { "1", "2", "3", "4", "5" }) City(1, which);
+    }
+
+    static void City(int world = 13, string which = "bone")
+    {
+        var made = CrowdTool.Make(world, which);
+        var p = new Place($"the city of {made.plan.theme.id}, world {world}, its {(world == 13 ? "main street" : "market")} at noon");
+        var eye = world == 13 ? made.plan.centre : made.plan.market;
         var got = new List<CrowdFigure>();
         p.Row($"who of its {made.folk.people.Count} people is seen", Fps, k => made.crowd.Seen(CrowdTool.Day, 12f + k / 180000f, eye, 150f, got));
         p.Row("its people's days, for its doors and windows", 5, _ =>
         {
             foreach (var one in made.folk.people) made.folk.Day(one, CrowdTool.Day).PartAt(12f);
         });
+        Drawn(p, made, eye, got);
         var living = new LivingCity(made.crowd, _ => 2f) { day = CrowdTool.Day, Hour = 12f };
         var heard = new List<LivingSoul>();
         p.Row("who of them is heard", Fps, _ => Heard(living, eye, heard));
         Sky(p, World.Of(eye));
+        p.Said();
+    }
+
+    static void Drawn(Place p, CrowdTool.Made made, Vector2 at, List<CrowdFigure> got)
+    {
+        if (CityWardrobe.Of(made.plan.theme.kit) is not { } city) return;
+        var wardrobe = new CityWardrobe(File.ReadAllBytes(Boat("Resources", CityWardrobe.Folder, city + ".bytes")));
+        var packed = new CityPacked(wardrobe);
+        var folk = new CityFolk(wardrobe);
+        var laid = new CityFolkLaid(packed);
+        for (int o = 0; o < packed.outfits.Length; o++) laid.Ready(o);
+        var eye = new Vector3(at.x, made.shape.Height(at) + 1.6f, at.y);
+        var sight = new CrowdSight(eye, Vector3.forward, Vector3.up, 60f, 16f / 9f, new Vector3(0.4f, 0.8f, 0.3f).normalized);
+        var asked = new List<FolkAsked>();
+        var now = new List<FolkNow>();
+        void Asked(int k)
+        {
+            made.crowd.Seen(CrowdTool.Day, 12f + k / 180000f, at, 150f, got);
+            asked.Clear();
+            foreach (var f in got)
+                asked.Add(new FolkAsked { who = f.who.index, at = new Vector3(f.at.x, eye.y - 1.6f, f.at.y), heading = f.heading.sqrMagnitude > 1e-6f ? f.heading : Vector2.up, pace = f.pace, stance = (CityStance)(int)f.pose, tall = 1.7f, age = PersonAge.Grown });
+        }
+        p.Row("everybody seen dressed and moved", Fps, k =>
+        {
+            Asked(k);
+            folk.Now(asked, 3600.0 + k / (double)Fps, eye, now);
+        });
+        p.Row("everybody seen laid out to be drawn", Fps, k =>
+        {
+            laid.Begin(3700.0 + k / (double)Fps, eye, true, sight);
+            foreach (var f in now)
+            {
+                float metres = (f.now.at - eye).magnitude;
+                laid.Put(f, metres <= CityFolk.LessTo ? CityFolkLaid.Bands : 0, metres <= CityFolk.LessTo ? 0 : CityFolkLaid.Bands, metres);
+            }
+            laid.End();
+        });
+    }
+
+    static void Fire()
+    {
+        var p = new Place("a raft on fire, another alongside her and a torch thrown down");
+        RaftFire Burning()
+        {
+            var r = new RaftFire();
+            r.Pose(1f, 60f);
+            r.Place(Vector3.zero, Quaternion.identity);
+            return r;
+        }
+        RaftFire raft = Burning(), other = Burning();
+        other.Place(Vector3.right * 6f, Quaternion.identity);
+        var under = new SeaUnder();
+        var flames = new List<Vector3>();
+        var wind = Vector3.forward * 5f;
+        void Alight()
+        {
+            if (raft.set.BurningCount > 0) return;
+            raft.Whole();
+            raft.LightTheFoot();
+        }
+        p.Row("the fire stepped, its own patches and the sea under them", 4, _ =>
+        {
+            Alight();
+            raft.Place(Vector3.zero, Quaternion.identity);
+            raft.Step(new RaftAir(0f, 0f, wind, under.Along(Vector3.zero, Vector3.forward, 3f, -0.3f, -0.31f, -0.3f)));
+        });
+        p.Row("what of it reaches the raft alongside", 4, _ =>
+        {
+            Alight();
+            FireAcross.Flames(raft, flames, out float heat);
+            FireAcross.Warm(flames, heat, other, wind, FireAcross.Alongside);
+        });
+        int seen = 0;
+        p.Row("how much of her is burnt, asked by a function's name", Fps, _ => seen += raft.set.CountOf(raft.set.BurntThrough, raft.sail) + raft.set.CountOf(raft.set.BurntThrough, raft.halyard) + raft.set.CountOf(raft.set.Scorched, raft.deck), true);
+        p.Row("how much of her is burnt", Fps, _ => seen += (raft.HalyardBurnt ? 1 : 0) + (raft.SheetBurnt ? 1 : 0) + (raft.SailBurns ? 1 : 0) + raft.Black);
+        Sky(p, new Vector2(9000f, 14000f));
         p.Said();
     }
 
@@ -251,8 +336,7 @@ public static class LitterTool
         p.Row("who of its rooms is looked into", Fps, _ =>
         {
             foreach (var w in pieces.within)
-                if (plan.rooms[w.room - 1].Seen(eye))
-                    foreach (var s in w.All) _ = s.skins.Length;
+                plan.rooms[w.room - 1].Seen(eye);
         });
         p.Row("its mill's wheels and its vanes", Fps, k =>
         {
@@ -309,7 +393,9 @@ public static class LitterTool
         bool All(string name) => args.Length < 2 || args.Contains(name);
         if (All("home")) Home();
         if (All("city")) City();
+        if (args.Contains("cities")) Cities();
         if (All("castle")) Castle();
+        if (All("fire")) Fire();
         if (All("sea")) Sea();
         return 0;
     }

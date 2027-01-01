@@ -110,6 +110,14 @@ public class MadeLookTests
 
     static HashSet<Color> StonesAsDrawn(Nature nature) => new(nature.stones.Where(s => !Nature.Loose(s)).Select(s => (s.kind is StoneKind.Boulders or StoneKind.Slabs or StoneKind.Scree ? MadeGround.Weathered(s.colour) : s.colour).linear));
 
+    static bool InAStoneOf(HashSet<Color> stones, IslandRocks.Made made, IslandRocks.Rock rock) => made.looks != null && stones.Any(stone => Enumerable.Range(0, rock.count).All(k => made.looks[rock.first + k].Equals(AsToned(stone, rock.told, k))));
+
+    static Vector4 AsToned(Color stone, CragTold told, int corner)
+    {
+        var look = new Vector4(stone.r, stone.g, stone.b, 1f);
+        return told == null ? look : RockCrag.Toned(look, told.tone[corner]);
+    }
+
     [Test]
     public void EveryRockOfEveryBiomeIsAStoneOfItsOwn()
     {
@@ -163,7 +171,7 @@ public class MadeLookTests
             var rocks = IslandRocks.Build(plan, heights, cells, cell, null);
             int rocksHere = 0, cliffsHere = 0;
             foreach (var r in rocks.rocks)
-                if (rocks.looks == null || !stones.Contains(new Color(rocks.looks[r.first].x, rocks.looks[r.first].y, rocks.looks[r.first].z, 1f))) rocksHere++;
+                if (!InAStoneOf(stones, rocks, r)) rocksHere++;
             int points = plan.GridPoints(out float step);
             for (int j = 0; j < points; j++)
                 for (int i = 0; i < points; i++)

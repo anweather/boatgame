@@ -41,6 +41,34 @@ public class SeaFromHighTests
         }
     }
 
+    [Test]
+    public void TheEveningsColourComesInOverTheWholeMastAndNoFasterThanTheClimb()
+    {
+        Assert.That(SeaFromHigh.Packed(1f, 9f).w, Is.EqualTo(0f));
+        Assert.That(SeaFromHigh.Packed(1f, 15f).w, Is.InRange(0.35f, 0.6f), "half in from the crow's nest");
+        Assert.That(SeaFromHigh.Packed(1f, 27f).w, Is.EqualTo(1f).Within(1e-5f));
+        for (float up = 9f; up < 30f; up += 0.1f)
+            Assert.That(SeaFromHigh.Packed(1f, up + 0.1f).w - SeaFromHigh.Packed(1f, up).w, Is.InRange(-1e-5f, 0.0105f), $"{up} m");
+    }
+
+    [Test]
+    public void TheMarksShrinkEvenlyWithEveryDoublingOfTheHeight()
+    {
+        float nest = SeaFromHigh.Packed(1f, 15f).y, last = nest;
+        Assert.That(nest, Is.LessThan(0.1f), "from the nest the ripples are as large as they were");
+        float first = 0f;
+        for (float up = 30f; up <= 240f; up *= 2f)
+        {
+            float climbed = SeaFromHigh.Packed(1f, up).y, step = climbed - last;
+            if (first == 0f) first = step;
+            Assert.That(step, Is.EqualTo(first).Within(1e-4f), $"{up} m");
+            last = climbed;
+        }
+        Assert.That(SeaFromHigh.Packed(1f, 250f).y, Is.EqualTo(1f));
+        Assert.That(SeaFromHigh.Packed(1f, 5000f).y, Is.EqualTo(1f));
+        Assert.That(SeaFromHigh.Packed(1f, 60f).z, Is.EqualTo(0f), "no blue air under a low eye");
+    }
+
     static (Vector4[] a, Vector4[] b, int count) Crossing(double time, double x = 0.0, double z = 0.0, int from = 12)
     {
         Vector4[] a = new Vector4[FarWaves.PickMost], b = new Vector4[FarWaves.PickMost];
@@ -139,19 +167,13 @@ public class SeaFromHighTests
 
     static float Eased(float from, float to, float at) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, to, at));
 
-    static float LanesAt(float away)
-    {
-        var own = System.Text.RegularExpressions.Regex.Match(Shader("SeaFromHigh.hlsl"), @"lanes = lowSun \* (.+);").Groups[1].Value;
-        return own == "(1.0 - HighSeen(away))" ? Eased(Number("HighGoneFrom"), Number("HighGoneBy"), away) : Eased(Number("HighLanesFrom"), Number("HighLanesWhole"), away);
-    }
-
     [Test]
-    public void AtALowSunTheWindsLanesComeInAsTheWavesGo()
+    public void AtALowSunTheWindsLanesComeInBeforeTheWavesGo()
     {
-        for (float away = 500f; away < 9000f; away += 50f)
+        for (float away = 500f; away < 14000f; away += 50f)
         {
-            float waves = 1f - Eased(Number("HighGoneFrom"), Number("HighGoneBy"), away);
-            Assert.That(waves + LanesAt(away), Is.EqualTo(1f).Within(1e-3f), $"{away} m off: no stretch of water with little of either");
+            float waves = 1f - Eased(Number("HighGoneFrom"), Number("HighGoneBy"), away * Number("HighCarriesOn")), lanes = Eased(Number("HighLanesFrom"), Number("HighLanesWhole"), away);
+            Assert.That(waves + lanes, Is.GreaterThan(1f - 1e-3f), $"{away} m off: no stretch of water with little of either");
         }
     }
 

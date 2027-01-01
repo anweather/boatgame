@@ -1,4 +1,4 @@
-// The process started as the play build's whole game is (brief 601): the words of its start file given before anything of the game is asked, the cities, the castles, the valley, the near isle and the cliffs handed to the islands' world as the game hands them.
+// The process started as the play build's whole game is (brief 601): the words of all its ten start files, but for those that say where and when one begins, given before anything of the game is asked, more words after them by HELD_WITH (636), the cities, the castles, the valley, the near isle and the cliffs handed to the islands' world as the game hands them.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -15,16 +15,33 @@ public static class PlayedStart
         return d.FullName;
     }
 
-    const string StartFolder = "docs/work/reviews/fourth-play-build/folder", StartFile = "1 The whole game.cmd";
+    public const string With = "HELD_WITH", Without = "HELD_WITHOUT";
+    const string StartFolder = "docs/work/reviews/sixth-build/folder", WholeGame = "1 The whole game.cmd";
+    static readonly string[] WhereOneStarts = { "-aboard", "-new-game", "-start-hour", "-day-minutes", "-castle-start", "-castle-town-start", "-valley-start", "-great-fall-start", "-city-above-the-clouds", "-city-in-the-cave", "-city-under-the-sea", "-sail-in", "-sail-in-ship", "-sail-in-bay" };
 
-    static string[] Words() => File.ReadAllLines(Path.Combine(Root(), StartFolder, StartFile)).Single(l => l.StartsWith("start ")).Split('"')[4].Split(' ', StringSplitOptions.RemoveEmptyEntries).TakeWhile(w => w != "-save-folder").ToArray();
+    static List<List<string>> Switches(string file)
+    {
+        var all = new List<List<string>>();
+        foreach (string word in File.ReadAllLines(file).Single(l => l.StartsWith("start ")).Split('"')[4].Split(' ', StringSplitOptions.RemoveEmptyEntries).TakeWhile(w => w != "-save-folder"))
+            if (word[0] == '-') all.Add(new List<string> { word });
+            else all[^1].Add(word);
+        return all;
+    }
+
+    static string[] Words()
+    {
+        var files = Directory.GetFiles(Path.Combine(Root(), StartFolder), "*.cmd").OrderBy(f => Path.GetFileName(f) != WholeGame).ThenBy(f => f, StringComparer.Ordinal);
+        return files.SelectMany(Switches).GroupBy(s => s[0]).Where(s => !WhereOneStarts.Contains(s.Key)).SelectMany(s => s.First()).Except(More(Without)).ToArray();
+    }
+
+    static string[] More(string named) => (Environment.GetEnvironmentVariable(named) ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
 
     static List<(string, string)> Texts(string folder) => Directory.GetFiles(folder, "*.json").OrderBy(f => f, StringComparer.Ordinal).Select(f => (Path.GetFileName(f), File.ReadAllText(f))).ToList();
 
     [ModuleInitializer]
     internal static void Given()
     {
-        typeof(CommandLine).GetField("given", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, AllNew.Started(Words().Prepend("Boat").Append("-sea-on-the-way").ToArray(), true));
+        typeof(CommandLine).GetField("given", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, AllNew.Started(Words().Prepend("Boat").Concat(More(With)).ToArray(), true));
         string kept = Path.Combine(Root(), "unity/Assets/Resources"), recipes = Path.Combine(kept, CityRecipes.Folder);
         LandFirst.By = new HulkCitiesFirst(new LandFirstCities(Texts(recipes), File.ReadAllText(Path.Combine(recipes, LandFirstCities.Chosen + ".txt")), CityRecipes.TownsKept()), Texts(Path.Combine(kept, HulkRecipe.Folder)));
         PlanFacesFilled.Fill();

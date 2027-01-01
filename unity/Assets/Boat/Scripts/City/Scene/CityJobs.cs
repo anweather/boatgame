@@ -1,91 +1,72 @@
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 
-// The pieces of work a great city's laying is made of (C68): each with its phase and how far it lies from the eye, made nearest first in a phase, as many a frame as a budget holds (MakeSome), its cost counted to its part (Part to PartDone) and the longest ones kept to be said; and the colliders baked on workers, given to their objects as they are done (GiveColliders).
+// A great city's laying in Unity (C68, #1818): its pieces laid by LayingRound within a frame's budget, each one's cost counted to its part (Part to PartDone) and the longest kept to be said, what each kind took said at the end (Kinds); the colliders baked on workers and given to their objects as they are done (GiveColliders); and what each piece drew handed on once (Fresh), so that nobody looks through the whole city for it.
 public sealed class CityJobs
 {
-    readonly struct Job
-    {
-        public readonly int phase, order;
-        public readonly float far;
-        public readonly string part, what;
-        public readonly System.Action make;
-
-        public Job(int phase, int order, float far, string part, System.Action make, string what)
-        {
-            this.phase = phase;
-            this.order = order;
-            this.far = far;
-            this.part = part;
-            this.make = make;
-            this.what = what;
-        }
-    }
-
-    readonly List<Job> jobs = new();
     readonly List<(MeshCollider collider, Mesh mesh, System.Threading.Tasks.Task baked)> baking = new();
 
     const MeshColliderCookingOptions Cooking = MeshColliderCookingOptions.CookForFasterSimulation | MeshColliderCookingOptions.EnableMeshCleaning | MeshColliderCookingOptions.WeldColocatedVertices | MeshColliderCookingOptions.UseFastMidphase;
-    int next, given;
-    Vector3 eye;
+    int given;
 
-    public int Count => jobs.Count;
+    public LayingRound Round { get; private set; }
+    public readonly List<Renderer> Fresh = new();
+
+    public int Count => Round?.Count ?? 0;
     public int Colliders => baking.Count;
-    public bool Left => next < jobs.Count;
+    public bool Left => Round != null && Round.Left;
     public bool Baking => given < baking.Count;
-    public float LongestJob { get; private set; }
-    public string LongestJobWas { get; private set; } = "";
+    public float LongestJob => (float)(Round?.Longest ?? 0.0);
+    public string LongestJobWas => Round?.LongestWas?.part ?? "";
 
-    public void Begin(Vector3 eye)
+    public void Begin()
     {
         Clear();
         longest.Clear();
-        this.eye = eye;
+        kinds.Clear();
+        Round = new LayingRound(() => GameClock.WorkerSeconds, work => LowWork.First(work)) { Laid = Weigh };
     }
 
     public void Clear()
     {
-        jobs.Clear();
         baking.Clear();
-        next = given = 0;
+        given = 0;
     }
 
-    public void Sort() => jobs.Sort((a, b) => a.phase != b.phase ? a.phase.CompareTo(b.phase) : a.far != b.far ? a.far.CompareTo(b.far) : a.order.CompareTo(b.order));
-
-    public void MakeSome(float budget)
+    public void Add(LayingPiece p, string part, System.Func<bool> lay)
     {
-        float from = GameClock.RealSeconds;
-        do
+        p.part = part;
+        p.lay = () =>
         {
-            var j = jobs[next++];
-            float took = GameClock.RealSeconds;
-            Part(j.part);
-            j.make();
-            PartDone();
-            took = GameClock.RealSeconds - took;
-            Weigh(took, j);
-            if (took > LongestJob)
-            {
-                LongestJob = took;
-                LongestJobWas = j.part;
-            }
-        }
-        while (Left && GameClock.RealSeconds - from < budget);
+            Part(part);
+            try { return lay(); }
+            finally { PartDone(); }
+        };
+        Round.Add(p);
     }
+
+    public void Add(LayingPiece p, string part, System.Action lay) => Add(p, part, () =>
+    {
+        lay();
+        return true;
+    });
 
     public void Bake(MeshCollider collider, Mesh mesh)
     {
         int id = mesh.GetInstanceID();
-        baking.Add((collider, mesh, System.Threading.Tasks.Task.Run(() => Physics.BakeMesh(id, false, Cooking))));
+        baking.Add((collider, mesh, LowWork.Run(() => Physics.BakeMesh(id, false, Cooking))));
     }
 
     public void GiveColliders(float budget, int most)
     {
-        float from = GameClock.RealSeconds;
+        double from = GameClock.WorkerSeconds;
         int now = 0;
-        while (Baking && baking[given].baked.IsCompleted && GameClock.RealSeconds - from < budget && now++ < most)
+        while (Baking && baking[given].baked.IsCompleted && GameClock.WorkerSeconds - from < budget && now++ < most)
         {
-            var (collider, mesh, _) = baking[given++];
+            var (collider, mesh, _) = baking[given];
+            baking[given++] = default;
+            if (collider == null) continue;
             collider.cookingOptions = Cooking;
             collider.sharedMesh = mesh;
         }
@@ -107,25 +88,27 @@ public sealed class CityJobs
         stepping = false;
     }
 
-    public void Add(int phase, Vector3 at, string part, System.Action make, string what = null) => jobs.Add(new Job(phase, jobs.Count, (at - eye).sqrMagnitude, part, make, what));
-
-    public void First(string part, System.Action make, string what = null) => jobs.Add(new Job(-1, jobs.Count, 0f, part, make, what));
-
     const int LongestKept = 5;
-    readonly List<(float took, string was)> longest = new();
+    readonly List<(double took, string was)> longest = new();
+    readonly SortedDictionary<string, (int count, double took)> kinds = new(System.StringComparer.Ordinal);
 
-    void Weigh(float took, Job j)
+    void Weigh(LayingPiece p, double took)
     {
+        if (p.failed != null) Debug.LogException(p.failed);
+        kinds.TryGetValue(p.what, out var k);
+        kinds[p.what] = (k.count + 1, k.took + took);
         if (longest.Count == LongestKept && took <= longest[LongestKept - 1].took) return;
-        longest.Add((took, j.what != null ? j.part + ": " + j.what : j.part));
+        longest.Add((took, p.what));
         longest.Sort((a, b) => b.took.CompareTo(a.took));
         if (longest.Count > LongestKept) longest.RemoveAt(LongestKept);
     }
 
-    public string LongestJobs()
+    public string LongestJobs() => string.Join("; ", longest.ConvertAll(l => string.Format(CultureInfo.InvariantCulture, "{0:0.0} ms {1}", l.took * 1000.0, l.was)));
+
+    public string Kinds()
     {
-        var said = new System.Text.StringBuilder();
-        foreach (var (took, was) in longest) said.Append(said.Length > 0 ? "; " : "").Append((took * 1000f).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)).Append(" ms ").Append(was);
-        return said.ToString();
+        var said = new List<string>();
+        foreach (var (what, (count, took)) in kinds) said.Add(string.Format(CultureInfo.InvariantCulture, "{0} {1} in {2:0} ms", count, what, took * 1000.0));
+        return string.Join("; ", said);
     }
 }

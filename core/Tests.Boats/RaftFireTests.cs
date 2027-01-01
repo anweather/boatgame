@@ -465,4 +465,29 @@ public class RaftFireTests
         sail.MendMast();
         Assert.AreEqual(whole, sail.area);
     }
+
+    [Test]
+    public void WhatIsAskedOfTheFireEachFrameIsTheSameAndMakesNothingNew()
+    {
+        var (raft, _, _) = Lit();
+        Run(raft, 30f, Air());
+        var set = raft.set;
+        Assert.AreEqual(set.CountOf(set.BurntThrough, raft.sail) / (float)raft.sail.Count, raft.SailBurnt);
+        Assert.AreEqual(set.CountOf(set.Burning), set.CountBurning());
+        Assert.AreEqual(set.CountOf(set.BurntThrough), set.CountBurnt());
+        Assert.AreEqual(set.CountOf(set.Scorched, raft.deck), raft.Black);
+        Assert.Greater(set.CountBurnt() + set.CountBurning(), 0);
+        var under = new SeaUnder();
+        Vector3 at = new(3f, 0f, 5f), fore = new Vector3(1f, 0f, 2f).normalized;
+        var along = under.Along(at, fore, 3f, -1f, 0.5f, 2f);
+        for (float m = -4f; m <= 4f; m += 0.7f)
+        {
+            float share = Mathf.Clamp(m / 3f, -1f, 1f);
+            Assert.AreEqual(share >= 0f ? Mathf.Lerp(0.5f, 2f, share) : Mathf.Lerp(0.5f, -1f, -share), along(at + fore * m), 1e-5f);
+        }
+        Assert.AreEqual(-0.31f, under.Level(-0.31f)(at));
+        long was = System.GC.GetAllocatedBytesForCurrentThread();
+        for (int k = 0; k < 1000; k++) _ = raft.HalyardBurnt | raft.SheetBurnt | raft.SailBurns | raft.Black > 3 | under.Along(at, fore, 3f, 0f, 0f, 0f)(at) > 1f;
+        Assert.Less(System.GC.GetAllocatedBytesForCurrentThread() - was, 400);
+    }
 }

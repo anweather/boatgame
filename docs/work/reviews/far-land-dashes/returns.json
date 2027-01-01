@@ -1,0 +1,10 @@
+{
+ "brief": 664,
+ "branch": "bugfix/1804-far-land-dashes",
+ "ready": true,
+ "page": null,
+ "look": ["close-before-after.png", "giant-street-before.jpg", "giant-street-after.jpg"],
+ "wrong": ["the ship city's dashes were never reproduced: its land has no finer patch today", "nothing seen in the real game yet, no milliseconds measured", "materials never handed what they read: only the broken rock was followed, no search over all", "#1755 not touched: the bench cannot judge it", "a dot-high chink here and there where broken rock meets its turf: 14 dots in 64 pictures"],
+ "next": ["the PC looks at the giant's, the stilt and the ship city", "a search over all materials for what is read and never set"],
+ "ask": null
+}

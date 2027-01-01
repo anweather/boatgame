@@ -13,6 +13,11 @@ public class SongStoryTests
     {
         Assert.IsTrue(SongStory.TryRead(s.Text(), Keepers, out var read));
         Assert.AreEqual(s.Text(), read.Text());
+        foreach (int place in new[] { Yard, Second, Third, Fourth, Fifth })
+        {
+            Assert.AreEqual(s.HomeOn.ContainsKey(place), s.LivesAtHome(place));
+            Assert.AreEqual(s.HomeOn.ContainsKey(place), read.LivesAtHome(place), "and after a save");
+        }
         return read;
     }
 

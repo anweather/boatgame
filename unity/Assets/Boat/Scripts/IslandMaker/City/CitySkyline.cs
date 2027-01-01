@@ -15,6 +15,8 @@ public sealed class CitySkyline
     public readonly List<Color> lightColours = new();
     public readonly List<Vector2> lightHours = new();
     public readonly List<Vector4> lightMoves = new();
+    public readonly List<Vector2> mids = new();
+    public readonly List<int> of = new();
     public int buildings, crossed, landmarks, windows;
     public float highest;
 
@@ -29,6 +31,7 @@ public sealed class CitySkyline
         public Color wall, roof;
         public KitRecipe landmark;
         public bool mirrored, lived;
+        public int id = -1;
         public float Top => floor + high;
         public Vector2 Side => new(front.y, -front.x);
     }
@@ -133,7 +136,6 @@ public sealed class CitySkyline
 
     List<Standing> Lay(List<Standing> standing)
     {
-        var landmarkMesh = new KitMesh { plainBones = true, leavesWithin = true, leavesApart = true };
         var plain = new List<Standing>();
         foreach (var b in standing)
         {
@@ -148,9 +150,22 @@ public sealed class CitySkyline
             var side = b.Side;
             var corner = b.mid + b.front * (b.d * 0.5f) + side * (b.w * 0.5f);
             var turn = Quaternion.LookRotation(new Vector3(-b.front.x, 0f, -b.front.y));
-            foreach (var solid in b.landmark.block) landmarkMesh.Add(solid, new Vector3(corner.x, b.floor, corner.y), turn, b.mirrored ? b.landmark.frontage : float.NaN);
+            var landmark = new KitMesh { plainBones = true, leavesWithin = true, leavesApart = true };
+            foreach (var solid in b.landmark.block) landmark.Add(solid, new Vector3(corner.x, b.floor, corner.y), turn, b.mirrored ? b.landmark.frontage : float.NaN);
+            Landmark(landmark, b);
         }
-        foreach (var skin in landmarkMesh.skins)
+        plain.Sort((a, b) => (b.w * b.d * b.high).CompareTo(a.w * a.d * a.high));
+        foreach (var b in plain)
+        {
+            Roof(b);
+            Owned(b);
+        }
+        return plain;
+    }
+
+    void Landmark(KitMesh made, Standing b)
+    {
+        foreach (var skin in made.skins)
         {
             var colour = KitMesh.ColourOf(skin.look);
             int at = vertices.Count;
@@ -163,9 +178,25 @@ public sealed class CitySkyline
             }
             foreach (int t in skin.triangles) triangles.Add(at + t);
         }
-        plain.Sort((a, b) => (b.w * b.d * b.high).CompareTo(a.w * a.d * a.high));
-        foreach (var b in plain) Roof(b);
-        return plain;
+        Owned(b);
+    }
+
+    void Owned(Standing b)
+    {
+        if (b.id < 0)
+        {
+            b.id = mids.Count;
+            mids.Add(b.mid);
+        }
+        while (of.Count < vertices.Count) of.Add(b.id);
+    }
+
+    public List<int> Without(System.Func<int, bool> stands)
+    {
+        var left = new List<int>(triangles.Count);
+        for (int i = 0; i + 2 < triangles.Count; i += 3)
+            if (!stands(of[triangles[i]])) left.AddRange(new[] { triangles[i], triangles[i + 1], triangles[i + 2] });
+        return left;
     }
 
     void Walls(List<Standing> plain)
@@ -175,6 +206,7 @@ public sealed class CitySkyline
         {
             if (left < CrossedTriangles) break;
             Crossed(b);
+            Owned(b);
             crossed++;
             left -= CrossedTriangles;
         }

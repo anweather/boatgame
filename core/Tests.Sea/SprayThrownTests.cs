@@ -201,6 +201,16 @@ public class SprayThrownTests
     }
 
     [Test]
+    public void ACliffsSprayGrowsWithTheSeaAndIsWholeInAGale()
+    {
+        var thrown = new SprayCloudsThrown();
+        Assert.That(SprayCloudsThrown.Rough(thrown.plumeSea, thrown.plumeSea), Is.Zero);
+        Assert.That(SprayCloudsThrown.Rough(1.6f, thrown.plumeSea), Is.LessThan(0.2f), "a fair day's swell");
+        Assert.That(SprayCloudsThrown.Rough(SprayCloudsThrown.PlumeWhole, thrown.plumeSea), Is.EqualTo(1f));
+        Assert.That(SprayCloudsThrown.PlumeHeight(1.5f, 40f) * SprayCloudsThrown.FairHigh, Is.LessThan(4f), "no higher than a house on a fair day");
+    }
+
+    [Test]
     public void TheWindLaunchesLinesAndAgeEndsThem()
     {
         var flight = new WindLinesFlight();

@@ -18,6 +18,7 @@ public sealed class PersonFrame
     public readonly Vector3[] palm = new Vector3[2], bar = new Vector3[2], faces = new Vector3[2], points = new Vector3[2];
     public readonly Dictionary<int, Vector3> tips = new();
     public float finger;
+    public string told;
 
     PersonFrame(string[] w)
     {
@@ -49,11 +50,23 @@ public sealed class PersonFrame
     {
         var all = new Dictionary<string, PersonFrame>();
         PersonFrame f = null;
+        var told = new System.Text.StringBuilder();
+        void Told()
+        {
+            if (f != null) f.told = told.ToString();
+            told.Clear();
+        }
         foreach (var line in text.Split('\n'))
         {
             var w = line.Trim().Split(' ');
-            if (w[0] == "body") all[w[1]] = f = new PersonFrame(w);
-            else if (w[0] == "joint") f.joints[PersonBones.Of(w[1])] = V(w, 2);
+            if (w[0] == "body")
+            {
+                Told();
+                all[w[1]] = f = new PersonFrame(w);
+            }
+            told.Append(line.Trim()).Append('\n');
+            if (w[0] == "body") continue;
+            if (w[0] == "joint") f.joints[PersonBones.Of(w[1])] = V(w, 2);
             else if (w[0] == "mark")
             {
                 int m = (int)System.Enum.Parse(typeof(BodyMark), w[1], true);
@@ -71,6 +84,7 @@ public sealed class PersonFrame
             }
             else if (w[0] == "tip") f.tips[PersonBones.Of(w[2])] = V(w, 3);
         }
+        Told();
         return all;
     }
 

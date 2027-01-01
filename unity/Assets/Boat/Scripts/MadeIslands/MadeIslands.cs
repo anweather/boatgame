@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 
 // The island maker's islands handed to the islands' plan (K02): installed as IslandPlan.Source, it lays a world's islands out once a seed (the seascapes, D33; the great sites and the five cities, D29), makes each island the first time it is asked for (from as far as it can be seen its own shape on FarPoints points a side, for the far view alone, #1672: IslandPlan.own; then shaped, its sites planned and its ground worked, D28 to D30, D34; a great city's island shaped and its city planned with its coarse shape, within MakeWithin, and the two kept until it is let go, so its skyline is drawn from far off, F46) and gives it as an IslandPlan whose ground is the made island's own (MadeGround: worked out once, on the ground mesh's own grid, in tiles as they are first asked for, and read between its points as the mesh is drawn), wrapped east to west with the world. Home, the wreck cay and the forest island stay the plan's own. Safe to ask from any thread.
-public sealed partial class MadeGround : IMadeGround, IDarkFromAfar, IBareRock, ILeftByWater, IStreamsSeen, IValleyLines, IStonyBeach
+public sealed partial class MadeGround : IMadeGround, IStoneWears, IDarkFromAfar, IBareRock, ILeftByWater, IStreamsSeen, IValleyLines, IStonyBeach
 {
     public bool StonyBeach => shape.recipe.biome.stonyBeach && !SkinShows;
 
@@ -196,6 +196,14 @@ public sealed partial class MadeGround : IMadeGround, IDarkFromAfar, IBareRock, 
             return c;
         }
     }
+
+    public StoneWear Wears(IslandRocks.Kind kind) => RockOf(Natures.Of(shape.recipe.biome.id), kind)?.shape switch
+    {
+        StoneShape.Flat or StoneShape.Flaky => StoneWear.Flat,
+        StoneShape.Angular or StoneShape.Jagged or StoneShape.Columnar or StoneShape.Crystalline => StoneWear.Angular,
+        StoneShape.Porous => StoneWear.Crumbly,
+        _ => StoneWear.Round,
+    };
 
     readonly Dictionary<IslandRocks.Kind, Color> stones = new();
 
@@ -867,6 +875,12 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         return null;
     }
 
+    public IslandPlan WholeOf(int worldSeed, int key)
+    {
+        var w = Of(worldSeed);
+        lock (w) return w.made.TryGetValue(key, out var plan) ? plan : null;
+    }
+
     public IslandSites SitesOf(int worldSeed, int key)
     {
         var w = Of(worldSeed);
@@ -1008,14 +1022,12 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
 
     static IslandSite VillageOf(IslandSites sites) => sites?.sites.Find(s => s.type.kind == SiteKind.Settlement);
 
-    IslandSmoke SmokeAsked(Laid w, PlacedIsland p, bool wholeNext = false)
+    IslandSmoke SmokeAsked(Laid w, PlacedIsland p, (IslandShape shape, IslandSites sites) ends)
     {
-        if (!IslandPlan.AsksWhoSmokes) return SmokeOf(p, LandPeople.None);
+        if (!SmokesAsked) return SmokeOf(p, LandPeople.None);
         bool city = w.sites.GrantOf(p) == SiteGrant.City;
         if (city) return SmokeOf(p, LandPeople.City);
-        var (shape, sites) = Settle(w, p, out _);
-        if (wholeNext)
-            lock (w) w.justSettled[p.key] = (shape, sites);
+        var (shape, sites) = ends;
         return SmokeOf(p, PeopleOf(w, p, sites), Lit(w, p, shape, sites)?.lamps, VillageOf(sites));
     }
 
@@ -1048,7 +1060,15 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         lock (waiting)
         {
             waiting.Add((w, p, Step.FromAfar));
-            if (working >= Workers) return;
+        }
+        Sets();
+    }
+
+    void Sets()
+    {
+        lock (waiting)
+        {
+            if (waiting.Count == 0 || working >= Workers) return;
             working++;
         }
         LowWork.OutOfSight(Work);
@@ -1243,18 +1263,23 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         return plan;
     }
 
-    static void Wooded(Laid w, PlacedIsland p, IslandPlan plan)
+    static void Wooded(Laid w, PlacedIsland p, IslandPlan plan, IslandSites sites, PlantedIsland before = null)
     {
-        if (plan.made is MadeGround ground && w.sites.GrantOf(p) != SiteGrant.City) IslandPlantsHanded.FillFromAfar(plan, ground.shape, w.seed, ground);
+        if (plan.made is MadeGround ground && w.sites.GrantOf(p) != SiteGrant.City) IslandPlantsHanded.FillFromAfar(plan, ground.shape, w.seed, ground, sites, before);
     }
+
+    (IslandShape shape, IslandSites sites) AsItEnds(Laid w, PlacedIsland p) => SmokesAsked && w.sites.GrantOf(p) != SiteGrant.City ? Settle(w, p, out _) : default;
+
+    static bool SmokesAsked => IslandPlan.AsksWhoSmokes;
 
     void FromAfar(Laid w, PlacedIsland p)
     {
         Making?.Invoke(p.key);
-        var own = OwnFarOf(p, IslandMaker.Fitted(p.recipe, out _));
-        Wooded(w, p, own);
+        var ends = AsItEnds(w, p);
+        var own = OwnFarOf(p, ends.shape ?? IslandMaker.Fitted(p.recipe, out _));
+        Wooded(w, p, own, ends.sites);
         if ((rivered || brooked) && !w.sites.cityKeys.Contains(p.key)) IslandRivers.Seen(own);
-        own.smoke = SmokeAsked(w, p);
+        own.smoke = SmokeAsked(w, p, ends);
         lock (w)
         {
             if (w.coarse.ContainsKey(p.key) || w.made.ContainsKey(p.key) || !w.outlines.TryGetValue(p.key, out var outline)) return;
@@ -1266,17 +1291,44 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         world.Changed();
     }
 
-    void Coarse(Laid w, PlacedIsland p)
+    public IslandPlan StandsAhead(int worldSeed, int key)
     {
+        var w = Of(worldSeed);
+        if (w.sites.cityKeys.Contains(key) || PlacedIn(worldSeed).Find(q => q.key == key) is not { } p) return null;
+        lock (held) held.Add((worldSeed, key));
+        lock (w)
+        {
+            if (w.made.TryGetValue(key, out var whole)) return whole;
+            if (!w.outlines.ContainsKey(key)) w.outlines[key] = OutlineOf(w, p);
+        }
+        world.MakingBegins();
+        try { Coarse(w, p, true); }
+        finally { world.MakingEnds(); }
+        Sets();
+        lock (w) return w.made.TryGetValue(key, out var made) ? made : w.coarse.TryGetValue(key, out var coarse) ? coarse : null;
+    }
+
+    public void ArrivedAt(int worldSeed, int key)
+    {
+        lock (held) held.Remove((worldSeed, key));
+    }
+
+    void Coarse(Laid w, PlacedIsland p, bool ahead = false)
+    {
+        bool near = ahead || OffOf(p) < WholeWithin;
         Making?.Invoke(p.key);
         var city = w.sites.cityKeys.Contains(p.key) ? Settle(w, p, out _) : default;
         IslandPlan seen;
         lock (w) w.outlines.TryGetValue(p.key, out seen);
-        var plan = CoarseOf(p, city.shape ?? (seen?.own?.made as MadeGround)?.shape ?? IslandMaker.Fitted(p.recipe, out _));
+        var ends = seen?.own == null || near ? AsItEnds(w, p) : default;
+        var plan = CoarseOf(p, city.shape ?? ends.shape ?? (seen?.own?.made as MadeGround)?.shape ?? IslandMaker.Fitted(p.recipe, out _));
         plan.taken = ShipsTaken.Of(city.sites?.city);
-        Wooded(w, p, plan);
+        Wooded(w, p, plan, ends.sites, seen?.own?.woodsAfar);
+        if (city.shape == null && near) plan.rockAfar = new RockAsked();
         if ((rivered || brooked) && city.sites?.city == null) IslandRivers.Seen(plan);
-        plan.smoke = seen?.own != null ? seen.own.smoke : SmokeAsked(w, p, OffOf(p) < WholeWithin);
+        plan.smoke = seen?.own != null ? seen.own.smoke : SmokeAsked(w, p, ends);
+        if (ends.shape != null && near)
+            lock (w) w.justSettled[p.key] = ends;
         lock (w)
         {
             if (w.coarse.ContainsKey(p.key) || w.made.ContainsKey(p.key)) return;
@@ -1345,7 +1397,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
             palms = PalmsOf(r),
             rocks = 0,
             living = SleepingBody.Is(r),
-            smoke = SmokeOf(p, PeopleOf(w, p, sites), IslandPlan.AsksWhoSmokes ? Lit(w, p, shape, sites)?.lamps : null, VillageOf(sites)),
+            smoke = SmokeOf(p, PeopleOf(w, p, sites), SmokesAsked ? Lit(w, p, shape, sites)?.lamps : null, VillageOf(sites)),
             birdsWheel = r.biome.birdsWheel,
         };
         plan.GridPoints(out float step);
@@ -1358,7 +1410,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         }
         staged.Done("who lives there");
         var ground = new MadeGround(shape, plan.half, step);
-        var land = LandKept.Of(IslandsKept.KeyOf(w.seed, p.key, p.recipe, w.sites.GrantOf(p), w.sites.OrderOf(p), KeptLandOf(w.seed, p)) + (rivered ? " rivered" : "") + (brooked ? " brooked" : ""));
+        var land = LandKept.Of(IslandsKept.KeyOf(w.seed, p.key, p.recipe, w.sites.GrantOf(p), w.sites.OrderOf(p), KeptLandOf(w.seed, p)) + (rivered ? " rivered" : "") + (rivered && GreatFallSite.Is(this, w.seed, p) ? " great fall" : "") + (brooked ? " brooked" : ""));
         plan.kept = land;
         if (Warms) GroundTilesKept.Warm(ground, land);
         staged.Done("ground");
@@ -1371,7 +1423,7 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         staged.Done("growth");
         if (HomesLand.On) HomesLand.Of(w.seed, p, w.sites, shape, sites, ground, plan)?.GiveTo(plan);
         staged.Done("homes");
-        if (rivered) IslandRivers.Give(plan, shape, sites);
+        if (rivered) IslandRivers.Give(plan, shape, sites, GreatFallSite.Is(this, w.seed, p));
         staged.Done("rivers");
         if (brooked) IslandBrooks.Give(plan, shape, flowing?.Result);
         staged.Done("brooks");
@@ -1381,6 +1433,8 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
             TrailFinds.Give(w.seed, p, w.sites, PlacedIn(w.seed), growth, plan);
         }
         if (plan.planted != null) Planted?.Invoke(this, w.seed, p, plan, shape);
+        if (sites.city == null)
+            lock (w) plan.rockAfar = w.coarse.TryGetValue(p.key, out var before) && before.rockAfar != null ? before.rockAfar : new RockAsked();
         p.recipe.LetOldGo();
         land.LetGo();
         staged.Done("trails");

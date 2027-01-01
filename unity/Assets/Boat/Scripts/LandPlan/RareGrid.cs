@@ -51,5 +51,12 @@ public sealed class RareGrid
         return at.ToArray();
     }
 
+    public float[] Whole(int cells)
+    {
+        var all = new float[cells];
+        for (int k = 0; k < cells; k++) all[k] = this[k];
+        return all;
+    }
+
     public float this[int k] => runs[k >> Shift] is { } run ? run[k & Within] : quiet;
 }

@@ -71,4 +71,17 @@ public class HollowsChokedTests
         Assert.That(of.heaped.Count, Is.EqualTo(16));
         Assert.That(of.heaped.Values.Min(), Is.GreaterThanOrEqualTo(5f));
     }
+
+    [Test]
+    public void PackedWhileItWaitsItDoubtsTheSame()
+    {
+        Func<int, int, (float, float)[]> rock = (x, z) => In(x, z, 3, 9, 3, 9) ? new[] { (0f, 2.6f), (3f, 5.1f), (6f, float.MaxValue) } : In(x, z, 14, 20, 12, 20) ? Open((x + z) % 3 * 0.8f) : x == 11 && z > 3 ? Array.Empty<(float, float)>() : Open(3f + x % 4 * 0.3f);
+        var kept = Of(rock);
+        var again = new HollowsChoked.Packed(Of(rock)).Whole();
+        var doubts = kept.Doubts(0.7f, 2.5f, 3);
+        Assert.That(doubts, Is.Not.Empty);
+        Assert.That(again.Doubts(0.7f, 2.5f, 3), Is.EqualTo(doubts));
+        for (int c = 0; c < Wide * Wide; c++)
+            for (float y = 0f; y < 9f; y += 0.5f) Assert.That(again.Surely(c % Wide, c / Wide, y), Is.EqualTo(kept.Surely(c % Wide, c / Wide, y)));
+    }
 }

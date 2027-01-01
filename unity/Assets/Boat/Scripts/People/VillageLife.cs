@@ -253,26 +253,52 @@ public sealed class VillageLife
         return null;
     }
 
-    void Speakers(Given g, int beat)
+    sealed class Circle
     {
-        var circles = new SortedDictionary<string, List<(LivePerson who, LiveStay stay)>>(System.StringComparer.Ordinal);
-        foreach (var m in here)
-        {
-            if (m.stay.post.circle == null) continue;
-            if (!circles.TryGetValue(m.stay.post.circle, out var l)) circles[m.stay.post.circle] = l = new List<(LivePerson, LiveStay)>();
-            l.Add(m);
-        }
+        public string name;
+        public readonly List<(LivePerson who, LiveStay stay)> of = new();
+    }
+
+    readonly List<Circle> circles = new(), spareCircles = new();
+
+    Circle CircleOf(string name)
+    {
+        foreach (var c in circles)
+            if (c.name == name) return c;
+        var made = spareCircles.Count > 0 ? spareCircles[spareCircles.Count - 1] : new Circle();
+        if (spareCircles.Count > 0) spareCircles.RemoveAt(spareCircles.Count - 1);
+        made.name = name;
+        circles.Add(made);
+        return made;
+    }
+
+    void Circled()
+    {
         foreach (var c in circles)
         {
-            if (c.Value.Count < 2) continue;
+            c.of.Clear();
+            spareCircles.Add(c);
+        }
+        circles.Clear();
+        foreach (var m in here)
+            if (m.stay.post.circle != null) CircleOf(m.stay.post.circle).of.Add(m);
+        circles.Sort(static (a, b) => string.CompareOrdinal(a.name, b.name));
+    }
+
+    void Speakers(Given g, int beat)
+    {
+        Circled();
+        foreach (var c in circles)
+        {
+            if (c.of.Count < 2) continue;
             float sum = 0f;
-            foreach (var m in c.Value) sum += Voice(m.stay.post);
+            foreach (var m in c.of) sum += Voice(m.stay.post);
             if (sum <= 0f) continue;
-            float pick = U(Key(c.Key), beat, 1) * sum;
-            foreach (var m in c.Value)
+            float pick = U(Key(c.name), beat, 1) * sum;
+            foreach (var m in c.of)
                 if (Voice(m.stay.post) > 0f && (pick -= Voice(m.stay.post)) <= 0f)
                 {
-                    g.Speaks(c.Key, m.who.index);
+                    g.Speaks(c.name, m.who.index);
                     break;
                 }
         }

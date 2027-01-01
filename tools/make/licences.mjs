@@ -24,7 +24,7 @@ function walk(folder, at = '') {
   });
 }
 
-const workedOutHere = ['Resources/Sky/Cirrus smoke.bytes', 'Resources/CastleLight/rooms.bytes'];
+const workedOutHere = ['Resources/Sky/Cirrus smoke.bytes', 'Resources/CastleLight/rooms.bytes', 'Resources/ShipLight/new.bytes'];
 
 export function gameHolds(repo = root) {
   const lock = JSON.parse(read(repo, 'unity/Packages/packages-lock.json')).dependencies;

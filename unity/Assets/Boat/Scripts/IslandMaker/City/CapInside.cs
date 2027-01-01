@@ -20,9 +20,9 @@ public static class CapInside
         for (int k = 0; k < 17; k++)
         {
             float a = 2.4f * k, d = 0.27f * Mathf.Sqrt(k / 17f);
-            CapGrowth.Boulder(c.g, V(Mathf.Cos(a) * d * 1.2f, 0.24f + 0.09f * (1f - k / 17f), 0.38f + Mathf.Sin(a) * d * 0.7f), V(0.075f, 0.055f, 0.06f), 70f * k, k, k % 4 == 3 ? CityLooks.Soot : k % 2 == 0 ? CityLooks.Ember : CityLooks.RedBoard);
+            CapGrowth.Boulder(c.g, V(Mathf.Cos(a) * d * 1.2f, 0.24f + 0.09f * (1f - k / 17f), 0.38f + Mathf.Sin(a) * d * 0.7f), V(0.075f, 0.055f, 0.06f), 70f * k, k, k % 4 == 3 ? CityLooks.Soot : CityLooks.Ember);
         }
-        for (int k = 0; k < 5; k++) c.g.Tube(new[] { V(-0.16f + 0.08f * k, 0.3f, 0.38f), V(-0.14f + 0.075f * k + 0.03f * (k % 2), 0.46f, 0.38f), V(-0.1f + 0.05f * k, 0.6f + 0.08f * (k % 2), 0.38f) }, t => 0.045f * (1.04f - t), 6, (_, _) => k % 2 == 0 ? CityLooks.Ember : CityLooks.OchreBoard);
+        for (int k = 0; k < 5; k++) c.g.Tube(new[] { V(-0.16f + 0.08f * k, 0.3f, 0.38f), V(-0.14f + 0.075f * k + 0.03f * (k % 2), 0.46f, 0.38f), V(-0.1f + 0.05f * k, 0.6f + 0.08f * (k % 2), 0.38f) }, t => 0.045f * (1.04f - t), 6, (_, _) => CityLooks.Ember);
         c.lit.fire = c.World(V(0f, 0.75f, 1.15f));
         c.Light(V(0f, 0.8f, 1.15f), 0.6f, CityLooks.OchreBoard);
         c.Bent(CityLooks.Tarred, 0.013f, 5, V(0f, 1.12f, 0.42f), V(0f, 0.92f, 0.42f));

@@ -9,6 +9,7 @@ public static class RiverWading
     {
         level = 0f;
         flow = Vector3.zero;
+        if (land.great is { } great && great.Sheltered(at)) return false;
         var here = land.At(new Vector2(at.x, at.z));
         if (!here.near || here.Deep < Over) return false;
         level = here.level;

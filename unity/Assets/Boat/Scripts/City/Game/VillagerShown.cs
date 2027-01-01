@@ -10,7 +10,10 @@ public sealed class VillagerShown
     readonly PeopleRows rows;
     readonly PersonRow row;
     readonly int[] shapes = new int[PersonFace.Count];
-    readonly LiveBody live;
+    readonly PersonShape shape;
+    readonly string name;
+    readonly bool makesWay;
+    LiveBody live;
     readonly Material look;
     readonly Texture2D colours, wetColours;
     bool wet;
@@ -25,6 +28,7 @@ public sealed class VillagerShown
 
     public VillagerShown(Transform under, LivePerson who, PersonShape shape, PeopleRows rows, PersonActing acting, Material wholeLook, int seed, bool makesWay = false, bool getsWet = false)
     {
+        (this.shape, name, this.makesWay) = (shape, who.name, makesWay);
         live = new LiveBody(who, acting, seed) { makesWay = makesWay };
         body = new GameObject(who.name);
         body.transform.SetParent(under, false);
@@ -56,6 +60,14 @@ public sealed class VillagerShown
         skin.updateWhenOffscreen = false;
         skin.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         Put(PersonWhole.Shown.Bare);
+    }
+
+    public bool Becomes(LivePerson who, PeopleRows rows, PersonActing acting, int seed)
+    {
+        if (who.row != row || rows != this.rows || who.name != name || who.row.model != shape.name) return false;
+        live = new LiveBody(who, acting, seed) { makesWay = makesWay };
+        stepped = float.NegativeInfinity;
+        return true;
     }
 
     void Put(PersonWhole.Shown how)

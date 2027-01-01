@@ -68,6 +68,35 @@ public static class SheTilts
         return new Tilt(level, off, heels[heels.Count / 2], heels[heels.Count * 9 / 10], heels[^1], (float)(roughs / heels.Count), rocked, way / heels.Count / 0.514444f, wanders, (float)calm / heels.Count, (float)holds / heels.Count, lived);
     }
 
+    static readonly (float level, int course)[] shipRuns = { (1f, 0), (2f, 0), (3f, 0), (4f, 0), (5f, 0), (6f, 0), (2f, 1), (3f, 1), (4f, 1), (2f, 2), (4f, 2) };
+
+    static string ShipFileOf(string folder, int level) => Path.Combine(folder, $"tilt-ship-{level}.txt");
+
+    public static void PrintShip(string folder)
+    {
+        var said = new string[shipRuns.Length];
+        const float ReefedFrom = 4f;
+        Parallel.For(0, shipRuns.Length, new ParallelOptions { MaxDegreeOfParallelism = 4 }, k =>
+        {
+            var (level, course) = shipRuns[k];
+            var heels = new List<float>();
+            var leans = new List<float>();
+            int each = Mathf.RoundToInt(Look / 0.0125f), n = 0;
+            var way = QuickRun.ShipSailed(BoatDesign.Ship, course, level, 220f, measured: 160f, felt: b =>
+            {
+                if (n == 0 && level >= ReefedFrom) b.step.SetAll(level > ReefedFrom ? 0.2f : 0.5f);
+                if (n++ % each != 0 || n < 60f / 0.0125f) return;
+                heels.Add(Vector3.Angle(b.body.rotation * Vector3.up, Vector3.up));
+                leans.Add(DeckSway.Lean(b.body.rotation).y * Mathf.Rad2Deg);
+            });
+            var sorted = heels.OrderBy(h => h).ToList();
+            float mean = leans.Average(), rolls = Mathf.Sqrt(leans.Average(l => (l - mean) * (l - mean)));
+            said[k] = string.Format(CultureInfo.InvariantCulture, "ship, sea {0:0} {1}: tilts {2:0.0} middle, {3:0.0} one in ten, {4:0.0} most; lies {5:0.0}, rolls {6:0.0} about it; {7:0.0} knots", level, QuickRun.ShipCourses[course].name, sorted[sorted.Count / 2], sorted[sorted.Count * 9 / 10], sorted[^1], mean, rolls, way.knots);
+            if (course == 0) File.WriteAllText(ShipFileOf(folder, (int)level), string.Join(" ", leans.Select(x => x.ToString("0.0", CultureInfo.InvariantCulture))));
+        });
+        foreach (string s in said) Console.WriteLine(s);
+    }
+
     static string FileOf(string folder, int level) => Path.Combine(folder, $"tilt-{level}.txt");
 
     public static void Print(string folder)
@@ -86,6 +115,15 @@ public static class SheTilts
             Console.WriteLine(string.Format(CultureInfo.InvariantCulture, "sea {0:0} off the wind {1:0}: tilts {2:0.0} middle, {3:0.0} one in ten, {4:0.0} most; calm {5:0}%, holds on {6:0}%, rocked {7:0.00}; {8:0.0} knots; wanders {9:0} held{10}", h.level, h.off, h.middle, h.ninth, h.most, 100f * h.calm, 100f * h.holds, h.rocked, h.knots, h.wanders, childs[k] is { } c ? $", {c.wanders:0} with the child's hand alone" : ""));
             if (h.off == 70f) File.WriteAllText(FileOf(folder, (int)h.level), string.Join(" ", h.heels.Select(x => x.ToString("0.0", CultureInfo.InvariantCulture))));
         }
+    }
+
+    static readonly Dictionary<int, float[]> keptOfTheShip = new();
+
+    public static float TheShipLeans(float level, double seconds)
+    {
+        int sea = Mathf.Clamp(Mathf.RoundToInt(level), 1, 6);
+        if (!keptOfTheShip.TryGetValue(sea, out var leans)) keptOfTheShip[sea] = leans = File.ReadAllText(ShipFileOf(KeptSkies.folder, sea)).Split(' ').Select(x => float.Parse(x, CultureInfo.InvariantCulture)).ToArray();
+        return leans[(int)(seconds / Look % leans.Length)];
     }
 
     static readonly Dictionary<int, float[]> kept = new();

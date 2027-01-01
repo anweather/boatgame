@@ -11,6 +11,9 @@ public class VillageOverADayTests
 {
     const int Worlds = 300, Day = 3;
 
+    [OneTimeSetUp]
+    public void TheIslandsAreReadFromTheDisk() => IslandsKeptInTheCore.Use();
+
     static IEnumerable<int> Asked => Environment.GetEnvironmentVariable("WORLDS") is { } some ? some.Split('-') is { Length: 2 } ends ? Enumerable.Range(int.Parse(ends[0]), int.Parse(ends[1]) - int.Parse(ends[0]) + 1) : some.Split(',').Select(int.Parse) : Enumerable.Range(1, Worlds);
 
     static readonly Dictionary<string, int> known = new()
@@ -62,7 +65,7 @@ public class VillageOverADayTests
             System.Threading.Interlocked.Add(ref looked, places);
             foreach (var f in faults) all.Add((seed, f));
         });
-        TestContext.Out.WriteLine($"## {looked} places looked at");
+        TestContext.Out.WriteLine($"## {looked} places looked at; {IslandsKept.Read} islands read from the disk, {IslandsKept.Made} made, {IslandsKept.Refused} refused");
         var more = new List<string>();
         foreach (var kind in all.GroupBy(f => f.fault.kind).OrderByDescending(k => k.Count()))
         {

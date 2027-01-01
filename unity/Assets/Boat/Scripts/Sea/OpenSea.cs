@@ -40,7 +40,8 @@ public sealed class OpenSea : IWaterSurface, IBreakingWater, ISteadyWater
 
     void BreakingEach(Vector3[] at, int n, float[] into)
     {
-        for (int i = 0; i < n; i++) into[i] = BreakingAt(at[i]);
+        if (Breaks) Breakers.Many(waves, at, n, into, strength);
+        else System.Array.Clear(into, 0, n);
     }
 
     public OpenSea(SeaWaves waves, float level = 0f)

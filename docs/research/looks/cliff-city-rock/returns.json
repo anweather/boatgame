@@ -1,0 +1,27 @@
+{
+ "brief": 662,
+ "branch": "look/cliff-city-rock",
+ "ready": true,
+ "page": null,
+ "look": [
+  "full-gallery-now.jpg",
+  "1-noon.jpg",
+  "full-face-now.jpg"
+ ],
+ "wrong": [
+  "the island takes about 8 seconds longer to stand the first time, and near the wall the cliffs are up to 723 draws; no frame rate, never seen in Unity",
+  "the ground's shader has 240 forms where it had 120, so a build takes longer",
+  "fallen stones look like one crumpled skin with sharp points",
+  "small saw teeth on ledges, straight ridges close up, buttresses in folds",
+  "hardly any plants on the ledges, streaks of water too faint",
+  "whether a player can be held in it was not asked",
+  "a test of 636's is red with its switch off: a plant 15 m under the rock's top on a jungle island"
+ ],
+ "next": [
+  "see it in Unity from Fowler Gallery in world 1: the frame rate and the wait",
+  "make the far side's rock after the city's",
+  "streaks, bushes and a few broad plain beds",
+  "try 636's sandstone with its masses less upright: it may look better from the sea too"
+ ],
+ "ask": "Is this the cliff city's rock, though it has the islands' stripes rather than the broad plain faces of the photographs?"
+}

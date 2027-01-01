@@ -16,19 +16,19 @@ public struct RiverEar
 
 public sealed class RiverHeard
 {
-    public const int Riffle = 0, Fall = 1, Slack = 2, Spring = 3, Kinds = 4;
-    public const float Every = 3f, Hidden = 1.2f, Dull = 0.5f, Grown = 1f;
+    public const int Riffle = 0, Fall = 1, Slack = 2, Spring = 3, Roar = 4, Kinds = 5;
+    public const float Every = 3f, Hidden = 1.2f, Dull = 0.5f, Grown = 1f, Blows = 0.11f, BlowsFrom = 50f, BlowsWhole = 500f, BlownLeast = 0.35f, BlownMost = 2.2f;
 
     static readonly Dictionary<long, (RiverHeard river, Vector3 centre)> told = new();
-    static readonly float[] near = { 3.2f, 8f, 2.2f, 2.6f }, far = { 75f, 300f, 18f, 24f }, level = { 0.5f, 0.85f, 0.24f, 0.7f };
+    static readonly float[] near = { 3.2f, 8f, 2.2f, 2.6f, 30f }, far = { 75f, 300f, 18f, 24f, 2200f }, level = { 0.5f, 0.85f, 0.24f, 0.7f, 1.05f };
 
-    public readonly List<RiverSounding>[] points = { new(), new(), new(), new() };
+    public readonly List<RiverSounding>[] points = { new(), new(), new(), new(), new() };
     public RiverLife life;
     readonly System.Func<Vector2, float> ground;
 
     public RiverHeard(System.Func<Vector2, float> ground) => this.ground = ground;
 
-    public RiverHeard(RiverLand land, RiverLife life) : this(p => Screened(land.At(p)))
+    public RiverHeard(RiverLand land, RiverLife life) : this(p => Screened(land, p))
     {
         this.life = life;
         foreach (var course in land.courses)
@@ -39,7 +39,7 @@ public sealed class RiverHeard
                 Add(Riffle, s, quick * broad);
                 if (slack > 0.4f) Add(Slack, s, 0.8f * slack * broad);
             }
-        foreach (var fall in land.EveryFall) points[Fall].Add(new RiverSounding { at = new Vector3(fall.at.x + fall.way.x, fall.foot + 0.4f, fall.at.y + fall.way.y), strength = Mathf.Clamp(fall.High * fall.half / 9f, 0.12f, 1.4f) });
+        foreach (var fall in land.EveryFall) points[fall.bent ? Roar : Fall].Add(new RiverSounding { at = new Vector3(fall.at.x + fall.way.x, fall.foot + 0.4f, fall.at.y + fall.way.y), strength = Mathf.Clamp(fall.High * fall.half / 9f, 0.12f, 1.4f) });
         foreach (var still in land.stills)
         {
             if (still.kind == RiverStill.Kind.Spring) points[Spring].Add(new RiverSounding { at = new Vector3(still.at.x, still.level, still.at.y), strength = 1.5f });
@@ -48,14 +48,25 @@ public sealed class RiverHeard
         }
     }
 
-    static float Screened(in RiverHere here) => here.ground + (here.bare > 0.3f || here.Deep > 0f ? 0f : Grown);
+    static float Screened(RiverLand land, Vector2 p)
+    {
+        var here = land.At(p);
+        return (land.great != null ? land.great.Cut(p, here.ground) : here.ground) + (here.bare > 0.3f || here.Deep > 0f ? 0f : Grown);
+    }
+
+    public static float Blown(Vector3 from, Vector3 ear, Vector2 wind)
+    {
+        var way = new Vector2(ear.x - from.x, ear.z - from.z);
+        float off = way.magnitude;
+        return off < 1f ? 1f : Mathf.Lerp(1f, Mathf.Clamp(1f + Blows * Vector2.Dot(way, wind) / off, BlownLeast, BlownMost), RiverNoise.Ease(BlowsFrom, BlowsWhole, off));
+    }
 
     void Add(int kind, in RiverStep s, float strength)
     {
         if (strength > 0.06f) points[kind].Add(new RiverSounding { at = new Vector3(s.at.x, s.level + 0.1f, s.at.y), strength = strength });
     }
 
-    public RiverEar From(Vector3 ear, int kind)
+    public RiverEar From(Vector3 ear, int kind, Vector2 wind = default)
     {
         float all = 0f, most = 0f, reach = far[kind], close = near[kind];
         Vector3 middle = Vector3.zero, best = Vector3.zero;
@@ -71,7 +82,7 @@ public sealed class RiverHeard
         }
         if (all <= 0f) return default;
         float open = Seen(ear, best);
-        return new RiverEar { at = middle * (1f / all), open = open, loud = level[kind] * Mathf.Min(Mathf.Sqrt(all), 1.25f) * Mathf.Lerp(Dull, 1f, open) };
+        return new RiverEar { at = middle * (1f / all), open = open, loud = level[kind] * Mathf.Min(Mathf.Sqrt(all), 1.25f) * Mathf.Lerp(Dull, 1f, open) * (kind == Roar ? Blown(best, ear, wind) : 1f) };
     }
 
     public float Seen(Vector3 ear, Vector3 at)
@@ -115,13 +126,13 @@ public sealed class RiverHeard
         get { lock (told) return told.Count > 0; }
     }
 
-    public static RiverEar Hear(Vector3 ear, int kind)
+    public static RiverEar Hear(Vector3 ear, int kind, Vector2 wind = default)
     {
         var best = new RiverEar();
         lock (told)
             foreach (var (river, centre) in told.Values)
             {
-                var here = river.From(ear - centre, kind);
+                var here = river.From(ear - centre, kind, wind);
                 if (here.loud <= best.loud) continue;
                 best = here;
                 best.at += centre;

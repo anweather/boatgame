@@ -16,7 +16,7 @@ static const float LayerGeoShare = 0.17, LayerCleftShare = 0.38, LayerTwiceWide 
 struct RockPage
 {
     float4 laid, bedded, parted, lined, watered;
-    #ifdef _ROCK_FLOWS
+    #if defined(_ROCK_FLOWS) || defined(_ROCK_MASSES)
     float4 low, high, way, worn;
     #endif
 };
@@ -70,8 +70,17 @@ float LayerNoise(float2 at, int salt)
     return lerp(row.x, row.y, f.y) * 2.0 - 1.0;
 }
 
+static const float LayerRoofLeast = 0.4, LayerRoofMore = 0.2;
+
 float LayerEdge(RockPage page, int k)
 {
+    #ifdef _ROCK_MASSES
+    [branch] if (page.lined.y > 1.5)
+    {
+        uint own = LayerHash(k & ~1, (int)page.bedded.y, LayerEdgeSalt);
+        return ((k & ~1) + page.laid.y * (LayerLow(own) - 0.5) + ((k & 1) == 0 ? 0.0 : LayerRoofLeast + LayerRoofMore * LayerHigh(own))) * page.laid.x;
+    }
+    #endif
     return (k + page.laid.y * (LayerLow(LayerHash(k, (int)page.bedded.y, LayerEdgeSalt)) - 0.5)) * page.laid.x;
 }
 
@@ -433,7 +442,9 @@ BrokenRock LayeredRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, f
     c *= (1.0 + 0.36 * grain + 0.5 * fine) * (1.0 - 0.4 * smoothstep(0.1, 0.55, -fine));
 
     float dry = saturate(1.1 * lies * (0.6 + 0.45 * n.y)), damp = saturate(1.0 - lies + 0.3 * seeps);
-    float lichen = smoothstep(0.1, 0.6, 0.75 * RockNoise(p / 3.7 + 11.0) + 0.6 * grain) * dry * (1.0 - fresh) * smoothstep(7.0, 16.0, above) * page.watered.x;
+    float lichen = 0.0;
+    [branch] if (above > 7.0 && footprint < 1.5)
+        lichen = smoothstep(0.1, 0.6, 0.75 * RockNoise(p / 3.7 + 11.0) + 0.6 * grain) * dry * (1.0 - fresh) * smoothstep(7.0, 16.0, above) * page.watered.x;
     c = lerp(c, dot(stone.old, 0.333) * (massive ? half3(1.9, 1.75, 1.0) : half3(2.1, 2.0, 1.45)), (massive ? 0.6 : 0.3) * lichen * RockSeen(1.5, footprint));
     float banked = columned ? max(topped, smoothstep(here.soft + 4.0, here.soft, here.up)) : 0.35;
     float rim = look.y * (1.0 - fresh) * smoothstep(-0.5, 0.2, wander + 0.4 * runs);
@@ -446,7 +457,9 @@ BrokenRock LayeredRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, f
     grass *= LayerFlowGrass(page, here, p, n, wander);
     #endif
     half3 turf = lerp(stone.turfPale, stone.turfDeep, saturate(0.25 + 0.6 * seeps + 0.4 * patch)) * (1.0 + 0.5 * grain);
-    float limed = saturate(RockNoise(p / float3(31.0, 19.0, 31.0) + 60.0) * 2.6 + page.watered.w - 1.0) * smoothstep(9.0, 16.0, above) * smoothstep(190.0, 120.0, above) * (1.0 - fresh);
+    float limed = 0.0;
+    [branch] if (above > 9.0) limed = saturate(RockNoise(p / float3(31.0, 19.0, 31.0) + 60.0) * 2.6 + page.watered.w - 1.0)
+        * smoothstep(9.0, 16.0, above) * smoothstep(190.0, 120.0, above) * (1.0 - fresh);
     float dripped = smoothstep(-0.1, 0.45, -runs + 0.2 * patch) * upright * exp(-max((bedded ? bed.y : beneath) - 0.3, 0.0) / (0.28 * page.laid.x));
     limed *= max(dripped, 0.8 * smoothstep(0.55, 0.8, n.y) * saturate(0.5 + patch));
     c = lerp(c, half3(0.62, 0.6, 0.53), 0.75 * limed);
@@ -478,9 +491,7 @@ BrokenRock LayeredRockOf(BrokenStone stone, RockPage page, float3 p, float3 n, f
     c *= 1.0 - 0.6 * thread.y;
     c *= lerp(0.6, 1.05, lies);
 
-    float band = 1.9 + 0.7 * patch + 0.5 * RockNoise(p / 1.1);
-    band = lerp(band, 0.08 + 0.12 * patch + 0.2 * RockNoise(p / 0.4), stone.lee);
-    r.wet = 1.0 - smoothstep(band - lerp(0.5, 0.12, stone.lee), band + lerp(0.35, 0.22, stone.lee), above);
+    r.wet = RockWetAt(p, patch, stone.lee, 0.0);
     c = lerp(c, stone.dark * 0.28 * (1.0 + 0.6 * grain), 0.9 * r.wet);
     c = lerp(c, half3(0.02, 0.026, 0.008), 0.8 * (1.0 - smoothstep(0.1, 0.8, above + 0.4 * patch + 0.6 * stone.lee)));
     c *= 1.0 - 0.3 * smoothstep(7.0, 3.0, above + 1.6 * patch) * (1.0 - r.wet);
