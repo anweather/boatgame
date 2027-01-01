@@ -1,0 +1,170 @@
+                                              clock s   work s       MB   each round's clock
+the plan of island and city                     13.64     16.1     1213   13.64
+  shape and sites                                8.48                     8.48
+  who lives there                                0.28                     0.28
+  growth                                         4.83                     4.83
+  trails                                         0.03                     0.03
+  GroundStep                                    13.90     38.5     1632   13.90
+  BrokenCliffsStep                               3.42     13.0      343   3.42
+  LandShownStep                                  0.10      0.1        8   0.10
+  RocksStep                                      0.79      1.8      118   0.79
+  IslandPlantsStep                               1.52      4.5      455   1.52
+  PlantsStep                                     0.84      1.7       53   0.84
+  PathStepsStep                                  0.28      0.9      181   0.28
+  GroundLookStep                                 0.05      0.1       23   0.05
+  TroddenBitsStep                                0.23      0.2       42   0.23
+all steps of raising                            21.18     60.8     2858   21.18
+the city's sums                                  2.89      7.4      842   2.89
+  plots                                          0.21                     0.21
+  paved streets                                  0.32                     0.32
+  the squares' walls and cuts                    0.04                     0.04
+  fronts                                         0.39                     0.39
+  the terrace stairs                             0.13                     0.13
+  buildings' tiles                               1.37                     1.37
+  furniture                                      0.38                     0.38
+the city's houses shaped                        12.03     45.5     1055   12.03
+after it stands: the second look                72.05    223.6    22336   72.05
+after it stands: the rock by 2 m                 5.03     19.5      781   5.03
+127 s, at most 8276 MB
+                                              clock s   work s       MB   each round's clock
+the plan of island and city                     11.87     14.1     1213   11.87
+  shape and sites                                7.85                     7.85
+  who lives there                                0.22                     0.22
+  growth                                         3.76                     3.76
+  GroundStep                                    13.31     35.7     1633   13.31
+  BrokenCliffsStep                               3.76     14.3      339   3.76
+  LandShownStep                                  0.10      0.1        8   0.10
+  RocksStep                                      0.72      1.7      118   0.72
+  IslandPlantsStep                               1.52      4.5      455   1.52
+  PlantsStep                                     0.89      1.7       53   0.89
+  PathStepsStep                                  0.30      1.0      181   0.30
+  GroundLookStep                                 0.05      0.0       23   0.05
+  TroddenBitsStep                                0.19      0.2       42   0.19
+all steps of raising                            20.88     59.2     2855   20.88
+the city's sums                                  3.31      8.5      842   3.31
+  plots                                          0.18                     0.18
+  paved streets                                  0.38                     0.38
+  the squares' walls and cuts                    0.06                     0.06
+  fronts                                         0.45                     0.45
+  the terrace stairs                             0.14                     0.14
+  buildings' tiles                               1.56                     1.56
+  furniture                                      0.48                     0.48
+the city's houses shaped                        12.22     46.5     1055   12.22
+after it stands: the second look                67.42    214.0    22462   67.42
+after it stands: the rock by 2 m                 4.33     16.6      781   4.33
+120 s, at most 7843 MB
+                                              clock s   work s       MB   each round's clock
+the plan of island and city                     12.70     14.9     1213   12.70
+  shape and sites                                8.18                     8.18
+  who lives there                                0.28                     0.28
+  growth                                         4.20                     4.20
+  trails                                         0.03                     0.03
+  GroundStep                                    13.59     37.4     1632   13.59
+  BrokenCliffsStep                               3.34     12.7      338   3.34
+  LandShownStep                                  0.10      0.1        8   0.10
+  RocksStep                                      0.73      1.7      118   0.73
+  IslandPlantsStep                               1.43      4.0      455   1.43
+  PlantsStep                                     0.82      1.6       53   0.82
+  PathStepsStep                                  0.29      0.9      181   0.29
+  GroundLookStep                                 0.05      0.1       23   0.05
+  TroddenBitsStep                                0.18      0.2       42   0.18
+all steps of raising                            20.57     58.7     2853   20.57
+the city's sums                                  3.15      8.3      842   3.15
+  plots                                          0.24                     0.24
+  paved streets                                  0.36                     0.36
+  the squares' walls and cuts                    0.04                     0.04
+  fronts                                         0.38                     0.38
+  the terrace stairs                             0.13                     0.13
+  buildings' tiles                               1.58                     1.58
+  furniture                                      0.38                     0.38
+the city's houses shaped                        11.67     44.5     1052   11.67
+after it stands: the second look                64.59    206.6    22424   64.59
+after it stands: the rock by 2 m                 5.12     19.8      782   5.12
+118 s, at most 6295 MB
+                                              clock s   work s       MB   each round's clock
+the plan of island and city                     12.95     14.1      927   12.95
+  shape and sites                                9.45                     9.45
+  who lives there                                0.07                     0.07
+  growth                                         3.35                     3.35
+  trails                                         0.06                     0.06
+  GroundStep                                     9.26     20.4     1289   9.26
+  BrokenCliffsStep                               0.55      1.8      115   0.55
+  LandShownStep                                  0.13      0.1       10   0.13
+  RocksStep                                      1.28      2.9      187   1.28
+  IslandPlantsStep                               1.94      3.8      573   1.94
+  PlantsStep                                     0.81      1.5       47   0.81
+  PathStepsStep                                  0.14      0.1       22   0.14
+  GroundLookStep                                 0.04      0.0       17   0.04
+all steps of raising                            14.20     30.9     2263   14.20
+the city's sums                                  4.41     10.6     1070   4.41
+  streets                                        0.03                     0.03
+  plots                                          0.26                     0.26
+  door paths                                     0.03                     0.03
+  paved streets                                  0.96                     0.96
+  the squares' walls and cuts                    0.13                     0.13
+  the hinterland's farmsteads and hamlets        0.78                     0.78
+  the terrace stairs                             0.03                     0.03
+  buildings' tiles                               1.68                     1.68
+  furniture                                      0.46                     0.46
+the city's houses shaped                         8.57     29.8     3442   8.57
+after it stands: the second look                 3.80     10.1     1347   3.80
+after it stands: the rock by 2 m                 0.30      1.2       56   0.30
+44 s, at most 2381 MB
+                                              clock s   work s       MB   each round's clock
+the plan of island and city                     13.74     14.8      927   13.74
+  shape and sites                                9.83                     9.83
+  who lives there                                0.07                     0.07
+  growth                                         3.79                     3.79
+  trails                                         0.04                     0.04
+  GroundStep                                     8.36     18.9     1289   8.36
+  BrokenCliffsStep                               0.52      1.7      112   0.52
+  LandShownStep                                  0.13      0.1       10   0.13
+  RocksStep                                      1.27      2.8      187   1.27
+  IslandPlantsStep                               1.73      3.5      573   1.73
+  PlantsStep                                     0.94      1.6       47   0.94
+  PathStepsStep                                  0.15      0.2       22   0.15
+  GroundLookStep                                 0.04      0.0       17   0.04
+all steps of raising                            13.18     28.8     2260   13.18
+the city's sums                                  4.31     10.7     1070   4.31
+  streets                                        0.03                     0.03
+  plots                                          0.26                     0.26
+  door paths                                     0.03                     0.03
+  paved streets                                  1.07                     1.07
+  the squares' walls and cuts                    0.09                     0.09
+  the hinterland's farmsteads and hamlets        0.72                     0.72
+  the terrace stairs                             0.03                     0.03
+  buildings' tiles                               1.54                     1.54
+  furniture                                      0.48                     0.48
+the city's houses shaped                         8.12     28.2     3437   8.12
+after it stands: the second look                 3.38      9.0     1377   3.38
+after it stands: the rock by 2 m                 0.30      1.2       56   0.30
+43 s, at most 2423 MB
+                                              clock s   work s       MB   each round's clock
+the plan of island and city                     12.83     13.9      927   12.83
+  shape and sites                                9.40                     9.40
+  who lives there                                0.07                     0.07
+  growth                                         3.31                     3.31
+  trails                                         0.04                     0.04
+  GroundStep                                     8.53     19.2     1284   8.53
+  BrokenCliffsStep                               0.52      1.7      122   0.52
+  LandShownStep                                  0.13      0.1       10   0.13
+  RocksStep                                      1.16      2.6      187   1.16
+  IslandPlantsStep                               1.76      3.8      573   1.76
+  PlantsStep                                     0.86      1.5       47   0.86
+  PathStepsStep                                  0.14      0.1       22   0.14
+  GroundLookStep                                 0.04      0.0       17   0.04
+all steps of raising                            13.18     29.1     2266   13.18
+the city's sums                                  4.23     10.4     1070   4.23
+  streets                                        0.03                     0.03
+  plots                                          0.24                     0.24
+  door paths                                     0.03                     0.03
+  paved streets                                  1.05                     1.05
+  the squares' walls and cuts                    0.09                     0.09
+  the hinterland's farmsteads and hamlets        0.79                     0.79
+  the terrace stairs                             0.04                     0.04
+  buildings' tiles                               1.46                     1.46
+  furniture                                      0.45                     0.45
+the city's houses shaped                         7.58     26.5     3439   7.58
+after it stands: the second look                 3.49      9.4     1389   3.49
+after it stands: the rock by 2 m                 0.30      1.2       56   0.30
+42 s, at most 2402 MB

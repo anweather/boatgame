@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>citysooner</AssemblyName>
+    <NoWarn>$(NoWarn);CS0436</NoWarn>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Tests.Integration.Holds/HeldPlaces.cs;../../Tests.Integration.Holds/HeldWide.cs;../../Tests.Integration.Holds/HeldIsland.cs;../../Tests.Integration.Holds/HeldTowns.cs;../../Tests.Integration.Holds/HeldSea.cs;../../Tests.Integration.Holds/HeldRaft.cs;../../Tests.Integration.Holds/HeldAsked.cs;../../Tests.Integration.Holds/LaidWays.cs;../../Tests.Integration.Holds/HangingBanks.cs;../../Tests.Integration.Holds/PlayedStart.cs" Link="Holds/%(Filename)%(Extension)" />
+    <ProjectReference Include="../../World/World.csproj" />
+  </ItemGroup>
+</Project>
