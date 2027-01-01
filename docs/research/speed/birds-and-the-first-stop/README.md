@@ -82,7 +82,12 @@ I went through some 170 places in the code that do a thing every so often, and a
 
 ## Proved
 
-TESTS
+- **Passed, whole but for the long tests:** the birds, fish and whales (197), the castle's people (11), the sky (832), the islands' plan (1,122), the islands raised, the crossing (367), goals, faces, the starts (21), everything together (28). The sound, the far view, what an island holds and the voyage passed with the birds' commit and were not run again after the sky's.
+- **The island maker's** 29 test classes that name what was changed (283 tests). **Its whole project was not run to its end:** it takes over 25 minutes here.
+- **Two sets of long tests fail, and fail the same on the branch this one came from:**
+  - `RaisedTheSameTests`, home and the great cities: the kept prints are old. I ran worlds 1 and 12 on both branches, and both give the same new numbers to the last digit. **Somebody should look at why they moved, and keep them anew.**
+  - `HomePlantedTests.OnOtherSeedsToo`, five worlds: only when run among others. Alone it passes on both. Four tests of plants and reefs on the kept ground did the same here among others; alone they pass on both.
+- All 88 assemblies compile as Unity does it. The lint has no errors. No shader was touched.
 
 ## What is not right
 
