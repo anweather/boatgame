@@ -30,7 +30,7 @@ import { Rest$ } from './rules.js';
 import { Soul } from './soul.js';
 import { around, flatFar } from './walker.js';
 
-const Ways = { home: [[1322.4, 872.6], [1336.4, 874.8]], caps: [[299.8, 134.4], [300, 104]], mountain: [[450, 303.4], [450, 266]], salt: [[239.4, 69], [235, 63.6]], cay: [] }, Near = 3.1, Seen = 16, Walks = 45, Reaches = 2.3, Leaves = 5.5, Hears = 13, Within = 2500, WithinTyped = 6000, Rests = 26, Every = 20, SitsFor = 9, SeaRests = 30, Holds = 3.2, Looks = 1.2, Signs = 40, Places_ = [...new World(Said).places.keys()], Day = 86400e3, HeadHigh = 0.42, Shelf = 'minds', Asks = /^asked/, Spots = { zer: { at: [1340.1, 1, 872.9], turn: 1.83, kind: 'floor', does: ['hands in the lap, on the ground'] }, niloth: { at: [1331.4, 1, 875.2], turn: 1.4 }, loth: { at: Stood.loth.at, turn: Stood.loth.turn, does: ['scraping a hull', 'hands on the hips, standing', 'scraping a hull'] } }, Made = { widow: { at: [297.7, 138.7], turn: 2.9, does: ['standing easy'], n: 901, size: 0.95, old: 1 }, pilot: { ...Stood.pilot, does: ['shading the eyes, standing', 'standing easy', 'hands on the hips, standing'], n: 902, size: 1.02 }, blower: { ...Stood.blower, does: ['hands on the hips, standing', 'standing easy', 'listening, standing'], n: 903, size: 0.98 } }, Widow = { dark: [297.1, 139.9] }, TheOne = [[295.1, 135.9], [300.3, 137.9]], ComesAfter = 10, Berth = 13, MendsFrom = 9, Rejoins = 2 * 3600e3, Echoes = 7, LandsWithin = 32, SitsWithin = 2, WordsUnder = 0.36, TalksWithin = 4, ComesWithin = 7, WordsHigh = 215, WordsLow = 175, Beside_ = 1.5, Ponders = [2, 5.5], Slack = 1800, ThinksFor = 12, Ahead = 60;
+const Ways = { home: [[1322.4, 872.6], [1336.4, 874.8]], caps: [[299.8, 134.4], [300, 104]], mountain: [[450, 303.4], [450, 266]], salt: [[239.4, 69], [235, 63.6]], cay: [] }, Near = 3.1, Seen = 16, Walks = 45, Reaches = 2.3, Leaves = 5.5, Hears = 13, Within = 2500, WithinTyped = 6000, Rests = 26, Every = 20, SitsFor = 9, SeaRests = 30, Holds = 3.2, Looks = 1.2, Signs = 40, Places_ = [...new World(Said).places.keys()], Day = 86400e3, HeadHigh = 0.42, Shelf = 'minds', Asks = /^asked/, Spots = { zer: { at: [1340.1, 1, 872.9], turn: 1.83, kind: 'floor', does: ['hands in the lap, on the ground'] }, niloth: { at: [1331.4, 1, 875.2], turn: 1.4 }, loth: { at: Stood.loth.at, turn: Stood.loth.turn, does: ['scraping a hull', 'hands on the hips, standing', 'scraping a hull'] } }, Made = { widow: { at: [297.7, 138.7], turn: 2.9, does: ['standing easy'], n: 901, size: 0.95, old: 1 }, pilot: { ...Stood.pilot, does: ['shading the eyes, standing', 'standing easy', 'hands on the hips, standing'], n: 902, size: 1.02 }, blower: { ...Stood.blower, does: ['hands on the hips, standing', 'standing easy', 'listening, standing'], n: 903, size: 0.98 } }, Widow = { dark: [297.1, 139.9] }, TheOne = [[295.1, 135.9], [300.3, 137.9]], ComesAfter = 10, Berth = 13, MendsFrom = 9, Rejoins = 2 * 3600e3, Echoes = 7, LandsWithin = 32, SitsWithin = 2, WordsUnder = 0.36, TalksWithin = 4, ComesWithin = 7, WordsHigh = 215, WordsLow = 175, Beside_ = 1.5, Ponders = [2, 5.5], Slack = 1800, GreetsFrom = 12, Nears = 1, TurnsOff = 1.4, ThinksFor = 12, Ahead = 60;
 const world = new World(Said), scripted = new Scripted(world), shelf = () => (globalThis.partyLine?.party ? `${Shelf} ${globalThis.partyLine.party}` : Shelf), stored = (v) => {
   try {
     if (v) localStorage.setItem(shelf(), JSON.stringify(v));
@@ -42,9 +42,9 @@ const world = new World(Said), scripted = new Scripted(world), shelf = () => (gl
   try {
     if (v) localStorage.setItem(`${shelf()} today`, JSON.stringify(v));
     const was = JSON.parse(localStorage.getItem(`${shelf()} today`) ?? 'null');
-    return { at: Number.isFinite(was?.at) ? was.at : 0, rows: (Array.isArray(was?.rows) ? was.rows : []).filter((r) => Array.isArray(r) && Number.isFinite(r[3]) && isSeen([r[0], r[1], r[2], 0], world)) };
+    return { at: Number.isFinite(was?.at) ? was.at : 0, used: Object.fromEntries(Object.entries(was?.used ?? {}).filter(([, by]) => Array.isArray(by))), rows: (Array.isArray(was?.rows) ? was.rows : []).filter((r) => Array.isArray(r) && Number.isFinite(r[3]) && isSeen([r[0], r[1], r[2], 0], world)) };
   } catch {
-    return v ?? { at: 0, rows: [] };
+    return v ?? { at: 0, rows: [], used: {} };
   }
 };
 
@@ -56,9 +56,9 @@ export function together(kept, own) {
 export class Minds {
   constructor(voyage) {
     const kept = stored() ?? {}, me = voyage.page.state.who, sound_ = (rows) => (Array.isArray(rows) ? rows : []).filter((r) => Array.isArray(r) && r.length === 5 && world.people.has(r[1])).map((r) => [me, ...r.slice(1)]), theirs = globalThis.partyLine?.world, known = sound_(theirs?.rows), rows = together(known, sound_(kept.rows)), worn = { ...kept.worn, ...theirs?.worn };
-    Object.assign(this, { keeping: null, voyage, world, lately: new Map(), own: new Memory(rows, worn), all: new Memory(rows, worn), souls: new Map(), hand: null, meets: null, asking: null, next: null, owes: new Map(), counts: new Map(), turned: new Map(), ownTill: 0, farOff: new Set(), lines: [], saidAt: -99, readTill: -99, idleAt: 0, clock: 0, sat: 0, satFor: new Set(), seen: {}, tellsAt: 0, queue: theirs?.crew ? rows.filter((r) => !known.some((k) => keyed(k) === keyed(r))).map((r) => r.slice(0, 4)) : [], sent: rows.map(keyed), log: [], asked: new Map(), made: new Map() });
-    const { at, rows: seen } = daysOf(), away = at ? Math.floor((Date.now() - at) / Day) : 0;
-    this.today = new Today(seen);
+    Object.assign(this, { keeping: null, voyage, world, lately: new Map(), own: new Memory(rows, worn), all: new Memory(rows, worn), souls: new Map(), hand: null, meets: null, asking: null, next: null, owes: new Map(), counts: new Map(), turned: new Map(), ownTill: 0, farOff: new Set(), lines: [], saidAt: -99, readTill: -99, idleAt: 0, clock: 0, sat: 0, satFor: new Set(), seen: {}, tellsAt: 0, queue: theirs?.crew ? rows.filter((r) => !known.some((k) => keyed(k) === keyed(r))).map((r) => r.slice(0, 4)) : [], sent: rows.map(keyed), log: [], asked: new Map(), made: new Map(), greeted: new Set(), nearing: null });
+    const { at, rows: seen, used } = daysOf(), away = at ? Math.floor((Date.now() - at) / Day) : 0;
+    this.today = new Today(seen, used);
     if (away) this.saw('back after', '', Math.min(away, 99));
     else if (!at && !rows.length && voyage.morning && !voyage.keptFolk) this.saw('washed up');
     this.hold = new Hold(this);
@@ -169,7 +169,11 @@ export class Minds {
 
   saw(what, thing = '', n = 0) {
     this.today.sees(what, thing, n);
-    daysOf({ at: Date.now(), rows: this.today.rows });
+    this.keepsToday();
+  }
+
+  keepsToday() {
+    daysOf({ at: Date.now(), rows: this.today.rows, used: this.today.used });
   }
 
   knows(who) {
@@ -366,6 +370,7 @@ export class Minds {
       if (hand.mine && hand.here && line) this.walks(hand, 'line', true, hand.spot);
     }
     this.seesTheDay();
+    this.greetsAhead(dt);
     if (this.asking?.minds) this.ponders(this.asking, this.who(this.asking.id));
     this.mends();
     this.arrives();
@@ -926,7 +931,9 @@ export class Minds {
     const one = this.who(id);
     if (one?.mine !== false && one?.job && (!(one instanceof Hand) || one.job.does === 'walk')) one.job = null;
     if (fresh) this.adds(id, 'met', '');
-    this.asks(id, { why: 'spoken', fresh }, true);
+    const first = !this.greeted.has(id);
+    this.greeted.add(id);
+    this.asks(id, { why: 'spoken', fresh, first }, true);
   }
 
   given(id, thing) {
@@ -1121,7 +1128,7 @@ export class Minds {
     if (!peeks) this.counts.set(id, count + 1);
     return {
       who: id, me: v.page.state.who, place, afloat, seen: afloat ? [...new Set([...(place === 'home' ? [] : ['home']), ...places])] : places, near, held: this.held, holds: mine && v.drift.of(one.me)?.is === 2 ? nameOf(v.drift.of(one.me).k) : null, sits: mine ? one.sits : ['sit', 'floor'].includes(one.v.kind), comes: mine && one.comes, taken: mine && (one.taken || (!one.comes && this.keeping.talkersTo(id).length > 0)), steers: mine && one.steers, busy: one.busy(), together: !!seated, sail: v.bare ? 'none' : v.sailDown ? 'down' : 'up',
-      hour: this.hour, today: this.today.tells(), rows: this.all.of(id), worn: this.all.worn[id] ?? 0, day: this.day, count, talk: this.meets?.id === id ? this.meets.talk.slice(-8) : [], topics: this.meets?.topics ?? [], hinted: !!this.hinted?.has(`${id} ${world.wants(id, this.all.granted(id), this.day, place, afloat)?.id}`), quiet: this.clock - this.saidAt > 40, knows: this.all.words(), done: [...world.people.keys()].flatMap((k) => this.all.granted(k).map((g) => `${k} ${g}`)), friends: this.friendsNear(20).length, met: [...world.people.keys()].filter((k) => this.knows(k)), yours: !!v.works, said: this.lately.get(id) ?? [], behind: afloat && v.dockFar < 60 && this.friendsNear(90).some((f) => !f.said.on), laid: v.mast?.laid.length ?? 0, lit: (place === 'caps' && v.ways?.thing?.hung?.length) || (this.all.words().includes('second') ? 1 : 0), to: afloat ? this.heads() : null, ...p,
+      hour: this.hour, today: this.today.tells(Date.now(), id), rows: this.all.of(id), worn: this.all.worn[id] ?? 0, day: this.day, count, talk: this.meets?.id === id ? this.meets.talk.slice(-8) : [], topics: this.meets?.topics ?? [], hinted: !!this.hinted?.has(`${id} ${world.wants(id, this.all.granted(id), this.day, place, afloat)?.id}`), quiet: this.clock - this.saidAt > 40, knows: this.all.words(), done: [...world.people.keys()].flatMap((k) => this.all.granted(k).map((g) => `${k} ${g}`)), friends: this.friendsNear(20).length, met: [...world.people.keys()].filter((k) => this.knows(k)), yours: !!v.works, said: this.lately.get(id) ?? [], behind: afloat && v.dockFar < 60 && this.friendsNear(90).some((f) => !f.said.on), laid: v.mast?.laid.length ?? 0, lit: (place === 'caps' && v.ways?.thing?.hung?.length) || (this.all.words().includes('second') ? 1 : 0), to: afloat ? this.heads() : null, ...p,
     };
   }
 
@@ -1152,6 +1159,7 @@ export class Minds {
       } else if (said) this.hadReady = (this.hadReady ?? 0) + 1;
       answer = said && { ...passes(said, { ...m, deals: undefined }, world), by: said.tier };
       if (asking.told && !answer?.say?.startsWith(asking.told)) answer = { ...passes({ say: asking.told, deed: 'look', with: 'you', offers: said?.offers ?? [] }, m, world), by: said?.tier ?? 'broken off' };
+      if (answer && said?.used) answer.used = said.used;
       if (answer?.why) answer = null;
     }
     answer ??= { ...passes(scripted.thinks(m), m, world), by: 'scripted' };
@@ -1164,6 +1172,10 @@ export class Minds {
     if (partOf(m)?.part === 'hears') this.saw('told joke', id);
     this.does(id, own, answer, m);
     this.telling = null;
+    if (answer.used) {
+      for (const key of answer.used) this.today.uses(key, id);
+      this.keepsToday();
+    }
     this.thinksAhead(id, answer);
   }
 
@@ -1179,20 +1191,35 @@ export class Minds {
   thinksAhead(id, { offers = [] }) {
     const { meets: m } = this, o = offers.find((x) => x.do === 'say');
     this.ahead = null;
-    if (!o || m?.id !== id || this.asking || !this.line?.minds || document.hidden) return;
-    const told = this.moment(id, { spoken: true, why: 'said', chose: { with: o.with, say: o.say }, talk: [...m.talk, [0, o.say]].slice(-8) }, true), ahead = { id, say: o.say, at: this.clock, long: m.talk.length, so: '', hears: null, over: false };
-    const sent = sound(told, world, Date.now());
-    if (!sent || atOnce(sent, this.who(id).person, { minds: true })) return;
-    ahead.answer = this.line.thinks(leanly(told, world), Depth[tierOf({ base: 'simple', spoken: true, talk: talkOf(sent) })].within + Slack || WithinTyped, { ahead: true, says: (say) => {
-      ahead.so = say;
-      ahead.hears?.(say);
+    if (o && m?.id === id && !this.asking && this.line?.minds && !document.hidden) this.asksAhead(id, { why: 'said', chose: { with: o.with, say: o.say }, talk: [...m.talk, [0, o.say]].slice(-8) }, o.say);
+  }
+
+  asksAhead(id, p, say) {
+    const told = this.moment(id, { spoken: true, ...p }, true), ahead = { id, say, why: p.why, at: this.clock, long: this.meets?.talk.length ?? 0, so: '', hears: null, over: false }, sent = sound(told, world, Date.now()), own = this.who(id);
+    if (!sent || atOnce(sent, own.person, { minds: true })) return;
+    ahead.answer = this.line.thinks(leanly(told, world), Depth[tierOf({ base: own.person.tier, spoken: true, talk: talkOf(sent) })].within + Slack || WithinTyped, { ahead: true, says: (line) => {
+      ahead.so = line;
+      ahead.hears?.(line);
     } }).then((a) => ((ahead.over = true), a));
     this.ahead = ahead;
+  }
+
+  greetsAhead(dt) {
+    const { voyage: v, nearing: n, ahead: a } = this, goes = this.goesTo?.id, one = this.meets || this.asking || v.on || document.hidden || !this.line?.minds ? null : goes ? this.who(goes) : this.farther()?.one, id = one?.person.id, far = one?.far(this.player) ?? Infinity;
+    if (a?.why === 'spoken' && (!(this.who(a.id)?.far(this.player) < GreetsFrom + 2) || (!this.meets && this.aside(this.who(a.id)) > TurnsOff))) this.ahead = null;
+    if (!id || this.greeted.has(id) || far > GreetsFrom || this.ahead) return void (this.nearing = null);
+    if (n?.id !== id) return void (this.nearing = { id, from: far, for: 0 });
+    n.for += dt;
+    if (far > n.from) Object.assign(n, { from: far, for: 0 });
+    if (n.from - far < Nears || this.clock - (this.triedAt?.get(id) ?? -99) < Ahead) return;
+    (this.triedAt ??= new Map()).set(id, this.clock);
+    this.asksAhead(id, { why: 'spoken', fresh: !this.knows(id), first: true }, null);
   }
 
   takesAhead(id, { why, chose }) {
     const { ahead: a, meets: m } = this;
     if (m?.id === id || a?.id === id) this.ahead = null;
+    if (why === 'spoken' && a?.why === why && a.id === id && this.clock - a.at < Ahead) return a;
     return a && a.id === id && why === 'said' && chose.say === a.say && m?.talk.length === a.long + 1 && this.clock - a.at < Ahead ? a : null;
   }
 

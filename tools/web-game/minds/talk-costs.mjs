@@ -16,7 +16,7 @@ async function counted(folder, isOurs) {
   for (const [name, more] of Turns) {
     const text = more.words ?? more.chose?.say, tells = (p) => sound({ who, place: person.place, seen: ['caps', 'cay', 'mountain'], near: ['mast', 'dock', 'raft', 'sea', 'seat', 'zer', 'niloth'], hour: 'day', rows: [[0, who, 'met', '', Now - 1e6]], today: [['fell in', '', 2, 6], ['lost mast', '', 1, 50]], day: 1, ...p }, world, Now), depth = (m) => tierOf({ base: person.tier, spoken: m.spoken, typed: m.why === 'words', ...(isOurs ? { talk: talkOf(m) } : {}) });
     if (text) talk.push([0, text]);
-    const m = tells({ ...more, talk: talk.slice(-8) }), main = pays(m, depth(m)), isAhead = isOurs && more.chose, next = isOurs ? tells({ ...taps('Is that so?'), talk: [...talk, [0, 'Is that so?']].slice(-8) }) : null, ahead = next ? pays(next, depth(next)).cost : 0, spare = isOurs && Depth[depth(m)].thinks ? pays(m, tierOf({ base: person.tier, spoken: true, typed: true })).cost : 0;
+    const m = tells({ ...more, talk: talk.slice(-8) }), main = pays(m, depth(m)), isAhead = isOurs && more.chose, next = isOurs ? tells({ ...taps('Is that so?'), talk: [...talk, [0, 'Is that so?']].slice(-8) }) : null, ahead = next ? pays(next, depth(next)).cost : 0, spare = isOurs && Depth[depth(m)].thinks ? pays(m, 'middle').cost : 0;
     rows.push({ name, model: main.model, cost: isAhead ? 0 : main.cost, ahead, spare });
     talk.push([1, 'A line of some twenty words, as they are wont to say it here, with an end that turns round.']);
   }
@@ -25,7 +25,7 @@ async function counted(folder, isOurs) {
 
 const cents = (v) => `${(v * 100).toFixed(3)} c`, sum = (rows, k) => rows.reduce((n, r) => n + r[k], 0), shows = (title, rows) => {
   const all = sum(rows, 'cost') + sum(rows, 'ahead') + sum(rows, 'spare');
-  console.log(`\n${title}\n\n| Turn | Model | The answer | The next one, ahead | The small one to be safe |\n|---|---|---|---|---|`);
+  console.log(`\n${title}\n\n| Turn | Model | The answer | The next one, ahead | The middle one to be safe |\n|---|---|---|---|---|`);
   for (const r of rows) console.log(`| ${r.name} | ${r.model} | ${r.cost ? cents(r.cost) : 'had ahead'} | ${cents(r.ahead)} | ${r.spare ? cents(r.spare) : ''} |`);
   console.log(`\nTen turns: ${cents(all)}. In a day's ${Purses.day} dollars ${Math.floor(Purses.day / all)} such talks, in a party's ${Purses.party} ${Math.floor(Purses.party / all)}.`);
   return all;

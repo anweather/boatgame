@@ -13,7 +13,7 @@ node --test tools/web-game/site/*.test.mjs        # no word of another place in 
 node tools/web-game/site/try.mjs <folder>         # played by unseen browsers, a picture of each step from both sides (--part beach|sea|land|phone|hands|been|ends|squall|back|mast)
 node tools/web-game/site/try-caps.mjs <folder>    # from home to the town in the caps and back, and the lamp line, by two, one, and who comes later (--part sails|lands|back|village)
 node tools/web-game/site/try-minds.mjs <folder>   # the people with minds, by rules and by a mind behind a folder (--part loth|pilot|blower|words|both|aside|overheard|typed|talks|mast|crosses|beached|mountain|lamp|word|widow|sea|comes|gift|two|again|mind|jokes, and evening, ten minutes, by its name alone)
-node tools/web-game/site/try-talk.mjs <folder> --part slow|ahead|knock   # how a talk feels with a mind that takes 1, 4 and 9 seconds; an answer thought ahead; a knock-knock tapped and typed (20 to 50 s each)
+node tools/web-game/site/try-talk.mjs <folder> --part slow|ahead|greets|knock   # how a talk feels with a mind that takes 1, 4 and 9 seconds; an answer and a greeting thought ahead; a knock-knock tapped and typed (20 to 50 s each)
 node tools/web-game/site/try-beach.mjs <folder> --part stones|comes|last   # small things near by stay, six on one beach, the world one was in last
 node tools/web-game/site/try-mountain.mjs <folder> # to the Smoking Mountain: the way, the furnace by two and by one, the stone, the red lamp, who comes later, the glass hung at home (--part sails|fire|small|later|home)
 node tools/web-game/site/try-salt.mjs <folder>   # to the White Salt City: the barges, the saw by two and by one, the bough, the fire, Rar (--part sails|saw|small|later|rar)

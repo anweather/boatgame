@@ -1,11 +1,13 @@
 import { isFoul } from './foul.js';
 import { isKnock, isName, nameIn, partOf, underIt } from './knock.js';
 
+import { usedIn } from './today.js';
+
 export { isFoul };
 export const Deeds = ['walk', 'look', 'point', 'take', 'give', 'haul', 'row', 'sit', 'wait', 'come', 'stay', 'say', 'nothing'];
 export const Does = ['say', 'come', 'stay', 'haul', 'give', 'sit', 'row', 'board', 'point', 'tell', 'look', 'leave'];
 const Room = 1.25, upTo = (told, sentences, letters) => ({ told, sentences, letters, words: Math.floor(told * Room) });
-export const Short = upTo(12, 1, 90), Greets = upTo(20, 2, 140), Long = upTo(30, 3, 220), Words = Short.told, Letters = Short.letters, Label = 34, Typed = 200;
+export const Short = upTo(12, 1, 90), Greets = upTo(20, 2, 140), Long = upTo(30, 2, 220), Words = Short.told, Letters = Short.letters, Label = 34, Typed = 200;
 const Never = /\b(assistant|language model|chatbot|as an? ai|claude|anthropic|openai|gpt|prompt|quests?|side quest|level up|xp|hit ?points|game master|npc|happy to help|glad to help|how can i (help|assist)|feel free|certainly|absolutely|great question|sorry to hear|password|https?|www)\b|[<>{}[\]@#*_=\\|]|\d{3,}/i;
 const Written = /^[A-Za-z0-9 .,;:'"!?()\u2018\u2019\u201c\u201d\u2026-]*$/, Named = /[a-z]\.[a-z]{2,}/i;
 const Beside = { board: 'To the raft', come: 'Come with me.', stay: 'Wait here.', leave: 'Not now.', sit: 'Sit down here', row: 'You steer.', haul: { mast: 'Take an end', line: 'Haul the line', fire: 'Take the bellows', saw: 'Take the other end', cord: 'Hold the end', pole: 'Hold the pole' }, give: { coconut: 'Give the coconut', driftwood: 'Give the driftwood' }, look: 'Look there', point: { home: 'Point at the smoke', caps: 'Point at the red caps', mountain: 'Point at the mountain', salt: 'Point after the barges', saw: 'Point at the saw', fire: 'Point at the furnace', cay: 'Point at the cay', mast: 'Point at the mast', line: 'Point at the line', raft: 'Point at the raft', dock: 'Point at the dock', sea: 'Point out to sea', seat: 'Point at the seat' } };
@@ -178,5 +180,6 @@ export function passes(answer, m, world) {
   if (answer.by !== 'rules' && !keepsTurn(at, say)) return { why: 'no knock' };
   if (deed === 'say' && !say) deed = 'nothing';
   const offers = m.spoken ? threeOf(answer.offers, mayDo(after(m, { deed, with: thing }), world), m.hour, underIt(say, at)) : [];
-  return { deed, with: thing, say, offers, ...(at?.part === 'name' && isEnd(answer.then, say) ? { then: cleaned(answer.then, 400) } : {}), ...(say && say !== whole ? { cut: true } : {}), ...(answer.learns && world.words.has(answer.learns) ? { learns: answer.learns } : {}), ...(answer.faces && world.sails(answer.faces) ? { faces: answer.faces } : {}) };
+  const used = say ? usedIn(say, answer.uses, m.today ?? [], m.who, world) : [];
+  return { deed, with: thing, say, offers, ...(used.length ? { used } : {}), ...(at?.part === 'name' && isEnd(answer.then, say) ? { then: cleaned(answer.then, 400) } : {}), ...(say && say !== whole ? { cut: true } : {}), ...(answer.learns && world.words.has(answer.learns) ? { learns: answer.learns } : {}), ...(answer.faces && world.sails(answer.faces) ? { faces: answer.faces } : {}) };
 }

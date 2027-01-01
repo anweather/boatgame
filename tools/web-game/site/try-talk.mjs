@@ -1,4 +1,4 @@
-// How a talk feels, by an unseen phone on the real room server with a door that answers as slowly as it is told: `slow` (a typed sentence, the large mind taking 1, 4 and 9 seconds: what one sees at each tenth of a second till the first word: he turns and thinks with his hands at once, says a word of his own after two seconds, then his line comes sentence by sentence and nothing of it is taken back; after the limit it is the small mind's), `ahead` (the answer to the one thing to say by the thumb is thought out before it is tapped; tapped while it is still being thought it is not asked twice; something else typed throws it away) and `knock` (a knock-knock to its end, tapped, then typed, then one the player tells). Writes the tenths of a second to <folder>/slow.json. Usage: node tools/web-game/site/try-talk.mjs <folder> --part slow|ahead|knock
+// How a talk feels, by an unseen phone on the real room server with a door that answers as slowly as it is told: `slow` (a typed sentence, the large mind taking 1, 4 and 9 seconds: what one sees at each tenth of a second till the first word: he turns and thinks with his hands at once, says a word of his own after two seconds, then his line comes sentence by sentence and nothing of it is taken back; after the limit it is the small mind's), `ahead` (the answer to the one thing to say by the thumb is thought out before it is tapped; tapped while it is still being thought it is not asked twice; something else typed throws it away), `greets` (somebody's first greeting is thought out while one still walks up to them, and thrown away when one turns off) and `knock` (a knock-knock to its end, tapped, then typed, then one the player tells). Writes the tenths of a second to <folder>/slow.json. Usage: node tools/web-game/site/try-talk.mjs <folder> --part slow|ahead|greets|knock
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -139,6 +139,36 @@ async function ahead() {
   holds('the owner sees how often it was of use', purse.says()['thought ahead'].taken >= 1 && purse.says()['thought ahead'].asked >= 3);
 }
 
+async function greets() {
+  const p = await beside(), stands = (x, z, tx, tz) => p.evaluate(([x, z, tx, tz]) => {
+    const { voyage: v, state } = window.walk, { body } = v.here;
+    body.set(x, undefined, z);
+    Object.assign(state, { high: body.at[1], yaw: Math.atan2(tx - x, tz - z), pitch: 0 });
+  }, [x, z, tx, tz]), of = () => p.evaluate(() => (({ id, why, over }) => ({ id, why, over }))(window.walk.voyage.minds.ahead ?? {})), Zer = [1340.1, 872.9], Niloth = [1331.4, 875.2], Greets = 'You walk like somebody who was carried most of the way.', greetings = (who) => asked.filter(({ now, stays }) => /comes up to you/.test(now) && stays[1].startsWith(`Your person\n${who}`)).length;
+  answers = ({ now }) => ({ ms: 1200, a: line(/comes up to you/.test(now) ? Greets : 'Mm.') });
+  await p.evaluate(() => window.walk.voyage.minds.ends());
+  await stands(1330, 873.6, ...Zer);
+  await until(p, () => window.walk.voyage.minds.farther()?.id === 'zer');
+  await passes(p, 0.5);
+  await stands(1332, 873.5, ...Zer);
+  holds('two metres nearer to Zer, and her greeting is asked for', await until(p, () => window.walk.voyage.minds.ahead?.why === 'spoken' && window.walk.voyage.minds.ahead.id === 'zer', null, 20000), JSON.stringify(await of()));
+  await until(p, () => window.walk.voyage.minds.ahead?.over);
+  await stands(1337.8, 873.2, ...Zer);
+  await passes(p, 0.3);
+  const from = await p.evaluate(() => (window.walk.voyage.minds.begins('zer'), performance.now()));
+  await until(p, (t) => window.walk.voyage.minds.log.at(-1)?.[6] === t, Greets);
+  const took = await p.evaluate((t) => performance.now() - t, from);
+  holds('when one stands before her it is ready', took < (isSlow ? 3000 : 400) && greetings('Zer') === 1, `${Math.round(took)} ms, asked ${greetings('Zer')} times`);
+  await p.evaluate(() => window.walk.voyage.minds.ends());
+  await stands(1322.5, 873.4, ...Niloth);
+  await until(p, () => window.walk.voyage.minds.farther()?.id === 'niloth');
+  await passes(p, 0.5);
+  await stands(1324.5, 873.8, ...Niloth);
+  await until(p, () => window.walk.voyage.minds.ahead?.id === 'niloth', null, 20000);
+  await stands(1324.5, 873.8, 1310, 872);
+  holds('whoever turns off from Niloth takes it along no further', await until(p, () => !window.walk.voyage.minds.ahead, null, 20000) && greetings('Niloth') <= 1, JSON.stringify(await of()));
+}
+
 async function knock() {
   const p = await beside(), Made = { tapped: ['Mast', 'Mast you always come home without one?'], typed: ['Oar', 'Oar you coming in, or is the sea still better company?'] }, standsIn = () => p.evaluate(() => {
     const m = window.walk.voyage.minds, f = m.hand.friend.figure, at = window.townTalk.now.words.boxes?.find((o) => o.l.v === m.hand.friend && o.l.over === null), up = window.walk.voyage.shownAt([f.head[0], f.head[1] + 0.15, f.head[2]]);
@@ -178,7 +208,7 @@ async function knock() {
 }
 
 try {
-  await { slow, ahead, knock }[part]();
+  await { slow, ahead, greets, knock }[part]();
 } catch (e) {
   holds('played to its end', false, e.stack.split('\n').slice(0, 3).join(' '));
 }

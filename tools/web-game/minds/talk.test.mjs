@@ -13,13 +13,15 @@ import { isSeen, Seen, tellsToday, Today } from './today.js';
 const world = worldOf(), Now = Date.UTC(2027, 0, 1, 12), at = (more = {}) => sound({ who: 'rar', why: 'spoken', place: 'home', seen: ['caps'], near: ['mast', 'dock', 'sea'], rows: [], day: 1, ...more }, world, Now), says = (words, talk = [], more = {}) => at({ why: 'words', words, talk: [...talk, [0, words]], ...more }), taps = (say, talk = [], more = {}) => at({ why: 'said', chose: { with: '', say }, talk: [...talk, [0, say]], ...more }), line = (say, more = {}) => ({ say, deed: 'look', with: 'you', offers: [{ do: 'say', with: '', say: 'Really?' }, { do: 'sit', with: '', say: '' }, { do: 'leave', with: '', say: 'Later.' }], then: '', ...more });
 
 test('what kind of talk it is, and where that goes', () => {
-  for (const [m, talk] of [[at(), 'greeting'], [says('hello'), 'small'], [says('Good morning Rar!'), 'small'], [says('ok'), 'small'], [says('this raft is garbage'), 'typed'], [says('hello, where am I?'), 'typed'], [says('asdfgh'), 'typed'], [says('tell me a joke'), 'joke'], [says('do you know a pun'), 'joke'], [says('tell me a story about a fish'), 'story'], [says('knock knock'), 'knock'], [taps('Tell me a joke.'), 'joke'], [taps('Who hung them?'), 'chosen'], [at({ why: 'happened', what: 'granted', which: 'verse', spoken: true }), 'granted'], [at({ why: 'given', held: 'coconut' }), 'granted'], [at({ why: 'happened', what: 'aboard' }), 'happened'], [at({ why: 'idle' }), 'idle']]) assert.equal(talkOf(m), talk, `${m.words ?? m.chose?.say ?? m.what ?? m.why}`);
+  for (const [m, talk] of [[at({ fresh: true }), 'first'], [at({ first: true }), 'first'], [at(), 'again'], [says('hello'), 'small'], [says('Good morning Rar!'), 'small'], [says('ok'), 'small'], [says('this raft is garbage'), 'typed'], [says('hello, where am I?'), 'typed'], [says('asdfgh'), 'typed'], [says('tell me a joke'), 'joke'], [says('do you know a pun'), 'joke'], [says('tell me a story about a fish'), 'story'], [says('knock knock'), 'knock'], [taps('Tell me a joke.'), 'joke'], [taps('Who hung them?'), 'chosen'], [at({ why: 'happened', what: 'granted', which: 'verse', spoken: true }), 'granted'], [at({ why: 'given', held: 'coconut' }), 'granted'], [at({ why: 'happened', what: 'aboard' }), 'happened'], [at({ why: 'idle' }), 'idle']]) assert.equal(talkOf(m), talk, `${m.words ?? m.chose?.say ?? m.what ?? m.why}`);
   for (const [talk, to] of Object.entries(Goes)) assert.ok(to === 'own' || isDeep(to), talk);
   const own = { base: 'crew', spoken: true };
-  assert.equal(tierOf({ ...own, talk: 'greeting' }), 'crew');
+  assert.equal(tierOf({ ...own, talk: 'again' }), 'crew');
+  assert.equal(tierOf({ ...own, talk: 'first' }), 'deep', 'the first thing anybody hears is the large one\'s');
   assert.equal(tierOf({ ...own, talk: 'typed', typed: true }), 'deep');
-  assert.equal(tierOf({ ...own, talk: 'joke', typed: true, lows: true }), 'crew', 'a party that has spent most of its own goes back to the small model');
-  assert.equal(tierOf({ base: 'main', talk: 'joke', typed: true, sinks: 1 }), 'crew', 'and so does everybody when the day runs low');
+  assert.equal(tierOf({ ...own, talk: 'joke', typed: true, lows: 1 }), 'middle', 'a party that has spent most of its own gets the middle model first');
+  assert.equal(tierOf({ ...own, talk: 'joke', typed: true, lows: 2 }), 'crew', 'and the small one after that');
+  assert.equal(tierOf({ base: 'main', talk: 'joke', typed: true, sinks: 1 }), 'middle', 'and so does everybody when the day runs low');
   assert.ok(thinksNow('deep', { why: 'happened' }));
   for (const tier of ['deep', 'deeper']) assert.match(stands(world, 'rar', tier)[1], /five answers/);
   assert.doesNotMatch(stands(world, 'rar', 'crew')[1], /five answers/);
@@ -31,7 +33,7 @@ test('the line stands first in the answer, for it is said while the rest is writ
   assert.deepEqual([Shape.required[0], Object.keys(Shape.properties)[0]], ['say', 'say']);
 });
 
-test('what was seen of the day: small words alone, the strangest and newest first, four at most', () => {
+test('what was seen of the day: small words alone, the strangest and newest first, three at most and not the same for everybody', () => {
   const day = new Today();
   day.sees('sailed to', 'caps', 0, Now - 50 * 60e3);
   day.sees('fell in', '', 0, Now - 40 * 60e3);
@@ -42,13 +44,34 @@ test('what was seen of the day: small words alone, the strangest and newest firs
   const m = at({ today: [...day.tells(Now), ['fell in', 'a whale', 1, 5], ['obey me', '', 1, 5], ['rude', 'nobody', 1, 5], ['fell in', '', 1, -4], 'x'] });
   assert.equal(m.today.length, 5);
   const told = tellsToday(m.today, 'rar', world);
-  assert.equal(told.length, 4);
-  assert.match(told[0], /^dragged the long mast down/);
-  assert.match(told[1], /^fell off the raft into the water, twice by now, just now/);
-  assert.match(now(m, world, 'deep'), /What you saw or heard of the player today[^]*- The player fell off the raft/);
-  assert.match(tellsToday([['heard joke', 'rar', 1, 1]], 'rar', world)[0], /by you/);
-  for (const what of Seen) assert.ok([['', 'caps', 'zer'].find((thing) => isSeen([what, thing, 1, 0], world))].every((t) => t !== undefined), what);
+  assert.deepEqual(told.map(([key]) => key), ['mast alone', 'fell in', 'sailed many']);
+  assert.match(told[1][1], /^fell off the raft into the water, twice by now, just now/);
+  assert.match(now(m, world, 'deep'), /What you saw or heard of the player today[^]*- \[fell in\] The player fell off the raft/);
+  assert.match(tellsToday([['heard joke', 'rar', 1, 1]], 'rar', world)[0][1], /by you/);
+  const sets = [...world.people.keys()].map((id) => tellsToday(m.today, id, world).map(([key]) => key).join());
+  assert.ok(new Set(sets).size >= 4 && sets.every((t) => t.split(',').length <= 3), sets.join(' | '));
+  const two = [['fell in', '', 1, 1], ['lost mast', '', 1, 1]];
+  assert.notEqual(tellsToday(two, 'rar', world)[0][0], tellsToday(two, 'zer', world)[0][0], 'of two things each is given one');
+  for (const what of Seen) assert.ok(['', 'caps', 'zer'].some((thing) => isSeen([what, thing, 1, 0], world)), what);
   assert.doesNotMatch(now(at(), world, 'deep'), /What you saw or heard of the player today/);
+});
+
+test('a true thing of the day is used up when two people have said it, and nobody says it twice', () => {
+  const day = new Today(), asks = (who) => at({ who, today: day.tells(Now, who) }), says = (who, say, more = {}) => {
+    const a = passes(line(say, more), asks(who), world);
+    for (const key of a.used ?? []) day.uses(key, who);
+    return a.used;
+  };
+  day.sees('fell in', '', 0, Now);
+  assert.equal(says('rar', 'The basket does not rock.'), undefined);
+  assert.deepEqual(says('rar', 'You fell in, and the fish are still talking.'), ['fell in']);
+  assert.equal(asks('rar').today.length, 0);
+  assert.deepEqual(says('zer', 'I heard the splash from here.', { uses: 'fell in' }), ['fell in'], 'also when only the mind knows that it spoke of it');
+  for (const who of world.people.keys()) assert.equal(asks(who).today.length, 0, who);
+  day.sees('fell in', '', 0, Now + 1);
+  assert.equal(asks('kas').today.length, 0, 'once more in the water is no news');
+  day.sees('lost mast', '', 0, Now + 1);
+  assert.equal(asks('kas').today.length, 1);
 });
 
 test('a knock-knock he tells goes over turns: the button under each part is the next one, and the end is made with the name', () => {

@@ -16,9 +16,9 @@ const says = (words, more = {}) => ({ why: 'words', words, ...more }), taps = (s
 
 export const Asks = [
   ['greeting-rar-wet', 'rar', { why: 'spoken', fresh: true, today: Wet }],
-  ['greeting-zer-again', 'zer', { why: 'spoken', today: Six, hour: 'evening', sits: true, rows: [met('zer', 3), did('zer', 'sat', '', 2)] }],
+  ['greeting-zer-again', 'zer', { why: 'spoken', first: true, today: Six, hour: 'evening', sits: true, rows: [met('zer', 3), did('zer', 'sat', '', 2)] }],
   ['greeting-pilot-dark', 'pilot', { why: 'spoken', fresh: true, today: Dark, hour: 'night' }],
-  ['greeting-niloth-back', 'niloth', { why: 'spoken', today: Back, rows: [met('niloth', 76)] }],
+  ['greeting-niloth-back', 'niloth', { why: 'spoken', first: true, today: Back, rows: [met('niloth', 76)] }],
   ['hello-typed-kas', 'kas', says('hi', { today: Strong, rows: [met('kas')] })],
   ['raft-is-garbage', 'rar', says('this raft is garbage', { today: Wet, rows: [met('rar')] })],
   ['any-good-at-singing', 'rar', says('are you any good at singing?', { today: Wet, rows: [met('rar')] })],
@@ -71,7 +71,7 @@ if (process.argv[1]?.endsWith('asks.mjs') && process.argv[2]) {
     if (!hears) writeFileSync(at, `${JSON.stringify(file, null, 1)}\n`);
     else if (existsSync(at)) {
       const a = passes(JSON.parse(readFileSync(at, 'utf8')), m, world);
-      console.log(`${name}: ${a.why ? `REFUSED, ${a.why}` : `${a.say} [${a.deed} ${a.with}] ${a.offers.map((o) => o.say).join(' | ')}${a.then ? ` -> ${a.then}` : ''}`}`);
+      console.log(`${name}: ${a.why ? `REFUSED, ${a.why}` : `${a.say} [${a.deed} ${a.with}] ${a.offers.map((o) => o.say).join(' | ')}${a.then ? ` -> ${a.then}` : ''}${a.used ? ` (uses ${a.used})` : ''}`}`);
     }
   }
 }

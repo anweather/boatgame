@@ -7,7 +7,7 @@ import { mostOf, Purse } from './purse.mjs';
 import { stands } from '../minds/prompt.js';
 
 const world = worldIn(), wait = (ms) => new Promise((r) => setTimeout(r, ms)), who = { party: 'K7QM4X', address: '1.2.3.4', seat: {} }, told = (more = {}) => ({ who: 'rar', why: 'spoken', place: 'home', seen: ['caps'], near: ['mast'], rows: [], ...more }), typed = (words, more = {}) => told({ why: 'words', words, talk: [[0, words]], ...more }), taps = (say, more = {}) => told({ why: 'said', chose: { with: '', say }, talk: [[0, say]], ...more });
-const line = (say, more = {}) => JSON.stringify({ say, deed: 'look', with: 'you', offers: [{ do: 'say', with: '', say: 'Go on.' }, { do: 'sit', with: '', say: '' }, { do: 'leave', with: '', say: 'Later.' }], then: '', ...more }), Large = 'claude-opus-5-5', Small = 'claude-haiku-5-5';
+const line = (say, more = {}) => JSON.stringify({ say, deed: 'look', with: 'you', offers: [{ do: 'say', with: '', say: 'Go on.' }, { do: 'sit', with: '', say: '' }, { do: 'leave', with: '', say: 'Later.' }], then: '', ...more }), Large = 'claude-opus-5-5', Small = 'claude-haiku-5-5', Middle = 'claude-sonnet-5-5';
 
 function door(of) {
   const asked = [];
@@ -53,28 +53,36 @@ test('what has been said aloud is never taken back: a rest that will not do is l
   const broke = minds(door(({ model }) => model === Large && { text: line('She floats, mostly. Then nothing more comes of it at all.'), each: 30 })), parts = [];
   const a = broke.thinks(typed('this raft is garbage'), who, { says: (say) => (parts.push(say), [...broke.asking.values()][0].stop.abort(new Error('late'))) });
   assert.equal((await a).say, 'She floats, mostly.');
-  assert.equal((await minds(door(({ model }) => model === Large && { text: line('Visit www.raft.com now.') })).thinks(typed('this raft is garbage'), who)).say, 'Small and quick.', 'and what is refused before a word is said is answered by the small one');
+  assert.equal((await minds(door(({ model }) => model === Large && { text: line('Visit www.raft.com now.') })).thinks(typed('this raft is garbage'), who)).say, 'Small and quick.', 'and what is refused before a word is said is answered by another');
 });
 
-test('the small one stands in when the large one is late; with neither the rules speak', async () => {
+test('the middle one stands in when the large one is late, the small one for that; with none the rules speak', async () => {
   const late = door(({ model }) => (model === Large ? { thinks: 5000 } : { thinks: 20 })), m = minds(late, { slower: 0.02, spare: 40 }), { a, parts } = await hears(m, typed('this raft is garbage'));
-  assert.deepEqual([a.say, a.tier, parts], ['Small and quick.', 'crew', [['Small and quick.', true]]]);
-  assert.deepEqual(late.asked.map((x) => x.model), [Large, Small]);
+  assert.deepEqual([a.say, a.tier, parts], ['Small and quick.', 'middle', [['Small and quick.', true]]]);
+  assert.deepEqual(late.asked.map((x) => x.model), [Large, Middle]);
+  const mute = door(({ model }) => (model === Large ? { thinks: 5000 } : model === Middle ? { text: line('') } : null)), q = minds(mute, { slower: 0.02, spare: 20 });
+  assert.equal((await q.thinks(typed('this raft is garbage'), who)).tier, 'crew');
+  assert.deepEqual(mute.asked.map((x) => x.model), [Large, Middle, Small]);
   assert.equal(m.purse.says().late, 1);
   const soon = door(({ model }) => model === Large && { thinks: 30, text: line('Large, and in time.') }), n = minds(soon, { spare: 5 });
-  assert.equal((await n.thinks(typed('this raft is garbage'), who)).say, 'Large, and in time.', 'the small one that was asked to be safe is not heard');
+  assert.equal((await n.thinks(typed('this raft is garbage'), who)).say, 'Large, and in time.', 'the one that was asked to be safe is not heard');
   assert.equal(await minds(door(() => ({ thinks: 5000 })), { slower: 0.01, spare: 10, patience: 30 }).thinks(typed('this raft is garbage'), who), null);
 });
 
 test('as a party or a day runs low the large one is asked first no more, and too dear for what is left it is not asked', async () => {
-  const d = door(() => null), m = minds(d, {}, { party: 0.1 });
-  m.purse.takes(0.08, { party: who.party, address: 'x' })(0.08);
+  const d = door(() => null), m = minds(d, {}, { party: 0.2 });
+  m.purse.takes(0.155, { party: who.party, address: 'x' })(0.155);
+  const first = await m.thinks(typed('this raft is garbage'), who);
+  assert.equal(first.tier, 'middle');
+  m.purse.takes(0.028, { party: who.party, address: 'x' })(0.028);
   assert.equal((await m.thinks(typed('this raft is garbage'), who)).tier, 'crew');
-  assert.deepEqual(d.asked.map((a) => a.model), [Small]);
+  assert.deepEqual(d.asked.map((a) => a.model), [Middle, Small]);
   assert.equal(await m.thinks(taps('Why?'), who, { ahead: true }), null);
   const e = door(() => null), most = mostOf(Large, { stays: stands(world, 'rar', 'deep'), now: '', out: 1600 }), n = minds(e, {}, { party: most * 0.9 });
-  assert.equal((await n.thinks(typed('this raft is garbage'), who)).tier, 'crew');
-  assert.deepEqual(e.asked.map((a) => a.model), [Small]);
+  assert.equal((await n.thinks(typed('this raft is garbage'), who)).tier, 'middle');
+  assert.deepEqual(e.asked.map((a) => a.model), [Middle]);
+  const f = door(() => null), poor = minds(f, {}, { party: mostOf(Middle, { stays: stands(world, 'rar', 'middle'), now: '', out: 700 }) * 0.9 });
+  assert.equal((await poor.thinks(typed('this raft is garbage'), who)).tier, 'crew', 'and with less than the middle one costs the small one is asked');
 });
 
 test('one answer is thought ahead: beside a real one, dropped for what is really said, and never for what was typed', async () => {
@@ -85,8 +93,9 @@ test('one answer is thought ahead: beside a real one, dropped for what is really
   assert.equal((await m.thinks(typed('hello'), who)).say, 'Small and quick.');
   assert.equal(await dropped, null);
   assert.equal(await m.thinks(typed('hello'), who, { ahead: true }), null);
+  assert.equal((await m.thinks(told({ fresh: true }), who, { ahead: true })).tier, 'deep', 'a greeting is thought out while one still walks up');
   m.hadReady(1);
-  assert.deepEqual(m.purse.says()['thought ahead'], { asked: 3, 'not, broken off': 1, 'not, nothing to say': 1, taken: 1 });
+  assert.deepEqual(m.purse.says()['thought ahead'], { asked: 4, 'not, broken off': 1, 'not, nothing to say': 1, taken: 1 });
   assert.ok(!('chosen' in m.purse.says() && m.purse.says().chosen.asked), 'nobody has said it yet');
 });
 

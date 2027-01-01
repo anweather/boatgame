@@ -434,7 +434,7 @@ test('whoever is said something may say thirty words, a greeting twenty, and una
   assert.equal(roomOf(at({ why: 'said', chose: { with: '', say: 'Quiet here.' } })), Long);
   for (const m of [at({}), at({ why: 'given', held: 'coconut' }), at({ why: 'happened', what: 'granted', which: 'verse', spoken: true })]) assert.equal(roomOf(m), Greets);
   for (const m of [at({ why: 'idle' }), at({ why: 'happened', what: 'aboard' })]) assert.equal(roomOf(m), Short);
-  assert.deepEqual([Short, Greets, Long].map((r) => [r.told, r.words, r.sentences]), [[12, 15, 1], [20, 25, 2], [30, 37, 3]]);
+  assert.deepEqual([Short, Greets, Long].map((r) => [r.told, r.words, r.sentences]), [[12, 15, 1], [20, 25, 2], [30, 37, 2]]);
 });
 
 test('ten jokes of 15 to 40 words: whole where there is room, cut only where what is left stands alone, else refused', () => {
@@ -453,10 +453,10 @@ test('ten jokes of 15 to 40 words: whole where there is room, cut only where wha
 
 test('the prompt tells the numbers the gate holds to', () => {
   const joke = at({ why: 'words', words: 'tell me a joke' }), comes = at({}), idle = at({ why: 'idle' });
-  assert.match(now(joke, world, 'crew'), /up to 30 words, in 3 sentences at most/);
+  assert.match(now(joke, world, 'crew'), /up to 30 words, in 2 sentences at most/);
   assert.match(now(comes, world, 'crew'), /up to 20 words, in 2 sentences at most/);
   assert.match(now(idle, world, 'crew'), /up to 12 words, in one sentence/);
-  assert.match(onceMore('x', 'too long', joke), /longer than 30 words.*in words, in 3 short sentences/);
+  assert.match(onceMore('x', 'too long', joke), /longer than 30 words.*in words, in 2 short sentences/);
   assert.match(onceMore('x', 'silent', idle), /in words, in one short line/);
 });
 

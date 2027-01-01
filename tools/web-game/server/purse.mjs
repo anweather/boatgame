@@ -1,4 +1,4 @@
-// The purse the minds are paid from. Before each call the most it can cost is taken out, afterwards the true price put in its place, by the price list (prices.json) and the tokens the answer says were used; whatever is lost, late or unclear stays paid in full. Limits for a month, a day, an hour, a party and an address, and of a common world (commons.mjs) one for all of them together and one for each person; as the month or the day runs low everybody thinks a tier less deep (and as what a party, a person or an hour may spend runs low, nobody there thinks deeply: `lows`), and at the end nobody thinks at all and the rules answer. What was spent stands in one file a day (`purse-<day>.log`), a sum a line in billionths of a dollar, written before the call and read again before the next: so a server that is killed, begins again or runs twice on one folder counts what all have spent, and a clock that turns back finds its old day. A folder that cannot be read or written pays nothing. For each kind of talk it keeps how long the last ten took to the first word and to the whole line (`timed`). No party and no address is written down, and in memory they are prints with a salt of the day.
+// The purse the minds are paid from. Before each call the most it can cost is taken out, afterwards the true price put in its place, by the price list (prices.json) and the tokens the answer says were used; whatever is lost, late or unclear stays paid in full. Limits for a month, a day, an hour, a party and an address, and of a common world (commons.mjs) one for all of them together and one for each person; as the month or the day runs low everybody thinks a tier less deep (and as what a party, a person or an hour may spend runs low, the large model is asked no more there, then the middle one neither: `lows`), and at the end nobody thinks at all and the rules answer. What was spent stands in one file a day (`purse-<day>.log`), a sum a line in billionths of a dollar, written before the call and read again before the next: so a server that is killed, begins again or runs twice on one folder counts what all have spent, and a clock that turns back finds its old day. A folder that cannot be read or written pays nothing. For each kind of talk it keeps how long the last ten took to the first word and to the whole line (`timed`). No party and no address is written down, and in memory they are prints with a salt of the day.
 import { createHmac, randomBytes } from 'node:crypto';
 import { appendFileSync, closeSync, fdatasync, fstatSync, fsyncSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, writeSync } from 'node:fs';
 import { rename, rm, writeFile } from 'node:fs/promises';
@@ -149,7 +149,8 @@ export class Purse {
 
   lows(whose) {
     this.turns();
-    return this.keysFor(whose).some(([k, key]) => (this.own.get(key) ?? 0) > this.limits[k] * (1 - Low));
+    const left = Math.min(...this.keysFor(whose).map(([k, key]) => (this.limits[k] > 0 ? 1 - (this.own.get(key) ?? 0) / this.limits[k] : 0)));
+    return left < Scarce ? 2 : left < Low ? 1 : 0;
   }
 
   isOver(more = 0) {

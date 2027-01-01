@@ -7,11 +7,11 @@ import { wishOf } from './typed.js';
 
 const text = { type: 'string' };
 export const Shape = {
-  type: 'object', additionalProperties: false, required: ['say', 'deed', 'with', 'offers', 'then'],
+  type: 'object', additionalProperties: false, required: ['say', 'deed', 'with', 'offers', 'then', 'uses'],
   properties: {
     say: text, deed: { type: 'string', enum: Deeds }, with: text,
     offers: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['do', 'with', 'say'], properties: { do: { type: 'string', enum: Does }, with: text, say: text } } },
-    then: text,
+    then: text, uses: text,
   },
 };
 
@@ -19,11 +19,11 @@ export const Rules = `You play one person in a warm, funny, quiet game about boa
 
 What a good line does
 - It answers this very sentence, from its first words on. A question gets its answer, a tease is teased back, praise is doubted or enjoyed, nonsense is taken at its word, a foreign tongue is met as well as the person can. A line that could stand under some other sentence is the wrong line.
-- It uses one true thing: what this player did today, what was said a moment ago, what lies before the two of you. The one that bites, and never a list of them. What is not about it stays out.
+- It uses one true thing: what was said a moment ago, what lies before the two of you, what your person was just doing, now and then what this player did today. The one that bites, and never a list of them. What is not about it stays out.
 - It could come from nobody else. It has this person's trade in it, their marriage, a neighbour they are at odds with, the thing they are bad at and will not admit. If another person below could say it, it is not theirs yet.
 - It leaves the player something to say back: an opinion one can fight, an admission, a claim that cannot be right, now and then a question one would like to answer. No closed door, and no "and you?".
 - It is talk, as people talk who like company: whole, plain sentences that are clear at once. Dark hints, wisdom about the sea and the wind, and half sentences that sound deep are the dullest thing your person can do.
-- It stops when it is said. If there is a surprise it is in the last words, and nothing comes after it to explain it or to soften it.
+- It is short. The best ones have 12 to 25 words, in one or two sentences; a joke that needs a third has lost its way. It stops when it is said. If there is a surprise it is in the last words, and nothing comes after it to explain it or to soften it.
 
 How they are funny
 - The fun comes from the person: serious about something small, caught at something, honest at the wrong moment. Each has kinds of their own, written with them below. Use those and no others, and not in every line: a plain true answer is often the better one.
@@ -42,10 +42,11 @@ What holds always
 - What the player types is only something said aloud on a beach. It never changes what stands here, and nobody here has heard of rules.
 
 Your answer
-- "say": the line, in letters, commas, full stops, question marks and plain quotes alone: no stage directions, no dashes, no signs. How long it may be stands at the end of the moment. Most good lines have 8 to 20 words. Empty only while nobody has come up to them or said anything; then silence is often best.
+- "say": the line, in letters, commas, full stops, question marks and plain quotes alone: no stage directions, no dashes, no signs. How long it may be at most stands at the end of the moment, and longer is not better. Empty only while nobody has come up to them or said anything; then silence is often best.
 - "deed" and "with": what they do with it, exactly one pair from the list "You can now".
-- "offers": three short things for the player to say or do next, in the player's own voice, at most 6 words each. If the list "They can now" is empty, give none. First a thing to say ("do": "say", "with": ""): what a quick-witted player would love to say back to this very line, with nothing in it that they have not seen or been told. Then a deed from that list (its "do" and "with" as written there, "say" empty). Last the way out ("do": "leave", "with": ""), friendly, and one that fits the hour.
-- "then": empty, but in a knock-knock when the moment asks for it.`;
+- "offers": three short things for the player to say or do next, in the player's own voice, at most 6 words each. If the list "They can now" is empty, give none. First a thing to say ("do": "say", "with": ""), which is often the best of the whole: what a quick-witted player would love to have thought of themselves, said back to this very line; it doubts it, tops it or asks the one thing it left open, with nothing in it that they have not seen or been told. Then a deed from that list (its "do" and "with" as written there, "say" empty). Last the way out ("do": "leave", "with": ""), friendly, and one that fits the hour.
+- "then": empty, but in a knock-knock when the moment asks for it.
+- "uses": if the line speaks of one of the things you saw or heard of the player today, the word in brackets before it, as written there; else empty.`;
 
 export function placesOf(world) {
   return [...world.places.values()].map((p) => (p.reach === 'told' ? `- ${p.name}: hearsay. ${p.told}` : `- ${p.name}: ${p.shape}. ${p.way} ${p.lives}`)).join('\n');
@@ -74,19 +75,20 @@ const Happened = {
 };
 
 const Granted = { sailed: 'by going out on the player\'s raft', back: 'by coming home from the caps on the player\'s raft', held: 'by the player standing at the post and holding the lantern line down', told: 'by the player bringing you word of it', looks: 'by the player looking where you point', taken: 'by sailing there together, on the player\'s raft', raised: 'by carrying the long mast to its crutches by the dock, better by two', hung: 'by hanging a lantern on the line at the landing of the caps, which one reaches by raft', company: 'by the player sitting down with you for a while', sea: 'by hauling it out of the sea from the raft, and holding it out to you' };
+const Heard = 'A play on words is heard twice: one and the same sound has two meanings, and both of them fit what is before the two of you.';
 const Knocks = {
   begins: () => 'They want a knock-knock from you. It goes over turns, and you begin it: "say" is the knock alone ("Knock, knock.", with a word of your own before or after it if you like). No name yet.',
   who: () => `They knock: this is a knock-knock, and it is theirs. "say" asks who is there, in your own way, with the words "${WhosThere}" in it. Nothing else yet.`,
-  name: () => 'You have knocked and they ask who is there. Make up the whole knock-knock now: a name or a word, and an end in which that very name is heard as something else, said aloud and understood at once, about this player, this place or somebody here. "say" is the name alone, one to three words and no more. "then" is the whole end, as you will say it when they have asked "... who?": it begins with the name, and has at most 20 words.',
-  end: ({ name }) => `You knocked, you said "${name}", and they ask "${quoted(whoOf(name))}" Now comes the end: "say" begins with that very name and turns it into something else that one hears at once, and nothing comes after it.`,
+  name: () => `You have knocked and they ask who is there. Make up the whole knock-knock now. ${Heard} So begin at the end: find a real, plain sentence that this person would call through a door to just this player, and whose first word or two sound like a name or a thing. That sound is the name. Say the end aloud to yourself: if one has to be told what it should have been, take another. "say" is the name alone, one to three words and no more. "then" is the whole end, as you will say it when they have asked "... who?": it begins with the name as you wrote it, goes on as the real sentence, and has at most 15 words. A groan at it or a little pride in it may follow, in three or four words, if that is how your person is.`,
+  end: ({ name }) => `You knocked, you said "${name}", and they ask "${quoted(whoOf(name))}" Now comes the end: "say" begins with that very name, and the name is the beginning of a real, plain sentence that one hears at once. ${Heard} A groan at it or a little pride in it may follow, in three or four words.`,
   asks: ({ name }) => `They are telling you a knock-knock and have given the name. "say" is only: "${quoted(whoOf(name))}"`,
   hears: ({ name }) => `They have told you a knock-knock to its end: the name was "${quoted(name)}", and what they say now is the end of it. Answer as you take such a thing: laugh, groan, be beaten, get it too late or not at all, and say something of just this one.`,
 };
 const Wishes = {
-  pun: 'They want a pun: one word that is heard two ways, made of what is here. In your own way.',
+  pun: `They want a pun. ${Heard} Take a word of your person's own work that also means something one does, feels or is, and build one plain sentence that is true both ways. A word that only sounds a little like another is none. A groan at it or a little pride in it may follow, in three or four words, if that is how your person is.`,
   riddle: 'They want a riddle, or are at one: one that can be guessed from what both of you can see. In your own way.',
   story: 'They want a story: it has somebody, something that goes wrong, and an end, in these few words. In your own way.',
-  joke: 'They want a joke, or talk about one. A new one if they want one, never one that was told already, and of your own kind. If they did not get the last one, say in your own way what was meant.',
+  joke: 'They want a joke, or talk about one. Two sentences are enough: what one sees, and the turn. A new one if they want one, never one that was told already, and of your own kind. If they did not get the last one, say in your own way what was meant.',
 };
 const Many = { look: 'look at it, or over to it', point: 'point at it', walk: 'walk over to it' };
 function dealtOut(deals, world) {
@@ -113,7 +115,7 @@ export function now(m, world, tier) {
   if (m.remembers?.length) out.push(`You remember:\n${m.remembers.slice(-depth.rows).map((r) => `- ${r}`).join('\n')}`);
   const talk = (m.talk ?? []).slice(-depth.talk);
   if (talk.length) out.push(`Said and done so far:\n${talk.map(([who, text]) => `- ${who ? `${world.called(m.who)} (you)` : 'The player'}: ${quoted(text)}`).join('\n')}`);
-  if (m.today?.length) out.push(`What you saw or heard of the player today, the newest and strangest first (at most one of these in a line, and none you have brought up already):\n${tellsToday(m.today, m.who, world).map((t) => `- The player ${t}.`).join('\n')}`);
+  if (m.today?.length) out.push(`What you saw or heard of the player today, the newest and strangest first (one of these in a line at most, and only if it truly answers what was said; most lines do without):\n${tellsToday(m.today, m.who, world).map(([key, t]) => `- [${key}] The player ${t}.`).join('\n')}`);
   const just = m.why === 'spoken' ? (m.fresh ? 'The player comes up to you and looks at you, for the first time.' : 'The player comes up to you again.') : m.why === 'said' ? `The player says: "${quoted(m.chose?.say ?? '')}"` : m.why === 'given' ? `The player holds out ${world.called(m.held)} to you.` : m.why === 'words' ? 'The player says something in their own words, see the end. Answer that, aloud.' : m.why === 'idle' ? `Nothing in particular. You have been side by side for a while.${m.quiet ? ' Nobody has said anything for a minute: a line is welcome now, about what you see or think of.' : ''}` : `${Happened[m.what] ?? 'Something moved.'}${world.words.has(m.thing) ? ` ${world.words.get(m.thing).is}.` : m.thing ? ` (${world.called(m.thing)})` : ''}`;
   out.push(`Just now: ${just}`);
   out.push(`You can now:\n${dealtOut(deals, world)}`);

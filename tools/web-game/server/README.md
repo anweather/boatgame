@@ -136,7 +136,7 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
 | thoughts asked ahead, each | 6, then 0.25 a second; one at a time, and none when the purse runs low | the tap asks itself |
 | thoughts from one address; in all | 40, then 2 a second, 8 at once; 24 at once | the rules answer |
 | a company that fails four times running; that refuses the key | left alone a minute; five minutes | the rules answer |
-| money for the minds | 50 dollars a month, 4 a day, a quarter of the day an hour, 0.50 a party a day, 2 an address a day; in the common worlds 3.20 a day for all of them together and 0.65 a person | nothing: with a quarter left of a party's, a person's, an address's or the hour's the large model is no longer asked, with a quarter left of the day's or the month's people think a tier less deep, at the end all go by rules |
+| money for the minds | 50 dollars a month, 4 a day, a quarter of the day an hour, 0.50 a party a day, 2 an address a day; in the common worlds 3.20 a day for all of them together and 0.65 a person | nothing: with a quarter left of a party's, a person's, an address's or the hour's the large model gives way to the middle one and at a twelfth that to the small one, with a quarter left of the day's or the month's people think a tier less deep, at the end all go by rules |
 | wrong secrets at `/minds` | 5, then 1 a minute | nothing |
 | what was done with the game's people | 48 rows a party, one each 0.4 s | nothing |
 | what is kept | 256 KB of words a day, 16 MB in all, 60 days | as for answers; a full disk too |
