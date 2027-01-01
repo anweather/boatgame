@@ -1,5 +1,5 @@
 {
- "at": "2027-01-01T05:04:41-07:00",
+ "at": "2027-01-01T07:49:00-07:00",
  "days": [
   {
    "d": "2026-12-19",
@@ -76,13 +76,19 @@
   "open": 59,
   "all": 294
  },
- "workers": 4,
+ "workers": 3,
  "ask": {
   "title": "Approve web update",
   "line": "Six on a raft",
   "url": "https://github.com/anweather/boatgame/actions/runs/53126580911"
  },
  "log": [
+  {
+   "title": "Ways out of city pits",
+   "line": "Into build 7 now",
+   "at": "2027-01-01T07:50:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/bugfix/cities-hold-nobody/docs/work/reviews/islands-asked/cities-hold-nobody"
+  },
   {
    "title": "Web: six on a raft",
    "line": "Checks passed",
@@ -148,12 +154,6 @@
    "line": "Approved by you",
    "at": "2026-12-31T17:01:00-07:00",
    "url": "https://github.com/anweather/boatgame/actions/runs/53053625252"
-  },
-  {
-   "title": "Natural steps, in game",
-   "line": "For build seven",
-   "at": "2026-12-31T16:32:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/steps-in-game/docs/research/looks/steps-in-game"
   }
  ]
 }
