@@ -12,7 +12,7 @@ node tools/web-game/site/serve.mjs --server 8090  # the same with the room serve
 node --test tools/web-game/site/*.test.mjs        # no word of another place in any made file, unpacked too; what a party believes
 node tools/web-game/site/try.mjs <folder>         # played by unseen browsers, a picture of each step from both sides (--part beach|sea|land|phone|hands|been|ends|squall|back|mast)
 node tools/web-game/site/try-caps.mjs <folder>    # from home to the town in the caps and back, and the lamp line, by two, one, and who comes later (--part sails|lands|back|village)
-node tools/web-game/site/try-minds.mjs <folder>   # the people with minds, by rules and by a mind behind a folder (--part talks|mast|crosses|beached|mountain|lamp|word|widow|sea|comes|gift|two|again|mind, and evening, ten minutes, by its name alone)
+node tools/web-game/site/try-minds.mjs <folder>   # the people with minds, by rules and by a mind behind a folder (--part talks|mast|crosses|beached|mountain|lamp|word|widow|sea|comes|gift|two|again|mind|jokes, and evening, ten minutes, by its name alone)
 node tools/web-game/site/try-mountain.mjs <folder> # to the Smoking Mountain: the way, the furnace by two and by one, the stone, the red lamp, who comes later, the glass hung at home (--part sails|fire|small|later|home)
 node tools/web-game/site/try-salt.mjs <folder>   # to the White Salt City: the barges, the saw by two and by one, the bough, the fire, Rar (--part sails|saw|small|later|rar)
 node tools/web-game/site/try-worlds.mjs <folder> # play, close, the server begun again, back "the next day": ashore, at sea, half lashed, two friends, the list and another phone (--part ashore|sea|lashed|friends|list)

@@ -855,7 +855,8 @@ async function jokes() {
     if (words) Object.assign(words, { all: [], boxes: [] });
     m.lines = [{ one: m.hand, text, till: m.clock + 20, plain: true }];
   }, sea.a[6]);
-  await wait(700);
+  await until(p, () => document.getElementById('said').classList.contains('on'), null, 8000);
+  await wait(300);
   const plain = await laidOut(p);
   holds('where no town\u2019s letters are, the plain line holds it too', plain?.text === sea.a[6] && plain.isIn && plain.clear, JSON.stringify(plain));
   await step('2-plain', p);
