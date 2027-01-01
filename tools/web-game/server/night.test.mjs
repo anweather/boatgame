@@ -201,6 +201,7 @@ const key = (n) => n.toString(16).padStart(32, '0'), begun = async (more = {}, l
   const comes = (headers = {}) => new Promise((done) => {
     const s = new WebSocket(`ws://${at}/room`, { headers }), words = [], one = { s, words, says: (w) => s.send(typeof w === 'string' ? w : JSON.stringify(w)), of: (t) => words.filter((w) => w.t === t) };
     one.closed = new Promise((r) => s.on('close', r));
+    one.closed.then((code) => done({ refused: code }));
     s.on('error', () => {});
     s.on('unexpected-response', (_, r) => (done({ refused: r.statusCode }), s.terminate()));
     s.on('message', (d) => words.push(...[JSON.parse(d)].flat()));
@@ -312,14 +313,17 @@ test('the words: what is foul goes to no company, and what a player types cannot
 });
 
 const starts = (env, home = folder()) => new Promise((done) => {
-  const said = [], one = spawn(process.execPath, [join(here, 'server.mjs')], { env: { PATH: process.env.PATH, PORT: '0', HEARD: home, ...env }, stdio: ['ignore', 'pipe', 'pipe'] });
+  const said = [], one = spawn(process.execPath, [join(here, 'server.mjs')], { env: { PATH: process.env.PATH, PORT: '0', HEARD: home, ...env }, stdio: ['ignore', 'pipe', 'pipe'] }), over = new Promise((r) => one.once('exit', r));
   const hears = (d) => {
     said.push(String(d));
-    if (/"open":true/.test(said.join(''))) done({ said, home, one, first: JSON.parse(said.join('').split('\n')[0]), ends: () => new Promise((r) => (one.on('exit', r), one.kill('SIGTERM'))) });
+    if (/"open":true/.test(said.join(''))) done({ said, home, one, first: JSON.parse(said.join('').split('\n')[0]), over, ends: async () => {
+      one.kill('SIGTERM');
+      if (await Promise.race([over.then(() => false), rest(20000, true, { ref: false })])) assert.fail(`a server does not end: ${said.join('')}`);
+    } });
   };
   one.stdout.on('data', hears);
   one.stderr.on('data', hears);
-  one.on('exit', () => done({ said, home, one }));
+  over.then(() => done({ said, home, one, over, ends: () => over }));
 }), Key = 'sk-ant-made-up-for-a-test-0123456789';
 
 test('the key: none means rules, one means minds, and it stands in no log and no file', async () => {
@@ -342,9 +346,8 @@ test('the log: a fault nobody caught is named by its kind and place, and not by 
   const at = folder(), breaks = join(at, 'breaks.mjs');
   writeFileSync(breaks, 'process.on("SIGUSR2", () => { throw new TypeError("what Mia typed sk-ant-1"); });');
   const s = await starts({ NODE_OPTIONS: `--import ${breaks}` });
-  const over = new Promise((r) => s.one.on('exit', r));
   s.one.kill('SIGUSR2');
-  await over;
+  await s.over;
   const log = s.said.join('');
   assert.doesNotMatch(log, /Mia|sk-ant/);
   assert.match(log, /"broke":"TypeError","where":"breaks\.mjs:1"/);
