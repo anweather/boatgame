@@ -32,7 +32,8 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         internal readonly List<CliffKey> faded = new();
         internal Material rockLook, stoneLook;
         internal MaterialPropertyBlock turfBlock, bandBlock;
-        internal bool drawnNear = true;
+        internal bool drawnNear = true, hollowsTold, fineTold;
+        internal double hollowsFrom, cameNear = -1.0;
         internal IEnumerator arriving;
         internal Mesh[] stones;
         internal List<Matrix4x4>[] stonesSeen;
@@ -277,6 +278,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             yield return null;
             from = GameClock.WorkerSeconds;
         }
+        g.hollowsFrom = GameClock.WorkerSeconds;
         g.later?.Begin();
         foreach (var wait in Joined(island, g)) yield return wait;
         g.kept = null;
@@ -444,6 +446,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             Fades(g);
             var from = eye.transform.position - island.root.transform.position;
             g.later?.Sees(from);
+            Tells(island, g, from);
             if (g.later is { Settled: false }) continue;
             float away = Mathf.Max(Mathf.Abs(from.x), Mathf.Abs(from.z)) - island.plan.half;
             if (away > LooksFrom && (g.later != null || g.stream.Held == g.stream.chunks.KeptCount)) continue;
@@ -457,6 +460,25 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             if (island.root == null || island.raising != null || island.later != null || !island.solid || worked && island == nearest) continue;
             if (island.Of<Made>() is { later: not null, stream: not null } g && g.root != null) Arrives(island, g);
         }
+    }
+
+    const float Beside = 60f;
+
+    static void Tells(RaisedIsland island, Made g, Vector3 from)
+    {
+        double now = GameClock.WorkerSeconds;
+        if (g.cameNear < 0.0 && from.y < Beside && Mathf.Max(Mathf.Abs(from.x), Mathf.Abs(from.z)) < island.plan.half) g.cameNear = now;
+        if (g.hollowsTold || g.later is { Settled: false }) return;
+        g.hollowsTold = true;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "ROCK of {0} at {1:0} {2:0}: looked over again for hollows {3:0.0} s after it stood", island.plan.kind, island.Centre.x, island.Centre.z, now - g.hollowsFrom));
+    }
+
+    static void Fine(RaisedIsland island, Made g)
+    {
+        if (g.fineTold || g.cameNear < 0.0) return;
+        g.fineTold = true;
+        double now = GameClock.WorkerSeconds;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "ROCK of {0} at {1:0} {2:0}: as fine as it gets round one {3:0.0} s after one came, {4:0.0} s after it stood", island.plan.kind, island.Centre.x, island.Centre.z, now - g.cameNear, now - g.hollowsFrom));
     }
 
     static void Arrives(RaisedIsland island, Made g)
@@ -555,6 +577,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             g.making[key] = new Making { work = LowWork.Run(() => Work(plan, rock, asked)) };
         }
         var job = g.stream.Next();
+        if (job.work == CliffWork.Nothing && !g.stream.Busy) Fine(island, g);
         if (job.work == CliffWork.Nothing) return false;
         if (!FrameShare.Now.Begin("BrokenCliffsStep.Work", GameClock.Frame, GameClock.WorkerSeconds)) return true;
         Did(island, g, job);

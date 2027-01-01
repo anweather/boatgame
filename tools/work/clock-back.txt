@@ -128,3 +128,4 @@ City/Game/PassengerInPlay.cs lastWorld looks
 City/Game/RainWatch.cs last looks: a clock before it asks for the rain anew
 Sky/HoursHad.cs when0,when1,when2,when3 saved: a load reads them from its save (Sky.HadHours), and Before lets go of any past the clock
 Sky/Sky.cs wentTo looks: only the difference to the picture before, and one that goes back or leaps is passed over (PlansAway.WorldWent)
+Land/Raising/BrokenCliffsStep.cs cameNear real: seconds the program has run (GameClock.WorkerSeconds), for a line in the log
