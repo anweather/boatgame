@@ -1,6 +1,7 @@
 // The web game's pipeline where it needs no container: the front of PUT-IT-UP.md is turned whole, two makings of the same game have one print, an environment nobody guards is seen as such, and the workflow gives away no right it does not need.
 import assert from 'node:assert/strict';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -102,6 +103,9 @@ test('a job that takes only some folders of the repository has every file its sc
   for (const job of some) {
     const folders = job.match(/sparse-checkout: (?:\|\n((?: {12}\S+\n)+)|(\S+))/).slice(1).find(Boolean).trim().split(/\s+/);
     for (const [, script] of job.matchAll(/node (tools\/\S+\.mjs)/g)) for (const file of reaches(script)) assert.ok(folders.some((f) => file.startsWith(`${f}/`)), `${script} reads ${file}, which its job does not have`);
+    const alone = mkdtempSync(join(tmpdir(), 'web-game-job-'));
+    for (const f of folders) cpSync(join(root, f), join(alone, f), { recursive: true, filter: (from) => !/[\\/](out|out-speed|node_modules)$/.test(from) });
+    for (const script of new Set([...job.matchAll(/node (tools\/\S+\.mjs)/g)].map((m) => m[1]))) execFileSync(process.execPath, ['--input-type=module', '-e', `await import(${JSON.stringify(String(pathToFileURL(join(alone, script))))})`], { cwd: alone, stdio: 'pipe', timeout: 30000 });
   }
 });
 

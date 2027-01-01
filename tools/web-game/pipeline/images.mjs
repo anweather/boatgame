@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { laysRoom, Minds } from '../pages/lay.mjs';
+import { laysRoom, mindsLaid } from '../pages/lay.mjs';
 import { asks, commitOf, Images, isMain, live, runs, said, web } from './lib.mjs';
 
 export const to = said('--to', process.env.WEB_GAME_TO || 'ghcr.io/anweather').toLowerCase(), Tags = ['next', 'live'], Source = 'https://github.com/anweather/boatgame';
@@ -18,7 +18,8 @@ export function printOf(site, server, minds = null) {
   };
   takes(site, (f) => !['version', 'index.html.br', 'index.html.gz'].includes(f));
   takes(server, (f) => /^([\w-]+\.mjs|(package(-lock)?|prices)\.json|Dockerfile|pages\.Dockerfile|nginx-pages\.conf)$/.test(f) && !/\.test\.mjs$|^(trial|badline)/.test(f));
-  if (minds) takes(minds, (f) => Minds.includes(f));
+  const laid = minds ? mindsLaid() : [];
+  if (minds) takes(minds, (f) => laid.includes(f));
   return sum.digest('hex').slice(0, 16);
 }
 
