@@ -1,5 +1,5 @@
 {
- "at": "2027-01-01T12:32:06-07:00",
+ "at": "2027-01-01T13:46:30-07:00",
  "days": [
   {
    "d": "2026-12-19",
@@ -76,20 +76,20 @@
   "open": 59,
   "all": 294
  },
- "workers": 4,
+ "workers": 5,
  "ask": null,
  "log": [
+  {
+   "title": "Quick, good talk",
+   "line": "A worker starts",
+   "at": "2027-01-01T13:46:30-07:00",
+   "url": "https://github.com/anweather/boatgame/blob/chore/cloud-briefs/724.md"
+  },
   {
    "title": "Build 7 memory mended",
    "line": "15 GB is now 6",
    "at": "2027-01-01T12:32:06-07:00",
    "url": "https://github.com/anweather/boatgame/commit/6c12b41d6"
-  },
-  {
-   "title": "Better jokes for Rar",
-   "line": "A worker starts",
-   "at": "2027-01-01T11:34:21-07:00",
-   "url": "https://github.com/anweather/boatgame/blob/chore/cloud-briefs/723.md"
   },
   {
    "title": "Web update is out",
