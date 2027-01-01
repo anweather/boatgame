@@ -155,10 +155,6 @@ public static class KitDrawn
 
     public static bool Plaited(string look) => KitPlaces.Plaited(look);
 
-    public static bool IsWashed(string look) => KitPlaces.IsWashed(look);
-
-    public static uint IndoorLayer(string look) => KitPlaces.IndoorLayer(look);
-
     public const float DeepestSky = 0.025f, DoorReach = 1.4f, FireReach = 0.85f, LampReach = 0.75f, DoorLight = 1.8f, GlowReach = 4.5f, GlowShare = 0.6f, GlowMost = 1f;
 
     internal static void Indoors()
@@ -166,7 +162,7 @@ public static class KitDrawn
         IndoorLight.Reaches(new Vector4(KitMesh.NearShade, KitMesh.FarShade, KitMesh.FarthestShade, DeepestSky), new Vector4(DoorReach, FireReach, LampReach, DoorLight), new Vector4(GlowReach, GlowShare, GlowMost, 0f));
     }
 
-    public const int PaletteSize = KitTints.PaletteSize, MeanSide = 32;
+    public const int MeanSide = 32;
     public const float PaletteV = KitTints.PaletteV;
     static Texture2D palette;
     static Material paletted;

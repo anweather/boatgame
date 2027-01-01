@@ -77,6 +77,8 @@ public partial class Sailor
         transform.SetPositionAndRotation(at, Quaternion.Euler(0f, yaw, 0f));
     }
 
+    System.Func<Vector2, float> highestAt;
+
     float LandAhead(Vector2 heading, float up)
     {
         var islands = GroundHere.Now;
@@ -85,7 +87,7 @@ public partial class Sailor
         float far = Flight.Top * Flight.ClearAhead;
         IslandPlan.Near(seed, here, far, flyNear);
         if (flyNear.Count == 0) return far;
-        return Flight.LandAhead(Highest, here, heading, far, at.y, up / Mathf.Max(heading.magnitude, 0.01f));
+        return Flight.LandAhead(highestAt ??= Highest, here, heading, far, at.y, up / Mathf.Max(heading.magnitude, 0.01f));
     }
 
     static float Highest(Vector2 p)

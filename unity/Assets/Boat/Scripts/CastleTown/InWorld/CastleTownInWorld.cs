@@ -284,8 +284,9 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
         foreach (var h in b.squares) asked.Add((h.square, h.away));
         bool settled = b.turn.Asks(asked);
         bool ready = true;
-        foreach (var piece in b.turn.Next)
+        for (int k = 0; k < b.turn.Next.Count; k++)
         {
+            var piece = b.turn.Next[k];
             if (!b.pieces.TryGetValue(piece, out var d)) b.pieces[piece] = d = new Drawn { piece = piece, squares = Within(b, piece) };
             if (!d.whole && !Late()) Made(d);
             ready &= d.whole;
@@ -316,10 +317,11 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
         return least;
     }
 
+    static Task<CastlePacked> Packing(CastlePieces from, Drawn d) => LowWork.First(() => CastlePacked.Of(from.Cut(d.squares, d.piece.level)));
+
     void Made(Drawn d)
     {
-        var from = pieces;
-        d.packing ??= LowWork.First(() => CastlePacked.Of(from.Cut(d.squares, d.piece.level)));
+        d.packing ??= Packing(pieces, d);
         if (!d.packing.IsCompleted) return;
         if (d.packing.IsFaulted) Debug.LogException(d.packing.Exception);
         else d.hung = drawn.Hung(laid, d.packing.Result, d.piece.level is not (CastlePieces.Hand or CastlePieces.Sky), d.piece.level == CastlePieces.Near);

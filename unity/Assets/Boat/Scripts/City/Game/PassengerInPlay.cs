@@ -136,14 +136,17 @@ public sealed partial class PassengerInPlay : MonoBehaviour
         Weighs();
     }
 
+    System.Func<Vector2, Vector2> inScene;
+    System.Func<Vector2, float> seaAt;
+
     void Scene()
     {
         raft = Lying();
         scene.railed = raft != null && raft == OwnRafts.TheShip;
         scene.raft = raft != null ? new ShipNow { there = true, at = raft.transform.position, turn = raft.transform.rotation } : default;
         scene.sea = theSea.Here ? raft != null ? theSea.HeightAt(raft.transform.position) : theSea.Level : 0f;
-        scene.inScene = World.InScene;
-        scene.seaAt = at => theSea.Here ? theSea.HeightAt(new Vector3(at.x, theSea.Level, at.y)) : 0f;
+        scene.inScene = inScene ??= World.InScene;
+        scene.seaAt = seaAt ??= at => theSea.Here ? theSea.HeightAt(new Vector3(at.x, theSea.Level, at.y)) : 0f;
         (scene.villages[PassengerShores.Home], scene.t[PassengerShores.Home]) = VillagePeople.Home;
         (scene.villages[PassengerShores.Near], scene.t[PassengerShores.Near]) = near != null && near.Now != null ? (near.Now, near.Time) : (null, 0f);
         if (raft != null && Tiller(raft) is { } tiller) scene.rudder = raft.transform.InverseTransformPoint(tiller);

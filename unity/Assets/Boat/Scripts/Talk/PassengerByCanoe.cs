@@ -84,7 +84,7 @@ public sealed partial class PassengerVoyage
         double from = s.world + WaitsForThem(s.canoe, s.toTheCanoe, who);
         var canoe = s.canoe.SetsOut(who, from, from + s.canoe.Reaches + PassengerCanoe.ClimbsFor);
         told.canoes[canoe.shore] = canoe;
-        IsTaken(who, one, s, null, (float)(from - s.world) + canoe.Reaches + PassengerCanoe.ClimbsFor + s.onHer / PassengerPaces.Walks(who));
+        IsTaken(one, s, null, (float)(from - s.world) + canoe.Reaches + PassengerCanoe.ClimbsFor + s.onHer / PassengerPaces.Walks(who));
         return true;
     }
 

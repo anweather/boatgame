@@ -55,10 +55,12 @@ public sealed class CastleRoomsShown
         }
     }
 
+    static System.Threading.Tasks.Task<CastlePacked[]> Cutting(CastlePieces from, One one) => LowWork.First(() => System.Array.ConvertAll(from.CutRoom(one.cut), CastlePacked.Of));
+
     void Hang(One one, double from)
     {
         if (one.laid) return;
-        one.cutting ??= LowWork.First(() => System.Array.ConvertAll(pieces.CutRoom(one.cut), CastlePacked.Of));
+        one.cutting ??= Cutting(pieces, one);
         if (!one.cutting.IsCompleted) return;
         if (one.cutting.IsFaulted)
         {

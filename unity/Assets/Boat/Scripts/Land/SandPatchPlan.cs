@@ -130,7 +130,7 @@ public static class SandPatchPlan
 
     public static bool FurrowSeen(float ground, float sea, float river) => ground > Mathf.Max(sea, river) + FurrowOverSea;
 
-    public static float FurrowTo(float keel, float ground, float sea) => Mathf.Max(keel, ground - FurrowDeep, Mathf.Min(ground, sea + FurrowOverSea));
+    public static float FurrowTo(float keel, float ground, float sea) => Mathf.Max(Mathf.Max(keel, ground - FurrowDeep), Mathf.Min(ground, sea + FurrowOverSea));
 
     public static Stamp Furrow(Vector3 keel, Vector3 forward, float beam) => new()
     {

@@ -14,7 +14,7 @@ public sealed class GreatFallSite
 
     static readonly Dictionary<int, int> chosen = new();
 
-    public static List<PlacedIsland> Could(int seed, IReadOnlyList<PlacedIsland> placed, Vector2 home, System.Func<PlacedIsland, bool> free)
+    public static List<PlacedIsland> Could(IReadOnlyList<PlacedIsland> placed, Vector2 home, System.Func<PlacedIsland, bool> free)
     {
         var all = new List<PlacedIsland>();
         foreach (var p in placed)
@@ -32,7 +32,7 @@ public sealed class GreatFallSite
         lock (chosen)
             if (chosen.TryGetValue(seed, out int known)) return known;
         int found = 0;
-        foreach (var p in Could(seed, source.PlacedIn(seed), IslandPlan.Home(seed).centre, q => source.GrantOf(seed, q) != SiteGrant.City))
+        foreach (var p in Could(source.PlacedIn(seed), IslandPlan.Home(seed).centre, q => source.GrantOf(seed, q) != SiteGrant.City))
         {
             var (shape, sites) = source.SettledOf(seed, p);
             if (Of(shape, sites, GroundOf(shape)) == null) continue;
@@ -81,7 +81,7 @@ public sealed class GreatFallSite
         could.Sort((a, b) => a.cost.CompareTo(b.cost) is var by && by != 0 ? by : a.lip.CompareTo(b.lip));
         for (int k = 0; k < Mathf.Min(could.Count, Tries); k++)
         {
-            var site = new GreatFallSite(could[k].plan, Asked(could[k].line, could[k].lip, could[k].gorge, Height));
+            var site = new GreatFallSite(could[k].plan, Asked(could[k].line, could[k].lip, Height));
             if (Falls(site.Course(SeedOf(shape)))) return site;
         }
         return null;
@@ -138,7 +138,7 @@ public sealed class GreatFallSite
         return true;
     }
 
-    static List<RiverAsked> Asked(List<Vector2> line, int lip, float gorge, System.Func<Vector2, float> height)
+    static List<RiverAsked> Asked(List<Vector2> line, int lip, System.Func<Vector2, float> height)
     {
         var way = (line[Mathf.Min(lip + 7, line.Count - 1)] - line[lip - 5]).normalized;
         Vector2 at = line[lip];

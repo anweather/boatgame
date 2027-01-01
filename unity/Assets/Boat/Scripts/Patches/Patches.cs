@@ -96,6 +96,21 @@ public sealed class Patches
 
     public PatchDials DialsOf(Skin skin) => skinDials[skin.index];
 
+    public bool HasDials(PatchDials thing, List<PatchDials> bySkin)
+    {
+        if (!dials.Equals(thing) || skinDials.Count != bySkin.Count) return false;
+        for (int s = 0; s < skinDials.Count; s++)
+            if (!skinDials[s].Equals(bySkin[s])) return false;
+        return true;
+    }
+
+    public PatchDials CopyDials(List<PatchDials> bySkin)
+    {
+        bySkin.Clear();
+        bySkin.AddRange(skinDials);
+        return dials;
+    }
+
     public void SetDials(Skin skin, PatchDials to)
     {
         if (skinDials[skin.index].Equals(to)) return;

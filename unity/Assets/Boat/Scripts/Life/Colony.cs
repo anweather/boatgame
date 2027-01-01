@@ -72,7 +72,11 @@ public sealed partial class Colony
         float past = Mathf.Max(FarBehind, asks + WidestHalf);
         lock (known)
         {
-            if (asked.RemoveAll(key => World.Distance(new Vector2(key.Item2, key.Item3), from) > past) == 0) return;
+            int kept = 0;
+            for (int k = 0; k < asked.Count; k++)
+                if (!(World.Distance(new Vector2(asked[k].Item2, asked[k].Item3), from) > past)) asked[kept++] = asked[k];
+            if (kept == asked.Count) return;
+            asked.RemoveRange(kept, asked.Count - kept);
             var near = new HashSet<(int, float, float)>(asked);
             foreach (var key in new List<(int, float, float)>(known.Keys))
                 if (!near.Contains(key)) known.Remove(key);

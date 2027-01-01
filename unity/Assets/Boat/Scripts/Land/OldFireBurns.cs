@@ -56,13 +56,13 @@ public sealed class OldFireBurns
         foreach (int i in fire.Within(head, reach)) fire.HoldFlame(i);
     }
 
-    public void Step(float seconds, in PatchAir air, IEnumerable<Vector3> torches, float reach)
+    public void Step(float seconds, in PatchAir air, IReadOnlyList<Vector3> torches, float reach)
     {
         owed = Mathf.Min(owed + seconds, 2f);
         while (owed >= set.StepSeconds)
         {
             owed -= set.StepSeconds;
-            foreach (var head in torches) HeldTo(head, reach);
+            for (int k = 0; k < torches.Count; k++) HeldTo(torches[k], reach);
             fire.Step(air);
         }
     }

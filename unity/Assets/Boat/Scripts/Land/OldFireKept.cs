@@ -76,7 +76,8 @@ public sealed class OldFireKept
     void Keeps(float seconds, in PatchAir air, IReadOnlyList<Vector3> torches)
     {
         flames.Clear();
-        foreach (var t in torches) if (t.sqrMagnitude < Near * Near) flames.Add(t);
+        for (int k = 0; k < torches.Count; k++)
+            if (torches[k].sqrMagnitude < Near * Near) flames.Add(torches[k]);
         if (toldFor > 0f) flames.Add(told);
         toldFor -= seconds;
         awakeFor = flames.Count > 0 || Burning ? CoolsFor : awakeFor - seconds;
@@ -98,8 +99,9 @@ public sealed class OldFireKept
         }
         telling -= seconds;
         if (telling > 0f) return;
-        foreach (var t in torches)
+        for (int k = 0; k < torches.Count; k++)
         {
+            var t = torches[k];
             if (t.sqrMagnitude > Near * Near) continue;
             telling = TellsEvery;
             others.Flame(t);

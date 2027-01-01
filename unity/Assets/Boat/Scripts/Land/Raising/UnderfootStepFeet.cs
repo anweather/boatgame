@@ -32,11 +32,12 @@ public sealed partial class UnderfootStep
         if (g.footing is { IsCompleted: true }) Footed(island, g, held);
         else if (g.footing == null && (!g.footed || held.of != g || (here - g.footedAt).sqrMagnitude > FootMap.MovedBy * FootMap.MovedBy))
         {
-            var feet = g.feet;
             g.footingAt = here;
-            g.footing = LowWork.Run(() => feet.Round(here));
+            g.footing = LaidRound(g.feet, here);
         }
     }
+
+    static Task<FootMap.Laid> LaidRound(FootMap feet, Vector2 at) => LowWork.Run(() => feet.Round(at));
 
     static void Footed(RaisedIsland island, Made g, FeetHeld held)
     {

@@ -16,7 +16,8 @@ public sealed class HostPatchShare : IPatchShare
     readonly float every;
     PatchState[] sent;
     PatchRules rulesSent;
-    string dialsSent;
+    PatchDials dialsSent;
+    readonly System.Collections.Generic.List<PatchDials> skinDialsSent = new();
     double lastAt = double.NegativeInfinity;
     int settlesSeen;
 
@@ -27,7 +28,7 @@ public sealed class HostPatchShare : IPatchShare
         every = 1f / sendsASecond;
         sent = PatchPack.Snapshot(set);
         rulesSent = set.Rules;
-        dialsSent = DialsText(set);
+        dialsSent = set.CopyDials(skinDialsSent);
         settlesSeen = set.Settles;
     }
 
@@ -38,13 +39,6 @@ public sealed class HostPatchShare : IPatchShare
     public long BytesSent { get; private set; }
 
     public int Sends { get; private set; }
-
-    static string DialsText(Patches set)
-    {
-        var t = new System.Text.StringBuilder();
-        foreach (var n in set.DialsRecord()) t.Append(n.name).Append('=').Append(n.value.ToString("R", System.Globalization.CultureInfo.InvariantCulture)).Append(';');
-        return t.ToString();
-    }
 
     public byte[] Due()
     {
@@ -65,13 +59,12 @@ public sealed class HostPatchShare : IPatchShare
     byte[] Changed()
     {
         bool rules = !Set.Rules.Equals(rulesSent);
-        string dials = DialsText(Set);
-        bool dialsChanged = dials != dialsSent;
+        bool dialsChanged = !Set.HasDials(dialsSent, skinDialsSent);
         if (!rules && !dialsChanged && !PatchPack.AnyChange(Set, sent)) return null;
         var message = PatchPack.Changes(Set, sent, rules, dialsChanged);
         sent = PatchPack.Snapshot(Set, sent);
         rulesSent = Set.Rules;
-        dialsSent = dials;
+        dialsSent = Set.CopyDials(skinDialsSent);
         BytesSent += message.Length;
         Sends++;
         return message;
@@ -82,7 +75,7 @@ public sealed class HostPatchShare : IPatchShare
         if (!host) return null;
         sent = PatchPack.Snapshot(Set, sent);
         rulesSent = Set.Rules;
-        dialsSent = DialsText(Set);
+        dialsSent = Set.CopyDials(skinDialsSent);
         settlesSeen = Set.Settles;
         return PatchPack.Whole(Set);
     }
@@ -94,7 +87,7 @@ public sealed class HostPatchShare : IPatchShare
         settlesSeen = Set.Settles;
         sent = PatchPack.Snapshot(Set, sent);
         rulesSent = Set.Rules;
-        dialsSent = DialsText(Set);
+        dialsSent = Set.CopyDials(skinDialsSent);
         return taken;
     }
 }

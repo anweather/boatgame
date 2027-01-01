@@ -132,13 +132,13 @@ public sealed partial class PassengerVoyage
     {
         if (s.looking) return false;
         if (s.noWayToHer) return MayBeFetched(s) ? PaddledToHer(who, one, s) : Once(who, PassengerSays.NoWayToHer, s.world);
-        IsTaken(who, one, s, s.toHer, (s.toHer?.Lasts(PassengerPaces.Walks(who)) ?? 0f) + s.toTheRaft / PassengerPaces.Walks(who) + StepsAboard);
+        IsTaken(one, s, s.toHer, (s.toHer?.Lasts(PassengerPaces.Walks(who)) ?? 0f) + s.toTheRaft / PassengerPaces.Walks(who) + StepsAboard);
         return true;
     }
 
     static bool Answers(Vector2 at, PassengerSeen s) => s.crew.Exists(c => c.aboard && c.raised && World.Distance(c.at, at) < Earshot && Mathf.Abs(Mathf.DeltaAngle(c.looks, Bearing(c.at, at))) < MeansThem);
 
-    void IsTaken(int who, PassengerOne one, PassengerSeen s, ShoreWay way, float takes)
+    void IsTaken(PassengerOne one, PassengerSeen s, ShoreWay way, float takes)
     {
         if (one.shore != PassengerShores.Told) told.voyage++;
         Aboard();
