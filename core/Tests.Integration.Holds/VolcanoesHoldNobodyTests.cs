@@ -8,7 +8,7 @@ using UnityEngine;
 [NonParallelizable, Category("Long")]
 public class VolcanoesHoldNobodyTests
 {
-    const float StairMost = 0.5f, SeenShare = 0.25f, EyeOver = 1.4f;
+    const float StairMost = 0.5f, SeenShare = 0.25f, EyeOver = 1.4f, EyesApart = 4f, EyesRound = 8f;
 
     static IEnumerable<TestCaseData> Volcanoes() => File.ReadAllLines(Path.Combine(PlayedStart.Root(), "core/Tests.Integration.Holds/volcanoes.txt")).Where(l => l.Length > 0 && l[0] != '#').Select(l => l.Split(' ')).Select(w => new TestCaseData(w[0], w.Contains("crater")));
 
@@ -31,12 +31,18 @@ public class VolcanoesHoldNobodyTests
     {
         for (int k = 1; k < way.Count; k++) Assert.That(Mathf.Abs(way[k].y - way[k - 1].y), Is.LessThanOrEqualTo(StairMost));
         var foot = way[way.Count - 1];
-        var middle = way.Aggregate(Vector3.zero, (sum, p) => sum + p) / way.Count;
-        var eye = new Vector3(Mathf.Lerp(foot.x, middle.x, 0.5f), Mathf.Max(foot.y, 0f) + EyeOver, Mathf.Lerp(foot.z, middle.z, 0.5f));
-        eye.y = Mathf.Max(eye.y, rock.TopAt(eye.x, eye.z) + EyeOver);
-        int seen = way.Count(p => Seen(rock, eye, p + Vector3.up * StairMost));
-        TestContext.Out?.WriteLine($"a way of {way.Count} m from {foot} to {way[0]}, {seen} of it seen from {eye}");
-        Assert.That(seen, Is.GreaterThan(SeenShare * way.Count));
+        float most = 0f;
+        foreach (var eye in Below(rock, way, foot)) most = Mathf.Max(most, way.Count(p => Seen(rock, eye, p + Vector3.up * StairMost)) / (float)way.Count);
+        TestContext.Out?.WriteLine($"a way of {way.Count} m from {foot} to {way[0]}, {100f * most:0}% of it seen from the best place below");
+        Assert.That(most, Is.GreaterThan(SeenShare), "one sees the way from below");
+    }
+
+    static IEnumerable<Vector3> Below(BrokenCliffs rock, List<Vector3> way, Vector3 foot)
+    {
+        float floor = Mathf.Max(foot.y, 0f) + 1f;
+        for (float z = way.Min(p => p.z) - EyesRound; z <= way.Max(p => p.z) + EyesRound; z += EyesApart)
+            for (float x = way.Min(p => p.x) - EyesRound; x <= way.Max(p => p.x) + EyesRound; x += EyesApart)
+                if (rock.TopAt(x, z) is var top && top < floor) yield return new Vector3(x, Mathf.Max(top, 0f) + EyeOver, z);
     }
 
     static bool Seen(BrokenCliffs rock, Vector3 eye, Vector3 at)

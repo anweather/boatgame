@@ -42,6 +42,8 @@ IslandMaker/City/Villages/PeakHanging.cs reads the kit recipes the place is draw
 LandPlan/KnownTiles.cs is read by every worker at once through ConcurrentDictionary, and a page has one thread and no such dictionary
 LandPlan/NearSquares.cs hands each square's making to a worker and goes on, and a page has one thread
 LandPlan/PlantSquares.cs asks the island's planting, which reads the grown home's ground through Span<float>
+LandPlan/CraterWay.cs is asked by BrokenCliffsCrater.cs alone, which stays behind; not yet tried in a page
+LandPlan/LeastFirst.cs is asked by CraterWay.cs and BrokenCliffsCrater.cs alone, which stay behind; not yet tried in a page
 LandPlan/BrokenCliffsCrater.cs is a part of BrokenCliffs.cs (not-yet.txt), laid with BrokenCliffsWedged.cs by the same workers (LowWork), and a page has one thread
 LandPlan/BrokenCliffsWedged.cs is the other half of BrokenCliffs.cs (not-yet.txt), and hands each look to a worker (LowWork), and a page has one thread
 LandPlan/BrokenCliffsRocky.cs is the part of BrokenCliffs.cs (not-yet.txt) that asks only whether a place is rock

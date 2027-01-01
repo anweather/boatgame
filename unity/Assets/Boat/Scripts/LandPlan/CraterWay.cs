@@ -56,17 +56,23 @@ public sealed class CraterWay
         var most = new List<int>();
         while (left.Count > most.Count)
         {
-            var some = new List<int> { left.Min };
-            left.Remove(some[0]);
-            for (int at = 0; at < some.Count; at++)
-                for (int d = 0; d < 9; d++)
-                {
-                    int o = some[at] + (d / 3 - 1) * wide + d % 3 - 1;
-                    if (left.Remove(o)) some.Add(o);
-                }
+            var some = Together(left);
             if (some.Count > most.Count) most = some;
         }
         return most;
+    }
+
+    List<int> Together(SortedSet<int> left)
+    {
+        var some = new List<int> { left.Min };
+        left.Remove(some[0]);
+        for (int at = 0; at < some.Count; at++)
+            for (int d = 0; d < 9; d++)
+            {
+                int o = some[at] + (d / 3 - 1) * wide + d % 3 - 1;
+                if (left.Remove(o)) some.Add(o);
+            }
+        return some;
     }
 
     bool Within(int i, int j) => i > 0 && j > 0 && i < wide - 1 && j < deep - 1;

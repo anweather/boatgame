@@ -53,15 +53,7 @@ public sealed partial class BrokenCliffs
         for (int from = 0; from < seen.Length; from++)
         {
             if (seen[from] || !Deep(from)) continue;
-            var some = new List<int> { from };
-            seen[from] = true;
-            for (int at = 0; at < some.Count; at++)
-                foreach (int o in OnTheGridBy(some[at]))
-                {
-                    if (seen[o] || !Deep(o)) continue;
-                    seen[o] = true;
-                    some.Add(o);
-                }
+            var some = Together(from, seen, Deep);
             float low = Mathf.Max(0f, some.Min(k => heights[k]));
             if (some.Count < least || some.Exists(k => easy[k] && heights[k] < low + FromTheWater)) continue;
             var lo = new Vector2(some.Min(k => k % n), some.Min(k => k / n)) * step - Vector2.one * (half + CraterRound);
@@ -73,6 +65,20 @@ public sealed partial class BrokenCliffs
         return found;
 
         bool Deep(int k) => spills[k] - Mathf.Max(0f, heights[k]) > CraterDeep;
+    }
+
+    List<int> Together(int from, bool[] seen, Func<int, bool> deep)
+    {
+        var some = new List<int> { from };
+        seen[from] = true;
+        for (int at = 0; at < some.Count; at++)
+            foreach (int o in OnTheGridBy(some[at]))
+            {
+                if (seen[o] || !deep(o)) continue;
+                seen[o] = true;
+                some.Add(o);
+            }
+        return some;
     }
 
     void Shed(int[] sides)
@@ -191,7 +197,7 @@ public sealed partial class BrokenCliffs
         return found.Way();
     }
 
-    const float EdgeFills = 60f, SlabsUneven = 0.3f;
+    const float EdgeFills = 60f, SlabsUneven = 0.3f, SlabThick = 2.6f;
 
     void Shelve(Vector3 at, float wide, WedgedStones more, HashSet<(int x, int z)> touched)
     {
@@ -202,7 +208,7 @@ public sealed partial class BrokenCliffs
                 float far = (i - at.x) * (i - at.x) + (j - at.z) * (j - at.z), low = TopAt(i, j);
                 if (far > wide * wide || !InHole(i, j)) continue;
                 float to = at.y - (far > 0.5f ? SlabsUneven * Seeded.Unit(seed, i >> 1, j >> 1, Salt + 70) : 0f);
-                if (to <= low + 0.1f || to > low + EdgeFills || !more.Wedge(i, j, low - UnderFloor, to)) continue;
+                if (to <= low + 0.1f || to > low + EdgeFills || !more.Wedge(i, j, Mathf.Max(low - UnderFloor, to - SlabThick - SlabsUneven * 4f * Seeded.Unit(seed, i >> 2, j >> 2, Salt + 71)), to)) continue;
                 shelved[(i, j)] = shelved.TryGetValue((i, j), out float had) ? Mathf.Max(had, to) : to;
                 touched.Add((i >> 5, j >> 5));
             }

@@ -64,7 +64,7 @@ public static class Program
         var island = HeldIsland.Raised(HeldAsked.Plan(world, w[1]), world, false);
         var rock = island.Of<BrokenCliffsStep.Made>().rock;
         (rock as ILooksAgain)?.LookAgain();
-        foreach (var way in BrokenCliffs.In(rock).WaysOut) Console.WriteLine($"laid {way.Count}: {string.Join(" ", way.Where((_, k) => k % 8 == 0 || k == way.Count - 1))}");
+        foreach (var way in BrokenCliffs.In(rock).WaysOut) Console.WriteLine($"laid {way.Count}: {string.Join(" ", way.Where((_, k) => k % 8 == 0 || k == way.Count - 1).Select(p => $"({p.x:0}, {p.y:0.0}, {p.z:0}) ground {BrokenCliffs.In(rock).Drawn(p.x, p.z):0.0};"))}");
         MadeWhole.Fill(island);
         var fine = HeldIsland.Asked(island, place, HeldAsked.Fine);
         foreach (var way in BrokenCliffs.In(rock).WaysOut) Console.WriteLine($"walked by itself: {LaidWays.Walked(fine, way)}");
