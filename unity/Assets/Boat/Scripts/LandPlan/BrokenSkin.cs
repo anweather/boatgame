@@ -7,7 +7,7 @@ public struct StoneFace
 {
     public RockSide side;
     public byte young, tone;
-    public bool soft, scar, column, fresh;
+    public bool soft, scar, column, fresh, grit, stone;
 }
 
 public sealed partial class BrokenSkin
@@ -142,8 +142,8 @@ public sealed partial class BrokenSkin
             {
                 float px = (ox + x) * cell, pz = (oz + z) * cell;
                 int c = z * S + x;
-                ground[c] = of.Ground(px, pz);
-                heaped[c] = of.Heap(px, pz);
+                ground[c] = of.Ground(px, pz, cell >= 2f);
+                heaped[c] = of.Heap(px, pz, cell >= 2f);
                 spares[c] = of.Spare(px, pz);
             }
         var index = bench.index;
@@ -373,6 +373,12 @@ public sealed partial class BrokenSkin
         At(air, out var outside);
         hit = (rock + air) * 0.5f;
         face = new StoneFace { side = inside.side };
+        if (outside.hewn && !broke)
+        {
+            n = of.cuts.Slope(hit);
+            face = new StoneFace { side = RockSide.Wall, scar = true, young = 2, fresh = n.y > TroddenBare };
+            return;
+        }
         if (inside.piece != null)
         {
             ref readonly var l = ref inside.piece.Leaf(inside.leaf);
@@ -388,7 +394,10 @@ public sealed partial class BrokenSkin
                 return;
             }
             face.tone = stone.tone;
-            face.young = (byte)(old ? 0 : 1 + (stone.stone & 3));
+            bool tumbled = of.Tumbled(hit.x, hit.z);
+            face.young = (byte)(old || of.stoned && !tumbled ? 0 : 1 + (stone.stone & 3));
+            face.grit = of.stoned && !tumbled && n.y > (of.Faced ? GritBanks : GritLies);
+            face.stone = of.stoned && !face.grit;
             face.fresh = of.scars.Heaped(hit.x, hit.z);
             return;
         }
@@ -491,7 +500,9 @@ public sealed partial class BrokenSkin
         n = of.WornSlope(inside, inward);
     }
 
-    const float RimDeep = 1.8f;
+    const float RimDeep = 1.8f, GritLies = 0.62f, GritBanks = 0.36f;
+
+    const float TroddenBare = 0.6f;
 
     static bool Parted(in BrokenCliffs.Place a, in BrokenCliffs.Place b)
     {

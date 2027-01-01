@@ -9,6 +9,12 @@ public sealed partial class BrokenCliffs
 
     public uint RockyUp(int x, int y, int z, int one, float ground, float heaped, Seen seen)
     {
+        uint bits = UnhewnUp(x, y, z, one, ground, heaped, seen);
+        return cuts == null || bits == 0u || seen.Unhewn ? bits : bits & ~cuts.TakesUp(x / (float)Unit, y / (float)Unit, z / (float)Unit, one / (float)Unit);
+    }
+
+    uint UnhewnUp(int x, int y, int z, int one, float ground, float heaped, Seen seen)
+    {
         const int Side = 32;
         int heap = 0, top = 0;
         while (top < Side && (y + top * one) / (float)Unit is var up && (up < heaped || up < ground))

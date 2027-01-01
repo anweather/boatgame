@@ -58,6 +58,11 @@ scales, b fine litter, a how hollow), `Shaders/TroddenGround.hlsl` draws it with
 is a word in `TroddenWork`, a case in the map and one in the bits. Settlements' sites: `IslandMaker/City/Trodden/`. In play only the
 starting village has one (`HomeVillageLaid.Tread`). `TroddenGroundTests`; the study `docs/design/studies/trodden-ground/README.md`.
 
+## The kit of steps (`Steps/`, 699)
+
+Where a path climbs, steps of what lies there. `StepsLaid` says where each lies and what a foot stands on (`Height`), and how far the land's mesh must keep below (`Under`); `StepsShapes` makes one mesh of them; `StepsWay.Round` leads a line
+round blocks; `StepsPlace.Chosen` picks the stuff. Nothing in the game lays them yet. How to use it: `docs/design/places/ledges-pass/steps-face.md`. `StepsKitTests`. Its lists are asked of `StepsSkin`, not `StepsShapes`, by the page's turner.
+
 ## Gotchas
 
 - `PathKit.hlsl`'s `PathVerge` and `PathVerge.cs` must stay the same sums: change both, and the tests.

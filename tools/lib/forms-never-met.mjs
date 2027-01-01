@@ -3,6 +3,7 @@ const any = (f, words) => words.some((w) => f.has(w)), many = 'INSTANCING_ON', f
 const kinds = ['_ROCK_COLUMNS', '_ROCK_LAYERS', '_ROCK_GORGE', '_ROCK_GORGE_LAYERS', '_ROCK_PEAK', '_ROCK_STEM', '_ROCK_POOLS', '_ROCK_FLOWS', '_ROCK_KNOT', '_ROCK_FEET', '_ROCK_FEET_LAYERS', '_ROCK_FEET_KNOT', fades];
 const wholeSky = ['SKY_HIGH_CLOUDS', 'SKY_CLEAR_EVENING', 'SKY_NO_STRIPES'], skies = ['SKY_FLUFF', 'SKY_LOW_SUN', 'SKY_SEA', 'SKY_COMBED', 'SKY_GLOW', 'SKY_HEAPS', 'SKY_ALL', 'SKY_MIXED'];
 const boxes = ['SKY_KEPT', 'SKY_KEPT_RAYS', 'SKY_KEPT_STARS', 'SKY_KEPT_RAYS_STARS', 'SKY_STARS_HELD'], starred = ['SEA_ALL_STARS', 'SEA_ALL_STARS_LAMP', 'SEA_ALL_LOW'], seas = ['SEA_BLUE', 'SEA_TORN', 'SEA_GLOW', 'SEA_SILVER', 'SEA_ALL', ...starred];
+const withoutHeaps = ['_ROCK_COLUMNS', '_ROCK_FEET', '_ROCK_FEET_LAYERS', '_ROCK_GORGE', '_ROCK_GORGE_LAYERS', '_ROCK_GMASSES', '_ROCK_PEAK', '_ROCK_STEM', '_ROCK_POOLS', '_ROCK_PAVED'];
 
 export const rules = [
   { name: 'fog of another kind', never: (f) => !f.has('FOG_EXP2'), off: ['FOG_LINEAR', 'FOG_EXP'], on: ['FOG_EXP2'] },
@@ -10,6 +11,7 @@ export const rules = [
   { name: 'many in one draw with no sky in them', never: (f) => f.has('_ENVIRONMENTREFLECTIONS_OFF') && f.has(many), off: [many] },
   { name: 'a paved floor in rock of another kind', never: (f) => f.has('_ROCK_PAVED') && any(f, kinds), off: kinds },
   { name: "a mountain's cloud in front of one the sky passes behind", never: (f) => f.has('SKY_COAST') && f.has('SKY_MOUNTAIN'), off: ['SKY_COAST'] },
+  { name: "a heap's grit in rock that has no such heap", shader: cliff, never: (f) => f.has('_HEAP_GRIT') && any(f, withoutHeaps), off: ['_HEAP_GRIT'] },
   { name: 'a new high cloud, evening or march in a sky without its looks', never: (f) => any(f, wholeSky) && !any(f, ['SKY_ALL', 'SKY_MIXED']), off: wholeSky },
   { name: 'a broken cliff many in one draw while it fades', shader: cliff, never: (f) => f.has(many) && f.has(fades), off: [many] },
   { name: 'a broken cliff many in one draw in rock with no loose stones', shader: cliff, where: '_ROCK_COLUMNS', never: (f) => f.has(many) && !f.has('_ROCK_COLUMNS'), off: [many] },

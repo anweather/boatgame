@@ -1,0 +1,10 @@
+{
+ "brief": 697,
+ "branch": "look/worn-edges",
+ "ready": true,
+ "page": null,
+ "look": ["2-before-and-now.jpg", "6-what-is-still-wrong.jpg", "3-two-to-forty-metres.jpg"],
+ "wrong": ["the broken cliffs (656) and the cliff city's rock are not done: their skin's triangles do not follow the edges", "a spike is left at some peaks and small nibs at other corners", "dark fold lines across one shaded jungle outcrop", "blocks with narrow faces stay nearly sharp, and lava changes little", "the shadow and what feet meet are still the uncut rock's", "never run in Unity, never timed on a card; the depth pass has the cut too and is not counted; making the edges takes 490 ms at home, on the worker"],
+ "next": ["the PC times the depth pass, a frame before the dry plain's outcrops, and the making of the home island", "the new form of Land.shader in the recordings of forms", "the cliffs' edges worked out from their blocks before the skin is laid", "a fifth edge, or one triangle, at the peaks that keep a spike"],
+ "ask": null
+}

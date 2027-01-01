@@ -149,9 +149,23 @@ public partial class Islands : MonoBehaviour, IGroundHere
 
     void Later()
     {
+        nearestFirst.Clear();
         foreach (var b in built.Values)
-            if (b.later != null && b.root != null) LaterSome(b);
+            if (b.later != null && b.root != null) nearestFirst.Add(b);
+        if (nearestFirst.Count == 0 || !FrameShare.Now.Begin("Islands.Later", GameClock.Frame, GameClock.WorkerSeconds, true)) return;
+        if (nearestFirst.Count > 1) nearestFirst.Sort(nearer ??= (a, b) => Off(a).CompareTo(Off(b)));
+        foreach (var b in nearestFirst)
+        {
+            LaterSome(b);
+            if (!FrameShare.Now.Left(GameClock.WorkerSeconds)) break;
+        }
+        FrameShare.Now.End(GameClock.WorkerSeconds);
     }
+
+    readonly List<RaisedIsland> nearestFirst = new();
+    System.Comparison<RaisedIsland> nearer;
+
+    float Off(RaisedIsland b) => (b.plan.centre - eyes[0]).magnitude - b.plan.half;
 
     static void LaterSome(RaisedIsland b)
     {
@@ -398,6 +412,7 @@ public partial class Islands : MonoBehaviour, IGroundHere
         }
         BeginInTurn(atOnce);
         gone.Clear();
+        hardening.Clear();
         foreach (var pair in built)
         {
             var b = pair.Value;
@@ -417,8 +432,9 @@ public partial class Islands : MonoBehaviour, IGroundHere
                 b.FaultSaid = b.making.IsFaulted;
                 if (b.making.IsCompleted && !b.making.IsFaulted) Raise(b, atOnce);
             }
-            else if (!b.coming.Solid && b.baking != null && b.baking.IsCompleted) CollideSome(b);
+            else if (!b.coming.Solid && b.baking != null && b.baking.IsCompleted) hardening.Add(b);
         }
+        Harden();
         foreach (long key in gone)
         {
             var b = built[key];
@@ -428,6 +444,20 @@ public partial class Islands : MonoBehaviour, IGroundHere
         }
         leaving.Look();
         foreach (var s in RaisingStep.ByRaise) s.Looked(this, eyes[0]);
+    }
+
+    readonly List<RaisedIsland> hardening = new();
+
+    void Harden()
+    {
+        if (hardening.Count == 0 || !FrameShare.Now.Begin("Islands.Collide", GameClock.Frame, GameClock.WorkerSeconds, true)) return;
+        if (hardening.Count > 1) hardening.Sort(nearer ??= (a, b) => Off(a).CompareTo(Off(b)));
+        foreach (var b in hardening)
+        {
+            CollideSome(b);
+            if (!FrameShare.Now.Left(GameClock.WorkerSeconds)) break;
+        }
+        FrameShare.Now.End(GameClock.WorkerSeconds);
     }
 
     readonly List<Vector2> eyes = new();

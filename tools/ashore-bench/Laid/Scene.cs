@@ -106,7 +106,7 @@ public static class Scene
         }
         int groundTris = tris.Count / 3;
         int nearCount = NearFirst(tris, island, asked.Select(a => FarScene.Eye(view.animals == "lion" || view.animals != null && a.StartsWith("see", StringComparison.Ordinal) ? "landing" : a, plan, of.eyes).Item1).ToList());
-        Shadeless(corners, tris, island.Of<RocksStep.Made>().cut?.Where(p => At(p.square) >= 0).Select(p => AsTheCardReads(p.levels[At(p.square)])).Select(c => (c.verts, c.normals, c.colors, c.looks, c.lichens, c.tris)), out int rocks);
+        Shadeless(corners, tris, island.Of<RocksStep.Made>().cut?.Where(p => At(p.square) >= 0).Select(p => AsTheCardReads(p.levels[At(p.square)])).Select(c => (c.verts, c.normals, c.colors, c.looks, c.lichens, c.tris)), out int rocks, island.Of<RocksStep.Made>().cut?.Where(p => At(p.square) >= 0).Select(p => (p.levels[At(p.square)].edges, p.levels[At(p.square)].turns, p.levels[At(p.square)].inner)));
         int stonesFrom = tris.Count;
         Shadeless(corners, tris, island.Of<PathStonesStep.Made>().pieces?.Where(p => At(p.square) >= 0).Select(p => p.levels[At(p.square)]).Select(c => (c.verts, c.normals, c.colors, (Vector4[])null, (Vector4[])null, c.tris)), out int stones);
         Console.WriteLine($"ground {groundTris}, rocks {rocks}, stones {stones} triangles{(behind != null ? ", as the game shows them to the first eye" : "")}");
@@ -350,7 +350,7 @@ public static class Scene
             int ashore = animals?.Write(folder, id, eye, at) ?? 0;
             var feet = island.Of<UnderfootStep.Made>().feet?.Round(new Vector2(eye.x, eye.z));
             if (feet != null) Map($"_StoneFeet{seen.Count}", FootMap.Wide, FootMap.Wide, feet.rgba, 4);
-            seen.Add($"{{\"name\":\"{(view.film > 1 ? $"{name}{seen.Count / view.film}-{frame:000}" : asked.Count(x => x == name) > 1 ? name + seen.Count : name)}\",\"id\":\"{id}\",\"far\":{(far ? "true" : "false")},\"bare\":{(bare ? "true" : "false")},\"left\":{left.ToString("0.000", Inv)},\"feet\":{(feet == null ? "null" : $"{{\"map\":\"_StoneFeet{seen.Count}\",\"rect\":{N(feet.Rect.x, feet.Rect.y, feet.Rect.z, feet.Rect.w)}}}")},\"eye\":{N(eye.x, eye.y, eye.z)},\"at\":{N(at.x, at.y, at.z)},\"gorge\":{gorge?.Before(eye) ?? "[]"},\"played\":{played.Json()},\"grass\":{patch.tris.Length},\"sea\":{sea},\"ashore\":{ashore},\"beasts\":{beasts?.Write(id) ?? "[]"},\"said\":\"{animals?.said}\",\"triangles\":{N(triangles)},{film?.Fields(folder, id, seen.Count, eye)}\"dear\":{{{string.Join(",", byKind.OrderByDescending(x => x.Value.Sum()).Take(9).Select(x => $"\"{x.Key}\":{N(x.Value)}"))}}},\"draws\":{drawn.Count},\"dots\":{dots.ToString("0", Inv)},\"drawn\":[{string.Join(",", drawn)}]}}");
+            seen.Add($"{{\"name\":\"{(view.film > 1 ? $"{name}{seen.Count / view.film}-{frame:000}" : asked.Count(x => x == name) > 1 ? name + seen.Count : name)}\",\"id\":\"{id}\",\"planks\":{(!far && PlankLaid.Any(island) ? PlankLaid.Write(folder, id, island, eye) : 0)},\"far\":{(far ? "true" : "false")},\"bare\":{(bare ? "true" : "false")},\"left\":{left.ToString("0.000", Inv)},\"feet\":{(feet == null ? "null" : $"{{\"map\":\"_StoneFeet{seen.Count}\",\"rect\":{N(feet.Rect.x, feet.Rect.y, feet.Rect.z, feet.Rect.w)}}}")},\"eye\":{N(eye.x, eye.y, eye.z)},\"at\":{N(at.x, at.y, at.z)},\"gorge\":{gorge?.Before(eye) ?? "[]"},\"played\":{played.Json()},\"grass\":{patch.tris.Length},\"sea\":{sea},\"ashore\":{ashore},\"beasts\":{beasts?.Write(id) ?? "[]"},\"said\":\"{animals?.said}\",\"triangles\":{N(triangles)},{film?.Fields(folder, id, seen.Count, eye)}\"dear\":{{{string.Join(",", byKind.OrderByDescending(x => x.Value.Sum()).Take(9).Select(x => $"\"{x.Key}\":{N(x.Value)}"))}}},\"draws\":{drawn.Count},\"dots\":{dots.ToString("0", Inv)},\"drawn\":[{string.Join(",", drawn)}]}}");
         }
         if (farAsked) FarScene.Write(folder, plan, seed);
         if (film != null)
@@ -454,14 +454,16 @@ public static class Scene
         return new RocksStep.Level { verts = Array.ConvertAll(c, k => k.position), normals = Array.ConvertAll(c, k => k.WaySeen), colors = Array.ConvertAll(c, k => k.ColourSeen), looks = l.looks == null ? null : Array.ConvertAll(RocksStep.LookedCorners(l), k => k.LookSeen), lichens = Array.ConvertAll(c, k => k.LichenSeen), tris = l.tris };
     }
 
-    static void Shadeless(List<float> corners, List<int> tris, IEnumerable<(Vector3[] v, Vector3[] n, Color[] c, Vector4[] looks, Vector4[] lichens, int[] tris)> pieces, out int count)
+    static void Shadeless(List<float> corners, List<int> tris, IEnumerable<(Vector3[] v, Vector3[] n, Color[] c, Vector4[] looks, Vector4[] lichens, int[] tris)> pieces, out int count, IEnumerable<(Vector4[] edges, Vector2[] turns, float[] inner)> edges = null)
     {
         count = 0;
         if (pieces == null) return;
+        var told = edges?.GetEnumerator();
         foreach (var p in pieces)
         {
+            var near = told != null && told.MoveNext() ? told.Current : default;
             int from = corners.Count / 22;
-            for (int k = 0; k < p.v.Length; k++) Corner(corners, p.v[k], p.n[k], p.c[k], p.looks != null ? p.looks[k] : Vector4.zero, Vector4.zero, p.lichens != null ? p.lichens[k] : Vector4.zero);
+            for (int k = 0; k < p.v.Length; k++) Corner(corners, p.v[k], p.n[k], near.inner != null ? NearRockCorner.Colour(p.c[k], near.inner[k], near.turns[k]) : p.c[k], near.turns != null ? NearRockCorner.Look(p.looks != null ? p.looks[k] : Vector4.zero, near.turns[k]) : p.looks != null ? p.looks[k] : Vector4.zero, near.edges != null ? near.edges[k] : new Vector4(RockEdges.Nothing, RockEdges.Nothing, RockEdges.Nothing, RockEdges.Nothing), p.lichens != null ? p.lichens[k] : Vector4.zero);
             foreach (int t in p.tris) tris.Add(from + t);
             count += p.tris.Length / 3;
         }

@@ -54,6 +54,7 @@ public sealed partial class BrokenCliffs
         var (looks, surely) = doubted();
         if (layers?.masses != null) WedgeInMasses(Joined(looks), surely);
         else WedgeHollows(Joined(looks), surely, new());
+        WalkedColumns.LetGo();
         doubted = null;
         ForgetLowest();
         LetNearGo();

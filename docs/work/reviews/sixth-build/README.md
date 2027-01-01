@@ -4,6 +4,67 @@ Brief 669, 31 December 2026, branch `stack/play-full-speed-6`, on the finished f
 
 **In short.** Twenty branches are in, each a merge of its own with its tests, and all the PC's mends. The game holds far less in memory, a great city stands within seconds, and the rock is new wherever one looks: the ordinary islands' cliffs, the cliff city's wall, the great outcrops and every loose stone. **Holes one falls through along rivers and brooks, which the fifth build has, are closed.** Seven of the great cities have houses of their own shape instead of plain boxes, and an eleventh start lies in the cliff city's bay. **The chalk city, the great city nearest home, still stands in plain blocks:** its houses have a switch of their own that nobody has said yes to (the question is at the end).
 
+## On the PC, 31 December, until 18:30
+
+Built with Unity at 17:19 from `01eb2a203` on `stack/play-full-speed-6-unity`, in `unity/Builds/play-full-speed-6`. Every start was walked by a script and its pictures looked at; nobody has played it yet. The lines below about "no Unity" are of the time before.
+
+**Mended there**
+
+| What a player met | The cause | Now |
+|---|---|---|
+| 52 frames a second in the bay of the giant's city, with a hitch five times a second | For a stretch of surf that is nowhere, the game asked every 4 m from the city to the middle of the world, 103 km, whether land lies between | 152 |
+| A hitch of 90 to 150 ms every two seconds off the cliff city | The birds near by were made anew with each look (the fifth build does it too) | start 11's bay, settled: 82 before, 136 after both mends |
+| White clouds before the great fall's shore on a fair morning, in one run of two | A fair day's swell threw a gale's spray up the cliff | none in six pictures |
+| Start 11 began in the evening | The sun stands nine hours on at the cliff city | sunrise, and morning in the bay |
+| The chalk city in plain blocks | its switch was off | `-chalk-houses` on for everybody: flint, chalk corners, thatch |
+| The cities' streets flat grey (the fifth too) | `-paved-streets` was off | in all eleven start files, not yet on for everybody: [grey and paved](streets-grey-and-paved.jpg) |
+
+**Frames a second, 2560 by 1440, beside the fifth build**
+
+| Place | Fifth | Sixth |
+|---|---|---|
+| Home from the sea, minutes 2, 3, 4, 5, 6 | 135, 147, 147, 148, not taken | 140, 154, 156, 158, 152 |
+| The village at home; looking back | 136; 174 | 139; 173 |
+| Castle town: bay, quay, market, hall, market in the dark | 150, 157, 121, 132, 159 | 152, 153, 123, 128, 166 * |
+| Castle island: gate, village, red gates, shrine | 152, 219, 155, 217 | 153, 224, 158, 212 * |
+| Valley: mouth, meadow, lake, fall, ledges, cliff, above | 135, 135, 127, 135, 131, 143, 148 | 133, 137, 131, 139, 134, 143, 154 * |
+| River's mouth, six places | 149, 149, 134, 131, 123, 137 | 147, 152, 129, 130, 128, 140 |
+| Great fall: gorge, close, behind, old fire, rim, above | 153, 180, 166, 221, 161, 143 | 132, 165, 152, 194, 149, 131 * |
+| City above the clouds | 161 | 147 * |
+| Cities on foot with paved streets: chalk, cliff, giant's, ships' | not taken | 157 to 267, 132 to 258, 218 to 298, 160 to 233 |
+| Sail in, lying in the bay: chalk, giant's, ships' | not taken | 110 to 125 *, 148 to 152, 114 to 120 * |
+| Start 11's bay: just arrived; settled | no such start | 75; 136 |
+
+\* measured on the build of 15:15, before the mends; not measured again. The cliff city's were taken while Unity worked beside it, and the chalk city's in part.
+
+From the click until you can move: 34 s the first time, 18 s after (the fifth 32 to 35, and 18 to 19).
+
+**The paving was walked:** about five minutes down the middle of the chalk city's streets without a stop (not to the walk's end), and crosswise at three spots over edges and steps, twelve ways out and back. The five stops were house walls, a barrel and a garden wall. At noon no pixel of it is burnt white.
+
+**Still wrong, worst first**
+
+1. The first ten seconds at home in starts 8 and 9 run at 43 to 46: the plants drawn in take some 10 ms of every frame (`IslandPlantsStep.Draw`). Start 8 gave 153 two minutes on. Nobody measured those seconds in the fifth.
+2. Arriving in the cliff city's bay stops the game once for 2.8 s, and the first seconds there run at 75.
+3. At the great fall's gorge mouth a brown strip of old ground hangs in the air (island's own 346, -59). Its outer wall has one large flat face.
+4. The great fall is 7 to 14 % slower than in the fifth: dearer rock.
+5. Coming from the sea home stands still for 4.3 s once, early, as the fifth did.
+6. The game writes the same warning about shared index buffers into its log some 350 times a second at home, about 270 MB an hour (`HeldTogetherDrawn`, `CrowdTogetherDrawn`; the fifth too).
+7. The scripted walk up the cliff city's great stair sticks near its top (735.4, 48.6, 542.7), twice at the same spot and once more without the paving. A player's body set down three metres below it goes up the middle and the right side without a jump, and is stopped only on the earth beside the left edge. Why the walk sticks is not known; everything beyond that stair was not walked.
+8. In the cliff city a fire bowl stands sunk to its rim in the bank.
+9. At the giant's quay flat grey teeth stick out of the ground (the fifth too).
+
+**Not done:** the recording of the shaders' forms (about three hours), two players together, a dive beside a cliff, sunset from the crow's nest, and the walk in home's wood: the script stuck on the way in.
+
+**For the seventh, in this order**
+
+1. **The warning that fills the log.** `City/Scene/HeldTogetherDrawn.cs` (`Draw`) and `CrowdTogetherDrawn.cs` set a mesh's parts one after another each frame. Part 0 gets its new stretch while parts 3, 4 and 5 still hold last frame's, which overlap it, and Unity warns for each pair. Likely cure, not tried: set all parts in one call, or empty the old ones first.
+2. **The stop on arriving at the cliff city.** One of 2,831 ms, 138 s after the start, as the city has just arrived. **No step of the game's own takes it:** 2,809 ms are counted as waiting outside all of them, the dearest step is 4 ms. What is waited for is not known; the next look is at the render thread and the card in that one frame.
+3. **The brown strip at the great fall's gorge mouth,** by plain code and its tests.
+4. **The first ten seconds at home:** `IslandPlantsStep.Draw`, some 10 ms a frame in starts 8 and 9.
+5. `-paved-streets` on for everybody, when somebody has walked the other cities with it. The chalk is pale in full sun, not burnt white; whoever plays should say whether it is too bright.
+6. The cliff city's walk to its end: what holds it at the top of the great stair.
+7. The chalk city's and the ships' bays timed again with the surf mended; the great fall's rock made cheaper.
+
 ## What is in
 
 | | Branch | Switch |

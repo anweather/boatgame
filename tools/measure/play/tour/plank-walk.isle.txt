@@ -1,0 +1,14 @@
+fair
+hour 12
+isle plank-walk 6237.1 24808.4 225.6 5.0 307.8
+place plank-walk-sea
+see plank-walk-sea 225.6 5.0 307.8 143.3 17.0 263.0 60 12
+place plank-walk-stair
+see plank-walk-stair 179.2 20.0 242.0 165.6 23.0 251.0 70 12
+place plank-walk-boards
+see plank-walk-boards 143.3 29.1 263.0 132.8 28.5 268.8 70 12
+place plank-walk-low-sun
+see plank-walk-low-sun 143.3 29.1 263.0 132.8 28.5 268.8 70 18.1
+place plank-walk-night
+see plank-walk-night 143.3 29.1 263.0 132.8 28.5 268.8 70 21.5
+say done

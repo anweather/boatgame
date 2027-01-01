@@ -11,7 +11,7 @@ public sealed class CapTownInWorld : MonoBehaviour
     public const string Flag = "-cap-town", StartFlag = StartPlace.CapTownFlag;
     public const string KeptIn = "CapTown/town.bin", Called = "The town in the caps";
     public const int Rows = 150;
-    public const float LaysMs = 5f, HurriesMs = 28f, NearWithin = 420f, LitEvery = 0.12f, QuayYaw = 0f, RaftYaw = 301f;
+    public const float HurriesMs = 28f, NearWithin = 420f, LitEvery = 0.12f, QuayYaw = 0f, RaftYaw = 301f;
     public static readonly Vector3 QuayStand = new(300f, CapLanding.DeckHigh, 106f), RaftBerth = new(310.9f, 0.1f, 94.9f), QuayPost = new(306.7f, CapLanding.DeckHigh, 97.35f);
 
     public static CapTownInWorld Instance { get; private set; }
@@ -216,10 +216,11 @@ public sealed class CapTownInWorld : MonoBehaviour
     readonly System.Text.StringBuilder stages = new();
     int stage = -1, frames;
 
-    void Lay()
+    void Lay() => InTurn.Lay("CapTownInWorld.Lay", Arriving ? HurriesMs : 0.0, LayTill);
+
+    void LayTill(double until)
     {
         frames++;
-        double until = GameClock.WorkerSeconds + (Arriving ? HurriesMs : LaysMs) * 0.001;
         while (GameClock.WorkerSeconds < until)
         {
             if (laying.MoveNext())

@@ -8,7 +8,7 @@ public static class CastleIslesInPlay
     static void Begin()
     {
         if (!CastleIsleSwitch.On) return;
-        Task.Run(() => CastleIslesHanded.Whole);
+        LowWork.Run(() => CastleIslesHanded.Whole);
         new CastleIslesHanded(IslandWorld.Current) { Told = Say }.HandIn();
     }
 

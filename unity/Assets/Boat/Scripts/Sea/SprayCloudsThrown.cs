@@ -31,6 +31,10 @@ public sealed class SprayCloudsThrown
 
     public static float Gale(float strength, float from, float all) => Mathf.Clamp01((strength - from) / Mathf.Max(all - from, 0.01f));
 
+    public const float PlumeWhole = 4f, FairHigh = 0.15f, FairMany = 0.35f, FairWide = 0.3f, FairThick = 0.6f;
+
+    public static float Rough(float hs, float from) => Mathf.Clamp01((hs - from) / Mathf.Max(PlumeWhole - from, 0.01f));
+
     public static float PlumeHeight(float crest, float cliff) => Mathf.Min(10f + crest * 6f, cliff + crest * 2f + 10f);
 
     public void Forget()
@@ -79,7 +83,7 @@ public sealed class SprayCloudsThrown
             if (!shores.TryGetValue(p.centre, out var s))
             {
                 var plan = p;
-                shores[p.centre] = s = new Shore { finding = Task.Run(() => SeaCliffs.Of(plan)) };
+                shores[p.centre] = s = new Shore { finding = LowWork.Run(() => SeaCliffs.Of(plan)) };
             }
             watched.Add(s);
         }
@@ -141,18 +145,19 @@ public sealed class SprayCloudsThrown
     {
         var face = new Vector3(foot.facing.x, 0f, foot.facing.y);
         var along = new Vector3(-face.z, 0f, face.x);
-        float rise = PlumeHeight(crest, foot.high);
+        float rough = Rough(hs, plumeSea), wide = Mathf.Lerp(FairWide, 1f, rough), thick = Mathf.Lerp(FairThick, 1f, rough), many = Mathf.Lerp(FairMany, 1f, rough);
+        float rise = PlumeHeight(crest, foot.high) * Mathf.Lerp(FairHigh, 1f, rough);
         float up = Mathf.Sqrt(2f * 9.81f * 0.9f * rise);
         float power = Mathf.Clamp01(crest / Mathf.Max(hs * 1.4f, 0.5f));
-        int puffs = 14 + Mathf.RoundToInt(22f * power);
+        int puffs = Mathf.RoundToInt((14f + 22f * power) * many);
         for (int k = 0; k < puffs; k++)
             Puff(drawn, Plumes, at + along * ((scatter.Next() - 0.5f) * 10f) + face * (scatter.Next() * 1.5f),
                 Vector3.up * (up * (0.35f + 0.65f * scatter.Next())) + face * (1f + 4f * scatter.Next()) + along * ((scatter.Next() - 0.5f) * 3f) + wind * 0.2f,
-                2.2f + 1.6f * scatter.Next(), 3f + 3f * scatter.Next() + 0.12f * rise, 0.3f + 0.2f * scatter.Next());
-        int mist = 2 + Mathf.RoundToInt(4f * power);
+                (2.2f + 1.6f * scatter.Next()) * thick, (3f + 3f * scatter.Next()) * wide + 0.12f * rise, (0.3f + 0.2f * scatter.Next()) * thick);
+        int mist = Mathf.RoundToInt((2f + 4f * power) * rough);
         for (int k = 0; k < mist; k++)
             Puff(drawn, Clouds, at + Vector3.up * (rise * (0.3f + 0.6f * scatter.Next())) + along * ((scatter.Next() - 0.5f) * 10f) + face * (2f + 3f * scatter.Next()),
                 wind * (0.6f + 0.3f * scatter.Next()) + Vector3.up * (0.4f + 0.8f * scatter.Next()) + face * scatter.Next(),
-                5f + 4f * scatter.Next(), 4f + 4f * scatter.Next() + 0.12f * rise, 0.12f + 0.1f * scatter.Next());
+                5f + 4f * scatter.Next(), (4f + 4f * scatter.Next()) * wide + 0.12f * rise, 0.12f + 0.1f * scatter.Next());
     }
 }

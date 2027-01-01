@@ -43,7 +43,7 @@ public class Meteors : MonoBehaviour
     static void ReadAhead()
     {
         string folder = RulesFolder;
-        readAhead = System.Threading.Tasks.Task.Run(() =>
+        readAhead = LowWork.Run(() =>
         {
             var read = Warmed(Read(folder));
             Debug.Log("METEOR rules read and one cast of each kind played through, off the main thread");

@@ -33,7 +33,9 @@ public static class HomeAhead
         LowWork.InTheDark = home && Castaway.StartsWrecked;
         if (home) Begin(GroundHere.FirstSeed);
         VillageHomes.Laid?.Ahead(GroundHere.FirstSeed);
-        if (!StartPlace.AnotherIsle) LowWork.First(() => HomeLane.Of(GroundHere.FirstSeed));
+        if (StartPlace.AnotherIsle) return;
+        LowWork.First(() => HomeLane.Of(GroundHere.FirstSeed));
+        LowWork.First(() => HomeLane.LayTheRest(GroundHere.FirstSeed));
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

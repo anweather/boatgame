@@ -61,7 +61,7 @@ public sealed class PassengerShown : VillagePeople
     protected override void Before(LiveVillage village, float t)
     {
         if (now == null) return;
-        if (alive == null) System.Threading.Tasks.Task.Run(PassengerDecks.Prepare);
+        if (alive == null) LowWork.Run(PassengerDecks.Prepare);
         if (alive == null) heard = now.Told.next;
         alive = (PassengerAlive)village;
         if (now.scene.raft.there) alive.sway.Step(now.scene.raft.turn, GameClock.Step);

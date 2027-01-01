@@ -120,6 +120,7 @@ public sealed partial class PathStonesStep : RaisingStep
             g.near.Look(eyes[0] - island.plan.centre, atOnce);
             while (g.near.Left(out var gone, out _))
                 if (g.nearDrawn.Remove(gone, out var was)) was.Drop();
+            if (!atOnce && (!g.near.Ready || !FrameShare.Now.Begin("PathStonesStep.Near", GameClock.Frame, GameClock.WorkerSeconds))) continue;
             while (g.near.Arrived(out var at, out var piece))
             {
                 if (g.near.Why is { } why) Debug.LogException(why);
@@ -127,6 +128,7 @@ public sealed partial class PathStonesStep : RaisingStep
                 g.nearDrawn[at] = Raised(island, piece);
                 if (!atOnce) break;
             }
+            if (!atOnce) FrameShare.Now.End(GameClock.WorkerSeconds);
         }
     }
 

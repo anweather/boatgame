@@ -13,7 +13,7 @@ public static class WaysPlace
     public static readonly Vector3 OnFoot = new(4f, 1f, 0f), Aboard = BlackRiver.Begin;
     public const float FootYaw = 88f, RaftYaw = 86f;
 
-    public const float HandShare = 0.04f, HandShareAtTheMouth = 0.8f, StepsMs = 3f;
+    public const float HandShare = 0.04f, HandShareAtTheMouth = 0.8f;
 
     public static float HandShareAt(Vector3 inTheHall)
     {

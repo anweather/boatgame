@@ -232,9 +232,11 @@ public sealed class WaysInWorld : MonoBehaviour
         laying = laid.Laying(opened.kept, opened.sheets, opened.beds, eye).GetEnumerator();
     }
 
-    void Lay()
+    void Lay() => InTurn.Lay("WaysInWorld.Lay", Within(eye) || GameClock.RealFrameTime - laidFrom < 2f ? HurriesMs : 0.0, LayTill);
+
+    void LayTill(double until)
     {
-        double from = GameClock.WorkerSeconds, until = from + (Within(eye) || GameClock.RealFrameTime - laidFrom < 2f ? HurriesMs : WaysPlace.StepsMs) * 0.001, was = from;
+        double was = GameClock.WorkerSeconds;
         while (was < until)
         {
             bool more = laying.MoveNext();

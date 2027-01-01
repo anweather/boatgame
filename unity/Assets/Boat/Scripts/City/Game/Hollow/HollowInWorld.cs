@@ -11,7 +11,7 @@ using UnityEngine.SceneManagement;
 public sealed class HollowInWorld : MonoBehaviour
 {
     public const string Flag = DarkPlaces.HollowFlag, File = "hollow.town";
-    public const float LaysMs = 3f, HurriesMs = 24f, LitEvery = 0.2f, WaitsFor = 240f, StandsFor = 0.6f, Near = 3f, OnIt = 1.2f, Falls = 14f;
+    public const float HurriesMs = 24f, LitEvery = 0.2f, WaitsFor = 240f, StandsFor = 0.6f, Near = 3f, OnIt = 1.2f, Falls = 14f;
     public const int Rows = 153;
 
     public static HollowInWorld Instance { get; private set; }
@@ -274,9 +274,11 @@ public sealed class HollowInWorld : MonoBehaviour
         dark.thrown = () => ChairHour.Thrown(chair.Seconds);
     }
 
-    void Lay()
+    void Lay() => InTurn.Lay("HollowInWorld.Lay", Arriving ? HurriesMs : 0.0, LayTill);
+
+    void LayTill(double until)
     {
-        double from = GameClock.WorkerSeconds, until = from + (Arriving ? HurriesMs : LaysMs) * 0.001, was = from;
+        double was = GameClock.WorkerSeconds;
         while (was < until)
         {
             bool more = laying.MoveNext();

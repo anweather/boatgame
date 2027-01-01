@@ -89,8 +89,8 @@ public class PlacesSound : MonoBehaviour
             (breaksAt, breaksOpen) = (sea.level, open);
             line.Look(flat, SurfHeard.Reach(s.hs), breaks ??= Breaks);
             sheltering = (sheltering + 1) % SurfLine.Parts;
-            var from = line.points[sheltering].at;
-            landBetween[sheltering] = Sounds.Shelter(ear, new Vector3(from.x, sea.level, from.y));
+            var part = line.points[sheltering];
+            if (part.Sounds) landBetween[sheltering] = Sounds.Shelter(ear, new Vector3(part.at.x, sea.level, part.at.y));
         }
         line.Move(flat, far, GameClock.Step, SurfHeard.SteepBy(open));
         for (int i = 0; i < SurfLine.Parts; i++)

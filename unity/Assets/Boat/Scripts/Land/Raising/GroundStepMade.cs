@@ -137,7 +137,8 @@ public sealed partial class GroundStep : RaisingStep
         var cliffHole = CliffsStep.Hole(island);
         var brokenHole = cliffHole == null ? BrokenCliffsStep.Hole(island) : null;
         SkinOffTheRock.GivesWay(areas, WorkedOf(plan), plan, step, island.Of<BrokenCliffsStep.Made>().rock);
-        g.skin = areas != null && areas.Count > 0 ? FineGround.Of(areas, island.heights, k => island.colors[k], n, step, plan.half, plan.centre, plan.DrawnFine, WorkedOf(plan)?.Edges) : null;
+        var (truth, rocks, sill) = BrooksOnTheRock.Laid(island);
+        g.skin = areas != null && areas.Count > 0 ? FineGround.Of(areas, island.heights, k => island.colors[k], n, step, plan.half, plan.centre, truth, WorkedOf(plan)?.Edges, rocks, sill) : null;
         if (g.skin != null && !g.skin.Any) g.skin = null;
         if (UnderfootLook.On && made == null) g.bare = UnderfootBare.Of(plan, GroundLookStep.Worked(plan, island.Of<GroundLookStep.Made>()).Any);
         var streamed = GravelFine.CellsOf(island.Of<UnderfootStep.Made>().gravel = UnderfootLook.On ? GravelFine.On(made, island.heights, n, step, plan.half) : null);
@@ -201,7 +202,8 @@ public sealed partial class GroundStep : RaisingStep
         var bare = new GroundPoints(island, null);
         var brokenHole = BrokenCliffsStep.Hole(island);
         SkinOffTheRock.GivesWay(laying, WorkedOf(plan), plan, step, island.Of<BrokenCliffsStep.Made>().rock);
-        g.skin = laying != null && laying.Count > 0 ? FineGround.Of(laying, island.heights, FineGround.AskedOnce(bare.ColourAt), n, step, plan.half, plan.centre, plan.DrawnFine, WorkedOf(plan)?.Edges) : null;
+        var (truth, rocks, sill) = BrooksOnTheRock.Laid(island);
+        g.skin = laying != null && laying.Count > 0 ? FineGround.Of(laying, island.heights, FineGround.AskedOnce(bare.ColourAt), n, step, plan.half, plan.centre, truth, WorkedOf(plan)?.Edges, rocks, sill) : null;
         if (g.skin != null && !g.skin.Any) g.skin = null;
         var streamed = GravelFine.CellsOf(island.Of<UnderfootStep.Made>().gravel = UnderfootLook.On ? GravelFine.On(plan.made, island.heights, n, step, plan.half) : null);
         var cutting = g.skin != null ? LowWork.Run(() => FineSquare.Of(g.skin.verts, g.skin.tris, UnderfootLook.On, null, streamed)) : null;

@@ -30,7 +30,7 @@ public partial class Sailor
 
     void PoseWalking(Vector3 head, Quaternion facing, Quaternion turned, Vector3[] hand)
     {
-            for (int i = 0; i < 2; i++) hand[i] = Digging ? sandAt[i] : HeldOn(i, head, turned) ?? SailorSums.HandAhead(head, facing, i);
+            for (int i = 0; i < 2; i++) hand[i] = Digging ? sandAt[i] : HandOnChain(i) ?? HeldOn(i, head, turned) ?? SailorSums.HandAhead(head, facing, i);
             var feet = feetAfoot;
             var hips = SailorSums.WalkPose(head, transform.position, turned, stroke, moving, feet);
             if (arms != null)

@@ -94,6 +94,7 @@ Play/ChafedSheets.cs steppedAt looks
 Play/Hurrying.cs nextWind held: while hurried the wind is not looked at till then; another branch has the file
 Play/LeapPlanned.cs world sum
 Play/SailorResting.cs worldWas looks
+Play/MinutesTold.cs from,coreFrom own time: the seconds since the start and the cores' own, which no load moves
 Play/StormArrivalLog.cs signs,slowestAt,slowestFromSignAt own time: a tool's log
 Play/TrailedLines.cs waterAt looks
 Sea/CalmWater.cs gridFrom,madeFor looks

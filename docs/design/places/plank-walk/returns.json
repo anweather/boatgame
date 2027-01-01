@@ -1,0 +1,10 @@
+{
+ "brief": 700,
+ "branch": "feature/plank-walk",
+ "ready": true,
+ "page": { "name": "plank-walk", "slug": "efaec8a1-90db-4705-bbea-ca7a89e1af02", "url": "https://claude.ai/artifact/WbdUAQEXwUhszH8a6tN2xH", "version": "1798748183-49bc", "make": "node tools/plank-walk-page/make.mjs", "says": "Walk a rickety plank walk along a sea cliff to the fog bell at its end, alone or with a second one, at noon, in the evening, in fog or before a storm." },
+ "look": ["pictures/on-the-boards.jpg", "pictures/straight-down.jpg", "pictures/round-the-corner.jpg"],
+ "wrong": ["nothing in the game calls it yet, and nobody has seen it on a game cliff", "the niche and the hollow must be cut out of the game's rock, which has no way for that yet", "the search for a cliff asks for no landing and no way up", "the second walker is a plain figure without a face", "sounds not heard by anybody, frames not measured on a real card"],
+ "next": ["a switch and a thin Unity part on one island, with PlankSolid as its collider", "a cut in the broken cliffs for the hollow and the niche", "steps from the water by 699's kit", "the bell heard at sea"],
+ "ask": "Is a bell for ships in fog the right thing to find at its end?"
+}

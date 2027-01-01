@@ -246,6 +246,11 @@ public sealed partial class HomesLand : IMadeGround, IStoneWears, ILaidLand, IWo
         return false;
     }
 
+    public bool StreetWithin(Vector2 local, float away) => ground.StreetWithin(local, away) || Floors.Exists(f => f.Outside(local) < away);
+
+    List<FineArea> floors;
+    List<FineArea> Floors => floors ??= Fine(Vector2.zero);
+
     public List<FineArea> Fine(Vector2 centre)
     {
         var areas = new List<FineArea>();

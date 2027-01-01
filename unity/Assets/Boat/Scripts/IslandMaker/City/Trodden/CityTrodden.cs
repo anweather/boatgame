@@ -77,6 +77,7 @@ public static class CityTrodden
             site.Mark(TroddenWork.Door, door, front, 0.6f, 0.2f);
             if (off > 0.5f && off < DoorLongest) site.ways.Add(new TroddenWay(new[] { door, door + front * off }, DoorHalf, DoorWear, false, true));
         }
+        foreach (var (line, half, wear) in QuayTrodden.Ways(plan)) site.ways.Add(new TroddenWay(line, half, wear, false, true));
         return site;
     }
 
@@ -167,6 +168,8 @@ public static class CityTrodden
         foreach (var a in plan.areas)
             if (a.radius > 0f && (a.kind == CityYard.Square || CityJoins.IsJoint(a))) Along(kept, a.at, a.at, a.radius * PlaceShare);
         Along(kept, plan.market, plan.market, plan.marketRadius);
+        foreach (var (line, half, _) in QuayTrodden.Ways(plan))
+            for (int k = 1; k < line.Length; k++) Along(kept, line[k - 1], line[k], half * QuayTrodden.GrassGone, QuayTrodden.Least);
         foreach (var p in plan.plots)
         {
             if (!CityClear.Drawn(p) || p.street == null) continue;

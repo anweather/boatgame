@@ -14,6 +14,7 @@ public static class Program
         var asked = by < 0 ? args : args.Take(by).ToArray();
         if (args[0] == "words") Console.WriteLine(string.Join(" ", CommandLine.Given));
         if (args[0] == "islands") Islands(int.Parse(args[1]));
+        if (args[0] == "hangs") Hangs.Ask(int.Parse(args[1]), int.Parse(args[2]), int.Parse(args[3]), args.Skip(4).ToArray());
         if (args[0] == "look") Look(asked[1], cell, asked.Skip(2).ToArray());
         if (args[0] == "way") Way(asked[1], cell, asked.Skip(2).ToArray());
         if (args[0] == "by") By(asked[1], cell, asked.Skip(2).ToArray());
@@ -27,6 +28,7 @@ public static class Program
         if (args[0] == "sweep") Sweep(args);
         if (args[0] == "hollows") foreach (string place in asked.Skip(1)) Hollows(place);
         if (args[0] == "heights") Heights(asked[1], asked.Skip(2).ToArray());
+        if (args[0] == "stairs") foreach (string place in asked.Skip(1)) StairsWalked.Ask(int.Parse(place.Split('/')[0]), place.Split('/')[1]);
         if (args[0] == "ask") foreach (string place in asked.Skip(1)) Ask(place, cell);
     }
 

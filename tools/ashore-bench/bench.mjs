@@ -36,6 +36,7 @@ const CornerShade = { strength: 0.4, reach: 0.8 }, cornersShown = (o) => process
 const farOf = '\nfloat4 FarFrag(Varyings input) : SV_Target { return float4(distance(input.positionWS, _WorldSpaceCameraPos), 0.0, 0.0, 1.0); }\n';
 const passes = [
   ['land', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
+  ['landworn', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'ROCK_WORN']],
   ['landfoot', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'GROUND_UNDERFOOT']],
   ['landstream', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'GROUND_UNDERFOOT', 'GRAVEL_STREAMS']],
   ['landstreamwas', 'Land/Shaders/Land.shader', 0, ['_MAIN_LIGHT_SHADOWS', 'GROUND_UNDERFOOT']],
@@ -73,6 +74,11 @@ const passes = [
   ['cliffcalm', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_CALM']],
   ['cliffmasses', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_MASSES']],
   ['gorgemasses', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_GMASSES']],
+  ['clifflayersgrit', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_LAYERS', '_HEAP_GRIT']],
+  ['cliffmassesgrit', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_MASSES', '_HEAP_GRIT']],
+  ['cliffflowsgrit', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_FLOWS', '_HEAP_GRIT']],
+  ['cliffcalmgrit', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_CALM', '_HEAP_GRIT']],
+  ['cliffgrit', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_HEAP_GRIT']],
   ['cliffflows', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_FLOWS']],
   ['clifffeet', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_FEET']],
   ['clifflayersfeet', 'Land/Shaders/BrokenCliff.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_ROCK_FEET_LAYERS']],
@@ -83,6 +89,8 @@ const passes = [
   ['falls', 'Land/Shaders/GorgeFalls.shader', 0, []],
   ['fallswater', 'Land/Shaders/FallsWater.shader', 0, []],
   ['fallsmist', 'Land/Shaders/FallsMist.shader', 0, []],
+  ['plankthings', 'Land/Shaders/PlankThings.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
+  ['plankthingsshadow', 'Land/Shaders/PlankThings.shader', 1, []],
   ['riverthings', 'Land/Shaders/RiverThings.shader', 0, ['_MAIN_LIGHT_SHADOWS']],
   ['riversprayed', 'Land/Shaders/RiverThings.shader', 0, ['_MAIN_LIGHT_SHADOWS', '_RIVER_SPRAYED']],
   ['riverthingsshadow', 'Land/Shaders/RiverThings.shader', 1, []],
@@ -198,7 +206,7 @@ function laidIsland(t, o, folder) {
     console.log(run(t.dotnet, [dll, 'far', folder, String(o.seed), String(o.key), '0', ...(o.plants ? ['--plants'] : [])], t.env).trim());
     return whole();
   }
-  const told = run(t.dotnet, [dll, o.shot ? 'film' : 'lay', folder, o.seed, o.key, o.shot ?? o.eyes.join(','), ...(o.shot ? ['--from', o.from, '--frames', o.frames, '--passing', o.passing] : []), '--fov', o.fov, '--aspect', o.size[0] / o.size[1], '--wind', o.wind, '--clock', o.clock, '--hour', o.hour, '--animals', o.animals || 'none', '--beasts', o.beasts || 'none', '--look', o.look || 'none', '--paving', o.paving || 'none', '--dials', o.dials || 'none', '--city', o.city || 'none', '--recipe', o.recipe || 'none', ...(o.city ? ['-town-nights'] : []), ...(['lived', 'paved'].includes(o.city) && !process.env.BENCH_RIBBONS ? ['-paved-streets'] : []), ...(o.houses ? ['-chalk-houses', '-city-houses-whole'] : []), ...(o.clothes ? ['-city-clothes'] : []), ...(o.cityRains ? ['-city-rains'] : []), ...(o.landFirst ? ['-land-first'] : []), ...(o.oldLand ? ['-old-land'] : []), ...(o.layers ? ['--layers'] : []), ...(o.feet ? ['-cliff-feet'] : []), ...(o.torn ? ['-torn-falls'] : []), ...(o.great ? ['-great-fall'] : []), ...(o.cityRock ? ['-city-rock'] : []), ...(o.noColumns || o.somewhere ? ['-no-columns', ...(o.somewhere ? ['somewhere'] : [])] : []), ...(o.again ? ['--again'] : []), ...(o.lifeFirst ? ['-life-first'] : []), ...(o.valleyRock ? [`-valley-rock-${o.valleyRock}`] : []), ...(o.gravelStreams ? ['-gravel-streams'] : []), '--day', o.day, '--rate', o.rate, '--leaf', o.leaf, ...(o.rained ? ['--rained', o.rained, '--rained-side', o.rainedSide] : []), '--sun-up', o.sun[1], '--sun-x', o.sun[0], '--sun-z', o.sun[2], '--film', o.film || '1', '--crew', o.crew || 'none', ...(o.plants ? ['--plants'] : []), ...(o.cut ? ['--cut-leaves'] : []), ...(o.fall ? ['--home-fall'] : []), ...(o.truly ? ['-true-size'] : []), ...(o.was ? ['--was'] : []), ...(o.whole ? ['--whole'] : []), ...(o.gorge ? ['--gorge'] : []), ...(o.river ? ['--river'] : []), ...(o.worn ? ['--worn'] : []), ...(o.layers ? ['--layers'] : []), ...(o.dark ? ['--dark'] : []), ...(o.cliffs ? ['--cliffs'] : []), ...(o.shown ? ['--shown'] : []), ...(o.trodden ? ['--trodden'] : []), ...(o.underfoot ? ['--underfoot'] : [])].map(String), t.env);
+  const told = run(t.dotnet, [dll, o.shot ? 'film' : 'lay', folder, o.seed, o.key, o.shot ?? o.eyes.join(','), ...(o.shot ? ['--from', o.from, '--frames', o.frames, '--passing', o.passing] : []), '--fov', o.fov, '--aspect', o.size[0] / o.size[1], '--wind', o.wind, '--clock', o.clock, '--hour', o.hour, '--animals', o.animals || 'none', '--beasts', o.beasts || 'none', '--look', o.look || 'none', '--paving', o.paving || 'none', '--dials', o.dials || 'none', '--city', o.city || 'none', '--recipe', o.recipe || 'none', ...(o.city ? ['-town-nights'] : []), ...(['lived', 'paved'].includes(o.city) && !process.env.BENCH_RIBBONS ? ['-paved-streets'] : []), ...(o.houses ? ['-chalk-houses', '-city-houses-whole'] : []), ...(o.clothes ? ['-city-clothes'] : []), ...(o.cityRains ? ['-city-rains'] : []), ...(o.landFirst ? ['-land-first'] : []), ...(o.oldLand ? ['-old-land'] : []), ...(o.layers ? ['--layers'] : []), ...(o.feet ? ['-cliff-feet'] : []), ...(o.torn ? ['-torn-falls'] : []), ...(o.great ? ['-great-fall'] : []), ...(o.cityRock ? ['-city-rock'] : []), ...(o.onItsHill ? ['-city-on-its-hill'] : []), ...(o.heaps ? ['-real-heaps'] : []), ...(o.planks ? ['--planks'] : []), ...(o.noColumns || o.somewhere ? ['-no-columns', ...(o.somewhere ? ['somewhere'] : [])] : []), ...(o.again ? ['--again'] : []), ...(o.lifeFirst ? ['-life-first'] : []), ...(o.valleyRock ? [`-valley-rock-${o.valleyRock}`] : []), ...(o.gravelStreams ? ['-gravel-streams'] : []), '--day', o.day, '--rate', o.rate, '--leaf', o.leaf, ...(o.rained ? ['--rained', o.rained, '--rained-side', o.rainedSide] : []), '--sun-up', o.sun[1], '--sun-x', o.sun[0], '--sun-z', o.sun[2], '--film', o.film || '1', '--crew', o.crew || 'none', ...(o.plants ? ['--plants'] : []), ...(o.cut ? ['--cut-leaves'] : []), ...(o.fall ? ['--home-fall'] : []), ...(o.truly ? ['-true-size'] : []), ...(o.was ? ['--was'] : []), ...(o.whole ? ['--whole'] : []), ...(o.gorge ? ['--gorge'] : []), ...(o.river ? ['--river'] : []), ...(o.worn ? ['--worn'] : []), ...(o.layers ? ['--layers'] : []), ...(o.dark ? ['--dark'] : []), ...(o.cliffs ? ['--cliffs'] : []), ...(o.shown ? ['--shown'] : []), ...(o.trodden ? ['--trodden'] : []), ...(o.underfoot ? ['--underfoot'] : [])].map(String), t.env);
   if (process.env.BENCH_FEET_COUNT === '1') console.log(told.split('\n').filter((l) => /^(feet|foot|surf|fall)/.test(l)).join('\n'));
   if (String(o.key).startsWith('dirt') || o.beasts || o.gorge || o.city || o.paving || String(o.key).startsWith('hulks')) console.log(told.trim());
   return JSON.parse(readFileSync(join(folder, 'scene.json'), 'utf8'));
@@ -363,6 +371,7 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     if (g.rock) seq.lines.push(o.dark ? `mesh ${g.id} ${g.id}-dark.bin ${g.id}-tris.bin 3,4,4,4,4,4,4` : `mesh ${g.id} ${g.id}.bin ${g.id}-tris.bin 3,4,4`);
     if (g.turf) seq.lines.push(`mesh ${g.id}t ${g.id}t.bin ${g.id}t-tris.bin 3,3,4,4,4,4`);
   }
+  const gust = Math.min(1, Math.max(0, (o.wind - 1.5) / 10.5)), planks = { _PlankBeams: Array(64).fill(0), _PlankPressed: Array(24).fill(0), _PlankAt: [0, 0, 0, 0], _PlankWind: [0.8, 0.6, gust, o.clock], _PlankRock: scene.gorgeLook?._RockOld ?? [0.3, 0.27, 0.22, 1] };
   if (scene.gorge) for (const name of ['sheet', 'stream', 'mist', 'things']) seq.lines.push(`mesh gorge-${name} gorge-${name}.bin gorge-${name}-tris.bin ${name === 'mist' ? '3,4,2,4' : '3,3,4,2,4'}`);
   if (scene.river) for (const [name, layout] of [['water', o.torn ? '3,4,4,4,4' : '3,4,4,4'], ['falls', '3,4,4,4'], ['things', '3,3,4,4'], ...(scene.river.lake ? [['lake', '3,4']] : [])]) seq.lines.push(`mesh river-${name} river-${name}.bin river-${name}-tris.bin ${layout}`);
   if (scene.fall) for (const name of scene.fall.old ? ['sheet', 'pool', 'stream', 'mist'] : ['sheet', 'stream', 'mist', 'wall', 'wallfar', 'steps', 'bed']) seq.lines.push(`mesh fall-${name} fall-${name}.bin fall-${name}-tris.bin ${name === 'mist' ? '3,4,2,4' : '3,3,4,2,4'}`);
@@ -464,6 +473,10 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     if (!e.far) seq.step('landshadow', reflects, { globals: cast, images, depth: 'shadow', wipe: [['shadow', [0, 0, 0, 0]]], draw: { mesh: 'ground', count: scene.groundCount } });
     if (scene.river && !e.far) seq.step('riverthingsshadow', reflects, { globals: cast, images, depth: 'shadow', draw: { mesh: 'river-things', count: scene.river.things } });
     const rocks = e.far ? [] : e.gorge ?? [];
+    if (e.planks) {
+      seq.lines.push(`mesh ${e.id}planks ${e.id}-planks.bin ${e.id}-planks-tris.bin 3,3,4,4,4`);
+      seq.step('plankthingsshadow', reflects, { globals: { ...cast, ...planks }, images, depth: 'shadow', draw: { mesh: `${e.id}planks`, count: e.planks } });
+    }
     if (scene.gorge && !e.far) seq.step('thingsshadow', reflects, { globals: { ...cast, ...scene.gorgeLook }, images, depth: 'shadow', draw: { mesh: 'gorge-things', count: scene.gorge.things } });
     for (const g of rocks) {
       if (g.rock && !g.core) seq.step('gorgeshadow', reflects, { globals: { ...cast, ...scene.gorgeLook }, images, depth: 'shadow', draw: { mesh: g.id, count: g.rock } });
@@ -497,12 +510,15 @@ function eyesDrawn(o, folder, t, reflects, sky, scene, unset) {
     if (byStreams && !e.far) seq.step(o.count === 'landstreamwas' ? o.count : 'landstream', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', cull: true, count: byStreams } });
     if (nearGround > byStreams && !e.far) seq.step(scene.left ? 'landleft' : faced ? 'landfacedfoot' : 'landfoot', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', cull: true, first: byStreams, count: nearGround - byStreams } });
     const landFrom = process.env.BENCH_ONLY_ROCKS === '1' ? scene.groundCount - scene.rocks * 3 : nearGround;
-    if (landFrom < scene.groundCount && !e.far) seq.step(faced ? 'landfaced' : 'land', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', cull: true, first: landFrom, count: scene.groundCount - landFrom } });
+    const rocksFrom = process.env.BENCH_PLAIN_EDGES === '1' ? scene.groundCount : scene.groundCount - scene.rocks * 3;
+    if (landFrom < rocksFrom && !e.far) seq.step(faced ? 'landfaced' : 'land', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', cull: true, first: landFrom, count: rocksFrom - landFrom } });
+    if (rocksFrom < scene.groundCount && !e.far) seq.step('landworn', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', cull: true, first: rocksFrom, count: scene.groundCount - rocksFrom } });
     if (road && !e.far) seq.step(o.shallow ? 'pavingflat' : road.cut ? 'pavingcut' : 'paving', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `paving${road.id}`, count: road.count } });
+    if (e.planks) seq.step('plankthings', reflects, { globals: { ...eye, ...planks }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${e.id}planks`, count: e.planks } });
     if (scene.gorge && !e.far) seq.step(pass('things'), reflects, { globals: { ...eye, ...scene.gorgeLook }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'gorge-things', count: scene.gorge.things } });
     if (scene.river && !e.far) seq.step(o.great ? 'riverhollowed' : o.torn ? 'riversprayed' : 'riverthings', reflects, { globals: { ...eye, _RiverClock: o.clock }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'river-things', count: scene.river.things } });
     for (const g of rocks) {
-      if (g.rock) seq.step(pass(scene.gorge ? (scene.gorgeLook._BenchMasses ? 'gorgemasses' : 'gorge') : scene.gorgeLook._BenchMasses ? 'cliffmasses' : scene.gorgeLook._RockFlowsLow ? 'cliffflows' : scene.gorgeLook._BenchCalm ? 'cliffcalm' : `cliff${scene.gorgeLook._RockLaid ? 'layers' : ''}${o.feet ? 'feet' : ''}`), reflects, { globals: { ...eye, ...scene.gorgeLook, ...e.told }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: g.id, count: g.rock } });
+      if (g.rock) seq.step(pass(scene.gorge ? (scene.gorgeLook._BenchMasses ? 'gorgemasses' : 'gorge') : scene.gorgeLook._BenchGrit ? (scene.gorgeLook._BenchMasses ? 'cliffmassesgrit' : scene.gorgeLook._RockFlowsLow ? 'cliffflowsgrit' : scene.gorgeLook._BenchCalm ? 'cliffcalmgrit' : scene.gorgeLook._RockLaid ? 'clifflayersgrit' : 'cliffgrit') : scene.gorgeLook._BenchMasses ? 'cliffmasses' : scene.gorgeLook._RockFlowsLow ? 'cliffflows' : scene.gorgeLook._BenchCalm ? 'cliffcalm' : `cliff${scene.gorgeLook._RockLaid ? 'layers' : ''}${o.feet ? 'feet' : ''}`), reflects, { globals: { ...eye, ...scene.gorgeLook, ...e.told }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: g.id, count: g.rock } });
       if (g.turf) seq.step(faced ? 'landfaced' : 'land', reflects, { globals: eye, images, outputs: ['lit'], depth: 'deep', draw: { mesh: `${g.id}t`, count: g.turf } });
     }
     if (scene.stonesCount && !e.far) seq.step('land', reflects, { globals: { ...eye, _MadeLook: 0, _PathStonesHere: 1 }, images, outputs: ['lit'], depth: 'deep', draw: { mesh: 'ground', cull: true, first: scene.groundCount, count: scene.stonesCount } });

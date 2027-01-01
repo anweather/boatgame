@@ -69,6 +69,10 @@ public sealed class IslandWorld
 
     public bool TornFalls { get; set; } = TornFallsSwitch.OnIn(CommandLine.Given);
 
+    public PlankPlace PlankTried { get; set; }
+
+    public bool PlankWalks { get; set; } = CommandLine.Has(PlankPlaces.Asked);
+
     public bool RiversToFollow { get; set; } = RiverSwitch.OnIn(CommandLine.Given);
 
     public IslandWorld(IslandOptions options = default) => Options = options;

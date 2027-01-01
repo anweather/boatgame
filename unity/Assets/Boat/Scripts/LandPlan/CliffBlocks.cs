@@ -15,14 +15,14 @@ public sealed class CliffBlocks
 
     public static CliffBlocks Of(int shape, float size, bool near) => near && size >= WornFrom ? worn[shape] : rounded[shape];
 
-    static Vector3 Middle(Vector3[] ring)
+    internal static Vector3 Middle(Vector3[] ring)
     {
         var middle = Vector3.zero;
         foreach (var p in ring) middle += p / ring.Length;
         return middle;
     }
 
-    static Vector3 Inward(Vector3[] ring, int k)
+    internal static Vector3 Inward(Vector3[] ring, int k)
     {
         Vector3 a = ring[k], along = (ring[(k + 1) % ring.Length] - a).normalized, toward = Middle(ring) - a;
         return toward - along * Vector3.Dot(toward, along);
@@ -35,9 +35,9 @@ public sealed class CliffBlocks
         return Inset * least;
     }
 
-    static bool On(Vector3[] ring, Vector3 p) => System.Array.Exists(ring, q => (q - p).sqrMagnitude < Same);
+    internal static bool On(Vector3[] ring, Vector3 p) => System.Array.Exists(ring, q => (q - p).sqrMagnitude < Same);
 
-    static Vector3 Corner(ConvexRock rock, Vector3 p)
+    internal static Vector3 Corner(ConvexRock rock, Vector3 p)
     {
         var sum = Vector3.zero;
         for (int f = 0; f < rock.rings.Count; f++)
@@ -53,7 +53,7 @@ public sealed class CliffBlocks
         return least;
     }
 
-    static bool Outward(Vector3[] ring, Vector3 n)
+    internal static bool Outward(Vector3[] ring, Vector3 n)
     {
         var area = Vector3.zero;
         for (int k = 1; k + 1 < ring.Length; k++) area += Vector3.Cross(ring[k] - ring[0], ring[k + 1] - ring[0]);

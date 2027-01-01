@@ -77,12 +77,14 @@ public sealed partial class IslandPlantsStep : RaisingStep
                 g.stand.Take(gone.laid);
                 g.wood.Beside(at.x, at.z, null);
             }
+            if (!atOnce && (g.arriving == null && !g.lowNear.Ready || !FrameShare.Now.Begin("IslandPlantsStep.Arriving", GameClock.Frame, GameClock.WorkerSeconds))) continue;
             do
             {
                 g.arriving ??= Arriving(g).GetEnumerator();
                 if (!g.arriving.MoveNext()) g.arriving = null;
             }
             while (atOnce && g.arriving != null);
+            if (!atOnce) FrameShare.Now.End(GameClock.WorkerSeconds);
         }
     }
 

@@ -168,6 +168,8 @@ public sealed class Grown
         Coarser = share;
     }
 
+    readonly Dictionary<(GrownSkin, int, int), int> placed = new();
+
     public void Sheet(int across, int along, Func<int, int, Vector3> point, Func<int, int, string> look, bool closed = false, bool turned = false, Func<int, int, bool> open = null)
     {
         if (thrifty && !within && shown == GrownShown.Always)
@@ -226,7 +228,7 @@ public sealed class Grown
                 n[i, j] = n[i, j].normalized;
                 p[i, j] += n[i, j] * lift;
             }
-        var placed = new Dictionary<(GrownSkin, int, int), int>();
+        placed.Clear();
         int Placed(GrownSkin g, int i, int j)
         {
             if (placed.TryGetValue((g, i, j), out int k)) return k;

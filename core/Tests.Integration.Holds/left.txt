@@ -1,9 +1,7 @@
-# What still holds a player, the worst first (briefs 601 and 619, joined by 613): the place, how many places on it hold, the largest in square metres, and its shores more than 40 m from a way out of the water. A row may only shrink or go. Counted anew for 671 on the ground the game stands on: 3/bone and the second of 4/cone were there before and not seen, each a gap a metre wide between a street's edge and the wall that holds it. So are the two islands 3/535756944 and 2/537198560: by a brook the old bank hangs over rock cut from under it, and one gets behind it (SkinOffTheRock spares only cities from that). Three more found by 708, there before it: 4/539295632, 1/537460770 and 1/536543104, where the fine ground of a river or a brook hangs over rock cut from under it.
+# What still holds a player, the worst first (briefs 601 and 619, joined by 613): the place, how many places on it hold, the largest in square metres, and its shores more than 40 m from a way out of the water. A row may only shrink or go. Counted anew for 671 on the ground the game stands on: 3/bone and the second of 4/cone were there before and not seen, each a gap a metre wide between a street's edge and the wall that holds it. The two islands by whose brooks the old bank hung over cut rock hold nobody since brief 694 (BrookSquares). Three more found by 708, there before it: 4/539295632, 1/537460770 and 1/536543104, where the fine ground of a river or a brook hangs over rock cut from under it.
 # place many largest shores
 4/539295632 1 32.0 0
-3/535756944 2 29.9 0
 1/castle 1 12.3 0
-2/537198560 3 7.0 0
 6/caps 3 3.6 0
 1/chalk 4 2.5 0
 6/hulks 1 2.3 6

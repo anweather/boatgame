@@ -13,7 +13,15 @@ public sealed class CityFronts
     CityStreetSides sides;
     CityPlants plants;
 
+    public HillTies ties;
+
     public void Lay(CityPlan plan, CityBlocks blocks, System.Func<Vector2, float> ground, float sea, List<(Vector2 from, Vector2 to)> paths = null)
+    {
+        Fronted(plan, blocks, ground, sea, paths);
+        ties = HillTies.Lay(plan, blocks, ground, paths);
+    }
+
+    void Fronted(CityPlan plan, CityBlocks blocks, System.Func<Vector2, float> ground, float sea, List<(Vector2 from, Vector2 to)> paths)
     {
         string city = CityThemes.KitOf(plan.theme).id;
         var kinds = KitBuildings.Fronts(city);

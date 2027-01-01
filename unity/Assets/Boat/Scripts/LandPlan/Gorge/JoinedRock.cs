@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-public sealed class JoinedRock : IBrokenRock, ILooksAgain
+public sealed class JoinedRock : IBrokenRock, ILooksAgain, IGivesBack
 {
     public readonly GorgeRock gorge;
     public readonly IBrokenRock cliffs;
@@ -101,6 +101,14 @@ public sealed class JoinedRock : IBrokenRock, ILooksAgain
         stones.AddRange(b.stones);
         return new CliffSolid { key = a.key, at = at.ToArray(), tris = tris.ToArray(), stones = stones, lo = Vector3.Min(a.lo, b.lo), hi = Vector3.Max(a.hi, b.hi) };
     }
+
+    public bool About(int i, int j, float within) => !gorge.Hole(i, j) && cliffs is IGivesBack back && back.About(i, j, within);
+
+    public bool WholeAlong(Vector2 from, Vector2 to) => cliffs is IGivesBack back && back.WholeAlong(from, to);
+
+    public void CutBed(System.Func<Vector2, float, float> by) => (cliffs as IGivesBack)?.CutBed(by);
+
+    public void GiveBack(IReadOnlyCollection<(int i, int j)> squares) => (cliffs as IGivesBack)?.GiveBack(squares);
 
     public bool CliffHole(int i, int j) => cliffs.Hole(i, j);
 

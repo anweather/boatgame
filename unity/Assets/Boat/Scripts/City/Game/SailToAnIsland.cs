@@ -19,6 +19,8 @@ public abstract class SailToAnIsland : MonoBehaviour
 
     protected virtual void SeenThere(int worldSeed) { }
 
+    protected virtual IEnumerator There() { yield break; }
+
     protected static void PlaceRow<T>(int row, string says) where T : SailToAnIsland => MenuRows.Place(row, true, add =>
     {
         var here = FindAnyObjectByType<T>();
@@ -69,6 +71,7 @@ public abstract class SailToAnIsland : MonoBehaviour
                 float seen = GameClock.RealFrameTime + SeesWithin;
                 while (GameClock.RealFrameTime < seen) yield return null;
                 SeenThere(seed);
+                yield return There();
             }
         }
         arriving = false;
