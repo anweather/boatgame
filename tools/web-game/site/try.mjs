@@ -53,6 +53,14 @@ const putsOff = (p, off, friend = p) => once(async () => {
   await passes(p, 0.5);
   return p.evaluate(() => Math.hypot(window.walk.voyage.row[0] - window.walk.voyage.crossing.home.dockHead[0], window.walk.voyage.row[2] - window.walk.voyage.crossing.home.dockHead[1]));
 }, (far) => Math.abs(far - off) < 20);
+const noSquall = (p) => p.evaluate(() => {
+  const { voyage: v } = window.walk;
+  if (v.morning) v.morning.squalls = () => {};
+  v.worker.postMessage({ noSquall: true });
+}), keepsOff = (p, least, off) => p.evaluate(([least, off]) => {
+  const { voyage: v } = window.walk, { crossing: { home: { dockHead: [hx, hz] }, told } } = v, k = off / Math.hypot(told[10] - hx, told[11] - hz);
+  window.keepsOff = setInterval(() => v.crew.captain === v.me && Math.hypot(v.row[0] - hx, v.row[2] - hz) < least && v.worker.postMessage({ puts: [hx + (told[10] - hx) * k, hz + (told[11] - hz) * k, told[12]] }), 300);
+}, [least, off]), goesOn = (p) => p.evaluate(() => clearInterval(window.keepsOff));
 const lets = (p) => p.evaluate(() => (clearInterval(window.steering), window.walk.voyage.keys.clear(), window.walk.voyage.works && window.walk.voyage.uses()));
 
 async function beach() {
@@ -143,13 +151,17 @@ async function sea() {
   await goes(ann);
   await ann.evaluate(() => window.walk.voyage.morning.stood_());
   await up(ann);
+  await noSquall(ann);
   await takesHer(ann, 520);
+  await keepsOff(ann, 480, 520);
   await passes(ann, 2);
   const ben = await b.opens(pathOf(ann), { name: 'ben', phone: true });
   holds('a friend who comes half way reads that she is at sea', await until(ben, () => /is at sea\.$/.test(document.getElementById('first-line').textContent)), (await facts(ben)).line);
   await shots('1-link', ben);
   const from = Date.now(), came = await goes(ben, 'Ben'), f = await once(() => facts(ben), (s) => s.on === 'raft' && s.mates === 1);
   holds('and wakes on the raft', came && f.on === 'raft' && f.mates === 1, `${((Date.now() - from) / 1000).toFixed(1)} s here`);
+  await noSquall(ben);
+  await keepsOff(ben, 480, 520);
   await looks(ann, 0.2, -0.1);
   await passes(ben, 1.5);
   await shots('2-aboard', ann, ben);
@@ -157,6 +169,8 @@ async function sea() {
   for (const name of ['cat', 'dee', 'fay', 'gus']) {
     const p = await b.opens(pathOf(ann), { name, size: [400, 260], share: 0.3 });
     await goes(p, name);
+    await noSquall(p);
+    await keepsOff(p, 480, 520);
     others.push(p);
   }
   holds('six are aboard', await until(ann, () => window.walk.voyage.mates().length === 5), `she counts ${(await facts(ann)).mates} beside her`);
@@ -164,9 +178,11 @@ async function sea() {
   await shots('3-six', ann, ben);
   const eve = await b.opens(pathOf(ann), { name: 'eve', size: [400, 260], share: 0.3 });
   await goes(eve, 'Eve');
+  await noSquall(eve);
   const e = await once(() => facts(eve), (s) => s.on === 'sea'), told = await isTold(eve, 'is full \\(6 people\\)');
   holds('the seventh is in the water beside her, and is told why', e.on === 'sea' && told, e.hint);
   await shots('4-seventh', eve, ann);
+  await Promise.all([ann, ben, ...others].map(goesOn));
   await passes(eve, 3);
   const near = await eve.evaluate(() => {
     const { voyage: v } = window.walk, p = v.pose.in(v.feet());
@@ -574,15 +590,16 @@ const signOf = (p) => p.evaluate(() => {
 
 async function squall() {
   const [ann, ben] = await pair(330);
+  await Promise.all([ann, ben].map((p) => keepsOff(p, 240, 330)));
   holds('something drifts by, and who has no oar hauls it in', await until(ben, () => window.walk.voyage.morning.signIs === 'drift'));
   await looks(ben, 0.2, -0.2);
   await passes(ben, 0.4);
   await shots('1-drifts', ben);
   await until(ben, () => window.walk.voyage.morning.signIs === 'drift');
-  for (let i = 0, has = false; i < 12 && !has; i++) {
+  await once(async () => {
     await tapsWhere(ben, () => window.walk.voyage.morning.signIs === 'drift' && window.walk.voyage.morning.signAt);
-    has = await until(ben, () => window.walk.voyage.drift.of(window.walk.voyage.me), null, 2000);
-  }
+    return ben.evaluate(() => window.walk.voyage.drift.of(window.walk.voyage.me));
+  }, Boolean);
   holds('and holds it', await until(ben, () => window.walk.voyage.drift.of(window.walk.voyage.me)?.is === 2));
   holds('which the other sees', await until(ann, () => [...window.walk.voyage.drift.all.values()].some((o) => o.is === 2)));
   await shots('2-held', ann, ben);
@@ -591,6 +608,7 @@ async function squall() {
   await ben.touchscreen.tap(300, 330);
   holds('a tap on nothing points, and the other sees where', await until(ann, () => document.getElementById('pointing').classList.contains('on')));
   await shots('3-points', ann, ben);
+  await Promise.all([ann, ben].map(goesOn));
   await putsOff(ann, 175, ben);
   holds('the squall is seen by both, half a minute before', await until(ben, () => window.walk.voyage.trip?.[1] > -29 && window.walk.voyage.trip[1] < -20));
   await looks(ben, Math.PI, 0.02);
