@@ -48,14 +48,15 @@ public static class PackedDrawn
             mesh.SetIndexBufferParams(p.many.Length, IndexFormat.UInt32);
             mesh.SetIndexBufferData(p.many, 0, 0, p.many.Length, Quick);
         }
-        mesh.subMeshCount = p.parts.Length + runs.Count;
+        var all = new SubMeshDescriptor[p.parts.Length + runs.Count];
         for (int i = 0; i < p.parts.Length; i++)
         {
             var part = p.parts[i];
-            mesh.SetSubMesh(i, new SubMeshDescriptor(part.from, part.count) { firstVertex = 0, vertexCount = p.Corners, bounds = Between(part.least, part.most) }, Quick);
+            all[i] = new SubMeshDescriptor(part.from, part.count) { firstVertex = 0, vertexCount = p.Corners, bounds = Between(part.least, part.most) };
         }
         for (int i = 0; i < runs.Count; i++)
-            mesh.SetSubMesh(p.parts.Length + i, new SubMeshDescriptor(runs[i].from, runs[i].count) { firstVertex = 0, vertexCount = p.Corners, bounds = Between(p.least, p.most) }, Quick);
+            all[p.parts.Length + i] = new SubMeshDescriptor(runs[i].from, runs[i].count) { firstVertex = 0, vertexCount = p.Corners, bounds = Between(p.least, p.most) };
+        mesh.SetSubMeshes(all, Quick);
         mesh.bounds = Between(p.least, p.most);
         return mesh;
     }

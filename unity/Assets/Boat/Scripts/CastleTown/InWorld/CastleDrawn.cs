@@ -110,8 +110,9 @@ public sealed class CastleDrawn
         if (piece.many != null) mesh.SetIndexBufferData(piece.many, 0, 0, piece.Indices, Quick);
         else mesh.SetIndexBufferData(piece.few, 0, 0, piece.Indices, Quick);
         var bounds = new Bounds((piece.low + piece.high) * 0.5f, piece.high - piece.low);
-        mesh.subMeshCount = parts.Count;
-        for (int k = 0; k < parts.Count; k++) mesh.SetSubMesh(k, new SubMeshDescriptor(parts[k].from, parts[k].count) { firstVertex = 0, vertexCount = piece.corners.Length, bounds = bounds }, Quick);
+        var all = new SubMeshDescriptor[parts.Count];
+        for (int k = 0; k < parts.Count; k++) all[k] = new SubMeshDescriptor(parts[k].from, parts[k].count) { firstVertex = 0, vertexCount = piece.corners.Length, bounds = bounds };
+        mesh.SetSubMeshes(all, Quick);
         mesh.bounds = bounds;
         mesh.UploadMeshData(true);
         return mesh;
