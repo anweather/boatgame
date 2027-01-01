@@ -1,12 +1,14 @@
-// Asks islands or cities whether they hold a player, never filling the machine: at most three programs at once, 8 GB together, one started only with 10 GB free; all stopped while somebody plays. `node sweep.mjs sweep <answers> <list> [<list> ...] [--alone <key,key>]` goes on where it stopped; `node sweep.mjs ask|hash719 <answers> <key> ...` for single places. `<answers>.log` says what it does, `<answers>.pid` who it is.
+// Asks islands or cities whether they hold a player, never filling the machine: at most three programs at once, 8 GB together, one started only with 10 GB free; all stopped while somebody plays (a Boat.exe from a worktree, or saving into one, is a test and no play) or while the file named by MEASURING says that frame times are taken, for an hour at most. `node sweep.mjs sweep <answers> <list> [<list> ...] [--alone <key,key>]` goes on where it stopped; `node sweep.mjs ask|hash719 <answers> <key> ...` for single places. `<answers>.log` says what it does, `<answers>.pid` who it is.
 import { spawn, execFileSync } from 'node:child_process';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { freemem, setPriority } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const GB = 1024 ** 3, MOST = 3, TOGETHER = 8, FREE = 10, ROOM = 4.5, SETTLES = 60_000, EACH = 3;
-const players = ['Boat.exe', 'MCC.exe', 'mcclauncher.exe'];
+const players = ['mcc.exe', 'mcclauncher.exe'], game = 'boat.exe', HOUR = 3600_000;
+const ours = /[\\/]\.claude[\\/]worktrees[\\/]/i, saves = /-save-folder[ =]+("[^"]*"|\S+)/i;
+const measuring = process.env.MEASURING;
 const here = dirname(fileURLToPath(import.meta.url));
 const exe = process.env.NOPLACEHOLDS ?? join(here, 'bin/Release/net8.0/noplaceholds.exe');
 const args = process.argv.slice(2);
@@ -38,8 +40,28 @@ const listed = () => execFileSync('tasklist', ['/fo', 'csv', '/nh'], { encoding:
   .map(l => l.slice(1, -1).split('","')).filter(w => w.length > 4)
   .map(w => ({ name: w[0], pid: Number(w[1]), gb: Number(w[4].replace(/\D/g, '')) / 1024 ** 2 }));
 
+function played(all) {
+  if (all.some(p => players.includes(p.name.toLowerCase()))) return true;
+  const games = all.filter(p => p.name.toLowerCase() === game).map(p => p.pid).join(' ');
+  if (!games) return false;
+  if (games !== known.games) Object.assign(known, { games, play: byPeople() });
+  return known.play;
+}
+
+const known = { games: '', play: false };
+
+function byPeople() {
+  const ask = "ConvertTo-Json -Compress @(Get-CimInstance Win32_Process -Filter \"Name='Boat.exe'\" | Select-Object ExecutablePath,CommandLine)";
+  try {
+    const games = JSON.parse(execFileSync('powershell', ['-NoProfile', '-Command', ask], { encoding: 'utf8', windowsHide: true }) || '[]');
+    return [games].flat().some(g => !g.ExecutablePath || !ours.test(g.ExecutablePath) && !ours.test(saves.exec(g.CommandLine ?? '')?.[1] ?? ''));
+  } catch { return true; }
+}
+
+const measured = () => Boolean(measuring) && existsSync(measuring) && Date.now() - statSync(measuring).mtimeMs < HOUR;
+
 const waiting = jobs(), running = [];
-let count = 0, lastStart = 0, wasPlayed = false;
+let count = 0, lastStart = 0, wasHeld = '';
 say(`${waiting.length} jobs, as ${process.pid}`);
 
 function start(job) {
@@ -78,12 +100,12 @@ function stop(run, why) {
 
 function watch() {
   const all = listed();
-  const played = all.some(p => players.some(n => n.toLowerCase() === p.name.toLowerCase()));
-  if (played !== wasPlayed) say(played ? 'somebody plays: all stopped' : 'nobody plays: going on');
-  wasPlayed = played;
+  const held = played(all) ? 'somebody plays' : measured() ? 'frame times are taken' : '';
+  if (held !== wasHeld) say(held ? `${held}: all stopped` : 'free again: going on');
+  wasHeld = held;
   for (const run of running) { run.gb = all.find(p => p.pid === run.child.pid)?.gb ?? 0; run.peak = Math.max(run.peak, run.gb); }
   const live = running.filter(r => !r.stopped);
-  if (played) { live.forEach(r => stop(r, 'play')); return; }
+  if (held) { live.forEach(r => stop(r, 'play')); return; }
   const together = running.reduce((s, r) => s + r.gb, 0);
   if (live.length && (together > TOGETHER || freemem() < 5 * GB)) { stop(live.at(-1), 'memory'); return; }
   if (!waiting.length || running.length >= MOST || freemem() < FREE * GB || together > ROOM) return;
