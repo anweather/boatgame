@@ -1,5 +1,7 @@
 # Handoff
 
+**No release from develop before #1830 is closed** (1 January 2027): six great cities hold a player, the worst a pit of 369 square metres in world 4's cone city.
+
 The Mac's lane, where it stands and what waits (24 December 2026): [HANDOFF-mac.md](HANDOFF-mac.md).
 
 ## Now (2026-12-16)

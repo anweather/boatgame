@@ -1,14 +1,7 @@
 # The slow checks' kept times (tools/check/slow.mjs --keep-times writes them): a long test class, its seconds on the clock and of work, summed over its parts, then its tests of 5 s and more.
 # "found N": N separate faults it met that no everyday test did (docs/work/reviews/slow-checks/README.md); "together: why": never cut into parts. Both are written by hand and kept.
 ShipInAStormTests 4000 s, 16000 s of work, found 1
-EveryWorldStartsTests 4568 s, 4559 s of work
-  TheRestOfAStartIsLaidInTwoHundredWorlds 1989
-  AFriendWhoJoinsHasTheSameInFiftyWorlds 790
-  NobodyOfTheHomeVillageStandsInTheSeaOrAWallInTwoHundredWorlds 686
-  TheHomeVillageHasItsPeopleAndItsAnimalsInTwoHundredWorlds 665
-  AnIslandOfEachKindHasItsPeopleAndItsAnimals 304
-  EachGreatCityHasItsPeople 97
-  TheFirstThreeDaysUnderEachWorldsOwnSkyAreLaid 35
+NoStoneInTheAirTests 4000 s, 4000 s of work
 ShipOarsTests 900 s, 3000 s of work, found 1
   SheTurnsAndStopsByOarsAndMakesWayIntoTheWind 224
   ASecondPlayerAddsNothingIntoAFreshWindAndOneTurnsHerByTheWheel 219
@@ -26,6 +19,13 @@ PlayedVoyageTests 2700 s, 2635 s of work, found 2
   HerLaunchIsNoLaterForTheFirstEveningsOffers 356
   SavedLoadedAndJoinedInEveryChapterItIsTheSameVoyage 23
   NineCrewsInTenHaveTheirShipByHourFifteen 7
+TheWholeVoyageTests 2400 s, 2400 s of work
+EveryWorldStartsTests 1350 s, 2004 s of work
+  TwoHundredWorldsHaveTheirVillageNobodyInAWallAndTheRestOfAStart 651
+  AnIslandOfEachKindHasItsPeopleAndItsAnimals 276
+  EachGreatCityHasItsPeople 186
+  AFriendWhoJoinsHasTheSameInFiftyWorlds 161
+  TheFirstThreeDaysUnderEachWorldsOwnSkyAreLaid 62
 ShipPlanTests 1762 s, 1797 s of work
   SheSailsAtThePlansSpeedsBesideB247sShip 1760
 WhichSeaTests 310 s, 1028 s of work, found 2
@@ -104,9 +104,7 @@ AfternoonStormsMeasureTests 177 s, 172 s of work
 IslandSeedsTests 193 s, 169 s of work, found 1
   SeedsOneToTwentyMakeTheKeptIslands 190
 HomeWindTests 166 s, 160 s of work
-  TheHandOverToTheWrappingGridIsSmooth 163
 StormPassTests 152 s, 150 s of work, found 1
-  OnEverySeedOverHalfAYear 150
 LastVoyageTests 145 s, 141 s of work
   LampToLampIsOneEveningInFortyWorlds 142
 VillageBeastsTests 136 s, 132 s of work
@@ -132,9 +130,6 @@ CityIslandsTests 103 s, 101 s of work
 NewVillageTests 95 s, 93 s of work
   SeedsOneToFiveEachHoldTheCampAndTheWholeVillage 90
 WeatherTests 97 s, 92 s of work
-  NothingJumps 58
-  StormsCanReachTheHomeWatersButNotInTheQuietStart 21
-  SameSeedAndTimeSameWeather 16
 HullDriftTests 83 s, 91 s of work
   NoBoatLetGoInASwellRunsAlongHerKeel 269
 GrownHomeEverySeedTests 92 s, 90 s of work
@@ -179,10 +174,6 @@ RamTests 71 s, 71 s of work
 StartsQuicklyTests 70 s, 68 s of work
   MakingAnIslandTakesNoMoreThanATenthLonger 67
 CalmTests 69 s, 68 s of work
-  CalmsComeAtTheSetRateNearHomeAndNeverWithAStormOrItsSigns 40
-  ACalmLastsItsMinutesOverARegionSixToTwelveKmAcross 14
-  TheSailFeelsNoWindInACalmsMiddle 5
-  TheWindIsDeadInACalmsMiddle 5
 CityLandmarksTests 68 s, 64 s of work, found 1
   FewStreetsSeeNoLandmarkAndTheOnesLaidStandClear 63
 ShipAccessTests 66 s, 63 s of work
@@ -205,11 +196,7 @@ FrontSquallsTests 53 s, 53 s of work
 WalkerReachTests 53 s, 53 s of work
   TheMadeIslandsOfFiftySeeds 50
 FogTests 54 s, 51 s of work, found 3
-  AFogLastsItsMinutes 50
 StormTests 50 s, 49 s of work, found 1
-  NoStormOverTheHomeWatersButWhenAsStormyAsAnywhere 16
-  EveryPlaceMeetsOneAboutEveryInterval 16
-  TheStormySeasAreFarFromHome 16
 SingersAliveTests 50 s, 49 s of work
   EveryCitysLineSaidNamesACityThatKeepsAWantedLineAndTheWayIsTrue 42
 GorgeTests 50 s, 48 s of work
@@ -229,19 +216,17 @@ IslandsKeptTests 45 s, 43 s of work, found 1
 PoolIsleWalkedTests 42 s, 41 s of work
   AndSoItIsOnFortyMore 39
 GreatStormTests 51 s, 40 s of work
-  TenMetreSeasSharpenButSeldomLoopOver 27
-  OrdinaryStormsBlowAndRaiseTheirSeasAsBefore 20
 HomePlacesBuiltTests 37 s, 40 s of work
   TheRestOfTheIslandIsDressedAsItWas 34
 FjordIslandTests 44 s, 39 s of work
   ItsPlaceIsClearOfEveryOtherIslandAndTheSeaLanes 40
 GameSeedCityTests 40 s, 39 s of work
   OnEveryOtherSeedEachCityKeepsTheKindTheFitGivesIt 35
+MadeIslandsMemoryTests 69 s, 38 s of work, found 1
+  ASailPastTheGorgeIslandAndBackHoldsAsMuchAtItsEndAsAtItsStart 66
 ViewsTests 41 s, 38 s of work
   EveryIslandKeepsTheViewRules 17
   TrailsMostlyKeepTheirSightHiddenUntilTheEnd 15
-MadeIslandsMemoryTests 69 s, 38 s of work, found 1
-  ASailPastTheGorgeIslandAndBackHoldsAsMuchAtItsEndAsAtItsStart 66
 BoneVillageTests 49 s, 37 s of work
   RiksAndMawassVillagesAreLaidWithTheirStreetsAndRoads 40
 CityPlacesTests 38 s, 37 s of work
@@ -252,7 +237,6 @@ TalkCityTests 37 s, 36 s of work, found 1
 MadeIslandsOutlineSeenTests 43 s, 35 s of work, found 1
   AnOutlineIsSeenWhereverItsMadeIslandIs 39
 WeatherKindTests 37 s, 34 s of work
-  NoStormComesBareAtTheSixPlaces 33
 CityShoreTests 36 s, 34 s of work, found 1
   EveryRaisedStretchIsAtTheQuaysHeightAndAQuayHasItsMoorings 21
   LowLandAFillCutsOffFromTheSeaAndTheFillsBanksDoNotLookBeach 5
@@ -333,10 +317,10 @@ CityCorridorsTests 13 s, 11 s of work
 RaftTests 12 s, 10 s of work
   UnderSailBeforeAWindLevelTwoTheRaftIsFaster 8
   UnderSailBeforeAWindLevelOneTheRaftMakesTheScriptedRunsSpeed 8
-CitySquaresTests 11 s, 10 s of work
-  ACityWhoseRulesAskForNoSquaresLaysNone 7
 WheelTests 12 s, 10 s of work
   LetGoTheWheelHoldsAMinuteAndHerHeadingIsRead 8
+CitySquaresTests 11 s, 10 s of work
+  ACityWhoseRulesAskForNoSquaresLaysNone 7
 GrownHillPathTests 13 s, 9 s of work
   TheShrineStandsClearOfTheRocksAndThePalms 10
 CityQuarterEdgesTests 10 s, 9 s of work
@@ -348,5 +332,3 @@ PlanExportTests 10 s, 7 s of work
 StormDiscTests 10 s, 6 s of work
 BirdTests 8 s, 6 s of work
   NothingJumpsThroughAWholeDay 5
-NoStoneInTheAirTests 4000 s, 4000 s of work
-TheWholeVoyageTests 2400 s, 2400 s of work
