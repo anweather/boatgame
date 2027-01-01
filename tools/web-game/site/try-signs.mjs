@@ -138,7 +138,7 @@ const seen = () => {
   const on = (e) => {
     const r = e.getBoundingClientRect(), s = getComputedStyle(e);
     return s.display !== 'none' && s.visibility !== 'hidden' && Number(s.opacity) > 0.2 && r.width > 0 && r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight && (e.textContent.trim() !== '' || e.querySelector('svg') || !!e.closest('#marks') || e.matches('#rings > *'));
-  }, all = [['a sign', '#ring'], ['a second sign', '#offer'], ['a small ring', '#rings > i'], ['words', '#hint, #news, #house, #sits, #under'], ['speech', '#heard, #said'], ['somebody to talk to', '#meets'], ['a pointing mark', '#pointing, .looks'], ['a friend\u2019s mark', '#marks > i'], ['a button at the top', '#bar button'], ['the five birds', '#birds'], ['an answer to choose', '#offers button'], ['the thumbs\u2019', '#has-left, #has-right, #legs']];
+  }, all = [['a sign', '#ring'], ['a second sign', '#offer'], ['a small ring', '#rings > i'], ['words', '#hint, #news, #house, #sits, #under'], ['speech', '#heard, #said'], ['somebody to talk to', '#meets'], ['a pointing mark', '#pointing, .looks'], ['a friend\u2019s mark', '#marks > i'], ['how many are here', '#people'], ['the five birds', '#birds'], ['an answer to choose', '#offers button'], ['the thumbs\u2019', '#has-left, #has-right, #legs']];
   return all.flatMap(([name, of]) => [...document.querySelectorAll(of)].filter(on).map((e) => ({ name, id: e.id || e.className, box: (({ left, top, right, bottom }) => [left, top, right, bottom].map(Math.round))(e.getBoundingClientRect()) })));
 };
 

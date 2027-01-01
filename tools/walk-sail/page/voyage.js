@@ -1131,7 +1131,7 @@ export class Voyage {
     const at = this.pose.out(this.local), l = Math.hypot(vx, vz) || 1, to = [at[0] + (vx / l) * 0.9, at[2] + (vz / l) * 0.9];
     this.letsGo();
     Object.assign(this, { on: 'sea', goesTo: null, sea: this.frame.world(...to), goes: [this.row[7], this.row[9]], climb: { from: at, u: 0 }, leant: 0, held: 0, told_: -9 });
-    this.says(this.mates().length ? Says.sails.overboardFriend(touch) : Says.sails.overboard, 6);
+    this.says(this.mates().length ? Says.sails.overboardFriend(this.page.touch) : Says.sails.overboard, 6);
   }
 
   swims(dt, vx, vz) {

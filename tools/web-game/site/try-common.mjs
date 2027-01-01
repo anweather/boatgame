@@ -407,10 +407,12 @@ async function calls() {
   }), marks = (p) => p.evaluate(() => [...window.walk.voyage.looks.all.values()].filter((m) => !m.own).map((m) => m.says)), far = () => ann.evaluate(() => {
     const { voyage: v, body } = window.walk, at = v.on ? v.feet() : body.at, m = [...window.walk.together.friends.values()].find((f) => f.said?.on && f.at);
     return m ? Math.round(Math.hypot(m.at[0] - at[0], m.at[2] - at[2])) : -1;
-  }), puts = (out) => mia.evaluate(([out]) => {
-    const { voyage: v } = window.walk, [bx, bz] = [v.row[0], v.row[2]], { dockHead: h } = v.crossing.home, l = Math.hypot(h[0] - bx, h[1] - bz), a = window.berth ??= [bx, bz];
+  }), puts = (out) => Promise.all([mia, joe].map((p) => p.evaluate((out) => {
+    const { voyage: v } = window.walk;
+    if (v.crew.captain !== v.me) return;
+    const [bx, bz] = [v.row[0], v.row[2]], { dockHead: h } = v.crossing.home, l = Math.hypot(h[0] - bx, h[1] - bz), a = window.berth ??= [bx, bz];
     v.worker.postMessage({ castOff: true, puts: [a[0] + ((h[0] - bx) / l) * out, a[1] + ((h[1] - bz) / l) * out, 40] });
-  }, [out]);
+  }, out)));
   await aboard(mia, 0.3);
   await until(joe, () => window.walk.voyage.touched || window.walk.voyage.fleet.size, null, 8000);
   await aboard(joe, -0.4);
