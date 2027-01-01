@@ -680,11 +680,11 @@ async function back() {
   holds('she is back at the beach, and he steps on', await until(ben, () => window.walk.voyage.on === 'raft'), `${((Date.now() - from) / 1000 + 3).toFixed(0)} s`);
   await ben.evaluate(() => (clearInterval(window.goes), window.walk.state.keys.clear()));
   await ann.evaluate(() => (window.walk.voyage.morning.pulls = null));
+  await looks(ann, 0, 0);
   await until(ann, () => window.walk.voyage.morning.signIs === 'mast' && window.walk.voyage.morning.signAt);
   await shots('3-both', ann, ben);
   await tapsOn.sign(ann);
-  await until(ann, () => !window.walk.voyage.sailDown);
-  holds('the sail goes up, and she comes off the sand by herself', await until(ann, () => window.walk.voyage.row[24] < 0.5 && Math.hypot(window.walk.voyage.row[7], window.walk.voyage.row[9]) > 1));
+  holds('the sail goes up, and she comes off the sand by herself', await until(ann, () => !window.walk.voyage.sailDown) && await until(ann, () => window.walk.voyage.row[24] < 0.5 && Math.hypot(window.walk.voyage.row[7], window.walk.voyage.row[9]) > 1));
 }
 
 const within = async (p, test, seconds) => {
