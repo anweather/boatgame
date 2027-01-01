@@ -1,5 +1,5 @@
 {
- "at": "2027-01-01T11:14:09-07:00",
+ "at": "2027-01-01T11:26:55-07:00",
  "days": [
   {
    "d": "2026-12-19",
@@ -77,8 +77,18 @@
   "all": 294
  },
  "workers": 3,
- "ask": null,
+ "ask": {
+  "title": "Approve web update",
+  "line": "Room for all six",
+  "url": "https://github.com/anweather/boatgame/actions/runs/53176125651"
+ },
  "log": [
+  {
+   "title": "Web update passed checks",
+   "line": "Waits for you",
+   "at": "2027-01-01T11:26:55-07:00",
+   "url": "https://github.com/anweather/boatgame/actions/runs/53176125651"
+  },
   {
    "title": "Cliff city to load sooner",
    "line": "A worker starts",
@@ -144,12 +154,6 @@
    "line": "Dam and steps next",
    "at": "2026-12-31T19:20:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-7/docs/work/reviews/seventh-build"
-  },
-  {
-   "title": "Six on a raft, Rar's jokes",
-   "line": "Tests being fixed",
-   "at": "2026-12-31T19:03:00-07:00",
-   "url": "https://github.com/anweather/boatgame/actions/runs/53073053559"
   }
  ]
 }
