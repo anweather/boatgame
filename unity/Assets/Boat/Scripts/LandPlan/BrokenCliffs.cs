@@ -2241,11 +2241,13 @@ public sealed partial class BrokenCliffs
 
     internal static bool WornAway(in Place at, in Place rock) => Off(at, rock.piece.Leaf(rock.leaf)) + at.calm >= 0;
 
-    static int Off(in Place p, in WallLeaf l)
+    static int Off(in Place p, in WallLeaf l) => Off(p.piece, p.s, p.y, p.deep, l);
+
+    static int Off(WallPiece piece, int s, int y, int deep, in WallLeaf l)
     {
-        int f = p.piece.HollowAt(p.s, p.y) - p.deep;
+        int f = piece.HollowAt(s, y) - deep;
         if (!l.worn) return f;
-        long plane = ((long)l.nx * p.s + (long)l.ny * p.y + (long)l.nz * p.deep) / 127 - l.off * Unit / 100;
+        long plane = ((long)l.nx * s + (long)l.ny * y + (long)l.nz * deep) / 127 - l.off * Unit / 100;
         long drawn = Math.Min(Math.Max(plane - f, -Unit * 3 / 2), Unit * 3 / 2) * 87 / 100;
         return (int)(f + (l.tone & 3) * (drawn + l.back * Unit / 60) / 3);
     }
