@@ -24,6 +24,7 @@ public static class Program
         if (args[0] == "why") Console.WriteLine(WhyHeld.Said(asked[1], asked.Skip(2).Select(a => a.Split(':').Select(float.Parse).ToArray()).Select(v => new Vector2(v[0], v[1])).ToArray()));
         if (args[0] == "ways") foreach (string place in asked.Skip(1)) Ways(place);
         if (args[0] == "heights") Heights(asked[1], asked.Skip(2).ToArray());
+        if (args[0] == "stairs") foreach (string place in asked.Skip(1)) StairsWalked.Ask(int.Parse(place.Split('/')[0]), place.Split('/')[1]);
         if (args[0] == "ask") foreach (string place in asked.Skip(1)) Ask(place, cell);
     }
 
