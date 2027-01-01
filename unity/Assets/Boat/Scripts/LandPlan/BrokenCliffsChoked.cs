@@ -66,10 +66,11 @@ public sealed partial class BrokenCliffs
             var stands = new uint[tiles.spans[at].hi - tiles.spans[at].lo + 1][];
             for (int y = 0; y < stands.Length; y++) stands[y] = hold.Tidied(at.x, tiles.spans[at].lo + y, at.z, seen);
             var (many, floor, roof) = tiles.made[t] = (new int[CubeTiles.Side * CubeTiles.Side], new List<float>(), new List<float>());
+            var tops = hold.Tops(at.x, at.z, seen);
             for (int o = 0; o < many.Length; o++)
             {
                 int had = floor.Count;
-                Floors(stands, at.x, at.z, o, tiles.spans[at].lo, seen, floor, roof);
+                Floors(stands, at.x, at.z, o, tiles.spans[at].lo, tops[2 * o], tops[2 * o + 1], seen, floor, roof);
                 many[o] = floor.Count - had;
             }
         });
@@ -160,10 +161,12 @@ public sealed partial class BrokenCliffs
 
     static bool InCubes(CliffHold hold, int x, int y, int z, Seen seen) => (CliffHold.Column(hold.Rock(x >> 5, y >> 5, z >> 5, seen), (z & 31) * CliffHold.Side + (x & 31)) >> (y & 31) & 1u) != 0u;
 
-    void Floors(uint[][] stands, int x, int z, int o, int lo, Seen seen, List<float> floor, List<float> roof)
+    void Floors(uint[][] stands, int x, int z, int o, int lo, float ground, float heap, Seen seen, List<float> floor, List<float> roof)
     {
         const int side = CliffHold.Side;
         float px = x * side + o % side, pz = z * side + o / side;
+        int ix = (x * side + o % side) * Unit, iz = (z * side + o / side) * Unit;
+        bool plain = cuts == null && seen.ScarsAt(this, ix, iz).Length == 0;
         int solid = lo * side - 1, most = (lo + stands.Length) * side;
         bool rock = true;
         uint bits = 0u;
@@ -191,13 +194,19 @@ public sealed partial class BrokenCliffs
             roof.RemoveAt(roof.Count - 1);
         }
 
+        bool Stone(float up)
+        {
+            if (up >= ground && up >= heap) return false;
+            return plain ? Rocky(ix, (int)(up * Unit), iz, ground, heap, seen) : At(new Vector3(px, up, pz), seen, out _) != RockSide.Air;
+        }
+
         float Surface(int y, bool rockLow)
         {
             float low = y, high = y + 1f;
             for (int k = 0; k < 4; k++)
             {
                 float half = (low + high) * 0.5f;
-                if (At(new Vector3(px, half, pz), seen, out _) != RockSide.Air == rockLow) low = half;
+                if (Stone(half) == rockLow) low = half;
                 else high = half;
             }
             return low;

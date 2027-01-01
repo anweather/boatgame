@@ -29,23 +29,34 @@ public sealed partial class BrokenCliffs
         if (left != 0u && layers?.masses != null && !layers.page.masses.bedded && layers.page.masses.round <= 0f && seen.ScarsAt(this, x, z).Length == 0 && !seen.SparesAt(this, x / (float)Unit, z / (float)Unit).Any) return bits | MassesUp(x, y, z, one, left, ground, seen);
         if (left != 0u && seen.ScarsAt(this, x, z).Length == 0)
         {
-            if (layers == null && (cut == WallCut.Blocks || cut == WallCut.Columns && seen.broad)) return bits | BlocksUp(x, y, z, one, left, ground, seen);
-            if (layers != null && layers.masses == null) return bits | LayersUp(x, y, z, one, left, ground, seen);
+            if (layers == null && (cut == WallCut.Blocks || cut == WallCut.Columns && seen.broad)) return bits | BlocksUp(x, y, z, one, left, ground, seen.SparesAt(this, x / (float)Unit, z / (float)Unit), seen);
+            if (layers != null && layers.masses == null) return bits | LayersUp(x, y, z, one, left, ground, seen.SparesAt(this, x / (float)Unit, z / (float)Unit), seen);
         }
         for (int k = heap; k < top; k++)
             if ((left >> k & 1u) != 0u && Rocky(x, y + k * one, z, ground, heaped, seen)) bits |= 1u << k;
         return bits;
     }
 
-    uint BlocksUp(int x, int y, int z, int one, uint left, float ground, Seen seen)
+    bool AsksPlain(int x, int z, Seen seen) => cuts == null && (layers == null ? cut == WallCut.Blocks || cut == WallCut.Columns && seen.broad : layers.masses == null) && seen.ScarsAt(this, x, z).Length == 0;
+
+    bool IsRock(Vector3 p, float ground, float heaped, in KeptHere spares, Seen seen)
+    {
+        int x = Mathf.FloorToInt(p.x * Unit + 0.5f), y = Mathf.FloorToInt(p.y * Unit + 0.5f), z = Mathf.FloorToInt(p.z * Unit + 0.5f);
+        if (!AsksPlain(x, z, seen)) return At(x, y, z, ground, heaped, spares, seen, out _) != RockSide.Air;
+        float up = y / (float)Unit;
+        if (up < heaped) return true;
+        if (up >= ground) return false;
+        return (layers == null ? BlocksUp(x, y, z, 1, 1u, ground, spares, seen) : LayersUp(x, y, z, 1, 1u, ground, spares, seen)) != 0u;
+    }
+
+    uint BlocksUp(int x, int y, int z, int one, uint left, float ground, in KeptHere spares, Seen seen)
     {
         float fx = x / (float)Unit, fz = z / (float)Unit, rims = seen.RimAt(this, x, z), tops = seen.CrestAt(this, x, z), crested = Mathf.Min(1f, tops), spire = Mathf.Max(0f, tops - 1f), caves = float.NaN;
         if (rims >= RimWhole) return left;
-        ref readonly var spares = ref seen.SparesAt(this, fx, fz);
         ref var c = ref seen.CellAt(this, x, z, out int edge, out int other);
         long across = (x - (long)c.x) * -c.oz + (z - (long)c.z) * c.ox;
         uint bits = 0u;
-        for (int k = 0; k < 32; k++)
+        for (int k = 0; k < 32 && left >> k != 0u; k++)
         {
             if ((left >> k & 1u) == 0u) continue;
             int at = y + k * one, deep = seen.DeepAt(this, x, at, z, out int calm);
@@ -84,14 +95,13 @@ public sealed partial class BrokenCliffs
         return !leaf.gone && Off(piece, s, high, deep, leaf) + (int)((long)calm * 1024 / scale) < 0;
     }
 
-    uint LayersUp(int x, int y, int z, int one, uint left, float ground, Seen seen)
+    uint LayersUp(int x, int y, int z, int one, uint left, float ground, in KeptHere spares, Seen seen)
     {
         float fx = x / (float)Unit, fz = z / (float)Unit, rims = seen.RimAt(this, x, z);
         if (rims >= RimWhole) return left;
-        ref readonly var spares = ref seen.SparesAt(this, fx, fz);
         var place = default(Place);
         uint bits = 0u;
-        for (int k = 0; k < 32; k++)
+        for (int k = 0; k < 32 && left >> k != 0u; k++)
         {
             if ((left >> k & 1u) == 0u) continue;
             int at = y + k * one;
@@ -149,6 +159,7 @@ public sealed partial class BrokenCliffs
         float up = y / (float)Unit, fx = x / (float)Unit, fz = z / (float)Unit;
         if (up < heaped) return true;
         if (up >= ground) return false;
+        if (AsksPlain(x, z, seen)) return (layers == null ? BlocksUp(x, y, z, 1, 1u, ground, seen.SparesAt(this, fx, fz), seen) : LayersUp(x, y, z, 1, 1u, ground, seen.SparesAt(this, fx, fz), seen)) != 0u;
         bool cut = false;
         foreach (var scar in seen.ScarsAt(this, x, z))
         {

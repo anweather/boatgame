@@ -174,7 +174,8 @@ public sealed partial class BrokenCliffs
     RareGrid reach;
     readonly Dictionary<long, List<KeptRound>> kept = new();
     readonly Dictionary<long, List<int>> sparing = new();
-    readonly List<Sparing> spared = new();
+    Sparing[] spared = new Sparing[64];
+    int sparings;
     readonly float back, folds;
     public readonly FreshScars scars;
     readonly WallCut cut;
@@ -424,7 +425,7 @@ public sealed partial class BrokenCliffs
     {
         kept.Clear();
         sparing.Clear();
-        spared.Clear();
+        sparings = 0;
         for (int k = 0; k < keeps.Count; k++)
             if (!gone[k] && !Left(keeps[k])) Keep(On(keeps[k], propped != null && propped[k]));
     }
@@ -662,7 +663,7 @@ public sealed partial class BrokenCliffs
 
     public const float TreeFades = 2.6f, WayStands = 2.5f;
 
-    const float LedgeWide = 3.1f;
+    const float LedgeWide = 3.1f, LedgeOff = LedgeWide * 1.05f;
 
     void Ledge(float x, float z, out float lx, out float lz)
     {
@@ -724,7 +725,7 @@ public sealed partial class BrokenCliffs
 
     readonly struct Sparing
     {
-        public readonly float x, y, z, whole, fades, reach, depth;
+        public readonly float x, y, z, whole, fades, reach, far, depth;
         public readonly bool tree, propped;
 
         public Sparing(in KeptRound r)
@@ -734,6 +735,7 @@ public sealed partial class BrokenCliffs
             fades = tree ? TreeFades : r.fades;
             float wide = Reached(r), own = tree ? Seeded.Unit(Salt, Mathf.RoundToInt(r.x * 4f), Mathf.RoundToInt(r.z * 4f)) : 0f;
             reach = wide * wide;
+            far = (wide + LedgeOff) * (wide + LedgeOff);
             depth = tree ? 1.5f + 4f * own : WayStands;
         }
     }
@@ -743,8 +745,9 @@ public sealed partial class BrokenCliffs
         long home = Key(Mathf.FloorToInt(r.x / KeptWide), 1, Mathf.FloorToInt(r.z / KeptWide));
         if (!kept.TryGetValue(home, out var beside)) kept[home] = beside = new List<KeptRound>();
         beside.Add(r);
-        int sparingIt = spared.Count;
-        spared.Add(new Sparing(r));
+        int sparingIt = sparings++;
+        if (sparingIt == spared.Length) Array.Resize(ref spared, 2 * sparingIt);
+        spared[sparingIt] = new Sparing(r);
         for (int j = Mathf.FloorToInt((r.z - Reached(r)) / KeptWide); j <= Mathf.FloorToInt((r.z + Reached(r)) / KeptWide); j++)
             for (int i = Mathf.FloorToInt((r.x - Reached(r)) / KeptWide); i <= Mathf.FloorToInt((r.x + Reached(r)) / KeptWide); i++)
             {
@@ -776,14 +779,25 @@ public sealed partial class BrokenCliffs
 
     const float KeptEvenly = 0.5f;
 
+    bool AnyWithin(float x, float z, List<int> some)
+    {
+        foreach (int one in some)
+        {
+            ref readonly var r = ref spared[one];
+            float dx = x - r.x, dz = z - r.z;
+            if (dx * dx + dz * dz < r.far) return true;
+        }
+        return false;
+    }
+
     KeptHere Spare(float x, float z, List<int> some)
     {
         var here = new KeptHere();
-        if (some == null) return here;
+        if (some == null || !AnyWithin(x, z, some)) return here;
         Ledge(x, z, out float lx, out float lz);
         foreach (int one in some)
         {
-            var r = spared[one];
+            ref readonly var r = ref spared[one];
             float dx = x - r.x, dz = z - r.z, d = dx * dx + dz * dz, ex = lx - r.x, ez = lz - r.z, e = ex * ex + ez * ez;
             if (d >= r.reach && e >= r.reach) continue;
             float off = Mathf.Sqrt(d) - r.whole;
@@ -2271,7 +2285,7 @@ public sealed partial class BrokenCliffs
         float ground = Ground(x, z, seen.broad), heaped = Heap(x, z, seen.broad), y = Mathf.Min(from, Mathf.Max(ground, heaped)), least = y - 60f;
         if (!InHole(x, z)) return Mathf.Min(from, Drawn(x, z));
         var spares = Spare(x, z);
-        bool Rock(float at) => At(new Vector3(x, at, z), ground, heaped, spares, seen, out _) != RockSide.Air;
+        bool Rock(float at) => IsRock(new Vector3(x, at, z), ground, heaped, spares, seen);
         while (true)
         {
             if (!Rock(y - 0.02f))

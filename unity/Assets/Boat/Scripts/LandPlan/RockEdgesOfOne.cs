@@ -5,7 +5,7 @@ using UnityEngine;
 sealed class RockEdgesOfOne
 {
     const int Gradings = 2, Rounds = 12, Seams = 6;
-    const float Wears = 2.9f, Agrees = 0.006f, OnIt = 0.004f, Lessens = 0.8f, Grows = 1.8f, LeastWide = 0.036f, Folded = -0.9f, Beneath = -0.12f, Shortest = 0.03f, Beside = 0.04f, InnerLeast = 0.45f, Flattest = 0.35f, SpansLeast = 0.93f, EndSlack = 0.12f, InnerReach = 0.2f;
+    const float Wears = 2.9f, Agrees = 0.006f, OnIt = 0.004f, Lessens = 0.8f, Grows = 1.8f, LeastWide = 0.036f, Folded = -0.9f, Beneath = -0.12f, Shortest = 0.03f, Beside = 0.04f, InnerLeast = 0.45f, Flattest = 0.35f, SpansLeast = 0.93f, EndSlack = 0.12f, InnerReach = 0.2f, Slack = 0.01f;
     static readonly float Soft = Mathf.Cos(RockEdges.FaceTo * Mathf.Deg2Rad), Flat = Mathf.Cos(RockEdges.FlatTo * Mathf.Deg2Rad);
 
     readonly struct Edge
@@ -143,7 +143,7 @@ sealed class RockEdgesOfOne
     {
         for (int t = 0; t < many; t++)
         {
-            int Turn(int e) => chosen[t, e] < 0 ? 0 : RockEdges.Told(hard[chosen[t, e]].edge.turn, hard[chosen[t, e]].edge.wide);
+            int Turn(int e) => chosen[t, e] < 0 ? 0 : RockEdges.Told(hard[chosen[t, e]].edge.turn, wides[chosen[t, e]]);
             float Off(int e, Vector3 p) => chosen[t, e] < 0 ? RockEdges.Nothing : hard[chosen[t, e]].edge.Off(p);
             var code = new Vector2(Turn(0) + RockEdges.Codes * Turn(1), Turn(2) + RockEdges.Codes * Turn(3));
             for (int c = 0; c < 3; c++)
@@ -186,23 +186,41 @@ sealed class RockEdgesOfOne
         {
             int k = chosen[t, e];
             if (k < 0) continue;
-            var edge = hard[k].edge;
-            float sine = Mathf.Sin(edge.turn), soft = Wears * Mathf.Sqrt(sine) * Mathf.Min(edge.wide, widest), under = -Mathf.Max(edge.Off(p), 0f) * sine, both = Mathf.Max(soft - Mathf.Abs(high - under), 0f);
+            ref readonly var slope = ref slopes[k];
+            float off = slope.inward.x * (p.x - slope.from.x) + slope.inward.y * (p.y - slope.from.y) + slope.inward.z * (p.z - slope.from.z);
+            float soft = slope.softens * Mathf.Min(wides[k], widest), under = -Mathf.Max(off, 0f) * slope.sine, both = Mathf.Max(soft - Mathf.Abs(high - under), 0f);
             if (both <= 0f && under < high) continue;
             high = Mathf.Max(high, under) + 0.25f * both * both / Mathf.Max(soft, 1e-5f);
-            if (less && edge.Off(p) > OnIt) Lessened(k);
+            if (less && off > OnIt) Lessened(k);
         }
         return high;
     }
 
     void Lessened(int k)
     {
-        hard[k] = (hard[k].triangle, hard[k].edge.Within(Mathf.Min(hard[k].edge.wide, widest) * Lessens));
-        if (k < 2 * twins && hard[k ^ 1].edge.wide > hard[k].edge.wide) hard[k ^ 1] = (hard[k ^ 1].triangle, hard[k ^ 1].edge.Within(hard[k].edge.wide));
+        wides[k] = Mathf.Min(wides[k], widest) * Lessens;
+        if (k < 2 * twins && wides[k ^ 1] > wides[k]) wides[k ^ 1] = wides[k];
     }
+
+    readonly struct Slope
+    {
+        public readonly Vector3 from, inward;
+        public readonly float sine, softens;
+
+        public Slope(in Edge edge)
+        {
+            (from, inward, sine) = (edge.from, edge.inward, Mathf.Sin(edge.turn));
+            softens = Wears * Mathf.Sqrt(sine);
+        }
+    }
+
+    Slope[] slopes;
+    float[] wides;
 
     void Agreed()
     {
+        (slopes, wides) = (new Slope[hard.Count], new float[hard.Count]);
+        for (int k = 0; k < slopes.Length; k++) (slopes[k], wides[k]) = (new Slope(hard[k].edge), hard[k].edge.wide);
         for (int round = 0; round < Rounds; round++)
         {
             bool all = true;
@@ -313,6 +331,7 @@ sealed class RockEdgesOfOne
     static bool Lies(Edge edge, Vector3 a, Vector3 b, Vector3 c)
     {
         const int Steps = 12;
+        if (Mathf.Min(edge.Off(a), Mathf.Min(edge.Off(b), edge.Off(c))) > InnerReach + Slack || Mathf.Max(edge.Off(a), Mathf.Max(edge.Off(b), edge.Off(c))) < -InnerReach - Slack) return false;
         var way = edge.to - edge.from;
         float longest = way.magnitude;
         way /= longest;

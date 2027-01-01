@@ -55,35 +55,49 @@ public sealed class CragFeet
         int west = Mathf.Max(0, Of(Mathf.Min(a.x, Mathf.Min(b.x, c.x)), from.x)), east = Mathf.Min(n - 1, Of(Mathf.Max(a.x, Mathf.Max(b.x, c.x)), from.x));
         int south = Mathf.Max(0, Of(Mathf.Min(a.z, Mathf.Min(b.z, c.z)), from.y)), north = Mathf.Min(n - 1, Of(Mathf.Max(a.z, Mathf.Max(b.z, c.z)), from.y));
         for (int j = south; j <= north; j++)
+        {
+            float z = from.y + (j + 0.5f) * Cell, az = a.z - z, bz = b.z - z, cz = c.z - z;
             for (int i = west; i <= east; i++)
             {
-                float x = from.x + (i + 0.5f) * Cell, z = from.y + (j + 0.5f) * Cell;
-                float u = ((b.x - x) * (c.z - z) - (b.z - z) * (c.x - x)) / area, v = ((c.x - x) * (a.z - z) - (c.z - z) * (a.x - x)) / area, w = 1f - u - v;
-                if (u >= 0f && v >= 0f && w >= 0f) top[j * n + i] = Mathf.Max(top[j * n + i], u * a.y + v * b.y + w * c.y);
+                float x = from.x + (i + 0.5f) * Cell, p = (b.x - x) * cz - bz * (c.x - x), q = (c.x - x) * az - cz * (a.x - x);
+                if (p > 0f || q > 0f) continue;
+                float u = p / area, v = q / area, w = 1f - u - v;
+                if (w >= 0f) top[j * n + i] = Mathf.Max(top[j * n + i], u * a.y + v * b.y + w * c.y);
             }
+        }
+    }
+
+    public bool KeepsAnybody() => Freed() < cells;
+
+    int Freed()
+    {
+        System.Array.Clear(free, 0, cells);
+        int asked = 0, known = 0, last = cells - n;
+        for (int k = 0; k < cells; k += k < n - 1 || k >= last || k % n == n - 1 ? 1 : n - 1)
+        {
+            free[k] = true;
+            todo[known++] = k;
+        }
+        while (asked < known)
+        {
+            int k = todo[asked++], i = k % n;
+            void Take(int o)
+            {
+                if (free[o] || top[k] - top[o] > Jumps) return;
+                free[o] = true;
+                todo[known++] = o;
+            }
+            if (i + 1 < n) Take(k + 1);
+            if (i > 0) Take(k - 1);
+            if (k < last) Take(k + n);
+            if (k >= n) Take(k - n);
+        }
+        return known;
     }
 
     public int Keeps(float within, out Vector3 where)
     {
-        System.Array.Clear(free, 0, cells);
-        int asked = 0, known = 0;
-        for (int k = 0; k < cells; k++)
-            if (k % n == 0 || k % n == n - 1 || k / n == 0 || k / n == n - 1)
-            {
-                free[k] = true;
-                todo[known++] = k;
-            }
-        while (asked < known)
-        {
-            int k = todo[asked++], i = k % n, j = k / n;
-            for (int w = 0; w < 4; w++)
-            {
-                int a = i + (w == 0 ? 1 : w == 1 ? -1 : 0), b = j + (w == 2 ? 1 : w == 3 ? -1 : 0), o = b * n + a;
-                if (a < 0 || b < 0 || a >= n || b >= n || free[o] || top[k] - top[o] > Jumps) continue;
-                free[o] = true;
-                todo[known++] = o;
-            }
-        }
+        Freed();
         where = default;
         int kept = 0;
         for (int k = 0; k < cells; k++)

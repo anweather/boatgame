@@ -98,7 +98,7 @@ public sealed partial class CliffHold
 
     internal const int ToppedSide = 4;
 
-    float[] Tops(int x, int z, BrokenCliffs.Seen seen)
+    internal float[] Tops(int x, int z, BrokenCliffs.Seen seen)
     {
         var here = seen.Tops[(z & ToppedSide - 1) * ToppedSide + (x & ToppedSide - 1)] ??= new Topped();
         if (first != null && here.hold == this && here.x == x && here.z == z) return here.of;
