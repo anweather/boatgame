@@ -50,6 +50,15 @@ export function steppedOn(others, place, told) {
   return rafts.length ? Math.min(...rafts) : 0;
 }
 
+export const atTheOars = (crew) => crew.filter((s) => s.rows || (s.how === AtTheOar && !s.works)).sort((a, b) => a.me - b.me);
+
+const pulls = ({ rows }) => !!rows && (rows[0] ? rows[2] : Math.hypot(rows[1], rows[2])) > 5;
+
+export function secondAtTheOars(crew, rowsMyself) {
+  const all = crew.flatMap((s, i) => (pulls(s) ? [i + 1] : []));
+  return all[rowsMyself ? 0 : 1] ?? -1;
+}
+
 const eased = (u) => u * u * (3 - 2 * u);
 
 export class Mate extends Friend {

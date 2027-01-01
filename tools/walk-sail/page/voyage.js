@@ -21,7 +21,7 @@ import { Thumbs } from './thumbs.js';
 import { Veil } from './veil.js';
 import { Who } from './friends.js';
 import { WayRound } from './wayround.js';
-import { AtTheOar, believedAtSea, Mate, Other, Rooms, said, Sits, Stands, steppedOn, toldNow, turnAfter } from './mates.js';
+import { AtTheOar, atTheOars, believedAtSea, Mate, Other, Rooms, said, secondAtTheOars, Sits, Stands, steppedOn, toldNow, turnAfter } from './mates.js';
 import { Ahead } from './ahead.js';
 import { Along } from './along.js';
 import { Cries, heardAs, Looks } from './looks.js';
@@ -740,11 +740,11 @@ export class Voyage {
   }
 
   get rowedBy() {
-    return this.rowers[0]?.rows ?? null;
+    return this.rowers.find((s) => s.rows)?.rows ?? null;
   }
 
   get rowers() {
-    return this.mates().filter(({ said: s }) => s.rows).map(({ said: s }) => s).sort((a, b) => a.me - b.me);
+    return atTheOars(this.mates().map(({ said: s }) => s));
   }
 
   get oarsTaken() {
@@ -1646,8 +1646,7 @@ export class Voyage {
   }
 
   rowsWithOne(mates) {
-    if (!this.rowing) return -1;
-    return mates.slice(0, Places$.Carries - 1).findIndex(({ said: s }) => s.rows && (s.rows[0] ? s.rows[2] : Math.hypot(s.rows[1], s.rows[2])) > 5) + 1 || -1;
+    return secondAtTheOars(mates.slice(0, Places$.Carries - 1).map(({ said: s }) => s), !!this.rowing);
   }
 
   nameOf(f) {

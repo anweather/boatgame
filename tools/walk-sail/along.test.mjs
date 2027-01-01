@@ -7,7 +7,7 @@ import { here } from './make.mjs';
 import { blowsAt, puffsNear, Round, Shore } from './page/puffs.js';
 import { over, reefsOf } from './page/reefs.js';
 
-const made = existsSync(join(here, 'out/sails.js')), skip = made ? false : 'the page is not made: node tools/walk-sail/make.mjs', { Aboard$ } = made ? await import('./out/sails.js') : {}, { Along, Bow, Mast, placesOf, seen, Shows } = made ? await import('./out/along.js') : {}, { Cries, saysOf } = made ? await import('./out/looks.js') : {}, { Deck$ } = made ? await import('./out/crew.js') : {};
+const made = existsSync(join(here, 'out/sails.js')), skip = made ? false : 'the page is not made: node tools/walk-sail/make.mjs', { Aboard$ } = made ? await import('./out/sails.js') : {}, { Along, Bow, Mast, placesOf, seen, Shows } = made ? await import('./out/along.js') : {}, { Cries, saysOf } = made ? await import('./out/looks.js') : {}, { atTheOars, secondAtTheOars } = made ? await import('./out/mates.js') : {}, { Deck$ } = made ? await import('./out/crew.js') : {};
 const crossing = JSON.parse(readFileSync(join(here, 'kept/crossing.json'), 'utf8')), home = crossing.home.dockHead, cay = crossing.told.slice(10, 12), ends = { 'the-cay': cay, 'cap-landing': [777.7, 159.4], 'cone-landing': [325.1, -292.9], 'salt-quarter': [760.8, 544.1] }, reefs = reefsOf(ends, home);
 
 test('each place is on her deck, clear of her mast, on the side it is asked for first', { skip }, () => {
@@ -69,6 +69,18 @@ test('two who sat down in one place at the same moment part again, and only one 
   arrives(b);
   assert.ok(Math.hypot(a.local[0] - b.local[0], a.local[2] - b.local[2]) >= Deck$.Elbow);
   assert.deepEqual([a.along.place, b.along.place], [Bow, Bow]);
+});
+
+test('a rower who rests still has the oars, and who steers or stands has not', { skip }, () => {
+  const all = [{ me: 9, how: 1, works: false, rows: null }, { me: 4, how: 1, works: false, rows: [1, 0, 80] }, { me: 2, how: 1, works: true, rows: null }, { me: 1, how: 0, works: false, rows: null }];
+  assert.deepEqual(atTheOars(all).map((s) => s.me), [4, 9]);
+});
+
+test('two at the oars pull together also when the one whose page sails her is neither of them', { skip }, () => {
+  const rows = [1, 0, 80], crew = [{ rows: null }, { rows }, { rows: [1, 0, 0] }, { rows }];
+  assert.equal(secondAtTheOars(crew, true), 2);
+  assert.equal(secondAtTheOars(crew, false), 4);
+  assert.equal(secondAtTheOars(crew.slice(0, 3), false), -1);
 });
 
 test('the sail lets an eye through close behind it, half at the rope, and never at the oar', { skip }, () => {
