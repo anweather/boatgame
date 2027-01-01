@@ -7,7 +7,7 @@ import { turnTo } from './friends.js';
 import { CityMurmur$, Murmur$, WordsLaid$ } from './rules.js';
 
 const Dozing = { name: 'chin in hand, on a seat', speaks: false };
-const Reach = 5, Leaves = 7, Hears = 14, Answers = 3, Rests = 40, Waits = 10, Every = Math.PI * 2;
+const Each = 0.125, Quick = 0.6, Reach = 5, Leaves = 7, Hears = 14, Answers = 3, Rests = 40, Waits = 10, Every = Math.PI * 2;
 const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v)), soft = (u) => ((u = clamp(u)), u * u * (3 - 2 * u));
 
 export function unit(a, b = 0, c = 0) {
@@ -197,7 +197,7 @@ class Voices {
     return window.townSound?.context ?? null;
   }
 
-  hums(v, data) {
+  hums(v, data, late = 0) {
     const c = this.context;
     if (!c || c.state !== 'running') return;
     const b = c.createBuffer(1, data.length, Rate), source = c.createBufferSource(), gain = c.createGain(), dulls = c.createBiquadFilter(), turns = c.createPanner();
@@ -215,7 +215,7 @@ class Voices {
       this.all.delete(one);
       for (const n of [source, gain, dulls, turns]) n.disconnect();
     };
-    source.start();
+    source.start(0, Math.min(late, data.length / Rate - 0.01));
     return one;
   }
 
@@ -466,9 +466,11 @@ class Talking {
   }
 
   freely(v, text, wait = 0.2, name = nameOf(v), seen = true, stays = 0, before = '') {
-    const stood = before && text.startsWith(before) && !this.making.some((x) => x.v === v) ? before : '', now = performance.now();
-    this.makes(v, text.slice(stood.length).trim(), stood ? Math.max(wait, ((v.saysTill ?? 0) - now) / 1000) : wait, (made) => {
-      v.saysTill = performance.now() + made.seconds * 1000;
+    const stood = before && text.startsWith(before) && !this.making.some((x) => x.v === v && x.pen) ? before : '', now = performance.now(), from = stood ? Math.max(wait, ((v.saysTill ?? 0) - now) / 1000) : wait;
+    if (!stood) v.atOnce = false;
+    this.makes(v, text.slice(stood.length).trim(), v.atOnce ? 0 : from, (made) => {
+      if (v.atOnce) for (const w of made.page?.words ?? []) w.at = -9;
+      v.saysTill = performance.now() + made.words.length * Each * 1000;
       if (!made.page) return;
       const lasts = Math.max(stays, lastsFor(text, made.seconds));
       this.words.says(v, made.page, lasts);
@@ -482,9 +484,17 @@ class Talking {
     v.beat = -1;
   }
 
+  whole(v) {
+    const coming = this.words.all.filter((l) => l.v === v && l.over === null && l.words.some((w) => w.at > l.t));
+    for (const l of coming) for (const w of l.words) w.at = Math.min(w.at, l.t - 1);
+    if (coming.length) v.atOnce = true;
+    return coming.length > 0;
+  }
+
   makes(v, text, wait, then, mine = null, softly = 1, stood = '') {
     this.making = this.making.filter((x) => x.v !== v);
-    const p = this.own(v), sleepy = /^(Mm|\.\.\.)/.test(text) && v.kind === 'sit', m = sleepy ? { ...this.data.murmur, syllable: this.data.murmur.syllable * 1.35, loud: this.data.murmur.loud * 0.7 } : this.data.murmur, made = beatsOf(text, m, p?.[1] ?? 0, v.n * 31 + text.length);
+    const p = this.own(v), sleepy = /^(Mm|\.\.\.)/.test(text) && v.kind === 'sit', m = sleepy ? { ...this.data.murmur, syllable: this.data.murmur.syllable * 1.35, loud: this.data.murmur.loud * 0.7 } : this.data.murmur, free = !!mine?.free, made = beatsOf(text, free ? { ...m, syllable: m.syllable * Quick } : m, p?.[1] ?? 0, v.n * 31 + text.length);
+    if (free) made.words.forEach((w, i) => (w.at = i * Each));
     this.making.push({ v, made, pen: mine ? this.words.written([...stood.split(' ').filter(Boolean).map((word) => ({ text: word, at: -9 })), ...made.words]) : null, then, mine, softly: softly * (sleepy ? 0.55 : 1), at: performance.now() + wait * 1000, sound: new Hummed(made.beats, { build: v.figure.build, seed: v.n + 11, sleepy }) });
   }
 
@@ -512,14 +522,17 @@ class Talking {
         x.made.page = page.value;
       }
       left -= performance.now() - from;
+      const free = !!x.mine?.free;
+      if (free && !x.shown && !x.pen && now >= x.at) Object.assign(x, { shown: now }), x.then(x.made);
       if (!x.sound.done || x.pen || now < x.at) continue;
       this.making.splice(this.making.indexOf(x), 1);
       if (x.mine && !x.mine.free && this.mine !== x.mine) continue;
       const data = x.sound.data;
       if (x.softly !== 1) for (let i = 0; i < data.length; i++) data[i] *= x.softly;
-      this.voices.hums(x.v, data);
-      x.v.sings = { beats: x.made.beats, from: performance.now() };
-      x.then(x.made);
+      if (free) this.voices.hush(x.v);
+      this.voices.hums(x.v, data, free ? (performance.now() - x.shown) / 1000 : 0);
+      x.v.sings = { beats: x.made.beats, from: free ? x.shown : performance.now() };
+      if (!free) x.then(x.made);
     }
     for (const v of life.all) {
       if (v.hails) this.hails(v, dt);

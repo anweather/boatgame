@@ -78,7 +78,7 @@ test('as a party or a day runs low the large one is asked first no more, and too
   assert.equal((await m.thinks(typed('this raft is garbage'), who)).tier, 'crew');
   assert.deepEqual(d.asked.map((a) => a.model), [Middle, Small]);
   assert.equal(await m.thinks(taps('Why?'), who, { ahead: true }), null);
-  const e = door(() => null), most = mostOf(Large, { stays: stands(world, 'rar', 'deep'), now: '', out: 1600 }), n = minds(e, {}, { party: most * 0.9 });
+  const e = door(() => null), most = mostOf(Large, { stays: stands(world, 'rar', 'deep'), now: '', out: 900 }), n = minds(e, {}, { party: most * 0.9 });
   assert.equal((await n.thinks(typed('this raft is garbage'), who)).tier, 'middle');
   assert.deepEqual(e.asked.map((a) => a.model), [Middle]);
   const f = door(() => null), poor = minds(f, {}, { party: mostOf(Middle, { stays: stands(world, 'rar', 'middle'), now: '', out: 700 }) * 0.9 });

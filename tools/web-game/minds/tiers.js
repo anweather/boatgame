@@ -10,7 +10,7 @@ export const Goes = {
   happened: 'own',
   idle: 'own',
   typed: 'deep',
-  granted: 'deep',
+  granted: 'middle',
   joke: 'deeper',
   story: 'deeper',
   knock: 'deeper',
@@ -22,8 +22,8 @@ export const Depth = {
   simple: { every: 0, spoken: true, model: 'claude-haiku-5-5', effort: 'low', out: 400, talk: 6, rows: 6 },
   crew: { every: 20, spoken: true, model: 'claude-haiku-5-5', effort: 'low', out: 400, talk: 8, rows: 12 },
   main: { every: 60, spoken: true, model: 'claude-sonnet-5-5', effort: 'low', out: 700, talk: 8, rows: 12, plans: true },
-  middle: { every: 0, spoken: true, model: 'claude-sonnet-5-5', effort: 'low', out: 700, talk: 8, rows: 12 },
-  deep: { every: 0, spoken: true, model: 'claude-opus-5-5', effort: 'low', out: 1600, talk: 8, rows: 12, thinks: true, within: 7000 },
+  middle: { every: 0, spoken: true, model: 'claude-sonnet-5-5', effort: 'low', out: 700, talk: 8, rows: 12, within: 5000 },
+  deep: { every: 0, spoken: true, model: 'claude-opus-5-5', effort: 'low', out: 900, talk: 8, rows: 12, thinks: true, within: 7000 },
   deeper: { every: 0, spoken: true, model: 'claude-opus-5-5', effort: 'medium', out: 2400, talk: 8, rows: 12, thinks: true, within: 9000 },
 };
 export const Storyteller = { model: 'claude-opus-5-5', out: 4000 }, Alone = 90;
@@ -38,7 +38,7 @@ export function talkOf(m) {
   if (partOf(m)) return 'knock';
   const asked = ['joke', 'story'].find((k) => kinds(text).includes(k));
   if (asked) return asked;
-  if (goesOn(text, (m.talk ?? []).slice(-5, -1).filter(([who]) => !who).map(([, t]) => t))) return 'joke';
+  if (/\b(another|one more|again)\b/i.test(text) && goesOn(text, (m.talk ?? []).slice(-5, -1).filter(([who]) => !who).map(([, t]) => t))) return 'joke';
   if (m.why === 'said') return 'chosen';
   return Small.test(text) || (besideOf(text) && text.trim().split(/\s+/).length < 4) ? 'small' : 'typed';
 }

@@ -1,4 +1,4 @@
-// How a talk feels, by an unseen phone on the real room server with a door that answers as slowly as it is told: `slow` (a typed sentence, the large mind taking 1, 4 and 9 seconds: what one sees at each tenth of a second till the first word: he turns and thinks with his hands at once, says a word of his own after two seconds, then his line comes sentence by sentence and nothing of it is taken back; after the limit it is the small mind's), `ahead` (the answer to the one thing to say by the thumb is thought out before it is tapped; tapped while it is still being thought it is not asked twice; something else typed throws it away), `greets` (somebody's first greeting is thought out while one still walks up to them, and thrown away when one turns off) and `knock` (a knock-knock to its end, tapped, then typed, then one the player tells). Writes the tenths of a second to <folder>/slow.json. Usage: node tools/web-game/site/try-talk.mjs <folder> --part slow|ahead|greets|knock
+// How a talk feels, by an unseen phone on the real room server with a door that answers as slowly as it is told: `slow` (a typed sentence, the large mind taking 1, 4 and 9 seconds: what one sees at each tenth of a second till the first word: he turns and thinks with his hands at once, says a word of his own after two seconds, then his line comes sentence by sentence and nothing of it is taken back; after the limit it is the small mind's), `ahead` (the answer to the one thing to say by the thumb is thought out before it is tapped; tapped while it is still being thought it is not asked twice; something else typed throws it away), `greets` (somebody's first greeting is thought out while one still walks up to them, and thrown away when one turns off) `friend` (somebody beside them reads the line as it comes) and `knock` (a knock-knock to its end, tapped, then typed, then one the player tells). Writes the tenths of a second to <folder>/slow.json. Usage: node tools/web-game/site/try-talk.mjs <folder> --part slow|ahead|greets|friend|knock
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -15,12 +15,12 @@ mkdirSync(folder, { recursive: true });
 const asked = [], Large = 'claude-opus-5-5', line = (say, first = 'Is that so?', then = '') => ({ say, deed: 'look', with: 'you', offers: [{ do: 'say', with: '', say: first }, { do: 'sit', with: '', say: '' }, { do: 'leave', with: '', say: 'See you later.' }], then });
 let answers = () => ({ ms: 20, a: line('Well, there you are.') });
 const door = async (a) => {
-  const { ms, a: said } = answers(a), text = JSON.stringify(said), ends = new Promise((_, no) => a.signal.addEventListener('abort', () => no(a.signal.reason)));
+  const { ms, a: said, slowly = 20 } = answers(a), text = JSON.stringify(said), ends = new Promise((_, no) => a.signal.addEventListener('abort', () => no(a.signal.reason)));
   ends.catch(() => {});
   asked.push(a);
   await Promise.race([wait(ms), ends]);
   for (let i = 6; i < text.length + 6; i += 6) {
-    await Promise.race([wait(20), ends]);
+    await Promise.race([wait(slowly), ends]);
     a.hears?.(text.slice(0, i));
   }
   return { text, used: { fresh: 900, read: 3000, kept: 0, out: 300 } };
@@ -99,7 +99,17 @@ async function slow() {
     const lines = rows.filter((r) => isOwn(r.air)).map((r) => r.air);
     holds(`${ms / 1000} s: what was said stays said, to the last word`, lines.every((t, i) => !i || t.startsWith(lines[i - 1])) && lines.at(-1) === own, lines.at(-1));
     holds(`${ms / 1000} s: no dots, and the first words stand there while the rest is made`, rows.every((r) => !r.dots) && (ms > 7000 || rows.some((r) => r.asking && isOwn(r.air))));
-    if (ms === 1000) await shot(p, join(folder, 'slow-says.png'));
+    if (ms === 1000) {
+      holds('a word comes each eighth of a second', isSlow || lines.length < 2 || rows.find((r) => r.air === own).ms - word.ms < own.split(' ').length * 125 + 900, `${rows.find((r) => r.air === own)?.ms - word?.ms} ms for ${own.split(' ').length} words`);
+      await p.evaluate(() => window.walk.voyage.minds.speaks('rar', window.walk.voyage.minds.hand, 'One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen.', true));
+      await until(p, () => window.townTalk.now.words.all.some((l) => l.over === null && l.words.at(-1)?.text === 'sixteen.'));
+      const tapped = await p.evaluate(() => {
+        const at = () => window.townTalk.now.words.all.filter((l) => l.over === null).at(-1), before = at().words.some((w) => w.at > at().t);
+        return [before, window.walk.voyage.minds.pressed({ x: 195, y: 300 }), at().words.every((w) => w.at <= at().t), window.walk.voyage.minds.pressed({ x: 195, y: 300 })];
+      });
+      holds('a tap shows the whole line at once', tapped[1] && tapped[2] && !tapped[3], tapped.join());
+      await shot(p, join(folder, 'slow-says.png'));
+    }
   }
   writeFileSync(join(folder, 'slow.json'), JSON.stringify(all));
   const how = purse.says()['how long, the last ten of each kind'];
@@ -121,9 +131,9 @@ async function ahead() {
   await watches(p);
   await taps(p, 'Is that so?');
   await until(p, () => window.walk.voyage.minds.log.at(-1)?.[6] === 'It is. I asked the basket.');
-  await passes(p, 1.5);
+  await until(p, () => window.tenths_.at(-1)?.air === 'It is. I asked the basket.', null, 30000);
   const rows = await seen(p), word = rows.find((r) => 'It is. I asked the basket.'.startsWith(r.air || '-'));
-  holds('a tap finds it ready', word && (word.ms <= 400 || (isSlow && word.frames <= 20)), `first word after ${word?.ms} ms`);
+  holds('a tap finds it ready', word && (word.ms <= 400 || (isSlow && word.ms < 3000)), `first word after ${word?.ms} ms`);
   holds('and nobody was asked again for it', !asksIt(asked.slice(before)), `${asked.length - before} since, for the next one`);
   const many = asked.length;
   await types(p, 'have you been to the mountain');
@@ -169,6 +179,34 @@ async function greets() {
   holds('whoever turns off from Niloth takes it along no further', await until(p, () => !window.walk.voyage.minds.ahead, null, 20000) && greetings('Niloth') <= 1, JSON.stringify(await of()));
 }
 
+async function friend() {
+  const p = await beside(), q = await b.opens(p.url().slice(b.at.length), { name: 'ben', phone: true, share: 0.3 }), First = 'She lost her mast and kept you.', Whole = `${First} I have known better boats do it the other way round.`;
+  await goes(q, 'Ben');
+  await quiet(q);
+  await until(q, () => window.walk.key === 'home-village' && window.walk.life && window.walk.voyage?.minds?.hand?.heard && window.townTalk?.now);
+  await q.evaluate(() => {
+    const { voyage: v, state } = window.walk, { body } = v.here;
+    v.stops();
+    body.set(1322.6, undefined, 869);
+    if (v.on) v.leaves([...body.at]), v.moors();
+    Object.assign(state, { high: body.at[1], yaw: Math.atan2(1320.9 - 1322.6, 871.6 - 869), pitch: 0, climb: null });
+  });
+  await passes(q, 2);
+  answers = () => ({ ms: 300, a: line(Whole), slowly: 90 });
+  await q.evaluate(() => {
+    const m = window.walk.voyage.minds;
+    window.heard_ = [];
+    window.hearing = setInterval(() => {
+      const l = window.townTalk.now?.words.all.filter((o) => o.v === m.hand.friend && o.over === null).at(-1), text = l?.words.filter((w) => w.at <= l.t).map((w) => w.text).join(' ') ?? '';
+      if (text !== window.heard_.at(-1)) window.heard_.push(text);
+    }, 50);
+  });
+  await types(p, 'this raft is garbage');
+  await until(q, (t) => window.heard_.at(-1)?.endsWith(t), Whole, 60000);
+  const heard = (await q.evaluate(() => window.heard_)).filter((t) => /She/.test(t));
+  holds('a friend beside them reads the line as it comes, and nothing of it twice', heard.length > 4 && heard.at(-1).endsWith(Whole) && heard.every((t, i) => !i || t.startsWith(heard[i - 1])), `${heard.length} steps, ${heard[0]} ... ${heard.at(-1)}`);
+}
+
 async function knock() {
   const p = await beside(), Made = { tapped: ['Mast', 'Mast you always come home without one?'], typed: ['Oar', 'Oar you coming in, or is the sea still better company?'] }, standsIn = () => p.evaluate(() => {
     const m = window.walk.voyage.minds, f = m.hand.friend.figure, at = window.townTalk.now.words.boxes?.find((o) => o.l.v === m.hand.friend && o.l.over === null), up = window.walk.voyage.shownAt([f.head[0], f.head[1] + 0.15, f.head[2]]);
@@ -208,7 +246,7 @@ async function knock() {
 }
 
 try {
-  await { slow, ahead, greets, knock }[part]();
+  await { slow, ahead, greets, friend, knock }[part]();
 } catch (e) {
   holds('played to its end', false, e.stack.split('\n').slice(0, 3).join(' '));
 }

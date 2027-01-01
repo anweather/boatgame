@@ -103,13 +103,13 @@ test('the API is asked by its own package: the unchanging first and kept, the sm
   assert.equal(asked.length, 2);
   const { path, body } = asked[1];
   assert.equal(path, '/v1/messages');
-  assert.deepEqual([body.model, body.thinking, body.output_config.effort, body.output_config.format.type, body.system.length, body.system[0].cache_control.type, body.messages.length], ['claude-haiku-5-5', { type: 'disabled' }, 'low', 'json_schema', 2, 'ephemeral', 1]);
+  assert.deepEqual([body.model, body.thinking, body.output_config.effort, body.output_config.format.type, body.system.length, body.system[0].cache_control.ttl, body.messages.length], ['claude-haiku-5-5', { type: 'disabled' }, 'low', 'json_schema', 2, '5m', 1]);
   assert.ok(!JSON.stringify(body).includes('K7QM4X') && !JSON.stringify(body).includes('1.2.3.4'));
   assert.equal(await m.thinks(told(), who), null);
   replies.push([200, { stop_reason: 'end_turn', text: JSON.stringify({ say: 'A hen rows. Only to the left.', deed: 'look', with: 'you', offers: [] }) }], [200, { stop_reason: 'end_turn', text: JSON.stringify(Good), thinks: 400 }]);
   assert.equal(await m.thinks(told(), who), null);
   const parts = [], joke = await m.thinks(typed('tell me a joke'), who, { says: (say, whole) => parts.push([say, whole]) });
-  assert.deepEqual([asked.at(-1).body.model, asked.at(-1).body.thinking, asked.at(-1).body.output_config.effort, asked.at(-1).body.stream], ['claude-opus-5-5', { type: 'adaptive' }, 'medium', true]);
+  assert.deepEqual([asked.at(-1).body.model, asked.at(-1).body.thinking, asked.at(-1).body.output_config.effort, asked.at(-1).body.stream, asked.at(-1).body.system[0].cache_control.ttl], ['claude-opus-5-5', { type: 'adaptive' }, 'medium', true, '1h']);
   assert.deepEqual([parts, joke.say, joke.tier], [[['A hen rows.', false], ['A hen rows. Only to the left.', true]], 'A hen rows. Only to the left.', 'deeper']);
   const before = m.purse.spent.day, stop = new AbortController(), cut = toClaude(new Anthropic({ apiKey: 'sk-made-up-for-a-test', baseURL: `http://127.0.0.1:${api.address().port}` }))({ model: 'claude-opus-5-5', stays: ['a'], now: 'b', shape: {}, out: 900, within: 3000, signal: stop.signal });
   setTimeout(() => stop.abort(new Error('late')), 120);

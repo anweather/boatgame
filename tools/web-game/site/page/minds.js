@@ -30,7 +30,7 @@ import { Rest$ } from './rules.js';
 import { Soul } from './soul.js';
 import { around, flatFar } from './walker.js';
 
-const Ways = { home: [[1322.4, 872.6], [1336.4, 874.8]], caps: [[299.8, 134.4], [300, 104]], mountain: [[450, 303.4], [450, 266]], salt: [[239.4, 69], [235, 63.6]], cay: [] }, Near = 3.1, Seen = 16, Walks = 45, Reaches = 2.3, Leaves = 5.5, Hears = 13, Within = 2500, WithinTyped = 6000, Rests = 26, Every = 20, SitsFor = 9, SeaRests = 30, Holds = 3.2, Looks = 1.2, Signs = 40, Places_ = [...new World(Said).places.keys()], Day = 86400e3, HeadHigh = 0.42, Shelf = 'minds', Asks = /^asked/, Spots = { zer: { at: [1340.1, 1, 872.9], turn: 1.83, kind: 'floor', does: ['hands in the lap, on the ground'] }, niloth: { at: [1331.4, 1, 875.2], turn: 1.4 }, loth: { at: Stood.loth.at, turn: Stood.loth.turn, does: ['scraping a hull', 'hands on the hips, standing', 'scraping a hull'] } }, Made = { widow: { at: [297.7, 138.7], turn: 2.9, does: ['standing easy'], n: 901, size: 0.95, old: 1 }, pilot: { ...Stood.pilot, does: ['shading the eyes, standing', 'standing easy', 'hands on the hips, standing'], n: 902, size: 1.02 }, blower: { ...Stood.blower, does: ['hands on the hips, standing', 'standing easy', 'listening, standing'], n: 903, size: 0.98 } }, Widow = { dark: [297.1, 139.9] }, TheOne = [[295.1, 135.9], [300.3, 137.9]], ComesAfter = 10, Berth = 13, MendsFrom = 9, Rejoins = 2 * 3600e3, Echoes = 7, LandsWithin = 32, SitsWithin = 2, WordsUnder = 0.36, TalksWithin = 4, ComesWithin = 7, WordsHigh = 215, WordsLow = 175, Beside_ = 1.5, Ponders = [2, 5.5], Slack = 1800, GreetsFrom = 12, Nears = 1, TurnsOff = 1.4, ThinksFor = 12, Ahead = 60;
+const Ways = { home: [[1322.4, 872.6], [1336.4, 874.8]], caps: [[299.8, 134.4], [300, 104]], mountain: [[450, 303.4], [450, 266]], salt: [[239.4, 69], [235, 63.6]], cay: [] }, Near = 3.1, Seen = 16, Walks = 45, Reaches = 2.3, Leaves = 5.5, Hears = 13, Within = 2500, WithinTyped = 6000, Rests = 26, Every = 20, SitsFor = 9, SeaRests = 30, Holds = 3.2, Looks = 1.2, Signs = 40, Places_ = [...new World(Said).places.keys()], Day = 86400e3, HeadHigh = 0.42, Shelf = 'minds', Asks = /^asked/, Spots = { zer: { at: [1340.1, 1, 872.9], turn: 1.83, kind: 'floor', does: ['hands in the lap, on the ground'] }, niloth: { at: [1331.4, 1, 875.2], turn: 1.4 }, loth: { at: Stood.loth.at, turn: Stood.loth.turn, does: ['scraping a hull', 'hands on the hips, standing', 'scraping a hull'] } }, Made = { widow: { at: [297.7, 138.7], turn: 2.9, does: ['standing easy'], n: 901, size: 0.95, old: 1 }, pilot: { ...Stood.pilot, does: ['shading the eyes, standing', 'standing easy', 'hands on the hips, standing'], n: 902, size: 1.02 }, blower: { ...Stood.blower, does: ['hands on the hips, standing', 'standing easy', 'listening, standing'], n: 903, size: 0.98 } }, Widow = { dark: [297.1, 139.9] }, TheOne = [[295.1, 135.9], [300.3, 137.9]], ComesAfter = 10, Berth = 13, MendsFrom = 9, Rejoins = 2 * 3600e3, Echoes = 7, LandsWithin = 32, SitsWithin = 2, WordsUnder = 0.36, TalksWithin = 4, ComesWithin = 7, WordsHigh = 215, WordsLow = 175, Beside_ = 1.5, Ponders = [2, 5.5], Slack = 1800, Grows = 8, GreetsFrom = 12, Nears = 1, TurnsOff = 1.4, ThinksFor = 12, Ahead = 60;
 const world = new World(Said), scripted = new Scripted(world), shelf = () => (globalThis.partyLine?.party ? `${Shelf} ${globalThis.partyLine.party}` : Shelf), stored = (v) => {
   try {
     if (v) localStorage.setItem(shelf(), JSON.stringify(v));
@@ -878,6 +878,8 @@ export class Minds {
   }
 
   pressed(t) {
+    const one = this.meets && this.who(this.meets.id);
+    if (one?.friend && window.townTalk?.now?.whole(one.friend)) return true;
     const h = this.holdAt;
     if (h && !this.meets && Math.hypot(t.x - h.x, t.y - h.y) < 46) return this.goesHold(h.thing), true;
     const m = this.markFor;
@@ -1186,6 +1188,7 @@ export class Minds {
     this.meets.at = this.meets.still = this.clock;
     this.speaks(id, own, say, true);
     this.telling = null;
+    this.keeping.says(id, 'say', '', 0, say);
   }
 
   thinksAhead(id, { offers = [] }) {
@@ -1283,7 +1286,12 @@ export class Minds {
     if (deed === 'haul' && Works[thing]) return this.hold.isTaken(thing, [...this.voyage.others].find(([, o]) => o.said.me === me)?.[0]);
     if (say && to) this.turned.set(id, to);
     const ownFirst = to && this.meets?.id === id && (this.asking?.spoken || this.asking?.typed || this.clock < this.ownTill);
-    if (say && !ownFirst && !(this.meets && this.meets.id !== id) && one.far(this.player) < Echoes && fits(say, Long.letters, Long.words) && !/[<>]/.test(say)) this.speaks(id, one, say, false, true, to && (this.voyage.page.together.friends.get(to)?.called ?? 'somebody else'));
+    if (!(say && !ownFirst && !(this.meets && this.meets.id !== id) && one.far(this.player) < Echoes && fits(say, Long.letters, Long.words) && !/[<>]/.test(say))) return;
+    const was = this.friendSaid?.id === id && this.friendSaid.me === me && this.clock - this.friendSaid.at < Grows && say.startsWith(this.friendSaid.said) ? this.friendSaid.said : '';
+    this.telling = was ? { id, said: was } : null;
+    this.speaks(id, one, say, false, true, to && (this.voyage.page.together.friends.get(to)?.called ?? 'somebody else'));
+    this.telling = null;
+    this.friendSaid = { id, me, said: say, at: this.clock };
   }
 
   says(one, list) {
@@ -1344,7 +1352,7 @@ export class Minds {
   }
 
   speaks(id, own, text, spoken, echo = false, to = null) {
-    const before = this.telling?.id === id && !echo && text.startsWith(this.telling.said) ? this.telling.said : '';
+    const before = this.telling?.id === id && text.startsWith(this.telling.said) ? this.telling.said : '', inAir = (line) => (to ? Says.toOther(to, line) : spoken && this.keeping.talkersTo(id).length ? Says.toYou(line) : line);
     if (before === text) return;
     const now = this.clock, far = own.far(this.player), seen = far < Hears, hand = own instanceof Hand, waits = hand && own.on && !spoken && !echo && text !== own.person.lines.pulls && now - this.saidAt < SeaRests;
     if (!spoken && !echo && now < this.readTill && this.lines.length) return;
@@ -1356,14 +1364,14 @@ export class Minds {
       if (before && this.meets.talk.at(-1)?.[1] === before) this.meets.talk.pop();
       this.meets.talk.push([1, text]);
     }
-    const shown = to ? Says.toOther(to, text) : spoken && this.keeping.talkersTo(id).length ? Says.toYou(text) : text, v = own.friend, talk = window.townTalk?.now, lasts = 1.8 + shown.length * 0.07, stays = this.meets?.id === id ? 14 : 7;
+    const shown = inAir(text), v = own.friend, talk = window.townTalk?.now, lasts = 1.8 + shown.length * 0.07, stays = this.meets?.id === id ? 14 : 7;
     own.speaksFor = lasts;
     this.readTill = now + Math.max(6, text.length > Short.letters ? lasts : 0);
     if (spoken) this.ownTill = now + lasts;
     if (hand && own.mine) own.acts(own.sits || own.on ? 'nodding, standing' : 'talking, standing');
     if (!v || far > 16) return;
     own.wordsTill = now + Math.max(lasts, stays) + 1.5;
-    if (talk && v.figure.head) talk.freely(v, shown, 0.05, own.person.name, seen, stays, before && (shown === text ? before : Says.toYou(before)));
+    if (talk && v.figure.head) talk.freely(v, shown, 0.05, own.person.name, seen, stays, before && inAir(before));
     if (seen) this.lines = [{ one: own, text: shown, till: now + Math.max(lasts, stays), plain: !talk, by: talk }];
   }
 

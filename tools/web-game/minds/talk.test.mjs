@@ -14,7 +14,7 @@ const world = worldOf(), Now = Date.UTC(2027, 0, 1, 12), at = (more = {}) => sou
 
 test('what kind of talk it is, and where that goes', () => {
   for (const [m, talk] of [[at({ fresh: true }), 'first'], [at({ first: true }), 'first'], [at(), 'again'], [says('hello'), 'small'], [says('Good morning Rar!'), 'small'], [says('ok'), 'small'], [says('this raft is garbage'), 'typed'], [says('hello, where am I?'), 'typed'], [says('asdfgh'), 'typed'], [says('tell me a joke'), 'joke'], [says('do you know a pun'), 'joke'], [says('tell me a story about a fish'), 'story'], [says('knock knock'), 'knock'], [taps('Tell me a joke.'), 'joke'], [taps('Who hung them?'), 'chosen'], [at({ why: 'happened', what: 'granted', which: 'verse', spoken: true }), 'granted'], [at({ why: 'given', held: 'coconut' }), 'granted'], [at({ why: 'happened', what: 'aboard' }), 'happened'], [at({ why: 'idle' }), 'idle']]) assert.equal(talkOf(m), talk, `${m.words ?? m.chose?.say ?? m.what ?? m.why}`);
-  for (const [talk, to] of Object.entries(Goes)) assert.ok(to === 'own' || isDeep(to), talk);
+  for (const [talk, to] of Object.entries(Goes)) assert.ok(to === 'own' || to === 'middle' || isDeep(to), talk);
   const own = { base: 'crew', spoken: true };
   assert.equal(tierOf({ ...own, talk: 'again' }), 'crew');
   assert.equal(tierOf({ ...own, talk: 'first' }), 'deep', 'the first thing anybody hears is the large one\'s');
@@ -23,10 +23,11 @@ test('what kind of talk it is, and where that goes', () => {
   assert.equal(tierOf({ ...own, talk: 'joke', typed: true, lows: 2 }), 'crew', 'and the small one after that');
   assert.equal(tierOf({ base: 'main', talk: 'joke', typed: true, sinks: 1 }), 'middle', 'and so does everybody when the day runs low');
   assert.ok(thinksNow('deep', { why: 'happened' }));
-  for (const tier of ['deep', 'deeper']) assert.match(stands(world, 'rar', tier)[1], /five answers/);
-  assert.doesNotMatch(stands(world, 'rar', 'crew')[1], /five answers/);
+  for (const tier of ['deep', 'deeper']) assert.match(stands(world, 'rar', tier)[1], /three answers/);
+  assert.doesNotMatch(stands(world, 'rar', 'crew')[1], /three answers/);
   assert.equal(stands(world, 'rar', 'deep')[0], stands(world, 'rar', 'deeper')[0]);
-  assert.ok(Depth.deep.out > 1000);
+  assert.equal(tierOf({ ...own, talk: 'granted' }), 'middle');
+  assert.ok(Depth.deep.out === 900, 'some 600 for thinking, and the answer');
 });
 
 test('the line stands first in the answer, for it is said while the rest is written', () => {

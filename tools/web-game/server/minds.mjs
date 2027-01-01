@@ -1,11 +1,11 @@
-// The minds on the server: a page of somebody who sits in a party asks what one person does now, in small words both know (minds/moment.js); here it is checked, the tier worked out, the purse asked for the most it can cost, the words put together (minds/prompt.js), the door asked, and the answer let through the gate (minds/deeds.js) or not at all. `null` means: let the rules answer; it never throws, whatever it is told. One thought at a time for a seat, but a sentence somebody typed breaks off the one under way or waits for it, has more time, and is asked once more when nothing or nothing that can be said came back; a few for an address, so many for all, and none without a player there. Small talk goes to the person's own model, what counts to the large one, which thinks first (minds/tiers.js): its line is told sentence by sentence as it comes, each through the gate before it is said, and what was said is never taken back; while nothing has come of it for a while the middle model is asked too, and its answer stands in when the large one is late, refused or too dear (and the person's own model for that one). A page may also ask ahead, for the one thing to say that stands under the thumb or for the greeting of somebody one walks up to: that is thought in a lane of its own, dropped when something else is said, and not done at all when the purse runs low. The end a mind made with the name of a knock-knock is kept for that seat until it is asked for. A door that fails again and again, or refuses the key, is left alone for a while. How long each kind of talk took is kept (purse.timed). Why the rules had to answer is counted by its reason, for what was typed, chosen and walking up each by itself, and never kept in words.
+// The minds on the server: a page of somebody who sits in a party asks what one person does now, in small words both know (minds/moment.js); here it is checked, the tier worked out, the purse asked for the most it can cost, the words put together (minds/prompt.js), the door asked, and the answer let through the gate (minds/deeds.js) or not at all. `null` means: let the rules answer; it never throws, whatever it is told. One thought at a time for a seat, but a sentence somebody typed breaks off the one under way or waits for it, has more time, and is asked once more when nothing or nothing that can be said came back; a few for an address, so many for all, and none without a player there. Small talk goes to the person's own model, what counts to the large one, which thinks first (minds/tiers.js): its line is told sentence by sentence as it comes, each through the gate before it is said, and what was said is never taken back; when three seconds before its limit not one word of it has come the middle model is asked too, and its answer stands in when the large one is late, refused or too dear (and the person's own model for that one). A page may also ask ahead, for the one thing to say that stands under the thumb or for the greeting of somebody one walks up to: that is thought in a lane of its own, dropped when something else is said, and not done at all when the purse runs low. The end a mind made with the name of a knock-knock is kept for that seat until it is asked for. A door that fails again and again, or refuses the key, is left alone for a while. How long each kind of talk took is kept (purse.timed). Why the rules had to answer is counted by its reason, for what was typed, chosen and walking up each by itself, and never kept in words.
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { mostOf, paidFor } from './purse.mjs';
 
 const home = ['./minds/', '../minds/'].map((d) => new URL(d, import.meta.url)).find((d) => existsSync(fileURLToPath(new URL('world.js', d)))), read = (f) => JSON.parse(readFileSync(new URL(f, home), 'utf8')), part = (f) => import(new URL(f, home).href);
 const [{ World }, { keepsTo, passes, sayIn, soFar }, { sound }, { Shape, now: nowOf, onceMore, stands }, { asksMachine, isRude }, { Depth, isDeep, talkOf, thinksNow, tierOf }, { isRow, Memory }, { atOnce, nameIn, partOf }] = await Promise.all(['world.js', 'deeds.js', 'moment.js', 'prompt.js', 'scripted.js', 'tiers.js', 'memory.js', 'knock.js'].map(part));
-export const Within = 2400, Heard = 5700, Patient = 6000, Patience = 1300, Spare = 2500, Rest = 4000, Plans = 600e3, Day = 86400e3, AtOnce = { all: 24, address: 8 }, Fails = 4, Rests = 60e3, RestsLong = 300e3;
+export const Within = 2400, Heard = 5700, Patient = 6000, Patience = 1300, Spare = 3000, Rest = 4000, Plans = 600e3, Day = 86400e3, AtOnce = { all: 24, address: 8 }, Fails = 4, Rests = 60e3, RestsLong = 300e3;
 const BrokenOff = 'broken off', TooDear = 'the purse is empty', Hows = { words: 'typed', said: 'chosen', spoken: 'walked up' }, Busy = [429, 529], NotPaid = (e) => (e?.status >= 400 && e.status < 500 && ![408, 499].includes(e.status)) || e?.status === 529, wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export function remembers({ rows, worn }, row) {
@@ -20,7 +20,7 @@ export function worldIn() {
 }
 
 export class Minds {
-  constructor({ door, purse, world = worldIn(), clock = () => Date.now(), within = Within, heard = Heard, patient = Patient, patience = Patience, most = AtOnce, again = 150, spare = Spare, slower = 1 }) {
+  constructor({ door, purse, world = worldIn(), clock = () => Date.now(), within = Within, heard = Heard, patient = Patient, patience = Patience, most = AtOnce, again = 150, spare = null, slower = 1 }) {
     Object.assign(this, { door, purse, world, clock, within, heard, patient, patience, most, again, spare, slower, asking: new Map(), aheads: new Map(), planned: new Map(), failed: 0, restsTill: 0 });
   }
 
@@ -123,7 +123,7 @@ export class Minds {
     const on = { address: whose.address, typed, stop: new AbortController(), over: new Promise((r) => (over = r)) }, asked = { m, whose, on, now, says };
     lane.set(seat, on);
     try {
-      return await (isDeep(tier) ? this.deeply({ ...asked, tier, small: small === 'scripted' ? 'simple' : small }) : this.quickly({ ...asked, tier, small, within: typed ? this.heard : m.spoken || m.why === 'happened' ? this.within : this.patient }));
+      return await (isDeep(tier) ? this.deeply({ ...asked, tier, small: small === 'scripted' ? 'simple' : small }) : this.quickly({ ...asked, tier, small, within: Depth[tier].within ?? (typed ? this.heard : m.spoken || m.why === 'happened' ? this.within : this.patient) }));
     } finally {
       if (lane.get(seat) === on) lane.delete(seat);
       over();
@@ -151,7 +151,7 @@ export class Minds {
       if (!said) clearTimeout(late), clearTimeout(waits), (late = setTimeout(() => deep.abort(new Error('late')), Rest)), other.abort(new Error(BrokenOff));
       said = say;
       says(say, whole);
-    }, asksOne = (by, why) => this.once({ ...asked, tier: by, within: this.heard, signal: other.signal }, why ? onceMore(nowOf(m, this.world, by), why, m) : nowOf(m, this.world, by)), asksOther = (why = null) => (spare ??= asksOne('middle', why).then((a) => (a.why && a.why !== BrokenOff ? asksOne(small, why) : a))), waits = setTimeout(asksOther, this.spare);
+    }, asksOne = (by, why) => this.once({ ...asked, tier: by, within: this.heard, signal: other.signal }, why ? onceMore(nowOf(m, this.world, by), why, m) : nowOf(m, this.world, by)), asksOther = (why = null) => (spare ??= asksOne('middle', why).then((a) => (a.why && a.why !== BrokenOff ? asksOne(small, why) : a))), waits = setTimeout(asksOther, this.spare ?? limit - Spare);
     for (const f of all) on.stop.signal.addEventListener('abort', f);
     try {
       const first = await this.once({ ...asked, tier, within: limit + Rest, signal: deep.signal, says: hears }, nowOf(m, this.world, tier));
@@ -185,6 +185,7 @@ export class Minds {
       paid = null;
       const { text: json, used } = await this.asks({ model, effort, stays, now: text, shape: Shape, out, within, signal, hears });
       paid = paidFor(model, used);
+      if (!json) this.purse.count(`${tier}: thought too long`);
       this.failed = 0;
       this.purse.took(performance.now() - began, `${m.who}, ${tier}`);
       const answer = passes(JSON.parse(json), m, this.world), { cut, ...does } = said ? keepsTo(said, answer, m, this.world) : answer;

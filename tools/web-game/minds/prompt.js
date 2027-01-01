@@ -61,7 +61,7 @@ export function sheetOf(world, who) {
 }
 
 const Ways = {
-  deep: 'Before you write the line: what is it in this sentence that one wants an answer to, and what true thing is at hand that bites? Think of five answers that are quite different from each other. Throw out the first that came, every one that would fit another person or another sentence, and every one that explains itself. Keep the one a friend would repeat to somebody tomorrow, and make it shorter.',
+  deep: 'Before you write the line: what is it in this sentence that one wants an answer to, and what true thing is at hand that bites? Try three answers, quickly, each quite different from the others. Throw out the first that came, every one that would fit another person or another sentence, and every one that explains itself. Keep the one a friend would repeat to somebody tomorrow, and make it shorter.',
   quick: 'Say the first honest thing this person would say to just that, about something the two of you can see or have done.',
 };
 

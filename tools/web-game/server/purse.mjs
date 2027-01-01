@@ -12,16 +12,16 @@ const Slow = 5, Timed = 10, Nano = 1e9, KeptDays = 62, Dear = 1.1, Around = 800,
 export const tokensOf = (letters) => Math.ceil(letters / PerToken);
 export const sumsIn = (text) => [...text.matchAll(Sum)].reduce((n, [, v]) => n + Number(v), 0);
 
-export function priceOf(model, { fresh = 0, read = 0, kept = 0, out = 0, times = 1 }) {
+export function priceOf(model, { fresh = 0, read = 0, kept = 0, long = 0, out = 0, times = 1 }) {
   const p = Prices[model];
   if (!p) throw new Error(`no price for ${model}`);
-  return (times * (fresh * p.in + read * p.read + kept * p.kept + out * p.out)) / 1e6;
+  return (times * (fresh * p.in + read * p.read + kept * p.kept + long * p.long + out * p.out)) / 1e6;
 }
 
-export const mostOf = (model, { stays, now, out }) => priceOf(model, { kept: Math.ceil(Buffer.byteLength(stays.join('')) / 2), fresh: Buffer.byteLength(now) + Around, out, times: Dear });
+export const mostOf = (model, { stays, now, out }) => priceOf(model, { long: Math.ceil(Buffer.byteLength(stays.join('')) / 2), fresh: Buffer.byteLength(now) + Around, out, times: Dear });
 
 export function paidFor(model, used) {
-  const counted = used && ['fresh', 'read', 'kept', 'out'].every((k) => Number.isFinite(used[k]) && used[k] >= 0) && used.fresh + used.read + used.kept + used.out > 0;
+  const counted = used && ['fresh', 'read', 'kept', 'out'].every((k) => Number.isFinite(used[k]) && used[k] >= 0) && used.fresh + used.read + used.kept + (used.long ?? 0) + used.out > 0;
   return counted ? priceOf(model, used) : null;
 }
 
