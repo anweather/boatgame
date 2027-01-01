@@ -1,0 +1,119 @@
+# WindowsPlayer-Direct3D11, 01-dam-offshore: shader | pass | keywords | kept | the driver's ms
+# card NVIDIA GeForce RTX 4080 SUPER, Direct3D 11.0 [level 11.1]
+# game 0.0.14 10a4ac9e6d3d4c8e9e91abb899285e3b
+# stood 1 -59996 -6390
+Hidden/BlitCopy | <UNNAMED PASS 0> | - | kept | 0.23
+Hidden/Boat/Cloud Pass | FIELDS | - | kept | 1.14
+Hidden/Boat/Cloud Pass | WANDER | - | kept | 0.22
+Hidden/Boat/Cloud Pass | WARP | - | kept | 0.17
+Hidden/Boat/Cloud Pass | PUSH | - | kept | 0.18
+Hidden/Boat/Cloud Pass | DISC | SKY_ALL | kept | 0.44
+Hidden/Boat/Cloud Pass | SHADOW | SKY_ALL SKY_STORM | kept | 0.26
+Hidden/Boat/Sky Table | <UNNAMED PASS 0> | - | kept | 0.11
+Boat/Forest Tree | SHADOWCASTER | - | kept | 0.21
+Hidden/InternalClear | <UNNAMED PASS 7> | - | kept | 0.12
+Boat/Cut Leaf | SHADOWCASTER | - | kept | 0.16
+Boat/Peak Cap | BY DIRECTION | SKY_ALL | kept | 0.56
+Hidden/Boat/Wake | BODY | - | kept | 0.18
+Hidden/Boat/Wake | STEP | - | kept | 0.12
+Hidden/Universal Render Pipeline/ScreenSpaceAmbientOcclusion | SSAO_OCCLUSION | _INTERLEAVED_GRADIENT _SAMPLE_COUNT_MEDIUM _SOURCE_DEPTH_NORMALS | kept | 0.16
+Hidden/Universal Render Pipeline/ScreenSpaceAmbientOcclusion | SSAO_BILATERAL_HORIZONTALBLUR | - | kept | 0.06
+Hidden/Universal Render Pipeline/ScreenSpaceAmbientOcclusion | SSAO_BILATERAL_VERTICALBLUR | - | kept | 0.04
+Hidden/Universal Render Pipeline/ScreenSpaceAmbientOcclusion | SSAO_BILATERAL_FINALBLUR | - | kept | 0.04
+Boat/Sky | <UNNAMED PASS 0> | SKY_ALL SKY_CLEAR_EVENING SKY_HIGH_CLOUDS SKY_STARS_HELD SKY_STORM | kept | 1.60
+Hidden/CoreSRP/CoreCopy | COPY | DISABLE_TEXTURE2D_X_ARRAY | kept | 0.18
+Hidden/Universal/CoreBlit | BILINEARDEBUGDRAW | - | kept | 0.05
+Hidden/Universal Render Pipeline/LutBuilderLdr | LUTBUILDERLDR | - | kept | 0.12
+Boat/Kit | DEPTHNORMALS | - | kept | 0.05
+Boat/ChartSheet | <UNNAMED PASS 0> | - | kept | 0.05
+Hidden/Boat/Cloud Pass | LINE | SKY_ALL SKY_CLEAR_EVENING SKY_FLASH SKY_STORM | kept | 0.91
+Boat/Kit | FORWARDLIT | DARK_PLACES LOW_HAZE _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _LIGHT_LAYERS _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SCREEN_SPACE_OCCLUSION | kept | 1.22
+Boat/Cut Leaf | DEPTHNORMALS | - | kept | 1.12
+Hidden/Boat/Cloud Pass | LINE | SKY_ALL SKY_CLEAR_EVENING SKY_STORM | kept | 1.00
+Boat/Cut Leaf | FORWARDLIT | LOW_HAZE _CLUSTER_LIGHT_LOOP | kept | 0.80
+Hidden/Boat/Cloud Pass | OPEN | - | kept | 0.16
+Hidden/Boat/Cloud Pass | RAYS | SKY_ALL SKY_HIGH_CLOUDS | kept | 0.49
+Hidden/Boat/Cloud Pass | TRACE | SKY_ALL SKY_CLEAR_EVENING SKY_FLASH SKY_NO_STRIPES SKY_STORM | kept | 0.93
+Hidden/Boat/Cloud Pass | TRACE | SKY_ALL SKY_CLEAR_EVENING SKY_NO_STRIPES SKY_STORM | kept | 0.77
+Hidden/Boat/Cloud Pass | TRACE | SKY_ALL SKY_CLEAR_EVENING SKY_FLASH SKY_NO_STRIPES SKY_STORM SKY_STORM_ALOFT | kept | 0.64
+Hidden/Boat/Cloud Pass | TRACE | SKY_ALL SKY_CLEAR_EVENING SKY_NO_STRIPES SKY_STORM SKY_STORM_ALOFT | kept | 0.62
+Hidden/Boat/Cloud Pass | RESOLVE | SKY_AT_ONCE SKY_RAYS | kept | 0.18
+Hidden/Boat/Cloud Pass | RESOLVE | SKY_AT_ONCE | kept | 0.06
+Boat/Sky | <UNNAMED PASS 0> | SKY_ALL SKY_CLEAR_EVENING SKY_HIGH_CLOUDS SKY_KEPT_STARS SKY_STORM | kept | 0.36
+Hidden/Universal/CoreBlit | BILINEAR | - | kept | 0.05
+Hidden/Boat/Tone Curve | TONE CURVE | DARK_PLACES | kept | 0.09
+Hidden/Universal Render Pipeline/Bloom | BLOOM PREFILTER | - | kept | 0.25
+Boat/Sea | FORWARDLIT | LOW_HAZE SEA_ALL_STARS SEA_MET _CLUSTER_LIGHT_LOOP _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION | kept | 1.97
+Hidden/Universal Render Pipeline/Bloom | BLOOM BLUR HORIZONTAL | - | kept | 1.41
+Hidden/Universal Render Pipeline/Bloom | BLOOM BLUR VERTICAL | - | kept | 0.12
+Boat/Peak Cap | FORWARDLIT | LOW_HAZE SKY_ALL SKY_CLEAR_EVENING | kept | 0.34
+Hidden/Universal Render Pipeline/Bloom | BLOOM UPSAMPLE | - | kept | 0.35
+Boat/Smoke | <UNNAMED PASS 0> | LOW_HAZE | kept | 0.39
+Hidden/Universal Render Pipeline/UberPost | UBERPOST | _BLOOM_LQ | kept | 0.27
+Hidden/Internal-GUITextureClip | <UNNAMED PASS 0> | - | kept | 0.06
+Hidden/TextCore/Distance Field SSD | <UNNAMED PASS 0> | - | kept | 0.17
+Boat/Palm Stand | SHADOWCASTER | - | kept | 0.21
+Boat/Forest Tree | SHADOWCASTER | STAND_IN_FADES | kept | 0.54
+Universal Render Pipeline/Lit | DEPTHNORMALS | - | kept | 0.07
+Boat/Sky | <UNNAMED PASS 0> | SKY_ALL SKY_CLEAR_EVENING SKY_HIGH_CLOUDS SKY_KEPT_RAYS_STARS SKY_STORM | kept | 0.48
+Universal Render Pipeline/Lit | FORWARDLIT | FOG_EXP2 _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _LIGHT_LAYERS _MAIN_LIGHT_SHADOWS_CASCADE _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SCREEN_SPACE_OCCLUSION _SHADOWS_SOFT | kept | 0.58
+Boat/Forest Tree | DEPTHNORMALS | STAND_IN_FADES | kept | 0.08
+Boat/Far Specks | FORWARDLIT | LOW_HAZE | kept | 0.13
+Boat/Far Island | DEPTHNORMALS | - | kept | 0.21
+Boat/Forest Tree | FORWARDLIT | LOW_HAZE STAND_IN_FADES | kept | 0.39
+Boat/Far Island | FORWARDLIT | LOW_HAZE | kept | 0.57
+Boat/Grass | GRASSGROUND | GROUND_UNDERFOOT | kept | 0.31
+Hidden/Boat/Wake | SPLASH | - | kept | 0.47
+Boat/Cut Leaf | SHADOWCASTER | CUT_STOOD | kept | 4.93
+Boat/Sea | FORWARDLIT | LOW_HAZE SEA_ALL_STARS SEA_KEPT_OUT SEA_MET _CLUSTER_LIGHT_LOOP _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION | kept | 2.10
+Boat/Cut Leaf | DEPTHNORMALS | CUT_STOOD | kept | 2.15
+Boat/Cut Leaf | FORWARDLIT | CUT_STOOD LOW_HAZE _CLUSTER_LIGHT_LOOP | kept | 2.25
+Boat/Flame | SHIMMER | - | kept | 0.32
+Boat/Land | DEPTHNORMALS | - | kept | 0.30
+Boat/Land | FORWARDLIT | LOW_HAZE SAND_RUNS _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _SCREEN_SPACE_OCCLUSION | kept | 1.61
+Boat/Flame | FLAME | - | kept | 1.65
+Boat/Land | FORWARDLIT | LAND_UNDERFOOT LOW_HAZE SAND_RUNS _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _SCREEN_SPACE_OCCLUSION | kept | 2.63
+Boat/Hull Mask | HULLMASK | - | kept | 0.34
+Hidden/Boat/Tone Curve | TONE CURVE | - | kept | 0.13
+Boat/Kit | FORWARDLIT | LOW_HAZE _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _LIGHT_LAYERS _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SCREEN_SPACE_OCCLUSION | kept | 0.43
+Hidden/CubeBlur | <UNNAMED PASS 0> | - | kept | 0.13
+Hidden/CubeCopy | <UNNAMED PASS 0> | - | kept | 0.08
+Hidden/CubeBlend | <UNNAMED PASS 0> | - | kept | 0.50
+Hidden/Universal/CoreBlit | BILINEARCUBETOOCTAHEDRALPADDING | BLIT_DECODE_HDR | kept | 0.10
+Boat/Wind Line | <UNNAMED PASS 0> | - | kept | 0.20
+Hidden/Boat/Cloud Pass | SHADOW | SKY_ALL | kept | 0.27
+Hidden/Boat/Cloud Pass | LINE | SKY_ALL SKY_CLEAR_EVENING | kept | 0.89
+Hidden/Boat/Cloud Pass | TRACE | SKY_ALL SKY_CLEAR_EVENING SKY_NO_STRIPES | kept | 0.75
+Boat/Sky | <UNNAMED PASS 0> | SKY_ALL SKY_CLEAR_EVENING SKY_HIGH_CLOUDS SKY_KEPT_RAYS_STARS | kept | 0.42
+Boat/Sea | FORWARDLIT | LOW_HAZE SEA_ALL_STARS SEA_KEPT_OUT _CLUSTER_LIGHT_LOOP _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION | kept | 1.10
+Boat/Sky | <UNNAMED PASS 0> | SKY_ALL SKY_CLEAR_EVENING SKY_HIGH_CLOUDS SKY_STARS_HELD | kept | 1.80
+Boat/Fish | <UNNAMED PASS 0> | INSTANCING_ON | kept | 0.10
+Boat/Bird | FORWARDLIT | INSTANCING_ON LOW_HAZE | kept | 0.14
+Boat/Crowd Person | SHADOWCASTER | - | kept | 5.13
+Boat/Crowd Person | DEPTHNORMALS | - | kept | 0.20
+Boat/Crowd Person | FORWARDLIT | LOW_HAZE _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _LIGHT_LAYERS _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SCREEN_SPACE_OCCLUSION | kept | 0.24
+Boat/Depth First | <UNNAMED PASS 1> | - | kept | 0.11
+Boat/Crowd Person | FORWARDLIT | CROWD_FADES LOW_HAZE _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _LIGHT_LAYERS _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SCREEN_SPACE_OCCLUSION | kept | 0.25
+Boat/Broken Cliff | SHADOWCASTER | - | kept | 0.11
+Boat/Broken Cliff | DEPTHNORMALS | - | kept | 0.18
+Boat/Forest Tree | DEPTHNORMALS | - | kept | 0.59
+Boat/Broken Cliff | FORWARDLIT | LOW_HAZE _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _HEAP_GRIT _ROCK_MASSES _SCREEN_SPACE_OCCLUSION | kept | 1.73
+Boat/Forest Tree | FORWARDLIT | LOW_HAZE | kept | 0.43
+Boat/Cut Leaf | DEPTHNORMALS | PLANTS_TOGETHER | kept | 0.24
+Boat/Cut Leaf | FORWARDLIT | LOW_HAZE PLANTS_TOGETHER _CLUSTER_LIGHT_LOOP | kept | 0.27
+Boat/Forest Tree | FORWARDLIT | LOW_HAZE PLANTS_TOGETHER | kept | 1.04
+Boat/Castle Built | SHADOWCASTER | - | kept | 0.15
+Boat/Castle Built | DEPTHNORMALS | - | kept | 1.01
+Boat/Castle Built | FORWARDLIT | DAM_STONE LOW_HAZE _CLUSTER_LIGHT_LOOP | kept | 1.64
+Boat/Castle Ground | DEPTHNORMALS | - | kept | 0.12
+Boat/Dam Bed | DEPTHNORMALS | - | kept | 0.08
+Boat/Castle Ground | FORWARDLIT | LOW_HAZE _CLUSTER_LIGHT_LOOP | kept | 0.41
+Boat/Dam Bed | FORWARDLIT | LOW_HAZE _CLUSTER_LIGHT_LOOP | kept | 0.26
+Boat/Castle Water | FORWARDLIT | LOW_HAZE | kept | 0.46
+Boat/Falling Water | FALLING | LOW_HAZE | kept | 0.54
+Boat/Falling Water | FALLING | LOW_HAZE _MIST | kept | 0.16
+Boat/Cut Leaf | SHADOWCASTER | CUT_GARDEN | kept | 0.18
+Boat/Cut Leaf | DEPTHNORMALS | CUT_GARDEN | kept | 0.17
+Boat/Cut Leaf | FORWARDLIT | CUT_GARDEN LOW_HAZE _CLUSTER_LIGHT_LOOP | kept | 0.25
+Boat/Sky | <UNNAMED PASS 0> | SKY_ALL SKY_CLEAR_EVENING SKY_HIGH_CLOUDS SKY_KEPT_STARS | kept | 0.46
+Boat/Forest Tree | DEPTHNORMALS | PLANTS_TOGETHER | kept | 0.82

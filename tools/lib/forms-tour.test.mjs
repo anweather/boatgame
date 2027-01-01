@@ -4,7 +4,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { root } from './machine.mjs';
-import { addedByName, argsOf, counted, kept, starts, switchesOf, told, trimmed } from './forms-tour.mjs';
+import { addedByName, argsOf, counted, filled, kept, starts, switchesOf, told, trimmed } from './forms-tour.mjs';
 import { crossed, never, rare, where } from './forms-where.mjs';
 
 const read = (f) => readFileSync(path.join(root, f), 'utf8'), known = read('unity/Assets/Boat/Scripts/World/CommandLine.cs');
@@ -87,4 +87,17 @@ test('the lists by name are lists as the game reads them', () => {
 test('a word its pass does not know makes no form of its own', () => {
   const text = '# WindowsPlayer-Direct3D11, x: y\nLand | LIT | A SHADOW | kept | 3.00\nLand | LIT | A | kept | 2.00\nUrp | LIT | SHADOW | kept | 1.00\n';
   assert.equal(trimmed(text, (s) => (s === 'Land' ? new Set(['A']) : null)), '# WindowsPlayer-Direct3D11, x: y\nLand | LIT | A | kept | 5.00\nUrp | LIT | SHADOW | kept | 1.00\n');
+});
+
+test('a list the game heard nothing for is filled from what Unity wrote in its log until that place ended', () => {
+  const up = (shader, pass, stage, words, ms) => `Uploaded shader variant to the GPU driver: ${shader} (instance 0x1), pass: ${pass}, stage: ${stage}, keywords ${words}, time: ${ms} ms`;
+  const log = [
+    up('Boat/Land', 'ForwardLit', 'vertex', 'LOW_HAZE', 0.5), up('Boat/Land', 'ForwardLit', 'pixel', 'SAND_RUNS LOW_HAZE', 7), up('Hidden/BlitCopy', '<Unnamed Pass 0>', 'pixel', '<no keywords>', 0.1),
+    'FORMS 01-home: 0 forms not drawn before, 0 ms of the driver\'s, 0 not to be asked for by name',
+    up('Boat/Sea', 'Sea', 'pixel', '<no keywords>', 2),
+    'FORMS 02-village: 0 forms not drawn before, 0 ms of the driver\'s, 0 not to be asked for by name',
+  ].join('\r\n'), empty = '# WindowsPlayer-Direct3D11, 01-home: heads\n';
+  assert.equal(filled(empty, '01-home', log), `${empty}Boat/Land | FORWARDLIT | LOW_HAZE SAND_RUNS | kept | 7.50\nHidden/BlitCopy | <UNNAMED PASS 0> | - | kept | 0.10\n`);
+  assert.equal(filled(empty, '02-village', log), `${empty}Boat/Sea | SEA | - | kept | 2.00\n`);
+  assert.equal(filled(`${empty}Boat/Sky | SKY | - | kept | 1.00\n`, '01-home', log), `${empty}Boat/Sky | SKY | - | kept | 1.00\n`);
 });

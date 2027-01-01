@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import path from 'node:path';
 import { here, normalGame, playing, root, startGame, stopGames, unityDir } from '../../lib/machine.mjs';
 import { keptFolder, kinds, metaFor, nameOf } from '../../lib/firstmet.mjs';
-import { addedByName, argsOf, counted, doneByItself, kept, starts, switchesOf, told, trimmed } from '../../lib/forms-tour.mjs';
+import { addedByName, argsOf, counted, doneByItself, filled, kept, starts, switchesOf, told, trimmed } from '../../lib/forms-tour.mjs';
 import { passNamed, rare } from '../../lib/forms-where.mjs';
 import { versionOf } from '../../lib/reopen.mjs';
 import { walk } from '../../check/unity-compile/assemblies.mjs';
@@ -80,7 +80,7 @@ async function shadersHere() {
 }
 
 async function join() {
-  const places = standing.flatMap((s) => { const folder = path.join(raw, s.name); return (existsSync(folder) ? readdirSync(folder) : []).filter((f) => f.endsWith('.forms.txt')).sort().map((f) => ({ start: s.name, name: f.slice(0, -'.forms.txt'.length), text: readFileSync(path.join(folder, f), 'utf8') })); });
+  const places = standing.flatMap((s) => { const folder = path.join(raw, s.name), walked = path.join(folder, 'walk.log'), log = existsSync(walked) ? readFileSync(walked, 'utf8') : ''; return (existsSync(folder) ? readdirSync(folder) : []).filter((f) => f.endsWith('.forms.txt')).sort().map((f) => ({ start: s.name, name: f.slice(0, -'.forms.txt'.length), text: filled(readFileSync(path.join(folder, f), 'utf8'), f.slice(0, -'.forms.txt'.length), log) })); });
   const lacking = standing.filter((s) => !places.some((p) => p.start === s.name));
   if (lacking.length) { console.log(`NOT kept: not recorded on this machine yet: ${lacking.map((s) => s.name).join(', ')}. What was recorded stays in ${raw}: --only ${lacking.map((s) => s.name).join(',')}`); return 1; }
   const strangers = places.filter((p) => !p.text.startsWith(`# ${kinds.Windows},`));

@@ -42,6 +42,40 @@ export function argsOf(start, switches, { folder, tried }) {
 const line = (text) => text.split(/\r?\n/).filter((l) => l && !l.startsWith('#'));
 const msOf = (l) => Number(l.split(' | ')[4] ?? 0) || 0;
 
+const heardAs = /^Uploaded shader variant to the GPU driver: (.+?)(?: \(instance [^)]*\))?, pass: (.*?), stage: (\w+), keywords (.*?), time: ([\d.eE+-]+) ms/;
+const ordinal = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+
+export function listed(heard) {
+  const made = [];
+  for (const vertexAlone of [false, true]) {
+    for (const h of heard) {
+      if ((h.stage === 'vertex') !== vertexAlone) continue;
+      const same = (m) => m.shader === h.shader && m.pass === h.pass;
+      let form = made.find((m) => same(m) && m.on.join(' ') === h.on.join(' ')) ?? (vertexAlone ? made.find((m) => same(m) && h.on.every((w) => m.on.includes(w))) : undefined);
+      if (!form) made.push(form = { shader: h.shader, pass: h.pass, on: h.on, ms: 0 });
+      form.ms += h.ms;
+    }
+  }
+  return made;
+}
+
+export function heardIn(log) {
+  const places = new Map();
+  let heard = [];
+  for (const l of log.split(/\r?\n/)) {
+    const said = heardAs.exec(l), ends = /^FORMS (\d\d-[^:]+): \d+ forms not drawn before/.exec(l);
+    if (said) heard.push({ shader: said[1].trim(), pass: said[2].trim().toUpperCase(), stage: said[3], on: said[4].startsWith('<') ? [] : [...new Set(said[4].split(' ').filter(Boolean))].sort(ordinal), ms: Number(said[5]) });
+    if (ends) { places.set(ends[1], listed(heard)); heard = []; }
+  }
+  return places;
+}
+
+export function filled(text, name, log) {
+  if (line(text).length) return text;
+  const heads = text.split(/\r?\n/).filter((l) => l.startsWith('#')), forms = heardIn(log).get(name) ?? [];
+  return `${[...heads, ...forms.map(lineOf)].join('\n')}\n`;
+}
+
 export function trimmed(text, declaredBy) {
   const forms = new Map(), heads = text.split(/\r?\n/).filter((l) => l.startsWith('#'));
   for (const l of line(text)) {
