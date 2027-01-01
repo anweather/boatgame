@@ -90,7 +90,7 @@ public sealed partial class BrokenCliffs
     static (List<Look> looks, Func<Vector3, bool> surely) Doubts(HollowsChoked hollows, int x0, int z0, int across, bool leaning)
     {
         var looks = new List<Look>();
-        foreach (var (c, wide, deep) in hollows.Doubts(leaning ? SurelyJumpsLeaning : SurelyJumps, SurelyFits, leaning ? 1 : DoubtLeast))
+        foreach (var (c, wide, deep) in hollows.Doubts(leaning ? SurelyJumpsLeaning : SurelyJumps, SurelyFits, leaning ? 1 : DoubtLeast, leaning))
         {
             var lo = new Vector2(x0 + c % across, z0 + c / across);
             looks.Add(new Look(lo, lo + new Vector2(wide, deep), 0, 0));

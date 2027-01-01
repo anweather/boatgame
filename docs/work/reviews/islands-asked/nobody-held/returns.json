@@ -1,0 +1,21 @@
+{
+ "brief": 716,
+ "branch": "bugfix/nobody-held",
+ "ready": true,
+ "page": null,
+ "look": [],
+ "wrong": [
+  "The seventh play build's cities hold players, with or without this branch: a pit of 363 m2 in world 4's cone city (228, 10, -505), 16 m2 in 5/stilt, and smaller ones in 1, 2, 3 and 5/cone; on 708's branch 4/cone held 1.1 and 0.3 m2. Cause not known, not the new heaps; NoPlaceHoldsTests fails on these, and on 1/cliff and 2/537198560 for a shore",
+  "Conflicts with #1827 in CliffsLater.cs, which came into the seventh build during the work; how to join them is in the README",
+  "549 islands still open: 133 never asked, 416 whose rivers this check has not seen; 13 of them ran out of memory here",
+  "On 2/538116032 only 7% of the 462 m ledge is seen from below",
+  "By the water a bank may still hang: one square by 6.2 m the worst over the sea",
+  "Not opened in Unity, no pictures; the other volcanoes not run as the test, the rest of the Long set not run"
+ ],
+ "next": [
+  "Find what opened the pit in world 4's cone city before the seventh build goes out",
+  "Join with #1827",
+  "The 549 islands on the PC over night: noplaceholds sweep <list> <answers> --part 1/4 --most 3"
+ ],
+ "ask": null
+}

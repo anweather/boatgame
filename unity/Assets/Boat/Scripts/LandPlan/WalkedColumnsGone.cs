@@ -35,7 +35,7 @@ public partial class WalkedColumns
         int c = cellOf[k];
         if (swims[k]) return Hauls;
         float deep = water[c] - floor[k];
-        return deep > TooDeepToJump ? deep + Hauls : inTown[c] ? TownJumps : Jumps;
+        return deep > TooDeepToJump ? deep + Hauls : inTown[c] ? TownJumps : asked.jumps;
     }
 
     const float Drops = 1f, Under = 0.6f, Over = 0.05f;
@@ -313,6 +313,21 @@ public partial class WalkedColumns
         h.at = h.cells.OrderBy(p => (p - (h.lo + h.hi) * 0.5f).sqrMagnitude).First();
         h.by = string.Join(", ", some.GroupBy(k => Name(on[k])).OrderByDescending(g => g.Count()).Take(3).Select(g => g.Key));
         return h;
+    }
+
+    public bool LeftNear(Vector3 p, float within)
+    {
+        foreach (int c in CellsRound(p, within))
+            for (int k = first[c]; k < first[c + 1]; k++) if (outOf[k] && fits[k] && Mathf.Abs(High(k) - p.y) < within) return true;
+        return false;
+    }
+
+    public bool Left(Vector3 p, float by)
+    {
+        int c = CellAt(p.x, p.z);
+        for (int k = c < 0 ? 0 : first[c]; c >= 0 && k < first[c + 1]; k++)
+            if (into[k] && outOf[k] && fits[k] && !swims[k] && Mathf.Abs(High(k) - p.y) < by) return true;
+        return false;
     }
 
     bool Broad(List<int> some)

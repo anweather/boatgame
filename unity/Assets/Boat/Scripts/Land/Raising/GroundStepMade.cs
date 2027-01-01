@@ -137,7 +137,7 @@ public sealed partial class GroundStep : RaisingStep
         var cliffHole = CliffsStep.Hole(island);
         var brokenHole = cliffHole == null ? BrokenCliffsStep.Hole(island) : null;
         SkinOffTheRock.GivesWay(areas, WorkedOf(plan), plan, step, island.Of<BrokenCliffsStep.Made>().rock);
-        var (truth, rocks, sill) = BrooksOnTheRock.Laid(island);
+        var (truth, rocks, sill) = RiversOffTheRock.Laid(island, areas);
         g.skin = areas != null && areas.Count > 0 ? FineGround.Of(areas, island.heights, k => island.colors[k], n, step, plan.half, plan.centre, truth, WorkedOf(plan)?.Edges, rocks, sill) : null;
         if (g.skin != null && !g.skin.Any) g.skin = null;
         if (UnderfootLook.On && made == null) g.bare = UnderfootBare.Of(plan, GroundLookStep.Worked(plan, island.Of<GroundLookStep.Made>()).Any);
@@ -202,7 +202,7 @@ public sealed partial class GroundStep : RaisingStep
         var bare = new GroundPoints(island, null);
         var brokenHole = BrokenCliffsStep.Hole(island);
         SkinOffTheRock.GivesWay(laying, WorkedOf(plan), plan, step, island.Of<BrokenCliffsStep.Made>().rock);
-        var (truth, rocks, sill) = BrooksOnTheRock.Laid(island);
+        var (truth, rocks, sill) = RiversOffTheRock.Laid(island, laying);
         g.skin = laying != null && laying.Count > 0 ? FineGround.Of(laying, island.heights, FineGround.AskedOnce(bare.ColourAt), n, step, plan.half, plan.centre, truth, WorkedOf(plan)?.Edges, rocks, sill) : null;
         if (g.skin != null && !g.skin.Any) g.skin = null;
         var streamed = GravelFine.CellsOf(island.Of<UnderfootStep.Made>().gravel = UnderfootLook.On ? GravelFine.On(plan.made, island.heights, n, step, plan.half) : null);

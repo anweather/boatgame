@@ -54,6 +54,7 @@ public sealed partial class BrokenSkin
             for (int z = z0; z <= z1; z++)
                 for (int x = x0; x <= x1; x++) spans[(x, z)] = spans.TryGetValue((x, z), out var had) ? (Mathf.Min(had.lo, lo), Mathf.Max(had.hi, hi)) : (lo, hi);
         }
+        of.WedgedInto(spans, size);
         var all = new List<(int, int, int)>();
         var columns = new List<(int x, int z)>(spans.Keys);
         columns.Sort();

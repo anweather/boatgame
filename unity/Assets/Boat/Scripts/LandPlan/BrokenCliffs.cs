@@ -1215,7 +1215,11 @@ public sealed partial class BrokenCliffs
 
     public float Heap(float x, float z, bool broad = false) => broad || notch == null ? Heap(x, z, out _) : Notched(x, z, Heap(x, z, out _));
 
-    public float Heap(float x, float z, out HeapStone on)
+    float WedgedOver(float x, float z) => wedged != null && layers?.masses != null && wedged.HighAt(x, z) is var high && high > NoHeap && high > Drawn(x, z) && InHole(x, z) ? high : NoHeap;
+
+    public float Heap(float x, float z, out HeapStone on) => Mathf.Max(Poured(x, z, out on), WedgedOver(x, z));
+
+    float Poured(float x, float z, out HeapStone on)
     {
         on = default;
         float h = Heaped(x, z), ground = Drawn(x, z);
@@ -1904,7 +1908,7 @@ public sealed partial class BrokenCliffs
         if (!on.spared)
         {
             on.spares = Spare(p.x, p.z, seen);
-            on.bare = Heaped(p.x, p.z) + 1.6f;
+            on.bare = Mathf.Max(Heaped(p.x, p.z) + 1.6f, WedgedOver(p.x, p.z));
             on.spared = true;
         }
         bool clear = p.y > on.bare;

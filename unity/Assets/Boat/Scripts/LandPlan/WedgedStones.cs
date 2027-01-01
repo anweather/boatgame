@@ -28,6 +28,11 @@ public sealed class WedgedStones
         return tiles;
     }
 
+    public IEnumerable<(int x, int z, float high)> Highs()
+    {
+        foreach (var one in all) yield return ((int)(one.Key >> 32), (int)(uint)one.Key, one.Value.hi);
+    }
+
     static long Key(int x, int z) => ((long)x << 32) ^ (uint)z;
 
     public void Told(out int[] at, out float[] spans)
@@ -51,11 +56,11 @@ public sealed class WedgedStones
         return true;
     }
 
-    public bool Holds(float x, float y, float z) => Lies(x, z, out float least, out float high) && y > least && y < high;
+    public bool Holds(float x, float y, float z) => Lies(x, z, y, out _, out float high) && y < high;
 
-    public float HighAt(float x, float z) => Lies(x, z, out float least, out float high) && high > least ? high : BrokenCliffs.NoHeap;
+    public float HighAt(float x, float z) => Lies(x, z, float.MaxValue, out float least, out float high) && high > least ? high : BrokenCliffs.NoHeap;
 
-    bool Lies(float x, float z, out float least, out float high)
+    bool Lies(float x, float z, float over, out float least, out float high)
     {
         int i = Mathf.FloorToInt(x), j = Mathf.FloorToInt(z);
         float a = x - i, b = z - j, most = float.MinValue, sum = 0f, there = 0f;
@@ -63,7 +68,7 @@ public sealed class WedgedStones
         for (int k = 0; k < 4; k++)
         {
             float share = ((k & 1) == 0 ? 1f - a : a) * (k < 2 ? 1f - b : b);
-            if (share <= 0f || !all.TryGetValue(Key(i + (k & 1), j + (k >> 1)), out var s)) continue;
+            if (share <= 0f || !all.TryGetValue(Key(i + (k & 1), j + (k >> 1)), out var s) || s.lo >= over) continue;
             (most, least) = (Mathf.Max(most, s.hi), Mathf.Max(least, s.lo));
             sum += share * s.hi;
             there += share;

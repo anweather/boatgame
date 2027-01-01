@@ -470,7 +470,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     {
         var baking = new Queue<(CliffKey key, Shown shown)>();
         double from = GameClock.WorkerSeconds;
-        while (g.later.Left > 0 || baking.Count > 0)
+        while (!g.later.Done || baking.Count > 0)
         {
             if (baking.Count > 0 && baking.Peek().shown.baking is null or { IsCompleted: true })
             {
