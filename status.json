@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T17:11:45-07:00",
+ "at": "2026-12-31T18:07:14-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -80,6 +80,12 @@
  "ask": null,
  "log": [
   {
+   "title": "Build six, mended",
+   "line": "Ready to play",
+   "at": "2026-12-31T17:47:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-6-unity/docs/work/reviews/sixth-build"
+  },
+  {
    "title": "New web menu",
    "line": "In final tests",
    "at": "2026-12-31T17:20:00-07:00",
@@ -144,12 +150,6 @@
    "line": "Walk it",
    "at": "2026-12-31T13:49:00-07:00",
    "url": "https://claude.ai/artifact/9Scxg83zUzrX2jrvZXeXT1"
-  },
-  {
-   "title": "The plank walk",
-   "line": "Walk it",
-   "at": "2026-12-31T13:23:00-07:00",
-   "url": "https://claude.ai/artifact/WbdUAQEXwUhszH8a6tN2xH"
   }
  ]
 }
