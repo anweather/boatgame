@@ -24,6 +24,7 @@ public sealed class SpireIslesHanded : ISpiresStood
 
         public SpireIsle Shape => shape.Value;
         public MadeGround Ground => ground.Value;
+        public bool Grounded(IMadeGround asked) => ground.IsValueCreated && ReferenceEquals(ground.Value, asked);
         public Vector2 LandingInWorld => place.centre + Shape.landing;
         public RockHanded Rock => new(Ground, (heights, n, step, half) => new SpireCliffs(Shape, heights, n, step, half), CliffLook.Peak) { far = () => SpireFar.Of(Shape) };
         public TownSpot Seats(TownSpot spot) => new(spot.key, place.centre, spot.size, Shape.half - spot.size * 0.5f, spot.sea);
@@ -113,7 +114,7 @@ public sealed class SpireIslesHanded : ISpiresStood
 
     public Isle Under(IMadeGround ground)
     {
-        lock (made) return made.Values.SelectMany(some => some).FirstOrDefault(isle => ReferenceEquals(isle.Ground, ground));
+        lock (made) return made.Values.SelectMany(some => some).FirstOrDefault(isle => isle.Grounded(ground));
     }
 
     public List<SpireStood> Stood(int worldSeed)

@@ -25,7 +25,7 @@ public sealed class CityJobs
         Clear();
         longest.Clear();
         kinds.Clear();
-        Round = new LayingRound(() => GameClock.WorkerSeconds, work => LowWork.Run(work)) { Laid = Weigh };
+        Round = new LayingRound(() => GameClock.WorkerSeconds, work => LayingRound.Awaits(work)) { Laid = Weigh };
     }
 
     public void Clear()
@@ -55,7 +55,7 @@ public sealed class CityJobs
     public void Bake(MeshCollider collider, Mesh mesh)
     {
         int id = mesh.GetInstanceID();
-        baking.Add((collider, mesh, LowWork.Run(() => Physics.BakeMesh(id, false, Cooking))));
+        baking.Add((collider, mesh, LayingRound.Awaits(() => Physics.BakeMesh(id, false, Cooking))));
     }
 
     public void GiveColliders(float budget, int most)

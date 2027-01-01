@@ -20,6 +20,7 @@ public sealed class CutIslesHanded : ISpiresStood
 
         public CutIsle Shape => shape.Value;
         public MadeGround Ground => ground.Value;
+        public bool Grounded(IMadeGround asked) => ground.IsValueCreated && ReferenceEquals(ground.Value, asked);
         public RockHanded Rock => new(Ground, (heights, n, step, half) => new CutCliffs(Shape, heights, n, step, half), LookOf(Shape)) { far = () => CutFar.Of(Shape) };
 
         public PlantedIsland Wood(int worldSeed)
@@ -76,7 +77,7 @@ public sealed class CutIslesHanded : ISpiresStood
 
     public Isle Under(IMadeGround ground)
     {
-        lock (made) return made.Values.SelectMany(some => some).FirstOrDefault(isle => ReferenceEquals(isle.Ground, ground));
+        lock (made) return made.Values.SelectMany(some => some).FirstOrDefault(isle => isle.Grounded(ground));
     }
 
     public List<SpireStood> Stood(int worldSeed)

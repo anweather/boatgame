@@ -21,6 +21,26 @@ public sealed class WedgedStones
 
     public int Count => all.Count;
 
+    public static bool Same(WedgedStones a, WedgedStones b, int x0, int z0, int x1, int z1) => Same(a, b, x0, z0, x1, z1, out _, out _);
+
+    public static bool Same(WedgedStones a, WedgedStones b, int x0, int z0, int x1, int z1, out float least, out float most)
+    {
+        (least, most) = (float.MaxValue, float.MinValue);
+        if (ReferenceEquals(a, b)) return true;
+        bool same = true;
+        for (int z = z0; z <= z1; z++)
+            for (int x = x0; x <= x1; x++)
+            {
+                long key = Key(x, z);
+                (float lo, float hi) here = default, there = default;
+                bool lay = a != null && a.all.TryGetValue(key, out here), lies = b != null && b.all.TryGetValue(key, out there);
+                if (lay) (least, most) = (Mathf.Min(least, here.lo), Mathf.Max(most, here.hi));
+                if (lies) (least, most) = (Mathf.Min(least, there.lo), Mathf.Max(most, there.hi));
+                same &= lay == lies && here == there;
+            }
+        return same;
+    }
+
     public HashSet<(int x, int z)> Tiles()
     {
         var tiles = new HashSet<(int x, int z)>();

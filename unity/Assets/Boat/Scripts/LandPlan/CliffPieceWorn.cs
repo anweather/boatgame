@@ -25,30 +25,43 @@ public sealed partial class CliffPiece
 
     static LightSkin Worn(BrokenCliffs of, CliffKey key, BrokenSkin skin, Vector3[] at, int[] tris, bool[] edge, bool stands, out (Vector3[] at, int[] tris)? stood)
     {
-        var light = new LightSkin(at, tris, v => edge[v], eased: Eased, kinds: TurfOf(of, skin.faces, at, tris));
+        var light = Unworn(of, skin, at, tris, edge);
         stood = null;
-        if (stands && key.level != CliffKey.Finest)
-        {
-            Lightened(WornStood[key.level], WornStood[key.level]);
-            stood = light.Now();
-        }
+        if (stands && key.level != CliffKey.Finest) stood = Stood(of, key, skin, at, tris, light);
         light.turns = FacesTurn;
-        Lightened(WornSlack[key.level], WornSeams[key.level]);
+        Lightened(of, key, skin, at, tris, light, WornSlack[key.level], WornSeams[key.level]);
         return light;
+    }
+
+    static LightSkin Unworn(BrokenCliffs of, BrokenSkin skin, Vector3[] at, int[] tris, bool[] edge)
+    {
+        return new LightSkin(at, tris, v => edge[v], eased: Eased, kinds: TurfOf(of, skin.faces, at, tris));
         float Eased(Vector3 p) => Mathf.Abs(p.y - of.Drawn(p.x, p.z)) < OnTheTurf ? OfTurf : 1f;
-        void Lightened(float slack, float ofSeams)
-        {
-            var seams = new SkinSeams(of, at, tris, skin.seams, ofSeams, key.Cell);
-            seams.Leave(light);
-            light.Down(slack);
-            seams.Leave(light);
-            seams.Straighten(light);
-            light.Down(slack);
-        }
+    }
+
+    static (Vector3[] at, int[] tris) Stood(BrokenCliffs of, CliffKey key, BrokenSkin skin, Vector3[] at, int[] tris, LightSkin light)
+    {
+        Lightened(of, key, skin, at, tris, light, WornStood[key.level], WornStood[key.level]);
+        return light.Now();
+    }
+
+    static void Lightened(BrokenCliffs of, CliffKey key, BrokenSkin skin, Vector3[] at, int[] tris, LightSkin light, float slack, float ofSeams)
+    {
+        var seams = new SkinSeams(of, at, tris, skin.seams, ofSeams, key.Cell);
+        seams.Leave(light);
+        light.Down(slack);
+        seams.Leave(light);
+        seams.Straighten(light);
+        light.Down(slack);
     }
 
     public static (Vector3[] at, int[] tris) Underfoot(BrokenCliffs of, CliffKey key)
     {
+        if (of.shut && key.level != CliffKey.Finest)
+        {
+            var (skin, all, faces, edge) = Begun(of, key, null);
+            return Stood(of, key, skin, all, faces, Unworn(of, skin, all, faces, edge));
+        }
         var (at, tris, _) = Skin(of, key, out _, out var stood, true);
         return stood ?? (at, tris);
     }

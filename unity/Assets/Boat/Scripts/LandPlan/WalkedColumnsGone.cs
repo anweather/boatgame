@@ -60,7 +60,8 @@ public partial class WalkedColumns
     protected bool Goes(int a, int b)
     {
         if (!fits[b]) return false;
-        float from = High(a), to = High(b);
+        float from = high[a], to = high[b];
+        if (noTown && !swims[a] && !swims[b]) return to - from <= rises[a] && roof[b] >= Mathf.Max(from, to) + Head && !(asked.roofsStop && roof[a] < to);
         if (from - to > Drops && !Wide(cellOf[b], to, from)) return false;
         if (asked.roofsStop && roof[a] < to) return false;
         if (swims[a] && swims[b]) return to - from < Hauls;
@@ -76,28 +77,36 @@ public partial class WalkedColumns
     void Gaps()
     {
         byGap = new bool[wide * deep];
+        var stood = new bool[wide * deep];
+        asked.each(deep, j =>
+        {
+            for (int o = j * wide; o < (j + 1) * wide; o++)
+                for (int g = first[o]; g < first[o + 1] && !stood[o]; g++) stood[o] = fits[g];
+        });
         asked.each(deep, j =>
         {
             for (int i = 0; i < wide; i++)
-                for (int d = 0; d < 9 && !byGap[j * wide + i]; d++)
-                {
-                    int a = i + d % 3 - 1, b = j + d / 3 - 1, o = b * wide + a;
-                    if (a < 0 || b < 0 || a >= wide || b >= deep) continue;
-                    bool any = false;
-                    for (int g = first[o]; g < first[o + 1]; g++) any |= fits[g];
-                    byGap[j * wide + i] = !any;
-                }
+                for (int b = Mathf.Max(0, j - 1); b <= Mathf.Min(deep - 1, j + 1); b++)
+                    for (int a = Mathf.Max(0, i - 1); a <= Mathf.Min(wide - 1, i + 1); a++) byGap[j * wide + i] |= !stood[b * wide + a];
         });
+        lock (leapsBy)
+            if (!leapsBy.TryGetValue(asked.cell, out far)) leapsBy[asked.cell] = far = LeapsAt(asked.cell);
+    }
+
+    static readonly Dictionary<float, (int x, int z, (int x, int z)[] over)[]> leapsBy = new();
+
+    static (int x, int z, (int x, int z)[] over)[] LeapsAt(float cell)
+    {
         var all = new List<(int, int, (int, int)[])>();
-        int r = Mathf.FloorToInt(Leaps / asked.cell);
+        int r = Mathf.FloorToInt(Leaps / cell);
         for (int z = -r; z <= r; z++)
             for (int x = -r; x <= r; x++)
             {
-                if (Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) < 2 || (x * x + z * z) * asked.cell * asked.cell > Leaps * Leaps) continue;
+                if (Mathf.Max(Mathf.Abs(x), Mathf.Abs(z)) < 2 || (x * x + z * z) * cell * cell > Leaps * Leaps) continue;
                 int steps = 2 * Mathf.Max(Mathf.Abs(x), Mathf.Abs(z));
                 all.Add((x, z, Enumerable.Range(1, steps - 1).Select(k => (Mathf.RoundToInt(x * k / (float)steps), Mathf.RoundToInt(z * k / (float)steps))).Where(c => c != (0, 0) && c != (x, z)).Distinct().ToArray()));
             }
-        far = all.ToArray();
+        return all.ToArray();
     }
 
     bool Leapt(int a, int b, (int x, int z)[] over, int x, int z)
@@ -125,8 +134,8 @@ public partial class WalkedColumns
     IEnumerable<int> Starts(bool back)
     {
         var goes = back ? asked.leaves : asked.comeTo;
-        for (int c = 0; asked.edgeIsFree && c < wide * deep; c++)
-            for (int k = first[c]; AtTheEdge(c) && k < first[c + 1]; k++)
+        for (int c = 0; asked.edgeIsFree && c < wide * deep; c += AtTheEdge(c + 1) ? 1 : wide - 1)
+            for (int k = first[c]; k < first[c + 1]; k++)
                 if (fits[k] && (goes == null || goes(Spot(k)))) yield return k;
         foreach (int k in (back ? asked.from : asked.from.Concat(asked.comes)).SelectMany(p => Near(p, 0.6f, 0.6f) ?? new List<int>())) yield return k;
         for (int k = 0; asked.free != null && k < floor.Length; k++)
@@ -156,16 +165,19 @@ public partial class WalkedColumns
 
     void Steps(int k, bool back, bool[] been, Queue<int> todo)
     {
-        for (int d = 0; d < 9; d++)
-        {
-            int o = d == 4 ? -1 : Beside(cellOf[k], d % 3 - 1, d / 3 - 1);
-            for (int g = o < 0 ? 0 : first[o]; o >= 0 && g < first[o + 1]; g++)
+        int c = cellOf[k], j = c / wide, i = c - j * wide;
+        for (int b = Mathf.Max(0, j - 1); b <= Mathf.Min(deep - 1, j + 1); b++)
+            for (int a = Mathf.Max(0, i - 1); a <= Mathf.Min(wide - 1, i + 1); a++)
             {
-                if (been[g] || !(back ? fits[g] && Goes(g, k) : Goes(k, g))) continue;
-                been[g] = true;
-                todo.Enqueue(g);
+                int o = b * wide + a;
+                if (o == c) continue;
+                for (int g = first[o]; g < first[o + 1]; g++)
+                {
+                    if (been[g] || !fits[g] || !(back ? Goes(g, k) : Goes(k, g))) continue;
+                    been[g] = true;
+                    todo.Enqueue(g);
+                }
             }
-        }
     }
 
     void LeapsBy(int k, (int x, int z, (int x, int z)[] over) leap, bool back, bool[] been, Queue<int> todo)

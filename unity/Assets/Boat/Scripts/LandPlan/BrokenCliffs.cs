@@ -425,6 +425,7 @@ public sealed partial class BrokenCliffs
     {
         kept.Clear();
         sparing.Clear();
+        sparedNear = new KnownTiles<int[]>();
         sparings = 0;
         for (int k = 0; k < keeps.Count; k++)
             if (!gone[k] && !Left(keeps[k])) Keep(On(keeps[k], propped != null && propped[k]));
@@ -745,6 +746,7 @@ public sealed partial class BrokenCliffs
         long home = Key(Mathf.FloorToInt(r.x / KeptWide), 1, Mathf.FloorToInt(r.z / KeptWide));
         if (!kept.TryGetValue(home, out var beside)) kept[home] = beside = new List<KeptRound>();
         beside.Add(r);
+        if (sparedNear.Count > 0) sparedNear = new KnownTiles<int[]>();
         int sparingIt = sparings++;
         if (sparingIt == spared.Length) Array.Resize(ref spared, 2 * sparingIt);
         spared[sparingIt] = new Sparing(r);
@@ -766,20 +768,37 @@ public sealed partial class BrokenCliffs
         ForgetColumns();
     }
 
-    List<int> KeptBy(long key) => sparing.TryGetValue(key, out var some) ? some : null;
+    const float SparedWide = 4f, SparedSlack = 0.01f;
+    volatile KnownTiles<int[]> sparedNear = new();
 
-    public KeptHere Spare(float x, float z) => Spare(x, z, KeptBy(Key(Mathf.FloorToInt(x / KeptWide), 0, Mathf.FloorToInt(z / KeptWide))));
+    int[] SparedBy(int i, int j) => sparedNear.Has(i, 0, j, out var known) ? known : sparedNear.Put(i, 0, j, SparedIn(i, j));
+
+    int[] SparedIn(int i, int j)
+    {
+        float x0 = i * SparedWide, z0 = j * SparedWide;
+        if (!sparing.TryGetValue(Key(Mathf.FloorToInt(x0 / KeptWide), 0, Mathf.FloorToInt(z0 / KeptWide)), out var some)) return Array.Empty<int>();
+        var near = new List<int>();
+        foreach (int one in some)
+        {
+            ref readonly var r = ref spared[one];
+            float dx = r.x - Mathf.Clamp(r.x, x0, x0 + SparedWide), dz = r.z - Mathf.Clamp(r.z, z0, z0 + SparedWide);
+            if (dx * dx + dz * dz < r.far + SparedSlack) near.Add(one);
+        }
+        return near.ToArray();
+    }
+
+    public KeptHere Spare(float x, float z) => Spare(x, z, SparedBy(Mathf.FloorToInt(x / SparedWide), Mathf.FloorToInt(z / SparedWide)));
 
     KeptHere Spare(float x, float z, Seen seen)
     {
-        long key = Key(Mathf.FloorToInt(x / KeptWide), 0, Mathf.FloorToInt(z / KeptWide));
-        if (key != seen.keptKey) (seen.keptKey, seen.keptHere) = (key, KeptBy(key));
-        return Spare(x, z, (List<int>)seen.keptHere);
+        int i = Mathf.FloorToInt(x / SparedWide), j = Mathf.FloorToInt(z / SparedWide);
+        if (seen.sparedBy != sparedNear || i != seen.sparedI || j != seen.sparedJ) (seen.sparedBy, seen.sparedI, seen.sparedJ, seen.sparedHereBy) = (sparedNear, i, j, SparedBy(i, j));
+        return Spare(x, z, seen.sparedHereBy);
     }
 
     const float KeptEvenly = 0.5f;
 
-    bool AnyWithin(float x, float z, List<int> some)
+    bool AnyWithin(float x, float z, int[] some)
     {
         foreach (int one in some)
         {
@@ -790,10 +809,10 @@ public sealed partial class BrokenCliffs
         return false;
     }
 
-    KeptHere Spare(float x, float z, List<int> some)
+    KeptHere Spare(float x, float z, int[] some)
     {
         var here = new KeptHere();
-        if (some == null || !AnyWithin(x, z, some)) return here;
+        if (!AnyWithin(x, z, some)) return here;
         Ledge(x, z, out float lx, out float lz);
         foreach (int one in some)
         {
@@ -867,9 +886,10 @@ public sealed partial class BrokenCliffs
         var next = new float[strong.Length];
         for (int pass = Mathf.CeilToInt(12f / step); pass > 0; pass--)
         {
-            for (int j = 1; j < n - 1; j++)
-                for (int i = 1; i < n - 1; i++)
-                    next[j * n + i] = MeanRound(strong, j * n + i);
+            LowWork.For(1, n - 1, j =>
+            {
+                for (int i = 1; i < n - 1; i++) next[j * n + i] = MeanRound(strong, j * n + i);
+            });
             System.Array.Copy(next, strong, next.Length);
         }
         return strong;
@@ -1068,19 +1088,22 @@ public sealed partial class BrokenCliffs
         var next = new float[under.Length];
         for (int pass = Mathf.CeilToInt(FanWide / step); pass > 0; pass--)
         {
-            for (int k = 0; k < under.Length; k++)
+            LowWork.For(0, n, j =>
             {
-                int i = k % n, j = k / n;
-                next[k] = under[k];
-                if (under[k] > NoHeap || i == 0 || j == 0 || i == n - 1 || j == n - 1 || !(hidden(k) || hidden(k - 1) || hidden(k - n) || hidden(k - n - 1))) continue;
-                float least = float.MaxValue;
-                for (int c = 0; c < 9; c++)
+                for (int i = 0; i < n; i++)
                 {
-                    float beside = under[k + (c / 3 - 1) * n + c % 3 - 1];
-                    if (beside > NoHeap) least = Mathf.Min(least, beside);
+                    int k = j * n + i;
+                    next[k] = under[k];
+                    if (under[k] > NoHeap || i == 0 || j == 0 || i == n - 1 || j == n - 1 || !(hidden(k) || hidden(k - 1) || hidden(k - n) || hidden(k - n - 1))) continue;
+                    float least = float.MaxValue;
+                    for (int c = 0; c < 9; c++)
+                    {
+                        float beside = under[k + (c / 3 - 1) * n + c % 3 - 1];
+                        if (beside > NoHeap) least = Mathf.Min(least, beside);
+                    }
+                    if (least < heights[k]) next[k] = least;
                 }
-                if (least < heights[k]) next[k] = least;
-            }
+            });
             System.Array.Copy(next, under, next.Length);
         }
         if (Faced || stoned) Slump(under);
@@ -1615,7 +1638,9 @@ public sealed partial class BrokenCliffs
         readonly Cell[] nine = new Cell[9];
         public readonly bool broad;
         public bool Unhewn { get; set; }
-        internal long keptKey = long.MinValue;
+        internal KnownTiles<int[]> sparedBy;
+        internal int sparedI, sparedJ;
+        internal int[] sparedHereBy;
         (int, int) scarBin = (int.MinValue, 0);
         FreshScar[] scarsHere;
 
@@ -1626,7 +1651,6 @@ public sealed partial class BrokenCliffs
             return scarsHere;
         }
 
-        internal object keptHere;
         int lastX = int.MinValue, lastZ, lastEdge, lastOther, lastCell, crestX = int.MinValue, crestZ, rimX = int.MinValue, rimZ;
         float crest;
 

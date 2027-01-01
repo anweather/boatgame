@@ -64,12 +64,8 @@ public sealed partial class CliffPiece
 
     public static (Vector3[] at, int[] tris, StoneFace[] faces) Skin(BrokenCliffs of, CliffKey key, out int raw, out (Vector3[] at, int[] tris)? stood, bool stands = true, bool[] only = null)
     {
-        var skin = BrokenSkin.Made(of, key.Cell, key.x, key.y, key.z, only: only);
+        var (skin, at, tris, edge) = Begun(of, key, only);
         raw = skin.faces.Count;
-        var tris = skin.tris.ToArray();
-        var at = skin.at.ToArray();
-        var edge = Edge(tris, at.Length);
-        if (of.layers != null && of.layers.page.turfToTheRim) RimTurf.EndAtTheRim(of, skin.at, skin.tris, skin.faces, 0.25f + 0.15f * key.Cell);
         stood = null;
         var light = of.shut ? Worn(of, key, skin, at, tris, edge, stands, out stood) : Today(of, key, skin, at, tris, edge);
         if (of.Faced) light.Crumbs(Crumb * key.Cell);
@@ -80,6 +76,16 @@ public sealed partial class CliffPiece
         if (of.layers != null && of.layers.page.turfToTheRim) RimTurf.EndAtTheRim(of, some, own, faces, 0.25f + 0.15f * key.Cell);
         if (of.shut) RimTurf.LieOnTheOldGround(of, some, own, faces);
         return (some, own, faces);
+    }
+
+    static (BrokenSkin skin, Vector3[] at, int[] tris, bool[] edge) Begun(BrokenCliffs of, CliffKey key, bool[] only)
+    {
+        var skin = BrokenSkin.Made(of, key.Cell, key.x, key.y, key.z, only: only);
+        var tris = skin.tris.ToArray();
+        var at = skin.at.ToArray();
+        var edge = Edge(tris, at.Length);
+        if (of.layers != null && of.layers.page.turfToTheRim) RimTurf.EndAtTheRim(of, skin.at, skin.tris, skin.faces, 0.25f + 0.15f * key.Cell);
+        return (skin, at, tris, edge);
     }
 
     public const float TurfFrom = 0.7f;

@@ -1,4 +1,4 @@
-// What a great city's island and the city on it cost to make, step by step, in the play build's own switches and with no Unity (brief 722): `citysooner steps <world>/<kind> [rounds]` says for each step the clock, the work of all cores and the memory asked for, from nothing, no file read or written; `citysooner print <world>/<kind>` says a sum over all that is made, to the last bit, so that a step made faster can be held to what it gave before; `citysooner city <world>/<kind> [rounds]` the city's own sums alone; `citysooner beside <world>/<kind> [asked]` lays the city while the second look goes on, as in play, its work first or (asked) in the order asked, as it was. docs/work/reviews/cliff-city-sooner/README.md.
+// What a great city's island and the city on it cost to make, step by step, in the play build's own switches and with no Unity (brief 722): `citysooner steps <world>/<kind> [rounds]` says for each step the clock, the work of all cores and the memory asked for, from nothing, no file read or written; `citysooner print <world>/<kind>` says a sum over all that is made, to the last bit, so that a step made faster can be held to what it gave before; `citysooner city <world>/<kind> [rounds]` the city's own sums alone; `citysooner look <world>/<kind>` the second look alone, with a sum over what it leaves; `citysooner beside <world>/<kind> [asked]` lays the city while the second look goes on, as in play, its work first or (asked) in the order asked, as it was. docs/work/reviews/cliff-city-sooner/README.md.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -164,6 +164,18 @@ public static class Program
         Console.WriteLine($"{place}, the city's work {(first ? "first" : "in the order asked")}, from the moment its island stands: its sums done after {summed:0.0} s, seen whole {seen:0.0} s, all laid {laid:0.0} s; the second look and the rock by 2 m done {rock:0.0} s");
     }
 
+    static void Look(string place)
+    {
+        var table = new Table();
+        var (plan, _, _, world) = Whole(place, new Table());
+        var island = new RaisedIsland(plan, world);
+        table.Of("all steps of raising, side by side", () => RaisingStep.MakeAll(island, () => 0.0));
+        var rock = (IslandCliffs)island.Of<BrokenCliffsStep.Made>().rock;
+        table.Of("the second look", rock.LookAgain);
+        table.Said();
+        Console.WriteLine($"{place}\tthe worn rock after the second look\t{SumOf(rock.cliffs.Worked())}\t{rock.cliffs.SkinsMade} near skins made of {rock.cliffs.SkinsAsked} asked");
+    }
+
     static void CityAlone(string place, int rounds)
     {
         var table = new Table();
@@ -226,6 +238,7 @@ public static class Program
         if (args[0] == "steps") Steps(args[1], rounds);
         if (args[0] == "city") CityAlone(args[1], rounds);
         if (args[0] == "beside") Beside(args[1], args.Length < 3 || args[2] != "asked");
+        if (args[0] == "look") Look(args[1]);
         if (args[0] == "print") Print(args[1]);
         Console.Error.WriteLine($"{Now:0} s, at most {Process.GetCurrentProcess().PeakWorkingSet64 / 1048576} MB");
     }

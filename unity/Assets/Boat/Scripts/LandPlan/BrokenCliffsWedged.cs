@@ -40,6 +40,8 @@ public sealed partial class BrokenCliffs
         return wedged != null || under > NoHeap;
     }
 
+    internal WedgedStones StonesNow => wedged;
+
     internal bool Wedged(float x, float y, float z) => wedged != null && wedged.Holds(x, y, z);
 
     StandsOnRock standing;
@@ -59,6 +61,7 @@ public sealed partial class BrokenCliffs
         if (layers?.masses != null) WedgeInMasses(Joined(looks), surely);
         else WedgeHollows(Joined(looks), surely, new());
         WalkedColumns.LetGo();
+        SkinsLetGo();
         doubted = null;
         standing = null;
         ForgetLowest();
@@ -189,23 +192,6 @@ public sealed partial class BrokenCliffs
             for (int x = ChunkOf(lo.x - round); x <= ChunkOf(hi.x + round); x++) yield return (x, z);
     }
 
-    Dictionary<(int x, int z), List<WalkedColumns.Solid>> WholeSkinsOver(List<Look> looks, Dictionary<(int x, int z), List<WalkedColumns.Solid>> kept)
-    {
-        var wanted = new HashSet<(int x, int z)>(looks.SelectMany(l => ChunksUnder(l, 1f)).Where(at => !kept.ContainsKey(at)));
-        if (wanted.Count == 0) return kept;
-        foreach (var at in wanted) kept[at] = new List<WalkedColumns.Solid>();
-        var asked = BrokenSkin.Chunks(this, 1f).Where(c => wanted.Contains((c.x, c.z))).ToList();
-        var made = new WalkedColumns.Solid[asked.Count];
-        LowWork.For(0, made.Length, k =>
-        {
-            var (at, tris) = CliffPiece.Underfoot(this, new CliffKey(CliffKey.Near, asked[k].x, asked[k].y, asked[k].z));
-            made[k] = new WalkedColumns.Solid(Rock, tris.Length);
-            made[k].Mesh(at, tris);
-        });
-        for (int k = 0; k < made.Length; k++) kept[(asked[k].x, asked[k].z)].Add(made[k]);
-        return kept;
-    }
-
     static void Asks(Look l, (int x, int z) at, bool[] cells)
     {
         const int s = BrokenSkin.S;
@@ -244,9 +230,12 @@ public sealed partial class BrokenCliffs
         return all;
     }
 
+    const float SharedFrom = 6400f;
+
     WalkedColumns Walked(Look l, Dictionary<(int x, int z), List<WalkedColumns.Solid>> skins, Func<Vector3, bool> surely, Vector2 begins, float cell, float jumps = WalkedColumns.Jumps)
     {
         var a = new WalkedColumns.Asked { cell = cell, jumps = jumps, leaves = surely, roofsStop = standing != null, comesAnywhere = standing != null, slitsToo = standing != null, lo = l.lo - begins, hi = l.hi, ground = standing?.ground ?? ((x, z) => InHole(x, z) ? float.NaN : Drawn(x, z)) };
+        if (Wide(a.lo, a.hi) > SharedFrom) a.each = (many, one) => LowWork.For(0, many, one);
         standing?.Into(a.solids, a.lo, a.hi);
         foreach (var at in ChunksUnder(l, 0f))
             if (skins.TryGetValue(at, out var column)) a.solids.AddRange(column);
@@ -289,10 +278,13 @@ public sealed partial class BrokenCliffs
     void Changed(HashSet<(int x, int z)> tiles)
     {
         var wider = new HashSet<(int x, int z)>(tiles.Select(t => (t.x >> 1, t.z >> 1)));
+        CliffHold was, near;
+        lock (holds) (was, near) = (holds[CliffKey.Feet], holds[CliffKey.Near]);
+        var feet = was.But(wider, null);
+        near = near?.But(tiles, feet);
         lock (holds)
         {
-            var feet = holds[CliffKey.Feet] = holds[CliffKey.Feet].But(wider, null);
-            holds[CliffKey.Near] = holds[CliffKey.Near]?.But(tiles, feet);
+            (holds[CliffKey.Feet], holds[CliffKey.Near]) = (feet, near);
             holds[CliffKey.Coarsest] = holds[CliffKey.Finest] = null;
         }
         cubes = new RockCubes(this);

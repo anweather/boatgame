@@ -33,7 +33,9 @@ public sealed partial class BrokenSkin
 
     public static float Size(float cell) => Cells * cell;
 
-    public static List<(int x, int y, int z)> Chunks(BrokenCliffs of, float cell)
+    public static List<(int x, int y, int z)> Chunks(BrokenCliffs of, float cell) => Chunks(of, cell, Spans(of, cell));
+
+    internal static Dictionary<(int x, int z), (float lo, float hi)> Spans(BrokenCliffs of, float cell)
     {
         float size = Size(cell);
         var spans = new Dictionary<(int x, int z), (float lo, float hi)>();
@@ -54,6 +56,12 @@ public sealed partial class BrokenSkin
             for (int z = z0; z <= z1; z++)
                 for (int x = x0; x <= x1; x++) spans[(x, z)] = spans.TryGetValue((x, z), out var had) ? (Mathf.Min(had.lo, lo), Mathf.Max(had.hi, hi)) : (lo, hi);
         }
+        return spans;
+    }
+
+    internal static List<(int x, int y, int z)> Chunks(BrokenCliffs of, float cell, Dictionary<(int x, int z), (float lo, float hi)> spans)
+    {
+        float size = Size(cell);
         of.WedgedInto(spans, size);
         var all = new List<(int, int, int)>();
         var columns = new List<(int x, int z)>(spans.Keys);
@@ -144,7 +152,7 @@ public sealed partial class BrokenSkin
                 int c = z * S + x;
                 ground[c] = of.Ground(px, pz, cell >= 2f);
                 heaped[c] = of.Heap(px, pz, cell >= 2f);
-                spares[c] = of.Spare(px, pz);
+                if (!of.Faced) spares[c] = of.Spare(px, pz);
             }
         var index = bench.index;
         Span<Vector3> hits = stackalloc Vector3[12], slopes = stackalloc Vector3[12];
@@ -290,6 +298,17 @@ public sealed partial class BrokenSkin
         foreach (int to in beside)
             if (raw[at + to]) stone++;
         return raw[at] ? stone > 1 : stone >= 5;
+    }
+
+    internal static ulong[] Stood(BrokenCliffs of, float cell, int cx, int cy, int cz)
+    {
+        var raw = (mine ??= new Bench()).raw;
+        Array.Clear(raw, 0, raw.Length);
+        new BrokenSkin(of, cell).Raw(raw, cx * Cells - 1, cy * Cells - 1, cz * Cells - 1);
+        var stood = new ulong[(raw.Length + 63) / 64];
+        for (int k = 0; k < raw.Length; k++)
+            if (raw[k]) stood[k >> 6] |= 1UL << (k & 63);
+        return stood;
     }
 
     bool Raw(bool[] raw, int ox, int oy, int oz)

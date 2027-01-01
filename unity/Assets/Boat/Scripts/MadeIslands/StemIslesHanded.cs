@@ -20,6 +20,7 @@ public sealed class StemIslesHanded : ISpiresStood
 
         public StemIsle Shape => shape.Value;
         public MadeGround Ground => ground.Value;
+        public bool Grounded(IMadeGround asked) => ground.IsValueCreated && ReferenceEquals(ground.Value, asked);
         public Vector3 MooredInWorld => new Vector3(place.centre.x, 0f, place.centre.y) + Shape.Moored;
         public RockHanded Rock => new(Ground, (heights, n, step, half) => new StemCliffs(Shape, heights, n, step, half), CliffLook.Stem) { far = () => StemFar.Of(Shape) };
 
@@ -78,7 +79,7 @@ public sealed class StemIslesHanded : ISpiresStood
 
     public Isle Under(IMadeGround ground)
     {
-        lock (made) return made.Values.SelectMany(some => some).FirstOrDefault(isle => ReferenceEquals(isle.Ground, ground));
+        lock (made) return made.Values.SelectMany(some => some).FirstOrDefault(isle => isle.Grounded(ground));
     }
 
     public List<SpireStood> Stood(int worldSeed)

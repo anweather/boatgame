@@ -21,6 +21,7 @@ public sealed class DamIslesHanded : ISpiresStood
         public Isle(Vector2 centre) => this.centre = centre;
 
         public MadeGround Ground => ground.Value;
+        public bool Grounded(IMadeGround asked) => ground.IsValueCreated && ReferenceEquals(ground.Value, asked);
         public DamSpared Spared => spared.Value;
         public RockHanded Far => new(Ground, (_, _, _, _) => null, Stone) { far = () => CastleFarWoods.With(CastleIslesHanded.FarOf(DamIsleFar.Make()), Whole.woods.all) };
 
@@ -50,7 +51,7 @@ public sealed class DamIslesHanded : ISpiresStood
     {
         lock (stands)
             foreach (var isle in stands.Values)
-                if (isle != null && ReferenceEquals(isle.Ground, ground)) return isle;
+                if (isle != null && isle.Grounded(ground)) return isle;
         return null;
     }
 

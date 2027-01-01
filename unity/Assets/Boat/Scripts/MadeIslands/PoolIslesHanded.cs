@@ -20,6 +20,7 @@ public sealed class PoolIslesHanded : ISpiresStood
 
         public PoolIsle Shape => shape.Value;
         public MadeGround Ground => ground.Value;
+        public bool Grounded(IMadeGround asked) => ground.IsValueCreated && ReferenceEquals(ground.Value, asked);
         public Vector2 LandingInWorld => place.centre + Shape.landing;
         public RockHanded Rock => new(Ground, (heights, n, step, half) => new PoolCliffs(Shape, heights, n, step, half), Look) { far = () => PoolFar.Of(Shape) };
 
@@ -70,7 +71,7 @@ public sealed class PoolIslesHanded : ISpiresStood
 
     public Isle Under(IMadeGround ground)
     {
-        lock (made) return made.Values.SelectMany(some => some).FirstOrDefault(isle => ReferenceEquals(isle.Ground, ground));
+        lock (made) return made.Values.SelectMany(some => some).FirstOrDefault(isle => isle.Grounded(ground));
     }
 
     public List<SpireStood> Stood(int worldSeed)

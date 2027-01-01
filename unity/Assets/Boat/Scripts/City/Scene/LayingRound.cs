@@ -28,6 +28,8 @@ public sealed class LayingRound
 
     public LayingRound(System.Func<double> clock, System.Action<System.Action> work) => (this.clock, this.work) = (clock, work);
 
+    public static System.Threading.Tasks.Task Awaits(System.Action work) => LowWork.First(work);
+
     public bool Left => left.Count > 0;
 
     public bool SeenWhole => groundLeft == 0 && standing.Count == tiles.Count;

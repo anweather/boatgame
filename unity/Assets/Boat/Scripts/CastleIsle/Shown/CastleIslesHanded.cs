@@ -25,6 +25,7 @@ public sealed class CastleIslesHanded : ISpiresStood
         }
 
         public MadeGround Ground => ground.Value;
+        public bool Grounded(IMadeGround asked) => ground.IsValueCreated && ReferenceEquals(ground.Value, asked);
         public CastleSpared Spared => spared.Value;
         public RockHanded Far => new(Ground, (_, _, _, _) => null, Granite) { far = () => CastleFarWoods.With(FarOf(Whole.far), Whole.woods) };
 
@@ -56,7 +57,7 @@ public sealed class CastleIslesHanded : ISpiresStood
     {
         lock (stands)
             foreach (var isle in stands.Values)
-                if (isle != null && ReferenceEquals(isle.Ground, ground)) return isle;
+                if (isle != null && isle.Grounded(ground)) return isle;
         return null;
     }
 

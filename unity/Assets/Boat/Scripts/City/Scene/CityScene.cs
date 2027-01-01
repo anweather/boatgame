@@ -313,7 +313,7 @@ public class CityScene : MonoBehaviour
         float began = GameClock.RealSeconds;
         jobs.Part(LaySums);
         var sums = Ahead ?? SumsOf(Plan, GroundLocal, Isles?.Shape);
-        var work = Summing ?? LowWork.Run(sums.Sum);
+        var work = Summing ?? LayingRound.Awaits(sums.Sum);
         (Ahead, Summing) = (null, null);
         jobs.PartDone();
         while (!work.IsCompleted)

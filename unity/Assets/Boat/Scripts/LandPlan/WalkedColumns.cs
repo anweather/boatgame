@@ -80,6 +80,8 @@ public partial class WalkedColumns
     protected float[] floor, roof, water;
     protected short[] on;
     protected bool[] fits, swims, inTown, steep;
+    float[] high, rises;
+    bool noTown;
     protected int[] wallFirst;
     protected float[] wallLo, wallHi;
     protected int[] cellOf;
@@ -151,6 +153,8 @@ public partial class WalkedColumns
         cellOf = new int[floor.Length];
         fits = new bool[floor.Length];
         swims = new bool[floor.Length];
+        (high, rises) = (new float[floor.Length], new float[floor.Length]);
+        noTown = System.Array.IndexOf(inTown, true) < 0;
         asked.each(deep, FindRoom);
         foreach (var (foot, head) in asked.climbs) Climb(foot, head);
         Gaps();
@@ -226,6 +230,7 @@ public partial class WalkedColumns
                 cellOf[k] = c;
                 swims[k] = water[c] - floor[k] > Swims && roof[k] > water[c] + Afloat;
                 fits[k] = swims[k] || water[c] - floor[k] <= Swims && Fits(c, k);
+                (high[k], rises[k]) = (High(k), Rises(k));
             }
     }
 
@@ -292,13 +297,13 @@ public partial class WalkedColumns
     void Lay(Vector3 p, Vector3 q, Vector3 r, short s, List<Mark> into)
     {
         float cell = asked.cell;
+        Vector3 lo = Vector3.Min(p, Vector3.Min(q, r)), hi = Vector3.Max(p, Vector3.Max(q, r));
+        int i0 = Mathf.Max(0, Mathf.FloorToInt((lo.x - asked.lo.x) / cell)), i1 = Mathf.Min(wide - 1, Mathf.FloorToInt((hi.x - asked.lo.x) / cell)), j0 = Mathf.Max(0, Mathf.FloorToInt((lo.z - asked.lo.y) / cell)), j1 = Mathf.Min(deep - 1, Mathf.FloorToInt((hi.z - asked.lo.y) / cell));
+        if (i0 > i1 || j0 > j1) return;
         var n = Vector3.Cross(q - p, r - p);
         float size = n.magnitude;
         if (size < 1e-9f) return;
         n /= size;
-        Vector3 lo = Vector3.Min(p, Vector3.Min(q, r)), hi = Vector3.Max(p, Vector3.Max(q, r));
-        int i0 = Mathf.Max(0, Mathf.FloorToInt((lo.x - asked.lo.x) / cell)), i1 = Mathf.Min(wide - 1, Mathf.FloorToInt((hi.x - asked.lo.x) / cell)), j0 = Mathf.Max(0, Mathf.FloorToInt((lo.z - asked.lo.y) / cell)), j1 = Mathf.Min(deep - 1, Mathf.FloorToInt((hi.z - asked.lo.y) / cell));
-        if (i0 > i1 || j0 > j1) return;
         bool flat = n.y >= Slides || n.y <= -Steep;
         for (int j = j0; flat && j <= j1; j++)
             for (int i = i0; i <= i1; i++)

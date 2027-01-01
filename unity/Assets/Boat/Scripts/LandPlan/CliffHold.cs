@@ -14,6 +14,7 @@ public sealed partial class CliffHold
     public readonly float cell;
     readonly int one;
     readonly CliffHold first;
+    readonly WedgedStones among;
 
     static readonly Stack<Asking> resting = new();
     [System.ThreadStatic] static uint[] mine;
@@ -69,7 +70,7 @@ public sealed partial class CliffHold
 
     public CliffHold(BrokenCliffs of, float cell, CliffHold first = null)
     {
-        (this.of, this.cell, this.first) = (of, cell, first);
+        (this.of, this.cell, this.first, among) = (of, cell, first, of.StonesNow);
         one = Mathf.RoundToInt(cell * BrokenCliffs.Unit);
         after = OnceIsEnough ? new[] { fell } : new[] { new KnownTiles<uint[]>(), new KnownTiles<uint[]>(), fell };
     }
