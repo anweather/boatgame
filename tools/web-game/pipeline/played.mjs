@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { named } from './images.mjs';
 import { commitOf, hasWires, networkIsStill, said, stands, web } from './lib.mjs';
 
-const Scenes = ['mast', 'land', 'ends', 'sea', 'beach', 'squall', 'back', 'hands', 'been', 'phone', 'salt', 'lands', 'rafts', 'talks', 'water', 'beside', 'menu', 'six'], Common = ['menu', 'lands', 'rafts', 'talks', 'water', 'beside', 'six'], Else = { salt: ['try-salt.mjs', 'saw'], ...Object.fromEntries(Common.map((s) => [s, [{ menu: 'try-menu.mjs', six: 'try-six.mjs' }[s] ?? 'try-common.mjs', s]])) }, Own = ['ends'], Longest = 480000;
+const Scenes = ['mast', 'land', 'ends', 'sea', 'beach', 'squall', 'back', 'hands', 'been', 'phone', 'salt', 'lands', 'rafts', 'talks', 'water', 'beside', 'menu', 'six'], Common = ['menu', 'lands', 'rafts', 'talks', 'water', 'beside', 'six'], Else = { salt: ['try-salt.mjs', 'saw'], ...Object.fromEntries(Common.map((s) => [s, [{ menu: 'try-menu.mjs', six: 'try-six.mjs' }[s] ?? 'try-common.mjs', s]])) }, Own = ['ends'], Longest = Number(process.env.WEB_GAME_SLOW ?? 1) > 1 ? 1200000 : 480000;
 const folder = resolve(process.argv[2]), only = said('--only')?.split(',') ?? Scenes, { commit } = commitOf(said('--commit') ?? 'HEAD'), images = named(commit), rows = [], up = new Map(), firsts = new Map();
 mkdirSync(folder, { recursive: true });
 hasWires();

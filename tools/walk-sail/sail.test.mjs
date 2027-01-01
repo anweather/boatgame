@@ -12,7 +12,7 @@ import { Thumbs } from './page/thumbs.js';
 import { judged, two } from './two.mjs';
 import { same } from './same.mjs';
 
-const made = existsSync(join(here, 'out/crew.js')), unmade = made ? false : 'the page is not made: node tools/walk-sail/make.mjs', { Crew$, Deck$, HerWord$, LongMast$, OarInHand$, Which$ } = made ? await import('./out/crew.js') : {}, { believedAtSea } = made ? await import('./out/mates.js') : {};
+const made = existsSync(join(here, 'out/crew.js')), unmade = made ? false : 'the page is not made: node tools/walk-sail/make.mjs', { Crew$, Deck$, HerWord$, LongMast$, OarInHand$, Which$ } = made ? await import('./out/crew.js') : {}, { believedAtSea, steppedOn, turnAfter } = made ? await import('./out/mates.js') : {};
 const skip = hasNet() ? false : 'no .NET 8 on this machine: the page\'s raft is not held against the core\'s', crossing = JSON.parse(readFileSync(join(here, 'kept/crossing.json'), 'utf8')), close = (a, b, by, what) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < by, `${what}: ${a} is not ${b}`));
 
 test('the page\'s raft sails as the core\'s does, to the bit', { skip }, async () => {
@@ -123,6 +123,20 @@ test('which raft is one\'s own', { skip: unmade }, () => {
   assert.equal(Which$.Of(false, false, 20, 12), Which$.Joins);
   assert.equal(Which$.Of(false, true, 90, 1e9), Which$.Fresh);
   assert.equal(Which$.Of(false, true, 20, 30), Which$.Stays);
+});
+
+test('who steps on just after a friend is on the friend\'s raft, though nobody has said yet where she lies', { skip: unmade }, () => {
+  const mia = { said: { me: 7, on: 'raft', raft: 3, turn: 1, place: 'the-cay', her: null } }, joe = { said: { me: 2, on: null, raft: 0, turn: 0, place: 'the-cay', her: null } };
+  assert.equal(steppedOn([joe, mia], 'the-cay', new Set()), 3);
+  assert.equal(steppedOn([joe], 'the-cay', new Set()), 0, 'the first has a raft of their own');
+  assert.equal(steppedOn([mia], 'home-village', new Set()), 0, 'she is somewhere else');
+  assert.equal(steppedOn([mia], 'the-cay', new Set([3])), 0, 'one that was told of lies where she was told to lie');
+});
+
+test('whoever gets on has the turn after everybody\'s, also those not heard of just now, so that nobody is put off for one who came later', { skip: unmade }, () => {
+  const of = (me, turn, raft = 1, on = 'raft') => ({ said: { me, turn, raft, on } });
+  assert.equal(turnAfter([], 1), 1);
+  assert.equal(turnAfter([of(9, 1), of(4, 2), of(5, 6), of(6, 8, 2), of(7, 9, 1, 'sea')], 1), 7);
 });
 
 test('nothing that arrives is believed unless it is whole numbers in their bounds', { skip: unmade }, () => {

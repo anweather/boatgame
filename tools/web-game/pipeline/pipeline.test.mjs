@@ -9,6 +9,7 @@ import { isGuarded, Named } from './guarded.mjs';
 import { laysRoom } from '../pages/lay.mjs';
 import { printOf, wholeOf } from './images.mjs';
 import { frontOf, live, root, web } from './lib.mjs';
+import { asked, under } from './slow.mjs';
 
 test('the front that is given as an example is the one the images are tried behind', () => {
   const front = frontOf(readFileSync(join(web, 'server/nginx-front.conf.example'), 'utf8'));
@@ -93,4 +94,11 @@ test('a job that takes only some folders of the repository has every file its sc
     const folders = job.match(/sparse-checkout: (?:\|\n((?: {12}\S+\n)+)|(\S+))/).slice(1).find(Boolean).trim().split(/\s+/);
     for (const [, script] of job.matchAll(/node (tools\/\S+\.mjs)/g)) for (const file of reaches(script)) assert.ok(folders.some((f) => file.startsWith(`${f}/`)), `${script} reads ${file}, which its job does not have`);
   }
+});
+
+test('a slow machine is asked for in words, and only what the command began is held up', () => {
+  assert.deepEqual(asked(['--pages', '6', '--', 'node', 'x.mjs', '--pages', '2']), { cores: '0,1', busy: 1, pages: '6', drawing: [500, 300], command: ['node', 'x.mjs', '--pages', '2'] });
+  assert.throws(() => asked(['--pages', '6']), /which command/);
+  const all = [[9, 5], [5, 2], [2, 1], [3, 1], [4, 3]].map(([pid, parent]) => ({ pid, parent }));
+  assert.deepEqual(under(all, 2).map((p) => p.pid), [9, 5, 2]);
 });

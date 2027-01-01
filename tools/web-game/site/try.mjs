@@ -408,6 +408,19 @@ async function hands() {
   await shots('1-shown', ann);
   holds('a tap that finds nothing shows the part that is wanted', shows);
   await ann.evaluate(() => {
+    const { voyage: v } = window.walk, real = v.tapped;
+    window.taps = 0;
+    v.tapped = function (...tap) {
+      window.taps++;
+      return real.apply(this, tap);
+    };
+    document.getElementById('view').addEventListener('pointerdown', () => {
+      for (const from = performance.now(); performance.now() - from < 400; );
+    }, { once: true });
+  });
+  await ann.touchscreen.tap(260, 300);
+  holds('a quick tap is one also where the page stands still just then', await until(ann, () => window.taps === 1));
+  await ann.evaluate(() => {
     const { morning: m } = window.walk.voyage, i = m.beach.things.findIndex((t) => t.kind === 1 && !t.laid);
     m.beach.held = i;
     m.beach.things[i].held = true;

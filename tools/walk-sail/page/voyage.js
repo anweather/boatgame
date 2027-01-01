@@ -21,7 +21,7 @@ import { Thumbs } from './thumbs.js';
 import { Veil } from './veil.js';
 import { Who } from './friends.js';
 import { WayRound } from './wayround.js';
-import { AtTheOar, believedAtSea, Mate, Other, Rooms, said, Sits, Stands } from './mates.js';
+import { AtTheOar, believedAtSea, Mate, Other, Rooms, said, Sits, Stands, steppedOn, turnAfter } from './mates.js';
 import { Morning } from './morning.js';
 import { dayAt } from './day.js';
 import { Crew$, Deck$, HerWord$, OarInHand$, Places$, Which$ } from './crew.js';
@@ -83,7 +83,7 @@ export class Voyage {
 
   constructor(page) {
     Object.assign(this, {
-      page, places: {}, on: null, local: [0, Level, 0], sea: null, keys: page.state.keys, thumbs: new Thumbs(!!globalThis.oarStays, (thumb, oar) => OarInHand$.Push(thumb, oar), (oar, spin, off) => OarInHand$.Trails(oar, spin, off)), heard: new Heard(), drift: new Drift(), round: new WayRound(), guest: new Guest(), crew: Crew$.fresh(), places_: Places$.fresh(), turn: 0, overFor: 0, fleet: new Map(), others: new Map(), words: [], heights: new Map(), taught: new Set(), hints: [],
+      page, places: {}, toldOf: new Set(), on: null, local: [0, Level, 0], sea: null, keys: page.state.keys, thumbs: new Thumbs(!!globalThis.oarStays, (thumb, oar) => OarInHand$.Push(thumb, oar), (oar, spin, off) => OarInHand$.Trails(oar, spin, off)), heard: new Heard(), drift: new Drift(), round: new WayRound(), guest: new Guest(), crew: Crew$.fresh(), places_: Places$.fresh(), turn: 0, overFor: 0, fleet: new Map(), others: new Map(), words: [], heights: new Map(), taught: new Set(), hints: [],
       me: 1 + Math.floor(Math.random() * (2 ** 31 - 2)), raft: 0, touched: false, works: false, how: Stands, sits: 0, lean: 0, leant: 0, held: 0, climb: null, stood: null, pulls: 0, pullsTill: 0, taps: new Map(), castsAt: 0, clock: 0, owes: 0, waits: true, sheeted: false, spent: 0, late: 0, sound: null, told_: -9, term: 0, arrived: false, course: 0,
     });
     this.crew.me = this.me;
@@ -626,6 +626,7 @@ export class Voyage {
   fleets(dt) {
     const now = performance.now() / 1000, heard = new Map();
     for (const { said: s, at } of this.others.values()) {
+      if (s.her) this.toldOf.add(s.raft);
       if (!s.her || now - at > 6 || (s.raft === this.raft && this.touched)) continue;
       const known = heard.get(s.raft);
       if (!known || s.term > known.s.term || (s.term === known.s.term && s.me < known.s.me)) heard.set(s.raft, { s, at });
@@ -800,9 +801,9 @@ export class Voyage {
   }
 
   boards(from, local) {
-    const on = Deck$.BoardsAt(flat(local)), { aboard, on: was } = this;
-    if (!this.touched) this.touches();
-    Object.assign(this, { on: 'raft', turn: aboard.NextTurn(), overFor: 0, cameFrom: from && { key: this.key, at: was ? null : [...from] }, boarded: this.clock, sailedIn: false, climb: from && { from, u: 0 }, local: [on.x, Level, on.y], yawWas: null, how: Stands, works: false, leant: 0, held: 0, sea: null, told_: -9 });
+    const on = Deck$.BoardsAt(flat(local)), { on: was } = this, now = performance.now() / 1000, others = [...this.others.values()];
+    if (!this.touched) this.touches(steppedOn(others.filter(({ at }) => now - at < Crew$.Quiet), this.key, this.toldOf) || undefined);
+    Object.assign(this, { on: 'raft', turn: turnAfter(others, this.raft), overFor: 0, cameFrom: from && { key: this.key, at: was ? null : [...from] }, boarded: this.clock, sailedIn: false, climb: from && { from, u: 0 }, local: [on.x, Level, on.y], yawWas: null, how: Stands, works: false, leant: 0, held: 0, sea: null, told_: -9 });
     this.bringsAfter();
   }
 
