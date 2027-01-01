@@ -234,32 +234,20 @@ public class EarPlaceTests
     }
 
     [Test]
-    public void TheSurfSoughtAFewProbesAFrameIsTheSameSurf()
+    public void NoLandIsAskedForBetweenTheEarAndASurfThatIsNowhere()
     {
-        int asked = 0, most = 0;
-        bool Breaks(Vector2 p)
+        var ear = new Vector2(-102493f, 10771f);
+        var line = new SurfLine();
+        for (int k = 0; k < SurfLine.Parts; k++) line.Look(ear, 300f, p => p.y > ear.y + 50f);
+        line.Move(ear, 400f, 10f);
+        int sounding = 0;
+        foreach (var p in line.points)
         {
-            asked++;
-            return p.y < -310f && p.y > -330f || (p - new Vector2(40f, 90f)).magnitude < 12f;
+            if (!p.Sounds) continue;
+            sounding++;
+            Assert.That((p.at - ear).magnitude, Is.LessThan(301f));
         }
-        SurfLine whole = new(), sought = new();
-        for (int k = 0; k < SurfLine.Parts; k++)
-        {
-            whole.Look(Vector2.zero, 700f, Breaks);
-            do
-            {
-                asked = 0;
-                sought.Search(Vector2.zero, 700f, Breaks);
-                most = Mathf.Max(most, asked);
-            }
-            while (sought.Searching);
-        }
-        Assert.That(most, Is.EqualTo(SurfLine.ProbesAFrame));
-        for (int i = 0; i < SurfLine.Parts; i++)
-        {
-            Assert.That(sought.points[i].breaks, Is.EqualTo(whole.points[i].breaks));
-            Assert.That(sought.points[i].wanted, Is.EqualTo(whole.points[i].wanted));
-        }
+        Assert.That(sounding, Is.InRange(1, SurfLine.Parts - 1));
     }
 
     [Test]
