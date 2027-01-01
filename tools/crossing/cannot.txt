@@ -93,6 +93,8 @@ City/Game/HomeEvenings.cs lays into those people's day (HomeVillageAlive) by the
 City/Game/HomeFirstLanding.cs lays into those people's day by the same ways, as HomeEvenings does
 City/Game/HomeIndoors.cs asks the village's plan for a home's things (HomeVillagePlan), which it finds with predicates over its lists
 City/Game/HomeHeadRoom.cs reads the meshes a village is drawn by (KitMesh), kept by thread, on which the turner falls over
+LandPlan/BrokenCliffsRested.cs is the other half of BrokenCliffs.cs (not-yet.txt), which hands back a ref (CellAt)
+LandPlan/HeapBlocks.cs asks BrokenCliffs: it hands back a ref (BrokenCliffs.cs, CellAt)
 LandPlan/BrokenSkinBlunt.cs half of BrokenSkin, which asks BrokenCliffs: it hands back a ref (BrokenCliffs.cs, CellAt)
 LandPlan/BrokenSkinRim.cs half of BrokenSkin, which asks BrokenCliffs: it hands back a ref (BrokenCliffs.cs, CellAt)
 LandPlan/WallGrowth.cs asks BrokenCliffs where its ledges lie: it hands back a ref (BrokenCliffs.cs, CellAt)
@@ -315,3 +317,5 @@ City/Scene/LayingPiece.cs is made on a worker, whose fault it catches for the dr
 City/Scene/LayingRound.cs hands LayingPiece to workers and lays what they have made, and a page has one thread; its order, LayingOrder.cs, crosses
 City/Scene/LayingAhead.cs works a city out on workers before its island is raised (Task, CitySums), and a page has one thread
 City/Scene/KitPacked.cs asks which skins are drawn as one (KitTogether.cs, not-yet.txt)
+Frame/CoresLeft.cs says how many of the workers' threads may work (LowWork) by the machine's cores, and a page has one thread
+Play/MinutesTold.cs writes its line for the log by the machine's plain number writing (string.Format with a culture), which the turner does not know, and is told by Unity's own frames, which a page has not

@@ -94,4 +94,17 @@ public class CastleAtRestTests
         rest.Saw(3000f, true);
         Assert.That(rest.Rests(Vector3.zero), Is.False);
     }
+
+    static CastlePieces.Square At(float x, float z) => new(0, 0) { low = new Vector3(x - 10f, 0f, z - 10f), high = new Vector3(x + 10f, 8f, z + 10f) };
+
+    [Test]
+    public void WhatIsInViewHangsBeforeWhatIsBehindAndWhatIsRoundOneFirstOfAll()
+    {
+        var eye = new Vector3(0f, 1.6f, 0f);
+        CastlePieces.Square under = At(0f, 0f), closeBehind = At(0f, -40f), ahead = At(0f, 120f), farAhead = At(60f, 300f), behind = At(0f, -80f), farBehind = At(-40f, -300f);
+        var turns = new List<CastlePieces.Square> { farBehind, behind, farAhead, ahead, closeBehind, under };
+        turns.Sort((a, b) => a.Turn(eye, Vector3.forward).CompareTo(b.Turn(eye, Vector3.forward)));
+        Assert.That(turns, Is.EqualTo(new[] { under, closeBehind, ahead, farAhead, behind, farBehind }));
+        Assert.That(behind.Turn(eye, Vector3.back), Is.EqualTo(behind.Away(eye)), "turned round, it is in view");
+    }
 }

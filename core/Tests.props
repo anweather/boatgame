@@ -141,6 +141,8 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Wing/WingCarryTests.cs" Project="wing" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.World/LowWorkTests.cs" Project="world" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Frame/FrameTurnTests.cs" Project="frame" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Frame/PictureRoomTests.cs" Project="frame" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Frame/CoresLeftTests.cs" Project="frame" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Frame/LeavesWhenDoneTests.cs" Project="frame" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Frame/TurnsAheadTests.cs" Project="frame" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Frame/TriedAgainTests.cs" Project="frame" />
@@ -255,6 +257,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/StoneLayersTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/RockMassesTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/CityRockSwitchTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/HeapBlocksTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/HollowTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/HollowChairTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/ChairPlayedTests.cs" Project="landplan" />
@@ -732,6 +735,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Measure/LaneMeetingsTests.cs" Project="measure" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/PassageStudyTests.cs" Project="player" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/LongestFrameTests.cs" Project="player" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/MinutesToldTests.cs" Project="player" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/WarmAheadTests.cs" Project="player" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/WarmByNameTests.cs" Project="player" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Player/DriverTextsTests.cs" Project="player" />

@@ -1,11 +1,16 @@
 using UnityEngine;
 
-// One line in every session's log as the game quits: its longest frame, when, and what of ours cost most in it (#1647, LongestFrame), counted from a minute after the start, for the opening is made behind the dark, and only while the window has been in front for a second. Frames of a fixed length (the tools' films) are not counted. From the moment the dark lifts each stop is said as it happens too (StopsSaid).
+// One line in every session's log as the game quits: its longest frame, when, and what of ours cost most in it (#1647, LongestFrame), counted from a minute after the start, for the opening is made behind the dark, and only while the window has been in front for a second. Frames of a fixed length (the tools' films) are not counted. From the moment the dark lifts each stop is said as it happens too (StopsSaid), and a line for each of the first minutes (MinutesTold), which tools/measure/play/first-minutes.mjs reads.
 public sealed class LongestFrameSaid : MonoBehaviour
 {
     public const float From = 60f, InFrontFor = 1f;
 
+    const int DearestTold = 8;
+    const double DearestFrom = 20.0;
+
     readonly LongestFrame longest = new();
+    readonly MinutesTold minutes = new();
+    long[] costs = new long[0];
     float behind;
     StopsSaid stops;
 
@@ -38,9 +43,14 @@ public sealed class LongestFrameSaid : MonoBehaviour
         FramePhases.Now.LongestSoFar = System.Math.Min(longest.Ms, LongestFrame.StallMs);
         if (stops == null) stops = new StopsSaid();
         else if (FramePhases.Now.Ms > LongestFrame.StallMs) stops.Say(FramePhases.Now.Ms, now);
+        if (!minutes.Done && minutes.Picture(FramePhases.Now.Ms, now, FramePhases.Now.BroughtIn, System.GC.GetTotalMemory(false), System.GC.CollectionCount(0), Cores, Dearest) is { } minute) Debug.Log(minute);
         if (now < From) return;
         longest.Frame(FramePhases.Now.Ms, now, did);
     }
+
+    static double Cores() => System.Diagnostics.Process.GetCurrentProcess().TotalProcessorTime.TotalSeconds;
+
+    string Dearest() => "ours in all of it, ms " + Cost.DearestSince(ref costs, DearestTold, DearestFrom, true);
 
     static readonly System.Func<string> did = Did;
 

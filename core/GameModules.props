@@ -75,11 +75,13 @@
     <GameModuleFile Include="$(Game)Chances/ChancesInPlay.cs"                             Module="chances" />
     <GameModuleFile Include="$(Game)Chances/FreakWaves.cs"                                Module="chances" />
     <GameModuleFile Include="$(Game)Chances/HeldGlow.cs"                                  Module="chances" />
+    <GameModuleFile Include="$(Game)Frame/CoresLeft.cs"                                   Module="frame" />
     <GameModuleFile Include="$(Game)Frame/DrawsByKind.cs"                                 Module="frame" />
     <GameModuleFile Include="$(Game)Frame/FrameTurn.cs"                                   Module="frame" />
     <GameModuleFile Include="$(Game)Frame/HandedOver.cs"                                  Module="frame" />
     <GameModuleFile Include="$(Game)Frame/LeavesWhenDone.cs"                              Module="frame" />
     <GameModuleFile Include="$(Game)Frame/MadeApart.cs"                                   Module="frame" />
+    <GameModuleFile Include="$(Game)Frame/PictureRoom.cs"                                 Module="frame" />
     <GameModuleFile Include="$(Game)Frame/SeenFrame.cs"                                   Module="frame" />
     <GameModuleFile Include="$(Game)Frame/ShadeThrown.cs"                                 Module="frame" />
     <GameModuleFile Include="$(Game)Frame/SmallLevels.cs"                                 Module="frame" />
@@ -182,6 +184,7 @@
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffs.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsChoked.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsOpened.cs"                       Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsRested.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsRocky.cs"                        Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsSwitch.cs"                       Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsWedged.cs"                       Module="landplan" />
@@ -361,7 +364,9 @@
     <GameModuleFile Include="$(Game)LandPlan/GrownForest.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GrownGroundLook.cs"                          Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/GrownHome.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/HeapBlocks.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HeapStone.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/HeapsSwitch.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HedgeGates.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HedgeRuns.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/HeightBlocks.cs"                             Module="landplan" />
@@ -595,6 +600,7 @@
     <GameModuleFile Include="$(Game)LandPlan/SkinBed.cs"                                  Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SkinCorner.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SkinSeams.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/SkinShards.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SkyOpenness.cs"                              Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SolidSquares.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SortedLevels.cs"                             Module="landplan" />
@@ -3467,6 +3473,7 @@
     <GameModuleFile Include="$(Game)Play/KnockedDown.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/LongestFrame.cs"                                 Module="player" />
     <GameModuleFile Include="$(Game)Play/LowGrip.cs"                                      Module="player" />
+    <GameModuleFile Include="$(Game)Play/MinutesTold.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/OarsInHand.cs"                                   Module="player" />
     <GameModuleFile Include="$(Game)Play/OneBody.cs"                                      Module="player" />
     <GameModuleFile Include="$(Game)Play/OpenSheet.cs"                                    Module="player" />

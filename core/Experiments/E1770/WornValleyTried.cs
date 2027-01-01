@@ -19,8 +19,8 @@ public static class WornValleyTried
         var (cliffs, asked, _) = Rock(folder, null);
         cliffs.LookAgain();
         var packed = WornRockKept.Pack(cliffs.Worked(), cliffs.heights, asked.kept.Count);
-        File.WriteAllBytes(Path.Combine(folder, WornRockKept.Name), packed);
-        Console.WriteLine($"{WornRockKept.Name}: {packed.Length / 1024} KB");
+        File.WriteAllBytes(Path.Combine(folder, WornRockKept.Now), packed);
+        Console.WriteLine($"{WornRockKept.Now}: {packed.Length / 1024} KB");
     }
 
     public static (BrokenCliffs cliffs, CliffsAsked asked, IslandPlan plan) Rock(string folder, Vector4[] choked, ValleyRock rock = ValleyRock.Broken)

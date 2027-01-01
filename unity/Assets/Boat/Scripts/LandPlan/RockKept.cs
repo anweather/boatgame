@@ -128,11 +128,24 @@ public static class RockKept
         }
     }
 
+    static int Length(FileStream file)
+    {
+        if (file.Length < 8) return 0;
+        var last = new byte[4];
+        file.Seek(-4, SeekOrigin.End);
+        int got = file.Read(last, 0, 4);
+        file.Seek(0, SeekOrigin.Begin);
+        long says = last[0] | (long)last[1] << 8 | (long)last[2] << 16 | (long)last[3] << 24;
+        return got == 4 && says <= file.Length * MostPacked ? (int)Math.Min(int.MaxValue / 2, says) : (int)Math.Min(int.MaxValue / 2, file.Length * 3);
+    }
+
+    const int MostPacked = 1032;
+
     static MemoryStream Unpacked(string path)
     {
         using var file = File.OpenRead(path);
         using var open = new GZipStream(file, CompressionMode.Decompress);
-        var whole = new MemoryStream((int)Math.Min(int.MaxValue / 2, file.Length * 3));
+        var whole = new MemoryStream(Length(file));
         open.CopyTo(whole, 1 << 17);
         whole.Position = 0;
         return whole;

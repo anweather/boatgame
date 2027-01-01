@@ -34,7 +34,7 @@ public sealed partial class CityFolkDrawn
         if (draped != null) return;
         var packed = making.Result;
         drapes = new CloakBake[packed.outfits.Length];
-        draped = Task.Run(() =>
+        draped = LowWork.Run(() =>
         {
             for (int k = 0; k < drapes.Length && !gone; k++)
             {

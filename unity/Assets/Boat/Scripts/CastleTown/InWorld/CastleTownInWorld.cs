@@ -3,7 +3,7 @@ using System.Globalization;
 using System.Threading.Tasks;
 using UnityEngine;
 
-// The castle town in play (#1824), only with -castle-town: made on a worker as its island comes near, seen over the sea as one coarse shape beside the island's own, and once the island is raised hung a piece at a time, the nearest first and a little each frame, each square at the fineness its distance asks for and as many squares in one piece as stand at the same (CastleGathered; a block of ground changes from one set of pieces to the next in one frame, CastleBlock), and solid to a body. Let go when the island is far behind.
+// The castle town in play (#1824), only with -castle-town: made on a worker as its island comes near, seen over the sea as one coarse shape beside the island's own, and once the island is raised hung a piece at a time, the nearest first and what is past some forty metres behind one last (Square.Turn), a little each frame, each square at the fineness its distance asks for and as many squares in one piece as stand at the same (CastleGathered; a block of ground changes from one set of pieces to the next in one frame, CastleBlock), and solid to a body. Let go when the island is far behind.
 public interface ICastleStands
 {
     CastleHanded.Isle Isle { get; }
@@ -15,7 +15,7 @@ public interface ICastleStands
 
 public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
 {
-    public const float LookEvery = 0.25f, SeenFrom = CitySkyline.From, FadesOver = CitySkyline.FadesOver, WholeWithin = 3000f, LetGoPast = 4500f, HungMsAFrame = 2f, SolidWithin = 260f;
+    public const float LookEvery = 0.25f, SeenFrom = CitySkyline.From, FadesOver = CitySkyline.FadesOver, WholeWithin = 3000f, LetGoPast = 4500f, SolidWithin = 260f;
 
     sealed class Hung
     {
@@ -25,7 +25,7 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
         public Mesh solid;
         public Task cooked;
         public bool stands;
-        public float away;
+        public float away, turn;
     }
 
     sealed class Drawn
@@ -42,7 +42,7 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
         public readonly List<Hung> squares = new();
         public readonly CastleBlock turn = new();
         public readonly Dictionary<CastleGathered.Piece, Drawn> pieces = new();
-        public float away;
+        public float waits;
     }
 
     Islands isles;
@@ -63,7 +63,6 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
     readonly List<(CastlePieces.Square square, float away)> asked = new();
     Transform laid;
     readonly CastleAtRest rest = new();
-    double hangsFrom;
     System.Func<IslandPlan, bool> unlaidBefore;
     float nextLook;
     bool beside, broken;
@@ -125,7 +124,7 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
         }
         if (root == null) return;
         root.gameObject.SetActive(isles.ShowsNear(raised.plan));
-        Hang(eye - root.position);
+        Hang(eye - root.position, cam.transform.forward);
         Turn(eye - root.position);
         burns = CastleLooks.Burns(burns, byDay(), GameClock.Step);
         drawn.LampsBurn(burns);
@@ -247,17 +246,26 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
         m.on.localScale = Vector3.one * at.size;
     }
 
-    void Hang(Vector3 eye)
+    void Hang(Vector3 eye, Vector3 forward)
     {
-        if (rest.Rests(eye)) return;
+        if (rest.Rests(eye) || !FrameShare.Now.Begin("CastleTownInWorld.Hang", GameClock.Frame, GameClock.WorkerSeconds)) return;
+        Hangs(eye, forward);
+        FrameShare.Now.End(GameClock.WorkerSeconds);
+    }
+
+    void Hangs(Vector3 eye, Vector3 forward)
+    {
         foreach (var b in blocks)
         {
-            b.away = float.MaxValue;
-            foreach (var h in b.squares) b.away = Mathf.Min(b.away, h.away = h.square.Away(eye));
-            b.squares.Sort(static (a, c) => a.away.CompareTo(c.away));
+            b.waits = float.MaxValue;
+            foreach (var h in b.squares)
+            {
+                (h.away, h.turn) = (h.square.Away(eye), h.square.Turn(eye, forward));
+                b.waits = Mathf.Min(b.waits, h.turn);
+            }
+            b.squares.Sort(static (a, c) => a.turn.CompareTo(c.turn));
         }
-        blocks.Sort(static (a, b) => a.away.CompareTo(b.away));
-        hangsFrom = GameClock.RealSeconds;
+        blocks.Sort(static (a, b) => a.waits.CompareTo(b.waits));
         rest.Begin(eye);
         bool whole = true;
         foreach (var b in blocks)
@@ -276,7 +284,7 @@ public sealed class CastleTownInWorld : MonoBehaviour, ICastleStands
         Debug.Log($"CASTLE laid on its isle: {hung.Count} squares, {drawn.Materials} materials, {pieces.Kept / 1048576} MB of faces kept");
     }
 
-    bool Late() => (GameClock.RealSeconds - hangsFrom) * 1000.0 > HungMsAFrame;
+    static bool Late() => !FrameShare.Now.Left(GameClock.WorkerSeconds);
 
     bool Gathered(Block b)
     {

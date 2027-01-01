@@ -89,7 +89,7 @@ public class FormsAskedTests
         return Regex.Matches(line.Substring(line.IndexOf("Boat.exe", StringComparison.Ordinal) + 9), @"""[^""]*""|\S+").Select(m => m.Value).ToArray();
     }
 
-    static IEnumerable<string[]> StartFiles() => Directory.GetFiles(Path.Combine(Root, "docs/work/reviews/sixth-build/folder"), "*.cmd").Select(StartFile);
+    static IEnumerable<string[]> StartFiles() => Directory.GetFiles(Path.Combine(Root, "docs/work/reviews/seventh-build/folder"), "*.cmd").Select(StartFile);
 
     static IEnumerable<string[]> Typed()
     {
@@ -227,7 +227,7 @@ public class FormsAskedTests
         }
     }
 
-    [TestCase(Cliff, "ForwardLit", 272, 136)]
+    [TestCase(Cliff, "ForwardLit", 368, 184)]
     [TestCase("Hidden/Boat/Cloud Pass", "Trace", 80, 16)]
     [TestCase("Hidden/Boat/Cloud Pass", "Line", 12, 4)]
     [TestCase("Boat/Sky", "the one pass", 60, 6)]

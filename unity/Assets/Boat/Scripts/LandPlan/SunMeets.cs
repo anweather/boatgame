@@ -22,9 +22,24 @@ public static class SunMeets
 
     sealed class Laid
     {
-        public IReadOnlyList<Part> parts;
-        public Vector3[][] on;
-        public List<(int part, int tri)>[] crossing;
+        public readonly IReadOnlyList<Part> parts;
+        public readonly Vector3[][] on;
+        public readonly List<List<(int part, int tri)>> crossing = new();
+        public int strips;
+
+        public Laid(IReadOnlyList<Part> parts)
+        {
+            this.parts = parts;
+            on = new Vector3[parts.Count][];
+            for (int p = 0; p < on.Length; p++) on[p] = new Vector3[parts[p].at.Length];
+        }
+
+        public void Begin(int strips)
+        {
+            this.strips = strips;
+            foreach (var one in crossing) one.Clear();
+            while (crossing.Count < strips) crossing.Add(new());
+        }
 
         public (Vector3, Vector3, Vector3) At(int p, int t)
         {
@@ -59,22 +74,24 @@ public static class SunMeets
 
         Vector3 On(Vector3 p) => new Vector3(Vector3.Dot(p, right) / Dot, Vector3.Dot(p, up) / Dot, Vector3.Dot(p, light)) + shift;
 
-        public Laid Lay(IReadOnlyList<Part> parts)
+        public void Lay(Laid laid)
         {
-            var on = new Vector3[parts.Count][];
-            for (int p = 0; p < on.Length; p++) on[p] = Array.ConvertAll(parts[p].at, On);
-            var laid = new Laid { parts = parts, on = on, crossing = new List<(int, int)>[(high + StripDots - 1) / StripDots] };
-            for (int s = 0; s < laid.crossing.Length; s++) laid.crossing[s] = new();
+            var (parts, on) = (laid.parts, laid.on);
+            for (int p = 0; p < on.Length; p++)
+            {
+                var at = parts[p].at;
+                for (int v = 0; v < at.Length; v++) on[p][v] = On(at[v]);
+            }
+            laid.Begin((high + StripDots - 1) / StripDots);
             for (int p = 0; p < on.Length; p++)
                 for (int t = 0; t < parts[p].tris.Length; t += 3) Cross(laid, p, t);
-            return laid;
         }
 
         static void Cross(Laid laid, int p, int t)
         {
             var (a, b, c) = laid.At(p, t);
             if (Area(a, b, c) <= 0f && !laid.parts[p].Open(t)) return;
-            int last = laid.crossing.Length - 1, from = Mathf.Clamp((int)Mathf.Min(a.y, Mathf.Min(b.y, c.y)) / StripDots, 0, last), to = Mathf.Clamp((int)Mathf.Max(a.y, Mathf.Max(b.y, c.y)) / StripDots, 0, last);
+            int last = laid.strips - 1, from = Mathf.Clamp((int)Mathf.Min(a.y, Mathf.Min(b.y, c.y)) / StripDots, 0, last), to = Mathf.Clamp((int)Mathf.Max(a.y, Mathf.Max(b.y, c.y)) / StripDots, 0, last);
             for (int s = from; s <= to; s++) laid.crossing[s].Add((p, t));
         }
     }
@@ -93,13 +110,14 @@ public static class SunMeets
     {
         var met = new bool[parts.Count][];
         for (int p = 0; p < met.Length; p++) met[p] = new bool[parts[p].tris.Length / 3];
+        Laid own = new(parts), hides = always == null ? own : new(always);
         foreach (var light in toLight)
         {
             var way = new Way(light, parts);
             if (way.high == 0) return met;
-            var own = way.Lay(parts);
-            var hides = always == null ? own : way.Lay(always);
-            LowWork.For(0, own.crossing.Length, s => Strip(own, hides, s, way.wide, met));
+            way.Lay(own);
+            if (hides != own) way.Lay(hides);
+            LowWork.For(0, own.strips, s => Strip(own, hides, s, way.wide, met));
         }
         return met;
     }

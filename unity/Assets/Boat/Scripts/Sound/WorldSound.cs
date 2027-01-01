@@ -266,7 +266,7 @@ public class WorldSound : MonoBehaviour
             rookery = Voices.Loop("Birds", null, transform, true, BirdsMurmur.Near, BirdsMurmur.Far);
             LoopsHeld.IntoKept(rookery, HereRecipes.Rookery, 27);
         }
-        if (!NewSounds.Ears) rookeryMade ??= System.Threading.Tasks.Task.Run(() => HereRecipes.Rookery.Looped());
+        if (!NewSounds.Ears) rookeryMade ??= LowWork.Run(() => HereRecipes.Rookery.Looped());
         if (rookery == null)
         {
             if (!rookeryMade.IsCompletedSuccessfully) return;
@@ -292,7 +292,7 @@ public class WorldSound : MonoBehaviour
         var xz = new Vector2(ear.x, ear.z);
         var near = IslandPlantsStep.WoodNear(isles, xz, out var on);
         if (near == null && woodMade == null) return;
-        woodMade ??= System.Array.ConvertAll(new[] { WoodRecipes.Leaves, WoodRecipes.Needles, WoodRecipes.Fronds, WoodRecipes.Grass }, r => System.Threading.Tasks.Task.Run(() => r.Looped()));
+        woodMade ??= System.Array.ConvertAll(new[] { WoodRecipes.Leaves, WoodRecipes.Needles, WoodRecipes.Fronds, WoodRecipes.Grass }, r => LowWork.Run(() => r.Looped()));
         float wind = (sea.weather.Wind * sea.Gust(ear)).magnitude;
         if (near != null) near.At(xz - on.plan.centre, wind, woodHeard);
         float k = 1f - Mathf.Exp(-GameClock.Step / 0.5f);

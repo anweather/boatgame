@@ -130,7 +130,7 @@ public class SameWorldTests
     {
         var at = new System.IO.DirectoryInfo(TestContext.CurrentContext.TestDirectory);
         while (!System.IO.Directory.Exists(System.IO.Path.Combine(at.FullName, "unity", "Assets"))) at = at.Parent;
-        string start = System.IO.File.ReadAllLines(System.IO.Path.Combine(at.FullName, "docs/work/reviews/sixth-build/folder", file)).Single(l => l.StartsWith("start "));
+        string start = System.IO.File.ReadAllLines(System.IO.Path.Combine(at.FullName, "docs/work/reviews/seventh-build/folder", file)).Single(l => l.StartsWith("start "));
         return AllNew.Started(CitySwitches.Given(start.Split('"')[4].Split(' ', System.StringSplitOptions.RemoveEmptyEntries).TakeWhile(w => w != "-save-folder").Prepend("Boat.exe").ToArray()), true);
     }
 

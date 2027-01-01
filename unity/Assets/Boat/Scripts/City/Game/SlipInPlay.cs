@@ -232,7 +232,7 @@ public sealed class SlipInPlay : MonoBehaviour
         coming = KitDrawn.Root(frame, "The yard and all of her, " + laid);
         coming.gameObject.SetActive(false);
         Solids(coming, next, launch);
-        making = Task.Run(() =>
+        making = LowWork.Run(() =>
         {
             var made = new SlipLaid(next, here, launch);
             var all = new List<(string, KitMesh.Skin)>();

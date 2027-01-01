@@ -37,7 +37,7 @@ public static class SameWorld
         new("old-land", "the other islands' hills worn by thousands of years of water"),
         new("trails-to-views", "the trails to a view, their seats and the wrecks on the reefs"), new("animals-ashore", "the animals"), new("sea-lion", "the sea lions, and the one that lies on your oars"),
         new("broken-cliffs", "the broken cliffs"),
-        new("cliffs-in-layers", "the cliffs in the layers of their own rock"), new("cliff-feet", "the blocks at the cliffs' feet"), new("no-columns", "the cliffs without columns", true), new("city-rock", "the cliff city's own rock", true),
+        new("cliffs-in-layers", "the cliffs in the layers of their own rock"), new("cliff-feet", "the blocks at the cliffs' feet"), new("no-columns", "the cliffs without columns", true), new("city-rock", "the cliff city's own rock", true), new("real-heaps", "the heaps of blocks under the cliffs", true),
         new("evening-door-rock", "the Evening Door"),
         new("pool-isles", "the islands of pools"),
         new("spire-isles", "the islands of spires"), new("castle-isle", "the island with the Japanese castle"),
@@ -129,7 +129,7 @@ public static class SameWorld
     public static readonly string[] MyOwn =
     {
         "hand-shown", "helm-shown", "oars-where-to", "sail-tucked", "one-body", "cap-town-start", "door-start", "sail-in", "sail-in-at-once", "sail-in-ship", "sail-in-bay", "new-game", "in-the-air", "started-new", "save-folder", "detail", "screen-fullscreen", "screen-width", "settings-window",
-        "gc-slice", "pso-started-again", "no-depth-first", "no-island-cache", "keep-first-islands", "paint-files", "notice-picture", "picture-grows", "update-line", "keeps-itself", "city-heap", "city-weigh", "warm-ahead", "take-texts", "nobody-set-back", "the-deep-start", "city-above-the-clouds", "city-in-the-cave", "city-under-the-sea", "town-stand", "spire-start", "stem-start", "castle-start", "castle-town-start", "valley-start", "great-fall-start", "pool-start",
+        "gc-slice", "low-threads", "pso-started-again", "no-depth-first", "no-island-cache", "keep-first-islands", "paint-files", "notice-picture", "picture-grows", "update-line", "keeps-itself", "city-heap", "city-weigh", "warm-ahead", "take-texts", "nobody-set-back", "the-deep-start", "city-above-the-clouds", "city-in-the-cave", "city-under-the-sea", "town-stand", "spire-start", "stem-start", "castle-start", "castle-town-start", "valley-start", "great-fall-start", "pool-start",
     };
 
     public static readonly string[] Shorthand = { "all-new", "not", "nothing-new" }, ToolOwners = { "measure", "net" };

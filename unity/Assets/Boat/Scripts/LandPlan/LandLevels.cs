@@ -46,7 +46,7 @@ public sealed class LandLevels
         return level;
     }
 
-    static int[] NoPlaces(int points)
+    public static int[] NoPlaces(int points)
     {
         var place = new int[points];
         Array.Fill(place, -1);
@@ -55,7 +55,7 @@ public sealed class LandLevels
 
     public static CornerPiece Own(int[] tris, int points) => Own(tris, NoPlaces(points));
 
-    static CornerPiece Own(int[] tris, int[] place)
+    public static CornerPiece Own(int[] tris, int[] place)
     {
         var corners = new List<int>();
         var own = new int[tris.Length];

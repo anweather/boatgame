@@ -165,7 +165,8 @@ public class Reef : MonoBehaviour
         if (growing == null) return;
         int most = GameClock.Scripted ? (growingGrown ? GrownRowsAFrame : RowsAFrame) : MostStepsAFrame;
         using var rows = Cost.Of("Reef.Grow");
-        for (int row = 0; row < most; row++)
+        if (!GameClock.Scripted && !FrameShare.Now.Begin("Reef.Grow", GameClock.Frame, GameClock.WorkerSeconds)) return;
+        for (int row = 0; row < most && (row == 0 || GameClock.Scripted || FrameShare.Now.Left(GameClock.WorkerSeconds)); row++)
         {
             if (growing.MoveNext())
             {
@@ -177,6 +178,7 @@ public class Reef : MonoBehaviour
             growingPatch = null;
             break;
         }
+        if (!GameClock.Scripted) FrameShare.Now.End(GameClock.WorkerSeconds);
     }
 
     readonly ReefShape shaper = new ReefShape(0);

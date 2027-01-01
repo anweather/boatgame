@@ -62,7 +62,7 @@ public sealed class Sheeted
                 var read = await AsyncGPUReadback.RequestAsync(loose, m, colour ? TextureFormat.RGBA32 : TextureFormat.R8);
                 if (read.hasError || loose == null) return;
                 var dots = read.GetData<byte>().ToArray();
-                parts[m] = Task.Run(() => colour ? BlocksPacked.Colour(dots, w, h) : BlocksPacked.Single(dots, w, h));
+                parts[m] = LowWork.Run(() => colour ? BlocksPacked.Colour(dots, w, h) : BlocksPacked.Single(dots, w, h));
             }
             await Task.WhenAll(parts);
             if (loose == null) return;
