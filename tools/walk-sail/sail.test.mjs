@@ -12,7 +12,7 @@ import { Thumbs } from './page/thumbs.js';
 import { judged, two } from './two.mjs';
 import { same } from './same.mjs';
 
-const made = existsSync(join(here, 'out/crew.js')), unmade = made ? false : 'the page is not made: node tools/walk-sail/make.mjs', { Crew$, Deck$, HerWord$, LongMast$, OarInHand$, Which$ } = made ? await import('./out/crew.js') : {}, { believedAtSea, steppedOn, turnAfter } = made ? await import('./out/mates.js') : {};
+const made = existsSync(join(here, 'out/crew.js')), unmade = made ? false : 'the page is not made: node tools/walk-sail/make.mjs', { Crew$, Deck$, HerWord$, LongMast$, OarInHand$, Which$ } = made ? await import('./out/crew.js') : {}, { believedAtSea, steppedOn, toldNow, turnAfter } = made ? await import('./out/mates.js') : {};
 const skip = hasNet() ? false : 'no .NET 8 on this machine: the page\'s raft is not held against the core\'s', crossing = JSON.parse(readFileSync(join(here, 'kept/crossing.json'), 'utf8')), close = (a, b, by, what) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < by, `${what}: ${a} is not ${b}`));
 
 test('the page\'s raft sails as the core\'s does, to the bit', { skip }, async () => {
@@ -131,6 +131,9 @@ test('who steps on just after a friend is on the friend\'s raft, though nobody h
   assert.equal(steppedOn([joe], 'the-cay', new Set()), 0, 'the first has a raft of their own');
   assert.equal(steppedOn([mia], 'home-village', new Set()), 0, 'she is somewhere else');
   assert.equal(steppedOn([mia], 'the-cay', new Set([3])), 0, 'one that was told of lies where she was told to lie');
+  const told = toldNow(new Set(), [{ said: { raft: 3, her: [1] } }]);
+  assert.deepEqual([...toldNow(told, [mia])], [3], 'also while nobody tells of her for a moment');
+  assert.deepEqual([...toldNow(told, [joe])], [], 'a number nobody uses any more may be another raft\'s');
 });
 
 test('whoever gets on has the turn after everybody\'s, also those not heard of just now, so that nobody is put off for one who came later', { skip: unmade }, () => {
@@ -222,6 +225,16 @@ test('the long mast is dragged by one, carried by two as far apart as it is long
   assert.ok(LongMast$.Pace(false) > LongMast$.Pace(true) * 1.5, 'two are quicker');
   assert.equal(LongMast$.OnItsCrutches(P(-2, 1), P(2, 1), P(0, 0)), true);
   assert.equal(LongMast$.OnItsCrutches(P(8, 1), P(12, 1), P(0, 0)), false);
+});
+
+test('whoever is walked by a tap gets there on a slow phone too: the walk is over after so many steps and not after so many seconds', { skip: unmade }, async () => {
+  const { LongMast } = await import('./out/longmast.js'), walks = (strode) => {
+    const all = { walking: 45, cheer: 0, at: [0, 0], voyage: { paced: (dt) => Math.min(dt, strode), walksOn: () => {}, ownWay: false, on: null }, walksRound: () => {}, held: true, ready: false }, m = Object.create(LongMast.prototype, Object.fromEntries(Object.entries(all).map(([k, value]) => [k, { value, writable: true }])));
+    for (let i = 0; i < 300; i++) m.goes(0.2);
+    return m.walking;
+  };
+  assert.equal(walks(0.2), 0, 'a minute is long enough for whoever walks as fast as they should');
+  assert.ok(walks(0.05) > 29, 'five pictures a second are a quarter of the way');
 });
 
 test('a page whose sea has run ahead of the one that sails her waits for it, in seconds', { skip }, async () => {

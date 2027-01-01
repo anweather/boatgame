@@ -1,5 +1,5 @@
 // What the tries of the towns beyond home share (try-caps.mjs, try-mountain.mjs): a hand at the oar that keeps her on her way, two browsers put on one raft, the raft set some way along towards a town, a body stood somewhere, and a tap on whatever sign is shown.
-import { goes, passes, Patience, until } from './browsers.mjs';
+import { goes, passes, Patience, tapsWhere, until } from './browsers.mjs';
 
 export function helm(to) {
   const { voyage: v } = window.walk, { row: d, keys } = v ?? {};
@@ -43,8 +43,8 @@ export const quiet = (p) => p.evaluate(() => {
 }, [x, z, tx, tz]), taps = async (p, patience = Patience) => {
   await until(p, () => window.walk.voyage.thing?.signAt, null, patience);
   await passes(p, 0.3);
-  const at = await p.evaluate(() => window.walk.voyage.thing?.signAt ?? [10, 10]);
-  await (p.phone ? p.touchscreen.tap(...at) : p.mouse.click(...at));
+  if (p.phone) return tapsWhere(p, () => window.walk.voyage.thing?.signAt);
+  await p.mouse.click(...await p.evaluate(() => window.walk.voyage.thing?.signAt ?? [10, 10]));
 };
 
 export async function pair(b) {

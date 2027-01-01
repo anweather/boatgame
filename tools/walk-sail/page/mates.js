@@ -38,6 +38,13 @@ export function believedAtSea(p) {
 
 export const turnAfter = (others, raft) => 1 + Math.max(0, ...others.filter(({ said: s }) => s.on === 'raft' && s.raft === raft).map(({ said: s }) => s.turn ?? 0));
 
+export function toldNow(told, others) {
+  const rafts = new Set(others.map(({ said: s }) => s.raft));
+  for (const { said: s } of others) if (s.her) told.add(s.raft);
+  for (const raft of told) if (!rafts.has(raft)) told.delete(raft);
+  return told;
+}
+
 export function steppedOn(others, place, told) {
   const aboard = others.filter(({ said: s }) => s.on === 'raft' && s.place === place && !told.has(s.raft)), rafts = aboard.map(({ said: s }) => s.raft);
   return rafts.length ? Math.min(...rafts) : 0;

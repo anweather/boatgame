@@ -216,7 +216,7 @@ export class Quay extends Furnace {
     else if (this.clock - (this.fastened ?? -9) < 3.5 && this.voyage.pose) this.looksAt(dt * 2, [this.voyage.pose.at[0], this.voyage.pose.at[2]], this.voyage.pose.at[1] + 1.2 - this.high(this.voyage.pose.at[0], this.voyage.pose.at[2]));
     else if (this.flying.length || this.flare > 1) this.looksAt(dt * 2, Fire, 1.2);
     if (!this.walking) return;
-    this.walking -= dt;
+    this.walking -= v.paced(dt);
     const { wants } = this, there = wants && this.near(wants);
     if (this.walking <= 0 || v.on || v.ownWay || !wants || there || wants.does !== this.walksFor) {
       v.walksOn(false);

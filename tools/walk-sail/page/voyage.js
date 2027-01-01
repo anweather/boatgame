@@ -21,7 +21,7 @@ import { Thumbs } from './thumbs.js';
 import { Veil } from './veil.js';
 import { Who } from './friends.js';
 import { WayRound } from './wayround.js';
-import { AtTheOar, believedAtSea, Mate, Other, Rooms, said, Sits, Stands, steppedOn, turnAfter } from './mates.js';
+import { AtTheOar, believedAtSea, Mate, Other, Rooms, said, Sits, Stands, steppedOn, toldNow, turnAfter } from './mates.js';
 import { Morning } from './morning.js';
 import { dayAt } from './day.js';
 import { Crew$, Deck$, HerWord$, OarInHand$, Places$, Which$ } from './crew.js';
@@ -366,9 +366,11 @@ export class Voyage {
 
   before(dt, now) {
     this.real = Math.max(dt, Math.min(0.2, (now - (this.began ?? now)) / 1000));
+    this.strode = dt;
     this.began = now;
     this.clock += this.real;
     if (!this.row || !this.here) return;
+    if (this.on !== 'sea') this.rope = null;
     const { row, page: { state } } = this;
     if (this.on) this.chosen();
     if (this.pose && this.hasCalled()) this.givesHand();
@@ -625,8 +627,8 @@ export class Voyage {
 
   fleets(dt) {
     const now = performance.now() / 1000, heard = new Map();
+    toldNow(this.toldOf, [...this.others.values()]);
     for (const { said: s, at } of this.others.values()) {
-      if (s.her) this.toldOf.add(s.raft);
       if (!s.her || now - at > 6 || (s.raft === this.raft && this.touched)) continue;
       const known = heard.get(s.raft);
       if (!known || s.term > known.s.term || (s.term === known.s.term && s.me < known.s.me)) heard.set(s.raft, { s, at });
@@ -1008,10 +1010,12 @@ export class Voyage {
   }
 
   swims(dt, vx, vz) {
-    const { pose, here } = this, goes = (this.goes = this.goes.map((g) => g * Math.exp(-dt / Deck$.Carried))), pace = Math.hypot(vx, vz) || 1, [wx, wz] = this.frame.wayOut((vx / pace) * Deck$.Swims * Math.min(1, pace), (vz / pace) * Deck$.Swims * Math.min(1, pace));
-    this.sea = [this.sea[0] + (wx + goes[0] + this.row[10] * 0.012) * dt, this.sea[1] + (wz + goes[1] + this.row[12] * 0.012) * dt];
+    const held = this.rope?.raft === this.raft ? this.rope.at : null, { pose, here } = this, goes = (this.goes = this.goes.map((g) => g * Math.exp(-dt / Deck$.Carried))), pace = Math.hypot(vx, vz) || 1, [wx, wz] = this.frame.wayOut((vx / pace) * Deck$.Swims * Math.min(1, pace), (vz / pace) * Deck$.Swims * Math.min(1, pace));
+    this.rope = null;
+    this.sea = (held ? this.frame.world(...pose.out([held.x, 0, held.y]).filter((_, i) => i !== 1)) : this.sea).map((n, i) => n + ([wx, wz][i] + (held ? 0 : goes[i]) + this.row[10 + i * 2] * 0.012) * dt);
     const [x, z] = this.frame.here(...this.sea), local = pose.in([x, pose.at[1], z]), way = pose.in([x + vx, pose.at[1], z + vz]), toward = (vx || vz) && Deck$.Boards(flat(local), { x: way[0] - local[0], y: way[2] - local[2] }, 0.5);
     if (this.clock < (this.towed ?? 0)) {
+      this.rope = { raft: this.raft, at: { x: 0.3, y: -Deck$.HalfLong - 2.6 } };
       const [a, , b] = pose.out([0.3, 0, -Deck$.HalfLong - 2.6]);
       this.sea = this.frame.world(a, b);
       return;
@@ -1025,6 +1029,7 @@ export class Voyage {
     const roped = Deck$.HoldsTheRope(flat(local));
     if (roped) {
       const to = Deck$.Hauled(flat(local), dt), out = pose.out([to.x, 0, to.y]);
+      this.rope = { raft: this.raft, at: to };
       this.sea = this.frame.world(out[0], out[2]);
       this.goes = [this.row[7], this.row[9]];
       this.says(Says.sails.roped, 3, 'roped');
@@ -1159,7 +1164,7 @@ export class Voyage {
   goesToHer() {
     if (!this.pose || !this.morning?.whole) return false;
     if (this.isFull) return this.crowded(true), false;
-    this.goesFor = this.clock + GoesFor;
+    this.goesFor = GoesFor;
     return true;
   }
 
@@ -1177,6 +1182,10 @@ export class Voyage {
     this.walksOn(!!by);
   }
 
+  paced(dt = this.real) {
+    return Math.min(dt, this.strode);
+  }
+
   walksOn(on = true) {
     const { state } = this.page;
     if (on) state.stick = { id: OwnThumb, x0: 0, y0: 0, x: 0, y: -60 };
@@ -1190,7 +1199,8 @@ export class Voyage {
 
   goes_() {
     if (!this.goesFor) return;
-    if (this.on === 'raft' || this.clock > this.goesFor || this.ownWay || (!this.on && this.stepsOn())) {
+    this.goesFor = Math.max(0, this.goesFor - this.paced());
+    if (this.on === 'raft' || !this.goesFor || this.ownWay || (!this.on && this.stepsOn())) {
       this.walksOn(false);
       this.goesFor = 0;
       return;

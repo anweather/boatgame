@@ -683,7 +683,7 @@ export class Minds {
     const one = this.who(g.id), at = this.player;
     if (g.path?.length > 1 && (flatFar(g.path[0], at) < 1.2 || flatFar(at, g.path[1]) < flatFar(...g.path))) g.path.shift();
     const spot = g.path ? (g.path[0] ?? at) : one && (one.at ?? one.spot), far = spot ? flatFar(spot, at) : 99, near = g.path ? 1 : Reaches;
-    g.for -= dt;
+    g.for -= v.paced(dt);
     if ((far < near && !(g.path?.length > 1)) || g.for < 0 || v.ownWay || v.on || (!g.path && far > Seen * 1.5 && this.sends?.id !== g.id)) {
       v.walksOn(false);
       this.goesTo = null;

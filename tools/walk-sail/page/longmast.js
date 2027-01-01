@@ -122,7 +122,7 @@ export class LongMast {
       v.page.state.pitch += (-0.16 - v.page.state.pitch) * (1 - Math.exp(-dt * 3));
     }
     if (!this.walking) return;
-    this.walking -= dt;
+    this.walking -= v.paced(dt);
     const free = this.held ? null : this.free(), there = this.held ? this.ready : !free || LongMast$.Reaches(xy(this.at), xy(this.ends[free.e - 1]));
     if (there || this.walking <= 0 || v.on || v.ownWay) {
       v.walksOn(false);

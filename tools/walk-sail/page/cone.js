@@ -157,7 +157,7 @@ export class Furnace extends LongMast {
       this.looksAt(dt * 2, [x, z], y - this.high(x, z));
     } else if (this.has === Pipe && far(this.at, Mouth) < SmallFurnace$.AtTheMouth && !this.walking) this.looksAt(dt, Fire, 0.9);
     if (!this.walking) return;
-    this.walking -= dt;
+    this.walking -= v.paced(dt);
     const wants = this.walksFor === 'boards' ? this.also : this.wants, there = wants && this.near(wants);
     if (this.walking <= 0 || v.on || v.ownWay || !wants || there || wants.does !== this.walksFor) {
       v.walksOn(false);

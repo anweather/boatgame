@@ -53,7 +53,7 @@ export class GlassLine extends LongMast {
   goes(dt) {
     const { voyage: v } = this;
     if (!this.walking) return;
-    this.walking -= dt;
+    this.walking -= v.paced(dt);
     if (this.walking <= 0 || !this.has || v.on || v.ownWay || this.near) {
       v.walksOn(false);
       this.walking = 0;

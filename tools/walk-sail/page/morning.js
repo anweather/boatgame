@@ -429,7 +429,7 @@ export class Morning {
   treks(dt) {
     const { trek: t, voyage: v } = this, [x, , z] = this.body.at;
     if (!t) return;
-    t.for -= dt;
+    t.for -= v.paced(dt);
     if (t.for < 0 || v.ownWay || v.on || this.carries !== t.carries || Math.hypot(x - t.x, z - t.z) < t.near) {
       v.walksOn(false);
       if (!v.ownWay && t.for > 0) this.state.pitch = Math.min(this.state.pitch, -0.3);

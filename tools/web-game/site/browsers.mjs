@@ -129,6 +129,13 @@ export async function shot(page, file) {
   await page.screenshot({ path: file, timeout: Patience });
 }
 
+export const tapsWhere = (page, finds) => page.evaluate((of) => {
+  const at = new Function(`return (${of})`)()();
+  if (!at) return false;
+  for (const type of ['pointerdown', 'pointerup']) document.getElementById('view').dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 91, pointerType: 'touch', isPrimary: true, button: 0, buttons: type === 'pointerdown' ? 1 : 0, clientX: at[0], clientY: at[1] }));
+  return true;
+}, String(finds));
+
 export const ready = (page) => until(page, () => !document.getElementById('go').hidden && !document.getElementById('go').disabled);
 
 export async function atMenu(page, on = 'menu-first') {

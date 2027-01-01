@@ -69,7 +69,7 @@ export class LampLine extends LongMast {
     if (this.cheer > Cheers - 4) this.looksAt(dt, this.lineHigh(0.5) - 0.3);
     else if (this.glance > 0 && !this.walking) this.looksAt(dt, this.hauls ? this.lineHigh(0.5) - 0.8 : this.ground(Hook) + 1.6);
     if (!this.walking) return;
-    this.walking -= dt;
+    this.walking -= v.paced(dt);
     const { wants } = this, to = wants.at, there = this.near(wants) && far(this.at, to) < 1.7;
     if (this.walking <= 0 || v.on || v.ownWay || there || wants.does !== this.walksFor) {
       v.walksOn(false);
