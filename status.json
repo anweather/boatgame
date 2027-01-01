@@ -1,5 +1,5 @@
 {
- "at": "2027-01-01T11:31:36-07:00",
+ "at": "2027-01-01T11:34:21-07:00",
  "days": [
   {
    "d": "2026-12-19",
@@ -76,9 +76,15 @@
   "open": 59,
   "all": 294
  },
- "workers": 3,
+ "workers": 4,
  "ask": null,
  "log": [
+  {
+   "title": "Better jokes for Rar",
+   "line": "A worker starts",
+   "at": "2027-01-01T11:34:21-07:00",
+   "url": "https://github.com/anweather/boatgame/blob/chore/cloud-briefs/723.md"
+  },
   {
    "title": "Web update is out",
    "line": "Room for all six",
@@ -144,12 +150,6 @@
    "line": "In build seven",
    "at": "2026-12-31T20:50:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-7/docs/research/speed/islands-made-faster"
-  },
-  {
-   "title": "Build seven, first half",
-   "line": "Dam and steps next",
-   "at": "2026-12-31T19:20:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-7/docs/work/reviews/seventh-build"
   }
  ]
 }
