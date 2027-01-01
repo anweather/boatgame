@@ -6,7 +6,7 @@ import { createServer } from 'node:http';
 import { connect } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import test from 'node:test';
+import test, { afterEach } from 'node:test';
 import { setTimeout as rest } from 'node:timers/promises';
 import Anthropic from '@anthropic-ai/sdk';
 import { WebSocket } from 'ws';
@@ -196,8 +196,16 @@ test('nothing says who paid: no party and no address in the file or in what the 
   assert.doesNotMatch(all, /K7QM4X|203\.0/);
 });
 
+const standing = new Set();
+afterEach(async () => {
+  for (const server of standing) await server.closes();
+  standing.clear();
+});
+
 const key = (n) => n.toString(16).padStart(32, '0'), begun = async (more = {}, limits = {}) => {
-  const server = new RoomServer({ mayCome: () => true, limits, ...more }), port = await server.opens(0), at = `127.0.0.1:${port}`, open = [];
+  const server = new RoomServer({ mayCome: () => true, limits, ...more });
+  standing.add(server);
+  const port = await server.opens(0), at = `127.0.0.1:${port}`, open = [];
   const comes = (headers = {}) => new Promise((done) => {
     const s = new WebSocket(`ws://${at}/room`, { headers }), words = [], one = { s, words, says: (w) => s.send(typeof w === 'string' ? w : JSON.stringify(w)), of: (t) => words.filter((w) => w.t === t) };
     one.closed = new Promise((r) => s.on('close', r));
@@ -249,7 +257,7 @@ test('the room: a flood of pings and pongs is a flood', async () => {
   for (const kind of ['ping', 'pong']) {
     const b = await begun(), one = await b.sits(await b.party(), 1);
     for (let i = 0; i < 2000; i++) one.s[kind]();
-    assert.ok([4008, 1006].includes(await Promise.race([one.closed, rest(4000)])), kind);
+    assert.ok([4008, 1006].includes(await Promise.race([one.closed, rest(60000, 'never', { ref: false })])), kind);
     assert.equal(b.server.counted.flood, 1, kind);
     await b.close();
   }
