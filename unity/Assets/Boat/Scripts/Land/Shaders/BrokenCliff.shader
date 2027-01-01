@@ -307,7 +307,8 @@ Shader "Boat/Broken Cliff"
                 WornAt worn = WORN_CUT(input, _RockEdged.xy, input.local, input.open, front);
                 float3 deeper = input.fromEye * (worn.into / length(input.fromEye));
                 bool turned = !front && worn.near > 0.5;
-                n = turned ? worn.n : normalize(n + worn.n);
+                float3 wornN = turned ? worn.n : normalize(n + worn.n);
+                n = turned ? wornN : n;
                 front = front || turned;
                 #endif
                 #ifdef _ROCK_PEAK
@@ -402,6 +403,7 @@ Shader "Boat/Broken Cliff"
                 PeakFloor(input.local, normalize(input.normalWS), input.kind.b, footprint, _RockOld.rgb, rock);
                 #endif
                 #ifdef ROCK_WORN
+                n = wornN;
                 rock.colour *= 1.0 + (0.3 * worn.turned + 0.12 * worn.bitten) * (1.0 - rock.wet);
                 #endif
                 float3 bent = normalize(n - (rock.bump - n * dot(rock.bump, n)));

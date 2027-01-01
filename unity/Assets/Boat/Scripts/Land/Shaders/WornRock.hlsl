@@ -3,7 +3,7 @@
 // their meetings rounded and bites broken off. The look is followed in to that stone; where it passes over it and out again nothing is drawn,
 // so the outline is worn too. A face seen from behind near such an edge is asked the same from the other side, and
 // where there is stone it is painted as stone and turned to the eye: it stands where two neighbours were told of other planes. In a
-// crevice nothing is left out, for no outline stands against the sky there and a look past an edge would end inside the rock.
+// crevice, and where stone runs into another block, nothing is left out, for no outline stands against the sky there and a look past an edge would end inside the rock.
 #ifndef BOAT_WORN_ROCK
 #define BOAT_WORN_ROCK
 
@@ -129,7 +129,7 @@ WornAt WornCut(float4 a, float4 b, float4 c, float4 d, float4 wides, float4 grow
     float3 look = fromEye / away, faceN = normalize(cross(ddy(fromEye), ddx(fromEye)));
     faceN *= dot(faceN, look) > 0.0 == front ? -1.0 : 1.0;
     WornAt w = WornEdges(a, b, c, d, wides, grows, anchor, till, fromEye, grain, faceN, front ? look : -look, away);
-    if (!front && w.block < BlockBeside || open < EdgeSheltered)
+    if (!front && w.block < BlockBeside || open < EdgeSheltered || w.block < 90.0)
     {
         w.into = w.over > 0.5 ? 0.0 : w.into;
         w.over = 0.0;
