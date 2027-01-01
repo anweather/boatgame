@@ -1093,15 +1093,8 @@ public sealed partial class BrokenCliffs
                 for (int i = 0; i < n; i++)
                 {
                     int k = j * n + i;
-                    next[k] = under[k];
-                    if (under[k] > NoHeap || i == 0 || j == 0 || i == n - 1 || j == n - 1 || !(hidden(k) || hidden(k - 1) || hidden(k - n) || hidden(k - n - 1))) continue;
-                    float least = float.MaxValue;
-                    for (int c = 0; c < 9; c++)
-                    {
-                        float beside = under[k + (c / 3 - 1) * n + c % 3 - 1];
-                        if (beside > NoHeap) least = Mathf.Min(least, beside);
-                    }
-                    if (least < heights[k]) next[k] = least;
+                    bool spreads = under[k] <= NoHeap && i > 0 && j > 0 && i < n - 1 && j < n - 1 && (hidden(k) || hidden(k - 1) || hidden(k - n) || hidden(k - n - 1));
+                    next[k] = spreads && LeastRound(under, k) is var least && least < heights[k] ? least : under[k];
                 }
             });
             System.Array.Copy(next, under, next.Length);
@@ -1111,6 +1104,17 @@ public sealed partial class BrokenCliffs
         this.under = new RareGrid(under, NoHeap);
 
         bool hidden(int k) => steep[Mathf.Min(k / n * (n - 1) + k % n, (n - 1) * (n - 1) - 1)];
+    }
+
+    float LeastRound(float[] under, int k)
+    {
+        float least = float.MaxValue;
+        for (int c = 0; c < 9; c++)
+        {
+            float beside = under[k + (c / 3 - 1) * n + c % 3 - 1];
+            if (beside > NoHeap) least = Mathf.Min(least, beside);
+        }
+        return least;
     }
 
     const int SlumpsFar = 8;

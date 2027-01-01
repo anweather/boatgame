@@ -85,12 +85,18 @@ public partial class WalkedColumns
         });
         asked.each(deep, j =>
         {
-            for (int i = 0; i < wide; i++)
-                for (int b = Mathf.Max(0, j - 1); b <= Mathf.Min(deep - 1, j + 1); b++)
-                    for (int a = Mathf.Max(0, i - 1); a <= Mathf.Min(wide - 1, i + 1); a++) byGap[j * wide + i] |= !stood[b * wide + a];
+            for (int i = 0; i < wide; i++) byGap[j * wide + i] = GapBeside(stood, i, j);
         });
         lock (leapsBy)
             if (!leapsBy.TryGetValue(asked.cell, out far)) leapsBy[asked.cell] = far = LeapsAt(asked.cell);
+    }
+
+    bool GapBeside(bool[] stood, int i, int j)
+    {
+        for (int b = Mathf.Max(0, j - 1); b <= Mathf.Min(deep - 1, j + 1); b++)
+            for (int a = Mathf.Max(0, i - 1); a <= Mathf.Min(wide - 1, i + 1); a++)
+                if (!stood[b * wide + a]) return true;
+        return false;
     }
 
     static readonly Dictionary<float, (int x, int z, (int x, int z)[] over)[]> leapsBy = new();
@@ -168,16 +174,17 @@ public partial class WalkedColumns
         int c = cellOf[k], j = c / wide, i = c - j * wide;
         for (int b = Mathf.Max(0, j - 1); b <= Mathf.Min(deep - 1, j + 1); b++)
             for (int a = Mathf.Max(0, i - 1); a <= Mathf.Min(wide - 1, i + 1); a++)
-            {
-                int o = b * wide + a;
-                if (o == c) continue;
-                for (int g = first[o]; g < first[o + 1]; g++)
-                {
-                    if (been[g] || !fits[g] || !(back ? Goes(g, k) : Goes(k, g))) continue;
-                    been[g] = true;
-                    todo.Enqueue(g);
-                }
-            }
+                if (b * wide + a != c) StepsTo(b * wide + a, k, back, been, todo);
+    }
+
+    void StepsTo(int o, int k, bool back, bool[] been, Queue<int> todo)
+    {
+        for (int g = first[o]; g < first[o + 1]; g++)
+        {
+            if (been[g] || !fits[g] || !(back ? Goes(g, k) : Goes(k, g))) continue;
+            been[g] = true;
+            todo.Enqueue(g);
+        }
     }
 
     void LeapsBy(int k, (int x, int z, (int x, int z)[] over) leap, bool back, bool[] been, Queue<int> todo)

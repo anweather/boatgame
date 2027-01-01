@@ -47,6 +47,7 @@ LandPlan/LedgeWalk.cs is asked by BrokenCliffsCrater.cs alone, which stays behin
 LandPlan/LeastFirst.cs is asked by CraterWay.cs and BrokenCliffsCrater.cs alone, which stay behind; not yet tried in a page
 LandPlan/BrokenCliffsCrater.cs is a part of BrokenCliffs.cs (not-yet.txt), laid with BrokenCliffsWedged.cs by the same workers (LowWork), and a page has one thread
 LandPlan/BrokenCliffsWedged.cs is the other half of BrokenCliffs.cs (not-yet.txt), and hands each look to a worker (LowWork), and a page has one thread
+LandPlan/BrokenCliffsSkinned.cs is a part of BrokenCliffs.cs (not-yet.txt), and makes the skins BrokenCliffsWedged.cs walks on the workers (LowWork), and a page has one thread
 LandPlan/BrokenCliffsRocky.cs is the part of BrokenCliffs.cs (not-yet.txt) that asks only whether a place is rock
 LandPlan/CliffHoldChanged.cs is the other half of CliffHold.cs (not-yet.txt)
 LandPlan/WalkedColumns.cs lays and walks a quarter of a metre everywhere, seconds of work for a page, and is asked by BrokenCliffs alone, which keeps what it finds
