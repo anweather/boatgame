@@ -1,0 +1,10 @@
+{
+ "brief": 711,
+ "branch": "look/worn-cliff-edges",
+ "ready": true,
+ "page": null,
+ "look": ["2-before-and-now.jpg", "3-wild-cliffs-two-to-twelve-metres.jpg", "6-what-is-still-wrong.jpg"],
+ "wrong": ["the wild cliffs' outline is not cut and their shards are as they were; their edges are worn in light alone, and half the time readers see no difference", "small frayed bits at the corners of lone stones within some 7 m", "a faint bluish patch on one granite wall, its last version seen by no reader", "a small point is left at one peak, and a slit of sky at one front block", "never run in Unity, never timed on a card; the depth pass is not counted and the older compiler was not asked", "shadow, feet and hands still meet the uncut stone"],
+ "next": ["the PC times a frame before the cliff city's foot, with and without, and the depth pass", "the shards taken out as the cliff's skin is made, then its outline can be cut", "the heaps (692, 712) seen with worn edges", "the new forms of both shaders in the recordings"],
+ "ask": null
+}

@@ -153,7 +153,7 @@ public sealed partial class Where
         if (cliffs.TryGetValue(key, out var known)) return known;
         var h = BrokenCliffsStep.Work(plan, island.Of<BrokenCliffsStep.Made>().rock, key);
         string size = $"{key.Cell} m";
-        var rock = h.rock.Empty ? null : Batch.Of("broken rock at " + size, h.rock.corners.Select(c => c.at).ToArray(), Array.ConvertAll(h.rock.tris, t => (int)t), true, true);
+        var rock = h.rock.Empty ? null : Batch.Of("broken rock at " + size, h.rock.Places, Array.ConvertAll(h.rock.tris, t => (int)t), true, true);
         var top = h.turf?.Select(c => c.position) ?? h.madeTurf?.Select(c => c.position);
         var turf = h.Turfed ? Batch.Of("the turf on the rock", top.ToArray(), Array.ConvertAll(h.turfTris, t => (int)t), true, true) : null;
         return cliffs[key] = (rock, turf);

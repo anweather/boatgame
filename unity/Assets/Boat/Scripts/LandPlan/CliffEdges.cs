@@ -1,4 +1,4 @@
-// What the finest skin of a broken cliff tells its shader of its edges (711, WornRock.hlsl), so that a knife edge is drawn worn round and chipped, outline and all, with no more triangles: the skin's triangles follow no block's edge, so each is told the planes of the faces beyond the sharp edges near it, four at most and how wide each may wear, and the stone at a dot is what lies under all of them. Both sides of an edge know each other's plane, and every triangle round a corner the faces that meet there, so no side sees through; a triangle's own edges come before those it only meets at a corner; where two neighbours were told of other planes the wear is narrowed until they agree, and toward an inner corner or the chunk's own side it runs out, or one would look into the rock beside it. Only a stone that stands alone, closed all round with no inner corner, is cut through in its outline; the cliff's own skin, marked in its fourth plane, is worn in light alone. A triangle's planes lie on its first corner alone, which it shares with no other triangle that has any.
+// What the finest skin of a broken cliff tells its shader of its edges (711, WornRock.hlsl), so that a knife edge is drawn worn round and chipped, outline and all, with no more triangles: the skin's triangles follow no block's edge, so each is told the planes of the faces beyond the sharp edges near it, four at most and how wide each may wear, and the stone at a dot is what lies under all of them. Both sides of an edge know each other's plane, and every triangle round a corner the faces that meet there, so no side sees through; a triangle's own edges come before those it only meets at a corner; where two neighbours were told of other planes the wear is narrowed until they agree, and toward an inner corner or the chunk's own side it runs out, or one would look into the rock beside it. Only a stone that stands alone, closed all round with no inner corner, is cut through in its outline; the cliff's own skin, marked in its fourth plane, is worn in light alone, and a facet too small for the wear to fade out on it not at all, or it would be one flat patch. A triangle's planes lie on its first corner alone, which it shares with no other triangle that has any.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -8,7 +8,7 @@ public sealed partial class CliffEdges
     public const float Wide = 0.14f, Reaches = 3.4f, SharpFrom = 0.42f, Beneath = 0.012f, WearsOf = 0.15f, WideLeast = 0.006f;
     const int Rounds = 12, Spots = 4, Most = 24;
     public const float Broken = 0.7f;
-    const float Lessens = 0.72f, Agrees = 0.05f, Alike = 0.985f, AlikeOff = 0.03f, SamePatch = 0.8f, AcrossMost = 1.2f, Folded = -0.88f, NookFrom = 0.94f, ChipMost = 0.18f, InNook = 0.02f, AtASide = 0.002f, OwnFirst = 4f;
+    const float Lessens = 0.72f, Agrees = 0.05f, Alike = 0.985f, AlikeOff = 0.03f, SamePatch = 0.8f, AcrossMost = 1.2f, Folded = -0.88f, NookFrom = 0.94f, ChipMost = 0.18f, InNook = 0.02f, AtASide = 0.002f, OwnFirst = 4f, EvenShare = 0.6f;
     static readonly float Sharp = Mathf.Cos(SharpFrom);
 
     struct Edge
@@ -261,6 +261,13 @@ public sealed partial class CliffEdges
         return true;
     }
 
+    bool LitEvenly(int t, int code)
+    {
+        int plane = PlaneOf(code);
+        float lowest = Mathf.Min(Over(plane, at[tris[3 * t]]), Mathf.Min(Over(plane, at[tris[3 * t + 1]]), Over(plane, at[tris[3 * t + 2]])));
+        return lowest > -EvenShare * Reaches * edges[code >> 1].Most;
+    }
+
     bool Same(int a, int b, Vector3 by) => a == b || Vector3.Dot(ways[a], ways[b]) > Alike && Mathf.Abs(Over(a, by) - Over(b, by)) < AlikeOff;
 
     bool Bounds(int plane, int t) => plane == t || Mathf.Max(Over(plane, at[tris[3 * t]]), Mathf.Max(Over(plane, at[tris[3 * t + 1]]), Over(plane, at[tris[3 * t + 2]]))) <= Beneath;
@@ -316,7 +323,7 @@ public sealed partial class CliffEdges
     {
         int code = told[t * Planes + k];
         if (k == Planes - 1 && !alone[t]) return told[t * Planes] < 0 ? default : CliffPlane.Skin;
-        if (code < 0 || edges[code >> 1].Most < WideLeast) return default;
+        if (code < 0 || edges[code >> 1].Most < WideLeast || !alone[t] && LitEvenly(t, code)) return default;
         var edge = edges[code >> 1];
         int plane = PlaneOf(code);
         var way = Vector3.Cross(ways[t], ways[plane]).normalized;

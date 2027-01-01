@@ -45,11 +45,11 @@ public class RockCornerTests
         foreach (RockShape shape in System.Enum.GetValues(typeof(RockShape)))
             for (int k = 0; k <= 200; k++)
             {
-                float own = k / 200f, told = RockKnown.Told(shape, own);
+                float own = k / 200f, told = RockKnown.Told(shape, own, k % RockEdges.Rounds);
                 var colour = new Color(own, 0.8f, 1f - own, k % 2);
                 var c = RockCorner.Of(Vector3.one, Vector3.up, colour, new Vector4(0.4f, 0.2f, told, 1.3f));
                 Assert.That(Mathf.FloorToInt(c.LichenSeen.z), Is.EqualTo(Mathf.FloorToInt(told)), $"{shape}, {own}");
-                Assert.That(c.LichenSeen.z, Is.EqualTo(told).Within(0.003f));
+                Assert.That(c.LichenSeen.z, Is.EqualTo(told).Within(told * 0.0005f));
                 Assert.That(Mathf.Abs(c.ColourSeen.r - colour.r) + Mathf.Abs(c.ColourSeen.b - colour.b), Is.LessThan(0.005f));
                 Assert.That(c.ColourSeen.a, Is.EqualTo(colour.a));
             }

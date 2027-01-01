@@ -1,5 +1,6 @@
 // A chunk of broken cliff as the graphics card takes it (#1660), packed on a worker so the main thread's share is one copy: its corners as they are, or with the planes of the edges near them where they wear (CliffEdges, 711), and its triangles in two bytes a corner.
 using System;
+using UnityEngine;
 
 public readonly struct CliffPacked
 {
@@ -29,6 +30,8 @@ public readonly struct CliffPacked
     public CliffPacked(CliffPiece.Corner[] corners, ushort[] tris) => (this.corners, this.tris, worn) = (corners, tris, null);
 
     public static ushort[] Short(int[] tris) => Array.ConvertAll(tris, t => (ushort)t);
+
+    public Vector3[] Places => worn != null ? Array.ConvertAll(worn, c => c.at) : Array.ConvertAll(corners, c => c.at);
 
     public bool Empty => tris == null || tris.Length == 0;
 

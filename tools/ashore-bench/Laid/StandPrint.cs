@@ -55,7 +55,7 @@ public static partial class StandWait
         rock.read = false;
         var near = rock.later?.Whole() ?? Array.Empty<BrokenCliffsStep.Handed>();
         string low = island.Of<IslandPlantsStep.Made>().planting == null ? "none" : SumOf(IslandPlantsStep.Whole(island));
-        string stones = string.Concat((rock.kept ?? Array.Empty<BrokenCliffsStep.Handed>()).Concat(near).SelectMany(k => new object[] { k.key, k.rock.corners, k.rock.tris, k.core.corners, k.core.tris, k.turf, k.madeTurf, k.turfTris, k.lo, k.hi, k.solid?.at, k.solid?.tris }).Select(SumOf));
+        string stones = string.Concat((rock.kept ?? Array.Empty<BrokenCliffsStep.Handed>()).Concat(near).SelectMany(k => new object[] { k.key, k.rock.corners, k.rock.worn, k.rock.tris, k.core.corners, k.core.tris, k.turf, k.madeTurf, k.turfTris, k.lo, k.hi, k.solid?.at, k.solid?.tris }).Select(SumOf));
         string squares = island.Of<GroundStep.Made>().points is not { } points ? "none" : SumOf(Enumerable.Range(0, points.Squares).Select(points.SquareOf).Where(q => q != null).SelectMany(q => q.of.levels.SelectMany(l => new[] { l.corners, l.tris })).ToList());
         MadeWhole.Fill(island);
         (rock.kept, rock.cores) = (null, null);
