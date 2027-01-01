@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T19:48:01-07:00",
+ "at": "2026-12-31T20:48:21-07:00",
  "days": [
   {
    "d": "2026-12-18",
@@ -76,9 +76,19 @@
   "open": 59,
   "all": 294
  },
- "workers": 4,
- "ask": null,
+ "workers": 3,
+ "ask": {
+  "title": "New web menu is ready",
+  "line": "Approve it on GitHub",
+  "url": "https://github.com/anweather/boatgame/actions/runs/53060304799"
+ },
  "log": [
+  {
+   "title": "Islands made faster",
+   "line": "In build seven",
+   "at": "2026-12-31T20:50:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-7/docs/research/speed/islands-made-faster"
+  },
   {
    "title": "Build seven, first half",
    "line": "Dam and steps next",
@@ -111,7 +121,7 @@
   },
   {
    "title": "New web menu",
-   "line": "In final tests",
+   "line": "Ready to approve",
    "at": "2026-12-31T17:20:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/feature/web-game-one-menu/docs/work/reviews/web-game/one-menu"
   },
@@ -144,12 +154,6 @@
    "line": "For build seven",
    "at": "2026-12-31T14:57:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/look/heap-at-the-foot/docs/research/looks/the-heap-at-the-foot"
-  },
-  {
-   "title": "Rocks with worn edges",
-   "line": "For build seven",
-   "at": "2026-12-31T14:49:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/look/worn-edges/docs/research/looks/worn-edges-of-rock"
   }
  ]
 }
