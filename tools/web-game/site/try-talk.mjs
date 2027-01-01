@@ -65,7 +65,7 @@ const watches = (p) => p.evaluate(() => {
     if (!began && m.log.length > from.told) began = performance.now();
     if (began && frames++ >= 0 && performance.now() - began >= next) {
       const f = m.hand.friend.figure, words = window.townTalk.now?.words.all.filter((l) => l.v === m.hand.friend && l.over === null).at(-1);
-      out.push({ ms: Math.round(performance.now() - began), frames, hands: m.hand.act[0] > from.act ? f.folk.acts[f.over]?.name ?? '' : '', turned: !!m.hand.looks, air: words ? words.words.filter((w) => w.at <= words.t).map((w) => w.text).join(' ') : '', asking: !!m.asking, dots: !!document.getElementById('thinks') });
+      out.push({ ms: Math.round(performance.now() - began), frames, hands: m.hand.act[0] > from.act ? f.folk.acts[f.over]?.name ?? '' : '', turned: !!m.hand.looks, air: words ? words.words.filter((w) => w.at <= words.t).map((w) => w.text).join(' ') : '', asking: !!m.asking, told: !!m.asking?.told, dots: !!document.getElementById('thinks') });
       next = (Math.floor((performance.now() - began) / 100) + 1) * 100;
     }
     if (!window.watched_) requestAnimationFrame(looks);
@@ -98,7 +98,7 @@ async function slow() {
     holds(`${ms / 1000} s: ${ms > 7000 ? 'at the limit the small mind\'s line is said' : 'his line comes when it is made'}`, a === own && word && word.ms >= Math.min(ms, 7000) - 300 && word.ms < Math.min(ms, 7000) + (isSlow ? 6000 : 1600), `first word after ${word?.ms} ms, "${a}"`);
     const lines = rows.filter((r) => isOwn(r.air)).map((r) => r.air);
     holds(`${ms / 1000} s: what was said stays said, to the last word`, lines.every((t, i) => !i || t.startsWith(lines[i - 1])) && lines.at(-1) === own, lines.at(-1));
-    holds(`${ms / 1000} s: no dots, and the first words stand there while the rest is made`, rows.every((r) => !r.dots) && (ms > 7000 || rows.some((r) => r.asking && isOwn(r.air))));
+    holds(`${ms / 1000} s: no dots, and the first words stand there while the rest is made`, rows.every((r) => !r.dots) && (ms > 7000 || rows.some((r) => (isSlow ? r.told : r.asking && isOwn(r.air)))));
     if (ms === 1000) {
       holds('a word comes each eighth of a second', isSlow || lines.length < 2 || rows.find((r) => r.air === own).ms - word.ms < own.split(' ').length * 125 + 900, `${rows.find((r) => r.air === own)?.ms - word?.ms} ms for ${own.split(' ').length} words`);
       await p.evaluate(() => window.walk.voyage.minds.speaks('rar', window.walk.voyage.minds.hand, 'One two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen.', true));

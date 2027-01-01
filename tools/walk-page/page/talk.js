@@ -7,7 +7,7 @@ import { turnTo } from './friends.js';
 import { CityMurmur$, Murmur$, WordsLaid$ } from './rules.js';
 
 const Dozing = { name: 'chin in hand, on a seat', speaks: false };
-const Each = 0.125, Quick = 0.6, Reach = 5, Leaves = 7, Hears = 14, Answers = 3, Rests = 40, Waits = 10, Every = Math.PI * 2;
+const Each = 0.125, Quick = 0.6, Words = 10, Reach = 5, Leaves = 7, Hears = 14, Answers = 3, Rests = 40, Waits = 10, Every = Math.PI * 2;
 const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v)), soft = (u) => ((u = clamp(u)), u * u * (3 - 2 * u));
 
 export function unit(a, b = 0, c = 0) {
@@ -510,11 +510,11 @@ class Talking {
     }
     this.hears(own, clock);
     this.captions(now);
-    let left = 2;
+    let left = this.making.some((x) => x.mine?.free && x.pen) ? Words : 2;
     for (const x of [...this.making]) {
       const from = performance.now();
-      if (!x.sound.done && left > 0) x.sound.run(from + left);
-      while (x.sound.done && x.pen && performance.now() < from + left) {
+      if (!x.sound.done && left > 0 && !(x.mine?.free && x.pen)) x.sound.run(from + left);
+      while ((x.sound.done || x.mine?.free) && x.pen && performance.now() < from + left) {
         const page = x.pen.next();
         if (page.value === 'whole') break;
         if (!page.done) continue;
