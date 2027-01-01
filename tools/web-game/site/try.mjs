@@ -250,7 +250,7 @@ async function land() {
       v.boards(v.pose.out([0.46, 0.02, 0.19]), [0.46, 0.02, 0.19]);
       v.climb = null;
     });
-    await until(ann, () => window.walk.voyage.mates().length === 1, null, 5000);
+    await until(ann, () => window.walk.voyage.mates().length === 1);
   }
   await looks(ben, 0, -0.1);
   await shots('1-mast', ann, ben);

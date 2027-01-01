@@ -27,6 +27,7 @@ test('with one at the oar and one at the rope there is a place for each of the o
 });
 
 function crew(many) {
+  Object.assign(globalThis, { innerWidth: 390, innerHeight: 844 });
   const all = Array.from({ length: many }, (_, i) => {
     const v = { me: i + 1, on: 'raft', touched: true, crew: { oar: 1, sheet: 2 }, clock: 0, works: i < 2, how: i < 2 ? 1 : 0, local: [i < 2 ? 0.6 : 0, 0.02, i < 2 ? -1.42 : 0.3], row: new Float32Array(32), pose: { yaw: 0, axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]], out: (p) => p }, mine: { oar: i === 0, sheet: i === 1 }, frame: { way: (x, z) => [x, z] }, page: { state: { yaw: 0, pitch: 0, stick: null } }, thumbs: {}, keys: new Set(), present: () => [], tells_: () => {}, shownAt: () => [200, 400], letsGo: () => {} };
     return Object.assign(v, { along: new Along(v), mates: () => all.filter((o) => o !== v).map((o) => ({ said: { me: o.me, how: o.how, at: o.local } })) });
