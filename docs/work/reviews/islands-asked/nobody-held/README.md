@@ -87,7 +87,7 @@ The second look, in the background: 1.7 to 5 s on these, as with the seventh bui
 
 ## Checks
 
-- **Passed:** all quick tests of `Tests.Land` (390) and `Tests.Landplan` (LANDPLAN), on the last code. 65 of 67 of the islands' (rivers, broken cliffs, quick starts); the one of the two that was mine is mended and passes. `NoBankHangsTests` (5). `VolcanoesHoldNobodyTests` on 1/538116115.
+- **Passed:** all quick tests of `Tests.Land` (390) and `Tests.Landplan` (1,217), on the last code. 65 of 67 of the islands' (rivers, broken cliffs, quick starts); the one of the two that was mine is mended and passes. `NoBankHangsTests` (5). `VolcanoesHoldNobodyTests` on 1/538116115.
 - **Failed, not from this branch:** the eight places in 1 and the memory in 6.
 - **New tests:** a block only since stone fell is listed and made; a broken way is not called walked; a crater gets one ledge; a river's bank over a cut gives way and the water's own ground does not.
 - All 88 assemblies compile as Unity would. Lint: no errors. No shader was touched.
