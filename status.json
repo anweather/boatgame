@@ -1,5 +1,5 @@
 {
- "at": "2027-01-01T13:46:30-07:00",
+ "at": "2027-01-01T14:31:55-07:00",
  "days": [
   {
    "d": "2026-12-19",
@@ -68,7 +68,7 @@
   },
   {
    "d": "2027-01-01",
-   "made": 2,
+   "made": 3,
    "done": 0
   }
  ],
@@ -79,6 +79,12 @@
  "workers": 5,
  "ask": null,
  "log": [
+  {
+   "title": "Seventh build is ready",
+   "line": "Play this one",
+   "at": "2027-01-01T14:31:55-07:00",
+   "url": "https://github.com/anweather/boatgame/blob/stack/play-full-speed-7-unity/docs/work/reviews/seventh-build/on-the-pc.md"
+  },
   {
    "title": "Quick, good talk",
    "line": "A worker starts",
@@ -144,12 +150,6 @@
    "line": "For build seven",
    "at": "2027-01-01T00:05:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/bugfix/nobody-held/docs/work/reviews/islands-asked/nobody-held"
-  },
-  {
-   "title": "New web menu",
-   "line": "Live now",
-   "at": "2026-12-31T21:05:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/feature/web-game-one-menu/docs/work/reviews/web-game/one-menu"
   }
  ]
 }
