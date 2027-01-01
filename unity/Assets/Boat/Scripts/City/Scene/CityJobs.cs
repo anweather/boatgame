@@ -25,7 +25,7 @@ public sealed class CityJobs
         Clear();
         longest.Clear();
         kinds.Clear();
-        Round = new LayingRound(() => GameClock.WorkerSeconds, work => LowWork.Run(work)) { Laid = Weigh };
+        Round = new LayingRound(() => GameClock.WorkerSeconds, work => LowWork.First(work)) { Laid = Weigh };
     }
 
     public void Clear()
