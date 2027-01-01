@@ -24,7 +24,7 @@ public sealed partial class BrokenCliffs
         }
         uint bits = Bits(0, heap), left = Bits(heap, top);
         if (left == 0u) return bits;
-        if ((layers != null || cut != WallCut.Columns || seen.broad) && seen.ScarsAt(this, x, z).Length == 0) bits |= seen.RimAt(this, x, z) >= RimWhole ? left : left & seen.DeepUp(this, x, y, z, one, top, SurelyWhole);
+        if ((layers != null || cut != WallCut.Columns || seen.broad) && seen.ScarsAt(this, x, z).Length == 0) bits |= seen.RimAt(this, x, z) >= RimWhole ? left : left & seen.DeepUp(this, x, y, z, one, heap, top, SurelyWhole);
         left &= ~bits;
         if (left != 0u && layers?.masses != null && !layers.page.masses.bedded && layers.page.masses.round <= 0f && seen.ScarsAt(this, x, z).Length == 0 && !seen.SparesAt(this, x / (float)Unit, z / (float)Unit).Any) return bits | MassesUp(x, y, z, one, left, ground, seen);
         if (left != 0u && seen.ScarsAt(this, x, z).Length == 0)

@@ -191,6 +191,8 @@ public sealed class HeapBlocksTests
             Assert.That(Path.GetFileName(asked.workedFile), Is.EqualTo(WornRockKept.WithHeaps));
             BrokenCliffs Rock(RockWorked from) => new(heights, n, step, plan.half, asked.seed, WallSets.Of(Path.Combine(folder, "../Cliffs"), asked.rock), asked.kept, default, asked.page, asked.wet, from, asked.leaves, closes: asked.closes, choked: asked.choked, aslant: asked.aslant);
             BrokenCliffs made = Rock(null), read = Rock(kept);
+            RockMassesTests.StretchesAgree(made, "valley", 2, false);
+            RockMassesTests.StretchesAgree(made, "valley", 4, true);
             made.LookAgain();
             var worked = made.Worked();
             Assert.That(read.hole, Is.EqualTo(made.hole), Again);

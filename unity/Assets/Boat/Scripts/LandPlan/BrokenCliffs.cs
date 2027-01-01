@@ -1750,12 +1750,12 @@ public sealed partial class BrokenCliffs
             return bare ? 0f : Math.Abs(deeps[j + 1] - deeps[j]) / Whole;
         }
 
-        internal uint DeepUp(BrokenCliffs of, int x, int y, int z, int one, int count, int least)
+        internal uint DeepUp(BrokenCliffs of, int x, int y, int z, int one, int first, int count, int least)
         {
             const int Every = (int)Lattice * Unit, Wide = Block * Every;
             const long Whole = (long)Every * Every * (Every / (Unit / Fine));
             uint deep = 0u;
-            for (int k = 0; k < count;)
+            for (int k = first; k < count;)
             {
                 int at = y + k * one, by = Down(at, Wide), j = (at - by * Wide) / Every;
                 if (x != deepX || z != deepZ || by != deepY) Fathom(of, x, by, z);
