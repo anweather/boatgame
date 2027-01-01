@@ -1,0 +1,27 @@
+{
+ "brief": 709,
+ "branch": "stack/play-full-speed-7",
+ "ready": true,
+ "page": null,
+ "look": [
+  "docs/work/reviews/seventh-build/on-the-boards.jpg",
+  "docs/work/reviews/seventh-build/the-great-stair.jpg",
+  "docs/work/reviews/seventh-build/the-chalk-city.jpg"
+ ],
+ "wrong": [
+  "Never seen in Unity, no frame timed: likeliest to cost are the cliff city's shadows at the quay (59% more triangles) and the heaps in the valley",
+  "Not taken: the steps of what lies there (704) and the island with the dam (702); both have a yes",
+  "The log still fills with one warning, some 270 MB an hour",
+  "A swimmer can be lifted through a thin wall: the honey seller's house in world 5's stilt city",
+  "The stop of 2.8 s at the cliff city, the brown strip at the great fall and the slow first ten seconds at home are as they were",
+  "The ground and the cliffs have more forms of their shaders to record",
+  "21 m of the cliff city's shore has no way out of the water near by"
+ ],
+ "next": [
+  "A worker joins 704, then 702",
+  "The PC: record the forms, build, then the table in README.md from the top",
+  "Make the sixty prints again where this meets the Mac's round 36",
+  "The haul out of the water asks whether a wall stands between, tried in Unity"
+ ],
+ "ask": null
+}
