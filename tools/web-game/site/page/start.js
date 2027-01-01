@@ -16,7 +16,7 @@ import { hourAt, lineOf as commonLine, roomyIn, sharesMorning, whoOf } from './c
 const $ = (id) => document.getElementById(id), root = document.documentElement, base = root.dataset.base, touch = matchMedia('(pointer: coarse)').matches, shown = (id, on) => $(id).classList.toggle('on', on), wait = (ms) => new Promise((r) => setTimeout(r, ms));
 globalThis.oarStays = /[?&]oar=stays/.test(location.search);
 const Unpeopled = /[?&]minds=0/.test(location.search);
-const GrabsFirst = false, Polls = 10000, Lasts = 40000, Joins = 9000, Looks = 2600, Tries = 25000, HerSide = 25, Back = 2 * 3600e3, Leg = 20, AsksAfter = 45, TellsPoint = 6000, MastFor = 150, AtLast = 200, MindsFor = 240, Faces = [['Good', 'M10 24Q19 33 28 24'], ['So so', 'M11 26H27'], ['Not good', 'M10 28Q19 19 28 28']];
+const GrabsFirst = false, Polls = 10000, Lasts = 40000, Joins = 9000, Looks = 2600, Tries = 25000, HerSide = 25, Back = 2 * 3600e3, Leg = 20, AsksAfter = 45, TellsPoint = 6000, MastFor = 150, AtLast = 200, MindsFor = 240, AlikeFor = 15000, Apart = 0.7, Faces = [['Good', 'M10 24Q19 33 28 24'], ['So so', 'M11 26H27'], ['Not good', 'M10 28Q19 19 28 28']];
 const one = { stood: new Stood(), code: codeIn(location.pathname), members: [], room: null, me: '', api: null, going: null, inside: false, opened: null, began: 0, village: 0, asked: false, aim: null, left: new Map(), sent: new Set(), asksOut: '', hears: false, went: null, again: null, picked: null, fresh: false, world: null, back: null, keeps: null, open: null, sure: null, common: null, lands: false, straight: false, ahead: 0, unseen: new Set(), waits: !!root.dataset.room && worlds.listed().length > 0 };
 const { full, gone, refused: nowhere, shut, out } = Says, Ended = { full, gone, refused: nowhere, shut, out };
 const isCommonCode = (code) => !!code && ((one.bound === code && !!window.partyLine?.world?.common) || !!worlds.isKept(code)?.common || !!one.common?.codes?.includes(code)), company = () => one.members.filter((m) => !one.unseen.has(m.peer)), friendOf = () => (one.lands && !one.straight ? null : besideWhom(company()));
@@ -250,6 +250,26 @@ const beside = ([x, y, z, yaw], spots = [[1.3, 0.5], [1.3, -0.5], [1, 1], [1, -1
   return false;
 };
 
+const Rings = [1, 1.7, 2.4, 3.2].flatMap((far, k) => Array.from({ length: 8 }, (_, i) => [Math.sin(((i + k / 2) * Math.PI) / 4) * far, Math.cos(((i + k / 2) * Math.PI) / 4) * far]));
+
+function standsApart(first = false) {
+  const { body, state, voyage, key } = window.walk, now = performance.now();
+  if (first) one.stands = { at: [...body.at], till: now + AlikeFor };
+  const { stands: s } = one;
+  if (!s) return;
+  if (voyage?.on || now > s.till || Math.hypot(body.at[0] - s.at[0], body.at[2] - s.at[2]) > 0.3) return void (one.stands = null);
+  const at = whereOf(key, null), there = one.members.filter((m) => m.at === at && m.spot), meets = (x, z, all = there) => all.some(({ spot }) => Math.hypot(spot[0] - x, spot[2] - z) < Apart), [x, y, z] = body.at;
+  if (!meets(x, z, first ? there : there.filter((m) => String(m.peer) < one.me))) return;
+  for (const [dx, dz] of Rings) {
+    const fy = body.floor(x + dx, z + dz, y + 0.6);
+    if (meets(x + dx, z + dz) || Math.abs(fy - y) > 0.4 || fy < body.water + 0.1 || body.held(x + dx, fy, z + dz).deep > 0.01) continue;
+    body.set(x + dx, fy, z + dz);
+    state.high = body.at[1];
+    s.at = [...body.at];
+    return;
+  }
+}
+
 async function asksCommon() {
   const found = await worlds.asks(base, { common: true, not: outOf()[0] ?? '' });
   one.common = found?.common ?? null;
@@ -317,6 +337,7 @@ async function goes() {
     else if (now?.spot && now.at !== 'beach') beside(now.spot);
     else if (saved) await carriesOn(saved);
     else if (one.short) await shortens(now?.spot);
+    else if (!aim.way) standsApart(true);
     one.keeps?.begins(one.world);
     enters();
   } catch (e) {
@@ -505,7 +526,7 @@ function warnsOfRaft() {
 }
 
 function says() {
-  if (one.inside) peopled();
+  if (one.inside) peopled(), standsApart();
   looksDown();
   warnsOfRaft();
   if (!one.inside || !window.walk.state.walking || (performance.now() - one.saidAt < 1500 && one.saidOf === whereOf(window.walk.key, window.walk.voyage?.on))) return;
@@ -925,12 +946,20 @@ function doesOf(w) {
   return does;
 }
 
+const goesOnIn = (last) => one.keepsWorlds && !!last && !last.common && !last.gone;
+
+function withCommon(all) {
+  const { common } = one;
+  return !common || one.code || one.fresh || all.some((w) => common.codes.includes(w.code)) ? all : [...all, { code: common.code, common: true }];
+}
+
 function picks() {
   const all = worlds.listed(), own = one.code && all.find((w) => w.code === one.code);
-  one.lands = !!one.common && !one.code && !one.fresh && !!root.dataset.room;
+  one.lands = !!one.common && !one.code && !one.fresh && !!root.dataset.room && !goesOnIn(all[0]);
   if (one.lands) return { all: all.filter((w) => !w.common), picked: all.find((w) => w.code === one.common.code) ?? null };
   if (!root.dataset.room || one.fresh || !one.keepsWorlds || (one.code && !own)) return { all, picked: null };
-  return { all, picked: own || all.find((w) => w.code === one.picked?.code) || all.find((w) => !w.gone) || all[0] || null };
+  const last = goesOnIn(all[0]) && !one.code ? all[0] : null;
+  return { all: last ? withCommon(all) : all, picked: own || last || all.find((w) => w.code === one.picked?.code) || all.find((w) => !w.gone) || all[0] || null };
 }
 
 function drawsWorlds() {
@@ -965,9 +994,9 @@ function moreThanCommon(rest, moved) {
 
 function drawsRest(rest) {
   $('worlds').replaceChildren(...rest.map((w) => {
-    const li = document.createElement('li'), opens = Object.assign(document.createElement('button'), { type: 'button', className: 'opens', disabled: !!w.gone, onclick: () => (Object.assign(one, { picked: w, lands: false }), goes()) });
+    const li = document.createElement('li'), opens = Object.assign(document.createElement('button'), { type: 'button', className: 'opens', disabled: !!w.gone, onclick: () => (Object.assign(one, { picked: w, lands: !!w.common && !worlds.isKept(w.code) }), goes()) });
     opens.append(signed(w), toldOf(w), ...(w.gone ? [] : [Object.assign(document.createElement('em'), { textContent: Says.goOn })]));
-    li.append(opens, moreOf(w), ...(one.open === w.code ? [doesOf(w)] : []));
+    li.append(opens, ...(w.common && !worlds.isKept(w.code) ? [] : [moreOf(w)]), ...(one.open === w.code ? [doesOf(w)] : []));
     return li;
   }));
 }

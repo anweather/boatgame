@@ -34,7 +34,7 @@ How it goes here
 
 Your answer
 - "deed" and "with": exactly one pair from the list "You can now".
-- "say": the line; empty only while nobody has said anything to them.
+- "say": the line; empty only while nobody has come up to them or said anything.
 - "offers": three short things the player could say or do next, in the player's own voice, at most 6 words each. If the list "They can now" is empty, give none. One is a deed from that list (its "do" and "with" as written there, "say" empty: the game has its own words for it), one is a thing to say ("do": "say", "with": ""), which fits what just happened, names nothing the player has not seen or been told in this talk, and is no question to a servant, and the last is the way out ("do": "leave", "with": ""), a plain friendly word, never sulky, and one that fits the hour: no good night by day.`;
 
 export function placesOf(world) {

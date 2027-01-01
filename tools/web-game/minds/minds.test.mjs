@@ -66,8 +66,9 @@ test('what was not dealt is refused, and so is a line nobody here says', () => {
   assert.match(no({ deed: 'say', say: 'Look at https://example.org' }), /nobody here says/);
   assert.equal(passes(null, m, world).why, 'no answer');
   assert.equal(passes({ deed: 'haul', with: 'mast', say: 'Move over.', offers: 'x' }, m, world).deed, 'haul');
-  assert.equal(passes({ deed: 'haul', with: '', say: '', offers: [] }, m, world).with, 'mast');
-  assert.equal(passes({ deed: 'say', with: '', say: '', offers: [] }, m, world).deed, 'nothing');
+  const beside = sound(told({ why: 'idle' }), world, Now);
+  assert.equal(passes({ deed: 'haul', with: '', say: '', offers: [] }, beside, world).with, 'mast');
+  assert.equal(passes({ deed: 'say', with: '', say: '', offers: [] }, beside, world).deed, 'nothing');
 });
 
 test('three things by the thumb: a deed, the way out, and nothing the player cannot do', () => {
@@ -417,11 +418,12 @@ test('of what is said beside a question the question is answered', () => {
   assert.ok(jokes.includes(says('Tell me a joke. haha')));
 });
 
-test('a mind that says nothing, or the same once more, to what was said to it is refused; to who only stands there it is not', () => {
+test('a mind that says nothing, or the same once more, to what was said to it is refused; to who only stands beside them it is not', () => {
   const mute = { deed: 'nothing', with: '', say: '', offers: [] }, line = 'It is nearly good.';
   assert.equal(passes(mute, at({ why: 'words', words: 'hello' }), world).why, 'silent');
   assert.equal(passes(mute, at({ why: 'said', chose: { with: '', say: 'Quiet here.' } }), world).why, 'silent');
-  assert.equal(passes(mute, at({}), world).deed, 'nothing');
+  assert.equal(passes(mute, at({}), world).why, 'silent', 'a greeting is a line');
+  assert.equal(passes(mute, at({ why: 'idle' }), world).deed, 'nothing');
   assert.equal(passes({ ...mute, deed: 'say', say: line }, at({ why: 'words', words: 'and?', talk: [[1, line]] }), world).why, 'said before');
   assert.equal(tierOf({ base: 'simple', spoken: true, typed: true }), 'crew');
   assert.equal(tierOf({ base: 'main', spoken: true, typed: true }), 'main');

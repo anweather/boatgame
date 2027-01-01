@@ -1050,9 +1050,9 @@ async function mind() {
     await p.keyboard.press('Enter');
     return Date.now();
   }, spoken = (say, ms = 7000) => until(p, (say) => window.walk.voyage.minds.log.at(-1)?.[2] === 'words' && (!say || window.walk.voyage.minds.log.at(-1)[6] === say), say, ms), none = { deed: 'nothing', with: '', say: '', offers: [] }, thinks = () => p.evaluate(() => [document.getElementById('thinks').classList.contains('on'), window.walk.voyage.minds.hand.friend.figure.folk.acts[window.walk.voyage.minds.hand.friend.figure.over]?.name ?? '']);
-  let from = await types('Tell me a joke');
+  let from = await types('Tell me a story');
   const heard = await answered(null), its = [...seen].at(-1);
-  holds('what was typed stands apart', /<said>Tell me a joke<\/said>$/.test(heard?.now ?? ''));
+  holds('what was typed stands apart', /<said>Tell me a story<\/said>$/.test(heard?.now ?? ''));
   await wait(450);
   const at = await thinks();
   holds('half a second after it he shows that he thinks: three dots, a hand to the chin', at[0] && /^chin in hand/.test(at[1]), at.join(', '));
@@ -1079,9 +1079,9 @@ async function mind() {
   await until(p, () => window.walk.voyage.minds.markFor, null, 5000);
   await tap();
   await answered(null);
-  await p.evaluate(() => window.walk.voyage.minds.typed('Tell me a joke'));
+  await p.evaluate(() => window.walk.voyage.minds.typed('Tell me a story'));
   const over = await answered({ ...none, deed: 'look', with: 'you', say: 'My raft leaks. I call it a well.' });
-  holds('typed while he still thinks about being walked up to: that is broken off, and this is answered', /<said>Tell me a joke/.test(over?.now ?? '') && await spoken('My raft leaks. I call it a well.'));
+  holds('typed while he still thinks about being walked up to: that is broken off, and this is answered', /<said>Tell me a story/.test(over?.now ?? '') && await spoken('My raft leaks. I call it a well.'));
   const { typed, 'walked up': up } = purse.says();
   holds('the owner\'s numbers say so, and no word of it', typed.asked === 5 && !typed['thrown away, too long'] && typed.answered === 3 && typed['by the rules, silent'] === 1 && typed['by the rules, late'] === 1 && up['by the rules, broken off'] === 1 && !/joke/.test(JSON.stringify(purse.counts)), JSON.stringify({ typed, up }));
 }
@@ -1119,7 +1119,7 @@ async function jokes() {
     return { a, at, late };
   };
   for (let i = 1; i <= 10 && told.length < 10; i++) {
-    const { a, late } = await plays('in the village', i, i % 2 ? 'tell me a joke' : 'another one, about a fish');
+    const { a, late } = await plays('in the village', i, i % 2 ? 'tell me a story' : 'tell me a story about a fish');
     if (i === 1) holds('a friend near by hears it whole, and Rar is still there', await until(q, (t) => window.walk.voyage.minds.lines[0]?.text.endsWith(t) && window.walk.voyage.minds.hand.heard, a[6], 4000), await line(q));
     if (i === 7) {
       await wait(Math.max(0, late * 1000 - 1500));
@@ -1146,7 +1146,7 @@ async function jokes() {
   });
   await until(p, () => window.walk.voyage.minds.beside.offers, null, 6000);
   told.length = 6;
-  const sea = await plays('at sea', 7, 'tell me a joke');
+  const sea = await plays('at sea', 7, 'tell me a story');
   await wait(Math.max(0, sea.late * 1000 - 1500));
   await step('1-at-sea', p);
   holds('and it stands there as long as it takes to read', (await laidOut(p))?.text === sea.a[6], `${sea.late.toFixed(0)} s`);

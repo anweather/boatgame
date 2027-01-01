@@ -2,7 +2,7 @@
 import { linked, program, told, within } from './gl.js';
 import * as shaders from './shaders.js';
 
-const Square = 16, Hard = /^(GiantCap|Puffball|ShelfStump|WhaleRibs|Backbone|JawGate|Seat|Hearth|WindWall|Cairn|CinderStones|SulphurVent|BankLedge|DeadThorn|BrushTree|StormLeft|WarmPools|Driftwood|Palm|Oak|Birch|RedPine|GreyStones|Sarsen|FallenPalm|RottenPalm|Forest|HillTree|Candlenut|Bamboo|Ironwood|ButtressTree|Pandanus|TreeFern|TreeHeliotrope|TropicalAlmond|BeachMahogany|Breadfruit|TallTree|MossLog|Worn|Peg|Pole)/, Lies = /^(Driftwood|StormLeft|FallenPalm|RottenPalm)/, Alike = /^(BoneCrust|Fireweed|CinderStones|BrushTree|DeadThorn|StepLog|Cairn|Bracken|GlowMoss|BankMoss|BankLedge|WetStreak|LaidBranch|ShelfStump|Marram|SeaKale|AirKelp|KelpHeap|Backbone|WoodFern|HillTree|Candlenut|Bamboo|ButtressTree|Taro|Ironwood|SwordGrass|Naupaka|TreeFern|Pandanus|Ginger|Palm|SpiderLily|RowWater|HillBush|Orchid|Husks|TreeHeliotrope|TropicalAlmond|BeachMahogany|MossLog|Croton|FallenFruit) /, Round = 24;
+const Square = 16, Beside = 10, Apart = 5.2, Hard = /^(GiantCap|Puffball|ShelfStump|WhaleRibs|Backbone|JawGate|Seat|Hearth|WindWall|Cairn|CinderStones|SulphurVent|BankLedge|DeadThorn|BrushTree|StormLeft|WarmPools|Driftwood|Palm|Oak|Birch|RedPine|GreyStones|Sarsen|FallenPalm|RottenPalm|Forest|HillTree|Candlenut|Bamboo|Ironwood|ButtressTree|Pandanus|TreeFern|TreeHeliotrope|TropicalAlmond|BeachMahogany|Breadfruit|TallTree|MossLog|Worn|Peg|Pole)/, Lies = /^(Driftwood|StormLeft|FallenPalm|RottenPalm)/, Alike = /^(BoneCrust|Fireweed|CinderStones|BrushTree|DeadThorn|StepLog|Cairn|Bracken|GlowMoss|BankMoss|BankLedge|WetStreak|LaidBranch|ShelfStump|Marram|SeaKale|AirKelp|KelpHeap|Backbone|WoodFern|HillTree|Candlenut|Bamboo|ButtressTree|Taro|Ironwood|SwordGrass|Naupaka|TreeFern|Pandanus|Ginger|Palm|SpiderLily|RowWater|HillBush|Orchid|Husks|TreeHeliotrope|TropicalAlmond|BeachMahogany|MossLog|Croton|FallenFruit) /, Round = 24;
 const hashed = (n) => ((Math.imul(n ^ (n >>> 13), 0x5bd1e995) >>> 8) & 0xffff) / 65536;
 
 function fewer(all, most) {
@@ -111,26 +111,27 @@ export class Plants {
     return at;
   }
 
-  picked(eye, seen, can, share = 1, only = null) {
+  picked(eye, seen, can, share = 1, only = null, { off = 0, plainer = 1 } = {}) {
     let triangles = 0, many = 0;
     const by = new Map();
     for (const k of this.kinds) {
       if (only && !only(k)) continue;
-      const tall = k.reach * k.most, sparse = tall < 1.6, reaches = k.levels.map((l, i) => l.to * can.flora * share * (i === k.levels.length - 1 && sparse ? 1 : 1)), last = Math.min(reaches.at(-1), can.floraTo * (tall > 3 ? 4 : 1)), own = can.floraFew ? k.as : k, lists = by.get(own) ?? k.levels.map(() => []);
+      const tall = k.reach * k.most, sparse = tall < 1.6, reaches = k.levels.map((l, i) => l.to * can.flora * share * (i === k.levels.length - 1 && sparse ? 1 : 1)), last = Math.max(Math.min(reaches.at(-1), can.floraTo * (tall > 3 ? 4 : 1)), Math.min(Beside, k.levels.at(-1).to * can.flora)), thins = Math.max(Beside, can.floraAll * share), own = can.floraFew ? k.as : k, lists = by.get(own) ?? k.levels.map(() => []);
       by.set(own, lists);
+      if (plainer !== 1) reaches.forEach((r, i) => (reaches[i] = r * plainer));
       if (tall > 2.5 && reaches.length > 2) reaches[1] = Math.max(reaches[1], 26);
       for (const c of k.cells) {
         const far = Math.hypot(...[0, 1, 2].map((a) => Math.max(c.lo[a] - eye[a], 0, eye[a] - c.hi[a])));
-        if (far > last || (seen && !within(seen, c.lo, c.hi))) continue;
+        if (far + off > last || (seen && !within(seen, c.lo, c.hi))) continue;
         for (const i of c.own) {
           const o = i * 9, d = Math.hypot(this.places[o] - eye[0], this.places[o + 1] - eye[1], this.places[o + 2] - eye[2]);
-          if (d > last) continue;
+          if (d + off > last) continue;
           let l = 0;
           while (l < reaches.length - 1 && d > reaches[l]) l++;
           let grows = 1;
-          if (sparse && d > can.floraAll * share) {
-            const kept = Math.max(0.05, (can.floraAll * share / d) ** 1.5);
-            if (hashed(i) > kept) continue;
+          if (sparse && d + off > thins) {
+            if (hashed(i) > Math.max(0.05, (thins / (d + off)) ** 1.5)) continue;
+            const kept = Math.max(0.05, Math.min(1, thins / d) ** 1.5);
             grows = Math.min(2.4, 1 / Math.sqrt(kept));
           }
           lists[l].push(i, grows);
@@ -196,7 +197,10 @@ export class Flora {
     if (w && Math.hypot(eye[0] - w.eye[0], eye[1] - w.eye[1], eye[2] - w.eye[2]) < 0.8 && turned > 0.996 && w.wider === wider.key) return;
     this.was = { eye: [...eye], f: [...cam.f], wider: wider.key };
     let picked;
-    for (let share = 1; share > 0.12; share *= 0.88) if ((picked = this.plants.picked(eye, wider.seen, this.can, share)).triangles < this.can.floraMost) break;
+    for (let share = 1; share > 0.12; share *= 0.88) {
+      this.share = share;
+      if ((picked = this.plants.picked(eye, wider.seen, this.can, share)).triangles < this.can.floraMost) break;
+    }
     this.put('seen', picked);
   }
 
@@ -241,9 +245,9 @@ export class Flora {
   }
 
   casts(which, seen, middle, half) {
-    const { drawn } = this.sets[which], near = which === 'near', can = { floraFew: true, flora: near ? 0.6 : 0, floraTo: near ? half * 1.6 : 1e4, floraAll: 1e9 }, counted = { triangles: 0, draws: 0 };
+    const { drawn } = this.sets[which], near = which === 'near', can = near ? { ...this.can, floraFew: true, floraDraws: undefined, floraTo: Math.min(this.can.floraTo, half * 1.6) } : { floraFew: true, flora: 1, floraTo: 1e4, floraAll: 1e9 }, counted = { triangles: 0, draws: 0 };
     drawn.length = 0;
-    const picked = this.plants.picked(middle, seen, near ? can : { ...can, flora: 1 }, 1, (k) => k.shadow && (near || k.reach * k.most > 2.5));
+    const picked = this.plants.picked(middle, seen, can, near ? (this.share ?? 1) : 1, (k) => k.shadow && (near || k.reach * k.most > 2.5), near ? { off: Apart, plainer: Math.min(1, 0.6 / this.can.flora) } : {});
     if (!near) for (const o of picked.out) o.level = o.k.levels.at(-1);
     this.put(which, picked);
     this.call(this.shade, which, { seen, clock: 0 }, counted);

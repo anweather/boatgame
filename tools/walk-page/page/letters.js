@@ -177,9 +177,9 @@ export class Lettering {
       this.facesNow = this.faces(l.v, view, eye);
       if (hold) for (const p of plates) others.push(Object.assign(faceIn(view, l.v.figure), { x: (p.left + p.width / 2 - innerWidth / 2) / innerHeight, y: (innerHeight / 2 - p.top - p.height / 2) / innerHeight, w: p.width / 2 / innerHeight, h: p.height / 2 / innerHeight, much: 3 }));
       hold = false;
-      const at = placed(l, { view, figure: l.v.figure, faces: this.facesNow, others, high: this.face.high / (l.isLong && view.aspect < 1 ? LongSize : 1), step: this.size, busy: (b) => this.busy(b, view, eye) }, dt);
+      const at = placed(l, { view, figure: l.v.figure, faces: this.facesNow, others: others.filter((o) => o.v !== l.v), high: this.face.high / (l.isLong && view.aspect < 1 ? LongSize : 1), step: this.size, busy: (b) => this.busy(b, view, eye), above: !!window.walk.voyage?.minds }, dt);
       if (!at) continue;
-      others.push(at);
+      others.push(Object.assign(at, { v: l.v }));
       this.boxes.push({ ...at, l });
       const shows = l.shows * (l.over === null ? 1 : 1 - soft((l.t - l.over) / Fades));
       if (shows > 0.003) this.laid(l, at, shows, aspect, width, height);

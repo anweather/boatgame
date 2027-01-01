@@ -45,6 +45,7 @@ export class Scripted {
     };
     const answer = this.answers({ m, p, l: p.lines, n, facts, can, does, says, pick, lately, want: m.want && this.world.wantOf(p.id, m.want.id) });
     if (['words', 'said'].includes(m.why) && !answer.say) Object.assign(answer, { say: pick(Asks.test(m.words ?? m.chose?.say ?? '') ? p.lines.shrug : p.lines.heard).say });
+    if (m.why === 'spoken' && !answer.say) Object.assign(answer, { say: pick([...p.lines.again, ...p.lines.hello]).say });
     return { ...answer, by: 'rules', offers: m.spoken ? this.offers(after(m, answer), p) : [] };
   }
 

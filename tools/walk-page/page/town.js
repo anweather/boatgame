@@ -237,10 +237,18 @@ export class Town {
     return atOnce(this.laying(...asked));
   }
 
-  *laying(cell, level, within = false, rounds = false) {
+  triangles(i, level = 0) {
+    return this.shapes[this.facts.parts[i][0]].levels[level]?.reduce((n, g) => n + g.tri.length / 3, 0) ?? 0;
+  }
+
+  slightOf(cell) {
+    return (cell.parts ?? []).filter((i) => !this.stirs.has(i) && this.triangles(i) && !this.triangles(i, 1));
+  }
+
+  *laying(cell, level, within = false, rounds = false, parts = cell.parts) {
     if (cell.flora || cell.rock) return null;
     const out = new Laid(cell.from);
-    for (const i of cell.parts) {
+    for (const i of parts) {
       const roomed = i < this.facts.names.length, p = this.facts.parts[i];
       if ((within && !roomed) || this.stirs.has(i)) continue;
       const shape = this.shapes[p[0]], cut = yield* this.cutting(shape, level), round = rounds && !roomed ? this.rounded(shape, cut) : cut;

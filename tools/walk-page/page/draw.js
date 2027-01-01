@@ -27,7 +27,7 @@ const PhoneMost = [245e3, 92], PaintsIn = 0.7;
 const Lighter = { allMost: 1, nearMost: 1, plainMost: 1, folkMost: 1, folkTo: 1, grass: 1 };
 const Eased = { allMost: [70e3, 130e3], nearMost: [30e3, 56e3], plainMost: [26e3, 40e3], folkMost: [3, 5], folkTo: [50, 80], grass: [0.2, 0.45], floraMost: [6e4, 112e3], sea: [0, 1], near: [512, 1024] };
 const Comes = 0.05, Treads = 9;
-const NearHalf = 34, FolkHalf = 20;
+const NearHalf = 34, FolkHalf = 20, Slight = 3, Shades = 60;
 const away = (cell, eye) => (cell.moves ? 0 : 1) * Math.hypot(...[0, 1, 2].map((c) => Math.max(cell.lo[c] - eye[c], 0, eye[c] - cell.hi[c])));
 
 function dimmed(h, by) {
@@ -501,9 +501,9 @@ export class Drawn {
   *lays(cell, level) {
     cell.made ??= [];
     if (cell.made[level]) return;
-    const laid = yield* this.town.laying(cell, level, false, !level && !this.small);
+    const few = level === Slight, laid = yield* this.town.laying(cell, few ? 0 : level, false, (few || !level) && !this.small, few ? this.slightOf(cell) : cell.parts);
     cell.made[level] = this.mesh(laid);
-    if (!level) this.nearWas = null;
+    if (few || !level) this.nearWas = null;
   }
 
   fill(eye, ms, solid) {
@@ -520,9 +520,14 @@ export class Drawn {
         this.sunWas = null;
       }
       if (c.near && !c.made?.[0]) waits.push([c.hour ? far + 8 : far, c, 0]);
-      else if (!c.near && c.made?.[0] && far > (this.small ? 8 : this.can.nearTo + 30)) {
+      else if (!c.near && c.made?.[0] && !this.waitsFor(c) && far > (this.small ? 8 : this.can.nearTo + 30)) {
         this.drop(c.made[0]);
         c.made[0] = undefined;
+      }
+      if (this.waitsFor(c)) waits.push([c.near ? far + 40 : far, c, Slight]);
+      else if (!c.close && c.made?.[Slight]) {
+        this.drop(c.made[Slight]);
+        c.made[Slight] = undefined;
       }
       if (c.solid && far > this.can.nearTo + 30) c.solid = undefined;
     }
@@ -538,6 +543,34 @@ export class Drawn {
       this.half = null;
     }
     return 0;
+  }
+
+  slightOf(c) {
+    return (c.slight ??= this.town.slightOf(c));
+  }
+
+  waitsFor(c) {
+    return !!c.close && !c.made?.[Slight];
+  }
+
+  shownOf(c) {
+    const { made } = c, fine = made?.[0];
+    if (fine && (c.near || this.waitsFor(c))) return [fine];
+    return [made?.[1] ?? fine, c.close && (made?.[1] || !fine) ? made?.[Slight] : null].filter(Boolean);
+  }
+
+  isFar(w) {
+    return !!w.made?.[2] && (!!w.off || !w.cells.every((c) => c.made?.[1] || c.made?.[0]));
+  }
+
+  shownIn(c) {
+    return c.hour || c.moves || !c.wide || !this.isFar(c.wide) ? this.shownOf(c) : this.shownOf(c).filter((m) => m === c.made[Slight]);
+  }
+
+  looksNear(eye) {
+    let sum = 0;
+    for (const c of this.town.cells) if (away(c, eye) < Shades) sum = (Math.imul(sum, 31) + this.shownIn(c).reduce((n, m) => n * 8 + 1 + c.made.indexOf(m), 0)) | 0;
+    return sum;
   }
 
   weigh(c, level) {
@@ -561,7 +594,8 @@ export class Drawn {
         c.made[1] = undefined;
         this.sunWas = null;
       }
-      Object.assign(c, { solid: undefined, weight: undefined });
+      if (c.made?.[Slight]) this.drop(c.made[Slight]), (c.made[Slight] = undefined);
+      Object.assign(c, { solid: undefined, weight: undefined, slight: undefined, close: false });
     }
     this.rooms.forEach((r, i) => {
       if (parts.has(i)) r.steps = null;
@@ -598,8 +632,10 @@ export class Drawn {
     for (const [far, c] of all) {
       const fine = this.weigh(c, 0);
       c.near = far < this.can.nearTo * (c.wood ? 0.4 : 1) * (c.near ? 1.08 : 1) && (near >= fine || (far < 1 && fine < this.can.nearMost * 1.2));
+      c.close = far < this.nearOf(c) * (c.close ? 1.08 : 1) && this.slightOf(c).length > 0;
       if (c.near) near -= fine;
       if (c.near) sum += fine;
+      else if (c.close) sum += c.slight.reduce((n, i) => n + this.town.triangles(i), 0);
       if (c.hour) c.plain = true;
     }
     for (const w of [...this.town.wide].sort((a, b) => away(a, eye) - away(b, eye))) {
@@ -651,13 +687,15 @@ export class Drawn {
       for (const c of this.town.cells) {
         if (c.hour && !this.stands(c)) continue;
         if (!within(map.seen, c.lo, c.hi)) continue;
-        const m = c.made?.[level] ?? c.made?.[1];
-        if (!m || (c.moves && this.peak.down > 0.01)) continue;
-        told(gl, s, { from: m.from });
-        this.call(m);
+        if (c.moves && this.peak.down > 0.01) continue;
+        for (const m of level ? [c.made?.[level]] : this.shownIn(c)) {
+          if (!m) continue;
+          told(gl, s, { from: m.from });
+          this.call(m);
+        }
       }
       for (const w of this.town.wide) {
-        if (!w.made?.[2] || w.cells.every((c) => c.made?.[1]) || !within(map.seen, w.lo, w.hi)) continue;
+        if (!w.made?.[2] || (level ? w.cells.every((c) => c.made?.[1]) : !this.isFar(w)) || !within(map.seen, w.lo, w.hi)) continue;
         told(gl, s, { from: w.made[2].from });
         this.call(w.made[2]);
       }
@@ -689,7 +727,7 @@ export class Drawn {
       this.sunWas = key;
       this.nearWas = null;
     }
-    const middle = [Math.round(eye[0] / 6) * 6, Math.round(eye[1] / 6) * 6, Math.round(eye[2] / 6) * 6], place = `${middle}${key}`;
+    const middle = [Math.round(eye[0] / 6) * 6, Math.round(eye[1] / 6) * 6, Math.round(eye[2] / 6) * 6], place = `${middle}${key}${this.looksNear(eye)}${this.flora?.share ?? ''}`;
     if (this.nearWas !== place) {
       cast(this.sharpened('near'), NearHalf, middle, 260, 0);
       this.nearWas = place;
@@ -912,7 +950,7 @@ export class Drawn {
     const gl = this.gl, s = this.crown?.programs.stone ?? this.programs.town, list = [], rough = least > 0 && this.small;
     for (const w of this.town.wide) {
       const far = away(w, eye);
-      w.far = w.made?.[2] && (rough || w.off || !w.cells.every((c) => c.made?.[1] || c.made?.[0]));
+      w.far = w.made?.[2] && (rough || this.isFar(w));
       if (w.far && far < (rough ? 170 : 1e9) && within(seen, w.lo, w.hi)) list.push([far, w.made[2]]);
     }
     if (rough) {
@@ -928,10 +966,11 @@ export class Drawn {
       }
       if (!within(seen, c.lo, c.hi)) continue;
       const far = away(c, eye);
-      if (c.hour || c.moves ? false : c.wide.far) continue;
-      const m = c.made?.[Math.max(least, c.near ? 0 : 1)] ?? c.made?.[1] ?? c.made?.[0];
-      if (m && c.hour === 'open') m.wakes = true;
-      if (m) list.push([far, m]);
+      if (least && !c.hour && !c.moves && c.wide.far) continue;
+      for (const m of least ? [c.made?.[least] ?? c.made?.[1] ?? c.made?.[0]] : this.shownIn(c)) {
+        if (m && c.hour === 'open') m.wakes = true;
+        if (m) list.push([far, m]);
+      }
     }
     if (!rough) for (const b of this.birds) {
       const since = b.found ? all.clock - b.found : 0, far = Math.hypot(b.at[0] - eye[0], b.at[2] - eye[2]);

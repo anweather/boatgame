@@ -147,7 +147,7 @@ export function passes(answer, m, world) {
     return passes({ ...answer, with: alike[0].with }, m, world);
   }
   const whole = cleaned(answer.say, 400), say = cutTo(whole, roomOf(m)), asked = isAsked(m);
-  if (asked && !whole) return { why: 'silent' };
+  if ((asked || (m.why === 'spoken' && answer.by !== 'rules')) && !whole) return { why: 'silent' };
   if (whole && !say) return { why: 'too long' };
   if (answer.by !== 'rules' && m.spoken && m.why !== 'spoken' && say && (m.talk ?? []).some(([who, text]) => who && text === say)) return asked ? { why: 'said before' } : passes({ ...answer, say: '' }, m, world);
   if (say && !fits(say, Long.letters, Long.words)) return { why: 'a word nobody here says' };

@@ -103,7 +103,7 @@ test('the API is asked by its own package: the unchanging first and kept, no thi
   assert.equal(path, '/v1/messages');
   assert.deepEqual([body.model, body.thinking, body.output_config.effort, body.output_config.format.type, body.system.length, body.system[0].cache_control.type, body.messages.length], ['claude-haiku-5-5', { type: 'disabled' }, 'low', 'json_schema', 2, 'ephemeral', 1]);
   assert.ok(!JSON.stringify(body).includes('K7QM4X') && !JSON.stringify(body).includes('1.2.3.4'));
-  assert.equal((await m.thinks(told(), who)).deed, 'nothing');
+  assert.equal(await m.thinks(told(), who), null);
   assert.equal(await m.thinks(told(), who), null);
   api.closeAllConnections();
   api.close();
@@ -174,7 +174,7 @@ test('silence is no answer to what was typed: it is asked once more, told why, a
   const mute = minds(slowly(Nothing));
   assert.equal(await mute.thinks(typed('Tell me a story'), who), null);
   assert.deepEqual([mute.purse.says().calls, mute.purse.says().typed], [2, { asked: 1, 'by the rules, silent': 1 }]);
-  assert.equal((await minds(slowly(Nothing)).thinks(told(), who)).deed, 'nothing', 'who only walks up may be left in silence');
+  assert.equal(await minds(slowly(Nothing)).thinks(told(), who), null, 'and who walks up is not left in silence either');
   const late = minds(slowly(Nothing, 60), { heard: 100, patience: 80 });
   await late.thinks(typed('Tell me a story'), who);
   assert.equal(late.purse.says().calls, 1, 'no second try when no time is left for it');
