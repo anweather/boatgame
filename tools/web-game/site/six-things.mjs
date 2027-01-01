@@ -1,4 +1,4 @@
-// Six on one raft, each on an upright phone of their own: one has the oar, one the rope, and the other four are where the page itself set them. Each must have a place no other stands in and a thing to do on the screen, and no button may lie over a face or over another button: it is measured on all six screens and there is a picture of each; once under sail and once with the mast gone, when two row. Usage: node tools/web-game/site/six-things.mjs <folder for pictures>
+// Six on one raft, each on an upright phone of their own: one has the oar, one the rope, and the other four are where the page itself set them. Each must have a place no other stands in and a thing to do on the screen, and no button may lie over a face or over another button: it is measured on all six screens and there is a picture of each (they come in on a small screen, which grows when all are aboard, so that six pages that load do not hold one another up); once under sail and once with the mast gone, when two row. Usage: node tools/web-game/site/six-things.mjs <folder for pictures>
 import { mkdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -11,17 +11,18 @@ const began = Date.now(), folder = process.argv[2], Names = ['Mia', 'Joe', 'Ann'
 };
 mkdirSync(folder, { recursive: true });
 const b = await browsed({ server: { late: 40, more: 15, worlds: mkdtempSync(join(tmpdir(), 'six-things-')), common: 16, limits: { fromOne: 16 } } }), pages = [];
-for (const two of [Names.slice(0, 2), Names.slice(2, 4), Names.slice(4)]) pages.push(...await Promise.all(two.map(async (name) => {
-  const p = await b.opens('', { name, phone: true, scale: 2 });
+for (const name of Names) {
+  const p = await b.opens('', { name, phone: true, scale: 2, size: [195, 422], share: 0.3 });
   await goes(p, name);
   await until(p, () => window.walk.voyage?.pose);
   await quiet(p);
-  return p;
-})));
+  pages.push(p);
+}
 for (const [i, p] of pages.entries()) {
   await aboard(p, i % 2 ? 0.5 : -0.5);
   await until(p, (n) => window.walk.voyage.mates().length === n, i);
 }
+for (const p of pages) await p.setViewportSize({ width: 390, height: 844 });
 const [mia, joe] = pages, all = (finds) => Promise.all(pages.map((p) => p.evaluate(finds)));
 await mia.evaluate(() => {
   const { voyage: v } = window.walk;
@@ -61,7 +62,7 @@ async function looks(name, sits) {
   for (const [i, p] of pages.entries()) {
     await p.evaluate(() => (window.share_ = 1));
     await shot(p, join(folder, `${name}-${i + 1}-${Names[i]}.png`));
-    await p.evaluate(() => (window.share_ = 0.4));
+    await p.evaluate(() => (window.share_ = 0.3));
   }
 }
 
