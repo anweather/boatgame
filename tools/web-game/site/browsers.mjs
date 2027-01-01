@@ -118,8 +118,8 @@ export const blind = (page, on = true) => page.evaluate((v) => void (window.blin
 export async function shot(page, file) {
   await blind(page, false);
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r)))));
-  await page.screenshot({ path: file, timeout: 30000 });
   await blind(page);
+  await page.screenshot({ path: file, timeout: 2 * Patience });
 }
 
 export const ready = (page) => until(page, () => !document.getElementById('go').hidden && !document.getElementById('go').disabled);

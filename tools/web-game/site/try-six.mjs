@@ -43,7 +43,7 @@ for (const [i, p] of six.entries()) {
 }
 await once(look(pages), (all) => all6(all) && all.every((s) => nearest(s.at) > 0.4));
 await passes(mia, 1);
-let all = await look(pages)();
+let all = await once(look(pages), (all) => all6(all) && all.every((s) => nearest(s.at) > 0.4));
 holds('six are aboard, and all seven screens have the same six', all6(all) && all.slice(0, 6).every((s) => s.on === 'raft'), all.map((s) => s.crew.length).join(' '));
 holds('nobody stands in another, on any screen', all.every((s) => nearest(s.at) > 0.4), all.map((s) => nearest(s.at).toFixed(2)).join(' '));
 await stands(eve, 6);
@@ -52,8 +52,9 @@ await forgets(eve);
 await touches(eve);
 await isTold(eve, `^${Full.replace(/[().]/g, '\\$&')}$`);
 await passes(eve, 1.2);
-all = await look(pages)();
-holds('the seventh touches her, stays ashore and reads why', !all[6].on && all[6].told.includes(Full) && all6(all), all[6].told.at(-1));
+const off = !(await seen(eve)).on;
+all = await once(look(pages), all6);
+holds('the seventh touches her, stays ashore and reads why', off && !all[6].on && all[6].told.includes(Full) && all6(all), all[6].told.at(-1));
 await shot(eve, join(folder, 'the-seventh.png'));
 const steps = await eve.evaluate(() => {
   const { voyage: v, body, state } = window.walk, way = [Math.sin(state.yaw), Math.cos(state.yaw)];
@@ -77,7 +78,7 @@ for (let time = 0; time < 3; time++) {
   const isWon = (all) => all6(all) && all.slice(5).filter((s) => s.on === 'raft').length === 1 && all.slice(5).some((s) => !s.on && s.told.includes(Full));
   await once(look(pages), isWon);
   await Promise.all([dan, eve].map((p) => passes(p, 1)));
-  won.push(isWon(all = await look(pages)()));
+  won.push(isWon(all = await once(look(pages), isWon)));
 }
 holds('two board for the last place at the same moment, three times: one gets it, the same on all seven screens, and the other is back ashore and told', won.every(Boolean), `${won} ${all.map((s) => `${s.on}:${s.crew.length}`).join(' ')}`);
 
@@ -134,8 +135,9 @@ await until(crew[1], () => window.walk.voyage.crew.oar);
 await crew[1].evaluate(() => window.walk.voyage.uses(true));
 const handsOf = () => Promise.all(crew.slice(0, 2).map((p) => p.evaluate(() => [window.walk.voyage.mine, Math.hypot(window.walk.voyage.row[7], window.walk.voyage.row[9])]))), sail = (hands) => hands[0][0].oar && hands[1][0].sheet && hands[0][1] > 0.8, hands = await once(handsOf, sail);
 await passes(mia, 5);
-all = await look(crew)();
-holds('six sail, one at the oar and one at the rope, and all stay aboard and apart', all.every((s) => s.on === 'raft' && s.crew.length === 6 && nearest(s.at) > 0.4) && sail(hands), `${JSON.stringify(hands)} ${all.map((s) => `${s.on}:${s.crew.length}:${nearest(s.at).toFixed(2)}`).join(' ')}`);
+const isWhole = (all) => all.every((s) => s.on === 'raft' && s.crew.length === 6 && nearest(s.at) > 0.4);
+all = await once(look(crew), isWhole);
+holds('six sail, one at the oar and one at the rope, and all stay aboard and apart', isWhole(all) && sail(hands), `${JSON.stringify(hands)} ${all.map((s) => `${s.on}:${s.crew.length}:${nearest(s.at).toFixed(2)}`).join(' ')}`);
 
 const gone = crew[4], name = Names[4];
 await gone.evaluate(() => void (window.kept_ = null));

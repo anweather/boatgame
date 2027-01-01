@@ -89,7 +89,7 @@ async function sails() {
 async function sawn(p, friend) {
   const from = Date.now();
   for (let i = 0; i < 60 && (await thing(p)).has !== 1 && (!friend || (await thing(friend)).has !== 1); i++) {
-    for (const q of friend ? [p, friend] : [p]) if ((await thing(q)).sign) await taps(q, 3000);
+    for (const q of friend ? [p, friend] : [p]) if (await q.evaluate(() => window.walk.voyage.thing.wants?.does === 'pullsIt' && !!window.walk.voyage.thing.signAt)) await taps(q, 3000);
     await passes(p, friend ? 0.9 : 2);
   }
   return { by: (await thing(p)).has === 1 ? p : friend && (await thing(friend)).has === 1 ? friend : null, long: seconds(from) };

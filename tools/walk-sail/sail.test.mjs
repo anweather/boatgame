@@ -137,6 +137,7 @@ test('whoever gets on has the turn after everybody\'s, also those not heard of j
   const of = (me, turn, raft = 1, on = 'raft') => ({ said: { me, turn, raft, on } });
   assert.equal(turnAfter([], 1), 1);
   assert.equal(turnAfter([of(9, 1), of(4, 2), of(5, 6), of(6, 8, 2), of(7, 9, 1, 'sea')], 1), 7);
+  assert.equal(turnAfter([of(9, undefined), of(4, 2)], 1), 3, 'one of the game\'s own people has none');
 });
 
 test('nothing that arrives is believed unless it is whole numbers in their bounds', { skip: unmade }, () => {

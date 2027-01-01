@@ -36,7 +36,7 @@ export function believedAtSea(p) {
   return out;
 }
 
-export const turnAfter = (others, raft) => 1 + Math.max(0, ...others.filter(({ said: s }) => s.on === 'raft' && s.raft === raft).map(({ said: s }) => s.turn));
+export const turnAfter = (others, raft) => 1 + Math.max(0, ...others.filter(({ said: s }) => s.on === 'raft' && s.raft === raft).map(({ said: s }) => s.turn ?? 0));
 
 export function steppedOn(others, place, told) {
   const aboard = others.filter(({ said: s }) => s.on === 'raft' && s.place === place && !told.has(s.raft)), rafts = aboard.map(({ said: s }) => s.raft);
