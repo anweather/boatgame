@@ -20,7 +20,11 @@ public sealed class JoinedRock : IBrokenRock, ILooksAgain, IGivesBack
 
     public RockChunks Chunks { get; }
 
-    public void LookAgain() => (cliffs as ILooksAgain)?.LookAgain();
+    public void LookAgain()
+    {
+        (cliffs as ILooksAgain)?.LookAgain();
+        for (int level = 0; level < CliffKey.Levels; level++) Chunks.Add(cliffs.Chunks.At(level));
+    }
 
     public LooseStones Stones => null;
 

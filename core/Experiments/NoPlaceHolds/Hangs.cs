@@ -17,6 +17,30 @@ public static class Hangs
         }
     }
 
+    public static void ByRivers(int world, int part, int parts, string[] only)
+    {
+        var all = IslandLayout.All(world, IslandWorld.Current.HandMade(world)).Select(p => p.key).OrderBy(k => k).ToList();
+        for (int k = part; k < all.Count; k += parts)
+        {
+            if (only.Length > 0 && !only.Contains(all[k].ToString())) continue;
+            var plan = HeldAsked.Plan(world, all[k].ToString());
+            if (RiverGround.In(plan.made) is not { } river) continue;
+            double began = Program.Spent();
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            var island = new RaisedIsland(plan, world);
+            RaisingStep.ByMake.First(s => s is GroundStep).Make(island);
+            var (took, spent) = (watch.Elapsed.TotalSeconds, Program.Spent() - began);
+            var sheets = new HangingBanks(island).sheets.Where(s => river.land.Reached(new Vector2(s.at.x, s.at.z))).ToList();
+            var dry = sheets.Where(s => !river.land.WaterNear(new Vector2(s.at.x, s.at.z), 0f, RiversKeep)).ToList();
+            ulong print = Print(Print(14695981039346656037UL, island.heights), island.fine == null ? new float[0] : island.fine.verts.SelectMany(v => new[] { v.x, v.y, v.z }));
+            Console.WriteLine($"{world}/{all[k]} rock {(island.Of<BrokenCliffsStep.Made>().rock == null ? 0 : 1)} sheets {sheets.Count} squares {sheets.Sum(s => s.squares)} most {sheets.Select(s => s.most).DefaultIfEmpty(0f).Max():0.0} off the water {dry.Count} most {dry.Select(s => s.most).DefaultIfEmpty(0f).Max():0.0} print {print:x16} took {took:0.00} spent {spent:0.0}");
+            foreach (var s in sheets.Take(4)) Console.WriteLine($"    sheet {s.squares} squares {s.most:0.0} m over at ({s.at.x:0.0}, {s.at.y:0.0}, {s.at.z:0.0}){(dry.Contains(s) ? "" : ", by the water")}{((river.before as IWorkedLand)?.StreetWithin(new Vector2(s.at.x, s.at.z), 5f) == true ? ", by a floor or a street" : "")}");
+            Console.Out.Flush();
+        }
+    }
+
+    const float RiversKeep = 3.5f;
+
     public static ulong Print(ulong so, IEnumerable<float> of)
     {
         foreach (float v in of) so = (so ^ (uint)BitConverter.SingleToInt32Bits(v)) * 1099511628211UL;

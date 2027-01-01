@@ -43,6 +43,7 @@ LandPlan/KnownTiles.cs is read by every worker at once through ConcurrentDiction
 LandPlan/NearSquares.cs hands each square's making to a worker and goes on, and a page has one thread
 LandPlan/PlantSquares.cs asks the island's planting, which reads the grown home's ground through Span<float>
 LandPlan/CraterWay.cs is asked by BrokenCliffsCrater.cs alone, which stays behind; not yet tried in a page
+LandPlan/LedgeWalk.cs is asked by BrokenCliffsCrater.cs alone, which stays behind; not yet tried in a page
 LandPlan/LeastFirst.cs is asked by CraterWay.cs and BrokenCliffsCrater.cs alone, which stay behind; not yet tried in a page
 LandPlan/BrokenCliffsCrater.cs is a part of BrokenCliffs.cs (not-yet.txt), laid with BrokenCliffsWedged.cs by the same workers (LowWork), and a page has one thread
 LandPlan/BrokenCliffsWedged.cs is the other half of BrokenCliffs.cs (not-yet.txt), and hands each look to a worker (LowWork), and a page has one thread
@@ -323,6 +324,7 @@ City/Scene/KitPacked.cs asks which skins are drawn as one (KitTogether.cs, not-y
 Frame/CoresLeft.cs says how many of the workers' threads may work (LowWork) by the machine's cores, and a page has one thread
 Play/MinutesTold.cs writes its line for the log by the machine's plain number writing (string.Format with a culture), which the turner does not know, and is told by Unity's own frames, which a page has not
 Land/Raising/BrooksOnTheRock.cs asks a raised island for its steps by their type (RaisedIsland.Of), which the turner does not take
+Land/Raising/RiversOffTheRock.cs asks a raised island for its steps by their type (RaisedIsland.Of), which the turner does not take
 LandPlan/BrokenCliffsGiven.cs is a part of BrokenCliffs, which has not crossed
 City/Look/HillTies.cs asks a city's kit what it is made of, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as VillageSeats)
 City/Look/HillYards.cs asks a city's kit what it is made of, and the kits' statics wait for each other (KitBuildings), on which the turner falls over (as VillageSeats)

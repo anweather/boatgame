@@ -315,6 +315,13 @@ public partial class WalkedColumns
         return h;
     }
 
+    public bool LeftNear(Vector3 p, float within)
+    {
+        foreach (int c in CellsRound(p, within))
+            for (int k = first[c]; k < first[c + 1]; k++) if (outOf[k] && fits[k] && Mathf.Abs(High(k) - p.y) < within) return true;
+        return false;
+    }
+
     public bool Left(Vector3 p, float by)
     {
         int c = CellAt(p.x, p.z);

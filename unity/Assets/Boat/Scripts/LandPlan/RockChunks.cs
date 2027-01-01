@@ -39,6 +39,19 @@ public abstract class RockChunks
             foreach (var (over, some) in under) finer[over] = some.ToArray();
     }
 
+    public void Add(IReadOnlyCollection<CliffKey> more)
+    {
+        for (int level = 0; level < CliffKey.Levels; level++)
+        {
+            var fresh = new List<CliffKey>();
+            foreach (var key in more)
+                if (key.level == level && !Listed(key)) fresh.Add(key);
+            if (fresh.Count == 0) continue;
+            fresh.AddRange(listed[level]);
+            List(level, fresh);
+        }
+    }
+
     public IReadOnlyList<CliffKey> At(int level) => listed[level];
 
     public bool Listed(CliffKey key) => known[key.level].Contains(key);

@@ -48,13 +48,6 @@ public sealed class HeldPlaces : WalkedColumns
         return false;
     }
 
-    public bool LeftNear(Vector3 p, float within)
-    {
-        foreach (int c in CellsRound(p, within))
-            for (int k = first[c]; k < first[c + 1]; k++) if (outOf[k] && fits[k] && Mathf.Abs(High(k) - p.y) < within) return true;
-        return false;
-    }
-
     const float SameSpot = 0.2f, SameHeight = 0.3f;
 
     public bool LetsOut(Held h) => h.cells.Exists(p =>

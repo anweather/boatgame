@@ -79,6 +79,59 @@ public class CraterWayTests
     }
 
     [Test]
+    public void EveryBlockStoneFellIntoIsListed()
+    {
+        var of = Volcano(0f);
+        var rock = new IslandCliffs(of, UnderTheSea(new CliffChunks(of)));
+        rock.LookAgain();
+        foreach (var p in of.WaysOut[0])
+            for (int level = CliffKey.Coarsest; level < CliffKey.Levels; level++)
+            {
+                float size = new CliffKey(level, 0, 0, 0).Size;
+                var key = new CliffKey(level, Mathf.FloorToInt(p.x / size), Mathf.FloorToInt((p.y - 0.3f) / size), Mathf.FloorToInt(p.z / size));
+                Assert.That(rock.Chunks.Listed(key), $"{key}, the ledge at {p}");
+            }
+    }
+
+    static int[] UnderTheSea(CliffChunks all)
+    {
+        var told = new List<int>();
+        for (int level = CliffKey.Coarsest; level < CliffKey.Levels; level++)
+        {
+            var low = all.At(level).Where(key => key.y < 0).ToList();
+            told.Add(low.Count);
+            told.AddRange(low.SelectMany(key => new[] { key.x, key.y, key.z }));
+        }
+        return told.ToArray();
+    }
+
+    [Test]
+    public void TheLedgeIsOneAndIsWalkedByItself()
+    {
+        var of = Volcano(0f);
+        of.LookAgain();
+        Assert.That(of.WaysOut.Count, Is.EqualTo(1));
+        Assert.That(LedgeWalk.Walked(Walked(of).asked, of.WaysOut[0]));
+    }
+
+    [Test]
+    public void AWayThatIsBrokenOffIsNotWalked()
+    {
+        var way = Enumerable.Range(0, 30).Select(k => new Vector3(0f, 0.5f * (29 - k), k)).ToList();
+        Assert.That(LedgeWalk.Walked(Stairs(way, _ => true), way));
+        Assert.That(LedgeWalk.Walked(Stairs(way, p => p.z < 12f || p.z > 16f), way), Is.False);
+    }
+
+    static WalkedColumns.Asked Stairs(List<Vector3> way, System.Func<Vector3, bool> there)
+    {
+        var steps = new WalkedColumns.Solid("rock");
+        foreach (var p in way.Where(there)) steps.Box(p - Vector3.up, new Vector3(3f, 2f, 1f), Quaternion.identity);
+        var a = new WalkedColumns.Asked();
+        a.solids.Add(steps);
+        return a;
+    }
+
+    [Test]
     public void KeptAndReadBackTheLedgeIsTheSame()
     {
         var of = Volcano(0f);

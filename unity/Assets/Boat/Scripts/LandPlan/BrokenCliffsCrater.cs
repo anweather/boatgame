@@ -1,4 +1,4 @@
-// The way out of a crater (brief 708): wherever an island's ground closes round a deep basin in broken rock, a volcano's crater most of all, and the player's own measures say that whoever is in it is held, fallen rock lies along the inner wall from the water, or the floor, up to the lowest easy place on the rim: one ledge, wide enough to walk, never steeper than a stair, that one sees from below. It is laid as wedged stones, before the second look goes over what is left.
+// The way out of a crater (brief 708): wherever an island's ground closes round a deep basin in broken rock, a volcano's crater most of all, and the player's own measures say that whoever is in it is held, fallen rock lies along the inner wall from the water, or the floor, up to the lowest easy place on the rim: one ledge, wide enough to walk, never steeper than a stair, that one sees from below. It is laid as wedged stones, before the second look goes over what is left, and walked by itself at once (LedgeWalk): one that cannot be walked foot by foot is taken away again and a wider one tried, and the first that can is the crater's only one. Stone laid higher than any block of rock had been there makes new blocks (BlocksSinceStonesFell), which the island must list, or nobody sees them nor stands on them (brief 716).
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,7 +10,7 @@ public sealed partial class BrokenCliffs
     const int CraterTries = 4;
 
     readonly List<List<Vector3>> waysOut = new();
-    readonly Dictionary<(int x, int z), float> shelved = new();
+    Dictionary<(int x, int z), float> shelved = new();
 
     public IReadOnlyList<List<Vector3>> WaysOut => waysOut;
 
@@ -21,9 +21,34 @@ public sealed partial class BrokenCliffs
         if (wedged == null || layers?.masses == null) return;
         foreach (var (x, z, high) in wedged.Highs())
         {
-            var at = (Mathf.FloorToInt(x / size), Mathf.FloorToInt(z / size));
-            if (spans.TryGetValue(at, out var had) && had.hi < high) spans[at] = (had.lo, high);
+            foreach (var at in BlocksBy(x, z, size))
+                if (spans.TryGetValue(at, out var had) && had.hi < high) spans[at] = (had.lo, high);
         }
+    }
+
+    const float StoneReaches = 1f;
+
+    static IEnumerable<(int x, int z)> BlocksBy(int x, int z, float size)
+    {
+        float reach = StoneReaches + size / BrokenSkin.Cells;
+        for (int j = Mathf.FloorToInt((z - reach) / size); j <= Mathf.FloorToInt((z + reach) / size); j++)
+            for (int i = Mathf.FloorToInt((x - reach) / size); i <= Mathf.FloorToInt((x + reach) / size); i++) yield return (i, j);
+    }
+
+    public List<CliffKey> BlocksSinceStonesFell(RockChunks listed)
+    {
+        var more = new List<CliffKey>();
+        for (int level = CliffKey.Coarsest; wedged != null && layers?.masses != null && level < CliffKey.Levels; level++) OverTheTops(listed.At(level), level, more);
+        return more;
+    }
+
+    void OverTheTops(IReadOnlyList<CliffKey> listed, int level, List<CliffKey> more)
+    {
+        float cell = CliffKey.CellOf(level), size = BrokenSkin.Size(cell);
+        var tops = listed.GroupBy(key => (key.x, key.z)).ToDictionary(column => column.Key, column => column.Max(key => key.y));
+        foreach (var (x, z, high) in wedged.Highs())
+            foreach (var at in BlocksBy(x, z, size))
+                for (int y = tops.TryGetValue(at, out int top) ? top + 1 : int.MaxValue; y <= Mathf.FloorToInt((high + cell) / size); y++) more.Add(new CliffKey(level, at.x, tops[at] = y, at.z));
     }
 
     sealed class Basin
@@ -37,7 +62,7 @@ public sealed partial class BrokenCliffs
     void LayWaysOutOfCraters(Func<Vector3, bool> surely, Dictionary<(int x, int z), List<WalkedColumns.Solid>> kept)
     {
         foreach (var basin in Basins())
-            for (int again = 0; again < CraterTries && LayWayOut(basin, WayHalf + again * WayWidens, surely, kept); again++) { }
+            for (int again = 0; again < CraterTries && StillShut(basin, WayHalf + again * WayWidens, surely, kept); again++) { }
     }
 
     List<Basin> Basins()
@@ -147,7 +172,7 @@ public sealed partial class BrokenCliffs
         return spills;
     }
 
-    bool LayWayOut(Basin basin, float wide, Func<Vector3, bool> surely, Dictionary<(int x, int z), List<WalkedColumns.Solid>> kept)
+    bool StillShut(Basin basin, float wide, Func<Vector3, bool> surely, Dictionary<(int x, int z), List<WalkedColumns.Solid>> kept)
     {
         var look = new Look(basin.lo + Vector2.one * LookRound, basin.hi - Vector2.one * LookRound, 0, 0);
         look.OnWholeMetres();
@@ -162,16 +187,43 @@ public sealed partial class BrokenCliffs
         if (!holds) return false;
         var up = WayUp(look, walked, basin);
         if (up.Count == 0) return false;
+        return !Laid(up, wide, kept);
+    }
+
+    bool Laid(List<Vector3> up, float wide, Dictionary<(int x, int z), List<WalkedColumns.Solid>> kept)
+    {
+        var (before, shelvedBefore) = (wedged, new Dictionary<(int x, int z), float>(shelved));
         var more = new WedgedStones(wedged);
         var touched = new HashSet<(int x, int z)>();
         foreach (var at in up) Shelve(at, wide, more, touched);
-        if (touched.Count == 0) return false;
-        waysOut.Add(up);
-        wedged = more;
-        Changed(touched);
-        foreach (var (x, z) in touched)
-            for (int c = 0; c < 9; c++) kept.Remove((x + c % 3 - 1, z + c / 3 - 1));
-        return true;
+        Lies(more);
+        bool walks = OneWalks(up, kept);
+        if (walks && touched.Count > 0) waysOut.Add(up);
+        if (!walks)
+        {
+            shelved = shelvedBefore;
+            Lies(before);
+        }
+        return walks;
+
+        void Lies(WedgedStones stones)
+        {
+            wedged = stones;
+            Changed(touched);
+            foreach (var (x, z) in touched)
+                for (int c = 0; c < 9; c++) kept.Remove((x + c % 3 - 1, z + c / 3 - 1));
+        }
+    }
+
+    bool OneWalks(List<Vector3> way, Dictionary<(int x, int z), List<WalkedColumns.Solid>> kept)
+    {
+        var look = new Look(new Vector2(way.Min(p => p.x), way.Min(p => p.z)), new Vector2(way.Max(p => p.x), way.Max(p => p.z)), 0, 0);
+        look.OnWholeMetres();
+        var skins = WholeSkinsOver(new List<Look> { look }, kept);
+        var here = new WalkedColumns.Asked { ground = (x, z) => InHole(x, z) ? float.NaN : Drawn(x, z) };
+        foreach (var at in ChunksUnder(look, 0f))
+            if (skins.TryGetValue(at, out var column)) here.solids.AddRange(column);
+        return LedgeWalk.Walked(here, way);
     }
 
     bool Outside(Basin basin, int x, int z)
