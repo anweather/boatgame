@@ -55,12 +55,14 @@ public sealed partial class BrokenCliffs
             ChangedAfar(wedged.Tiles());
         }
         if (doubted == null) return;
+        SparesFinely(true);
         standing = stands?.Invoke();
         var (looks, surely) = doubted(standing);
         if (layers?.masses != null) WedgeInMasses(Joined(looks), surely);
         else WedgeHollows(Joined(looks), surely, new());
         WalkedColumns.LetGo();
         SkinsLetGo();
+        SparesFinely(false);
         doubted = null;
         standing = null;
         ForgetLowest();
