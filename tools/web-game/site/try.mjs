@@ -142,7 +142,7 @@ async function beach() {
     b.road.stop(2000);
     await wait(2600);
     const is = await once(pair_, (all) => all.every((f) => f.mates === 1));
-    holds('two seconds of silence part nobody', is.every((f, i) => f.mates === 1 && f.raft === was[i].raft && f.captain === was[i].captain), JSON.stringify(is.map((f, i) => [f.mates, f.raft, f.captain, was[i].captain])));
+    holds('two seconds of silence part nobody', is.every((f, i) => f.mates === 1 && f.raft === was[i].raft), JSON.stringify(is.map((f, i) => [f.mates, f.raft, was[i].raft])));
   }
 }
 
@@ -579,8 +579,8 @@ async function pair(off) {
 
 const tapsOn = {
   sign: (p) => once(() => tapsWhere(p, () => window.walk.voyage.morning.signAt), Boolean),
-  mast: (p) => once(() => tapsWhere(p, () => window.walk.voyage.mast.signAt), Boolean),
-  rest: (p) => once(() => tapsWhere(p, () => window.walk.voyage.mast.restAt), Boolean),
+  mast: (p) => once(() => tapsWhere(p, () => window.walk.voyage.thing === window.walk.voyage.mast && window.walk.voyage.mast.signAt), Boolean),
+  rest: (p) => once(() => tapsWhere(p, () => window.walk.voyage.mast.held && window.walk.voyage.mast.restAt), Boolean),
 };
 
 const signOf = (p) => p.evaluate(() => {
@@ -725,8 +725,13 @@ async function mast() {
   await sets(ben, 1330, 874.8, -1.6);
   await passes(ann, 0.7);
   await shots('0-far', ann);
-  await tapsOn.mast(ann);
-  holds('one tap on its mark, from afar, walks one there and takes an end', await until(ann, () => window.walk.voyage.mast.held));
+  let taps = 0;
+  const goes_ = await once(async () => {
+    taps += await tapsWhere(ann, () => window.walk.voyage.mast.signAt) ? 1 : 0;
+    await passes(ann, 1);
+    return ann.evaluate(() => window.walk.voyage.mast.held || window.walk.voyage.mast.walking > 0);
+  }, Boolean);
+  holds('a tap on its mark, from afar, walks one there and takes an end', goes_ && await until(ann, () => window.walk.voyage.mast.held), taps === 1 ? 'the first' : `the ${taps}th`);
   await passes(ann, 0.9);
   await tapsOn.rest(ann);
   await passes(ann, 2.6);

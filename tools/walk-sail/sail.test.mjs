@@ -237,10 +237,24 @@ test('whoever is walked by a tap gets there on a slow phone too: the walk is ove
   assert.ok(walks(0.05) > 29, 'five pictures a second are a quarter of the way');
 });
 
-test('whoever holds the rope still has it after the page stood still while she sailed on', { skip: unmade }, async () => {
+const voyages = async () => {
   const nobody = { append: () => {}, appendChild: (e) => e, addEventListener: () => {}, getElementById: () => null, querySelector: () => null };
   Object.assign(globalThis, { innerWidth: 390, innerHeight: 844, location: { hash: '', pathname: '/' }, document: { ...nobody, body: nobody, createElement: () => ({ ...nobody, style: {}, classList: {} }) }, matchMedia: () => ({ matches: false }) });
-  const { Voyage } = await import('./out/voyage.js'), lies = (z) => ({ at: [0, 0, z], in: ([x, y, w]) => [x, y, w - z], out: ([x, y, w]) => [x, y, w + z] }), has = (k, value) => ({ [k]: { value, writable: true } });
+  return import('./out/voyage.js');
+};
+
+test('whoever has no place on a raft that sails is at the rope behind her, and not in the water beside her', { skip: unmade }, async () => {
+  const { Voyage } = await voyages(), put = (cameFrom) => {
+    const does = [];
+    Voyage.prototype.losesPlace.call({ cameFrom, key: 'the-cay', local: [0, 0, 0], pose: { out: () => [10, 0, 10] }, here: { body: { set: () => {} } }, trails: () => does.push('trails'), leaves: () => does.push('ashore'), falls: () => does.push('falls'), crowded: () => {} });
+    return does.join();
+  };
+  assert.equal(put({ key: 'the-cay', at: [11, 0, 12] }), 'ashore');
+  for (const from of [null, { key: 'the-cay', at: null }, { key: 'the-cay', at: [60, 0, 60] }, { key: 'home-village', at: [11, 0, 12] }]) assert.equal(put(from), 'trails', JSON.stringify(from));
+});
+
+test('whoever holds the rope still has it after the page stood still while she sailed on', { skip: unmade }, async () => {
+  const { Voyage } = await voyages(), lies = (z) => ({ at: [0, 0, z], in: ([x, y, w]) => [x, y, w - z], out: ([x, y, w]) => [x, y, w + z] }), has = (k, value) => ({ [k]: { value, writable: true } });
   const swimmer = Object.create(Voyage.prototype, { ...has('on', 'sea'), ...has('raft', 1), ...has('touched', true), ...has('sea', [0.3, -4.6]), ...has('goes', [0, 2]), ...has('held', 0), ...has('clock', 9), ...has('towed', 0), ...has('key', 'the-cay'), ...has('others', new Map()), ...has('row', new Float32Array(40)), ...has('pose', lies(0)), ...has('isFull', true), ...has('crowded', () => {}), ...has('says', () => {}), ...has('rope', null), ...has('washes', () => assert.fail('washed up')), ...has('headOf', () => [500, 500]), ...has('here', { key: 'the-cay', town: { heightAt: () => -20, facts: { water: 0 } } }), ...has('frame', { here: (x, z) => [x, z], world: (x, z) => [x, z], wayOut: (x, z) => [x, z] }) });
   swimmer.swims(0.05, 0, 0);
   assert.ok(swimmer.rope, 'she has hold of it');

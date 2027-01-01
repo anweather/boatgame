@@ -488,14 +488,9 @@ export class Voyage {
   losesPlace() {
     const { cameFrom: c, pose } = this, at = pose.out(this.local);
     this.overFor = 0;
-    if (!c) return this.trails();
-    if (c.at && c.key === this.key && Math.hypot(c.at[0] - at[0], c.at[2] - at[2]) < BackWithin) {
-      this.here.body.set(...c.at);
-      this.leaves(at);
-    } else {
-      const { axes: [x] } = pose, side = this.local[0] < 0 ? -1 : 1;
-      this.falls(x[0] * side, x[2] * side);
-    }
+    if (!c?.at || c.key !== this.key || Math.hypot(c.at[0] - at[0], c.at[2] - at[2]) >= BackWithin) return this.trails();
+    this.here.body.set(...c.at);
+    this.leaves(at);
     this.crowded(true);
   }
 
