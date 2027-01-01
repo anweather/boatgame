@@ -22,7 +22,7 @@ for (const mbit of lines) for (const [what, path] of [['Begin', ''], ['Join', ho
   page.cdp.on('Network.loadingFinished', (e) => (bytes += e.encodedDataLength));
   const from = Date.now(), since = () => (Date.now() - from) / 1000;
   await page.goto(b.at + path, { waitUntil: 'commit' });
-  await until(page, (w) => document.getElementById('go')?.textContent === w && !document.getElementById('go').hidden, what);
+  await until(page, (w) => document.getElementById('go')?.textContent === (w === 'Begin' ? 'Play' : w) && !document.getElementById('go').hidden, what);
   const button = since();
   await page.click('#go');
   await blind(page);
