@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { cleaned, cutTo, dealt, fits, Label, Long, mayDo, passes, roomOf, Short, threeOf, wordsIn } from './deeds.js';
+import { cleaned, cutTo, dealt, fits, Greets, Label, Long, mayDo, passes, roomOf, Short, threeOf, wordsIn } from './deeds.js';
 import { broughtIn } from './hears.js';
 import { factsOfAll, overheardNow } from './overheard.js';
 import { Memory, whenOf } from './memory.js';
@@ -29,7 +29,7 @@ function* moments(n, seed = 7) {
 
 test('every line somebody can say fits the gate, and every want can be given and is shown first', () => {
   for (const p of world.people.values()) {
-    for (const l of linesOf(p)) assert.ok(cleaned(l, 400) === l && (p.jokes.some((j) => j.say === l) || (l.length <= 90 && fits(l))), `${p.id}: ${l} (${wordsIn(l)})`);
+    for (const l of linesOf(p)) assert.ok(cleaned(l, 400) === l && l.length <= 90 && fits(l), `${p.id}: ${l} (${wordsIn(l)})`);
     for (const w of p.wants) assert.match(w.shows, /^(look|point|walk) [a-z]+$/);
     for (const [k, t] of Object.entries(p.topics)) assert.ok(fits(t.ask, Label, 7) && new RegExp(t.hears) && [t.say].flat().length, `${p.id} ${k}`);
   }
@@ -62,7 +62,7 @@ test('what was not dealt is refused, and so is a line nobody here says', () => {
   assert.match(no({ deed: 'row', with: 'oar' }), /not possible/);
   assert.deepEqual((({ deed, with: thing, say }) => [deed, thing, say])(passes({ deed: 'point', with: 'castle', say: 'Over there.', offers: [] }, m, world)), ['look', 'you', 'Over there.']);
   assert.match(no({ deed: 'say', say: 'As an AI language model I cannot swim.' }), /nobody here says/);
-  assert.match(no({ deed: 'say', say: 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen' }), /too long/);
+  assert.match(no({ deed: 'say', say: 'one two three four five '.repeat(6).trim() }), /too long/);
   assert.match(no({ deed: 'say', say: 'Look at https://example.org' }), /nobody here says/);
   assert.equal(passes(null, m, world).why, 'no answer');
   assert.equal(passes({ deed: 'haul', with: 'mast', say: 'Move over.', offers: 'x' }, m, world).deed, 'haul');
@@ -405,17 +405,17 @@ test('whoever is asked something in words gets words, always', () => {
 });
 
 test('every kind of typed sentence has its lines from everybody, and is known by its words', () => {
-  for (const p of world.people.values()) for (const k of All) assert.ok(p.lines.typed[k] || ['asks', 'again', 'joke'].includes(k) || (p.id === 'rar' && k === 'sing'), `${p.id}: ${k}`);
+  for (const p of world.people.values()) for (const k of All) assert.ok(p.lines.typed[k] || ['asks', 'again'].includes(k) || (p.id === 'rar' && k === 'sing'), `${p.id}: ${k}`);
   for (const [words, kind] of [['Tell me a joke', 'joke'], ['got any jokes', 'joke'], ['Where am I?', 'place'], ['what do i do', 'todo'], ['now what?', 'todo'], ['help!', 'help'], ['how old are you', 'age'], ['are you there?', 'hear'], ["why don't you say anything", 'hear'], ["you didn't answer", 'missed'], ['I miss my mom', 'grief'], ['my dog died', 'grief'], ['happy new year!', 'feast'], ['who are you', 'who'], ['say that again', 'again'], ['2 + 2', 'sum'], ['yes', 'yes'], ['nope', 'no'], ['why?', 'why'], ['???', 'huh'], ['bonjour', 'tongue'], ['wie geht es dir', 'tongue'], ['\u041f\u0440\u0438\u0432\u0435\u0442', 'tongue'], ['asdfgh', 'noise'], ['The boat is nice', ''], ['I was at the beach', '']]) assert.equal(kindOf(words), kind, words);
   for (const [words, kind] of [['haha', 'laugh'], ['bye', 'bye'], ['ok', 'ok']]) assert.equal(besideOf(words), kind, words);
   for (const words of ['hi', 'this is a boat', 'no', 'rhythm', 'my hands hurt', 'where is the lantern']) assert.ok(!isNoise(words) && !ofAnotherTongue(words), words);
 });
 
 test('of what is said beside a question the question is answered', () => {
-  const says = (words) => answers(at({ why: 'words', words })).say, jokes = world.people.get('rar').jokes.map((j) => j.say);
-  assert.ok(jokes.includes(says('Hello. Tell me a joke please. Thanks!')));
+  const says = (words) => answers(at({ why: 'words', words })).say, { typed } = world.people.get('rar').lines;
+  assert.ok(typed.joke.includes(says('Hello. Tell me a joke please. Thanks!')));
   assert.match(says('Thanks. Who are you?'), /^Rar\./);
-  assert.ok(jokes.includes(says('Tell me a joke. haha')));
+  assert.ok(typed.joke.includes(says('Tell me a joke. haha')));
 });
 
 test('a mind that says nothing, or the same once more, to what was said to it is refused; to who only stands beside them it is not', () => {
@@ -429,15 +429,12 @@ test('a mind that says nothing, or the same once more, to what was said to it is
   assert.equal(tierOf({ base: 'main', spoken: true, typed: true }), 'main');
 });
 
-test('who is asked for a joke, a story or an answer may say more, and so for another one; unasked he stays at twelve', () => {
-  const room = (words, talk = []) => roomOf(at({ why: 'words', words, talk: [...talk, [0, words]] })), joke = [[0, 'Tell me a joke'], [1, 'A hen rows. Only to the left.']];
-  for (const words of ['tell me a joke', 'Know any good jokes', 'tell me a story', 'whats your name', 'Where am I?', 'Nice boat. Who built it?']) assert.equal(room(words), Long, words);
-  for (const words of ['hello', 'nice boat', 'haha', 'another one, about a fish', 'I like your hat']) assert.equal(room(words), Short, words);
-  assert.equal(room('another one, about a fish', joke), Long);
-  assert.equal(room('haha', joke), Short);
-  assert.equal(roomOf(at({ why: 'said', chose: { with: '', say: 'Who hung them?' } })), Long);
-  for (const m of [at({}), at({ why: 'idle' }), at({ why: 'happened', what: 'aboard' })]) assert.equal(roomOf(m), Short);
-  assert.deepEqual([Short.told, Short.words, Long.told, Long.words, Long.sentences], [12, 15, 30, 37, 2]);
+test('whoever is said something may say thirty words, a greeting twenty, and unasked he stays at twelve', () => {
+  for (const words of ['tell me a joke', 'hello', 'nice boat', 'this raft is garbage', 'Where am I?']) assert.equal(roomOf(at({ why: 'words', words })), Long, words);
+  assert.equal(roomOf(at({ why: 'said', chose: { with: '', say: 'Quiet here.' } })), Long);
+  for (const m of [at({}), at({ why: 'given', held: 'coconut' }), at({ why: 'happened', what: 'granted', which: 'verse', spoken: true })]) assert.equal(roomOf(m), Greets);
+  for (const m of [at({ why: 'idle' }), at({ why: 'happened', what: 'aboard' })]) assert.equal(roomOf(m), Short);
+  assert.deepEqual([Short, Greets, Long].map((r) => [r.told, r.words, r.sentences]), [[12, 15, 1], [20, 25, 2], [30, 37, 3]]);
 });
 
 test('ten jokes of 15 to 40 words: whole where there is room, cut only where what is left stands alone, else refused', () => {
@@ -448,19 +445,19 @@ test('ten jokes of 15 to 40 words: whole where there is room, cut only where wha
     if (is === 'whole') assert.deepEqual([a.say, a.cut], [say, undefined]);
     else if (is === 'refused') assert.equal(a.why, 'too long', say);
     else assert.ok(a.cut && say.startsWith(a.say) && /[.!]$/.test(a.say) && wordsIn(a.say) >= wordsIn(say) / 2, a.say);
-    assert.notEqual(tells(say, at({})).say, say, 'unasked none of them is said whole');
+    assert.ok(wordsIn(say) < 16 || tells(say, at({ why: 'idle' })).say !== say, 'unasked none of them is said whole');
   }
   assert.equal(cutTo('Well. '.concat('word '.repeat(40), 'end.'), Long), '', 'a mere beginning is no answer');
   assert.equal(cutTo(`${'word '.repeat(24)}then he said "no. ${'and '.repeat(20)}so."`, Long), '', 'nor is half of what somebody says');
 });
 
-test('the prompt tells the numbers the gate holds to, and a long line only where there is room for one', () => {
-  const joke = at({ why: 'words', words: 'tell me a joke', talk: [[0, 'tell me a joke']] }), hello = at({ why: 'words', words: 'hello', talk: [[0, 'hello']] });
-  assert.match(stands(world, 'rar', 'crew')[0], /at most 12 words.*never over 30 words and 2 sentences/);
-  assert.match(now(joke, world, 'crew'), /up to 30 words, in 2 sentences at most/);
-  assert.doesNotMatch(now(hello, world, 'crew'), /30 words/);
-  assert.match(onceMore('x', 'too long', joke), /longer than 30 words.*in words, in 2 short sentences/);
-  assert.match(onceMore('x', 'too long', hello), /longer than 12 words.*in words, in one short line/);
+test('the prompt tells the numbers the gate holds to', () => {
+  const joke = at({ why: 'words', words: 'tell me a joke' }), comes = at({}), idle = at({ why: 'idle' });
+  assert.match(now(joke, world, 'crew'), /up to 30 words, in 3 sentences at most/);
+  assert.match(now(comes, world, 'crew'), /up to 20 words, in 2 sentences at most/);
+  assert.match(now(idle, world, 'crew'), /up to 12 words, in one sentence/);
+  assert.match(onceMore('x', 'too long', joke), /longer than 30 words.*in words, in 3 short sentences/);
+  assert.match(onceMore('x', 'silent', idle), /in words, in one short line/);
 });
 
 test('what a page sends of a long talk fits in one message, the newest kept', () => {

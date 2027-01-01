@@ -1,0 +1,23 @@
+{
+ "say": "So he sank. That is the end. Before that a man builds his own boat. No. It has no keel.",
+ "deed": "look",
+ "with": "you",
+ "offers": [
+  {
+   "do": "say",
+   "with": "",
+   "say": "Start with the man."
+  },
+  {
+   "do": "haul",
+   "with": "mast",
+   "say": ""
+  },
+  {
+   "do": "leave",
+   "with": "",
+   "say": "See you later."
+  }
+ ],
+ "then": ""
+}

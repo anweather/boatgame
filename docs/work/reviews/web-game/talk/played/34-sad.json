@@ -1,0 +1,23 @@
+{
+ "say": "Then do not play. Sit here, the fire asks nothing of anybody. What was the dog called?",
+ "deed": "sit",
+ "with": "",
+ "offers": [
+  {
+   "do": "say",
+   "with": "",
+   "say": "His name was Max."
+  },
+  {
+   "do": "sit",
+   "with": "",
+   "say": ""
+  },
+  {
+   "do": "leave",
+   "with": "",
+   "say": "Thank you. Later."
+  }
+ ],
+ "then": ""
+}

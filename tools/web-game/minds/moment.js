@@ -1,6 +1,7 @@
 // The moment as a page tells it to the server and what is believed of it: small words from lists both know, numbers within bounds, and only what was typed and said as text, cut to length. Whatever is not in the lists is left out or refuses the whole, so that no page can put words of its own before a mind but those a player typed. What somebody can do now is dealt anew on the server from these. What is sent goes in one message of the room's, so the oldest of what was said is left out when it would not fit (leanly). No browser, no server.
 import { cleaned, Long, Typed } from './deeds.js';
 import { isRow, Memory } from './memory.js';
+import { isSeen } from './today.js';
 import { SeaThings } from './world.js';
 
 export const Whys = ['spoken', 'said', 'words', 'given', 'happened', 'idle'], Hours = ['morning', 'day', 'evening', 'night'], Sails = ['up', 'down', 'none'];
@@ -14,7 +15,6 @@ export function linesOf(person) {
   const all = new Set(), take = (v) => (typeof v === 'string' ? v && all.add(v) : v && typeof v === 'object' && Object.values(v).forEach(take));
   for (const w of person.wants) for (const k of ['shown', 'asks', 'why', 'thanks', 'after']) take(w[k]);
   take(person.lines);
-  take((person.jokes ?? []).map((j) => j.say));
   for (const t of Object.values(person.topics)) take(t.say);
   known.set(person, all);
   return all;
@@ -41,8 +41,7 @@ export function sound(p, world, now = 0) {
   if (m.why === 'happened' && p.what === 'told' && !world.words.has(p.thing)) return null;
   if (m.why === 'happened') Object.assign(m, { what: p.what, ...(typeof p.thing === 'string' && p.thing && (world.knows(p.thing) || world.words.has(p.thing)) ? { thing: p.thing } : {}), ...(p.what === 'granted' && world.wantOf(person.id, p.which) ? { which: p.which } : {}) });
   if (m.why === 'said') m.chose = { do: 'say', with: topics.includes(p.chose?.with) ? p.chose.with : '', say: cleaned(p.chose?.say, 48) };
-  Object.assign(m, { topics: some(p.topics, topics, 12) });
+  Object.assign(m, { today: (Array.isArray(p.today) ? p.today.slice(-12) : []).filter((r) => isSeen(r, world)), topics: some(p.topics, topics, 12) });
   if (m.why === 'words') m.words = cleaned(p.words, Typed);
-  if (person.jokes?.some((j) => j.id === p.joke)) m.joke = p.joke;
   return (m.why === 'words' && !m.words) || (m.why === 'said' && !m.chose.say) ? null : m;
 }

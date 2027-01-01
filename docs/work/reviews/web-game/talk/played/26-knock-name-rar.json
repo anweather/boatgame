@@ -1,0 +1,23 @@
+{
+ "say": "Mast.",
+ "deed": "look",
+ "with": "you",
+ "offers": [
+  {
+   "do": "say",
+   "with": "",
+   "say": "Mast who?"
+  },
+  {
+   "do": "sit",
+   "with": "",
+   "say": ""
+  },
+  {
+   "do": "leave",
+   "with": "",
+   "say": "See you later."
+  }
+ ],
+ "then": "Mast you always come home without one?"
+}

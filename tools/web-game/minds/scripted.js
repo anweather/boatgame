@@ -1,6 +1,6 @@
 // The scripted mind: rules and written lines alone, no network, the same answer for the same moment. The game is whole with it, and it stands behind every other mind: whatever comes late, wrong or not at all, this answers in its place. A line may say when it is so (`if`, `not`: factsOf), and none is said again while another is left. No browser, no server.
 import { after, dealt, grantsIt, isFoul, mayDo } from './deeds.js';
-import { justTold, wantsAnother } from './jokes.js';
+import { atOnce, partOf } from './knock.js';
 import { kindOf as cleverOf, thoughtsIn } from './hears.js';
 import { Asks, besideOf, kindOf } from './typed.js';
 
@@ -56,6 +56,7 @@ export class Scripted {
 
   answers(s) {
     const { m, l, says, does, want } = s;
+    if (['words', 'said'].includes(m.why) && !isRude(m.words ?? '') && partOf(m)) return this.knocks(s);
     if (m.why === 'words') return this.hears(s);
     if (m.why === 'given') return s.can('take', m.held) ? does('take', m.held, l.given[m.held] ?? '') : says(l.no);
     if (m.why === 'spoken') return this.spoken(s);
@@ -63,6 +64,11 @@ export class Scripted {
     if (m.why === 'happened') return this.happened(s);
     if (m.why === 'idle') return this.idles(s);
     return does('nothing');
+  }
+
+  knocks(s) {
+    const { m, p, l, says } = s, { part } = partOf(m);
+    return atOnce(m, p) ?? (part === 'begins' ? this.typed(s, 'joke') : says(part === 'hears' ? l.typed.funny : l.knock.gone, 'look', 'you', false, true));
   }
 
   spoken(s) {
@@ -137,14 +143,13 @@ export class Scripted {
   }
 
   heard(s, text) {
-    if (wantsAnother(text) && justTold(s.m, this.world)) return this.typed(s, 'joke');
     const found = this.finds(text, s);
     return found.kind ? this.typed(s, found.kind) : this.topic(s, found.topic);
   }
 
   kindIn(part, s) {
     const { typed } = s.l, kind = kindOf(part), beside = besideOf(part), topic = this.aboutOne(part, s), much = this.weighs(topic, part, s), names = this.world.people.has(topic) || this.world.places.has(topic);
-    if (kind && (typed[kind] || ['asks', 'again', 'who', 'joke'].includes(kind)) && (!names || Named.includes(kind))) {
+    if (kind && (typed[kind] || ['asks', 'again', 'who'].includes(kind)) && (!names || Named.includes(kind))) {
       const kinds = Named.includes(kind) ? 9 : ['yes', 'no'].includes(kind) ? 1.5 : kind === 'who' ? 6.4 : 6;
       if (kinds >= much) return { kind, much: kinds };
     }
@@ -155,7 +160,6 @@ export class Scripted {
   typed(s, kind) {
     const { l, says, want, does } = s, { typed } = l, last = (s.m.talk ?? []).filter(([who]) => who).at(-1)?.[1];
     if (kind === 'asks') return want && !s.lately.includes(want.asks) ? this.shows(s, want, 'asks') : says(typed.want, 'look', 'you', false, true);
-    if (kind === 'joke') return says(s.p.jokes.find((j) => j.id === s.m.joke)?.say ?? s.p.jokes.map((j) => j.say), 'look', 'you', false, true);
     if (kind === 'who') return says([s.p.topics.who.say, typed.who].flat(), 'look', 'you', false, true);
     if (kind === 'why' && want && !s.lately.includes(want.why) && ([want.shown, want.asks].includes(last) || /\bwhy\b.*\b(want|need|wish|like to)\b/i.test(s.m.words ?? ''))) return this.shows(s, want, 'why');
     if (kind === 'again') return last ? does('look', 'you', last) : says(typed.huh, 'look', 'you', false, true);

@@ -1,0 +1,23 @@
+{
+ "say": "Hola. That one I know. For the rest use your hands, and I will say I understood it all along.",
+ "deed": "look",
+ "with": "you",
+ "offers": [
+  {
+   "do": "say",
+   "with": "",
+   "say": "Gracias!"
+  },
+  {
+   "do": "sit",
+   "with": "",
+   "say": ""
+  },
+  {
+   "do": "leave",
+   "with": "",
+   "say": "Adios."
+  }
+ ],
+ "then": ""
+}

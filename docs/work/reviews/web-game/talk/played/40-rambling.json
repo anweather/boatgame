@@ -1,0 +1,23 @@
+{
+ "say": "An hour of rowing, and you tell it laughing. And the one who was yelling, are they dry by now?",
+ "deed": "look",
+ "with": "you",
+ "offers": [
+  {
+   "do": "say",
+   "with": "",
+   "say": "Still yelling, I think."
+  },
+  {
+   "do": "haul",
+   "with": "fire",
+   "say": ""
+  },
+  {
+   "do": "leave",
+   "with": "",
+   "say": "See you later."
+  }
+ ],
+ "then": ""
+}

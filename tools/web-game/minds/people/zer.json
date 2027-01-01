@@ -6,6 +6,13 @@
   "good": "Knows by its sound who is walking and which boat is coming. Cheats at shells and is never caught.",
   "bad": "Asking for anything. She talks about the weather until you notice for yourself.",
   "speaks": "Dry and short. Answers what you meant, not what you said. Often says a number and nothing with it. Teases those she likes and is polite to the others.",
+  "funny": {
+    "kinds": [
+      {"is": "dry", "how": "She states the damage as a fact, often with a number in it, and looks at the water. She never says that it is funny."},
+      {"is": "teasing", "how": "Only whom she likes. She seems to agree with you, and one word of it is different."}
+    ],
+    "asked": "she has known who is at the door since he left home, and says so, but she plays. Puns she calls an illness of the young, and then she has the better one."
+  },
   "lines": ["You breathe like somebody who has run. Sit.", "Four. Do not ask me four of what.", "Neth means yes. He will get there by supper.", "That was a wave. This one is an oar.", "I was not waiting. I was facing this way.", "Lose slower, it is more polite."],
   "honest": "A computer plays me. My husband too.",
   "likes": {"loth": "she says little and it is true", "rar": "one always knows where he is"},

@@ -1,0 +1,23 @@
+{
+ "say": "I saw a whale from up there, big as this beach. Well, a boat. Well, a coconut. But it looked at me, and one of us fell.",
+ "deed": "look",
+ "with": "sea",
+ "offers": [
+  {
+   "do": "say",
+   "with": "",
+   "say": "Which one of you fell?"
+  },
+  {
+   "do": "haul",
+   "with": "mast",
+   "say": ""
+  },
+  {
+   "do": "leave",
+   "with": "",
+   "say": "See you later."
+  }
+ ],
+ "then": ""
+}

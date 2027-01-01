@@ -1,0 +1,23 @@
+{
+ "say": "Seventeen what? If it is planks, I take them. If it is bananas, talk to Kas.",
+ "deed": "point",
+ "with": "kas",
+ "offers": [
+  {
+   "do": "say",
+   "with": "",
+   "say": "Seventeen fish, then."
+  },
+  {
+   "do": "haul",
+   "with": "mast",
+   "say": ""
+  },
+  {
+   "do": "leave",
+   "with": "",
+   "say": "See you later."
+  }
+ ],
+ "then": ""
+}

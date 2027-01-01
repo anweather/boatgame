@@ -13,7 +13,7 @@
     {
       "id": "rar",
       "called": "singer|man who sings|fisherman",
-      "about": "Rar, who fishes and sings, by the water at the dock with a basket",
+      "about": "Rar, who fishes and sings, by the water at the dock with a basket (he)",
       "n": 14,
       "name": "Rar",
       "place": "home",
@@ -89,33 +89,6 @@
           "after": "I still taste that city. Everything needs less salt now."
         }
       ],
-      "jokes": [
-        {"id":"hen-saves","about":["hens","water"],"say":"A hen fell off the dock and I jumped in after her. She got us both out.","turn":"One expects him to save the hen; the hen saved him.","reply":"Was the hen all right?"},
-        {"id":"feet","about":["singing","wife"],"say":"My wife says my singing goes straight to her feet.","turn":"One expects \"to her heart\"; it goes to her feet, so she walks off.","reply":"And where do they take her?"},
-        {"id":"net","about":["nets","knots"],"say":"I mended every single hole in my wife's net. Now not even water gets through.","turn":"One expects a good net at last; he has sewn up the holes a net is made of.","reply":"What did she say to that?"},
-        {"id":"clapped","about":["singing"],"say":"Everybody clapped all through my song last night. We have so many mosquitoes.","turn":"One expects applause; they were hitting mosquitoes.","reply":"I would have clapped for you."},
-        {"id":"sea-knot","about":["knots","boats"],"say":"Nobody in the village can undo my knots. Only the sea can.","turn":"One expects knots that hold; the one thing they should hold against undoes them.","reply":"Did you get the boat back?"},
-        {"id":"left","about":["hens","boats"],"say":"I taught a hen to row. She only does the left.","turn":"One expects that a hen cannot row at all; she can, but on one side.","reply":"So you went round in circles?"},
-        {"id":"coconut","about":["singing","food"],"say":"Old Neth gives me a coconut every time I sing. He is a very good thrower.","turn":"One expects a present; it is thrown at him.","reply":"Did you catch it?"},
-        {"id":"let-go","about":["fish"],"say":"Once I had a fish on the line so big that in the end it let me go.","turn":"One expects that he let the fish go; the fish let him go.","reply":"How big was it, really?"},
-        {"id":"faults","about":["singing"],"say":"I have only three faults. I sing too softly, and I cannot count.","turn":"One expects three faults; he names two, and the second is why.","reply":"You can count to two, at least."},
-        {"id":"whale","about":["knots","sleep","boats"],"say":"Last night I slept in my canoe, tied safely to the dock. I woke up next to a whale.","turn":"One expects him to wake at the dock; his knot had let go and he was far out at sea.","reply":"Did the whale sleep well?"},
-        {"id":"plank","about":["boats","water"],"say":"I asked Loth to build me a boat that even I cannot sink. She gave me a plank.","turn":"One expects a very good boat; she gave him something that cannot sink because it is no boat.","reply":"Do you still have the plank?"},
-        {"id":"hurt","about":["singing"],"say":"When I sing in the evening, people come running from every house. They ask who is hurt.","turn":"One expects that they come to listen; they think somebody is screaming.","reply":"And who was hurt?"},
-        {"id":"shirt","about":["water","wife","clothes"],"say":"My wife gave me a dry shirt for when I fall in. I wear it in between.","turn":"One expects a shirt he seldom needs; falling in is the usual thing, and dry is the time between.","reply":"You look dry just now."},
-        {"id":"fifty","about":["wife","old"],"say":"I asked old Zer how one stays married for fifty years. She said, go fishing.","turn":"One expects wisdom about love; the advice is to be out of the house.","reply":"Is that why you fish?"},
-        {"id":"arrived","about":["boats","rocks"],"say":"I once rowed right across the bay without stopping. That is also how I arrived.","turn":"One expects a boast about strength; he did not stop at the shore either.","reply":"What did you hit?"},
-        {"id":"lesson","about":["knots","children","water"],"say":"I tie up all the boats for the children here. It is how they learn to swim.","turn":"One expects that he keeps them safe; his knots come loose and they have to swim.","reply":"Can they all swim now?"},
-        {"id":"carved","about":["fish","birds","carving"],"say":"I carved a fish so well that a gull stole it. An hour later it brought it back.","turn":"One expects the theft to prove how good the fish is; even the gull gave it back.","reply":"Did you thank the gull?"},
-        {"id":"stayed","about":["singing","nets"],"say":"One man stayed to the very end of my longest song. We had to cut him out of the net.","turn":"One expects a true admirer; he was caught in a net and could not leave.","reply":"How long was the song?"},
-        {"id":"decides","about":["wife","boats"],"say":"At sea I decide everything, and my wife never says a word. She stays at home.","turn":"One expects a wife who trusts him; she is not there.","reply":"And who decides at home?"},
-        {"id":"ripe","about":["singing","trees","food"],"say":"Kas asks me to sing under his breadfruit trees. He says it saves him the climbing.","turn":"One expects that his singing helps them grow; the fruit drops to get away.","reply":"Do they fall on your head?"},
-        {"id":"thanked","about":["knots","boats","water"],"say":"I pulled a man out of the sea once, and he thanked me for days. I never told him who had tied up his boat.","turn":"One expects a hero; it was his knot that put the man in the water.","reply":"You should tell him."},
-        {"id":"eggs","about":["hens","singing"],"say":"I sing to the hens every morning, and they lay an egg at once. It is from fright.","turn":"One expects that hens like his singing; they are frightened.","reply":"How are the eggs?"},
-        {"id":"next-bay","about":["singing","fish"],"say":"Since I sing in the canoe, the fishing has never been better. In the next bay.","turn":"One expects that his song draws the fish; it drives them all away to the neighbours.","reply":"They must be grateful there."},
-        {"id":"whole-song","about":["singing","old"],"say":"Old Zer always stays for my whole song. She says it takes her that long to get up.","turn":"One expects that she enjoys it; she is trying to leave.","reply":"Did you help her up?"}
-      ],
-      "jokeleads": ["On that I have nothing. But listen.","That was the last of those. But listen."],
       "topics": {
         "verse": {"ask": "What verse?", "hears": "verse|song|sing|rhyme|tune", "say": ["Came in wet, stood about, had a hat, or without.", "Second verse is the same, only wetter.", { "if": "afloat", "say": "The last line is for ashore. One sits for it." }, "The last line is long. It wants you sitting."]},
         "basket": {"ask": "What is the basket for?", "hears": "basket|carv|making|fish", "say": ["Fish. ...It rocks, yes. Fish like that.", "It is not finished. Nothing says it is a cradle."], "shows": "look you"},
@@ -140,6 +113,8 @@
         "who": {"ask": "Who are you?", "hears": "who|name|you do|what are you", "say": "Rar. I row and I sing. They like the rowing."}
       },
       "lines": {
+        "knock": {"begins": ["Knock, knock. On the pull.", "Knock, knock! No, wait, I am to be calm. Knock, knock."], "who": ["Who's there? And does he row?", "Who's there? Come in, mind the basket."], "gone": ["I had one. I laughed, and it fell in.", "Gone. It had such a good end, too."]},
+        "waits": ["Wait, wait.", "Oh! Hold on.", "No, let me. Let me.", "Hm! Wait."],
         "hello": ["You! I have a verse about you.", "There you are. I was at the second line."],
         "again": [{"if": "did verse", "say": "I kept your line warm."}, "Back again. So is the tide.", "Good, you. I had run out of rhymes."],
         "comes": ["Pull, and breathe. I am coming.", "Good. My legs were asleep, they had heard the verse."],
@@ -204,6 +179,7 @@
         "shrug": ["That I do not know. I only know how it rhymes.", "No idea. I only ever see the top of the water.", "That one I would have to row out and look for.", "I have no line for that. Not yet.", "You have me there. My arms do not know either."],
         "typed": {
           "who": ["Still Rar. Niloth's husband, and the left oar."],
+          "joke": ["I taught a hen to row. She only does the left.", "My raft had one leak. I mended it. Now it has two.", "A hen went to sea once. She is still telling people."],
           "funny": ["I was being serious. But take it, it is yours."],
           "laugh": ["Laugh on the pull. Breathe on the way back.", "That is the right noise. Most people save it."],
           "story": ["A man rowed out and came back wet. That was me.", "There were nine of us and one oar. It was short."],
@@ -324,17 +300,6 @@
           "after": "Two shells. You see? They do not roll off."
         }
       ],
-      "jokes": [
-        {"id":"sentence","about":["husband","sleep"],"say":"My husband talks in his sleep. It is the only time he finishes a sentence.","turn":"One expects a complaint; asleep he does better than awake, when she ends his sentences.","reply":"What does he say then?"},
-        {"id":"which-rain","about":["husband","weather","house"],"say":"My husband promised to mend the roof before the rain. He did not say which rain.","turn":"One expects a mended roof; he only never said when.","reply":"Is it still dripping?"},
-        {"id":"children","about":["games","children"],"say":"I never cheat at shells when I play with children. They notice.","turn":"One expects that she is too kind to; they are the only ones who would catch her.","reply":"Would I notice?"},
-        {"id":"afternoon","about":["husband","old","sleep"],"say":"My fifty years with Neth went by like one afternoon. He slept through that too.","turn":"One expects something tender; he sleeps through everything.","reply":"Is he asleep now?"},
-        {"id":"sleeps-on-it","about":["husband","sleep"],"say":"I asked my husband if he would marry me again. He said he would sleep on it, and he still is.","turn":"One expects a loving yes, or a no; he simply fell asleep.","reply":"Would you ask him again?"},
-        {"id":"canoe-heard","about":["singing","boats"],"say":"With my good ears I can tell from far away when it is Rar's canoe. So can the deaf.","turn":"One expects proof of her fine hearing; Rar sings so loudly that anybody can.","reply":"He sings all the way home?"},
-        {"id":"nine","about":["trees","children"],"say":"I taught Kas to count to ten. He stops at nine and says, nearly.","turn":"One expects that he learned it; he says \"nearly\" to everything.","reply":"Nearly is not bad."},
-        {"id":"hearing","about":["husband","old"],"say":"I can hear a fish turn over in the bay. When my husband wants his supper, I am old.","turn":"One expects fine ears; she is deaf when it suits her.","reply":"I will speak up, then."}
-      ],
-      "jokeleads": ["On that, nothing. Take this one.","Those are all told. This one is not."],
       "topics": {
         "amber": {
           "ask": "Whose was the amber one?",
@@ -351,6 +316,8 @@
         "who": {"ask": "Who are you?", "hears": "who|name|what are you", "say": "Zer. You are heavier on the left foot."}
       },
       "lines": {
+        "knock": {"begins": ["Knock, knock. Take your time.", "Knock, knock. I know already."], "who": ["Who's there? As if I had not heard.", "Who's there? Wipe your feet."], "gone": ["It has gone. At my age they do.", "I had it at breakfast."]},
+        "waits": ["Hm.", "Let me see.", "Mm. One moment.", "Well, now."],
         "hello": ["Left boot first. I heard you from the beach.", "That was a wave. This one is you."],
         "again": [{"if": "did amber", "say": "Still the left boot. Good."}, "The same feet. Sit, or do not.", "That was a wave. This one is you."],
         "offered": [{"say": "You and I? Then sit. That is all of it."}],
@@ -388,6 +355,7 @@
         "shrug": ["I did not hear that. I hear everything.", "Ask the weather. It answers slower.", "That I never heard. So it has not happened yet.", "Ask Kas. He will not know, but it takes him longer.", "I do not know. There. That was not so hard."],
         "typed": {
           "who": ["Still Zer. I sit here. The boats know me."],
+          "joke": ["My hen counts the boats too. She always says one.", "Neth built a boat indoors. We have a new door now.", "A man asked the tide to wait. He is still wet."],
           "funny": ["Do not tell Neth. He would try one of his."],
           "laugh": ["You laugh to the left. Like your boot.", "That did your breathing good."],
           "sing": ["I leave that to Rar. Somebody has to."],
@@ -464,7 +432,7 @@
     {
       "id": "kas",
       "called": "man (in|up) the tree|man with the hat",
-      "about": "Kas, who grows breadfruit and climbs, by the long mast above the beach",
+      "about": "Kas, who grows breadfruit and climbs, by the long mast above the beach (he)",
       "n": 2,
       "name": "Kas",
       "place": "home",
@@ -506,17 +474,6 @@
           "after": "He lies well there. I go down and tell him."
         }
       ],
-      "jokes": [
-        {"id":"listens","about":["trees","wife"],"say":"My wife never watches when I climb. She listens.","turn":"One expects that she cannot bear it; she waits for the thump.","reply":"What does she hear?"},
-        {"id":"one-word","about":["trees"],"say":"Getting up the tall palm takes me as long as a song. Getting down takes me one word.","turn":"One expects a climb down; he falls, with a shout.","reply":"Which word is it?"},
-        {"id":"was-it-ripe","about":["trees","food"],"say":"A breadfruit fell on my head, and everybody came running. They asked me if it was ripe.","turn":"One expects that they worry about him; they want to eat it.","reply":"And was it ripe?"},
-        {"id":"hat","about":["trees","clothes"],"say":"This hat once saved my life. I landed on it.","turn":"One expects that something hit the hat on his head; he fell on top of it, hence the dent.","reply":"Is that the dent?"},
-        {"id":"which-year","about":["work","boats"],"say":"I told Loth I would come and carry for her in the morning. She asked me, of which year?","turn":"One expects thanks; she knows how late he always is.","reply":"And what did you say?"},
-        {"id":"whale-log","about":["fish","sea"],"say":"I saw a whale yesterday. Well, a log, and it was on the beach, and I was sitting on it.","turn":"One expects one small correction; each makes it worse, until he is sitting on it.","reply":"Was it comfortable?"},
-        {"id":"tenth","about":["trees","work"],"say":"I planted ten trees last spring and only nine came up. I was standing on the tenth.","turn":"One expects bad luck or bad weather; it was his own foot.","reply":"Did you step off it?"},
-        {"id":"two-ways","about":["trees"],"say":"There are two ways down from my tree. One of them does not use the tree.","turn":"One expects two paths; the second is falling.","reply":"Which one is quicker?"}
-      ],
-      "jokeleads": ["I nearly had one on that. This one, then.","No more of those up here. This one, then."],
       "topics": {
         "tree": {"ask": "Whose tree was it?", "hears": "tree|mast|log|wood|slope", "say": ["Mine. He was the straightest somebody on the hill.", "Loth wants him for a boat. He would like that."], "shows": "look mast"},
         "out": {"ask": "What is out there?", "hears": "out there|see|sea|look|sail|horizon", "say": ["Red caps. A gull. A second gull. Nearly a whale.", "From up there you are the size of a nut."], "shows": "point caps"},
@@ -525,6 +482,8 @@
         "who": {"ask": "Who are you?", "hears": "who|name|what are you", "say": "Kas. I grow breadfruit. Mostly it grows itself."}
       },
       "lines": {
+        "knock": {"begins": ["Knock, knock. That was the trunk.", "Knock, knock. From above, nearly."], "who": ["Who's there? Louder, I am high up.", "Who's there? Mind the ladder."], "gone": ["I had it up there. It did not come down.", "Nearly. It was nearly there."]},
+        "waits": ["Wait. I can nearly see it.", "Hold on.", "Ah. No. Ah!", "One moment, up here."],
         "hello": ["Up here! No, down here. I came down.", "I saw you land. Tidy. Nearly tidy."],
         "again": [{"if": "did carry", "say": "He has not moved since we laid him. I looked."}, "I saw you coming. You were a nut, then a person.", "You again. I had you down as a gull."],
         "offered": [{"if": "near mast", "deed": "haul mast", "say": "You there, I here. Nearly ready. Ready."}, {"say": "Together? Yes. But from the ground this time."}],
@@ -557,6 +516,7 @@
         "shrug": ["From up there I might have known.", "I nearly know that.", "I do not see that from here. Not from there either.", "No idea. Nearly an idea.", "That one is above me. Few things are."],
         "typed": {
           "who": ["Kas. The one from the tree. Nearly always up there."],
+          "joke": ["A man fell out of my tree. Nearly me. Me.", "What do coconuts wait for up there? Somebody under them.", "A hen climbed up after me. She came down first, nearly flying."],
           "funny": ["It was funnier from above. Everything is."],
           "laugh": ["Careful. I fell off a branch laughing. Nearly fell.", "Good. Up there nobody laughs with me."],
           "sing": ["Rar does that. I hear it from the top. Even there."],
@@ -663,17 +623,6 @@
           "after": "I was not worried. I was counting waves."
         }
       ],
-      "jokes": [
-        {"id":"walks","about":["singing","walking","husband"],"say":"My husband sings for me every single evening. I have never walked so much in my life.","turn":"One expects that she is touched; she walks away from it.","reply":"How far do you get?"},
-        {"id":"only-holes","about":["nets","knots","husband"],"say":"A net is a lot of holes, tied together. Rar tied this one, so it is only the holes.","turn":"One expects a wise word about nets; with his knots nothing is left but the holes.","reply":"Can one catch anything in it?"},
-        {"id":"washing","about":["weather","work"],"say":"People ask how I always know when it is going to rain. I hang out my washing.","turn":"One expects a gift for the weather; it rains because she hangs out the washing.","reply":"Is any washing out today?"},
-        {"id":"hangs-him","about":["husband","water","work"],"say":"We share the work with the fishing. My husband gets wet, and I hang him up to dry.","turn":"One expects that she hangs up the nets; she hangs up her husband.","reply":"Is he dry by now?"},
-        {"id":"both-arms","about":["fish","trees"],"say":"Kas once saw a fish so big that he needed both arms to show us. He was up a tree.","turn":"One expects that he exaggerates; he let go of the tree.","reply":"Did he show you the rest?"},
-        {"id":"one-more","about":["knots","boats","husband"],"say":"My husband ties up the canoe with seven knots, to be quite sure. Then I tie one, so that it stays.","turn":"One expects that seven are plenty; only hers holds.","reply":"Does he know that?"},
-        {"id":"dry-alone","about":["nets","work","sleep"],"say":"All day I sit here and watch the nets dry. Some days I am so tired that they have to do it alone.","turn":"One expects that the work does not get done; they dry just as well without her.","reply":"Shall I watch them a while?"},
-        {"id":"supper","about":["husband","food"],"say":"I told my husband to go wherever his heart leads him. He was back for supper.","turn":"One expects a great journey, or that he came back for love; it was the food.","reply":"What was for supper?"}
-      ],
-      "jokeleads": ["That one has not come by yet. ...This one has.","Those are all told. ...This one is not."],
       "topics": {
         "rar": {"ask": "Is that Rar singing?", "hears": "rar|sings?|singing|song|verse|husband", "say": ["Third verse. I can walk as far as the fifth.", "He is a good rower. I said rower."], "shows": "point rar", "if": "at home"},
         "wind": {"ask": "How is the wind?", "hears": "wind|weather|storm|rain", "say": ["It blows for the caps. It has not told anybody yet.", "Steady. Like somebody who has decided."], "shows": "look sea"},
@@ -688,6 +637,8 @@
         "who": {"ask": "Who are you?", "hears": "who|name|what are you", "say": "Niloth. The nets dry by themselves. I watch."}
       },
       "lines": {
+        "knock": {"begins": ["Knock, knock. ...I do not hurry.", "Knock. ...Knock."], "who": ["Who's there? ...Not Rar, I would have heard.", "Who's there? ...Come in slowly."], "gone": ["I stopped in the middle. ...And now it is gone.", "It walked off. ...They do that here."]},
+        "waits": ["Mm. ...Wait.", "Let me sit with that.", "Hm. ...Yes.", "One moment. ...One more."],
         "hello": ["Say it slowly. And then perhaps not at all.", "You smell of far away. And of fish."],
         "again": [{"if": "did quiet", "say": "The good side is free."}, "You are back. The wind said so.", "Stand there. No, there. Good."],
         "offered": [{"say": "Together? Sit, then. That is already together."}],
@@ -719,6 +670,7 @@
         "shrug": ["I would have to think. Then I would be asleep.", "Zer hears more than I do. Zer is at the end.", "No. ...I waited, but no.", "The wind has not said.", "I do not know. It does not hurry me."],
         "typed": {
           "who": ["Niloth. ...The slow one. Rar is the loud one."],
+          "joke": ["My hen sleeps standing. Rar sings standing. I prefer the hen.", "A slow boat met a fast one. They met again at supper.", "A net is holes, tied together. People pay for that."],
           "funny": ["Yes. ...It gets there slowly, but it gets there."],
           "laugh": ["Good. That one came from low down.", "You laugh faster than I talk."],
           "sing": ["No. We have one in the family already."],
@@ -840,17 +792,6 @@
           "after": "Mine is the pale one, at the end."
         }
       ],
-      "jokes": [
-        {"id":"morning","about":["sleep"],"say":"People tell me how beautiful the early morning is. I ask them to tell me quietly.","turn":"One expects that she agrees or is curious; she wants to go on sleeping.","reply":"I will whisper, then."},
-        {"id":"folded","about":["work","arms"],"say":"I said I could use two more arms up here. A man came by and folded his.","turn":"One expects that he helps; he only stands and watches.","reply":"I have two arms here."},
-        {"id":"subject","about":["lanterns"],"say":"People worry because I talk to the lanterns. I only worry when they change the subject.","turn":"One expects that she explains herself; she says the lanterns answer.","reply":"What do they talk about?"},
-        {"id":"other-one","about":["lanterns","love"],"say":"A young man hung a lantern for the girl he loves. He asked me to turn it so that the other girl would not see it.","turn":"One expects true love; there are two girls.","reply":"Did you turn it?"},
-        {"id":"under-it","about":["lanterns","sleep","boats"],"say":"I kept a lantern burning for three nights so that a fisherman would find home. He was asleep underneath it.","turn":"One expects somebody lost at sea; he had been home all the time.","reply":"Did you wake him?"},
-        {"id":"crooked","about":["lanterns","house"],"say":"One lantern always hung crooked, and I straightened it for three evenings. Then I noticed that it was me.","turn":"One expects a bad hook; she was the one who leaned.","reply":"You look straight to me."},
-        {"id":"moth","about":["moths","clothes","sleep"],"say":"I let a moth stay for the night because it was so cold outside. It ate my blanket.","turn":"One expects that kindness is repaid; now she is the cold one.","reply":"Was it a good blanket?"},
-        {"id":"cake","about":["food","colour"],"say":"My fingers are purple, and nothing washes it off. So everybody always knows who tried the cake.","turn":"One expects a complaint about her work; the trouble is that she cannot steal cake.","reply":"Is there any cake left?"}
-      ],
-      "jokeleads": ["Nobody has left me one of those. There is this.","Those have all gone home. This one stayed."],
       "topics": {
         "amber": {
           "ask": "Whose is the amber one?",
@@ -880,6 +821,8 @@
         "who": {"ask": "Who are you?", "hears": "who|name|what are you", "say": "I only wipe them. They do the evening themselves."}
       },
       "lines": {
+        "knock": {"begins": ["Knock, knock. They are all looking.", "Knock, knock. Softly, two are asleep."], "who": ["Who's there? They like to know.", "Who's there? Somebody new, they say."], "gone": ["One of them told it to me. Now none will own it.", "It has gone out. It was dim anyway."]},
+        "waits": ["Wait. They are talking.", "Hm. One moment.", "Let me ask them.", "Softly, wait."],
         "hello": ["Mind your head. No, it is up again.", "There is a person here with two arms. Did you see?"],
         "again": [{"if": "did name", "say": "Zer has been asking after you. In its way."}, {"if": "lit", "say": "Yours leans. You were looking at somebody."}, "You came back. Not everybody lands twice."],
         "offered": [
@@ -922,6 +865,7 @@
         "shrug": ["The lanterns do not say. I do not ask.", "One hears things. I hear mostly wicks.", "That I do not know. It is dark on that side.", "I could ask one of them. They answer late.", "Nobody hung that up here yet."],
         "typed": {
           "who": ["I look after these. That is most of my name."],
+          "joke": ["A moth asked for work here. I said, only nights.", "A hen lives behind the hut. She thinks I am the moon.", "Two wicks met. One said, you look trimmed today."],
           "funny": ["I tell it to them every dusk. They only flicker."],
           "laugh": ["Somebody just burned a little higher. You did that.", "Laugh on. They lean toward it."],
           "sing": ["They hum, if you stand close. I only listen."],
@@ -1054,17 +998,6 @@
           "after": "This one was high. By a finger. I knew it."
         }
       ],
-      "jokes": [
-        {"id":"ruler","about":["feet","work"],"say":"I measure everything with my own feet. So nobody borrows my ruler.","turn":"One expects a reason of craft; nobody can walk off with her feet.","reply":"Whose feet are longer?"},
-        {"id":"son","about":["boats","work"],"say":"I told a man his boat would be ready soon. His son came for it.","turn":"One expects a boat in a few days; it took a lifetime.","reply":"Did his son like it?"},
-        {"id":"longer-plank","about":["wood","work"],"say":"Measure twice, cut once. Then go and get a longer plank.","turn":"One expects that measuring twice makes it right; it was too short all the same.","reply":"How short was it?"},
-        {"id":"most-of-it","about":["boats"],"say":"Rar brought me his canoe to mend. Most of it.","turn":"One expects a canoe with some damage; part of it is missing.","reply":"Where was the rest?"},
-        {"id":"bench","about":["boats","wood"],"say":"A man wanted a boat that never lets in water. I built him a bench.","turn":"One expects a perfect boat; only what stays ashore stays dry.","reply":"Does he sit on it?"},
-        {"id":"longer-boats","about":["feet","boats"],"say":"I dropped a mallet on my foot once. Every boat was a little longer after that.","turn":"One expects pain; the foot swelled, and the foot is her measure.","reply":"Does the foot still hurt?"},
-        {"id":"yes-once","about":["husband"],"say":"My husband says no to everything. He said yes once, and we have been married ever since.","turn":"One expects that he never says yes; the one time was at the wedding.","reply":"Did he mean to say no?"},
-        {"id":"only-bed","about":["sleep","wood"],"say":"At noon I sleep on a heap of wood chips. It is the only bed I ever finished.","turn":"One expects that she likes it there; she never finishes anything for herself.","reply":"Who sleeps in the others?"}
-      ],
-      "jokeleads": ["None. Take this.","Used up. Take this."],
       "topics": {
         "pole": {"ask": "Where do your things go?", "not": "did pole", "hears": "pole|notch|sell|sold|trade|caps", "say": ["A pole went to the caps. Notched, one each foot. Mine.", "One went out as a pole. Nobody wrote back."], "shows": "look caps", "learns": "foot"},
         "boat": {"ask": "What will it be?", "hears": "boats?|build|building|ship|hull|will it be|making|make", "say": ["A boat. It does not know yet.", "Longer than the last. Wood does not hurry."], "shows": "look crutches"},
@@ -1075,6 +1008,8 @@
         "who": {"ask": "Who are you?", "hears": "who|name|you do|what are you", "say": "Loth. I build. Mind that end."}
       },
       "lines": {
+        "knock": {"begins": ["Knock, knock. Solid.", "Knock, knock. Good wood."], "who": ["Who's there? Push.", "Who's there? It is not locked."], "gone": ["Lost the middle. It does not stand.", "It broke. I build another."]},
+        "waits": ["Wait.", "Hold that.", "Hm. Hold on.", "Soon."],
         "hello": ["Stand there. No, a foot back.", "You carry like somebody who means it. Or will."],
         "again": [{"if": "did cord", "say": "There is my post."}, {"if": "laid", "say": "It lies well. Mind the thick end."}, "You. Good. This wants two.", "Back. Both hands too, I see."],
         "offered": [{"if": "wants cord", "deed": "look cord", "say": "Good. That end. And do not think."}, {"if": "wants mast", "deed": "look mast", "say": "Good. Kas has one end. You have the other."}, {"say": "Good. Stand near. Something will need two."}],
@@ -1112,6 +1047,7 @@
           "grief": ["Then sit by the wood. It does not talk either.", "Put it down here. It will still be there."],
           "feast": ["A day for cake. Here, sit on the good plank."],
           "knock": ["Come in. I have built no door yet."],
+          "joke": ["I built a boat backwards once. It went home by itself.", "Two planks met. It did not hold."],
           "story": ["He wanted it by noon. It took till autumn. It floats."],
           "marry": ["I have Sukir. And a boat. That is two too many."],
           "like": ["You carry your end. I like that."],
@@ -1227,17 +1163,6 @@
           "after": "The middle is free. I keep it dry."
         }
       ],
-      "jokes": [
-        {"id":"was-right","about":["boats","pier"],"say":"I told a boat this morning that it was about to hit the pier. I was right.","turn":"One expects that his warning saved it; it only proved him right.","reply":"Is the pier all right?"},
-        {"id":"stood-up","about":["water","depth"],"say":"A man fell in just here and shouted that he was drowning. I told him how deep it is, and he stood up.","turn":"One expects a rescue; the water was only waist deep.","reply":"Did he thank you?"},
-        {"id":"which-rock","about":["boats","rocks"],"say":"I told a captain to keep to the left of the rock. He asked me which rock, and then he found it.","turn":"One expects that he explains; the boat ran on to it.","reply":"Did he find the next one too?"},
-        {"id":"one-behind","about":["boats"],"say":"One boat last summer did everything exactly as I told it. I was talking to the one behind.","turn":"One expects his proudest day; it was chance.","reply":"And the one behind?"},
-        {"id":"edge","about":["pier","walking"],"say":"One should always walk in the middle of a pier. I have seen people walk along the edge, though never for long.","turn":"One expects that they come to like the middle; they fall in.","reply":"I will keep to the middle."},
-        {"id":"too-full","about":["boats","water"],"say":"There is a simple way to tell that a boat is too full. One counts the people swimming behind it.","turn":"One expects a mark on the hull; by then it is too late.","reply":"How many are allowed?"},
-        {"id":"coat","about":["clothes","weather"],"say":"In twenty years this coat has never once been wet. When it rains I leave it at home.","turn":"One expects great care or skill; he goes out in the rain without it.","reply":"So you get wet instead?"},
-        {"id":"tied-up","about":["boats","work"],"say":"I have told four hundred boats how to come in. Most of them were already tied up.","turn":"One expects a life of great service; his advice comes too late.","reply":"You told us too late, too."}
-      ],
-      "jokeleads": ["On that, nothing has come in. This has.","Those have all sailed. This one is still here."],
       "topics": {
         "fire": {"ask": "How does one steer at night?", "not": "did seen", "hears": "night|dark|steer\\w*|red|fire|mountain|smok\\w*|find the way", "say": ["By a small red fire on the mountain. It never moves.", "Whoever keeps that fire was never told. One forgets."], "shows": "look mountain", "learns": "seen"},
         "pole": {"ask": "What pole is that?", "not": "did foot", "hears": "pole|stick|notch\\w*|feet|foot|measur\\w*", "say": ["It came on a boat. The notches are somebody's feet.", "I sound the end with it. Every day it is right."], "shows": "look pole", "learns": "used"},
@@ -1248,6 +1173,8 @@
         "who": {"ask": "Who are you?", "hears": "who|name|you do|what are you", "say": "The pilot. I tell boats where they are. They know."}
       },
       "lines": {
+        "knock": {"begins": ["Knock, knock. Twice, to be exact.", "Knock, knock. One asks for a light first."], "who": ["Who's there, and with what draught?", "Who's there? One asks every boat."], "gone": ["It was in sight. One has lost it in the haze.", "It went aground, last I looked."]},
+        "waits": ["One moment.", "One is looking.", "Hm. Let it come nearer.", "Hold there, please."],
         "hello": ["There is a softer side to this pier. One walks there.", "You came in well. I was about to say how."],
         "again": [{"if": "did pole", "say": "The outer side is yours. I kept it free."}, "The water is just where I said.", "You again. Tied, I trust. One looks twice.", "That wave has somewhere to be. We need not go."],
         "offered": [{"if": "wants pole", "deed": "look pole", "say": "Then you take the outer side. I shall read."}, {"if": "wants beside", "say": "Together, yes. In the middle."}, {"say": "That is kind. One stands better in twos."}],
@@ -1285,6 +1212,7 @@
           "grief": ["Sit in the middle here. One need not say anything.", "That is deep water. One goes slowly there."],
           "feast": ["One wishes you a dry one. And a level one."],
           "knock": ["Who is it? One asks every boat that."],
+          "joke": ["A man fell off a pier. It was the wrong pier.", "One told a gull where it was. It knew."],
           "story": ["A boat came in backwards once. One said nothing. It was hard."],
           "marry": ["One is married to a pier, more or less."],
           "like": ["You came in straight. One likes that very much."],
@@ -1399,17 +1327,6 @@
           "after": "This side will be warm. I keep it for you."
         }
       ],
-      "jokes": [
-        {"id":"no-hole","about":["glass"],"say":"I made a bottle that will never spill a drop. I forgot the hole.","turn":"One expects clever work; nothing can get in or out.","reply":"What will you keep in it?"},
-        {"id":"nine-times","about":["glass","fire"],"say":"You will learn very quickly not to touch hot glass. I learned it nine times.","turn":"One expects once to be enough; he is a slow learner.","reply":"Show me your fingers."},
-        {"id":"since-noon","about":["glass"],"say":"I made a cup so thin that you will hardly see it. I have not seen it since noon.","turn":"One expects great skill; he has lost the cup.","reply":"Shall we look for it?"},
-        {"id":"voices","about":["mountain"],"say":"Visitors ask me if the mountain will ever wake up. I ask them to keep their voices down.","turn":"One expects that he calms them; he takes it quite seriously.","reply":"I will be very quiet."},
-        {"id":"stairs","about":["glass","work"],"say":"My town is nothing but stairs, and I make glass. I will never be poor.","turn":"One expects a complaint; everybody falls and needs new glass.","reply":"How many break in a day?"},
-        {"id":"turn-over","about":["sleep","fire"],"say":"At noon I sleep with my back against the furnace. In an hour I will turn over.","turn":"One expects a nice warm rest; he is being roasted on both sides.","reply":"Are you done on that side?"},
-        {"id":"his-boat","about":["glass","fish","nets","boats"],"say":"I made a glass ball for a fisherman, so that his net will float. Now he wants one for his boat.","turn":"One expects a happy customer; his boat must be sinking.","reply":"He will need a big one."},
-        {"id":"knows-better","about":["work","glass"],"say":"Up in the great glasshouse there is always somebody who knows better. I came down here to be him.","turn":"One expects that he wanted peace; he wanted to be the one who knows better.","reply":"And does anybody listen?"}
-      ],
-      "jokeleads": ["There is none. You will get this one.","Those are gone. You will get this one."],
       "topics": {
         "crooked": {"ask": "What is that crooked glass?", "not": "did level", "hears": "crooked|bubble|odd|strange|bent|long (one|glass)|level|failed", "say": ["It failed. Its bubble always climbs to the high end.", "It will never float. The bubble will not sit still."], "learns": "level"},
         "night": {"ask": "Does it burn all night?", "hears": "night|burn\\w*|dark|go out|goes out|fire|light|keep it", "say": ["It is kept, not made. All night.", "The mountain keeps a big one. I keep a small."], "shows": "look fire"},
@@ -1420,6 +1337,8 @@
         "who": {"ask": "Who are you?", "hears": "who|name|you do|what are you", "say": "I blow glass. You will call me that."}
       },
       "lines": {
+        "knock": {"begins": ["Knock, knock. You will ask who.", "Knock, knock. So."], "who": ["Who's there? It will be warm inside.", "Who's there? So, come in."], "gone": ["It has cooled. It will not bend now.", "It is gone. I will make another."]},
+        "waits": ["It will come.", "Wait. It is still soft.", "Hm. So.", "A breath. Wait."],
         "hello": ["You were seen coming. You are on time.", "You will want to stand back. Then you will not."],
         "again": [{"if": "did float", "say": "Yours has not cracked. I looked this morning."}, "You will have come for the fire. They all do.", "Seen coming is half met.", "You are back. The smoke said so."],
         "offered": [{"if": "wants float", "deed": "look fire", "say": "So it will be. You blow. I run."}, {"if": "wants cool", "say": "Then we will sit. That is also work."}, {"say": "Two will be better. It is always two."}],
@@ -1457,6 +1376,7 @@
           "grief": ["Come where it is warm. You will not have to talk.", "That will be hot for long. Then it will be only warm."],
           "feast": ["It will be a good year. The smoke leans well."],
           "knock": ["It will be open. A fire has no door."],
+          "joke": ["I blew a jug with no hole. It will be full forever.", "A glass fell up the stair. Nobody will believe it."],
           "story": ["One blew so hard he flew. He will come down some day."],
           "marry": ["You will have to ask the fire. It was here first."],
           "like": ["You came back while it was hot. I will remember that."],

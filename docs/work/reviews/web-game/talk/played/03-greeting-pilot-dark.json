@@ -1,0 +1,23 @@
+{
+ "say": "You came in after dark, and straight. One had already begun to worry, politely, from up here.",
+ "deed": "look",
+ "with": "you",
+ "offers": [
+  {
+   "do": "say",
+   "with": "",
+   "say": "From up here? Not closer?"
+  },
+  {
+   "do": "sit",
+   "with": "",
+   "say": ""
+  },
+  {
+   "do": "leave",
+   "with": "",
+   "say": "Good night."
+  }
+ ],
+ "then": ""
+}

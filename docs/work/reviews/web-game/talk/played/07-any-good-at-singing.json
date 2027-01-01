@@ -1,0 +1,23 @@
+{
+ "say": "Niloth has to walk right down the beach to bear it, it moves her so.",
+ "deed": "look",
+ "with": "niloth",
+ "offers": [
+  {
+   "do": "say",
+   "with": "",
+   "say": "How far does she walk?"
+  },
+  {
+   "do": "sit",
+   "with": "",
+   "say": ""
+  },
+  {
+   "do": "leave",
+   "with": "",
+   "say": "See you later."
+  }
+ ],
+ "then": ""
+}

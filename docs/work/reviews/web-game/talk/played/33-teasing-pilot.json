@@ -1,0 +1,23 @@
+{
+ "say": "One has kept it beside the water for thirty years. Beside is the skill. You went in twice today, so they say.",
+ "deed": "look",
+ "with": "you",
+ "offers": [
+  {
+   "do": "say",
+   "with": "",
+   "say": "Come in, it is warm."
+  },
+  {
+   "do": "sit",
+   "with": "",
+   "say": ""
+  },
+  {
+   "do": "leave",
+   "with": "",
+   "say": "See you later."
+  }
+ ],
+ "then": ""
+}

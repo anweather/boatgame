@@ -1,0 +1,23 @@
+{
+ "say": "Rar says there is a catch in his voice. It is the only one he has brought home this week.",
+ "deed": "look",
+ "with": "rar",
+ "offers": [
+  {
+   "do": "say",
+   "with": "",
+   "say": "Does he know that?"
+  },
+  {
+   "do": "sit",
+   "with": "",
+   "say": ""
+  },
+  {
+   "do": "leave",
+   "with": "",
+   "say": "See you later."
+  }
+ ],
+ "then": ""
+}

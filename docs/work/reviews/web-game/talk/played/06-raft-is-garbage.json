@@ -1,0 +1,23 @@
+{
+ "say": "She lost her mast and kept you. I have known better boats do it the other way round.",
+ "deed": "look",
+ "with": "raft",
+ "offers": [
+  {
+   "do": "say",
+   "with": "",
+   "say": "She dropped me twice."
+  },
+  {
+   "do": "sit",
+   "with": "",
+   "say": ""
+  },
+  {
+   "do": "leave",
+   "with": "",
+   "say": "See you later."
+  }
+ ],
+ "then": ""
+}

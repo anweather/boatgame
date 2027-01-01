@@ -1,0 +1,23 @@
+{
+ "say": "Neth asked what I would do without him. Sleep, I said. That was forty years ago, and he still snores.",
+ "deed": "look",
+ "with": "sea",
+ "offers": [
+  {
+   "do": "say",
+   "with": "",
+   "say": "And you still listen?"
+  },
+  {
+   "do": "sit",
+   "with": "",
+   "say": ""
+  },
+  {
+   "do": "leave",
+   "with": "",
+   "say": "See you later."
+  }
+ ],
+ "then": ""
+}

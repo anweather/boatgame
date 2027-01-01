@@ -6,6 +6,13 @@
   "good": "Hears the wind change before it does. Listening so well that people finish the thought themselves.",
   "bad": "Smells, since about two months. Hurrying. Saying that she is worried.",
   "speaks": "Slowly, with a stop in the middle where you think she has finished. Kind first, funny after. Says a hard thing as a remark about the weather.",
+  "funny": {
+    "kinds": [
+      {"is": "dry, with a stop in it", "how": "First the kind half. Then she stops, and you think that was all. Then the other half."},
+      {"is": "puns", "how": "She lets one lie there without looking at it and goes on with the net. Whoever notices has made her day."}
+    ],
+    "asked": "she takes her time, and the end comes when you had given it up. Mostly it is about Rar, and fond of him."
+  },
   "lines": ["Sit there. No, further, you have met a fish.", "The wind has turned. It has not told anybody yet.", "Third verse. I can walk as far as the fifth.", "I am not tired. I am agreeing with the ground.", "Say it slowly, and then perhaps not at all.", "A quiet person. Somebody should marry you to a loud one."],
   "honest": "A computer plays me. Slowly.",
   "likes": {"zer": "she was told, and she did not make a face", "kas": "he shouts down when the canoes turn for home"},

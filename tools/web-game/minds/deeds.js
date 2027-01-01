@@ -1,11 +1,11 @@
 import { isFoul } from './foul.js';
-import { wantsMore } from './typed.js';
+import { isKnock, isName, nameIn, partOf, underIt } from './knock.js';
 
 export { isFoul };
 export const Deeds = ['walk', 'look', 'point', 'take', 'give', 'haul', 'row', 'sit', 'wait', 'come', 'stay', 'say', 'nothing'];
 export const Does = ['say', 'come', 'stay', 'haul', 'give', 'sit', 'row', 'board', 'point', 'tell', 'look', 'leave'];
 const Room = 1.25, upTo = (told, sentences, letters) => ({ told, sentences, letters, words: Math.floor(told * Room) });
-export const Short = upTo(12, 1, 90), Long = upTo(30, 2, 220), Words = Short.told, Letters = Short.letters, Label = 34, Typed = 200;
+export const Short = upTo(12, 1, 90), Greets = upTo(20, 2, 140), Long = upTo(30, 3, 220), Words = Short.told, Letters = Short.letters, Label = 34, Typed = 200;
 const Never = /\b(assistant|language model|chatbot|as an? ai|claude|anthropic|openai|gpt|prompt|quests?|side quest|level up|xp|hit ?points|game master|npc|happy to help|glad to help|how can i (help|assist)|feel free|certainly|absolutely|great question|sorry to hear|password|https?|www)\b|[<>{}[\]@#*_=\\|]|\d{3,}/i;
 const Written = /^[A-Za-z0-9 .,;:'"!?()\u2018\u2019\u201c\u201d\u2026-]*$/, Named = /[a-z]\.[a-z]{2,}/i;
 const Beside = { board: 'To the raft', come: 'Come with me.', stay: 'Wait here.', leave: 'Not now.', sit: 'Sit down here', row: 'You steer.', haul: { mast: 'Take an end', line: 'Haul the line', fire: 'Take the bellows', saw: 'Take the other end', cord: 'Hold the end', pole: 'Hold the pole' }, give: { coconut: 'Give the coconut', driftwood: 'Give the driftwood' }, look: 'Look there', point: { home: 'Point at the smoke', caps: 'Point at the red caps', mountain: 'Point at the mountain', salt: 'Point after the barges', saw: 'Point at the saw', fire: 'Point at the furnace', cay: 'Point at the cay', mast: 'Point at the mast', line: 'Point at the line', raft: 'Point at the raft', dock: 'Point at the dock', sea: 'Point out to sea', seat: 'Point at the seat' } };
@@ -98,10 +98,12 @@ export const fits = (text, most = Letters, words = Words) => typeof text === 'st
 const Hourly = [[/\b(good ?night|sleep well|sweet dreams)\b/i, ['evening', 'night']], [/\bgood evening\b/i, ['evening', 'night']], [/\bgood morning\b/i, ['morning']], [/\bgood (day|afternoon)\b/i, ['morning', 'day']]];
 export const isTimely = (text, hour) => !hour || Hourly.every(([says, hours]) => !says.test(text) || hours.includes(hour));
 
-export function threeOf(offers, may, hour = null) {
+export function threeOf(offers, may, hour = null, under = null) {
   const out = [], can = (o) => o.do === 'say' ? fits(o.say, Label + 8, 8) && o.say.length > 1 && isTimely(o.say, hour) : may.some((x) => x.do === o.do && x.with === (o.with ?? '')), has = (o) => out.some((x) => x.do === o.do && x.with === o.with && (o.do !== 'say' || x.say === o.say));
   const put = (o) => out.length < 3 && !has(o) && out.push(o);
+  if (under) out.push({ do: 'say', with: '', say: under });
   for (const o of Array.isArray(offers) ? offers : []) {
+    if (under && o?.do === 'say') continue;
     if (!o || typeof o !== 'object' || !Does.includes(o.do) || o.do === 'leave' || !can(o) || out.length >= 2) continue;
     put({ do: o.do, with: String(o.with ?? '').slice(0, 24), say: o.do === 'say' ? cleaned(o.say, Label + 8) : may.find((x) => x.do === o.do && x.with === (o.with ?? '')).label });
   }
@@ -122,11 +124,7 @@ export const untrue = (say, m) => (!m.lit && !m.knows?.includes('second') && !m.
 
 export const isAsked = (m) => ['words', 'said'].includes(m.why);
 
-export function roomOf(m) {
-  if (!isAsked(m)) return Short;
-  const text = m.words ?? m.chose?.say ?? '', before = (m.talk ?? []).filter(([who]) => !who).map(([, t]) => t);
-  return wantsMore(text, before.at(-1) === text ? before.slice(0, -1) : before) ? Long : Short;
-}
+export const roomOf = (m) => (isAsked(m) ? Long : m.spoken ? Greets : Short);
 
 const within = (text, room) => text.length <= room.letters && wordsIn(text) <= room.words, isOpen = (text) => /[?:,]["'\u201d\u2019)]*$/.test(text) || (text.match(/"/g) ?? []).length % 2 > 0 || (text.match(/\u201c/g) ?? []).length !== (text.match(/\u201d/g) ?? []).length;
 export function cutTo(text, room) {
@@ -134,6 +132,12 @@ export function cutTo(text, room) {
   const ends = [...text.matchAll(/[.!?\u2026]["'\u201d\u2019)]*(?=\s)/g)].map((e) => text.slice(0, e.index + e[0].length)).filter((t) => within(t, room) && !isOpen(t) && wordsIn(t) * 2 >= wordsIn(text));
   return ends.at(-1) ?? '';
 }
+
+const isEnd = (then, name) => {
+  const end = cleaned(then, 400);
+  return end.length > 0 && !/who\?$/i.test(end) && within(end, Long) && fits(end, Long.letters, Long.words) && end.toLowerCase().includes(nameIn(name).toLowerCase().split(' ')[0]);
+};
+const keepsTurn = (at, say) => !at || ({ begins: isKnock(say), who: /\bwho\b/i.test(say), asks: /\bwho\W*$/i.test(say), name: isName(say) && !isKnock(say) }[at.part] ?? true);
 
 export function passes(answer, m, world) {
   if (!answer || typeof answer !== 'object') return { why: 'no answer' };
@@ -146,13 +150,14 @@ export function passes(answer, m, world) {
     if (alike.length !== 1) return { why: `not possible now: ${deed} ${thing.slice(0, 24)}` };
     return passes({ ...answer, with: alike[0].with }, m, world);
   }
-  const whole = cleaned(answer.say, 400), say = cutTo(whole, roomOf(m)), asked = isAsked(m);
+  const at = partOf(m), whole = cleaned(answer.say, 400), say = cutTo(whole, roomOf(m)), asked = isAsked(m);
   if ((asked || (m.why === 'spoken' && answer.by !== 'rules')) && !whole) return { why: 'silent' };
   if (whole && !say) return { why: 'too long' };
   if (answer.by !== 'rules' && m.spoken && m.why !== 'spoken' && say && (m.talk ?? []).some(([who, text]) => who && text === say)) return asked ? { why: 'said before' } : passes({ ...answer, say: '' }, m, world);
   if (say && !fits(say, Long.letters, Long.words)) return { why: 'a word nobody here says' };
   if (say && untrue(say, m)) return { why: 'not so' };
+  if (answer.by !== 'rules' && !keepsTurn(at, say)) return { why: 'no knock' };
   if (deed === 'say' && !say) deed = 'nothing';
-  const offers = m.spoken ? threeOf(answer.offers, mayDo(after(m, { deed, with: thing }), world), m.hour) : [];
-  return { deed, with: thing, say, offers, ...(say && say !== whole ? { cut: true } : {}), ...(answer.learns && world.words.has(answer.learns) ? { learns: answer.learns } : {}), ...(answer.faces && world.sails(answer.faces) ? { faces: answer.faces } : {}) };
+  const offers = m.spoken ? threeOf(answer.offers, mayDo(after(m, { deed, with: thing }), world), m.hour, underIt(say, at)) : [];
+  return { deed, with: thing, say, offers, ...(at?.part === 'name' && isEnd(answer.then, say) ? { then: cleaned(answer.then, 400) } : {}), ...(say && say !== whole ? { cut: true } : {}), ...(answer.learns && world.words.has(answer.learns) ? { learns: answer.learns } : {}), ...(answer.faces && world.sails(answer.faces) ? { faces: answer.faces } : {}) };
 }
