@@ -39,15 +39,17 @@ it, so nothing here touches the saved game you already have.
   5 The city above the clouds 20 minutes.
   6 The city in the cave      20 minutes.
   7 The city under the sea    15 minutes.
-  8 The rocks at sea          Aboard the ship at home, late in the afternoon.
+  8 The rocks at sea          On your raft off the beach at home, late in the
+                              afternoon.
                               20 minutes.
-  9 Two evenings at home      For two players: both start it, one hosts. Aboard
-                              the ship at home, an hour and a half before dark.
+  9 Two evenings at home      For two players: both start it, one hosts. On
+                              your raft off the beach at home, an hour and a
+                              half before dark.
                               Go ashore and stay. Sleep by the fire when the
                               first evening is over, and stay for the second.
                               35 minutes.
   10 The great fall           Aboard the ship before the shore its path starts
-                              from, in the morning. 20 minutes.
+                              from, about noon. 20 minutes.
   11 A great city             Aboard the ship in the cliff city's bay, 300 m off
                               the quay, in the morning. For a minute or two you
                               lie on the open sea before it while the city is
