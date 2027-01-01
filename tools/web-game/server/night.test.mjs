@@ -295,7 +295,7 @@ test('the words: nothing foul, foreign or like an address comes through, however
 });
 
 test('the words: a thing by the thumb and the way out are held to the same', () => {
-  const m = sound(told(), world, 1), a = passes({ deed: 'nothing', with: '', say: '', offers: [{ do: 'say', with: '', say: 'Suck my d1ck' }, { do: 'say', with: '', say: 'www me' }, { do: 'leave', with: '', say: 'F u c k you' }] }, m, world);
+  const m = sound(told(), world, 1), a = passes({ deed: 'nothing', with: '', say: 'Sit, then.', offers: [{ do: 'say', with: '', say: 'Suck my d1ck' }, { do: 'say', with: '', say: 'www me' }, { do: 'leave', with: '', say: 'F u c k you' }] }, m, world);
   assert.ok(a.offers.length >= 2 && a.offers.every((o) => fits(o.say, 42, 8)), JSON.stringify(a.offers));
 });
 

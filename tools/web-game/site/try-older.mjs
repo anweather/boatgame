@@ -1,4 +1,4 @@
-// A world kept by an older version of the web game, found again by this one: an unseen browser plays the older version's own page on its own server, closes it; then this version stands at the same address on the same folder, and the same browser opens the plain address, sees its world in the list, goes in and stands where it stood; once more by the world's own link (`own`). `shared`: the same in the world everybody lands in. `open`: the older page is not closed but left open while the server changes under it; it goes on, and it and a friend with this version's page see one another, and Rar too when he tells the friend a long line. Usage: node tools/web-game/site/try-older.mjs <folder for pictures> <an older checkout with its site made and npm ci run in its server> [--part own|shared|open] (own if not said; the other two want an older version that has the shared world)
+// A world kept by an older version of the web game, found again by this one: an unseen browser plays the older version's own page on its own server, closes it; then this version stands at the same address on the same folder, and the same browser opens the plain address, is offered its world to go on in, goes in and stands where it stood; once more by the world's own link (`own`). `shared`: the same in the world everybody lands in. `open`: the older page is not closed but left open while the server changes under it; it goes on, and it and a friend with this version's page see one another, and Rar too when he tells the friend a long line. Usage: node tools/web-game/site/try-older.mjs <folder for pictures> <an older checkout with its site made and npm ci run in its server> [--part own|shared|open] (own if not said; the other two want an older version that has the shared world)
 import { mkdirSync, mkdtempSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -127,13 +127,11 @@ try {
     holds('whoever was in the shared world of the older version is asked to go on there', seen[0] === 'Continue' && /in the home village/.test(seen[1]), JSON.stringify(seen));
     await p.click('#go');
   } else {
-    await until(p, () => document.querySelectorAll('#worlds > li').length === 1 && document.getElementById('go').textContent === 'Play', null, 20000);
-    const seen = await p.evaluate(() => [document.getElementById('first-line').innerText, document.querySelector('#worlds > li')?.innerText ?? '']);
+    await until(p, () => document.querySelectorAll('#worlds > li').length === 1 && document.getElementById('go').textContent === 'Continue', null, 20000);
+    const seen = await p.evaluate(() => [document.getElementById('picked').innerText, document.querySelector('#worlds > li')?.innerText ?? '']);
     await shot(p, join(folder, 'older-first.png'));
-    holds('the world of the older version stands in the list, below the one everybody lands in', /You were in the home village/.test(seen[1]), JSON.stringify(seen));
-    holds('the first screen says that there are worlds of one\'s own', await p.evaluate(() => document.getElementById('more').textContent === 'Your worlds and more'));
-    await moreOf(p);
-    await p.click('#worlds > li .opens');
+    holds('the world of the older version is the one to go on in, and the shared one stands below', /You were in the home village/.test(seen[0]) && /hared/.test(seen[1]), JSON.stringify(seen));
+    await p.click('#go');
   }
   await until(p, (c) => location.pathname.endsWith(c), was.code, 15000);
   if (!(await until(p, () => window.walk?.state?.walking && document.getElementById('first').classList.contains('gone'), null, 12000))) await goes(p);
