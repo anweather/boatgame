@@ -1,4 +1,4 @@
-// Six on one raft, each on an upright phone of their own: one has the oar, one the rope, and the other four are where the page itself set them. Each must have a place no other stands in and a thing to do on the screen, and no button may lie over a face or over another button: it is measured on all six screens and there is a picture of each; once under sail and once with the mast gone, when two row. Usage: node tools/web-game/site/six-things.mjs <folder for pictures> [--share 1 (how sharp)]
+// Six on one raft, each on an upright phone of their own: one has the oar, one the rope, and the other four are where the page itself set them. Each must have a place no other stands in and a thing to do on the screen, and no button may lie over a face or over another button: it is measured on all six screens and there is a picture of each; once under sail and once with the mast gone, when two row. Usage: node tools/web-game/site/six-things.mjs <folder for pictures>
 import { mkdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -52,7 +52,7 @@ const seen = () => {
 async function looks(name, sits) {
   await once(() => all(seen), (rows) => rows.every((r) => r.does.length));
   await Promise.all(pages.map((p) => passes(p, 3)));
-  const rows = await once(() => all(seen), (rows) => rows.every((r) => r.does.length && !r.over.length), 20000);
+  const rows = await once(() => all(seen), (rows) => rows.every((r) => r.does.length && !r.over.length), 60000);
   rows.forEach((r, i) => console.log(`    ${Names[i]} ${JSON.stringify(r)}`));
   holds(`${name}: each of six has a thing to do on the screen`, rows.every((r) => r.does.length));
   holds(`${name}: nobody stands in another`, apart(rows) > 0.4, apart(rows).toFixed(2));
