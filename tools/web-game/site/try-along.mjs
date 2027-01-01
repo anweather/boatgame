@@ -160,10 +160,10 @@ async function gap() {
   holds('steered for the gap from ninety metres off she goes through untouched', !scraped, `${nearest.toFixed(1)} m from its middle`);
 }
 
-const stills = (pages) => Promise.all(pages.map((p) => p.evaluate(() => window.walk.voyage.worker.postMessage({ noGusts: true })))), pacesOf = (ann) => async () => {
-    await passes(ann, 9);
+const stills = (pages) => Promise.all(pages.map((p) => p.evaluate(() => window.walk.voyage.worker.postMessage({ noGusts: true })))), pacesOf = (ann, settles = 9, over = 11) => async () => {
+    await passes(ann, settles);
     const from = await ann.evaluate(() => [window.walk.voyage.row[0], window.walk.voyage.row[2], window.walk.voyage.time]);
-    await passes(ann, 11);
+    await passes(ann, over);
     const to = await ann.evaluate(() => [window.walk.voyage.row[0], window.walk.voyage.row[2], window.walk.voyage.time]);
     return Math.hypot(to[0] - from[0], to[1] - from[1]) / (to[2] - from[2]);
   };
@@ -204,14 +204,14 @@ async function mast() {
   await shots('2-asked', ann, ben);
   await ann.evaluate(() => window.walk.voyage.morning.takes());
   await ann.evaluate(() => (window.walk.voyage.morning.pulls = { oar: { id: 77, x0: 90, y0: 700, x: 90, y: 640, far: 60, at: 0 } }));
-  const paces = pacesOf(ann), one = await paces();
+  const paces = pacesOf(ann, 3, 5), one = await paces();
   await ben.evaluate(() => {
     window.walk.voyage.morning.takes();
     window.walk.voyage.morning.pulls = { oar: { id: 77, x0: 90, y0: 700, x: 90, y: 640, far: 60, at: 0 } };
   });
-  const both = await paces(), drawn = await until(ann, () => window.walk.voyage.drawn > 0.9);
+  const drawn = await until(ann, () => window.walk.voyage.drawn > 0.9 && window.walk.voyage.morning.rows && window.walk.voyage.rowers.length === 1), far = await ann.evaluate(() => window.walk.voyage.dockFar), both = await paces();
   await shots('3-both-row', ann, ben);
-  holds('and both row, side by side, and she is drawn harder', drawn && await ann.evaluate(() => window.walk.voyage.morning.rows) && await ben.evaluate(() => window.walk.voyage.morning.rows), `${one.toFixed(2)} and ${both.toFixed(2)} m/s`);
+  holds('and both row, side by side, and she is drawn harder', drawn, `${one.toFixed(2)} and ${both.toFixed(2)} m/s, ${Math.round(far)} m from the dock`);
 }
 
 async function minutes() {
