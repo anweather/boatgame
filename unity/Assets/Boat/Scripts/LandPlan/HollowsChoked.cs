@@ -151,19 +151,27 @@ public sealed class HollowsChoked
     bool[] Leaves()
     {
         var been = new bool[floor.Length];
-        var next = new Queue<int>();
+        var next = new int[floor.Length];
+        int known = 0;
         void Take(int k)
         {
             been[k] = true;
-            if (narrow == null || !narrow[k]) next.Enqueue(k);
+            if (narrow == null || !narrow[k]) next[known++] = k;
+        }
+        void From(int k, int o)
+        {
+            for (int g = first[o]; g < first[o + 1]; g++)
+                if (!been[g] && Steps(g, k, room)) Take(g);
         }
         for (int k = 0; k < floor.Length; k++)
             if (free[k] && !shut[k]) Take(k);
-        while (next.Count > 0)
+        while (known > 0)
         {
-            int k = next.Dequeue();
-            foreach (int g in Around(k, true))
-                if (!been[g] && Steps(g, k, room)) Take(g);
+            int k = next[--known], c = column[k], i = c % wide;
+            if (c >= wide) From(k, c - wide);
+            if (i > 0) From(k, c - 1);
+            if (i < wide - 1) From(k, c + 1);
+            if (c < wide * (deep - 1)) From(k, c + wide);
         }
         return been;
     }
