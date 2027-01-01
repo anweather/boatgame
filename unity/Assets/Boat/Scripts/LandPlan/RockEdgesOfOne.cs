@@ -38,11 +38,11 @@ sealed class RockEdgesOfOne
     readonly int first, count, many;
     readonly int[] group, at;
     readonly bool[] folded;
-    readonly HashSet<(int, int)> paired = new();
-    readonly List<(int triangle, Edge edge)> hard = new();
-    readonly List<(int from, int to)> met = new();
-    readonly List<(int a, int b)> ends = new();
-    readonly List<(int one, int other)> pairs = new();
+    readonly HashSet<(int, int)> paired;
+    readonly List<(int triangle, Edge edge)> hard;
+    readonly List<(int from, int to)> met;
+    readonly List<(int a, int b)> ends;
+    readonly List<(int one, int other)> pairs;
     readonly int[,] chosen;
     readonly float widest;
     int twins;
@@ -51,12 +51,14 @@ sealed class RockEdgesOfOne
     {
         (this.verts, this.faces, this.first, this.count, many) = (verts, faces, first, count, count / 3);
         this.widest = widest;
+        (paired, pairs) = (new HashSet<(int, int)>(count / 2), new List<(int one, int other)>(count / 2));
+        (hard, met, ends) = (new List<(int triangle, Edge edge)>(count), new List<(int from, int to)>(count), new List<(int a, int b)>(count));
         chosen = new int[many, RockEdges.Edges + 1];
         group = new int[many];
         for (int t = 0; t < many; t++) group[t] = t;
         at = new int[count];
         folded = new bool[many];
-        var places = new Dictionary<Vector3, int>();
+        var places = new Dictionary<Vector3, int>(count / 4);
         for (int k = 0; k < count; k++)
         {
             if (!places.TryGetValue(verts[first + k], out int p)) places[verts[first + k]] = p = places.Count;
@@ -88,7 +90,7 @@ sealed class RockEdgesOfOne
 
     void Joined(int places)
     {
-        var beside = new Dictionary<(int, int), int>();
+        var beside = new Dictionary<(int, int), int>(count / 2);
         var onRim = new bool[places];
         for (int k = 0; k < count; k++)
         {

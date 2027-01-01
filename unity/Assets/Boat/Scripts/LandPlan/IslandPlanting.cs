@@ -230,6 +230,8 @@ public sealed partial class IslandPlanting
         return true;
     }
 
+    readonly System.Threading.ThreadLocal<List<Tried>> filling = new(() => new List<Tried>());
+
     internal struct Tried
     {
         public PlantedPiece piece;
@@ -247,9 +249,11 @@ public sealed partial class IslandPlanting
         var rows = new List<Tried>[cells];
         GridRows.Each(cells, j =>
         {
-            var row = new List<Tried>();
+            var row = filling.Value;
+            row.Clear();
             for (int i = 0; i < cells; i++) Try(rule, index, i, j, row);
-            if (row.Count > 0) rows[j] = row;
+            if (row.Count > 0) rows[j] = new List<Tried>(row);
+            row.Clear();
         });
         for (int j = 0; j < cells; j++)
         {

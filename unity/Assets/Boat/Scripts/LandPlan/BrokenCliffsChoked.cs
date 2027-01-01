@@ -14,14 +14,14 @@ public sealed partial class BrokenCliffs
         public readonly Dictionary<(int x, int z), (int lo, int hi)> spans = new();
         public readonly List<(int x, int z)> all;
         public readonly int x = int.MaxValue, z = int.MaxValue, wide, deep;
-        public readonly (int[] many, List<float> floor, List<float> roof)[] made;
+        public readonly (int[] many, float[] floor, float[] roof)[] made;
 
         public CubeTiles(List<(int x, int y, int z)> chunks)
         {
             foreach (var (cx, cy, cz) in chunks) spans[(cx, cz)] = spans.TryGetValue((cx, cz), out var had) ? (Mathf.Min(had.lo, cy), Mathf.Max(had.hi, cy)) : (cy, cy);
             all = new List<(int x, int z)>(spans.Keys);
             all.Sort();
-            made = new (int[], List<float>, List<float>)[all.Count];
+            made = new (int[], float[], float[])[all.Count];
             int east = int.MinValue, north = int.MinValue;
             foreach (var (tx, tz) in all) (x, z, east, north) = (Mathf.Min(x, tx), Mathf.Min(z, tz), Mathf.Max(east, tx), Mathf.Max(north, tz));
             if (all.Count > 0) (wide, deep) = ((east - x + 1) * Side, (north - z + 1) * Side);
@@ -59,13 +59,17 @@ public sealed partial class BrokenCliffs
         var hold = Hold(CliffKey.CellOf(CliffKey.Near));
         var tiles = new CubeTiles(BrokenSkin.Chunks(this, 1f));
         if (tiles.all.Count == 0) return;
+        using var filling = new System.Threading.ThreadLocal<(List<float> floor, List<float> roof)>(() => (new List<float>(), new List<float>()));
         LowWork.For(0, tiles.all.Count, t =>
         {
             var seen = new Seen();
             var at = tiles.all[t];
             var stands = new uint[tiles.spans[at].hi - tiles.spans[at].lo + 1][];
             for (int y = 0; y < stands.Length; y++) stands[y] = hold.Tidied(at.x, tiles.spans[at].lo + y, at.z, seen);
-            var (many, floor, roof) = tiles.made[t] = (new int[CubeTiles.Side * CubeTiles.Side], new List<float>(), new List<float>());
+            var (floor, roof) = filling.Value;
+            floor.Clear();
+            roof.Clear();
+            var many = new int[CubeTiles.Side * CubeTiles.Side];
             var tops = hold.Tops(at.x, at.z, seen);
             for (int o = 0; o < many.Length; o++)
             {
@@ -73,6 +77,7 @@ public sealed partial class BrokenCliffs
                 Floors(stands, at.x, at.z, o, tiles.spans[at].lo, tops[2 * o], tops[2 * o + 1], seen, floor, roof);
                 many[o] = floor.Count - had;
             }
+            tiles.made[t] = (many, floor.ToArray(), roof.ToArray());
         });
         var hollows = tiles.Choked();
         int x0 = tiles.x * CubeTiles.Side, z0 = tiles.z * CubeTiles.Side;

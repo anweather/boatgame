@@ -23,7 +23,9 @@ public sealed class HollowsChoked
         free = new bool[floor.Length];
         shut = new bool[floor.Length];
         Columns(freeColumn);
-        for (int round = 0; round < Rounds && Choke() > 0; round++) { }
+        bool[] leaves = new bool[floor.Length], seen = new bool[floor.Length];
+        var next = new int[floor.Length];
+        for (int round = 0; round < Rounds && Choke(leaves, seen, next) > 0; round++) { }
     }
 
     public sealed class Packed
@@ -111,7 +113,8 @@ public sealed class HollowsChoked
         narrow = new bool[floor.Length];
         for (int k = 0; k < narrow.Length; k++) narrow[k] = !Opens(k, 3) && !Opens(k, 5) || !Opens(k, 1) && !Opens(k, 7);
         var seen = new bool[floor.Length];
-        var leaves = surely = Leaves();
+        var leaves = surely = new bool[floor.Length];
+        Leaves(leaves, new int[floor.Length]);
         var all = new List<(int, int, int)>();
         for (int k = 0; k < floor.Length; k++)
         {
@@ -148,10 +151,9 @@ public sealed class HollowsChoked
         return around;
     }
 
-    bool[] Leaves()
+    void Leaves(bool[] been, int[] next)
     {
-        var been = new bool[floor.Length];
-        var next = new int[floor.Length];
+        System.Array.Clear(been, 0, been.Length);
         int known = 0;
         void Take(int k)
         {
@@ -173,12 +175,12 @@ public sealed class HollowsChoked
             if (i < wide - 1) From(k, c + 1);
             if (c < wide * (deep - 1)) From(k, c + wide);
         }
-        return been;
     }
 
-    int Choke()
+    int Choke(bool[] leaves, bool[] seen, int[] next)
     {
-        bool[] leaves = Leaves(), seen = new bool[floor.Length];
+        Leaves(leaves, next);
+        System.Array.Clear(seen, 0, seen.Length);
         int choked = 0;
         left = 0;
         for (int k = 0; k < floor.Length; k++)

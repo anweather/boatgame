@@ -1674,7 +1674,7 @@ public sealed partial class BrokenCliffs
             return ref sparedHere;
         }
 
-        readonly Drum[] combs = new Drum[256];
+        Drum[] combs;
 
         CliffHold.Topped[] tops;
 
@@ -1699,6 +1699,7 @@ public sealed partial class BrokenCliffs
 
         internal Drum DrumAt(BrokenCliffs of, int x, int y, int z)
         {
+            combs ??= new Drum[256];
             int lx = (int)((long)y * of.leanX / 1024), lz = (int)((long)y * of.leanZ / 1024), u = x - lx, v = z - lz, row = Down(v, Drum.Apart * 7 / 8);
             long least = long.MaxValue;
             int best = 0;
