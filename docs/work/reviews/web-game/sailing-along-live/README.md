@@ -7,7 +7,7 @@ No person, no real phone and no real mind has tried it: it was played by hidden 
 
 ## What is not right, worst first
 
-1. **GitHub's own run is not tried.** ROUNDS
+1. **GitHub's own run is not tried.** On two cores here its steps add up to some 31 minutes: 6 to make the site, 8 for the tests, 17 for the scenes. On GitHub's slower cores it will be more; slowed as below the scenes alone took 33 to 39 minutes. So 50 should do, but I have not seen it.
 2. **For the two who stand by the mast the thing to do is thin:** "show what you see" points at whatever is in the middle of their picture. They get it when both seats at the bow are taken. Whether that is enough on a calm sea, only people can say.
 3. **Somebody tall may stand close before whoever steers or rows**, and cover much of an upright phone. No button lies on a face, but the view is narrow.
 4. **A page that needs over nine seconds to reach the server** says "Couldn't reach your world" and asks for one more touch. The live version does the same; I met it once, with six pages loading on two slowed cores, and left it.
@@ -56,20 +56,21 @@ These are read in the code; the scenes ask the tap, the walk, the rope and the l
 |---|---|
 | Tests | the walk 204, the crossing 119, the site, the phone and the pipeline 107, the room and the people 190, the crossing over the real room 2: all pass. 153 of the walk's and one of the room's are left out on this machine, as before |
 | Lint | no errors |
-| **The scenes, slowed as in 717** | SLOWED |
-| At full speed on two cores | TWOCORES |
+| **The scenes, slowed as in 717** | three rounds in a row, 78 of 78 at the first try, 33 to 39 minutes each. Three rounds before them were not clean, see below |
+| At full speed on two cores | all 26 at the first try, 17 minutes |
 | **A world from the live version** (0f5caf8e7) | found again at the same spot, a world of one's own and the shared one |
 | **A page of it left open while the server changes** | finds the new server by itself, stands where it stood, and sees a friend with the new page |
 | No key, server's name or address | looked for in all that changed: none |
 
 **The pipeline has 26 scenes now**, eight more than before. From 706: `tied`, `evening`, `asleep`, `calls`, `waits`, `along`, `oars`. New: `things`, the six phones of the picture, which measures that nobody stands in another and no button lies on a face or on another button. They wait for what they ask. The workflow's limit is 50 minutes now, before 40.
 
-The first rounds were not clean, and each time it was the scene:
+What was wrong in the first rounds was the scene each time:
 
 | | |
 |---|---|
 | `tied` | said no to a raft that was tied, but lay further off than the scene allowed. It allows as far as her line is long |
 | `oars` | measured for so long that the raft was at the shore before it asked |
+| `back` | passed, but once tapped the wrong sign and waited six minutes, and did not say so. It looks to the mast first and asks whether the sail is up. This came after two of the three clean rounds, so I ran it alone three more times slowed and once at full speed: all yes, each at the first try |
 | `things` | let phones load two at a time, and one met the nine seconds above. They come one by one |
 
 The images were built here with the server's packages already in their base, since a container cannot reach the net from this machine. The Dockerfiles are unchanged. After the images only scenes, words about them and the workflow's limit changed.
