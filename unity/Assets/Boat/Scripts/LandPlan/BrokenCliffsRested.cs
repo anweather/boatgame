@@ -30,39 +30,76 @@ public sealed partial class BrokenCliffs
 
     const int RestAcross = RestWide + 1 + 2 * RestPasses;
 
-    static int NextTo(int c) => c == 0 ? 1 : c == 1 ? -1 : c == 2 ? RestAcross : -RestAcross;
-
-    static void Passed(float[] now, System.Func<int, float, float, float> meets)
+    static bool Spills(float[] now, float[] before, float[] was)
     {
         const int W = RestAcross;
-        var before = new float[W * W];
-        for (int pass = 0; pass < RestPasses; pass++)
+        System.Array.Copy(now, before, now.Length);
+        bool any = false;
+        for (int k = W + 1; k < W * W - W - 1; k++)
         {
-            System.Array.Copy(now, before, now.Length);
-            for (int k = W + 1; k < W * W - W - 1; k++)
-                for (int c = 0; c < 4; c++) now[k] = meets(k, now[k], before[k + NextTo(c)]);
+            float had = was[k], high = now[k];
+            if (had <= NoHeap) continue;
+            high = Over(high, had, before[k + 1]);
+            high = Over(high, had, before[k - 1]);
+            high = Over(high, had, before[k + W]);
+            high = Over(high, had, before[k - W]);
+            any |= high != now[k];
+            now[k] = high;
         }
+        return any;
+    }
+
+    static float Over(float mine, float had, float beside) => beside > NoHeap && beside - had < SpillsMost ? Mathf.Max(mine, beside - RestSteep) : mine;
+
+    static bool Lowers(float[] now, float[] before)
+    {
+        const int W = RestAcross;
+        System.Array.Copy(now, before, now.Length);
+        bool any = false;
+        for (int k = W + 1; k < W * W - W - 1; k++)
+        {
+            float low = Mathf.Min(Mathf.Min(before[k + 1], before[k - 1]), Mathf.Min(before[k + W], before[k - W])) + RestSteep;
+            if (low >= now[k]) continue;
+            now[k] = low;
+            any = true;
+        }
+        return any;
     }
 
     float[] Spilled(int x0, int z0)
     {
         const int S = RestWide + 1, W = RestAcross;
-        float[] was = new float[W * W], edge = new float[W * W];
+        float[] was = new float[W * W], all = new float[S * S];
+        bool lies = false;
         for (int k = 0; k < was.Length; k++)
         {
-            float x = x0 - RestPasses + k % W, z = z0 - RestPasses + k / W;
-            was[k] = Poured(x, z);
-            edge[k] = InHole(x, z) && (Wall(x, z) || was[k] > Drawn(x, z)) ? float.MaxValue : Drawn(x, z) - UnderTurf;
+            was[k] = Poured(x0 - RestPasses + k % W, z0 - RestPasses + k / W);
+            lies |= was[k] > NoHeap;
         }
-        var now = (float[])was.Clone();
-        Passed(now, (k, mine, beside) => was[k] > NoHeap && beside > NoHeap && beside - was[k] < SpillsMost ? Mathf.Max(mine, beside - RestSteep) : mine);
-        Passed(edge, (_, mine, beside) => Mathf.Min(mine, beside + RestSteep));
-        var all = new float[S * S];
+        float[] now = (float[])was.Clone(), before = new float[W * W];
+        for (int pass = 0; lies && pass < RestPasses && Spills(now, before, was); pass++) { }
+        bool spilled = false;
         for (int k = 0; k < all.Length; k++)
         {
-            int o = (k / S + RestPasses) * W + k % S + RestPasses;
-            all[k] = now[o] <= was[o] ? was[o] : Mathf.Max(was[o], Clear(x0 + k % S, z0 + k / S, Mathf.Min(now[o], edge[o]), RestSteep));
+            int o = Inner(k);
+            all[k] = was[o];
+            spilled |= now[o] > was[o];
+        }
+        if (!spilled) return all;
+        var edge = new float[W * W];
+        for (int k = 0; k < edge.Length; k++)
+        {
+            float x = x0 - RestPasses + k % W, z = z0 - RestPasses + k / W, drawn = Drawn(x, z);
+            edge[k] = InHole(x, z) && (Wall(x, z) || was[k] > drawn) ? float.MaxValue : drawn - UnderTurf;
+        }
+        for (int pass = 0; pass < RestPasses && Lowers(edge, before); pass++) { }
+        for (int k = 0; k < all.Length; k++)
+        {
+            int o = Inner(k);
+            if (now[o] > was[o]) all[k] = Mathf.Max(was[o], Clear(x0 + k % S, z0 + k / S, Mathf.Min(now[o], edge[o]), RestSteep));
         }
         return all;
+
+        static int Inner(int k) => (k / S + RestPasses) * W + k % S + RestPasses;
     }
 }
