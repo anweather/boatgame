@@ -4,7 +4,7 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { aboard, lets, pair, quiet, stands, steers, taps, there } from './asea.mjs';
-import { browsed, facts, goes, passes, shot, until } from './browsers.mjs';
+import { browsed, facts, goes, passes, shot, tapsWhere, until } from './browsers.mjs';
 
 const args = process.argv.slice(2), folder = args[0], part = args.includes('--part') ? args[args.indexOf('--part') + 1] : null, Salt = 'salt-quarter', Parts = ['sails', 'rar', 'saw', 'small', 'later'];
 mkdirSync(folder, { recursive: true });
@@ -89,7 +89,7 @@ async function sails() {
 async function sawn(p, friend) {
   const from = Date.now();
   for (let i = 0; i < 60 && (await thing(p)).has !== 1 && (!friend || (await thing(friend)).has !== 1); i++) {
-    for (const q of friend ? [p, friend] : [p]) if (await q.evaluate(() => window.walk.voyage.thing.wants?.does === 'pullsIt' && !!window.walk.voyage.thing.signAt)) await taps(q, 3000);
+    for (const q of friend ? [p, friend] : [p]) await tapsWhere(q, () => window.walk.voyage.thing.wants?.does === 'pullsIt' && window.walk.voyage.thing.signAt);
     await passes(p, friend ? 0.9 : 2);
   }
   return { by: (await thing(p)).has === 1 ? p : friend && (await thing(friend)).has === 1 ? friend : null, long: seconds(from) };

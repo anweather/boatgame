@@ -152,7 +152,7 @@ try {
   await (part === 'told' ? toldPart : outPart)();
 } catch (e) {
   holds(`played to its end: ${e.message.split('\n')[0]}`, false);
-  for (const c of b.browser.contexts()) for (const p of c.pages()) await facts(p).then((f) => console.log('   ', p.name, JSON.stringify(f)), () => {});
+  for (const p of b.pages()) await facts(p).then((f) => console.log('   ', p.name, JSON.stringify(f)), () => {});
 }
 holds('no page complained', !b.said.length, b.said.slice(0, 4).join(' | '));
 writeFileSync(join(folder, `${part}.txt`), `${done.join('\n')}\n`);

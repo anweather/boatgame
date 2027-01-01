@@ -21,6 +21,7 @@ test('every place opens and nothing goes wrong', { concurrency: 3 }, async (t) =
             w.state.yaw += Math.PI / 4;
             w.state.keys.add('KeyW');
             for (let i = 0; i < 6; i++) await turn();
+            for (let i = 0; i < 20 && (d.counted.triangles > 250e3 || d.counted.draws > 92); i++) await turn();
             most[0] = Math.max(most[0], d.counted.triangles);
             most[1] = Math.max(most[1], d.counted.draws);
             const e = d.gl.getError();

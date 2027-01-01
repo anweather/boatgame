@@ -15,7 +15,7 @@ if (!part) {
 
 const b = await browsed(standin ? { line: { rate: 30, lost: 0.1, least: 0.15, late: 0.05 } } : { server: { late: 75, more: 25, limits: part === 'ends' ? { empty: Forgets, held: Forgets } : {} } }), wrong = [], done = [], dumps = [];
 const holds = (what, fine, more = '') => {
-  if (!fine) for (const c of b.browser.contexts()) for (const p of c.pages()) dumps.push(facts(p).then((f) => console.log('   ', p.name, JSON.stringify(f)), () => {}));
+  if (!fine) for (const p of b.pages()) dumps.push(facts(p).then((f) => console.log('   ', p.name, JSON.stringify(f)), () => {}));
   done.push(`${fine ? 'yes' : 'NO '} ${part}: ${what}${more ? ` (${more})` : ''}`);
   console.log(done.at(-1));
   if (!fine) wrong.push(what);
@@ -504,8 +504,8 @@ async function ends() {
   await goes(ann);
   const link = pathOf(ann);
   await up(ann);
-  const crowd = await Promise.all(Array.from({ length: 7 }, async () => {
-    const context = await b.browser.newContext(), p = await context.newPage();
+  const theirs = await b.launched(), crowd = await Promise.all(Array.from({ length: 7 }, async () => {
+    const context = await theirs.newContext(), p = await context.newPage();
     await p.route('**/main.*.js', (r) => r.abort());
     await p.goto(b.at + link);
     return p;

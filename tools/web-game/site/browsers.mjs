@@ -1,4 +1,4 @@
-// Unseen browsers for trying the site: each somebody of their own (a context: nothing shared but the server), a computer or a phone of 390 by 844, with a line as slow or lossy as one likes, and what the tries ask of them. Used by try.mjs, times.mjs and pictures.mjs. A page opened `as` another is the same browser later: it has that one's memory. `again()` ends the server and begins it anew. With WEB_GAME_AT=<port> they play what listens there on this machine (the images just built: web-game/pipeline/played.mjs), over the same bad line, and not the files and the server of this folder.
+// Unseen browsers for trying the site: each somebody of their own (a browser each, as each player has a device: one that loads a place holds up no other's picture; nothing shared but the server), a computer or a phone of 390 by 844, with a line as slow or lossy as one likes, and what the tries ask of them. Used by try.mjs, times.mjs and pictures.mjs. A page opened `as` another is the same browser later: it has that one's memory. `again()` ends the server and begins it anew. With WEB_GAME_AT=<port> they play what listens there on this machine (the images just built: web-game/pipeline/played.mjs), over the same bad line, and not the files and the server of this folder.
 import { createRequire } from 'node:module';
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -28,9 +28,9 @@ async function builtAt(port, { late = 5, more = 10 } = {}) {
 }
 
 export async function browsed({ line, folder, server = null } = {}) {
-  const built = server && Number(process.env.WEB_GAME_AT), own = built ? await builtAt(built, server) : server ? await roomed(server) : null, site = own?.site ?? await served(folder, 0, line, own?.port, own?.road.port), browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] }), said = [];
+  const built = server && Number(process.env.WEB_GAME_AT), own = built ? await builtAt(built, server) : server ? await roomed(server) : null, site = own?.site ?? await served(folder, 0, line, own?.port, own?.road.port), ours = [], launched = async () => ours[ours.push(await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] })) - 1], pages = () => ours.flatMap((o) => o.contexts()).flatMap((c) => c.pages()), said = [];
   const opens = async (path = '', { name = '', phone = false, size = phone ? [390, 844] : [800, 450], scale = 1, share = 0.4, mbit = 0, before = null, as = null } = {}) => {
-    const context = as?.context() ?? await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: phone, isMobile: phone, deviceScaleFactor: scale }), page = await context.newPage();
+    const context = as?.context() ?? await (await launched()).newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: phone, isMobile: phone, deviceScaleFactor: scale }), page = await context.newPage();
     context.setDefaultTimeout(Patience);
     await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
     await page.addInitScript((s) => {
@@ -79,11 +79,11 @@ export async function browsed({ line, folder, server = null } = {}) {
     if (path !== 'about:blank') await page.goto(site.at + path);
     return page;
   };
-  return { opens, said, at: site.at, browser, ...own, again: () => own.again(), close: async () => (await pace(browser), await browser.close(), site.close(), own?.road.close(), await own?.room?.closes(), await own?.kept?.ends()) };
+  return { opens, said, at: site.at, launched, pages, ...own, again: () => own.again(), close: async () => (await pace(pages()), await Promise.all(ours.map((o) => o.close())), site.close(), own?.road.close(), await own?.room?.closes(), await own?.kept?.ends()) };
 }
 
-async function pace(browser) {
-  const all = await Promise.all(browser.contexts().flatMap((c) => c.pages()).map((p) => p.evaluate(() => (window.gaps_ ?? []).sort((a, b) => a - b)).catch(() => []))), of = all.filter((g) => g.length);
+async function pace(pages) {
+  const all = await Promise.all(pages.map((p) => p.evaluate(() => (window.gaps_ ?? []).sort((a, b) => a - b)).catch(() => []))), of = all.filter((g) => g.length);
   if (of.length) console.log(`a picture came every ${Math.round(Math.max(...of.map((g) => g[g.length >> 1])))} ms on the slowest page, ${Math.round(Math.max(...of.map((g) => g[Math.floor(g.length * 0.99)])))} ms the slowest one in a hundred, ${Math.round(Math.max(...of.map((g) => g.at(-1))))} ms the longest`);
 }
 
