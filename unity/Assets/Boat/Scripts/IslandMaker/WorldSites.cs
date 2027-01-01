@@ -178,6 +178,12 @@ public sealed class WorldSites
         return (w.cityKeys, w.passedOver);
     }
 
+    public static List<Vector2> CityCentres(int worldSeed, List<PlacedIsland> placed)
+    {
+        var w = Chosen(worldSeed, placed, HomeCityWithinKm);
+        return w.cityKeys.ConvertAll(w.CentreOf);
+    }
+
     public static Vector2 Mark(int worldSeed, int k)
     {
         float shift = Seeded.Unit(worldSeed, 7, 62);

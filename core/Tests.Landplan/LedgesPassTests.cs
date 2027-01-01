@@ -57,7 +57,7 @@ public class LedgesPassTests
     [Test]
     public void TheSkinIsWholeAndTheSameFromTheSameSeed()
     {
-        LedgesSkin Skin() => LedgesSkin.Of(pass.rock, new Vector3(-6f, -1f, 0f), new Vector3(6f, 10f, 12f), 0.3f, pass.Bare, _ => true).Lit();
+        LedgesSkin Skin() => LedgesSkin.Of(pass.rock, new Vector3(-6f, -1f, 0f), new Vector3(6f, 10f, 12f), 0.3f, pass.Bare, _ => true).Lighted();
         LedgesSkin a = Skin(), b = Skin();
         Assert.That(a.verts, Is.EqualTo(b.verts));
         Assert.That(a.tris, Is.EqualTo(b.tris));

@@ -27,8 +27,8 @@ public static class LedgesMade
         clock.Restart();
         var skin = LedgesSkin.Of(pass.rock, new Vector3(-29f, -1.6f, -6f), new Vector3(36f, 16f, 45f), cell, pass.Bare, _ => true);
         double made = clock.Elapsed.TotalSeconds;
-        skin.Lit();
-        foreach (var at in new[] { pass.Seat, pass.Left }) skin.Takes(LedgesSkin.Of(pass.small, at - new Vector3(1.3f, 0.75f, 1.3f), at + new Vector3(1.3f, 0.85f, 1.3f), 0.042f, pass.Bare, _ => true).Lit());
+        skin.Lighted();
+        foreach (var at in new[] { pass.Seat, pass.Left }) skin.Takes(LedgesSkin.Of(pass.small, at - new Vector3(1.3f, 0.75f, 1.3f), at + new Vector3(1.3f, 0.85f, 1.3f), 0.042f, pass.Bare, _ => true).Lighted());
         Console.WriteLine($"skin {made:0.0} s, lit {clock.Elapsed.TotalSeconds - made:0.0} s: {skin.tris.Count / 3} triangles, {skin.verts.Count} corners");
         clock.Restart();
         var walk = pass.Walk(0f);

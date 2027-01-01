@@ -53,6 +53,13 @@ public static class HomeLane
         }
     }
 
+    public static void LayTheRest(int worldSeed)
+    {
+        INearestCity by;
+        lock (found) by = finder;
+        by?.LayTheRest(worldSeed);
+    }
+
     public static void FoundBy(INearestCity by)
     {
         lock (found)

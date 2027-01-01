@@ -196,7 +196,7 @@ public sealed class LedgesSkin
         return seen / Mathf.Max(all, 1e-4f);
     }
 
-    public LedgesSkin Lit()
+    public LedgesSkin Lighted()
     {
         var sky = new Color[verts.Count];
         var lies = new Vector2[verts.Count];
