@@ -1,5 +1,5 @@
 {
- "at": "2027-01-01T00:16:53-07:00",
+ "at": "2027-01-01T02:53:01-07:00",
  "days": [
   {
    "d": "2026-12-19",
@@ -80,6 +80,12 @@
  "ask": null,
  "log": [
   {
+   "title": "Dam and steps joined",
+   "line": "Build 7 in Unity",
+   "at": "2027-01-01T02:55:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-7/docs/work/reviews/seventh-build"
+  },
+  {
    "title": "Way out of every crater",
    "line": "For build seven",
    "at": "2027-01-01T00:05:00-07:00",
@@ -144,12 +150,6 @@
    "line": "For build seven",
    "at": "2026-12-31T15:48:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/perf/birds-and-the-first-stop"
-  },
-  {
-   "title": "No more floating hillsides",
-   "line": "For build seven",
-   "at": "2026-12-31T15:21:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/bugfix/brooks-over-cut-rock/docs/research/looks/brooks-over-cut-rock"
   }
  ]
 }
