@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const GB = 1024 ** 3, MOST = 3, TOGETHER = 8, FREE = 10, ROOM = 4.5, SETTLES = 60_000, EACH = 3;
 const players = ['mcc.exe', 'mcclauncher.exe'], game = 'boat.exe', HOUR = 3600_000;
-const ours = /[\\/]\.claude[\\/]worktrees[\\/]/i, saves = /-save-folder[ =]+("[^"]*"|\S+)/i;
+const ours = /[\\/](\.claude[\\/]worktrees|Temp[\\/]claude[\\/]s[\\/]\d+[\\/]scratchpad)[\\/]/i, saves = /-save-folder[ =]+("[^"]*"|\S+)/i;
 const measuring = process.env.MEASURING;
 const here = dirname(fileURLToPath(import.meta.url));
 const exe = process.env.NOPLACEHOLDS ?? join(here, 'bin/Release/net8.0/noplaceholds.exe');
