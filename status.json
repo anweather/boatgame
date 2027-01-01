@@ -1,5 +1,5 @@
 {
- "at": "2027-01-01T11:26:55-07:00",
+ "at": "2027-01-01T11:31:36-07:00",
  "days": [
   {
    "d": "2026-12-19",
@@ -77,16 +77,12 @@
   "all": 294
  },
  "workers": 3,
- "ask": {
-  "title": "Approve web update",
-  "line": "Room for all six",
-  "url": "https://github.com/anweather/boatgame/actions/runs/53176125651"
- },
+ "ask": null,
  "log": [
   {
-   "title": "Web update passed checks",
-   "line": "Waits for you",
-   "at": "2027-01-01T11:26:55-07:00",
+   "title": "Web update is out",
+   "line": "Room for all six",
+   "at": "2027-01-01T11:31:36-07:00",
    "url": "https://github.com/anweather/boatgame/actions/runs/53176125651"
   },
   {
