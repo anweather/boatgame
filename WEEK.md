@@ -302,6 +302,7 @@ The user, after the evening of play: **"start focusing on some more performance 
 - **Mac round 37 (1 Jan, 03:35): goes into develop with known faults** 5/cone (2 places, 8.1 m2; goes with 719), memory to make an island 423 MB for 419 (goes with #1827), MadeLookTests 799 rocks and the walking page's stale clouds (both: cloud worker 720, chore/round-37-clouds-and-rocks, started 03:42). GreatFallWalkTests green in worlds 1, 2, 8. Next brief number 721.
 - **717 judged yes (1 Jan, 03:40)**: six on a raft, longer jokes, seven faults of slow phones mended; 0f5caf8e7 pushed to release/web-game. After GitHub's checks it waits for the user's approval. Once live: the Mac asks the real Rar for five jokes and looks at /minds; six on a raft. 706 (sailing along) is the next web version.
 - **721 started (1 Jan, 03:52)**: sailing along (706) joined onto 0f5caf8e7, branch stack/web-game-sailing-along. Cloud: 720 and 721, no more. Next brief number 722.
+- **The web game's next version passed GitHub's checks (1 Jan, 03:56)**, no scene shaky, run 53126580911; waits for the user's approval.
 - **The user's next build** = `bugfix/broken-clouds` + `bugfix/the-village-by-night` (+ the hole if READY by then). Next brief after that for a cloud worker: three ways of showing speech on one web page, for the user to choose.
 - `look/1745-true-to-size` is in `stack/after-the-evening`, behind `-true-size`, off.
 
