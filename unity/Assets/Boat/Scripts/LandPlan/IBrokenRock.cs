@@ -18,6 +18,13 @@ public interface IBrokenRock
     bool Seated(ref Vector3 at);
 }
 
+public static class RockFell
+{
+    public const float By = 0.3f;
+
+    public static bool FellFrom(this IBrokenRock rock, Vector2 at, float ground) => rock.InHole(at.x, at.y) && rock.TopAt(at.x, at.y, ground + By) < ground - By;
+}
+
 public interface ILooksAgain
 {
     void LookAgain();

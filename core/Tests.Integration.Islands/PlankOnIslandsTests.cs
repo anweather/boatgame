@@ -69,6 +69,21 @@ public class PlankOnIslandsTests
     }
 
     [Test]
+    public void NoLooseStoneHangsWhereTheRockFellAway()
+    {
+        bool was = UnderfootLook.On;
+        UnderfootLook.On = true;
+        var island = PlankRaised.Of(PlankPlaces.All.First(p => p.world == 1 && p.key == 537067584), true);
+        UnderfootLook.On = was;
+        var rock = island.Of<BrokenCliffsStep.Made>().rock;
+        bool Held(Vector3 v) => new[] { Vector3.zero, Vector3.right, Vector3.left, Vector3.forward, Vector3.back }.Select(w => v + w * 0.5f).Any(p => !rock.InHole(p.x, p.z) || v.y - rock.TopAt(p.x, p.z, v.y + 0.5f) < 1f);
+        var stones = new List<Vector3>();
+        foreach (var eye in new[] { new Vector2(99.9f, 280.6f), new Vector2(99.9f, 290f) }) stones.AddRange(island.Of<UnderfootStep.Made>().bits.Round(eye).verts);
+        Assert.Greater(stones.Count, 300);
+        Assert.IsEmpty(stones.Where(v => !Held(v)).Select(v => $"{v.x:0} {v.y:0} {v.z:0} over {rock.TopAt(v.x, v.z, v.y + 0.3f):0.0}").Distinct(), "a loose stone in the air");
+    }
+
+    [Test]
     public void WithTheSwitchOffTheIslandIsAsBefore()
     {
         var place = PlankPlaces.All[0];
