@@ -10,7 +10,7 @@ node tools/web-game/pipeline/checks.mjs            # the tests and the lint (1 m
 node tools/web-game/pipeline/images.mjs build      # web-game-room and web-game-pages, tagged by commit
 node tools/web-game/pipeline/stands.mjs            # they stand behind the front of PUT-IT-UP.md, say their version, two players meet (3 s)
 node tools/web-game/pipeline/played.mjs <folder>   # eighteen scenes in hidden browsers against these images, seven of them in the world everybody lands in, on a server set as the live one (6 min; --only beach,sea)
-node tools/web-game/pipeline/slow.mjs -- node tools/web-game/pipeline/played.mjs <folder>   # the same as on GitHub's two slow cores or slower: a picture comes once or twice a second, each page's processor is a third as quick
+node tools/web-game/pipeline/slow.mjs -- node tools/web-game/pipeline/played.mjs <folder>   # the same as on GitHub's two slow cores or slower: pages half as quick, and every second and a half no picture for 0.6 s
 node tools/web-game/pipeline/proof.mjs             # the server's updater put through fifteen trials (4 min; --quick; --browsers <folder>)
 node tools/web-game/site/try-older.mjs <folder> <an older checkout, its site made>   # a world kept by an older version is found again by this one (40 s; --part shared: the world everybody lands in; --part open: a page left open while the server changes)
 ```

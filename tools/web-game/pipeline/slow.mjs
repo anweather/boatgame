@@ -1,4 +1,4 @@
-// Runs a command as on a slow machine (GitHub's two cores, a weak phone): held to a few cores with a busy loop beside it (of a lower rank: it takes what is left and a little more), every page's processor slowed (WEB_GAME_SLOW, ../site/browsers.mjs), and the drawing of its hidden browsers stopped and let go by turns, which is what makes a picture come once or twice a second where software draws. Linux alone. Usage: node tools/web-game/pipeline/slow.mjs [--cores 0,1] [--busy 1] [--pages 3 (times slower)] [--drawing 300,300 (ms stopped, ms let go; 0,0: not at all)] -- <command and its words>
+// Runs a command as on a slow machine (GitHub's two cores, a weak phone): held to a few cores with a busy loop beside it (of a lower rank: it takes what is left and a little more), every page's processor slowed (WEB_GAME_SLOW, ../site/browsers.mjs), and the drawing of its hidden browsers stopped and let go by turns, which is what a picture that software draws on too few cores does: it comes late by half a second and more, again and again. Linux alone. Usage: node tools/web-game/pipeline/slow.mjs [--cores 0,1] [--busy 1] [--pages 2 (times slower)] [--drawing 600,900 (ms stopped, ms let go; 0,0: not at all)] -- <command and its words>
 import { spawn } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { isMain, wait } from './lib.mjs';
@@ -6,7 +6,7 @@ import { isMain, wait } from './lib.mjs';
 export function asked(words) {
   const own = words.slice(0, words.indexOf('--')), of = (name, other) => (own.includes(`--${name}`) ? own[own.indexOf(`--${name}`) + 1] : other);
   if (!words.includes('--') || words.at(-1) === '--') throw new Error('which command? slow.mjs [--cores 0,1] -- <command>');
-  return { cores: of('cores', '0,1'), busy: Number(of('busy', 1)), pages: of('pages', '3'), drawing: of('drawing', '300,300').split(',').map(Number), command: words.slice(words.indexOf('--') + 1) };
+  return { cores: of('cores', '0,1'), busy: Number(of('busy', 1)), pages: of('pages', '2'), drawing: of('drawing', '600,900').split(',').map(Number), command: words.slice(words.indexOf('--') + 1) };
 }
 
 export function under(all, root) {
