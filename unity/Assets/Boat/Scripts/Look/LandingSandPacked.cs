@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Text;
 
 // The picture of the sand one lands on (LandingSand) as the graphics card holds it: four of its six pictures packed to a byte a dot (FineBlocks), and the last two whole, for strangers saw the gulls' toes smudged and the pebbles rougher when those were packed: 17 MB where it was 34 (660). Every size is packed by itself, on the workers that give way to the game (LowWork), once a build, and read from the disk at every later start. Seen says what the card reads out of it, for the benches and the tests.
 public static class LandingSandPacked
@@ -10,7 +11,7 @@ public static class LandingSandPacked
     public static byte[][] Levels()
     {
         if (!WorkKept.On) return Of(LandingSand.Levels());
-        string print = WorkKept.Print(What, null).Said();
+        string print = Named();
         byte[][] levels = null;
         if (WorkKept.Read(print, r => levels = Taken(r))) return levels;
         levels = Of(LandingSand.Levels());
@@ -19,6 +20,13 @@ public static class LandingSandPacked
             foreach (var level in levels) w.Write(level);
         });
         return levels;
+    }
+
+    static string Named()
+    {
+        var print = RockKept.Print.New();
+        print.Add(Encoding.UTF8.GetBytes(What + "\n" + typeof(LandingSand).Module.ModuleVersionId.ToString("N")));
+        return print.Said();
     }
 
     public static int Whole(int level) => (LandingSand.Side >> level) * (LandingSand.Side >> level) * LandingSand.Channels;

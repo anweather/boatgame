@@ -72,4 +72,26 @@ public class LandingSandPackedTests
             if (Directory.Exists(folder)) Directory.Delete(folder, true);
         }
     }
+
+    [Test]
+    public void AStartWithOtherSwitchesReadsTheSameFile()
+    {
+        var before = (RockKept.Folder, RockKept.Shipped);
+        string folder = Path.Combine(Path.GetTempPath(), "sand-packed-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            (RockKept.Folder, RockKept.Shipped) = (folder, null);
+            WorkKept.CodeFrom(() => "one build");
+            LandingSandPacked.Levels();
+            WorkKept.CodeFrom(() => "one build\n-start-hour 23");
+            LandingSandPacked.Levels();
+            Assert.AreEqual(1, Directory.GetFiles(folder).Length);
+        }
+        finally
+        {
+            (RockKept.Folder, RockKept.Shipped) = before;
+            WorkKept.CodeFrom(null);
+            if (Directory.Exists(folder)) Directory.Delete(folder, true);
+        }
+    }
 }
