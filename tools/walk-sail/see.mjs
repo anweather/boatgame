@@ -62,7 +62,12 @@ const answered = () => new Promise((done) => {
 
 async function steps(context) {
   const pages = () => context.pages().filter((p) => !p.isClosed());
-  await context.clock.pauseAt(await pages()[0].evaluate(() => Date.now() + 500));
+  for (let ahead = 500; ; ahead *= 2) {
+    const now = Math.max(...await Promise.all(pages().map((p) => p.evaluate(() => Date.now()))));
+    if (await context.clock.pauseAt(now + ahead).then(() => true, (e) => {
+      if (ahead > 60000 || !/to the past/.test(e.message)) throw e;
+    })) break;
+  }
   return async (seconds, page = null, test = null) => {
     for (let ms = 0; ms < seconds * 1000; ms += Frame) {
       await context.clock.runFor(Frame);
