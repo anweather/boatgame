@@ -8,6 +8,7 @@ public sealed partial class BrokenCliffs
 {
     const float LookRound = 5f, WalksBy = 0.25f, UnderTheLip = 0.55f, StonesFall = 0.9f, LieLevel = 1f, UnderFloor = 0.7f, Beside = 0.75f, WholeRound = 2.2f, GullyFrom = 150f, StairMost = 6f, UnderAStreet = 0.35f;
     const int LooksAgain = 10, LooksInMasses = 30, WholeFrom = 3, Widest = 3, WidestForSmall = 1;
+    const string Rock = "rock";
     volatile WedgedStones wedged;
     WedgedStones found;
     Func<StandsOnRock, (List<Look> looks, Func<Vector3, bool> surely)> doubted;
@@ -92,6 +93,7 @@ public sealed partial class BrokenCliffs
             if (layers?.masses != null) foreach (var l in looks) l.OnWholeMetres();
             var skins = layers?.masses != null ? WholeSkinsOver(looks, kept) : SkinsOver(looks);
             LowWork.For(0, looks.Count, k => looks[k].held = Walked(looks[k], skins, surely, begins, WalksBy).Places());
+            if (standing != null) foreach (var l in looks) l.held.RemoveAll(h => !h.by.Contains(Rock));
             if (begins != default) LetFalseAlarmsGo(looks, surely, kept);
             var touched = new HashSet<(int x, int z)>();
             var more = new WedgedStones(wedged);
@@ -144,8 +146,9 @@ public sealed partial class BrokenCliffs
     Look Mended(Look l, WalkedColumns.Held h, WedgedStones more, HashSet<(int x, int z)> touched)
     {
         Vector2 lo = new(h.lo.x, h.lo.z), hi = new(h.hi.x, h.hi.z);
-        bool cutOff = l.grown < Widest && CutOff(l, h);
-        if (cutOff) return new Look(lo, hi, l.tries, l.grown + 1);
+        bool cutOff = CutOff(l, h);
+        if (cutOff && l.grown < Widest) return new Look(lo, hi, l.tries, l.grown + 1);
+        if (cutOff && standing != null) return null;
         bool laid = Wedge(h, l.tries >= WholeFrom, more, touched);
         return !laid && layers?.masses != null && l.tries > WholeFrom ? null : new Look(lo, hi, l.tries + 1, 0);
     }
@@ -196,7 +199,7 @@ public sealed partial class BrokenCliffs
         LowWork.For(0, made.Length, k =>
         {
             var (at, tris) = CliffPiece.Underfoot(this, new CliffKey(CliffKey.Near, asked[k].x, asked[k].y, asked[k].z));
-            made[k] = new WalkedColumns.Solid("rock", tris.Length);
+            made[k] = new WalkedColumns.Solid(Rock, tris.Length);
             made[k].Mesh(at, tris);
         });
         for (int k = 0; k < made.Length; k++) kept[(asked[k].x, asked[k].z)].Add(made[k]);
@@ -229,7 +232,7 @@ public sealed partial class BrokenCliffs
         {
             var key = new CliffKey(CliffKey.Near, asked[k].x, asked[k].y, asked[k].z);
             var (at, tris, _) = CliffPiece.Skin(this, key, out _, only[(key.x, key.z)]);
-            made[k] = new WalkedColumns.Solid("rock", tris.Length);
+            made[k] = new WalkedColumns.Solid(Rock, tris.Length);
             made[k].Mesh(at, tris);
         });
         var all = new Dictionary<(int, int), List<WalkedColumns.Solid>>();
@@ -243,7 +246,7 @@ public sealed partial class BrokenCliffs
 
     WalkedColumns Walked(Look l, Dictionary<(int x, int z), List<WalkedColumns.Solid>> skins, Func<Vector3, bool> surely, Vector2 begins, float cell, float jumps = WalkedColumns.Jumps)
     {
-        var a = new WalkedColumns.Asked { cell = cell, jumps = jumps, leaves = surely, lo = l.lo - begins, hi = l.hi, ground = standing?.ground ?? ((x, z) => InHole(x, z) ? float.NaN : Drawn(x, z)) };
+        var a = new WalkedColumns.Asked { cell = cell, jumps = jumps, leaves = surely, roofsStop = standing != null, comesAnywhere = standing != null, slitsToo = standing != null, lo = l.lo - begins, hi = l.hi, ground = standing?.ground ?? ((x, z) => InHole(x, z) ? float.NaN : Drawn(x, z)) };
         standing?.Into(a.solids, a.lo, a.hi);
         foreach (var at in ChunksUnder(l, 0f))
             if (skins.TryGetValue(at, out var column)) a.solids.AddRange(column);

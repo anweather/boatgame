@@ -89,7 +89,8 @@ public sealed partial class BrokenCliffs
             var lo = new Vector2(x0 + c % across, z0 + c / across);
             looks.Add(new Look(lo, lo + new Vector2(wide, deep), 0, 0));
         }
-        return (looks, p => hollows.Surely(Mathf.RoundToInt(p.x) - x0, Mathf.RoundToInt(p.z) - z0, p.y));
+        bool Surely(Vector3 p, int x, int z) => hollows.Surely(x - x0, z - z0, p.y) && !(town?.Bars(x, z, p.y) ?? false);
+        return (looks, p => Surely(p, Mathf.RoundToInt(p.x), Mathf.RoundToInt(p.z)));
     }
 
     void Kept(HollowsChoked hollows, CliffHold hold, int x0, int z0, int wide, int deep)

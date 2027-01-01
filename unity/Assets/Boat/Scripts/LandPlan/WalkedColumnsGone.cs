@@ -250,7 +250,7 @@ public partial class WalkedColumns
         {
             if (seen[s] || !into[s] || outOf[s]) continue;
             var hollow = Together(s, seen);
-            if (hollow.all.Count >= least && Broad(hollow.all)) all.Add(Told(hollow));
+            if (hollow.all.Count >= least && (asked.slitsToo || Broad(hollow.all))) all.Add(Told(hollow));
         }
         return all.OrderByDescending(h => h.area).ToList();
     }
