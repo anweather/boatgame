@@ -1,4 +1,4 @@
-// What a great city's island and the city on it cost to make, step by step, in the play build's own switches and with no Unity (brief 722): `citysooner steps <world>/<kind> [rounds]` says for each step the clock, the work of all cores and the memory asked for, from nothing, no file read or written; `citysooner print <world>/<kind>` says a sum over all that is made, to the last bit, so that a step made faster can be held to what it gave before; `citysooner city <world>/<kind> [rounds]` the city's own sums alone; `citysooner look <world>/<kind>` the second look alone, with a sum over what it leaves; `citysooner beside <world>/<kind> [asked]` lays the city while the second look goes on, as in play, its work first or (asked) in the order asked, as it was. docs/work/reviews/cliff-city-sooner/README.md.
+// What a great city's island and the city on it cost to make, step by step, in the play build's own switches and with no Unity (brief 722): `citysooner steps <world>/<kind> [rounds]` says for each step the clock, the work of all cores and the memory asked for, from nothing, no file read or written; `citysooner print <world>/<kind>` says a sum over all that is made, to the last bit, so that a step made faster can be held to what it gave before; `citysooner city <world>/<kind> [rounds]` the city's own sums alone; `citysooner look <world>/<kind>` the second look alone, with a sum over what it leaves; `citysooner memory <world>/<kind>` the most memory held meanwhile, asked every two seconds; `citysooner keep <world>/<kind> <file>` keeps the corners of its rock by 2 m and `citysooner apart <file> <file>` says how far two such lie apart; `citysooner beside <world>/<kind> [asked]` lays the city while the second look goes on, as in play, its work first or (asked) in the order asked, as it was. docs/work/reviews/cliff-city-sooner/README.md.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -164,6 +164,25 @@ public static class Program
         Console.WriteLine($"{place}, the city's work {(first ? "first" : "in the order asked")}, from the moment its island stands: its sums done after {summed:0.0} s, seen whole {seen:0.0} s, all laid {laid:0.0} s; the second look and the rock by 2 m done {rock:0.0} s");
     }
 
+    static double Held(Action work)
+    {
+        const int Every = 2000;
+        double most = 0.0;
+        var doing = System.Threading.Tasks.Task.Run(work);
+        do most = Math.Max(most, GC.GetTotalMemory(true) / 1048576.0);
+        while (!doing.Wait(Every));
+        return most;
+    }
+
+    static void Memory(string place)
+    {
+        var (plan, _, _, world) = Whole(place, new Table());
+        var island = new RaisedIsland(plan, world);
+        double before = GC.GetTotalMemory(true) / 1048576.0, making = Held(() => RaisingStep.MakeAll(island, () => 0.0)), made = GC.GetTotalMemory(true) / 1048576.0;
+        double looking = Held(() => (island.Of<BrokenCliffsStep.Made>().rock as ILooksAgain)?.LookAgain()), looked = GC.GetTotalMemory(true) / 1048576.0;
+        Console.WriteLine($"{place}, MB held: {before:0} with its plan, at most {making:0} while it is made, {made:0} made, at most {looking:0} while the second look goes on, {looked:0} after it");
+    }
+
     static void Look(string place)
     {
         var table = new Table();
@@ -174,6 +193,51 @@ public static class Program
         table.Of("the second look", rock.LookAgain);
         table.Said();
         Console.WriteLine($"{place}\tthe worn rock after the second look\t{SumOf(rock.cliffs.Worked())}\t{rock.cliffs.SkinsMade} near skins made of {rock.cliffs.SkinsAsked} asked");
+    }
+
+    static void Keep(string place, string file)
+    {
+        var (plan, _, _, world) = Whole(place, new Table());
+        var island = new RaisedIsland(plan, world);
+        RaisingStep.MakeAll(island, () => 0.0);
+        var rock = island.Of<BrokenCliffsStep.Made>().rock;
+        (rock as ILooksAgain)?.LookAgain();
+        var keys = rock.Chunks.At(CliffKey.Feet);
+        var made = new CliffPiece[keys.Count];
+        LowWork.For(0, keys.Count, i => made[i] = rock.Piece(keys[i], out _));
+        using var w = new System.IO.BinaryWriter(System.IO.File.Create(file));
+        for (int k = 0; k < made.Length; k++)
+            foreach (var part in new[] { made[k].rock, made[k].ground })
+            {
+                foreach (int v in new[] { keys[k].x, keys[k].y, keys[k].z, part.corners.Length }) w.Write(v);
+                foreach (var c in part.corners) foreach (float v in new[] { c.at.x, c.at.y, c.at.z }) w.Write(v);
+            }
+    }
+
+    static List<(Vector3 key, Vector3[] at)> Kept(string file)
+    {
+        var all = new List<(Vector3, Vector3[])>();
+        using var r = new System.IO.BinaryReader(System.IO.File.OpenRead(file));
+        while (r.BaseStream.Position < r.BaseStream.Length)
+        {
+            var key = new Vector3(r.ReadInt32(), r.ReadInt32(), r.ReadInt32());
+            var at = new Vector3[r.ReadInt32()];
+            for (int k = 0; k < at.Length; k++) at[k] = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+            all.Add((key, at));
+        }
+        return all;
+    }
+
+    static void Apart(string before, string now)
+    {
+        List<(Vector3 key, Vector3[] at)> a = Kept(before), b = Kept(now);
+        Console.WriteLine($"{a.Count} and {b.Count} parts");
+        static (float far, Vector3 at) Farthest(Vector3[] from, Vector3[] to) => from.Select(p => (to.Length == 0 ? 99f : Mathf.Sqrt(to.Min(q => (q - p).sqrMagnitude)), p)).OrderByDescending(f => f.Item1).FirstOrDefault();
+        for (int k = 0; k < Math.Min(a.Count, b.Count); k++)
+        {
+            if (a[k].at.SequenceEqual(b[k].at)) continue;
+            Console.WriteLine($"block {a[k].key}, part {k % 2}: {a[k].at.Length} and {b[k].at.Length} corners; a corner of before lies at most {Farthest(a[k].at, b[k].at)} from one of now, a corner of now {Farthest(b[k].at, a[k].at)} from one of before");
+        }
     }
 
     static void CityAlone(string place, int rounds)
@@ -239,6 +303,9 @@ public static class Program
         if (args[0] == "city") CityAlone(args[1], rounds);
         if (args[0] == "beside") Beside(args[1], args.Length < 3 || args[2] != "asked");
         if (args[0] == "look") Look(args[1]);
+        if (args[0] == "memory") Memory(args[1]);
+        if (args[0] == "keep") Keep(args[1], args[2]);
+        if (args[0] == "apart") Apart(args[1], args[2]);
         if (args[0] == "print") Print(args[1]);
         Console.Error.WriteLine($"{Now:0} s, at most {Process.GetCurrentProcess().PeakWorkingSet64 / 1048576} MB");
     }
