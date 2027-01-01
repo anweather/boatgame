@@ -1,5 +1,5 @@
 {
- "at": "2027-01-01T14:31:55-07:00",
+ "at": "2027-01-01T15:11:24-07:00",
  "days": [
   {
    "d": "2026-12-19",
@@ -80,6 +80,12 @@
  "ask": null,
  "log": [
   {
+   "title": "36 pieces joined",
+   "line": "In the main line",
+   "at": "2027-01-01T15:11:24-07:00",
+   "url": "https://github.com/anweather/boatgame/commits/develop"
+  },
+  {
    "title": "Seventh build is ready",
    "line": "Play this one",
    "at": "2027-01-01T14:31:55-07:00",
@@ -144,12 +150,6 @@
    "line": "Build 7 in Unity",
    "at": "2027-01-01T02:55:00-07:00",
    "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-7/docs/work/reviews/seventh-build"
-  },
-  {
-   "title": "Way out of every crater",
-   "line": "For build seven",
-   "at": "2027-01-01T00:05:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/bugfix/nobody-held/docs/work/reviews/islands-asked/nobody-held"
   }
  ]
 }
