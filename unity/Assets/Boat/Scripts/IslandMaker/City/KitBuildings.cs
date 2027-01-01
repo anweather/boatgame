@@ -79,6 +79,7 @@ public sealed class KitCity : IKit
     public BuildingRole[] must = System.Array.Empty<BuildingRole>();
     public PavingSubstance paving;
     public EarthworkLooks earthwork = EarthworkLooks.Plain;
+    public HillLooks hill;
     public KitFloors floors = KitFloors.Earth;
     public System.Func<string, int, KitRecipe> beside;
     public Dictionary<string, string> streetPieces = new();
@@ -248,8 +249,6 @@ public static class KitBuildings
     public static readonly KitPeople MissingPeople = new(CityLooks.Missing, new[] { new KitCloth(CityLooks.Missing) }, CityLooks.Missing, CityLooks.Missing);
 
     public const string WaitingFlag = "-chalk-houses", WholeFlag = "-city-houses-whole";
-
-    public static bool WaitingLaid => CommandLine.Has(WaitingFlag);
 
     public static string FlagOf(string city) => City(city) == ChalkKit.City ? WaitingFlag : WholeFlag;
 

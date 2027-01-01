@@ -20,10 +20,11 @@ public sealed class BrookLand
     public readonly Func<Vector2, float> before;
     public readonly Vector2 low = Vector2.one * float.MaxValue, high = Vector2.one * float.MinValue;
     readonly Dictionary<long, List<(int brook, int station)>> index = new();
+    readonly Func<Vector2, bool> rocks;
 
-    public BrookLand(int seed, List<Brook> brooks, Func<Vector2, float> before)
+    public BrookLand(int seed, List<Brook> brooks, Func<Vector2, float> before, Func<Vector2, bool> rocks = null)
     {
-        (this.seed, this.brooks, this.before) = (seed, brooks, before);
+        (this.seed, this.brooks, this.before, this.rocks) = (seed, brooks, before, rocks);
         for (int b = 0; b < brooks.Count; b++)
             for (int k = 0; k < brooks[b].steps.Length; k++)
             {
@@ -71,9 +72,25 @@ public sealed class BrookLand
             here.ground = top;
             return here;
         }
-        here.ground = Cut(p, here, top);
+        here.ground = OnRock(p) ? top : Cut(p, here, top);
         return here;
     }
+
+    const float CutIn = 0.12f, CutWider = 0.15f;
+
+    public float Notched(Vector2 p, float top)
+    {
+        if (!Beside(p, out var here)) return top;
+        var s = brooks[here.brook].steps[here.station];
+        here.beyond -= CutWider;
+        return Mathf.Min(top, here.beyond < 0f ? s.level - s.deep * Bowl(-here.beyond / s.half) - Under - CutIn : s.level + Rise(p, here.beyond, s.sand) - CutIn);
+    }
+
+    const float FarBelow = 1.2f;
+
+    public bool DownTheFace(Vector2 p, in BrookHere here) => OnRock(p) && here.near && Mathf.Abs(here.ground - here.level) > FarBelow;
+
+    public bool OnRock(Vector2 p) => rocks != null && rocks(p);
 
     float Rise(Vector2 p, float beyond, float sand)
     {

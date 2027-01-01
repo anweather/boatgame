@@ -22,7 +22,7 @@ handed to it as plain data and it gives the rest; it names no island, village or
 - `WornPath.Along(points, halfWide, wear, ground, seed)`: its middle line in the world's frame (x, z), its half width
   (each point keeps its own in `halfWide`, up to `PathNear.MostHalfWide`, 2 m), how worn (1 a footpath worn to bare
   earth, the hill path; lower a fainter way: less trodden line and rut), the `PathGround` it crosses (lawn, dry grass,
-  sand, forest floor, rock) and a seed (its stones).
+  sand, forest floor, rock, mould) and a seed (its stones).
 - `WornPath.Trodden(middle, reach, wear, ground, seed)`: a trodden area (a doorstep, a fire's ground, a yard): a path of
   one point.
 - An island hands its paths by `IslandPlan.WornPaths()` (the hill path, `HillPath.AsWorn`; a made island's footpaths
@@ -57,6 +57,15 @@ scales, b fine litter, a how hollow), `Shaders/TroddenGround.hlsl` draws it with
 `TroddenBits` and `TroddenShapes` lay what is loose, in 8 m tiles drawn within 18 m. No dice: every place by a fixed hash. A new work
 is a word in `TroddenWork`, a case in the map and one in the bits. Settlements' sites: `IslandMaker/City/Trodden/`. In play only the
 starting village has one (`HomeVillageLaid.Tread`). `TroddenGroundTests`; the study `docs/design/studies/trodden-ground/README.md`.
+
+## The kit of steps (`Steps/`, 699)
+
+Where a path climbs, steps of what lies there. `StepsLaid` says where each lies and what a foot stands on (`Height`), and how far the land's mesh must keep below (`Under`); `StepsShapes` makes one mesh of them; `StepsWay.Round` leads a line
+round blocks; `StepsPlace.Chosen` picks the stuff. How to use it: `docs/design/places/ledges-pass/steps-face.md`. `StepsKitTests`. Its lists are asked of `StepsSkin`, not `StepsShapes`, by the page's turner.
+**On the paths there are (704, `-steps-of-what-lies`, off):** `PathFlights` cuts what climbs of a path into flights with a landing between (a landing is longer than two
+hems, or one flight's earth lies over the next one's pit); `Land/Raising/PathStepsStep` lays them on an island: only the fine skin is lowered under them
+(`FineGround.Sink`, `Drawn`), the heights stay; the earth is drawn by the land's shader, stone and wood by `Land/Shaders/PathSteps.shader`. `PathFlightsTests`,
+`PathStepsRaisedTests`; what it costs and looks like: `docs/research/looks/steps-in-game/`.
 
 ## Gotchas
 

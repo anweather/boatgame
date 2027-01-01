@@ -86,7 +86,7 @@ public sealed partial class CliffHold
 
     public uint[] Rock(int x, int y, int z, BrokenCliffs.Seen seen)
     {
-        return rock.Has(x, y, z, out var known) ? known : rock.Put(x, y, z, (y + 1) * Side * cell < of.WholeBelow(x * Side * cell, z * Side * cell, Side * cell) ? Full : Asked(x, y, z, seen));
+        return rock.Has(x, y, z, out var known) ? known : rock.Put(x, y, z, (y + 1) * Side * cell < of.WholeBelow(x * Side * cell, z * Side * cell, Side * cell) && !of.HewnWithin(new Vector3(x, y, z) * (Side * cell), Side * cell) ? Full : Asked(x, y, z, seen));
     }
 
     internal sealed class Topped
@@ -98,7 +98,7 @@ public sealed partial class CliffHold
 
     internal const int ToppedSide = 4;
 
-    float[] Tops(int x, int z, BrokenCliffs.Seen seen)
+    internal float[] Tops(int x, int z, BrokenCliffs.Seen seen)
     {
         var here = seen.Tops[(z & ToppedSide - 1) * ToppedSide + (x & ToppedSide - 1)] ??= new Topped();
         if (first != null && here.hold == this && here.x == x && here.z == z) return here.of;
@@ -106,7 +106,7 @@ public sealed partial class CliffHold
         for (int c = 0; c < Side * Side; c++)
         {
             float px = (x * Side + c % Side) * cell, pz = (z * Side + c / Side) * cell;
-            (here.of[2 * c], here.of[2 * c + 1]) = (of.Ground(px, pz), of.Heap(px, pz));
+            (here.of[2 * c], here.of[2 * c + 1]) = (of.Ground(px, pz, cell >= 2f), of.Heap(px, pz, cell >= 2f));
         }
         return here.of;
     }

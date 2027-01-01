@@ -82,6 +82,8 @@ public interface ISharedWorld
     void TownDid(Vector2 town, int[] what, double stamp, Vector3 at, float with);
     void PlaceText(string key, string text);
     void Between(float[] said);
+    void DamText(string text);
+    void DamHand(int way);
     void BridgesText(string text);
     void BridgeHand(int gate, int hands);
     void SeaLionText(string text);
@@ -163,6 +165,8 @@ public sealed class Alone : ISharedWorld
     public void SailTaken(int mast) { }
     public void PlaceText(string key, string text) { }
     public void Between(float[] said) { }
+    public void DamText(string text) { }
+    public void DamHand(int way) { }
     public void BridgesText(string text) { }
     public void BridgeHand(int gate, int hands) { }
     public void SeaLionText(string text) { }
@@ -251,6 +255,7 @@ public static class Shared
     public static readonly DeepBellSaid DeepBell = new();
     public static readonly BetweenHeard Between = new();
     public static readonly BridgesSaid Bridges = new();
+    public static readonly DamSaid Dam = new();
     public static readonly TownSaid Town = new();
     public static readonly SeaLionTold SeaLion = new(), Hens = new(), Along = new(), LateBoat = new(), Wall = new();
     public static System.Action<float[]> BasketTold;

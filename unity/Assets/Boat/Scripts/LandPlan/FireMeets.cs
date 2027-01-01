@@ -60,12 +60,19 @@ public static class FireMeets
     static List<Face> Faced(IReadOnlyList<SunMeets.Part> parts, Vector3 light, float reach, int side)
     {
         var faces = new List<Face>();
+        int most = 0;
+        foreach (var part in parts) most = Math.Max(most, part.at.Length);
+        var off = new Vector3[most];
         var ahead = Ahead[side];
         var (right, up) = Across(side);
         for (int p = 0; p < parts.Count; p++)
         {
             var part = parts[p];
-            var off = Array.ConvertAll(part.at, q => new Vector3(Vector3.Dot(q - light, right), Vector3.Dot(q - light, up), Vector3.Dot(q - light, ahead)));
+            for (int v = 0; v < part.at.Length; v++)
+            {
+                var q = part.at[v] - light;
+                off[v] = new Vector3(Vector3.Dot(q, right), Vector3.Dot(q, up), Vector3.Dot(q, ahead));
+            }
             for (int t = 0; t < part.tris.Length; t += 3)
             {
                 Vector3 a = off[part.tris[t]], b = off[part.tris[t + 1]], c = off[part.tris[t + 2]];

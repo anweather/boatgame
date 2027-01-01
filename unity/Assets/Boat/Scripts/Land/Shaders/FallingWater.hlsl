@@ -5,6 +5,11 @@
 float4 _FallsWind;
 float4 _FallsFacing;
 
+float FallingLeft(float seen)
+{
+    return seen * (1.0 - _FallsFacing.w);
+}
+
 float FallsHash(float2 p)
 {
     float3 q = frac(p.xyx * float3(0.1031, 0.1030, 0.0973));

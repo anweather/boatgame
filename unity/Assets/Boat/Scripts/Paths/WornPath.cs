@@ -11,6 +11,7 @@ public sealed class WornPath
     public float wear = 1f;
     public PathGround ground = PathGround.Lawn;
     public int seed;
+    public int maker { get; set; }
     public bool steps, stony = true;
 
     public float WearAt(int point) => point < wearAt.Count ? wearAt[point] : wear;

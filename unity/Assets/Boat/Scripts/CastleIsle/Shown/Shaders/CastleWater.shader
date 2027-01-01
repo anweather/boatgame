@@ -6,6 +6,10 @@ Shader "Boat/Castle Water"
     Properties
     {
         _CastleRuns("Runs", Float) = 0
+        _CastleDrinks("How much of each light a metre drinks, and how fast it hides what lies in it", Vector) = (0.55, 0.32, 0.42, 0.38)
+        _CastleReach("How long its mirror's first step is, in metres", Float) = 0.15
+        _CastleFades("How far aside of its middle running water ends, in metres", Float) = 10000
+        _CastleThere("How much of it is there", Range(0.0, 1.0)) = 1
     }
     SubShader
     {
@@ -36,7 +40,8 @@ Shader "Boat/Castle Water"
             #include "../../../World/Shaders/EffectClock.hlsl"
 
             CBUFFER_START(UnityPerMaterial)
-            float _CastleRuns;
+            float _CastleRuns, _CastleThere, _CastleReach, _CastleFades;
+            float4 _CastleDrinks;
             CBUFFER_END
             static const float _CastleNight = 0.0;
             #include "CastleStuffs.hlsl"
@@ -87,7 +92,7 @@ Shader "Boat/Castle Water"
 
             half4 Mirrored(float3 at, float3 way)
             {
-                float reach = 0.15, along = 0.05, last = 0.0;
+                float reach = _CastleReach, along = 0.05, last = 0.0;
                 [loop] for (int k = 0; k < MirrorSteps; k++)
                 {
                     along += reach;
@@ -143,14 +148,15 @@ Shader "Boat/Castle Water"
                 float2 bent = uv + tilt * saturate(deep) * 0.4 / max(here, 1.0);
                 if (EyeDepth(bent) < here) bent = uv;
                 half3 under = SampleSceneColor(bent), body = input.colour.rgb * lit;
-                under = lerp(under * exp(-deep * half3(0.55, 0.32, 0.42)), body, 1.0 - clear * exp(-deep * 0.38));
+                under = lerp(under * exp(-deep * _CastleDrinks.rgb), body, 1.0 - clear * exp(-deep * _CastleDrinks.w));
                 half4 seen = Mirrored(p + float3(0.0, 0.02, 0.0), way);
                 half3 above = lerp(SampleSH(way) * 1.05, seen.rgb, seen.a);
                 float edge = lerp(0.12, 0.04, clear) + 0.90 * pow(1.0 - saturate(dot(view, n)), 3.6);
                 half3 c = lerp(under, above, saturate(edge));
                 c += sun * (pow(saturate(dot(way, light.direction)), 700.0) * 2.0);
                 c = lerp(c, half3(0.62, 0.66, 0.66) * lit, white * 0.75);
-                return half4(Aired(c, p), 1.0);
+                c = lerp(SampleSceneColor(uv), Aired(c, p), _CastleThere * saturate((_CastleFades - abs(input.laid.x)) * 0.2));
+                return half4(c, 1.0);
             }
             ENDHLSL
         }

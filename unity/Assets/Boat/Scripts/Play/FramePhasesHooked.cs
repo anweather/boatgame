@@ -8,6 +8,9 @@ using Unity.Profiling.LowLevel.Unsafe;
 public sealed partial class FramePhases
 {
     bool installed;
+    readonly PictureRoom room = new();
+
+    public double BroughtIn { get; private set; }
 
     void Stall()
     {
@@ -62,6 +65,7 @@ public sealed partial class FramePhases
         }
         if (installed) return;
         installed = true;
+        FrameShare.Now.Room = room.Left;
         var loop = PlayerLoop.GetCurrentPlayerLoop();
         Hook(ref loop, typeof(Initialization), StartOfFrame);
         Hook(ref loop, typeof(EarlyUpdate), () => Mark(1));
@@ -114,5 +118,10 @@ public sealed partial class FramePhases
 
     void Step() => StepAt(GameClock.Ticks);
 
-    void StartOfFrame() => FrameStarts(GameClock.Ticks, GameClock.TicksASecond);
+    void StartOfFrame()
+    {
+        FrameStarts(GameClock.Ticks, GameClock.TicksASecond);
+        BroughtIn = FrameShare.Now.SpentMs;
+        room.Starts(GameClock.WorkerSeconds, Worked, BroughtIn);
+    }
 }

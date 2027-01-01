@@ -1,4 +1,3 @@
-using System.Threading.Tasks;
 using UnityEngine;
 
 // What covers the castle island's ground (#1823), a corner each metre, four shares: trodden, leaf litter under trees, sand, and moss or tended turf; before people and after. And in `more`: where petals lie, where a stream's bed is, and how far a place in the sea is from the shore, up to forty metres. CastleIsle asks it once everything stands.
@@ -25,7 +24,7 @@ public sealed class CastleCover
         var shore = FromShore(land.high);
         var plan = land.plan;
         var quay = plan.Of("the landing");
-        Parallel.For(0, Wide, j =>
+        LowWork.For(0, Wide, j =>
         {
             for (int i = 0; i < Wide; i++)
             {

@@ -54,7 +54,7 @@ public static partial class Program
         bool walked = args.Contains("walk") || args.Contains("deep");
         if (args.Contains("deep")) deep = 4;
         stands = args.Contains("stands");
-        var switches = args.Skip(1).Where((a, k) => a != "walk" && a != "deep" && a != "castle" && a != "voyage" && a != "near" && a != "city" && a != "ship" && a != "storm" && a != "stands" && a != "island" && args[k] != "island" && args[k] != "city").ToArray();
+        var switches = args.Skip(1).Where((a, k) => a != "walk" && a != "deep" && a != "castle" && a != "voyage" && a != "near" && a != "city" && a != "ship" && a != "storm" && a != "stands" && a != "valley" && a != "island" && args[k] != "island" && args[k] != "city").ToArray();
         typeof(CommandLine).GetField("given", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, AllNew.Started(new[] { "Boat", AllNew.Flag }.Concat(switches).ToArray()));
         PlanFacesFilled.Fill();
         BrokenCliffsStep.Folder = Path.Combine(Root(), "unity/Assets/StreamingAssets", WallSets.FolderName);
@@ -83,13 +83,20 @@ public static partial class Program
             Voyage(world, seed);
             return 0;
         }
+        if (args.Contains("valley"))
+        {
+            ValleyIsleDress.HandIn(world, Path.Combine(Root(), "unity/Assets/StreamingAssets/ValleyIsle"), RiverSwitch.OnIn(CommandLine.Given), true);
+            Stand("the valley isle", world.Valley(seed));
+            if (walked) Walked(stood, null);
+            return 0;
+        }
         int only = Array.IndexOf(args, "island");
         if (only >= 0)
         {
             var alone = MadeIslands.Use();
             foreach (string key in args[only + 1].Split(','))
             {
-                alone.Only = int.Parse(key);
+                alone.Only = key == "fall" ? GreatFallSite.KeyOf(alone, seed) : int.Parse(key);
                 var placed = alone.PlacedIn(seed).First(p => p.key == alone.Only);
                 Said("the seas laid out");
                 var into = new List<IslandPlan>();
@@ -241,7 +248,7 @@ public static partial class Program
 
     static void Walked(List<(string name, RaisedIsland island)> stood, Dictionary<string, object> others)
     {
-        var walk = new HeapWalk();
+        var walk = new HeapStepped();
         void Weighed(string who, object root)
         {
             var (bytes, parts) = walk.Paths(root, deep);

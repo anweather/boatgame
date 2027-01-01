@@ -147,14 +147,28 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     {
         var (page, aslant) = CliffLayersSwitch.On ? (asked.page, asked.aslant) : (null, null);
         bool held = page is { heldEdges: true };
-        bool feet = IslandWorld.Current.CliffFeet && !byAGorge && page?.flows == null && page?.masses == null && aslant == null;
+        bool feet = IslandWorld.Current.CliffFeet && !HeapsSwitch.On && !byAGorge && page?.flows == null && page?.masses == null && aslant == null;
         if (!feet && (page != null || aslant != null)) worked ??= WornRockKept.Read(asked.workedFile, heights, asked.kept?.Count ?? 0);
-        var cliffs = new BrokenCliffs(held ? island.heights : heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, page, asked.wet, worked, asked.leaves, IslandWorld.Current.OldLand && asked.closes == null, asked.closes, asked.choked, aslant, feet, covered: held ? StreetsOverRock.Covered(island) : null);
+        var cliffs = new BrokenCliffs(held ? island.heights : heights, island.n, island.step, island.plan.half, asked.seed, WallSets.Of(Folder, asked.rock), asked.kept, default, page, asked.wet, worked, asked.leaves, IslandWorld.Current.OldLand && asked.closes == null, asked.closes, asked.choked, aslant, feet, covered: held ? StreetsOverRock.Covered(island) : null, hewn: byAGorge ? null : PlankWalkStep.Hewn(island));
         island.plan.rockAfar?.Found?.LetGo();
         if (!cliffs.Any) return null;
         g.look = CliffLook.Of(page, asked.cliff, asked.turf).InTheLee(asked.lee);
         if (cliffs.feet && CliffLook.LawnBy(cliffs, island.plan.made) is { } lawn) g.look = g.look.OnLawn(lawn);
-        return new IslandCliffs(cliffs, chunks);
+        return new IslandCliffs(cliffs, chunks) { Stands = island.plan.town == null ? null : () => TownOn(island, cliffs) };
+    }
+
+    static StandsOnRock TownOn(RaisedIsland island, BrokenCliffs cliffs)
+    {
+        var plan = island.plan;
+        var (fine, heights) = (island.fine, island.heights);
+        int n = island.n;
+        float step = island.step;
+        float Ground(float x, float z)
+        {
+            int i = Mathf.Clamp(Mathf.FloorToInt((x + plan.half) / step), 0, n - 2), j = Mathf.Clamp(Mathf.FloorToInt((z + plan.half) / step), 0, n - 2);
+            return fine != null && fine.Holds(i, j) || cliffs.InHole(x, z) ? float.NaN : BeachPlants.GroundAt(heights, n, step, plan.half, new Vector2(x, z));
+        }
+        return plan.town((at, round) => cliffs.HoleWithin(at.x - round, at.y - round, at.x + round, at.y + round)) is { } town ? new StandsOnRock(fine, Ground, town) : null;
     }
 
     public static IRockAfar FromAfar(IslandPlan plan, int worldSeed)

@@ -1,5 +1,4 @@
 using System;
-using System.Threading.Tasks;
 using UnityEngine;
 using static IslandPlantPalette;
 
@@ -31,7 +30,7 @@ public static partial class IslandSprayPaint
             (p => Blades(p, 17, 0.9f, 5.6f, new Color(0.090f, 0.160f, 0.030f), new Color(0.240f, 0.340f, 0.080f), 0.32f), new Color(0.14f, 0.22f, 0.05f)),
             (Hanging, new Color(0.06f, 0.09f, 0.026f)),
         };
-        Parallel.For(0, paints.Length, k =>
+        LowWork.For(0, paints.Length, k =>
         {
             var p = new IslandSprayCanvas(182300 + k * 41, paints[k].ground);
             paints[k].paint(p);

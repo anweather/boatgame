@@ -14,14 +14,14 @@ public sealed partial class BrokenCliffs
         public readonly Dictionary<(int x, int z), (int lo, int hi)> spans = new();
         public readonly List<(int x, int z)> all;
         public readonly int x = int.MaxValue, z = int.MaxValue, wide, deep;
-        public readonly (int[] many, List<float> floor, List<float> roof)[] made;
+        public readonly (int[] many, float[] floor, float[] roof)[] made;
 
         public CubeTiles(List<(int x, int y, int z)> chunks)
         {
             foreach (var (cx, cy, cz) in chunks) spans[(cx, cz)] = spans.TryGetValue((cx, cz), out var had) ? (Mathf.Min(had.lo, cy), Mathf.Max(had.hi, cy)) : (cy, cy);
             all = new List<(int x, int z)>(spans.Keys);
             all.Sort();
-            made = new (int[], List<float>, List<float>)[all.Count];
+            made = new (int[], float[], float[])[all.Count];
             int east = int.MinValue, north = int.MinValue;
             foreach (var (tx, tz) in all) (x, z, east, north) = (Mathf.Min(x, tx), Mathf.Min(z, tz), Mathf.Max(east, tx), Mathf.Max(north, tz));
             if (all.Count > 0) (wide, deep) = ((east - x + 1) * Side, (north - z + 1) * Side);
@@ -59,19 +59,25 @@ public sealed partial class BrokenCliffs
         var hold = Hold(CliffKey.CellOf(CliffKey.Near));
         var tiles = new CubeTiles(BrokenSkin.Chunks(this, 1f));
         if (tiles.all.Count == 0) return;
+        using var filling = new System.Threading.ThreadLocal<(List<float> floor, List<float> roof)>(() => (new List<float>(), new List<float>()));
         LowWork.For(0, tiles.all.Count, t =>
         {
             var seen = new Seen();
             var at = tiles.all[t];
             var stands = new uint[tiles.spans[at].hi - tiles.spans[at].lo + 1][];
             for (int y = 0; y < stands.Length; y++) stands[y] = hold.Tidied(at.x, tiles.spans[at].lo + y, at.z, seen);
-            var (many, floor, roof) = tiles.made[t] = (new int[CubeTiles.Side * CubeTiles.Side], new List<float>(), new List<float>());
+            var (floor, roof) = filling.Value;
+            floor.Clear();
+            roof.Clear();
+            var many = new int[CubeTiles.Side * CubeTiles.Side];
+            var tops = hold.Tops(at.x, at.z, seen);
             for (int o = 0; o < many.Length; o++)
             {
                 int had = floor.Count;
-                Floors(stands, at.x, at.z, o, tiles.spans[at].lo, seen, floor, roof);
+                Floors(stands, at.x, at.z, o, tiles.spans[at].lo, tops[2 * o], tops[2 * o + 1], seen, floor, roof);
                 many[o] = floor.Count - had;
             }
+            tiles.made[t] = (many, floor.ToArray(), roof.ToArray());
         });
         var hollows = tiles.Choked();
         int x0 = tiles.x * CubeTiles.Side, z0 = tiles.z * CubeTiles.Side;
@@ -79,17 +85,18 @@ public sealed partial class BrokenCliffs
         doubted = Waiting(new HollowsChoked.Packed(hollows), x0, z0, tiles.wide, layers?.masses != null);
     }
 
-    static Func<(List<Look> looks, Func<Vector3, bool> surely)> Waiting(HollowsChoked.Packed hollows, int x0, int z0, int across, bool leaning) => () => Doubts(hollows.Whole(), x0, z0, across, leaning);
+    static Func<StandsOnRock, (List<Look> looks, Func<Vector3, bool> surely)> Waiting(HollowsChoked.Packed hollows, int x0, int z0, int across, bool leaning) => town => Doubts(hollows.Whole(), x0, z0, across, leaning, town);
 
-    static (List<Look> looks, Func<Vector3, bool> surely) Doubts(HollowsChoked hollows, int x0, int z0, int across, bool leaning)
+    static (List<Look> looks, Func<Vector3, bool> surely) Doubts(HollowsChoked hollows, int x0, int z0, int across, bool leaning, StandsOnRock town)
     {
         var looks = new List<Look>();
-        foreach (var (c, wide, deep) in hollows.Doubts(leaning ? SurelyJumpsLeaning : SurelyJumps, SurelyFits, leaning ? 1 : DoubtLeast))
+        foreach (var (c, wide, deep) in hollows.Doubts(leaning ? SurelyJumpsLeaning : SurelyJumps, SurelyFits, leaning ? 1 : DoubtLeast, leaning, town == null ? null : (i, j, floor) => town.Bars(x0 + i, z0 + j, floor)))
         {
             var lo = new Vector2(x0 + c % across, z0 + c / across);
             looks.Add(new Look(lo, lo + new Vector2(wide, deep), 0, 0));
         }
-        return (looks, p => hollows.Surely(Mathf.RoundToInt(p.x) - x0, Mathf.RoundToInt(p.z) - z0, p.y));
+        bool Surely(Vector3 p, int x, int z) => hollows.Surely(x - x0, z - z0, p.y) && !(town?.Bars(x, z, p.y) ?? false);
+        return (looks, p => Surely(p, Mathf.RoundToInt(p.x), Mathf.RoundToInt(p.z)));
     }
 
     void Kept(HollowsChoked hollows, CliffHold hold, int x0, int z0, int wide, int deep)
@@ -160,10 +167,12 @@ public sealed partial class BrokenCliffs
 
     static bool InCubes(CliffHold hold, int x, int y, int z, Seen seen) => (CliffHold.Column(hold.Rock(x >> 5, y >> 5, z >> 5, seen), (z & 31) * CliffHold.Side + (x & 31)) >> (y & 31) & 1u) != 0u;
 
-    void Floors(uint[][] stands, int x, int z, int o, int lo, Seen seen, List<float> floor, List<float> roof)
+    void Floors(uint[][] stands, int x, int z, int o, int lo, float ground, float heap, Seen seen, List<float> floor, List<float> roof)
     {
         const int side = CliffHold.Side;
         float px = x * side + o % side, pz = z * side + o / side;
+        int ix = (x * side + o % side) * Unit, iz = (z * side + o / side) * Unit;
+        bool plain = cuts == null && seen.ScarsAt(this, ix, iz).Length == 0;
         int solid = lo * side - 1, most = (lo + stands.Length) * side;
         bool rock = true;
         uint bits = 0u;
@@ -191,13 +200,19 @@ public sealed partial class BrokenCliffs
             roof.RemoveAt(roof.Count - 1);
         }
 
+        bool Stone(float up)
+        {
+            if (up >= ground && up >= heap) return false;
+            return plain ? Rocky(ix, (int)(up * Unit), iz, ground, heap, seen) : At(new Vector3(px, up, pz), seen, out _) != RockSide.Air;
+        }
+
         float Surface(int y, bool rockLow)
         {
             float low = y, high = y + 1f;
             for (int k = 0; k < 4; k++)
             {
                 float half = (low + high) * 0.5f;
-                if (At(new Vector3(px, half, pz), seen, out _) != RockSide.Air == rockLow) low = half;
+                if (Stone(half) == rockLow) low = half;
                 else high = half;
             }
             return low;

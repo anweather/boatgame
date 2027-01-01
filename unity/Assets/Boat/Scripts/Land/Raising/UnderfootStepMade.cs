@@ -26,6 +26,7 @@ public sealed partial class UnderfootStep : RaisingStep
         var (heights, n, step) = (island.heights, island.n, island.step);
         var (fine, shade, made, gravel) = (island.fine, island.shade, plan.made, island.Of<Made>().gravel);
         var look = island.Of<GroundLookStep.Made>();
+        var rock = island.Of<BrokenCliffsStep.Made>().rock;
         var path = look.pathNear;
         var village = look.villageMap;
         island.Of<Made>().runnels = MudRunnels.On(made as ILeftByWater, heights, n, step, plan.half, plan.seed);
@@ -37,7 +38,8 @@ public sealed partial class UnderfootStep : RaisingStep
             made.UnderAt(at, out float sand);
             return sand > 0f;
         }
-        island.Of<Made>().bits = new UnderfootBits
+        UnderfootBits bits = null;
+        island.Of<Made>().bits = bits = new UnderfootBits
         {
             seed = island.worldSeed + Mathf.RoundToInt(plan.centre.x) * 3 + Mathf.RoundToInt(plan.centre.y),
             floor = UnderfootFloor.Of(plan),
@@ -47,7 +49,7 @@ public sealed partial class UnderfootStep : RaisingStep
             crown = at => shade == null ? 0f : Inside(shade, at) ? shade.At(at).y : 0f,
             caught = feet.CaughtAt,
             sand = Sand,
-            closed = at => gravel != null && gravel.InWater(at) || made is ILeftByWater { Left: true } left && left.InWater(at) || path != null && path.On(at, UnderfootBits.WayRoom) || made != null && made.WayAt(at) is { z: > 0f } way && new Vector2(way.x, way.y).magnitude < way.z || village != null && village.TroddenAt(at) > 0.3f || plan.built != null && plan.built.Kept(at),
+            closed = at => rock != null && rock.FellFrom(at, bits.ground(at)) || gravel != null && gravel.InWater(at) || made is ILeftByWater { Left: true } left && left.InWater(at) || path != null && path.On(at, UnderfootBits.WayRoom) || made != null && made.WayAt(at) is { z: > 0f } way && new Vector2(way.x, way.y).magnitude < way.z || village != null && village.TroddenAt(at) > 0.3f || plan.built != null && plan.built.Kept(at),
         };
     }
 

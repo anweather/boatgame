@@ -157,7 +157,7 @@ public sealed class VoyageHeld
     public List<(string who, double mb)> WhoHolds(int most)
     {
         const BindingFlags any = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
-        var walk = new HeapWalk();
+        var walk = new HeapStepped();
         walk.KeepsOutOf(this);
         var all = raised.Values.Select(i => ($"{i.plan.planted?.biome ?? i.plan.kind.ToString()} {i.plan.seed} standing", walk.From(i).bytes / 1e6)).ToList();
         all.Add(("the islands' world", walk.From(world).bytes / 1e6));

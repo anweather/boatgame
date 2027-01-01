@@ -168,6 +168,7 @@ const clockFree = [
   { pattern: /^unity\/Assets\/Boat\/Scripts\/.+\/Tests\//, why: "a module's own Unity tests (R26)" },
   { path: scripts + 'World/GameClock.cs', why: 'the clock itself' },
   { path: 'core/Experiments/E0647/', line: /\bStopwatch\b/, why: 'how long the light in a room takes to work out, asked outside the game (#647)' },
+  { path: 'core/Experiments/NoPlaceHolds/Hangs.cs', line: /\bStopwatch\b/, why: 'how long an island takes to make with its brooks laid on the rock, asked outside the game (brief 694)' },
   { path: 'core/Islands/', line: /\bStopwatch\b/, why: "the island tool's own timings, outside the game (the chart's cost, H10)" },
   { path: scripts + 'World/Settings.cs', why: 'the menu' },
   { path: scripts + 'World/Cost.cs', why: 'the cost lines' },

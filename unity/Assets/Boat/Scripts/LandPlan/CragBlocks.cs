@@ -98,7 +98,7 @@ sealed class CragBlocks
             }
             else feet[which].Again();
             feet[which].Laid(verts, first, verts.Count - first);
-            return feet[which].Keeps(float.MaxValue, out _) > 0;
+            return feet[which].KeepsAnybody();
         }
         for (int tried = 1; ; tried++)
         {

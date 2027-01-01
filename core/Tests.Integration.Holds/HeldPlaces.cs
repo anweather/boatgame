@@ -25,7 +25,7 @@ public sealed class HeldPlaces : WalkedColumns
         {
             if (!into[k] || swims[k]) continue;
             int c = cellOf[k], x = c % wide, z = c / wide;
-            if (x < 2 || z < 2 || x > wide - 3 || z > deep - 3) continue;
+            if (x < 2 || z < 2 || x > wide - 3 || z > deep - 3 || WalledIn(c, floor[k] + WallFrom, floor[k] + Head)) continue;
             foreach (int o in new[] { c - 1, c + 1, c - wide, c + wide })
             {
                 int beyond = o + o - c, across = Mathf.Abs(o - c) == 1 ? wide : 1;

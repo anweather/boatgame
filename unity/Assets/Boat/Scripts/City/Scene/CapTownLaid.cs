@@ -121,7 +121,7 @@ public sealed class CapTownLaid : MonoBehaviour
     static (Mesh, Task) Cooking(Mesh mesh)
     {
         var id = mesh.GetEntityId();
-        return (mesh, Task.Run(() => Physics.BakeMesh(id, false)));
+        return (mesh, LowWork.Run(() => Physics.BakeMesh(id, false)));
     }
 
     Mesh Cooked(object what, Transform on)

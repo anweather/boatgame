@@ -57,7 +57,9 @@ public sealed partial class PathStonesStep : RaisingStep
     {
         var (fine, heights, n, step, half) = (island.fine, island.heights, island.n, island.step, island.plan.half);
         var gone = Gone(island);
-        return local => gone != null && gone(local) ? float.NaN : fine != null && fine.HeightAt(local, out float h) ? h : IslandRocks.GroundAt(heights, n, step, half, local);
+        var under = PathStepsStep.UnderOf(island);
+        float Stands(Vector2 local) => gone != null && gone(local) ? float.NaN : fine != null && fine.HeightAt(local, out float h) ? h : IslandRocks.GroundAt(heights, n, step, half, local);
+        return under == null ? Stands : local => Stands(local) - under(local);
     }
 
     public static void Whole(RaisedIsland island)

@@ -6,4 +6,5 @@ public enum PathGround
     Sand,
     ForestFloor,
     Rock,
+    Mould,
 }

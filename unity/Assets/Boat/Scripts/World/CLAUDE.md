@@ -40,7 +40,7 @@ anything drawn, and no feature's home.
   test that must leave PlayerPrefs as it found them.
 - **Work that may wait (`LowWork`, T83):** the island maker's work (`MadeIslands`' maker and its preparing, `Islands.Make`
   and its steps made ahead, the colliders baked, a cliff's rocks, the ground's areas, the home made ahead, the far shapes, the
-  reef's looks) runs on `LowWork.Run`, its own threads (the machine's cores less two, at least three), in play below the
+  reef's looks) runs on `LowWork.Run`, its own threads (the machine's cores less two, at least three; once one plays only as many of them as leave four cores to the picture, `Frame/CoresLeft`, `-low-threads` to measure), in play below the
   game's priority (`LowWork.Below`, set as play begins by `Islands`; out of play, the core's tests and the Editor's, the usual
   priority: below it, the long tests run side by side starved the island maker past their limits), and its loops on `LowWork.For` (the calling thread and whichever of those threads are free take its pieces in
   turn, and it waits only for pieces already begun, so a loop on the main thread is never held behind queued work; .NET's own
@@ -50,7 +50,7 @@ anything drawn, and no feature's home.
   of 15 to 99 ms with our hulls' sums 1 to 3 ms of them, 20 to 28 a round sailing in to the city and the gorge island (T83),
   and the waits on the screen T81 counted (the render thread waiting the same way). A task waited for before it starts runs on
   the waiting thread. What a task of `LowWork.First` asks for in turn (its own tasks, its loops' helpers) is First too (brief 561), so an island at hand is not held
-  up by one far off. New work of the same kind goes there too; `Task.Run` is for work the game waits on at once.
+  up by one far off. New work of the same kind goes there too, and its loops on `LowWork.For`; `Task.Run` and `Parallel.For` take every core at the game's own priority and are for work the game waits on at once (brief 696 moved some 70 such places).
   **As a build quits** `Islands` ends it (`LowWork.End`, half a second at most; a `QUIT the low work` line says how many threads went): a
   thread left asleep was once waited for without end by Mono's own end. What is asked after is done at once by who asks, and what was
   queued is not worked off, so whoever must have a queued thing as the game is left does it himself (`LowWork.DoneHere`, as

@@ -165,11 +165,13 @@ public class Castaway : MonoBehaviour
         if (Instance != this) return;
         Instance = null;
         FrameShare.Now.InTheDark = LowWork.InTheDark = false;
+        CoresLeft.PlayIsAwaited();
     }
 
     void Start()
     {
         if (Wanted) Begin();
+        else CoresLeft.PlayBegins();
     }
 
     public void Begin()
@@ -366,6 +368,7 @@ public class Castaway : MonoBehaviour
         BuildParts();
         Waiting = false;
         FrameShare.Now.InTheDark = false;
+        CoresLeft.PlayBegins();
         var under = saved?.Flat ?? new Vector2(Camp.x, Camp.z);
         for (float waited = 0f; waited < OutOfSightWaits && Islands.Instance != null && !Islands.Instance.SeenFrom(under, out _, onLand); waited += GameClock.FrameTookSeconds) yield return null;
         LowWork.InTheDark = false;

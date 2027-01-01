@@ -175,6 +175,7 @@ public sealed class Eyes
     {
         if (GorgeSwitch.On && name.Length > 1 && name[0] == 'g' && name.Contains('>')) return Of("landing");
         if (also?.Invoke(name) is { } known) return known;
+        if (PlankLaid.Is(name)) return PlankLaid.Eye(name, island);
         if (CliffEyes.Is(name)) return CliffEyes.Eye(name, island);
         if (name.Contains('@')) return Turned(name);
         if (name == "palms") return UnderPalms();

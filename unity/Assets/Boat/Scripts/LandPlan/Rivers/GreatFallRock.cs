@@ -32,8 +32,8 @@ public sealed class GreatFallRock
         line.Add(new Vector2(-0.9f * under - 0.1f - 0.45f * nook, Mathf.Lerp(ledge, roof, 0.62f)));
         line.Add(new Vector2(-under - 0.1f - 0.95f * nook, Mathf.Lerp(ledge, roof, 0.3f)));
         line.Add(new Vector2(foot - 0.12f, ledge + 0.35f));
-        line.Add(new Vector2(foot + 0.12f, of.Floor(along, foot + 0.12f)));
-        for (float off = foot + 0.6f; off < of.FloorTo(along); off += 0.6f) line.Add(new Vector2(off, of.Floor(along, off)));
+        line.Add(new Vector2(foot + 0.12f, of.Floor(along, foot + 0.12f) - of.SunkAt(along, foot + 0.12f)));
+        for (float off = foot + 0.6f; off < of.FloorTo(along); off += 0.6f) line.Add(new Vector2(off, of.Floor(along, off) - of.SunkAt(along, off)));
         line.Add(new Vector2(of.FloorTo(along) + 0.9f, of.Floor(along, of.FloorTo(along)) - 1.3f));
         return line;
     }

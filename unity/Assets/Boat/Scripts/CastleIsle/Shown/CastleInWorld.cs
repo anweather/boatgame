@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 // The castle island as it stands near by in the played world (#1823), only with -castle-isle: once its ground is raised and somebody is within ComesAt metres its pieces are worked out on workers (CastleIslePieces, CastleFirmLaid, CastleStands), then laid under the island a few milliseconds a frame: what is firm first, joined into a shape a square and cooked beside the game, then what is built, each in a look of the material library, then the waters; the plants are drawn by CastlePlantsDrawn. Each piece is shown between its own two distances. All of it goes with the island when the island is let go.
 public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
 {
-    public const float ComesAt = 1600f, LooksEvery = 0.2f, LaysMs = 2.5f;
+    public const float ComesAt = 1600f, LooksEvery = 0.2f;
     static readonly int NightId = Shader.PropertyToID("_CastleNight"), RunsId = Shader.PropertyToID("_CastleRuns");
 
     sealed class Worked
@@ -137,9 +137,10 @@ public sealed class CastleInWorld : MonoBehaviour, ICastleStanding
         laying = Laying(working.Result);
     }
 
-    void Lay()
+    void Lay() => InTurn.Lay("CastleInWorld.Lay", 0.0, LayTill);
+
+    void LayTill(double until)
     {
-        double until = GameClock.WorkerSeconds + LaysMs * 0.001;
         while (GameClock.WorkerSeconds < until)
         {
             if (!laying.MoveNext())

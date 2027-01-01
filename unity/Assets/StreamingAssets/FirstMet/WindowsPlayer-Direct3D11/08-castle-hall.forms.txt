@@ -1,0 +1,7 @@
+# WindowsPlayer-Direct3D11, 03-castle-hall: shader | pass | keywords | kept | the driver's ms
+# card NVIDIA GeForce RTX 4080 SUPER, Direct3D 11.0 [level 11.1]
+# game 0.0.14 10a4ac9e6d3d4c8e9e91abb899285e3b
+# stood 1 -12353 12020
+Boat/Broken Cliff | SHADOWCASTER | STAND_IN_FADES | kept | 0.07
+Boat/Broken Cliff | DEPTHNORMALS | STAND_IN_FADES | kept | 0.06
+Boat/Broken Cliff | FORWARDLIT | DARK_PLACES LOW_HAZE STAND_IN_FADES _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _SCREEN_SPACE_OCCLUSION | kept | 1.00

@@ -133,6 +133,56 @@ public sealed class CliffStreamTests
     }
 
     [Test]
+    public void FineByTheEyeWhileTheFarRockIsStillComingIn()
+    {
+        var eye = At(0.7f, 58f, 3f);
+        int FramesTillFine(bool waitsForAll)
+        {
+            var s = new CliffStream(of);
+            foreach (var key in s.Coarsest) s.Standing(key);
+            var coming = new Queue<CliffKey>(waitsForAll ? s.Feet : s.Feet.OrderBy(k => k.Away(eye)));
+            List<CliffKey> on = new(), off = new();
+            var wanted = finest.Where(k => k.Away(eye) < CliffChunks.DrawnWithin[CliffKey.Finest]).ToList();
+            Assert.That(wanted, Is.Not.Empty);
+            int frame = 0;
+            for (; !wanted.All(s.Shown); frame++)
+            {
+                Assert.That(frame, Is.LessThan(5000));
+                var job = default(CliffJob);
+                if (!waitsForAll || coming.Count == 0)
+                {
+                    s.Look(eye);
+                    while (s.Asks(out var key))
+                    {
+                        Assert.That(s.Kept(key.level), Is.False, $"{key} is made twice");
+                        s.Made(key, false);
+                    }
+                    job = s.Next();
+                }
+                if (job.work != CliffWork.Nothing) s.Did(job, on, off);
+                else if (coming.Count > 0) s.Standing(coming.Dequeue());
+                if (job.work == CliffWork.Lay) s.Baked(job.key);
+                foreach (var leaf in finest)
+                {
+                    int shown = 0;
+                    for (var k = leaf; ; k = k.Coarser)
+                    {
+                        if (s.Shown(k)) shown++;
+                        if (k.level == 0) break;
+                    }
+                    if (shown != 1) Assert.Fail($"frame {frame}: {leaf} is drawn {shown} times");
+                }
+                foreach (var leaf in near)
+                    if (s.Stood(leaf) && s.Stood(leaf.Coarser)) Assert.Fail($"frame {frame}: {leaf} is solid twice");
+            }
+            return frame;
+        }
+        int waits = FramesTillFine(true), now = FramesTillFine(false);
+        TestContext.Out.WriteLine($"fine by the eye after {now} frames, {waits} when all the 2 m rock had to be in first");
+        Assert.That(now, Is.LessThan(waits));
+    }
+
+    [Test]
     public void AnEyeThatStandsStillAsksForNothingMoreAndASwayingOneSwapsNothing()
     {
         var s = CliffHeadland.Stream(of);

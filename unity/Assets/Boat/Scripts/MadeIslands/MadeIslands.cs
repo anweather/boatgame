@@ -164,7 +164,7 @@ public sealed partial class MadeGround : IMadeGround, IStoneWears, IDarkFromAfar
             var under = UnderAt(middle, out float sand);
             var ground = sand > 0.5f ? PathGround.Sand : under == MadeLook.High || under == MadeLook.Cliff ? PathGround.Rock : PathGround.Lawn;
             var path = WornPath.Along(IslandPlantsHanded.Rounded(line, BendMoves), Mathf.Min(w.halfWidth, PathNear.MostHalfWide), w.kind == WayKind.Path ? 0.85f : 0.55f, ground, seed * 131 + n);
-            path.steps = true;
+            path.steps = !IslandWorld.Current.PathSteps;
             Hillsides(path);
             paths.Add(path);
         }
@@ -501,6 +501,10 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
     public static System.Action<int> Making;
 
     public static System.Action<MadeIslands, int, PlacedIsland, IslandPlan, IslandShape> Planted;
+
+    public static System.Func<IslandPlan, CityPlan, IslandShape, System.Func<Vector2, float, bool>, List<WalkedColumns.Solid>> TownStands;
+
+    static void Stands(IslandPlan plan, CityPlan city, IslandShape shape) => plan.town = wanted => TownStands?.Invoke(plan, city, shape, wanted);
 
     public static System.Func<double> Clock = () => 0.0;
 
@@ -1410,19 +1414,22 @@ public sealed class MadeIslands : IIslandSource, IRunOffSource
         }
         staged.Done("who lives there");
         var ground = new MadeGround(shape, plan.half, step);
-        var land = LandKept.Of(IslandsKept.KeyOf(w.seed, p.key, p.recipe, w.sites.GrantOf(p), w.sites.OrderOf(p), KeptLandOf(w.seed, p)) + (rivered ? " rivered" : "") + (rivered && GreatFallSite.Is(this, w.seed, p) ? " great fall" : "") + (brooked ? " brooked" : ""));
+        var ledges = sites.city == null ? LedgesSites.SpotOf(this, w.seed, p) : null;
+        var land = LandKept.Of(IslandsKept.KeyOf(w.seed, p.key, p.recipe, w.sites.GrantOf(p), w.sites.OrderOf(p), KeptLandOf(w.seed, p)) + (rivered ? " rivered" : "") + (rivered && GreatFallSite.Is(this, w.seed, p) ? " great fall" : "") + (brooked ? " brooked" : "") + (ledges != null ? " ledges" : ""));
         plan.kept = land;
         if (Warms) GroundTilesKept.Warm(ground, land);
         staged.Done("ground");
         plan.made = ground;
         if ((rivered || brooked) && sites.city == null) IslandRivers.Seen(plan);
         plan.streetsByTheMetre = sites.city != null && CityFloors.On;
+        if (plan.streetsByTheMetre) Stands(plan, sites.city, shape);
         if (CityFloors.Earthen(sites.city)) plan.cityGround = TroddenGiven.City(sites.city, ground);
         var flowing = brooked && IslandBrooks.Runs(shape) ? LowWork.Run(() => IslandBrooks.FlowOf(ground, plan.GridPoints(out float apart), apart, plan.half)) : null;
         var growth = IslandPlantsHanded.Fill(plan, shape, sites, w.seed, ground, land);
         staged.Done("growth");
         if (HomesLand.On) HomesLand.Of(w.seed, p, w.sites, shape, sites, ground, plan)?.GiveTo(plan);
         staged.Done("homes");
+        LedgesSites.Give(plan, ledges);
         if (rivered) IslandRivers.Give(plan, shape, sites, GreatFallSite.Is(this, w.seed, p));
         staged.Done("rivers");
         if (brooked) IslandBrooks.Give(plan, shape, flowing?.Result);

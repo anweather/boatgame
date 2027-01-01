@@ -243,4 +243,18 @@ public class PlayerWatchTests
                 }
         TestContext.Out?.WriteLine($"{near.Count} islands, {asked} places");
     }
+
+    [Test]
+    public void WhatWasSpentBeforeTheFirstPictureIsNotLaidOnIt()
+    {
+        const string Waking = "PlayerWatchTests.Waking";
+        var phases = new FramePhases();
+        Cost.CountThisThread();
+        using (Cost.Of(Waking)) System.Threading.Thread.Sleep(20);
+        phases.FrameStarts(1000, 1000);
+        StringAssert.Contains(Waking, phases.BeforeTheFirst);
+        phases.FrameStarts(1500, 1000);
+        Assert.AreEqual(500.0, phases.Ms, 1e-6);
+        StringAssert.DoesNotContain(Waking, phases.Dearest);
+    }
 }

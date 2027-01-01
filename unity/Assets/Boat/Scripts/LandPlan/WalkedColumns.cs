@@ -1,4 +1,4 @@
-// A piece of the world laid into columns, everything solid and its water, and the player's own body sent over them by its own measures (Play/BodyNumbers, TownStride): it steps, jumps, falls, leaps, swims, hauls itself out of the water and climbs what hangs there. A place holds when it can be got into from outside and not left again (briefs 601 and 619): BrokenCliffs looks for such places in its rock, and the check HeldPlaces everywhere.
+// A piece of the world laid into columns, everything solid and its water, and the player's own body sent over them by its own measures (Play/BodyNumbers, TownStride): it steps, jumps, falls, leaps, swims, hauls itself out of the water and climbs what hangs there. A place holds when it can be got into from outside and not left again (briefs 601 and 619): BrokenCliffs looks for such places in its rock, and the check HeldPlaces everywhere. BrokenCliffs asks for thousands of such pieces one after another, so the lists they are laid by are lent from one to the next (Lent) till the asking is over (LetGo).
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -49,13 +49,13 @@ public partial class WalkedColumns
     {
         public string name;
         public Vector2 lo, hi;
-        public float cell = 0.25f;
+        public float cell = 0.25f, jumps = Jumps;
         public Func<float, float, float> ground = (_, _) => float.NaN, water = (_, _) => 0f;
         public Func<float, float, bool> town = (_, _) => false;
         public List<Solid> solids = new();
         public List<(Vector3 foot, Vector3 head)> climbs = new();
         public List<Vector3> from = new(), comes = new();
-        public bool edgeIsFree = true, comesAnywhere;
+        public bool edgeIsFree = true, comesAnywhere, roofsStop, slitsToo;
         public Func<Vector3, bool> free, comeTo, leaves;
         public Action<int, Action<int>> each = (many, one) =>
         {
@@ -106,14 +106,48 @@ public partial class WalkedColumns
 
     protected float Z(int c) => asked.lo.y + (c / wide + 0.5f) * asked.cell;
 
+    sealed class Lists
+    {
+        public readonly List<Mark> marks = new();
+        public readonly List<float> floors = new(), roofs = new();
+        public readonly List<short> ons = new();
+        public readonly List<bool> steeps = new();
+    }
+
+    static readonly Stack<Lists> spare = new();
+
+    static Lists Lent()
+    {
+        lock (spare)
+            if (spare.Count > 0) return spare.Pop();
+        return new Lists();
+    }
+
+    static void Back(Lists lists)
+    {
+        lists.marks.Clear();
+        lists.floors.Clear();
+        lists.roofs.Clear();
+        lists.ons.Clear();
+        lists.steeps.Clear();
+        lock (spare) spare.Push(lists);
+    }
+
+    public static void LetGo()
+    {
+        lock (spare) spare.Clear();
+    }
+
     public WalkedColumns(Asked asked)
     {
         this.asked = asked;
         (wide, deep) = (Mathf.CeilToInt((asked.hi.x - asked.lo.x) / asked.cell), Mathf.CeilToInt((asked.hi.y - asked.lo.y) / asked.cell));
         var ground = LayGround();
-        var marks = Marked();
+        var lent = Lent();
+        var marks = Marked(lent.marks);
         LayWalls(marks);
-        LayFloors(LayFaces(marks, ground, out int[] from), from);
+        LayFloors(LayFaces(marks, ground, out int[] from), from, lent);
+        Back(lent);
         cellOf = new int[floor.Length];
         fits = new bool[floor.Length];
         swims = new bool[floor.Length];
@@ -162,12 +196,10 @@ public partial class WalkedColumns
         return faces;
     }
 
-    void LayFloors(Mark[] faces, int[] from)
+    void LayFloors(Mark[] faces, int[] from, Lists lent)
     {
         first = new int[wide * deep + 1];
-        List<float> floors = new(), roofs = new();
-        List<short> ons = new();
-        List<bool> steeps = new();
+        var (floors, roofs, ons, steeps) = (lent.floors, lent.roofs, lent.ons, lent.steeps);
         for (int c = 0; c < wide * deep; c++)
         {
             first[c] = floors.Count;
@@ -240,17 +272,20 @@ public partial class WalkedColumns
         return found.Count == 0 ? null : found;
     }
 
-    List<Mark> Marked()
+    List<Mark> Marked(List<Mark> all)
     {
-        var some = new List<Mark>[asked.solids.Count];
+        var some = new Lists[asked.solids.Count];
         asked.each(some.Length, s =>
         {
             var v = asked.solids[s].triangles;
-            var mine = some[s] = new List<Mark>();
+            var mine = (some[s] = Lent()).marks;
             for (int t = 0; t + 2 < v.Count; t += 3) Lay(v[t], v[t + 1], v[t + 2], (short)s, mine);
         });
-        var all = new List<Mark>(some.Sum(m => m.Count));
-        foreach (var mine in some) all.AddRange(mine);
+        foreach (var mine in some)
+        {
+            all.AddRange(mine.marks);
+            Back(mine);
+        }
         return all;
     }
 

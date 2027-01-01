@@ -1,0 +1,10 @@
+{
+ "brief": 694,
+ "branch": "bugfix/brooks-over-cut-rock",
+ "ready": true,
+ "page": null,
+ "look": ["1-glowmoss-gorge.jpg", "5-palms-lower.jpg", "7-a-small-fall-and-the-torn-water.jpg"],
+ "wrong": ["bare turf in the squares by the cliffs, where the old sheet carried grass", "a brook's fall over 1.5 m is a flat white strip", "three single squares still hang, 9.6, 3.5 and 1.0 m", "651 sheets by farms, towns and rivers are left", "not seen in the game"],
+ "next": ["walk up the gorge of world 3's 535756944 in the game", "grass up to the rock's edge by the half metre", "the rivers' torn water on brooks' falls over 1.5 m", "the same rule for farms and rivers"],
+ "ask": "Down a face over 6 m a brook goes unseen under the stones. Should it fall in sight instead, once the torn water is on brooks?"
+}

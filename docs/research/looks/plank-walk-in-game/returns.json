@@ -1,0 +1,23 @@
+{
+ "brief": 703,
+ "branch": "feature/plank-walk-in-game",
+ "ready": true,
+ "page": null,
+ "look": [
+  "pictures/from-the-boat.jpg",
+  "pictures/bird-mountain-from-the-boat.jpg",
+  "pictures/the-bell.jpg"
+ ],
+ "wrong": [
+  "not walked, heard or measured in Unity",
+  "stands only with -old-land and -no-columns",
+  "neither island the brief named holds one with its stair; the first is world 1's pines",
+  "the lint's five errors in Sky/Shaders, which came with 700's branch"
+ ],
+ "next": [
+  "walk it from its start file, two together, one ringing and one steering in fog",
+  "choose the islands by the courses",
+  "a stair that turns, for the two islands the brief named"
+ ],
+ "ask": null
+}

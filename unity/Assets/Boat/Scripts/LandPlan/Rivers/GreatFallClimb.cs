@@ -75,6 +75,29 @@ public sealed partial class GreatFall
         climbs = Mathf.Max(Scrambles, climbs);
     }
 
+    public IReadOnlyList<PathFlight> Flights { get; private set; } = System.Array.Empty<PathFlight>();
+    readonly List<StepsLaid> laid = new();
+    public IReadOnlyList<StepsLaid> Laid => laid;
+
+    void LaysSteps()
+    {
+        if (!stepped) return;
+        var path = WornPath.Along(way, StepsHalf, 1f, PathGround.Rock, seed + 7043);
+        Flights = PathFlights.Of(path, Trodden, p => rim.Near(In(p), out float along, out _) && along < climbsFrom + 4f);
+        foreach (var flight in Flights) laid.Add(new StepsLaid(flight.path, Trodden, StepStuff.Slabs, 0.7f, 0.6f, PathFlights.Steep * 0.8f, PathFlights.LedIn));
+    }
+
+    float Trodden(Vector2 p) => rim.Near(In(p), out float along, out float beyond) && rim.Inside(along) && beyond > Foot(along) - 0.3f ? Floor(along, beyond, p) : Carved(p);
+
+    public float SunkAt(float along, float beyond)
+    {
+        if (laid.Count == 0 || along > climbsFrom + 6f) return 0f;
+        var at = Out(rim.Point(along) + rim.Out(along) * beyond);
+        float most = 0f;
+        foreach (var steps in laid) most = Mathf.Max(most, steps.Under(at));
+        return most;
+    }
+
     public float LedgeAt(float along) => Stepped(along, LedgeRuns(along), 0f);
 
     public float LedgeRuns(float along)
@@ -114,7 +137,7 @@ public sealed partial class GreatFall
     float Stepped(float along, float high, float beyond)
     {
         float share = RiverNoise.Ease(0.9f, 1.8f, Risen(along));
-        if (share <= 0f) return high;
+        if (share <= 0f || stepped) return high;
         float skewed = high + climbs * beyond * 0.75f * RiverNoise.Along(seed + 71, high / 2.1f) + 0.3f * (RiverNoise.Hash(seed + 73, Mathf.FloorToInt(beyond / 1.3f + 0.25f * RiverNoise.Along(seed + 77, high / 1.1f)), Mathf.FloorToInt(high / 1.7f)) - 0.5f);
         float from = Base(Middle) - 3f;
         int step = 0;

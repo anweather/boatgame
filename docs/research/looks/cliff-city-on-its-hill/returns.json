@@ -1,0 +1,22 @@
+{
+ "brief": 707,
+ "branch": "look/cliff-city-on-its-hill",
+ "ready": true,
+ "page": null,
+ "look": ["1-quay.jpg", "6-terraces.jpg", "4-great-stair.jpg"],
+ "wrong": [
+  "never seen in Unity, no frame rate; triangles in the shadows at the quay are up by 59%",
+  "the great road still runs straight, with no bends",
+  "no photographs beside the pictures: Commons and Openverse answered too many requests; no strangers asked",
+  "the tall pale wall left of the stair's foot is untouched and ends in the air",
+  "the stair loses its dark edge stones in one step past 40 m",
+  "the slot of 1.8 m2 by the quay in world 1 still holds a player, as before"
+ ],
+ "next": [
+  "start 11 in Unity with -city-on-its-hill: the frame rate at the quay and in the bay, with and without",
+  "bends in the great road, by the planner",
+  "the tall wall by the stair, and fallen stone in the slot",
+  "two or three photographs of towns on such cliffs"
+ ],
+ "ask": "May the great road be laid anew with bends? It would move some plots and homes along it."
+}

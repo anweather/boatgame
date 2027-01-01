@@ -34,30 +34,36 @@ public sealed partial class Colony
     public Colony hunter, quarry;
     readonly List<Colony> bigger = new();
 
-    public static void Of(IslandPlan island, List<Colony> into)
+    public static void Of(IslandPlan island, List<Colony> into) => into.AddRange(Kept(KeyOf(island), island).Value);
+
+    static (int, float, float) KeyOf(IslandPlan island) => (island.seed, island.centre.x, island.centre.y);
+
+    static System.Lazy<List<Colony>> Kept((int, float, float) key, IslandPlan island)
     {
-        var key = (island.seed, island.centre.x, island.centre.y);
-        List<Colony> made;
         lock (known)
         {
-            if (known.TryGetValue(key, out made)) asked.Remove(key);
+            if (known.TryGetValue(key, out var made)) asked.Remove(key);
             else
             {
-                made = new List<Colony>();
-                Make(island, made);
                 if (known.Count >= MostKnown) LetTheLongestUnaskedGo();
-                known[key] = made;
+                known[key] = made = new System.Lazy<List<Colony>>(() =>
+                {
+                    var colonies = new List<Colony>();
+                    Make(island, colonies);
+                    return colonies;
+                });
             }
             asked.Add(key);
+            return made;
         }
-        into.AddRange(made);
     }
 
     public const int MostKnown = 64;
     public const float FarBehind = 15000f, WidestHalf = 3000f;
 
-    static readonly Dictionary<(int, float, float), List<Colony>> known = new();
+    static readonly Dictionary<(int, float, float), System.Lazy<List<Colony>>> known = new();
     static readonly List<(int, float, float)> asked = new();
+    static HashSet<(int, float, float)> robbable = new();
 
     public static int KnownNow
     {
@@ -74,7 +80,7 @@ public sealed partial class Colony
         {
             int kept = 0;
             for (int k = 0; k < asked.Count; k++)
-                if (!(World.Distance(new Vector2(asked[k].Item2, asked[k].Item3), from) > past)) asked[kept++] = asked[k];
+                if (robbable.Contains(asked[k]) || !(World.Distance(new Vector2(asked[k].Item2, asked[k].Item3), from) > past)) asked[kept++] = asked[k];
             if (kept == asked.Count) return;
             asked.RemoveRange(kept, asked.Count - kept);
             var near = new HashSet<(int, float, float)>(asked);
@@ -106,8 +112,8 @@ public sealed partial class Colony
         lock (known)
         {
             n = known.Count;
-            foreach (var list in known.Values)
-                if (list.Count > 0) detail[Mathf.Clamp(list[0].island.Detail, 0, 2)]++;
+            foreach (var made in known.Values)
+                if (made.IsValueCreated && made.Value.Count > 0) detail[Mathf.Clamp(made.Value[0].island.Detail, 0, 2)]++;
         }
         return $"{n} islands' birds, their plans {detail[0]} stand-ins, {detail[1]} coarse, {detail[2]} whole";
     }
@@ -118,6 +124,7 @@ public sealed partial class Colony
         {
             known.Clear();
             asked.Clear();
+            robbable.Clear();
         }
     }
 
@@ -171,24 +178,11 @@ public sealed partial class Colony
 
     public static void Near(int worldSeed, Vector2 xz, float range, List<Colony> into, List<IslandPlan> islands)
     {
-        LetFarBehindGo(xz, (range + FurthestRange) * 2f);
-        Gather(worldSeed, xz, range, into, islands);
-    }
-
-    static float FurthestRange
-    {
-        get
-        {
-            float furthest = 0f;
-            foreach (var kind in BirdKind.All) furthest = Mathf.Max(furthest, kind.range);
-            return furthest;
-        }
-    }
-
-    static void Gather(int worldSeed, Vector2 xz, float range, List<Colony> into, List<IslandPlan> islands)
-    {
         into.Clear();
-        IslandPlan.Near(worldSeed, xz, range + FurthestRange, islands);
+        float furthest = 0f;
+        foreach (var kind in BirdKind.All) furthest = Mathf.Max(furthest, kind.range);
+        LetFarBehindGo(xz, range + furthest);
+        IslandPlan.Near(worldSeed, xz, range + furthest, islands);
         foreach (var island in islands)
         {
             int from = into.Count;
@@ -200,21 +194,44 @@ public sealed partial class Colony
 
     public static Colony Robbed(int worldSeed, Colony pirate, float hour, double clock, System.Func<Vector2, float> storm, List<Colony> scratch, List<IslandPlan> islands)
     {
-        var home = new Vector2(pirate.roost.x, pirate.roost.z);
-        Gather(worldSeed, home, pirate.Far, scratch, islands);
-        Colony best = null;
-        float nearest = float.MaxValue, reach = pirate.Far + pirate.kind.wheel * 1.5f;
-        foreach (var c in scratch)
+        Robbable(worldSeed, pirate, scratch, islands);
+        return Robbed(scratch, hour, storm);
+    }
+
+    public static Colony Robbed(List<Colony> nearestFirst, float hour, System.Func<Vector2, float> storm)
+    {
+        foreach (var c in nearestFirst)
         {
-            if (c.kind.pirate || c.kind.hunter) continue;
             if (hour < c.kind.leave + 1.2f || hour > c.kind.home) continue;
             if (storm != null && storm(new Vector2(c.roost.x, c.roost.z)) > 0.45f) continue;
-            float apart = (new Vector2(c.roost.x, c.roost.z) - home).magnitude;
-            if (apart + c.Far > reach || apart >= nearest) continue;
-            nearest = apart;
-            best = c;
+            return c;
         }
-        return best;
+        return null;
+    }
+
+    public static void Robbable(int worldSeed, Colony pirate, List<Colony> nearestFirst, List<IslandPlan> islands)
+    {
+        nearestFirst.Clear();
+        var home = new Vector2(pirate.roost.x, pirate.roost.z);
+        float reach = pirate.Far + pirate.kind.wheel * 1.5f;
+        float Apart(Colony c) => (new Vector2(c.roost.x, c.roost.z) - home).magnitude;
+        IslandPlan.Near(worldSeed, home, reach, islands);
+        foreach (var island in islands) Of(island, nearestFirst);
+        nearestFirst.RemoveAll(c => c.kind.pirate || c.kind.hunter || Apart(c) + c.Far > reach);
+        for (int i = 1; i < nearestFirst.Count; i++)
+        {
+            var c = nearestFirst[i];
+            int at = i;
+            for (; at > 0 && Apart(nearestFirst[at - 1]) > Apart(c); at--) nearestFirst[at] = nearestFirst[at - 1];
+            nearestFirst[at] = c;
+        }
+    }
+
+    public static void KeepRobbable(IEnumerable<IslandPlan> islands)
+    {
+        var kept = new HashSet<(int, float, float)>();
+        foreach (var island in islands) kept.Add(KeyOf(island));
+        lock (known) robbable = kept;
     }
 
     bool FindRoost()

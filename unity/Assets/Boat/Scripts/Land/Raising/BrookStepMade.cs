@@ -27,10 +27,10 @@ public sealed partial class BrookRaisingStep : RaisingStep
     {
         if (island.plan.made is not BrookGround ground || ground.land.brooks.Count == 0) return;
         var g = island.Of<Made>();
-        g.land = ground.land;
+        var land = g.land ??= ground.land;
         var (rock, turf, centre) = (ground.Look(MadeLook.Cliff), ground.Look(MadeLook.Low), island.Centre);
-        g.make = () => LaidAt(ground.land, rock, turf, centre);
-        g.heard = BrookHeard.Of(ground.land);
+        g.make = () => LaidAt(land, rock, turf, centre);
+        g.heard = BrookHeard.Of(land);
         RiverHeard.Tell(GorgeRaisingStep.KeyOf(island) ^ HeardApart, g.heard, new Vector3(island.plan.centre.x, 0f, island.plan.centre.y));
     }
 

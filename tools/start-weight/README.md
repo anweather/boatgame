@@ -6,6 +6,8 @@ dotnet tools/start-weight/build/startweight.dll 1                       # world 
 dotnet tools/start-weight/build/startweight.dll 1 walk -river-to-follow # and who holds it; any of the game's switches
 dotnet tools/start-weight/build/startweight.dll 1 deep island 534577152 # one made island by its key, four names deep
 dotnet tools/start-weight/build/startweight.dll 1 walk castle -castle-town  # the castle town's island and what it holds, its houses, rooms, people and beasts too
+dotnet tools/start-weight/build/startweight.dll 1 valley -river-to-follow -torn-falls -worn-valley -land-first  # the Valley Island
+dotnet tools/start-weight/build/startweight.dll 1 island fall -great-fall -torn-falls -river-to-follow  # the island of the great fall
 dotnet tools/start-weight/build/startweight.dll 1 walk near             # the near village's island and its village
 dotnet tools/start-weight/build/startweight.dll 1 walk stands island 534577152  # what is left of it once Unity has its meshes; with castle, near and home too
 dotnet tools/start-weight/build/startweight.dll 1 walk stands city      # every great city of world 1 in turn, laid and peopled, and what is left once it stands; `city 537853872` for one
@@ -15,7 +17,7 @@ dotnet tools/start-weight/build/startweight.dll 1 voyage                # three 
 
 - From the repository's root. Half a minute. Everything new is on (`-all-new`), as a player has it.
 - **kept**: live after a whole collection. **allotted on the way**: all that was asked for, most of it garbage. **working set**: the program's, .NET's own part in it.
-- `walk` books each thing to whoever reaches it first, each step's own state apart (`core/Tests.Integration.Starts/HeapWalk.cs`), and says how large the
+- `walk` books each thing to whoever reaches it first, each step's own state apart (`core/Tests.Integration.Starts/HeapStepped.cs`), and says how large the
   meshes are that the game makes of home's ground, rocks and paths' stones. Unity's meshes, textures and the driver are not in the sums above: those are the
   bench's (`-bench-memory`, `-bench-heap`).
 - **What it cannot see:** what the worker threads keep for themselves (`[ThreadStatic]`): the test below weighs that.

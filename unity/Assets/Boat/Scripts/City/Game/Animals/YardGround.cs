@@ -25,7 +25,7 @@ public sealed class YardGround
         heights = new float[shut.Length];
         under = new float[shut.Length];
         ledges = new byte[shut.Length];
-        System.Threading.Tasks.Parallel.For(0, deep, y =>
+        LowWork.For(0, deep, y =>
         {
             for (int k = y * wide; k < (y + 1) * wide; k++)
             {
@@ -49,7 +49,7 @@ public sealed class YardGround
         int wide = Mathf.CeilToInt((high.x - low.x) / Cell) + 1, deep = Mathf.CeilToInt((high.y - low.y) / Cell) + 1;
         var under = new float[wide * deep];
         YardGround big = new(low, wide, deep, height, under), small = new(low, wide, deep, height, under);
-        System.Threading.Tasks.Parallel.For(0, deep, y =>
+        LowWork.For(0, deep, y =>
         {
             for (int k = y * wide; k < (y + 1) * wide; k++)
             {

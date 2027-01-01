@@ -29,7 +29,7 @@ public sealed class TownFooting
         foreach (var t in things) _ = t.recipe.Leaves;
         if (things.Count > 0) _ = height(things[0].corner.x, things[0].corner.z);
         var made = new KitThinned[things.Count];
-        System.Threading.Tasks.Parallel.For(0, things.Count, i => made[i] = new KitThin(things[i].recipe, false, null, KitLeaf.Drawn.Open, As).At(For(things[i].recipe), new KitShapes()));
+        LowWork.For(0, things.Count, i => made[i] = new KitThin(things[i].recipe, false, null, KitLeaf.Drawn.Open, As).At(For(things[i].recipe), new KitShapes()));
         for (int i = 0; i < things.Count; i++)
         {
             var (r, corner, turn, mirrored, _) = things[i];

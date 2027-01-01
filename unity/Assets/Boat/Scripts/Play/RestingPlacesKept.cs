@@ -22,7 +22,7 @@ public sealed class RestingPlacesKept
         if (making == null || makingFor != asked)
         {
             makingFor = asked;
-            making = Task.Run(() => of(seed));
+            making = LowWork.Run(() => of(seed));
         }
         if (!making.IsCompleted) return known != null && knownFor.seed == seed ? known : None;
         known = making.Status == TaskStatus.RanToCompletion ? making.Result : new List<RestingPlaces.Place>();

@@ -39,6 +39,34 @@ public class KindsApartTests
     }
 
     [Test]
+    public void TheDamsIslandLiesFarOutAndMovesNothingThatStoodThereBefore()
+    {
+        var far = new List<float>();
+        for (int world = 1; world <= 20; world++)
+        {
+            KindsApart before = All(world), with = KindsApart.Of(world, NewKinds.All | NewKinds.Dam, SleepingHillPlace.All);
+            Assert.IsNotNull(with.dam, $"world {world}");
+            CollectionAssert.AreEqual(before.Stood, with.Stood.Take(before.Stood.Count), $"world {world}");
+            Assert.GreaterOrEqual(before.Stood.Min(s => World.Distance(s, with.dam.Value)), DamPlaces.Apart[^1]);
+            far.Add(World.Distance(with.dam.Value, World.HomeCentre) / 1000f);
+        }
+        TestContext.Out?.WriteLine($"{far.Min():0} to {far.Max():0} km from home, {far.Average():0} in the mean");
+        Assert.That(far.Min(), Is.GreaterThanOrEqualTo(DamPlaces.NearestKm));
+        Assert.That(far.Max(), Is.LessThanOrEqualTo(DamPlaces.FarthestKm));
+    }
+
+    [Test]
+    public void TheDamsIslandAloneLiesInTheSameRingOfSeaInEveryWorld()
+    {
+        for (int world = 1; world <= 12; world++)
+        {
+            var at = DamStandsIn.Of(new IslandWorld(), world);
+            Assert.IsNotNull(at, $"world {world}");
+            Assert.That(World.Distance(at.Value, World.HomeCentre) / 1000f, Is.InRange(DamPlaces.NearestKm, DamPlaces.FarthestKm), $"world {world}");
+        }
+    }
+
+    [Test]
     public void OneKindAloneKeepsItsOwnPlacesAndNothingIsSharedUnasked()
     {
         Assert.AreEqual(NewKinds.None, KindsApart.Asked);

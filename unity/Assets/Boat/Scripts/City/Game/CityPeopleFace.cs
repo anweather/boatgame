@@ -63,7 +63,7 @@ public sealed class CityPeopleFace : ICityPeople
         if (settling is { IsCompleted: false } || dry != null && !rains) return;
         if (rains) settledFor = rain.from;
         var (c, over, from, mine, find) = (crowd, sky, rain.from, generation, covers);
-        settling = Task.Run(() =>
+        settling = LowWork.Run(() =>
         {
             var found = dry ?? find(UnderCover.Stalls(c));
             if (mine != generation) return;
@@ -144,7 +144,7 @@ public sealed class CityPeopleFace : ICityPeople
             if (NewSounds.Ears) living = new LivingCity(made, at => shape != null ? Mathf.Max(0f, shape.Height(at, out _, out _)) : 0f) { day = day };
             said = string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0} people in {1}, the day {2} prepared", folk.people.Count, plan.name, day);
         };
-        making = Task.Run(prepares);
+        making = LowWork.Run(prepares);
     }
 
     System.Action prepares;
@@ -154,7 +154,7 @@ public sealed class CityPeopleFace : ICityPeople
     {
         if (making is not { IsFaulted: true, Exception: var why }) return;
         said = "failed: " + why.InnerException?.Message;
-        if (again.Due(GameClock.RealSeconds, out bool says)) making = Task.Run(prepares);
+        if (again.Due(GameClock.RealSeconds, out bool says)) making = LowWork.Run(prepares);
         if (says) Debug.LogException(why);
     }
 
@@ -232,7 +232,7 @@ public sealed class CityPeopleFace : ICityPeople
             var c = crowd;
             int mine = generation;
             var (skies, shift) = (SkySeed, ShiftNow);
-            dayMaking = Task.Run(() =>
+            dayMaking = LowWork.Run(() =>
             {
                 var over = SkyOf(skies, centre, want, shift);
                 c.Day(want, over);

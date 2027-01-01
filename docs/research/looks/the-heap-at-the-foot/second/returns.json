@@ -1,0 +1,21 @@
+{
+ "brief": 712,
+ "branch": "look/heaps-on-seven",
+ "ready": true,
+ "page": null,
+ "look": ["full-valley-near.jpg", "full-thorn-near.jpg", "2-cliff-city.jpg"],
+ "wrong": [
+  "never seen in Unity, no frame rate",
+  "the gravel is a flat picture close by, with nothing between its chips and blocks of knee height",
+  "the blocks are simple cut boxes with no stepped breaks",
+  "in the cliff city stones lie on the slope more than in it, and fewer large ones lie in front than before",
+  "thin pale slivers of the heap's skin stand among the valley's fallen blocks",
+  "-cliff-feet does nothing now unless -not real-heaps is typed too"
+ ],
+ "next": [
+  "see the valley and the cliff city in Unity with and without -not real-heaps: the frame rate and the wait",
+  "real small stones of 5 to 20 cm near the eye, drawn many at once",
+  "a few shapes of block with a stepped break, and large blocks back at the foot of the cliff city's heap"
+ ],
+ "ask": null
+}

@@ -1,0 +1,12 @@
+# WindowsPlayer-Direct3D11, 04-dam-stair: shader | pass | keywords | kept | the driver's ms
+# card NVIDIA GeForce RTX 4080 SUPER, Direct3D 11.0 [level 11.1]
+# game 0.0.14 10a4ac9e6d3d4c8e9e91abb899285e3b
+# stood 1 -60015 -6128
+Boat/Sea | FORWARDLIT | LOW_HAZE SEA_ALL_STARS SEA_FROM_HIGH SEA_KEPT_OUT _CLUSTER_LIGHT_LOOP _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION | kept | 3.70
+Boat/Spray | SPRAY | _FALLING | kept | 0.15
+Boat/Spray | SPRAY | _TORN | kept | 0.24
+Boat/Spray | SPRAY | - | kept | 0.38
+Boat/Spray | SPRAY | _CLOUD | kept | 0.10
+Boat/Broken Cliff | SHADOWCASTER | STAND_IN_FADES | kept | 0.33
+Boat/Broken Cliff | DEPTHNORMALS | STAND_IN_FADES | kept | 0.13
+Boat/Broken Cliff | FORWARDLIT | LOW_HAZE STAND_IN_FADES _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _HEAP_GRIT _ROCK_MASSES _SCREEN_SPACE_OCCLUSION | kept | 1.80

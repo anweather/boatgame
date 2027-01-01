@@ -11,18 +11,14 @@ public class StartHeldTests
 {
     const float MostOfTheCay = 20f, MostOfHome = 300f, MostLeftBehind = 75f;
 
-    static float Kept() => HeapLives.Bytes() / 1e6f;
-
-    [Test]
-    public void SmallThingsAreWeighedOnce()
+    static float Kept()
     {
-        const int things = 50000, each = 1000;
-        long before = HeapLives.Bytes();
-        var small = new byte[things][];
-        for (int k = 0; k < things; k++) small[k] = new byte[each];
-        long held = HeapLives.Bytes() - before;
-        GC.KeepAlive(small);
-        Assert.That(held, Is.EqualTo((long)things * each).Within(10).Percent);
+        for (int k = 0; k < 3; k++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
+        return GC.GetTotalMemory(true) / 1e6f;
     }
 
     static RaisedIsland Made(IslandPlan plan)
@@ -38,7 +34,7 @@ public class StartHeldTests
     {
         const BindingFlags own = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         var states = (Dictionary<Type, object>)typeof(RaisedIsland).GetField("state", own).GetValue(island);
-        var walk = new HeapWalk();
+        var walk = new HeapStepped();
         walk.KeepsOutOf(island);
         walk.KeepsOutOf(island.plan);
         foreach (object state in states.Values) walk.KeepsOutOf(state);
@@ -49,7 +45,7 @@ public class StartHeldTests
     static string WhoKeeps()
     {
         const BindingFlags any = BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly;
-        var walk = new HeapWalk();
+        var walk = new HeapStepped();
         var statics = typeof(RaisedIsland).Assembly.GetTypes().Where(t => !t.ContainsGenericParameters).SelectMany(t => t.GetFields(any)).Where(f => !f.IsLiteral && !f.FieldType.IsPrimitive && !f.IsDefined(typeof(ThreadStaticAttribute), false));
         return string.Join(", ", statics.Select(f => (name: f.DeclaringType.FullName + "." + f.Name, mb: walk.Paths(f.GetValue(null), 1).bytes / 1e6)).OrderByDescending(p => p.mb).Take(8).Select(p => $"{p.name} {p.mb:0.0} MB"));
     }

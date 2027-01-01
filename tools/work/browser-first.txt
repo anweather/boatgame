@@ -20,7 +20,7 @@ goals 51.7
 ice 79.7
 islandmaker 61.3
 kit 85.1
-land 68.9
+land 68.8
 landplan 57.1
 leaves 100.0
 legend 54.9

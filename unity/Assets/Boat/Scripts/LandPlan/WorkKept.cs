@@ -69,6 +69,7 @@ public static class WorkKept
         print.Add(Encoding.UTF8.GetBytes(what + "\n" + Code));
         print.Add(new[] { options.rocksHidden, options.beachPlantsHidden, options.inlandPlantsHidden, options.homePlaces, options.cayMade, options.homePlanted });
         if (plan == null) return print;
+        if (PlankPlaces.Has(plan)) print.Add(PlankPlaces.Made);
         print.Add(plan.seed);
         print.Near(plan.centre);
         print.Near(plan.village);

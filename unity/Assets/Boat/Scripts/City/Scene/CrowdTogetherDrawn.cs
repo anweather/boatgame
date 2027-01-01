@@ -26,6 +26,7 @@ public sealed class CrowdTogetherDrawn
     CrowdFaceCorner[] face = new CrowdFaceCorner[0];
     Mesh mesh;
     Texture2D rows;
+    readonly SubMeshDescriptor[] parts = new SubMeshDescriptor[CrowdTogether.Sets];
     int indices;
 
     public int draws, triangles;
@@ -53,8 +54,18 @@ public sealed class CrowdTogetherDrawn
         crowd.Handed();
         if (crowd.Indices > indices) mesh.SetIndexBufferParams(indices = Mathf.Max(crowd.Indices, indices * 2), IndexFormat.UInt32);
         mesh.SetIndexBufferData(crowd.triangles, 0, 0, crowd.Indices, Quick);
-        mesh.subMeshCount = CrowdTogether.Sets;
-        for (int set = 0; set < CrowdTogether.Sets; set++) mesh.SetSubMesh(set, new SubMeshDescriptor(0, 0), Quick);
+        for (int k = 0; k < parts.Length; k++)
+        {
+            var (from, count) = crowd.Drawn((CrowdSet)k);
+            parts[k] = new SubMeshDescriptor(count == 0 ? 0 : from, count) { bounds = Box((CrowdSet)k), firstVertex = 0, vertexCount = crowd.Corners };
+        }
+        mesh.SetSubMeshes(parts, Quick);
+    }
+
+    Bounds Box(CrowdSet set)
+    {
+        var (lo, hi) = crowd.Bounds(set);
+        return new Bounds((lo + hi) * 0.5f, hi - lo);
     }
 
     void Corner(int slot)
@@ -82,11 +93,9 @@ public sealed class CrowdTogetherDrawn
 
     public void Draw(CrowdSet set, Material look, ShadowCastingMode shadows, int layer)
     {
-        var (from, count) = crowd.Drawn(set);
+        int count = crowd.Drawn(set).count;
         if (count == 0 || look == null) return;
-        var (lo, hi) = crowd.Bounds(set);
-        var box = new Bounds((lo + hi) * 0.5f, hi - lo);
-        mesh.SetSubMesh((int)set, new SubMeshDescriptor(from, count) { bounds = box, firstVertex = 0, vertexCount = crowd.Corners }, Quick);
+        var box = Box(set);
         mesh.bounds = Whole();
         look.SetTexture(rowsId, rows);
         var how = new RenderParams(look) { layer = layer, receiveShadows = true, shadowCastingMode = shadows, worldBounds = box };

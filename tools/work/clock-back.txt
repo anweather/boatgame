@@ -14,6 +14,7 @@ Boats/MastLightning.cs lookedTo looks: at most one look is lost
 Boats/SlipGrowth.cs unseenSince,lastPlank looks: a struct kept by a component another branch has
 CastleIsle/Lived/CastleIsleHeard.cs till looks: a clock before it is heard from anew
 CastleTown/CastleBridges.cs shutFrom,nextTell saved: opening a save hears the kept text, and that lays every bridge and its past anew; nextTell goes by the machine's own clock
+DamIsle/DamKept.cs hands,at,nextTell looks: a clock before the last one steps nothing and is kept as the new one, the level itself read from the save; whose hands are on it and when it is told go by the machine's own seconds
 CastleTown/CastleWindlass.cs asked own time: handed the machine's own seconds
 Chances/ChancesInPlay.cs sentAt saved
 Chances/FreakWaves.cs at,stormed,steppedAt,settles saved, and a step back counts for nothing
@@ -94,6 +95,7 @@ Play/ChafedSheets.cs steppedAt looks
 Play/Hurrying.cs nextWind held: while hurried the wind is not looked at till then; another branch has the file
 Play/LeapPlanned.cs world sum
 Play/SailorResting.cs worldWas looks
+Play/MinutesTold.cs from,coreFrom own time: the seconds since the start and the cores' own, which no load moves
 Play/StormArrivalLog.cs signs,slowestAt,slowestFromSignAt own time: a tool's log
 Play/TrailedLines.cs waterAt looks
 Sea/CalmWater.cs gridFrom,madeFor looks
@@ -126,3 +128,4 @@ City/Game/PassengerInPlay.cs lastWorld looks
 City/Game/RainWatch.cs last looks: a clock before it asks for the rain anew
 Sky/HoursHad.cs when0,when1,when2,when3 saved: a load reads them from its save (Sky.HadHours), and Before lets go of any past the clock
 Sky/Sky.cs wentTo looks: only the difference to the picture before, and one that goes back or leaps is passed over (PlansAway.WorldWent)
+Land/Raising/BrokenCliffsStep.cs cameNear real: seconds the program has run (GameClock.WorkerSeconds), for a line in the log

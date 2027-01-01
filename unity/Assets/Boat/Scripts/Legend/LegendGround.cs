@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using UnityEngine;
 
 // An island's ground as an animal walks it (K44, K45): a grid of its heights over the land, each cell open or shut to feet of a kind (the sea, a tarn, a stream, a slope too steep and a solid thing, a rock or a trunk, shut it), the one piece of open land with the most wooded ground, which is the only one walked, its fresh water's banks, the cheapest route between two places over open cells only, and that route eased into a line that still keeps to them. The ground is handed in (a height and a ground at a place round the island's middle), so play hands the ground it draws.
@@ -36,7 +35,7 @@ public sealed class LegendGround
         bank = new bool[n * n];
         grounds = new IslandGround[n * n];
         var wet = new bool[n * n];
-        Parallel.For(0, n, y =>
+        LowWork.For(0, n, y =>
         {
             for (int x = 0; x < n; x++)
             {
@@ -46,7 +45,7 @@ public sealed class LegendGround
                 wet[y * n + x] = h > 0f && (fresh(p) || cell > 3.5f && (fresh(p + new Vector2(cell * 0.5f, 0f)) || fresh(p + new Vector2(0f, cell * 0.5f))));
             }
         });
-        Parallel.For(1, n - 1, y =>
+        LowWork.For(1, n - 1, y =>
         {
             for (int x = 1; x < n - 1; x++)
             {
