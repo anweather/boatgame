@@ -94,6 +94,8 @@ WHAT IS NEW SINCE THE SIXTH PLAY BUILD
     each world have one.
   - No sheets of old hillside hang before the cliffs beside a brook, and the
     brooks run down over the bare rock to the sea.
+  - Under the cliffs lie real blocks of stone on gravel, big ones far out and
+    small ones by the wall, where there were smooth slabs.
   - Loose rocks close by have chipped, worn edges, in their outline too.
   - The short stop every two seconds near many birds should be gone, at the
     river's mouth and in the castle town most of all.
@@ -231,20 +233,15 @@ WHAT IS NOT RIGHT YET
   - What is new in this build was looked at piece by piece, most of it only in
     pictures and by programs that walk and sail. Nobody has played it. Expect
     something odd in the first minutes, and tell us what you were doing.
-  - Pictures a second in the fifth build, on the PC here at 2560x1440, where 120
-    is what we want: home in the middle of the village 136, the Valley Island
-    127 to 148, the castle town 121 to 159, the great fall 136 to 221. In the
-    first two or three minutes after a start it is slower, down to about 80.
-    The sixth and
-    this one are not measured yet.
+  - Pictures a second in the sixth build, on the PC here at 2560x1440, where 120
+    is what we want: home in the middle of the village 139, the Valley Island
+    131 to 154, the castle town 123 to 166, the great fall 131 to 194. This
+    build is not measured yet.
   - In the first minutes the picture can still stop for up to three seconds,
     most of all in 4 and 6, until the PC here has recorded what it draws there.
   - Ring the bell and your raft is at the berth at once. It does not sail there.
   - You can still get stuck between rocks in a few small places. Tell us where,
     please.
-  - In the cliff city there is a narrow gap between a street's wall and the rock,
-    not far from the quay. If you fall in you cannot get out: Esc, Debug, and sail
-    in again.
   - The new rock: from far off the thin bands of the red stone are missing and
     come in as you sail nearer, and some stacks by the shore look grooved from
     far off and are round close by.
