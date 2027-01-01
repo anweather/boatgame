@@ -733,8 +733,8 @@ export class Minds {
     this.beside.marks(at, this.held ? 'gives' : 'meets', near?.away);
     const l = this.lines[0];
     if (l && this.clock > l.till) this.lines.shift();
-    const h = l?.plain && this.head(l.one), spot = h && v.shownAt([h[0], h[1] + 0.35, h[2]]);
-    this.beside.says(spot && spot[0] < 1e8 ? spot : null, l?.plain ? l.text : null);
+    const isPlain = l && (l.plain || l.by !== window.townTalk?.now), h = isPlain && this.head(l.one), spot = h && v.shownAt([h[0], h[1] + 0.35, h[2]]);
+    this.beside.says(spot && spot[0] < 1e8 ? spot : null, isPlain ? l.text : null);
   }
 
   thinking() {
@@ -1101,7 +1101,7 @@ export class Minds {
     if (!v || far > 16) return;
     own.wordsTill = now + Math.max(lasts, stays) + 1.5;
     if (talk && v.figure.head) talk.freely(v, shown, 0.05, own.person.name, seen, stays);
-    if (seen) this.lines = [{ one: own, text: shown, till: now + Math.max(lasts, stays), plain: !talk }];
+    if (seen) this.lines = [{ one: own, text: shown, till: now + Math.max(lasts, stays), plain: !talk, by: talk }];
   }
 
   gone() {

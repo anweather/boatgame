@@ -85,7 +85,8 @@ export class Beside {
   kept() {
     const bar = document.getElementById('bar');
     if (!(performance.now() - this.barAt < 1000)) Object.assign(this, { barAt: performance.now(), bar: bar?.getBoundingClientRect() });
-    return [this.taken(), this.bar].filter((b) => b?.width);
+    const mark = this.at && { left: this.at[0] - 30, top: this.at[1] - 30, width: 60, height: 60 };
+    return [this.taken(), this.bar, mark].filter((b) => b?.width);
   }
 
   waits(on) {

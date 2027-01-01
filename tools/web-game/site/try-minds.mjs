@@ -789,9 +789,9 @@ async function mind() {
 }
 
 const laidOut = (p) => p.evaluate(() => {
-  const words = window.townTalk?.now?.words, at = words?.boxes?.find((o) => o.l.v === window.walk.voyage.minds.hand.friend), plain = document.getElementById('said'), [list, bar] = ['offers', 'bar'].map((id) => document.getElementById(id).getBoundingClientRect()), [W, H] = [innerWidth, innerHeight];
-  const box = plain.classList.contains('on') ? plain.getBoundingClientRect() : at && { left: W / 2 + (at.x - at.w) * H, right: W / 2 + (at.x + at.w) * H, top: H / 2 - (at.y + at.h) * H, bottom: H / 2 - (at.y - at.h) * H };
-  return box && { text: plain.classList.contains('on') ? plain.textContent : at.l.words.map((w) => w.text).join(' '), box: [box.left, box.top, box.right, box.bottom].map(Math.round), high: at ? Math.round(at.em * H) : 20, drawn: !at || at.l.words.every((w) => w.uv[3] <= 1.0001 && w.uv[2] <= 1.0001), isIn: box.left >= 0 && box.top >= 0 && box.right <= W && box.bottom <= H, clear: [list, bar].every((o) => !o.width || box.bottom <= o.top + 1 || box.top >= o.bottom - 1 || box.right <= o.left + 1) };
+  const words = window.townTalk?.now?.words, at = words?.boxes?.find((o) => o.l.v === window.walk.voyage.minds.hand.friend), plain = document.querySelector('q#said'), [list, bar] = ['offers', 'bar'].map((id) => document.getElementById(id).getBoundingClientRect()), [W, H] = [innerWidth, innerHeight];
+  const mark = document.querySelector('#meets.on')?.getBoundingClientRect() ?? { width: 0 }, box = plain.classList.contains('on') ? plain.getBoundingClientRect() : at && { left: W / 2 + (at.x - at.w) * H, right: W / 2 + (at.x + at.w) * H, top: H / 2 - (at.y + at.h) * H, bottom: H / 2 - (at.y - at.h) * H };
+  return box && { text: plain.classList.contains('on') ? plain.textContent : at.l.words.map((w) => w.text).join(' '), box: [box.left, box.top, box.right, box.bottom].map(Math.round), high: at ? Math.round(at.em * H) : 20, drawn: !at || at.l.words.every((w) => w.uv[3] <= 1.0001 && w.uv[2] <= 1.0001), isIn: box.left >= 0 && box.top >= 0 && box.right <= W && box.bottom <= H, clear: [list, bar, mark].every((o) => !o.width || box.bottom <= o.top + 1 || box.top >= o.bottom - 1 || box.right <= o.left + 1 || box.left >= o.right - 1) };
 });
 
 async function jokes() {
@@ -825,6 +825,8 @@ async function jokes() {
     if (i === 1) holds('a friend near by hears it whole, and Rar is still there', await until(q, (t) => window.walk.voyage.minds.lines[0]?.text.endsWith(t) && window.walk.voyage.minds.hand.heard, a[6], 4000), await line(q));
     if (i === 7) {
       await wait(Math.max(0, late * 1000 - 1500));
+      const theirs = await laidOut(q);
+      holds('a friend has it whole as well, over no button and no mark', theirs?.text.endsWith(a[6]) && theirs.isIn && theirs.clear && theirs.drawn, JSON.stringify(theirs));
       await Promise.all([step('0-longest', p), step('0-longest-friend', q)]);
       holds('the longest stands as long as it takes to read', !!(await laidOut(p)), `${late.toFixed(0)} s`);
     }
@@ -853,12 +855,12 @@ async function jokes() {
   await p.evaluate((text) => {
     const { minds: m } = window.walk.voyage, { words } = window.townTalk.now ?? {};
     if (words) Object.assign(words, { all: [], boxes: [] });
-    m.lines = [{ one: m.hand, text, till: m.clock + 20, plain: true }];
+    m.lines = [{ one: m.hand, text, till: m.clock + 20, plain: false, by: 'a town left behind' }];
   }, sea.a[6]);
-  await until(p, () => document.getElementById('said').classList.contains('on'), null, 8000);
+  await until(p, () => document.querySelector('q#said').classList.contains('on'), null, 8000);
   await wait(300);
   const plain = await laidOut(p);
-  holds('where no town\u2019s letters are, the plain line holds it too', plain?.text === sea.a[6] && plain.isIn && plain.clear, JSON.stringify(plain));
+  holds('when the town whose letters it had is left behind, the plain line holds it too', plain?.text === sea.a[6] && plain.isIn && plain.clear, JSON.stringify(plain));
   await step('2-plain', p);
   const { typed } = purse.says();
   holds('the owner\u2019s numbers say what was thrown away and cut', typed['cut short'] >= 1 && typed['thrown away, too long'] >= 1 && typed.answered >= 8, JSON.stringify(typed));
