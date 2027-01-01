@@ -15,7 +15,7 @@ node tools/web-game/site/try-caps.mjs <folder>    # from home to the town in the
 node tools/web-game/site/try-minds.mjs <folder>   # the people with minds, by rules and by a mind behind a folder (--part loth|pilot|blower|words|both|aside|overheard|typed|talks|mast|crosses|beached|mountain|lamp|word|widow|sea|comes|gift|two|again|mind|jokes, and evening, ten minutes, by its name alone)
 node tools/web-game/site/try-mountain.mjs <folder> # to the Smoking Mountain: the way, the furnace by two and by one, the stone, the red lamp, who comes later, the glass hung at home (--part sails|fire|small|later|home)
 node tools/web-game/site/try-salt.mjs <folder>   # to the White Salt City: the barges, the saw by two and by one, the bough, the fire, Rar (--part sails|saw|small|later|rar)
-node tools/web-game/site/try-tied.mjs             # the raft stays at the dock when whoever sailed her steps off and a friend is still aboard, six times
+node tools/web-game/site/try-tied.mjs             # the raft stays at the dock when whoever sailed her steps off and a friend is still aboard, four times
 node tools/web-game/site/try-asleep.mjs           # one of two at sea sleeps at the oar (a locked phone) while the friend sails on: awake, they are still on one raft
 node tools/web-game/site/try-evening.mjs <folder> # an evening stays one for both: in every town, sitting together, coming by the link, opening the page again (--part towns|ashore)
 node tools/web-game/site/try-signs.mjs <folder>  # pointing, how many things stand on the screen, seven screens with a notch and the left hand, words on white and pink (--part points|cries|counts|screens|words)
@@ -25,6 +25,7 @@ node tools/web-game/site/try-menu.mjs <folder>   # the menu on a phone and a com
 node tools/web-game/site/menus.mjs <folder>      # pictures of the first screen and every page of the menu, as a phone, a phone on its side and a laptop see them
 node tools/web-game/site/signsheet.mjs <picture> # every round sign with its word (--bare: without, for a stranger to guess)
 node tools/web-game/site/try-six.mjs <folder>    # seven browsers and one raft: six get on, the seventh does not, the last place, the way back (a minute)
+node tools/web-game/site/six-things.mjs <folder> # six phones on one raft: what each has to do, and that no button lies over a face or another (a minute)
 node tools/web-game/site/six-seen.mjs <folder>   # six on deck in pictures (--phone), or what they cost a frame (--costs)
 node tools/web-game/site/crowded.mjs <folder>    # a phone's page among 1 to 50 on one dock: triangles, draws, milliseconds of script
 node tools/web-game/site/try-along.mjs <folder>  # whoever sails along: the bow, the mast and the sail by one touch, the reef and its gap, a gust, how much faster two are, the mast gone (--part bow|reef|gap|gust|sail|mast, and minutes, a picture every 20 s, by its name alone)

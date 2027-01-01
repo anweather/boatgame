@@ -55,7 +55,7 @@ jobs:
     name: Made, tested and played
     if: ${{ !inputs.commit }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 50
     permissions:
       contents: read
     concurrency:
