@@ -63,7 +63,7 @@ public sealed partial class CliffEdges
     {
         int o = beside[k], t = k / 3;
         if (o >= 0 && !Nook(k, o)) return o < k || told[t * Planes] < 0 && told[o / 3 * Planes] < 0 || Seam(k, t, o / 3);
-        return told[t * Planes] < 0 || o >= 0 && nook[t] >= 0 && Same(nook[t], o / 3, at[tris[k]]) || Kept(k, t);
+        return told[t * Planes] < 0 || Kept(k, t);
     }
 
     bool Nook(int k, int o) => Vector3.Dot(ways[k / 3], ways[o / 3]) < NookFrom && Over(k / 3, at[tris[Next(Next(o))]]) > 0f;

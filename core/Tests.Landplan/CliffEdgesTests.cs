@@ -78,6 +78,16 @@ public sealed class CliffEdgesTests
     }
 
     [Test]
+    public void OnlyAStoneClosedAllRoundIsNotSkin()
+    {
+        var (corners, tris) = Block(new Vector3(2f, 1.5f, 2.5f));
+        Assert.That(CliffEdges.Of(corners, tris, tris.Length).corners.All(c => c.fourth.wide >= 0));
+        int[] open = tris.Skip(6).ToArray();
+        var (worn, turned) = CliffEdges.Of(corners, open, open.Length);
+        for (int f = 0; f < turned.Length; f += 3) Assert.That(worn[turned[f]].fourth.wide, Is.EqualTo(-1));
+    }
+
+    [Test]
     public void WhatHangsBeyondTheSkinIsToldOfNothing()
     {
         var (corners, tris) = Block(Vector3.one * 2f);
@@ -99,7 +109,7 @@ public sealed class CliffEdgesTests
             Assert.That(p.WideSeen, Is.EqualTo(wide).Within(1.1e-3f));
             Assert.That(p.wide, Is.GreaterThan(0));
         }
-        Assert.That(CliffPlane.Beside(Vector3.up, 0.3f).wide, Is.LessThan(0));
+        Assert.That(CliffPlane.Skin.wide, Is.LessThan(0));
         Assert.That(default(CliffPlane).WideSeen, Is.Zero);
     }
 

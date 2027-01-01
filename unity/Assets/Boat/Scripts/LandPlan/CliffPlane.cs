@@ -1,4 +1,4 @@
-// A corner of a broken cliff's finest skin as it lies on the card with its triangle's edges (711), its fields in the order Unity lays them: place, the first plane where a tangent would lie, look, way, then the other three planes, for a dark place keeps its own numbers in the channels after those. A plane is the way of a face beyond a sharp edge folded into two numbers, how far off it lies from the corner, and how wide the edge may wear with how that grows along it in two bytes; minus one there means the face of a block the stone runs into (CliffEdges, WornRock.hlsl).
+// A corner of a broken cliff's finest skin as it lies on the card with its triangle's edges (711), its fields in the order Unity lays them: place, the first plane where a tangent would lie, look, way, then the other three planes, for a dark place keeps its own numbers in the channels after those. A plane is the way of a face beyond a sharp edge folded into two numbers, how far off it lies from the corner, and how wide the edge may wear with how that grows along it in two bytes; minus one there means no plane but that the triangle is of the cliff's own skin (CliffEdges, WornRock.hlsl).
 using System.Runtime.InteropServices;
 using UnityEngine;
 
@@ -28,12 +28,7 @@ public struct CliffPlane
         return new CliffPlane { x = Share(a), y = Share(b), off = Share(off / Farthest), wide = Both(wide, grows) };
     }
 
-    public static CliffPlane Beside(Vector3 n, float off)
-    {
-        var plane = Of(n, off, 0f, 0f);
-        plane.wide = -1;
-        return plane;
-    }
+    public static readonly CliffPlane Skin = new() { wide = -1 };
 
     static short Both(float wide, float grows) => (short)(1 + Mathf.RoundToInt(Mathf.Clamp(wide / Widest, -1f, 1f) * Steps + Steps) + 256 * Mathf.RoundToInt(Mathf.Clamp01(grows / Steepest * 0.5f + 0.5f) * Steps));
 

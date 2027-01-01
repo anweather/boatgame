@@ -3,16 +3,16 @@
 // their meetings rounded and bites broken off. The look is followed in to that stone; where it passes over it and out again nothing is drawn,
 // so the outline is worn too. A face seen from behind near such an edge is asked the same from the other side, and
 // where there is stone it is painted as stone and turned to the eye: it stands where two neighbours were told of other planes. In a
-// crevice, and where stone runs into another block, nothing is left out, for no outline stands against the sky there and a look past an edge would end inside the rock.
+// crevice, and in the cliff's own skin, nothing is left out, for no outline stands against the sky there and a look past an edge would end inside the rock.
 #ifndef BOAT_WORN_ROCK
 #define BOAT_WORN_ROCK
 
-static const float EdgeReaches = 3.4, PlaneFarthest = 16.0, PlaneWidest = 0.25, PlaneSteepest = 0.25, EdgeWidest = 0.14, EdgeLeast = 0.35, Broken = 0.7, BlockWithin = 0.8, BlockBeside = 0.3, EdgeSheltered = 0.7;
+static const float EdgeReaches = 3.4, PlaneFarthest = 16.0, PlaneWidest = 0.25, PlaneSteepest = 0.25, EdgeWidest = 0.14, EdgeLeast = 0.35, Broken = 0.7, EdgeSheltered = 0.7;
 
 struct WornAt
 {
     float3 n;
-    float into, turned, bitten, over, near, block, behind;
+    float into, turned, bitten, over, near, skin, behind;
 };
 
 float4 WornPlane(float4 told, float3 anchor)
@@ -40,13 +40,11 @@ WornAt WornEdges(float4 a, float4 b, float4 c, float4 d, float4 wides, float4 gr
 {
     WornAt w;
     w.n = faceN;
-    w.block = 99.0;
     w.into = w.turned = w.bitten = w.over = w.near = w.behind = 0.0;
+    w.skin = grows.w > 2.0 ? 1.0 : 0.0;
     float seen = saturate((till.x - away) / (till.x - till.y)) * saturate((away - EdgeLeast) / EdgeLeast);
     float4 high4 = float4(dot(a.xyz, p) - a.w, dot(b.xyz, p) - b.w, dot(c.xyz, p) - c.w, dot(d.xyz, p) - d.w);
     bool meets = grows.w > 2.0;
-    float overBlock = high4.w;
-    if (meets) w.block = overBlock;
     [branch] if (seen <= 0.0 || all(high4 < -EdgeReaches * EdgeWidest)) return w;
     float3 off = p - anchor;
     wides = clamp(float4(WornAlong(a.xyz, faceN, off, wides.x, grows.x), WornAlong(b.xyz, faceN, off, wides.y, grows.y), WornAlong(c.xyz, faceN, off, wides.z, grows.z), WornAlong(d.xyz, faceN, off, wides.w, grows.w)), 0.0, EdgeWidest);
@@ -59,7 +57,7 @@ WornAt WornEdges(float4 a, float4 b, float4 c, float4 d, float4 wides, float4 gr
         float4 goes = float4(dot(a.xyz, look), dot(b.xyz, look), dot(c.xyz, look), dot(d.xyz, look));
         float lookIn = dot(look, faceN), broad = RockNoise(grain * 1.6 + 7.0), middle = RockNoise(grain * 5.7 + 23.0), small = RockNoise(grain * 15.0 + 3.0);
         float4 soft = max(most * saturate(0.8 + 0.45 * broad + 0.25 * middle + 0.06 * small), 1e-4);
-        float4 bites = near ? most * (0.23 * smoothstep(0.1, 0.7, middle + 0.6 * broad + 0.12 * small) - 0.05) : -1.0;
+        float4 bites = near && !meets ? most * (0.23 * smoothstep(0.1, 0.7, middle + 0.6 * broad + 0.12 * small) - 0.05) : -1.0;
         high4 = near ? high4 : -100.0;
         goes = near ? goes : 0.0;
         float at = 0.0, high = 0.0, rises = 0.0;
@@ -94,7 +92,7 @@ WornAt WornEdges(float4 a, float4 b, float4 c, float4 d, float4 wides, float4 gr
                 rises = Broken * (lookIn + dot(there ? goes : 0.0, 1.0));
                 w.bitten = 1.0;
             }
-            if (high < 2e-3) break;
+            if (meets || high < 2e-3) break;
             if (rises > -1e-3 || k == 7)
             {
                 w.over = rises > -1e-3 ? 1.0 : step(0.03, high);
@@ -104,13 +102,6 @@ WornAt WornEdges(float4 a, float4 b, float4 c, float4 d, float4 wides, float4 gr
         }
         w.into = at;
         w.n = normalize(faceN * max(1.0 - dot(shares, 1.0), 0.0) + a.xyz * shares.x + b.xyz * shares.y + c.xyz * shares.z + d.xyz * shares.w);
-        float toBlock = meets ? overBlock / max(-dot(d.xyz, look), 1e-3) : 99.0;
-        [branch] if (toBlock > 0.0 && toBlock < BlockWithin && dot(d.xyz, look) < 0.0 && (w.over > 0.5 || w.into > toBlock))
-        {
-            w.into = toBlock;
-            w.over = w.bitten = 0.0;
-            w.n = d.xyz;
-        }
         w.turned = saturate(3.0 * (1.0 - dot(w.n, faceN)));
     }
     return w;
@@ -129,12 +120,17 @@ WornAt WornCut(float4 a, float4 b, float4 c, float4 d, float4 wides, float4 grow
     float3 look = fromEye / away, faceN = normalize(cross(ddy(fromEye), ddx(fromEye)));
     faceN *= dot(faceN, look) > 0.0 == front ? -1.0 : 1.0;
     WornAt w = WornEdges(a, b, c, d, wides, grows, anchor, till, fromEye, grain, faceN, front ? look : -look, away);
-    if (!front && w.block < BlockBeside || open < EdgeSheltered || w.block < 90.0)
+    if (open < EdgeSheltered)
     {
         w.into = w.over > 0.5 ? 0.0 : w.into;
         w.over = 0.0;
     }
     clip(0.5 - w.over);
+    if (!front && w.skin > 0.5)
+    {
+        w.n = faceN;
+        w.near = w.into = w.turned = 0.0;
+    }
     if (!front) w.into = -w.into;
     if (!front && w.near > 0.5)
     {

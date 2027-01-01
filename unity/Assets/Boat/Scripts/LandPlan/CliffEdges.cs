@@ -1,4 +1,4 @@
-// What the finest skin of a broken cliff tells its shader of its edges (711, WornRock.hlsl), so that a knife edge is drawn worn round and chipped, outline and all, with no more triangles: the skin's triangles follow no block's edge, so each is told the planes of the faces beyond the sharp edges near it, four at most and how wide each may wear, and the stone at a dot is what lies under all of them. Both sides of an edge know each other's plane, and every triangle round a corner the faces that meet there, so no side sees through; a triangle's own edges come before those it only meets at a corner; where two neighbours were told of other planes the wear is narrowed until they agree, and toward an inner corner or the chunk's own side it runs out, or one would look into the rock beside it. A triangle's planes lie on its first corner alone, which it shares with no other triangle that has any.
+// What the finest skin of a broken cliff tells its shader of its edges (711, WornRock.hlsl), so that a knife edge is drawn worn round and chipped, outline and all, with no more triangles: the skin's triangles follow no block's edge, so each is told the planes of the faces beyond the sharp edges near it, four at most and how wide each may wear, and the stone at a dot is what lies under all of them. Both sides of an edge know each other's plane, and every triangle round a corner the faces that meet there, so no side sees through; a triangle's own edges come before those it only meets at a corner; where two neighbours were told of other planes the wear is narrowed until they agree, and toward an inner corner or the chunk's own side it runs out, or one would look into the rock beside it. Only a stone that stands alone, closed all round with no inner corner, is cut through in its outline; the cliff's own skin, marked in its fourth plane, is worn in light alone. A triangle's planes lie on its first corner alone, which it shares with no other triangle that has any.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -8,7 +8,7 @@ public sealed partial class CliffEdges
     public const float Wide = 0.14f, Reaches = 3.4f, SharpFrom = 0.42f, Beneath = 0.012f, WearsOf = 0.15f, WideLeast = 0.006f;
     const int Rounds = 12, Spots = 4, Most = 24;
     public const float Broken = 0.7f;
-    const float Lessens = 0.72f, Agrees = 0.05f, Alike = 0.985f, AlikeOff = 0.03f, SamePatch = 0.8f, AcrossMost = 1.2f, Folded = -0.88f, NookFrom = 0.94f, ChipMost = 0.18f, InNook = 0.02f, AtASide = 0.002f, NookReach = 0.35f, OwnFirst = 4f, AtACorner = 0.2f;
+    const float Lessens = 0.72f, Agrees = 0.05f, Alike = 0.985f, AlikeOff = 0.03f, SamePatch = 0.8f, AcrossMost = 1.2f, Folded = -0.88f, NookFrom = 0.94f, ChipMost = 0.18f, InNook = 0.02f, AtASide = 0.002f, OwnFirst = 4f;
     static readonly float Sharp = Mathf.Cos(SharpFrom);
 
     struct Edge
@@ -32,8 +32,8 @@ public sealed partial class CliffEdges
     readonly int[] beside;
     readonly List<Edge> edges = new();
     readonly int[] told;
-    readonly float[] much, nookMuch;
-    readonly int[] nook;
+    readonly float[] much;
+    bool[] alone;
     readonly List<int> front = new();
     readonly int[] visited;
     int visit;
@@ -88,8 +88,6 @@ public sealed partial class CliffEdges
         }
         told = new int[many * Planes];
         much = new float[many * Planes];
-        (nook, nookMuch) = (new int[many], new float[many]);
-        System.Array.Fill(nook, -1);
         System.Array.Fill(told, -1);
         visited = new int[many];
     }
@@ -119,9 +117,9 @@ public sealed partial class CliffEdges
         }
         for (int k = 0; k < tris.Length; k++)
             if (round[tris[k]] != null) Round(k / 3, round[tris[k]]);
-        Nooks();
+        Alone();
         for (int t = 0; t < many; t++)
-            if (nook[t] >= 0) told[Least(t)] = -1;
+            if (!alone[t]) told[Least(t)] = -1;
         Agreed();
     }
 
@@ -167,43 +165,33 @@ public sealed partial class CliffEdges
         Patch(k / 3, t => Offer(t, code));
     }
 
-    void Nooks()
+    void Alone()
     {
-        var blocks = new List<int>[at.Length];
-        for (int k = 0; k < tris.Length; k++)
+        alone = new bool[many];
+        visit++;
+        for (int t = 0; t < many; t++)
         {
-            int o = beside[k];
-            if (o < 0 || !Nook(k, o)) continue;
-            Meets(k, o / 3);
-            (blocks[tris[k]] ??= new List<int>(4)).Add(o / 3);
-            (blocks[tris[Next(k)]] ??= new List<int>(4)).Add(o / 3);
-        }
-        for (int k = 0; k < tris.Length; k++)
-            if (blocks[tris[k]] != null && told[k / 3 * Planes] >= 0) Touches(k / 3, blocks[tris[k]]);
-    }
-
-    void Touches(int t, List<int> blocks)
-    {
-        foreach (int block in blocks)
-        {
-            if (block == t || nookMuch[t] >= AtACorner || Vector3.Dot(ways[block], ways[t]) > NookFrom || !Before(block, t)) continue;
-            (nook[t], nookMuch[t]) = (block, AtACorner);
+            if (visited[t] == visit) continue;
+            front.Clear();
+            front.Add(t);
+            visited[t] = visit;
+            bool closed = true;
+            for (int k = 0; k < front.Count; k++)
+                for (int c = 3 * front[k]; c < 3 * front[k] + 3; c++) closed &= Passed(c);
+            foreach (int one in front) alone[one] = closed;
         }
     }
 
-    bool Before(int block, int t) => Mathf.Min(Over(block, at[tris[3 * t]]), Mathf.Min(Over(block, at[tris[3 * t + 1]]), Over(block, at[tris[3 * t + 2]]))) >= -Beneath;
-
-    void Meets(int k, int block)
+    bool Passed(int side)
     {
-        var seam = new Edge { from = at[tris[k]], to = at[tris[Next(k)]] };
-        Patch(k / 3, t =>
+        int o = beside[side];
+        if (o < 0) return false;
+        if (visited[o / 3] != visit)
         {
-            float sum = told[t * Planes] < 0 ? 0f : NookReach - Near(t, seam);
-            if (t == k / 3) sum *= 2f;
-            if (sum > 0f && !Before(block, t)) sum = 0f;
-            if (sum > nookMuch[t]) (nook[t], nookMuch[t]) = (block, sum);
-            return t == k / 3 || sum > 0f;
-        });
+            visited[o / 3] = visit;
+            front.Add(o / 3);
+        }
+        return !Nook(side, o);
     }
 
     void Patch(int from, System.Func<int, bool> goesOn)
@@ -327,7 +315,7 @@ public sealed partial class CliffEdges
     CliffPlane Plane(int t, int k, Vector3 by)
     {
         int code = told[t * Planes + k];
-        if (k == Planes - 1 && nook[t] >= 0) return CliffPlane.Beside(ways[nook[t]], -Over(nook[t], by));
+        if (k == Planes - 1 && !alone[t]) return told[t * Planes] < 0 ? default : CliffPlane.Skin;
         if (code < 0 || edges[code >> 1].Most < WideLeast) return default;
         var edge = edges[code >> 1];
         int plane = PlaneOf(code);
