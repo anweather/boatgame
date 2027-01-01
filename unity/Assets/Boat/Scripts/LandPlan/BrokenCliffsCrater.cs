@@ -240,13 +240,15 @@ public sealed partial class BrokenCliffs
         {
             for (int i = 0; i < wide; i++) top[j * wide + i] = Mathf.Max(TopAt(x0 + i, z0 + j), -FromTheWater);
         });
-        var found = new CraterWay(x0, z0, wide, top)
+        var up = Over(CraterWay.Fills);
+        return up.Count > 0 ? up : Over(CraterWay.FillsMost);
+
+        List<Vector3> Over(float fills) => new CraterWay(x0, z0, wide, top, fills)
         {
             stoneMayLie = InHole,
             starts = (x, z, high) => high <= basin.low + FromTheWater && !Outside(basin, x, z),
             ends = (x, z, high) => Outside(basin, x, z) && walked.Left(new Vector3(x, high, z), SameLedge),
-        };
-        return found.Way();
+        }.Way();
     }
 
     const float EdgeFills = 60f, SlabsUneven = 0.3f, SlabThick = 2.6f;
