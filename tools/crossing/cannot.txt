@@ -260,6 +260,8 @@ Asks/SentSea.cs asks the islands' plans how high they stand, and the grown home 
 Talk/SaidOfTheBoard.cs stands on the place's Folk and what they say (Speech, TalkSent), which do not cross yet, as TalkRound it was taken out of
 CastleIsle/Shown/CastleIslesHanded.cs makes the isle once behind a lock, asked by many workers (Lazy, lock), and a page has one thread
 City/Game/RainBegan.cs asks the weather itself (WeatherAhead, WeatherCells), whose kinds are found by reflection, which the turner has not got
+DamIsle/Shown/DamIslesHanded.cs makes the isle once behind a lock, asked by many workers (Lazy, lock), and a page has one thread
+MadeIslands/DamStandsIn.cs asks the island maker's layout and its sites for a free place (KindsApart, SpirePlaces.Free), which have not crossed
 MadeIslands/CastleStandsIn.cs asks the island maker's layout and its sites for a free place (KindsApart, SpirePlaces.Free), which have not crossed
 MadeIslands/HomesLandStreams.cs half of HomesLand, which lays the homes and cannot run there yet
 Land/Raising/BrookStepMade.cs is a step of raising an island, found with the others by reflection (RaisingStep); what it makes is BrookMade's, which crosses

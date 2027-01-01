@@ -71,7 +71,7 @@ public static class PlankPlacesTool
         int wrong = 0;
         foreach (var place in PlankPlaces.All)
         {
-            IslandWorld.Use(new IslandWorld());
+            IslandWorld.Use(new IslandWorld { Assets = "unity/Assets/StreamingAssets" });
             IslandWorld.Current.PlankWalks = true;
             string why = PlankRaised.Wrong(PlankRaised.Of(place), out string said);
             if (why != null) wrong++;

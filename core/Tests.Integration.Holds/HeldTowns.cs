@@ -239,6 +239,15 @@ public static class HeldTowns
         return HeldIsland.Of("bridge leaf", at, tris);
     }
 
+    public static HeldPlaces.Asked DamIsle(int world, float cell)
+    {
+        if (DamIslesHanded.Current == null) new DamIslesHanded(IslandWorld.Current).HandIn();
+        var isle = DamIslesHanded.Current.Of(world);
+        var a = HeldIsland.Asked(Stood(world, isle.Ground), $"world {world}, the dam's island", cell);
+        foreach (var c in new CastleFirmLaid(CastleFirm.All(DamIslesHanded.Whole.FirmInGame())).cells) a.solids.Add(HeldIsland.Of("dam", c.at, c.tris));
+        return a;
+    }
+
     public static HeldPlaces.Asked CastleIsle(int world, float cell)
     {
         var isle = IslandWorld.Current.Beside<CastleIslesHanded>().Of(world);

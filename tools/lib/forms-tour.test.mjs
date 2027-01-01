@@ -20,7 +20,7 @@ test('every start has its start file, its script and switches the game knows', (
     assert.equal(words.filter((w) => w === '-record-forms').length, 1);
   }
   assert.equal(new Set(starts.map((s) => s.first)).size, starts.length);
-  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 10, 12].filter((n) => !starts.some((s) => s.file === n)), []);
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 10, 12, 13].filter((n) => !starts.some((s) => s.file === n)), []);
 });
 
 test('the scripts ask only for words a scripted player takes', () => {

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The dam</title>
+<meta name="claude:search" content="An island with an old stone dam and the lake behind it, walked in first person: climb its face, turn the gatehouse wheel, let the lake down and walk in the street that lay under it. Buttons jump between places and change the hour.">
+<style>/*page.css*/</style>
+</head>
+<body>
+<canvas id="view" tabindex="0" aria-label="The island with the dam"></canvas>
+<p id="wait" role="status">Raising the island.</p>
+<p id="keys">W A S D to walk, Shift to hurry, drag to look, wheel to look closer, F to fly, H hides this.</p>
+<p id="hint" role="status"></p>
+<div id="wheels" hidden><button id="open">Raise the gate</button><button id="close">Lower the gate</button></div>
+<div id="foot">
+<nav id="stops" aria-label="Places"></nav>
+<div id="tools"><button id="hour"></button><button id="two"></button><button id="hurry"></button></div>
+<p id="lake"></p>
+<p id="round">{round}</p>
+</div>
+<p id="count"></p>
+<img id="sheet" alt="" hidden>
+<script id="isle" type="application/json"></script>
+<script id="bin" type="text/plain"></script>
+<script>/*rules*/</script>
+<script type="module">/*main*/</script>
+</body>
+</html>

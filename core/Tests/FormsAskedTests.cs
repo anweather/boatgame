@@ -257,7 +257,7 @@ public class FormsAskedTests
     public void EveryStartFileTypesWhatAPlayBuildAlwaysHas()
     {
         var files = StartFiles().ToArray();
-        Assert.That(files, Has.Length.EqualTo(12));
+        Assert.That(files, Has.Length.EqualTo(13));
         foreach (var file in files)
             foreach (string flag in new[] { NoStripes.Flag, ClearEvening.Flag, HighClouds.Flag }) Assert.That(file, Does.Contain(flag));
     }

@@ -12,7 +12,7 @@ The save is `SaveGame`, plain C# built in the core (`core/World/World.csproj`) a
 puts the world back from it.
 
 - **`SaveGame`**: what is saved (the fields, in the order they are written), its version
-  (`SaveGame.Version`, 55), the raft's building (`SaveGame.Beginning`, which
+  (`SaveGame.Version`, 56), the raft's building (`SaveGame.Beginning`, which
   `Castaway.Save` makes and `Castaway.Load` takes), the crew's places (`SaveGame.CrewPlace`), each thing's patches (`SaveGame.PatchesSaved`, found by `PatchesOf(thing)`: its name, `state` the patches' text from `PatchPack.SaveText`, and `dials` its `DialsRecord`; 22, X17), the crew's chart (`chart`, `ChartSaved`'s text; 23, H12). `Parse` reads a text: a newer
   version is refused (`Newer`), one that will not read is refused (`WillNotRead`), an older one
   is brought up to today's (missing fields at their defaults; before 7 the loom begins at the
@@ -111,6 +111,7 @@ puts the world back from it.
   name, and `iceTaken`, the drifting pieces blocks were cut from (`IceTakenSaved`); an older save has none (`IceAboardKept`). The menu does not
   fill them yet. `SaveGameTests.TheIceAboardIsKeptAndAnOlderSaveHasNone`.
 - **The crew's wall (`-our-shelf`, version 54):** `wall`, `ShelfBook.Saved` (since when something hangs there, what was asked), and in each loose thing's own line `takenUp`, where, when and by whom it was first held; a thing the great storm laid down or home's people keep is `Stood` with slot -8 or -9 (`WallRests.Lies`, `Saved`); both left out of the text while empty.
+- **The dam's lake (version 56):** `dam`, `DamKept.Text`: its level, the gate, the stream's flood and the old barge, by `Shared.Dam`; left out of the text while the lake lies as found.
 - **The hour's moves (version 55):** `hoursHad`, `HoursHad.Text`: when the hour was last moved and from what, so that the sea after a load remembers what it did; left out of the text while empty.
 - **The wings of the city above the clouds (version 46):** `wings`, `WingKeeping.Saved` through `Wing/WingHeld`; empty while both hang on their rack. A wing carried or in the air is saved on the rack and whoever flew it where they leapt.
 - **The things between two players (version 48, `-between-two`):** `between`, `BetweenTwo.Saved` through `KeptText.Between`; empty while each is where it began. What is in a hand or in the air falls where it was as the save opens; a beacon lit and a mast in its crutches stay so.

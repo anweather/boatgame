@@ -33,10 +33,14 @@ public sealed class CastleStands
     Vector3 from = Vector3.one * 1e9f;
     Vector3 way = Vector3.forward;
 
-    public CastleStands(CastleIsleWoods woods, IReadOnlyList<Vector3> lamps)
+    public CastleStands(CastleIsleWoods woods, IReadOnlyList<Vector3> lamps) : this(woods.all, lamps)
+    {
+    }
+
+    public CastleStands(IEnumerable<CastleIsleWoods.Stand> woods, IReadOnlyList<Vector3> lamps)
     {
         var by = new Dictionary<(CastleIsleTree, int), Kind>();
-        foreach (var s in woods.all)
+        foreach (var s in woods)
         {
             if (s.when == CastleIsleWoods.Before) continue;
             if (!by.TryGetValue((s.tree, s.shape), out var kind))

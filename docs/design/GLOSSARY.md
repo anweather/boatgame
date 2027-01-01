@@ -3696,3 +3696,7 @@ and the sailing word follows once in brackets.
 **Plank walk**, its **footholds**, its **niche** and the **fog bell** (brief 700, proposed)
 : A **plank walk** is a way of boards on beams let into holes in a sheer sea cliff, with a chain at hand's height (`PlankWalk`). It looks as if it would break and never does. Its **footholds** are the few steps hewn where the rock stands out,
   its **niche** the hollow halfway with a bench for two. The **fog bell** hangs at its end, for ships that cannot see the headland; no boat and no other path reaches it.
+
+**The dam**, its **crest**, **dry face**, **overflow**, **sluice**, **gatehouse** and **drowned street** (`DamIsle`, brief 701, proposed)
+: A wall of fitted stone across the one gap in a ring of hills, bowed against the lake it holds. The **crest** is the walk along its top, the **dry face** the side away from the lake, the **overflow** the stair of eleven great steps the lake's
+  spare water goes down. The **sluice** is the gate low in the wall with its two **mouths**; the wheel in the **gatehouse** lifts it, and the lake goes down by what runs out (`DamWater`). The **drowned street** is what lies under the lake and comes up then.

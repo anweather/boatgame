@@ -43,6 +43,8 @@ static class EverythingOn
     {
         new CastleHanded(world, () => new CastlePlan(CastleRecipe.Kept("castle"))).HandIn();
         new CastleIslesHanded(world).HandIn();
+        new DamIslesHanded(world).HandIn();
+        world.Assets = Path.Combine(Root(), "unity/Assets/StreamingAssets");
         return world;
     }
 }

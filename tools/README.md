@@ -20,6 +20,7 @@ backlog's "checks, in layers" (`docs/work/how-we-work.md`). Run them from the re
 | `castle-bench/` | the island with the Japanese castle by the game's own shaders without Unity (#1823), at the page's places and any hour: `castle-bench/README.md` |
 | `great-fall-page/` | the great fall one can walk behind, one file (634): `make.mjs`, `look.mjs` (pictures) |
 | `plank-walk-page/` | the plank walk on a sea cliff, one file (700): `make.mjs`, `look.mjs` (pictures), `play.mjs` (walks it, steps off it), `windows.mjs` (its shaders by Direct3D) |
+| `dam-page/` | the island with a dam and the lake behind it to walk in, one file (701): `make.mjs`, `look.mjs` (pictures), `windows.mjs`, its test |
 | `castle-page/` | the island with the Japanese castle to walk in, one file (#1823): `make.mjs`, `look.mjs` (pictures), `windows.mjs`, its test |
 | `last-boat-page/` | the page to try the last boat's rule on (`docs/work/reviews/the-last-boat/play.html`), one file: `make.mjs`, its test |
 | `ledges-page/` | the pass through broken ledges to walk in, one file (brief 699): `make.mjs`, `look.mjs` (pictures, `--walked`), `windows.mjs`; `Spots/` lists the islands that could hold it |

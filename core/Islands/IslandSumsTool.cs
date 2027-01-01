@@ -1,4 +1,4 @@
-// The island tool's `island-sums <home|valley|castle|key,...> [rounds] [switches]`: what each step of making an island asks of the processor, all cores together, beside the plain sum StartsQuicklyTests counts in (#1827): the middle of so many rounds, step by step, in plain sums and in seconds of one core. With -all-new and the play build's switches behind it, the islands as a player has them; with none, as the test has them. The castle's island is made whole, not by steps, and is one number. `island-sums later <home|valley|key,...>` says what rock seen from near waits for once its island stands (CliffsLater), by the clock: the second look for hollows, then the 2 m rock, and for eyes along the island's cliffs when the last piece within reach of each is made, in the order listed and nearest first; and how many pieces of work the game's own thread does before the rock within 34 m is at its finest, when all the 2 m rock must be in first and when the nearest comes first beside the finer (#1827).
+// The island tool's `island-sums <home|valley|castle|dam|key,...> [rounds] [switches]`: what each step of making an island asks of the processor, all cores together, beside the plain sum StartsQuicklyTests counts in (#1827): the middle of so many rounds, step by step, in plain sums and in seconds of one core. With -all-new and the play build's switches behind it, the islands as a player has them; with none, as the test has them. The castle's island is made whole, not by steps, and is one number. `island-sums later <home|valley|key,...>` says what rock seen from near waits for once its island stands (CliffsLater), by the clock: the second look for hollows, then the 2 m rock, and for eyes along the island's cliffs when the last piece within reach of each is made, in the order listed and nearest first; and how many pieces of work the game's own thread does before the rock within 34 m is at its finest, when all the 2 m rock must be in first and when the nearest comes first beside the finer (#1827).
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -44,6 +44,11 @@ public static class IslandSumsTool
     {
         if (what == "home") return IslandPlan.Home(1);
         if (what == "valley") return IslandWorld.Current.Valley(1);
+        if (what == "dam")
+        {
+            new DamIslesHanded(IslandWorld.Current).HandIn();
+            return IslandWorld.Current.Spires(1).Single(p => DamIslesHanded.Current.Under(p.made) != null);
+        }
         int key = int.Parse(what, CultureInfo.InvariantCulture);
         var source = MadeIslands.Use(IslandWorld.Current);
         source.Only = key;

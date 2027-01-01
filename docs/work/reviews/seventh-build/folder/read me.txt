@@ -6,7 +6,7 @@ THE ONE THING TO KNOW: a long way at sea need not take long. Sit down (Rest,
 the C key), all of you, and the sea goes by in minutes.
 
 
-LOOK AT THESE THREE FIRST
+LOOK AT THESE FOUR FIRST
 
   1. THE PLANK WALK (start 12). You stand at the foot of a stair in a sea cliff.
      Go up, then along the boards, one hand closed on the chain. Ring the bell
@@ -15,6 +15,12 @@ LOOK AT THESE THREE FIRST
      stair. 15 minutes.
   3. THE CHALK CITY, its real houses for the first time (start 1, then Esc,
      Debug, "Sail in to the nearest great city"). 15 minutes.
+  4. THE DAM AND ITS LAKE (start 13). Land on the beach, go up to the wall and
+     up its stair to the house on top. Take hold of the great wheel's rim: on
+     its right side it opens the gate, on its left it shuts it. One of you takes
+     a minute, two together half of that. The lake goes down and a street comes
+     up out of it in about seven minutes. Walk down into it. With the gate shut
+     again the lake is full in eighteen. 20 minutes.
 
 
 HOW TO START
@@ -50,8 +56,10 @@ it, so nothing here touches the saved game you already have.
 
   12 The plank walk          On the landing at the foot of a stair cut into a
                               sea cliff, at noon. 15 minutes.
+  13 The dam and its lake     Aboard the ship off the beach below the wall, at
+                              noon. 20 minutes.
 
-2 to 12 begin afresh each time. 5, 6 and 7 are there only if their city's files
+2 to 13 begin afresh each time. 5, 6 and 7 are there only if their city's files
 were laid beside the game.
 
 HOW LONG IT TAKES TO START: about 35 seconds from the click until you can move
@@ -63,8 +71,9 @@ ones after, and so is the first start of 5, 6, 7 and 9.
 
 From inside any of them: Esc, Debug, and then "Sail to the castle town", "Sail
 to the castle island", "Sail to the Valley Island", "Sail to the nearest worn
-island" or "Sail to the great fall". You need this for the castle island, which
-lies 72 km from home, and for the fall, which lies 47.
+island", "Sail to the great fall", "Sail to the plank walk" or "Sail to the dam
+and its lake". You need this for the castle island, which lies 72 km from home,
+and for the fall, which lies 47.
 
 WITH A FRIEND: you both need this very build, the same copy. An older one is
 turned away and told why. If your friend started another number than you, the
@@ -92,6 +101,18 @@ WHAT IS NEW SINCE THE SIXTH PLAY BUILD
     the sea, with a chain to hold, and a fog bell at its end that the whole crew
     hears. Close an empty hand near the chain to hold it. One or two islands in
     each world have one.
+  - An island with an old stone dam (start 13). The lake behind it can be let
+    down by hand, for the whole crew at once, and is kept in the saved game.
+  - Where a path is steep it climbs by steps set into the ground: dark timbers
+    or logs in the woods, slabs where there is rock. At home, on the other
+    islands, and on the way out of the great fall's gorge, which is easy now
+    where you had to help each other up before.
+  - Two islands in most worlds have a narrow way up between broken, mossy
+    ledges, to a seat high over the sea. No path leads to it. They lie 43 km
+    from home and farther; whoever finds one, tell us how.
+  - A closed crater has a ledge of fallen slabs from its lake over the rim, and
+    three more places by rivers, where you could not get out, are open now.
+  - Fine rock near you comes before the rock on the far side of the island.
   - No sheets of old hillside hang before the cliffs beside a brook, and the
     brooks run down over the bare rock to the sea.
   - Under the cliffs lie real blocks of stone on gravel, big ones far out and
@@ -250,6 +271,9 @@ WHAT IS NOT RIGHT YET
   - On the ordinary islands about one valley in eight has no brook where you
     would look for one, and log steps on steep grass hang a little above it.
   - The castle town's horses, cows, pigs and cats stand still.
+  - The dam: the small boat on its lake cannot be rowed, and under the lake's
+    water you do not see as you do under the sea's.
+  - People who walk a path with steps can have a foot a little in or over one.
   - The three cities (5, 6, 7) are one to a game: you cannot sail from one to
     the next.
 

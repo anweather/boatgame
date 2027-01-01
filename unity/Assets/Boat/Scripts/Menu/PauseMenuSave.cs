@@ -87,6 +87,7 @@ public partial class PauseMenu
             farTowns = KeptText.FarTowns.Saved,
             railPegs = BoatRailPeg.Saved(),
             bridges = Shared.Bridges.Saved,
+            dam = Shared.Dam.Saved,
             chafedLines = ChafedSheets.Lines.Saved(),
         };
         if (raft != null) RaftSaved.Into(save, raft);

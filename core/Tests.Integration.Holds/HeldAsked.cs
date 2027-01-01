@@ -1,4 +1,4 @@
-// A place of the play build by its name, `<world>/<place>`, laid as the game lays it and asked whether it holds a player (brief 601), and the answer in words: home, home-village, cay, valley, near, castle, castle-isle, sea-rocks, a great city's kind (chalk, cliff, cone ...), or an island's key.
+// A place of the play build by its name, `<world>/<place>`, laid as the game lays it and asked whether it holds a player (brief 601), and the answer in words: home, home-village, cay, valley, near, castle, castle-isle, dam-isle, sea-rocks, a great city's kind (chalk, cliff, cone ...), or an island's key.
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -9,7 +9,7 @@ public static class HeldAsked
     static readonly HashSet<string> Cities = new() { "chalk", "cliff", "cone", "giant", "hulks", "bone", "caps", "grid", "stilt" };
 
     public static HeldPlaces.Asked Laid(int world, string which, float cell) =>
-        which == "home-village" ? HeldTowns.HomeVillage(world, cell) : which == "near" ? HeldTowns.NearVillage(world, cell) : which == "castle" ? HeldTowns.Castle(world, cell) : which == "sea-rocks" ? HeldSea.Rocks(world, cell) : which == "castle-isle" ? HeldTowns.CastleIsle(world, cell) : Cities.Contains(which) ? HeldTowns.City(world, which, cell)
+        which == "home-village" ? HeldTowns.HomeVillage(world, cell) : which == "near" ? HeldTowns.NearVillage(world, cell) : which == "castle" ? HeldTowns.Castle(world, cell) : which == "sea-rocks" ? HeldSea.Rocks(world, cell) : which == "dam-isle" ? HeldTowns.DamIsle(world, cell) : which == "castle-isle" ? HeldTowns.CastleIsle(world, cell) : Cities.Contains(which) ? HeldTowns.City(world, which, cell)
         : HeldIsland.Asked(HeldIsland.Raised(Plan(world, which), world), $"world {world}, {which}", cell);
 
     public static HeldPlaces.Asked Laid(string place, float cell = Fine)

@@ -5,7 +5,7 @@
   <Import Project="../Tests.props" />
   <ItemGroup>
     <Compile Include="HeldPlaces.cs;HeldWide.cs;HeldIsland.cs;HeldTowns.cs;HeldSea.cs;HeldRaft.cs;HeldAsked.cs;LaidWays.cs;HangingBanks.cs;PlayedStart.cs" />
-    <BoatModule Include="castleinworld;castletown;castleshown;castleisle;crossing;freshcity;hulkcity;city;world;landplan;islandmaker;materials;kit" />
+    <BoatModule Include="castleinworld;castletown;castleshown;castleisle;damshown;damisle;crossing;freshcity;hulkcity;city;world;landplan;islandmaker;materials;kit" />
     <BoatModule Include="doors;citykindfaces;citykind;frame;paths;climate;fire;light;leaves;faces;dark;goals;chances;sky;look;land;talk;chart;far;sea;air;boatplan;patches;planfaces;people;save;boats;player;asks;games;ice;wing;life" Why="the whole game's places, laid as the start file lays them, use every module that lays something" />
   </ItemGroup>
 </Project>

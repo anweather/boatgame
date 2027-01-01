@@ -42,8 +42,10 @@
 #   freshcity a great city planned land first on worn ground (#1792), an experiment above the island maker
 #   hulkcity a city of lashed hulks planned water first (#1794), an experiment beside the fresh city, whose reading of an island it asks
 #   castleshown the castle island in play (#1823): its built shapes, plants, waters and firm things drawn and laid on the island as raised
+#   damshown the dam's island in play (702, -dam-isle): its ground handed to the islands' plan, its wall, houses, bed and plants laid on it, the lake that rises and falls, the falling water, the wheel two can turn; it wears the castle island's strokes, plants and waters
 #   castleislelived the castle island by the clock (#1823): its lamps lit as the villages' are
 #   castleisle the island with the Japanese castle, land first (#1823), an experiment: its rock, water, woods, terraces, ways and buildings as plain sums; using only world and the islands' plan's erosion
+#   damisle  the island with an old stone dam and the lake behind it (701), an experiment: its ground, the wall, the drowned street, the lake's store and what the sluice does, as plain sums; drawn with the castle island's strokes and plants
 #   islandmaker the island maker (D26): biomes, recipes, an island's shape from its recipe, the landing check; the islands it makes handed to the islands' plan (K02)
 #   citykindfaces the city kind's words (the study docs/design/studies/city-kind/): the record naming a great city's seven parts by
 #            their ids, above the world and below every part, so the parts can share it without knowing each other
@@ -122,6 +124,7 @@ module kit      uses world frame leaves light materials citykindfaces
 module islandmaker uses world faces leaves light fire climate landplan paths citykindfaces materials kit
 module freshcity uses world landplan paths citykindfaces materials kit islandmaker
 module castleisle uses world landplan
+module damisle uses world castleisle
 module castleshown uses world faces frame air leaves landplan castleisle islandmaker materials kit land
 module castleislelived uses world faces sky city islandmaker castleisle castleshown
 module hulkcity uses world landplan citykindfaces islandmaker kit freshcity materials
@@ -156,6 +159,7 @@ module net      uses world faces chances landplan save sky air far sea ice look 
 module menu     uses world faces chances climate landplan save sky air far sea ice look land life boats ship player sound patches chart city boatplan wing doors
 module measure  uses *
 module betweenshown uses world faces fire landplan sea land kit between
+module damshown uses world faces frame air leaves landplan castleisle castleshown damisle islandmaker materials kit land sea
 module crossing uses world faces frame landplan sky air far sea look land islandmaker boats boatplan talk goals chart player life materials kit
 module editor   uses *
 module tests    uses *
@@ -196,6 +200,7 @@ assembly Boat.KitDrawn   Scripts/Kit/Drawn/    +Boat.World +Boat.Frame +Boat.Lea
 assembly Boat.IslandMaker Scripts/IslandMaker/  islandmaker
 assembly Boat.FreshCity  Scripts/FreshCity/    freshcity
 assembly Boat.CastleIsle Scripts/CastleIsle/   castleisle
+assembly Boat.DamIsle    Scripts/DamIsle/      damisle
 assembly Boat.HulkCity   Scripts/HulkCity/     hulkcity
 assembly Boat.CastleTown Scripts/CastleTown/   castletown
 assembly Boat.CityKinds  Scripts/CityKinds/    citykind
@@ -215,6 +220,7 @@ assembly Boat.CastleInWorld Scripts/CastleTown/InWorld/ castleinworld +Boat.Made
 assembly Boat.CastleLived Scripts/CastleTown/Lived/ castlelived
 assembly Boat.LegendDrawn Scripts/Legend/Drawn/ dinosaurs +Boat.MadeIslands
 assembly Boat.CastleShown Scripts/CastleIsle/Shown/ castleshown +Boat.MadeIslands +Boat.KitDrawn
+assembly Boat.DamShown Scripts/DamIsle/Shown/ damshown +Boat.MadeIslands
 Scripts/CastleIsle/Lived/          castleislelived
 assembly Boat.CastleIsleLived Scripts/CastleIsle/Lived/ castleislelived
 assembly Boat.Life        Scripts/Life/         life
@@ -328,7 +334,9 @@ Scripts/Meteor/                    meteor
 Scripts/IslandMaker/               islandmaker
 Scripts/FreshCity/                 freshcity
 Scripts/CastleIsle/                castleisle
+Scripts/DamIsle/                   damisle
 Scripts/CastleIsle/Shown/          castleshown
+Scripts/DamIsle/Shown/             damshown
 Scripts/HulkCity/                  hulkcity
 Scripts/CastleTown/                castletown
 Scripts/CastleTown/InWorld/        castleinworld
