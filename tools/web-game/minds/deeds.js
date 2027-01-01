@@ -124,7 +124,7 @@ export const untrue = (say, m) => (!m.lit && !m.knows?.includes('second') && !m.
 
 export const isAsked = (m) => ['words', 'said'].includes(m.why);
 
-export const roomOf = (m) => (isAsked(m) ? Long : m.spoken ? Greets : Short);
+export const roomOf = (m) => (isAsked(m) ? Long : m.spoken || m.what === 'granted' ? Greets : Short);
 
 const within = (text, room) => text.length <= room.letters && wordsIn(text) <= room.words, isOpen = (text) => /[?:,]["'\u201d\u2019)]*$/.test(text) || (text.match(/"/g) ?? []).length % 2 > 0 || (text.match(/\u201c/g) ?? []).length !== (text.match(/\u201d/g) ?? []).length;
 export function cutTo(text, room) {

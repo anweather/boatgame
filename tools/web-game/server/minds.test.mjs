@@ -12,6 +12,7 @@ import './closing.testing.mjs';
 import { doorIn, fromFolder, toClaude } from './doors.mjs';
 import { Minds, worldIn } from './minds.mjs';
 import { priceOf, Prices, Purse } from './purse.mjs';
+import { streams } from './streams.testing.mjs';
 import { RoomServer } from './room-server.mjs';
 
 const world = worldIn(), wait = (ms) => new Promise((r) => setTimeout(r, ms)), who = { party: 'K7QM4X', address: '1.2.3.4', seat: {} }, told = (more = {}) => ({ who: 'rar', why: 'spoken', place: 'home', seen: ['caps'], near: ['mast'], rows: [], ...more }), Good = { deed: 'point', with: 'caps', say: 'Red caps. You see them?', offers: [{ do: 'haul', with: 'mast', say: 'Take an end' }, { do: 'say', with: '', say: 'Who hung them?' }, { do: 'leave', with: '', say: 'Later.' }] };
@@ -84,20 +85,6 @@ test('a folder answers what stands in it, for trials', async () => {
   assert.equal((await first).with, 'caps');
   assert.deepEqual(readdirSync(folder).sort(), ['answer-1.json', 'ask-1.json']);
 });
-
-const streams = (r, { text, stop_reason, thinks = 0 }, pieces = 12) => {
-  const tells = (type, more) => r.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...more })}\n\n`);
-  r.writeHead(200, { 'content-type': 'text/event-stream' });
-  tells('message_start', { message: { id: 'msg_1', type: 'message', role: 'assistant', model: 'm', content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 500, output_tokens: 1, cache_read_input_tokens: 900, cache_creation_input_tokens: 0 } } });
-  return new Promise((done) => setTimeout(() => {
-    tells('content_block_start', { index: 0, content_block: { type: 'text', text: '' } });
-    for (let i = 0; i < text.length; i += pieces) tells('content_block_delta', { index: 0, delta: { type: 'text_delta', text: text.slice(i, i + pieces) } });
-    tells('content_block_stop', { index: 0 });
-    tells('message_delta', { delta: { stop_reason, stop_sequence: null }, usage: { output_tokens: 80 } });
-    tells('message_stop', {});
-    r.end(done);
-  }, thinks));
-};
 
 test('the API is asked by its own package: the unchanging first and kept, the small one with no thinking and the large one with some, a shape, one try more, a refusal is a nothing, and what is broken off is paid as far as it came', async () => {
   const asked = [], replies = [[529, { type: 'error', error: { type: 'overloaded_error', message: 'busy' } }], [200, { stop_reason: 'end_turn', text: JSON.stringify(Good) }], [200, { stop_reason: 'refusal', text: '' }], [200, { stop_reason: 'max_tokens', text: '{"deed":' }]];

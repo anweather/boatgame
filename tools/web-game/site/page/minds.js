@@ -1140,7 +1140,7 @@ export class Minds {
     if (typed && this.line && !asks && !answer) this.unasked = (this.unasked ?? 0) + (this.line.hasMinds ? 1 : 0);
     if (asks) {
       asking.minds = m.spoken;
-      if (m.spoken && own.mine !== false) {
+      if ((m.spoken || m.what === 'granted') && own.mine !== false) {
         own.looksAlong(own.toward(this.player), ThinksFor);
         if (own instanceof Hand) this.gestures(own, 0);
       }

@@ -21,6 +21,7 @@ import { Minds, worldIn } from './minds.mjs';
 import { Parties } from './parties.mjs';
 import { limitsIn, priceOf, Purse } from './purse.mjs';
 import { RoomServer } from './room-server.mjs';
+import { streams } from './streams.testing.mjs';
 
 const world = worldIn(), folder = () => mkdtempSync(join(tmpdir(), 'night-')), here = new URL('.', import.meta.url).pathname, Noon = Date.UTC(2026, 11, 30, 12), told = (more = {}) => ({ who: 'rar', why: 'spoken', place: 'home', seen: ['caps'], near: ['mast'], rows: [], ...more }), Good = { deed: 'point', with: 'caps', say: 'Red caps. You see them?', offers: [] }, used = { fresh: 700, read: 900, kept: 0, out: 90 }, whose = (n = 1) => ({ party: `P${n}`, address: `10.0.0.${n}`, seat: {} });
 const says = (a = Good, u = used) => async () => ({ text: JSON.stringify(a), used: u }), near = (a, b, by = 1e-9) => assert.ok(Math.abs(a - b) <= by, `${a} and not ${b}`), taken = async (o = {}) => {
@@ -368,7 +369,8 @@ test('the package is asked once for a thought, twice only when the company was b
     q.resume().on('end', () => {
       asked.push(q.url);
       const [code] = replies.shift();
-      r.writeHead(code, { 'content-type': 'application/json', 'x-should-retry': 'true' }).end(JSON.stringify(code === 200 ? { id: 'm', type: 'message', role: 'assistant', model: 'm', content: [{ type: 'text', text: JSON.stringify(Good) }], stop_reason: 'end_turn', usage: { input_tokens: 500, output_tokens: 80, inference_geo: 'us' } } : { type: 'error', error: { type: 'x', message: 'x' } }));
+      if (code === 200) return streams(r, { text: JSON.stringify(Good), usage: { cache_read_input_tokens: 0, inference_geo: 'us' } });
+      r.writeHead(code, { 'content-type': 'application/json', 'x-should-retry': 'true' }).end(JSON.stringify({ type: 'error', error: { type: 'x', message: 'x' } }));
     });
   });
   await new Promise((r) => api.listen(0, '127.0.0.1', r));
