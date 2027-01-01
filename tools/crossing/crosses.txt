@@ -1748,6 +1748,7 @@ LandPlan/GroundPatch.cs
 LandPlan/GroundTiles.cs
 LandPlan/GrownForest.cs
 LandPlan/GrownGroundLook.cs
+LandPlan/HeapShapes.cs
 LandPlan/HeapsSwitch.cs
 LandPlan/HedgeGates.cs
 LandPlan/HedgeRuns.cs

@@ -39,6 +39,77 @@ public sealed class HeapBlocksTests
     }
 
     [Test]
+    public void EverybodyHasThemAndOneWordLeavesThemOut()
+    {
+        Assert.That(HeapsSwitch.OnIn(AllNew.Started(new[] { "Boat" }, true, false)));
+        Assert.That(HeapsSwitch.OnIn(AllNew.Started(new[] { "Boat" }, true, true)));
+        Assert.That(HeapsSwitch.OnIn(AllNew.Started(new[] { "Boat", AllNew.Without, "real-heaps" }, true, false)), Is.False);
+        Assert.That(HeapsSwitch.OnIn(AllNew.Started(new[] { "Boat", AllNew.Nothing }, true, false)), Is.False);
+        Assert.That(SameWorld.Same.Count(s => s.flag == HeapsSwitch.Asked), Is.EqualTo(1));
+    }
+
+    [Test]
+    public void ABlockAsDrawnIsWholeWithNoCrackAtItsEdges()
+    {
+        const float Fine = 700f;
+        for (int shape = CliffStones.BlockFrom; shape < CliffStones.Cut.Length; shape++)
+            foreach (bool fresh in new[] { false, true })
+                foreach (float size in new[] { 0.3f, 0.6f, 1.5f })
+                {
+                    var drawn = HeapShapes.Of(new CliffStone(Vector3.zero, Vector3.right, Vector3.up, Vector3.forward, size, shape, fresh), true);
+                    var sides = new Dictionary<((int x, int y, int z), (int x, int y, int z)), int>();
+                    (int x, int y, int z) Key(int v) => (Mathf.RoundToInt(drawn.at[v].x * Fine), Mathf.RoundToInt(drawn.at[v].y * Fine), Mathf.RoundToInt(drawn.at[v].z * Fine));
+                    for (int t = 0; t < drawn.tris.Length; t++)
+                    {
+                        var a = Key(drawn.tris[t]);
+                        var b = Key(drawn.tris[t - t % 3 + (t + 1) % 3]);
+                        sides[(a, b)] = sides.GetValueOrDefault((a, b)) + 1;
+                    }
+                    float under = -0.59f * CliffStones.HalfHigh(shape);
+                    var open = sides.Keys.Where(k => !sides.ContainsKey((k.Item2, k.Item1)) && Mathf.Max(k.Item1.y, k.Item2.y) / Fine > under).ToList();
+                    Assert.That(open, Is.Empty, $"shape {shape}, {size} m, fresh {fresh}");
+                    for (int t = 0; t < drawn.tris.Length; t += 3)
+                    {
+                        Vector3 p = drawn.at[drawn.tris[t]], q = drawn.at[drawn.tris[t + 1]], r = drawn.at[drawn.tris[t + 2]];
+                        Assert.That(Vector3.Dot(Vector3.Cross(q - p, r - p), p + q + r), Is.GreaterThan(-1e-4f), $"shape {shape} faces inward");
+                    }
+                }
+    }
+
+    [Test]
+    public void WhatTheShaderReadsOfABlockIsHowItLies()
+    {
+        foreach (float x in new[] { -0.7f, -0.2f, 0f, 0.4f })
+            foreach (float z in new[] { -0.6f, 0f, 0.3f })
+            {
+                var up = new Vector3(x, Mathf.Sqrt(1f - x * x - z * z), z);
+                var look = CliffPiece.OfBlock(new CliffStone(Vector3.zero, Vector3.right, up, Vector3.forward, 1f, CliffStones.BlockFrom, x > 0f));
+                Assert.That(look.g / 255f * 2f - 1f, Is.EqualTo(up.x).Within(0.01f));
+                Assert.That((look.b - CliffPiece.HeapBlock) / 63f * 2f - 1f, Is.EqualTo(up.z).Within(0.02f));
+                Assert.That(look.r >= 128, Is.EqualTo(x > 0f));
+                Assert.That(look.b / 255f, Is.GreaterThan(0.6f).And.LessThan(0.88f));
+            }
+        Assert.That(CliffPiece.Grit / 255f, Is.GreaterThan(0.88f).And.LessThan(0.95f));
+    }
+
+    [Test]
+    public void BlocksLieInNestsWithGapsBetween()
+    {
+        const float Wide = 2f;
+        var of = Made(true);
+        var some = Middling(of, out _);
+        var many = new Dictionary<(int, int), int>();
+        for (float z = -CliffHeadland.Half; z < CliffHeadland.Half; z += Wide)
+            for (float x = -CliffHeadland.Half; x < CliffHeadland.Half; x += Wide)
+                if (of.InHole(x + 1f, z + 1f) && !of.Tumbled(x + 1f, z + 1f) && HeapBlocks.Lies(of, x + 1f, z + 1f, out _, out bool fan) && fan) many[(Mathf.FloorToInt(x / Wide), Mathf.FloorToInt(z / Wide))] = 0;
+        foreach (var s in some)
+            if ((Mathf.FloorToInt(s.at.x / Wide), Mathf.FloorToInt(s.at.z / Wide)) is var at && many.ContainsKey(at)) many[at]++;
+        double mean = many.Values.Average(), spread = many.Values.Average(n => (n - mean) * (n - mean)) / mean;
+        TestContext.Out.WriteLine($"{many.Count} squares of {Wide} m, {mean:0.00} blocks each, spread {spread:0.00} of what chance would give");
+        Assert.That(spread, Is.GreaterThan(1.1));
+    }
+
+    [Test]
     public void GreatBlocksLieFarOutAndSmallOnesAgainstTheWall()
     {
         var of = Made(true);

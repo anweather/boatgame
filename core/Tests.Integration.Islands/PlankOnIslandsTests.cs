@@ -37,7 +37,7 @@ public class PlankOnIslandsTests
         before = IslandWorld.Current;
         CliffsAnswered.Fill();
         BrokenCliffsStep.Folder = Folder();
-        With(PlankRaised.AsPlayed);
+        With(PlankRaised.AsPlayed.Append(HeapsSwitch.Asked).ToArray());
     }
 
     [TearDown]
@@ -80,7 +80,7 @@ public class PlankOnIslandsTests
 
     static RaisedIsland Come(PlankPlace place)
     {
-        With(PlankRaised.AsPlayed);
+        With(PlankRaised.AsPlayed.Append(HeapsSwitch.Asked).ToArray());
         var island = PlankRaised.Of(place, true);
         island.Of<BrokenCliffsStep.Made>().later?.Begin().Wait();
         RaisingStep.TakeAllBack(island);

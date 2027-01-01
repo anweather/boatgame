@@ -82,6 +82,7 @@ Shader "Boat/Broken Cliff"
 
         #ifdef _HEAP_GRIT
         #include "HeapGrit.hlsl"
+        #include "HeapBlock.hlsl"
         #endif
 
         CBUFFER_START(UnityPerMaterial)
@@ -164,10 +165,11 @@ Shader "Boat/Broken Cliff"
         #endif
 
         #ifdef _HEAP_GRIT
-        BrokenRock GritHere(float3 at, float3 n, float fresh, float lies, float footprint)
+        void HeapKinds(BrokenStone s, out half3 cool, out half3 warm)
         {
-            BrokenStone s = StoneHere();
-            half3 plain = lerp(dot(s.old, 0.333), s.old, 0.55), cool = plain, warm = plain * half3(1.15, 1.0, 0.84);
+            half3 plain = lerp(dot(s.old, 0.333), s.old, 0.55);
+            cool = plain;
+            warm = plain * half3(1.15, 1.0, 0.84);
             #ifdef _ROCK_MASSES
             [branch] if (_RockLined.y > 1.5)
             {
@@ -175,7 +177,23 @@ Shader "Boat/Broken Cliff"
                 warm = dot(s.old, 0.333) * FacedWarm;
             }
             #endif
+        }
+
+        BrokenRock GritHere(float3 at, float3 n, float fresh, float lies, float footprint)
+        {
+            half3 cool, warm;
+            BrokenStone s = StoneHere();
+            HeapKinds(s, cool, warm);
             return HeapGritOf(s, cool, warm, at, n, fresh, lies, footprint);
+        }
+
+        BrokenRock BlockHere(float3 at, float3 fromEye, float3 kind, float edge, inout float3 n, float lies, float footprint)
+        {
+            half3 cool, warm;
+            BrokenStone s = StoneHere();
+            HeapKinds(s, cool, warm);
+            float3 flat_ = normalize(cross(ddy(fromEye), ddx(fromEye)));
+            return HeapBlockOf(s, cool, warm, BlockOf(kind, edge), at, dot(flat_, fromEye) > 0.0 ? -flat_ : flat_, n, lies, footprint);
         }
         #endif
         ENDHLSL
@@ -245,6 +263,9 @@ Shader "Boat/Broken Cliff"
                 #ifdef _ROCK_PAVED
                 float edge : TEXCOORD10;
                 #endif
+                #ifdef _HEAP_GRIT
+                float inward : TEXCOORD11;
+                #endif
             };
 
             Varyings Vert(Attributes input)
@@ -257,6 +278,9 @@ Shader "Boat/Broken Cliff"
                 o.positionCS = TransformWorldToHClip(WorldBent(o.positionWS));
                 o.kind = input.look.rgb;
                 o.open = input.look.a;
+                #ifdef _HEAP_GRIT
+                o.inward = input.way.w;
+                #endif
                 #ifdef _CLIFF_FEET
                 o.share = input.way.w;
                 #endif
@@ -264,6 +288,8 @@ Shader "Boat/Broken Cliff"
                 o.edge = (input.way.w * 2.0 - 1.0) * PavedReach;
                 #endif
                 #ifdef _ROCK_GORGE
+                bool fallen = input.look.b > 0.6 && input.look.b < 0.88;
+                if (fallen) o.kind = half3(step(0.5, input.look.r), frac(input.look.r * 255.0 / 128.0), 1.0);
                 bool soil = input.look.b > 0.1 && input.look.b < 0.3;
                 o.damp = half2(input.look.r, soil ? 0.5 : input.look.g);
                 o.shares = half3(soil ? input.look.g : 0.0, input.look.b > 0.3 && input.look.b < 0.7 ? 1.0 : 0.0, input.look.b > 0.7 ? 1.0 : 0.0);
@@ -332,7 +358,8 @@ Shader "Boat/Broken Cliff"
                 else rock = GorgeRockOf(GorgeStone(), input.local, at, n, input.damp.r, input.damp.g, input.shares, lies, footprint);
                 #elif defined(_HEAP_GRIT)
                 BrokenRock rock;
-                [branch] if (bed > 0.8 && bed < 0.95) rock = GritHere(at, n, look.x, lies, footprint);
+                [branch] if (BlockIs(bed)) rock = BlockHere(at, p - _WorldSpaceCameraPos, input.kind, input.inward, n, lies, footprint);
+                else [branch] if (bed > 0.88 && bed < 0.95) rock = GritHere(at, n, look.x, lies, footprint);
                 #if defined(_ROCK_MASSES)
                 else rock = MassedRockOf(StoneHere(), PageHere(), at, n, look, lies, footprint);
                 #elif defined(_ROCK_LAYERS)

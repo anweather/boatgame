@@ -97,7 +97,7 @@ public static class CliffStones
 
     static readonly float[] halfHigh = System.Array.ConvertAll(Cut, rock => HalfHigh(rock));
 
-    static float HalfHigh(ConvexRock rock)
+    internal static float HalfHigh(ConvexRock rock)
     {
         rock.Reach(Vector3.up, out float lo, out float hi);
         return 0.5f * (hi - lo);
@@ -148,7 +148,7 @@ public static class CliffStones
         return laid;
     }
 
-    static CliffStone Big(BrokenCliffs of, int i, int j)
+    internal static CliffStone Big(BrokenCliffs of, int i, int j)
     {
         return of.stones.Has(i, 0, j, out var known) ? known : of.stones.Put(i, 0, j, Laid(of, i, j));
     }

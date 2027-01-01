@@ -10,7 +10,7 @@ struct GritBit
     float stands, own;
 };
 
-GritBit GritAt(float2 q)
+GritBit GritAt(float2 q, float rolled)
 {
     float2 base = floor(q);
     GritBit g;
@@ -24,7 +24,8 @@ GritBit GritAt(float2 q)
             float h = RockHash(cell.xyy + 3.1), k = RockHash(cell.yxx + 17.7), m = frac(13.0 * h + 5.0 * k), turn = 6.2832 * frac(7.0 * h + 3.0 * k);
             float2 off = cell + 0.1 + 0.8 * float2(h, k) - q, way = float2(cos(turn), sin(turn)), along = float2(dot(off, way), dot(off, float2(-way.y, way.x)));
             float2 a = abs(along) * float2(1.0, 1.2 + 0.7 * k);
-            float stands = 0.2 + 0.34 * m - max(max(a.x, a.y), dot(along, float2(0.62 + 0.5 * h, 0.9 - 0.5 * k)));
+            float broken = max(max(a.x, a.y), dot(along, float2(0.62 + 0.5 * h, 0.9 - 0.5 * k)));
+            float stands = 0.1 + 0.5 * m * m - lerp(broken, 0.9 * length(a), rolled);
             if (stands > g.stands)
             {
                 g.stands = stands;
@@ -35,7 +36,12 @@ GritBit GritAt(float2 q)
     return g;
 }
 
-static const float GritBig = 0.19, GritSmall = 0.066, GritTips = 1.3, GritApart = 0.62;
+static const float GritBig = 0.21, GritSmall = 0.066, GritCobble = 0.36, GritTips = 1.3, GritApart = 0.5;
+
+float HeapWet(float high, float patch, float lee)
+{
+    return (1.0 - smoothstep(1.2, 3.1, high + 0.5 * patch)) * (1.0 - lee);
+}
 
 BrokenRock HeapGritOf(BrokenStone stone, half3 cool, half3 warm, float3 p, float3 n, float fresh, float lies, float footprint)
 {
@@ -48,21 +54,34 @@ BrokenRock HeapGritOf(BrokenStone stone, half3 cool, half3 warm, float3 p, float
     half3 mean = lerp(cool, warm, 0.5) * 0.8, dirt = lerp(mean * half3(0.66, 0.58, 0.46), half3(0.13, 0.1, 0.066), 0.35) * (1.0 + 0.2 * grain + 0.16 * patch + 0.22 * dust);
     half3 c = lerp(mean * (1.0 + 0.16 * grain), dirt, 0.35 + 0.55 * soil);
     float2 lean = 0.0;
-    float laid = 0.0;
+    float laid = 0.0, rolled = 0.6 * smoothstep(3.4, 1.9, p.y) * (1.0 - stone.lee), dulled = 1.0 - 0.3 * rolled;
+    c *= 1.0 - 0.38 * rolled;
     [branch] if (seenSmall > 0.0)
     {
-        GritBit bit = GritAt(q / GritSmall);
-        laid = smoothstep(0.0, 0.06, bit.stands) * step(0.8 * soil - 0.1, frac(5.0 * bit.own)) * seenSmall;
-        float3 between = c * (1.0 - 0.3 * seenSmall * smoothstep(-0.16, 0.0, bit.stands) * (1.0 - laid));
-        c = lerp(between, lerp(c, lerp(cool, warm, frac(5.0 * bit.own)) * (0.66 + 0.3 * bit.own + 0.12 * dust), GritApart), laid);
+        GritBit bit = GritAt(q / GritSmall, rolled);
+        float lain = step(0.8 * soil - 0.1, frac(5.0 * bit.own)) * seenSmall;
+        laid = smoothstep(0.0, 0.06, bit.stands) * lain;
+        float3 between = c * (1.0 - 0.45 * lain * smoothstep(-0.16, 0.0, bit.stands) * (1.0 - laid));
+        c = lerp(between, lerp(c, lerp(cool, warm, frac(5.0 * bit.own)) * (0.56 + 0.34 * bit.own + 0.2 * dust) * dulled, GritApart), laid);
         lean = bit.tips * laid;
     }
     [branch] if (seenBig > 0.0)
     {
-        GritBit bit = GritAt(q / GritBig + 0.2 * patch);
+        GritBit bit = GritAt(q / GritBig + 0.2 * patch, rolled);
         float lain = step(0.25 + 0.5 * soil, frac(9.0 * bit.own)) * seenBig, big = smoothstep(0.0, 0.035, bit.stands) * lain;
-        c = lerp(c * (1.0 - 0.28 * lain * smoothstep(-0.12, 0.0, bit.stands)), lerp(c, lerp(cool, warm, frac(9.0 * bit.own)) * (0.72 + 0.22 * bit.own + 0.14 * grain + 0.12 * dust), GritApart), big);
+        half3 own_ = lerp(cool, warm, frac(9.0 * bit.own)) * (0.58 + 0.3 * bit.own + 0.18 * grain + 0.22 * dust) * dulled * (0.75 + 0.4 * saturate(4.0 * bit.stands));
+        c = lerp(c * (1.0 - 0.5 * lain * smoothstep(-0.1, 0.0, bit.stands)), lerp(c, own_, GritApart), big);
         lean = lerp(lean, bit.tips, big);
+        laid = max(laid, big);
+    }
+    [branch] if (rolled > 0.0)
+    {
+        float seen = RockSeen(GritCobble, footprint) * saturate(2.0 * rolled);
+        GritBit bit = GritAt(q / GritCobble + 0.3 * patch + 5.0, 0.45);
+        float lain = step(0.5, frac(3.0 * bit.own + 0.3 * broad)) * seen, big = smoothstep(0.0, 0.03, bit.stands) * lain;
+        half3 own_ = lerp(cool, warm, frac(9.0 * bit.own)) * (0.4 + 0.3 * bit.own + 0.2 * grain + 0.2 * dust) * (0.7 + 0.45 * saturate(3.0 * bit.stands));
+        c = lerp(c * (1.0 - 0.45 * lain * smoothstep(-0.2, 0.0, bit.stands)), own_, big);
+        lean = lerp(lean, bit.tips * 0.6, big);
         laid = max(laid, big);
     }
     r.bump = GritTips * (east ? float3(0.0, lean.y, lean.x) : north ? float3(lean.x, lean.y, 0.0) : float3(lean.x, 0.0, lean.y));
@@ -70,8 +89,8 @@ BrokenRock HeapGritOf(BrokenStone stone, half3 cool, half3 warm, float3 p, float
     c = lerp(c, lerp(stone.turfDeep, stone.turfPale, saturate(0.5 + 0.7 * patch + 0.4 * grain)) * (1.0 + 0.35 * grain + 0.3 * dust), 0.8 * grown);
     c = lerp(c, stone.pale, 0.35 * fresh);
     c *= lerp(0.5, 1.05, lies);
-    r.wet = (1.0 - smoothstep(1.4, 2.6, p.y + 0.7 * patch)) * (1.0 - stone.lee);
-    r.colour = max(lerp(c, stone.dark * (0.28 + 0.06 * laid), 0.88 * r.wet), 0.004);
+    r.wet = HeapWet(p.y + 0.25 * grain, patch, stone.lee);
+    r.colour = max(lerp(c, stone.dark * (0.24 + 0.22 * laid * (0.5 + 0.8 * grain + 0.5 * dust)), 0.88 * r.wet), 0.004);
     return r;
 }
 
