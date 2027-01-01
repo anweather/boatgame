@@ -151,7 +151,7 @@ async function full() {
   const ann = await b.opens('', { name: 'ann', phone: true, scale: 2 });
   await until(ann, () => /full/.test(document.getElementById('first-line').textContent), null, 20000);
   const seen = await first(ann);
-  holds('a full world says so, and the next is open', /first world is full/.test(seen.line) && seen.go === 'Play', JSON.stringify(seen));
+  holds('a full world says so, and the next is open', /shared world is full/.test(seen.line) && seen.go === 'Play', JSON.stringify(seen));
   await shot(ann, join(folder, 'full-first.png'));
   await goes(ann, 'Ann');
   await wait(1500);

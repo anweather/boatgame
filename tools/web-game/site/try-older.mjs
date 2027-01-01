@@ -52,18 +52,26 @@ try {
   await stands(p, 1326, 866, 1322, 854);
   await p.evaluate(() => window.walk.voyage.minds.adds('rar', 'met'));
   await wait(9000);
-  const was = await state(p);
+  const was = await state(p), shared = await p.evaluate(() => !!window.walkSite?.isCommon);
   await p.close();
   await stood.ends();
   stood = await up(resolve(import.meta.dirname, '../../..'), port);
   p = await opens(stood.at);
-  await until(p, () => document.querySelectorAll('#worlds > li').length === 1 && document.getElementById('go').textContent === 'Play', null, 20000);
-  const seen = await p.evaluate(() => [document.getElementById('first-line').innerText, document.querySelector('#worlds > li')?.innerText ?? '']);
-  await shot(p, join(folder, 'older-first.png'));
-  holds('the world of the older version stands in the list, below the one everybody lands in', /You were in the home village/.test(seen[1]), JSON.stringify(seen));
-  holds('the first screen says that there are worlds of one\'s own', await p.evaluate(() => document.getElementById('more').textContent === 'Your worlds and more'));
-  await moreOf(p);
-  await p.click('#worlds > li .opens');
+  if (shared) {
+    await until(p, () => document.getElementById('go').textContent === 'Continue', null, 20000);
+    const seen = await p.evaluate(() => [document.getElementById('go').innerText, document.getElementById('picked').innerText]);
+    await shot(p, join(folder, 'older-first.png'));
+    holds('whoever was in the shared world of the older version is asked to go on there', seen[0] === 'Continue' && /in the home village/.test(seen[1]), JSON.stringify(seen));
+    await p.click('#go');
+  } else {
+    await until(p, () => document.querySelectorAll('#worlds > li').length === 1 && document.getElementById('go').textContent === 'Play', null, 20000);
+    const seen = await p.evaluate(() => [document.getElementById('first-line').innerText, document.querySelector('#worlds > li')?.innerText ?? '']);
+    await shot(p, join(folder, 'older-first.png'));
+    holds('the world of the older version stands in the list, below the one everybody lands in', /You were in the home village/.test(seen[1]), JSON.stringify(seen));
+    holds('the first screen says that there are worlds of one\'s own', await p.evaluate(() => document.getElementById('more').textContent === 'Your worlds and more'));
+    await moreOf(p);
+    await p.click('#worlds > li .opens');
+  }
   await until(p, (c) => location.pathname.endsWith(c), was.code, 15000);
   if (!(await until(p, () => window.walk?.state?.walking && document.getElementById('first').classList.contains('gone'), null, 12000))) await goes(p);
   await wait(3000);
