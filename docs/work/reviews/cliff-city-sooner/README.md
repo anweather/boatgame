@@ -112,6 +112,8 @@ The first runs, from before anything was changed: [before.txt](before.txt). The 
 
 ## Checks
 
-@C
+- On the last code, all passed: the quick tests of the city (`Tests.Islandmaker`, 2,622), the land plan (1,233, and 5 that skip themselves), the land (390), the held places (29), the castle's and the dam's islands (17 and 7), and of the islands' set a start's memory, the cliff city's rock and what is let go (21).
+- The nine cities' sums, on the last code. All 90 assemblies compile as Unity does. Lint: no errors. `test-projects.mjs --check` names 25 problems, the same 25 as on the branch this began from.
+- **Not run:** Unity, a build, the `Long` sets, so neither `RaisedTheSameTests` nor the test of how long an island takes. I did not time a player's ordinary island either; its memory I did.
 
 To measure again: `dotnet run --project core/Experiments/CitySooner -c Release -- steps 1/cliff` (also `look`, `beside`, `memory`, `print`).
