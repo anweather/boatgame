@@ -689,9 +689,9 @@ const fingers = {
   all: new Map(),
   pair: null,
   down(e) {
-    this.all.set(e.pointerId, { x: e.clientX, y: e.clientY, at: performance.now() });
+    this.all.set(e.pointerId, { x: e.clientX, y: e.clientY, at: e.timeStamp });
     const [a, b] = [...this.all.values()];
-    this.pair = this.all.size === 2 && Math.abs(a.at - b.at) < 220 ? { at: performance.now(), up: 0, far: 0 } : null;
+    this.pair = this.all.size === 2 && Math.abs(a.at - b.at) < 220 ? { at: e.timeStamp, up: 0, far: 0 } : null;
     return true;
   },
   up(e) {
@@ -700,7 +700,7 @@ const fingers = {
     if (!p || !was || e.type !== 'pointerup') return false;
     p.far = Math.max(p.far, Math.hypot(e.clientX - was.x, e.clientY - was.y));
     p.up++;
-    return p.up === 2 && p.far < 22 && performance.now() - p.at < 420;
+    return p.up === 2 && p.far < 22 && e.timeStamp - p.at < 420;
   },
 };
 
@@ -709,7 +709,7 @@ canvas.addEventListener('pointerdown', (e) => {
   const mouse = e.pointerType === 'mouse';
   const taken = voyage?.down({ id: e.pointerId, x: e.clientX, y: e.clientY, at: e.timeStamp }, mouse);
   if (taken) taken === 'hand' || fingers.down(e);
-  else if (!mouse && state.tied?.thumb(e.clientX, true)) (state.thumbs ??= new Map()).set(e.pointerId, state.tied.thumb(e.clientX, false)), (e.clientX < innerWidth / 2 ? (state.stick ??= { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY }) : (state.look ??= { id: e.pointerId, x: e.clientX, y: e.clientY, from: performance.now(), far: 99 }));
+  else if (!mouse && state.tied?.thumb(e.clientX, true)) (state.thumbs ??= new Map()).set(e.pointerId, state.tied.thumb(e.clientX, false)), (e.clientX < innerWidth / 2 ? (state.stick ??= { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY }) : (state.look ??= { id: e.pointerId, x: e.clientX, y: e.clientY, from: e.timeStamp, far: 99 }));
   else if (mouse) {
     if (voyage?.on === 'raft' && (document.pointerLockElement || voyage.calling() || voyage.pointsAt(e.clientX, e.clientY))) voyage.uses();
     state.look = { id: e.pointerId, x: e.clientX, y: e.clientY };
@@ -718,7 +718,7 @@ canvas.addEventListener('pointerdown', (e) => {
         canvas.requestPointerLock?.()?.catch?.(() => {});
       } catch {}
   } else if (fingers.down(e) && walksFrom(e.clientX, e.clientY) && !(state.stick?.id >= 0)) state.stick = { id: e.pointerId, x0: e.clientX, y0: e.clientY, x: e.clientX, y: e.clientY };
-  else if (!state.look) state.look = { id: e.pointerId, x: e.clientX, y: e.clientY, from: performance.now(), far: 0 };
+  else if (!state.look) state.look = { id: e.pointerId, x: e.clientX, y: e.clientY, from: e.timeStamp, far: 0 };
   try {
     canvas.setPointerCapture(e.pointerId);
   } catch {}
@@ -749,7 +749,7 @@ const lifted = (e) => {
   }
   if (state.stick?.id === e.pointerId) state.stick = null;
   if (state.look?.id === e.pointerId) {
-    if (e.type === 'pointerup' && e.pointerType !== 'mouse' && state.look.far < 8 && performance.now() - state.look.from < 250 && !fingers.pair && !voyage?.tapped(e.clientX, e.clientY, e.timeStamp)) jumped = true;
+    if (e.type === 'pointerup' && e.pointerType !== 'mouse' && state.look.far < 8 && e.timeStamp - state.look.from < 250 && !fingers.pair && !voyage?.tapped(e.clientX, e.clientY, e.timeStamp)) jumped = true;
     state.look = null;
   }
 };

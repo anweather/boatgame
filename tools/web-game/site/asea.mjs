@@ -1,5 +1,5 @@
 // What the tries of the towns beyond home share (try-caps.mjs, try-mountain.mjs): a hand at the oar that keeps her on her way, two browsers put on one raft, the raft set some way along towards a town, a body stood somewhere, and a tap on whatever sign is shown.
-import { goes, until } from './browsers.mjs';
+import { goes, passes, Patience, until } from './browsers.mjs';
 
 export function helm(to) {
   const { voyage: v } = window.walk, { row: d, keys } = v ?? {};
@@ -19,7 +19,7 @@ export const quiet = (p) => p.evaluate(() => {
     v.morning.done = true;
   }
   v.worker.postMessage({ noSquall: true });
-}), aboard = async (p, x) => await until(p, () => window.walk.voyage?.pose, null, 10000) && p.evaluate((x) => {
+}), aboard = async (p, x) => await until(p, () => window.walk.voyage?.pose) && p.evaluate((x) => {
   const { voyage: v } = window.walk;
   v.boards(v.pose.out([x, 0.02, -0.9]), [x, 0.02, -0.9]);
   v.climb = null;
@@ -40,9 +40,9 @@ export const quiet = (p) => p.evaluate(() => {
     v.moors();
   }
   Object.assign(state, { high: body.at[1], yaw: Math.atan2(tx - x, tz - z), pitch: 0.02, climb: null, wakes: null, rises: null });
-}, [x, z, tx, tz]), taps = async (p) => {
-  await until(p, () => window.walk.voyage.thing?.signAt, null, 6000);
-  await wait(300);
+}, [x, z, tx, tz]), taps = async (p, patience = Patience) => {
+  await until(p, () => window.walk.voyage.thing?.signAt, null, patience);
+  await passes(p, 0.3);
   const at = await p.evaluate(() => window.walk.voyage.thing?.signAt ?? [10, 10]);
   await (p.phone ? p.touchscreen.tap(...at) : p.mouse.click(...at));
 };
@@ -55,13 +55,13 @@ export async function pair(b) {
   await goes(ben, 'Ben');
   await Promise.all([ann, ben].map(quiet));
   await aboard(ann, 0.3);
-  await until(ben, () => window.walk.voyage.touched || window.walk.voyage.fleet.size, null, 8000);
+  await until(ben, () => window.walk.voyage.touched || window.walk.voyage.fleet.size);
   await aboard(ben, -0.4);
-  await until(ann, () => window.walk.voyage.mates().length === 1, null, 8000);
+  await until(ann, () => window.walk.voyage.mates().length === 1);
   return [ann, ben];
 }
 
 export async function there(ann, ben) {
-  await until(ann, () => window.walk.key === 'home-village', null, 30000);
-  await until(ben, () => window.walk.key === 'home-village', null, 30000);
+  await until(ann, () => window.walk.key === 'home-village');
+  await until(ben, () => window.walk.key === 'home-village');
 }

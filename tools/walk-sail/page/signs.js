@@ -28,6 +28,10 @@ export class Learnt {
     this.again.set(mark, this.clock() + Stays);
   }
 
+  unasked(mark) {
+    this.again.delete(mark);
+  }
+
   wordOf(mark) {
     return !this.knows(mark) || this.clock() < (this.again.get(mark) ?? -1) ? (Says.signs[mark] ?? '') : '';
   }
@@ -44,6 +48,33 @@ const memory = () => {
 export const learnt = new Learnt(memory()), shown = new Set();
 export const worded = (mark) => (learnt.wordOf(mark) ? `<span>${learnt.wordOf(mark)}</span>` : '');
 
+export class Press {
+  constructor(mark, e, of = learnt) {
+    Object.assign(this, { mark, of, from: e.timeStamp, said: false, timer: setTimeout(() => this.asks(), Long) });
+  }
+
+  asks() {
+    this.of.asked(this.mark);
+    this.said = true;
+  }
+
+  isLong(e) {
+    return e.timeStamp - this.from >= Long;
+  }
+
+  stops() {
+    clearTimeout(this.timer);
+  }
+
+  ends(e) {
+    this.stops();
+    const long = this.isLong(e);
+    if (long && !this.said) this.asks();
+    else if (!long && this.said) this.of.unasked(this.mark);
+    return long;
+  }
+}
+
 export function signAt(x, y, far = Near, of = shown) {
   let best = null;
   for (const says of of) for (const s of says()) {
@@ -59,36 +90,31 @@ export function listens(on) {
     own = true;
     e.target.dispatchEvent(new on.PointerEvent(type, { bubbles: true, cancelable: true, pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: e.isPrimary, button: 0, buttons: type === 'pointerdown' ? 1 : 0, clientX: e.clientX, clientY: e.clientY }));
     own = false;
-  }, lets = () => {
-    clearTimeout(press?.timer);
-    const was = press;
-    press = null;
-    return was;
   };
   on.addEventListener('pointerdown', (e) => {
     if (own || e.target.id !== 'view') return;
     const [x, y, far] = whereOf(e), sign = signAt(x, y, far);
     if (press || !sign) return;
     const waits = !sign.held && !Holds.includes(sign.mark) && !learnt.wordOf(sign.mark);
-    press = { id: e.pointerId, sign, waits, e, x: e.clientX, y: e.clientY, timer: setTimeout(() => {
-      learnt.asked(sign.mark);
-      if (press) press.said = true;
-    }, Long) };
+    press = { id: e.pointerId, sign, waits, e, x: e.clientX, y: e.clientY, held: new Press(sign.mark, e) };
     if (waits) e.stopImmediatePropagation();
     if (waits) e.preventDefault();
   }, true);
   on.addEventListener('pointermove', (e) => {
-    if (press?.id !== e.pointerId || press.said || Math.hypot(e.clientX - press.x, e.clientY - press.y) < Slips) return;
-    const was = lets();
+    if (press?.id !== e.pointerId || press.held.isLong(e) || Math.hypot(e.clientX - press.x, e.clientY - press.y) < Slips) return;
+    const was = press;
+    press = null;
+    was.held.ends(e);
     if (was.waits) again('pointerdown', was.e);
   }, true);
   for (const type of ['pointerup', 'pointercancel']) on.addEventListener(type, (e) => {
     if (own || press?.id !== e.pointerId) return;
-    const was = lets();
-    if (type === 'pointerup' && !was.said && !was.sign.held) learnt.used(was.sign.mark);
+    const was = press, long = was.held.ends(e);
+    press = null;
+    if (type === 'pointerup' && !long && !was.sign.held) learnt.used(was.sign.mark);
     if (!was.waits) return;
     e.stopImmediatePropagation();
-    if (type === 'pointerup' && !was.said) again('pointerdown', was.e), again('pointerup', was.e);
+    if (type === 'pointerup' && !long) again('pointerdown', was.e), again('pointerup', was.e);
   }, true);
   on.addEventListener('keydown', (e) => {
     const sign = e.code === 'KeyE' && !e.repeat && signAt(on.innerWidth / 2, on.innerHeight / 2, Lock);

@@ -2,14 +2,14 @@
 import { mkdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { atMenu, blind, browsed, goes, shot, shutsMenu, until } from './browsers.mjs';
+import { atMenu, browsed, goes, isTold, once, passes, shot, shutsMenu, until } from './browsers.mjs';
 
 const folder = process.argv[2], wrong = [], wait = (ms) => new Promise((r) => setTimeout(r, ms)), holds = (what, fine, more = '') => {
   console.log(`${fine ? 'yes' : 'NO '} menu: ${what}${more ? ` (${more})` : ''}`);
   if (!fine) wrong.push(what);
 };
 mkdirSync(folder, { recursive: true });
-const b = await browsed({ server: { late: 5, more: 5, worlds: mkdtempSync(join(tmpdir(), 'menu-')), common: 16 } }), open = (p) => p.evaluate(() => document.getElementById('panel').classList.contains('on')), stands = (p) => p.evaluate(() => {
+const b = await browsed({ server: { late: 5, more: 5, worlds: mkdtempSync(join(tmpdir(), 'menu-')), common: 16 } }), open = (p) => p.evaluate(() => document.getElementById('panel').classList.contains('on')), isShut = (p) => until(p, () => !document.getElementById('panel').classList.contains('on')), stands = (p) => p.evaluate(() => {
   const { state, voyage: v } = window.walk;
   Object.assign(state, { wakes: null, rises: null, low: 1.6 });
   v.morning.up = true;
@@ -20,61 +20,63 @@ async function menu() {
   const joe = await b.opens('', { name: 'joe', phone: true, scale: 2 });
   holds('one is in', await goes(joe, 'Joe'));
   await stands(joe);
-  await wait(800);
   const url = joe.url();
-  holds('alone there is one button and no count', await joe.evaluate(() => document.getElementById('people').hidden && [...document.querySelectorAll('#bar button')].filter((e) => e.offsetHeight).length === 1));
+  holds('alone there is one button and no count', await until(joe, () => document.getElementById('people').hidden && [...document.querySelectorAll('#bar button')].filter((e) => e.offsetHeight).length === 1));
   await atMenu(joe);
-  const alone = await rows(joe);
+  const alone = await once(() => rows(joe), (all) => all.length === 5);
   holds('alone nobody is listed, and the rows are few', alone.length === 5 && !alone.some((r) => /Who/.test(r)), alone.join(' | '));
   holds('every row is big enough for a thumb', await joe.evaluate(() => [...document.querySelectorAll('#menu-first button')].filter((e) => e.offsetHeight).every((e) => e.offsetHeight >= 44)));
   await joe.goBack({ waitUntil: 'commit' }).catch(() => {});
-  await wait(400);
-  holds('the phone\'s way back shuts the menu, and the game stays', !(await open(joe)) && joe.url() === url && await joe.evaluate(() => window.walk.state.walking));
+  holds('the phone\'s way back shuts the menu, and the game stays', await isShut(joe) && joe.url() === url && await joe.evaluate(() => window.walk.state.walking));
   await atMenu(joe);
   await joe.touchscreen.tap(195, 120);
-  await wait(400);
-  holds('a touch beside it shuts it', !(await open(joe)) && joe.url() === url);
+  holds('a touch beside it shuts it', await isShut(joe) && joe.url() === url);
   await atMenu(joe, 'settings');
   await joe.click('#sound');
-  await wait(500);
-  holds('the sound is off', await joe.evaluate(() => window.townSound.context?.state === 'suspended'), await joe.evaluate(() => window.townSound.context?.state));
+  holds('the sound is off', await until(joe, () => window.townSound.context?.state === 'suspended'), await joe.evaluate(() => window.townSound.context?.state));
   await joe.touchscreen.tap(195, 120);
-  await wait(500);
+  await isShut(joe);
+  await passes(joe, 1);
   holds('and a touch does not bring it back', await joe.evaluate(() => window.townSound.context?.state === 'suspended' && localStorage.getItem('sound') === 'off'));
   await atMenu(joe, 'settings');
   await joe.click('#sound');
-  await wait(500);
-  holds('on again it is heard', await joe.evaluate(() => window.townSound.context?.state === 'running'));
+  holds('on again it is heard', await until(joe, () => window.townSound.context?.state === 'running'));
   await joe.evaluate(() => {
     const e = document.getElementById('words-size');
     e.value = 3;
     e.dispatchEvent(new Event('input'));
   });
-  holds('the text grows', await joe.evaluate(() => window.walk.state.words.size === 3));
+  holds('the text grows', await until(joe, () => window.walk.state.words.size === 3));
   await shutsMenu(joe);
 
   const mia = await b.opens('', { name: 'mia', size: [800, 450] });
   await goes(mia, 'Mia');
   await stands(mia);
-  await until(mia, () => !document.getElementById('people').hidden, null, 9000);
+  await until(mia, () => !document.getElementById('people').hidden);
   await mia.click('#people');
-  const two = await rows(mia);
+  const two = await once(() => rows(mia), (all) => all.length === 6 && /Who's here 2/.test(all.join()));
   holds('with a friend the count opens the same menu, with six rows', two.length === 6 && /Who's here 2/.test(two.join()), two.join(' | '));
   await mia.keyboard.press('Escape');
-  await wait(400);
-  holds('Esc shuts it', !(await open(mia)));
+  holds('Esc shuts it', await isShut(mia));
   await mia.keyboard.press('Escape');
-  await wait(300);
-  holds('and opens it', await open(mia));
-  const at = await mia.evaluate(() => [...window.walk.body.at]);
+  holds('and opens it', await until(mia, () => document.getElementById('panel').classList.contains('on')));
+  await mia.evaluate(() => {
+    const from = window.walk.body.at[1], looks = () => {
+      window.rose = Math.max(window.rose, window.walk.body.at[1] - from);
+      requestAnimationFrame(looks);
+    };
+    window.rose = 0;
+    looks();
+  });
   await mia.keyboard.press('Space');
-  await wait(300);
-  holds('the space bar in the menu presses its row and does not jump', !(await open(mia)) && await mia.evaluate((y) => Math.abs(window.walk.body.at[1] - y) < 0.4, at[1]));
+  const pressed = await isShut(mia);
+  await passes(mia, 1);
+  holds('the space bar in the menu presses its row and does not jump', pressed && await mia.evaluate(() => window.rose < 0.3));
   await atMenu(mia);
   await mia.click('#bring');
-  await wait(300);
+  await until(mia, () => document.getElementById('naming').classList.contains('on') || window.told_.some((t) => /copied/.test(t)));
   await mia.evaluate(() => document.getElementById('naming').classList.contains('on') && document.getElementById('naming-go').click());
-  await until(mia, () => /copied/.test(document.getElementById('news').textContent), null, 6000);
+  await isTold(mia, 'copied');
   holds('an invite is one touch', await mia.evaluate(async () => (await navigator.clipboard.readText()) === location.href));
 
   await Promise.all([joe, mia].map((p, i) => p.evaluate((k) => {
@@ -85,21 +87,22 @@ async function menu() {
     return [x, z];
   }, i)));
   await mia.evaluate(() => void (window.walk.voyage.boardsAtWas = window.walk.voyage.morning.boardsAt, window.walk.voyage.morning.boardsAt = () => null));
-  holds('over a friend near by stands "wave"', await until(mia, () => /wave/.test(document.querySelector('#sign-wave.on')?.textContent ?? ''), null, 9000));
-  await blind(mia, false);
-  await wait(400);
+  holds('over a friend near by stands "wave"', await until(mia, () => /wave/.test(document.querySelector('#sign-wave.on')?.textContent ?? '')));
   await shot(mia, join(folder, 'menu-wave.png'));
-  const waves = await mia.evaluate(() => window.walk.state.waves);
+  const waves = await mia.evaluate(() => window.walk.state.waves), seenBy = (p) => p.evaluate(() => Math.max(0, ...[...window.walk.together.friends.values()].map((f) => f.waves))), before = await seenBy(joe);
   await mia.click('#sign-wave');
-  await wait(300);
-  holds('a touch waves, and the sign goes', await mia.evaluate((n) => window.walk.state.waves === n + 1 && !document.querySelector('#sign-wave.on'), waves));
-  holds('who stands still is shown how to sit', await until(mia, () => /sit down/.test(document.querySelector('#sign-sit.on')?.textContent ?? ''), null, 12000));
+  holds('a touch waves, and the sign goes', await until(mia, (n) => window.walk.state.waves === n + 1 && !document.querySelector('#sign-wave.on'), waves), await mia.evaluate((n) => `${window.walk.state.waves - n} waves`, waves));
+  holds('and the friend sees it', await once(() => seenBy(joe), (n) => n > before) > before);
+  holds('who stands still is shown how to sit', await until(mia, () => /sit down/.test(document.querySelector('#sign-sit.on')?.textContent ?? '')));
   await mia.click('#sign-sit');
-  holds('and sits', await until(mia, () => window.walk.seated, null, 4000));
-  await wait(400);
-  holds('and the sign is gone', !(await mia.evaluate(() => document.querySelector('#sign-sit.on'))));
+  holds('and sits', await until(mia, () => window.walk.seated));
+  holds('and the sign is gone', await until(mia, () => !document.querySelector('#sign-sit.on')));
 
-  const cdp = await joe.context().newCDPSession(joe), touches = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ id: 1, x, y }] });
+  const cdp = await joe.context().newCDPSession(joe), touches = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ id: 1, x, y }] }), tapped = async (at) => {
+    const down = touches('touchStart', ...at);
+    await wait(60);
+    await Promise.all([down, touches('touchEnd')]);
+  };
   await joe.evaluate(() => {
     const { voyage: v } = window.walk;
     v.boards(v.pose.out([0.3, 0.02, -1.3]), [0.3, 0.02, -1.3]);
@@ -111,46 +114,36 @@ async function menu() {
     const e = document.getElementById('ring'), m = /translate\(([\d.-]+)px, ([\d.-]+)px\)/.exec(e.style.transform);
     return e.classList.contains('on') ? { at: [Number(m[1]), Number(m[2])], word: e.querySelector('span')?.textContent ?? '' } : null;
   });
-  const steers = await until(joe, () => document.getElementById('ring').classList.contains('on') && document.querySelector('#ring span')?.textContent === 'steer', null, 6000), first = await sign();
+  const steers = await until(joe, () => document.getElementById('ring').classList.contains('on') && document.querySelector('#ring span')?.textContent === 'steer'), first = await sign();
   holds('aboard the oar\'s sign says "steer"', steers, JSON.stringify(first));
-  await blind(joe, false);
-  await wait(300);
   await shot(joe, join(folder, 'menu-steer.png'));
   for (let i = 0; i < 3; i++) {
-    const s = await sign();
-    await touches('touchStart', ...s.at);
-    await wait(60);
-    await touches('touchEnd');
-    if (!(await until(joe, () => window.walk.voyage.works, null, 4000))) holds(`touch ${i + 1} takes the oar`, false);
+    await tapped((await sign()).at);
+    if (!(await until(joe, () => window.walk.voyage.works))) holds(`touch ${i + 1} takes the oar`, false);
     if (!i) {
-      await wait(500);
+      await passes(joe, 0.5);
       await shot(joe, join(folder, 'menu-hands.png'));
     }
     await joe.evaluate(() => window.walk.voyage.uses());
-    await until(joe, () => !window.walk.voyage.works && document.getElementById('ring').classList.contains('on'), null, 6000);
-    await wait(500);
+    await until(joe, () => !window.walk.voyage.works && document.getElementById('ring').classList.contains('on'));
+    await passes(joe, 0.5);
   }
-  const bare = await sign();
-  holds('used three times it is the picture alone', !!bare && bare.word === '', JSON.stringify(bare));
+  const bare = await once(sign, (s) => s?.word === '');
+  holds('used three times it is the picture alone', bare?.word === '', JSON.stringify(bare));
   await touches('touchStart', ...bare.at);
-  await wait(750);
-  const asked = await sign();
+  const asked = await once(sign, (s) => s?.word === 'steer');
   await touches('touchEnd');
-  await wait(200);
+  await passes(joe, 0.5);
   holds('a long press says it again, and does nothing else', asked?.word === 'steer' && !(await joe.evaluate(() => window.walk.voyage.works)), JSON.stringify(asked));
-  await wait(3600);
-  holds('and for a moment only', (await sign())?.word === '');
-  const last = await sign();
-  await touches('touchStart', ...last.at);
-  await wait(60);
-  await touches('touchEnd');
-  holds('a short touch on a sign with no word still takes the oar', await until(joe, () => window.walk.voyage.works, null, 4000));
+  holds('and for a moment only', (await once(sign, (s) => s?.word === ''))?.word === '');
+  await tapped((await sign()).at);
+  holds('a short touch on a sign with no word still takes the oar', await until(joe, () => window.walk.voyage.works));
 
   await joe.evaluate(() => window.walk.voyage.uses());
-  await wait(500);
+  await until(joe, () => !window.walk.voyage.works);
   await atMenu(joe);
   await joe.click('#leave');
-  await until(joe, () => document.getElementById('go')?.textContent === 'Continue', null, 15000);
+  await until(joe, () => document.getElementById('go')?.textContent === 'Continue' && !document.getElementById('first').classList.contains('gone'));
   holds('one leaves, and the first screen says Continue', await joe.evaluate(() => document.getElementById('go').textContent === 'Continue' && !document.getElementById('first').classList.contains('gone')));
 }
 

@@ -4,7 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { helm } from '../../walk-sail/see.mjs';
-import { atMenu, browsed, facts, goes, moreOf, ready, shot, shutsMenu, until } from './browsers.mjs';
+import { atMenu, browsed, facts, goes, isTold, moreOf, once, passes, ready, shot, shutsMenu, until } from './browsers.mjs';
 
 const args = process.argv.slice(2), folder = args[0], part = args.includes('--part') ? args[args.indexOf('--part') + 1] : null, standin = args.includes('--standin');
 mkdirSync(folder, { recursive: true });
@@ -68,7 +68,7 @@ async function beach() {
   const link = await ann.evaluate(() => navigator.clipboard.readText());
   holds('the link is copied', link === ann.url());
   const ben = await b.opens(link.slice(b.at.length), { name: 'ben', phone: true });
-  holds('the friend reads who is where', await until(ben, () => document.getElementById('first-line').textContent === 'Ann is on the beach.', null, 8000), (await facts(ben)).line);
+  holds('the friend reads who is where', await until(ben, () => document.getElementById('first-line').textContent === 'Ann is on the beach.'), (await facts(ben)).line);
   await shots('4-link', ben);
   const from = Date.now();
   holds('one tap, and he is there', await goes(ben, 'Ben'), `${((Date.now() - from) / 1000).toFixed(1)} s here`);
@@ -89,7 +89,7 @@ async function beach() {
   });
   await looks(ann, 0.4, -0.35);
   holds('he sees the log she carries', await until(ben, () => window.walk.voyage.morning.beach.things.some((x) => x.held)));
-  await wait(1200);
+  await passes(ben, 1.2);
   await shots('5-log', ann, ben);
   await ann.evaluate(() => {
     const { morning: m } = window.walk.voyage, i = m.beach.held;
@@ -97,37 +97,39 @@ async function beach() {
     m.beach.raft.Lay(1);
     m.beach.things[i].laid = true;
   });
-  holds('a log she lashes is in his raft too', await until(ben, () => window.walk.voyage.morning.beach.raft.LogsPlaced === 5, null, 6000));
+  holds('a log she lashes is in his raft too', await until(ben, () => window.walk.voyage.morning.beach.raft.LogsPlaced === 5));
   await lays(ben, 1);
   await lays(ben, 2);
-  holds('the log and the mast he puts in make her raft whole', await until(ann, () => window.walk.voyage.morning.whole, null, 6000));
-  await wait(1800);
+  holds('the log and the mast he puts in make her raft whole', await until(ann, () => window.walk.voyage.morning.whole));
+  await passes(ann, 1.8);
   await shots('6-whole', ann, ben);
   await takesHer(ann);
-  await until(ben, () => window.walk.voyage.touched, null, 8000);
-  await wait(4000);
+  await until(ben, () => window.walk.voyage.touched);
+  await passes(ann, 1);
   await ben.evaluate(() => {
     const { state, voyage: v, body } = window.walk;
     Object.assign(state, { yaw: Math.atan2(v.pose.at[0] - body.at[0], v.pose.at[2] - body.at[2]), pitch: -0.1 });
   });
   await looks(ann, Math.PI * 0.8, -0.1);
-  await wait(700);
+  await passes(ann, 0.7);
   await shots('7-waits', ann, ben);
-  holds('she has the oar, and the raft waits for him', await ann.evaluate(() => window.walk.voyage.works && window.walk.voyage.tied && window.walk.voyage.castsAt > 0));
+  holds('she has the oar, and the raft waits for him', await until(ann, () => window.walk.voyage.works && window.walk.voyage.tied && window.walk.voyage.castsAt > 0));
   await ben.evaluate(() => window.walk.voyage.boards(window.walk.voyage.pose.out([-0.4, 0.02, 0.3]), [-0.4, 0.02, 0.3]));
-  holds('both are on one raft', await until(ann, () => window.walk.voyage.mates().length === 1, null, 8000) && await until(ben, () => window.walk.voyage.mates().length === 1));
-  holds('and leaves as he steps on', await until(ann, () => !window.walk.voyage.tied && window.walk.voyage.sheeted, null, 5000));
+  holds('both are on one raft', await until(ann, () => window.walk.voyage.mates().length === 1) && await until(ben, () => window.walk.voyage.mates().length === 1));
+  holds('and leaves as he steps on', await until(ann, () => !window.walk.voyage.tied && window.walk.voyage.sheeted));
   await looks(ann, 0.1, -0.1);
   await looks(ben, Math.PI, -0.2);
-  await wait(1500);
+  await passes(ann, 1.5);
   await shots('7-aboard', ann, ben);
   const id = await ben.evaluate(() => window.walk.voyage.me);
   if (b.road) {
     b.road.cut();
-    holds('the line is cut, and both are back on her', await until(ann, (me) => [...window.walk.voyage.others.values()].some((o) => o.said.me === me && performance.now() / 1000 - o.at < 1), id, 12000));
+    holds('the line is cut, and both are back on her', await until(ann, (me) => [...window.walk.voyage.others.values()].some((o) => o.said.me === me && performance.now() / 1000 - o.at < 1), id));
+    const pair_ = () => Promise.all([ann, ben].map(facts)), was = await pair_();
     b.road.stop(2000);
     await wait(2600);
-    holds('two seconds of silence part nobody', (await facts(ann)).mates === 1 && (await facts(ben)).mates === 1);
+    const is = await once(pair_, (all) => all.every((f) => f.mates === 1));
+    holds('two seconds of silence part nobody', is.every((f, i) => f.mates === 1 && f.raft === was[i].raft && f.captain === was[i].captain), JSON.stringify(is.map((f, i) => [f.mates, f.raft, f.captain, was[i].captain])));
   }
 }
 
@@ -137,14 +139,14 @@ async function sea() {
   await ann.evaluate(() => window.walk.voyage.morning.stood_());
   await up(ann);
   await takesHer(ann, 520);
-  await wait(4000);
+  await passes(ann, 2);
   const ben = await b.opens(pathOf(ann), { name: 'ben', phone: true });
-  holds('a friend who comes half way reads that she is at sea', await until(ben, () => /is at sea\.$/.test(document.getElementById('first-line').textContent), null, 8000), (await facts(ben)).line);
+  holds('a friend who comes half way reads that she is at sea', await until(ben, () => /is at sea\.$/.test(document.getElementById('first-line').textContent)), (await facts(ben)).line);
   await shots('1-link', ben);
-  const from = Date.now(), came = await goes(ben, 'Ben'), f = await facts(ben);
+  const from = Date.now(), came = await goes(ben, 'Ben'), f = await once(() => facts(ben), (s) => s.on === 'raft' && s.mates === 1);
   holds('and wakes on the raft', came && f.on === 'raft' && f.mates === 1, `${((Date.now() - from) / 1000).toFixed(1)} s here`);
   await looks(ann, 0.2, -0.1);
-  await wait(1500);
+  await passes(ben, 1.5);
   await shots('2-aboard', ann, ben);
   const others = [];
   for (const name of ['cat', 'dee', 'fay', 'gus']) {
@@ -153,14 +155,14 @@ async function sea() {
     others.push(p);
   }
   holds('six are aboard', await until(ann, () => window.walk.voyage.mates().length === 5), `she counts ${(await facts(ann)).mates} beside her`);
-  await wait(1200);
+  await passes(ann, 1.2);
   await shots('3-six', ann, ben);
   const eve = await b.opens(pathOf(ann), { name: 'eve', size: [400, 260], share: 0.3 });
   await goes(eve, 'Eve');
-  const e = await facts(eve);
-  holds('the seventh is in the water beside her, and is told why', e.on === 'sea' && /is full \(6 people\)/.test(e.hint), e.hint);
+  const e = await once(() => facts(eve), (s) => s.on === 'sea'), told = await isTold(eve, 'is full \\(6 people\\)');
+  holds('the seventh is in the water beside her, and is told why', e.on === 'sea' && told, e.hint);
   await shots('4-seventh', eve, ann);
-  await wait(3000);
+  await passes(eve, 3);
   const near = await eve.evaluate(() => {
     const { voyage: v } = window.walk, p = v.pose.in(v.feet());
     return Math.hypot(p[0], p[2]);
@@ -168,23 +170,22 @@ async function sea() {
   holds('and is not left behind', near < 14, `${near.toFixed(1)} m`);
   await eve.close();
   for (const p of others) await p.close();
-  await until(ann, () => window.walk.voyage.mates().length === 1, null, 8000);
+  await until(ann, () => window.walk.voyage.mates().length === 1);
   await lets(ann);
   await takesHer(ben);
-  holds('the oar changes hands', await until(ann, () => window.walk.voyage.crew.oar && window.walk.voyage.crew.oar !== window.walk.voyage.me, null, 8000) && await until(ben, () => window.walk.voyage.mine.oar));
+  holds('the oar changes hands', await until(ann, () => window.walk.voyage.crew.oar && window.walk.voyage.crew.oar !== window.walk.voyage.me) && await until(ben, () => window.walk.voyage.mine.oar));
   await ann.evaluate(() => !window.walk.voyage.works && window.walk.voyage.uses(true));
   const signs = (p) => p.evaluate(() => ['has-left', 'has-right'].map((id) => document.getElementById(id).classList.contains('on')).join());
-  await wait(1200);
-  const [hers, his] = await Promise.all([signs(ann), signs(ben)]);
+  const [hers, his] = await once(() => Promise.all([signs(ann), signs(ben)]), ([hers, his]) => hers === 'false,true' && his === 'true,false');
   holds('each sees the sign of what their own hands hold', hers === 'false,true' && his === 'true,false', `${hers} and ${his}`);
   await ann.evaluate(() => window.walk.voyage.stops());
   await looks(ann, Math.PI - 0.2, -0.2);
-  await wait(1200);
+  await passes(ann, 1.2);
   await shots('5-oar', ann, ben);
   await ann.evaluate(() => window.walk.voyage.falls(1, 0));
-  holds('one falls in, and the other sees it', await until(ben, () => [...window.walk.voyage.others.values()].some((o) => o.said.on === 'sea'), null, 6000));
+  holds('one falls in, and the other sees it', await until(ben, () => [...window.walk.voyage.others.values()].some((o) => o.said.on === 'sea')));
   await looks(ben, 1.4, -0.4);
-  await wait(900);
+  await passes(ben, 0.9);
   await shots('6-fell', ann, ben);
   await ann.evaluate(() => {
     const { voyage: v } = window.walk, [x, , z] = v.pose.out([1.5, 0, 0]);
@@ -205,7 +206,7 @@ async function sea() {
     window.pulls = setInterval(() => v.calling() && !v.pulls && v.uses(true), 500);
     setTimeout(() => clearInterval(window.pulls), 9000);
   });
-  holds('a hand pulls her out', await until(ann, () => window.walk.voyage.on === 'raft', null, 11000));
+  holds('a hand pulls her out', await until(ann, () => window.walk.voyage.on === 'raft'));
 }
 
 async function land() {
@@ -216,15 +217,15 @@ async function land() {
   await takesHer(ann, 150);
   const ben = await b.opens(pathOf(ann), { name: 'ben', phone: true });
   await goes(ben, 'Ben');
-  holds('the squall takes the mast for both', await until(ann, () => window.walk.voyage.morning.mastless, null, 45000) && await until(ben, () => window.walk.voyage.morning.mastless, null, 8000));
-  await until(ann, () => window.walk.voyage.places['home-village']?.drawn && window.walk.key === 'home-village', null, 30000);
-  await until(ben, () => window.walk.key === 'home-village', null, 30000);
-  await wait(1500);
+  holds('the squall takes the mast for both', await until(ann, () => window.walk.voyage.morning.mastless) && await until(ben, () => window.walk.voyage.morning.mastless));
+  await until(ann, () => window.walk.voyage.places['home-village']?.drawn && window.walk.key === 'home-village');
+  await until(ben, () => window.walk.key === 'home-village');
+  await passes(ben, 1.5);
   await looks(ben, 0, -0.1);
   await shots('1-mast', ann, ben);
   await lets(ann);
   await putsOff(ann, 110);
-  await wait(1500);
+  await Promise.all([ann, ben].map((p) => passes(p, 1.5)));
   holds('with the mast gone both are still aboard', (await facts(ann)).on === 'raft' && (await facts(ben)).on === 'raft');
   const was = (await facts(ann)).her;
   await ben.evaluate(() => {
@@ -237,10 +238,9 @@ async function land() {
       v.morning.pulls = { oar: { id: 77, x0: 100, y0: 600, x: 100, y: 540, far: 60 } };
     }, 60);
   });
-  await wait(7000);
+  const gone = async () => Math.hypot(...(await facts(ann)).her.map((v, i) => v - was[i])), far = await once(gone, (m) => m > 3);
   await shots('2-rowed', ann, ben);
-  const is = (await facts(ann)).her;
-  holds('the friend rows her, whoever has the word', Math.hypot(is[0] - was[0], is[1] - was[1]) > 3, `${Math.hypot(is[0] - was[0], is[1] - was[1]).toFixed(1)} m in 7 s`);
+  holds('the friend rows her, whoever has the word', far > 3, `${far.toFixed(1)} m`);
   await ben.evaluate(() => {
     const { voyage: v } = window.walk;
     window.fell = new Promise((r) => {
@@ -256,13 +256,13 @@ async function land() {
     const { voyage: v } = window.walk;
     v.falls(-1, 0);
   });
-  const fell = await ben.evaluate(() => Promise.race([window.fell, new Promise((r) => setTimeout(r, 5000, 99))]));
+  const fell = await ben.evaluate(() => Promise.race([window.fell, new Promise((r) => setTimeout(r, 60000, 99))]));
   await ben.evaluate(() => (clearInterval(window.steering), (window.walk.voyage.morning.pulls = null)));
   await ben.touchscreen.tap(195, 380);
-  await wait(300);
+  await passes(ben, 0.3);
   await shots('2-reaches', ann, ben);
   holds('she falls in while he rows, and he sees her beside the raft from the first moment', fell < 4, `${fell.toFixed(1)} m`);
-  holds('one tap on the picture gets her out and aboard', await until(ann, () => window.walk.voyage.on === 'raft', null, 9000), await ann.evaluate(() => window.walk.voyage.on ?? 'on her feet'));
+  holds('one tap on the picture gets her out and aboard', await until(ann, () => window.walk.voyage.on === 'raft'), await ann.evaluate(() => window.walk.voyage.on ?? 'on her feet'));
   await ben.evaluate(() => window.walk.voyage.morning.lets());
   await lets(ann);
   for (const p of [ann, ben]) await p.evaluate(() => {
@@ -274,27 +274,38 @@ async function land() {
     return key;
   });
   holds('both are ashore in the village', await until(ann, () => window.walk.key === 'home-village' && !window.walk.voyage.on && [...window.walk.together.friends.values()].some((f) => f.at)));
-  await wait(1500);
+  await passes(ann, 1.5);
   await shots('3-ashore', ann, ben);
+  const wanted = (p) => p.evaluate(() => window.walk.state.want), before = await wanted(ann);
+  await ann.evaluate((to) => {
+    const h = document.getElementById('hour');
+    h.value = to;
+    h.dispatchEvent(new Event('input'));
+  }, before > 0.5 ? 0.1 : 0.9);
+  const hours = await once(() => Promise.all([ann, ben].map(wanted)), ([a, c]) => a === c && Math.abs(a - before) > 0.3);
+  holds('the hour one turns is the hour for both', hours[0] === hours[1] && Math.abs(hours[0] - before) > 0.3, `${before} ${hours}`);
   await atMenu(ben, 'party');
   await shots('4-who', ben);
   await ben.close();
-  holds('he leaves, and she hears of it', await until(ann, () => ![...window.walk.together.friends.values()].some((f) => !f.mind), null, 10000));
+  holds('he leaves, and she hears of it', await until(ann, () => ![...window.walk.together.friends.values()].some((f) => !f.mind)));
   const again = await b.opens(pathOf(ann), { name: 'ben', phone: true });
-  holds('his link still leads to her', await until(again, () => /in the home village\.$/.test(document.getElementById('first-line').textContent), null, 10000), (await facts(again)).line);
+  holds('his link still leads to her', await until(again, () => /in the home village\.$/.test(document.getElementById('first-line').textContent)), (await facts(again)).line);
   await shots('5-link', again);
   await goes(again, 'Ben');
-  const [his, hers] = await Promise.all([again, ann].map(async (p) => (await facts(p)).at)), off = Math.hypot(...his.map((v, i) => v - hers[i]));
+  const off = await once(async () => {
+    const [his, hers] = await Promise.all([again, ann].map(async (p) => (await facts(p)).at));
+    return Math.hypot(...his.map((v, i) => v - hers[i]));
+  }, (m) => m < 4);
   holds('he comes back beside her', off < 4, `${off.toFixed(1)} m`);
   await until(again, () => [...window.walk.together.friends.values()].some((f) => f.at));
-  await wait(1500);
+  await passes(ann, 1.5);
   await shots('6-back', ann, again);
   await again.evaluate(() => document.getElementById('say').click());
   await again.fill('#ask-words', 'Sail to the next smoke');
   await again.click('#faces button');
   await shots('7-asked', again);
   await again.click('#ask .main');
-  holds('what he would do next is sent where somebody hears, and kept where nobody does', await until(again, () => document.getElementById('news').textContent === 'Sent. Thank you!' || JSON.parse(localStorage.getItem('told') ?? '[]')[0]?.words === 'Sail to the next smoke', null, 9000));
+  holds('what he would do next is sent where somebody hears, and kept where nobody does', await until(again, () => document.getElementById('news').textContent === 'Sent. Thank you!' || JSON.parse(localStorage.getItem('told') ?? '[]')[0]?.words === 'Sail to the next smoke'));
 }
 
 async function phone() {
@@ -303,7 +314,7 @@ async function phone() {
   }, ann = await b.opens('', { name: 'ann', phone: true, before: shares });
   await goes(ann);
   await up(ann);
-  await wait(800);
+  await passes(ann, 0.8);
   await atMenu(ann);
   await ann.click('#bring');
   await shots('1-name', ann);
@@ -319,8 +330,7 @@ async function phone() {
   await ann.touchscreen.tap(200, 500);
   holds('nothing scrolls or grows', await ann.evaluate(() => scrollY === 0 && document.body.scrollTop === 0 && visualViewport.scale === 1 && document.documentElement.scrollWidth <= innerWidth));
   await ann.setViewportSize({ width: 844, height: 390 });
-  await wait(700);
-  holds('turned sideways the picture fills it', await ann.evaluate(() => Math.abs(document.getElementById('view').clientWidth - innerWidth) < 1 && document.getElementById('view').width > document.getElementById('view').height));
+  holds('turned sideways the picture fills it', await until(ann, () => Math.abs(document.getElementById('view').clientWidth - innerWidth) < 1 && document.getElementById('view').width > document.getElementById('view').height));
   await shots('2-sideways', ann);
   await atMenu(ann);
   holds('the whole menu can be reached sideways', await ann.evaluate(() => { const r = document.getElementById('panel').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }));
@@ -337,14 +347,16 @@ async function phone() {
   await ann.setViewportSize({ width: 390, height: 844 });
   await ann.evaluate(() => window.walk.voyage.morning.stood_());
   await takesHer(ann, 420);
-  await wait(3000);
+  await until(ann, () => {
+    const { voyage: v } = window.walk, { dockHead: [x, z] } = v.crossing.home, was = JSON.parse(sessionStorage.getItem('was') ?? 'null');
+    return Math.hypot(v.row[0] - x, v.row[2] - z) > 300 && was?.on && was.her && Math.hypot(v.row[0] - was.her[0], v.row[2] - was.her[1]) < 15;
+  });
   const was = (await facts(ann)).her;
   await ann.reload();
-  holds('after the page was thrown away at sea, she can carry on', await until(ann, () => document.getElementById('go').textContent === 'Continue', null, 9000));
+  holds('after the page was thrown away at sea, she can carry on', await until(ann, () => document.getElementById('go').textContent === 'Continue'));
   await shots('5-again', ann);
   await goes(ann);
-  await wait(1200);
-  const is = await facts(ann);
+  const is = await once(() => facts(ann), (f) => f.on === 'raft' && Math.hypot(f.her[0] - was[0], f.her[1] - was[1]) < 40);
   holds('where she was', is.on === 'raft' && Math.hypot(is.her[0] - was[0], is.her[1] - was[1]) < 40, JSON.stringify([was, is.her]));
   const poor = await b.opens('', { name: 'poor', phone: true, before: () => {
     const real = HTMLCanvasElement.prototype.getContext;
@@ -352,7 +364,7 @@ async function phone() {
       return kind === 'webgl2' ? null : real.call(this, kind, ...a);
     };
   } });
-  await wait(500);
+  await until(poor, () => /can't run the game/.test(document.getElementById('first-line').textContent));
   holds('with no WebGL2 there is one plain sentence', /can't run the game/.test((await facts(poor)).line) && (await facts(poor)).go === null);
   await poor.screenshot({ path: join(folder, 'phone-6-poor.png') });
 }
@@ -370,7 +382,7 @@ async function hands() {
       await wait(30);
     }
     await touches('touchEnd');
-    await wait(120);
+    await passes(ann, 0.1);
     return Math.abs(await yaw() - was);
   };
   holds('a swipe turns the head on the right, and on the upper left', await swipes(340, 400, -200) > 0.5 && await swipes(40, 400, 200) > 0.5);
@@ -379,7 +391,7 @@ async function hands() {
     body.set(x.at.x - 4, undefined, x.at.z - 3);
     Object.assign(state, { high: body.at[1], yaw: Math.atan2(4, 3) - 0.3, pitch: -0.35 });
   });
-  await wait(500);
+  await passes(ann, 0.5);
   const [x, y] = await ann.evaluate(() => {
     const m = window.walk.voyage.morning, i = m.beach.things.findIndex((t) => t.kind === 1 && !t.laid);
     return m.lineOf(i).map((p) => m.screen(p)).find((p) => p && p[0] > 210);
@@ -390,11 +402,11 @@ async function hands() {
     body.set(160, undefined, 186);
     Object.assign(state, { high: body.at[1], yaw: 0.5, pitch: -0.15 });
   });
-  await wait(300);
+  await passes(ann, 0.3);
   await ann.touchscreen.tap(260, 300);
-  await wait(300);
+  const shows = await until(ann, () => document.getElementById('ring').classList.contains('on'));
   await shots('1-shown', ann);
-  holds('a tap that finds nothing shows the part that is wanted', await ann.evaluate(() => document.getElementById('ring').classList.contains('on')));
+  holds('a tap that finds nothing shows the part that is wanted', shows);
   await ann.evaluate(() => {
     const { morning: m } = window.walk.voyage, i = m.beach.things.findIndex((t) => t.kind === 1 && !t.laid);
     m.beach.held = i;
@@ -402,9 +414,9 @@ async function hands() {
     m.hand = { id: -1, at: [195, 422], stays: true };
     window.walk.state.yaw = 2.6;
   });
-  await wait(400);
+  await passes(ann, 0.4);
   await shots('2-carried', ann);
-  holds('who carries a part sees where it goes, also behind them', await ann.evaluate(() => window.walk.voyage.morning.carries && document.getElementById('ring').classList.contains('on')));
+  holds('who carries a part sees where it goes, also behind them', await until(ann, () => window.walk.voyage.morning.carries && document.getElementById('ring').classList.contains('on')));
   await atMenu(ann);
   await ann.click('#say');
   await ann.click('#ask-words');
@@ -419,14 +431,14 @@ async function been() {
   await shots('1-first', ann);
   await ann.click('#first-been');
   holds('and stands beside the whole raft at once', await until(ann, () => document.getElementById('first').classList.contains('gone') && window.walk.voyage.morning.whole && !window.walk.state.wakes));
-  await wait(1000);
+  await passes(ann, 1);
   await shots('2-whole', ann);
   await ann.touchscreen.tap(195, 420);
   await ann.evaluate(() => window.walk.state.keys.add('KeyW'));
-  holds('and walks onto her', await until(ann, () => window.walk.voyage.on === 'raft', null, 9000));
+  holds('and walks onto her', await until(ann, () => window.walk.voyage.on === 'raft'));
   await ann.evaluate(() => window.walk.state.keys.clear());
   await takesHer(ann, 260);
-  await wait(9000);
+  await passes(ann, 9);
   holds('no squall comes a second time', await ann.evaluate(() => !window.walk.voyage.trip && !window.walk.voyage.morning.mastless));
   const cat = await b.opens('', { name: 'cat', size: [400, 260], share: 0.3 });
   await ready(cat);
@@ -439,15 +451,15 @@ async function been() {
     body.set(159.4, undefined, 187.6);
     state.high = body.at[1];
   });
-  await wait(900);
+  await passes(cat, 2.5);
   const ben = await b.opens(pathOf(cat), { name: 'ben', phone: true, before: again });
   await until(ben, () => document.getElementById('go').textContent === 'Join');
   await shots('3-join', ben);
   await moreOf(ben);
   await ben.click('#first-been');
   await until(ben, () => document.getElementById('first').classList.contains('gone'));
-  await wait(1200);
-  const off = await Promise.all([ben, cat].map((p) => p.evaluate(() => [...window.walk.body.at])));
+  await passes(ben, 1.2);
+  const off = await once(() => Promise.all([ben, cat].map((p) => p.evaluate(() => [...window.walk.body.at]))), ([a, c]) => Math.hypot(a[0] - c[0], a[2] - c[2]) < 3.5);
   holds('beside a friend on the beach one is on one\'s feet, and the raft is as the friend has it', Math.hypot(off[0][0] - off[1][0], off[0][2] - off[1][2]) < 3.5 && await ben.evaluate(() => !window.walk.state.wakes && !window.walk.voyage.morning.whole));
   await shots('4-beside', ben);
 }
@@ -463,10 +475,9 @@ async function ends() {
     await p.goto(b.at + link);
     return p;
   }));
-  await until(ann, () => window.partyLine.state === 'in');
-  await wait(1200);
+  await until(ann, () => window.partyLine.state === 'in' && document.getElementById('people').textContent.trim() === '8');
   const ninth = await b.opens(link, { name: 'ninth', phone: true });
-  holds('the ninth reads that the party is full', await until(ninth, () => /full/.test(document.getElementById('first-line').textContent), null, 8000), (await facts(ninth)).line);
+  holds('the ninth reads that the party is full', await until(ninth, () => /full/.test(document.getElementById('first-line').textContent)), (await facts(ninth)).line);
   await ninth.close();
   for (const p of crowd) await p.goto('about:blank').then(() => p.context().close());
   await ann.evaluate(() => {
@@ -474,59 +485,59 @@ async function ends() {
     v.morning.stood_();
   });
   await takesHer(ann, 60);
-  await until(ann, () => window.walk.key === 'home-village', null, 30000);
+  await until(ann, () => window.walk.key === 'home-village');
   await lets(ann);
   await ann.evaluate(() => {
     const { voyage: v } = window.walk, [x, z] = v.frame.here(...v.crossing.home.dockHead);
     v.here.body.set(x - 2, 1.4, z);
     v.leaves([...v.here.body.at]);
   });
-  await wait(1200);
+  await passes(ann, 1.2);
   await atMenu(ann);
   await ann.click('#places-row button');
-  holds('from the village one sails on to the near village', await until(ann, () => window.walk.key === 'near-village' && window.walk.state.walking && document.getElementById('first').classList.contains('gone'), null, 30000));
-  await wait(2000);
+  holds('from the village one sails on to the near village', await until(ann, () => window.walk.key === 'near-village' && window.walk.state.walking && document.getElementById('first').classList.contains('gone')));
+  await passes(ann, 2);
   await shots('1-near', ann);
   const ben = await b.opens(link, { name: 'ben', phone: true });
   await goes(ben, 'Ben');
-  holds('a friend comes to her there', await until(ben, () => window.walk.key === 'near-village' && [...window.walk.together.friends.values()].some((f) => f.at), null, 20000));
-  await wait(1200);
+  holds('a friend comes to her there', await until(ben, () => window.walk.key === 'near-village' && [...window.walk.together.friends.values()].some((f) => f.at)));
+  await passes(ben, 1.2);
   await shots('2-near', ben);
   await atMenu(ben);
   await ben.click('#places-row button');
-  await until(ben, () => window.walk.key === 'home-village' && window.walk.state.walking && document.getElementById('first').hidden, null, 30000);
-  await wait(1200);
+  await until(ben, () => window.walk.key === 'home-village' && window.walk.state.walking && document.getElementById('first').hidden);
+  await passes(ben, 2.5);
   await atMenu(ann, 'party');
-  await until(ann, () => document.querySelector('#party-list button'), null, 8000);
+  await until(ann, () => document.querySelector('#party-list button'));
   await shots('3-apart', ann);
   await ann.click('#party-list button');
-  holds('who has gone ahead is followed by one press', await until(ann, () => window.walk.key === 'home-village' && [...window.walk.together.friends.values()].some((f) => f.at), null, 30000));
+  holds('who has gone ahead is followed by one press', await until(ann, () => window.walk.key === 'home-village' && [...window.walk.together.friends.values()].some((f) => f.at)));
   await ben.evaluate(() => {
     const { body } = window.walk;
     body.set(1255.2, undefined, 908.2);
     window.walk.state.keys.add('KeyW');
     window.walk.state.yaw = Math.atan2(1253.5 - 1255.2, 909 - 908.2);
   });
-  holds('the way up the hill leads there on foot', await until(ben, () => window.walk.key === 'home-hill' && window.walk.state.walking, null, 30000));
-  await wait(1500);
+  holds('the way up the hill leads there on foot', await until(ben, () => window.walk.key === 'home-hill' && window.walk.state.walking));
+  await passes(ben, 1.5);
   await shots('4-hill', ben);
   await Promise.all([ann, ben].map((p) => atMenu(p).then(() => p.click('#leave'))));
-  await until(ann, () => document.getElementById('go')?.textContent === 'Play');
+  await Promise.all([ann, ben].map((p) => until(p, () => document.getElementById('go')?.textContent === 'Play')));
   holds('leaving leads to the first screen', !/\/p\//.test(ann.url()));
   await wait(8500);
   const late = await b.opens(link, { name: 'late', phone: true });
-  const over = await until(late, () => /ended/.test(document.getElementById('first-line').textContent), null, 8000);
+  const over = await until(late, () => /ended/.test(document.getElementById('first-line').textContent));
   holds('a party that is over says so, and one can begin', over && (await facts(late)).go === 'Play', (await facts(late)).line);
 }
 
 async function pair(off) {
   const ann = await b.opens('', { name: 'ann', phone: true });
   await goes(ann);
-  await until(ann, () => window.walk.voyage?.pose && window.walk.voyage.morning, null, 10000);
+  await until(ann, () => window.walk.voyage?.pose && window.walk.voyage.morning);
   await ann.evaluate(() => window.walk.voyage.morning.stood_());
   await up(ann);
   if (off) await takesHer(ann, off);
-  await wait(1500);
+  await passes(ann, 2);
   const ben = await b.opens(pathOf(ann), { name: 'ben', phone: true });
   await goes(ben, 'Ben');
   return [ann, ben];
@@ -539,44 +550,45 @@ const signOf = (p) => p.evaluate(() => {
 
 async function squall() {
   const [ann, ben] = await pair(330);
-  holds('something drifts by, and who has no oar hauls it in', await until(ben, () => window.walk.voyage.morning.signIs === 'drift', null, 40000));
+  holds('something drifts by, and who has no oar hauls it in', await until(ben, () => window.walk.voyage.morning.signIs === 'drift'));
   await looks(ben, 0.2, -0.2);
-  await wait(400);
+  await passes(ben, 0.4);
   await shots('1-drifts', ben);
-  await until(ben, () => window.walk.voyage.morning.signIs === 'drift', null, 40000);
-  for (let i = 0; i < 4 && !(await ben.evaluate(() => window.walk.voyage.drift.of(window.walk.voyage.me))); i++) {
+  await until(ben, () => window.walk.voyage.morning.signIs === 'drift');
+  for (let i = 0, has = false; i < 12 && !has; i++) {
     const { is, at } = await signOf(ben);
     if (is === 'drift') await ben.touchscreen.tap(...at);
-    await wait(500);
+    has = await until(ben, () => window.walk.voyage.drift.of(window.walk.voyage.me), null, 2000);
   }
-  holds('and holds it', await until(ben, () => window.walk.voyage.drift.of(window.walk.voyage.me)?.is === 2, null, 5000));
-  holds('which the other sees', await until(ann, () => [...window.walk.voyage.drift.all.values()].some((o) => o.is === 2), null, 5000));
+  holds('and holds it', await until(ben, () => window.walk.voyage.drift.of(window.walk.voyage.me)?.is === 2));
+  holds('which the other sees', await until(ann, () => [...window.walk.voyage.drift.all.values()].some((o) => o.is === 2)));
   await shots('2-held', ann, ben);
   await ben.touchscreen.tap(200, 200);
-  holds('and throws it', await until(ben, () => !window.walk.voyage.drift.of(window.walk.voyage.me), null, 5000));
+  holds('and throws it', await until(ben, () => !window.walk.voyage.drift.of(window.walk.voyage.me)));
   await ben.touchscreen.tap(300, 330);
-  holds('a tap on nothing points, and the other sees where', await until(ann, () => document.getElementById('pointing').classList.contains('on'), null, 4000));
+  holds('a tap on nothing points, and the other sees where', await until(ann, () => document.getElementById('pointing').classList.contains('on')));
   await shots('3-points', ann, ben);
   await ann.evaluate((off) => {
     const { voyage: v } = window.walk, { crossing: { home: { dockHead: [hx, hz] }, told } } = v, k = off / Math.hypot(told[10] - hx, told[11] - hz);
     v.worker.postMessage({ puts: [hx + (told[10] - hx) * k, hz + (told[11] - hz) * k, told[12]] });
   }, 175);
-  holds('the squall is seen by both, half a minute before', await until(ben, () => window.walk.voyage.trip?.[1] > -29 && window.walk.voyage.trip[1] < -20, null, 45000));
+  holds('the squall is seen by both, half a minute before', await until(ben, () => window.walk.voyage.trip?.[1] > -29 && window.walk.voyage.trip[1] < -20));
   await looks(ben, Math.PI, 0.02);
-  await wait(4500);
+  await passes(ben, 4.5);
   await shots('4-seen', ann, ben);
   await looks(ben, 0, 0);
-  await wait(500);
+  await passes(ben, 0.5);
+  await until(ben, () => window.walk.voyage.morning.signIs === 'mast' && window.walk.voyage.morning.signAt);
   await ben.touchscreen.tap(...(await signOf(ben)).at);
-  holds('the friend takes the sail down for both', await until(ann, () => window.walk.voyage.sailDown, null, 9000) && await until(ben, () => window.walk.voyage.sailDown));
-  await until(ann, () => window.walk.voyage.trip?.[1] > 1, null, 40000);
+  holds('the friend takes the sail down for both', await until(ann, () => window.walk.voyage.sailDown) && await until(ben, () => window.walk.voyage.sailDown));
+  await until(ann, () => window.walk.voyage.trip?.[1] > 1);
   await shots('5-upon-her', ann, ben);
-  await until(ann, () => window.walk.voyage.trip?.[1] > 8, null, 20000);
+  await until(ann, () => window.walk.voyage.trip?.[1] > 8);
   const [hers, his] = await Promise.all([ann, ben].map((p) => p.evaluate(() => [window.walk.voyage.morning.mastless, window.walk.voyage.on])));
   holds('and the mast stands when it has gone over, and nobody is in the water', !hers[0] && !his[0] && hers[1] === 'raft' && his[1] === 'raft', JSON.stringify([hers, his]));
-  await until(ben, () => window.walk.voyage.morning.signIs === 'mast', null, 9000);
+  await until(ben, () => window.walk.voyage.morning.signIs === 'mast');
   await ben.touchscreen.tap(...(await signOf(ben)).at);
-  holds('and the sail goes up again', await until(ann, () => !window.walk.voyage.sailDown, null, 9000));
+  holds('and the sail goes up again', await until(ann, () => !window.walk.voyage.sailDown));
 }
 
 async function back() {
@@ -587,7 +599,7 @@ async function back() {
     body.set(161.5, undefined, 186.5);
     state.high = body.at[1];
   });
-  await wait(800);
+  await passes(ben, 0.8);
   await ann.evaluate(() => {
     const { voyage: v } = window.walk;
     v.boards(v.pose.out([0.3, 0.02, -1.3]), [0.3, 0.02, -1.3]);
@@ -595,7 +607,7 @@ async function back() {
     v.uses(true);
     v.castsAt = v.clock;
   });
-  await wait(9000);
+  await until(ann, () => window.walk.voyage.morning.signIs === 'back' && window.walk.voyage.morning.signAt);
   await shots('1-left', ann, ben);
   const sign = await signOf(ann), far = () => ann.evaluate(() => {
     const { voyage: v } = window.walk, f = [...window.walk.together.friends.values()][0];
@@ -603,9 +615,9 @@ async function back() {
   }), was = await far();
   holds('who was left ashore is marked for whoever sails', sign.is === 'back', `${was.toFixed(0)} m`);
   await ann.touchscreen.tap(...sign.at);
-  holds('one tap takes the sail down and the oars in hand', await until(ann, () => window.walk.voyage.sailDown && window.walk.voyage.morning.rows, null, 5000));
+  holds('one tap takes the sail down and the oars in hand', await until(ann, () => window.walk.voyage.sailDown && window.walk.voyage.morning.rows));
   await ann.evaluate(() => (window.walk.voyage.morning.pulls = { oar: { id: 77, x0: 100, y0: 600, x: 100, y: 540, far: 60 } }));
-  await wait(3000);
+  await passes(ann, 3);
   await shots('2-rows', ann, ben);
   await ben.evaluate(() => {
     window.goes = setInterval(() => {
@@ -617,14 +629,14 @@ async function back() {
     }, 60);
   });
   const from = Date.now();
-  holds('she is back at the beach, and he steps on', await until(ben, () => window.walk.voyage.on === 'raft', null, 45000), `${((Date.now() - from) / 1000 + 3).toFixed(0)} s`);
+  holds('she is back at the beach, and he steps on', await until(ben, () => window.walk.voyage.on === 'raft'), `${((Date.now() - from) / 1000 + 3).toFixed(0)} s`);
   await ben.evaluate(() => (clearInterval(window.goes), window.walk.state.keys.clear()));
   await ann.evaluate(() => (window.walk.voyage.morning.pulls = null));
-  await until(ann, () => window.walk.voyage.morning.signIs === 'mast', null, 6000);
+  await until(ann, () => window.walk.voyage.morning.signIs === 'mast');
   await shots('3-both', ann, ben);
   await ann.touchscreen.tap(...(await signOf(ann)).at);
-  await until(ann, () => !window.walk.voyage.sailDown, null, 6000);
-  holds('the sail goes up, and she comes off the sand by herself', await until(ann, () => window.walk.voyage.row[24] < 0.5 && Math.hypot(window.walk.voyage.row[7], window.walk.voyage.row[9]) > 1, null, 15000));
+  await until(ann, () => !window.walk.voyage.sailDown);
+  holds('the sail goes up, and she comes off the sand by herself', await until(ann, () => window.walk.voyage.row[24] < 0.5 && Math.hypot(window.walk.voyage.row[7], window.walk.voyage.row[9]) > 1));
 }
 
 const within = async (p, test, seconds) => {
@@ -640,12 +652,12 @@ const within = async (p, test, seconds) => {
   if (clock === was.clock) return false;
   window.sign_ = { clock, at, same: at && was.at && Math.hypot(at[0] - was.at[0], at[1] - was.at[1]) < 2 ? was.same + 1 : 0 };
   return window.sign_.same >= 5;
-}, null, 30000));
+}));
 
 async function mast() {
   const [ann, ben] = await pair(60);
-  await until(ann, () => window.walk.key === 'home-village' && window.walk.voyage.mast, null, 30000);
-  await until(ben, () => window.walk.key === 'home-village' && window.walk.voyage.mast, null, 30000);
+  await until(ann, () => window.walk.key === 'home-village' && window.walk.voyage.mast);
+  await until(ben, () => window.walk.key === 'home-village' && window.walk.voyage.mast);
   await lets(ann);
   const sets = (p, x, z, yaw) => p.evaluate(([x, z, yaw]) => {
     const { voyage: v, state } = window.walk, { body } = v.here;
@@ -673,47 +685,47 @@ async function mast() {
   };
   await sets(ann, 1318.4, 869, 2.9);
   await sets(ben, 1330, 874.8, -1.6);
-  await wait(700);
+  await passes(ann, 0.7);
   await shots('0-far', ann);
   await ann.touchscreen.tap(...(await ann.evaluate(() => window.walk.voyage.mast.signAt)));
-  holds('one tap on its mark, from afar, walks one there and takes an end', await until(ann, () => window.walk.voyage.mast.held, null, 21000));
-  await wait(900);
+  holds('one tap on its mark, from afar, walks one there and takes an end', await until(ann, () => window.walk.voyage.mast.held));
+  await passes(ann, 0.9);
   await ann.touchscreen.tap(...(await ann.evaluate(() => window.walk.voyage.mast.restAt)));
-  await wait(2600);
+  await passes(ann, 2.6);
   await shots('1-alone', ann);
   let from = Date.now();
-  holds('alone, with a tap on the sign of its crutches, one drags it there', await until(ann, () => window.walk.voyage.mast.laid.length === 1, null, 50000), `${((Date.now() - from) / 1000 + 3.5).toFixed(0)} s for a brisk walker`);
+  holds('alone, with a tap on the sign of its crutches, one drags it there', await until(ann, () => window.walk.voyage.mast.laid.length === 1), `${((Date.now() - from) / 1000 + 3.5).toFixed(0)} s for a brisk walker`);
   await sets(ann, 1321.6, 876, -0.9);
-  await wait(900);
+  await passes(ann, 0.9);
   await shots('2-lies', ann);
   await sets(ann, 1321.8, 855.4, 2.4);
   await sets(ben, 1327, 851.4, -1.8);
-  holds('each takes an end of the next', await takes(ann) && await within(ben, () => window.walk.voyage.mast.mates.length === 1, 4) && (await wait(500), await sets(ben, ...(await ben.evaluate(() => window.walk.voyage.mast.ends[2 - window.walk.voyage.mast.mates[0].end])), 1.8), await takes(ben)));
+  holds('each takes an end of the next', await takes(ann) && await until(ben, () => window.walk.voyage.mast.mates.length === 1) && (await passes(ben, 0.5), await sets(ben, ...(await ben.evaluate(() => window.walk.voyage.mast.ends[2 - window.walk.voyage.mast.mates[0].end])), 1.8), await takes(ben)));
   await walks(ann);
-  await wait(600);
+  await passes(ann, 0.6);
   await walks(ben);
-  await wait(3500);
+  await passes(ann, 3.5);
   await shots('3-two', ann, ben);
   from = Date.now();
-  holds('and two bring it', await until(ann, () => window.walk.voyage.mast.laid.length === 2, null, 50000) && await until(ben, () => window.walk.voyage.mast.laid.length === 2, null, 4000), `${((Date.now() - from) / 1000 + 4).toFixed(0)} s`);
+  holds('and two bring it', await until(ann, () => window.walk.voyage.mast.laid.length === 2) && await until(ben, () => window.walk.voyage.mast.laid.length === 2), `${((Date.now() - from) / 1000 + 4).toFixed(0)} s`);
   const both = await ann.evaluate(() => window.walk.voyage.mast.laid[1]);
   holds('with a ribbon in the colour of each', both.every((v) => v >= 0) && both[0] !== both[1], JSON.stringify(both));
   await sets(ben, 1300, 872, 0);
   const link = pathOf(ann);
+  await passes(ann, 1.5);
   await ann.close();
   await ben.close();
-  await wait(1500);
   const eve = await b.opens(link, { name: 'eve', phone: true });
-  await until(eve, () => document.getElementById('go').textContent === 'Play' && !document.getElementById('go').hidden, null, 12000);
+  await until(eve, () => document.getElementById('go').textContent === 'Play' && !document.getElementById('go').hidden);
   await goes(eve);
   await eve.evaluate(() => window.walk.voyage.morning.stood_());
   await up(eve);
   await takesHer(eve, 60);
-  await until(eve, () => window.walk.key === 'home-village' && window.walk.voyage.mast, null, 30000);
+  await until(eve, () => window.walk.key === 'home-village' && window.walk.voyage.mast);
   await lets(eve);
   await sets(eve, 1321.6, 876, -0.9);
-  holds('who comes later by the same link, with nobody there any more, finds them', await until(eve, () => window.walk.voyage.mast.laid.length === 2, null, 5000));
-  await wait(1200);
+  holds('who comes later by the same link, with nobody there any more, finds them', await until(eve, () => window.walk.voyage.mast.laid.length === 2));
+  await passes(eve, 1.2);
   await shots('4-found', eve);
 }
 

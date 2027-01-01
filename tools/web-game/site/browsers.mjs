@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { served } from './serve.mjs';
 
-const here = dirname(fileURLToPath(import.meta.url)), { chromium } = createRequire(import.meta.url)('playwright');
+const here = dirname(fileURLToPath(import.meta.url)), { chromium } = createRequire(import.meta.url)('playwright'), Slow = Number(process.env.WEB_GAME_SLOW ?? 1);
 
 async function roomed({ late = 5, more = 10, limits, heard = null, minds = null, worlds = null, common = 0 } = {}) {
   const found = [join(here, '..'), join(here, 'build/tools/web-game')].map((d) => join(d, 'server')).find((d) => existsSync(join(d, 'node_modules/ws')));
@@ -48,6 +48,21 @@ export async function browsed({ line, folder, server = null } = {}) {
         site = v;
       } });
     }, share);
+    await page.addInitScript(() => addEventListener('DOMContentLoaded', () => {
+      let was = performance.now();
+      const runs = () => {
+        const now = performance.now();
+        window.ran_ += Math.min(0.2, (now - was) / 1000);
+        was = now;
+        requestAnimationFrame(runs);
+      };
+      Object.assign(window, { told_: [], ran_: 0 });
+      runs();
+      for (const id of ['hint', 'news']) {
+        const e = document.getElementById(id), reads = () => e.textContent.trim() && window.told_.at(-1) !== e.textContent && window.told_.push(e.textContent);
+        if (e) new MutationObserver(reads).observe(e, { childList: true, characterData: true, subtree: true });
+      }
+    }));
     if (before) await page.addInitScript(before);
     page.on('console', (m) => ['error', 'warning'].includes(m.type()) && !/GL Driver Message|GPU stall/.test(m.text()) && said.push(`${name}: ${m.text()}`));
     page.on('pageerror', (e) => said.push(`${name}: ${e.message} ${e.stack?.split('\n')[1] ?? ''}`));
@@ -57,6 +72,7 @@ export async function browsed({ line, folder, server = null } = {}) {
       await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: mbit < 5 ? 80 : 40, downloadThroughput: mbit * 125000, uploadThroughput: 125000 });
       page.cdp = cdp;
     }
+    if (Slow > 1) await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: Slow });
     page.name = name;
     if (path !== 'about:blank') await page.goto(site.at + path);
     return page;
@@ -64,7 +80,33 @@ export async function browsed({ line, folder, server = null } = {}) {
   return { opens, said, at: site.at, browser, ...own, again: () => own.again(), close: async () => (await browser.close(), site.close(), own?.road.close(), await own?.room?.closes(), await own?.kept?.ends()) };
 }
 
-export const until = (page, test, arg = null, timeout = 40000) => page.waitForFunction(test, arg, { timeout, polling: 60 }).then(() => true, () => false);
+export const Patience = 60000;
+export const until = (page, test, arg = null, timeout = Patience) => page.waitForFunction(test, arg, { timeout, polling: 60 }).then(() => true, () => false);
+
+export async function once(looks, fine, patience = Patience) {
+  for (const end = Date.now() + patience; ; await new Promise((r) => setTimeout(r, 100))) {
+    const is = await looks();
+    if (fine(is) || Date.now() > end) return is;
+  }
+}
+
+export const passes = async (page, seconds) => until(page, (end) => window.ran_ >= end, await page.evaluate((s) => window.ran_ + s, seconds), Patience + seconds * 5000);
+
+export const forgets = (page) => page.evaluate(() => void (window.told_.length = 0));
+
+export const isTold = (page, words, patience = Patience) => until(page, (w) => window.told_.some((t) => new RegExp(w).test(t)), words, patience);
+
+export const keeps = (page) => page.evaluate(() => {
+  const line = window.partyLine, real = line?.keeps;
+  if (!real || real.looked) return;
+  line.keeps = Object.assign((part) => {
+    const is = real.call(line, part);
+    if (is) window.kept_ = part;
+    return is;
+  }, { looked: true });
+});
+
+export const isKept = async (page, test) => (await keeps(page), !!(await once(() => page.evaluate(() => window.kept_?.own ?? null), (own) => own && test(own))));
 
 export const facts = (page) => page.evaluate(() => {
   const { walk } = window, v = walk?.voyage, at = v?.on ? v.feet() : walk?.body?.at;
@@ -98,10 +140,16 @@ export async function moreOf(page) {
   if (await page.locator('#first-more').isHidden()) await page.click('#more');
 }
 
+export async function begins(page) {
+  const is = await until(page, () => window.walk?.state.walking && document.getElementById('first').classList.contains('gone'), null, 120000);
+  await keeps(page);
+  return is;
+}
+
 export async function goes(page, name) {
   await ready(page);
   if (name && await page.locator('#name').waitFor({ timeout: 1500 }).then(() => true, () => false)) await page.fill('#name', name);
   await page.click('#go');
   await blind(page);
-  return until(page, () => window.walk?.state.walking && document.getElementById('first').classList.contains('gone'), null, 60000);
+  return begins(page);
 }

@@ -1,7 +1,7 @@
 // Two signs that stand in the world and not in the menu: "wave" over a friend who is near and in view, until one has waved to them, and "sit down" by the right thumb where there is a seat before one, or when one has stood still for a while. They are drawn as every other sign is, lose their word as every other does, and keep away from the others: while a sign of the game stands, or somebody talks, or the menu is open, neither is there.
 import { Sits } from './mates.js';
 import { Marks } from './ring.js';
-import { learnt, shown, worded } from './signs.js';
+import { learnt, Press, shown, worded } from './signs.js';
 
 export const Nearest = 1.6, Farthest = 9, Waved = 40, Idle = 6, Settles = 0.8;
 
@@ -31,16 +31,23 @@ export class Nearby {
 
   made(mark, does) {
     const b = Object.assign(document.createElement('button'), { type: 'button', id: `sign-${mark}`, className: 'sign-near' });
-    let timer = null, asked = false;
-    b.addEventListener('pointerdown', () => {
+    let press = null, asked = false;
+    b.addEventListener('pointerdown', (e) => {
+      press?.stops();
+      press = new Press(mark, e);
       asked = false;
-      timer = setTimeout(() => (learnt.asked(mark), (asked = true)), 550);
     });
-    for (const e of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(e, () => clearTimeout(timer));
+    b.addEventListener('pointerup', (e) => {
+      asked = !!press?.ends(e);
+      press = null;
+    });
+    for (const e of ['pointercancel', 'pointerleave']) b.addEventListener(e, () => (press?.stops(), (press = null)));
     b.addEventListener('contextmenu', (e) => e.preventDefault());
     b.addEventListener('click', () => {
+      const was = asked;
+      asked = false;
       b.blur();
-      if (asked) return;
+      if (was) return;
       learnt.used(mark);
       does();
     });
