@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using UnityEngine;
 
-// An island's broken cliffs at 2 m, drawn within some hundred metres and what is solid everywhere (#1708): not made with the island, which stands and is seen from afar in its 4 m rock first, but on the workers once it is raised (Begin), and taken up a chunk at a time in the order they are listed (Take). Stopped, what is not begun is never made. Afterwards is done last (the rock kept in its file, RockKept).
+// An island's broken cliffs at 2 m, drawn within some hundred metres and what is solid everywhere (#1708): not made with the island, which stands and is seen from afar in its 4 m rock first, but on the workers once it is raised (Begin), the nearest to the eye first (Sees), and taken up a chunk at a time, always the nearest that is made (Take); once the second look for hollows is over (Settled) the rock changes no more, and what is finer may be made beside them (#1827). Stopped, what is not begun is never made. Afterwards is done last (the rock kept in its file, RockKept).
 public sealed class CliffsLater
 {
     readonly IslandPlan plan;
@@ -12,7 +13,8 @@ public sealed class CliffsLater
     readonly object gate = new();
     Task making;
     int taken;
-    volatile bool stopped;
+    volatile bool stopped, settled;
+    Vector3 eye;
 
     public CliffsLater(IslandPlan plan, IBrokenRock rock, IReadOnlyList<CliffKey> keys)
     {
@@ -21,6 +23,24 @@ public sealed class CliffsLater
     }
 
     public int Left => keys.Count - taken;
+
+    public bool Settled => settled;
+
+    public void Sees(Vector3 from)
+    {
+        lock (gate) eye = from;
+    }
+
+    int[] NearestFirst()
+    {
+        Vector3 from;
+        lock (gate) from = eye;
+        var order = new int[keys.Count];
+        var away = new float[keys.Count];
+        for (int k = 0; k < order.Length; k++) (order[k], away[k]) = (k, rock.Chunks.Away(keys[k], from));
+        System.Array.Sort(away, order);
+        return order;
+    }
 
     public Task Begin()
     {
@@ -40,10 +60,12 @@ public sealed class CliffsLater
         try
         {
             (rock as ILooksAgain)?.LookAgain();
+            settled = true;
             if (!read)
             {
                 all = new BrokenCliffsStep.Handed[keys.Count];
-                LowWork.For(0, keys.Count, k => Make(k, all));
+                var order = NearestFirst();
+                LowWork.For(0, keys.Count, k => Make(order[k], all));
             }
         }
         finally { world.MakingEnds(); }
@@ -59,9 +81,20 @@ public sealed class CliffsLater
 
     public bool Take(out BrokenCliffsStep.Handed one)
     {
-        one = taken < made.Length ? Volatile.Read(ref made[taken]) : null;
-        if (one == null) return false;
-        made[taken++] = null;
+        one = null;
+        int nearest = -1;
+        float least = float.MaxValue;
+        for (int k = 0; k < made.Length; k++)
+        {
+            if (Volatile.Read(ref made[k]) == null) continue;
+            float away = rock.Chunks.Away(keys[k], eye);
+            if (away >= least) continue;
+            (least, nearest) = (away, k);
+        }
+        if (nearest < 0) return false;
+        one = made[nearest];
+        made[nearest] = null;
+        taken++;
         return true;
     }
 

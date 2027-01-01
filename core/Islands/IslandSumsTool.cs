@@ -1,4 +1,4 @@
-// The island tool's `island-sums <home|key|castle,...> [rounds] [switches]`: what each step of making an island asks of the processor, all cores together, beside the plain sum StartsQuicklyTests counts in (#1827): the middle of so many rounds, step by step, in plain sums and in seconds of one core. With -all-new and the play build's switches behind it, the islands as a player has them; with none, as the test has them.
+// The island tool's `island-sums <home|valley|castle|key,...> [rounds] [switches]`: what each step of making an island asks of the processor, all cores together, beside the plain sum StartsQuicklyTests counts in (#1827): the middle of so many rounds, step by step, in plain sums and in seconds of one core. With -all-new and the play build's switches behind it, the islands as a player has them; with none, as the test has them. The castle's island is made whole, not by steps, and is one number. `island-sums later <home|valley|key,...>` says what rock seen from near waits for once its island stands (CliffsLater), by the clock: the second look for hollows, then the 2 m rock, and for eyes along the island's cliffs when the last piece within reach of each is made, in the order listed and nearest first; and how many pieces of work the game's own thread does before the rock within 34 m is at its finest, when all the 2 m rock must be in first and when the nearest comes first beside the finer (#1827).
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -43,6 +43,7 @@ public static class IslandSumsTool
     static IslandPlan Plan(string what)
     {
         if (what == "home") return IslandPlan.Home(1);
+        if (what == "valley") return IslandWorld.Current.Valley(1);
         int key = int.Parse(what, CultureInfo.InvariantCulture);
         var source = MadeIslands.Use(IslandWorld.Current);
         source.Only = key;
@@ -58,6 +59,85 @@ public static class IslandSumsTool
         return all[all.Length / 2];
     }
 
+    static void Castle(int rounds)
+    {
+        new CastleIsle();
+        PlainSum();
+        List<double> plain = new(), whole = new();
+        for (int k = 0; k < rounds; k++)
+        {
+            plain.Add(Seconds(PlainSum));
+            whole.Add(Seconds(() => new CastleIsle()));
+        }
+        Console.WriteLine(FormattableString.Invariant($"castle: {Middle(whole) / Middle(plain):0.0} plain sums, {Middle(whole):0.00} s of one core (a plain sum {Middle(plain):0.000} s)"));
+    }
+
+    static int WorkTillFine(IBrokenRock rock, Vector3 eye, bool waitsForAll)
+    {
+        var s = new CliffStream(rock.Chunks);
+        foreach (var key in s.Coarsest) s.Standing(key);
+        var coming = new Queue<CliffKey>(waitsForAll ? s.Feet : s.Feet.OrderBy(k => s.chunks.Away(k, eye)));
+        var wanted = s.chunks.At(CliffKey.Finest).Where(k => s.chunks.Away(k, eye) < s.chunks.Within(k)).ToList();
+        List<CliffKey> on = new(), off = new();
+        int did = 0;
+        for (; did < 100000 && !wanted.All(s.Shown); did++)
+        {
+            var job = default(CliffJob);
+            if (!waitsForAll || coming.Count == 0)
+            {
+                s.Look(eye);
+                while (s.Asks(out var key)) s.Made(key, false);
+                job = s.Next();
+            }
+            if (job.work != CliffWork.Nothing) s.Did(job, on, off);
+            else if (coming.Count > 0) s.Standing(coming.Dequeue());
+            if (job.work == CliffWork.Lay) s.Baked(job.key);
+        }
+        return did;
+    }
+
+    static void Later(string what, IslandPlan plan)
+    {
+        const int Eyes = 12;
+        var island = new RaisedIsland(plan, 1);
+        foreach (var step in RaisingStep.ByMake) step.Make(island);
+        if (island.Of<BrokenCliffsStep.Made>().rock is not { } rock) return;
+        var keys = rock.Chunks.At(CliffKey.Feet);
+        var clock = Stopwatch.StartNew();
+        (rock as ILooksAgain)?.LookAgain();
+        double looked = clock.Elapsed.TotalSeconds;
+        var took = new double[keys.Count];
+        LowWork.For(0, keys.Count, k =>
+        {
+            double from = clock.Elapsed.TotalSeconds;
+            BrokenCliffsStep.Work(plan, rock, keys[k]);
+            took[k] = clock.Elapsed.TotalSeconds - from;
+        });
+        double made = clock.Elapsed.TotalSeconds - looked, all = took.Sum();
+        List<double> listed = new(), nearest = new(), waited = new(), beside = new();
+        for (int e = 0; e < Eyes; e++)
+        {
+            var at = keys[e * keys.Count / Eyes];
+            float size = BrokenSkin.Size(CliffKey.CellOf(CliffKey.Feet));
+            var eye = new Vector3((at.x + 0.5f) * size, (at.y + 0.5f) * size, (at.z + 0.5f) * size);
+            double Till(IEnumerable<int> order)
+            {
+                double sum = 0, last = 0;
+                foreach (int k in order)
+                {
+                    sum += took[k];
+                    if (rock.Chunks.Away(keys[k], eye) < CliffStream.SolidTill) last = sum;
+                }
+                return last / all * made;
+            }
+            waited.Add(WorkTillFine(rock, eye, true));
+            beside.Add(WorkTillFine(rock, eye, false));
+            listed.Add(Till(Enumerable.Range(0, keys.Count)));
+            nearest.Add(Till(Enumerable.Range(0, keys.Count).OrderBy(k => rock.Chunks.Away(keys[k], eye))));
+        }
+        Console.WriteLine(FormattableString.Invariant($"{what}: the second look {looked:0.00} s, then {keys.Count} pieces of 2 m rock in {made:0.00} s; what lies within {CliffStream.SolidTill:0} m of an eye after {Middle(listed):0.00} s of that (at worst {listed.Max():0.00}) as listed, {Middle(nearest):0.00} s (at worst {nearest.Max():0.00}) nearest first; {Middle(waited)} pieces of work (at worst {waited.Max()}) till it is fine within 34 m when all must be in, {Middle(beside)} (at worst {beside.Max()}) beside"));
+    }
+
     public static int Run(string[] args)
     {
         var inv = CultureInfo.InvariantCulture;
@@ -67,9 +147,22 @@ public static class IslandSumsTool
         CliffsAnswered.Fill();
         BrokenCliffsStep.Folder = Walls();
         BrokenCliffsStep.On = true;
-        foreach (string what in args[1].Split(','))
+        bool later = args[1] == "later";
+        string asks = later ? args[2] : args[1];
+        if (asks.Contains("valley")) ValleyIsleDress.HandIn(IslandWorld.Current, Path.Combine(Walls(), "..", "ValleyIsle"), CommandLine.Given.Contains("-river-to-follow") || CommandLine.Given.Contains(AllNew.Flag));
+        foreach (string what in asks.Split(','))
         {
+            if (what == "castle")
+            {
+                Castle(rounds);
+                continue;
+            }
             var plan = Plan(what);
+            if (later)
+            {
+                Later(what, plan);
+                continue;
+            }
             RaisedIsland Raised(Dictionary<string, List<double>> into)
             {
                 var island = new RaisedIsland(plan, 1);

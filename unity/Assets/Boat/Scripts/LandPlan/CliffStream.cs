@@ -1,4 +1,4 @@
-// Which chunks of an island's broken cliffs are drawn and which are stood on, from where the eye is (#1660), as plain sums. The 4 m skin (drawn) and the 2 m skin (drawn and solid) are made with the island and kept; 1 m and 0.5 m are asked for near the eye, made on a worker, raised a step a frame and given back when the eye has gone. Every place is drawn by one chunk and solid in one chunk at any moment: a chunk gives way only once all the finer ones it holds stand, and comes back before they go. Next says the one piece of work the main thread does this frame (hand a chunk to the graphics card, hand its solid to the physics to be baked on a worker, take the baked solid up, change which are drawn or solid, give one back; a change of what is drawn is handed to RockFade when it is told the time), so what a frame costs is counted here, not hoped for. A look that found nothing to do keeps how far the nearest chunk was from one of its lines, and none is looked at again until the eye has gone that far or something was done.
+// Which chunks of an island's broken cliffs are drawn and which are stood on, from where the eye is (#1660), as plain sums. The 4 m skin (drawn) and the 2 m skin (drawn and solid) are made with the island, or soon after it stands, and kept (one not in yet gives way to nothing and is not asked for, #1827); 1 m and 0.5 m are asked for near the eye, made on a worker, raised a step a frame and given back when the eye has gone. Every place is drawn by one chunk and solid in one chunk at any moment: a chunk gives way only once all the finer ones it holds stand, and comes back before they go. Next says the one piece of work the main thread does this frame (hand a chunk to the graphics card, hand its solid to the physics to be baked on a worker, take the baked solid up, change which are drawn or solid, give one back; a change of what is drawn is handed to RockFade when it is told the time), so what a frame costs is counted here, not hoped for. A look that found nothing to do keeps how far the nearest chunk was from one of its lines, and none is looked at again until the eye has gone that far or something was done.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -161,7 +161,7 @@ public sealed class CliffStream
         float away = chunks.Away(key, eye);
         if (c == null)
         {
-            if (!toMake.Contains((away, key))) toMake.Add((away, key));
+            if (!Kept(key.level) && !toMake.Contains((away, key))) toMake.Add((away, key));
             return false;
         }
         c.wanted = true;
@@ -172,7 +172,7 @@ public sealed class CliffStream
     void Solid(CliffKey key, Vector3 eye)
     {
         Looked++;
-        var mine = Of(key);
+        if (Of(key) is not { } mine) return;
         mine.away = chunks.Away(key, eye);
         if (!Within(mine.away, SolidWithin, SolidTill, !mine.stood))
         {

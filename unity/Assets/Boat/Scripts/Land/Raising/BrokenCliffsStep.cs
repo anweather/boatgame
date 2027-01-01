@@ -439,21 +439,23 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             var g = island.Of<Made>();
             if (g.stream == null || g.root == null) continue;
             ShowWithTheIsland(island, g);
-            if (g.later != null)
-            {
-                Arrives(island, g);
-                continue;
-            }
             Taken(g);
             Fades(g);
             var from = eye.transform.position - island.root.transform.position;
+            g.later?.Sees(from);
+            if (g.later is { Settled: false }) continue;
             float away = Mathf.Max(Mathf.Abs(from.x), Mathf.Abs(from.z)) - island.plan.half;
-            if (away > LooksFrom && g.stream.Held == g.stream.chunks.KeptCount) continue;
+            if (away > LooksFrom && (g.later != null || g.stream.Held == g.stream.chunks.KeptCount)) continue;
             if (away >= least) continue;
             least = away;
             nearest = island;
         }
-        if (nearest != null) Work(nearest, nearest.Of<Made>(), eye.transform.position - nearest.root.transform.position);
+        bool worked = nearest != null && Work(nearest, nearest.Of<Made>(), eye.transform.position - nearest.root.transform.position);
+        foreach (var island in islands.Raised)
+        {
+            if (island.root == null || island.raising != null || island.later != null || !island.solid || worked && island == nearest) continue;
+            if (island.Of<Made>() is { later: not null, stream: not null } g && g.root != null) Arrives(island, g);
+        }
     }
 
     static void Arrives(RaisedIsland island, Made g)
@@ -542,7 +544,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         }
     }
 
-    static void Work(RaisedIsland island, Made g, Vector3 eye)
+    static bool Work(RaisedIsland island, Made g, Vector3 eye)
     {
         g.stream.Look(eye);
         while (g.stream.Asks(out var key))
@@ -552,10 +554,11 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             g.making[key] = new Making { work = LowWork.Run(() => Work(plan, rock, asked)) };
         }
         var job = g.stream.Next();
-        if (job.work == CliffWork.Nothing) return;
-        if (!FrameShare.Now.Begin("BrokenCliffsStep.Work", GameClock.Frame, GameClock.WorkerSeconds)) return;
+        if (job.work == CliffWork.Nothing) return false;
+        if (!FrameShare.Now.Begin("BrokenCliffsStep.Work", GameClock.Frame, GameClock.WorkerSeconds)) return true;
         Did(island, g, job);
         FrameShare.Now.End(GameClock.WorkerSeconds);
+        return true;
     }
 
     static void Did(RaisedIsland island, Made g, CliffJob job)
