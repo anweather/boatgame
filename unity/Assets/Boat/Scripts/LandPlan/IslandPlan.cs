@@ -133,7 +133,7 @@ public sealed class IslandPlan
 
     public VillageGroundMap cityGround;
     public bool streetsByTheMetre;
-    public System.Func<System.Func<Vector2, float, bool>, List<WalkedColumns.Solid>> town;
+    public System.Func<System.Func<Vector2, float, bool>, List<WalkedColumns.Solid>> town { get; set; }
     public bool outline, coarse;
     public int farPoints { get; set; }
     public IslandSmoke smoke { get; set; }

@@ -3185,6 +3185,7 @@
     <GameModuleFile Include="$(Game)City/Game/CapWayGround.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/CarryPlan.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Game/CityIndoors.cs"                             Module="city" />
+    <GameModuleFile Include="$(Game)City/Game/CityStands.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Game/ClothOnTheBoard.cs"                         Module="city" />
     <GameModuleFile Include="$(Game)City/Game/ComesAndGoes.cs"                            Module="city" />
     <GameModuleFile Include="$(Game)City/Game/CrewToldAtHome.cs"                          Module="city" />
@@ -3395,7 +3396,6 @@
     <GameModuleFile Include="$(Game)City/Look/CityPieces.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Look/CityPlants.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Look/CityStairs.cs"                              Module="city" />
-    <GameModuleFile Include="$(Game)City/Look/CityStands.cs"                              Module="city" />
     <GameModuleFile Include="$(Game)City/Look/CityStreetSides.cs"                         Module="city" />
     <GameModuleFile Include="$(Game)City/Look/CityTaken.cs"                               Module="city" />
     <GameModuleFile Include="$(Game)City/Look/CityUnderfoot.cs"                           Module="city" />
