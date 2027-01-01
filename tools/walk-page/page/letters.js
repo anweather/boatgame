@@ -1,10 +1,10 @@
-// The drawing of words in the air (words.js has the sums): each people's own letters (letters-<people>.json, open fonts), a line written word by word into one sheet with its glow, as deep as its words need, and laid over the finished picture, so that nothing in the world can stand before it. The glow is worked out against what is really behind it: that piece of the picture is copied first, and only as much of its light is taken away as the letters need. Nothing is drawn, copied or asked while nobody speaks to whoever looks.
+// The drawing of words in the air (words.js has the sums): each people's own letters (letters-<people>.json, open fonts), a line written word by word into one sheet with its glow, as deep as its words need (and in smaller letters when it is a long one in an upright picture, so that it finds room), and laid over the finished picture, so that nothing in the world can stand before it. The glow is worked out against what is really behind it: that piece of the picture is copied first, and only as much of its light is taken away as the letters need. Nothing is drawn, copied or asked while nobody speaks to whoever looks.
 import { again, linked, program, told } from './gl.js';
 import { WordsLaid$ } from './rules.js';
 import { Faces, darkest, faceIn, faceOf, lightOf, placed, soft, viewOf } from './words.js';
 
 const Colours = { cap: '#e4ffe9', bone: '#fbf3df', chalk: '#ffffff', cone: '#ffecd2', fjord: '#ffefdf', giant: '#e6f4ff', hollow: '#ffe9c4', home: '#fff6e0', hulks: '#fff0d6', peak: '#f2f7ff', rookery: '#ffffff', salt: '#fff0f2', stilt: '#fff3cf' };
-const Said = 0.955, Pad = 0.85, Fades = 0.45, Comes = 0.16, Larger = 0.09, Far = 8;
+const Said = 0.955, Pad = 0.85, Fades = 0.45, Comes = 0.16, Larger = 0.09, Far = 8, LongFrom = 90, LongSize = 0.72;
 const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
 
 export function rowsOf(boxes, wide) {
@@ -114,7 +114,7 @@ export class Lettering {
 
   says(v, made, lasts) {
     this.ends(v);
-    this.all.push({ v, ...made, t: 0, lasts, over: null, shows: 1 });
+    this.all.push({ v, ...made, t: 0, lasts, over: null, shows: 1, isLong: made.words.reduce((n, w) => n + w.text.length + 1, -1) > LongFrom });
   }
 
   ends(v) {
@@ -176,7 +176,7 @@ export class Lettering {
       this.facesNow = this.faces(l.v, view, eye);
       if (hold) for (const t of kept) others.push(Object.assign(faceIn(view, l.v.figure), { x: (t.left + t.width / 2 - innerWidth / 2) / innerHeight, y: (innerHeight / 2 - t.top - t.height / 2) / innerHeight, w: t.width / 2 / innerHeight, h: t.height / 2 / innerHeight, much: 3 }));
       hold = false;
-      const at = placed(l, { view, figure: l.v.figure, faces: this.facesNow, others, high: this.face.high, step: this.size, busy: (b) => this.busy(b, view, eye) }, dt);
+      const at = placed(l, { view, figure: l.v.figure, faces: this.facesNow, others, high: this.face.high / (l.isLong && view.aspect < 1 ? LongSize : 1), step: this.size, busy: (b) => this.busy(b, view, eye) }, dt);
       if (!at) continue;
       others.push(at);
       this.boxes.push({ ...at, l });

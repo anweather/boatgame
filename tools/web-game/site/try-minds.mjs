@@ -852,7 +852,7 @@ async function jokes() {
   holds('and it stands there as long as it takes to read', (await laidOut(p))?.text === sea.a[6], `${sea.late.toFixed(0)} s`);
   await p.evaluate((text) => {
     const { minds: m } = window.walk.voyage, { words } = window.townTalk.now ?? {};
-    words?.clear();
+    if (words) Object.assign(words, { all: [], boxes: [] });
     m.lines = [{ one: m.hand, text, till: m.clock + 20, plain: true }];
   }, sea.a[6]);
   await wait(700);

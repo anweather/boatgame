@@ -23,7 +23,7 @@ import { Rest$ } from './rules.js';
 import { Soul } from './soul.js';
 import { around, flatFar } from './walker.js';
 
-const Ways = { home: [[1322.4, 872.6], [1336.4, 874.8]], caps: [[299.8, 134.4], [300, 104]], mountain: [[450, 303.4], [450, 266]], salt: [[239.4, 69], [235, 63.6]], cay: [] }, Near = 3.1, Seen = 16, Walks = 45, Reaches = 2.3, Leaves = 5.5, Hears = 13, Within = 2500, WithinTyped = 6000, Rests = 26, Every = 20, SitsFor = 9, SeaRests = 30, Holds = 3.2, Looks = 1.2, Signs = 40, Places_ = [...new World(Said).places.keys()], Day = 86400e3, HeadHigh = 0.42, Shelf = 'minds', Asks = /^asked/, Spots = { zer: { at: [1340.1, 1, 872.9], turn: 1.83, kind: 'floor', does: ['hands in the lap, on the ground'] }, niloth: { at: [1331.4, 1, 875.2], turn: 1.4 } }, Widow = { at: [297.7, 0, 138.7], turn: 2.9, dark: [297.1, 139.9] }, TheOne = [[295.1, 135.9], [300.3, 137.9]], ComesAfter = 10, Berth = 13, MendsFrom = 9, Rejoins = 2 * 3600e3, Overhears = 7, LandsWithin = 32, SitsWithin = 2, WordsUnder = 0.36, WordsHigh = 215, WordsLow = 175, Beside_ = 1.5, ThinksAfter = 0.15, TallLong = 0.06;
+const Ways = { home: [[1322.4, 872.6], [1336.4, 874.8]], caps: [[299.8, 134.4], [300, 104]], mountain: [[450, 303.4], [450, 266]], salt: [[239.4, 69], [235, 63.6]], cay: [] }, Near = 3.1, Seen = 16, Walks = 45, Reaches = 2.3, Leaves = 5.5, Hears = 13, Within = 2500, WithinTyped = 6000, Rests = 26, Every = 20, SitsFor = 9, SeaRests = 30, Holds = 3.2, Looks = 1.2, Signs = 40, Places_ = [...new World(Said).places.keys()], Day = 86400e3, HeadHigh = 0.42, Shelf = 'minds', Asks = /^asked/, Spots = { zer: { at: [1340.1, 1, 872.9], turn: 1.83, kind: 'floor', does: ['hands in the lap, on the ground'] }, niloth: { at: [1331.4, 1, 875.2], turn: 1.4 } }, Widow = { at: [297.7, 0, 138.7], turn: 2.9, dark: [297.1, 139.9] }, TheOne = [[295.1, 135.9], [300.3, 137.9]], ComesAfter = 10, Berth = 13, MendsFrom = 9, Rejoins = 2 * 3600e3, Overhears = 7, LandsWithin = 32, SitsWithin = 2, WordsUnder = 0.36, WordsHigh = 215, WordsLow = 175, Beside_ = 1.5, ThinksAfter = 0.15;
 const world = new World(Said), scripted = new Scripted(world), shelf = () => (globalThis.partyLine?.party ? `${Shelf} ${globalThis.partyLine.party}` : Shelf), stored = (v) => {
   try {
     if (v) localStorage.setItem(shelf(), JSON.stringify(v));
@@ -802,7 +802,7 @@ export class Minds {
     const { voyage: v } = this, { state } = v.page, head = this.head(one), eye = v.here.drawn.basis.eye;
     v.facesBy(spot[0], spot[2], 4);
     if (!head) return;
-    const to = Math.atan2(head[1] - eye[1], Math.max(0.8, Math.hypot(head[0] - eye[0], head[2] - eye[2]))) - (v.page.tall() && !(this.saysLong && this.clock < this.readTill) ? 0.2 : v.page.tall() ? TallLong : 0.1);
+    const to = Math.atan2(head[1] - eye[1], Math.max(0.8, Math.hypot(head[0] - eye[0], head[2] - eye[2]))) - (v.page.tall() ? 0.2 : 0.1);
     state.pitch += (Math.max(-0.5, Math.min(0.3, to)) - state.pitch) * (1 - Math.exp(-v.real * 4));
   }
 
@@ -1095,8 +1095,7 @@ export class Minds {
     if (this.meets?.id === id && !to) this.meets.talk.push([1, text]);
     const shown = to ? Says.toOther(to, text) : spoken && this.keeping.talkersTo(id).length ? Says.toYou(text) : text, v = own.friend, talk = window.townTalk?.now, lasts = 1.8 + shown.length * 0.07, stays = this.meets?.id === id ? 14 : 7;
     own.speaksFor = lasts;
-    this.saysLong = text.length > Short.letters;
-    this.readTill = now + Math.max(6, this.saysLong ? lasts : 0);
+    this.readTill = now + Math.max(6, text.length > Short.letters ? lasts : 0);
     if (spoken) this.ownTill = now + lasts;
     if (hand && own.mine) own.acts(own.sits || own.on ? 'nodding, standing' : 'talking, standing');
     if (!v || far > 16) return;
