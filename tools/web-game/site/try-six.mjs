@@ -85,7 +85,10 @@ await mia.evaluate(() => {
 });
 await wait(2500);
 const hers = await mia.evaluate(() => window.walk.voyage.raft), swims = async (p) => {
-  await until(p, (id) => window.walk.voyage.raft === id || window.walk.voyage.fleet.has(id), hers, 8000);
+  await until(p, (id) => {
+    const { voyage: v } = window.walk, [x, z] = v.raft === id ? [v.row[0], v.row[2]] : [v.fleet.get(id)?.at[0], v.fleet.get(id)?.at[2]];
+    return Math.hypot(x - v.crossing.told[10], z - v.crossing.told[11]) > 80;
+  }, hers, 30000);
   await p.evaluate((id) => {
     const { voyage: v } = window.walk, o = v.fleet.get(id), at = o ? [o.at[0] + 1.6, o.at[2]] : v.frame.world(...v.pose.out([1.5, 0, 0.2]).filter((_, i) => i !== 1));
     if (o) v.goesWith(id);
