@@ -26,10 +26,10 @@ public static class Hangs
             var plan = HeldAsked.Plan(world, all[k].ToString());
             if (RiverGround.In(plan.made) is not { } river) continue;
             double began = Program.Spent();
-            var watch = System.Diagnostics.Stopwatch.StartNew();
+            double from = GameClock.WorkerSeconds;
             var island = new RaisedIsland(plan, world);
             RaisingStep.ByMake.First(s => s is GroundStep).Make(island);
-            var (took, spent) = (watch.Elapsed.TotalSeconds, Program.Spent() - began);
+            var (took, spent) = (GameClock.WorkerSeconds - from, Program.Spent() - began);
             var sheets = new HangingBanks(island).sheets.Where(s => river.land.Reached(new Vector2(s.at.x, s.at.z))).ToList();
             var dry = sheets.Where(s => !river.land.WaterNear(new Vector2(s.at.x, s.at.z), 0f, RiversKeep)).ToList();
             ulong print = Print(Print(14695981039346656037UL, island.heights), island.fine == null ? new float[0] : island.fine.verts.SelectMany(v => new[] { v.x, v.y, v.z }));

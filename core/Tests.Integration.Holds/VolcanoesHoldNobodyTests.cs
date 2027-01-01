@@ -18,13 +18,18 @@ public class VolcanoesHoldNobodyTests
         var w = place.Split('/');
         int world = int.Parse(w[0]);
         var island = HeldIsland.Raised(HeldAsked.Plan(world, w[1]), world);
-        var held = new HeldWide(HeldIsland.Asked(island, place, HeldAsked.Fine), HeldAsked.Fine);
+        var asked = HeldIsland.Asked(island, place, HeldAsked.Fine);
+        var held = new HeldWide(asked, HeldAsked.Fine);
         TestContext.Out?.WriteLine(HeldAsked.Said(held));
         Assert.That(held.held, Is.Empty, "places that hold a player");
         Assert.That(held.through, Is.Empty, "one falls through the ground");
         var rock = BrokenCliffs.In(island.Of<BrokenCliffsStep.Made>().rock);
         if (crater) Assert.That(rock.WaysOut, Is.Not.Empty, "a way out of the crater");
-        foreach (var way in rock.WaysOut) SeenAndGentle(rock, way);
+        foreach (var way in rock.WaysOut)
+        {
+            Assert.That(LaidWays.Walked(asked, way), "the ledge is walked by itself");
+            SeenAndGentle(rock, way);
+        }
     }
 
     static void SeenAndGentle(BrokenCliffs rock, List<Vector3> way)

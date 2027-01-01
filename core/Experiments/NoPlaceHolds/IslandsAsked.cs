@@ -27,6 +27,17 @@ public static class IslandsAsked
 
     public static IEnumerable<string> All(int world) => IslandLayout.All(world, IslandWorld.Current.HandMade(world)).Where(p => CliffsKept.PageOf(p.recipe.biome.id) != null && p.recipe.peak >= LowestPeak).OrderBy(p => p.recipe.LandReach).Select(p => $"{world}/{p.key}");
 
+    public static IEnumerable<string> Near(string from, int world, int most)
+    {
+        var wanted = File.ReadLines(from).Where(l => l.StartsWith($"{world}/")).Select(l => l.Split(' ')[0]).ToHashSet();
+        var all = IslandLayout.All(world, IslandWorld.Current.HandMade(world));
+        var home = IslandWorld.Current.Home(world).centre;
+        foreach (var p in all.Where(p => wanted.Contains($"{world}/{p.key}")).OrderBy(p => (p.centre - home).sqrMagnitude).Take(most))
+            yield return $"{world}/{p.key} {(p.centre - home).magnitude:0} {p.recipe.biome.id} {Water(HeldAsked.Plan(world, p.key.ToString()))} {p.recipe.LandReach:0}";
+    }
+
+    static string Water(IslandPlan plan) => RiverGround.In(plan.made) != null ? "river" : plan.made is BrookGround ? "brook" : "dry";
+
     static string Asked(string place, bool wetOnly)
     {
         double began = Program.Spent();
@@ -34,7 +45,7 @@ public static class IslandsAsked
         int world = int.Parse(w[0]);
         var plan = HeldAsked.Plan(world, w[1]);
         string kind = plan.made is MadeGround made ? made.shape.recipe.biome.id : IslandLayout.All(world, IslandWorld.Current.HandMade(world)).First(p => p.key == int.Parse(w[1])).recipe.biome.id;
-        string water = RiverGround.In(plan.made) != null ? "river" : plan.made is BrookGround ? "brook" : "dry";
+        string water = Water(plan);
         if (wetOnly && water == "dry") return $"{place} {kind} dry, not asked again";
         var island = HeldIsland.Raised(plan, world);
         var asked = HeldIsland.Asked(island, place, HeldAsked.Fine);
