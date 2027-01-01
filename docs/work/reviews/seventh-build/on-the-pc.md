@@ -1,6 +1,6 @@
 # The seventh play build on the PC
 
-The night of 1 January 2027. The build lies in `unity/Builds/play-full-speed-7`, made at f512b8c97 with the cities' mend in. **Not ready: its memory grows too far, see 1 under what is wrong.** NVIDIA GeForce RTX 4080 SUPER, 2560 by 1440.
+The night of 1 January 2027. The build lies in `unity/Builds/play-full-speed-7`, made at 6c12b41d6: the cities' mend, the memory's mend, and the Mac's two (the landing sand's file name, the warning lines in packed pieces) are in. NVIDIA GeForce RTX 4080 SUPER, 2560 by 1440.
 
 **Measured by turns, sixth and seventh, the same walk.** One run each, so a small difference says nothing. The line is 120.
 
@@ -13,13 +13,20 @@ The night of 1 January 2027. The build lies in `unity/Builds/play-full-speed-7`,
 | Valley: cliff at 3 m and 15 m, mouth, lake, falls, above | 107, 114, 131, 140, 133, 137 | 103, 122, 136, 144, 143, 149 |
 | Great fall: shore, gorge, close, behind, old fire, rim, above | 141, 144, 175, 152, 205, 161, 124 | 148, 153, 174, 156, 213, 176, 126 |
 | The city above the clouds | 176 | 183 |
+| Giant city settled: quay | 162 | 167 |
+| Chalk city settled: street | 149 | 147 |
+| Cliff city settled: quay, stair | 126, 119 | 134, 139 |
 | Cliff city, 15 s after it stood: quay, stair, 300 m off | 74, 49, 94 | 80, 103, 100 |
 | Giant city, the same: quay, 300 m | 169, 166 | 121, 163 |
-| Chalk city, the same: quay, street, 300 m | 115, 133, 129 | 114, **115**, 129 |
+| Chalk city, the same: quay, street, 300 m | 115, 133, 129 | 114, 115, 129 |
 | Ships' city, the same: ring, 300 m | 76, 121 | 114, 131 |
-| Dam, from the sea | not there | 200 |
+| Dam: from the sea, its foot, its crest | not there | 191, 181, 185 |
+| Plank walk: from the sea, its landing | not measured | 151, 149 |
+| From the raft off home: to the island, out to sea | stopped for memory | 147, 204 |
 
-Under 120 where the sixth was over: only the chalk city's street, measured once and not again after a longer wait.
+Settled, every place measured is over 120 but the castle town's market and the valley's cliff close by, as in the sixth.
+
+**At 3840 by 2160 it is less.** The start files set no picture size, so on this PC the game fills the screen at 4K. In the first five minutes there the seventh makes 51 to 107 frames a second on the raft off home (two runs), 86 to 119 in the castle town, 91 to 104 in the valley, 91 to 123 before the great fall. At home the card was at its limit. The sixth's log has no such lines, so the two can't be set side by side there.
 
 | Stops, waits and memory | Sixth | Seventh |
 |---|---|---|
@@ -28,8 +35,10 @@ Under 120 where the sixth was over: only the chalk city's street, measured once 
 | Dark at the start of the city above the clouds | 153 s | 97 s |
 | First start until the island stands: great fall, valley, castle island, castle town | 99, 53, 51, 65 s | 101, 55, 56, 63 s |
 | Click until one can move, home | 32 s | 32 s |
-| **Whole game's memory, end of the cliff city visit** | 9.4 GB | **13.2 GB** |
-| **The same, world 4's cone city** | 11.0 GB | **14.1 GB** |
+| **The program's own memory at home, 160 s after the start** | **14.3 GB, stopped** | 5.7 GB |
+| Whole game's memory, end of the cliff city visit, before the mend | 9.4 GB | 13.2 GB |
+| The same, world 4's cone city, before the mend | 11.0 GB | 14.1 GB |
+| The same after three great cities, with the mend | 11.8 GB (without it) | 12.6 GB |
 
 The short stop at the cliff city comes from the recorded shader forms or from a driver that knows them by now. The driver's cache was not to be touched, so which of the two was not told apart.
 
@@ -56,18 +65,16 @@ The short stop at the cliff city comes from the recorded shader forms or from a 
 ## Mended here
 
 - Seven stones hung in the sky before the plank walk. Loose pebbles near the eye were laid on the ground as planned, where the rock had opened below it. A test holds it.
-- The warning that filled the log (68,000 lines in four minutes at the city above the clouds in the sixth) came mostly from the mesh of what people hold and from the crowd's mesh; what is left is under 10 below.
+- The warning that filled the log (68,000 lines in four minutes at the city above the clouds in the sixth) came mostly from the mesh of what people hold and from the crowd's mesh; with the Mac's mend it does not come at all in a walk through three great cities, where the sixth writes 171,088 lines.
 - The shaders' forms were recorded anew for this PC: 393 of 395 were ready behind the dark in the real build.
+- **The game's memory no longer runs away.** In the second minute at home the C# heap had grown to 10 GB and the PC ran short. The fault: to throw only the shade the sun meets, the home village is looked at from every direction of the sun's path, on working sheets that are kept for the next look. A sheet too small for the next direction was laid back under the larger ones and never used again: 221 of them, 5.4 GB. Now it is let go. Every shade stays as it was. Three tests hold it, two of which fail on the old rule.
+  - **The sixth has this fault too:** 14.3 GB at home, 161 s after the start, where it was stopped.
+  - `play-full-speed-7` itself, started from its folder and left standing for almost eleven minutes each: at home 5.8 GB from the third minute on (6.2 while it was weighed at the end), at the dam 5.2 to 5.5. The C# heap ends at 0.8 GB in both. No exception in either log.
+  - A walk's `memory` with `-bench-heap` writes who holds the C# heap into `<walk>.heap.txt`; that found it. It is in no start file.
 
 ## What is wrong, worst first
 
-1. **The game's memory grows too far. Not to be played before this is settled.** In their second minute the C# heap reached 10.3 GB at home and 10.2 GB at the dam, with 12 GB set aside, and the PC ran short of memory while the dam was measured.
-   - It is not always there at the end: in the visits that end with a whole collection 2.3 to 2.7 GB is left, as in the sixth. What was set aside stays: 6.8 GB at the cliff city, sixth 3.0. None of those visits was one of the 10 GB ones.
-   - It is older than the cities' mend: the first trial had it.
-   - How high the sixth's heap stood at home is not known; its logs do not say.
-   - **Held or not swept: most likely held for a while** (read in the collector's source that comes with this Unity, not proved by a run). The count printed is of finished sweeps, small and whole alike. A small one leaves what has lived through an earlier one; a whole one is forced when the heap has grown by a third at most, less when it is mostly plain arrays. From 2.8 to 10.2 GB in 32 sweeps several must have been whole. So a longer slice for the collector would probably not mend it.
-   - Who holds it is not found. Run alone in plain C# with the play build's switches round home, these hold little: the far islands' maker and the reading of the sea for home's board (185 MB for four minutes), home raised and its rock looked over again (440 MB at most). The start's other long jobs, one after another, ask for some 14 GB in all, none for more than 3.4. What only the running game has (the drawing side, several jobs at once, cities and castles made ahead) was not tried so.
-   - To find it: a walk's `memory` with `-bench-heap` now also writes who holds the C# heap, by holder, by kind and by both, into `<walk>.heap.txt`. Off in every start file. Its walk of the heap is tested in plain C#; it has not run in Unity, and needs a new build.
+1. **The picture stands still for 0.8 to 1.6 s now and then:** before the great fall once (1.6 s), in the valley three times in five minutes (1.1, 0.9 and 0.8 s). The sixth has the same (1.6; 0.9, 0.9 and 0.8 s). Most of these are waits for the card, not the game's own work; why is not looked into.
 2. **World 4's cone city, beside the street at (228, 10, -505),** is ugly: black hollows, big flat red slabs. [Picture](pc-wrong-world-4-pit.jpg). It is no trap. [Without paving](pc-world-4-pit-without-paving.jpg) one looks through the ground at the sea there.
 3. **Near rock stays coarse** for half a minute at home and over a minute and a half in the greatest cities.
 4. **For its first 100 s a rough lump of rock leans against a house in the cliff city's Fowler Gallery,** then it is gone at one blow. [Picture](pc-wrong-rock-by-a-house.jpg).
@@ -76,20 +83,13 @@ The short stop at the cliff city comes from the recorded shader forms or from a 
 7. Whales stop the game for 0.1 to 0.4 s now and then, in the sixth too.
 8. The dam: a jagged edge on the lake's bed, shimmer, windows that look walled up. Some 46 s after the island stood one could still fall through the lake path at (70, -20).
 9. A hard straight line in the shallows by rocks at sea, as in the sixth. [Picture](pc-wrong-line-in-the-shallows.jpg). Dark flat rock through the sand on the brook's beach. A brown strip at the great fall's gorge mouth. In world 4 a dark hollow with a light blue patch on a far hillside.
-10. The log's warning "shares part of its index buffer" is rarer, not gone: none at home, the valley, the fall or the clouds (sixth, clouds: 219,952 in 6 minutes), 2,878 in the castle town (sixth 23,195), 19,404 in a round of four great cities (sixth 100,810).
-11. The landing sand is packed anew for every set of switches (found by the Mac). No first start here was seen to wait for it: 0 to 4 s later than the sixth. Built without the Mac's mend.
 
 ## What was not done
 
-At 10:03 the running batch was stopped because the PC was short of memory, and it was not begun again. Missing for that:
+- **Two copies together,** at start 9 and at the dam's wheel: that needs 24 GB free, and 19 to 22 were. Nobody has turned the wheel with two yet.
+- **The first five minutes beside the sixth.** The seventh's are above; the sixth of that day writes no such lines.
+- The triangles in the quay's shadows were not counted in the game; the 59% more is the bench's number, and the quay's frames did not fall.
+- The dam, the plank walk, the great stair and the pass were walked on foot only before the cities' mend was merged; after it they were only looked at, or not at all.
+- The whole of `Tests.Landplan` did not end in 15 minutes and was cut off. Of the quick tests the look's 266, the land's 390, the measures' 119, the dam's 34, the cities' 17 and the sun's and shades' 23 pass.
 
-- **Two copies together,** at start 9 and at the dam's wheel.
-- **The first five minutes beside the sixth** with `first-minutes.mjs`.
-- The great cities settled, sixth beside seventh, which would say whether the chalk street's 115 is real.
-- Frames at the dam, but for the one from the sea.
-
-The triangles in the quay's shadows were not counted in the game; the 59% more is the bench's number, and the quay's frames did not fall.
-
-`play-full-speed-7` itself was never started: the numbers are from copies, `seventh-trial-2` and for some walks the older `seventh-trial`. The dam, the plank walk, the great stair and the pass were walked only before the cities' mend was merged.
-
-Of the quick tests the look's 265, the land's 390, the dam's 34 and the cities' 17 pass. The whole of `Tests.Landplan` did not end in 15 minutes and was cut off.
+The numbers are from copies of the builds of that night (`seventh-trial`, `-2`, `-3`); the last of them is the same build as `play-full-speed-7`.
