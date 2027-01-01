@@ -1,4 +1,4 @@
-// Every place of the play build asked whether it holds a player (brief 601). `ask <world>/<place> ... [--cell 0.25]` asks each and says what holds, `words` says what the game is started with, `islands <world>` lists a world's islands with their kinds, `riverbanks <world> <part> <of>` every island with a river, where its banks hang over cut rock (Hangs), `look <world>/<place> <x:z> ...` shows a place's rim and its columns close up, `way <world>/<place> <x:y:z> ...` a way out from a spot, step by step, `second <world>/<key> ...` how long the rock's second look takes, `hollows <world>/<key> ...` what would hold before the second look, `sweep <keys or all> <answers> [--part 1/4] [--wet]` every island of a list, a line each (IslandsAsked), `near <keys> <world> <most>` the nearest to home of a list's islands in one world, with their water (IslandsAsked), `making <world>/<key> ...` how long an island takes to make and its rock to look again, three times by the clock, `times <world>/<key> ...` what each part of asking one costs, `wayall <world>/<key> <x:y:z>` its laid ways and the way out from a spot over the whole island, `ledges <world>/<key> ...` each ledge out of its craters and what is open by it (LedgesAsked), `walls <world>/<key> ...` how many walls of rock its rivers have, `by <world>/<place> <x:z> ...` what stands by a spot, `raft <world>/<place> ...` where a raft goes in and not out, `heights <world>/<place> <x:z> ...` how high one stands round a spot, `why <world>/<key> <x:z> ...` why a spot holds (WhyHeld), `ways <world>/<place> ...` sends a body from every landing along every way and back (WaysWalked). The three cities kept in files are asked by name: peak-hanging, peak-crown, hollow.
+// Every place of the play build asked whether it holds a player (brief 601). `ask <world>/<place> ... [--cell 0.25]` asks each and says what holds, `words` says what the game is started with, `islands <world>` lists a world's islands with their kinds, `riverbanks <world> <part> <of>` every island with a river, where its banks hang over cut rock (Hangs), `look <world>/<place> <x:z> ...` shows a place's rim and its columns close up, `way <world>/<place> <x:y:z> ...` a way out from a spot, step by step, `second <world>/<key> ...` how long the rock's second look takes, `hollows <world>/<key> ...` what would hold before the second look, `sweep <keys or all> <answers> [--part 1/4] [--wet]` every island of a list, a line each (IslandsAsked), `near <keys> <world> <most>` the nearest to home of a list's islands in one world, with their water (IslandsAsked), `making <world>/<key> ...` what it costs to make an island and have its rock look again, three times, `times <world>/<key> ...` what each part of asking one costs, `wayall <world>/<key> <x:y:z>` its laid ways and the way out from a spot over the whole island, `ledges <world>/<key> ...` each ledge out of its craters and what is open by it (LedgesAsked), `walls <world>/<key> ...` how many walls of rock its rivers have, `by <world>/<place> <x:z> ...` what stands by a spot, `raft <world>/<place> ...` where a raft goes in and not out, `heights <world>/<place> <x:z> ...` how high one stands round a spot, `why <world>/<key> <x:z> ...` why a spot holds (WhyHeld), `ways <world>/<place> ...` sends a body from every landing along every way and back (WaysWalked). The three cities kept in files are asked by name: peak-hanging, peak-crown, hollow.
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -47,14 +47,14 @@ public static class Program
         {
             var plan = HeldAsked.Plan(world, w[1]);
             GC.Collect();
-            double from = GameClock.WorkerSeconds;
+            double from = Spent();
             var island = HeldIsland.Raised(plan, world, false);
-            raised.Add(GameClock.WorkerSeconds - from);
-            from = GameClock.WorkerSeconds;
+            raised.Add(Spent() - from);
+            from = Spent();
             (island.Of<BrokenCliffsStep.Made>().rock as ILooksAgain)?.LookAgain();
-            looked.Add(GameClock.WorkerSeconds - from);
+            looked.Add(Spent() - from);
         }
-        Console.WriteLine($"{place}: made in {string.Join(" ", raised.Select(s => $"{s:0.0}"))} s, looked again in {string.Join(" ", looked.Select(s => $"{s:0.0}"))} s");
+        Console.WriteLine($"{place}: made in {string.Join(" ", raised.Select(s => $"{s:0.0}"))} s of work, looked again in {string.Join(" ", looked.Select(s => $"{s:0.0}"))} s of work");
         Console.Out.Flush();
     }
 

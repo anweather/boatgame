@@ -26,14 +26,13 @@ public static class Hangs
             var plan = HeldAsked.Plan(world, all[k].ToString());
             if (RiverGround.In(plan.made) is not { } river) continue;
             double began = Program.Spent();
-            double from = GameClock.WorkerSeconds;
             var island = new RaisedIsland(plan, world);
             RaisingStep.ByMake.First(s => s is GroundStep).Make(island);
-            var (took, spent) = (GameClock.WorkerSeconds - from, Program.Spent() - began);
+            double spent = Program.Spent() - began;
             var sheets = new HangingBanks(island).sheets.Where(s => river.land.Reached(new Vector2(s.at.x, s.at.z))).ToList();
             var dry = sheets.Where(s => !river.land.WaterNear(new Vector2(s.at.x, s.at.z), 0f, RiversKeep)).ToList();
             ulong print = Print(Print(14695981039346656037UL, island.heights), island.fine == null ? new float[0] : island.fine.verts.SelectMany(v => new[] { v.x, v.y, v.z }));
-            Console.WriteLine($"{world}/{all[k]} rock {(island.Of<BrokenCliffsStep.Made>().rock == null ? 0 : 1)} sheets {sheets.Count} squares {sheets.Sum(s => s.squares)} most {sheets.Select(s => s.most).DefaultIfEmpty(0f).Max():0.0} off the water {dry.Count} most {dry.Select(s => s.most).DefaultIfEmpty(0f).Max():0.0} print {print:x16} took {took:0.00} spent {spent:0.0}");
+            Console.WriteLine($"{world}/{all[k]} rock {(island.Of<BrokenCliffsStep.Made>().rock == null ? 0 : 1)} sheets {sheets.Count} squares {sheets.Sum(s => s.squares)} most {sheets.Select(s => s.most).DefaultIfEmpty(0f).Max():0.0} off the water {dry.Count} most {dry.Select(s => s.most).DefaultIfEmpty(0f).Max():0.0} print {print:x16} {spent:0.0} s of work");
             foreach (var s in sheets.Take(4)) Console.WriteLine($"    sheet {s.squares} squares {s.most:0.0} m over at ({s.at.x:0.0}, {s.at.y:0.0}, {s.at.z:0.0}){(dry.Contains(s) ? "" : ", by the water")}{((river.before as IWorkedLand)?.StreetWithin(new Vector2(s.at.x, s.at.z), 5f) == true ? ", by a floor or a street" : "")}");
             Console.Out.Flush();
         }
