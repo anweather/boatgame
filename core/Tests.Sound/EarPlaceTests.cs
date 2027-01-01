@@ -234,6 +234,23 @@ public class EarPlaceTests
     }
 
     [Test]
+    public void NoLandIsAskedForBetweenTheEarAndASurfThatIsNowhere()
+    {
+        var ear = new Vector2(-102493f, 10771f);
+        var line = new SurfLine();
+        for (int k = 0; k < SurfLine.Parts; k++) line.Look(ear, 300f, p => p.y > ear.y + 50f);
+        line.Move(ear, 400f, 10f);
+        int sounding = 0;
+        foreach (var p in line.points)
+        {
+            if (!p.Sounds) continue;
+            sounding++;
+            Assert.That((p.at - ear).magnitude, Is.LessThan(301f));
+        }
+        Assert.That(sounding, Is.InRange(1, SurfLine.Parts - 1));
+    }
+
+    [Test]
     public void TheWholeSurfIsAsLoudAsItsNearestPoint()
     {
         var line = new SurfLine();

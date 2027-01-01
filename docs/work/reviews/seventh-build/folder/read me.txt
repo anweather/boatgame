@@ -54,8 +54,8 @@ it, so nothing here touches the saved game you already have.
 2 to 12 begin afresh each time. 5, 6 and 7 are there only if their city's files
 were laid beside the game.
 
-HOW LONG IT TAKES TO START: the fifth build took about 35 seconds from the click
-until you could move, the first time, and about 20 after that, on the PC here.
+HOW LONG IT TAKES TO START: about 35 seconds from the click until you can move
+the first time, and about 20 after that, measured with number 1 on the PC here.
 The window is plain grey first; that is as it should be. The
 city above the clouds stays black, with its name on it, for about two minutes.
 The first start of this build makes all the rock anew and is slower than the
@@ -111,6 +111,9 @@ NEW IN THE SIXTH, IF YOU HAVE NOT PLAYED THAT ONE
   - In eight of the great cities every house has its own shape and is made of
     what that city builds with: flint and thatch, palm and leaf, sewn hides,
     black stone, tarred planks, salt. Every door and window is closed.
+  - Their streets and squares are paved in the city's own stone, pale in the
+    chalk city and nearly black in the cliff city, and the back ways are
+    trodden earth. They were flat grey.
   - Loose rocks are stones of four shapes, with lichen, moss low in the shade
     and cracks. No more discs and worms on them. They sit in the ground, with
     soil above them and long grass round them.
