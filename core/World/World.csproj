@@ -874,6 +874,7 @@
     <Compile Include="$(Game)Play/Flight.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/ThirdPerson.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Play/ScriptedIntent.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Measure/HeapWalk.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Measure/IslandSurvey.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Measure/WorkersQuiet.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Measure/WalkerReach.cs" Link="Game/%(Filename)%(Extension)" />

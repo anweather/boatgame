@@ -3734,6 +3734,7 @@
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/LaneMeetings.cs"            Module="measure" />
     <GameModuleFile Include="$(MSBuildThisFileDirectory)World/Passage.cs"                 Module="measure" />
     <GameModuleFile Include="$(Game)Measure/FormChapters.cs"                              Module="measure" />
+    <GameModuleFile Include="$(Game)Measure/HeapWalk.cs"                                  Module="measure" />
     <GameModuleFile Include="$(Game)Measure/IslandSurvey.cs"                              Module="measure" />
     <GameModuleFile Include="$(Game)Measure/PadPilot.cs"                                  Module="measure" />
     <GameModuleFile Include="$(Game)Measure/PadWay.cs"                                    Module="measure" />

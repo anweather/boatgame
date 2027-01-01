@@ -12,6 +12,12 @@ public sealed class PlaySaid
 
     static string F(System.FormattableString s) => s.ToString(CultureInfo.InvariantCulture);
 
+    static IEnumerator Weighed(string view, string file)
+    {
+        yield return BenchMemory.Weigh(view, file);
+        if (CommandLine.Has(BenchHeap.Flag)) BenchHeap.Weigh(view, file);
+    }
+
     public IEnumerator Deed(string[] w, string file, System.Action<string> say)
     {
         switch (w[0])
@@ -19,7 +25,7 @@ public sealed class PlaySaid
             case "sounds":
                 return Sounding(say);
             case "memory":
-                return BenchMemory.Weigh(w[1], file);
+                return Weighed(w[1], file);
             case "beside":
                 return Beside((LooseKind)System.Enum.Parse(typeof(LooseKind), w[1]), N(w[2]), say);
             case "close":

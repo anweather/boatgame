@@ -337,3 +337,4 @@ Land/Raising/PathStepsStepMade.cs reads and fills a raised island (RaisedIsland)
 Land/Raising/LedgesStepMade.cs reads and fills a raised island (RaisedIsland), as PathStepsStepMade; the pass's ground and how its rock is told (LedgesGround, LedgesTold) are its plain half
 LandPlan/Ledges/LedgesKept.cs reads and unpacks a file of the disk (File, GZipStream), which a page has not; LedgesPass works the same place out without it
 MadeIslands/LedgesSites.cs chooses among a world's settled islands (MadeIslands), which keep and read files, as GreatFallSite; the search on one island (LedgesSpot) crosses
+Measure/HeapWalk.cs reads every field of every object by reflection, which a page has none of
