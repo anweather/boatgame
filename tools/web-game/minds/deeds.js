@@ -95,8 +95,11 @@ export function defaultLabel({ do: does, with: thing }) {
 
 export const fits = (text, most = Letters, words = Words) => typeof text === 'string' && text.length <= most && wordsIn(text) <= words && Written.test(text) && !Never.test(text) && !Named.test(text) && !isFoul(text);
 
-export function threeOf(offers, may) {
-  const out = [], can = (o) => o.do === 'say' ? fits(o.say, Label + 8, 8) && o.say.length > 1 : may.some((x) => x.do === o.do && x.with === (o.with ?? '')), has = (o) => out.some((x) => x.do === o.do && x.with === o.with && (o.do !== 'say' || x.say === o.say));
+const Hourly = [[/\b(good ?night|sleep well|sweet dreams)\b/i, ['evening', 'night']], [/\bgood evening\b/i, ['evening', 'night']], [/\bgood morning\b/i, ['morning']], [/\bgood (day|afternoon)\b/i, ['morning', 'day']]];
+export const isTimely = (text, hour) => !hour || Hourly.every(([says, hours]) => !says.test(text) || hours.includes(hour));
+
+export function threeOf(offers, may, hour = null) {
+  const out = [], can = (o) => o.do === 'say' ? fits(o.say, Label + 8, 8) && o.say.length > 1 && isTimely(o.say, hour) : may.some((x) => x.do === o.do && x.with === (o.with ?? '')), has = (o) => out.some((x) => x.do === o.do && x.with === o.with && (o.do !== 'say' || x.say === o.say));
   const put = (o) => out.length < 3 && !has(o) && out.push(o);
   for (const o of Array.isArray(offers) ? offers : []) {
     if (!o || typeof o !== 'object' || !Does.includes(o.do) || o.do === 'leave' || !can(o) || out.length >= 2) continue;
@@ -110,7 +113,7 @@ export function threeOf(offers, may) {
   for (const x of may) if (out.length < 2 && x.do !== 'leave' && !has(x)) put({ do: x.do, with: x.with, say: x.label });
   if (out.length < 2) put({ do: 'say', with: '', say: 'Quiet here.' });
   const last = (Array.isArray(offers) ? offers : []).find((o) => o?.do === 'leave'), bye = cleaned(last?.say, Label);
-  put({ do: 'leave', with: '', say: bye.length > 1 && fits(bye, Label, 6) ? bye : Beside.leave });
+  put({ do: 'leave', with: '', say: bye.length > 1 && fits(bye, Label, 6) && isTimely(bye, hour) ? bye : Beside.leave });
   return out;
 }
 
@@ -150,6 +153,6 @@ export function passes(answer, m, world) {
   if (say && !fits(say, Long.letters, Long.words)) return { why: 'a word nobody here says' };
   if (say && untrue(say, m)) return { why: 'not so' };
   if (deed === 'say' && !say) deed = 'nothing';
-  const offers = m.spoken ? threeOf(answer.offers, mayDo(after(m, { deed, with: thing }), world)) : [];
+  const offers = m.spoken ? threeOf(answer.offers, mayDo(after(m, { deed, with: thing }), world), m.hour) : [];
   return { deed, with: thing, say, offers, ...(say && say !== whole ? { cut: true } : {}), ...(answer.learns && world.words.has(answer.learns) ? { learns: answer.learns } : {}), ...(answer.faces && world.sails(answer.faces) ? { faces: answer.faces } : {}) };
 }

@@ -5,7 +5,8 @@ import { Deeds, defaultLabel, fits, Long, passes, Short } from './deeds.js';
 import { Memory } from './memory.js';
 import { broughtIn } from './hears.js';
 import { leanly, sound } from './moment.js';
-import { Scripted } from './scripted.js';
+import { adds, jokeIn, nextOf, tellsJoke } from './jokes.js';
+import { isRude, Scripted } from './scripted.js';
 import { thinksNow, tierOf } from './tiers.js';
 import { World } from './world.js';
 import { Beside } from './beside.js';
@@ -35,7 +36,15 @@ const world = new World(Said), scripted = new Scripted(world), shelf = () => (gl
   } catch {
     return null;
   }
-}, keyed = (r) => r.slice(1, 4).join();
+}, keyed = (r) => r.slice(1, 4).join(), jokesTold = (v) => {
+  try {
+    if (v) localStorage.setItem('jokes', JSON.stringify(v));
+    const kept = JSON.parse(localStorage.getItem('jokes') ?? '{}');
+    return Object.fromEntries(Object.entries(kept).filter(([, ids]) => Array.isArray(ids)));
+  } catch {
+    return v ?? {};
+  }
+};
 
 export function together(kept, own) {
   const many = (rows, k) => rows.filter((r) => keyed(r) === k), keys = [...new Set([...kept, ...own].map(keyed))];
@@ -45,7 +54,7 @@ export function together(kept, own) {
 export class Minds {
   constructor(voyage) {
     const kept = stored() ?? {}, me = voyage.page.state.who, sound_ = (rows) => (Array.isArray(rows) ? rows : []).filter((r) => Array.isArray(r) && r.length === 5 && world.people.has(r[1])).map((r) => [me, ...r.slice(1)]), theirs = globalThis.partyLine?.world, known = sound_(theirs?.rows), rows = together(known, sound_(kept.rows)), worn = { ...kept.worn, ...theirs?.worn };
-    Object.assign(this, { keeping: null, voyage, world, lately: new Map(), own: new Memory(rows, worn), all: new Memory(rows, worn), souls: new Map(), hand: null, meets: null, asking: null, next: null, owes: new Map(), counts: new Map(), turned: new Map(), ownTill: 0, farOff: new Set(), lines: [], saidAt: -99, readTill: -99, idleAt: 0, clock: 0, sat: 0, satFor: new Set(), seen: {}, tellsAt: 0, queue: theirs?.crew ? rows.filter((r) => !known.some((k) => keyed(k) === keyed(r))).map((r) => r.slice(0, 4)) : [], sent: rows.map(keyed), log: [], asked: new Map(), made: new Map() });
+    Object.assign(this, { keeping: null, voyage, world, lately: new Map(), own: new Memory(rows, worn), all: new Memory(rows, worn), souls: new Map(), hand: null, meets: null, asking: null, next: null, owes: new Map(), counts: new Map(), turned: new Map(), ownTill: 0, farOff: new Set(), lines: [], saidAt: -99, readTill: -99, idleAt: 0, clock: 0, sat: 0, satFor: new Set(), seen: {}, tellsAt: 0, queue: theirs?.crew ? rows.filter((r) => !known.some((k) => keyed(k) === keyed(r))).map((r) => r.slice(0, 4)) : [], sent: rows.map(keyed), log: [], asked: new Map(), made: new Map(), jokes: jokesTold() });
     this.hold = new Hold(this);
     this.overhears = new Overhears(this, Said.overheard ?? []);
     this.beside = new Beside({ touch: voyage.page.touch, chosen: (o) => this.chooses(o), typed: (text) => this.typed(text), note: () => (this.line?.minds ? Says.aiNote : Says.computerNote) });
@@ -1062,7 +1071,7 @@ export class Minds {
     this.counts.set(id, count + 1);
     return {
       who: id, me: v.page.state.who, place, afloat, seen: afloat ? [...new Set([...(place === 'home' ? [] : ['home']), ...places])] : places, near, held: this.held, holds: mine && v.drift.of(one.me)?.is === 2 ? nameOf(v.drift.of(one.me).k) : null, sits: mine ? one.sits : ['sit', 'floor'].includes(one.v.kind), comes: mine && one.comes, taken: mine && (one.taken || (!one.comes && this.keeping.talkersTo(id).length > 0)), steers: mine && one.steers, busy: one.busy(), together: !!seated, sail: v.bare ? 'none' : v.sailDown ? 'down' : 'up',
-      hour: v.morning?.light ? 'morning' : t < 0.35 ? 'day' : t < 1.2 ? 'evening' : 'night', rows: this.all.of(id), worn: this.all.worn[id] ?? 0, day: this.day, count, talk: this.meets?.id === id ? this.meets.talk.slice(-8) : [], topics: this.meets?.topics ?? [], hinted: !!this.hinted?.has(`${id} ${world.wants(id, this.all.granted(id), this.day, place, afloat)?.id}`), quiet: this.clock - this.saidAt > 40, knows: this.all.words(), done: [...world.people.keys()].flatMap((k) => this.all.granted(k).map((g) => `${k} ${g}`)), friends: this.friendsNear(20).length, met: [...world.people.keys()].filter((k) => this.knows(k)), yours: !!v.works, said: this.lately.get(id) ?? [], behind: afloat && v.dockFar < 60 && this.friendsNear(90).some((f) => !f.said.on), laid: v.mast?.laid.length ?? 0, lit: (place === 'caps' && v.ways?.thing?.hung?.length) || (this.all.words().includes('second') ? 1 : 0), to: afloat ? this.heads() : null, ...p,
+      hour: v.morning?.light ? 'morning' : t < 0.35 ? 'day' : t < 1.2 ? 'evening' : 'night', rows: this.all.of(id), worn: this.all.worn[id] ?? 0, day: this.day, count, talk: this.meets?.id === id ? this.meets.talk.slice(-8) : [], topics: this.meets?.topics ?? [], hinted: !!this.hinted?.has(`${id} ${world.wants(id, this.all.granted(id), this.day, place, afloat)?.id}`), quiet: this.clock - this.saidAt > 40, knows: this.all.words(), done: [...world.people.keys()].flatMap((k) => this.all.granted(k).map((g) => `${k} ${g}`)), friends: this.friendsNear(20).length, met: [...world.people.keys()].filter((k) => this.knows(k)), yours: !!v.works, said: this.lately.get(id) ?? [], joke: nextOf(one.person, this.jokes[id], p.words ?? p.chose?.say ?? '').joke.id, behind: afloat && v.dockFar < 60 && this.friendsNear(90).some((f) => !f.said.on), laid: v.mast?.laid.length ?? 0, lit: (place === 'caps' && v.ways?.thing?.hung?.length) || (this.all.words().includes('second') ? 1 : 0), to: afloat ? this.heads() : null, ...p,
     };
   }
 
@@ -1075,9 +1084,9 @@ export class Minds {
     const spoken = this.meets?.id === id && (Asks.test(p.what ?? '') || ['points', 'sits', 'granted', 'told', 'looks'].includes(p.what)), told = this.moment(id, { spoken, ...p }), m = sound(told, world, Date.now()), own = this.who(id);
     if (!m || !own) return this.beside.waits(false);
     if (m.spoken || typed) this.turned.delete(id);
-    const asking = (this.asking = { id, at: this.clock, spoken: m.spoken, typed }), tier = tierOf({ base: own.person.tier, spoken: m.spoken, typed, aboard: m.comes || m.afloat }), asks = this.line?.minds && thinksNow(tier, { why: m.why, spoken: m.spoken, alone: document.hidden });
-    let answer = null;
-    if (typed && this.line && !asks) this.unasked = (this.unasked ?? 0) + (this.line.hasMinds ? 1 : 0);
+    const asking = (this.asking = { id, at: this.clock, spoken: m.spoken, typed }), tier = tierOf({ base: own.person.tier, spoken: m.spoken, typed, aboard: m.comes || m.afloat }), joke = isRude(m.words ?? '') ? null : tellsJoke(m, world, this.jokes[id]), asks = !joke && this.line?.minds && thinksNow(tier, { why: m.why, spoken: m.spoken, alone: document.hidden });
+    let answer = joke;
+    if (typed && this.line && !asks && !joke) this.unasked = (this.unasked ?? 0) + (this.line.hasMinds ? 1 : 0);
     if (asks) {
       if (m.spoken && own.mine !== false) own.acts?.(own.sits || own.on ? 'chin in hand, on a seat' : 'chin in hand, standing');
       const { unasked = 0 } = this;
@@ -1203,6 +1212,11 @@ export class Minds {
     return this.goal ?? out ?? (want?.kind === 'taken' || want?.kind === 'hung' ? want.place : v.key === 'the-cay' ? 'cay' : 'caps');
   }
 
+  hasHeard(id, text) {
+    const { person } = this.who(id) ?? {}, joke = person?.jokes && jokeIn(person, text);
+    if (joke) this.jokes = jokesTold({ ...this.jokes, [id]: adds(this.jokes[id], joke) });
+  }
+
   unseenSays() {
     const { id, own, text, till, echo, to } = this.unseen;
     if (this.clock > till) this.unseen = null;
@@ -1223,6 +1237,7 @@ export class Minds {
     if (spoken) this.ownTill = now + lasts;
     if (hand && own.mine) own.acts(own.sits || own.on ? 'nodding, standing' : 'talking, standing');
     if (!v || far > 16) return;
+    this.hasHeard(id, text);
     own.wordsTill = now + Math.max(lasts, stays) + 1.5;
     if (talk && v.figure.head) talk.freely(v, shown, 0.05, own.person.name, seen, stays);
     if (seen) this.lines = [{ one: own, text: shown, till: now + Math.max(lasts, stays), plain: !talk, by: talk }];

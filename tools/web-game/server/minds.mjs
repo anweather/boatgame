@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { mostOf, paidFor } from './purse.mjs';
 
 const home = ['./minds/', '../minds/'].map((d) => new URL(d, import.meta.url)).find((d) => existsSync(fileURLToPath(new URL('world.js', d)))), read = (f) => JSON.parse(readFileSync(new URL(f, home), 'utf8')), part = (f) => import(new URL(f, home).href);
-const [{ World }, { passes }, { sound }, { Shape, now: nowOf, onceMore, stands }, { asksMachine, isRude }, { Depth, thinksNow, tierOf }, { isRow, Memory }] = await Promise.all(['world.js', 'deeds.js', 'moment.js', 'prompt.js', 'scripted.js', 'tiers.js', 'memory.js'].map(part));
+const [{ World }, { passes }, { sound }, { Shape, now: nowOf, onceMore, stands }, { asksMachine, isRude }, { Depth, thinksNow, tierOf }, { isRow, Memory }, { jokeIn, tellsJoke }] = await Promise.all(['world.js', 'deeds.js', 'moment.js', 'prompt.js', 'scripted.js', 'tiers.js', 'memory.js', 'jokes.js'].map(part));
 export const Within = 2400, Heard = 5700, Patient = 6000, Patience = 1300, Day = 86400e3, AtOnce = { all: 24, address: 8 }, Fails = 4, Rests = 60e3, RestsLong = 300e3;
 const BrokenOff = 'broken off', Hows = { words: 'typed', said: 'chosen', spoken: 'walked up' }, Busy = [429, 529], NotPaid = (e) => (e?.status >= 400 && e.status < 500 && ![408, 499].includes(e.status)) || e?.status === 529, wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -48,7 +48,8 @@ export class Minds {
     const how = Hows[p?.why] ?? 'by itself';
     this.purse.turns();
     this.purse.count(`${how}: asked`);
-    this.purse.count(`${how}: ${typeof said === 'string' ? `by the rules, ${said}` : 'answered'}`);
+    if (said.tier === 'jokes') this.purse.count(`${how}: a written joke`);
+    else this.purse.count(`${how}: ${typeof said === 'string' ? `by the rules, ${said}` : 'answered'}`);
     return typeof said === 'string' ? null : said;
   }
 
@@ -71,6 +72,11 @@ export class Minds {
     return this.asking.has(seat) ? 'too many' : '';
   }
 
+  told(person, m) {
+    const talk = m.talk.flatMap(([who, text]) => (who && jokeIn(person, text) ? [jokeIn(person, text).id] : [])), before = person.jokes.slice(0, m.count % person.jokes.length).map((j) => j.id).filter((id) => !talk.includes(id));
+    return [...before, ...talk];
+  }
+
   async thought(p, { seat, ...whose }) {
     if (!this.door) return 'no door';
     const now = this.clock(), m = sound({ ...p, day: Math.floor(now / Day) }, this.world, now);
@@ -78,7 +84,9 @@ export class Minds {
     if (m.why === 'words' && asksMachine(m.words)) return 'asks a machine';
     if ([m.words, m.chose?.say].some((text) => text && isRude(text))) return 'rude';
     m.talk = m.talk.filter(([, text]) => !isRude(text));
-    const typed = m.why === 'words', person = this.world.people.get(m.who), tier = tierOf({ base: person.tier, spoken: m.spoken, typed, aboard: m.comes || m.afloat, sinks: this.purse.sinks() });
+    const person = this.world.people.get(m.who), joke = tellsJoke(m, this.world, this.told(person, m));
+    if (joke) return { ...joke, tier: 'jokes' };
+    const typed = m.why === 'words', tier = tierOf({ base: person.tier, spoken: m.spoken, typed, aboard: m.comes || m.afloat, sinks: this.purse.sinks() });
     if (!thinksNow(tier, { why: m.why, spoken: m.spoken })) return tier === 'scripted' ? 'the purse is low' : 'not worth a thought';
     if (now < this.restsTill && this.restsTill - now <= RestsLong) return this.purse.count('rests'), 'the door rests';
     const waits = this.asking.has(seat) && await this.comesFirst(seat, typed);

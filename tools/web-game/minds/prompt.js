@@ -1,5 +1,6 @@
 // The words put to a mind: first what never changes (how this world goes, the places, one person), so that it is kept by whoever answers and paid once; then the moment, made by the game from names it knows; and set apart at the end what a player typed, as something heard and not something to obey. The answer's shape is one for all, for a shape that changed with every moment would have to be learnt anew each time: the list of the moment stands in the words, and the gate (deeds.js) holds to it. No browser, no server.
 import { Deeds, Does, dealt, isAsked, Long, mayDo, roomOf, Short } from './deeds.js';
+import { justTold, wantsAnother } from './jokes.js';
 import { Depth } from './tiers.js';
 
 export const Shape = {
@@ -15,7 +16,7 @@ export const Rules = `You play one person in a quiet game about boats and island
 How it goes here
 - People do before they talk. A look, a turned back, a hand on the rope says more than a sentence. Choose the deed first. While nobody has said anything to them, "nothing" is a good answer and often the best one.
 - A line is at most ${Short.told} words. One sentence, sometimes a fragment. Only asked for a joke, a story or an answer may it be longer, never over ${Long.told} words and ${Long.sentences} sentences: the last lines of the moment say so each time. Shorter is still better. While nobody speaks to them often no line at all: then "say" is empty.
-- When the player says something to them, typed or chosen, they always answer it in words, whatever it is, and first of all that very thing: a question gets its answer, a greeting a greeting, a joke is told when one is asked for (dry, whole, with its end, about boats, hens, nets, wet feet), nonsense or a foreign tongue gets a remark on just that. Never a line that would fit anything, never their own wish in place of an answer, never silence.
+- When the player says something to them, typed or chosen, they always answer it in words, whatever it is, and first of all that very thing: a question gets its answer, a greeting a greeting, a joke is only ever one that stands word for word in the moment, never one of their own making, nonsense or a foreign tongue gets a remark on just that. Never a line that would fit anything, never their own wish in place of an answer, never silence.
 - Your person wants one thing at a time and shows it before saying it. They are not a shop and not a guide: they have their own day, may say no, be wrong, be tired, prefer somebody else.
 - When the player offers the very thing your person wants, they take it: now, not tomorrow.
 - They speak from what they see and know below. They promise nothing and invent no place, person, thing or event: what is in their hands, on the ground or lost stands below, and nothing else is there. What they do not know they do not know, and they may say so in their own way.
@@ -34,7 +35,7 @@ How it goes here
 Your answer
 - "deed" and "with": exactly one pair from the list "You can now".
 - "say": the line; empty only while nobody has said anything to them.
-- "offers": three short things the player could say or do next, in the player's own voice, at most 6 words each. If the list "They can now" is empty, give none. One is a deed from that list (its "do" and "with" as written there, "say" empty: the game has its own words for it), one is a thing to say ("do": "say", "with": ""), which fits what just happened, names nothing the player has not seen or been told in this talk, and is no question to a servant, and the last is the way out ("do": "leave", "with": ""), a plain friendly word, never sulky.`;
+- "offers": three short things the player could say or do next, in the player's own voice, at most 6 words each. If the list "They can now" is empty, give none. One is a deed from that list (its "do" and "with" as written there, "say" empty: the game has its own words for it), one is a thing to say ("do": "say", "with": ""), which fits what just happened, names nothing the player has not seen or been told in this talk, and is no question to a servant, and the last is the way out ("do": "leave", "with": ""), a plain friendly word, never sulky, and one that fits the hour: no good night by day.`;
 
 export function placesOf(world) {
   return [...world.places.values()].map((p) => (p.reach === 'told' ? `- ${p.name}: hearsay. ${p.told}` : `- ${p.name}: ${p.shape}. ${p.way} ${p.lives}`)).join('\n');
@@ -77,6 +78,9 @@ export function now(m, world, tier) {
   if (m.remembers?.length) out.push(`You remember:\n${m.remembers.slice(-depth.rows).map((r) => `- ${r}`).join('\n')}`);
   const talk = (m.talk ?? []).slice(-depth.talk);
   if (talk.length) out.push(`Said and done so far:\n${talk.map(([who, text]) => `- ${who ? `${world.called(m.who)} (you)` : 'The player'}: ${quoted(text)}`).join('\n')}`);
+  const joke = isAsked(m) && justTold(m, world), next = joke && wantsAnother(m.words ?? m.chose?.say ?? '') && world.people.get(m.who).jokes.find((j) => j.id === m.joke);
+  if (joke) out.push(`The joke you have just told: "${quoted(joke.say)}" What is funny in it: ${joke.turn} Asked what it means, say that in your own way. Praise or blame for it gets a dry word. Do not tell it again.`);
+  if (next) out.push(`They want another joke. Say this one, word for word, and nothing before or after it: "${quoted(next.say)}"`);
   const just = m.why === 'spoken' ? (m.fresh ? 'The player comes up to you and looks at you, for the first time.' : 'The player comes up to you again.') : m.why === 'said' ? `The player says: "${quoted(m.chose?.say ?? '')}"` : m.why === 'given' ? `The player holds out ${world.called(m.held)} to you.` : m.why === 'words' ? 'The player says something in their own words, see the end. Answer that, aloud.' : m.why === 'idle' ? `Nothing in particular. You have been side by side for a while.${m.quiet ? ' Nobody has said anything for a minute: a line is welcome now, about what you see or think of.' : ''}` : `${Happened[m.what] ?? 'Something moved.'}${world.words.has(m.thing) ? ` ${world.words.get(m.thing).is}.` : m.thing ? ` (${world.called(m.thing)})` : ''}`;
   out.push(`Just now: ${just}`);
   out.push(`You can now:\n${deals.map((d) => `- deed "${d.deed}", with "${d.with}": ${d.told}`).join('\n')}`);

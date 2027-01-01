@@ -153,7 +153,7 @@ const slowly = (answers, ms = 5) => {
 test('a typed sentence breaks off the thought for walking up and is answered; it is never lost', async () => {
   const door = slowly([Good, Joke], [500, 5]), m = minds(door), first = m.thinks(told(), who);
   await wait(10);
-  assert.equal((await m.thinks(typed('Tell me a joke'), who)).say, Joke.say);
+  assert.equal((await m.thinks(typed('Tell me a story'), who)).say, Joke.say);
   assert.equal(await first, null);
   const said = m.purse.says();
   assert.deepEqual([said['broken off'], said.late, said.failed], [1, 0, 0]);
@@ -168,15 +168,15 @@ test('a second typed sentence waits for the one under way; a third is one too ma
 
 test('silence is no answer to what was typed: it is asked once more, told why, and then the rules speak', async () => {
   const door = slowly([Nothing, Joke]), m = minds(door);
-  assert.equal((await m.thinks(typed('Tell me a joke'), who)).say, Joke.say);
+  assert.equal((await m.thinks(typed('Tell me a story'), who)).say, Joke.say);
   assert.match(door.asked[1].now, /answer what they said, in words/);
   assert.ok(door.asked[1].now.startsWith(door.asked[0].now));
   const mute = minds(slowly(Nothing));
-  assert.equal(await mute.thinks(typed('Tell me a joke'), who), null);
+  assert.equal(await mute.thinks(typed('Tell me a story'), who), null);
   assert.deepEqual([mute.purse.says().calls, mute.purse.says().typed], [2, { asked: 1, 'by the rules, silent': 1 }]);
   assert.equal((await minds(slowly(Nothing)).thinks(told(), who)).deed, 'nothing', 'who only walks up may be left in silence');
   const late = minds(slowly(Nothing, 60), { heard: 100, patience: 80 });
-  await late.thinks(typed('Tell me a joke'), who);
+  await late.thinks(typed('Tell me a story'), who);
   assert.equal(late.purse.says().calls, 1, 'no second try when no time is left for it');
 });
 
@@ -200,13 +200,27 @@ test('each silent way out is counted by its reason, and no typed word is in the 
   assert.ok(!/xyzzy/.test(JSON.stringify([m.purse.says(), m.purse.counts])));
 });
 
-test('asked for a joke by the stand-in mind: the long ones come through, what was thrown away or cut is counted by how it was asked, and no word of it', async () => {
+test('asked for a story by the stand-in mind: the long ones come through, what was thrown away or cut is counted by how it was asked, and no word of it', async () => {
   let n = 0;
   const m = minds(async () => ({ text: JSON.stringify({ ...Good, deed: 'look', with: 'you', say: Jokes[n++].say }), used: null })), heard = [];
-  for (const { is } of Jokes.slice(0, 8)) heard.push([is, (await m.thinks(typed('tell me a joke'), who)).say]);
+  for (const { is } of Jokes.slice(0, 8)) heard.push([is, (await m.thinks(typed('tell me a story'), who)).say]);
   for (const [i, [is, say]] of heard.entries()) assert.ok(is === 'whole' ? say === Jokes[i].say : Jokes[i].say.startsWith(say), say);
-  assert.equal(await m.thinks(typed('tell me a joke'), who), null);
+  assert.equal(await m.thinks(typed('tell me a story'), who), null);
   const { typed: t } = m.purse.says();
   assert.deepEqual(t, { asked: 9, answered: 8, 'cut short': 1, 'thrown away, too long': 2, 'by the rules, too long': 1 });
   assert.ok(!/hen|crab|gull/.test(JSON.stringify(m.purse.counts)));
+});
+
+test('whoever asks for a joke gets a written one, each time another, and nobody is asked for it', async () => {
+  const door = slowly([Good]), m = minds(door), rar = m.world.people.get('rar'), talk = [], heard = [];
+  for (let count = 0; count < 8; count++) {
+    talk.push([0, 'Tell me a joke']);
+    const { say, tier } = await m.thinks(typed('Tell me a joke', { talk: talk.slice(-8), count }), who);
+    assert.ok(tier === 'jokes' && rar.jokes.some((j) => j.say === say), say);
+    talk.push([1, say]);
+    heard.push(say);
+  }
+  assert.equal(new Set(heard).size, 8);
+  assert.deepEqual(m.purse.says().typed, { asked: 8, 'a written joke': 8 });
+  assert.equal(m.purse.says().calls, 0);
 });

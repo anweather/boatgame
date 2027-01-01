@@ -29,7 +29,7 @@ function* moments(n, seed = 7) {
 
 test('every line somebody can say fits the gate, and every want can be given and is shown first', () => {
   for (const p of world.people.values()) {
-    for (const l of linesOf(p)) assert.ok(cleaned(l, 400) === l && l.length <= 90 && fits(l), `${p.id}: ${l} (${wordsIn(l)})`);
+    for (const l of linesOf(p)) assert.ok(cleaned(l, 400) === l && (p.jokes.some((j) => j.say === l) || (l.length <= 90 && fits(l))), `${p.id}: ${l} (${wordsIn(l)})`);
     for (const w of p.wants) assert.match(w.shows, /^(look|point|walk) [a-z]+$/);
     for (const [k, t] of Object.entries(p.topics)) assert.ok(fits(t.ask, Label, 7) && new RegExp(t.hears) && [t.say].flat().length, `${p.id} ${k}`);
   }
@@ -404,17 +404,17 @@ test('whoever is asked something in words gets words, always', () => {
 });
 
 test('every kind of typed sentence has its lines from everybody, and is known by its words', () => {
-  for (const p of world.people.values()) for (const k of All) assert.ok(p.lines.typed[k] || ['asks', 'again'].includes(k) || (p.id === 'rar' && k === 'sing'), `${p.id}: ${k}`);
+  for (const p of world.people.values()) for (const k of All) assert.ok(p.lines.typed[k] || ['asks', 'again', 'joke'].includes(k) || (p.id === 'rar' && k === 'sing'), `${p.id}: ${k}`);
   for (const [words, kind] of [['Tell me a joke', 'joke'], ['got any jokes', 'joke'], ['Where am I?', 'place'], ['what do i do', 'todo'], ['now what?', 'todo'], ['help!', 'help'], ['how old are you', 'age'], ['are you there?', 'hear'], ["why don't you say anything", 'hear'], ["you didn't answer", 'missed'], ['I miss my mom', 'grief'], ['my dog died', 'grief'], ['happy new year!', 'feast'], ['who are you', 'who'], ['say that again', 'again'], ['2 + 2', 'sum'], ['yes', 'yes'], ['nope', 'no'], ['why?', 'why'], ['???', 'huh'], ['bonjour', 'tongue'], ['wie geht es dir', 'tongue'], ['\u041f\u0440\u0438\u0432\u0435\u0442', 'tongue'], ['asdfgh', 'noise'], ['The boat is nice', ''], ['I was at the beach', '']]) assert.equal(kindOf(words), kind, words);
   for (const [words, kind] of [['haha', 'laugh'], ['bye', 'bye'], ['ok', 'ok']]) assert.equal(besideOf(words), kind, words);
   for (const words of ['hi', 'this is a boat', 'no', 'rhythm', 'my hands hurt', 'where is the lantern']) assert.ok(!isNoise(words) && !ofAnotherTongue(words), words);
 });
 
 test('of what is said beside a question the question is answered', () => {
-  const says = (words) => answers(at({ why: 'words', words })).say, { typed } = world.people.get('rar').lines;
-  assert.ok(typed.joke.includes(says('Hello. Tell me a joke please. Thanks!')));
+  const says = (words) => answers(at({ why: 'words', words })).say, jokes = world.people.get('rar').jokes.map((j) => j.say);
+  assert.ok(jokes.includes(says('Hello. Tell me a joke please. Thanks!')));
   assert.match(says('Thanks. Who are you?'), /^Rar\./);
-  assert.ok(typed.joke.includes(says('Tell me a joke. haha')));
+  assert.ok(jokes.includes(says('Tell me a joke. haha')));
 });
 
 test('a mind that says nothing, or the same once more, to what was said to it is refused; to who only stands there it is not', () => {

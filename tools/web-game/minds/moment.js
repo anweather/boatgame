@@ -14,6 +14,7 @@ export function linesOf(person) {
   const all = new Set(), take = (v) => (typeof v === 'string' ? v && all.add(v) : v && typeof v === 'object' && Object.values(v).forEach(take));
   for (const w of person.wants) for (const k of ['shown', 'asks', 'why', 'thanks', 'after']) take(w[k]);
   take(person.lines);
+  take((person.jokes ?? []).map((j) => j.say));
   for (const t of Object.values(person.topics)) take(t.say);
   known.set(person, all);
   return all;
@@ -42,5 +43,6 @@ export function sound(p, world, now = 0) {
   if (m.why === 'said') m.chose = { do: 'say', with: topics.includes(p.chose?.with) ? p.chose.with : '', say: cleaned(p.chose?.say, 48) };
   Object.assign(m, { topics: some(p.topics, topics, 12) });
   if (m.why === 'words') m.words = cleaned(p.words, Typed);
+  if (person.jokes?.some((j) => j.id === p.joke)) m.joke = p.joke;
   return (m.why === 'words' && !m.words) || (m.why === 'said' && !m.chose.say) ? null : m;
 }
