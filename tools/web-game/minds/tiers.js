@@ -1,6 +1,6 @@
 // How deep somebody thinks: what kind of talk a moment is (talkOf), and one table that says which kind goes where (Goes: `own` is the person's own depth, the small model for most; the others are deeper ones of the list); what each depth asks of which model, for how long at most; and how a purse that runs low takes everybody down with it: what would go to the large model goes to the middle one first, and only then to the person's own. No browser, no server.
 import { partOf } from './knock.js';
-import { besideOf, kindOf, partsOf } from './typed.js';
+import { besideOf, goesOn, kindOf, partsOf } from './typed.js';
 
 export const Goes = {
   first: 'deep',
@@ -38,6 +38,7 @@ export function talkOf(m) {
   if (partOf(m)) return 'knock';
   const asked = ['joke', 'story'].find((k) => kinds(text).includes(k));
   if (asked) return asked;
+  if (goesOn(text, (m.talk ?? []).slice(-5, -1).filter(([who]) => !who).map(([, t]) => t))) return 'joke';
   if (m.why === 'said') return 'chosen';
   return Small.test(text) || (besideOf(text) && text.trim().split(/\s+/).length < 4) ? 'small' : 'typed';
 }

@@ -1,5 +1,5 @@
 // A knock-knock goes over turns, and either may begin it: whose turn it is and which part comes next is read from what was said last, tapped or typed alike; the parts that are the same for everybody (the knock itself, "who's there?", "<name> who?") are answered here at once, in each one's own way, and only the name and the end are a mind's, which makes up both together (`then` in its answer) so that the end is ready when it is asked for. No browser, no server.
-const Knock = /\bknock\W{0,3}knock\b/i, Bare = /^\W*((hi|hey|hello|ok|okay|so|now|my turn|listen)\W+)?knock\W{0,3}knock\W*$/i, Not = /\b(no|not|don'?t|stop|hate|enough)\b/i, Who = /\b(who|whos|who'?s)\b/i, Opens = /^\W*(come in|yes|it is open|it'?s open|enter)\W*$/i, There = /\bwho\b.*\b(there|it|that)\b/i, NameWords = 4;
+const Knock = /\bknock\W{0,3}knock\b/i, Bare = /^\W*((hi|hey|hello|ok|okay|so|now|my turn|listen)\W+)?knock\W{0,3}knock\W*$/i, Not = /\b(no|not|don'?t|stop|hate|enough)\b/i, Who = /\b(who|whos|who'?s)\b/i, Opens = /^\W*(come in|yes|it is open|it'?s open|enter)\W*$/i, Again = /^\W*((haha|ok|okay|good one)\W+)?(tell me |do |got )?(another|one more|again|next|more)\b/i, There = /\bwho\b.*\b(there|it|that)\b/i, NameWords = 4;
 const letters = (text) => text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(), words = (text) => text.split(/\s+/).filter(Boolean).length;
 export const WhosThere = 'Who\'s there?', isKnock = (line) => Knock.test(line);
 
@@ -15,6 +15,7 @@ export function partOf(m) {
   if (a[0] === 1 && b[0] === 0 && c[0] === 1 && isKnock(c[1]) && (Who.test(b[1]) || Opens.test(b[1])) && !isKnock(a[1]) && (Who.test(text) || same(text, a[1]))) return { part: 'end', name: nameIn(a[1]) };
   if (a[0] === 1 && There.test(a[1]) && b[0] === 0 && Bare.test(b[1]) && nameIn(text)) return { part: 'asks', name: nameIn(text) };
   if (a[0] === 1 && /\bwho\W*$/i.test(a[1]) && c[0] === 1 && There.test(c[1]) && d[0] === 0 && Bare.test(d[1])) return { part: 'hears', name: nameIn(a[1]) };
+  if (Again.test(text) && a[0] === 1 && before.slice(-7).some(([who, t]) => who === 1 && isKnock(t))) return { part: 'begins' };
   return Knock.test(text) && !Not.test(text) ? { part: 'begins' } : null;
 }
 

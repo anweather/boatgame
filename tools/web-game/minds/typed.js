@@ -85,7 +85,8 @@ export const partsOf = (text) => text.split(/(?<=[.?!])\s+/).filter((p) => /\S/.
 export const kindOf = (text) => (ofAnotherTongue(text) || Named.test(text) ? 'tongue' : of(Kinds, text.trim()) || (isNoise(text) ? 'noise' : ''));
 export const Asks = /\?|^(who|whose|what|which|where|why|how|when|is|are|do|does|did|can|could|will|would|should|have|has|any|tell|show|explain|describe)\b/i;
 const Shortened = /^(who|what|where|when|how)s\b/i, Tales = ['joke', 'story'], Onward = /\b(another|one more|more|again|go on|continue|keep going|next|then|about|different|better|longer)\b/i, isTale = (text) => partsOf(text).some((p) => Tales.includes(kindOf(p)));
-export const wantsMore = (text, before = []) => isTale(text) || partsOf(text).some((p) => Asks.test(p.trim()) || Shortened.test(p.trim())) || (Onward.test(text) && before.some(isTale));
+export const goesOn = (text, before = []) => Onward.test(text) && before.some(isTale);
+export const wantsMore = (text, before = []) => isTale(text) || partsOf(text).some((p) => Asks.test(p.trim()) || Shortened.test(p.trim())) || goesOn(text, before);
 const Wanted = [['pun', /\b(puns?|wordplay|play on words|dad jokes?)\b/i], ['riddle', /\briddles?\b/i]];
 export const wishOf = (text) => of(Wanted, text) || partsOf(text).map(kindOf).find((k) => Tales.includes(k)) || '';
 export const besideOf = (text) => of(Beside, text.trim());

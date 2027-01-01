@@ -96,6 +96,8 @@ test('a knock-knock he tells goes over turns: the button under each part is the 
     assert.match(now(third, world, 'deeper'), /Now comes the end/);
   }
   talk.push([0, 'Oar who?'], [1, 'Oar you coming in?']);
+  for (const more of [taps('Another one!', talk), says('haha another one please', talk)]) assert.equal(partOf(more).part, 'begins');
+  assert.equal(talkOf(taps('Another one!', [[0, 'tell me a joke'], [1, 'Niloth says I sing best from afar.']])), 'joke');
   assert.equal(partOf(says('haha good one', talk)), null);
 });
 
