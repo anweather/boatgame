@@ -241,16 +241,23 @@ export class Town {
   slightOf(cell) {
     return (cell.parts ?? []).filter((i) => {
       const shape = this.shapes[this.facts.parts[i][0]];
-      return !this.stirs.has(i) && shape.levels[0]?.length > 0 && (shape.gone ??= goneFrom(shape).looks.size > 0);
+      return !this.stirs.has(i) && shape.levels[0]?.length > 0 && (shape.gone ??= goneFrom(shape, levelOf(shape, 1)).looks.size > 0);
     });
   }
 
-  *layingSlight(cell, parts) {
-    const out = new Laid(cell.from);
-    for (const i of parts) {
-      const p = this.facts.parts[i], shape = this.shapes[p[0]], slight = (shape.slight ??= yield* slighting(shape));
-      if (!slight.levels[0].length) continue;
-      yield* out.parting(p, (slight.cut ??= yield* cutOf(slight, 0, this.lays)), 0, i >= this.facts.names.length);
+  *layingSlight(cell) {
+    const out = new Laid(cell.from), gone = new Set(this.slightOf(cell));
+    for (const i of cell.parts) {
+      if (this.stirs.has(i)) continue;
+      const p = this.facts.parts[i], shape = this.shapes[p[0]], alone = i >= this.facts.names.length, plain = yield* this.cutting(shape, 1);
+      if (!gone.has(i)) {
+        yield* out.parting(p, plain, 0, alone);
+        continue;
+      }
+      const slight = (shape.slight ??= yield* slighting(shape, levelOf(shape, 1))), lost = new Set();
+      for (let f = 0; f < plain.tri.length / 3; f++) if (slight.looks.has(plain.look[plain.tri[f * 3]])) lost.add(f);
+      yield* out.parting(p, { ...plain, ...without(plain, lost) }, 0, alone);
+      if (slight.levels[0].length) yield* out.parting(p, (slight.cut ??= yield* cutOf(slight, 0, this.lays)), 0, alone);
     }
     return out.done();
   }
