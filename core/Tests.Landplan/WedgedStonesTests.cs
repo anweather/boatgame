@@ -44,6 +44,19 @@ public class WedgedStonesTests
     }
 
     [Test]
+    public void TwoLayingsAreTheSameWhereNoStoneDiffers()
+    {
+        WedgedStones some = Some(), more = new(some);
+        Assert.That(WedgedStones.Same(some, more, -9, -9, 9, 9), Is.True);
+        more.Wedge(5, 0, 1f, 8f);
+        Assert.That(WedgedStones.Same(some, more, -9, -9, 4, 9), Is.True);
+        Assert.That(WedgedStones.Same(some, more, -9, -9, 9, 9, out float least, out float most), Is.False);
+        Assert.That((least, most), Is.EqualTo((1f, 8f)));
+        Assert.That(WedgedStones.Same(null, some, 3, 3, 9, 9), Is.True);
+        Assert.That(WedgedStones.Same(null, some, 2, 2, 9, 9), Is.False);
+    }
+
+    [Test]
     public void AStoneThatAddsNothingIsNotLaid()
     {
         var some = Some();

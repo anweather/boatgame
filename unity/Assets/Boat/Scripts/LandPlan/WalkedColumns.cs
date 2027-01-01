@@ -45,13 +45,16 @@ public partial class WalkedColumns
         }
     }
 
+    static readonly Func<float, float, float> AllDry = (_, _) => 0f;
+    static readonly Func<float, float, bool> NoTown = (_, _) => false;
+
     public sealed class Asked
     {
         public string name;
         public Vector2 lo, hi;
         public float cell = 0.25f, jumps = Jumps;
-        public Func<float, float, float> ground = (_, _) => float.NaN, water = (_, _) => 0f;
-        public Func<float, float, bool> town = (_, _) => false;
+        public Func<float, float, float> ground = (_, _) => float.NaN, water = AllDry;
+        public Func<float, float, bool> town = NoTown;
         public List<Solid> solids = new();
         public List<(Vector3 foot, Vector3 head)> climbs = new();
         public List<Vector3> from = new(), comes = new();
@@ -146,10 +149,11 @@ public partial class WalkedColumns
         (wide, deep) = (Mathf.CeilToInt((asked.hi.x - asked.lo.x) / asked.cell), Mathf.CeilToInt((asked.hi.y - asked.lo.y) / asked.cell));
         var ground = LayGround();
         var lent = Lent();
-        var marks = Marked(lent.marks);
+        var marks = Marked();
         LayWalls(marks);
         LayFloors(LayFaces(marks, ground, out int[] from), from, lent);
         Back(lent);
+        foreach (var mine in marks) Back(mine);
         cellOf = new int[floor.Length];
         fits = new bool[floor.Length];
         swims = new bool[floor.Length];
@@ -173,30 +177,33 @@ public partial class WalkedColumns
         inTown = new bool[ground.Length];
         asked.each(deep, j =>
         {
-            for (int c = j * wide; c < (j + 1) * wide; c++) (ground[c], water[c], inTown[c]) = (asked.ground(X(c), Z(c)), asked.water(X(c), Z(c)), asked.town(X(c), Z(c)));
+            float z = Z(j * wide);
+            for (int c = j * wide; c < (j + 1) * wide; c++) ground[c] = asked.ground(X(c), z);
+            for (int c = j * wide; c < (j + 1) * wide && asked.water != AllDry; c++) water[c] = asked.water(X(c), z);
+            for (int c = j * wide; c < (j + 1) * wide && asked.town != NoTown; c++) inTown[c] = asked.town(X(c), z);
         });
         return ground;
     }
 
-    void LayWalls(List<Mark> marks)
+    void LayWalls(Lists[] marks)
     {
         wallFirst = new int[wide * deep + 1];
-        foreach (var m in marks) if (m.kind == 0) wallFirst[m.cell + 1]++;
+        foreach (var mine in marks) foreach (var m in mine.marks) if (m.kind == 0) wallFirst[m.cell + 1]++;
         for (int c = 0; c < wide * deep; c++) wallFirst[c + 1] += wallFirst[c];
         (wallLo, wallHi) = (new float[wallFirst[^1]], new float[wallFirst[^1]]);
         var at = (int[])wallFirst.Clone();
-        foreach (var m in marks) if (m.kind == 0) (wallLo[at[m.cell]], wallHi[at[m.cell]++]) = (m.lo, m.hi);
+        foreach (var mine in marks) foreach (var m in mine.marks) if (m.kind == 0) (wallLo[at[m.cell]], wallHi[at[m.cell]++]) = (m.lo, m.hi);
     }
 
-    Mark[] LayFaces(List<Mark> marks, float[] ground, out int[] from)
+    Mark[] LayFaces(Lists[] marks, float[] ground, out int[] from)
     {
         from = new int[wide * deep + 1];
-        foreach (var m in marks) if (m.kind != 0) from[m.cell + 1]++;
+        foreach (var mine in marks) foreach (var m in mine.marks) if (m.kind != 0) from[m.cell + 1]++;
         for (int c = 0; c < ground.Length; c++) from[c + 1] += from[c] + (float.IsNaN(ground[c]) ? 0 : 1);
         var faces = new Mark[from[^1]];
         var at = (int[])from.Clone();
         for (int c = 0; c < ground.Length; c++) if (!float.IsNaN(ground[c])) faces[at[c]++] = new Mark { cell = c, lo = ground[c], on = -1, kind = 1 };
-        foreach (var m in marks) if (m.kind != 0) faces[at[m.cell]++] = m;
+        foreach (var mine in marks) foreach (var m in mine.marks) if (m.kind != 0) faces[at[m.cell]++] = m;
         return faces;
     }
 
@@ -277,7 +284,7 @@ public partial class WalkedColumns
         return found.Count == 0 ? null : found;
     }
 
-    List<Mark> Marked(List<Mark> all)
+    Lists[] Marked()
     {
         var some = new Lists[asked.solids.Count];
         asked.each(some.Length, s =>
@@ -286,12 +293,7 @@ public partial class WalkedColumns
             var mine = (some[s] = Lent()).marks;
             for (int t = 0; t + 2 < v.Count; t += 3) Lay(v[t], v[t + 1], v[t + 2], (short)s, mine);
         });
-        foreach (var mine in some)
-        {
-            all.AddRange(mine.marks);
-            Back(mine);
-        }
-        return all;
+        return some;
     }
 
     void Lay(Vector3 p, Vector3 q, Vector3 r, short s, List<Mark> into)

@@ -381,15 +381,14 @@ public sealed partial class BrokenSkin
             face = new StoneFace { side = RockSide.Wall };
             return;
         }
+        var (inside, outside) = (near, far);
         for (int k = 0; k < 5 && (!broke || parted); k++)
         {
             var half = (rock + air) * 0.5f;
-            if (At(half, out var there) != RockSide.Air && (!broke || !Parted(near, there))) rock = half;
-            else air = half;
+            if (At(half, out var there) != RockSide.Air && (!broke || !Parted(near, there))) (rock, inside) = (half, there);
+            else (air, outside) = (half, there);
         }
         var way = (air - rock).normalized;
-        At(rock, out var inside);
-        At(air, out var outside);
         hit = (rock + air) * 0.5f;
         face = new StoneFace { side = inside.side };
         if (outside.hewn && !broke)

@@ -50,7 +50,7 @@ public sealed partial class BrokenCliffs
 
     Dictionary<(int x, int z), List<WalkedColumns.Solid>> WholeSkinsOver(List<Look> looks, Dictionary<(int x, int z), List<WalkedColumns.Solid>> kept)
     {
-        var wanted = new HashSet<(int x, int z)>(looks.SelectMany(l => ChunksUnder(l, 1f)).Where(at => !kept.ContainsKey(at)));
+        var wanted = new HashSet<(int x, int z)>(looks.SelectMany(l => ChunksUnder(l, 0f)).Where(at => !kept.ContainsKey(at)));
         if (wanted.Count == 0) return kept;
         foreach (var at in wanted) kept[at] = new List<WalkedColumns.Solid>();
         skinned ??= new Dictionary<(int x, int y, int z), Skinned>();

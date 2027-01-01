@@ -52,8 +52,7 @@ public sealed partial class BrokenCliffs
         {
             wedged = found;
             found = null;
-            Changed(wedged.Tiles());
-            LetNearGo();
+            ChangedAfar(wedged.Tiles());
         }
         if (doubted == null) return;
         standing = stands?.Invoke();
@@ -288,6 +287,12 @@ public sealed partial class BrokenCliffs
             holds[CliffKey.Coarsest] = holds[CliffKey.Finest] = null;
         }
         cubes = new RockCubes(this);
+    }
+
+    void ChangedAfar(HashSet<(int x, int z)> tiles)
+    {
+        LetNearGo();
+        Changed(tiles);
     }
 
     void LetNearGo()

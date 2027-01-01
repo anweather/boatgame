@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -53,6 +54,17 @@ public class CastleShownTests
         Assert.Less(wooded.tris.Length / 3, 60000);
         Vector3 a = wooded.at[wooded.tris[^6]], b = wooded.at[wooded.tris[^5]], c = wooded.at[wooded.tris[^4]];
         Assert.Greater(Vector3.Cross(b - a, c - a).y, 0f, "a crown's upper faces look up");
+    }
+
+    [Test]
+    public void AskedWhetherAnotherIslandIsItTheIslandIsNotMadeForIt()
+    {
+        var handed = new CastleIslesHanded(new IslandWorld());
+        var isle = handed.Of(3);
+        bool Made() => ((Lazy<MadeGround>)typeof(CastleIslesHanded.Isle).GetField("ground", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(isle)).IsValueCreated;
+        Assert.IsNull(handed.Under(new MadeGround(CastleIsleGround.Shape(CastleIslesHanded.Whole), CastleIsleRock.Half, CastleIsleGround.Step)));
+        Assert.IsFalse(Made());
+        Assert.AreSame(isle, handed.Under(isle.Ground));
     }
 
     [Test]

@@ -121,7 +121,7 @@ public sealed partial class BrokenCliffs
         pockets = new ChokedPockets(at, high);
         var changed = new HashSet<(int x, int z)>();
         for (int c = 0; c < high.Length; c++) changed.Add((at[2 * c] >> 5, at[2 * c + 1] >> 5));
-        Changed(changed);
+        ChangedAfar(changed);
     }
 
     const int OpenSides = 2, OpenHigh = 2, PillarRounds = 12;

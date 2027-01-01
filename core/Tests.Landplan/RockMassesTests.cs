@@ -328,6 +328,38 @@ public sealed class RockMassesTests
         Assert.That(air, Is.GreaterThan(100));
     }
 
+    [TestCase(Birds)]
+    [TestCase(Pines)]
+    public void WhatFellIsAsAFreshLookFindsItOnceStonesAreLaid(string which)
+    {
+        const System.Reflection.BindingFlags Own = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+        const int Side = CliffHold.Side, Middle = Side / 2, Round = 3;
+        var of = Laid(Isle(which).isle, true);
+        var chunks = BrokenSkin.Chunks(of, 1f);
+        var seen = new BrokenCliffs.Seen();
+        var near = of.Hold(1f);
+        var on = chunks.Where(c => near.Fell(c.x, c.y, c.z, seen).Any(bits => bits != 0u)).Select(c => (c.x, c.z)).Distinct().Take(3).ToHashSet();
+        Assert.That(on, Is.Not.Empty, "nothing fell on this island");
+        var by = chunks.Where(c => on.Any(t => Mathf.Abs(t.x - c.x) <= Round && Mathf.Abs(t.z - c.z) <= Round)).ToList();
+        foreach (var (x, y, z) in by) near.Fell(x, y, z, seen);
+        var stones = new WedgedStones(null);
+        foreach (var (x, z) in on)
+            for (int k = 0; k < 49; k++)
+            {
+                int i = x * Side + Middle + k % 7, j = z * Side + Middle + k / 7;
+                stones.Wedge(i, j, of.Drawn(i, j) - 9f, of.Drawn(i, j) - 2f);
+            }
+        typeof(BrokenCliffs).GetField("wedged", Own).SetValue(of, stones);
+        typeof(BrokenCliffs).GetMethod("Changed", Own).Invoke(of, new object[] { on });
+        CliffHold kept = of.Hold(1f), fresh = new(of, 1f, of.Hold(2f));
+        Assert.That(kept, Is.Not.SameAs(near));
+        foreach (var (x, y, z) in by)
+        {
+            Assert.That(kept.Rock(x, y, z, seen), Is.EqualTo(fresh.Rock(x, y, z, seen)), $"rock in {(x, y, z)}");
+            Assert.That(kept.Fell(x, y, z, seen), Is.EqualTo(fresh.Fell(x, y, z, seen)), $"fallen in {(x, y, z)}");
+        }
+    }
+
     [TestCase(Cone, 1, false)]
     [TestCase(Cone, 2, true)]
     [TestCase(Birds, 1, false)]

@@ -388,6 +388,25 @@ public class CityStandsSoonerTests
     public bool WhenACityIsShown(bool island, bool among, bool whole) => SkylineHeld.Shows(island, among, whole);
 
     [Test]
+    public void TheCitysWorkGoesBeforeALongLoopThatWasThereFirst()
+    {
+        const int Long = 400;
+        int did = 0;
+        using var begun = new System.Threading.ManualResetEventSlim();
+        var loop = LowWork.Run(() => LowWork.For(0, Long, _ =>
+        {
+            System.Threading.Interlocked.Increment(ref did);
+            begun.Set();
+            System.Threading.Thread.Sleep(10);
+        }));
+        begun.Wait();
+        int after = 0;
+        LayingRound.Awaits(() => after = System.Threading.Volatile.Read(ref did)).Wait();
+        loop.Wait();
+        Assert.That(after, Is.InRange(1, Long / 2));
+    }
+
+    [Test]
     public void TheShoreIsBareAtNoMoment()
     {
         foreach (bool among in new[] { false, true })
