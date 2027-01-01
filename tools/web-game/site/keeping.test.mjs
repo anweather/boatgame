@@ -171,7 +171,7 @@ test('every page finds the same heir', () => {
 });
 
 test('a long line reaches the friends whole, and an older page, which knows no such thing, gets what it can show', async () => {
-  const { Long } = await import(pathToFileURL(join(laid, 'deeds.js', 'foul.js')).href), voyage = { me: 1 }, one = new Keeping(voyage, [], (i) => Towns[i]), two = new Keeping({ me: 2 }, [], (i) => Towns[i]), heard = [], hears = () => two.hears({ me: 1, peer: 'p', folk: one.tells('rar') }), long = 'Two gulls watch me row in circles all morning. One says I must be lost. The other says no, nobody gets lost that carefully.';
+  const { Long } = await import(pathToFileURL(join(laid, 'deeds.js')).href), voyage = { me: 1 }, one = new Keeping(voyage, [], (i) => Towns[i]), two = new Keeping({ me: 2 }, [], (i) => Towns[i]), heard = [], hears = () => two.hears({ me: 1, peer: 'p', folk: one.tells('rar') }), long = 'Two gulls watch me row in circles all morning. One says I must be lost. The other says no, nobody gets lost that carefully.';
   two.onSaid = (_, e) => heard.push(e.say);
   assert.equal(LongLine, Long.letters);
   one.says('rar', 'look', 'you', 0, 'Quiet today.');
