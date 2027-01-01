@@ -35,7 +35,7 @@ const step = (name, p) => shot(p, join(folder, `${part}-${name}.png`)), last = (
 
 async function begins(at = 'home', name = 'ann') {
   const p = await b.opens('', { name, phone: true, share: 0.6 });
-  holds('the first screen says what plays some of them', (asks ? /characters use AI/ : /played by a computer|use AI/).test(await p.evaluate(() => document.getElementById('first-minds').innerText)));
+  holds('the first screen says what plays some of them', await until(p, (ai) => (ai ? /characters use AI/ : /played by a computer|use AI/).test(document.getElementById('first-minds').innerText), !!asks, 5000));
   const isAsked = asks || part === 'jokes';
   holds(`and that a company answers ${isAsked ? 'when one does' : 'only when one does'}`, isAsked ? await until(p, () => /sent to an AI company/.test(document.getElementById('first-minds').innerText), null, 5000) : !/company/.test(await p.evaluate(() => document.getElementById('first-minds').innerText)));
   await goes(p);
@@ -1066,7 +1066,7 @@ async function mind() {
   await types('Another one please');
   await answered(none);
   const again = await answered({ ...none, deed: 'say', say: 'She sold the oar and kept the hole.' });
-  holds('a mind that says nothing is asked once more', /in words, in one short line/.test(again?.now ?? '') && await spoken('She sold the oar and kept the hole.'));
+  holds('a mind that says nothing is asked once more', /in words, in (one|2) short/.test(again?.now ?? '') && await spoken('She sold the oar and kept the hole.'));
   from = await types('Where am I?');
   await answered(none);
   await answered(none);

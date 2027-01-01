@@ -67,8 +67,8 @@ export class Beside {
     this.said.classList.toggle('on', !!(text && at));
     if (!text || !at) return;
     if (this.measured !== text) Object.assign(this, { measured: text, high: this.said.offsetHeight });
-    const box = this.taken(), low = box?.height ? box.top - 8 : innerHeight - 20, top = Math.max(64, Math.min(at[1] - 30, at[1] + 22 - this.high, low - this.high));
-    this.said.style.transform = `translate(${Math.max(142, Math.min(innerWidth - 142, at[0])).toFixed(1)}px, ${top.toFixed(1)}px)`;
+    const box = this.taken(), low = box?.height ? box.top - 8 : innerHeight - 20, foot = Math.max(64 + this.high, Math.min(at[1], low));
+    this.said.style.transform = `translate(${Math.max(142, Math.min(innerWidth - 142, at[0])).toFixed(1)}px, ${foot.toFixed(1)}px)`;
   }
 
   shows(offers, name = '') {
