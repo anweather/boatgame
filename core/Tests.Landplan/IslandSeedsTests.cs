@@ -152,7 +152,7 @@ public class IslandSeedsTests
         readonly IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         readonly byte[] four = new byte[4];
         static readonly HashSet<string> Later = new() { "spared", "cityGround", "streetsByTheMetre", "living", "taken", "rockAfar" };
-        static readonly HashSet<string> Told = new() { "woodsAfar" };
+        static readonly HashSet<string> Told = new() { "round", "woodsAfar" };
         readonly HashSet<object> seen = new(ReferenceEqualityComparer.Instance);
 
         public void Int(int v)

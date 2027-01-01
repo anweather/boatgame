@@ -44,7 +44,7 @@ public class UnderfootNearTests
     public void TheGroundTakesTheWordFromItsMaterialAndNoGlobalOne()
     {
         string land = Script("Land/Shaders/Land.shader");
-        Assert.That(land, Does.Match(@"#pragma multi_compile_local_fragment _ LAND_UNDERFOOT LAND_LEFT\r?\n"));
+        Assert.That(land, Does.Match(@"#pragma multi_compile_local _ LAND_UNDERFOOT LAND_LEFT ROCK_WORN\r?\n"));
         Assert.That(land, Does.Not.Match(@"#pragma \w+ [^\n]*GROUND_UNDERFOOT"));
         Assert.That(Script("Land/Raising/UnderfootStep.cs"), Does.Contain("\"LAND_UNDERFOOT\""));
     }
