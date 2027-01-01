@@ -744,8 +744,8 @@ export class Voyage {
   }
 
   offTheFaces(at) {
-    const { eye } = this.here.drawn.basis, tall = innerHeight / 2 / Math.tan((this.fov * Math.PI) / 360);
-    return at && clearOfFaces(at, this.present().filter((f) => f.figure?.head).map(({ figure: { head } }) => {
+    const eye = this.here?.drawn?.basis?.eye, tall = innerHeight / 2 / Math.tan((this.fov * Math.PI) / 360);
+    return !at || !eye ? at : clearOfFaces(at, this.present().filter((f) => f.figure?.head).map(({ figure: { head } }) => {
       const [x, y] = this.shownAt(head);
       return { x, y, r: (FaceRound / Math.max(0.2, Math.hypot(...head.map((a, k) => a - eye[k])))) * tall };
     }));
