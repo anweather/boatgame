@@ -45,7 +45,5 @@ public static class PictureRungs
 
     public static bool CloudsNext(int rung, int last) => rung >= last;
 
-    public static bool Sharpened(int size, int detail) => size < PictureSizes.Whole && detail > 0;
-
     public static int SizeOf(int rung) => PictureSizes.Steps[Math.Clamp(rung - Filtered, 0, PictureSizes.Steps.Length - 1)];
 }

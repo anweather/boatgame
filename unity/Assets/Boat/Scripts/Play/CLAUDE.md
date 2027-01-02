@@ -780,12 +780,13 @@ in a player's own game (`GameFolder.PlayersOwn`): a tool's run has a folder of i
 files give a folder too, so they ask for it with `-picture-follows`.
 **Before the first rung, one small step of the size alone** (`PictureAim`, Sky, plain; `PictureAimed.Now`, for the session): the card held to the
 screen's own rate up to 120 a second. Three seconds on end in which it took longer bring the picture to 85% of each side with the
-samples as they are; twelve in which the whole one would fit with more room bring it back. At 3840x2160 96, 92 and 88% save nothing that can be
+samples as they are; a whole minute in which the whole one would have fitted with room brings it back
+(told from the card's own time made 1.15 times longer, the most the whole one was measured to cost more; a minute, so that a cheap side of a dear place does not). At 3840x2160 96, 92 and 88% save nothing that can be
 measured (spreading the picture costs what the fewer dots save), and 85% some 0.4 ms of 8. Drawn only while the view turns
 fast, so who stands and looks sees no step; a size left again within a minute is not tried for two, then four. Only after the smallest
 does the ladder go on.
-The log says each rung (`PICTURE drawn at`) and what is drawn (`EDGES smoothed`); the menu says "by itself: lighter" and why. Under 100 URP spreads the picture with its FSR filter and sharpens it; at 100 the
-filter is back on Auto, since FSR chosen there still runs both its passes. OnGUI (the menu, the ring, the marks) is drawn after, at the screen's size.
+The log says each rung (`PICTURE drawn at`) and what is drawn (`EDGES smoothed`); the menu says "by itself: lighter" and why. Under 100 URP spreads the picture plainly
+(`Auto`): its FSR filter sharpened it until 2027-01-01, which put grit and hard dark lines on the sea at 3840x2160 and saved nothing. OnGUI (the menu, the ring, the marks) is drawn after, at the screen's size.
 A strong card (`CloudsChoice.BeginsWhole`: its own memory, 11 GB of it or more) begins with the whole picture and its samples at every start. On any other
 machine that has never chosen, `PictureGrows` comes first: it begins at 67% and grows within seconds to what the card carries, each step drawn
 as the view turns or after 6 s; `-picture-grows` lets a tool's run, with a folder of its own, do so too.

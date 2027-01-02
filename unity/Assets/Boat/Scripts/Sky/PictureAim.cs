@@ -1,9 +1,9 @@
 using System;
 
-// The first steps of the ladder (PictureRungs), taken to hold the screen's own rate up to MostRate a second and not only to keep the card from being slow: the picture a little smaller on each side, never under the smallest of Sizes (96, 92 and 88 in the hundred were measured at 3840x2160 and save nothing), with everything else as it is. Each second played is weighed by itself; SlowFor of them on end in which the card alone took longer than a picture may ask for the biggest size that fits with a little room (the card's time taken to go by the dots), QuickFor on end in which the next bigger one would fit with more room ask for that one. What is asked is drawn only while nobody can see it change (the view turning fast), however long that takes, so a player who stands and looks sees no step. A size that had to be left again soon after it was gone back to is not tried again for a while, twice as long each time, so that nothing swings. Seconds the processor held are no reason for a smaller picture.
+// The first step of the ladder (PictureRungs), taken to hold the screen's own rate up to MostRate a second and not only to keep the card from being slow: the picture a little smaller on each side, the smaller of Sizes (96, 92 and 88 in the hundred were measured at 3840x2160 and save nothing), with everything else as it is. Each second played is weighed by itself: SlowFor of them on end in which the card alone took longer than a picture may ask for the smaller size; QuickFor on end in which the whole picture would have fitted with room ask for the whole one. What the whole one would cost is told from the card's own time, made longer by WholeCosts, the most it was measured to cost more (1.04 to 1.15, the most at sea). QuickFor is long enough to have looked all round, so a cheap side of a dear place brings nothing back. What is asked is drawn only while nobody can see it change (the view turning fast), however long that takes, so a player who stands and looks sees no step. A size that had to be left again soon after it was gone back to is not tried again for a while, twice as long each time. Seconds the processor held are no reason for a smaller picture.
 public sealed class PictureAim
 {
-    public const float MostRate = 120f, SlowFor = 3f, QuickFor = 12f, RoomDown = 0.95f, RoomUp = 0.85f, SoonAgain = 60f, BarredFirst = 120f;
+    public const float MostRate = 120f, SlowFor = 3f, QuickFor = 60f, WholeCosts = 1.15f, RoomUp = 0.9f, SoonAgain = 60f, BarredFirst = 120f;
     public static readonly int[] Sizes = { PictureSizes.Whole, 85 };
     const float HitchCounts = 0.25f;
 
@@ -57,27 +57,14 @@ public sealed class PictureAim
     void Weigh(float may)
     {
         float mean = told > 0 ? card / told : 0f;
-        bool slowNow = told > 0 && mean > may && card >= processor, quickNow = told > 0 && place > 0 && Grown(mean, place - 1) < may * RoomUp && !(barred >= place - 1 && played < barredTill);
+        bool slowNow = told > 0 && mean > may && card >= processor, quickNow = told > 0 && place > 0 && mean * WholeCosts < may * RoomUp && !(barred >= place - 1 && played < barredTill);
         slow = slowNow ? slow + clock : 0f;
         quick = quickNow ? quick + clock : 0f;
         clock = card = processor = 0f;
         told = 0;
-        if (slow >= SlowFor) wanted = Fits(mean, may);
+        if (slow >= SlowFor) wanted = Sizes.Length - 1;
         else if (quick >= QuickFor) wanted = place - 1;
         else if (!slowNow && !quickNow) wanted = place;
-    }
-
-    float Grown(float mean, int to)
-    {
-        float side = Sizes[to] / (float)Sizes[place];
-        return mean * side * side;
-    }
-
-    int Fits(float mean, float may)
-    {
-        for (int to = place; to < Sizes.Length; to++)
-            if (to > place && Grown(mean, to) <= may * RoomDown) return to;
-        return Sizes.Length - 1;
     }
 
     public void Forget()

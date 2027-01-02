@@ -42,9 +42,8 @@ public static class SettingsApplied
         if (GraphicsSettings.currentRenderPipeline is not UniversalRenderPipelineAsset urp) return;
         var drawn = PictureNow;
         float scale = drawn.size / (float)PictureSizes.Whole;
-        var spread = PictureRungs.Sharpened(drawn.size, Settings.Detail) ? UpscalingFilterSelection.FSR : UpscalingFilterSelection.Auto;
         if (!Mathf.Approximately(urp.renderScale, scale)) urp.renderScale = scale;
-        if (urp.upscalingFilter != spread) urp.upscalingFilter = spread;
+        if (urp.upscalingFilter != UpscalingFilterSelection.Auto) urp.upscalingFilter = UpscalingFilterSelection.Auto;
         if (urp.msaaSampleCount != drawn.samples) urp.msaaSampleCount = drawn.samples;
         PictureDrawn.Share = scale;
         Filter();
