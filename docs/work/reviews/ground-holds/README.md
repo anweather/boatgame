@@ -31,8 +31,8 @@ the ninth build itself: all 20 places at once.
 Swimming at the foot of the cone city's pit, started 10 s after the city stood: in the eighth build a swimmer went 16 m into the hill, to (254, -514), and was shut in there
 when the rock turned solid. With the mend three swims from three sides were each stopped at the rock's face, at (256, -529), (263, -527) and (270, -524).
 
-The finished rock against itself, made with and without what is solid first (`island-sums first`): home 533 blocks and the cliff city 596, the same to the bit.
-The cone city is still being asked.
+The finished rock against itself, made with and without what is solid first (`island-sums first`): home 533 blocks, the cliff city 596 and the cone city 616,
+all the same to the bit. What is solid first is made within 0.4 to 1 s, 5 to 8 MB.
 
 The game's own memory at most, MB, in the same runs: cone city 9534 (before 9172 and 9518), cliff city 9064 (9193), dam 5844 (6134), plank walk 6308 (6677).
 

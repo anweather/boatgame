@@ -306,8 +306,8 @@ WHAT IS NOT RIGHT YET
   - 5, 6 and 7 and the castle island were not walked anew for this build. They
     can still stop for longer in the first minutes.
   - On the plank walk the rock changes its shape a little about 20 seconds after
-    it has come, and at one ledge the ground then lies three and a half metres
-    lower. You drop if you stand just there.
+    it has come, and at the first ledge the ground then lies three and a half
+    metres lower. Wait half a minute on the landing before you go up.
   - Where the picture is drawn smaller it is a little softer.
   - Where the sail is in your way it lets you see through it, on purpose. Close
     up you can see that this is done with fine dots.
