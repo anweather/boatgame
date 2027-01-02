@@ -37,9 +37,10 @@ public sealed class LayingPieces
                 if (near) return;
                 tile.makeNear();
                 wholes = KitPacked.Meshes(CityHouses.WholeLevel, KitPacked.Even(tile.whole.skins));
-                if (walked != null) solid = KitPacked.Solid(tile.walkedInto.skins);
+                if (walked != null) solid = KitPacked.Solid(tile.walkedInto.skins.Concat(tile.walkedUpTo.skins));
                 tile.whole.LetGo();
                 tile.walkedInto.LetGo();
+                tile.walkedUpTo.LetGo();
                 near = true;
             }
         }

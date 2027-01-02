@@ -39,7 +39,12 @@ public static class HeldIsland
         foreach (var s in island.Of<CayStep.Made>().solids) Box(a, s.what, s.at, s.size, s.turn);
         if (Homes(plan.made) is { } homes)
             foreach (var laid in homes.places)
-                foreach (var b in PlaceSolids.Of(laid.Plan(), homes.HeightHere)) Box(a, $"{laid.home.name}'s {b.what}", b.middle + new Vector3(homes.corner.x, 0f, homes.corner.y), b.size, b.turn);
+            {
+                var moved = new Vector3(homes.corner.x, 0f, homes.corner.y);
+                foreach (var b in PlaceSolids.Of(laid.Plan(), homes.HeightHere)) Box(a, $"{laid.home.name}'s {b.what}", b.middle + moved, b.size, b.turn);
+                var (at, triangles) = PlaceSolids.Walls(laid.Plan(), homes.HeightHere);
+                a.solids.Add(Of($"{laid.home.name}'s walls", at.Select(p => p + moved).ToList(), triangles));
+            }
         var waters = new List<System.Func<Vector3, float>>();
         if (island.Of<RiverRaisingStep.Made>().land is { } river)
         {

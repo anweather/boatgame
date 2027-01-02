@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UnityEngine;
 
 // A small place drawn and stood on where its island is raised (SmallPlace), whoever laid it: each cell of it at the level the light step gives the eye (TownSeen), whole near by in the looks' own paints, farther off one draw a cell in the looks' colours, and past the last line one block. A level's mesh is made the first time it is wanted, in its turn of the frame's one budget (FrameShare), and the picture changes at once when all that it wants is made, never with a hole in it; how far the lines are brought in is asked on a worker as the eye moves. Its solids are laid a few a frame, the upper floors told apart (HighFloors); its landing's lamp is lit from dusk to dawn however far off, those at the doors only within DoorsWithin and those in the rooms within RoomsWithin (HomeVillageLamps); its common fire is lit by the hour, as the home village's is; and its landing's lamp post can be tied to. Everything is let go with it.
@@ -19,7 +20,7 @@ public sealed class SmallPlaceShown : MonoBehaviour
 
     public SmallPlace Place => place;
 
-    public bool Ready => place != null && pieces.Ready && laid >= place.solids.Count;
+    public bool Ready => place != null && pieces.Ready && laid >= place.solids.Count && walled && !baking.HasValue;
 
     public int Made => pieces == null ? 0 : pieces.Made;
 
@@ -89,8 +90,32 @@ public sealed class SmallPlaceShown : MonoBehaviour
         pieces.Look(eye);
     }
 
+    bool walled;
+    Mesh walls;
+    (Mesh mesh, Task baked)? baking;
+
+    void LayWalls()
+    {
+        if (baking is { } b)
+        {
+            if (!b.baked.IsCompleted) return;
+            solids.gameObject.AddComponent<MeshCollider>().sharedMesh = b.mesh;
+            baking = null;
+            return;
+        }
+        if (walled) return;
+        walled = true;
+        if (place.walls.triangles.Count == 0) return;
+        walls = new Mesh { name = place.name + "'s walls", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+        walls.SetVertices(place.walls.at);
+        walls.SetTriangles(place.walls.triangles, 0);
+        int id = walls.GetInstanceID();
+        baking = (walls, LowWork.Run(() => Physics.BakeMesh(id, false)));
+    }
+
     void LaySolids()
     {
+        LayWalls();
         for (int n = 0; n < SolidsAFrame && laid < place.solids.Count; n++, laid++)
         {
             var b = place.solids[laid];
@@ -128,6 +153,7 @@ public sealed class SmallPlaceShown : MonoBehaviour
         SeatsLaid.Take(this);
         LetFireGo();
         foreach (var c in upper) HighFloors.Drop(c);
+        if (walls != null) Destroy(walls);
         foreach (var f in GetComponentsInChildren<MeshFilter>(true))
             if (f.sharedMesh != null) Destroy(f.sharedMesh);
     }

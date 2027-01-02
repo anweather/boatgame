@@ -24,6 +24,7 @@ public sealed class SmallPlace
     public readonly SettlementPlan plan;
     public readonly TownLight town;
     public readonly List<PlaceSolids.Box> solids;
+    public readonly (List<Vector3> at, List<int> triangles) walls;
     public readonly List<Lamp> landing = new(), doors = new(), rooms = new();
     public readonly List<Vector3> smokes = new(), fires = new();
     public readonly List<LaidSeat> rests = new();
@@ -44,6 +45,7 @@ public sealed class SmallPlace
             VillageSeats.Add(rests, recipe, corner, turn, mirrored);
         }
         solids = PlaceSolids.Of(plan, ground);
+        walls = PlaceSolids.Walls(plan, ground);
         town = new TownLight(plan, ground, sightMost);
         town.LetMakingGo();
         foreach (var k in town.block)

@@ -40,6 +40,7 @@ public static class KitShell
             b.Bounds(out var lo, out var hi);
             Take(lo.x, lo.z, hi.x, hi.z);
         }
+        foreach (var q in r.besides) Take(q.lo.x, q.lo.z, q.hi.x, q.hi.z);
         x0 -= Thick + Cell; z0 -= Thick + Cell; x1 += Thick + Cell; z1 += Thick + Cell;
         int nx = Mathf.CeilToInt((x1 - x0) / Cell), nz = Mathf.CeilToInt((z1 - z0) / Cell);
         var isFree = new bool[nx, nz];
@@ -129,6 +130,8 @@ public static class KitShell
 
     public static bool InFootprint(KitRecipe r, float x, float z)
     {
+        foreach (var q in r.besides)
+            if (q.Holds(x, z)) return true;
         foreach (var b in r.block)
         {
             b.Bounds(out var lo, out var hi);

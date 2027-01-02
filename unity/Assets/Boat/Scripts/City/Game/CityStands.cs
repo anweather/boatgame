@@ -51,9 +51,9 @@ public static class CityStands
         foreach (var k in blocks.kits)
         {
             if (!k.WalkedInto || !wanted(new Vector2(k.corner.x, k.corner.z), Reach)) continue;
-            var mesh = KitMesh.Made();
-            mesh.Add(k.recipe, k.corner, k.turn, k.mirrored);
-            foreach (var skin in mesh.skins) all.Add(Meshed(k.recipe.type, skin.vertices, skin.triangles));
+            KitMesh open = KitMesh.Made(), closed = CityBlocks.Closed();
+            k.Solid(open, closed);
+            foreach (var skin in open.skins.Concat(closed.skins)) all.Add(Meshed(k.recipe.type, skin.vertices, skin.triangles));
         }
         return all;
     }

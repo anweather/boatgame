@@ -248,7 +248,7 @@ public sealed class KitRecipe
     public readonly List<(Vector3 foot, Vector3 head, float wide)> ladders = new();
     public readonly List<KitClimb> climbs = new();
     public readonly List<KitMark> marks = new();
-    public readonly List<KitRoom> rooms = new(), thresholds = new();
+    public readonly List<KitRoom> rooms = new(), thresholds = new(), besides = new();
     readonly List<KitLeaf> leaves = new();
     readonly List<KitLeaf.Choice> choices = new();
 
@@ -294,6 +294,8 @@ public sealed class KitRecipe
     public void Room(Vector3 lo, Vector3 hi, bool walled = true) => rooms.Add(new KitRoom(lo, hi, walled));
 
     public void Threshold(Vector3 lo, Vector3 hi, float face = float.NaN) => thresholds.Add(new KitRoom(lo, hi, true, face));
+
+    public void StandsBeside(Vector3 lo, Vector3 hi) => besides.Add(new KitRoom(lo, hi, true));
 
     public void Shut(string why) => shut = why;
     public readonly List<KitDoor> doors = new();
@@ -495,6 +497,7 @@ public sealed class KitRecipe
         foreach (var s in within) r.within.Add(s.Looked(look(s.look)));
         r.rooms.AddRange(rooms);
         r.thresholds.AddRange(thresholds);
+        r.besides.AddRange(besides);
         foreach (var l in Leaves) r.leaves.Add(l.Looked(look));
         r.doorways = doorways;
         r.shut = shut;
@@ -539,6 +542,7 @@ public sealed class KitRecipe
         foreach (var c in climbs) r.climbs.Add(new KitClimb(c.what, c.treads.ConvertAll(t => t + by), c.crawled));
         foreach (var k in rooms) r.rooms.Add(k.Moved(by));
         foreach (var k in thresholds) r.thresholds.Add(k.Moved(by));
+        foreach (var k in besides) r.besides.Add(k.Moved(by));
         foreach (var d in doors) r.doors.Add(new KitDoor(d.at + by, d.wide, d.high));
         foreach (var t in rests) r.rests.Add(new KitRest(t.at + by, t.facing, t.pose, t.takes, t.piece));
         return r;

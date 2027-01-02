@@ -124,9 +124,9 @@ public static class HeldTowns
         foreach (var b in blocks.blocks.Where(b => !b.open)) HeldIsland.Box(a, "house", b.centre, b.size, Quaternion.Euler(0f, b.yaw, 0f));
         foreach (var k in blocks.kits.Where(k => k.WalkedInto))
         {
-            var mesh = KitMesh.Made();
-            mesh.Add(k.recipe, k.corner, k.turn, k.mirrored);
-            foreach (var skin in mesh.skins) a.solids.Add(HeldIsland.Of(k.recipe.type, skin.vertices, skin.triangles));
+            KitMesh open = KitMesh.Made(), closed = CityBlocks.Closed();
+            k.Solid(open, closed);
+            foreach (var skin in open.skins.Concat(closed.skins)) a.solids.Add(HeldIsland.Of(k.recipe.type, skin.vertices, skin.triangles));
         }
     }
 
@@ -205,7 +205,10 @@ public static class HeldTowns
         var island = HeldIsland.Raised(IslandWorld.Current.NearIsle(world), world);
         var a = HeldIsland.Asked(island, $"world {world}, the near village", cell);
         var on = ((NearIsleLaid)island.plan.made).Plan;
-        Solid(a, PlaceSolids.Of(NearVillageMade.Settlement(on), (x, z) => on.Ground(new Vector2(x, z))), Vector3.zero);
+        float High(float x, float z) => on.Ground(new Vector2(x, z));
+        Solid(a, PlaceSolids.Of(NearVillageMade.Settlement(on), High), Vector3.zero);
+        var (at, triangles) = PlaceSolids.Walls(NearVillageMade.Settlement(on), High);
+        a.solids.Add(HeldIsland.Of("its walls", at, triangles));
         return a;
     }
 

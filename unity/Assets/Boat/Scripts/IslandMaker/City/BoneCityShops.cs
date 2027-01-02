@@ -348,6 +348,7 @@ public static class BoneCityShops
             float hw = full - w - 0.2f, hx = right ? Inset : Inset + w + 0.2f;
             Hump(r, hx, z0 + 0.8f, hw, Mathf.Min(InnHumpDeep, d - 1f), InnHumpHigh, 2, float.NaN);
             KelpCourses(r, hx + 0.05f, hw - 0.1f, z0 + 0.8f + EndArchIn + 0.05f, Mathf.Min(InnHumpDeep, d - 1f) - EndArchIn * 2f - 0.1f, InnHumpHigh + 0.2f, 2, v.age == 3);
+            r.StandsBeside(new Vector3(hx, 0f, z0 + 0.8f), new Vector3(hx + hw, InnHumpHigh, z0 + 0.8f + Mathf.Min(InnHumpDeep, d - 1f)));
         }
         else if (full - w > InnScreenRoom)
         {

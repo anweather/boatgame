@@ -10,7 +10,7 @@ public static partial class CityHouses
     public sealed class HouseTile
     {
         public Vector3 at;
-        public readonly KitMesh whole = new() { leavesApart = true }, plain = new() { plain = true, plainBones = true, leavesWithin = true, leavesApart = true }, block = new() { plain = true, plainBones = true, leavesWithin = true, leavesApart = true }, walkedInto = new() { plainBones = true, leavesApart = true };
+        public readonly KitMesh whole = new() { leavesApart = true }, plain = new() { plain = true, plainBones = true, leavesWithin = true, leavesApart = true }, block = new() { plain = true, plainBones = true, leavesWithin = true, leavesApart = true }, walkedInto = new() { plainBones = true, leavesApart = true }, walkedUpTo = CityBlocks.Closed();
         public readonly HashSet<CityPlot> plots = new();
         public System.Action makeSeen, makeNear;
         public float half;
@@ -120,7 +120,7 @@ public static partial class CityHouses
     {
         foreach (var (k, _) in kits)
         {
-            if (k.WalkedInto) t.walkedInto.Add(k.recipe, k.corner, k.turn, k.mirrored);
+            if (k.WalkedInto) k.Solid(t.walkedInto, t.walkedUpTo);
             t.whole.Add(k.recipe, k.corner, k.turn, k.mirrored);
         }
         if (!grained) return;

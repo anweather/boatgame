@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// What a body cannot walk through in a small place, and what it stands on over the ground, as boxes in the place's frame, read from its own recipes (QuarterPieces.Village as it is gathered), whatever people made it: a building's walls and floor by the kit's own shell (KitShell) where its rooms are walled, else by its storeys, open at each door; a ramp up to every floor that stands over its ground and up every stair and ladder (KitRecipe.ladders), for a body climbs a slope and no step; an upper floor with the hole its stair comes up by, told apart (overhead), for a body under it must not be lifted onto it; decks and jetties along their lines; and of what stands between, each post, log, wall and stone thick enough to stop someone. No wall is higher than the feet look down from (WallHigh). Cloth, nets, leaves, cord and what hangs overhead stop nobody.
+// What a body cannot walk through in a small place, and what it stands on over the ground, as boxes in the place's frame, read from its own recipes (QuarterPieces.Village as it is gathered), whatever people made it: a building's floor by the kit's own shell (KitShell) where its rooms are walled, else by its storeys, and its walls as they are drawn (Walls: each face beside a floor or the ground, from the knees to as high as one jumps; what leans or hangs is left out in a doorway's way, and the steps under a door are the ramp's); a ramp up to every floor that stands over its ground and up every stair and ladder (KitRecipe.ladders), for a body climbs a slope and no step; an upper floor with the hole its stair comes up by, told apart (overhead), for a body under it must not be lifted onto it; decks and jetties along their lines; and of what stands between, each post, log, wall and stone thick enough to stop someone. Cloth, nets, leaves, cord and what hangs overhead stop nobody.
 public static class PlaceSolids
 {
     public readonly struct Box
@@ -61,7 +61,7 @@ public static class PlaceSolids
         }
     }
 
-    public const float RoomsShare = 0.3f, StairWide = 0.8f, Knee = 0.35f, Head = 1.8f, Thin = 0.09f, Least = 0.012f, RampSlope = 0.5f, RampLeast = 0.7f, RampThick = 0.12f, RampSunk = 0.06f, DeckThick = 0.3f, StepOver = 0.05f, SeenOver = 2.7f, WallHigh = 1.75f, WallThick = 0.3f, Straight = 0.94f, StairSlope = 1.15f, HoleRoom = 0.12f, UpperThick = 0.16f;
+    public const float RoomsShare = 0.3f, StairWide = 0.8f, Knee = 0.35f, Head = 1.8f, Thin = 0.09f, Least = 0.012f, RampSlope = 0.5f, RampLeast = 0.7f, RampThick = 0.12f, RampSunk = 0.06f, DeckThick = 0.3f, StepOver = 0.05f, SeenOver = 2.7f, WallThick = 0.3f, Straight = 0.94f, StairSlope = 1.15f, HoleRoom = 0.12f, UpperThick = 0.16f;
 
     static readonly HashSet<string> soft = new()
     {
@@ -78,6 +78,52 @@ public static class PlaceSolids
             else Stops(all, recipe, corner, turn, mirrored, Ground);
         foreach (var (line, half, level) in plan.decks) Deck(all, line, half, level, Ground);
         return all;
+    }
+
+    public const float Upright = 0.1f, Leans = 0.45f, LeansFrom = 1.75f, OverADoor = 1.6f, JumpedTo = 2.8f, WallFrom = 0.5f, DoorClear = 0.2f, BeforeADoor = 2f;
+
+    public static (List<Vector3> at, List<int> triangles) Walls(SettlementPlan plan, Func<float, float, float> height)
+    {
+        var at = new List<Vector3>();
+        var triangles = new List<int>();
+        foreach (var (recipe, corner, turn, mirrored, _) in KitMesh.Gathered(() => QuarterPieces.Village(plan, height)).gathered)
+        {
+            if (recipe.rooms.Count == 0 && recipe.storeys.Count == 0) continue;
+            var drawn = new KitMesh { plainBones = true, leavesApart = true };
+            drawn.Add(recipe, corner, turn, mirrored);
+            var back = Quaternion.Inverse(turn);
+            bool Behind(KitRoom t) => t.Face > (FirstOf(recipe).lo.z + FirstOf(recipe).hi.z) * 0.5f;
+            bool AtADoor(Vector3 p, float low, float high, bool stops)
+            {
+                var l = back * (p - corner);
+                if (mirrored) l.x = recipe.frontage - l.x;
+                return recipe.thresholds.Exists(t => (!stops || high < corner.y + t.lo.y + Knee || low > corner.y + t.lo.y + OverADoor) && l.x > t.lo.x && l.x < t.hi.x && l.z > t.lo.z - (Behind(t) ? DoorClear : BeforeADoor) && l.z < t.hi.z + (Behind(t) ? BeforeADoor : DoorClear));
+            }
+            var floors = new List<float>();
+            foreach (var q in recipe.rooms) floors.Add(corner.y + q.lo.y);
+            foreach (var q in recipe.storeys) floors.Add(corner.y + q.lo.y);
+            bool BesideOne(Vector3 middle, float low, float high, bool leans)
+            {
+                bool Beside(float floor) => low < floor + (leans ? LeansFrom : JumpedTo) && high > floor + WallFrom;
+                return Beside(height(middle.x, middle.z)) || floors.Exists(Beside);
+            }
+            foreach (var k in drawn.skins) Standing(k, at, triangles, BesideOne, AtADoor, soft.Contains(KitMesh.Outdoors(k.look)));
+        }
+        return (at, triangles);
+    }
+
+    static void Standing(KitMesh.Skin k, List<Vector3> at, List<int> triangles, Func<Vector3, float, float, bool, bool> besideOne, Func<Vector3, float, float, bool, bool> atADoor, bool hangs)
+    {
+        for (int i = 0; i + 2 < k.triangles.Count; i += 3)
+        {
+            Vector3 a = k.vertices[k.triangles[i]], b = k.vertices[k.triangles[i + 1]], c = k.vertices[k.triangles[i + 2]], n = Vector3.Cross(b - a, c - a), middle = (a + b + c) / 3f;
+            float low = Mathf.Min(a.y, Mathf.Min(b.y, c.y)), high = Mathf.Max(a.y, Mathf.Max(b.y, c.y)), slope = Mathf.Abs(n.y) / Mathf.Max(n.magnitude, 1e-9f);
+            if (!besideOne(middle, low, high, slope > Leans) || atADoor(middle, low, high, !hangs && slope <= Upright)) continue;
+            for (int v = 0; v < 3; v++) triangles.Add(at.Count + v);
+            at.Add(a);
+            at.Add(b);
+            at.Add(c);
+        }
     }
 
     readonly struct Frame
@@ -106,8 +152,9 @@ public static class PlaceSolids
     {
         var f = new Frame(r, corner, turn, mirrored);
         var shell = OnlyAtTheDoor(r) ? new List<KitShell.Box>() : KitShell.Of(r);
-        foreach (var s in shell) all.Add(f.Box(r.type + (s.floor ? ", floor" : ", wall"), s.lo, s.floor ? s.hi : new Vector3(s.hi.x, Mathf.Min(s.hi.y, FloorOf(r) + WallHigh), s.hi.z)));
-        if (shell.Count == 0) ByStoreys(all, r, f, OnlyAtTheDoor(r));
+        foreach (var s in shell)
+            if (s.floor) all.Add(f.Box(r.type + ", floor", s.lo, s.hi));
+        if (shell.Count == 0) Floor(all, r, f);
         foreach (var t in r.thresholds)
         {
             float middle = (t.lo.x + t.hi.x) * 0.5f;
@@ -160,37 +207,10 @@ public static class PlaceSolids
 
     static float FloorOf(KitRecipe r) => FirstOf(r).lo.y;
 
-    static void ByStoreys(List<Box> all, KitRecipe r, Frame f, bool walled)
+    static void Floor(List<Box> all, KitRecipe r, Frame f)
     {
         var s = FirstOf(r);
         all.Add(f.Box(r.type + ", floor", new Vector3(s.lo.x - WallThick, s.lo.y - DeckThick, s.lo.z - WallThick), new Vector3(s.hi.x + WallThick, s.lo.y, s.hi.z + WallThick)));
-        if (!s.faces && !walled) return;
-        float top = s.lo.y + WallHigh;
-        void Side(bool across, float at, float from, float to)
-        {
-            var gaps = new List<(float from, float to)>();
-            foreach (var t in r.thresholds)
-                if (across && Mathf.Abs(t.Face - at) < 1f) gaps.Add((t.lo.x, t.hi.x));
-                else if (!across && (Mathf.Abs(t.lo.x - at) < 0.8f || Mathf.Abs(t.hi.x - at) < 0.8f) && t.hi.x - t.lo.x < t.hi.z - t.lo.z) gaps.Add((t.lo.z, t.hi.z));
-            gaps.Sort();
-            float open = from;
-            void Wall(float a, float b)
-            {
-                if (b - a < 0.05f) return;
-                all.Add(across ? f.Box(r.type + ", wall", new Vector3(a, s.lo.y - DeckThick, at - WallThick * 0.5f), new Vector3(b, top, at + WallThick * 0.5f)) : f.Box(r.type + ", wall", new Vector3(at - WallThick * 0.5f, s.lo.y - DeckThick, a), new Vector3(at + WallThick * 0.5f, top, b)));
-            }
-            foreach (var (a, b) in gaps)
-            {
-                Wall(open, a);
-                open = Mathf.Max(open, b);
-            }
-            Wall(open, to);
-        }
-        const float half = WallThick * 0.5f;
-        Side(true, s.lo.z - half, s.lo.x - WallThick, s.hi.x + WallThick);
-        Side(true, s.hi.z + half, s.lo.x - WallThick, s.hi.x + WallThick);
-        Side(false, s.lo.x - half, s.lo.z - WallThick, s.hi.z + WallThick);
-        Side(false, s.hi.x + half, s.lo.z - WallThick, s.hi.z + WallThick);
     }
 
     static void Upper(List<Box> all, KitRecipe r, KitStorey s, Frame f)

@@ -117,11 +117,11 @@ public class CityStandsSoonerTests
             Assert.IsNull(l.plain.failed ?? l.whole.failed);
             CollectionAssert.AreEqual(PlainBefore(t.plain), Now(l.plain.packed), "plain, tile " + i);
             CollectionAssert.AreEqual(WholeBefore(t.whole), Now(l.whole.packed), "whole, tile " + i);
-            Assert.AreEqual(t.walkedInto.Triangles > 0, t.open);
+            Assert.AreEqual(t.walkedInto.Triangles + t.walkedUpTo.Triangles > 0, t.open);
             if (l.walked == null) continue;
             l.walked.Make();
             var solid = l.walked.solid;
-            CollectionAssert.AreEqual(KitTogether.Shared(t.walkedInto.skins).SelectMany(g => g).SelectMany(k => k.triangles.Select(c => k.vertices[c])).ToList(), solid.triangles.Select(c => solid.at[c]).ToList());
+            CollectionAssert.AreEqual(KitTogether.Shared(t.walkedInto.skins.Concat(t.walkedUpTo.skins)).SelectMany(g => g).SelectMany(k => k.triangles.Select(c => k.vertices[c])).ToList(), solid.triangles.Select(c => solid.at[c]).ToList());
             solids++;
         }
         Assert.That(solids, Is.GreaterThan(5));
