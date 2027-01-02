@@ -122,4 +122,16 @@ Two of the forty are never put to a model in the game: whoever is rude and whoev
 
 ## Proved
 
-The repeats of two scenes are running; what the rounds say comes here.
+All on one machine, slowed as GitHub's (`pipeline/slow.mjs`), against the images; not on GitHub itself and on no real phone.
+
+| | |
+|---|---|
+| Tests and lint | all pass |
+| The talk scenes (`slow`, `ahead`, `greets`, `friend`, `knock`), three rounds on the last build | all at the first try. The first word came 1.2 to 2.4 s after a sentence when the door took 1 s, 4.5 to 4.9 when it took 4 |
+| One round of all 34 scenes on the last build | 31 at the first try, `slow` at the second; `things` and `friend` failed both times |
+| `things` after that | twice more with the same build, both at the first try. In the round one of the six had not sat down at the bow; the talk has no part in that, but it is not explained |
+| `friend` after that | the scene was at fault: the talk had ended by itself while the friend's phone was still loading, and then it asked for more steps than a slow phone shows. Mended, then three times at the first try |
+| An earlier build, before the second note, two rounds | `slow` failed in both, which led to the lettering fault above. In the second round `six` failed twice, `ahead` twice, and `tied` and `things` needed a second try, on a machine that had grown much slower (phones not in after three minutes). `six` and `tied` passed at the first try in the last round |
+| `try-minds.mjs`, all 23 parts, not slowed, the earlier build | 20 clean; `pilot`, `sea` and `jokes` failed once beside other work and passed when played again |
+
+**To look at first when a run on GitHub is red:** `things` and `slow`.

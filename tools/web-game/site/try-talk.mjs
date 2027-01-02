@@ -207,7 +207,7 @@ async function friend() {
   await types(p, 'this raft is garbage');
   await until(q, (t) => window.heard_.at(-1)?.endsWith(t), Whole, 60000);
   const heard = (await q.evaluate(() => window.heard_)).filter((t) => /She/.test(t));
-  holds('a friend beside them reads the line as it comes, and nothing of it twice', heard.length > 4 && heard.at(-1).endsWith(Whole) && heard.every((t, i) => !i || t.startsWith(heard[i - 1])), `${heard.length} steps, ${heard[0]} ... ${heard.at(-1)}`);
+  holds('a friend beside them reads the line as it comes, and nothing of it twice', heard.length > (isSlow ? 1 : 4) && heard.at(-1).endsWith(Whole) && heard.every((t, i) => !i || t.startsWith(heard[i - 1])), `${heard.length} steps, ${heard[0]} ... ${heard.at(-1)}`);
 }
 
 async function knock() {
