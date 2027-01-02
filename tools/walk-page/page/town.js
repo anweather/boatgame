@@ -343,13 +343,12 @@ export class Town {
 
   *cutting(shape, asked) {
     const level = levelOf(shape, asked);
-    shape.cuts ??= [];
-    const kept = shape.cuts[level]?.deref?.() ?? null;
+    const cuts = (shape.cuts ??= []), kept = cuts[level]?.deref?.() ?? null;
     if (kept) return this.keeps(kept);
     const made = yield* cutOf(shape, level, this.lays), hangs = this.hangs?.[level]?.[this.shapes.indexOf(shape)];
     this.shaded(shape, level, made);
     if (hangs) Object.assign(made, without(made, new Set(hangs)));
-    shape.cuts[level] = new WeakRef(made);
+    cuts[level] = new WeakRef(made);
     return this.keeps(made);
   }
 
