@@ -180,7 +180,9 @@ export class Hand {
     if (job && this[`${job.does}s_`]) return this[`${job.does}s_`](dt, job);
     if (this.comes && (v.on !== 'sea')) return this.follows(dt);
     if (!this.comes && !this.sits && !job && !this.talker) {
-      if (w.walks(this.seat.at, Pace, dt, 0.4)) this.sits = true;
+      if (!w.walks(this.seat.at, Pace, dt, 0.4)) return;
+      w.turns(this.seat.yaw, dt, 4);
+      if (Math.abs(around(this.seat.yaw - w.yaw)) < 0.12) this.sits = true;
       return;
     }
     w.stands(dt);

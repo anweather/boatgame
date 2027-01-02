@@ -8,7 +8,7 @@ import { glassFloat } from './redlamp.js';
 import { SmallFurnace$ } from './crew.js';
 import { flatFar } from './walker.js';
 
-const Holds = 3.4, LetsGo = 1.5, Tries = 26, Near = 24, Seen = 40, Mouth = [457.7, 305.1], AtBellows = [460.55, 302.75], Warm = 0.92;
+const Reach = 4.2, Holds = 3.4, LetsGo = 1.5, Tries = 26, Near = 24, Seen = 40, Mouth = [457.7, 305.1], AtBellows = [460.55, 302.75], Warm = 0.92;
 const Rope = [0.5, 0.4, 0.24], Wood = [0.27, 0.17, 0.1], Pale = [0.62, 0.5, 0.33], Dark = [0.1, 0.07, 0.05], Clear = [0.42, 0.55, 0.53], Still = { axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]] }, Whole = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 export const Works = {
   cord: { who: 'loth', want: 'cord', place: 'home', one: [1317.9, 876.6], two: [1314.4, 881.2], rests: [1315.6, 879], tries: 5, sign: 'hauling', works: 'hauling' },
@@ -124,7 +124,9 @@ export class Hold {
 
   shows(thing) {
     const w = Works[thing], one = this.soul(w.who);
-    if (one && !(one.job?.does === thing)) one.goes(w.two, w.sign, w.tries, () => {}, { does: thing, sign: true, shows: true, quick: 1.15, faces: w.one });
+    if (!one || one.job?.does === thing) return;
+    if (flatFar(w.two, this.minds.player) > Reach) one.pointsAt(one.toward(w.one));
+    else one.goes(w.two, w.sign, w.tries, () => {}, { does: thing, sign: true, shows: true, quick: 1.15, faces: w.one });
   }
 
   done(thing, job) {

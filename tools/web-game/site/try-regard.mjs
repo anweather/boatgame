@@ -84,7 +84,7 @@ async function five(who) {
       m.hold.triesAt = m.raftAt = 1e9;
       const one = m.who(who);
       if (one.v) Object.assign(one, { noticed: 0, hasCome: -1e9 });
-      else one.sit(), (one.hasCome = false);
+      else one.lets(), Object.assign(one, { sits: false, hasCome: false });
     }, [who, laid, regard]);
     await until(p, ([w, x, z]) => ((at) => Math.hypot(at[0] - x, at[2] - z) < 0.9)((({ at, spot }) => at ?? spot)(window.walk.voyage.minds.who(w))) && !window.walk.voyage.minds.who(w).job, [who, ...home], 40000);
     const from = asked.length;
