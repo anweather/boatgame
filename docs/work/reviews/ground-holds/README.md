@@ -8,8 +8,10 @@ The ninth play build has it: `unity/Builds/play-full-speed-9`, of commit 848f397
 
 ## What is not right
 
-- On the plank walk the finished rock differs from what one stands on before it: at the first ledge the ground lies 34.3 m up until 20 s after the island has come, then
-  30.7 m; at the other four it moves by at most 0.6 m. A player who stands there then drops 3.6 m. The drawn rock changes at the same moment.
+- **In the ninth build itself** the first ledge of the plank walk drops 3.6 m under a player about 20 s after the island has come. It is mended on this branch, after the build
+  (below); the read me says to wait half a minute on the landing.
+- While a block waits for somebody who stands on it, its whole 64 m are drawn and solid in the 2 m form, coarser than what lies round it. It was not looked at in pictures.
+- The cone city's six places were not asked with the islands tool, which ran out of the 8 GB it was given; in the game's runs they moved by 0.03 m at most.
 - The fallen-stone pass still ends as late as before: 97 s in the cone city, 133 s in the cliff city (107 s in the run before the mend). It no longer matters to the feet, but the
   rock's look still changes then.
 - Nobody has played the ninth yet.
@@ -35,6 +37,26 @@ The finished rock against itself, made with and without what is solid first (`is
 all the same to the bit. What is solid first is made within 0.4 to 1 s, 5 to 8 MB.
 
 The game's own memory at most, MB, in the same runs: cone city 9534 (before 9172 and 9518), cliff city 9064 (9193), dam 5844 (6134), plank walk 6308 (6677).
+
+## The ledge that dropped, and how it waits
+
+The early rock is not wrong there, and nothing is cut out or falls: a block is made solid at 2 m fineness first, and round a player the 1 m rock takes its place afterwards. On the
+steep lip over the landing the two lie 3.6 m apart. It was always so; only now does one stand there in time to feel it. On the headland the tests share, 183 of 1469 tops
+would move somebody by more than 0.6 m.
+
+So a block stays as it is, drawn and solid, while its finer form would move whoever stands on it by more than half a metre (`CliffFeet.Moves`, `CliffStream.Waits`), and changes when
+they have walked on. In the game, on a test build after the ninth: a body stood on the first ledge for 47 s at 34.26 m, walked aside, and found it at 30.67 when it came back; on
+the last ledge 45 s at 34.86, then 34.24.
+
+How far each change would move somebody at the measured places (`island-sums swaps <island> <x,y,z;...>`): a block's own piece in place of what was solid first, 0.01 m at most; the
+finest rock in place of that:
+
+| | over 0.6 m | the others, at most |
+|---|---|---|
+| the plank walk, 7 places | the first ledge 3.64 m, the last 0.63 m: both wait now | 0.25 m |
+| the dam, 7 places | none | 0.29 m |
+| the cliff city, 14 places | none | 0.00 m |
+| the cone city, 6 places (in the game) | none | 0.03 m |
 
 ## Before: the eighth build
 
@@ -93,3 +115,11 @@ Mended, with as many plants as before:
 
 On the Valley Island one stands among the plants on foot, where the width never changed; a third of what is left there is asking which squares are in the picture.
 
+## Tests
+
+- `Tests.Integration.Islands`, plain: 2136 of 2137 in 30 min; red is the known `PlacedSplitIsPlacedOnOneThread(False)` (#1832).
+- Long, those that name this branch's or the eighth build's changes: Integration.Islands 29 of 29, Islandmaker 2 of 2, Landplan 171 with 19 skipped, Integration.Holds 20 of 22. The two reds there
+  are volcanoes, 2/537591670 and 3/536150048. The write-up of #728 (`docs/work/reviews/rocks-by-threads/` on its own branch) has both failing without
+  that work too, the first with the same number as here (17 in the hundred of the ledge seen), and mends the first.
+- Plain: Landplan 1246 with 5 skipped, Look 268, Land 395, all passed.
+- Lint: six errors, none in a file of this branch (five files that no longer run in the browser, and names in `PictureHeld.cs` and `RobotBody.cs`).
