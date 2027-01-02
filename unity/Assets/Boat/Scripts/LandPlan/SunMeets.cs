@@ -111,15 +111,24 @@ public static class SunMeets
         var met = new bool[parts.Count][];
         for (int p = 0; p < met.Length; p++) met[p] = new bool[parts[p].tris.Length / 3];
         Laid own = new(parts), hides = always == null ? own : new(always);
+        int widest = Widest(parts);
         foreach (var light in toLight)
         {
             var way = new Way(light, parts);
             if (way.high == 0) return met;
             way.Lay(own);
             if (hides != own) way.Lay(hides);
-            LowWork.For(0, own.strips, s => Strip(own, hides, s, way.wide, met));
+            LowWork.For(0, own.strips, s => Strip(own, hides, s, way.wide, Math.Max(way.wide, widest), met));
         }
         return met;
+    }
+
+    static int Widest(IReadOnlyList<Part> parts)
+    {
+        Vector3 lo = Vector3.one * float.MaxValue, hi = Vector3.one * float.MinValue;
+        foreach (var part in parts)
+            foreach (var p in part.at) (lo, hi) = (Vector3.Min(lo, p), Vector3.Max(hi, p));
+        return hi.x < lo.x ? 0 : Mathf.CeilToInt(new Vector2(hi.x - lo.x, hi.z - lo.z).magnitude / Dot) + 3;
     }
 
     static readonly Stack<Depth> kept = new();
@@ -149,12 +158,12 @@ public static class SunMeets
         lock (kept) kept.Clear();
     }
 
-    static void Strip(Laid own, Laid hides, int strip, int wide, bool[][] met)
+    static void Strip(Laid own, Laid hides, int strip, int wide, int widest, bool[][] met)
     {
         if (own.crossing[strip].Count == 0) return;
-        var depth = Taken(wide * StripDots);
-        Array.Fill(depth.always, float.MinValue);
-        Array.Fill(depth.near, float.MinValue);
+        var depth = Taken(widest * StripDots);
+        Array.Fill(depth.always, float.MinValue, 0, wide * StripDots);
+        Array.Fill(depth.near, float.MinValue, 0, wide * StripDots);
         int foot = strip * StripDots;
         foreach (var (p, t) in hides.crossing[strip]) Dots(hides.At(p, t), foot, wide, depth.always, null, 0);
         if (own != hides)

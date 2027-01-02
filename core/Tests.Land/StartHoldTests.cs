@@ -116,4 +116,30 @@ public class StartHoldTests
             if (waited > StartHold.FormsFor) Assert.AreEqual(StartHold.FirstTime, hold.Line);
         Assert.That(waited, Is.EqualTo(StartHold.FormsForTheFirstTime).Within(1f));
     }
+
+    static int Uncovered(StartHold hold, params float[] pictures)
+    {
+        for (int k = 0; k < pictures.Length; k++)
+            if (hold.Uncovers(pictures[k])) return k + 1;
+        return -1;
+    }
+
+    [Test]
+    public void TheDarkStaysOverTheLongPicturesThatOpenTheGameAsMeasured()
+    {
+        var hold = new StartHold();
+        Assert.That(hold.Covers, Is.True);
+        Assert.That(Uncovered(hold, 4.02f, 0.251f, 0.108f, 0.1f, 0.02f, 0.012f, 0.009f, 0.008f, 0.008f), Is.EqualTo(8));
+        Assert.That(hold.Covers, Is.False);
+        Assert.That(Uncovered(new StartHold(), 0.01f, 0.01f, 0.01f, 0.01f), Is.EqualTo(4), "where nothing is long it is over at once");
+    }
+
+    [Test]
+    public void AMachineWhosePicturesAreAlwaysLongIsNotKeptInTheDark()
+    {
+        var hold = new StartHold();
+        float dark = 0f;
+        while (!hold.Uncovers(0.08f)) dark += 0.08f;
+        Assert.That(dark, Is.LessThan(StartHold.CoversFor));
+    }
 }

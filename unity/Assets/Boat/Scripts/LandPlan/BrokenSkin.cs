@@ -14,9 +14,9 @@ public sealed partial class BrokenSkin
 {
     public const int Cells = 32;
 
-    public readonly List<Vector3> at = new();
-    public readonly List<int> tris = new();
-    public readonly List<StoneFace> faces = new();
+    public readonly List<Vector3> at;
+    public readonly List<int> tris;
+    public readonly List<StoneFace> faces;
 
     readonly BrokenCliffs of;
     readonly BrokenCliffs.Seen seen;
@@ -29,6 +29,38 @@ public sealed partial class BrokenSkin
         this.cell = cell;
         seen = new BrokenCliffs.Seen(cell >= 2f);
         hold = of.Hold(cell);
+        lists = SkinBench.Here.Lists();
+        (at, tris, faces, sides, rims, farther, leftOff, borders, crossed, crossings, rimAt) = (lists.at, lists.tris, lists.faces, lists.sides, lists.rims, lists.farther, lists.leftOff, lists.borders, lists.crossed, lists.crossings, lists.rimAt);
+    }
+
+    internal sealed class Lists
+    {
+        public readonly List<Vector3> at = new();
+        public readonly List<int> tris = new(), leftOff = new();
+        public readonly List<StoneFace> faces = new();
+        public readonly List<bool> sides = new(), rims = new(), farther = new();
+        public readonly List<byte> borders = new();
+        public readonly Dictionary<int, int> crossed = new();
+        public readonly List<(Vector3 at, Vector3 n, StoneFace face)> crossings = new();
+        public readonly Dictionary<Vector3, int> rimAt = new();
+    }
+
+    readonly Lists lists;
+
+    public void Spent()
+    {
+        at.Clear();
+        tris.Clear();
+        leftOff.Clear();
+        faces.Clear();
+        sides.Clear();
+        rims.Clear();
+        farther.Clear();
+        borders.Clear();
+        crossed.Clear();
+        crossings.Clear();
+        rimAt.Clear();
+        SkinBench.Here.lists = lists;
     }
 
     public static float Size(float cell) => Cells * cell;
@@ -85,16 +117,16 @@ public sealed partial class BrokenSkin
         return low;
     }
 
-    readonly List<bool> sides = new();
+    readonly List<bool> sides;
     float[] ground, heaped;
     KeptHere[] spares;
     bool[] solid, joints;
-    readonly Dictionary<int, int> crossed = new();
-    readonly List<(Vector3 at, Vector3 n, StoneFace face)> crossings = new();
+    readonly Dictionary<int, int> crossed;
+    readonly List<(Vector3 at, Vector3 n, StoneFace face)> crossings;
 
     public const int S = Cells + 2;
 
-    sealed class Bench
+    internal sealed class Bench
     {
         public readonly float[] ground = new float[S * S], heaped = new float[S * S];
         public readonly KeptHere[] spares = new KeptHere[S * S];
@@ -103,7 +135,7 @@ public sealed partial class BrokenSkin
         public readonly int[] index = new int[S * S * S];
     }
 
-    [ThreadStatic] static Bench mine;
+    static Bench mine => SkinBench.Here.grid;
 
     public const float Slack = 0.035f;
 
@@ -126,7 +158,7 @@ public sealed partial class BrokenSkin
     void Make(int ox, int oy, int oz)
     {
         (originX, originY, originZ) = (ox, oy, oz);
-        var bench = mine ??= new Bench();
+        var bench = mine;
         (ground, heaped, spares, joints, solid) = (bench.ground, bench.heaped, bench.spares, bench.joints, bench.solid);
         Array.Clear(solid, 0, solid.Length);
         if (of.Faced)

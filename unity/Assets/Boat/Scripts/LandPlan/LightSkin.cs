@@ -5,7 +5,7 @@ using UnityEngine;
 
 public sealed partial class LightSkin
 {
-    struct Edge
+    internal struct Edge
     {
         public float cost;
         public int a, b, agesA, agesB;
@@ -17,7 +17,9 @@ public sealed partial class LightSkin
     readonly bool[] held, dead;
     readonly byte[] walls;
     readonly Func<Vector3, float> eased;
-    readonly List<int> ringA = new(), ringB = new();
+    readonly List<int> ringA, ringB;
+    readonly int points, faces;
+    readonly Desk desk;
     readonly int[] marked;
     int mark;
     Edge[] heap;
@@ -27,24 +29,29 @@ public sealed partial class LightSkin
 
     public LightSkin(Vector3[] at, int[] tris, Func<int, bool> holds = null, float cube = 0f, float under = 0f, Func<Vector3, float> eased = null, bool[] kinds = null)
     {
-        int n = at.Length;
+        int n = points = at.Length;
+        faces = tris.Length / 3;
         this.eased = eased;
-        this.at = (Vector3[])at.Clone();
-        corner = (int[])tris.Clone();
-        q = new double[n * 11];
-        head = new int[n];
-        tail = new int[n];
-        ages = new int[n];
-        marked = new int[n];
-        held = new bool[n];
-        next = new int[tris.Length];
-        dead = new bool[tris.Length / 3];
-        walls = new byte[n];
+        desk = SkinBench.Here.Desk();
+        (ringA, ringB) = (desk.ringA, desk.ringB);
+        this.at = SkinBench.AtLeast(ref desk.at, n);
+        Array.Copy(at, this.at, n);
+        corner = SkinBench.AtLeast(ref desk.corner, tris.Length);
+        Array.Copy(tris, corner, tris.Length);
+        q = SkinBench.AtLeast(ref desk.q, n * 11);
+        head = SkinBench.AtLeast(ref desk.head, n);
+        tail = SkinBench.AtLeast(ref desk.tail, n);
+        ages = SkinBench.AtLeast(ref desk.ages, n);
+        marked = SkinBench.AtLeast(ref desk.marked, n);
+        held = SkinBench.AtLeast(ref desk.held, n);
+        next = SkinBench.AtLeast(ref desk.next, tris.Length);
+        dead = SkinBench.AtLeast(ref desk.dead, faces);
+        walls = SkinBench.AtLeast(ref desk.walls, n);
         if (cube > 0f)
             for (int v = 0; v < n; v++) walls[v] = (byte)((Wall(at[v].x, cube) ? 1 : 0) | (Wall(at[v].y + under, cube) ? 2 : 0) | (Wall(at[v].z, cube) ? 4 : 0));
-        Array.Fill(head, -1);
+        Array.Fill(head, -1, 0, n);
         for (int v = 0; v < n; v++) held[v] = holds != null && holds(v);
-        for (int t = 0; t < dead.Length; t++)
+        for (int t = 0; t < faces; t++)
         {
             int a = corner[3 * t], b = corner[3 * t + 1], c = corner[3 * t + 2];
             var cross = Vector3.Cross(at[b] - at[a], at[c] - at[a]);
@@ -62,7 +69,7 @@ public sealed partial class LightSkin
             Plane(b, m, at[a], area);
             Plane(c, m, at[a], area);
         }
-        for (int t = 0; t < dead.Length; t++)
+        for (int t = 0; t < faces; t++)
             if (!dead[t])
                 for (int k = 0; k < 3; k++)
                 {
@@ -74,8 +81,8 @@ public sealed partial class LightSkin
                     Plane(b, m, at[a], along.sqrMagnitude);
                 }
         if (kinds != null) Parted(kinds);
-        heap = new Edge[Math.Max(16, tris.Length)];
-        for (int t = 0; t < dead.Length; t++)
+        heap = desk.heap == null || desk.heap.Length < tris.Length ? desk.heap = new Edge[Math.Max(16, tris.Length)] : desk.heap;
+        for (int t = 0; t < faces; t++)
             if (!dead[t])
                 for (int k = 0; k < 3; k++)
                 {
@@ -328,61 +335,20 @@ public sealed partial class LightSkin
         return true;
     }
 
-    public void Crumbs(float least)
-    {
-        var from = new int[at.Length];
-        Array.Fill(from, -1);
-        var line = new List<int>();
-        for (int v = 0; v < at.Length; v++)
-        {
-            if (from[v] >= 0 || head[v] < 0) continue;
-            line.Clear();
-            line.Add(v);
-            from[v] = v;
-            Vector3 lo = at[v], hi = lo;
-            bool holds = false;
-            for (int k = 0; k < line.Count; k++)
-            {
-                lo = Vector3.Min(lo, at[line[k]]);
-                hi = Vector3.Max(hi, at[line[k]]);
-                holds |= held[line[k]];
-                for (int c = head[line[k]]; c >= 0; c = next[c])
-                    if (!dead[c / 3])
-                        for (int i = 0; i < 3; i++)
-                        {
-                            int o = corner[c / 3 * 3 + i];
-                            if (from[o] >= 0) continue;
-                            from[o] = v;
-                            line.Add(o);
-                        }
-            }
-            if (holds || (hi - lo).magnitude >= least) continue;
-            foreach (int o in line)
-            {
-                for (int c = head[o]; c >= 0; c = next[c])
-                    if (!dead[c / 3])
-                    {
-                        dead[c / 3] = true;
-                        left--;
-                    }
-                head[o] = -1;
-            }
-        }
-    }
-
     public (Vector3[] at, int[] tris) Now() => Now(out _);
 
     public (Vector3[] at, int[] tris) Now(out int[] from)
     {
         from = new int[left];
         int kept = 0;
-        var index = new int[at.Length];
-        var some = new List<Vector3>();
-        var tris = new List<int>(left * 3);
-        for (int t = 0; t < dead.Length; t++)
+        var index = SkinBench.AtLeast(ref desk.from, points);
+        var some = desk.some;
+        some.Clear();
+        var tris = new int[left * 3];
+        for (int t = 0; t < faces; t++)
         {
             if (dead[t]) continue;
-            from[kept++] = t;
+            from[kept] = t;
             for (int k = 0; k < 3; k++)
             {
                 int v = corner[3 * t + k];
@@ -391,9 +357,10 @@ public sealed partial class LightSkin
                     some.Add(at[v]);
                     index[v] = some.Count;
                 }
-                tris.Add(index[v] - 1);
+                tris[3 * kept + k] = index[v] - 1;
             }
+            kept++;
         }
-        return (some.ToArray(), tris.ToArray());
+        return (some.ToArray(), tris);
     }
 }

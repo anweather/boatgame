@@ -640,6 +640,7 @@
     <GameModuleFile Include="$(Game)LandPlan/SidesInPicture.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SkinBed.cs"                                  Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SkinCorner.cs"                               Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/SkinBench.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SkinSeams.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SkinShards.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SkyOpenness.cs"                              Module="landplan" />

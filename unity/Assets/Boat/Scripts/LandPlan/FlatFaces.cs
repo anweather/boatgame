@@ -9,13 +9,16 @@ public static class FlatFaces
     public static void Merge(List<Vector3> at, List<int> tris, List<StoneFace> faces, List<bool> fixedAt, float slack)
     {
         int n = at.Count, m = faces.Count;
-        var p = at.ToArray();
-        var t = tris.ToArray();
-        var gone = new bool[m];
-        var normal = new Vector3[m];
+        var bench = SkinBench.Here;
+        var p = SkinBench.AtLeast(ref bench.points, n);
+        at.CopyTo(p);
+        var t = SkinBench.AtLeast(ref bench.corners, 3 * m);
+        tris.CopyTo(t);
+        var gone = SkinBench.AtLeast(ref bench.gone, m);
+        var normal = SkinBench.AtLeast(ref bench.normals, m);
         for (int k = 0; k < m; k++) normal[k] = Vector3.Cross(p[t[3 * k + 1]] - p[t[3 * k]], p[t[3 * k + 2]] - p[t[3 * k]]).normalized;
-        var round = new List<int>[n];
-        for (int k = 0; k < 3 * m; k++) (round[t[k]] ??= new List<int>(8)).Add(k / 3);
+        var round = bench.Round(n);
+        for (int k = 0; k < 3 * m; k++) round[t[k]].Add(k / 3);
         var beside = new List<int>(16);
         for (int pass = 0; pass < Passes; pass++)
         {
@@ -23,7 +26,7 @@ public static class FlatFaces
             for (int v = 0; v < n; v++)
             {
                 var mine = round[v];
-                if (mine == null || mine.Count < 3 || fixedAt[v]) continue;
+                if (mine.Count < 3 || fixedAt[v]) continue;
                 beside.Clear();
                 foreach (int k in mine)
                     for (int c = 0; c < 3; c++)
@@ -52,29 +55,28 @@ public static class FlatFaces
                         if (t[3 * k + c] == v) t[3 * k + c] = best;
                     round[best].Add(k);
                 }
-                round[v] = null;
+                mine.Clear();
                 merged++;
             }
             if (merged * 50 < n) break;
         }
-        var place = new int[n];
+        var place = SkinBench.AtLeast(ref bench.places, n);
         at.Clear();
         for (int v = 0; v < n; v++)
         {
-            if (round[v] == null || round[v].Count == 0) continue;
+            if (round[v].Count == 0) continue;
             place[v] = at.Count;
             at.Add(p[v]);
         }
         tris.Clear();
-        var kept = new List<StoneFace>(m);
+        int kept = 0;
         for (int k = 0; k < m; k++)
         {
             if (gone[k]) continue;
             for (int c = 0; c < 3; c++) tris.Add(place[t[3 * k + c]]);
-            kept.Add(faces[k]);
+            faces[kept++] = faces[k];
         }
-        faces.Clear();
-        faces.AddRange(kept);
+        faces.RemoveRange(kept, m - kept);
 
         bool Fits(int v, int u)
         {
