@@ -44,7 +44,7 @@ export function sound(p, world, now = 0, entry = {}, isWith = undefined) {
   if (m.why === 'given' && !m.held) return null;
   if (m.why === 'happened' && p.what === 'told' && !world.words.has(p.thing)) return null;
   if (m.why === 'happened') Object.assign(m, { what: p.what, ...(typeof p.thing === 'string' && p.thing && (world.knows(p.thing) || world.words.has(p.thing)) ? { thing: p.thing } : {}), ...(p.what === 'granted' && world.wantOf(person.id, p.which) ? { which: p.which } : {}) });
-  if (m.why === 'said') m.chose = { do: 'say', with: topics.includes(p.chose?.with) ? p.chose.with : '', say: cleaned(p.chose?.say, 48) };
+  if (m.why === 'said') m.chose = world.matters?.get(p.chose?.do === 'open' ? p.chose.with : '')?.who === person.id ? { do: 'open', with: p.chose.with, say: cleaned(p.chose.say, 48) } : { do: 'say', with: topics.includes(p.chose?.with) ? p.chose.with : '', say: cleaned(p.chose?.say, 48) };
   Object.assign(m, { today: (Array.isArray(p.today) ? p.today.slice(-12) : []).filter((r) => isSeen(r, world)), topics: some(p.topics, topics, 12), wears: null });
   const wears = m.spoken ? wearsOf(p.wears) : null;
   if (wears) m.wears = wears;

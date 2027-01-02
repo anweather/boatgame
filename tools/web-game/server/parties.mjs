@@ -235,7 +235,7 @@ export class Parties {
   saw(seat, v, at) {
     if (!seat.crew || !this.remembers) return false;
     this.remembers.tellsNews(seat.party.world, seat.crew, v, at, 1 + this.matesOf(seat).length);
-    return this.remembers.saw(seat.crew, v, at);
+    return this.remembers.saw(seat.crew, v, at, [...seat.party.seats.values()].filter((s) => s !== seat && s.line).length);
   }
 
   stands(seat) {

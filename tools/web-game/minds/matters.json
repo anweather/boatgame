@@ -1,0 +1,138 @@
+{
+  "matters": [
+    {
+      "id": "sank", "who": "loth", "door": "seen", "weight": 2,
+      "about": "which of your boats sank",
+      "near": "one boat that you do not count with the others",
+      "sort": "somebody who has been out past the reef, or has brought something heavy all the way with their own hands",
+      "is": "Of your twenty boats one sank: tied to the dock, in a calm, on its first evening. You had left one peg hole open and said \"soon\". Since then you put a thumb in every hole before you sleep.",
+      "short": "that the boat that sank did so at the dock, for one open peg hole",
+      "says": "peg ?holes?\\b|\\bholes?\\b.*\\b(left|open|forgot\\w*|thumb|soon)\\b|\\b(sank|sunk)\\b.*\\b(dock|tied|calm|evening)\\b|\\b(dock|tied|calm|evening)\\b.*\\b(sank|sunk)\\b",
+      "hears": "\\b(which|why|how|when|where|what|tell)\\b.*\\b(sank|sunk|sink)\\b|\\b(boat|one) (that|which|you) (sank|lost)\\b|\\bever (lost|lose) a boat\\b|\\b(boat|one) you do not count\\b",
+      "ways": [
+        { "id": "out", "if": ["been away"], "how": "they have been out past the reef themselves, and came in again", "button": "I have been out there. Which one sank?" },
+        { "id": "mast", "if": ["did loth mast"], "how": "they brought the long mast down to your crutches", "button": "The mast is down. Which one sank?" }
+      ],
+      "closed": { "deed": "look sea", "say": "One I do not count. Not to somebody who has only stood on sand." },
+      "say": "It sank at the dock. Tied up, no wind. I had left one peg hole open and said soon. Now I put a thumb in every hole before I sleep."
+    },
+    {
+      "id": "yes", "who": "loth", "door": "felt", "weight": 2,
+      "about": "what it was that Sukir once said yes to",
+      "near": "Sukir, and the one time he did not say no",
+      "sign": "you begin, stop in the middle, and run your thumb along the plank",
+      "is": "Everybody called your first boat beautiful. Sukir walked round it twice. You asked him whether it was crooked, and he said yes. You married him that summer.",
+      "short": "that Sukir's one yes was to \"is it crooked?\", and that you married him for it",
+      "says": "\\bcrooked\\b.*\\b(yes|married|sukir|he said|first boat)\\b|\\b(yes|married|sukir|first boat)\\b.*\\bcrooked\\b|\\bcalled it beautiful\\b|\\bround it twice\\b",
+      "hears": "\\b(what|when|why|how|tell)\\b.*\\b(sukir|he|husband)\\b.*\\b(say|said|says) yes\\b|\\bsaid yes\\b.*\\?|\\b(how|why|when)\\b.*\\b(marry|married|meet|met)\\b.*\\b(sukir|husband|him)\\b",
+      "ways": [
+        { "id": "wood", "if": ["gave loth driftwood"], "how": "they brought you driftwood without being asked what it was for", "button": "I brought you wood. What did he say yes to?" },
+        { "id": "two", "if": ["with friend", "known loth"], "how": "they have come with a friend, and you have seen how the two stand beside one another", "button": "We are two as well. What was the yes?" }
+      ],
+      "closed": { "deed": "look crutches", "say": "Sukir said yes once. It was the day he... No. This plank wants turning." },
+      "say": "They all called my first boat beautiful. He walked round it twice. I asked, is it crooked? He said yes. I married him that summer."
+    },
+    {
+      "id": "name", "who": "loth", "door": "hidden", "weight": 3,
+      "about": "what you whisper to a boat as you push it off",
+      "is": "Every boat you push off gets a name from you, whispered once at the stern, and nobody has ever been told one. The player's raft has one too, though you did not build it: Soon. So that it comes back soon.",
+      "short": "that you whisper a name to each boat, and that their raft is called Soon",
+      "says": "\\bwhisper\\w* (it|one|a name|names?|soon)\\b|\\b(called|name is|named|call (it|her)) soon\\b|\\b(each|every|all)\\b.*\\b(boats?|one|them)\\b.*\\b(has|have|gets?|got|give|gave|given) (it |them |her )?an? name\\b|\\b(i|she) (give|gave|gives) (it|each|every|them|her|yours)\\b.*\\bname\\b",
+      "hears": "\\b(what|do|did|you|tell)\\b.*\\b(say|said|whisper\\w*|mutter\\w*)\\b.*\\b(to (it|her|them|the (boats?|raft|canoes?))|when you push|as you push)\\b|\\b(do|does|did|has|have)\\b.*\\b(boats?|raft|canoes?)\\b.*\\bnames?\\b|\\bname of (the|my|our|your) (raft|boat)\\b",
+      "ways": [
+        { "id": "pole", "if": ["did loth pole"], "how": "they brought you word of what became of a thing you had made and sent away", "button": "I saw where yours go. What do you tell them?" },
+        { "id": "far", "if": ["been caps", "been mountain"], "how": "they have been to the caps and to the mountain, and you were the one who watched the raft go", "button": "You saw me off twice. What did you say then?" }
+      ],
+      "say": "Each one gets a name when I push. Once, low, and nobody hears. I did not build yours, but it has one. Soon. So that it comes back soon."
+    },
+    {
+      "id": "measure", "who": "loth", "door": "late", "weight": 1,
+      "about": "what you measured by them",
+      "is": "You will lay out your next boat in lengths of this player instead of your feet, for they stand stiller than a post. How many it comes to you do not know yet. You want a night to count it.",
+      "short": "that the next boat is being laid out in lengths of them",
+      "says": "\\blengths? of (you|them|this player)\\b|\\b(measur\\w*|count\\w*|lay|laying|laid|lays)\\b.*\\b(in|by) you\\b|\\b(two|three|four|five|many) of you and\\b|\\bnot in (my )?feet\\b",
+      "hears": "\\b(what|why|did|do|are|were)\\b.*\\b(measur\\w*|count\\w*)\\b.*\\b(me|by me|from me|my)\\b|\\bwhat did you need me for\\b|\\bhow (long|tall) am i\\b",
+      "ways": [
+        { "id": "post", "if": ["did loth cord"], "how": "they held the end of your cord and stood still", "button": "I was your post. What did you measure?" },
+        { "id": "still", "if": ["silent loth"], "how": "they once stood beside you through a whole silence and did not fidget, and you had your cord out", "button": "I stood still for you. Did you measure me?" }
+      ],
+      "say": "You. My feet change with the cold, and you stood like a post. The next boat I lay out in lengths of you. How many, I count tonight.",
+      "later": {
+        "by": "kas", "place": "home", "hours": 20,
+        "back": "what Loth told the player lately: that she would lay her next boat out in lengths of them",
+        "is": "She has counted it. It comes to four of this player and a foot. She calls it out over the whole beach, you heard it from the tree, and you have begun to measure trees the same way: yours is nine of them.",
+        "says": "\\bfour of (you|this player) and\\b|\\b(count|measur)\\w* (it |them )?in you\\b|\\bnine of you\\b|\\blengths? of you\\b",
+        "say": "Loth told you she would count in you. She has! Four of you and a foot, she calls it over the whole beach. My tree is nine of you. Nearly nine."
+      }
+    },
+    {
+      "id": "shells", "who": "zer", "door": "seen", "weight": 1,
+      "about": "how you cheat at shells",
+      "near": "how it is that you always win at shells",
+      "sort": "somebody who has sat down beside you for a while, or has brought you word from over there",
+      "is": "You do not cheat with your hands. Neth does it: he begins a story, whoever plays waits for the end of it and forgets their shells. That is why you have not ended this one for him since last winter.",
+      "short": "that Neth's story without an end is how you win at shells",
+      "says": "\\bneth\\b.*\\b(stor(y|ies)|begins?)\\b.*\\b(shells?|win|play\\w*|forgets?|cheat\\w*)\\b|\\b(shells?|win|cheat\\w*|plays?)\\b.*\\bneth\\b.*\\b(story|begins?|talks?)\\b|\\bwaits? for the end\\b",
+      "hears": "\\bhow\\b.*\\b(cheat|win)\\b|\\b(cheat|win)\\w*\\b.*\\bshells\\b.*\\?|\\bteach me\\b.*\\b(cheat|shells)\\b|\\b(trick|secret)\\b.*\\bshells\\b|\\bwhy do you (always )?win\\b",
+      "ways": [
+        { "id": "sat", "if": ["sat zer"], "how": "they sat down beside you and stayed a while", "button": "I sat with you. How do you cheat, then?" },
+        { "id": "word", "if": ["did zer amber"], "how": "they went over the water to look up once, and came back to tell you", "button": "I told you what I saw. Now the shells." }
+      ],
+      "closed": { "deed": "look sea", "say": "I win at shells, and there is a reason. I do not tell it standing up." },
+      "say": "My hands are honest. Neth begins a story, and they all wait for the end and forget their shells. I have not ended that one since last winter. Why would I?"
+    },
+    {
+      "id": "sentence", "who": "zer", "door": "felt", "weight": 2,
+      "about": "how Neth asked you to marry him",
+      "near": "the first sentence of Neth's that you ended for him",
+      "sign": "you take a shell from the row, hold it shut in your hand, and say what the wind is",
+      "is": "Neth got as far as \"Would you\" and stuck. You ended it for him, wrongly and on purpose: \"hold this net\". He held it until dark. So in the morning you had to ask him yourself, and it is the only thing you ever asked anybody for.",
+      "short": "that Neth stuck at \"Would you\", held a net until dark, and that you did the asking",
+      "says": "\\bhold (this|the|that|my) net\\b|\\bheld (it|an?|the|that)( net)? (until|till|net)\\b|\\b(he|neth) (got|came) as far as\\b|\\bi (had to ask|asked) (him|neth)\\b|\\bwould you,? and\\b",
+      "hears": "\\b(how|what|when|did|who|tell)\\b.*\\b(ask\\w*|propose\\w*|say|said|begin|began)\\b.*\\b(you to marry|marry (him|you|neth)|first sentence|marriage)\\b|\\b(how|when|why) did\\b.*\\b(you|neth)\\b.*\\b(marry|get married)\\b|\\b(how|when|where)\\b.*\\bmeet (him|neth|your husband)\\b|\\b(did|how|when|what)\\b.*\\bneth\\b.*\\b(propose\\w*|ask you)\\b",
+      "ways": [
+        { "id": "quiet", "if": ["silent zer"], "how": "they once stayed beside you and said nothing at all, which hardly anybody can", "button": "I can be quiet. What did Neth begin?" },
+        { "id": "loth", "if": ["opened yes"], "how": "Loth has told them how it was with her and Sukir, and Loth tells nobody anything", "button": "Loth told me of hers. How was yours?" }
+      ],
+      "closed": { "deed": "look sea", "say": "The first sentence I ever ended for him was... The wind has gone round. Do you hear?" },
+      "say": "He got as far as would you, and stuck. I said, hold this net. He held it until dark. So in the morning I asked him. It is the only thing I ever asked for."
+    },
+    {
+      "id": "ear", "who": "zer", "door": "hidden", "weight": 3,
+      "about": "why you turn your head when somebody comes from the left",
+      "is": "Since last winter your left ear hears nothing but sea. Neth sits on that side. You used to end his sentences because you knew him; now you end them because you only hear the beginnings. He has not noticed. Nobody has.",
+      "short": "that your left ear hears nothing but sea, and that Neth has not noticed",
+      "says": "\\b(left|one|this|that) ear\\b|\\b(only )?hear (only )?the beginnings?\\b|\\bdeaf\\b|\\bhears? nothing but (the )?sea\\b",
+      "hears": "\\b(did|do|didn'?t|don'?t|can|can'?t)\\b.*\\byou\\b.*\\bhear\\b.*\\b(left|fall|fell|splash|that side)\\b|\\b(your|left) ears?\\b|\\bwhy do you turn your head\\b|\\b(are|going) (you )?deaf\\b",
+      "ways": [
+        { "id": "splash", "if": ["fell in", "known zer"], "how": "they fell in the water on your left, and you, who hear everything, said nothing of it", "button": "I fell in, on your left. You never said." },
+        { "id": "second", "if": ["did zer second"], "how": "they have brought you word from over there twice, and you owe them one true thing", "button": "I came on your left. You did not turn." }
+      ],
+      "say": "The left ear has had only sea in it since last winter. Neth sits on that side. I end his sentences because I hear just the beginnings. He thinks it is love. It is that, too."
+    },
+    {
+      "id": "argued", "who": "zer", "door": "late", "weight": 1,
+      "about": "what happened when you came in over there, the one time",
+      "is": "You went over once, alone, as a girl. The pilot of those days called out to you how to come in. You called back that he had it wrong, and came in your own way. Dry. You have wondered for fifty years whether they remember it over there.",
+      "short": "that as a girl you told the pilot over there that he had it wrong, and came in your own way",
+      "says": "\\bpilot (had it|was|got it) (all )?wrong\\b|\\bhe had it (all )?wrong\\b|\\bcame in my own way\\b|\\b(told|called back)\\b.*\\b(pilot|him)\\b.*\\bwrong\\b",
+      "hears": "\\b(how|what|when|tell)\\b.*\\b(was it|happened|like|did you)\\b.*\\b(went over|over there|crossed|came in|the one time|that one time|at the caps)\\b|\\bwhat happened\\b.*\\bonce\\b|\\b(been|went|go) (to the caps|over there|across) (once|yourself)\\b",
+      "ways": [
+        { "id": "crossed", "if": ["been caps"], "how": "they have come in at that same pier themselves", "button": "I came in there too. How was it for you?" },
+        { "id": "dusk", "if": ["hour evening", "sat zer"], "how": "they came back at dusk, when you sit out here, and have sat with you before", "button": "It is dusk and I am here. How was it?" }
+      ],
+      "say": "I went alone, as a girl. Their pilot called out how to come in. I called back that he had it wrong, and came in my own way. Dry. I do wonder if they remember.",
+      "later": {
+        "by": "pilot", "place": "caps", "hours": 0,
+        "back": "what an old woman at home told the player: that as a girl she came in here and told the pilot of those days that he had it wrong",
+        "is": "They do remember. Each pilot here tells it to the next, word for word, and yours told it to you: one boat was ever right against the pier, a girl, alone. Since then one says \"as far as I can see\" before one tells a boat anything.",
+        "says": "\\b(each|every|one) pilot\\b|\\bagainst the pier\\b|\\bas far as i can see\\b|\\b(girl|her)\\b.*\\b(was right|right)\\b",
+        "say": "Somebody at home told you of a girl who knew better than this pier. She was right. Each pilot tells it to the next, so that one says: as far as I can see."
+      }
+    }
+  ],
+  "left": {
+    "loth": { "silent": "You stood here and said nothing. Good. Few can.", "off": "You went while I had my mouth open. I finished it for the plank." },
+    "zer": { "silent": "You said nothing, the last time. It was well said.", "off": "You left in the middle of my sentence. Neth does the ends now." }
+  }
+}

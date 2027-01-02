@@ -422,7 +422,7 @@ export class RoomServer {
 
   worldFor({ party, crew }) {
     const { world } = party, { sea, name, played, made, rafts, hour, common } = world, { mast, folk } = lies(world, this.time()), [gone, ...morning] = common ? (crew?.mine?.dawn ?? [0]) : [world.gone, ...(world.morning ?? [])];
-    return { ...this.shared(party), sea, name, made, played, kept: party.stored, rafts, hour, gone, morning: morning.length ? morning : null, mast, folk, ...(crew ? { crew: true, mine: crew.mine, rows: crew.rows, worn: crew.worn, day: crew.day, regard: crew.regard } : {}) };
+    return { ...this.shared(party), sea, name, made, played, kept: party.stored, rafts, hour, gone, morning: morning.length ? morning : null, mast, folk, ...(crew ? { crew: true, mine: crew.mine, rows: crew.rows, worn: crew.worn, day: crew.day, regard: crew.regard, matters: crew.matters, been: crew.stats.places ?? [], falls: crew.stats.falls ?? 0 } : {}) };
   }
 
   states(line, word, bytes, now) {

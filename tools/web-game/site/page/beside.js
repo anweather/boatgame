@@ -7,6 +7,7 @@ export const Icons = {
   gives: '<path d="M-14 6H-9L-5 8.5H2Q4.5 8.5 4 6H-2M4 6L9 2.5Q11.5 2 11 4.5L4 11.5H-6L-9 10H-14"/><rect x="-7" y="-6" width="8" height="8" rx="1.5" class="full"/><path class="pushes sways" d="M4 -6H12M9 -9L12 -6L9 -3"/>',
   do: '<path d="M-6 9V-1M-6 -1L-8 -5M-3 -1V-9M0 -1V-10M3 -1V-9M6 1V-6M-6 9H6V1"/>',
   say: '<path d="M-9 -7H9V4H-1L-5 9V4H-9Z"/>',
+  open: '<path d="M-10 -8H10V5H-1L-6 10V5H-10Z"/><path class="full" d="M0 -6L1.3 -2.8L4.6 -2.6L2.1 -0.4L2.9 2.9L0 1.1L-2.9 2.9L-2.1 -0.4L-4.6 -2.6L-1.3 -2.8Z"/>',
   leave: '<path d="M-9 0H7M2 -5L7 0L2 5"/>',
   own: '<path d="M-8 8L-6 2L5 -9L9 -5L-2 6Z"/>',
 };
@@ -94,10 +95,11 @@ export class Beside {
     this.list.classList.toggle('on', !!offers);
     if (!offers) return void this.writes(false);
     const key = (i) => (this.touch ? '' : `<kbd>${i + 1}</kbd>`), rows = offers.map((o, i) => {
-      const b = make('button', { type: 'button', innerHTML: `${svg(o.do === 'leave' ? 'leave' : o.do === 'say' ? 'say' : 'do')}<span></span>${key(i)}` });
+      const b = make('button', { type: 'button', innerHTML: `${svg({ leave: 'leave', say: 'say', open: 'open' }[o.do] ?? 'do')}<span></span>${key(i)}` });
       b.querySelector('span').textContent = o.say;
       if (o.do === 'leave') b.classList.add('leave'), b.setAttribute('aria-label', o.say);
-      b.classList.toggle('deed', o.do !== 'say' && o.do !== 'leave');
+      b.classList.toggle('deed', !['say', 'open', 'leave'].includes(o.do));
+      b.classList.toggle('earned', o.do === 'open');
       b.addEventListener('click', () => this.picks(i));
       return b;
     }), own = make('button', { type: 'button', className: 'own', innerHTML: `${svg('own')}<span>${Says.ownWords}</span>${key(offers.length)}` });

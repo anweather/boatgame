@@ -73,6 +73,7 @@ button, input, textarea { font: inherit; }
 #offers.waits { opacity: 0.35; }
 #offers button { display: flex; align-items: center; gap: 9px; min-height: 46px; padding: 6px 16px 6px 11px; border-radius: 23px; background: #1c1a26c7; border: 1.5px solid #fff0c755; color: #fff4d9; font-size: 17px; line-height: 1.2; text-align: left; text-shadow: none; }
 #offers button.deed { border-color: #ffd27dcc; }
+#offers button.earned { border-color: #ffd27d; background: #3a2c1ce0; color: #ffe9b8; }
 #offers button svg { flex: none; width: 26px; height: 26px; }
 #offers button.own { min-height: 38px; padding: 4px 12px; opacity: 0.85; }
 #offers button.own svg { width: 20px; height: 20px; }

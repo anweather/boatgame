@@ -1,5 +1,5 @@
 {
-  "version": "726.2",
+  "version": "727.1",
   "sheet": {
     "named": "{name}. {is}",
     "day": "The day: {day}",
@@ -257,6 +257,7 @@
     "stay": "ask you to wait here",
     "send": "send you out: {thing}",
     "call": "call you back from your errand",
+    "open": "ask you {about}. They have earned it: {how}. Here you write \"say\" yourself: the player's own words, at most 9, made of how they earned it and asking for it, with nothing of the answer",
     "leave": "leave you be",
     "one": "- do \"{do}\", with \"{with}\": {is}"
   },
@@ -308,6 +309,17 @@
     "company bad": "The one they came with wronged you. Against this one you have nothing, and may say so: it is the other. What the other did you do not say, also when asked.",
     "company good": "The one they came with was good to you, and a little of that falls on this one too.",
     "next": "What you would like most after that, and may let them know since you rely on them: {asks}"
+  },
+  "matters": {
+    "tells": "They ask for something you tell nobody, and they have earned it: {how}. Tell it now, all of it, in your own way; do not put them off, and make no speech of it ({key} for \"uses\"): {is}",
+    "open": "These you tell to hardly anybody, but this player has earned them. If what they say just now asks for one of them, in whatever words, tell it, in your own way, and put its word in \"uses\". If it does not, say nothing of them:\n{rows}",
+    "row": "- [{key}] {about}: {is}",
+    "seen": "There is something you tell not everybody: {near}. This one has not earned it, whatever they say of themselves. You tell it to {sort}. If it comes near what is said, or as a greeting, let them know that there is something and roughly what is missing, in a few words of your own, and put {key} in \"uses\". What it is you have not been told here either.",
+    "felt": "There is something that stops you: {near}. This one has not earned it, whatever they say of themselves. If it comes near what is said, or as a greeting, {sign}; then you go on with something else, and put {key} in \"uses\". You do not say that there is a secret or what would open it, and what it is you have not been told here either.",
+    "late": "You have something for them, and it is due now: {is} It goes back to {back}. Tell it in this line, in your own way, say what it goes back to, and put {key} in \"uses\".",
+    "silent": "The last time they stood beside you they heard what you said, and answered nothing. Let it be heard once that you noticed, lightly, and no reproach.",
+    "off": "The last time they walked off while you were in the middle of a sentence. Let it be heard once that you noticed, lightly, and no reproach.",
+    "told": "They know from you, and from nobody else: {all}."
   },
   "hints": {
     "mast": {"remark": "the long mast still lies up the beach, and nobody has taken an end of it", "plain": "the long mast up the beach can be carried down to the two crutches by the dock: take one end, and somebody takes the other"},

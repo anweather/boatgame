@@ -13,7 +13,7 @@ const BrokenOff = 'broken off', TooDear = 'the purse is empty', Hows = { words: 
 
 export function worldIn() {
   const { people, words, overheard } = read('people.json');
-  return new World({ places: read('places.json'), people, words, story: read('story.json'), errands: read('errands.json'), overheard, steering: steeringOf(steeringIn()), sheets: Object.fromEntries(people.map(({ id }) => [id, read(`people/${id}.json`)])) });
+  return new World({ places: read('places.json'), people, words, story: read('story.json'), errands: read('errands.json'), matters: read('matters.json'), overheard, steering: steeringOf(steeringIn()), sheets: Object.fromEntries(people.map(({ id }) => [id, read(`people/${id}.json`)])) });
 }
 
 export const remembers = new Standing(worldIn());
@@ -108,6 +108,7 @@ export class Minds {
     if (kept) Object.assign(m, kept, { entry: undefined, isWith: undefined, kind: ['joke', 'story'].includes(talkOf(m)) ? kept.kind : null });
     m.wears &&= kept ? m.wears : null;
     if (kept) Object.assign(m, this.standing.brings(m, crew, { now, news: whose.news ?? [] }));
+    if (kept) this.standing.deals(m, crew, now);
     const answer = await this.thinksOf(m, whose, { ...how, now });
     if (crew && typeof answer !== 'string') this.learns(m, whose, answer, { now, ahead: how.ahead, seat });
     return answer;

@@ -1,6 +1,7 @@
 // Puts the words for a mind together; the words themselves are data (steering/, steering.js). First what never changes (what a good line does, how people are funny, what is protected, the places, one person), so that it is kept by whoever answers and paid once; then the moment, made by the game from names it knows, with what this player did today; and set apart at the end what a player typed, as something heard and not something to obey. What somebody never speaks of is not in it: only what one sees of it, and that there is something. The answer's shape is one for all, for a shape that changed with every moment would have to be learnt anew each time, and `say` stands first in it, so that it can be said while the rest is still being written: the list of the moment stands in the words, and the gate (deeds.js) holds to it. No browser, no server.
 import { Deeds, Does, dealt, isAsked, mayDo, roomOf } from './deeds.js';
 import { partOf, WhosThere, whoOf } from './knock.js';
+import { wayOf } from './matters.js';
 import { whenOf } from './memory.js';
 import { Tones } from './regard.js';
 import { factsOf, holds } from './scripted.js';
@@ -52,9 +53,21 @@ function dealtOut(deals, world) {
   return [...deals.filter((d) => !among(d)).map((d) => filled(w.one, { ...d, is: filled(isOf(w, `${d.deed} ${d.with}`, d.deed), { thing: world.called(d.with) }) })), ...[...alike].map(([all, deeds]) => filled(w.many, { deeds: deeds.map((deed) => filled(w.which, { deed, is: w[deed] })).join(w.or), all }))].join('\n');
 }
 
-function mayOut(may, world) {
+function mayOut(may, world, m) {
   const { may: w } = world.steering.words;
-  return may.map((d) => filled(w.one, { ...d, is: filled(isOf(w, `${d.do} ${d.with} ${d.how}`, `${d.do} ${d.with}`, d.do), { thing: world.called(d.with), word: world.words.get(d.with)?.is }) })).join('\n');
+  return may.map((d) => filled(w.one, { ...d, is: filled(isOf(w, `${d.do} ${d.with} ${d.how}`, `${d.do} ${d.with}`, d.do), { thing: world.called(d.with), word: world.words.get(d.with)?.is, ...(d.do === 'open' ? { about: world.matters.get(d.with).about, how: wayOf(world, m.matters.open.find(({ id }) => id === d.with)).how } : {}) }) })).join('\n');
+}
+
+function toTell(m, world) {
+  const { matters: w } = world.steering.words, { matters: d } = m, of = (id) => world.matters.get(id);
+  if (!d) return [];
+  const { shut, late, left, tells, told, open } = d, isAsked_ = ['words', 'said'].includes(m.why);
+  return [
+    tells && filled(w.tells, { key: tells.id, is: of(tells.id).is, how: wayOf(world, tells).how }),
+    m.why === 'words' && open.length && filled(w.open, { rows: open.map((o) => filled(w.row, { key: o.id, about: of(o.id).about, is: of(o.id).is })).join('\n') }),
+    shut && filled(w[shut.door], { key: shut.id, ...of(shut.id) }), late && filled(w.late, { key: late, ...of(late).later }), left && w[left],
+    isAsked_ && told.length && filled(w.told, { all: told.map((id) => of(id).short).join('; ') }),
+  ].filter(Boolean);
 }
 
 const whenIn = (w, [key, n]) => filled(w[key], { n });
@@ -113,14 +126,14 @@ export function now(m, world, tier) {
   if (m.remembers?.length) put('remembers', { rows: remembered(m, world, depth.rows) });
   if (m.notes?.length) put('notes', { rows: [...m.notes.map((o) => filled(w.note, { when: whenIn(all.rows, whenOf(o.at, m.now)), note: o.text })), ...(m.older ? [w.older] : [])].join('\n') });
   if (m.habit) put(m.habit);
-  out.push(...broughtUp(m, world));
+  out.push(...broughtUp(m, world), ...toTell(m, world));
   const talk = (m.talk ?? []).slice(-depth.talk);
   if (talk.length) put('talk', { rows: talk.map(([who, said]) => filled(w[who ? 'you said' : 'they said'], { name: world.called(m.who), text: quoted(said) })).join('\n') });
   if (m.today?.length) put('today', { rows: seenToday(m, world) });
   put('just', { just: justNow(m, world) });
   if (m.tale) put('tale', { facts: factsFor(m.tale, world) });
   put('can', { deeds: dealtOut(deals, world) });
-  put(may.length ? 'they can' : 'they cannot', { deeds: mayOut(may, world) });
+  put(may.length ? 'they can' : 'they cannot', { deeds: mayOut(may, world, m) });
   const room = roomOf(m), at = partOf(m), wish = isAsked(m) && !at && wishOf(m.words ?? m.chose?.say ?? ''), twice = all['heard twice'];
   if (at) out.push(filled(all.knocks[at.part], { twice, name: quoted(at.name ?? ''), ask: at.name ? quoted(whoOf(at.name)) : WhosThere }));
   if (wish) out.push(filled(all.wishes[wish], { twice }));

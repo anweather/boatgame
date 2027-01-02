@@ -2,8 +2,9 @@
 import { createHash } from 'node:crypto';
 import { errandsIn } from './errandkept.mjs';
 import { leaner, learntOf, newsOf, nothing } from './learnt.mjs';
+import { mattersIn } from './matterskept.mjs';
 
-export const Version = 4, Least = 1, Sea = 1, Crew = 32, CrewOfAll = 200, Rafts = 4, RaftsOfAll = 16, Figures = 16, Returns = 10 * 60e3, NameLong = 12, WorldLong = 24, Passes = 5 * 60e3;
+export const Version = 5, Least = 1, Sea = 1, Crew = 32, CrewOfAll = 200, Rafts = 4, RaftsOfAll = 16, Figures = 16, Returns = 10 * 60e3, NameLong = 12, WorldLong = 24, Passes = 5 * 60e3;
 export const Lefts = ['kept', 'lit', 'glass', 'hung', 'salt'];
 const Word = 26, Mast = 7, Folk = 42, Day = 86400e3;
 
@@ -56,7 +57,7 @@ const wornOf = (v) => (isPlain(v) ? Object.fromEntries(Object.entries(v).filter(
 
 function mateOf(v) {
   if (!isPlain(v) || !id(v.id)) return null;
-  return { ...v, id: v.id, name: cleaned(v.name), who: whole(v.who, Figures - 1, 0) ? v.who : 0, since: when(v.since) ? v.since : 0, seen: when(v.seen) ? v.seen : 0, played: when(v.played) ? v.played : 0, makes: v.makes === true, mine: ownOf(v.mine), rows: rowsOf(v.rows, 400), worn: wornOf(v.worn), ...learntOf(v) };
+  return { ...v, id: v.id, name: cleaned(v.name), who: whole(v.who, Figures - 1, 0) ? v.who : 0, since: when(v.since) ? v.since : 0, seen: when(v.seen) ? v.seen : 0, played: when(v.played) ? v.played : 0, makes: v.makes === true, mine: ownOf(v.mine), rows: rowsOf(v.rows, 400), worn: wornOf(v.worn), ...learntOf(v), matters: mattersIn(v.matters) };
 }
 
 export const fresh = (code, now, common = 0) => ({ v: Version, least: Least, ...(common ? { common } : {}), code, sea: Sea, name: '', made: now, played: now, shut: false, out: [], crew: [], left: {}, done: [], rafts: [], hour: null, gone: 0, morning: null, mast: null, folk: null, news: [] });
@@ -86,7 +87,7 @@ export function mate(world, own, now, there = () => false) {
     if (!passing) return null;
     world.crew.splice(world.crew.indexOf(passing), 1);
   }
-  const one = { id: own, name: '', who: 0, since: now, seen: now, played: 0, makes: false, mine: null, rows: [], worn: {}, ...nothing() };
+  const one = { id: own, name: '', who: 0, since: now, seen: now, played: 0, makes: false, mine: null, rows: [], worn: {}, ...nothing(), matters: mattersIn(null) };
   world.crew.push(one);
   return one;
 }

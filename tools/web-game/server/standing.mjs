@@ -1,9 +1,9 @@
-// What becomes of what a player does and says, in that player's own entry of the world (learnt.mjs says how it lies there): a deed is counted, and a part of what it is worth falls on whoever came along (ties.mjs); a tone heard in typed words counts a little; a thing seen of the day is kept, so that it is there on another phone; a talk that is over leaves a short note. And what of all this stands before a mind when one of the people is asked something (`looksAt`). The sums are in ../minds (regard.js, notes.js), the same that the page does; here they are only kept. Nobody else is ever told any of it.
+// What becomes of what a player does and says, in that player's own entry of the world (learnt.mjs says how it lies there): a deed is counted, and a part of what it is worth falls on whoever came along (ties.mjs); a tone heard in typed words counts a little; a thing seen of the day is kept, so that it is there on another phone; a talk that is over leaves a short note. And what of all this stands before a mind when one of the people is asked something (`looksAt`). The sums are in ../minds (regard.js, notes.js), the same that the page does; here they are only kept. Nobody else is ever told any of it. Which matter was opened a page says; whether it stood open is looked up here (../minds/matters.js).
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const home = ['./minds/', '../minds/'].map((d) => new URL(d, import.meta.url)).find((d) => existsSync(fileURLToPath(new URL('world.js', d)))), part = (f) => import(new URL(f, home).href);
-const [{ Memory }, { byCompany, frees, hearsTone, isFreedBy, worthOf }, { isSeen, Today }, { habitOf, keepsNote, kindFor, laughed, notable }, { bringsUp, Did, happens, spreads, wearsOf, wornAs }] = await Promise.all(['memory.js', 'regard.js', 'today.js', 'notes.js', 'brings.js'].map(part));
+const [{ Memory }, { byCompany, frees, hearsTone, isFreedBy, worthOf }, { isSeen, Today }, { habitOf, keepsNote, kindFor, laughed, notable }, { bringsUp, Did, happens, spreads, wearsOf, wornAs }, { lifeOf, Marks, marks: marked, withMatters }] = await Promise.all(['memory.js', 'regard.js', 'today.js', 'notes.js', 'brings.js', 'matters.js'].map(part));
 const Away = 30 * 60e3, Own = 6, Counts = { granted: 'wishes', gave: 'gifts', pulled: 'rescues', joked: 'told' }, Seen = { 'fell in': 'falls', 'heard joke': 'heard' }, New = ['granted', 'carried', 'hung', 'blew', 'sawed', 'heard'];
 
 const more = (stats, key, n = 1) => ({ ...stats, [key]: (stats[key] ?? 0) + n }), isNew = (crew) => (crew.stats = { ...crew.stats, newAt: crew.played });
@@ -56,7 +56,20 @@ export class Standing {
     return much ? mates : [];
   }
 
-  saw(crew, [what, thing, n], now) {
+  lifeOf(crew) {
+    return lifeOf({ rows: crew.rows, been: crew.stats.places, falls: crew.stats.falls, matters: crew.matters });
+  }
+
+  deals(m, crew, now) {
+    return withMatters(m, this.lifeOf(crew), this.world, now);
+  }
+
+  saw(crew, [what, thing, n], now, friends = 0) {
+    if (Marks.includes(what)) {
+      const was = crew.matters;
+      crew.matters = marked(this.lifeOf(crew).matters, [what, thing, n], this.lifeOf(crew), this.world, now, friends);
+      return crew.matters !== was;
+    }
     if (what === 'talks' && this.world.people.has(thing)) return (crew.stats = { ...crew.stats, talks: more(crew.stats.talks ?? {}, thing) }), true;
     if (!isSeen([what, thing, n || 1, 0], this.world)) return false;
     const day = new Today(crew.day?.rows, crew.day?.used), places = crew.stats.places ?? [];
