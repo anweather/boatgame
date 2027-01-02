@@ -1,6 +1,6 @@
 # Handoff
 
-**No release from develop before #1830 is closed** (1 January 2027): the pits that held a player in six great cities are gone with round 38, but 21 m of shore in world 1's cliff city (594.6, 150.3) has no way out of the water that the check can find.
+**No release from develop before #1830 and #1838 are closed** (2 January 2027): the pits that held a player in six great cities are gone with round 38, but 21 m of shore in world 1's cliff city (594.6, 150.3) has no way out of the water that the check can find. On a volcano island in world 3 (536150048) a shaft 28 m deep holds a player (#1838).
 
 The Mac's lane, where it stands and what waits (24 December 2026): [HANDOFF-mac.md](HANDOFF-mac.md).
 
