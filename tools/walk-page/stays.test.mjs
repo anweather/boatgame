@@ -102,3 +102,24 @@ test('a row of stones and the ring round a post have a form in between, every st
   }
   assert.ok(rows.length >= 2 && rows.every((r) => r > 0.15 && r < 0.8), rows.map((r) => r.toFixed(2)).join());
 });
+
+test('beside one a shape\'s crude form does not poke out between the stones it stands for, and the post comes with its rings', { skip }, async () => {
+  const town = await townOf(listed.find((p) => p.key === 'home-village') ?? listed[0]), whole = (steps) => {
+    for (;;) {
+      const { done, value } = steps.next();
+      if (done) return value;
+    }
+  };
+  let asked = 0;
+  for (const c of town.cells.filter((o) => o.parts && !o.hour && town.slightOf(o).length).slice(0, 12)) {
+    const gone = new Set(town.slightOf(c)), faces = c.parts.filter((i) => !town.stirs.has(i)).reduce((n, i) => {
+      const shape = town.shapes[town.facts.parts[i][0]], plain = town.cut(shape, 1), all = plain.tri.length / 3;
+      if (!gone.has(i)) return n + all;
+      const slight = whole(slighting(shape)), lost = Array.from({ length: all }, (_, f) => slight.looks.has(plain.look[plain.tri[f * 3]])).filter(Boolean).length;
+      asked += lost;
+      return n + all - lost + slight.levels[0].reduce((m, g) => m + g.tri.length / 3, 0);
+    }, 0);
+    assert.equal(whole(town.layingSlight(c)).tri.length / 3, faces);
+  }
+  assert.ok(asked > 0);
+});

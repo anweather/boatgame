@@ -32,7 +32,8 @@ function spanOf(view, low, high) {
 const headIn = (view, { head, size }) => Object.assign(view.Box(at3(head), WordsRoom$.Skull, size), { much: 2 });
 
 export function placed(l, { view, figure, faces, others, high, step, busy = null, above = false }, dt) {
-  const isNew = !l.room, room = (l.room ??= WordsRoom$.fresh()), head = above && headIn(view, figure), own = above ? [head, bodyIn(view, figure)].filter((b) => b.ahead > 0.12 && b.In(view.aspect)) : [], under = isNew && head ? [Object.assign(headIn(view, figure), { x: 0, w: 9, y: head.y + head.h - 5, h: 5, much: 1e-4 })] : [];
+  const chosenFor = `${view.aspect} ${step}`, isNew = !l.room || l.chosenFor !== chosenFor, room = (l.room ??= WordsRoom$.fresh()), head = above && headIn(view, figure), own = above ? [head, bodyIn(view, figure)].filter((b) => b.ahead > 0.12 && b.In(view.aspect)) : [], under = isNew && head ? [Object.assign(headIn(view, figure), { x: 0, w: 9, y: head.y + head.h - 5, h: 5, much: 1e-4 })] : [];
+  l.chosenFor = chosenFor;
   const box = room.PlaceLine((l.line ??= lineOf(l.words, l.space)), high, view, faceIs(figure), [...faces, ...own, ...under, ...others.filter((b) => b.In(view.aspect))], step, dt, busy);
   return box && Object.assign(box, { em: room.em });
 }
