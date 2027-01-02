@@ -36,7 +36,9 @@ float3 TroddenNoise(float2 p)
     i = i - 512.0 * floor(i / 512.0);
     float2 j = i + 1.0;
     j = j - 512.0 * step(512.0, j);
-    float a = TroddenHashWithin(i), b = TroddenHashWithin(float2(j.x, i.y)), c = TroddenHashWithin(float2(i.x, j.y)), d = TroddenHashWithin(j);
+    float4 within = frac(float4(i, j) * 0.1031), x = within.xzxz, y = within.yyww, both = x + y, drawn = x * (x + 2.0 * y) + 33.33 * (both + x);
+    float4 h = frac((both + 2.0 * drawn) * (x + drawn));
+    float a = h.x, b = h.y, c = h.z, d = h.w;
     return float3(lerp(lerp(a, b, u.x), lerp(c, d, u.x), u.y), du * (float2(b - a, c - a) + (a - b - c + d) * u.yx));
 }
 

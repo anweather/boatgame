@@ -15,8 +15,12 @@ float RockNoise(float3 p)
 {
     float3 i = floor(p), f = frac(p);
     f = f * f * (3.0 - 2.0 * f);
-    float4 low = float4(RockHash(i), RockHash(i + float3(1, 0, 0)), RockHash(i + float3(0, 1, 0)), RockHash(i + float3(1, 1, 0)));
-    float4 high = float4(RockHash(i + float3(0, 0, 1)), RockHash(i + float3(1, 0, 1)), RockHash(i + float3(0, 1, 1)), RockHash(i + float3(1, 1, 1)));
+    float3 a = frac(i * float3(0.1031, 0.1030, 0.0973)), b = frac((i + 1.0) * float3(0.1031, 0.1030, 0.0973));
+    float4 across = float4(a.x, b.x, a.x, b.x), along = float4(a.y, a.y, b.y, b.y), both = across + along, level = 2.0 * across * along + 33.33 * both;
+    float2 up = float2(a.z, b.z) * (float2(a.z, b.z) + 33.33);
+    float4 low = level + up.x, high = level + up.y;
+    low = frac((both + 2.0 * low) * (a.z + low));
+    high = frac((both + 2.0 * high) * (b.z + high));
     float4 at = lerp(low, high, f.z);
     float2 y = lerp(at.xz, at.yw, f.x);
     return lerp(y.x, y.y, f.y) * 2.0 - 1.0;
