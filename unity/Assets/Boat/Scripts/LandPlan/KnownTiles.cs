@@ -6,7 +6,11 @@ public sealed class KnownTiles<T>
 {
     const int Off = 1 << 20;
 
-    readonly ConcurrentDictionary<long, T> all = new();
+    readonly ConcurrentDictionary<long, T> all;
+
+    public KnownTiles() => all = new();
+
+    public KnownTiles(KnownTiles<T> before) => all = new(before.all);
 
     static long Key(int x, int y, int z) => ((long)(x + Off) << 42) | ((long)(y + Off) << 21) | (long)(z + Off);
 

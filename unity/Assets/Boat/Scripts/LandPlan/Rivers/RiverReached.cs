@@ -15,6 +15,14 @@ public sealed partial class RiverLand
         return here;
     }
 
+    const float Spills = 0.5f;
+
+    static void CutDown(float to, RiverStill by, ref RiverHere here)
+    {
+        here.ground = to;
+        if (here.beyond > 0f && here.level > by.level && here.level - to > Spills) here.level = -1000f;
+    }
+
     static float StillRound(RiverStill still) => Mathf.Max(still.half.x, still.half.y) + 24f;
 
     sealed class Reaching
