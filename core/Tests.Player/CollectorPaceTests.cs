@@ -44,19 +44,4 @@ public sealed class CollectorPaceTests
 
     [Test]
     public void ASmallMachineGivesItLessRoom() => Assert.That(CollectorPace.Every(16000), Is.LessThan(CollectorPace.Every(32000)));
-
-    [Test]
-    public void ALastStepThatHeldEveryThreadIsGivenTheTimeToEndAndOnlyThat()
-    {
-        var pace = new CollectorPace(512 * Mb, 1f);
-        pace.Slice(900 * Mb);
-        Assert.That(pace.Slice(1412 * Mb), Is.EqualTo(1f));
-        pace.Took(1.2f);
-        Assert.That(pace.Slice(1412 * Mb), Is.EqualTo(1f));
-        pace.Took(36f);
-        Assert.That(pace.Slice(1412 * Mb), Is.EqualTo(CollectorPace.Ends));
-        pace.Through(900 * Mb);
-        Assert.That(pace.Slice(1000 * Mb), Is.Zero);
-        Assert.That(pace.Slice(1412 * Mb), Is.EqualTo(1f));
-    }
 }

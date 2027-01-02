@@ -54,7 +54,6 @@ public sealed class Collector : MonoBehaviour
         double from = GameClock.WorkerSeconds;
         bool more = mono_gc_collect_a_little(0) != 0;
         float took = (float)(GameClock.WorkerSeconds - from) * 1000f;
-        pace.Took(took);
         pictures++;
         longest = Mathf.Max(longest, took);
         if (more) return;
