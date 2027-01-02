@@ -153,6 +153,6 @@ public class StartHoldTests
         var never = new StartHold { StillComes = true };
         int pictures = 0;
         while (!never.Uncovers(0.3f)) pictures++;
-        Assert.That(pictures, Is.InRange(7, 9));
+        Assert.That(pictures, Is.InRange(18, 21));
     }
 }

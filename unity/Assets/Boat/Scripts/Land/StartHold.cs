@@ -3,7 +3,7 @@ using UnityEngine;
 // How long a new game holds its player while the islands are made, and what it says meanwhile, as plain rules (Castaway steps it, HelmHud draws it): held until the ground under the player is there and never let go before; once it is, until what one sees from there stands too, or its far shape stands in for it, and after RestFor nothing more is waited for but the shaders' forms the first sight is drawn with, while WarmAhead says they are in hand, FormsFor at most (#1816). One is let go then, but the dark stays over it (Covers) until the pictures come evenly: the one that puts one where the game opens takes up to some seconds and the next few a tenth or a quarter of one each. HiddenElsewhere is told by whoever else draws the screen dark, a town one is brought to or a saved game's city. While it holds, one line says so in plain words, another after LongFrom, and another when the ground cannot be made at all; beside it the share of the work done, which moves with the work alone and never goes back.
 public sealed class StartHold
 {
-    public const float Least = 0.6f, RestFor = 30f, LongFrom = 120f, FormsFor = 5f, FormsForTheFirstTime = 30f, EvenUnder = 0.05f, CoversFor = 2.5f, CountsAtMost = 0.3f;
+    public const float Least = 0.6f, RestFor = 30f, LongFrom = 120f, FormsFor = 5f, FormsForTheFirstTime = 30f, EvenUnder = 0.05f, CoversFor = 2.5f, CoversWhileComing = 6f, CountsAtMost = 0.3f;
     public const int EvenOnEnd = 4;
 
     public const string Making = "The islands are being made.",
@@ -42,7 +42,7 @@ public sealed class StartHold
     {
         covered += Mathf.Clamp(tookSeconds, 0f, CountsAtMost);
         even = tookSeconds < EvenUnder ? even + 1 : 0;
-        Covers = (even < EvenOnEnd || StillComes) && covered < CoversFor;
+        Covers = StillComes ? covered < CoversWhileComing : even < EvenOnEnd && covered < CoversFor;
         return !Covers;
     }
 
