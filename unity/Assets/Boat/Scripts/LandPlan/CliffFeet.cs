@@ -25,7 +25,7 @@ public static class CliffFeet
         return best;
     }
 
-    public const float MovesMost = 0.6f;
+    public const float MovesMost = 0.5f;
     const float Stands = 0.3f;
 
     public static float Moves(IReadOnlyList<CliffSolid> before, IReadOnlyList<CliffSolid> now, Vector3 feet)
