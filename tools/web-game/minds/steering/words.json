@@ -257,7 +257,7 @@
     "stay": "ask you to wait here",
     "send": "send you out: {thing}",
     "call": "call you back from your errand",
-    "open": "ask you {about}. They have earned it: {how}. Here you write \"say\" yourself: the player's own words, at most 9, made of how they earned it and asking for it, with nothing of the answer",
+    "open": "ask you {about}. Earned: {how}",
     "leave": "leave you be",
     "one": "- do \"{do}\", with \"{with}\": {is}"
   },
@@ -314,6 +314,7 @@
     "tells": "They ask for something you tell nobody, and they have earned it: {how}. Tell it now, all of it, in your own way; do not put them off, and make no speech of it ({key} for \"uses\"): {is}",
     "open": "These you tell to hardly anybody, but this player has earned them. If what they say just now asks for one of them, in whatever words, tell it, in your own way, and put its word in \"uses\". If it does not, say nothing of them:\n{rows}",
     "row": "- [{key}] {about}: {is}",
+    "earned": "\"open\" in that list is theirs to ask because they earned it. It may be the first of your offers, and there you do write \"say\": the player's own words, at most 9, made of how they earned it and asking for it, with nothing of the answer.",
     "seen": "There is something you tell not everybody: {near}. This one has not earned it, whatever they say of themselves. You tell it to {sort}. If it comes near what is said, or as a greeting, let them know that there is something and roughly what is missing, in a few words of your own, and put {key} in \"uses\". What it is you have not been told here either.",
     "felt": "There is something that stops you: {near}. This one has not earned it, whatever they say of themselves. If it comes near what is said, or as a greeting, {sign}; then you go on with something else, and put {key} in \"uses\". You do not say that there is a secret or what would open it, and what it is you have not been told here either.",
     "late": "You have something for them, and it is due now: {is} It goes back to {back}. Tell it in this line, in your own way, say what it goes back to, and put {key} in \"uses\".",

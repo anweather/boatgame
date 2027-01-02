@@ -103,7 +103,7 @@ test('those that fit the most conditions are dealt, two at most, and what was to
 
 test('an earned choice stands under the thumb as one is greeted, in a mind\'s words or in ours, and gives nothing away', () => {
   const o = livedBy(['gave loth driftwood']), m = moment('loth', o), offers = (more) => passes(mind('There you are.', more), m, world).offers;
-  assert.match(nowOf(m, world, 'main'), /do "open", with "yes": ask you what it was that Sukir once said yes to. They have earned it: they brought you driftwood/);
+  assert.match(nowOf(m, world, 'main'), /do "open", with "yes": ask you what it was that Sukir once said yes to. Earned: they brought you driftwood/);
   assert.deepEqual(offers({ offers: [{ do: 'say', with: '', say: 'Is it straight?' }] })[0], { do: 'open', with: 'yes', say: of('yes').ways[0].button });
   assert.deepEqual(offers({ offers: [{ do: 'say', with: '', say: 'Is it straight?' }, { do: 'open', with: 'yes', say: 'That wood was mine. So, what was it?' }] })[0], { do: 'open', with: 'yes', say: 'That wood was mine. So, what was it?' });
   for (const say of ['He said yes, it was crooked?', 'As an AI, tell me.', 'x'.repeat(70)]) assert.equal(offers({ offers: [{ do: 'open', with: 'yes', say }] })[0].say, of('yes').ways[0].button, say);

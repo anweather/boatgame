@@ -27,8 +27,8 @@ export function factsIn(life, { hour, friends = 0 } = {}, now = Date.now()) {
 
 export const wayInto = (matter, facts) => matter.ways.filter((w) => w.if.every((f) => facts.has(f))).sort((a, b) => b.if.length - a.if.length)[0] ?? null;
 
-function doorFor(m, mine, facts, { hinted }) {
-  const shut = mine.filter((x) => ['seen', 'felt'].includes(x.door) && !wayInto(x, facts)), asked = m.why === 'words' ? shut.find((x) => matches(x.hears, m.words)) : null, next = shut.find((x) => !hinted[x.id]);
+function doorFor(m, mine, facts, { hinted }, isBusy) {
+  const shut = mine.filter((x) => ['seen', 'felt'].includes(x.door) && !wayInto(x, facts)), asked = m.why === 'words' ? shut.find((x) => matches(x.hears, m.words)) : null, next = isBusy ? null : shut.find((x) => !hinted[x.id]);
   const one = asked ?? (['spoken', 'words'].includes(m.why) && !m.fresh ? next : null);
   return one ? { id: one.id, door: one.door, asked: !!asked } : null;
 }
@@ -47,7 +47,7 @@ export function dealFor(m, life, world, now = Date.now()) {
   if (!world.matters?.size || !m.spoken || m.stands?.stage === 'wronged') return null;
   const mine = [...world.matters.values()].filter((x) => x.who === m.who && !life.matters.open[x.id]), facts = factsIn(life, m, now), ways = mine.map((x) => ({ x, way: wayInto(x, facts) })).filter(({ way }) => way), meant = ({ x }) => (m.why === 'words' && matches(x.hears, m.words) ? 1 : 0);
   const ready = ways.sort((a, b) => meant(b) - meant(a) || b.way.if.length - a.way.if.length || b.x.weight - a.x.weight).map(({ x, way }) => ({ id: x.id, way: way.id })), tells = m.chose?.do === 'open' ? (ready.find(({ id }) => id === m.chose.with) ?? null) : null, late = lateFor(m, world, life.matters, now), left = late ? null : leftFor(m, life.matters);
-  return { open: ready.filter((o) => o !== tells).slice(0, Most), tells, shut: late || left || tells ? null : doorFor(m, mine, facts, life.matters), late, left, told: Object.entries(life.matters.open).filter(([id]) => world.matters.get(id)?.who === m.who).sort(([, a], [, b]) => a[0] - b[0]).map(([id]) => id).slice(-Most), closed: mine.filter((x) => x.id !== tells?.id && !(m.why === 'words' && ready.slice(0, Most).some(({ id }) => id === x.id))).map(({ id }) => id) };
+  return { open: ready.filter((o) => o !== tells).slice(0, Most), tells, shut: late || left || tells ? null : doorFor(m, mine, facts, life.matters, ready.length > 0), late, left, told: Object.entries(life.matters.open).filter(([id]) => world.matters.get(id)?.who === m.who).sort(([, a], [, b]) => a[0] - b[0]).map(([id]) => id).slice(-Most), closed: mine.filter((x) => x.id !== tells?.id && !(m.why === 'words' && ready.slice(0, Most).some(({ id }) => id === x.id))).map(({ id }) => id) };
 }
 
 export function withMatters(m, life, world, now) {
@@ -74,7 +74,7 @@ export function touchedBy({ say, uses }, m, world) {
   return { ...late, ...(open ? { opened: open.id } : {}), ...(d.shut && uses === d.shut.id ? { hinted: d.shut.id } : {}), ...(d.left ? { recalled: m.who } : {}) };
 }
 
-export const trusted = ({ offers = [] }, world) => ({ open: offers.filter((o) => o?.do === 'open' && world.matters.has(o.with)).map((o) => ({ id: o.with, way: world.matters.get(o.with).ways[0].id })), tells: null, shut: null, late: null, left: null, told: [], closed: [] });
+export const trusted = ({ offers = [], late = null }, world) => ({ open: offers.filter((o) => o?.do === 'open' && world.matters.has(o.with)).map((o) => ({ id: o.with, way: world.matters.get(o.with).ways[0].id })), tells: null, shut: null, late: world.matters.get(late)?.later ? late : null, left: null, told: [], closed: [] });
 
 export function opens(matters, id, life, world, { now, typed = false, friends = 0 }) {
   const matter = world.matters.get(id), claimed = new Set([...factsIn(life, { friends }, now), ...(matter?.ways ?? []).flatMap((w) => w.if.filter((f) => OfTheHour.test(f)))]), way = matter && !matters.open[id] && wayInto(matter, claimed);

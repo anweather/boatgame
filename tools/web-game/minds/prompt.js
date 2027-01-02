@@ -134,6 +134,7 @@ export function now(m, world, tier) {
   if (m.tale) put('tale', { facts: factsFor(m.tale, world) });
   put('can', { deeds: dealtOut(deals, world) });
   put(may.length ? 'they can' : 'they cannot', { deeds: mayOut(may, world, m) });
+  if (may.some((d) => d.do === 'open')) out.push(all.matters.earned);
   const room = roomOf(m), at = partOf(m), wish = isAsked(m) && !at && wishOf(m.words ?? m.chose?.say ?? ''), twice = all['heard twice'];
   if (at) out.push(filled(all.knocks[at.part], { twice, name: quoted(at.name ?? ''), ask: at.name ? quoted(whoOf(at.name)) : WhosThere }));
   if (wish) out.push(filled(all.wishes[wish], { twice }));
