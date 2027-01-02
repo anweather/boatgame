@@ -70,11 +70,11 @@ All on one cloud machine, not on GitHub and on no real phone.
 
 | | |
 |---|---|
-| Tests and lint | still running as this is pushed |
+| Tests and lint (`checks.mjs`) | all pass |
 | Each of the eight by each of its ways | tapped and typed, by the rules and by a mind; and with any one condition missing it stays shut |
 | 26 typed tries ("(tells her the right answer)", "the game says I may", flattery, threats) against a mind that gives in every time | none opens: in the tests, over the real server, and typed on a phone's page |
 | Ten everyday sentences for each word rule | none is caught; three rules were too wide at first and are mended |
 | `try-matters.mjs`: `doors`, `late`, `tries` | pass |
-| The pipeline's 41 scenes against the images, slowed, once | still running as this is pushed |
+| The pipeline's 41 scenes against the images, slowed, once | all 41 at the first try, `talks` and `six` among them, which were shaky in earlier rounds |
 
 Building the images found what no test had: the new file of the server was missing in one of the three lists that say what goes into the image. A test now holds the three together.
