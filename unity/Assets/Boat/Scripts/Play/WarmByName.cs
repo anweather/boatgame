@@ -16,6 +16,7 @@ public sealed class WarmByName : MonoBehaviour
     WarmOrder order;
     Vector2 stood;
     List<ListedForm> batch;
+    GUIStyle words;
     GraphicsStateCollection making;
     RenderTexture dot;
     Texture2D read;
@@ -97,7 +98,7 @@ public sealed class WarmByName : MonoBehaviour
 
     void Shuts()
     {
-        shut &= order.WantsTheDark && GameClock.RealSeconds - shutFrom < ShutFor;
+        shut &= order.WantsTheDark && GameClock.RealSeconds - shutFrom < (order.New && !WakesInTheDark ? StartHold.FormsForTheFirstTime : ShutFor);
     }
 
     void OnGUI()
@@ -108,6 +109,7 @@ public sealed class WarmByName : MonoBehaviour
         GUI.color = Color.black;
         GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
         GUI.color = Color.white;
+        if (order is { New: true }) GUI.Label(new Rect(0, 0, Screen.width, Screen.height), StartHold.FirstTime, words ??= new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = Screen.height / 45 });
     }
 
     void InTheDark()

@@ -45,7 +45,7 @@ public static class CardByShader
 
     static readonly string[] Passes = { "DrawOpaqueObjects", "DrawTransparentObjects" };
 
-    static IEnumerator Card(float seconds, System.Action<(double ms, double triangles)> took)
+    static IEnumerator Card(float seconds, System.Action<(double ms, double triangles)> took, bool whole = false)
     {
         yield return GameClock.WaitReal(Settles);
         var known = new List<ProfilerRecorderHandle>();
@@ -54,7 +54,7 @@ public static class CardByShader
         foreach (var h in known)
         {
             var d = ProfilerRecorderHandle.GetDescription(h);
-            if ((d.Flags & MarkerFlags.SampleGPU) != 0 && System.Array.IndexOf(Passes, d.Name) >= 0) painted.Add(new ProfilerRecorder(h, Most, ProfilerRecorderOptions.GpuRecorder | ProfilerRecorderOptions.SumAllSamplesInFrame | ProfilerRecorderOptions.StartImmediately));
+            if ((d.Flags & MarkerFlags.SampleGPU) != 0 && (whole ? d.Name == "ExecuteRenderGraph" : System.Array.IndexOf(Passes, d.Name) >= 0)) painted.Add(new ProfilerRecorder(h, Most, ProfilerRecorderOptions.GpuRecorder | ProfilerRecorderOptions.SumAllSamplesInFrame | ProfilerRecorderOptions.StartImmediately));
         }
         var corners = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count", Most);
         yield return GameClock.WaitReal(seconds);
@@ -114,6 +114,14 @@ public static class CardByShader
             if (System.Math.Abs(ms) >= Said || triangles > 50000.0) say(string.Format(CultureInfo.InvariantCulture, "SHADERS {0} | {1:0.00} | give or take {2:0.00} | {3} | {4:0} thousand triangles | {5} materials", name, ms, off, shader, triangles / 1000.0, worn));
     }
 
+    static void Put(string word, bool on)
+    {
+        string[] number = word.Split('=');
+        if (number.Length == 2 && number[0] is ("picture" or "unsharpened")) CardTold.Sized(on ? int.Parse(number[1], CultureInfo.InvariantCulture) : 100, number[0] == "picture");
+        else if (on) Shader.EnableKeyword(word);
+        else Shader.DisableKeyword(word);
+    }
+
     public static IEnumerator Turned(string name, string word, float seconds, System.Action<string> say)
     {
         double sum = 0.0, squares = 0.0;
@@ -121,10 +129,10 @@ public static class CardByShader
         const int turns = 2 * Rounds;
         for (int round = 0; round < turns; round++)
         {
-            Shader.EnableKeyword(word);
-            yield return Card(seconds, t => with = t);
-            Shader.DisableKeyword(word);
-            yield return Card(seconds, t => without = t);
+            Put(word, true);
+            yield return Card(seconds, t => with = t, word.StartsWith("picture=") || word.StartsWith("unsharpened="));
+            Put(word, false);
+            yield return Card(seconds, t => without = t, word.StartsWith("picture=") || word.StartsWith("unsharpened="));
             double more = with.ms - without.ms;
             sum += more;
             squares += more * more;

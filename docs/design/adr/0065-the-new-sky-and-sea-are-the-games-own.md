@@ -27,9 +27,10 @@ the lighter clouds on weaker machines?": "Yea do that"). What it left off, D66 t
     stays under 13 ms is drawn as soon as the view turns, so nobody sees the change, or after six seconds all the same. A strong card
     has the whole picture some three seconds after the island stands, a weak one never has two slow minutes first. Three looks that
     want no more settle it, and that is kept as before.
-  - **The screen's own rate, by steps too small to see** (2027-01-01, the user's line of 120 pictures a second and the curator's brief;
-    `PictureAim`): before that ladder, a card that cannot hold the screen's rate, up to 120, draws the picture at 96, 92, 88 or
-    85 in the hundred of each side with everything else as it is, changed only while the view turns. What is set in the menu stands.
+  - **The screen's own rate, by one small step** (2027-01-01, the user's line of 120 pictures a second and the curator's brief;
+    `PictureAim`): before that ladder, a card that cannot hold the screen's rate, up to 120, draws the picture at
+    85 in the hundred of each side with everything else as it is, changed only while the view turns. Smaller steps (96, 92, 88) were
+    built, measured at 3840x2160 and taken out: they save nothing. What is set in the menu stands.
     A card with 11 GB or more of its own no longer begins small: on the user's the samples cost under 1 ms at 3840x2160, and the
     first start had settled it on the edge filter for good.
   - **A way back:** `-not all-looks` gives the sky and the sea of before, `-not` and a look's name leaves that one out. It is for

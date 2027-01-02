@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using NUnit.Framework;
 
-// The ladder's first small steps (PictureAim): it holds the screen's rate up to 120 where a few hundredths of a side are enough, is never under the smallest, draws no step while the view is still, does not swing at a card on the edge, and leaves a picture the processor holds alone.
+// The ladder's first small step (PictureAim): it holds the screen's rate up to 120 where a side 15 hundredths smaller is enough, is never under the smallest, draws no step while the view is still, does not swing at a card on the edge, and leaves a picture the processor holds alone.
 public class PictureAimTests
 {
     const float May = 1f / 120f;

@@ -14,7 +14,7 @@ public static class CloudsChoice
     public static bool LightOn(string vendor, string card, int megabytes) =>
         vendor.Contains("Apple") || !OwnMemory(card) || megabytes < EnoughMegabytes;
 
-    public static int MostRows = 720;
+    public const int MostRows = 720;
 
     public static float Share(float share, int rows) => System.Math.Min(share, MostRows / (float)System.Math.Max(rows, 1));
 

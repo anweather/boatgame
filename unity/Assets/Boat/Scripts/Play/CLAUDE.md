@@ -778,9 +778,10 @@ rung, low detail at 75%, high detail and a detail given on the command line on t
 (`Settings.PictureRung`, `PictureKeptFor`), one gone to since is for the session (`RungThisSession`), so the next start tries anew; another card begins anew, and so does a change of the detail. It watches only
 in a player's own game (`GameFolder.PlayersOwn`): a tool's run has a folder of its own, so no measurement changes midway. A play build's start
 files give a folder too, so they ask for it with `-picture-follows`.
-**Before the first rung, small steps of the size alone** (`PictureAim`, Sky, plain; `PictureAimed.Now`, for the session): the card held to the
-screen's own rate up to 120 a second. Three seconds on end in which it took longer bring the picture to 96, 92, 88 or 85% of each side with the
-samples as they are, whichever fits; twelve in which the next bigger would fit with more room bring it back. Drawn only while the view turns
+**Before the first rung, one small step of the size alone** (`PictureAim`, Sky, plain; `PictureAimed.Now`, for the session): the card held to the
+screen's own rate up to 120 a second. Three seconds on end in which it took longer bring the picture to 85% of each side with the
+samples as they are; twelve in which the whole one would fit with more room bring it back. At 3840x2160 96, 92 and 88% save nothing that can be
+measured (spreading the picture costs what the fewer dots save), and 85% some 0.4 ms of 8. Drawn only while the view turns
 fast, so who stands and looks sees no step; a size left again within a minute is not tried for two, then four. Only after the smallest
 does the ladder go on.
 The log says each rung (`PICTURE drawn at`) and what is drawn (`EDGES smoothed`); the menu says "by itself: lighter" and why. Under 100 URP spreads the picture with its FSR filter and sharpens it; at 100 the

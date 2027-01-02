@@ -1,10 +1,10 @@
 using System;
 
-// The first steps of the ladder (PictureRungs), taken to hold the screen's own rate up to MostRate a second and not only to keep the card from being slow: the picture a few hundredths smaller on each side, never under the smallest of Sizes, with everything else as it is. Each second played is weighed by itself; SlowFor of them on end in which the card alone took longer than a picture may ask for the biggest size that fits with a little room (the card's time taken to go by the dots), QuickFor on end in which the next bigger one would fit with more room ask for that one. What is asked is drawn only while nobody can see it change (the view turning fast), however long that takes, so a player who stands and looks sees no step. A size that had to be left again soon after it was gone back to is not tried again for a while, twice as long each time, so that nothing swings. Seconds the processor held are no reason for a smaller picture.
+// The first steps of the ladder (PictureRungs), taken to hold the screen's own rate up to MostRate a second and not only to keep the card from being slow: the picture a little smaller on each side, never under the smallest of Sizes (96, 92 and 88 in the hundred were measured at 3840x2160 and save nothing), with everything else as it is. Each second played is weighed by itself; SlowFor of them on end in which the card alone took longer than a picture may ask for the biggest size that fits with a little room (the card's time taken to go by the dots), QuickFor on end in which the next bigger one would fit with more room ask for that one. What is asked is drawn only while nobody can see it change (the view turning fast), however long that takes, so a player who stands and looks sees no step. A size that had to be left again soon after it was gone back to is not tried again for a while, twice as long each time, so that nothing swings. Seconds the processor held are no reason for a smaller picture.
 public sealed class PictureAim
 {
     public const float MostRate = 120f, SlowFor = 3f, QuickFor = 12f, RoomDown = 0.95f, RoomUp = 0.85f, SoonAgain = 60f, BarredFirst = 120f;
-    public static readonly int[] Sizes = { PictureSizes.Whole, 96, 92, 88, 85 };
+    public static readonly int[] Sizes = { PictureSizes.Whole, 85 };
     const float HitchCounts = 0.25f;
 
     float clock, card, processor, slow, quick, played, wentUp = float.NegativeInfinity, barredTill = float.NegativeInfinity, bars = BarredFirst;

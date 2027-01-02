@@ -32,9 +32,6 @@ public static class CardTold
                 return CardByShader.Weigh(w[1], float.Parse(w[2], CultureInfo.InvariantCulture), w[3..], say);
             case "turns":
                 return CardByShader.Turned(w[1], w[2], float.Parse(w[3], CultureInfo.InvariantCulture), say);
-            case "clouds":
-                CloudsChoice.MostRows = int.Parse(w[1], CultureInfo.InvariantCulture);
-                return Says(say, "CLOUDS of at most " + w[1] + " rows");
             case "word":
                 Shader.SetKeyword(GlobalKeyword.Create(w[1]), w[2] == "on");
                 return Says(say, "WORD " + w[1] + " " + w[2]);
@@ -73,14 +70,20 @@ public static class CardTold
         yield return GameClock.WaitReal(1f);
     }
 
+    public static void Sized(int size, bool sharpened)
+    {
+        if (Urp is not { } urp) return;
+        urp.renderScale = size * 0.01f;
+        urp.upscalingFilter = size < 100 && sharpened ? UpscalingFilterSelection.FSR : UpscalingFilterSelection.Auto;
+        PictureDrawn.Share = size * 0.01f;
+    }
+
     static IEnumerator Picture(int size, string edges, System.Action<string> say)
     {
         if (Urp is not { } urp) yield break;
         int samples = edges == "4" ? 4 : 1;
-        urp.renderScale = size * 0.01f;
-        urp.upscalingFilter = size < 100 ? UpscalingFilterSelection.FSR : UpscalingFilterSelection.Auto;
+        Sized(size, true);
         urp.msaaSampleCount = samples;
-        PictureDrawn.Share = size * 0.01f;
         Camera.main.GetUniversalAdditionalCameraData().antialiasing = edges == "filter" ? AntialiasingMode.FastApproximateAntialiasing : AntialiasingMode.None;
         say($"PICTURE at {size}%, {edges}");
         yield return GameClock.WaitReal(1.5f);
