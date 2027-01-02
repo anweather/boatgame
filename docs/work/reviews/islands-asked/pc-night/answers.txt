@@ -446,3 +446,11 @@
 6/539426960 glowmoss free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 131 s of work
 6/535363488 bamboo free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 95 s of work
 6/536149984 thorn free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 130 s of work
+2/537984864 thorn free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 126 s of work
+2/535887744 thorn free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 111 s of work
+2/539426960 glowmoss free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 106 s of work
+3/534708224 bamboo free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 150 s of work
+1/535101520 - not answered: over 8 GB alone
+1/535494768 - not answered: over 8 GB alone
+1/537591872 organ free 0 0.0 m2, over nothing 0, far shores 2, ways out 2 (2 walked), dry, 230 s of work
+1/537722720 - not answered: over 8 GB alone
