@@ -57,6 +57,8 @@ public sealed class SmallPlaceSmokes : MonoBehaviour
         Lean();
     }
 
+    static readonly AnimationCurve CarriedOver = new(new Keyframe(0f, 0.15f), new Keyframe(0.4f, 0.8f), new Keyframe(1f, 1f)), RisesOver = new(new Keyframe(0f, 1f), new Keyframe(0.5f, 0.6f), new Keyframe(1f, 0.25f));
+
     void Lean()
     {
         nextWind = GameClock.Next(WindEvery);
@@ -65,10 +67,9 @@ public sealed class SmallPlaceSmokes : MonoBehaviour
         var carried = smoke.velocityOverLifetime;
         carried.enabled = true;
         carried.space = ParticleSystemSimulationSpace.World;
-        var over = new AnimationCurve(new Keyframe(0f, 0.15f), new Keyframe(0.4f, 0.8f), new Keyframe(1f, 1f));
-        carried.x = new ParticleSystem.MinMaxCurve(wind.x, over);
-        carried.y = new ParticleSystem.MinMaxCurve(Rises, new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(0.5f, 0.6f), new Keyframe(1f, 0.25f)));
-        carried.z = new ParticleSystem.MinMaxCurve(wind.z, over);
+        carried.x = new ParticleSystem.MinMaxCurve(wind.x, CarriedOver);
+        carried.y = new ParticleSystem.MinMaxCurve(Rises, RisesOver);
+        carried.z = new ParticleSystem.MinMaxCurve(wind.z, CarriedOver);
     }
 
     void Update()

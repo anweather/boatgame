@@ -257,7 +257,7 @@ public sealed partial class TownInWorld : MonoBehaviour
         Edge();
         var eye = Camera.main;
         if (eye == null) return;
-        var at = eye.transform.position;
+        var at = eyeAt = eye.transform.position;
         if (!near.Step(Corner, at, Arriving))
         {
             if (laid != null) LetGo();
@@ -282,7 +282,7 @@ public sealed partial class TownInWorld : MonoBehaviour
             if (wayUp != null) wayUp.Stands(laid);
         }
         if (laying != null) Lay();
-        else InTurn.Lay("TownUpon.Lay", Arriving ? HurriesMs : 0.0, until => TownUpon.Lay(at, until));
+        else InTurn.Lay("TownUpon.Lay", Arriving ? HurriesMs : 0.0, layUpon ??= LayUpon);
         laid.Cooked();
         laid.Round(at);
         if (talk != null && lift != null && lift.Rides) talk.Rode();
@@ -343,7 +343,12 @@ public sealed partial class TownInWorld : MonoBehaviour
         return true;
     }
 
-    void Lay() => InTurn.Lay("TownInWorld.Lay", Arriving ? HurriesMs : 0.0, LayTill);
+    System.Action<double> layTill, layUpon;
+    Vector3 eyeAt;
+
+    void LayUpon(double until) => TownUpon.Lay(eyeAt, until);
+
+    void Lay() => InTurn.Lay("TownInWorld.Lay", Arriving ? HurriesMs : 0.0, layTill ??= LayTill);
 
     void LayTill(double until)
     {

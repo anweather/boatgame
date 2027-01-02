@@ -232,7 +232,9 @@ public sealed class WaysInWorld : MonoBehaviour
         laying = laid.Laying(opened.kept, opened.sheets, opened.beds, eye).GetEnumerator();
     }
 
-    void Lay() => InTurn.Lay("WaysInWorld.Lay", Within(eye) || GameClock.RealFrameTime - laidFrom < 2f ? HurriesMs : 0.0, LayTill);
+    System.Action<double> layTill;
+
+    void Lay() => InTurn.Lay("WaysInWorld.Lay", Within(eye) || GameClock.RealFrameTime - laidFrom < 2f ? HurriesMs : 0.0, layTill ??= LayTill);
 
     void LayTill(double until)
     {

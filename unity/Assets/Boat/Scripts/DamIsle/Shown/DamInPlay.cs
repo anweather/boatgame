@@ -161,13 +161,13 @@ public sealed class DamInPlay : MonoBehaviour
         if (eye == null) return;
         var sea = SeaInScene.Handed;
         shown.Waters.Show(water, eye, sea.Here ? sea.WindAt(shown.Root.position) : Vector3.zero);
-        Heard(water, isle);
+        Heard(water);
     }
 
     static readonly int LevelId = Shader.PropertyToID("_DamLevel");
     public static readonly Vector3 Moored = new(DamSite.Shingle.x - 3.4f, 0f, DamSite.Shingle.y + 2f);
 
-    void Heard(DamWater water, DamIsle isle)
+    void Heard(DamWater water)
     {
         if (Mathf.Abs(water.opened - clicked) >= ClickEvery)
         {

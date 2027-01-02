@@ -216,7 +216,9 @@ public sealed class CapTownInWorld : MonoBehaviour
     readonly System.Text.StringBuilder stages = new();
     int stage = -1, frames;
 
-    void Lay() => InTurn.Lay("CapTownInWorld.Lay", Arriving ? HurriesMs : 0.0, LayTill);
+    System.Action<double> layTill;
+
+    void Lay() => InTurn.Lay("CapTownInWorld.Lay", Arriving ? HurriesMs : 0.0, layTill ??= LayTill);
 
     void LayTill(double until)
     {

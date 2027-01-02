@@ -10,6 +10,7 @@ public sealed partial class PlankWalkStep
         internal Mesh[] nearMeshes, middleMeshes;
         internal Mesh farMesh, solidMesh;
         internal PlankTread tread;
+        internal string bellKey;
         internal readonly List<PlankLoad> loads = new();
         internal readonly Dictionary<int, float> strides = new();
         internal readonly Dictionary<int, Vector3> feet = new();
@@ -157,7 +158,7 @@ public sealed partial class PlankWalkStep
         if (!looks) return;
         me.LooseAt = rope;
         pointed = true;
-        string key = PlankBell.Key + g.hewn.place.key;
+        string key = g.bellKey ??= PlankBell.Key + g.hewn.place.key;
         if (!me.HandClosed || ringing.TryGetValue(key, out var last) && !last.MayPull(GameClock.World)) return;
         Shared.TellPlace(key, new PlankBell(root + g.bell, GameClock.World).Said);
     }

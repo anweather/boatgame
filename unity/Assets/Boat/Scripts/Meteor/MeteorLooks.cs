@@ -5,6 +5,9 @@ public static class MeteorLooks
 {
     public const float RockSize = 1.4f, TailSpeed = 6f, SplashDepth = 0.6f;
 
+    static readonly AnimationCurve CloudThins = new(new Keyframe(0f, 1f), new Keyframe(1f, 0.1f)), CloudGrows = new(new Keyframe(0f, 0.6f), new Keyframe(1f, 2.4f));
+    static readonly AnimationCurve SteamThins = new(new Keyframe(0f, 1f), new Keyframe(1f, 0.05f)), SteamGrows = new(new Keyframe(0f, 0.5f), new Keyframe(1f, 1.8f));
+
     static Material flame, smoke;
 
     static Shader Named(bool isFlame)
@@ -423,7 +426,7 @@ public static class MeteorLooks
         main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 1f, 1f, 0.85f), new Color(0.9f, 0.93f, 0.96f, 0.65f));
         main.gravityModifier = 0.25f;
         var emission = cloud.emission;
-        emission.rateOverTime = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 0.1f)));
+        emission.rateOverTime = new ParticleSystem.MinMaxCurve(1f, CloudThins);
         emission.rateOverTimeMultiplier = most / Mathf.Max(seconds, 0.5f);
         var shape = cloud.shape;
         shape.shapeType = ParticleSystemShapeType.Box;
@@ -434,7 +437,7 @@ public static class MeteorLooks
         drag.drag = 0.6f;
         var grows = cloud.sizeOverLifetime;
         grows.enabled = true;
-        grows.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.6f), new Keyframe(1f, 2.4f)));
+        grows.size = new ParticleSystem.MinMaxCurve(1f, CloudGrows);
         Fades(cloud, Color.white, new Color(0.88f, 0.92f, 0.96f));
         cloud.Play();
     }
@@ -451,7 +454,7 @@ public static class MeteorLooks
         main.startSize = new ParticleSystem.MinMaxCurve(2.5f, 5f);
         main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 1f, 1f, 0.55f), new Color(0.9f, 0.92f, 0.95f, 0.35f));
         var emission = steam.emission;
-        emission.rateOverTime = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 0.05f)));
+        emission.rateOverTime = new ParticleSystem.MinMaxCurve(1f, SteamThins);
         emission.rateOverTimeMultiplier = 40f;
         var shape = steam.shape;
         shape.shapeType = ParticleSystemShapeType.Circle;
@@ -459,7 +462,7 @@ public static class MeteorLooks
         shape.rotation = new Vector3(-90f, 0f, 0f);
         var grows = steam.sizeOverLifetime;
         grows.enabled = true;
-        grows.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.5f), new Keyframe(1f, 1.8f)));
+        grows.size = new ParticleSystem.MinMaxCurve(1f, SteamGrows);
         Fades(steam, Color.white, new Color(0.9f, 0.92f, 0.95f));
         steam.Play();
     }

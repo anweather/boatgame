@@ -43,7 +43,7 @@ public sealed class LongestFrameSaid : MonoBehaviour
         FramePhases.Now.LongestSoFar = System.Math.Min(longest.Ms, LongestFrame.StallMs);
         if (stops == null) stops = new StopsSaid();
         else if (FramePhases.Now.Ms > LongestFrame.StallMs) stops.Say(FramePhases.Now.Ms, now);
-        if (!minutes.Done && minutes.Picture(FramePhases.Now.Ms, now, FramePhases.Now.BroughtIn, System.GC.GetTotalMemory(false), System.GC.CollectionCount(0), Cores, Dearest, Held) is { } minute) Debug.Log(minute);
+        if (!minutes.Done && minutes.Picture(FramePhases.Now.Ms, now, FramePhases.Now.BroughtIn, System.GC.GetTotalMemory(false), System.GC.CollectionCount(0), Cores, dearest ??= Dearest, Held) is { } minute) Debug.Log(minute);
         if (now < From) return;
         longest.Frame(FramePhases.Now.Ms, now, did);
     }
@@ -51,6 +51,8 @@ public sealed class LongestFrameSaid : MonoBehaviour
     static double Cores() => System.Diagnostics.Process.GetCurrentProcess().TotalProcessorTime.TotalSeconds;
 
     static MinutesTold.Held Held() => new(UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong(), UnityEngine.Profiling.Profiler.GetMonoHeapSizeLong(), UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong(), System.Diagnostics.Process.GetCurrentProcess().PrivateMemorySize64);
+
+    System.Func<string> dearest;
 
     string Dearest() => "ours in all of it, ms " + Cost.DearestSince(ref costs, DearestTold, DearestFrom, true);
 

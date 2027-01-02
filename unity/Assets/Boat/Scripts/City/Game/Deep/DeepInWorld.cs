@@ -219,7 +219,9 @@ public sealed class DeepInWorld : MonoBehaviour
         if (laying != null) Lay();
     }
 
-    void Lay() => InTurn.Lay("DeepInWorld.Lay", awaited ? HurriesMs : 0.0, LayTill);
+    System.Action<double> layTill;
+
+    void Lay() => InTurn.Lay("DeepInWorld.Lay", awaited ? HurriesMs : 0.0, layTill ??= LayTill);
 
     void LayTill(double until)
     {

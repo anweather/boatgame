@@ -131,7 +131,9 @@ public sealed class DamInWorld : MonoBehaviour
         laying = Laying(working.Result);
     }
 
-    void Lay() => InTurn.Lay("DamInWorld.Lay", 0.0, LayTill);
+    System.Action<double> layTill;
+
+    void Lay() => InTurn.Lay("DamInWorld.Lay", 0.0, layTill ??= LayTill);
 
     void LayTill(double until)
     {

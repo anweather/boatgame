@@ -88,10 +88,19 @@ public sealed class Flocks
     void KeepGrounds(List<IslandPlan> islands, Vector2 eye, float drawWithin)
     {
         float within = drawWithin * Mathf.Sqrt(GoneBeyond) + EyeMoves;
-        islands.RemoveAll(island => (island.centre - eye).magnitude > within + island.half * 1.42f);
-        grounds.RemoveAll(ground => !islands.Contains(ground.island));
+        for (int k = islands.Count - 1; k >= 0; k--)
+            if ((islands[k].centre - eye).magnitude > within + islands[k].half * 1.42f) islands.RemoveAt(k);
+        for (int k = grounds.Count - 1; k >= 0; k--)
+            if (!islands.Contains(grounds[k].island)) grounds.RemoveAt(k);
         foreach (var island in islands)
-            if (!grounds.Exists(ground => ground.island == island)) grounds.Add(new GroundBelow(island));
+            if (!Grounded(island)) grounds.Add(new GroundBelow(island));
+    }
+
+    bool Grounded(IslandPlan island)
+    {
+        foreach (var ground in grounds)
+            if (ground.island == island) return true;
+        return false;
     }
 
     float Ground(float x, float z, bool landing = false)

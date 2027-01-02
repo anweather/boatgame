@@ -20,6 +20,7 @@ public sealed class WayUpInPlay : MonoBehaviour
         public Transform root;
         public TownLaid laid;
         public IEnumerator<int> laying;
+        public System.Action<double> layTill;
 
         public TownKept Town => reads.Now?.town;
         public Vector3 Middle => root.position + new Vector3(of.seat.size * 0.5f, of.run < 0 ? of.begins?.stand.y ?? 2f : of.eyes[1].y, of.seat.size * 0.5f);
@@ -243,7 +244,9 @@ public sealed class WayUpInPlay : MonoBehaviour
         shown = null;
     }
 
-    void Lay(Stop s) => InTurn.Lay("WayUpInPlay.Lay", TownInWorld.Instance.Arriving ? HurriesMs : 0.0, until => LayTill(s, until));
+    void Lay(Stop s) => InTurn.Lay("WayUpInPlay.Lay", TownInWorld.Instance.Arriving ? HurriesMs : 0.0, s.layTill ??= Till(s));
+
+    System.Action<double> Till(Stop s) => until => LayTill(s, until);
 
     void LayTill(Stop s, double until)
     {

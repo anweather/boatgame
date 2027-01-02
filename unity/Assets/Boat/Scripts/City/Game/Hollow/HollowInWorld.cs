@@ -274,7 +274,9 @@ public sealed class HollowInWorld : MonoBehaviour
         dark.thrown = () => ChairHour.Thrown(chair.Seconds);
     }
 
-    void Lay() => InTurn.Lay("HollowInWorld.Lay", Arriving ? HurriesMs : 0.0, LayTill);
+    System.Action<double> layTill;
+
+    void Lay() => InTurn.Lay("HollowInWorld.Lay", Arriving ? HurriesMs : 0.0, layTill ??= LayTill);
 
     void LayTill(double until)
     {

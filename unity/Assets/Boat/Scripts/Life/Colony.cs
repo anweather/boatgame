@@ -214,18 +214,20 @@ public sealed partial class Colony
         nearestFirst.Clear();
         var home = new Vector2(pirate.roost.x, pirate.roost.z);
         float reach = pirate.Far + pirate.kind.wheel * 1.5f;
-        float Apart(Colony c) => (new Vector2(c.roost.x, c.roost.z) - home).magnitude;
         IslandPlan.Near(worldSeed, home, reach, islands);
         foreach (var island in islands) Of(island, nearestFirst);
-        nearestFirst.RemoveAll(c => c.kind.pirate || c.kind.hunter || Apart(c) + c.Far > reach);
+        for (int k = nearestFirst.Count - 1; k >= 0; k--)
+            if (nearestFirst[k] is var c && (c.kind.pirate || c.kind.hunter || Apart(c, home) + c.Far > reach)) nearestFirst.RemoveAt(k);
         for (int i = 1; i < nearestFirst.Count; i++)
         {
             var c = nearestFirst[i];
             int at = i;
-            for (; at > 0 && Apart(nearestFirst[at - 1]) > Apart(c); at--) nearestFirst[at] = nearestFirst[at - 1];
+            for (; at > 0 && Apart(nearestFirst[at - 1], home) > Apart(c, home); at--) nearestFirst[at] = nearestFirst[at - 1];
             nearestFirst[at] = c;
         }
     }
+
+    static float Apart(Colony c, Vector2 home) => (new Vector2(c.roost.x, c.roost.z) - home).magnitude;
 
     public static void KeepRobbable(IEnumerable<IslandPlan> islands)
     {

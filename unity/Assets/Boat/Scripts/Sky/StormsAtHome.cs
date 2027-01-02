@@ -145,11 +145,18 @@ public static class StormsAtHome
         {
             var (f, low) = fronts[i];
             if (f.overheadAt < last + Apart || f.overheadAt < FirstAfter) continue;
-            if (!f.cold && fronts.Exists(o => o.low == low && o.front.cold && o.front.crosses >= f.crosses && o.front.crosses < f.crosses + SameLow)) continue;
+            if (!f.cold && ColdSoon(fronts, f, low)) continue;
             if (f.overheadAt <= to) chosen.Add(f);
             last = f.overheadAt;
         }
         return chosen.ToArray();
+    }
+
+    static bool ColdSoon(List<(Front front, int low)> fronts, in Front f, int low)
+    {
+        foreach (var o in fronts)
+            if (o.low == low && o.front.cold && o.front.crosses >= f.crosses && o.front.crosses < f.crosses + SameLow) return true;
+        return false;
     }
 
     static bool Keeps(in Front f, PaceSettings pace) => !RuiningStorm.Begun(pace) || f.Leaves <= Storms.Clock(pace.Weather(RuiningStorm.BegunAt(pace)), pace);
