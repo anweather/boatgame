@@ -39,7 +39,7 @@ const meets = async (p) => {
 const standsIn = (p) => p.evaluate(() => {
   const m = window.walk.voyage.minds, f = m.hand.friend.figure, at = window.townTalk.now.words.boxes?.find((o) => o.l.v === m.hand.friend), up = window.walk.voyage.shownAt([f.head[0], f.head[1] + 0.15, f.head[2]]);
   return at && { text: at.l.words.map((w) => w.text).join(' '), low: innerHeight / 2 - (at.y - at.h) * innerHeight, high: innerHeight / 2 - (at.y + at.h) * innerHeight, left: innerWidth / 2 + (at.x - at.w) * innerHeight, right: innerWidth / 2 + (at.x + at.w) * innerHeight, head: up[1], wide: innerWidth };
-});
+}), around = (p) => p.evaluate(() => JSON.stringify({ signs: ['people', 'hint', 'news', 'ring', 'offer', 'meets', 'offers', 'bar'].map((id) => document.getElementById(id)).filter((e) => e?.offsetWidth && Number(getComputedStyle(e).opacity) > 0.1).map((e) => [e.id, ...['left', 'top', 'right', 'bottom'].map((k) => Math.round(e.getBoundingClientRect()[k]))]), faces: window.townTalk.now.words.facesNow?.map((f) => [Math.round(innerWidth / 2 + f.x * innerHeight), Math.round(innerHeight / 2 - f.y * innerHeight)]), lines: window.townTalk.now.words.boxes?.map((o) => o.l.words.map((w) => w.text).join(' ').slice(0, 20)), act: window.walk.voyage.minds.hand.friend.act }));
 
 async function jokes() {
   const p = await b.opens('', { name: 'ann', phone: true, scale: 2, share: 0.4 });
@@ -73,7 +73,7 @@ async function jokes() {
     await until(p, (t) => window.townTalk.now.words.boxes?.some((o) => o.l.over === null && o.l.words.map((w) => w.text).join(' ') === t), a.say);
     await passes(p, 1.5);
     const at = await standsIn(p);
-    holds('its words stand over his head, all in the picture', at?.text === a.say && at.low <= at.head + 4 && at.high >= 0 && at.left >= 0 && at.right <= at.wide, JSON.stringify(at));
+    holds('its words stand over his head, all in the picture', at?.text === a.say && at.low <= at.head + 4 && at.high >= 0 && at.left >= 0 && at.right <= at.wide, `${JSON.stringify(at)} ${await around(p)}`);
     const under = await p.evaluate(() => window.walk.voyage.minds.beside.offers.map((o) => o.say));
     holds('what stands under it fits it and the day', under[0] === rar.jokes.find((j) => j.say === a.say)?.reply && !/night/i.test(under.join()), under.join(' | '));
     if (i < 3) await p.evaluate(() => (window.share_ = 1)), await passes(p, 0.5), await picture(p, `joke-${i + 1}`), await p.evaluate(() => (window.share_ = 0.4));
