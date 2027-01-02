@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T04:07:23-07:00",
+ "at": "2027-01-02T04:27:22-07:00",
  "days": [
   {
    "d": "2026-12-20",
@@ -76,13 +76,19 @@
   "open": 59,
   "all": 294
  },
- "workers": 4,
+ "workers": 3,
  "ask": {
   "title": "Web update: put it live?",
   "line": "Approve on GitHub",
   "url": "https://github.com/anweather/boatgame/actions/runs/53284510464"
  },
  "log": [
+  {
+   "title": "Eighth build is ready",
+   "line": "Play this one",
+   "at": "2027-01-02T04:35:00-07:00",
+   "url": "https://github.com/anweather/boatgame/blob/bugfix/frames-at-full-size/docs/work/reviews/frames-at-full-size/README.md"
+  },
   {
    "title": "People who remember you",
    "line": "Waits for you",
@@ -148,12 +154,6 @@
    "line": "In the main line",
    "at": "2027-01-01T15:11:24-07:00",
    "url": "https://github.com/anweather/boatgame/commits/develop"
-  },
-  {
-   "title": "Seventh build is ready",
-   "line": "Play this one",
-   "at": "2027-01-01T14:31:55-07:00",
-   "url": "https://github.com/anweather/boatgame/blob/stack/play-full-speed-7-unity/docs/work/reviews/seventh-build/on-the-pc.md"
   }
  ]
 }
