@@ -7,16 +7,21 @@ using UnityEngine;
 public class TreeLevelsTests
 {
     [Test]
-    public void ALineKeptInAFloatHasNotMovedFromTheSameLineWorkedOutAnew()
+    public void ALineStaysWhileABoatsSpeedWidensTheViewALittle()
     {
-        for (double zoom = 0.5; zoom < 2.0; zoom += 0.0137)
+        float line = TreeLevels.ForestWholeTo, kept = 0f;
+        int moved = 0;
+        for (int k = 0; k < 2000; k++)
         {
-            double anew = 240.0 * zoom;
-            Assert.IsFalse(TreeLevels.LineMoved((float)anew, (float)(anew * (1.0 + 1e-7))));
-            Assert.IsTrue(TreeLevels.LineMoved((float)anew, (float)(anew * 1.001)));
+            float now = line * (1f + 0.009f * Mathf.Sin(k * 0.05f));
+            if (!TreeLevels.LineMoved(kept, now)) continue;
+            kept = now;
+            moved++;
         }
-        Assert.IsTrue(TreeLevels.LineMoved(0f, 105f));
-        Assert.IsTrue(TreeLevels.LineMoved(-1f, 105f));
+        Assert.That(moved, Is.EqualTo(1));
+        Assert.IsTrue(TreeLevels.LineMoved(line, line * 1.05f));
+        Assert.IsTrue(TreeLevels.LineMoved(-1f, line));
+        Assert.That(TreeLevels.LineKeeps, Is.LessThan(TreeLevels.OwnSpread / 5f));
     }
 
     [Test]
