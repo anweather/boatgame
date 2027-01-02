@@ -365,13 +365,28 @@ public class Castaway : MonoBehaviour
         }
         while (saved != null ? HeldAt(saved) : Held(opensElsewhere));
         Wakes(facing, saved);
-        BuildParts();
+        using (Cost.Of("Castaway.BuildParts")) BuildParts();
         Waiting = false;
         FrameShare.Now.InTheDark = false;
         CoresLeft.PlayBegins();
+        if (GameClock.FramesFixed) Hold.CoversNothing();
+        else yield return Uncovered();
         var under = saved?.Flat ?? new Vector2(Camp.x, Camp.z);
         for (float waited = 0f; waited < OutOfSightWaits && Islands.Instance != null && !Islands.Instance.SeenFrom(under, out _, onLand); waited += GameClock.FrameTookSeconds) yield return null;
         LowWork.InTheDark = false;
+    }
+
+    IEnumerator Uncovered()
+    {
+        float from = GameClock.RealSeconds;
+        int pictures = 0;
+        do
+        {
+            yield return null;
+            pictures++;
+        }
+        while (!Hold.Uncovers(GameClock.FrameTookSeconds));
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "START uncovered {0:0.00} s and {1} pictures after one was let go", GameClock.RealSeconds - from, pictures));
     }
 
     public const float OutOfSightWaits = 60f;

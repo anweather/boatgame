@@ -1411,10 +1411,10 @@ public partial class Sky : MonoBehaviour, IAirMaker
         bakeAway = Application.isPlaying && region != null && !GameClock.Scripted && (force == null || !GameClock.FramesFixed);
         landWhenDone = bakeAway && !GameClock.FramesFixed;
         if (bakeAway) bake.BakeAway();
-        LandClouds(at);
-        ForestCapNear(at);
-        MountainWeather(at);
-        BreezingNear(at);
+        using (Cost.Of("Sky.LandClouds")) LandClouds(at);
+        using (Cost.Of("Sky.ForestCapNear")) ForestCapNear(at);
+        using (Cost.Of("Sky.MountainWeather")) MountainWeather(at);
+        using (Cost.Of("Sky.BreezingNear")) BreezingNear(at);
     }
 
     void Region(int rows)

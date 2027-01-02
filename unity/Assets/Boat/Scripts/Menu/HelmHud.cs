@@ -50,9 +50,9 @@ public class HelmHud : MonoBehaviour
     void OnGUI()
     {
         using var cost = Cost.Of("HelmHud.OnGUI");
-        if (Castaway.Instance != null && Castaway.Instance.Waiting)
+        if (Castaway.Instance is { Begun: true, Hold: { Covers: true } } start)
         {
-            if (PauseMenu.ArrivingDark < 1f) making.Draw(Castaway.Instance.Hold);
+            if (PauseMenu.ArrivingDark < 1f) making.Draw(start.Hold);
             return;
         }
         var boat = helm != null ? helm.Boat : null;

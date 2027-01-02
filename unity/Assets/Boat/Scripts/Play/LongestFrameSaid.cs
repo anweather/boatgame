@@ -13,6 +13,7 @@ public sealed class LongestFrameSaid : MonoBehaviour
     long[] costs = new long[0];
     float behind;
     StopsSaid stops;
+    PictureHeld holds;
 
     static bool Opening => Castaway.HasBegun ? Castaway.Instance.Waiting : GameClock.RealSeconds < From;
 
@@ -38,11 +39,12 @@ public sealed class LongestFrameSaid : MonoBehaviour
     {
         using var cost = Cost.Of("LongestFrameSaid.Update");
         float now = GameClock.RealSeconds;
+        var held = (holds ??= new PictureHeld()).Picture();
         if (!Application.isFocused) behind = now;
         if (now - behind < InFrontFor || GameClock.FramesFixed || Opening) return;
         FramePhases.Now.LongestSoFar = System.Math.Min(longest.Ms, LongestFrame.StallMs);
-        if (stops == null) stops = new StopsSaid();
-        else if (FramePhases.Now.Ms > LongestFrame.StallMs) stops.Say(FramePhases.Now.Ms, now);
+        stops ??= new StopsSaid();
+        if (FramePhases.Now.Ms > LongestFrame.StallMs) stops.Say(FramePhases.Now.Ms, now, held);
         if (!minutes.Done && minutes.Picture(FramePhases.Now.Ms, now, FramePhases.Now.BroughtIn, System.GC.GetTotalMemory(false), System.GC.CollectionCount(0), Cores, Dearest, Held) is { } minute) Debug.Log(minute);
         if (now < From) return;
         longest.Frame(FramePhases.Now.Ms, now, did);

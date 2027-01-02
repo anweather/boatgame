@@ -63,7 +63,7 @@ paintings' colours and touches no shader. The dark screen (`StartHold`) waited f
 | `tools/make/driver-texts.mjs`, `Play/DriverTextsTaken`, `Play/DriverTextsFed` | on the Mac: the shaders' texts of this very build, put in it after it is made, and given to the driver by threads of our own before Unity asks (below) |
 | `tools/check/guards/forms-met.mjs` | how many texts of a first walk to the dock no list held |
 | `tools/check/guards/forms-fresh.mjs` (`tools/lib/always-on.mjs`) | red when a recording was made without a word the game has on all the time (below) |
-| `Play/StopsSaid`, `StopLines` | a `STOP` line for each stop over 100 ms, always on in a build |
+| `Play/StopsSaid`, `StopLines` | a `STOP` line for each stop over 100 ms, always on in a build, the picture that lets one go among them; on Windows with how long the own thread worked in it, what the collector, the disk and the memory did (`PictureHeld`) |
 | `tools/check/first-met.mjs` | which forms a scene can ask for that are in no list, without Unity |
 
 - **The files** go in `Assets/StreamingAssets/FirstMet/<platform>-<api>/` (`WindowsPlayer-Direct3D11`, `OSXPlayer-Metal`) and are
