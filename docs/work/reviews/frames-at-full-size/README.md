@@ -40,7 +40,7 @@ Two things seen and not touched: the sail and the pennant show a pattern of dots
 of the big islands cost the processor 1 to 2 ms in every picture at home and in the valley.
 
 **Tests, 2027-01-02, on the commit of the build.** Every core project's plain set ran and passed between 02:21 and 04:18, one at a time, but one project
-and one test: `Tests.Integration.Islands` was broken off twice, at 02:53 for it crawled under the memory cap and at 04:27 for the PC was another project's (it showed no failure by then);
+and one test: `Tests.Integration.Islands` was broken off twice, at 02:53 for it crawled under the memory cap and at 04:27 for the PC was another project's (the one failure it showed by then is `PlacedSplitIsPlacedOnOneThread(False)`, as before);
 `NothingInTheGameAsksForTheLeeTwice` fails as before. `Tests.Freshcity` ran out of memory under a cap of 6 GB and passed without it.
 The long tests that name this branch's files passed in nine projects (03:11 to 03:45). **Not run:** those of Landplan, Islandmaker and Integration.Islands; of this
 second piece they hold `CityFolkOverADayTests`, `WornCityTests`, `WornGorgeWholeTests` and `NewHomeTests` (`node tools/check/long.mjs 78713df23` prints the lines).
