@@ -58,6 +58,10 @@ test("a job of the graphics card's that did not run for want of a picture is an 
   assert.equal(exceptions('CLOUDS light: detail 1\nCompute shader (CloudTrace): Property (_CloudNeeds) at kernel index (0) is not set\nPASSING stopped').length, 1);
 });
 
+test('a look the graphics card could not make, so that what wears it is not drawn, is an error of ours', () => {
+  assert.equal(exceptions('CITY stands\nMetal: Error creating pipeline state (Boat/Broken Cliff): Fragment input(s) `user(TEXCOORD11)` mismatching vertex shader output type(s) or not written by vertex shader\n(null)').length, 1);
+});
+
 test("the wrapped tools' numbers read from their lines", () => {
   const hands = Array.from({ length: 7 }, (_, i) => `raft h${i}: the hands at most 0.0${i} m from their grips; each hand moved`).join('\n');
   assert.equal(worstGap(hands).value, 0.06);
