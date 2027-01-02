@@ -2,6 +2,7 @@
 
 **Whoever asks for a joke now gets one written by hand, word for word, at once and with no mind asked:** 24 of Rar, 8 of each of the seven others. None comes twice before all of that person's were told.
 The stones by the post stay, the words stand over the head, and the three small things from the live site are mended.
+One of the three slowed rounds was not clean (2 below).
 Nobody has laughed yet: the jokes were judged by whoever wrote them. They stand below, all of them, for the curator to read.
 
 ![Rar tells one, on an upright phone](joke.jpg)
@@ -9,14 +10,15 @@ Nobody has laughed yet: the jokes were judged by whoever wrote them. They stand 
 ## What is not right, worst first
 
 1. **Whether they are funny, only people can say.** My own doubts among the kept: Rar's "faults" (one has to count), "lesson" and "thanked" (two more on his knots), the pilot's "behind".
-2. **"Tell me another" still goes to the mind,** as the brief asks. It is handed the next written joke and told to say it word for word, but nothing forces it to. The button under a joke says "Another joke, please." and is answered at once without it. If "tell me another" should be too, it is one line (`asksForJoke` in `minds/jokes.js`).
-3. **No real mind was asked** in any of this, and no real phone was used: hidden browsers alone.
-4. **Which jokes were told is kept in the browser,** not in the world: it holds over Continue and over every world on that phone, but the same player on another phone hears them from the start.
-5. **When all are told they come again,** the one told longest ago first.
-6. **Under a joke there is no deed** (sit down, take an end): there are a reply, another joke, and the way out.
-7. Riddles and knock-knocks are no jokes here; they go to the mind as before.
-8. **The stones by the post are coarser on a slow phone** than on a quick one: some 30 faces each in place of 57, and one sees their corners. They no longer go.
-9. GitHub's own run has not been tried. There are four scenes more now; see the times below.
+2. **The third of three slowed rounds failed,** in `six`; the live version fails there now and then too. GitHub's own run may need a second press, and it may not fit in its 50 minutes. See part 4.
+3. **"Tell me another" still goes to the mind,** as the brief asks. It is handed the next written joke and told to say it word for word, but nothing forces it to. The button under a joke says "Another joke, please." and is answered at once without it. If "tell me another" should be too, it is one line (`asksForJoke` in `minds/jokes.js`).
+4. **No real mind was asked** in any of this, and no real phone was used: hidden browsers alone.
+5. **Which jokes were told is kept in the browser,** not in the world: it holds over Continue and over every world on that phone, but the same player on another phone hears them from the start.
+6. **When all are told they come again,** the one told longest ago first.
+7. **Under a joke there is no deed** (sit down, take an end): there are a reply, another joke, and the way out.
+8. Riddles and knock-knocks are no jokes here; they go to the mind as before.
+9. **The stones by the post are coarser on a slow phone** than on a quick one: some 30 faces each in place of 57, and one sees their corners. They no longer go.
+10. **Found on the way, not mended, for it is in the live version too:** two who take the same seat at the same moment part only while somebody steers (`if (by) this.parts();` in `tools/walk-sail/page/along.js`). When the mast breaks nobody steers, and they stay in one another. Seen several times in `six` and `things`, slowed. It is a small change, but it wants its own three rounds.
 
 ## 1. Why they were not funny, and how they go now
 
@@ -41,14 +43,14 @@ The shadow is a picture of its own, and that was not made anew. So it lay there 
 
 ![Before and after](stones.jpg)
 
-- Whatever all but goes from a shape's plain form now has a form in between, about half the faces. It is drawn within 26 m whatever the phone can do. This is so in all seven places, and for posts and pots as for stones.
+- Whatever all but goes from a shape's plain form now has a form in between, about half the faces. It is made ready first and drawn within 26 m, whatever the phone can do. This is so in all seven places, and for posts and pots as for stones.
 - The near shadow is made anew whenever what is drawn near by changes. It is the shadow of just that.
 - The same for plants: one that is thinned out for a slow phone casts no shadow, and none within 10 m is thinned out.
 - Held by `tools/walk-page/stays.test.mjs`, in every place, and by the scene `stones`.
 
-My first mend was for stones with no plain form at all. It passed its test, and would have missed the user's own row: a slab of 20 faces counted as a form.
+Three mends of mine were wrong before this one, and pictures or the slowed rounds showed it, not the tests: one missed the path's stones, for their slab counted as a form; one let the slab poke out between them; and with one the stones came minutes late on a very slow machine. Each has a test or a scene now.
 
-**The words** had only his face to keep clear of, and from 1.5 m a long line lay on his chest. Now they stand over the head, near and far, and only where there is no room there do they go beside it. A line before no longer pushes the next one aside. At sea, where the words have another form, a long line slid out of the picture at the top; it stays in now.
+**The words** had only the face to keep clear of, and from 1.5 m a long line lay on the chest. Now they stand over the head, near and far, and only where there is no room there do they go beside it. A line before no longer pushes the next one aside. At sea, where the words have another form, a long line slid out of the picture at the top; it stays in now.
 
 ## 3. The three small ones
 
@@ -60,7 +62,40 @@ My first mend was for stones with no plain form at all. It passed its test, and 
 
 ## 4. What was run
 
-The three slowed rounds are still running. Their numbers come here.
+**Three slowed rounds of the final version, 30 scenes each, and they are not all clean.** The third one failed.
+
+| Round (`slow.mjs`, two cores) | Minutes | |
+|---|---|---|
+| 1 | 42 | 30 of 30, each at the first try |
+| 2 | 57 | 30 of 30; `beside`, `six` and `things` at the second try |
+| 3 | 58 | 29 of 30; **`six` failed twice**, `things` at the second try |
+
+`six` and `things` are the two with six and seven phones at once, and they are played side by side. In round 3 `six` failed once because a page saw nobody else for three minutes (its longest picture took 50 seconds), and once by the fault of two on one seat, number 10 above.
+So I played the two together on the live version as well, at the same slowness:
+
+| `six` and `things` together | `things` took | Failed |
+|---|---|---|
+| This version | 848 s | none |
+| This version, again | 1,076 s | one in `six` |
+| The live version | 1,149 s | one in `six` |
+| The live version, again | 777 s | one in `things` |
+
+The times are alike and both versions fail now and then, so I take it for the machine's limit; four tries are few. `things` also gives up after 20 minutes. On GitHub either may need its second try, or fail.
+
+| | |
+|---|---|
+| **The jokes' scene, slowed** | four times more, clean: eight asked for, eight different ones, no call to the mind; after Continue the ninth is new |
+| **`beside`, slowed** | four times on each version: the raft waited each time. Here the light jumped once by a little more than the scene allows |
+| **Tests** | the walk 218, the crossing 119, the site, the phone and the pipeline 107, the room and the people 198, the crossing over the real room 2: all pass. 153 of the walk's and one of the room's are left out on this machine, as before |
+| **Lint** | no errors |
+| **What a phone draws** | all seven places opened as on a phone, within its limit of faces and draws |
+| **A world of the live version** | found again at the same spot, one's own and the shared one; one's own is now the one to go on in. Tried before the last mends to the stones and the words |
+| **A page of it left open** while the server changes | stands where it stood and sees a friend with the new page. Tried at the same moment |
+| **Outside the pipeline** | `sea` of `try-minds.mjs` (Rar takes the sail down) failed four times of five, on the live version too |
+| **Keys, names, addresses** | none in what changed |
+
+Changed in the pipeline: four scenes more, `jokes`, `stones`, `comes` and `last`. They stand before the two big ones, for beside them those failed more often. `things` gives one more touch when a page asks for it. The workflow's limit is still 50 minutes, and I have not seen whether that is enough with four more.
+The images were built on a base with the packages already in it, since a container cannot reach the net from this machine. The Dockerfiles are unchanged.
 
 ## 5. All the jokes
 
