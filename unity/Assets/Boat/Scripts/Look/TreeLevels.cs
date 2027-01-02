@@ -21,6 +21,8 @@ public static class TreeLevels
 
     public static Vector4 OwnLine(float line, bool near, float spread = OwnSpread) => new Vector4(line, spread, near ? 1f : 2f, OwnWide);
 
+    public static bool LineMoved(float was, float now) => Mathf.Abs(now - was) > 0.0001f * Mathf.Abs(now);
+
     public const int Lots = 4;
     public const float Spread = 0.1f, LotSeconds = 0.4f;
 

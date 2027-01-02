@@ -257,9 +257,11 @@ public sealed partial class IslandPlantStand
             float to = StandIns.To(far, low && !slot.to.shadow);
             var picture = sheeted && !low ? Pictured(slot) : null;
             float line = StandIns.To(picture != null ? TreeLevels.OwnFar(slot.meshes[1].bounds.max.y) : slot.to.low, low) * zoom;
-            if (to != slot.wasFar || low != slot.wasLow || picture != slot.picture || line != slot.line)
+            if (!TreeLevels.LineMoved(slot.line, line)) line = slot.line;
+            bool drawnOtherwise = picture != slot.picture || TreeLevels.LineMoved(slot.line, line);
+            if (drawnOtherwise || low != slot.wasLow || TreeLevels.LineMoved(slot.wasFar, to))
                 foreach (var stand in slot.stands) stand.Unsettle();
-            if (picture != slot.picture || line != slot.line) slot.stale = true;
+            slot.stale |= drawnOtherwise;
             (slot.picture, slot.pictured, slot.line) = (picture, picture != null, line);
             (slot.wasFar, slot.wasLow) = (to, low);
             Level(slot, eye, new Lines(slot, to, step, low, forced == Forced.No && HeldNear && slot.to.shadow ? Forced.Low : forced));

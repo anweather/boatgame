@@ -7,6 +7,19 @@ using UnityEngine;
 public class TreeLevelsTests
 {
     [Test]
+    public void ALineKeptInAFloatHasNotMovedFromTheSameLineWorkedOutAnew()
+    {
+        for (double zoom = 0.5; zoom < 2.0; zoom += 0.0137)
+        {
+            double anew = 240.0 * zoom;
+            Assert.IsFalse(TreeLevels.LineMoved((float)anew, (float)(anew * (1.0 + 1e-7))));
+            Assert.IsTrue(TreeLevels.LineMoved((float)anew, (float)(anew * 1.001)));
+        }
+        Assert.IsTrue(TreeLevels.LineMoved(0f, 105f));
+        Assert.IsTrue(TreeLevels.LineMoved(-1f, 105f));
+    }
+
+    [Test]
     public void TheLinesStandWhereThePlanPutThem()
     {
         Assert.That(TreeLevels.ForestWholeTo, Is.EqualTo(240f));
