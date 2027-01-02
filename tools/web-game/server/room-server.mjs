@@ -354,9 +354,19 @@ export class RoomServer {
     const mayAsk = ahead ? line.aheads.takes(1, now) : line.thoughts.filled(now) >= kept + 1 && line.thoughts.takes(1, now);
     if (!mayAsk || !line.address.thoughts.takes(1, now)) return answers(ahead ? null : this.minds.counts(word.p, 'too many'));
     const says = word.s === 1 ? (say, whole) => this.tell(line, JSON.stringify({ t: 'says', n: word.n, say, whole })) : null;
-    const { seat } = line, { crew } = seat;
-    answers(await this.minds.thinks(word.p, { party: party.code, address: areaOf(line.address.name), seat: line.seat, common: party.common, person: crew?.id ?? seat.peer, ...(crew ? { crew, isWith: (id) => this.parties.isWith(seat, id), mates: () => this.parties.matesOf(seat), touches: (all) => this.parties.touches(party, all), news: party.world.news } : {}) }, { says, ahead }));
+    const { crew } = line.seat;
+    answers(await this.minds.thinks({ ...word.p, ...this.errands?.saidOf(line.seat) }, this.whoseOf(line), { says, ahead }));
     if (crew && !ahead) this.stores(party, line);
+  }
+
+  whoseOf({ seat, address }) {
+    const { party, crew } = seat;
+    return { party: party.code, address: areaOf(address.name), seat, common: party.common, person: crew?.id ?? seat.peer, ...(crew ? { crew, isWith: (id) => this.parties.isWith(seat, id), mates: () => this.parties.matesOf(seat), touches: (all) => this.parties.touches(party, all), news: party.world.news } : {}) };
+  }
+
+  mayThink(line) {
+    const now = this.clock();
+    return line.thoughts.takes(1, now) && line.address.thoughts.takes(1, now);
   }
 
   leaves(line, now) {

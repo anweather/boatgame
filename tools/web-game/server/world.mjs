@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { errandsIn } from './errandkept.mjs';
 import { leaner, learntOf, newsOf, nothing } from './learnt.mjs';
 
-export const Version = 3, Least = 1, Sea = 1, Crew = 32, CrewOfAll = 200, Rafts = 4, RaftsOfAll = 16, Figures = 16, Returns = 10 * 60e3, NameLong = 12, WorldLong = 24, Passes = 5 * 60e3;
+export const Version = 4, Least = 1, Sea = 1, Crew = 32, CrewOfAll = 200, Rafts = 4, RaftsOfAll = 16, Figures = 16, Returns = 10 * 60e3, NameLong = 12, WorldLong = 24, Passes = 5 * 60e3;
 export const Lefts = ['kept', 'lit', 'glass', 'hung', 'salt'];
 const Word = 26, Mast = 7, Folk = 42, Day = 86400e3;
 

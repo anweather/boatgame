@@ -42,6 +42,7 @@ export class Outings {
 
   looks(world, is, now) {
     if (world.tales) this.settles(world, now);
+    if (world.errand?.begun > now + Waits) world.errand = null;
     if (!world.errand) return [];
     const e = world.errand, how = this.how(world, is, now), says = goesOn(e, now, this.ways, how);
     if (e.is !== 'back') return says;

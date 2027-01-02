@@ -6,7 +6,7 @@ import { Standing } from './standing.mjs';
 import { Steers } from './steering.mjs';
 
 const home = ['./minds/', '../minds/'].map((d) => new URL(d, import.meta.url)).find((d) => existsSync(fileURLToPath(new URL('world.js', d)))), read = (f) => JSON.parse(readFileSync(new URL(f, home), 'utf8')), part = (f) => import(new URL(f, home).href);
-const [{ World }, { keepsTo, passes, sayIn, soFar }, { sound }, { Shape, now: nowOf, onceMore, stands }, { asksMachine, isRude }, { Depth, isDeep, talkOf, thinksNow, tierOf }, { isRow }, { atOnce, nameIn, partOf }, { filled, Files, steeringOf, wrongIn, wrongInSheet }, { notable, NoteShape }] = await Promise.all(['world.js', 'deeds.js', 'moment.js', 'prompt.js', 'scripted.js', 'tiers.js', 'memory.js', 'knock.js', 'steering.js', 'notes.js'].map(part));
+const [{ World }, { keepsTo, passes, sayIn, soFar }, { sound }, { Shape, now: nowOf, onceMore, stands }, { asksMachine, isRude }, { Depth, isDeep, talkOf, thinksNow, tierOf }, { isRow }, { atOnce, nameIn, partOf }, { filled, Files, steeringOf, wrongIn, wrongInSheet }, { notable, NoteShape }, { changeAsked, onceMoreAsked, planAsked, planIn, planShape }, { wrongWith }] = await Promise.all(['world.js', 'deeds.js', 'moment.js', 'prompt.js', 'scripted.js', 'tiers.js', 'memory.js', 'knock.js', 'steering.js', 'notes.js', 'planning.js', 'errand.js'].map(part));
 export const Within = 2400, Heard = 5700, Patient = 6000, Patience = 1300, Spare = 3000, Rest = 4000, Plans = 600e3, Day = 86400e3, AtOnce = { all: 24, address: 8 }, Fails = 4, Rests = 60e3, RestsLong = 300e3;
 const steeringIn = () => ({ rules: readFileSync(new URL(`steering/${Files[0]}`, home), 'utf8'), words: read(`steering/${Files[1]}`) });
 const BrokenOff = 'broken off', TooDear = 'the purse is empty', Hows = { words: 'typed', said: 'chosen', spoken: 'walked up' }, Busy = [429, 529], NotPaid = (e) => (e?.status >= 400 && e.status < 500 && ![408, 499].includes(e.status)) || e?.status === 529, wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -253,6 +253,56 @@ export class Minds {
     this.purse.count(`notes of talks: ${note ? 'kept' : 'not kept'}`);
     if (note) this.standing.notes(on.crew, on.who, note, this.clock());
     return !!note;
+  }
+
+  async plansErrand(p, order, { crew = null, ...whose }, ways) {
+    const now = this.clock(), kept = crew && this.world.people.has(p?.who) ? this.standing.looksAt(p, crew, { now, isWith: whose.isWith }) : null, m = sound({ ...p, day: Math.floor(now / Day) }, this.world, now, kept?.entry, kept?.isWith);
+    if (!m || [m.words, m.chose?.say].some((text) => text && isRude(text)) || this.isFull(whose.address)) return null;
+    m.talk = m.talk.filter(([, text]) => !isRude(text));
+    return this.planned_({ text: planAsked(m, order, this.world), m, whose: { ...whose, crew }, takes: (a) => planIn(a, { m, ways, world: this.world, isTyped: order }), fine: (a) => a.will === 'no' || !a.why });
+  }
+
+  async changesErrand(e, left, hour, whose, ways, since) {
+    const m = { who: e.who, place: 'home', hour }, last = e.steps.at(-1), at = { at: last?.at, holds: e.holds?.thing ?? null, told: !!e.told, since };
+    return this.planned_({ text: changeAsked(e, { left, hour }, this.world), m, whose, once: true, takes: ({ steps, gives }) => {
+      const all = Array.isArray(steps) ? steps.map((s) => ({ tool: String(s?.tool ?? ''), with: String(s?.with ?? '') })) : [], why = wrongWith(all, ways, at);
+      return why ? { why } : { steps: all, gives };
+    }, fine: (a) => !a.why });
+  }
+
+  async planned_({ text, m, whose, takes, fine, once = false }) {
+    this.steers.looks(this.world);
+    const now = this.clock(), how = once ? 'a change of plan' : 'a plan';
+    if (!this.door || this.purse.sinks() > 1 || now < this.restsTill) return this.purse.count(`${how}: by the rules, not asked`), null;
+    const { model, effort, out, within } = Depth.plan, stays = stands(this.world, m.who, 'plan'), till = performance.now() + within, signal = AbortSignal.timeout(within);
+    let asked = text;
+    for (let time = 0; time < (once ? 1 : 2); time++) {
+      const pays = this.purse.takes(mostOf(model, { stays, now: asked, out }), whose);
+      if (!pays) return this.purse.count(`${how}: by the rules, ${TooDear}`), null;
+      let paid = null, a = null;
+      try {
+        await this.purse.sure();
+        this.purse.count('calls');
+        const { text: json, used } = await this.asks({ model, effort, stays, now: asked, shape: planShape(this.world.errands), out, within: Math.max(1, Math.ceil(till - performance.now())), signal, hears: null });
+        paid = paidFor(model, used);
+        this.failed = 0;
+        a = takes(JSON.parse(json));
+      } catch (e) {
+        if (NotPaid(e)) paid = 0;
+        if (e?.used) paid = paidFor(model, e.used);
+        this.purse.count(`${how}: by the rules, ${signal.aborted ? 'late' : e instanceof SyntaxError ? 'no sense' : 'failed'}`);
+        if (!signal.aborted && !(e instanceof SyntaxError)) this.fails(e, false, now);
+        return null;
+      } finally {
+        pays(paid);
+      }
+      if (fine(a)) return this.purse.count(`${how}: answered${time ? ', at the second try' : ''}`), a;
+      this.purse.count(`${how}: refused, ${a.why}`);
+      if (till - performance.now() < this.patience) break;
+      asked = onceMoreAsked(text, a.why, this.world);
+    }
+    this.purse.count(`${how}: by the rules, twice unsound`);
+    return null;
   }
 
   async asks(asked) {

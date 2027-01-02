@@ -4,6 +4,7 @@ import { partOf, WhosThere, whoOf } from './knock.js';
 import { whenOf } from './memory.js';
 import { Tones } from './regard.js';
 import { factsOf, holds } from './scripted.js';
+import { factsFor, goalCalled } from './telling.js';
 import { filled } from './steering.js';
 import { Depth } from './tiers.js';
 import { mastOf, tellsToday } from './today.js';
@@ -67,7 +68,7 @@ export function seenToday(m, world) {
   return tellsToday(m.today, m.who, world).map(({ key, what, thing, n, when }) => filled(now['today row'], { key, is: filled(w[what], { n, thing: thing === m.who ? 'you' : world.called(thing), times: n > 2 ? filled(w.often, { n }) : n > 1 ? w.twice : '', days: n === 1 ? w['a day'] : filled(w.days, { n }) }), when: w[when] })).join('\n');
 }
 
-function standsWith(m, world) {
+export function standsWith(m, world) {
   const { regard: w } = world.steering.words, { stage, company, wrong, sorry } = m.stands, first = !(m.talk ?? []).some(([who]) => who), { grows } = world.sheets.get(m.who) ?? {}, next = stage === 'relied' && world.left(m.who, m.granted).filter((x) => x.id !== m.want?.id && !x.needs).at(-1);
   return [grows && filled(w[stage], { how: grows[{ wronged: 'gone', mended: 'again' }[stage] ?? stage], wrong: w[wrong] }), stage === 'wronged' && first && !sorry && w.between, stage === 'wronged' && grows && filled(w[sorry ? 'sorry' : 'unsaid'], grows), company && filled(w[`company ${company}`]), next && filled(w.next, next)].filter(Boolean);
 }
@@ -105,6 +106,7 @@ export function now(m, world, tier) {
   if (m.behind) put('behind');
   if (m.friends) put(m.friends > 1 ? 'friends' : 'one friend', { n: m.friends });
   if (m.taken && m.is === 'crew') put('taken');
+  if (m.out) put(person.errands ? 'out' : 'rar out', { goal: goalCalled(world, m.out), by: all.errand.by[m.out.by] });
   if (m.said?.length) put('said', { lines: m.said.slice(-4).join(' ') });
   if (m.own?.length) put('own', { keys: m.own.join(', ') });
   out.push(...standsWith(m, world));
@@ -116,6 +118,7 @@ export function now(m, world, tier) {
   if (talk.length) put('talk', { rows: talk.map(([who, said]) => filled(w[who ? 'you said' : 'they said'], { name: world.called(m.who), text: quoted(said) })).join('\n') });
   if (m.today?.length) put('today', { rows: seenToday(m, world) });
   put('just', { just: justNow(m, world) });
+  if (m.tale) put('tale', { facts: factsFor(m.tale, world) });
   put('can', { deeds: dealtOut(deals, world) });
   put(may.length ? 'they can' : 'they cannot', { deeds: mayOut(may, world) });
   const room = roomOf(m), at = partOf(m), wish = isAsked(m) && !at && wishOf(m.words ?? m.chose?.say ?? ''), twice = all['heard twice'];

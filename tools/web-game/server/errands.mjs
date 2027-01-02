@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { Town } from './errandkept.mjs';
 
 const home = ['./minds/', '../minds/'].map((d) => new URL(d, import.meta.url)).find((d) => existsSync(fileURLToPath(new URL('world.js', d)))), part = (f) => import(new URL(f, home).href);
-const [{ Outings, seenOf }, { isGoal }, { piecesOf, tideOf }, { sound }] = await Promise.all(['outings.js', 'errand.js', 'lies.js', 'moment.js'].map(part));
+const [{ Outings, seenOf }, { isGoal }, { piecesOf, tideOf }, { sound }, { orderIn }] = await Promise.all(['outings.js', 'errand.js', 'lies.js', 'moment.js', 'order.js'].map(part));
 export const Who = 'rar', Kas = 1, Day = 86400e3, Row = { is: 0, place: 4, raft: 6, x: 7, z: 9, sits: 11, with: 12 };
 
 const spotIn = (v) => (Array.isArray(v) && v.length === 2 && v.every((n) => Number.isFinite(n) && Math.abs(n) < 1e5) ? v : null);
@@ -53,13 +53,42 @@ export class Errands {
     this.server.tell(line, JSON.stringify({ t: 'sent', n, a }));
   }
 
-  async goes(line, { o }, by) {
-    const { party } = line.seat, start = spotIn(o?.at), goal = isGoal(o?.goal, this.outings.ways) ? o.goal : null;
+  async goes(line, { o, p }, by) {
+    const { seat } = line, { party } = seat, { outings } = this, start = spotIn(o?.at), typed = typeof p?.words === 'string' && p.why === 'words' ? p.words : '', heard = typed ? orderIn(typed, this.world, outings.ways.spots.get(o?.there)?.go ? o.there : null) : null, goal = isGoal(o?.goal, outings.ways) ? o.goal : (heard?.goal ?? null);
     if (party.world.errand || this.thinking.has(party.code)) return { no: 'out' };
-    if (!start || !goal) return null;
-    const e = this.outings.begins(party.world, { who: Who, by, goal, start, halves: o.halves === true, odd: o.odd === true }, this.server.time());
-    this.looks(party, true, true);
-    return { n: e.n };
+    if (!start || heard?.harm || (!goal && !typed)) return heard?.harm ? { no: 'harm' } : null;
+    const m = this.momentOf(seat, p), stands = m?.stands;
+    if (stands?.stage === 'wronged' && !stands.sorry) return { no: 'wronged' };
+    this.thinking.set(party.code, by);
+    try {
+      const whose = m && this.server.whoseOf(line), plan = m && this.server.minds?.on && this.server.mayThink(line) ? await this.server.minds.plansErrand(p, { goal, there: o.there ?? null, odd: heard?.odd }, whose, outings.ways) : null, is = plan?.goal ?? goal ?? { does: 'see', thing: outings.ways.spots.get(o.there)?.go ? o.there : 'far' };
+      if (plan?.will === 'no') return { say: plan.say };
+      const halves = stands?.stage === 'wronged' || plan?.will === 'half', e = this.outings.begins(party.world, { who: Who, by, goal: is, start, steps: halves ? null : plan?.steps ?? null, gives: plan?.gives, halves, odd: plan ? plan.odd : (o.odd === true || !!heard?.odd) }, this.server.time());
+      if (!e) return { no: 'out' };
+      if (plan) this.whose.set(party.code, { n: e.n, whose, hour: m.hour, changed: false });
+      this.looks(party, true, true);
+      return { n: e.n, goal: e.goal, halves, odd: e.odd, ...(plan?.say ? { say: plan.say } : {}) };
+    } finally {
+      this.thinking.delete(party.code);
+    }
+  }
+
+  momentOf({ crew }, p) {
+    return p && typeof p === 'object' ? sound({ ...p, day: Math.floor(this.server.time() / Day) }, this.world, this.server.time(), crew?.regard[Who]) : null;
+  }
+
+  saidOf(seat) {
+    const { party } = seat, { errand: e, tales } = party.world, by = this.byOf(seat), s = e?.steps.at(-1);
+    return { out: e ? { does: e.goal.does, thing: e.goal.thing, tool: s?.tool ?? '', at: s?.at ?? '', by: e.by === by ? 'you' : this.seatOf(party, e.by) ? 'there' : 'gone' } : null, tale: tales?.[by] ?? null };
+  }
+
+  async thinksAgain(party) {
+    const { world: { errand: e } } = party, mind = this.whose.get(party.code), last = e?.steps.at(-1);
+    if (!e || last?.tool !== 'wonders' || mind?.n !== e.n || mind.changed || !this.server.minds?.on || !this.seatOf(party, e.by)) return;
+    mind.changed = true;
+    const since = (last.done - e.begun) / 1000, left = Math.max(1, Math.round((this.world.errands.most - since) / 60)), a = await this.server.minds.changesErrand(structuredClone(e), left, mind.hour, mind.whose, this.outings.ways, since);
+    if (!a || party.world.errand !== e || this.server.time() >= last.done) return;
+    if (this.outings.turns(party.world, e.n, a.steps, a.gives) && party.stored) this.server.stores(party);
   }
 
   looks(party, always = false, asked = false) {
@@ -69,7 +98,8 @@ export class Errands {
     if (errand && !world.errand) this.comesHome(world, errand);
     if (!says.length && !always) return this.turns(party, now);
     this.tells(party);
-    if (says.length || asked) this.server.stores(party);
+    if ((says.length || asked) && party.stored) this.server.stores(party);
+    if (says.includes('failed') || says.includes('new')) this.thinksAgain(party).catch(() => this.server.counts('broke'));
   }
 
   turns(party, now) {

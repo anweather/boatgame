@@ -7,7 +7,7 @@ import { Outings, seenOf } from './outings.js';
 import { Says } from './says.js';
 import { flatFar, Walker } from './walker.js';
 
-const Town = 'home-village', Seen = 60, Jumps = 4, Ahead = 0.3, Each = 0.09, Acts = 3.4, Comes = 26, Near = 1.8, Shelf = 'errands', Looks = { driftwood: 1, coconut: 0 }, Own = { driftwood: [4, 1], coconut: [3, 0, 5, 2] };
+const Town = 'home-village', Seen = 60, Jumps = 4, Ahead = 0.3, Each = 0.09, Acts = 3.4, Comes = 26, Near = 1.8, Lost = 15, Shelf = 'errands', Looks = { driftwood: 1, coconut: 0 }, Own = { driftwood: [4, 1], coconut: [3, 0, 5, 2] };
 const stored = (v) => {
   try {
     if (v) localStorage.setItem(Shelf, JSON.stringify(v));
@@ -108,12 +108,28 @@ export class Errands {
     this.clock += dt;
     this.listens();
     this.keepsAlone();
-    const { hand } = this;
+    const { hand, minds } = this;
     hand.out = this.isOut;
     if (this.isOut) this.moves(dt, hand);
     else this.walker = null;
     this.shows();
+    if (this.telling && this.clock - this.toldAt > Lost && !minds.asking && !minds.next) this.telling = null;
     this.comesToTell();
+  }
+
+  there() {
+    const { player, voyage: { page } } = this.minds;
+    return this.voyage.key === Town ? this.ways.towards([player[0], player.at(-1)], page.state.yaw) : null;
+  }
+
+  outFor(place) {
+    const s = this.is?.steps.at(-1), { goal } = this.is ?? {};
+    if (!goal || place !== 'home') return null;
+    return { does: goal.does, thing: goal.thing, tool: s?.tool ?? '', at: s?.at ?? '', by: this.isMine ? 'you' : this.peer ? 'there' : 'gone', name: this.voyage.page.together.friends.get(this.peer)?.called };
+  }
+
+  hasTaleOf(id) {
+    return !!this.tale && !this.isOut && !this.telling && id === this.hand?.person.id;
   }
 
   at() {
@@ -169,7 +185,7 @@ export class Errands {
   }
 
   shows() {
-    const { minds } = this, on = this.isMine && !minds.meets && !minds.beside.writing && !document.getElementById('panel')?.classList.contains('on'), text = on ? this.words() : '';
+    const { minds } = this, on = this.isMine && !this.voyage.on && !minds.meets && !minds.beside.writing && !document.getElementById('panel')?.classList.contains('on'), text = on ? this.words() : '';
     if (this.said_ === text) return;
     this.said_ = text;
     this.line_.textContent = text;
@@ -178,7 +194,7 @@ export class Errands {
 
   comesToTell() {
     const { tale, hand, minds, voyage: v } = this;
-    if (!tale || this.isOut || this.telling || !hand.here || v.on || minds.meets || minds.asking || minds.stageOf?.(hand.person.id) === undefined || this.clock < (this.triesAt ?? 0)) return;
+    if (!tale || this.isOut || this.telling || !hand.here || v.on || minds.meets || minds.asking || hand.taken || this.clock < (this.triesAt ?? 0)) return;
     const far = hand.far();
     if (!(far < Comes) || v.thing?.held || v.climb) return;
     if (!hand.mine) return hand.keeps(hand.term + 1, 0);
@@ -191,7 +207,7 @@ export class Errands {
   tells() {
     const { tale, hand, minds } = this;
     if (!tale || this.telling || minds.meets) return;
-    this.telling = tale;
+    Object.assign(this, { telling: tale, toldAt: this.clock });
     hand.lets();
     minds.hearsTale(hand.person.id, tale);
   }

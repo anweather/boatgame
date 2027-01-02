@@ -4,11 +4,11 @@
   "most": 480,
   "tools": [
     { "tool": "go", "is": "go to", "with": "spot", "needs": "nothing", "changes": "where he is", "takes": "his walk", "fails": { "told": "nobody has told him where" } },
-    { "tool": "look", "is": "look at", "with": "sight", "needs": "to stand there, or on the end of the dock for what lies over the sea", "changes": "what he has seen", "takes": 8, "fails": {} },
-    { "tool": "fetch", "is": "pick up", "with": "thing", "needs": "to stand where such a thing may lie, and empty hands", "changes": "what he holds, and it lies there no more", "takes": 10, "fails": { "none": "none lies there" } },
+    { "tool": "look", "is": "look at", "with": "sight", "needs": "to stand there, or on the end of the dock for what lies over the sea", "changes": "what he has seen", "takes": 14, "fails": {} },
+    { "tool": "fetch", "is": "pick up", "with": "thing", "needs": "to stand where such a thing may lie, and empty hands", "changes": "what he holds, and it lies there no more", "takes": 18, "fails": { "none": "none lies there" } },
     { "tool": "carry", "is": "carry to", "with": "person", "needs": "something in his hands", "changes": "who has it", "takes": "his walk", "fails": { "away": "they are not there" } },
     { "tool": "watch", "is": "watch for", "with": "watched", "needs": "to stand on the end of the dock", "changes": "what he has seen", "takes": 120, "fails": { "nobody": "it did not come" } },
-    { "tool": "ask", "is": "ask", "with": "person", "needs": "to stand beside them", "changes": "what he knows: what they want, or where a thing lies", "takes": 12, "fails": { "away": "they are not there", "nothing": "they do not know" } },
+    { "tool": "ask", "is": "ask", "with": "person", "needs": "to stand beside them", "changes": "what he knows: what they want, or where a thing lies", "takes": 30, "fails": { "away": "they are not there", "nothing": "they do not know" } },
     { "tool": "wait", "is": "wait", "with": "", "needs": "nothing", "changes": "nothing", "takes": 20, "fails": {} },
     { "tool": "back", "is": "come back", "with": "", "needs": "nothing", "changes": "where he is", "takes": "his walk", "fails": {} },
     { "tool": "tell", "is": "tell", "with": "", "needs": "to have come back", "changes": "what they know", "takes": 0, "fails": {} }
@@ -64,13 +64,72 @@
     "about": "the beach"
   },
   "lines": {
-    "sings": [
-      "One foot, two foot, sand in the shoe.",
-      "There once was a fish who had nothing to do.",
-      "Pull, and breathe, and I am not even rowing.",
-      "Oh, the beach is long and my verse is longer.",
-      "Left, right, and the third line comes later.",
-      "A man went out walking, tra la, for a friend."
-    ]
+    "sings": ["One foot, two foot, sand in the shoe.", "There once was a fish who had nothing to do.", "Pull, and breathe, and I am not even rowing.", "Oh, the beach is long and my verse is longer.", "Left, right, and the third line comes later.", "A man went out walking, tra la, for a friend."],
+    "goes": {
+      "see": ["To {where}? I am gone. Listen for me.", "I go, I look, I come back with a verse."],
+      "fetch": ["I am off. Do not let the tide in.", "Gone already. What you hear is me."],
+      "ask": ["I will ask. And I bring it back whole.", "I go and ask. I hardly sing while I do."],
+      "watch": ["I sit at the end and look till something looks back."],
+      "carry": ["I carry it over. Carrying I can do."],
+      "odd": ["Hm. I have only two arms. I shall see what they reach.", "That? I go as far as my legs do."],
+      "halves": ["Half of it. The other half is still sore from you.", "I go a little way. You know why not further."],
+      "wronged": ["No. Not for you, not today. You know what for.", "Ask somebody you have not hurt. I stay here."],
+      "taken": ["One at a time. Somebody else has my ear just now."],
+      "out": ["I am out for somebody already. One errand, one pair of legs."],
+      "harm": ["No. I carry things. I do not break them.", "Not that. They would hear it in my song."],
+      "elsewhere": ["Here I know no stone. Ask me at home."]
+    },
+    "walks": ["Talk while I walk. My legs know the way.", "Not now, my feet are counting.", "Still on the way. It is longer than my song."],
+    "turns": ["Coming. I had only begun the second line.", "Back I come, then."],
+    "gone": {
+      "kas": "Rar? Gone to {where}. I heard him go.",
+      "zer": "Rar went to {where}. It has been quiet since.",
+      "niloth": "He is off to {where}. I hear him from here.",
+      "loth": "Out. To {where}.",
+      "other": "Gone to {where}.",
+      "by you": "You sent him.",
+      "by name": "{name} sent him.",
+      "by another": "That one over there sent him."
+    },
+    "tells": {
+      "called": ["You called, I came.", "I heard you, and turned on one heel."],
+      "late": ["It got late, and Niloth counts."],
+      "halves": ["I only went half the way. You know why."],
+      "odd": ["That was not to be had. A coconut was.", "Nobody has that. So, a coconut. It listens better."],
+      "at": "I looked at {where}.",
+      "sights": {
+        "mast": "The long mast lies there still.",
+        "red": "Red caps, as wide as houses.",
+        "lanterns": "New lanterns on their line: {n}.",
+        "smoke": "It smokes, as always.",
+        "glare": "White on the water, and no land under it.",
+        "palm": "One palm. It leans.",
+        "way": "A way goes up there, and something is at its end. I did not go closer.",
+        "sand": "Sand, and no feet on it but mine.",
+        "palms": "They lean. I leaned back.",
+        "water": "Water, all the way.",
+        "driftwood": "A piece of driftwood lies there.",
+        "driftwoods": "Driftwood lies there, {n} pieces.",
+        "coconut": "A coconut lies there.",
+        "coconuts": "Coconuts lie there, {n} of them.",
+        "nothing": "Nothing. I looked twice.",
+        "who": "{who} is there."
+      },
+      "wants": "{who} says: \"{asks}\"",
+      "wants nothing": "{who} wants nothing. I asked twice.",
+      "not asked": "{who} is over there. I did not go and ask.",
+      "away": "{who} was not there. I asked the plank.",
+      "came": ["A raft came in! I saw her first."],
+      "nobody": ["No raft came. I looked till my eyes were wet."],
+      "gave": "{who} has it now.",
+      "empty": ["Nothing lay there. I looked both ways, and under me."],
+      "instead asked": ["No driftwood. Kas had seen none either. So, a coconut. It is wood outside."],
+      "instead": ["No driftwood anywhere. But a coconut, and that is wood on the outside."],
+      "lost": "Driftwood! There were two. My knot let go of one near {where}.",
+      "knew": "Kas knew where. Driftwood, from {where}.",
+      "driftwood": ["Driftwood, from {where}. It sang when I pulled it out.", "One dry stick of driftwood, from {where}."],
+      "coconut": ["A coconut, from {where}. I drummed on it all the way."],
+      "nothing": ["I went, I came. That was all of it."]
+    }
   }
 }

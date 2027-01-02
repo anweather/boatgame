@@ -94,7 +94,8 @@ export function wrongWith(steps, ways, { at = 'seat', holds = null, told = false
 }
 
 const step = (tool, thing = '') => ({ tool, with: thing }), home = () => [step('back'), step('tell')];
-export const isGoal = ({ does, thing = '', to = '' } = {}, { data, spots }) => ({ see: () => !!spots.get(thing)?.go || Distant.includes(thing), fetch: () => Object.hasOwn(data.things, thing), ask: () => !!spots.get(thing)?.who, watch: () => Object.hasOwn(data.watched, thing), carry: () => Object.hasOwn(data.things, thing) && !!spots.get(to)?.who }[does]?.() ?? false);
+const within = ({ does, thing = '', to = '' }, { data, spots }) => ({ see: () => !!spots.get(thing)?.go || Distant.includes(thing), fetch: () => Object.hasOwn(data.things, thing), ask: () => !!spots.get(thing)?.who, watch: () => Object.hasOwn(data.watched, thing), carry: () => Object.hasOwn(data.things, thing) && !!spots.get(to)?.who }[does]?.() ?? false);
+export const isGoal = (goal, ways) => !!goal && typeof goal === 'object' && within(goal, ways);
 
 function placesFor(thing, ways, from, done = []) {
   const all = [...new Set(ways.data.tide[thing].lies.map(([s]) => s))].filter((s) => !done.includes(s));

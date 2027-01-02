@@ -11,6 +11,7 @@ export const Goes = {
   idle: 'own',
   typed: 'deep',
   granted: 'middle',
+  errand: 'middle',
   joke: 'deeper',
   story: 'deeper',
   knock: 'deeper',
@@ -23,6 +24,7 @@ export const Depth = {
   crew: { every: 20, spoken: true, model: 'claude-haiku-5-5', effort: 'low', out: 400, talk: 8, rows: 12 },
   main: { every: 60, spoken: true, model: 'claude-sonnet-5-5', effort: 'low', out: 700, talk: 8, rows: 12, plans: true },
   note: { every: 0, spoken: false, model: 'claude-haiku-5-5', effort: 'low', out: 80, talk: 8, rows: 0 },
+  plan: { every: 0, spoken: true, model: 'claude-sonnet-5-5', effort: 'low', out: 600, talk: 4, rows: 6, within: 6000 },
   middle: { every: 0, spoken: true, model: 'claude-sonnet-5-5', effort: 'low', out: 700, talk: 8, rows: 12, within: 5000 },
   deep: { every: 0, spoken: true, model: 'claude-opus-5-5', effort: 'low', out: 900, talk: 8, rows: 12, thinks: true, within: 7000 },
   deeper: { every: 0, spoken: true, model: 'claude-opus-5-5', effort: 'medium', out: 2400, talk: 8, rows: 12, thinks: true, within: 9000 },
@@ -35,6 +37,7 @@ export function talkOf(m) {
   if (m.why === 'spoken') return m.first ? 'first' : 'again';
   if (m.why === 'idle') return 'idle';
   if (m.why === 'given' || ['granted', 'told'].includes(m.what)) return 'granted';
+  if (m.what === 'is back') return 'errand';
   if (m.why === 'happened') return 'happened';
   if (partOf(m)) return 'knock';
   const asked = ['joke', 'story'].find((k) => kinds(text).includes(k));

@@ -22,7 +22,7 @@
       "n": 14,
       "name": "Rar",
       "place": "home",
-      "crew": true,
+      "crew": true, "errands": true,
       "tier": "crew",
       "labels": {"sit": "Sit down and listen"},
       "wants": [

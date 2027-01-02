@@ -27,6 +27,12 @@ What one of the game's own people does next, for the web game (briefs 651, 666 a
 | `brings.js` | what one of them brings up unasked, one thing at most: a hint for who finds nothing (the list `Hints`, in the order one finds things), what one wears, news of the world (`touched` in `people.json`: what touches whom) |
 | `notes.js` | the short note that stays of a talk: what may stand in it; how a player talks; which way of being funny made them laugh |
 | `memory.js`, `tiers.js` | rows of who did what; how deep somebody thinks: `talkOf` says what kind of talk a moment is, the table `Goes` where that kind goes, `Depth` which model that is, its effort and its time |
+| `errands.json` | the errands, all of it data: the tools (what each needs, changes, takes, and how it can fail), the spots of the village with the legs between them, what a tide may leave where, what there is to see, and the lines of the rules |
+| `errand.js` | an errand worked out from the clock: where he is, what he does, when a step is over; whether a plan can be done; the plan by rules and another way when a step fails |
+| `lies.js`, `outings.js` | what lies where and what was fetched, said from one place; the keeper of a world's one errand, for the server and for a page alone |
+| `order.js` | which typed sentence is an errand, which is harm, which is neither; who may be sent |
+| `planning.js`, `telling.js` | how a mind is asked for a plan and for another way; what is told when he is back, by rules and for a mind, and the check that its facts are so |
+| `errand-asks.mjs` | twenty moments of errands as they are put to a mind; `--hears <folder>` the gate's word on answers, `--costs` what one errand costs |
 | `answers.mjs`, `costs.mjs` | play the mind by hand; what an hour costs, counted from asked questions |
 | `talk-costs.mjs` | what a talk of ten turns costs by that table, thinking ahead included |
 | `asks.mjs` | forty moments as they are put to a mind, and after them those of who one is to them, hints, news and clothes, for trying the models; `--hears <folder>` says what the gate makes of their answers |
@@ -55,4 +61,5 @@ deed behind it in `hand.js`, and its spot in `spotOf` (`minds.js`).
 **A line that is not always so** says when: `{ "if": "lit", "say": "..." }`, `not` likewise; `factsOf` in `scripted.js` lists what can be asked (`did light`, `knows zers`, `at caps`, `night`, `friend`...). A line about a lantern or the mast that is not so is refused at the gate (`untrue`), whoever wrote it.
 **A word to carry:** an entry in `words` (`to`, `button`, `is`, the want it `grants`), and `learns` at the topic or the want of whoever tells it.
 **What is typed** goes by weight (`weighs`, `Matters` in `scripted.js`): an offer of help before a question, a question before praise, thanks and a name. `clever` in the lines holds each one's answers by the kind of question (`me`, `think`, `when`, `where`, `how`, `why`, `which`, `yes`, `fear`, `love`, `what`); `next` is always what they want.
+**A new tool for an errand** is an entry in `tools` (`errands.json`), its doing in `Doings` (`errand.js`) where it changes or finds something, its rule in `wrongWith`, a line in `fails` of `steering/words.json` (`errand.facts`) for each way it can fail, and a gesture in `Hands`. A new spot is an entry in `spots` with a leg in `ways`, its name in `says`; the test walks every leg with the page's own body. Nobody but who has `errands` in `people.json` is sent, and only in the village of `place`.
 **A talk to overhear:** an entry in `overheard` (`place`, `two`, who `goes` over, `if` it is so, `say` with 0 or 1 for the speaker); `beside` is any villager near the glass-blower.

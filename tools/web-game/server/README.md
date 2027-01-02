@@ -22,6 +22,7 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
 | `heard.mjs` | reads it |
 | `world.mjs`, `worlds.mjs` | what a kept world is and what is believed of a page; its file on the disk |
 | `learnt.mjs`, `standing.mjs`, `ties.mjs` | what the people have learnt of a player, in that player's own entry of the world, and what of it is believed; what a deed, a tone and a talk add to it; who came with whom |
+| `errands.mjs`, `errandkept.mjs` | the one errand of a world: who is sent, the plan of a mind, the clock that ends the steps, what each page is told; what of it is believed when a world is read |
 | `steering.mjs` | which words the minds are given: the image's, or those of `MINDS_WORDS` |
 | `commons.mjs` | the common worlds: which they are, and into which one comes |
 | `nears.mjs` | how often one of a crowd hears another |
@@ -79,6 +80,8 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
 - **What pages tell** (`keep`): each its own place, hand and figure; whoever has the raft, the raft; the first of those there, the hour, the morning, the long mast, Rar and Kas. What was hung and what was done with people the server knows already. `world.mjs` takes it all apart into numbers and known words.
 - **What the people have learnt of a player** (725, format 3) lies in that player's own entry and nowhere else (`learnt.mjs`): `regard` (tone and company, with each), `stats` (counted by the game), `day` (what was seen of it), `notes` (three a person, twelve in all, 18 words each at most, made by the small model when a talk is over and looked at by `../minds/notes.js`), `marks` (what has been said to them already). It is told to that player's page alone, and the notes to no page at all. It goes with the entry.
 - **What a page tells of it:** `saw` (a thing of the day from the list both know), `over` (one has turned away from a talk); it is told `regard` when a companion's deed changed how one stands.
+- **Errands** (726, format 4) lie in the world itself: `errand` (the one under way: its steps with their times), `fetched` (what was taken up and where it is), `tales` (what is still to be told, under the one it is for), `outings`, `came`. All of it in the tools' own words; what was typed for it is read once for the plan and kept nowhere.
+- **A page** sends `errand` with `do`: `go` (answered by `sent`), `back`, `told`; everybody is told `errand` at each new step, with the server's time in it, and nothing in between: where he is follows from the clock.
 - **A damaged file** is put aside as `.sick`, and `.before` is taken (as it stood when it was last opened, or up to ten minutes ago); with neither, the link leads into a fresh world. It is counted (`worldFailed`, `lostWorlds`).
 - **Formats:** `v` is the format written, `least` the oldest that may open it. Add a field: raise `v` alone; an older server carries what it does not know along untouched. Change the meaning of one: raise `least` too; the newer server
   then leaves `<code>.least<n>` for the older one, which plays that and puts the newer file aside. **With each new format add its file to `kept/`** (`world-<v>.json`); the test opens them all.

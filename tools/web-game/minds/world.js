@@ -1,4 +1,6 @@
 // What a mind may know: the places (places.json, one entry each: how it looks from the sea, the way there, what can be done there, who lives there), the people (people.json: wants, signs, lines and what one may ask them; who they are stands in people/), the words one player can carry from one of them to another, and the storyteller's days (story.json), checked against one another once and asked for by name. A new place is an entry in the list and nothing more. No browser, no server.
+import { goalCalled } from './telling.js';
+
 export const Works = { mast: 'raised', line: 'hung', fire: 'blown', cord: 'held', pole: 'held', saw: 'sawn' }, Kinds = ['taken', 'sailed', 'back', 'raised', 'hung', 'blown', 'held', 'told', 'looks', 'company', 'sea'], SeaThings = ['coconut', 'driftwood'], Most = 12;
 export const Called = { you: 'the player', mast: 'the long mast', line: 'the lantern line', lantern: 'a lantern', amber: 'the old amber lantern', fire: 'the small furnace', cord: 'the measuring cord', pole: 'the sounding pole', crutches: 'the two crutches by the dock', glass: 'a float of glass', saw: 'the long saw', slab: 'a slab of salt', coconut: 'a coconut', driftwood: 'a piece of driftwood', raft: 'the raft', oar: 'the steering oar', oars: 'the oars', dock: 'the dock', sea: 'the sea', seat: 'the place beside them', away: 'away from the player', here: 'here' };
 
@@ -46,6 +48,8 @@ export class World {
   }
 
   called(id) {
+    const [, does, thing] = /^(see|fetch|ask|watch) ([a-z]+)$/.exec(id) ?? [];
+    if (does && this.errands) return goalCalled(this, { does, thing });
     return this.places.get(id)?.name ?? this.people.get(id)?.name ?? Called[id] ?? id;
   }
 

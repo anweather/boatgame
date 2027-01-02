@@ -19,6 +19,8 @@ import { Who } from './friends.js';
 import { AtTheMast, Hand, isOwn, KeyKas } from './hand.js';
 import { Hold, Stood, Works } from './hold.js';
 import { Errands } from './errands.js';
+import { goalOf, orderIn } from './order.js';
+import { goesBy } from './telling.js';
 import { Keeping } from './keeping.js';
 import { Overhears } from './overhears.js';
 import { Villager } from './life.js';
@@ -985,6 +987,7 @@ export class Minds {
     const fresh = !this.knows(id);
     if (this.sends?.id === id) this.sends = null;
     this.stands();
+    if (this.errands.hasTaleOf(id)) return this.errands.tells();
     if (!this.asked.has(id)) this.asked.set(id, []);
     this.meets = { id, talk: [], topics: this.asked.get(id), at: this.clock, still: this.clock };
     const one = this.who(id);
@@ -1060,10 +1063,12 @@ export class Minds {
     this.beside.redraws();
     this.beside.waits(true);
     if (word) return this.playerDoes(m.id, { do: 'tell', with: word });
+    const order = this.orderIn(m.id, text);
+    if (order) return void this.orders(m.id, order, { words: text });
     this.asks(m.id, { why: 'words', words: text }, true);
   }
 
-  playerDoes(id, { do: does, with: thing }) {
+  playerDoes(id, { do: does, with: thing, say: label = '' }) {
     const { voyage: v } = this, asked = (what, more = {}) => this.asks(id, { why: 'happened', what, ...more }, true);
     if (does === 'give' && this.held) return this.given(id, this.held);
     if (does === 'tell') {
@@ -1076,6 +1081,8 @@ export class Minds {
       this.turns_ = { yaw: this.bearing(thing, this.player), for: 4 };
       return asked('looks', { thing });
     }
+    if (does === 'send') return void this.orders(id, { goal: goalOf(thing) }, { label });
+    if (does === 'call') return this.errands.callsBack(), asked('called back');
     if (does === 'come') return v.page.state.waves++, asked('asked come');
     if (does === 'stay') return asked('asked stay');
     if (does === 'row') return asked(thing === 'back' ? 'asked back' : 'asked steer');
@@ -1188,7 +1195,7 @@ export class Minds {
     if (!peeks) this.counts.set(id, count + 1);
     return {
       who: id, me: v.page.state.who, wears: [v.page.state.who, Bands[v.page.state.who], 0], place, afloat, seen: afloat ? [...new Set([...(place === 'home' ? [] : ['home']), ...places])] : places, near, held: this.held, holds: mine && v.drift.of(one.me)?.is === 2 ? nameOf(v.drift.of(one.me).k) : null, sits: mine ? one.sits : ['sit', 'floor'].includes(one.v.kind), comes: mine && one.comes, taken: mine && (one.taken || (!one.comes && this.keeping.talkersTo(id).length > 0)), steers: mine && one.steers, busy: one.busy(), together: !!seated, sail: v.bare ? 'none' : v.sailDown ? 'down' : 'up',
-      hour: this.hour, today: this.today.tells(Date.now(), id), rows: this.all.of(id), worn: this.all.worn[id] ?? 0, day: this.day, count, talk: this.meets?.id === id ? this.meets.talk.slice(-8) : [], topics: this.meets?.topics ?? [], hinted: !!this.hinted?.has(`${id} ${world.wants(id, this.all.granted(id), this.day, place, afloat)?.id}`), quiet: this.clock - this.saidAt > 40, knows: this.all.words(), done: [...world.people.keys()].flatMap((k) => this.all.granted(k).map((g) => `${k} ${g}`)), friends: this.friendsNear(20).length, met: [...world.people.keys()].filter((k) => this.knows(k)), yours: !!v.works, said: this.lately.get(id) ?? [], behind: afloat && v.dockFar < 60 && this.friendsNear(90).some((f) => !f.said.on), laid: v.mast?.laid.length ?? 0, lit: (place === 'caps' && v.ways?.thing?.hung?.length) || (this.all.words().includes('second') ? 1 : 0), to: afloat ? this.heads() : null, ...p,
+      hour: this.hour, today: this.today.tells(Date.now(), id), rows: this.all.of(id), worn: this.all.worn[id] ?? 0, day: this.day, count, talk: this.meets?.id === id ? this.meets.talk.slice(-8) : [], topics: this.meets?.topics ?? [], hinted: !!this.hinted?.has(`${id} ${world.wants(id, this.all.granted(id), this.day, place, afloat)?.id}`), quiet: this.clock - this.saidAt > 40, knows: this.all.words(), done: [...world.people.keys()].flatMap((k) => this.all.granted(k).map((g) => `${k} ${g}`)), friends: this.friendsNear(20).length, met: [...world.people.keys()].filter((k) => this.knows(k)), yours: !!v.works, said: this.lately.get(id) ?? [], behind: afloat && v.dockFar < 60 && this.friendsNear(90).some((f) => !f.said.on), laid: v.mast?.laid.length ?? 0, lit: (place === 'caps' && v.ways?.thing?.hung?.length) || (this.all.words().includes('second') ? 1 : 0), to: afloat ? this.heads() : null, out: this.errands.outFor(place), ...p,
     };
   }
 
@@ -1200,7 +1207,7 @@ export class Minds {
     }
     if (this.stageOf(id) === 'wronged' && this.moods.get(id) !== 'sorry' && isSorry(p.words ?? p.chose?.say)) this.adds(id, 'sorry', '');
     const spoken = this.meets?.id === id && (Asks.test(p.what ?? '') || ['points', 'sits', 'granted', 'told', 'looks'].includes(p.what)), told = this.moment(id, { spoken, ...p }), m = sound(told, world, Date.now(), this.regard[id]), own = this.who(id);
-    if (!m || !own) return this.beside.waits(false);
+    if (!m || !own) return p.what === 'is back' && this.errands.toldIt(false), this.beside.waits(false);
     if (m.spoken || typed) this.turned.delete(id);
     const ready = this.takesAhead(id, p), asking = (this.asking = { id, at: this.clock, spoken: m.spoken, typed }), tier = tierOf({ base: own.person.tier, spoken: m.spoken, typed, aboard: m.comes || m.afloat, talk: talkOf(m) }), mind = !!this.line?.minds && !document.hidden, once = mind && !isRude(m.words ?? '') ? atOnce(m, own.person, { minds: true }) : null, asks = mind && !once && thinksNow(tier, { why: m.why, spoken: m.spoken });
     let answer = once && { ...passes(once, m, world), by: 'at once' };
@@ -1234,6 +1241,8 @@ export class Minds {
     if (answer.tone) (this.regard = { ...this.regard, [id]: hearsTone(this.regard[id], answer.tone, own.person, Date.now()) }), this.keepsOwn(), this.weighs();
     this.does(id, own, answer, m);
     this.telling = null;
+    if (m.what === 'is back') this.errands.toldIt(true);
+    if (answer.deed === 'go') return void this.orders(id, { goal: null }, { words: m.words, isSaid: true });
     if (answer.used) {
       for (const key of answer.used) this.today.uses(key, id);
       this.keepsToday();
@@ -1317,7 +1326,7 @@ export class Minds {
     if (a.say) this.speaks(id, own, a.say, spoken);
     if (!spoken) return;
     this.meets.still = this.clock;
-    if ((a.deed === 'walk' && a.with === 'away') || ['asked mast', 'asked line', 'asked fire', 'asked hold'].includes(m.what)) return this.ends();
+    if ((a.deed === 'walk' && a.with === 'away') || ['asked mast', 'asked line', 'asked fire', 'asked hold', 'called back'].includes(m.what)) return this.ends();
     if (m.why === 'given' || m.spoken) this.beside.shows(a.offers.map((o) => ({ ...o, say: o.say || defaultLabel(o) })), own.person.name.replace(/^the /, 'The '));
     else this.beside.waits(false);
   }
@@ -1371,8 +1380,35 @@ export class Minds {
     this.speaks(id, one, line, false);
   }
 
-  hearsTale() {
-    this.errands.toldIt(true);
+  hearsTale(id, tale) {
+    this.stands();
+    if (!this.asked.has(id)) this.asked.set(id, []);
+    this.meets = { id, talk: [], topics: this.asked.get(id), at: this.clock, still: this.clock };
+    this.greeted.add(id);
+    this.asks(id, { why: 'happened', what: 'is back', spoken: true, tale }, true);
+  }
+
+  orderIn(id, text) {
+    if (!world.people.get(id).errands || this.voyage.on || this.errands.isOut) return null;
+    const order = orderIn(text, world, this.errands.there());
+    return !order?.goal || (this.place !== 'home' && this.line?.minds) ? null : order;
+  }
+
+  async orders(id, order, { words = '', label = '', isSaid = false }) {
+    const own = this.who(id), stage = this.stageOf(id), sorry = this.moods.get(id) === 'sorry', { lately } = this, told = this.moment(id, { spoken: true, ...(words ? { why: 'words', words } : { why: 'said', chose: { with: '', say: label } }) }), m = sound(told, world, Date.now(), this.regard[id]);
+    if (!m || !own) return this.beside.waits(false);
+    const asking = (this.asking = { id, at: this.clock, spoken: true, typed: !!words, minds: !!this.line?.minds });
+    if (own.mine) own.looksAlong(own.toward(this.player), ThinksFor), asking.minds && this.gestures(own, 0);
+    const no = own.taken ? 'taken' : this.place !== 'home' ? 'elsewhere' : this.errands.isOut ? 'out' : stage === 'wronged' && !sorry ? 'wronged' : '', a = no ? { no } : await this.errands.sends({ ...order, there: this.errands.there(), halves: stage === 'wronged' }, leanly(told, world));
+    if (this.asking !== asking) return;
+    this.asking = null;
+    if (!a) return isSaid || !words ? this.beside.waits(false) : this.asks(id, { why: 'words', words }, true);
+    const say = isSaid && a.n ? '' : (a.say ?? goesBy({ ...a, goal: a.goal ?? order.goal }, world, { lately: lately.get(id), n: m.count })), { offers } = passes({ say: '', deed: 'look', with: 'you', offers: scripted.offers(m, own.person), by: 'rules' }, { ...m, why: 'spoken' }, world);
+    this.log.push([id, a.say ? 'a plan' : 'scripted', 'errand', a.no ?? '', 'go', a.goal ? `${a.goal.does} ${a.goal.thing}` : '', say]);
+    this.does(id, own, { deed: 'look', with: 'you', say, offers }, m);
+    if (!a.n) return;
+    this.adds(id, 'sent', '');
+    this.ends();
   }
 
   saysOn(own, text) {

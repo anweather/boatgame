@@ -1,5 +1,7 @@
 // The moment as a page tells it to the server and what is believed of it: small words from lists both know, numbers within bounds, and only what was typed and said as text, cut to length. Whatever is not in the lists is left out or refuses the whole, so that no page can put words of its own before a mind but those a player typed. What somebody can do now is dealt anew on the server from these. What is sent goes in one message of the room's, so the oldest of what was said is left out when it would not fit (leanly). No browser, no server.
 import { cleaned, Long, Typed } from './deeds.js';
+import { taleIn } from './errand.js';
+import { outOf } from './order.js';
 import { isRow, Memory } from './memory.js';
 import { wearsOf } from './brings.js';
 import { regardOf } from './regard.js';
@@ -7,7 +9,7 @@ import { isSeen, mastOf } from './today.js';
 import { SeaThings } from './world.js';
 
 export const Whys = ['spoken', 'said', 'words', 'given', 'happened', 'idle'], Hours = ['morning', 'day', 'evening', 'night'], Sails = ['up', 'down', 'none'];
-export const Whatever = ['granted', 'company', 'asked come', 'asked stay', 'asked steer', 'asked back', 'asked mast', 'has mast', 'asked line', 'has lantern', 'asked fire', 'has pipe', 'asked saw', 'has saw', 'mast lies', 'swims', 'pulled', 'aboard', 'no sail', 'has sea thing', 'points', 'sits', 'comes', 'asked board', 'nears', 'told', 'lands', 'hung', 'goes', 'friend', 'looks', 'asked hold', 'let go'];
+export const Whatever = ['granted', 'company', 'asked come', 'asked stay', 'asked steer', 'asked back', 'asked mast', 'has mast', 'asked line', 'has lantern', 'asked fire', 'has pipe', 'asked saw', 'has saw', 'mast lies', 'swims', 'pulled', 'aboard', 'no sail', 'has sea thing', 'points', 'sits', 'comes', 'asked board', 'nears', 'told', 'lands', 'hung', 'goes', 'friend', 'looks', 'asked hold', 'let go', 'is back', 'called back'];
 export const Sends = 4096;
 const Things = ['mast', 'line', 'amber', 'lantern', 'fire', 'saw', 'cord', 'pole', 'crutches', 'raft', 'dock', 'sea', 'seat'], some = (v, list, most) => (Array.isArray(v) ? [...new Set(v)].filter((x) => list.includes(x)).slice(0, most) : []), yes = (v) => v === true;
 
@@ -24,7 +26,7 @@ export function linesOf(person) {
 
 const sizeOf = (v) => new TextEncoder().encode(JSON.stringify(v)).length;
 export function leanly(p, world, most = Sends) {
-  const lines = linesOf(world.people.get(p.who)), out = { ...p, said: p.said.filter((l) => lines.has(l)), talk: [...p.talk] };
+  const lines = linesOf(world.people.get(p.who)), out = { ...p, said: p.said.filter((l) => lines.has(l)), talk: [...p.talk], ...(p.out ? { out: { ...p.out, name: undefined } } : {}) };
   while (sizeOf(out) > most && (out.said.length || out.talk.length > 1)) (out.said.length ? out.said : out.talk).shift();
   return out;
 }
@@ -46,6 +48,9 @@ export function sound(p, world, now = 0, entry = {}, isWith = undefined) {
   Object.assign(m, { today: (Array.isArray(p.today) ? p.today.slice(-12) : []).filter((r) => isSeen(r, world)), topics: some(p.topics, topics, 12), wears: null });
   const wears = m.spoken ? wearsOf(p.wears) : null;
   if (wears) m.wears = wears;
+  const out = outOf(p.out, world), tale = m.what === 'is back' ? taleIn(p.tale) : null;
+  if (m.what === 'is back' && !(tale && world.errands)) return null;
+  Object.assign(m, out ? { out } : {}, tale ? { tale: { ...tale, laid: p.tale.laid === true } } : {});
   if (m.today.some(([what]) => what === 'hung')) m.lit ||= 1;
   m.laid = mastOf(m).laid;
   if (m.why === 'words') m.words = cleaned(p.words, Typed);

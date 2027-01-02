@@ -3222,6 +3222,11 @@ and the sailing word follows once in brackets.
   game can see happen and grant; whoever has been granted one wears a band in the player's colour. The storyteller sets a day's happenings, two people who want opposite things and one thing gone missing.
   These deeds are what a person does, not the goals module's **deed**.
 
+**Errand**, its **tools**, **plan** and **tale**
+: In the web game (#726, `tools/web-game/minds/errand.js`): one of the game's own people goes off to see, fetch or find out something for a player, is away for a minute or some minutes, and comes back with what
+  the game says he found. A tool is one thing he can do out there (go, look, fetch, carry, watch, ask, wait, come back, tell); a plan is two to six of them, made by a mind or by rules and checked before he sets out.
+  No page moves him meanwhile: where he is follows from the clock. The tale is what there is to tell, for whoever sent him alone. Not an **ask** of the home board: nothing is paid, listed or marked.
+
 **Throw**
 : A thing in one hand thrown along the look (G10, `BoatPlan/Throwing`, shared with the harpoon of D24 and the
   harpoon gun's flight): the other, empty hand closed winds it up while the aim ring fills over a second, and

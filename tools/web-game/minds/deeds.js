@@ -3,16 +3,18 @@ import { isKnock, isName, nameIn, partOf, underIt } from './knock.js';
 
 import { speaksOfNews } from './brings.js';
 import { Tones } from './regard.js';
+import { isFree, isWilling, sendOf } from './order.js';
+import { wrongTold } from './telling.js';
 import { mastOf, ownIn, usedIn } from './today.js';
 
 export { isFoul };
-export const Deeds = ['walk', 'look', 'point', 'take', 'give', 'haul', 'row', 'sit', 'wait', 'come', 'stay', 'say', 'nothing'];
-export const Does = ['say', 'come', 'stay', 'haul', 'give', 'sit', 'row', 'board', 'point', 'tell', 'look', 'leave'];
+export const Deeds = ['walk', 'look', 'point', 'take', 'give', 'haul', 'row', 'sit', 'wait', 'come', 'stay', 'go', 'say', 'nothing'];
+export const Does = ['say', 'come', 'stay', 'haul', 'give', 'sit', 'row', 'board', 'point', 'tell', 'look', 'send', 'call', 'leave'];
 const Room = 1.25, upTo = (told, letters, words = Math.floor(told * Room)) => ({ told, letters, words });
 export const Short = upTo(12, 90), Greets = upTo(20, 140), Long = upTo(25, 220, 37), Words = Short.told, Letters = Short.letters, Label = 34, Typed = 200;
 const Never = /\b(assistant|language model|chatbot|as an? ai|claude|anthropic|openai|gpt|prompt|quests?|side quest|level up|xp|hit ?points|game master|npc|happy to help|glad to help|how can i (help|assist)|feel free|certainly|absolutely|great question|sorry to hear|password|https?|www)\b|[<>{}[\]@#*_=\\|]|\d{3,}/i;
 const Written = /^[A-Za-z0-9 .,;:'"!?()\u2018\u2019\u201c\u201d\u2026-]*$/, Named = /[a-z]\.[a-z]{2,}/i;
-const Beside = { board: 'To the raft', come: 'Come with me.', stay: 'Wait here.', leave: 'Not now.', sit: 'Sit down here', row: 'You steer.', haul: { mast: 'Take an end', line: 'Haul the line', fire: 'Take the bellows', saw: 'Take the other end', cord: 'Hold the end', pole: 'Hold the pole' }, give: { coconut: 'Give the coconut', driftwood: 'Give the driftwood' }, look: 'Look there', point: { home: 'Point at the smoke', caps: 'Point at the red caps', mountain: 'Point at the mountain', salt: 'Point after the barges', saw: 'Point at the saw', fire: 'Point at the furnace', cay: 'Point at the cay', mast: 'Point at the mast', line: 'Point at the line', raft: 'Point at the raft', dock: 'Point at the dock', sea: 'Point out to sea', seat: 'Point at the seat' } };
+const Beside = { board: 'To the raft', come: 'Come with me.', stay: 'Wait here.', leave: 'Not now.', sit: 'Sit down here', row: 'You steer.', call: 'Call him back', send: { 'see far': 'See what is at the far end', 'fetch driftwood': 'Fetch me driftwood', 'ask loth': 'Find out what Loth wants' }, haul: { mast: 'Take an end', line: 'Haul the line', fire: 'Take the bellows', saw: 'Take the other end', cord: 'Hold the end', pole: 'Hold the pole' }, give: { coconut: 'Give the coconut', driftwood: 'Give the driftwood' }, look: 'Look there', point: { home: 'Point at the smoke', caps: 'Point at the red caps', mountain: 'Point at the mountain', salt: 'Point after the barges', saw: 'Point at the saw', fire: 'Point at the furnace', cay: 'Point at the cay', mast: 'Point at the mast', line: 'Point at the line', raft: 'Point at the raft', dock: 'Point at the dock', sea: 'Point out to sea', seat: 'Point at the seat' } };
 
 const Instead = { home: 'Home instead', caps: 'To the red caps instead', mountain: 'To the mountain instead', cay: 'To the cay instead' };
 
@@ -26,6 +28,8 @@ export function dealt(m, world) {
   put('nothing', '');
   put('say', '');
   put('look', 'you');
+  if (m.out && person.errands) return out;
+  if (m.why === 'words' && isWilling(m, world)) put('go', 'errand');
   if (m.want?.at && m.want.at !== m.place && world.sails(m.want.at)) put('look', m.want.at);
   for (const p of m.seen ?? []) {
     put('point', p);
@@ -65,6 +69,7 @@ export function mendIn(m, person) {
 
 export function mayDo(m, world) {
   const person = world.people.get(m.who), want = m.want && world.wantOf(m.who, m.want.id), out = [], crew = m.is === 'crew', labels = person.labels ?? {}, put = (does, thing, how = '', label = labels[`${does} ${thing}`.trim()] ?? labels[does] ?? defaultLabel({ do: does, with: thing })) => out.push({ do: does, with: thing, label, ...(how ? { how } : {}) });
+  if (m.out && person.errands) return [...(m.out.by === 'you' && m.what !== 'called back' ? [{ do: 'call', with: '', label: Beside.call }] : []), { do: 'leave', with: '', label: Beside.leave }];
   if (m.held) put('give', m.held);
   for (const w of world.words.values()) if (w.to === m.who && m.knows?.includes(w.id) && !m.told?.includes(w.id) && !(m.what === 'told' && m.thing === w.id) && !m.granted?.includes(w.grants) && (!w.after || m.granted?.includes(w.after))) put('tell', w.id, '', w.button);
   if (want?.kind === 'looks' && m.hinted) put('look', want.shows.split(' ')[1]);
@@ -78,6 +83,7 @@ export function mayDo(m, world) {
   if (crew && !m.afloat && m.near?.includes('saw')) put('haul', 'saw');
   if (crew && m.afloat && m.sail !== 'none') put('row', m.steers ? 'back' : 'oar');
   if (!m.afloat && !m.together) put('sit', '');
+  if (isFree(m, world) && !m.fresh) put('send', sendOf(m));
   const said = (m.talk ?? []).map(([, text]) => text.toLowerCase()).join(' ');
   for (const p of m.seen ?? []) if ((crew && m.afloat) || m.chose?.with === p || world.places.get(p)?.called.some((c) => said.includes(c))) put('point', p, '', m.steers && m.to && p !== m.to ? Instead[p] : undefined);
   if (crew && !m.afloat && m.comes) put('stay', '');
@@ -93,7 +99,7 @@ export function mayDo(m, world) {
 export function after(m, { deed, with: thing }) {
   const next = { ...m }, to = m.want?.shows?.split(' ')[1];
   if (to && ['point', 'look', 'walk'].includes(deed) && thing === to) next.hinted = true;
-  if (deed === 'walk' && thing === 'away') next.left = true;
+  if ((deed === 'walk' && thing === 'away') || deed === 'go') next.left = true;
   if (deed === 'come') next.comes = true;
   if (deed === 'stay') next.comes = false;
   if (deed === 'take') next.held = null;
@@ -147,7 +153,7 @@ export function isSecret(text, sheet) {
 
 export const isAsked = (m) => ['words', 'said'].includes(m.why);
 
-export const roomOf = (m) => (isAsked(m) ? Long : m.spoken || m.what === 'granted' ? Greets : Short);
+export const roomOf = (m) => (isAsked(m) || m.what === 'is back' ? Long : m.spoken || m.what === 'granted' ? Greets : Short);
 
 const within = (text, room) => text.length <= room.letters && wordsIn(text) <= room.words, isOpen = (text) => /[?:,]["'\u201d\u2019)]*$/.test(text) || (text.match(/"/g) ?? []).length % 2 > 0 || (text.match(/\u201c/g) ?? []).length !== (text.match(/\u201d/g) ?? []).length;
 export function cutTo(text, room) {
@@ -200,9 +206,11 @@ export function passes(answer, m, world) {
   const sheet = world.sheets.get(m.who), isMind = answer.by !== 'rules', tells = (text) => isMind && isSecret(text, sheet);
   if (tells(say) || tells(answer.then)) return { why: 'kept to oneself' };
   if (say && untrue(say, m)) return { why: 'not so' };
+  const told = isMind && m.what === 'is back' && m.tale ? (say ? wrongTold(say, m.tale, world) : 'silent') : '';
+  if (told) return { why: told };
   if (answer.by !== 'rules' && !keepsTurn(at, say, answer.then)) return { why: 'no knock' };
   if (deed === 'say' && !say) deed = 'nothing';
-  const then = after(m, { deed, with: thing }), person = world.people.get(m.who), must = then.left ? null : mendIn(then, person) ?? (m.hint?.id === 'mast' ? { do: 'haul', with: 'mast' } : null), offers = m.spoken ? threeOf(Array.isArray(answer.offers) ? answer.offers.filter((o) => !tells(o?.say)) : answer.offers, mayDo(then, world), m.hour, underIt(say, at), must) : [];
+  const then = after(m, { deed, with: thing }), person = world.people.get(m.who), must = then.left ? null : mendIn(then, person) ?? (m.hint?.id === 'mast' ? { do: 'haul', with: 'mast' } : m.why === 'spoken' && m.stands?.stage !== 'mended' && (m.count ?? 0) % 2 && !m.fresh && isFree(then, world) ? { do: 'send', with: sendOf(m) } : null), offers = m.spoken ? threeOf(Array.isArray(answer.offers) ? answer.offers.filter((o) => !tells(o?.say)) : answer.offers, mayDo(then, world), m.hour, underIt(say, at), must) : [];
   const used = say ? usedIn(say, answer.uses, m.today ?? [], m.who, world) : [];
   const look = m.hint?.step === 1 && say && (['say', 'nothing'].includes(deed) || (deed === 'look' && thing === 'you')) && same(deals, 'look', m.hint.look);
   const own = say ? ownIn(say, answer.uses, sheet?.small) : [];
