@@ -1,5 +1,5 @@
 {
- "at": "2027-01-01T19:14:30-07:00",
+ "at": "2027-01-01T23:15:38-07:00",
  "days": [
   {
    "d": "2026-12-19",
@@ -80,6 +80,12 @@
  "ask": null,
  "log": [
   {
+   "title": "Next web update tested",
+   "line": "Better talk",
+   "at": "2027-01-01T23:15:38-07:00",
+   "url": "https://github.com/anweather/boatgame/actions/runs/53258884895"
+  },
+  {
    "title": "People who remember you",
    "line": "A worker starts",
    "at": "2027-01-01T19:14:30-07:00",
@@ -144,12 +150,6 @@
    "line": "Cause looked for",
    "at": "2027-01-01T10:23:03-07:00",
    "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-7-unity"
-  },
-  {
-   "title": "Web update is out",
-   "line": "Six on a raft",
-   "at": "2027-01-01T09:56:37-07:00",
-   "url": "https://github.com/anweather/boatgame/actions/runs/53126580911"
   }
  ]
 }
