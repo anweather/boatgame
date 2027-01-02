@@ -454,3 +454,6 @@
 1/535494768 - not answered: over 8 GB alone
 1/537591872 organ free 0 0.0 m2, over nothing 0, far shores 2, ways out 2 (2 walked), dry, 230 s of work
 1/537722720 - not answered: over 8 GB alone
+1/538771536 birdmount free 0 0.0 m2, over nothing 0, far shores 4, ways out 1 (1 walked), dry, 263 s of work
+1/539164688 - not answered: over 8 GB alone
+2/536674176 - not answered: over 8 GB alone
