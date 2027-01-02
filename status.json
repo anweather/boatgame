@@ -1,5 +1,5 @@
 {
- "at": "2027-01-01T23:15:38-07:00",
+ "at": "2027-01-01T23:56:06-07:00",
  "days": [
   {
    "d": "2026-12-19",
@@ -68,7 +68,7 @@
   },
   {
    "d": "2027-01-01",
-   "made": 4,
+   "made": 5,
    "done": 0
   }
  ],
@@ -76,14 +76,24 @@
   "open": 59,
   "all": 294
  },
- "workers": 4,
- "ask": null,
+ "workers": 3,
+ "ask": {
+  "title": "Web update: put it live?",
+  "line": "Approve on GitHub",
+  "url": "https://github.com/anweather/boatgame/actions/runs/53258884895"
+ },
  "log": [
   {
-   "title": "Next web update tested",
-   "line": "Better talk",
-   "at": "2027-01-01T23:15:38-07:00",
+   "title": "Web update passed",
+   "line": "Waits for you",
+   "at": "2027-01-01T23:56:06-07:00",
    "url": "https://github.com/anweather/boatgame/actions/runs/53258884895"
+  },
+  {
+   "title": "Faster at 4K",
+   "line": "Build 8 comes next",
+   "at": "2027-01-01T23:56:06-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/bugfix/frames-at-full-size/docs/work/reviews/frames-at-full-size"
   },
   {
    "title": "People who remember you",
@@ -138,12 +148,6 @@
    "line": "A worker starts",
    "at": "2027-01-01T11:14:09-07:00",
    "url": "https://github.com/anweather/boatgame/blob/chore/cloud-briefs/722.md"
-  },
-  {
-   "title": "Next web update tested",
-   "line": "Room for all six",
-   "at": "2027-01-01T10:23:03-07:00",
-   "url": "https://github.com/anweather/boatgame/actions/workflows/web-game.yml"
   },
   {
    "title": "Build 7 uses much memory",
