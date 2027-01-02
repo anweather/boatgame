@@ -36,7 +36,7 @@ tool's use is in `../../../../../tools/CLAUDE.md`.
 - **At home and over the islands:** `HomeTried` (`-home-try <file>`), the scripted player of the town in the caps (`ScriptedPlayer`) with places by the
   village's plan and more deeds (who is abed, by somebody's face, arms, beds, oars, a bolt, flying, a film, every frame's eyes and head's room).
 - **What the card spends, asked on a walk** (`CardTold`, `CardByShader`; a development build): `card <name> <s>` by pass, `shaders <name> <s> [names]` what is saved with each shader left out, by turns,
-  `turns <name> <WORD> <s>` what a shader's word costs, by turns (`picture=<size>` or `unsharpened=<size>` for a smaller picture), `picture <size> <4|1|filter>`, `leave|give <shader>`. One half second is no measure: the card's clock wanders by 0.7 ms.
+  `turns <name> <WORD> <s>` what a shader's word costs, by turns (`picture=<size>` or `unsharpened=<size>` for a smaller picture), `picture <size> <4|1|filter>` (`4plain` spreads a smaller picture without sharpening it), `leave|give <shader>`. One half second is no measure: the card's clock wanders by 0.7 ms.
 - **On any island:** `IsleTried` (`-home-try <file>.isle.txt`), the same player in one island's own metres: which island, how long till it stands, pictures from
   given eyes with the frame's time, and a walk. `core/Experiments/E1770Old` writes such files (`try`, `walk`): run one with a switch and without it for pairs. `docs/research/speed/faster-islands/README.md` times two builds with it.
 - **What world a build makes:** `WorldPrintsSaid` (`-world-prints <seeds>`) says the prints of `../City/Game/WorldPrint.cs`, the core's own

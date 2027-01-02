@@ -81,8 +81,8 @@ public static class CardTold
     static IEnumerator Picture(int size, string edges, System.Action<string> say)
     {
         if (Urp is not { } urp) yield break;
-        int samples = edges == "4" ? 4 : 1;
-        Sized(size, true);
+        int samples = edges.StartsWith("4") ? 4 : 1;
+        Sized(size, !edges.EndsWith("plain"));
         urp.msaaSampleCount = samples;
         Camera.main.GetUniversalAdditionalCameraData().antialiasing = edges == "filter" ? AntialiasingMode.FastApproximateAntialiasing : AntialiasingMode.None;
         say($"PICTURE at {size}%, {edges}");
