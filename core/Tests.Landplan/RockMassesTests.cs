@@ -150,7 +150,7 @@ public sealed class RockMassesTests
         Assert.That(Named(Read("Land/Shaders/RockMasses.hlsl"), "Mass" + name), Is.EqualTo(Named(Read("LandPlan/RockMasses.cs"), name)));
     }
 
-    const string Cone = "8:536674308", Birds = "5:537067520", Pines = "9:536674320", Pipes = "4:537722960", Geode = "1:539426880";
+    public const string Cone = "8:536674308", Birds = "5:537067520", Pines = "9:536674320", Pipes = "4:537722960", Geode = "1:539426880";
 
     static readonly Dictionary<string, Lazy<(BrokenCliffsIsle isle, BrokenCliffs of)>> made = new();
 
@@ -165,6 +165,13 @@ public sealed class RockMassesTests
                     return (isle, Laid(isle, true));
                 });
         return one.Value;
+    }
+
+    public static BrokenCliffs WithHeaps(string which, out float half)
+    {
+        var isle = Isle(which).isle;
+        half = isle.half;
+        return Laid(isle, true);
     }
 
     static BrokenCliffs Laid(BrokenCliffsIsle isle, bool masses)

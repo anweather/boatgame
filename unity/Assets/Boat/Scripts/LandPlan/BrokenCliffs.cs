@@ -185,7 +185,7 @@ public sealed partial class BrokenCliffs
     float tallest;
     readonly bool[] steep;
     readonly WallPiece[] pieces;
-    internal readonly KnownTiles<CliffStone> stones = new();
+    internal volatile KnownTiles<CliffStone> stones = new();
     readonly Vector2 weather;
     readonly int leanX, leanZ;
 

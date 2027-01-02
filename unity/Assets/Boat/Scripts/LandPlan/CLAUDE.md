@@ -57,7 +57,7 @@ the land. It references only `Boat.World` and `Boat.Paths` (and `Boat.Analyzers`
   what to spare; `../MadeIslands/CliffsAnswered` answers). `IslandPlan.Standing(xz)` is the top as broken, `Height` the height map's.
   Asked through `IBrokenRock` (`IslandCliffs`, `DoorCliffs`) and `RockChunks` (`CliffChunks`, `DoorChunks`), so both rocks stream alike; `RockFade`
   is the half second of dots a change of fineness takes. `CliffHold` leaves out what has no hold.
-  The 2 m rock comes in the nearest first and the finer beside it (#1827), but never before `CliffsLater.Settled`: until the second look for hollows is over the rock still changes. What an island's making costs by step: `islands island-sums`; `docs/research/speed/islands-made-faster/README.md`.
+  The 2 m rock comes in the nearest first and the finer beside it (#1827), but never before `CliffsLater.Settled`: until the second look for hollows is over the rock still changes. What is solid is made once before that look too (`TakeFirst`), or one falls through the ground for the minutes it takes in a great city; each block's own piece takes its place in one step, and whoever it buries is set on top (`CliffFeet.Buried`). What an island's making costs by step: `islands island-sums`; `docs/research/speed/islands-made-faster/README.md`.
 - **The rock quickly** (#1708): what `BrokenCliffs` does before the island stands is counted, so keep it so. How deep a place lies is worked out a
   block of 32 m at a time (`MakeBlock`, `FathomBrick`: bricks of 3 by 3 by 3 points, each asking only the faces that can be nearest; a block is made
   once whoever asks, `Kept`), all of them first and side by side (`FathomAll`); a `Seen` keeps the column last asked (`Column`), so ask down a column,

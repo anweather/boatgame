@@ -1,4 +1,4 @@
-// Nobody is left inside rock when a chunk of broken cliff changes its fineness under them (#1660): from the new skin's own triangles, where feet that stood on the old skin stand now. The first face straight over the feet says it: one looking up is a top the feet are under, so they are lifted onto it, and on again until there is air over them for a head; one looking down is a roof. Where that would lift them far, a clear place a step or two beside them is taken instead.
+// Nobody is left inside rock when a chunk of broken cliff changes its fineness under them (#1660): from the new skin's own triangles, where feet that stood on the old skin stand now. The first face straight over the feet says it: one looking up is a top the feet are under, so they are lifted onto it, and on again until there is air over them for a head; one looking down is a roof. When a block's own piece takes the place of what was stood on before the stones fell (CliffsLater.TakeFirst), only whoever that change has buried is moved (Buried). Where that would lift them far, a clear place a step or two beside them is taken instead.
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -23,6 +23,14 @@ public static class CliffFeet
                 best = at;
             }
         return best;
+    }
+
+    const float Felt = 0.01f;
+
+    public static Vector3? Buried(IReadOnlyList<CliffSolid> before, IReadOnlyList<CliffSolid> now, Vector3 feet)
+    {
+        var freed = Freed(now, feet);
+        return (freed - feet).magnitude > (Freed(before, feet) - feet).magnitude + Felt ? freed : null;
     }
 
     static Vector3 Lifted(IReadOnlyList<CliffSolid> skins, Vector3 at)

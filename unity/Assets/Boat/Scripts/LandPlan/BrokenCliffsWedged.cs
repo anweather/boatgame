@@ -298,6 +298,31 @@ public sealed partial class BrokenCliffs
         cubes = new RockCubes(this);
     }
 
+    static readonly (int x, int z)[] NoTiles = new (int x, int z)[0];
+
+    public Action Aside()
+    {
+        var had = new CliffHold[holds.Length];
+        var laid = stones;
+        var mine = new KnownTiles<CliffStone>();
+        foreach (var (at, stone) in laid.All) mine.Put(at.x, at.y, at.z, stone);
+        stones = mine;
+        lock (holds)
+        {
+            holds.CopyTo(had, 0);
+            var feet = holds[CliffKey.Feet] = had[CliffKey.Feet]?.But(NoTiles, null);
+            holds[CliffKey.Near] = feet == null ? null : had[CliffKey.Near]?.But(NoTiles, feet);
+            holds[CliffKey.Coarsest] = holds[CliffKey.Finest] = null;
+        }
+        return () =>
+        {
+            lock (holds) had.CopyTo(holds, 0);
+            stones = laid;
+            ForgetLowest();
+            ForgetColumns();
+        };
+    }
+
     void LetNearGo()
     {
         lock (holds) holds[CliffKey.Near] = holds[CliffKey.Finest] = null;
