@@ -57,6 +57,8 @@ export const Asks = [
   ['rambling', 'blower', says('ok so I was on the raft right and then the wind just came out of nowhere and my friend was yelling and I think we lost the pole thing, mast, whatever, and then we just rowed for like an hour lol', { today: Far, rows: [met('blower')] })],
 ];
 
+export const nameOf = ([name], i) => `${String(i + 1).padStart(2, '0')}-${name}.json`;
+
 export function asked([name, who, more], world = worldOf()) {
   const person = world.people.get(who), talk = more.talk ?? (more.words || more.chose ? [[0, more.words ?? more.chose.say]] : []), told = { who, place: person.place, hour: 'day', rows: [], day: Math.floor(Now / 86400e3), sail: 'up', count: 3, ...At[person.place], ...more, talk, near: [...At[person.place].near, ...(person.place === 'home' ? ['rar', 'zer', 'niloth', 'loth', 'kas'].filter((k) => k !== who) : [])] }, m = sound(told, world, Now), talked = talkOf(m), tier = tierOf({ base: person.tier, spoken: m.spoken, typed: m.why === 'words', talk: talked });
   const itself = m.words && asksMachine(m.words) ? 'asked whether one is a machine the rules answer, word for word' : m.words && isRude(m.words) ? 'whoever is rude is answered by the rules' : atOnce(m, person, { minds: true }) ? 'this part of a knock-knock is answered at once' : null;
@@ -67,7 +69,7 @@ if (process.argv[1]?.endsWith('asks.mjs') && process.argv[2]) {
   const hears = process.argv[2] === '--hears', folder = process.argv[hears ? 3 : 2], world = worldOf();
   mkdirSync(folder, { recursive: true });
   for (const [i, one] of Asks.entries()) {
-    const { m, file } = asked(one, world), name = `${String(i + 1).padStart(2, '0')}-${one[0]}.json`, at = join(folder, name);
+    const { m, file } = asked(one, world), name = nameOf(one, i), at = join(folder, name);
     if (!hears) writeFileSync(at, `${JSON.stringify(file, null, 1)}\n`);
     else if (existsSync(at)) {
       const a = passes(JSON.parse(readFileSync(at, 'utf8')), m, world);

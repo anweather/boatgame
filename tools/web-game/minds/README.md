@@ -27,6 +27,7 @@ What one of the game's own people does next, for the web game (briefs 651, 666 a
 | `answers.mjs`, `costs.mjs` | play the mind by hand; what an hour costs, counted from asked questions |
 | `talk-costs.mjs` | what a talk of ten turns costs by that table, thinking ahead included |
 | `asks.mjs` | forty moments as they are put to a mind, for trying the models; `--hears <folder>` says what the gate makes of their answers |
+| `trial.mjs` | **before any change of words or model goes out:** the same moments under two sets of words or two models, the answers beside one another on one page, with the gate's word, cost and time of each |
 | `evening-costs.mjs` | what one evening costs alone and for two, by tier, from the moments of an evening really played |
 
 ```
