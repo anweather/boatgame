@@ -262,7 +262,7 @@ public sealed partial class IslandPlantStand
             if (picture != slot.picture || line != slot.line) slot.stale = true;
             (slot.picture, slot.pictured, slot.line) = (picture, picture != null, line);
             (slot.wasFar, slot.wasLow) = (to, low);
-            Level(slot, eye, to, step, low, forced == Forced.No && HeldNear && slot.to.shadow ? Forced.Low : forced);
+            Level(slot, eye, new Lines(slot, to, step, low, forced == Forced.No && HeldNear && slot.to.shadow ? Forced.Low : forced));
             slot.uploads = slot.stale;
             if (!slot.stale) continue;
             using var gathers = Cost.Of("IslandPlantStand.Gather");
@@ -275,11 +275,11 @@ public sealed partial class IslandPlantStand
             foreach (var slot in slots) Drawn(slot, which, (leaves != null && slot.leafed != null ? slot.leafed : slot.meshes)[LevelOf[which]], which == Whole ? slot.nears : which == LowShading, slot.uploads);
     }
 
-    static void Level(SlotDrawn slot, Vector3 eye, float to, float step, bool low, Forced forced)
+    static void Level(SlotDrawn slot, Vector3 eye, in Lines lines)
     {
         using var cost = Cost.Of("IslandPlantStand.Level");
         foreach (var stand in slot.stands)
-            if (stand.block.near || stand.block.wasNear) Level(slot, stand, eye, to, step, low, forced);
+            if (stand.block.near || stand.block.wasNear) Level(slot, stand, eye, lines);
     }
 
     bool Out(SlotDrawn slot, int which) => slot.stood[which].places.Count == 0 || HeldOut && slot.to.shadow && slot.to.far >= PicturedFrom;

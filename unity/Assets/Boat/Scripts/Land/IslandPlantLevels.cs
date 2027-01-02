@@ -25,7 +25,7 @@ public sealed partial class IslandPlantStand
     sealed class Stand
     {
         public readonly Block block;
-        public readonly List<Held> held = new();
+        public readonly List<Held> held = new(), fading = new();
         public Vector3 levelledFrom;
         public float room = -1f;
 
@@ -90,41 +90,69 @@ public sealed partial class IslandPlantStand
 
     const float Slack = 0.02f;
 
-    static void Level(SlotLevels slot, Stand stand, Vector3 eye, float far, float step, bool low, Forced forced)
+    readonly struct Lines
     {
-        if (forced == Forced.No && stand.Settled(eye)) return;
+        public readonly float far, whole, low, shade, step;
+        public readonly Forced forced;
+
+        public Lines(SlotLevels slot, float far, float step, bool low, Forced forced)
+        {
+            (this.far, this.step, this.forced) = (far, step, forced);
+            (whole, this.low, shade) = (StandIns.To(slot.to.whole, low), StandIns.To(slot.to.low, low), StandIns.To(ShadowReach, low));
+        }
+    }
+
+    static void Level(SlotLevels slot, Stand stand, Vector3 eye, in Lines lines)
+    {
+        if (lines.forced != Forced.No || !stand.Settled(eye)) LevelAll(slot, stand, eye, lines);
+        else if (stand.fading.Count > 0) LevelFading(slot, stand, eye, lines);
+    }
+
+    static void LevelAll(SlotLevels slot, Stand stand, Vector3 eye, in Lines lines)
+    {
         float room = float.MaxValue;
-        float wholeTo = StandIns.To(slot.to.whole, low), lowTo = StandIns.To(slot.to.low, low), shadeTo = StandIns.To(ShadowReach, low);
+        stand.fading.Clear();
         foreach (var h in stand.held)
         {
             var s = h.square;
             if (!s.seen && !s.wasSeen) continue;
             bool stays = s.seen && s.wasSeen;
-            if (stays && forced == Forced.No && h.calm.Holds(s.away))
-            {
-                room = Mathf.Min(room, h.calm.Room(s.away));
-                continue;
-            }
-            float at = stays ? step : -1f;
-            float shown = TreeLevels.Within(h.shown, s.away, far, at), whole = TreeLevels.Within(h.whole, s.away, wholeTo, at), distant = TreeLevels.Beyond(h.distant, s.away, lowTo, at);
-            if (forced != Forced.No) (shown, whole, distant) = (1f, forced == Forced.Whole ? 1f : 0f, forced >= Forced.OldFar ? 1f : 0f);
-            bool owns = slot.pictured && forced == Forced.No;
-            float least = owns ? TreeLevels.OwnLeast(slot.line, h.smallest) - s.across : 0f, most = owns ? TreeLevels.OwnMost(slot.line, h.tallest) : 0f;
-            bool nears = owns && s.away < most, fars = owns && s.away > least;
-            bool shades = forced != Forced.Unshaded && slot.to.shadow && s.away < shadeTo;
-            h.calm = forced == Forced.No ? CalmBand.Of(s.away, (shown, far), (whole, wholeTo), (distant, lowTo), shadeTo, least, most) : default;
-            if (s.seen) room = Mathf.Min(room, h.calm.Room(s.away));
-            bool draws = s.seen && shown > 0f;
-            if (draws != h.draws || draws && (shown != h.shown || whole != h.whole || distant != h.distant || shades != h.shades || nears != h.nears || fars != h.fars)) slot.stale = true;
-            h.draws = draws;
-            h.shown = shown;
-            h.whole = whole;
-            h.distant = distant;
-            h.shades = shades;
-            h.nears = nears;
-            h.fars = fars;
+            if (!stays || lines.forced != Forced.No || !h.calm.Holds(s.away)) Level(slot, h, lines, stays ? lines.step : -1f);
+            if (!s.seen) continue;
+            if (h.calm.Holds(s.away)) room = Mathf.Min(room, h.calm.Room(s.away));
+            else stand.fading.Add(h);
         }
         (stand.room, stand.levelledFrom) = (room - Slack, eye);
+    }
+
+    static void LevelFading(SlotLevels slot, Stand stand, Vector3 eye, in Lines lines)
+    {
+        float gone = Vector3.Distance(eye, stand.levelledFrom);
+        for (int k = stand.fading.Count - 1; k >= 0; k--)
+        {
+            var h = stand.fading[k];
+            Level(slot, h, lines, lines.step);
+            if (!h.calm.Holds(h.square.away)) continue;
+            stand.room = Mathf.Min(stand.room, h.calm.Room(h.square.away) - gone - Slack);
+            stand.fading.RemoveAt(k);
+        }
+    }
+
+    static void Level(SlotLevels slot, Held h, in Lines lines, float seconds)
+    {
+        var s = h.square;
+        var forced = lines.forced;
+        float shown = TreeLevels.Within(h.shown, s.away, lines.far, seconds), whole = TreeLevels.Within(h.whole, s.away, lines.whole, seconds), distant = TreeLevels.Beyond(h.distant, s.away, lines.low, seconds);
+        if (forced != Forced.No) (shown, whole, distant) = (1f, forced == Forced.Whole ? 1f : 0f, forced >= Forced.OldFar ? 1f : 0f);
+        bool owns = slot.pictured && forced == Forced.No;
+        float least = owns ? TreeLevels.OwnLeast(slot.line, h.smallest) - s.across : 0f, most = owns ? TreeLevels.OwnMost(slot.line, h.tallest) : 0f;
+        bool nears = owns && s.away < most, fars = owns && s.away > least;
+        bool shades = forced != Forced.Unshaded && slot.to.shadow && s.away < lines.shade;
+        h.calm = forced == Forced.No ? CalmBand.Of(s.away, (shown, lines.far), (whole, lines.whole), (distant, lines.low), lines.shade, least, most) : default;
+        bool draws = s.seen && shown > 0f;
+        if (draws != h.draws || draws && (shown != h.shown || whole != h.whole || distant != h.distant || shades != h.shades || nears != h.nears || fars != h.fars)) slot.stale = true;
+        (h.draws, h.shown, h.whole, h.distant) = (draws, shown, whole, distant);
+        (h.shades, h.nears, h.fars) = (shades, nears, fars);
     }
 
     static void Adds(SlotLevels slot, int list, List<Matrix4x4> places, TreeLevels.Form form, float shown, float whole, float distant = 0f) => slot.fades[list] |= TreeLevels.Add(slot.drawn[list], places, form, shown, whole, distant);
