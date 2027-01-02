@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T05:34:56-07:00",
+ "at": "2027-01-02T07:47:39-07:00",
  "days": [
   {
    "d": "2026-12-20",
@@ -68,7 +68,7 @@
   },
   {
    "d": "2027-01-02",
-   "made": 0,
+   "made": 1,
    "done": 0
   }
  ],
@@ -84,16 +84,22 @@
  },
  "log": [
   {
+   "title": "Rar runs errands",
+   "line": "Next after your tap",
+   "at": "2027-01-02T07:47:00-07:00",
+   "url": "https://github.com/anweather/boatgame/pull/1833"
+  },
+  {
+   "title": "Ground holds in time",
+   "line": "Works on the Mac",
+   "at": "2027-01-02T07:30:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/bugfix/rock-holds-from-the-start"
+  },
+  {
    "title": "PC: ground holds sooner",
    "line": "Timed, then build 9",
    "at": "2027-01-02T05:38:00-07:00",
    "url": "https://github.com/anweather/boatgame/blob/chore/cloud-briefs/WEEK.md"
-  },
-  {
-   "title": "Rar runs errands",
-   "line": "Done, on trial",
-   "at": "2027-01-02T05:36:00-07:00",
-   "url": "https://github.com/anweather/boatgame/blob/stack/web-game-errands/docs/work/reviews/web-game/errands/README.md"
   },
   {
    "title": "Eighth build is ready",
@@ -148,12 +154,6 @@
    "line": "A worker starts",
    "at": "2027-01-01T19:14:30-07:00",
    "url": "https://github.com/anweather/boatgame/blob/chore/cloud-briefs/725.md"
-  },
-  {
-   "title": "Quick, good talk",
-   "line": "Done, looks right",
-   "at": "2027-01-01T19:14:30-07:00",
-   "url": "https://github.com/anweather/boatgame/blob/stack/web-game-talk/docs/work/reviews/web-game/talk/README.md"
   }
  ]
 }
