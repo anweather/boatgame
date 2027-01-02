@@ -329,6 +329,7 @@ The user, after the evening of play: **"start focusing on some more performance 
 - **1 Jan, order of the smart people's jobs (the user's word):** 724 quick and good talk (running), then 725 standing, news, hints, save, known by whom you sail with (written), then 726 Rar runs an errand (written). The song and the talk with a whole crew are ideas after that (ideas-smart-people.md).
 - **722 judged yes** (ceb228805): the cliff city no longer waits for its rock, 28 s to 5 s beside the second look, under .NET; nine cities the same to the bit. Into the Mac's round 39, which times the real start.
 - **Round 38 joined** (0bf44ffb2, not pushed): the six cities' new holds are gone. My word to the Mac: three shores by name under #1830 (1/cliff's 21 m one to be looked at in the game), the plank walk's gust on the steady wind (it gusted twice), then push. The rope's warning hum seems called by nothing: new issue.
+- **1 Jan, research on dialogue in big games** (the user's wish): in 727.md, a draft: choices you earn. Order after 726 unless the user says otherwise. 725 also takes the people's secrets out of what a mind is told.
 - **The user's next build** = `bugfix/broken-clouds` + `bugfix/the-village-by-night` (+ the hole if READY by then). Next brief after that for a cloud worker: three ways of showing speech on one web page, for the user to choose.
 - `look/1745-true-to-size` is in `stack/after-the-evening`, behind `-true-size`, off.
 
