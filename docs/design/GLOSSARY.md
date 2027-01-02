@@ -3227,6 +3227,11 @@ and the sailing word follows once in brackets.
   the game says he found. A tool is one thing he can do out there (go, look, fetch, carry, watch, ask, wait, come back, tell); a plan is two to six of them, made by a mind or by rules and checked before he sets out.
   No page moves him meanwhile: where he is follows from the clock. The tale is what there is to tell, for whoever sent him alone. Not an **ask** of the home board: nothing is paid, listed or marked.
 
+**Matter** and its **door**
+: In the web game (#727, `tools/web-game/minds/matters.js`): one thing somebody has to tell, and what a player must have done before they tell it. Its door is how a closed one shows: seen (they say that there is something and
+  roughly what is missing), felt (they break off), hidden (no sign at all) or late (what is told leaves something that comes due later by another mouth). A way is one list of facts that opens it, and each has two at least. An
+  **earned choice** is what then stands under the thumb, written out of how it was earned. The game alone opens a door, never a mind. Not the **door** behind which a mind stands.
+
 **Throw**
 : A thing in one hand thrown along the look (G10, `BoatPlan/Throwing`, shared with the harpoon of D24 and the
   harpoon gun's flight): the other, empty hand closed winds it up while the aim ring fills over a second, and

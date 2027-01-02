@@ -22,6 +22,7 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
 | `heard.mjs` | reads it |
 | `world.mjs`, `worlds.mjs` | what a kept world is and what is believed of a page; its file on the disk |
 | `learnt.mjs`, `standing.mjs`, `ties.mjs` | what the people have learnt of a player, in that player's own entry of the world, and what of it is believed; what a deed, a tone and a talk add to it; who came with whom |
+| `matterskept.mjs` | what was opened of the people's matters, in each player's own entry: which, when, by which way (`../minds/matters.js`) |
 | `errands.mjs`, `errandkept.mjs` | the one errand of a world: who is sent, the plan of a mind, the clock that ends the steps, what each page is told; what of it is believed when a world is read |
 | `steering.mjs` | which words the minds are given: the image's, or those of `MINDS_WORDS` |
 | `commons.mjs` | the common worlds: which they are, and into which one comes |
