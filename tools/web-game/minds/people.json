@@ -96,7 +96,7 @@
       ],
       "topics": {
         "verse": {"ask": "What verse?", "hears": "verse|song|sing|rhyme|tune", "say": ["Came in wet, stood about, had a hat, or without.", "Second verse is the same, only wetter.", { "if": "afloat", "say": "The last line is for ashore. One sits for it." }, "The last line is long. It wants you sitting."]},
-        "basket": {"ask": "What is the basket for?", "hears": "basket|carv|making|fish", "say": ["Fish. ...It rocks, yes. Fish like that.", "It is not finished. Nothing says it is a cradle."], "shows": "look you"},
+        "basket": {"ask": "What is the basket for?", "hears": "basket|carv|making|fish", "say": ["Fish. ...It rocks, yes. Fish like that.", "It is not finished. Nothing says it has to hold fish."], "shows": "look you"},
         "why": {
           "ask": "What is over there?",
           "hears": "why|want|need|over there|caps",

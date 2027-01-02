@@ -23,7 +23,7 @@ The gate refused none of the 48, before or after. That said little before: lines
 
 - A list of words cannot know every meaning. A note made only of harmless words could still mean something sad. The list leans towards losing notes.
 - The gate knows each person's own secret, not what one of them might guess of another's. Niloth eating no fish and Rar's rocking basket are still on their sheets.
-- With the rules alone Rar may say "Nothing says it is a cradle", an old written line. I left it.
+- Rar's old written line gave his secret away; the curator reworded it.
 - Cold lines are kept from being cruel by the words alone, not by the gate.
 - If a player carried a mast before the server counted such things, it is told as brought by others, "as far as you know".
 
