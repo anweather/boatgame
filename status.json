@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T03:27:13-07:00",
+ "at": "2027-01-02T04:07:23-07:00",
  "days": [
   {
    "d": "2026-12-20",
@@ -77,8 +77,18 @@
   "all": 294
  },
  "workers": 4,
- "ask": null,
+ "ask": {
+  "title": "Web update: put it live?",
+  "line": "Approve on GitHub",
+  "url": "https://github.com/anweather/boatgame/actions/runs/53284510464"
+ },
  "log": [
+  {
+   "title": "People who remember you",
+   "line": "Waits for you",
+   "at": "2027-01-02T04:07:00-07:00",
+   "url": "https://github.com/anweather/boatgame/actions/runs/53284510464"
+  },
   {
    "title": "Rar runs errands",
    "line": "A worker starts",
@@ -90,12 +100,6 @@
    "line": "A worker starts",
    "at": "2027-01-02T03:22:00-07:00",
    "url": "https://github.com/anweather/boatgame/blob/chore/cloud-briefs/728.md"
-  },
-  {
-   "title": "People who remember you",
-   "line": "GitHub checks it",
-   "at": "2027-01-02T03:27:00-07:00",
-   "url": "https://github.com/anweather/boatgame/actions/runs/53284510464"
   },
   {
    "title": "Mac mends the cliffs",
