@@ -457,3 +457,31 @@
 1/538771536 birdmount free 0 0.0 m2, over nothing 0, far shores 4, ways out 1 (1 walked), dry, 263 s of work
 1/539164688 - not answered: over 8 GB alone
 2/536674176 - not answered: over 8 GB alone
+4/537722960 organ free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 264 s of work
+4/537853936 - not answered: over 8 GB alone
+5/536018880 - not answered: over 8 GB alone
+5/536543344 pines free 0 0.0 m2, over nothing 0, far shores 1, ways out 0, river, 439 s of work
+2/537722816 palms free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 127 s of work
+4/538771392 - not answered: over 8 GB alone
+2/537591680 - not answered: over 8 GB alone
+2/537853840 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 101 s of work
+2/537853856 birdmount free 0 0.0 m2, over nothing 0, far shores 1, ways out 0, dry, 224 s of work
+2/538116048 - not answered: over 8 GB alone
+2/538116080 jungle free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 143 s of work
+2/538247120 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 94 s of work
+2/539033696 moor free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 155 s of work
+2/539295872 moor free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 224 s of work
+2/534446048 rust free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 41 s of work
+2/538509376 birdmount free 0 0.0 m2, over nothing 0, far shores 2, ways out 0, dry, 292 s of work
+2/538902656 moor free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 127 s of work
+3/539295696 rust free 0 0.0 m2, over nothing 0, far shores 2, ways out 0, dry, 218 s of work
+3/539295760 - not answered: over 8 GB alone
+3/539295808 organ free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 171 s of work
+3/539033472 geode free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 179 s of work
+3/539033536 rust free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 219 s of work
+4/534315040 - not answered: over 8 GB alone
+4/534446064 rust free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 257 s of work
+4/534446128 organ free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 143 s of work
+4/534577232 birdmount free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 295 s of work
+4/538247056 birdmount free 0 0.0 m2, over nothing 0, far shores 1, ways out 0, dry, 185 s of work
+4/538509376 - not answered: over 8 GB alone
