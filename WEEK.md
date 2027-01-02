@@ -352,6 +352,7 @@ The user, after the evening of play: **"start focusing on some more performance 
 - **2 Jan, 07:47: 726 (b413659ff) passed GitHub's check, every scene at the first try.** #1833 is merged as soon as 725's version is live. **The Mac's mend for the late ground works in play** (cone city 47-52 s, dam 21-24, cave floor 99 at most, 74 of 75 hilltops); round 38 goes through the gate and then to develop.
 - **2 Jan 11:07: people who remember you (725) is live by the user's tap. Rar's errands (726) pushed to release/web-game, run 53336749643; asks for the tap when it passes.**
 - **2 Jan 11:16: ninth play build judged yes (bugfix/ground-holds-in-time bc107432a): 34 of 34 places hold at once. Owed tests run; then the 3.6 m drop at the plank walk's first ledge. Mac asked where round 38 stands. 728 runs on. Pool 1.44 GB, disk 149 GB free.**
+- **2 Jan: Mac's round 38 may go in with two slow-health errors named (litter 1648/1618, damshown 1 unused), mended as the first commit of 39; forms-met asked once more (rule: 13 or fewer, list 320 or more). Long tests 125 of about 180, all green.**
 - **The user's next build** = `bugfix/broken-clouds` + `bugfix/the-village-by-night` (+ the hole if READY by then). Next brief after that for a cloud worker: three ways of showing speech on one web page, for the user to choose.
 - `look/1745-true-to-size` is in `stack/after-the-evening`, behind `-true-size`, off.
 
