@@ -115,3 +115,10 @@ test('a slow machine is asked for in words, and only what the command began is h
   const all = [[9, 5], [5, 2], [2, 1], [3, 1], [4, 3]].map(([pid, parent]) => ({ pid, parent }));
   assert.deepEqual(under(all, 2).map((p) => p.pid), [9, 5, 2]);
 });
+
+test('every file of the server the image takes is let through to it and lies among what is laid', () => {
+  const read = (f) => readFileSync(join(web, 'server', f), 'utf8'), takes = [...read('Dockerfile').matchAll(/^COPY (.+) \S+$/gm)].flatMap((m) => m[1].split(' ')), lets = read('.dockerignore').split('\n'), laid = mkdtempSync(join(tmpdir(), 'web-game-laid-'));
+  laysRoom(laid);
+  for (const f of takes) assert.ok(lets.includes(`!${f}`) && existsSync(join(laid, f)), f);
+  for (const f of takes.filter((n) => n.endsWith('.mjs'))) for (const [, other] of read(f).matchAll(/from '\.\/([\w-]+\.mjs)'/g)) assert.ok(takes.includes(other), `${f} asks for ${other}`);
+});
