@@ -11,9 +11,19 @@ const began = Date.now(), folder = process.argv[2], Names = ['Mia', 'Joe', 'Ann'
 };
 mkdirSync(folder, { recursive: true });
 const b = await browsed({ server: { late: 40, more: 15, worlds: mkdtempSync(join(tmpdir(), 'six-things-')), common: 16, limits: { fromOne: 16 } } }), pages = [];
+
+async function comes(p) {
+  const again = setInterval(() => p.evaluate(() => {
+    const go = document.getElementById('go');
+    return /Couldn't reach/.test(document.getElementById('first-line').textContent) && !go.hidden && !go.disabled && (go.click(), true);
+  }).then((is) => is && console.log(`    ${p.name} was asked for one more touch: the server had not answered within nine seconds`), () => {}), 2000);
+  await goes(p, p.name);
+  clearInterval(again);
+}
+
 for (const name of Names) {
   const p = await b.opens('', { name, phone: true, scale: 2, size: [195, 422], share: 0.3 });
-  await goes(p, name);
+  await comes(p);
   await until(p, () => window.walk.voyage?.pose);
   await quiet(p);
   pages.push(p);
