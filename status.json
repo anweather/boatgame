@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T11:13:35-07:00",
+ "at": "2027-01-02T12:12:42-07:00",
  "days": [
   {
    "d": "2026-12-20",
@@ -68,7 +68,7 @@
   },
   {
    "d": "2027-01-02",
-   "made": 1,
+   "made": 3,
    "done": 0
   }
  ],
@@ -77,7 +77,11 @@
   "all": 294
  },
  "workers": 3,
- "ask": null,
+ "ask": {
+  "title": "Rar's errands: put live?",
+  "line": "Approve on GitHub",
+  "url": "https://github.com/anweather/boatgame/actions/runs/53336749643"
+ },
  "log": [
   {
    "title": "Ninth build is ready",
@@ -87,7 +91,7 @@
   },
   {
    "title": "Rar runs errands",
-   "line": "Being checked",
+   "line": "Waits for you",
    "at": "2027-01-02T11:09:00-07:00",
    "url": "https://github.com/anweather/boatgame/actions/runs/53336749643"
   },
