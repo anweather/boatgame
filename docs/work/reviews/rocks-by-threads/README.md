@@ -7,10 +7,11 @@ Branch `bugfix/1832-rocks-by-threads`, from `stack/play-full-speed-7-unity` at 7
 ## What is not right, worst first
 
 1. **The volcano 3/536150048 holds a player: 1.2 m² of sea water in a shaft 20 m deep, at (62.5, -9.6).** It did before this branch too (0.9 m² in the same shaft, 5 m further north). `VolcanoesHoldNobodyTests` fails on it with and without my work. 716 never asked it. Not mended: I do not know why the look gives it up.
-2. **The second look for hollows costs about a quarter more on the jungle island: 60 s of work, before 48.** Why: it now walks the boulders too, 2.0 million triangles where there were 0.8. It runs in the background once the island stands. Leaving out small stones would be cheaper, and blind again.
-3. **No one has seen this in Unity.** The water beside falls changes, so somebody should look at one (below).
-4. **NEVER_LINE**
-5. Lint ends with one error that is not mine: `Boat.City.Tests` references `Boat.Kit` and uses nothing of it. I did not touch that file.
+2. **A third island holds a player: 6/536412240, pines, 0.5 m² at (88.1, 61.2, 809.6), a slit 13.5 m deep in the rock.** It is one of those the PC had no memory for, so nobody had asked it. The code before this branch gives the same place to the decimetre. Not mended.
+3. **Three islands are still not answered**, for they ran out of memory here too, at 13 GB: 4/538771488, 5/536280976, 6/536281136.
+4. **The second look for hollows costs about a quarter more on the jungle island: 60 s of work, before 48.** Why: it now walks the boulders too, 2.0 million triangles where there were 0.8. It runs in the background once the island stands. Leaving out small stones would be cheaper, and blind again.
+5. **No one has seen this in Unity.** The water beside falls changes, so somebody should look at one (below).
+6. Lint ends with one error that is not mine: `Boat.City.Tests` references `Boat.Kit` and uses nothing of it. I did not touch that file.
 
 ## 1. The rocks (#1832)
 
@@ -58,6 +59,8 @@ I also went through the 297 loops that run on several threads in the folders tha
 | 20 great cities of the test's list | 1/hulks 1.3, 2/hulks 0.4, 3/caps 0.5, 4/cone 0.4, 5/hulks 0.6, 6/caps 4.9, 6/hulks 2.3 m² | the same, each |
 | 20 volcanoes of the test's list | 2 fail (the two I ran there) | 1 fails (1 above) |
 
+**The islands too great for the PC:** `answers.txt` of that night has 33 such lines, not seven. I asked all, one at a time, 6 to 13 GB each: **29 hold nobody, one holds (2 above), three not answered (3 above)**. The first seven on the list hold nobody. [Every answer](answers-too-great-for-the-pc.txt).
+
 The five cone cities were asked again after the crater's rule; the other cities were not.
 
 ## Time and memory
@@ -70,11 +73,11 @@ Seconds of work, the middle of the second and third making in two runs each. The
 | 4/539426816, cone | 6.7 | 6.3 | 16.2 | 17.7 | 1.5 to 1.7 GB | 1.4 to 1.5 GB |
 | 3/534970256, jungle | 18.7 | 18.9 | 47.7 | 59.6 | 2.0 to 2.5 GB | 2.3 to 3.0 GB |
 
-Measured before the crater's rule, which only remembers a height a square. Making an island costs the same. The second look is dearer for the reason in 2 above, on the cone by about a tenth. The memory is the whole program's and swings as much from run to run.
+Measured before the crater's rule, which only remembers a height a square. Making an island costs the same. The second look is dearer for the reason in 4 above, on the cone by about a tenth. The memory is the whole program's and swings as much from run to run.
 
 ## Checks
 
-- **Passed, without the long ones:** land 390; land plan 1,242 (5 skip themselves); islands 2,139; holds 36; island maker, in two goes, for the first ended for want of memory. The crater's rule and a cheaper way to lay the boulders anew came after that; then all of land and land plan passed again, and the islands' tests of rock, rivers and kept files (ISLANDS_LINE).
+- **Passed, without the long ones:** land 390; land plan 1,242 (5 skip themselves); islands 2,139; holds 36; island maker, in two goes, for the first ended for want of memory. The crater's rule and a cheaper way to lay the boulders anew came after that; then all of land and land plan passed again, and the islands' tests of rock, rivers and kept files (228).
 - **Passed, long:** `RaisedTheSameTests` 60 of 60 before and after, so home, the near isle and a great city of seeds 1 to 20 stand as they did; `SameForEveryPlayerTests` 12 of 12; volcanoes 19 of 20.
 - **New tests:** `SameForEveryPlayerTests`, `WaterByAFallTests` (fails without the mend). Both islands are in `places.txt`.
 - All 90 assemblies compile as Unity would. No shader was touched.
