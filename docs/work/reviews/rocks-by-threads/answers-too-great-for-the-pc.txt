@@ -1,0 +1,34 @@
+1/535101520 organ free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 318 s of work
+1/535494768 geode free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 332 s of work
+1/537722720 jungle free 0 0.0 m2, over nothing 0, far shores 0, ways out 6 (6 walked), brook, 1251 s of work
+1/539164688 rust free 0 0.0 m2, over nothing 0, far shores 2, ways out 0, dry, 351 s of work
+2/536674176 jungle free 0 0.0 m2, over nothing 0, far shores 2, ways out 0, river, 1618 s of work
+4/537853936 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 171 s of work
+5/536018880 jungle free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 525 s of work
+4/538771392 bamboo free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 293 s of work
+2/537591680 cone free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 378 s of work
+2/538116048 cone free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 449 s of work
+3/539295760 cone free 0 0.0 m2, over nothing 0, far shores 1, ways out 1 (1 walked), dry, 2082 s of work
+4/534315040 geode free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 434 s of work
+4/538509376 organ free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 315 s of work
+4/535232352 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 237 s of work
+4/539033648 pines free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 1080 s of work
+4/539164624 cone free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 258 s of work
+4/538771488 - failed: AggregateException One or more errors occurred. (Exception of type 'System.OutOfMemoryException' was thrown.)
+5/535494576 jungle free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 503 s of work
+5/535494608 jungle free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 1575 s of work
+5/535625632 jungle free 0 0.0 m2, over nothing 0, far shores 2, ways out 4 (4 walked), river, 1263 s of work
+5/535363600 cone free 0 0.0 m2, over nothing 0, far shores 0, ways out 1 (1 walked), dry, 764 s of work
+5/535887744 jungle free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 1256 s of work
+5/537460592 jungle free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 1339 s of work
+5/536280944 jungle free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 654 s of work
+5/536280976 - failed: AggregateException One or more errors occurred. (Exception of type 'System.OutOfMemoryException' was thrown.)
+6/536018928 cone free 0 0.0 m2, over nothing 0, far shores 0, ways out 1 (1 walked), dry, 1024 s of work
+6/536281136 - failed: AggregateException One or more errors occurred. (Exception of type 'System.OutOfMemoryException' was thrown.)
+6/536412240 pines HELD 1 0.5 m2, over nothing 0, far shores 0, ways out 0, river, 523 s of work
+  (88.1, 61.2, 809.6) 0.5 m2, 13.50 m short, on rock
+3/539164560 rust free 0 0.0 m2, over nothing 0, far shores 1, ways out 0, dry, 228 s of work
+5/535101376 cone free 0 0.0 m2, over nothing 0, far shores 0, ways out 1 (1 walked), dry, 972 s of work
+4/538771344 bamboo free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 271 s of work
+4/534446032 bamboo free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 235 s of work
+6/539295872 glowmoss free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 307 s of work

@@ -56,13 +56,22 @@ public sealed partial class BrokenCliffs
         if (doubted == null) return;
         standing = stands?.Invoke();
         var (looks, surely) = doubted(standing);
-        if (layers?.masses != null) WedgeInMasses(Joined(looks), surely);
+        if (layers?.masses != null) AmongItsStones(() => WedgeInMasses(Joined(looks), surely));
         else WedgeHollows(Joined(looks), surely, new());
         WalkedColumns.LetGo();
         doubted = null;
         standing = null;
         ForgetLowest();
         LetNearGo();
+    }
+
+    KnownTiles<CliffStone> lain;
+
+    void AmongItsStones(Action look)
+    {
+        (lain, stones) = (stones, new KnownTiles<CliffStone>(stones));
+        try { look(); }
+        finally { (stones, lain) = (lain, null); }
     }
 
     const int EveryWay = 4, WholePasses = 3 * EveryWay;
@@ -198,12 +207,19 @@ public sealed partial class BrokenCliffs
         var made = new WalkedColumns.Solid[asked.Count];
         LowWork.For(0, made.Length, k =>
         {
-            var (at, tris) = CliffPiece.Underfoot(this, new CliffKey(CliffKey.Near, asked[k].x, asked[k].y, asked[k].z));
-            made[k] = new WalkedColumns.Solid(Rock, tris.Length);
-            made[k].Mesh(at, tris);
+            var solid = CliffSolid.Made(this, new CliffKey(CliffKey.Near, asked[k].x, asked[k].y, asked[k].z));
+            made[k] = new WalkedColumns.Solid(Rock, solid.tris.Length);
+            made[k].Mesh(solid.at, solid.tris);
+            foreach (var stone in solid.stones) Stand(stone, made[k]);
         });
         for (int k = 0; k < made.Length; k++) kept[(asked[k].x, asked[k].z)].Add(made[k]);
         return kept;
+    }
+
+    static void Stand(CliffStone stone, WalkedColumns.Solid on)
+    {
+        var (at, tris) = CliffSolid.Shape(stone.shape);
+        on.Mesh(Array.ConvertAll(at, stone.Place), tris);
     }
 
     static void Asks(Look l, (int x, int z) at, bool[] cells)
@@ -296,6 +312,15 @@ public sealed partial class BrokenCliffs
             holds[CliffKey.Coarsest] = holds[CliffKey.Finest] = null;
         }
         cubes = new RockCubes(this);
+        if (lain != null) stones.Forget(at => !lain.Has(at.x, at.y, at.z, out _) && NearTo(tiles, at.x, at.y == 0 ? CliffStones.Square : HeapBlocks.Square, at.z));
+    }
+
+    static bool NearTo(HashSet<(int x, int z)> tiles, int i, float square, int j)
+    {
+        int x = Mathf.FloorToInt((i + 0.5f) * square) >> 5, z = Mathf.FloorToInt((j + 0.5f) * square) >> 5;
+        for (int c = 0; c < 9; c++)
+            if (tiles.Contains((x + c % 3 - 1, z + c / 3 - 1))) return true;
+        return false;
     }
 
     static readonly (int x, int z)[] NoTiles = new (int x, int z)[0];

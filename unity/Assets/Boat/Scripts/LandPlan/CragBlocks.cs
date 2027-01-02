@@ -5,6 +5,17 @@ using UnityEngine;
 public sealed class CragTold
 {
     public readonly List<float> tone = new(), moss = new();
+
+    public override bool Equals(object o) => o is CragTold other && Alike(tone, other.tone) && Alike(moss, other.moss);
+
+    public override int GetHashCode() => tone.Count * 397 ^ moss.Count;
+
+    static bool Alike(List<float> a, List<float> b)
+    {
+        bool alike = a.Count == b.Count;
+        for (int k = 0; alike && k < a.Count; k++) alike = a[k] == b[k];
+        return alike;
+    }
 }
 
 sealed class CragBlocks

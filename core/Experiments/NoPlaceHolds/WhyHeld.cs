@@ -58,7 +58,7 @@ public static class WhyHeld
             said.AppendLine("nothing is doubted anywhere");
             return;
         }
-        var looks = ((IEnumerable)Of(doubted.DynamicInvoke(), "Item1")).Cast<object>().Select(l => ((Vector2)Of(l, "lo"), (Vector2)Of(l, "hi"))).ToList();
+        var looks = ((IEnumerable)Of(doubted.DynamicInvoke(new object[] { null }), "Item1")).Cast<object>().Select(l => ((Vector2)Of(l, "lo"), (Vector2)Of(l, "hi"))).ToList();
         said.AppendLine($"{looks.Count} doubts");
         foreach (var at in spots)
         {

@@ -362,9 +362,9 @@ public sealed partial class RiverLand
         float h = outside < 0f ? still.level - still.Deep(outside) : RiverNoise.Least(top, still.level + still.Rise(outside), 0.3f);
         if (outside < 0f || h < here.ground)
         {
+            if (h < here.ground) CutDown(h, still, ref here);
             here.near = true;
             here.beyond = Mathf.Min(here.beyond, outside);
-            if (h < here.ground) here.ground = h;
         }
         if (outside < 2.5f && here.level < still.level && (outside <= 0f || here.level < -100f || !walled)) here.level = still.level;
         float ragged = 0.5f * RiverNoise.At(seed + 35, p.x / 3.3f, p.y / 3.3f) + 0.25f * RiverNoise.At(seed + 36, p.x / 1.1f, p.y / 1.1f), into = -outside;
