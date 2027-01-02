@@ -20,6 +20,8 @@ public sealed class JoinedRock : IBrokenRock, ILooksAgain, IGivesBack
 
     public RockChunks Chunks { get; }
 
+    public System.Action Aside() => (cliffs as ILooksAgain)?.Aside() ?? (() => { });
+
     public void LookAgain()
     {
         (cliffs as ILooksAgain)?.LookAgain();

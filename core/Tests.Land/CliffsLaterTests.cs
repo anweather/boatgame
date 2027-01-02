@@ -29,15 +29,21 @@ public class CliffsLaterTests
         public readonly ManualResetEventSlim may = new();
         public RockChunks Chunks { get; } = new Listed(low.Coarser, low);
 
+        bool fell;
+
+        public System.Action Aside() => () => { };
+
         public void LookAgain()
         {
             may.Wait();
+            fell = true;
             Chunks.Add(new[] { high.Coarser, high, low });
         }
 
         public CliffPiece Piece(CliffKey key, out CliffSolid solid)
         {
-            solid = new CliffSolid { key = key, at = new Vector3[0], tris = new int[0], stones = new List<CliffStone>() };
+            var high = fell ? Vector3.up : Vector3.zero;
+            solid = new CliffSolid { key = key, at = new[] { high, high + Vector3.forward, high + Vector3.right }, tris = new[] { 0, 1, 2 }, stones = new List<CliffStone>() };
             var none = new CliffPiece.Part { corners = new CliffPiece.Corner[0], tris = new int[0] };
             return new CliffPiece { key = key, rock = none, ground = none };
         }
@@ -74,6 +80,22 @@ public class CliffsLaterTests
         }
         Assert.That(had, Is.EqualTo(new[] { low, high }));
         Assert.That(rock.Chunks.Listed(high) && rock.Chunks.Under(high.Coarser).Contains(high), "and the island knows it has it");
+    }
+
+    [Test]
+    public void OneStandsOnTheRockAsItIsWhileTheLookGoesOn()
+    {
+        var (rock, later) = Begun();
+        var making = later.Begin();
+        CliffSolid stands = null;
+        Assert.That(SpinWait.SpinUntil(() => later.TakeFirst(out stands), 5000), "solid before the look is over");
+        Assert.That((stands.key, stands.at[0].y, later.Settled), Is.EqualTo((low, 0f, false)));
+        Assert.That(later.Take(out _), Is.False, "its own piece waits for the look");
+        rock.may.Set();
+        making.Wait();
+        Assert.That(later.TakeFirst(out _), Is.False, "once only");
+        Assert.That(later.Take(out var own) && own.key.Equals(low) && own.solid.at[0].y == 1f, "then its own piece, with the stone that fell");
+        Assert.That(later.Left, Is.EqualTo(1), "what one stood on first is not counted");
     }
 
     [Test]

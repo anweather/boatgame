@@ -1292,6 +1292,7 @@
     <Compile Include="$(Game)Land/Raising/BrookStepMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/RiverStepMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/NearRockCorner.cs" Link="Game/%(Filename)%(Extension)" />
+    <Compile Include="$(Game)Land/Raising/NearestMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/RocksStepMade.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/Raising/RockCorner.cs" Link="Game/%(Filename)%(Extension)" />
     <Compile Include="$(Game)Land/RoomAshore.cs" Link="Game/%(Filename)%(Extension)" />

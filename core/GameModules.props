@@ -2926,6 +2926,7 @@
     <GameModuleFile Include="$(Game)Land/Raising/LedgesTold.cs"                           Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/MadeWhole.cs"                            Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/NearRockCorner.cs"                       Module="land" />
+    <GameModuleFile Include="$(Game)Land/Raising/NearestMade.cs"                          Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/OldShrineStepMade.cs"                    Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/PalmsStepMade.cs"                        Module="land" />
     <GameModuleFile Include="$(Game)Land/Raising/PathStepsStepMade.cs"                    Module="land" />

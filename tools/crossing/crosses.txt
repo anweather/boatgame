@@ -1592,6 +1592,7 @@ Land/Raising/GroundPoints.cs
 Land/Raising/LandComing.cs
 Land/Raising/LedgesTold.cs
 Land/Raising/NearRockCorner.cs
+Land/Raising/NearestMade.cs
 Land/Raising/RockCorner.cs
 Land/Raising/SkinOffTheRock.cs
 Land/Raising/StepsPaint.cs
