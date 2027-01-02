@@ -41,10 +41,18 @@ public class SplitAcrossTheCoresTests
         return placed;
     }
 
-    [TestCase(false), TestCase(true)]
-    public void PlacedSplitIsPlacedOnOneThread(bool grown)
+    static Placed PlacedBy(int threads, bool grown)
     {
-        var split = Place(grown);
+        int were = LowWork.Threads.AtWork;
+        LowWork.Threads.AtWork = System.Math.Min(threads - 1, LowWork.Threads.Count);
+        try { return Place(grown); }
+        finally { LowWork.Threads.AtWork = were; }
+    }
+
+    [Test]
+    public void PlacedSplitIsPlacedOnOneThread([Values(false, true)] bool grown, [Values(2, 64)] int threads)
+    {
+        var split = PlacedBy(threads, grown);
         var one = GridRows.Serially(() => Place(grown));
         Assert.AreEqual(one.landShare, split.landShare, "the land's share");
         CollectionAssert.AreEqual(one.palms, split.palms, "the palms");

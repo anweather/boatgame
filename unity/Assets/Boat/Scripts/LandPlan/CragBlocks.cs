@@ -1,10 +1,15 @@
 // A great outcrop as rock in beds (684): one set of tilted beds and one pair of leaning joints run through the whole mass, the same ones the shader paints its cracks along (RockClose.hlsl), and part it into a few squat blocks of unlike size. Each block stands back, turns and tips by a little of its own, as the masses of the cliffs do (656), so one hangs over the bed below and the next leaves a ledge. The mass steps down the slope; the block that is missing there lies below it, tipped, with rubble round it. What no eye can see, one block's face against another's, is left out. What each corner is told besides its place: how light its own block is, dark where two beds meet, and how much moss lies there, thick on a ledge and hanging a little over its edge.
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public sealed class CragTold
 {
     public readonly List<float> tone = new(), moss = new();
+
+    public override bool Equals(object o) => o is CragTold other && tone.SequenceEqual(other.tone) && moss.SequenceEqual(other.moss);
+
+    public override int GetHashCode() => System.HashCode.Combine(tone.Count, moss.Count);
 }
 
 sealed class CragBlocks

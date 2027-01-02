@@ -34,6 +34,7 @@ public static class Program
         if (args[0] == "ledges") foreach (string place in asked.Skip(1)) LedgesAsked.Ask(place);
         if (args[0] == "near") foreach (string line in IslandsAsked.Near(args[1], int.Parse(args[2]), int.Parse(args[3]))) Console.WriteLine(line);
         if (args[0] == "making") foreach (string place in asked.Skip(1)) Making(place);
+        if (args[0] == "print") foreach (string place in asked.Skip(2)) Console.WriteLine(string.Join("\n", IslandPrints.Of(place, int.Parse(asked[1]))));
         if (args[0] == "ask") foreach (string place in asked.Skip(1)) Ask(place, cell);
     }
 
