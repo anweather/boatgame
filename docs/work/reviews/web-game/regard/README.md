@@ -17,6 +17,8 @@ From the left: Loth to a kind player and to a rude one, Rar to a kind one and to
 7. **Everybody's band has the colour of the figure, and nobody has a hat yet.** The page tells both from fixed lists; the hat is always "no".
 8. **In the common world "the first ever to reach" happens once**, in its first hours. After that the news there is lanterns, masts, gusts and crowds.
 
+9. **Two scenes are to be watched on GitHub:** `regard` and `things` (below, "Proved").
+
 ## Where things lie now
 
 | | |
@@ -99,7 +101,12 @@ Ten turns with Rar, cents, by `minds/talk-costs.mjs` (an answer is six tokens lo
 
 | | |
 |---|---|
-| Tests and lint | the slowed round was still running when this was written: see the last commit |
+| Tests and lint | all pass, with nothing else on the machine |
+| One slowed round of all 36 scenes against the images, on one cloud machine, not on GitHub | 30 at the first try; `mast`, `beside` and `comes` at the second; `six`, `things` and the new `regard` failed both times |
+| `six` after that | not slowed 11 of 11; slowed alone, twice on the new code: both passed; twice on the code before 725: one passed, one failed |
+| `things` after that | passed at the second try, once not slowed and once slowed. Two did not sit down at the bow, as the write-up of 724 had it; still not explained |
+| `regard` after that | passed slowed, alone and beside `things`, where it had failed. **Not explained:** for three minutes the server had nobody of the crew for that page. Were it to happen to a player, what the people learn of them in that time would not be kept. The scene now says what stood at the server |
+| `try-minds.mjs`, 23 parts, not slowed | 22 pass, three of them after the scene was mended (it looked for the old words, or for another day's wish). `sea` fails at its last step, Rar rowing her in, twice; it fails there on the code before 725 too |
 | `try-regard.mjs`: the same greeting and three questions to Rar and to Loth by a stranger, a kind one, a rude one, one who made up for it, one who finds nothing | all as they should; what each did with their body and every moment put to the mind is in `played/` |
 | Talks, goes, comes back on another browser with the same key | the same standing and day, and the last talk before the mind, as something said |
 | Three who were wronged | a gift does not mend it; the mast brought down does for Loth, home while it is light for Rar, standing where she hears it for Zer |
