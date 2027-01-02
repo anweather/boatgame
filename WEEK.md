@@ -330,6 +330,7 @@ The user, after the evening of play: **"start focusing on some more performance 
 - **722 judged yes** (ceb228805): the cliff city no longer waits for its rock, 28 s to 5 s beside the second look, under .NET; nine cities the same to the bit. Into the Mac's round 39, which times the real start.
 - **Round 38 joined** (0bf44ffb2, not pushed): the six cities' new holds are gone. My word to the Mac: three shores by name under #1830 (1/cliff's 21 m one to be looked at in the game), the plank walk's gust on the steady wind (it gusted twice), then push. The rope's warning hum seems called by nothing: new issue.
 - **1 Jan, research on dialogue in big games** (the user's wish): in 727.md, a draft: choices you earn. Order after 726 unless the user says otherwise. 725 also takes the people's secrets out of what a mind is told.
+- **1 January, 19:15:** 724 (quick, good talk) judged yes at f47e21c17; its forty asks go to a large model for a trial; 725 starts from it. 723 pushed 18:22, not READY; joining it with 724 conflicts only in `played.mjs` (the list of scenes). Mac: round 38 waits for its build (about 21:00) and then long tests, develop not before tomorrow; rope's hum is #1831. PC: frames at full size pushed 69c36fdad, measuring at 4K.
 - **The user's next build** = `bugfix/broken-clouds` + `bugfix/the-village-by-night` (+ the hole if READY by then). Next brief after that for a cloud worker: three ways of showing speech on one web page, for the user to choose.
 - `look/1745-true-to-size` is in `stack/after-the-evening`, behind `-true-size`, off.
 
