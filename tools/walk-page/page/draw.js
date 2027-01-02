@@ -501,7 +501,7 @@ export class Drawn {
   *lays(cell, level) {
     cell.made ??= [];
     if (cell.made[level]) return;
-    const few = level === Slight, laid = yield* few ? this.town.layingSlight(cell, this.slightOf(cell)) : this.town.laying(cell, level, false, !level && !this.small);
+    const few = level === Slight, laid = yield* few ? this.town.layingSlight(cell) : this.town.laying(cell, level, false, !level && !this.small);
     cell.made[level] = this.mesh(laid);
     if (few || !level) this.nearWas = null;
   }
@@ -556,7 +556,7 @@ export class Drawn {
   shownOf(c) {
     const { made } = c, fine = made?.[0];
     if (fine && (c.near || this.waitsFor(c))) return [fine];
-    return [made?.[1] ?? fine, c.close && (made?.[1] || !fine) ? made?.[Slight] : null].filter(Boolean);
+    return [(c.close ? made?.[Slight] : null) ?? made?.[1] ?? fine].filter(Boolean);
   }
 
   isFar(w) {
@@ -636,12 +636,12 @@ export class Drawn {
       c.close = far < this.nearOf(c) * (c.close ? 1.08 : 1) && this.slightOf(c).length > 0;
       if (c.near) near -= fine;
       if (c.near) sum += fine;
-      else if (c.close) sum += (c.made?.[Slight]?.count ?? 0) / 3;
+      else if (c.close) sum += Math.max(0, (c.made?.[Slight]?.count ?? 0) / 3 - this.weigh(c, 1));
       if (c.hour) c.plain = true;
     }
     for (const w of [...this.town.wide].sort((a, b) => away(a, eye) - away(b, eye))) {
       const bare = w.cells.reduce((n, c) => n + (c.near ? 0 : this.weigh(c, 1)), 0);
-      w.off = !w.cells.some((c) => c.near) && (bare > plain || away(w, eye) > this.can.plainTo * this.tight * (w.wood ? 0.55 : 1));
+      w.off = !w.cells.some((c) => c.near || c.close) && (bare > plain || away(w, eye) > this.can.plainTo * this.tight * (w.wood ? 0.55 : 1));
       for (const c of w.cells) c.plain = !w.off;
       if (!w.off) plain -= bare;
       if (!w.off) sum += bare;

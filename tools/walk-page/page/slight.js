@@ -7,8 +7,8 @@ const faces = (groups = []) => {
   return by;
 };
 
-export function goneFrom(shape) {
-  const fine = faces(shape.levels[0]), plain = faces(shape.levels[1]), all = [...fine].filter(([look, n]) => n && (plain.get(look) ?? 0) < n * Gone);
+export function goneFrom(shape, afar = 1) {
+  const fine = faces(shape.levels[0]), plain = faces(shape.levels[afar]), all = [...fine].filter(([look, n]) => n && (plain.get(look) ?? 0) < n * Gone);
   return { looks: new Set(all.map(([look]) => look)), whole: fine.size > 0 && plain.size === 0 };
 }
 
@@ -46,8 +46,8 @@ function gathered({ at, tri }, starts, lo, long) {
   return out;
 }
 
-export function* slighting(shape) {
-  const { looks, whole } = goneFrom(shape), out = [];
+export function* slighting(shape, afar = 1) {
+  const { looks, whole } = goneFrom(shape, afar), out = [];
   for (const g of shape.levels[0]) {
     if (!looks.has(g.look) || g.kind & Unseen) continue;
     const { at, tri, place } = g, kept = [];
@@ -72,5 +72,5 @@ export function* slighting(shape) {
     const all = [...own.keys()];
     out.push({ ...g, at: Int32Array.from(all.flatMap((v) => [at[v * 3], at[v * 3 + 1], at[v * 3 + 2]])), tri: Uint32Array.from(kept, (v) => own.get(v)), ...(place ? { place: place.constructor.from(all.flatMap((v) => [place[v * 2], place[v * 2 + 1]])) } : {}) });
   }
-  return { step: shape.step, levels: [out] };
+  return { step: shape.step, looks, levels: [out] };
 }
