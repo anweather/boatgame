@@ -110,8 +110,9 @@ WHAT IS NEW SINCE THE EIGHTH PLAY BUILD
     the hills of the cliff city for about two minutes after it had come, through
     the cone city's rock for a minute and a half, and for 20 to 40 seconds at
     the dam and on the plank walk.
-  - The raft off home, looking back at the island, runs more evenly: the trees
-    and bushes on it cost the processor less. There are as many as before.
+  - Under way, with home's woods in view, it runs faster: on the raft just off
+    the shore 98 pictures a second where it was 67. There are as many trees and
+    bushes as before.
 NEW IN THE EIGHTH, IF YOU HAVE NOT PLAYED THAT ONE
 
   - It runs faster at a screen's full size (3840x2160), on the PC here by 10 to
@@ -291,19 +292,22 @@ WHAT IS NOT RIGHT YET
     where short lanes meet its great stair.
   - Nobody has played this build yet. It was walked by programs and looked at in
     pictures. If something is odd, tell us what you were doing.
-  - Pictures a second in the first five minutes at 3840x2160, where 120 is what
-    we want, on the PC here. In brackets: the seventh build.
-      home, out on the raft   100  97 115 112 110   ( 80  73  76  82)
-      the Valley Island       107 115 130 128 124   ( 91  85  99 101 101)
-      the castle town         115 127 136 142 135   ( 89  88 108 109 107)
-      the great fall          144 121 128 127 121   (110  84  98  91  88)
-    So home and the sea do not reach 120 yet. On the raft in the afternoon and
-    the evening it is about 90.
+  - Pictures a second, minute by minute from the start, at 3840x2160, where 120
+    is what we want, on the PC here. In brackets: the eighth build.
+      home, out on the raft   104 117 116         (100  97 115)
+      the Valley Island       113 120 130 128     (107 115 130 128)
+      the castle town         113 129 136 142     (115 127 136 142)
+    The great fall was not measured again (121 to 144 in the eighth). Home and
+    the sea do not reach 120 yet. On the raft in the afternoon and the evening
+    it was about 90 in the eighth, and was not measured again either.
   - The first two minutes still have short stops, two or three that you feel
     and some twenty a minute that you may not.
   - Behind the black at the start the picture stands for about half a second.
-  - 5, 6 and 7, the cliff city and the castle island were not walked anew for
-    this build. They can still stop for longer in the first minutes.
+  - 5, 6 and 7 and the castle island were not walked anew for this build. They
+    can still stop for longer in the first minutes.
+  - On the plank walk the rock changes its shape a little about 20 seconds after
+    it has come, and at one ledge the ground then lies three and a half metres
+    lower. You drop if you stand just there.
   - Where the picture is drawn smaller it is a little softer.
   - Where the sail is in your way it lets you see through it, on purpose. Close
     up you can see that this is done with fine dots.
