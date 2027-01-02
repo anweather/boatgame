@@ -53,21 +53,26 @@ public static class TreeLevels
 
     static Vector2 Band(Form form, float shown, float whole, float distant) => form == Form.Whole ? Whole(shown, whole) : form == Form.Plain ? Plain(shown, whole, distant) : Distant(shown, whole, distant);
 
-    public static void Add(System.Collections.Generic.List<Matrix4x4> into, System.Collections.Generic.List<Matrix4x4> places, Form form, float shown, float whole, float distant = 0f, System.Collections.Generic.List<byte> lots = null)
+    public static bool Add(System.Collections.Generic.List<Matrix4x4> into, System.Collections.Generic.List<Matrix4x4> places, Form form, float shown, float whole, float distant = 0f, System.Collections.Generic.List<byte> lots = null)
     {
-        if (places.Count == 0 || shown <= 0f) return;
+        if (places.Count == 0 || shown <= 0f) return false;
         if (Settled(shown) && Settled(whole) && Settled(distant))
         {
             if (Drawn(Band(form, shown, whole, distant))) into.AddRange(places);
-            return;
+            return false;
         }
         for (int lot = 0; lot < Lots; lot++) bands[lot] = Band(form, Of(shown, lot), Of(whole, lot), 1f - Of(1f - distant, lot));
+        bool fades = false;
         for (int i = 0; i < places.Count; i++)
         {
             var place = places[i];
             var band = bands[lots != null ? lots[i] : LotOf(place)];
-            if (Drawn(band)) into.Add(Full(band) ? place : Banded(place, band));
+            if (!Drawn(band)) continue;
+            bool full = Full(band);
+            fades |= !full;
+            into.Add(full ? place : Banded(place, band));
         }
+        return fades;
     }
 
     public static Vector2 Whole(float shown, float whole) => new Vector2(0f, Mathf.Clamp01(shown) * Mathf.Clamp01(whole));

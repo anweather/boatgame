@@ -29,7 +29,7 @@ public sealed class StoodPlaces
 
     public static StoodPlaces[] Of(List<Matrix4x4>[] lists) => System.Array.ConvertAll(lists, places => new StoodPlaces(places));
 
-    public bool Sent(bool changed, Mesh boxed = null)
+    public bool Sent(bool changed, Mesh boxed = null, bool? fades = null)
     {
         long bytes = places.Count * (long)PlaceBytes;
         if (buffer == null || buffer.count < places.Count)
@@ -42,7 +42,7 @@ public sealed class StoodPlaces
         if (changed)
         {
             buffer.SetData(places);
-            Fades = TreeLevels.AnyFades(places);
+            Fades = fades ?? TreeLevels.AnyFades(places);
             if (boxed != null) Box = CutLeavesStood.Box(places, boxed);
             UploadedBytes += bytes;
         }
@@ -51,12 +51,12 @@ public sealed class StoodPlaces
         return changed;
     }
 
-    public void SentTogether(bool changed)
+    public void SentTogether(bool changed, bool fades)
     {
         long bytes = places.Count * (long)PlaceBytes;
         DrawnBytes += bytes;
         if (!changed) return;
-        Fades = TreeLevels.AnyFades(places);
+        Fades = fades;
         UploadedBytes += bytes;
     }
 
