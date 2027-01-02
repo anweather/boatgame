@@ -35,6 +35,7 @@ public static class Program
         if (args[0] == "near") foreach (string line in IslandsAsked.Near(args[1], int.Parse(args[2]), int.Parse(args[3]))) Console.WriteLine(line);
         if (args[0] == "making") foreach (string place in asked.Skip(1)) Making(place);
         if (args[0] == "print") foreach (string place in asked.Skip(2)) Console.WriteLine(string.Join("\n", IslandPrints.Of(place, int.Parse(asked[1]))));
+        if (args[0] == "falls") foreach (string place in asked.Skip(1)) Falls(place);
         if (args[0] == "ask") foreach (string place in asked.Skip(1)) Ask(place, cell);
     }
 
@@ -192,6 +193,15 @@ public static class Program
         var all = IslandLayout.All(world, IslandWorld.Current.HandMade(world));
         var sites = WorldSites.Make(world, all);
         foreach (var p in all) Console.WriteLine($"{p.key} {p.recipe.biome.id} {p.recipe.form} {sites.GrantOf(p)} years {p.recipe.Years:0} peak {p.recipe.peak:0} reach {p.recipe.LandReach:0} {(sites.cityKeys.Contains(p.key) ? sites.ThemeOf(p.key).id : "")}");
+    }
+
+    static void Falls(string place)
+    {
+        var w = place.Split('/');
+        var plan = HeldAsked.Plan(int.Parse(w[0]), w[1]);
+        Console.WriteLine($"{place}: its middle at {plan.centre.x:0.0} {plan.centre.y:0.0}");
+        if (HeldIsland.Raised(plan, int.Parse(w[0]), false).Of<RiverRaisingStep.Made>().land is not { } river) return;
+        foreach (var fall in river.courses.SelectMany(c => c.falls)) Console.WriteLine($"  a fall of {fall.High:0.0} m, its lip at {fall.at.x:0.0} {fall.top:0.0} {fall.at.y:0.0}, going {fall.way.x:0.00} {fall.way.y:0.00}, {2f * fall.half:0.0} m wide");
     }
 
     static void Raft(string place)
