@@ -45,6 +45,12 @@ public static class IslandSumsTool
     {
         if (what == "home") return IslandPlan.Home(1);
         if (what == "valley") return IslandWorld.Current.Valley(1);
+        if (what.StartsWith("plank"))
+        {
+            var place = PlankPlaces.All.First(p => p.world == 1 && (p.centre - new Vector2(6237f, 24808f)).magnitude < 200f);
+            what = FormattableString.Invariant($"1:{place.key}");
+            Console.WriteLine($"plank {place.key} high {place.high} length {place.length}");
+        }
         if (what == "dam")
         {
             new DamIslesHanded(IslandWorld.Current).HandIn();
@@ -197,6 +203,35 @@ public static class IslandSumsTool
         return other == 0;
     }
 
+    static void Swaps(string what, IslandPlan plan, string places)
+    {
+        var island = new RaisedIsland(plan, 1);
+        foreach (var step in RaisingStep.ByMake) step.Make(island);
+        var rock = island.Of<BrokenCliffsStep.Made>().rock;
+        List<CliffSolid> Solids(int level, Vector3 feet)
+        {
+            var found = new List<CliffSolid>();
+            foreach (var key in rock.Chunks.At(CliffKey.Feet).Where(k => k.Away(feet) <= BrokenCliffsStep.FreedWithin))
+                foreach (var one in level == CliffKey.Feet ? new[] { key } : rock.Chunks.Under(key))
+                {
+                    if (one.Away(feet) > BrokenCliffsStep.FreedWithin) continue;
+                    rock.Piece(one, out var solid);
+                    if (solid is { Empty: false }) found.Add(solid);
+                }
+            return found;
+        }
+        var stood = places.Split(';').Select(place => place.Split(',').Select(v => float.Parse(v, CultureInfo.InvariantCulture)).ToArray()).Select(at => new Vector3(at[0], at[1], at[2])).ToArray();
+        var after = ((ILooksAgain)rock).Aside();
+        var early = stood.Select(feet => Solids(CliffKey.Feet, feet)).ToArray();
+        after();
+        ((ILooksAgain)rock).LookAgain();
+        for (int k = 0; k < stood.Length; k++)
+        {
+            List<CliffSolid> own = Solids(CliffKey.Feet, stood[k]), fine = Solids(CliffKey.Near, stood[k]);
+            Console.WriteLine(FormattableString.Invariant($"{what} at {stood[k].x} {stood[k].y} {stood[k].z}: {CliffFeet.Moves(early[k], own, stood[k]):0.00} m when the block's own piece comes, {CliffFeet.Moves(own, fine, stood[k]):0.00} m when the finest does"));
+        }
+    }
+
     public static int Run(string[] args)
     {
         var inv = CultureInfo.InvariantCulture;
@@ -207,7 +242,7 @@ public static class IslandSumsTool
         BrokenCliffsStep.Folder = Walls();
         BrokenCliffsStep.On = true;
         bool later = args[1] == "later", first = args[1] == "first", same = true;
-        string asks = later || first ? args[2] : args[1];
+        string asks = later || first || args[1] == "swaps" ? args[2] : args[1];
         if (asks.Contains("valley")) ValleyIsleDress.HandIn(IslandWorld.Current, Path.Combine(Walls(), "..", "ValleyIsle"), CommandLine.Given.Contains("-river-to-follow") || CommandLine.Given.Contains(AllNew.Flag));
         foreach (string what in asks.Split(','))
         {
@@ -217,6 +252,11 @@ public static class IslandSumsTool
                 continue;
             }
             var plan = Plan(what);
+            if (args[1] == "swaps")
+            {
+                Swaps(what, plan, args[3]);
+                continue;
+            }
             if (later)
             {
                 Later(what, plan);

@@ -28,6 +28,33 @@ public sealed class CliffFeetTests
     }
 
     [Test]
+    public void HowFarTheChangeWouldMoveSomebodyIsToldBeforehand()
+    {
+        var of = CliffHeadland.Made();
+        List<CliffSolid> before = Solids(of, CliffKey.Feet), after = Solids(of, CliffKey.Near);
+        int stood = 0, far = 0;
+        for (int k = 0; k < 1500; k++)
+        {
+            float a = Seeded.Unit(k, 1, 78) * 6.2832f, r = 38f + 26f * Seeded.Unit(k, 2, 78), x = r * Mathf.Cos(a), z = r * Mathf.Sin(a);
+            if (!of.InHole(x, z)) continue;
+            var column = Column(before, x, z);
+            if (column.Count == 0 || !column[^1].top) continue;
+            var feet = new Vector3(x, column[^1].up, z);
+            float told = CliffFeet.Moves(before, after, feet);
+            var freed = CliffFeet.Freed(after, feet);
+            var under = Column(after, freed.x, freed.z).FindAll(h => h.top && h.up <= freed.y + 0.3f);
+            float moved = under.Count == 0 ? float.MaxValue : new Vector3(freed.x - x, under[^1].up - feet.y, freed.z - z).magnitude;
+            Assert.That(told, Is.EqualTo(moved).Within(0.02f), $"at {feet}");
+            stood++;
+            if (told > CliffFeet.MovesMost) far++;
+        }
+        Assert.That(CliffFeet.Moves(before, after, new Vector3(0f, 500f, 0f)), Is.Zero, "in the air");
+        TestContext.Out.WriteLine($"{stood} tops stood on, {far} of them move by more than {CliffFeet.MovesMost} m");
+        Assert.That(stood, Is.GreaterThan(300));
+        Assert.That(far, Is.GreaterThan(0));
+    }
+
+    [Test]
     public void NobodyIsLeftInsideRockWhenTheSkinChanges()
     {
         var of = CliffHeadland.Made();

@@ -41,6 +41,9 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         internal List<Matrix4x4>[] stonesSeen;
         internal Vector3 stonesFrom = Vector3.one * float.MaxValue;
         internal int handed;
+        internal CliffKey stood;
+        internal Vector3 askedAt;
+        internal bool allLaid, waits;
         internal readonly HiddenBoxes boxes = new();
         internal IJoinedDrawn rockJoined, turfJoined;
         internal readonly List<MeshRenderer> turfParts = new();
@@ -611,6 +614,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
 
     static bool Work(RaisedIsland island, Made g, Vector3 eye)
     {
+        g.stream.Waits(StoodOn(island, g));
         g.stream.Look(eye);
         while (g.stream.Asks(out var key))
         {
@@ -762,6 +766,29 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         RaisedIsland.Destroy(shown.rockMesh);
         RaisedIsland.Destroy(shown.turfMesh);
         RaisedIsland.Destroy(shown.solidMesh);
+    }
+
+    const float AsksAgainAfter = 0.2f;
+
+    static CliffKey? StoodOn(RaisedIsland island, Made g)
+    {
+        if (FeetOn(island) is not { } feet) return null;
+        var over = CliffKey.Holding(CliffKey.Feet, feet + Vector3.down * CliffFeet.Over);
+        if (!g.stream.Stood(over) || g.stream.chunks.Under(over).Length == 0) return null;
+        if (!g.stood.Equals(over) || !g.allLaid || (feet - g.askedAt).sqrMagnitude > AsksAgainAfter * AsksAgainAfter)
+            (g.stood, g.askedAt, g.waits) = (over, feet, Waits(g, over, feet));
+        return g.waits ? over : null;
+    }
+
+    static bool Waits(Made g, CliffKey over, Vector3 feet)
+    {
+        g.allLaid = true;
+        foreach (var under in g.stream.chunks.Under(over)) g.allLaid &= g.stream.IsLaid(under);
+        if (!g.allLaid) return true;
+        var finer = new List<CliffSolid>();
+        foreach (var (key, shown) in g.shown)
+            if (shown.plain is { Empty: false } plain && key.Away(feet) <= FreedWithin && (g.stream.Stood(key) || g.stream.chunks.Over(key).Equals(over))) finer.Add(plain);
+        return CliffFeet.Moves(Near(g, feet), finer, feet) > CliffFeet.MovesMost;
     }
 
     static void Free(RaisedIsland island, Made g)

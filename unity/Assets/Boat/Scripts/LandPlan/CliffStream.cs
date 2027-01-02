@@ -71,6 +71,18 @@ public sealed class CliffStream
 
     public bool IsMade(CliffKey key) => Of(key) is { made: true };
 
+    public bool IsLaid(CliffKey key) => Of(key) is { laid: true } or { hard: true };
+
+    CliffKey? waits;
+
+    public void Waits(CliffKey? key)
+    {
+        changed |= !(key is { } now ? Waiting(now) : waits == null);
+        waits = key;
+    }
+
+    bool Waiting(CliffKey key) => waits is { } waiting && waiting.Equals(key);
+
     public int Held => all.Count;
 
     public IEnumerable<CliffKey> Holding => all.Keys;
@@ -132,7 +144,7 @@ public sealed class CliffStream
         float away = chunks.Away(key, eye);
         if (mine is { shown: true })
         {
-            if (!Splits(key, away, false)) return;
+            if (!Splits(key, away, false) || Waiting(key)) return;
             bool all = true;
             foreach (var under in chunks.Under(key)) all &= Ready(under, eye);
             if (all && !fade.Touches(key)) jobs.Add(new CliffJob(CliffWork.Show, chunks.Under(key)[0]));
@@ -193,7 +205,7 @@ public sealed class CliffStream
             else if (c.baked) jobs.Add(new CliffJob(CliffWork.Harden, finer));
             every = false;
         }
-        if (every && mine.stood && chunks.Under(key).Length > 0) jobs.Add(new CliffJob(CliffWork.Stand, chunks.Under(key)[0]));
+        if (every && mine.stood && !Waiting(key) && chunks.Under(key).Length > 0) jobs.Add(new CliffJob(CliffWork.Stand, chunks.Under(key)[0]));
     }
 
     public bool Asks(out CliffKey key)
