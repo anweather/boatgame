@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T03:15:00-07:00",
+ "at": "2027-01-02T03:27:13-07:00",
  "days": [
   {
    "d": "2026-12-20",
@@ -76,9 +76,15 @@
   "open": 59,
   "all": 294
  },
- "workers": 3,
+ "workers": 4,
  "ask": null,
  "log": [
+  {
+   "title": "Rar runs errands",
+   "line": "A worker starts",
+   "at": "2027-01-02T03:38:00-07:00",
+   "url": "https://github.com/anweather/boatgame/blob/chore/cloud-briefs/726.md"
+  },
   {
    "title": "Same rocks for two",
    "line": "A worker starts",
@@ -87,9 +93,9 @@
   },
   {
    "title": "People who remember you",
-   "line": "Done, on trial",
-   "at": "2027-01-02T03:16:00-07:00",
-   "url": "https://github.com/anweather/boatgame/blob/stack/web-game-regard/docs/work/reviews/web-game/regard/README.md"
+   "line": "GitHub checks it",
+   "at": "2027-01-02T03:27:00-07:00",
+   "url": "https://github.com/anweather/boatgame/actions/runs/53284510464"
   },
   {
    "title": "Mac mends the cliffs",
@@ -144,12 +150,6 @@
    "line": "Play this one",
    "at": "2027-01-01T14:31:55-07:00",
    "url": "https://github.com/anweather/boatgame/blob/stack/play-full-speed-7-unity/docs/work/reviews/seventh-build/on-the-pc.md"
-  },
-  {
-   "title": "Quick, good talk",
-   "line": "A worker starts",
-   "at": "2027-01-01T13:46:30-07:00",
-   "url": "https://github.com/anweather/boatgame/blob/chore/cloud-briefs/724.md"
   }
  ]
 }
