@@ -57,7 +57,9 @@ public partial class WalkedColumns
         public List<Vector3> from = new(), comes = new();
         public bool edgeIsFree = true, comesAnywhere, roofsStop, slitsToo;
         public Func<Vector3, bool> free, comeTo, leaves;
-        public Action<int, Action<int>> each = (many, one) =>
+        public Action<int, Action<int>> each = InTurn;
+
+        public static readonly Action<int, Action<int>> InTurn = (many, one) =>
         {
             for (int k = 0; k < many; k++) one(k);
         };
@@ -112,30 +114,36 @@ public partial class WalkedColumns
         public readonly List<float> floors = new(), roofs = new();
         public readonly List<short> ons = new();
         public readonly List<bool> steeps = new();
+        public Mark[] faces;
+        public int[] from, at;
     }
 
-    static readonly Stack<Lists> spare = new();
+    static readonly (Stack<Lists> some, Stack<Lists> wholes) spare = (new(), new());
 
-    static Lists Lent()
+    static Lists Lent(Stack<Lists> of)
     {
-        lock (spare)
-            if (spare.Count > 0) return spare.Pop();
+        lock (spare.some)
+            if (of.Count > 0) return of.Pop();
         return new Lists();
     }
 
-    static void Back(Lists lists)
+    static void Back(Lists lists, Stack<Lists> of)
     {
         lists.marks.Clear();
         lists.floors.Clear();
         lists.roofs.Clear();
         lists.ons.Clear();
         lists.steeps.Clear();
-        lock (spare) spare.Push(lists);
+        lock (spare.some) of.Push(lists);
     }
 
     public static void LetGo()
     {
-        lock (spare) spare.Clear();
+        lock (spare.some)
+        {
+            spare.some.Clear();
+            spare.wholes.Clear();
+        }
     }
 
     public WalkedColumns(Asked asked)
@@ -143,11 +151,12 @@ public partial class WalkedColumns
         this.asked = asked;
         (wide, deep) = (Mathf.CeilToInt((asked.hi.x - asked.lo.x) / asked.cell), Mathf.CeilToInt((asked.hi.y - asked.lo.y) / asked.cell));
         var ground = LayGround();
-        var lent = Lent();
+        var lent = Lent(spare.wholes);
         var marks = Marked(lent.marks);
-        LayWalls(marks);
-        LayFloors(LayFaces(marks, ground, out int[] from), from, lent);
-        Back(lent);
+        LayWalls(marks, lent);
+        LayFaces(marks, ground, lent);
+        LayFloors(lent.faces, lent.from, lent);
+        Back(lent, spare.wholes);
         cellOf = new int[floor.Length];
         fits = new bool[floor.Length];
         swims = new bool[floor.Length];
@@ -174,26 +183,34 @@ public partial class WalkedColumns
         return ground;
     }
 
-    void LayWalls(List<Mark> marks)
+    void LayWalls(List<Mark> marks, Lists lent)
     {
         wallFirst = new int[wide * deep + 1];
         foreach (var m in marks) if (m.kind == 0) wallFirst[m.cell + 1]++;
         for (int c = 0; c < wide * deep; c++) wallFirst[c + 1] += wallFirst[c];
         (wallLo, wallHi) = (new float[wallFirst[^1]], new float[wallFirst[^1]]);
-        var at = (int[])wallFirst.Clone();
+        var at = Begun(wallFirst, lent);
         foreach (var m in marks) if (m.kind == 0) (wallLo[at[m.cell]], wallHi[at[m.cell]++]) = (m.lo, m.hi);
     }
 
-    Mark[] LayFaces(List<Mark> marks, float[] ground, out int[] from)
+    int[] Begun(int[] firsts, Lists lent)
     {
-        from = new int[wide * deep + 1];
+        var at = SkinBench.AtLeast(ref lent.at, wide * deep);
+        Array.Copy(firsts, at, wide * deep);
+        return at;
+    }
+
+    void LayFaces(List<Mark> marks, float[] ground, Lists lent)
+    {
+        var from = SkinBench.AtLeast(ref lent.from, wide * deep + 1);
         foreach (var m in marks) if (m.kind != 0) from[m.cell + 1]++;
         for (int c = 0; c < ground.Length; c++) from[c + 1] += from[c] + (float.IsNaN(ground[c]) ? 0 : 1);
-        var faces = new Mark[from[^1]];
-        var at = (int[])from.Clone();
+        int many = from[wide * deep];
+        if (lent.faces == null || lent.faces.Length < many) lent.faces = new Mark[Mathf.Max(many, (lent.faces?.Length ?? 0) * 3 / 2)];
+        var faces = lent.faces;
+        var at = Begun(from, lent);
         for (int c = 0; c < ground.Length; c++) if (!float.IsNaN(ground[c])) faces[at[c]++] = new Mark { cell = c, lo = ground[c], on = -1, kind = 1 };
         foreach (var m in marks) if (m.kind != 0) faces[at[m.cell]++] = m;
-        return faces;
     }
 
     void LayFloors(Mark[] faces, int[] from, Lists lent)
@@ -274,19 +291,25 @@ public partial class WalkedColumns
 
     List<Mark> Marked(List<Mark> all)
     {
-        var some = new Lists[asked.solids.Count];
-        asked.each(some.Length, s =>
+        if (asked.each == Asked.InTurn)
         {
-            var v = asked.solids[s].triangles;
-            var mine = (some[s] = Lent()).marks;
-            for (int t = 0; t + 2 < v.Count; t += 3) Lay(v[t], v[t + 1], v[t + 2], (short)s, mine);
-        });
+            for (int s = 0; s < asked.solids.Count; s++) Lay(s, all);
+            return all;
+        }
+        var some = new Lists[asked.solids.Count];
+        asked.each(some.Length, s => Lay(s, (some[s] = Lent(spare.some)).marks));
         foreach (var mine in some)
         {
             all.AddRange(mine.marks);
-            Back(mine);
+            Back(mine, spare.some);
         }
         return all;
+    }
+
+    void Lay(int s, List<Mark> into)
+    {
+        var v = asked.solids[s].triangles;
+        for (int t = 0; t + 2 < v.Count; t += 3) Lay(v[t], v[t + 1], v[t + 2], (short)s, into);
     }
 
     void Lay(Vector3 p, Vector3 q, Vector3 r, short s, List<Mark> into)

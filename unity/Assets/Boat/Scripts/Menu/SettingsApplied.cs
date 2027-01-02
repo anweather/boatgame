@@ -20,9 +20,13 @@ public static class SettingsApplied
 
     public static bool WeakCard => CloudsChoice.LightOn(SystemInfo.graphicsDeviceVendor, SystemInfo.graphicsDeviceName, SystemInfo.graphicsMemorySize);
 
+    public static bool BeginsWhole => CloudsChoice.BeginsWhole(SystemInfo.graphicsDeviceVendor, SystemInfo.graphicsDeviceName, SystemInfo.graphicsMemorySize);
+
     public static int Rung => PictureRungs.Standing(Settings.Smoothing, Settings.PictureSize, Settings.Detail, Settings.DetailGiven, WeakCard, Settings.RungNow, Settings.RungNowFor(SystemInfo.graphicsDeviceName), SystemInfo.graphicsDeviceName);
 
-    public static PictureRungs.Drawn PictureNow => PictureRungs.On(Rung, Settings.Smoothing, Settings.PictureSize);
+    public static PictureRungs.Drawn PictureNow => PictureRungs.On(Rung, Settings.Smoothing, Settings.PictureSize, Aims ? PictureAimed.Now.size : PictureSizes.Whole);
+
+    public static bool Aims => !Settings.DetailGiven && Settings.Detail < 2 && PictureSizes.Known(Settings.PictureSize) == PictureSizes.ByItself;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void EveryScenesCamera() => SceneManager.sceneLoaded += (_, _) => Filter();
@@ -38,9 +42,8 @@ public static class SettingsApplied
         if (GraphicsSettings.currentRenderPipeline is not UniversalRenderPipelineAsset urp) return;
         var drawn = PictureNow;
         float scale = drawn.size / (float)PictureSizes.Whole;
-        var spread = PictureRungs.Sharpened(drawn.size, Settings.Detail) ? UpscalingFilterSelection.FSR : UpscalingFilterSelection.Auto;
         if (!Mathf.Approximately(urp.renderScale, scale)) urp.renderScale = scale;
-        if (urp.upscalingFilter != spread) urp.upscalingFilter = spread;
+        if (urp.upscalingFilter != UpscalingFilterSelection.Auto) urp.upscalingFilter = UpscalingFilterSelection.Auto;
         if (urp.msaaSampleCount != drawn.samples) urp.msaaSampleCount = drawn.samples;
         PictureDrawn.Share = scale;
         Filter();

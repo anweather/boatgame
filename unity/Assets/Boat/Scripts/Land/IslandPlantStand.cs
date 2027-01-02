@@ -53,8 +53,11 @@ public sealed partial class IslandPlantStand
     readonly Material material;
     readonly LeafSheet? sheet;
     Material leaves;
+    const int Sides = 4;
     readonly Plane[] planes = new Plane[6];
-    readonly BoxesSeen looked = new();
+    readonly BoxesSeen looked = new(), beside = new();
+    readonly SquaresTaken taken = new();
+    readonly HiddenBoxes hidden = new();
     public HillsSeen hills;
     readonly PlantsTogetherShown together = new();
     Bounds extent;
@@ -141,57 +144,102 @@ public sealed partial class IslandPlantStand
     {
         for (int k = slot.stands.Count - 1; k >= 0; k--)
             if (slot.stands[k].block == block) return slot.stands[k].held;
-        var held = new List<Held>();
-        slot.stands.Add((block, held));
-        return held;
+        var stand = new Stand(block);
+        slot.stands.Add(stand);
+        return stand.held;
+    }
+
+    void LetGo(Block block)
+    {
+        foreach (var s in block.squares)
+            if (s.box >= 0) hidden.LetGo(s.box);
     }
 
     public void Take(Laid laid)
     {
+        foreach (var block in blocks)
+            if (block.of == laid) LetGo(block);
         blocks.RemoveAll(b => b.of == laid);
         foreach (int k in laid.slots)
         {
             var slot = SlotOf(k);
-            foreach (var (block, held) in slot.stands)
-                if (block.of == laid) Count -= held.ConvertAll(h => h.places.Count).Sum();
+            foreach (var stand in slot.stands)
+                if (stand.block.of == laid) Count -= stand.held.ConvertAll(h => h.places.Count).Sum();
             if (slot.stands.RemoveAll(b => b.block.of == laid) > 0) slot.stale = true;
         }
     }
 
-    void Look(Block block, Vector3 eye)
+    void See(Block block, Vector3 eye)
     {
-        block.wasNear = block.near;
-        block.near = forced != Forced.No || Vector3.Distance(eye, block.bounds.ClosestPoint(eye)) <= ShadowReach || GeometryUtility.TestPlanesAABB(planes, block.bounds);
-        if (!block.near && !block.wasNear) return;
+        block.comes = forced != Forced.No || Vector3.Distance(eye, block.bounds.ClosestPoint(eye)) <= ShadowReach || GeometryUtility.TestPlanesAABB(planes, block.bounds);
+        if (!block.comes && !block.near) return;
         if (block.lo == null)
         {
             block.lo = block.squares.ConvertAll(s => s.bounds.min).ToArray();
             block.hi = block.squares.ConvertAll(s => s.bounds.max).ToArray();
         }
         looked.Look(eye, block.lo, block.hi, block.lo.Length);
+        beside.Look(eye, block.lo, block.hi, block.lo.Length);
         for (int k = 0; k < block.lo.Length; k++)
         {
             var s = block.squares[k];
             s.away = looked.Away[k];
-            s.wasSeen = s.seen;
-            s.seen = block.near && (s.away <= ShadowReach || looked.InPicture[k] && !Hidden(s));
+            bool close = s.away <= ShadowReach;
+            s.comes = block.comes && (close || beside.InPicture[k] && !Hidden(s));
+            taken.Look(s.seen, s.comes && (close || looked.InPicture[k]), s.comes);
         }
+    }
+
+    static void Take(Block block, bool anew)
+    {
+        block.wasNear = block.near;
+        if (anew) block.near = block.comes;
+        block.turned = false;
+        if (!block.near && !block.wasNear) return;
+        foreach (var s in block.squares)
+        {
+            s.wasSeen = s.seen;
+            if (anew) s.seen = block.near && s.comes;
+            block.turned |= s.seen != s.wasSeen;
+        }
+    }
+
+    void Look(Camera cam, Vector3 eye)
+    {
+        using var cost = Cost.Of("IslandPlantStand.Look");
+        GeometryUtility.CalculateFrustumPlanes(cam, planes);
+        var ahead = cam.transform.forward;
+        for (int k = 0; k < planes.Length; k++)
+        {
+            looked.Plane(k, planes[k].normal, planes[k].distance);
+            if (k < Sides) planes[k] = new Plane(SquaresTaken.Wider(planes[k].normal, ahead), eye);
+            beside.Plane(k, planes[k].normal, planes[k].distance);
+        }
+        AskTheHills();
+        taken.Begin();
+        foreach (var block in blocks) See(block, eye);
+        bool anew = taken.Anew(GameClock.Step) || forced != Forced.No;
+        foreach (var block in blocks) Take(block, anew);
     }
 
     bool Hidden(Square32 s)
     {
-        if (hills == null) return false;
-        if (s.hidesAt != hills.Version) (s.hidesAt, s.hides) = (hills.Version, hills.Hides(s.bounds.min, s.bounds.max));
-        return s.hides;
+        if (s.box < 0) s.box = hidden.Add(s.bounds.min, s.bounds.max);
+        return hidden[s.box];
+    }
+
+    void AskTheHills()
+    {
+        if (hidden.Known(hills, HiddenBoxes.AsMany) > 0) return;
+        foreach (var block in blocks)
+            foreach (var s in block.squares) s.box = -1;
     }
 
     public void Draw(Camera cam)
     {
         if (material == null || cam == null || blocks.Count == 0) return;
-        GeometryUtility.CalculateFrustumPlanes(cam, planes);
-        for (int k = 0; k < planes.Length; k++) looked.Plane(k, planes[k].normal, planes[k].distance);
         var eye = cam.transform.position;
-        foreach (var block in blocks) Look(block, eye);
+        Look(cam, eye);
         if (sheet is { } wanted)
         {
             var got = IslandLeavesDrawn.For(wanted, Vector3.Distance(eye, extent.ClosestPoint(eye)));
@@ -209,22 +257,31 @@ public sealed partial class IslandPlantStand
             float to = StandIns.To(far, low && !slot.to.shadow);
             var picture = sheeted && !low ? Pictured(slot) : null;
             float line = StandIns.To(picture != null ? TreeLevels.OwnFar(slot.meshes[1].bounds.max.y) : slot.to.low, low) * zoom;
-            if (to != slot.wasFar || low != slot.wasLow || picture != slot.picture || line != slot.line)
-                foreach (var (_, held) in slot.stands)
-                    foreach (var h in held) h.calm = default;
-            if (picture != slot.picture || line != slot.line) slot.stale = true;
+            if (!TreeLevels.LineMoved(slot.line, line)) line = slot.line;
+            bool drawnOtherwise = picture != slot.picture || TreeLevels.LineMoved(slot.line, line);
+            if (drawnOtherwise || low != slot.wasLow || TreeLevels.LineMoved(slot.wasFar, to))
+                foreach (var stand in slot.stands) stand.Unsettle();
+            slot.stale |= drawnOtherwise;
             (slot.picture, slot.pictured, slot.line) = (picture, picture != null, line);
             (slot.wasFar, slot.wasLow) = (to, low);
-            foreach (var (block, held) in slot.stands)
-                if (block.near || block.wasNear) Level(slot, held, to, step, low, forced == Forced.No && HeldNear && slot.to.shadow ? Forced.Low : forced);
+            Level(slot, eye, new Lines(slot, to, step, low, forced == Forced.No && HeldNear && slot.to.shadow ? Forced.Low : forced));
             slot.uploads = slot.stale;
             if (!slot.stale) continue;
+            using var gathers = Cost.Of("IslandPlantStand.Gather");
             slot.nears = Shades(slot);
             Gather(slot, cut);
         }
-        Together();
+        using (Cost.Of("IslandPlantStand.Together")) Together();
+        using var sends = Cost.Of("IslandPlantStand.Send");
         for (int which = 0; which < Lists; which++)
             foreach (var slot in slots) Drawn(slot, which, (leaves != null && slot.leafed != null ? slot.leafed : slot.meshes)[LevelOf[which]], which == Whole ? slot.nears : which == LowShading, slot.uploads);
+    }
+
+    static void Level(SlotDrawn slot, Vector3 eye, in Lines lines)
+    {
+        using var cost = Cost.Of("IslandPlantStand.Level");
+        foreach (var stand in slot.stands)
+            if (stand.block.near || stand.block.wasNear) Level(slot, stand, eye, lines);
     }
 
     bool Out(SlotDrawn slot, int which) => slot.stood[which].places.Count == 0 || HeldOut && slot.to.shadow && slot.to.far >= PicturedFrom;
@@ -252,7 +309,7 @@ public sealed partial class IslandPlantStand
             for (int which = 0; which < Lists; which++)
             {
                 if (slot.rows[which] is not { asked: true } row || GoesTogether(slot, which) is not { } lies) continue;
-                together.Sent(row, slot.stood[which], slot.uploads);
+                together.Sent(row, slot.stood[which], slot.uploads, slot.fades[which]);
                 var numbers = slot.numbers;
                 numbers.far = Line(slot, which);
                 numbers.barked = which != Far && slot.barked ? 1f : 0f;
@@ -281,7 +338,7 @@ public sealed partial class IslandPlantStand
     {
         var stood = slot.stood[which];
         if (Out(slot, which) || slot.rows[which] is { asked: true }) return;
-        upload = stood.Sent(upload, which is Whole or LowShading ? mesh : null);
+        upload = stood.Sent(upload, which is Whole or LowShading ? mesh : null, slot.fades[which]);
         var block = stood.Block;
         if (upload) Dressed(slot, which, block);
         bool pictured = Pictures(slot, which);

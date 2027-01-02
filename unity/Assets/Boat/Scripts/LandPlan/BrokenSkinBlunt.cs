@@ -10,10 +10,10 @@ public sealed partial class BrokenSkin
 
     void Blunt()
     {
-        var round = new List<int>[at.Count];
+        var round = SkinBench.Here.Round(at.Count);
         void Beside(int a, int b)
         {
-            var some = round[a] ??= new List<int>(8);
+            var some = round[a];
             if (!some.Contains(b)) some.Add(b);
         }
         for (int k = 0; k < tris.Count; k++)
@@ -30,7 +30,7 @@ public sealed partial class BrokenSkin
             for (int v = 0; v < moved.Length; v++)
             {
                 moved[v] = at[v];
-                if (round[v] == null || ends[v] || sides[v] || rims[v]) continue;
+                if (round[v].Count == 0 || ends[v] || sides[v] || rims[v]) continue;
                 var middle = Vector3.zero;
                 foreach (int o in round[v]) middle += at[o];
                 var off = middle / round[v].Count - at[v];

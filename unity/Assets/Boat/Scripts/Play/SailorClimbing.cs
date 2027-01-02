@@ -7,7 +7,7 @@ public partial class Sailor
     public float ClimbedTo { get => own.climbedTo; private set => own.climbedTo = value; }
     public bool OnALadder => Climbing >= 0;
 
-    bool TakeARung(bool[] hand)
+    bool TakeARung()
     {
         if (boat == null || !ShipWalk.Walks(boat.design) || LookingAt != null) return false;
         bool closing = closedNow[0] && !Laden[0] || closedNow[1] && !Laden[1];

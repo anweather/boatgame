@@ -5,12 +5,12 @@ using UnityEngine;
 
 public sealed partial class BrokenSkin
 {
-    readonly List<bool> rims = new(), farther = new();
-    readonly List<int> leftOff = new();
+    readonly List<bool> rims, farther;
+    readonly List<int> leftOff;
 
-    readonly Dictionary<Vector3, int> rimAt = new();
+    readonly Dictionary<Vector3, int> rimAt;
 
-    readonly List<byte> borders = new();
+    readonly List<byte> borders;
 
     public const byte OnTheRimOf = 8;
 

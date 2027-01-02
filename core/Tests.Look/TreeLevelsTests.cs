@@ -7,6 +7,24 @@ using UnityEngine;
 public class TreeLevelsTests
 {
     [Test]
+    public void ALineStaysWhileABoatsSpeedWidensTheViewALittle()
+    {
+        float line = TreeLevels.ForestWholeTo, kept = 0f;
+        int moved = 0;
+        for (int k = 0; k < 2000; k++)
+        {
+            float now = line * (1f + 0.009f * Mathf.Sin(k * 0.05f));
+            if (!TreeLevels.LineMoved(kept, now)) continue;
+            kept = now;
+            moved++;
+        }
+        Assert.That(moved, Is.EqualTo(1));
+        Assert.IsTrue(TreeLevels.LineMoved(line, line * 1.05f));
+        Assert.IsTrue(TreeLevels.LineMoved(-1f, line));
+        Assert.That(TreeLevels.LineKeeps, Is.LessThan(TreeLevels.OwnSpread / 5f));
+    }
+
+    [Test]
     public void TheLinesStandWhereThePlanPutThem()
     {
         Assert.That(TreeLevels.ForestWholeTo, Is.EqualTo(240f));

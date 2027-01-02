@@ -77,6 +77,8 @@ public sealed partial class CliffPiece
         if (of.Faced && of.stoned && key.level >= CliffKey.Near) SkinShards.Flatten(some, own, Edge(own, some.Length), ShardWide * key.Cell);
         var faces = new StoneFace[from.Length];
         for (int k = 0; k < from.Length; k++) faces[k] = skin.faces[from[k]];
+        light.Spent();
+        skin.Spent();
         if (of.layers != null && of.layers.page.turfToTheRim) RimTurf.EndAtTheRim(of, some, own, faces, 0.25f + 0.15f * key.Cell);
         if (of.shut) RimTurf.LieOnTheOldGround(of, some, own, faces);
         return (some, own, faces);
@@ -93,13 +95,14 @@ public sealed partial class CliffPiece
     static bool[] Edge(int[] tris, int points)
     {
         var edge = new bool[points];
-        foreach (var (a, b) in Open(tris).Keys) edge[a] = edge[b] = true;
+        foreach (var (a, b) in Open(tris, SkinBench.Here.Open).Keys) edge[a] = edge[b] = true;
         return edge;
     }
 
-    public static Dictionary<(int, int), int> Open(int[] tris)
+    public static Dictionary<(int, int), int> Open(int[] tris) => Open(tris, new Dictionary<(int, int), int>());
+
+    static Dictionary<(int, int), int> Open(int[] tris, Dictionary<(int, int), int> open)
     {
-        var open = new Dictionary<(int, int), int>();
         for (int k = 0; k < tris.Length; k++)
         {
             int a = tris[k], b = tris[k - k % 3 + (k + 1) % 3];
@@ -142,8 +145,8 @@ public sealed partial class CliffPiece
         if (of.layers?.page.masses != null && RimTurf.FewTurfs(ways, turfs) < RimTurf.SmallTurf * key.Cell * key.Cell) System.Array.Clear(turfs, 0, turfs.Length);
         if (of.Faced) DropSmallTurfs(at.Length, tris, ways, turfs);
         float crease = of.Faced && key.Cell <= 1f ? CreaseWorn : Crease;
-        var round = new List<int>[at.Length];
-        for (int k = 0; k < tris.Length; k++) (round[tris[k]] ??= new List<int>(6)).Add(k);
+        var round = SkinBench.Here.Round(at.Length);
+        for (int k = 0; k < tris.Length; k++) round[tris[k]].Add(k);
         var eye = new CliffOpen.Eye();
         var parts = new[] { new Making(), new Making() };
         var place = new int[tris.Length];
@@ -151,7 +154,7 @@ public sealed partial class CliffPiece
         for (int v = 0; v < at.Length; v++)
         {
             var mine = round[v];
-            if (mine == null) continue;
+            if (mine.Count == 0) continue;
             var middle = Vector3.zero;
             var toward = Vector3.zero;
             foreach (int c in mine)

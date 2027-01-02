@@ -11,6 +11,8 @@ public readonly struct CalmBand
 
     public bool Holds(float away) => away >= from && away < to;
 
+    public float Room(float away) => Mathf.Min(away - from, to - away);
+
     public static CalmBand Of(float away, (float share, float line) shown, (float share, float line) whole, (float share, float line) distant, float shadeTo, float least = 0f, float most = 0f)
     {
         bool still = shown.share == TreeLevels.Goal(away, shown.line) && whole.share == TreeLevels.Goal(away, whole.line) && distant.share == 1f - TreeLevels.Goal(away, distant.line);

@@ -17,14 +17,16 @@ public static class HeldAshore
         var islands = Islands.Instance;
         if (islands == null) return false;
         var at = new Vector2(boat.position.x, boat.position.z);
-        return OpensAtTheSave.BoatWaits(islands.PlanAt(at) != null, islands.SolidAt(at), islands.HeightAt(at), islands.CannotBeMadeAt(at));
+        var plan = islands.PlanAt(at);
+        float land = plan is { GroundMade: false } ? 0f : islands.HeightAt(at);
+        return OpensAtTheSave.BoatWaits(plan != null, islands.SolidAt(at), land, islands.CannotBeMadeAt(at));
     }
 
     public static float LandUnder(Vector3 at)
     {
         var xz = new Vector2(at.x, at.z);
         var islands = Islands.Instance;
-        return islands == null ? float.NegativeInfinity : islands.PlanAt(xz) != null ? islands.HeightAt(xz) : Strewn.LandAt(islands.seed, xz);
+        return islands == null ? float.NegativeInfinity : islands.PlanAt(xz) is { GroundMade: true } ? islands.HeightAt(xz) : Strewn.LandAt(islands.seed, xz);
     }
 
     public static IEnumerator Until(Vector3 at, float yaw, string why, float most, System.Func<bool> still)

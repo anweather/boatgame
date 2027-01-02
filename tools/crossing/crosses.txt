@@ -2005,6 +2005,7 @@ LandPlan/SolidSquares.cs
 LandPlan/SortedLevels.cs
 LandPlan/SpireStood.cs
 LandPlan/SquaresBoxed.cs
+LandPlan/SquaresTaken.cs
 LandPlan/StandingIsle.cs
 LandPlan/StandsOnRock.cs
 LandPlan/StoneFeet.cs
@@ -2411,6 +2412,7 @@ Play/Cave/CaveRope.cs
 Play/Cave/CaveSkin.cs
 Play/Cave/CaveTorch.cs
 Play/ChafedSheetsShown.cs
+Play/CollectorPace.cs
 Play/CrewChartFeed.cs
 Play/FingerSums.cs
 Play/Flight.cs
@@ -2561,6 +2563,7 @@ Sky/NightStars.cs
 Sky/NightWaits.cs
 Sky/NoStripes.cs
 Sky/PaceKept.cs
+Sky/PictureAim.cs
 Sky/PictureGrows.cs
 Sky/PictureRungs.cs
 Sky/PictureSizes.cs

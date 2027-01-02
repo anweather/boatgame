@@ -5,7 +5,7 @@ using UnityEngine;
 // The whales in play (#1502; -whales, off): the groups near the view on their roads (WhaleRoads, looked for on a worker), each whale posed from the seed and the world's clock alone (WhalePose), drawn whole near and plain far, with her breath, her tail's water and what keeps with her; her water handed to the sea's shader and the hulls (WhaleWater, WhaleWave); her sounds asked for as late as they would come. The machine that keeps the world (Shared.Keeper) decides which boat she turns aside to and tells every other the sightings she steers by (WhaleVisit), and hears a harpoon strike her: it is shaken off, she sounds, and she and her group do not come near a boat again. WHALE lines in the log.
 public class Whales : MonoBehaviour, IRemembersTime
 {
-    public const float Within = 2600f, DrawnTo = 1500f, WholeTo = 130f, DrawnDown = 24f, LooksEvery = 2f, KeepsWith = 160f, FishTo = 45f, HearsLogs = 4.5f, StrikeReach = 1.5f;
+    public const float Within = 2600f, DrawnTo = 1500f, WholeTo = 130f, DrawnDown = 24f, LooksEvery = 2f, KnowsAhead = 300f, KeepsWith = 160f, FishTo = 45f, HearsLogs = 4.5f, StrikeReach = 1.5f;
 
     public Shader whale, spout;
     public int seed = 1;
@@ -31,7 +31,7 @@ public class Whales : MonoBehaviour, IRemembersTime
     WhaleWave wave;
     readonly List<Seen> seen = new(), near = new();
     List<WhaleGroup> found = new(), looked = new();
-    Task looking;
+    Task<WhaleRoads> looking;
     readonly WhalePose then = new();
     Mesh whole, plain, breath, tail, bird, fish;
     Material skin, drops, birds, fishes;
@@ -139,13 +139,20 @@ public class Whales : MonoBehaviour, IRemembersTime
         {
             looking.Wait();
             (found, looked) = (looked, found);
+            if (looking.IsCompletedSuccessfully && looking.Result.Like(roads)) roads = looking.Result;
             looking = null;
             Gather();
         }
         if (looking != null || !GameClock.Reached(nextLook)) return;
         nextLook = GameClock.Next(LooksEvery);
-        var (from, into) = (roads, looked);
-        looking = Task.Run(() => from.Near(place, Within, world, into));
+        var (was, into) = (roads, looked);
+        looking = Task.Run(() =>
+        {
+            var from = was.AsTheLandIs;
+            from.Near(place, Within, world, into);
+            from.Ahead(into, world, KnowsAhead);
+            return from;
+        });
     }
 
     void Gather()
@@ -153,6 +160,7 @@ public class Whales : MonoBehaviour, IRemembersTime
         foreach (var g in found)
             if (visits.TryGetValue(g.Key, out _) == false && !seen.Exists(s => s.group.Key == g.Key)) Debug.Log($"WHALE {g.Key} near: {g.company}");
         seen.RemoveAll(s => !visits.ContainsKey(s.group.Key) && !found.Exists(g => g.Key == s.group.Key));
+        foreach (var s in seen) s.group = found.Find(g => g.Key == s.group.Key) ?? s.group;
         foreach (var g in found)
             for (int m = 0; m < g.Count; m++)
                 if (!seen.Exists(s => s.group.Key == g.Key && s.member == m)) seen.Add(new Seen { group = g, member = m });

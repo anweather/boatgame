@@ -115,7 +115,8 @@ public class CloudsBeforePass : ScriptableRenderPass
         var camera = frameData.Get<UniversalCameraData>();
         var resources = frameData.Get<UniversalResourceData>();
         var target = camera.cameraTargetDescriptor;
-        int w = Mathf.Max(16, Mathf.RoundToInt(target.width * scale)), h = Mathf.Max(16, Mathf.RoundToInt(target.height * scale));
+        float part = CloudsChoice.Share(scale, target.height);
+        int w = Mathf.Max(16, Mathf.RoundToInt(target.width * part)), h = Mathf.Max(16, Mathf.RoundToInt(target.height * part));
         if (w != width || h != height) valid = false;
         (width, height, unseen) = (w, h, 0);
         var eye = Eye.Of(camera.camera);

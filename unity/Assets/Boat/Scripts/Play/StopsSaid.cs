@@ -15,12 +15,12 @@ public sealed class StopsSaid : System.IDisposable
 
     public void Dispose() => forms.Dispose();
 
-    public void Say(double ms, float now)
+    public void Say(double ms, float now, PictureHeld.Counts held)
     {
         if (!lines.Tells) return;
         var fresh = lines.Looks(now) ? lines.New(Drawn()) : null;
         forms.Take(heard);
-        Debug.Log(lines.Told(ms, now, Place(), FramePhases.Now.Said + FramePhases.Now.Marked, fresh) + Handed());
+        Debug.Log(lines.Told(ms, now, Place(), FramePhases.Now.Said + FramePhases.Now.Marked, fresh) + PictureHeld.Said(held) + Handed());
         heard.Clear();
     }
 

@@ -37,6 +37,20 @@ public class CalmBandTests
     }
 
     [Test]
+    public void NothingChangesWhileTheEyeStaysWithinItsRoom()
+    {
+        for (float away = 1f; away < 400f; away += 0.7f)
+        {
+            var calm = CalmBand.Of(away, (TreeLevels.Goal(away, 220f), 220f), (TreeLevels.Goal(away, 45f), 45f), (1f - TreeLevels.Goal(away, 90f), 90f), 60f);
+            if (!calm.Holds(away)) continue;
+            float room = calm.Room(away);
+            Assert.GreaterOrEqual(room, 0f, $"{away} m");
+            Assert.IsTrue(calm.Holds(away - room * 0.99f) && calm.Holds(away + room * 0.99f), $"{away} m");
+        }
+        Assert.LessOrEqual(default(CalmBand).Room(100f), 0f, "a square in the midst of a change leaves no room");
+    }
+
+    [Test]
     public void ANewSquareIsNeverCalm()
     {
         Assert.IsFalse(default(CalmBand).Holds(0f));

@@ -26,6 +26,12 @@ public readonly struct CliffKey : IEquatable<CliffKey>
 
     public Vector3 Middle => Lo + Vector3.one * (Size * 0.5f);
 
+    public static CliffKey Holding(int level, Vector3 at)
+    {
+        float size = BrokenSkin.Size(CellOf(level));
+        return new(level, Mathf.FloorToInt(at.x / size), Mathf.FloorToInt(at.y / size), Mathf.FloorToInt(at.z / size));
+    }
+
     public CliffKey Coarser => new(level - 1, x >> 1, y >> 1, z >> 1);
 
     public CliffKey Finer(int k) => new(level + 1, 2 * x + (k & 1), 2 * y + (k >> 1 & 1), 2 * z + (k >> 2));

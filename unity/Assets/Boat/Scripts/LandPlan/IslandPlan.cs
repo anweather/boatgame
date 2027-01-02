@@ -159,6 +159,8 @@ public sealed class IslandPlan
 
     public void Break(System.Func<Vector2, float> topAt) => System.Threading.Volatile.Write(ref (of ?? this).brokenTop, topAt);
 
+    public bool GroundMade => (of ?? this).made is not GroundWhenAsked { AlreadyMade: false };
+
     public float Standing(Vector2 xz) => System.Threading.Volatile.Read(ref (of ?? this).brokenTop)?.Invoke(xz - centre) ?? Height(xz);
     public static Vector2 Focus
     {

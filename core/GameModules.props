@@ -639,6 +639,7 @@
     <GameModuleFile Include="$(Game)LandPlan/ShrinePictures.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SidesInPicture.cs"                           Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SkinBed.cs"                                  Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/SkinBench.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SkinCorner.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SkinSeams.cs"                                Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SkinShards.cs"                               Module="landplan" />
@@ -647,6 +648,7 @@
     <GameModuleFile Include="$(Game)LandPlan/SortedLevels.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SpireStood.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/SquaresBoxed.cs"                             Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/SquaresTaken.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/StandingIsle.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/StandsOnRock.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/StoneFeet.cs"                                Module="landplan" />
@@ -2592,6 +2594,7 @@
     <GameModuleFile Include="$(Game)Sky/NoStripes.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PaceKept.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PaceSettings.cs"                                  Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/PictureAim.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PictureGrows.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PictureRungs.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PictureSizes.cs"                                  Module="sky" />
@@ -3539,6 +3542,7 @@
     <GameModuleFile Include="$(Game)Play/Cave/CaveTorch.cs"                               Module="player" />
     <GameModuleFile Include="$(Game)Play/ChafedSheetsShown.cs"                            Module="player" />
     <GameModuleFile Include="$(Game)Play/ChartSheetPlan.cs"                               Module="player" />
+    <GameModuleFile Include="$(Game)Play/CollectorPace.cs"                                Module="player" />
     <GameModuleFile Include="$(Game)Play/CrewChartFeed.cs"                                Module="player" />
     <GameModuleFile Include="$(Game)Play/DriverTexts.cs"                                  Module="player" />
     <GameModuleFile Include="$(Game)Play/FingerSums.cs"                                   Module="player" />

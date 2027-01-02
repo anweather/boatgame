@@ -51,7 +51,7 @@ public sealed class PlantsTogetherShown
         places = new GraphicsBuffer(GraphicsBuffer.Target.Structured, rule.Places, 64);
     }
 
-    public void Sent(PlantsTogether.Row row, StoodPlaces stood, bool changed) => stood.SentInto(places, row.From, changed || row.moved);
+    public void Sent(PlantsTogether.Row row, StoodPlaces stood, bool changed, bool fades) => stood.SentInto(places, row.From, changed || row.moved, fades);
 
     public void Add(Material look, bool fades, PlantsShapes.Lies lies, PlantsTogether.Row row, in PlantsTogether.Numbers numbers)
     {

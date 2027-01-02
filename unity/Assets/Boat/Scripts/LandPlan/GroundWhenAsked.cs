@@ -12,7 +12,7 @@ public sealed class GroundWhenAsked : IMadeGround, IStoneWears, IDarkFromAfar, I
 
     public IMadeGround Ground => ground.Value;
 
-    public bool Made => ground.IsValueCreated;
+    public bool AlreadyMade => ground.IsValueCreated;
 
     public float Shape(Vector2 local, out float coral, out float rock, out float ashore) => Ground.Shape(local, out coral, out rock, out ashore);
 

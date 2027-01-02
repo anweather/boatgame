@@ -20,7 +20,10 @@ float PathNoise(float2 p)
 {
     float2 i = floor(p), f = frac(p);
     float2 u = f * f * (3.0 - 2.0 * f);
-    return lerp(lerp(PathHash(i), PathHash(i + float2(1, 0)), u.x), lerp(PathHash(i + float2(0, 1)), PathHash(i + float2(1, 1)), u.x), u.y);
+    float4 c = frac(float4(i, i + 1.0) * float2(0.1031, 0.1030).xyxy), x = c.xzxz, y = c.yyww, both = x + y, d = 2.0 * x * y + 33.33 * both;
+    float4 h = frac((both + 2.0 * d) * (y + d));
+    h.xy = lerp(h.xz, h.yw, u.x);
+    return lerp(h.x, h.y, u.y);
 }
 
 TEXTURE2D(_PathNear);

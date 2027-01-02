@@ -45,6 +45,36 @@ public sealed class CliffStreamTests
     }
 
     [Test]
+    public void TheBlockStoodOnStaysAsItIsTillItIsLetGo()
+    {
+        var s = CliffHeadland.Stream(of);
+        List<CliffKey> on = new(), off = new();
+        var eye = At(0.4f, 50f, 20f);
+        var held = s.Feet.OrderBy(k => k.Away(eye)).First();
+        void Frames(int many, CliffKey? waits)
+        {
+            for (int k = 0; k < many; k++)
+            {
+                s.Waits(waits);
+                s.Look(eye);
+                while (s.Asks(out var key)) s.Made(key, false);
+                var job = s.Next();
+                if (job.work == CliffWork.Nothing) continue;
+                s.Did(job, on, off);
+                if (job.work == CliffWork.Lay) s.Baked(job.key);
+            }
+        }
+        Frames(4000, held);
+        Whole(s, "waiting");
+        Assert.That(s.Stood(held) && s.Shown(held), "solid and drawn as it was");
+        Assert.That(s.chunks.Under(held).All(s.IsLaid), "what comes after it is ready");
+        Assert.That(near.Any(s.Stood), "the blocks beside it have gone over");
+        Frames(4000, null);
+        Whole(s, "let go");
+        Assert.That(!s.Stood(held) && !s.Shown(held));
+    }
+
+    [Test]
     public void EveryPlaceIsDrawnOnceAndSolidOnceInEveryFrame()
     {
         var s = CliffHeadland.Stream(of);

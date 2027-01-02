@@ -559,6 +559,12 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   (`../../../../../tools/CLAUDE.md`). `TourRunner` runs the scripted run in a build.
 - `ViewTaker` (`-views <file> <folder>`, or `ViewTaker.Run` in Play mode) and `ViewList` (plain C#, in the core): the game's
   own pictures of a list of views, `tools/views/views.mjs` (T52; `../../../../../tools/CLAUDE.md`, "The game's own pictures").
+- **When the collector begins (`CollectorPace`, 2027-01-02, Windows builds):** once one plays, the game begins it itself when 512 MB
+  more are in use than when it was last through (256 on a machine under 24 GB; `-gc-every <MB>`, 0 for as Unity does it). Left to itself
+  it began 110 to 190 times in each of the first two minutes ashore, and each time the game's own thread stood still for 30 to 130 ms
+  (the `STOP` lines: 16 to 31 ms worked of 100 and more), whatever it was just asking memory for. Measured at 3840x2160, minutes 1 and 2:
+  pictures over 33 ms at home 37 and 18 before, 23 and 0 after; in the valley 40 and 47 before, 27 and 16 after; the heap set aside 0.3 to
+  0.5 GB larger. While the black covers the start it is Unity's as before, for there it let the heap grow to 5 GB. A Mac is as before.
 - **The garbage collector (T92, `Collector`):** incremental, its slice in a frame set to 1 ms at the start (Unity's own
   is 3); `-gc-slice <ms>` sets another to measure against, and a `COLLECTOR` line in the log says which. Measured on
   2026-11-26, aboard the raft and under the forest, 60 s, three rounds a setting at 2560x1440, with the garbage then
@@ -776,10 +782,19 @@ rung, low detail at 75%, high detail and a detail given on the command line on t
 `PictureStepped` each frame: a rung down after 15 s on end over 22 ms of the card's own time (16 while the clouds are the full ones, which give way only after the last rung), a rung up after two minutes under
 12 ms (under 6.5 for the samples, which nearly double an Apple card's frame), never in a session in which it came down. The rung a machine first grew to is kept with the card's name
 (`Settings.PictureRung`, `PictureKeptFor`), one gone to since is for the session (`RungThisSession`), so the next start tries anew; another card begins anew, and so does a change of the detail. It watches only
-in a player's own game (`GameFolder.PlayersOwn`): a tool's run has a folder of its own, so no measurement changes midway.
-The log says each rung (`PICTURE drawn at`) and what is drawn (`EDGES smoothed`); the menu says "by itself: lighter" and why. Under 100 URP spreads the picture with its FSR filter and sharpens it; at 100 the
-filter is back on Auto, since FSR chosen there still runs both its passes. OnGUI (the menu, the ring, the marks) is drawn after, at the screen's size.
-On a machine that has never chosen, `PictureGrows` comes first: it begins at 67% and grows within seconds to what the card carries, each step drawn
+in a player's own game (`GameFolder.PlayersOwn`): a tool's run has a folder of its own, so no measurement changes midway. A play build's start
+files give a folder too, so they ask for it with `-picture-follows`.
+**Before the first rung, one small step of the size alone** (`PictureAim`, Sky, plain; `PictureAimed.Now`, for the session): the card held to the
+screen's own rate up to 120 a second. Three seconds on end in which it took longer bring the picture to 85% of each side with the
+samples as they are; a whole minute in which the whole one would have fitted with room brings it back
+(told from the card's own time made 1.15 times longer, the most the whole one was measured to cost more; a minute, so that a cheap side of a dear place does not). At 3840x2160 96, 92 and 88% save nothing that can be
+measured (spreading the picture costs what the fewer dots save), and 85% some 0.4 ms of 8. Drawn only while the view turns
+fast, so who stands and looks sees no step; a size left again within a minute is not tried for two, then four. Only after the smallest
+does the ladder go on.
+The log says each rung (`PICTURE drawn at`) and what is drawn (`EDGES smoothed`); the menu says "by itself: lighter" and why. Under 100 URP spreads the picture plainly
+(`Auto`): its FSR filter sharpened it until 2027-01-01, which put grit and hard dark lines on the sea at 3840x2160 and saved nothing. OnGUI (the menu, the ring, the marks) is drawn after, at the screen's size.
+A strong card (`CloudsChoice.BeginsWhole`: its own memory, 11 GB of it or more) begins with the whole picture and its samples at every start. On any other
+machine that has never chosen, `PictureGrows` comes first: it begins at 67% and grows within seconds to what the card carries, each step drawn
 as the view turns or after 6 s; `-picture-grows` lets a tool's run, with a folder of its own, do so too.
 
 **The next step for middle detail, measured and not taken yet (2026-12-24, the build of 0a916079a, RTX 4080 SUPER, 2560x1440, the card's milliseconds a picture at a fair sea):** four

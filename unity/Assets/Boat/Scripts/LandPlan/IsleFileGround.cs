@@ -192,6 +192,7 @@ public sealed partial class IsleFileGround : IMadeGround
 
     float[] Inland()
     {
+        if (System.Threading.Volatile.Read(ref inland) is { } known) return known;
         lock (looks)
         {
             if (inland != null) return inland;
@@ -201,7 +202,7 @@ public sealed partial class IsleFileGround : IMadeGround
             var at = new float[n];
             for (int k = 0; k < n; k++)
                 at[k] = looks[k] == (byte)MadeLook.Sea ? -(toLand[k] - 0.5f) * cell : (toSea[k] - 0.5f) * cell;
-            inland = at;
+            System.Threading.Volatile.Write(ref inland, at);
             return at;
         }
     }

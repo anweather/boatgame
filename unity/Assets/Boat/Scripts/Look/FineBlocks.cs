@@ -122,8 +122,16 @@ public static partial class FineBlocks
         d.Put(1 << 7, 8);
         d.Put(p, 6);
         for (int c = 0; c < 4; c++)
-            foreach (int end in new[] { a.from[c], a.to[c], b.from[c], b.to[c] }) d.Put(end, 5);
-        foreach (int low in new[] { a.lowBitFrom, a.lowBitTo, b.lowBitFrom, b.lowBitTo }) d.Put(low, 1);
+        {
+            d.Put(a.from[c], 5);
+            d.Put(a.to[c], 5);
+            d.Put(b.from[c], 5);
+            d.Put(b.to[c], 5);
+        }
+        d.Put(a.lowBitFrom, 1);
+        d.Put(a.lowBitTo, 1);
+        d.Put(b.lowBitFrom, 1);
+        d.Put(b.lowBitTo, 1);
         for (int k = 0; k < Dots; k++) d.Put(((Parts[p] >> k & 1) != 0 ? b : a).picks[k], k == 0 || k == second ? 1 : 2);
     }
 
