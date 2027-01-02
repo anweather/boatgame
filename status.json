@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T12:12:42-07:00",
+ "at": "2027-01-02T12:23:27-07:00",
  "days": [
   {
    "d": "2026-12-20",
@@ -76,24 +76,20 @@
   "open": 59,
   "all": 294
  },
- "workers": 3,
- "ask": {
-  "title": "Rar's errands: put live?",
-  "line": "Approve on GitHub",
-  "url": "https://github.com/anweather/boatgame/actions/runs/53336749643"
- },
+ "workers": 2,
+ "ask": null,
  "log": [
+  {
+   "title": "Rar runs errands",
+   "line": "Live now",
+   "at": "2027-01-02T12:21:27-07:00",
+   "url": "https://github.com/anweather/boatgame/actions/runs/53336749643"
+  },
   {
    "title": "Ninth build is ready",
    "line": "Play this one",
    "at": "2027-01-02T11:16:00-07:00",
    "url": "https://github.com/anweather/boatgame/blob/bugfix/ground-holds-in-time/docs/work/reviews/ground-holds/README.md"
-  },
-  {
-   "title": "Rar runs errands",
-   "line": "Waits for you",
-   "at": "2027-01-02T11:09:00-07:00",
-   "url": "https://github.com/anweather/boatgame/actions/runs/53336749643"
   },
   {
    "title": "People remember you",
