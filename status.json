@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T04:27:22-07:00",
+ "at": "2027-01-02T05:34:56-07:00",
  "days": [
   {
    "d": "2026-12-20",
@@ -84,6 +84,18 @@
  },
  "log": [
   {
+   "title": "PC: ground holds sooner",
+   "line": "Timed, then build 9",
+   "at": "2027-01-02T05:38:00-07:00",
+   "url": "https://github.com/anweather/boatgame/blob/chore/cloud-briefs/WEEK.md"
+  },
+  {
+   "title": "Rar runs errands",
+   "line": "Done, on trial",
+   "at": "2027-01-02T05:36:00-07:00",
+   "url": "https://github.com/anweather/boatgame/blob/stack/web-game-errands/docs/work/reviews/web-game/errands/README.md"
+  },
+  {
    "title": "Eighth build is ready",
    "line": "Play this one",
    "at": "2027-01-02T04:35:00-07:00",
@@ -142,18 +154,6 @@
    "line": "Done, looks right",
    "at": "2027-01-01T19:14:30-07:00",
    "url": "https://github.com/anweather/boatgame/blob/stack/web-game-talk/docs/work/reviews/web-game/talk/README.md"
-  },
-  {
-   "title": "Cliff city loads sooner",
-   "line": "Done, Mac joins it",
-   "at": "2027-01-01T16:56:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/bugfix/cliff-city-sooner"
-  },
-  {
-   "title": "36 pieces joined",
-   "line": "In the main line",
-   "at": "2027-01-01T15:11:24-07:00",
-   "url": "https://github.com/anweather/boatgame/commits/develop"
   }
  ]
 }
