@@ -36,8 +36,9 @@ was started twice (the valley, its first start, minute 1: 124 (36); the castle t
 
 Two long rows of slow pictures in these measurements (40 to 50 ms, a few seconds long) were compiles of ours beside the game, not the game.
 
-Two things seen and not touched: the sail and the pennant show a pattern of dots against the sky, at the whole size too (`raft-afternoon-eighth.jpg`), and the plants
-of the big islands cost the processor 1 to 2 ms in every picture at home and in the valley.
+The pattern of dots on the sail and the pennant (`raft-afternoon-eighth.jpg`) is no fault: it is the see-through sail (#356), which is wanted.
+
+Seen and not touched here: the plants of the big islands cost the processor 1 to 2 ms in every picture at home and in the valley.
 
 **Tests, 2027-01-02, on the commit of the build.** Every core project's plain set ran and passed between 02:21 and 04:18, one at a time, but one project
 and one test: `Tests.Integration.Islands` was broken off twice, at 02:53 for it crawled under the memory cap and at 04:27 for the PC was another project's (the one failure it showed by then is `PlacedSplitIsPlacedOnOneThread(False)`, as before);
