@@ -28,6 +28,8 @@ public static class RockFell
 public interface ILooksAgain
 {
     void LookAgain();
+
+    System.Action Aside();
 }
 
 public sealed class IslandCliffs : IBrokenRock, ILooksAgain, IGivesBack
@@ -49,6 +51,8 @@ public sealed class IslandCliffs : IBrokenRock, ILooksAgain, IGivesBack
     public RockChunks Chunks { get; }
 
     public System.Func<StandsOnRock> Stands { private get; set; }
+
+    public System.Action Aside() => cliffs.Aside();
 
     public void LookAgain()
     {
