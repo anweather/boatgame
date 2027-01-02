@@ -356,6 +356,7 @@ The user, after the evening of play: **"start focusing on some more performance 
 - **2 Jan 12:14: 726 passed; GitHub's live step hung in 'queued' with no approval to give (deployment waiting/queued/waiting in one second); run 53336749643 cancelled and only that job run again: waits for the tap.**
 - **2 Jan 12:21: Rar's errands (726) live by the user's tap. Next of the smart people is 727 (order not answered yet).**
 - **2 Jan 12:27: 728 judged yes (c17e3e0a1): rocks were always the same, the test was wrong; both islands hold nobody; 3/536150048 and 6/536412240 still do. Joined by the PC after the ninth's READY (batch/ground-and-rocks). Started: 727 choices you earn (trig_016RC3ZHMsAsUqBuuN51bVFh), 729 walls, doors, ladders, two islands (trig_01YFMVLVSttgo6brewLKXbPQ). Both cloud places are taken. Next number 730.**
+- **2 Jan 12:46: bugfix/ground-holds-in-time c22957f33 judged yes (READY; owed tests run; the plank walk's first ledge now waits with its finer form while somebody stands on it, not in the ninth itself). For the Mac's round 39. The PC builder joins 728 on batch/ground-and-rocks; after its build EldenDrink has the memory for about 20 minutes.**
 - **The user's next build** = `bugfix/broken-clouds` + `bugfix/the-village-by-night` (+ the hole if READY by then). Next brief after that for a cloud worker: three ways of showing speech on one web page, for the user to choose.
 - `look/1745-true-to-size` is in `stack/after-the-evening`, behind `-true-size`, off.
 
