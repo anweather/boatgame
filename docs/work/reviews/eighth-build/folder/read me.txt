@@ -293,8 +293,9 @@ WHAT IS NOT RIGHT YET
   - Behind the black at the start the picture stands for about half a second.
   - 5, 6 and 7, the cliff city and the castle island were not walked anew for
     this build. They can still stop for longer in the first minutes.
-  - Where the picture is drawn smaller it is a little softer. Thin cloth against
-    the sky, the sail above all, can show a fine pattern of dots, at any size.
+  - Where the picture is drawn smaller it is a little softer.
+  - Where the sail is in your way it lets you see through it, on purpose. Close
+    up you can see that this is done with fine dots.
   - Ring the bell and your raft is at the berth at once. It does not sail there.
   - You can still get stuck between rocks in a few small places. Tell us where,
     please.
