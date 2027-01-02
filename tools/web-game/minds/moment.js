@@ -48,7 +48,7 @@ export function sound(p, world, now = 0, entry = {}, isWith = undefined) {
   Object.assign(m, { today: (Array.isArray(p.today) ? p.today.slice(-12) : []).filter((r) => isSeen(r, world)), topics: some(p.topics, topics, 12), wears: null });
   const wears = m.spoken ? wearsOf(p.wears) : null;
   if (wears) m.wears = wears;
-  const out = outOf(p.out, world), tale = m.what === 'is back' ? taleIn(p.tale) : null;
+  const out = place === world.errands?.place ? outOf(p.out, world) : null, tale = m.what === 'is back' ? taleIn(p.tale) : null;
   if (m.what === 'is back' && !(tale && world.errands)) return null;
   Object.assign(m, out ? { out } : {}, tale ? { tale: { ...tale, laid: p.tale.laid === true } } : {});
   if (m.today.some(([what]) => what === 'hung')) m.lit ||= 1;

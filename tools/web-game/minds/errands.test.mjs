@@ -248,6 +248,7 @@ test('whoever is asked for him says where he is and who sent him, a mind is told
     assert.match(asked, /Rar is not at the dock/);
     assert.doesNotMatch(asked, /Mia/);
   }
+  assert.equal(sound({ who: 'widow', place: 'caps', why: 'spoken', rows: [], day: 1, out: { does: 'see', thing: 'far', tool: 'go', at: 'far', by: 'you' } }, world, Noon).out, undefined, 'over the sea nobody knows of it');
 });
 
 test('a mind is told the tools and the places and never what lies where; its plan passes only when it can be done', () => {

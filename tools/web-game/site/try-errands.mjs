@@ -1,4 +1,4 @@
-// Rar on an errand, played by unseen phones on the real room server, the clock of the server turned on where a wait would be long: `body` (sent from one page, seen by another at the same spot, his feet on the ground; the page that sent him closed and opened while he is out, the server begun again), `see`, `fetch` and `ask` (each asked for in typed words and played to its end, a picture of him going and of the telling), `fails` (no driftwood anywhere: he asks Kas, looks on, and comes with a coconut, which is then in the player's hand), `back` (sent by the thumb, called back half way by the thumb), `two` (two who both want him, and where he is when somebody else is asked), `silly` (the moon, and Loth's boat burnt), `wary` (to one who was rude he says no, and after an apology goes by halves). With --mind a made door makes the plans and the lines. Usage: node tools/web-game/site/try-errands.mjs <folder for pictures> --part body|see|fetch|ask|fails|back|two|silly|wary [--mind]
+// Rar on an errand, played by unseen phones on the real room server, the clock of the server turned on where a wait would be long: `body` (sent from one page, seen by another at the same spot, his feet on the ground; the page that sent him closed and opened while he is out, the server begun again), `see`, `fetch` and `ask` (each asked for in typed words and played to its end, a picture of him going and of the telling), `fails` (no driftwood anywhere: he asks Kas, looks on, and comes with a coconut, which is then in the player's hand), `shore` (the driftwood on the sand, taken up and carried), `alone` (no server at all), `back` (sent by the thumb, called back half way by the thumb), `two` (two who both want him, and where he is when somebody else is asked), `silly` (the moon, and Loth's boat burnt), `wary` (to one who was rude he says no, and after an apology goes by halves). With --mind a made door makes the plans and the lines. Usage: node tools/web-game/site/try-errands.mjs <folder for pictures> --part body|see|fetch|ask|fails|shore|alone|back|two|silly|wary [--mind]
 import { mkdirSync, mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -31,10 +31,10 @@ const door = async (a) => {
   const of = thought(a);
   return { text: JSON.stringify(a.shape.properties.note ? { note: '' } : a.shape.properties.will ? of : { deed: 'look', with: 'you', offers: [{ do: 'say', with: '', say: 'Is that so?' }], then: '', uses: '', tone: 'plain', ...of }), used: { fresh: 1200, read: 5000, out: 120 } };
 }, { Minds } = await import('../server/minds.mjs'), { Purse } = await import('../server/purse.mjs');
-const b = await browsed({ server: { late: 5, more: 5, worlds: mkdtempSync(join(tmpdir(), 'try-errands-')), ...(minded ? { minds: new Minds({ door, purse: new Purse({ limits: { party: 9, address: 9, day: 9, hour: 9 } }) }) } : {}) } });
+const b = await browsed(part === 'alone' ? {} : { server: { late: 5, more: 5, worlds: mkdtempSync(join(tmpdir(), 'try-errands-')), ...(minded ? { minds: new Minds({ door, purse: new Purse({ limits: { party: 9, address: 9, day: 9, hour: 9 } }) }) } : {}) } });
 
 let ahead = 0;
-const turned = () => void (b.roomNow().time = () => Date.now() + ahead), hurries = (seconds) => void (ahead += seconds * 1000);
+const turned = () => part !== 'alone' && void (b.roomNow().time = () => Date.now() + ahead), hurries = (seconds) => void (ahead += seconds * 1000);
 turned();
 
 const ashore = async (p) => {
@@ -123,6 +123,48 @@ async function fails() {
   holds('the coconut is in the hand', await until(p, () => window.walk.voyage.minds.held === 'coconut'));
   if (minded) holds('a mind was asked once for another way', asked.filter((a) => /So far:/.test(a.now)).length === 1);
   await shot(p, join(folder, `fails${minded ? '-mind' : ''}.png`));
+}
+
+async function shore() {
+  const p = await one(), lying = () => p.evaluate(() => window.walk.voyage.minds.errands.lies.filter((o) => o.thing === 'driftwood').length), stood = () => stands(p, 1293.6, 897.2, 1289.4, 900);
+  lays('nets');
+  b.roomNow().errands.tells([...b.roomNow().parties.all.values()][0]);
+  await stood();
+  holds('one piece lies there', await until(p, () => window.walk.voyage.minds.errands.lies.filter((o) => o.thing === 'driftwood').length === 1));
+  await passes(p, 1);
+  await shot(p, join(folder, 'shore-lies.png'));
+  await p.evaluate(() => window.walk.voyage.minds.errands.sends({ goal: { does: 'fetch', thing: 'driftwood' } }));
+  await until(p, () => window.walk.voyage.minds.errands.is?.steps[0]);
+  hurries(24);
+  b.roomNow().errands.tells([...b.roomNow().parties.all.values()][0]);
+  await until(p, () => window.walk.voyage.minds.errands.is?.steps[0]?.tool === 'fetch');
+  await passes(p, 1.4);
+  await faces(p);
+  await shot(p, join(folder, 'shore-takes.png'));
+  await until(p, () => window.walk.voyage.minds.errands.is?.holds, null, 40000);
+  await passes(p, 1.6);
+  await faces(p);
+  holds('he holds it, and it lies there no more', (await lying()) === 0 && (await p.evaluate(() => window.walk.voyage.minds.errands.is.holds.thing)) === 'driftwood');
+  await shot(p, join(folder, 'shore-holds.png'));
+}
+
+async function alone() {
+  const p = await b.opens('', { name: 'ann', phone: true, share: 0.4, before: 'const real_ = Date.now.bind(Date); window.ahead_ = 0; Date.now = () => real_() + window.ahead_;' });
+  await goes(p);
+  await quiet(p);
+  await aboard(p, 0.3);
+  await p.evaluate(() => {
+    const { voyage: v } = window.walk;
+    v.worker.postMessage({ castOff: true, puts: [v.crossing.home.dockHead[0] + 6, v.crossing.home.dockHead[1] + 6, 40] });
+  });
+  await until(p, () => window.walk.key === 'home-village' && window.walk.life && window.walk.voyage.minds?.hand?.here);
+  await stands(p, 1318, 868, 1322, 873);
+  await p.evaluate(() => (window.walk.voyage.minds.cameOver = true));
+  await sets(p, 'find out what Zer wants');
+  await passes(p, 4);
+  holds('with no server he goes by the page\'s own clock', beside(await his(p)), JSON.stringify(await his(p)));
+  for (let i = 0; i < 40 && (await his(p)).out; i++) await p.evaluate(() => void (window.ahead_ += 9000)), await passes(p, 0.35);
+  holds('and tells it', await until(p, () => window.walk.voyage.minds.log.some((l) => l[3] === 'is back' && /Zer/.test(l[6]))), (await lastLine(p))?.join(' | '));
 }
 
 async function back() {
@@ -248,11 +290,11 @@ async function body() {
 }
 
 try {
-  await { body, see, fetch: fetch_, ask, fails, back, two, silly, wary }[part]();
+  await { body, see, fetch: fetch_, ask, fails, shore, alone, back, two, silly, wary }[part]();
 } catch (e) {
   holds('played to its end', false, e.stack.split('\n').slice(0, 3).join(' '));
 }
-holds('the world is kept', [...b.roomNow().parties.all.values()].every((p) => !p.unkept));
+if (part !== 'alone') holds('the world is kept', [...b.roomNow().parties.all.values()].every((p) => !p.unkept));
 holds('no page complains', !b.said.length, b.said.slice(0, 3).join(' | '));
 await b.close();
 process.exit(wrong.length ? 1 : 0);
