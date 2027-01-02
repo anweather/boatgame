@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T12:23:27-07:00",
+ "at": "2027-01-02T12:25:12-07:00",
  "days": [
   {
    "d": "2026-12-20",
@@ -76,9 +76,27 @@
   "open": 59,
   "all": 294
  },
- "workers": 2,
+ "workers": 4,
  "ask": null,
  "log": [
+  {
+   "title": "Choices you earn",
+   "line": "A worker starts",
+   "at": "2027-01-02T12:27:00-07:00",
+   "url": "https://github.com/anweather/boatgame/blob/chore/cloud-briefs/727.md"
+  },
+  {
+   "title": "Walls stop, doors open",
+   "line": "A worker starts",
+   "at": "2027-01-02T12:27:00-07:00",
+   "url": "https://github.com/anweather/boatgame/blob/chore/cloud-briefs/729.md"
+  },
+  {
+   "title": "Same rocks for two",
+   "line": "Judged good",
+   "at": "2027-01-02T12:27:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/bugfix/1832-rocks-by-threads"
+  },
   {
    "title": "Rar runs errands",
    "line": "Live now",
@@ -132,24 +150,6 @@
    "line": "A worker starts",
    "at": "2027-01-02T03:38:00-07:00",
    "url": "https://github.com/anweather/boatgame/blob/chore/cloud-briefs/726.md"
-  },
-  {
-   "title": "Same rocks for two",
-   "line": "A worker starts",
-   "at": "2027-01-02T03:22:00-07:00",
-   "url": "https://github.com/anweather/boatgame/blob/chore/cloud-briefs/728.md"
-  },
-  {
-   "title": "Mac mends the cliffs",
-   "line": "Builds once more",
-   "at": "2027-01-02T01:49:00-07:00",
-   "url": "https://github.com/anweather/boatgame/issues/1830"
-  },
-  {
-   "title": "Web update is live",
-   "line": "Jokes made fresh",
-   "at": "2027-01-02T01:31:44-07:00",
-   "url": "https://github.com/anweather/boatgame/actions/runs/53258884895"
   }
  ]
 }
