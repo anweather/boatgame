@@ -122,4 +122,4 @@ Two of the forty are never put to a model in the game: whoever is rude and whoev
 
 ## Proved
 
-ROUNDS
+The repeats of two scenes are running; what the rounds say comes here.

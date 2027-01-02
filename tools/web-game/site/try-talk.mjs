@@ -192,6 +192,9 @@ async function friend() {
     Object.assign(state, { high: body.at[1], yaw: Math.atan2(1320.9 - 1322.6, 871.6 - 869), pitch: 0, climb: null });
   });
   await passes(q, 2);
+  await p.evaluate(() => window.walk.voyage.minds.meets || window.walk.voyage.minds.begins('rar'));
+  await free(p);
+  await p.evaluate(() => (window.walk.voyage.minds.meets.still = window.walk.voyage.minds.clock));
   answers = () => ({ ms: 300, a: line(Whole), slowly: 90 });
   await q.evaluate(() => {
     const m = window.walk.voyage.minds;
