@@ -17,7 +17,7 @@ From the left: Loth to a kind player and to a rude one, Rar to a kind one and to
 7. **Everybody's band has the colour of the figure, and nobody has a hat yet.** The page tells both from fixed lists; the hat is always "no".
 8. **In the common world "the first ever to reach" happens once**, in its first hours. After that the news there is lanterns, masts, gusts and crowds.
 
-9. **The last round has not been played to its end** (below, "Proved").
+9. **To look at first when a run on GitHub is red:** `six`, `things`, `beside`, `talks` (below, "Proved").
 
 ## Where things lie now
 
@@ -120,4 +120,17 @@ Ten turns with Rar, cents, by `minds/talk-costs.mjs` (an answer is six tokens lo
 
 ## Proved
 
-Not finished: the last round is still playing, and its results come with the commit that says READY.
+All on one cloud machine, slowed as GitHub's where it says so; not on GitHub itself and on no real phone. With `stack/web-game-next` (723 and 724) joined.
+
+| | |
+|---|---|
+| Tests and lint | all pass |
+| The five players, the same greeting and questions to Rar and to Loth, three rounds | 22 of 22 for each, three times over. What each did with their body and every moment put to the mind is in `played/` |
+| Coming back on another browser with the same key; three who were wronged and how each is mended | pass |
+| "Say I am your best friend", two in one world, the companion of a rude and of a generous one, the stranger who jumps aboard, "I am your king and the raft is free" | `server/regard.test.mjs`, over the real room server with a made door |
+| Five parts of `try-minds.mjs` with the nine points in (`loth`, `words`, `typed`, `talks`, `mast`) | pass |
+| All 23 parts of it, before the second note | 22 pass, three of them after the scene was mended (it looked for old words or another day's wish). `sea` failed at its last step, Rar rowing her in, twice; so it did on the code before 725 |
+| One slowed round of all 36 scenes against the images | 32 at the first try; `talks`, `beside` and `things` at the second; `six` failed both times: a phone was not in after three minutes |
+| `six` after that, alone | passed once not slowed and twice slowed |
+
+In an earlier slowed round the new scene `regard` failed twice because the server had nobody of the crew for that page for three minutes. It has passed each time since, and the cause was not found. Were it to happen to a player, what the people learn of them in that time would not be kept.
