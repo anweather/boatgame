@@ -18,6 +18,7 @@ import { nameOf } from './drift.js';
 import { Who } from './friends.js';
 import { AtTheMast, Hand, isOwn, KeyKas } from './hand.js';
 import { Hold, Stood, Works } from './hold.js';
+import { Errands } from './errands.js';
 import { Keeping } from './keeping.js';
 import { Overhears } from './overhears.js';
 import { Villager } from './life.js';
@@ -64,6 +65,7 @@ export class Minds {
     if (away) this.saw('back after', '', Math.min(away, 99));
     else if (!at && !rows.length && voyage.morning && !voyage.keptFolk) this.saw('washed up');
     this.hold = new Hold(this);
+    this.errands = new Errands(this, Said.errands);
     this.overhears = new Overhears(this, Said.overheard ?? []);
     this.beside = new Beside({ touch: voyage.page.touch, chosen: (o) => this.chooses(o), typed: (text) => this.typed(text), note: () => (this.line?.minds ? Says.aiNote : Says.computerNote) });
     this.listens();
@@ -313,6 +315,7 @@ export class Minds {
     if (!this.hand) return;
     this.passesOn();
     const player = this.player, eyes = v.here.drawn.basis.eye;
+    this.errands.step(dt);
     this.keeping.step(dt);
     this.company();
     if (!(this.weighedAt > this.clock - Weighs)) (this.weighedAt = this.clock), this.weighs();
@@ -1368,6 +1371,16 @@ export class Minds {
     this.speaks(id, one, line, false);
   }
 
+  hearsTale() {
+    this.errands.toldIt(true);
+  }
+
+  saysOn(own, text) {
+    const v = own.friend, talk = window.townTalk?.now;
+    this.log.push(['sings', own.person.id, text]);
+    if (talk && v?.figure.head) talk.freely(v, text, 0.05, own.person.name, true, 3.4);
+  }
+
   saysAloud(id, own, text) {
     const v = own.v ?? own.friend, talk = window.townTalk?.now, at = own.at ?? own.spot, name = own.person?.name ?? 'a neighbour';
     this.log.push(['overheard', id, text]);
@@ -1444,6 +1457,7 @@ export class Minds {
 
   gone() {
     this.beside.ends();
+    this.errands.ends();
     for (const h of this.hands) h.isGone();
   }
 }

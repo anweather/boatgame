@@ -222,3 +222,6 @@ body #birds.on.now { display: flex; }
 #rings .asks .turns { animation: swings 2.6s infinite ease-in-out; }
 #rings svg .flame { fill: #ff9a5c; }
 #more { min-width: 200px; }
+#errand { position: fixed; z-index: 4; right: max(12px, env(safe-area-inset-right)); bottom: max(18px, calc(env(safe-area-inset-bottom) + 10px)); display: none; max-width: min(300px, calc(100vw - 24px)); min-height: 44px; padding: 6px 16px; border-radius: 22px; background: #1c1a26a8; border: 1.5px solid #fff0c755; color: #fff4d9; font-size: 16px; line-height: 1.2; text-align: left; }
+#errand.on { display: block; }
+body.beside #errand { display: none; }

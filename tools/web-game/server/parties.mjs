@@ -1,6 +1,7 @@
 // The parties of the web game with no socket in it: who sits in which party, in which of its rooms, and what each last said of themselves. It is told what happens and the time, and says through `tell(line, message)` (or `tell(line, null, seat, room)`: that seat's newest there, `wordOf`, when it suits) and `ends(line, why)` what the others must hear. A `line` is whatever carries words to one page; a seat outlives its line for a minute. Whoever made the party (`makes`) may put somebody out and shut the door: then only who has been there may come, and never who was put out. What two of them left in the village (`keeps`: the colours of who carried a mast to its crutches) and at the landing of the caps (the same with a 1 behind it: who hung a lantern, who hauled) and at the Smoking Mountain (with a 2: who blew a float of glass, who worked the bellows) stays as long as the party does; so does what each did with the people of the game (`did`: rows of small words both sides know, the newest, stamped here, and only in one's own figure: one that somebody else there goes by is refused). A party nobody ever came into makes room for a new one when there are too many. Each party plays a world (world.mjs): who comes with a secret of their own is one of its crew, whatever window they come in, and what the pages say of the raft, the hour and themselves is put into it; a party whose world is kept on the disk (worlds.mjs) leaves the memory a minute after the last one. In a common world (`commons.mjs`: everybody lands there) nobody has made it and it is never shut: several of those who have been there a while must want somebody out (`wants`), and then it is for a day. Nothing is written down here.
 import { createHash, randomInt } from 'node:crypto';
 import { gapsFor } from './nears.mjs';
+import { Town } from './errandkept.mjs';
 import { Ties } from './ties.mjs';
 import { crewOf, Figures, fresh, hears as worldHears, Lefts, mate } from './world.mjs';
 
@@ -239,9 +240,12 @@ export class Parties {
 
   stands(seat) {
     const { where, land } = seat;
+    seat.sailed ||= where?.how === 'raft';
     if (where?.how !== 'land' || !where.place || where.place === land) return;
     if (land && seat.crew) this.remembers?.landed(seat.party.world, seat.crew, land, where.place);
     seat.land = where.place;
+    if (seat.sailed && where.place === Town) seat.party.world.came = this.time();
+    seat.sailed = false;
   }
 
   matesOf(seat) {

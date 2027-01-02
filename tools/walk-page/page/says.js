@@ -175,6 +175,9 @@ export const Says = {
   ownWords: 'Type a message',
   aiNote: 'AI answers, through an AI company, and short notes are saved. Leave out names and addresses.',
   computerNote: 'A computer answers, not a person.',
+  errandOff: (name, where) => `${name} is off to ${where}`,
+  errandAsks: (name, who) => `${name} is asking ${who}`,
+  errandBack: (name) => `${name} is coming back`,
   toYou: (text) => `To you: ${text}`,
   toOther: (name, text) => `To ${name}: ${text}`,
 

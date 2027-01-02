@@ -3,11 +3,12 @@ export const Works = { mast: 'raised', line: 'hung', fire: 'blown', cord: 'held'
 export const Called = { you: 'the player', mast: 'the long mast', line: 'the lantern line', lantern: 'a lantern', amber: 'the old amber lantern', fire: 'the small furnace', cord: 'the measuring cord', pole: 'the sounding pole', crutches: 'the two crutches by the dock', glass: 'a float of glass', saw: 'the long saw', slab: 'a slab of salt', coconut: 'a coconut', driftwood: 'a piece of driftwood', raft: 'the raft', oar: 'the steering oar', oars: 'the oars', dock: 'the dock', sea: 'the sea', seat: 'the place beside them', away: 'away from the player', here: 'here' };
 
 export class World {
-  constructor({ places, people, words = [], overheard = [], story = [], sheets = {}, steering = null }) {
-    Object.assign(this, { places: new Map(places.map((p) => [p.key, p])), people: new Map(people.map((p) => [p.id, p])), words: new Map(words.map((w) => [w.id, w])), sheets: new Map(Object.entries(sheets)), story, overheard, steering });
+  constructor({ places, people, words = [], overheard = [], story = [], sheets = {}, steering = null, errands = null }) {
+    Object.assign(this, { places: new Map(places.map((p) => [p.key, p])), people: new Map(people.map((p) => [p.id, p])), words: new Map(words.map((w) => [w.id, w])), sheets: new Map(Object.entries(sheets)), story, overheard, steering, errands });
     for (const p of people) for (const w of p.wants) if (!this.grants(w)) throw new Error(`${p.id} wants ${w.id}, which the game cannot give`);
     for (const w of words) if (!this.wantOf(w.to, w.grants)) throw new Error(`the word ${w.id} is for ${w.to}, who has no want ${w.grants}`);
     for (const t of overheard) for (const who of t.two) if (who !== 'beside' && this.people.get(who)?.place !== t.place) throw new Error(`${who} is not there to say ${t.id}`);
+    for (const { key, who } of errands?.spots ?? []) if (who && this.people.get(who)?.place !== errands.place) throw new Error(`the spot ${key} is ${who}'s, who is not there`);
     for (const day of story) for (const [who, want] of Object.entries(day.wants)) if (!this.wantOf(who, want)) throw new Error(`day ${day.day}: ${who} has no want ${want}`);
   }
 

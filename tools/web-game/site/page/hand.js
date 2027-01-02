@@ -14,7 +14,7 @@ const Pace = 1.35, Runs = 3.4, Follows = 2.6, Turns = 6, Beside = 1.7, Tells = 0
 
 export class Hand {
   constructor(voyage, person, said, happens, { is = 0, key = Key, seats = Seats, colours = [4, 6] } = {}) {
-    Object.assign(this, { voyage, person, said, happens, is, key_: key, seats, colours, me: 2 ** 31 - 2 - is, n: person.n, i: -1 - is, job: null, with: 0, on: null, raft: 0, local: [0, Level, 0], sits: true, waves: 0, told: -9, steers: false, rows: false, pulls: 0, points: null, looks: null, shy: false, lampHas: 0, strokes: 0, sawn: 0, home: 'home', key: 'home-village', walker: null, mine: false, term: 0, age: 0, heard: null, act: [0, 0], ducks: 0, atSea: 0, nth: 0, stoodStill: 0 });
+    Object.assign(this, { voyage, person, said, happens, is, key_: key, seats, colours, me: 2 ** 31 - 2 - is, n: person.n, i: -1 - is, job: null, with: 0, on: null, raft: 0, local: [0, Level, 0], sits: true, waves: 0, told: -9, steers: false, rows: false, pulls: 0, points: null, looks: null, shy: false, lampHas: 0, strokes: 0, sawn: 0, home: 'home', key: 'home-village', walker: null, mine: false, term: 0, age: 0, heard: null, act: [0, 0], out: false, ducks: 0, atSea: 0, nth: 0, stoodStill: 0 });
   }
 
   get who() {

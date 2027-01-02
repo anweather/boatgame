@@ -189,6 +189,7 @@ export class Hold {
     if (place === 'home' && close(Works.cord.one)) this.cord(still, loose, arms, eye);
     else if (place === 'caps' && close(Works.pole.one)) this.pole(still, loose, arms, eye);
     else if (place === 'mountain' && close(Fire)) this.glass(still, glows);
+    if (place === 'home') this.minds.errands.lays(loose, eye);
     if (!still.length && !loose.length) return null;
     this.arms ??= new Arms(gl);
     const key = `${place} ${[...this.marks].join()} ${still.length}`;

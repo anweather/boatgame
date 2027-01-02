@@ -1,5 +1,6 @@
 // What a kept world is (worlds.mjs lays it on the disk, parties.mjs plays it): which sea, its name, its crew and what each of them has and remembers, where the rafts lie, the hour, what was hung and built, how far the first morning is, and the game's own people. Everything a page says of it is taken apart here into small numbers and words the game knows; of what players type only names are kept, and of a talk a short note somebody of the game made of it (learnt.mjs: what the people have learnt of each player lies in that player's own entry). A world with a `common` number is the one everybody lands in (commons.mjs): the hour and the first morning are not the world's there but the clock's and each one's own, many more may be of its crew, and what somebody left lying or led away comes back by itself. Two numbers stand first: `v`, the format it was written in, and `least`, the oldest format that may still open it. A field this version does not know is carried along untouched, a field that is not sound is left out, and only a text that is no world at all is refused.
 import { createHash } from 'node:crypto';
+import { errandsIn } from './errandkept.mjs';
 import { leaner, learntOf, newsOf, nothing } from './learnt.mjs';
 
 export const Version = 3, Least = 1, Sea = 1, Crew = 32, CrewOfAll = 200, Rafts = 4, RaftsOfAll = 16, Figures = 16, Returns = 10 * 60e3, NameLong = 12, WorldLong = 24, Passes = 5 * 60e3;
@@ -71,7 +72,7 @@ export function worldOf(raw, code, format = { version: Version, least: Least }) 
   }));
   return {
     ...rest, ...fresh(code, 0), ...common, v: Math.max(raw.v, format.version), least: Math.max(raw.least, format.least), sea: whole(raw.sea, 1e6, 1) ? raw.sea : Sea, name: cleaned(raw.name, WorldLong), made: when(raw.made) ? raw.made : 0, played: when(raw.played) ? raw.played : 0, shut: raw.shut === true,
-    out: Array.isArray(raw.out) ? raw.out.filter(id).slice(-32) : [], crew: all.map(mateOf).filter(Boolean).slice(0, crewsIn(shared)), left, done: rowsOf(raw.done, 48), news: newsOf(raw.news),
+    out: Array.isArray(raw.out) ? raw.out.filter(id).slice(-32) : [], crew: all.map(mateOf).filter(Boolean).slice(0, crewsIn(shared)), left, done: rowsOf(raw.done, 48), news: newsOf(raw.news), ...errandsIn(raw),
     rafts: Array.isArray(raw.rafts) ? raw.rafts.map((r) => (raftOf(r) ? { ...raftOf(r), at: when(r.at) ? r.at : 0 } : null)).filter(Boolean).slice(-raftsIn(shared)) : [],
     ...(shared ? { outTill: tillOf(raw.outTill), mastAt: when(raw.mastAt) ? raw.mastAt : 0, folkAt: Array.isArray(raw.folkAt) ? raw.folkAt.map((n) => (when(n) ? n : 0)).slice(0, 4) : [] } : {}),
   };

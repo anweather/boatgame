@@ -12,7 +12,7 @@ export const Typed = read('typed.json');
 
 export function worldOf() {
   const lists = read('people.json');
-  return new World({ places: read('places.json'), ...lists, story: read('story.json'), steering: steeringOf({ rules: readFileSync(new URL('steering/rules.md', import.meta.url), 'utf8'), words: read('steering/words.json') }), sheets: Object.fromEntries(lists.people.map((p) => [p.id, read(`people/${p.id}.json`)])) });
+  return new World({ places: read('places.json'), ...lists, story: read('story.json'), errands: read('errands.json'), steering: steeringOf({ rules: readFileSync(new URL('steering/rules.md', import.meta.url), 'utf8'), words: read('steering/words.json') }), sheets: Object.fromEntries(lists.people.map((p) => [p.id, read(`people/${p.id}.json`)])) });
 }
 
 export function talked(who, sentences = Typed, world = worldOf(), mind = new Scripted(world)) {

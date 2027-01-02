@@ -79,7 +79,7 @@ export async function browsed({ line, folder, server = null } = {}) {
     if (path !== 'about:blank') await page.goto(site.at + path);
     return page;
   };
-  return { opens, said, at: site.at, launched, pages, ...own, again: () => own.again(), close: async () => (await pace(pages()), await Promise.all(ours.map((o) => o.close())), site.close(), own?.road.close(), await own?.room?.closes(), await own?.kept?.ends()) };
+  return { opens, said, at: site.at, launched, pages, ...own, roomNow: () => own.room, again: () => own.again(), close: async () => (await pace(pages()), await Promise.all(ours.map((o) => o.close())), site.close(), own?.road.close(), await own?.room?.closes(), await own?.kept?.ends()) };
 }
 
 async function pace(pages) {

@@ -13,7 +13,7 @@ const BrokenOff = 'broken off', TooDear = 'the purse is empty', Hows = { words: 
 
 export function worldIn() {
   const { people, words, overheard } = read('people.json');
-  return new World({ places: read('places.json'), people, words, story: read('story.json'), overheard, steering: steeringOf(steeringIn()), sheets: Object.fromEntries(people.map(({ id }) => [id, read(`people/${id}.json`)])) });
+  return new World({ places: read('places.json'), people, words, story: read('story.json'), errands: read('errands.json'), overheard, steering: steeringOf(steeringIn()), sheets: Object.fromEntries(people.map(({ id }) => [id, read(`people/${id}.json`)])) });
 }
 
 export const remembers = new Standing(worldIn());

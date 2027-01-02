@@ -1,4 +1,4 @@
-// Who keeps the game's own people when several play: one page moves each of them for all, and the others show them where it says they are. Whoever takes one along keeps them; one who is left where nobody of their page is goes to a page that is there; and when a keeper is not heard of, the next takes them up as they stood, by the same rule on every page. Besides that it carries what one of them says to a player to the others near by, whom it was said to if somebody was talking with them, what a player asks of one whom another keeps, and whom somebody is walking up to, so that he waits for them whoever keeps him, but no longer than a while (Patience). It knows nothing of what they want.
+// Who keeps the game's own people when several play: one page moves each of them for all, and the others show them where it says they are. Whoever takes one along keeps them; one who is left where nobody of their page is goes to a page that is there; and when a keeper is not heard of, the next takes them up as they stood, by the same rule on every page. Besides that it carries what one of them says to a player to the others near by, whom it was said to if somebody was talking with them, what a player asks of one whom another keeps, and whom somebody is walking up to, so that he waits for them whoever keeps him, but no longer than a while (Patience). Who is out on an errand is kept by nobody: the clock says where he is (errands.js). It knows nothing of what they want.
 import { cutTo, Short } from './deeds.js';
 import { LineLong, packed, Told, unpacked } from './folk.js';
 
@@ -31,7 +31,7 @@ export class Keeping {
     const all = this.others(), here = [this.own, ...all];
     this.talkers = all.filter((o) => o.folk?.m);
     this.comers = new Map(all.filter((o) => o.folk?.c).map((o) => [o.peer, { id: o.folk.c, since: this.comers.get(o.peer)?.id === o.folk.c ? this.comers.get(o.peer).since : this.clock }]));
-    for (const h of this.hands) this.settles(h, dt, all, here);
+    for (const h of this.hands) if (!h.out) this.settles(h, dt, all, here);
     for (const o of all) if (o.folk) this.hears(o);
   }
 
@@ -64,7 +64,7 @@ export class Keeping {
   }
 
   tells(meets, comes = null) {
-    const h = this.hands.filter((o) => o.mine && o.ready).map((o) => packed(o.state()));
+    const h = this.hands.filter((o) => o.mine && o.ready && !o.out).map((o) => packed(o.state()));
     return { h, ...(meets ? { m: meets } : {}), ...(comes ? { c: comes } : {}), ...(this.events.length ? { e: this.events } : {}), ...(this.long ? { l: this.long } : {}), ...(this.asks ? { o: this.asks } : {}) };
   }
 

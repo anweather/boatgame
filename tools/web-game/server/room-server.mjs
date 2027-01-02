@@ -5,6 +5,7 @@ import { WebSocketServer } from 'ws';
 import { Addresses, areaOf, Bucket, Limits, neighbourhood, widened } from './limits.mjs';
 import { keeperOf, toldOf, wentOf } from './hears.mjs';
 import { asksOf } from './asks.mjs';
+import { Errands } from './errands.mjs';
 import { isCode, isDid, isKey, isLeft, isPeer, isRoom, isSaw, keptOf, Parties, peerOf } from './parties.mjs';
 import { movedOn, whereIn } from './nears.mjs';
 import { cleaned, commonOf, crewOf, lies, isPlain as plain, ownOf } from './world.mjs';
@@ -38,6 +39,7 @@ export class RoomServer {
     const all = { ...Limits, ...limits, perAddress: { ...Limits.perAddress, ...limits.perAddress } };
     Object.assign(this, { limits: all, mayCome, behindProxy, says, clock, heard, secret, version, minds, owner, worlds, commons, time, lent: new Map(), wrong: new Bucket(all.wrong, clock()), tells: new Bucket(all.told, clock()), went: new Bucket(all.went, clock()), lines: new Set(), owing: new Set(), paying: null, addresses: new Addresses(all.perAddress), areas: new Addresses(widened(all.perAddress, all.wider)), counted: {} });
     this.parties = new Parties({ limits: all, time, remembers, isTaken: (code) => !!worlds?.has(code) || !!commons?.has(code), common: (code) => commons?.numberOf(code) ?? 0, believes: (row) => minds?.knows(row) ?? true, now: clock(), tell: (l, w, seat, room) => this.tell(l, w, seat, room), ends: (l, why) => this.ends(l, why), met: (n) => n <= 2 && heard?.counts([[n === 1 ? 'parties' : 'parties of friends', 1]]) });
+    this.errands = remembers ? new Errands(this, remembers.world) : null;
     this.sockets = new WebSocketServer({ noServer: true, maxPayload: all.message, perMessageDeflate: false, clientTracking: false });
     this.http = createServer({ maxHeaderSize: 8192, headersTimeout: 5000, requestTimeout: 5000, keepAliveTimeout: 5000, connectionsCheckingInterval: 2000 }, (q, r) => this.asked(q, r));
     this.http.maxConnections = all.connections + 100;
@@ -306,6 +308,7 @@ export class RoomServer {
     if (word.t === 'did' && isDid(word.v)) return void (this.parties.did(line.seat, word.v, this.day()) ? this.stores(line.seat.party, line) : this.excess(line, now));
     if (word.t === 'saw' && isSaw(word.v)) return void (this.parties.saw(line.seat, word.v, this.day()) && this.stores(line.seat.party, line));
     if (word.t === 'over') return void this.talkIsOver(line.seat);
+    if (word.t === 'errand' && plain(word)) return void this.errands?.hears(line, word)?.catch?.(() => (this.counts('broke'), this.errands.answers(line, word, null)));
     if (word.t === 'keep') return this.keeps(line, word, now);
     if (word.t === 'crew' && isKey(word.key)) return this.enlists(line, word.key);
     if (word.t === 'out' && isRoom(word.r)) {
@@ -335,6 +338,7 @@ export class RoomServer {
     if (seat.party.outCrew.has(own)) return this.ends(line, 'out');
     this.parties.joinsCrew(seat, own);
     this.tell(line, JSON.stringify({ t: 'world', world: this.worlds?.on ? this.worldFor(seat) : null }));
+    this.errands?.tellsOne(seat);
   }
 
   day() {
@@ -394,6 +398,7 @@ export class RoomServer {
     if (why) return this.ends(line, why);
     line.seat = seat;
     this.tell(line, JSON.stringify({ t: 'hi', peer: seat.peer, makes: seat.makes, shut: seat.party.shut, kept: seat.party.kept, minds: !!this.minds?.on, learns: !!this.parties.remembers, did: seat.party.done, ...(({ all, ...rest }) => rest)(keptOf(seat.party)), ...(this.worlds?.on ? { keeps: true, world: this.worldFor(seat) } : {}) }));
+    this.errands?.looks(seat.party, true);
   }
 
   fillsAlone(code, key, { address }) {
@@ -521,6 +526,7 @@ export class RoomServer {
       }
     }
     this.leavesEmpty();
+    if (this.errands) for (const p of this.parties.all.values()) this.errands.looks(p);
     this.parties.looks(now);
     for (const [word, l] of this.lent) if (now >= l.till) this.lent.delete(word);
     this.addresses.forgets(now);
