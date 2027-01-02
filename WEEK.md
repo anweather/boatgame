@@ -354,6 +354,7 @@ The user, after the evening of play: **"start focusing on some more performance 
 - **2 Jan 11:16: ninth play build judged yes (bugfix/ground-holds-in-time bc107432a): 34 of 34 places hold at once. Owed tests run; then the 3.6 m drop at the plank walk's first ledge. Mac asked where round 38 stands. 728 runs on. Pool 1.44 GB, disk 149 GB free.**
 - **2 Jan: Mac's round 38 may go in with two slow-health errors named (litter 1648/1618, damshown 1 unused), mended as the first commit of 39; forms-met asked once more (rule: 13 or fewer, list 320 or more). Long tests 125 of about 180, all green.**
 - **2 Jan 12:14: 726 passed; GitHub's live step hung in 'queued' with no approval to give (deployment waiting/queued/waiting in one second); run 53336749643 cancelled and only that job run again: waits for the tap.**
+- **2 Jan 12:21: Rar's errands (726) live by the user's tap. Next of the smart people is 727 (order not answered yet).**
 - **The user's next build** = `bugfix/broken-clouds` + `bugfix/the-village-by-night` (+ the hole if READY by then). Next brief after that for a cloud worker: three ways of showing speech on one web page, for the user to choose.
 - `look/1745-true-to-size` is in `stack/after-the-evening`, behind `-true-size`, off.
 
