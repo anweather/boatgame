@@ -20,9 +20,13 @@ public static class SettingsApplied
 
     public static bool WeakCard => CloudsChoice.LightOn(SystemInfo.graphicsDeviceVendor, SystemInfo.graphicsDeviceName, SystemInfo.graphicsMemorySize);
 
+    public static bool BeginsWhole => CloudsChoice.BeginsWhole(SystemInfo.graphicsDeviceVendor, SystemInfo.graphicsDeviceName, SystemInfo.graphicsMemorySize);
+
     public static int Rung => PictureRungs.Standing(Settings.Smoothing, Settings.PictureSize, Settings.Detail, Settings.DetailGiven, WeakCard, Settings.RungNow, Settings.RungNowFor(SystemInfo.graphicsDeviceName), SystemInfo.graphicsDeviceName);
 
-    public static PictureRungs.Drawn PictureNow => PictureRungs.On(Rung, Settings.Smoothing, Settings.PictureSize);
+    public static PictureRungs.Drawn PictureNow => PictureRungs.On(Rung, Settings.Smoothing, Settings.PictureSize, Aims ? PictureAimed.Now.size : PictureSizes.Whole);
+
+    public static bool Aims => !Settings.DetailGiven && Settings.Detail < 2 && PictureSizes.Known(Settings.PictureSize) == PictureSizes.ByItself;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void EveryScenesCamera() => SceneManager.sceneLoaded += (_, _) => Filter();

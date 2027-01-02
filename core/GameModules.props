@@ -2592,6 +2592,7 @@
     <GameModuleFile Include="$(Game)Sky/NoStripes.cs"                                     Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PaceKept.cs"                                      Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PaceSettings.cs"                                  Module="sky" />
+    <GameModuleFile Include="$(Game)Sky/PictureAim.cs"                                    Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PictureGrows.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PictureRungs.cs"                                  Module="sky" />
     <GameModuleFile Include="$(Game)Sky/PictureSizes.cs"                                  Module="sky" />

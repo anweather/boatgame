@@ -1591,11 +1591,10 @@ Land/Raising/FlightsLaid.cs
 Land/Raising/GroundPoints.cs
 Land/Raising/LandComing.cs
 Land/Raising/LedgesTold.cs
-Land/Raising/RockCorner.cs
-Land/Raising/StepsPaint.cs
 Land/Raising/NearRockCorner.cs
 Land/Raising/RockCorner.cs
 Land/Raising/SkinOffTheRock.cs
+Land/Raising/StepsPaint.cs
 Land/Raising/StepsSharedOut.cs
 Land/Raising/StreetsOverRock.cs
 Land/RiverBankShape.cs
@@ -2559,6 +2558,7 @@ Sky/NightStars.cs
 Sky/NightWaits.cs
 Sky/NoStripes.cs
 Sky/PaceKept.cs
+Sky/PictureAim.cs
 Sky/PictureGrows.cs
 Sky/PictureRungs.cs
 Sky/PictureSizes.cs

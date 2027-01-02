@@ -272,7 +272,8 @@ public class CloudFeature : ScriptableRendererFeature
         {
             var cameraData = frameData.Get<UniversalCameraData>();
             var target = cameraData.cameraTargetDescriptor;
-            int w = Mathf.Max(16, Mathf.RoundToInt(target.width * scale)), h = Mathf.Max(16, Mathf.RoundToInt(target.height * scale));
+            float part = CloudsChoice.Share(scale, target.height);
+            int w = Mathf.Max(16, Mathf.RoundToInt(target.width * part)), h = Mathf.Max(16, Mathf.RoundToInt(target.height * part));
             var desc = new RenderTextureDescriptor(w, h, GraphicsFormat.R16G16B16A16_SFloat, GraphicsFormat.None);
             var raysDesc = new RenderTextureDescriptor(w, h, CloudsAtOnce.On ? GraphicsFormat.R16G16_SFloat : GraphicsFormat.R16_SFloat, GraphicsFormat.None);
             var seenDesc = new RenderTextureDescriptor(w, h, GraphicsFormat.R16G16_SFloat, GraphicsFormat.None);

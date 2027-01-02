@@ -776,10 +776,17 @@ rung, low detail at 75%, high detail and a detail given on the command line on t
 `PictureStepped` each frame: a rung down after 15 s on end over 22 ms of the card's own time (16 while the clouds are the full ones, which give way only after the last rung), a rung up after two minutes under
 12 ms (under 6.5 for the samples, which nearly double an Apple card's frame), never in a session in which it came down. The rung a machine first grew to is kept with the card's name
 (`Settings.PictureRung`, `PictureKeptFor`), one gone to since is for the session (`RungThisSession`), so the next start tries anew; another card begins anew, and so does a change of the detail. It watches only
-in a player's own game (`GameFolder.PlayersOwn`): a tool's run has a folder of its own, so no measurement changes midway.
+in a player's own game (`GameFolder.PlayersOwn`): a tool's run has a folder of its own, so no measurement changes midway. A play build's start
+files give a folder too, so they ask for it with `-picture-follows`.
+**Before the first rung, small steps of the size alone** (`PictureAim`, Sky, plain; `PictureAimed.Now`, for the session): the card held to the
+screen's own rate up to 120 a second. Three seconds on end in which it took longer bring the picture to 96, 92, 88 or 85% of each side with the
+samples as they are, whichever fits; twelve in which the next bigger would fit with more room bring it back. Drawn only while the view turns
+fast, so who stands and looks sees no step; a size left again within a minute is not tried for two, then four. Only after the smallest
+does the ladder go on.
 The log says each rung (`PICTURE drawn at`) and what is drawn (`EDGES smoothed`); the menu says "by itself: lighter" and why. Under 100 URP spreads the picture with its FSR filter and sharpens it; at 100 the
 filter is back on Auto, since FSR chosen there still runs both its passes. OnGUI (the menu, the ring, the marks) is drawn after, at the screen's size.
-On a machine that has never chosen, `PictureGrows` comes first: it begins at 67% and grows within seconds to what the card carries, each step drawn
+A strong card (`CloudsChoice.BeginsWhole`: its own memory, 11 GB of it or more) begins with the whole picture and its samples at every start. On any other
+machine that has never chosen, `PictureGrows` comes first: it begins at 67% and grows within seconds to what the card carries, each step drawn
 as the view turns or after 6 s; `-picture-grows` lets a tool's run, with a folder of its own, do so too.
 
 **The next step for middle detail, measured and not taken yet (2026-12-24, the build of 0a916079a, RTX 4080 SUPER, 2560x1440, the card's milliseconds a picture at a fair sea):** four

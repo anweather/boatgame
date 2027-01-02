@@ -1,22 +1,26 @@
 using UnityEngine;
 
-// Watches how long the graphics card takes a picture and goes a rung down the ladder when it stays too slow (PictureStepped, PictureRungs, #1647): first the four samples a pixel for an edge filter, then a smaller picture, and only after the smallest do the clouds give way (CloudsWatched). A rung it goes down or up by itself is for this session and is written nowhere (Settings.RungThisSession); each step is said once in the log. Not in the first minute, while an island or a save is being made or the menu is open, in a game in the background, where the player chose both the size and the smoothing or a detail was given, nor in any run with fixed frames or a folder of its own, as every tool's is. On a machine that has never chosen it begins at two thirds of each side and lets the picture grow within seconds to what the card carries (PictureGrows); -picture-grows lets a tool's run do so too.
+// Watches how long the graphics card takes a picture and goes a rung down the ladder when it stays too slow (PictureStepped, PictureRungs, #1647): first the four samples a pixel for an edge filter, then a smaller picture, and only after the smallest do the clouds give way (CloudsWatched). A rung it goes down or up by itself is for this session and is written nowhere (Settings.RungThisSession); each step is said once in the log. Not in the first minute, while an island or a save is being made or the menu is open, in a game in the background, where the player chose both the size and the smoothing or a detail was given, nor in any run with fixed frames or a folder of its own, as every tool's is. On a machine that has never chosen it begins at two thirds of each side and lets the picture grow within seconds to what the card carries (PictureGrows); -picture-grows lets a tool's run do so too. Before all that come the small steps that hold the screen's own rate up to 120 (PictureAim), from half a minute after the start, for the session. No step of either is drawn while the view is still. -picture-follows lets a play build's start file, with a folder of its own, have what a player's own game has.
 public sealed class PictureWatched : MonoBehaviour
 {
     public const string GrowsFlag = "-picture-grows";
-    public const float From = 60f, Turning = 25f;
+    public const string FollowsFlag = "-picture-follows";
+    public const float From = 60f, AimsFrom = 30f, Turning = 25f;
 
     readonly FrameTiming[] timing = new FrameTiming[1];
     readonly PictureStepped pictures = new();
     readonly PictureGrows grows = new();
+    readonly PictureAim aim = new();
     PauseMenu menu;
     Quaternion looked = Quaternion.identity;
     bool growing, stood;
+    int due = Settings.NoRungKept;
+    string dueFor;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()
     {
-        if (!GameFolder.PlayersOwn && !CommandLine.Has(GrowsFlag)) return;
+        if (!GameFolder.PlayersOwn && !CommandLine.Has(GrowsFlag) && !CommandLine.Has(FollowsFlag)) return;
         var watch = new GameObject("Picture watched");
         DontDestroyOnLoad(watch);
         watch.AddComponent<PictureWatched>();
@@ -30,7 +34,9 @@ public sealed class PictureWatched : MonoBehaviour
 
     void Start()
     {
-        growing = ChoosesASize && !HasChosen;
+        bool asked = CommandLine.Has(GrowsFlag);
+        if (SettingsApplied.BeginsWhole && !asked) Settings.PictureRung = Settings.NoRungKept;
+        else growing = ChoosesASize && !HasChosen;
         if (growing) Draw(PictureRungs.Last, "this machine has not chosen yet, and it begins small");
     }
 
@@ -55,22 +61,51 @@ public sealed class PictureWatched : MonoBehaviour
             Grow();
             return;
         }
-        if (!ByItself || GameClock.FramesFixed || GameClock.Time < From || !Application.isFocused || PauseMenu.Open || Loading)
+        bool turns = TurnsNow();
+        if (!ByItself || GameClock.FramesFixed || GameClock.Time < AimsFrom || !Application.isFocused || PauseMenu.Open || Loading)
         {
             pictures.Forget();
+            aim.Forget();
             return;
         }
         bool told = Timed(out float card);
         float processor = told ? (float)(timing[0].cpuMainThreadFrameTime - timing[0].cpuMainThreadPresentWaitTime) * 0.001f : 0f;
+        if (!Aimed(card, processor, turns) || GameClock.Time < From) pictures.Forget();
+        else Steps(card, processor, turns);
+    }
+
+    bool Aimed(float card, float processor, bool turns)
+    {
+        if (!SettingsApplied.Aims) return true;
+        if (PictureAimed.Now.size != aim.Size) aim.Begin(PictureAimed.Now.size);
+        float may = PictureAim.Takes((float)Screen.currentResolution.refreshRateRatio.value, PicturePace.Most(Settings.Pictures, false, SystemInfo.batteryStatus == BatteryStatus.Discharging));
+        if (aim.Took(GameClock.FrameTookSeconds, card, processor, may, turns))
+        {
+            PictureAimed.Now.size = aim.Size;
+            Drawn($"for the screen's {1f / may:0} pictures a second, for this session");
+        }
+        return aim.Smallest;
+    }
+
+    void Steps(float card, float processor, bool turns)
+    {
+        if (due != Settings.NoRungKept)
+        {
+            if (!turns) return;
+            Settings.RungThisSession = due;
+            due = Settings.NoRungKept;
+            Drawn(dueFor);
+            return;
+        }
         int was = SettingsApplied.Rung;
         var (first, last) = PictureRungs.Range(Settings.Smoothing, Settings.PictureSize, Settings.Detail);
-        int rung = pictures.Took(GameClock.FrameTookSeconds, card, processor, was, first, last, SlowOver);
-        if (rung == was) return;
         float slowOver = SlowOver;
-        Settings.RungThisSession = rung;
-        Drawn("the graphics card stayed " + (rung > was
+        int rung = pictures.Took(GameClock.FrameTookSeconds, card, processor, was, first, last, slowOver);
+        if (rung == was) return;
+        due = rung;
+        dueFor = "the graphics card stayed " + (rung > was
             ? $"over {slowOver * 1000f:0} ms a picture for {PictureStepped.SlowFor:0} s"
-            : $"under {PictureStepped.QuickEnoughFrom(was) * 1000f:0.#} ms a picture for {PictureStepped.QuickFor:0} s") + ", for this session");
+            : $"under {PictureStepped.QuickEnoughFrom(was) * 1000f:0.#} ms a picture for {PictureStepped.QuickFor:0} s") + ", for this session";
     }
 
     static float SlowOver => CloudsLight.On ? PictureStepped.CardSlow : SlowPictures.CardSlow;

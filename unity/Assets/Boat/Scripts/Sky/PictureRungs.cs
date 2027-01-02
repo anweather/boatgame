@@ -36,11 +36,11 @@ public static class PictureRungs
         return Math.Clamp(rung, first, last);
     }
 
-    public static Drawn On(int rung, int smoothing, int size)
+    public static Drawn On(int rung, int smoothing, int size, int aimed = PictureSizes.Whole)
     {
         int edges = EdgeSmoothing.Known(smoothing), chosen = PictureSizes.Known(size);
         bool samples = edges == EdgeSmoothing.On || edges == EdgeSmoothing.ByItself && rung == WithSamples;
-        return new Drawn(chosen != PictureSizes.ByItself ? chosen : SizeOf(rung), samples ? Samples : 1, edges == EdgeSmoothing.ByItself && !samples);
+        return new Drawn(chosen != PictureSizes.ByItself ? chosen : Math.Min(SizeOf(rung), aimed), samples ? Samples : 1, edges == EdgeSmoothing.ByItself && !samples);
     }
 
     public static bool CloudsNext(int rung, int last) => rung >= last;

@@ -32,4 +32,12 @@ public class CloudsChoiceTests
     [TestCase("Intel", "Intel(R) Arc(TM) A770 Graphics", 16256)]
     [TestCase("Intel", "Intel(R) Arc(TM) B580 Graphics", 12216)]
     public void ACardWithSixGigabytesOfItsOwnDrawsTheFullOnes(string vendor, string card, int megabytes) => Assert.That(CloudsChoice.LightOn(vendor, card, megabytes), Is.False);
+
+    [TestCase("NVIDIA", "NVIDIA GeForce RTX 4080 SUPER", 16048, true)]
+    [TestCase("ATI", "AMD Radeon RX 6800 XT", 16338, true)]
+    [TestCase("NVIDIA", "NVIDIA GeForce RTX 2060", 5954, false)]
+    [TestCase("NVIDIA", "NVIDIA GeForce RTX 3070", 8018, false)]
+    [TestCase("Apple", "Apple M2 Max", 65536, false)]
+    [TestCase("Intel", "Intel(R) UHD Graphics 770", 16384, false)]
+    public void OnlyAStrongCardBeginsWithTheWholePicture(string vendor, string card, int megabytes, bool whole) => Assert.That(CloudsChoice.BeginsWhole(vendor, card, megabytes), Is.EqualTo(whole));
 }

@@ -342,6 +342,7 @@ public static class CommandLine
         new("-people", "player", "on (D66); -not people: the players' bodies are the robot (a name after it, Ice-cutter: the first player is that person)"),
         new("-people-shade-whole", "people", "off: past eleven metres a villager's shade is thrown by a third of their triangles (602); on: by all of them, to compare the frame's time"), new("-people-make-way", "people", "on (D66); -not people-make-way: townspeople walk through you (with -people the home village's, with -cap-town the caps')"),
         new("-people-try", "measure", "unset: no crowd timed; <folder>@<town, castle, city or world>:<x,y,z>:<way>"),
+        new("-picture-follows", "menu", "on in the player's own folder alone: the picture watched and a little smaller while the card cannot keep the screen's rate (ADR 0065); with the switch a game with a save folder of its own does so too, as a play build's start files ask"),
         new("-picture-grows", "menu", "on in the player's own folder alone: a machine that has never chosen its picture begins at two thirds of each side and lets it grow; with the switch a tool's run does so too"),
         new("-pso-started-again", "player", "off"),
         new("-quit-by-menu", "measure", "unset: no quit"),
