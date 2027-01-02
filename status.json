@@ -1,5 +1,5 @@
 {
- "at": "2027-01-01T15:13:49-07:00",
+ "at": "2027-01-01T19:14:30-07:00",
  "days": [
   {
    "d": "2026-12-19",
@@ -68,7 +68,7 @@
   },
   {
    "d": "2027-01-01",
-   "made": 3,
+   "made": 4,
    "done": 0
   }
  ],
@@ -76,9 +76,27 @@
   "open": 59,
   "all": 294
  },
- "workers": 5,
+ "workers": 4,
  "ask": null,
  "log": [
+  {
+   "title": "People who remember you",
+   "line": "A worker starts",
+   "at": "2027-01-01T19:14:30-07:00",
+   "url": "https://github.com/anweather/boatgame/blob/chore/cloud-briefs/725.md"
+  },
+  {
+   "title": "Quick, good talk",
+   "line": "Done, looks right",
+   "at": "2027-01-01T19:14:30-07:00",
+   "url": "https://github.com/anweather/boatgame/blob/stack/web-game-talk/docs/work/reviews/web-game/talk/README.md"
+  },
+  {
+   "title": "Cliff city loads sooner",
+   "line": "Done, Mac joins it",
+   "at": "2027-01-01T16:56:00-07:00",
+   "url": "https://github.com/anweather/boatgame/tree/bugfix/cliff-city-sooner"
+  },
   {
    "title": "36 pieces joined",
    "line": "In the main line",
@@ -132,24 +150,6 @@
    "line": "Six on a raft",
    "at": "2027-01-01T09:56:37-07:00",
    "url": "https://github.com/anweather/boatgame/actions/runs/53126580911"
-  },
-  {
-   "title": "Ways out of city pits",
-   "line": "Into build 7 now",
-   "at": "2027-01-01T07:50:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/bugfix/cities-hold-nobody/docs/work/reviews/islands-asked/cities-hold-nobody"
-  },
-  {
-   "title": "Web: six on a raft",
-   "line": "Checks passed",
-   "at": "2027-01-01T03:40:00-07:00",
-   "url": "https://github.com/anweather/boatgame/actions/runs/53126580911"
-  },
-  {
-   "title": "Dam and steps joined",
-   "line": "Build 7 in Unity",
-   "at": "2027-01-01T02:55:00-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-7/docs/work/reviews/seventh-build"
   }
  ]
 }
