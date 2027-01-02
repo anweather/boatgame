@@ -1,6 +1,7 @@
 // The moment as a page tells it to the server and what is believed of it: small words from lists both know, numbers within bounds, and only what was typed and said as text, cut to length. Whatever is not in the lists is left out or refuses the whole, so that no page can put words of its own before a mind but those a player typed. What somebody can do now is dealt anew on the server from these. What is sent goes in one message of the room's, so the oldest of what was said is left out when it would not fit (leanly). No browser, no server.
 import { cleaned, Long, Typed } from './deeds.js';
 import { isRow, Memory } from './memory.js';
+import { regardOf } from './regard.js';
 import { isSeen } from './today.js';
 import { SeaThings } from './world.js';
 
@@ -27,14 +28,14 @@ export function leanly(p, world, most = Sends) {
   return out;
 }
 
-export function sound(p, world, now = 0) {
+export function sound(p, world, now = 0, entry = {}, isWith = undefined) {
   const person = p && typeof p === 'object' && typeof p.who === 'string' ? world.people.get(p.who) : null;
   if (!person || !Whys.includes(p.why) || (p.why === 'happened' && !Whatever.includes(p.what)) || !world.sails(p.place)) return null;
   const places = [...world.places.keys()], topics = [...Object.keys(person.topics), 'asks', ...places], me = Number.isInteger(p.me) && p.me >= 0 && p.me < 16 ? p.me : 0, rows = (Array.isArray(p.rows) ? p.rows.slice(-12) : []).filter((r) => isRow(r, world) && r[1] === person.id), memory = new Memory(rows, { [person.id]: Math.max(-3, Math.min(3, Number.isInteger(p.worn) ? p.worn : 0)) }), day = Number.isInteger(p.day) && p.day > 0 && p.day < 1e5 ? p.day : 1, granted = memory.granted(person.id), place = p.place, want = world.wants(person.id, granted, day, place, yes(p.afloat) && !!person.crew), lines = linesOf(person);
   const m = {
     who: person.id, is: person.crew ? 'crew' : 'villager', why: p.why, place, afloat: yes(p.afloat) && !!person.crew, seen: some(p.seen, places.filter((k) => world.sails(k) && k !== p.place), 4), near: some(p.near, [...Things, ...world.people.keys()].filter((t) => t !== person.id), 18), held: SeaThings.includes(p.held) ? p.held : null, holds: SeaThings.includes(p.holds) ? p.holds : null,
     legs: !!(person.crew || person.hands), sits: yes(p.sits), spoken: ['spoken', 'said', 'words', 'given'].includes(p.why) || (p.why === 'happened' && yes(p.spoken)), comes: yes(p.comes), steers: yes(p.steers), busy: yes(p.busy), hinted: yes(p.hinted), quiet: yes(p.quiet), laid: Number.isInteger(p.laid) && p.laid > 0 ? Math.min(p.laid, 10) : 0, lit: Number.isInteger(p.lit) && p.lit > 0 ? Math.min(p.lit, 10) : 0, together: yes(p.together), sail: Sails.includes(p.sail) ? p.sail : 'none', hour: Hours.includes(p.hour) ? p.hour : 'day', fresh: yes(p.fresh), first: yes(p.first) || yes(p.fresh), day, me, rows, to: world.sails(p.to) ? p.to : null,
-    want: want && { id: want.id, at: want.place, shows: want.shows }, feels: memory.feels(person.id, person.dislikes, me), remembers: memory.tells(person.id, me, now), after: granted.at(-1) ?? null, granted, told: memory.told(person.id), knows: some(p.knows, [...world.words.keys()], 12), done: some(p.done, [...world.people.values()].flatMap((o) => o.wants.map((w) => `${o.id} ${w.id}`)), 40), friends: Number.isInteger(p.friends) && p.friends > 0 ? Math.min(p.friends, 7) : 0, taken: yes(p.taken), behind: yes(p.behind), yours: yes(p.yours), met: some(p.met, [...world.people.keys()], 12), said: (Array.isArray(p.said) ? p.said.slice(-40) : []).filter((l) => lines.has(l)), count: Number.isInteger(p.count) ? p.count : 0,
+    want: want && { id: want.id, at: want.place, shows: want.shows }, stands: (({ stage, company }) => ({ stage, company }))(regardOf(rows.filter((r) => r[0] === me), Number.isInteger(p.worn) ? p.worn : 0, entry, person, now, isWith)), remembers: memory.tells(person.id, me, now), after: granted.at(-1) ?? null, granted, told: memory.told(person.id), knows: some(p.knows, [...world.words.keys()], 12), done: some(p.done, [...world.people.values()].flatMap((o) => o.wants.map((w) => `${o.id} ${w.id}`)), 40), friends: Number.isInteger(p.friends) && p.friends > 0 ? Math.min(p.friends, 7) : 0, taken: yes(p.taken), behind: yes(p.behind), yours: yes(p.yours), met: some(p.met, [...world.people.keys()], 12), said: (Array.isArray(p.said) ? p.said.slice(-40) : []).filter((l) => lines.has(l)), count: Number.isInteger(p.count) ? p.count : 0,
     talk: (Array.isArray(p.talk) ? p.talk.slice(-8) : []).filter((t) => Array.isArray(t) && typeof t[1] === 'string').map(([who, text]) => [who === 1 ? 1 : 0, cleaned(text, Math.max(Typed, Long.letters))]).filter((t) => t[1]),
   };
   if (m.why === 'given' && !m.held) return null;

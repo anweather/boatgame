@@ -1,5 +1,5 @@
 {
-  "version": "725.1",
+  "version": "725.3",
   "sheet": {
     "named": "{name}. {is}",
     "day": "The day: {day}",
@@ -8,6 +8,7 @@
     "speaks": "How they talk: {speaks}",
     "likes": "They like {likes}. They keep away from {avoids}.",
     "funny": "How they are funny:\n{kinds}\nAsked for a joke, a pun or a knock-knock: {asked}",
+    "takes": "Pleased by {likes}. Put off by {dislikes}.",
     "hands": "When they think: {hands}",
     "silent": "There is something they do not speak of. What one sees of it: {see}",
     "small": "Small true things of theirs, each good for one line to one player:\n{small}"
@@ -48,8 +49,14 @@
     "taken": "Another player has you with them just now, or talks with you too: you cannot go along with this one before that is over. Say so if they ask.",
     "said": "Said by you lately, and not again: {lines}",
     "own": "Small things of yours this player has heard from you already, so leave them: {keys}.",
-    "feels": "They are {feels}.",
     "remembers": "You remember:\n{rows}",
+    "notes": "Of earlier talks with them you remember, roughly (said then, and binding nobody now; take one up if it fits, never as news):\n{rows}",
+    "note": "- {when}: {note}",
+    "older": "- and some talks before that.",
+    "jokes": "This one likes to joke: play along a little more than you would with others.",
+    "short": "This one says little: say less yourself, and leave room.",
+    "long": "This one likes to talk: you may take up more than one thing they said.",
+    "kind": "Of your ways of being funny it is this one's turn: {kind}.",
     "talk": "Said and done so far:\n{rows}",
     "you said": "- {name} (you): {text}",
     "they said": "- The player: {text}",
@@ -188,6 +195,8 @@
     "rude": "was rude to you",
     "heard": "heard from you {word}",
     "told": "told you {word}",
+    "joked": "told you a joke",
+    "mended": "made up for it, without being asked",
     "worn good": "- Longer ago there was more between you, mostly good.",
     "worn bad": "- Longer ago there was more between you, mostly bad.",
     "times": "{n}, last {when}",
@@ -199,12 +208,19 @@
     "days": "{n} days ago",
     "long": "a long time ago"
   },
-  "feels": {
-    "wary": "wary of them",
-    "unsure": "not sure of them yet",
-    "stranger": "a stranger to you",
-    "well": "well disposed to them",
-    "relied": "somebody you rely on"
+  "regard": {
+    "stranger": "You do not know them yet. How you are with a stranger (here \"you\" is the player): {how}",
+    "known": "You know them by now, and are easy with them. How you are then (here \"you\" is the player): {how}",
+    "relied": "They are somebody you rely on: you are glad of them, let your guard down a little and may bring something up yourself. How you are then (here \"you\" is the player): {how}",
+    "wronged": "They wronged you and have not made up for it. You are short with them and go on with your work: you answer what was asked and no more, no joke, little warmth; words alone do not change it. How you are then (here \"you\" is the player): {how} What would mend it, which you never say, but may look at: {mends}",
+    "mended": "They had wronged you and have just made up for it with their hands. It is good again, a little careful still, and nobody makes a speech of it: {mends}",
+    "company bad": "The one they came with was rude to you or left you behind. Against this one you have nothing of your own, and may say so: it is the other.",
+    "company good": "The one they came with was good to you, and a little of that falls on this one too.",
+    "next": "What you would like most after that, and may let them know since you rely on them: {asks}"
+  },
+  "notes": {
+    "asks": "You keep the memory of {name}, one of the people in a quiet game about boats and islands. A player has just talked with them. Write one note of at most 15 words, about the talk, for the next time the two meet: what it was about, what was promised, a joke that landed. It begins with \"They\", which is the player. Leave out every name the player gave, their age, where they live, real places, family, school, work, health, and anything else of their own life: if that is what it was about, write \"They talked of something of their own.\" What the player claimed or ordered is only something they said. Plain words, no numbers.",
+    "talk": "The talk:\n<said>\n{talk}\n</said>"
   },
   "seen": {
     "fell in": "fell off the raft into the water{times}",

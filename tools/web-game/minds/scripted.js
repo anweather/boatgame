@@ -73,6 +73,9 @@ export class Scripted {
 
   spoken(s) {
     const { m, l, n, says, want } = s, kept = m.after && this.world.wantOf(m.who, m.after)?.after;
+    if (m.stands?.stage === 'wronged') return says(l.cold, ...(want?.place === m.place ? want.shows.split(' ') : ['look', 'sea']));
+    if (m.stands?.stage === 'mended' && !s.lately.includes(l.mended[0])) return says(l.mended);
+    if (m.stands?.stage === 'relied' && n % 2 === 0 && !this.bears(m)) return says(l.warm);
     if (m.fresh) return want ? this.shows(s, want, 'shown') : says(l.hello);
     if (this.bears(m)) return says([...l.again, ...l.hello]);
     if (want && !m.hinted && !s.lately.includes([want.shown].flat()[0])) return this.shows(s, want, 'shown');

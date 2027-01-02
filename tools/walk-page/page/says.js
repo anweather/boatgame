@@ -31,7 +31,7 @@ export const Says = {
   worldsNote: 'Your worlds are saved in this browser. Clearing its history and data removes them.',
   computer: 'Some characters are played by a computer.',
   ai: 'Some characters use AI.',
-  aiSent: 'What you type to them may be sent to an AI company. Leave out names and addresses.',
+  aiSent: 'What you type to them may be sent to an AI company, and short notes of your talks are saved with your world. Leave out names and addresses.',
   skipIntro: 'Skip the intro',
   speedTest: "Test my device's speed",
   joins: (who, place) => `Join ${who} ${place}`,
@@ -173,7 +173,7 @@ export const Says = {
   faces: { Good: 'Good', 'So so': 'OK', 'Not good': 'Bad' },
 
   ownWords: 'Type a message',
-  aiNote: 'AI answers, through an AI company. Leave out names and addresses.',
+  aiNote: 'AI answers, through an AI company, and short notes are saved. Leave out names and addresses.',
   computerNote: 'A computer answers, not a person.',
   toYou: (text) => `To you: ${text}`,
   toOther: (name, text) => `To ${name}: ${text}`,

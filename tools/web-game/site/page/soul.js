@@ -1,13 +1,13 @@
-// A villager with a mind: one of the people the town already has (walk-page's life.js), who turns to whoever comes to them, listens, speaks, points, sits up, walks over to a thing and works at it, and goes back to what they did. Nothing here decides what they do; the villager is given back as they were when it is over.
+// A villager with a mind: one of the people the town already has (walk-page's life.js), who turns to whoever comes to them, listens, speaks, points, sits up, walks over to a thing and works at it, and goes back to what they did. How they do it is given from outside (`manner`, minds/regard.js): whom they know they notice from some way off, whom they rely on they come to meet, and whoever wronged them gets a shoulder and their back, and they go on with their work. Nothing here decides what they do; the villager is given back as they were when it is over.
 import { Who } from './friends.js';
 import { flatFar, Walker } from './walker.js';
 
-const Postures = { sit: 'on a seat', floor: 'on the ground' }, Pace = 1.15, Ponders = 2;
+const Postures = { sit: 'on a seat', floor: 'on the ground' }, Pace = 1.15, Ponders = 2, Shoulder = 1.1, Back = 2.5, Notices = 5, Steps = 3, Again = 60e3;
 const soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v);
 
 export class Soul {
   constructor(voyage, place, v, person) {
-    Object.assign(this, { voyage, place, v, person, was: { p: v.p, kind: v.kind, turn: v.turn, stands: v.stands }, minds: false, speaksFor: 0, thinks: 0, looks: null, gesture: null, job: null });
+    Object.assign(this, { voyage, place, v, person, was: { p: v.p, kind: v.kind, turn: v.turn, stands: v.stands }, minds: false, speaksFor: 0, thinks: 0, looks: null, gesture: null, job: null, manner: null, noticed: 0 });
     v.mind = person.id;
   }
 
@@ -79,6 +79,9 @@ export class Soul {
     if (this.looks && (this.looks.for -= dt) < 0) this.looks = null;
     this.waves(dt);
     if (this.job && !this.minds) return this.works(dt);
+    if (this.manner?.turns && (this.minds || this.speaksFor > 0) && !Postures[v.kind] && !this.looks) return this.coldly(player, eyes);
+    if (this.minds) this.noticed = 0;
+    if (!this.minds && this.speaksFor <= 0 && !this.looks && this.notices(dt, player)) return this.greets(player, eyes);
     if (!this.minds && this.speaksFor <= 0 && !this.looks) {
       if (this.walker && flatFar(this.at, this.was.stands) > 0.6) return void (this.job = { at: this.was.stands, there: false, gone: 0, home: true, quick: 1 });
       return this.back();
@@ -88,6 +91,36 @@ export class Soul {
     if (!seated) v.turn = aside;
     v.eyes = this.looks ? [this.at[0] + Math.sin(aside) * 20, this.at[1] + 2.4, this.at[2] + Math.cos(aside) * 20] : eyes;
     this.puts(this.speaksFor > 0 ? `talking, ${seated ?? 'standing'}` : this.thinks > 0 ? this.ponders(seated ?? 'standing') : seated ? `hands in the lap, ${seated}` : 'listening, standing');
+  }
+
+  coldly(player, eyes) {
+    const { v, was } = this, says = this.speaksFor > 0;
+    v.kind = 'stand';
+    v.turn = this.toward(player) + (says ? Shoulder : Back);
+    v.eyes = says ? eyes : undefined;
+    if (says) return this.puts('talking, standing');
+    if (v.p !== was.p) Object.assign(v, { p: was.p, beat: -1 });
+  }
+
+  notices(dt, player) {
+    const within = this.manner?.notices ?? 0, far = flatFar(this.at, player);
+    if (!within || far > within + 3) this.noticed = 0;
+    if (!within || (far > within && !this.noticed)) return false;
+    this.noticed += dt;
+    return this.noticed < Notices;
+  }
+
+  greets(player, eyes) {
+    const { v, manner: { comes } } = this, far = flatFar(this.at, player), seated = Postures[v.kind];
+    v.eyes = eyes;
+    if (seated) return;
+    v.kind = 'stand';
+    v.turn = this.toward(player);
+    this.puts('listening, standing');
+    if (!comes || far < comes + 1 || this.hasCome > performance.now() - Again) return;
+    this.hasCome = performance.now();
+    const step = Math.min(Steps, far - comes), yaw = this.toward(player);
+    this.goes([this.at[0] + Math.sin(yaw) * step, this.at[2] + Math.cos(yaw) * step], 'listening, standing', 7, () => {}, { does: 'greets', quick: 1.1, faces: player });
   }
 
   ponders(how) {

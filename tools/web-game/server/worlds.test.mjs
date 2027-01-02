@@ -165,6 +165,7 @@ test('the kept file of each format opens as it did', o, async () => {
     writeFileSync(join(at, `${raw.code}.json`), JSON.stringify(raw));
     const b = await begun(at), ann = await b.comes(raw.code, 1, 1), bo = await b.comes(raw.code, 2, 2);
     assert.deepEqual([ann.hi.world.mine.place, ann.hi.world.rows.length, ann.hi.world.rafts[0].glass, bo.hi.world.mine.on, bo.hi.kept.length, bo.hi.hungs, bo.hi.world.name], ['cap-landing', 3, [[2, 5]], 1, 2, 1, 'Two Gulls'], `format ${v}`);
+    assert.deepEqual([ann.hi.world.day, ann.hi.world.regard, bo.hi.world.regard], v < 3 ? [null, {}, {}] : [raw.crew[0].day, { ...raw.crew[0].regard, loth: { tone: raw.crew[0].regard.loth.tone } }, {}], `format ${v}: what the people have learnt of each, and bad company is left behind by who comes alone`);
     await b.ends();
   }
 });

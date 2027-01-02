@@ -23,6 +23,8 @@ What one of the game's own people does next, for the web game (briefs 651, 666 a
 | `../site/page/hold.js` | the cord, the pole and the glass-blower's fire: tried alone, held by two, the mark after |
 | `../site/page/overhears.js` | lets the two of a talk walk together and speak |
 | `../site/page/keeping.js` | which page moves them when several play; the others show them (`tools/walk-sail/page/folk.js` packs what is told) |
+| `regard.js` | what a player is to somebody: five stages out of deeds, the tone of typed words and whom they came with; what a deed is worth to whom (`takes` in `people.json`), what mends a wrong (`mends`), and what one sees of it (`mannersOf`) |
+| `notes.js` | the short note that stays of a talk: what may stand in it; how a player talks; which way of being funny made them laugh |
 | `memory.js`, `tiers.js` | rows of who did what; how deep somebody thinks: `talkOf` says what kind of talk a moment is, the table `Goes` where that kind goes, `Depth` which model that is, its effort and its time |
 | `answers.mjs`, `costs.mjs` | play the mind by hand; what an hour costs, counted from asked questions |
 | `talk-costs.mjs` | what a talk of ten turns costs by that table, thinking ahead included |

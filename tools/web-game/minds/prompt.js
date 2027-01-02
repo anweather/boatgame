@@ -1,6 +1,8 @@
 // Puts the words for a mind together; the words themselves are data (steering/, steering.js). First what never changes (what a good line does, how people are funny, what is protected, the places, one person), so that it is kept by whoever answers and paid once; then the moment, made by the game from names it knows, with what this player did today; and set apart at the end what a player typed, as something heard and not something to obey. What somebody never speaks of is not in it: only what one sees of it, and that there is something. The answer's shape is one for all, for a shape that changed with every moment would have to be learnt anew each time, and `say` stands first in it, so that it can be said while the rest is still being written: the list of the moment stands in the words, and the gate (deeds.js) holds to it. No browser, no server.
 import { Deeds, Does, dealt, isAsked, mayDo, roomOf } from './deeds.js';
 import { partOf, WhosThere, whoOf } from './knock.js';
+import { whenOf } from './memory.js';
+import { Tones } from './regard.js';
 import { factsOf, holds } from './scripted.js';
 import { filled } from './steering.js';
 import { Depth } from './tiers.js';
@@ -9,11 +11,11 @@ import { wishOf } from './typed.js';
 
 const text = { type: 'string' };
 export const Shape = {
-  type: 'object', additionalProperties: false, required: ['say', 'deed', 'with', 'offers', 'then', 'uses'],
+  type: 'object', additionalProperties: false, required: ['say', 'deed', 'with', 'offers', 'then', 'uses', 'tone'],
   properties: {
     say: text, deed: { type: 'string', enum: Deeds }, with: text,
     offers: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['do', 'with', 'say'], properties: { do: { type: 'string', enum: Does }, with: text, say: text } } },
-    then: text, uses: text,
+    then: text, uses: text, tone: { type: 'string', enum: Tones },
   },
 };
 
@@ -24,10 +26,15 @@ export function placesOf(world) {
   return [...world.places.values()].map((p) => filled(w[p.reach === 'told' ? 'hearsay' : 'place'], p)).join('\n');
 }
 
+function takesOf({ takes = {} }, w) {
+  const of = (sign) => Object.values(takes).filter(([much]) => much * sign > 0).map(([, is]) => is).join('; ');
+  return of(1) && of(-1) ? filled(w.takes, { likes: of(1), dislikes: of(-1) }) : '';
+}
+
 export function sheetOf(world, who) {
   const s = world.sheets.get(who), { sheet: w } = world.steering.words;
   if (!s) return `${world.people.get(who).about}.`;
-  return lines([filled(w.named, s), filled(w.day, s), filled(w.good, s), filled(w.bad, s), filled(w.speaks, s), filled(w.likes, { likes: listed(s.likes), avoids: listed(s.avoids) }), filled(w.funny, { kinds: s.funny.kinds.map(({ is, how }) => `- ${is}: ${how}`).join('\n'), asked: s.funny.asked }), filled(w.hands, s), filled(w.silent, s.never), s.small && filled(w.small, { small: s.small.map(({ key, is }) => `- [${key}] ${is}`).join('\n') }), s.crew, s.main]);
+  return lines([filled(w.named, s), filled(w.day, s), filled(w.good, s), filled(w.bad, s), filled(w.speaks, s), filled(w.likes, { likes: listed(s.likes), avoids: listed(s.avoids) }), filled(w.funny, { kinds: s.funny.kinds.map(({ is, how }) => `- ${is}: ${how}`).join('\n'), asked: s.funny.asked }), takesOf(world.people.get(who), w), filled(w.hands, s), filled(w.silent, s.never), s.small && filled(w.small, { small: s.small.map(({ key, is }) => `- [${key}] ${is}`).join('\n') }), s.crew, s.main]);
 }
 
 export function stands(world, who, tier) {
@@ -59,6 +66,11 @@ export function seenToday(m, world) {
   return tellsToday(m.today, m.who, world).map(({ key, what, thing, n, when }) => filled(now['today row'], { key, is: filled(w[what], { n, thing: thing === m.who ? 'you' : world.called(thing), times: n > 2 ? filled(w.often, { n }) : n > 1 ? w.twice : '', days: n === 1 ? w['a day'] : filled(w.days, { n }) }), when: w[when] })).join('\n');
 }
 
+function standsWith(m, world) {
+  const { regard: w } = world.steering.words, { stage, company } = m.stands, { grows } = world.sheets.get(m.who) ?? {}, next = stage === 'relied' && world.left(m.who, m.granted).filter((x) => x.id !== m.want?.id && !x.needs).at(-1);
+  return [grows && filled(w[stage], { how: grows[stage === 'wronged' ? 'gone' : stage], mends: grows.mended }), company && filled(w[`company ${company}`]), next && filled(w.next, next)].filter(Boolean);
+}
+
 function justNow(m, world) {
   const { just: w, happened } = world.steering.words;
   if (m.why === 'spoken') return w[m.fresh ? 'first' : 'again'];
@@ -86,8 +98,10 @@ export function now(m, world, tier) {
   if (m.taken && m.is === 'crew') put('taken');
   if (m.said?.length) put('said', { lines: m.said.slice(-4).join(' ') });
   if (m.own?.length) put('own', { keys: m.own.join(', ') });
-  put('feels', { feels: all.feels[m.feels] ?? all.feels.stranger });
+  out.push(...standsWith(m, world));
   if (m.remembers?.length) put('remembers', { rows: remembered(m, world, depth.rows) });
+  if (m.notes?.length) put('notes', { rows: [...m.notes.map((o) => filled(w.note, { when: whenIn(all.rows, whenOf(o.at, m.now)), note: o.text })), ...(m.older ? [w.older] : [])].join('\n') });
+  if (m.habit) put(m.habit);
   const talk = (m.talk ?? []).slice(-depth.talk);
   if (talk.length) put('talk', { rows: talk.map(([who, said]) => filled(w[who ? 'you said' : 'they said'], { name: world.called(m.who), text: quoted(said) })).join('\n') });
   if (m.today?.length) put('today', { rows: seenToday(m, world) });
@@ -97,6 +111,7 @@ export function now(m, world, tier) {
   const room = roomOf(m), at = partOf(m), wish = isAsked(m) && !at && wishOf(m.words ?? m.chose?.say ?? ''), twice = all['heard twice'];
   if (at) out.push(filled(all.knocks[at.part], { twice, name: quoted(at.name ?? ''), ask: at.name ? quoted(whoOf(at.name)) : WhosThere }));
   if (wish) out.push(filled(all.wishes[wish], { twice }));
+  if (wish && Number.isInteger(m.kind) && sheet?.funny.kinds.length > 1) put('kind', { kind: sheet.funny.kinds[m.kind].is });
   if (!['begins', 'who', 'asks', 'name'].includes(at?.part)) put('room', { n: room.told });
   if (m.why === 'words') put('typed', { text: quoted(m.words) });
   return out.join('\n\n');

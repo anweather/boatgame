@@ -2,28 +2,25 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { mostOf, paidFor } from './purse.mjs';
+import { Standing } from './standing.mjs';
 import { Steers } from './steering.mjs';
 
 const home = ['./minds/', '../minds/'].map((d) => new URL(d, import.meta.url)).find((d) => existsSync(fileURLToPath(new URL('world.js', d)))), read = (f) => JSON.parse(readFileSync(new URL(f, home), 'utf8')), part = (f) => import(new URL(f, home).href);
-const [{ World }, { keepsTo, passes, sayIn, soFar }, { sound }, { Shape, now: nowOf, onceMore, stands }, { asksMachine, isRude }, { Depth, isDeep, talkOf, thinksNow, tierOf }, { isRow, Memory }, { atOnce, nameIn, partOf }, { Files, steeringOf, wrongIn, wrongInSheet }] = await Promise.all(['world.js', 'deeds.js', 'moment.js', 'prompt.js', 'scripted.js', 'tiers.js', 'memory.js', 'knock.js', 'steering.js'].map(part));
+const [{ World }, { keepsTo, passes, sayIn, soFar }, { sound }, { Shape, now: nowOf, onceMore, stands }, { asksMachine, isRude }, { Depth, isDeep, talkOf, thinksNow, tierOf }, { isRow }, { atOnce, nameIn, partOf }, { filled, Files, steeringOf, wrongIn, wrongInSheet }, { notable, NoteShape }] = await Promise.all(['world.js', 'deeds.js', 'moment.js', 'prompt.js', 'scripted.js', 'tiers.js', 'memory.js', 'knock.js', 'steering.js', 'notes.js'].map(part));
 export const Within = 2400, Heard = 5700, Patient = 6000, Patience = 1300, Spare = 3000, Rest = 4000, Plans = 600e3, Day = 86400e3, AtOnce = { all: 24, address: 8 }, Fails = 4, Rests = 60e3, RestsLong = 300e3;
 const steeringIn = () => ({ rules: readFileSync(new URL(`steering/${Files[0]}`, home), 'utf8'), words: read(`steering/${Files[1]}`) });
 const BrokenOff = 'broken off', TooDear = 'the purse is empty', Hows = { words: 'typed', said: 'chosen', spoken: 'walked up' }, Busy = [429, 529], NotPaid = (e) => (e?.status >= 400 && e.status < 500 && ![408, 499].includes(e.status)) || e?.status === 529, wait = (ms) => new Promise((r) => setTimeout(r, ms));
-
-export function remembers({ rows, worn }, row) {
-  const all = new Memory(rows, worn);
-  all.adds(row);
-  return { rows: all.rows, worn: all.worn };
-}
 
 export function worldIn() {
   const { people, words, overheard } = read('people.json');
   return new World({ places: read('places.json'), people, words, story: read('story.json'), overheard, steering: steeringOf(steeringIn()), sheets: Object.fromEntries(people.map(({ id }) => [id, read(`people/${id}.json`)])) });
 }
 
+export const remembers = new Standing(worldIn());
+
 export class Minds {
   constructor({ door, purse, world = worldIn(), clock = () => Date.now(), within = Within, heard = Heard, patient = Patient, patience = Patience, most = AtOnce, again = 150, spare = null, slower = 1, words = null }) {
-    Object.assign(this, { door, purse, world, clock, within, heard, patient, patience, most, again, spare, slower, asking: new Map(), aheads: new Map(), planned: new Map(), failed: 0, restsTill: 0, steers: new Steers({ own: steeringIn(), sheets: world.sheets, folder: words, checks: { steeringOf, wrongIn, wrongInSheet }, clock }) });
+    Object.assign(this, { door, purse, world, clock, within, heard, patient, patience, most, again, spare, slower, asking: new Map(), aheads: new Map(), planned: new Map(), talked: new Map(), thoughtAhead: new Map(), standing: new Standing(world), failed: 0, restsTill: 0, steers: new Steers({ own: steeringIn(), sheets: world.sheets, folder: words, checks: { steeringOf, wrongIn, wrongInSheet }, clock }) });
     this.steers.looks(world);
   }
 
@@ -59,8 +56,10 @@ export class Minds {
     return said;
   }
 
-  hadReady(many) {
+  hadReady(many, seat = null) {
     this.purse.count('thought ahead: taken', many);
+    this.thoughtAhead.get(seat)?.();
+    this.thoughtAhead.delete(seat);
   }
 
   plans(seat, p, { say, then }) {
@@ -102,11 +101,28 @@ export class Minds {
     return this.asking.has(seat) ? 'too many' : '';
   }
 
-  async thought(p, { seat, ...whose }, { says, ahead, times }) {
+  async thought(p, whose, how) {
+    const now = this.clock(), { crew = null, seat } = whose, kept = crew && this.world.people.has(p?.who) ? this.standing.looksAt(p, crew, { now, isWith: whose.isWith }) : null, m = sound({ ...p, day: Math.floor(now / Day) }, this.world, now, kept?.entry, kept?.isWith);
     if (!this.door) return 'no door';
-    this.steers.looks(this.world);
-    const now = this.clock(), m = sound({ ...p, day: Math.floor(now / Day) }, this.world, now);
     if (!m) return this.purse.count('unsound'), 'unsound';
+    if (kept) Object.assign(m, kept, { entry: undefined, isWith: undefined, kind: ['joke', 'story'].includes(talkOf(m)) ? kept.kind : null });
+    const answer = await this.thinksOf(m, whose, { ...how, now });
+    if (crew && typeof answer !== 'string') this.learns(m, whose, answer, { now, ahead: how.ahead, seat });
+    return answer;
+  }
+
+  learns(m, whose, answer, { now, ahead, seat }) {
+    const { crew, mates = () => [], touches = () => {} } = whose, own = mates(), does = () => this.standing.heard(crew, m, answer, { now, mates: own, isJoke: talkOf(m) === 'joke' });
+    if (ahead) return this.thoughtAhead.set(seat, does);
+    does();
+    if (answer.tone) touches([crew, ...own]);
+    if (m.why !== 'words') return;
+    if (this.talked.get(seat)?.who !== m.who) this.over(seat);
+    this.talked.set(seat, { who: m.who, crew, whose, talk: [...m.talk, [1, answer.say]] });
+  }
+
+  async thinksOf(m, { seat, ...whose }, { says, ahead, times, now }) {
+    this.steers.looks(this.world);
     if (m.why === 'words' && asksMachine(m.words)) return 'asks a machine';
     if ([m.words, m.chose?.say].some((text) => text && isRude(text))) return 'rude';
     if (ahead && !['said', 'spoken'].includes(m.why)) return 'nothing to say';
@@ -214,6 +230,27 @@ export class Minds {
     } finally {
       pays(paid);
     }
+  }
+
+  async over(seat) {
+    const on = this.talked.get(seat);
+    this.talked.delete(seat);
+    if (!on || !this.door || this.purse.sinks() > 1 || on.talk.filter(([who]) => !who).length < 2) return false;
+    const { notes: w } = this.world.steering.words, { model, effort, out } = Depth.note, now = filled(w.talk, { talk: on.talk.map(([who, said]) => `${who ? this.world.called(on.who) : 'The player'}: ${said.replace(/[<>]/g, ' ')}`).join('\n') }), stays = [filled(w.asks, { name: this.world.called(on.who) })], pays = this.purse.takes(mostOf(model, { stays, now, out }), on.whose);
+    if (!pays) return false;
+    let paid = null, note = null;
+    try {
+      const { text: json, used } = await this.asks({ model, effort, stays, now, shape: NoteShape, out, within: this.heard, signal: AbortSignal.timeout(this.heard), hears: null });
+      paid = paidFor(model, used);
+      note = notable(JSON.parse(json).note, this.world);
+    } catch (e) {
+      if (NotPaid(e)) paid = 0;
+    } finally {
+      pays(paid);
+    }
+    this.purse.count(`notes of talks: ${note ? 'kept' : 'not kept'}`);
+    if (note) this.standing.notes(on.crew, on.who, note, this.clock());
+    return !!note;
   }
 
   async asks(asked) {

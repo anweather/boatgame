@@ -22,6 +22,7 @@ export const Depth = {
   simple: { every: 0, spoken: true, model: 'claude-haiku-5-5', effort: 'low', out: 400, talk: 6, rows: 6 },
   crew: { every: 20, spoken: true, model: 'claude-haiku-5-5', effort: 'low', out: 400, talk: 8, rows: 12 },
   main: { every: 60, spoken: true, model: 'claude-sonnet-5-5', effort: 'low', out: 700, talk: 8, rows: 12, plans: true },
+  note: { every: 0, spoken: false, model: 'claude-haiku-5-5', effort: 'low', out: 80, talk: 8, rows: 0 },
   middle: { every: 0, spoken: true, model: 'claude-sonnet-5-5', effort: 'low', out: 700, talk: 8, rows: 12, within: 5000 },
   deep: { every: 0, spoken: true, model: 'claude-opus-5-5', effort: 'low', out: 900, talk: 8, rows: 12, thinks: true, within: 7000 },
   deeper: { every: 0, spoken: true, model: 'claude-opus-5-5', effort: 'medium', out: 2400, talk: 8, rows: 12, thinks: true, within: 9000 },

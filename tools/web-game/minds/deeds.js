@@ -1,6 +1,7 @@
 import { isFoul } from './foul.js';
 import { isKnock, isName, nameIn, partOf, underIt } from './knock.js';
 
+import { Tones } from './regard.js';
 import { ownIn, usedIn } from './today.js';
 
 export { isFoul };
@@ -181,5 +182,5 @@ export function passes(answer, m, world) {
   const offers = m.spoken ? threeOf(answer.offers, mayDo(after(m, { deed, with: thing }), world), m.hour, underIt(say, at)) : [];
   const used = say ? usedIn(say, answer.uses, m.today ?? [], m.who, world) : [];
   const own = say ? ownIn(say, answer.uses, world.sheets.get(m.who)?.small) : [];
-  return { deed, with: thing, say, offers, ...(used.length ? { used } : {}), ...(own.length ? { own } : {}), ...(at?.part === 'name' && isEnd(answer.then, say) ? { then: cleaned(answer.then, 400) } : {}), ...(say && say !== whole ? { cut: true } : {}), ...(answer.learns && world.words.has(answer.learns) ? { learns: answer.learns } : {}), ...(answer.faces && world.sails(answer.faces) ? { faces: answer.faces } : {}) };
+  return { deed, with: thing, say, offers, ...(used.length ? { used } : {}), ...(own.length ? { own } : {}), ...(m.why === 'words' && Tones.includes(answer.tone) ? { tone: answer.tone } : {}), ...(at?.part === 'name' && isEnd(answer.then, say) ? { then: cleaned(answer.then, 400) } : {}), ...(say && say !== whole ? { cut: true } : {}), ...(answer.learns && world.words.has(answer.learns) ? { learns: answer.learns } : {}), ...(answer.faces && world.sails(answer.faces) ? { faces: answer.faces } : {}) };
 }

@@ -5,7 +5,7 @@ import { WebSocketServer } from 'ws';
 import { Addresses, areaOf, Bucket, Limits, neighbourhood, widened } from './limits.mjs';
 import { keeperOf, toldOf, wentOf } from './hears.mjs';
 import { asksOf } from './asks.mjs';
-import { isCode, isDid, isKey, isLeft, isPeer, isRoom, keptOf, Parties, peerOf } from './parties.mjs';
+import { isCode, isDid, isKey, isLeft, isPeer, isRoom, isSaw, keptOf, Parties, peerOf } from './parties.mjs';
 import { movedOn, whereIn } from './nears.mjs';
 import { cleaned, commonOf, crewOf, lies, isPlain as plain, ownOf } from './world.mjs';
 
@@ -242,6 +242,7 @@ export class RoomServer {
       clearTimeout(line.timer);
       line.waits.clear();
       line.owed.clear();
+      if (line.seat) this.talkIsOver(line.seat);
       if (line.seat) code === 1000 || code === 1001 ? this.parties.goes(line.seat, line, this.clock()) : this.parties.dropped(line.seat, line);
     });
   }
@@ -303,6 +304,8 @@ export class RoomServer {
     if (word.t === 'leave' && isLeft(word.v)) return void (this.parties.keeps(line.seat, word.v, now) ? this.stores(line.seat.party, line) : this.excess(line, now));
     if (word.t === 'think' && Number.isSafeInteger(word.n)) return void this.thinks(line, word, now);
     if (word.t === 'did' && isDid(word.v)) return void (this.parties.did(line.seat, word.v, this.day()) ? this.stores(line.seat.party, line) : this.excess(line, now));
+    if (word.t === 'saw' && isSaw(word.v)) return void (this.parties.saw(line.seat, word.v, this.day()) && this.stores(line.seat.party, line));
+    if (word.t === 'over') return void this.talkIsOver(line.seat);
     if (word.t === 'keep') return this.keeps(line, word, now);
     if (word.t === 'crew' && isKey(word.key)) return this.enlists(line, word.key);
     if (word.t === 'out' && isRoom(word.r)) {
@@ -314,6 +317,10 @@ export class RoomServer {
     line.waits.delete(word.r);
     this.stood(line, word);
     if (!this.parties.enters(line.seat, word.r, presence)) this.excess(line, now);
+  }
+
+  async talkIsOver(seat) {
+    if (await this.minds?.over?.(seat)) this.stores(seat.party);
   }
 
   keeps(line, word, now) {
@@ -339,11 +346,13 @@ export class RoomServer {
     if (!this.minds?.on || !plain(word.p)) return answers(null);
     const kept = word.p.why === 'words' ? 0 : this.limits.keptForWords, { party } = line.seat, ahead = word.a === 1;
     if (Number.isInteger(word.u) && word.u > 0) this.minds.notAsked(Math.min(word.u, 5));
-    if (Number.isInteger(word.h) && word.h > 0) this.minds.hadReady(Math.min(word.h, 5));
+    if (Number.isInteger(word.h) && word.h > 0) this.minds.hadReady(Math.min(word.h, 5), line.seat);
     const mayAsk = ahead ? line.aheads.takes(1, now) : line.thoughts.filled(now) >= kept + 1 && line.thoughts.takes(1, now);
     if (!mayAsk || !line.address.thoughts.takes(1, now)) return answers(ahead ? null : this.minds.counts(word.p, 'too many'));
     const says = word.s === 1 ? (say, whole) => this.tell(line, JSON.stringify({ t: 'says', n: word.n, say, whole })) : null;
-    answers(await this.minds.thinks(word.p, { party: party.code, address: areaOf(line.address.name), seat: line.seat, common: party.common, person: line.seat.crew?.id ?? line.seat.peer }, { says, ahead }));
+    const { seat } = line, { crew } = seat;
+    answers(await this.minds.thinks(word.p, { party: party.code, address: areaOf(line.address.name), seat: line.seat, common: party.common, person: crew?.id ?? seat.peer, ...(crew ? { crew, isWith: (id) => this.parties.isWith(seat, id), mates: () => this.parties.matesOf(seat), touches: (all) => this.parties.touches(party, all) } : {}) }, { says, ahead }));
+    if (crew && !ahead) this.stores(party, line);
   }
 
   leaves(line, now) {
@@ -384,7 +393,7 @@ export class RoomServer {
     if (why === 'gone') line.address.comes.has -= this.limits.missCosts;
     if (why) return this.ends(line, why);
     line.seat = seat;
-    this.tell(line, JSON.stringify({ t: 'hi', peer: seat.peer, makes: seat.makes, shut: seat.party.shut, kept: seat.party.kept, minds: !!this.minds?.on, did: seat.party.done, ...(({ all, ...rest }) => rest)(keptOf(seat.party)), ...(this.worlds?.on ? { keeps: true, world: this.worldFor(seat) } : {}) }));
+    this.tell(line, JSON.stringify({ t: 'hi', peer: seat.peer, makes: seat.makes, shut: seat.party.shut, kept: seat.party.kept, minds: !!this.minds?.on, learns: !!this.parties.remembers, did: seat.party.done, ...(({ all, ...rest }) => rest)(keptOf(seat.party)), ...(this.worlds?.on ? { keeps: true, world: this.worldFor(seat) } : {}) }));
   }
 
   fillsAlone(code, key, { address }) {
@@ -398,7 +407,7 @@ export class RoomServer {
 
   worldFor({ party, crew }) {
     const { world } = party, { sea, name, played, made, rafts, hour, common } = world, { mast, folk } = lies(world, this.time()), [gone, ...morning] = common ? (crew?.mine?.dawn ?? [0]) : [world.gone, ...(world.morning ?? [])];
-    return { ...this.shared(party), sea, name, made, played, kept: party.stored, rafts, hour, gone, morning: morning.length ? morning : null, mast, folk, ...(crew ? { crew: true, mine: crew.mine, rows: crew.rows, worn: crew.worn } : {}) };
+    return { ...this.shared(party), sea, name, made, played, kept: party.stored, rafts, hour, gone, morning: morning.length ? morning : null, mast, folk, ...(crew ? { crew: true, mine: crew.mine, rows: crew.rows, worn: crew.worn, day: crew.day, regard: crew.regard } : {}) };
   }
 
   states(line, word, bytes, now) {

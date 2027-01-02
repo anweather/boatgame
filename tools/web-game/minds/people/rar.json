@@ -24,7 +24,7 @@
     {"key": "knot", "is": "He can tie one knot. It opens by itself when nobody looks.", "says": "\\bknots?\\b"},
     {"key": "toe", "is": "His left big toe knows when the water is cold before he is in it.", "says": "\\btoe\\b"}
   ],
-  "never": {"of": "That the fish basket he carves is a cradle, and that he is afraid he will be no good at what comes after.", "see": "It rocks. He tries it with one finger, and looks round to see who saw.", "words": "cradle|father|baby|no good at"},
+  "never": {"of": "That the fish basket he carves is a cradle, and that he is afraid he will be no good at what comes after.", "see": "The fish basket he carves rocks. He tries it with one finger, and looks round to see who saw.", "words": "cradle|father|baby|no good at"},
   "wants": {
     "small": {"what": "One person who stays to the end of a verse.", "shows": "He begins, looks at you, and sings the last line slowly, in case you are going.", "by": [{"does": "sit", "with": "rar", "at": "home"}, {"does": "wait", "with": "rar", "at": "home"}], "then": "sit by them", "mark": "You are in the verse now. He hums your part when you come down the beach.", "else": "He sings it to the basket."},
     "middling": {"what": "To go out as the second pair of hands on somebody's raft.", "shows": "He stands by your raft and looks at the place beside the oar as if it were a chair.", "by": [{"does": "come", "with": "rar", "at": "home"}, {"does": "sail", "with": "raft", "to": "round", "at": "home"}], "then": "come aboard", "mark": "He has a place on your raft. When you are ashore he keeps her tied and dry.", "else": "He goes out with the canoe as always, and sings about a raft."},

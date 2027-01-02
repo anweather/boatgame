@@ -3,13 +3,13 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { priceOf, Purses, tokensOf } from '../server/purse.mjs';
 
-const args = process.argv.slice(2), said = (name, other) => (args.includes(name) ? args[args.indexOf(name) + 1] : other), who = said('--who', 'rar'), Answer = 75, Thinks = { low: 250, medium: 900 }, Parts = ['thinking', 'written', 'fresh', 'from the store', 'into the store'], Small = ['claude-haiku-5-5', 'claude-sonnet-5-5'], Large = 'claude-opus-5-5', Now = Date.UTC(2027, 0, 1, 12);
+const args = process.argv.slice(2), said = (name, other) => (args.includes(name) ? args[args.indexOf(name) + 1] : other), who = said('--who', 'rar'), Answer = { before: 75, now: 81 }, Note = { fresh: 450, out: 30 }, Thinks = { low: 250, medium: 900 }, Parts = ['thinking', 'written', 'fresh', 'from the store', 'into the store'], Small = ['claude-haiku-5-5', 'claude-sonnet-5-5'], Large = 'claude-opus-5-5', Now = Date.UTC(2027, 0, 1, 12);
 const typed = (words) => ({ why: 'words', words }), taps = (say) => ({ why: 'said', chose: { with: '', say } }), Turns = [['comes up', { why: 'spoken', fresh: true }], ['hi', typed('hi')], ['this raft is garbage', typed('this raft is garbage')], ['(taps)', taps('She dropped me twice.')], ['tell me a joke', typed('tell me a joke')], ['haha and then', typed('haha and then what happened')], ['(taps)', taps('Who told you that?')], ['(stays for the verse)', { why: 'happened', what: 'granted', which: 'verse', spoken: true }], ['a long one', typed('ok so I was on the raft right and then the wind just came out of nowhere and we rowed for like an hour')], ['(taps)', taps('I have to go soon.')]];
 
 async function counted(folder, isOurs) {
   const of = (f) => import(pathToFileURL(join(folder, f)).href), [{ worldOf }, { sound }, { now: nowOf, stands }, { Depth, talkOf, tierOf }] = await Promise.all(['hears.mjs', 'moment.js', 'prompt.js', 'tiers.js'].map(of)), world = worldOf(), person = world.people.get(who), talk = [], kept = new Set(), rows = [];
   const pays = (m, tier) => {
-    const { model, effort } = Depth[tier], stays = tokensOf(stands(world, who, tier).join('').length), fresh = tokensOf(nowOf(m, world, tier).length), key = `${model} ${stays}`, thinks = Small.includes(model) ? 0 : (Thinks[effort] ?? 0), put = kept.has(key) ? { read: stays } : isOurs && model === Large ? { long: stays } : { kept: stays }, parts = [{ out: thinks }, { out: Answer }, { fresh }, { read: put.read ?? 0 }, { ...put, read: 0 }].map((p) => priceOf(model, p));
+    const { model, effort } = Depth[tier], stays = tokensOf(stands(world, who, tier).join('').length), fresh = tokensOf(nowOf(m, world, tier).length), key = `${model} ${stays}`, thinks = Small.includes(model) ? 0 : (Thinks[effort] ?? 0), put = kept.has(key) ? { read: stays } : isOurs && model === Large ? { long: stays } : { kept: stays }, parts = [{ out: thinks }, { out: Answer[isOurs ? 'now' : 'before'] }, { fresh }, { read: put.read ?? 0 }, { ...put, read: 0 }].map((p) => priceOf(model, p));
     kept.add(key);
     return { model, parts, cost: parts.reduce((a, b) => a + b, 0) };
   };
@@ -20,6 +20,7 @@ async function counted(folder, isOurs) {
     rows.push({ name, model: main.model, parts: main.parts, cost: isAhead ? 0 : main.cost, ahead, spare });
     talk.push([1, 'A line of some twenty words, as they are wont to say it here, with an end that turns round.']);
   }
+  if (isOurs && Depth.note) rows.push({ name: '(turns away: a note of it)', model: Depth.note.model, parts: [0, priceOf(Depth.note.model, { out: Note.out }), priceOf(Depth.note.model, { fresh: Note.fresh }), 0, 0], cost: priceOf(Depth.note.model, Note), ahead: 0, spare: 0 });
   return rows;
 }
 
@@ -31,6 +32,6 @@ const cents = (v) => `${(v * 100).toFixed(3)} c`, sum = (rows, k) => rows.reduce
   console.log(`\nBy part: ${Parts.map((p, i) => `${p} ${cents(by[i])}`).join(', ')}.\nTen turns: ${cents(all)}. In a day's ${Purses.day} dollars ${Math.floor(Purses.day / all)} such talks, in a party's ${Purses.party} ${Math.floor(Purses.party / all)}.`);
   return all;
 };
-console.log(`${who}; an answer ${Answer} tokens; thought before it, guessed: ${Object.entries(Thinks).map(([k, v]) => `${k} ${v}`).join(', ')}.`);
+console.log(`${who}; an answer ${Answer.now} tokens (${Answer.before} before); thought before it, guessed: ${Object.entries(Thinks).map(([k, v]) => `${k} ${v}`).join(', ')}.`);
 if (said('--before')) shows('Before', await counted(resolve(said('--before')), false));
 shows('Now', await counted(import.meta.dirname, true));

@@ -1,4 +1,4 @@
-// People with minds in the page: sees what the player does and what happens (a mast taken up, a lantern hung, somebody in the water, a coconut held out), tells it to the one it concerns as a moment (minds/moment.js), has it thought about by the server if a mind stands behind it and by the rules if not or if it takes too long, and lets the deed that comes back be done by Rar's hands (hand.js) or a villager (soul.js). It keeps what they remember of this player on this device, tells the party what was done, and draws the mark, the three things by the thumb and nothing else (beside.js). What a mind takes long over is hidden: the answer to the one thing to say by the thumb is asked for as soon as it stands there (thinksAhead), a line is said sentence by sentence as it comes (hearsSome), and till then the person turns, thinks with their hands and after two seconds says a word of their own that fits whatever comes (ponders). With several players one page keeps each of the pairs of hands and the others show them (keeping.js); what is for two is left to the two. When several talk with one of them, each sees over them whom a line was for, one's own answer first, and they turn to whom they answered last.
+// People with minds in the page: sees what the player does and what happens (a mast taken up, a lantern hung, somebody in the water, a coconut held out), tells it to the one it concerns as a moment (minds/moment.js), has it thought about by the server if a mind stands behind it and by the rules if not or if it takes too long, and lets the deed that comes back be done by Rar's hands (hand.js) or a villager (soul.js). It keeps what they remember of this player on this device and, where a world is kept, in it, lets what one is to them be seen in how they stand, come near and turn away (regard.js), tells the party what was done, and draws the mark, the three things by the thumb and nothing else (beside.js). What a mind takes long over is hidden: the answer to the one thing to say by the thumb is asked for as soon as it stands there (thinksAhead), a line is said sentence by sentence as it comes (hearsSome), and till then the person turns, thinks with their hands and after two seconds says a word of their own that fits whatever comes (ponders). With several players one page keeps each of the pairs of hands and the others show them (keeping.js); what is for two is left to the two. When several talk with one of them, each sees over them whom a line was for, one's own answer first, and they turn to whom they answered last.
 import { Says } from './says.js';
 import { Said } from './cast.js';
 import { Deeds, defaultLabel, fits, Long, passes, Short } from './deeds.js';
@@ -6,6 +6,7 @@ import { Memory } from './memory.js';
 import { broughtIn } from './hears.js';
 import { atOnce, partOf } from './knock.js';
 import { leanly, sound } from './moment.js';
+import { frees, hearsTone, isFreedBy, mannersOf, regardOf, worthOf } from './regard.js';
 import { isRude, Scripted } from './scripted.js';
 import { Depth, talkOf, thinksNow, tierOf } from './tiers.js';
 import { isSeen, Today } from './today.js';
@@ -30,7 +31,7 @@ import { Rest$ } from './rules.js';
 import { Soul } from './soul.js';
 import { around, flatFar } from './walker.js';
 
-const Ways = { home: [[1322.4, 872.6], [1336.4, 874.8]], caps: [[299.8, 134.4], [300, 104]], mountain: [[450, 303.4], [450, 266]], salt: [[239.4, 69], [235, 63.6]], cay: [] }, Near = 3.1, Seen = 16, Walks = 45, Reaches = 2.3, Leaves = 5.5, Hears = 13, Within = 2500, WithinTyped = 6000, Rests = 26, Every = 20, SitsFor = 9, SeaRests = 30, Holds = 3.2, Looks = 1.2, Signs = 40, Places_ = [...new World(Said).places.keys()], Day = 86400e3, HeadHigh = 0.42, Shelf = 'minds', Asks = /^asked/, Spots = { zer: { at: [1340.1, 1, 872.9], turn: 1.83, kind: 'floor', does: ['hands in the lap, on the ground'] }, niloth: { at: [1331.4, 1, 875.2], turn: 1.4 }, loth: { at: Stood.loth.at, turn: Stood.loth.turn, does: ['scraping a hull', 'hands on the hips, standing', 'scraping a hull'] } }, Made = { widow: { at: [297.7, 138.7], turn: 2.9, does: ['standing easy'], n: 901, size: 0.95, old: 1 }, pilot: { ...Stood.pilot, does: ['shading the eyes, standing', 'standing easy', 'hands on the hips, standing'], n: 902, size: 1.02 }, blower: { ...Stood.blower, does: ['hands on the hips, standing', 'standing easy', 'listening, standing'], n: 903, size: 0.98 } }, Widow = { dark: [297.1, 139.9] }, TheOne = [[295.1, 135.9], [300.3, 137.9]], ComesAfter = 10, Berth = 13, MendsFrom = 9, Rejoins = 2 * 3600e3, Echoes = 7, LandsWithin = 32, SitsWithin = 2, WordsUnder = 0.36, TalksWithin = 4, ComesWithin = 7, WordsHigh = 215, WordsLow = 175, Beside_ = 1.5, Ponders = [2, 5.5], Slack = 1800, Grows = 8, GreetsFrom = 12, Nears = 1, TurnsOff = 1.4, ThinksFor = 12, Ahead = 60;
+const Ways = { home: [[1322.4, 872.6], [1336.4, 874.8]], caps: [[299.8, 134.4], [300, 104]], mountain: [[450, 303.4], [450, 266]], salt: [[239.4, 69], [235, 63.6]], cay: [] }, Near = 3.1, Seen = 16, Walks = 45, Reaches = 2.3, Leaves = 5.5, Hears = 13, Within = 2500, WithinTyped = 6000, Rests = 26, Every = 20, SitsFor = 9, SeaRests = 30, Holds = 3.2, Looks = 1.2, Signs = 40, Places_ = [...new World(Said).places.keys()], Day = 86400e3, HeadHigh = 0.42, Shelf = 'minds', Asks = /^asked/, Spots = { zer: { at: [1340.1, 1, 872.9], turn: 1.83, kind: 'floor', does: ['hands in the lap, on the ground'] }, niloth: { at: [1331.4, 1, 875.2], turn: 1.4 }, loth: { at: Stood.loth.at, turn: Stood.loth.turn, does: ['scraping a hull', 'hands on the hips, standing', 'scraping a hull'] } }, Made = { widow: { at: [297.7, 138.7], turn: 2.9, does: ['standing easy'], n: 901, size: 0.95, old: 1 }, pilot: { ...Stood.pilot, does: ['shading the eyes, standing', 'standing easy', 'hands on the hips, standing'], n: 902, size: 1.02 }, blower: { ...Stood.blower, does: ['hands on the hips, standing', 'standing easy', 'listening, standing'], n: 903, size: 0.98 } }, Widow = { dark: [297.1, 139.9] }, TheOne = [[295.1, 135.9], [300.3, 137.9]], ComesAfter = 10, Berth = 13, MendsFrom = 9, Rejoins = 2 * 3600e3, Echoes = 7, LandsWithin = 32, SitsWithin = 2, WordsUnder = 0.36, TalksWithin = 4, ComesWithin = 7, WordsHigh = 215, WordsLow = 175, Beside_ = 1.5, Ponders = [2, 5.5], Slack = 1800, Grows = 8, GreetsFrom = 12, Nears = 1, TurnsOff = 1.4, ThinksFor = 12, Ahead = 60, MendsAfter = 6, Weighs = 1;
 const world = new World(Said), scripted = new Scripted(world), shelf = () => (globalThis.partyLine?.party ? `${Shelf} ${globalThis.partyLine.party}` : Shelf), stored = (v) => {
   try {
     if (v) localStorage.setItem(shelf(), JSON.stringify(v));
@@ -56,8 +57,8 @@ export function together(kept, own) {
 export class Minds {
   constructor(voyage) {
     const kept = stored() ?? {}, me = voyage.page.state.who, sound_ = (rows) => (Array.isArray(rows) ? rows : []).filter((r) => Array.isArray(r) && r.length === 5 && world.people.has(r[1])).map((r) => [me, ...r.slice(1)]), theirs = globalThis.partyLine?.world, known = sound_(theirs?.rows), rows = together(known, sound_(kept.rows)), worn = { ...kept.worn, ...theirs?.worn };
-    Object.assign(this, { keeping: null, voyage, world, lately: new Map(), own: new Memory(rows, worn), all: new Memory(rows, worn), souls: new Map(), hand: null, meets: null, asking: null, next: null, owes: new Map(), counts: new Map(), turned: new Map(), ownTill: 0, farOff: new Set(), lines: [], saidAt: -99, readTill: -99, idleAt: 0, clock: 0, sat: 0, satFor: new Set(), seen: {}, tellsAt: 0, queue: theirs?.crew ? rows.filter((r) => !known.some((k) => keyed(k) === keyed(r))).map((r) => r.slice(0, 4)) : [], sent: rows.map(keyed), log: [], asked: new Map(), made: new Map(), greeted: new Set(), nearing: null });
-    const { at, rows: seen, used } = daysOf(), away = at ? Math.floor((Date.now() - at) / Day) : 0;
+    Object.assign(this, { keeping: null, voyage, world, lately: new Map(), own: new Memory(rows, worn), all: new Memory(rows, worn), souls: new Map(), hand: null, meets: null, asking: null, next: null, owes: new Map(), counts: new Map(), turned: new Map(), ownTill: 0, farOff: new Set(), lines: [], saidAt: -99, readTill: -99, idleAt: 0, clock: 0, sat: 0, satFor: new Set(), seen: {}, tellsAt: 0, queue: theirs?.crew ? rows.filter((r) => !known.some((k) => keyed(k) === keyed(r))).map((r) => r.slice(0, 4)) : [], sent: rows.map(keyed), log: [], asked: new Map(), made: new Map(), greeted: new Set(), nearing: null, regard: theirs?.regard ?? kept.regard ?? {}, stages: new Map(), stood: new Map() });
+    const { at, rows: seen, used } = theirs?.day ? daysOf(theirs.day) : daysOf(), away = at ? Math.floor((Date.now() - at) / Day) : 0;
     this.today = new Today(seen, used);
     if (away) this.saw('back after', '', Math.min(away, 99));
     else if (!at && !rows.length && voyage.morning && !voyage.keptFolk) this.saw('washed up');
@@ -150,10 +151,11 @@ export class Minds {
     const { line } = this;
     if (!line?.onDid || this.heard === line) return;
     this.heard = line;
+    line.onRegard?.((all) => ((this.regard = all), this.weighs()));
     line.onDid((all) => {
       const me = this.voyage.page.state.who, own = new Set(this.sent ?? []);
       this.all = new Memory(this.own.rows, this.own.worn);
-      for (const r of all) if (world.people.has(r[1]) && !(r[0] === me && own.has(r.slice(1, 4).join()))) this.all.adds(r);
+      for (const r of all) if (world.people.has(r[1]) && !(r[0] === me && own.has(r.slice(1, 4).join()))) this.all.adds(r[0] === me && globalThis.walkSite?.isCommon ? [(me + 1) % 16, ...r.slice(1)] : r);
       this.wearsAll();
     });
   }
@@ -162,12 +164,31 @@ export class Minds {
     const row = [this.voyage.page.state.who, who, what, thing, Date.now()];
     this.own.adds(row);
     this.all.adds(row);
-    stored({ rows: this.own.rows, worn: this.own.worn });
+    if (isFreedBy(this.regard[who], what, worthOf(world.people.get(who), what, thing))) this.regard = { ...this.regard, [who]: frees(this.regard[who]) };
+    this.keepsOwn();
+    this.weighs();
     (this.sent ??= []).push(row.slice(1, 4).join());
     this.queue.push(row.slice(0, 4));
   }
 
+  keepsOwn() {
+    stored({ rows: this.own.rows, worn: this.own.worn, regard: this.regard });
+  }
+
+  weighs() {
+    for (const p of world.people.values()) this.stages.set(p.id, regardOf(this.own.of(p.id), this.own.worn[p.id], this.regard[p.id], p).stage);
+  }
+
+  stageOf(id) {
+    return this.stages.get(id) ?? 'stranger';
+  }
+
+  makesUp(id) {
+    if (this.stageOf(id) === 'wronged') this.adds(id, 'mended', '');
+  }
+
   saw(what, thing = '', n = 0) {
+    this.line?.saw?.([what, thing, n]);
     this.today.sees(what, thing, n);
     this.keepsToday();
   }
@@ -289,9 +310,11 @@ export class Minds {
     const player = this.player, eyes = v.here.drawn.basis.eye;
     this.keeping.step(dt);
     this.company();
-    for (const h of this.hands) h.step(dt);
+    if (!(this.weighedAt > this.clock - Weighs)) (this.weighedAt = this.clock), this.weighs();
+    for (const h of this.hands) (h.manner = mannersOf(this.stageOf(h.person.id))), h.step(dt);
     for (const [id, s] of this.souls) {
       if (!s.here) continue;
+      s.manner = mannersOf(this.stageOf(id));
       const by = this.otherTalker(id);
       s.minds = this.meets?.id === id || this.asking?.id === id || !!by;
       s.thinks = this.asking?.id === id ? this.clock - this.asking.at : 0;
@@ -373,6 +396,8 @@ export class Minds {
     this.greetsAhead(dt);
     if (this.asking?.minds) this.ponders(this.asking, this.who(this.asking.id));
     this.mends();
+    this.makesUpBy(dt);
+    this.warms();
     this.arrives();
     this.comesOver(dt, hand.person.id, hand.mine && hand.here && hand.far() < 50);
     this.sits(dt);
@@ -506,7 +531,7 @@ export class Minds {
 
   byTheRaft() {
     const { voyage: v, hand } = this, want = world.wants('rar', this.all.granted('rar'), this.day, 'home');
-    if (this.clock < (this.raftAt ?? 0) || v.on || this.place !== 'home' || !hand.mine || !hand.here || hand.with || hand.job || this.meets || !want || want.kind === 'company' || !v.pose || !this.knows('rar') || flatFar(v.pose.at, this.player) > 9) return;
+    if (this.clock < (this.raftAt ?? 0) || v.on || this.place !== 'home' || !hand.mine || !hand.here || hand.with || hand.job || this.meets || !want || want.kind === 'company' || !v.pose || !this.knows('rar') || this.stageOf('rar') === 'wronged' || flatFar(v.pose.at, this.player) > 9) return;
     this.raftAt = this.clock + 60;
     this.walks(hand, 'raft', true, hand.spot);
   }
@@ -562,6 +587,7 @@ export class Minds {
       else if (!this.seen.mates) this.saw('mast alone');
       if (hand) this.adds(hand.person.id, 'carried', 'mast');
       this.grants((w) => w.kind === 'raised');
+      for (const id of ['loth', 'kas']) this.makesUp(id);
     }
     if (kas.mine && kas.here) kas.does('walk', { at: [Crutch[0] + 1.3, Crutch[1] - 1.1], near: 0.7, faces: Crutch, stays: 22, then: () => kas.far() < Hears && !this.owes.has('kas') && this.asks('kas', { why: 'happened', what: 'mast lies' }) });
     if (mine && hand) this.look = { for: 1.8, at: hand, from: this.clock + 2.5 };
@@ -605,6 +631,26 @@ export class Minds {
     }
   }
 
+  makesUpBy(dt) {
+    const { voyage: v } = this, line = v.key === 'cap-landing' ? v.ways?.thing : null, near = (id, far) => !v.on && !this.meets && (this.who(id)?.far(this.player) ?? Infinity) < far, holds = { widow: !!line?.hauls && !line.has && near('widow', 14), pilot: near('pilot', 3.4), zer: !!this.camehome && near('zer', 5) };
+    for (const [id, does] of Object.entries(holds)) {
+      const was = this.stood.get(id) ?? 0;
+      this.stood.set(id, does ? was + dt : 0);
+      if (does && was < MendsAfter && was + dt >= MendsAfter) this.makesUp(id);
+    }
+  }
+
+  warms() {
+    for (const h of this.hands) {
+      const far = h.far(), { notices, comes } = h.manner ?? {};
+      if (!comes || !h.mine || !h.here || far > notices + 3) h.hasCome = false;
+      if (!comes || h.hasCome || !h.mine || !h.here || h.comes || h.taken || h.job || this.meets || this.voyage.on || far > notices || far < comes + 1) continue;
+      h.hasCome = true;
+      this.log.push(['comes to meet', h.person.id]);
+      h.does('walk', { near: comes, stays: 9, to: () => this.before() });
+    }
+  }
+
   get day() {
     return Math.floor(Date.now() / Day);
   }
@@ -615,6 +661,8 @@ export class Minds {
     if (!at) return;
     if (s.place && s.place !== at) s.came = at;
     if (this.atSea && s.place && s.place !== at) {
+      this.camehome = at === 'home' && this.hour !== 'night';
+      if (this.camehome && hand.comes) this.makesUp(id);
       this.saw('sailed to', at);
       if (this.hour === 'night') this.saw('in the dark', at);
     }
@@ -925,6 +973,7 @@ export class Minds {
   }
 
   begins(id) {
+    this.line?.saw?.(['talks', id, 1]);
     const fresh = !this.knows(id);
     if (this.sends?.id === id) this.sends = null;
     this.stands();
@@ -972,6 +1021,7 @@ export class Minds {
       const v = this.who(this.meets.id)?.friend;
       if (v && !(this.clock - this.saidAt < 3)) window.townTalk?.now?.words.ends(v), (this.lines = []);
     }
+    if (this.meets) this.line?.talkIsOver?.();
     this.meets = this.ahead = null;
     this.beside.shows(null);
   }
@@ -1140,7 +1190,7 @@ export class Minds {
       if (first && !(this.next?.first && !this.meets) && (typed || this.next?.p.why !== 'words')) this.next = { id, p, first };
       return;
     }
-    const spoken = this.meets?.id === id && (Asks.test(p.what ?? '') || ['points', 'sits', 'granted', 'told', 'looks'].includes(p.what)), told = this.moment(id, { spoken, ...p }), m = sound(told, world, Date.now()), own = this.who(id);
+    const spoken = this.meets?.id === id && (Asks.test(p.what ?? '') || ['points', 'sits', 'granted', 'told', 'looks'].includes(p.what)), told = this.moment(id, { spoken, ...p }), m = sound(told, world, Date.now(), this.regard[id]), own = this.who(id);
     if (!m || !own) return this.beside.waits(false);
     if (m.spoken || typed) this.turned.delete(id);
     const ready = this.takesAhead(id, p), asking = (this.asking = { id, at: this.clock, spoken: m.spoken, typed }), tier = tierOf({ base: own.person.tier, spoken: m.spoken, typed, aboard: m.comes || m.afloat, talk: talkOf(m) }), mind = !!this.line?.minds && !document.hidden, once = mind && !isRude(m.words ?? '') ? atOnce(m, own.person, { minds: true }) : null, asks = mind && !once && thinksNow(tier, { why: m.why, spoken: m.spoken });
@@ -1171,7 +1221,8 @@ export class Minds {
     if (this.meets?.id === id && answer.say) this.meets.at = this.clock;
     this.log.push([id, answer.by, m.why, m.what ?? '', answer.deed, answer.with, answer.say]);
     if (answer.by !== 'scripted' && (talkOf(m) === 'joke' || partOf(m)?.part === 'end')) this.saw('heard joke', id);
-    if (partOf(m)?.part === 'hears') this.saw('told joke', id);
+    if (partOf(m)?.part === 'hears') this.saw('told joke', id), this.adds(id, 'joked', '');
+    if (answer.tone) (this.regard = { ...this.regard, [id]: hearsTone(this.regard[id], answer.tone, own.person, Date.now()) }), this.keepsOwn(), this.weighs();
     this.does(id, own, answer, m);
     this.telling = null;
     if (answer.used) {
@@ -1198,7 +1249,7 @@ export class Minds {
   }
 
   asksAhead(id, p, say) {
-    const told = this.moment(id, { spoken: true, ...p }, true), ahead = { id, say, why: p.why, at: this.clock, long: this.meets?.talk.length ?? 0, so: '', hears: null, over: false }, sent = sound(told, world, Date.now()), own = this.who(id);
+    const told = this.moment(id, { spoken: true, ...p }, true), ahead = { id, say, why: p.why, at: this.clock, long: this.meets?.talk.length ?? 0, so: '', hears: null, over: false }, sent = sound(told, world, Date.now(), this.regard[id]), own = this.who(id);
     if (!sent || atOnce(sent, own.person, { minds: true })) return;
     ahead.answer = this.line.thinks(leanly(told, world), Depth[tierOf({ base: own.person.tier, spoken: true, talk: talkOf(sent) })].within + Slack || WithinTyped, { ahead: true, says: (line) => {
       ahead.so = line;
@@ -1235,7 +1286,7 @@ export class Minds {
   does(id, own, a, m) {
     const mine = own instanceof Hand, spot = own.at ?? own.spot, spoken = this.meets?.id === id && m.why !== 'sign', bodily = ['haul', 'come', 'stay', 'sit', 'row', 'wait'].includes(a.deed);
     if (!Deeds.includes(a.deed) || !spot) return;
-    if (m.why === 'words' && a.deed === 'walk' && a.with === 'away') (this.adds(id, 'rude', ''), this.saw('rude', id));
+    if (m.why === 'words' && a.deed === 'walk' && a.with === 'away' && (isRude(m.words) || a.tone === 'unkind')) (this.adds(id, 'rude', ''), this.saw('rude', id));
     const turns = a.deed === 'point' || a.deed === 'look', yaw = !turns ? null : a.with === 'you' ? own.toward(this.player) : this.bearing(a.with, spot), learns = a.learns ?? (m.why === 'said' && a.say && world.people.get(id).topics[m.chose?.with]?.learns);
     if (mine && !own.mine && !own.taken && (bodily || a.deed === 'walk')) own.keeps(own.term + 1, 0);
     if (mine && !own.mine) (bodily || (turns && a.with !== 'you')) && this.keeping.begs(id, a.deed, a.with);

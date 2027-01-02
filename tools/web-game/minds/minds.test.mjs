@@ -124,10 +124,6 @@ test('what is remembered is rows; a dozen, the oldest worn down; a wish granted 
   assert.match(lines, /Longer ago there was more between you, mostly good/);
   assert.match(lines, /The player gave you a coconut, 11 times, last 3 days ago/);
   assert.match(now({ ...sound(told(), world, Now), remembers: mem.tells('rar', 1, 1000 + 3 * 86400e3).slice(0, 2) }, world, 'crew'), /did what you had wished for \(One lantern.*3 days ago/);
-  assert.equal(mem.feels('rar', [], 1), 'relied');
-  const bad = new Memory([[1, 'rar', 'rude', '', 1]]);
-  assert.equal(bad.feels('rar', [], 1), 'wary');
-  assert.equal(new Memory([[2, 'kas', 'carried', 'mast', 1]]).regard('kas', ['carried'], 2), -1);
   assert.equal(whenOf(0, 40 * 86400e3)[0], 'long');
 });
 

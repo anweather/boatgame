@@ -1,6 +1,7 @@
 // The parties of the web game with no socket in it: who sits in which party, in which of its rooms, and what each last said of themselves. It is told what happens and the time, and says through `tell(line, message)` (or `tell(line, null, seat, room)`: that seat's newest there, `wordOf`, when it suits) and `ends(line, why)` what the others must hear. A `line` is whatever carries words to one page; a seat outlives its line for a minute. Whoever made the party (`makes`) may put somebody out and shut the door: then only who has been there may come, and never who was put out. What two of them left in the village (`keeps`: the colours of who carried a mast to its crutches) and at the landing of the caps (the same with a 1 behind it: who hung a lantern, who hauled) and at the Smoking Mountain (with a 2: who blew a float of glass, who worked the bellows) stays as long as the party does; so does what each did with the people of the game (`did`: rows of small words both sides know, the newest, stamped here, and only in one's own figure: one that somebody else there goes by is refused). A party nobody ever came into makes room for a new one when there are too many. Each party plays a world (world.mjs): who comes with a secret of their own is one of its crew, whatever window they come in, and what the pages say of the raft, the hour and themselves is put into it; a party whose world is kept on the disk (worlds.mjs) leaves the memory a minute after the last one. In a common world (`commons.mjs`: everybody lands there) nobody has made it and it is never shut: several of those who have been there a while must want somebody out (`wants`), and then it is for a day. Nothing is written down here.
 import { createHash, randomInt } from 'node:crypto';
 import { gapsFor } from './nears.mjs';
+import { Ties } from './ties.mjs';
 import { crewOf, Figures, fresh, hears as worldHears, Lefts, mate } from './world.mjs';
 
 export const Signs = '34679CDFHJKMNPQRTVWXY', CodeLong = 6;
@@ -10,13 +11,14 @@ export const isPeer = (v) => typeof v === 'string' && /^[0-9a-f]{20}$/.test(v);
 export const isRoom = (v) => typeof v === 'string' && /^[a-z0-9][a-z0-9_.-]{0,47}$/.test(v);
 export const isLeft = (v) => Array.isArray(v) && (v.length === 2 || (v.length === 3 && [1, 2, 3, 4].includes(v[2]))) && v.every((n) => Number.isInteger(n) && n >= -1 && n < Figures) && v[0] >= 0;
 export const isDid = (v) => Array.isArray(v) && v.length === 4 && Number.isInteger(v[0]) && v[0] >= 0 && v[0] < Figures && v.slice(1).every((s) => typeof s === 'string' && /^[a-z][a-z ]{0,15}$|^$/.test(s));
+export const isSaw = (v) => Array.isArray(v) && v.length === 3 && v.slice(0, 2).every((s) => typeof s === 'string' && /^[a-z][a-z ]{0,15}$|^$/.test(s)) && Number.isInteger(v[2]) && v[2] >= 0 && v[2] < 100;
 export const keptOf = ({ kept, keptMany, lit, litMany, glass, glassMany, hung, hungMany, salt, saltMany }) => ({ all: kept, many: keptMany, ...(litMany ? { lit, lits: litMany } : {}), ...(glassMany ? { glass, glasses: glassMany } : {}), ...(hungMany ? { hung, hungs: hungMany } : {}), ...(saltMany ? { salt, salts: saltMany } : {}) });
 export const newCode = () => Array.from({ length: CodeLong }, () => Signs[randomInt(Signs.length)]).join('');
 export const peerOf = (code, key) => createHash('sha256').update(`${code} ${key}`).digest('hex').slice(0, 20);
 
 export class Parties {
   constructor({ limits, now, tell, ends, met = () => {}, believes = () => true, remembers = null, time = Date.now, isTaken = () => false, common = () => 0 }) {
-    Object.assign(this, { limits, began: now, tell, ends, met, believes, remembers, time, isTaken, common, all: new Map() });
+    Object.assign(this, { limits, began: now, tell, ends, met, believes, remembers, time, isTaken, common, ties: new Ties(limits.together), all: new Map() });
   }
 
   makes(now, named = () => {}) {
@@ -93,6 +95,8 @@ export class Parties {
       seat.crew.makes ||= seat.makes;
       seat.makes ||= seat.crew.makes;
     }
+    this.remembers?.came(seat.crew, this.time());
+    this.freesFrom(seat, () => true);
     Object.assign(seat.crew, { seen: this.time() });
     seat.sinceAt = this.time();
   }
@@ -219,12 +223,38 @@ export class Parties {
   did(seat, row, at) {
     const { party, crew } = seat;
     if (!this.believes(row) || !this.isWho(seat, row[0])) return false;
-    if (crew && this.remembers) Object.assign(crew, this.remembers(crew, [...row, at]));
+    if (crew && this.remembers) this.touches(party, this.remembers.did(crew, [...row, at], this.matesOf(seat)));
     if (at - party.didAt < this.limits.didEach) return false;
     party.didAt = at;
     party.done = [...party.done, [...row, at]].slice(-this.limits.done);
     for (const s of party.seats.values()) if (s.line) this.tell(s.line, JSON.stringify({ t: 'did', all: party.done }));
     return true;
+  }
+
+  saw(seat, v, at) {
+    return !!seat.crew && !!this.remembers?.saw(seat.crew, v, at);
+  }
+
+  matesOf(seat) {
+    return this.ties.matesOf(seat, this.time()).map((s) => s.crew);
+  }
+
+  isWith(seat, id) {
+    return this.ties.isTied(seat, id, this.time());
+  }
+
+  touches(party, crews) {
+    for (const s of crews.length ? party.seats.values() : []) if (s.line && crews.includes(s.crew)) this.tell(s.line, JSON.stringify({ t: 'regard', all: s.crew.regard }));
+  }
+
+  freesFrom(seat, by) {
+    const { crew } = seat, all = Object.entries(crew?.regard ?? {}).filter(([, e]) => e.company?.[0] < 0 && by(e.company[3]));
+    for (const [who, { company, ...rest }] of all) crew.regard = { ...crew.regard, [who]: rest };
+    return all.length > 0;
+  }
+
+  sailTogether() {
+    for (const party of this.all.values()) for (const seat of this.ties.looks(party, this.time())) if (this.freesFrom(seat, (id) => !this.isWith(seat, id))) this.touches(party, [seat.crew]);
   }
 
   others(seat, room, does) {
@@ -307,6 +337,7 @@ export class Parties {
 
   looks(now) {
     const { silent, held, empty, stays } = this.limits;
+    this.sailTogether();
     for (const party of this.all.values()) {
       for (const seat of party.seats.values()) {
         const quiet = now - seat.heard;

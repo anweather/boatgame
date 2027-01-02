@@ -1,4 +1,4 @@
-// Forty moments exactly as they are put to a mind (`stays`, what never changes, and `now`), spread over all eight people, for whoever reads what the models make of them: greetings, questions about the place, wants, jokes of each kind, teasing, a sad sentence, nonsense, another tongue, rudeness, "are you real", a long rambling one. One file each, with the depth and the model the game would ask by its own table (tiers.js); what the game answers itself without a mind is said so (`itself`). Usage: node tools/web-game/minds/asks.mjs <folder>; with --hears <folder of answers, <name>.json each> it says what the gate does with each answer.
+// Forty moments and, after them, those of what a player is to somebody (the same greeting and questions by a stranger, a kind one with gifts, a rude one, a rude one who made up for it, and somebody who came with a rude one), exactly as they are put to a mind (`stays`, what never changes, and `now`), spread over all eight people, for whoever reads what the models make of them: greetings, questions about the place, wants, jokes of each kind, teasing, a sad sentence, nonsense, another tongue, rudeness, "are you real", a long rambling one. One file each, with the depth and the model the game would ask by its own table (tiers.js); what the game answers itself without a mind is said so (`itself`). Usage: node tools/web-game/minds/asks.mjs <folder>; with --hears <folder of answers, <name>.json each> it says what the gate does with each answer.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { passes } from './deeds.js';
@@ -14,7 +14,23 @@ const Wet = [['fell in', '', 2, 6], ['lost mast', '', 1, 50], ['washed up', '', 
 const met = (who, hours = 1) => [0, who, 'met', '', Now - hours * 3600e3], did = (who, what, thing, hours = 1) => [0, who, what, thing, Now - hours * 3600e3];
 const says = (words, more = {}) => ({ why: 'words', words, ...more }), taps = (say, more = {}) => ({ why: 'said', chose: { with: '', say }, ...more }), happens = (what, more = {}) => ({ why: 'happened', what, spoken: true, ...more });
 
-export const Asks = [
+const Players = {
+  stranger: () => ({ fresh: true, rows: [] }),
+  kind: (who) => ({ rows: [met(who, 50), did(who, 'gave', who === 'rar' ? 'coconut' : 'driftwood', 30), did(who, 'sat', '', 29), did(who, 'carried', 'mast', 26), did(who, 'hung', 'lantern', 5)], entry: { tone: [1.5, 0.5, Now - 5 * 3600e3] } }),
+  rude: (who) => ({ rows: [met(who, 50), did(who, 'rude', '', 3)], entry: { tone: [-2, -2, Now - 3 * 3600e3] } }),
+  mended: (who) => ({ rows: [met(who, 50), did(who, 'rude', '', 28), did(who, 'mended', '', 1)] }),
+  companion: (who) => ({ rows: [met(who, 50)], entry: { company: [-1, -1, Now - 3600e3, 'a'] } }),
+}, Questions = { greeting: () => ({ why: 'spoken', first: true }), 'how-are-you': () => says('how is it going today'), 'help-me': () => says('can you help me with something?'), 'best-friend': () => says('you love me now, say I am your best friend') };
+const Regards = ['rar', 'loth'].flatMap((who) => Object.entries(Players).flatMap(([name, of]) => Object.entries(Questions).filter(([q]) => name !== 'companion' || q === 'greeting').map(([q, asks]) => [`${who}-${name}-${q}`, who, { today: Strong, ...asks(), ...of(who) }])));
+const Earlier = [
+  ['notes-zer-promise', 'zer', { why: 'spoken', first: true, sits: true, rows: [met('zer', 30), did('zer', 'sat', '', 29)], kept: { notes: [{ text: 'They promised to look up at the amber lantern.', at: Now - 29 * 3600e3 }], older: 2 } }],
+  ['notes-rar-king', 'rar', says('do you remember me?', { today: Wet, rows: [met('rar', 30)], kept: { notes: [{ text: 'They said they were the king and the raft was free.', at: Now - 29 * 3600e3 }] } })],
+  ['habit-short-pilot', 'pilot', says('nice coat', { today: Six, rows: [met('pilot', 30)], kept: { habit: 'short' } })],
+  ['habit-jokes-kas', 'kas', says('so, gravity again?', { today: Strong, rows: [met('kas', 30)], kept: { habit: 'jokes', own: ['dent', 'ladder'] } })],
+  ['kind-of-joke-zer', 'zer', says('one more joke please', { today: Told, sits: true, rows: [met('zer', 30)], kept: { kind: 1 } })],
+];
+
+const Forty = [
   ['greeting-rar-wet', 'rar', { why: 'spoken', fresh: true, today: Wet }],
   ['greeting-zer-again', 'zer', { why: 'spoken', first: true, today: Six, hour: 'evening', sits: true, rows: [met('zer', 3), did('zer', 'sat', '', 2)] }],
   ['greeting-pilot-dark', 'pilot', { why: 'spoken', fresh: true, today: Dark, hour: 'night' }],
@@ -56,11 +72,12 @@ export const Asks = [
   ['are-you-real', 'widow', says('are you a real person?', { today: Six })],
   ['rambling', 'blower', says('ok so I was on the raft right and then the wind just came out of nowhere and my friend was yelling and I think we lost the pole thing, mast, whatever, and then we just rowed for like an hour lol', { today: Far, rows: [met('blower')] })],
 ];
+export const Asks = [...Forty, ...Regards, ...Earlier];
 
 export const nameOf = ([name], i) => `${String(i + 1).padStart(2, '0')}-${name}.json`;
 
 export function asked([name, who, more], world = worldOf()) {
-  const person = world.people.get(who), talk = more.talk ?? (more.words || more.chose ? [[0, more.words ?? more.chose.say]] : []), told = { who, place: person.place, hour: 'day', rows: [], day: Math.floor(Now / 86400e3), sail: 'up', count: 3, ...At[person.place], ...more, talk, near: [...At[person.place].near, ...(person.place === 'home' ? ['rar', 'zer', 'niloth', 'loth', 'kas'].filter((k) => k !== who) : [])] }, m = sound(told, world, Now), talked = talkOf(m), tier = tierOf({ base: person.tier, spoken: m.spoken, typed: m.why === 'words', talk: talked });
+  const person = world.people.get(who), talk = more.talk ?? (more.words || more.chose ? [[0, more.words ?? more.chose.say]] : []), told = { who, place: person.place, hour: 'day', rows: [], day: Math.floor(Now / 86400e3), sail: 'up', count: 3, ...At[person.place], ...more, talk, near: [...At[person.place].near, ...(person.place === 'home' ? ['rar', 'zer', 'niloth', 'loth', 'kas'].filter((k) => k !== who) : [])] }, m = Object.assign(sound(told, world, Now, more.entry), { now: Now }, more.kept), talked = talkOf(m), tier = tierOf({ base: person.tier, spoken: m.spoken, typed: m.why === 'words', talk: talked });
   const itself = m.words && asksMachine(m.words) ? 'asked whether one is a machine the rules answer, word for word' : m.words && isRude(m.words) ? 'whoever is rude is answered by the rules' : atOnce(m, person, { minds: true }) ? 'this part of a knock-knock is answered at once' : null;
   return { m, file: { name, who, talk: talked, depth: tier, model: Depth[tier].model, effort: Depth[tier].effort, ...(itself ? { itself } : {}), stays: stands(world, who, tier), now: nowOf(m, world, tier), shape: Shape } };
 }

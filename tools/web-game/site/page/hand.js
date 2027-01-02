@@ -141,6 +141,7 @@ export class Hand {
       return this.tells();
     }
     this.ducks = Math.max(0, this.ducks - dt);
+    this.speaksFor = Math.max(0, (this.speaksFor ?? 0) - dt);
     this.goesHome(dt);
     if (this.on) this.aboard(dt);
     else if (this.place && this.here) this.ashore(dt);
@@ -184,7 +185,7 @@ export class Hand {
     }
     w.stands(dt);
     if (this.looks) w.turns(this.looks.yaw, dt, 3);
-    else if (this.talker && !this.sits) w.turns(this.toward(this.talker), dt, 3);
+    else if (this.talker && !this.sits) w.turns(this.toward(this.talker) + (!this.manner?.turns ? 0 : this.speaksFor > 0 ? 1.1 : 2.5), dt, 3);
     else if (this.sits && !this.talker) w.turns(this.seat.yaw, dt, 1);
   }
 
@@ -194,11 +195,12 @@ export class Hand {
     this.toBoard = 0;
     const at = this.player, far = flatFar(at, w.at);
     if (far > 45 && !this.friend?.figure.inView) return this.catchesUp();
-    this.going = far > (this.going ? Beside + 0.3 : Follows);
+    const beside = Beside + (this.manner?.beside ?? 0);
+    this.going = far > (this.going ? beside + 0.3 : Follows + beside - Beside);
     if (this.going) {
       this.sits = false;
       const by = [w.at[0] - at[0], w.at[2] - at[2]], l = Math.hypot(...by) || 1;
-      return void w.walks([at[0] + (by[0] / l) * Beside * 0.8, at[2] + (by[1] / l) * Beside * 0.8], far > 6 ? Runs : Pace * 1.05, dt, 0.4);
+      return void w.walks([at[0] + (by[0] / l) * beside * 0.8, at[2] + (by[1] / l) * beside * 0.8], far > 6 ? Runs : Pace * 1.05, dt, 0.4);
     }
     w.stands(dt);
     w.turns(this.looks?.yaw ?? this.toward(at), dt, 3);
