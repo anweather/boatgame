@@ -15,7 +15,7 @@ The headland stands between two courses, and in fog a ship hears nothing of it u
 - **It looks as if it would break, and never does.** A board gives at most a finger's breadth, creaks by its age, lets dust fall; a pebble rolls off the first time its board is stepped on and falls for two and a half seconds. There is no number anywhere for a board that fails, and nothing is rolled.
 - **The other one is felt.** The beams sink under whoever stands on them, so the next board moves too.
 - **The edge holds whoever only strays**, and lets go of one who walks straight at it for half a second. The fall lasts 2.4 s, ends 5 to 9 m from the rock in deep water, and from anywhere one is back on the landing's stone in 12 to 63 s of swimming.
-- **Wind and rain:** the red cloths on the first pins hang, flutter, then stand straight out: that is the sign. In a strong wind one is pressed toward the edge unless a hand is on the chain; in a storm nobody goes a step without it, and slowly. The wind puts nobody over. Rain makes the boards slick (a quarter slower).
+- **Wind and rain:** the red cloths on the first pins hang, flutter, then stand straight out: that is the sign. In a strong wind one is pressed toward the edge unless a hand is on the chain; in a storm nobody goes a step without it, and slowly. The wind puts nobody over. Rain makes the boards slick (a quarter slower). The walk's gusts are its own, run by the clock so that they can be foreseen, on the sea's steady wind (`SeaWeather.Wind`). That wind has neither the sky's gusts nor the island's lee, so a walk on the sheltered side is as windy as one in the open: accepted for now.
 
 ## The photographs
 

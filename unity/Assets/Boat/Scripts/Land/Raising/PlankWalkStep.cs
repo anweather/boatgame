@@ -233,7 +233,7 @@ public sealed partial class PlankWalkStep
         return root + OnTheChain(near.Of<Made>().chain, from - root);
     }
 
-    public float GustAt(Vector3 at) => theSea.Here ? PlankWind.Gust(GameClock.World, theSea.WindAt(at).magnitude) : 0f;
+    public float GustNow => theSea.Here ? PlankWind.Gust(GameClock.World, theSea.Weather.Wind.magnitude) : 0f;
 
     public float WetAt(Vector3 at)
     {
@@ -272,11 +272,10 @@ public sealed partial class PlankWalkStep
         for (int k = 0; k < tread.boardAt.Length && told < PressedTold; k++)
             if (Mathf.Abs(tread.boardAt[k]) > Presses) pressed[told++] = new Vector4(k + 1f, tread.boardAt[k], 0f, 0f);
         var wind = theSea.Here ? theSea.WindAt(root + g.bell) : Vector3.zero;
-        float gust = PlankWind.Gust(GameClock.World, wind.magnitude);
         var way = new Vector2(wind.x, wind.z).normalized;
         block.SetVectorArray(BeamsId, beams);
         block.SetVectorArray(PressedId, pressed);
-        block.SetVector(WindId, new Vector4(way.x, way.y, PlankWind.ClothLifts(gust), (float)(GameClock.World % 3600.0)));
+        block.SetVector(WindId, new Vector4(way.x, way.y, PlankWind.ClothLifts(GustNow), (float)(GameClock.World % 3600.0)));
         block.SetVector(RockId, g.rock);
         block.SetVector(AtId, root);
     }

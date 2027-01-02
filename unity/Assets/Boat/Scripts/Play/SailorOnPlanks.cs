@@ -19,7 +19,7 @@ public partial class Sailor
             return step;
         }
         HoldTheChain(planks, heading);
-        return plankEdge.Step(walk, local, step, heading, planks.GustAt(at), planks.WetAt(at), HoldsChain, dt);
+        return plankEdge.Step(walk, local, step, heading, planks.GustNow, planks.WetAt(at), HoldsChain, dt);
     }
 
     void HoldTheChain(PlankWalkStep planks, Vector3 heading)
