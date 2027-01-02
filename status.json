@@ -1,11 +1,6 @@
 {
- "at": "2027-01-01T23:56:06-07:00",
+ "at": "2027-01-02T01:48:36-07:00",
  "days": [
-  {
-   "d": "2026-12-19",
-   "made": 36,
-   "done": 75
-  },
   {
    "d": "2026-12-20",
    "made": 35,
@@ -70,6 +65,11 @@
    "d": "2027-01-01",
    "made": 5,
    "done": 0
+  },
+  {
+   "d": "2027-01-02",
+   "made": 0,
+   "done": 0
   }
  ],
  "asked": {
@@ -77,12 +77,20 @@
   "all": 294
  },
  "workers": 3,
- "ask": {
-  "title": "Web update: put it live?",
-  "line": "Approve on GitHub",
-  "url": "https://github.com/anweather/boatgame/actions/runs/53258884895"
- },
+ "ask": null,
  "log": [
+  {
+   "title": "Mac mends the cliffs",
+   "line": "Builds once more",
+   "at": "2027-01-02T01:49:00-07:00",
+   "url": "https://github.com/anweather/boatgame/issues/1830"
+  },
+  {
+   "title": "Web update is live",
+   "line": "Jokes made fresh",
+   "at": "2027-01-02T01:31:44-07:00",
+   "url": "https://github.com/anweather/boatgame/actions/runs/53258884895"
+  },
   {
    "title": "Web update passed",
    "line": "Waits for you",
@@ -142,18 +150,6 @@
    "line": "Room for all six",
    "at": "2027-01-01T11:31:36-07:00",
    "url": "https://github.com/anweather/boatgame/actions/runs/53176125651"
-  },
-  {
-   "title": "Cliff city to load sooner",
-   "line": "A worker starts",
-   "at": "2027-01-01T11:14:09-07:00",
-   "url": "https://github.com/anweather/boatgame/blob/chore/cloud-briefs/722.md"
-  },
-  {
-   "title": "Build 7 uses much memory",
-   "line": "Cause looked for",
-   "at": "2027-01-01T10:23:03-07:00",
-   "url": "https://github.com/anweather/boatgame/tree/stack/play-full-speed-7-unity"
   }
  ]
 }
