@@ -88,4 +88,14 @@ node tools/web-game/minds/errand-asks.mjs --hears <folder>     # the answers und
 
 ## Proved
 
-The slowed round of the pipeline's scenes is still playing; its result comes with the last commit.
+All on one cloud machine, slowed as GitHub's where it says so; not on GitHub itself and on no real phone.
+
+| | |
+|---|---|
+| Tests (`checks.mjs`) and lint | all pass |
+| `try-errands.mjs`, a phone's picture each: `see`, `fetch`, `ask` to their end, `fails` (no driftwood), `silly` (the moon, the boat), `two`; each with no mind and with a made door | pass |
+| The same: `body` (closed and opened, the server begun again), `back` (called back half way), `wary`, `shore`, `alone` (no server); with no mind alone | pass |
+| The pipeline's 39 scenes against the images, slowed, once | 36 at the first try; `talks`, `tied` and `calls` at the second. All three pass not slowed. `talks` was shaky in 725's round too, the other two were not; what made them fail was not looked into |
+| All parts of `try-minds.mjs` | pass, but for the last step of `sea` (Rar rowing her in), which failed twice, as it did in 725 and before it. `blower` lost its line once while Docker's networks changed, and passed alone |
+
+In these scenes the server's clock is turned on over the long walks. No errand was watched on a page at its full length to its end; that the steps come out the same however seldom one looks is a test.
