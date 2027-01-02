@@ -30,7 +30,7 @@
   "bends": { "foot": [1322.4, 872.6], "plank": [1325.4, 873.4], "rack": [1319.4, 874.4], "slip": [1312.6, 883.6], "bend": [1301.6, 891.8], "low": [1280, 906.4], "rise": [1266.5, 908.6], "sand": [1326.5, 864], "corner": [1333.8, 850], "north": [1333.2, 844] },
   "ways": [["seat", "foot"], ["foot", "plank"], ["plank", "niloth"], ["niloth", "pier"], ["pier", "zer"], ["seat", "rack"], ["rack", "loth"], ["rack", "slip"], ["loth", "slip"], ["slip", "bend"], ["bend", "nets"], ["nets", "low"], ["low", "far"], ["far", "rise"], ["rise", "path"], ["seat", "sand"], ["sand", "kas"], ["kas", "corner"], ["corner", "north"], ["north", "palms"], ["palms", "point"]],
   "things": {
-    "driftwood": { "hears": "drift ?woods?|(fire ?)?woods?|sticks?|logs?|branch(es)?|planks?", "ties": 2 },
+    "driftwood": { "hears": "to burn|drift ?woods?|(fire ?)?woods?|sticks?|logs?|branch(es)?|planks?", "ties": 2 },
     "coconut": { "hears": "coco ?nuts?|nuts?|something to (eat|drink)|food", "ties": 1 }
   },
   "tide": {
@@ -45,10 +45,44 @@
     { "key": "glare", "at": ["salt"] },
     { "key": "palm", "at": ["cay"] },
     { "key": "way", "at": ["path"], "hidden": true },
-    { "key": "sand", "at": ["far", "nets", "point"] },
+    { "key": "sand", "at": ["far", "nets", "point"], "bare": true },
     { "key": "palms", "at": ["palms"] },
-    { "key": "water", "at": ["pier"] }
+    { "key": "water", "at": ["pier", "sea"] }
   ],
+  "half": { "far": "nets", "nets": "loth", "palms": "kas", "point": "palms", "path": "far", "pier": "niloth" },
+  "eyes": { "kas": ["far", "nets", "point", "palms"], "loth": ["far", "nets"], "niloth": ["nets", "point", "palms"], "zer": [] },
+  "doing": {
+    "loth": "running her thumb along a plank",
+    "kas": "turning his hat round by the brim",
+    "niloth": "sitting with a net in her lap",
+    "zer": "laying small shells in a row on her knee"
+  },
+  "means": {
+    "loth cord": "still|stand\\w*|stood|post|hold\\w*|held|end|cord|rope|measur\\w*",
+    "loth mast": "mast|long one|log|tree|carr\\w*|down|end",
+    "loth pole": "pole|stands?|depth|caps",
+    "loth level": "level|flat|even|high\\w*|low\\w*|bubble|see",
+    "kas look": "look\\w*|see|finger|point\\w*|over there",
+    "kas hour": "sit\\w*|sat|sun|morning|hour|mast|while",
+    "kas carry": "carr\\w*|end|mast|down|crutches|tree",
+    "niloth quiet": "quiet\\w*|upwind|still|silen\\w*|sit\\w*|noise|sing\\w*",
+    "niloth home": "home|light|dark|caps|over there|me",
+    "zer company": "sit\\w*|sat|plank|beside|company|side",
+    "zer amber": "amber|lantern|light|look\\w*|up|line",
+    "zer second": "second|two|another|shell|beside|lantern|alone"
+  },
+  "wishes": {
+    "moon": { "is": "the moon", "hears": "moon" },
+    "star": { "is": "a star", "hears": "stars?" },
+    "sun": { "is": "the sun", "hears": "sun" },
+    "cloud": { "is": "a cloud", "hears": "clouds?" },
+    "rainbow": { "is": "a rainbow", "hears": "rainbows?" },
+    "gold": { "is": "gold", "hears": "gold|treasures?|diamonds?|money|coins?" },
+    "horse": { "is": "a horse", "hears": "horses?|pony|ponies|unicorns?" },
+    "dragon": { "is": "a dragon", "hears": "dragons?" },
+    "pet": { "is": "a cat or a dog", "hears": "cats?|dogs?|kittens?|pupp(y|ies)" },
+    "sweets": { "is": "something sweet", "hears": "cakes?|cookies?|ice ?creams?|cand(y|ies)|chocolate|sweets|pizza" }
+  },
   "says": {
     "far": "the far end",
     "nets": "the long sand",
@@ -76,6 +110,7 @@
       "wronged": ["No. Not for you, not today. You know what for.", "Ask somebody you have not hurt. I stay here."],
       "taken": ["One at a time. Somebody else has my ear just now."],
       "out": ["I am out for somebody already. One errand, one pair of legs."],
+      "more": ["The second one I heard. My head holds one thing.", "And the other I heard too. One thing at a time fits in here."],
       "harm": ["No. I carry things. I do not break them.", "Not that. They would hear it in my song."],
       "elsewhere": ["Here I know no stone. Ask me at home."]
     },
@@ -94,7 +129,14 @@
     "tells": {
       "called": ["You called, I came.", "I heard you, and turned on one heel."],
       "late": ["It got late, and Niloth counts."],
-      "halves": ["I only went half the way. You know why."],
+      "halves": {
+        "see": ["I only went half the way, as far as {where}. You know why."],
+        "fetch": ["I looked in one place only. You know why."],
+        "ask": ["I went half the way only. You know why."],
+        "watch": ["I watched half as long as I could. You know why."],
+        "carry": ["I carried it half the way, to you. You know why."]
+      },
+      "wished": ["{wish}? That was not to be had. A coconut was.", "Nobody has {wish}. So, a coconut. It listens better."],
       "odd": ["That was not to be had. A coconut was.", "Nobody has that. So, a coconut. It listens better."],
       "at": "I looked at {where}.",
       "sights": {
@@ -117,18 +159,30 @@
       },
       "wants": "{who} says: \"{asks}\"",
       "wants nothing": "{who} wants nothing. I asked twice.",
-      "not asked": "{who} is over there. I did not go and ask.",
-      "away": "{who} was not there. I asked the plank.",
+            "away": "{who} was not there.",
+      "knew no more": "I asked {from}, who knew no more.",
+      "not reached": "{what} I did not get to.",
+      "not near": "{who} was there, a little off. I did not go and ask.",
+      "could say": "{from} could only say that {who} is there.",
+      "beside": { "see": "At {where}: {is}", "gave": "{who} has a {thing} from me now.", "left": "The {thing} I had to leave at {where}.", "soft": "I did not sing, as you wished." },
+      "way": { "met": "I passed {who}, {doing}.", "verse": "I got as far as verse {n}.", "tide": "The tide was still new." },
+      "told raft": "{who} says a raft came in while I was out.",
       "came": ["A raft came in! I saw her first."],
       "nobody": ["No raft came. I looked till my eyes were wet."],
       "gave": "{who} has it now.",
       "empty": ["Nothing lay there. I looked both ways, and under me."],
-      "instead asked": ["No driftwood. Kas had seen none either. So, a coconut. It is wood outside."],
-      "instead": ["No driftwood anywhere. But a coconut, and that is wood on the outside."],
+      "instead asked": ["No {thing}. {who} had seen none either. So, a coconut. It is wood outside."],
+      "instead only asked": ["{who} had seen no {thing}. So, a coconut. It is wood outside."],
+      "only asked": ["{who} had seen no {thing}. My hands are empty."],
+      "other": ["No {thing} this time. But this {other}, which came along."],
+      "no hands": ["My hands are empty."],
+      "given away": ["One {thing} I had. {who} has it now. For you I hold nothing."],
+      "not there": ["{who} was not there. So I hold it still, the {thing}."],
+      "instead": ["No {thing} where I looked. But a coconut, and that is wood on the outside."],
       "lost": "Driftwood! There were two. My knot let go of one near {where}.",
-      "knew": "Kas knew where. Driftwood, from {where}.",
+      "knew": "{who} knew where. {thing}, from {where}.",
       "driftwood": ["Driftwood, from {where}. It sang when I pulled it out.", "One dry stick of driftwood, from {where}."],
-      "coconut": ["A coconut, from {where}. I drummed on it all the way."],
+      "coconut": ["A coconut, from {where}. I drummed on it all the way.", "A coconut, from {where}. It looked at me first."],
       "nothing": ["I went, I came. That was all of it."]
     }
   }

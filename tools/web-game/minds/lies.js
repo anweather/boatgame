@@ -8,7 +8,7 @@ const mixed = (text) => {
   return (h ^ (h >>> 16)) >>> 0;
 };
 
-export const tideOf = (now) => Math.floor(now / Tide);
+export const tideOf = (now) => Math.floor(now / Tide), ageOf = (now) => (now % Tide < 3600e3 ? 'fresh' : now % Tide > Tide - 3600e3 ? 'old' : '');
 
 export function laidBy(code, tide, laid) {
   return Object.entries(laid).flatMap(([thing, { many, lies }]) => {

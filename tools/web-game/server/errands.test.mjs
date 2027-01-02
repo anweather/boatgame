@@ -141,6 +141,15 @@ test('an unsound plan is asked once more, then the rules plan; late, rude or wit
   }
 });
 
+test('two orders in one: the mind hears which is first, and the page that there was a second; quietly goes along', async () => {
+  const { asked, minds } = minded(() => plan()), b = await begun({ minds }), party = await b.makes(), ann = await b.comes(party, 1), a = await ann.sends({ goal: null }, words('quietly fetch me driftwood and then ask Kas what he wants'));
+  assert.equal(a.more, true);
+  assert.match(asked[0].now, /quiet/);
+  assert.match(asked[0].now, /one thing|first/);
+  assert.equal(b.worldOf(party).errand.soft, true);
+  await b.ends();
+});
+
 test('a mind may say no, and harm is not even put to it', async () => {
   const { asked, minds } = minded(() => plan({ will: 'no', say: 'No. My feet are on holiday.' })), b = await begun({ minds }), party = await b.makes(), ann = await b.comes(party, 1);
   assert.deepEqual(await ann.sends({ goal: null }, words('go and see the far end')), { say: 'No. My feet are on holiday.' });
@@ -174,6 +183,7 @@ test('when a step fails a mind is asked once for another way, and never while he
     b.clock.ahead += 1000;
     await wait(25);
   }
+  await until(() => ann.last().tale);
   assert.deepEqual(ann.last().tale.has, ['coconut', 1]);
   assert.equal(ann.last().tale.found.some(([what, thing]) => what === 'went' && thing === 'kas'), false, 'the mind went straight to the palms, the rules would have asked Kas');
   assert.equal(asked.length, 2);

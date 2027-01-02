@@ -61,13 +61,13 @@ export class Errands {
     if (stands?.stage === 'wronged' && !stands.sorry) return { no: 'wronged' };
     this.thinking.set(party.code, by);
     try {
-      const whose = m && this.server.whoseOf(line), plan = m && this.server.minds?.on && this.server.mayThink(line) ? await this.server.minds.plansErrand(p, { goal, there: o.there ?? null, odd: heard?.odd }, whose, outings.ways) : null, is = plan?.goal ?? goal ?? { does: 'see', thing: outings.ways.spots.get(o.there)?.go ? o.there : 'far' };
+      const whose = m && this.server.whoseOf(line), plan = m && this.server.minds?.on && this.server.mayThink(line) ? await this.server.minds.plansErrand(p, { goal, there: o.there ?? null, odd: heard?.odd, more: heard?.more, soft: heard?.soft }, whose, outings.ways) : null, is = plan?.goal ?? goal ?? { does: 'see', thing: outings.ways.spots.get(o.there)?.go ? o.there : 'far' };
       if (plan?.will === 'no') return { say: plan.say };
-      const halves = stands?.stage === 'wronged' || plan?.will === 'half', e = this.outings.begins(party.world, { who: Who, by, goal: is, start, steps: halves ? null : plan?.steps ?? null, gives: plan?.gives, halves, odd: plan ? plan.odd : (o.odd === true || !!heard?.odd) }, this.server.time());
+      const halves = stands?.stage === 'wronged' || plan?.will === 'half', e = this.outings.begins(party.world, { who: Who, by, goal: is, start, steps: halves ? null : (plan?.steps ?? null), gives: plan?.gives, halves, odd: plan ? plan.odd : (o.odd === true || !!heard?.odd), soft: !!heard?.soft, wish: heard?.wish ?? '' }, this.server.time());
       if (!e) return { no: 'out' };
       if (plan) this.whose.set(party.code, { n: e.n, whose, hour: m.hour, changed: false });
       this.looks(party, true, true);
-      return { n: e.n, goal: e.goal, halves, odd: e.odd, ...(plan?.say ? { say: plan.say } : {}) };
+      return { n: e.n, goal: e.goal, halves, odd: e.odd, ...(heard?.more ? { more: true } : {}), ...(plan?.say ? { say: plan.say } : {}) };
     } finally {
       this.thinking.delete(party.code);
     }

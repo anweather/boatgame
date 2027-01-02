@@ -3,7 +3,7 @@ export const Afloat = 0, Roped = 1, Held = 2, Lies = 3, Flies = 4, Many = 6, Lon
 export const Gone = -9e7;
 export const nameOf = (k) => (k % 3 === 1 ? 'driftwood' : 'coconut');
 export const Laid = [610, 545, 480, 420, 365, 315], Ahead = 34, Reach = 13, RopeFor = 1.5, FlyFor = 0.9, Speed = 11, Falls = 9.8, Behind = 260;
-const Shell = [0.2, 0.13, 0.07], Husk = [0.13, 0.2, 0.05], Wood = [0.33, 0.27, 0.2], Rows = 2 ** 31;
+const Shell = [0.2, 0.13, 0.07], Husk = [0.13, 0.2, 0.05], Wood = [0.47, 0.43, 0.36], Rows = 2 ** 31;
 const flatFar = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), whole = (v) => Number.isInteger(v) && Math.abs(v) <= Rows, soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v * v * (3 - 2 * v));
 
 export const sound = (row) => Array.isArray(row) && row.length % Long === 0 && row.length <= Many * Long && row.every(whole) && Array.from({ length: row.length / Long }, (_, i) => row.slice(i * Long, i * Long + Long)).every(([k, n, is]) => k >= 0 && k < Many && n > 0 && n < 1e6 && is >= Afloat && is <= Flies);
@@ -105,7 +105,10 @@ export class Drift {
 
   static limbs(k, at, clock) {
     const turn = k * 1.3 + 0.15 * Math.sin(clock * 0.9 + k), [s, c] = [Math.sin(turn), Math.cos(turn)], put = (half, wide, tint) => [at.map((v, i) => v - [s, 0.12, c][i] * half), at.map((v, i) => v + [s, 0.12, c][i] * half), wide, tint];
-    if (k % 3 === 1) return [put(0.24, 0.036, Wood), [at, at.map((v, i) => v + [c * 0.12, 0.09, -s * 0.12][i]), 0.02, Wood]];
+    if (k % 3 === 1) {
+      const [[one, two]] = [put(0.24, 0, Wood)], bend = at.map((v, i) => v + [c * 0.035, 0.03, -s * 0.035][i]), past = (from) => from.map((v, i) => v + (bend[i] - v) * 0.94), twig = at.map((v, i) => v + [c * 0.11 + s * 0.05, 0.08, c * 0.05 - s * 0.11][i]);
+      return [[one, past(one), 0.036, Wood], [two, past(two), 0.031, Wood], [twig, bend, 0.014, Wood]];
+    }
     const tint = k % 3 ? Husk : Shell;
     return [[...put(0.115, 0.098, tint), 0.45, true]];
   }

@@ -20,7 +20,7 @@ import { AtTheMast, Hand, isOwn, KeyKas } from './hand.js';
 import { Hold, Stood, Works } from './hold.js';
 import { Errands } from './errands.js';
 import { goalOf, orderIn } from './order.js';
-import { goesBy } from './telling.js';
+import { goesBy, heardBoth } from './telling.js';
 import { Keeping } from './keeping.js';
 import { Overhears } from './overhears.js';
 import { Villager } from './life.js';
@@ -1403,7 +1403,7 @@ export class Minds {
     if (this.asking !== asking) return;
     this.asking = null;
     if (!a) return isSaid || !words ? this.beside.waits(false) : this.asks(id, { why: 'words', words }, true);
-    const say = isSaid && a.n ? '' : (a.say ?? goesBy({ ...a, goal: a.goal ?? order.goal }, world, { lately: lately.get(id), n: m.count })), { offers } = passes({ say: '', deed: 'look', with: 'you', offers: scripted.offers(m, own.person), by: 'rules' }, { ...m, why: 'spoken' }, world);
+    const line = isSaid && a.n ? '' : (a.say ?? goesBy({ ...a, goal: a.goal ?? order.goal }, world, { lately: lately.get(id), n: m.count })), say = a.n ? heardBoth(line, order.more || a.more, world, m.count) : line, { offers } = passes({ say: '', deed: 'look', with: 'you', offers: scripted.offers(m, own.person), by: 'rules' }, { ...m, why: 'spoken' }, world);
     this.log.push([id, a.say ? 'a plan' : 'scripted', 'errand', a.no ?? '', 'go', a.goal ? `${a.goal.does} ${a.goal.thing}` : '', say]);
     this.does(id, own, { deed: 'look', with: 'you', say, offers }, m);
     if (!a.n) return;

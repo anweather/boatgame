@@ -3,14 +3,13 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { priceOf, Purses, tokensOf } from '../server/purse.mjs';
 import { passes } from './deeds.js';
-import { wrongWith } from './errand.js';
 import { worldOf } from './hears.mjs';
 import { piecesOf } from './lies.js';
 import { sound } from './moment.js';
 import { orderIn } from './order.js';
 import { Outings } from './outings.js';
-import { changeAsked, planAsked, planIn, planShape } from './planning.js';
-import { now as nowOf, Shape, stands } from './prompt.js';
+import { changeAsked, errandShape, planAsked, planIn, shapeFor, stepsIn, toldIn } from './planning.js';
+import { now as nowOf, stands } from './prompt.js';
 import { Depth, talkOf, tierOf } from './tiers.js';
 
 const world = worldOf(), outings = new Outings(world.errands), { ways } = outings, Now = Date.UTC(2027, 0, 2, 12), by = 'a'.repeat(20), met = [[0, 'rar', 'met', '', Now - 9e6]], rude = [...met, [0, 'rar', 'rude', '', Now - 3e6], [0, 'rar', 'sorry', '', Now - 60e3]], near = ['mast', 'dock', 'raft', 'sea', 'loth', 'kas', 'zer', 'niloth'], step = (tool, thing = '') => ({ tool, with: thing }), home = [step('back'), step('tell')];
@@ -45,39 +44,35 @@ const plans = [
 ], tellings = [
   ['tell-knot-opened', out({ does: 'fetch', thing: 'driftwood' }, { wood: (s) => s.filter((x) => x === 'nets').length > 1 })],
   ['tell-coconut-instead', out({ does: 'fetch', thing: 'driftwood' })],
-  ['tell-what-loth-wants', out({ does: 'ask', thing: 'loth' })],
+  ['tell-what-loth-wants', out({ does: 'ask', thing: 'loth' }, { soft: true })],
   ['tell-something-hidden', out({ does: 'see', thing: 'path' })],
   ['tell-called-back', out({ does: 'see', thing: 'far' }, { calls: 20000 })],
-  ['tell-the-moon', out({ does: 'fetch', thing: 'coconut' }, { odd: true })],
+  ['tell-the-moon', out({ does: 'fetch', thing: 'coconut' }, { odd: true, wish: 'moon' })],
 ];
 const walking = { does: 'see', thing: 'far', tool: 'go', at: 'far' }, talks = [
   ['talk-on-the-way', says('hey, where are you off to?', { out: { ...walking, by: 'you' } })],
   ['talk-where-is-rar', Object.assign(sound({ who: 'kas', place: 'home', near, rows: [], hour: 'day', day: 1, why: 'words', words: 'have you seen rar?', talk: [[0, 'have you seen rar?']], out: { ...walking, by: 'there' } }, world, Now), { now: Now })],
 ];
 
-const planned = (now) => ({ depth: 'plan', model: Depth.plan.model, effort: Depth.plan.effort, stays: stands(world, 'rar', 'plan'), now, shape: planShape(world.errands) }), spoken = (m) => {
+const planned = (now) => ({ depth: 'plan', model: Depth.plan.model, effort: Depth.plan.effort, stays: stands(world, 'rar', 'plan'), now, shape: errandShape(world.errands) }), spoken = (m) => {
   const tier = tierOf({ base: world.people.get(m.who).tier, spoken: m.spoken, typed: m.why === 'words', talk: talkOf(m) });
-  return { depth: tier, model: Depth[tier].model, effort: Depth[tier].effort, stays: stands(world, m.who, tier), now: nowOf(m, world, tier), shape: Shape };
+  return { depth: tier, model: Depth[tier].model, effort: Depth[tier].effort, stays: stands(world, m.who, tier), now: nowOf(m, world, tier), shape: shapeFor(m, world) };
 }, telling = (tale) => at({ why: 'happened', what: 'is back', spoken: true, tale, rows: tale.halves ? rude : met });
+const heardIn = (m) => orderIn(m.words ?? '', world) ?? {};
 export const Asks = [
-  ...plans.map(([name, m, o]) => ({ name, file: planned(planAsked(m, o, world)), gate: (a) => planIn(a, { m, ways, world, isTyped: orderIn(m.words ?? '', world) ?? {} }) })),
-  ...changed.map(([name, e]) => ({ name, file: planned(changeAsked(e, { left: 6, hour: 'day' }, world)), gate: (a) => ({ why: wrongWith(a.steps?.map((s) => ({ tool: s.tool, with: s.with })), ways, { at: e.steps.at(-1).at, holds: e.holds?.thing ?? null, told: !!e.told, since: (e.steps.at(-1).done - e.begun) / 1000 }) }) })),
-  ...[...tellings.map(([name, tale]) => [name, telling(tale)]), ...talks].map(([name, m]) => ({ name, file: spoken(m), gate: (a) => passes(a, m, world) })),
+  ...plans.map(([name, m, o]) => ({ name, file: planned(planAsked(m, { ...heardIn(m), ...o }, world)), gate: (a) => planIn(a, { m, ways, world, isTyped: heardIn(m) }) })),
+  ...changed.map(([name, e]) => ({ name, file: planned(changeAsked(e, { left: 6, hour: 'day' }, world)), gate: (a) => stepsIn(a.steps, ways, { at: e.steps.at(-1).at, holds: e.holds?.thing ?? null, told: !!e.told, since: (e.steps.at(-1).done - e.begun) / 1000 }) })),
+  ...[...tellings.map(([name, tale]) => [name, telling(tale)]), ...talks].map(([name, m]) => ({ name, file: spoken(m), gate: (a) => passes(toldIn(a, m), m, world) })),
 ];
 const nameOf = (name, i) => `${String(i + 1).padStart(2, '0')}-${name}.json`;
 
 function costs() {
-  const of = (name) => Asks.find((a) => a.name === name).file, Out = { plan: 150, change: 90, tell: 90 }, rows = [['plan', 'plan-fetch-driftwood', Out.plan], ['one change of plan', 'change-no-driftwood', Out.change], ['telling', 'tell-coconut-instead', Out.tell]].map(([what, name, out_]) => ({ what, model: of(name).model, stays: tokensOf(of(name).stays.join('').length), fresh: tokensOf(of(name).now.length), out: out_ }));
-  const cents = (v) => `${(v * 100).toFixed(2)} c`;
-  let first = 0, after = 0;
-  console.log('| | Model | Never changes | The moment | Answer | The first of an hour | After a talk or a plan |\n|---|---|---|---|---|---|---|');
-  for (const [i, r] of rows.entries()) {
-    const put = priceOf(r.model, { kept: r.stays, fresh: r.fresh, out: r.out }), read = priceOf(r.model, { read: r.stays, fresh: r.fresh, out: r.out });
-    first += i ? read : put;
-    after += read;
-    console.log(`| ${r.what} | ${r.model.slice(7)} | ${r.stays} | ${r.fresh} | ${r.out} | ${i ? '' : cents(put)} | ${cents(read)} |`);
-  }
-  console.log(`| **together** | | | | | **${cents(first)}** | **${cents(after)}** |\n\nIn a party's ${Purses.party} dollars a day ${Math.floor(Purses.party / first)} such errands, in the day's ${Purses.day} ${Math.floor(Purses.day / first)}, in one person's ${Purses.person} in the common world ${Math.floor(Purses.person / first)}. If each answer is refused once and asked again: ${cents(first + after)}.`);
+  const of = (name) => Asks.find((a) => a.name === name).file, Out = { plan: 150, change: 90, tell: 90 }, rows = [['plan', 'plan-fetch-driftwood', Out.plan], ['one change of plan', 'change-no-driftwood', Out.change], ['telling', 'tell-coconut-instead', Out.tell]].map(([what, name, out_]) => ({ what, model: of(name).model, stays: tokensOf(of(name).stays.join('').length), fresh: tokensOf(of(name).now.length + JSON.stringify(of(name).shape).length), out: out_ }));
+  const cents = (v) => `${(v * 100).toFixed(2)} c`, costsOf = (r, as) => priceOf(r.model, { [as]: r.stays, fresh: r.fresh, out: r.out }), [plan, change, tell] = rows, together = (...all) => all.reduce((a, b) => a + b, 0);
+  console.log('An estimate: tokens from letters, the length of an answer a guess. What never changes is kept five minutes from its last use; these calls do not think.\n\n| | Model | Never changes | The moment and the shape | Answer | Put into the store | Read from it |\n|---|---|---|---|---|---|---|');
+  for (const r of rows) console.log(`| ${r.what} | ${r.model.slice(7)} | ${r.stays} | ${r.fresh} | ${r.out} | ${cents(costsOf(r, 'kept'))} | ${cents(costsOf(r, 'read'))} |`);
+  const smooth = together(costsOf(plan, 'kept'), costsOf(tell, 'read')), changed_ = smooth + costsOf(change, 'read'), again = changed_ + costsOf(plan, 'read') + costsOf(tell, 'read'), late = changed_ + costsOf(tell, 'kept') - costsOf(tell, 'read');
+  console.log(`\n| One errand | |\n|---|---|\n| nothing goes wrong: plan and telling | ${cents(smooth)} |\n| with one change of plan | **${cents(changed_)}** |\n| the same, more than five minutes before the telling | ${cents(late)} |\n| the same within five, plan and telling each refused once (a change is never asked twice) | ${cents(again)} |\n| the next errand within five minutes | ${cents(together(...rows.map((r) => costsOf(r, 'read'))))} |\n\nAt ${cents(changed_)} a party's ${Purses.party} dollars a day pay ${Math.floor(Purses.party / changed_)} errands, the day's ${Purses.day} ${Math.floor(Purses.day / changed_)}, one person's ${Purses.person} in the common world ${Math.floor(Purses.person / changed_)}.`);
 }
 
 const [one, folder] = process.argv.slice(2);

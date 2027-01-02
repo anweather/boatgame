@@ -6,7 +6,7 @@ import { Standing } from './standing.mjs';
 import { Steers } from './steering.mjs';
 
 const home = ['./minds/', '../minds/'].map((d) => new URL(d, import.meta.url)).find((d) => existsSync(fileURLToPath(new URL('world.js', d)))), read = (f) => JSON.parse(readFileSync(new URL(f, home), 'utf8')), part = (f) => import(new URL(f, home).href);
-const [{ World }, { keepsTo, passes, sayIn, soFar }, { sound }, { Shape, now: nowOf, onceMore, stands }, { asksMachine, isRude }, { Depth, isDeep, talkOf, thinksNow, tierOf }, { isRow }, { atOnce, nameIn, partOf }, { filled, Files, steeringOf, wrongIn, wrongInSheet }, { notable, NoteShape }, { changeAsked, onceMoreAsked, planAsked, planIn, planShape }, { wrongWith }] = await Promise.all(['world.js', 'deeds.js', 'moment.js', 'prompt.js', 'scripted.js', 'tiers.js', 'memory.js', 'knock.js', 'steering.js', 'notes.js', 'planning.js', 'errand.js'].map(part));
+const [{ World }, { keepsTo, passes, sayIn, soFar }, { sound }, { now: nowOf, onceMore, stands }, { asksMachine, isRude }, { Depth, isDeep, talkOf, thinksNow, tierOf }, { isRow }, { atOnce, nameIn, partOf }, { filled, Files, steeringOf, wrongIn, wrongInSheet }, { notable, NoteShape }, { changeAsked, errandShape, onceMoreAsked, planAsked, planIn, shapeFor, stepsIn, toldIn }] = await Promise.all(['world.js', 'deeds.js', 'moment.js', 'prompt.js', 'scripted.js', 'tiers.js', 'memory.js', 'knock.js', 'steering.js', 'notes.js', 'planning.js'].map(part));
 export const Within = 2400, Heard = 5700, Patient = 6000, Patience = 1300, Spare = 3000, Rest = 4000, Plans = 600e3, Day = 86400e3, AtOnce = { all: 24, address: 8 }, Fails = 4, Rests = 60e3, RestsLong = 300e3;
 const steeringIn = () => ({ rules: readFileSync(new URL(`steering/${Files[0]}`, home), 'utf8'), words: read(`steering/${Files[1]}`) });
 const BrokenOff = 'broken off', TooDear = 'the purse is empty', Hows = { words: 'typed', said: 'chosen', spoken: 'walked up' }, Busy = [429, 529], NotPaid = (e) => (e?.status >= 400 && e.status < 500 && ![408, 499].includes(e.status)) || e?.status === 529, wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -206,12 +206,12 @@ export class Minds {
       this.purse.count('calls');
       this.purse.count(`${by}: asked`);
       paid = null;
-      const { text: json, used } = await this.asks({ model, effort, stays, now: text, shape: Shape, out, within, signal, hears });
+      const { text: json, used } = await this.asks({ model, effort, stays, now: text, shape: shapeFor(m, this.world), out, within, signal, hears });
       paid = paidFor(model, used);
       if (!json) this.purse.count(`${tier}: thought too long`);
       this.failed = 0;
       this.purse.took(performance.now() - began, `${m.who}, ${tier}`);
-      const answer = passes(JSON.parse(json), m, this.world), { cut, ...does } = said ? keepsTo(said, answer, m, this.world) : answer;
+      const answer = passes(toldIn(JSON.parse(json), m), m, this.world), { cut, ...does } = said ? keepsTo(said, answer, m, this.world) : answer;
       if (cut) this.purse.count(`${how}: cut short`);
       if (answer.why === 'too long') this.purse.count(`${how}: thrown away, too long`);
       this.purse.count(`${by}: ${does.why ? `refused, ${answer.why.split(':')[0]}` : 'answered'}`);
@@ -264,10 +264,7 @@ export class Minds {
 
   async changesErrand(e, left, hour, whose, ways, since) {
     const m = { who: e.who, place: 'home', hour }, last = e.steps.at(-1), at = { at: last?.at, holds: e.holds?.thing ?? null, told: !!e.told, since };
-    return this.planned_({ text: changeAsked(e, { left, hour }, this.world), m, whose, once: true, takes: ({ steps, gives }) => {
-      const all = Array.isArray(steps) ? steps.map((s) => ({ tool: String(s?.tool ?? ''), with: String(s?.with ?? '') })) : [], why = wrongWith(all, ways, at);
-      return why ? { why } : { steps: all, gives };
-    }, fine: (a) => !a.why });
+    return this.planned_({ text: changeAsked(e, { left, hour }, this.world), m, whose, once: true, takes: ({ steps, gives }) => ({ ...stepsIn(steps, ways, at), gives }), fine: (a) => !a.why });
   }
 
   async planned_({ text, m, whose, takes, fine, once = false }) {
@@ -283,7 +280,7 @@ export class Minds {
       try {
         await this.purse.sure();
         this.purse.count('calls');
-        const { text: json, used } = await this.asks({ model, effort, stays, now: asked, shape: planShape(this.world.errands), out, within: Math.max(1, Math.ceil(till - performance.now())), signal, hears: null });
+        const { text: json, used } = await this.asks({ model, effort, stays, now: asked, shape: errandShape(this.world.errands), out, within: Math.max(1, Math.ceil(till - performance.now())), signal, hears: null });
         paid = paidFor(model, used);
         this.failed = 0;
         a = takes(JSON.parse(json));

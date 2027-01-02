@@ -1,5 +1,7 @@
 # Rar runs an errand (brief 726)
 
+[A model's trial of it, and what was mended since](trial.md). The pictures here are from before the mending.
+
 "Go and see what is over there", "fetch me driftwood", "find out what Loth wants": typed in any words or tapped. Rar says a line and is off, singing. One sees him walk along the beach, he is away for a minute or two, comes back up to whoever sent him and tells it. The driftwood he brings lay on the sand before, lies there no more, and is then in the player's hand.
 
 ![Rar sets out; the three tellings, by rules](three.jpg)
@@ -30,10 +32,12 @@ Each of the 21 legs between the village's spots is walked both ways by a test, w
 
 ## 3 and 4. A plan, and another way
 
-- The mind gives the goal as he understood it, two to six steps, and when he gives up. The game checks whether it can be done at all (is he there, are his hands free, does it end at home, within eight minutes). An unsound plan is asked once more, with what was wrong; then the rules plan.
+- The mind gives the goal as he understood it, two to six steps, and when he gives up. The game checks whether it can be done at all (is he there, are his hands free, does it end at home, within eight minutes). A walk that was left out is put in. An unsound plan is asked once more, with what was wrong; then the rules plan.
+- **A way round is a way.** He may ask somebody first, bring somebody something, look from elsewhere. Whoever is asked says what they know, which is what they can see from their place, or that they do not know. If something on the side fails he goes on, and what he was sent for is tried before he comes home, unless he is called back or it got late. By halves he goes half the way, whatever was planned.
 - While he walks nobody is asked. When a step fails he stands with his chin in his hand for seven seconds: in that time a mind may give another way, once an errand. Without an answer the rules do: ask Kas, who knows where it lies; look on; or a coconut and a reason.
 - **What lies on the beach is no dice:** it follows from the world and the tide (six hours), and is the same for everybody. In one tide of five there is no driftwood at all.
-- **What he tells is held to what he found.** The gate refuses a find he did not make, a "no driftwood" when he holds some, Loth without what she wants, and an empty hand that is not owned up to. A test plays some thousand errands through the rules' tellings; it found two lines of mine that were not true.
+- **What he tells is held to what he found.** The gate refuses a find he did not make, a number or a person the errand did not have, what the hidden thing might be, a "no driftwood" when he holds some, Loth without what she wants, and an empty hand that is not owned up to. What is in his hand may go unnamed, and a boast about a shark may pass. A test draws 5000 plans, plays those that can be done, and holds every sentence of the rules' tellings against a log of its own.
+- **Small things of his way** go into the telling: whom he passed, which verse he had reached, whether the tide was new.
 
 ![Driftwood on the sand, taken, carried; and none to be had](shore.jpg)
 
@@ -58,23 +62,32 @@ One line under the thumb ("Rar is off to the far end"), which calls him back. No
 
 ## Money
 
-Cents, by `node tools/web-game/minds/errand-asks.mjs --costs` (an estimate from letters; the answer's length is a guess, and no thinking is counted):
+By `node tools/web-game/minds/errand-asks.mjs --costs`. An estimate: tokens from letters, the length of an answer a guess. What never changes is kept five minutes from its last use; these calls do not think.
 
-| | Model | Never changes | The moment | Answer | The first of an hour | After a talk or a plan |
+| | Model | Never changes | The moment and the shape | Answer | Put into the store | Read from it |
 |---|---|---|---|---|---|---|
-| plan | sonnet-5-5 | 3729 | 1054 | 150 | 1.29 c | 0.40 c |
-| one change of plan | sonnet-5-5 | 3729 | 712 | 90 |  | 0.27 c |
-| telling | sonnet-5-5 | 3729 | 872 | 90 |  | 0.30 c |
-| **together** | | | | | **1.86 c** | **0.97 c** |
+| plan | sonnet-5-5 | 3729 | 1535 | 150 | 1.39 c | 0.49 c |
+| one change of plan | sonnet-5-5 | 3729 | 1067 | 90 | 1.24 c | 0.34 c |
+| telling | sonnet-5-5 | 3729 | 1299 | 90 | 1.28 c | 0.39 c |
 
-In a party's 0.5 dollars a day 26 such errands, in the day's 4 214, in one person's 0.65 in the common world 34. If each answer is refused once and asked again: 2.83 c.
+| One errand | |
+|---|---|
+| nothing goes wrong: plan and telling | 1.78 c |
+| with one change of plan | **2.12 c** |
+| the same, more than five minutes before the telling | 3.01 c |
+| the same within five, plan and telling each refused once (a change is never asked twice) | 3.00 c |
+| the next errand within five minutes | 1.22 c |
+
+At 2.12 c a party's 0.5 dollars a day pay 23 errands, the day's 4 188, one person's 0.65 in the common world 30.
+
+Plan, change and telling have one shape of answer: by Claude's documentation another shape throws away what was kept. A talk has its own shape and mostly the large model, so it does not warm the store for an errand. None of this has been measured with a key.
 
 A talk of ten turns with Rar costs 11.63 cents, 11.46 before (1.5 in a hundred more, for the new deed and its words). That is a little over the 11.5 of 725. With Zer and Loth it costs what it did. The errand's calls are paid from the same purses as the talk; when those run low the rules plan and tell.
 
 ## What else changed
 
 - The kept world has format 4 (a new file in `server/kept/`). An older server carries the errand along untouched.
-- The words have version 726.1.
+- The words have version 726.2.
 - Three scenes more in the pipeline's round: `errand`, `away`, `wanted`.
 - **Found by a picture, not by a check:** the first errand in a young world made the game say that it cannot be saved. Mended, with a test.
 

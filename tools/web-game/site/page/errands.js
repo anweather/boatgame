@@ -171,7 +171,7 @@ export class Errands {
 
   sings({ walks, tool }) {
     const { hand, minds } = this, n = this.is.nth, line = this.data.lines?.sings;
-    if (!walks || !line || tool === 'back' || this.sang === `${this.is.n} ${n}` || minds.meets || minds.asking || !hand.friend?.figure.inView || hand.far() > 14) return;
+    if (!walks || !line || this.is.soft || tool === 'back' || this.sang === `${this.is.n} ${n}` || minds.meets || minds.asking || !hand.friend?.figure.inView || hand.far() > 14) return;
     this.sang = `${this.is.n} ${n}`;
     minds.saysOn(hand, line[(this.is.n + n) % line.length]);
   }
