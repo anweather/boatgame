@@ -262,8 +262,8 @@ public sealed partial class BrokenCliffs
                 float far = (i - at.x) * (i - at.x) + (j - at.z) * (j - at.z), low = TopAt(i, j);
                 if (far > wide * wide || !InHole(i, j)) continue;
                 float to = at.y - (far > 0.5f ? SlabsUneven * Seeded.Unit(seed, i >> 1, j >> 1, Salt + 70) : 0f);
-                if (to <= low + 0.1f || to > low + EdgeFills || !more.Wedge(i, j, Mathf.Max(low - UnderFloor, to - SlabThick - SlabsUneven * 4f * Seeded.Unit(seed, i >> 2, j >> 2, Salt + 71)), to)) continue;
                 shelved[(i, j)] = shelved.TryGetValue((i, j), out float had) ? Mathf.Max(had, to) : to;
+                if (to <= low + 0.1f || to > low + EdgeFills || !more.Wedge(i, j, Mathf.Max(low - UnderFloor, to - SlabThick - SlabsUneven * 4f * Seeded.Unit(seed, i >> 2, j >> 2, Salt + 71)), to)) continue;
                 touched.Add((i >> 5, j >> 5));
             }
     }

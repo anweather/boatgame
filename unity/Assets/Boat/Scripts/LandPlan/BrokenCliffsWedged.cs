@@ -312,7 +312,15 @@ public sealed partial class BrokenCliffs
             holds[CliffKey.Coarsest] = holds[CliffKey.Finest] = null;
         }
         cubes = new RockCubes(this);
-        if (lain != null) stones = new KnownTiles<CliffStone>(lain);
+        if (lain != null) stones.Forget(at => !lain.Has(at.x, at.y, at.z, out _) && NearTo(tiles, at.x, at.y == 0 ? CliffStones.Square : HeapBlocks.Square, at.z));
+    }
+
+    static bool NearTo(HashSet<(int x, int z)> tiles, int i, float square, int j)
+    {
+        int x = Mathf.FloorToInt((i + 0.5f) * square) >> 5, z = Mathf.FloorToInt((j + 0.5f) * square) >> 5;
+        for (int c = 0; c < 9; c++)
+            if (tiles.Contains((x + c % 3 - 1, z + c / 3 - 1))) return true;
+        return false;
     }
 
     void LetNearGo()
