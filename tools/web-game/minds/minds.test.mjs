@@ -8,7 +8,7 @@ import { factsOfAll, overheardNow } from './overheard.js';
 import { Memory, whenOf } from './memory.js';
 import { Jokes } from './jokes.mjs';
 import { Hours, leanly, linesOf, Sails, Sends, sound, Whatever } from './moment.js';
-import { now, onceMore, stands } from './prompt.js';
+import { grantedBy, now, onceMore, stands } from './prompt.js';
 import { factsOf, holds, Scripted } from './scripted.js';
 import { below, thinksNow, tierOf } from './tiers.js';
 import { talked, Typed } from './hears.mjs';
@@ -33,6 +33,12 @@ test('every line somebody can say fits the gate, and every want can be given and
     for (const w of p.wants) assert.match(w.shows, /^(look|point|walk) [a-z]+$/);
     for (const [k, t] of Object.entries(p.topics)) assert.ok(fits(t.ask, Label, 7) && new RegExp(t.hears) && [t.say].flat().length, `${p.id} ${k}`);
   }
+});
+
+test('every wish is told with the way it can be had, and each thing to hold with its own', () => {
+  const wants = [...world.people.values()].flatMap((p) => p.wants), held = wants.filter((w) => w.kind === 'held');
+  for (const w of wants) assert.match(grantedBy(w) ?? '', /^by /, w.id);
+  assert.equal(new Set(held.map(grantedBy)).size, new Set(held.map((w) => w.thing ?? 'line')).size);
 });
 
 test('the rules answer every moment with something that passes the gate as it is', () => {
