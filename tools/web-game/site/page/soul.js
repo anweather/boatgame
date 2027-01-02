@@ -1,8 +1,8 @@
 // A villager with a mind: one of the people the town already has (walk-page's life.js), who turns to whoever comes to them, listens, speaks, points, sits up, walks over to a thing and works at it, and goes back to what they did. How they do it is given from outside (`manner`, minds/regard.js): whom they know they notice from some way off, whom they rely on they come to meet, and whoever wronged them gets a shoulder and their back, and they go on with their work. Nothing here decides what they do; the villager is given back as they were when it is over.
 import { Who } from './friends.js';
-import { flatFar, Walker } from './walker.js';
+import { around, flatFar, Walker } from './walker.js';
 
-const Postures = { sit: 'on a seat', floor: 'on the ground' }, Pace = 1.15, Ponders = 2, Shoulder = 1.1, Back = 2.5, Notices = 5, Steps = 3, Again = 60e3;
+const Postures = { sit: 'on a seat', floor: 'on the ground' }, Pace = 1.15, Ponders = 2, Shoulder = 1.1, Elsewhere = 0.5, Back = 2.5, Notices = 5, Steps = 3, Again = 60e3;
 const soft = (v) => (v <= 0 ? 0 : v >= 1 ? 1 : v);
 
 export class Soul {
@@ -79,7 +79,7 @@ export class Soul {
     if (this.looks && (this.looks.for -= dt) < 0) this.looks = null;
     this.waves(dt);
     if (this.job && !this.minds) return this.works(dt);
-    if (this.manner?.turns && (this.minds || this.speaksFor > 0) && !Postures[v.kind] && !this.looks) return this.coldly(player, eyes);
+    if (this.manner?.turns && (this.minds || this.speaksFor > 0) && !Postures[v.kind] && !(this.looks && Math.abs(around(this.looks.yaw - this.toward(player))) > Elsewhere)) return this.coldly(player, eyes);
     if (this.minds) this.noticed = 0;
     if (!this.minds && this.speaksFor <= 0 && !this.looks && this.notices(dt, player)) return this.greets(player, eyes);
     if (!this.minds && this.speaksFor <= 0 && !this.looks) {

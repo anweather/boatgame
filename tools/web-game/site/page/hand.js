@@ -184,8 +184,11 @@ export class Hand {
       return;
     }
     w.stands(dt);
-    if (this.looks) w.turns(this.looks.yaw, dt, 3);
-    else if (this.talker && !this.sits) w.turns(this.toward(this.talker) + (!this.manner?.turns ? 0 : this.speaksFor > 0 ? 1.1 : 2.5), dt, 3);
+    const cold = this.talker && this.manner?.turns;
+    if (cold && !this.comes) this.sits = false;
+    if (this.looks && !(cold && Math.abs(around(this.looks.yaw - this.toward(this.talker))) < 0.5)) w.turns(this.looks.yaw, dt, 3);
+    else if (cold) w.turns(this.toward(this.talker) + (this.speaksFor > 0 ? 1.1 : 2.5), dt, 3);
+    else if (this.talker && !this.sits) w.turns(this.toward(this.talker), dt, 3);
     else if (this.sits && !this.talker) w.turns(this.seat.yaw, dt, 1);
   }
 

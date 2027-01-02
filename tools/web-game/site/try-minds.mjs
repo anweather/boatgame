@@ -23,7 +23,7 @@ if (!part) {
 
 const told = [], tells = async ({ stays, now, model }) => {
   await wait(900);
-  const typed = /up to 30 words/.test(now), say = typed ? Jokes[told.length % Jokes.length].say : 'Quiet today.', text = JSON.stringify({ deed: 'look', with: 'you', say, offers: [{ do: 'say', with: '', say: 'Another one, please.' }, { do: 'sit', with: '', say: '' }, { do: 'leave', with: '', say: 'Good day, then.' }] }), used = { fresh: tokensOf(now.length), read: tokensOf(stays.join('').length), kept: 0, out: tokensOf(text.length) };
+  const typed = /up to 25 words/.test(now), say = typed ? Jokes[told.length % Jokes.length].say : 'Quiet today.', text = JSON.stringify({ deed: 'look', with: 'you', say, offers: [{ do: 'say', with: '', say: 'Another one, please.' }, { do: 'sit', with: '', say: '' }, { do: 'leave', with: '', say: 'Good day, then.' }] }), used = { fresh: tokensOf(now.length), read: tokensOf(stays.join('').length), kept: 0, out: tokensOf(text.length) };
   if (typed) told.push({ say, model, used });
   return { text, used };
 }, purse = new Purse(), asks = part === 'mind' ? mkdtempSync(join(tmpdir(), 'minds-')) : null, b = await browsed({ server: { late: 30, more: 20, minds: asks || part === 'jokes' ? new Minds({ door: asks ? fromFolder(asks) : tells, purse, spare: 1e6 }) : null } }), wrong = [];
@@ -347,7 +347,8 @@ async function talks() {
   await step('1-three', p);
   const three = await offers(p);
   holds('one is a deed and the last is the way out', three.length === 3 && three.at(-1)[0] === 'leave' && three.some(([d]) => !['say', 'leave'].includes(d)), three.map((o) => o[2]).join(' | '));
-  holds('he begins with what he would like', /verse/.test((await last(p))[6]), (await last(p))[6]);
+  const shown = await p.evaluate(() => ((m) => [m.world.wants('rar', [], m.day, 'home').shown].flat())(window.walk.voyage.minds));
+  holds('he begins with what he would like today', shown.includes((await last(p))[6]), (await last(p))[6]);
   await p.click('#offers button:nth-of-type(1)');
   await until(p, () => window.walk.voyage.minds.log.at(-1)[2] === 'said', null, 4000);
   holds('what one says is answered', (await last(p))[6].length > 0, (await last(p))[6]);
@@ -1023,7 +1024,7 @@ async function evening() {
 async function mind() {
   const p = await begins(), seen = new Set(), answered = async (answer) => {
     for (let i = 0; i < 100; i++) {
-      const f = readdirSync(asks).find((n) => /^ask-\d+\.json$/.test(n) && !seen.has(n));
+      const f = readdirSync(asks).find((n) => /^ask-\d+\.json$/.test(n) && !seen.has(n) && JSON.parse(readFileSync(join(asks, n), 'utf8')).stays.length > 1);
       if (f) {
         seen.add(f);
         if (answer) writeFileSync(join(asks, f.replace('ask', 'answer')), JSON.stringify(answer));
@@ -1069,7 +1070,7 @@ async function mind() {
   await types('Another one please');
   await answered(none);
   const again = await answered({ ...none, deed: 'say', say: 'She sold the oar and kept the hole.' });
-  holds('a mind that says nothing is asked once more', /in words, in (one|\d) short/.test(again?.now ?? '') && await spoken('She sold the oar and kept the hole.'));
+  holds('a mind that says nothing is asked once more', /in words, \d+ of them at most/.test(again?.now ?? '') && await spoken('She sold the oar and kept the hole.'));
   from = await types('Where am I?');
   await answered(none);
   await answered(none);
