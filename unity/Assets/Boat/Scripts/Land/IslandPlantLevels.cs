@@ -51,7 +51,7 @@ public sealed partial class IslandPlantStand
 
     sealed partial class Square32
     {
-        public bool seen, wasSeen;
+        public bool seen, wasSeen, comes;
         public int box = -1;
         public float away, across;
     }
@@ -60,7 +60,7 @@ public sealed partial class IslandPlantStand
     {
         public Laid of;
         public readonly List<Square32> squares = new();
-        public bool near, wasNear, turned;
+        public bool near, wasNear, comes, turned;
         public Vector3[] lo, hi;
     }
 

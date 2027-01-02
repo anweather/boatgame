@@ -323,6 +323,7 @@
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/MadeAheadTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/NearSquaresTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/BoxesSeenTests.cs" Project="landplan" />
+    <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/SquaresTakenTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/ThinGroundTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/LandLevelsTests.cs" Project="landplan" />
     <BoatTest Include="$(MSBuildThisFileDirectory)Tests.Landplan/JoinedPiecesTests.cs" Project="landplan" />

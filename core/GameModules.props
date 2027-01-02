@@ -188,6 +188,7 @@
     <GameModuleFile Include="$(Game)LandPlan/BlownFalls.cs"                               Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BouldersAfar.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BoxesSeen.cs"                                Module="landplan" />
+    <GameModuleFile Include="$(Game)LandPlan/SquaresTaken.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrimWet.cs"                                  Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffs.cs"                             Module="landplan" />
     <GameModuleFile Include="$(Game)LandPlan/BrokenCliffsChoked.cs"                       Module="landplan" />

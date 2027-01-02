@@ -2004,6 +2004,7 @@ LandPlan/SolidSquares.cs
 LandPlan/SortedLevels.cs
 LandPlan/SpireStood.cs
 LandPlan/SquaresBoxed.cs
+LandPlan/SquaresTaken.cs
 LandPlan/StandingIsle.cs
 LandPlan/StandsOnRock.cs
 LandPlan/StoneFeet.cs

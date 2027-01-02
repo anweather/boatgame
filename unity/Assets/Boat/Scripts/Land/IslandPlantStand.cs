@@ -53,8 +53,10 @@ public sealed partial class IslandPlantStand
     readonly Material material;
     readonly LeafSheet? sheet;
     Material leaves;
+    const int Sides = 4;
     readonly Plane[] planes = new Plane[6];
-    readonly BoxesSeen looked = new();
+    readonly BoxesSeen looked = new(), beside = new();
+    readonly SquaresTaken taken = new();
     readonly HiddenBoxes hidden = new();
     public HillsSeen hills;
     readonly PlantsTogetherShown together = new();
@@ -147,12 +149,16 @@ public sealed partial class IslandPlantStand
         return stand.held;
     }
 
+    void LetGo(Block block)
+    {
+        foreach (var s in block.squares)
+            if (s.box >= 0) hidden.LetGo(s.box);
+    }
+
     public void Take(Laid laid)
     {
         foreach (var block in blocks)
-            if (block.of == laid)
-                foreach (var s in block.squares)
-                    if (s.box >= 0) hidden.LetGo(s.box);
+            if (block.of == laid) LetGo(block);
         blocks.RemoveAll(b => b.of == laid);
         foreach (int k in laid.slots)
         {
@@ -163,26 +169,57 @@ public sealed partial class IslandPlantStand
         }
     }
 
-    void Look(Block block, Vector3 eye)
+    void See(Block block, Vector3 eye)
     {
-        block.wasNear = block.near;
-        block.near = forced != Forced.No || Vector3.Distance(eye, block.bounds.ClosestPoint(eye)) <= ShadowReach || GeometryUtility.TestPlanesAABB(planes, block.bounds);
-        if (!block.near && !block.wasNear) return;
+        block.comes = forced != Forced.No || Vector3.Distance(eye, block.bounds.ClosestPoint(eye)) <= ShadowReach || GeometryUtility.TestPlanesAABB(planes, block.bounds);
+        if (!block.comes && !block.near) return;
         if (block.lo == null)
         {
             block.lo = block.squares.ConvertAll(s => s.bounds.min).ToArray();
             block.hi = block.squares.ConvertAll(s => s.bounds.max).ToArray();
         }
         looked.Look(eye, block.lo, block.hi, block.lo.Length);
-        block.turned = false;
+        beside.Look(eye, block.lo, block.hi, block.lo.Length);
         for (int k = 0; k < block.lo.Length; k++)
         {
             var s = block.squares[k];
             s.away = looked.Away[k];
+            bool close = s.away <= ShadowReach;
+            s.comes = block.comes && (close || beside.InPicture[k] && !Hidden(s));
+            taken.Look(s.seen, s.comes && (close || looked.InPicture[k]), s.comes);
+        }
+    }
+
+    static void Take(Block block, bool anew)
+    {
+        block.wasNear = block.near;
+        if (anew) block.near = block.comes;
+        block.turned = false;
+        if (!block.near && !block.wasNear) return;
+        foreach (var s in block.squares)
+        {
             s.wasSeen = s.seen;
-            s.seen = block.near && (s.away <= ShadowReach || looked.InPicture[k] && !Hidden(s));
+            if (anew) s.seen = block.near && s.comes;
             block.turned |= s.seen != s.wasSeen;
         }
+    }
+
+    void Look(Camera cam, Vector3 eye)
+    {
+        using var cost = Cost.Of("IslandPlantStand.Look");
+        GeometryUtility.CalculateFrustumPlanes(cam, planes);
+        var ahead = cam.transform.forward;
+        for (int k = 0; k < planes.Length; k++)
+        {
+            looked.Plane(k, planes[k].normal, planes[k].distance);
+            if (k < Sides) planes[k] = new Plane(SquaresTaken.Wider(planes[k].normal, ahead), eye);
+            beside.Plane(k, planes[k].normal, planes[k].distance);
+        }
+        AskTheHills();
+        taken.Begin();
+        foreach (var block in blocks) See(block, eye);
+        bool anew = taken.Anew(GameClock.Step) || forced != Forced.No;
+        foreach (var block in blocks) Take(block, anew);
     }
 
     bool Hidden(Square32 s)
@@ -201,14 +238,8 @@ public sealed partial class IslandPlantStand
     public void Draw(Camera cam)
     {
         if (material == null || cam == null || blocks.Count == 0) return;
-        GeometryUtility.CalculateFrustumPlanes(cam, planes);
-        for (int k = 0; k < planes.Length; k++) looked.Plane(k, planes[k].normal, planes[k].distance);
         var eye = cam.transform.position;
-        using (Cost.Of("IslandPlantStand.Look"))
-        {
-            AskTheHills();
-            foreach (var block in blocks) Look(block, eye);
-        }
+        Look(cam, eye);
         if (sheet is { } wanted)
         {
             var got = IslandLeavesDrawn.For(wanted, Vector3.Distance(eye, extent.ClosestPoint(eye)));
