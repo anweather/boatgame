@@ -61,7 +61,9 @@ async function five(who) {
   const p = await b.opens('', { name: 'ann', phone: true, scale: 2, share: 0.4 }), all = {};
   await ashore(p);
   await until(p, (w) => window.walk.voyage.minds.who(w)?.friend?.figure, who);
-  const crew = await once(() => crewOf(p), Boolean), home = await p.evaluate((w) => {
+  const crew = await once(() => crewOf(p), Boolean);
+  if (!crew) console.log('no crew', await p.evaluate(() => [window.partyLine.state, !!window.partyLine.world, window.partyLine.keepsWorlds, Object.keys(localStorage)].join(' | ')), JSON.stringify([...b.room.parties.all.values()].map((o) => [o.code, [...o.seats.values()].map((s) => [!!s.line, !!s.crew, s.silent]), o.world.crew.length])));
+  const home = await p.evaluate((w) => {
     const one = window.walk.voyage.minds.who(w), at = one.at ?? one.spot;
     return [at[0], at[2]];
   }, who);

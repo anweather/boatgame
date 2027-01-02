@@ -87,7 +87,7 @@ async function pace(pages) {
   if (of.length) console.log(`a picture came every ${Math.round(Math.max(...of.map((g) => g[g.length >> 1])))} ms on the slowest page, ${Math.round(Math.max(...of.map((g) => g[Math.floor(g.length * 0.99)])))} ms the slowest one in a hundred, ${Math.round(Math.max(...of.map((g) => g.at(-1))))} ms the longest`);
 }
 
-export const Patience = 180000;
+export const Patience = Number(process.env.PATIENCE ?? 180000);
 export const until = (page, test, arg = null, timeout = Patience) => page.waitForFunction(test, arg, { timeout, polling: 60 }).then(() => true, () => false);
 
 export async function once(looks, fine, patience = Patience) {
