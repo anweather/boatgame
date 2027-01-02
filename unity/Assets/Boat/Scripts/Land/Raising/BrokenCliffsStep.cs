@@ -55,7 +55,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
 
     public const double SliceMs = 1.2;
     public const int StonesAFrame = 10;
-    public const float LooksFrom = 900f, FreedWithin = 3f;
+    public const float LooksFrom = 900f;
 
     const string ColumnsKeyword = "_ROCK_COLUMNS", GritKeyword = "_HEAP_GRIT", CalmKeyword = "_ROCK_CALM", LayersKeyword = "_ROCK_LAYERS", GorgeKeyword = "_ROCK_GORGE", GorgeAndLayersKeyword = "_ROCK_GORGE_LAYERS", PeakKeyword = "_ROCK_PEAK", StemKeyword = "_ROCK_STEM", PoolsKeyword = "_ROCK_POOLS", FlowsKeyword = "_ROCK_FLOWS", FeetKeyword = "_ROCK_FEET", FeetAndLayersKeyword = "_ROCK_FEET_LAYERS", MassesKeyword = "_ROCK_MASSES", GorgeAndMassesKeyword = "_ROCK_GMASSES";
     const MeshUpdateFlags Quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontRecalculateBounds;
@@ -575,7 +575,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     {
         var near = new List<CliffSolid>();
         foreach (var (key, solid) in g.stands)
-            if (key.Away(feet) <= FreedWithin) near.Add(solid);
+            if (key.Away(feet) <= CliffFeet.FreedWithin) near.Add(solid);
         return near;
     }
 
@@ -787,7 +787,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         if (!g.allLaid) return true;
         var finer = new List<CliffSolid>();
         foreach (var (key, shown) in g.shown)
-            if (shown.plain is { Empty: false } plain && key.Away(feet) <= FreedWithin && (g.stream.Stood(key) || g.stream.chunks.Over(key).Equals(over))) finer.Add(plain);
+            if (shown.plain is { Empty: false } plain && key.Away(feet) <= CliffFeet.FreedWithin && (g.stream.Stood(key) || g.stream.chunks.Over(key).Equals(over))) finer.Add(plain);
         return CliffFeet.Moves(Near(g, feet), finer, feet) > CliffFeet.MovesMost;
     }
 
@@ -798,7 +798,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         bool under = false;
         foreach (var (key, shown) in g.shown)
         {
-            if (shown.plain == null || !g.stream.Stood(key) || key.Away(feet) > FreedWithin) continue;
+            if (shown.plain == null || !g.stream.Stood(key) || key.Away(feet) > CliffFeet.FreedWithin) continue;
             near.Add(shown.plain);
             under |= g.on.Contains(key);
         }

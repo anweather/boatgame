@@ -4,7 +4,7 @@ using UnityEngine;
 
 public static class CliffFeet
 {
-    public const float Over = 0.03f, Head = 1.75f, Hop = 1.2f, Ring = 0.6f;
+    public const float Over = 0.03f, Head = 1.75f, Hop = 1.2f, Ring = 0.6f, FreedWithin = 3f;
     const int Rings = 5, Ways = 8;
 
     public static Vector3 Freed(IReadOnlyList<CliffSolid> skins, Vector3 feet)

@@ -51,6 +51,11 @@ public static class IslandSumsTool
             what = FormattableString.Invariant($"1:{place.key}");
             Console.WriteLine($"plank {place.key} high {place.high} length {place.length}");
         }
+        if (what.StartsWith("plank"))
+        {
+            var place = PlankPlaces.All.First(p => p.world == 1 && (p.centre - new Vector2(6237f, 24808f)).magnitude < 200f);
+            what = FormattableString.Invariant($"1:{place.key}");
+        }
         if (what == "dam")
         {
             new DamIslesHanded(IslandWorld.Current).HandIn();
@@ -211,10 +216,10 @@ public static class IslandSumsTool
         List<CliffSolid> Solids(int level, Vector3 feet)
         {
             var found = new List<CliffSolid>();
-            foreach (var key in rock.Chunks.At(CliffKey.Feet).Where(k => k.Away(feet) <= BrokenCliffsStep.FreedWithin))
+            foreach (var key in rock.Chunks.At(CliffKey.Feet).Where(k => k.Away(feet) <= CliffFeet.FreedWithin))
                 foreach (var one in level == CliffKey.Feet ? new[] { key } : rock.Chunks.Under(key))
                 {
-                    if (one.Away(feet) > BrokenCliffsStep.FreedWithin) continue;
+                    if (one.Away(feet) > CliffFeet.FreedWithin) continue;
                     rock.Piece(one, out var solid);
                     if (solid is { Empty: false }) found.Add(solid);
                 }
@@ -252,6 +257,11 @@ public static class IslandSumsTool
                 continue;
             }
             var plan = Plan(what);
+            if (args[1] == "swaps")
+            {
+                Swaps(what, plan, args[3]);
+                continue;
+            }
             if (args[1] == "swaps")
             {
                 Swaps(what, plan, args[3]);
