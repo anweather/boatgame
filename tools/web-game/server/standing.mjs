@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const home = ['./minds/', '../minds/'].map((d) => new URL(d, import.meta.url)).find((d) => existsSync(fileURLToPath(new URL('world.js', d)))), part = (f) => import(new URL(f, home).href);
-const [{ Memory }, { byCompany, frees, hearsTone, isFreedBy, worthOf }, { isSeen, Today }, { habitOf, keepsNote, kindFor, laughed }, { bringsUp, Did, happens, spreads, wearsOf, wornAs }] = await Promise.all(['memory.js', 'regard.js', 'today.js', 'notes.js', 'brings.js'].map(part));
+const [{ Memory }, { byCompany, frees, hearsTone, isFreedBy, worthOf }, { isSeen, Today }, { habitOf, keepsNote, kindFor, laughed, notable }, { bringsUp, Did, happens, spreads, wearsOf, wornAs }] = await Promise.all(['memory.js', 'regard.js', 'today.js', 'notes.js', 'brings.js'].map(part));
 const Away = 30 * 60e3, Own = 6, Counts = { granted: 'wishes', gave: 'gifts', pulled: 'rescues', joked: 'told' }, Seen = { 'fell in': 'falls', 'heard joke': 'heard' }, New = ['granted', 'carried', 'hung', 'blew', 'sawed', 'heard'];
 
 const more = (stats, key, n = 1) => ({ ...stats, [key]: (stats[key] ?? 0) + n }), isNew = (crew) => (crew.stats = { ...crew.stats, newAt: crew.played });
@@ -70,7 +70,7 @@ export class Standing {
 
   looksAt(m, crew, { now, isWith }) {
     const { marks, notes, stats } = crew, { all = [], more: older = 0 } = notes[m.who] ?? {}, kinds = this.world.sheets.get(m.who)?.funny.kinds ?? [];
-    return { entry: crew.regard[m.who] ?? {}, isWith, own: marks.own?.[m.who] ?? [], notes: all.map(([text, at]) => ({ text, at })), older, habit: habitOf(stats), kind: kindFor(kinds, marks.laughs?.[m.who], marks.jokes?.[m.who] ?? 0), now };
+    return { entry: crew.regard[m.who] ?? {}, isWith, carried: !!stats.did?.includes('mast'), own: marks.own?.[m.who] ?? [], notes: all.filter(([text]) => notable(text, this.world)).map(([text, at]) => ({ text, at })), older, habit: habitOf(stats), kind: kindFor(kinds, marks.laughs?.[m.who], marks.jokes?.[m.who] ?? 0), now };
   }
 
   heard(crew, m, answer, { now, mates, isJoke }) {

@@ -1,9 +1,10 @@
 // What the people know of a player's day: a dozen kinds of things a page saw happen (fell in, lost the mast, dragged the long one down alone, six on one raft, was told a joke), each a word both page and server know, with whom or what, how often and how long ago. Told to a mind in the game's own words (steering/words.json, `seen`), the newest and strangest first, never what was typed. At most three stand in a moment and not everybody is given the same; whatever two people have said to the player is used up, and nobody says a thing twice. No browser, no server.
 const Told = {
   'fell in': { says: /\b(fell|wet|soak\w*|drip\w*|swam|swim\w*|dunk\w*|went in|in the water)\b/i, odd: 7 },
-  'lost mast': { says: /\b(mast|rowed|rowing)\b/i, odd: 8 },
+  'lost mast': { says: /\b(lost|lose|losing|broke|took|snapped) (a|the|your|that) mast\b|\bmast (you lost|that broke|off (your|the) raft)|\bwithout (a|your) mast\b|\byou (have |had to |must have |still )?row(ed)?\b/i, odd: 8 },
   'mast alone': { says: /\b(alone|by yourself|dragg?ed|nobody at)\b/i, odd: 9 },
-  'mast with': { says: /\b(carried|mast)\b/i, odd: 5, of: 'people' },
+  'mast with': { says: /\b(carried|brought|took|dragged)\b.*\bmast\b|\bmast\b.*\b(carried|brought|dragged)\b/i, odd: 5, of: 'people' },
+  'mast by two': { says: /\b(carried|brought|took|dragged)\b.*\bmast\b|\bmast\b.*\b(carried|brought|dragged)\b/i, odd: 6 },
   'sailed many': { says: /\b(two|three|four|five|six|seven|eight|all) of you\b|\b(crowd|so many|on one raft)\b/i, odd: 8 },
   'sailed to': { says: /\b(sailed|crossed|crossing|came over|been to)\b/i, odd: 2, of: 'places' },
   'in the dark': { says: /\b(after dark|in the dark|at night)\b/i, odd: 5, of: 'places' },
@@ -33,6 +34,12 @@ export function givenTo(who, rows, world) {
 
 export const tellsToday = (rows, who, world) => givenTo(who, rows, world).map(([what, thing, n, ago]) => ({ key: keyed([what, thing]), what, thing, n, when: when(ago) }));
 export const usedIn = (say, uses, rows, who, world) => givenTo(who, rows, world).filter((r) => keyed(r) === uses || Told[r[0]].says.test(say)).map(keyed);
+
+const Carried = ['mast alone', 'mast with', 'mast by two'];
+export function mastOf({ laid = 0, today = [], rows = [], me = 0, carried = false, news = null }) {
+  const own = carried || today.some(([what]) => Carried.includes(what)) || rows.some((r) => r[0] === me && r[2] === 'carried');
+  return { own, laid: Math.max(laid, (own ? 1 : 0) + (news?.what === 'mast' ? 1 : 0)) };
+}
 
 export const ownIn = (say, uses, small = []) => small.filter(({ key, says }) => key === uses || new RegExp(says, 'i').test(say)).map(({ key }) => key);
 

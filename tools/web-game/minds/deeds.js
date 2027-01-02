@@ -3,7 +3,7 @@ import { isKnock, isName, nameIn, partOf, underIt } from './knock.js';
 
 import { speaksOfNews } from './brings.js';
 import { Tones } from './regard.js';
-import { ownIn, usedIn } from './today.js';
+import { mastOf, ownIn, usedIn } from './today.js';
 
 export { isFoul };
 export const Deeds = ['walk', 'look', 'point', 'take', 'give', 'haul', 'row', 'sit', 'wait', 'come', 'stay', 'say', 'nothing'];
@@ -135,7 +135,15 @@ export function threeOf(offers, may, hour = null, under = null, must = null) {
 }
 
 const Lights = /\b(lanterns?|lights?|one more|yours|ours)\b/i, Hangs = /\b(hangs?|hung|is up|burns?|glows?|lit)\b/i, Old = /\b(amber|old|zer|mine|somebody|everybody|they|them|want|would|one lantern)\b|\?/i, Below = /\b(it|mast) (is|lies|stands) (on|down)\b/i;
-export const untrue = (say, m) => (!m.lit && !m.knows?.includes('second') && !m.granted?.includes('light') && !m.done?.includes('rar light') && Lights.test(say) && Hangs.test(say) && !Old.test(say)) || (m.place === 'home' && !m.laid && Below.test(say) && /\b(mast|crutch\w*)\b/i.test(say));
+export const untrue = (say, m) => (!m.lit && !m.knows?.includes('second') && !m.granted?.includes('light') && !m.done?.includes('rar light') && Lights.test(say) && Hangs.test(say) && !Old.test(say)) || (m.place === 'home' && !mastOf(m).laid && Below.test(say) && /\b(mast|crutch\w*)\b/i.test(say));
+
+const Secrets = new Map();
+export function isSecret(text, sheet) {
+  const words = sheet?.never?.words;
+  if (!words || typeof text !== 'string') return false;
+  if (!Secrets.has(words)) Secrets.set(words, new RegExp(`\\b(?:${words})\\b`, 'i'));
+  return Secrets.get(words).test(text.replace(/[\u2018\u2019]/g, "'"));
+}
 
 export const isAsked = (m) => ['words', 'said'].includes(m.why);
 
@@ -189,12 +197,14 @@ export function passes(answer, m, world) {
   if (whole && !say) return { why: 'too long' };
   if (answer.by !== 'rules' && m.spoken && m.why !== 'spoken' && say && (m.talk ?? []).some(([who, text]) => who && text === say)) return asked ? { why: 'said before' } : passes({ ...answer, say: '' }, m, world);
   if (say && !fits(say, Long.letters, Long.words)) return { why: 'a word nobody here says' };
+  const sheet = world.sheets.get(m.who), isMind = answer.by !== 'rules', tells = (text) => isMind && isSecret(text, sheet);
+  if (tells(say) || tells(answer.then)) return { why: 'kept to oneself' };
   if (say && untrue(say, m)) return { why: 'not so' };
   if (answer.by !== 'rules' && !keepsTurn(at, say, answer.then)) return { why: 'no knock' };
   if (deed === 'say' && !say) deed = 'nothing';
-  const then = after(m, { deed, with: thing }), person = world.people.get(m.who), must = then.left ? null : mendIn(then, person) ?? (m.hint?.id === 'mast' ? { do: 'haul', with: 'mast' } : null), offers = m.spoken ? threeOf(answer.offers, mayDo(then, world), m.hour, underIt(say, at), must) : [];
+  const then = after(m, { deed, with: thing }), person = world.people.get(m.who), must = then.left ? null : mendIn(then, person) ?? (m.hint?.id === 'mast' ? { do: 'haul', with: 'mast' } : null), offers = m.spoken ? threeOf(Array.isArray(answer.offers) ? answer.offers.filter((o) => !tells(o?.say)) : answer.offers, mayDo(then, world), m.hour, underIt(say, at), must) : [];
   const used = say ? usedIn(say, answer.uses, m.today ?? [], m.who, world) : [];
   const look = m.hint?.step === 1 && say && (['say', 'nothing'].includes(deed) || (deed === 'look' && thing === 'you')) && same(deals, 'look', m.hint.look);
-  const own = say ? ownIn(say, answer.uses, world.sheets.get(m.who)?.small) : [];
+  const own = say ? ownIn(say, answer.uses, sheet?.small) : [];
   return { ...(look ? { deed: 'look', with: m.hint.look } : { deed, with: thing }), say, offers, ...(m.hint ? { hint: m.hint.id } : {}), ...(m.news && say && speaksOfNews(say, answer.uses, m.news) ? { news: m.news.id } : {}), ...(used.length ? { used } : {}), ...(own.length ? { own } : {}), ...(m.why === 'words' && Tones.includes(answer.tone) ? { tone: answer.tone } : {}), ...(at?.part === 'name' && isEnd(answer.then, say) ? { then: cleaned(answer.then, 400) } : {}), ...(say && say !== whole ? { cut: true } : {}), ...(answer.learns && world.words.has(answer.learns) ? { learns: answer.learns } : {}), ...(answer.faces && world.sails(answer.faces) ? { faces: answer.faces } : {}) };
 }

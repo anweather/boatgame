@@ -18,7 +18,7 @@
     "large": {"what": "The crossing she is owed: over to the other shore and back, with the pilot aboard.", "shows": "She sits down on the edge of the pier beside your raft with her good shawl on.", "by": [{"does": "sail", "with": "raft", "to": "home", "at": "caps"}, {"does": "sail", "with": "raft", "to": "caps", "at": "home"}], "then": "come aboard", "mark": "They are even. The two of them sit on the pier's step, a step apart, and she no longer watches him: she talks to him.", "else": "The harbour keeper takes her half way in the pink boat. It was very nice, she says, half way."}
   },
   "grows": {
-    "stranger": "She wants to see your hands, and then she wants to know what became of your hat.",
+    "stranger": "She wants to see your hands, and then she wants to know what became of your shoes.",
     "known": "She calls you to look into the pot: one in there is exactly like somebody.",
     "relied": "She shows you the empty pot and for once does not make a joke.",
     "five": ["Both sides, she says. You turn them over.", "She tells you which crab you are.", "You carry a word down the pier. She holds her breath, loudly.", "She sits on your raft in her good shawl, and he comes too, in the exact middle.", "A pot comes up empty. You look into it with her."],

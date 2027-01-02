@@ -6,7 +6,7 @@ import { Tones } from './regard.js';
 import { factsOf, holds } from './scripted.js';
 import { filled } from './steering.js';
 import { Depth } from './tiers.js';
-import { tellsToday } from './today.js';
+import { mastOf, tellsToday } from './today.js';
 import { wishOf } from './typed.js';
 
 const text = { type: 'string' };
@@ -93,9 +93,10 @@ export function now(m, world, tier) {
   const all = world.steering.words, { now: w } = all, deals = m.deals ?? dealt(m, world), may = m.spoken ? mayDo(m, world) : [], want = m.want && world.wantOf(m.who, m.want.id), depth = Depth[tier] ?? Depth.simple, day = world.dayOf(m.day), person = world.people.get(m.who), sheet = world.sheets.get(m.who), out = [], put = (name, slots) => out.push(filled(w[name], slots));
   put('is', { hour: m.hour ?? 'day', where: m.afloat ? w.afloat : filled(w.at, { place: world.called(m.place) }), sits: m.sits ? w.sits : '', along: m.comes && !m.afloat ? w.along : '', holds: m.holds ? filled(w.holds, { thing: world.called(m.holds) }) : '' });
   if (day) put('day', day);
-  if (m.place === 'home') put(m.laid > 1 ? 'many laid' : m.laid ? 'one laid' : 'none laid', { n: m.laid });
+  const { laid, own } = mastOf(m), by = w['laid by'];
+  if (m.place === 'home') put(laid > 1 ? 'many laid' : laid ? 'one laid' : 'none laid', { n: laid, by: !own ? by.others : laid > 1 ? by['own of many'] : by.own });
   if (m.place === 'caps') put(m.lit > 1 ? 'lit' : m.lit ? 'one lit' : 'none lit', { n: m.lit });
-  if (want) put('want', { ...want, how: grantedBy(want, all) });
+  if (want && !(m.stands.stage === 'mended' && want.thing === 'cord')) put('want', { ...want, how: grantedBy(want, all) });
   if (want?.kind === 'raised' && !person.hands && !person.crew) put('no hands');
   if (want && m.spoken && !isAsked(m) && !m.hinted && (m.talk ?? []).some(([who]) => who)) put('shows', want);
   if (!want) put('no want');

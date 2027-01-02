@@ -589,7 +589,7 @@ export class Minds {
     const { kas } = this;
     if (mine) {
       if (hand) this.saw('mast with', hand.person.id);
-      else if (!this.seen.mates) this.saw('mast alone');
+      else this.saw(this.seen.mates ? 'mast by two' : 'mast alone');
       if (hand) this.adds(hand.person.id, 'carried', 'mast');
       this.grants((w) => w.kind === 'raised');
       for (const id of ['loth', 'kas']) this.makesUp(id);

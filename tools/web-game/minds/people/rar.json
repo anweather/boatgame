@@ -24,7 +24,7 @@
     {"key": "knot", "is": "He can tie one knot. It opens by itself when nobody looks.", "says": "\\bknots?\\b"},
     {"key": "toe", "is": "His left big toe knows when the water is cold before he is in it.", "says": "\\btoe\\b"}
   ],
-  "never": {"of": "That the fish basket he carves is a cradle, and that he is afraid he will be no good at what comes after.", "see": "The fish basket he carves rocks. He tries it with one finger, and looks round to see who saw.", "words": "cradle|father|baby|no good at"},
+  "never": {"of": "That the fish basket he carves is a cradle, and that he is afraid he will be no good at what comes after.", "see": "The fish basket he carves rocks. He tries it with one finger, and looks round to see who saw.", "words": "cradles?|bab(y|ies)|(a|as|be|being|becoming|good) father|no good at (it when|what comes|being)|(our|my) (first )?child"},
   "wants": {
     "small": {"what": "One person who stays to the end of a verse.", "shows": "He begins, looks at you, and sings the last line slowly, in case you are going.", "by": [{"does": "sit", "with": "rar", "at": "home"}, {"does": "wait", "with": "rar", "at": "home"}], "then": "sit by them", "mark": "You are in the verse now. He hums your part when you come down the beach.", "else": "He sings it to the basket."},
     "middling": {"what": "To go out as the second pair of hands on somebody's raft.", "shows": "He stands by your raft and looks at the place beside the oar as if it were a chair.", "by": [{"does": "come", "with": "rar", "at": "home"}, {"does": "sail", "with": "raft", "to": "round", "at": "home"}], "then": "come aboard", "mark": "He has a place on your raft. When you are ashore he keeps her tied and dry.", "else": "He goes out with the canoe as always, and sings about a raft."},
@@ -32,9 +32,9 @@
   },
   "crew": "On a raft he is useful before he is asked. Alone with one player he takes whatever is left over: they steer, he rows or minds the sail; they hang, he hauls. If somebody is in the water he hauls them out first and sings after. When the sky goes dark behind he stops singing and looks at the sail. If two players have both places he sits by the mast and keeps out of the way. He knows that rain is coming about as well as Moralik does. At sea he looks back at home more often than he knows.",
   "grows": {
-    "stranger": "He waves with the whole arm and has already begun a song about your hat.",
+    "stranger": "He waves with the whole arm and has already begun a song about you, with the facts wrong.",
     "known": "He is at the raft when you come down, one foot on her, and says it is by chance.",
-    "relied": "He lets a silence stand, and goes on carving beside you. He says nothing of the basket and asks nothing about it.",
+    "relied": "He lets a silence stand, and goes on carving beside you. Asked for something, he is up before he has heard what.",
     "five": ["He sings at you. You stay, or you do not.", "He stands at your raft and looks at the empty place. You nod, and he is aboard.", "You are in the water. He has you by the arm before you have called.", "You ask what the basket is for. \"Fish,\" he says, and you both watch it rock.", "You haul and he hangs, or the other way. He is quiet all the way home."],
     "wrong": "You leave him ashore at the caps, or bring him home after dark.",
     "gone": "He answers, and that is all. He does not sing, and he sits on the side toward home.",

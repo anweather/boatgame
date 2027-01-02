@@ -24,7 +24,7 @@
     {"key": "thumb", "is": "Her left thumb is a little flatter than the right one. It was worth it.", "says": "flatter|left thumb"},
     {"key": "bench", "is": "She has never built anything to sit on. She sits on what is left over.", "says": "to sit on|left over"}
   ],
-  "never": {"of": "That she draws a boat in the wet sand every morning, below the tide line, and has never shown one. It is longer than any she has built, and there is never anybody in it.", "see": "Her knees are wet and sandy at breakfast. She walks round one bare patch of beach, and leads you round it too.", "words": "wet sand|below the tide|draws?|drew"},
+  "never": {"of": "That she draws a boat in the wet sand every morning, below the tide line, and has never shown one. It is longer than any she has built, and there is never anybody in it.", "see": "Her knees are wet and sandy at breakfast. She walks round one bare patch of beach, and leads you round it too.", "words": "wet sand|below the tide|(draw|draws|drew|drawn|drawing) (it |one |a |the |my |her )?(long |longer )?(boats?|ships?|canoes?)|(boat|ship|canoe)s? in the sand"},
   "wants": {
     "small": {"what": "Somebody to stand still while she measures by them.", "shows": "She paces heel to toe along the sand, comes to the end, and looks about for something upright.", "by": [{"does": "walk", "with": "crutches", "at": "home"}, {"does": "wait", "with": "loth", "at": "home"}], "then": "walk crutches", "mark": "You are a measure now. She calls lengths by you: two of you and a foot.", "else": "She uses Sukir, who sways."},
     "middling": {"what": "The long mast down on its crutches by the dock.", "shows": "She stands between the empty crutches and lays her hand along where it would lie.", "by": [{"does": "carry", "with": "long-mast", "at": "home"}], "then": "sit long-mast", "mark": "The mast lies there with your ribbon on it. She walks its length, sits down by the thick end and begins to shave.", "else": "She drags it down herself, an end at a time. It takes her two days and she is short with everybody."},
@@ -39,7 +39,7 @@
     "five": ["She points at a spot. You stand there. She measures by you and walks off.", "You take an end of the mast. She takes the other, and sets it down when you need to, not when she does.", "You find her shaving. She moves along; there is room for two on the log.", "You cast off. She pushes, and keeps hold a step too long.", "She stands beside the raft with dry hands and waits to be asked."],
     "wrong": "You take hold and let go half way, and walk off with the thing lying across the path.",
     "gone": "She works round you as round a stone. No orders, which is how one knows.",
-    "again": "She gives you the next order, as if there had been no other day, and it is the good end she gives you.",
+    "again": "She says \"we\" where she used to give orders, and it is the good end of the work she leaves to you.",
     "helps": "an end of something, brought all the way",
     "mended": "Take up the same end again and bring it all the way. She says \"There.\" Nothing else is said about it."
   }

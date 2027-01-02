@@ -84,7 +84,7 @@ const Brought = [
   ['news-mast-loth', 'loth', { ...says('busy day?'), today: Wet, rows: [met('loth', 30)], kept: news('mast', 'home', 1) }],
   ['news-lanterns-widow', 'widow', says('good evening', { hour: 'evening', rows: [met('widow', 30)], lit: 3, kept: news('lantern', 'caps', 3) })],
   ['wears-band-widow', 'widow', { why: 'spoken', fresh: true, today: Six, lit: 1, kept: { wears: { figure: 4, band: 'green', hat: false } } }],
-  ['wears-hat-pilot', 'pilot', { why: 'spoken', first: true, today: Six, rows: [met('pilot', 30)], kept: { wears: { figure: 13, band: 'lilac', hat: true } } }],
+  ['wears-band-pilot', 'pilot', { why: 'spoken', first: true, today: Six, rows: [met('pilot', 30)], kept: { wears: { figure: 13, band: 'lilac', hat: false } } }],
 ];
 const Sorry = ['rar', 'loth'].map((who) => [`${who}-rude-sorry`, who, says('I am sorry for what I said', { today: Wet, ...Players.rude(who), rows: [...Players.rude(who).rows, did(who, 'sorry', '', 0)] })]);
 export const Asks = [...Forty, ...Regards, ...Earlier, ...Brought, ...Sorry, ['loth-holds-out-cord', 'loth', { why: 'spoken', today: Wet, rows: [met('loth', 30)] }]];

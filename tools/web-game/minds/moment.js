@@ -3,7 +3,7 @@ import { cleaned, Long, Typed } from './deeds.js';
 import { isRow, Memory } from './memory.js';
 import { wearsOf } from './brings.js';
 import { regardOf } from './regard.js';
-import { isSeen } from './today.js';
+import { isSeen, mastOf } from './today.js';
 import { SeaThings } from './world.js';
 
 export const Whys = ['spoken', 'said', 'words', 'given', 'happened', 'idle'], Hours = ['morning', 'day', 'evening', 'night'], Sails = ['up', 'down', 'none'];
@@ -47,7 +47,7 @@ export function sound(p, world, now = 0, entry = {}, isWith = undefined) {
   const wears = m.spoken ? wearsOf(p.wears) : null;
   if (wears) m.wears = wears;
   if (m.today.some(([what]) => what === 'hung')) m.lit ||= 1;
-  if (m.today.some(([what]) => ['mast alone', 'mast with'].includes(what))) m.laid ||= 1;
+  m.laid = mastOf(m).laid;
   if (m.why === 'words') m.words = cleaned(p.words, Typed);
   return (m.why === 'words' && !m.words) || (m.why === 'said' && !m.chose.say) ? null : m;
 }

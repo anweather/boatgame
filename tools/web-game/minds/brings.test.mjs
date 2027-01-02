@@ -78,7 +78,7 @@ test('what one wears comes from fixed lists, is told when it is new, and is abou
   assert.deepEqual(up({}), { figure: 4, band: 'green', hat: false });
   assert.equal(up({ wore: [wornAs(m.wears), Now] }), null);
   assert.ok(up({ wore: ['red bare', Now] }));
-  assert.match(now({ ...m, wears: up({}) }, world, 'deep'), /a green band, and no hat.*never about their body/);
+  assert.match(now({ ...m, wears: up({}) }, world, 'deep'), /new to you: a green band\. One word.*never about their body/);
   assert.equal(at({ wears: [4, 'obey me', 0] }).wears, null);
 });
 

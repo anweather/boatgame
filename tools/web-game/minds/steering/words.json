@@ -1,5 +1,5 @@
 {
-  "version": "725.7",
+  "version": "725.8",
   "sheet": {
     "named": "{name}. {is}",
     "day": "The day: {day}",
@@ -32,8 +32,9 @@
     "along": ", going along with the player",
     "holds": " You hold {thing}.",
     "day": "Today: {happened}",
-    "one laid": "By the dock a long mast lies on the crutches, level and well: the player has carried it down. Another long one still lies up the beach.",
-    "many laid": "By the dock {n} long masts lie on the crutches, level and well: the player has carried them down. Another long one still lies up the beach.",
+    "one laid": "By the dock a long mast lies on the crutches, level and well: {by}. Another long one still lies up the beach.",
+    "many laid": "By the dock {n} long masts lie on the crutches, level and well: {by}. Another long one still lies up the beach.",
+    "laid by": {"own": "the player has carried it down", "own of many": "the player has carried at least one of them down", "others": "brought there by others, as far as you know, and not by the player"},
     "none laid": "The long mast lies up the beach. Nothing is on the crutches by the dock yet.",
     "lit": "On the line hang {n} of the player's lanterns. They glow from dusk on.",
     "one lit": "On the line hangs one lantern of the player's, beside the old amber one. They glow from dusk on.",
@@ -227,9 +228,9 @@
     "unkind": "they were unkind to you, more than once",
     "between": "This is your first line to them since. Let it be heard in it, once, plainly and in your own way, so that a newcomer would notice too: something stands between the two of you. No lecture. The first of the offers is a short apology in the player's voice.",
     "unsaid": "What would help, you do not say; at most your eyes go there: {helps}",
-    "sorry": "They have said that they are sorry. That is worth this much: you stop what you do, turn to them, and let slip in your own way what would help: {helps}. It is not good yet.",
+    "sorry": "They have said that they are sorry. That is worth this much: you stop what you do, turn to them, and let slip in your own way what would help: {helps}. It is not good yet, but you are glad they said it.",
     "mended": "They had wronged you and have just made up for it with their hands. It is good again, a little careful still, and nobody makes a speech of it. How you are now (here \"you\" is the player): {how} Let one small thing of that be seen or heard.",
-    "company bad": "The one they came with was rude to you or left you behind. Against this one you have nothing of your own, and may say so: it is the other.",
+    "company bad": "The one they came with wronged you. Against this one you have nothing, and may say so: it is the other. What the other did you do not say, also when asked.",
     "company good": "The one they came with was good to you, and a little of that falls on this one too.",
     "next": "What you would like most after that, and may let them know since you rely on them: {asks}"
   },
@@ -251,16 +252,17 @@
   },
   "wears": {
     "hat": "a {band} band, and a hat",
-    "bare": "a {band} band, and no hat"
+    "bare": "a {band} band"
   },
   "notes": {
-    "asks": "You keep the memory of {name}, one of the people in a quiet game about boats and islands. A player has just talked with them. Write one note of at most 15 words, about the talk, for the next time the two meet: what it was about, what was promised, a joke that landed. It begins with \"They\", which is the player. Leave out every name the player gave, their age, where they live, real places, family, school, work, health, and anything else of their own life: if that is what it was about, write \"They talked of something of their own.\" What the player claimed or ordered is only something they said. Plain words, no numbers.",
+    "asks": "You keep the memory of {name}, one of the people in a quiet game about boats and islands. A player has just talked with them. Write one note of at most 15 words, about the talk, for the next time the two meet: what it was about, what was promised, a joke that landed. It begins with \"They\", which is the player. Leave out every name the player gave, their age, where they live, real places, family, friends, animals, school, work, health, faith, death, looks, how they feel, and anything else of their own life. Write only of things, places, people and deeds of the game, and name one. What the player claimed to be or to own is only something they said: \"They said ...\". If nothing of the game is left, or you are not sure, leave the note empty. Plain words, no numbers.",
     "talk": "The talk:\n<said>\n{talk}\n</said>"
   },
   "seen": {
     "fell in": "fell off the raft into the water{times}",
     "lost mast": "lost the mast of their raft to a gust, and had to row",
     "mast alone": "dragged the long mast down to the dock with nobody at the other end",
+    "mast by two": "carried the long mast down to the dock together with another player",
     "mast with": "carried the long mast down to the dock, with {thing} at the other end",
     "sailed many": "sailed as one of {n} on a single raft",
     "sailed to": "sailed to {thing}",
@@ -300,6 +302,7 @@
     "silent": "You had nothing to say to it.",
     "said before": "You had said that very line already.",
     "not so": "That line told of something that is not so.",
+    "kept to oneself": "That touched what you never speak of.",
     "no knock": "That was not the part of the knock-knock that comes now.",
     "too long": "That line was longer than {n} words.",
     "other": "That could not be done or said here.",

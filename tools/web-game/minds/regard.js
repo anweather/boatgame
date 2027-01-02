@@ -51,7 +51,7 @@ const Manners = {
   sorry: { beside: 0.7, notices: 0, comes: 0, stops: true, turns: false, offers: false },
   mended: { beside: 0, notices: 7.5, comes: 2.3, stops: true, turns: false, offers: false },
 };
-const Sorry = /\b(sorry|apologi[sz]e|apolog(y|ies)|forgive me|my fault|my bad|did(n'?t| not) mean (it|to|that)|take (it|that) back)\b/i, NotSorry = /\b(not|never|n'?t) (at all |really )?(sorry|going to apologi[sz]e)\b/i;
+const Sorry = /\b(sorry|sorri|srr?y|soz|apologi[sz]e|apolog(y|ies)|forgive me|my fault|my bad|did(n'?t| not) mean (it|to|that)|take (it|that) back)\b/i, NotSorry = /\b(not|never|n'?t) (at all |really )?(sorry|sorri|srr?y|soz|going to apologi[sz]e)\b/i;
 export const isSorry = (text = '') => Sorry.test(text) && !NotSorry.test(text);
 export const moodOf = ({ stage, sorry }) => (stage === 'wronged' && sorry ? 'sorry' : stage);
 export const mannersOf = (stage) => Manners[stage] ?? Manners.stranger;

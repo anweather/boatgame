@@ -139,7 +139,7 @@ test('who sailed along with somebody rude: a third of it, told to them alone, go
   assert.equal(bo.seat().crew.regard.loth.company[0], -1);
   assert.equal(bo.of('regard').at(-1).all.loth.company[0], -1);
   await bo.asks({ who: 'loth', why: 'spoken', me: 2 });
-  assert.match(lastOf(b), /The one they came with was rude to you/);
+  assert.match(lastOf(b), /The one they came with wronged you/);
   assert.doesNotMatch(lastOf(b), /They wronged you/);
   await bo.did('loth', 'carried', 'mast');
   assert.deepEqual(bo.seat().crew.regard.loth, {});
@@ -182,6 +182,24 @@ test('a raft that lies at the dock ties nobody, however long they sit on it', ()
     ties.looks(party, t);
   }
   assert.deepEqual(ties.matesOf(party.seats.get('a'), 365e3), [party.seats.get('b')]);
+});
+
+test('the mast after a night: the one who carried it is told as the one who did, on another browser too, and nobody else is', async () => {
+  const one = await begun(), party = await one.makes(), ann = await one.comes(party, 1, 1);
+  ann.keeps();
+  ann.tells({ t: 'saw', v: ['mast alone', '', 0] });
+  await until(() => ann.seat().crew.stats.did?.includes('mast'));
+  await ann.leaves();
+  await wait(100);
+  await one.ends();
+  const two = await begun({ folder: one.folder }), back = await two.comes(party, 5, 1), bo = await two.comes(party, 2, 2);
+  back.seat().crew.day = null;
+  await back.asks({ who: 'loth', why: 'spoken', me: 5, laid: 1 });
+  assert.match(lastOf(two), /lies on the crutches[^]*the player has carried it down/);
+  await bo.asks({ who: 'loth', why: 'spoken', me: 2, laid: 1 });
+  assert.match(lastOf(two), /lies on the crutches[^]*brought there by others/);
+  assert.doesNotMatch(lastOf(two), /the player has carried|Nothing is on the crutches/);
+  await two.ends();
 });
 
 test('news goes round by raft, is told once, and says no name', async () => {

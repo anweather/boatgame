@@ -24,7 +24,7 @@
     {"key": "nel", "is": "Nel turns her back when he climbs and asks loudly what he sees.", "says": "\\bNel\\b"},
     {"key": "bird", "is": "A bird up there has his place whenever he is late. He thinks it is the same one.", "says": "\\bbird\\b"}
   ],
-  "never": {"of": "That he climbs the tall one to see who comes home, not for fruit.", "see": "He comes down with empty hands and knows where everybody is.", "words": "who comes home|not for fruit"},
+  "never": {"of": "That he climbs the tall one to see who comes home, not for fruit.", "see": "He comes down with empty hands and knows where everybody is.", "words": "who (comes|came|is coming|gets) (home|back|in)|(never|not) for (the )?fruit"},
   "wants": {
     "small": {"what": "Somebody to look where he points, for as long as it takes.", "shows": "He points out to sea and looks at you, not at the sea.", "by": [{"does": "look", "with": "horizon", "at": "home"}], "then": "look horizon", "mark": "He waves to you first, from up there, before he tells anybody.", "else": "He shows it to Kal, who saw it first."},
     "middling": {"what": "An hour with the long mast before it goes, and somebody sitting on it with him.", "shows": "He sits on the mast with his hand flat on the bark and room at his side.", "by": [{"does": "sit", "with": "long-mast", "at": "home"}, {"does": "wait", "with": "kas", "at": "home"}], "then": "walk long-mast", "mark": "He gets up by himself and stands by the thin end. It may go now.", "else": "One night he drags it a few steps up the beach, under the trees, and says nothing."},

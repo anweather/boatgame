@@ -97,7 +97,10 @@ test('the made-up moments do not contradict themselves', () => {
   for (const one of Asks) {
     const { m } = asked(one, world), did = m.today.map(([what]) => what);
     assert.ok(!did.includes('hung') || m.lit > 0, one[0]);
-    assert.ok(!did.includes('mast alone') || m.laid > 0, one[0]);
+    const text = now(m, world, 'deep'), carried = did.includes('mast alone') || m.rows.some((r) => r[2] === 'carried');
+    assert.ok(!(carried || m.news?.what === 'mast') || !text.includes('Nothing is on the crutches'), one[0]);
+    assert.ok(carried || !text.includes('the player has carried it down'), one[0]);
+    assert.doesNotMatch(text.replace(/<said>[^]*<\/said>/, ''), /\byour hat\b|, and (a|no) hat/, one[0]);
   }
 });
 

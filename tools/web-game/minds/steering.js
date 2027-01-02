@@ -28,5 +28,12 @@ export function wrongIn(own, given) {
 }
 
 const Told = ['is', 'day', 'good', 'bad', 'speaks', 'funny', 'lines', 'honest', 'likes', 'avoids', 'hands', 'never', 'crew', 'main', 'grows', 'small', 'found'];
-export const wrongInSheet = (own, given) => (isPlain(given) && given.key === own.key ? Told.filter((k) => Object.hasOwn(own, k)).flatMap((k) => (['likes', 'avoids'].includes(k) ? [] : unlike(own[k], given[k], `people ${own.key} ${k}`, false))) : ['a person nobody here knows']);
+function isPattern(text) {
+  try {
+    return !!new RegExp(text ?? '');
+  } catch {
+    return false;
+  }
+}
+export const wrongInSheet = (own, given) => (isPlain(given) && given.key === own.key ? Told.filter((k) => Object.hasOwn(own, k)).flatMap((k) => (['likes', 'avoids'].includes(k) ? [] : unlike(own[k], given[k], `people ${own.key} ${k}`, false))).concat(isPattern(given.never?.words) ? [] : [`people ${own.key} never is no pattern`]) : ['a person nobody here knows']);
 export const steeringOf = ({ rules, words }) => ({ rules: rules.trim(), words, version: words.version });

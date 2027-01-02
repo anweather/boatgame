@@ -15,7 +15,7 @@ export const Hints = [
   { id: 'salt', place: 'salt', who: ['rar', 'zer', 'pilot'], look: 'salt' },
   { id: 'slab', did: 'sawed', after: 'salt', who: ['rar', 'niloth'], look: 'saw' },
 ];
-export const Waits = { look: 5 * Minute, remark: 10 * Minute, between: 4 * Minute }, Did = { carried: 'mast', hung: 'hung', blew: 'blew', sawed: 'sawed', 'mast alone': 'mast', 'mast with': 'mast' };
+export const Waits = { look: 5 * Minute, remark: 10 * Minute, between: 4 * Minute }, Did = { carried: 'mast', hung: 'hung', blew: 'blew', sawed: 'sawed', 'mast alone': 'mast', 'mast with': 'mast', 'mast by two': 'mast' };
 const Stuck = /\b(stuck|bored|boring|no idea what|nothing to do|what now|give me a hint|a hint)\b/i;
 
 export const asksWhatToDo = (text = '') => Stuck.test(text) || kindOf(text) === 'next';
@@ -35,7 +35,7 @@ export function hintFor(m, { stats = {}, hint = null, rows = [], played = 0 }) {
   return still >= Waits.look && step === 0 ? { ...next, step: 1 } : null;
 }
 
-export const News = { first: /\b(first|never been|reached|found)\b/i, lantern: /\b(lanterns?|glow|hung|line)\b/i, mast: /\b(mast|crutches)\b/i, storm: /\b(storm|gust|squall|wind|mast)\b/i, six: /\b(six|seven|eight|all of them|so many|crowd|one raft)\b/i }, Lasts = 5 * Day, MostNews = 12;
+export const News = { first: /\b(first|never been|reached|found)\b/i, lantern: /\b(lanterns?|glow|hung|line)\b/i, mast: /\b(others|somebody|someone|they|people)\b.*\b(mast|crutches)\b|\bmast\b.*\b(on the crutches|brought|carried)\b/i, storm: /\b(storm|gust|squall)\b|\b(lost|took) (a|the|their) mast\b/i, six: /\b(six|seven|eight|all of them|so many|crowd|one raft)\b/i }, Lasts = 5 * Day, MostNews = 12;
 export const isNews = (v) => Array.isArray(v) && v.length === 7 && Number.isSafeInteger(v[0]) && v[0] > 0 && Object.hasOwn(News, v[1]) && typeof v[2] === 'string' && /^[a-z]{1,15}$/.test(v[2]) && Number.isInteger(v[3]) && v[3] > 0 && v[3] < 1000 && Number.isSafeInteger(v[4]) && v[4] >= 0 && /^([0-9a-f]{20})?$/.test(v[5]) && Array.isArray(v[6]) && v[6].length <= 12 && v[6].every((p) => typeof p === 'string' && /^[a-z]{1,15}$/.test(p));
 
 export function happens(news, [what, place, n, by], now, at = place) {

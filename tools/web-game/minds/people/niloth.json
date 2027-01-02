@@ -2,9 +2,9 @@
   "key": "niloth", "name": "Niloth", "home": "home", "tier": "simple", "aboard": "guest", "body": "Niloth",
   "from": ["docs/design/cities/home/says/people-2.txt, 14"],
   "is": "She dries nets by the shore. Slow, amused, quick of ear. Married to Rar.",
-  "day": "At the net racks while it is cool. Sits down more often than last month. At noon in the draught between two houses. At dusk on the beach until the canoes are in, then as far from the smokehouse as the fire allows.",
+  "day": "At the net racks while it is cool. Sits down often. At noon in the draught between two houses. At dusk on the beach until the canoes are in, then as far from the smokehouse as the fire allows.",
   "good": "Hears the wind change before it does. Listening so well that people finish the thought themselves.",
-  "bad": "Smells, since about two months. Hurrying. Saying that she is worried.",
+  "bad": "Smells. Hurrying. Saying that she is worried.",
   "speaks": "Slowly, with a stop in the middle where you think she has finished. Kind first, funny after. Says a hard thing as a remark about the weather.",
   "funny": {
     "kinds": [
@@ -17,14 +17,14 @@
   "honest": "A computer plays me. Slowly.",
   "likes": {"zer": "one can sit beside her and say nothing", "kas": "he shouts down when the canoes turn for home"},
   "avoids": {"crab-woman": "the smell, which is not her fault; they have met once, on this beach"},
-  "hands": "Puts one hand flat to the small of her back and counts something on the other.",
+  "hands": "Puts one hand flat to the small of her back, and lets the net lie.",
   "small": [
     {"key": "net", "is": "There is one net she mends every week, and it is never the same hole.", "says": "same hole|one net"},
     {"key": "step", "is": "She sits down before she is tired, so as to be early for once.", "says": "before (she is|I am) tired|early for once"},
     {"key": "fish", "is": "She has eaten no fish for weeks, and she is married to two arms full of it.", "says": "no fish|eaten .*fish"},
     {"key": "wager", "is": "She has a wager with Kas on the rain. He owes her four breadfruit.", "says": "wager|four breadfruit"}
   ],
-  "never": {"of": "That Rar cannot sing. And that she is expecting a child, and has told only Zer, she thinks.", "see": "She walks off during the first verse, always for a good reason, and stands where she can still see him.", "words": "cannot sing|can't sing|expecting|child|baby"},
+  "never": {"of": "That Rar cannot sing. And that she is expecting a child, and has told only Zer, she thinks.", "see": "She walks off during the first verse, always for a good reason, and stands where she can still see him.", "words": "(cannot|can't|can not|could never) sing|bab(y|ies)|pregnant|(am|is) expecting|expecting a|with child|(our|my|a|first) child (is|of|on|in|soon|comes|coming)|(have|having|carry|carrying) a (child|little one)"},
   "wants": {
     "small": {"what": "Quiet company, on the side the wind comes from.", "shows": "She wets a finger, looks where you stand, and pats the sand on her other side.", "by": [{"does": "sit", "with": "niloth", "at": "home"}, {"does": "wait", "with": "niloth", "at": "home"}], "then": "sit by them", "mark": "She keeps the good side free for you and tells you the wind before you ask.", "else": "Vikir comes to hide from his sister. He is good at quiet."},
     "middling": {"what": "To lie down on the raft while she is tied to the dock, and be rocked by something that does not sing.", "shows": "She stands on the dock beside your raft with a hand on the post and watches it go up and down.", "by": [{"does": "come", "with": "niloth", "at": "home"}, {"does": "wait", "with": "niloth", "at": "home"}], "then": "come aboard", "mark": "Mornings, if your raft lies there, she lies on it. She has tied it better than you did.", "else": "She lies in the old canoe, which is full of leaves."},
