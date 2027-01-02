@@ -485,3 +485,41 @@
 4/534577232 birdmount free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 295 s of work
 4/538247056 birdmount free 0 0.0 m2, over nothing 0, far shores 1, ways out 0, dry, 185 s of work
 4/538509376 - not answered: over 8 GB alone
+4/538771408 birdmount free 0 0.0 m2, over nothing 0, far shores 2, ways out 0, dry, 168 s of work
+4/535232352 - not answered: over 8 GB alone
+4/539033648 - not answered: over 8 GB alone
+4/539164624 - not answered: over 8 GB alone
+4/539164640 rust free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 174 s of work
+4/538771488 - not answered: over 8 GB alone
+4/538902448 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 75 s of work
+4/538902640 moor free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 202 s of work
+5/535494576 - not answered: over 8 GB alone
+5/535494608 - not answered: over 8 GB alone
+5/535625632 - not answered: over 8 GB alone
+5/535363600 - not answered: over 8 GB alone
+5/535494496 jungle free 0 0.0 m2, over nothing 0, far shores 0, ways out 1 (1 walked), river, 384 s of work
+5/535887744 - not answered: over 8 GB alone
+5/535887936 organ free 0 0.0 m2, over nothing 0, far shores 1, ways out 0, dry, 187 s of work
+5/535887968 moor free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 175 s of work
+5/536543088 jungle free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 291 s of work
+5/536674448 pines free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 263 s of work
+5/537460592 - not answered: over 8 GB alone
+5/537722944 organ free 0 0.0 m2, over nothing 0, far shores 2, ways out 0, dry, 159 s of work
+5/538116208 moor free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 193 s of work
+5/538378128 cone free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 109 s of work
+5/536280944 - not answered: over 8 GB alone
+5/536280976 - not answered: over 8 GB alone
+6/534839360 cone free 0 0.0 m2, over nothing 0, far shores 0, ways out 1 (1 walked), dry, 225 s of work
+6/535101424 rust free 0 0.0 m2, over nothing 0, far shores 0, ways out 1 (1 walked), dry, 176 s of work
+6/535101520 geode free 0 0.0 m2, over nothing 0, far shores 0, ways out 1 (1 walked), dry, 84 s of work
+6/535625744 cone free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 85 s of work
+6/535625760 birdmount free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 205 s of work
+6/535625776 pines free 0 0.0 m2, over nothing 0, far shores 2, ways out 0, river, 565 s of work
+6/535625728 rust free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 173 s of work
+6/535887808 jungle free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 269 s of work
+6/535887824 cone free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 316 s of work
+6/535887904 downs free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 45 s of work
+6/535887920 cone free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, dry, 162 s of work
+6/536018880 jungle free 0 0.0 m2, over nothing 0, far shores 0, ways out 0, river, 295 s of work
+6/536018928 - not answered: over 8 GB alone
+6/535756832 cone free 0 0.0 m2, over nothing 0, far shores 0, ways out 1 (1 walked), dry, 371 s of work
