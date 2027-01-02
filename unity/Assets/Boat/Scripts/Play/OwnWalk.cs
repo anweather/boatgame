@@ -63,6 +63,13 @@ public static class OwnWalk
         s.moving = SailorSums.Moving(s.moving, move, dt);
     }
 
+    public const float OverWhatOneLandsOn = 0.55f;
+    public const int AskedInTheAir = 3;
+
+    public static int WallsAsked(bool inAir) => inAir ? AskedInTheAir : 1;
+
+    public static float WallAsked(int k, float eyes) => k == 0 ? eyes : Mathf.Lerp(OverWhatOneLandsOn, eyes, (k - 1f) / (AskedInTheAir - 1f));
+
     public static bool Leaps(BodyNumbers n, BodyState s, bool onGround, bool asked, float depth, float dt)
     {
         s.askedJump = asked ? 0f : s.askedJump + dt;

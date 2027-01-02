@@ -160,7 +160,7 @@ public partial class Sailor
         var next = IslandPlantsStep.PastHedges(at, SolidTrunks.Out(at + step));
         float nextGround = Ground(next, look, out _, out float nextCeiling);
         bool dived = Under > 0.05f;
-        bool walled = (dived || !Swimming && !InAir) && step.sqrMagnitude > 1e-8f && Walled(at + Vector3.up * (dived ? standHeight : standHeight - lowered), step, dived ? DivedRound : AfootRound);
+        bool walled = (dived || !Swimming) && step.sqrMagnitude > 1e-8f && (dived ? Walled(at + Vector3.up * standHeight, step, DivedRound) : MeetsAWall(step));
         walled |= Swimming && !dived && step.sqrMagnitude > 1e-8f && OwnSwim.Stops(Numbers, Walled(at + Vector3.up * standHeight, step, AfootRound), Ground(next + step.normalized * OwnSwim.PastTheFace, look), water);
         walled |= !Swimming && !dived && !GroundUnder.Fits(nextGround, at.y, nextCeiling, overHead);
         bool ontoIt = !walled && OwnWalk.LowThing(Numbers, own, step, ground, nextGround) && OwnWalk.Level(Numbers, ground, Ground(next + step.normalized * OwnWalk.FootLong, look));
@@ -239,14 +239,21 @@ public partial class Sailor
         return Footing.Underfoot(islands.PlanAt(xz), xz, islands.IsRock(underfoot) ? 1f : 0f) * Footing.Climb(grade);
     }
 
-    public const float DivedRound = 0.2f, AfootRound = 0.08f, Grazes = 0.3f;
+    public const float DivedRound = 0.2f, AfootRound = 0.08f, Grazes = 0.3f, WallAhead = 0.3f, UprightUnder = 0.45f;
+
+    bool MeetsAWall(Vector3 step)
+    {
+        for (int k = 0; k < OwnWalk.WallsAsked(InAir); k++)
+            if (Walled(at + Vector3.up * OwnWalk.WallAsked(k, standHeight - lowered), step, AfootRound)) return true;
+        return false;
+    }
 
     static bool Walled(Vector3 eye, Vector3 step, float round)
     {
-        int n = Physics.SphereCastNonAlloc(eye, round, step.normalized, hits, step.magnitude + 0.3f, ~0, QueryTriggerInteraction.Ignore);
+        int n = Physics.SphereCastNonAlloc(eye, round, step.normalized, hits, step.magnitude + WallAhead, ~0, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < n; i++)
         {
-            if (hits[i].rigidbody != null || Mathf.Abs(hits[i].normal.y) >= 0.45f) continue;
+            if (hits[i].rigidbody != null || Mathf.Abs(hits[i].normal.y) >= UprightUnder) continue;
             bool grazed = round < DivedRound && Vector3.Dot(hits[i].normal, step.normalized) > -Grazes;
             if (hits[i].distance > 0f ? !grazed : Deeper(hits[i].collider, eye, step)) return true;
         }
@@ -257,7 +264,9 @@ public partial class Sailor
 
     static bool Deeper(Collider c, Vector3 eye, Vector3 step)
     {
-        if (c is MeshCollider m && !m.convex || c is TerrainCollider) return false;
+        if (c is TerrainCollider) return false;
+        if (c is MeshCollider m && !m.convex)
+            return m.Raycast(new Ray(eye, step.normalized), out var met, step.magnitude + WallAhead) && Mathf.Abs(met.normal.y) < UprightUnder && Vector3.Dot(met.normal, step.normalized) < -Grazes;
         var away = eye - c.ClosestPoint(eye);
         if (away.sqrMagnitude < 1e-8f) away = eye - c.bounds.center;
         return SailorDeeds.IntoWall(away, step, IntoAWall);

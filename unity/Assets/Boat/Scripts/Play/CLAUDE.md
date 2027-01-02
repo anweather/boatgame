@@ -99,7 +99,10 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   step's way, is left to the ground ray, so a 0.5 m doorway is not caught by its jambs); and a
   wall the sphere already touches (`Deeper`: `ClosestPoint`, not a non-convex mesh or a terrain) stops a step into it
   (more than `IntoAWall` against its face) and lets one out along or away from it (before, anything touched was
-  ignored).
+  ignored). In the air walls are asked for too (#1834, `OwnWalk.WallsAsked`, `WallAsked`): at the eyes and at two
+  heights below them down to over what one can land on, for whoever stepped off a stool or jumped went through any
+  thin wall; and a mesh already touched is asked by a ray from the eyes, where it used to stop nothing. The same feet
+  without the game: `core/Islands/FeetOverSolids`, and a house asked with them `core/Islands/HousesAsked` (`HouseWallsTests`).
 - **The pace on foot** (B100, B245, `Footing`, pure C# built in the core): ashore the walking or running pace is
   multiplied by `Sailor.Going`, from what is underfoot and the climb. Since B245 (the user: "you don't slow down in
   grass... maybe very slightly going up a hill") no ground slows you: grass, plants, sand, rock, the path and a dock
