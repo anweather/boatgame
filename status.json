@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T01:48:36-07:00",
+ "at": "2027-01-02T03:15:00-07:00",
  "days": [
   {
    "d": "2026-12-20",
@@ -80,6 +80,18 @@
  "ask": null,
  "log": [
   {
+   "title": "Same rocks for two",
+   "line": "A worker starts",
+   "at": "2027-01-02T03:22:00-07:00",
+   "url": "https://github.com/anweather/boatgame/blob/chore/cloud-briefs/728.md"
+  },
+  {
+   "title": "People who remember you",
+   "line": "Done, on trial",
+   "at": "2027-01-02T03:16:00-07:00",
+   "url": "https://github.com/anweather/boatgame/blob/stack/web-game-regard/docs/work/reviews/web-game/regard/README.md"
+  },
+  {
    "title": "Mac mends the cliffs",
    "line": "Builds once more",
    "at": "2027-01-02T01:49:00-07:00",
@@ -138,18 +150,6 @@
    "line": "A worker starts",
    "at": "2027-01-01T13:46:30-07:00",
    "url": "https://github.com/anweather/boatgame/blob/chore/cloud-briefs/724.md"
-  },
-  {
-   "title": "Build 7 memory mended",
-   "line": "15 GB is now 6",
-   "at": "2027-01-01T12:32:06-07:00",
-   "url": "https://github.com/anweather/boatgame/commit/6c12b41d6"
-  },
-  {
-   "title": "Web update is out",
-   "line": "Room for all six",
-   "at": "2027-01-01T11:31:36-07:00",
-   "url": "https://github.com/anweather/boatgame/actions/runs/53176125651"
   }
  ]
 }
