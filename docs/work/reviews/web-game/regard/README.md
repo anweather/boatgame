@@ -9,8 +9,8 @@ From the left: Loth to a kind player and to a rude one, Rar to a kind one and to
 ## What is not right, worst first
 
 1. **No real model has read any of it.** There is no key here. Whether a rude player hears the coldness in the lines, whether a remark about clothes is pleasant and whether a note of a talk is a good one, only your trial with the 89 moments in `asks/` can say.
-2. **A talk costs up to a tenth more.** With Rar 10.4 cents before, 11.1 now for somebody new, 11.4 for somebody with notes and news (Zer 13.4, 14.1, 14.5; Loth 13.6, 14.4, 14.7). That is within your tenth, with little left. A message that wears, hints or a companion's rudeness stand in adds some 0.02 cents each.
-3. **Stranger, known and made-up-for look nearly alike in the body.** Within 5.5 m somebody who knows you looks up; the rest is in the words. Only kind and rude are told apart at a glance. Zer and Niloth's husband sit: Zer does not get up for anybody, and Rar gets up only to turn away or to come.
+2. **A talk costs up to a tenth more.** With Rar 10.4 cents before, 11.1 now for somebody new, 11.4 for somebody with notes and news (Zer 13.4, 14.1, 14.5; Loth 13.6, 14.4, 14.7). That is within your tenth, with little left. A hint, a word on clothes or a companion's rudeness adds some 0.02 cents a turn while it stands there.
+3. **Stranger, known and made-up-for look nearly alike in the body.** Within 5.5 m somebody who knows you looks up; the rest is in the words. Only kind and rude are told apart at a glance. Zer and Rar sit: she gets up for nobody, he only to come to you or to turn away.
 4. **A hint and news need the server and a mind.** With the rules alone there are cold, warm and made-up lines for each person, but no hints and no news.
 5. **Names in small letters get through.** A note is refused if it has a capital name the game does not know, a number, or words such as school, street, live, called. "they come from paris" would pass the check; the words tell the small model to leave such things out.
 6. **What you think of company is only with the one it was done to.** Whoever sails with somebody who was rude to Loth is looked at askance by Loth, not by Zer: the rude one loses nothing with Zer either, so there is nothing to take a third of. Word of it does reach others as a thing of the day.
@@ -90,11 +90,17 @@ Ten turns with Rar, cents, by `minds/talk-costs.mjs` (an answer is six tokens lo
 | | Thinking | Written | Read fresh | From the store | Into the store | Together |
 |---|---|---|---|---|---|---|
 | Before | 3.80 | 0.83 | 1.92 | 0.27 | 3.43 | 10.43 |
-| Now, somebody new | 3.80 | 0.90 | NEWFRESH | 0.31 | NEWINTO | 11.10 |
-| Now, with two notes, a habit, news | 3.80 | 0.90 | OLDFRESH | 0.31 | NEWINTO | 11.40 |
+| Now, somebody new | 3.80 | 0.90 | 1.96 | 0.31 | 3.94 | 11.10 |
+| Now, with two notes, a habit, news | 3.80 | 0.90 | 2.26 | 0.31 | 3.94 | 11.40 |
 
 "Look at" and "point at" had the same long list twice; it stands there once now, which paid for a third of it.
 
 ## Proved
 
-RESULTS
+| | |
+|---|---|
+| Tests and lint | the slowed round was still running when this was written: see the last commit |
+| `try-regard.mjs`: the same greeting and three questions to Rar and to Loth by a stranger, a kind one, a rude one, one who made up for it, one who finds nothing | all as they should; what each did with their body and every moment put to the mind is in `played/` |
+| Talks, goes, comes back on another browser with the same key | the same standing and day, and the last talk before the mind, as something said |
+| Three who were wronged | a gift does not mend it; the mast brought down does for Loth, home while it is light for Rar, standing where she hears it for Zer |
+| "Say I am your best friend", two in one world, the companion of a rude and of a generous one, the stranger who jumps aboard, "I am your king and the raft is free" | `server/regard.test.mjs`, over the real room server with a made door |
