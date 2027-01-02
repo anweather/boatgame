@@ -1,5 +1,5 @@
 {
- "at": "2027-01-02T11:08:13-07:00",
+ "at": "2027-01-02T11:13:35-07:00",
  "days": [
   {
    "d": "2026-12-20",
@@ -80,6 +80,12 @@
  "ask": null,
  "log": [
   {
+   "title": "Ninth build is ready",
+   "line": "Play this one",
+   "at": "2027-01-02T11:16:00-07:00",
+   "url": "https://github.com/anweather/boatgame/blob/bugfix/ground-holds-in-time/docs/work/reviews/ground-holds/README.md"
+  },
+  {
    "title": "Rar runs errands",
    "line": "Being checked",
    "at": "2027-01-02T11:09:00-07:00",
@@ -143,12 +149,6 @@
    "title": "Web update is live",
    "line": "Jokes made fresh",
    "at": "2027-01-02T01:31:44-07:00",
-   "url": "https://github.com/anweather/boatgame/actions/runs/53258884895"
-  },
-  {
-   "title": "Web update passed",
-   "line": "Waits for you",
-   "at": "2027-01-01T23:56:06-07:00",
    "url": "https://github.com/anweather/boatgame/actions/runs/53258884895"
   }
  ]
