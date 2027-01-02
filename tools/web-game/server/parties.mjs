@@ -232,7 +232,16 @@ export class Parties {
   }
 
   saw(seat, v, at) {
-    return !!seat.crew && !!this.remembers?.saw(seat.crew, v, at);
+    if (!seat.crew || !this.remembers) return false;
+    this.remembers.tellsNews(seat.party.world, seat.crew, v, at, 1 + this.matesOf(seat).length);
+    return this.remembers.saw(seat.crew, v, at);
+  }
+
+  stands(seat) {
+    const { where, land } = seat;
+    if (where?.how !== 'land' || !where.place || where.place === land) return;
+    if (land && seat.crew) this.remembers?.landed(seat.party.world, seat.crew, land, where.place);
+    seat.land = where.place;
   }
 
   matesOf(seat) {

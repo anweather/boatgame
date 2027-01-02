@@ -3,14 +3,37 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const home = ['./minds/', '../minds/'].map((d) => new URL(d, import.meta.url)).find((d) => existsSync(fileURLToPath(new URL('world.js', d)))), part = (f) => import(new URL(f, home).href);
-const [{ Memory }, { byCompany, frees, hearsTone, isFreedBy, worthOf }, { isSeen, Today }, { habitOf, keepsNote, kindFor, laughed }] = await Promise.all(['memory.js', 'regard.js', 'today.js', 'notes.js'].map(part));
+const [{ Memory }, { byCompany, frees, hearsTone, isFreedBy, worthOf }, { isSeen, Today }, { habitOf, keepsNote, kindFor, laughed }, { bringsUp, Did, happens, spreads, wearsOf, wornAs }] = await Promise.all(['memory.js', 'regard.js', 'today.js', 'notes.js', 'brings.js'].map(part));
 const Away = 30 * 60e3, Own = 6, Counts = { granted: 'wishes', gave: 'gifts', pulled: 'rescues', joked: 'told' }, Seen = { 'fell in': 'falls', 'heard joke': 'heard' }, New = ['granted', 'carried', 'hung', 'blew', 'sawed', 'heard'];
 
 const more = (stats, key, n = 1) => ({ ...stats, [key]: (stats[key] ?? 0) + n }), isNew = (crew) => (crew.stats = { ...crew.stats, newAt: crew.played });
 
 export class Standing {
   constructor(world) {
-    this.world = world;
+    Object.assign(this, { world, offered: new WeakMap() });
+  }
+
+  finds(crew, what) {
+    const { did = [] } = crew.stats, is = Object.hasOwn(Did, what) ? Did[what] : null;
+    if (!is || did.includes(is)) return;
+    crew.stats = { ...crew.stats, did: [...did, is] };
+    isNew(crew);
+  }
+
+  tellsNews(kept, crew, [what, thing, n], now, many = 1) {
+    const [is, place, much, at] = { 'sailed to': ['first', thing, many, thing], hung: ['lantern', 'caps', 1, 'caps'], 'mast alone': ['mast', 'home', 1, 'home'], 'mast with': ['mast', 'home', 1, 'home'], 'lost mast': ['storm', 'sea', 1, null], 'sailed many': ['six', 'sea', n, null] }[what] ?? [];
+    if (!is || (is === 'six' && n < 6) || (is === 'first' && (thing === 'home' || kept.crew.some((c) => c !== crew && (c.stats.places?.includes(thing) || this.world.placeOf(c.mine?.place) === thing)) || crew.stats.places?.includes(thing)))) return;
+    kept.news = happens(kept.news ?? [], [is, place, much, crew.id], now, at);
+  }
+
+  landed(kept, crew, from, to) {
+    const [a, b] = [from, to].map((town) => this.world.placeOf(town));
+    if (b) kept.news = spreads(kept.news ?? [], a, b).map((o) => (!o[6].length && o[5] === crew.id ? [...o.slice(0, 6), [b]] : o));
+  }
+
+  brings(m, crew, { now, news }) {
+    const { marks, stats, rows, played, id } = crew, up = bringsUp(m, this.world.people.get(m.who), { stats, rows, played, hint: marks.hint, wore: marks.wore?.[m.who], wears: m.wears, news, told: marks.news ?? [], own: id, now });
+    return { hint: null, wears: null, news: null, ...up };
   }
 
   came(crew, now) {
@@ -23,6 +46,7 @@ export class Standing {
     Object.assign(crew, { rows: all.rows, worn: all.worn });
     if (Counts[what]) crew.stats = more(crew.stats, Counts[what]);
     if (!before && New.includes(what)) isNew(crew);
+    this.finds(crew, what);
     if (isFreedBy(crew.regard[who], what, much)) crew.regard = { ...crew.regard, [who]: frees(crew.regard[who]) };
     return this.falls(crew, who, much, mates, at);
   }
@@ -38,6 +62,7 @@ export class Standing {
     const day = new Today(crew.day?.rows, crew.day?.used), places = crew.stats.places ?? [];
     day.sees(what, thing, n, now);
     crew.day = { at: now, rows: day.rows, used: day.used };
+    this.finds(crew, what);
     if (Seen[what]) crew.stats = more(crew.stats, Seen[what]);
     if (what === 'sailed to' && !places.includes(thing)) (crew.stats = { ...crew.stats, places: [...places, thing] }), isNew(crew);
     return true;
@@ -64,6 +89,15 @@ export class Standing {
     if (isJoke) put('jokes', (marks.jokes?.[m.who] ?? 0) + 1);
     if (answer.own) put('own', [...new Set([...(marks.own?.[m.who] ?? []), ...answer.own])].slice(-Own));
     for (const key of answer.used ?? []) this.uses(crew, key, m.who);
+    if (m.wears) put('wore', [wornAs(m.wears), now]);
+    if (m.hint) crew.marks = { ...crew.marks, hint: { id: m.hint.id, step: Math.min(2, m.hint.step), at: crew.played, by: m.who } };
+    if (m.news) this.spent(crew, `${m.news.id} ${m.who}`, !!answer.news);
+  }
+
+  spent(crew, key, isTold) {
+    const all = this.offered.get(crew) ?? new Map(), many = (all.get(key) ?? 0) + 1;
+    this.offered.set(crew, all.set(key, many));
+    if (isTold || many > 1) crew.marks = { ...crew.marks, news: [...(crew.marks.news ?? []), key].slice(-48) };
   }
 
   uses(crew, key, who) {

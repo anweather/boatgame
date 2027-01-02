@@ -46,8 +46,9 @@ export const grantedBy = ({ kind, thing }, { granted }) => granted[kind === 'hel
 const Many = ['look', 'point', 'walk'], isOf = (all, ...names) => all[names.find((n) => Object.hasOwn(all, n))] ?? '';
 
 function dealtOut(deals, world) {
-  const { deeds: w } = world.steering.words, among = (d) => Many.includes(d.deed) && !Object.hasOwn(w, `${d.deed} ${d.with}`), lists = Many.map((deed) => [deed, deals.filter((d) => d.deed === deed && among(d))]).filter(([, all]) => all.length);
-  return [...deals.filter((d) => !among(d)).map((d) => filled(w.one, { ...d, is: filled(isOf(w, `${d.deed} ${d.with}`, d.deed), { thing: world.called(d.with) }) })), ...lists.map(([deed, all]) => filled(w.many, { deed, is: w[deed], all: all.map((d) => `"${d.with}"${world.called(d.with).toLowerCase() === d.with ? '' : ` (${world.called(d.with)})`}`).join(', ') }))].join('\n');
+  const { deeds: w } = world.steering.words, among = (d) => Many.includes(d.deed) && !Object.hasOwn(w, `${d.deed} ${d.with}`), lists = Many.map((deed) => [deed, deals.filter((d) => d.deed === deed && among(d))]).filter(([, all]) => all.length), named = (d) => `"${d.with}"${world.called(d.with).toLowerCase() === d.with ? '' : ` (${world.called(d.with)})`}`, alike = new Map();
+  for (const [deed, all] of lists) ((of) => alike.set(of, [...(alike.get(of) ?? []), deed]))(all.map(named).sort().join(', '));
+  return [...deals.filter((d) => !among(d)).map((d) => filled(w.one, { ...d, is: filled(isOf(w, `${d.deed} ${d.with}`, d.deed), { thing: world.called(d.with) }) })), ...[...alike].map(([all, deeds]) => filled(w.many, { deeds: deeds.map((deed) => filled(w.which, { deed, is: w[deed] })).join(w.or), all }))].join('\n');
 }
 
 function mayOut(may, world) {
@@ -69,6 +70,13 @@ export function seenToday(m, world) {
 function standsWith(m, world) {
   const { regard: w } = world.steering.words, { stage, company } = m.stands, { grows } = world.sheets.get(m.who) ?? {}, next = stage === 'relied' && world.left(m.who, m.granted).filter((x) => x.id !== m.want?.id && !x.needs).at(-1);
   return [grows && filled(w[stage], { how: grows[stage === 'wronged' ? 'gone' : stage], mends: grows.mended }), company && filled(w[`company ${company}`]), next && filled(w.next, next)].filter(Boolean);
+}
+
+function broughtUp(m, world) {
+  const { now: w, hints, news, wears } = world.steering.words, { hint: h, news: n } = m;
+  if (h) return [h.step === 1 ? filled(w.look, { thing: world.called(h.look) }) : filled(w[h.step === 2 ? 'remark' : 'plain'], { is: hints[h.id][h.step === 2 ? 'remark' : 'plain'] })];
+  if (m.wears) return [filled(w.wears, { is: filled(wears[m.wears.hat ? 'hat' : 'bare'], m.wears) })];
+  return n ? [filled(w.news, { is: filled(news[`${n.what}${n.own ? ' own' : ''}`], { place: world.called(n.place), n: n.n }) })] : [];
 }
 
 function justNow(m, world) {
@@ -102,6 +110,7 @@ export function now(m, world, tier) {
   if (m.remembers?.length) put('remembers', { rows: remembered(m, world, depth.rows) });
   if (m.notes?.length) put('notes', { rows: [...m.notes.map((o) => filled(w.note, { when: whenIn(all.rows, whenOf(o.at, m.now)), note: o.text })), ...(m.older ? [w.older] : [])].join('\n') });
   if (m.habit) put(m.habit);
+  out.push(...broughtUp(m, world));
   const talk = (m.talk ?? []).slice(-depth.talk);
   if (talk.length) put('talk', { rows: talk.map(([who, said]) => filled(w[who ? 'you said' : 'they said'], { name: world.called(m.who), text: quoted(said) })).join('\n') });
   if (m.today?.length) put('today', { rows: seenToday(m, world) });

@@ -106,6 +106,8 @@ export class Minds {
     if (!this.door) return 'no door';
     if (!m) return this.purse.count('unsound'), 'unsound';
     if (kept) Object.assign(m, kept, { entry: undefined, isWith: undefined, kind: ['joke', 'story'].includes(talkOf(m)) ? kept.kind : null });
+    m.wears &&= kept ? m.wears : null;
+    if (kept) Object.assign(m, this.standing.brings(m, crew, { now, news: whose.news ?? [] }));
     const answer = await this.thinksOf(m, whose, { ...how, now });
     if (crew && typeof answer !== 'string') this.learns(m, whose, answer, { now, ahead: how.ahead, seat });
     return answer;

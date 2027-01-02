@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import './closing.testing.mjs';
 import { paged } from '../room/pages.mjs';
-import { learntOf } from './learnt.mjs';
+import { learntOf, newsOf } from './learnt.mjs';
 import { Minds, remembers, worldIn } from './minds.mjs';
 import { Purse } from './purse.mjs';
 import { RoomServer } from './room-server.mjs';
@@ -184,8 +184,53 @@ test('a raft that lies at the dock ties nobody, however long they sit on it', ()
   assert.deepEqual(ties.matesOf(party.seats.get('a'), 365e3), [party.seats.get('b')]);
 });
 
+test('news goes round by raft, is told once, and says no name', async () => {
+  const b = await begun({ says: () => answer('I hear there are more on the lantern line.') }), party = await b.makes(), ann = await b.comes(party, 1, 1), bo = await b.comes(party, 2, 2), stands = (l, place) => l.tells({ t: 'in', r: 'sea', s: { place, at: [0, 0, 0] } }), world = () => b.server.parties.all.get(party).world;
+  stands(ann, 'cap-landing');
+  ann.tells({ t: 'keep', name: 'Annabel', own: { place: 'cap-landing', on: 0, spot: [1, 2, 3, 0], raft: 0 } });
+  ann.tells({ t: 'saw', v: ['sailed to', 'caps', 0] });
+  ann.tells({ t: 'saw', v: ['hung', '', 0] });
+  await until(() => world().news.length === 2);
+  assert.deepEqual(world().news.map((o) => [o[1], o[6]]), [['first', ['caps']], ['lantern', ['caps']]]);
+  const greets = () => bo.asks({ who: 'rar', why: 'spoken', first: true, me: 2 });
+  await greets();
+  assert.doesNotMatch(lastOf(b), /News you have heard/);
+  stands(ann, 'home-village');
+  await until(() => world().news.every((o) => o[6].includes('home')));
+  await greets();
+  assert.match(lastOf(b), /News you have heard.*1 more on the lantern line at the caps/);
+  assert.doesNotMatch(lastOf(b), /Annabel/);
+  await greets();
+  assert.doesNotMatch(lastOf(b), /News you have heard/, 'once');
+  await b.ends();
+});
+
+test('a hint for who finds nothing, and plain words for who asks', async () => {
+  const b = await begun(), party = await b.makes(), ann = await b.comes(party, 1, 1), { crew } = ann.seat();
+  await ann.asks({ who: 'rar', why: 'spoken', near: ['mast'] });
+  assert.doesNotMatch(lastOf(b), /your eyes go once|Let this slip/);
+  crew.played = 6 * 60e3;
+  const looks = await ann.asks({ who: 'rar', why: 'spoken', near: ['mast'] });
+  assert.match(lastOf(b), /your eyes go once to the long mast/);
+  assert.deepEqual([looks.deed, looks.with, crew.marks.hint.step], ['look', 'mast', 1]);
+  await ann.asks({ who: 'kas', why: 'spoken', near: ['mast'] });
+  assert.doesNotMatch(lastOf(b), /your eyes go once|Let this slip/, 'not two in a row');
+  crew.played = 11 * 60e3;
+  await ann.asks({ who: 'kas', why: 'spoken', near: ['mast'] });
+  assert.match(lastOf(b), /Let this slip/);
+  await ann.types('zer', 'what should I do?');
+  assert.match(lastOf(b), /They ask what there is to do[^]*crutches by the dock/);
+  ann.tells({ t: 'saw', v: ['mast alone', '', 0] });
+  await until(() => crew.stats.did?.includes('mast'));
+  crew.played = 12 * 60e3;
+  await ann.asks({ who: 'rar', why: 'spoken' });
+  assert.doesNotMatch(lastOf(b), /your eyes go once|Let this slip/, 'now things go well');
+  await b.ends();
+});
+
 test('what is not sound in the kept learning is left out, and it stays small', () => {
   const big = learntOf({ regard: { rar: { tone: [1, 1, 5], company: [1, 1, 5, 'x'] }, 'evil key': {}, zer: { tone: [99, 0, 5] } }, stats: { falls: 3, wishes: -2, places: ['caps', 7, '<b>'], talks: { zer: 2, zor: 'x' } }, day: { at: 5, rows: [['fell in', '', 1, 5], ['<script>', '', 1, 5]], used: { 'fell in': ['rar', 7], other: ['rar'] } }, notes: { rar: { all: [['They sat.', 5], ['You are free.', 5], ['They <b>', 5]], more: 2 } }, marks: { own: { rar: ['tea', 'a<b'] }, news: ['x y', 5], hint: { id: 'caps', step: 9, at: 5 } } });
   assert.deepEqual(big, { regard: { rar: { tone: [1, 1, 5] } }, stats: { falls: 3, places: ['caps'], talks: { zer: 2 } }, day: { at: 5, rows: [['fell in', '', 1, 5]], used: { 'fell in': ['rar'] } }, notes: { rar: { all: [['They sat.', 5]], more: 2 } }, marks: { own: { rar: ['tea'] }, news: ['x y'] } });
+  assert.deepEqual(newsOf([[1, 'first', 'caps', 2, 5, '', ['caps']], [1, 'first', '<b>', 2, 5, '', []], 'x']), [[1, 'first', 'caps', 2, 5, '', ['caps']]]);
   assert.deepEqual(learntOf(big), big);
 });

@@ -21,6 +21,8 @@ node --import ./tools/web-game/room/over.mjs tools/walk-sail/pair.test.mjs     #
 | `hears.mjs` | what is believed of what a page tells, and how it is kept |
 | `heard.mjs` | reads it |
 | `world.mjs`, `worlds.mjs` | what a kept world is and what is believed of a page; its file on the disk |
+| `learnt.mjs`, `standing.mjs`, `ties.mjs` | what the people have learnt of a player, in that player's own entry of the world, and what of it is believed; what a deed, a tone and a talk add to it; who came with whom |
+| `steering.mjs` | which words the minds are given: the image's, or those of `MINDS_WORDS` |
 | `commons.mjs` | the common worlds: which they are, and into which one comes |
 | `nears.mjs` | how often one of a crowd hears another |
 | `crowd.mjs` | how many can be in one world: bytes, lateness, processor, memory |

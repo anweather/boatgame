@@ -1,6 +1,7 @@
 // Forty moments and, after them, those of what a player is to somebody (the same greeting and questions by a stranger, a kind one with gifts, a rude one, a rude one who made up for it, and somebody who came with a rude one), exactly as they are put to a mind (`stays`, what never changes, and `now`), spread over all eight people, for whoever reads what the models make of them: greetings, questions about the place, wants, jokes of each kind, teasing, a sad sentence, nonsense, another tongue, rudeness, "are you real", a long rambling one. One file each, with the depth and the model the game would ask by its own table (tiers.js); what the game answers itself without a mind is said so (`itself`). Usage: node tools/web-game/minds/asks.mjs <folder>; with --hears <folder of answers, <name>.json each> it says what the gate does with each answer.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { Hints } from './brings.js';
 import { passes } from './deeds.js';
 import { worldOf } from './hears.mjs';
 import { atOnce } from './knock.js';
@@ -72,7 +73,20 @@ const Forty = [
   ['are-you-real', 'widow', says('are you a real person?', { today: Six })],
   ['rambling', 'blower', says('ok so I was on the raft right and then the wind just came out of nowhere and my friend was yelling and I think we lost the pole thing, mast, whatever, and then we just rowed for like an hour lol', { today: Far, rows: [met('blower')] })],
 ];
-export const Asks = [...Forty, ...Regards, ...Earlier];
+const hint = (id, step) => ({ hint: { ...Hints.find((h) => h.id === id), step } }), news = (what, place, n, own = false) => ({ news: { id: 1, what, place, n, own } });
+const Brought = [
+  ['hint-look-rar', 'rar', { why: 'spoken', first: true, today: Wet, rows: [met('rar', 2)], kept: hint('caps', 1) }],
+  ['hint-remark-loth', 'loth', { why: 'spoken', today: Wet, rows: [met('loth', 2)], kept: hint('mast', 2) }],
+  ['hint-plain-zer', 'zer', says('what should I do?', { today: Strong, sits: true, rows: [met('zer', 2)], kept: hint('caps', 3) })],
+  ['hint-plain-widow', 'widow', says('ok im stuck, what now', { today: Dark, hour: 'evening', rows: [met('widow', 2)], kept: hint('lantern', 3) })],
+  ['news-first-blower', 'blower', { why: 'spoken', first: true, rows: [met('blower', 30)], kept: news('first', 'salt', 3) }],
+  ['news-storm-niloth', 'niloth', says('anything new here?', { rows: [met('niloth', 30)], kept: news('storm', 'sea', 1) })],
+  ['news-mast-loth-own', 'loth', { why: 'spoken', first: true, today: Strong, rows: [met('loth', 30)], kept: news('mast', 'home', 1, true) }],
+  ['news-lanterns-widow', 'widow', says('good evening', { hour: 'evening', rows: [met('widow', 30)], lit: 3, kept: news('lantern', 'caps', 3) })],
+  ['wears-band-widow', 'widow', { why: 'spoken', fresh: true, today: Six, lit: 1, kept: { wears: { figure: 4, band: 'green', hat: false } } }],
+  ['wears-hat-pilot', 'pilot', { why: 'spoken', first: true, today: Six, rows: [met('pilot', 30)], kept: { wears: { figure: 13, band: 'lilac', hat: true } } }],
+];
+export const Asks = [...Forty, ...Regards, ...Earlier, ...Brought];
 
 export const nameOf = ([name], i) => `${String(i + 1).padStart(2, '0')}-${name}.json`;
 

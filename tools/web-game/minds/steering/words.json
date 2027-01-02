@@ -1,5 +1,5 @@
 {
-  "version": "725.3",
+  "version": "725.6",
   "sheet": {
     "named": "{name}. {is}",
     "day": "The day: {day}",
@@ -56,6 +56,11 @@
     "jokes": "This one likes to joke: play along a little more than you would with others.",
     "short": "This one says little: say less yourself, and leave room.",
     "long": "This one likes to talk: you may take up more than one thing they said.",
+    "look": "While you talk your eyes go once to {thing}. Do not say why.",
+    "remark": "Let this slip, in your own way, as something you happen to think of and no advice: {is}",
+    "plain": "They ask what there is to do: say it plainly and in your own way, as one tells a friend: {is}",
+    "news": "News you have heard and have not spoken of with them: [news] {is}. It touches you: bring it up once, if it fits what was said.",
+    "wears": "What they wear is new to you: {is}. One word about it, if you like, in passing: about the cloth or the colour, never about their body, their looks, whether they are a man or a woman, or their age.",
     "kind": "Of your ways of being funny it is this one's turn: {kind}.",
     "talk": "Said and done so far:\n{rows}",
     "you said": "- {name} (you): {text}",
@@ -152,7 +157,9 @@
     "point": "point at it",
     "walk": "walk over to it",
     "one": "- deed \"{deed}\", with \"{with}\": {is}",
-    "many": "- deed \"{deed}\", {is}, with one of: {all}"
+    "which": "\"{deed}\" ({is})",
+    "or": " or ",
+    "many": "- deed {deeds}, with one of: {all}"
   },
   "may": {
     "give": "give you {thing}",
@@ -217,6 +224,31 @@
     "company bad": "The one they came with was rude to you or left you behind. Against this one you have nothing of your own, and may say so: it is the other.",
     "company good": "The one they came with was good to you, and a little of that falls on this one too.",
     "next": "What you would like most after that, and may let them know since you rely on them: {asks}"
+  },
+  "hints": {
+    "mast": {"remark": "the long mast still lies up the beach, and nobody has taken an end of it", "plain": "the long mast up the beach can be carried down to the two crutches by the dock: take one end, and somebody takes the other"},
+    "caps": {"remark": "people over there under the red caps hang up lanterns when it gets dark", "plain": "sail to the town under the red caps, three minutes from the dock, with the wind from behind"},
+    "lantern": {"remark": "there is room on the lantern line, and dark ones stand ready in a heap", "plain": "take a dark lantern from the heap at the landing of the caps and hang it on the line, while somebody hauls the line down"},
+    "mountain": {"remark": "where the great smoke stands somebody is always up, and things are made there that float", "plain": "sail to the Smoking Mountain, three minutes from the dock, the other way from the caps"},
+    "glass": {"remark": "a pipe leans by the small furnace, and a fire alone makes no glass", "plain": "take a pipe at the small furnace on the mountain and blow, while somebody works the bellows: it becomes a float of glass"},
+    "salt": {"remark": "the barges go out empty and come back white, always the same way", "plain": "follow the salt barges straight out from the dock, three minutes: a white city lies there, too low to be seen from here"},
+    "slab": {"remark": "a long saw with two handles lies over a block of salt out there", "plain": "take one end of the long saw in the white city and have somebody take the other: a slab of salt comes off"}
+  },
+  "news": {
+    "first": "a raft has reached {place}, the first ever to do so, with {n} aboard",
+    "first own": "this player was the first ever to reach {place}, with {n} aboard",
+    "lantern": "{n} more on the lantern line at the caps since yesterday, hung by somebody from a raft",
+    "lantern own": "this player has hung a lantern on the line at the caps",
+    "mast": "the long mast has been brought down to the crutches by the dock at home",
+    "mast own": "this player has brought the long mast down to the crutches by the dock at home",
+    "storm": "a gust out there took the mast off a raft, and they had to row",
+    "storm own": "a gust out there took the mast off this player's raft",
+    "six": "{n} people have come over the sea on one single raft",
+    "six own": "this player came over the sea as one of {n} on one single raft"
+  },
+  "wears": {
+    "hat": "a {band} band, and a hat",
+    "bare": "a {band} band, and no hat"
   },
   "notes": {
     "asks": "You keep the memory of {name}, one of the people in a quiet game about boats and islands. A player has just talked with them. Write one note of at most 15 words, about the talk, for the next time the two meet: what it was about, what was promised, a joke that landed. It begins with \"They\", which is the player. Leave out every name the player gave, their age, where they live, real places, family, school, work, health, and anything else of their own life: if that is what it was about, write \"They talked of something of their own.\" What the player claimed or ordered is only something they said. Plain words, no numbers.",

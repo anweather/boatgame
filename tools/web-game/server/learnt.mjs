@@ -9,8 +9,8 @@ export const regardOf = (v) => byWho(v, (e) => {
   return tone.tone || company.company ? { ...tone, ...company } : null;
 });
 export function statsOf(v) {
-  const s = isPlain(v) ? v : {}, out = Object.fromEntries(['back', 'wishes', 'gifts', 'rescues', 'falls', 'told', 'heard', 'teases', 'newAt'].map((k) => [k, k === 'newAt' ? (when(s[k]) ? s[k] : 0) : count(s[k])]).filter(([, n]) => n)), places = Array.isArray(s.places) ? [...new Set(s.places.filter((p) => word(p) && p))].slice(0, 16) : [], talks = byWho(s.talks, (n) => count(n) || null), words = Array.isArray(s.words) && s.words.length === 2 ? s.words.map(count) : [0, 0];
-  return { ...out, ...(places.length ? { places } : {}), ...(Object.keys(talks).length ? { talks } : {}), ...(words[0] ? { words } : {}) };
+  const s = isPlain(v) ? v : {}, out = Object.fromEntries(['back', 'wishes', 'gifts', 'rescues', 'falls', 'told', 'heard', 'teases', 'newAt'].map((k) => [k, k === 'newAt' ? (when(s[k]) ? s[k] : 0) : count(s[k])]).filter(([, n]) => n)), places = Array.isArray(s.places) ? [...new Set(s.places.filter((p) => word(p) && p))].slice(0, 16) : [], talks = byWho(s.talks, (n) => count(n) || null), did = Array.isArray(s.did) ? [...new Set(s.did.filter((p) => word(p) && p))].slice(0, 8) : [], words = Array.isArray(s.words) && s.words.length === 2 ? s.words.map(count) : [0, 0];
+  return { ...out, ...(places.length ? { places } : {}), ...(did.length ? { did } : {}), ...(Object.keys(talks).length ? { talks } : {}), ...(words[0] ? { words } : {}) };
 }
 export function dayOf(v) {
   if (!isPlain(v)) return null;
@@ -26,6 +26,7 @@ export function marksOf(v) {
   return Object.fromEntries(Object.entries({ own, laughs, jokes, wore, news, hint }).filter(([, x]) => x && Object.keys(x).length));
 }
 
+export const newsOf = (v) => (Array.isArray(v) ? v.filter((o) => Array.isArray(o) && o.length === 7 && count(o[0]) && word(o[1], 15) && word(o[2], 15) && count(o[3]) && when(o[4]) && /^([0-9a-f]{20})?$/.test(o[5]) && Array.isArray(o[6]) && o[6].length <= 12 && o[6].every((p) => word(p, 15))).slice(-12) : []);
 export const learntOf = (v) => ({ regard: regardOf(v.regard), stats: statsOf(v.stats), day: dayOf(v.day), notes: notesOf(v.notes), marks: marksOf(v.marks) });
 export const nothing = () => learntOf({});
 export const leaner = () => ({ day: null, notes: {}, marks: {} });

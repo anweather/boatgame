@@ -351,7 +351,7 @@ export class RoomServer {
     if (!mayAsk || !line.address.thoughts.takes(1, now)) return answers(ahead ? null : this.minds.counts(word.p, 'too many'));
     const says = word.s === 1 ? (say, whole) => this.tell(line, JSON.stringify({ t: 'says', n: word.n, say, whole })) : null;
     const { seat } = line, { crew } = seat;
-    answers(await this.minds.thinks(word.p, { party: party.code, address: areaOf(line.address.name), seat: line.seat, common: party.common, person: crew?.id ?? seat.peer, ...(crew ? { crew, isWith: (id) => this.parties.isWith(seat, id), mates: () => this.parties.matesOf(seat), touches: (all) => this.parties.touches(party, all) } : {}) }, { says, ahead }));
+    answers(await this.minds.thinks(word.p, { party: party.code, address: areaOf(line.address.name), seat: line.seat, common: party.common, person: crew?.id ?? seat.peer, ...(crew ? { crew, isWith: (id) => this.parties.isWith(seat, id), mates: () => this.parties.matesOf(seat), touches: (all) => this.parties.touches(party, all), news: party.world.news } : {}) }, { says, ahead }));
     if (crew && !ahead) this.stores(party, line);
   }
 
@@ -425,6 +425,7 @@ export class RoomServer {
     if (r === 'lobby') return;
     const { seat } = line, was = seat.where;
     seat.where = whereIn(s);
+    this.parties.stands(seat);
     if (!movedOn(was, seat.where)) return;
     for (const o of seat.party.seats.values()) {
       o.gaps = null;

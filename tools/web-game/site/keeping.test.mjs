@@ -8,7 +8,7 @@ import test from 'node:test';
 
 const laid = mkdtempSync(join(tmpdir(), 'keeping-'));
 writeFileSync(join(laid, 'package.json'), '{"type":"module"}');
-for (const f of ['../../walk-sail/page/folk.js', 'page/keeping.js', '../minds/deeds.js', '../minds/foul.js', '../minds/knock.js', '../minds/regard.js', '../minds/today.js', '../minds/typed.js']) copyFileSync(fileURLToPath(new URL(f, import.meta.url)), join(laid, f.split('/').at(-1)));
+for (const f of ['../../walk-sail/page/folk.js', 'page/keeping.js', '../minds/deeds.js', '../minds/brings.js', '../minds/foul.js', '../minds/hears.js', '../minds/knock.js', '../minds/regard.js', '../minds/today.js', '../minds/typed.js']) copyFileSync(fileURLToPath(new URL(f, import.meta.url)), join(laid, f.split('/').at(-1)));
 const { isFolk, LineLong, LongLine, packed, unpacked } = await import(pathToFileURL(join(laid, 'folk.js')).href), { heirOf, Keeping } = await import(pathToFileURL(join(laid, 'keeping.js')).href), Towns = ['home-village', 'the-cay', 'cap-landing'];
 
 const stood = (more = {}) => ({ is: 0, term: 1, age: 5, s: 12.345, place: 0, home: 0, raft: 0, at: [1320.91, 1.02, 871.6], yaw: 1.234, sits: true, with: 0, who: 4, band: -1, waves: 0, pulls: 0, job: null, to: 0, hauls: false, lamp: 0, strokes: 0, ducks: false, steers: false, rows: null, points: [2, -1.5], act: [3, 2], mast: null, ...more });
