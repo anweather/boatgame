@@ -1,7 +1,53 @@
 # Frames at full size (3840x2160), and the stops of a second
 
 2027-01-01, `bugfix/frames-at-full-size` from `stack/play-full-speed-7-unity`, on the user's PC (RTX 4080 SUPER, Ryzen 7 7700X, a screen of
-3840x2160 at 143 Hz). The build to play is `unity/Builds/frames-trial` in the main clone; the one before it is `play-full-speed-7`.
+3840x2160 at 143 Hz). The build to play is `unity/Builds/play-full-speed-8` in the main clone.
+
+## The second piece (2027-01-02), which goes before what stands below
+
+**Not right:** home's first two minutes are at 100 and 97 and the raft at 97 to 115, 87 to 98 from one in the afternoon to the evening; 120 is not
+held there. The first minute has 2 to 5 stops over 100 ms and 20 to 37 over 33 ms in the valley, the castle town and at the fall. Once at 85 the picture
+stayed there in all four walks, and by the rule that is right: even in the castle town (136 to 142) the whole picture would have cost more than
+there was. The C# heap set aside is some 0.3 to 0.6 GB larger than before. A Mac has the collector as it was.
+
+| frames a second, minutes 1 to 5 (pictures over 33 ms) | seventh | eighth |
+|---|---|---|
+| home, off on the raft | 80 (37), 73 (18), 76 (1), 82 (0) | 100 (2), 97 (1), 115 (0), 112 (0), 110 (0) |
+| the valley | 91 (52), 85 (53), 99 (1), 101 (0), 101 (0) | 107 (37), 115 (18), 130 (1), 128 (0), 124 (0) |
+| the castle town | 89 (62), 88 (71), 108 (3), 109 (0), 107 (0) | 115 (37), 127 (19), 136 (0), 142 (0), 135 (0) |
+| the great fall | 110 (37), 84 (52), 98 (4), 91 (1), 88 (0) | 144 (22), 121 (29), 128 (0), 127 (0), 121 (0) |
+
+The valley's minute 1 is the very first start of a new build. These are the build before the last; the last one differs only in when the ship is made, and
+was started twice (the valley, its first start, minute 1: 124 (36); the castle town). The raft by the hour: 98 at 13:00, 92 at 16:00, 87 at 17:30, 91 at 20:00 (`raft-afternoon-eighth.jpg`).
+
+1. **85 is spread plainly,** not sharpened.
+2. **Back to whole** after a minute on end in which the whole picture, by the card's own time and the measured ratio of the two sizes, would have taken under nine tenths of
+   what it may. In `PictureAim`, with a test on the measured times.
+3. **The picture of 0.8 to 4 s as the start lets go was the ship.** She was begun behind all of the island's work, and the game stood and waited for her. She is
+   made first now, and the black stays up to six seconds for her where she is near. 0.6 to 0.8 s remain, all of it under the black (`START uncovered` in the log); two thirds of that is named by nothing of ours.
+4. **The stops of 4.9 s did not come back:** two starts in fresh copies of a build's folder, and three first starts of new builds. Their cause is not known. Each `STOP` line now says
+   how long the game's own thread worked, how long all threads did, how often the collector began, what was read and fetched, and the memory free.
+5. **Most of the small stops of the first two minutes were the collector.** Of 100 to 130 ms the game's own thread worked 16 to 31; 9 GB are thrown away in the first minute, and the collector
+   began 110 to 190 times a minute with a gigabyte of room unused. The game begins it itself now, after half a gigabyte: 12 to 18 times. What makes the
+   rock and the village's shade is used again and thrown away less: the finer rock at home 3.2 GB before, 1.1 after, the same to the bit. The frames themselves cost the same in minute 2 as in minute 5,
+   so there was no more to spread. What is left of the stops: the sky's clouds at arrival 110 to 300 ms, and waits for the card.
+6. **The hour costs the raft little:** the same water in turn at 13:00, 16:00 and 20:00, four rounds: clear things 5.7, 6.3, 6.4 ms, no single thing behind it. The 2 to 3 ms seen
+   before were the raft having drifted to another view. Nothing to mend.
+
+Two long rows of slow pictures in these measurements (40 to 50 ms, a few seconds long) were compiles of ours beside the game, not the game.
+
+Two things seen and not touched: the sail and the pennant show a pattern of dots against the sky, at the whole size too (`raft-afternoon-eighth.jpg`), and the plants
+of the big islands cost the processor 1 to 2 ms in every picture at home and in the valley.
+
+**Tests, 2027-01-02, on the commit of the build.** Every core project's plain set ran and passed between 02:21 and 04:18, one at a time, but one project
+and one test: `Tests.Integration.Islands` was broken off twice, at 02:53 for it crawled under the memory cap and at 04:27 for the PC was another project's (it showed no failure by then);
+`NothingInTheGameAsksForTheLeeTwice` fails as before. `Tests.Freshcity` ran out of memory under a cap of 6 GB and passed without it.
+The long tests that name this branch's files passed in nine projects (03:11 to 03:45). **Not run:** those of Landplan, Islandmaker and Integration.Islands; of this
+second piece they hold `CityFolkOverADayTests`, `WornCityTests`, `WornGorgeWholeTests` and `NewHomeTests` (`node tools/check/long.mjs 78713df23` prints the lines).
+
+# The first piece (2027-01-01)
+
+Points 3, 4, 6 and 7 of this list are done above.
 
 ## What is not right
 
