@@ -48,8 +48,8 @@ export function happens(news, [what, place, n, by], now, at = place) {
 export const spreads = (news, from, to) => news.map((o) => (o[6].includes(from) && !o[6].includes(to) ? [...o.slice(0, 6), [...o[6], to]] : o));
 
 export function newsFor(m, person, news, { told = [], own = '', now }) {
-  const one = [...news].reverse().find(([id, what, , , at, , knows]) => person.touched?.includes(what) && now - at < Lasts && knows.includes(person.crew && m.afloat ? person.place : m.place) && !told.includes(`${id} ${m.who}`));
-  return one ? { id: one[0], what: one[1], place: one[2], n: one[3], own: one[5] !== '' && one[5] === own } : null;
+  const one = [...news].reverse().find(([id, what, , , at, by, knows]) => person.touched?.includes(what) && now - at < Lasts && by !== (own || null) && knows.includes(person.crew && m.afloat ? person.place : m.place) && !told.includes(`${id} ${m.who}`));
+  return one ? { id: one[0], what: one[1], place: one[2], n: one[3] } : null;
 }
 export const speaksOfNews = (say, uses, { what }) => uses === 'news' || News[what].test(say);
 
@@ -60,6 +60,6 @@ export function bringsUp(m, person, kept) {
   if (hint) return { hint };
   const { wore = null, wears = null, news = [] } = kept;
   if (wears && m.why !== 'said' && m.stands?.stage !== 'wronged' && wore?.[0] !== wornAs(wears)) return { wears };
-  const one = m.stands?.stage === 'wronged' ? null : newsFor(m, person, news, kept);
+  const one = m.stands?.stage === 'wronged' || m.fresh || m.first ? null : newsFor(m, person, news, kept);
   return one ? { news: one } : {};
 }

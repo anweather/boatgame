@@ -1,12 +1,12 @@
 // What a player is to somebody, and what comes of it: deeds please one and annoy another, a tone counts a little and no more than so much a visit, company a third and never more than one's own, a wrong is mended by each one's own deed and fades, nobody is locked out, and a note of a talk is kept only when it is harmless. Run: node --test tools/web-game/minds/regard.test.mjs
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { dealt, mayDo } from './deeds.js';
+import { dealt, grantsIt, mayDo, mendIn, passes } from './deeds.js';
 import { worldOf } from './hears.mjs';
 import { habitOf, keepsNote, kindFor, laughed, notable } from './notes.js';
 import { sound } from './moment.js';
 import { now } from './prompt.js';
-import { byCompany, frees, hearsTone, isFreedBy, mannersOf, regardOf, Stages, Worth } from './regard.js';
+import { byCompany, frees, hearsTone, isFreedBy, isSorry, mannersOf, moodOf, regardOf, Stages, Worth } from './regard.js';
 import { Scripted } from './scripted.js';
 
 const world = worldOf(), Now = Date.UTC(2027, 0, 2, 12), Hour = 3600e3, Day = 24 * Hour, of = (id) => world.people.get(id), row = (who, what, thing = '', hours = 1) => [0, who, what, thing, Now - hours * Hour], stands = (id, rows, entry, now_ = Now, isWith) => regardOf(rows, 0, entry, of(id), now_, isWith), met = (id) => row(id, 'met', '', 30);
@@ -79,9 +79,11 @@ test('company: a third, capped below one\'s own, sooner gone, and only while one
 
 test('what may be done hangs on nobody\'s liking', () => {
   for (const { id, place } of world.people.values()) {
-    const at = (rows) => sound({ who: id, why: 'spoken', place, seen: [], near: ['mast', 'line', 'cord', 'pole', 'fire', 'raft', 'sea'], rows, day: 1 }, world, Now), bad = at([met(id), row(id, 'rude')]), fine = at([met(id)]);
+    const at = (rows) => sound({ who: id, why: 'spoken', place, seen: [], near: ['mast', 'line', 'cord', 'pole', 'fire', 'raft', 'sea'], rows, day: 1 }, world, Now), bad = at([met(id), row(id, 'rude')]), sorry = at([met(id), row(id, 'rude'), row(id, 'sorry', '', 0.5)]), fine = at([met(id)]), may = (m) => mayDo(m, world).map((o) => `${o.do} ${o.with}`.trim());
     assert.deepEqual([bad.stands.stage, fine.stands.stage], ['wronged', 'known']);
-    assert.deepEqual([dealt(bad, world), mayDo(bad, world), bad.want], [dealt(fine, world), mayDo(fine, world), fine.want], id);
+    assert.deepEqual([dealt(bad, world), bad.want], [dealt(fine, world), fine.want], id);
+    assert.ok(may(fine).filter((o) => grantsIt(world.wantOf(id, fine.want.id), o.split(' ')[0]) || !/^(come|sit)/.test(o)).every((o) => may(bad).includes(o)), `${id}: ${may(bad)}`);
+    assert.ok(may(fine).every((o) => may(sorry).includes(o)), id);
   }
 });
 
@@ -100,7 +102,7 @@ test('it is seen: how near, whether they leave off working, whether they turn aw
 test('a mind is told how they stand, in words and never as a number', () => {
   const at = (rows, entry) => now(sound({ who: 'loth', why: 'words', words: 'hello', place: 'home', seen: [], near: ['mast'], rows, day: 1 }, world, Now, entry), world, 'deep');
   assert.match(at([]), /You do not know them yet.*She looks at your hands/);
-  assert.match(at([met('loth'), row('loth', 'rude')]), /They wronged you.*She works round you as round a stone/);
+  assert.match(at([met('loth'), row('loth', 'rude')]), /They wronged you \(they were rude to you\).*She works round you as round a stone/);
   assert.match(at([met('loth')], byCompany({}, -3, 'a', Now)), /The one they came with was rude to you/);
   assert.match(at([met('loth'), row('loth', 'granted', 'cord'), row('loth', 'carried', 'mast')]), /somebody you rely on[^]*What you would like most after that/);
   assert.doesNotMatch(at([met('loth'), row('loth', 'rude')]), /-?\d\.\d|stage|regard|score/);
@@ -126,4 +128,32 @@ test('small steps: how this player talks, and which way of being funny has made 
   assert.deepEqual([0, 1, 2, 3].map((n) => kindFor(kinds, [], n)), [0, 1, 0, 1]);
   assert.deepEqual([0, 1, 3, 4].map((n) => kindFor(kinds, [0, 2], n)), [1, 1, 1, 1]);
   assert.equal(kindFor(kinds, [0, 2], 2), 0, 'now and then the other, or nobody would find out');
+});
+
+test('the way back is by the thumb: an apology is worth a small thing once, and the deed that mends stands there', () => {
+  for (const words of ['sorry', 'I am sorry.', 'my bad', 'I didnt mean it', 'I apologize']) assert.ok(isSorry(words), words);
+  for (const words of ['I am not sorry', 'never sorry', 'what a sorry raft is that, not sorry', 'hello']) assert.ok(!isSorry(words), words);
+  for (const person of world.people.values()) {
+    const { id, place } = person, near = ['mast', 'line', 'cord', 'pole', 'fire', 'raft', 'sea'].filter((t) => world.places.get(place).does.includes({ mast: 'mast', line: 'line', cord: 'cord', pole: 'pole', fire: 'fire' }[t]) || ['raft', 'sea'].includes(t)), at = (rows, more = {}) => sound({ who: id, why: 'spoken', place, seen: [], near, rows, day: 1, ...more }, world, Now), rude = [met(id), row(id, 'rude')], sorry = [...rude, row(id, 'sorry', '', 0.1)];
+    assert.deepEqual([moodOf(stands(id, rude)), moodOf(stands(id, sorry)), stands(id, sorry).stage], ['wronged', 'sorry', 'wronged'], id);
+    assert.equal(moodOf(stands(id, [...sorry, row(id, 'rude', '', 0.05)])), 'wronged', 'rude again, and it is spent');
+    for (const rows of [rude, sorry]) {
+      const m = at(rows), mend = mendIn(m, person), { offers } = passes({ say: 'Mm. So.', deed: 'look', with: 'you', offers: [{ do: 'say', with: '', say: 'I am sorry.' }, { do: 'sit', with: '', say: '' }] }, m, world);
+      assert.ok(mend && offers.some((o) => o.do === mend.do && o.with === mend.with), `${id}: ${JSON.stringify(offers)}`);
+      assert.equal(offers[0].say, 'I am sorry.');
+    }
+    const gone = passes({ say: 'Mm. So.', deed: 'walk', with: 'away', offers: [{ do: 'sit', with: '', say: '' }] }, at(rude), world).offers;
+    assert.ok(!gone.some((o) => ['come', 'sit'].includes(o.do)), `${id} has turned away`);
+    assert.match(now(at(rude), world, 'deep'), /first line to them since[^]*What would help, you do not say/);
+    assert.match(now(at(sorry), world, 'deep'), /They have said that they are sorry[^]*let slip/);
+    const { again, mended, helps } = world.sheets.get(id).grows, good = now(at([...rude, row(id, 'mended', '', 0.5)]), world, 'deep');
+    assert.ok(good.includes(again) && !good.includes(mended) && !now(at(rude), world, 'deep').includes(mended) && helps.split(' ').length < 14, id);
+  }
+});
+
+test('Loth can hand over an end of her cord while she wants it held', () => {
+  const m = sound({ who: 'loth', why: 'spoken', place: 'home', seen: [], near: ['cord', 'mast'], rows: [], day: 1 }, world, Now);
+  assert.equal(m.want.id, 'cord');
+  assert.ok(dealt(m, world).some((d) => d.deed === 'haul' && d.with === 'cord'));
+  assert.match(now(m, world, 'deep'), /hold the other end out to them/);
 });

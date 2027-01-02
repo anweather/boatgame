@@ -68,15 +68,15 @@ export function seenToday(m, world) {
 }
 
 function standsWith(m, world) {
-  const { regard: w } = world.steering.words, { stage, company } = m.stands, { grows } = world.sheets.get(m.who) ?? {}, next = stage === 'relied' && world.left(m.who, m.granted).filter((x) => x.id !== m.want?.id && !x.needs).at(-1);
-  return [grows && filled(w[stage], { how: grows[stage === 'wronged' ? 'gone' : stage], mends: grows.mended }), company && filled(w[`company ${company}`]), next && filled(w.next, next)].filter(Boolean);
+  const { regard: w } = world.steering.words, { stage, company, wrong, sorry } = m.stands, first = !(m.talk ?? []).some(([who]) => who), { grows } = world.sheets.get(m.who) ?? {}, next = stage === 'relied' && world.left(m.who, m.granted).filter((x) => x.id !== m.want?.id && !x.needs).at(-1);
+  return [grows && filled(w[stage], { how: grows[{ wronged: 'gone', mended: 'again' }[stage] ?? stage], wrong: w[wrong] }), stage === 'wronged' && first && !sorry && w.between, stage === 'wronged' && grows && filled(w[sorry ? 'sorry' : 'unsaid'], grows), company && filled(w[`company ${company}`]), next && filled(w.next, next)].filter(Boolean);
 }
 
 function broughtUp(m, world) {
   const { now: w, hints, news, wears } = world.steering.words, { hint: h, news: n } = m;
   if (h) return [h.step === 1 ? filled(w.look, { thing: world.called(h.look) }) : filled(w[h.step === 2 ? 'remark' : 'plain'], { is: hints[h.id][h.step === 2 ? 'remark' : 'plain'] })];
   if (m.wears) return [filled(w.wears, { is: filled(wears[m.wears.hat ? 'hat' : 'bare'], m.wears) })];
-  return n ? [filled(w.news, { is: filled(news[`${n.what}${n.own ? ' own' : ''}`], { place: world.called(n.place), n: n.n }) })] : [];
+  return n ? [filled(w.news, { is: filled(news[n.what], { place: world.called(n.place), n: n.n }) })] : [];
 }
 
 function justNow(m, world) {

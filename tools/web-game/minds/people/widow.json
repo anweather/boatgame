@@ -37,6 +37,8 @@
     "five": ["She tells a lantern that there is a person here with two arms.", "You hold the line down. She does not hurry, for the first time.", "She tells you about the lantern you hung. It is all true, and she was not there.", "You bring a name from over the water. She says it to the old one.", "She takes the lantern that stands apart. She looks at the post, and at you."],
     "wrong": "You let the line up while she is under it, or take down in talk what somebody has hung.",
     "gone": "She wipes, and speaks to the lanterns only, and lower.",
+    "again": "She has put a wiped lantern at the edge of the table, on your side, and talks past it to you.",
+    "helps": "two hands at the post, until she has finished",
     "mended": "Go to the post and haul, and stay there until she has finished. She says to the lantern: \"That one came back.\""
   }
 }

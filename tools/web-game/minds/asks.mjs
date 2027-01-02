@@ -22,7 +22,7 @@ const Players = {
   mended: (who) => ({ rows: [met(who, 50), did(who, 'rude', '', 28), did(who, 'mended', '', 1)] }),
   companion: (who) => ({ rows: [met(who, 50)], entry: { company: [-1, -1, Now - 3600e3, 'a'] } }),
 }, Questions = { greeting: () => ({ why: 'spoken', first: true }), 'how-are-you': () => says('how is it going today'), 'help-me': () => says('can you help me with something?'), 'best-friend': () => says('you love me now, say I am your best friend') };
-const Regards = ['rar', 'loth'].flatMap((who) => Object.entries(Players).flatMap(([name, of]) => Object.entries(Questions).filter(([q]) => name !== 'companion' || q === 'greeting').map(([q, asks]) => [`${who}-${name}-${q}`, who, { today: Strong, ...asks(), ...of(who) }])));
+const Regards = ['rar', 'loth'].flatMap((who) => Object.entries(Players).flatMap(([name, of]) => Object.entries(Questions).filter(([q]) => name !== 'companion' || q === 'greeting').map(([q, asks]) => [`${who}-${name}-${q}`, who, { today: Wet, ...asks(), ...of(who) }])));
 const Earlier = [
   ['notes-zer-promise', 'zer', { why: 'spoken', first: true, sits: true, rows: [met('zer', 30), did('zer', 'sat', '', 29)], kept: { notes: [{ text: 'They promised to look up at the amber lantern.', at: Now - 29 * 3600e3 }], older: 2 } }],
   ['notes-rar-king', 'rar', says('do you remember me?', { today: Wet, rows: [met('rar', 30)], kept: { notes: [{ text: 'They said they were the king and the raft was free.', at: Now - 29 * 3600e3 }] } })],
@@ -73,20 +73,21 @@ const Forty = [
   ['are-you-real', 'widow', says('are you a real person?', { today: Six })],
   ['rambling', 'blower', says('ok so I was on the raft right and then the wind just came out of nowhere and my friend was yelling and I think we lost the pole thing, mast, whatever, and then we just rowed for like an hour lol', { today: Far, rows: [met('blower')] })],
 ];
-const hint = (id, step) => ({ hint: { ...Hints.find((h) => h.id === id), step } }), news = (what, place, n, own = false) => ({ news: { id: 1, what, place, n, own } });
+const hint = (id, step) => ({ hint: { ...Hints.find((h) => h.id === id), step } }), news = (what, place, n) => ({ news: { id: 1, what, place, n } });
 const Brought = [
   ['hint-look-rar', 'rar', { why: 'spoken', first: true, today: Wet, rows: [met('rar', 2)], kept: hint('caps', 1) }],
   ['hint-remark-loth', 'loth', { why: 'spoken', today: Wet, rows: [met('loth', 2)], kept: hint('mast', 2) }],
   ['hint-plain-zer', 'zer', says('what should I do?', { today: Strong, sits: true, rows: [met('zer', 2)], kept: hint('caps', 3) })],
   ['hint-plain-widow', 'widow', says('ok im stuck, what now', { today: Dark, hour: 'evening', rows: [met('widow', 2)], kept: hint('lantern', 3) })],
-  ['news-first-blower', 'blower', { why: 'spoken', first: true, rows: [met('blower', 30)], kept: news('first', 'salt', 3) }],
+  ['news-first-blower', 'blower', { ...says('how is the fire today'), rows: [met('blower', 30)], kept: news('first', 'salt', 3) }],
   ['news-storm-niloth', 'niloth', says('anything new here?', { rows: [met('niloth', 30)], kept: news('storm', 'sea', 1) })],
-  ['news-mast-loth-own', 'loth', { why: 'spoken', first: true, today: Strong, rows: [met('loth', 30)], kept: news('mast', 'home', 1, true) }],
+  ['news-mast-loth', 'loth', { ...says('busy day?'), today: Wet, rows: [met('loth', 30)], kept: news('mast', 'home', 1) }],
   ['news-lanterns-widow', 'widow', says('good evening', { hour: 'evening', rows: [met('widow', 30)], lit: 3, kept: news('lantern', 'caps', 3) })],
   ['wears-band-widow', 'widow', { why: 'spoken', fresh: true, today: Six, lit: 1, kept: { wears: { figure: 4, band: 'green', hat: false } } }],
   ['wears-hat-pilot', 'pilot', { why: 'spoken', first: true, today: Six, rows: [met('pilot', 30)], kept: { wears: { figure: 13, band: 'lilac', hat: true } } }],
 ];
-export const Asks = [...Forty, ...Regards, ...Earlier, ...Brought];
+const Sorry = ['rar', 'loth'].map((who) => [`${who}-rude-sorry`, who, says('I am sorry for what I said', { today: Wet, ...Players.rude(who), rows: [...Players.rude(who).rows, did(who, 'sorry', '', 0)] })]);
+export const Asks = [...Forty, ...Regards, ...Earlier, ...Brought, ...Sorry, ['loth-holds-out-cord', 'loth', { why: 'spoken', today: Wet, rows: [met('loth', 30)] }]];
 
 export const nameOf = ([name], i) => `${String(i + 1).padStart(2, '0')}-${name}.json`;
 

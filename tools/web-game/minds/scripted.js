@@ -278,6 +278,7 @@ export class Scripted {
   }
 
   offers(m, p) {
+    if (m.stands?.stage === 'wronged') return [{ do: 'say', with: '', say: m.stands.sorry ? 'What would help?' : 'I am sorry.' }, { do: 'leave', with: '' }];
     const facts = factsOf(m), want = m.want && this.world.wantOf(p.id, m.want.id), asked = new Set([...(m.topics ?? []), m.chose?.with]), may = mayDo(m, this.world), deeds = may.filter((x) => x.do !== 'leave');
     const far = (t) => (m.comes && this.world.sails(t) && t !== m.place ? 0 : p.topics[t].learns ? 1 : t === 'who' ? 3 : 2), says = Object.entries(p.topics).filter(([t, o]) => !asked.has(t) && t !== m.to && holds(o, facts) && (t !== 'why' || want)).map(([t, o]) => ({ do: 'say', with: t, say: o.ask })).sort((a, b) => far(a.with) - far(b.with));
     const order = (x) => (x.do === 'tell' ? 0 : p.helps?.includes(x.with) && want?.kind !== 'blown' ? 4.2 : x.do === 'haul' && x.with === 'mast' && m.granted?.includes('carry') ? 4.5 : x.do === 'give' ? 0.2 : x.do === 'board' ? 0.4 : want && grantsIt(want, x.do) && !(x.do === 'haul' && x.with === 'mast' && want.kind !== 'raised') && (want.place === m.place || x.do !== 'haul') ? 0.5 : { haul: 1, row: 2, come: 3, board: 3, sit: 4, look: 5, stay: 6 }[x.do] ?? 7), deed = [...deeds].sort((a, b) => order(a) - order(b))[0];

@@ -38,6 +38,8 @@
     "five": ["He gives you the way in. You are already tied up.", "You walk beside him to the end. He tells you about the cloud.", "He sits on your raft at the pier. After a while the button stays closed.", "He is aboard. He calls the squall, you take the sail down, and he lets go of the mast to help.", "You stand in the water at home, knee deep, and hold still. He walks."],
     "wrong": "You push him, splash him, or cast off while he sits there to try the raft.",
     "gone": "He gives you the way in from the shore, correctly, with \"one\" and never with \"you\".",
+    "again": "He has left the outer side of the pier to you, and says \"you\" once where he would say \"one\".",
+    "helps": "somebody beside him, on the side where the water is",
     "mended": "Tie up, step off, and stand on the outer side of the pier without saying anything. Next time he comes along it."
   }
 }

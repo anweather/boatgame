@@ -37,6 +37,8 @@
     "five": ["A voice says you are standing on lunch.", "He points. You look until you see it too.", "He sits on the mast. You sit down as well. He shows you the sunny side.", "You are at one end. He is suddenly at the other.", "You come home late, and it was he who told Zer there was a sail."],
     "wrong": "You take the mast from under him while he is saying his piece, or call it wood.",
     "gone": "He is up the tree and does not call down.",
+    "again": "He is down from the tree and corrects you again, which he only does with friends. The hat is off.",
+    "helps": "somebody sitting quietly where the mast lies",
     "mended": "Sit where the mast lay, or by it on its crutches, with a hand on the bark. He comes down and corrects you about the sunny side."
   }
 }

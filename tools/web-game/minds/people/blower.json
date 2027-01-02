@@ -36,6 +36,8 @@
     "five": ["He tells you that you are on time.", "You blow, he keeps it hot. He does not run, for once.", "You sit until it is cold.", "You bring word from over the water. He banks the fire higher.", "He gives you the bellows and goes to sleep."],
     "wrong": "You take a pipe and let it go cold in your hands.",
     "gone": "He says how it will be, and not to you.",
+    "again": "He holds the pipe out to you, mouth first, and says how it will be.",
+    "helps": "breath in a pipe, until it is hung",
     "mended": "Take another pipe and stay until it is hung. He says: \"So.\""
   }
 }

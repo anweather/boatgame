@@ -42,6 +42,8 @@ export function dealt(m, world) {
   put('wait', '');
   if (m.spoken) put('walk', 'away');
   if ((crew || person.hands) && m.near?.includes('mast') && !m.afloat) put('haul', 'mast');
+  const asks = world.wantOf(m.who, m.want?.id);
+  if (!crew && asks?.kind === 'held' && asks.thing === 'cord' && m.near?.includes('cord')) put('haul', 'cord');
   if (!crew) return out;
   if (m.near?.includes('line') && !m.afloat) put('haul', 'line');
   if (m.near?.includes('fire') && !m.afloat) put('haul', 'fire');
@@ -56,6 +58,11 @@ export function dealt(m, world) {
 const Granting = { company: ['sit'], sailed: ['board', 'come'], taken: ['board', 'come'], hung: ['haul', 'board', 'come'], blown: ['haul'], back: ['board', 'come'], raised: ['haul'], held: ['haul'], told: ['tell'], looks: ['look'] };
 export const grantsIt = (want, does) => (Granting[want?.kind] ?? []).includes(does);
 
+export function mendIn(m, person) {
+  if (m.stands?.stage !== 'wronged' || m.afloat) return null;
+  return (person.mendBy ?? []).map((d) => d.split(' ')).map(([does, thing = '']) => ({ do: does === 'come' && m.comes ? 'board' : does, with: does === 'come' && m.comes ? 'raft' : thing })).find((d) => (d.with ? !!m.near?.includes(d.with) : d.do === 'sit' ? !m.together : !m.taken)) ?? null;
+}
+
 export function mayDo(m, world) {
   const person = world.people.get(m.who), want = m.want && world.wantOf(m.who, m.want.id), out = [], crew = m.is === 'crew', labels = person.labels ?? {}, put = (does, thing, how = '', label = labels[`${does} ${thing}`.trim()] ?? labels[does] ?? defaultLabel({ do: does, with: thing })) => out.push({ do: does, with: thing, label, ...(how ? { how } : {}) });
   if (m.held) put('give', m.held);
@@ -65,7 +72,7 @@ export function mayDo(m, world) {
   if (person.helps?.includes('fire') && m.near?.includes('fire')) put('haul', 'fire', 'helped');
   if (crew && !m.afloat && m.comes && m.near?.includes('raft')) put('board', 'raft');
   if (crew && !m.afloat && !m.comes && !m.taken) put('come', '');
-  if ((person.hands || want?.kind === 'raised' || (crew && !m.near?.includes('kas'))) && !m.afloat && m.near?.includes('mast')) put('haul', 'mast', crew || person.hands ? '' : 'alone');
+  if ((person.hands || want?.kind === 'raised' || m.hint?.id === 'mast' || (crew && !m.near?.includes('kas'))) && !m.afloat && m.near?.includes('mast')) put('haul', 'mast', crew || person.hands ? '' : 'alone');
   if (crew && !m.afloat && m.near?.includes('line')) put('haul', 'line');
   if (crew && !m.afloat && m.near?.includes('fire')) put('haul', 'fire');
   if (crew && !m.afloat && m.near?.includes('saw')) put('haul', 'saw');
@@ -74,6 +81,10 @@ export function mayDo(m, world) {
   const said = (m.talk ?? []).map(([, text]) => text.toLowerCase()).join(' ');
   for (const p of m.seen ?? []) if ((crew && m.afloat) || m.chose?.with === p || world.places.get(p)?.called.some((c) => said.includes(c))) put('point', p, '', m.steers && m.to && p !== m.to ? Instead[p] : undefined);
   if (crew && !m.afloat && m.comes) put('stay', '');
+  const mend = mendIn(m, person);
+  if (mend && !same(out.map((o) => ({ ...o, deed: o.do })), mend.do, mend.with)) put(mend.do, mend.with, ['cord', 'line'].includes(mend.with) ? 'held' : mend.with === 'mast' && !crew && !person.hands ? 'alone' : '');
+  const turned = m.left || (m.stands?.stage === 'wronged' && !m.stands.sorry), stays = (o) => !turned || !['come', 'sit'].includes(o.do) || (!m.left && (o.do === mend?.do || grantsIt(want, o.do)));
+  out.splice(0, out.length, ...out.filter(stays));
   if (!out.length && !m.together) put('point', m.near?.includes('sea') ? 'sea' : (m.near?.[0] ?? 'sea'));
   put('leave', '');
   return out;
@@ -82,6 +93,7 @@ export function mayDo(m, world) {
 export function after(m, { deed, with: thing }) {
   const next = { ...m }, to = m.want?.shows?.split(' ')[1];
   if (to && ['point', 'look', 'walk'].includes(deed) && thing === to) next.hinted = true;
+  if (deed === 'walk' && thing === 'away') next.left = true;
   if (deed === 'come') next.comes = true;
   if (deed === 'stay') next.comes = false;
   if (deed === 'take') next.held = null;
@@ -101,16 +113,16 @@ export const fits = (text, most = Letters, words = Words) => typeof text === 'st
 const Hourly = [[/\b(good ?night|sleep well|sweet dreams)\b/i, ['evening', 'night']], [/\bgood evening\b/i, ['evening', 'night']], [/\bgood morning\b/i, ['morning']], [/\bgood (day|afternoon)\b/i, ['morning', 'day']]];
 export const isTimely = (text, hour) => !hour || Hourly.every(([says, hours]) => !says.test(text) || hours.includes(hour));
 
-export function threeOf(offers, may, hour = null, under = null) {
+export function threeOf(offers, may, hour = null, under = null, must = null) {
   const out = [], can = (o) => o.do === 'say' ? fits(o.say, Label + 8, 8) && o.say.length > 1 && isTimely(o.say, hour) : may.some((x) => x.do === o.do && x.with === (o.with ?? '')), has = (o) => out.some((x) => x.do === o.do && x.with === o.with && (o.do !== 'say' || x.say === o.say));
   const put = (o) => out.length < 3 && !has(o) && out.push(o);
   if (under) out.push({ do: 'say', with: '', say: under });
   for (const o of Array.isArray(offers) ? offers : []) {
     if (under && o?.do === 'say') continue;
-    if (!o || typeof o !== 'object' || !Does.includes(o.do) || o.do === 'leave' || !can(o) || out.length >= 2) continue;
+    if (!o || typeof o !== 'object' || !Does.includes(o.do) || o.do === 'leave' || (must && o.do !== 'say') || !can(o) || out.length >= 2) continue;
     put({ do: o.do, with: String(o.with ?? '').slice(0, 24), say: o.do === 'say' ? cleaned(o.say, Label + 8) : may.find((x) => x.do === o.do && x.with === (o.with ?? '')).label });
   }
-  const deed = may.find((x) => x.do !== 'leave' && !has(x));
+  const deed = may.find((x) => must && x.do === must.do && x.with === must.with) ?? may.find((x) => x.do !== 'leave' && !has(x));
   if (deed && !out.some((o) => o.do !== 'say')) {
     if (out.length > 1) out.pop();
     put({ do: deed.do, with: deed.with, say: deed.label });
@@ -180,9 +192,9 @@ export function passes(answer, m, world) {
   if (say && untrue(say, m)) return { why: 'not so' };
   if (answer.by !== 'rules' && !keepsTurn(at, say, answer.then)) return { why: 'no knock' };
   if (deed === 'say' && !say) deed = 'nothing';
-  const offers = m.spoken ? threeOf(answer.offers, mayDo(after(m, { deed, with: thing }), world), m.hour, underIt(say, at)) : [];
+  const then = after(m, { deed, with: thing }), person = world.people.get(m.who), must = then.left ? null : mendIn(then, person) ?? (m.hint?.id === 'mast' ? { do: 'haul', with: 'mast' } : null), offers = m.spoken ? threeOf(answer.offers, mayDo(then, world), m.hour, underIt(say, at), must) : [];
   const used = say ? usedIn(say, answer.uses, m.today ?? [], m.who, world) : [];
   const look = m.hint?.step === 1 && say && (['say', 'nothing'].includes(deed) || (deed === 'look' && thing === 'you')) && same(deals, 'look', m.hint.look);
   const own = say ? ownIn(say, answer.uses, world.sheets.get(m.who)?.small) : [];
-  return { ...(look ? { deed: 'look', with: m.hint.look } : { deed, with: thing }), say, offers, ...(m.news && say && speaksOfNews(say, answer.uses, m.news) ? { news: m.news.id } : {}), ...(used.length ? { used } : {}), ...(own.length ? { own } : {}), ...(m.why === 'words' && Tones.includes(answer.tone) ? { tone: answer.tone } : {}), ...(at?.part === 'name' && isEnd(answer.then, say) ? { then: cleaned(answer.then, 400) } : {}), ...(say && say !== whole ? { cut: true } : {}), ...(answer.learns && world.words.has(answer.learns) ? { learns: answer.learns } : {}), ...(answer.faces && world.sails(answer.faces) ? { faces: answer.faces } : {}) };
+  return { ...(look ? { deed: 'look', with: m.hint.look } : { deed, with: thing }), say, offers, ...(m.hint ? { hint: m.hint.id } : {}), ...(m.news && say && speaksOfNews(say, answer.uses, m.news) ? { news: m.news.id } : {}), ...(used.length ? { used } : {}), ...(own.length ? { own } : {}), ...(m.why === 'words' && Tones.includes(answer.tone) ? { tone: answer.tone } : {}), ...(at?.part === 'name' && isEnd(answer.then, say) ? { then: cleaned(answer.then, 400) } : {}), ...(say && say !== whole ? { cut: true } : {}), ...(answer.learns && world.words.has(answer.learns) ? { learns: answer.learns } : {}), ...(answer.faces && world.sails(answer.faces) ? { faces: answer.faces } : {}) };
 }

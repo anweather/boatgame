@@ -39,6 +39,8 @@
     "five": ["She points at a spot. You stand there. She measures by you and walks off.", "You take an end of the mast. She takes the other, and sets it down when you need to, not when she does.", "You find her shaving. She moves along; there is room for two on the log.", "You cast off. She pushes, and keeps hold a step too long.", "She stands beside the raft with dry hands and waits to be asked."],
     "wrong": "You take hold and let go half way, and walk off with the thing lying across the path.",
     "gone": "She works round you as round a stone. No orders, which is how one knows.",
+    "again": "She gives you the next order, as if there had been no other day, and it is the good end she gives you.",
+    "helps": "an end of something, brought all the way",
     "mended": "Take up the same end again and bring it all the way. She says \"There.\" Nothing else is said about it."
   }
 }

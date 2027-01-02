@@ -78,7 +78,7 @@ export class Soul {
     this.speaksFor -= dt;
     if (this.looks && (this.looks.for -= dt) < 0) this.looks = null;
     this.waves(dt);
-    if (this.job && !this.minds) return this.works(dt);
+    if (this.job && (!this.minds || this.job.shows)) return this.works(dt);
     if (this.manner?.turns && (this.minds || this.speaksFor > 0) && !Postures[v.kind] && !(this.looks && Math.abs(around(this.looks.yaw - this.toward(player))) > Elsewhere)) return this.coldly(player, eyes);
     if (this.minds) this.noticed = 0;
     if (!this.minds && this.speaksFor <= 0 && !this.looks && this.notices(dt, player)) return this.greets(player, eyes);

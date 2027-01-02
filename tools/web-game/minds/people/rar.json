@@ -34,10 +34,12 @@
   "grows": {
     "stranger": "He waves with the whole arm and has already begun a song about your hat.",
     "known": "He is at the raft when you come down, one foot on her, and says it is by chance.",
-    "relied": "He lets a silence stand. He sets the basket down in front of you and lets you say what it is.",
+    "relied": "He lets a silence stand, and goes on carving beside you. He says nothing of the basket and asks nothing about it.",
     "five": ["He sings at you. You stay, or you do not.", "He stands at your raft and looks at the empty place. You nod, and he is aboard.", "You are in the water. He has you by the arm before you have called.", "You ask what the basket is for. \"Fish,\" he says, and you both watch it rock.", "You haul and he hangs, or the other way. He is quiet all the way home."],
     "wrong": "You leave him ashore at the caps, or bring him home after dark.",
-    "gone": "He is still friendly. He does not sing, and he sits on the side toward home.",
+    "gone": "He answers, and that is all. He does not sing, and he sits on the side toward home.",
+    "again": "He hums again, low, and looks to see whether you mind. The place beside him is free, and he has wiped it with his sleeve.",
+    "helps": "the light on the water on the way home, with him aboard",
     "mended": "Take him out again and turn for home while the sun is high. Half way back he begins to hum."
   }
 }

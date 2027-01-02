@@ -37,6 +37,8 @@
     "five": ["She asks you to stand over there. It is not unfriendly.", "You sit down upwind and say nothing. She sighs, content.", "She lies on your raft at the dock, eyes shut. You do not cast off.", "She asks what the wind did out there, though she knows.", "You bring him home with the sun still up. She takes the rope from your hand and ties it."],
     "wrong": "You bring him in after dark and joke about it, or say loudly what everybody can see.",
     "gone": "She answers, kindly, and goes to see to a net that is dry.",
+    "again": "She pats the sand upwind of her, and tells you something the wind has done.",
+    "helps": "a while on the sand, upwind",
     "mended": "Come and sit upwind, and stay until the canoes are in. She counts them aloud with you."
   }
 }

@@ -40,6 +40,8 @@
     "five": ["You land. She says whose feet are heavy and looks at the water.", "You sit beside her at dusk. Neither of you says much. You stay to the end.", "You sail off. When you come in she is already walking home, slowly.", "She lifts one finger to the caps while you look on, and lets you ask.", "You come back from there. She asks only: \"Well?\" You tell her. She lays down a shell."],
     "wrong": "You laugh at her moving lips before others, or take the raft out at dusk without a look while she calls the wind.",
     "gone": "She is polite. She says \"How nice\" and sits in the middle of the plank.",
+    "again": "She has moved over, not quite all the way, and laid one shell on your side of the plank.",
+    "helps": "the free bit of plank beside her",
     "mended": "Come in before dark, tie up, and stand where she can hear you. She makes room, not at once."
   }
 }

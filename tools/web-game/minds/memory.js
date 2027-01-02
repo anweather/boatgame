@@ -2,7 +2,7 @@
 import { Worth } from './regard.js';
 import { Most } from './world.js';
 
-export const Whats = ['met', 'carried', 'hung', 'sailed', 'gave', 'sat', 'blew', 'sawed', 'pulled', 'left', 'rude', 'heard', 'saw', 'told', 'granted', 'joked', 'mended'], Hour = 3600e3, Day = 24 * Hour;
+export const Whats = ['met', 'carried', 'hung', 'sailed', 'gave', 'sat', 'blew', 'sawed', 'pulled', 'left', 'rude', 'heard', 'saw', 'told', 'granted', 'joked', 'mended', 'sorry'], Hour = 3600e3, Day = 24 * Hour;
 const Stays = ['granted', 'heard', 'saw', 'told'];
 
 export const isRow = (v, world) => Array.isArray(v) && v.length === 5 && Number.isInteger(v[0]) && v[0] >= 0 && v[0] < 16 && world.people.has(v[1]) && Whats.includes(v[2]) && typeof v[3] === 'string' && (v[2] === 'granted' ? !!world.wantOf(v[1], v[3]) : ['heard', 'saw', 'told'].includes(v[2]) ? world.words.has(v[3]) : world.knows(v[3])) && Number.isSafeInteger(v[4]) && v[4] >= 0;

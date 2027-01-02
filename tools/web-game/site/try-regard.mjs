@@ -112,7 +112,18 @@ async function five(who) {
     console.log(`    ${name}: from afar ${JSON.stringify(all[name].afar)}; beside ${JSON.stringify(body)}`);
     if (name === 'rude') holds('a rude one gets the back, and the work goes on', body.stage === 'wronged' && body.off > 60 && /They wronged you/.test(told), `${body.off} degrees off, ${body.does}`);
     else holds(`${name}: turned to them`, body.off < 50, `${body.off} degrees off, ${body.does}`);
+    if (name === 'rude') {
+      const under = await p.evaluate(() => window.walk.voyage.minds.beside.offers.map((o) => `${o.do} ${o.with}`.trim())), deeds = { rar: ['come'], loth: ['haul mast', 'haul cord'] }[who];
+      holds('what would mend it stands by the thumb', deeds.some((d) => under.includes(d)), under.join(' | '));
+      await types(p, 'I am sorry for what I said');
+      await until(p, (w) => !(window.walk.voyage.minds.who(w).speaksFor > 0), who, 20000);
+      await passes(p, 1.5);
+      const now = await seen(p, who);
+      holds('an apology is worth this much: they stop and turn round', now.stage === 'wronged' && now.off < 50 && /They have said that they are sorry/.test(asked.at(-1).now), `${now.off} degrees off, ${now.does}`);
+      await shot(p, join(folder, `${who}-sorry.png`));
+    }
     if (name === 'kind') holds('a kind one is met half way', all[name].afar.comes && body.far < 3 && body.stage === 'relied' && /somebody you rely on/.test(told), `${all[name].afar.walked} m towards them`);
+    else if (name === 'mended') holds('whoever made up for it is met again', all[name].afar.comes, `${all[name].afar.walked} m towards them`);
     else holds(`${name}: nobody comes to meet them`, came === false);
     if (name === 'stranger') holds('a stranger is one', /You do not know them yet/.test(told));
     if (name === 'mended') holds('what was made up for is good again', body.stage === 'mended' && /have just made up for it/.test(told));

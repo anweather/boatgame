@@ -122,6 +122,11 @@ export class Hold {
     this.voyage.morning?.noise('falls');
   }
 
+  shows(thing) {
+    const w = Works[thing], one = this.soul(w.who);
+    if (one && !(one.job?.does === thing)) one.goes(w.two, w.sign, w.tries, () => {}, { does: thing, sign: true, shows: true, quick: 1.15, faces: w.one });
+  }
+
   done(thing, job) {
     job.done = true;
     const own = this.has === thing;
@@ -130,6 +135,7 @@ export class Hold {
     if (!own) return;
     this.voyage.morning?.noise('goes in');
     this.minds.grants((x) => x.id === Works[thing].want, Works[thing].who);
+    this.minds.makesUp(Works[thing].who);
   }
 
   get dye() {

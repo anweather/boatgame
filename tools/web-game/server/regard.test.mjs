@@ -192,16 +192,16 @@ test('news goes round by raft, is told once, and says no name', async () => {
   ann.tells({ t: 'saw', v: ['hung', '', 0] });
   await until(() => world().news.length === 2);
   assert.deepEqual(world().news.map((o) => [o[1], o[6]]), [['first', ['caps']], ['lantern', ['caps']]]);
-  const greets = () => bo.asks({ who: 'rar', why: 'spoken', first: true, me: 2 });
+  const greets = () => bo.asks({ who: 'rar', why: 'spoken', me: 2 });
   await greets();
-  assert.doesNotMatch(lastOf(b), /News you have heard/);
+  assert.doesNotMatch(lastOf(b), /News of others/);
   stands(ann, 'home-village');
   await until(() => world().news.every((o) => o[6].includes('home')));
   await greets();
-  assert.match(lastOf(b), /News you have heard.*1 more on the lantern line at the caps/);
+  assert.match(lastOf(b), /News of others.*1 more on the lantern line at the caps/);
   assert.doesNotMatch(lastOf(b), /Annabel/);
   await greets();
-  assert.doesNotMatch(lastOf(b), /News you have heard/, 'once');
+  assert.doesNotMatch(lastOf(b), /News of others/, 'once');
   await b.ends();
 });
 

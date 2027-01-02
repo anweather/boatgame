@@ -7,7 +7,7 @@ import { broughtIn } from './hears.js';
 import { atOnce, partOf } from './knock.js';
 import { leanly, sound } from './moment.js';
 import { Bands } from './brings.js';
-import { frees, hearsTone, isFreedBy, mannersOf, regardOf, worthOf } from './regard.js';
+import { frees, hearsTone, isFreedBy, isSorry, mannersOf, moodOf, regardOf, worthOf } from './regard.js';
 import { isRude, Scripted } from './scripted.js';
 import { Depth, talkOf, thinksNow, tierOf } from './tiers.js';
 import { isSeen, Today } from './today.js';
@@ -58,7 +58,7 @@ export function together(kept, own) {
 export class Minds {
   constructor(voyage) {
     const kept = stored() ?? {}, me = voyage.page.state.who, sound_ = (rows) => (Array.isArray(rows) ? rows : []).filter((r) => Array.isArray(r) && r.length === 5 && world.people.has(r[1])).map((r) => [me, ...r.slice(1)]), theirs = globalThis.partyLine?.world, known = sound_(theirs?.rows), rows = together(known, sound_(kept.rows)), worn = { ...kept.worn, ...theirs?.worn };
-    Object.assign(this, { keeping: null, voyage, world, lately: new Map(), own: new Memory(rows, worn), all: new Memory(rows, worn), souls: new Map(), hand: null, meets: null, asking: null, next: null, owes: new Map(), counts: new Map(), turned: new Map(), ownTill: 0, farOff: new Set(), lines: [], saidAt: -99, readTill: -99, idleAt: 0, clock: 0, sat: 0, satFor: new Set(), seen: {}, tellsAt: 0, queue: theirs?.crew ? rows.filter((r) => !known.some((k) => keyed(k) === keyed(r))).map((r) => r.slice(0, 4)) : [], sent: rows.map(keyed), log: [], asked: new Map(), made: new Map(), greeted: new Set(), nearing: null, regard: theirs?.regard ?? kept.regard ?? {}, stages: new Map(), stood: new Map() });
+    Object.assign(this, { keeping: null, voyage, world, lately: new Map(), own: new Memory(rows, worn), all: new Memory(rows, worn), souls: new Map(), hand: null, meets: null, asking: null, next: null, owes: new Map(), counts: new Map(), turned: new Map(), ownTill: 0, farOff: new Set(), lines: [], saidAt: -99, readTill: -99, idleAt: 0, clock: 0, sat: 0, satFor: new Set(), seen: {}, tellsAt: 0, queue: theirs?.crew ? rows.filter((r) => !known.some((k) => keyed(k) === keyed(r))).map((r) => r.slice(0, 4)) : [], sent: rows.map(keyed), log: [], asked: new Map(), made: new Map(), greeted: new Set(), nearing: null, regard: theirs?.regard ?? kept.regard ?? {}, stages: new Map(), moods: new Map(), stood: new Map() });
     const { at, rows: seen, used } = theirs?.day ? daysOf(theirs.day) : daysOf(), away = at ? Math.floor((Date.now() - at) / Day) : 0;
     this.today = new Today(seen, used);
     if (away) this.saw('back after', '', Math.min(away, 99));
@@ -177,7 +177,11 @@ export class Minds {
   }
 
   weighs() {
-    for (const p of world.people.values()) this.stages.set(p.id, regardOf(this.own.of(p.id), this.own.worn[p.id], this.regard[p.id], p).stage);
+    for (const p of world.people.values()) {
+      const is = regardOf(this.own.of(p.id), this.own.worn[p.id], this.regard[p.id], p);
+      this.stages.set(p.id, is.stage);
+      this.moods.set(p.id, moodOf(is));
+    }
   }
 
   stageOf(id) {
@@ -312,10 +316,10 @@ export class Minds {
     this.keeping.step(dt);
     this.company();
     if (!(this.weighedAt > this.clock - Weighs)) (this.weighedAt = this.clock), this.weighs();
-    for (const h of this.hands) (h.manner = mannersOf(this.stageOf(h.person.id))), h.step(dt);
+    for (const h of this.hands) (h.manner = mannersOf(this.moods.get(h.person.id))), h.step(dt);
     for (const [id, s] of this.souls) {
       if (!s.here) continue;
-      s.manner = mannersOf(this.stageOf(id));
+      s.manner = mannersOf(this.moods.get(id));
       const by = this.otherTalker(id);
       s.minds = this.meets?.id === id || this.asking?.id === id || !!by;
       s.thinks = this.asking?.id === id ? this.clock - this.asking.at : 0;
@@ -1191,6 +1195,7 @@ export class Minds {
       if (first && !(this.next?.first && !this.meets) && (typed || this.next?.p.why !== 'words')) this.next = { id, p, first };
       return;
     }
+    if (this.stageOf(id) === 'wronged' && this.moods.get(id) !== 'sorry' && isSorry(p.words ?? p.chose?.say)) this.adds(id, 'sorry', '');
     const spoken = this.meets?.id === id && (Asks.test(p.what ?? '') || ['points', 'sits', 'granted', 'told', 'looks'].includes(p.what)), told = this.moment(id, { spoken, ...p }), m = sound(told, world, Date.now(), this.regard[id]), own = this.who(id);
     if (!m || !own) return this.beside.waits(false);
     if (m.spoken || typed) this.turned.delete(id);
@@ -1210,7 +1215,7 @@ export class Minds {
         this.unasked = this.hadReady = 0;
         said = await this.line.thinks(leanly(told, world), Depth[tier].within ? Depth[tier].within + Slack : m.why === 'idle' || typed ? WithinTyped : Within, more);
       } else if (said) this.hadReady = (this.hadReady ?? 0) + 1;
-      answer = said && { ...passes(said, { ...m, deals: undefined }, world), by: said.tier };
+      answer = said && { ...passes(said, { ...m, deals: undefined, ...(said.hint ? { hint: { id: said.hint } } : {}) }, world), by: said.tier };
       if (asking.told && !answer?.say?.startsWith(asking.told)) answer = { ...passes({ say: asking.told, deed: 'look', with: 'you', offers: said?.offers ?? [] }, m, world), by: said?.tier ?? 'broken off' };
       if (answer && said?.used) answer.used = said.used;
       if (answer?.why) answer = null;
@@ -1288,11 +1293,13 @@ export class Minds {
     const mine = own instanceof Hand, spot = own.at ?? own.spot, spoken = this.meets?.id === id && m.why !== 'sign', bodily = ['haul', 'come', 'stay', 'sit', 'row', 'wait'].includes(a.deed);
     if (!Deeds.includes(a.deed) || !spot) return;
     if (m.why === 'words' && a.deed === 'walk' && a.with === 'away' && (isRude(m.words) || a.tone === 'unkind')) (this.adds(id, 'rude', ''), this.saw('rude', id));
-    const turns = a.deed === 'point' || a.deed === 'look', yaw = !turns ? null : a.with === 'you' ? own.toward(this.player) : this.bearing(a.with, spot), learns = a.learns ?? (m.why === 'said' && a.say && world.people.get(id).topics[m.chose?.with]?.learns);
+    const holdsOut = !mine && a.deed === 'haul' && !!Works[a.with], turns = a.deed === 'point' || a.deed === 'look', yaw = !turns ? null : a.with === 'you' ? own.toward(this.player) : this.bearing(a.with, spot), learns = a.learns ?? (m.why === 'said' && a.say && world.people.get(id).topics[m.chose?.with]?.learns);
     if (mine && !own.mine && !own.taken && (bodily || a.deed === 'walk')) own.keeps(own.term + 1, 0);
     if (mine && !own.mine) (bodily || (turns && a.with !== 'you')) && this.keeping.begs(id, a.deed, a.with);
     else if (yaw !== null) a.deed === 'point' ? own.pointsAt(yaw) : own.looksAlong(yaw);
-    if (m.why !== 'sign' && (a.say || (turns && a.with !== 'you'))) this.keeping.says(id, a.deed, a.with, yaw ?? 0, a.say);
+    if (m.why !== 'sign' && (a.say || (turns && a.with !== 'you'))) this.keeping.says(id, holdsOut ? 'say' : a.deed, holdsOut ? '' : a.with, yaw ?? 0, a.say);
+    if (holdsOut) this.hold.shows(a.with);
+    if (m.why === 'spoken' && this.stageOf(id) === 'mended') this.showsItsGood(id, own, a);
     if (learns) this.learns(id, learns);
     if (a.faces) this.turns_ = { yaw: this.bearing(a.faces, this.player) ?? this.voyage.page.state.yaw, for: 3 };
     if (id === 'widow' && a.with === 'amber' && this.meets?.id === id && !['spoken'].includes(m.why)) this.glances = this.clock + 1.6;
@@ -1310,6 +1317,14 @@ export class Minds {
     if ((a.deed === 'walk' && a.with === 'away') || ['asked mast', 'asked line', 'asked fire', 'asked hold'].includes(m.what)) return this.ends();
     if (m.why === 'given' || m.spoken) this.beside.shows(a.offers.map((o) => ({ ...o, say: o.say || defaultLabel(o) })), own.person.name.replace(/^the /, 'The '));
     else this.beside.waits(false);
+  }
+
+  showsItsGood(id, own, a) {
+    if (own instanceof Hand) return own.mine && own.acts(own.sits ? 'clapping, on a seat' : 'nodding, standing');
+    if (a.deed !== 'look' || a.with !== 'you') return;
+    if (id === 'loth' && this.hold.isOpen('cord')) return this.hold.shows('cord');
+    const to = own.person.points !== false && this.wantNow(id)?.shows.split(' ')[1], yaw = to && to !== 'you' ? this.bearing(to, own.at) : null;
+    if (yaw !== null && yaw !== false) own.pointsAt(yaw);
   }
 
   moves(h, deed, thing, what = '') {

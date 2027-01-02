@@ -54,14 +54,16 @@ test('news: known where it happened, elsewhere when a raft came over; the same o
   const zer = at({ who: 'rar' }), tells = (news, m = zer, more = {}) => bringsUp(m, world.people.get(m.who), { news, now: Now, own: me, ...more }).news ?? null;
   assert.equal(tells(all), null, 'nobody at home has heard');
   all = spreads(all, 'caps', 'home');
-  assert.deepEqual(tells(all), { id: 1, what: 'lantern', place: 'caps', n: 2, own: false });
+  assert.deepEqual(tells(all), { id: 1, what: 'lantern', place: 'caps', n: 2 });
+  assert.equal(tells(all, zer, { own: other }), null, 'one\'s own deed is no news');
+  assert.equal(tells(all, { ...zer, first: true }), null, 'first hello');
   assert.equal(tells(all, zer, { told: ['1 rar'] }), null, 'once');
   assert.equal(tells(all, at({ who: 'loth' })), null, 'it does not touch her');
   assert.equal(tells(all, says('my dog died', { who: 'rar' })), null, 'not now');
   assert.equal(tells(all, zer, { now: Now + 6 * 86400e3 }), null, 'old news is none');
-  for (const what of Object.keys(News)) for (const own of [false, true]) {
-    const text = now({ ...zer, news: { id: 1, what, place: 'caps', n: 6, own } }, world, 'deep');
-    assert.match(text, /News you have heard.*\[news\]/);
+  for (const what of Object.keys(News)) {
+    const text = now({ ...zer, news: { id: 1, what, place: 'caps', n: 6 } }, world, 'deep');
+    assert.match(text, /News of others.*\[news\]/);
     assert.doesNotMatch(text, /undefined|\{/);
   }
   assert.ok([...world.people.values()].every((p) => p.touched.length && p.touched.every((t) => Object.hasOwn(News, t))));
