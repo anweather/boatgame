@@ -142,4 +142,17 @@ public class StartHoldTests
         while (!hold.Uncovers(0.08f)) dark += 0.08f;
         Assert.That(dark, Is.LessThan(StartHold.CoversFor));
     }
+
+    [Test]
+    public void TheBlackStaysWhileTheShipIsStillBeingMadeButNotForEver()
+    {
+        var hold = new StartHold { StillComes = true };
+        for (int k = 0; k < 20; k++) Assert.That(hold.Uncovers(0.01f), Is.False);
+        hold.StillComes = false;
+        Assert.That(hold.Uncovers(0.01f), Is.True);
+        var never = new StartHold { StillComes = true };
+        int pictures = 0;
+        while (!never.Uncovers(0.3f)) pictures++;
+        Assert.That(pictures, Is.InRange(7, 9));
+    }
 }

@@ -15,7 +15,7 @@ public sealed class LongestFrameSaid : MonoBehaviour
     StopsSaid stops;
     PictureHeld holds;
 
-    static bool Opening => Castaway.HasBegun ? Castaway.Instance.Waiting : GameClock.RealSeconds < From;
+    public static bool Opening => Castaway.HasBegun ? Castaway.Instance.Waiting : GameClock.RealSeconds < From;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Begin()

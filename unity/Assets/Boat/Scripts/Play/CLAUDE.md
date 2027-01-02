@@ -559,6 +559,12 @@ In first person with two hands. What a hand holds is a `Boats/Handle` (D7).
   (`../../../../../tools/CLAUDE.md`). `TourRunner` runs the scripted run in a build.
 - `ViewTaker` (`-views <file> <folder>`, or `ViewTaker.Run` in Play mode) and `ViewList` (plain C#, in the core): the game's
   own pictures of a list of views, `tools/views/views.mjs` (T52; `../../../../../tools/CLAUDE.md`, "The game's own pictures").
+- **When the collector begins (`CollectorPace`, 2027-01-02, Windows builds):** once one plays, the game begins it itself when 512 MB
+  more are in use than when it was last through (256 on a machine under 24 GB; `-gc-every <MB>`, 0 for as Unity does it). Left to itself
+  it began 110 to 190 times in each of the first two minutes ashore, and each time the game's own thread stood still for 30 to 130 ms
+  (the `STOP` lines: 16 to 31 ms worked of 100 and more), whatever it was just asking memory for. Measured at 3840x2160, minutes 1 and 2:
+  pictures over 33 ms at home 37 and 18 before, 23 and 0 after; in the valley 40 and 47 before, 27 and 16 after; the heap set aside 0.3 to
+  0.5 GB larger. While the black covers the start it is Unity's as before, for there it let the heap grow to 5 GB. A Mac is as before.
 - **The garbage collector (T92, `Collector`):** incremental, its slice in a frame set to 1 ms at the start (Unity's own
   is 3); `-gc-slice <ms>` sets another to measure against, and a `COLLECTOR` line in the log says which. Measured on
   2026-11-26, aboard the raft and under the forest, 60 s, three rounds a setting at 2560x1440, with the garbage then

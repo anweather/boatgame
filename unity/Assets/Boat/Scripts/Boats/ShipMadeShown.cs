@@ -7,7 +7,7 @@ public sealed class ShipMadeShown
 {
     public const int SkinsAFrame = 8;
     public const uint InARoom = 1u | KitDrawn.IndoorFar;
-    public const float ShareStep = 0.004f;
+    public const float ShareStep = 0.004f, AwaitedWithin = 1000f;
 
     static readonly int MarkId = Shader.PropertyToID("_SailMark"), MarkedId = Shader.PropertyToID("_SailMarked"), StainedId = Shader.PropertyToID("_SailStained");
 
@@ -95,7 +95,8 @@ public sealed class ShipMadeShown
 
     void Make()
     {
-        bool atOnce = shown.Count == 0 && !boat.Stowed;
+        bool awaited = shown.Count == 0 && !boat.Stowed && Near(), dark = Castaway.HasBegun && Castaway.Instance.Hold.Covers, atOnce = awaited && !dark;
+        if (dark) Castaway.Instance.Hold.StillComes = awaited;
         if (wanted && worked == null && laying == null)
         {
             wanted = false;
@@ -117,6 +118,8 @@ public sealed class ShipMadeShown
         if (part >= laying.laid.parts.Count) Swap();
         FrameShare.Now.End(GameClock.WorkerSeconds);
     }
+
+    bool Near() => Camera.main is not { } cam || (cam.transform.position - boat.transform.position).sqrMagnitude < AwaitedWithin * AwaitedWithin;
 
     void Skin()
     {

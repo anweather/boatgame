@@ -2408,6 +2408,7 @@ Play/Cave/CaveRope.cs
 Play/Cave/CaveSkin.cs
 Play/Cave/CaveTorch.cs
 Play/ChafedSheetsShown.cs
+Play/CollectorPace.cs
 Play/CrewChartFeed.cs
 Play/FingerSums.cs
 Play/Flight.cs

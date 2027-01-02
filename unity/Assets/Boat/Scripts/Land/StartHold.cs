@@ -16,6 +16,7 @@ public sealed class StartHold
     public float Share { get; private set; }
     public bool FormsInHand { get; set; }
     public bool FormsAreNew { get; set; }
+    public bool StillComes { get; set; }
     public bool HiddenElsewhere { get; set; }
     public float WaitedForForms { get; private set; }
     public float SightFor { get; set; } = float.PositiveInfinity;
@@ -41,7 +42,7 @@ public sealed class StartHold
     {
         covered += Mathf.Clamp(tookSeconds, 0f, CountsAtMost);
         even = tookSeconds < EvenUnder ? even + 1 : 0;
-        Covers = even < EvenOnEnd && covered < CoversFor;
+        Covers = (even < EvenOnEnd || StillComes) && covered < CoversFor;
         return !Covers;
     }
 
