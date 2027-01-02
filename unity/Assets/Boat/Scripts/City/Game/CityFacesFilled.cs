@@ -17,6 +17,7 @@ public static class CityFacesFilled
         CityFaces.Boats = new BoatsFace();
         CityFaces.People = new CityPeopleFace();
         CityFaces.Nights = new NightsFace();
+        MadeIslands.TownStands = CityStands.Of;
         CityScene.Ready -= CityIndoorsShown.Begin;
         CityScene.Ready += CityIndoorsShown.Begin;
         CityScene.Ready -= StreetWeedsShown.Begin;

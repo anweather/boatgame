@@ -2,10 +2,12 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 
-// Work that may wait for the game (T83): its own threads, in play below the game's priority (Below), so the main thread, the physics step and the engine's workers are never queued behind it for a time slice; its loop (For) is shared by the calling thread and whichever of them are free, and waits only for the pieces already begun. It has three lanes: what a player waits for goes First, before all that is queued, a loop's helpers too, and so is all it asks for in turn; what lies out of sight (OutOfSight) waits while a new game holds its player in the dark (InTheDark), and is work like any other once it does not. As the game quits it Ends: every thread is woken and goes, one resting inside its work (Rest) too, none left asleep for the runtime's own end to wait for; what was not begun stays unbegun, for whoever waits for it to do, and what is asked after is done at once by who asks.
+// Work that may wait for the game (T83): its own threads, in play below the game's priority (Below), so the main thread, the physics step and the engine's workers are never queued behind it for a time slice; its loop (For) is shared by the calling thread and whichever of them are free, and waits only for the pieces already begun. It has three lanes: what a player waits for goes First, before all that is queued, a loop's helpers too, and so is all it asks for in turn; what lies out of sight (OutOfSight) waits while a new game holds its player in the dark (InTheDark), and is work like any other once it does not. While a new game holds its player all its threads work; from then on only as many as are let (AtWork, by Frame/CoresLeft), the others asleep. As the game quits it Ends: every thread is woken and goes, one resting inside its work (Rest) too, none left asleep for the runtime's own end to wait for; what was not begun stays unbegun, for whoever waits for it to do, and what is asked after is done at once by who asks.
 public sealed class LowWork : TaskScheduler
 {
     public static readonly LowWork Threads = new(System.Math.Max(3, System.Environment.ProcessorCount - 2));
+
+    public volatile int AtWork;
 
     static readonly Lane first = new(Threads, 0), last = new(Threads, 2);
 
@@ -19,11 +21,7 @@ public sealed class LowWork : TaskScheduler
 
     static TaskScheduler Unseen => InTheDark ? last : Threads;
 
-    public static bool InTheDark
-    {
-        get => Threads.dark;
-        set => Threads.Darken(value);
-    }
+    public static bool InTheDark { get => Threads.dark; set => Threads.Darken(value); }
 
     public static Task Run(System.Action work) => Task.Factory.StartNew(work, CancellationToken.None, TaskCreationOptions.DenyChildAttach, Usual);
 
@@ -35,7 +33,7 @@ public sealed class LowWork : TaskScheduler
     {
         if (to <= from) return;
         var loop = new Loop(from, to, body);
-        int helpers = System.Math.Min(Threads.Count, to - from - 1);
+        int helpers = System.Math.Min(Threads.AtWork, to - from - 1);
         for (int h = 0; h < helpers; h++) Task.Factory.StartNew(loop.Help, CancellationToken.None, TaskCreationOptions.DenyChildAttach, Usual);
         loop.Take(false);
         loop.Finished.Wait();
@@ -107,11 +105,11 @@ public sealed class LowWork : TaskScheduler
 
     public LowWork(int count)
     {
-        threads = new Thread[count];
+        AtWork = (threads = new Thread[count]).Length;
         for (int i = 0; i < count; i++)
         {
             threads[i] = new Thread(Serve) { IsBackground = true, Name = "Low work " + i };
-            threads[i].Start();
+            threads[i].Start(i);
         }
     }
 
@@ -121,10 +119,10 @@ public sealed class LowWork : TaskScheduler
 
     public override int MaximumConcurrencyLevel => threads.Length;
 
-    void Serve()
+    void Serve(object thread)
     {
         on = OneOfThem;
-        while (Next(out var lane, out var task))
+        while (Next((int)thread, out var lane, out var task))
         {
             var wanted = Below ? ThreadPriority.BelowNormal : ThreadPriority.Normal;
             if (Thread.CurrentThread.Priority != wanted) Thread.CurrentThread.Priority = wanted;
@@ -141,12 +139,12 @@ public sealed class LowWork : TaskScheduler
         return done;
     }
 
-    bool Next(out Lane lane, out Task task)
+    bool Next(int thread, out Lane lane, out Task task)
     {
         lock (queued)
         {
             int at = -1;
-            while (!Ended && (at = System.Array.FindIndex(queued, 0, dark ? 2 : 3, q => q.Count > 0)) < 0) Monitor.Wait(queued);
+            while (!Ended && (at = thread < AtWork ? System.Array.FindIndex(queued, 0, dark ? 2 : 3, q => q.Count > 0) : -1) < 0) Monitor.Wait(queued);
             (lane, task) = at < 0 ? default : Taken(at);
             return at >= 0;
         }
@@ -197,7 +195,7 @@ public sealed class LowWork : TaskScheduler
         {
             queued[at].Enqueue((lane, task));
             firstWaiting = queued[0].Count;
-            Monitor.Pulse(queued);
+            Monitor.PulseAll(queued);
         }
     }
 

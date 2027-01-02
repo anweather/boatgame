@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>ledgesmade</AssemblyName>
+    <RootNamespace></RootNamespace>
+    <Nullable>disable</Nullable>
+    <Game>../../../unity/Assets/Boat/Scripts/</Game>
+    <TieredPGO>true</TieredPGO>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../core/UnityMath/*.cs" LinkBase="UnityMath" />
+    <Compile Include="$(Game)World/Seeded.cs;$(Game)Paths/WornPath.cs;$(Game)Paths/PathGround.cs;$(Game)Paths/Steps/*.cs;$(Game)LandPlan/Rivers/RiverNoise.cs;$(Game)LandPlan/Ledges/*.cs" Exclude="../../../unity/Assets/Boat/Scripts/LandPlan/Ledges/LedgesGround.cs" LinkBase="Game" />
+  </ItemGroup>
+</Project>

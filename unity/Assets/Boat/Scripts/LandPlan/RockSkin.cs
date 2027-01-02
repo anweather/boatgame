@@ -2,7 +2,6 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using UnityEngine;
 
 public sealed class RockSkin
@@ -41,7 +40,7 @@ public sealed class RockSkin
         int nx = Mathf.CeilToInt((hi.x - lo.x) / step / B), ny = Mathf.CeilToInt((hi.y - lo.y) / step / B), nz = Mathf.CeilToInt((hi.z - lo.z) / step / B);
         float wide = B * step, reach = wide * 0.87f;
         var active = new ConcurrentBag<int>();
-        Parallel.For(0, nz, k =>
+        LowWork.For(0, nz, k =>
         {
             for (int j = 0; j < ny; j++)
                 for (int i = 0; i < nx; i++)
@@ -66,7 +65,7 @@ public sealed class RockSkin
         while (fresh.Length > 0)
         {
             var found = new bool[fresh.Length][];
-            Parallel.For(0, fresh.Length, a => found[a] = Asked(fresh[a]));
+            LowWork.For(0, fresh.Length, a => found[a] = Asked(fresh[a]));
             for (int a = 0; a < fresh.Length; a++) asked[fresh[a]] = found[a];
             var next = new HashSet<int>();
             for (int a = 0; a < fresh.Length; a++)
@@ -91,7 +90,7 @@ public sealed class RockSkin
         var solid = new bool[ids.Length][];
         var points = new Vector3[ids.Length][];
         for (int a = 0; a < ids.Length; a++) solid[a] = asked[ids[a]];
-        Parallel.For(0, ids.Length, a =>
+        LowWork.For(0, ids.Length, a =>
         {
             int id = ids[a], i = id % nx, j = id / nx % ny, k = id / nx / ny;
             var s = solid[a];

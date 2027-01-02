@@ -18,12 +18,21 @@ public interface IBrokenRock
     bool Seated(ref Vector3 at);
 }
 
+public static class RockFell
+{
+    public const float By = 0.3f;
+
+    public static bool FellFrom(this IBrokenRock rock, Vector2 at, float ground) => rock.InHole(at.x, at.y) && rock.TopAt(at.x, at.y, ground + By) < ground - By;
+}
+
 public interface ILooksAgain
 {
     void LookAgain();
+
+    System.Action Aside();
 }
 
-public sealed class IslandCliffs : IBrokenRock, ILooksAgain
+public sealed class IslandCliffs : IBrokenRock, ILooksAgain, IGivesBack
 {
     public const float FlatEnough = 0.45f, Rough = 0.4f;
 
@@ -41,9 +50,15 @@ public sealed class IslandCliffs : IBrokenRock, ILooksAgain
 
     public RockChunks Chunks { get; }
 
+    public System.Func<StandsOnRock> Stands { private get; set; }
+
+    public System.Action Aside() => cliffs.Aside();
+
     public void LookAgain()
     {
-        cliffs.LookAgain();
+        cliffs.LookAgain(Stands);
+        Stands = null;
+        Chunks.Add(cliffs.BlocksSinceStonesFell(Chunks));
         open = new CliffOpen(cliffs);
     }
 
@@ -61,6 +76,14 @@ public sealed class IslandCliffs : IBrokenRock, ILooksAgain
     public LooseStones Stones => null;
 
     public IReadOnlyList<FreshScar> Scars => cliffs.scars.all;
+
+    public bool About(int i, int j, float within) => cliffs.About(i, j, within);
+
+    public bool WholeAlong(Vector2 from, Vector2 to) => cliffs.WholeAlong(from, to);
+
+    public void CutBed(System.Func<Vector2, float, float> by) => cliffs.CutBed(by);
+
+    public void GiveBack(IReadOnlyCollection<(int i, int j)> squares) => cliffs.GiveBack(squares);
 
     public bool Hole(int i, int j) => cliffs.hole[j * (cliffs.n - 1) + i];
 

@@ -1,6 +1,5 @@
 using System;
 using System.Linq;
-using System.Threading.Tasks;
 using UnityEngine;
 
 // The bone city's landing quarter's ground, shaped by hand, no seed: a bay open to the north under a skull of a hill. From the water south: a white bone beach and a flat working shore, a bank, the market's bench at 8 m, a slope, and the brow at 26 m with the pale skull rounding up behind it; a backbone of ground runs down from the brow to the landing (the spine and the Old One lie on it), a cleft west of it parts the works' side from the houses, the west runs low out to the tail, and the east stands to the sea in bone cliffs. The streets' beds and the levels (BoneLandingWays) are graded into it, so no street lies across a slope. Kelp wrack low, beach rye and bone lichen on the slopes, bare bone where it is steep and high. Kept on a half-metre grid; every unevenness a fixed hash of the place.
@@ -47,7 +46,7 @@ public sealed class BoneLandingGround : ITestGround
     {
         int n = Mathf.RoundToInt(Side) + 1;
         var near = new float[n * n];
-        Parallel.For(0, n, j =>
+        LowWork.For(0, n, j =>
         {
             for (int i = 0; i < n; i++)
             {
@@ -117,13 +116,13 @@ public sealed class BoneLandingGround : ITestGround
     static float[] Shaped()
     {
         var g = new float[Count * Count];
-        Parallel.For(0, Count, j =>
+        LowWork.For(0, Count, j =>
         {
             for (int i = 0; i < Count; i++) g[j * Count + i] = Natural(i * Step, j * Step);
         });
         for (int pass = 0; pass < 2; pass++) g = Smoothed(g, 4);
         var laid = new float[Count * Count];
-        Parallel.For(0, Count, j =>
+        LowWork.For(0, Count, j =>
         {
             for (int i = 0; i < Count; i++) laid[j * Count + i] = Graded(i * Step, j * Step, g[j * Count + i]);
         });
@@ -135,7 +134,7 @@ public sealed class BoneLandingGround : ITestGround
         float[] Along(float[] from, int step, int across)
         {
             var to = new float[from.Length];
-            Parallel.For(0, Count, n =>
+            LowWork.For(0, Count, n =>
             {
                 for (int k = 0; k < Count; k++)
                 {

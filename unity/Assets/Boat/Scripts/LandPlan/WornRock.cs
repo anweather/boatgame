@@ -21,7 +21,7 @@ public sealed class WornRock
         flats = new Vector4[n];
         back = new float[n];
         held = new float[n];
-        System.Threading.Tasks.Parallel.For(0, n, l =>
+        LowWork.For(0, n, l =>
         {
             int slab = Slab(tree, l);
             var body = tree.bodies[slab];

@@ -23,7 +23,9 @@ public sealed class HollowsChoked
         free = new bool[floor.Length];
         shut = new bool[floor.Length];
         Columns(freeColumn);
-        for (int round = 0; round < Rounds && Choke() > 0; round++) { }
+        bool[] leaves = new bool[floor.Length], seen = new bool[floor.Length];
+        var next = new int[floor.Length];
+        for (int round = 0; round < Rounds && Choke(leaves, seen, next) > 0; round++) { }
     }
 
     public sealed class Packed
@@ -85,7 +87,7 @@ public sealed class HollowsChoked
     }
 
     float jump = Jump, room = Head;
-    bool[] surely, narrow;
+    bool[] surely, narrow, barred;
 
     bool Opens(int k, int d)
     {
@@ -105,13 +107,15 @@ public sealed class HollowsChoked
         return first[c] == first[c + 1];
     }
 
-    public List<(int column, int wide, int deep)> Doubts(float surelyJumps, float surelyFits, int least)
+    public List<(int column, int wide, int deep)> Doubts(float surelyJumps, float surelyFits, int least, bool roofsDoubted = false, System.Func<int, int, float, bool> bars = null)
     {
         (jump, room) = (surelyJumps, surelyFits);
+        barred = bars == null ? null : Barred(bars);
         narrow = new bool[floor.Length];
-        for (int k = 0; k < narrow.Length; k++) narrow[k] = !Opens(k, 3) && !Opens(k, 5) || !Opens(k, 1) && !Opens(k, 7);
+        for (int k = 0; k < narrow.Length; k++) narrow[k] = !Opens(k, 3) && !Opens(k, 5) || !Opens(k, 1) && !Opens(k, 7) || roofsDoubted && roof[k] < float.MaxValue;
         var seen = new bool[floor.Length];
-        var leaves = surely = Leaves();
+        var leaves = surely = new bool[floor.Length];
+        Leaves(leaves, new int[floor.Length]);
         var all = new List<(int, int, int)>();
         for (int k = 0; k < floor.Length; k++)
         {
@@ -122,6 +126,13 @@ public sealed class HollowsChoked
             foreach (int g in some) (x0, z0, x1, z1) = (Mathf.Min(x0, column[g] % wide), Mathf.Min(z0, column[g] / wide), Mathf.Max(x1, column[g] % wide), Mathf.Max(z1, column[g] / wide));
             all.Add((z0 * wide + x0, x1 - x0, z1 - z0));
         }
+        return all;
+    }
+
+    bool[] Barred(System.Func<int, int, float, bool> bars)
+    {
+        var all = new bool[floor.Length];
+        for (int k = 0; k < all.Length; k++) all[k] = bars(column[k] % wide, column[k] / wide, floor[k]);
         return all;
     }
 
@@ -148,29 +159,37 @@ public sealed class HollowsChoked
         return around;
     }
 
-    bool[] Leaves()
+    void Leaves(bool[] been, int[] next)
     {
-        var been = new bool[floor.Length];
-        var next = new Queue<int>();
+        System.Array.Clear(been, 0, been.Length);
+        int known = 0;
         void Take(int k)
         {
+            if (barred != null && barred[k]) return;
             been[k] = true;
-            if (narrow == null || !narrow[k]) next.Enqueue(k);
+            if (narrow == null || !narrow[k]) next[known++] = k;
+        }
+        void From(int k, int o)
+        {
+            for (int g = first[o]; g < first[o + 1]; g++)
+                if (!been[g] && Steps(g, k, room)) Take(g);
         }
         for (int k = 0; k < floor.Length; k++)
             if (free[k] && !shut[k]) Take(k);
-        while (next.Count > 0)
+        while (known > 0)
         {
-            int k = next.Dequeue();
-            foreach (int g in Around(k, true))
-                if (!been[g] && Steps(g, k, room)) Take(g);
+            int k = next[--known], c = column[k], i = c % wide;
+            if (c >= wide) From(k, c - wide);
+            if (i > 0) From(k, c - 1);
+            if (i < wide - 1) From(k, c + 1);
+            if (c < wide * (deep - 1)) From(k, c + wide);
         }
-        return been;
     }
 
-    int Choke()
+    int Choke(bool[] leaves, bool[] seen, int[] next)
     {
-        bool[] leaves = Leaves(), seen = new bool[floor.Length];
+        Leaves(leaves, next);
+        System.Array.Clear(seen, 0, seen.Length);
         int choked = 0;
         left = 0;
         for (int k = 0; k < floor.Length; k++)

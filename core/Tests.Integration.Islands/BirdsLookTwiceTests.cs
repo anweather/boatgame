@@ -7,7 +7,7 @@ using UnityEngine;
 [NonParallelizable, Property("Alone", "puts the made islands in place of the hand-made ones (IslandPlan.Source) and empties what the process knows of the birds")]
 public class BirdsLookTwiceTests
 {
-    const float DrawnWithin = 1500f, Noon = 12f;
+    const float DrawnWithin = 1500f;
 
     [SetUp]
     public void Made()
@@ -23,15 +23,7 @@ public class BirdsLookTwiceTests
         MadeIslands.Stop();
     }
 
-    static List<Colony> Looked(Vector2 eye)
-    {
-        List<Colony> all = new(), scratch = new();
-        List<IslandPlan> islands = new(), others = new();
-        Colony.Near(1, eye, DrawnWithin, all, islands);
-        foreach (var c in all)
-            if (c.kind.pirate) Colony.Robbed(1, c, Noon, 0.0, null, scratch, others);
-        return all;
-    }
+    static List<Colony> Looked(Vector2 eye) => BirdsAround.Of(1, eye, DrawnWithin).colonies;
 
     [TestCase(546f, 877f)]
     [TestCase(29806f, 36494f)]

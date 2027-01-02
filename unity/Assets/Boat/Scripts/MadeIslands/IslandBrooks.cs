@@ -15,7 +15,8 @@ public static class IslandBrooks
         var hints = HintsOf(shape, river);
         float Height(Vector2 p) => ground.Shape(p, out _, out _, out _);
         flow ??= FlowOf(maker, n, step, half);
-        var homes = ground as HomesLand ?? (ground as RiverGround)?.before as HomesLand;
+        var dry = (ground as RiverGround)?.before ?? ground;
+        var homes = (dry is LedgesGround ledges ? ledges.before : dry) as HomesLand;
         var of = new Brook.Land
         {
             ground = Height,

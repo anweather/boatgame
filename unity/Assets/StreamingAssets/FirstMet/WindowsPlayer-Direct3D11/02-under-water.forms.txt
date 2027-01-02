@@ -1,0 +1,8 @@
+# WindowsPlayer-Direct3D11, 02-under-water: shader | pass | keywords | kept | the driver's ms
+# card NVIDIA GeForce RTX 4080 SUPER, Direct3D 11.0 [level 11.1]
+# game 0.0.14 10a4ac9e6d3d4c8e9e91abb899285e3b
+# stood 1 300 480
+Boat/Underwater | <UNNAMED PASS 0> | - | kept | 0.40
+Hidden/Boat/Wake | SPLASH | - | kept | 13.07
+Boat/Waterline | SKIN | - | kept | 0.15
+Boat/Waterline | LINE | - | kept | 0.19

@@ -1,0 +1,6 @@
+# WindowsPlayer-Direct3D11, 04-city-giant: shader | pass | keywords | kept | the driver's ms
+# card NVIDIA GeForce RTX 4080 SUPER, Direct3D 11.0 [level 11.1]
+# game 0.0.14 10a4ac9e6d3d4c8e9e91abb899285e3b
+# stood 1 -102411 11149
+Universal Render Pipeline/Unlit | UNLIT | FOG_EXP2 _SCREEN_SPACE_OCCLUSION | kept | 0.22
+Universal Render Pipeline/Unlit | DEPTHNORMALSONLY | - | kept | 0.32

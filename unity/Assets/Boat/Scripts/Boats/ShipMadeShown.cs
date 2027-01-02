@@ -100,7 +100,7 @@ public sealed class ShipMadeShown
         {
             wanted = false;
             var dress = story.Dress();
-            worked = Task.Run(() => Worked(dress));
+            worked = LowWork.Run(() => Worked(dress));
             byte[] lit = DarkPlaces.On && ShipMadeDark.SameInEveryGame(dress) && Resources.Load<TextAsset>(ShipMadeDark.Folder + "/" + ShipMadeDark.File) is { } file ? file.bytes : null;
             DarkPlaces.Give(this, () => ShipMadeDark.Box(dress, lit), p => root != null ? root.InverseTransformPoint(p) : p);
         }

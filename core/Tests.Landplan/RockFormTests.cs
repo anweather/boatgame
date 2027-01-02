@@ -136,8 +136,9 @@ public class RockFormTests
         {
             shapes[(int)r.shape]++;
             float told = made.lichens[r.first].z;
-            Assert.That(told, Is.InRange(1.09f, 4.91f));
-            Assert.AreEqual((int)r.shape, Mathf.FloorToInt(told - 1f));
+            Assert.That(told, Is.InRange(1.09f, RockKnown.Shapes * RockEdges.Rounds + 0.91f));
+            Assert.AreEqual((int)r.shape, Mathf.FloorToInt(told - 1f) % RockKnown.Shapes);
+            Assert.AreEqual(r.round, Mathf.FloorToInt(told - 1f) / RockKnown.Shapes);
         }
         TestContext.Out?.WriteLine($"round {shapes[0]}, split {shapes[1]}, slabs {shapes[2]}, crumbled {shapes[3]}");
         Assert.That(shapes.Min(), Is.GreaterThan(100));

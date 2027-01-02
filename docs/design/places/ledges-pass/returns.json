@@ -1,0 +1,33 @@
+{
+ "brief": 699,
+ "branch": "feature/ledges-pass",
+ "ready": true,
+ "page": {
+  "name": "ledges-pass",
+  "slug": "ef072f72-3ab8-4a54-8b8b-7cc27f1118c7",
+  "url": "https://claude.ai/artifact/WWwWkwE4PpE79soyKoTvYW",
+  "version": "1798750024-6a8f",
+  "make": "node tools/ledges-page/make.mjs",
+  "says": "Walk up through a mossy cleft to a high place over the sea, and change what its steps are made of and how old they are"
+ },
+ "look": [
+  "1-beside-the-photograph.jpg",
+  "2-steps-of-what-lies-there.jpg",
+  "3-through-it-and-out.jpg"
+ ],
+ "wrong": [
+  "nothing draws it in Unity yet; the page's light, colours, trees and ferns are its own",
+  "503,000 triangles of rock as shown (54,000 at half-metre squares), and 16 s to plan",
+  "beside the photograph: fewer thin beds, softer breaks, moss is paint and not a cushion, wood paler in the sun",
+  "stone and moss go soft under half a metre from the eye",
+  "no stranger has judged it",
+  "the lint keeps ten errors that were on look/great-outcrops already"
+ ],
+ "next": [
+  "keep the shape in a file with coarse skins for afar, and draw it by the land's rock look",
+  "draw the kit's steps in the game: stone as the paths' stones, wood by a look of its own",
+  "lay the kit along home's hill path and look",
+  "choose one or two islands a world out of the third that could hold it"
+ ],
+ "ask": "How many of these passes should a world have: one that is found, or one on every second forest island?"
+}

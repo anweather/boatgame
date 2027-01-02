@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text;
+using System.Threading.Tasks;
 using UnityEngine;
 
 // The birds in the scene (D14). Where each bird should be and what it is doing is its colony's to say
@@ -39,6 +40,7 @@ public class Birds : MonoBehaviour
     readonly Vector4[] wings = new Vector4[1023];
     MaterialPropertyBlock block;
     float nextLook, nextHeard;
+    Task<BirdsAround> looking;
     readonly BirdDots dots = new();
 
     static readonly int WingsId = Shader.PropertyToID("_BirdWings"), TopId = Shader.PropertyToID("_Top"), UnderId = Shader.PropertyToID("_Under");
@@ -68,6 +70,7 @@ public class Birds : MonoBehaviour
         foreach (var m in materials.Values) Destroy(m);
         meshes.Clear();
         materials.Clear();
+        looking = null;
         flocks.Clear();
         dots.Clear();
         BirdStartle.Forget();
@@ -89,10 +92,13 @@ public class Birds : MonoBehaviour
         double clock = GameClock.World;
         if (GameClock.Reached(nextLook))
         {
-            using var looking = Cost.Of(Looking);
+            using var asking = Cost.Of(Looking);
             nextLook = GameClock.Next(2f);
-            flocks.Look(seed, new Vector2(eye.x, eye.z), drawWithin, hour, clock);
+            var from = new Vector2(eye.x, eye.z);
+            if (GameClock.Scripted) flocks.Look(seed, from, drawWithin, hour, clock);
+            else looking ??= Asked(seed, from, drawWithin);
         }
+        if (looking != null && looking.IsCompleted) TakeUp(hour, clock);
         if (TrueSize.On && GameClock.Reached(nextHeard))
         {
             nextHeard = GameClock.Next(0.5f);
@@ -100,6 +106,18 @@ public class Birds : MonoBehaviour
         }
         using (Cost.Of(Flying)) flocks.Fly(eye, drawWithin, theSea.Level, hour, clock, dt);
         using (Cost.Of(Drawing)) Draw(cam, clock);
+    }
+
+    static Task<BirdsAround> Asked(int seed, Vector2 from, float within) => LowWork.First(() => BirdsAround.Of(seed, from, within));
+
+    void TakeUp(float hour, double clock)
+    {
+        using var taking = Cost.Of(Looking);
+        var asked = looking;
+        looking = null;
+        if (asked.IsFaulted) Debug.LogException(asked.Exception);
+        else if (asked.Result.StillStands) flocks.Take(asked.Result, drawWithin, hour, clock);
+        else nextLook = 0f;
     }
 
     void Hear(double clock)

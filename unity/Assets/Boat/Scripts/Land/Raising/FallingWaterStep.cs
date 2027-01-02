@@ -18,7 +18,7 @@ public sealed partial class FallingWaterStep : RaisingStep
         public Vector4 along, own;
     }
 
-    const string Look = "Falling water";
+    public const string Look = "Falling water";
     const float Leans = 14f, WetWithin = 160f;
     const MeshUpdateFlags Quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontRecalculateBounds;
 
@@ -36,14 +36,14 @@ public sealed partial class FallingWaterStep : RaisingStep
     MaterialPropertyBlock block;
     Material pool, falling, mist;
 
-    static Material Kind(Material from, string keyword, int after)
+    public static Material Kind(Material from, string keyword, int after)
     {
         var m = new Material(from) { hideFlags = HideFlags.DontSave, renderQueue = (int)RenderQueue.Transparent + after };
         if (keyword != null) m.EnableKeyword(keyword);
         return m;
     }
 
-    static Mesh MeshOf(string name, FallPiece from)
+    public static Mesh MeshOf(string name, FallPiece from)
     {
         var corners = new Corner[from.corners.Count];
         for (int k = 0; k < corners.Length; k++) corners[k] = new Corner { at = from.corners[k].at, run = from.corners[k].run, along = from.corners[k].along, own = from.corners[k].own };

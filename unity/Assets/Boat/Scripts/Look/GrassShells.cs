@@ -101,7 +101,7 @@ public sealed class GrassShells
     System.Threading.Tasks.Task BuildAway(Vector2 at)
     {
         float to = builtTo = ReachNow;
-        return System.Threading.Tasks.Task.Run(() => Build(at, to));
+        return LowWork.Run(() => Build(at, to));
     }
 
     void Build(Vector2 at, float to) => builder.Build(plan, heights, colors, n, step, at, to + GrassPlan.MovedBy, fine, bare, sheltered);

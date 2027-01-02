@@ -128,6 +128,18 @@ public class FrameShareTests
         Assert.IsFalse(share.Begin("far", 21, 21.01, true), "seen frames keep their budget");
     }
 
+    [Test]
+    public void ATurnNeverHandedBackHoldsOnlyItsOwnPicture()
+    {
+        var share = new FrameShare();
+        share.Join("rock");
+        Assert.That(share.Begin("village", 1, 0.0), Is.True);
+        Assert.That(share.Begin("village", 2, 0.02), Is.True);
+        Assert.That(share.Left(0.021), Is.True);
+        share.End(0.021);
+        Assert.That(share.SpentMs, Is.EqualTo(1.0).Within(1e-9));
+    }
+
     sealed class FrameShareWith
     {
         public readonly FrameShare share = new();

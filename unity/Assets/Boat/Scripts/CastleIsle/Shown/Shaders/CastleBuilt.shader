@@ -38,6 +38,7 @@ Shader "Boat/Castle Built"
             #define _MAIN_LIGHT_SHADOWS_CASCADE 1
             #define _SHADOWS_SOFT 1
             #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma shader_feature_local_fragment _ DAM_STONE
             #include "CastleStuffs.hlsl"
 
             struct Attributes

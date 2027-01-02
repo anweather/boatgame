@@ -1,7 +1,7 @@
 // The number of what the network says, beside the game's version: a build not yet given out can carry the version of the last one that was and yet send other messages, and a friend let in on the version alone would understand nothing. Whoever changes a message or a shared value of Net/ raises it (NetVersionTests holds it by a sum of them all). After it stands what the build was made from, when it can say: two builds of one version and one number can still have other land.
 public static class NetNumber
 {
-    public const int Speaks = 28;
+    public const int Speaks = 29;
 
     public const string Built = ", built from ";
 

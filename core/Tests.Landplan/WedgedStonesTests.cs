@@ -31,6 +31,19 @@ public class WedgedStonesTests
     }
 
     [Test]
+    public void AStoneBesideOneThatHangsHighClosesTheChinkUnderIt()
+    {
+        var some = new WedgedStones(new int[0], new float[0]);
+        for (int z = 0; z <= 1; z++)
+        {
+            some.Wedge(0, z, 20f, 26f);
+            some.Wedge(1, z, 0f, 5f);
+        }
+        Assert.That(some.Holds(0.7f, 2f, 0.5f), Is.True, "nearer the low stone there is stone from its foot up");
+        Assert.That(some.Holds(0.3f, 2f, 0.5f), Is.False, "nearer the high one the cave under it is left");
+    }
+
+    [Test]
     public void AStoneThatAddsNothingIsNotLaid()
     {
         var some = Some();

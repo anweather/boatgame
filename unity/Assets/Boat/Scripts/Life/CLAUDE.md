@@ -35,6 +35,9 @@ from its needs and is fixed by the seed, the hour and the clock.
 - **An island's colonies are kept once worked out (`Colony.Of`):** finding a roost walks the island's ground, and asked
   for every island in reach every two seconds it was an 85 ms hitch; an island's colonies never change.
   Each remembers its whole island, so those more than `Colony.FarBehind` (15 km) away are forgotten as `Near` is asked (649), and no more than 64 are ever known.
+- **The look every two seconds is asked on a worker (710):** `BirdsAround.Of` gathers the colonies in sight, the islands under them and whom each robber could rob (`Colony.Robbable`, the nearest
+  first); `Flocks.Take` takes it up in one picture, asking there only the storm over each roost. A robber looks further than 15 km from the eye, so what it looked at is named to `Colony.KeepRobbable`:
+  before, those islands were forgotten and made again at every look, 26 ms of one picture at the river's mouth. Under the scripted clock it is asked in the picture. `core/Tests.Life/BirdsLookTests.cs` counts.
 - `Colony.roost` is in the world, its y the ground's height.
 - **A flock's frame is cheap (B489):** the colony's shared sums (its fishing ground and its hunter's alarm) are worked
   out once a flock a frame (`Colony.Now`) and handed to `At`, every bird where it was (`core/Tests.Life/ColonySharedSumsTests.cs`

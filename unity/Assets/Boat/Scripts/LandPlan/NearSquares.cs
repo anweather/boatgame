@@ -41,6 +41,16 @@ public sealed class NearSquares<T> where T : class
 
     public bool Waiting { get; private set; } = true;
 
+    public bool Ready
+    {
+        get
+        {
+            foreach (var s in held.Values)
+                if (!s.here && s.work is not { IsCompleted: false }) return true;
+            return false;
+        }
+    }
+
     public float Away(Vector2 eye, int x, int z)
     {
         float dx = Mathf.Max(0f, Mathf.Max(x * wide - eye.x, eye.x - (x + 1) * wide)), dz = Mathf.Max(0f, Mathf.Max(z * wide - eye.y, eye.y - (z + 1) * wide));

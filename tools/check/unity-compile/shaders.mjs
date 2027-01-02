@@ -135,6 +135,17 @@ export function pipelineKeywords(asset, renderers, { lightmaps, fogModes }) {
   return new Map(list.map(([w, { off, on }]) => [w, { off: Boolean(off), on: Boolean(on) }]));
 }
 
+export function unheardByVertex(text) {
+  const found = [];
+  for (const { pass, blocks } of programsOf(text)) {
+    const plain = blanked(blocks.map((b) => b.text).join('\n')), rows = rowsOf([...plain.matchAll(/^\s*#pragma\s+(.*)$/gm)].map((m) => ({ words: m[1].trim().split(/\s+/) })));
+    const heard = new Set(rows.filter((r) => r.stage !== 'fragment').flatMap((r) => r.words)), alone = rows.filter((r) => r.stage === 'fragment').flatMap((r) => r.words).filter((w) => !/^_+$/.test(w) && !heard.has(w));
+    const halves = [...plain.matchAll(/^([ \t]*)struct\s+\w*(?:Varyings|V2F|v2f)\w*\s*\{[\s\S]*?^\1\};|^([ \t]*)\w*(?:Varyings|V2F|v2f)\w*\s+\w+\s*\([^)]*\)\s*\{[\s\S]*?^\2\}/gm)].map((m) => m[0]).join('\n');
+    for (const w of new Set(alone)) if (new RegExp(`\\b${w}\\b`).test(halves)) found.push(`${pass}: ${w}`);
+  }
+  return found;
+}
+
 export function choicesOf(row, pipeline, named) {
   const words = row.words.map((w) => (/^_+$/.test(w) ? null : w));
   const on = words.filter((w) => w && (pipeline.get(w)?.on ?? named.has(w)));

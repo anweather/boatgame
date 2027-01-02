@@ -48,6 +48,15 @@ public class HollowsChokedTests
         Assert.That(Of((x, z) => Open(z > 12 ? 9f : 0f)).heaped, Is.Empty, "a cliff's foot");
     }
 
+    [TestCase(false)]
+    [TestCase(true)]
+    public void AWayOutATownHasWalledUpIsNotCalledSure(bool walled)
+    {
+        var of = Of((x, z) => Open(In(x, z, 8, 14, 8, 14) ? 0f : In(x, z, 1, 7, 8, 14) ? (8 - x) * 0.3f : 2.4f));
+        Assert.That(of.Doubts(0.4f, 2.5f, 1, false, walled ? (x, z, _) => x == 5 : null), walled ? Is.Not.Empty : Is.Empty);
+        Assert.That(of.Surely(11, 11, 0f), Is.EqualTo(!walled));
+    }
+
     [Test]
     public void APocketUnderAnOverhangIsFoundToo()
     {
@@ -83,5 +92,14 @@ public class HollowsChokedTests
         Assert.That(again.Doubts(0.7f, 2.5f, 3), Is.EqualTo(doubts));
         for (int c = 0; c < Wide * Wide; c++)
             for (float y = 0f; y < 9f; y += 0.5f) Assert.That(again.Surely(c % Wide, c / Wide, y), Is.EqualTo(kept.Surely(c % Wide, c / Wide, y)));
+    }
+
+    [Test]
+    public void AWayOutUnderARoofOfRockIsDoubtedAndOneUnderTheSkyIsNot()
+    {
+        Func<int, int, (float, float)[]> shaft = (x, z) => In(x, z, 9, 12, 9, 12) ? Open(0f) : In(x, z, 9, 12, 13, 23) ? new[] { (0f, 6f), (12f, float.MaxValue) } : In(x, z, 0, 23, 0, 23) && z < 23 ? Open(12f) : Open(0f);
+        Assert.That(Of(shaft).Doubts(0.4f, 2.5f, 1), Is.Empty, "by the metre cubes one walks out through the tunnel");
+        Assert.That(Of(shaft).Doubts(0.4f, 2.5f, 1, true), Is.Not.Empty);
+        Assert.That(Of((_, _) => Open(3f)).Doubts(0.4f, 2.5f, 1, true), Is.Empty);
     }
 }

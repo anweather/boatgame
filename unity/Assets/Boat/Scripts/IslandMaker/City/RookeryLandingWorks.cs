@@ -488,9 +488,9 @@ public static class RookeryLandingWorks
         }
     }
 
-    public static KitRecipe Boat(int n, bool over)
+    public static KitRecipe Boat(int n, bool over, KitRecipe onto = null)
     {
-        var r = Recipe("an egg boat", n);
+        var r = onto ?? Recipe("an egg boat", n);
         float length = 5.2f + 1.6f * U(n, 1, 9191), beam = 1.6f + 0.35f * U(n, 2, 9191), deep = 0.72f;
         var g = new Grown(r) { turn = over ? Quaternion.Euler(0f, 0f, 172f) : Quaternion.identity, at = over ? new Vector3(0f, deep + 0.12f, 0f) : Vector3.zero };
         const int along = 14, strakes = 5;

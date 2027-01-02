@@ -1,7 +1,7 @@
 // The parts of unity-compile that need no Unity: the archive's blocks, versions and defines, what an assembly stands on, the shaders' passes and keyword sets, the .meta files, and the errors' wording.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -11,7 +11,7 @@ import { installedEditors, partOf, wantedOfEditor } from './unity-compile/editor
 import { metaFaults } from './unity-compile/metas.mjs';
 import { olderCompiler, olderUnderWine } from './unity-compile/older.mjs';
 import { askedDefines, errorsIn, gathered } from './unity-compile/scripts.mjs';
-import { choicesOf, errorOf, machines, machinesAsked, namedKeywords, narrowed, olderModel, pipelineKeywords, pragmasOf, programsOf, rowsOf, seenByOlder, setsOf, slowestOf, slowestOfEach, variantsOf } from './unity-compile/shaders.mjs';
+import { choicesOf, errorOf, machines, machinesAsked, namedKeywords, narrowed, olderModel, pipelineKeywords, pragmasOf, programsOf, rowsOf, seenByOlder, setsOf, slowestOf, slowestOfEach, unheardByVertex, variantsOf } from './unity-compile/shaders.mjs';
 
 function folder(files, use) {
   const at = mkdtempSync(path.join(tmpdir(), 'unity-compile-'));
@@ -164,6 +164,15 @@ test('the pragmas of an include count, by its own #if', () => folder({ 'more.hls
   assert.deepEqual(of([['SHADER_API_METAL', '1']]), [{ kind: 'dynamic_branch', stage: null, words: ['_', 'MAC'] }]);
   assert.deepEqual(pragmasOf('#include "more.hlsl"', 1, 'a.shader', (f) => path.join(at, f), new Map(), new Set(['a.shader'])), []);
 }));
+
+test('no keyword told to the fragment half alone changes what the vertex half hands it: Metal draws nothing then', () => {
+  const wrong = shader.replace('#pragma multi_compile_instancing', '#pragma multi_compile_instancing\n            #pragma multi_compile_local_fragment _ GRIT\n            struct Varyings\n            {\n                float4 at : SV_POSITION;\n                #ifdef GRIT\n                float inward : TEXCOORD1;\n                #endif\n            };');
+  assert.deepEqual(unheardByVertex(wrong), ['Lit: GRIT']);
+  assert.deepEqual(unheardByVertex(wrong.replace('local_fragment _ GRIT', 'local _ GRIT')), []);
+  const files = spawnSync('git', ['ls-files', 'unity/Assets/Boat/*.shader'], { encoding: 'utf8' }).stdout.trim().split('\n');
+  assert.ok(files.length > 50);
+  assert.deepEqual(files.flatMap((f) => unheardByVertex(readFileSync(f, 'utf8')).map((l) => `${f}, ${l}`)), []);
+});
 
 test('a keyword is on when the pipeline, a material or the code turns it on', () => {
   const named = namedKeywords([{ file: 'A.cs', text: 'Shader.EnableKeyword("OURS"); m.DisableKeyword("NEVER");' }, { file: 'a.mat', text: '  m_ValidKeywords:\n  - _BUMP\n  m_InvalidKeywords: []\n' }]);

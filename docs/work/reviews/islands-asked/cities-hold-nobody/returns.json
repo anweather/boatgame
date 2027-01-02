@@ -1,0 +1,19 @@
+{
+ "brief": 719,
+ "branch": "bugfix/cities-hold-nobody",
+ "ready": true,
+ "page": null,
+ "look": ["docs/work/reviews/islands-asked/cities-hold-nobody/pit.jpg"],
+ "wrong": [
+  "The cut beside the street in world 4's cone city is still there and looks wrong: one climbs out now, but the ground is missing and the street's edge hangs over it",
+  "1/cliff (21 m), 2/537198560 (1 m) and 1/cone (1 m, a false alarm) still fail NoPlaceHoldsTests by a shore with no way out near",
+  "1, 5 and 6/chalk, 1, 2 and 4/cliff and 6/cone held nobody and have slightly other rock now",
+  "The second look costs 109 s of work in world 4's cone city, 31 before, after the island stands; not timed in the game",
+  "Not opened in Unity; the Long set not run"
+ ],
+ "next": [
+  "Mend the ground beside streets where the rock is laid lower under them",
+  "A broad way out of the sea cave under world 1's cliff city"
+ ],
+ "ask": null
+}

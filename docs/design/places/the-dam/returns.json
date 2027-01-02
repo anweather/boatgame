@@ -1,0 +1,31 @@
+{
+ "brief": 701,
+ "branch": "feature/the-dam",
+ "ready": true,
+ "page": {
+  "name": "the-dam",
+  "slug": "445cdd57-0389-4973-91c2-d59c18f8b584",
+  "url": "https://claude.ai/artifact/9Scxg83zUzrX2jrvZXeXT1",
+  "version": "1798750102-4531",
+  "make": "node tools/dam-page/make.mjs",
+  "says": "Climb an old stone dam, turn the wheel in its gatehouse, let the lake down and walk in the street that lay under it"
+ },
+ "look": [
+  "01-from-its-foot.jpg",
+  "03-the-lake-full-and-down.jpg",
+  "02-the-sluice-open.jpg"
+ ],
+ "wrong": [
+  "Not drawn in Unity yet: no switch, colliders, far shape or sound there; no frame rate",
+  "The cliffs are still smooth between their ledges close by",
+  "From the sea the wall is small between its hills",
+  "Ground close to the feet is plain, on the beach most of all",
+  "Nobody new has looked since the six strangers' faults were mended"
+ ],
+ "next": [
+  "The game's side as the castle island has it, with the lake's water on the host's clock and in the save",
+  "Five distances for the ledges of rock",
+  "The rock by the great outcrops' way, then six new strangers"
+ ],
+ "ask": "Do people still look after this dam, as drawn now (a keeper, a fisher, somebody on the stair), or should one find it with nobody there?"
+}

@@ -1,0 +1,20 @@
+{
+ "brief": 696,
+ "branch": "perf/first-three-minutes",
+ "ready": true,
+ "page": null,
+ "look": ["docs/research/speed/the-first-three-minutes/README.md"],
+ "wrong": [
+  "nothing of it was seen or timed in Unity; it only compiles",
+  "the stops of 0.7 and 3 s are not explained for certain: the driver's shaders are the likeliest, then the collector",
+  "everything that is brought in stands later than it did; by how much on the PC nobody knows",
+  "between unlike things (an island, the castle, the people) what is in view does not go before what is behind one",
+  "red before this work and still: the kept prints of 19 homes and 20 cities, the same in the old code and in this, and PavingTests.TheLibrarysNoiseIsTheBrokenRocksOwn"
+ ],
+ "next": [
+  "the PC runs node tools/measure/play/first-minutes.mjs <the build before> <this build>; the build before needs the patch in this folder",
+  "if the STOP lines name shaders, record the forms on the PC",
+  "an order by what is in view; the village's shade in squares kept on the disk"
+ ],
+ "ask": null
+}

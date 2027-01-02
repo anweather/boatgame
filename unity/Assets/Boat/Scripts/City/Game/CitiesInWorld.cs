@@ -255,7 +255,7 @@ public class CitiesInWorld : MonoBehaviour
         skylineFrom = GameClock.WorkerSeconds;
         float sea = theSea.Level;
         var night = skylineNight = CityNights.In(plan, NightOf(plan.theme));
-        skylineMaking = System.Threading.Tasks.Task.Run(() => CitySkyline.Of(plan, p => shape.Height(p), sea, !CityWindowsShown.Off, night));
+        skylineMaking = LowWork.Run(() => CitySkyline.Of(plan, p => shape.Height(p), sea, !CityWindowsShown.Off, night));
     }
 
     void Hand(CitySkyline s)

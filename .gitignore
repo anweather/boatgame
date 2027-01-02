@@ -67,6 +67,10 @@ tools/start-weight/[bo]*/
 unity/Assets/StreamingAssets/built-from.txt*
 tools/great-fall-page/build/
 tools/great-fall-page/out/
+tools/plank-walk-page/Maker/obj/
+tools/plank-walk-page/Maker/bin/
+tools/plank-walk-page/build/
+tools/plank-walk-page/out/
 
 # the weigher of a city that stands (tools/city-stands)
 tools/city-stands/[bo]*/

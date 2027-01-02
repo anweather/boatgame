@@ -1,0 +1,18 @@
+# WindowsPlayer-Direct3D11, 04-storm: shader | pass | keywords | kept | the driver's ms
+# card NVIDIA GeForce RTX 4080 SUPER, Direct3D 11.0 [level 11.1]
+# game 0.0.14 10a4ac9e6d3d4c8e9e91abb899285e3b
+# stood 1 0 0
+Boat/Whale | DEPTHNORMALS | - | kept | 0.15
+Boat/Whale | WHALE | LOW_HAZE _CLUSTER_LIGHT_LOOP _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION | kept | 0.30
+Boat/Waterline | SKIN | - | kept | 0.31
+Boat/Waterline | LINE | - | kept | 0.24
+Boat/Underwater | <UNNAMED PASS 0> | - | kept | 0.21
+Boat/Land | DEPTHNORMALS | LOD_FADE_CROSSFADE | kept | 5.90
+Boat/Land | FORWARDLIT | LOD_FADE_CROSSFADE LOW_HAZE SAND_RUNS _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _SCREEN_SPACE_OCCLUSION | kept | 6.90
+Boat/Land | SHADOWCASTER | LOD_FADE_CROSSFADE | kept | 12.00
+Boat/Cliff Rock | DEPTHNORMALS | LOD_FADE_CROSSFADE | kept | 0.10
+Boat/Cliff Rock | FORWARDLIT | LOD_FADE_CROSSFADE LOW_HAZE | kept | 13.56
+Boat/Falls Mist | <UNNAMED PASS 0> | LOW_HAZE | kept | 12.51
+Boat/Falls Water | <UNNAMED PASS 0> | LOW_HAZE | kept | 0.34
+Boat/Cliff Rock | DEPTHNORMALS | - | kept | 13.08
+Boat/Cliff Rock | FORWARDLIT | LOW_HAZE | kept | 0.56

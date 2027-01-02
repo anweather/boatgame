@@ -12,7 +12,15 @@ public partial class VillagePeople
 
     bool Laying => making != null || coming != null;
 
-    void InTurn()
+    void LaysInTurn()
+    {
+        if (laying.Waiting == 0 && leaving.Count == 0) return;
+        if (!GameClock.Scripted && !FrameShare.Now.Begin("VillagePeople.Lays", GameClock.Frame, GameClock.WorkerSeconds)) return;
+        LaysOne();
+        if (!GameClock.Scripted) FrameShare.Now.End(GameClock.WorkerSeconds);
+    }
+
+    void LaysOne()
     {
         do
         {

@@ -7,7 +7,7 @@ public sealed class FallPlace
 {
     public Vector3 lip;
     public Vector2 way, pool, lands;
-    public float wide = 3f, flow = 1.5f, level, poolReach = 16f;
+    public float wide = 3f, flow = 1.5f, level, poolReach = 16f, sent = FallingWater.Sent, uneven = 0.5f, tall;
     public uint seed = 1707;
     public Vector2[] line = Array.Empty<Vector2>(), stream = Array.Empty<Vector2>();
     public Func<Vector2, float> toPool;
@@ -156,7 +156,8 @@ public sealed class FallingWater
         var across = new Vector3(-way.z, 0f, way.x);
         var p = place.lip + across * (side * place.wide * 0.5f);
         p.y = Mathf.Max(p.y, Under(p.x, p.z, p.y + 2f) + Skin);
-        var v = way * (Sent * (0.75f + 0.5f * Next()));
+        if (place.tall > 0f) p.y += place.tall * Next();
+        var v = way * (place.sent * (1f - place.uneven * 0.5f + place.uneven * Next()));
         float free = 0f, kept = 0f, own = 0.8f + 0.4f * Next(), strays = Next() - 0.5f;
         var steps = new List<FallStep> { new() { at = p, run = v } };
         for (float t = Tick; t < Longest; t += Tick)

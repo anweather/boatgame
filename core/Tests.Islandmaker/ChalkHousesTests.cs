@@ -15,19 +15,20 @@ public class ChalkHousesTests
     }
 
     [Test]
-    public void EverybodyHasTheChalkCitysHousesWholeAndOneWordLeavesThemOut()
+    public void EverybodyHasTheHousesAndOneWordLeavesThemOut()
     {
         bool In(string[] typed, bool normal) => AllNew.Started(typed, normal, false).Contains(KitBuildings.WaitingFlag);
         Assert.IsTrue(In(new[] { "Boat" }, true));
+        Assert.IsTrue(AllNew.Started(new[] { "Boat" }, true, true).Contains(KitBuildings.WaitingFlag));
         Assert.IsFalse(In(new[] { "Boat", AllNew.Without, "chalk-houses" }, true));
         Assert.IsFalse(In(new[] { "Boat", AllNew.Nothing }, true));
+        Assert.IsFalse(In(new[] { "Boat" }, false), "the tools that compare ask for it");
         Assert.AreEqual(1, SameWorld.Same.Count(s => s.flag == KitBuildings.WaitingFlag), "two friends have it alike or are told");
     }
 
     [Test]
     public void EveryKindIsItsRecipeWithTheSwitchAndAPlainBlockWithout()
     {
-        Assert.IsFalse(KitBuildings.WaitingLaid, "this run has not typed it");
         foreach (string kind in ChalkKit.City.waiting)
         {
             Assert.IsFalse(CityBlocks.FromRecipe.Contains(kind), $"{kind} is drawn without the switch already");

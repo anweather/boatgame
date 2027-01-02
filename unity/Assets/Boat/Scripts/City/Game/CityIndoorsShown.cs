@@ -94,7 +94,7 @@ public class CityIndoorsShown : MonoBehaviour, ISharedDoors, IRemembersTime
         var kits = new List<CityIndoors.Kit>();
         foreach (var k in city.Blocks.kits) kits.Add(new CityIndoors.Kit(k.recipe, k.corner, k.turn, k.mirrored, k.plot));
         float began = GameClock.Time;
-        var making = Task.Run(() => new CityIndoorShapes(kits, folk, ground));
+        var making = LowWork.Run(() => new CityIndoorShapes(kits, folk, ground));
         while (!making.IsCompleted) yield return null;
         city.HasRead(CityScene.Reads.Rooms);
         if (making.Exception != null)

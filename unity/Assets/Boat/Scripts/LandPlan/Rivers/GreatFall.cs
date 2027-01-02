@@ -5,7 +5,7 @@ using UnityEngine;
 
 public sealed partial class GreatFall
 {
-    public const float High = 13.5f, Half = 7.5f, Hard = 4.6f, Ledge = 2.1f, LedgeWide = 2.5f, Sunk = 0.5f, StepBehind = 2.4f, FloorWide = 5.5f, PoolRound = 10.5f, PoolAhead = 10.2f, WayHalf = 0.8f, Talus = 0.68f, ClimbsFrom = 4f, TurnsLeast = 3f, Scree = 1.35f, CloseTo = 40f, RockOffTheWay = 11f, WayClear = 1.9f, SheerTo = 82f, WallsOff = 18f, Ravine = 0.8f, StillAhead = 0.8f, OutUnder = 0.2f, BackedFrom = 0.5f, OpensBefore = 17f, OpensLeft = 2f, DryLeast = 0.7f, SkinBack = 5f, ChannelBeside = 3f, HillsAhead = 26f, WallLeast = 7f, OpenLeast = 14f, OpensShort = 16f, FlankFrom = 13f, FlankWhole = 25f, Blends = 5f, StepHigh = 0.72f, Turfed = 0.3f, OverTheSea = 1.2f, Scrambles = 0.78f, ClimbsLeast = 12f, ClimbsEasily = 0.6f, SteepensFrom = 15f, Steepens = 0.7f, BankWhole = 6f, BankTo = 11f, ButtsOut = 1.1f;
+    public const float High = 13.5f, Half = 7.5f, Hard = 4.6f, Ledge = 2.1f, LedgeWide = 2.5f, Sunk = 0.5f, StepBehind = 2.4f, FloorWide = 5.5f, PoolRound = 10.5f, PoolAhead = 10.2f, WayHalf = 0.8f, StepsHalf = 0.8f, Talus = 0.68f, ClimbsFrom = 4f, TurnsLeast = 3f, Scree = 1.35f, CloseTo = 40f, RockOffTheWay = 11f, WayClear = 1.9f, SheerTo = 82f, WallsOff = 18f, Ravine = 0.8f, StillAhead = 0.8f, OutUnder = 0.2f, BackedFrom = 0.5f, OpensBefore = 17f, OpensLeft = 2f, DryLeast = 0.7f, SkinBack = 5f, ChannelBeside = 3f, HillsAhead = 26f, WallLeast = 7f, OpenLeast = 14f, OpensShort = 16f, FlankFrom = 13f, FlankWhole = 25f, Blends = 5f, StepHigh = 0.72f, Turfed = 0.3f, OverTheSea = 1.2f, Scrambles = 0.78f, ClimbsLeast = 12f, ClimbsEasily = 0.6f, SteepensFrom = 15f, Steepens = 0.7f, BankWhole = 6f, BankTo = 11f, ButtsOut = 1.1f;
     const int WayFrom = 640;
 
     public readonly int seed;
@@ -17,6 +17,7 @@ public sealed partial class GreatFall
     public readonly Vector2 left;
     public readonly OldFire old;
     public float shifts;
+    readonly bool stepped = IslandWorld.Current.PathSteps;
 
     public float Middle { get; private set; }
 
@@ -47,6 +48,7 @@ public sealed partial class GreatFall
         FindsTheNook();
         Climb();
         Goes();
+        LaysSteps();
         old = new OldFire(this);
     }
 

@@ -36,6 +36,8 @@ public sealed class CastleShore : IBrokenRock, ILooksAgain
 
     public void LookAgain() => cliffs.LookAgain();
 
+    public System.Action Aside() => cliffs.Aside();
+
     public RockChunks Chunks => cliffs.Chunks;
     public CliffPiece Piece(CliffKey key, out CliffSolid solid) => cliffs.Piece(key, out solid);
     public IReadOnlyList<(CliffKey key, CliffSolid solid)> Standing() => cliffs.Standing();

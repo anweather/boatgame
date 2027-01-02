@@ -126,7 +126,7 @@ public sealed class PlantedIsland
         int k = 0;
         foreach (var run in trodden)
         {
-            var worn = new WornPath { wear = TroddenWear, ground = PathGround.Lawn, seed = seed + ++k, steps = true };
+            var worn = new WornPath { wear = TroddenWear, ground = PathGround.Lawn, seed = seed + ++k, steps = !IslandWorld.Current.PathSteps };
             foreach (var p in run)
             {
                 worn.line.Add(p + centre);

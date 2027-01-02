@@ -3,7 +3,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { switchesOf } from './forms-tour.mjs';
 
-export const playedFolder = 'docs/work/reviews/sixth-build/folder';
+export const playedFolder = 'docs/work/reviews/seventh-build/folder';
 
 export function startFilesOf(folder) {
   return existsSync(folder) ? readdirSync(folder).filter((f) => f.endsWith('.cmd')).sort().map((f) => ({ name: f, switches: switchesOf(readFileSync(path.join(folder, f), 'utf8')) })) : [];

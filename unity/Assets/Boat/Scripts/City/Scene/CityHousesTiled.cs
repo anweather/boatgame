@@ -54,8 +54,11 @@ public static partial class CityHouses
             }
             bool nearOnly = works || OwnShape(k.recipe) || NearOnly(k.recipe);
             kitsOf[made.tiles.IndexOf(t)].Add((k, nearOnly ? -1 : asked.Count));
-            t.at += k.corner;
-            t.kits++;
+            if (!HillTies.Is(k.recipe))
+            {
+                t.at += k.corner;
+                t.kits++;
+            }
             if (nearOnly) made.thinned += works || OwnShape(k.recipe) ? 0 : k.recipe.near.Count;
             else asked.Add(new CityAfar.Asked(k.recipe, k.plot != null || k.recipe.type == BoneFieldWall.Name));
         }

@@ -1,0 +1,122 @@
+{
+ "round": "Round one, 31 December 2026.",
+ "stops": [
+  {
+   "key": "sea",
+   "name": "From a boat",
+   "eye": [
+    4,
+    2.2,
+    -390
+   ],
+   "yaw": 359,
+   "pitch": 6,
+   "wide": 44
+  },
+  {
+   "key": "beach",
+   "name": "The beach",
+   "on": [
+    -8,
+    -230
+   ],
+   "yaw": 3,
+   "pitch": 6
+  },
+  {
+   "key": "foot",
+   "name": "The dam's foot",
+   "on": [
+    -13,
+    -172
+   ],
+   "yaw": 20,
+   "pitch": 15,
+   "wide": 54
+  },
+  {
+   "key": "stair",
+   "name": "Half way up",
+   "on": [
+    -14.5,
+    -127.6,
+    24.6
+   ],
+   "yaw": 128,
+   "pitch": -16
+  },
+  {
+   "key": "crest",
+   "name": "The crest",
+   "on": [
+    -26,
+    -122.6,
+    32.2
+   ],
+   "yaw": 96,
+   "pitch": -6
+  },
+  {
+   "key": "wheel",
+   "name": "The wheel",
+   "on": [
+    4.4,
+    -117.9,
+    32.2
+   ],
+   "yaw": 4,
+   "pitch": -4
+  },
+  {
+   "key": "over",
+   "name": "Down the overflow",
+   "on": [
+    25.5,
+    -122.4,
+    32.2
+   ],
+   "yaw": 200,
+   "pitch": -26
+  },
+  {
+   "key": "lookout",
+   "name": "Over the lake",
+   "on": [
+    -68,
+    -9
+   ],
+   "yaw": 68,
+   "pitch": -34
+  },
+  {
+   "key": "landing",
+   "name": "The landing",
+   "on": [
+    67,
+    -14
+   ],
+   "yaw": 285,
+   "pitch": -7
+  },
+  {
+   "key": "street",
+   "name": "The street",
+   "on": [
+    -17,
+    5.5
+   ],
+   "yaw": 262,
+   "pitch": 3
+  },
+  {
+   "key": "boatseat",
+   "name": "In the boat",
+   "row": [
+    44,
+    -26
+   ],
+   "yaw": 308,
+   "pitch": 2
+  }
+ ]
+}

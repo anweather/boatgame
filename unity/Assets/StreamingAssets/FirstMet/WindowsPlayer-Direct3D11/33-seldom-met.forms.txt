@@ -1,0 +1,14 @@
+# WindowsPlayer-Direct3D11, seldom-met: shader | pass | keywords | kept | the driver's ms
+# card NVIDIA GeForce RTX 4080 SUPER, Direct3D 11.0 [level 11.1]
+# game 0.0.14 10a4ac9e6d3d4c8e9e91abb899285e3b
+Boat/Whale | WHALE | LOW_HAZE _CLUSTER_LIGHT_LOOP _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION | kept | 0.00
+Boat/Whale | DEPTHNORMALS | - | kept | 0.00
+Boat/WhaleSpout | SPOUT | LOW_HAZE | kept | 0.00
+Boat/CloudGhost | GHOST | - | kept | 0.00
+Boat/Ground Marks | MARKS | LOW_HAZE | kept | 0.00
+Boat/Run Off | <UNNAMED PASS 0> | LOW_HAZE | kept | 0.00
+Boat/WordsInAir | GLOW | - | kept | 0.00
+Boat/WordsInAir | LETTERS | - | kept | 0.00
+Boat/WordsInAir | CLOTH | - | kept | 0.00
+Boat/WordsInAir | BRIGHTEST | - | kept | 0.00
+Boat/Pool Water | <UNNAMED PASS 0> | - | kept | 0.00

@@ -25,7 +25,7 @@ under wind
 led 700 760 3
 say the wind drops
 under fair
-led 540 900 3
+led 600 1000 3
 say into rain
 under rain
 led 0 1080 3

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A pass through the ledges</title>
+<meta name="claude:search" content="A walk through a mossy sandstone gorge in a wood: steps climb between broken ledges, turn once and come out on a rock high above the sea. One walks with W A S D, chooses morning, noon or evening, and changes the steps: logs, squared timbers, slabs, hewn rock or driftwood, new or ancient. A first-person 3D scene, like a small walking simulator.">
+<style>/*css*/</style>
+</head>
+<body>
+<canvas id="view" aria-label="The pass, seen by somebody walking in it"></canvas>
+<p id="wait">Laying the stones…</p>
+<nav id="places" aria-label="Places"></nav>
+<section id="dials">
+  <div id="lights"></div>
+  <label>Steps of <b id="kind-said"></b><input id="kind" type="range" min="0" max="4" step="1"></label>
+  <label>Laid: <b id="age-said"></b><input id="age" type="range" min="0" max="1" step="0.02"></label>
+  <label>Walked: <b id="used-said"></b><input id="used" type="range" min="0" max="1" step="0.02"></label>
+</section>
+<button id="walk-on">Walk</button>
+<p id="foot">W A S D to walk, Shift to hurry, drag to look. {round}</p>
+{scenes}
+<script>/*looks*/
+/*main*/</script>
+</body>
+</html>

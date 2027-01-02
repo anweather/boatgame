@@ -8,7 +8,7 @@ public class SkinOffTheRockTests
 {
     const float Step = 4f;
 
-    sealed class CutInTheEast : IBrokenRock
+    public sealed class CutInTheEast : IBrokenRock
     {
         readonly float half, deep;
 

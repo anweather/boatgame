@@ -18,9 +18,6 @@ public sealed class Flocks
         public Flock[] afterIn;
     }
 
-    readonly List<Colony> colonies = new();
-    readonly List<IslandPlan> islands = new(), scratchIslands = new();
-    readonly List<Colony> scratch = new();
     readonly Dictionary<int, Flock> flocks = new();
     readonly List<int> gone = new();
     readonly List<Vector3> chasers = new();
@@ -55,12 +52,13 @@ public sealed class Flocks
         foreach (var flock in flocks.Values) Fly(flock, eye, drawWithin, sea, hour, clock, dt);
     }
 
-    public void Look(int seed, Vector2 eye, float drawWithin, float hour, double clock)
+    public void Look(int seed, Vector2 eye, float drawWithin, float hour, double clock) => Take(BirdsAround.Of(seed, eye, drawWithin), drawWithin, hour, clock);
+
+    public void Take(BirdsAround around, float drawWithin, float hour, double clock)
     {
-        Colony.Near(seed, eye, drawWithin, colonies, islands);
         gone.Clear();
         foreach (int key in flocks.Keys) gone.Add(key);
-        foreach (var colony in colonies)
+        foreach (var colony in around.colonies)
         {
             gone.Remove(colony.seed);
             if (!flocks.TryGetValue(colony.seed, out var flock))
@@ -81,13 +79,13 @@ public sealed class Flocks
             }
             flock.storm = storm(new Vector2(colony.roost.x, colony.roost.z));
             flock.stays = RuinKept.BirdsHome?.Invoke(new Vector2(colony.roost.x, colony.roost.z), clock) ?? 1f;
-            flock.robs = colony.kind.pirate ? Colony.Robbed(seed, colony, hour, clock, storm, scratch, scratchIslands) : null;
+            flock.robs = around.robbable.TryGetValue(colony, out var nearestFirst) ? Colony.Robbed(nearestFirst, hour, storm) : null;
         }
         foreach (int key in gone) flocks.Remove(key);
-        KeepGrounds(eye, drawWithin);
+        KeepGrounds(around.islands, around.eye, drawWithin);
     }
 
-    void KeepGrounds(Vector2 eye, float drawWithin)
+    void KeepGrounds(List<IslandPlan> islands, Vector2 eye, float drawWithin)
     {
         float within = drawWithin * Mathf.Sqrt(GoneBeyond) + EyeMoves;
         islands.RemoveAll(island => (island.centre - eye).magnitude > within + island.half * 1.42f);

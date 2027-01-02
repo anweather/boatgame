@@ -243,6 +243,7 @@ public class SaveGameTests
         if (version >= 53) n.Add("nightWaits", TheNightWaits);
         if (version >= 54) n.Add("wall", TheWall);
         if (version >= 55) n.Add("hoursHad", TheHours);
+        if (version >= 56) n.Add("dam", TheLake);
         return Text(n);
     }
 
@@ -415,6 +416,7 @@ public class SaveGameTests
         if (version >= 53) e.nightWaits = TheNightWaits;
         if (version >= 54) e.wall = TheWall;
         if (version >= 55) e.hoursHad = TheHours;
+        if (version >= 56) e.dam = TheLake;
         e.loomSince = version >= 7 ? LoomSince : World;
         return Loaded(e);
     }
@@ -491,6 +493,7 @@ public class SaveGameTests
 
     const string TheCarried = "aboard1;0,0,2,2,2,1:100.25:160.5,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0;0,0,77.25,1,9;1,0,1234.5;42000,300,50.5;-1,41000.5,20,1,0";
     const string TheHours = "812.25:0,1100.5:6.5", TheWall = "1 9 2 40.5 1 0 -1 -1 -1 -1", TakenUp = "3 1 9000 -40 mangrove me", TheNightWaits = "-3.25", TheLastBoat = "1 1 3 1 1 0 1000.5 1700 1100 1101 1 2 3 4 1.3 0 0", TheAlong = "along 1\nspoken keo-rock-1 3\n", TheHens = "1 2 0 1 1000.5 1240.1", TheSong = "song1;2 3@17;;-1;0;0;4;1", TheRuin = "v1:030333300", TheBridges = "bridges 1|0.4,1,0,120.5|1,0,0,-1", TheWings = "4 -1 -4210.5 0.25 311 -1.25 9|0 -1 0 0 0 0 0", TheCoal = "1|0 1 1 139 1.8 261.3 139 1.8 261.3", TheSeaLion = "1 3 77 3 1000.1 1240.1 0 8.8 0 8.8 0 8.8 0 -10.2 0 7 0 3.1 0 11 0 -1 -1 0 0|-1 4.5 0.3 9.25";
+    const string TheLake = "dam 1 26.4 0.5 1.2 71 0";
 
     [Test]
     public void TheOldSongIsKeptAndACrewWithNoneOfItHasTheSaveItHadBefore()
@@ -503,7 +506,7 @@ public class SaveGameTests
         StringAssert.DoesNotContain("newHome", plain);
         StringAssert.DoesNotContain("carried", plain);
         Assert.AreEqual(TheCarried, SaveGame.Parse(Json.Write(new SaveGame { world = 5.0, carried = TheCarried }), Json, out _).carried);
-        Assert.AreEqual(whole.Length, plain.Length + System.Text.RegularExpressions.Regex.Matches(whole, ",\\s*\"(song|newHome|carried|shores|farTowns|railPegs|bridges|ruin|wings|between|seaLion|hens|along|lastBoat|nightWaits|wall|hoursHad|takenUp)\":\\s*\"\"").Cast<System.Text.RegularExpressions.Match>().Sum(m => m.Length));
+        Assert.AreEqual(whole.Length, plain.Length + System.Text.RegularExpressions.Regex.Matches(whole, ",\\s*\"(song|newHome|carried|shores|farTowns|railPegs|bridges|dam|ruin|wings|between|seaLion|hens|along|lastBoat|nightWaits|wall|hoursHad|takenUp)\":\\s*\"\"").Cast<System.Text.RegularExpressions.Match>().Sum(m => m.Length));
         StringAssert.DoesNotContain("wings", plain);
         StringAssert.DoesNotContain("between", plain);
         StringAssert.DoesNotContain("seaLion", plain);

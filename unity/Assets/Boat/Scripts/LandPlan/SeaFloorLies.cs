@@ -10,7 +10,7 @@ public static class SeaFloorLies
     {
         if (left is not { Left: true }) return null;
         var lies = new Vector2[n * n];
-        System.Threading.Tasks.Parallel.For(0, n, j =>
+        LowWork.For(0, n, j =>
         {
             for (int i = 0; i < n; i++)
             {
@@ -21,7 +21,7 @@ public static class SeaFloorLies
             }
         });
         var to = new byte[n * n * 2];
-        System.Threading.Tasks.Parallel.For(0, n, j =>
+        LowWork.For(0, n, j =>
         {
             for (int i = 0; i < n; i++)
             {

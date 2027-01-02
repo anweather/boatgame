@@ -20,7 +20,7 @@ public static class SkinOffTheRock
 
     public static void GivesWay(List<FineArea> areas, IWorkedLand worked, IslandPlan plan, float step, IBrokenRock rock) => GivesWay(areas, worked, p => plan.DrawnFine(p, out _, out _), plan.centre, plan.half, step, rock);
 
-    static bool Hanging(Vector2 low, System.Func<Vector2, float> ground, float step, IBrokenRock rock)
+    public static bool Hanging(Vector2 low, System.Func<Vector2, float> ground, float step, IBrokenRock rock)
     {
         for (int k = 0; k < Looks * Looks; k++)
         {

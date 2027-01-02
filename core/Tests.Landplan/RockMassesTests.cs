@@ -150,7 +150,7 @@ public sealed class RockMassesTests
         Assert.That(Named(Read("Land/Shaders/RockMasses.hlsl"), "Mass" + name), Is.EqualTo(Named(Read("LandPlan/RockMasses.cs"), name)));
     }
 
-    const string Cone = "8:536674308", Birds = "5:537067520", Pines = "9:536674320", Pipes = "4:537722960", Geode = "1:539426880";
+    public const string Cone = "8:536674308", Birds = "5:537067520", Pines = "9:536674320", Pipes = "4:537722960", Geode = "1:539426880";
 
     static readonly Dictionary<string, Lazy<(BrokenCliffsIsle isle, BrokenCliffs of)>> made = new();
 
@@ -165,6 +165,13 @@ public sealed class RockMassesTests
                     return (isle, Laid(isle, true));
                 });
         return one.Value;
+    }
+
+    public static BrokenCliffs WithHeaps(string which, out float half)
+    {
+        var isle = Isle(which).isle;
+        half = isle.half;
+        return Laid(isle, true);
     }
 
     static BrokenCliffs Laid(BrokenCliffsIsle isle, bool masses)
@@ -336,10 +343,11 @@ public sealed class RockMassesTests
     [TestCase(Pipes, 2, false)]
     [TestCase(Pipes, 4, true)]
     [TestCase(Geode, 1, false)]
-    public void AStretchOfAColumnIsRockWhereItsPlacesAre(string which, int halves, bool broad)
+    public void AStretchOfAColumnIsRockWhereItsPlacesAre(string which, int halves, bool broad) => StretchesAgree(Isle(which).of, which, halves, broad);
+
+    internal static void StretchesAgree(BrokenCliffs of, string which, int halves, bool broad)
     {
         const int Side = CliffHold.Side;
-        var of = Isle(which).of;
         int one = halves * BrokenCliffs.Unit / 2, wrong = 0, mixed = 0;
         var fails = new List<string>();
         System.Threading.Tasks.Parallel.ForEach(BrokenSkin.Chunks(of, 1f).Select(c => (c.x, c.z)).Distinct().ToList(), chunk =>
@@ -353,7 +361,7 @@ public sealed class RockMassesTests
                 {
                     uint said = of.RockyUp(gx * one, ty * Side * one, gz * one, one, ground, heap, seen), own = 0u;
                     for (int k = 0; k < Side; k++)
-                        if (of.Rocky(gx * one, (ty * Side + k) * one, gz * one, ground, heap, alone)) own |= 1u << k;
+                        if (of.At(gx * one, (ty * Side + k) * one, gz * one, ground, heap, of.Spare(x, z), alone, out _) != RockSide.Air) own |= 1u << k;
                     if (own != 0u && own != uint.MaxValue) System.Threading.Interlocked.Increment(ref mixed);
                     if (said == own) continue;
                     System.Threading.Interlocked.Increment(ref wrong);

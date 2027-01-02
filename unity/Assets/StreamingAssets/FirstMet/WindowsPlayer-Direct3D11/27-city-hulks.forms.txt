@@ -1,0 +1,8 @@
+# WindowsPlayer-Direct3D11, 06-city-hulks: shader | pass | keywords | kept | the driver's ms
+# card NVIDIA GeForce RTX 4080 SUPER, Direct3D 11.0 [level 11.1]
+# game 0.0.14 10a4ac9e6d3d4c8e9e91abb899285e3b
+# stood 1 41069 -29736
+Boat/DoorwayDark | FORWARDDARK | LOW_HAZE | kept | 0.20
+Boat/WhaleSpout | SPOUT | LOW_HAZE | kept | 4.17
+Boat/Crowd Person | FORWARDLIT | CROWD_CLOAK LOW_HAZE _ADDITIONAL_LIGHT_SHADOWS _CLUSTER_LIGHT_LOOP _LIGHT_LAYERS _REFLECTION_PROBE_ATLAS _REFLECTION_PROBE_BLENDING _REFLECTION_PROBE_BOX_PROJECTION _SCREEN_SPACE_OCCLUSION | kept | 3.10
+Boat/Crowd Person | DEPTHNORMALS | CROWD_CLOAK | kept | 3.00

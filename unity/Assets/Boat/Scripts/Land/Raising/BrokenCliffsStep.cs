@@ -25,6 +25,8 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     {
         internal GameObject root;
         internal readonly Dictionary<CliffKey, Shown> shown = new();
+        internal readonly Dictionary<CliffKey, Shown> first = new();
+        internal readonly Dictionary<CliffKey, CliffSolid> stands = new();
         internal readonly Dictionary<CliffKey, MeshRenderer> dark = new();
         internal readonly List<Mesh> darkMeshes = new();
         internal readonly List<CliffKey> on = new(), off = new();
@@ -32,7 +34,8 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         internal readonly List<CliffKey> faded = new();
         internal Material rockLook, stoneLook;
         internal MaterialPropertyBlock turfBlock, bandBlock;
-        internal bool drawnNear = true;
+        internal bool drawnNear = true, hollowsTold, fineTold;
+        internal double hollowsFrom, cameNear = -1.0;
         internal IEnumerator arriving;
         internal Mesh[] stones;
         internal List<Matrix4x4>[] stonesSeen;
@@ -51,7 +54,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     public const int StonesAFrame = 10;
     public const float LooksFrom = 900f, FreedWithin = 3f;
 
-    const string ColumnsKeyword = "_ROCK_COLUMNS", CalmKeyword = "_ROCK_CALM", LayersKeyword = "_ROCK_LAYERS", GorgeKeyword = "_ROCK_GORGE", GorgeAndLayersKeyword = "_ROCK_GORGE_LAYERS", PeakKeyword = "_ROCK_PEAK", StemKeyword = "_ROCK_STEM", PoolsKeyword = "_ROCK_POOLS", FlowsKeyword = "_ROCK_FLOWS", FeetKeyword = "_ROCK_FEET", FeetAndLayersKeyword = "_ROCK_FEET_LAYERS", MassesKeyword = "_ROCK_MASSES", GorgeAndMassesKeyword = "_ROCK_GMASSES";
+    const string ColumnsKeyword = "_ROCK_COLUMNS", GritKeyword = "_HEAP_GRIT", CalmKeyword = "_ROCK_CALM", LayersKeyword = "_ROCK_LAYERS", GorgeKeyword = "_ROCK_GORGE", GorgeAndLayersKeyword = "_ROCK_GORGE_LAYERS", PeakKeyword = "_ROCK_PEAK", StemKeyword = "_ROCK_STEM", PoolsKeyword = "_ROCK_POOLS", FlowsKeyword = "_ROCK_FLOWS", FeetKeyword = "_ROCK_FEET", FeetAndLayersKeyword = "_ROCK_FEET_LAYERS", MassesKeyword = "_ROCK_MASSES", GorgeAndMassesKeyword = "_ROCK_GMASSES";
     const MeshUpdateFlags Quick = MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontRecalculateBounds;
 
     static readonly int OldId = Shader.PropertyToID("_RockOld"), DarkId = Shader.PropertyToID("_RockDark"), FreshId = Shader.PropertyToID("_RockFresh"), SoftId = Shader.PropertyToID("_RockSoft"), TurfId = Shader.PropertyToID("_RockTurf"), LawnId = Shader.PropertyToID("_RockLawn"), PlaceId = Shader.PropertyToID("_RockPlace"), BandId = Shader.PropertyToID("_RockBand");
@@ -74,6 +77,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
     static void Known()
     {
         Folder = System.IO.Path.Combine(Application.streamingAssetsPath, WallSets.FolderName);
+        IslandWorld.Current.Assets = Application.streamingAssetsPath;
         CliffsHanded.SeenBy(FromAfar);
         RockKept.Folder = On ? CacheFolder() : null;
         RockKept.Now = () => GameClock.WallNow;
@@ -217,6 +221,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         made.SetVector(GorgeOldId, g.gorgeLook.old);
         made.SetVector(GorgeDarkId, g.gorgeLook.dark);
         if (Painted(g.rock, layers) is { } painted) made.EnableKeyword(painted);
+        if (JoinedRock.GorgeIn(g.rock) == null && ((g.rock as JoinedRock)?.cliffs ?? g.rock) is IslandCliffs { cliffs: { stoned: true } }) made.EnableKeyword(GritKeyword);
         if (layers == null) return made;
         made.SetVector(LaidId, layers.Laid);
         made.SetVector(BeddedId, layers.Bedded);
@@ -275,6 +280,8 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             yield return null;
             from = GameClock.WorkerSeconds;
         }
+        g.hollowsFrom = GameClock.WorkerSeconds;
+        if (Camera.main is { } eye && eye != null) g.later?.Sees(eye.transform.position - island.Centre);
         g.later?.Begin();
         foreach (var wait in Joined(island, g)) yield return wait;
         g.kept = null;
@@ -438,21 +445,43 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             var g = island.Of<Made>();
             if (g.stream == null || g.root == null) continue;
             ShowWithTheIsland(island, g);
-            if (g.later != null)
-            {
-                Arrives(island, g);
-                continue;
-            }
             Taken(g);
             Fades(g);
             var from = eye.transform.position - island.root.transform.position;
+            g.later?.Sees(from);
+            Tells(island, g, from);
+            if (g.later is { Settled: false }) continue;
             float away = Mathf.Max(Mathf.Abs(from.x), Mathf.Abs(from.z)) - island.plan.half;
-            if (away > LooksFrom && g.stream.Held == g.stream.chunks.KeptCount) continue;
+            if (away > LooksFrom && (g.later != null || g.stream.Held == g.stream.chunks.KeptCount)) continue;
             if (away >= least) continue;
             least = away;
             nearest = island;
         }
-        if (nearest != null) Work(nearest, nearest.Of<Made>(), eye.transform.position - nearest.root.transform.position);
+        bool worked = nearest != null && Work(nearest, nearest.Of<Made>(), eye.transform.position - nearest.root.transform.position);
+        foreach (var island in islands.Raised)
+        {
+            if (island.root == null || island.raising != null || island.later != null || !island.solid || worked && island == nearest) continue;
+            if (island.Of<Made>() is { later: not null, stream: not null } g && g.root != null) Arrives(island, g);
+        }
+    }
+
+    const float Beside = 60f;
+
+    static void Tells(RaisedIsland island, Made g, Vector3 from)
+    {
+        double now = GameClock.WorkerSeconds;
+        if (g.cameNear < 0.0 && from.y < Beside && Mathf.Max(Mathf.Abs(from.x), Mathf.Abs(from.z)) < island.plan.half) g.cameNear = now;
+        if (g.hollowsTold || g.later is { Settled: false }) return;
+        g.hollowsTold = true;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "ROCK of {0} at {1:0} {2:0}: looked over again for hollows {3:0.0} s after it stood", island.plan.kind, island.Centre.x, island.Centre.z, now - g.hollowsFrom));
+    }
+
+    static void Fine(RaisedIsland island, Made g)
+    {
+        if (g.fineTold || g.cameNear < 0.0) return;
+        g.fineTold = true;
+        double now = GameClock.WorkerSeconds;
+        Debug.Log(string.Format(System.Globalization.CultureInfo.InvariantCulture, "ROCK of {0} at {1:0} {2:0}: as fine as it gets round one {3:0.0} s after one came, {4:0.0} s after it stood", island.plan.kind, island.Centre.x, island.Centre.z, now - g.cameNear, now - g.hollowsFrom));
     }
 
     static void Arrives(RaisedIsland island, Made g)
@@ -465,28 +494,35 @@ public sealed partial class BrokenCliffsStep : RaisingStep
 
     static IEnumerable Arriving(RaisedIsland island, Made g)
     {
-        var baking = new Queue<(CliffKey key, Shown shown)>();
+        var baking = new Queue<(CliffSolid solid, CliffKey key, Shown shown)>();
         double from = GameClock.WorkerSeconds;
-        while (g.later.Left > 0 || baking.Count > 0)
+        while (!g.later.Done || baking.Count > 0)
         {
             if (baking.Count > 0 && baking.Peek().shown.baking is null or { IsCompleted: true })
             {
-                var (key, shown) = baking.Dequeue();
+                var (solid, key, shown) = baking.Dequeue();
                 shown.baking = null;
                 if (shown.solidMesh != null) Harden(island, g, shown, true);
-                g.stream.Standing(key);
+                if (g.first.TryGetValue(key, out var first) && first == shown) g.stands[key] = solid;
+                else
+                {
+                    g.stream.Standing(key);
+                    TakesThePlace(island, g, key, solid);
+                }
+            }
+            else if (g.later.TakeFirst(out var stands))
+            {
+                var shown = new Shown();
+                g.first[stands.key] = shown;
+                Bakes(shown, stands);
+                baking.Enqueue((stands, stands.key, shown));
             }
             else if (g.later.Take(out var piece))
             {
                 var shown = DrawnAs(island, g, piece);
                 g.shown[piece.key] = shown;
-                if (!piece.solid.Empty)
-                {
-                    shown.solidMesh = SolidOf(piece.solid);
-                    var id = shown.solidMesh.GetEntityId();
-                    shown.baking = LowWork.Run(() => Physics.BakeMesh(id, false));
-                }
-                baking.Enqueue((piece.key, shown));
+                if (!piece.solid.Empty) Bakes(shown, piece.solid);
+                baking.Enqueue((piece.solid, piece.key, shown));
             }
             else if (g.later.Failed)
             {
@@ -505,7 +541,39 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             yield return null;
             from = GameClock.WorkerSeconds;
         }
+        g.stands.Clear();
         g.later = null;
+    }
+
+    static void Bakes(Shown shown, CliffSolid solid)
+    {
+        shown.solidMesh = SolidOf(solid);
+        var id = shown.solidMesh.GetEntityId();
+        shown.baking = LowWork.Run(() => Physics.BakeMesh(id, false));
+    }
+
+    static void TakesThePlace(RaisedIsland island, Made g, CliffKey key, CliffSolid solid)
+    {
+        var feet = FeetOn(island);
+        var before = feet is { } at ? Near(g, at) : null;
+        g.stands[key] = solid;
+        if (before != null && CliffFeet.Buried(before, Near(g, feet.Value), feet.Value) is { } freed) LandCrew.Mine.Strand(freed + island.root.transform.position, LandCrew.Mine.Yaw);
+        if (!g.first.Remove(key, out var first)) return;
+        if (first.solid != null)
+        {
+            island.colliders.Remove(first.solid);
+            first.solid.enabled = false;
+            RaisedIsland.Destroy(first.solid.gameObject);
+        }
+        Meshes(first);
+    }
+
+    static List<CliffSolid> Near(Made g, Vector3 feet)
+    {
+        var near = new List<CliffSolid>();
+        foreach (var (key, solid) in g.stands)
+            if (key.Away(feet) <= FreedWithin) near.Add(solid);
+        return near;
     }
 
     public override bool SolidAt(RaisedIsland island, Vector2 local) => island.Of<Made>() is not { later: not null, rock: { } rock } || !rock.InHole(local.x, local.y);
@@ -541,7 +609,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         }
     }
 
-    static void Work(RaisedIsland island, Made g, Vector3 eye)
+    static bool Work(RaisedIsland island, Made g, Vector3 eye)
     {
         g.stream.Look(eye);
         while (g.stream.Asks(out var key))
@@ -551,10 +619,12 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             g.making[key] = new Making { work = LowWork.Run(() => Work(plan, rock, asked)) };
         }
         var job = g.stream.Next();
-        if (job.work == CliffWork.Nothing) return;
-        if (!FrameShare.Now.Begin("BrokenCliffsStep.Work", GameClock.Frame, GameClock.WorkerSeconds)) return;
+        if (job.work == CliffWork.Nothing && !g.stream.Busy) Fine(island, g);
+        if (job.work == CliffWork.Nothing) return false;
+        if (!FrameShare.Now.Begin("BrokenCliffsStep.Work", GameClock.Frame, GameClock.WorkerSeconds)) return true;
         Did(island, g, job);
         FrameShare.Now.End(GameClock.WorkerSeconds);
+        return true;
     }
 
     static void Did(RaisedIsland island, Made g, CliffJob job)
@@ -696,10 +766,7 @@ public sealed partial class BrokenCliffsStep : RaisingStep
 
     static void Free(RaisedIsland island, Made g)
     {
-        var mine = LandCrew.Mine;
-        if (mine == null || mine.Aboard || mine.Hanging) return;
-        var from = island.root.transform.position;
-        var feet = mine.transform.position - from;
+        if (FeetOn(island) is not { } feet) return;
         var near = new List<CliffSolid>();
         bool under = false;
         foreach (var (key, shown) in g.shown)
@@ -710,8 +777,10 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         }
         if (!under) return;
         var freed = CliffFeet.Freed(near, feet);
-        if ((freed - feet).sqrMagnitude > 1e-4f) mine.Strand(freed + from, mine.Yaw);
+        if ((freed - feet).sqrMagnitude > 1e-4f) LandCrew.Mine.Strand(freed + island.root.transform.position, LandCrew.Mine.Yaw);
     }
+
+    static Vector3? FeetOn(RaisedIsland island) => LandCrew.Mine is { Aboard: false, Hanging: false } mine && mine != null ? mine.transform.position - island.root.transform.position : null;
 
     public static float? TopUnder(RaisedIsland island, Vector3 at)
     {
@@ -727,6 +796,8 @@ public sealed partial class BrokenCliffsStep : RaisingStep
             if (making.baking is { IsCompleted: false }) return true;
         foreach (var shown in g.shown.Values)
             if (shown.baking is { IsCompleted: false }) return true;
+        foreach (var shown in g.first.Values)
+            if (shown.baking is { IsCompleted: false }) return true;
         return false;
     }
 
@@ -739,8 +810,11 @@ public sealed partial class BrokenCliffsStep : RaisingStep
         g.arriving = null;
         foreach (var making in g.making.Values) making.baking?.Wait();
         foreach (var shown in g.shown.Values) Meshes(shown);
+        foreach (var shown in g.first.Values) Meshes(shown);
         foreach (var mesh in g.darkMeshes) RaisedIsland.Destroy(mesh);
         g.shown.Clear();
+        g.first.Clear();
+        g.stands.Clear();
         g.dark.Clear();
         g.darkMeshes.Clear();
         g.letJoinedGo?.Invoke();

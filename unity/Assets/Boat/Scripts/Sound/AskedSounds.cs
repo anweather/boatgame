@@ -28,6 +28,7 @@ public sealed class AskedSounds : Sounds.IAnswer
         foreach (var (group, recipe) in AskedRecipes.Played) all[recipe.name] = new Made(group, () => Noise.Once(recipe));
         foreach (var recipe in WhaleRecipes.All) all[recipe.name] = new Made(WhalesGroup, () => Noise.Once(recipe));
         foreach (var recipe in CliffRecipes.All) all[recipe.name] = new Made("Cliff", () => Noise.Once(recipe));
+        foreach (var recipe in PlankRecipes.All) all[recipe.name] = new Made("Cliff", () => Noise.Once(recipe));
         foreach (var (group, recipe) in AskedRecipes.Played)
         {
             var takes = AskedRecipes.TakesOf(recipe.name);
@@ -47,7 +48,7 @@ public sealed class AskedSounds : Sounds.IAnswer
     static void EveryoneAhead()
     {
         foreach (var (name, made) in recipes)
-            if ((made.group != WhalesGroup || WhalesSwitch.On) && !name.StartsWith(CastleRecipes.Mark)) Noise.Ahead(name, made.make);
+            if ((made.group != WhalesGroup || WhalesSwitch.On) && !name.StartsWith(CastleRecipes.Mark) && !name.StartsWith(DamRecipes.Mark)) Noise.Ahead(name, made.make);
     }
 
     static string TakeName(string name, int take) => take == 0 ? name : name + " #" + take;

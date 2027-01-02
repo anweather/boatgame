@@ -21,6 +21,9 @@ public static class Program
         if (args.Contains(LandFirst.Flag)) LandFirst.By = CitiesFirst();
         if (args.Length > 2 && args[0] == "brooks-wait") return BrooksSeen.Wait(int.Parse(args[1]), args.Skip(2).Where(a => a[0] != '-').ToArray());
         if (args.Length > 2 && args[0] == "brooks") return BrooksSeen.Say(int.Parse(args[1]), args.Skip(2).Where(a => a[0] != '-').ToArray());
+        if (args[0] == "ledges") return PathStepsLaid.LedgesSaid(args.Skip(1).Where(a => a[0] != '-').Select(int.Parse));
+        PathStepsLaid.Ledges();
+        if (args[0] == "path-steps") return PathStepsLaid.Said(int.Parse(args[1]), args.Skip(2).Where(a => a[0] != '-').ToArray());
         if (args[0] == "landing-sand") return LandingSandLaid.Write(args[1], args.Length > 2);
         if (args[0] == "stand-list") return StandWait.List(int.Parse(args[1]));
         if (args[0] == "stand-print") return StandWait.Print(int.Parse(args[1]), args[2].Split(','), args.Contains("--played"), args.Contains("--kept"));
@@ -42,6 +45,7 @@ public static class Program
             Console.WriteLine($"{{\"today\":{Lit(false)},\"new\":{Lit(true)}}}");
             return 0;
         }
+        if (args[0] == "dam-again") return DamScene.Again(args[1], args[2].Split(','), float.Parse(args[3], Inv), float.Parse(args[4], Inv), args[5].Split(',').Select(x => float.Parse(x, Inv)).ToArray());
         if (args[0] == "find") return Find(args.Skip(1).Select(int.Parse));
         if (args[0] == "home")
         {
@@ -289,8 +293,10 @@ public static class Program
         GorgeLaid.Again = args.Contains("--again");
         GorgesAnswered.Fill();
         CliffsAnswered.Fill();
+        MadeIslands.TownStands = CityStands.Of;
         CliffsHanded.SeenBy(BrokenCliffsStep.FromAfar);
         BrokenCliffsStep.On = args.Contains("--cliffs");
+        IslandWorld.Current.PlankWalks = args.Contains("--planks");
         CliffLayersSwitch.On = args.Contains("--layers");
         PlaceScene.Rock = ValleyRockSwitch.In(args);
         IslandWorld.Current.CliffFeet = args.Contains(CliffFeetSwitch.Asked);
@@ -329,10 +335,11 @@ public static class Program
         HomeFall.On = args.Contains("--home-fall");
         CutLeaves.On = args.Contains("--cut-leaves");
         TroddenLook.Shown = args.Contains("--trodden");
+        IslandWorld.Current.PathSteps = args.Contains("--path-steps");
         UnderfootLook.On = args.Contains("--underfoot");
         if (CutLeaves.On)
         {
-            var own = args[3] == "valley" && PlaceScene.River ? IslandLeaves.Of("downs") : args[3] is "cay" or "near" or "valley" or "home" ? null : args[3] == "forest" ? LeafSheet.Forest : args[3].StartsWith("hulks") ? IslandLeaves.Of(HulkScene.RecipeOf(Word(args, "recipe")).land.biome) : DirtScene.Is(args[3]) ? IslandLeaves.Of(DirtScene.Biome(args[3])) : FreshScene.Is(args[3]) ? IslandLeaves.Of(FreshScene.RecipeOf(Word(args, "recipe")).land.biome, LifeFirst.On) : IslandLeaves.Of(IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3])).recipe.biome.id);
+            var own = args[3] == "valley" && PlaceScene.River ? IslandLeaves.Of("downs") : args[3] == "dam" ? IslandLeaves.Of(DamSpared.GrowsAs) : args[3] is "cay" or "near" or "valley" or "home" ? null : args[3] == "forest" ? LeafSheet.Forest : args[3].StartsWith("hulks") ? IslandLeaves.Of(HulkScene.RecipeOf(Word(args, "recipe")).land.biome) : DirtScene.Is(args[3]) ? IslandLeaves.Of(DirtScene.Biome(args[3])) : FreshScene.Is(args[3]) ? IslandLeaves.Of(FreshScene.RecipeOf(Word(args, "recipe")).land.biome, LifeFirst.On) : IslandLeaves.Of(IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3])).recipe.biome.id);
             Stands.Sheet = own;
             if (PlaceScene.River) SheetTo(Path.Combine(folder, $"sprays{Stand.OwnSheet + 1}.f32"), IslandSprayPaint.Sheet(IslandLeaves.Of(args[3] == "valley" ? "pines" : "downs").Value));
             if (own is { } sheet) SheetTo(Path.Combine(folder, $"sprays{Stand.OwnSheet}.f32"), IslandSprayPaint.Sheet(sheet));
@@ -342,6 +349,11 @@ public static class Program
         else if (DirtScene.Is(args[3])) DirtScene.Write(folder, seed, args[3], asked, view, args.Contains("--plants"));
         else if (FreshScene.Is(args[3])) FreshScene.Write(folder, seed, args[3], asked, view, args.Contains("--plants"));
         else if (args[3] is "cay" or "near" or "valley") PlaceScene.Write(folder, seed, args[3], asked, view, args.Contains("--plants"));
+        else if (args[3] == "dam")
+        {
+            var lies = (Word(args, "dam") ?? "30.25,0,0").Split(',').Select(x => float.Parse(x, Inv)).ToArray();
+            DamScene.Write(folder, seed, asked, view, args.Contains("--plants"), lies[0], lies[1], lies[2]);
+        }
         else if (args[3] is "home" or "forest") HomeScene.Write(folder, seed, args[3], asked, view, args.Contains("--plants"));
         else Scene.Write(folder, seed, IslandLayout.All(seed, IslandWorld.Current.HandMade(seed)).First(p => p.key == int.Parse(args[3])), asked, view, args.Contains("--plants"));
         return 0;

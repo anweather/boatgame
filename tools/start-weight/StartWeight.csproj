@@ -14,7 +14,7 @@
     <NoWarn>$(NoWarn);CS1591;CS0649;CS0414</NoWarn>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../../core/Tests.Integration.Starts/HeapWalk.cs" Link="HeapWalk.cs" />
+    <Compile Include="../../core/Tests.Integration.Starts/HeapStepped.cs" Link="HeapStepped.cs" />
     <Compile Include="../../core/Tests.Integration.Starts/VoyageHeld.cs" Link="VoyageHeld.cs" />
     <Compile Include="../../unity/Assets/Boat/Scripts/City/Game/CityIndoorShapes.cs" Link="Game/CityIndoorShapes.cs" />
     <ProjectReference Include="../../core/World/World.csproj" />

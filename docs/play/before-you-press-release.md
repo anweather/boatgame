@@ -1,6 +1,6 @@
 # Before you press release: what only you can answer, and what only you do
 
-**No release from develop before #1830 is closed** (1 January 2027): six great cities hold a player, the worst a pit of 369 square metres in world 4's cone city.
+**No release from develop before #1830 and #1838 are closed** (2 January 2027): the pits that held a player in six great cities are gone with round 38, but 21 m of shore in world 1's cliff city (594.6, 150.3) has no way out of the water that the check can find. On a volcano island in world 3 (536150048) a shaft 28 m deep holds a player (#1838).
 
 For 0.0.14, 24 December. The long version: `the-papers.md`, `next-release-steps.md`. No lawyer has read this.
 

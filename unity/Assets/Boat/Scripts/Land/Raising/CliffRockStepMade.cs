@@ -5,7 +5,7 @@ using UnityEngine;
 // The forest island's cliffs (C185), the half the core holds: how near the eye each chunk of the cut rock is shown at which level, the chunks made at 2 m on a worker with the island, which finer chunks a coarse one holds, and the joints' rows the cliff shader reads; drawing and streaming them in Unity is CliffRockStep.cs.
 public sealed partial class CliffRockStep : RaisingStep
 {
-    public const float FineReach = 64f, FineLetGo = 80f, NearReach = 150f, NearLetGo = 180f, SliceMs = 2f;
+    public const float FineReach = 64f, FineLetGo = 80f, NearReach = 150f, NearLetGo = 180f;
     public const int MostMaking = 3;
 
     public sealed partial class Chunk

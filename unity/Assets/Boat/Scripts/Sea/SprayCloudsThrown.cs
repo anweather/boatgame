@@ -83,7 +83,7 @@ public sealed class SprayCloudsThrown
             if (!shores.TryGetValue(p.centre, out var s))
             {
                 var plan = p;
-                shores[p.centre] = s = new Shore { finding = Task.Run(() => SeaCliffs.Of(plan)) };
+                shores[p.centre] = s = new Shore { finding = LowWork.Run(() => SeaCliffs.Of(plan)) };
             }
             watched.Add(s);
         }

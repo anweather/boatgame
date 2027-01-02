@@ -37,6 +37,7 @@ public static class BrookGrowth
         var p = s.at + new Vector2(-s.way.y, s.way.x) * (side * (s.half + off)) + s.way * ((U(1) - 0.5f) * 0.25f);
         if (!land.Beside(p, out var beside) || beside.beyond < Edge * 0.8f) return;
         var here = land.At(p);
+        if (land.DownTheFace(p, here)) return;
         float pick = U(2), grown = U(3), turn = U(4), thick = Mathf.Clamp01(0.62f + 0.75f * clump) * Mathf.Lerp(1f, 0.4f, far * far);
         var lean = -new Vector2(-s.way.y, s.way.x) * side;
         void Put(IslandPlant kind, int shapes, float size, float high, float leans)

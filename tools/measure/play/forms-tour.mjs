@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync
 import path from 'node:path';
 import { here, normalGame, playing, root, startGame, stopGames, unityDir } from '../../lib/machine.mjs';
 import { keptFolder, kinds, metaFor, nameOf } from '../../lib/firstmet.mjs';
-import { addedByName, argsOf, counted, doneByItself, kept, starts, switchesOf, told, trimmed } from '../../lib/forms-tour.mjs';
+import { addedByName, argsOf, counted, doneByItself, filled, kept, starts, switchesOf, told, trimmed } from '../../lib/forms-tour.mjs';
 import { passNamed, rare } from '../../lib/forms-where.mjs';
 import { versionOf } from '../../lib/reopen.mjs';
 import { walk } from '../../check/unity-compile/assemblies.mjs';
@@ -25,7 +25,7 @@ const only = after('--only')?.split(',') ?? null;
 if (strange.length || only?.some((n) => !starts.some((s) => s.name === n))) { console.log(usage); process.exit(1); }
 if (process.platform !== 'win32') { console.log(`the tour is the PC's (Direct3D 11, where Unity keeps no pipeline states); the Mac's recording is node tools/measure/play/forms.mjs record\n${usage}`); process.exit(1); }
 
-const raw = path.join(root, 'unity', 'Builds', 'forms-tour'), files = path.resolve(after('--folder') ?? path.join(root, 'docs', 'work', 'reviews', 'sixth-build', 'folder'));
+const raw = path.join(root, 'unity', 'Builds', 'forms-tour'), files = path.resolve(after('--folder') ?? path.join(root, 'docs', 'work', 'reviews', 'seventh-build', 'folder'));
 const read = (f) => readFileSync(path.join(root, f), 'utf8'), switchesHere = read('unity/Assets/Boat/Scripts/World/CommandLine.cs');
 const standing = starts.filter((s) => !s.needs || switchesHere.includes(`new("${s.needs}"`)), missing = starts.filter((s) => !standing.includes(s));
 for (const s of missing) console.log(`${s.name}: not in this game yet (it has no ${s.needs})`);
@@ -80,7 +80,7 @@ async function shadersHere() {
 }
 
 async function join() {
-  const places = standing.flatMap((s) => { const folder = path.join(raw, s.name); return (existsSync(folder) ? readdirSync(folder) : []).filter((f) => f.endsWith('.forms.txt')).sort().map((f) => ({ start: s.name, name: f.slice(0, -'.forms.txt'.length), text: readFileSync(path.join(folder, f), 'utf8') })); });
+  const places = standing.flatMap((s) => { const folder = path.join(raw, s.name), walked = path.join(folder, 'walk.log'), log = existsSync(walked) ? readFileSync(walked, 'utf8') : ''; return (existsSync(folder) ? readdirSync(folder) : []).filter((f) => f.endsWith('.forms.txt')).sort().map((f) => ({ start: s.name, name: f.slice(0, -'.forms.txt'.length), text: filled(readFileSync(path.join(folder, f), 'utf8'), f.slice(0, -'.forms.txt'.length), log) })); });
   const lacking = standing.filter((s) => !places.some((p) => p.start === s.name));
   if (lacking.length) { console.log(`NOT kept: not recorded on this machine yet: ${lacking.map((s) => s.name).join(', ')}. What was recorded stays in ${raw}: --only ${lacking.map((s) => s.name).join(',')}`); return 1; }
   const strangers = places.filter((p) => !p.text.startsWith(`# ${kinds.Windows},`));

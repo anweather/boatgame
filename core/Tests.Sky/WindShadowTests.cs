@@ -2,6 +2,7 @@
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -261,8 +262,16 @@ public class WindShadowTests
     {
         string scripts = Path.Combine(IslandsKeptInTheCore.Root(), "unity", "Assets", "Boat", "Scripts");
         foreach (string file in Directory.GetFiles(scripts, "*.cs", SearchOption.AllDirectories))
+        {
+            string before = "";
             foreach (string line in File.ReadAllLines(file))
-                if (!line.Contains("class ") && line.Contains(".WindAt(") && line.Contains(".Gust(")) Assert.Fail($"{Path.GetFileName(file)}: {line.Trim()}: WindAt has the gust and the lee in it already");
+            {
+                var kept = Regex.Match(before, @"(\w+) = .*\.WindAt\(");
+                bool twice = line.Contains(".WindAt(") && line.Contains(".Gust(") || kept.Success && Regex.IsMatch(line, $@"\.Gust\(.*\b{kept.Groups[1].Value}\b");
+                if (!line.Contains("class ") && twice) Assert.Fail($"{Path.GetFileName(file)}: {line.Trim()}: WindAt has the gust and the lee in it already");
+                before = line;
+            }
+        }
         string sky = File.ReadAllText(Path.Combine(scripts, "Sky", "Sky.cs"));
         StringAssert.Contains("LandAndSeaBreeze.Blow(OwnWindHere, RuiningStorm.Hushes(Here.storm, at, systems.ruin), BreezeHere, still)", sky, "the sky in play blows as WeatherHereNow and WeatherAhead do");
         StringAssert.Contains("shadowedShare = now.Shadowed;", File.ReadAllText(Path.Combine(scripts, "Sea", "SeaWeatherFelt.cs")));
