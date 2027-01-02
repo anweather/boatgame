@@ -8,6 +8,7 @@ using UnityEngine.Experimental.Rendering;
 public sealed class WarmByName : MonoBehaviour
 {
     const int MostAtOnce = 4, MostInTheDark = 64, OverAll = -1000;
+    const string InADarkPlace = "DARK_PLACES";
     const float ShutFor = StartHold.FormsFor, AskedAgainPast = 400f;
 
     readonly FormsHere here = new();
@@ -61,7 +62,7 @@ public sealed class WarmByName : MonoBehaviour
         stood = at;
         int world = Islands.Instance != null ? Islands.Instance.seed : GroundHere.FirstSeed;
         double Off(FormList l) => WarmOrder.Off(l, world, at.x, at.y);
-        if (order == null) order = new WarmOrder(lists, Off, here.Has);
+        if (order == null) order = new WarmOrder(lists, Off, here.Has, InADarkPlace);
         else order.Stand(Off);
     }
 
@@ -84,7 +85,7 @@ public sealed class WarmByName : MonoBehaviour
         if (dark) InTheDark();
         else if (order.Done(false)) Ends();
         else Beside();
-        if (Castaway.Instance is { } start) start.Hold.FormsInHand = !GameClock.Scripted && enabled && order.WantsTheDark;
+        if (Castaway.Instance is { } start) (start.Hold.FormsInHand, start.Hold.FormsAreNew) = (!GameClock.Scripted && enabled && order.WantsTheDark, order.New);
     }
 
     bool Opens()
@@ -111,7 +112,7 @@ public sealed class WarmByName : MonoBehaviour
 
     void InTheDark()
     {
-        var next = order.Next(true, WarmOrder.DarkFrameMs, MostInTheDark);
+        var next = order.Next(true, order.New ? WarmOrder.NewFrameMs : WarmOrder.DarkFrameMs, MostInTheDark);
         if (next.Count == 0) return;
         Waited();
         long from = GameClock.Ticks;
@@ -139,7 +140,7 @@ public sealed class WarmByName : MonoBehaviour
     {
         double ms = System.Math.Max(held, pace.Beyond(FramePhases.Now.Ms));
         pace.Took(ms, batch.Count, WarmPace.FrameMs);
-        order.Took(batch, ms);
+        order.Took(batch, ms, false);
         batch = null;
     }
 

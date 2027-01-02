@@ -364,4 +364,28 @@ public class WhalesTests
         }
         return (saw, met, metres);
     }
+
+    sealed class NoIslandsMade : IIslandSource
+    {
+        public void In(int worldSeed, int i, int j, List<IslandPlan> into) { }
+    }
+
+    [Test]
+    public void ARoadKeepsItsPlacesWhenTheLandChangesAndANewOneIsAskedFor()
+    {
+        var before = IslandWorld.Use(new IslandWorld());
+        try
+        {
+            var was = Roads(1);
+            var at = was.At(9, 4.5);
+            Assert.AreSame(was, was.AsTheLandIs);
+            IslandWorld.Current.Source = new NoIslandsMade();
+            Assert.AreEqual(at, was.At(9, 4.5));
+            var now = was.AsTheLandIs;
+            Assert.AreNotSame(was, now);
+            Assert.IsTrue(now.Like(was));
+            Assert.IsFalse(Roads(2).Like(was));
+        }
+        finally { IslandWorld.Use(before); }
+    }
 }

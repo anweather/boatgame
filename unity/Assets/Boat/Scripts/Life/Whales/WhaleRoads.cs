@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -11,10 +12,10 @@ public sealed class WhaleRoads
 
     readonly int seed;
     readonly double daySeconds;
-    readonly Dictionary<long, Vector2> bends = new();
+    readonly ConcurrentDictionary<long, Vector2> bends = new();
     readonly object bending = new();
     readonly List<IslandPlan> islands = new();
-    int sources;
+    readonly int sources;
 
     public WhaleRoads(int seed, double daySeconds)
     {
@@ -24,6 +25,10 @@ public sealed class WhaleRoads
     }
 
     public int Seed => seed;
+
+    public bool Like(WhaleRoads other) => seed == other.seed && daySeconds == other.daySeconds;
+
+    public WhaleRoads AsTheLandIs => sources == IslandPlan.Sources ? this : new WhaleRoads(seed, daySeconds);
 
     static int EdgesOf(int road) => road < Rows ? Columns : 2 * ColumnEdges;
 
@@ -37,16 +42,9 @@ public sealed class WhaleRoads
         long rounds = (long)System.Math.Floor(n / (double)all);
         int at = (int)(n - rounds * all);
         long key = road * 100000L + at;
-        Vector2 place;
-        lock (bending)
-        {
-            if (sources != IslandPlan.Sources)
-            {
-                bends.Clear();
-                sources = IslandPlan.Sources;
-            }
-            if (!bends.TryGetValue(key, out place)) bends[key] = place = Found(road, at);
-        }
+        if (!bends.TryGetValue(key, out var place))
+            lock (bending)
+                if (!bends.TryGetValue(key, out place)) bends[key] = place = Found(road, at);
         return road < Rows ? new Vector2(place.x + rounds * World.Around, place.y) : place;
     }
 
@@ -117,6 +115,14 @@ public sealed class WhaleRoads
             Gather(Rows + c, 2f * ColumnEdges - up, wide, xz, within, world, into);
         }
     }
+
+    public void Ahead(List<WhaleGroup> groups, double world, double seconds)
+    {
+        foreach (var g in groups)
+            for (double t = 0.0; t <= seconds; t += AheadStep) PlaceAt(g.road, g.place, world + t);
+    }
+
+    const double AheadStep = 20.0;
 
     void Gather(int road, float middle, float wide, Vector2 xz, float within, double world, List<WhaleGroup> into)
     {

@@ -105,4 +105,15 @@ public class StartHoldTests
     {
         Assert.AreEqual("START one can move 9.5 s after the click: the engine 1.5, the scene 4.0, the cay solid 3.0 later, let go 1.0 after that", StartHold.FromTheClick(1.5, 4.0, 7.0, 8.0));
     }
+
+    [Test]
+    public void ANewVersionsFirstStartWaitsLongerForItsFormsAndSaysWhy()
+    {
+        var hold = new StartHold { FormsInHand = true, FormsAreNew = true };
+        hold.Step(1f, true, true, false, false);
+        float waited = 0f;
+        for (; hold.Step(0.5f, true, true, false, false) && waited < 100f; waited += 0.5f)
+            if (waited > StartHold.FormsFor) Assert.AreEqual(StartHold.FirstTime, hold.Line);
+        Assert.That(waited, Is.EqualTo(StartHold.FormsForTheFirstTime).Within(1f));
+    }
 }

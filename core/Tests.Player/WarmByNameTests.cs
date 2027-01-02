@@ -112,6 +112,32 @@ public class WarmByNameTests
     }
 
     [Test]
+    public void AFrameThatWasLongForAnotherReasonMakesNoFormDear()
+    {
+        var order = Order(_ => true, Many("near", 40, 1.0), Many("far", 200, 2.0));
+        for (int i = 0; i < 40;)
+        {
+            var next = order.Next(true, WarmOrder.DarkFrameMs, 8);
+            order.Took(next, next.Sum(f => f.ms));
+            i += next.Count;
+        }
+        var beside = order.Next(false, WarmPace.FrameMs, 4);
+        order.Took(beside, 1100.0, false);
+        Assert.That((order.Factor, order.DearLeft), Is.EqualTo((1.0, 0)), "only what was timed by itself behind the dark says how fast this card is");
+    }
+
+    [Test]
+    public void AFormIsMadeBothWithAndWithoutTheWordThatComesLater()
+    {
+        var lists = new List<FormList> { Listed("valley", ("Cliff | LIT | A", 2.0), ("Cliff | LIT | A DARK", 2.0), ("Cliff | LIT | B", 1.0), ("Sea | LIT | -", 1.0)) };
+        var order = new WarmOrder(lists, _ => 0.0, f => f.shader == "Cliff" || f.on.Count == 0, "DARK");
+        var made = new List<string>();
+        while (!order.Done(true)) made.AddRange(order.Next(true, 60.0, 64).Select(f => f.form.name));
+        Assert.That(made, Is.EqualTo(new[] { "Cliff | LIT | A", "Cliff | LIT | A DARK", "Cliff | LIT | B", "Sea | LIT | -", "Cliff | LIT | B DARK" }));
+        Assert.That((order.All, order.Gone), Is.EqualTo((5, 0)), "a shader without the word is asked for nothing");
+    }
+
+    [Test]
     public void TheNearestPlaceComesFirstAndAFormTwoPlacesAskForIsMadeOnce()
     {
         var shared = ("Boat/Land | LIT | A", 1.0);
@@ -185,5 +211,16 @@ public class WarmByNameTests
             order.Took(next, next.Sum(f => f.ms));
         }
         Assert.That(frames / 60.0, Is.LessThan(60.0), "at sixty frames a second");
+    }
+
+    [Test]
+    public void AMachineThatHasKeptNoneIsNewAndOneThatHasIsNot()
+    {
+        foreach (var (slower, isNew) in new[] { (1.0, false), (3.0, false), (20.0, true) })
+        {
+            var order = Order(_ => true, Many("near", 40, 1.0));
+            Played(order, true, slower);
+            Assert.That(order.New, Is.EqualTo(isNew), slower + " times");
+        }
     }
 }

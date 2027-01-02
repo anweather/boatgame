@@ -109,7 +109,10 @@ which world one stood, then a form a line with what it took. No `.graphicsstate`
 | one plays | the rest, the nearest place first, told anew every 400 m | 3 ms, four forms at most (`WarmPace`) |
 
 - **No form over 5 ms is made while one plays.** One that is left when the dark ends stays to be met; the log's `WARM AHEAD done` line counts them ("dear ones left to be met").
-- The 5 ms are this machine's: what it took so far against what the list says gives a factor, and a list from a faster card is read by it.
+- The 5 ms are this machine's: what it took behind the dark, timed by itself, against what the list says gives a factor, and a list from a faster card is read by it.
+  A batch made while one plays says nothing of it (2027-01-01: a long frame beside one had made 27 cheap forms dear, and they were left to be met).
+- **Each form is made with `DARK_PLACES` too, where its shader knows the word:** it comes on once a dark place is near, and a cliff drawn with it for the
+  first time held the game for a second, in the valley twice and at the great fall (2027-01-01).
 - **A list that is old, broken, of another card or another game does no harm:** what the build has no more is asked for by name, answered with no and counted; a list of another kind of drawing is empty. `WarmByNameTests` has a test for each.
 - Once a list is there the next build leaves `ShadersMet` out.
 
