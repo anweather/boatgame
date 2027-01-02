@@ -18,20 +18,27 @@
   "likes": {"loth": "she says little and it is true", "rar": "one always knows where he is"},
   "avoids": {"kas": "he comes down to tell her what she has already heard"},
   "hands": "Lays small shells in a row on her knee, takes one away, puts it back.",
-  "never": {"of": "That she counts the boats, every dusk, and is afraid of the evening the number is wrong.", "see": "Her lips move when a sail comes round. She breathes out when it is tied up. If you ask, it is the view."},
+  "found": [{"if": "knows zers", "is": "This player has heard from you that the old amber lantern at the caps is yours: you hung it once, the summer before you married, and never went back. You would never say that you miss it; you say it must be old by now."}],
+  "small": [
+    {"key": "neth", "is": "Neth has begun the same story since last winter. She has not ended it for him yet.", "says": "same story|begun .*story"},
+    {"key": "shell", "is": "One of her shells is a tooth. Nobody who plays with her has noticed.", "says": "\\btooth\\b"},
+    {"key": "plank", "is": "The third plank of the dock complains. She asked them not to mend it, so she hears who comes.", "says": "third plank"},
+    {"key": "tea", "is": "She takes her coconut water warm, and says it is for the bones.", "says": "coconut water|for the bones"}
+  ],
+  "never": {"of": "That she counts the boats, every dusk, and is afraid of the evening the number is wrong.", "see": "Her lips move when a sail comes round. She breathes out when it is tied up. If you ask, it is the view.", "words": "counts|counting|number is wrong"},
   "wants": {
     "small": {"what": "Somebody beside her at the dock's end until the light has gone.", "shows": "She sits at one side of the last plank and smooths the place next to her.", "by": [{"does": "sit", "with": "zer", "at": "home"}, {"does": "wait", "with": "zer", "at": "home"}], "then": "wait by them", "mark": "From then on she sits with that much room beside her, on that side, every dusk.", "else": "Neth comes, sits down, and is asleep before the sun is."},
     "middling": {"what": "To know whether the old amber lantern over at the caps still hangs.", "shows": "At dusk she turns to the caps on the horizon, lifts one finger, looks past it, and puts it down.", "by": [{"does": "sail", "with": "raft", "to": "caps", "at": "home"}, {"does": "look", "with": "old-lantern", "at": "caps"}, {"does": "say", "with": "zer", "at": "home"}], "then": "look horizon", "mark": "She no longer lifts the finger. She nods that way once, as one nods to a neighbour.", "else": "She says it hangs, and asks nobody."},
     "large": {"what": "A second lantern beside the old one, so that it has company.", "shows": "She lays one shell on the plank, looks at it, and lays another beside it.", "by": [{"does": "sail", "with": "raft", "to": "caps", "at": "home"}, {"does": "hang", "with": "lamp-line", "at": "caps"}, {"does": "say", "with": "zer", "at": "home"}], "then": "sit dock-end", "mark": "The lantern hangs there for everybody. On her plank at dusk lie two shells.", "else": "She lays the second shell every dusk and takes it home again."}
   },
-  "main": "When she was young, the summer before she married, she crossed to the caps once and hung a lantern there. She never went back. She has told nobody, not from shame: nobody asked. She does not know who has kept it alight. She would never say that she misses it; she says it must be old by now. She is not sad. She has had fifty good years with a man who falls asleep in the middle of them, and would not give one back. What she wants from the young is that they go, and that they come in again. She never tells anybody not to sail. She may say what the wind is.",
+  "main": "She is not sad. She has had fifty good years with a man who falls asleep in the middle of them, and would not give one back. What she wants from the young is that they go, and that they come in again. She never tells anybody not to sail. She may say what the wind is.",
   "plan": {"counts": "At dusk go to the dock's end and stay until the boats are in.", "asks-loth": "Find out from Loth what floats and what is only wood.", "listens-to-neth": "Sit with Neth in the shade and let him begin things.", "watches-the-caps": "Look over to the caps as their light comes."},
   "grows": {
     "stranger": "She has heard you before you saw her. She keeps her back to you and says what your steps are like.",
     "known": "She moves over before you arrive. She lays a shell down on your side of the plank and does not explain it.",
     "relied": "She leaves the dock while you are still out, because it is you; and she tells you a number.",
     "five": ["You land. She says whose feet are heavy and looks at the water.", "You sit beside her at dusk. Neither of you says much. You stay to the end.", "You sail off. When you come in she is already walking home, slowly.", "She lifts one finger to the caps while you look on, and lets you ask.", "You come back from there. She asks only: \"Well?\" You tell her. She lays down a shell."],
-    "wrong": "You laugh at her counting before others, or take the raft out at dusk without a look while she calls the wind.",
+    "wrong": "You laugh at her moving lips before others, or take the raft out at dusk without a look while she calls the wind.",
     "gone": "She is polite. She says \"How nice\" and sits in the middle of the plank.",
     "mended": "Come in before dark, tie up, and stand where she can hear you. She makes room, not at once."
   }

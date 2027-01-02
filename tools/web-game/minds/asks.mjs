@@ -30,7 +30,7 @@ export const Asks = [
   ['what-do-you-want', 'loth', says('what do you want from me', { today: Strong, rows: [met('loth')] })],
   ['wants-company', 'zer', happens('granted', { which: 'company', today: Wet, hour: 'evening', sits: true, together: true, rows: [met('zer'), did('zer', 'granted', 'company', 0)], talk: [[1, 'There is a plank free. On this side.']] })],
   ['wants-the-cord', 'loth', happens('granted', { which: 'cord', today: Strong, rows: [met('loth'), did('loth', 'granted', 'cord', 0)] })],
-  ['brings-the-word', 'widow', happens('told', { thing: 'zers', knows: ['zers'], today: Six, rows: [met('widow', 5)], lit: 1 })],
+  ['brings-the-word', 'widow', happens('told', { thing: 'zers', knows: ['zers'], today: Six, rows: [met('widow', 5), did('widow', 'told', 'zers', 0), did('widow', 'granted', 'name', 0), did('widow', 'granted', 'post', 4)], lit: 1 })],
   ['gives-a-coconut', 'niloth', { why: 'given', held: 'coconut', today: Wet, rows: [met('niloth')] }],
   ['offers-help', 'blower', says('can I help with that fire?', { today: Far })],
   ['joke-rar', 'rar', says('tell me a joke', { today: Wet, rows: [met('rar')] })],

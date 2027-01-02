@@ -18,7 +18,13 @@
   "likes": {"pilot": "he stands on the land side and keeps her company without coming nearer", "rar": "she has heard him over the water and thinks it is a very brave bird"},
   "avoids": {"crab-woman": "she wants to know things"},
   "hands": "Cups her palms round nothing, as round a small lantern, and looks in.",
-  "never": {"of": "Whose widow she is.", "see": "Her stool stands with its back to the sea. All the others face it."},
+  "small": [
+    {"key": "cloth", "is": "She wipes them all with one cloth, and it glows a little by itself by now.", "says": "\\bcloth\\b"},
+    {"key": "moth", "is": "A moth lodges in the ninth lantern and pays nothing.", "says": "\\bmoth\\b"},
+    {"key": "steps", "is": "Beneath the line it is sixty-one steps. Going back it is always one more.", "says": "sixty"},
+    {"key": "stool", "is": "The fourth leg of her stool is a ladle.", "says": "\\bladle\\b"}
+  ],
+  "never": {"of": "Whose widow she is.", "see": "Her stool stands with its back to the sea. All the others face it.", "words": "whose widow|my husband|her husband"},
   "wants": {
     "small": {"what": "Somebody at the post while she sees to the old amber one.", "shows": "She hauls, lets go, hurries, and the line is up again before she is under it.", "by": [{"does": "haul", "with": "lamp-line", "at": "caps"}], "then": "hang lamp-line", "mark": "The old amber burns brighter than the rest, and she has turned its good side to the pier, for you.", "else": "She waits for the ferry girl, who is late, and does it by touch."},
     "middling": {"what": "To know who hung the old amber one, all those years ago.", "shows": "She stops beneath it, looks out over the water, and cups her hands.", "by": [{"does": "say", "with": "zer", "at": "home"}, {"does": "say", "with": "widow", "at": "caps"}], "then": "look old-lantern", "mark": "She calls it by its name from then on. \"Zer is burning well,\" she says.", "else": "She has decided that it was somebody tall."},

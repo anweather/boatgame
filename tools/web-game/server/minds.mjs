@@ -2,10 +2,12 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { mostOf, paidFor } from './purse.mjs';
+import { Steers } from './steering.mjs';
 
 const home = ['./minds/', '../minds/'].map((d) => new URL(d, import.meta.url)).find((d) => existsSync(fileURLToPath(new URL('world.js', d)))), read = (f) => JSON.parse(readFileSync(new URL(f, home), 'utf8')), part = (f) => import(new URL(f, home).href);
-const [{ World }, { keepsTo, passes, sayIn, soFar }, { sound }, { Shape, now: nowOf, onceMore, stands }, { asksMachine, isRude }, { Depth, isDeep, talkOf, thinksNow, tierOf }, { isRow, Memory }, { atOnce, nameIn, partOf }] = await Promise.all(['world.js', 'deeds.js', 'moment.js', 'prompt.js', 'scripted.js', 'tiers.js', 'memory.js', 'knock.js'].map(part));
+const [{ World }, { keepsTo, passes, sayIn, soFar }, { sound }, { Shape, now: nowOf, onceMore, stands }, { asksMachine, isRude }, { Depth, isDeep, talkOf, thinksNow, tierOf }, { isRow, Memory }, { atOnce, nameIn, partOf }, { Files, steeringOf, wrongIn, wrongInSheet }] = await Promise.all(['world.js', 'deeds.js', 'moment.js', 'prompt.js', 'scripted.js', 'tiers.js', 'memory.js', 'knock.js', 'steering.js'].map(part));
 export const Within = 2400, Heard = 5700, Patient = 6000, Patience = 1300, Spare = 3000, Rest = 4000, Plans = 600e3, Day = 86400e3, AtOnce = { all: 24, address: 8 }, Fails = 4, Rests = 60e3, RestsLong = 300e3;
+const steeringIn = () => ({ rules: readFileSync(new URL(`steering/${Files[0]}`, home), 'utf8'), words: read(`steering/${Files[1]}`) });
 const BrokenOff = 'broken off', TooDear = 'the purse is empty', Hows = { words: 'typed', said: 'chosen', spoken: 'walked up' }, Busy = [429, 529], NotPaid = (e) => (e?.status >= 400 && e.status < 500 && ![408, 499].includes(e.status)) || e?.status === 529, wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export function remembers({ rows, worn }, row) {
@@ -16,12 +18,13 @@ export function remembers({ rows, worn }, row) {
 
 export function worldIn() {
   const { people, words, overheard } = read('people.json');
-  return new World({ places: read('places.json'), people, words, story: read('story.json'), overheard, sheets: Object.fromEntries(people.map(({ id }) => [id, read(`people/${id}.json`)])) });
+  return new World({ places: read('places.json'), people, words, story: read('story.json'), overheard, steering: steeringOf(steeringIn()), sheets: Object.fromEntries(people.map(({ id }) => [id, read(`people/${id}.json`)])) });
 }
 
 export class Minds {
-  constructor({ door, purse, world = worldIn(), clock = () => Date.now(), within = Within, heard = Heard, patient = Patient, patience = Patience, most = AtOnce, again = 150, spare = null, slower = 1 }) {
-    Object.assign(this, { door, purse, world, clock, within, heard, patient, patience, most, again, spare, slower, asking: new Map(), aheads: new Map(), planned: new Map(), failed: 0, restsTill: 0 });
+  constructor({ door, purse, world = worldIn(), clock = () => Date.now(), within = Within, heard = Heard, patient = Patient, patience = Patience, most = AtOnce, again = 150, spare = null, slower = 1, words = null }) {
+    Object.assign(this, { door, purse, world, clock, within, heard, patient, patience, most, again, spare, slower, asking: new Map(), aheads: new Map(), planned: new Map(), failed: 0, restsTill: 0, steers: new Steers({ own: steeringIn(), sheets: world.sheets, folder: words, checks: { steeringOf, wrongIn, wrongInSheet }, clock }) });
+    this.steers.looks(world);
   }
 
   get on() {
@@ -101,6 +104,7 @@ export class Minds {
 
   async thought(p, { seat, ...whose }, { says, ahead, times }) {
     if (!this.door) return 'no door';
+    this.steers.looks(this.world);
     const now = this.clock(), m = sound({ ...p, day: Math.floor(now / Day) }, this.world, now);
     if (!m) return this.purse.count('unsound'), 'unsound';
     if (m.why === 'words' && asksMachine(m.words)) return 'asks a machine';
@@ -137,7 +141,7 @@ export class Minds {
       if (first.why === TooDear && tier === 'middle' && small !== 'scripted') return await this.quickly({ ...asked, tier: small, small, within });
       if (!first.why || !typed || first.ends || till - performance.now() < this.patience) return first.why ?? first;
       this.purse.count('asked once more');
-      const second = await this.once({ ...asked, tier, within: Math.ceil(till - performance.now()), signal }, onceMore(text, first.why, m));
+      const second = await this.once({ ...asked, tier, within: Math.ceil(till - performance.now()), signal }, onceMore(text, first.why, m, this.world));
       return second.why ?? second;
     } finally {
       clearTimeout(late);
@@ -151,7 +155,7 @@ export class Minds {
       if (!said) clearTimeout(late), clearTimeout(waits), (late = setTimeout(() => deep.abort(new Error('late')), Rest)), other.abort(new Error(BrokenOff));
       said = say;
       says(say, whole);
-    }, asksOne = (by, why) => this.once({ ...asked, tier: by, within: this.heard, signal: other.signal }, why ? onceMore(nowOf(m, this.world, by), why, m) : nowOf(m, this.world, by)), asksOther = (why = null) => (spare ??= asksOne('middle', why).then((a) => (a.why && a.why !== BrokenOff ? asksOne(small, why) : a))), waits = setTimeout(asksOther, this.spare ?? limit - Spare);
+    }, asksOne = (by, why) => this.once({ ...asked, tier: by, within: this.heard, signal: other.signal }, why ? onceMore(nowOf(m, this.world, by), why, m, this.world) : nowOf(m, this.world, by)), asksOther = (why = null) => (spare ??= asksOne('middle', why).then((a) => (a.why && a.why !== BrokenOff ? asksOne(small, why) : a))), waits = setTimeout(asksOther, this.spare ?? limit - Spare);
     for (const f of all) on.stop.signal.addEventListener('abort', f);
     try {
       const first = await this.once({ ...asked, tier, within: limit + Rest, signal: deep.signal, says: hears }, nowOf(m, this.world, tier));
@@ -173,7 +177,7 @@ export class Minds {
   async once({ m, tier, whose, within, now, signal, says = null }, text) {
     const { model, out, effort } = Depth[tier], stays = stands(this.world, m.who, tier), pays = this.purse.takes(mostOf(model, { stays, now: text, out }), whose);
     if (!pays) return { why: TooDear, ends: true };
-    const began = performance.now(), how = Hows[m.why] ?? 'by itself', hears = says && ((json) => {
+    const began = performance.now(), by = `words ${this.world.steering.version}, ${model}`, how = Hows[m.why] ?? 'by itself', hears = says && ((json) => {
       const so = signal.aborted ? null : sayIn(json), say = so && (so.whole || !said) ? soFar(so, m, this.world) : '';
       if (say.length > said.length && say.startsWith(said)) says((said = say), so.whole);
     });
@@ -182,6 +186,7 @@ export class Minds {
       await this.purse.sure();
       signal.throwIfAborted();
       this.purse.count('calls');
+      this.purse.count(`${by}: asked`);
       paid = null;
       const { text: json, used } = await this.asks({ model, effort, stays, now: text, shape: Shape, out, within, signal, hears });
       paid = paidFor(model, used);
@@ -191,6 +196,7 @@ export class Minds {
       const answer = passes(JSON.parse(json), m, this.world), { cut, ...does } = said ? keepsTo(said, answer, m, this.world) : answer;
       if (cut) this.purse.count(`${how}: cut short`);
       if (answer.why === 'too long') this.purse.count(`${how}: thrown away, too long`);
+      this.purse.count(`${by}: ${does.why ? `refused, ${answer.why.split(':')[0]}` : 'answered'}`);
       if (!does.why) return { ...does, tier };
       this.purse.count('refused');
       this.purse.count(`why ${answer.why.split(':')[0]}`);
@@ -199,6 +205,7 @@ export class Minds {
       if (NotPaid(e)) paid = 0;
       if (e?.used) paid = paidFor(model, e.used);
       const broken = signal.aborted && signal.reason?.message === BrokenOff;
+      this.purse.count(`${by}: ${broken ? 'broken off' : signal.aborted ? 'late' : e instanceof SyntaxError ? 'refused, no sense' : 'failed'}`);
       if (broken) this.purse.count('broken off');
       else if (e instanceof SyntaxError) this.purse.count('refused');
       else this.fails(e, signal.aborted, now);

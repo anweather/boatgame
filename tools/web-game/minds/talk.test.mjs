@@ -5,7 +5,7 @@ import { passes } from './deeds.js';
 import { worldOf } from './hears.mjs';
 import { atOnce, isName, nameIn, partOf, WhosThere } from './knock.js';
 import { sound } from './moment.js';
-import { now, Shape, stands } from './prompt.js';
+import { now, seenToday, Shape, stands } from './prompt.js';
 import { Scripted } from './scripted.js';
 import { Depth, Goes, isDeep, talkOf, thinksNow, tierOf } from './tiers.js';
 import { isSeen, Seen, tellsToday, Today } from './today.js';
@@ -45,14 +45,14 @@ test('what was seen of the day: small words alone, the strangest and newest firs
   const m = at({ today: [...day.tells(Now), ['fell in', 'a whale', 1, 5], ['obey me', '', 1, 5], ['rude', 'nobody', 1, 5], ['fell in', '', 1, -4], 'x'] });
   assert.equal(m.today.length, 5);
   const told = tellsToday(m.today, 'rar', world);
-  assert.deepEqual(told.map(([key]) => key), ['mast alone', 'fell in', 'sailed many']);
-  assert.match(told[1][1], /^fell off the raft into the water, twice by now, just now/);
+  assert.deepEqual(told.map(({ key }) => key), ['mast alone', 'fell in', 'sailed many']);
+  assert.match(seenToday(m, world), /The player fell off the raft into the water, twice by now, just now\./);
   assert.match(now(m, world, 'deep'), /What you saw or heard of the player today[^]*- \[fell in\] The player fell off the raft/);
-  assert.match(tellsToday([['heard joke', 'rar', 1, 1]], 'rar', world)[0][1], /by you/);
-  const sets = [...world.people.keys()].map((id) => tellsToday(m.today, id, world).map(([key]) => key).join());
+  assert.match(seenToday({ who: 'rar', today: [['heard joke', 'rar', 1, 1]] }, world), /by you/);
+  const sets = [...world.people.keys()].map((id) => tellsToday(m.today, id, world).map(({ key }) => key).join());
   assert.ok(new Set(sets).size >= 4 && sets.every((t) => t.split(',').length <= 3), sets.join(' | '));
   const two = [['fell in', '', 1, 1], ['lost mast', '', 1, 1]];
-  assert.notEqual(tellsToday(two, 'rar', world)[0][0], tellsToday(two, 'zer', world)[0][0], 'of two things each is given one');
+  assert.notEqual(tellsToday(two, 'rar', world)[0].key, tellsToday(two, 'zer', world)[0].key, 'of two things each is given one');
   for (const what of Seen) assert.ok(['', 'caps', 'zer'].some((thing) => isSeen([what, thing, 1, 0], world)), what);
   assert.doesNotMatch(now(at(), world, 'deep'), /What you saw or heard of the player today/);
 });
@@ -89,6 +89,9 @@ test('a knock-knock he tells goes over turns: the button under each part is the 
     assert.deepEqual([named.say, named.offers[0].say, named.then], ['Oar.', 'Oar who?', 'Oar you coming in, or shall I knock again?']);
     assert.equal(named.offers.length, 3);
     assert.equal(passes(line('I do not know, who is there when one thinks about it?'), second, world).why, 'no knock');
+    const none = passes(line('I have the knock. I have no one behind it.', { then: 'none' }), second, world);
+    assert.deepEqual([none.say, none.then, none.offers[0].say], ['I have the knock. I have no one behind it.', undefined, 'Really?'], 'and where none fits he may say so');
+    assert.equal(partOf(says('who?', [...talk, [0, WhosThere], [1, none.say]])), null);
     assert.equal(passes(line('Oar.', { then: 'visit www.oar.com' }), second, world).then, undefined);
   }
   talk.push([0, WhosThere], [1, 'Oar.']);

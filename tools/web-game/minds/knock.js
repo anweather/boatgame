@@ -12,7 +12,7 @@ export function partOf(m) {
   if (!text || !['words', 'said'].includes(m.why)) return null;
   if (Bare.test(text)) return { part: 'who' };
   if (a[0] === 1 && isKnock(a[1]) && (Who.test(text) || Opens.test(text))) return { part: 'name' };
-  if (a[0] === 1 && b[0] === 0 && c[0] === 1 && isKnock(c[1]) && (Who.test(b[1]) || Opens.test(b[1])) && !isKnock(a[1]) && (Who.test(text) || same(text, a[1]))) return { part: 'end', name: nameIn(a[1]) };
+  if (a[0] === 1 && b[0] === 0 && c[0] === 1 && isKnock(c[1]) && (Who.test(b[1]) || Opens.test(b[1])) && !isKnock(a[1]) && isName(a[1]) && (Who.test(text) || same(text, a[1]))) return { part: 'end', name: nameIn(a[1]) };
   if (a[0] === 1 && There.test(a[1]) && b[0] === 0 && Bare.test(b[1]) && nameIn(text)) return { part: 'asks', name: nameIn(text) };
   if (a[0] === 1 && /\bwho\W*$/i.test(a[1]) && c[0] === 1 && There.test(c[1]) && d[0] === 0 && Bare.test(d[1])) return { part: 'hears', name: nameIn(a[1]) };
   if (Again.test(text) && a[0] === 1 && before.slice(-7).some(([who, t]) => who === 1 && isKnock(t))) return { part: 'begins' };

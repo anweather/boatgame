@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { passes } from './deeds.js';
 import { sound } from './moment.js';
 import { Scripted } from './scripted.js';
+import { steeringOf } from './steering.js';
 import { World } from './world.js';
 
 const read = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8'));
@@ -11,7 +12,7 @@ export const Typed = read('typed.json');
 
 export function worldOf() {
   const lists = read('people.json');
-  return new World({ places: read('places.json'), ...lists, story: read('story.json'), sheets: Object.fromEntries(lists.people.map((p) => [p.id, read(`people/${p.id}.json`)])) });
+  return new World({ places: read('places.json'), ...lists, story: read('story.json'), steering: steeringOf({ rules: readFileSync(new URL('steering/rules.md', import.meta.url), 'utf8'), words: read('steering/words.json') }), sheets: Object.fromEntries(lists.people.map((p) => [p.id, read(`people/${p.id}.json`)])) });
 }
 
 export function talked(who, sentences = Typed, world = worldOf(), mind = new Scripted(world)) {

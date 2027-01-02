@@ -18,7 +18,13 @@
   "likes": {"niloth": "everything", "zer": "she stays for the whole song, looking at the water"},
   "avoids": {"loth": "she once asked him to be quiet so that the wood could dry"},
   "hands": "Beats a slow two on whatever he sits on, and stops when he notices.",
-  "never": {"of": "That the fish basket he carves is a cradle, and that he is afraid he will be no good at what comes after.", "see": "It rocks. He tries it with one finger, and looks round to see who saw."},
+  "small": [
+    {"key": "verse", "is": "One verse of his has had a hole since spring. He hums over it.", "says": "verse.*hole|hole.*verse"},
+    {"key": "strokes", "is": "From the dock to the reef it is two hundred and six strokes. Once it was two hundred and five, and he still tells of it.", "says": "two hundred"},
+    {"key": "knot", "is": "He can tie one knot. It opens by itself when nobody looks.", "says": "\\bknots?\\b"},
+    {"key": "toe", "is": "His left big toe knows when the water is cold before he is in it.", "says": "\\btoe\\b"}
+  ],
+  "never": {"of": "That the fish basket he carves is a cradle, and that he is afraid he will be no good at what comes after.", "see": "It rocks. He tries it with one finger, and looks round to see who saw.", "words": "cradle|father|baby|no good at"},
   "wants": {
     "small": {"what": "One person who stays to the end of a verse.", "shows": "He begins, looks at you, and sings the last line slowly, in case you are going.", "by": [{"does": "sit", "with": "rar", "at": "home"}, {"does": "wait", "with": "rar", "at": "home"}], "then": "sit by them", "mark": "You are in the verse now. He hums your part when you come down the beach.", "else": "He sings it to the basket."},
     "middling": {"what": "To go out as the second pair of hands on somebody's raft.", "shows": "He stands by your raft and looks at the place beside the oar as if it were a chair.", "by": [{"does": "come", "with": "rar", "at": "home"}, {"does": "sail", "with": "raft", "to": "round", "at": "home"}], "then": "come aboard", "mark": "He has a place on your raft. When you are ashore he keeps her tied and dry.", "else": "He goes out with the canoe as always, and sings about a raft."},

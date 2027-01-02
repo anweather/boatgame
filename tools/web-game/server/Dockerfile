@@ -2,7 +2,7 @@ FROM node:22-slim
 WORKDIR /room
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund && npm cache clean --force
-COPY limits.mjs parties.mjs hears.mjs heard.mjs room-server.mjs server.mjs minds.mjs doors.mjs purse.mjs prices.json world.mjs worlds.mjs commons.mjs nears.mjs asks.mjs ./
+COPY limits.mjs parties.mjs hears.mjs heard.mjs room-server.mjs server.mjs minds.mjs doors.mjs purse.mjs prices.json world.mjs worlds.mjs commons.mjs nears.mjs asks.mjs steering.mjs ./
 COPY minds ./minds
 RUN mkdir /heard && chown node:node /heard
 ARG WEB_GAME_COMMIT=""

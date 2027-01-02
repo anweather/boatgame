@@ -18,7 +18,13 @@
   "likes": {"widow": "she never asks him to fetch what fell in", "rar": "he rows and does not ask why the pilot is not rowing"},
   "avoids": {"crab-woman": "he owes her a crossing"},
   "hands": "Buttons and unbuttons the top button of his coat.",
-  "never": {"of": "That he cannot swim.", "see": "He walks in the exact middle of the pier. He steps back when a wave slaps. Everybody in town knows, and walks on the outer side of him without a word."},
+  "small": [
+    {"key": "button", "is": "The top button of his coat is the third one. Two went into the harbour, and he knows the depth.", "says": "\\bbuttons?\\b"},
+    {"key": "gull", "is": "One gull stands on the same pile each morning. They nod.", "says": "\\bgull\\b"},
+    {"key": "soup", "is": "He tells his soup, too, how it should come in.", "says": "\\bsoup\\b"},
+    {"key": "boots", "is": "He has two pairs of good boots. Neither has been past the last plank.", "says": "\\bboots\\b"}
+  ],
+  "never": {"of": "That he cannot swim.", "see": "He walks in the exact middle of the pier. He steps back when a wave slaps. Everybody in town knows, and walks on the outer side of him without a word.", "words": "swim|swims|swam|swimming"},
   "wants": {
     "small": {"what": "Somebody on the water side of him, out to the pier's end and back.", "shows": "He starts along the pier, slows where the rail ends, and studies a cloud.", "by": [{"does": "walk", "with": "pier", "at": "caps"}, {"does": "wait", "with": "pilot", "at": "caps"}], "then": "walk pier", "mark": "He meets boats at the end of the pier now, and not half way along it.", "else": "The ferry girl does it, and talks about eels all the way."},
     "middling": {"what": "To sit on a raft that is tied up, and have nobody ask him to steer.", "shows": "He explains your raft to you from the pier, and one foot comes forward and goes back.", "by": [{"does": "come", "with": "pilot", "at": "caps"}, {"does": "wait", "with": "pilot", "at": "caps"}], "then": "come aboard", "mark": "There is a dry place by your mast that he calls the pilot's seat.", "else": "He sits in the boat carver's newest cap, on dry land, and says it handles well."},

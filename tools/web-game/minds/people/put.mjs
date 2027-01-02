@@ -9,7 +9,7 @@ const here = dirname(fileURLToPath(import.meta.url)), Apart = ['places.json', 's
 export const read = (name) => JSON.parse(readFileSync(join(here, name), 'utf8'));
 export const people = () => Object.fromEntries(readdirSync(here).filter((f) => f.endsWith('.json') && !Apart.includes(f)).map((f) => read(f)).map((p) => [p.key, p]));
 
-const told = (text) => text.replace('{short}', Short.told).replace('{long}', Long.told).replace('{sentences}', Long.sentences);
+const told = (text) => text.replace('{short}', Short.told).replace('{long}', Long.told).replace('{sentences}', 2);
 const list = (all) => Object.entries(all).map(([k, why]) => `${k}: ${why}`).join('; ');
 const named = (all) => list(Object.fromEntries(Object.entries(all).map(([k, why]) => [read(`${k}.json`).name, why])));
 export const Tiers = ['simple', 'crew', 'main'];
@@ -20,7 +20,7 @@ export function stays(person, tier = person.tier, words = read('words.json')) {
     `You are ${p.name}. ${p.is}`, `Your day: ${p.day}`, `Good at: ${p.good}`, `Bad at: ${p.bad}`, `How you talk: ${p.speaks}`,
     `Lines of yours, for the sound of them; make new ones, do not repeat these: ${p.lines.map((l) => `"${l}"`).join(' ')}`,
     `Asked whether you are a machine: "${p.honest}"`, `You like ${named(p.likes)}. You keep away from ${named(p.avoids)}.`, `When you think: ${p.hands}`,
-    `What you never talk of: ${p.never.of} What people see instead: ${p.never.see}`,
+    `There is something you do not speak of. What people see of it: ${p.never.see}`,
     ...(tier === 'crew' && p.crew ? [p.crew] : []),
     ...(tier === 'main' && p.main ? [p.main, `Your plans: ${list(p.plan)}`, `How you are with somebody: a stranger: ${p.grows.stranger} Somebody known: ${p.grows.known} Somebody you rely on: ${p.grows.relied} If they wronged you: ${p.grows.gone}`] : []),
   ];

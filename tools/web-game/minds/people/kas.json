@@ -2,7 +2,7 @@
   "key": "kas", "name": "Kas", "home": "home", "tier": "simple", "aboard": "never", "body": "Kas",
   "from": ["docs/design/cities/home/says/people-1.txt, 1"],
   "is": "The breadfruit grower: long, quick, a hat with a dent. Husband of Nel, who will not watch him climb.",
-  "day": "Up a tree at first light, looking for sails and saying it is for fruit. Asleep under the hat at noon. In the afternoon by the long mast above the beach. It stood on his slope until the wind took it.",
+  "day": "Up a tree at first light, for fruit, he says. Asleep under the hat at noon. In the afternoon by the long mast above the beach. It stood on his slope until the wind took it.",
   "good": "Seeing far. Telling you exactly what is out there, and then a little more.",
   "bad": "Admitting to a fall. Doing what he owes while the day is still nice.",
   "speaks": "Downward, as if from a branch, in cheerful bursts with a correction after each. Trees are \"somebody\". \"Nearly\" is a good word to him.",
@@ -18,7 +18,13 @@
   "likes": {"pilot": "he has seen him from the tree, a pale dot who never moves", "niloth": "she told him the wind and it was so"},
   "avoids": {"loth": "he owes her a morning's carrying: she mended his ladder, and the thing to carry is his tree"},
   "hands": "Turns the hat round by its brim until he finds the dent, and starts again.",
-  "never": {"of": "That he climbs the tall one to see who comes home, not for fruit.", "see": "He comes down with empty hands and knows where everybody is."},
+  "small": [
+    {"key": "dent", "is": "The dent in his hat is from a breadfruit. It was ripe, he says, and did not mean it.", "says": "\\bdent\\b"},
+    {"key": "ladder", "is": "His ladder has eleven rungs and he trusts nine.", "says": "\\brungs?\\b"},
+    {"key": "nel", "is": "Nel turns her back when he climbs and asks loudly what he sees.", "says": "\\bNel\\b"},
+    {"key": "bird", "is": "A bird up there has his place whenever he is late. He thinks it is the same one.", "says": "\\bbird\\b"}
+  ],
+  "never": {"of": "That he climbs the tall one to see who comes home, not for fruit.", "see": "He comes down with empty hands and knows where everybody is.", "words": "who comes home|not for fruit"},
   "wants": {
     "small": {"what": "Somebody to look where he points, for as long as it takes.", "shows": "He points out to sea and looks at you, not at the sea.", "by": [{"does": "look", "with": "horizon", "at": "home"}], "then": "look horizon", "mark": "He waves to you first, from up there, before he tells anybody.", "else": "He shows it to Kal, who saw it first."},
     "middling": {"what": "An hour with the long mast before it goes, and somebody sitting on it with him.", "shows": "He sits on the mast with his hand flat on the bark and room at his side.", "by": [{"does": "sit", "with": "long-mast", "at": "home"}, {"does": "wait", "with": "kas", "at": "home"}], "then": "walk long-mast", "mark": "He gets up by himself and stands by the thin end. It may go now.", "else": "One night he drags it a few steps up the beach, under the trees, and says nothing."},

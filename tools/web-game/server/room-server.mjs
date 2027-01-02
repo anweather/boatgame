@@ -168,7 +168,7 @@ export class RoomServer {
     if (this.owner.length < 16 || !this.minds || !misses.takes(1, this.clock()) || !timingSafeEqual(digest(shown), digest(this.owner))) return answers(404);
     misses.has++;
     if (request.method === 'POST') return this.begunAfresh(request, answers);
-    return answers(200, JSON.stringify({ on: this.minds.on, ...this.minds.purse.says() }, null, 1));
+    return answers(200, JSON.stringify({ on: this.minds.on, words: this.minds.steers.says(this.minds.world), ...this.minds.purse.says() }, null, 1));
   }
 
   async begunAfresh(request, answers) {

@@ -13,9 +13,10 @@ import { factsOf, holds, Scripted } from './scripted.js';
 import { below, thinksNow, tierOf } from './tiers.js';
 import { talked, Typed } from './hears.mjs';
 import { All, besideOf, isNoise, kindOf, ofAnotherTongue } from './typed.js';
+import { steeringOf } from './steering.js';
 import { World } from './world.js';
 
-const read = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8')), lists = () => ({ places: read('places.json'), ...read('people.json'), story: read('story.json'), sheets: Object.fromEntries(read('people.json').people.map((p) => [p.id, read(`people/${p.id}.json`)])) }), world = new World(lists()), Now = Date.UTC(2026, 11, 31, 12);
+const read = (f) => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8')), lists = () => ({ places: read('places.json'), ...read('people.json'), story: read('story.json'), steering: steeringOf({ rules: readFileSync(new URL('steering/rules.md', import.meta.url), 'utf8'), words: read('steering/words.json') }), sheets: Object.fromEntries(read('people.json').people.map((p) => [p.id, read(`people/${p.id}.json`)])) }), world = new World(lists()), Now = Date.UTC(2026, 11, 31, 12);
 const chance = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const told = (more = {}) => ({ who: 'rar', why: 'spoken', place: 'home', seen: ['caps', 'cay'], near: ['mast', 'dock', 'sea'], rows: [], day: 1, ...more });
 
@@ -37,8 +38,8 @@ test('every line somebody can say fits the gate, and every want can be given and
 
 test('every wish is told with the way it can be had, and each thing to hold with its own', () => {
   const wants = [...world.people.values()].flatMap((p) => p.wants), held = wants.filter((w) => w.kind === 'held');
-  for (const w of wants) assert.match(grantedBy(w) ?? '', /^by /, w.id);
-  assert.equal(new Set(held.map(grantedBy)).size, new Set(held.map((w) => w.thing ?? 'line')).size);
+  for (const w of wants) assert.match(grantedBy(w, world.steering.words) ?? '', /^by /, w.id);
+  assert.equal(new Set(held.map((w) => grantedBy(w, world.steering.words))).size, new Set(held.map((w) => w.thing ?? 'line')).size);
 });
 
 test('the rules answer every moment with something that passes the gate as it is', () => {
@@ -53,7 +54,7 @@ test('the rules answer every moment with something that passes the gate as it is
     if (m.spoken) {
       assert.equal(through.offers.length, 3, JSON.stringify([through, p]));
       assert.equal(through.offers.filter((o) => o.do === 'leave').length, 1);
-      assert.ok(through.offers.some((o) => o.do !== 'leave' && o.do !== 'say'), JSON.stringify(through.offers));
+      assert.ok(m.together || through.offers.some((o) => o.do !== 'leave' && o.do !== 'say'), JSON.stringify(through.offers));
     } else assert.deepEqual(through.offers, []);
     many++;
     nothing += through.deed === 'nothing' ? 1 : 0;
@@ -119,14 +120,15 @@ test('what is remembered is rows; a dozen, the oldest worn down; a wish granted 
   assert.equal(mem.of('rar').length, 12);
   assert.deepEqual(mem.granted('rar'), ['light']);
   assert.ok(mem.worn.rar > 0);
-  const lines = mem.tells('rar', 1, world, 2000 + 3 * 86400e3);
-  assert.match(lines[0], /Longer ago/);
-  assert.match(lines[1], /did what you had wished for.*3 days ago/);
-  assert.equal(mem.feels('rar', [], 1), 'somebody you rely on');
+  const lines = now({ ...sound(told(), world, Now), remembers: mem.tells('rar', 1, 2000 + 3 * 86400e3) }, world, 'crew');
+  assert.match(lines, /Longer ago there was more between you, mostly good/);
+  assert.match(lines, /The player gave you a coconut, 11 times, last 3 days ago/);
+  assert.match(now({ ...sound(told(), world, Now), remembers: mem.tells('rar', 1, 1000 + 3 * 86400e3).slice(0, 2) }, world, 'crew'), /did what you had wished for \(One lantern.*3 days ago/);
+  assert.equal(mem.feels('rar', [], 1), 'relied');
   const bad = new Memory([[1, 'rar', 'rude', '', 1]]);
-  assert.equal(bad.feels('rar', [], 1), 'wary of them');
+  assert.equal(bad.feels('rar', [], 1), 'wary');
   assert.equal(new Memory([[2, 'kas', 'carried', 'mast', 1]]).regard('kas', ['carried'], 2), -1);
-  assert.equal(whenOf(0, 40 * 86400e3), 'a long time ago');
+  assert.equal(whenOf(0, 40 * 86400e3)[0], 'long');
 });
 
 test('what a page tells is believed in small words alone', () => {
@@ -435,12 +437,12 @@ test('a mind that says nothing, or the same once more, to what was said to it is
   assert.equal(tierOf({ base: 'main', spoken: true, typed: true }), 'main');
 });
 
-test('whoever is said something may say thirty words, a greeting twenty, and unasked he stays at twelve', () => {
+test('whoever is said something is told twenty-five words, a greeting twenty, and unasked he stays at twelve', () => {
   for (const words of ['tell me a joke', 'hello', 'nice boat', 'this raft is garbage', 'Where am I?']) assert.equal(roomOf(at({ why: 'words', words })), Long, words);
   assert.equal(roomOf(at({ why: 'said', chose: { with: '', say: 'Quiet here.' } })), Long);
   for (const m of [at({}), at({ why: 'given', held: 'coconut' }), at({ why: 'happened', what: 'granted', which: 'verse', spoken: true })]) assert.equal(roomOf(m), Greets);
   for (const m of [at({ why: 'idle' }), at({ why: 'happened', what: 'aboard' })]) assert.equal(roomOf(m), Short);
-  assert.deepEqual([Short, Greets, Long].map((r) => [r.told, r.words, r.sentences]), [[12, 15, 1], [20, 25, 2], [30, 37, 2]]);
+  assert.deepEqual([Short, Greets, Long].map((r) => [r.told, r.words]), [[12, 15], [20, 25], [25, 37]]);
 });
 
 test('ten jokes of 15 to 40 words: whole where there is room, cut only where what is left stands alone, else refused', () => {
@@ -459,11 +461,11 @@ test('ten jokes of 15 to 40 words: whole where there is room, cut only where wha
 
 test('the prompt tells the numbers the gate holds to', () => {
   const joke = at({ why: 'words', words: 'tell me a joke' }), comes = at({}), idle = at({ why: 'idle' });
-  assert.match(now(joke, world, 'crew'), /up to 30 words, in 2 sentences at most/);
-  assert.match(now(comes, world, 'crew'), /up to 20 words, in 2 sentences at most/);
-  assert.match(now(idle, world, 'crew'), /up to 12 words, in one sentence/);
-  assert.match(onceMore('x', 'too long', joke), /longer than 30 words.*in words, in 2 short sentences/);
-  assert.match(onceMore('x', 'silent', idle), /in words, in one short line/);
+  assert.match(now(joke, world, 'crew'), /up to 25 words, and it must be whole/);
+  assert.match(now(comes, world, 'crew'), /up to 20 words/);
+  assert.match(now(idle, world, 'crew'), /up to 12 words/);
+  assert.match(onceMore('x', 'too long', joke, world), /longer than 25 words.*in words, 25 of them at most/);
+  assert.match(onceMore('x', 'silent', idle, world), /nothing to say.*in words, 12 of them at most/);
 });
 
 test('what a page sends of a long talk fits in one message, the newest kept', () => {

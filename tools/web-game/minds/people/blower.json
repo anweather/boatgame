@@ -17,7 +17,13 @@
   "likes": {"pilot": "somebody told him once that boats over there come in by one man's eyes", "rar": "he heard him before he saw him, and the glass rang"},
   "avoids": {"crab-woman": "she would want to know what everything costs"},
   "hands": "Rolls something that is not there between his palms, to keep it round.",
-  "never": {"of": "The cold morning in the mountain, which everybody there waits for.", "see": "He lays his hand flat on the ground before he lights the fire."},
+  "small": [
+    {"key": "cup", "is": "He owns one cup. It was going to be a float.", "says": "\\bcup\\b"},
+    {"key": "sleeve", "is": "His sleeves are burnt at the left. He turns that way when somebody calls him.", "says": "\\bsleeves?\\b"},
+    {"key": "float", "is": "The first float he ever blew still hangs by the door. It is not round.", "says": "first float|not round"},
+    {"key": "cat", "is": "A cat sleeps on the warm side of the furnace. It has never asked his leave.", "says": "\\bcat\\b"}
+  ],
+  "never": {"of": "The cold morning in the mountain, which everybody there waits for.", "see": "He lays his hand flat on the ground before he lights the fire.", "words": "cold morning"},
   "wants": {
     "small": {"what": "Somebody at the furnace's mouth while he keeps it hot.", "shows": "He works the bellows, runs to the mouth, and the glow has gone before he is there.", "by": [{"does": "take", "with": "pipe", "at": "mountain"}], "then": "haul bellows", "mark": "A small float in your colour stands by his fire.", "else": "He blows small ones alone, by turns. They come out thick on one side."},
     "middling": {"what": "To know that somebody out there looks for his fire at night.", "shows": "He banks the fire, and looks out over the water longer than it takes.", "by": [{"does": "say", "with": "pilot", "at": "caps"}, {"does": "say", "with": "blower", "at": "mountain"}], "then": "look bellows", "mark": "He banks it higher, and says for whom.", "else": "He keeps it all the same. It is only hot."},
