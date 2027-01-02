@@ -31,10 +31,26 @@ public class CliffsLaterTests
 
         bool fell;
 
-        public System.Action Aside() => () => { };
+        int asking;
+        bool aside;
+
+        public readonly List<string> order = new();
+
+        public System.Action Aside()
+        {
+            aside = true;
+            order.Add("aside");
+            return () =>
+            {
+                Assert.That(asking, Is.Zero, "given back while a first solid was still being made");
+                aside = false;
+                order.Add("given back");
+            };
+        }
 
         public void LookAgain()
         {
+            order.Add(aside || asking > 0 ? "looks into what was set aside" : "looks");
             may.Wait();
             fell = true;
             Chunks.Add(new[] { high.Coarser, high, low });
@@ -42,6 +58,9 @@ public class CliffsLaterTests
 
         public CliffPiece Piece(CliffKey key, out CliffSolid solid)
         {
+            Interlocked.Increment(ref asking);
+            Thread.Sleep(20);
+            Interlocked.Decrement(ref asking);
             var high = fell ? Vector3.up : Vector3.zero;
             solid = new CliffSolid { key = key, at = new[] { high, high + Vector3.forward, high + Vector3.right }, tris = new[] { 0, 1, 2 }, stones = new List<CliffStone>() };
             var none = new CliffPiece.Part { corners = new CliffPiece.Corner[0], tris = new int[0] };
@@ -64,6 +83,15 @@ public class CliffsLaterTests
     {
         var rock = new StoneFalls();
         return (rock, new CliffsLater(null, rock, rock.Chunks.At(CliffKey.Feet)));
+    }
+
+    [Test]
+    public void TheLookBeginsOnlyWhenEveryFirstSolidIsMadeAndTheMemoryGivenBack()
+    {
+        var (rock, later) = Begun();
+        rock.may.Set();
+        later.Whole();
+        Assert.That(rock.order, Is.EqualTo(new[] { "aside", "given back", "looks" }));
     }
 
     [Test]

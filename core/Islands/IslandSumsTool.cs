@@ -49,12 +49,6 @@ public static class IslandSumsTool
         {
             var place = PlankPlaces.All.First(p => p.world == 1 && (p.centre - new Vector2(6237f, 24808f)).magnitude < 200f);
             what = FormattableString.Invariant($"1:{place.key}");
-            Console.WriteLine($"plank {place.key} high {place.high} length {place.length}");
-        }
-        if (what.StartsWith("plank"))
-        {
-            var place = PlankPlaces.All.First(p => p.world == 1 && (p.centre - new Vector2(6237f, 24808f)).magnitude < 200f);
-            what = FormattableString.Invariant($"1:{place.key}");
         }
         if (what == "dam")
         {
@@ -257,11 +251,6 @@ public static class IslandSumsTool
                 continue;
             }
             var plan = Plan(what);
-            if (args[1] == "swaps")
-            {
-                Swaps(what, plan, args[3]);
-                continue;
-            }
             if (args[1] == "swaps")
             {
                 Swaps(what, plan, args[3]);
